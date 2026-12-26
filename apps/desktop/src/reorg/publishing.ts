@@ -1,7 +1,7 @@
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
 import { trackedDoc } from '../store/trackedDoc';
-import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
+import { buildsContents, buildsItself, citedBy, contentsRows, isCollection, withBuilt } from '../store/builtSources';
 import { indexLines, isIndexSection } from '../store/bookIndex';
 import { indexOf, indexPrint, indexWords } from './indexActs';
 import { wordIndexFor, wordWillNumber } from './indexWord';
@@ -80,6 +80,8 @@ export interface PubViewPart extends PubPart {
   size?: number;
   /** its Page's type is Poem, and, where she has line numbers on, the number beside each line of `src` (store/verse.ts) */
   poem?: true;
+  /** a Section of a collection of poems: it begins a page in Word and the PDF, as in the count */
+  ownPage?: true;
   verse?: readonly (number | null)[];
   /** Word and PDF (Nick, Dec 19: the export honours Page Setup): the five keys her Page Setup stored for this Section, those she has (store/proseDoc.ts reads a missing one as the app's default) */
   page?: Partial<PageSetup>;
@@ -177,6 +179,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     : [{ id: e0.id, name: (e0.pageSettings?.name ?? '').trim(), heading: (e0.pageSettings?.name ?? '').trim() || firstLine(e0.text ?? '').trim(), level: 0 }];
   const parts: PubViewPart[] = [];
   const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
+  const collection = isCollection(rows.map((r) => getJournalEntry(r.id)));
   const counters: FigureCounters = { figure: 0, table: 0 };   // numbered through the whole piece, as on her screen
   rows.forEach((r, i) => {
     const hers = getJournalEntry(r.id);
@@ -235,6 +238,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       // a Poem keeps its stanzas whole in Word and the PDF, and carries its line numbers there where she has them on (store/verse.ts)
       ...(prose && menuTypeOf(e.id) === 'poem' ? { poem: true as const, ...(lineNumbersOn(e.id) ? { verse: verseNumbers(files.src.replace(/\s+$/, '').replace(/^\u0003\d+\u0004$/gm, '')) } : {}) } : {}),
+      ...(collection && menuTypeOf(e.id) === 'poem' ? { ownPage: true as const } : {}),
       ...(isTitlePage(e) ? { titlePage: true as const } : {}),
       ...(sheet ? { sheet } : {}),
       cites: citedBy(hers.text ?? ''),
