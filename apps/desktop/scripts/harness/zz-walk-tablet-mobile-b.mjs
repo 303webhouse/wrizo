@@ -222,6 +222,11 @@ await step('T2 pick a look, write the hundred words', async () => {
   await type('At noon her brother came to the door and asked whether I was sure, and I told him that I had counted twice, as I always do, and that the second count never differs.'); await enter();
   await sleep(5000);
   await shot('hundred-words'); await names('after the hundred words');
+  await tapAt(size.w / 2, 120, 1500);
+  await shot('hundred-words-then-a-tap'); await names('after a tap');
+  await press({ text: 'Leave Free Write' }, 3500);
+  await shot('left-free-write'); await names('after leaving Free Write');
+  log('   mode: ' + JSON.stringify(await ev(`({ theme: document.documentElement.getAttribute('data-theme'), at: location.hash, sliver: !!document.querySelector('.wz-sliver-grip'), tutor: !!document.querySelector('.wz-tutor-grip') })`)));
 });
 
 await step('T4 choose a line and make it bold', async () => {
