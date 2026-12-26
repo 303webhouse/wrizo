@@ -2386,7 +2386,8 @@ export function BoardEditor({ id }: { id: string }) {
     setWalkPos(id, box.id);
     const plan = planWriteThis({ boardId: id, boardTitle: title, setId: project?.id ?? null, origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' }, box);
     // a picture Card she writes from goes with her: her Page opens with this Board beside it and the Card lit (Fable, Dec 26)
-    navigate(plan.href, { state: box.file ? { ...plan.state, besideBoard: { boardId: id, boxId: box.id } } : plan.state });
+    // Draft, not Free Write: a Free Write page takes the whole window, and the Board beside it would be a sliver
+    navigate(box.file ? `${plan.href}&in=text` : plan.href, { state: box.file ? { ...plan.state, besideBoard: { boardId: id, boxId: box.id } } : plan.state });
   };
   // PLACE A PAGE: the graft picker, filtered to pages (a press grafts; nothing is placed without one), anchored under the door. An overlay: the Walk never moves.
   const walkDoors = [
