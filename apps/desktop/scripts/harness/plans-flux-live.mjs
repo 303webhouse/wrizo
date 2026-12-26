@@ -174,6 +174,7 @@ await withHarness(async (app) => {
     //> await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan')");
     await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan[aria-selected=\"true\"]') ? null : document.querySelector('#wz-tutor-tab-plan')");
     const h = await planHead(app);
+    console.log('PROBE others ' + await app.evalJs("JSON.stringify({ open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), tabs: [...document.querySelectorAll('[id^=wz-tutor-tab-]')].map((e) => e.id + ':' + e.getAttribute('aria-selected')), panel: (document.querySelector('.wz-tutor-panel')?.innerText || '').replace(/\\s+/g, ' ').slice(0, 300), heads: [...document.querySelectorAll('[class*=plan-empty], [class*=wz-plan]')].slice(0, 8).map((e) => e.className) })"));
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
     //>await docs(app);
     //> await tap("document.querySelector('[data-new-doors]') ? null : document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')");
@@ -194,6 +195,7 @@ await withHarness(async (app) => {
   await press(app, '[data-reorg-rail] [data-category="plan"]', 1100);
   await press(app, '.wz-cascade-panel .wz-cascade-action-door', 1100);
   const board = await ratios('.wz-newboard-title, .wz-newboard-tile-name, .wz-newboard-tile-line, .wz-newboard-btn');
+  console.log('PROBE light ' + await app.evalJs("JSON.stringify({ dialogs: [...document.querySelectorAll('[role=dialog]')].map((d) => d.className + ' | ' + d.innerText.replace(/\\s+/g, ' ').slice(0, 120)), doors: [...document.querySelectorAll('.wz-cascade-panel .wz-cascade-action-door')].map((e) => e.textContent.trim()), cascade: (document.querySelector('.wz-cascade-panel')?.innerText || '').replace(/\\s+/g, ' ').slice(0, 200) })"));
   const worn2 = await open(app, 'bd-1', { page: 'light' });
   //> if (!(await app.evalJs("!!document.querySelector('[data-card-table]')"))) await press(app, '.show-as [data-board-mode-tab="table"]', 1100);
   if (!(await app.evalJs("!!document.querySelector('[data-card-table], .show-as [data-board-mode-tab=\"table\"]')"))) await press(app, '[data-board-more]', 700);
