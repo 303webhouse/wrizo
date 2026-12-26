@@ -17,6 +17,8 @@ const ok = (name, pass, detail = '') => { count += 1; if (!pass) fails += 1; con
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const TEXT = Array.from({ length: 30 }, (_, i) => `${i + 1}. The ferry was late again, and nobody on the quay would say why the tide had turned so early that week.`).join('\n\n');
 
+const AWAY = "(() => { const real = window.fetch.bind(window); window.fetch = (u, o) => { const s = String(u && u.url ? u.url : u); if (s.includes('/api/file')) return Promise.reject(new TypeError('offline')); return real(u, o); }; })();";
+
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
@@ -26,6 +28,7 @@ try {
       if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
 
     await app.emulateDpr(1, 2560, 1250);
+    await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: AWAY });   // her file store with no server: a chosen picture waits on the device, so there is one to keep or to lose
     await app.goto('/'); await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The Keeper'), p = W.wrizoCreateBinder('Nights', 'essay', d.id, 'academic'), q = W.wrizoCreateBinder('Mornings', 'essay', d.id, 'academic');
@@ -46,7 +49,7 @@ try {
     };
     const now = () => ev(`(() => { const w = document.querySelector('${W}'), row = w.querySelector('[data-format-row="cover"]'), svg = w.querySelector('[data-export-sheet="pdf"]');
       return { pick: row?.querySelector('[aria-checked="true"]')?.getAttribute('data-format-pick') ?? null, author: !!w.querySelector('[data-export-author]'), pictures: svg ? svg.querySelectorAll('image').length : null, words: svg ? svg.querySelectorAll('text').length : null,
-        pager: w.querySelector('[data-export-pager] span')?.textContent ?? null, head: w.querySelector('.wz-export-sum')?.textContent ?? null }; })()`);
+        scope: w.getAttribute('data-scope'), pager: w.querySelector('[data-export-pager] span')?.textContent ?? null, head: w.querySelector('.wz-export-sum')?.textContent ?? null }; })()`);
     const choose = () => ev(`(async () => { const input = document.querySelector('${W} [data-export-cover-file]'); if (!input) return false;
       const c = document.createElement('canvas'); c.width = 1600; c.height = 2560; const g = c.getContext('2d');
       g.fillStyle = '#4a1f1f'; g.fillRect(0, 0, 1600, 2560); g.fillStyle = '#f0d9a0'; g.textAlign = 'center'; g.font = 'bold 200px serif'; g.fillText('NIGHTS', 800, 700); g.font = '110px serif'; g.fillText('A KEEPER', 800, 2300);
@@ -115,8 +118,8 @@ try {
     // SUPERSEDED (L124, Fable, Dec 26, 4:03 am: her cover is kept with the Page, and what she picks in This Project goes with that window), the old lines verbatim:
     //   ok('P5 the e-book shows the same cover; None there takes it off the PDF; to the Desk and back, no reload: no cover, on the Page or This Project', e5 && p5.pick === 'cover-none' && p5.pictures === 0 && !five.picture
     //     && p6.pick === 'cover-none' && p6.pictures === 0 && p7.pick === 'cover-none' && p7.pictures === 0, { e5, p5, p6, p7, five: five.pages });
-    ok('P5 the e-book shows the same cover; None there takes it off This Project\'s PDF only: to the Desk and back, no reload, This Page still has hers, and This Project shows it', e5 && p5.pick === 'cover-none' && p5.pictures === 0 && !five.picture
-      && p6.pick === 'cover-choose' && p6.pictures === 1 && p7.pick === 'cover-choose' && p7.pictures === 1, { e5, p5, p6, p7, five: five.pages });
+    ok('P5 the e-book shows the same cover; None there takes it off This Project\'s PDF only: to the Desk and back, no reload, This Page still has hers, and This Project shows it', e5 && p5.scope === 'project' && p5.pick === 'cover-none' && p5.pictures === 0 && !five.picture
+      && p6.scope !== 'project' && p6.pick === 'cover-choose' && p6.pictures === 1 && p7.scope === 'project' && p7.pick === 'cover-choose' && p7.pictures === 1, { e5, p5, p6, p7, five: five.pages });
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
 console.log(`EXPORT-COVER-PDF-LIVE-DEC26 VERIFY: ${fails || count !== 5 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
