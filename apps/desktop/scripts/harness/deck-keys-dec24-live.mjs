@@ -13,7 +13,9 @@ const WANT = 5;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  [${J(detail).slice(0, 700)}]`}`); };
 const AT = '2026-04-01T00:00:00.000Z';
-const CARD = '.wz-bp-card[data-deck-id="feature-screenplay"]';
+// SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset now (Fable, Dec 25, 7:49 am); a preset's questions are still the wizard's). As it stood:
+//> const CARD = '.wz-bp-card[data-deck-id="feature-screenplay"]';
+const CARD = '[data-new-window] [data-deck-id="feature-screenplay"]';
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -32,8 +34,11 @@ await withHarness(async (app) => {
   const enter = () => key('Enter', 'Enter', 13, '\r');
   const escape = () => key('Escape', 'Escape', 27);
   const focusOn = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return false; e.focus(); return document.activeElement === e; })()`);
-  const held = () => ev("(() => { const a = document.activeElement; return a ? { cls: a.className, option: a.getAttribute('data-option-id'), deck: a.getAttribute('data-deck-id'), inside: !!a.closest('.deck-wizard-dialog') } : null; })()");
-  const up = () => ev("!!document.querySelector('.deck-wizard-dialog')");
+  // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset now (Fable, Dec 25, 7:49 am); a preset's questions are still the wizard's). As it stood:
+  //> const held = () => ev("(() => { const a = document.activeElement; return a ? { cls: a.className, option: a.getAttribute('data-option-id'), deck: a.getAttribute('data-deck-id'), inside: !!a.closest('.deck-wizard-dialog') } : null; })()");
+  //> const up = () => ev("!!document.querySelector('.deck-wizard-dialog')");
+  const held = () => ev("(() => { const a = document.activeElement; return a ? { cls: a.className, option: a.getAttribute('data-option-id'), deck: a.getAttribute('data-deck-id'), inside: !!a.closest('.deck-wizard-dialog'), inNew: !!a.closest('[data-new-window]') } : null; })()");
+  const up = () => ev("!!document.querySelector('.deck-wizard-dialog, [data-new-window]')");
   const boxesOf = () => ev("(() => { window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'keys')?.boxes || []).length; })()");
 
   await app.emulateDpr(1, 1366, 768);
@@ -64,7 +69,8 @@ await withHarness(async (app) => {
       await ev("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-keys-door', ''); return !!b; })()");
       await press('[data-keys-door]', 900);
     }
-    if (!(await ev(`!!document.querySelector(${J(CARD)})`))) await press('.deck-wizard-dialog [data-door="script"]', 700);
+    // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: New's view has no doors, the families stand open). As it stood:
+    //> if (!(await ev(`!!document.querySelector(${J(CARD)})`))) await press('.deck-wizard-dialog [data-door="script"]', 700);
     return (await up()) && (await ev(`!!document.querySelector(${J(CARD)})`));
   };
 
@@ -76,7 +82,12 @@ await withHarness(async (app) => {
     await focusOn('.deck-wizard-option-btn[data-option-id="pilot"]');
     await enter();
     const noted = await held();
+    // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset now (Fable, Dec 25, 7:49 am); a preset's questions are still the wizard's). As it stood:
+    //> await escape();
+    //> const gone = !(await up()), dealt = await boxesOf();
     await escape();
+    // one Escape leaves the question; New's window, if it stands there again, takes the next
+    if (await ev("!!document.querySelector('[data-new-window]') && !document.querySelector('.deck-wizard-dialog')")) await escape();
     const gone = !(await up()), dealt = await boxesOf();
     ok(`K [${theme}] picked by Enter the focus is on the question, then on its note's Continue; Escape shuts it with nothing dealt`,
       there && onCard && first?.inside && /deck-wizard-option-btn/.test(first.cls) && first.option === 'feature' && /deck-wizard-continue/.test(noted?.cls || '') && gone && dealt === 0, { there, onCard, first, noted, gone, dealt });
@@ -87,7 +98,9 @@ await withHarness(async (app) => {
   await focusOn(CARD); await enter();
   await focusOn('.deck-wizard-back'); await enter();
   const back = await held();
-  ok('B Back from the first question puts the focus on the preset she came from', back?.inside && back.deck === 'feature-screenplay', back);
+  // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: Back is New's window now). As it stood:
+  //> ok('B Back from the first question puts the focus on the preset she came from', back?.inside && back.deck === 'feature-screenplay', back);
+  ok('B Back from the first question puts the focus on the preset she came from', back?.inNew && back.deck === 'feature-screenplay', back);
   await escape(); await escape();
 
   const good = checks.filter((c) => c.pass).length;

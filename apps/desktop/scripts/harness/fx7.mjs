@@ -19,7 +19,7 @@
 // root-caused against BOTH a deck-dealt card AND an ordinary board card,
 // through genuinely trusted CDP pointer/click events (S5-S8); the deck
 // wizard's own routing — which door Nick actually reached (S9).
-import { openDoorFor } from './presets-b/board-door.mjs';
+import { openDoorFor, CLICK_PRESETS } from './presets-b/board-door.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 import { assertHittable } from '../trusted-point.mjs';
 import { freeWriteStage } from './helpers/free-write-stage.mjs';
@@ -729,20 +729,26 @@ await withHarness(async (app) => {
   // B3's own door 2 (BoardEditor.tsx's sliver, "From a deck…") — same
   // verdict, on an ordinary (non-system) board.
   await freshBoard(app, 'fx7-s9-board', [], LAPTOP_W, 900);
-  await openSliver(app);
-  await sleep(200);
-  await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…')?.click()");
-  await sleep(300);
-  const door2Shape = await app.evalJs(`(() => ({
-    hasBackdrop: !!document.querySelector('.deck-wizard-backdrop'),
-    hasBlurredBoard: document.querySelector('.board-canvas-blur-wrap')?.className,
-    // PARKED (PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open), verbatim; the doors stand for the library:
-    //>deckRowCount: document.querySelectorAll('[data-deck-id]').length,
-    deckRowCount: document.querySelectorAll('.wz-bp [data-door]').length,
-  }))()`);
-  ok('S9: B3\'s own door 2 ("From a deck…", BoardEditor.tsx\'s sliver) ALSO launches the GENUINE DeckWizard pop-out-over-blur correctly — both of B3\'s own doors are sound; the routing defect Nick hit belongs to a completely different, pre-existing button',
-    door2Shape.hasBackdrop && door2Shape.hasBlurredBoard?.includes('board-canvas-blurred') && door2Shape.deckRowCount > 0,
-    JSON.stringify(door2Shape));
+  // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset now (Fable, Dec 25, 7:49 am); a preset's questions are still the wizard's). As it stood:
+  //> await openSliver(app);
+  //> await sleep(200);
+  //> await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…')?.click()");
+  //> await sleep(300);
+  //> const door2Shape = await app.evalJs(`(() => ({
+  //>   hasBackdrop: !!document.querySelector('.deck-wizard-backdrop'),
+  //>   hasBlurredBoard: document.querySelector('.board-canvas-blur-wrap')?.className,
+  //>   // PARKED (PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open), verbatim; the doors stand for the library:
+  //>   //>deckRowCount: document.querySelectorAll('[data-deck-id]').length,
+  //>   deckRowCount: document.querySelectorAll('.wz-bp [data-door]').length,
+  //> }))()`);
+  //> ok('S9: B3\'s own door 2 ("From a deck…", BoardEditor.tsx\'s sliver) ALSO launches the GENUINE DeckWizard pop-out-over-blur correctly — both of B3\'s own doors are sound; the routing defect Nick hit belongs to a completely different, pre-existing button',
+  //>   door2Shape.hasBackdrop && door2Shape.hasBlurredBoard?.includes('board-canvas-blurred') && door2Shape.deckRowCount > 0,
+  //>   JSON.stringify(door2Shape));
+  await app.evalJs(CLICK_PRESETS);
+  await sleep(600);
+  const door2 = await app.evalJs(`(() => ({ window: !!document.querySelector('.wz-new-over [data-new-window][data-view="board"]'), rows: document.querySelectorAll('[data-new-window] [data-deck-id]').length, second: !!document.querySelector('.deck-wizard-dialog') }))()`);
+  ok('S9 [board-every successor]: B3\'s own door 2 (the Board\'s Presets) opens New\'s own Every Preset over the Board, with what makes one, and no second picker',
+    door2.window && door2.rows > 15 && !door2.second, JSON.stringify(door2));
 
   return checks;
 });
