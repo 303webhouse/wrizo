@@ -4642,3 +4642,6 @@ exportCoverChoose=Choose a Picture
 exportAuthor=Author
 # (Fable, Dec 26: her Export picks stay with the Page)
 formatKept=Kept for this Page's files. Your Pages stay as they are.
+# (PRESETS-B, Dec 26: Find or Do's Abstract, and a paper in her style; Fable's brief "ask for it")
+findAbstract=Abstract
+findPaperIn={preset} in {guide}

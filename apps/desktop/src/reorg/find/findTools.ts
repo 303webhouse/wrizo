@@ -97,7 +97,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   view('storyboard', 'boardViewStoryboard', 'board', ['storyboard', 'columns', 'side by side']),
   view('outline', 'boardViewOutline', 'lines', ['plan', 'outline', 'list'], true),
   view('walk', 'boardViewWalk', 'page', ['walk', 'one card at a time', 'present', 'slideshow'], true),
-  tool('export', 'exportTitle', ['findTopRow'], 'export', ['download', 'word', 'pdf', 'save as', 'send', 'print', 'docx', 'epub', 'kindle', 'ebook', 'e-book', 'web page', 'html', 'markdown', 'submission', 'manuscript format', 'book cover', 'book size', 'fdx', 'fountain', 'final draft file'], { go: 'export', needs: 'out' }),
+  tool('export', 'exportTitle', ['findTopRow'], 'export', ['download', 'word', 'pdf', 'save as', 'send', 'print', 'docx', 'epub', 'kindle', 'ebook', 'e-book', 'web page', 'html', 'markdown', 'submission', 'manuscript format', 'book cover', 'book size', 'fdx', 'fountain', 'final draft file', 'justify', 'justified', 'justified text'], { go: 'export', needs: 'out' }),
   tool('margins', 'findMargins', ['inkLetterText', 'findPageSettings'], 'lines', ['margin', 'page size', 'paper', 'indent the page'], { press: SETUP, needs: 'prose' }),
   tool('footnote', 'reorgNoteFootnote', ['inkLetterText'], 'note', ['footnote', 'endnote', 'note at the bottom', 'cite'], { press: [front('text')], light: '[data-note-pick="footnote"]', needs: 'prose' }),
   // the search panel itself: the finds lit in her Page one after another, This Page, the Project or Everything; and its Tags (Nothing is lost: the top row used to open it)
@@ -113,7 +113,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   onText('bold', 'keysBold', '.wz-sliver-panel [data-tip^="Bold"]', ['bold', 'strong']),
   onText('italic', 'keysItalic', '.wz-sliver-panel [data-tip^="Italic"]', ['italic', 'italics', 'emphasis']),
   onText('underline', 'keysUnderline', '.wz-sliver-panel [data-tip^="Underline"]', ['underline']),
-  onText('center', 'draftAlignCenter', '[data-format-glyph="align-center"]', ['center', 'centre', 'align', 'alignment', 'align right', 'justify', 'justified', 'right align', 'left align']),
+  onText('center', 'draftAlignCenter', '[data-format-glyph="align-center"]', ['center', 'centre', 'align', 'alignment', 'align right', 'right align', 'left align']),
   onText('quote', 'reorgAaQuote', '[data-format-glyph="quote"]', ['quote', 'block quote', 'quotation', 'epigraph']),
   onText('scenebreak', 'reorgSceneBreak', '[data-scene-break]', ['scene break', 'asterisks', 'divider']),
   onText('bullets', 'draftListBullets', '[data-lists-kind="bullets"]', ['bullets', 'bullet list', 'bullet points', 'list']),

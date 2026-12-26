@@ -64,7 +64,9 @@ function suite(src) {
   t('ACT', () => {
     const a = noComments(src.acts);
     const fn = a.slice(a.indexOf('export function applyQuickPreset('), a.indexOf('function applyPresetOf('));
-    const viaSame = /applyPresetOf\(entryId, quickPreset\(/.test(fn) && /function applyPresetOf\(/.test(a) && /return applyPresetOf\(entryId, preset\)/.test(a);
+    // SUPERSEDED (PRESETS-B, Dec 26: a preset is told the style she is about to set, so MLA's own list is the one made; Fable, 8:08 am). As it stood:
+    //> const viaSame = /applyPresetOf\(entryId, quickPreset\(/.test(fn) && /function applyPresetOf\(/.test(a) && /return applyPresetOf\(entryId, preset\)/.test(a);
+    const viaSame = /applyPresetOf\(entryId, quickPreset\(/.test(fn) && /function applyPresetOf\(/.test(a) && /return applyPresetOf\(entryId, preset, asked\)/.test(a);
     const emptyWrites = /if \(!names\.length\) return \{ ok: true, made: \[\], reused: null \}/.test(fn) && fn.indexOf('!names.length') < fn.indexOf('ensureDoc(');
     const keepsNothing = !/localStorage|sessionStorage|setDocSetting|saveJournalEntry|saveProject|createBinder/.test(fn);
     return { pass: viaSame && emptyWrites && keepsNothing, detail: J({ viaSame, emptyWrites, keepsNothing }) };
