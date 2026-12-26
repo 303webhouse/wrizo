@@ -60,10 +60,10 @@ try { await withHarness(async (app) => {
   const shown = await spans();
   ok('F1 a highlight on words the replace did not touch stays and is drawn on its own words in the new text', st.text === NEW && !!keep && shown.includes('Nothing else changed'), { text: st.text.slice(0, 60), shown });
   ok('F2 a PLAIN highlight whose words the replace changed goes with them (a stamp in the entry; not left as a row whose words are gone)', !!plain && plain.gone === true && !live.some((m) => m.id === 'plain') && shown.length === 1, { plain, shown });
-  await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700);
-  const rows = await ev("[...document.querySelectorAll('[data-mark-row]')].map((r) => ({ id: r.dataset.markRow, t: r.textContent, n: r.querySelector('[data-mark-n]')?.dataset.markN ?? null, gone: r.dataset.gone === 'true' }))");
+  // PARKED, NOT DELETED (Fable, Dec 25: the × shuts Search now, and its Undo with it; the rows read here were never judged). The two lines, verbatim:
+  //> await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700);
+  //> const rows = await ev("[...document.querySelectorAll('[data-mark-row]')].map((r) => ({ id: r.dataset.markRow, t: r.textContent, n: r.querySelector('[data-mark-n]')?.dataset.markN ?? null, gone: r.dataset.gone === 'true' }))");
   ok('F3 a COMMENT whose words the replace changed stays, with her words kept', !!said && said.note === 'her words on it', { said });
-  void rows;
   await ev(click('[data-search-menu] [data-replace-undo]')); await sleep(2500);
   const st2 = await stored();
   const live2 = st2.marks.filter((m) => !m.gone);

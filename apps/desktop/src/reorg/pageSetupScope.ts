@@ -55,11 +55,11 @@ export function pageSettingsOf(entryId: string): PageSettings {
   for (const k of SETUP_KEYS) {
     const free = held.filter((h) => !h.own(k));
     const counted = (free.length ? free : held).map((h) => h.s);
+    // each Section's value is said once and counted once (Fable, Dec 25: every one was set beside every other, so a book of sixty Sections took thirty milliseconds of every key she typed)
+    const said = counted.map((h) => JSON.stringify(h[k])), times = new Map<string | undefined, number>();
+    for (const v of said) times.set(v, (times.get(v) ?? 0) + 1);
     let best = counted[0][k], bestN = 0;
-    for (const h of counted) {                    // in her order, so the first to reach the top count is the earliest holder
-      const n = counted.filter((x) => same(x[k], h[k])).length;
-      if (n > bestN) { best = h[k]; bestN = n; }
-    }
+    counted.forEach((h, i) => { const n = times.get(said[i])!; if (n > bestN) { best = h[k]; bestN = n; } });   // in her order, so the first to reach the top count is the earliest holder
     (out as unknown as Record<string, unknown>)[k] = JSON.parse(JSON.stringify(best));
   }
   return out;

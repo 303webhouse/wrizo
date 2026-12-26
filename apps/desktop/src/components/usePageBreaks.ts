@@ -321,6 +321,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const now = was.trim() ? page.laid() : null;
       if (now && !wouldTurn(framed(now, openFrame, openFigs, openNotes), at, lines + 2, openFrame.H, used0, openRule)) { clear = { at, lines }; return; }
       clear.at = -1;
+      if (line.length > 6000) return;   // one paragraph of a thousand words and more: every line of it would be read again at each key (125 ms, at ten thousand words). Its page turns at her pause
       if (!page.remeasure(i, line)) return;
       const laid = page.laid();
       if (laid) ring(before + pageAt(walkRun(framed(laid, openFrame, openFigs, openNotes), openFrame.H, used0, openRule).breaks, caret));

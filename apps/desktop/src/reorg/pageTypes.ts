@@ -183,6 +183,8 @@ export function middleChoicesFor(type: PageType | null, built: ReadonlySet<TabKe
 
 /** Every hideable row the words of the Page already use, anywhere in it: read with the app's own readers (markRuns, footnotes), so a typed `*` or an escaped `^` is not a use. */
 export function usedRows(texts: readonly string[]): Set<HideRow> {
+  const known = READ.get(texts);
+  if (known) return new Set(known);
   const used = new Set<HideRow>();
   for (const text of texts) {
     const { body, notes } = readNotes(text);
@@ -201,8 +203,11 @@ export function usedRows(texts: readonly string[]): Set<HideRow> {
       }
     }
   }
-  return used;
+  READ.set(texts, used);
+  return new Set(used);
 }
+/** What one reading of her words found, kept with that reading: the menus ask at every key, and her words are read again only when a new reading is handed in (reorg/TypedTextTab.tsx). */
+const READ = new WeakMap<readonly string[], ReadonlySet<HideRow>>();
 
 /** The menus of a Page. `built` is the tabs that exist yet: a middle tab that is not built leaves today's where it is, so nobody loses a tab and finds an empty space. */
 export function menusFor(facts: PageFacts, built: ReadonlySet<TabKey> = BUILT_TODAY, rules: Readonly<Record<PageType, Rule>> = RULES): PageMenus {

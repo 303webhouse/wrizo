@@ -56,6 +56,8 @@
 :root:not(#_)[data-theme='flux'] .wz-view-words .show-as-word{ font-family:var(--font-contentLabel); font-size:14px; letter-spacing:.04em; }
 /* Flux's row stands a pixel higher: a word's box ends where the filter's row begins */
 :root:not(#_)[data-theme='flux'] .wz-view-words:not(.wz-view-menu) .show-as-btn{ height:30px; }
+/* Flux's line runs from door to door along the top row: behind these words the row's own ground stands, or the line strikes them through (Fable, Dec 25) */
+:root:not(#_)[data-theme='flux'] .wz-view-words:not(.wz-view-menu){ background:var(--ink-900); }
 :root:not(#_) .wz-view-menu .show-as-btn{ display:flex; align-items:center; justify-content:flex-start; width:100%; box-sizing:border-box; height:36px; border-bottom:0; }
 /* no hole after the Board's name: the top row's least width for a name is not the Board's here (Fable, Dec 25, 4:39 am) */
 :root[data-theme] .reorg-top[data-reorg-top='board']:has(.wz-view-words) .reorg-top-names .reorg-top-board{ min-width:0; }
