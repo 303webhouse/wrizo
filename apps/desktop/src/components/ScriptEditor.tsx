@@ -38,6 +38,8 @@ import { FluxPageRoom } from '../flux3/FluxPageRoom';
 import { FluxScriptFoot } from '../flux3/FluxScriptFoot';
 import { ScriptFoot } from './ScriptFoot';
 import { usePassage } from './script/usePassage';
+import { ScriptMarks } from './script/ScriptMarks';
+import { markStep } from '../store/markState';
 import { FLUX3 } from '../flux3/flag';
 import { ModeStrip } from './ModeStrip';
 import type { EditorMode } from './ForwardOnlyEditor';
@@ -80,7 +82,7 @@ import { caretColumn, getCaretOffset, getSelectionEndOffset, letterInColumn, onE
 import { useStrayLetters } from '../store/strayLetters';
 import { keepLine, lineOn } from '../store/herPlaces';
 import { ActiveScriptElement, AutocompletePopover, type CaretHint, ScriptFurniture, StaticScriptElement, commitElement, openLineText, partStart, textOfPart } from './script/elements';
-import { createHistory, linesKey, noteChange, noteKeyCaret, stepBack, stepForward, type ScriptHistory, keepHistory, takeHistory } from './script/history';
+import { createHistory, linesKey, noteChange, noteKeyCaret, recordMarkAct, stepBack, stepForward, type ScriptHistory, keepHistory, takeHistory } from './script/history';
 import { storedRowToken } from '../store/persistence/entries';
 import { useExternalPageText } from '../pages/pageEditor/useExternalPageText';
 import { mergeScriptLines, scriptLineKeys } from '../store/scriptMerge';
@@ -262,6 +264,7 @@ export function ScriptEditor({ id }: { id: string }) {
   if (!historyRef.current) historyRef.current = takeHistory(id, elements) ?? createHistory(elements, elements[0]?.id ?? null, elements[0]?.text.length ?? 0);
   const typedRef = useRef(false);
   const stepHistoryRef = useRef<(back: boolean) => void>(() => {});
+  const steppedRef = useRef(false);
   useEffect(() => {
     const typed = typedRef.current;
     typedRef.current = false;
@@ -620,6 +623,8 @@ export function ScriptEditor({ id }: { id: string }) {
     if (node && current) noteKeyCaret(h, current.id, getCaretOffset(node));
     const snap = back ? stepBack(h) : stepForward(h);
     if (!snap) return;
+    // HER MARKS (script/ScriptMarks.tsx): a mark's own act is put back as it says; words put back bring their highlights
+    if (snap.mark) markStep(id, snap.mark); else steppedRef.current = true;
     const at = Math.max(0, snap.elements.findIndex(el => el.id === snap.activeId));
     liveCaret.current = null;
     elementsRef.current = snap.elements;
@@ -826,14 +831,14 @@ export function ScriptEditor({ id }: { id: string }) {
   // Her place comes back (Fable, Dec 4, 6:28 am): noted going into Free Write, and given again on the way out if that line is open with the same words; if she wrote, the caret stands after them.
   const switchMode = (next: EditorMode) => {
     setWorkshop('off');
-    if (next !== 'journal' && next !== 'drafting') return;
+    if (next !== 'journal' && next !== 'drafting' && next !== 'revise') return;
     if (next === mode) return;
     const el = elements[activeIndex], node = activeElRef.current;
     if (next === 'journal') {
       const noted = el && liveCaret.current?.key === `${el.id}:${seedNonce}` ? liveCaret.current.offset : null;
       const at = noted ?? (node && node.contains(window.getSelection()?.anchorNode ?? null) ? getCaretOffset(node) : null);
       placeIn.current = el && node && at !== null ? { id: el.id, text: openLineText(node), at } : null;
-    } else if (el && node) {
+    } else if (mode === 'journal' && el && node) {   // (between Draft and Revise the line stands as it is)
       const was = placeIn.current, text = openLineText(node);
       setCaretHint(was && was.id === el.id && was.text === text ? was.at : 'end');   // (the end as it is when the line is drawn: a letter typed in between stands before it)
       setSeedNonce((n) => n + 1);   // a new edit session: the offset noted in Free Write is not spent on it
@@ -1215,6 +1220,7 @@ export function ScriptEditor({ id }: { id: string }) {
           positioned, so it is never a sheet's first child (`.script-sheet > *:first-child` takes the page's top margin away) and never
           takes the sequence's flex gap. aria-describedby on the active element finds it by id. */}
       <span id={ESC_HINT_ID} className="wz-sr-only">{dt('pageEscHint')}</span>
+      {!zoomed && <ScriptMarks entryId={id} lines={elements} root={fluxPaperRef} stepped={steppedRef} onAct={(act) => recordMarkAct(historyRef.current, act)} />}
       {pages.map((page) => (
         <div className="script-sheet" data-page-index={page.index} style={{ position: 'relative' }} key={page.index}
           data-holds-whole={page.placed.some((p) => p.continues && !p.continuedFrom && docIndexById.get(p.entry.id) === activeIndex) ? 'true' : undefined}>
@@ -1312,19 +1318,14 @@ export function ScriptEditor({ id }: { id: string }) {
         <div className="chrome-fade chrome-top sprint-nav" data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
             <TopRail kind="script" entry={initialEntry} scene={sceneAt} beforeWrite={() => { flushScriptNow(); flushNow(); }}
-              stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); publish(); }} freeWriteEnabled reviseEnabled={false}
+              stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); publish(); }} freeWriteEnabled
                 workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }}
                 end={boardsSwitch ? <button type="button" className="btn-quiet page-plan-door" data-page-plan-door onClick={openPlanBoard}>{dt('pagePlanDoor')} <span aria-hidden="true">→</span></button> : undefined} />} />
           ) : <>
           {/* the address line: the same LocationCrumb the Page uses, in the board's row shape, so the framed surfaces cannot drift [ScriptEditor §16] */}
           <LocationCrumb entry={initialEntry} project={project} drawer={drawer} title={title} />
-          {/* ITEM 112-A — `reviseEnabled={false}` for the SAME reason
-              `freeWriteEnabled={false}` is already here: this surface is Draft
-              law only (S1) and its `onSwitch` is a no-op, so a live Revise tab
-              would be a posture that does nothing when pressed. Revise flashes
-              coming-soon here, exactly as Free Write does. The screenplay
-              surface is byte-identical to pre-112-A in every other respect. */}
-          <ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { switchMode('drafting'); publish(); }} freeWriteEnabled reviseEnabled={false} />
+          {/* Revise is live here (Fable, Dec 25, 11:45: her Marks on a screenplay): her lines as in Draft, with the bar over what she has chosen (script/ScriptMarks.tsx). ITEM 112-A's reason for holding it back is gone. */}
+          <ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { switchMode('drafting'); publish(); }} freeWriteEnabled />
           </>}
           <div className="sprint-actions">
             {/* the Pages/Plan toggle sits beside Done: a script page is a Pages view [ScriptEditor §17] */}
@@ -1363,7 +1364,7 @@ export function ScriptEditor({ id }: { id: string }) {
           strip={cascade.strip}
           cascadeLayers={cascade.layers}
           sliver={<Sliver content={sliverContent} goalText={goalText} front={reorgTop ? { entry: initialEntry, host: partsHost } : undefined} />}
-          tutor={<Tutor entry={initialEntry} project={project} pageText={goalText} pageKind="screenplay" mode={zoomed ? 'journal' : 'drafting'} selectionText={scriptSelection} workshop={workshop !== 'off'} />}
+          tutor={<Tutor entry={initialEntry} project={project} pageText={goalText} pageKind="screenplay" mode={zoomed ? 'journal' : mode === 'revise' ? 'revise' : 'drafting'} selectionText={scriptSelection} workshop={workshop !== 'off'} />}
           goalGlow={<GoalGlow text={goalText} />}
           dissolved={scriptDissolve.dissolved}
           rhizome={((at: { page: number; total: number }) => (FLUX3 && barTheme === 'flux' ? <FluxScriptFoot entryId={id} paperRef={fluxPaperRef} {...at} /> : <ScriptFoot {...at} />))({ total: rest.before + pages.length + rest.after,
