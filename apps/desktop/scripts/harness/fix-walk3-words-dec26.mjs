@@ -1,7 +1,7 @@
 // TWO WORDS FROM THE SECOND-DRAFT WALK (FIX, Dec 26).
 //   W1  Find in a Page groups its finds under each Section's name where she gave one
 //   W2  a Section she has not named is "Section n", as before
-//   M1  a Section's own menu says "Move Up" and "Move Down" (Title Case, the same in every look)
+//   M1  a Section's own menu says Move Up, Move Down, Nest, Unnest and Merge, the same in every look
 // Machina and Nomad. Run: node scripts/harness/fix-walk3-words-dec26.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -39,8 +39,8 @@ try {
       await js("(() => { if (!document.querySelector('.wz-sliver[data-open=\"true\"]')) document.querySelector('.wz-sliver-grip')?.click(); })(); null"); await sleep(900);
       await js("(() => { const t = [...document.querySelectorAll('button[data-on]')].find((b) => b.getBoundingClientRect().width && /^Sections/.test((b.getAttribute('aria-label') || b.title || b.textContent || '').trim())); t?.click(); })(); null"); await sleep(1200);
       await js("(() => { const r = [...document.querySelectorAll('[data-part-more]')][1]; r?.scrollIntoView({ block: 'center' }); r?.click(); })(); null"); await sleep(900);
-      const acts = await js("[...document.querySelectorAll('[data-part-act=\"up\"], [data-part-act=\"down\"]')].map((b) => b.textContent.trim())");
-      ok(`M1 [${theme}] the Section's menu says Move Up and Move Down`, J(acts) === J(['Move Up', 'Move Down']), acts);
+      const acts = await js("[...document.querySelectorAll('[data-part-act]')].map((b) => b.textContent.trim())");
+      ok(`M1 [${theme}] the Section's menu says Move Up, Move Down, Nest, Unnest and Merge`, ['Move Up', 'Move Down', 'Nest', 'Unnest', 'Merge'].every((w) => acts.includes(w)) && !acts.some((w) => /^(Level|Join)/.test(w)), acts);
       await app.key('Escape'); await sleep(400);
     }
   });
