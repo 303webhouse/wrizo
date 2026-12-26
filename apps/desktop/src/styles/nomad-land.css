@@ -25,8 +25,26 @@
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-pagecol:not([data-zoom='true']) .mode-page .mode-scroll{ animation:nomad-thin auto linear both; animation-timeline:scroll(self); animation-range:0 34px; }
 /* a room picked by hand while the land still waits for her to finish writing: her ink has changed, the picture has not. Until it is painted again the room's own plain colors stand (nomad-dunes.css), and her words read */
 :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'][data-nomad-laid='night'] .nomad-land-back, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='dark'][data-nomad-laid='day'] .nomad-land-back{ visibility:hidden; }
-/* AT HER GOAL (nomad/goalMoment.tsx): the figure, or the line along her walk, once in her act orange, and gone. The two animations are the old sky's own (nomad-v1.css), with less motion where less is asked for */
-:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal{ position:absolute; left:0; top:0; }
-:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal :is(.nomad-join, .nomad-leg){ stroke:var(--nomad-act); stroke-linecap:round; }
-:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal .nomad-leg{ stroke-width:1.6; }
-:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal .nomad-goal-star{ fill:var(--nomad-act); animation:nomad-join 2.6s ease-out 1 both; }
+/* HER CONSTELLATION (nomad/constellation.ts). A star comes out: it blooms once where it stands. A finished one she points at: its lines, faint, as long as she stays */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] :is(.nomad-goal, .nomad-figs){ position:absolute; left:0; top:0; overflow:visible; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-bloom{ animation:nomad-bloom 2.4s cubic-bezier(.2, .7, .3, 1) 1 both; }
+@keyframes nomad-bloom{ 0%{ opacity:0; transform:scale(.15); } 26%{ opacity:1; transform:scale(1); } 100%{ opacity:0; transform:scale(.7); } }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-shown{ animation:nomad-hold-in .3s ease-out 1 both; }
+@keyframes nomad-hold-in{ from{ opacity:0; } to{ opacity:1; } }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-shown .nomad-shown-line{ stroke:var(--nomad-ink); stroke-width:1; stroke-linecap:round; opacity:.42; }
+/* AT HER GOAL (nomad/goalMoment.tsx): its nine stars are joined one after another in her act orange, it shines, and it goes. By day a line runs along her walk, leg after leg */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal :is(.nomad-join, .nomad-leg){ stroke:var(--nomad-act); stroke-linecap:round; stroke-linejoin:round; fill:none; stroke-dasharray:1 1; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal .nomad-goal-lit{ filter:drop-shadow(0 0 5px color-mix(in srgb, var(--nomad-act) 75%, transparent)); animation:nomad-goal-out 3.4s ease-in 1 both; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal .nomad-join{ stroke-width:1.5; animation:nomad-run .32s ease-out 1 both; animation-delay:calc(var(--leg, 0) * .72s); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal .nomad-goal-star{ fill:var(--nomad-act); animation:nomad-goal-star 3.4s ease-out 1 both; }
+@keyframes nomad-run{ from{ stroke-dashoffset:1; opacity:.2; } to{ stroke-dashoffset:0; opacity:1; } }
+@keyframes nomad-goal-out{ 0%, 52%{ opacity:1; } 100%{ opacity:0; } }
+@keyframes nomad-goal-star{ 0%{ opacity:0; transform:scale(.4); } 22%{ opacity:.9; transform:scale(.9); } 33%{ opacity:1; transform:scale(1.35); } 52%{ opacity:1; transform:scale(1); } 100%{ opacity:1; transform:scale(1); } }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal[data-goal-moment='walk']{ filter:drop-shadow(0 0 3px rgba(255, 158, 54, .55)); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal .nomad-leg{ stroke:color-mix(in srgb, var(--nomad-act) 38%, #FF8C1A); animation:nomad-leg-run 2.5s ease-out 1 both; animation-delay:calc(var(--leg, 0) * 1.05s); }
+@keyframes nomad-leg-run{ 0%{ stroke-dashoffset:1; opacity:0; } 1%{ opacity:1; } 10%{ stroke-dashoffset:0; opacity:1; } 45%{ stroke-dashoffset:0; opacity:.95; } 100%{ stroke-dashoffset:0; opacity:0; } }
+@media (prefers-reduced-motion: reduce){
+  :root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-bloom{ animation:none; opacity:0; }
+  :root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal :is(.nomad-join, .nomad-goal-star){ animation:none; }
+  :root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal :is(.nomad-goal-lit, .nomad-leg){ animation:nomad-hold 3s linear 1 both; animation-delay:0s; }
+}

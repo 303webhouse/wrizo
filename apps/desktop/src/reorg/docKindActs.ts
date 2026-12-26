@@ -2,11 +2,11 @@ import type { StoryKind } from '../store/storyDocs';
 import { PRESET_TYPE, type PageType } from './pageTypes';
 import type { PageSettings } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
-import { getJournalEntry, getProject, saveJournalEntry, saveProject } from '../store/persistence';
+import { getJournalEntry, getProject, isAutoSet, saveJournalEntry, saveProject } from '../store/persistence';
 import { createEmptyScriptDoc } from '../store/scriptDoc';
 import { serializeScriptDoc } from '../store/scriptText';
 import { ensureDoc, markPlayPart, newPart, partsOfDoc, renamePart, setPartTemplate } from './parts';
-import { setDocSetting, menuTypeOf, styleGuideOf } from './docSettings';
+import { dropOwnStyleGuide, setDocSetting, menuTypeOf, styleGuideOf } from './docSettings';
 import { buildsOf } from '../store/worldSections';
 import {
   PRESETS, followStyle, pageSetupFor, parseQuickNames, placeSpecial, planPreset, presetParts, quickPreset, specialName, specialOf, specialTemplate,
@@ -42,9 +42,10 @@ export function applyStyleGuide(entryId: string, style: DocStyle): StyleResult {
   if (!e) return { ok: false, reason: 'unknown' };
   setDocSetting(entryId, { styleGuide: style === 'none' ? null : style });
   const set = e.projectId ? getProject(e.projectId) : null;
-  const made = !!set && partsOfDoc(set.id).some(p => p.id === entryId);
+  const made = !!set && !isAutoSet(set) && partsOfDoc(set.id).some(p => p.id === entryId);   // a Drawer's own set holds loose pages: none of them is another's Section
   const parts = made && set ? partsOfDoc(set.id) : [];
   const ids = made ? parts.map(p => p.id) : [entryId];
+  if (style === 'none') for (const id of ids) dropOwnStyleGuide(id);
   const setup = pageSetupFor(style);
   let setUp = 0;
   if (setup) for (const id of ids) if (patchSetup(id, setup)) setUp += 1;

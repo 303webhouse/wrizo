@@ -4,7 +4,7 @@
 // uses it; remembered beside the type, on that Page only. NOT DRAWN YET: Numbers, until the formatter has it (INK's N-1).
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, getJournalEntry, subscribe } from '../store/persistence';
+import { flushNow, getJournalEntry, peekJournalEntry, subscribe } from '../store/persistence';
 import type { FormatAction } from '../store/draftFormat';
 import { docSettingsOf, setDocSetting } from './docSettings';
 import { menusFor, TOOLS, type PageMenus, type PageType, type Tool } from './pageTypes';
@@ -22,7 +22,7 @@ const FAMILY: Partial<Record<Tool, string>> = { bold: 'letters', italic: 'letter
 const family = (t: Tool): string => FAMILY[t] ?? t;
 
 const shownOf = (entryId: string): boolean => {
-  const kept = (docSettingsOf(entryId) as { menuShown?: unknown }).menuShown ?? (getJournalEntry(entryId)?.pageSettings as unknown as { menuShown?: unknown } | undefined)?.menuShown;
+  const kept = (docSettingsOf(entryId) as { menuShown?: unknown }).menuShown ?? (peekJournalEntry(entryId)?.pageSettings as unknown as { menuShown?: unknown } | undefined)?.menuShown;
   return kept === true;
 };
 
@@ -36,7 +36,7 @@ export function useTypedMenus(entryId: string | undefined, /** the menu is open:
   const key = `${entryId ?? ''}|${type ?? ''}|${open}`;
   if (read.key !== key) setRead({ key, texts: entryId && type ? sectionIdsOf(entryId).map((id) => getJournalEntry(id)?.text ?? '') : [] });
   if (!entryId || !type || !LAID.includes(type)) return null;
-  const menus = menusFor({ pageType: getJournalEntry(entryId)?.pageType, menuType: type, texts: read.texts });
+  const menus = menusFor({ pageType: peekJournalEntry(entryId)?.pageType, menuType: type, texts: read.texts });
   return { menus, shown, hidden: menus.hiddenTools.filter(drawable), kept: menus.keptTools.filter(drawable) };
 }
 

@@ -3,7 +3,7 @@
 //   B2  a Card is a pane: its words, both inks, read at 4.5 to 1 or better over the brightest and the darkest of the land under the Board, night and day
 //   B3  its corners: none at rest, eight quiet strokes under the pointer, orange when taken
 //   B4  a line is one straight run from side to side, with a point of light at each end that wears no head, and the ends lie on the Cards
-//   B5  the strips: Nick's glyphs with no box; Card, Line and Picture are words; Card makes a Card, and the two on the right open their menu
+//   B5  the strips: Nick's glyphs with no box, Card, Line and Picture among them since Dec 25 (nomad-signs-dec25.mjs); Card makes a Card, and the two on the right open their menu
 //   B6  her World: people and events on the same pane and as easy to read; a place on her Map is a point of light with no pane; her Pages are in the top row
 //   B7  the switch off: Nomad's old Board, the window edge to edge, with none of this
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -49,7 +49,9 @@ try {
         const strip = await ev("[...document.querySelectorAll('.wz-edge-btn')].map((b) => { const m = getComputedStyle(b, '::before'), w = getComputedStyle(b, '::after'), s = getComputedStyle(b); return { id: b.dataset.boardEdge, glyph: m.content !== 'none' && (m.webkitMaskImage || m.maskImage || '').includes('url('), word: /[A-Za-z]/.test(w.content.replace(/none|normal/, '')) || !!b.querySelector('span')?.textContent.trim(), box: !(s.backgroundColor === 'transparent' || s.backgroundColor.endsWith(', 0)')) }; })");
         const before = await ev("document.querySelectorAll('.board-box[data-kind=text]').length"); await press("[data-board-edge='card']", 1200); const after = await ev("document.querySelectorAll('.board-box[data-kind=text]').length"); await app.key('Escape'); await sleep(400);
         const opens = []; for (const e of ['bring', 'feedback']) { await press(`[data-board-edge='${e}']`, 1200); opens.push(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")); } await press("[data-board-edge='feedback']", 900); const shut = await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'");
-        ok(`${tag} B5 the strips: his glyphs, three words, no boxes, and each does what it says`, strip.length === 8 && strip.every((s) => !s.box && (['card', 'line', 'picture'].includes(s.id) ? s.word && !s.glyph : s.glyph)) && after === before + 1 && opens.every(Boolean), { strip, before, after, opens });
+        // PARKED, NOT DELETED (Nick, Dec 25, 7:10 pm: the fifteen signs are approved, so Card, Line and Picture wear theirs): the line as it stood
+        //> ok(`${tag} B5 the strips: his glyphs, three words, no boxes, and each does what it says`, strip.length === 8 && strip.every((s) => !s.box && (['card', 'line', 'picture'].includes(s.id) ? s.word && !s.glyph : s.glyph)) && after === before + 1 && opens.every(Boolean), { strip, before, after, opens });
+        ok(`${tag} B5 [successor] the strips: his glyphs, no words, no boxes, and each does what it says`, strip.length === 8 && strip.every((s) => !s.box && s.glyph && !s.word) && after === before + 1 && opens.every(Boolean), { strip, before, after, opens });
         // the lit square shuts its menu once the common side menus stand in Nomad (Fable's doors: store/pageEdge.ts edgeHere); until then there is nothing to ask
         if (await ev("!!document.querySelector('.desk-frame-tutor-panel-anchor[data-edge]')")) ok(`${tag} B5b the lit square shuts the menu it opened`, shut, shut); else console.log(`WAIT  ${tag} B5b the lit square shuts the menu it opened: Nomad's side menus are still the old ones`);
 

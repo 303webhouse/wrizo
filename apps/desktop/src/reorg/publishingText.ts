@@ -43,6 +43,8 @@ export interface PubPart {
   pictured?: boolean;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
   contents?: boolean;
+  /** a list of sources (its template is the bibliography): each entry hangs, as on her Page */
+  hang?: boolean;
   /** those rows, once chosen: Word and the PDF set each with its page */
   toc?: readonly { id: string; name: string; level: number; bare?: boolean }[];
 }

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { cutSearchWord, getPref, setPref } from '../prefsSaved';
 import { MIN_LETTERS, type Hit, type Reach } from './searchFind';
-import { canUndoReplace, forgetReplaces, replaceHits, undoReplace, type ReplaceSaid } from './replace';
+import { canUndoReplace, forgetReplaces, replaceHits, tellReplaceStep, undoReplace, type ReplaceSaid } from './replace';
 import { renameTag, undoTag, type TagStep } from '../../store/tagOps';
 
 // THE REORG'S SEARCH, its state (in memory, this session): whether it is open, where it was opened from, how far it looks, the word, the find she
@@ -45,6 +45,8 @@ const tagSteps: TagStep[] = [];
 let restoreOpen = false;
 const subs = new Set<() => void>();
 const set = (next: Partial<SearchState>) => { state = { ...state, ...next }; subs.forEach((fn) => fn()); };
+
+tellReplaceStep((said) => { if (state.open) set({ said, cur: null, canUndo: canUndoReplace() }); });
 
 function keepWord(): void {
   const word = state.q.trim();

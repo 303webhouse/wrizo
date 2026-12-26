@@ -2,7 +2,8 @@
 //   W1  Free Write's microphone lies on no word of the foot row, in the four looks at 1366
 //   W2  a person kept from the Silhouettes lands clear of the squares on the Board's edges
 //   W3  Trace Over says itself with a sign, and puts the pen in her hand, the picture dimmed
-//   W4  an open Sheet's tools stay where they are when her first stroke brings Undo and Redo
+//   W4  an open Sheet's tools stay where they are when her first stroke brings Undo and Redo; in every look its Undo and Redo stand in the line of the size (the box is only as wide as that line needs: at 1100 beside her
+//       Script the three stand whole, visual-2-script S7)
 //   W5  two drawings pinned on a Board are told apart: each card draws its own (MOBILE-B's walk, 8)
 //   W6  a very large drawing (160,000 points) draws its card, and the Board stands (Fable, 3:29)
 //   W7  Frames opens with the plain rectangle in hand: a drag makes a panel, and pressing it again keeps it (Fable, 3:29)
@@ -120,7 +121,13 @@ await withHarness(async (app) => {
     await sleep(1500);
     const after = await top();
     const undo = await js(app, "!!document.querySelector('.wz-sheet-tools .wz-ink-turns button')");
-    ok('W4: an open Sheet\'s tools stay where they are when her first stroke brings Undo and Redo', undo && Math.abs(after - before) <= 2, { before, after, undo });
+    const rows = [];
+    for (const theme of ['plateau', 'machina', 'flux', 'nomad']) {
+      await js(app, `window.wrizoTheme.set('${theme}'); null`); await sleep(1200);
+      rows.push(await js(app, `(() => { const b = document.querySelector('.wz-sheet-tools'), s = b?.querySelector('.wz-ink-size'), t = b?.querySelector('.wz-ink-turns'); if (!b || !s || !t) return { theme: '${theme}', there: false }; const sr = s.getBoundingClientRect(), tr = t.getBoundingClientRect(); return { theme: '${theme}', there: true, off: Math.round((tr.top + tr.height / 2) - (sr.top + sr.height / 2)), wide: Math.round(b.getBoundingClientRect().width) }; })()`));
+    }
+    await js(app, "window.wrizoTheme.set('plateau'); null");
+    ok('W4: an open Sheet\'s tools stay where they are when her first stroke brings Undo and Redo, and in every look those stand in the line of the size', undo && Math.abs(after - before) <= 2 && rows.every((r) => r.there && Math.abs(r.off) <= 6), { before, after, undo, rows });
   });
 
   await one('W5', async () => {

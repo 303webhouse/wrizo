@@ -9,11 +9,13 @@ import { routeForEntry } from '../../store/routeForEntry';
 import { useProjectName } from '../ReorgRail';
 import { partsOfDoc } from '../partsSeam';
 import { REACHES, runSearch, snippet, type Hit, type HitGroup, type Reach } from './searchFind';
-import { closeSearch, doReplace, doUndoReplace, openMore, setReplaceWith, setSearchCur, setSearchQ, setSearchReach, setTagQ, showTags, toggleReplace, useSearch } from './searchStore';
+import { closeSearch, doReplace, doUndoReplace, openMore, setReplaceWith, setSearchCur, setSearchQ, setSearchReach, setTagQ, showTags, toggleReplace, getSearch, useSearch } from './searchStore';
 import { TagList } from './TagList';
 import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { useSearchMarks } from './searchMarks';
+import { scriptPlaceOf } from './scriptFind';
+import { giveBack, noteBefore } from './searchBack';
 
 // THE SEARCH MENU (the reorg's search, reorg/search/searchFind.ts for what it finds): it takes the whole Back menu's place, the tab row gone (the
 // prototype's searchMenu, frames P3-26A and P3-26A2). A way back (to the tab she came from, or Close), the field with its count, one row of
@@ -24,12 +26,14 @@ import { useSearchMarks } from './searchMarks';
 // FIND AND REPLACE (reorg/search/replace.ts): its line is offered once the search finds something in the Doc she is in (and kept while there is
 // a replace to undo); opened, a WITH field, replace all of this Doc's finds, Undo, and a Replace beside each find of this Doc (one by one).
 // The finds are read again whenever the store changes, so a replace (or her own typing, saved) is never stale in the list.
+// A FEW ROWS AT A TIME (Fable, Dec 25): a word found 3,500 times drew 3,500 rows at each letter, 0.8 s of them. The first stand, more come as she nears their end, and the find she is on always stands.
 
 const REACH_WORD: Record<Reach, DeskTermId> = { doc: 'reorgSearchReachDoc', project: 'reorgSearchReachProject', all: 'reorgSearchReachAll' };
 const LINE_WORD: Record<Reach, DeskTermId> = { doc: 'reorgSearchLineDoc', project: 'reorgSearchLineProject', all: 'reorgSearchLineAll' };
 const fill = (s: string, vals: Record<string, string | number>): string => Object.entries(vals).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), s);
 /** the opening whose word the field has already selected: a later render on another page only puts the caret back */
 let selectedFor = 0;
+const ROWS = 100;
 
 export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; open: boolean; backWord: string | null }) {
   const { t } = useDeskLexicon();
@@ -57,7 +61,15 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
   const all = useMemo(() => found.groups.flatMap((g) => g.rows), [found]);
   const cur: Hit | null = (s.cur ? all.find((h) => h.key === s.cur) ?? found.here.find((h) => h.key === s.cur) : null)
     ?? found.here.find((h) => h.entryId === entry.id) ?? null;
-  useSearchMarks(found.q, cur && cur.entryId === entry.id && cur.boxId == null ? cur.at : null);
+  const onHere = cur && cur.entryId === entry.id && cur.boxId == null ? cur : null;
+  const script = entry.pageType === 'script';
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const inScript = useMemo(() => (script && onHere ? scriptPlaceOf(entry.id, onHere.at) : null), [script, entry.id, onHere?.at, stored]);
+  useSearchMarks(found.q, onHere ? onHere.at : null, script, inScript);
+  useState(() => noteBefore(entry));   // before anything here takes the keyboard or moves the page
+  const leaving = useRef({ entry, find: onHere });
+  leaving.current = { entry, find: s.cur && onHere?.key === s.cur ? onHere : null };
+  useEffect(() => () => { if (!getSearch().open) giveBack(leaving.current.entry, leaving.current.find); }, []);   // (still open: she only went to another page)
 
   // the field takes the caret once the Back menu is open; the word is selected once for each opening, so typing replaces it
   useEffect(() => {
@@ -101,6 +113,33 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
     const first = cur && g.rows.indexOf(cur) > 1 ? [cur] : [];
     return { rows: [...first, ...g.rows.filter((h) => !first.includes(h))].slice(0, 2), more: g.rows.length - 2 };
   };
+  const [upTo, setUpTo] = useState(ROWS);
+  useEffect(() => { setUpTo(ROWS); }, [found.q, found.reach]);
+  const drawn = useMemo(() => {
+    const groups = found.groups.map((g) => ({ g, ...rowsOf(g) }));
+    let n = 0, on = -1;
+    for (const x of groups) { const i = cur ? x.rows.indexOf(cur) : -1; if (i >= 0) { on = n + i; break; } n += x.rows.length; }
+    let left = Math.max(upTo, on + 20);
+    const out: { g: HitGroup; rows: Hit[]; more: number }[] = [];
+    for (const x of groups) {
+      if (left <= 0) return { groups: out, rest: true };
+      const rows = x.rows.slice(0, left), cut = rows.length < x.rows.length;
+      left -= rows.length;
+      out.push({ g: x.g, rows, more: cut ? 0 : x.more });
+      if (cut) return { groups: out, rest: true };
+    }
+    return { groups: out, rest: false };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [found, cur, upTo, s.more]);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!drawn.rest || !end.current) return undefined;
+    let root: HTMLElement | null = end.current.parentElement;
+    while (root && !/auto|scroll/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
+    const near = new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) setUpTo((n) => n + ROWS); }, { root, rootMargin: '600px 0px' });
+    near.observe(end.current);
+    return () => near.disconnect();
+  }, [drawn]);
 
   return (
     <section className="reorg-search" data-search-menu aria-label={t('reorgSearch')}>
@@ -151,8 +190,7 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
       )}
       {!onTags && <div className="reorg-search-body">
         {quiet != null && <div className="reorg-search-quiet" data-search-line>{quiet}</div>}
-        {found.groups.map((g) => {
-          const { rows, more } = rowsOf(g);
+        {drawn.groups.map(({ g, rows, more }) => {
           return (
             <div key={`${g.kind}-${g.id}`} className={`reorg-search-group${g.kind === 'top' ? ' is-top' : ''}`}>
               <div className="reorg-search-head" data-search-group={g.id} data-group-n={g.n} data-group-top={g.kind === 'top' ? 'true' : 'false'}>{head(g)}</div>
@@ -175,6 +213,7 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
             </div>
           );
         })}
+        {drawn.rest && <div ref={end} data-search-rest="" style={{ height: 1 }} />}
         {found.q && widen && (
           <button type="button" className="reorg-search-widen" data-search-widen onClick={() => setSearchReach(widen)}>{fill(t('reorgSearchWiden'), { reach: t(REACH_WORD[widen]) })}</button>
         )}

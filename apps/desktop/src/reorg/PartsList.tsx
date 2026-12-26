@@ -20,7 +20,7 @@ import { MoveMark, TrashMark } from './menuMarks';
 import { WhatShows } from './WhatShows';
 import { SHOW_SECTIONS } from './worldDoor';
 import { requestDelete } from '../store/deleteGate';
-import { noteOpen, setTrashNote, useTrashNote, whenOpen } from './trashNote';
+import { isUndoKey, noteOpen, setTrashNote, useTrashNote, whenOpen } from './trashNote';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -442,6 +442,15 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foo
     flushNow();
     say(t(ok ? 'reorgPartPutBackDone' : 'reorgPartPutBackNo'));
   };
+  // WHILE THE LINE STANDS, CTRL + Z IS ITS PUT IT BACK (TRUST; Fable, Dec 25, 4:36 pm); once she has written, it is her words' undo again
+  const putBackRef = useRef(putBack);
+  putBackRef.current = putBack;
+  useEffect(() => {
+    if (!trashNote) return undefined;
+    const key = (e: KeyboardEvent) => { if (!isUndoKey(e) || trashNote.wrote) return; e.preventDefault(); e.stopPropagation(); putBackRef.current(); };
+    document.addEventListener('keydown', key, true);
+    return () => document.removeEventListener('keydown', key, true);
+  }, [trashNote]);
   const colour = (p: PartRow, c: PartColor | null) => { setPartColor(p.id, c); flushNow(); closeContextMenu(); };
   // A ROW'S MENU IS THE ONE RIGHT-CLICK (TRUST; Fable, Dec 25, 8:17 am: its ⋯ opened a small row of signs): every act its word and its sign, Trash alone at the foot. It answers to the names the row's own menu
   // had (data-part-menu, data-part-act, data-part-colour, data-part-trash). What opens at the row (her own colour, Session to Story) stands by its ⋯.

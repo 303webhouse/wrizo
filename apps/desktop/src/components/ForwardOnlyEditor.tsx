@@ -130,6 +130,8 @@ interface Props {
   // WRITING-SURFACE S0 STEP 2 - Ctrl/Cmd+B/I/U in the free-edit branch call this, and the host routes it to the SAME formatter its
   // toolbar buttons use. Absent (Free Write, Revise, or any host with no styling tools) the keys are left alone.
   onFormatKey?: (action: FormatAction) => void;
+  /** Her Ctrl + Z or Ctrl + Y where the last thing done was a Replace or a Rename, not her typing (store/ownAct.ts): true when the page has seen to it. */
+  onOwnStep?: (way: 'undo' | 'redo') => boolean;
   // PAGE TEMPLATES - the Outline or Bibliography lens this page is drawn through (Draft and Revise only; the page's text is untouched). Written to the host element as
   // data-template: the Bibliography is pure CSS on it, the Outline's numbers are drawn by store/lineRows.ts applyOutlineLens on the ROWS. `onLensKey` is the host's door
   // for the lens's own keys (the Outline's Tab / Shift+Tab / Enter): it returns true when it handled the key and called preventDefault.
@@ -158,7 +160,7 @@ export interface ForwardGate {
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, speakRef, onFormatKey, lens, asks, verse, poem, onLensKey, gate, marksId },
+  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, speakRef, onFormatKey, onOwnStep, lens, asks, verse, poem, onLensKey, gate, marksId },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -216,6 +218,8 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   onForwardRef.current = onForward;
   const onFormatKeyRef = useRef(onFormatKey);
   onFormatKeyRef.current = onFormatKey;
+  const onOwnStepRef = useRef(onOwnStep);
+  onOwnStepRef.current = onOwnStep;
   const onLensKeyRef = useRef(onLensKey);
   onLensKeyRef.current = onLensKey;
   // AB2 S2 — the native listeners below attach once ([] deps), so a toggle
@@ -520,6 +524,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         const wantsRedo = (key === 'z' && e.shiftKey) || key === 'y';
         if (!wantsUndo && !wantsRedo) return;
         e.preventDefault();
+        if (onOwnStepRef.current?.(wantsUndo ? 'undo' : 'redo')) return;
         const snap = wantsUndo ? undoStack.undo() : undoStack.redo();
         if (!snap) return;
         marks.reset();

@@ -1,12 +1,13 @@
 import { oldNomad } from '../nomad/newLand';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useWritingSession } from './WritingSession';
 import { useWriteQuiet } from '../flux3/jackIn';
 import { setFlourishOff, setThemeTracker, themeTrackerOn, useFlourish } from '../store/flourish';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useTheme, type ThemeId } from '../store/theme';
 import { TypeControl, type TypeControlProps } from './TypeControl';
 import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
-import { boardStrip, edgeHere, lastMenu, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
+import { boardStrip, edgeHere, menusAway, lastMenu, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge } from '../reorg/edge/PageEdge';
 import { useWritingSettings, setWritingSettings } from '../store/writingSettings';
@@ -243,6 +244,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // B4: her own move to another Section rebuilds the page view, so this menu is born as the last one stood (reorg/menuCarry.ts)
   const [carried] = useState(() => (front?.entry ? frontCarry(front.entry.id) : null));
   const [open, setOpen] = useState(!!startOpen || !!carried);
+  const { isWriting } = useWritingSession();
   // born open from the last Section, it stands still (no slide, no handle gliding into place) until she shuts it
   const [still, setStill] = useState(!!carried);
   useEffect(() => { if (!open) setStill(false); }, [open]);
@@ -328,7 +330,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
       // Ctrl + [ in every look (Fable, Dec 25: piece A), as Ctrl + / ; in Nomad nomad/keys.ts answers it, from the point it opens at
       if (e.key !== '/' && !(e.key === '[' && !e.altKey && !e.shiftKey && edgeHere(sliverTheme))) return;
       e.preventDefault();
-      if (wired) return;   // #147: nothing in Wire In
+      if (wired || menusAway()) return;   // #147: nothing in Wire In
       // on a Board the front tools are its strip: the key puts her on its first square (Fable, Dec 25, 4:00 am), and shuts the Ink menu if it stands open
       const first = !open && content.kind === 'board' && edgeHere(sliverTheme) ? boardStrip()?.querySelector<HTMLElement>('button') : null;
       if (first) { first.focus(); return; }
@@ -519,7 +521,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         style={sheetHeight && boardInk?.value === 'ink' ? { maxHeight: sheetHeight } : undefined}>
         {/* PHASE 1 - the sliding layer: the panel above is the clip and the scroller; <SideDrawer> is what slides in from behind the tab,
             with the TEXT | INK tab row when this surface has an instrument. The goal foot and the instruments row ride every tab. */}
-        <SideDrawer side="left" idPrefix="wz-sliver" tabs={(edgeRow ?? frontTabs ?? arborTabs ?? sideTabs) as DrawerTabsConfig<string> | undefined} edge={edge ? { bare: edgeRow?.value === 'names' } : boardFrame ? {} : undefined} foot={content.kind === 'board' || textMenu ? undefined : (<>
+        <SideDrawer quiet={{ shut: !open, typing: isWriting, page: front?.entry?.id }} side="left" idPrefix="wz-sliver" tabs={(edgeRow ?? frontTabs ?? arborTabs ?? sideTabs) as DrawerTabsConfig<string> | undefined} edge={edge ? { bare: edgeRow?.value === 'names' } : boardFrame ? {} : undefined} foot={content.kind === 'board' || textMenu ? undefined : (<>
         {/* A BOARD HAS NO PROGRESS TRACKING (Nick, Dec 4): no goal foot, no switch, no menu, on either tab; the foot is empty there, and nothing saved changes */}
         {/* THE REORG: the session (the goal, what it counts, the timer, progress) is DOCS' last group (reorg/panels/DocsPanel.tsx; Fable, Nov 20),
             so the Front menu's foot no longer carries it: no goal foot, no Progress switch, no Progress block; the Typewriter's block stays */}

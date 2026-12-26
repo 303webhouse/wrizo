@@ -1,4 +1,5 @@
 
+import { windowFoot } from '../../store/caretInView';
 import { paintScaleOf } from '../../store/paintScale';
 
 // the script page's vertical policy: focus never scrolls; the box moves only to keep the CARET visible, and only by the minimum; no animation, no fraction, no home [ScriptEditor §2]
@@ -36,8 +37,9 @@ export function keepCaretVisible(node: HTMLElement): void {
   const box = scrollBoxOf(node);
   if (box) {
     const view = box.getBoundingClientRect();
-    if (caret.top >= view.top && caret.bottom <= view.bottom) return;      // clause 2 — it does not move
-    box.scrollTop += caret.top < view.top ? caret.top - view.top : caret.bottom - view.bottom;
+    const foot = Math.min(view.bottom, windowFoot());   // in Nomad the land stands in front of the foot, and her line is kept over it, as on a Page (store/caretInView.ts); elsewhere the box's own
+    if (caret.top >= view.top && caret.bottom <= foot) return;      // clause 2 — it does not move
+    box.scrollTop += caret.top < view.top ? caret.top - view.top : caret.bottom - foot;
     return;
   }
   // Below the framed gate there is no bounded cap; the window is the box.
