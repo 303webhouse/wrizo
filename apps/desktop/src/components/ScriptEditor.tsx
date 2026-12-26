@@ -14,7 +14,6 @@ import { routeForEntry } from '../store/routeForEntry';
 import { startBoardTrip } from '../reorg/split/fullTrip';
 import { movingToSection } from '../reorg/menuCarry';
 import type { NamesHost } from '../reorg/ScriptNamesTab';
-import { setScriptHost } from '../reorg/scriptHost';
 import { underlineOnSheet } from '../reorg/ScriptRename';
 import { TAB_MAP, TYPE_CYCLE, cycleBackward, enterAfter, tabAfterWritten } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
@@ -216,7 +215,6 @@ export function ScriptEditor({ id }: { id: string }) {
     sections: () => namesRef.current.sections(), here: () => namesRef.current.here(), go: (place) => namesRef.current.go(place), cards: () => namesRef.current.cards(), openCard: (board, card) => namesRef.current.openCard(board, card),
     script: () => namesRef.current.script(), underline: (places) => namesRef.current.underline(places),
   }), []);
-  useEffect(() => { setScriptHost(id, namesHost); return () => setScriptHost(id, null); }, [id, namesHost]);   // Feedback's Check This Script asks the same host (reorg/scriptHost.ts)
   // her tags are read from the stored Page at each draw, and adding one draws nothing by itself: this does
   const [, setTagsShown] = useState(0);
   // SC2 S5 — where the writer's caret ACTUALLY is, as against `caretHint`, which

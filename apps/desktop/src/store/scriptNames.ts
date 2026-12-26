@@ -41,15 +41,6 @@ export function locationKey(heading: string): string {
   return /[\p{L}\p{N}]/u.test(place) && !(parts.length === 1 && saysWhen(place)) ? place : '';
 }
 
-// a heading that is no place at all, and need not say INT. or a time
-const APART = /^(?:\.|(?:THE |A )?(?:MONTAGE|INTERCUT|FLASH|FLASHBACK|DREAM|SERIES|OVER|BLACK|FADE|TITLE|SUPER|BEGIN|END|BACK|SAME|LATER|MOMENTS|INSERT|CREDITS|OPENING|CLOSING|PROLOGUE|EPILOGUE|ACT|SCENE|SEQUENCE|CHAPTER|COLD)\b)/;
-const SOON = /\b(?:EVE|TWILIGHT|MIDDAY|DAYS|HOURS|WEEKS|MONTHS|YEARS|MINUTES|EARLIER|BEFORE|AFTER|MEANWHILE|SUMMER|AUTUMN|WINTER|SPRING|FALL)\b/;
-/** What a heading says (store/scriptCheck.ts): INT., EXT. or the like; a time, read generously ("NIGHT CLUB" counts, so nothing is held against her that is not plainly so); or that it stands apart from both. */
-export function headingSays(heading: string): { where: boolean; when: boolean; apart: boolean } {
-  const h = tidy(heading).replace(/^#?\d+[A-Z]?[.)]?\s+/, ''), rest = h.replace(PREFIX, ''), later = rest.split(BREAK).slice(1).join(' ');
-  return { where: PREFIX.test(h), when: rest.split(/[^A-Z]+/).some((w) => WHEN.has(w)) || SOON.test(rest) || /\d/.test(later), apart: APART.test(h) };
-}
-
 /** Every character and every location of a script, each list in the order first met. */
 export function scriptNames(sections: readonly { id: string; elements: readonly ScriptEl[] }[]): ScriptNames {
   const characters = new Map<string, CharacterName>();

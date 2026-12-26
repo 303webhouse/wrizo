@@ -3985,16 +3985,6 @@ export const CANONICAL_CHROME = {
   storyAskWire: 'What is the message?',
   storyAskSender: 'Who sends it?',
   exportComicLeft: 'Your notes, Cards off the page and blank pages stay out.',
-  // CHECK THIS SCRIPT (Fable, Dec 25, 8:55 pm; NOMAD; reorg/ScriptCheck.tsx): the app's own, no AI. {words} and {next} are her own words
-  scriptCheck: 'Check This Script',
-  scriptCheckUnsaid: 'Nothing is said under {words}.',
-  scriptCheckUnnamed: 'No name stands over “{words}”',
-  scriptCheckBracket: 'Nothing follows {words}.',
-  scriptCheckEmpty: 'Nothing stands between {words} and {next}.',
-  scriptCheckWhere: '{words} does not say INT. or EXT.',
-  scriptCheckWhen: '{words} does not say when.',
-  scriptCheckTwins: '{words} and {next}: two names, or one?',
-  scriptCheckNone: 'Nothing to mend.',
   // RENAME EVERYWHERE (SCRIPT, Dec 23; reorg/ScriptRename.tsx; the Wrizors' menus-r2 06 and menus-2 11)
   scriptRename: "Rename Everywhere",
   scriptRenameBack: "Back to Names",
