@@ -41,7 +41,7 @@ function decorateInlineForCard(text: string, caret: number | null): string {
   // TYPED-LITERAL: a typed formatting character is stored escaped (`\*`); its backslash is a hidden mark, so the page shows the character
   // alone and still holds every stored character (the 1:1 count the caret restore depends on). `seg` writes plain text with its escapes.
   const escapes = readEscapes(text);
-  const ESC = '<span class="md-mark md-mark-hidden md-escape">\\</span>';
+  const ESC = '<span class="md-mark md-mark-hidden md-escape">\\</span>', ESC_AHEAD = ESC.replace('md-escape', 'md-escape md-mark-ahead');
   const notes = reorgFor(getTheme());   // a note's mark is drawn as a number (noteMarks.ts); a mark after a backslash is only words
   const plainHtml = (s: string, escaped: boolean): string => (notes ? citeSpans(markSpans(escHtml(s), escaped), escaped) : escHtml(s));
   const seg = (a: number, b: number): string => {
@@ -49,7 +49,7 @@ function decorateInlineForCard(text: string, caret: number | null): string {
     let from = a;
     for (const x of escapes) {
       if (x < a || x >= b) continue;
-      out += plainHtml(text.slice(from, x), escapes.includes(from - 1)) + ESC;
+      out += plainHtml(text.slice(from, x), escapes.includes(from - 1)) + (x === 0 && caret === 0 ? ESC_AHEAD : ESC);
       from = x + 1;
     }
     return out + plainHtml(text.slice(from, b), escapes.includes(from - 1));
@@ -72,7 +72,8 @@ function decorateInlineForCard(text: string, caret: number | null): string {
       // markers never show; the style still paints and the marks stay in the text, so storage, undo and innerText are unchanged [draftDecoration §3]
       const markCls = 'md-mark md-mark-hidden';
       // bold, or another style, pressed with nothing chosen: her caret stands between two marks of no height and was gone until her first letter. The first one keeps the height of her letters there, and no width (Fable, Dec 26)
-      const first = caret === r.close && r.close === r.open + ml ? `<span class="${markCls} md-mark-pair"><span>${escHtml(r.mark)}</span></span>` : `<span class="${markCls}">${escHtml(r.mark)}</span>`;
+      // (and where a line begins with a mark, her caret in front of it had nothing else to stand by: up or down onto a line that opens in bold, and it was gone)
+      const first = caret === r.close && r.close === r.open + ml ? `<span class="${markCls} md-mark-pair"><span>${escHtml(r.mark)}</span></span>` : `<span class="${markCls}${caret === 0 && r.open === 0 ? ' md-mark-ahead' : ''}">${escHtml(r.mark)}</span>`;
       out += seg(cur, r.open);   // TYPED-LITERAL: the text before a run, its escapes' backslashes hidden
       // FONT-SPAN: a font span paints its face (the roster's whole stack) on its words; its two marks are hidden like every other
       // mark. A face this build does not have loaded yet is fetched now (memoised; the stack's fallback shows meanwhile).
