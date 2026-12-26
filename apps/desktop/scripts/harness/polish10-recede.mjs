@@ -171,7 +171,9 @@ await withHarness(async (app) => {
   await app.evalJs("location.hash = '#/'"); await sleep(300);
   await app.evalJs("localStorage.setItem('wrizo-theme', 'plateau')"); await app.reload();
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
-  await app.emulateDpr(1, 1000, 800);
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> await app.emulateDpr(1, 1000, 800);
+  await app.emulateDpr(1, 600, 800);
   if (await waitSoft(app, "true", { timeout: 100 }) && (await (async () => { await app.evalJs("location.hash = '#/page/p10r-plateau'"); return waitSoft(app, "!!document.querySelector('.forward-only-editor')", { timeout: 10000 }); })())) {
     await sleep(1200);
     await typeOn(app);

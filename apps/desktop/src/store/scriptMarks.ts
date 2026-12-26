@@ -1,7 +1,7 @@
 // HER MARKS ON A SCREENPLAY, THE PURE PART (Fable, Dec 25, 11:45: "A mark belongs to its words: it moves with the line, splits and joins with it, and goes when its words go; one Undo with the act that took it.
 // It holds the line's id and the place in it, in the Page's own store of Marks"). The engine is the prose one (store/marks.ts) run over her script as one text, a line to a line, so `h` stays a place in that
 // text; `line` is the line a mark's first word stands on and `col` its place in it. A line moved whole takes its marks with it by its id, with no reading of words. Pure: no store, no DOM.
-import { afterEdit, locate, makeMark, revive, SIDE, type Mark, type Placed, type Span, type Stored } from './marks';
+import { afterEdit, locate, revive, SIDE, type Mark, type Placed, type Span, type Stored } from './marks';
 
 export interface Line { id: string; text: string }
 
@@ -21,12 +21,6 @@ function kept(m: Mark, text: string, lines: readonly Line[], starts: readonly nu
 export function onTheirLines(lines: readonly Line[], marks: readonly Stored[], placed: Placed): Stored[] {
   const text = scriptText(lines), starts = startsOf(lines);
   return marks.map((m) => (live(m) && placed[m.id] ? kept(m, text, lines, starts, placed[m.id]!) : m));
-}
-
-/** A new mark over `from`..`to` of the whole script (null: nothing but space was chosen). */
-export function markOnScript(lines: readonly Line[], from: number, to: number, c: number, id: string, at: string, note?: string): Mark | null {
-  const text = scriptText(lines), m = makeMark(text, from, to, c, id, at, note);
-  return m ? kept(m, text, lines, startsOf(lines), { start: Math.max(0, Math.min(from, to)), end: Math.min(text.length, Math.max(from, to)) }) : null;
 }
 
 /** Where each mark stands now, in the whole script: looked for by its words and their sides, from its line's place first. */

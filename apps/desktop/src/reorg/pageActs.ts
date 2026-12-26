@@ -5,6 +5,7 @@ import { clone } from '../store/persistence/core';
 import { compareSections, createSet } from '../store/place';
 import { newTargetOf, projectOfEntry } from './railData';
 import { docCalled } from '../store/docName';
+import { carryExport } from './docSettings';
 
 // THE PAGES POP-OUT'S THREE ACTS (Nick, Dec 19, 12:54 pm: "a way to Move, Copy To, and Trash the Current Page", the same from a right-click on any Recent row, plus "Add to This Project" when she is in a Project, and
 // "a dialog box should ask if they are sure"; Fable's 12:56 pm). Trash is the delete gate's own (store/deleteGate.ts), asked with the Page's name. Move, Copy To and Add to This Project are here, and a request for one
@@ -90,6 +91,7 @@ export function copyDoc(entryId: string, drawerId: string, untitled: string, cop
     saveJournalEntry(made);
     if (part.id === entryId) mine = made.id;
   }
+  if (mine) carryExport(mine, entryId);   // its files come out as the original's do (Fable, Dec 26)
   return mine;
 }
 
