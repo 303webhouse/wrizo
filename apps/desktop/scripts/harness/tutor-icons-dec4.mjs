@@ -153,7 +153,10 @@ async function add(app, label, button, input, listed, text, tag) {
   const f = await face(app, button);
   await hover(app, button);
   const t = await tip(app, button);
+  const __side = () => app.evalJs(`(() => { const p = document.querySelector('.wz-tutor-panel'); if (!p) return null; const pr = p.getBoundingClientRect(); const lefties = [...p.querySelectorAll('*')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && r.left < pr.left - 2; }).slice(0, 3).map((x) => [String(x.className).slice(0, 30), Math.round(x.getBoundingClientRect().left - pr.left), Math.round(x.getBoundingClientRect().width)]); return { dir: getComputedStyle(p).direction, sl: p.scrollLeft, sw: p.scrollWidth, cw: p.clientWidth, lefties }; })()`);
+  const __before = await __side();
   await type(app, input, text);
+  console.log('FAIL PROBE side ' + JSON.stringify({ tag, input: String(input).slice(-24), before: __before, after: await __side() }));
   await sleep(300);
   await press(app, button);
   await sleep(600);
