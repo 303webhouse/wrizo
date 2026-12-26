@@ -4,8 +4,8 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 
 export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find' | 'card' | 'line' | 'picture';
 export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags';
-/** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names, a Page in a Project with a World, a Board of any kind (a Map too). */
-export type FindNeeds = 'page' | 'board' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out' | 'world';
+/** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names, a Page in a Project with a World, a Board of any kind (a Map too), a Page with a Style Guide (a paper or an article), a paper. */
+export type FindNeeds = 'page' | 'board' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out' | 'world' | 'styled' | 'paper';
 
 export interface FindTool {
   id: string;
@@ -81,7 +81,7 @@ const mode = (key: string, word: DeskTermId, icon: FindIcon, everyday: readonly 
 const making = (...things: string[]): string[] => things.flatMap((x) => ['new', 'add a', 'add', 'make a', 'make', 'start a', 'start'].map((v) => `${v} ${x}`));
 
 export const FIND_TOOLS: readonly FindTool[] = [
-  mode('freewrite', 'modeFreeWrite', 'pen', ['free write', 'freewrite', 'sprint', 'typewriter', 'just write', 'stuck', 'writers block', 'block', 'unblock', 'inspire', 'inspiration', 'prompt']),
+  mode('freewrite', 'modeFreeWrite', 'pen', ['free write', 'freewrite', 'sprint', 'typewriter', 'just write', 'stuck', 'writers block', 'block', 'unblock', 'inspire', 'inspiration', 'prompt', 'brainstorm', 'diary', 'morning pages']),
   mode('draft', 'modeDraft', 'pen', ['draft', 'write', 'compose']),
   mode('revise', 'modeRevise', 'check', ['revise', 'edit', 'proofread', 'track changes']),
   mode('workshop', 'modeWorkshop', 'people', ['workshop', 'readers', 'critique partners', 'share']),
@@ -89,7 +89,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   onEdge('card', 'boardEdgeCard', 'card', ['card', 'new card', 'add a card']),
   onEdge('line', 'boardEdgeLine', 'line', ['line', 'arrow', 'connect', 'join two cards']),
   onEdge('draw', 'boardEdgeDraw', 'pen', ['draw', 'drawing', 'pen', 'ink', 'sketch']),
-  onEdge('picture', 'boardEdgePicture', 'picture', ['picture', 'image', 'photo']),
+  onEdge('picture', 'boardEdgePicture', 'picture', ['picture', 'image', 'photo', 'photograph']),
   onEdge('page', 'boardEdgePage', 'page', ['a page', 'page on the board', 'bring a page']),
   onEdge('preset', 'boardEdgePreset', 'stack', ['preset', 'template', 'deal cards']),
   tool('board-bring', 'boardEdgeBring', ['boardEdgeAbout'], 'note', ['bring in', 'source', 'sources', 'research', 'connect page', 'connect a page'], { press: [edge('bring')], needs: 'board' }),
@@ -113,7 +113,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   onText('bold', 'keysBold', '.wz-sliver-panel [data-tip^="Bold"]', ['bold', 'strong']),
   onText('italic', 'keysItalic', '.wz-sliver-panel [data-tip^="Italic"]', ['italic', 'italics', 'emphasis']),
   onText('underline', 'keysUnderline', '.wz-sliver-panel [data-tip^="Underline"]', ['underline']),
-  onText('center', 'draftAlignCenter', '[data-format-glyph="align-center"]', ['center', 'centre', 'align', 'alignment', 'align right']),
+  onText('center', 'draftAlignCenter', '[data-format-glyph="align-center"]', ['center', 'centre', 'align', 'alignment', 'align right', 'justify', 'justified', 'right align', 'left align']),
   onText('quote', 'reorgAaQuote', '[data-format-glyph="quote"]', ['quote', 'block quote', 'quotation', 'epigraph']),
   onText('scenebreak', 'reorgSceneBreak', '[data-scene-break]', ['scene break', 'asterisks', 'divider']),
   onText('bullets', 'draftListBullets', '[data-lists-kind="bullets"]', ['bullets', 'bullet list', 'bullet points', 'list']),
@@ -121,7 +121,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   onText('strike', 'stylingStrike', '.wz-sliver-panel [data-tip="Strikethrough"]', ['strikethrough', 'cross out']),
   onText('endnote', 'reorgNoteEndnote', '[data-note-pick="endnote"]', ['endnote']),
   onText('cite', 'citeDo', '[data-text-cite]', ['cite', 'citation', 'quote a source']),
-  onText('symbols', 'reorgTextSymbols', '[data-text-fold="symbols"]', ['symbol', 'special character', 'em dash', 'copyright sign']),
+  onText('symbols', 'reorgTextSymbols', '[data-text-fold="symbols"]', ['symbol', 'special character', 'special characters', 'accents', 'em dash', 'copyright sign']),
   tool('headers', 'pageSetupHeaders', ['inkLetterText', 'findPageSettings'], 'lines', ['header', 'running head', 'top of the page'], { press: SETUP, light: '[data-switch="headers"]', needs: 'prose' }),
   tool('footers', 'pageSetupFooters', ['inkLetterText', 'findPageSettings'], 'lines', ['footer', 'foot of the page'], { press: SETUP, light: '[data-switch="footers"]', needs: 'prose' }),
   tool('scenes', 'scriptScenesCol', ['scriptElements'], 'stack', ['scene', 'scene list', 'section', 'act', 'reorder', 'rearrange', 'move a scene'], { press: [front('parts')], needs: 'script' }),
@@ -144,14 +144,14 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('pages', 'findPages', ['findLeftRail'], 'page', ['pages', 'documents', 'docs', 'recent', 'my writing', 'move a page', 'duplicate', 'copy this page'], { press: [rail('reorg-docs')] }),
   tool('boards', 'stripPlan', ['findLeftRail'], 'board', ['boards', 'cards', 'corkboard', 'index cards'], { press: [rail('plan')] }),
   tool('unfiled', 'reorgUnfiled', ['findLeftRail'], 'shelf', ['unfiled', 'loose pages', 'no project'], { press: [rail('reorg-unfiled')] }),
-  tool('figures', 'reorgMiddleFigures', ['inkLetterText'], 'board', ['figure', 'table', 'chart', 'picture', 'image'], { press: [front('figures')], elsewhere: middle('figures'), needs: 'prose' }),
+  tool('figures', 'reorgMiddleFigures', ['inkLetterText'], 'board', ['figure', 'table', 'chart', 'picture', 'image', 'photo', 'photograph'], { press: [front('figures')], elsewhere: middle('figures'), needs: 'prose' }),
   tool('gathered', 'findPageNotes', ['drawerPlaceNotes'], 'note', ['source', 'sources', 'research', 'citation', 'link', 'story bible', 'assets', 'split screen', 'beside', 'side by side', 'compare'], { press: [back('links')], needs: 'prose' }),
   tool('feedback', 'findFeedback', ['findFeedback'], 'check', ['feedback', 'ai', 'ask', 'critique', 'review', 'comments', 'continuity', 'reader', 'facts', 'slow', 'missing', 'file it', 'from my notes', 'interview'], { press: [back('tutor')], elsewhere: { press: ['[data-board-edge="feedback"]'] }, needs: 'menu' }),   // (a Board has it on its edge)
   tool('notes', 'drawerPlaceNotes', ['findLeftRail'], 'note', ['note', 'idea', 'jot', 'scrap'], { go: 'notes', door: rail('journal') }),
   tool('trash', 'drawerPlaceTrash', ['findLeftRail'], 'trash', ['deleted', 'delete', 'bin', 'recover', 'restore', 'get back', 'undo delete'], { go: 'trash', door: rail('trash') }),
   tool('shelf', 'drawerPlaceShelf', ['findLeftRail'], 'shelf', ['archive', 'put away', 'later'], { go: 'shelf' }),
   // THE WORDS THAT FOUND NOTHING (Fable, Dec 25, 7:49 am)
-  tool('typeface', 'typeFace', ['inkLetterText'], 'look', ['font', 'typeface', 'serif', 'lettering'], { press: [front('text')], light: '[data-font-line] .wz-type-face, .wz-sliver-type .wz-type-face', needs: 'prose' }),
+  tool('typeface', 'typeFace', ['inkLetterText'], 'look', ['font', 'typeface', 'serif', 'lettering', 'times', 'times new roman', 'arial', 'courier', 'garamond'], { press: [front('text')], light: '[data-font-line] .wz-type-face, .wz-sliver-type .wz-type-face', needs: 'prose' }),
   tool('size', 'typeSizeWord', ['inkLetterText'], 'look', ['font size', 'text size', 'type size', 'bigger', 'smaller', 'larger'], { press: [front('text')], light: '[data-font-line] .wz-type-num, .wz-sliver-type .wz-type-num', needs: 'prose' }),
   tool('worldbeside', 'findWorldBeside', ['drawerPlaceNotes'], 'board', ['split screen', 'beside', 'side by side', 'your world', 'world beside'], { press: [back('links')], light: '[data-world-beside]', needs: 'world' }),
   tool('starchart', 'terrainKindStars', ['findMap'], 'board', ['star chart', 'stars', 'constellation', 'sky'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="stars"]'], needs: 'map' }),
@@ -159,7 +159,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('family', 'findFamilyTree', ['findNewBoard'], 'board', ['family', 'family tree', 'genealogy', 'ancestors', 'relations', ...making('family', 'family tree')], { go: 'family' }),
   tool('timeline', 'findTimeline', ['findNewBoard'], 'board', ['timeline', 'dates', 'history', 'when', ...making('timeline')], { go: 'timeline' }),
   tool('map', 'findMap', ['findNewBoard'], 'board', ['map', 'land', 'places', 'world', 'star chart', 'town', ...making('map')], { go: 'map' }),
-  tool('page', 'findNewPage', ['findLeftRail'], 'page', ['start', 'write something', ...making('page', 'story')], { go: 'new' }),
+  tool('page', 'findNewPage', ['findLeftRail'], 'page', ['start', 'write something', 'diary', 'journal entry', ...making('page', 'story')], { go: 'new' }),
   tool('board', 'findNewBoard', ['findLeftRail'], 'board', making('board'), { go: 'new' }),
   // FABLE'S LIST (Dec 25, 2:23 am): each a thing a writer types
   tool('track', 'trackChanges', ['inkLetterText'], 'check', ['track changes', 'revisions', 'redline', 'suggestions'], { press: ['[data-mode-key="revise"]', front('text')], light: '[data-track-switch]', needs: 'prose' }),
@@ -169,8 +169,8 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('print', 'exportPrint', ['exportTitle'], 'export', ['print', 'printer', 'paper copy'], { go: 'export', needs: 'page' }),
   tool('import', 'reorgImportDraft', ['findNewPage'], 'page', ['import', 'open a file', 'bring in', 'word file', 'scrivener', 'final draft'], { go: 'import' }),
   tool('numbers', 'pageSetupNumbers', ['inkLetterText', 'findPageSettings'], 'lines', ['page numbers', 'numbering'], { press: SETUP, needs: 'prose' }),
-  tool('spacing', 'pageSetupLineSpacing', ['inkLetterText', 'findPageSettings'], 'lines', ['line spacing', 'double space', 'leading'], { press: SETUP, needs: 'prose' }),
-  tool('goal', 'findWordGoal', ['stripSettings', 'findSession'], 'check', ['word goal', 'goal', 'timer', 'word count', 'sprint', 'progress', 'stats', 'statistics', 'streak', 'how many words'], { press: [rail('settings'), '[data-session-fold]'], needs: 'page' }),   // (a Board has no Session)
+  tool('spacing', 'pageSetupLineSpacing', ['inkLetterText', 'findPageSettings'], 'lines', ['line spacing', 'double space', 'double spaced', 'single spaced', 'one and a half', '1.5', 'leading'], { press: SETUP, needs: 'prose' }),
+  tool('goal', 'findWordGoal', ['stripSettings', 'findSession'], 'check', ['word goal', 'goal', 'timer', 'word count', 'sprint', 'progress', 'stats', 'statistics', 'streak', 'how many words', 'pomodoro'], { press: [rail('settings'), '[data-session-fold]'], needs: 'page' }),   // (a Board has no Session)
   tool('rename', 'scriptRename', ['reorgMiddleNames'], 'replace', ['rename', 'rename everywhere', 'change a name'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
   tool('forge', 'castForge', ['reorgMiddleNames'], 'people', ['name forge', 'name ideas', 'make up a name', 'name generator', 'random name', 'dice'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
   tool('silhouettes', 'diceSil', ['reorgMiddleNames'], 'people', ['silhouettes', 'portrait', 'figure of a person'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
@@ -181,6 +181,9 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('continuity', 'ccName', ['findFeedback'], 'check', ['continuity', 'consistency', 'contradiction'], { press: [back('tutor'), '.wz-fb-foot-head'], light: '[data-cc-door]', needs: 'prose', ai: true }),
   tool('index', 'idxTitle', ['sectionsHeading'], 'stack', ['index', 'build index', 'back of the book'], { press: SECTIONS_MORE, light: '[data-special-pick="index"]', needs: 'prose' }),
   tool('contents', 'findContents', ['sectionsHeading'], 'stack', ['contents', 'table of contents', 'toc'], { press: SECTIONS_MORE, light: '[data-special-pick="toc"]', needs: 'prose' }),
+  tool('abstract', 'findAbstract', ['sectionsHeading'], 'page', ['abstract'], { press: SECTIONS_MORE, light: '[data-special-pick="abstract"]', needs: 'paper' }),
+  // a paper's or an article's Style Guide, its fold open and one style lit for her to press: the one she named, else hers (findPapers.ts; FindOrDo.tsx)
+  tool('styleguide', 'reorgDocStyleGuide', ['inkLetterText'], 'look', ['mla', 'apa', 'chicago', 'turabian', 'ap style', 'citation style', 'paper format', 'format my paper'], { press: [front('text'), '[data-text-fold="styleguide"]'], light: '[data-style-guide="none"]', needs: 'styled' }),
   tool('bibliography', 'reorgSpecialBibliography', ['sectionsHeading'], 'stack', ['bibliography', 'works cited', 'references'], { press: SECTIONS_MORE, light: '[data-special-pick="sources"]', needs: 'prose' }),
   tool('phone', 'findShowPhone', ['findOnPhone'], 'page', ['phone', 'show on my phone', 'hand over', 'mobile', 'tablet', 'ipad'], { go: 'say' }),
   tool('download', 'settingsDownloadAll', ['stripSettings'], 'export', ['download everything', 'backup', 'export all', 'my data', 'autosave', 'sync', 'save everything'], { press: [rail('settings'), '[data-account-fold]'], light: '[data-download-everything]' }),

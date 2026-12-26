@@ -68,6 +68,8 @@ export interface LibraryItem {
   name: string;
   family: FamilyId | null;
   words: readonly string[];
+  /** Its search words alone, where `words` holds more (New reads a Visual preset's two lines too): what Find or Do matches. */
+  asks?: readonly string[];
 }
 /** Presets, structures and decks together, each with its name, its family and its search words. `decks` is the library's own list (decks/library), lent by the caller. */
 export function libraryItems(t: (k: DeskTermId) => string, decks: readonly { id: string; nameTerm: DeskTermId }[]): LibraryItem[] {

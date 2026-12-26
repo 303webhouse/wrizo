@@ -8,7 +8,7 @@ import { useWriteQuiet } from '../../flux3/jackIn';
 import { getJournalEntry } from '../../store/persistence';
 import { askMarks } from '../../store/markEvents';
 import { askNew } from '../newWindow/newAsk';
-import { makeBoard, makePreset, placeNow } from '../newWindow/make';
+import { makeBoard, makePreset, placeNow, startPick } from '../newWindow/make';
 import { encodeDeckAnswers } from '../../store/unbornPage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { openShortcuts } from '../../store/shortcuts';
@@ -26,6 +26,10 @@ import { useTheme } from '../../store/theme';
 import { wantCard } from '../cardJump';
 import { FIND_TOOLS, nearTool, type FindIcon, type FindTool } from './findTools';
 import { presetFinds } from './findPresets';
+import { guideAsked, PAPER_IN, paperAsked, type PaperStyle } from './findPapers';
+import { typeOfPage } from '../styleHold';
+import { styleGuideOf } from '../docSettings';
+import { GUIDE_WORD } from '../HeldRows';
 import { newList, newNames, newTag } from '../newWindow/newList';
 import { rememberUsed } from '../doors/doorMemory';
 import { drawerOfEntry, worldHas, worldOn } from '../world/worldData';
@@ -223,17 +227,19 @@ export function FindOrDo() {
   }, [open, q, names_, here, roomOn]);   // eslint-disable-line react-hooks/exhaustive-deps
   const world = open ? drawerOfEntry(at_) : null;
   const hasWorld = !!world && worldOn(theme) && worldHas(world, t);
-  // every preset by its name, from New's own list (Fable, Dec 25, 7:49 am)
+  // every preset by its name or her everyday word for it, from New's own list (findPresets.ts)
   const library = useMemo(() => newList(t), [t]);
   const presets = open ? presetFinds(library, word) : [];
   const names = presets.length ? newNames(library) : {};
+  const paper = open ? paperAsked(word) : null;   // "mla": a paper already in that style (findPapers.ts)
+  const pageType = at_ ? typeOfPage(at_.id) : null;
   // a tool whose own name begins with what she typed stands before one that only knows the word ("rename": Rename Everywhere, then Tags)
   const near = (x: FindTool): number | null => nearTool(t(x.word), x.everyday, word);
   // no press that does nothing: a row of another look, or a switch she is not shown, is not offered
   const stands = (x: FindTool): boolean => (!x.looks || x.looks.includes(theme)) && !(x.land === 'old' && NEW_LAND) && (x.when !== 'alpha' || alphaStore.get().invited) && (x.when !== 'totals' || totalsOutStore.get().available)
     && (!x.says || document.querySelector(x.says)?.textContent?.trim() === t(x.word)) && (x.needs !== 'board' || !!x.press || !x.light || !!document.querySelector(x.light));   // (a Map's edge and a Storyboard's hold fewer squares than a Board of Cards)
   const tools = !open ? [] : (word.length < 2 ? FIRST.map((id) => FIND_TOOLS.find((x) => x.id === id)!)
-    : FIND_TOOLS.flatMap((x) => { const n = near(x); return n === null ? [] : [{ x, n }]; }).sort((a, b) => a.n - b.n).filter(({ n }, _i, all) => n < 4 || all[0].n >= 4).map(({ x }) => x)).filter((x) => opensHere(x, at_, hasWorld) && !(x.ai && noAiOn()) && stands(x)).slice(0, 6);
+    : FIND_TOOLS.flatMap((x) => { const n = near(x); return n === null ? [] : [{ x, n }]; }).sort((a, b) => a.n - b.n).filter(({ n }, _i, all) => n < 4 || all[0].n >= 4).map(({ x }) => x)).filter((x) => opensHere(x, at_, hasWorld, pageType) && !(x.ai && noAiOn()) && stands(x)).slice(0, 6);
   // a tag's own name finds the tag (the panel's Tags holds Rename and merge)
   const tagWord = word.replace(/^#/, '');
   const tags = open && tagWord.length >= 2 && notesIn(theme) && opensHere(FIND_TOOLS.find((x) => x.id === 'tags')!, at_) ? tagList().filter((x) => x.key.includes(tagWord)).slice(0, 3) : [];
@@ -278,8 +284,16 @@ export function FindOrDo() {
       return;
     }
     if (x.go === 'say') return;   // where it is, said on its own line
-    openHome(x);
+    openHome(aimed(x));
   };
+  // the Style Guide lights the style she named, else the Page's own; Align lights the side she named
+  const aimed = (x: FindTool): FindTool => {
+    if (x.id === 'styleguide') return { ...x, light: `[data-style-guide="${guideAsked(word) ?? (here ? styleGuideOf(here) : null) ?? 'none'}"]` };
+    const side = x.id === 'center' ? /\b(left|right)\b/.exec(word)?.[1] : undefined;
+    return side ? { ...x, light: `[data-format-glyph="align-${side}"]` } : x;
+  };
+  // New's own road makes the preset, then the Style Guide's own road sets the style (reorg/presetGuideActs.ts startGuide)
+  const goPaper = (style: PaperStyle): void => { closeFind(true); rememberUsed({ kind: 'preset', id: PAPER_IN[style] }); startPick({ place: placeNow(), navigate, t }, { preset: PAPER_IN[style], structure: null, style }, false); };
   const goTag = (tag: string): void => { closeFind(true); openSearch('bar'); showTags(); setTagQ(tag); };
   // as New's own press: it stands first under Recent next time
   const goPreset = (x: LibraryItem): void => { closeFind(true); rememberUsed({ kind: x.kind, id: x.id }); makePreset({ place: placeNow(), navigate, t }, x.kind, x.id); };
@@ -290,8 +304,10 @@ export function FindOrDo() {
     ...named.map((n): Line => ({ key: n.key, icon: <Kind of={n.kind} />, label: <Marked text={n.name} at={n.at ?? -1} len={word.length} />, where: word.length < 2 ? `${n.where}, ${oneWords.when(n.changed)}` : n.where, go: () => goNamed(n) })),
     ...work.map((f): Line => ({ key: f.key, icon: <Icon of={f.kind === 'page' ? 'book' : 'card'} />, label: <Marked text={f.text} at={f.at} len={f.len} />, where: f.where, go: () => goWork(f) })),
   ]] };
+  const paperName = paper ? t('findPaperIn').replace('{preset}', library.find((x) => x.kind === 'preset' && x.id === PAPER_IN[paper])?.name ?? '').replace('{guide}', t(GUIDE_WORD[paper])) : '';
   const todo = { head: t('findToDo'), lists: [
     tools.map((x): Line => ({ key: x.id, icon: <Icon of={x.icon} />, label: <Marked text={t(x.word)} at={toolAt(x)} len={word.length} />, where: x.home.map((h) => t(h)).join(', '), go: () => goTool(x) })),
+    (paper ? [paper] : []).map((g): Line => ({ key: `paper-${g}`, icon: <Icon of="page" />, label: <Marked text={paperName} at={paperName.toLowerCase().indexOf(g)} len={g.length} />, where: t('nwNew'), go: () => goPaper(g) })),
     presets.map((x): Line => { const tag = newTag(t, names, x); return { key: `preset-${x.kind}-${x.id}`, icon: <Icon of={kindOfPreset(x)} />, label: <Marked text={x.name} at={x.name.toLowerCase().indexOf(word)} len={word.length} />, where: tag ? `${t('nwNew')}, ${tag}` : t('nwNew'), go: () => goPreset(x) }; }),
     tags.map((x): Line => ({ key: `tag-${x.key}`, icon: <Icon of="check" />, label: `#${x.tag.replace(/^#/, '')}`, where: t('reorgSearchTags'), go: () => goTag(x.tag) })),
   ] };

@@ -555,6 +555,8 @@ export const CANONICAL_CHROME = {
   findSession: 'Session',
   findPageFoot: 'Under the Page',
   findContents: 'Contents',
+  findAbstract: 'Abstract',
+  findPaperIn: '{preset} in {guide}',
   findShowPhone: 'Show on the Phone',
   findOnPhone: 'On your phone: Hand Over, then Show',
   findPrivacy: 'Privacy',
