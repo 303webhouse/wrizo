@@ -47,6 +47,9 @@ await withHarness(async (app) => {
   const scenesTab = async () => {
     if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
     await press('#wz-sliver-tab-parts', 600);
+    // SUCCESSOR (VISUAL-B, Dec 26): the jump to a scene shuts the menu a moment later; if it has, she opens it again
+    await sleep(900);
+    if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await press('.wz-sliver-grip', 900); await press('#wz-sliver-tab-parts', 600); }
     return soft("!!document.querySelector('.wz-sliver [data-scene]')", 8000);
   };
   const openScript = async () => {

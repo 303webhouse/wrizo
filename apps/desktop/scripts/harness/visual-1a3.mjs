@@ -140,14 +140,20 @@ await withHarness(async (app) => {
     const got = await run(app, `await window.__vi3.buildPage(${JSON.stringify(theme)}, 'The morning light came in low across the table, and she began to write while the kettle ticked. '.repeat(4)); await window.__vi.sleep(1500);
       if (${JSON.stringify(stageName)} === 'revise') { await window.__vi3.stage('revise'); await window.__vi.sleep(900); }
       await window.__vi.openDrawer(); await window.__vi3.tab('ink'); await window.__vi3.until(() => !!document.querySelector('.wz-ink-face')); await window.__vi.sleep(900);
-      await window.__vi.draw([{ x: 0.2, y: 0.6 }, { x: 0.5, y: 0.65 }]); await window.__vi.sleep(900); document.querySelector('.wz-sliver-grip')?.click(); await window.__vi.sleep(1100); return window.__vi3.undoClear();`);
+      await window.__vi.draw([{ x: 0.2, y: 0.6 }, { x: 0.5, y: 0.65 }]); await window.__vi.sleep(900); const u = document.querySelector('.wz-ink-turn[data-turn="undo"]'), pair = document.querySelector('.wz-ink-sheet > .ink-undo'), sc = document.querySelector('.mode-scroll');
+      if (!u || !sc) return { pass: false, why: { tab: !!u, scroll: !!sc } };
+      u.scrollIntoView({ block: 'nearest' }); const r = u.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const got = { size: [Math.round(r.width), Math.round(r.height)], pressable: !u.disabled && !!hit && (hit === u || u.contains(hit)), beside: !!pair && getComputedStyle(pair).display !== 'none', sideways: sc.scrollWidth - sc.clientWidth };
+      return { pass: r.width > 0 && got.pressable && !got.beside && got.sideways <= 0, why: got };`);
     if (theme === 'machina') {
       const er = await run(app, "const b = document.querySelector('.wz-ink-eraser'), s = b && b.querySelector('svg'), r = s && s.getBoundingClientRect(); return { text: b && b.textContent.trim(), svg: !!s, icon: r ? [Math.round(r.width), Math.round(r.height)] : null, name: b && b.getAttribute('aria-label') };");
       // PARKED (INK, Dec 25: the Ink tab's icons are 20 px, as the Text menu's are). As it stood, verbatim:
       //> ok('E1: the eraser is a drawn icon like the brushes, never a typed character, and keeps its name', er.svg && er.text === '' && er.icon[0] === 16 && er.icon[1] === 16 && !!er.name, er);
       ok('E1 [successor, Dec 25]: the eraser is a drawn icon like the brushes, never a typed character, and keeps its name', er.svg && er.text === '' && er.icon[0] === 20 && er.icon[1] === 20 && !!er.name, er);
     }
-    ok(`U1: the Undo arrow stands in the page's margin, off her words, pressable, with no sideways scroll (${theme}, ${stageName === 'revise' ? 'EDIT' : 'BUILD'}, ${width})`, got.pass, got.why);
+    // SUCCESSOR (VISUAL-B, Dec 26; Fable, Dec 25: one pair of Undo on a Page: while the Ink tab stands the Undo is the tab's, and the pair beside the Sheet is not drawn), verbatim:
+    //> ok(`U1: the Undo arrow stands in the page's margin, off her words, pressable, with no sideways scroll (${theme}, ${stageName === 'revise' ? 'EDIT' : 'BUILD'}, ${width})`, got.pass, got.why);
+    ok(`U1 [successor]: the Undo stands in the Ink tab, pressable, with no second pair beside the Sheet and no sideways scroll (${theme}, ${stageName === 'revise' ? 'EDIT' : 'BUILD'}, ${width})`, got.pass, got.why);
   }
 
   for (const theme of ['machina', 'plateau', 'flux']) {
