@@ -49,7 +49,9 @@ const look = (app, sel) => app.evalJs(`(() => { const e = document.querySelector
 const uiFace = (app) => app.evalJs("(() => { const p = document.createElement('i'); p.style.fontFamily = 'var(--font-ui)'; document.body.appendChild(p); const f = getComputedStyle(p).fontFamily; p.remove(); return f; })()");
 const back = async (app, tab) => {
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-tutor-grip', 900);
-  return press(app, `#wz-tutor-tab-${tab}`, 900);
+  // SUCCESSOR (Fable, Dec 24: an open menu's own tab shuts it, so a tab is pressed only where it is not the one open).
+  //> return press(app, `#wz-tutor-tab-${tab}`, 900);
+  return (await app.evalJs(`document.querySelector('#wz-tutor-tab-${tab}')?.getAttribute('aria-selected') === 'true'`)) ? { pressed: true } : press(app, `#wz-tutor-tab-${tab}`, 900);
 };
 //> const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
 const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-onelist], [data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
@@ -99,13 +101,19 @@ await withHarness(async (app) => {
 
     worn = await open(app, section);
     const fb = await back(app, 'tutor');
+    // SUCCESSOR (Fable, Dec 25, 12:16: Analyze stands under Checks).
+    //> const anCard = await look(app, '[data-analyze-card]');
+    if (!(await app.evalJs("!!document.querySelector('[data-analyze-card]')"))) await press(app, '[data-fb-foot="checks"] .wz-fb-foot-head[aria-expanded="false"]', 900);
     const anCard = await look(app, '[data-analyze-card]');
     const anOpen = await press(app, '[data-analyze-card]', 1100);
     const drawer = await look(app, '[data-analyze]');
     ok(`ANALYZE Feedback has the Analyze My Project card with its edge, and it opens the drawer over the Page${tag}`, worn === here && !!anCard && anCard.edge >= 1 && !!anOpen.pressed && !!drawer && drawer.position === 'fixed' && drawer.solid, { worn, fb, anCard, anOpen, drawer });
 
     worn = await open(app, 'bd-1');
-    const view = (await app.evalJs("!!document.querySelector('[data-card-table]')")) ? { pressed: true } : await press(app, '.show-as [data-board-mode-tab="table"]', 1100);
+    // SUCCESSOR (Fable, Dec 25, 12:16: Table stands under More).
+    //> const view = (await app.evalJs("!!document.querySelector('[data-card-table]')")) ? { pressed: true } : await press(app, '.show-as [data-board-mode-tab="table"]', 1100);
+    if (!(await app.evalJs("!!document.querySelector('[data-card-table], .show-as [data-board-mode-tab=\"table\"]')"))) await press(app, '[data-board-more]', 700);
+    const view = (await app.evalJs("!!document.querySelector('[data-card-table]')")) ? { pressed: true } : await press(app, '[data-board-mode-tab="table"]', 1100);
     const table = await look(app, '.board-table'), ui2 = await uiFace(app);
     ok(`TABLE a Board with kinds of Card has the Table view, in the app's face${tag}`, worn === here && !!view.pressed && !!table && table.display === 'flex' && table.face === ui2, { worn, view, table, ui: ui2 });
     const rowOpen = await press(app, '[data-table-row="odren"] .wz-ct-name', 1300);
@@ -162,7 +170,9 @@ await withHarness(async (app) => {
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
     // PARKED, NOT DELETED (as above: a press on a folded control reaches nothing, and what is asked now is that they are there), verbatim:
     //>await back(app, 'plan');
-    await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan')");
+    // SUCCESSOR (Fable, Dec 24: an open menu's own tab shuts it, so the Plan tab is pressed only where it is not the one open).
+    //> await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan')");
+    await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan[aria-selected=\"true\"]') ? null : document.querySelector('#wz-tutor-tab-plan')");
     const h = await planHead(app);
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
     //>await docs(app);
@@ -185,7 +195,9 @@ await withHarness(async (app) => {
   await press(app, '.wz-cascade-panel .wz-cascade-action-door', 1100);
   const board = await ratios('.wz-newboard-title, .wz-newboard-tile-name, .wz-newboard-tile-line, .wz-newboard-btn');
   const worn2 = await open(app, 'bd-1', { page: 'light' });
-  if (!(await app.evalJs("!!document.querySelector('[data-card-table]')"))) await press(app, '.show-as [data-board-mode-tab="table"]', 1100);
+  //> if (!(await app.evalJs("!!document.querySelector('[data-card-table]')"))) await press(app, '.show-as [data-board-mode-tab="table"]', 1100);
+  if (!(await app.evalJs("!!document.querySelector('[data-card-table], .show-as [data-board-mode-tab=\"table\"]')"))) await press(app, '[data-board-more]', 700);
+  if (!(await app.evalJs("!!document.querySelector('[data-card-table]')"))) await press(app, '[data-board-mode-tab="table"]', 1100);
   await press(app, '[data-table-row="odren"] .wz-ct-name', 1300);
   const card = await ratios('.wz-cf-row dt, .wz-cf-value, .wz-cf-head, .wz-cf-note, .wz-cf-add');
   ok('LIGHT on a light page the New Board door and an open Card\'s fields can be read (4.5 or better)', worn === 'flux|light' && worn2 === 'flux|light' && board.length >= 6 && card.length >= 4 && [...board, ...card].every((x) => x.ratio >= 4.5), { worn, worn2, low: [...board, ...card].filter((x) => x.ratio < 4.5).slice(0, 6) });
