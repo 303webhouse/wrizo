@@ -20,13 +20,11 @@ try {
       await app.goto('/');
       await js(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-theme', ${J(theme)}); localStorage.setItem('wrizo-splash-hold', '50'); null`);
       await app.reload();
-      // Flux has its own first screen before the doors ([ ENTER ])
-      await app.waitFor("!!document.querySelector('.wz-arrival-write') || [...document.querySelectorAll('button')].some((b) => /enter/i.test(b.textContent))", { label: `first screen ${theme}`, timeout: 30000 });
-      await js("(() => { if (!document.querySelector('.wz-arrival-write')) [...document.querySelectorAll('button')].find((b) => /enter/i.test(b.textContent))?.click(); })(); null");
-      await app.waitFor("!!document.querySelector('.wz-arrival-write') && !document.querySelector('.wz-arrival-write').disabled", { label: `arrival ${theme}`, timeout: 30000 });
       await app.emulateDpr(1, 1400, 900);
+      // Flux's doors are its own drawing (Enter and Reboot); the others are buttons
+      await app.waitFor("!!document.querySelector('[data-flux-door=\"compose\"]:not([data-wait])') || (!!document.querySelector('.wz-arrival-write') && !document.querySelector('.wz-arrival-write').disabled && !document.querySelector('[data-flux-door]'))", { label: `arrival ${theme}`, timeout: 40000 });
       await sleep(600);
-      await js("document.querySelector('.wz-arrival-write').click(); null");
+      await js("(() => { const d = document.querySelector('[data-flux-door=\"compose\"]'); if (d) d.dispatchEvent(new MouseEvent('click', { bubbles: true })); else document.querySelector('.wz-arrival-write').click(); })(); null");
       await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.hb1-gate-banner')", { label: `gate ${theme}`, timeout: 30000 });
       await sleep(600);
       await js("document.querySelector('.forward-only-editor').focus(); null");
