@@ -1,9 +1,10 @@
-// EVERY POEM BEGINS A PAGE (NOMAD, Dec 25; Fable, 4:36 pm: "In a Poetry Collection every poem begins a page: in the count at the foot, in Publish, in the PDF and the Word file, and its Contents says that page"). As she does it:
+// EVERY POEM OF A COLLECTION BEGINS A PAGE (NOMAD, Dec 25; Fable, 4:36 pm: "In a Poetry Collection every poem begins a page: in the count at the foot, in Publish, in the PDF and the Word file, and its Contents says that page"). As she does it:
 // New, Poem, Poetry Collection; two poems written; no reload. The rules themselves, without a browser: verse-unit-dec24.mjs V6 and V7.
 //   E1  the foot of Poem 2 says page 4 of 9: Title Page, Contents, Poem 1, then hers
 //   E2  Publish's Contents gives each Section after it the next page, 3 to 9
 //   E3  Export says 9 Pages, the PDF has 9, and the Word file begins eight of its nine Sections on a new page
 //   E4  Poem 2 moved before Poem 1: the Contents and the foot follow
+//   E5  a single Poem she has split into two Sections runs on: one page (Fable, 5:31 pm: "Its Sections are its parts, I, II, III, and a poem's parts run on")
 // Control: a Page of the kind Story with Sections of its own still says one page, so the rule is the poem's alone.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_RAIL_GROWS: '1' });
 import fs from 'node:fs';
@@ -48,6 +49,10 @@ try {
     const moved = (await contents() ?? []).slice(0, 2);
     await press('.desk-mode-tab[data-mode-key="draft"]', 2500); const f3 = await foot();
     ok('E4 Poem 2 moved first: the Contents says 3 for it and 4 for Poem 1, and its own foot says 3 of 9', !!g && J(moved) === J([['Poem 2', 3], ['Poem 1', 4]]) && J(f3) === '[3,9]', { g, moved, f3 });
+    // E5: one poem in two parts
+    const five = [await press('[data-category="reorg-docs"]'), await press('.wz-one-new', 1200), await press('[data-new-more="poem"]', 700), await press('[data-new-list="poem"] [data-new-preset="poem"]', 2200)]; await write(['At low water the road comes up', 'white as a held breath.']); await menuAt(app, 'left', 'parts');
+    five.push(await press("[...document.querySelectorAll('[data-reorg-parts] button')].filter((e) => /New Section/.test((e.getAttribute('aria-label') || '') + ' ' + (e.title || '') + ' ' + e.textContent))", 1800)); await write(['It keeps the hour and the hand', 'that would not let it swing.']); await menuAt(app, 'left', 'parts'); const two = await ev("document.querySelectorAll('[data-reorg-parts] [data-part-row]').length"), f5 = await foot();
+    ok('E5 a single Poem in two Sections runs on: page 1 of 1', five.every(Boolean) && two === 2 && J(f5) === '[1,1]', { five, two, f5 });
     // the control: a story in Sections
     const s = [await press('[data-category="reorg-docs"]'), await press('.wz-one-new', 1200), await press('[data-new-more="story"]', 700), await ev("(() => { const e = [...document.querySelectorAll('[data-new-list=\"story\"] [data-new-preset]')].map((x) => x.dataset.newPreset); return e; })()")];
     const kind = (s[3] || []).find((x) => x === 'short-story') ?? (s[3] || [])[0]; s.push(await press(`[data-new-list="story"] [data-new-preset="${kind}"]`, 2200)); await write(['The water had been in the kitchen.']); const names = await (async () => { await menuAt(app, 'left', 'parts'); return ev("document.querySelectorAll('[data-reorg-parts] [data-part-row]').length"); })(), f4 = await foot();
