@@ -1,6 +1,6 @@
 import { settled } from '../store/settle';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { fitScaleFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
+import { fitScaleFor, marginYieldFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { NEW_LAND } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, tuckDrawers, useStandingHands } from '../store/menusDrawers';
@@ -177,7 +177,7 @@ export interface DeskFrameProps {
 // DeskFrame runs no dissolve engine of its own: the host's useChromeDissolve writes --fade-dur on an ancestor, and the strip and corkboard carry `chrome-fade desk-dissolve` like every other receding track [DeskFrame §2]
 // #142: the rail's pop-out and its second layer at their own widths (styles: .wz-cascade-panel 300, .wz-cascade-survey 360), the seam between them, the least
 // the second may be beside the first, and the gap kept before the page
-const POPOUT_W = 300, SECOND_W = 360, POPOUT_SEAM = 10, SECOND_LEAST = 200, RAIL_GAP = 4;
+const POPOUT_W = 300, SECOND_W = 360, POPOUT_SEAM = 10, SECOND_LEAST = 200, RAIL_GAP = 4, LIST_CLEAR = 14;   // LIST_CLEAR: between a list that lies over the margin and her words
 const NOTE_ROOM = 12;   // #145: a box beside the page, with its 8 px off the page's edge and 4 kept at the stage's
 
 export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalGlow, rhizome, footTool, corkboard, meter, dissolved, children }: DeskFrameProps) {
@@ -304,7 +304,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         // a saved copy asks its own width, and under COPY_FOLDS_FRONT_UNDER her Page gives it (above 1600, with the menus' margin past it)
         const asks = copyStands && window.innerWidth < COPY_FOLDS_FRONT_UNDER ? copyWidthFor(window.innerWidth) + (small ? 0 : COPY_MARGIN) : 0;
         const backW = asks || (small ? 320 * ck : pair ? MENU_MIN : DRAWER_MIN);
-        let popLimit: number | null = null, opener = 0, oneFree = 0;   // the page's left opener, which the one list may not cover; oneFree: the list's least width where it never moves the page
+        let popLimit: number | null = null, opener = 0, oneFree = 0, listW = 0;   // the page's left opener, which the one list may not cover; oneFree: the list's least width where it never moves the page
         if (out && rail) {
           from = rail.getBoundingClientRect().left;
           const most = centre + (PAGE_W_BASE * kRest) / 2 - PAGE_W_BASE * Math.min(kRest, YIELD_FLOOR) - RAIL_GAP - from;   // the most the page can give on this side
@@ -314,6 +314,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           // above 1600 the page never moves for a menu (Fable, Dec 25, 6:11 am): the list takes the room between the rail and the page's icons, down to 320, and only under that lies over the page's margin
           if (oneList && !small && !second) oneFree = 320;
           const popW = oneList ? Math.round(Math.max(360, Math.min(560, centre - (PAGE_W_BASE * kRest) / 2 - RAIL_GAP - opener - from))) : POPOUT_W;
+          listW = popW;
           one = !!pop && !!second && most < POPOUT_W + POPOUT_SEAM + SECOND_LEAST;   // no room for both: the second takes the pop-out's place until it is closed
           beside = second && pop && !one ? POPOUT_W + POPOUT_SEAM : 0;
           popLimit = oneFree ? null : from + (second ? beside + Math.min(SECOND_W, narrow ? SECOND_W : most - beside) : Math.min(popW, narrow ? popW : most)) + RAIL_GAP + opener;   // under NARROW_W the pop-out is whole, or lies over the Page
@@ -321,12 +322,16 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const leftLimit = Math.max(tools ? railRight + frontW + lane : -Infinity, popLimit ?? -Infinity);
         const rightLimit = Math.min(tutor ? viewRight - backW - lane : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
         const L = leftLimit === -Infinity ? null : leftLimit, R = rightLimit === Infinity ? null : rightLimit;
-        const y = narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt) : { ...pageYieldFor(centre, kRest, L, R), over: false };
+        // NOMAD ON A SMALL LAPTOP (Fable, Dec 26, 3:43 pm; the first try, the other looks wait for the middle-size drawing): a list alone lies over the desk and the Page's margin, and her words keep their size (pageScale.ts)
+        const lies = root.hasAttribute('data-nomad-land') && small && !narrow && alone && from != null && !second && !tools && !tutor && !note && listW > 0;
+        const hers = lies ? stage.querySelector<HTMLElement>('.mode-page .forward-only-editor')?.getBoundingClientRect() : null, sheetNow = lies ? page?.getBoundingClientRect() : null;
+        const margin = hers && sheetNow && sheetNow.width > 0 ? Math.max(0, Math.min(0.3, (hers.left - sheetNow.left) / sheetNow.width)) : 0;
+        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt) : { ...pageYieldFor(centre, kRest, L, R), over: false };
         k = y.k; shift = y.shift + restShift; over = y.over;
         if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
         if (over && tutor) standR = viewRight - backW - lane - (centre - restShift);
         if (from != null && rail && !over) {
-          const room = Math.max(oneFree, Math.floor(centre + shift - (PAGE_W_BASE * k) / 2 - RAIL_GAP - opener - from));
+          const room = lies ? listW : Math.max(oneFree, Math.floor(centre + shift - (PAGE_W_BASE * k) / 2 - RAIL_GAP - opener - from));
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }
