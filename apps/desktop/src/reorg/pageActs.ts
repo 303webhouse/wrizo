@@ -64,16 +64,20 @@ export function moveDoc(entryId: string, drawerId: string, untitled: string): Pa
   return setPageHome(entryId, home.binderId) === 'filed' ? 'done' : 'gone';
 }
 
-/** What a copy of a Page is: her words, its settings, its tags, its ink and its script, in a new record. Not its notes or tutor thread, its Board place (the plan Board it was paired with), its links, its beat,
- *  nor its importedAt. */
-function copyOf(e: JournalEntry, projectId: string, now: string): JournalEntry {
+/** What a copy of a Page keeps of it: her words, its settings, its tags, its ink and its script. Not its notes or tutor thread, its Board place (the plan Board it was paired with), its links,
+ *  nor its importedAt. One list for Copy To (below, in a new record) and for Save a Copy (store/savedCopies.ts, under the same id). */
+export function keptOf(e: JournalEntry): JournalEntry {
   const c = clone(e);
+  for (const k of ['importedAt', 'planBoardId', 'pageLinks', 'tutor', 'beatId', 'routedProjectIds', 'sessionId', 'shelved', 'starred', 'deletedAt', 'purgedAt'] as const) delete c[k];
+  return c;
+}
+function copyOf(e: JournalEntry, projectId: string, now: string): JournalEntry {
+  const c = keptOf(e);
   c.id = generateId();
   c.projectId = projectId;
   c.origin = 'project';
   c.createdAt = now;
   c.updatedAt = now;
-  for (const k of ['importedAt', 'planBoardId', 'pageLinks', 'tutor', 'beatId', 'routedProjectIds', 'sessionId', 'shelved', 'starred', 'deletedAt', 'purgedAt'] as const) delete c[k];
   return c;
 }
 

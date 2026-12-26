@@ -15,6 +15,7 @@ import { mergeScriptDocs } from '../scriptMerge';
 import { announceKeptBoth, noteMerge } from '../mergeNotice';
 import { isSignedOutHere } from '../signedOutHere';
 import { adoptLegacyScratch } from './drafts';
+import { rehomeCopies, sweepCopies } from './copies';
 import { announcePurged, purgedToAnnounce } from './purge';
 import { wipeAllWaiting, wipeWaitingOf } from '../../mobile/noteQueue';
 
@@ -349,8 +350,11 @@ export function applyRemoteRecords(remote: RemoteRecords, refused = false): void
   changed = applyCollection('sessions', cache.sessions, remote.sessions) || changed;
   changed = applyCollection('drafts', cache.drafts, remote.drafts) || changed;
   adoptLegacyScratch();     // the old server row 'scratch' (its owner's) arrives by pull: it belongs under the account's own key
+  // Save a Copy: a Page deleted for good elsewhere still knows its home HERE until it is applied, and its copies go by it
+  for (const rem of remote.journalEntries ?? []) { const loc = rem.purgedAt ? cache.journalEntries.find((e) => e.id === rem.id) : undefined; if (loc && !loc.purgedAt) rehomeCopies(loc); }
   changed = applyCollection('journalEntries', cache.journalEntries, remote.journalEntries) || changed;
   changed = applyCollection('drawers', cache.drawers, remote.drawers) || changed;
+  sweepCopies();
   if (changed) notify();
   announcePurged();
   if (refused) grownFrom(remote.journalEntries ?? []);

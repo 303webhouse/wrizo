@@ -2,6 +2,7 @@ export { type DirtyCollection, generateId, type DirtyRecords, getDirtyRecords, m
 export { getProjects, getProject, peekProject, saveProject, createProject, createBinder } from './persistence/projects';
 export { getStoryPlans, getStoryPlan, getStoryPlanByProjectId, saveStoryPlan, createStoryPlan, setBeatStatus, setCurrentBeat } from './persistence/storyPlans';
 export { SCRATCH_DRAFT_ID, getDraft, saveDraft, clearDraft, saveSession, getSessions } from './persistence/drafts';
+export { isCopyRow } from './persistence/copies';
 export { saveJournalEntry, type JournalPageSeed, createJournalPage, createBinderPage } from './persistence/journal';
 export { createBoardPage, saveBoardBoxes, stashDeletedBoxes, restoreDeletedBox, purgeDeletedBox, getTrashedCards } from './persistence/boards';
 export { getPageLinksOf, getPageLinksTo, type LinkPeer, getLinkPeersOfCard, getLinkPeersByCard, addPageLink, removePageLink, toggleEntryLink, livePinFor, isCardLinkedToEntry, getTombstonedBox } from './persistence/links';

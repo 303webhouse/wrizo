@@ -5,6 +5,7 @@ import { waitingFiles } from './files';
 import { zipStore } from './zipStore';
 import { triggerDownload } from './download';
 import { trackedCopies } from './trackCopies';
+import { copiesForDownload } from './savedCopies';
 import { getCurrentUser } from './currentUser';
 
 // TRUST T2: "DOWNLOAD EVERYTHING", the act behind Settings' button. One .zip: README.txt, Everything.md (her pages, from this device's copy, so words not yet synced are in it) and, when she is
@@ -39,7 +40,7 @@ export async function downloadEverything(): Promise<DownloadEverythingResult> {
       if (!server || typeof server.tables !== 'object') return 'failed';
     }
     const everything = exportEverythingDocument();
-    const files = buildExportFiles({ everythingMd: everything.content, server, tracked: trackedCopies() });
+    const files = buildExportFiles({ everythingMd: everything.content, server, tracked: trackedCopies(), copies: copiesForDownload() });
     const day = new Date().toISOString().slice(0, 10);
     const held = heldFiles(server);
     const names = fileEntryNames(held);
