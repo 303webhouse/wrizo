@@ -44,7 +44,7 @@ await withHarness(async (app) => {
     await key('[', 'BracketLeft', 219); await ev("[...document.querySelectorAll('.wz-sliver-panel [role=\"tab\"]')].filter((e) => e.getBoundingClientRect().width > 0).pop()?.click(); null"); await sleep(900);
     o.sect = await ev("(() => ({ tools: lp.all('.wz-sliver-panel :is(.reorg-dockind-btn, .reorg-parts-tool)').map((e) => [e.textContent.trim().slice(0, 14), lp.capsule(e)]), names: lp.all('.wz-sliver-panel .reorg-parts-row .reorg-parts-name').map((e) => Math.round(e.getBoundingClientRect().width)), counts: lp.all('.wz-sliver-panel .reorg-parts-words').map((e) => [e.innerText.trim(), e.getAttribute('aria-label') || e.textContent.trim()]) }))()");
     await tap('.wz-sliver-panel [aria-label]', 'close'); await sleep(400);
-    await tap('[data-reorg-rail] [data-category="settings"]'); await sleep(900); o.full = await ev("(() => { const e = lp.all('.wz-fullscreen-toggle')[0]; return e ? { capsule: lp.capsule(e), under: getComputedStyle(e).textDecorationLine } : null; })()");
+    await tap('[data-reorg-rail] [data-category="settings"]'); await sleep(900); o.full = await ev("(() => { const e = lp.all('.wz-fullscreen-toggle')[0]; return e ? { capsule: lp.capsule(e), under: getComputedStyle(e).textDecorationLine, lined: lp.line(e), round: parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0 } : null; })()");
     await tap('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(900); await tap('.wz-cascade-panel .wz-doors-more'); await sleep(700);
     o.more = await ev("(() => { const e = lp.all('.wz-more-search')[0]; if (!e) return null; e.focus(); const s = getComputedStyle(e), i = document.createElement('i'); i.style.color = getComputedStyle(document.documentElement).getPropertyValue('--nomad-act'); document.body.append(i); const act = getComputedStyle(i).color; i.remove(); return { line: lp.line(e), foot: / 0px -2px 0px 0px inset$/.test(s.boxShadow), ring: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0, act }; })()");
     // the Board
@@ -70,7 +70,9 @@ await withHarness(async (app) => {
   ok('L1 the funnel stands clear above the words in the three list views', all((s) => s.funnel.length === 3 && s.funnel.every((q) => q[1] && q[2] <= q[3])), say((s) => s.funnel));
   ok("L2 the Outline's Presets is a capsule; its arrows are not seen at rest and one row's wake under the pointer", all((s) => s.presets === true && s.rest === 0 && s.over === 1), say((s) => [s.presets, s.rest, s.over]));
   // it was: 'Search Presets wears the act line alone', s.more.ring, an orange outline round the field
-  ok('P1 Full Screen is a capsule with no line under it; Search Presets wears one line at its foot and no ring', all((s) => s.full.capsule && s.full.under === 'none' && !s.more.line && s.more.foot && !s.more.ring), say((s) => [s.full, s.more]));
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: every look's buttons are square since the one shape of Dec 25, Nomad's too):
+  //> ok('P1 Full Screen is a capsule with no line under it; Search Presets wears one line at its foot and no ring', all((s) => s.full.capsule && s.full.under === 'none' && !s.more.line && s.more.foot && !s.more.ring), say((s) => [s.full, s.more]));
+  ok('P1 Full Screen is a square fill, or a plain word, with no line round it nor under it; Search Presets wears one line at its foot and no ring', all((s) => !!s.full && s.full.lined === false && s.full.round <= 1 && s.full.under === 'none' && !s.more.line && s.more.foot && !s.more.ring), say((s) => [s.full, s.more]));
   ok("T1 a tag's page: its two buttons are capsules, no Card is lined", all((s) => s.tagThere && s.tag.acts.length >= 2 && s.tag.acts.every((q) => q[1]) && s.tag.cards >= 1 && s.tag.lined === 0), say((s) => s.tag));
   ok("C1 an open Card's side handle has no line", all((s) => s.grip === true), say((s) => s.grip));
 });
