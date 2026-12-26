@@ -170,13 +170,14 @@ export function publicationFacts(entryId: string): BxPart[] {
   const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
   // a Contents that fills itself has its rows to send: it is not a Section with no words
   const named = rows.map((r) => ({ id: r.id, name: getJournalEntry(r.id)?.pageSettings?.name?.trim() ?? '', level: r.level }));
+  const titled = !!docId && !unnamedDoc(getProject(docId)?.title);   // a named Doc's Title Page prints her name for it
   return rows.map((r) => {
     const e = getJournalEntry(r.id);
     const fills = !!e && buildsContents(e) && contentsRows(r.id, named).length > 0;
     // her Index and a list that builds itself (her Sources, her world) store no words of their own: what they build is what goes out
     const built = !!e && (docId && isIndexSection(e) ? indexLines(indexOf(docId)).length > 0 : buildsItself(e) && !!withBuilt(e, cited).text);
     // her Map Section is its picture: never a Section with no words, where there is land to draw
-    return { id: r.id, n: r.n, heading: r.heading, level: r.level, ...(e && isTitlePage(e) ? { bare: true } : {}), ...(e && menuTypeOf(e.id) === 'story' && bookPageOf(e.pageSettings?.name ?? '') ? { matter: true } : {}), empty: !e || (!fills && !built && !(isMapSection(e) && mapFigure(e, figureWords())) && !treeStands(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
+    return { id: r.id, n: r.n, heading: r.heading, level: r.level, ...(e && isTitlePage(e) ? { bare: true, ...(titled ? { builds: true } : {}) } : {}), empty: !e || (!fills && !built && !(isMapSection(e) && mapFigure(e, figureWords())) && !treeStands(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
   });
 }
 

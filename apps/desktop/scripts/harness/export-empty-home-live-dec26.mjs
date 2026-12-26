@@ -1,13 +1,15 @@
 // A SECTION WITH NOTHING IN IT STAYS HOME UNLESS SHE TICKS IT (EXPORT; Fable, Dec 26, 10:28 am, number 1): "In What Goes Out it stands unticked when the window opens, gray, with "No Words" at its end; she may
 // tick it and then its name goes out alone, as today. Nothing in it means: no words, no drawing, no figure, and nothing that builds itself. The counts at the head, the picture, Copy Text, This Project and
 // Publish go by the same list. "7 Sections With No Words" stays under Before You Export and still opens them."
-//   EH1  the window opens with the Sections that have nothing unticked, gray, each saying No Words; written, drawn, a picture, a heading over written ones and a Contents that fills stay ticked; the count says 6 of 9
+//   EH1  the window opens with the Sections that have nothing unticked, gray, each saying No Words; written, drawn, a picture, a heading over written ones, a Contents that fills and a named Doc's Title Page (it
+//        prints that name) stay ticked; the count says 7 of 9
 //   EH2  Before You Export says how many Sections have no words, ticked or not, and pressing it opens What Goes Out at the first of them
 //   EH3  Copy Text holds what is ticked and no name of what stays home; the Contents lists only what goes
 //   EH4  she ticks one: it is no longer gray and its name goes out; the window opens afresh with it at home again
 //   EH5  Publish opens with the same ticks, and its Sections tab says No Words on the same ones
 //   EH6  This Project: a Page with nothing stands unticked and says so; inside a Page, its Sections with nothing stay home; ticked, the Page's name goes
 //   EH7  one Section alone goes as it did: no ticks, and its file is made
+//   EH9  in a Doc with no name the empty Title Page has nothing to print: it stays home
 //   EH0  every page opened and every control was reached
 // Run: node scripts/harness/export-empty-home-live-dec26.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -19,7 +21,7 @@ const { menuAt } = await import('../menu-at.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['EH1', 'EH8', 'EH2', 'EH3', 'EH4', 'EH5', 'EH6', 'EH7', 'EH0'];
+const NAMES = ['EH1', 'EH8', 'EH2', 'EH3', 'EH4', 'EH5', 'EH6', 'EH7', 'EH9', 'EH0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -47,7 +49,7 @@ await withHarness(async (app) => {
     await ev("location.hash = '#/'; null"); await sleep(400);
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme', ${J(theme)}); null`);
     await fresh();
-    const keys = ['title', 'toc', 'summary', 'findings', 'part', 'chapter', 'sketch', 'picture', 'cited', 'tide', 'ideas', 'solo'];
+    const keys = ['title', 'toc', 'summary', 'findings', 'part', 'chapter', 'sketch', 'picture', 'cited', 'tide', 'ideas', 'solo', 'untTitle', 'untWords'];
     const ids = Object.fromEntries(keys.map((k) => [k, `eh-${tag}-${k}`]));
     await ev(`(() => { const W = window, ids = ${J(ids)};
       const born = (id, text, extra, k) => W.wrizoCreateJournalPage({ id, text, source: 'page', createdAt: '2026-04-01T00:00:' + String(k).padStart(2, '0') + '.000Z', ...extra });
@@ -68,6 +70,9 @@ await withHarness(async (app) => {
       section(ids.tide, other, 'Low Tide', 1, 'The flats went out to the edge of sight.', 0, null, 10);
       born(ids.ideas, '', { origin: 'project', projectId: loose.id, orderIndex: 1 }, 11); W.wrizoPatchEntry(ids.ideas, { pageSettings: { name: 'Ideas' } });
       born(ids.solo, '', { origin: 'loose' }, 12); W.wrizoPatchEntry(ids.solo, { pageSettings: { name: 'A Bare Page' } });
+      const spare = W.wrizoCreateDrawer('Spare'), unnamed = W.wrizoCreateProject('Untitled'); W.wrizoSetProjectDrawer(unnamed.id, spare.id);
+      section(ids.untTitle, unnamed, 'Title Page', 0, '', 0, { settings: { template: 'title' } }, 13);
+      section(ids.untWords, unnamed, 'Summary', 1, 'Nobody has named this one yet.', 0, null, 14);
       W.wrizoFlushNow();
       return null; })()`);
     await ev(`Object.values(${J(ids)}).forEach((id) => localStorage.setItem('wrizo-mode-page-' + id, 'drafting')); history.replaceState(null, '', '/?reorg=1#/page/${ids[page]}'); null`);
@@ -96,10 +101,10 @@ await withHarness(async (app) => {
   const r1 = await rows();
   const c1 = await textOf(`${W} [data-export-count]`);
   await frame('EH-1-window-machina-2560');
-  const home = ['title', 'findings', 'cited'], stays = r1.rows.filter((r) => !r.on).map((r) => r.id), tagged = r1.rows.filter((r) => r.end !== null);
+  const home = ['findings', 'cited'], stays = r1.rows.filter((r) => !r.on).map((r) => r.id), tagged = r1.rows.filter((r) => r.end !== null);
   const grayed = r1.rows.filter((r) => r.color === r1.mid).map((r) => r.id);
-  ok('EH1 the Sections with nothing in them stand unticked, gray, each saying No Words; the rest ticked; 6 of 9 Sections',
-    J(name(stays)) === J(home) && J(name(tagged.map((r) => r.id))) === J(home) && tagged.every((r) => r.end === 'No Words') && J(name(grayed)) === J(home) && c1 === '6 of 9 Sections',
+  ok('EH1 the Sections with nothing in them stand unticked, gray, each saying No Words; the rest ticked, the Title Page with them; 7 of 9 Sections',
+    J(name(stays)) === J(home) && J(name(tagged.map((r) => r.id))) === J(home) && tagged.every((r) => r.end === 'No Words') && J(name(grayed)) === J(home) && c1 === '7 of 9 Sections',
     { stays: name(stays), tagged: name(tagged.map((r) => r.id)), ends: tagged.map((r) => r.end), grayed: name(grayed), c1, rows: r1.rows.length });
 
   // ---- EH8, her file: the head counts Word's pages of what goes out, and only her own untick is in the file's name ----
@@ -113,7 +118,7 @@ await withHarness(async (app) => {
   const mine = await download();
   await closeWindow(); await openWindow(); await sleep(500);
   ok('EH8 the head counts the Word pages of what goes out; her file is named plainly, and says how many Sections only when she left one out',
-    paged && /^\d+ Pages? · [\d,]+ Words$/.test(sum8 || '') && J(whole) === J(['Tide Report.docx']) && J(mine) === J(['Tide Report (5 of 9 Sections).docx']), { sum8, whole, mine });
+    paged && /^\d+ Pages? · [\d,]+ Words$/.test(sum8 || '') && J(whole) === J(['Tide Report.docx']) && J(mine) === J(['Tide Report (6 of 9 Sections).docx']), { sum8, whole, mine });
 
   // ---- EH2, Before You Export ----
   const said = await textOf(`${W} [data-bx-line="emptyParts"]`);
@@ -136,7 +141,7 @@ await withHarness(async (app) => {
   const r4b = await rows();
   const f4 = r4.rows.find((r) => r.id === ids.findings), f4b = r4b.rows.find((r) => r.id === ids.findings);
   ok('EH4 she ticks one: it is no longer gray and its name goes out; the window opens afresh with it at home again',
-    !!f4 && f4.on && f4.color !== r4.mid && c4 === '7 of 9 Sections' && line(t4, 'Findings') && !!f4b && !f4b.on, { f4, c4, t4: t4.slice(0, 400), f4b });
+    !!f4 && f4.on && f4.color !== r4.mid && c4 === '8 of 9 Sections' && line(t4, 'Findings') && !!f4b && !f4b.on, { f4, c4, t4: t4.slice(0, 400), f4b });
   await closeWindow();
 
   // ---- EH5, Publish ----
@@ -166,8 +171,8 @@ await withHarness(async (app) => {
   const p6b = await pagesNow(), t6b = await copyText();
   const pg = (list, x) => list.find((p) => p.name === x);
   ok('EH6 This Project: a Page with nothing stands unticked and says so, a Page\'s Sections with nothing stay home, and ticked the Page\'s name goes',
-    p6.length === 3 && !!pg(p6, 'Ideas') && !pg(p6, 'Ideas').on && !pg(p6, 'Ideas').shut && pg(p6, 'Ideas').end === 'No Words' && !!pg(p6, 'Tide Report')?.on && !!pg(p6, 'Low Tide')?.on && pg(p6, 'Tide Report').count === '6 Sections'
-    && /^2 Pages · [\d,]+ Words$/.test(h6 || '') && line(t6, 'Chapter One') && line(t6, 'Low Tide') && !/Findings|Works Cited|Title Page|Ideas/.test(t6) && !!pg(p6b, 'Ideas')?.on && line(t6b, 'Ideas') && !/Findings|Works Cited/.test(t6b),
+    p6.length === 3 && !!pg(p6, 'Ideas') && !pg(p6, 'Ideas').on && !pg(p6, 'Ideas').shut && pg(p6, 'Ideas').end === 'No Words' && !!pg(p6, 'Tide Report')?.on && !!pg(p6, 'Low Tide')?.on && pg(p6, 'Tide Report').count === '7 Sections'
+    && /^3 Pages · [\d,]+ Words$/.test(h6 || '') && line(t6, 'Chapter One') && line(t6, 'Low Tide') && !/Findings|Works Cited|Title Page|Ideas/.test(t6) && !!pg(p6b, 'Ideas')?.on && line(t6b, 'Ideas') && !/Findings|Works Cited/.test(t6b),
     { p6, h6, t6: t6.slice(0, 600), t6b: t6b.slice(-300) });
   await closeWindow();
 
@@ -177,6 +182,15 @@ await withHarness(async (app) => {
   await sleep(700);
   const solo = await ev(`({ rows: document.querySelectorAll('${W} [data-export-part]').length, go: document.querySelector('${W} [data-export-go]')?.disabled ?? null, sum: document.querySelector('${W} [data-export-sum]')?.textContent.trim() ?? null })`);
   ok('EH7 one Section alone goes as it did: no ticks, and its file is made', solo.rows === 0 && solo.go === false, solo);
+  await closeWindow();
+
+  // ---- EH9, a Doc with no name ----
+  ids = await open('untWords'); name = short(ids);
+  await openWindow();
+  await sleep(700);
+  const r9 = await rows(), c9 = await textOf(`${W} [data-export-count]`);
+  ok('EH9 in a Doc with no name the empty Title Page has nothing to print: it stays home',
+    J(name(r9.rows.filter((r) => !r.on).map((r) => r.id))) === J(['untTitle']) && r9.rows.find((r) => r.id === ids.untTitle)?.end === 'No Words' && c9 === '1 of 2 Sections', { rows: r9.rows.map((r) => `${name([r.id])[0]}:${r.on}:${r.end}`), c9 });
   await closeWindow();
 
   // ---- the other rooms and the small screen, to be looked at ----

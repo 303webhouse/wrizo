@@ -10,20 +10,19 @@
 // A line is added here when its data lands: `notes` is a list, in the stage menus' order, for that.
 
 /** One Part as the publishing sheet draws it: the facts this reads. */
-export interface BxPart { id: string; n: number; heading: string; empty: boolean; level?: number; bare?: boolean; matter?: boolean }
+export interface BxPart { id: string; n: number; heading: string; empty: boolean; level?: number; bare?: boolean; builds?: boolean }
 
 // A SECTION WITH NOTHING IN IT STAYS HOME UNLESS SHE TICKS IT (Fable, Dec 26, 10:28 am). `empty`: no words, no drawing, no figure, and nothing that builds itself (reorg/publishing.ts). One with nothing of its own
-// that stands over a written one is its heading and goes with it; a bare one prints no name, so it heads nothing. A Doc of one Section has no ticks: it always goes.
-export interface HomePart { id: string; level?: number; empty: boolean; bare?: boolean; matter?: boolean }
+// that stands over a written one is its heading and goes with it; a bare one prints no name, so it heads nothing. A Title Page of a named Doc builds itself from that name (`builds`): it has no words of hers and
+// goes all the same, on its own sheet, as the count has it. A Doc of one Section has no ticks: it always goes.
+export interface HomePart { id: string; level?: number; empty: boolean; bare?: boolean; builds?: boolean }
 
 /** The ones with nothing in them, in any Doc, of one Section too (This Project lists such a Page unticked). */
 export function nothingIn(parts: readonly HomePart[]): string[] {
   return parts.filter((p, i) => {
     let written = false;
     for (let j = i + 1; j < parts.length && (parts[j]!.level ?? 0) > (p.level ?? 0); j += 1) written = written || !parts[j]!.empty;
-    // a book's Title Page stays in where the first written Section after it is a book page of hers (copyright, dedication, epigraph): without its sheet that page would stand under the title
-    const sheet = !!p.bare && !!parts.slice(i + 1).find((q) => !q.empty)?.matter;
-    return !(!p.empty || sheet || (!p.bare && written));
+    return !(!p.empty || p.builds || (!p.bare && written));
   }).map((p) => p.id);
 }
 
