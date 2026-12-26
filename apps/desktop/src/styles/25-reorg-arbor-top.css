@@ -104,7 +104,8 @@
 /* the number's ink is also its text FILL (Actions 44996268396: by night Arbor's dim letters the bar's contents in --text-hi cream !important, so the walnut
    numbers on cold blue and honey went cream, 2.21 and 1.88); the fill paints the glyphs and that rule does not reach it - as the rail's boxes do (RailBox) */
 :root[data-arbor2][data-theme='plateau'] .reorg-top-tag{ box-shadow:0 0 0 1px #EFE4CB; }
-:root[data-arbor2][data-theme='plateau'] .reorg-top[data-reorg-top='board']{ min-height:33px; }
+/* a Page's row has stood 34 px since the words row came, so the Canvas's is 34 too and the bar is one height on both (Fable, Dec 26) */
+:root[data-arbor2][data-theme='plateau'] .reorg-top[data-reorg-top='board']{ min-height:34px; }
 /* THE WRIZORS' PASS 4 (claude/wrizors/arbor-reorg-pass-4.md section 1; Fable, Nov 22 1:40 am).
    REAL 1, the tag's number. By day it painted #3A3531 on cold blue, 4.42:1: a 10 px digit's thin strokes never reach the walnut ink, so the number is set
    heavier and a size up (700, 11 px), its strokes painting the ink itself. By night Arbor's dim (arbor-v2.css section 6.2) takes the bar's children to
