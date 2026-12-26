@@ -49,9 +49,16 @@ export function keepCaretVisible(node: HTMLElement): void {
 
 // THE KEYS CROSS A SCRIPT'S LINES (the walk with no mouse, NOMAD, Dec 25). Each line is an editor of its own, so the browser's Up and Down stop at its edge: these say when she is on its first or last row, and which letter of the next line stands in her column.
 const rowsOf = (n: Node): DOMRect[] => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()].filter((q) => q.height > 0); };
-export const caretColumn = (node: HTMLElement): number => caretRectIn(node).left;
+// where a row wraps, one place is both the end of a row and the start of the next, and the browser gives the first: her caret stands before a letter, so that letter says which row she is on
+function caretRow(node: HTMLElement): DOMRect {
+  const text = node.firstChild, at = getCaretOffset(node);
+  if (!(text instanceof Text) || at >= text.data.length) return caretRectIn(node);
+  const r = document.createRange(); r.setStart(text, at); r.setEnd(text, at + 1);
+  return [...r.getClientRects()].find((q) => q.height > 0) ?? caretRectIn(node);
+}
+export const caretColumn = (node: HTMLElement): number => caretRow(node).left;
 export function onEdgeRow(node: HTMLElement, up: boolean): boolean {
-  const c = caretRectIn(node), rows = rowsOf(node);
+  const c = caretRow(node), rows = rowsOf(node);
   return !rows.length || (up ? c.top - Math.min(...rows.map((q) => q.top)) : Math.max(...rows.map((q) => q.bottom)) - c.bottom) < c.height * 0.6;
 }
 /** The letter of that line nearest her column: on its first row going down, on its last going up. */
