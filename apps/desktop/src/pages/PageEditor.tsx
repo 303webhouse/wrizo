@@ -177,6 +177,7 @@ import { askMarks } from '../store/markEvents';
 import { readClipboardText } from '../store/clipboard';
 import { notePasteBlocked, shadowAllows } from '../store/voiceWall';
 import { docCalled } from '../store/docName';
+import { useMarksFollow } from './pageEditor/useMarksFollow';
 
 // the address's own state, never stored: on a new Section she made from the end of another, which one; on the Section she comes back to by Ctrl + Z, the one whose words come home (`homing`: what the cut was)
 const SECTION_AFTER = 'wrizo-section-after', SECTION_HOME = 'wrizo-section-home';
@@ -797,6 +798,9 @@ function PageEditorView({ id }: { id: string }) {
   const reconcileRef = useRef<() => boolean>(() => false);
   const lastTypedAtRef = useRef(0);   // when she last pressed a key in this editor: the page is not rebuilt under her fingers
   const { flush, onTextChange } = usePageAutosave({ unbornRef, id, textRef, lastSavedRef, setText, text, reconcileRef });
+  // HER MARKS GO WITH HER WORDS (Fable's yes, Dec 26; pageEditor/useMarksFollow.ts): a mark on words moves with them, in the same frame, and is saved with them
+  const follow = useMarksFollow({ sheetRef: inkSheetRef, textRef, strokes, inkKey: id, keep: (moved) => { lastSavedRef.current = textRef.current; persistStrokes(moved); } });
+  const onWords = (next: string) => { follow(next); onTextChange(next); };
   // THE REORG - moving between Parts (reorg/PartMoves.tsx) saves her typing first, then goes: one stable function, so the memoized moves never
   // need this render's closure (they render on a move, never on a keystroke)
   const leaveRef = useRef<() => void>(() => {});
@@ -1381,7 +1385,7 @@ function PageEditorView({ id }: { id: string }) {
         mode={mode}
         marksId={mode === 'journal' || !realEntry ? undefined : id}
         autoFocus={initialText.trim() === '' && !nameFirst}
-        onChange={onTextChange}
+        onChange={onWords}
         onFormatKey={mode === 'drafting' ? applyRailFormat : undefined}
         headline={headline}
         onOwnStep={ownStep}
