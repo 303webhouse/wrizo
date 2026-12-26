@@ -103,6 +103,12 @@
 .wz-rn-done span{ color:var(--text-mid); font-size:var(--sz-btn-words); }
 .wz-rn-done[data-rename-card] span{ color:var(--text-hi); font-size:var(--sz-menu-row-words); }
 .wz-rn-said{ margin:0; padding:0 8px; color:var(--text-mid); }
+/* CHECK THIS SCRIPT (reorg/ScriptCheck.tsx): its button is Where Did I Say That?'s; its list is plain lines, each a press, no box, no color of alarm */
+.wz-sc{ --said-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); margin:14px 0 4px; }
+.wz-sc-none{ margin:8px 0 0; padding:0 10px; color:var(--text-mid); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); line-height:1.45; }
+.wz-sc-list{ list-style:none; margin:6px 0 0; padding:0; }
+.wz-sc-row{ position:static; display:block; width:100%; min-height:32px; margin:0; padding:7px 10px; box-sizing:border-box; background:none; border:0; border-radius:0; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); line-height:1.45; text-align:left; overflow-wrap:anywhere; cursor:pointer; }
+.wz-sc-row:hover, .wz-sc-row:focus-visible{ background:color-mix(in srgb, var(--text-hi) 10%, transparent); outline:none; }
 .wz-name-row[data-made]{ box-shadow:inset 3px 0 0 var(--brass); background:color-mix(in srgb, var(--text-hi) 6%, transparent); }
 /* the places on the page, underlined by the browser's highlight layer: no word, line or caret moves. The app's day green on her paper, its night green on a dark page. */
 ::highlight(wz-rename){ text-decoration:underline 2px #256238; text-underline-offset:3px; }
