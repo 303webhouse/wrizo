@@ -1,7 +1,7 @@
 // A COMIC'S WORDS FIND ITS BOARD, BROWSERLESS (PRESETS-B; Fable, Dec 26, 6:28 am, VISUAL-B's line 7: "what does New, and Find, give for "comic", "manga", "graphic novel" and "panels"?").
 //   C1  New's list: "comic", "comics", "comic book", "manga", "graphic novel" and "panels" each find Comic Pages; a name still stands first ("comic" Comic Pages, "manga" Manga Five)
 //   C2  every search word written for a Visual preset finds that preset in New, as it does in a Board's own presets window
-//   C3  Find or Do answers the comic's four words ("comics", "comic book", "graphic novel", "webcomic"), from the start of a word, after a preset's name, and no other search word (Fable, 7:13 am)
+//   C3  Find or Do answers the comic's four words ("comics", "comic book", "graphic novel", "webcomic") (Fable, 7:13 am); a name still stands before a word (every preset answers its own words since 7:54)
 // Run: node scripts/harness/comic-words-dec26-unit.mjs (from apps/desktop; needs no box turn)
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -38,8 +38,11 @@ try {
   const find = (q) => M.presetFinds(items, q).map((x) => x.name);
   const want = { comics: 'Comic Pages', 'comic book': 'Comic Pages', 'comic books': 'Comic Pages', 'graphic novel': 'Comic Pages', 'graphic n': 'Comic Pages', 'new graphic novel': 'Comic Pages', webcomic: 'Scroll Strip' };
   const lost = Object.keys(want).filter((q) => !find(q).includes(want[q]));
-  const not = ['raphic novel', 'ebcomic', 'webtoon', 'storyboards', 'turnaround', 'co'].filter((q) => find(q).length > 0);
-  ok('C3 Find or Do answers the comic\'s four words from the start of a word, after a name, and no other search word', lost.length === 0 && not.length === 0 && find('graphic')[0] === 'Graphic Layout' && find('graphic').includes('Comic Pages') && JSON.stringify(find('manga')) === JSON.stringify(['Manga Five']), { lost, not, graphic: find('graphic'), manga: find('manga') });
+  // SUPERSEDED (PRESETS-B, Dec 26, 7:54 am: "My old rule (by name only) falls with this one": every preset now answers its own search words). As they stood:
+  //> const not = ['raphic novel', 'ebcomic', 'webtoon', 'storyboards', 'turnaround', 'co'].filter((q) => find(q).length > 0);
+  //> ok('C3 Find or Do answers the comic\'s four words from the start of a word, after a name, and no other search word', lost.length === 0 && not.length === 0 && find('graphic')[0] === 'Graphic Layout' && find('graphic').includes('Comic Pages') && JSON.stringify(find('manga')) === JSON.stringify(['Manga Five']), { lost, not, graphic: find('graphic'), manga: find('manga') });
+  const not = ['raphic novel', 'ebcomic', 'co'].filter((q) => find(q).length > 0);
+  ok('C3 Find or Do answers the comic\'s four words, and a name still stands before a word', lost.length === 0 && not.length === 0 && find('graphic')[0] === 'Graphic Layout' && find('graphic').includes('Comic Pages') && find('manga')[0] === 'Manga Five', { lost, not, graphic: find('graphic'), manga: find('manga') });
 } catch (e) {
   failed += 1;
   console.log(`FAIL  the check itself stopped  ${String(e && e.stack || e).slice(0, 700)}`);
