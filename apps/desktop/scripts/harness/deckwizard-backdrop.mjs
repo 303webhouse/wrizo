@@ -6,7 +6,10 @@
 // mouse events) - one on the open backdrop clear of all chrome, one at the centre of the rail. Each must hit the backdrop, and the
 // click must only close the wizard: the address and the board's cards unchanged. A missing control is a failed check, never a crash.
 // Run: node scripts/harness/deckwizard-backdrop.mjs   (from apps/desktop, dist-web built, box turn granted)
+// SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset now (Fable, Dec 25, 7:49 am); a preset's questions are still the wizard's). As it stood:
+//> import { withHarness } from '../runtime-verify.mjs';
 import { withHarness } from '../runtime-verify.mjs';
+import { openBoardPresets } from './presets-b/board-door.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -36,15 +39,25 @@ const freshBoard = async (app, theme) => {
 };
 
 // the board's own "From a deck…" tool (b3.mjs's door 2); opening is not this file's subject, so the tool is pressed as b3 presses it
+// SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: the window stands on New's own backdrop). As it stood:
+//> const openWizard = async (app) => {
+//>   const pressed = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find(x => x.textContent.trim() === 'From a deck…'); if (!b) return false; b.click(); return true; })()");
+//>   if (!pressed) return false;
+//>   try { await app.waitFor("!!document.querySelector('.deck-wizard-backdrop')", { label: 'deck wizard open', timeout: 4000 }); } catch { return false; }
+//>   await sleep(250);
+//>   return true;
+//> };
 const openWizard = async (app) => {
-  const pressed = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find(x => x.textContent.trim() === 'From a deck…'); if (!b) return false; b.click(); return true; })()");
-  if (!pressed) return false;
-  try { await app.waitFor("!!document.querySelector('.deck-wizard-backdrop')", { label: 'deck wizard open', timeout: 4000 }); } catch { return false; }
+  const press = async (sel, ms) => { await app.evalJs(`document.querySelector(${JSON.stringify(sel)})?.click(); true`); await sleep(ms); };
+  if (!(await openBoardPresets(app, press))) return false;
+  try { await app.waitFor("!!document.querySelector('.wz-new-over [data-new-window]')", { label: "New's window open", timeout: 4000 }); } catch { return false; }
   await sleep(250);
   return true;
 };
 
-const snapshot = (app) => app.evalJs("({ hash: location.hash, cards: document.querySelectorAll('.board-box').length, wizard: !!document.querySelector('.deck-wizard-backdrop') })");
+// SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset now (Fable, Dec 25, 7:49 am); a preset's questions are still the wizard's). As it stood:
+//> const snapshot = (app) => app.evalJs("({ hash: location.hash, cards: document.querySelectorAll('.board-box').length, wizard: !!document.querySelector('.deck-wizard-backdrop') })");
+const snapshot = (app) => app.evalJs("({ hash: location.hash, cards: document.querySelectorAll('.board-box').length, wizard: !!document.querySelector('.wz-new-over, .deck-wizard-backdrop') })");
 
 await withHarness(async (app) => {
   for (const theme of ['plateau', 'flux']) {
@@ -64,16 +77,25 @@ await withHarness(async (app) => {
       if (pt) await click(app, pt);
       await sleep(400);
       const after = await snapshot(app);
-      ok(`${T} (${where}): a click ${where === 'rail' ? 'at the centre of the rail' : 'on the open backdrop'} hits the deck wizard's backdrop and only closes the wizard - same address, same cards`,
-        opened && !!pt && hit === 'deck-wizard-backdrop' && after.wizard === false && after.hash === before.hash && after.cards === before.cards,
+      // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset now (Fable, Dec 25, 7:49 am); a preset's questions are still the wizard's). As it stood:
+      //> ok(`${T} (${where}): a click ${where === 'rail' ? 'at the centre of the rail' : 'on the open backdrop'} hits the deck wizard's backdrop and only closes the wizard - same address, same cards`,
+      //>   opened && !!pt && hit === 'deck-wizard-backdrop' && after.wizard === false && after.hash === before.hash && after.cards === before.cards,
+      //>   JSON.stringify({ opened, pt, hit, before, after }));
+      ok(`${T} (${where}): a click ${where === 'rail' ? 'at the centre of the rail' : 'on the open backdrop'} hits the Presets window's backdrop and only closes it - same address, same cards`,
+        opened && !!pt && hit === 'wz-new-over' && after.wizard === false && after.hash === before.hash && after.cards === before.cards,
         JSON.stringify({ opened, pt, hit, before, after }));
+      // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset now (Fable, Dec 25, 7:49 am); a preset's questions are still the wizard's). As it stood:
+      //> if (after.wizard) { await app.key('Escape'); await sleep(300); }
+      //> if (await app.evalJs("!!document.querySelector('.deck-wizard-backdrop')")) { await app.evalJs("document.querySelector('.deck-wizard-close')?.click()"); await sleep(300); }
       if (after.wizard) { await app.key('Escape'); await sleep(300); }
-      if (await app.evalJs("!!document.querySelector('.deck-wizard-backdrop')")) { await app.evalJs("document.querySelector('.deck-wizard-close')?.click()"); await sleep(300); }
+      if (await app.evalJs("!!document.querySelector('[data-new-window]')")) { await app.evalJs("document.querySelector('[data-new-close]')?.click()"); await sleep(300); }
       await sleep(300);
     }
     // the wizard's own close (X) still closes it - the portal moves where it renders, nothing about how it is dismissed
     const opened2 = await openWizard(app);
-    const x = opened2 ? await app.evalJs("(() => { const b = document.querySelector('.deck-wizard-close'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()") : null;
+    // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset now (Fable, Dec 25, 7:49 am); a preset's questions are still the wizard's). As it stood:
+    //> const x = opened2 ? await app.evalJs("(() => { const b = document.querySelector('.deck-wizard-close'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()") : null;
+    const x = opened2 ? await app.evalJs("(() => { const b = document.querySelector('[data-new-close]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()") : null;
     if (x) await click(app, x);
     await sleep(400);
     const afterX = await snapshot(app);
