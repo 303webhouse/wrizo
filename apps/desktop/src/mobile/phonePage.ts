@@ -22,6 +22,7 @@ import { isKept, keptOf } from '../store/keptPerson';
 import { getJournalEntry } from '../store/persistence';
 import { styleGuideOf } from '../reorg/docSettings';
 import { readNotes, writeMarkers } from '../reorg/footnotes';
+import { footParts } from '../reorg/footHome';
 import { inlineHtml, markdownToHtml, plainToHtml } from '../reorg/publishingHtml';
 import { noteMarker, publicationText } from '../reorg/publishingText';
 
@@ -40,10 +41,12 @@ function contents(e: Parameters<typeof partsOfDoc>[0], after: readonly string[])
   const levels = new Map(partsOfDoc(e).parts.map((p) => [p.id, p.level]));
   const sections = [e.id, ...after].map((id) => {
     const x = getJournalEntry(id), map = !!x && buildsOf(x)?.kind === 'map' && buildsWorld(x);
-    const empty = !!x && isTreeSection(x) && !treeStands(x);   // a Family Tree with nobody in it puts nothing on a page either
-    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : empty ? { bare: true } : {}) };
+    const tree = !!x && isTreeSection(x), empty = tree && !treeStands(x);   // a Family Tree with nobody in it puts nothing on a page either
+    const built = !!x && (buildsItself(x) || buildsContents(x));
+    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, text: (x && built ? withBuilt(x).text : x?.text) ?? '', built, ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : empty ? { bare: true } : tree ? { tree: true } : {}) };
   });
-  const rows = contentsRows(e.id, sections);
+  // the same ones the files list: a Section with nothing in it is not one of them (reorg/footHome.ts; a Title Page stands before a Contents, never after it)
+  const rows = contentsRows(e.id, footParts(sections, 0, false));
   return rows.length ? `<ol class="mc-toc">${rows.map((r) => `<li style="margin-left:${r.level * 16}px">${esc(r.name)}</li>`).join('')}</ol>` : '';
 }
 

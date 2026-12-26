@@ -141,6 +141,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   // what Before You Export reads, worked out once for what is drawn: a list that builds itself and her world are a real search of her words
   const facts = useMemo(() => publicationFacts(entryId), [entryId, doc]);   // eslint-disable-line react-hooks/exhaustive-deps
   const home = useMemo(() => new Set(stayHome(facts)), [facts]);   // the Sections with nothing in them: unticked as the window opens, and said so
+  const thinned = short || home.size > 0;   // the count at the page's foot leaves out what stays home (reorg/footHome.ts): with any such Section the file's pages are laid here
   const world = useMemo(() => (doc ? fromWorld(chosen.map((p) => p.id)) : null), [doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const asks = useMemo(() => way === 'docx' && !!doc && wordWillAsk(doc, ids), [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const manu = useMemo(() => (read ? submissionFacts(entryId, read, ids) : null), [entryId, read, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -167,7 +168,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   // Word's pages once she has set the file otherwise than her Pages, or where not every Section goes: the count at the page's foot no longer says them, so they are laid (reorg/countDoc.ts)
   useEffect(() => {
     let live = true;
-    if (way !== 'docx' || !read || none || (!isFormatted(format) && !short)) { setLaid(0); return undefined; }
+    if (way !== 'docx' || !read || none || (!isFormatted(format) && !thinned)) { setLaid(0); return undefined; }
     const later = window.setTimeout(() => { void countDoc(entryId, ids ?? read.parts.map((p) => p.id), () => !live, (parts) => formattedRun(parts, headed, read.book ?? 0)).then((c) => { if (live && c) setLaid(c.paged.total); }); }, 120);
     return () => { live = false; window.clearTimeout(later); };
   }, [way, read, headed, offKey, none]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -237,7 +238,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const picked = WAYS.find((w) => w.id === way)!;
   // the head's page count: the PDF's own pages; for Word the count at the page's foot, or the laid one where her file differs from her Pages; nothing where the Plan or an asset is added
   const front = shown?.[0]?.cover ? 1 : 0;   // her cover is no page of the writing: neither the head nor the arrows count it
-  const count = submitting || way === 'pdf' ? Math.max(0, (shown?.length ?? 0) - front) : way === 'docx' && !shows && (isFormatted(format) || short) ? (!plan && !attached.size ? laid : 0) : way === 'docx' && !shows && breaks.version > 0 && breaks.id === entryId && !plan && !attached.size ? breaks.total : 0;
+  const count = submitting || way === 'pdf' ? Math.max(0, (shown?.length ?? 0) - front) : way === 'docx' && !shows && (isFormatted(format) || thinned) ? (!plan && !attached.size ? laid : 0) : way === 'docx' && !shows && breaks.version > 0 && breaks.id === entryId && !plan && !attached.size ? breaks.total : 0;
 
   const choose = (w: Way) => {
     unrest();
