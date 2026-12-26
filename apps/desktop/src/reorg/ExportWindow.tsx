@@ -123,7 +123,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const attachNow = () => publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId));
   // below planNow: this runs while the window is being drawn, and a name read before its line throws then
   const marked = useMemo(() => {
-    const kept = shows && doc ? keptDoc(entryId, doc) : null;
+    const was = shows && doc ? keptDoc(entryId, doc) : null, kept = was && formatted(was, format);   // her words as kept are set as hers are, or a paragraph's own line shows as a change
     return kept && doc ? changesPreview(doc, kept, off, planNow(), SHEETFUL) : '';
   }, [shows, doc, offKey, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
   // the PDF's own pages, laid again when what goes out or how changes (never on a key on her page: the window covers it)
@@ -210,7 +210,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     } else if (w === 'docx') {
       // with her Comments the Parts are read once more, their ends written into a copy of the words (store/commentAnchors.ts)
       const said: string[] = [], read2 = withHers ? readPublication(entryId, said) : null, hersIn = read2 && formatted(read2, format);
-      const was = showing && changes.any ? keptDoc(entryId, hersIn ?? out) : null;
+      const read3 = showing && changes.any ? keptDoc(entryId, hersIn ?? out) : null, was = read3 && formatted(read3, format);
       done = await downloadWord(hersIn ?? out, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was, (parts) => formattedRun(parts, format, read?.book ?? 0));
     }
     else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named); done = typeof r === 'string' ? r === 'ok' : r; }
