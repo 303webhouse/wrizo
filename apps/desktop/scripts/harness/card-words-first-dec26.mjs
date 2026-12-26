@@ -3,6 +3,7 @@
 //   W2  a Person's Card (a face): her words stand beside the portrait, level with its top; Kind and the fields come under the words
 //   W3  an Event's Card (the list of fields at the right): the words above Kind and its fields, and none of them under the list
 //   W4  the words take her typing as before, and the fields still take theirs
+//   W5  Write This ends the Card: on one line, and under the words' column where the list of fields stands at the right
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { writeFileSync, mkdirSync } = await import('node:fs');
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -17,7 +18,7 @@ const BOXES = [card('plain', 'The harbor\nA grey morning, and the boats out past
 // what the opened Card shows, and where
 const READ = `(() => { const d = document.querySelector('.board-popup'); if (!d) return null; const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return b.width || b.height ? { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) } : null; };
   const all = (s) => [...d.querySelectorAll(s)].map(r).filter(Boolean); const ed = d.querySelector('.board-popup-editor'), facts = d.querySelector('[data-card-facts]');
-  return { ed: r(ed), kind: r(d.querySelector('[data-kind-row] .wz-cf-value')), fields: all('[data-card-field]'), said: all('.wz-said-oncard'), face: r(d.querySelector('.wz-cf-face')), panel: r(d.querySelector('.wz-cf-panel')),
+  return { write: r(d.querySelector('[data-card-write]')), ed: r(ed), kind: r(d.querySelector('[data-kind-row] .wz-cf-value')), fields: all('[data-card-field]'), said: all('.wz-said-oncard'), face: r(d.querySelector('.wz-cf-face')), panel: r(d.querySelector('.wz-cf-panel')),
     first: !!(ed && facts && (ed.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING)), words: ed ? ed.textContent : null }; })()`;
 const below = (ed, x) => !!x && x.t >= ed.b - 1;
 try {
@@ -54,6 +55,8 @@ try {
       const evc = await openCard('ev'); await shot(`${theme}-event`);
       const col = evc && evc.panel ? [evc.ed, evc.kind, ...evc.fields, ...evc.said] : [];
       ok(`${tag} W3 an Event's words come above Kind and its fields, and nothing of the Card lies under the list at the right`, !!evc && !!evc.ed && !!evc.panel && below(evc.ed, evc.kind) && evc.fields.length === 1 && evc.fields.every((f) => below(evc.ed, f)) && col.every((c) => !!c && c.r <= evc.panel.l + 1) && evc.first, evc);
+      const oneLine = (x) => !!x && x.b - x.t <= 44;
+      ok(`${tag} W5 Write This ends the Card on one line, under the words and clear of the list`, !!who && oneLine(who.write) && who.write.t >= who.ed.b && !!evc && oneLine(evc.write) && evc.write.t >= evc.ed.b && !!evc.panel && evc.write.r <= evc.panel.l + 1, { who: who && who.write, ev: evc && evc.write, panel: evc && evc.panel });
       await shut();
     }
   });

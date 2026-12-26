@@ -22,6 +22,10 @@
 /* HER WORDS FIRST (Fable, Dec 26): what the Card knows stands under them, over a hairline; beside the field list, all of it keeps to the words' column */
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-popup-editor + .wz-cf-facts, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-popup-editor + .wz-studio-facts{ border-top:1px solid var(--card-hairline); padding-bottom:14px; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-popup--fields:not(.board-popup--face) > .wz-said-oncard{ grid-column:1; margin-left:22px; margin-right:22px; }
+/* Write This ends the Card: under her words and what follows them, on one line; the field list runs the whole height beside them */
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-popup--fields:not(.board-popup--face) > .board-popup-write{ grid-column:1; justify-self:start; margin-left:22px; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-popup--fields:not(.board-popup--face) > .wz-cf-panel{ grid-row:1 / span 8; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-popup--face > .board-popup-write{ grid-column:1 / span 2; justify-self:start; margin-left:22px; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-cf-head{ margin:0 0 6px; font-size:max(11px, var(--sz-card-tag)); font-weight:600; letter-spacing:.14em; text-transform:uppercase; overflow-wrap:anywhere; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-cf-note{ margin:0 0 10px; font-size:max(12px, var(--sz-btn-words)); line-height:1.45; color:var(--ink-on-card-low); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-cf-list{ list-style:none; margin:0; padding:0; }
