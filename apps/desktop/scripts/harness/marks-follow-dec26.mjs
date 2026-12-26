@@ -11,13 +11,14 @@
 //   MF9  Ctrl + Z: the words come back, every stroke exactly where it was
 //   MF10 writing at the end, under the marks, moves nothing
 //   MF11 on a 50,000-word Page with marks a key costs what it does without them
+//   MF12 one line drawn down over two paragraphs goes with the upper one
 // Run: node scripts/harness/marks-follow-dec26.mjs (from apps/desktop, after the web build)
 import zlib from 'node:zlib';
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const { menuAt } = await import('../menu-at.mjs');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 11;
+const checks = [], EXPECTED = 12;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const P = ['The boat came in before light, low in the water, and nobody on the quay would say what was in it.',
   'Maren counted the crates twice. The second count was short by one, and she wrote both numbers down.',
@@ -132,6 +133,20 @@ await withHarness(async (app) => {
   await caretAt('The harbour', true); await app.typeKeys(' He waited.');
   const s8 = await state();
   ok('MF10: writing at the end, under the marks, moves nothing', s8.points === base.points, { was: off(base), now: off(s8) });
+
+  // one line down the margin of her words, over two paragraphs: it goes with the upper one
+  await boot('mf', P.join('\n\n'));
+  await open('mf');
+  await menuAt(app, 'left', 'ink'); await sleep(900);
+  const a = await rowRect('Maren'), b = await rowRect('The harbour'), x = Math.round(a.left + 120);
+  await drag(Array.from({ length: 12 }, (_, i) => [x + (i % 2), Math.round(a.top + 4 + (i / 11) * (b.bottom - a.top - 8))]));
+  await menuAt(app, 'left', 'text'); await sleep(600);
+  const u0 = await state();
+  await caretAt('The harbour', false); await app.key('Enter');
+  const u1 = await state();
+  await caretAt('Maren', false); await app.key('Enter');
+  const u2 = await state();
+  ok('MF12: one line drawn down over two paragraphs goes with the upper one', u0.tops.length === 1 && u1.rows.three - u0.rows.three > 10 && u1.points === u0.points && u2.rows.two - u1.rows.two > 10 && Math.abs((u2.tops[0] - u2.rows.two) - (u0.tops[0] - u0.rows.two)) < 3, { u0: [u0.tops, u0.rows], u1: [u1.tops, u1.rows], u2: [u2.tops, u2.rows] });
 
   // a 50,000-word Page: what a key costs with marks near the top, and without (typed above them, so the marks are held and settled on every key)
   const para = 'the tide turned and the quay smelled of tar and wet rope while somebody lit a lamp in the customs house and left it burning all morning long. ';
