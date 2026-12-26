@@ -3,9 +3,13 @@
 //
 //   M1  she types half a sentence with Settings open and presses Log Out at once: the words are on the server when she is signed out
 //   M2  the same with Settings opened after the sentence
-//   M3  no network: she types and presses Log Out, is asked, and the network comes back while she reads: the words are on the server before she answers
-//   M4  ...and if she then presses "Sign out and lose 1 change", the words are still on the server
-//   M5  the walk's own path: asked with no network, network back, "Stay signed in", another sentence, Log Out at once: both sentences are on the server
+// SUCCESSOR (Fable, Dec 25, 4:36 pm, TRUST's find 3: "once the change is saved, the question goes and what she pressed is done: she is signed out. No new word."). The old lines, verbatim:
+//> //   M3  no network: she types and presses Log Out, is asked, and the network comes back while she reads: the words are on the server before she answers
+//> //   M4  ...and if she then presses "Sign out and lose 1 change", the words are still on the server
+//> //   M5  the walk's own path: asked with no network, network back, "Stay signed in", another sentence, Log Out at once: both sentences are on the server
+//   M3  no network: she is asked; the network comes back; the question goes, she is signed out, and the words are on the server
+//   M5  asked with no network, she stays; the network comes back; another sentence, Log Out at once: both are on the server
+//   M6  while the network is still away the question stands and she stays signed in
 import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -60,7 +64,7 @@ const holds = async (email, marker) => (await db.query('select count(*)::int as 
 const onServer = async (email, marker, limit = 30000) => { const t0 = Date.now(); for (;;) { const n = await holds(email, marker); if (n > 0 || Date.now() - t0 > limit) return { n, ms: Date.now() - t0 }; await sleep(1000); } };
 
 let nth = 0;
-const ONLY = ['M1', 'M2', 'M3', 'M5'];
+const ONLY = ['M1', 'M2', 'M3', 'M5', 'M6'];
 for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
   for (const scene of ONLY) {
     const email = `mid-${label}-${scene}-${Date.now()}-${(nth += 1)}@example.test`.toLowerCase();
@@ -124,20 +128,39 @@ for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
           saw(`${tag} M3 asked`, await q());
           await net(false); await ev("window.dispatchEvent(new Event('online')); null");
           const s = await onServer(email, marker, 45000);
-          saw(`${tag} M3 network back`, { server: s, asked: await q() });
-          await snap('question-after-network');
-          ok(`${tag} M3 no network, then back while she reads the question: the words are on the server before she answers`, s.n > 0, s);
-          const lose = await ev("[...document.querySelectorAll('button')].find((b) => /^Sign out and lose/.test(b.textContent.trim()))?.textContent.trim() ?? null");
-          if (lose) { await press('button', 6000, lose); const me = await ev("fetch('/auth/me', { credentials: 'include' }).then((r) => r.status)"); const s2 = await onServer(email, marker, 30000);
-            ok(`${tag} M4 ...and after "${lose}" the words are still on the server`, s2.n > 0, { me, s2 }); }
-          else saw(`${tag} M4`, 'no question to answer');
+          // (asked every two seconds: every /auth route stands under one limiter of twenty asks a minute)
+          let gone = false;
+          for (let i = 0; i < 12 && !gone; i += 1) { await sleep(2500); gone = (await ev("fetch('/auth/me', { credentials: 'include' }).then((r) => r.status)")) === 401; }
+          await sleep(1500);
+          const left = { server: s, gone, asked: await q(), here: await where() };
+          saw(`${tag} M3 network back`, left);
+          await snap('after-network');
+          // SUCCESSOR (Fable, Dec 25, 4:36 pm): the question goes and she is signed out. The old lines, verbatim:
+          //> const s = await onServer(email, marker, 45000);
+          //> saw(`${tag} M3 network back`, { server: s, asked: await q() });
+          //> await snap('question-after-network');
+          //> ok(`${tag} M3 no network, then back while she reads the question: the words are on the server before she answers`, s.n > 0, s);
+          //> const lose = await ev("[...document.querySelectorAll('button')].find((b) => /^Sign out and lose/.test(b.textContent.trim()))?.textContent.trim() ?? null");
+          //> if (lose) { await press('button', 6000, lose); const me = await ev("fetch('/auth/me', { credentials: 'include' }).then((r) => r.status)"); const s2 = await onServer(email, marker, 30000);
+          //> ok(`${tag} M4 ...and after "${lose}" the words are still on the server`, s2.n > 0, { me, s2 }); }
+          //> else saw(`${tag} M4`, 'no question to answer');
+          ok(`${tag} M3 no network, then back while she reads the question: the question goes, she is signed out, and the words are on the server`, s.n > 0 && gone && left.asked === null, left);
+        } else if (scene === 'M6') {
+          await net(true); await ev("window.dispatchEvent(new Event('offline')); null");
+          await type(); await openSettings(); await pressOut(4000); await sleep(25000);
+          const still = { asked: await ev("[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Stay signed in')"), locked: await ev("!!localStorage.getItem('wz.signedOutHere')") };
+          await net(false);
+          ok(`${tag} M6 while the network is still away the question stands and she stays signed in`, still.asked && !still.locked, still);
         } else {
           await openSettings();
           await net(true); await ev("window.dispatchEvent(new Event('offline')); null");
           await type();
           await pressOut(4000);
-          await net(false); await ev("window.dispatchEvent(new Event('online')); null"); await sleep(25000);
+          // SUCCESSOR: she answers while the network is still away (once it is back the question goes by itself). The old lines, verbatim:
+          //> await net(false); await ev("window.dispatchEvent(new Event('online')); null"); await sleep(25000);
+          //> await press('button', 900, 'Stay signed in');
           await press('button', 900, 'Stay signed in');
+          await net(false); await ev("window.dispatchEvent(new Event('online')); null"); await sleep(3000);
           await openSettings();
           const second = `${marker}SECOND`;
           await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");

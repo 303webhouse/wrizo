@@ -1,0 +1,61 @@
+// The line after the Page she was on went to the Trash, and the way there (store/pageTrashed.ts; TRUST, Fable, Dec 25, 4:36 pm). The line lies over the page and moves nothing. It ends when she puts the Page
+// back, when she goes anywhere else, and when she writes.
+import { useEffect, useMemo, useRef } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useDeskLexicon } from '../store/deskLexicon';
+import { flushNow, getJournalEntry, restoreTogether } from '../store/persistence';
+import { routeForEntry } from '../store/routeForEntry';
+import { afterTrash, setPageTrashed, usePageTrashed } from '../store/pageTrashed';
+import { isUndoKey } from '../reorg/trashNote';
+
+/** Drawn where a Page that is in the Trash would have been: she is sent on, and the line is raised. A Page that is not there at all goes to the front door, as before. */
+export function GoneHere({ id }: { id: string }) {
+  const gone = useMemo(() => afterTrash(id), [id]);
+  useEffect(() => { if (gone) setPageTrashed(gone); }, [gone]);
+  return <Navigate to={gone?.to ?? '/'} replace />;
+}
+
+export function PageTrashedLine() {
+  const note = usePageTrashed();
+  const { t } = useDeskLexicon();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // where she was sent (the Shelf's address turns into its Board's): going anywhere else from there ends the line
+  const here = useRef<string | null>(null);
+  useEffect(() => {
+    if (!note) { here.current = null; return; }
+    if (pathname === '/shelf' || pathname === '/shelf-board' || pathname === `/page/${note.id}`) return;
+    if (here.current === null) here.current = pathname;
+    else if (here.current !== pathname) setPageTrashed(null);
+  }, [note, pathname]);
+  useEffect(() => {
+    if (!note) return undefined;
+    const wrote = () => setPageTrashed(null);
+    document.addEventListener('input', wrote, true);
+    return () => document.removeEventListener('input', wrote, true);
+  }, [note]);
+  const putBack = () => {
+    if (!note) return;
+    restoreTogether(note.id);
+    flushNow();
+    const back = getJournalEntry(note.id);
+    setPageTrashed(null);
+    if (back) navigate(routeForEntry(back));
+  };
+  // while the line stands, Ctrl + Z is its Put It Back (Fable, Dec 25, 4:36 pm): the line is gone once she writes, so her words' undo is never taken from her
+  const putBackRef = useRef(putBack);
+  putBackRef.current = putBack;
+  useEffect(() => {
+    if (!note) return undefined;
+    const key = (e: KeyboardEvent) => { if (!isUndoKey(e)) return; e.preventDefault(); e.stopPropagation(); putBackRef.current(); };
+    document.addEventListener('keydown', key, true);
+    return () => document.removeEventListener('keydown', key, true);
+  }, [note]);
+  if (!note || pathname === `/page/${note.id}`) return null;
+  return (
+    <div className="action-toast wz-page-trashed" data-shown="true" data-page-trashed="" role="status">
+      <span data-page-trashed-said="">{t('reorgPartTrashed').replace('{name}', () => note.name || t('reorgUntitled'))}</span>
+      <button type="button" data-page-put-back="" onClick={putBack}>{t('reorgPartPutBack')}</button>
+    </div>
+  );
+}

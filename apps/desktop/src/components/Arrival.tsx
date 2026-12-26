@@ -182,7 +182,9 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     const pop = el ? (el.querySelector('.wz-popout') as HTMLElement | null) : null;
     if (!el || !pop) return undefined;
     const set = () => {
-      pop.style.setProperty('--ptop', `${Math.max(24, Math.floor((el.clientHeight - pop.offsetHeight) / 2))}px`);
+      // the panel grows with a wide window (`zoom`, 09-board-card.css): its own pixels are that much larger than the window's
+      const z = Number((getComputedStyle(pop) as CSSStyleDeclaration & { zoom?: string }).zoom) || 1;
+      pop.style.setProperty('--ptop', `${Math.max(24, Math.floor((el.clientHeight - pop.offsetHeight * z) / 2)) / z}px`);
       pop.style.setProperty('--pty', '0px');
     };
     set();

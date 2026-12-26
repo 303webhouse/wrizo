@@ -167,7 +167,8 @@ function setBlock(b: Block, g: Geo, bold = true): Set {
   const right = g.right - (b.quote ? 36 : 0);
   const room = Math.min(Math.max(CHAR_PT * 10, right - left), b.room ?? Infinity);
   const first = b.bullet ? 0 : (b.tabs ?? 0) * 36;   // a bullet's tabs are its level (its left, above), not a first line's push
-  const lines = b.lines.flatMap((segs, i) => { const wrapped = wrap(segs, bold && !!b.heading, i ? 0 : first, 0, room, b.size); const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
+  const hang = b.hang ? 36 : 0;   // a list of sources: later lines half an inch in
+  const lines = b.lines.flatMap((segs, i) => { const wrapped = wrap(segs, bold && !!b.heading, hang ? -hang : i ? 0 : first, hang, room - hang, b.size); const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
   if (b.toc) return contentsRow(b, g, room);
   return { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
 }

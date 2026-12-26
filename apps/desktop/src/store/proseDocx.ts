@@ -85,6 +85,7 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   if (b.toc?.level) p.push(`<w:ind w:left="${b.toc.level * 360}"/>`);
   if (b.num) p.push(`<w:ind w:left="${left}" w:hanging="540"/>`);
   else if (b.bullet && (b.tabs || b.block)) p.push(`<w:ind w:left="${(b.tabs ?? 0) * 720 + (b.block ?? 0) * 720 + 720}" w:hanging="360"/>`);   // a bullet half an inch (720) in for each level, its mark hung with it
+  else if (b.hang && !left && !first) p.push('<w:ind w:left="720" w:hanging="720"/>');
   else if (left || first) p.push(`<w:ind${left ? ` w:left="${left}"` : ''}${first ? ` w:firstLine="${first}"` : ''}/>`);
   if (b.align) p.push(`<w:jc w:val="${b.align}"/>`);
   else if (b.cols) p.push('<w:jc w:val="both"/>');

@@ -5,7 +5,7 @@
 // THREE    a Screenplay (three things) arrives on its Page with no room
 // FIRST    the first look from its row says the Screenplay's line and each card's
 // LATER    the next look says none of them
-// NOVEL    a Novel with a Plan: no room by itself; the Plan is the Page's own (in no Project list), so the first look has the Project's one Board
+// NOVEL    a Novel with a Plan: no room by itself; the Plan is the novel's own, in the Project with it and named for it (Dec 25)
 // PAPER    a Research Paper: no room by itself; the first look has its lines
 // TWO      a Novel with nothing yet (two things): no room by itself; the first look has its two lines
 // RELOAD   after a reload the first look has no lines: nothing was kept
@@ -112,9 +112,13 @@ await withHarness(async (app) => {
   const nr = nl.room;
   // the Plan did arrive, on the Page itself: without this the check would pass on a Novel that got no Plan
   const planned = await app.evalJs(`(() => { window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const sets = g('writer-studio-projects').filter((p) => p.drawerId === ${q(novel.id)}).map((p) => p.id); const es = g('writer-studio-journal-entries'); const page = es.find((e) => sets.includes(e.projectId) && e.planBoardId && !e.deletedAt); const board = page && es.find((e) => e.id === page.planBoardId); return board ? { cards: (board.boxes || []).length, inProject: !!board.projectId } : null; })()`);
-  ok('NOVEL with a Plan: no room by itself; the Plan is the Page\'s own and the first look has the Project\'s one Board',
+  // SUCCESSOR (Fable, Dec 25: a Page's Board belongs where the Page does, so her novel's Plan is in the Project and in its room, by the novel's name). As it stood, verbatim:
+  //> ok('NOVEL with a Plan: no room by itself; the Plan is the Page\'s own and the first look has the Project\'s one Board',
+  //>   novel.pressed && novel.room === null && nl.pressed && !!nr && nr.line === 'Novel · new · for one long story, chapter by chapter' && J(nr.pages) === J([['Novel', 'Front matter and chapters, one Section each']])
+  //>     && J(nr.boards) === J([['Character Study', CAST]]) && !!planned && planned.cards > 0 && !planned.inProject, { novel, nl, planned });
+  ok('NOVEL with a Plan: no room by itself; the first look has the Project\'s Board and the novel\'s own Plan, by the novel\'s name and never "Front Matter"',
     novel.pressed && novel.room === null && nl.pressed && !!nr && nr.line === 'Novel · new · for one long story, chapter by chapter' && J(nr.pages) === J([['Novel', 'Front matter and chapters, one Section each']])
-      && J(nr.boards) === J([['Character Study', CAST]]) && !!planned && planned.cards > 0 && !planned.inProject, { novel, nl, planned });
+      && J([...nr.boards].sort((a, b) => a[0].localeCompare(b[0]))) === J([['Character Study', CAST], ['Novel — plan', null]]) && !!planned && planned.cards > 0 && planned.inProject, { novel, nl, planned });
   await shut(app);
 
   const paper = await start(app, [OPT('research'), OPT('paper')]);

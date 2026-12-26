@@ -4,7 +4,7 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 import type { ContextMenuItem, MenuGroup, MenuIconName } from '../../store/contextMenu';
 
 export const MENU_WORDS: ReadonlyArray<readonly [DeskTermId, MenuGroup, MenuIconName]> = [
-  ['rowActOpen', 'open', 'open'], ['boardRestore', 'open', 'restore'], ['boardEditCopy', 'open', 'edit'], ['reorgAssetsOpenBoard', 'open', 'open'], ['reorgSplitOpen', 'open', 'beside'],
+  ['rowActOpen', 'open', 'open'], ['reorgPartPutBack', 'open', 'restore'], ['boardRestore', 'open', 'restore'], ['boardEditCopy', 'open', 'edit'], ['reorgAssetsOpenBoard', 'open', 'open'], ['reorgSplitOpen', 'open', 'beside'],
   ['beginNewCard', 'make', 'card'], ['rowActCopy', 'make', 'copy'], ['rowActAdd', 'make', 'add'], ['myPresetSave', 'change', 'preset'], ['inkPictureMake', 'make', 'swatch'],
   ['rowActPin', 'change', 'pin'], ['rowActUnpin', 'change', 'pin'], ['rowActMove', 'change', 'move'], ['rowActFile', 'change', 'folder'], ['pageFacePin', 'change', 'pin'], ['exportTitle', 'change', 'export'], ['olBoxSettings', 'change', 'gear'], ['sectionsTakeOut', 'change', 'out'], ['olSortChanged', 'change', 'sort'], ['olSortName', 'change', 'sort'], ['olSortWords', 'change', 'sort'], ['walkLit', 'change', 'light'], ['walkUnlit', 'change', 'light'],
   ['rowActTrash', 'trash', 'trash'], ['ctxDelete', 'trash', 'trash'], ['ctxDeleteBoard', 'trash', 'trash'], ['ctxEmptyTrash', 'trash', 'trash'], ['reorgPlanRemove', 'trash', 'trash'],

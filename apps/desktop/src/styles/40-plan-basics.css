@@ -28,6 +28,9 @@
   :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-plan-doors{ position:absolute; right:0; top:0; bottom:0; padding-left:18px; pointer-events:none; }
   :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-back-plan-row:hover .wz-plan-doors, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-back-plan-row:focus-within .wz-plan-doors{ pointer-events:auto; background:linear-gradient(to right, transparent, var(--desk-ground) 18px); }
   :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan-nosec{ display:inline; }
+  /* and they never lie over a row's words (Fable, Dec 25, 5:31): where they show they stand beside the name, which gives up their room (its title says the whole) */
+  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-back-plan-row:is(:hover, :focus-within) .wz-plan-doors:not(#_){ position:static; padding-left:0; background:none; }
+  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-back-plan-row > input.wz-back-plan-name{ min-width:0; text-overflow:ellipsis; }
 }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-plan-count{ margin-top:8px; font-family:var(--font-ui); font-size:max(11px, var(--sz-card-tag)); color:var(--text-low); }
 

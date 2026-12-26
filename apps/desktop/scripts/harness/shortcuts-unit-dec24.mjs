@@ -25,8 +25,10 @@ let failed = 0, total = 0;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail === undefined || pass ? '' : '  ' + detail}`); };
 
 try {
-  const K = await load("export * from './store/shortcuts'; export { CANONICAL_SETTINGS } from './store/lexicon/canonical/settings'; export { formatShortcutAction } from './store/draftFormat'; export { MARK_KEYS } from './store/textMarks'; export { TYPE_CYCLE } from './store/scriptKeys'; export { LEAVE_KEY_BACKUP, keyLabel, LEAVE_KEY } from './flux3/jackIn'; export { isExportChord } from './reorg/exportDoor'; export { menuForKey } from './nomad/keys';");
-  const rows = K.SHORTCUTS, words = K.CANONICAL_SETTINGS;
+  const K = await load("export * from './store/shortcuts'; export { CANONICAL_SETTINGS } from './store/lexicon/canonical/settings'; export { CANONICAL_CHROME } from './store/lexicon/canonical/chrome'; export { formatShortcutAction } from './store/draftFormat'; export { MARK_KEYS } from './store/textMarks'; export { TYPE_CYCLE } from './store/scriptKeys'; export { LEAVE_KEY_BACKUP, keyLabel, LEAVE_KEY } from './flux3/jackIn'; export { isExportChord } from './reorg/exportDoor'; export { menuForKey } from './nomad/keys';");
+  // PARKED, NOT DELETED (Fable, Dec 25: Find in This Page and Find and Replace go by the tool's own word, which lives with the menus' words):
+  //> const rows = K.SHORTCUTS, words = K.CANONICAL_SETTINGS;
+  const rows = K.SHORTCUTS, words = { ...K.CANONICAL_CHROME, ...K.CANONICAL_SETTINGS };
   const ids = rows.map((r) => r.id);
   const bad = rows.filter((r) => !K.SHORTCUT_GROUPS.includes(r.group) || !r.keys.length || !words[r.name] || !words[r.where] || !words.keysTitle);
   ok('T1 every row has its own id, a group, a way, and words for its name and its place', new Set(ids).size === ids.length && bad.length === 0, JSON.stringify(bad.map((r) => r.id)));
