@@ -246,29 +246,30 @@ await step('T2 her first hundred words, the keys standing', async () => {
 });
 
 await step('T3 a look, and an account', async () => {
-  for (let i = 0; i < 5; i += 1) {
-    const went = (await ev(`/Pick where you/.test(document.body.innerText || '')`)) ? await press({ text: 'Start in Machina' }, 4000) : false;
-    if (!went) break;
-    await see('picked-' + i);
-  }
-  if (await ev(`!document.querySelector('.wz-popout input[name=email]')`)) { await press({ sel: '.wz-arrival-signin' }, 2500) || await press({ text: 'Save your work' }, 2500) || await press({ text: 'Sign up' }, 2500) || await press({ text: 'Create account' }, 2500); }
+  await press({ sel: '.wz-intake-pick' }, 3000); await see('theme-tiles');
+  if (!(await press({ text: 'Start in Machina' }, 5000))) await press({ text: 'Machina' }, 5000);
   await see('account-door');
-  log('   the form: ' + (await ev(`[...document.querySelectorAll('.wz-popout input')].map((e) => e.name + ':' + e.type + (e.required ? '*' : '')).join(' ')`)));
+  const form = () => ev(`[...document.querySelectorAll('.wz-popout input, .wz-popout select')].map((e) => e.name + ':' + e.type + (e.required ? '*' : '')).join(' ')`);
+  log('   the form: ' + (await form()));
   log('   buttons of the form: ' + (await ev(`[...document.querySelectorAll('.wz-popout button, .wz-popout a, .wz-popout label')].map((e) => e.innerText.trim()).filter(Boolean).join(' | ')`)));
-  if (await ev(`!document.querySelector('.wz-popout input[name=name]')`)) { await press({ text: 'Create an account' }, 1500) || await press({ text: 'Sign up' }, 1500) || await press({ text: 'New here' }, 1500); }
-  const reg = await fetch(`${BASE}/auth/register`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...WHO, name: 'Nell', code: invite, adult: true }) });
-  log('   an account made for her (the form is not filled by the walk): ' + reg.status);
-  if (await ev(`!document.querySelector('.wz-popout input[name=email]')`)) { await cdp('Page.navigate', { url: BASE + '/' }); await sleep(6000); await press({ sel: '.wz-arrival-signin' }, 2500) || await press({ text: 'Sign in' }, 2500); }
-  await press({ sel: '.wz-popout input[name=email]' }, 600); await kb(true); await type(WHO.email); await shot('signin-keys');
-  await press({ sel: '.wz-popout input[name=password]' }, 600); await type(WHO.password); await kb(false);
-  await press({ sel: '.wz-popout button[type=submit]' }, 9000);
-  await see('signed-in');
-  if (await ev(`/Pick where you/.test(document.body.innerText || '')`)) { await press({ text: 'Start in Machina' }, 4000); await see('look-picked'); }
+  const put = async (sel, value) => { if (!(await ev(`!!document.querySelector(${JSON.stringify(sel)})`))) return false; await press({ sel }, 400); await type(value); return true; };
+  await put('.wz-popout input[name=name]', 'Nell'); await kb(true); await shot('account-keys');
+  await put('.wz-popout input[name=email]', WHO.email); await put('.wz-popout input[name=password]', WHO.password);
+  await put('.wz-popout input[name=code], .wz-popout input[name=invite], .wz-popout input[name=inviteCode]', invite);
+  await kb(false);
+  if (await ev(`!!document.querySelector('.wz-popout input[type=checkbox]')`)) await press({ sel: '.wz-popout input[type=checkbox]' }, 500);
+  await see('account-filled');
+  await press({ sel: '.wz-popout button[type=submit]' }, 10000);
+  await see('signed-up');
   log('   now at ' + (await where()) + '; her words on screen: ' + (await ev(`(document.body.innerText || '').includes('My mother kept bees')`)));
+  log('   the form still up: ' + (await ev(`!!document.querySelector('.wz-popout input[name=email]')`)) + '; an error: ' + (await ev(`(document.querySelector('.wz-popout [role=alert], .wz-popout .wz-error')?.innerText || '')`)));
+  if (await ev(`/written on this device/.test(document.body.innerText || '')`)) { log('   a sheet asks about pages written signed out'); await see('asks-pages'); await press({ text: 'Add them to this account' }, 5000); await see('added'); }
 });
 
 await step('T4 her Page, upright and lying down', async () => {
-  if (!(await ev(`!!document.querySelector('.forward-only-editor, .mode-page')`))) { for (const w of ['Pages', 'Write', 'New', 'Continue']) { await press({ text: w }, 3000); if (await ev(`!!document.querySelector('.mode-page')`)) break; } }
+  if (await ev(`/written on this device/.test(document.body.innerText || '')`)) await press({ text: 'Add them to this account' }, 5000);
+  if (await ev(`/Pick where you/.test(document.body.innerText || '')`)) await press({ text: 'Start in Machina' }, 4000);
+  if (!(await ev(`!!document.querySelector('.forward-only-editor, .mode-page')`))) { for (const w of ['Resume', 'Pages', 'Write', 'New', 'Continue']) { await press({ text: w }, 3000); if (await ev(`!!document.querySelector('.mode-page')`)) break; } }
   await see('page'); log('   page ' + JSON.stringify(await pageBox()) + '; menus ' + (await menus()));
   await lie(true); await see('page-flat'); log('   page ' + JSON.stringify(await pageBox()));
   await lie(false);
@@ -276,7 +277,7 @@ await step('T4 her Page, upright and lying down', async () => {
 
 await step('T5 each left menu by a finger, upright', async () => {
   for (const c of ['pages', 'boards', 'notes', 'settings', 'themes', 'trash', 'place']) {
-    if (!(await ev(`!!document.querySelector('.wz-strip-item[data-category="${c}"]')`))) continue;
+    if (!(await ev(`!!document.querySelector('.wz-strip-item[data-category="${c}"]')`))) { log('   no ' + c + ' on the rail'); continue; }
     await press({ sel: `.wz-strip-item[data-category="${c}"]` }, 1800);
     await see('menu-' + c); log('   page ' + JSON.stringify(await pageBox()));
     await press({ sel: `.wz-strip-item[data-category="${c}"]` }, 900);
