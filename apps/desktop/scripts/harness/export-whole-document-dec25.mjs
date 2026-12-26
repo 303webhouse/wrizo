@@ -216,6 +216,8 @@ try {
   // ---- the PDF
   const fontsOf = async (family) => Promise.all(['latin-400-normal', 'latin-ext-400-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource', family, 'files', `${family}-${s}.woff`))), family === 'courier-prime' ? undefined : 'x')));
   const COURIER = await fontsOf('courier-prime'), TINOS = await fontsOf('tinos'), ARIMO = await fontsOf('arimo');
+  // (a Section's name is drawn bold in the Times page: its width is read with the bold letters)
+  const TINOS_BOLD = await Promise.all(['latin-700-normal', 'latin-ext-700-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource/tinos/files', `tinos-${s}.woff`))), 'x')));
   const printed = async (x) => S.publicationPrint(x, null);
   const runsOf = (out) => out.pages.flatMap((pg, i) => pg.runs.map((r) => ({ ...r, page: i, size: r.size ?? 12 })));
   const embedded = (out, name) => new RegExp(`/BaseFont /WRIZ[A-Z]+\\+${name}\\b`).test(Buffer.from(out.bytes).toString('latin1'));
@@ -233,9 +235,9 @@ try {
   //> ok('PD1 PDF, nothing picked: Courier Prime at 12 as before (a Page born at 11 does not move it); only the word she set in Arial draws in its own', !d0.pages[0].family && runsOf(d0).every((r) => r.size <= 12) && runsOf(d0).some((r) => r.size === 12) && embedded(d0, 'CourierPrime') && !embedded(d0, 'Tinos') && own0.length === 1 && own0[0].text === 'own' && own0[0].family === 'wz-pdf-arial' && embedded(d0, 'Arimo'), own0.map((r) => [r.text, r.family]));
   ok('PD1 PDF, nothing picked: Times New Roman\'s widths at 12, as Word (a Page born at 11 does not move it); only the word she set in Arial draws in its own', /Tinos/.test(d0.pages[0].family ?? '') && runsOf(d0).every((r) => r.size <= 12) && runsOf(d0).some((r) => r.size === 12) && embedded(d0, 'Tinos') && !embedded(d0, 'CourierPrime') && own0.length === 1 && own0[0].text === 'own' && own0[0].family === 'wz-pdf-arial' && embedded(d0, 'Arimo'), [d0.pages[0].family, own0.map((r) => [r.text, r.family])]);
   const l0 = linesOf(d0, TINOS), at0 = l0.findIndex((l) => l.text.startsWith('Lighthouse')), pitch0 = at0 >= 0 && l0[at0 + 1] ? l0[at0].y - l0[at0 + 1].y : 0;
-  ok('PD1b its lines stand at Word\'s single line in Times (13.8 pt at 12, times her spacing), a line holding more than Courier\'s 65 letters', [13.8, 20.7, 27.6].some((v) => Math.abs(pitch0 - v) < 0.05) && l0[at0].text.length > 70, [pitch0, l0[at0]?.text]);
+  ok('PD1b its lines stand at Word\'s single line in Times (13.8 pt at 12, times her spacing, 1.6 on a new Page), a line holding more than Courier\'s 65 letters', Math.abs(pitch0 - 13.8 * 1.6) < 0.05 && l0[at0].text.length > 70, [pitch0, l0[at0]?.text]);
   const dC = await printed(dressed(pub, { face: 'Courier Prime' })), lC = linesOf(dC), atC = lC.findIndex((l) => l.text.startsWith('Lighthouse'));
-  ok('PD10 Courier Prime picked for the whole file: set and counted as it was, 12 pt lines of at most 65 letters, and no Times', embedded(dC, 'CourierPrime') && !embedded(dC, 'Tinos') && atC >= 0 && [12, 18, 24].some((v) => Math.abs(lC[atC].y - lC[atC + 1].y - v) < 0.05) && lC.every((l) => l.text.length <= 66), [lC[atC]?.text, lC[atC] && lC[atC + 1] && lC[atC].y - lC[atC + 1].y]);
+  ok('PD10 Courier Prime picked for the whole file: set and counted as it was, 12 pt lines (times her spacing) of at most 65 letters, and no Times', embedded(dC, 'CourierPrime') && !embedded(dC, 'Tinos') && atC >= 0 && Math.abs(lC[atC].y - lC[atC + 1].y - 12 * 1.6) < 0.05 && lC.every((l) => l.text.length <= 66), [lC[atC]?.text, lC[atC] && lC[atC + 1] && lC[atC].y - lC[atC + 1].y]);
 
   const d2 = await printed(dressed(pub, { face: 'Lora' }));
   ok('PD2 PDF, her face picked: its own letters embedded, drawn on screen in the same ones', !!d2 && !d2.missing && embedded(d2, 'Lora') && !embedded(d2, 'CourierPrime') && runsOf(d2).every((r) => /wz-pdf-lora/.test(r.family ?? '')) && /@font-face\{font-family:'wz-pdf-lora'/.test(d2.pages[0].faces ?? '') && /lora-latin-400-normal/.test(d2.pages[0].faces ?? ''), d2?.missing ?? runsOf(d2).slice(0, 4).map((r) => [r.text.slice(0, 16), r.family]));
@@ -292,7 +294,7 @@ try {
   const d7 = await printed(dressed(pub, { nameAt: 'center' }));
   // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"), the line as it stood:
   //> const name = linesOf(d7).find((l) => l.text === 'Introduction');
-  const name = linesOf(d7, TINOS).find((l) => l.text === 'Introduction');
+  const name = linesOf(d7, TINOS_BOLD).find((l) => l.text === 'Introduction');
   ok('PD7 PDF, Section names centred', !!name && Math.abs((name.x + name.right) / 2 - 306) < 1, [name?.x, name?.right]);
   const d7b = await printed(dressed(pub, { bare: true, ownPage: true }));
   ok('PD7b PDF, no names and each Section on its own page', d7b.pages.length === 2 && !runsOf(d7b).some((r) => r.text === 'Introduction' || r.text === 'Keepers') && d7b.pages[1].runs[0]?.text.startsWith('The record'), d7b.pages.map((pg) => pg.runs.slice(0, 2).map((r) => r.text.slice(0, 20))));
