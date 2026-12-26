@@ -6,12 +6,13 @@
 //   SS5  words over two lines, a passage: Rose covers both
 //   SS6  Comment: her words on a mark are kept, the list in Feedback shows it, and a press on the row goes to the line
 //   SS7  she leaves and comes back: the marks stand on their lines
+//   SS8  in a long script (2,600 lines, about 120 pages) a key with 150 marks costs about what it costs with none
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }); };
-const EXPECTED = 7;
+const EXPECTED = 8;
 const ROWS = [['scene', 'INT. LANDING - DAY'], ['action', 'The ferry has not run since the spring tides.'], ['character', 'MARA'], ['dialogue', 'We wait for the water.'], ...Array.from({ length: 6 }, (_, k) => ['action', `(${k}) The keeper writes in the book.`])];
 const SCRIPT = { v: 1, scenes: [{ id: 'm-0', heading: { id: 'm-0', t: 'scene', text: ROWS[0][1] }, body: ROWS.slice(1).map(([t, text], i) => ({ id: `m-${i + 1}`, t, text })) }] };
 
@@ -98,6 +99,28 @@ await withHarness(async (app) => {
   await open(); await sleep(800);
   const back = await kept(), db = await drawn();
   ok('SS7: she leaves and comes back: the marks stand on their lines', back.length === noted.length && db[0].join('|') === 'ferry|The keeper' && db[2].join() === 'wait' && db[1].length === 2, { back, db });
+
+  // THE COST OF A KEY: the same long script, bare and then marked
+  const LONG = Array.from({ length: 2600 }, (_, i) => `Line ${i} of the long script stands here, plainly.`);
+  const starts = [], text = LONG.join('\n');
+  LONG.reduce((n, l) => { starts.push(n); return n + l.length + 1; }, 0);
+  const marks = Array.from({ length: 150 }, (_, k) => { const i = k * 17, at = text.indexOf('long', starts[i]); return { id: 'k' + k, q: 'long', pre: text.slice(Math.max(0, at - 24), at), post: text.slice(at + 4, at + 28), c: 1 + (k % 3), at: '2026-01-01T00:00:00.000Z', h: at, line: 'L' + i, col: at - starts[i] }; });
+  const median = async (id, mine) => {
+    await ev("location.hash = '#/'; true"); await sleep(600);
+    await ev(`(() => { const W = window; W.wrizoCreateJournalPage({ id: '${id}', text: 'x', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'script' }); W.wrizoPatchEntry('${id}', { script: ${J({ v: 1, scenes: [{ id: 'L0', heading: { id: 'L0', t: 'scene', text: LONG[0] }, body: LONG.slice(1).map((t, i) => ({ id: 'L' + (i + 1), t: 'action', text: t })) }] })}${mine ? `, pageSettings: { marks: ${J(marks)} }` : ''} }); W.wrizoFlushNow(); return true; })()`);
+    await ev(`location.hash = '#/page/${id}'; true`);
+    await soft("document.querySelectorAll('.script-sheet .script-el').length > 1000", 60000); await sleep(2500);
+    await press('[data-mode-key="revise"]', 1500);
+    await ev("document.querySelectorAll('.script-sheet .script-el')[40].scrollIntoView({ block: 'center' }); true"); await sleep(600);
+    await click(40, 4);
+    await ev("window.__keys = []; window.__on ??= addEventListener('keydown', () => { const t = performance.now(); requestAnimationFrame(() => setTimeout(() => window.__keys.push(performance.now() - t), 0)); }, true) ?? 1; true");
+    for (const c of 'abcdefghijklmnopqrstuvwxyzabcd') { await key(c, { code: `Key${c.toUpperCase()}`, vk: c.toUpperCase().charCodeAt(0), text: c }); }
+    const t = await ev('window.__keys.slice().sort((a, b) => a - b)');
+    return { n: t.length, median: t[Math.floor(t.length / 2)], lit: await ev("[...(CSS.highlights.get('wz-mk-1') || [])].length") };
+  };
+  const bare = await median('sb', false), marked = await median('sk', true);
+  console.log('COST', JSON.stringify({ bare, marked }));
+  ok('SS8: in a long script a key with 150 marks costs about what it costs with none', bare.n === 30 && marked.n === 30 && marked.lit > 10 && marked.median <= bare.median * 1.3 + 6, { bare, marked });
 });
 
 let fails = 0;

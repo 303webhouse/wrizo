@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject, ty
 import { MarksBar } from '../MarksBar';
 import { MarkBox } from '../MarkBox';
 import { MARK_EVENT, type MarkAsk } from '../../store/markEvents';
-import { markBin, markBox, markCloseBox, markEye, markFlush, markMarkAt, markOffset, markEnd, markOpenBox, markPaint, markRecolour, markRefresh, markReviveLast, markScriptChanged, markScriptLoad, markSetEye, markSetSelected, markSubscribe, markView, markForget } from '../../store/markState';
+import { markBin, markBox, markCloseBox, markEye, markFlush, markMarkAt, markOffset, markEnd, markOpenBox, markPaint, markRecolour, markRefresh, markReviveLast, markScriptChanged, markScriptLoad, markSetEye, markSetSelected, markSubscribe, markForget, markSpans } from '../../store/markState';
 import { onLines, scriptText, type Line } from '../../store/scriptMarks';
 import { placeOf, pointOf, lineOf } from './passage';
 import type { MarkAct } from '../../store/markActs';
@@ -31,33 +31,43 @@ export function ScriptMarks({ entryId, lines, root, stepped, onAct }: {
   useLayoutEffect(() => {
     if (was.current !== lines) { was.current = lines; markScriptChanged(entryId, lines); }
     if (stepped.current) { stepped.current = false; markReviveLast(entryId); }
-    setDrawn((n) => n + 1);
   }, [lines, entryId, stepped]);
   useEffect(() => markSubscribe(entryId, (cause) => {
     if (cause === 'pause') markRefresh(entryId, scriptText(now.current));
-    if (cause !== 'sel' && cause !== 'note' && cause !== 'lit') setDrawn((n) => n + 1);
+    if (cause !== 'sel' && cause !== 'note' && cause !== 'lit' && cause !== 'text') setDrawn((n) => n + 1);   // (a key draws this anyway: her lines are new)
   }), [entryId]);
 
-  // THE HIGHLIGHTS: her marks' stretches, line by line, handed to the browser's own highlighter
+  // THE HIGHLIGHTS: her marks' stretches, line by line, handed to the browser's own highlighter. With nothing marked a key costs one look at an empty list.
+  const lit = useRef(false);
   useLayoutEffect(() => {
     const over = lights(), at = root.current;
-    if (!over || !Light || !at) return undefined;
+    if (!over || !Light || !at) return;
+    const spans = markSpans(entryId);
+    if (!spans.length && !lit.current) return;
     const ranges: Range[][] = [[], [], []];
-    if (markEye(entryId)) {
-      const colours = new Map(markView(entryId).rows.map((r) => [r.id, r.c]));
-      const where = new Map(now.current.map((l, i) => [l.id, i]));
-      for (const [from, to, id] of places(entryId)) {
-        for (const p of onLines(now.current, { start: from, end: to })) {
-          const i = where.get(p.id)!, a = pointOf(at, i, p.from), b = pointOf(at, i, p.to);
-          if (!a || !b) continue;
+    if (spans.length) {
+      // the drawn parts of each line (a line broken over two sheets has two), found once for all her marks
+      const parts = new Map<number, HTMLElement[]>();
+      for (const el of Array.from(at.querySelectorAll<HTMLElement>('.script-el[data-doc-index]'))) { const i = Number(el.dataset.docIndex); const had = parts.get(i); if (had) had.push(el); else parts.set(i, [el]); }
+      const lines = now.current, starts: number[] = [];
+      let n = 0;
+      for (const l of lines) { starts.push(n); n += l.text.length + 1; }
+      for (const [from, to, c] of spans) {
+        let lo = 0, hi = starts.length - 1;
+        while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= from) lo = mid; else hi = mid - 1; }
+        for (let i = lo; i < lines.length && starts[i] < to; i += 1) {
+          const x = Math.max(0, from - starts[i]), y = Math.min(lines[i].text.length, to - starts[i]), held = parts.get(i);
+          if (y <= x || !held) continue;
+          const head = pointIn(held, x), tail = pointIn(held, y);
+          if (!head || !tail) continue;
           const r = document.createRange();
-          r.setStart(a[0], a[1]); r.setEnd(b[0], b[1]);
-          ranges[(colours.get(id) ?? 1) - 1].push(r);
+          r.setStart(head[0], head[1]); r.setEnd(tail[0], tail[1]);
+          ranges[c - 1].push(r);
         }
       }
     }
     NAMES.forEach((name, i) => { if (ranges[i].length) over.set(name, new Light(...ranges[i])); else over.delete(name); });
-    return undefined;
+    lit.current = spans.length > 0;
   });
   useEffect(() => () => { const over = lights(); if (over) NAMES.forEach((n) => over.delete(n)); }, []);
 
@@ -134,8 +144,13 @@ export function ScriptMarks({ entryId, lines, root, stepped, onAct }: {
   return <><MarksBar entryId={entryId} host=".script-sequence" /><MarkBox entryId={entryId} rectAt={rectAt} /><span hidden data-script-marks={drawn} /></>;
 }
 
-/** Each standing mark as [from, to, id], in the whole script. */
-function places(id: string): Array<[number, number, string]> {
-  const rows = markView(id).rows;
-  return rows.flatMap((r) => { const end = r.start === null ? null : markEnd(id, r.id); return r.start === null || end === null ? [] : [[r.start, end, r.id] as [number, number, string]]; });
+/** The point in a line's drawn parts at a place in the line. */
+function pointIn(parts: readonly HTMLElement[], offset: number): [Node, number] | null {
+  const cut = (el: HTMLElement) => Number(el.dataset.charOffset) || 0;
+  let el = parts[0];
+  for (const p of parts) if (cut(p) <= offset) el = p;
+  let left = offset - cut(el), last: Text | null = null;
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode() as Text | null; n; n = walk.nextNode() as Text | null) { if (left <= n.length) return [n, Math.max(0, left)]; left -= n.length; last = n; }
+  return last ? [last, last.length] : null;
 }

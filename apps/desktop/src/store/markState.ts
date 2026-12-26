@@ -55,7 +55,7 @@ export function markScriptLoad(id: string, lines: readonly Line[]): void {
 export function markScriptChanged(id: string, next: readonly Line[]): void {
   const s = slots.get(id);
   if (!s?.lines) return;
-  if (s.marks.length === 0) { s.lines = next; s.text = scriptText(next); return; }
+  if (s.marks.length === 0) { s.lines = next; return; }   // nothing marked: a key costs one assignment, as on a Page
   const out = editScript(s.lines, next, s.marks, s.placed, now());
   s.lines = next; s.text = scriptText(next);
   s.marks = out.marks; s.placed = out.placed;
@@ -176,6 +176,15 @@ export function markStep(id: string, step: MarkStep): void {
   s.marks = marks; s.placed = placeIn(s, s.text, marks);
   save(id, s);
   emit(id, 'undo');
+}
+
+/** Where each standing mark is now, with its colour, straight from the slot (a screenplay draws from this at every key). */
+export function markSpans(id: string): Array<[number, number, number]> {
+  const s = slots.get(id);
+  if (!s || s.marks.length === 0 || eyes.get(id) === false) return [];
+  const out: Array<[number, number, number]> = [];
+  for (const m of s.marks) { const sp = !m.gone ? s.placed[m.id] : null; if (sp && sp.end > sp.start) out.push([sp.start, sp.end, (m as Mark).c]); }
+  return out;
 }
 
 export const markEye = (id: string): boolean => eyes.get(id) !== false;
