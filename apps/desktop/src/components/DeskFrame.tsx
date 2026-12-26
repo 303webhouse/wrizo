@@ -1,6 +1,6 @@
 import { settled } from '../store/settle';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { fitScaleFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
+import { fitScaleFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { NEW_LAND } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, tuckDrawers, useStandingHands } from '../store/menusDrawers';
@@ -297,7 +297,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const backOpen = common || Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
         const pairW = !pair ? 0 : small ? 320 * ck : Math.max(MENU_MIN, Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, lane + backOpen) - lane : backOpen));
         // PARKED (before S2a): the limit above 1600 was DRAWER_MIN (200): const frontW = small ? ... : DRAWER_MIN;
-        const frontW = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
+        const frontWide = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
+        const frontW = narrow ? narrowFrontFor(frontWide, window.innerWidth, railRight, lane) : frontWide;   // under NARROW_W it gives a few px before the Page goes under 85 of 100
         const backW = small ? 320 * ck : pair ? MENU_MIN : DRAWER_MIN;
         let popLimit: number | null = null, opener = 0, oneFree = 0;   // the page's left opener, which the one list may not cover; oneFree: the list's least width where it never moves the page
         if (out && rail) {
@@ -325,7 +326,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }
-        if (tools && (small || pairW)) frontRoom = Math.floor(over ? frontW : Math.min(pairW || Infinity, centre + shift - restShift - (PAGE_W_BASE * k) / 2 - railRight - lane));
+        if (tools && (small || pairW)) frontRoom = Math.floor(over ? frontW : Math.min(narrow ? frontW : pairW || Infinity, centre + shift - restShift - (PAGE_W_BASE * k) / 2 - railRight - lane));
       }
       rail?.toggleAttribute('data-one-layer', one);
       if (over) { stage.setAttribute('data-over', [tools ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : ''].filter(Boolean).join(' ')); rail?.style.removeProperty('--wz-rail-room'); rail?.style.removeProperty('--wz-second-room'); }
@@ -334,6 +335,9 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       stage.style.setProperty('--wz-k', k.toFixed(4));
       stage.style.setProperty('--wz-page-shift', `${shift.toFixed(2)}px`);
       const half = (PAGE_W_BASE * k) / 2;
+      // under NARROW_W a Page slid toward the rail takes its left margin under it (Fable, Dec 26): the icons that stand there would be under the rail too, so they are not drawn while it is so
+      const standing = narrow && !zoomed ? col?.getBoundingClientRect() : null;
+      stage.toggleAttribute('data-under-rail', !!standing && standing.left + standing.width / 2 + shift - half < railAt - 1);
       if (open || restShift) { stage.style.setProperty('--wz-page-half-l', `${(standL ?? half - shift).toFixed(2)}px`); stage.style.setProperty('--wz-page-half-r', `${(standR ?? half + shift).toFixed(2)}px`); }
       else { stage.style.removeProperty('--wz-page-half-l'); stage.style.removeProperty('--wz-page-half-r'); }
       if (frontRoom != null) stage.style.setProperty('--wz-front-yield', `${frontRoom}px`); else stage.style.removeProperty('--wz-front-yield');

@@ -6,7 +6,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const EXPECTED = 17;
+const EXPECTED = 19;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 600)}`}`); };
 
@@ -22,9 +22,9 @@ const PROBE = `(() => {
   // the icons at rest stand outside the Page, flush: none of them reaches in over its paper
   const paper = box('.mode-page') || box('.script-sheet');
   const inside_ = paper ? ['.wz-sliver-grip', '.wz-tutor-grip'].map((q) => box(q)).filter((b) => b && b.l < paper.r - 1 && b.r > paper.l + 1).length : 0;
-  return { gap: rail && first < 1e6 ? Math.round(first - rail.r) : null, tabsIn: inside_, desk: !!document.querySelector('.desk-frame'), seen, covered, off, under, by, sideways: document.documentElement.scrollWidth - innerWidth, k: Number(stage && stage.style.getPropertyValue('--wz-k')) || 0, over: stage && stage.getAttribute('data-over'),
+  return { gap: rail && first < 1e6 ? Math.round(first - rail.r) : null, tabsIn: inside_, tabUnderRail: !!(rail && box('.wz-sliver-grip') && box('.wz-sliver-grip').l < rail.r - 1), desk: !!document.querySelector('.desk-frame'), seen, covered, off, under, by, sideways: document.documentElement.scrollWidth - innerWidth, k: Number(stage && stage.style.getPropertyValue('--wz-k')) || 0, over: stage && stage.getAttribute('data-over'),
     front: box('.wz-sliver[data-open="true"] .wz-sliver-panel'), back: box('.wz-tutor-panel[data-open="true"]'), pop: box('.wz-cascade-panel:not([data-visible="false"])'),
-    top: { controls: inside.length, outside: inside.filter((e) => { const r = e.getBoundingClientRect(); return r.left < -0.5 || r.right > innerWidth + 0.5; }).length, name: name ? Math.round(name.getBoundingClientRect().width) : 0 }, win: innerWidth };
+    top: { controls: inside.length, outside: inside.filter((e) => { const r = e.getBoundingClientRect(); return r.left < -0.5 || r.right > innerWidth + 0.5; }).length, out: inside.filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => String(e.getAttribute('class')).slice(0, 40) + ' ' + Math.round(e.getBoundingClientRect().right)), row: [...(document.querySelector('.reorg-top')?.children || [])].map((e) => String(e.getAttribute('class') || e.tagName).split(' ')[0] + ' ' + Math.round(e.getBoundingClientRect().left) + '-' + Math.round(e.getBoundingClientRect().right) + ' ' + getComputedStyle(e).marginLeft), name: name ? Math.round(name.getBoundingClientRect().width) : 0 }, win: innerWidth };
 })()`;
 
 try {
@@ -72,27 +72,31 @@ try {
     await open(960, 1040); let p = await front();
     ok('F1 at 960 the Front menu stands whole beside her words, and the Page is its own size', clear(p) && !!p.front && p.front.w >= 240 && p.front.l >= -2 && p.k > 0.995 && !p.over, p);
     await shut(); await open(820, 900); p = await front();
-    ok('F2 at 820 it stands whole beside her words, the Page a little smaller and never under 85', clear(p) && !!p.front && p.front.w >= 240 && p.front.l >= -2 && p.k >= 0.849 && p.k < 0.999 && !p.over, p);
+    ok('F2 at 820 it stands whole beside her words, the Page a little smaller and never under 85', clear(p) && !!p.front && p.front.w >= 240 && p.front.l >= -2 && p.k >= 0.849 && p.k < 0.999 && !p.over && p.front.w >= 300, p);
     await shut(); await open(683, 700); p = await front();
     const whole = !!p.front && p.front.w >= 240 && p.front.l >= -2 && p.front.r <= p.win + 1 && /l/.test(p.over || '');
     await onWords(); const after = await read();
     ok('F3 at 683 it lies over the Page, whole, and goes when she presses her words', whole && !after.front && clear(after), { p, after });
 
     await shut(); await open(960, 1040); p = await back();
-    ok('B1 at 960 the Back menu stands whole beside her words, with 12 px between the rail and them', clear(p) && p.gap >= 11 && !!p.back && p.back.w >= 300 && p.back.r <= p.win + 1 && p.k >= 0.849 && !p.over, p);
+    ok('B1 at 960 the Back menu stands whole beside her words, with 12 px between the rail and them and no icon under it', clear(p) && p.gap >= 11 && !p.tabUnderRail && !!p.back && p.back.w >= 300 && p.back.r <= p.win + 1 && p.k >= 0.849 && !p.over, p);
     await shut(); await open(683, 700); p = await back();
     const wholeB = !!p.back && p.back.w >= 300 && p.back.r <= p.win + 1 && /r/.test(p.over || '');
     await onWords(); const afterB = await read();
     ok('B2 at 683 it lies over the Page, whole, and goes when she presses her words', wholeB && !afterB.back && clear(afterB), { p, after: afterB });
 
     await shut(); await open(683, 700);
-    await press('.desk-frame-strip [aria-label*="roject" i], .desk-frame-strip [title*="roject" i]'); await sleep(900); p = await read();
+    await ev("(() => { [...document.querySelectorAll('.desk-frame-strip button, .desk-frame-strip a')].find((e) => /project/i.test((e.getAttribute('aria-label') || '') + ' ' + (e.textContent || '') + ' ' + (e.getAttribute('title') || '')))?.click(); return null; })()"); await sleep(1400); p = await read();
     ok('P1 at 683 the Projects list opens whole, not squeezed beside the Page', !!p.pop && p.pop.w >= 340 && p.pop.r <= p.win + 1, p);
 
     await open(960, 1040, '#/page/sc1'); p = await front();
     ok('S1 a screenplay at 960: the Front menu stands whole and no word of hers is under it', clear(p) && !!p.front && p.front.w >= 240 && !p.over, p);
-    await shut(); await open(683, 700, '#/page/sc1'); p = await front();
-    ok('S2 a screenplay at 683: the menu lies over the sheet, whole', !!p.front && p.front.w >= 240 && p.front.l >= -2 && /l/.test(p.over || ''), p);
+    await shut(); await open(820, 900, '#/page/sc1'); p = await front();
+    ok('S2 a screenplay at 820: the menu stands beside her words, the sheet slid aside and a little narrower', clear(p) && !!p.front && p.front.w >= 240 && !p.over, p);
+    await shut(); await open(683, 700, '#/page/sc1'); p = await read();
+    ok('S3 a screenplay at 683 rests clear of the rail', clear(p), p);
+    p = await front();
+    ok('S4 a screenplay at 683: the menu lies over the sheet, whole', !!p.front && p.front.w >= 240 && p.front.l >= -2 && /l/.test(p.over || ''), p);
 
     await shut(); await open(1366, 768);
     await onWords(); await app.cdp('Input.insertText', { text: ' Yet' }); await sleep(500);
