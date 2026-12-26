@@ -44,6 +44,7 @@ try {
       await js("document.querySelector('.forward-only-editor').focus(); null");
       await app.cdp('Input.insertText', { text: 'The boats came in. ' }); await sleep(1500);
       await app.key('Escape'); await sleep(1400);
+      console.log('PROBE ' + T + ' ' + await js(`JSON.stringify({ act: document.activeElement ? document.activeElement.tagName + '.' + String(document.activeElement.className).slice(0, 60) : null, open: [...document.querySelectorAll('[role="dialog"], [role="menu"], .wz-cascade-panel:not([data-leaving]), .wz-tutor-panel[data-open="true"], .wz-sliver-panel[data-open="true"], .wz-beginnings')].filter((e) => !e.closest('[aria-hidden="true"]') && e.getClientRects().length).map((e) => String(e.className).slice(0, 40)), tabs: [...document.querySelectorAll('.desk-mode-tab.active, .mode-tab.active, [role="tab"][aria-selected="true"]')].map((e) => ({ c: String(e.className).slice(0, 40), id: e.id, seen: e.getClientRects().length, off: !!e.closest('[inert], [aria-hidden="true"]'), vis: getComputedStyle(e).visibility })) })`));
       const left = await js("(() => ({ onTab: !!document.activeElement?.matches?.('.desk-mode-tab.active'), words: document.querySelector('.forward-only-editor')?.textContent?.trim() ?? '' }))()");
       ok(`K2 ${T} after her first words on a new Page, one Escape puts the keyboard on the mode she is in, and her words are as she wrote them`, left.onTab && left.words === 'The boats came in.', left);
     }
