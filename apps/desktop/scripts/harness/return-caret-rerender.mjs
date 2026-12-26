@@ -74,7 +74,10 @@ try { await withHarness(async (app) => {
   ok('RR2 then the record is saved again (a render of the page): the caret is still where she left it', judgeStays(after), JSON.stringify({ want: WANT, after, anchor }));
   // RR3: a caret she moves herself is left alone by the same render (the control)
   await ev("window.__setCaretAt('.forward-only-editor', 1500); true");
-  const rect = await ev("(() => { const el = document.querySelector('.forward-only-editor'); const r = el.getBoundingClientRect(); return { x: Math.round(r.left + 40), y: Math.round(r.top + 120) }; })()");
+  // PARKED - SUPERSEDED (MOBILE-B, Dec 26). On a narrow window her first line now starts at the top (no quarter of empty room above it), so after the way back the editor's own top is scrolled out of sight and
+  // "its top + 120" was above the window: the press hit nothing. The press is taken inside the writing room she can see. As it stood, verbatim:
+  //> const rect = await ev("(() => { const el = document.querySelector('.forward-only-editor'); const r = el.getBoundingClientRect(); return { x: Math.round(r.left + 40), y: Math.round(r.top + 120) }; })()");
+  const rect = await ev("(() => { const r = document.querySelector('.forward-only-editor').getBoundingClientRect(), q = document.querySelector('.mode-scroll').getBoundingClientRect(); return { x: Math.round(r.left + 40), y: Math.round(Math.max(r.top, q.top) + 120) }; })()");
   await app.mouseDown(rect.x, rect.y); await app.mouseUp(rect.x, rect.y);   // a press: the writer moved it
   await sleep(200);
   const moved = await ev('window.__caretNow()');

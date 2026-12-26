@@ -370,7 +370,9 @@ async function main() {
         const page = S.M.openPage();
         const k1 = page.keep('T'); const k2 = page.keep('The tide'); await S.M.sendWaiting(); await gap();
         const during = waiting();
-        const held = k1 === true && k2 === true && during.length === 1 && during[0].text === 'The tide' && during[0].to.kind === 'unfiled' && asked.length === 0;
+        // SUPERSEDED (MOBILE-B, Dec 26, Write makes a Page, loose, on her Shelf (Fable, Dec 26, 7:13 am); a note stays what goes to Notes). As it stood:
+        //> const held = k1 === true && k2 === true && during.length === 1 && during[0].text === 'The tide' && during[0].to.kind === 'unfiled' && asked.length === 0;
+        const held = k1 === true && k2 === true && during.length === 1 && during[0].text === 'The tide' && during[0].to.kind === 'page' && asked.length === 0;
         page.finish(); await gap();
         const tried = asked.length >= 1 && waiting().length === 1;
         const second = S.M.openPage(); second.keep('Another page');

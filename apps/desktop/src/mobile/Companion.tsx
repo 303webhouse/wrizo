@@ -334,9 +334,12 @@ function Desk({ t, words, waiting, rail, onSend }: { t: T; words: Words; waiting
   const mobile = findMobileBoard();
   const onDesk = onDeskDoc(words.untitled);   // the Doc she was last working in at the desk
   const pinned = pinnedLines(rail, words.notebook, words.root);
+  // Recent shows what she wrote last, first, wherever it went (Fable, Dec 26): her newest note stands among the Docs and Boards too, by its own time
+  const note = getNotes()[0];
   const recent = [
     ...docLines(words.untitled).map((d) => ({ ...d, to: toDoc(d.id), kind: t('mobileDoc') })),
     ...allBoardLines(words.untitled).filter((b) => b.id !== mobile).map((b) => ({ ...b, to: toBoard(b.id), kind: t(b.plan ? 'boardPlanFlag' : 'mobileBoard') })),
+    ...(note ? [{ id: note.box.id, name: noteName(note.box.text || words.untitled), updatedAt: note.box.madeAt ?? note.box.updatedAt ?? '', to: ['card', note.boardId, note.box.id] as Parameters<typeof go>, kind: t('drawerPlaceNotes') }] : []),
   ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 8);
   return (
     <>
@@ -374,6 +377,9 @@ function Desk({ t, words, waiting, rail, onSend }: { t: T; words: Words; waiting
     </>
   );
 }
+
+// a note's row in Recent goes by its first line
+const noteName = (text: string): string => { const line = text.trim().split('\n')[0] ?? ''; return line.length > 60 ? line.slice(0, 60) + '…' : line; };
 
 function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
   return (

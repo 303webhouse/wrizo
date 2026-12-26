@@ -3,6 +3,7 @@
 // means the note has arrived before, so nothing is added and what she deleted is never brought back by a second arrival. No new saved field: the Page carries only what a Page born in the Journal at the desk carries.
 // A DRAWING (Sketch; Fable, Dec 3) is always a Journal Page: its strokes in `strokes`, as the desk saves them, and no words.
 // A PHOTO (Fable, Dec 3, 4:22 am) is always a Card: `file` names it and the words are its caption. With no Board picked, or its Board gone, it goes to her Mobile Board (Fable, Dec 3, 3:25 pm; mobileBoard.ts): a Journal Page has no place for it.
+// WHAT SHE WRITES THROUGH WRITE IS A PAGE (Fable, Dec 26, 7:13 am, from the walk of a new writer): loose, on her Shelf, as New Page makes one at the desk, with the note's id. A note stays what goes to Notes.
 // On a Board nothing else is touched: the new Card goes below the lowest live one, with its own updatedAt (the per-box merge key).
 import type { Box, JournalEntry, Stroke } from '../types';
 import { getJournalEntries, getJournalEntry, getJournalEntryIncludingDeleted, saveJournalEntry } from '../store/persistence';
@@ -32,7 +33,7 @@ function boardHolding(id: string): string | null {
   return getJournalEntries().find((e) => e.pageType === 'board' && !e.deletedAt && !e.purgedAt && (e.boxes ?? []).some((b) => b.id === id))?.id ?? null;
 }
 
-/** A drawing as a loose Page, on her Shelf, with the note's id and the time she drew it. */
+/** A drawing, or what she wrote through Write, as a loose Page on her Shelf, with the note's id and the time she made it. */
 function drawingPage(note: NoteToAdd): JournalEntry {
   return { id: note.id, text: note.text, ...(note.strokes?.length ? { strokes: note.strokes } : {}), projectId: null, source: 'page', origin: 'loose', pageSettings: bornPageSettings(), createdAt: note.madeAt, updatedAt: note.madeAt };
 }
@@ -43,6 +44,7 @@ export function deliverNote(note: NoteToAdd): Delivery {
   const has = boardHolding(note.id);
   if (has) return { result: 'already', entryId: has, rerouted: toBoard !== has };
   if (getJournalEntryIncludingDeleted(note.id)) return { result: 'already', entryId: note.id, rerouted: toBoard !== null };
+  if (note.to.kind === 'page') { saveJournalEntry(drawingPage(note)); return { result: 'added', entryId: note.id, rerouted: false }; }
   if (toBoard) {
     const r = addNote(note);
     if (r !== 'no-place') return { result: r, entryId: toBoard, rerouted: false };

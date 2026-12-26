@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { apiForgot, apiReset, passwordProblem, resetTokenFromSearch } from '../store/passwordReset';
 import { unbornHref } from '../store/unbornPage';
+import { setPhoneFrontUp } from '../store/phoneFrontUp';
 import { setForwardLock } from '../store/forwardLock';
 import { setWritingSettings } from '../store/writingSettings';
 import { setFirstRunComplete, resolveFirstRun, markRegistered, firstRunWillWait, FIRST_PULL_CAP_MS } from '../store/firstRun';
@@ -151,6 +152,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const intro = intakeFlow && intakePick === 'machina' && !introDone && !prefersReducedMotion();
   const phoneFront = INTAKE_GATE && narrow && stage === 'doors' && authState === 'anon' && getCurrentUser() === null && !hasSignedInBefore() && !hasSignedOutWriting();
+  useEffect(() => { setPhoneFrontUp(phoneFront); return () => setPhoneFrontUp(false); }, [phoneFront]);   // the corner's Full Screen takes her finger there (App.tsx)
   // ARBOR v2 MOCKUP r14 (Fable, Nov 1: "retire the Arrival screen in Arbor under the flag. The splash's Sign in door opens the existing
   // sign-in / sign-up forms (keep the invite-code field)"). Under the flag in Arbor, the threshold's hero (its logo, tagline, load bar and
   // doors) is not drawn: the splash's own finished frame stays as the front door - the same drawing at the same size and place on the same
