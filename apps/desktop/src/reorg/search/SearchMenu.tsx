@@ -104,7 +104,7 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
 
   const head = (g: HitGroup): string => {
     if (g.kind === 'top') return `${nameOf(g.id === 'unfiled' ? null : g.id)} · ${g.n}`;
-    if (g.kind === 'part') return `${fill(t('reorgSearchPart'), { n: g.name })} · ${g.n}`;
+    if (g.kind === 'part') return `${g.called || fill(t('reorgSearchPart'), { n: g.name })} · ${g.n}`;   // a Section she named is called by it (the second-draft walk, Dec 26)
     const name = g.name || t('reorgUntitled');
     return `${fill(t(g.kind === 'board' ? 'reorgSearchBoardHead' : 'reorgSearchDocHead'), { name })} · ${g.n}`;
   };
