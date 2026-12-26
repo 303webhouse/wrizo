@@ -11,7 +11,7 @@ import type { BookPage } from '../reorg/docKinds';
 // Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
 
 /** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
-export type DocxPart = PubPart & { /** her drawing's marks, made when a file is (store/inkPlace.ts) */ ink?: readonly InkMark[]; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: true; /** a Section of a collection of poems: it begins a page */ ownPage?: true; /** and what follows it begins another (her Title Page, her list of sources) */ endsPage?: true; /** she has line numbers on there: the number beside each line of `src` (store/verse.ts, counted by the caller: this file imports nothing for it) */ verse?: readonly (number | null)[]; plain?: boolean; face?: string; size?: number; /** her Index, to be written as Word's own (store/wordIndex.ts) */ wordIndex?: boolean; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
+export type DocxPart = PubPart & { /** her drawing's marks, made when a file is (store/inkPlace.ts) */ ink?: readonly InkMark[]; /** her Title Page's fields, where it is the plain sheet (reorg/publishing.ts) */ sheet?: unknown; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: true; /** a Section of a collection of poems: it begins a page */ ownPage?: true; /** and what follows it begins another (her Title Page, her list of sources) */ endsPage?: true; /** she has line numbers on there: the number beside each line of `src` (store/verse.ts, counted by the caller: this file imports nothing for it) */ verse?: readonly (number | null)[]; plain?: boolean; face?: string; size?: number; /** her Index, to be written as Word's own (store/wordIndex.ts) */ wordIndex?: boolean; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
 export type DocxAsset = PubAsset & { plain?: boolean; figures?: readonly OutFigure[] };
 
 // PAGE SETUP IN THE EXPORT (Nick, Dec 19, 12:54 pm: "the export must honour Page Setup"; Fable, 1:32 pm: literal). The five keys the panel writes, read as the panel shows them: her line spacing as it stands, a page number only when the switch is on.
@@ -161,6 +161,8 @@ export interface Block {
   place?: 'title' | 'chapter' | 'gap';
   /** her name stands a third down the page it begins (picked in the Export window); Word's room above it, in twips, is worked out from her paper (store/proseDocx.ts) */
   third?: true;
+  /** her plain Title Page's title: it stands 40% down its page, as her screen draws it (styles/15-boards-connected.css .wz-ts-mid). The number of her lines above it on the sheet */
+  sheetMid?: number;
   /** her chapter opening, on the first paragraph after a name that begins a page: its letter three lines deep, or its first words in small capitals */
   opening?: 'drop' | 'small';
   /** ... asked for here, until the name above it is known to begin a page */
@@ -512,8 +514,10 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     if (paper === 'chicago' && p.titlePage) return { ...s, pageNumbers: { on: false, placement: 'bottom-center' } };
     return surname && s.pageNumbers.on && s.pageNumbers.placement === 'top-right' ? { ...s, headers: { on: false, text: '' }, lead: surname } : s;
   };
-  // a book's own pages carry no running head and no number (they are counted all the same); the copyright stands at the foot
-  const bare_ = (s: PageSetup, p: DocxPart): PageSetup => (p.matter ? { ...s, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, ...(p.matter === 'copyright' ? { foot: true as const } : {}) } : s);
+  // a book's own pages carry no running head and no number (they are counted all the same); the copyright stands at the foot. Her Title Page is one of them in a book (one with such pages, or on a
+  // book's paper); under a guide it is the guide's to say
+  const booked = chosen.some((p) => !!p.matter);
+  const bare_ = (s: PageSetup, p: DocxPart): PageSetup => (p.matter || (p.titlePage && !paper && (booked || isBook(s.stock))) ? { ...s, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, ...(p.matter === 'copyright' ? { foot: true as const } : {}) } : s);
   const open = (p: DocxPart): number => { const s = bare_(setupOf(p), p); if (!pages.length || !sameSetup(pages[pages.length - 1], s)) pages.push(s); return pages.length - 1; };
   const ends: Block[] = [];
   const footnotes: Seg[][] = [], endnotes: Seg[][] = [];
@@ -529,6 +533,8 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     let words: Block[] = p.toc
       ? p.toc.map((r, k) => ({ lines: [[seg(r.name, face)]], toc: { id: r.id, level: r.level, ...(starts?.has(r.id) ? { page: starts.get(r.id) } : {}), ...(k === p.toc!.length - 1 ? { last: true } : {}) } }))
       : p.hang && p.plain ? listed(p.src ?? p.md, face, n.labels) : p.plain ? literal(p.txt, face) : prose(p.blockHead ? noEmptyEnd(p.src ?? p.md) : trimTail(p.src ?? p.md), face, n.labels, p.figures, { poem: !!p.poem, numbers: p.verse, sheet: !!p.titlePage || !!p.blockHead, breaks });
+    // (a layout she chose for her Title Page places itself with its own blank lines, and is no plain sheet: nothing of it is moved)
+    if (p.titlePage && p.sheet) { let above = 0; for (const w of words) { if (w.align === 'center' && w.lines.some((l) => l.some((s) => s.text.trim()))) { w.sheetMid = above; break; } above += w.lines.length; } }
     // MLA's title under her heading block: her first lines, the title, then the rest of her words (unless her block holds the title itself)
     if (p === under) {
       const [top, rest] = splitHead(noEmptyEnd(p.src ?? p.md));

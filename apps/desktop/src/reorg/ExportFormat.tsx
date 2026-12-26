@@ -15,6 +15,7 @@ import { AppSwitch } from '../components/settings/Seg';
 import { formatNow, hasNames, hasScenes, isFormatted, oneWorkingName, verseAlone, withFormat, type DocFormat, type Way } from './docFormat';
 import type { SceneAs } from '../store/markRuns';
 import type { PubDoc } from './publishing';
+import { chosenParts } from './publishingText';
 
 const LEAST = 6, MOST = 72, NAME_MOST = 36;
 const PAPERS: readonly (readonly [Stock, DeskTermId])[] = [['letter', 'formatLetter'], ['a4', 'formatA4'], ['5x8', 'formatPaper5x8'], ['55x85', 'formatPaper55x85'], ['6x9', 'formatPaper6x9']];
@@ -215,6 +216,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
             <div className="wz-page-setup-row" data-format-row="numbers">
               <AppSwitch name="formatNumbers" label={t('pageSetupNumbers')} labelClass="wz-page-setup-label" on={paper.pageNumbers.on} onPick={(on) => lay({ pageNumbers: { ...paper.pageNumbers, on } })} />
             </div>
+            {!paper.pageNumbers.on && chosenParts(doc.parts, ids).some((p) => p.toc) && <span className="wz-export-note" data-format-contents="">{t('exportContentsNumbers')}</span>}
             {paper.pageNumbers.on && (
               <div className="wz-page-setup-seg wz-page-setup-seg--wrap" role="radiogroup" aria-label={t('pageSetupNumbers')}>
                 {(['bottom-center', 'bottom-right', 'top-right'] as const).map((p) => (

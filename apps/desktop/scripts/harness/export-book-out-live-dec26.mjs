@@ -5,7 +5,7 @@
 //   BO2  no page, paragraph or file of a Page's own name ("Front Matter"): Copyright stands on the back of the Title Page
 //   BO3  the title stands about 40% down its page, as her Title Page is drawn: PDF and Word, and the e-book lowers it too
 //   BO4  Word's Contents gives each line its page, the page the PDF's Contents gives it
-//   BO5  with Page Numbers off a Contents that gives pages is said beside the switch; turned on, the line goes and the chapter carries its number, the front pages none
+//   BO5  with Page Numbers off a Contents that gives pages is said beside the switch; turned on, the line goes and the chapter carries its number; Title Page, Copyright and Dedication none
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -195,9 +195,10 @@ try {
     await out('pdf', 'pdf', 'book-6x9-numbered.pdf');
     const num = files['book-6x9-numbered.pdf'] ? pdfPages(files['book-6x9-numbered.pdf']) : [];
     const folio = (p) => p?.lines.filter((l) => /^\d+$/.test(l.text)).map((l) => l.text) ?? [];
-    const one = pdfContents(num)['Chapter One'];
-    const seen = { off, on, one, chapter: folio(num[(one ?? 0) - 1]), front: num.slice(0, 3).flatMap(folio) };
-    ok('BO5 numbers off: the line says the Contents gives pages; on: the line goes, the chapter carries its number and the front pages none', !!off && on === null && !!one && J(seen.chapter) === J([String(one)]) && !seen.front.length, seen);
+    const inner = num[0] && !num[0].lines.length ? num.slice(1) : num;   // (her cover, picked for the e-book, is this file's first sheet and counted in none)
+    const one = pdfContents(inner)['Chapter One'];
+    const seen = { off, on, one, head: inner[(one ?? 0) - 1]?.lines[0]?.text ?? null, chapter: folio(inner[(one ?? 0) - 1]), front: inner.slice(0, 3).flatMap(folio) };
+    ok('BO5 numbers off: the line says the Contents gives pages; on: the line goes, the chapter carries its number; Title Page, Copyright and Dedication none', !!off && on === null && !!one && seen.head === 'Chapter One' && J(seen.chapter) === J([String(one)]) && !seen.front.length, seen);
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
 console.log(`EXPORT-BOOK-OUT-LIVE-DEC26 VERIFY: ${fails || count !== 5 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);

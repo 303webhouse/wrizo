@@ -3,7 +3,7 @@ import { herNames } from './sectionAsks';
 import type { PageType } from './pageTypes';
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
-import type { DocPart } from '../store/pageMeasure';
+import { docRun, type DocPart } from '../store/pageMeasure';
 import { bookDepth, buildsContents, buildsItself, citedBy, contentsRows, isCollection, withBuilt } from '../store/builtSources';
 import { indexLines, isIndexSection } from '../store/bookIndex';
 import { indexOf, indexPrint, indexWords } from './indexActs';
@@ -458,6 +458,26 @@ async function bookLength(chosen: readonly PubViewPart[], shape?: (parts: DocPar
   return pages;
 }
 
+/** This Project's Sections for the count (reorg/publishProject.ts): they are of more Docs than one, so each is read from its own; a Page's name over its Sections is no Section, and takes the dress of what
+ *  follows it. The pages they begin and end are the file's own. No Project: nothing, and the count reads the one Doc as ever. */
+function acrossDocs(title: string, chosen: readonly PubViewPart[], shape: (parts: DocPart[]) => DocPart[] = (x) => x): { title: string | null; parts: DocPart[] } | undefined {
+  if (!chosen.some((p) => p.opens)) return undefined;
+  const known = new Map<string, DocPart>();
+  for (const p of chosen) if (!known.has(p.id) && !p.id.startsWith('page:')) for (const s of docRun(p.id).parts) known.set(s.id, s);
+  const list: DocPart[] = [];
+  for (let i = 0; i < chosen.length; i += 1) {
+    const p = chosen[i]!, next = known.get(p.id) ?? chosen.slice(i + 1).map((x) => known.get(x.id)).find((x) => x);
+    if (!next) return undefined;
+    list.push(known.get(p.id) ?? { id: p.id, text: '', setup: next.setup, face: next.face, points: next.points, name: p.name, level: p.level });
+  }
+  const parts = shape(list).map((s, i) => {
+    const p = chosen[i]!, out: DocPart = { ...s, level: p.level };
+    delete out.ownPage; delete out.endsPage;
+    return { ...out, ...(p.ownPage ? { ownPage: true } : {}), ...(p.endsPage ? { endsPage: true } : {}), ...(p.bare ? { bare: true } : {}) };
+  });
+  return { title: title || null, parts };
+}
+
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
 export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, /** her words as Track Changes kept them (reorg/changesOut.ts): the file then shows her changes */ was: PubDoc | null = null, /** how she set the whole document, for the count its Contents reads (reorg/docFormat.ts formattedRun) */ shape?: (parts: DocPart[]) => DocPart[]): Promise<boolean> {
   const w = await writers().catch(() => null);
@@ -471,7 +491,7 @@ export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, p
   const before = was?.parts.map((p) => (fields.has(p.id) ? { ...p, wordIndex: true as const } : p)) ?? null;
   // her Contents takes each Section's page from the one count (reorg/countDoc.ts); with none to count it names the Sections
   const chosen = chosenParts(out.parts, ids);
-  const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id), undefined, shape) : null;
+  const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id), undefined, shape, acrossDocs(out.title, chosen as PubViewPart[], shape)) : null;
   const bytes = w.proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before ? { parts: before, merge: w.trackedDoc } : null, (chosen as PubViewPart[]).some((p) => isBook(p.page?.stock)) ? await bookLength(chosen as PubViewPart[], shape) : 0);
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), w.DOCX_MIME);
 }

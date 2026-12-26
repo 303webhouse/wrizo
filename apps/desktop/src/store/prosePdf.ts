@@ -362,6 +362,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     }
     if (blocks[i].third && !page().runs.length && !page().images) y = Math.min(y, (geo.tall * 2) / 3);   // her name a third down the page it begins
     if (blocks[i].blank && y < geo.top) y -= one;
+    if (blocks[i].sheetMid !== undefined) y = Math.min(y, geo.tall * 0.6 - 9);   // her Title Page's title, 40% down the paper (the baseline of its first line)
     if (s.heading || lead) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       // (headings one under another go on together, as Word keeps them: what stands under the last is looked at for the first)
