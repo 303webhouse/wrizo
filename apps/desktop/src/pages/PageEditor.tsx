@@ -56,7 +56,7 @@ import { TEMPLATE_WORD, TemplateSheet, TitleTemplateButtons } from '../component
 import { BuiltList } from '../components/BuiltList';
 import { ImportReferences, type RefItem } from '../components/ImportReferences';
 import { requestDelete } from '../store/deleteGate';
-import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
+import { bookDepth, buildsItself, citedInDoc, sourceList } from '../store/builtSources';
 import { buildsOf, buildsWorld, castEntries, worldText, worldTimeline } from '../store/worldSections';
 import { CastBody } from '../components/CastBody';
 import { MapBody } from '../components/MapBody';
@@ -86,6 +86,7 @@ import { citeRuns, citesIn, insertCiteAt, printCites, setCiteAt, setCitePrinter 
 import { citeNamerFor, citeOrderFor, citePrinterFor, sourceCards } from '../store/citePrinter';
 import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
+import { aboutWords } from '../store/submissionFacts';
 import { readFigures } from '../store/figures';
 import { rememberOnce } from '../store/figureBaseline';
 import { movingToSection, NEW_SECTION, sectionNameWanted } from '../reorg/menuCarry';
@@ -1374,6 +1375,7 @@ function PageEditorView({ id }: { id: string }) {
           text={text}
           autoFocus={offered.length === 0 && initialText.trim() === ''}
           offered={offered.length > 0}
+          wordsHint={titleWords}
           onChange={onTextChange}
           onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
           onFocus={() => setFocused(true)}
@@ -1582,6 +1584,12 @@ function PageEditorView({ id }: { id: string }) {
   const specialHere = offering ? specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) : null;
   // (a script's Title Page has one layout, the one its PDF and its files read: Book Title and Report Cover are no play's, and while they stood over it Tab never came to the title. NOMAD, Dec 26)
   const ofScript = specialHere === 'title' && !!entry && partsOfDoc(entry).parts.some((p) => p.kind === 'script');
+  // what the Title Page's empty word line offers: every Section's words but the Title Page's and her sources', rounded as a submission rounds them; a script has no such line, nor a paper (its type, or a paper's guide, as As a Submission knows one), but a book keeps it, Nonfiction Book with it: a book goes out with its count (Fable, Dec 26, 10:06, 10:28 and 10:34 am)
+  const titleWords = (): string | null => {
+    const { parts } = partsOfDoc(entry), guide = styleGuideOf(id), type = menuTypeOf(id), paper = type === 'paper' || (!!guide && guide !== 'ap');
+    if (parts.some((p) => p.kind === 'script') || (paper && bookDepth(parts.map((p) => getJournalEntry(p.id)), type) === null)) return null;
+    return aboutWords(parts.reduce((n, p) => { const s = p.id === id ? 'title' : specialOf({ id: p.id, name: p.named ? p.name : '', template: getJournalEntry(p.id)?.pageSettings?.template ?? null }); return s === 'title' || s === 'sources' ? n : n + p.words; }, 0));
+  };
   const offered = specialHere === 'title' && !ofScript ? titleOffers(styleGuideOf(id) ?? 'none') : [];
   // the sources Section's two (item 4), where its style keeps a list (AP has none)
   const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
