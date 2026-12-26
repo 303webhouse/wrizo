@@ -104,7 +104,7 @@ export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | un
   return parts.map((p): DocPart => {
     const own = isScript(p.id), out: DocPart = { ...p };
     if (f.setup) out.setup = pageSetupOf({ ...p.setup, ...f.setup, ...(f.setup.margins ? { chosen: true as const } : {}) });
-    if (!own) { if (f.face) out.face = f.face; if (f.points) out.points = f.points; }
+    if (!own) { if (f.face) out.face = f.face; if (f.points) { out.points = f.points; out.picked = true; } }
     if (!own && !verseOrSet(p) && f.paras) { if (f.paras === 'indent') { out.indent = true; out.tight = true; } else { delete out.indent; out.tight = false; } }
     if (f.names === 'none') out.bare = true; else if (f.names && out.unsaid) delete out.bare;
     if (f.nameSize) out.nameSize = f.nameSize;

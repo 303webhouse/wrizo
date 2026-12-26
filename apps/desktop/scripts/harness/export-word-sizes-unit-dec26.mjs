@@ -11,6 +11,8 @@
 //   WS7  the window's Size row says 11 for the PDF, as for Word, and the Section names 14
 //   WS8  the Word file holds her words at 11 and its heading styles at 16 and 14
 //   WS9  lines typed one under another stand at 11 in Word too: the file's own size is 11, so no line break, paragraph mark or blank line of hers stands taller (Word makes a line as tall as the largest thing on it)
+//   WS10 the count under her Page keeps a heading with the first two lines of what follows it, as Word and the PDF do (its break stands before the heading)
+//   WS11 two headings one under the other go on together in the PDF, as in Word: never a page's last line, wherever they fall
 // Run: node scripts/harness/export-word-sizes-unit-dec26.mjs  (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +25,7 @@ const SRC = path.join(DESKTOP, 'src');
 
 let count = 0, fails = 0;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 900)}]`}`); };
-const done = () => { const all = count === 9; console.log(fails || !all ? `\nEXPORT-WORD-SIZES-UNIT-DEC26 VERIFY: FAIL - ${fails}/${count} failed` : `\nEXPORT-WORD-SIZES-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || !all ? 1 : 0); };
+const done = () => { const all = count === 11; console.log(fails || !all ? `\nEXPORT-WORD-SIZES-UNIT-DEC26 VERIFY: FAIL - ${fails}/${count} failed` : `\nEXPORT-WORD-SIZES-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || !all ? 1 : 0); };
 
 const fontFile = (spec) => path.join(DESKTOP, 'node_modules', spec.replace(/\?url$/, ''));
 const near = (a, b, by = 0.05) => Math.abs(a - b) <= by;
@@ -35,6 +37,7 @@ try {
         "export { readPublication, publicationPrint } from './reorg/publishing';",
         "export { proseDocx } from './store/proseDocx';",
         "export { formatNow } from './reorg/docFormat';",
+        "export { paragraphUnits, walkRun } from './store/pageBreaks';",
       ].join('\n'),
       resolveDir: SRC, loader: 'ts',
     },
@@ -143,5 +146,26 @@ try {
   const ps = [...x.matchAll(/<w:p>.*?<\/w:p>/g)].map((m) => m[0]).filter((p) => /note|own/.test(p));
   const base = /<w:rPrDefault><w:rPr>.*?<w:sz w:val="(\d+)"\/>/.exec(partOf(S.proseDocx(own.title, own.parts, null), 'word/styles.xml'))?.[1];
   ok('WS9 typed lines: the file\'s own size is 11, so no line break or paragraph mark of hers stands taller', ps.length === 2 && base === '22' && ps.every((p) => !p.includes('<w:sz w:val="24"/>')), { base, paragraphs: ps });
+
+  // (rows as the letter page lays them: a paragraph of three lines, a `##` heading, a paragraph of four; 20 a line, the heading 25, 12 between paragraphs)
+  const rows = (lines, hs, ns) => { let at = 0; return lines.map((l, i) => { const u = { h: hs[i], n: ns[i], starts: Array.from({ length: ns[i] }, (_, k) => k * 10), base: at }; at += l.length + 1; return u; }); };
+  const walk = (lines, hs, ns, H) => S.walkRun(S.paragraphUnits(lines, rows(lines, hs, ns), 12), H).breaks;
+  const L = ['Alpha paragraph of three lines', '', '## The weather', '', 'Beta paragraph of four lines'], hs = [60, 20, 25, 20, 80], ns = [3, 1, 1, 1, 4];
+  const headAt = L[0].length + 2, betaAt = headAt + L[2].length + 2;
+  const C = ['Alpha paragraph of three lines', '', '## A', '### B', '', 'Gamma'], chs = [60, 20, 25, 22, 20, 60], cns = [3, 1, 1, 1, 1, 3];
+  const stay = walk(L, hs, ns, 149), move = walk(L, hs, ns, 139), chain = walk(C, chs, cns, 150), top = walk(['## Alone', '', 'Delta'], [25, 20, 400], [1, 1, 20], 60);
+  ok('WS10 the count keeps a heading with two lines of what follows: it moves with them, a run of headings together, and at a page\'s head it stays',
+    JSON.stringify(stay) === JSON.stringify([betaAt + 20]) && JSON.stringify(move) === JSON.stringify([headAt]) && JSON.stringify(chain) === JSON.stringify([L[0].length + 2]) && top.length > 0 && top[0] !== 0, { stay, move, chain, top, headAt, betaAt });
+
+  // (a `##` with a `###` under it, pushed down the page one short line at a time, so that one of these lays them at its foot)
+  const feet = [], moved = [];
+  for (let n = 1; n <= 30; n += 1) {
+    const d = S.createBinder(`Feet ${n}`), pg = S.createBinderPage(d.id, 'manuscript'), e = S.getJournalEntry(pg.id);
+    S.saveJournalEntry({ ...e, text: `${Array.from({ length: n }, (_, i) => `Line ${i + 1}.`).join('\n\n')}\n\n## Findings\n\n### The quay\n\n${para()}`, orderIndex: 0, pageSettings: { ...e.pageSettings, name: 'Notes of the Week', size: 11, lineSpacing: 1.6 } });
+    const got = (await S.publicationPrint(S.readPublication(pg.id), null)).pages.map((p) => p.runs.filter((r) => r.y >= 60).sort((a, b) => b.y - a.y || a.x - b.x).map((r) => r.text.trim()).filter(Boolean));
+    got.forEach((ls, at) => { if (at < got.length - 1 && /^(Findings|The quay)$/.test(ls.at(-1) ?? '')) feet.push([n, at + 1, ls.at(-1)]); });
+    if (got[1]?.[0] === 'Findings') moved.push(n);
+  }
+  ok('WS11 two headings one under the other are never left at a page\'s foot: they go on together', feet.length === 0 && moved.length > 0, { feet, moved });
 } catch (e) { ok('the run ended', false, String(e?.stack ?? e).slice(0, 700)); }
 done();

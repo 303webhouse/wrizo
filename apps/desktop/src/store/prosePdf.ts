@@ -362,12 +362,15 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     if (blocks[i].blank && y < geo.top) y -= one;
     if (s.heading || lead) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
-      const after = lead === 'self' ? undefined : sets[i + 1];
+      // (headings one under another go on together, as Word keeps them: what stands under the last is looked at for the first)
+      let to = i + 1, more = 0;
+      if (sized && lead !== 'self') for (; sets[to]?.heading && sets[to + 1]; to += 1) more += sets[to]!.lines.length * geos[at]!.pitch * pitchOf(blocks[to]!, how.tall ?? 1, how.mono) + how.gap;
+      const after = lead === 'self' ? undefined : sets[to];
       // (as Word's file: two lines of what follows go with it, all of it where it has no more than three)
       const keep = after?.table ? keepOf(after.table, geo) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : sized && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
-      const theirs = sized && after ? pitchOf(blocks[i + 1]!, how.tall ?? 1, how.mono) : k, under = sized && after ? { ...geo, low: lowOf(theirs) } : geo;
+      const theirs = sized && after ? pitchOf(blocks[to]!, how.tall ?? 1, how.mono) : k, under = sized && after ? { ...geo, low: lowOf(theirs) } : geo;
       const held = after?.table || after?.face || after?.cap || (sized && after) ? Math.max(0, keep - 1) * (sized ? geos[at]!.pitch * theirs : geo.pitch) : 0;
-      const next = () => (after ? y - s.lines.length * step - how.gap - held : y - (s.lines.length - 1) * step);
+      const next = () => (after ? y - s.lines.length * step - how.gap - more - held : y - (s.lines.length - 1) * step);
       const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.face?.words ?? after?.lines ?? []).slice(0, keep)];
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
       while ((y < geo.top || page().notes.length) && next() < floor(under, count(bringing(soon, under)))) turn();

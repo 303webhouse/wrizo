@@ -22,6 +22,8 @@ export interface LineUnit {
   hang?: number;
   /** A STANZA (the verse page): not split across two pages unless it is longer than one. */
   keep?: boolean;
+  /** A HEADING of hers (the file's heading styles keep with the next paragraph): never left at a page's foot without the first two lines of what follows it. */
+  next?: boolean;
   /** The room the footnotes cited on each of its lines take at that page's foot (store/pageNotes.ts); absent: none. */
   notes?: number[];
 }
@@ -50,6 +52,17 @@ export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0, s
     const foot = (k: number): number => { const f = cited(k); return f > 0 && !noted ? f + sep : f; };
     const remain = extra + (n - j) * p + foot(n - j);
     const over = u.hang ?? 0;
+    // A HEADING GOES WITH WHAT FOLLOWS (Word's keepNext): where it, any heading under it, and two lines of what comes after do not fit here but do on an empty page, they start the next one
+    if (u.next && j === 0 && used > 0) {
+      let need = remain, at = i + 1;
+      for (; units[at]?.next; at += 1) need += (units[at]!.before ?? 0) + (units[at]!.lead ?? 0) + units[at]!.h;
+      const v = units[at];
+      if (v) {
+        const vn = Math.max(1, v.n), take = v.keep || vn <= 3 ? vn : 2;   // (widow control: a paragraph of three lines is not parted)
+        need += (v.before ?? 0) + (v.lead ?? 0) + (v.h / vn) * take - (v.hang ?? 0);
+        if (used + need > H + EPS && need - (u.before ?? 0) <= H + EPS) { br.push(u.base); left0.push(H - used); used = 0; noted = false; continue; }
+      }
+    }
     // A STANZA STAYS WHOLE: where it does not fit here but fits a page, it starts the next one
     if (u.keep && j === 0 && used > 0 && used + remain - over > H + EPS && (u.lead ?? 0) + n * p + (cited(n) > 0 ? cited(n) + sep : 0) - over <= H + EPS) { br.push(u.base); left0.push(H - used); used = 0; noted = false; continue; }
     if (used + remain - over <= H + EPS) { used += remain; noted ||= cited(n - j) > 0; i++; j = 0; continue; }
@@ -74,6 +87,7 @@ export function walkLines(units: LineUnit[], H: number = PAGE_TEXT_H): number[] 
 
 // a line the file sets as a paragraph of its own: a heading, a quote, a list line (store/proseDoc.ts joins only plain lines of one look)
 const OWN_PARAGRAPH = /^\s*(#{1,6}\s|>|[-*+\u2022\u25cb\u25aa]\s|\d+[.)]\s)/;
+const HEADING_LINE = /^\s*#{1,6}\s/;
 /** The file's paragraphs over the screen's lines, one unit each: plain lines that follow one another are one paragraph (the file joins them with line breaks), a blank line ends it and several end one. A blank
  *  takes no line of its own; the first paragraph after it takes `gap` above it. A unit's line starts are offsets from its first line's. */
 export function paragraphUnits(lines: readonly string[], units: readonly LineUnit[], gap: number, /** a paper guide: each of her lines is a paragraph of its own */ each = false): LineUnit[] {
@@ -90,7 +104,7 @@ export function paragraphUnits(lines: readonly string[], units: readonly LineUni
       for (const s of u.starts) cur.starts.push(u.base - cur.base + s);
       return;
     }
-    cur = { h: u.h, n: Math.max(1, u.n), starts: [...u.starts], base: u.base, ...(blank && out.length ? { before: gap } : {}), ...(u.notes ? { notes: [...u.notes] } : {}) };
+    cur = { h: u.h, n: Math.max(1, u.n), starts: [...u.starts], base: u.base, ...(blank && out.length ? { before: gap } : {}), ...(u.notes ? { notes: [...u.notes] } : {}), ...(HEADING_LINE.test(line) ? { next: true } : {}) };
     out.push(cur);
     blank = false; joins = !own;
   });
