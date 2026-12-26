@@ -1,6 +1,7 @@
 import { useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { Box } from '../../types';
 import { stopWaiting } from '../../store/studioFind';
+import { getStackView } from '../../flux3/stackView';
 import { groupMembers, type LastAction } from './geometry';
 import { LINKABLE, SMALL_STEP, STEP, cardThatWay, inReadingOrder, movedBy, wayOf } from './cardKeys';
 
@@ -9,20 +10,26 @@ export interface LineHands { wait: boolean; from?: (id: string) => void; done?: 
 
 // a key that belongs to a field, a menu, a window or a list with keys of its own
 const THEIRS = 'input, textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"], [role="menu"], .wz-ctx, [role="dialog"], [role="tree"], [role="listbox"], .wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel';
+// what the arrows alone already move along
+const THEIR_ARROWS = '[role="toolbar"], [role="tablist"], [role="tab"], [role="radiogroup"], [role="radio"], [role="slider"], [role="separator"], video, audio';
 const RUN_MS = 1500;
 
 /** THE CHOSEN CARD BY KEYS (components/board/cardKeys.ts says which and how far). A run of moves is one Undo. */
-export function useCardKeys({ allowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef }: {
+export function useCardKeys({ inCardsRef, choose, allowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef }: {
+  inCardsRef: MutableRefObject<boolean>;   // the Board stands as its Cards (no list view)
+  choose: (id: string) => void;
   openRef: MutableRefObject<(card: Box) => void>;
   allowedRef: MutableRefObject<boolean>; popupBoxIdRef: MutableRefObject<string>; selectedIdRef: MutableRefObject<string>; threadArmedFromRef: MutableRefObject<string>; boxesRef: MutableRefObject<Box[]>; setBoxes: Dispatch<SetStateAction<Box[]>>;
   lineRef: MutableRefObject<LineHands>; lastActionRef: MutableRefObject<LastAction>; setCanUndo: Dispatch<SetStateAction<boolean>>; canvasRef: MutableRefObject<HTMLDivElement | null>;
 }): void {
   const run = useRef<{ id: string; start: Box[]; act: LastAction; at: number; placed: boolean } | null>(null);
+  const gone = useRef<Box | null>(null);   // the Card she has just thrown away: the arrows go on from where it lay
   useEffect(() => {
     const cardEl = (id: string) => canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${CSS.escape(id)}"]`) ?? null;
     const reveal = (id: string) => cardEl(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const onKey = (e: KeyboardEvent) => {
-      if (popupBoxIdRef.current || !allowedRef.current || e.ctrlKey || e.metaKey || (e.target as Element | null)?.closest?.(THEIRS)) return;
+      if (getStackView().on && document.documentElement.getAttribute('data-theme') === 'flux') return;   // Flux's Stack turns its Cards by the same keys
+      if (popupBoxIdRef.current || !inCardsRef.current || e.ctrlKey || e.metaKey || (e.target as Element | null)?.closest?.(THEIRS)) return;
       const src = threadArmedFromRef.current, way = wayOf(e.key), take = () => { e.preventDefault(); e.stopPropagation(); };
       if (src != null) {   // a line is out from a Card: Tab and the arrows look at another, Enter joins it (Escape is useBoardKeys' own)
         const line = lineRef.current, aimed = line.aimed?.() ?? null;
@@ -37,9 +44,25 @@ export function useCardKeys({ allowedRef, popupBoxIdRef, selectedIdRef, threadAr
         return;
       }
       const id = selectedIdRef.current, box = id ? boxesRef.current.find((b) => b.id === id) : null;
-      if (!box) return;
+      if (box && (e.key === 'Delete' || e.key === 'Backspace')) gone.current = box;
+      // THE ARROWS CHOOSE (Fable, Dec 26, 1:05 am): from the chosen Card to the nearest one that way; with none chosen, the one at the top left. Nothing is moved, nothing written
+      if (way && !e.altKey && !e.shiftKey) {
+        if ((e.target as Element | null)?.closest?.(THEIR_ARROWS)) return;
+        const cards = boxesRef.current.filter((b) => b.kind !== 'connection' && b.kind !== 'board-meta' && ((el) => !!el && el.dataset.filteredOut !== 'true')(cardEl(b.id)));
+        const left = gone.current && !cards.some((b) => b.id === gone.current!.id) ? gone.current : null, from = box ?? left;
+        const next = (from ? cardThatWay(cards, from, way) : null) ?? (box ? null : inReadingOrder(cards)[0] ?? null);
+        if (!next && !box) return;
+        take();
+        if (!next) return;
+        gone.current = null;
+        choose(next.id); reveal(next.id);
+        const el = cardEl(next.id)!; if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+        el.focus({ preventScroll: true });
+        return;
+      }
+      if (!box || !allowedRef.current) return;
       // Enter opens the chosen Card, as Settings' list of keys says (nothing answered it but a Card just born); on a button or a thing with a press of its own Enter is that one's
-      if (e.key === 'Enter' && !e.altKey && !e.shiftKey && !e.repeat && !(e.target as Element | null)?.closest?.('button, a[href], [role="button"], [tabindex]')) { take(); openRef.current(box); return; }
+      if (e.key === 'Enter' && !e.altKey && !e.shiftKey && !e.repeat && [null, undefined, cardEl(id)].includes((e.target as Element | null)?.closest?.<HTMLElement>('button, a[href], [role="button"], [tabindex]'))) { take(); openRef.current(box); return; }
       if (!e.altKey || !way) return;
       take();   // (Alt and the left arrow is the browser's Back)
       const step = e.shiftKey ? SMALL_STEP : STEP, dx = way === 'left' ? -step : way === 'right' ? step : 0, dy = way === 'up' ? -step : way === 'down' ? step : 0;

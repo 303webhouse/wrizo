@@ -9,6 +9,8 @@
 .wz-edge.named .wz-edge-btn{ width:72px; height:66px; }
 @media (max-width:1599px){ .wz-edge-btn{ width:36px; height:36px; } .wz-edge.named .wz-edge-btn{ width:56px; height:50px; gap:3px; } }
 @media (pointer:coarse){ .wz-edge:not(.named) .wz-edge-btn{ width:44px; height:44px; } }
+/* chosen by the arrows, a Card wears the chosen Card's own look and no second ring (Nomad draws its own, dashed) */
+.board-box[data-selected='true']:not(.wz-place):focus-visible{ outline:none; }
 /* a line with no head and no word is thin and quiet, and stays */
 .wz-arrow:not([data-arrow='a']):not([data-arrow='b']):not([data-word]) .wz-arrow-line{ stroke-width:1; opacity:.45; }
 .wz-arrow:not([data-arrow='a']):not([data-arrow='b']):not([data-word]):is([data-selected], :hover, :focus-visible) .wz-arrow-line{ opacity:1; }
