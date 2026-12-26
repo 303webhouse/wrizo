@@ -63,9 +63,11 @@ try {
     await ev("localStorage.setItem('wrizo-mode-page-c1', 'drafting'); location.hash = '#/page/c1'; null");
     await until("location.hash.includes('/page/c1') && !!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 'the page', 60000);
     await sleep(1500);
+    // shut by its own close button (the key sender here always holds Ctrl, so it sends no Escape): each opening is a new window, as a writer's is
+    const shut = async () => { if (await ev(`!!document.querySelector('${W}')`)) await press(`${W} [data-export-close]`, 700); return ev(`!document.querySelector('${W}')`); };
     const open = async (w, h, touch) => {
       await app.emulateDpr(1, w, h); await finger(touch); await sleep(500);
-      if (await ev(`!!document.querySelector('${W}')`)) { await app.keyCombo('Escape', {}); await sleep(500); }
+      if (!(await shut())) return false;
       await app.keyCombo('e', { shift: true }); await sleep(900);
       return until(`!!document.querySelector('${W} [data-export-way="pdf"] .wz-export-pick')`, 'the window', 15000);
     };
@@ -115,8 +117,7 @@ try {
     ok('U7 lying down the three columns stand as they did', !!lying && !!lying.ways && !!lying.how && !!lying.see && lying.how.l >= lying.ways.r - 1 && lying.see.l >= lying.how.r - 1 && lying.ways.t === lying.how.t, lying && { ways: lying.ways, how: lying.how, see: lying.see });
     const rooms = {};
     for (const [theme, name] of [['plateau', 'arbor'], ['nomad', 'nomad'], ['flux', 'flux']]) {
-      if (await ev(`!!document.querySelector('${W}')`)) { await app.keyCombo('Escape', {}); await sleep(500); }
-      await finger(false); await app.emulateDpr(1, 1180, 820);
+      await shut(); await finger(false); await app.emulateDpr(1, 1180, 820);
       await ev(`window.wrizoTheme.set(${J(theme)}); null`); await sleep(1500);
       await open(820, 1180, true);
       await press(`${W} [data-export-way="pdf"] .wz-export-pick`, 1500);
