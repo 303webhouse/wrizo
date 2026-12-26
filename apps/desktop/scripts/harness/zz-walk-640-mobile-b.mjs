@@ -16,7 +16,7 @@ const WIDTHS = [[1000, 700], [960, 1040], [820, 900], [683, 700]];
 
 const PROBE = `(() => {
   const R = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 1 && getComputedStyle(e).visibility !== 'hidden' ? [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] : null; };
-  const words = document.querySelector('.forward-only-editor, .script-sheet, .wz-script-lines');
+  const words = document.querySelector('.forward-only-editor, .script-sheet, .wz-script-lines, .desk-frame-scroll-cap > .mode-pagecol');
   let seen = 0, covered = 0, off = 0, by = '';
   if (words) { const walk = document.createTreeWalker(words, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode())) { const r = document.createRange(); r.selectNodeContents(n); for (const b of r.getClientRects()) { if (b.width < 8 || b.top < 0 || b.bottom > innerHeight) continue; for (const x of [b.left + 3, b.left + b.width / 2, b.right - 3]) { seen += 1; if (x < 0 || x > innerWidth) { off += 1; continue; } const h = document.elementFromPoint(x, b.top + b.height / 2); if (!h || !(words === h || words.contains(h))) { covered += 1; by = by || String(h && (h.getAttribute('class') || h.tagName)).slice(0, 50); } } } } }
   const k = document.querySelector('.desk-frame-stage');
@@ -43,7 +43,8 @@ await withHarness(async (app) => {
       const now = new Date().toISOString();
       const line = 'I went down to the slip with the lamp and counted them again by their names, one after another, the way my father taught me before his eyes failed him.';
       window.wrizoCreateJournalPage({ id: 's1', text: ['The log of the keeper', line, line, line, line, line].join('\\n'), createdAt: now, origin: 'loose', source: 'page', pageType: 'manuscript' });
-      window.wrizoCreateJournalPage({ id: 'sc1', text: 'INT. LAMP ROOM - NIGHT\\nThe keeper counts the lights coming in past the point, one by one.\\nKEEPER\\nForty out. Forty home, and I wrote the number down.', createdAt: now, origin: 'loose', source: 'page', pageType: 'screenplay' });
+      const el = (id, t, text) => ({ id, t, text });
+      window.wrizoCreateJournalPage({ id: 'sc1', text: 'INT. LAMP ROOM - NIGHT', script: { v: 1, scenes: [{ id: 's1', heading: el('s1', 'scene', 'INT. LAMP ROOM - NIGHT'), body: [el('a1', 'action', 'The keeper counts the lights coming in past the point, one by one, and writes each name down as it passes the light.'), el('c1', 'character', 'KEEPER'), el('d1', 'dialogue', 'Forty out. Forty home, and I wrote the number down.')] }] }, createdAt: now, origin: 'loose', source: 'page', pageType: 'script' });
       window.wrizoCreateJournalPage({ id: 'b1', text: 'The night the Marigold did not come', pageType: 'board', boxes: [{ id: 'c1', kind: 'text', x: 0.05, y: 0.05, w: 0.25, h: 0.08, z: 1, text: 'Her brother' }, { id: 'c2', kind: 'text', x: 0.4, y: 0.2, w: 0.25, h: 0.08, z: 2, text: 'The harbour master' }], createdAt: now, origin: 'loose', source: 'page' });
       localStorage.setItem('wrizo-mode-page-s1', 'drafting'); window.wrizoFlushNow(); return null; })()`);
     for (const [w, h] of WIDTHS) {
