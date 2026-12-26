@@ -23,7 +23,10 @@ export type Typed = 'story' | 'poem' | 'paper' | 'work';
 export const pageInAddress = (): string | null => /#\/page\/([^?/]+)/.exec(window.location.hash)?.[1] ?? null;
 /** The Project she is in now, or null (on its own). */
 export function placeNow(): string | null {
-  const id = pageInAddress(), e = id ? getJournalEntry(id) : undefined;
+  // her World and a person's own screen have no page in the address: the address names the world's Project, or the person's Board (MAPS, the walk, Dec 25)
+  const world = /#\/world\/([^?/]+)/.exec(window.location.hash)?.[1];
+  if (world) return world;
+  const id = /#\/who\/([^?/]+)/.exec(window.location.hash)?.[1] ?? pageInAddress(), e = id ? getJournalEntry(id) : undefined;
   const at = e ? projectOfEntry(e) : null;
   return at === NOTEBOOK ? null : at;
 }
