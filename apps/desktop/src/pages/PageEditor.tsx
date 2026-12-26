@@ -1569,7 +1569,9 @@ function PageEditorView({ id }: { id: string }) {
   const layoutPick = mode === 'drafting' && layout && layout.id === id ? layout.pick : null;
   const offering = reorgTop && mode === 'drafting' && !publishing && !unborn && !layoutPick && text === '' && !templatesPutAway(id);
   const specialHere = offering ? specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) : null;
-  const offered = specialHere === 'title' ? titleOffers(styleGuideOf(id) ?? 'none') : [];
+  // (a script's Title Page has one layout, the one its PDF and its files read: Book Title and Report Cover are no play's, and while they stood over it Tab never came to the title. NOMAD, Dec 26)
+  const ofScript = specialHere === 'title' && !!entry && partsOfDoc(entry).parts.some((p) => p.kind === 'script');
+  const offered = specialHere === 'title' && !ofScript ? titleOffers(styleGuideOf(id) ?? 'none') : [];
   // the sources Section's two (item 4), where its style keeps a list (AP has none)
   const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
   const offersRefs = specialHere === 'sources' && !!refStyle && !built;   // not over a list that builds itself: its own head holds Import References
