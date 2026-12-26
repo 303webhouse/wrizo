@@ -53,7 +53,9 @@ await withHarness(async (app) => {
   await app.waitFor("!document.querySelector('.wz-splash') && typeof window.wrizoSetPageHome === 'function'", { label: 'the app', timeout: 20000 }).catch(() => {});
 
   const a = await boardOf('pb-in', 'a Page of a Project');
-  ok('P1 the Board made from a Page of a Project is in that Project, and the top row calls it by the Page\'s name', a.board?.pageType === 'board' && a.board.projectId === doc && a.shown.hash === `#/page/${a.board.id}` && /^The ferry house /.test(a.shown.name || ''), a);
+  // SUCCESSOR (Fable, Dec 25, the long-book patch: a whole's Plan goes by the whole's name where the Page begins it, as her lists name it). As it stood, verbatim:
+  //> ok('P1 the Board made from a Page of a Project is in that Project, and the top row calls it by the Page\'s name', a.board?.pageType === 'board' && a.board.projectId === doc && a.shown.hash === `#/page/${a.board.id}` && /^The ferry house /.test(a.shown.name || ''), a);
+  ok('P1 the Board made from a Page of a Project is in that Project, and the top row calls it by the name of the whole the Page begins', a.board?.pageType === 'board' && a.board.projectId === doc && a.shown.hash === `#/page/${a.board.id}` && /^The Novel /.test(a.shown.name || ''), a);
   const parts = await ev(`JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.projectId === ${J(doc)} && !e.deletedAt && e.pageType !== 'board').map((e) => e.id)`);
   const again = await boardOf('pb-in', 'the same Page again');
   ok('P2 it is no Part of the Doc, and a second press opens the same Board', J(parts) === J(['pb-in']) && !!a.board && again.board?.id === a.board.id && again.shown.hash === `#/page/${a.board.id}`, { parts, first: a.board?.id, second: again.board?.id, shown: again.shown });
