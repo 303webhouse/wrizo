@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, getJournalEntry, getJournalEntryIncludingDeleted, restoreTogether } from '../store/persistence';
-import { planName } from './PlanFlag';
+import { flushNow, getJournalEntry, getJournalEntryIncludingDeleted, pairBoardWithPage, restoreTogether } from '../store/persistence';
+import { planName, planNameOf } from './PlanFlag';
 import { routeForEntry } from '../store/routeForEntry';
 import { afterTrash, setPageTrashed, usePageTrashed } from '../store/pageTrashed';
 import { isUndoKey } from '../reorg/trashNote';
@@ -38,6 +38,7 @@ export function PageTrashedLine() {
   const putBack = () => {
     if (!note) return;
     restoreTogether(note.id);
+    if (note.owner) pairBoardWithPage(note.id, note.owner);   // trashing a Page's Plan unpaired it: put back is as it was
     flushNow();
     const back = getJournalEntry(note.id);
     setPageTrashed(null);
@@ -56,6 +57,8 @@ export function PageTrashedLine() {
   // a Board with no name of its own is called what her lists call it (a Page's own goes by its Page's)
   const said = (): string => {
     if (note.name) return note.name;
+    const owner = note.owner ? getJournalEntry(note.owner) : null;
+    if (owner) return planNameOf(owner, t('cascadePlanOwnSuffix'));
     const gone = getJournalEntryIncludingDeleted(note.id);
     return (gone && planName(gone, t('cascadePlanOwnSuffix'))) || t(gone?.pageType === 'board' ? 'reorgUntitledBoard' : 'reorgUntitled');
   };

@@ -12,6 +12,10 @@ export function planName(e: JournalEntry, suffix: string): string | null {
   const pageId = getPairedPageId(e.id);
   const page = pageId ? getJournalEntry(pageId) : null;
   if (!page) return null;
+  return planNameOf(page, suffix);
+}
+/** The name a Page's Plan Board goes by. */
+export function planNameOf(page: JournalEntry, suffix: string): string {
   const words = firstLine(page.text), cut = words.length > 44 ? `${words.slice(0, 44).replace(/\s+\S*$/, '')}…` : words;
   return `${page.pageSettings?.name?.trim() || cut || 'Untitled'} ${suffix}`;
 }

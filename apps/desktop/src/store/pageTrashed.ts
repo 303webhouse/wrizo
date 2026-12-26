@@ -3,13 +3,13 @@
 import { useSyncExternalStore } from 'react';
 import type { JournalEntry } from '../types';
 import { namedKindOf } from './boardKind';
-import { getJournalEntries, getJournalEntryIncludingDeleted, getProject, getSystemKind, isAutoSet } from './persistence';
+import { getJournalEntries, getJournalEntryIncludingDeleted, getProject, getSystemKind, isAutoSet, unpairedFrom } from './persistence';
 import { NOTEBOOK, projectOfEntry } from '../reorg/railData';
 import { routeForEntry } from './routeForEntry';
 import { withoutFontMarks } from './markRuns';
 
 /** `name` is the Page's as her lists say it ('' for one with no words and no name of its own). */
-export interface PageTrashed { id: string; name: string; to: string }
+export interface PageTrashed { id: string; name: string; to: string; /** the Page a Board was a Plan of */ owner?: string }
 
 let note: PageTrashed | null = null;
 const listeners = new Set<() => void>();
@@ -20,8 +20,9 @@ export function usePageTrashed(): PageTrashed | null {
 
 // the Page a Board is a Plan of (the pairing: its first Plan, or a Board of the kind Plan joined to it whole). Read here because the Board is already in the Trash.
 const joined = (a: JournalEntry, id: string): boolean => (a.pageLinks ?? []).some((l) => !l.deletedAt && !l.aBoxId && !l.bBoxId && l.bEntryId === id);
+// (trashing a Page's first Plan unpairs it, so which Page it was is remembered for this visit: store/persistence/planPairing.ts)
 const ownerOf = (board: JournalEntry): JournalEntry | null => getJournalEntries().find((e) => e.pageType !== 'board'
-  && (e.planBoardId === board.id || (namedKindOf(board) === 'plan' && (joined(board, e.id) || joined(e, board.id))))) ?? null;
+  && (e.id === unpairedFrom.get(board.id) || e.planBoardId === board.id || (namedKindOf(board) === 'plan' && (joined(board, e.id) || joined(e, board.id))))) ?? null;
 
 /** Where she goes from a Page or a Board that is in the Trash, and what the line will say; null for a Page that is not there at all (deleted for good, or never was). */
 export function afterTrash(id: string): PageTrashed | null {
@@ -40,5 +41,5 @@ export function afterTrash(id: string): PageTrashed | null {
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null);
   const first = withoutFontMarks(gone.text ?? '').trim().split('\n')[0].trim();
   const name = (own && !board ? set.title.trim() : '') || (first.length > 40 ? `${first.slice(0, 40).trim()}…` : first) || (gone.pageSettings?.name?.trim() ?? '');
-  return { id, name, to: next ? routeForEntry(next) : '/shelf' };
+  return { id, name, to: next ? routeForEntry(next) : '/shelf', ...(owner && unpairedFrom.get(id) === owner.id ? { owner: owner.id } : {}) };
 }
