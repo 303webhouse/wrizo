@@ -447,6 +447,10 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     const onPaperDown = (e: PointerEvent) => { if (inMargin(sheet, e)) onDown(e); };
     paper?.addEventListener('dblclick', onPaperDbl, opts);
     paper?.addEventListener('pointerdown', onPaperDown, opts);
+    // moving a group she has armed: her finger's drag does not also scroll (ink/inkCapture.ts)
+    const holdMove = (e: TouchEvent) => { if (dragRef.current && e.cancelable) e.preventDefault(); };
+    sheet.addEventListener('touchstart', holdMove, { passive: false });
+    paper?.addEventListener('touchstart', holdMove, { passive: false });
     window.addEventListener('pointermove', onMove, opts);
     window.addEventListener('pointerup', commit, opts);
     window.addEventListener('pointercancel', onCancel, opts);
@@ -457,6 +461,8 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
       sheet.removeEventListener('pointerdown', onDown, opts);
       paper?.removeEventListener('dblclick', onPaperDbl, opts);
       paper?.removeEventListener('pointerdown', onPaperDown, opts);
+      sheet.removeEventListener('touchstart', holdMove);
+      paper?.removeEventListener('touchstart', holdMove);
       window.removeEventListener('pointermove', onMove, opts);
       window.removeEventListener('pointerup', commit, opts);
       window.removeEventListener('pointercancel', onCancel, opts);
