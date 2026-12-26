@@ -752,7 +752,7 @@ export function ScriptEditor({ id }: { id: string }) {
       placeIn.current = el && node && at !== null ? { id: el.id, text: openLineText(node), at } : null;
     } else if (el && node) {
       const was = placeIn.current, text = openLineText(node);
-      setCaretHint(was && was.id === el.id && was.text === text ? was.at : text.length);
+      setCaretHint(was && was.id === el.id && was.text === text ? was.at : 'end');   // (the end as it is when the line is drawn: a letter typed in between stands before it)
       setSeedNonce((n) => n + 1);   // a new edit session: the offset noted in Free Write is not spent on it
     }
     liveCaret.current = null;

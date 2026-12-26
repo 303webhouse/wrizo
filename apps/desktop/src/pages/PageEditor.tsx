@@ -307,6 +307,9 @@ function PageEditorView({ id }: { id: string }) {
   const initialText = entry?.text ?? '';
   const [text, setText] = useState(initialText);
   const [modeSeed, setModeSeed] = useState(initialText);
+  // THE NEXT EDITOR IS MADE FROM HER WORDS AS THEY STAND WHEN IT IS MADE, not as they stood when the change of mode was asked for (Fable, Dec 25). On a busy machine a letter typed between the two went into the old editor, and was gone with it: Escape out of Free Write, and on she writes
+  const [seededFor, setSeededFor] = useState(mode);
+  if (seededFor !== mode) { setSeededFor(mode); setModeSeed(text); }
   // #76 part 1: bumped when words another window saved are adopted; the editor is keyed on it, so it mounts again on the new text
   const [remount, setRemount] = useState(0);
   const caretAfterAdopt = useRef<{ start: number; end: number; focused: boolean } | null>(null);
@@ -677,8 +680,7 @@ function PageEditorView({ id }: { id: string }) {
 
   const switchMode = (next: EditorMode) => {
     if (next === mode) return;
-    setModeSeed(textRef.current); // carry the current clean text into the new mode
-    setMode(next);
+    setMode(next);   // her words go with it where the new editor is made (`seededFor`)
     localStorage.setItem(modeKey, next);
   };
 
