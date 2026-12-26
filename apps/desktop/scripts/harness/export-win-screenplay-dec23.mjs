@@ -235,7 +235,9 @@ await withHarness(async (app) => {
   //   ... && c4 === '3 of 5 Sections' && !!none4 && none4.boxes === 0 && !none4.plan && !none4.sources && !none4.setup && none4.layout === 'Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed, So There Is Nothing To Set.'
   ok('SW4 the Sections are said and not ticked, a left-out one with why; no Plan, Sources or Page Settings; the fixed layout in a line',
     J(r4.map((r) => [r.id, r.goes, r.left])) === J([[ids.title, true, null], [ids.a1, true, null], [ids.a2, true, null], [ids.a3, false, 'Left Out: No Words'], [ids.notes, false, 'Left Out: Not a Script']])
-    && c4 === '3 of 5 Sections' && !!none4 && none4.boxes === 0 && !none4.plan && !none4.sources && !none4.setup && none4.layout === 'Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed.'
+    // SUPERSEDED (Fable, Dec 26, 4:03 am: a sentence reads as a sentence), the old line verbatim:
+    //   && c4 === '3 of 5 Sections' && !!none4 && none4.boxes === 0 && !none4.plan && !none4.sources && !none4.setup && none4.layout === 'Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed.'
+    && c4 === '3 of 5 Sections' && !!none4 && none4.boxes === 0 && !none4.plan && !none4.sources && !none4.setup && none4.layout === 'Standard script layout. Margins, spacing and page numbers are fixed.'
     && J(r4b.map((r) => [r.id, r.goes])) === J([[ids.a1, true]]) && c4b === '1 of 5 Sections', { r4, c4, none4, r4b, c4b });
 
   // ---- SW6, Before You Export ----

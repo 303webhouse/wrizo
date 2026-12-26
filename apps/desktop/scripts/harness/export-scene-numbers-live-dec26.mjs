@@ -170,7 +170,9 @@ try {
     await ev(`document.querySelector('${W} [data-export-numbers]')?.scrollIntoView({ block: 'center' }); null`); await sleep(400);
     const r1 = await row();
     await frame('numbers-row-2560');
-    ok('LN1 the row stands under Script Layout, Off chosen, above the line about the layout', opened && r1.label === 'Scene Numbers' && J(r1.picks) === J([['off', 'Off', 'true'], ['left', 'Left', 'false'], ['both', 'Both Sides', 'false']]) && r1.above && r1.note === 'Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed.', r1);
+    // SUPERSEDED (Fable, Dec 26, 4:03 am: a sentence reads as a sentence), the old line verbatim:
+    //   ok('LN1 the row stands under Script Layout, Off chosen, above the line about the layout', opened && r1.label === 'Scene Numbers' && J(r1.picks) === J([['off', 'Off', 'true'], ['left', 'Left', 'false'], ['both', 'Both Sides', 'false']]) && r1.above && r1.note === 'Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed.', r1);
+    ok('LN1 the row stands under Script Layout, Off chosen, above the line about the layout', opened && r1.label === 'Scene Numbers' && J(r1.picks) === J([['off', 'Off', 'true'], ['left', 'Left', 'false'], ['both', 'Both Sides', 'false']]) && r1.above && r1.note === 'Standard script layout. Margins, spacing and page numbers are fixed.', r1);
 
     const off = await sheets();
     await pick('left');
@@ -233,7 +235,9 @@ try {
     await open();
     const play = await row();
     await frame('numbers-play-2560');
-    ok('LN9 a stage play has no row; the line about the layout stands', play.picks.length === 0 && play.note === 'Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed.', play);
+    // SUPERSEDED (Fable, Dec 26, 4:03 am: a sentence reads as a sentence), the old line verbatim:
+    //   ok('LN9 a stage play has no row; the line about the layout stands', play.picks.length === 0 && play.note === 'Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed.', play);
+    ok('LN9 a stage play has no row; the line about the layout stands', play.picks.length === 0 && play.note === 'Standard script layout. Margins, spacing and page numbers are fixed.', play);
     await close();
 
     await visit('s1');
