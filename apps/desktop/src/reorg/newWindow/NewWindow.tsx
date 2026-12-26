@@ -41,14 +41,15 @@ const TILES: readonly { id: Tile; word: DeskTermId; line: DeskTermId; art: strin
 const BOARD_KINDS: readonly { id: 'cards' | 'map' | 'timeline' | 'family' | 'storyboard' | 'world'; word: DeskTermId }[] = [
   { id: 'cards', word: 'nwCards' }, { id: 'map', word: 'boardKindMap' }, { id: 'timeline', word: 'nwTimeline' }, { id: 'family', word: 'nwFamily' }, { id: 'storyboard', word: 'boardKindStoryboard' }, { id: 'world', word: 'boardKindWorld' },
 ];
-const POEMS: readonly string[] = ['poem', 'poetry-collection'];
+const POEMS: readonly string[] = ['poem', 'poetry-collection', 'song'];
 // Poem has its own door, so it leaves Story's list (Fable, Dec 25, 5:01 am)
 const listOf = (tile: Tile): readonly string[] => (tile === 'poem' ? POEMS : tile === 'story' || tile === 'script' || tile === 'paper' || tile === 'work' ? DOOR_LISTS[tile].filter((id) => tile !== 'story' || id !== 'poem') : []);
 // EVERY PRESET BY FAMILY, under the doors' own names (Fable, Dec 25, 1:42 am: "Story, Script, Poem, Paper, Work, Board, by name inside each; typing in the box gives one flat list"). Each door takes these of the library's families; every Board stands under Board
-type Group = 'story' | 'script' | 'poem' | 'paper' | 'work' | 'board';
+type Group = 'story' | 'script' | 'poem' | 'paper' | 'work' | 'everyday' | 'board';
 const GROUPS: readonly { id: Group; word: DeskTermId; families: readonly FamilyId[] }[] = [
   { id: 'story', word: 'doorStory', families: ['fiction', 'nonfiction', 'game'] }, { id: 'script', word: 'doorScript', families: ['script'] }, { id: 'poem', word: 'nwPoem', families: ['poetry'] },
-  { id: 'paper', word: 'doorPaper', families: ['academic'] }, { id: 'work', word: 'doorWork', families: ['business', 'journalism'] }, { id: 'board', word: 'nwBoard', families: [] },
+  { id: 'paper', word: 'doorPaper', families: ['academic'] }, { id: 'work', word: 'doorWork', families: ['business', 'journalism'] }, { id: 'everyday', word: 'nwEveryday', families: ['everyday'] },   // (no tile of its own: the eight are as Nick approved them)
+  { id: 'board', word: 'nwBoard', families: [] },
 ];
 const groupOf = (x: { kind: string; family: FamilyId | null }): Group => (x.kind === 'deck' ? 'board' : GROUPS.find((g) => x.family !== null && g.families.includes(x.family))?.id ?? 'story');
 const fill = (s: string, vals: Record<string, string>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => vals[k] ?? m);
@@ -193,7 +194,7 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
                   {tile.id === 'board'
                     ? BOARD_KINDS.map((k) => <li key={k.id}><button type="button" data-new-kind={k.id} onClick={() => made(() => makeBoard(making, k.id === 'cards' ? 'cards' : k.id))}>{t(k.word)}</button></li>)
                     : listOf(tile.id).map((id) => <li key={id}><button type="button" data-new-preset={id} title={makesOf(id)} onClick={() => pick('preset', id)}>{nameOf(id)}</button>{noteOf(id, nameOf(id))}</li>)}
-                  {tile.id !== 'board' && <li><button type="button" className="wz-new-further" data-new-further={tile.id} onClick={() => toEvery(GROUPS.find((g) => g.id === tile.id)?.id ?? null)}>{t('nwMore')}</button></li>}
+                  <li><button type="button" className="wz-new-further" data-new-further={tile.id} onClick={() => toEvery(GROUPS.find((g) => g.id === tile.id)?.id ?? null)}>{t('nwMore')}</button></li>
                 </ul>
               )}
             </div>

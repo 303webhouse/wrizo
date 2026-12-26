@@ -247,11 +247,15 @@ await withHarness(async (app) => {
   await press(app, '[data-mine-door="research"]');
   const r2 = await look(app);
   ok('R2: Research shows the Project types behind that answer as cards, each saying its Pages and Boards; Start Project; choosing wrote nothing',
-    !!r2 && r2.head === 'Research' && r2.cards.length === 4 && r2.cards.some((c) => c.name === 'Research Paper') && r2.cards.every((c) => /^Project · (1 Page|\d+ Pages), (1 Board|\d+ Boards)$/.test(c.kind || '') && c.bars >= 1)
+    // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten, and Research's Term Paper and Research Study; Fable, Dec 26). As it stood:
+    //> !!r2 && r2.head === 'Research' && r2.cards.length === 4 && r2.cards.some((c) => c.name === 'Research Paper') && r2.cards.every((c) => /^Project · (1 Page|\d+ Pages), (1 Board|\d+ Boards)$/.test(c.kind || '') && c.bars >= 1)
+    !!r2 && r2.head === 'Research' && r2.cards.length === 5 && r2.cards.some((c) => c.name === 'Research Study') && r2.cards.some((c) => c.name === 'Term Paper') && r2.cards.every((c) => /^Project · (1 Page|\d+ Pages), (1 Board|\d+ Boards)$/.test(c.kind || '') && c.bars >= 1)
     && /None of your writing\.$/.test(r2.sum || '') && r2.use === 'Start Project' && !r2.add && r2.acts === 0 && J(await app.evalJs(ALL)) === before, J(r2));
 
   const idsBefore = (await app.evalJs(ALL)).map((e) => e.id);
-  const r3pick = await cardNamed(app, 'Research Paper');
+  // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten, and Research's Term Paper and Research Study; Fable, Dec 26). As it stood:
+  //> const r3pick = await cardNamed(app, 'Research Paper');
+  const r3pick = await cardNamed(app, 'Research Study');
   const r3use = await press(app, '[data-mine-use]', 2500);
   const born = (await app.evalJs(ALL)).filter((e) => !idsBefore.includes(e.id) && !e.deletedAt);
   const r3 = { closed: !await has(app, '[data-my-presets]'), boards: born.filter((e) => e.pageType === 'board').length, pages: born.filter((e) => e.pageType !== 'board').length };

@@ -102,7 +102,9 @@ try {
     await goto('#/doc/s-one/read/s-toc', "document.querySelector('.mc-body')");
     await frame('contents');
     const toc = await words(), rows = await js("Array.from(document.querySelectorAll('.mc-toc li'), (l) => l.textContent)");
-    ok('S1 the Contents lists the named Sections after it, in order', JSON.stringify(rows) === JSON.stringify(['Chapter One', 'Who Is Here', 'What Happened', 'Varn and Its Water', 'A Later Kind']), { rows, toc });
+    // SUPERSEDED (Fable, Dec 26, 12:17 pm: a Contents lists what goes out. A Section of a later kind gives this version nothing to put on a page, so it stays home, as in What Goes Out). The old line verbatim:
+    //> ok('S1 the Contents lists the named Sections after it, in order', JSON.stringify(rows) === JSON.stringify(['Chapter One', 'Who Is Here', 'What Happened', 'Varn and Its Water', 'A Later Kind']), { rows, toc });
+    ok('S1 the Contents lists the named Sections after it that have something to show, in order', JSON.stringify(rows) === JSON.stringify(['Chapter One', 'Who Is Here', 'What Happened', 'Varn and Its Water']), { rows, toc });
 
     await goto('#/doc/s-one/read/s-char', "document.querySelector('.mc-body')");
     await frame('characters');

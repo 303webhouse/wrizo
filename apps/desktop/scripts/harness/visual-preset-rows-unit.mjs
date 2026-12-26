@@ -160,7 +160,9 @@ const ROWS = [
 ];
 const SEARCH = {
   'visual-thumbnail': ['thumbnails', 'page roughs', 'page layouts', 'pacing'],
-  'visual-comic': ['comic', 'manga', 'graphic novel', 'panels'],
+  // SUPERSEDED (PRESETS-B, Dec 26: Comic Pages answers "comics" and "comic book" too; Fable, 6:28 am). As it stood:
+  //>  'visual-comic': ['comic', 'manga', 'graphic novel', 'panels'],
+  'visual-comic': ['comic', 'manga', 'graphic novel', 'panels', 'comics', 'comic books'],
   'visual-storyboard': ['storyboards', 'shots', 'frames', 'shot list'],
   'visual-map': ['world map', 'places', 'geography', 'floor plan'],
   'visual-character': ['model sheet', 'turnaround', 'expressions'],

@@ -45,6 +45,8 @@ ok('check 1 (source) [theme-leftovers]: it points the bar\'s fill at --chrome-su
   /--chrome-surface/.test(fluxModeBarRule) && !/--ink-900/.test(fluxModeBarRule), fluxModeBarRule);
 
 await withHarness(async (app) => {
+  // (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am) this file reads the narrow look; it took the harness's own window, 800 wide, which is the desk now
+  await app.emulateDpr(1, 600, 600);
   await app.goto('/?flux3=0');   // the pin: the Flux of before (the redesign is on by default); the lines below are unchanged
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'authed Desk' });
@@ -527,6 +529,8 @@ const parkedChecks = [];
 if (process.env.HARNESS_PARKED === '1') {
   const pok = (name, pass, detail = '') => parkedChecks.push({ name, pass, detail });
   await withHarness(async (app) => {
+    // (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am) this file reads the narrow look; it took the harness's own window, 800 wide, which is the desk now
+    await app.emulateDpr(1, 600, 600);
     await app.goto('/?flux3=0');   // the pin: the Flux of before (the redesign is on by default); the lines below are unchanged
     await app.reload();
     await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1')");

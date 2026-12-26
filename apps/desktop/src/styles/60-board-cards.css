@@ -25,6 +25,9 @@
 /* ---------- THE STORYBOARD'S CARDS (components/BoardProjection.tsx; Fable, Dec 23, 1:11 pm) ---------- */
 /* all her words, eight lines at most, then a fade; the size table's Card words (13 at 1366, 17 at 2560; Arbor 18), a step less in the narrow view beside a Page */
 .board-storyboard .board-sb-card{ position:relative; padding:8px 10px; }
+.board-storyboard .board-lanes--one > .board-lane{ flex:1 1 auto; max-width:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px; align-items:stretch; }
+.board-storyboard .board-lanes--one > .board-lane > .board-lane-title{ grid-column:1 / -1; margin:0; }
+.board-storyboard .board-lanes--one .board-sb-card{ margin:0; align-content:space-between; }
 /* A CARD HAS A HEAD (Fable, Dec 26): her first line, where more stands under it, at 600; a person's and a place's name the same (store/cardHead.ts wraps it: the line is hers, never where the screen turns it) */
 .wz-head{ font-weight:600; }
 :root:root .wz-tl-event > .wz-tl-name:not([data-head]){ font-weight:400; }   /* on the Timeline a lone line is no head */

@@ -41,6 +41,8 @@ interface Props {
   doc: PubDoc;
   way: ProseKind;
   off: ReadonlySet<string>;
+  /** the Sections with nothing in them (beforeExportRules.ts stayHome) */
+  home: ReadonlySet<string>;
   plan: boolean;
   attached: number;
   /** her Comments: whether this Doc has any, how many go out, and her tick (Word alone carries them) */
@@ -63,7 +65,7 @@ interface Props {
   book: BookPicks;
 }
 
-export function ExportSettings({ entryId, doc, way, off, plan, attached, comments, changes, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote, sub, read, format, onFormat, book }: Props) {
+export function ExportSettings({ entryId, doc, way, off, home, plan, attached, comments, changes, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote, sub, read, format, onFormat, book }: Props) {
   const { t } = useDeskLexicon();
   const many = doc.parts.length > 1;
   const canMove = many && !!doc.docId;
@@ -117,8 +119,9 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
             <ExportSectionList doc={doc} canMove={() => canMove} onWrote={onWrote}>
               {(p) => (
                 <>
-                  <label data-export-part={p.id}><input type="checkbox" checked={!off.has(p.id)} onChange={() => togglePick(entryId, p.id)} /><span>{p.heading || t('reorgUntitled')}</span></label>
+                  <label data-export-part={p.id} data-export-home={home.has(p.id) ? '' : undefined}><input type="checkbox" checked={!off.has(p.id)} onChange={() => togglePick(entryId, p.id)} /><span>{p.heading || t('reorgUntitled')}</span></label>
                   {own.has(p.id) && <span className="wz-export-own" data-export-own={p.id}>{t('exportOwn')}</span>}
+                  {home.has(p.id) && <span className="wz-export-left" data-export-nothing="">{t('exportNoWords')}</span>}
                 </>
               )}
             </ExportSectionList>
@@ -179,7 +182,7 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
             <>
               <div className="wz-export-row">
                 <span>{t('exportSources')}</span>
-                <span className="wz-export-attached">{fill(t('exportAttached'), { n: attached })}</span>
+                <span className="wz-export-attached">{attached > 0 && fill(t('exportAttached'), { n: attached })}</span>
                 <button type="button" className="wz-export-btn" data-export-choose="" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>{t('exportChoose')}</button>
               </div>
               {choosing && (attachables(entryId, '').length ? <ExportAttach pageId={entryId} /> : <p className="wz-export-note" data-export-nosources="">{t('exportNoSources')}</p>)}
