@@ -94,7 +94,9 @@ await withHarness(async (app) => {
     const upright = near(is.x1 - is.x0, 0) && near(is.y1 - is.y0, was.x1 - was.x0) && near((is.x0 + is.x1) / 2, (was.x0 + was.x1) / 2) && near((is.y0 + is.y1) / 2, (was.y0 + was.y1) / 2);
     const others = same(s.slice(1), base.slice(1));
     await frame(`${theme}-turned`);
-    await click('.ink-undo');
+    // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+    //> await click('.ink-undo');
+    await click('.wz-ink-turn[data-turn=undo]');
     s = await strokes();
     ok('V3 Turn stands the line upright about the same middle, and nothing else moves; one Undo puts it back', upright && others && same(s, base), { was, is, others, back: same(s, base) });
 
@@ -122,7 +124,9 @@ await withHarness(async (app) => {
     const tops = s.length === 3 ? [0, 1, 2].map((i) => on(s[i], b).y0) : [0, 1, 2];
     const pair = s.length === 3 && near(on(s[0], b).y0 - on(s[1], b).y0, on(base[0], b).y0 - on(base[1], b).y0) && near(on(s[0], b).x0, on(base[0], b).x0);
     const aligned = near(Math.min(tops[0], tops[1]), tops[2]) && same(s.slice(0, 2), base.slice(0, 2));
-    await click('.ink-undo');
+    // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+    //> await click('.ink-undo');
+    await click('.wz-ink-turn[data-turn=undo]');
     s = await strokes();
     ok('V5 Line Up opens its six edges; the top one brings the far line up to the crossed pair, which stands as one; one Undo puts it back', now.line && six && aligned && pair && same(s, base), { line: now.line, six, tops, pair, back: same(s, base) });
 
