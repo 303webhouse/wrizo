@@ -15,7 +15,8 @@ export function mountDrawerEdge(root: HTMLElement, prefix: string): void {
   let els: (HTMLElement | null)[] = [];
   const strip = (p: HTMLElement) => `${Math.max(0, p.offsetWidth - p.clientWidth)}px`;
   const write = () => {
-    const [rp, lp] = els;
+    // a panel her last Section took away with it has no width to tell: writing 0 and then the new panel's width restyled the whole window twice
+    const [rp, lp] = els.map((e) => (e?.isConnected ? e : null));
     // (all read, then all written: a value on <html> restyles the whole window, and a measure taken between two of them had it done again each time; Fable, Dec 26)
     const r = rp ? `${Math.round(rp.offsetWidth)}px` : '', gr = rp ? strip(rp) : '', gl = lp ? strip(lp) : '';
     if (rp) { root.style.setProperty(`${prefix}-r`, r); rp.style.setProperty(`${prefix}-gr`, gr); }

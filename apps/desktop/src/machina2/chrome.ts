@@ -13,6 +13,7 @@ const INSET = 12;   // the "..." sits this far inside the bar's right edge
 
 export function mountChrome(root: HTMLElement): void {
   let last = '';
+  let dots = { w: 30, h: 30 };   // the "..." as last measured: between two Sections it is not there to measure, and a guess moved it and back, restyling the window each time
   const update = () => {
     const bar = [...document.querySelectorAll<HTMLElement>('.chrome-top.sprint-nav')].find((b) => b.getBoundingClientRect().height > 0);
     if (!bar) {
@@ -27,7 +28,8 @@ export function mountChrome(root: HTMLElement): void {
     const barTop = Math.max(0, laid - lift);
     const glyph = document.querySelector<HTMLElement>('.gh-corner-glyph');
     const gb = glyph?.getBoundingClientRect();
-    const gh = gb?.height || 30, gw = gb?.width || 30;
+    if (gb?.height) dots = { w: gb.width || 30, h: gb.height };
+    const gh = dots.h, gw = dots.w;
     const top = Math.max(0, (r.height - gh) / 2);
     const right = Math.max(0, innerWidth - r.right + INSET);
     const plate = document.querySelector<HTMLElement>('.machina2-nameplate');

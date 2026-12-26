@@ -2,6 +2,7 @@
 //   W1  the next Section copies only what it shows: the record copies a press makes do not grow with her Boards (counted as the walks over copied keys)
 //   W2  and her top bar is fitted only when its crumbs changed: the fit's writes during the press
 //   W3  the Export window and Publish read a line with no mark in it at once: the sets and replacements made while the book is built
+//   W4  a Section change writes no value on <html> (one write there restyles the whole window); W5 the same in Arbor (but for the room's shade, which is measured from the page)
 //   (that nothing she reads changes is fix-press-marks-unit.mjs: the readers with their short roads and without them, on thousands of lines)
 process.env.WS_REORG = '1';
 Object.assign(process.env, { WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -11,6 +12,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}  ${String(detail).slice(0, 600)}`); };
+
+// every change of a value on <html>: the style as it stood at each write, and as it stands at the end
+const ROOT_ON = "(() => { window.__olds = []; window.__ro = new MutationObserver((l) => { for (const m of l) window.__olds.push(m.oldValue); }); window.__ro.observe(document.documentElement, { attributes: true, attributeOldValue: true, attributeFilter: ['style'] }); return true; })()";
+const ROOT_OFF = "(() => { for (const m of window.__ro.takeRecords()) window.__olds.push(m.oldValue); window.__ro.disconnect(); const read = (t) => Object.fromEntries((t || '').split(';').map((p) => p.split(':')).filter((p) => p.length > 1).map(([k, ...v]) => [k.trim(), v.join(':').trim()])); const seq = [...window.__olds, document.documentElement.getAttribute('style')].map(read); const flips = []; for (let i = 0; i + 1 < seq.length; i += 1) for (const k of new Set([...Object.keys(seq[i]), ...Object.keys(seq[i + 1])])) if (seq[i][k] !== seq[i + 1][k]) flips.push(k + ' ' + (seq[i][k] ?? '-') + ' > ' + (seq[i + 1][k] ?? '-')); return flips; })()";
 
 // counted in the page: the globals the app calls, wrapped before it loads
 const COUNT = `(() => { const n = window.__n = { keys: 0, sets: 0, replaces: 0, on: false };
@@ -43,11 +48,14 @@ try { await withHarness(async (app) => {
   await stand(`${words}.startsWith('# Section 1')`);
   await sleep(1500);
 
-  // W1, W2: the next Section
+  // W1, W2, W4: the next Section
+  await ev(ROOT_ON);
   await ev(`(() => { const n = window.__n; n.keys = 0; window.__fits = 0; const nav = document.querySelector('[data-fit]'); window.__mo = new MutationObserver((l) => { window.__fits += l.length; }); window.__mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-fit'] }); n.on = true; document.querySelector('[data-part-foot] [data-part-go="s2"]').click(); return !!nav; })()`);
   await stand(`${words}.startsWith('# Section 2')`);
   await sleep(1200);
   const next = await ev("(() => { window.__n.on = false; window.__mo.disconnect(); return { keys: window.__n.keys, fits: window.__fits, nav: !!document.querySelector('[data-fit]') }; })()");
+  const flips = await ev(ROOT_OFF);
+  ok('W4: a Section change writes nothing on the window\'s root (a value there restyles every element she has)', flips.length === 0, J(flips));
   ok('W1: the next Section copies only what it shows (walks over copied keys stay under 6,000 with 180 Cards on her Boards)', next.keys < 6000, J(next));
   // W2: her keys change no crumb: the bar is not fitted for them
   await ev("(() => { window.__fits = 0; window.__mo = new MutationObserver((l) => { window.__fits += l.length; }); window.__mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-fit'] }); document.querySelector('.desk-frame-stage .forward-only-editor').focus(); return true; })()");
@@ -64,6 +72,17 @@ try { await withHarness(async (app) => {
   const out = await ev("(() => { window.__n.on = false; return { sets: window.__n.sets, replaces: window.__n.replaces }; })()");
   ok('W3: the Export window reads a line with no mark at once (sets and replacements made while 480 lines are built)', out.sets < 1000 && out.replaces < 30000, J(out));
   await ev("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true"); await sleep(400);
+
+  // W5: the same in Arbor, which has the same two writers of its own
+  await ev("window.wrizoTheme.set('plateau'); true"); await sleep(1800);
+  await stand(`!!document.querySelector('[data-part-foot] [data-part-go="s3"]')`);
+  await ev(ROOT_ON);
+  await ev("document.querySelector('[data-part-foot] [data-part-go=\"s3\"]').click(); true");
+  await stand(`${words}.startsWith('# Section 3')`);
+  await sleep(1400);
+  const arbor = await ev(ROOT_OFF);
+  // (her room's shade, --arbor2-vignette-mask, is still redrawn as the page is swapped: it is measured from the page, and is not mended here)
+  ok('W5: nor in Arbor, but for her room\'s shade', arbor.filter((f) => !f.startsWith('--arbor2-vignette-mask ')).length === 0, J(arbor.map((f) => f.slice(0, 60))));
 
 }, {}); } catch (e) { ok('the run finished', false, e && e.stack); }
 
