@@ -7,6 +7,7 @@
 //   W6  This Project: the same group with the paper's own rows; each Page begins on fresh paper until she says not (a book's chapters keep theirs); a font and narrow margins reach the file
 //   W8  the PDF: its row says the face it has, its list only the faces a PDF can hold, one picked draws it; a font from her own computer is said to stay behind
 //   W9  a web page and an e-book: before she picks, Georgia and the reader's own; her font and its letters go in both files
+//   W10 the list of fonts by keys: a letter goes to the next name that begins with it, the arrows move, Escape shuts the list alone and the keyboard is back on its button
 //   W7  nothing is kept: her Pages' records are the same to the letter, and the window opened again shows what the document has
 // (justified lines, first lines and centred names in the files are the writers': export-whole-document's own checks)
 // Run: node scripts/harness/whole-document-dec25.mjs (from apps/desktop; Actions or the box).
@@ -79,10 +80,14 @@ try {
     await open('nov0'); await press('[data-export-way="html"] .wz-export-pick', 900); const h0 = await now(); const plain = (await fileOf('.html'))?.toString('utf8') ?? ''; await pick('EB Garamond'); const h1 = (await fileOf('.html'))?.toString('utf8') ?? '';
     await press('[data-export-way="epub"] .wz-export-pick', 900); const b1 = await now(), epub = await fileOf('.epub'), css = epub ? partOf(epub, 'EPUB/style.css') : ''; await press('[data-format-back]'); const b0 = await now(); await shut();
     ok('W9 a web page is in Georgia and an e-book as its reader has it until she picks; then her font and its letters go in both files', h0?.face === 'Georgia' && plain.includes('Chapter 1') && !/EB Garamond/.test(plain) && /@font-face\{font-family:'EB Garamond'/.test(h1) && /<div style="font-family:'EB Garamond'/.test(h1) && b1?.face === 'EB Garamond' && /@font-face\{font-family:'EB Garamond'/.test(css) && /body\{font-family:'EB Garamond'/.test(css) && b0?.face !== 'EB Garamond' && !b0.back, { h0, plain: plain.length, h1: h1.length, b1, css: css.slice(-200), b0 });
+    const typed = async (k) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: k, code: k.length === 1 ? `Key${k.toUpperCase()}` : k, windowsVirtualKeyCode: k.length === 1 ? k.toUpperCase().charCodeAt(0) : { ArrowDown: 40, Escape: 27 }[k] }); await sleep(160); return ev("document.activeElement?.textContent ?? null"); };
+    await open('ess0'); await press('[data-format-face]'); const walk = [await typed('l'), await typed('t'), await typed('t'), await typed('ArrowDown')]; await typed('Escape');
+    const home = await ev("({ list: !!document.querySelector('[data-format-faces]'), window: !!document.querySelector('[data-export-window]'), on: !!document.activeElement?.matches?.('[data-format-face]') })"); await shut();
+    ok('W10 a letter goes to the next name that begins with it, the arrows move, Escape shuts the list alone', J(walk) === J(['Lora', 'Times New Roman', 'Titillium Web', 'Atkinson Hyperlegible']) && !home.list && home.window && home.on, { walk, home });
     const end = await records();
     ok('W7 nothing is kept: her Pages are the same to the letter, and the window opened again shows what the document has', end === kept && J(after) === J(novel), { same: end === kept, after, novel });
   });
 } catch (e) { fails += 1; console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`); }
-const EXPECTED = 9, pass = !fails && count === EXPECTED;
+const EXPECTED = 10, pass = !fails && count === EXPECTED;
 console.log(pass ? `\nWHOLE-DOCUMENT-DEC25 VERIFY: PASS (${count} checks)` : `\nWHOLE-DOCUMENT-DEC25 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);

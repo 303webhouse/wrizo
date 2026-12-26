@@ -2,13 +2,14 @@ import { listNumbers, readEscapes, readLead, readMarks, closeMark, breakMark, is
 import { chosenParts, coveredTitle, paperGuide, trimTail, type PaperGuide, type PubAsset, type PubAttach, type PubNote, type PubPart, type PubPlan } from '../reorg/publishingText';
 import { faceForSlug } from './fontRoster';
 import type { OutFigure } from './figureOut';
+import { layInk, type InkMark } from './inkMarks';
 
 // HER PROSE AS A DOCUMENT (D7): the one walk Word and the PDF both read (store/proseDocx.ts writes XML from it, store/prosePdf.ts sets it on pages), laid out as the other formats lay it
 // (reorg/publishingText.ts): title, the Plan if she ticked it, each ticked Section under the name she gave it, its notes, then what she attached. Both files set a footnote at the foot of the page that cites it.
 // Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
 
 /** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
-export type DocxPart = PubPart & { /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: true; /** a Section of a collection of poems: it begins a page */ ownPage?: true; /** and what follows it begins another (her Title Page, her list of sources) */ endsPage?: true; /** she has line numbers on there: the number beside each line of `src` (store/verse.ts, counted by the caller: this file imports nothing for it) */ verse?: readonly (number | null)[]; plain?: boolean; face?: string; size?: number; /** her Index, to be written as Word's own (store/wordIndex.ts) */ wordIndex?: boolean; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
+export type DocxPart = PubPart & { /** her drawing's marks, made when a file is (store/inkPlace.ts) */ ink?: readonly InkMark[]; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: true; /** a Section of a collection of poems: it begins a page */ ownPage?: true; /** and what follows it begins another (her Title Page, her list of sources) */ endsPage?: true; /** she has line numbers on there: the number beside each line of `src` (store/verse.ts, counted by the caller: this file imports nothing for it) */ verse?: readonly (number | null)[]; plain?: boolean; face?: string; size?: number; /** her Index, to be written as Word's own (store/wordIndex.ts) */ wordIndex?: boolean; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
 export type DocxAsset = PubAsset & { plain?: boolean; figures?: readonly OutFigure[] };
 
 // PAGE SETUP IN THE EXPORT (Nick, Dec 19, 12:54 pm: "the export must honour Page Setup"; Fable, 1:32 pm: literal). The five keys the panel writes, read as the panel shows them: her line spacing as it stands, a page number only when the switch is on.
@@ -138,6 +139,8 @@ export interface Block {
   lines: Seg[][];
   /** a figure: one block of its own, its caption, column names, cells and note (Figures tip 7a) */
   figure?: LaidFigure;
+  /** her drawing's marks that lie by this paragraph, and after a Section's last block those that follow her words (store/inkMarks.ts) */
+  ink?: InkMark[];
   /** the first and the last paragraph of her Index's words, where Word's own index opens and closes (Word only) */
   fieldStart?: boolean;
   fieldEnd?: boolean;
@@ -514,6 +517,8 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       foot = n.foot.map((x) => noteBlock(x.k, x.note, face));
       ends.push(...n.end.map((x) => noteBlock(x.k, x.note, face)));
     }
+    // HER DRAWING (store/inkMarks.ts): each mark on the paragraph it lies by; a Section of a drawing alone takes an empty paragraph to hang it on
+    if (p.ink?.length) { if (!words.length) words = [{ lines: [[]] }]; layInk(words, p.ink); }
     const name = p.bare || (own && p === first) ? '' : p.name.trim();
     // CHICAGO'S LIST OF SOURCES (Turabian): each entry one-spaced, a blank line between, two under its name
     if (paper === 'chicago' && p.hang) words.forEach((w, i) => { if (!w.hang) return; w.single = true; if (i || name) w.blank = true; });

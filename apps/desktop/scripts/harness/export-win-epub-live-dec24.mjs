@@ -118,7 +118,9 @@ await withHarness(async (app) => {
   await key('4');
   const e1 = { cards, keys, way: await ev("document.querySelector('[data-export-window]')?.getAttribute('data-way')"), note: await text('[data-export-window] [data-export-note="epub"]'), go: await text('[data-export-window] [data-export-go]'),
     ext: await text('[data-export-window] .wz-export-filename i'), setup: await ev("!!document.querySelector('[data-export-window] [data-export-setup]')") };
-  ok('E1', J(cards) === J(['docx', 'pdf', 'html', 'epub', 'md', 'txt']) && /^1–6 Choose/.test(keys) && e1.way === 'epub' && e1.note === "Your Reader's Device Sets Margins, Spacing, Page Numbers, Headers and Type." && e1.go === 'Export E-Book' && e1.ext === '.epub' && !e1.setup, e1);
+//> ok('E1', J(cards) === J(['docx', 'pdf', 'html', 'epub', 'md', 'txt']) && /^1–6 Choose/.test(keys) && e1.way === 'epub' && e1.note === "Your Reader's Device Sets Margins, Spacing, Page Numbers, Headers and Type." && e1.go === 'Export E-Book' && e1.ext === '.epub' && !e1.setup, e1);
+  // SUPERSEDED (Fable, Dec 25; Nick, 10:12 pm: the whole document formatted in the Export window): her font, size and paragraphs go into an e-book where she picks them, so the line says what the reader's device sets of itself
+  ok('E1', J(cards) === J(['docx', 'pdf', 'html', 'epub', 'md', 'txt']) && /^1–6 Choose/.test(keys) && e1.way === 'epub' && e1.note === "Your Reader's Device Sets Margins, Page Numbers and Headers, and the Rest Unless You Pick It." && e1.go === 'Export E-Book' && e1.ext === '.epub' && !e1.setup, e1);
 
   // E3 - the preview is the book's first chapter
   await until("!!document.querySelector('[data-export-window] [data-export-sheet=\"epub\"] .tp-mid')", 'the book’s beginning', 20000);

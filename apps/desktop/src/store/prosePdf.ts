@@ -2,6 +2,7 @@ import { bookMargins, hersOf, isBook, noteMark, notesAt, proseDocWithNotes, type
 import { CHAR_PT, measureText, missingGlyphs, sheetOf, writePdf, type PdfFont, type PdfImage, type PdfRule, type PdfRun } from './pdfWriter';
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 import type { PdfFace } from './pdfFaces';
+import { placeInk } from './inkMarks';
 
 // THE PROSE PDF (D7; Fable accepted Dec 2, 3:00 am: "one fixed manuscript face" for every theme). The face is Courier Prime, the screenplay PDF's own: a manuscript face, and fixed-pitch, so a line is a count
 // of characters and nothing has to be measured. US Letter, her margins (one inch is 65 characters a line, 0.684 is 71, 1.526 is 54), her line spacing (12 pt times her number; a blank 12 pt between paragraphs), her page number, header and foot
@@ -44,7 +45,7 @@ const NOTE_SIZE = 10, NOTE_LEAD = 12, NOTE_RULE = 12, NOTE_SEP = 144;
 
 // ---- one setup's page: the margin (the screen's own 0.684 and 1.526 inch), the line pitch, and the head and foot, which take room only when they need more than the margin has
 const MARGIN: Record<PageSetup['margins'], number> = { normal: 72, narrow: 49.248, wide: 109.872 };
-interface Geo { left: number; right: number; pitch: number; top: number; foot: number; head: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number; lead?: string; /** it stands at a corner: a book's outside one */ corner?: true } | null; edge: number; /** the paper's height */ tall: number; /** a printed book: how far a left-hand page's words stand from where a right-hand page's do */ shift?: number }
+interface Geo { left: number; right: number; pitch: number; top: number; foot: number; head: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number; lead?: string; /** it stands at a corner: a book's outside one */ corner?: true } | null; edge: number; /** the paper's height */ tall: number; /** its width */ across: number; /** a printed book: how far a left-hand page's words stand from where a right-hand page's do */ shift?: number }
 
 // one printable stretch: its characters, look, and how far it sits off the baseline
 interface Piece { /** her Index's marks standing in these characters (markPages) */ pins?: number[]; text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean; /** the room a justified line adds after it */ pad?: number; /** a table's cell: where it starts, from the line's own left */ at?: number; /** a note's reference: the line that holds it brings the note */ note?: Seg['note'] }
@@ -238,7 +239,7 @@ function geometry(s: PageSetup, face?: string): Geo {
   const foot = nf ? Math.max(mb, edge + EDGE_LEAD * (nf - 1) + 17) : mb;
   const where = s.pageNumbers.placement, middle = b ? (left + right) / 2 : W / 2;   // a number in the middle stands in the middle of her words
   return {
-    left, right, pitch: 12 * s.lineSpacing, top, foot, head, tail, edge, tall: H, ...(b ? { shift: (b.outside - b.inside) / 20 } : {}),
+    left, right, pitch: 12 * s.lineSpacing, top, foot, head, tail, edge, tall: H, across: W, ...(b ? { shift: (b.outside - b.inside) / 20 } : {}),
     number: s.pageNumbers.on ? { x: (w: number) => (where === 'bottom-center' ? middle - w / 2 : right - w), y: numberHead ? H - edge - 9 - EDGE_LEAD * head.length : edge, ...(s.lead ? { lead: s.lead } : {}), ...(where === 'bottom-center' ? {} : { corner: true as const }) } : null,
   };
 }
@@ -330,6 +331,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
       while ((y < geo.top || page().notes.length) && next() < floor(geo, count(bringing(soon, geo)))) turn();
     }
+    let began: { page: number; top: number } | null = null;   // where her paragraph's first line stands: her marks by it are laid from there
     const put = (line: Line, k: number) => {
       const mine = bringing([line], geo);
       // her line and the note it cites go on together (a note longer than a page runs on from there)
@@ -351,6 +353,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       if (k === 0 && s.mark) page().runs.push({ x: s.mark.x, y, text: s.mark.text, fonts: s.mark.fonts ?? [0, 1], ...(body !== 12 ? { size: body } : {}) });
       // a poem's line number, small, in the margin, ending 12 pt short of her words (Courier: 0.6 em a figure)
       if (line.verse) page().runs.push({ x: geo.left - 12 - String(line.verse).length * 5.4, y, text: String(line.verse), fonts: [0, 1], size: 9 });
+      began ??= { page: pages.length - 1, top: y + 9 };
       const from = page().runs.length;
       draw(page(), line, x, y);
       if (blocks[i].scene === 'space') gaps.push({ p: page(), y, from, to: page().runs.length });
@@ -414,6 +417,20 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       }
       t.below.forEach(flow);
     } else s.lines.forEach(put);
+    // HER DRAWING WHERE IT STANDS (store/inkMarks.ts): by its paragraph, behind the words; a mark with no paragraph takes its own room after them
+    for (const m of blocks[i].ink ?? []) {
+      const room = geo.right - geo.left, at = began as { page: number; top: number } | null, drawn = { jpeg: m.jpeg, pw: m.pw, ph: m.ph, over: true as const };
+      if (m.by && at) {
+        const p = placeInk(m, room, Math.max(step, (s.lines.length - 1) * step + 12));
+        const w = Math.min(p.w, geo.across - 36), h = (p.h * w) / p.w;   // (inside her own paper, 18 pt from its edges)
+        (pages[at.page].images ??= []).push({ x: Math.min(Math.max(geo.left + p.x, 18), geo.across - 18 - w), y: Math.min(Math.max(at.top - p.y - h, 18), geo.tall - 18 - h), w, h, ...drawn });
+      } else {
+        const broad = Math.min(m.w * room, room), tall = Math.min((broad * m.ph) / m.pw, geo.top - geo.foot), w = (tall * m.pw) / m.ph;
+        if (y + 9 - tall < geo.foot && (page().runs.length || page().images)) turn();
+        (page().images ??= []).push({ x: geo.left + Math.max(0, Math.min(m.x * room, room - w)), y: y + 9 - tall, w, h: tall, ...drawn });
+        y -= tall + 6;
+      }
+    }
     before = s;
   }
   // what is still running on gets its own pages; so does a note whose reference no line of this file holds, so that none of her words are lost
@@ -440,7 +457,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     geo.tail.forEach((l, j) => line(l, geo.edge + EDGE_LEAD * (geo.tail.length - 1 - j + (geo.number && geo.number.y === geo.edge ? 1 : 0))));
     if (geo.number) { const text = `${geo.number.lead ? `${geo.number.lead} ` : ''}${i + 1}`; const fonts = faceOf({ text, ...(how.face ? { font: how.face } : {}) }, false); p.runs.push({ x: verso && geo.number.corner ? geo.left : geo.number.x(measured ? measured(text, body, fonts) : (text.length * CHAR_PT * body) / 12), y: geo.number.y, text, fonts, ...(body !== 12 ? { size: body } : {}) }); }
     // a left-hand page: its wide edge is on the right
-    if (verso) { const by = geo.shift!; p.runs.forEach((r) => { r.x += by; }); p.rules.forEach((r) => { r.x1 += by; r.x2 += by; }); p.images?.forEach((m) => { m.x += by; }); }
+    if (verso) { const by = geo.shift!; p.runs.forEach((r) => { r.x += by; }); p.rules.forEach((r) => { r.x1 += by; r.x2 += by; }); p.images?.forEach((m) => { m.x += by; if (m.over) m.x = Math.max(18, Math.min(m.x, geo.across - 18 - m.w)); }); }
   });
   return pages;
 }

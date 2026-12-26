@@ -50,6 +50,8 @@ try {
     await visit('c1');
 
     const W = '[data-export-window]';
+    // (More stays open as the way changes: it is pressed only when shut, or the press would shut it)
+    const moreOpen = async () => { if (await ev(`document.querySelector('${W} [data-format-more]')?.getAttribute('aria-expanded') === 'false'`)) await press(`${W} [data-format-more]`, 900); };
     const open = async (way = 'pdf') => {
       if (!(await ev(`!!document.querySelector('${W}')`))) { await app.keyCombo('e', { shift: true }); await sleep(900); }
       await until(`!!document.querySelector('${W} [data-export-way="${way}"]')`, 'the window', 10000);
@@ -80,7 +82,7 @@ try {
     await turn('last');
     const before = await pictured();
 
-    await press(`${W} [data-format-more]`, 900);
+    await moreOpen();
     const b = await rows();
     const faced = await ev(`(() => { const f = (el) => el ? getComputedStyle(el).fontFamily : ''; return [f(document.querySelector('${W} [data-format-paper]')), f(document.querySelector('${W} [data-format-more]'))]; })()`);
     ok('N2 More opens: Section Names, Size as the file has it, Capitals off, A Third Down, and Scene Breaks', b.door?.open === 'true' && b.head === 'Section Names' && b.size === '14' && b.caps === 'false' && b.third === 'false' && b.breaks && faced[0] === faced[1], { b, faced });
@@ -103,12 +105,12 @@ try {
     ok('N5 A Third Down: the chapter\'s name a third down its page; More says all three; the pages at the head stand', e.third === 'true' && e.door?.said === '30, Capitals, A Third Down' && e2?.[0]?.t === 'CHAPTER 2' && Math.abs(e2[0].down - 1 / 3) < 0.01 && pages(e.sum) >= pages(b.sum) && pages(e.sum) > 0 && e.foot, { e, e2, before, sums: [b.sum, e.sum] });
 
     await open('docx'); await sleep(1200);
-    await press(`${W} [data-format-more]`, 900);
+    await moreOpen();
     const wordFile = await made('wordprocessingml', NAMES);
     ok('N6 the Word file: capitals, 30 points and the room above each name; her letters kept', Array.isArray(wordFile) && wordFile.length === 3 && wordFile.every(([caps, sz, room]) => caps && sz === '60' && Number(room) > 3000), wordFile);
 
     await open('html'); await sleep(1200);
-    await press(`${W} [data-format-more]`, 900);
+    await moreOpen();
     const f = await rows();
     const heads = await ev(`[...document.querySelectorAll('${W} [data-export-sheet="html"] :is(h1,h2,h3)')].filter((h) => /chapter/i.test(h.textContent)).map((h) => [h.textContent, getComputedStyle(h).textTransform, h.style.fontSize])`);
     await frame('names-web-2560');
@@ -116,13 +118,13 @@ try {
     ok('N7 the Web Page: no Third Down there; its sheet and file carry the size and capitals', f.third === null && f.size === '30' && f.caps === 'true' && heads.length >= 1 && heads.every((h) => h[1] === 'uppercase' && h[2] !== '') && Array.isArray(webFile) && webFile.length === 3 && webFile.every((h) => /font-size:30pt/.test(h) && /text-transform:uppercase/.test(h)), { f, heads, webFile });
 
     await open('epub'); await sleep(1200);
-    await press(`${W} [data-format-more]`, 900);
+    await moreOpen();
     const g = await rows();
     const book = await made('epub+zip', `(s) => (s.match(/<h[1-6][^>]*text-transform:uppercase[^>]*>Chapter \\d</g) ?? []).length`);
     ok('N8 the E-Book: no Third Down there either; its chapters carry them', g.third === null && book === 3, { g, book });
 
     await open(); await sleep(900);
-    await press(`${W} [data-format-more]`, 900);
+    await moreOpen();
     await press(`${W} [data-format-row="names"] [data-format-pick="none"]`, 1500);
     const h = await rows();
     await press(`${W} [data-format-row="names"] [data-format-pick="left"]`, 1500);
@@ -134,7 +136,7 @@ try {
     await visit('c1');
     await open(); await sleep(1500);
     const i = await rows();
-    await press(`${W} [data-format-more]`, 900);
+    await moreOpen();
     const i2 = await rows();
     ok('N10 closed, to the Desk and back, no reload: More shut and saying nothing, Size as the file has it', i.door?.open === 'false' && i.door?.said === '' && i2.size === '14' && i2.caps === 'false' && i2.third === 'false' && !i.foot, { i, i2 });
 
@@ -151,7 +153,7 @@ try {
     await until(`!!document.querySelector('${W} [data-export-way="pdf"]')`, 'its ways', 15000);
     await press(`${W} [data-export-way="docx"] .wz-export-pick`, 900);
     await until(`!!document.querySelector('${W} [data-format-more]')`, 'its More line', 15000);
-    await press(`${W} [data-format-more]`, 900);
+    await moreOpen();
     await sw('caps');
     const k = await rows();
     await frame('names-project-2560');
@@ -163,7 +165,7 @@ try {
     for (const room of ['machina', 'arbor', 'flux', 'nomad']) {
       await ev(`window.wrizoTheme.set(${J(room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);
       await open(); await sleep(900);
-      await press(`${W} [data-format-more]`, 900);
+      await moreOpen();
       await sw('caps'); await sw('third'); await turn('last');
       await ev(`document.querySelector('${W} [data-format-row="breaks"]')?.scrollIntoView({ block: 'nearest' }); null`); await sleep(400);
       await frame(`names-look-${room}-2560`);

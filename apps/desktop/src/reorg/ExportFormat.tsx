@@ -73,13 +73,15 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   }, [more]);
   const shut = () => { setFaces(false); door.current?.focus({ preventScroll: true }); };
   const shutPapers = () => { setPapers(false); paperDoor.current?.focus({ preventScroll: true }); };
-  /** A list's own keys: Escape shuts it alone, and the arrows walk it. */
+  /** A list's own keys: Escape shuts it alone; the arrows walk it, Home and End go to its ends, and a letter to the next name that begins with it (with her computer's own fonts there are hundreds). */
   const inList = (close: () => void) => (e: KeyboardEvent) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const letter = e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey;
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End' && !letter) return;
     e.preventDefault(); e.stopPropagation();
     const rows = [...e.currentTarget.querySelectorAll<HTMLElement>('button')], at = rows.indexOf(document.activeElement as HTMLElement);
-    rows[Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]?.focus();
+    if (letter) { [...rows.slice(at + 1), ...rows.slice(0, at + 1)].find((r) => (r.textContent ?? '').toLowerCase().startsWith(e.key.toLowerCase()))?.focus(); return; }
+    rows[e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]?.focus();
   };
   const size = (n: number) => pick({ points: Math.max(LEAST, Math.min(MOST, Math.round(n * 2) / 2)) });
   const keepTyped = () => { const n = Number((typed ?? '').trim().replace(',', '.')); if (typed !== null && typed.trim() && Number.isFinite(n) && n >= LEAST && n <= MOST) size(n); setTyped(null); };

@@ -5,6 +5,7 @@ import { requestOpen, noteClosed, registerDrawer } from '../store/menusDrawers';
 import { onePanelAt } from '../store/pageScale';
 import { OPEN_SHORTCUTS } from '../store/shortcuts';
 import { OPEN_SESSION, watchSessionDoor } from '../store/sessionDoor';
+import { isWalking } from '../store/escapeExit';
 import { distractionFreeMarked } from '../store/ambianceDial';
 import { CascadeSurvey } from './CascadeSurvey';
 import { PlaceBlock } from './PlaceBlock';
@@ -344,7 +345,7 @@ export function useCascade({ subject, project, navigate }: CascadeProps): { stri
         (cameFrom.current?.isConnected ? cameFrom.current : document.querySelector<HTMLElement>(`[data-reorg-rail] [data-category="${id}"]`))?.focus({ preventScroll: true });
         return;
       }
-      if (inside) return;
+      if (inside || isWalking(e)) return;
       if (e.key === 'Escape') { onEscape(); return; }
       if (state.docked) return; // a docked survey survives keystrokes
       setState(REST);

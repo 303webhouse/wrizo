@@ -208,7 +208,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
               <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(steps - 1, n + 1))}>›</button>
             </div>
           )}
-          {!none && <ExportDrawingNote ids={ids} />}
+          {!none && (way === 'md' || way === 'txt') && <ExportDrawingNote ids={ids} />}
           <label className="wz-export-file">
             <span>{t('exportName')}</span>
             <span className="wz-export-filename">

@@ -45,6 +45,8 @@ try {
     await visit('sb');
 
     const W = '[data-export-window]';
+    // (More stays open as the way changes: it is pressed only when shut, or the press would shut it)
+    const moreOpen = async () => { if (await ev(`document.querySelector('${W} [data-format-more]')?.getAttribute('aria-expanded') === 'false'`)) await press(`${W} [data-format-more]`, 900); };
     const open = async (way = 'pdf') => {
       if (!(await ev(`!!document.querySelector('${W}')`))) { await app.keyCombo('e', { shift: true }); await sleep(900); }
       await until(`!!document.querySelector('${W} [data-export-way="${way}"]')`, 'the window', 10000);
@@ -72,7 +74,7 @@ try {
     const a = await row(), a2 = await pictured();
     ok('S1 premise: the PDF way: More shut, saying nothing, no row; her marks pictured at the centre', opened && !!a.door && a.door.open === 'false' && a.door.word === 'More' && a.door.said === '' && a.chips === null && !!a2 && a2.length === 3 && a2.map((m) => m[0]).join('|') === '* * *|#|~' && a2.every((m) => Math.abs(m[1]) < 1.5), { a, a2 });
 
-    await press(`${W} [data-format-more]`, 900);
+    await moreOpen();
     const b = await row();
     const faced = await ev(`(() => { const f = (el) => el ? getComputedStyle(el).fontFamily : ''; return [f(document.querySelector('${W} [data-format-more]')), f(document.querySelector('${W} [data-format-row="breaks"] [role="radio"]')), f(document.querySelector('${W} [data-format-paper]'))]; })()`);
     ok('S2 More opens: Scene Breaks with As Written picked, * * *, #, Space, in the window\'s face', b.door?.open === 'true' && b.label === 'Scene Breaks' && J(b.chips) === J([['As Written', 'true'], ['* * *', 'false'], ['#', 'false'], ['Space', 'false']]) && faced[0] === faced[2] && faced[1] !== '', { b, faced });
@@ -86,12 +88,12 @@ try {
     const d = await row(), d2 = await pictured();
     await frame('scene-space-2560');
     await open('docx'); await sleep(900);
-    await press(`${W} [data-format-more]`, 700); await pickBreak('stars');
+    await moreOpen(); await pickBreak('stars');
     const wordFile = await made('wordprocessingml', "(s) => (s.match(/<w:p>(?:(?!<\\/w:p>)[^])*<\\/w:p>/g) ?? []).filter((p) => p.includes('>* * *<')).map((p) => p.includes('<w:jc w:val=\"center\"/>'))");
     ok('S4 Space: no mark in the picture, More says Space; * * *: the Word file writes each centred', d.door?.said === 'Space' && !!d2 && d2.length === 0 && J(wordFile) === J([true, true, true]), { d, d2, wordFile });
 
     await open('html'); await sleep(900);
-    await press(`${W} [data-format-more]`, 700); await pickBreak('hash');
+    await moreOpen(); await pickBreak('hash');
     await press(`${W} [data-format-row="paras"] [data-format-pick="indent"]`, 1200);
     const sheet = await ev(`(() => { const s = document.querySelector('${W} [data-export-sheet="html"]'); if (!s) return null; const ps = [...s.querySelectorAll('p')];
       return ps.map((p, i) => ({ b: p.classList.contains('wz-break'), text: p.textContent.slice(0, 8), align: getComputedStyle(p).textAlign, in: parseFloat(getComputedStyle(p).textIndent) })).slice(0, 9); })()`);
@@ -102,7 +104,7 @@ try {
       && J(webFile) === J(Array(3).fill('<p class="wz-break" style="text-align:center;text-indent:0">#</p>')), { sheet, webFile });
 
     await open('epub'); await sleep(900);
-    await press(`${W} [data-format-more]`, 700); await pickBreak('space');
+    await moreOpen(); await pickBreak('space');
     const book = await made('epub+zip', "(s) => s.match(/<hr class=\"wz-break\"/g)?.length ?? 0");
     ok('S6 the E-Book: the file carries the room', book === 3, { book });
 
@@ -111,7 +113,7 @@ try {
     await visit('sb');
     await open(); await sleep(1500);
     const e = await row();
-    await press(`${W} [data-format-more]`, 700);
+    await moreOpen();
     const e2 = await row();
     ok('S7 closed, to the Desk and back, no reload: More shut and saying nothing, As Written picked', e.door?.open === 'false' && e.door?.said === '' && e2.chips?.[0]?.[1] === 'true' && !e.foot, { e, e2 });
 
@@ -128,7 +130,7 @@ try {
     await until(`!!document.querySelector('${W} [data-export-way="pdf"]')`, 'its ways', 15000);
     await press(`${W} [data-export-way="docx"] .wz-export-pick`, 900);
     await until(`!!document.querySelector('${W} [data-format-more]')`, 'its More line', 15000);
-    await press(`${W} [data-format-more]`, 700); await pickBreak('hash');
+    await moreOpen(); await pickBreak('hash');
     const g = await row();
     await frame('scene-project-2560');
     const projectFile = await made('wordprocessingml', "(s) => (s.match(/>#</g) ?? []).length");
@@ -139,7 +141,7 @@ try {
     for (const room of ['machina', 'arbor', 'flux', 'nomad']) {
       await ev(`window.wrizoTheme.set(${J(room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);
       await open(); await sleep(900);
-      await press(`${W} [data-format-more]`, 700); await pickBreak('hash');
+      await moreOpen(); await pickBreak('hash');
       await frame(`scene-look-${room}-2560`);
       await app.emulateDpr(1, 1366, 768); await sleep(1200);
       await ev(`document.querySelector('${W} [data-format-row="breaks"]')?.scrollIntoView({ block: 'nearest' }); null`); await sleep(400);

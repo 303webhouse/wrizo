@@ -51,6 +51,7 @@ import { prosePdfFonts, tinosPdfFonts } from '../store/prosePdfFonts';
 import { firstPlanOf } from '../store/planShowing';
 import { docCalled, unnamedDoc } from '../store/docName';
 import type { Cover } from './bookCover';
+import { withInk } from './publishInk';
 
 // PUBLISHING AS A VIEW, AND EXPORT (reorg-plan-v2 #5 and #6; Fable Nov 20, 11:45 am: "the whole Doc as one read-only scroll, each Part under its heading, as the prototype draws it
 // (stage-table.js, FINALIZE); export the whole Doc or chosen Parts, in order, today's .md and .txt. Red-first; switch-gated; no new saved data"; and 1:27 pm: "FINALIZE = your publish view:
@@ -453,8 +454,9 @@ async function bookLength(chosen: readonly PubViewPart[], shape?: (parts: DocPar
 
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
 export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, /** her words as Track Changes kept them (reorg/changesOut.ts): the file then shows her changes */ was: PubDoc | null = null, /** how she set the whole document, for the count its Contents reads (reorg/docFormat.ts formattedRun) */ shape?: (parts: DocPart[]) => DocPart[]): Promise<boolean> {
-  const own = wordsOwnIndex(doc, ids), out = own?.doc ?? doc;
-  await withArt(out, ids, attach);
+  const own = wordsOwnIndex(doc, ids), hers = own?.doc ?? doc;
+  await withArt(hers, ids, attach);
+  const out = await withInk(hers, ids);
   // her words as kept are walked the way her words as they stand are: the Index she asked for is Word's one field in both, or the whole list would show as taken out and put back
   if (was) await withArt(was, ids, null);
   const fields = new Set(out.parts.filter((p) => p.wordIndex).map((p) => p.id));
@@ -498,7 +500,8 @@ async function herFaces(doc: PubDoc, ids: readonly string[] | null, plan: PubPla
 export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, cover: Cover | null = null): Promise<'ok' | 'failed' | { missing: string[] }> {
   try {
     await withArt(doc, ids, attach);
-    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach, await herFaces(doc, ids, plan, attach), cover);
+    const inked = await withInk(doc, ids);
+    const out = prosePdf(inked.title, withPages(inked.parts, plan), ids, await pdfFaces(inked, ids), plan, attach, await herFaces(inked, ids, plan, attach), cover);
     if (!out) return 'failed';
     if ('missing' in out) return out;
     return triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
@@ -518,7 +521,7 @@ export function publicationFile(doc: PubDoc, format: PubFormat, ids: readonly st
 /** The Web Page as it is saved: her pictures in it, and the letters of a face she picked in the window (base64, so it reads the same on any computer). */
 export async function webPage(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<PubFile | null> {
   await withArt(doc, ids, attach);
-  const f = publicationFile(doc, 'html', ids, plan, attach);
+  const f = publicationFile(await withInk(doc, ids, true), 'html', ids, plan, attach);
   const face = webPicks(chosenParts(doc.parts, ids))?.face;
   if (!f || !face || !travels(face)) return f;
   const base64 = (bytes: Uint8Array): string => { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(s); };
@@ -537,7 +540,7 @@ export async function downloadPublication(doc: PubDoc, format: PubFormat, ids: r
 export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, title?: string, hers?: { cover?: Cover | null; author?: string }): Promise<boolean> {
   try {
     const { epubBytes } = await import('./publishEpub');
-    const bytes = await epubBytes(doc, ids, plan, attach, title || doc.name.trim() || fileBase(doc, null, doc.parts.length), hers);
+    const bytes = await epubBytes(await withInk(doc, ids, true), ids, plan, attach, title || doc.name.trim() || fileBase(doc, null, doc.parts.length), hers);
     return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.epub`, new Uint8Array(bytes), 'application/epub+zip');
   } catch {
     return false;   // a picture that could not be drawn is left out with its line; anything worse saves nothing and says so
@@ -553,7 +556,8 @@ export async function publicationPages(doc: PubDoc, ids: readonly string[] | nul
 export async function publicationPrint(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, cover: Cover | null = null): Promise<ProsePdf | null> {
   try {
     await withArt(doc, ids, attach);
-    return prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach, await herFaces(doc, ids, plan, attach), cover);
+    const inked = await withInk(doc, ids);
+    return prosePdf(inked.title, withPages(inked.parts, plan), ids, await pdfFaces(inked, ids), plan, attach, await herFaces(inked, ids, plan, attach), cover);
   } catch {
     return null;
   }
