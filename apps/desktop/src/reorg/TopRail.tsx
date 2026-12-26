@@ -24,6 +24,7 @@ import { holdsSheets } from '../store/inkSheet';
 import { useReorgPiece } from './themeGate';
 import { openFind } from './find/FindOrDo';
 import { NARROW_W } from '../store/pageScale';
+import { docCalled } from '../store/docName';
 
 // THE REORG'S TOP RAIL (plan step 2.1, behind ?reorg=1 in Machina; Fable's GO Nov 19, 4:20 pm; built to Cursor's prototype's top bar,
 // docs/mockups/reorg/app.js renderBar and boardBar). It replaces the header row's CONTENT only, in the same row (.sprint-nav), so the page below
@@ -318,7 +319,7 @@ function sigOf(e: JournalEntry): string {
     : '';
   // the Section's own colour too (Arbor's tag before its name, spec §3: a colour chosen in the Front menu redraws the tag; Actions 44974589071)
   const colour = String((e.pageSettings as { color?: unknown } | undefined)?.color ?? '');
-  return [e.id, e.projectId ?? '', e.origin ?? '', set?.title ?? '', set?.drawerId ?? '', drawer?.name ?? '', e.pageSettings?.name ?? '', firstLine(e.text ?? ''), siblings, colour].join('\u0001');
+  return [e.id, e.projectId ?? '', e.origin ?? '', set ? docCalled(set) : '', set?.drawerId ?? '', drawer?.name ?? '', e.pageSettings?.name ?? '', firstLine(e.text ?? ''), siblings, colour].join('\u0001');
 }
 
 interface NamesProps { entry: JournalEntry; canRename: boolean; beforeWrite: () => void; sceneN: number; sceneOf: number }
