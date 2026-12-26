@@ -52,7 +52,9 @@ try {
 
   const out = (id, style = 'none') => { const p = prose.find((x) => x.id === id), names = T.presetParts(p, style); return { names, left: T.herNames(names, typeOf(id)) }; };
   const every = ['cover-letter', 'class-essay', 'argumentative-essay', 'news-story', 'feature', 'op-ed', 'profile', 'column', 'investigation', 'blog-post', 'newsletter', 'personal-essay', 'lyric-essay', 'collage-essay', 'poem', 'flash-fiction'];
-  const some = every.filter((id) => { const o = out(id, 'mla'); return o.names.some((n) => n !== 'Works Cited' && !o.left.has(n.toLowerCase())) || o.left.has('works cited'); });
+  // SUPERSEDED (PRESETS-B, Dec 26: a Class Essay in MLA has a Heading Block (Fable, 8:08); like Works Cited it is no name of hers: the files print it unnamed, export-guides-dec25 GD1). As it stood:
+  //> const some = every.filter((id) => { const o = out(id, 'mla'); return o.names.some((n) => n !== 'Works Cited' && !o.left.has(n.toLowerCase())) || o.left.has('works cited'); });
+  const some = every.filter((id) => { const o = out(id, 'mla'); return o.names.some((n) => n !== 'Works Cited' && n !== 'Heading Block' && !o.left.has(n.toLowerCase())) || o.left.has('works cited'); });
   const never = ['report', 'proposal', 'academic-research', 'thesis-or-dissertation', 'lab-report', 'grant-application', 'product-spec', 'how-to-guide', 'treatment', 'series-bible', 'faq', 'nonfiction-book', 'short-story', 'novella', 'explainer', 'bio'].filter((id) => out(id).left.size);
   const few = [[...out('memo').left].join(), [...out('novel').left].join(), [...out('press-release').left].join(), [...out('literature-review').left].join()];
   ok('A6 the names a file leaves out: a letter\'s, an essay\'s, a story for the press\'s; never a report\'s, a paper\'s or her Works Cited', some.length === 0 && never.length === 0 && JSON.stringify(few) === JSON.stringify(['header', 'front matter', 'headline,dateline and lead,body,quote', 'theme 1,theme 2,theme 3']), { some, never, few });
