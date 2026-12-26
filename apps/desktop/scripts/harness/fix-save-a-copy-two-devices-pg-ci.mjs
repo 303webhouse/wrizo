@@ -77,6 +77,9 @@ const listOn = (js) => js(`window.wrizoCopies.list(${J(PAGE)})`);
 const offline = async (app, on) => { await app.cdp('Network.enable'); await app.cdp('Network.emulateNetworkConditions', { offline: on, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); };
 const push = (js) => js("window.dispatchEvent(new Event('online')); true");
 const FIRST = 'the first line, quixotry\nthe second line';
+// what a device's database holds: each copy row's head (or emptied), the Page's record, and what still waits to be sent
+const held = (js) => js(`(async () => { const db = await new Promise((r) => { const o = indexedDB.open('wrizo-store-v1'); o.onsuccess = () => r(o.result); }); const all = async (n) => new Promise((r) => { const q = db.transaction(n).objectStore(n).getAll(); q.onsuccess = () => r(q.result); }); const d = await all('drafts'), e = await all('journalEntries'); db.close(); return JSON.stringify({ rows: d.map((x) => [x.id.slice(0, 14), x.text.split('\\n')[0].slice(0, 120)]), page: e.filter((x) => x.id === ${J(PAGE)}).map((x) => ({ text: x.text, purged: !!x.purgedAt })), dirty: localStorage.getItem('writer-studio-dirty-v1') }); })()`);
+const serverRows = async () => J((await db.query('select id, left(split_part(text, chr(10), 1), 120) as head from drafts')).rows);
 
 await visit('a', 'C1', async (app, js) => {
   await sleep(6000);
@@ -107,8 +110,10 @@ await visit('b', 'C4-b', async (app, js) => {
   await until(async () => (await listOn(js)).length === 1 && (await js(`window.wrizoCopies.sections(window.wrizoCopies.list(${J(PAGE)})[0].id).length`)) === 1);
   await sleep(4000);
   await offline(app, true);
+  say('  B before the offline save: ' + await held(js));
   await js(`window.wrizoCopies.save(${J(PAGE)}, 'made with no network'); null`);
   await sleep(1500);
+  say('  B after the offline save: ' + await held(js));
 });
 await visit('a', 'C4-a', async (app, js) => {
   await sleep(4000);
@@ -117,11 +122,15 @@ await visit('a', 'C4-a', async (app, js) => {
   ok('C4 A deletes the Page for good: the server holds no word of its copy', await until(async () => (await holds('zyzzyva')) === 0), J(await holds('zyzzyva')));
 });
 await visit('b', 'C4-back', async (app, js) => {
+  say('  B at the door: ' + await held(js));
+  say('  server at the door: ' + await serverRows());
   await push(js);
   await sleep(6000);
   await push(js);
   const clean = await until(async () => (await holds('zyzzyva')) === 0 && (await holds('mimsy')) === 0);
   const onB = await js(`(async () => { const db = await new Promise((r) => { const o = indexedDB.open('wrizo-store-v1'); o.onsuccess = () => r(o.result); }); const rows = await new Promise((r) => { const q = db.transaction('drafts').objectStore('drafts').getAll(); q.onsuccess = () => r(q.result); }); db.close(); return rows.filter((x) => x.id.startsWith('copy-')).map((x) => x.text.length); })()`);
+  say('  B at the end: ' + await held(js));
+  say('  server at the end: ' + await serverRows());
   ok('C4 B comes back with the copy it made offline: it is emptied too, on the server and on B', clean && onB.every((n) => n === 0), J([clean, onB, await holds('mimsy'), await holds('zyzzyva')]));
 });
 server.kill('SIGKILL');
