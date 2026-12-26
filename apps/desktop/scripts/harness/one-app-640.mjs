@@ -22,7 +22,7 @@ const PROBE = `(() => {
   // the icons at rest stand outside the Page, flush: none of them reaches in over its paper
   const paper = box('.mode-page') || box('.script-sheet');
   const inside_ = paper ? ['.wz-sliver-grip', '.wz-tutor-grip'].map((q) => box(q)).filter((b) => b && b.l < paper.r - 1 && b.r > paper.l + 1).length : 0;
-  return { gap: rail && first < 1e6 ? Math.round(first - rail.r) : null, tabsIn: inside_, desk: !!document.querySelector('.desk-frame'), seen, covered, off, under, by, sideways: document.documentElement.scrollWidth - innerWidth, k: Number(stage && stage.style.getPropertyValue('--wz-k')) || 0, over: stage && stage.getAttribute('data-over'),
+  return { gap: rail && first < 1e6 ? Math.round(first - rail.r) : null, tabsIn: inside_, tabUnderRail: !!(rail && box('.wz-sliver-grip') && box('.wz-sliver-grip').l < rail.r - 1), desk: !!document.querySelector('.desk-frame'), seen, covered, off, under, by, sideways: document.documentElement.scrollWidth - innerWidth, k: Number(stage && stage.style.getPropertyValue('--wz-k')) || 0, over: stage && stage.getAttribute('data-over'),
     front: box('.wz-sliver[data-open="true"] .wz-sliver-panel'), back: box('.wz-tutor-panel[data-open="true"]'), pop: box('.wz-cascade-panel:not([data-visible="false"])'),
     top: { controls: inside.length, outside: inside.filter((e) => { const r = e.getBoundingClientRect(); return r.left < -0.5 || r.right > innerWidth + 0.5; }).length, out: inside.filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => String(e.getAttribute('class')).slice(0, 40) + ' ' + Math.round(e.getBoundingClientRect().right)), row: [...(document.querySelector('.reorg-top')?.children || [])].map((e) => String(e.getAttribute('class') || e.tagName).split(' ')[0] + ' ' + Math.round(e.getBoundingClientRect().left) + '-' + Math.round(e.getBoundingClientRect().right) + ' ' + getComputedStyle(e).marginLeft), name: name ? Math.round(name.getBoundingClientRect().width) : 0 }, win: innerWidth };
 })()`;
@@ -79,7 +79,7 @@ try {
     ok('F3 at 683 it lies over the Page, whole, and goes when she presses her words', whole && !after.front && clear(after), { p, after });
 
     await shut(); await open(960, 1040); p = await back();
-    ok('B1 at 960 the Back menu stands whole beside her words, with 12 px between the rail and them', clear(p) && p.gap >= 11 && !!p.back && p.back.w >= 300 && p.back.r <= p.win + 1 && p.k >= 0.849 && !p.over, p);
+    ok('B1 at 960 the Back menu stands whole beside her words, with 12 px between the rail and them and no icon under it', clear(p) && p.gap >= 11 && !p.tabUnderRail && !!p.back && p.back.w >= 300 && p.back.r <= p.win + 1 && p.k >= 0.849 && !p.over, p);
     await shut(); await open(683, 700); p = await back();
     const wholeB = !!p.back && p.back.w >= 300 && p.back.r <= p.win + 1 && /r/.test(p.over || '');
     await onWords(); const afterB = await read();
