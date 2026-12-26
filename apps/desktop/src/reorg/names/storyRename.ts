@@ -7,6 +7,7 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { marksOfSettings, marksPatch } from '../../store/partMarks';
 import { afterReplace, restoreAfterReplace } from '../../store/markOps';
 import { findNames } from '../../store/storyNames';
+import { noteOwnAct, noteTakenBack, type OwnAct } from '../../store/ownAct';
 
 export interface StoryRenamed { from: string; to: string; places: number; /** says how many Sections had changed since and were left */ undo: () => number }
 
@@ -34,7 +35,8 @@ export function renameInStory(sections: readonly string[], board: string, card: 
   const to = typed.trim();
   if (!to || to === from) return null;
   flushNow();
-  const steps: { id: string; before: string; after: string; held: ReturnType<typeof marksOfSettings> }[] = [];
+  type Told = { start: number; removed: number; added: string }[];
+  const steps: { id: string; before: string; after: string; held: ReturnType<typeof marksOfSettings>; told: Told }[] = [];
   let places = 0;
   for (const id of sections) {
     const e = getJournalEntry(id);
@@ -43,7 +45,7 @@ export function renameInStory(sections: readonly string[], board: string, card: 
     const found = findNames(was, [from]);
     if (!found.length) continue;
     let text = was;
-    const told: { start: number; removed: number; added: string }[] = [];
+    const told: Told = [];
     for (const m of [...found].reverse()) {
       const said = text.slice(m.at, m.end);
       // "the Warden" keeps the "the" that already stands before it
@@ -56,7 +58,7 @@ export function renameInStory(sections: readonly string[], board: string, card: 
     const held = marksOfSettings(e.pageSettings);
     const moved = held.length ? afterReplace(was, held, told, new Date().toISOString()) : null;
     patchJournalEntry(id, text, moved ? marksPatch(e.pageSettings, moved.marks) : {});
-    steps.push({ id, before: was, after: text, held });
+    steps.push({ id, before: was, after: text, held, told });
     places += found.length;
   }
   const line = setCardName(board, card, from, to), after = cardLine(board, card);   // as it was, and as the rename leaves it
@@ -75,5 +77,20 @@ export function renameInStory(sections: readonly string[], board: string, card: 
     flushNow();
     return left;
   };
-  return { from, to, places, undo };
+  // Ctrl + Z and Ctrl + Y in her words know it too (store/ownAct.ts): the whole rename or none of it
+  const words = (way: 'before' | 'after'): Record<string, string> => Object.fromEntries(steps.map((s) => [s.id, s[way]]));
+  const all = (way: 'before' | 'after'): boolean => { flushNow(); return steps.every((s) => (getJournalEntry(s.id)?.text ?? null) === s[way]); };
+  const act: OwnAct = {
+    before: words('before'), after: words('after'),
+    undo: () => all('after') && undo() === 0,
+    redo: () => {
+      if (!all('before')) return false;
+      for (const s of steps) { const e = getJournalEntry(s.id), marks = marksOfSettings(e?.pageSettings); patchJournalEntry(s.id, s.after, e && marks.length ? marksPatch(e.pageSettings, afterReplace(s.before, marks, s.told, new Date().toISOString()).marks) : {}); }
+      if (line !== null && cardLine(board, card) === line) setCardName(board, card, from, to);
+      flushNow();
+      return true;
+    },
+  };
+  if (steps.length) noteOwnAct(act);
+  return { from, to, places, undo: () => { const left = undo(); if (!left) noteTakenBack(act); return left; } };
 }

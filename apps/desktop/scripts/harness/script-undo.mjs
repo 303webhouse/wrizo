@@ -18,7 +18,7 @@
 //               U15  (control) with nothing to undo, the page does not change
 //               U16  the Edit menu's Undo (the browser's own history event) takes the same path
 //               U17  a pause in typing separates two undo steps
-//               U18  (control) Ctrl+Z does not take back a Replace All, and the search panel's own Undo still does
+//               U18-B  Ctrl+Z takes back a Replace All, Ctrl+Y does it again, and the search panel's own Undo still does (U18, the control that it did not, is parked beside it)
 // FROM OUTSIDE  U19  lines another window saved are not taken back by Ctrl+Z (Fable, Nov 23, 3:25 pm: they reset the history, as Replace does)
 //               U20  (control) this page's own autosave does not reset the history
 //               U21  the same with unsaved typing here when the other window's lines arrive
@@ -273,15 +273,27 @@ await withHarness(async (app) => {
   const r18a = await storedAs(rId, r1);
   await app.evalJs("(() => { const a = document.querySelector('.script-el-active'); if (a) a.focus(); return !!a; })()");
   await sleep(120);
+  // SUPERSEDED (Fable, Dec 25: Ctrl + Z right after a Replace takes the replace back, in every Section it touched, and Ctrl + Y does it again: store/ownAct.ts. The panel's own Undo still does). The lines, verbatim:
+  //> await undo();
+  //> await sleep(250);
+  //> const r18page = await lines();
+  //> const r18b = await app.evalJs(STORED(rId));
+  //> await app.evalJs(click('[data-search-menu] [data-replace-undo]'));
+  //> const r18c = await storedAs(rId, r0);
+  //> await sleep(250);
+  //> const r18cp = await lines();
+  //> ok("U18 (control): Ctrl+Z does not take back a Replace All, and the search panel's own Undo still does", same(r18a, r1) && same(r18page, r1) && same(r18b, r1) && same(r18c, r0) && same(r18cp, r0), { r18a, r18page, r18b, r18c, r18cp });
   await undo();
-  await sleep(250);
-  const r18page = await lines();
-  const r18b = await app.evalJs(STORED(rId));
+  await sleep(400);
+  const r18page = await lines(), r18b = await storedAs(rId, r0);
+  await redo();
+  await sleep(400);
+  const r18again = await storedAs(rId, r1);
   await app.evalJs(click('[data-search-menu] [data-replace-undo]'));
   const r18c = await storedAs(rId, r0);
   await sleep(250);
   const r18cp = await lines();
-  ok("U18 (control): Ctrl+Z does not take back a Replace All, and the search panel's own Undo still does", same(r18a, r1) && same(r18page, r1) && same(r18b, r1) && same(r18c, r0) && same(r18cp, r0), { r18a, r18page, r18b, r18c, r18cp });
+  ok("U18-B: Ctrl+Z takes back a Replace All, Ctrl+Y does it again, and the search panel's own Undo still does", same(r18a, r1) && same(r18page, r0) && same(r18b, r0) && same(r18again, r1) && same(r18c, r0) && same(r18cp, r0), { r18a, r18page, r18b, r18again, r18c, r18cp });
 
   // ---- LINES FROM OUTSIDE
   const M1 = [HEAD, act('Mine more')], T1 = [HEAD, act('Mine more'), act('From the other window.')];

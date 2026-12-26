@@ -6,6 +6,7 @@ import { firstLine } from '../../store/entryText';
 import { softDeleteEntry, getJournalEntry, getPlanBoardId, getBoardsConnecting } from '../../store/persistence';
 import { rememberLastPlanBoard, getLastPlanBoard } from '../../store/planTrail';
 import { SectionsPopout } from '../SectionsPopout';
+import { pageCalled } from '../PlanFlag';
 import { AddToSheet } from '../AddToSheet';
 import type { JournalEntry } from '../../types';
 import type { CascadeSurveyKind, CascadeContext } from './shared';
@@ -39,9 +40,7 @@ interface ConnectedBoard {
 // the page's own name is a TRUE name for it rather than a guess, and it spares
 // the writer a naming step the minimum-setup law forbids (PW10's clause).
 function planBoardTitleFor(board: JournalEntry, page: JournalEntry): string {
-  if (board.text.trim()) return boardTitle(board);
-  const pageTitle = firstLine(page.text).slice(0, 60) || 'Untitled';
-  return `${pageTitle} ${deskTerm('cascadePlanOwnSuffix')}`;
+  return board.text.trim() ? boardTitle(board) : `${pageCalled(page)} ${deskTerm('cascadePlanOwnSuffix')}`;
 }
 
 

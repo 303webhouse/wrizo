@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnLetter, pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -156,6 +156,7 @@ import { useExternalPageText } from './pageEditor/useExternalPageText';
 import { announceKeptBoth, noteMerge } from '../store/mergeNotice';
 import { mapCaretThrough, mergeText } from '../store/textMerge';
 import { throughArrival } from '../store/undoRebase';
+import { stepOwnAct } from '../store/ownAct';
 import { CARET_HOME, CARET_PLACED } from '../store/caretPlaced';
 import { lightPressed } from '../reorg/search/searchLight';
 import { personNamed } from '../components/menu/personNamed';
@@ -820,6 +821,12 @@ function PageEditorView({ id }: { id: string }) {
     return true;
   };
   reconcileRef.current = reconcile;
+  // Ctrl + Z right after a Replace or a Rename (store/ownAct.ts): what she typed is saved first, the act goes back everywhere, and this page takes its words from the record now, under her hand
+  const ownStep = useCallback((way: 'undo' | 'redo'): boolean => {
+    if (unbornRef.current || !stepOwnAct(id, () => { leaveRef.current(); return textRef.current; }, way)) return false;
+    reconcileRef.current();
+    return true;
+  }, [id]);
   useExternalPageText({ id, unbornRef, lastTypedAtRef, reconcileRef });
   // THE REORG - a join of the Part she was on arrives here, on the Part above, as route state (reorg/PartsList.tsx): it runs once this page has
   // mounted, when the page it deletes is gone (so that page's not-found guard never fires), and after the subscription above, so this page
@@ -1261,6 +1268,7 @@ function PageEditorView({ id }: { id: string }) {
         autoFocus={initialText.trim() === '' && !nameFirst}
         onChange={onTextChange}
         onFormatKey={mode === 'drafting' ? applyRailFormat : undefined}
+        onOwnStep={ownStep}
         lens={lensActive}
         asks={storyAsks}
         verse={verseOn}

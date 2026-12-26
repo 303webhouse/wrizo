@@ -3,6 +3,7 @@ import { StoryBible } from '../reorg/StoryBible';
 import { menuTypeOf } from '../reorg/docSettings';
 import { tabWordFor } from '../reorg/pageTypes';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useWritingSession } from './WritingSession';
 import { createPortal } from 'react-dom';
 import { useWriteQuiet, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
 import { useNavigate } from 'react-router-dom';
@@ -200,6 +201,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const { isWriting } = useWritingSession();
   // PHASE 1 (S3) - the right drawer's tab: the Tutor (today's contents, untouched) or the theme's links word (empty for now).
   // THE REORG'S BACK MENU (phase 4, behind ?reorg=1, Machina only, on a page - a board keeps its two tabs): the drawer's tab row reads PLAN | ASSETS | FEEDBACK
   // and it opens on ASSETS (Cursor's frames: app.js S.back.tab). FEEDBACK is today's Tutor body, moved whole (rightTab 'tutor'); ASSETS is the links pane
@@ -279,6 +281,14 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     if (searchSeen.current) { searchSeen.current = false; setOpen(restoreAfterSearch()); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.open, search.opened]);   // R3 (POLISH's audit, Fable Nov 22): the door pressed on a search that is already open only bumps `opened`; the drawer she shut by clicking back into the page must open again on it
+  // SEARCH GOES WITH ITS PANEL (Fable, Dec 25): the × shut the panel and left the search on, every find still lit on her page and nothing to put them out. The × and Ctrl + ] shut Search as Esc does (handleGripClick); where the
+  // panel goes another way (Esc in her words, another menu in its place), the search goes with it and the menu stays shut
+  const searchShown = useRef(false);
+  useEffect(() => {
+    if (!searching) { searchShown.current = false; return; }
+    if (open) { searchShown.current = true; return; }
+    if (searchShown.current) { searchShown.current = false; searchSeen.current = false; closeSearch(); }
+  }, [open, searching]);
   // A PART ROW'S LINK BADGE (reorg/backMenu/assetsFocus.ts): its press opens this drawer on ASSETS; the Assets tab opens that Part (mounting
   // fresh or already drawn). Off the Back menu there is no Assets tab to take it, so the ask is spent here.
   useEffect(() => subscribeAssetsFocus(() => {
@@ -603,6 +613,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // the disclosure modal no longer opens (its text sits behind a "?" by the Ask box); showDisclosure stays declared and is never set, so the guards that read it are dormant [Tutor §25]
   const handleGripClick = () => {
     if (docked) { if (linkDock) setLinkDock(entry.id, null); setDocked(false); return; } // reopening the grip while docked restores the panel; a docked reader is left with it [Tutor §26]
+    if (searching && open) { closeSearch(); return; }
     // THE EDGE: opened for the first time on this Page, it opens on the menu last used on this side, Plan to begin with (store/pageEdge.ts)
     if (!open && !openedHere.current && back && edgeHere(tutorTheme) && !searching) setRightTab(lastMenu('right') as RightTab | 'plan' | 'export');
     if (!open && !openedHere.current && pageKind === 'board' && edgeHere(tutorTheme) && !searching) setRightTab(lastMenu('right') === RIGHT_TABS[0] ? RIGHT_TABS[0] : RIGHT_TABS[1]);   // a Board has Bring In and Feedback: Bring In to begin with
@@ -1244,7 +1255,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {linkDock && docked ? <LinkDockReader dock={linkDock} onClose={closeLinkDock} /> : searching ? (
             <SearchMenu entry={entry} open={open} backWord={search.wasOpen ? ((l) => (typeof l === 'string' ? l : null))(rightTabs.items.find((i) => i.id === rightTab)?.label) : null} />
           ) : (
-          <SideDrawer side="right" idPrefix="wz-tutor" tabs={((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>} edge={edge ? {} : boardFrame ? { word: rightTab === RIGHT_TABS[0] ? t('boardEdgeFeedback') : t('boardEdgeBring') } : undefined}>
+          <SideDrawer quiet={{ shut: !open, typing: isWriting, page: entry.id }} side="right" idPrefix="wz-tutor" tabs={((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>} edge={edge ? {} : boardFrame ? { word: rightTab === RIGHT_TABS[0] ? t('boardEdgeFeedback') : t('boardEdgeBring') } : undefined}>
           {/* THE REORG'S SEARCH DOOR: a field atop every Back menu tab; a press turns the menu into the search menu (reorg/search/SearchField.tsx) */}
           {back && <SearchField from={rightTab === 'plan' ? 'plan' : rightTab === 'links' ? 'links' : 'tutor'} />}
           {/* A11Y AUDIT A8 — the reply announcement, visually hidden. Lives at

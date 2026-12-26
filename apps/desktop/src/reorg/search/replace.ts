@@ -8,6 +8,7 @@ import { adoptOpenScript, flushOpenScript } from './openScript';
 import { replaceInScript, sameScriptLines } from './replaceScript';
 import { marksOfSettings, marksPatch } from '../../store/partMarks';   // her marks (Marks tip 1): a replace moves them with their words, as her typing does
 import { afterReplace, restoreAfterReplace } from '../../store/markOps';
+import { noteOwnAct, noteTakenBack, type OwnAct } from '../../store/ownAct';
 
 // FIND AND REPLACE INSIDE THE CURRENT DOC (reorg plan draft 2, section 3 item 4; the prototype's replaceHits). Only the words of the Doc she is in
 // are ever replaced (the menu passes this Doc's finds and nothing else); across a Project is a later bet. Each press is one step to undo. A find
@@ -18,10 +19,13 @@ import { afterReplace, restoreAfterReplace } from '../../store/markOps';
 // A SCREENPLAY (SCRIPT #1): its words are its script lines, so those are what a replace and its Undo write (replaceScript.ts); the derived text follows
 // them in the same save, and an open script page saves its typing first and takes the new lines afterwards (openScript.ts).
 
-export interface ReplaceStep { before: Record<string, string>; after: Record<string, string>; scripts: Record<string, { before: ScriptDoc; after: ScriptDoc }>; /** her marks before a replace moved or took them (for its Undo) */ held?: Record<string, ReturnType<typeof marksOfSettings>> }
+export interface ReplaceStep { /** each Section's changes, last first (to do them again) */ told: Record<string, Array<{ start: number; removed: number; added: string }>>; act?: OwnAct; before: Record<string, string>; after: Record<string, string>; scripts: Record<string, { before: ScriptDoc; after: ScriptDoc }>; /** her marks before a replace moved or took them (for its Undo) */ held?: Record<string, ReturnType<typeof marksOfSettings>> }
 export interface ReplaceSaid { key: DeskTermId; vals: Record<string, string | number> }
 
 const steps: ReplaceStep[] = [];
+/** The open panel is told when her Page's own Ctrl + Z or Ctrl + Y took a replace back or did it again, so what it says and its Undo stay true. */
+let tell: ((said: ReplaceSaid) => void) | null = null;
+export const tellReplaceStep = (fn: (said: ReplaceSaid) => void): void => { tell = fn; };
 
 /** the replacement for one find: an all-caps find of two letters or more is replaced in all caps (MARA to DELIA; Fable, Nov 22); otherwise a capital first letter is kept when what she typed starts in lower case */
 function keepCapital(found: string, put: string): string {
@@ -47,7 +51,7 @@ export function replaceHits(hits: Hit[], q: string, put: string): ReplaceSaid | 
   if (!put || !hits.length) return null;
   const byEntry = new Map<string, Hit[]>();
   for (const h of hits) if (h.boxId == null) byEntry.set(h.entryId, [...(byEntry.get(h.entryId) ?? []), h]);
-  const step: ReplaceStep = { before: {}, after: {}, scripts: {} };
+  const step: ReplaceStep = { before: {}, after: {}, scripts: {}, told: {} };
   let n = 0;
   for (const [id, list] of byEntry) {
     if (getJournalEntry(id)?.pageType === 'script') flushOpenScript(id);
@@ -82,11 +86,20 @@ export function replaceHits(hits: Hit[], q: string, put: string): ReplaceSaid | 
     if (moved) (step.held ??= {})[id] = held;
     step.before[id] = was;
     step.after[id] = text;
+    step.told[id] = told;
   }
   if (!n) return null;
   flushNow();
   steps.push(step);
-  return n === 1 ? { key: 'reorgReplacedOne', vals: { q, with: put } } : { key: 'reorgReplacedMany', vals: { n, q, with: put } };
+  const said: ReplaceSaid = n === 1 ? { key: 'reorgReplacedOne', vals: { q, with: put } } : { key: 'reorgReplacedMany', vals: { n, q, with: put } };
+  // and her Page's own Ctrl + Z and Ctrl + Y know it, with the panel open or shut (store/ownAct.ts)
+  step.act = {
+    before: step.before, after: step.after,
+    undo: () => { if (!takeBack(step)) return false; const i = steps.indexOf(step); if (i >= 0) steps.splice(i, 1); tell?.({ key: 'reorgReplaceUndone', vals: {} }); return true; },
+    redo: () => { if (!doAgain(step)) return false; if (!steps.includes(step)) steps.push(step); tell?.(said); return true; },
+  };
+  noteOwnAct(step.act);
+  return said;
 }
 
 export const canUndoReplace = (): boolean => steps.length > 0;
@@ -95,13 +108,18 @@ export const canUndoReplace = (): boolean => steps.length > 0;
 export function undoReplace(): ReplaceSaid | null {
   const step = steps.pop();
   if (!step) return null;
+  if (!takeBack(step)) return { key: 'reorgReplaceUndoNo', vals: {} };
+  if (step.act) noteTakenBack(step.act);
+  return { key: 'reorgReplaceUndone', vals: {} };
+}
+function takeBack(step: ReplaceStep): boolean {
   const ids = Object.keys(step.after);
   for (const id of ids) if (step.scripts[id]) flushOpenScript(id);   // typing not saved yet counts as a change: Undo must see it
   const changed = (id: string) => {
     const e = getJournalEntry(id);
     return (e?.text ?? null) !== step.after[id] || (!!step.scripts[id] && !sameScriptLines(e?.script, step.scripts[id].after));
   };
-  if (ids.some(changed)) return { key: 'reorgReplaceUndoNo', vals: {} };
+  if (ids.some(changed)) return false;
   for (const id of ids) {
     const script = step.scripts[id];
     if (script) { saveScriptDoc(id, script.before); adoptOpenScript(id); }
@@ -111,7 +129,21 @@ export function undoReplace(): ReplaceSaid | null {
     }
   }
   flushNow();
-  return { key: 'reorgReplaceUndone', vals: {} };
+  return true;
+}
+/** The same replace again, when every text it was taken back from is still as that left it. */
+function doAgain(step: ReplaceStep): boolean {
+  const ids = Object.keys(step.before);
+  for (const id of ids) if (step.scripts[id]) flushOpenScript(id);
+  if (ids.some((id) => { const e = getJournalEntry(id); return (e?.text ?? null) !== step.before[id] || (!!step.scripts[id] && !sameScriptLines(e?.script, step.scripts[id].before)); })) return false;
+  for (const id of ids) {
+    const script = step.scripts[id], now = getJournalEntry(id);
+    if (script) { saveScriptDoc(id, script.after); adoptOpenScript(id); continue; }
+    const held = marksOfSettings(now?.pageSettings);
+    patchJournalEntry(id, step.after[id], held.length && now ? marksPatch(now.pageSettings, afterReplace(step.before[id], held, step.told[id] ?? [], new Date().toISOString()).marks) : {});
+  }
+  flushNow();
+  return true;
 }
 
 /** The search closed: its replace steps go with it. */

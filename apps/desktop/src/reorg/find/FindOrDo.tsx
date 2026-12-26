@@ -15,6 +15,10 @@ import { openShortcuts } from '../../store/shortcuts';
 import { openExportWindow } from '../exportDoor';
 import { getSearch, openSearch, setSearchReach, setTagQ, showTags, toggleReplace } from '../search/searchStore';
 import { useSearchMarks } from '../search/searchMarks';
+import { scriptPlaceOf } from '../search/scriptFind';
+import { askBeside, holdForField } from '../search/searchBack';
+import { closeSplit, getSplit } from '../split/splitStore';
+import { openScriptPlace, restOpenScript } from '../search/openScript';
 import { setCaretOffset } from '../../store/caretOffset';
 import { tagList } from '../../store/tagOps';
 import { notesIn } from '../../store/notesGate';
@@ -66,11 +70,17 @@ const FIRST = ['export', 'footnote', 'names', 'themes', 'tags', 'trash', 'shortc
 
 /** A FIND GOES THERE AND IS LIT (Fable, Dec 25, 5:13 am): on the Page it is on (hers now, or the one just opened), the word is marked as the Search panel marks it (one code: useSearchMarks) and her caret
  *  stands after it; the light goes at her next key or press. */
-function FindLight({ word, pos, done }: { word: string; pos: number; done: () => void }) {
-  useSearchMarks(word, pos);
+function FindLight({ entryId, word, pos, done }: { entryId: string; word: string; pos: number; done: () => void }) {
+  const line = useMemo(() => scriptPlaceOf(entryId, pos), [entryId, pos]);   // a screenplay's find is a line and a place in it
+  useSearchMarks(word, pos, !!line, line);
   useEffect(() => {
     let caret = 0, tries = 0;
     const stand = () => {
+      if (line) {
+        if (!openScriptPlace(entryId)) { if (tries++ < 60) caret = window.setTimeout(stand, 50); return; }
+        restOpenScript(entryId, { line: line.id, offset: line.at + word.length, scroll: document.querySelector('.desk-frame-scroll-cap')?.scrollTop ?? 0 });
+        return;
+      }
       const page = document.querySelector<HTMLElement>('.forward-only-editor');
       if (!page) { if (tries++ < 60) caret = window.setTimeout(stand, 50); return; }
       page.focus({ preventScroll: true });
@@ -142,6 +152,17 @@ function openHome(tool: FindTool): void {
   window.setTimeout(next, 60);
 }
 
+/** Search, on this Page (also where the panel stood open on All), with Replace open or as it was. */
+const searchHere = (page: string, replace: boolean): void => { askBeside(page); openSearch('bar'); setSearchReach('doc'); if (replace && !getSearch().replaceOpen) toggleReplace(); };
+/** From this box: her caret is put back in her words first, so Search knows where she was when it shuts (reorg/search/searchBack.ts). */
+const thenSearch = (page: string, replace: boolean): void => { closeFind(); window.setTimeout(() => searchHere(page, replace), 0); };
+/** Workshop's own side stands where her menus would (reorg/split/WorkshopSide.tsx). */
+const workshopStands = (page: string): boolean => !getSplit(page) && document.querySelector<HTMLElement>('.desk-frame-stage')?.dataset.split === 'true';
+/** Her two menus are hidden while something stands beside her Page: a tool that lives in one of them was pressed, and nothing showed. What stands beside goes (from Workshop she goes to Draft), and the tool is there. */
+const makeRoom = (page: string): void => { if (getSplit(page)) closeSplit(); else if (workshopStands(page)) document.querySelector<HTMLElement>('[data-mode-key="draft"]')?.click(); };
+const inMenus = (x: FindTool): boolean => x.go === 'tags' || x.go === 'comment' || (x.press ?? []).some((s) => /wz-(sliver|tutor)/.test(s));
+const FIND = FIND_TOOLS.find((x) => x.id === 'find')!;
+
 export function FindOrDo() {
   const open = useShown();
   const quiet = useWriteQuiet();
@@ -155,16 +176,22 @@ export function FindOrDo() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
-        if (quiet) return;   // never in Free Write, Wire In or Sprint
-        if (document.querySelector('.wz-splash')) return;   // the first run's drawing: a chord reaches the page untouched (Fable, Dec 7)
-        e.preventDefault();
-        openFind();
-      }
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const key = e.key.toLowerCase();
+      // CTRL + F AND CTRL + H (Fable, Dec 25): Search was said to be on Ctrl + F and no key was there, so the browser's own bar came, which reads one Section and replaces nothing. A Mac keeps Command + H for itself: there it is with Shift
+      const ask = key === 'k' && !e.shiftKey ? 'box' : key === 'f' && !e.shiftKey ? 'find' : key === 'h' && e.shiftKey === (e.metaKey && !e.ctrlKey) ? 'replace' : null;
+      if (!ask) return;
+      if (quiet) return;   // never in Free Write, Wire In or Sprint
+      if (document.querySelector('.wz-splash')) return;   // the first run's drawing: a chord reaches the page untouched (Fable, Dec 7)
+      if (ask === 'box') { e.preventDefault(); openFind(); return; }
+      if (e.defaultPrevented || !here || !opensHere(FIND, getJournalEntry(here) ?? null) || workshopStands(here) || document.querySelector('.wz-delete-dialog, [aria-modal="true"]')) return;   // no Page here, Workshop's side in its place, or a window over it: the browser's own
+      e.preventDefault();
+      holdForField();
+      if (shown) thenSearch(here, ask === 'replace'); else searchHere(here, ask === 'replace');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [quiet]);
+  }, [quiet, here]);
   useEffect(() => { if (open) { setQ(asked); setAt(0); asked = ''; } }, [open]);
 
   const word = q.trim().toLowerCase();
@@ -186,7 +213,7 @@ export function FindOrDo() {
   const tagWord = word.replace(/^#/, '');
   const tags = open && tagWord.length >= 2 && notesIn(theme) && opensHere(FIND_TOOLS.find((x) => x.id === 'tags')!, at_) ? tagList().filter((x) => x.key.includes(tagWord)).slice(0, 3) : [];
   const rows = work.length + tools.length + presets.length + tags.length;
-  const light = found && here === found.entryId ? <FindLight key={`${found.entryId}-${found.pos}`} word={found.word} pos={found.pos} done={() => setFound(null)} /> : null;
+  const light = found && here === found.entryId ? <FindLight key={`${found.entryId}-${found.pos}`} entryId={found.entryId} word={found.word} pos={found.pos} done={() => setFound(null)} /> : null;
   if (!open || quiet) return light;
 
   const goWork = (f: Found): void => {
@@ -198,10 +225,10 @@ export function FindOrDo() {
     if (f.entryId !== here) navigate(routeForEntry(e));
   };
   const goTool = (x: FindTool): void => {
+    if (x.go === 'replace' || x.go === 'find') { if (!here) return; if (workshopStands(here)) makeRoom(here); thenSearch(here, x.go === 'replace'); return; }
+    if (here && inMenus(x)) makeRoom(here);
     closeFind(x.go !== 'export' && x.go !== 'shortcuts');
     if (x.go === 'export') { if (here) openExportWindow(here); return; }
-    if (x.go === 'replace') { openSearch('bar'); setSearchReach('doc'); if (!getSearch().replaceOpen) toggleReplace(); return; }
-    if (x.go === 'find') { openSearch('bar'); setSearchReach('doc'); return; }   // the Page it names, also where the panel stood open on All
     if (x.go === 'tags') { openSearch('bar'); showTags(); return; }
     if (x.go === 'notes') { navigate('/journal'); return; }
     if (x.go === 'trash') { navigate('/trash'); return; }
