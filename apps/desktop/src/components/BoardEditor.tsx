@@ -1577,7 +1577,7 @@ export function BoardEditor({ id }: { id: string }) {
   };
   const openHandMenu = (x: number, y: number) => {
     const ids = hand.ops.current.ids(), cards = boxesRef.current.filter((b) => ids.includes(b.id));
-    const head: ContextMenuItem = { label: t('boardHandCount').replace('{n}', String(ids.length)), disabled: true, onSelect: () => {} };
+    const head: ContextMenuItem = { label: t('boardHandCount').replace('{n}', String(ids.length)), group_: 'open', disabled: true, onSelect: () => {} };   // first, on the Trash too, where Restore is of the opening words
     if (systemKind === 'trash') {
       // each goes back, or goes for good, as one alone does; for good is asked once, with the number
       const each = (card: (from: NonNullable<Box['trashedFrom']>) => void, page: (entryId: string) => void) => {
