@@ -45,7 +45,8 @@ export function nearTool(name: string, everyday: readonly string[], word: string
   const n = name.toLowerCase();
   if (n.includes(word)) return n.startsWith(word) ? 0 : 1;
   if (everyday.includes(word)) return 1.5;
-  if (everyday.some((e) => e.includes(word))) return everyday.some((e) => e.startsWith(word)) ? 2 : 3;
+  // an everyday word counts from the beginning of a word in it, never from the middle: "play" found New Script by "screenplay" and "lock" found Free Write by "writers block" (NOMAD, Dec 26)
+  if (everyday.some((e) => ` ${e}`.includes(` ${word}`))) return everyday.some((e) => e.startsWith(word)) ? 2 : 3;
   const said = flat(word);
   if (/^ (?:\S+ ){7}/.test(said)) return null;
   const held = Math.max(0, ...[n, ...everyday].map(flat).map((e, i) => (e.length > 3 && said.includes(e) ? e.length + (i ? 0 : 0.5) : 0)));   // its own name a little before a word for it
