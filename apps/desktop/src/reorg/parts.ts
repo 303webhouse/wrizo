@@ -22,7 +22,7 @@
 //     At any instant between the two writes every character of the original still lives in a stored row. A split followed by a join returns the same string, byte for byte.
 //   - A re-order, a level, a colour, a name and a limit never write a word: they write `orderIndex` and `pageSettings`, never `text`, `strokes`, `boxes` or `tutor`.
 //   - A join REFUSES a Part that carries ink, cards, links or a Tutor thread, with a reason, rather than dropping them silently.
-//   - "Make it its own Doc": the new set is written FIRST, then the Parts move into it.
+//   - "Make it its own Doc": the new set is written FIRST, then the Parts move into it.
 import { scriptFormOf } from '../store/scriptMetrics';
 import type { JournalEntry, PageSettings, PageTemplate, Scene, ScriptDoc } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
