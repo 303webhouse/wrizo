@@ -6,7 +6,8 @@
 //   A SPLIT cuts the copy where the words are cut; a JOIN joins it. A SAVED DEFAULT carries none. It goes to no AI, no reader, no export and no count.
 
 import { closeMark, readEscapes, readLead, readMarks } from './markRuns';
-import { unCurl } from './curly';
+// a curled mark read as the straight one: Track Changes sees no change where only a mark curled (kept here: this file is loaded alone by its checks)
+const unCurl = (s: string): string => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
 
 export interface Track { /** the day she turned it on or last accepted, YYYY-MM-DD */ at?: string; /** her words as they stood; absent: she turned it off */ words?: string }
 /** One change. `text`: what was taken out (or, added, what came in); `now`: what stands there instead. `from`/`to`: in her words; `keptFrom`/`keptTo`: in the kept copy. */

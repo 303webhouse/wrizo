@@ -1,4 +1,5 @@
-import { unCurl } from './curly';
+// a curled mark read as the straight one: words are known again, curled or not (kept here: this file is loaded alone by its checks)
+const unCurl = (s: string): string => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
 // HER INDEX (SCRIPT; Fable, Dec 24: links-web-index-brief-dec24.md, section D, the part with no AI). What is kept with the Project, and nothing else: her entries, what stands under what, "see also", and the
 // mentions she dropped (Nick, Dec 9). No count, no page and no sentence is saved: they are read off her words each time. PURE: no store, no DOM.
 //

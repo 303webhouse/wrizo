@@ -58,8 +58,9 @@ export function curlQuotes(ids: readonly string[]): number {
     if (!e || e.pageType === 'script' || e.pageType === 'board') continue;
     const was = e.text ?? '', told = curlAll(was).reverse();
     if (!told.length) continue;
-    let text = was;
-    for (const x of told) text = text.slice(0, x.start) + x.added + text.slice(x.start + 1);
+    let text = '', from = 0;   // joined once: a Section of ten thousand marks must not stand still
+    for (let i = told.length - 1; i >= 0; i -= 1) { const x = told[i]!; text += was.slice(from, x.start) + x.added; from = x.start + 1; }
+    text += was.slice(from);
     const held = marksOfSettings(e.pageSettings);
     const moved = held.length ? afterReplace(was, held, told, new Date().toISOString()) : null;
     patchJournalEntry(id, text, moved ? marksPatch(e.pageSettings, moved.marks) : {});

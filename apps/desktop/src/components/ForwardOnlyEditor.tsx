@@ -16,7 +16,7 @@ import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
 import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
-import { curls, curlTyped } from '../store/curly';
+import { curls, curlTyped, dashBefore } from '../store/curly';
 import { classifyEditKind, createTextUndoStack, keepUndoStack, registerUndoStack, takeCarriedUndoStack, takeKeptUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
 import { showPageTop, openCaret, revealCaret } from '../store/caretInView';
@@ -544,6 +544,8 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
           undoStack.record({ text: plain, caret }, 'boundary');
           onChangeRef.current(curled);
           undoStack.record({ text: curled, caret, own: true }, 'atomic');
+          const dashed = !head ? dashBefore(curled, caret! - 1) : null;   // "But I--" closed: the dash too, a step of its own
+          if (dashed) { onChangeRef.current(dashed.text); undoStack.record({ text: dashed.text, caret: caret! - dashed.cut, own: true }, 'atomic'); redecorate(dashed.text, caret! - dashed.cut); return; }
           if (head) { onChangeRef.current(head.text); undoStack.record({ ...head, own: true }, 'atomic'); redecorate(head.text, head.caret); return; }
           redecorate(curled, caret);
           return;

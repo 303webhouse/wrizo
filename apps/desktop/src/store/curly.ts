@@ -8,7 +8,9 @@ export const curls = (): boolean => !(typeof window !== 'undefined' && (window a
 
 const OPENERS = /[\s([{<\-–—“‘«]/;
 const WORDLIKE = /[\p{L}\p{N}’‘']/u;
-const SHORT = /‘(em|tis|twas|til|cause|n)$/i;
+// the clipped words of speech that begin with an apostrophe (Fable, Dec 26, 12:09). Whole words only; none that begins an ordinary sentence ('er, 'ow, 'and, 'is, 'round)
+const SHORT = /‘(em|tis|twas|til|cause|n|twere|twould|twixt|tisn’t|twasn’t|cos|coz|cuz|bout|neath|nuff|fraid|gainst|pon|spose|scuse|im|ave|ello|ead|ouse|ome|alf|e)$/i;
+const DASH = /[-–—]/;
 const FONT_CLOSE = /\]\{\.font-[a-z0-9]+(?:-[a-z0-9]+)*\}$/;
 
 /** The character she sees before `at`: the marks of format (bold, italic, underline, a struck run, superscript, a font's own brackets) are looked past; a mark she escaped is hers. */
@@ -33,6 +35,13 @@ function leftAsTyped(text: string, at: number): boolean {
   if (fences % 2 === 1) return true;
   const token = /\S*$/.exec(line)![0];
   return token.includes('://') || /^www\./i.test(token) || token.includes('@') || /^#[^#\s]/.test(token);
+}
+
+/** Two or three hyphens right before a closing mark she just typed are the em dash ("But I--" closed): the text and how many characters it lost; null where there are none. */
+export function dashBefore(text: string, at: number): { text: string; cut: number } | null {
+  if (text[at] !== '”' && text[at] !== '’') return null;
+  const m = /(?<=\p{L}|[,.!?])-{2,3}$/u.exec(text.slice(0, at));
+  return m ? { text: `${text.slice(0, at - m[0].length)}—${text.slice(at)}`, cut: m[0].length - 1 } : null;
 }
 
 /** Every straight mark of a text written before (or brought in), curled by the same rules: line by line, so a long Page costs what its length does. Only straight marks change, one character each. */
@@ -66,7 +75,13 @@ export function curlTyped(text: string, at: number): string | null {
   const c = text[at];
   if (c === '"' || c === "'") {
     if (leftAsTyped(text, at)) return null;
-    const before = seenBefore(text, at), opens = before === '' || OPENERS.test(before);
+    const before = seenBefore(text, at);
+    let opens = before === '' || OPENERS.test(before);
+    // after a dash, look back: it closes where this paragraph has a mark of its kind still open ("But I—" ends her speech); an apostrophe inside a word closes nothing
+    if (opens && DASH.test(before)) {
+      const line = text.slice(text.lastIndexOf('\n', at - 1) + 1, at), count = (re: RegExp) => line.match(re)?.length ?? 0;
+      opens = c === '"' ? count(/“/g) <= count(/”/g) : count(/‘/g) <= count(/(?<=\S)’(?!\p{L})/gu);
+    }
     let out = put(text, at, c === '"' ? (opens ? '“' : '”') : (opens ? '‘' : '’'));
     // 'n' — the second mark tells what the first was
     if (c === "'" && text.slice(Math.max(0, at - 2), at).toLowerCase() === '‘n' && !WORDLIKE.test(seenBefore(text, at - 2))) out = put(out, at - 2, '’');
@@ -81,7 +96,7 @@ export function curlTyped(text: string, at: number): string | null {
   if (/\p{N}/u.test(c)) return text[at - 1] === '‘' ? put(text, at - 1, '’') : null;
   // the end of a word: 'em, 'tis, 'twas, 'til, 'cause, 'n
   if (!WORDLIKE.test(c)) {
-    const m = SHORT.exec(text.slice(Math.max(0, at - 7), at));
+    const m = SHORT.exec(text.slice(Math.max(0, at - 10), at));
     if (m && !WORDLIKE.test(seenBefore(text, at - m[0].length))) return put(text, at - m[0].length, '’');
   }
   return null;
