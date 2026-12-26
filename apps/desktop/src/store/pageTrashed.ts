@@ -3,14 +3,14 @@
 import { useSyncExternalStore } from 'react';
 import type { JournalEntry } from '../types';
 import { namedKindOf } from './boardKind';
-import { getJournalEntries, getJournalEntryIncludingDeleted, getProject, getSystemKind, isAutoSet, unpairedFrom } from './persistence';
+import { getJournalEntries, getJournalEntryIncludingDeleted, getProject, getSystemKind, isAutoSet, projectGoneWith, unpairedFrom } from './persistence';
 import { NOTEBOOK, projectOfEntry } from '../reorg/railData';
 import { routeForEntry } from './routeForEntry';
 import { cutAtWord } from './entryText';
 import { headOf } from '../reorg/pageHead';
 
 /** `name` is the Page's as her lists say it ('' for one with no words and no name of its own). */
-export interface PageTrashed { id: string; name: string; to: string; /** the Page a Board was a Plan of */ owner?: string }
+export interface PageTrashed { id: string; name: string; to: string; /** the Page a Board was a Plan of */ owner?: string; /** the whole Project that went, and this with it */ project?: string }
 
 let note: PageTrashed | null = null;
 const listeners = new Set<() => void>();
@@ -30,6 +30,8 @@ export function afterTrash(id: string): PageTrashed | null {
   const gone = getJournalEntryIncludingDeleted(id);
   // Boards too (Fable, Dec 25, 6:12 pm); never one of the app's own
   if (!gone?.deletedAt || getSystemKind(gone)) return null;
+  const went = projectGoneWith(id);   // her Project went, and this with it: the line says its name, and puts all of it back
+  if (went) return { id, name: went.name, to: '/shelf', project: went.id };
   const board = gone.pageType === 'board';
   const set = gone.projectId ? getProject(gone.projectId) : null;
   const own = !!set && !isAutoSet(set);

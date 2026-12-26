@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, getJournalEntry, getJournalEntryIncludingDeleted, pairBoardWithPage, restoreTogether } from '../store/persistence';
+import { flushNow, getJournalEntry, getJournalEntryIncludingDeleted, pairBoardWithPage, restoreTogether, restoreWholeProject } from '../store/persistence';
 import { planName, planNameOf } from './PlanFlag';
 import { routeForEntry } from '../store/routeForEntry';
 import { afterTrash, setPageTrashed, usePageTrashed } from '../store/pageTrashed';
@@ -37,7 +37,7 @@ export function PageTrashedLine() {
   }, [note]);
   const putBack = () => {
     if (!note) return;
-    restoreTogether(note.id);
+    if (note.project) restoreWholeProject(note.project); else restoreTogether(note.id);
     if (note.owner) pairBoardWithPage(note.id, note.owner);   // trashing a Page's Plan unpaired it: put back is as it was
     flushNow();
     const back = getJournalEntry(note.id);
