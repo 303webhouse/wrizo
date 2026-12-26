@@ -11,8 +11,9 @@ const ts = require('typescript');
 const src = fs.readFileSync(new URL('../../src/store/curly.ts', import.meta.url), 'utf8').split('\r\n').join('\n');
 const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
 const m = { exports: {} }; new Function('require', 'module', 'exports', out)(require, m, m.exports);
-const { curlTyped } = m.exports;
-const typed = (s) => { let t = ''; for (const c of s) { t += c; t = curlTyped(t, t.length - 1) ?? t; } return t; };
+const { curlTyped, dashBefore } = m.exports;
+// typed one character at a time, as her keys do it: the curl, then the dash before a closing mark
+const typed = (s) => { let t = ''; for (const c of s) { t += c; t = curlTyped(t, t.length - 1) ?? t; if (c === '"' || c === "'") t = dashBefore(t, t.length - 1)?.text ?? t; } return t; };
 const checks = [];
 const ok = (name, pairs) => { const bad = pairs.map(([a, want]) => [a, want, typed(a)]).filter(([, want, got]) => want !== got); checks.push(bad.length === 0); console.log(`${bad.length ? 'FAIL' : 'PASS'}  ${name}${bad.length ? `  -- ${JSON.stringify(bad).slice(0, 900)}` : ''}`); };
 ok('CQ1: opening and closing, format marks looked past', [
@@ -43,6 +44,15 @@ ok('CQ3: code, an address and a tag', [
   const pass = same.length === 0 && real.length === 1 && real[0].text === 'no' && apart;
   checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  CQ5: Track Changes sees no change where only a mark curled, and a script is left alone${pass ? '' : `  -- ${JSON.stringify({ same, real, apart })}`}`);
 }
+// (Fable, Dec 26, 12:09) after a dash it looks back; more of the clipped words
+ok('CQ7: after a dash a mark closes where one is open, and the dashes before it become one', [
+  ['"But I--"', '“But I—”'], ['"But I—"', '“But I—”'], ['"But I-"', '“But I-”'], ["'But I---'", '‘But I—’'], ['one—"two"', 'one—“two”'], ['He said—"Go"—and went.', 'He said—“Go”—and went.'],
+  ["'Don't—'", '‘Don’t—’'], ['"a" b—"c"', '“a” b—“c”'],
+]);
+ok('CQ8: the clipped words of speech, whole words only', [
+  ["'cos I said, ", '’cos I said, '], ["'twas, 'twere, 'twould. ", '’twas, ’twere, ’twould. '], ["'tisn't and 'twasn't so ", '’tisn’t and ’twasn’t so '], ["'bout 'ello 'ead 'ouse ", '’bout ’ello ’ead ’ouse '],
+  ["'e can 'ave 'im ", '’e can ’ave ’im '], ["'and so' ", '‘and so’ '], ["the letter 'e' is ", 'the letter ‘e’ is '], ["'emma' ", '‘emma’ '],
+]);
 // CQ6: the name key, and the index's finder (the real store/cardNames.ts and store/bookIndex.ts)
 {
   const load = (rel, stubs) => { const code = ts.transpileModule(fs.readFileSync(new URL(`../../src/${rel}`, import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText; const mm = { exports: {} }; new Function('require', 'module', 'exports', code)((p) => stubs[p] ?? {}, mm, mm.exports); return mm.exports; };

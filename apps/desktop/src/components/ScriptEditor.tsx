@@ -10,6 +10,7 @@ import { paginate, type Page } from '../store/scriptPaginate';
 import { setSceneHere } from '../store/scriptHere';
 import { restOfScript, scriptElements, scriptSections } from '../store/scriptWhole';
 import { namedCards } from '../store/cardNames';
+import { unCurl } from '../store/curly';
 import { routeForEntry } from '../store/routeForEntry';
 import { startBoardTrip } from '../reorg/split/fullTrip';
 import { movingToSection } from '../reorg/menuCarry';
@@ -1141,7 +1142,8 @@ export function ScriptEditor({ id }: { id: string }) {
       flushNow();
       navigate(`/page/${place.section}`);
     },
-    cards: () => (oneScript ? namedCards(getBinderPages(project!.id).filter((e) => e.pageType === 'board')) : []),
+    // (a script keeps straight marks: a Card's curled name goes in straight)
+    cards: () => (oneScript ? namedCards(getBinderPages(project!.id).filter((e) => e.pageType === 'board')).map((c) => ({ ...c, name: unCurl(c.name), also: c.also.map(unCurl) })) : []),
     script: () => (oneScript ? project!.id : id),
     // Rename Everywhere's places on this Section, underlined on its sheet (reorg/ScriptRename.tsx): the words are not touched
     underline: (places) => underlineOnSheet(places.filter((p) => p.section === id).flatMap((p) => { const index = docIndexById.get(p.id); return index === undefined ? [] : [{ index, start: p.edit.start, end: p.edit.start + p.edit.removed }]; })),

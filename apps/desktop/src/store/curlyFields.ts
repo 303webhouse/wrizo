@@ -1,8 +1,12 @@
 // CURLY QUOTES IN A BOX THAT PRINTS (Fable, Dec 26, 11:58: "every place whose words are printed"). A field marked data-curls (a title, a Page's or Project's name, a caption, a cell, a Card's title and
 // fields) takes her marks curled as she types. The mark is swapped through the browser's own edit, so one Ctrl+Z gives the straight one back and it stays. One listener, for every marked field.
-import { curlTyped, curls } from './curly';
+import { curlTyped, curls, dashBefore } from './curly';
+import { peekJournalEntry } from './persistence';
 
 type Box = HTMLInputElement | HTMLTextAreaElement;
+
+/** A screenplay's or a play's own fields (its Title Page, its Sections' names, its name in the top row; data-curls="page") stay as typed. */
+const aScript = (): boolean => { const id = /#\/page\/([^/?]+)/.exec(window.location.hash)?.[1]; return !!id && peekJournalEntry(id)?.pageType === 'script'; };
 
 export function installCurlyFields(doc: Document = document): () => void {
   let busy = false;
@@ -16,12 +20,14 @@ export function installCurlyFields(doc: Document = document): () => void {
       el.setSelectionRange(i, i + 1);
       doc.execCommand('insertText', false, next[i]);
     }
-    if (start !== null && end !== null) el.setSelectionRange(start, end);
+    const dashed = dashBefore(next, at);
+    if (dashed) { el.setSelectionRange(at - dashed.cut - 1, at); doc.execCommand('insertText', false, '—'); }
+    if (start !== null && end !== null) el.setSelectionRange(start - (dashed?.cut ?? 0), end - (dashed?.cut ?? 0));
     busy = false;
   };
   const boxOf = (e: Event): Box | null => {
     const el = e.target as Box;
-    return !busy && curls() && el.matches?.('input[data-curls], textarea[data-curls]') ? el : null;
+    return !busy && curls() && el.matches?.('input[data-curls], textarea[data-curls]') && !(el.getAttribute('data-curls') === 'page' && aScript()) ? el : null;
   };
   const onInput = (e: Event): void => {
     const el = boxOf(e), made = e as InputEvent;
