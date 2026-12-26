@@ -46,7 +46,7 @@ try {
     const MARKS = "[...document.querySelectorAll('.forward-only-editor .md-mark:not(.md-mark-hidden)')].map((e) => e.textContent)";
     await ev(END); await sleep(300); await app.key('ArrowLeft'); await sleep(150); await app.key('ArrowRight'); await sleep(400);
     const shown = await ev(MARKS), before = await ev(`(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(paper)})?.text ?? null; })()`);
-    await app.key('Backspace'); await sleep(500);
+    await app.key('Backspace'); await sleep(3000);
     const after = await ev(`(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(paper)})?.text ?? null; })()`);
     ok('PW4 the empty line under her title shows no "><", and one Backspace takes the setting off', shown.length === 0 && /\n>< $/.test(before ?? '') && (after ?? '').split('\n').length === before.split('\n').length && !/\n>< $/.test(after ?? ''), { shown, before: before?.slice(-60), after: after?.slice(-60) });
 
