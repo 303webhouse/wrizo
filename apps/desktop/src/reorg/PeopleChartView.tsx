@@ -71,6 +71,18 @@ export function PeopleChartView({ boxes, boardId, open, onOpen }: { boxes: Box[]
     onOpen(id, { top: Math.round(scroller.current.getBoundingClientRect().top), right, width: cardW });
   };
   const openMark = (id: string) => (open === id ? { 'data-open-card': '' } : {});
+  // the one pressed stays wholly in view beside their own Card (Fable, Dec 26: at 1366 the box at a family's right end stood half under it)
+  useEffect(() => {
+    if (!isOpen) return;
+    const frame = requestAnimationFrame(() => {
+      const view = scroller.current, box = view?.querySelector<HTMLElement>('[data-open-card]');
+      if (!view || !box) return;
+      const v = view.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (b.right > v.right - 8) view.scrollLeft += b.right - v.right + 12;
+      else if (b.left < v.left + 8) view.scrollLeft -= v.left + 12 - b.left;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, isOpen, keep]);
 
   const person = (id: string) => {
     const house = houseOf.get(id);

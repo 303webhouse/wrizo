@@ -156,7 +156,9 @@ try {
     const got = await S.makeFile(S.planImport(read, 'some-other-name.docx'), into.id, 'manuscript', async () => {});
     return { lines: linesOf(xmlOf(word)), first: printed?.pages?.[0]?.runs ?? [], back: (S.getJournalEntry(got.entryIds[0])?.text ?? '').split('\n') };
   };
-  const PITCH = 19.2, TOP_Y = 711;   // a new page's line spacing (1.6), and the first line of a one-inch margin
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"), the line as it stood:
+  //> const PITCH = 19.2, TOP_Y = 711;   // a new page's line spacing (1.6), and the first line of a one-inch margin
+  const PITCH = 13.8 * 1.6, TOP_Y = 711;   // a new page's line in Times (13.8 pt at 12, times 1.6), and the first line of a one-inch margin
   const yOf = (runs, words) => runs.find((r) => r.text.includes(words))?.y;
   const lineOf = (lines, words) => lines.findIndex((l) => l.includes(words));
   const apa = await sheet('apa-student', { title: 'Keeping the Light', author: 'Ada Student', affiliation: 'Harbor College', date: 'December 25, 2026' });

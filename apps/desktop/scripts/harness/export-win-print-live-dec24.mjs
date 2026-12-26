@@ -149,9 +149,11 @@ await withHarness(async (app) => {
   const printed = await ev(`(() => { const d = document.querySelector('iframe[data-print-frame]')?.contentDocument; if (!d) return null; const w = d.defaultView, sheet = d.querySelector('svg'), rect = sheet?.querySelector('rect'), line = sheet?.querySelector('text');
     const italic = [...d.querySelectorAll('text')].find((t) => t.textContent.includes('meant'));
     return { others: [...d.body.children].filter((e) => e.nodeName !== 'svg').map((e) => e.nodeName), paper: rect ? w.getComputedStyle(rect).fill : null, ink: line ? w.getComputedStyle(line).fill : null, face: line ? w.getComputedStyle(line).fontFamily : null,
-      italic: italic ? w.getComputedStyle(italic).fontStyle : null, loaded: [...d.fonts].filter((f) => f.family.replace(/["']/g, '') === 'wz-print-courier' && f.style === 'italic' && f.status === 'loaded').length }; })()`);
+      italic: italic ? w.getComputedStyle(italic).fontStyle : null, loaded: [...d.fonts].filter((f) => f.family.replace(/["']/g, '') === 'wz-print-courier' && f.style === 'italic' && f.status === 'loaded').length, times: [...d.fonts].filter((f) => f.family.replace(/["']/g, '') === 'Tinos' && f.style === 'italic' && f.status === 'loaded').length }; })()`);
   ok('PR4', printed?.others.length === 0 && printed.paper === 'rgb(255, 255, 255)' && printed.ink === 'rgb(0, 0, 0)', printed);
-  ok('PR5', printed?.italic === 'italic' && /wz-print-courier/.test(printed.face) && printed.loaded > 0, printed);
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"): her italics print in Times' own italic (Tinos), from the PDF's own file
+  //> ok('PR5', printed?.italic === 'italic' && /wz-print-courier/.test(printed.face) && printed.loaded > 0, printed);
+  ok('PR5', printed?.italic === 'italic' && /Tinos/.test(printed.face) && printed.times > 0, printed);
 
   // PR6 - done
   await done();

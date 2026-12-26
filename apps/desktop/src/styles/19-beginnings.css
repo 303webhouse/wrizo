@@ -256,7 +256,7 @@
 /* NO ANIMATED ENTRANCE, in either motion mode — the emblem is simply there at
    first paint. Only the LEAVING is eased, and only when motion is welcome. */
 /* the intake's Machina splash is playing: the account step's picture and box wait under it (Arrival.tsx data-intake-splash) */
-.wz-arrival[data-intake-splash] .wz-popout, .wz-arrival[data-intake-splash] .wz-hero{ visibility:hidden; }
+.wz-arrival[data-intake-splash] :is(.wz-popout, .wz-hero, .machina-behind){ visibility:hidden; }
 .wz-splash[data-leaving='true'] .wz-splash-veil,
 .wz-splash[data-leaving='true'] .wz-splash-mark,
 .wz-splash[data-leaving='true'] .wz-splash-loading{ opacity:0; }
@@ -324,6 +324,19 @@
 @media (prefers-reduced-motion:reduce){ .ma-unit, .ma-sq, .ma-station .ma-end, .ma-loop.on .ma-loop-line, .ma-notch.gone{ transition:none; } .ma-station.pop .ma-sq{ animation:none; } }
 /* the still frame (reduced motion, Distraction Free): nothing draws or fades in */
 .wz-splash-machina.still .ma-unit, .wz-splash-machina.still .ma-sq, .wz-splash-machina.still .ma-station .ma-end, .wz-splash-machina.still .ma-loop .ma-loop-line{ transition:none; }
+/* MACHINA'S FRONT DOOR (components/MachinaFront.tsx; Fable, Dec 26): the splash's ground and its finished frame, the tagline and two hairline doors under it. --mk is one unit of the drawing in pixels. No transform anywhere on it, so every hairline lands on whole pixels */
+[data-theme='machina'] .wz-arrival{ background:var(--ink-950); color:var(--text-hi); }
+[data-theme='machina'] .wz-arrival > .wz-ambient{ display:none; }
+.machina-front{ position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; }
+.machina-front-foot{ position:absolute; inset:round(calc(50% + 190px * var(--mk)), 1px) 0 auto; width:max-content; margin:0 auto; display:flex; flex-direction:column; align-items:stretch; gap:round(max(14px, calc(30px * var(--mk))), 1px); font-family:var(--font-contentLabel); font-weight:500; }
+.machina-front-tagline{ margin:0; color:var(--text-low); text-align:center; text-transform:uppercase; white-space:nowrap; font-size:max(12px, calc(22px * var(--mk))); line-height:1.3; letter-spacing:.2em; text-indent:.2em; }
+.machina-front .machina-front-doors{ flex-direction:row; align-items:stretch; gap:3.5%; margin:0; }
+.machina-front .machina-door{ flex:1 1 0; min-width:0; height:round(max(38px, calc(54px * var(--mk))), 1px); padding:0; border:1px solid var(--text-low); background:none; color:var(--text-hi); font:inherit; font-size:max(13px, calc(20px * var(--mk))); letter-spacing:.06em; cursor:pointer; --door-line:var(--orange); }
+:root[data-machina2-room='light'] .machina-front, :root:not([data-machina2])[data-page='light'] .machina-front{ --door-line:#A85A00; }
+.machina-front .machina-door:is(:hover, :focus-visible):not(:disabled){ border-color:var(--text-hi); box-shadow:inset 0 -2px 0 var(--door-line); }
+.machina-front .machina-door:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
+@media (max-width:599.98px){ .machina-front .machina-door{ height:44px; } }   /* her thumb: 44 px or more, as every look's doors (Fable, Dec 6, 4:55 am) */
+.machina-front .wz-arrival-loading{ position:absolute; inset:calc(100% + 10px) 0 auto; text-align:center; color:var(--text-low); }
 
 /* BOARD CONTEXT MENU: the small themed menu, the Send to Trash dialog and the Settings switch; all overlays (position:fixed in a portal), so none moves anything beneath it; tokens only [beginnings §15] */
 .wz-ctx{

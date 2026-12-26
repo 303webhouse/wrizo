@@ -68,7 +68,7 @@ export function addSpecialPart(entryId: string, kind: SpecialKind): SpecialResul
   if (name === null) return { ok: false, reason: 'no-sources' };
   const doc = ensureDoc(entryId);
   if (!doc.ok) return { ok: false, reason: 'no-doc' };
-  const plan = placeSpecial(partsOfDoc(doc.docId).map(p => ({ id: p.id, name: p.named ? p.name : '', template: p.template })), kind);
+  const plan = placeSpecial(partsOfDoc(doc.docId).map(p => ({ id: p.id, name: p.named ? p.name : '', template: p.template })), kind, menuTypeOf(entryId) === 'story');
   if (plan.existing) return { ok: true, id: plan.existing, made: false };
   const id = newPart(doc.docId, { afterId: plan.afterId, name, template: specialTemplate(kind), level: 0 });
   if (!id) return { ok: false, reason: 'no-doc' };

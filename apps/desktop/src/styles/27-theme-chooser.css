@@ -8,7 +8,7 @@
 .wz-chooser-text{ margin:0; max-width:60ch; font-size:15px; line-height:1.55; color:var(--ch-quiet); }
 .wz-chooser-text strong{ color:var(--ch-ink); font-weight:700; }
 .wz-chooser-tiles{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px; width:100%; }
-.wz-chooser .wz-chooser-tile{ position:relative; height:clamp(200px, 34vh, 300px); padding:0; overflow:hidden; border:1px solid var(--ch-edge); cursor:pointer; }
+.wz-chooser .wz-chooser-tile{ position:relative; height:clamp(200px, 34vh, 300px); padding:0; overflow:hidden; border:1px solid var(--ch-edge); cursor:pointer; font-family:inherit; }
 .wz-chooser .wz-chooser-tile:hover{ border-color:var(--ch-ring); }
 .wz-chooser .wz-chooser-tile:focus-visible{ outline:2px solid var(--ch-ring); outline-offset:3px; }
 .wz-chooser-tile .wz-theme-nameblock{ bottom:44px; }

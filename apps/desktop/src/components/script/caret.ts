@@ -87,7 +87,11 @@ export function aScreenAway(node: HTMLElement, x: number, up: boolean): { index:
   const view = box.getBoundingClientRect(), way = (up ? -0.875 : 0.875) * (Math.min(view.bottom, windowFoot()) - view.top), scale = paintScaleOf(box), was = box.scrollTop, stood = caretRow(node);
   box.scrollTop += way / scale;
   const y = stood.top + stood.height / 2 + way - (box.scrollTop - was) * scale, end = lines[up ? 0 : lines.length - 1]!, edge = end.getBoundingClientRect();
-  if (up ? y < edge.top : y > edge.bottom) return { index: Number(end.dataset.docIndex), at: up ? 'start' : 'end' };
+  if (up ? y < edge.top : y > edge.bottom) {
+    // the end of the script: the view stops with her last line in the middle of it, never at its top edge over an empty page (in Nomad the edge's fade lay on it: the pictures of the forty pages, Dec 26). It never goes back past where it stood
+    if (!up) { const low = edge.bottom - view.top, mid = Math.abs(way) / 1.75; if (low < mid) box.scrollTop = Math.max(was, box.scrollTop - (mid - low) / scale); }
+    return { index: Number(end.dataset.docIndex), at: up ? 'start' : 'end' };
+  }
   const off = (q: DOMRect): number => Math.max(q.top - y, y - q.bottom, 0), line = lines.reduce((a, b) => (off(b.getBoundingClientRect()) < off(a.getBoundingClientRect()) ? b : a));
   return { index: Number(line.dataset.docIndex), at: letterOnRow(line, x, false, (rows) => rows.reduce((a, b) => (off(b) < off(a) ? b : a), rows[0]!)) ?? 'start' };
 }

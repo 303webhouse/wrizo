@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { DrawerNote } from '../DrawerNote';
@@ -54,13 +54,15 @@ export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; nav
 // nothing is capped) and scopes it to where the writer is.
 
 // page setup: the paper is the preview (margins and spacing write custom properties on the live sheet, no Apply); numbers, headers and footers are stored for print and export and do not paint on screen [CascadePanels §5]
-export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrote, applyAll, onApplyAll, noteUp, hideKeys }: { entry: JournalEntry; /** the redesign's menus: each On · Off is the app's switch (the old panel stays as it was) */ switches?: boolean;
+export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrote, applyAll, onApplyAll, noteUp, hideKeys, headFields }: { entry: JournalEntry; /** the redesign's menus: each On · Off is the app's switch (the old panel stays as it was) */ switches?: boolean;
   /** 'entry' is the zone as it was (the one entry it is handed); 'page' (Page Setup) reads the Page's value and writes the touched key to every Section; 'section' (Section Setup) reads and writes only this Section, and offers "back to the Page's" on a row that differs [reorg/pageSetupScope.ts] */
   scope?: 'entry' | 'page' | 'section'; onWrote?: () => void;
   /** Page Setup on a Page of more than one Section: the "Apply to All Sections" box (ticked: the touched key goes to every Section and clears every Section's own; unticked: a Section holding the key as its own keeps it). The fold owns the tick and unticks it each time it opens. */
   applyAll?: boolean; onApplyAll?: (on: boolean) => void; /** the "?" note is drawn elsewhere (the fold's heading line), so this zone draws no title row of its own */ noteUp?: boolean;
   /** a Paper or an Article: the rows drawn by the style guide's own component instead (reorg/HeldRows.tsx) */
-  hideKeys?: ReadonlySet<SetupKey> }) {
+  hideKeys?: ReadonlySet<SetupKey>;
+  /** what stands where the Header's one field does (the Export window's printed book has two, or none in a Section's own panel); absent: the field */
+  headFields?: ReactNode }) {
   const { t } = useDeskLexicon();
   const [saved, setSaved] = useState(false);
   const leadId = scope === 'entry' ? 'wz-page-leading' : `wz-page-leading-${scope}`;   // two zones can stand in one menu: one id each
@@ -190,13 +192,13 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
             </>}
             {back(k)}
           </div>
-          {current[k].on && (
+          {current[k].on && (k === 'headers' && headFields !== undefined ? headFields : (
             <input className="wz-page-setup-text" type="text" value={current[k].text}
               aria-label={t(k === 'headers' ? 'pageSetupHeaderText' : 'pageSetupFooterText')}
               placeholder={t(k === 'headers' ? 'pageSetupHeaderText' : 'pageSetupFooterText')}
               onChange={e => patch({ [k]: { ...current[k], text: e.target.value } } as Partial<PageSettings>, true)}
               onBlur={letGo} onKeyDown={e => { if (e.key === 'Enter') letGo(); }} />
-          )}
+          ))}
         </div>
       ))}
 

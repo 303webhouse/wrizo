@@ -15,6 +15,7 @@
 // Run (from apps/desktop): node scripts/harness/workshop-feedback-dec5.mjs   (dist-web built)
 const { withHarness } = await import('../runtime-verify.mjs');
 const { presser } = await import('./visual-ink/press.mjs');
+const { menuAt, openFoot } = await import('../menu-at.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
@@ -59,8 +60,10 @@ await withHarness(async (app) => {
   };
   const tab = (key) => `.reorg-top .desk-mode-tab[data-mode-key="${key}"]`;
   const feedback = async () => {
-    if (!(await read("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.desk-frame-host .wz-tutor-grip', 900);
+    //> if (!(await read("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.desk-frame-host .wz-tutor-grip', 900);
+    await menuAt(app, 'right', 'tutor');
     if (await read("!!document.getElementById('wz-tutor-tab-tutor') && document.getElementById('wz-tutor-tab-tutor').getAttribute('aria-selected') !== 'true'")) await press('#wz-tutor-tab-tutor', 700);
+    await openFoot(app, ['checks']);   // (the lenses and the counts stand under Checks since the menus of Dec 25)
   };
   const workshop = async () => {
     await press(tab('workshop'), 900);
@@ -99,7 +102,9 @@ await withHarness(async (app) => {
   const each = (f) => seen.map((s) => ({ theme: s.theme, ...f(s) }));
   const ids = (st) => st.lenses.map((l) => l.id).join();
   ok('W0 (control) in Draft the lenses are Structure, Tone, Consistency', readBack && seen.every((s) => ids(s.draft) === 'structure,tone,consistency'), each((s) => ({ worn: s.ws.worn, room: s.ws.room, draft: ids(s.draft) })));
-  ok('W1 in Workshop: two lenses, A Reader and Before Sending, closed; Ask Your Own below; no other lens', readBack && seen.every((s) => ids(s.ws) === 'reader,sending' && s.ws.lenses.map((l) => l.name).join() === NAMES.join() && s.ws.lenses.every((l) => l.open === 'false') && s.ws.own.toLowerCase() === 'ask your own'), each((s) => ({ lenses: s.ws.lenses.map((l) => `${l.name}:${l.open}`), own: s.ws.own })));
+  // PARKED (menus of Dec 25: a lens head carries its arrow, and the Ask box stands above with no "Ask Your Own" heading). As it stood:
+  //> ok('W1 in Workshop: two lenses, A Reader and Before Sending, closed; Ask Your Own below; no other lens', readBack && seen.every((s) => ids(s.ws) === 'reader,sending' && s.ws.lenses.map((l) => l.name).join() === NAMES.join() && s.ws.lenses.every((l) => l.open === 'false') && s.ws.own.toLowerCase() === 'ask your own'), each((s) => ({ lenses: s.ws.lenses.map((l) => `${l.name}:${l.open}`), own: s.ws.own })));
+  ok('W1 [successor] in Workshop: two lenses, A Reader and Before Sending, closed; the Ask box stands; no other lens', readBack && seen.every((s) => ids(s.ws) === 'reader,sending' && s.ws.lenses.map((l) => l.name.replace(/\s*›$/, '')).join() === NAMES.join() && s.ws.lenses.every((l) => l.open === 'false') && s.ws.box !== null), each((s) => ({ lenses: s.ws.lenses.map((l) => `${l.name}:${l.open}`), own: s.ws.own })));
   ok('W2 each opens to its three prompts, word for word', seen.every((s) => ids(s.opened) === 'reader,sending' && s.opened.lenses.every((l) => l.prompts.join('|') === PROMPTS[l.id].join('|'))), each((s) => ({ prompts: s.opened.lenses.map((l) => l.prompts) })));
   ok('W3 a pressed prompt stands in the box and nothing is sent', seen.every((s) => s.staged.box === PROMPTS.reader[0] && s.reqs === 0 && s.staged.turns === s.ws.turns), each((s) => ({ box: s.staged.box, reqs: s.reqs, turns: [s.ws.turns, s.staged.turns] })));
   ok('W4 the counts: the Plan row on no Section, the Section with no words', seen.every((s) => s.ws.counts.join('|') === COUNTS.join('|')), each((s) => ({ counts: s.ws.counts })));

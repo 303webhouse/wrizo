@@ -317,14 +317,14 @@ await withHarness(async (app) => {
   await press(ROW, 900);
   await press('.deck-wizard-option-btn', 1500);
   const made = (await rows()).filter((e) => !had.includes(e.id));
-  // the Preset's own Cards: the blank one a new Board opens with is not the deal's (board-every-dec25 E10 is about it)
-  const dealtCards = made[0] ? (made[0].boxes || []).filter((x) => x.kind === 'text' && !x.deletedAt && (x.text || '').trim()) : [];
+  // every Card on the Board after the deal: the blank one a new Board opens with is gone by now (the Preset takes its place)
+  const dealtCards = made[0] ? (made[0].boxes || []).filter((x) => x.kind === 'text' && !x.deletedAt) : [];
   const fields = made[0] ? Object.keys(made[0]).sort() : [];
   const keysAfter = await run(app, 'return Object.keys(localStorage).sort();');
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
 //>  ok('S1 Three-Act deals its Cards as before and nothing new is saved', made.length === 1 && dealtCards.length >= 6 && dealtCards.length <= 9 && same(keysAfter.filter((k) => !keysBefore.includes(k)).filter((k) => /preset|door|picker/i.test(k)), []),
-  ok('S1 [New successor] Three-Act pressed in New\'s view deals its Cards as before and nothing new is saved', made.length === 1 && dealtCards.length >= 6 && dealtCards.length <= 9 && same(keysAfter.filter((k) => !keysBefore.includes(k)).filter((k) => /preset|door|picker/i.test(k)), []),
-    { made: made.length, cards: dealtCards.length, fields, newKeys: keysAfter.filter((k) => !keysBefore.includes(k)) });
+  ok('S1 [New successor] Three-Act pressed in New\'s view deals its Cards as before, no empty one among them, and nothing new is saved', made.length === 1 && dealtCards.length >= 6 && dealtCards.length <= 9 && dealtCards.every((x) => (x.text || '').trim()) && same(keysAfter.filter((k) => !keysBefore.includes(k)).filter((k) => /preset|door|picker/i.test(k)), []),
+    { made: made.length, cards: dealtCards.length, empty: dealtCards.filter((x) => !(x.text || '').trim()).length, fields, newKeys: keysAfter.filter((k) => !keysBefore.includes(k)) });
 
   // ---- N1: the new-project door (the old picker still) ----
   const door = (id) => `${PANEL} [data-door="${id}"]`;
