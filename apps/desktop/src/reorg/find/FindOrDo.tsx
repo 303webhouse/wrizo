@@ -42,6 +42,9 @@ import { noAiOn } from '../../store/noAi';
 import { NEW_LAND } from '../../nomad/newLand';
 import { alphaStore } from '../../store/alphaRecord';
 import { totalsOutStore } from '../../store/totalsOut';
+import { curlQuotes } from '../search/replace';
+import { docOfPage } from '../pageActs';
+import { whisperLine } from '../../store/voiceWall';
 import './findOrDo.css';
 
 let shown = false;
@@ -276,6 +279,8 @@ export function FindOrDo() {
     if (x.go === 'trash') { navigate('/trash'); return; }
     if (x.go === 'shelf') { navigate('/shelf-board'); return; }
     if (x.go === 'shortcuts') { openShortcuts(); return; }
+    // CURL THIS PAGE'S QUOTES (Fable, Dec 26): every Section of the Page, one Ctrl + Z, and it says how many
+    if (x.go === 'curl') { if (here) { const n = curlQuotes(docOfPage(here)?.parts.map((p) => p.id) ?? [here]); whisperLine(n === 0 ? t('curledNone') : n === 1 ? t('curledOne') : t('curledMany').replace('{n}', String(n))); } return; }
     if (x.go === 'new') { askNew(); return; }
     if (x.go === 'script') { makeScript({ place: placeNow(), navigate, t }); return; }
     if (x.go === 'family' || x.go === 'timeline' || x.go === 'map') { makeBoard({ place: placeNow(), navigate, t }, x.go, x.go === 'timeline' ? encodeDeckAnswers({ count: 'five' }) ?? undefined : undefined); return; }

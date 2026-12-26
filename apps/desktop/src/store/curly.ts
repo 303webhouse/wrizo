@@ -35,6 +35,23 @@ function leftAsTyped(text: string, at: number): boolean {
   return token.includes('://') || /^www\./i.test(token) || token.includes('@') || /^#[^#\s]/.test(token);
 }
 
+/** Every straight mark of a text written before (or brought in), curled by the same rules: line by line, so a long Page costs what its length does. Only straight marks change, one character each. */
+export function curlAll(text: string): Array<{ start: number; removed: 1; added: string }> {
+  const out: Array<{ start: number; removed: 1; added: string }> = [];
+  let fenced = false, at = 0;
+  for (const line of text.split('\n')) {
+    if (line.startsWith('```')) fenced = !fenced;
+    else if (!fenced && /["']/.test(line)) {
+      let t = '';
+      for (const c of line) { t += c; t = curlTyped(t, t.length - 1) ?? t; }
+      t = curlTyped(`${t}\n`, t.length)?.slice(0, -1) ?? t;   // a short word that ends the line ('em) still has its end
+      for (let i = 0; i < line.length; i += 1) if ((line[i] === '"' || line[i] === "'") && t[i] !== line[i]) out.push({ start: at + i, removed: 1, added: t[i] });
+    }
+    at += line.length + 1;
+  }
+  return out;
+}
+
 /** A text with every curled mark read as the straight one: what compares her words must not see a change where only a mark curled. The same length, so every place stays. */
 export const unCurl = (s: string): string => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
 
