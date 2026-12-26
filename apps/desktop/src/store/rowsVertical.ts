@@ -199,7 +199,7 @@ export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
       }
       if (line) {
         let p = pointToCaret(Math.max(g.x, line.left + 1.5), line.mid);
-        if ((!p || !row.contains(p.node)) && seamed) p = letterNear(row, Math.max(g.x, line.left), line.mid);
+        if (!p || !row.contains(p.node)) p = letterNear(row, Math.max(g.x, line.left), line.mid);   // (outside the window, or under something that stands over her words)
         if (!p || !row.contains(p.node)) return false;
         target = p;
       }
