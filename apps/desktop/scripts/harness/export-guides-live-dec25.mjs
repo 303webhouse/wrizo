@@ -5,6 +5,7 @@
 //   GL3  Export PDF has 2 pages, set in Tinos (Times' widths), the number after her surname
 //   GL4  she goes to the Desk and comes back, no reload: the same again (the export's parts are loaded late)
 //   GL5  her endnotes under MLA have a page of their own, in the count and in the PDF
+//   GL6  and the reading view (Publish) sets them under "Notes" before her Works Cited
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_RAIL_GROWS: '1' });
 import fs from 'node:fs';
 import os from 'node:os';
@@ -58,6 +59,15 @@ try {
     for (const x of fs.readdirSync(dir)) fs.rmSync(path.join(dir, x));   // (this check's own downloads: the new one is the only file)
     const f3 = await foot(), c = await pdf(3);
     ok('GL5 with endnotes under MLA the notes have a page of their own: 3 on the foot and in the PDF', f3?.[1] === 3 && c.saved && c.leaves === 3, { f3, c });
+
+    // her Works Cited a Section of its own: the reading view sets the notes where the file does
+    await ev(`(() => { const b = window.wrizoCreateBinder('Keeping the Light'); const sec = (id, n, text, name, more = {}) => { window.wrizoCreateJournalPage({ id, text, createdAt: '2026-12-25T00:00:0' + (3 + n) + '.000Z', source: 'page', origin: 'project' }); window.wrizoPatchEntry(id, { projectId: b.id, pageType: 'manuscript', orderIndex: n, pageSettings: { name, ...more } }); }; sec('intro', 0, ${J(NOTED)}, 'Introduction'); sec('cited', 1, 'Bell, Ada. The Keeper at Night. Harbor Press, 1998.', 'Works Cited', { template: 'bibliography' }); window.wrizoDocSettings.set('intro', { styleGuide: 'mla' }); localStorage.setItem('wrizo-mode-page-intro', 'drafting'); window.wrizoFlushNow(); location.hash = '#/page/intro'; })(); null`);
+    await sleep(1500); await there(); await sleep(2500);
+    const f4 = await foot(), opened = await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 900);
+    for (let k = 0; k < 40 && !(await ev("!!document.querySelector('[data-reorg-pub] .wz-pub-ends')")); k += 1) await sleep(250);
+    await sleep(1500);
+    const view = await ev(`(() => { const v = document.querySelector('[data-reorg-pub]'); if (!v) return null; const ends = v.querySelector('.wz-pub-ends'), cited = v.querySelector('[data-pub-part="cited"]'); return { head: ends ? ends.getAttribute('data-head') : null, cited: !!cited, before: !!(ends && cited && !cited.contains(ends) && (ends.compareDocumentPosition(cited) & Node.DOCUMENT_POSITION_FOLLOWING)) }; })()`);
+    ok('GL6 in the reading view the notes stand under "Notes" before her Works Cited; the foot said 3 pages', f4?.[1] === 3 && opened && view?.before === true && view.head === 'Notes', { f4, opened, view });
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
 console.log(`EXPORT-GUIDES-LIVE-DEC25 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
