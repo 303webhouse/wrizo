@@ -253,9 +253,11 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     const s = sets[i], at = blocks[i].sec ?? 0, geo = geos[at];
     if (at !== g) { g = at; if (page().runs.length || page().images) turn(); else { page().g = g; y = geo.top; } before = null; }
     if (blocks[i].fresh && (page().runs.length || page().images)) { turn(); before = null; }
-    const lead = blocks[i].lead, step = blocks[i].step ?? Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25);
+    const one = measured ? 13.8 : 12;   // a single line, at 12 pt
+    const lead = blocks[i].lead, step = blocks[i].step ?? (blocks[i].single ? one : Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25));
     if (before && !(before.tight && s.tight && !blocks[i - 1].toc?.last) && y < geo.top) y -= how.gap;
     if (blocks[i].drop) y -= blocks[i].drop!;
+    if (blocks[i].blank && y < geo.top) y -= one;
     if (s.heading || lead) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       const after = lead === 'self' ? undefined : sets[i + 1];

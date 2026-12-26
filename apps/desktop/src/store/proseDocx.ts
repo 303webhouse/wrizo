@@ -81,6 +81,7 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   if (b.tabStop) p.push(`<w:tabs><w:tab w:val="right" w:pos="${b.tabStop}"/></w:tabs>`);
   // a manuscript's block brings Word's own spacing element (store/submissionFiles.ts)
   if (b.spacing) p.push(b.spacing);
+  else if (b.single) p.push(`<w:spacing${b.blank ? ' w:before="276"' : ''} w:after="0" w:line="240" w:lineRule="auto"/>`);
   else if (b.toc && !b.toc.last) p.push(`<w:spacing w:after="0"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
   else if (b.close || line !== 240) p.push(`<w:spacing${b.close ? ' w:after="0"' : ''}${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
   if (b.toc?.level) p.push(`<w:ind w:left="${b.toc.level * 360}"/>`);

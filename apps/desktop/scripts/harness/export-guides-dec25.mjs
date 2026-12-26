@@ -230,7 +230,13 @@ try {
   const chRun = S.docRun(chL.ids[0]), chFrames = S.framesOf(chRun.title, chRun.parts, chRun.parts.map((p) => p.text));
   const units = S.framed({ lines: ['a', 'b'], units: [{ h: 18, n: 1, starts: [0], base: 0 }, { h: 18, n: 1, starts: [0], base: 2 }] }, chFrames[1]);
   const listDress = S.dressFor(chRun.parts[1]), textDress = S.dressFor(chRun.parts[0]);
-  ok('GD11c the count: the list is measured one-spaced, with a blank line above each entry', listDress.lineHeight * 2 === textDress.lineHeight && units.length === 2 && units.every((u) => u.before > 17 && u.before < 20 && !u.hang), { listDress, textDress, units });
+  ok('GD11c the count: the list is measured one-spaced, with a blank line above each entry', listDress.lineHeight * 2 === textDress.lineHeight && units.length === 2 && Math.abs(units[1].before - listDress.lineHeight * listDress.sizePx) < 0.01 && Math.abs(units[0].lead - 3 * units[1].before) < 0.01 && units.every((u) => !u.hang), { listDress, textDress, units });
+
+  const chRead = await S.readDocx(new Uint8Array(chW.bytes), { parse: parseXml });
+  const chInto = S.createBinder('Chicago again');
+  const chGot = await S.makeFile(S.planImport(chRead, 'again.docx'), chInto.id, 'manuscript', async () => {});
+  const chBack = chGot.entryIds.map((id) => S.getJournalEntry(id)).find((e) => e.pageSettings?.name === 'Bibliography');
+  ok('GD11d Chicago: her list comes back from Word an entry a line, as she had it', (chBack?.text ?? '').split(/\n+/).join('\n') === LONG, chBack?.text);
 
   // GD9: the count at the Page's foot follows the file (store/pageMeasure.ts, components/usePageBreaks.ts)
   const aRun = S.docRun(a.ids[0]), texts = aRun.parts.map((p) => p.text), frames = S.framesOf(aRun.title, aRun.parts, texts);

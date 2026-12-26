@@ -72,6 +72,8 @@ export interface Block {
   rule?: 'double' | 'single';
   /** no room after it: a Title Page's lines stand where she put them */
   close?: true;
+  /** a blank line above it (Chicago's list of sources, one-spaced: `single` below) */
+  blank?: true;
   /** its first line half an inch in (MLA, APA, Chicago); `light`: a heading that is not bold */
   indent?: true;
   light?: true;
@@ -398,6 +400,8 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       ends.push(...n.end.map((x) => noteBlock(x.k, x.note, face)));
     }
     const name = p.bare || (own && p === first) ? '' : p.name.trim();
+    // CHICAGO'S LIST OF SOURCES (Turabian): each entry one-spaced, a blank line between, two under its name
+    if (paper === 'chicago' && p.hang) words.forEach((w, i) => { if (!w.hang) return; w.single = true; if (i || name) w.blank = true; });
     if (words.length === 0 && !name && foot.length === 0) continue;
     if (p.story === 'newspaper') dressNewspaper(words);
     const group = open(p);
