@@ -30,7 +30,8 @@ async function withPictures(s: PlanSection, made: Made): Promise<string> {
     if (!line) { made.lostPictures += 1; line = [p.caption, p.note].filter(Boolean).join('\n\n'); }
     text = text.split(`\u0001${n}\u0001`).join(line);
   }
-  return text.replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
+  // (a Title Page's blank lines are places on its sheet: they stay as the file had them)
+  return s.titlePage ? text.replace(/\n+$/, '') : text.replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
 }
 
 /** `tick` is told how many Sections are made, and awaited so the screen can draw it. */

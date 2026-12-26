@@ -158,6 +158,8 @@ export function planBlock(plan: PubPlan, format: PubFormat): string {
 }
 
 /** A TITLE PAGE SAYS ITS OWN TITLE (Fable, Dec 25, 8:03 pm: "no name is printed over a Title Page"): with one, written, first in what goes out, the Doc's name is not set over it either. */
+/** Trailing blank lines go; the last line stands as it is (the space in `>< `, an empty centred line, is its mark: without it the two characters print). */
+export const trimTail = (s: string): string => s.replace(/(?:\r?\n[ \t]*)+$/, '');
 export const coveredTitle = (chosen: readonly PubPart[]): boolean => !!chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim()))?.titlePage;
 
 /** One file's text. `title` null: the Doc is one loose page, whose words are the whole document, so nothing is put above them. For html this is the fragment (wrapHtml makes the page).
@@ -177,7 +179,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   for (const p of chosen) {
     if (p.pictured && format !== 'html') continue;
     const laid = layNotes(p, format, counters, first);
-    const body = laid.body.replace(/\s+$/, '');
+    const body = trimTail(laid.body);
     ends.push(...laid.end);
     const name = p.name.trim();
     if (!body && !name && laid.foot.length === 0) continue;
@@ -190,7 +192,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
     blocks.push(head(attach.label, base));
     for (const a of attach.items) {
       blocks.push(head(a.title, base + 1));
-      const w = (format === 'md' ? a.md : format === 'html' ? a.html : a.txt).replace(/\s+$/, '');
+      const w = trimTail(format === 'md' ? a.md : format === 'html' ? a.html : a.txt);
       if (w) blocks.push(w);
     }
   }

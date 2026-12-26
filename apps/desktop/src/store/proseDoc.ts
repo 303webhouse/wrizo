@@ -1,5 +1,5 @@
 import { listNumbers, readEscapes, readLead, readMarks, closeMark, type MarkRun, type NumberKind } from './markRuns';
-import { chosenParts, coveredTitle, type PubAsset, type PubAttach, type PubNote, type PubPart, type PubPlan } from '../reorg/publishingText';
+import { chosenParts, coveredTitle, trimTail, type PubAsset, type PubAttach, type PubNote, type PubPart, type PubPlan } from '../reorg/publishingText';
 import { faceForSlug } from './fontRoster';
 import type { OutFigure } from './figureOut';
 
@@ -68,6 +68,8 @@ export interface Block {
   /** a Newspaper's words under its head, in two columns (store/storyDocs.ts), and the rule under its masthead or its date line */
   cols?: 2;
   rule?: 'double' | 'single';
+  /** no room after it: a Title Page's lines stand where she put them */
+  close?: true;
   /** a Plan row: set tight, as a list is */
   list?: boolean;
   align?: 'center' | 'right';
@@ -189,7 +191,7 @@ function laidFigure(f: OutFigure, face: Face, labels: ReadonlyMap<string, Cite>)
 }
 
 // the page's text block by block, as the web export reads it (reorg/publishingHtml.ts): a blank line ends a paragraph, lines of one look are one paragraph
-function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figures: readonly OutFigure[] = [], how: { poem?: boolean; numbers?: readonly (number | null)[] } = {}): Block[] {
+function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figures: readonly OutFigure[] = [], how: { poem?: boolean; numbers?: readonly (number | null)[]; /** her Title Page: her lines are places on a sheet */ sheet?: boolean } = {}): Block[] {
   const blocks: Array<{ key: string; block: Block; rests: string[]; nums: (number | null)[]; apart: boolean }> = [];
   let gap = true;
   const all = text.split('\n');
@@ -202,7 +204,8 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
     if (figure) { blocks.push({ key: 'figure', block: { lines: [], figure: laidFigure(figure, face, labels) }, rests: [], nums: [], apart: true }); gap = true; continue; }
     const lead = readLead(line, { lists: true });
     const rest = line.slice(lead.length).replace(/\r$/, '');
-    if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
+    // (on a Title Page a blank line is one of her lines: without it the title would not stand where she put it)
+    if (!how.sheet && !rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
     const mine = counted[at] ?? null;
     if (mine && !(at > 0 && counted[at - 1])) run += 1;
     let tabs = 0, indent = 0, level = 0, bullet: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0, quote = false, align: 'center' | 'right' | undefined;
@@ -228,6 +231,7 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
   return blocks.map((b, i) => {
     const out: Block = { ...b.block, lines: b.rests.map((r) => inline(r, b.block.heading ? { font: face.font } : face, labels)) };
     if (nums && !b.block.figure) out.verse = b.nums;
+    if (how.sheet && !b.block.figure) out.close = true;
     // A STANZA IS NOT BROKEN ACROSS TWO PAGES unless it is longer than one: its blocks keep their lines together, and each keeps with the next of the same stanza
     if (how.poem && !b.block.figure && !b.block.heading) { const next = blocks[i + 1]; out.lead = next && !next.apart && !next.block.figure ? 'next' : 'self'; }
     return out;
@@ -317,7 +321,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     // her Contents: a row a Section, the face of the page it stands on, its page set where the file knows it
     const words: Block[] = p.toc
       ? p.toc.map((r, k) => ({ lines: [[seg(r.name, face)]], toc: { id: r.id, level: r.level, ...(starts?.has(r.id) ? { page: starts.get(r.id) } : {}), ...(k === p.toc!.length - 1 ? { last: true } : {}) } }))
-      : p.plain ? literal(p.txt, face) : prose((p.src ?? p.md).replace(/\s+$/, ''), face, n.labels, p.figures, { poem: !!p.poem, numbers: p.verse });
+      : p.plain ? literal(p.txt, face) : prose(trimTail(p.src ?? p.md), face, n.labels, p.figures, { poem: !!p.poem, numbers: p.verse, sheet: !!p.titlePage });
     if (p.hang) for (const w of words) if (!(w.heading || w.figure || w.quote || w.bullet || w.num || w.list)) w.hang = true;
     let foot: Block[];
     if (real) {
@@ -361,7 +365,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     body.push(head(attach.label, base));
     for (const a of attach.items as DocxAsset[]) {
       body.push(head(a.title, base + 1));
-      body.push(...(a.plain ? literal(a.txt, {}) : prose((a.src ?? a.md).replace(/\s+$/, ''), {}, new Map(), a.figures)));
+      body.push(...(a.plain ? literal(a.txt, {}) : prose(trimTail(a.src ?? a.md), {}, new Map(), a.figures)));
     }
   }
   if (ended && !real && body.length > tail) body[tail] = { ...body[tail]!, fresh: true };   // (the writers of real notes set this themselves: their endnotes are not in `body`)

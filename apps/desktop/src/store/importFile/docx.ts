@@ -211,6 +211,8 @@ interface Ctx {
   /** the hex of what the last mark's Section did not print (store/proseDocx.ts) */
   said: string;
   saidTitle: string;
+  /** inside her Title Page, as the app's own file says: its blank lines are lines of it */
+  sheet: boolean;
   sections: Element[];
   breakNext: boolean;
   join: Para | null;
@@ -323,6 +325,7 @@ function mark(el: Element, ctx: Ctx): void {
   if (m[7]) { ctx.saidTitle += m[7]; return; }
   if (m[8]) { ctx.said += m[8]; return; }
   if (m[1].startsWith('Fig')) { ctx.figure = { above: Number(m[5]), below: Number(m[6]) }; return; }
+  if (m[1].startsWith('Cover')) ctx.sheet = true; else if (m[1].startsWith('Name') || m[1].startsWith('Start')) ctx.sheet = false;
   ctx.said = ''; ctx.saidTitle = '';   // they follow their own mark
   ctx.marks.push(m[1] === 'Title' ? { at: 'title', level: 0 } : m[1] === 'Keep' ? { at: 'keep', level: 0 } : m[1].startsWith('Name') ? { at: 'name', level: Number(m[2]) } : m[1].startsWith('Cover') ? { at: 'start', level: Number(m[4]), cover: true } : { at: 'start', level: Number(m[3]) });
 }
@@ -386,10 +389,10 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
 
   // the app's mark names where a Section begins: it goes to the first thing this paragraph makes
   const flush = (runs: Run[]): void => {
-    let words = trimStart(runs);
-    if (!hasWords(words)) return;
+    let words = ctx.sheet ? runs : trimStart(runs);
+    if (!ctx.sheet && !hasWords(words)) return;
     let it = item;
-    if (typedHere) {
+    if (typedHere && words.length) {
       const first = words[0], m = first.note === undefined ? TYPED.exec(words.slice(0, 3).map((r) => r.t).join('')) : null;
       if (m) {
         let cut = m[0].length;
@@ -533,7 +536,7 @@ export async function readDocx(bytes: Uint8Array, opts: { parse?: ParseXml; prog
     got.set(id, out);
     return out;
   };
-  const fresh = (): Ctx => ({ style, numbers, behind, tracked: false, fields: [], hidden: false, media, marks: [], said: '', saidTitle: '', sections: [], breakNext: false, join: null, typed: { styles: [], list: 0 } });
+  const fresh = (): Ctx => ({ style, numbers, behind, tracked: false, fields: [], hidden: false, media, marks: [], said: '', saidTitle: '', sheet: false, sections: [], breakNext: false, join: null, typed: { styles: [], list: 0 } });
 
   const notes = new Map<string, Note>();
   for (const kind of ['footnote', 'endnote'] as const) {

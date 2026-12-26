@@ -54,8 +54,8 @@ export function fillsOf(texts: readonly string[], at: number, breaks: readonly n
   return out;
 }
 
-/** Whether the file takes this Section at all: words, or a name of its own, or her Map's picture. */
-export const holds = (p: DocPart, text: string): boolean => !!p.map || !!p.tree || text.trim() !== '' || (!p.bare && p.name !== '');
+/** Whether the file takes this Section at all: words, or a name of its own, her Map's picture, or her Title Page (empty, it is still its page). */
+export const holds = (p: DocPart, text: string): boolean => !!p.map || !!p.tree || !!p.titlePage || text.trim() !== '' || (!p.bare && p.name !== '');
 // her Map's picture as the file sets it (store/figureOut.ts, store/proseDocx.ts): across her words' width; turned, the whole page
 const pictureH = (setup: PageSetup, turned: boolean, H: number): number => {
   const wide = 8.5 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;

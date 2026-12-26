@@ -8,6 +8,8 @@
 //   CV6  the count: the same new pages, no line kept for a name that is not printed; endnotes do not stand on the list's page
 //   CV7  with no Title Page the file's title still leads, and a list of sources as the only Section makes no blank page
 //   CV8  her endnotes do not stand on the list's page
+//   CV9  her Title Page's blank lines are kept: the title stands as far down its page as she put it, in both writers, and comes back so
+//   CV10 a Title Page with nothing on it yet keeps its page (her Contents and the count give it one), with the file's title on it
 // Run: node scripts/harness/export-cover-dec25.mjs  (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,6 +40,8 @@ try {
         "export { paginate } from './store/pageBreaks';",
         "export * as notes from './store/pageNotes';",
         "export { docRun } from './store/pageMeasure';",
+        "export { layoutText } from './store/titleTemplates';",
+        "export { holds } from './components/usePageBreaks';",
       ].join('\n'),
       resolveDir: SRC, loader: 'ts',
     },
@@ -140,6 +144,39 @@ try {
   const long = await roundTrip(LONG);
   ok('CV5d a long name of her own, with letters past ASCII, comes back whole', long.entries[0]?.pageSettings?.name === LONG && long.entries[0]?.pageSettings?.template === 'title', long.entries[0]?.pageSettings);
 
+  // CV9: her blank lines are where a Title Page puts things (store/titleTemplates.ts): the title some lines down, the name near the foot
+  const linesOf = (xml) => (xml.match(/<w:p>.*?<\/w:p>|<w:p\s.*?<\/w:p>|<w:p\/>/gs) ?? []).flatMap((para) => para.split(/<w:br\/>/).map((x) => x.replace(/<[^>]+>/g, '')));
+  const sheet = async (layout, fields) => {
+    const made = make([{ name: 'Title Page', text: S.layoutText(layout, fields), template: 'title' }, { name: 'Why Keepers Stayed', text: BODY }]);
+    const it = S.readPublication(made.ids[0]);
+    const word = S.proseDocx(it.title, it.parts, null);
+    const printed = await S.publicationPrint(it, null);
+    const read = await S.readDocx(new Uint8Array(word), { parse: parseXml });
+    const into = S.createBinder('Where it comes back');
+    const got = await S.makeFile(S.planImport(read, 'some-other-name.docx'), into.id, 'manuscript', async () => {});
+    return { lines: linesOf(xmlOf(word)), first: printed?.pages?.[0]?.runs ?? [], back: (S.getJournalEntry(got.entryIds[0])?.text ?? '').split('\n') };
+  };
+  const PITCH = 19.2, TOP_Y = 711;   // a new page's line spacing (1.6), and the first line of a one-inch margin
+  const yOf = (runs, words) => runs.find((r) => r.text.includes(words))?.y;
+  const lineOf = (lines, words) => lines.findIndex((l) => l.includes(words));
+  const apa = await sheet('apa-student', { title: 'Keeping the Light', author: 'Ada Student', affiliation: 'Harbor College', date: 'December 25, 2026' });
+  ok('CV9 Word: an APA title stands three lines down, as her page has it', lineOf(apa.lines, 'Keeping the Light') === 3 && lineOf(apa.lines, 'Ada Student') === 5, apa.lines.slice(0, 9));
+  ok('CV9b PDF: the same', Math.abs(yOf(apa.first, 'Keeping the Light') - (TOP_Y - 3 * PITCH)) < 1 && Math.abs(yOf(apa.first, 'Ada Student') - (TOP_Y - 5 * PITCH)) < 1, apa.first.map((r) => `${Math.round(r.y)} ${r.text}`));
+  const chicago = await sheet('chicago', { title: 'Keeping the Light', name: 'Ada Student', course: 'HIST 210' });
+  ok('CV9c Chicago: the title seven lines down and the name seven blank lines under it, in Word and in the PDF', lineOf(chicago.lines, 'Keeping the Light') === 7 && lineOf(chicago.lines, 'Ada Student') === 16 && Math.abs(yOf(chicago.first, 'Ada Student') - (TOP_Y - 16 * PITCH)) < 1, { lines: chicago.lines.slice(0, 20), pdf: chicago.first.map((r) => `${Math.round(r.y)} ${r.text}`) });
+  ok('CV9d and her Word file gives the lines back where they were', lineOf(apa.back, 'Keeping the Light') === 3 && lineOf(chicago.back, 'Keeping the Light') === 7 && lineOf(chicago.back, 'Ada Student') === 16, { apa: apa.back, chicago: chicago.back });
+  // CV10: a Title Page she has not filled yet is still the first page of her Doc (a new Poetry Collection, say)
+  const bare = make([{ name: 'Title Page', text: '', template: 'title' }, { name: 'Why Keepers Stayed', text: BODY }]);
+  const barePub = S.readPublication(bare.ids[0]);
+  const barePages = await pagesOf(barePub);
+  const bareParas = parasOf(xmlOf(S.proseDocx(barePub.title, barePub.parts, null)));
+  ok('CV10 PDF: an empty Title Page keeps page 1, with the file\'s title on it and no name', barePages.length === 2 && barePages[0] === 'Keeping the Light' && barePages[1].includes('Why Keepers Stayed'), barePages);
+  ok('CV10b Word: the same: one page break, before the Section after it', JSON.stringify(bareParas.filter((p) => p.breaks).map((p) => p.text.trim())) === JSON.stringify(['Why Keepers Stayed']) && heads(bareParas, 'Title Page').length === 0 && heads(bareParas, 'Keeping the Light').length === 1, bareParas.map((p) => `${p.breaks ? '/' : ''}${p.text}`));
+  const bareRun = S.docRun(bare.ids[0]), bareTexts = bareRun.parts.map((p) => p.text);
+  const bareFrames = S.framesOf(bareRun.title, bareRun.parts, bareTexts);
+  ok('CV10c the count: it is a page', S.holds(bareRun.parts[0], '') && JSON.stringify(bareFrames.map((f) => f.newPage)) === JSON.stringify([false, true]), { holds: S.holds(bareRun.parts[0], ''), newPage: bareFrames.map((f) => f.newPage) });
+  const bareBack = await (async () => { const read = await S.readDocx(new Uint8Array(S.proseDocx(barePub.title, barePub.parts, null)), { parse: parseXml }); const into = S.createBinder('Where it comes back'); const got = await S.makeFile(S.planImport(read, 'some-other-name.docx'), into.id, 'manuscript', async () => {}); return got.entryIds.map((id) => S.getJournalEntry(id)); })();
+  ok('CV10d and it comes back: an empty Title Page, then the Section', JSON.stringify(bareBack.map((e) => [e.pageSettings?.name, e.pageSettings?.template ?? null, e.text])) === JSON.stringify([['Title Page', 'title', ''], ['Why Keepers Stayed', null, BODY]]), bareBack.map((e) => [e.pageSettings?.name, e.pageSettings?.template ?? null, e.text.slice(0, 40)]));
   const run = S.docRun(ids[0]);
   const texts = run.parts.map((p) => p.text);
   const frames = S.framesOf(run.title, run.parts, texts);
