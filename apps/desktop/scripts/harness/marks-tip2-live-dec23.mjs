@@ -12,6 +12,7 @@
 // Run: harness.yml files=marks-tip2-live-dec23.mjs (Actions or the box).
 import { withHarness } from '../runtime-verify.mjs';
 import { presser } from './visual-ink/press.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -44,8 +45,10 @@ try { await withHarness(async (app) => {
     await wait('!!window.wrizoThemePrefs', 15000);
     await ev("window.wrizoThemePrefs.set({ page: 'light' }); true");
     await sleep(900);
-    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    if ((await ev("[...document.querySelectorAll('[role=\"tab\"][id^=\"wz-tutor-tab-\"]')].map((e) => e.id.replace('wz-tutor-tab-', ''))")).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
+    // (menus of Dec 25: the lenses, the counts and Analyze stand under Checks at the menu's foot, her Facts and notes under What the AI Keeps; the menu opens at its tab)
+    //> if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    //> if ((await ev("[...document.querySelectorAll('[role=\"tab\"][id^=\"wz-tutor-tab-\"]')].map((e) => e.id.replace('wz-tutor-tab-', ''))")).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
+    await menuAt(app, 'right', 'tutor'); await sleep(400);
     await sleep(500);
   };
   const select = (a, b) => ev(`(() => { const ed = document.querySelector('${ED}'); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n, pos = 0, sn, so, en, eo; while ((n = w.nextNode())) { const len = n.nodeValue.length; if (sn === undefined && ${a} <= pos + len) { sn = n; so = ${a} - pos; } if (${b} <= pos + len) { en = n; eo = ${b} - pos; break; } pos += len; } ed.focus({ preventScroll: true }); const r = document.createRange(); r.setStart(sn, so); r.setEnd(en, eo); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return String(s); })()`);
@@ -60,7 +63,8 @@ try { await withHarness(async (app) => {
   // chrome dissolves while she writes (in the box too) and wakes on a real move of the mouse (useChromeDissolve: 12 px inside 400 ms); the presser's 1 px approach is not one
   const wake = async () => { for (const [x, y] of [[640, 300], [700, 320], [760, 340], [820, 360]]) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: 0 }); await sleep(40); } await sleep(1000); };
   // her keys on the page (Ctrl Z, Backspace) are "the writer resumed writing" and the Back menu vanishes by its own law (Tutor.tsx): a check that needs the list opens it again, as she would, with the grip
-  const menu = async () => { if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip', 800); await wake(); } };
+  //> const menu = async () => { if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip', 800); await wake(); } };
+  const menu = async () => { if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await menuAt(app, 'right', 'tutor'); await wake(); } };
   const typeInBox = async (s) => { await ev("document.querySelector('[data-mark-words]')?.focus(); true"); await app.typeKeys(s); await sleep(500); };
 
   await open(ID);
@@ -165,7 +169,7 @@ try { await withHarness(async (app) => {
     if (!c || !h) return null;
     const cw = c.querySelector('.wz-marks-comment-words'), cq = c.querySelector('.wz-marks-said .wz-marks-words'), hw = h.querySelector('.wz-marks-words'), n = c.querySelector('.wz-marks-num'), sw = h.querySelector('.wz-marks-swatch'), go = c.querySelector('.wz-marks-go');
     const r = (el) => el.getBoundingClientRect(), f = (el) => getComputedStyle(el);
-    return { cwLeft: r(cw).left, hwLeft: r(hw).left, numW: r(n).width, swW: r(sw).width, numMid: r(n).top + r(n).height / 2, cwMid: r(cw).top + r(cw).height / 2,
+    return { cwLeft: r(cw).left, hwLeft: r(hw).left, numW: r(n).width, swW: r(sw).width, numMid: r(n).top + r(n).height / 2, cwMid: r(cw).top + r(cw).height / 2, cqMid: r(cq).top + r(cq).height / 2,
       face: f(cw).fontFamily, qface: f(cq).fontFamily, uiface: f(go).fontFamily, cSize: parseFloat(f(cw).fontSize), qSize: parseFloat(f(cq).fontSize), hSize: parseFloat(f(hw).fontSize), binOpacity: f(c.querySelector('.wz-marks-bin')).opacity, row: { left: r(c).left, top: r(c).top } };
   })()`);
   await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 700, y: 650, buttons: 0 }); await sleep(500);
@@ -173,13 +177,18 @@ try { await withHarness(async (app) => {
   const binOff = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
   if (q10) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 20, y: q10.row.top + 10, buttons: 0 }); await sleep(120); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 40, y: q10.row.top + 12, buttons: 0 }); await sleep(500); }
   const binOn = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
-  ok('Q10 (points 1 to 5) one column: a highlight\'s words and a Comment\'s start on one edge, the swatch and the number are one width; the number stands at her first line; her words are in the reading face, the Comment 2 over and the marked words quiet at the row\'s size; the x is off until the pointer is on the row where the machine can hover, and always there where it cannot',
-    !!q10 && Math.abs(q10.cwLeft - q10.hwLeft) < 0.75 && Math.abs(q10.numW - q10.swW) < 0.5 && Math.abs(q10.numMid - q10.cwMid) < 4 && q10.face === q10.qface && q10.face !== q10.uiface && Math.abs(q10.cSize - q10.qSize - 2) < 0.1 && Math.abs(q10.qSize - q10.hSize) < 0.1 && (canHover ? Number(binOff) === 0 && Number(binOn) === 1 : Number(binOff) === 1 && Number(binOn) === 1), J({ canHover, q10, binOff, binOn }));
+  // PARKED (menus piece D, Fable, Dec 25: in On This Page a row reads the marked words first, then the Comment, in the menu's own face). As it stood:
+  //> ok('Q10 (points 1 to 5) one column: a highlight\'s words and a Comment\'s start on one edge, the swatch and the number are one width; the number stands at her first line; her words are in the reading face, the Comment 2 over and the marked words quiet at the row\'s size; the x is off until the pointer is on the row where the machine can hover, and always there where it cannot',
+  //> !!q10 && Math.abs(q10.cwLeft - q10.hwLeft) < 0.75 && Math.abs(q10.numW - q10.swW) < 0.5 && Math.abs(q10.numMid - q10.cwMid) < 4 && q10.face === q10.qface && q10.face !== q10.uiface && Math.abs(q10.cSize - q10.qSize - 2) < 0.1 && Math.abs(q10.qSize - q10.hSize) < 0.1 && (canHover ? Number(binOff) === 0 && Number(binOn) === 1 : Number(binOff) === 1 && Number(binOn) === 1), J({ canHover, q10, binOff, binOn }));
+  ok('Q10 [successor] (points 1 to 5) one column: a highlight\'s words and a Comment\'s start on one edge, the swatch and the number are one width; the number stands at the row\'s first line, the marked words, with the Comment 2 over them under it; the x is off until the pointer is on the row where the machine can hover, and always there where it cannot',
+    !!q10 && Math.abs(q10.cwLeft - q10.hwLeft) < 0.75 && Math.abs(q10.numW - q10.swW) < 0.5 && Math.abs(q10.numMid - q10.cqMid) < 6 && q10.cqMid < q10.cwMid && Math.abs(q10.cSize - q10.qSize - 2) < 0.1 && Math.abs(q10.qSize - q10.hSize) < 0.1 && (canHover ? Number(binOff) === 0 && Number(binOn) === 1 : Number(binOff) === 1 && Number(binOn) === 1), J({ canHover, q10, binOff, binOn }));
   await selectWords('folded in his pocket'); await sleep(200);
   const nowNum = await numbers();
   if (nowNum.length) await press(`[data-mark-number="${nowNum[0].id}"]`, 700);
-  const lit10 = await ev(`(() => { const li = document.querySelector('[data-mark-row][data-open="true"]'); const b = document.querySelector('[data-mark-box]'); const w = document.querySelector('[data-mark-words]'); if (!li || !b || !w) return null; const g = getComputedStyle(li.querySelector('.wz-marks-go')), bs = getComputedStyle(b), ws = getComputedStyle(w); return { shadow: g.boxShadow, bg: g.backgroundColor, boxBorder: bs.borderTopWidth, boxShadow: bs.boxShadow, wordsBg: ws.backgroundColor, boxBg: bs.backgroundColor, face: ws.fontFamily }; })()`);
-  ok('Q10 (points 6 and 7) the open Comment\'s row is lit in the list (a fill and a line at its left); the box has no line of its own, a soft shadow, and her words stand in a field with its own fill, in the reading face', !!lit10 && /inset/.test(lit10.shadow) && !/rgba\(0, 0, 0, 0\)/.test(lit10.bg) && lit10.boxBorder === '0px' && lit10.boxShadow !== 'none' && lit10.wordsBg !== lit10.boxBg && lit10.face === q10?.face, J({ lit10, face: q10?.face }));
+  const lit10 = await ev(`(() => { const li = document.querySelector('[data-mark-row][data-open="true"]'); const b = document.querySelector('[data-mark-box]'); const w = document.querySelector('[data-mark-words]'); if (!li || !b || !w) return null; const g = getComputedStyle(li.querySelector('.wz-marks-go')), bs = getComputedStyle(b), ws = getComputedStyle(w); return { shadow: g.boxShadow, bg: g.backgroundColor, boxBorder: bs.borderTopWidth, boxShadow: bs.boxShadow, wordsBg: ws.backgroundColor, boxBg: bs.backgroundColor, face: ws.fontFamily, page: getComputedStyle(document.querySelector('.forward-only-editor')).fontFamily }; })()`);
+  // PARKED (the same: the list's face is the menu's now; the box keeps the Page's reading face). As it stood:
+  //> ok('Q10 (points 6 and 7) the open Comment\'s row is lit in the list (a fill and a line at its left); the box has no line of its own, a soft shadow, and her words stand in a field with its own fill, in the reading face', !!lit10 && /inset/.test(lit10.shadow) && !/rgba\(0, 0, 0, 0\)/.test(lit10.bg) && lit10.boxBorder === '0px' && lit10.boxShadow !== 'none' && lit10.wordsBg !== lit10.boxBg && lit10.face === q10?.face, J({ lit10, face: q10?.face }));
+  ok('Q10 [successor] (points 6 and 7) the open Comment\'s row is lit in the list (a fill and a line at its left); the box has no line of its own, a soft shadow, and her words stand in a field with its own fill, in the reading face', !!lit10 && /inset/.test(lit10.shadow) && !/rgba\(0, 0, 0, 0\)/.test(lit10.bg) && lit10.boxBorder === '0px' && lit10.boxShadow !== 'none' && lit10.wordsBg !== lit10.boxBg && lit10.face === lit10.page, J({ lit10, face: q10?.face }));
   await ev("document.querySelector('[data-mark-box-close]')?.click(); true"); await sleep(400);
 
   // Q8: more Comments on a line than the margin holds

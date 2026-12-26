@@ -158,6 +158,9 @@ export function ExportCard({ kind, n, ext, on, described, name, line, quick, onP
 /** One laid page as the PDF holds it: each run at its own place on its sheet (612 x 792, or its own paper's box). `print`: the same page for the printer (reorg/printPages.tsx), plain white under no room's colours. */
 export function PdfSheet({ page, print }: { page: PdfPage; print?: boolean }) {
   const box = page.box ?? { w: 612, h: 792 };
+  // (a file set in Times draws here in the Tinos it was measured with, wherever her computer has no Times of its own)
+  const times = !!page.family?.includes('Tinos');
+  useEffect(() => { if (times) void ensureFaceLoaded('Times New Roman'); }, [times]);
   return (
     <svg className={print ? 'wz-print-sheet' : 'wz-export-sheet'} data-export-sheet={print ? undefined : 'pdf'} data-print-sheet={print ? '' : undefined} viewBox={`0 0 ${box.w} ${box.h}`} role="img" aria-hidden="true" style={page.box && !print ? { aspectRatio: `${box.w} / ${box.h}` } : undefined}>
       <rect width={box.w} height={box.h} fill={print ? '#fff' : '#fbfbf8'} />

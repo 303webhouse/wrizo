@@ -41,6 +41,8 @@ export interface PubPart {
   builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
   /** no heading is printed over it (her Map: the picture has its own title, as on her Page), so where its words are none, as in Markdown and plain text, nothing of it is written */
   bare?: boolean;
+  /** a preset's working name (reorg/sectionAsks.ts herNames): out of the file until she picks where the names stand */
+  unsaid?: true;
   /** it is a Title Page, in whatever layout: it says its own title (coveredTitle), and a manuscript sets its own (reorg/submissionOut.ts) */
   titlePage?: true;
   /** the paper guide its Doc is under: Word and the PDF set it that way (paperGuide) */
@@ -49,6 +51,8 @@ export interface PubPart {
   blockHead?: true;
   /** APA's abstract: on a page of its own, its first line not indented */
   abstract?: true;
+  /** a page of a book, laid as a book lays it (reorg/docKinds.ts bookPageOf; a story's alone) */
+  matter?: BookPage;
   /** its words are a picture alone, under its name (her Family Tree): where words alone go, as in Markdown and plain text, nothing of it is written, its name either */
   pictured?: boolean;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
@@ -70,6 +74,8 @@ export interface PubPart {
   picked?: { face?: true; size?: true; lineSpacing?: true; ownPage?: true };
   /** how she picked her breaks between scenes to be printed; absent: as she typed them, centred (store/markRuns.ts isBreakLine) */
   breaks?: SceneAs;
+  /** how she picked her chapter openings, on a Section whose first paragraph may open so (reorg/docFormat.ts) */
+  opening?: 'drop' | 'small';
   /** its `face` is an in-world document's dress (store/storyDocs.ts), not one she chose: the PDF keeps its own */
   dress?: true;
 }
@@ -129,7 +135,7 @@ export function layNotes(p: PubPart, format: PubFormat, counters: { fn: number; 
 
 /** The web page for a fragment: whole (doctype, charset, title), one plain readable style, nothing from the app. */
 export function wrapHtml(title: string, body: string): string {
-  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>body{max-width:40em;margin:2.5em auto;padding:0 1.25em;font:1.1rem/1.65 Georgia,'Times New Roman',serif;color:#1b1d1f;background:#fff}h1,h2,h3,h4{line-height:1.25}p{margin:0 0 1em}</style>\n</head>\n<body>\n${body}</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>body{max-width:40em;margin:2.5em auto;padding:0 1.25em;font:1.1rem/1.65 Georgia,'Times New Roman',serif;color:#1b1d1f;background:#fff}h1,h2,h3,h4{line-height:1.25}p{margin:0 0 1em}${body.includes('<p class="wz-drop"') ? DROP_CSS : ''}</style>\n</head>\n<body>\n${body}</body>\n</html>\n`;
 }
 
 /** The Parts chosen, in the Doc's own order (`ids` null = every Part). The order of `ids` never matters. */
@@ -150,7 +156,7 @@ function withLists(picked: PubPart[]): PubPart[] {
   return made.flatMap((p, i) => {
     if (!p.contents) return [p];
     // (a Map with no land to draw puts nothing in the file, so it is not listed)
-    const toc = made.slice(i + 1).filter((x) => x.name.trim() && !(x.bare && !x.html.trim())).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...(x.bare || x.pictured ? { bare: true } : {}) }));
+    const toc = made.slice(i + 1).filter((x) => x.name.trim() && !(x.bare && !x.html.trim()) && (!x.matter || x.matter === 'about')).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...((x.bare && x.matter !== 'about') || x.pictured ? { bare: true } : {}) }));
     return toc.length ? [{ ...p, toc, ...contentsWords(toc) }] : [];
   });
 }
@@ -192,8 +198,78 @@ export const paperGuide = (chosen: readonly PubPart[]): PaperGuide | null => {
 };
 export const coveredTitle = (chosen: readonly PubPart[]): boolean => !!chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim()))?.titlePage;
 
+// HER CHAPTER OPENINGS (Fable, Dec 26; L124): the first paragraph after a name that begins a page, as a Drop Cap or Small Capitals. What goes into each, read once for every writer
+/** A drop cap is the letter her paragraph opens with, any quotation mark before it going down with it; null where it opens with anything else. */
+export const capOf = (text: string): string | null => /^["'“”‘’«»‹›„‚]*[\p{L}\p{N}]/u.exec(text)?.[0] ?? null;
+/** Small capitals run to the first comma or six words: how many characters of her paragraph that is. */
+export const openingWords = (text: string): number => /^\s*(?:\S+\s+){0,5}\S*/.exec(text.slice(0, /,(?=\s|$|["'”’»›])/.exec(text)?.index ?? text.length))![0].length;
+const UNSEEN = /[\u{F0000}-\u{FFFFD}]/u;   // her Index's marks, as the Word and PDF writers carry them among her letters
+const read = (text: string): string => text.replace(new RegExp(UNSEEN, 'gu'), '');
+/** Her paragraph's stretches with the drop cap taken off their head (white space before it goes with it), and the stretch its letter came from; null where it opens with no letter a writer may take. */
+export function splitCap<T extends { text: string; note?: unknown; change?: unknown }>(segs: readonly T[]): { cap: string; like: T; rest: T[] } | null {
+  const cap = capOf(segs.map((s) => (s.note ? '\0' : read(s.text))).join('').replace(/^\s+/, ''));
+  if (!cap) return null;
+  let left = cap, like: T | undefined;
+  const rest: T[] = [];
+  for (const s of segs) {
+    if (!left) { rest.push(s); continue; }
+    if (s.note || s.change) return null;
+    let kept = '', at = 0;
+    for (const c of s.text) {
+      if (!left) break;
+      at += c.length;
+      if (UNSEEN.test(c)) kept += c;
+      else if (left.startsWith(c)) { left = left.slice(c.length); like = s; }
+    }
+    const after = kept + s.text.slice(at);
+    if (after) rest.push({ ...s, text: after });
+  }
+  return like ? { cap, like, rest } : null;
+}
+/** Her paragraph's stretches with its first words marked for small capitals (openingWords). */
+export function smallFirst<T extends { text: string; note?: unknown }>(segs: readonly T[]): Array<T & { smallCaps?: true }> {
+  let left = openingWords(segs.map((s) => (s.note ? '' : read(s.text))).join(''));
+  return segs.flatMap((s): Array<T & { smallCaps?: true }> => {
+    if (left <= 0 || s.note) return [s];
+    let at = 0;
+    for (const c of s.text) { if (left <= 0) break; at += c.length; if (!UNSEEN.test(c)) left -= c.length; }
+    const head = { ...s, text: s.text.slice(0, at), smallCaps: true as const };
+    return at < s.text.length ? [head, { ...s, text: s.text.slice(at) }] : [head];
+  });
+}
+/** Under about three lines of `line` characters: no drop cap where a writer cannot measure its own lines. */
+export const shortForCap = (text: string, line: number): boolean => text.length < line * 2.2;
+
+/** A drop cap where a reader's software can draw one, three lines deep; where it cannot, a large first letter the lines go round. A device that does neither shows her letter as it is. */
+export const DROP_CSS = 'p.wz-drop{text-indent:0}p.wz-drop::first-letter{float:left;font-size:4.2em;line-height:.85;margin:0 .08em 0 0}@supports (initial-letter:3) or (-webkit-initial-letter:3){p.wz-drop::first-letter{float:none;font-size:inherit;line-height:inherit;margin:0 .12em 0 0;-webkit-initial-letter:3;initial-letter:3}}';
+/** Her chapter opening in a web page or an e-book (`body`: one Section's paragraphs): on the first paragraph, where it is a plain one of hers, a drop cap or its first words in small capitals. */
+export function openingHtml(body: string, as: 'drop' | 'small'): string {
+  const at = /^(?:\s*<p(?: [^>]*)?>(?:\s|<br\s*\/?>|&nbsp;)*<\/p>)*\s*/.exec(body)![0].length;
+  const first = /^<p(?: style="([^"]*)")?>([\s\S]*?)<\/p>/.exec(body.slice(at));
+  if (!first || /text-align:\s*(?:center|right)|margin-left/.test(first[1] ?? '') || /^\s*<(?:sup|img|a )/.test(first[2]!)) return body;
+  const inner = first[2]!;
+  // her words as they are read: tags and note numbers out, the few entities back to their characters
+  const said = inner.replace(/<sup[\s\S]*?<\/sup>|<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/^\s+/, '');
+  if (as === 'drop' && (!capOf(said) || (inner.split(/<br\s*\/?>/).length < 3 && shortForCap(said, 80)))) return body;
+  const style = (first[1] ?? '').replace(/text-indent:[^;]*;?/g, '').replace(/;$/, '');
+  let made = inner;
+  if (as === 'small') {
+    let left = openingWords(said), started = false;
+    made = inner.replace(/<sup[\s\S]*?<\/sup>|<[^>]*>|&[#\w]+;|[^<&]+/g, (bit) => {
+      if (left <= 0 || bit.startsWith('<')) return bit;
+      const space = started ? '' : /^\s*/.exec(bit)![0];
+      const words = bit.startsWith('&') ? bit : bit.slice(space.length, space.length + left);
+      if (!words) return bit;
+      started = true;
+      left -= bit.startsWith('&') ? 1 : words.length;
+      return `${space}<span style="font-variant:small-caps">${words}</span>${bit.startsWith('&') ? '' : bit.slice(space.length + words.length)}`;
+    });
+  }
+  return `${body.slice(0, at)}<p${as === 'drop' ? ' class="wz-drop"' : ''}${style ? ` style="${style}"` : ''}>${made}</p>${body.slice(at + first[0].length)}`;
+}
+
 // HER PICKS WHERE WORDS GO AS MARKUP: the Web Page and the e-book (Fable, Dec 25, 10:16 pm; reorg/docFormat.ts). Only what she picked in the window: a Page's own face and size never go there.
-type Picking = PubPart & { face?: string; size?: number; page?: { lineSpacing?: number }; ownPage?: true; poem?: true; plain?: boolean };
+type Picking = PubPart & { face?: string; size?: number; page?: { lineSpacing?: number }; ownPage?: true; poem?: true; plain?: boolean; fresh?: boolean; endsPage?: boolean };
 export interface WebPicks { face?: string; size?: number; lineSpacing?: number; justify?: boolean; firstLine?: boolean; nameAt?: 'left' | 'center'; nameSize?: number; nameCaps?: true; ownPage?: true; breaks?: SceneAs }
 export function webPicks(chosen: readonly PubPart[]): WebPicks | null {
   const out: WebPicks = {};
@@ -274,7 +350,8 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   const base = title === null ? 1 : 2;
   const head = (name: string, level: number): string => (format === 'md' ? `${'#'.repeat(level)} ${name}` : format === 'html' ? `<h${level}>${esc(name)}</h${level}>` : name);
   const picks = format === 'html' ? webPicks(chosen) : null;
-  let begun = false;
+  let begun = false, ended = false, headed = false;   // headed: a page began with a name and no words under it (a Page's name in a Project): the next name begins that page too
+  const planned = !!plan && plan.rows.length > 0;
   if (title !== null && !coveredTitle(chosen)) blocks.push(picks?.nameAt === 'center' ? head(title, 1).replace('>', () => ' style="text-align:center">') : head(title, 1));   // (over centred names the title is centred too)
   if (plan && plan.rows.length > 0) blocks.push(head(plan.label, base), planBlock(plan, format));
   const counters = { fn: 0, en: 0 };
@@ -284,10 +361,16 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
     if (p.pictured && format !== 'html') continue;
     const laid = layNotes(p, format, counters, first);
     const body = trimTail(laid.body);
-    const shown = picks && body ? webParas(p, body, picks) : body;   // her paragraphs as she picked them
+    let shown = picks && body ? webParas(p, body, picks) : body;   // her paragraphs as she picked them
     ends.push(...laid.end);
     const name = p.name.trim();
     if (!body && !name && laid.foot.length === 0) continue;
+    // her chapter opening, after a name that begins a page (the file's first among them, where no Plan stands over it), or under the title where there is no name
+    const q = p as Picking;
+    const titled = !!name && !p.bare, begins = titled && ((!begun && !planned) || ended || !!q.ownPage || !!q.fresh || headed);
+    if (format === 'html' && q.opening && (titled ? begins : !begun && !planned && title !== null && !coveredTitle(chosen))) shown = openingHtml(shown, q.opening);
+    headed = begins && !shown && laid.foot.length === 0;
+    ended = !!q.endsPage;
     if (picks?.ownPage && begun) blocks.push('<div style="break-before:page"></div>');   // (printed, each Section begins a page)
     begun = true;
     if (name && !p.bare) { blocks.push(head(name, base + Math.max(0, Math.min(2, p.level))).replace('>', () => `${nameStyle(picks)}>`)); }
@@ -306,3 +389,4 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   const text = blocks.join(format === 'html' ? '\n' : '\n\n') + '\n', look = picks ? webLook(picks, (points) => `${points}pt`) : '';
   return { content: look ? `<div style="${look}">\n${text}</div>\n` : text, count: chosen.length };
 }
+import type { BookPage } from './docKinds';

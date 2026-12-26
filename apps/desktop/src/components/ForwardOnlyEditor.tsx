@@ -41,6 +41,8 @@ import { placePictures } from '../store/figurePlace';
 import { fileUrl } from '../store/files';
 import './chartElement';   // <wz-chart>, a chart drawn on the page
 import { penField } from '../store/penHold';
+import { breaksUnderDrawing } from '../store/inkRoom';
+import type { Stroke } from '../types';
 
 setFigureFileResolver(fileUrl);   // a picture's row draws from the file store (store/figureFiles.ts)
 
@@ -132,8 +134,12 @@ interface Props {
   // WRITING-SURFACE S0 STEP 2 - Ctrl/Cmd+B/I/U in the free-edit branch call this, and the host routes it to the SAME formatter its
   // toolbar buttons use. Absent (Free Write, Revise, or any host with no styling tools) the keys are left alone.
   onFormatKey?: (action: FormatAction) => void;
+  /** an empty Section that its preset calls Headline: her first words in it are set as one (reorg/sectionAskHere.ts) */
+  headline?: boolean;
   /** Her Ctrl + Z or Ctrl + Y where the last thing done was a Replace or a Rename, not her typing (store/ownAct.ts): true when the page has seen to it. */
   onOwnStep?: (way: 'undo' | 'redo') => boolean;
+  /** her drawing's strokes, where the Page has one: at the end of her words, Enter clears a drawing below them (store/inkRoom.ts) */
+  inkStrokes?: () => readonly Stroke[] | undefined;
   // PAGE TEMPLATES - the Outline or Bibliography lens this page is drawn through (Draft and Revise only; the page's text is untouched). Written to the host element as
   // data-template: the Bibliography is pure CSS on it, the Outline's numbers are drawn by store/lineRows.ts applyOutlineLens on the ROWS. `onLensKey` is the host's door
   // for the lens's own keys (the Outline's Tab / Shift+Tab / Enter): it returns true when it handled the key and called preventDefault.
@@ -162,7 +168,7 @@ export interface ForwardGate {
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, speakRef, onFormatKey, onOwnStep, lens, asks, verse, poem, onLensKey, gate, marksId },
+  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, speakRef, onFormatKey, headline, onOwnStep, inkStrokes, lens, asks, verse, poem, onLensKey, gate, marksId },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -222,8 +228,11 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   onForwardRef.current = onForward;
   const onFormatKeyRef = useRef(onFormatKey);
   onFormatKeyRef.current = onFormatKey;
+  const headlineRef = useRef(headline); headlineRef.current = headline;
   const onOwnStepRef = useRef(onOwnStep);
   onOwnStepRef.current = onOwnStep;
+  const inkStrokesRef = useRef(inkStrokes);
+  inkStrokesRef.current = inkStrokes;
   const onLensKeyRef = useRef(onLensKey);
   onLensKeyRef.current = onLensKey;
   // AB2 S2 — the native listeners below attach once ([] deps), so a toggle
@@ -438,6 +447,13 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
           redecorate(r.text, r.caret);
         },
       });
+      // A HEADLINE'S FIRST WORDS (a blogger's walk; Fable, Dec 26): in a preset's empty Headline Section they are set as Heading 1, so her Page, its count and every file have them as one. They close as their OWN step first, so ONE Undo
+      // gives them back plain (the list's own order, below), and Paragraph does. Only words that begin an empty Section.
+      const asHeadline = (plain: string, caret: number): { text: string; caret: number } | null => {
+        if (!headlineRef.current || !plain.trim() || undoStack.peek().text.trim() || /^\s*#{1,3} /.test(plain)) return null;
+        const at = plain.length - plain.trimStart().length, text = applyFormat(plain, at, at, 'h1').text;
+        return text === plain ? null : { text, caret: caret + text.length - plain.length };
+      };
       const onInput = () => {
         if (applyingEmDash) return; // the substitution's own synthetic input event — already handled below
         let kind = pendingKind;
@@ -493,7 +509,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
             // collapsed to exactly one em-dash character, so the original
             // caret simply shifts left by (hyphen count - 1).
             const afterCaret = caret - (trigger.end - trigger.start) + 1;
-            undoStack.record({ text: after.plain, caret: afterCaret }, 'atomic');
+            undoStack.record({ text: after.plain, caret: afterCaret, own: true }, 'atomic');
             redecorate(after.plain, afterCaret);
             return;
           }
@@ -505,10 +521,12 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
           undoStack.record({ text: plain, caret }, 'boundary');
           onChangeRef.current(started.text);
           onForwardRef.current?.();
-          undoStack.record({ text: started.text, caret: started.start }, 'atomic');
+          undoStack.record({ text: started.text, caret: started.start, own: true }, 'atomic');
           redecorate(started.text, started.start);
           return;
         }
+        const head = asHeadline(plain, caret);
+        if (head) { undoStack.record({ text: plain, caret }, 'boundary'); onChangeRef.current(head.text); undoStack.record({ ...head, own: true }, 'atomic'); redecorate(head.text, head.caret); return; }
         undoStack.record({ text: plain, caret }, kind);
         redecorate(plain, caret);
       };
@@ -626,6 +644,46 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         redecorate(r.text, r.caret);
         return true;
       };
+      // HER OWN ENTER MAKES THE ROOM UNDER HER DRAWING (Fable, Dec 26, 3:30; store/inkRoom.ts). One Backspace straight after, or Ctrl+Z, takes the whole step back to the line right under her words, and
+      // Enter is an ordinary Enter from then until she draws again.
+      let took: { after: string; back: string; caret: number } | null = null, declined = '';
+      const drawnSig = (): string => { const s = inkStrokesRef.current?.() ?? [], p = s.length ? s[s.length - 1].points[0] : null; return p ? `${s.length}:${p.x}:${p.y}` : ''; };
+      const drawingKey = (e: KeyboardEvent): boolean => {
+        if (e.isComposing || composingDraft || applyingEmDash) return false;
+        const bare = !e.ctrlKey && !e.metaKey && !e.altKey;
+        if (took) {
+          const undoKey = (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z';
+          const there = getSelectionOffsets(el);
+          if ((undoKey || (bare && e.key === 'Backspace' && there?.start === took.caret && there.end === took.caret)) && plainNow() === took.after) {
+            const back = took.back;
+            took = null; declined = drawnSig();
+            if (undoKey) return false;   // the stack steps back to it by itself
+            e.preventDefault();
+            marks.reset();
+            undoStack.record({ text: back, caret: back.length }, 'atomic');
+            onChangeRef.current(back);
+            redecorate(back, back.length);
+            return true;
+          }
+          if (e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Meta') took = null;
+        }
+        if (!bare || e.shiftKey || e.key !== 'Enter' || !inkStrokesRef.current) return false;
+        const o = getSelectionOffsets(el), strokes = inkStrokesRef.current();
+        if (!o || o.start !== o.end || !strokes?.length || drawnSig() === declined) return false;
+        const text = plainNow(), at = Math.min(o.start, text.length), n = breaksUnderDrawing(el, strokes, text, at);
+        if (!n) return false;
+        const step = (breaks: number) => ({ text: text.slice(0, at) + '\n'.repeat(breaks) + text.slice(at), caret: at + breaks });
+        const one = step(1), all = step(n);
+        e.preventDefault();
+        marks.reset();
+        undoStack.record(one, 'boundary');   // Ctrl+Z comes back to here: the line right under her words
+        undoStack.record(all, 'boundary');
+        onChangeRef.current(all.text);
+        onForwardRef.current?.();
+        redecorate(all.text, all.caret);
+        took = { after: all.text, back: one.text, caret: all.caret };
+        return true;
+      };
       const onKeyDownDraft = (e: KeyboardEvent) => {
         // the lens's own keys (Tab, Shift+Tab, Enter) come first and once; a handled key is the lens's and nothing after it sees it (otherwise one Enter is done twice) [ForwardOnlyEditor §2]
         if (onLensKeyRef.current?.(e)) { e.stopImmediatePropagation(); return; }
@@ -634,6 +692,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
           if (e.key.length === 1) aboveNotes(true);   // the letter itself is left to the browser, at the caret set here
         }
         if (onListKeyDraft(e)) { e.stopImmediatePropagation(); return; }
+        if (drawingKey(e)) { e.stopImmediatePropagation(); return; }
         // ITEM 211 — a raw newline inside a styled run would leave each line one unpaired, visible mark, so the text is computed
         // (store/hiddenMarks.ts enterAt): the run closes before the newline and opens again after it. Recorded as a 'boundary' step
         // (FX6 S1: Enter completes a line the way a typed space completes a word).
@@ -658,8 +717,10 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         // per-candidate-update recording happens above — onInput returns
         // early while composingDraft is true, so the stack's own `current`
         // stays exactly where it was before composition began).
+        const head = asHeadline(plain, caret);
         undoStack.record({ text: plain, caret }, 'atomic');
         onChangeRef.current(plain);
+        if (head) { onChangeRef.current(head.text); undoStack.record({ ...head, own: true }, 'atomic'); redecorate(head.text, head.caret); return; }
         redecorate(plain, caret);
       };
       const blockPaste = (e: Event) => {

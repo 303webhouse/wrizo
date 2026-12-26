@@ -21,7 +21,7 @@ export const MIN_LETTERS = 2;
 /** One find: a word in a page's text, or in a board's own name or one of its text cards (boxId). */
 export interface Hit { key: string; entryId: string; boxId: string | null; at: number; len: number; text: string }
 /** A group of finds under a head. kind 'part' (This Doc), 'doc', 'board', or 'top' (a Project's head in Everything, with no rows). */
-export interface HitGroup { id: string; kind: 'part' | 'doc' | 'board' | 'top'; name: string; n: number; rows: Hit[]; here: boolean }
+export interface HitGroup { id: string; kind: 'part' | 'doc' | 'board' | 'top'; name: string; /** a Section's own name, where she gave it one */ called?: string; n: number; rows: Hit[]; here: boolean }
 export interface Found { q: string; reach: Reach; groups: HitGroup[]; here: Hit[]; total: number; project: string | null }
 
 /** Where q is in text: upper and lower case alike, no two overlapping. */
@@ -114,7 +114,7 @@ export function runSearch(entry: JournalEntry, rawQ: string, reachIn: Reach): Fo
     if (board && found.here.length) found.groups.push({ id: board.id, kind: 'board', name: boardName(board), n: found.here.length, rows: found.here, here: true });
     else if (!board) for (const p of parts.parts) {
       const rows = found.here.filter((h) => h.entryId === p.id);
-      if (rows.length) found.groups.push({ id: p.id, kind: 'part', name: String(p.n), n: rows.length, rows, here: p.id === entry.id });
+      if (rows.length) found.groups.push({ id: p.id, kind: 'part', name: String(p.n), called: p.named ? p.name : '', n: rows.length, rows, here: p.id === entry.id });
     }
   } else if (reach === 'project' && project != null) {
     const l = listOf(project);

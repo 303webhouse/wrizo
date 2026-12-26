@@ -133,6 +133,10 @@
 /* the file's own title and Section names, not the window's headings; a plain file in the typewriter face, its lines wrapped */
 .wz-export .wz-export-word :is(h1, h2, h3, h4){ margin:0 0 .6em; padding:0; border:0; color:inherit; font-family:inherit; font-size:1.25em; font-weight:700; letter-spacing:normal; text-transform:none; }
 .wz-export .wz-export-word h1{ font-size:1.7em; }
+/* her chapter openings (L124): a drop cap three lines deep, as the file draws it */
+.wz-export .wz-export-word p.wz-drop{ text-indent:0; }
+.wz-export .wz-export-word p.wz-drop::first-letter{ float:left; font-size:4.2em; line-height:.85; margin:0 .08em 0 0; }
+@supports (initial-letter:3) or (-webkit-initial-letter:3){ .wz-export .wz-export-word p.wz-drop::first-letter{ float:none; font-size:inherit; line-height:inherit; margin:0 .12em 0 0; -webkit-initial-letter:3; initial-letter:3; } }
 .wz-export-plain{ margin:0; font-family:'Courier Prime', ui-monospace, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
 /* the e-book shows itself on a reader held in the hand: narrower than paper, its corners round, its parts set as the file's own style sheet sets them (store/epubFile.ts) */
 .wz-export-sheet.wz-export-book{ aspect-ratio:10 / 16; border-radius:18px; padding:9% 9% 7%; font-family:Georgia, 'Times New Roman', serif; }   /* (a reader's device has a face of its own, never the app's) */

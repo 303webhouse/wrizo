@@ -8,6 +8,8 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, subscribe } from '../store/persistence';
 import { tabRound, useHeldFocus } from './exportShell';
 import { addFromCards, addWord, changeIndex, entryMentions, indexCards, indexDocOf, indexedSections, indexOf, indexView, pagesOfMentions, saveIndex, type IndexRow } from './indexActs';
+import { countWith } from '../store/prosePdf';
+import { tinosPdfFonts } from '../store/prosePdfFonts';
 
 type Act = 'rename' | 'join' | 'under' | 'see';
 
@@ -171,9 +173,17 @@ export function IndexWindow({ entryId, adding: startAdding = false, onClose }: {
     </div>, document.body);
 }
 
+/** The pages her Index shows in the app are counted in the PDF's own face, Times' widths (store/prosePdf.ts markPages), read once. True once they are in, so the pages are worked out again. */
+export function useCountFace(): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { let on = true; void tinosPdfFonts().then((f) => { countWith(f); if (on) setReady(true); }, () => undefined); return () => { on = false; }; }, []);
+  return ready;
+}
+
 /** One entry: each mention with its page, its Section and its line. A press goes there; a mention she drops stays dropped, with Undo. */
 function EntryView({ docId, entryId, id, tick, count, onBack, onGo }: { docId: string; entryId: string; id: string; tick: number; count: (n: number) => string; onBack: () => void; onGo: (m: Mention) => void }) {
   const { t } = useDeskLexicon();
+  const counted = useCountFace();
   const model = useMemo(() => {
     const e = indexOf(docId).entries[id];
     if (!e || e.gone) return null;
@@ -182,7 +192,7 @@ function EntryView({ docId, entryId, id, tick, count, onBack, onGo }: { docId: s
     const pages = pagesOfMentions(entryId, all);
     const by = new Map(sections.map((s) => [s.id, s]));
     return { term: e.term, kept: all.length - dropped.size, rows: all.map((m, i) => ({ m, page: pages[i], name: by.get(m.section)?.name ?? '', ...snippet(by.get(m.section)?.text ?? '', m), drop: dropped.get(m.key) })) };
-  }, [docId, entryId, id, tick]);
+  }, [docId, entryId, id, tick, counted]);
   useEffect(() => { if (!model) onBack(); }, [model, onBack]);
   if (!model) return null;
   return (

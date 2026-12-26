@@ -216,6 +216,8 @@ interface Ctx {
   sections: Element[];
   breakNext: boolean;
   join: Para | null;
+  /** the paragraph before was a drop cap: this one carries on its words */
+  capped?: boolean;
   figure?: FigureMark;
   typed: { styles: string[]; list: number };
 }
@@ -360,7 +362,9 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
   const role = style.name === 'title' ? 'title' : style.name === 'subtitle' ? 'subtitle' : style.name === 'caption' ? 'caption' : undefined;
   const quote = /^(quote|intense quote|block text|block quote|quotations)$/.test(style.name);
   const markRPr = kid(pPr, 'rPr');
-  const joins = !!(kid(markRPr, 'del') ?? kid(markRPr, 'moveFrom'));
+  // (a drop cap, as Word writes one and the app's export too: a framed paragraph of its letter before the paragraph it opens. The two are read as one, her letters as they stood)
+  const dropCap = /^(drop|margin)$/.test(wval(kid(pPr, 'framePr'), 'dropCap') ?? '');
+  const joins = dropCap || !!(kid(markRPr, 'del') ?? kid(markRPr, 'moveFrom'));
   if (kid(markRPr, 'ins') ?? kid(markRPr, 'del') ?? kid(markRPr, 'moveTo') ?? kid(markRPr, 'moveFrom')) ctx.tracked = true;
   // a heading, a title and a caption look as their style says; words set in italic or bold by their paragraph's style stay so
   const base: RunLook = heading || role ? {} : style.r;
@@ -389,7 +393,8 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
 
   // the app's mark names where a Section begins: it goes to the first thing this paragraph makes
   const flush = (runs: Run[]): void => {
-    let words = ctx.sheet ? runs : trimStart(runs);
+    // (after a drop cap a space at the start is her own, between its letter and the next word)
+    let words = ctx.sheet || (ctx.capped && ctx.join) ? runs : trimStart(runs);
     // (her break written as one line's room is a paragraph with no words: it comes back as a break)
     if (!ctx.sheet && !hasWords(words)) { if (ctx.marks.some((m) => m.at === 'scene')) into.push({ kind: 'p', runs: [], align: 'center', ...takeMarks(ctx) }); return; }
     let it = item;
@@ -418,9 +423,13 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
       ...(it ? { item: it } : {}), ...(breakBefore ? { breakBefore: true as const } : {}), ...takeMarks(ctx),
     };
     breakBefore = false;
-    if (ctx.join) { ctx.join.runs = [...ctx.join.runs, ...para.runs]; para.runs = []; }
-    else into.push(para);
+    if (ctx.join) {
+      // (her paragraph's own look, not the cap's frame)
+      if (ctx.capped) { const { runs: _, ...own } = para; Object.assign(ctx.join, own); }
+      ctx.join.runs = [...ctx.join.runs, ...para.runs]; para.runs = [];
+    } else into.push(para);
     ctx.join = joins ? (ctx.join ?? para) : null;
+    ctx.capped = dropCap;
   };
   let line: Run[] = [];
   for (const piece of pieces) {
@@ -429,7 +438,7 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
     else { flush(line); line = []; into.push({ ...piece.pic, ...(breakBefore ? { breakBefore: true as const } : {}), ...takeMarks(ctx) }); breakBefore = false; }
   }
   flush(line);
-  if (!joins) ctx.join = null;
+  if (!joins) { ctx.join = null; ctx.capped = false; }
   // a break with nothing after it in this paragraph starts the next one
   if (breakBefore) ctx.breakNext = true;
   if (sect && (wval(kid(sect, 'type')) ?? 'nextPage') !== 'continuous') ctx.breakNext = true;

@@ -449,7 +449,8 @@ export function BoardEditor({ id }: { id: string }) {
   const [savePresetOpen, setSavePresetOpen] = useState(false);   // MY PRESETS: this Board's shape into a preset (under ?plans=1)
   const [myBoardsOpen, setMyBoardsOpen] = useState(false);   // her Board presets, from this Board's Presets
   // A Board's Presets stands in New's window (reorg/newWindow/BoardNew.tsx; Fable, Dec 25, 7:49 am). `fromNew`: the wizard up now was sent from there, so its way back is there too, and `help` opens it on the Guide
-  const [fromNew, setFromNew] = useState<{ help: boolean } | null>(() => (unborn?.descriptor.deck ? { help: false } : null));
+  // `deck=library` on the address asks for the list itself (the old Boards pop-out's All Presets): New's window does not stand in for it there
+  const [fromNew, setFromNew] = useState<{ help: boolean } | null>(() => (unborn?.descriptor.deck && unborn.descriptor.deck !== 'library' ? { help: false } : null));
   const myBoardCount = useMyBoardPresets().length;
   useEffect(() => () => closeBoardAsk(id), [id]);
   // W3 - From my pages' picker reads the writer's CURRENT PLACE (the Drawer she is in, or the Journal), so it works on a board that does not exist yet; the cards it deals are grafted once the board's row does
@@ -533,7 +534,7 @@ export function BoardEditor({ id }: { id: string }) {
   const swatchReturn = useRef<HTMLElement | null>(null);   // where focus was when the card's menu opened: the swatch window gives it back
   const [swatchPicture, setSwatchPicture] = useState<PictureSource | null>(null);   // INK I3: a Photo Card's picture, open in the swatch window (only its colour is kept)
   // B2 S5 — the board-side "Existing page…" door (ExistingPagePicker.tsx).
-  const [existingPageOpen, setExistingPageOpen] = useState(false);
+  const [existingPageOpen, setExistingPageOpen] = useState<false | 'beginConnectPage' | 'boardEdgePage'>(false);   // the word of the door she pressed heads the window
 
   const boxesRef = useRef(boxes);
   // ITEM 207 - a card that wears a non-eager face fetches it when the board opens (or when a card arrives wearing one).
@@ -1132,8 +1133,18 @@ export function BoardEditor({ id }: { id: string }) {
   }));
   // ONE UNDO takes back what a press of a kinds preset brought, unless she has written in it since (store/presetUndo.ts); read BEFORE the Board's cards are changed
   const keepPress = (after: Box[]) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: pressBack(boxesRef.current, after) }; setCanUndo(true); };
+  // THE BLANK CARD a new Board opens with is not hers till she writes in it (useBoardSave): a Preset takes its place, so no empty Card stays among the Preset's, and none pushes them down the Board
+  const dropSpare = () => {
+    const spare = new Set(boxesRef.current.filter((b) => b.kind === 'text' && !b.text?.trim() && freshEmptyIdsRef.current.has(b.id)).map((b) => b.id));
+    if (!spare.size) return;
+    spare.forEach((x) => freshEmptyIdsRef.current.delete(x));
+    boxesRef.current = boxesRef.current.filter((b) => !spare.has(b.id));
+    setBoxes((prev) => prev.filter((b) => !spare.has(b.id)));
+    setSelectedId((cur) => (cur && spare.has(cur) ? null : cur));
+  };
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
     const visual = visualRowOf(deck.id);
+    if (!(visual && answers.sure === 'no')) dropSpare();
     if (visual) { arriveVisual(visual, answers); showDealt(); return; }
     if (deck.id === PEOPLE_PRESET.id || deck.id === PLACES_PRESET.id) {
       // People and Houses, and Places, add kinds of Card and no Card, so nothing on the Board shows it: the line after says what happened (a Board that has them is left as it was)
@@ -1455,7 +1466,7 @@ export function BoardEditor({ id }: { id: string }) {
             //   (the New Page door: label beginNewPageCard, handler onAddPageCard - still the sliver's own tool)
             { key: 'newCard', label: t('beginNewCard'), onOpen: onAddCard },
             { key: 'loadDeck', label: t('beginLoadDeck'), onOpen: onAddFromDeck },
-            { key: 'connectPage', label: t('beginConnectPage'), onOpen: () => setExistingPageOpen(true) },
+            { key: 'connectPage', label: t('beginConnectPage'), onOpen: () => setExistingPageOpen('beginConnectPage') },
           ]
   );
 
@@ -1581,7 +1592,7 @@ export function BoardEditor({ id }: { id: string }) {
       { label: t('menuPaste'), group_: 'make', icon: 'paste', onSelect: () => { void pasteOnto(); } },
       { label: t('beginNewCard'), onSelect: () => newCardAt(x, y) },
       { label: t('boardEdgePicture'), group_: 'make', icon: 'picture', onSelect: () => pictureFile.current?.click() },
-      { label: t('boardEdgePage'), group_: 'make', icon: 'page', onSelect: () => setExistingPageOpen(true) },
+      { label: t('boardEdgePage'), group_: 'make', icon: 'page', onSelect: () => setExistingPageOpen('boardEdgePage') },
       { label: t('menuFromPreset'), group_: 'make', icon: 'preset', onSelect: onAddFromDeck },
       ...(plansOn(theme) && !unborn ? [{ label: t('myPresetSave'), onSelect: () => { setSelectedId(null); setSavePresetOpen(true); } }] : []),
       // piece H: Connect Page leaves the top row for here (the top row's own list opens; its button is only out of sight)
@@ -2073,7 +2084,7 @@ export function BoardEditor({ id }: { id: string }) {
           });
         }} /></Suspense>}
       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><MapStrip key={id} area={areaRef} noGround={!!sceneKind(mapLand.held)} noInk={!canInk}
-        board={{ tool: mapTool, takeTool: takeMapTool, penWas, column: mapColumn, setBrush: pickBrush, terrain: terrainOpen, setTerrain: setTerrainOpen, ink: inkNow === 'ink', setInk: (on) => (on ? takePen() : setBoardInstrument('text')), newCard: onAddCard, addPage: () => setExistingPageOpen(true) }} /></Suspense>}
+        board={{ tool: mapTool, takeTool: takeMapTool, penWas, column: mapColumn, setBrush: pickBrush, terrain: terrainOpen, setTerrain: setTerrainOpen, ink: inkNow === 'ink', setInk: (on) => (on ? takePen() : setBoardInstrument('text')), newCard: onAddCard, addPage: () => setExistingPageOpen('boardEdgePage') }} /></Suspense>}
       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && mapTool === 'draw' && !sceneKind(mapLand.held) && <Suspense fallback={null}><DrawTray key={id} canvas={canvasRef.current} area={areaRef.current} held={mapLand.held} cover={mapLand.cover} look={mapLand.tried ?? mapLand.look} night={!!darkSheetInk(canvasRef.current)} width={pageWidthPx}
         picked={mapBrush} onPicked={pickBrush} only={mapColumn === 'river' || mapColumn === 'road' || mapColumn === 'border' || mapColumn === 'place' ? [mapColumn, 'clear'] : SHAPE_BRUSHES}
         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 5} words={{ door: t(mapColumn === 'river' ? 'drawRiver' : mapColumn === 'road' ? 'drawRoad' : mapColumn === 'border' ? 'drawBorder' : mapColumn === 'place' ? 'drawPlace' : 'mapShape'), land: t('drawLand'), water: t('drawWater'), raise: t('drawRaise'), lower: t('drawLower'), woods: t('drawWoods'), marsh: t('drawMarsh'), river: t('drawRiver'), road: t('drawRoad'), border: t('drawBorder'), place: t('drawPlace'), clear: t('drawClear'), size: t('drawSize'), close: t('terrainClose'), random: t('terrainDoor'), name: t('drawName'), kinds: { hamlet: t('drawHamlet'), village: t('drawVillage'), town: t('drawTown'), city: t('drawCity'), tower: t('drawTower'), bridge: t('drawBridge'), ruin: t('drawRuin') } }}
@@ -2516,7 +2527,7 @@ export function BoardEditor({ id }: { id: string }) {
   const sliverContent: SliverContent = isSystemBoard
     ? { kind: 'board' }
     : {
-        ...boardInkTab, kind: 'board', onAddCard, onAddPageCard, onAddExistingPage: () => setExistingPageOpen(true),
+        ...boardInkTab, kind: 'board', onAddCard, onAddPageCard, onAddExistingPage: () => setExistingPageOpen('beginConnectPage'),
         onAddFromDeck,
       };
 
@@ -2526,7 +2537,7 @@ export function BoardEditor({ id }: { id: string }) {
       {pinOpen && <PinToBoardSheet entryId={id} onClose={() => setPinOpen(false)} />}
       {shelfPinEntryId && <PinToBoardSheet entryId={shelfPinEntryId} onClose={() => setShelfPinEntryId(null)} />}
       {swatchPicture && <PictureSwatch home={swatchHomeOf(id)} source={swatchPicture} returnTo={swatchReturn.current} onClose={() => setSwatchPicture(null)} />}
-      {existingPageOpen && <ExistingPagePicker byName={boardH} boardId={id} onClose={() => setExistingPageOpen(false)} onPlaced={onPagePlaced} onNew={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); onAddPageCard(); }}
+      {existingPageOpen && <ExistingPagePicker word={existingPageOpen} byName={boardH} boardId={id} onClose={() => setExistingPageOpen(false)} onPlaced={onPagePlaced} onNew={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); onAddPageCard(); }}
         beforePick={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }} />}
     </>
   );
@@ -2658,10 +2669,12 @@ export function BoardEditor({ id }: { id: string }) {
               onLine={() => { if (lineWaits || threadArmedFrom != null) lineDown(); else if (selectedIdRef.current && lineRef.current.from) lineRef.current.from(selectedIdRef.current); else { lineRef.current.wait = true; setLineWaits(true); } }}
               onDraw={() => { lineDown(); if (inkNow === 'ink') setBoardInstrument('text'); else openMenuAt('ink'); }}
               onPicture={() => { lineDown(); pictureFile.current?.click(); }}
-              onPage={() => { lineDown(); setExistingPageOpen(true); }}
+              onPage={() => { lineDown(); setExistingPageOpen('boardEdgePage'); }}
               onPreset={() => { lineDown(); onAddFromDeck(); }} />}
             {<input ref={pictureFile} type="file" accept="image/*" multiple hidden onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; const wrap = wrapRef.current, W = canvasRef.current?.getBoundingClientRect().width || 1;
-              if (files.length && wrap) pictureDrop.pick(files, (wrap.scrollLeft + wrap.clientWidth * 0.35) / W, (wrap.scrollTop + wrap.clientHeight * 0.3) / W); }} />}
+              // the Board's own blank first Card gives its place to her pictures
+              if (files.length && bornBlank) { freshEmptyIdsRef.current.delete(bornBlank); setBoxes((prev) => prev.filter((b) => b.id !== bornBlank || (b.kind === 'text' && !!b.text?.trim()))); setSelectedId((cur) => (cur === bornBlank ? null : cur)); setBornBlank(null); }   // it is not left chosen: the Line would have begun on it
+              if (files.length && wrap) pictureDrop.pick(files, (wrap.scrollLeft + wrap.clientWidth * 0.35) / W, wrap.scrollTop / W + 0.02); }} />}
             {presetsWindow}
             {/* ONLY MATCHES: the matching Cards gathered, for looking, in a layer over the Board. The Board under it is never touched, so no place of hers can be written. */}
             {dimmed && filterOnly && boardMode === 'open' && (

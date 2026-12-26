@@ -1,0 +1,41 @@
+default 5: failure lines 84/84 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     FAIL fx17.mjs :: FX17 VERIFY: FAIL — 1/18 failed
+     FAIL prose-pdf.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PROSE-PDF VERIFY: FAIL - 3/11 failed
+     FAIL reorg-arbor-top-live.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-TOP-LIVE VERIFY: FAIL - 1/29 failed
+default 8: failure lines 84/84 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     FAIL notes-s1.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; NOTES-S1 VERIFY: FAIL - 1/27 failed
+     FAIL revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REVSPELL VERIFY: FAIL — 2/12 failed
+default 4: failure lines 84/84 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     NOVERDICT b2.mjs :: (no verdict — see /home/runner/work/_temp/suite/b2.mjs.default.txt)
+     FAIL cd4.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; CD4 VERIFY: FAIL — 1/27 failed
+     NOVERDICT marks-tip1-unit-dec23.mjs :: (no verdict — see /home/runner/work/_temp/suite/marks-tip1-unit-dec23.mjs.default.txt)
+default 6: failure lines 84/84 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     FAIL th-machina.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; TH-MACHINA VERIFY: FAIL - 1/43 failed
+     FAIL walk-settings-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WALK-SETTINGS-DEC23 VERIFY: FAIL (1 of 6)
+default 9: failure lines 84/84 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     FAIL page-templates-r2.mjs :: ROWS-SHADOW VERIFY: PASS (73 renders checked, shadow == DOM on every one) ;; PAGE-TEMPLATES-R2 VERIFY: FAIL - 1/136 failed
+default 10: failure lines 83/83 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     FAIL page-section-setup-dec18.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PAGE-SECTION-SETUP-DEC18 VERIFY: FAIL - 12/28 failed
+     FAIL type-rows-live-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; TYPE-ROWS-LIVE-DEC22 VERIFY: FAIL - 2/10
+default 7: failure lines 84/84 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     FAIL intake-centre.mjs :: INTAKE-CENTRE VERIFY: FAIL - 2/6 failed
+     NOVERDICT m2.mjs :: (no verdict — see /home/runner/work/_temp/suite/m2.mjs.default.txt)
+     FAIL machina-day-signin.mjs :: MACHINA-DAY-SIGNIN VERIFY: FAIL - 1/5 failed
+default 1: failure lines 83/83 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     FAIL fx10.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; FX10 VERIFY: FAIL — 1/120 failed
+     FAIL fx7.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; FX7 VERIFY (partial): FAIL — 1/43 failed
+     FAIL sc2.mjs :: SC2 VERIFY: FAIL — 1/72 failed
+     NOVERDICT th2.mjs :: (no verdict — see /home/runner/work/_temp/suite/th2.mjs.default.txt)
+default 2: failure lines 84/84 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     FAIL fx5.mjs :: ROWS-SHADOW VERIFY: PASS (143 renders checked, shadow == DOM on every one) ;; FX5 VERIFY: FAIL — 1/57 failed
+     NOVERDICT logout-flush-walk.mjs :: (no verdict — see /home/runner/work/_temp/suite/logout-flush-walk.mjs.default.txt)
+     FAIL prose-export-settings-unit.mjs :: PROSE-EXPORT-SETTINGS-UNIT VERIFY: FAIL - 1/8 failed
+     FAIL reorg-arbor-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-RAIL-LIVE VERIFY: FAIL - 1/30 failed
+     NOVERDICT s1.mjs :: (no verdict — see /home/runner/work/_temp/suite/s1.mjs.default.txt)
+     FAIL w1.mjs :: ROWS-SHADOW VERIFY: PASS (1148 renders checked, shadow == DOM on every one) ;; W1 VERIFY: FAIL — 3/5 failed
+     FAIL wa-red-popout.mjs :: WA-RED-POPOUT: FAIL - 2 of 10 run(s) red: signin-popout.mjs machina light, signin-popout.mjs machina dark
+default 3: failure lines 84/84 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     NOVERDICT e1.mjs :: (no verdict — see /home/runner/work/_temp/suite/e1.mjs.default.txt)
+     FAIL figures-out-unit-dec23.mjs :: FIGURES-OUT-UNIT VERIFY: FAIL - 1/8 failed
+RED 29 default:fx17.mjs default:prose-pdf.mjs default:reorg-arbor-top-live.mjs default:notes-s1.mjs default:revspell.mjs default:b2.mjs default:cd4.mjs default:marks-tip1-unit-dec23.mjs default:th-machina.mjs default:walk-settings-dec23.mjs default:page-templates-r2.mjs default:page-section-setup-dec18.mjs default:type-rows-live-dec22.mjs default:intake-centre.mjs default:m2.mjs default:machina-day-signin.mjs default:fx10.mjs default:fx7.mjs default:sc2.mjs default:th2.mjs default:fx5.mjs default:logout-flush-walk.mjs default:prose-export-settings-unit.mjs default:reorg-arbor-rail-live.mjs default:s1.mjs default:w1.mjs default:wa-red-popout.mjs default:e1.mjs default:figures-out-unit-dec23.mjs
+UNFINISHED 0 

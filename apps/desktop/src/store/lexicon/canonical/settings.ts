@@ -153,6 +153,7 @@ export const CANONICAL_SETTINGS = {
   authIntakeWrite: 'Write your first 100 words ›',
   authBack: '← back',
   authPanelTag: 'Input',
+  authTagline: 'For humans who write.',
   authDoorStart: 'New',
   authDoorResume: 'Continue',
   authDoorWrite: 'Write',

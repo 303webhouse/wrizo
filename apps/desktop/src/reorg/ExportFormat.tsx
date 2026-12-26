@@ -19,10 +19,33 @@ import type { PubDoc } from './publishing';
 const LEAST = 6, MOST = 72, NAME_MOST = 36;
 const PAPERS: readonly (readonly [Stock, DeskTermId])[] = [['letter', 'formatLetter'], ['a4', 'formatA4'], ['5x8', 'formatPaper5x8'], ['55x85', 'formatPaper55x85'], ['6x9', 'formatPaper6x9']];
 /** A break as typed (no pick), or as three stars, a # or one line's room: the two marks are their own words. */
+const OPENINGS: readonly (readonly ['drop' | 'small' | undefined, DeskTermId])[] = [[undefined, 'formatPlain'], ['drop', 'formatDropCap'], ['small', 'formatSmallCaps']];
 const BREAKS: readonly (readonly [SceneAs | undefined, DeskTermId | '* * *' | '#'])[] = [[undefined, 'formatAsWritten'], ['stars', '* * *'], ['hash', '#'], ['space', 'formatBreakSpace']];
 const stackOf = (name: string): string | undefined => { const f = ROSTER.find((x) => x.name === name); return faceStack(f ? storedFaceFor(f) : deviceFace(name)); };
 
-export function ExportFormat({ doc, ids, value, onChange, way, project = false, cover, author }: {
+export interface Heads { left: string; right: string; set: (side: 'left' | 'right', v: string) => void }
+/** A PRINTED BOOK'S TWO RUNNING HEADS (Fable, Dec 26): her Author and the document's name until she types over them. Each is taken when she pauses, leaves it or presses Enter, for the preview lays the whole book again each time. */
+export function BookHeads({ left, right, set }: Heads) {
+  return <>{(['left', 'right'] as const).map((side) => <HeadField key={side} side={side} value={side === 'left' ? left : right} set={(v) => set(side, v)} />)}</>;
+}
+function HeadField({ side, value, set }: { side: 'left' | 'right'; value: string; set: (v: string) => void }) {
+  const { t } = useDeskLexicon();
+  const [typed, setTyped] = useState<string | null>(null);
+  const waiting = useRef<string | null>(null), timer = useRef<number | undefined>(undefined), latest = useRef(set);
+  latest.current = set;
+  const take = () => { window.clearTimeout(timer.current); const v = waiting.current; if (v === null) return; waiting.current = null; setTyped(null); latest.current(v); };
+  useEffect(() => take, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="wz-page-setup-row" data-format-row={`head-${side}`}>
+      <label className="wz-page-setup-label" htmlFor={`wz-export-head-${side}`}>{t(side === 'left' ? 'exportHeadLeft' : 'exportHeadRight')}</label>
+      <input id={`wz-export-head-${side}`} type="text" autoComplete="off" spellCheck={false} className="wz-page-setup-text wz-export-author" data-export-head={side} value={typed ?? value}
+        onChange={(e) => { waiting.current = e.target.value; setTyped(e.target.value); window.clearTimeout(timer.current); timer.current = window.setTimeout(take, 500); }}
+        onBlur={take} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); take(); } }} />
+    </div>
+  );
+}
+
+export function ExportFormat({ doc, ids, value, onChange, way, project = false, cover, author, heads }: {
   /** as read, before her picks; the parts going out (null: all) */
   doc: PubDoc; ids: readonly string[] | null; value: DocFormat; onChange: (next: DocFormat) => void;
   /** a PDF, a web page and an e-book have a plain face of their own, and only the faces that can travel in them are listed; a web page and an e-book have no pages to begin */
@@ -33,6 +56,8 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   cover?: { value: Cover | null; pick: (c: Cover | null) => void };
   /** who wrote it, where this way says so: filled for her, and hers to type over */
   author?: { value: string; set: (v: string) => void };
+  /** a printed book's two running heads, which stand where the one Header field did (This Project's rows; a Page's are under its Page Settings) */
+  heads?: Heads;
 }) {
   const { t } = useDeskLexicon();
   const [faces, setFaces] = useState(false);
@@ -93,7 +118,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
       </div>
     </div>
   );
-  const align = value.align ?? (way === 'epub' ? null : 'left'), indent = value.paras ? value.paras === 'indent' : now.indent, at = value.names ?? 'left', fresh = value.fresh ?? now.fresh;
+  const align = value.align ?? (way === 'epub' ? null : 'left'), indent = value.paras ? value.paras === 'indent' : now.indent, at = value.names ?? now.names, fresh = value.fresh ?? now.fresh;
   const paper: PageSetup = { ...now.setup, ...value.setup };
   const lay = (patch: Partial<PageSetup>) => pick({ setup: { ...value.setup, ...patch } });
   const stock: Stock = paper.stock ?? 'letter', printed = isBook(stock);
@@ -108,6 +133,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   const nameSize = (n: number) => pick({ nameSize: Math.max(words, Math.min(most, Math.round(n))) });
   const keepName = () => { const n = Number((typedName ?? '').trim()); if (typedName !== null && typedName.trim() && Number.isFinite(n) && n >= words && n <= most) nameSize(n); setTypedName(null); };
   const picked = [named && value.nameSize ? String(value.nameSize) : '', named && value.caps ? t('formatCaps') : '', named && drops && value.third ? t('formatThird') : '',
+    named && value.opening ? t(value.opening === 'drop' ? 'formatDropCap' : 'formatSmallCaps') : '',
     scenes && value.breaks ? markWord(BREAKS.find(([as]) => as === value.breaks)![1]) : ''].filter(Boolean).join(', ');   // what More says while shut
 
   return (
@@ -200,7 +226,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
             {(['headers', 'footers'] as const).map((k) => (
               <div key={k} data-format-row={k}>
                 <div className="wz-page-setup-row"><AppSwitch name={`format-${k}`} label={t(k === 'headers' ? 'pageSetupHeaders' : 'pageSetupFooters')} labelClass="wz-page-setup-label" on={paper[k].on} onPick={(on) => lay({ [k]: { ...paper[k], on } })} /></div>
-                {paper[k].on && <input className="wz-page-setup-text" type="text" value={paper[k].text} aria-label={t(k === 'headers' ? 'pageSetupHeaderText' : 'pageSetupFooterText')} placeholder={t(k === 'headers' ? 'pageSetupHeaderText' : 'pageSetupFooterText')} onChange={(e) => lay({ [k]: { on: true, text: e.target.value } })} />}
+                {paper[k].on && (k === 'headers' && printed && heads ? <BookHeads {...heads} /> : <input className="wz-page-setup-text" type="text" value={paper[k].text} aria-label={t(k === 'headers' ? 'pageSetupHeaderText' : 'pageSetupFooterText')} placeholder={t(k === 'headers' ? 'pageSetupHeaderText' : 'pageSetupFooterText')} onChange={(e) => lay({ [k]: { on: true, text: e.target.value } })} />)}
               </div>
             ))}
           </>
@@ -230,6 +256,12 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
                     <AppSwitch name="formatThird" label={t('formatThird')} labelClass="wz-page-setup-label" on={!!value.third} onPick={(on) => pick({ third: on || undefined })} />
                   </div>
                 )}
+                <div className="wz-page-setup-row" data-format-row="openings">
+                  <span className="wz-page-setup-label">{t('formatOpenings')}</span>
+                  <div className="wz-page-setup-seg wz-page-setup-seg--wrap" role="radiogroup" aria-label={t('formatOpenings')}>
+                    {OPENINGS.map(([as, word]) => <button key={word} type="button" role="radio" aria-checked={value.opening === as} className="wz-page-setup-chip" data-format-pick={as ?? 'plain'} onClick={() => pick({ opening: as })}>{t(word)}</button>)}
+                  </div>
+                </div>
               </>
             )}
             {scenes && (
@@ -245,7 +277,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
       </div>
       <div className="wz-export-row wz-export-format-foot">
         <span className="wz-export-note" data-format-note="">{t(project ? 'formatNote' : 'formatKept')}</span>
-        {isFormatted(value) && <button type="button" className="wz-export-btn" data-format-back="" onClick={() => onChange({})}>{t('formatBack')}</button>}
+        {isFormatted(value) && <button type="button" className="wz-export-btn" data-format-back="" onClick={() => onChange(value.sceneNumbers ? { sceneNumbers: value.sceneNumbers } : {})}>{t('formatBack')}</button>}
       </div>
     </div>
   );

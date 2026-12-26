@@ -8,7 +8,7 @@ import { useWriteQuiet } from '../../flux3/jackIn';
 import { getJournalEntry } from '../../store/persistence';
 import { askMarks } from '../../store/markEvents';
 import { askNew } from '../newWindow/newAsk';
-import { makeBoard, makePreset, placeNow } from '../newWindow/make';
+import { makeBoard, makePreset, makeScript, placeNow } from '../newWindow/make';
 import { encodeDeckAnswers } from '../../store/unbornPage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { openShortcuts } from '../../store/shortcuts';
@@ -137,6 +137,7 @@ const Kind = ({ of }: { of: NamedKind }) => (
 const Marked = ({ text, at, len }: { text: string; at: number; len: number }) => (at < 0 ? <>{text}</> : <>{text.slice(0, at)}<b>{text.slice(at, at + len)}</b>{text.slice(at + len)}</>);
 
 /** Press the way to a tool's home, then light it once. */
+const TAKES_KEYS = 'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea, [tabindex]';
 function openHome(tool: FindTool): void {
   const way = tool.elsewhere && tool.press && !document.querySelector(tool.press[0]) ? tool.elsewhere : tool;
   const steps = [...(way.press ?? [])];
@@ -162,6 +163,12 @@ function openHome(tool: FindTool): void {
     const shut = lit.closest<HTMLElement>('[data-text-fold-body][hidden]');   // inside a shut fold: the fold opens first
     if (shut) { steps.push(`[data-text-fold="${shut.dataset.textFoldBody}"]`); next(); return; }
     lit.classList.add('wz-lit-once');
+    // THE KEYBOARD GOES WHERE THE LIGHT GOES (NOMAD's forty pages, Dec 26): it was nowhere, so what the box had opened could be used by the mouse alone, and Esc did not bring her back. Her caret was put back in her words first (goTool), so Esc finds it there
+    window.setTimeout(() => { if (lit.isConnected) lit.scrollIntoView({ block: 'nearest' }); }, 320);   // (once the menu has come in: a row at its foot was lit where she could not see it)
+    (lit.matches(TAKES_KEYS) ? lit : lit.querySelector<HTMLElement>(TAKES_KEYS))?.focus({ preventScroll: true });
+    // (a long script's scenes are drawn a moment after the menu: her own is waited for, unless she has gone on)
+    const stood = document.activeElement, hers = (left: number): void => { const own = document.querySelector<HTMLElement>(tool.keys!); if (document.activeElement !== stood) return; if (own) own.focus(); else if (left > 0) window.setTimeout(() => hers(left - 1), 120); };
+    if (tool.keys) hers(20);
     window.setTimeout(() => lit.classList.remove('wz-lit-once'), 1800);
   };
   window.setTimeout(next, 60);
@@ -260,7 +267,7 @@ export function FindOrDo() {
   const goTool = (x: FindTool): void => {
     if (x.go === 'replace' || x.go === 'find') { if (!here) return; if (workshopStands(here)) makeRoom(here); thenSearch(here, x.go === 'replace'); return; }
     if (here && inMenus(x)) makeRoom(here);
-    closeFind(x.go !== 'export' && x.go !== 'shortcuts');
+    closeFind(x.go ? x.go !== 'export' && x.go !== 'shortcuts' : !here);   // (a tool of a menu: her caret is back in her words before the menu has the keyboard)
     if (x.go === 'export') { if (here) openExportWindow(here); return; }
     if (x.go === 'tags') { openSearch('bar'); showTags(); return; }
     if (x.go === 'copies') { if (here) askCopies(); return; }
@@ -269,6 +276,7 @@ export function FindOrDo() {
     if (x.go === 'shelf') { navigate('/shelf-board'); return; }
     if (x.go === 'shortcuts') { openShortcuts(); return; }
     if (x.go === 'new') { askNew(); return; }
+    if (x.go === 'script') { makeScript({ place: placeNow(), navigate, t }); return; }
     if (x.go === 'family' || x.go === 'timeline' || x.go === 'map') { makeBoard({ place: placeNow(), navigate, t }, x.go, x.go === 'timeline' ? encodeDeckAnswers({ count: 'five' }) ?? undefined : undefined); return; }
     if (x.go === 'import') { navigate('/import'); return; }
     if (x.go === 'privacy') { navigate('/privacy'); return; }

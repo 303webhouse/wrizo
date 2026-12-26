@@ -19,6 +19,7 @@
 // Run: harness.yml files=marks-tip1-live-dec23.mjs (Actions or the box).
 import { withHarness } from '../runtime-verify.mjs';
 import { presser } from './visual-ink/press.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -53,8 +54,10 @@ try { await withHarness(async (app) => {
     await ev("window.wrizoThemePrefs.set({ page: 'light' }); true");
     await sleep(900);
     if (mode !== 'drafting') return;   // Free Write has no Back menu
-    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    if ((await ev("[...document.querySelectorAll('[role=\"tab\"][id^=\"wz-tutor-tab-\"]')].map((e) => e.id.replace('wz-tutor-tab-', ''))")).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
+    // (menus of Dec 25: the lenses, the counts and Analyze stand under Checks at the menu's foot, her Facts and notes under What the AI Keeps; the menu opens at its tab)
+    //> if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    //> if ((await ev("[...document.querySelectorAll('[role=\"tab\"][id^=\"wz-tutor-tab-\"]')].map((e) => e.id.replace('wz-tutor-tab-', ''))")).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
+    await menuAt(app, 'right', 'tutor'); await sleep(400);
     await sleep(500);
   };
   const select = (a, b) => ev(`(() => { const ed = document.querySelector('${ED}'); let pos = 0, sn, so, en, eo; for (const row of ed.querySelectorAll('.wz-row')) { const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); let n, len = 0; const nodes = []; while ((n = w.nextNode())) { nodes.push([n, len]); len += n.nodeValue.length; } for (const [t, off] of nodes) { const s = pos + off, e = s + t.nodeValue.length; if (sn === undefined && ${a} >= s && ${a} <= e) { sn = t; so = ${a} - s; } if (en === undefined && ${b} >= s && ${b} <= e) { en = t; eo = ${b} - s; } } pos += len + 1; } ed.focus({ preventScroll: true }); const r = document.createRange(); r.setStart(sn, so); r.setEnd(en, eo); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return String(s); })()`);
@@ -73,7 +76,11 @@ try { await withHarness(async (app) => {
   // K0
   const t0 = await title();
   const disabled0 = await ev("[...document.querySelectorAll('[data-marks] .wz-marks-colours button[data-mark-colour]')].map((b) => b.disabled)");
-  ok('K0 the list is at the head of Feedback: MARKS 0, three colours (all off with nothing selected), the empty line', /marks\s*0/i.test(t0) && disabled0.length === 3 && disabled0.every(Boolean) && (await ev("!!document.querySelector('[data-marks-none]')")), J({ t0, disabled0 }));
+  // PARKED (menus piece D, Dec 25: the list's head on a Page reads "On This Page"; it counts nothing). As it stood:
+  //> ok('K0 the list is at the head of Feedback: MARKS 0, three colours (all off with nothing selected), the empty line', /marks\s*0/i.test(t0) && disabled0.length === 3 && disabled0.every(Boolean) && (await ev("!!document.querySelector('[data-marks-none]')")), J({ t0, disabled0 }));
+  // PARKED (menus piece D: under the head "On This Page" no line is drawn when there are none). As it stood:
+  //> ok('K0 [successor: the head says On This Page, with no count] the list is at the head of Feedback: MARKS 0, three colours (all off with nothing selected), the empty line', /on this page/i.test(t0) && disabled0.length === 3 && disabled0.every(Boolean) && (await ev("!!document.querySelector('[data-marks-none]')")), J({ t0, disabled0 }));
+  ok('K0 [successor: the head says On This Page, with no count] the list is at the head of Feedback: MARKS 0, three colours (all off with nothing selected), under On This Page no line is drawn for none', /on this page/i.test(t0) && disabled0.length === 3 && disabled0.every(Boolean) && !(await ev("!!document.querySelector('[data-marks-none]')")), J({ t0, disabled0 }));
   const geo0 = await geometry();
 
   // K1: a colour from the list over selected words
@@ -82,7 +89,9 @@ try { await withHarness(async (app) => {
   const enabled = await ev("[...document.querySelectorAll('[data-marks] .wz-marks-colours button[data-mark-colour]')].map((b) => !b.disabled)");
   await press(colourBtn(1), 500);
   const s1 = await spans(), m1 = await liveMarks(ID), r1 = await row();
-  ok('K1 a colour from the list over selected words: the words wear it, the list says MARKS 1 and shows them, and the entry holds the mark', enabled.every(Boolean) && s1.length === 1 && s1[0].c === 'wz-mk-1' && s1[0].t === 'gone out further' && /marks\s*1/i.test(await title()) && r1.length === 1 && /gone out further/.test(r1[0].t) && m1.length === 1 && m1[0].q === 'gone out further' && m1[0].c === 1, J({ enabled, s1, r1, m1: m1.map((m) => m.q) }));
+  // PARKED (menus piece D, Dec 25: the list's head on a Page reads "On This Page"; it counts nothing). As it stood:
+  //> ok('K1 a colour from the list over selected words: the words wear it, the list says MARKS 1 and shows them, and the entry holds the mark', enabled.every(Boolean) && s1.length === 1 && s1[0].c === 'wz-mk-1' && s1[0].t === 'gone out further' && /marks\s*1/i.test(await title()) && r1.length === 1 && /gone out further/.test(r1[0].t) && m1.length === 1 && m1[0].q === 'gone out further' && m1[0].c === 1, J({ enabled, s1, r1, m1: m1.map((m) => m.q) }));
+  ok('K1 [successor: the head says On This Page, with no count] a colour from the list over selected words: the words wear it, the list says MARKS 1 and shows them, and the entry holds the mark', enabled.every(Boolean) && s1.length === 1 && s1[0].c === 'wz-mk-1' && s1[0].t === 'gone out further' && r1.length === 1 && /gone out further/.test(r1[0].t) && m1.length === 1 && m1[0].q === 'gone out further' && m1[0].c === 1, J({ enabled, s1, r1, m1: m1.map((m) => m.q) }));
 
   // K2a: a REAL drag (Fable, 9:49 am: "K2 needs a real drag, down, move, up"): the bar is not up while the pointer is down, it is up when the pointer is let go, and it goes when she clicks away
   {
@@ -217,7 +226,9 @@ try { await withHarness(async (app) => {
   await open('mk3-cap');
   await select(BIGTEXT.indexOf('w300x'), BIGTEXT.indexOf('w300x') + 5); await sleep(300);
   const capDisabled = await ev("[...document.querySelectorAll('[data-marks] .wz-marks-colours button[data-mark-colour]')].map((b) => b.disabled)");
-  ok('K9 at the cap (200) the colours are off and the list says so', capDisabled.length === 3 && capDisabled.every(Boolean) && (await ev("!!document.querySelector('[data-marks-cap]')")) && /marks\s*200/i.test(await title()), J({ capDisabled, t: await title() }));
+  // PARKED (menus piece D, Dec 25: the list's head on a Page reads "On This Page"; it counts nothing). As it stood:
+  //> ok('K9 at the cap (200) the colours are off and the list says so', capDisabled.length === 3 && capDisabled.every(Boolean) && (await ev("!!document.querySelector('[data-marks-cap]')")) && /marks\s*200/i.test(await title()), J({ capDisabled, t: await title() }));
+  ok('K9 [successor: the head says On This Page, with no count] at the cap (200) the colours are off and the list says so', capDisabled.length === 3 && capDisabled.every(Boolean) && (await ev("!!document.querySelector('[data-marks-cap]')")) && /on this page/i.test(await title()), J({ capDisabled, t: await title() }));
 
   // K10: arriving marks, with a selection held
   await open(ID);

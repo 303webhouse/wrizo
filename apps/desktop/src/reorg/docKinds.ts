@@ -46,10 +46,12 @@ export function pageSetupFor(style: DocStyle): PageSetupPatch | null {
 
 // ---------------------------------------------------------------- Special Parts, each in its right place
 
-export type SpecialKind = 'title' | 'abstract' | 'toc' | 'ack' | 'sources' | 'appendix' | 'index';
+export type SpecialKind = 'title' | 'copyright' | 'dedication' | 'epigraph' | 'abstract' | 'toc' | 'ack' | 'about' | 'sources' | 'appendix' | 'index';
 /** The order the Special Parts keep: the front four, the body between, then the sources, then the Appendix last. */
-const RANK: Record<SpecialKind, number> = { title: 0, abstract: 1, toc: 2, ack: 3, sources: 100, appendix: 101, index: 102 };
-const NAMES: Record<Exclude<SpecialKind, 'sources'>, string> = { title: 'Title Page', abstract: 'Abstract', toc: 'Table of Contents', ack: 'Acknowledgments', appendix: 'Appendix', index: 'Index' };
+const RANK: Record<SpecialKind, number> = { title: 0, abstract: 1, toc: 2, ack: 3, copyright: 0.2, dedication: 0.4, epigraph: 0.6, sources: 100, appendix: 101, index: 102, about: 104 };
+// A STORY'S BOOK (Fable, Dec 26): Title Page, Copyright, Dedication, Epigraph, Contents in front; Acknowledgments and About the Author behind the last chapter
+const BOOK_RANK: Record<SpecialKind, number> = { ...RANK, abstract: 0.8, ack: 103 };
+const NAMES: Record<Exclude<SpecialKind, 'sources'>, string> = { title: 'Title Page', copyright: 'Copyright', dedication: 'Dedication', epigraph: 'Epigraph', abstract: 'Abstract', toc: 'Table of Contents', ack: 'Acknowledgments', about: 'About the Author', appendix: 'Appendix', index: 'Index' };
 /** What a Special Part is called (the sources Part by the style guide; null where it has none). */
 export const specialName = (kind: SpecialKind, style: DocStyle): string | null => (kind === 'sources' ? sourcesName(style) : NAMES[kind]);
 /** Title Page and Bibliography are Machina's existing templates; the rest are empty named Parts. */
@@ -63,6 +65,10 @@ export function specialOf(part: PlacePart): SpecialKind | null {
   const n = part.name.trim().toLowerCase();
   if (n === 'title page') return 'title';
   if (n === 'abstract') return 'abstract';
+  if (n === 'copyright') return 'copyright';
+  if (n === 'dedication') return 'dedication';
+  if (n === 'epigraph') return 'epigraph';
+  if (n === 'about the author') return 'about';
   if (n === 'table of contents') return 'toc';
   if (n === 'acknowledgements' || n === 'acknowledgments') return 'ack';
   if (n === 'appendix') return 'appendix';
@@ -70,16 +76,27 @@ export function specialOf(part: PlacePart): SpecialKind | null {
   return SOURCE_WORDS.includes(n) ? 'sources' : null;
 }
 
+/** A page of a book that is laid as a book lays it (a story's alone; known by its name, so a rename makes it an ordinary Section). */
+export type BookPage = 'copyright' | 'dedication' | 'epigraph' | 'about';
+export function bookPageOf(name: string): BookPage | null {
+  const kind = specialOf({ id: '', name, template: null });
+  return kind === 'copyright' || kind === 'dedication' || kind === 'epigraph' || kind === 'about' ? kind : null;
+}
+
 /** Where a Special Part goes among a Doc's Parts: `afterId` is the Part it follows (null: first), `existing` the Part that already is one (found, never made twice). */
-export function placeSpecial(parts: readonly PlacePart[], kind: SpecialKind): { afterId: string | null; existing: string | null } {
+export function placeSpecial(parts: readonly PlacePart[], kind: SpecialKind, /** a story: its book's order */ book = false): { afterId: string | null; existing: string | null } {
+  const rank = book ? BOOK_RANK : RANK;
   const there = parts.find(p => specialOf(p) === kind);
   if (there) return { afterId: null, existing: there.id };
   let afterId: string | null = null;
   // the Index is last of all: nothing else goes after it
   const before = parts.filter(p => kind === 'index' || specialOf(p) !== 'index');
-  if (RANK[kind] < 100) {
+  if (rank[kind] < 100) {
     // the front: after the leading run of front Special Parts that rank before it
-    for (const p of parts) { const s = specialOf(p); if (s && RANK[s] < 100 && RANK[s] < RANK[kind]) afterId = p.id; else break; }
+    for (const p of parts) { const s = specialOf(p); if (s && rank[s] < 100 && rank[s] < rank[kind]) afterId = p.id; else break; }
+  } else if (book && (kind === 'ack' || kind === 'about')) {
+    // behind the last chapter: Acknowledgments before About the Author
+    for (const p of parts) { const s = specialOf(p); if (!s || rank[s] < rank[kind]) afterId = p.id; }
   } else if (kind === 'sources') {
     // near the end: after everything but an Appendix
     for (const p of before) if (specialOf(p) !== 'appendix') afterId = p.id;

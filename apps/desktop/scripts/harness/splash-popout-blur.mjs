@@ -20,7 +20,9 @@ const THEMES = [
   { key: 'plateau', name: 'Arbor', dim: 'rgba(10, 5, 3, 0.72)', door: '.arbor2-front-doors .arbor2-door.wz-arrival-signin', query: '', rooms: { attr: 'data-arbor2-room', night: 'night', day: 'day', clock: 'arbor2Clock' } },
   { key: 'flux', name: 'Flux', dim: 'rgba(2, 12, 16, 0.74)', door: '.wz-flux5 [data-flux-door=login]', query: '', rooms: null },
   { key: 'machina', name: 'Machina', dim: 'rgba(0, 0, 0, 0)', door: 'button.wz-arrival-signin', query: '', rooms: { attr: 'data-machina2-room', night: 'dark', day: 'light', clock: 'machina2Clock' } },
-  { key: 'nomad', name: 'Nomad', dim: 'rgba(8, 4, 0, 0.55)', door: 'button.wz-arrival-signin, .nomad-front [data-nomad-door=signin] button.hit', query: '?nomad=1', rooms: { attr: 'data-nomad-room', night: 'dark', day: 'light', pick: true } },
+  // SUPERSEDED (Dec 26: Nomad's sign-in panel wears Nomad, and what is behind it is veiled in Nomad's own sky, by night and by day, and no more in a brown; nomad-splash.css), verbatim:
+  //> { key: 'nomad', name: 'Nomad', dim: 'rgba(8, 4, 0, 0.55)', door: 'button.wz-arrival-signin, .nomad-front [data-nomad-door=signin] button.hit', query: '?nomad=1', rooms: { attr: 'data-nomad-room', night: 'dark', day: 'light', pick: true } },
+  { key: 'nomad', name: 'Nomad', dim: { night: 'color(srgb 0.0784314 0.027451 0.0313726 / 0.45)', day: 'color(srgb 0.960784 0.956863 0.901961 / 0.45)' }, door: 'button.wz-arrival-signin, .nomad-front [data-nomad-door=signin] button.hit', query: '?nomad=1', rooms: { attr: 'data-nomad-room', night: 'dark', day: 'light', pick: true } },
 ];
 
 const REACH = (sel) => `(() => { const b = [...document.querySelectorAll(${J(sel)})].find((e) => e.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const t = document.elementFromPoint(x, y); return t && (t === b || b.contains(t)) ? { x: Math.round(x), y: Math.round(y) } : null; })()`;
@@ -35,7 +37,8 @@ const LAYER = `(() => {
     pop: pop ? pop.getAttribute('data-popout') : null, popZ: pop ? getComputedStyle(pop).zIndex : null };
 })()`;
 // the picture is blurred 8 px (every part that shows), nothing live blurs the backdrop (it cost every key typed 7 to 20 ms), the layer is the theme's dim, above the picture and under the panel, over the whole door
-const blurred = (l, t) => !!l && l.over && l.content !== 'none' && l.live === 'none' && l.pics.length > 0 && l.pics.every((f) => f === 'blur(8px)') && l.bg === t.dim && l.z === '7' && Number(l.popZ) > 7 && l.w === `${l.arrW}px` && l.h === `${l.arrH}px`;
+const dimOf = (t, tag) => (typeof t.dim === 'string' ? t.dim : t.dim[/ day$/.test(tag ?? '') ? 'day' : 'night']);
+const blurred = (l, t, tag) => !!l && l.over && l.content !== 'none' && l.live === 'none' && l.pics.length > 0 && l.pics.every((f) => f === 'blur(8px)') && l.bg === dimOf(t, tag) && l.z === '7' && Number(l.popZ) > 7 && l.w === `${l.arrW}px` && l.h === `${l.arrH}px`;
 
 // the picture behind (whichever this theme holds there) and the panel, in the screen's own pixels
 const RECTS = `(() => {
@@ -107,7 +110,7 @@ await withHarness(async (app) => {
     await soft(`(() => { const p = document.querySelector('.wz-popout'); return !!p && p.getAttribute('data-popout') === '${name}' && !!p.querySelector('input.wz-field'); })()`, 10000);
     await sleep(900);   // the picture behind settles (.35 s)
     const l = await ev(LAYER);
-    ok(`[${tag}] B1 ${name}: the picture is blurred 8 px, nothing live blurs the backdrop, the layer is the theme's dim, above the picture and under the panel, over the whole door`, !!l && l.pop === name && blurred(l, t), l);
+    ok(`[${tag}] B1 ${name}: the picture is blurred 8 px, nothing live blurs the backdrop, the layer is the theme's dim, above the picture and under the panel, over the whole door`, !!l && l.pop === name && blurred(l, t, tag), l);
     const rects = await ev(RECTS);
     let on = null, off = null;
     if (rects && rects.panel) {
@@ -159,7 +162,7 @@ await withHarness(async (app) => {
       await front(t, 'night', { reset: true });
       await face(t, night, 'reset');
       const mut = await ev("(() => { const a = document.querySelector('.wz-arrival'); a.removeAttribute('data-over-splash'); return null; })()").then(() => ev(LAYER));
-      ok(`[${night}] M1 (mutant) the attribute taken away: the layer goes and B1's read goes red`, !!mut && !mut.over && !blurred(mut, t), mut);
+      ok(`[${night}] M1 (mutant) the attribute taken away: the layer goes and B1's read goes red`, !!mut && !mut.over && !blurred(mut, t, night), mut);
       if (t.rooms) {
         const day = await front(t, 'day');
         ok(`[${t.name} day] B0 (premise) the day room, read back from the page`, day);
