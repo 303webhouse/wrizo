@@ -1173,8 +1173,10 @@ html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; 
    with its own scroll. DeskFrame marks the stage data-foot and gives them no room from the Page. */
 .desk-frame-stage[data-foot] :is(.wz-sliver-panel[data-open='true'], .wz-tutor-panel[data-open='true']),
 .desk-frame-stage[data-foot] > .desk-frame-cascade-anchor > :is(.wz-cascade-panel:not([data-visible='false']), .wz-cascade-survey){
-  position:fixed !important; left:0 !important; right:0 !important; top:auto !important; bottom:0 !important;
-  width:auto !important; max-width:none !important; height:auto !important; max-height:50vh !important;
+  position:fixed !important; left:0 !important; right:0 !important; top:auto !important; bottom:0 !important; margin:0 !important;
+  width:auto !important; max-width:none !important; height:50vh !important; max-height:50vh !important; box-sizing:border-box !important;
   overflow-y:auto !important; z-index:900; transform:none !important; translate:none !important;
   box-shadow:0 -10px 30px rgba(0,0,0,.35);
 }
+/* the stage is isolated and stands under the rail: while a menu is up it comes over it, so the menu is whole from edge to edge */
+.desk-frame-stage[data-foot-up]{ z-index:40; }

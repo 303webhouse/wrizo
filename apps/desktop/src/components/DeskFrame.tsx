@@ -259,6 +259,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const footed = window.innerWidth < FOOT_W;
       stage.toggleAttribute('data-foot', footed);
       if (footed && !!pop && !!second) rail?.setAttribute('data-one-layer', 'true'); else if (footed) rail?.removeAttribute('data-one-layer');
+      stage.toggleAttribute('data-foot-up', footed && (tools || tutor || out));
       if (footed) keepCaretAbove(stage, tools || tutor || out);
       const open = !footed && !zoomed && (tools || tutor || out || !!note);
       let from: number | null = null, beside = 0, one = false;   // the pop-out's left edge; the width the pop-out keeps beside its second layer
