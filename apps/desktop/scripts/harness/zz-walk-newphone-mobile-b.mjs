@@ -210,7 +210,7 @@ const server_words = async () => {
   const got = await fetch(`${BASE}/api/sync`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify({ push: {}, lastSyncAt: null }) });
   if (!got.ok) return 'sync failed ' + got.status;
   const body = await got.json();
-  return (body.pull?.journalEntries || []).map((r) => ({ id: r.id, type: r.pageType, words: String(r.text || '').trim().split(/\s+/).filter(Boolean).length, first: String(r.text || '').slice(0, 40) }));
+  return (body.pull?.journalEntries || []).map((r) => ({ id: r.id, type: r.pageType, words: String(r.text || '').trim().split(/\s+/).filter(Boolean).length, first: String(r.text || '').slice(0, 30), cards: (r.boxes || []).filter((b) => b.text).map((b) => String(b.text).slice(0, 50)) }));
 };
 const SENTENCES = [
   'My mother kept bees for thirty years and never once wrote down how she did it.',
@@ -244,7 +244,8 @@ await step('U3 she signs in on the phone', async () => {
   await press({ sel: '.wz-popout button[type=submit]' }, 9000);
   await see('signed-in');
   for (let i = 0; i < 4; i += 1) {
-    if (await ev(`!!document.querySelector('.forward-only-editor, [contenteditable="true"], textarea')`)) break;
+    const picking = await ev(`/Pick where you/.test(document.body.innerText || '')`);
+    if (!picking && await ev(`!!document.querySelector('.forward-only-editor, [contenteditable="true"], textarea')`)) break;
     const went = (await press({ text: 'Start in Machina' }, 4000)) || (await press({ text: 'Write' }, 4000)) || (await press({ text: 'Start Writing' }, 4000)) || (await press({ text: 'New' }, 3500)) || (await press({ text: 'Continue' }, 3000));
     await see('toward-writing-' + i);
     if (!went) break;
@@ -255,8 +256,12 @@ await step('U3 she signs in on the phone', async () => {
 await step('U4 the first hundred words, the keys standing', async () => {
   const at = await locate({ sel: '.forward-only-editor, [contenteditable="true"], textarea' });
   log('   the place to write: ' + JSON.stringify(at && { y: Math.round(at.y), h: Math.round(at.h), w: Math.round(at.w) }));
+  log('   the look now: ' + (await ev(`document.documentElement.getAttribute('data-theme')`)) + '; picker still up: ' + (await ev(`/Pick where you/.test(document.body.innerText || '')`)));
+  const room = () => ev(`(() => { const e = document.querySelector('.mode-page, .forward-only-editor'); const t = document.querySelector('.mode-scroll') || e; if (!e) return null; const r = e.getBoundingClientRect(), v = t.getBoundingClientRect(); return { win: innerHeight, sheetTop: Math.round(r.top), viewTop: Math.round(v.top), viewBottom: Math.round(v.bottom) }; })()`);
+  log('   keys down, the sheet: ' + JSON.stringify(await room()));
   if (at) await tapAt(at.x, Math.min(at.y, 500), 900);
   await kb(true);
+  log('   keys up, the sheet: ' + JSON.stringify(await room()));
   await see('write-keys-up');
   for (let i = 0; i < SENTENCES.length; i += 1) {
     await type(SENTENCES[i]); await enter(); await sleep(700);
@@ -290,7 +295,9 @@ await step('U7 the phone companion, signed in', async () => {
     log('   companion caret: ' + JSON.stringify(await caret()));
     await shot('m-written-keys'); await kb(false);
     await press({ sel: '[data-done]' }, 6000); await see('m-after-done');
+    await sleep(9000);
     log('   the server holds now: ' + JSON.stringify(await server_words()));
+    if (await press({ text: 'Notes' }, 3000)) await see('m-notes');
   }
 });
 
@@ -312,6 +319,7 @@ await step('U8 found again on the desk', async () => {
   if (await press({ text: 'Start in Machina' }, 4000)) await see('desk-after-look');
   if (!(await ev(`(document.body.innerText || '').includes('My mother kept bees')`))) { await press({ text: 'Pages' }, 2500); await see('desk-pages'); }
   log('   her words on the desk: ' + (await ev(`(document.body.innerText || '').includes('My mother kept bees')`)));
+  if (await press({ text: 'NOTES' }, 3500)) { await see('desk-notes'); log('   what she wrote in the phone app, in Notes on the desk: ' + (await ev(`(document.body.innerText || '').includes('the smoker goes out')`))); }
 });
 
 await step('U9 the companion on a phone that was never signed in', async () => {
