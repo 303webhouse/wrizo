@@ -238,7 +238,7 @@ function geometry(s: PageSetup, face?: string): Geo {
   };
 }
 
-interface Page { pins?: number[]; runs: PdfRun[]; rules: PdfRule[]; g: number; images?: PdfImage[]; /** the note lines at its foot */ notes: Line[]; /** its first note line runs on from the page before */ runOn?: boolean }
+interface Page { pins?: number[]; /** her Title Page stands on it, words or none */ held?: true; runs: PdfRun[]; rules: PdfRule[]; g: number; images?: PdfImage[]; /** the note lines at its foot */ notes: Line[]; /** its first note line runs on from the page before */ runOn?: boolean }
 
 /** A printed line on a page, its left at `x` and its baseline at `y`: its runs, and the lines drawn under or through its words. */
 function draw(p: Page, line: Line, x0: number, y: number): void {
@@ -302,8 +302,9 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
   let before: Set | null = null;
   for (let i = 0; i < sets.length; i += 1) {
     const s = sets[i], at = blocks[i].sec ?? 0, k = pitchOf(blocks[i], how.tall ?? 1), geo = k === 1 ? geos[at] : { ...geos[at], pitch: geos[at].pitch * k };
-    if (at !== g) { g = at; if (page().runs.length || page().images) turn(); else { page().g = g; y = geo.top; } before = null; }
-    if (blocks[i].fresh && (page().runs.length || page().images)) { turn(); before = null; }
+    if (at !== g) { g = at; if (page().runs.length || page().images || page().held) turn(); else { page().g = g; y = geo.top; } before = null; }
+    if (blocks[i].fresh && (page().runs.length || page().images || page().held)) { turn(); before = null; }
+    if (blocks[i].mark?.startsWith('Cover')) page().held = true;   // an empty one is a page all the same, as in Word and the count
     const one = (measured ? 13.8 : 12) * (k === 1 ? 1 : k);   // a single line, at her size
     const lead = blocks[i].lead, step = blocks[i].step ?? (blocks[i].single ? one : Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25));
     if (before && !(before.tight && s.tight && !blocks[i - 1].toc?.last) && y < geo.top) y -= blocks[i - 1]?.open ? GAP : how.gap;
