@@ -67,7 +67,7 @@ export function TitlePageSheet({
         onChange={e => commit({ ...fields, contact: e.target.value.split('\n') })}
         onFocus={onFocus} onBlur={onBlur}
       />
-      {(drawn || fields.words.trim() !== '') && <input
+      {(drawn || fields.words.trim() !== '') && <input data-curls=""
         className="wz-ts-words" data-field="words" type="text" spellCheck={false}
         aria-label="Word count line" placeholder={hint ?? undefined}
         value={fields.words}
@@ -76,7 +76,7 @@ export function TitlePageSheet({
         onFocus={onFocus} onBlur={onBlur}
       />}
       <div className="wz-ts-mid">
-        <textarea
+        <textarea data-curls=""
           ref={titleRef}
           className="wz-ts-title" data-field="title" rows={1}
           aria-label="Title" placeholder="Title"
@@ -86,7 +86,7 @@ export function TitlePageSheet({
           onFocus={onFocus} onBlur={onBlur}
         />
         <div className="wz-ts-by" aria-hidden="true">by</div>
-        <input
+        <input data-curls=""
           ref={authorRef}
           className="wz-ts-author" data-field="author" type="text" spellCheck={false}
           aria-label="Author" placeholder="Author"

@@ -61,6 +61,7 @@ import { showingKept } from './store/showingMark';
 import { isNomad } from './nomad/flag';
 // STORAGE STEP 2: nothing of the app starts, and nothing is drawn, before the device's copy is in the cache (store/persistence/core.ts). The first boot after the move never shows an empty app.
 import { onStoreSlow, storageReady } from './store/persistence/core';
+import { installCurlyFields } from './store/curlyFields';
 import { storeAnswered, storeUnreadable } from './storeUnreadable';
 import { dressFirst, inTime } from './firstLook';
 import { liftGround } from './store/ground';
@@ -79,6 +80,7 @@ const dress = (): Promise<void> => {
 const start = async (dressed: Promise<void>): Promise<void> => {
   installFileSeams();
   installDropGuard();
+  installCurlyFields();
   const look: Promise<unknown>[] = [dressed];
   if (FLUX3) look.push(import('./flux3/boot'));
   // THE ARBOR REDESIGN (src/arbor2/flag.ts): on by default in Arbor (Nick, Nov 15). Its CSS and modules load when Arbor is the theme at boot, or the

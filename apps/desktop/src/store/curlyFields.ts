@@ -1,0 +1,38 @@
+// CURLY QUOTES IN A BOX THAT PRINTS (Fable, Dec 26, 11:58: "every place whose words are printed"). A field marked data-curls (a title, a Page's or Project's name, a caption, a cell, a Card's title and
+// fields) takes her marks curled as she types. The mark is swapped through the browser's own edit, so one Ctrl+Z gives the straight one back and it stays. One listener, for every marked field.
+import { curlTyped, curls } from './curly';
+
+type Box = HTMLInputElement | HTMLTextAreaElement;
+
+export function installCurlyFields(doc: Document = document): () => void {
+  let busy = false;
+  const turn = (el: Box, at: number): void => {
+    const was = el.value, next = curlTyped(was, at);
+    if (!next) return;
+    const start = el.selectionStart, end = el.selectionEnd;
+    busy = true;
+    for (let i = was.length - 1; i >= 0; i -= 1) {
+      if (was[i] === next[i]) continue;
+      el.setSelectionRange(i, i + 1);
+      doc.execCommand('insertText', false, next[i]);
+    }
+    if (start !== null && end !== null) el.setSelectionRange(start, end);
+    busy = false;
+  };
+  const boxOf = (e: Event): Box | null => {
+    const el = e.target as Box;
+    return !busy && curls() && el.matches?.('input[data-curls], textarea[data-curls]') ? el : null;
+  };
+  const onInput = (e: Event): void => {
+    const el = boxOf(e), made = e as InputEvent;
+    if (el && made.inputType === 'insertText' && made.data?.length === 1 && el.selectionStart) turn(el, el.selectionStart - 1);
+  };
+  // a mark a dead key composes
+  const onComposed = (e: Event): void => {
+    const el = boxOf(e);
+    if (el && /["']$/.test((e as CompositionEvent).data ?? '') && el.selectionStart) turn(el, el.selectionStart - 1);
+  };
+  doc.addEventListener('input', onInput);
+  doc.addEventListener('compositionend', onComposed);
+  return () => { doc.removeEventListener('input', onInput); doc.removeEventListener('compositionend', onComposed); };
+}

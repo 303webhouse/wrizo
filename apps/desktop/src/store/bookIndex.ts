@@ -1,3 +1,4 @@
+import { unCurl } from './curly';
 // HER INDEX (SCRIPT; Fable, Dec 24: links-web-index-brief-dec24.md, section D, the part with no AI). What is kept with the Project, and nothing else: her entries, what stands under what, "see also", and the
 // mentions she dropped (Nick, Dec 9). No count, no page and no sentence is saved: they are read off her words each time. PURE: no store, no DOM.
 //
@@ -50,7 +51,7 @@ const isWordChar = (c: string): boolean => /[\p{L}\p{N}]/u.test(c);
 export function fingerprint(words: readonly string[]): string {
   if (!words.length) return '';
   let h = 0x811c9dc5;
-  for (const c of words.join(' ').toLocaleLowerCase()) { h ^= c.codePointAt(0)!; h = Math.imul(h, 0x01000193) >>> 0; }
+  for (const c of unCurl(words.join(' ').toLocaleLowerCase())) { h ^= c.codePointAt(0)!; h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(36);
 }
 const wordsOf = (s: string): string[] => s.match(WORD) ?? [];
@@ -60,7 +61,7 @@ const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export function mentionsOf(terms: readonly string[], sections: readonly IndexSection[], anyCase: boolean): Mention[] {
   const wanted = [...new Set(terms.map((t) => t.trim()).filter(Boolean))].sort((x, y) => y.length - x.length);
   if (!wanted.length) return [];
-  const alts = wanted.flatMap((t) => (anyCase ? [t] : [t, t.toLocaleUpperCase()])).map((t) => escapeRe(t).replace(/\\?\s+/g, '\\s+').replace(/['’]/g, "['’]"));
+  const alts = wanted.flatMap((t) => (anyCase ? [t] : [t, t.toLocaleUpperCase()])).map((t) => escapeRe(t).replace(/\\?\s+/g, '\\s+').replace(/['‘’]/g, "['‘’]").replace(/["“”]/g, '["“”]'));
   const re = new RegExp([...new Set(alts)].join('|'), anyCase ? 'giu' : 'gu');
   const out: Mention[] = [];
   const seen = new Map<string, number>();

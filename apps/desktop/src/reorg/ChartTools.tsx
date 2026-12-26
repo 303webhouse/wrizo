@@ -166,21 +166,21 @@ export function ChartTools({ nth, at, onBack, onMade }: { nth: number | null; at
         <input ref={picker} type="color" hidden data-chart-own="" value={own ?? CHART_COLOURS[0]} onChange={(e) => change({ colour: e.target.value.toUpperCase() })} />
       </div>
       <div className="wz-figs-grid" data-chart-grid="">
-        <input className="wz-figs-in wz-figs-col" data-chart-col="name" value={draft.name} placeholder={t('chartName')} aria-label={t('chartName')} onChange={(e) => change({ name: e.target.value }, 'char')} />
+        <input data-curls="" className="wz-figs-in wz-figs-col" data-chart-col="name" value={draft.name} placeholder={t('chartName')} aria-label={t('chartName')} onChange={(e) => change({ name: e.target.value }, 'char')} />
         <input className="wz-figs-in wz-figs-col wz-figs-num" data-chart-col="number" value={draft.number} placeholder={t('chartNumber')} aria-label={t('chartNumber')} onChange={(e) => change({ number: e.target.value }, 'char')} />
         {draft.rows.map(([a, b], i) => (
           <div key={i} className="wz-figs-pair" data-chart-row={i}>
-            <input className="wz-figs-in" data-chart-name="" value={a} aria-label={`${t('chartName')} ${i + 1}`} autoFocus={i === 0 && nth === null} onFocus={() => { focused.current = `${i}`; }} onPaste={paste(i)} onChange={(e) => row(i, 0, e.target.value)} />
+            <input data-curls="" className="wz-figs-in" data-chart-name="" value={a} aria-label={`${t('chartName')} ${i + 1}`} autoFocus={i === 0 && nth === null} onFocus={() => { focused.current = `${i}`; }} onPaste={paste(i)} onChange={(e) => row(i, 0, e.target.value)} />
             <input className="wz-figs-in wz-figs-num" data-chart-number="" inputMode="decimal" value={b} aria-label={`${t('chartNumber')} ${i + 1}`} onPaste={paste(i)} onChange={(e) => row(i, 1, e.target.value)} onBlur={() => { const v = cleanNumber(b); if (v !== null && v !== b) row(i, 1, v); }} />
           </div>
         ))}
       </div>
       {nth === null && <p className="wz-figs-hint">{t('chartHint')}</p>}
       <label className="wz-figs-label"><span>{t('figuresCaption')}</span>
-        <input className="wz-figs-in" data-figure-caption-in="" type="text" value={draft.caption} placeholder={t('chartCaptionHint')} onChange={(e) => change({ caption: e.target.value }, 'char')} />
+        <input data-curls="" className="wz-figs-in" data-figure-caption-in="" type="text" value={draft.caption} placeholder={t('chartCaptionHint')} onChange={(e) => change({ caption: e.target.value }, 'char')} />
       </label>
       <label className="wz-figs-label"><span>{t('figuresNote')}</span>
-        <input className="wz-figs-in" data-figure-note-in="" type="text" value={draft.note} placeholder={t('figuresNoteTableHint')} onChange={(e) => change({ note: e.target.value }, 'char')} />
+        <input data-curls="" className="wz-figs-in" data-figure-note-in="" type="text" value={draft.note} placeholder={t('figuresNoteTableHint')} onChange={(e) => change({ note: e.target.value }, 'char')} />
       </label>
     </div>
   );

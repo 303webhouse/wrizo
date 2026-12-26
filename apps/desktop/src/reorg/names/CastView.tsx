@@ -85,7 +85,7 @@ export function CastView({ people, places, elsewhere, onAdd, renames, renameBox 
   const plus = (
     <button type="button" className="wz-cast-add" data-cast-add="" aria-label={t('storyBibleAddPerson')} title={t('storyBibleAddPerson')} aria-expanded={adding} onMouseDown={holdFocus} onClick={() => { setAdding(!adding); setDraft(''); }}>+</button>
   );
-  const box = adding && <input className="wz-cast-input" autoFocus aria-label={t('storyBibleAddPerson')} placeholder={t('storyBibleName')} value={draft} maxLength={60} onChange={(e) => setDraft(e.target.value)} onKeyDown={boxKey} onPaste={wall} onDrop={wall} />;
+  const box = adding && <input data-curls="" className="wz-cast-input" autoFocus aria-label={t('storyBibleAddPerson')} placeholder={t('storyBibleName')} value={draft} maxLength={60} onChange={(e) => setDraft(e.target.value)} onKeyDown={boxKey} onPaste={wall} onDrop={wall} />;
 
   return (
     <>
