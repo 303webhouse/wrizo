@@ -194,7 +194,7 @@ function Window({ ask }: { ask: NewAsk }) {
                   {tile.id === 'board'
                     ? BOARD_KINDS.map((k) => <li key={k.id}><button type="button" data-new-kind={k.id} onClick={() => made(() => makeBoard(making, k.id === 'cards' ? 'cards' : k.id))}>{t(k.word)}</button></li>)
                     : listOf(tile.id).map((id) => <li key={id}><button type="button" data-new-preset={id} title={makesOf(id)} onClick={() => pick('preset', id)}>{nameOf(id)}</button>{noteOf(id, nameOf(id))}</li>)}
-                  {tile.id !== 'board' && <li><button type="button" className="wz-new-further" data-new-further={tile.id} onClick={() => toEvery(GROUPS.find((g) => g.id === tile.id)?.id ?? null)}>{t('nwMore')}</button></li>}
+                  <li><button type="button" className="wz-new-further" data-new-further={tile.id} onClick={() => toEvery(GROUPS.find((g) => g.id === tile.id)?.id ?? null)}>{t('nwMore')}</button></li>
                 </ul>
               )}
             </div>
