@@ -10,6 +10,9 @@
 //   N9  the Guide's Close comes back to New, and Escape shuts New
 //   N10 after Every Preset, and after Not Sure?, the first Esc goes back to the tiles and the second shuts the window (Fable, 6:50 am)
 //   N11 "graphic novel" typed into Every Preset gives Comic Pages, and its press makes a Board that asks how many pages (Fable, Dec 26, 6:28 am)
+//   N12 Board's list ends in "More…", onto the Board presets alone (Fable, Dec 26, 7:13 am)
+//   N13 on an ordinary laptop (1366 x 625, 1280 x 590) every button of New, the Board list's "More…" too, can be reached and pressed (Fable, 7:13 am, line 5)
+//   N14 Find or Do gives Comic Pages for "graphic novel", after her own line with those words, and the press makes the Board (Fable, 7:13 am)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
@@ -115,12 +118,46 @@ await withHarness(async (app) => {
   await press('[data-new-window] [data-new-preset="visual-comic"]', 2500);
   const asked = await ev("({ q: document.querySelector('.deck-wizard-question')?.textContent.trim() ?? null, options: document.querySelectorAll('.deck-wizard-option-btn').length, shut: !document.querySelector('[data-new-window]') })");
   ok('N11 "graphic novel" typed into Every Preset gives Comic Pages, and its press makes a Board that asks how many pages', hits.includes('Comic Pages') && asked.q === 'How many pages?' && asked.options >= 3 && asked.shut, { hits, asked });
+
+  await openNew(); await press('[data-new-more="board"]');
+  const tail = await ev("[...document.querySelectorAll('[data-new-list=\"board\"] button')].map((b) => b.textContent.trim())");
+  await press('[data-new-further="board"]');
+  const only = await ev("({ groups: [...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => g.getAttribute('data-new-group')), names: [...document.querySelectorAll('[data-new-window] [data-new-preset] span')].map((e) => e.textContent), search: !!document.querySelector('[data-new-search]') })");
+  ok('N12 Board\'s list ends in "More…", onto the Board presets alone', tail.length === 7 && tail[6] === 'More…' && JSON.stringify(only.groups) === JSON.stringify(['board']) && only.names.includes('Comic Pages') && only.search, { tail, groups: only.groups, names: only.names.slice(0, 8) });
+
+  // every button of what stands in New: scrolled to inside its own box, then the point in its middle must be its own
+  const unreached = () => ev("[...document.querySelectorAll('[data-new-window] button')].filter((b) => b.getClientRects().length).filter((b) => { b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return !(y >= 0 && y <= innerHeight && x >= 0 && x <= innerWidth && h && (h === b || b.contains(h))); }).map((b) => b.textContent.trim() || b.getAttribute('aria-label'))");
+  const small = [];
+  for (const [w, h] of [[1366, 625], [1280, 590]]) {
+    await app.emulateDpr(1, 2560, 1250); await openNew(); await app.emulateDpr(1, w, h); await sleep(700);
+    const tiles = await unreached();
+    await ev("document.querySelector('[data-new-window]').scrollTop = 0; null");
+    const opened2 = await press('[data-new-more="board"]');
+    const list = await unreached();
+    const more = await press('[data-new-further="board"]');
+    const listed = await unreached();
+    small.push({ size: `${w}x${h}`, tiles, opened: opened2, list, more, listed: listed.slice(0, 6) });
+    await app.key('Escape'); await sleep(400); await app.key('Escape'); await sleep(600);
+  }
+  ok('N13 at 1366 x 625 and 1280 x 590 every button of New can be reached, the Board list\'s "More…" too', small.every((s) => s.opened && s.more && !s.tiles.length && !s.list.length && !s.listed.length), small);
+  await app.emulateDpr(1, 2560, 1250); await sleep(500);
+
+  await ev(`(() => { const p = window.wrizoCreateJournalPage; p({ id: 'nw-2', text: 'My graphic novel begins at the quay.', origin: 'journal', source: 'page', createdAt: '2026-04-02T00:00:00.000Z' }); window.wrizoFlushNow(); return null; })()`);
+  await ev("location.hash = '#/page/nw-1'; null"); await sleep(1200);
+  for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, nativeVirtualKeyCode: 75, modifiers: 2 });
+  await until("!!document.querySelector('[data-find-q]')", 4000);
+  await app.cdp('Input.insertText', { text: 'graphic novel' }); await sleep(700);
+  const found = await ev("[...document.querySelectorAll('[data-find-row]')].map((r) => [r.getAttribute('data-find-row'), r.querySelector('.wz-find-label')?.textContent ?? ''])");
+  const hersAt = found.findIndex((r) => /graphic novel begins/.test(r[1])), presetAt = found.findIndex((r) => r[0] === 'preset-deck-visual-comic');
+  await press('[data-find-row="preset-deck-visual-comic"]', 2500);
+  const asked2 = await ev("document.querySelector('.deck-wizard-question')?.textContent.trim() ?? null");
+  ok('N14 Find or Do gives Comic Pages for "graphic novel", after her own line with those words, and the press makes the Board', hersAt === 0 && presetAt > hersAt && asked2 === 'How many pages?', { found: found.slice(0, 6), hersAt, presetAt, asked2 });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 700)}]`}`);
 const passed = checks.filter((c) => c.pass).length;
 // SUPERSEDED (PRESETS-B, Dec 26: N11 added). As it stood:
 //> const all = checks.length === 10 && passed === checks.length;
-const all = checks.length === 11 && passed === checks.length;
+const all = checks.length === 14 && passed === checks.length;
 console.log(all ? `NEW-WINDOW-DEC25 VERIFY: PASS (${checks.length} checks)` : `NEW-WINDOW-DEC25 VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
 process.exit(all ? 0 : 1);

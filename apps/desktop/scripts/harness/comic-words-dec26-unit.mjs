@@ -1,6 +1,7 @@
 // A COMIC'S WORDS FIND ITS BOARD, BROWSERLESS (PRESETS-B; Fable, Dec 26, 6:28 am, VISUAL-B's line 7: "what does New, and Find, give for "comic", "manga", "graphic novel" and "panels"?").
 //   C1  New's list: "comic", "comics", "comic book", "manga", "graphic novel" and "panels" each find Comic Pages; a name still stands first ("comic" Comic Pages, "manga" Manga Five)
 //   C2  every search word written for a Visual preset finds that preset in New, as it does in a Board's own presets window
+//   C3  Find or Do answers the comic's four words ("comics", "comic book", "graphic novel", "webcomic"), from the start of a word, after a preset's name, and no other search word (Fable, 7:13 am)
 // Run: node scripts/harness/comic-words-dec26-unit.mjs (from apps/desktop; needs no box turn)
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -11,7 +12,9 @@ const DESKTOP = join(here, '..', '..');
 const SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 2;
+// SUPERSEDED (PRESETS-B, Dec 26: C3 added). As it stood:
+//> const EXPECTED = 2;
+const EXPECTED = 3;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 700)}`}`); };
 
 const load = async (entry) => {
@@ -20,7 +23,7 @@ const load = async (entry) => {
 };
 
 try {
-  const M = await load("export { newList } from './reorg/newWindow/newList'; export { searchLibrary } from './reorg/doors/doorData'; export { VISUAL_SEARCH } from './reorg/searchWords'; export { VISUAL_PRESETS } from './decks/visual'; export { CANONICAL_CHROME } from './store/lexicon/canonical/chrome'; export { CANONICAL_DECKS } from './store/lexicon/canonical/decks';");
+  const M = await load("export { newList } from './reorg/newWindow/newList'; export { searchLibrary } from './reorg/doors/doorData'; export { presetFinds } from './reorg/find/findPresets'; export { VISUAL_SEARCH } from './reorg/searchWords'; export { VISUAL_PRESETS } from './decks/visual'; export { CANONICAL_CHROME } from './store/lexicon/canonical/chrome'; export { CANONICAL_DECKS } from './store/lexicon/canonical/decks';");
   const words = { ...M.CANONICAL_CHROME, ...M.CANONICAL_DECKS };
   const items = M.newList((k) => words[k] ?? k);
   const found = (q) => M.searchLibrary(items, q).map((x) => x.name);
@@ -31,6 +34,12 @@ try {
 
   const unread = M.VISUAL_PRESETS.flatMap((v) => (M.VISUAL_SEARCH[v.id] ?? []).filter((w) => !M.searchLibrary(items, w).some((x) => x.id === v.id)).map((w) => `${v.id}: ${w}`));
   ok('C2 every search word written for a Visual preset finds that preset in New', unread.length === 0 && M.VISUAL_PRESETS.every((v) => (M.VISUAL_SEARCH[v.id] ?? []).length > 0), unread);
+
+  const find = (q) => M.presetFinds(items, q).map((x) => x.name);
+  const want = { comics: 'Comic Pages', 'comic book': 'Comic Pages', 'comic books': 'Comic Pages', 'graphic novel': 'Comic Pages', 'graphic n': 'Comic Pages', 'new graphic novel': 'Comic Pages', webcomic: 'Scroll Strip' };
+  const lost = Object.keys(want).filter((q) => !find(q).includes(want[q]));
+  const not = ['raphic novel', 'ebcomic', 'webtoon', 'storyboards', 'turnaround', 'co'].filter((q) => find(q).length > 0);
+  ok('C3 Find or Do answers the comic\'s four words from the start of a word, after a name, and no other search word', lost.length === 0 && not.length === 0 && find('graphic')[0] === 'Graphic Layout' && find('graphic').includes('Comic Pages') && JSON.stringify(find('manga')) === JSON.stringify(['Manga Five']), { lost, not, graphic: find('graphic'), manga: find('manga') });
 } catch (e) {
   failed += 1;
   console.log(`FAIL  the check itself stopped  ${String(e && e.stack || e).slice(0, 700)}`);
