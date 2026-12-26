@@ -32,7 +32,7 @@ await withHarness(async (app) => {
   const mouse = (type, x, y) => app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse' });
   const drag = async (pts) => { await mouse('mousePressed', pts[0][0], pts[0][1]); for (const p of pts.slice(1)) { await mouse('mouseMoved', p[0], p[1]); await sleep(16); } await mouse('mouseReleased', pts.at(-1)[0], pts.at(-1)[1]); await sleep(500); };
   const ED = '.forward-only-editor';
-  const text = () => ev(`[...document.querySelectorAll('${ED} .wz-row')].map((r) => r.textContent.replace(/\\u200b/g, '')).join('\\n')`);
+  const text = () => ev(`[...document.querySelector('${ED}').querySelectorAll('.wz-row')].map((r) => r.textContent.replace(/\\u200b/g, '')).join('\\n')`);   // (her Page's own: the page count keeps a hidden copy)
   const toEnd = async () => { await ev(`(() => { const ed = document.querySelector('${ED}'); ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()`); await sleep(300); };
   // where the last words stand, and where her caret's row and the lowest ink are, on the screen
   const geo = () => ev(`(() => { const ed = document.querySelector('${ED}'), sheet = ed.closest('.wz-ink-sheet').getBoundingClientRect(), rows = [...ed.querySelectorAll('.wz-row')];
@@ -113,7 +113,7 @@ await withHarness(async (app) => {
   const pdf = await ev(`(() => { const s = document.querySelector('[data-export-window] svg[data-export-sheet="pdf"]'); if (!s) return null;
     const i = s.querySelector('image[data-drawing]'), words = [...s.querySelectorAll('text')].find((t) => t.textContent.startsWith('Under the boat'));
     return i && words ? { inkTop: +i.getAttribute('y'), inkBottom: +i.getAttribute('y') + +i.getAttribute('height'), words: +words.getAttribute('y') } : null; })()`);
-  ok('EU6: Word gives the drawing its own room between her paragraphs; in the PDF her next words stand under it', J(paras.slice(-3)) === J(['Maren counted ', 'DRAWING', 'Under the boat']) && !!pdf && pdf.words - 8 >= pdf.inkBottom, { paras, pdf });
+  ok('EU6: Word gives the drawing its own room between her paragraphs; in the PDF her next words stand under it', J(paras.slice(-3)) === J(['The boat came ', 'DRAWING', 'Under the boat']) && !!pdf && pdf.words - 8 >= pdf.inkBottom, { paras, pdf });
 });
 const fails = checks.filter((c) => !c).length + (checks.length === EXPECTED ? 0 : 1);
 console.log(fails ? `\nENTER-UNDER-DRAWING VERIFY: FAIL - ${fails}/${EXPECTED} failed` : `\nENTER-UNDER-DRAWING VERIFY: PASS (${checks.length} checks)`);
