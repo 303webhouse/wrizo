@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { getPref, setPref, subscribePrefs } from '../prefsSaved';
 import { liveQuery, registerLiveSite } from '../../store/liveDom';
+import { NARROW_W } from '../../store/pageScale';
 
 // THE SPLIT SCREEN'S STATE (the reorg, phase 4.2, behind ?reorg=1 in Machina; reorg-plan.md section 9, Nick's ruling Nov 10: "a true split screen is allowed, and the page
 // may move when she opts into it"; Nov 19: the asset opens on the RIGHT, at HALF width, with a GRIP to drag).
@@ -33,8 +34,14 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 const subscribeSplit = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
+// UNDER NARROW_W THERE IS NO ROOM FOR TWO (Fable, Dec 26, 12:12 am): an open split is hidden, not closed, so it is back when the window is wide again, and its doors are not drawn (15-boards-connected.css)
+const tooNarrow = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(`(max-width: ${NARROW_W - 1}px)`) : null;
+tooNarrow?.addEventListener?.('change', notify);
+export const besideFits = (): boolean => !tooNarrow?.matches;
+
 /** Open `ref` beside page `pageId` (replacing whatever stood there: swapping an asset keeps where the grip was). */
 export function openSplit(pageId: string, ref: SplitRef): void {
+  if (!besideFits()) return;
   state = { pageId, ref: ref.boxId ? { entryId: ref.entryId, boxId: ref.boxId } : { entryId: ref.entryId } };
   notify();
 }
@@ -64,8 +71,8 @@ subscribePrefs(() => {
   if (w !== frac) { frac = w; notify(); }
 });
 /** the Page a split stands beside now, or null (a person's screen opens there, not over it: reorg/character/) */
-export const splitPageNow = (): string | null => state?.pageId ?? null;
-export const getSplit = (pageId: string): SplitRef | null => (state && state.pageId === pageId ? state.ref : null);
+export const splitPageNow = (): string | null => (besideFits() ? state?.pageId ?? null : null);
+export const getSplit = (pageId: string): SplitRef | null => (besideFits() && state && state.pageId === pageId ? state.ref : null);
 
 let snapKey = '';
 let snapVal: SplitRef | null = null;

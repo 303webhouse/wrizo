@@ -18,7 +18,7 @@ import { saidKept, saidPicture } from './whereSaidRead';
 import { CastView, type CastFace } from './names/CastView';
 import { useTheme } from '../store/theme';
 import { fromCharacter, screenOn } from './character/door';
-import { openSplit, splitBlocked } from './split/splitStore';
+import { openSplit, besideFits, splitBlocked } from './split/splitStore';
 import { renameInStory, type StoryRenamed } from './names/storyRename';
 import { readNotes } from './footnotes';
 import { movingToSection } from './menuCarry';
@@ -110,7 +110,7 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
 
   // their page beside hers: her Page stays where it is. Where a look has no such page, their Card opens as before
   const beside = (row: StoryRow, kind: 'person' | 'place') => {
-    if (!screenOn(kind, theme) || splitBlocked(undefined)) { openCard(row); return; }
+    if (!screenOn(kind, theme) || splitBlocked(undefined) || !besideFits()) { openCard(row); return; }
     flushNow();
     openSplit(entryId, { entryId: fromCharacter(row.board, row.card) });
   };

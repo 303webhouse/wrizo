@@ -294,9 +294,15 @@
 /* WORDS row 2 (Fable, Dec 22): Full Screen takes the colour of the place it stands in (--text-mid there), not --color-text-muted, which is resolved at :root and ignores the bar's own */
 .wz-fullscreen-toggle{ color:var(--text-mid); }
 
-@media (max-width:1099px){
+@media (max-width:639px){
   /* Below the DeskFrame gate, none of the above ever mounts — this rule is
      a documentation no-op (kept for a reviewer scanning the cascade), since
      .desk-frame's call sites themselves branch in JS at the same width. */
   .desk-frame{ display:none; }
 }
+
+/* under 1100 there is no room for two: the doors to Beside say nothing and are not drawn (reorg/split/splitStore.ts besideFits; Fable, Dec 26) */
+@media (max-width:1099px){
+  .wz-back-beside, .wz-world-besiderow, [data-plan-split], .wz-story-from{ display:none; }
+}
+

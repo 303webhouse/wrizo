@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { liveQuery, registerLiveSite } from './liveDom';
-import { onePanelAt } from './pageScale';
+import { NARROW_W, onePanelAt } from './pageScale';
 import { FLUX3 } from '../flux3/flag';
 import { reorgFor } from '../reorg/flag';
 import { NEW_LAND } from '../nomad/newLand';
@@ -145,6 +145,7 @@ if (typeof window !== 'undefined') (window as unknown as { wrizoOpenMenuAt?: unk
 // A SCRIPT TOO SINCE ITS SHEET GIVES THE RIGHT MENU ITS ROOM (Fable, Dec 25, 11:09 am: "one menu at a time stands on a laptop"), with the redesign on: the sheet gives one side (store/scriptYield.ts)
 const onePanel = (): boolean => {
   if (typeof window === 'undefined' || !onePanelAt(window.innerWidth)) return false;
+  if (window.innerWidth < NARROW_W) return true;   // under NARROW_W one menu at a time on every surface
   const stage = menusStage()?.classList;
   return !!stage && (stage.contains('desk-frame-stage--prose') || (stage.contains('desk-frame-stage--screenplay') && !!reorgFor(document.documentElement.getAttribute('data-theme'))));
 };

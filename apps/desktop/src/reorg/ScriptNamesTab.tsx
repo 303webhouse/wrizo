@@ -15,7 +15,7 @@ import { saidKept, saidKind, saidPicture } from './whereSaidRead';
 import { summonSaid } from './whereSaidState';
 import { useTheme } from '../store/theme';
 import { fromCharacter, screenOn } from './character/door';
-import { openSplit, splitBlocked } from './split/splitStore';
+import { openSplit, besideFits, splitBlocked } from './split/splitStore';
 import { characterKey, locationKey } from '../store/scriptNames';
 import type { RenamePlace } from '../store/scriptRename';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -100,7 +100,7 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
   const face = (row: NameRow, speaks: boolean): CastFace => {
     const card = cardsNamed(row.name, cards)[0];
     const boards = card ? [{ id: card.board, name: '', boxes: liveBoxes(getJournalEntry(card.board)?.boxes) }] : [];
-    const beside = card && speaks && saidKind(boards, card.board, card.card.id) && screenOn('person', theme) && !splitBlocked(undefined);
+    const beside = card && speaks && saidKind(boards, card.board, card.card.id) && screenOn('person', theme) && !splitBlocked(undefined) && besideFits();
     const count = speaks ? row.speeches : row.scenes;
     return {
       key: row.name, name: row.name, count, here: row.places.filter((p) => p.section === section).length,
