@@ -97,9 +97,10 @@ for (const theme of THEMES) {
 
       await open('st-tide');
       const at = await js('location.hash');
-      const picked5 = await trashFromList('st-loose');
+      // (a Page the list shows from where she is: her Project's other one)
+      const picked5 = await trashFromList('st-lamp');
       const s5 = await js(HERE);
-      ok(`S5 ${tag} a Page trashed while she is on another moves her nowhere and says nothing of this`, (await trashed('st-loose')) && s5.at === at && s5.line === null, { picked5, gone: await trashed('st-loose'), at, s5 });
+      ok(`S5 ${tag} a Page trashed while she is on another moves her nowhere and says nothing of this`, (await trashed('st-lamp')) && s5.at === at && s5.line === null, { picked5, gone: await trashed('st-lamp'), at, s5 });
     }, {});
   } catch (e) { ok(`RUN ${tag}`, false, String((e && e.message) || e).slice(0, 300)); }
 }
