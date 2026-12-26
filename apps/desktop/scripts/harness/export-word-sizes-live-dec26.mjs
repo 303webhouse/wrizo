@@ -24,8 +24,13 @@ let mark = 0;
 const para = () => `Q${String((mark += 1)).padStart(3, '0')} ${Array.from({ length: 16 + rnd(70) }, () => WORDS[rnd(WORDS.length)]).join(' ')}.`;
 const paras = (n) => Array.from({ length: n }, para).join('\n\n');
 const NAMES = ['Executive Summary', 'Introduction', 'Findings', 'Recommendations', 'Appendix'];
-const TEXTS = [paras(4), paras(8), `${paras(4)}\n\n## The boats\n\n${paras(5)}\n\n## The weather\n\n${paras(4)}`, paras(9), paras(7)];
-const fold = (s) => s.replace(/^##+\s*/, '').replace(/\s+/g, ' ').trim();
+// SUPERSEDED (Fable, Dec 26, 7:54 am: one such file with lists goes through the three counts): a list before a paragraph, one before a heading, one at a Section's end and one at the document's
+// const TEXTS = [paras(4), paras(8), `${paras(4)}\n\n## The boats\n\n${paras(5)}\n\n## The weather\n\n${paras(4)}`, paras(9), paras(7)];
+// const fold = (s) => s.replace(/^##+\s*/, '').replace(/\s+/g, ' ').trim();
+const list = (n, mark_) => Array.from({ length: n }, () => `${mark_} ${para()}`).join('\n');
+const TEXTS = [`${paras(3)}\n\n${list(3, '-')}\n\n${paras(1)}`, `${paras(4)}\n\n${list(4, '#.')}\n\n## The tides\n\n${paras(3)}`, `${paras(4)}\n\n## The boats\n\n${paras(3)}\n\n${list(2, '-')}\n\n## The weather\n\n${paras(4)}`, paras(9), `${paras(5)}\n\n${list(3, '-')}`];
+// (a list's mark is drawn beside its words in the PDF and typed before them in her text)
+const fold = (s) => s.replace(/^\s*(?:##+|#\.|[-*\u2022\u25E6\u25AA]|\d+[.)])\s*/, '').replace(/\s+/g, ' ').trim();
 // her words from a break to the end of that line of hers, and whether a page of the PDF begins with them (a heading is the whole of a short line)
 const fromBreak = (text, o) => fold(text.slice(o).split('\n')[0]);
 const begins = (shown, words) => (words.length <= 16 ? shown === words : shown.startsWith(words.slice(0, 16)));
