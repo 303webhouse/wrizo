@@ -146,7 +146,9 @@ export function dressOf(setup: PageSetup, face: string, points: number): Dress {
 }
 export const dressKey = (d: Dress): string => `${d.family}|${d.sizePx}|${d.lineHeight}|${d.widthPx}${d.indentPx ? `|${d.indentPx}` : ''}`;
 /** A Section's dress: a paper guide begins each of her plain lines half an inch in, as its file does (store/proseDoc.ts). */
-export const dressFor = (p: DocPart): Dress => ({ ...dressOf(p.setup, p.face, p.points), ...(p.indent ? { indentPx: 36 * PT_PX } : {}) });
+export const dressFor = (p: DocPart): Dress => ({ ...dressOf(oneSpaced(p) ? { ...p.setup, lineSpacing: 1 } : p.setup, p.face, p.points), ...(p.indent ? { indentPx: 36 * PT_PX } : {}) });
+/** Chicago's list of sources is one-spaced where its text is double, a blank line between its entries (store/proseDoc.ts). */
+export const oneSpaced = (p: DocPart): boolean => p.paper === 'chicago' && !!p.hang;
 
 const fineUnit = (row: HTMLElement): LineUnit => { const u = unitOfRow(row); return { ...u, h: u.h / FINE }; };
 
