@@ -147,7 +147,9 @@ await withHarness(async (app) => {
   await open('bh-plain'); await press('[data-board-edge="line"]', 'Line, then Esc'); const armed = await ev("document.querySelector('[data-board-edge=\"line\"]')?.getAttribute('aria-pressed')"); await esc();
   const down = await ev("document.querySelector('[data-board-edge=\"line\"]')?.getAttribute('aria-pressed')");
   await open('bh-plain');
-  await press('[data-board-edge="preset"]', 'Preset'); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", 'the presets'); await esc();
+  // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+  //> await press('[data-board-edge="preset"]', 'Preset'); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", 'the presets'); await esc();
+  await press('[data-board-edge="preset"]', 'Preset'); const wizard = await soft("!!document.querySelector('[data-new-window][data-view=board]')", 'the presets'); await esc();
   const file = await ev("!!document.querySelector('input[type=\"file\"][accept=\"image/*\"]')");
   ok('H9 Draw takes the pen; A Page opens the picker; Preset opens the presets; Picture has its file field', pen === 'true' && picker && wizard && file, { pen, picker, wizard, file });
   ok('H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && J(rows) === J(['The Ninth Boat']), { armed, down, shutByEsc, rows });
@@ -219,7 +221,9 @@ await withHarness(async (app) => {
     await esc(); await sleep(500);
     const now = (await stored('bh-plain')).filter((b) => b.kind === 'text').length;
     await esc();   // a Card added here opens to be written in (Fable, Dec 25, 11:09): shut it before the next press
-    await press('[data-board-edge="preset"]', `Preset in the ${view}`); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", `the presets in the ${view}`); await esc();
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+    //> await press('[data-board-edge="preset"]', `Preset in the ${view}`); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", `the presets in the ${view}`); await esc();
+    await press('[data-board-edge="preset"]', `Preset in the ${view}`); const wizard = await soft("!!document.querySelector('[data-new-window][data-view=board]')", `the presets in the ${view}`); await esc();
     await frame(`board-h-${view}-strip`);
     await press('.wz-view-words:not(.wz-view-menu) [data-view="open"]', 'back to Cards'); await sleep(600);   // the view is remembered: the next Board opens on its canvas again
     beside.push({ view, had, now, wizard, ...seat });

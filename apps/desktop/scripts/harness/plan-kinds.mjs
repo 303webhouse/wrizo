@@ -52,7 +52,9 @@ const ENTRY = (id) => `(${ENTRIES}).find((x) => x.id === ${J(id)}) || null`;
 const META = (id) => `((${ENTRY(id)})?.boxes || []).find((b) => b.kind === 'board-meta' && !b.deletedAt) || null`;
 const COUNTS = `({ entries: (${ENTRIES}).length, sets: JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').length })`;
 const CARDS = (id) => `((${ENTRY(id)})?.boxes || []).filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => [b.id, b.x, b.y, b.w, b.h, b.text])`;
-const VIEW = "document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') ?? null";
+// SUCCESSOR (VISUAL-B, Dec 26; L121: the Walk, the Web and the Table stand under More, and each view says what it is on the page), verbatim:
+//> const VIEW = "document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') ?? null";
+const VIEW = "document.querySelector('[data-board-projection]')?.getAttribute('data-board-projection') || (document.querySelector('[data-walk]') ? 'walk' : document.querySelector('[data-web]') ? 'web' : document.querySelector('.board-canvas') ? 'open' : null)";
 const CHIP = "(() => { const c = document.querySelector('[data-board-kind-chip]'); return c ? { kind: c.getAttribute('data-kind'), word: (c.textContent || '').trim() } : null; })()";
 const INK = "(() => { const t = document.querySelector('.wz-ink-tab'); const s = document.querySelector('.wz-sliver'); return !!t && t.getBoundingClientRect().width > 0 && s?.getAttribute('data-open') === 'true'; })()";
 const DIALOG = `(() => { const d = document.querySelector('[data-new-board]'); if (!d) return null;
@@ -181,7 +183,9 @@ await withHarness(async (app) => {
   const want = {
     plan: { born: true, saved: 'plan', view: 'outline', ink: false, chip: null },
     storyboard: { born: true, saved: 'storyboard', view: 'storyboard', ink: false, chip: null },
-    map: { born: true, saved: 'map', view: 'open', ink: true, chip: null },
+    // SUCCESSOR (VISUAL-B, Dec 26; Nick, Dec 25: a Map opens on its land with the pen away and its menu shut; the pen is one of the strip's tools), verbatim:
+    //> map: { born: true, saved: 'map', view: 'open', ink: true, chip: null },
+    map: { born: true, saved: 'map', view: 'open', ink: false, chip: null },
     sources: { born: true, saved: 'sources', view: 'open', ink: false, chip: null },
     blank: { born: true, saved: null, view: 'open', ink: false, chip: null },
   };
@@ -196,7 +200,10 @@ await withHarness(async (app) => {
   await key('Escape', 27);
   await open('pk-page');
   await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(800);
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+  // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
+  //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+  // (the handle is not drawn while the menu already stands open: it is pressed only when the Notes tab is not there to press)
+  if (!(await app.evalJs("(() => { const t = document.querySelector('#wz-tutor-tab-links'); return !!t && t.getBoundingClientRect().width > 0; })()"))) await press('.wz-tutor-grip', 700);
   await press('#wz-tutor-tab-links', 600);
   await press('[data-sources] [data-assets-add]', 500);
   await press('[data-assets-add-menu] [data-add-kind="new-board"]', 700);
@@ -272,10 +279,16 @@ await withHarness(async (app) => {
     //> const found = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (!b) return false; b.setAttribute('data-pk-presets', ''); return true; })()");
     //> if (found) await press('[data-pk-presets]', 900);
     await press('[data-board-edge="preset"]', 900);
-    return app.evalJs("(() => { const p = document.querySelector('.deck-wizard-dialog'); return p ? { open: [...p.querySelectorAll('[data-door][aria-expanded=\"true\"]')].map((d) => d.getAttribute('data-door')) } : null; })()");
+    // SUCCESSOR (VISUAL-B, Dec 26; New's Every Preset has no doors: what a Board's kind offers first stands first), verbatim:
+    //> return app.evalJs("(() => { const p = document.querySelector('.deck-wizard-dialog'); return p ? { open: [...p.querySelectorAll('[data-door][aria-expanded=\"true\"]')].map((d) => d.getAttribute('data-door')) } : null; })()");
+    const order = await app.evalJs("[...document.querySelectorAll('[data-new-window][data-view=board] [data-new-group]')].map((g) => g.getAttribute('data-new-group'))");
+    await app.key('Escape'); await new Promise((r) => setTimeout(r, 300));
+    return order;
   };
   const p1 = { world: await doorOf('pk-world'), storyboard: await doorOf('pk-story'), blank: await doorOf('pk-unknown') };
-  ok('P1: Presets open the Story door on a World Board, the Visual door on a Storyboard Board, and none on a Blank one', J(p1.world?.open) === J(['story']) && J(p1.storyboard?.open) === J(['visual']) && J(p1.blank?.open) === J([]), J(p1));
+  // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
+  //> ok('P1: Presets open the Story door on a World Board, the Visual door on a Storyboard Board, and none on a Blank one', J(p1.world?.open) === J(['story']) && J(p1.storyboard?.open) === J(['visual']) && J(p1.blank?.open) === J([]), J(p1));
+  ok('P1 [New successor]: the Story family stands first on a World Board, the Visual family on a Storyboard Board, and a Blank one keeps New\'s own order', p1.world?.[0] === 'story' && p1.storyboard?.[0] === 'visual' && J(p1.blank) === J(['story', 'script', 'paper', 'work', 'visual']), J(p1));
 
   ok('Z1: every press was a real pointer on a control that is seen and reached', unreached.length === 0, J(unreached.slice(0, 8)));
 });

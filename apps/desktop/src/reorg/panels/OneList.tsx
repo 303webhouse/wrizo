@@ -32,6 +32,7 @@ import { plansOn } from '../../store/plansGate';
 import { SaveProjectPreset } from '../backMenu/SaveProjectPreset';
 import { BoxSettings } from './BoxSettings';
 import { ContinueGuide } from './ContinueGuide';
+import { liveBoxes } from '../../store/boxTombstones';
 import { ProjectsPanel } from './ProjectsPanel';
 import { RowMenu, RowTag } from './RowMenu';
 import { MoreMenu } from './MoreMenu';
@@ -105,7 +106,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   const entryRow = (e: JournalEntry) => {
     const name = w.titleOf(e), board = e.pageType === 'board', words = board ? 0 : wordsInTotal(e);
     return (
-      <Row key={e.id} icon={board ? 'board' : 'pages'} mark={board ? <KindMark kind={listMarkOf(e.boxes ?? [])} size={18} /> : undefined} name={name} tag={<>{isPlanBoard(e) && <PlanFlag />}<RowTag entry={e} /></>} entryId={e.id} current={e.id === currentId} onPress={() => go(e)}
+      <Row key={e.id} icon={board ? 'board' : 'pages'} mark={board ? <KindMark kind={listMarkOf(liveBoxes(e.boxes))} size={18} /> : undefined} name={name} tag={<>{isPlanBoard(e) && <PlanFlag />}<RowTag entry={e} /></>} entryId={e.id} current={e.id === currentId} onPress={() => go(e)}
         meta={board ? `${t('olBoard')}, ${w.when(e.updatedAt)}` : words ? `${w.wordsStr(words)}, ${w.when(e.updatedAt)}` : t('olPage')} menu={entryMenu(e, name)} />
     );
   };

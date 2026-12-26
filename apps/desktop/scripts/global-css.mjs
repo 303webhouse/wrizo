@@ -68,6 +68,7 @@ export const MODULE_PARTS = {
     'components/board/SheetDot.tsx',   // VISUAL 4.3: the dot on a Sheet whose Section changed
     'components/board/Arrows.tsx',   // ARROWS BETWEEN CARDS: a line's head and her word
     'components/board/BoardEdge.tsx',   // the menu build, piece H: the Board's tools on its edges
+    'components/board/cardKeys.ts', 'components/board/useCardKeys.ts',   // NOMAD, Dec 26: a Card moved, opened, joined and chosen by keys
     'components/board/tickMarks.ts', 'components/board/useTickPress.ts',   // T6: tick lines on a Card's face, and a press on one
     'components/board/tagDoor.ts', 'components/board/useTagPress.ts',   // a chip on a Card is a door to its tag's view, and her place on the Board when she comes back
     'components/board/useLetterWords.ts', 'components/board/BoardLetters.tsx',   // VISUAL 2.3: her words in a drawing, and on a Board's own

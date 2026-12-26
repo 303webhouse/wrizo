@@ -120,25 +120,43 @@ await withHarness(async (app) => {
   const noteGood = (n) => !!n && n.inside && n.top && n.parts.line === COMIC_LINE && n.parts.must === COMIC_MUST;
   //>const qOf = (id) => `[data-visual-group] [data-preset-note="${id}"] .wz-drawer-note-btn`;
   const qOf = (id, root = '[data-visual-group]') => `${root} [data-preset-note="${id}"] .wz-drawer-note-btn`;
-  const PICKER = '.deck-wizard-dialog';
+  // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+  //> const PICKER = '.deck-wizard-dialog';
+  const PICKER = '[data-new-window][data-view=board]';
+  const ASK = '.deck-wizard-dialog';   // a preset's own questions
+  const FAMILY = `${PICKER} [data-new-group="visual"]`;
   const TAB = '.wz-sections[data-kind=boards]';
+  // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions). The former lines, verbatim:
+  //> const door = d.querySelector('[data-door="visual"]');
+  //> const rows = [...d.querySelectorAll('[data-visual-id]')].map((b) => { const id = b.getAttribute('data-visual-id'); return { id,
+  //> name: (b.querySelector('.wz-visual-name')?.textContent || '').trim(), makes: (b.querySelector('.wz-visual-makes')?.textContent || '').trim(),
+  //> row: onTop(b), q: onTop(d.querySelector('[data-preset-note="' + id + '"] .wz-drawer-note-btn')) }; });
+  //> return { doors: [...d.querySelectorAll('[data-door]')].map((e) => e.getAttribute('data-door')), word: (door?.querySelector('.wz-door-word')?.textContent || '').trim(), open: door?.getAttribute('aria-expanded'), rows, decks: d.querySelectorAll('[data-deck-id]').length };`);
+  //> const pickerGood = (p) => !!p && p.word === 'Visual' && p.open === 'true' && p.doors.indexOf('visual') === p.doors.length - 2 && p.doors[p.doors.length - 1] === 'guide' && p.decks === 0
+  //> && same(p.rows.map((r) => r.id), IDS) && same(p.rows.map((r) => r.name), NAMES) && same(p.rows.map((r) => r.makes), MAKES) && p.rows.every((r) => r.row && r.q);
   const picker = (root = PICKER) => run(app, `const d = document.querySelector('${root}'); if (!d) return null;
     const onTop = (e) => { if (!e) return false; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.width > 0 && b.height > 0 && !!hit && (hit === e || e.contains(hit)); };
-    const door = d.querySelector('[data-door="visual"]');
-    const rows = [...d.querySelectorAll('[data-visual-id]')].map((b) => { const id = b.getAttribute('data-visual-id'); return { id,
-      name: (b.querySelector('.wz-visual-name')?.textContent || '').trim(), makes: (b.querySelector('.wz-visual-makes')?.textContent || '').trim(),
-      row: onTop(b), q: onTop(d.querySelector('[data-preset-note="' + id + '"] .wz-drawer-note-btn')) }; });
-    return { doors: [...d.querySelectorAll('[data-door]')].map((e) => e.getAttribute('data-door')), word: (door?.querySelector('.wz-door-word')?.textContent || '').trim(), open: door?.getAttribute('aria-expanded'), rows, decks: d.querySelectorAll('[data-deck-id]').length };`);
-  const pickerGood = (p) => !!p && p.word === 'Visual' && p.open === 'true' && p.doors.indexOf('visual') === p.doors.length - 2 && p.doors[p.doors.length - 1] === 'guide' && p.decks === 0
-    && same(p.rows.map((r) => r.id), IDS) && same(p.rows.map((r) => r.name), NAMES) && same(p.rows.map((r) => r.makes), MAKES) && p.rows.every((r) => r.row && r.q);
+    const family = d.querySelector('[data-new-group="visual"]'); if (!family) return { family: false };
+    const rows = [...family.querySelectorAll('[data-visual-id]')].map((b) => { const id = b.getAttribute('data-visual-id'); return { id,
+      name: (b.textContent || '').trim(), makes: (b.getAttribute('title') || '').trim(),
+      row: onTop(b), q: onTop(family.querySelector('[data-preset-note="' + id + '"] .wz-drawer-note-btn')) }; });
+    return { family: true, word: (family.querySelector('h3')?.textContent || '').trim(), rows };`);
+  const byId = (a, b) => a.localeCompare(b);
+  const pickerGood = (p) => !!p && p.family && p.word === 'Visual' && same(p.rows.map((r) => r.id).sort(byId), [...IDS].sort(byId))
+    && p.rows.every((r) => r.name === NAMES[IDS.indexOf(r.id)] && r.makes === MAKES[IDS.indexOf(r.id)] && r.row && r.q);
   // on a card the "?" stands beside it, so its ground is the card's
   const pickerMarks = async (root = PICKER) => {
     await app.mouseMove(40, 750);
     await sleep(500);
     return run(app, `const rgb = (v) => { const n = (v.match(/-?[0-9.]+(e-?[0-9]+)?/g) || []).map(Number); return v.startsWith('color(') ? n.slice(0, 3).map((c) => c * 255).concat(n.slice(3)) : n; };
       const lum = (c) => c.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((m, v, i) => m + v * [0.2126, 0.7152, 0.0722][i], 0);
-      return [...document.querySelectorAll('${root} .wz-visual-row .wz-drawer-note-btn')].map((b) => {
-        const back = rgb(getComputedStyle(b.closest('.wz-visual-row').querySelector('.wz-bp-card')).backgroundColor); const fore = rgb(getComputedStyle(b).color);
+      // SUCCESSOR (VISUAL-B, Dec 26; New's view has rows, no cards), verbatim:
+      //> return [...document.querySelectorAll('${root} .wz-visual-row .wz-drawer-note-btn')].map((b) => {
+      return [...document.querySelectorAll('${root} [data-new-group="visual"] .wz-drawer-note-btn')].map((b) => {
+        // SUCCESSOR (VISUAL-B, Dec 26; the "?" stands on the window's own ground), verbatim:
+        //> const back = rgb(getComputedStyle(b.closest('.wz-visual-row').querySelector('.wz-bp-card')).backgroundColor); const fore = rgb(getComputedStyle(b).color);
+        let under = 'rgb(255, 255, 255)'; for (let x = b; x; x = x.parentElement) { const bg = getComputedStyle(x).backgroundColor, n = rgb(bg); if (bg !== 'transparent' && n.length >= 3 && (n.length < 4 || n[3] > 0.5)) { under = bg; break; } }
+        const back = rgb(under); const fore = rgb(getComputedStyle(b).color);
         return Math.round(((Math.max(lum(fore), lum(back)) + 0.05) / (Math.min(lum(fore), lum(back)) + 0.05)) * 100) / 100;
       });`);
   };
@@ -171,11 +189,14 @@ await withHarness(async (app) => {
   //>}
   for (const [theme, room] of LOOKS) {
     const tag = room ? `${theme}, ${room}` : theme;
-    await go(theme, '#/page/new?kind=board&deck=library', PICKER);
+    // SUCCESSOR (VISUAL-B, Dec 26; her way in is the Board's preset square), verbatim:
+    //> await go(theme, '#/page/new?kind=board&deck=library', PICKER);
+    await go(theme, '#/page/vr-used', '.board-canvas'); await openBoardPresets(app, press); await wait(`!!document.querySelector('${PICKER}')`, 6000);
     await choose(room);
     const w = await worn();
     const dressed = w === theme && (!room || await roomIs() === room);
-    await press(`${PICKER} [data-door="visual"]`, 700);
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+    //> await press(`${PICKER} [data-door="visual"]`, 700);
     const p = await picker();
     ok(`P1 [${tag}] [PRESETS successor] the Visual door stands before the Guide and opens the four presets, each with its name and "It Makes", each reachable`, dressed && pickerGood(p), { worn: w, p });
     const ratios = await pickerMarks();
@@ -189,14 +210,20 @@ await withHarness(async (app) => {
     await press(qOf('visual-comic', PICKER));
     const n = await note(PICKER);
     await escape();
-    const after = await run(app, "return { note: !!document.querySelector('.deck-wizard-dialog [role=note]'), dialog: !!document.querySelector('.deck-wizard-dialog [data-visual-id]') };");
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+    //> const after = await run(app, "return { note: !!document.querySelector('.deck-wizard-dialog [role=note]'), dialog: !!document.querySelector('.deck-wizard-dialog [data-visual-id]') };");
+    const after = await run(app, `return { note: !!document.querySelector('${PICKER} [role=note]'), dialog: !!document.querySelector('${PICKER} [data-visual-id]') };`);
     ok(`P2 [${tag}] a preset's "?" shows its note inside the window and on top; Escape shuts the note only`, dressed && noteGood(n) && !after.note && after.dialog, { n, after });
     await press(`${PICKER} [data-visual-id="visual-thumbnail"]`);
     const q = await run(app, "return { q: (document.querySelector('.deck-wizard-question')?.textContent || '').trim(), options: [...document.querySelectorAll('.deck-wizard-option-btn')].map((b) => b.textContent.trim()) };");
     await press('.deck-wizard-back');
-    const back = await run(app, "return !!document.querySelector('.deck-wizard-dialog [data-visual-id]');");
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+    //> const back = await run(app, "return !!document.querySelector('.deck-wizard-dialog [data-visual-id]');");
+    const back = await run(app, `return !!document.querySelector('${PICKER} [data-visual-id]');`);
     ok(`P3 [${tag}] Thumbnail Sheet asks "How many pages?" Eight / Sixteen / Twenty-four, and Back returns`, dressed && q.q === 'How many pages?' && same(q.options, ['Eight', 'Sixteen', 'Twenty-four']) && back, { q, back });
-    await press('.deck-wizard-close');
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+    //> await press('.deck-wizard-close');
+    await press(`${PICKER} [data-new-close]`);
   }
 
   // RETIRED (FIX, Dec 25: the menu review's piece E - Nick's yes; the brief's rule 5: "Presets" stops being a door word): the rail's Boards tab is the one list and holds no Presets block, so a new Board is
@@ -257,7 +284,8 @@ await withHarness(async (app) => {
   //> await press('[data-vp-door]', 900);
   const door = await openBoardPresets(app, press);
   //>await press('[data-visual-group] [data-visual-id="visual-thumbnail"]', 700);
-  await press(`${PICKER} [data-door="visual"]`, 700);
+  // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+  //> await press(`${PICKER} [data-door="visual"]`, 700);
   await press(`${PICKER} [data-visual-id="visual-thumbnail"]`, 700);
   await press('.deck-wizard-option-btn[data-option-id="16"]', 1500);
   const shown1 = await canvas();
@@ -311,7 +339,8 @@ await withHarness(async (app) => {
   //> await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)\u2026$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vp-door2', ''); return !!b;");
   //> await press('[data-vp-door2]', 900);
   await openBoardPresets(app, press);
-  await press(`${PICKER} [data-door="visual"]`, 700);
+  // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+  //> await press(`${PICKER} [data-door="visual"]`, 700);
   await press(`${PICKER} [data-visual-id="visual-map"]`, 1800);
   const there = await run(app, 'return location.hash;');
   const d5 = await doors();
