@@ -28,13 +28,9 @@ await withHarness(async (app) => {
   const controls = "[...document.querySelectorAll('.wz-tutor-panel :is(button, a[href], input, select, textarea, [tabindex])')].filter((x) => x.tabIndex >= 0 && !x.disabled && x.getClientRects().length > 0)";
   const text = () => ev("document.querySelector('.forward-only-editor')?.innerText.trim()");
   // her caret, put where she would put it: a real press after "A flood wall"
-  const AT = 'A flood wall'.length, IN_PLACE = WORDS.slice(0, AT) + 'zz' + WORDS.slice(AT);
+  const AT = 'A flood wall'.length;
   const press = async (x, y) => { await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); await sleep(300); };
   const standAt = async () => {
-    await ev(`window.wrizoPatchEntry('st-p', { text: ${JSON.stringify(WORDS)} })`);
-    await app.reload();
-    await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the Page again', timeout: 30000 }).catch(() => {});
-    await sleep(1500);
     const p = await ev(`(() => { const el = document.querySelector('.forward-only-editor'); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let left = ${AT}, n; while ((n = w.nextNode())) { if (left <= n.data.length) { const r = document.createRange(); r.setStart(n, left); r.setEnd(n, left); const b = r.getBoundingClientRect(); return { x: b.left + 0.5, y: b.top + b.height / 2 }; } left -= n.data.length; } return null; })()`);
     if (p) await press(p.x, p.y);
   };
@@ -78,29 +74,36 @@ await withHarness(async (app) => {
       await standAt();
       await ev(`(() => { const all = ${controls}; all[${back ? 0 : 'all.length - 1'}]?.focus(); })()`);
       const from = await at();
+      const was = String(await text());
       const tabs = await tabHome(back);
       for (const c of 'zz') await app.typeKeys(c);
       await sleep(500);
       const now = await text();
-      ok(`${whose} Card [successor]: ${dir} leaves it, and on her Page she stands in her sentence where she was`, n > 0 && from.inMenu && tabs > 0 && now === IN_PLACE, { tabs, now: String(now).slice(0, 90) });
+      ok(`${whose} Card [successor]: ${dir} leaves it, and on her Page she stands in her sentence where she was`, n > 0 && from.inMenu && tabs > 0 && now === was.slice(0, AT) + 'zz' + was.slice(AT), { tabs, now: String(now).slice(0, 90) });
     }
   }
-  // A SCRIPT: Tab from a menu brings her back to the line she was in, where she stood in it
-  await ev(`(() => { window.wrizoCreateJournalPage({ id: 'st-s', text: '', pageType: 'script', script: [{ id: 'l1', type: 'action', text: 'The river rises.' }, { id: 'l2', type: 'action', text: 'Nobody sleeps tonight.' }, { id: 'l3', type: 'action', text: 'Morning comes.' }], createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow?.(); localStorage.removeItem('wrizo-link-dock'); history.replaceState(null, '', '/?reorg=1&arbor2=0#/page/st-s'); })()`);
+  // A SCRIPT: Tab from a menu brings her back to the line she was in, where she stood in it (only the line she is in is a field)
+  const scene = { id: 'h1', heading: { id: 'h1', t: 'scene', text: 'EXT. RIVER - NIGHT' }, body: [{ id: 'l1', t: 'action', text: 'The river rises.' }, { id: 'l2', t: 'action', text: 'Nobody sleeps tonight.' }, { id: 'l3', t: 'action', text: 'Morning comes.' }] };
+  await ev("localStorage.removeItem('wrizo-link-dock'); history.replaceState(null, '', '/?reorg=1&arbor2=0#/')");
   await app.reload();
-  await app.waitFor("!!document.querySelector('.script-sequence [contenteditable]') && !document.querySelector('.wz-splash')", { label: 'the script', timeout: 30000 }).catch(() => {});
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams again', timeout: 30000 });
+  await ev(`(() => { window.wrizoCreateJournalPage({ id: 'st-s', text: '', pageType: 'script', script: { v: 1, scenes: [${JSON.stringify(scene)}] }, createdAt: '2026-04-02T00:00:00.000Z', source: null, origin: null }); window.wrizoFlushNow(); localStorage.setItem('wrizo-mode-page-st-s', 'draft'); history.replaceState(null, '', '/?reorg=1&arbor2=0#/page/st-s'); })()`);
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.script-el') && !document.querySelector('.wz-splash')", { label: 'the script', timeout: 30000 }).catch(() => {});
   await sleep(1500);
-  const spot = await ev(`(() => { const line = [...document.querySelectorAll('.script-sequence [contenteditable]')].find((x) => x.textContent.includes('Nobody sleeps')); if (!line) return null; const n = document.createTreeWalker(line, NodeFilter.SHOW_TEXT).nextNode(); const r = document.createRange(); r.setStart(n, 6); r.setEnd(n, 6); const b = r.getBoundingClientRect(); return { x: b.left + 0.5, y: b.top + b.height / 2 }; })()`);
-  if (spot) await press(spot.x, spot.y);
+  const at6 = () => ev(`(() => { const line = [...document.querySelectorAll('.script-el')].find((x) => x.textContent.includes('sleeps tonight')); if (!line) return null; const n = document.createTreeWalker(line, NodeFilter.SHOW_TEXT).nextNode(); const r = document.createRange(); r.setStart(n, 6); r.setEnd(n, 6); const b = r.getBoundingClientRect(); return { x: b.left + 0.5, y: b.top + b.height / 2 }; })()`);
+  let spot = await at6();
+  if (spot) { await press(spot.x, spot.y); await sleep(500); spot = await at6(); if (spot) await press(spot.x, spot.y); }
+  const lineNow = () => ev("[...document.querySelectorAll('.script-el')].map((x) => x.textContent).find((x) => x.includes('sleeps tonight')) || null");
   await ev("document.querySelector('[data-reorg-rail] button')?.focus()");
-  const onScript = () => ev("!!document.activeElement?.closest('.script-sequence [contenteditable]')");
+  const onScript = () => ev("!!document.activeElement?.closest('.script-el-active')");
   let came = 0;
   for (let i = 1; i <= 90 && !came; i += 1) { await tab(false); await sleep(60); if (await onScript()) came = i; }
   await sleep(300);
   for (const c of 'zz') await app.typeKeys(c);
   await sleep(500);
-  const lines = await ev("[...document.querySelectorAll('.script-sequence [contenteditable]')].map((x) => x.textContent)");
-  ok('A script: Tab from a menu brings her back to her line, where she stood in it', !!spot && came > 0 && lines.includes('Nobodyzz sleeps tonight.'), { came, lines });
+  const lines = await lineNow();
+  ok('A script: Tab from a menu brings her back to her line, where she stood in it', !!spot && came > 0 && lines === 'Nobodyzz sleeps tonight.', { came, lines, spot: !!spot });
 });
 
 const failed = checks.filter((c) => !c.pass).length;
