@@ -6,7 +6,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { useTheme } from '../store/theme';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import type { JournalEntry } from '../types';
-import { firstLine } from '../store/entryText';
+import { headOf } from '../reorg/pageHead';
 import { clearOfMenu } from './board/useBoardBox';
 
 // B2 S5 — the Board's own Add flow gains "Existing page…" beside FX6's New
@@ -20,8 +20,9 @@ import { clearOfMenu } from './board/useBoardBox';
 // its leaf-level list styling is the reused part.
 function itemTitle(e: JournalEntry): string {
   const hasInk = (e.strokes?.length ?? 0) > 0;
-  if (!e.text.trim()) return hasInk ? 'A sketch' : 'Untitled';
-  return firstLine(e.text).slice(0, 60);   // plain text, through the one reader [ExistingPagePicker §1]
+  const head = headOf(e);
+  if (!head) return hasInk ? 'A sketch' : 'Untitled';
+  return head.slice(0, 60);   // plain text, through the one reader [ExistingPagePicker §1]
 }
 
 export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, onNew, byName, word }: { boardId: string; onClose: () => void; beforePick?: () => void; onPlaced?: (board: JournalEntry | null, pageId: string) => void;

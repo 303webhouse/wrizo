@@ -435,7 +435,17 @@
 .wz-pageact .wz-delete-title{ overflow-wrap:anywhere; }
 .wz-pageact-picks{ list-style:none; margin:0 0 14px; padding:0; display:flex; flex-direction:column; gap:6px; max-height:min(40vh, 280px); overflow-y:auto; }
 .wz-pageact-pick{ width:100%; text-align:left; }
-.wz-pageact-none{ margin:0 0 14px; font-family:var(--font-ui); font-size:12px; color:var(--text-mid); }
+.wz-pageact-pick:has(> .wz-pageact-at){ display:flex; justify-content:space-between; align-items:baseline; gap:18px; }
+.wz-pageact-at{ flex:none; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.86em; color:var(--text-low); }
+/* how it goes in (Fable, Dec 26): as its own Page or as a Section of one that is there, a row each with a round mark, the picked one full; and the name of a new Project */
+.wz-pageact-how{ gap:0; }
+.wz-pageact-way{ display:flex; align-items:center; gap:10px; width:100%; min-height:30px; padding:4px 6px; border:0; background:none; text-align:left; font-family:var(--font-ui); font-size:13px; line-height:1.4; color:var(--text-mid); cursor:pointer; }
+.wz-pageact-way::before{ content:''; flex:none; box-sizing:border-box; width:11px; height:11px; border:1px solid currentColor; border-radius:50%; }
+.wz-pageact-way:hover, .wz-pageact-way[aria-checked='true']{ color:var(--text-hi); }
+.wz-pageact-way[aria-checked='true']::before{ border:3px solid var(--brass); }
+.wz-pageact-way:focus-visible{ outline:2px solid var(--focus-ring, currentColor); outline-offset:-2px; }
+.wz-pageact-name{ display:block; box-sizing:border-box; width:100%; margin:0 0 14px; padding:8px 10px; border:1px solid var(--text-low); border-radius:0; background:none; color:var(--text-hi); font-family:var(--font-ui); font-size:14px; }
+.wz-pageact-name:focus-visible{ outline:none; border-color:var(--text-hi); }
 /* and the Page she is on, standing in the Pages pop-out: its name, then Move, Copy To and Trash as three icons (each named on hover) */
 .wz-pageacts-row{ display:flex; align-items:center; gap:6px; padding:4px 14px 8px; min-width:0; }
 .wz-pageacts-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--font-ui); font-size:13px; color:var(--text-mid); }

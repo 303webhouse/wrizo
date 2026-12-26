@@ -6,6 +6,8 @@ import { SHEET_PX, sheetOf } from '../../store/inkSheet';
 import { decorateMarkdownForCard } from '../../store/draftDecoration';
 import { useLexicon } from '../../store/themeLexicon';
 import { useDeskLexicon } from '../../store/deskLexicon';
+import { dayWord } from '../../store/dayWord';
+import { ownName } from '../../reorg/pageHead';
 import { markedOver } from '../../store/textMarks';
 import { useFileUrl } from '../../store/useFileUrl';
 import type { Box, Stroke, TextMark } from '../../types';
@@ -104,6 +106,10 @@ function SketchThumb({ strokes, at }: { strokes: Stroke[]; /** the Page's last c
   return <canvas ref={ref} aria-hidden="true" className="board-pin-sketch" data-sketch-thumb="" />;
 }
 
+// a Page that is in no Project goes by the day it was begun (a Shelf of forty days, each headed "Board pin", told her nothing); one that is in a Project says what it is (Fable, Dec 26)
+const PIN_MOST = 600;   // how much of a Page its Card may show, where there is room
+const opening = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
 // a page-pin reads its entry LIVE each render, deleted-inclusive so a Trash card shows its real title (travel stays live-only); a board-card's drawer line comes from store/pageHome.ts [BoardEditor §5]
 
 export function BoardPinBox({ box }: { box: Box }) {
@@ -114,13 +120,13 @@ export function BoardPinBox({ box }: { box: Box }) {
     const src = getTombstonedBox(box.trashedFrom.boardId, box.trashedFrom.boxId);
     const srcPage = src?.kind === 'page-pin' && src.entryId ? getJournalEntryIncludingDeleted(src.entryId) : null;
     const text = src?.kind === 'text' ? src.text ?? '' : srcPage ? srcPage.text : '';
-    const { title: tt, excerpt: ex } = notecardExcerpt(text);
+    const { title: tt, excerpt: ex } = notecardExcerpt(text, PIN_MOST, srcPage ? ownName(srcPage) : '');
     const title = tt || (src?.kind === 'ink' ? 'A sketch' : 'Untitled');
     return (
       <div className="board-text board-pin">
         <div className="board-pin-badge">{dt('trashCardBadge')}</div>
         <div className="board-pin-title">{title}</div>
-        {ex && <div className="board-pin-excerpt">{ex}</div>}
+        {ex && <div className="board-pin-excerpt"><span>{ex}</span></div>}
       </div>
     );
   }
@@ -129,7 +135,7 @@ export function BoardPinBox({ box }: { box: Box }) {
     return <div className="board-text board-pin board-pin-missing">Missing page</div>;
   }
   const hasInk = (entry.strokes?.length ?? 0) > 0;
-  const { title: rawTitle, excerpt } = notecardExcerpt(entry.text);
+  const { title: rawTitle, excerpt } = notecardExcerpt(entry.text, PIN_MOST, ownName(entry));
   const title = rawTitle || (hasInk ? 'A sketch' : 'Untitled');
   // a nested board rides the same page-pin box; its face is the noun `Board` and its drawer, and a doubled edge (::before) shows the kind without spending a colour [BoardEditor §6]
   if (entry.pageType === 'board') {
@@ -137,15 +143,15 @@ export function BoardPinBox({ box }: { box: Box }) {
       <div className="board-text board-pin board-boardcard">
         <div className="board-pin-badge">{lex('board')}</div>
         <div className="board-pin-title">{title}</div>
-        <div className="board-pin-excerpt">{boardDrawerLine(entry)}</div>
+        <div className="board-pin-excerpt"><span>{boardDrawerLine(entry)}</span></div>
       </div>
     );
   }
   return (
     <div className="board-text board-pin">
-      <div className="board-pin-badge">{lex('board')} pin</div>
+      <div className="board-pin-badge" data-pin-day={entry.projectId ? undefined : ''}>{entry.projectId ? dt('olPage') : opening(dayWord(entry.createdAt, dt))}</div>
       <div className="board-pin-title">{title}</div>
-      {excerpt && <div className="board-pin-excerpt">{excerpt}</div>}
+      {excerpt && <div className="board-pin-excerpt"><span>{excerpt}</span></div>}
       {!rawTitle && !excerpt && hasInk && <SketchThumb strokes={entry.strokes ?? []} at={entry.updatedAt} />}
     </div>
   );

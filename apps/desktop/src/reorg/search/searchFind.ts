@@ -1,7 +1,8 @@
 import type { Box, JournalEntry } from '../../types';
 import { citesIn } from '../../store/citeMarks';
 import { rowsOfCard } from '../../store/cardKinds';
-import { firstLine } from '../../store/entryText';
+import { firstLine, firstWords } from '../../store/entryText';
+import { ownName } from '../pageHead';
 import { asShown } from '../../store/asShown';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getDrawers, getJournalEntry } from '../../store/persistence';
@@ -21,7 +22,7 @@ export const MIN_LETTERS = 2;
 /** One find: a word in a page's text, or in a board's own name or one of its text cards (boxId). */
 export interface Hit { key: string; entryId: string; boxId: string | null; at: number; len: number; text: string }
 /** A group of finds under a head. kind 'part' (This Doc), 'doc', 'board', or 'top' (a Project's head in Everything, with no rows). */
-export interface HitGroup { id: string; kind: 'part' | 'doc' | 'board' | 'top'; name: string; /** a Section's own name, where she gave it one */ called?: string; n: number; rows: Hit[]; here: boolean }
+export interface HitGroup { id: string; kind: 'part' | 'doc' | 'board' | 'top'; name: string; /** a Section's own name, where she gave it one */ called?: string; n: number; rows: Hit[]; here: boolean; /** a loose Page with no name of its own: the day it was begun stands before its first words */ begun?: string }
 export interface Found { q: string; reach: Reach; groups: HitGroup[]; here: Hit[]; total: number; project: string | null }
 
 /** Where q is in text: upper and lower case alike, no two overlapping. */
@@ -72,7 +73,9 @@ function boardHits(b: JournalEntry, q: string): Hit[] {
   return out;
 }
 
-const docName = (d: RailDoc): string => (d.set ? docCalled(d.set) : firstLine(d.parts[0]?.text ?? '').trim());
+// (a Page with no set goes by its own name, else by the few words her lists show for it, never by its whole first line: a day's writing is one line)
+const docName = (d: RailDoc): string => (d.set ? docCalled(d.set) : (d.parts[0] && ownName(d.parts[0])) || firstWords(d.parts[0]?.text ?? ''));
+const begunOf = (d: RailDoc): string | undefined => { const e = d.set ? undefined : d.parts[0]; return e && !e.projectId && !ownName(e) ? e.createdAt : undefined; };
 const docId = (d: RailDoc): string => (d.set ? d.set.id : d.parts[0]?.id ?? '');
 
 /** One Project's groups (or the Notebook's, or Unfiled's): its Docs, then its Boards (frame P3-26A2). The Doc she is in reads `hereHits`. */
@@ -82,7 +85,7 @@ function projectGroups(docs: RailDoc[], boards: JournalEntry[], q: string, hereD
     const id = docId(d);
     const here = id === hereDoc;
     const rows = here ? hereHits : d.parts.flatMap((p) => pageHits(p, q));
-    if (rows.length) out.push({ id, kind: 'doc', name: docName(d), n: rows.length, rows, here });
+    if (rows.length) out.push({ id, kind: 'doc', name: docName(d), n: rows.length, rows, here, begun: begunOf(d) });
   }
   for (const b of boards) {
     const rows = boardHits(b, q);

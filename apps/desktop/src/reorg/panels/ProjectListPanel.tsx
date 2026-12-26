@@ -1,7 +1,7 @@
 import type { CascadeContext } from '../../components/cascade/shared';
 import type { JournalEntry } from '../../types';
 import { useDeskLexicon } from '../../store/deskLexicon';
-import { firstLine } from '../../store/entryText';
+import { headOf } from '../pageHead';
 import { unbornHref } from '../../store/unbornPage';
 import { useBoardKinds } from '../boardKinds/useBoardKinds';
 import { askNewBoard } from '../boardKinds/newBoardAsk';
@@ -21,8 +21,9 @@ import { docCalled } from '../../store/docName';
 // back open on this same list. Nothing here writes, but for today's own lazy set on a New in a Project that has none.
 
 function titleOf(e: JournalEntry, t: (k: 'reorgUntitled' | 'reorgUntitledBoard' | 'reorgSketch') => string): string {
-  if (!e.text.trim()) return e.pageType !== 'board' && (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : e.pageType === 'board' ? t('reorgUntitledBoard') : t('reorgUntitled');
-  return firstLine(e.text).slice(0, 60);
+  const head = headOf(e);   // a Section goes by its name here as in Pages
+  if (!head) return e.pageType !== 'board' && (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : e.pageType === 'board' ? t('reorgUntitledBoard') : t('reorgUntitled');
+  return head.slice(0, 60);
 }
 
 export function ProjectListHead() {

@@ -15,6 +15,7 @@ import { routeForEntry } from '../../store/routeForEntry';
 import { withCardText } from '../../store/textMarks';
 import { promptToShow } from '../../store/guided';
 import { boardName, firstLine } from '../../store/entryText';
+import { ownName } from '../pageHead';
 import { sectionsOf } from '../../store/place';
 import { tagKey } from '../../store/cardTags';
 import { useFileUrl } from '../../store/useFileUrl';
@@ -501,7 +502,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
             where: boardName(getJournalEntry(open.board)?.text ?? '', ''),
             face: faceKind(openBoxes, openBox) ? <CardFace key={`face-${openBox.id}`} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }} boardId={open.board} /> : undefined,
             facts: <><CardFacts key={openBox.id} face={!!faceKind(openBoxes, openBox)} boardId={open.board} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }}
-              pages={() => sectionsOf(place, 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(e.text) }))}
+              pages={() => sectionsOf(place, 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(ownName(e) || e.text) }))}
               boards={() => boards.filter((b) => b.id !== open.board).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes) }))} />
               <WhereSaidOnCard key={`said-${openBox.id}`} boardId={open.board} cardId={openBox.id} world={drawerId} />
               <LeftOpenRow key={`open-${openBox.id}`} boxes={openBoxes} card={openBox} /></>,

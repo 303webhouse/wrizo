@@ -1,13 +1,14 @@
 // FIND OR DO, "IN YOUR WORK" (TRUST; piece J, Dec 25): her people first, then her words on a Page, then a Card on a Board; a few of each. Read from the store as she types; nothing is saved.
 import { getJournalEntries, getProject, getSystemKind } from '../../store/persistence';
 import { firstLine, firstWords } from '../../store/entryText';
+import { ownName } from '../pageHead';
 import { liveBoxes } from '../../store/boxTombstones';
 import { asShown } from '../../store/asShown';
 import type { Box, JournalEntry } from '../../types';
 import { docCalled } from '../../store/docName';
 import { isAutoSet } from '../../store/persistence';
 
-export interface Found { key: string; kind: 'person' | 'page' | 'card'; text: string; at: number; len: number; where: string; entryId: string; boxId: string | null; /** a find on a Page: where in her words it stands */ pos?: number }
+export interface Found { key: string; kind: 'person' | 'page' | 'card'; text: string; at: number; len: number; where: string; entryId: string; boxId: string | null; /** a find on a Page: where in her words it stands */ pos?: number; /** a loose Page with no name of its own: the day it was begun, which tells three mornings with a heron apart where its first words, said twice, did not */ begun?: string; /** the last Page shown, where others hold it too */ more?: true }
 
 const EACH = 3;
 const name = (e: JournalEntry): string => {
@@ -57,12 +58,13 @@ export function findInWork(raw: string, headed?: ReadonlySet<string>): Found[] {
           cards.push({ key: `${e.id}|${box.id}`, kind: 'card', text: a.text, at: a.at, len: s.len, where: firstLine(e.text ?? '').trim(), entryId: e.id, boxId: box.id });
         }
       }
-    } else if (pages.length < EACH) {
+    } else if (!pages[EACH - 1]?.more) {
       const text = e.text ?? '', low = text.toLowerCase(), under = headed?.has(e.id) ? low.search(/\S.*(\n|$)/) : -1;
       const from = under < 0 ? 0 : low.indexOf('\n', under), at = from < 0 ? -1 : low.indexOf(q, from);
       if (at < 0) continue;
+      if (pages.length === EACH) { pages[EACH - 1].more = true; continue; }   // (one more is enough to know: the rest are Search's to count)
       const s = asShown(text, at, q.length), a = around(s.text, s.at, s.len);
-      pages.push({ key: e.id, kind: 'page', text: a.text, at: a.at, len: s.len, where: inDoc(e), entryId: e.id, boxId: null, pos: at });
+      pages.push({ key: e.id, kind: 'page', text: a.text, at: a.at, len: s.len, where: inDoc(e), entryId: e.id, boxId: null, pos: at, ...(!e.projectId && !ownName(e) ? { begun: e.createdAt } : {}) });
     }
   }
   return [...people, ...pages, ...cards];

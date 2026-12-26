@@ -2,6 +2,7 @@ import type { JournalEntry } from '../../types';
 import { getDrawers, getJournalEntries } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
 import { firstLine } from '../../store/entryText';
+import { headOf } from '../pageHead';
 import { isDefaultRoot } from '../../store/place';
 import { planName } from '../../components/PlanFlag';
 import { assetColour, assetHex } from '../assetColour';
@@ -38,7 +39,7 @@ function pageCard(d: RailDoc, untitled: string): RoomCard {
   const first = d.parts[0];
   const words = d.parts.map((p) => firstWords(p.text ?? '', WORDS)).find(Boolean) ?? '';
   return {
-    id: first.id, kind: 'page', name: d.set ? docCalled(d.set) : firstLine(first.text).slice(0, 60) || untitled, count: d.parts.length, words,
+    id: first.id, kind: 'page', name: d.set ? docCalled(d.set) : headOf(first).slice(0, 60) || untitled, count: d.parts.length, words,
     list: words ? [] : d.parts.map(sectionName).filter(Boolean).slice(0, LISTED), ...colourOf(first.id),
   };
 }

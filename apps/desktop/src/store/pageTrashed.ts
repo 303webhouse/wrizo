@@ -6,7 +6,8 @@ import { namedKindOf } from './boardKind';
 import { getJournalEntries, getJournalEntryIncludingDeleted, getProject, getSystemKind, isAutoSet, unpairedFrom } from './persistence';
 import { NOTEBOOK, projectOfEntry } from '../reorg/railData';
 import { routeForEntry } from './routeForEntry';
-import { withoutFontMarks } from './markRuns';
+import { cutAtWord } from './entryText';
+import { headOf } from '../reorg/pageHead';
 
 /** `name` is the Page's as her lists say it ('' for one with no words and no name of its own). */
 export interface PageTrashed { id: string; name: string; to: string; /** the Page a Board was a Plan of */ owner?: string }
@@ -39,7 +40,6 @@ export function afterTrash(id: string): PageTrashed | null {
   const next = owner ?? (!project || project === NOTEBOOK ? null
     : getJournalEntries().filter((e) => e.id !== id && e.pageType !== 'board' && !getSystemKind(e) && !(own && !board && e.projectId === gone.projectId) && projectOfEntry(e) === project)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null);
-  const first = withoutFontMarks(gone.text ?? '').trim().split('\n')[0].trim();
-  const name = (own && !board ? set.title.trim() : '') || (first.length > 40 ? `${first.slice(0, 40).trim()}…` : first) || (gone.pageSettings?.name?.trim() ?? '');
+  const name = (own && !board ? set.title.trim() : '') || cutAtWord(headOf(gone), 40);   // (as her lists call it: her name for it, else its first words)
   return { id, name, to: next ? routeForEntry(next) : '/shelf', ...(owner && unpairedFrom.get(id) === owner.id ? { owner: owner.id } : {}) };
 }

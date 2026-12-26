@@ -37,7 +37,8 @@ const notifyPending = () => pendingListeners.forEach(l => l());
 /** The gate. Runs `run` now when the writer has turned asking off; otherwise opens the dialog and runs it on Delete. `title` overrides the dialog's question (a permanent delete asks a different one). */
 export function requestDelete(run: () => void, opts?: { title?: string; always?: boolean; noDontAsk?: boolean; word?: ConfirmWord }): void {
   if (!opts?.always && !currentAsk()) { run(); return; }
-  pending = { run, title: opts?.title, noDontAsk: opts?.noDontAsk, word: confirmWordOf(opts), ...(opts?.word ? { word: opts.word } : null) };   // `word`: what the act is, where it is none of the three (Replace)
+  // an ask that is `always` keeps asking whatever the setting says, so it offers no "Don't ask me again": ticked there, the box turned off every OTHER ask and this one came back (Fable, Dec 26)
+  pending = { run, title: opts?.title, noDontAsk: opts?.noDontAsk || opts?.always, word: confirmWordOf(opts), ...(opts?.word ? { word: opts.word } : null) };   // `word`: what the act is, where it is none of the three (Replace)
   notifyPending();
 }
 

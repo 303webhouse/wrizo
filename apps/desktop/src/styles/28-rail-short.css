@@ -23,3 +23,23 @@
 /* MACHINA'S FOOT NAMES (Fable, Dec 2, 5:21 pm): "Themes" and "Settings" were about 7 px, a third under the places (14-ink-options.css's foot rule); they take the places' own label size.
    Arbor and Flux already did. The foot's boxes are held at 44 px or more (above), so the larger word costs a short rail nothing. */
 :root[data-theme='machina'] .desk-frame-strip .wz-strip.wz-reorg-rail .wz-strip-foot .wz-strip-label{ font-size:10.8px; }
+
+/* A REAL LAPTOP'S WINDOW (Fable, Dec 26). A 1366 x 768 screen leaves the app about 610 to 657 px once the browser and the taskbar have theirs, and a 1920 x 1080 one at 150% about 590. The rail stopped closing up at 700, so
+   the three dots, then Settings, then Themes stood under the screen's foot, out of reach, in every look but Arbor. Below 700 px its squares give way together, from 44 px down to 24, and only as far as they must: a new
+   writer's shorter rail keeps its size. (Her pins scroll in their own run, as ever.) */
+@media (max-height:700px){
+  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > :is(.wz-reorg-doors, .wz-strip-foot), :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot > .wz-strip-section{ flex:0 1 auto; min-height:0; }
+  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot{ display:flex; flex-direction:column; }
+  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot > .wz-strip-sep{ flex:none; }
+  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-reorg-doors > .wz-strip-item[data-category], :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot > .wz-strip-section > .wz-strip-item[data-category]{ flex:0 1 44px; min-height:24px; height:auto; padding-top:0; padding-bottom:0; }
+  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-reorg-doors > .wz-strip-item[data-world-door], :root:root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-strip-foot > .wz-strip-section > .wz-strip-item.wz-rail-more{ flex:0 1 30px; min-height:22px; height:auto; padding-top:0; padding-bottom:0; }
+  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]):not([data-rail-names='off']) > .wz-reorg-doors > .wz-strip-item[data-world-door]{ flex-basis:44px; }
+  :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]):not([data-rail-names='off']) .wz-reorg-where-name{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:min(76px, 100%); }
+  :root:not(#_):not(#_)[data-nomad][data-theme='nomad'] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) > .wz-reorg-pins{ min-height:62px; }
+  :root:not(#_):not(#_)[data-nomad][data-theme='nomad'] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]):not([data-rail-names='off']) .wz-strip-item .wz-strip-label{ font-size:12px; line-height:13px; }
+}
+/* Flux: her counts and the names do not both fit a square in a window this low; the names were asked for */
+@media (max-height:800px){ :root:root:root:root[data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]):not([data-rail-names='off']) .wz-strip-item > .wz-strip-readout{ display:none; } }
+@media (max-height:640px){ :root:root:root:root[data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) .wz-strip-section > .wz-strip-item{ margin-top:1px; margin-bottom:1px; } }
+/* too low for a word under an icon */
+@media (max-height:560px){ :root:root:root:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:not([data-pergola]) .wz-strip-item > .wz-strip-label{ display:none; } }

@@ -34,6 +34,25 @@ export const firstWords = (text: string, n = 6): string => {
   return w.length > n ? `${line.slice(0, (w[n - 1].index ?? 0) + w[n - 1][0].length)}...` : line;
 };
 
+/** The first few lines with anything to read, as plain text: a Card's face needs no more, and the Page behind it may be fifty thousand words. */
+export function headLines(text: string, most: number): string[] {
+  const out: string[] = [];
+  for (let from = 0; out.length < most;) {
+    const nl = text.indexOf('\n', from), line = stripLine((nl < 0 ? text.slice(from) : text.slice(from, nl)).trimStart(), { lists: true }).trim();
+    if (line) out.push(line);
+    if (nl < 0) break;
+    from = nl + 1;
+  }
+  return out;
+}
+
+/** The same words, no longer than `most`: cut after a whole word, never in the middle of one, and "…" says there is more. */
+export function cutAtWord(text: string, most: number): string {
+  if (text.length <= most) return text;
+  const at = text.lastIndexOf(' ', most);
+  return `${text.slice(0, at > most / 2 ? at : most).replace(/[\s,;:.\u2013\u2014-]+$/, '')}\u2026`;
+}
+
 // the opening non-empty line: entries have no titles, so this derives a label [entryText §2]
 export function firstLine(text: string): string {
   return firstPlainLine(stripCites(text)) || 'Untitled';

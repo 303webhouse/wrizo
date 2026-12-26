@@ -1,7 +1,8 @@
+import { dayWord } from '../../store/dayWord';
 import { useState, type ReactNode } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { isDefaultRoot } from '../../store/place';
-import { firstLine } from '../../store/entryText';
+import { headOf } from '../pageHead';
 import { wordsInTotal } from '../../store/wordsInTotal';
 import { sectionScenes } from '../../store/scriptScenes';
 import { getJournalEntry } from '../../store/persistence';
@@ -54,16 +55,10 @@ export function useOneWords() {
   const { t } = useDeskLexicon();
   const count = (n: number, one: DeskTermId, many: DeskTermId): string => fill(t(n === 1 ? one : many), { n: num(n) });
   const wordsStr = (n: number): string => count(n, 'reorgWordsOne', 'reorgWordsMany');
-  const when = (iso: string): string => {
-    const d = new Date(iso), now = new Date(), days = Math.round((new Date(now.toDateString()).getTime() - new Date(d.toDateString()).getTime()) / 86400000);
-    if (now.getTime() - d.getTime() < 120000) return t('olJustNow');
-    if (days <= 0) return t('olToday');
-    if (days === 1) return t('olYesterday');
-    return days < 7 ? d.toLocaleDateString('en-US', { weekday: 'long' }) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  };
+  const when = (iso: string): string => dayWord(iso, t);
   const titleOf = (e: JournalEntry): string => {
-    if (e.text.trim()) return firstLine(e.text).slice(0, 240);   // (the row cuts at a whole word: TitleWords)
-    if (e.pageSettings?.name?.trim()) return e.pageSettings.name.trim();
+    const head = headOf(e);   // her own name for it, else its first line
+    if (head) return head.slice(0, 240);   // (the row cuts at a whole word: TitleWords)
     if (e.pageType === 'board') return planName(e, t('cascadePlanOwnSuffix')) ?? t('reorgUntitledBoard');   // a Page's own Board with no name of its own goes by its Page's
     return (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : t('reorgUntitled');
   };

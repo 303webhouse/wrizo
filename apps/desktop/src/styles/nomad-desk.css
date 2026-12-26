@@ -41,6 +41,8 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false'] > *{ display:flex; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false'] :is(.wz-pgedge-mark > svg, .wz-pgedge-aa){ display:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']:not(:has(.wz-pgedge-rest-word)) > :is(.wz-sliver-grip-glyph, .wz-sliver-grip-mark, .wz-tutor-grip-glyph){ display:none; }
+/* the Shelf's and the Trash's one handle: his glyph, and not the other looks' own mark beside it (Fable, Dec 26) */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge='board'] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false'] .wz-pgedge-mark > svg{ display:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-pgedge-rest-word{ font-weight:500; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']{ border-radius:0; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']::before{ content:none; }

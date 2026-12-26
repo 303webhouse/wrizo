@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
-import { firstLine } from '../../store/entryText';
+import { headOf } from '../../reorg/pageHead';
 import { getJournalEntries, getSystemKind, isPairedPlanBoard } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
 import { pickRecent } from '../../store/recentlySaved';
@@ -22,7 +22,7 @@ export function RecentlySaved({ hereId, searchDoor }: { hereId: string; searchDo
       <div className="wz-tutor-frag-list">
         {rows.map((e) => (
           <button key={e.id} type="button" className="wz-tutor-frag-item" data-recent-saved={e.id} onClick={() => navigate(routeForEntry(e))}>
-            {e.text.trim() ? firstLine(e.text).slice(0, 60) : t((e.strokes?.length ?? 0) > 0 ? 'reorgSketch' : 'reorgUntitled')}
+            {headOf(e) ? headOf(e).slice(0, 60) : t((e.strokes?.length ?? 0) > 0 ? 'reorgSketch' : 'reorgUntitled')}
             <span className="wz-tutor-recent-meta">{nameOf(projectOfEntry(e))} · {when(e.updatedAt)}</span>
           </button>
         ))}

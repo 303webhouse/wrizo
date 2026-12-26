@@ -7,7 +7,13 @@
 .board-canvas[data-card-sizes] .board-box > .board-text .board-pin-badge{ font-size:var(--bc-label); }
 .board-canvas[data-card-sizes] .board-box > .board-text .board-pin-excerpt{ font-size:var(--bc-note); }
 /* a Page Card's words are a look at its Page, and it does not grow to them: one drawn small cuts them, with no bar down its side */
-.board-canvas[data-card-sizes] .board-box > .board-pin{ overflow:hidden; }
+.board-canvas[data-card-sizes] .board-box > .board-pin{ overflow:hidden; display:flex; flex-direction:column; }
+/* and never half a line: her heading keeps three at most, and what of the words does not fit goes on in a second column, past the edge, which is not drawn (Fable, Dec 26) */
+.board-canvas[data-card-sizes] .board-box > .board-pin > *{ flex:none; }
+.board-canvas[data-card-sizes] .board-box > .board-pin > .board-pin-title{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.board-canvas[data-card-sizes] .board-box > .board-pin > .board-pin-excerpt{ flex:1 1 0; min-height:0; overflow:hidden; container:pin-words / size; }
+.board-canvas[data-card-sizes] .board-box > .board-pin > .board-pin-excerpt > span{ display:block; height:100%; columns:1; column-fill:auto; orphans:1; widows:1; }
+@container pin-words (max-height:1.38em){ .board-canvas[data-card-sizes] .board-box > .board-pin > .board-pin-excerpt > span{ visibility:hidden; } }
 /* A BOARD BESIDE A PAGE (reorg/split/SplitBoard.tsx): a Card of words has its saved height as its least, and is as tall as its words when they need more. On the screen alone; nothing is saved */
 .wz-split-board-canvas .board-box[data-grows]{ display:grid; grid-template:minmax(0, 1fr) / minmax(0, 1fr); }
 .wz-split-board-canvas .board-box[data-grows] > .board-text{ height:auto; }

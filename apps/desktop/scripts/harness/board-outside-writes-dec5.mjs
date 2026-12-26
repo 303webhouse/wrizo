@@ -66,14 +66,17 @@ for (const part of ['U', 'S', 'C', 'D', 'E']) {
       const worn = await ev("document.documentElement.getAttribute('data-theme')");
       const rail = await press("document.querySelector('.desk-frame-strip [data-category=\"reorg-unfiled\"]')");
       //> const file = rail && await press("document.querySelector('[data-unfiled-file=\"ow-p\"]')");
-      const file = rail && !!(await rowMenu(app, 'ow-p')) && await pick(app, '/^Add to a Project…$/');
-      const drawer = file && await press(first('.board-sheet .dz-row', '/Case/'));
-      const project = drawer && await press(first('.board-sheet .dz-row', '/Plots/'));
-      const onto = project && await press(first('.board-sheet .dz-row', '/Open board/'));
+      // SUPERSEDED (Fable, Dec 26: the old Add to sheet is gone from the list; a Page goes onto a Board from there by Pin to a Board…), verbatim:
+      //> const file = rail && !!(await rowMenu(app, 'ow-p')) && await pick(app, '/^Add to a Project…$/');
+      const file = rail && !!(await rowMenu(app, 'ow-p')) && await pick(app, '/^Pin to a Board…$/');
+      //> const drawer = file && await press(first('.board-sheet .dz-row', '/Case/'));
+      //> const project = drawer && await press(first('.board-sheet .dz-row', '/Plots/'));
+      //> const onto = project && await press(first('.board-sheet .dz-row', '/Open board/'));
+      const onto = file && await press(first('[data-page-act-pick]', '/^Open board/'));
       await sleep(900);
       const s1 = await stored();
       const added1 = s1.find((b) => b.id !== 'ow-have');
-      ok('U1 a Page filed onto the open Board from Unfiled shows at once', worn === 'machina' && !!onto && !!added1 && await onBoard(added1.id), { worn, rail, file, drawer, project, onto, s1 });
+      ok('U1 a Page filed onto the open Board from Unfiled shows at once', worn === 'machina' && !!onto && !!added1 && await onBoard(added1.id), { worn, rail, file, onto, s1 });
       await press("document.querySelector('.desk-frame-strip [data-category=\"reorg-unfiled\"]')");
       const added = await addCard();
       const s2 = await stored();

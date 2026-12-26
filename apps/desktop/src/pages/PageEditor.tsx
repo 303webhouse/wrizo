@@ -22,6 +22,7 @@ import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { ensureDoc, joinPart, setPartTemplate, splitPart, undoSplit, type SplitToken } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
 import { firstLine } from '../store/entryText';
+import { ownName } from '../reorg/pageHead';
 import { ForwardOnlyEditor, type EditorMode } from '../components/ForwardOnlyEditor';
 import { useSurfaceSelection } from '../components/useSurfaceSelection';
 import { MarksBar } from '../components/MarksBar';
@@ -1149,7 +1150,7 @@ function PageEditorView({ id }: { id: string }) {
   const fromStepLabel = (location.state as { fromStepLabel?: string } | null)?.fromStepLabel ?? null;
   // PAGE TEMPLATES - set by a template pick that opened THIS page (the words never moved): the chip then reads "Opened as a new page · Back".
   const openedByTemplate = (location.state as { openedByTemplate?: boolean } | null)?.openedByTemplate === true;
-  const pageTitle = text.trim() ? firstLine(text).slice(0, 40) : 'Untitled';
+  const pageTitle = (entry && ownName(entry).slice(0, 40)) || (text.trim() ? firstLine(text).slice(0, 40) : 'Untitled');
 
   // the durable-relationship doors: pairing, porting and pinning outlive the visit, so they birth the page FIRST and then act on the real row, as one act: no dangling pointer, no orphan [PageEditor §11]
   const withBirth = (act: (pageId: string) => void) => () => {

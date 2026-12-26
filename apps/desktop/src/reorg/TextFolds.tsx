@@ -29,18 +29,20 @@ export function TextFold({ k, on, label, children, onToggle, aside, after }: { k
  *  the right; its inside opens ABOVE the row, so the rows under it keep their places. The menu's own body scrolls to show it, and nothing else moves. */
 export function FootFold({ k, label, quiet, children, onToggle }: { k: string; label: string; quiet?: string; children: ReactNode; onToggle?: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLDivElement>(null), row = useRef<HTMLButtonElement>(null), stood = useRef<number | null>(null);
+  // where the menu is taller than its room (a laptop) the row went down by all that opened above it: the menu scrolls by as much, so the row stays under her pointer, and never so far that what opened leaves at the top (Fable, Dec 26)
   useLayoutEffect(() => {
-    const el = wrap.current, body = el?.closest<HTMLElement>('.wz-drawer-body');
-    if (!open || !el || !body) return;
-    const r = el.getBoundingClientRect(), b = body.getBoundingClientRect();
-    if (r.bottom > b.bottom) body.scrollTop += Math.min(r.bottom - b.bottom, r.top - b.top);
+    const el = wrap.current, body = el?.closest<HTMLElement>('.wz-drawer-body'), was = stood.current;
+    stood.current = null;
+    if (!el || !body || !row.current || was === null) return;
+    const went = row.current.getBoundingClientRect().top - was;
+    body.scrollTop += went > 0 ? Math.min(went, Math.max(0, el.getBoundingClientRect().top - body.getBoundingClientRect().top)) : went;
   }, [open]);
   return (
     <div className="reorg-text-fold reorg-foot-fold" data-text-fold-wrap={k} ref={wrap}>
       <div className="reorg-text-fold-body reorg-foot-inside" data-text-fold-body={k} hidden={!open}>{children}</div>
-      <button type="button" className="reorg-text-fold-btn reorg-foot-row" data-text-fold={k} aria-expanded={open ? 'true' : 'false'}
-        onMouseDown={(e) => e.preventDefault()} onClick={() => { onToggle?.(!open); setOpen((o) => !o); }}>
+      <button ref={row} type="button" className="reorg-text-fold-btn reorg-foot-row" data-text-fold={k} aria-expanded={open ? 'true' : 'false'}
+        onMouseDown={(e) => e.preventDefault()} onClick={() => { stood.current = row.current?.getBoundingClientRect().top ?? null; onToggle?.(!open); setOpen((o) => !o); }}>
         <span className="reorg-text-fold-word reorg-foot-word">{label}</span>{quiet ? <span className="reorg-foot-quiet">{quiet}</span> : null}<span className="reorg-text-fold-mark reorg-foot-mark" aria-hidden="true">›</span>
       </button>
     </div>

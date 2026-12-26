@@ -147,7 +147,9 @@ function qualifyingPagesFor(kind: Exclude<SystemBoardKind, 'notes'>, systemBoard
 const RECONCILE_CARD_W = 0.22;
 const RECONCILE_CARD_H = 0.1;
 const RECONCILE_GAP = 0.03;
-const RECONCILE_COLS = 3;
+const RECONCILE_COLS = 3;   // (the rows as they were laid until Dec 26; what still stands on them is the app's own, and is laid again in ROWS)
+// four in a row, the same room at either side (Fable, Dec 26: three left a third of a large screen's Shelf bare)
+const ROWS = { cols: 4, x: 0.03, y: 0.04, across: 0.02, down: RECONCILE_GAP };
 
 function placeNewCards(newPages: JournalEntry[], startSlot: number, startZ: number): Box[] {
   return newPages.map((page, i) => {
@@ -168,6 +170,31 @@ function placeNewCards(newPages: JournalEntry[], startSlot: number, startZ: numb
   });
 }
 
+// THE ROWS (Fable, Dec 26; a journal keeper's walk). What the app has placed, the app keeps in order: the newest first, no gap where one was filed away. A new Card went to the end, so a writer of forty mornings met her
+// oldest at the top; and once some had been filed, the next new one was laid exactly over another, which was then out of sight. A Card SHE has moved or sized stands off these rows: it stays where she put it, for good, and
+// the rows go round it. They are laid when a Card comes or goes and when the Board is opened, never while she arranges: a gap she has just made stays till she comes back.
+const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-4;
+const slotAt = (slot: number): { x: number; y: number } => ({ x: ROWS.x + (slot % ROWS.cols) * (RECONCILE_CARD_W + ROWS.across), y: ROWS.y + Math.floor(slot / ROWS.cols) * (RECONCILE_CARD_H + ROWS.down) });
+const onGrid = (b: Box, x0: number, y0: number, across: number, down: number, cols: number): boolean => {
+  const col = (b.x - x0) / (RECONCILE_CARD_W + across), row = (b.y - y0) / (RECONCILE_CARD_H + down);
+  return near(col, Math.round(col)) && near(row, Math.round(row)) && col > -0.5 && col < cols - 0.5 && row > -0.5;
+};
+const isLaid = (b: Box): boolean => b.kind === 'page-pin' && near(b.w, RECONCILE_CARD_W) && near(b.h, RECONCILE_CARD_H) && !b.groupId
+  && (onGrid(b, ROWS.x, ROWS.y, ROWS.across, ROWS.down, ROWS.cols) || onGrid(b, 0.05, 0.06, RECONCILE_GAP, RECONCILE_GAP, RECONCILE_COLS));
+/** The same boxes, in the same order, the app's own laid again in rows; one that has not moved is the same object. */
+function inRows(boxes: Box[], dayOf: (b: Box) => string): Box[] {
+  const hers = boxes.filter(b => b.kind !== 'board-meta' && b.kind !== 'connection' && !isLaid(b));
+  const free = (s: { x: number; y: number }): boolean => !hers.some(b => b.x < s.x + RECONCILE_CARD_W && s.x < b.x + b.w && b.y < s.y + RECONCILE_CARD_H && s.y < b.y + b.h);
+  const to = new Map<string, { x: number; y: number }>();
+  let slot = 0;
+  for (const b of boxes.filter(isLaid).sort((a, c) => dayOf(c).localeCompare(dayOf(a)) || a.id.localeCompare(c.id))) {
+    while (!free(slotAt(slot))) slot += 1;
+    to.set(b.id, slotAt(slot));
+    slot += 1;
+  }
+  return boxes.map(b => { const s = to.get(b.id); return !s || (near(s.x, b.x) && near(s.y, b.y)) ? b : { ...b, ...s }; });
+}
+
 // The reconcile itself. Returns the NEW boxes array to persist, or `null`
 // if nothing changed — idempotence made checkable, not just claimed:
 // calling this twice in a row against unchanged stored truth returns `null`
@@ -177,7 +204,7 @@ function placeNewCards(newPages: JournalEntry[], startSlot: number, startZ: numb
 // reference from the current array, unmodified — their x/y/w/h/z survive
 // byte-identical through any number of reconcile passes, which is the
 // entire content of "arrangement is never touched by reconcile."
-export function reconcileSystemBoard(boardId: string): Box[] | null {
+export function reconcileSystemBoard(boardId: string, opening = false): Box[] | null {
   const board = getJournalEntry(boardId);
   if (!board || board.pageType !== 'board') return null;
   const kind = getSystemKind(board);
@@ -205,13 +232,17 @@ export function reconcileSystemBoard(boardId: string): Box[] | null {
   const missing = qualifying.filter(p => !existingPinnedIds.has(p.id)).sort((a, b) => a.id.localeCompare(b.id));
   const missingCards = trashedNow.filter(t => !existingCardKeys.has(`${t.boardId}:${t.box.id}`)).sort((a, b) => `${a.boardId}:${a.box.id}`.localeCompare(`${b.boardId}:${b.box.id}`));
 
-  if (staleIds.size === 0 && missing.length === 0 && missingCards.length === 0) return null; // idempotent no-op
-
   const kept = boxes.filter(b => !staleIds.has(b.id));
+  // when each was begun (the Shelf's Cards say that day), or thrown away
+  const when = new Map(qualifying.map(p => [p.id, (kind === 'trash' ? p.deletedAt : p.createdAt) ?? '']));
+  const thrown = new Map(trashedNow.map(t => [`${t.boardId}:${t.box.id}`, t.box.deletedAt ?? '']));
+  const dayOf = (b: Box): string => (b.trashedFrom ? thrown.get(`${b.trashedFrom.boardId}:${b.trashedFrom.boxId}`) : when.get(b.entryId ?? '')) ?? '';
+
+  if (staleIds.size === 0 && missing.length === 0 && missingCards.length === 0) { if (!opening) return null; const laid = inRows(kept, dayOf); return laid.every((b, i) => b === kept[i]) ? null : laid; } // idempotent no-op
   const keptPinCount = kept.filter(b => b.kind === 'page-pin').length;
   const startZ = kept.reduce((m, b) => Math.max(m, b.z), 0) + 1;
   const newBoxes = placeNewCards(missing, keptPinCount, startZ);
   const newCardBoxes = placeNewCards(missingCards.map(t => ({ id: '' } as JournalEntry)), keptPinCount + newBoxes.length, startZ + newBoxes.length)
     .map((box, i) => { const { entryId: _e, ...rest } = box; void _e; return { ...rest, trashedFrom: { boardId: missingCards[i].boardId, boxId: missingCards[i].box.id } } as Box; });
-  return [...kept, ...newBoxes, ...newCardBoxes];
+  return inRows([...kept, ...newBoxes, ...newCardBoxes], dayOf);
 }

@@ -35,15 +35,15 @@ export function useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, un
   // "User Boards are untouched by this slice" law, held by one early return.
   useEffect(() => {
     if (!systemKind) return;
-    const runReconcile = () => {
-      const reconciled = reconcileSystemBoard(id);
+    const runReconcile = (opening = false) => {
+      const reconciled = reconcileSystemBoard(id, opening);
       if (reconciled === null) return;
       saveBoardBoxes(id, reconciled);
       setBoxes(reconciled);
       lastSavedRef.current = reconciled;
     };
-    runReconcile();
-    return subscribe(runReconcile);
+    runReconcile(true);
+    return subscribe(() => runReconcile());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, systemKind]);
 

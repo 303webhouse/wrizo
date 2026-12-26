@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { effectiveAmbianceDial, prefersReducedMotion } from '../store/ambianceDial';
 import { distractionFree } from '../store/flourish';
-import { firstLine } from '../store/entryText';
+import { headOf } from '../reorg/pageHead';
 import { coordReadout, docReadout, hintFor, sectionReadout, shouldAcquire, type HintSurface } from '../store/fluxReadouts';
 import { docNumberOf, trackOf } from '../store/place';
 import { useTheme } from '../store/theme';
@@ -32,7 +32,7 @@ export function FluxReadouts({ entry, surface }: { entry: JournalEntry | null; s
   if (theme !== 'flux' || !entry) return null;
   const doc = docNumberOf(entry);
   const trk = trackOf(entry);
-  const title = firstLine(entry.text).slice(0, 48).trim() || 'Untitled';
+  const title = headOf(entry).slice(0, 48).trim() || 'Untitled';
   // Nick, Dec 2 (A6): the explaining line under the page is gone; the Board keeps its own
   const hint = FLUX3 ? null : hintFor(surface);
   return (

@@ -31,6 +31,7 @@ import { landRecord } from '../../store/boardLand';
 import { sceneKind } from '../../store/sceneKind';
 import { planPlaces, signBox } from '../../store/placeSigns';
 import { boardName } from '../../store/entryText';
+import { ownName } from '../pageHead';
 
 const MapLooks = lazy(() => import('../../studio/map/looks/MapLooks'));   // a map's 2D, 3D and Look (MAPS)
 const MapLand = lazy(() => import('../../studio/map/MapLand'));   // loaded only where a Board keeps a land
@@ -532,7 +533,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const label = (b: Box): string => {
     if (b.kind === 'page-pin') {
       const e = b.entryId ? getJournalEntryIncludingDeleted(b.entryId) : null;
-      return e ? (notecardExcerpt(e.text ?? '').title || t('boardThreadUntitled')) : t('boardThreadUntitled');
+      return e ? (ownName(e) || notecardExcerpt(e.text ?? '').title || t('boardThreadUntitled')) : t('boardThreadUntitled');
     }
     return notecardExcerpt(b.text ?? '').title || t('boardThreadUntitled');
   };

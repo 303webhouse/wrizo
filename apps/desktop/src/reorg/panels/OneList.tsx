@@ -4,7 +4,6 @@ import { useLocation } from 'react-router-dom';
 import type { CategoryId, CascadeContext } from '../../components/cascade/shared';
 import { openTrashBoard } from '../../components/cascade/shared';
 import { PlanPanel } from '../../components/cascade/PlanPanel';
-import { AddToSheet } from '../../components/AddToSheet';
 import { useTheme } from '../../store/theme';
 import { getDeletedEntries, getJournalEntries, getJournalEntry, getSystemKind, subscribe } from '../../store/persistence';
 import { restoreTogether } from '../../store/persistence/restore';
@@ -14,7 +13,7 @@ import type { ContextMenuItem } from '../../store/contextMenu';
 import type { JournalEntry } from '../../types';
 import { isPlanBoard, PlanFlag } from '../../components/PlanFlag';
 import { KindMark, listMarkOf } from '../boardKinds/kindParts';
-import { allDocRows, listOf, plansOfPages, unfiledDocs, unfiledMembers, NOTEBOOK, type RailDoc, type RailProject } from '../railData';
+import { allDocRows, listOf, plansOfPages, projectOfEntry, unfiledDocs, unfiledMembers, NOTEBOOK, type RailDoc, type RailProject } from '../railData';
 import { partsOfDoc } from '../parts';
 import { isPinned, togglePin } from '../railMemory';
 import { togglePinSaved } from '../railSaved';
@@ -69,7 +68,6 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   const [sort, setSort] = useState<Sort>('changed');
   const [openProject, setOpenProject] = useState<string | null | undefined>(undefined);
   const [newTick, setNewTick] = useState(0);
-  const [filing, setFiling] = useState<string | null>(null);
   const [boxFor, setBoxFor] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -102,7 +100,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   const exportLine = (e: JournalEntry): ContextMenuItem[] => (canExport && (e.pageType !== 'board' || holdsSheets(e)) ? [{ label: t('exportTitle'), onSelect: () => openExportWindow(e.id) }] : []);
   const boardsOf = (id: string): JournalEntry[] => { const l = listOf(id); return [...l.docs.flatMap((d) => d.boards), ...l.boards.map((b) => b.board), ...(plans.get(id) ?? [])].sort(newest); };
   // what is in no Project is a Page too: Move and Copy To stand in its ⋯ as for any other (a Board has neither)
-  const entryMenu = (e: JournalEntry, name: string) => <RowMenu entry={e} name={name} open={() => go(e)} file={() => setFiling(e.id)} acts={e.pageType === 'board' ? undefined : { here }} extra={() => exportLine(e)} />;
+  const entryMenu = (e: JournalEntry, name: string) => <RowMenu entry={e} name={name} open={() => go(e)} acts={{ here }} loose={projectOfEntry(e) === null} extra={() => exportLine(e)} />;
   const entryRow = (e: JournalEntry) => {
     const name = w.titleOf(e), board = e.pageType === 'board', words = board ? 0 : wordsInTotal(e);
     return (
@@ -111,7 +109,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
     );
   };
 
-  const pageMenu = (lead: JournalEntry, name: string) => <RowMenu entry={lead} name={name} open={() => go(lead)} acts={{ here }} extra={() => exportLine(lead)} />;
+  const pageMenu = (lead: JournalEntry, name: string) => <RowMenu entry={lead} name={name} open={() => go(lead)} acts={{ here }} loose={projectOfEntry(lead) === null} extra={() => exportLine(lead)} />;
   const sectionMenu = (e: JournalEntry, name: string) => <SectionMenu entry={e} name={name} open={() => go(e)} extra={exportLine(e)} />;
   const docRows = useDocRows({ currentId, sort, onOpen: go, pageMenu, sectionMenu });
   // THE SHELF: what Pages shows as not in a Project (a document made On Its Own is one row), and her Boards that are in none, newest first
@@ -240,7 +238,6 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
           </ul>
         </div>
       )}
-      {filing && <AddToSheet sourceIds={[filing]} onClose={() => setFiling(null)} onDone={() => { setFiling(null); bump((n) => n + 1); }} />}
       {saving && <SaveProjectPreset drawerId={saving} onClose={() => setSaving(null)} onSaved={(name) => { setSaving(null); setSaved(name); }} />}
     </div>
   );

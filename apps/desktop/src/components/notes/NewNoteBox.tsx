@@ -9,6 +9,8 @@ import { NEW_NOTE, openNewNote } from '../../store/newNote';
 import { NoteGlyph } from './NoteGlyph';
 import { NoteTagList } from './NoteTagList';
 import { useTheme } from '../../store/theme';
+import { headOf } from '../../reorg/pageHead';
+import { cutAtWord } from '../../store/entryText';
 import { notePlace, type NotePlace } from '../../nomad/notePlace';
 
 // NEW NOTE (TRUST, slice 1; the picture wrizors-dec16-notes R5): a box over her Page. The Page stays mounted and where it is; Keep puts the note in Notes and puts her caret back. Words she has not kept stay in the box for the next time
@@ -19,7 +21,7 @@ const fromOf = (pathname: string): { id: string; name: string | null } | null =>
   if (!id) return null;
   const e = getJournalEntry(id);
   if (!e || e.deletedAt || e.pageType === 'board' || getSystemKind(e)) return null;
-  return { id, name: e.text.trim().split('\n')[0].slice(0, 48) || null };
+  return { id, name: cutAtWord(headOf(e), 48) || null };
 };
 
 /** Where she was: the focused element and, in an editor, its selection. */

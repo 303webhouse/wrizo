@@ -129,6 +129,8 @@ import { BoardLetterWords } from './board/BoardLetters';
 import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/inkSheet';
 import { sheetBefore } from '../store/boardSheets';
 import { PlayBoard } from './animatic/PlayBoard';
+import { useShelfCardLines } from '../reorg/panels/shelfCard';
+import { ownName } from '../reorg/pageHead';
 import { useReorgPiece } from '../reorg/themeGate';
 import { isNomad } from '../nomad/flag';
 import { NEW_LAND } from '../nomad/newLand';
@@ -527,10 +529,7 @@ export function BoardEditor({ id }: { id: string }) {
   // through the Page category exactly as before.
   const [portOpen, setPortOpen] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
-  // B2 S2 — the Shelf Board's own selected-card action ("Pin to a Board"):
-  // the entryId of the card currently being pinned, or null. Reuses
-  // PinToBoardSheet verbatim (S2's own words — "nothing new invented").
-  const [shelfPinEntryId, setShelfPinEntryId] = useState<string | null>(null);
+  const shelfLines = useShelfCardLines(initialEntry);   // what a Page's Card on the Shelf offers (B2 S2's "Pin to a Board" is one of its lines)
   const swatchReturn = useRef<HTMLElement | null>(null);   // where focus was when the card's menu opened: the swatch window gives it back
   const [swatchPicture, setSwatchPicture] = useState<PictureSource | null>(null);   // INK I3: a Photo Card's picture, open in the swatch window (only its colour is kept)
   // B2 S5 — the board-side "Existing page…" door (ExistingPagePicker.tsx).
@@ -1517,7 +1516,7 @@ export function BoardEditor({ id }: { id: string }) {
       const from = box.trashedFrom;
       items.push({ label: t('boardRestore'), onSelect: () => { restoreDeletedBox(from.boardId, from.boxId); setSelectedId(null); flushNow(); actionToast.show(t('toastCardRestored')); } });
     }
-    if (systemKind === 'shelf' && box.kind === 'page-pin' && box.entryId) items.push({ label: t('pageFacePin'), onSelect: () => setShelfPinEntryId(box.entryId!) });
+    if (systemKind === 'shelf' && box.kind === 'page-pin' && box.entryId) items.push(...shelfLines.one(box.entryId, () => openCard(box)));   // the Page's own list, as its row in the rail has it
     const deletable = !isSystemBoard;
     const purgeable = systemKind === 'trash' && !!box.trashedFrom;
     // DELETE FOR GOOD: a trashed PAGE or board, like a trashed card, can now be deleted for good from Trash - and it always asks
@@ -1621,7 +1620,7 @@ export function BoardEditor({ id }: { id: string }) {
       // a thread naming a since-deleted card should still read its real
       // title, not "Untitled."
       const entry = b.entryId ? getJournalEntryIncludingDeleted(b.entryId) : null;
-      return entry ? (notecardExcerpt(entry.text).title || t('boardThreadUntitled')) : t('boardThreadUntitled');
+      return entry ? (ownName(entry) || notecardExcerpt(entry.text).title || t('boardThreadUntitled')) : t('boardThreadUntitled');
     }
     return notecardExcerpt(b.text ?? '').title || t('boardThreadUntitled');
   };
@@ -2535,7 +2534,6 @@ export function BoardEditor({ id }: { id: string }) {
     <>
       {portOpen && <PortToBoardSheet sourceIds={[id]} onClose={() => setPortOpen(false)} />}
       {pinOpen && <PinToBoardSheet entryId={id} onClose={() => setPinOpen(false)} />}
-      {shelfPinEntryId && <PinToBoardSheet entryId={shelfPinEntryId} onClose={() => setShelfPinEntryId(null)} />}
       {swatchPicture && <PictureSwatch home={swatchHomeOf(id)} source={swatchPicture} returnTo={swatchReturn.current} onClose={() => setSwatchPicture(null)} />}
       {existingPageOpen && <ExistingPagePicker word={existingPageOpen} byName={boardH} boardId={id} onClose={() => setExistingPageOpen(false)} onPlaced={onPagePlaced} onNew={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); onAddPageCard(); }}
         beforePick={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }} />}

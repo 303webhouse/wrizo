@@ -1,16 +1,16 @@
 import { useSyncExternalStore } from 'react';
 import type { JournalEntry } from '../../types';
 import { MoreMenu } from './MoreMenu';
-import { useDeskLexicon } from '../../store/deskLexicon';
+import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import type { ContextMenuItem } from '../../store/contextMenu';
 import { requestDelete } from '../../store/deleteGate';
-import { flushNow, softDeleteEntry, subscribe } from '../../store/persistence';
+import { flushNow, isPairedPlanBoard, softDeleteEntry, subscribe } from '../../store/persistence';
 import { assetColour, assetHex, setAssetColour } from '../assetColour';
 import { SLOT_WORD, slotLetter, type ColourSlot } from '../colourSlots';
 import { colourPicks } from '../menuMarks';
 import { togglePinSaved } from '../railSaved';
 import { usePinnedHere } from '../pins';
-import { liveProject, requestPageAct, sectionIds, trashAsk } from '../pageActs';
+import { boardsFor, liveProject, requestPageAct, sectionIds, trashAsk } from '../pageActs';
 import { projectOfEntry } from '../railData';
 
 // ONE MENU PER ROW (Nick, Dec 1, "defaults": every row's right-click opens the same menu as its ⋯; Fable's 10:47 am entry). A rail row (a Page or a Board in
@@ -21,9 +21,9 @@ import { projectOfEntry } from '../railData';
 // The ⋯ is a quiet icon that shows on hover or focus (see 28-menus-clean.css); the list holds what the row's icons held, plus the acts that had no door.
 // THE PAGES POP-OUT'S ROWS (TRUST, Dec 19; Nick approved, 12:54 pm): with `acts`, a Page's list also holds Move, Copy To and, when she is in a Project the Page is not already in, Add to This Project, each asking before it writes
 // (reorg/pageActs.ts, PageActDialog.tsx), and its Trash names the Page. `acts.here` is the Project she is in. A list without `acts` is as it was.
-export function RowMenu({ entry, name, open, file, acts, extra, row }: { entry: JournalEntry; name: string; open: () => void; file?: () => void; acts?: { here: string | null }; extra?: () => ContextMenuItem[]; row?: string }) {
-  const { t } = useDeskLexicon();
-  const pinned = usePinnedHere(entry.id);
+/** What a list says of a Page or a Board, read when it opens: a row's ⋯ and right-click, and the Page's own Card on the Shelf (./shelfCard.ts). `loose`: in no Project, so it is ADDED to one where another is moved. */
+export interface RowLines { entry: JournalEntry; name: string; open: () => void; pinned: boolean; t: (id: DeskTermId) => string; file?: () => void; acts?: { here: string | null }; loose?: boolean; extra?: () => ContextMenuItem[] }
+export function rowLines({ entry, name, open, pinned, t, file, acts, loose, extra }: RowLines): ContextMenuItem[] {
   const kind = entry.pageType === 'board' ? 'board' : 'page';
   const colour = (c: ColourSlot | null) => { setAssetColour({ entryId: entry.id }, c); flushNow(); };
   // read when the list opens, so it shows what the Board wears now (reorg/menuMarks.tsx: one line of swatches)
@@ -32,14 +32,17 @@ export function RowMenu({ entry, name, open, file, acts, extra, row }: { entry: 
     return [null, colourPicks(t, worn, !worn && !assetHex({ entryId: entry.id }), colour)];
   };
   const goHere = acts ? liveProject(acts.here) : null;
-  const actItems = (): ContextMenuItem[] => !acts || kind === 'board' ? [] : [
-    { label: t('rowActMove'), onSelect: () => requestPageAct({ verb: 'move', entryId: entry.id, name }) },
-    { label: t('rowActCopy'), onSelect: () => requestPageAct({ verb: 'copy', entryId: entry.id, name }) },
-    ...(goHere && projectOfEntry(entry) !== goHere ? [{ label: t('rowActAdd'), onSelect: () => requestPageAct({ verb: 'add', entryId: entry.id, name, target: goHere }) } as ContextMenuItem] : []),
+  // ADDED OR MOVED, NEVER BOTH (a journal keeper's walk; Fable, Dec 26): a loose Page's list held Add to This Project, Add to a Project… and Move…, three lines for one act, and the middle one opened the old sheet with the
+  // old words in it (MOVES, COPIES, "File here as new Page"). What is in no Project is added to one, what is in one is moved, and both ask in the same window. A Page's own Board goes where its Page does.
+  const actItems = (): ContextMenuItem[] => !acts || (kind === 'board' && (!loose || isPairedPlanBoard(entry.id))) ? [] : [
+    ...(kind === 'page' && goHere && projectOfEntry(entry) !== goHere ? [{ label: t('rowActAdd'), onSelect: () => requestPageAct({ verb: 'add', entryId: entry.id, name, target: goHere }) } as ContextMenuItem] : []),
+    loose ? { label: t('rowActFile'), onSelect: () => requestPageAct({ verb: 'add', entryId: entry.id, name }) } : { label: t('rowActMove'), onSelect: () => requestPageAct({ verb: 'move', entryId: entry.id, name }) },
+    ...(kind === 'page' ? [{ label: t('rowActCopy'), onSelect: () => requestPageAct({ verb: 'copy', entryId: entry.id, name }) } as ContextMenuItem] : []),
   ];
-  const items = (): ContextMenuItem[] => [
+  return [
     { label: t('rowActOpen'), onSelect: open },
     { label: t(pinned ? 'rowActUnpin' : 'rowActPin'), onSelect: () => togglePinSaved(entry.id, kind) },
+    ...(acts && boardsFor(entry.id).length ? [{ label: t('pageFacePin'), onSelect: () => requestPageAct({ verb: 'pin', entryId: entry.id, name }) } as ContextMenuItem] : []),
     ...(file ? [{ label: t('rowActFile'), onSelect: file } as ContextMenuItem] : []),
     ...(kind === 'board' ? colourItems() : []),
     ...actItems(),
@@ -48,6 +51,12 @@ export function RowMenu({ entry, name, open, file, acts, extra, row }: { entry: 
     // a Recent row stands for the Page, as its Move and Copy To do, so its Trash takes the Page too (Fable, Dec 25)
     { label: t('rowActTrash'), onSelect: () => requestDelete(() => { if (acts && kind !== 'board') { const at = new Date().toISOString(); sectionIds(entry.id).forEach((pid) => softDeleteEntry(pid, at)); } else softDeleteEntry(entry.id); }, acts && kind !== 'board' ? { title: trashAsk(entry.id, name, t('pageActTrashAsk'), t('pageActTrashAskParts')) } : undefined) },
   ];
+}
+
+export function RowMenu({ entry, name, open, file, acts, loose, extra, row }: Omit<RowLines, 'pinned' | 't'> & { row?: string }) {
+  const { t } = useDeskLexicon();
+  const pinned = usePinnedHere(entry.id);
+  const items = (): ContextMenuItem[] => rowLines({ entry, name, open, pinned, t, file, acts, loose, extra });
   return <MoreMenu id={entry.id} name={name} items={items} row={row} />;
 }
 

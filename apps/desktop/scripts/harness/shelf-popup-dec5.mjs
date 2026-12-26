@@ -101,8 +101,11 @@ await withHarness(async (app) => {
     const keyed = await ev(WORDS);
     ok(`KEY [successor] [${label}] Shift+F10 on the row opens the same list`, JSON.stringify(keyed) === JSON.stringify(words), keyed);
     await pick(app, '/^Add to a Project…$/'); await sleep(500);
-    const sheet = await ev("(() => !!document.querySelector('[role=\"dialog\"]'))()");
-    ok(`PRESS [successor] [${label}] Add to a Project… opens the Add to sheet`, sheet === true, { sheet });
+    // SUPERSEDED (Fable, Dec 26: the one window that adds, moves and copies, reorg/PageActDialog.tsx, in place of the old Add to sheet), verbatim:
+    //> const sheet = await ev("(() => !!document.querySelector('[role=\"dialog\"]'))()");
+    //> ok(`PRESS [successor] [${label}] Add to a Project… opens the Add to sheet`, sheet === true, { sheet });
+    const sheet = await ev("(() => !!document.querySelector('[data-page-act-dialog=\"add\"]'))()");
+    ok(`PRESS [successor 2] [${label}] Add to a Project… opens the one window`, sheet === true, { sheet });
     await press('Escape', 'Escape', 27);
   }
 });

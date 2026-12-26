@@ -696,7 +696,9 @@ await withHarness(async (app) => {
       await rightClick(app, pt2.x, pt2.y);
       await pick(app, 'Delete for Good'); await sleep(350);
       const dp = await dialog(app);
-      ok('K13: a PERMANENT delete asks even with asking turned OFF (it is the one that cannot be undone) - and asks "Delete for good?"', !!dp && dp.title === 'Delete for good?' && (await ask(app)) === false, JSON.stringify(dp));
+      // SUPERSEDED (Fable, Dec 26: an ask that always asks offers no "Don't ask me again"; ticked there it turned off every other ask and this one came back), verbatim:
+      //> ok('K13: a PERMANENT delete asks even with asking turned OFF (it is the one that cannot be undone) - and asks "Delete for good?"', !!dp && dp.title === 'Delete for good?' && (await ask(app)) === false, JSON.stringify(dp));
+      ok('K13: a PERMANENT delete asks even with asking turned OFF (it is the one that cannot be undone) - and asks "Delete for good?", with no "Don\'t ask me again" on it', !!dp && dp.title === 'Delete for good?' && dp.dontAsk === null && (await ask(app)) === false, JSON.stringify(dp));
       await dlgClick(app, 'go'); await sleep(600);
       const mark = (await stored(app, f.id)).find((b) => b.id === 'bcm-a');
       ok('K13: it leaves an id-only marker (purgedAt, no words) and is gone from the Trash', !!mark && !!mark.purgedAt && !mark.text && !(await app.evalJs("(window.wrizoBoard() || []).some((x) => x.trashedFrom)")), JSON.stringify(mark));
@@ -720,7 +722,12 @@ await withHarness(async (app) => {
     const mj = await menuItems(app);
     // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
     //> ok('K14: a derived card on the Journal board has NO Delete (its menu is absent)', mj === null || !mj.includes('Delete'), JSON.stringify(mj));
-    ok('K14: a derived card on the Journal board has no Trash and no Delete for Good (its menu is absent)', mj === null || !mj.includes('Delete for Good') && !mj.includes('Trash'), JSON.stringify(mj));
+    // SUPERSEDED (Fable, Dec 26: a Page's Card on the Shelf opens the Page's own list, the one its row in the rail opens; Nick, Dec 1: one list wherever a thing stands), verbatim:
+    //> ok('K14: a derived card on the Journal board has no Trash and no Delete for Good (its menu is absent)', mj === null || !mj.includes('Delete for Good') && !mj.includes('Trash'), JSON.stringify(mj));
+    // The Card there is the app's, so nothing of the CARD's stands in it (no Color, no Lock, no Duplicate); the Page's own acts do, its Trash among them, which asks first. Only the Trash says Delete for Good.
+    ok('K14 [successor]: a loose Page\'s Card on the Shelf opens the Page\'s own list and nothing of a Card\'s: Open first, Trash last, no Delete for Good, no Color, Lock or Duplicate', !!mj && mj[0] === 'Open' && mj[mj.length - 1] === 'Trash' && !['Delete for Good', 'Duplicate', 'Lock', 'Color', 'Copy', 'Cut'].some((x) => mj.includes(x)), JSON.stringify(mj));
+    await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=menuitem], .wz-ctx button')].find((e) => e.textContent.trim() === 'Trash')?.click()"); await sleep(350);
+    ok('K14 [successor]: and its Trash asks before anything goes', (await dialog(app)) !== null && await app.evalJs("!JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'bcm-journal-page').deletedAt"), '');
     await app.key('Escape'); await sleep(200);
     await select(app, jc);
     await app.key('Delete'); await sleep(350);
