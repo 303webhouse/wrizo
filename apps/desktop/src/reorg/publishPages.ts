@@ -175,6 +175,22 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
         }
       });
       const atFoot = (page: number): HTMLElement[] => { const list = feet.get(page); return list ? [notes('notes', list)] : []; };
+      // under a paper guide her endnotes have a page of their own, headed "Notes", before her list of sources (APA: after it), as the files and the count set it (store/pageNotes.ts notesPage)
+      const paper = list.find((p) => p.paper)?.paper;
+      const apart = paper ? written.flatMap((w) => [...numbered[w]!].filter(([note]) => note.end && note.line >= 0).map(([note, k]) => ({ k, text: note.text }))) : [];
+      const listAt = paper === 'apa' ? -1 : written.findIndex((i) => list[i]!.hang);
+      const notesAt = !apart.length ? -1 : listAt < 0 ? written.length : listAt;   // (an index into `written`; its length: after the last words)
+      const notesPage = (): HTMLElement => { const e = notes('ends', apart); e.setAttribute('data-head', 'Notes'); if (paper === 'apa') e.setAttribute('data-bold', ''); return e; };
+      /** Her words end on page `last`, the notes stand on the pages up to `to`, and (with `next`) what follows begins the page after. */
+      const setApart = (from: { section: HTMLElement; setup: PageSetup }, setup: PageSetup, last: number, to: number, next: HTMLElement | null): void => {
+        const seen = shows(from.setup) || shows(setup) || feet.has(last);
+        const s1 = seamAt(0, 0, from.setup, setup, last), s2 = seamAt(0, 0, setup, setup, to);
+        const foot = seen ? [block(...atFoot(last), footOf(s1), half('edge'))] : [], head = seen ? block(headOf(s1)) : unseen(), el = notesPage();
+        const end = next && seen ? [block(footOf(s2), half('edge'))] : [], after = next ? (seen ? block(headOf(s2)) : unseen()) : null;
+        puts.push(() => { from.section.append(...foot, head, el, ...end); if (after) next!.prepend(after); });
+        for (let k = last; k < to; k += 1) starts.push(head);   // (a mark for each page of notes, so the count of the page being read stays right after them)
+        if (after) starts.push(after);
+      };
       written.forEach((i, n) => {
         const p = list[i]!, own = paged.parts[i]!, section = sectionOf(p.id);
         if (!section) return;
@@ -184,7 +200,11 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
           const el = block(headOf(seamAt(0, 0, p.setup, p.setup, own.before)));
           if (top) puts.push(() => top.before(el));
         }
-        if (above && own.startsPage) {
+        if (n === 0 && notesAt === 0) { const el = notesPage(), m = unseen(); puts.push(() => section.prepend(el, m)); starts.push(m); }
+        if (above && n === notesAt) {
+          const prev = paged.parts[written[n - 1]!]!;
+          setApart(above, p.setup, prev.before + prev.breaks.length + 1, own.before, section);
+        } else if (above && own.startsPage) {
           const from: { section: HTMLElement; setup: PageSetup } = above;
           if (shows(from.setup) || shows(p.setup) || feet.has(own.before)) {
             const s = seamAt(0, 0, from.setup, p.setup, own.before);
@@ -231,8 +251,9 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
           });
         }
         if (n === written.length - 1) {
-          const trail = written.flatMap((w) => [...numbered[w]!].filter(([note]) => note.end || note.line < 0).map(([note, k]) => ({ k, text: note.text })));
+          const trail = written.flatMap((w) => [...numbered[w]!].filter(([note]) => note.line < 0 || (note.end && !paper)).map(([note, k]) => ({ k, text: note.text })));
           if (trail.length) { const el = notes('ends', trail); puts.push(() => section.append(el)); }
+          if (notesAt === written.length) setApart({ section, setup: p.setup }, p.setup, own.before + own.breaks.length + 1, paged.total, null);
           if (shows(p.setup) || feet.has(paged.total)) {
             const el = block(...atFoot(paged.total), ...(shows(p.setup) ? [footOf(seamAt(0, 0, p.setup, p.setup, paged.total))] : []));
             puts.push(() => section.append(el));

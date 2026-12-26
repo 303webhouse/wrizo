@@ -65,6 +65,9 @@
 .reorg-pub .wz-pub-notes{ padding-top:calc(var(--pub-inch, 96px) * .22); }
 .reorg-pub .wz-pub-notes::before{ content:''; display:block; width:calc(var(--pub-inch, 96px) * 2); border-top:1px solid; opacity:.4; margin-bottom:calc(var(--pub-inch, 96px) * .08); }
 .reorg-pub .wz-pub-ends{ margin-top:calc(var(--pub-inch, 96px) * .3); }
+.reorg-pub .wz-pub-ends[data-head]::before{ content:attr(data-head); display:block; text-align:center; font-size:calc(var(--pub-inch, 96px) * 12 / 72); margin-bottom:calc(var(--pub-inch, 96px) * .16); }   /* under a paper guide: the notes' own page */
+.reorg-pub .wz-pub-ends[data-head][data-bold]::before{ font-weight:700; }
+.reorg-pub .wz-pub-ends[data-head] .wz-pub-note{ text-indent:calc(var(--pub-inch, 96px) / 2); }
 .reorg-pub .wz-pub-note{ display:block; white-space:pre-wrap; overflow-wrap:break-word; }
 .reorg-pub .wz-pub-note::before{ content:attr(data-n) ' '; font-size:.8em; vertical-align:super; }
 .reorg-pub .wz-pub-note > span::before{ content:attr(data-t); }
