@@ -27,7 +27,7 @@ export function TitlePageSheet({
     if (p) { lastEmitted.current = text; setFields(p); }
   }, [text]);
 
-  const titleRef = useRef<HTMLTextAreaElement>(null), authorRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
   // C3 (Nick, Dec 2): a long title wraps; the box stands as tall as its lines and grows UPWARD, so "by" and the author stay where a one-line title leaves them (never up into the contact block)
   useLayoutEffect(() => {
     const el = titleRef.current;
@@ -67,7 +67,6 @@ export function TitlePageSheet({
         aria-label="Word count line" placeholder={`About ${counted.toLocaleString('en-US')} ${counted === 1 ? 'word' : 'words'}`}
         value={fields.words}
         onChange={e => commit({ ...fields, words: e.target.value })}
-        onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); titleRef.current?.focus({ preventScroll: true }); } }}
         onFocus={onFocus} onBlur={onBlur}
       />
       <div className="wz-ts-mid">
@@ -77,12 +76,11 @@ export function TitlePageSheet({
           aria-label="Title" placeholder="Title"
           value={fields.title}
           onChange={e => commit({ ...fields, title: e.target.value.replace(/[\r\n]+/g, ' ') })}
-          onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); authorRef.current?.focus({ preventScroll: true }); } }}   // on to the author (NOMAD, Dec 26: it did nothing, and what she typed next went on in her title)
+          onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }}
           onFocus={onFocus} onBlur={onBlur}
         />
         <div className="wz-ts-by" aria-hidden="true">by</div>
         <input
-          ref={authorRef}
           className="wz-ts-author" data-field="author" type="text" spellCheck={false}
           aria-label="Author" placeholder="Author"
           value={fields.author}

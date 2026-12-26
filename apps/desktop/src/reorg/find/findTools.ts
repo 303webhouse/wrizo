@@ -45,8 +45,7 @@ export function nearTool(name: string, everyday: readonly string[], word: string
   const n = name.toLowerCase();
   if (n.includes(word)) return n.startsWith(word) ? 0 : 1;
   if (everyday.includes(word)) return 1.5;
-  // an everyday word counts from the beginning of a word in it, never from the middle: "play" found New Script by "screenplay" and "lock" found Free Write by "writers block" (NOMAD, Dec 26)
-  if (everyday.some((e) => ` ${e}`.includes(` ${word}`))) return everyday.some((e) => e.startsWith(word)) ? 2 : 3;
+  if (everyday.some((e) => e.includes(word))) return everyday.some((e) => e.startsWith(word)) ? 2 : 3;
   const said = flat(word);
   if (/^ (?:\S+ ){7}/.test(said)) return null;
   const held = Math.max(0, ...[n, ...everyday].map(flat).map((e, i) => (e.length > 3 && said.includes(e) ? e.length + (i ? 0 : 0.5) : 0)));   // its own name a little before a word for it
@@ -127,7 +126,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   onText('symbols', 'reorgTextSymbols', '[data-text-fold="symbols"]', ['symbol', 'special character', 'em dash', 'copyright sign']),
   tool('headers', 'pageSetupHeaders', ['inkLetterText', 'findPageSettings'], 'lines', ['header', 'running head', 'top of the page'], { press: SETUP, light: '[data-switch="headers"]', needs: 'prose' }),
   tool('footers', 'pageSetupFooters', ['inkLetterText', 'findPageSettings'], 'lines', ['footer', 'foot of the page'], { press: SETUP, light: '[data-switch="footers"]', needs: 'prose' }),
-  tool('scenes', 'scriptScenesCol', ['scriptElements'], 'stack', ['scene', 'scenes', 'scene list', 'section', 'sections', 'act', 'acts', 'reorder', 'rearrange', 'move a scene'], { press: [front('parts')], keys: '[data-scene-li][data-here] [data-scene]', needs: 'script' }),
+  tool('scenes', 'scriptScenesCol', ['scriptElements'], 'stack', ['scene', 'scene list', 'section', 'act', 'reorder', 'rearrange', 'move a scene'], { press: [front('parts')], keys: '[data-scene-li][data-here] [data-scene]', needs: 'script' }),
   tool('newscene', 'scriptNewScene', ['scriptScenesCol'], 'stack', ['new scene', 'add a scene', 'next scene', 'start a scene'], { press: [front('parts')], light: '[data-scene-new]', needs: 'script' }),
   element('scene', 'scriptElScene', ['slugline', 'slug line', 'int', 'ext', 'heading']),
   element('action', 'scriptElAction', ['action', 'description', 'stage direction']),
