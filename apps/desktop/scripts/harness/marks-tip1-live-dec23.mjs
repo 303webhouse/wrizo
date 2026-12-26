@@ -78,7 +78,9 @@ try { await withHarness(async (app) => {
   const disabled0 = await ev("[...document.querySelectorAll('[data-marks] .wz-marks-colours button[data-mark-colour]')].map((b) => b.disabled)");
   // PARKED (menus piece D, Dec 25: the list's head on a Page reads "On This Page"; it counts nothing). As it stood:
   //> ok('K0 the list is at the head of Feedback: MARKS 0, three colours (all off with nothing selected), the empty line', /marks\s*0/i.test(t0) && disabled0.length === 3 && disabled0.every(Boolean) && (await ev("!!document.querySelector('[data-marks-none]')")), J({ t0, disabled0 }));
-  ok('K0 [successor: the head says On This Page, with no count] the list is at the head of Feedback: MARKS 0, three colours (all off with nothing selected), the empty line', /on this page/i.test(t0) && disabled0.length === 3 && disabled0.every(Boolean) && (await ev("!!document.querySelector('[data-marks-none]')")), J({ t0, disabled0 }));
+  // PARKED (menus piece D: under the head "On This Page" no line is drawn when there are none). As it stood:
+  //> ok('K0 [successor: the head says On This Page, with no count] the list is at the head of Feedback: MARKS 0, three colours (all off with nothing selected), the empty line', /on this page/i.test(t0) && disabled0.length === 3 && disabled0.every(Boolean) && (await ev("!!document.querySelector('[data-marks-none]')")), J({ t0, disabled0 }));
+  ok('K0 [successor: the head says On This Page, with no count] the list is at the head of Feedback: MARKS 0, three colours (all off with nothing selected), under On This Page no line is drawn for none', /on this page/i.test(t0) && disabled0.length === 3 && disabled0.every(Boolean) && !(await ev("!!document.querySelector('[data-marks-none]')")), J({ t0, disabled0 }));
   const geo0 = await geometry();
 
   // K1: a colour from the list over selected words

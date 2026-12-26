@@ -138,7 +138,9 @@ await withHarness(async (app) => {
   const fit = await app.evalJs(`(() => { const d = document.querySelector('[data-analyze]'); const sc = d.querySelector('.wz-an-scroll'); const tops = [...d.querySelectorAll('[data-an-go]')].map((b) => Math.round(b.getBoundingClientRect().top));
     const dock = document.querySelector('.wz-tutor-dock-btn')?.getBoundingClientRect(); const c = document.querySelector('[data-analyze-card]').getBoundingClientRect();
     return { tops, below: sc.scrollHeight - sc.clientHeight, dock: !!dock, over: !!dock && dock.left < c.right && dock.right > c.left && dock.top < c.bottom && dock.bottom > c.top }; })()`);
-  ok('S4: go to is one line, nothing under the fold, the card clear of the dock button', new Set(fit.tops).size === 1 && fit.below <= 0 && fit.dock && !fit.over, J(fit));
+  // PARKED (menus of Dec 25: the dock button is not drawn). As it stood:
+  //> ok('S4: go to is one line, nothing under the fold, the card clear of the dock button', new Set(fit.tops).size === 1 && fit.below <= 0 && fit.dock && !fit.over, J(fit));
+  ok('S4 [successor: no dock button since the menus stand at the edge] go to is one line, nothing under the fold, the card clear of the dock button', new Set(fit.tops).size === 1 && fit.below <= 0 && !fit.over, J(fit));
 
   await type('Does the middle sag?');
   await press('[data-an-send]', 600);
@@ -210,6 +212,7 @@ await withHarness(async (app) => {
     await sleep(700);
     await app.evalJs("document.querySelector('#wz-tutor-tab-tutor')?.click()");
     await sleep(500);
+    await openFoot(app, ['checks']);   // (Analyze and the lenses stand under Checks since the menus of Dec 25)
     others[theme] = await app.evalJs("(() => ({ theme: document.documentElement.getAttribute('data-theme'), lenses: document.querySelectorAll('.wz-lens').length, card: !!document.querySelector('[data-analyze-card]') }))()");
   }
   // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor has the Analyze My Project card now; Flux and Nomad wait for theirs). The former line, verbatim:
