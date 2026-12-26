@@ -59,7 +59,9 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const FLOOR_W = 1100, LAPTOP_W = 1280, WIDE_W = 2200, LEGACY_W = 1000;
+// SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+//> const FLOOR_W = 1100, LAPTOP_W = 1280, WIDE_W = 2200, LEGACY_W = 1000;
+const FLOOR_W = 1100, LAPTOP_W = 1280, WIDE_W = 2200, LEGACY_W = 600;
 // The trade's own numbers, in CSS px at 96dpi. 12pt = 16px, so 1in = 6em and
 // Courier's 0.6em advance makes 1ch = 0.6em — the whole page falls out of one
 // font-size (index.css's own `.script-sheet` derivation).
@@ -331,8 +333,11 @@ await withHarness(async (app) => {
   //   Math.abs(legacy.aspect - ASPECT) / ASPECT < 0.005 && Math.abs(legacy.fontSize - 16) < 0.01
   //     && Math.abs(legacy.lineHeight - 16) < 0.01 && Math.abs(legacy.measureInChars - 60) < 0.5,
   //   JSON.stringify({ aspect: legacy.aspect, fontSize: legacy.fontSize, measureInChars: legacy.measureInChars }));
-  ok('S1 (legacy, <1100px) [one page size]: the page is a US Letter page below the DeskFrame gate too, at an ordinary Page\'s width — same aspect, its own 12pt metric, same 60-character measure',
-    Math.abs(legacy.aspect - ASPECT) / ASPECT < 0.005 && Math.abs(legacy.width - ORDINARY[LEGACY_W]) <= 1 && Math.abs(legacy.fontSize - legacy.width / 51) < 0.05
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> ok('S1 (legacy, <1100px) [one page size]: the page is a US Letter page below the DeskFrame gate too, at an ordinary Page\'s width — same aspect, its own 12pt metric, same 60-character measure',
+  //> Math.abs(legacy.aspect - ASPECT) / ASPECT < 0.005 && Math.abs(legacy.width - ORDINARY[LEGACY_W]) <= 1 && Math.abs(legacy.fontSize - legacy.width / 51) < 0.05
+  ok('S1 (below 640) [one app successor]: the page is a US Letter page under the desk too, inside the window — same aspect, its own 12pt metric, same 60-character measure',
+  Math.abs(legacy.aspect - ASPECT) / ASPECT < 0.005 && legacy.width > 300 && legacy.width <= LEGACY_W && Math.abs(legacy.fontSize - legacy.width / 51) < 0.05
       && Math.abs(legacy.lineHeight - legacy.fontSize) < 0.01 && Math.abs(legacy.measureInChars - 60) < 0.5,
     JSON.stringify({ aspect: legacy.aspect, fontSize: legacy.fontSize, measureInChars: legacy.measureInChars }));
   ok('S1 (legacy): the markup shape is still the pre-AB1 legacy branch — no DeskFrame, no .mode-pagecol, the .script-page wrapper (fx7.mjs S1\'s own invariant, unchanged by SC1)',

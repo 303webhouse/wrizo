@@ -156,7 +156,9 @@ await withHarness(async (app) => {
 
   // ======================================================= WB - the way-back glyph. The return chip lives on the DeskRail, which retires on a FRAMED surface (DeskRail.tsx, CD1 S4) - so this leg runs at the
   // legacy width (< 1100 px), where the rail is the return door: leave the page for the Journal board and read the chip under each cast.
-  await app.emulateDpr(1, 1000, 800);
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> await app.emulateDpr(1, 1000, 800);
+  await app.emulateDpr(1, 600, 800);
   await app.evalJs("location.hash = '#/'");
   await sleep(500);
   await app.evalJs("location.hash = '#/page/ma1'");
