@@ -4608,3 +4608,7 @@ formatBack=As My Pages Have It
 formatPaper=Paper
 formatLetter=Letter
 formatA4=A4
+# L123 (Dec 26): an e-book's cover and its author in the Export window
+exportCover=Cover
+exportCoverChoose=Choose a Picture
+exportAuthor=Author

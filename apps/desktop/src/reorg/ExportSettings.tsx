@@ -12,6 +12,7 @@ import type { SubmissionFace } from '../store/submissionFacts';
 import { ExportSectionList } from './ExportSectionList';
 import { ExportFold } from './exportShell';
 import { ExportFormat } from './ExportFormat';
+import { authorOf, type BookPicks } from './bookCover';
 import { dresses, type DocFormat } from './docFormat';
 import { hasMadeDoc, setDocSetting } from './docSettings';
 import { departedKeys, pageSettingsOf } from './pageSetupScope';
@@ -57,9 +58,11 @@ interface Props {
   sub: SubmissionUi;
   /** the whole document as she has set it for this file (reorg/docFormat.ts); this window's alone */
   read: PubDoc; format: DocFormat; onFormat: (next: DocFormat) => void;
+  /** her book's cover and author (reorg/bookCover.ts), this window's alone */
+  book: BookPicks;
 }
 
-export function ExportSettings({ entryId, doc, way, off, plan, attached, comments, changes, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote, sub, read, format, onFormat }: Props) {
+export function ExportSettings({ entryId, doc, way, off, plan, attached, comments, changes, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote, sub, read, format, onFormat, book }: Props) {
   const { t } = useDeskLexicon();
   const many = doc.parts.length > 1;
   const canMove = many && !!doc.docId;
@@ -181,7 +184,8 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
       {dresses(way) && !ms && (
         <>
           {fold('whole', t('formatTitle'))}
-          {!closed.has('whole') && <ExportFormat doc={read} ids={many ? doc.parts.filter((p) => !off.has(p.id)).map((p) => p.id) : null} value={format} onChange={onFormat} way={way} />}
+          {!closed.has('whole') && <ExportFormat doc={read} ids={many ? doc.parts.filter((p) => !off.has(p.id)).map((p) => p.id) : null} value={format} onChange={onFormat} way={way}
+            {...(way === 'epub' ? { cover: { value: book.cover, pick: book.pickCover }, author: { value: book.said ?? authorOf(doc.parts.filter((p) => !off.has(p.id)), book.submitted), set: book.say } } : {})} />}
         </>
       )}
       {paged && !ms && (

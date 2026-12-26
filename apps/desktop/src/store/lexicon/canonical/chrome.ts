@@ -3806,6 +3806,10 @@ export const CANONICAL_CHROME = {
   formatPaper: 'Paper',
   formatLetter: 'Letter',
   formatA4: 'A4',
+  // an e-book's cover and its author (L123, Fable, Dec 26)
+  exportCover: 'Cover',
+  exportCoverChoose: 'Choose a Picture',
+  exportAuthor: 'Author',
   formatNote: 'For this file. Your Pages stay as they are.',
   formatStandIn: "A PDF can't hold {face}. Times New Roman stands in.",
   formatOnlyHere: '{face} is on your computer only. A reader without it sees another font.',

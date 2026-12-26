@@ -50,6 +50,7 @@ import { pdfFace, faceFiles, travels, type PdfFace } from '../store/pdfFaces';
 import { prosePdfFonts, tinosPdfFonts } from '../store/prosePdfFonts';
 import { firstPlanOf } from '../store/planShowing';
 import { docCalled, unnamedDoc } from '../store/docName';
+import type { Cover } from './bookCover';
 
 // PUBLISHING AS A VIEW, AND EXPORT (reorg-plan-v2 #5 and #6; Fable Nov 20, 11:45 am: "the whole Doc as one read-only scroll, each Part under its heading, as the prototype draws it
 // (stage-table.js, FINALIZE); export the whole Doc or chosen Parts, in order, today's .md and .txt. Red-first; switch-gated; no new saved data"; and 1:27 pm: "FINALIZE = your publish view:
@@ -521,10 +522,10 @@ export async function downloadPublication(doc: PubDoc, format: PubFormat, ids: r
 }
 
 /** An e-book (.epub): the same Sections, Plan and attachments, a Section a file (reorg/publishEpub.ts, loaded when she asks for it). False when nothing was chosen or the download could not start. */
-export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, title?: string): Promise<boolean> {
+export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, title?: string, hers?: { cover?: Cover | null; author?: string }): Promise<boolean> {
   try {
     const { epubBytes } = await import('./publishEpub');
-    const bytes = await epubBytes(doc, ids, plan, attach, title || doc.name.trim() || fileBase(doc, null, doc.parts.length));
+    const bytes = await epubBytes(doc, ids, plan, attach, title || doc.name.trim() || fileBase(doc, null, doc.parts.length), hers);
     return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.epub`, new Uint8Array(bytes), 'application/epub+zip');
   } catch {
     return false;   // a picture that could not be drawn is left out with its line; anything worse saves nothing and says so

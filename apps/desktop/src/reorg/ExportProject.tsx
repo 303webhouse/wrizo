@@ -10,7 +10,9 @@ import ExportProjectScripts from './ExportProjectScripts';
 import { fileNameBase } from './exportMemory';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, wearPicked, useRestPlate } from './exportShell';
+import { CoverSheet, ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, wearPicked, useRestPlate } from './exportShell';
+import { authorOf, type BookPicks, type Cover } from './bookCover';
+import { jpegUrl } from '../store/figureOut';
 import { PrintWith } from './printPages';
 import { WAYS } from './ExportWindow';
 import type { PdfPage } from '../store/prosePdf';
@@ -24,6 +26,8 @@ const fill = (s: string, vals: Record<string, string | number>): string => s.rep
 interface Props {
   drawerId: string; way0: ProseKind;
   keysRef: MutableRefObject<((key: string, tag: string) => boolean) | null>; winRef: RefObject<HTMLDivElement>; scope?: ReactNode; onClose: () => void;
+  /** her book's cover and author, held by the window for both scopes (a screenplay's window holds none: they are held here) */
+  book?: BookPicks;
 }
 
 // a Project of screenplays alone goes out one file each, in one .zip (Fable, Dec 25); any other as one file
@@ -32,7 +36,7 @@ export default function ExportProject(props: Props) {
   return scripts ? <ExportProjectScripts {...props} title={scripts.title} list={scripts.list} /> : <ProjectAsOne {...props} />;
 }
 
-function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props) {
+function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: held }: Props) {
   const { t } = useDeskLexicon();
   const read = useMemo(() => readProject(drawerId), [drawerId]);
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());   // the Pages she unticked: this window's alone
@@ -49,6 +53,9 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
   useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
   const { rest, plate, restOn, unrest } = useRestPlate(winRef, way);
   const offKey = [...off].join(' '), shownOnce = useRef(false);
+  const [local, setLocal] = useState<{ cover: Cover | null; said: string | null }>({ cover: null, said: null });
+  const bookPicks: BookPicks = held ?? { cover: local.cover, pickCover: (cover) => setLocal((v) => ({ ...v, cover })), said: local.said, say: (said) => setLocal((v) => ({ ...v, said })), submitted: '' };
+  const coverUrl = useMemo(() => (bookPicks.cover ? jpegUrl(bookPicks.cover.jpeg) : ''), [bookPicks.cover]);
 
   // the whole document as she sets it for this file, for Word and the PDF (reorg/docFormat.ts): this window's alone
   const [format, setFormat] = useState<DocFormat>({});
@@ -91,14 +98,16 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
   const picked = WAYS.find((w) => w.id === way)!;
   const total = read.pages.filter((p) => p.ids.length).length;
   const words = going.reduce((n, p) => n + p.words, 0);
-  const choose = (w: ProseKind) => { unrest(); setWay(w); setSaid(null); };
+  const choose = (w: ProseKind) => { unrest(); setWay(w); setSaid(null); setAt(0); };
+  const author = bookPicks.said ?? authorOf(read.doc.parts.filter((p) => ids.includes(p.id)), bookPicks.submitted);
+  const coverShows = way === 'epub' && !!bookPicks.cover && !none;
   const run = async (w: ProseKind) => {
     if (none) return;
     const named = fileNameBase(typed, own, own), out = setFor(w)!;
     let done: boolean | { missing: string[] };
     if (w === 'docx') done = await downloadWord(out, ids, null, null, named, null, (parts) => formattedRun(parts, format, read?.doc.book ?? 0));
     else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named); done = typeof r === 'string' ? r === 'ok' : r; }
-    else if (w === 'epub') done = await downloadEpub(out, ids, null, null, named, typed || own);
+    else if (w === 'epub') done = await downloadEpub(out, ids, null, null, named, typed || own, { cover: bookPicks.cover, author });
     else done = await downloadPublication(out, w, ids, null, null, named);
     if (typeof done === 'object') { const m = done.missing; setSaid(t('publishPdfMissing').replace('{letters}', () => m.slice(0, 12).join(' '))); return; }
     setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
@@ -160,7 +169,8 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
           {dresses(way) ? (
             <>
               <ExportFold id="whole" title={t('formatTitle')} shut={wholeShut} onToggle={() => setWholeShut((v) => !v)} />
-              {!wholeShut && <ExportFormat doc={read.doc} ids={ids} value={format} onChange={(next) => { setFormat(next); setSaid(null); }} way={way} project />}
+              {!wholeShut && <ExportFormat doc={read.doc} ids={ids} value={format} onChange={(next) => { setFormat(next); setSaid(null); }} way={way} project
+                {...(way === 'epub' ? { cover: { value: bookPicks.cover, pick: (c) => { bookPicks.pickCover(c); setAt(0); setSaid(null); } }, author: { value: author, set: (v) => { bookPicks.say(v); setSaid(null); } } } : {})} />}
             </>
           ) : <p className="wz-export-note" data-export-note="project">{t('exportProjectSettings')}</p>}
         </section>
@@ -170,11 +180,19 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
               <>
                 {way === 'pdf' && pages?.[at] && <PdfSheet page={pages[at]} />}
                 {(way === 'docx' || way === 'html') && <div className="wz-export-sheet wz-export-word" data-export-sheet={way} {...(way === 'docx' ? sheetAs(format) : {})} style={{ ...(way === 'docx' ? sheetStyle(doc.parts.find((p) => p.words > 0) ?? {}) : {}), fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : format.face ? `'${format.face}', serif` : "'Times New Roman', Tinos, serif" }} dangerouslySetInnerHTML={{ __html: sheetHtml(opens) }} />}
-                {way === 'epub' && <div className="wz-export-sheet wz-export-word wz-export-book" data-export-sheet="epub" dangerouslySetInnerHTML={{ __html: sheetHtml(book) }} />}
+                {coverShows && at === 0 && <CoverSheet url={coverUrl} />}
+                {way === 'epub' && !(coverShows && at === 0) && <div className="wz-export-sheet wz-export-word wz-export-book" data-export-sheet="epub" dangerouslySetInnerHTML={{ __html: sheetHtml(book) }} />}
                 {(way === 'md' || way === 'txt') && <pre className="wz-export-sheet wz-export-word wz-export-plain" data-export-sheet={way}>{opens}</pre>}
               </>
             )}
           </div>
+          {coverShows && (
+            <div className="wz-export-pager" data-export-pager="">
+              <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt(0)}>‹</button>
+              <span>{at === 0 ? t('exportCover') : fill(t('exportComicPage'), { n: 1 })}</span>
+              <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt(1)}>›</button>
+            </div>
+          )}
           {way === 'pdf' && pages && !none && (
             <div className="wz-export-pager" data-export-pager="">
               <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt((n) => Math.max(0, n - 1))}>‹</button>

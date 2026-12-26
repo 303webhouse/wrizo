@@ -171,6 +171,11 @@ export function PdfSheet({ page, print }: { page: PdfPage; print?: boolean }) {
   );
 }
 
+/** An e-book's cover, as a reader shows it: her whole picture on the reader's screen (the file's cover page, store/epubFile.ts). */
+export function CoverSheet({ url }: { url: string }) {
+  return <div className="wz-export-sheet wz-export-word wz-export-cover" data-export-sheet="cover"><img src={url} alt="" /></div>;
+}
+
 /** "Rename the Page to This": the one place a typed file name becomes the Page's own (a made Doc's set title; a lone Page's own name). False: no such Page. */
 export function renameToTyped(entryId: string, typed: string): boolean {
   flushNow();

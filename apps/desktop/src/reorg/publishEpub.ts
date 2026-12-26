@@ -3,7 +3,7 @@
 //   - Her marks, lists, quotes and verse as the web page writes them (publishingHtml.ts), then made well-formed by the browser's own reader.
 //   - Notes as an e-book's own: a press on the number opens the note (epub:type noteref and footnote). Endnotes stand at the book's end, as in her other files.
 //   - Her figures, pictures, Map and Family Tree as files of their own, with their Descriptions; a table stays a table; a portrait stands beside its person.
-//   - A Title Page is the title page. Nothing is invented: the title is the file's Name, and an author only where a Title Page going out names one.
+//   - A Title Page is the title page. Nothing is invented: the title is the file's Name, and an author only where a Title Page going out names one, or what the window holds for it (her own words).
 import { chosenParts, layNotes, planBlock, webLook, webParas, webPicks, type PubAsset, type PubAttach, type PubPlan } from './publishingText';
 import { inlineHtml } from './publishingHtml';
 import { readyArt } from '../store/figureArt';
@@ -12,6 +12,7 @@ import type { CaptionLine } from '../store/figureCaptions';
 import type { TitleSheetFields } from '../store/titlePage';
 import { chapterFile, epubFile, xmlSafe, type BookImage } from '../store/epubFile';
 import type { PubDoc, PubViewPart } from './publishing';
+import type { Cover } from './bookCover';
 import { faceFiles, travels } from '../store/pdfFaces';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -128,8 +129,8 @@ function xhtmlOf(html: string): string {
   return new XMLSerializer().serializeToString(d.body).replace(/^<body[^>]*>/, '').replace(/<\/body>$/, '');
 }
 
-/** The e-book of the Sections chosen (`ids` null: every Section), under `title`. Null: nothing to put in it. */
-export async function epubBytes(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, title: string): Promise<Uint8Array | null> {
+/** The e-book of the Sections chosen (`ids` null: every Section), under `title`, with her cover and the author she left in the window. Null: nothing to put in it. */
+export async function epubBytes(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, title: string, hers: { cover?: Cover | null; author?: string } = {}): Promise<Uint8Array | null> {
   const parts = chosenParts(doc.parts, ids) as PubViewPart[];
   if (parts.length === 0) return null;
   await readyArt([...parts, ...((attach?.items ?? []) as Held[])].flatMap((h) => h.figures ?? []));
@@ -144,7 +145,8 @@ export async function epubBytes(doc: PubDoc, ids: readonly string[] | null, plan
     got.files.forEach((data, i) => fonts.push({ name: `fonts/f${i + 1}.woff`, data }));
     css = `${got.css}\n${css}`;
   }
-  return epubFile({ css, fonts, seed: doc.docId ?? doc.parts[0]?.id ?? '', title, author: laid.author, images: laid.images, chapters: laid.chapters.map((c) => ({ body: xhtmlOf(c.html), toc: c.toc, level: c.level })) });
+  const cover = hers.cover ? { data: hers.cover.jpeg, w: hers.cover.pw, h: hers.cover.ph } : undefined;
+  return epubFile({ css, fonts, cover, seed: doc.docId ?? doc.parts[0]?.id ?? '', title, author: hers.author ?? laid.author, images: laid.images, chapters: laid.chapters.map((c) => ({ body: xhtmlOf(c.html), toc: c.toc, level: c.level })) });
 }
 
 /** The file's first chapter, for the window: the same laying, her pictures in place, and no link that would leave the window. */

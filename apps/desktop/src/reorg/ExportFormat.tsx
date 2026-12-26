@@ -1,5 +1,6 @@
 // THE WHOLE DOCUMENT, SET AS SHE WANTS IT (Nick, Dec 25, 10:12 pm). One group in the Export window, in this Page's and in This Project's: the font and its size, both edges or one, first lines, the Sections' names, a new page for each. It
 // is laid over the whole file (reorg/docFormat.ts) and nothing of it is written to a Page or kept. A row shows what the document has until she picks; one press puts all of it back. The paper (Letter or A4) is one of them, in Word and the PDF.
+// An e-book's cover and its author (Fable, Dec 26; reorg/bookCover.ts) stand first in the group: the book's own, not its setting, so the press that puts the setting back leaves them.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { ROSTER, deviceFace, ensureFaceLoaded, faceStack, storedFaceFor } from '../store/fontRoster';
@@ -7,6 +8,8 @@ import { useInstalledFonts } from '../store/installedFonts';
 import { WORD_FACE, WORD_POINTS } from '../store/pageGeometry';
 import { pdfCanSet } from '../store/pdfFaces';
 import type { PageSetup } from '../store/proseDoc';
+import { readCover, type Cover } from './bookCover';
+import { PictureIcon } from './exportArt';
 import { AppSwitch } from '../components/settings/Seg';
 import { formatNow, isFormatted, withFormat, type DocFormat, type Way } from './docFormat';
 import type { PubDoc } from './publishing';
@@ -14,17 +17,23 @@ import type { PubDoc } from './publishing';
 const LEAST = 6, MOST = 72;
 const stackOf = (name: string): string | undefined => { const f = ROSTER.find((x) => x.name === name); return faceStack(f ? storedFaceFor(f) : deviceFace(name)); };
 
-export function ExportFormat({ doc, ids, value, onChange, way, project = false }: {
+export function ExportFormat({ doc, ids, value, onChange, way, project = false, cover, author }: {
   /** as read, before her picks; the parts going out (null: all) */
   doc: PubDoc; ids: readonly string[] | null; value: DocFormat; onChange: (next: DocFormat) => void;
   /** a PDF, a web page and an e-book have a plain face of their own, and only the faces that can travel in them are listed; a web page and an e-book have no pages to begin */
   way: Way;
   /** This Project: each Page on fresh paper, and the paper's own rows, which a Page has under Page Settings */
   project?: boolean;
+  /** the file's cover, where this way takes one */
+  cover?: { value: Cover | null; pick: (c: Cover | null) => void };
+  /** who wrote it, where this way says so: filled for her, and hers to type over */
+  author?: { value: string; set: (v: string) => void };
 }) {
   const { t } = useDeskLexicon();
   const [faces, setFaces] = useState(false);
   const [typed, setTyped] = useState<string | null>(null);
+  const [unread, setUnread] = useState(false);   // the last picture she chose could not be read
+  const chooser = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null), door = useRef<HTMLButtonElement>(null);
   const installed = useInstalledFonts();
   const web = way === 'html' || way === 'epub', pdf = way === 'pdf';
@@ -64,6 +73,24 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false }
   return (
     <div className="wz-export-setup" data-export-format="">
       <div className="wz-page-setup">
+        {cover && (
+          <div className="wz-page-setup-row" data-format-row="cover">
+            <span className="wz-page-setup-label">{t('exportCover')}</span>
+            <div className="wz-page-setup-seg" role="radiogroup" aria-label={t('exportCover')}>
+              <button type="button" role="radio" aria-checked={!cover.value} className="wz-page-setup-chip" data-format-pick="cover-none" onClick={() => { setUnread(false); cover.pick(null); }}>{t('formatNone')}</button>
+              <button type="button" role="radio" aria-checked={!!cover.value} className="wz-page-setup-chip wz-export-choosepic" data-format-pick="cover-choose" onClick={() => chooser.current?.click()}><PictureIcon />{t('exportCoverChoose')}</button>
+            </div>
+            <input ref={chooser} type="file" accept="image/jpeg,image/png" hidden data-export-cover-file=""
+              onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void readCover(f).then((c) => { setUnread(!c); if (c) cover.pick(c); }); }} />
+          </div>
+        )}
+        {cover && unread && <p className="wz-export-note" data-format-unread="">{t('inkPictureFailed')}</p>}
+        {author && (
+          <div className="wz-page-setup-row" data-format-row="author">
+            <label className="wz-page-setup-label" htmlFor="wz-export-author">{t('exportAuthor')}</label>
+            <input id="wz-export-author" type="text" autoComplete="off" spellCheck={false} className="wz-page-setup-text wz-export-author" data-export-author="" value={author.value} onChange={(e) => author.set(e.target.value)} />
+          </div>
+        )}
         <div className="wz-page-setup-row" data-format-row="face">
           <span className="wz-page-setup-label">{t('exportSubFont')}</span>
           <button ref={door} type="button" className="wz-export-btn wz-export-face" data-format-face="" aria-haspopup="listbox" aria-expanded={faces} style={face ? { fontFamily: stackOf(face) } : undefined} onClick={() => setFaces((v) => !v)}>
