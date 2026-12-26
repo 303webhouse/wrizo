@@ -6,6 +6,7 @@
 //   WL2  the PDF has that many pages
 //   WL3  each PDF page begins with the words the count under her Page breaks at
 //   WL4  the window's Size row says 11 for the PDF, as for Word
+//   WL5  a Page of many short headings breaks at the same words in the count and the PDF (the count sets her headings at the file's sizes)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_RAIL_GROWS: '1' });
 import fs from 'node:fs';
 import path from 'node:path';
@@ -100,7 +101,32 @@ try {
       fs.writeFileSync(path.join(FRAMES, 'word-sizes-report.docx'), Buffer.from(b64, 'base64'));
       fs.writeFileSync(path.join(FRAMES, 'word-sizes-report-counts.txt'), [`the count under her Page: ${total}`, `the PDF's pages: ${pdf.length}`, ...starts.map((s, k) => `page ${k + 2} begins: ${s.words.slice(0, 40)}`)].join('\n'));
     }
+
+    // a Page of thirty-six short headings, a line under each: a heading a little taller in one count than the other parts the two within a page
+    const HEADED = Array.from({ length: 36 }, (_, i) => `## Watch ${i + 1}\n\nLow water, boat ${i + 1}.`).join('\n\n');
+    await ev(`(() => { const Wn = window; const p = Wn.wrizoCreateProject('Tide Watches'); const pid = p.id ?? p;
+      Wn.wrizoCreateJournalPage({ id: 'tw', createdAt: '2026-04-02T00:00:00.000Z', origin: 'project', source: 'page', projectId: pid, text: ${J(HEADED)}, pageType: 'manuscript' });
+      Wn.wrizoPatchEntry('tw', { orderIndex: 0, pageSettings: { name: 'Watches', size: 11, lineSpacing: 1.6 } }); localStorage.setItem('wrizo-mode-page-tw', 'drafting');
+      return Wn.wrizoFlushNow(); })()`);
+    await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the watches', timeout: 45000 });
+    await go('tw'); await until("!!window.wrizoPageBreaks && window.wrizoPageBreaks().id === 'tw'", 'the count of tw', 60000);
+    let was = null, watch = null;
+    for (let k = 0; k < 20; k += 1) { await sleep(900); watch = await ev('(() => { const s = window.wrizoPageBreaks(); return { total: s.total, breaks: s.breaks }; })()'); if (was && J(was) === J(watch)) break; was = watch; }
+    await openWindow(); await press(`${W} [data-export-way="pdf"] .wz-export-pick`, 900); await openWindow();
+    if (await ev(`!!document.querySelector('${W} [data-export-scope-pick="page"]')`)) { await press(`${W} [data-export-scope-pick="page"]`, 1500); await openWindow(); }
+    await until(`!!document.querySelector('${W} [data-export-sheet="pdf"] text')`, 'the watches in the window', 30000); await sleep(1500);
+    const tide = [];
+    for (let i = 0; i < 40; i += 1) {
+      const p = await sheet(); if (!p) break;
+      tide.push(p);
+      const n = /(\d+)\D+(\d+)/.exec(p.pager ?? ''); if (!n || Number(n[1]) >= Number(n[2])) break;
+      await press(`${W} [data-export-pager] button:last-of-type`, 500);
+    }
+    await frame('word-sizes-headings-2560');
+    const began = (watch?.breaks ?? []).map((o) => fold(HEADED.slice(o, o + 40))), shown = tide.slice(1).map((p) => fold(p.lines.find((l) => l.trim() !== 'Watches') ?? ''));
+    const apart = began.map((w, k) => ({ page: k + 2, app: w.slice(0, 20), pdf: (shown[k] ?? '').slice(0, 30) })).filter((d, k) => !(shown[k] ?? '').startsWith(began[k].slice(0, 12)));
+    ok('WL5 a page of many headings breaks at the same words in the count and the PDF', watch?.total >= 3 && tide.length === watch.total && began.length === watch.total - 1 && apart.length === 0, { app: watch?.total, pdf: tide.length, apart: apart.slice(0, 4) });
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
-console.log(`EXPORT-WORD-SIZES-LIVE-DEC26 VERIFY: ${fails || count !== 4 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
-process.exitCode = fails || count !== 4 ? 1 : 0;
+console.log(`EXPORT-WORD-SIZES-LIVE-DEC26 VERIFY: ${fails || count !== 5 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+process.exitCode = fails || count !== 5 ? 1 : 0;
