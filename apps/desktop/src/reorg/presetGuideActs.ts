@@ -6,6 +6,7 @@ import { birth, mintUnbornId, readDescriptor, unbornHref, type UnbornDescriptor 
 import { applyPreset, applyStyleGuide } from './docKindActs';
 import { ensureDoc, partsOfDoc } from './parts';
 import { PLAN_PRESETS } from './backMenu/planPresets';
+import { PRESETS } from './docKinds';
 import { loadPlanPreset } from './backMenu/planPresetLoad';
 import { kindOf, type GuidePick } from './presetGuide';
 
@@ -30,6 +31,16 @@ export function startGuide(entryId: string, p: GuidePick, t: (k: DeskTermId) => 
   if (structure) { if (loadPlanPreset(first, structure, t)) planRows = structure.rows.length; }
   flushNow();
   return { ok: true, firstPartId: first, made: p.preset ? partsOfDoc(doc.docId).length : 0, planRows };
+}
+
+// WHERE SHE LANDS IS NOT WHERE THE PLAN STANDS (Fable, Dec 25, 5:31: "a preset opens on the first Section she writes in"): past a Title Page, Front Matter, an Abstract, a Table of Contents,
+// Acknowledgments, and a play's Characters and Setting. The Plan stays with the first Section.
+const BEFORE_HER_WORDS = ['title page', 'front matter', 'abstract', 'table of contents', 'acknowledgments', 'acknowledgements'];
+export function writingPart(firstId: string, presetId: string | null): string {
+  const doc = getJournalEntry(firstId)?.projectId;
+  if (!doc) return firstId;
+  const past = new Set([...BEFORE_HER_WORDS, ...(PRESETS.find((p) => p.id === presetId)?.play?.plain ?? []).map((n) => n.toLowerCase())]);
+  return partsOfDoc(doc).find((p) => !past.has(p.name.trim().toLowerCase()))?.id ?? firstId;
 }
 
 // A DOOR'S WHOLE ACT (the Docs panel's Guide row; the six doors can take the same call later): a NEW Doc of the kind the pick needs, born at the place the door names (today's New doc rows' own descriptor), then startGuide fills it.

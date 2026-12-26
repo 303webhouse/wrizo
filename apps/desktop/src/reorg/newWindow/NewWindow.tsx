@@ -10,6 +10,7 @@ import { DOOR_LISTS, searchLibrary, type FamilyId } from '../doors/doorData';
 import { newList, newNames, newTag } from './newList';
 import { useMyPresets } from '../backMenu/myPresets';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
+import { writingPart } from '../presetGuideActs';
 import { makeBoardFromPreset, useMyBoardPresets } from '../backMenu/myBoardPresets';
 import { PresetPicker } from '../backMenu/PresetPicker';
 import { recentUsed, rememberUsed } from '../doors/doorMemory';
@@ -53,6 +54,17 @@ const GROUPS: readonly { id: Group; word: DeskTermId; families: readonly FamilyI
 const groupOf = (x: { kind: string; family: FamilyId | null }): Group => (x.kind === 'deck' ? 'board' : GROUPS.find((g) => x.family !== null && g.families.includes(x.family))?.id ?? 'story');
 const fill = (s: string, vals: Record<string, string>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => vals[k] ?? m);
 const Art = ({ d, size = 30 }: { d: string; size?: number }) => <svg viewBox="0 0 28 28" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={d} /></svg>;
+
+// a tile's list opens upward where there is no room under it, and never runs past the window (VISUAL-B's walk, Dec 25: the Board's kinds were cut at the window's foot)
+function fitList(el: HTMLUListElement | null): void {
+  const win = el?.closest('.wz-new'), cell = el?.parentElement;
+  if (!el || !win || !cell) return;
+  el.removeAttribute('data-up'); el.style.maxHeight = '';
+  const w = win.getBoundingClientRect(), r = el.getBoundingClientRect(), under = w.bottom - r.top - 8, over = cell.getBoundingClientRect().top + 10 - w.top - 8;
+  const up = r.bottom > w.bottom - 8 && over > under;
+  el.toggleAttribute('data-up', up);
+  if (r.height > (up ? over : under)) el.style.maxHeight = `${Math.floor(up ? over : under)}px`;
+}
 
 function Window({ ask }: { ask: NewAsk }) {
   const { t } = useDeskLexicon();
@@ -178,7 +190,7 @@ function Window({ ask }: { ask: NewAsk }) {
                   onClick={() => { if (open !== tile.id) count(tile.id); setOpen((o) => (o === tile.id ? null : tile.id)); }}>▾</button>
               )}
               {open === tile.id && (
-                <ul className="wz-new-list" data-new-list={tile.id}>
+                <ul className="wz-new-list" data-new-list={tile.id} ref={fitList}>
                   {tile.id === 'board'
                     ? BOARD_KINDS.map((k) => <li key={k.id}><button type="button" data-new-kind={k.id} onClick={() => made(() => makeBoard(making, k.id === 'cards' ? 'cards' : k.id))}>{t(k.word)}</button></li>)
                     : listOf(tile.id).map((id) => <li key={id}><button type="button" data-new-preset={id} title={makesOf(id)} onClick={() => pick('preset', id)}>{nameOf(id)}</button>{noteOf(id, nameOf(id))}</li>)}
@@ -210,7 +222,7 @@ function Window({ ask }: { ask: NewAsk }) {
     return (
       <PresetPicker title="myPresetNewPage" action="myPresetMakePage" boards="beside" bring={bring} onClose={() => { setBring(false); setView('tiles'); }}
         onMakeBoard={(preset) => made(() => { const at = where(making), back = backTo(); if (at) navigate(routeForEntry(makeBoardFromPreset(preset, at)), back); })}
-        onUse={(preset) => made(() => { const at = where(making), back = backTo(), id = at ? makePageFromPreset(preset, at) : null, page = id ? getJournalEntry(id) : undefined; if (!page) return; if (page.pageType !== 'script') openInText(page.id); navigate(routeForEntry(page), back); })}
+        onUse={(preset) => made(() => { const at = where(making), back = backTo(), id = at ? makePageFromPreset(preset, at) : null, page = id ? getJournalEntry(writingPart(id, null)) : undefined; if (!page) return; if (page.pageType !== 'script') openInText(page.id); navigate(routeForEntry(page), back); })}
         onDoor={(door) => { if (door === 'guide') setView('guide'); else if (door === 'blank') made(() => makeBlank(making)); else setView('tiles'); }} onMakeBuiltIn={(id) => made(() => makePreset(making, 'preset', id))} />
     );
   }
