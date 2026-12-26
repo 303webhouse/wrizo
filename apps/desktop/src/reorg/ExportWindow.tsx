@@ -31,7 +31,7 @@ import { fromWorld } from './exportWorld';
 import { toWorldSection } from './worldDoor';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { BookPages, CoverSheet, ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, WordSpread, bookViews, pagesSaid, wearPicked, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
+import { BookPages, CoverSheet, ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, WordSpread, bookViews, pagesSaid, stays, wearPicked, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { ExportDrawingNote } from './ExportDrawingNote';
@@ -141,7 +141,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     if (way !== 'pdf' || !doc || none) { setPages(null); return undefined; }
     const off2 = pickOff(entryId);
     void publicationPages(doc, doc.parts.length > 1 ? doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id) : null, planNow(), attachNow(), cover)
-      .then((p) => { if (live) { setPages(Array.isArray(p) ? p : null); setAt(0); } });
+      .then((p) => { if (live) { const next = Array.isArray(p) ? p : null; setPages(next); setAt((n) => stays(n, next, isBook(format.setup?.stock))); } });   // (she stays on her page: a new way starts at the first, in choose)
     return () => { live = false; };
   }, [way, doc, offKey, plan, attachKey, none, cover]);   // eslint-disable-line react-hooks/exhaustive-deps
 
