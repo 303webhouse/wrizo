@@ -79,7 +79,9 @@ try {
       await soft("!!document.querySelector('.board-canvas [data-box-id=\"c2\"]')", 20000); await sleep(1500);
       await right('.board-canvas [data-box-id="c2"]', 0.8, 0.8); await sleep(600);
       const card = await lines();
-      ok(`[${name}] C5 a Card: Open; Write This, Connect to a Page; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Page', '|', 'Color', 'Copy', '|', 'Trash']), card);
+      // PARKED, NOT DELETED (NOMAD, Dec 26; Fable, Dec 25, 11:45 pm: "Connect To… in a Card's menu"):
+      //> ok(`[${name}] C5 a Card: Open; Write This, Connect to a Page; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Page', '|', 'Color', 'Copy', '|', 'Trash']), card);
+      ok(`[${name}] C5 a Card: Open; Write This, Connect to a Page, Connect To…; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Page', 'Connect To…', '|', 'Color', 'Copy', '|', 'Trash']), card);
       await shut();
       await press("document.querySelector('.board-canvas [data-box-id=\"c2\"]')"); await sleep(600);
       if (await ev("!!document.querySelector('.board-popup')")) await shut();
