@@ -25,7 +25,7 @@ try {
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'seams', timeout: 30000 });
     await ev(`(() => {
       const now = Date.now(); const when = (n) => new Date(now - n * 60000).toISOString();
-      window.wrizoCreateJournalPage({ id: 's1', text: 'The keeper\\'s log\\nNight nine. The fog did not **lift** till morning, and *nobody* came.', createdAt: when(9), origin: 'loose', source: 'page', pageType: 'manuscript' });
+      window.wrizoCreateJournalPage({ id: 's1', text: 'The log of the keeper\\nNight nine. The fog did not **lift** till morning, and *nobody* came.', createdAt: when(9), origin: 'loose', source: 'page', pageType: 'manuscript' });
       window.wrizoCreateJournalPage({ id: 'bd', text: 'Ideas', createdAt: when(5), origin: 'loose', source: 'page', pageType: 'board', boxes: [{ id: 'c1', kind: 'text', x: 0.08, y: 0.08, w: 0.2, h: 0.1, z: 1, text: 'A **lift** bridge over the narrows' }] });
       localStorage.setItem('wrizo-mode-page-s1', 'drafting'); window.wrizoFlushNow(); return null; })()`);
     await app.reload();
