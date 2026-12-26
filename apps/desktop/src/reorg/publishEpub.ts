@@ -98,7 +98,8 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
     // a book's own page is laid as a book lays it (the style below; a reader's device may refuse it without harm)
     if (p.matter && body) body = `<div class="book-${p.matter}">${body}</div>`;
     if (!head && !body && !foot) continue;
-    chapters.push({ id: p.id, html: head + body + foot, toc: name, level });
+    // a book's front pages are not in the contents (Fable, Dec 26): About the Author is
+    chapters.push({ id: p.id, html: head + body + foot, toc: p.matter && p.matter !== 'about' ? '' : name, level });
     last = chapters.length - 1;
   }
   const endAt = ends.length > 0 ? last : -1;

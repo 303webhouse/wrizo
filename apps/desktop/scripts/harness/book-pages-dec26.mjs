@@ -112,11 +112,13 @@ await withHarness(async (app) => {
     { ded, cop, epi: pageWith('Herman Melville') });
 
   const epub = await file('epub'), z = epub ? unzip(epub) : {};
-  const chapters = Object.entries(z).filter(([n]) => /\.x?html$/.test(n)).map(([, v]) => v);
+  const chapters = Object.entries(z).filter(([n]) => /\.x?html$/.test(n) && !/nav\.xhtml$/.test(n)).map(([, v]) => v);
+  const nav = z['EPUB/nav.xhtml'] ?? '';
   const bodyWith = (t) => chapters.find((c) => c.includes(t)) ?? '';
   ok('BK5: E-Book: each a file of its own, laid by style, with no name over it',
     /class="book-dedication"/.test(bodyWith('For Maren.')) && /class="book-copyright"/.test(bodyWith('Copyright 2026')) && /class="book-epigraph"/.test(bodyWith('Herman Melville')) && /class="book-about"/.test(bodyWith('writes by the water'))
-    && !/<h\d[^>]*>(Dedication|Copyright|Epigraph|About the Author)</.test(chapters.join('')) && Object.values(z).some((v) => v.includes('.book-dedication{')),
+    && !/<h\d[^>]*>(Dedication|Copyright|Epigraph|About the Author)</.test(chapters.join('')) && Object.values(z).some((v) => v.includes('.book-dedication{'))
+    && !/>(Copyright|Dedication|Epigraph)</.test(nav) && nav.includes('>About the Author<'),
     { classes: [['For Maren.', 'dedication'], ['Copyright 2026', 'copyright'], ['Herman Melville', 'epigraph'], ['writes by the water', 'about']].map(([t, k]) => [k, bodyWith(t).includes(`class="book-${k}"`), bodyWith(t).split('<body>')[1]?.slice(0, 120)]), heads: chapters.join('').match(/<h\d[^>]*>[^<]*</g), css: Object.entries(z).filter(([n]) => n.endsWith('.css')).map(([n, v]) => [n, v.includes('.book-dedication{'), v.slice(-160)]) });
 
   for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
