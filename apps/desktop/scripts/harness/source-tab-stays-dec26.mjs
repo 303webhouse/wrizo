@@ -2,7 +2,7 @@
 // and not one letter of hers moves"). For a Source's, a person's, a place's and a rule's Card beside her Page:
 //   1  Tab past its last control keeps the keyboard in the menu, and none of her words move: nothing typed lands before or inside them (what she types with a button in hand goes on at her caret, as anywhere)
 //   2  Shift + Tab before its first does the same
-// The Source's Card is made by Sources' own "+", as she makes it; the others are docked beside the Page.
+// Each Card is docked beside the Page, the Source's with its own boxes (SourceDock), the others as a reader.
 // Run (from apps/desktop; dist-web built; needs a box turn):  node scripts/harness/source-tab-stays-dec26.mjs
 import { withHarness } from '../runtime-verify.mjs';
 import { menuAt } from '../menu-at.mjs';
@@ -12,7 +12,7 @@ const ok = (name, pass, detail = '') => { checks.push({ name: name.slice(0, 30),
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const WORDS = 'A flood wall is a promise that outlives the people who made it.';
 const CARDS = [['source', "a Source's"], ['person', "a person's"], ['place', "a place's"], ['rule', "a rule's"]];
-const OPEN = (kind) => kind === 'source' ? 'plus' : 'dock';
+const OPEN = () => 'dock';   // each docked beside the Page as her own act leaves it (the Source's boxes are its own kind's)
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
