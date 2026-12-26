@@ -87,3 +87,6 @@
 /* an empty link's mark is inside its fill, as a filled one's is (Fable, Dec 22, 7:32 pm) */
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-popup--face .wz-cf-empty{ display:inline-flex; align-items:center; gap:8px; min-width:0; max-width:100%; padding-left:8px; background:color-mix(in srgb, var(--ink-on-card) 7%, transparent); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-popup--face .wz-cf-row[data-card-field] .wz-cf-empty > .wz-cf-value{ background:transparent; padding-left:0; }
+/* a Source beside her Paper (components/LinkDockReader.tsx): its boxes on the Card's own stock and ink, the Kind row left to the Board (TRUST; Fable, Dec 25, 4:13 pm) */
+.wz-link-dock--source [data-kind-row]{ display:none; }
+.wz-link-dock--source .wz-cf-facts{ flex:1 1 auto; min-height:0; max-height:none; padding:8px 10px; background:var(--card-stock); }
