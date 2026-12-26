@@ -96,6 +96,8 @@ try { await withHarness(async (app) => {
   const g = await grey();
   ok('S3: the words no longer in her Page are marked, and only those', g.includes('thirty years') && !g.includes(P2), J(g));
   await shot('machina-2560-copy');
+  const named = await ev("(() => { const e = document.querySelector('.wz-copy'); return [e.getAttribute('role'), e.getAttribute('aria-label')]; })()");
+  ok('S3: a screen reader is told what stands there', named[0] === 'region' && named[1] === 'Saved Copies: The draft I sent to Hesper', J(named));
   const sizes = () => ev("(() => { const q = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e) : null; }; const meta = document.querySelector('.wz-copy-meta'), words = parseFloat(getComputedStyle(document.querySelector('.wz-copy')).getPropertyValue('--drawn-words')) || parseFloat(q('.wz-copy').fontSize); return { words: parseFloat(q('.wz-copy').fontSize), name: parseFloat(q('.wz-copy-name').fontSize), part: parseFloat(q('.wz-copy-parts button')?.fontSize ?? '0'), oneLine: meta.getBoundingClientRect().height <= parseFloat(getComputedStyle(meta).fontSize) * 1.6 }; })()");
   const sz = await sizes();
   ok('S15: its head is in the menus' + "'" + ' sizes: the name two over its second line, the Sections at the menus' + "'" + ' words, one line under the name', sz.name === sz.words + 2 && sz.part === sz.words && sz.words <= 16 && sz.oneLine, J(sz));

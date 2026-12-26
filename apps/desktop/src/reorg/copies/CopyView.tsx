@@ -160,7 +160,7 @@ export const CopyView = memo(function CopyView({ entryId, beside, onClose }: { e
   };
 
   return (
-    <div className="wz-copy" data-copy-view={beside.copy} onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordCopy(sel); }}
+    <div className="wz-copy" role="region" aria-label={`${t('savedCopies')}: ${title}`} data-copy-view={beside.copy} onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordCopy(sel); }}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } }}>
       <div className="wz-copy-head">
         <div className="wz-copy-of">
