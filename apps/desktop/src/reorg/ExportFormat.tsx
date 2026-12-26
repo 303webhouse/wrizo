@@ -277,7 +277,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
       </div>
       <div className="wz-export-row wz-export-format-foot">
         <span className="wz-export-note" data-format-note="">{t(project ? 'formatNote' : 'formatKept')}</span>
-        {isFormatted(value) && <button type="button" className="wz-export-btn" data-format-back="" onClick={() => onChange({})}>{t('formatBack')}</button>}
+        {isFormatted(value) && <button type="button" className="wz-export-btn" data-format-back="" onClick={() => onChange(value.sceneNumbers ? { sceneNumbers: value.sceneNumbers } : {})}>{t('formatBack')}</button>}
       </div>
     </div>
   );

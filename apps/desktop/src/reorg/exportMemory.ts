@@ -12,6 +12,7 @@ import { wholePageSettings } from '../store/wholePageSettings';
 import { safeFilenameBase } from '../store/pageExport';
 import type { Stock } from '../store/proseDoc';
 import type { DocFormat } from './docFormat';
+import { SCENE_SIDES } from '../store/sceneNumbers';
 import { docSettingsOf, hasMadeDoc, setDocSetting } from './docSettings';
 
 export const WAYS_OUT = ['docx', 'pdf', 'html', 'epub', 'md', 'txt', 'pdf-page', 'pdf-script', 'fountain', 'fdx'] as const;
@@ -45,12 +46,12 @@ export function keptPicks(v: unknown): DocFormat {
     ...(typeof o.face === 'string' && o.face.trim() && o.face.length <= NAME_MAX ? { face: o.face } : {}), ...(size(o.points) ? { points: o.points } : {}),
     ...(oneOf(o.align, ['left', 'justify'] as const) ? { align: o.align } : {}), ...(oneOf(o.paras, ['space', 'indent'] as const) ? { paras: o.paras } : {}), ...(oneOf(o.names, ['left', 'center', 'none'] as const) ? { names: o.names } : {}),
     ...(size(o.nameSize) ? { nameSize: o.nameSize } : {}), ...(o.caps === true ? { caps: true } : {}), ...(o.third === true ? { third: true } : {}), ...(oneOf(o.opening, ['drop', 'small'] as const) ? { opening: o.opening } : {}), ...(typeof o.fresh === 'boolean' ? { fresh: o.fresh } : {}),
-    ...(oneOf(o.breaks, ['stars', 'hash', 'space'] as const) ? { breaks: o.breaks } : {}), ...(keptHeads(o.heads) ? { heads: keptHeads(o.heads) } : {}), ...(Object.keys(setup).length ? { setup } : {}),
+    ...(oneOf(o.breaks, ['stars', 'hash', 'space'] as const) ? { breaks: o.breaks } : {}), ...(keptHeads(o.heads) ? { heads: keptHeads(o.heads) } : {}), ...(oneOf(o.sceneNumbers, SCENE_SIDES) ? { sceneNumbers: o.sceneNumbers } : {}), ...(Object.keys(setup).length ? { setup } : {}),
   };
 }
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);   // (both read by keptPicks: one order of keys)
 // what a newer app keeps in there and this one does not know: carried when it writes
-const PICK_KEYS = ['face', 'points', 'align', 'paras', 'names', 'nameSize', 'caps', 'third', 'opening', 'fresh', 'breaks', 'heads', 'setup'], SETUP_KEYS = ['margins', 'lineSpacing', 'pageNumbers', 'headers', 'footers', 'stock'];
+const PICK_KEYS = ['face', 'points', 'align', 'paras', 'names', 'nameSize', 'caps', 'third', 'opening', 'fresh', 'breaks', 'heads', 'sceneNumbers', 'setup'], SETUP_KEYS = ['margins', 'lineSpacing', 'pageNumbers', 'headers', 'footers', 'stock'];
 const newer = (raw: unknown, known: readonly string[]): Record<string, unknown> | undefined => { const more = raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.entries(raw).filter(([k]) => !known.includes(k)) : []; return more.length ? Object.fromEntries(more) : undefined; };
 const setupOf = (picks: unknown): unknown => (picks as { setup?: unknown } | undefined)?.setup;
 const rawExport = (e: JournalEntry, id: string): { picks?: unknown } | undefined => (hasMadeDoc(id) ? docSettingsOf(id).export : e.pageSettings?.export) as { picks?: unknown } | undefined;

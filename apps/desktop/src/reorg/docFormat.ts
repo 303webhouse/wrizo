@@ -31,11 +31,13 @@ export interface DocFormat {
   setup?: Partial<PageSetup>;
   /** a printed book's running heads where she typed over what stands there ('' : none on that side); absent: her Author on the left pages, the document's name on the right */
   heads?: { left?: string; right?: string };
+  /** a screenplay's, not the prose's: its scene headings numbered in its files, at the left or at both sides (store/sceneNumbers.ts); absent: not */
+  sceneNumbers?: 'left' | 'both';
 }
 /** The ways out that wear what she picks; Markdown and plain text have no look to set. */
 export type Way = 'docx' | 'pdf' | 'html' | 'epub' | 'md' | 'txt';
 export const dresses = (way: Way): boolean => way !== 'md' && way !== 'txt';
-export const isFormatted = (f: DocFormat | null | undefined): f is DocFormat => !!f && Object.keys(f).length > 0;
+export const isFormatted = (f: DocFormat | null | undefined): f is DocFormat => !!f && Object.keys(f).some((k) => k !== 'sceneNumbers');   // (a screenplay's choice is no setting of the prose's)
 /** One pick; `undefined` takes a key off, so what is put back is the file as it was. */
 export function withFormat(f: DocFormat, patch: Partial<DocFormat>): DocFormat {
   const next: DocFormat = { ...f, ...patch };

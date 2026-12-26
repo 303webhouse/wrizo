@@ -6,7 +6,7 @@ import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import type { PdfPage } from '../store/prosePdf';
 import { scriptPdf } from '../store/scriptPdf';
 import { attachedOf, includePlanOf } from './docSettings';
-import { exportMemoryOf } from './exportMemory';
+import { exportMemoryOf, keptOf } from './exportMemory';
 import { printSheets } from './printPages';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff } from './publishPick';
 import { publicationAttach, publicationPlan, publicationPrint, readPublication } from './publishing';
@@ -16,7 +16,7 @@ async function scriptPages(entryId: string): Promise<PdfPage[] | null> {
   const project = getProject(getJournalEntry(entryId)?.projectId ?? '');
   const made = !!project && !isAutoSet(project);
   // the window's own choice as it opens: the way she last sent it out, else the whole script of a made Doc; a file way that is no PDF prints that same default
-  const r = await scriptPdf(entryId, last !== 'pdf-page' && made ? 'script' : 'page');
+  const r = await scriptPdf(entryId, last !== 'pdf-page' && made ? 'script' : 'page', undefined, keptOf(entryId).picks.sceneNumbers);
   return 'missing' in r ? null : r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] }));
 }
 
