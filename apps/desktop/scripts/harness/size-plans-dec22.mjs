@@ -29,7 +29,9 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SIZES = [2560, 1366];
 const WINDOWS = {
-  'new-board': { sel: '.wz-newboard', width: { 2560: [1000, 1000], 1366: [800, 800] } },
+  // SUCCESSOR (board-every and the one list: a new Board is made from New's window; its sheet is min(1440px, 100vw - 96px), names 22 and 18, lines 15 and 13).
+  //> 'new-board': { sel: '.wz-newboard', width: { 2560: [1000, 1000], 1366: [800, 800] } },
+  'new-board': { sel: '.wz-new', width: { 2560: [1440, 1440], 1366: [1270, 1270] } },
   'card-fields': { sel: '.board-popup--fields', width: { 2560: [1120, 1120], 1366: [900, 900] } },
   'preset-editor': { sel: '.wz-pe', width: { 2560: [1500, 1500], 1366: [1204, 1204] } },
   analyze: { sel: '.wz-an', inner: '.wz-an-side', width: { 2560: [250, 250], 1366: [200, 200] } },
@@ -40,9 +42,11 @@ const WINDOWS = {
 };
 // today 12 to 13.5 px: 15 or more at 2560
 // a Card with a face (a Person, a House, a Place) wears its Kind as the label over her name, drawn at a label's 13 (the Wrizors' People Board; Fable, Dec 23): the floor above holds it, the row words' 15 does not
-const WORDS = '.wz-newboard-name, .wz-newboard-btn, .wz-story-line, .wz-story-note, .wz-story-make, .wz-story-cancel, .wz-room-line, .wz-room-card-line, .wz-room-tip, .wz-an-level span[data-an-name], .wz-an-questions li, .wz-an-field, .wz-an-solid, .wz-ct td, .wz-ct-count, .wz-ct-chip, .wz-pe-text, .wz-pe-ask, .wz-cf-value:not(.board-popup--face [data-card-kind]), .wz-cf-link, .wz-cf-note, .wz-cf-add, .wz-bp-line, .wz-bp-search, .wz-bp-mine';
+//> const WORDS = '.wz-newboard-name, .wz-newboard-btn, .wz-story-line, .wz-story-note, .wz-story-make, .wz-story-cancel, .wz-room-line, .wz-room-card-line, .wz-room-tip, .wz-an-level span[data-an-name], .wz-an-questions li, .wz-an-field, .wz-an-solid, .wz-ct td, .wz-ct-count, .wz-ct-chip, .wz-pe-text, .wz-pe-ask, .wz-cf-value:not(.board-popup--face [data-card-kind]), .wz-cf-link, .wz-cf-note, .wz-cf-add, .wz-bp-line, .wz-bp-search, .wz-bp-mine';
+const WORDS = '.wz-new-tile span, .wz-newboard-name, .wz-newboard-btn, .wz-story-line, .wz-story-note, .wz-story-make, .wz-story-cancel, .wz-room-line, .wz-room-card-line, .wz-room-tip, .wz-an-level span[data-an-name], .wz-an-questions li, .wz-an-field, .wz-an-solid, .wz-ct td, .wz-ct-count, .wz-ct-chip, .wz-pe-text, .wz-pe-ask, .wz-cf-value:not(.board-popup--face [data-card-kind]), .wz-cf-link, .wz-cf-note, .wz-cf-add, .wz-bp-line, .wz-bp-search, .wz-bp-mine';
 // names of Cards and kinds, and window titles: 18
-const NAMES = '.wz-newboard-title, .wz-newboard-tile-name, .wz-story-title, .wz-room-card-name, .wz-an-title, .wz-pe-name, .wz-bp-name, .wz-door-word, .deck-wizard-eyebrow';
+//> const NAMES = '.wz-newboard-title, .wz-newboard-tile-name, .wz-story-title, .wz-room-card-name, .wz-an-title, .wz-pe-name, .wz-bp-name, .wz-door-word, .deck-wizard-eyebrow';
+const NAMES = '.wz-new-head h2, .wz-new-tile b, .wz-newboard-title, .wz-newboard-tile-name, .wz-story-title, .wz-room-card-name, .wz-an-title, .wz-pe-name, .wz-bp-name, .wz-door-word, .deck-wizard-eyebrow';
 
 const MEASURE = (sel, inner) => `(() => {
   const w = document.querySelector(${J(sel)}); if (!w) return null;
@@ -79,7 +83,15 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
   };
-  const shot = async (name, width, tone) => { await fresh(width); await screens[name](app, { tone, width, theme: 'machina' }); await sleep(500); };
+  // SUCCESSOR: New's window is opened as she opens it, from the rail's Plan list and its + New.
+  //> const shot = async (name, width, tone) => { await fresh(width); await screens[name](app, { tone, width, theme: 'machina' }); await sleep(500); };
+  const newBoard = async () => {
+    await ev("window.wrizoCreateJournalPage({ id: 'pl-page', text: 'The harbour was quiet when she arrived.', createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); location.hash = '#/page/pl-page'; null");
+    await app.waitFor("!!document.querySelector('[data-reorg-rail] [data-category=\"plan\"]')", { label: 'the rail', timeout: 20000 }); await sleep(900);
+    await ev("document.querySelector('[data-reorg-rail] [data-category=\"plan\"]').click(); null"); await sleep(1100);
+    await ev("document.querySelector('[data-onelist] [data-new=\"window\"]').click(); null"); await sleep(1300);
+  };
+  const shot = async (name, width, tone) => { await fresh(width); await (name === 'new-board' ? newBoard() : screens[name](app, { tone, width, theme: 'machina' })); await sleep(500); };
   const got = {};
   for (const width of SIZES) {
     for (const [name, want] of Object.entries(WINDOWS)) {
@@ -106,7 +118,8 @@ await withHarness(async (app) => {
         got.lock = await ev("({ emoji: /\\u{1F512}/u.test(document.querySelector('.wz-an')?.textContent || ''), drawn: document.querySelectorAll('.wz-an-level:disabled .wz-an-mark svg').length, locked: document.querySelectorAll('.wz-an-level:disabled').length })");
         got.lockNight = await ev(RATIO('.wz-an-level:disabled [data-an-name]'));
       }
-      if (name === 'new-board' && width === 2560) got.nameFace = await ev("getComputedStyle(document.querySelector('.wz-newboard-name')).fontFamily");
+      //> if (name === 'new-board' && width === 2560) got.nameFace = await ev("getComputedStyle(document.querySelector('.wz-newboard-name')).fontFamily");
+      if (name === 'new-board' && width === 2560) got.nameFace = await ev("getComputedStyle(document.querySelector('.wz-new-head h2')).fontFamily");
       if (name === 'table') got[`rows ${width}`] = await ev(`(() => { const mid = (e) => { const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); return r.top + r.height / 2; };
         return [...document.querySelectorAll('.wz-ct tbody tr')].map((tr) => { const b = tr.getBoundingClientRect(); const [n, k] = tr.querySelectorAll('td'); return { h: Math.round(b.height), name: Math.round(mid(n) - (b.top + b.height / 2)), kind: Math.round(mid(k) - (b.top + b.height / 2)) }; }); })()`);
       if (name === 'analyze') got[`an ${width}`] = await ev(`(() => { const w = document.querySelector('.wz-an'); const f = w && w.querySelector('input'); if (!f) return null; const s = getComputedStyle(f); const c = document.createElement('canvas').getContext('2d'); c.font = s.font || (s.fontSize + ' ' + s.fontFamily);
@@ -116,7 +129,8 @@ await withHarness(async (app) => {
   }
   const mono = (f) => /ui-monospace|Courier/i.test(f || '');
   const filter = fs.readFileSync(path.join(HERE, '..', '..', 'src', 'styles', '45-board-filter.css'), 'utf8');
-  ok('F1 the Table, New Board\'s name field and the Board\'s filter are in the theme\'s own face', (got.face || []).length > 0 && !(got.face || []).some(mono) && !!got.nameFace && !mono(got.nameFace) && !filter.includes('var(--font-mono'),
+  //> ok('F1 the Table, New Board\'s name field and the Board\'s filter are in the theme\'s own face', (got.face || []).length > 0 && !(got.face || []).some(mono) && !!got.nameFace && !mono(got.nameFace) && !filter.includes('var(--font-mono'),
+  ok('F1 the Table, New\'s window and the Board\'s filter are in the theme\'s own face', (got.face || []).length > 0 && !(got.face || []).some(mono) && !!got.nameFace && !mono(got.nameFace) && !filter.includes('var(--font-mono'),
     { table: got.face, name: got.nameFace, filterMono: (filter.match(/var\(--font-mono/g) || []).length });
   ok('F2 the Table stretches nothing: Name 420, every other column 220', (got.cols || []).length >= 2 && Math.abs(got.cols[0] - 420) <= 2 && got.cols.slice(1).every((w) => Math.abs(w - 220) <= 2), got.cols);
   const all = (got.rows || []).flat();
