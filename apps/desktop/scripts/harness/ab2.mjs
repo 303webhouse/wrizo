@@ -750,8 +750,12 @@ await withHarness(async (app) => {
   //> ok('S7 [hide-workshop successor]: the strip\'s DOM textContent stays the ratified title case for every tab that renders (deskLexicon untouched; Workshop absent)',
   //>   JSON.stringify(allStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']),
   //>   JSON.stringify(allStripLabels));
-  ok('S7 [no Revise on a script, successor]: the strip\'s DOM textContent stays the ratified title case for every tab that renders on a script (deskLexicon untouched; Workshop and Revise absent)',
-    JSON.stringify(allStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Publish']),
+  // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay, with her Marks), verbatim:
+  //> ok('S7 [no Revise on a script, successor]: the strip\'s DOM textContent stays the ratified title case for every tab that renders on a script (deskLexicon untouched; Workshop and Revise absent)',
+  //> JSON.stringify(allStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Publish']),
+  //> JSON.stringify(allStripLabels));
+  ok('S7 [revise returns]: the strip’s DOM textContent stays the ratified title case for every tab that renders on a script (deskLexicon untouched; Workshop absent)',
+    JSON.stringify(allStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']),
     JSON.stringify(allStripLabels));
 
   // === S6 — the Journal's page enters the frame [PARKED WHOLE — FX14 S2] =====
