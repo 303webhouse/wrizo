@@ -156,7 +156,8 @@ ok('(O5) the far-left CASCADE keeps its own width-measured law and is none of th
 //   const tutorAnnounces = /if \(open\) requestOpen\('tutor'\);\n\s*else noteClosed\('tutor'\);\n\s*\}, \[open\]\);\n\s*useEffect\(\(\) => registerDrawer\('tutor', \(\) => setOpen\(false\)\), \[\]\);/.test(tutor)
 //     && /import \{ requestOpen, noteClosed, registerDrawer \} from '\.\.\/store\/menusDrawers';/.test(tutor);
   const tutorAnnounces = /if \(open\) requestOpen\('tutor'\);\n\s*else noteClosed\('tutor'\);\n\s*\}, \[open\]\);\n\s*useEffect\(\(\) => registerDrawer\('tutor', \(\) => setOpen\(false\)\), \[\]\);/.test(tutor)
-    && /import \{ requestOpen, noteClosed, registerDrawer(?:, registerOpener)? \} from '\.\.\/store\/menusDrawers';/.test(tutor);   // [successor] registerOpener may stand beside registerDrawer in the import (NOMAD's doors)
+  //> && /import \{ requestOpen, noteClosed, registerDrawer(?:, registerOpener)? \} from '\.\.\/store\/menusDrawers';/.test(tutor);   // [successor] registerOpener may stand beside registerDrawer in the import (NOMAD's doors)
+    && /import \{ requestOpen, noteClosed, registerDrawer(?:, registerOpener)?(?:, registerTabOpener)? \} from '\.\.\/store\/menusDrawers';/.test(tutor);   // [successor] registerOpener may stand beside registerDrawer in the import (NOMAD's doors)
   const sliverStill = /if \(open\) requestOpen\('tools'\);\n\s*else noteClosed\('tools'\);/.test(sliver) && /registerDrawer\('tools', \(\) => setOpen\(false\)\)/.test(sliver);
   // ARCHIVED PARK (#13 step 14): archive/one-drawer.mjs.parked.md record 2
   pok('PARKED (was "(O5b) the sequence cascade -> Tutor -> Tools: Tools closes the Tutor AND the width law still sees the cascade standing and closes it where the band cannot hold both") - SUPERSEDED by page-size (Fable, Oct 23)', true, 'successor: O5m');

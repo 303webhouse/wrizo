@@ -23,6 +23,7 @@ import { useRailNames } from './railNames';
 import { holdsSheets } from '../store/inkSheet';
 import { useReorgPiece } from './themeGate';
 import { openFind } from './find/FindOrDo';
+import { NARROW_W } from '../store/pageScale';
 
 // THE REORG'S TOP RAIL (plan step 2.1, behind ?reorg=1 in Machina; Fable's GO Nov 19, 4:20 pm; built to Cursor's prototype's top bar,
 // docs/mockups/reorg/app.js renderBar and boardBar). It replaces the header row's CONTENT only, in the same row (.sprint-nav), so the page below
@@ -98,6 +99,7 @@ function crumbsCut(nav: HTMLElement): boolean {
   }
   return false;
 }
+const NAME_KEEPS = 120;
 function useCrumbFit(): [RefObject<HTMLElement>, number] {
   const ref = useRef<HTMLElement>(null);
   const [fit, setFit] = useState(0);
@@ -105,12 +107,25 @@ function useCrumbFit(): [RefObject<HTMLElement>, number] {
   run.current = () => {
     const nav = ref.current;
     if (!nav || (nav.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement)) return;
-    let pick = 2;
-    for (let l = 0; l <= 2; l += 1) {
-      nav.setAttribute('data-fit', String(l));
-      if (!crumbsCut(nav)) { pick = l; break; }
-    }
-    nav.setAttribute('data-fit', String(pick));
+    const crumbs = (): number => {
+      let pick = 2;
+      for (let l = 0; l <= 2; l += 1) {
+        nav.setAttribute('data-fit', String(l));
+        if (!crumbsCut(nav)) { pick = l; break; }
+      }
+      nav.setAttribute('data-fit', String(pick));
+      return pick;
+    };
+    // A NAME KEEPS AT LEAST 120 px (Fable, Dec 26, 2:42 am): under NARROW_W, before her Page's name is cut shorter the mark steps aside (1), then BOARDS keeps only its arrow (2). Read and set from nothing each time.
+    const short = (): boolean => {
+      const own = nav.querySelector<HTMLElement>('[data-top-name="doc"], [data-top-name="board"]');
+      const e = own?.querySelector<HTMLElement>('.reorg-top-name-btn') ?? own;
+      return !!e && e.getClientRects().length > 0 && e.clientWidth < NAME_KEEPS && e.scrollWidth > e.clientWidth + 1;
+    };
+    const root = document.documentElement;
+    root.removeAttribute('data-top-tight');
+    let pick = crumbs();
+    if (window.innerWidth < NARROW_W) for (const level of ['1', '2']) { if (!short()) break; root.setAttribute('data-top-tight', level); pick = crumbs(); }
     setFit(pick);
   };
   useLayoutEffect(() => { run.current(); });
@@ -120,7 +135,7 @@ function useCrumbFit(): [RefObject<HTMLElement>, number] {
     let raf = 0;
     const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => run.current()); });
     ro.observe(nav.parentElement ?? nav);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); document.documentElement.removeAttribute('data-top-tight'); };
   }, []);
   return [ref, fit];
 }

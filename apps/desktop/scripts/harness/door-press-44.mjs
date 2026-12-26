@@ -49,6 +49,7 @@ const PAGE = "!!document.querySelector('.forward-only-editor, .mode-page textare
 // the mutant: every pad this tip adds, taken back out
 const NOPADS = `:root[data-arbor2] .arbor2-door.arbor2-door.arbor2-door::after{ top:50% !important; bottom:auto !important; translate:-50% -50% !important; width:max(100%, 24px) !important; height:max(100%, 24px) !important; }
 :root .wz-arrival .wz-arrival-doors.wz-arrival-doors button.wz-link::after{ content:none !important; }
+:root .machina-front.machina-front .machina-door{ height:38px !important; }
 :root[data-flux3] .wz-flux5.wz-flux5 [data-flux-door] .hit{ stroke-width:12px !important; }`;
 
 for (const authed of [false, true]) {
@@ -107,7 +108,9 @@ for (const authed of [false, true]) {
         await sleep(250);
         const m2 = await app.evalJs(READ(sel));
         const landed = m2.doors.length === 2 && m2.doors.some((d) => d.tall < 44);
-        ok(`T4 ${tag} (mutant): the pads taken away: a door falls under 44 px, and what she sees stands exactly where it stood`, landed && J(m1.doors.map((d) => d.look)) === J(m2.doors.map((d) => d.look)), { landed, with: m1.doors.map((d) => ({ tall: d.tall, look: d.look })), without: m2.doors.map((d) => ({ tall: d.tall, look: d.look })) });
+        // ---- PARKED - SUPERSEDED (Fable, Dec 26, L124: Machina's two doors are hairline boxes under the splash's finished frame, and at a phone's width the box itself is 44 px, so what she sees is what she presses). The original line, verbatim:
+        //> ok(`T4 ${tag} (mutant): the pads taken away: a door falls under 44 px, and what she sees stands exactly where it stood`, landed && J(m1.doors.map((d) => d.look)) === J(m2.doors.map((d) => d.look)), { landed, with: m1.doors.map((d) => ({ tall: d.tall, look: d.look })), without: m2.doors.map((d) => ({ tall: d.tall, look: d.look })) });
+        ok(`T4b ${tag} (mutant): the pads (Machina's: the box's own 44 px) taken away: a door falls under 44 px, and what she sees of the others stands exactly where it stood`, landed && (theme === 'machina' || J(m1.doors.map((d) => d.look)) === J(m2.doors.map((d) => d.look))), { landed, with: m1.doors.map((d) => ({ tall: d.tall, look: d.look })), without: m2.doors.map((d) => ({ tall: d.tall, look: d.look })) });
         const wide = await front(600, 800);
         await app.evalJs(`(() => { const s = document.createElement('style'); s.id = 'mut-pads'; s.textContent = ${J(NOPADS)}; document.head.appendChild(s); })(); null`);
         await sleep(250);

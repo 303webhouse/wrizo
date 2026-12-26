@@ -6,6 +6,7 @@
 //   A5  a Page of her own that shares a name or two with a preset asks nothing and leaves nothing out; nor does a novel with plain chapters
 //   A6  the names left out: a letter's, an essay's, a news story's, all of them; a report's, a proposal's and a paper's never; her Works Cited, never
 //   A7  her Page's own type tells two alike apart, and a type that does not fit says nothing
+//   A8  every preset with a Section called Headline is known to have one (her first words there are set as one: headline-dec26), and nothing else is a Headline: no other Section, no Section of that name on a Page of her own
 // Run: node scripts/harness/section-asks-unit-dec26.mjs (from apps/desktop; needs no box turn)
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -14,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const DESKTOP = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 7, ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 1500)}`}`); };
+const EXPECTED = 8, ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 1500)}`}`); };
 
 // made of names another preset has, or that a writer gives her own book: nothing is said
 const UNKNOWN = ['memoir', 'poetry-collection', 'meeting-minutes', 'session-notes'];
@@ -58,6 +59,10 @@ try {
 
   const intro = ['Introduction', 'Chapter 1', 'Chapter 2', 'Conclusion'];
   ok('A7 the Page\'s own type decides between two alike, and one that does not fit says nothing', T.presetOfNames(intro, 'paper') === 'nonfiction-book' && T.presetOfNames(['Why This Role', 'Why Me', 'The Ask'], 'story') === null && T.presetOfNames(['Why This Role', 'Why Me', 'The Ask'], null) === 'cover-letter', [T.presetOfNames(intro, 'paper'), T.presetOfNames(['Why This Role', 'Why Me', 'The Ask'], 'story')]);
+
+  const heads = made.filter((m) => m.names.includes('Headline')), missed = heads.filter((m) => !T.isHeadline(m.names, typeOf(m.id), 'Headline')).map((m) => `${m.id}/${m.style}`);
+  const others = made.flatMap((m) => m.names.filter((n) => n !== 'Headline' && T.isHeadline(m.names, typeOf(m.id), n)).map((n) => `${m.id}: ${n}`));
+  ok(`A8 the ${new Set(heads.map((m) => m.id)).size} presets with a Headline have one, and nothing else is a Headline`, new Set(heads.map((m) => m.id)).size >= 4 && missed.length === 0 && others.length === 0 && !T.isHeadline(['Headline'], null, 'Headline') && !T.isHeadline(['Headline', 'What I Saw', 'Thursday'], 'work', 'Headline'), { ids: [...new Set(heads.map((m) => m.id))], missed, others });
 } catch (e) { failed += 1; console.log('HARNESS ERROR', String(e?.stack || e).slice(0, 900)); }
 const pass = !failed && total === EXPECTED;
 console.log(`\nSECTION-ASKS-UNIT-DEC26 VERIFY: ${pass ? `PASS (${total} checks)` : `FAIL - ${failed}/${total} failed (of ${EXPECTED})`}`);

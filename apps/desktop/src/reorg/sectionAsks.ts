@@ -132,3 +132,6 @@ export function herNames(names: readonly string[], type: PageType | null): Reado
   const few = which === 'all' ? null : new Set(which.map(low));
   return new Set(names.map(low).filter((n) => n && !matter(n) && (few ? few.has(run(n)) : p.runs.has(run(n)))));
 }
+
+/** Is this Section the Headline its preset made (a Blog Post, a News Story, a Feature, a Press Release)? Her first words in it are set as one. */
+export const isHeadline = (names: readonly string[], type: PageType | null, name: string): boolean => low(name) === 'headline' && herNames(names, type).has('headline');

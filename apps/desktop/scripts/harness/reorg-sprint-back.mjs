@@ -18,6 +18,7 @@
 //   S12 coming from BUILD to SPRINT the menu follows the mode: a page whose mode flips Draft -> Free Write locks the tabs; flipping back unlocks them (Plan pressable again)
 // Run (the Actions harness):  node apps/desktop/scripts/harness/reorg-sprint-back.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { openFoot } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 700)}]` : ''}`); };
@@ -46,6 +47,7 @@ async function openPage(app, id, mode, { reorg = true } = {}) {
 const openDrawer = async (app) => {
   const open = await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'");
   if (!open) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click()"); await sleep(700); }
+  await openFoot(app);   // (menus of Dec 25: the lenses under Checks, the notes under What the AI Keeps)
 };
 const TABS = `(() => [...document.querySelectorAll('#wz-tutor-tab-plan, #wz-tutor-tab-links, #wz-tutor-tab-tutor')].map((b) => ({ id: b.id.replace('wz-tutor-tab-', ''), text: b.textContent.trim(), selected: b.getAttribute('aria-selected'), disabled: b.getAttribute('aria-disabled'), locked: b.getAttribute('data-locked'), by: b.getAttribute('aria-describedby') })))()`;
 const click = (app, id) => app.evalJs(`document.querySelector('#wz-tutor-tab-${id}')?.click()`);
@@ -128,6 +130,7 @@ await withHarness(async (app) => {
   await click(app, 'links'); await sleep(350);
   const linksSel = (await app.evalJs(TABS) || []).find((t) => t.selected === 'true');
   await click(app, 'tutor'); await sleep(350);
+  await openFoot(app);
   const bb = await app.evalJs(BODY);
   // SUPERSEDED (the FEEDBACK lens frame, Fable, Nov 20, 11:15 pm: in BUILD the Back menu's FEEDBACK is the lens frame plus Ask Your Own, replacing the four asks and the three computed sections). The original, verbatim:
   // ok('S10 in BUILD (Draft) nothing is locked: the three tabs press, and Feedback is today\'s Tutor (the composer, the lenses, the Draft asks)',

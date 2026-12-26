@@ -829,7 +829,7 @@ export type DeskTermId =
   // Flux's node tag (empty elsewhere), and the two adult lines are the 18+ tick on the create-account face (nothing is stored)
   | 'authWelcomeBack' | 'authSignIn' | 'authSigningIn' | 'authNewHere' | 'authIntakeNew' | 'authIntakeWrite' | 'authBack' | 'authPanelTag'
   // THE INTAKE'S TWO DOORS (piece B; Nick, Dec 5): Arbor and Machina's front doors; Flux's drawn doors take the same two rows (FIX), Nomad's wait for a drawing
-  | 'authDoorStart' | 'authDoorResume'
+  | 'authTagline' | 'authDoorStart' | 'authDoorResume'
   | 'authDoorWrite' | 'authDoorOpen' | 'authDoorCreate' | 'authEmailPlaceholder' | 'authPasswordPlaceholder' | 'authSignInFailed'
   | 'authCreateHeading' | 'authCreateSub' | 'authNamePlaceholder' | 'authNewPasswordPlaceholder' | 'authCreateSubmit' | 'authCreateFailed'
   | 'authAdultConfirm' | 'authAdultRequired'
