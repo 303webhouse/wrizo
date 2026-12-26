@@ -216,8 +216,12 @@ export async function walk(look, w, h, guide) {
       await atEnd();
       await tabTo('text');
       if (!(await tap('[data-text-cite]', { wait: 1500 }))) return;
-      const p = await ev(`(() => { const rows = [...document.querySelectorAll('[data-source-card]')].filter((e) => e.getBoundingClientRect().width); const row = rows.find((e) => e.textContent.includes(${J(family(who))})); const b = row?.querySelector('[data-cite-do]'); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
-      if (!p) { console.log(`MISS cite row ${who}`); misses.push(`cite row ${who}`); await see(`cite-list-${family(who)}`); return; }
+      const row = await ev(`(() => { const e = [...document.querySelectorAll('[data-source-card]')].filter((x) => x.getBoundingClientRect().width).find((x) => x.textContent.includes(${J(family(who))})); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(14, r.height / 2), words: e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 160) }; })()`);
+      if (!row) { console.log(`MISS cite row ${who}`); misses.push(`cite row ${who}`); await see(`cite-list-${family(who)}`); return; }
+      console.log(`ROW ${who}: ${row.words}`);
+      await app.mouseMove(row.x, row.y); await sleep(500);
+      const p = await ev(`(() => { const e = [...document.querySelectorAll('[data-source-card]')].filter((x) => x.getBoundingClientRect().width).find((x) => x.textContent.includes(${J(family(who))})); const b = e?.querySelector('[data-cite-do]'); if (!b) return null; const r = b.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
+      if (!p) { console.log(`MISS cite button ${who}`); misses.push(`cite button ${who}`); await see(`cite-list-${family(who)}`); return; }
       await clickAt(p); await sleep(1500);
       await see(`cite-box-${family(who)}`);
       if (await ev("!!document.querySelector('[data-cite-page]')")) {
@@ -258,13 +262,6 @@ export async function walk(look, w, h, guide) {
     await atEnd(); await type('.', 800);
     await see('cited-all');
 
-    // ---- a footnote ----
-    await atEnd();
-    await aa('[data-note-pick="footnote"]');
-    await type('Keeper logs are held in the county archive.', 1200);
-    await see('footnote');
-    await app.key('Escape'); await sleep(600);
-
     // ---- a figure and a chart ----
     await atEnd(); await enter();
     const png = picture(path.join(os.tmpdir(), `walk-lighthouse-${tag}.png`));
@@ -277,7 +274,6 @@ export async function walk(look, w, h, guide) {
     await see('figure-captioned');
     await tap('[data-figure-back]', { quiet: true, wait: 900 });
     await atEnd(); await enter();
-    await type('Pay rose slowly over the century.', 300); await enter();
     await tabTo('figures');
     if (await tap('[data-figure-make="chart"]', { wait: 1800 })) {
       await see('chart-new');
@@ -292,6 +288,15 @@ export async function walk(look, w, h, guide) {
       await tap('[data-figure-back]', { quiet: true, wait: 900 });
     }
     await see('figures-done');
+    await atEnd(); await enter();
+    await type('Pay rose slowly over the century.', 600);
+
+    // ---- a footnote, last: what is typed after a note line is read as words, not as more of the page ----
+    await atEnd();
+    await aa('[data-note-pick="footnote"]');
+    await type('Keeper logs are held in the county archive.', 1200);
+    await see('footnote');
+    await app.key('Escape'); await sleep(600);
 
     // ---- the reference list ----
     await tabTo('parts');
@@ -308,7 +313,7 @@ export async function walk(look, w, h, guide) {
 
     const all = await entries();
     for (const e of all.filter((x) => x.pageType !== 'board')) console.log(`ENTRY ${J({ id: e.id, type: e.pageType, name: e.pageSettings?.name ?? null, title: e.title ?? null, text: (e.text || '').slice(0, 2000), marks: e.marks ?? null, settings: e.pageSettings ?? null })}`);
-    for (const b of all.filter((x) => x.pageType === 'board')) console.log(`BOARD ${b.id} ${J((b.boxes || []).filter((x) => x.values).map((x) => x.values)).slice(0, 1600)}`);
+    for (const b of all.filter((x) => x.pageType === 'board')) console.log(`BOARD ${b.id} ${J((b.boxes || []).filter((x) => x.fields).map((x) => x.fields)).slice(0, 2400)}`);
 
     // ---- out: Word and PDF ----
     await app.key('Escape'); await sleep(900);
