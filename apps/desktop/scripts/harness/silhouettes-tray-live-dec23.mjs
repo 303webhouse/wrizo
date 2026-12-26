@@ -191,7 +191,7 @@ async function run(app, width, height) {
   // L9
   const calls = await ev('window.__calls.slice()');
   const store1 = await storage();
-  ok('L9 no press makes a request of its own and none writes to storage (only the app\'s own save and settings calls may be seen)', others(calls).length === 0 && store1 === store0, { others: others(calls), storeSame: store1 === store0 });
+  ok('L9 no press makes a request of its own and none writes to storage (only the app\'s own save and settings calls may be seen)', others(calls).length === 0 && store1 === store0, { others: others(calls), storeSame: store1 === store0, changed: (() => { const a = JSON.parse(store0), b = JSON.parse(store1); return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k]).map((k) => { const x = String(a[k]), y = String(b[k]); let i = 0; while (i < x.length && x[i] === y[i]) i++; return k + ' @' + i + ' ' + x.slice(Math.max(0, i - 40), i + 60) + ' -> ' + y.slice(Math.max(0, i - 40), i + 60); }); })() });
 
   // L10
   await ev("document.querySelector('.board-box[data-box-id=\"sl-varn\"]')?.click(); null");
