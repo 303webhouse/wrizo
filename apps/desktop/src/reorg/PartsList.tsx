@@ -114,7 +114,7 @@ function PartWords({ n, said }: { n: number; said: string }) {
   return i !== 0 ? <span className="reorg-parts-words">{said}</span> : <span className="reorg-parts-words" aria-label={said} title={said}>{n}<span className="reorg-parts-words-w">{said.slice(String(n).length)}</span></span>;
 }
 
-export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: { entry: JournalEntry; beforeLeave?: () => void; stage?: PartsStage | null; host?: PartsHost; docMenu?: DocMenuHost }) {
+export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foot }: { entry: JournalEntry; beforeLeave?: () => void; stage?: PartsStage | null; host?: PartsHost; docMenu?: DocMenuHost; /** the list under the crumb ends with New Section (Fable, Dec 25) */ foot?: boolean }) {
   const { t } = useDeskLexicon();
   const storyOn = useStoryOn();
   const navigate = useNavigate();
@@ -735,6 +735,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       {picker && (() => { const pp = parts.find((x) => x.id === picker.id); if (!pp) return null;
         return <ColourPicker key={pp.id} partId={pp.id} partName={pp.name || fill(t('reorgPartN'), { n: pp.n })} current={pp.hex ?? pp.color} at={picker.at} onClose={() => setPicker(null)} />; })()}
       {boarding && <BoardScene sectionId={boarding.sectionId} sceneId={boarding.sceneId} onClose={() => setBoarding(null)} />}
+      {/* where she counts her Sections she can add the next: the same act as the + in the left menu */}
+      {foot && !scriptList && <button type="button" className="reorg-parts-newfoot" data-parts-new="" onMouseDown={(e) => e.preventDefault()} onClick={fresh}><span aria-hidden="true">+</span> {t('reorgPartsNew')}</button>}
       <div className="reorg-parts-live" role="status">
         {line && (
           <div className="reorg-parts-line" data-reorg-connect-line="">

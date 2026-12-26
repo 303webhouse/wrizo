@@ -321,7 +321,7 @@ function PartsDrop({ entry, beforeLeave, onClose }: { entry: JournalEntry; befor
   }, [onClose]);
   return (
     <div ref={ref} className="reorg-top-drop reorg-top-parts-drop" data-top-parts-drop>
-      <PartsList entry={entry} beforeLeave={beforeLeave} />
+      <PartsList entry={entry} beforeLeave={beforeLeave} foot />
     </div>
   );
 }
