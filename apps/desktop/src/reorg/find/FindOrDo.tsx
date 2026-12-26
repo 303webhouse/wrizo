@@ -163,6 +163,7 @@ function openHome(tool: FindTool): void {
     if (shut) { steps.push(`[data-text-fold="${shut.dataset.textFoldBody}"]`); next(); return; }
     lit.classList.add('wz-lit-once');
     // THE KEYBOARD GOES WHERE THE LIGHT GOES (NOMAD's forty pages, Dec 26): it was nowhere, so what the box had opened could be used by the mouse alone, and Esc did not bring her back. Her caret was put back in her words first (goTool), so Esc finds it there
+    window.setTimeout(() => { if (lit.isConnected) lit.scrollIntoView({ block: 'nearest' }); }, 320);   // (once the menu has come in: a row at its foot was lit where she could not see it)
     const own = tool.keys ? document.querySelector<HTMLElement>(tool.keys) : null;
     if (own) own.focus(); else (lit.matches(TAKES_KEYS) ? lit : lit.querySelector<HTMLElement>(TAKES_KEYS))?.focus({ preventScroll: true });
     window.setTimeout(() => lit.classList.remove('wz-lit-once'), 1800);
