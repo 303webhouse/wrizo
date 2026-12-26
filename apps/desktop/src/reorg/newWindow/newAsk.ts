@@ -16,6 +16,8 @@ export interface NewAsk {
 /** WHAT A BOARD TAKES (PRESETS-B; Fable, Dec 25, 7:49 am: "One window for presets, everywhere"). The Board says what it can be given and does the giving. */
 export interface BoardAsk {
   boardId: string;
+  /** what she had pressed, when the window comes back to her: the keyboard returns to it */
+  back?: string;
   /** the view that shows them (BoardNew.tsx). It comes with the Board's own code, so it is there with no network: a view fetched when first asked for would not open offline */
   View: ComponentType<{ board: BoardAsk }>;
   decks: readonly DeckDefinition[];
