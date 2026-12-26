@@ -179,7 +179,9 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- the Board's own Presets
   await openPresets(app);
-  const door = await app.evalJs("document.querySelector('.deck-wizard-dialog [data-bp-mine]')?.textContent || null");
+  // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+  //> const door = await app.evalJs("document.querySelector('.deck-wizard-dialog [data-bp-mine]')?.textContent || null");
+  const door = await app.evalJs("document.querySelector('[data-new-window][data-view=board] [data-bp-mine]')?.textContent || null");
   await press(app, '[data-bp-mine]');
   const p1 = await app.evalJs(BOX);
   const before2 = (await boardsNow(app)).map((e) => e.id);
@@ -192,17 +194,23 @@ await withHarness(async (app) => {
     /My Presets\s*2/.test(door || '') && !!p1 && p1.cards.length === 2 && p1.cards.every((c) => c[2]) && !p1.neu && p1.use === 'Make Board' && fresh2.length === 1 && landed.hash.includes(fresh2[0].id) && /Back to Kingdom/.test(landed.way || '') && home.includes('bl-board'), J({ door, p1, n: fresh2.length, landed, home }));
 
   await openPresets(app);
-  const word = await app.evalJs("document.querySelector('.deck-wizard-dialog [data-bp-save]')?.textContent.trim() || null");
+  // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+  //> const word = await app.evalJs("document.querySelector('.deck-wizard-dialog [data-bp-save]')?.textContent.trim() || null");
+  const word = await app.evalJs("document.querySelector('[data-new-window][data-view=board] [data-bp-save]')?.textContent.trim() || null");
   const had = (await live(app)).length;
   await press(app, '[data-bp-save]');
-  const box = await app.evalJs("(() => ({ kind: document.querySelector('[data-save-board-preset] [data-sap-kind]')?.textContent.trim() || null, window: !!document.querySelector('.deck-wizard-dialog') }))()");
+  // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+  //> const box = await app.evalJs("(() => ({ kind: document.querySelector('[data-save-board-preset] [data-sap-kind]')?.textContent.trim() || null, window: !!document.querySelector('.deck-wizard-dialog') }))()");
+  const box = await app.evalJs("(() => ({ kind: document.querySelector('[data-save-board-preset] [data-sap-kind]')?.textContent.trim() || null, window: !!document.querySelector('[data-new-window][data-view=board]') }))()");
   await type(app, 'From the window'); await press(app, '[data-save-preset-save]'); await sleep(600);
   const now = (await live(app)).map(([, v]) => v.name);
   ok('P2: the Board\'s Presets offers "Save as Preset"; it puts the window away, opens the save box, and the preset is saved',
     word === 'Save as Preset' && (box.kind || '').toLowerCase() === 'board' && !box.window && now.length === had + 1 && now.includes('From the window'), J({ word, box, had, now }));
 
   await openPresets(app, '0');
-  const o2 = await app.evalJs("({ window: !!document.querySelector('.deck-wizard-dialog'), mine: !!document.querySelector('[data-bp-mine]'), save: !!document.querySelector('[data-bp-save]') })");
+  // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+  //> const o2 = await app.evalJs("({ window: !!document.querySelector('.deck-wizard-dialog'), mine: !!document.querySelector('[data-bp-mine]'), save: !!document.querySelector('[data-bp-save]') })");
+  const o2 = await app.evalJs("({ window: !!document.querySelector('[data-new-window][data-view=board]'), mine: !!document.querySelector('[data-bp-mine]'), save: !!document.querySelector('[data-bp-save]') })");
   ok('O2: switch OFF - a Board\'s Presets has neither "My Presets" nor "Save as Preset"', o2.window && !o2.mine && !o2.save, J(o2));
 
   // WHAT THE OTHER VIEWS DO TODAY (a note, not a verdict): on an empty Board shown as Storyboard, press its own "From a Preset"

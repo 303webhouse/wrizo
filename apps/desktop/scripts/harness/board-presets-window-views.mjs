@@ -18,7 +18,10 @@ const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${JSON.stringify(detail).slice(0, 700)}]` : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const AT = '2026-04-01T00:00:00.000Z';
-const PANEL = '.deck-wizard-dialog';
+// SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+//> const PANEL = '.deck-wizard-dialog';
+const PANEL = '[data-new-window][data-view=board]';
+const ASK = '.deck-wizard-dialog';   // a preset's own questions
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
@@ -54,7 +57,9 @@ await withHarness(async (app) => {
   // SUCCESSOR (POLISH, Dec 25: the other views stand under More, so the view she is in is read from what is drawn, and More is opened for a view the row does not carry). As they stood:
   //> const viewNow = () => app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || null");
   //> const show = async (view) => { if ((await viewNow()) !== view) { await press(`.show-as-btn[data-view="${view}"]`, 600); } return (await viewNow()) === view; };
-  const viewNow = () => app.evalJs("document.querySelector('[data-board-projection]')?.getAttribute('data-board-projection') || (document.querySelector('.board-canvas') ? 'open' : null)");
+  // SUCCESSOR (VISUAL-B, Dec 26; L121: the Walk, the Web and the Table stand under More, and each view says what it is on the page), verbatim:
+  //> const viewNow = () => app.evalJs("document.querySelector('[data-board-projection]')?.getAttribute('data-board-projection') || (document.querySelector('.board-canvas') ? 'open' : null)");
+  const viewNow = () => app.evalJs("document.querySelector('[data-board-projection]')?.getAttribute('data-board-projection') || (document.querySelector('[data-walk]') ? 'walk' : document.querySelector('[data-web]') ? 'web' : document.querySelector('.board-canvas') ? 'open' : null)");
   const more = () => app.evalJs("(() => { document.querySelector('[data-board-more]')?.click(); return true; })()");
   const show = async (view) => { if ((await viewNow()) !== view) { if (!(await app.evalJs(`!!document.querySelector('.show-as-btn[data-view="${view}"]')`))) { await more(); await new Promise((r) => setTimeout(r, 400)); } await press(`.show-as-btn[data-view="${view}"]`, 600); } return (await viewNow()) === view; };
   // "From a Preset" in Tools: marked, then pressed like any control
@@ -70,7 +75,9 @@ await withHarness(async (app) => {
     if (found) await press('[data-pw-door]', 700);
     return found;
   };
-  const shut = async () => { if (await has(PANEL)) await press(`${PANEL} .deck-wizard-close`, 500); return !(await has(PANEL)); };
+  // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+  //> const shut = async () => { if (await has(PANEL)) await press(`${PANEL} .deck-wizard-close`, 500); return !(await has(PANEL)); };
+  const shut = async () => { if (await has(PANEL)) await press(`${PANEL} [data-new-close]`, 500); return !(await has(PANEL)); };
 
   // ---------------------------------------------------------------- every view, three themes
   for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
@@ -86,7 +93,9 @@ await withHarness(async (app) => {
       await open('pw-look', theme);
       const shown = await show(view);
       const door = await fromTools();
-      const window_ = await app.evalJs(`(() => { const p = document.querySelector(${JSON.stringify(PANEL)}); if (!p) return null; const r = p.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 20); return { w: Math.round(r.width), h: Math.round(r.height), onTop: !!hit && p.contains(hit), cards: p.querySelectorAll('[data-door]').length }; })()`);
+      // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+      //> const window_ = await app.evalJs(`(() => { const p = document.querySelector(${JSON.stringify(PANEL)}); if (!p) return null; const r = p.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 20); return { w: Math.round(r.width), h: Math.round(r.height), onTop: !!hit && p.contains(hit), cards: p.querySelectorAll('[data-door]').length }; })()`);
+      const window_ = await app.evalJs(`(() => { const p = document.querySelector(${JSON.stringify(PANEL)}); if (!p) return null; const r = p.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 20); return { w: Math.round(r.width), h: Math.round(r.height), onTop: !!hit && p.contains(hit), cards: p.querySelectorAll('[data-deck-id]').length }; })()`);
       const closed = await shut();
       ok(`W [${theme}][${view}] "From a Preset" in Tools opens the window, and it shuts`, shown && door && !!window_ && window_.onTop && window_.cards > 0 && closed, { shown, door, window: window_, closed });
     }
@@ -107,11 +116,18 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- what picking does
   const cardsOf = (id) => app.evalJs(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === '${id}'); return (e?.boxes || []).filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => ({ id: b.id, text: b.text || '', x: b.x, y: b.y })); })()`);
   const pickDeck = async () => {
-    await press(`${PANEL} [data-door="story"]`, 500);
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+    //> await press(`${PANEL} [data-door="story"]`, 500);
+    //> await press(`${PANEL} [data-deck-id="three-act"]`, 700);
+    //> for (let i = 0; i < 6 && (await has(PANEL)); i++) {
+    //> if (await has(`${PANEL} .deck-wizard-option-btn`)) await press(`${PANEL} .deck-wizard-option-btn`, 700);
+    //> else if (await has(`${PANEL} .deck-wizard-continue`)) await press(`${PANEL} .deck-wizard-continue`, 700);
+    //> else break;
+    //> }
     await press(`${PANEL} [data-deck-id="three-act"]`, 700);
-    for (let i = 0; i < 6 && (await has(PANEL)); i++) {
-      if (await has(`${PANEL} .deck-wizard-option-btn`)) await press(`${PANEL} .deck-wizard-option-btn`, 700);
-      else if (await has(`${PANEL} .deck-wizard-continue`)) await press(`${PANEL} .deck-wizard-continue`, 700);
+    for (let i = 0; i < 6 && (await has(ASK)); i++) {
+      if (await has(`${ASK} .deck-wizard-option-btn`)) await press(`${ASK} .deck-wizard-option-btn`, 700);
+      else if (await has(`${ASK} .deck-wizard-continue`)) await press(`${ASK} .deck-wizard-continue`, 700);
       else break;
     }
     await sleep(2800);   // the Board saves two seconds after a change (AUTOSAVE_MS)
@@ -128,7 +144,9 @@ await withHarness(async (app) => {
     const hers = (list) => JSON.stringify(list.filter((b) => before.some((o) => o.id === b.id)));
     const stayed = await viewNow();
     ok(`A [${view}] picking a Preset leaves her in the view with the new Cards showing, hers unchanged`,
-      !(await has(PANEL)) && stayed === view && after.length > before.length && rows1 === rows0 + (after.length - before.length) && hers(after) === JSON.stringify(before), { stayed, rows0, rows1, before: before.length, after: after.length });
+      // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+      //> !(await has(PANEL)) && stayed === view && after.length > before.length && rows1 === rows0 + (after.length - before.length) && hers(after) === JSON.stringify(before), { stayed, rows0, rows1, before: before.length, after: after.length });
+      !(await has(PANEL)) && !(await has(ASK)) && stayed === view && after.length > before.length && rows1 === rows0 + (after.length - before.length) && hers(after) === JSON.stringify(before), { stayed, rows0, rows1, before: before.length, after: after.length });
   }
 
   await open('pw-wk');
@@ -149,11 +167,17 @@ await withHarness(async (app) => {
   await fromTools();
   let vis = null;
   if (await has(PANEL)) {
-    await press(`${PANEL} [data-door="visual"]`, 500);
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions): no door to open first, verbatim:
+    //> await press(`${PANEL} [data-door="visual"]`, 500);
     // (parked, Fable, Dec 24, L116: a Map stands first in this door now, and it opens a Board of its own with its doors and no pieces; the pieces are asked of Thumbnails): await press(`${PANEL} [data-visual-id]`, 900);
     await press(`${PANEL} [data-visual-id="visual-thumbnail"]`, 900);
-    for (let i = 0; i < 4 && (await has(PANEL)); i++) {
-      if (await has(`${PANEL} .deck-wizard-option-btn`)) await press(`${PANEL} .deck-wizard-option-btn`, 700);
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+    //> for (let i = 0; i < 4 && (await has(PANEL)); i++) {
+    //> if (await has(`${PANEL} .deck-wizard-option-btn`)) await press(`${PANEL} .deck-wizard-option-btn`, 700);
+    //> else break;
+    //> }
+    for (let i = 0; i < 4 && (await has(ASK)); i++) {
+      if (await has(`${ASK} .deck-wizard-option-btn`)) await press(`${ASK} .deck-wizard-option-btn`, 700);
       else break;
     }
     await sleep(900);
