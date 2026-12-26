@@ -49,10 +49,11 @@ export default function ScriptCheck({ entryId, form, open }: { entryId: string; 
   useEffect(() => {
     if (!open || !standing) return undefined;
     let timer = 0;
-    const later = () => { window.clearTimeout(timer); timer = window.setTimeout(read, AFTER_MS); };
+    const due = () => { timer = 0; read(); }, later = () => { window.clearTimeout(timer); timer = window.setTimeout(due, AFTER_MS); };
+    const soon = () => { if (!timer) later(); };   // her words being saved do not begin the wait again
     document.addEventListener('input', later, true);
     document.addEventListener('keydown', later, true);
-    const off = subscribe(later);   // and after a rename, an undo, a line mended in another Section: whatever changed her script without a key of hers here
+    const off = subscribe(soon);   // and after a rename, an undo, a line mended in another Section: whatever changed her script without a key of hers here
     read();   // the menu opens again: the list as her script stands now
     return () => { off(); window.clearTimeout(timer); document.removeEventListener('input', later, true); document.removeEventListener('keydown', later, true); };
   }, [open, standing, read]);
