@@ -29,6 +29,8 @@ await withHarness(async (app) => {
   const shot = async (name) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
   const soft = async (expr, timeout = 12000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
   const press = async (sel, wait = 500) => {
+    // SUCCESSOR (VISUAL-B, Dec 26): the jump to a scene shuts the menu a moment later; if it has, she opens it by its handle before she presses a scene's mark
+    if (sel.includes('data-scene-board') && !(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await press('.wz-sliver-grip', 900); if (!(await ev("!!document.querySelector('.wz-sliver [data-scene-board]')"))) await press('#wz-sliver-tab-parts', 700); }
     const at = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`);
     if (!at) return false;
     await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(wait);
@@ -47,9 +49,6 @@ await withHarness(async (app) => {
   const scenesTab = async () => {
     if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
     await press('#wz-sliver-tab-parts', 600);
-    // SUCCESSOR (VISUAL-B, Dec 26): the jump to a scene shuts the menu a moment later; if it has, she opens it again
-    await sleep(900);
-    if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await press('.wz-sliver-grip', 900); await press('#wz-sliver-tab-parts', 600); }
     return soft("!!document.querySelector('.wz-sliver [data-scene]')", 8000);
   };
   const openScript = async () => {
@@ -74,19 +73,14 @@ await withHarness(async (app) => {
   const icons = await ev("[...document.querySelectorAll('.wz-sliver [data-scene-board]')].map((b) => [b.getAttribute('data-scene-board'), b.getAttribute('aria-label'), b.getAttribute('title'), !!b.querySelector('svg')])");
   ok('S1: each scene’s row has its Board This Scene icon, named for a screen reader', there && J(icons) === J([['s1', 'Board This Scene: INT. LIGHTHOUSE - NIGHT', 'Board This Scene', true], ['s2', 'Board This Scene: EXT. HARBOUR - DAWN', 'Board This Scene', true]]), icons);
 
-  // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
-  //> await press('.wz-sliver [data-scene="s1"]', 500);
   await press('.wz-sliver [data-scene="s1"]', 500);
-  for (let i = 0; i < 6; i += 1) { await app.mouseMove(16 + i * 6, 360 + i * 4); await sleep(90); } await sleep(600);   // the menu shuts on the jump to the scene, and rests faded
   await scenesTab();
   await press('.wz-sliver [data-scene-board="s1"]', 700);
   const w1 = await win();
   await shot('board-scene-window-1366');
   const want = [['a1', 'The lamp turns. Maren counts the hulls.', true], ['c1', 'MAREN: (quietly) Seven. There were eight.', false], ['a2', 'She takes the tide book.', true], ['t1', 'CUT TO:', false], ['h1', 'CLOSE ON THE KEY', true]];
   ok('S2: the window lists the scene’s lines: action and shot ticked, the speech one line with its speaker and not ticked, the transition not; nothing is written yet',
-    // DETAIL (VISUAL-B, Dec 26): what stands at the mark when no window comes, verbatim:
-    //> !!w1 && w1.heading === 'INT. LIGHTHOUSE - NIGHT' && J(w1.lines) === J(want) && w1.make === 'Make 3 Frames' && (await boards()).length === 0, w1);
-    !!w1 && w1.heading === 'INT. LIGHTHOUSE - NIGHT' && J(w1.lines) === J(want) && w1.make === 'Make 3 Frames' && (await boards()).length === 0, w1 ?? await ev("(() => { const e = document.querySelector('.wz-sliver [data-scene-board=\\'s1\\']'); if (!e) return { mark: null }; const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { mark: [r.left, r.top, r.width, r.height].map(Math.round), met: h ? (h.getAttribute('class') || h.tagName) : null, open: document.querySelector('.wz-sliver')?.getAttribute('data-open') }; })()"));
+    !!w1 && w1.heading === 'INT. LIGHTHOUSE - NIGHT' && J(w1.lines) === J(want) && w1.make === 'Make 3 Frames' && (await boards()).length === 0, w1);
 
   await press('[data-bs-line="c1"]', 300);   // a speech she does want
   await press('[data-bs-make]', 900);
