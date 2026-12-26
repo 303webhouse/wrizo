@@ -4,6 +4,8 @@
 //   O1  a picture Card opens on its picture, large, with a place to write under it, then Kind and Write This; her words stay with the Card
 //   W1  Write This on a picture Card: her Page, with that Board beside it (wide enough to see, 300 px or more) and the Card lit; what she writes is kept
 //   W2  Write This on a Card of words is as it was: no Board beside
+//   W3  the Board beside is not brought back by a reload, once she has shut it
+//   K1  in Nomad the chosen picture Card stands in four corners, on the Board and beside, with no line at its foot (Fable, 10:28)
 //   C0  every step was reached
 // A stand-in account and file store (copied from drop-pictures-dec4.mjs): pictures need one. Run from apps/desktop: node scripts/harness/picture-cards-dec26.mjs (dist-web built; a box turn, or Actions)
 import http from 'node:http';
@@ -18,7 +20,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist-web');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0, count = 0;
-const NAMES = ['N1', 'R1', 'R2', 'O1', 'W1', 'W2', 'C0'];
+const NAMES = ['N1', 'R1', 'R2', 'O1', 'K1', 'W1', 'W3', 'W2', 'C0'];
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${JSON.stringify(got).slice(0, 700)}`}`); };
 
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
@@ -114,6 +116,10 @@ try {
 
     // Write This on a picture Card
     const card = kept.boxes.find((b) => b.file && b.text === 'The quay at night.');
+    const dress = (q) => js(`(() => { const e = ${q}; if (!e) return null; const b = getComputedStyle(e, '::before'), a = getComputedStyle(e, '::after'); return { chosen: e.dataset.selected, corners: (b.backgroundImage.match(/linear-gradient/g) || []).length, foot: a.content !== 'none' && a.backgroundImage !== 'none' }; })()`);
+    await js(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')?.scrollIntoView({ block: 'center' }); null`); await sleep(500);
+    await tap(await spot(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')`)); if (await js("!!document.querySelector('.board-popup')")) { await app.key('Escape'); await sleep(900); }
+    const onBoard = await dress(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')`);
     await js(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')?.scrollIntoView({ block: 'center' }); null`); await sleep(600);
     await tap(await spot(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')`), 2);
     await until("document.querySelector('.board-popup [data-card-write]')", 'Write This'); await sleep(500);
@@ -122,7 +128,15 @@ try {
     await app.typeKeys('Page one. She waits with the lantern.'); await sleep(2500);
     const beside = await js(`(() => { const a = document.querySelector('[data-split-asset="${kept.id}"]'); const lit = a?.querySelector('[data-split-box="${card?.id}"][data-selected="true"]'); const r = lit?.getBoundingClientRect(); return { open: !!a, wide: a ? Math.round(a.getBoundingClientRect().width) : 0, lit: !!lit, seen: !!r && r.top < window.innerHeight - 20 && r.bottom > 20, picture: !!lit?.querySelector('img') }; })()`);
     const wrote = await js("(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').some((e) => e.pageType !== 'board' && !e.deletedAt && (e.text || '').includes('She waits with the lantern.')); })()");
+    const beside2 = await dress(`document.querySelector('[data-split-asset] [data-split-box="${card?.id}"]')`);
+    ok('K1: in Nomad the chosen picture Card stands in four corners, on the Board and beside, with no line at its foot', LOOK !== 'nomad' || (!!onBoard && onBoard.chosen === 'true' && onBoard.corners === 8 && !onBoard.foot && !!beside2 && beside2.corners === 8 && !beside2.foot), { onBoard, beside2 });
     ok('W1: Write This on a picture Card gives her Page with that Board beside it and the Card lit, and her words are kept', beside.open && beside.wide >= 300 && beside.lit && beside.seen && beside.picture && wrote, { beside, wrote });
+
+    // she shuts it, and reloads: it stays shut
+    await js("document.querySelector('[data-split-asset] [data-split-close]')?.click(); null"); await sleep(900);
+    const shut = await js("!document.querySelector('[data-split-asset]')"); await app.cdp('Page.reload', {}); await sleep(3500);
+    const back = await js("({ page: !!location.hash.match(/#\\/page\\//) && !document.querySelector('.board-canvas-wrap'), split: !!document.querySelector('[data-split-asset]') })");
+    ok('W3: the Board beside is not brought back by a reload, once she has shut it', shut && back.page && !back.split, { shut, back });
 
     // Write This on a Card of words
     await js(`location.hash = '#/page/${kept.id}'; null`);
