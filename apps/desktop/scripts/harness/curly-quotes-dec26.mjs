@@ -55,8 +55,10 @@ await withHarness(async (app) => {
   const card = await ev("document.querySelector('.board-popup-editor')?.textContent ?? ''");
   ok('CQL3: a Card\'s own box does as the Page does', up && card.includes('She’s “here”.'), { up, card });
 
-  await fresh();
-  await ev("document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')?.click(); null"); await until("!!document.querySelector('[data-curly-quotes]')", 'the switch', 9000);
+  await fresh(); await seed('set', 'A line.'); await open('set');
+  { const p = await ev("(() => { const e = document.querySelector('.wz-reorg-rail [data-category=\"settings\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+    if (p) { await app.mouseMove(p.x - 4, p.y - 4); await app.mouseMove(p.x, p.y); await sleep(500); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); } }
+  await until("!!document.querySelector('[data-curly-quotes]')", 'the switch', 9000);
   const was = await ev("document.querySelector('[data-curly-quotes]')?.getAttribute('aria-checked') ?? null");
   await ev("document.querySelector('[data-curly-quotes]')?.click(); null"); await sleep(400);
   await app.reload(); await until("typeof window.wrizoCreateJournalPage === 'function'", 'again');

@@ -52,6 +52,11 @@ export function curlTyped(text: string, at: number): string | null {
     if (c === "'" && text.slice(Math.max(0, at - 2), at).toLowerCase() === '‘n' && !WORDLIKE.test(seenBefore(text, at - 2))) out = put(out, at - 2, '’');
     return out;
   }
+  // an address is known only at its @: what curled in the word she is typing goes straight again
+  if (c === '@') {
+    const from = at - /\S*$/.exec(text.slice(0, at))![0].length, was = text.slice(from, at), now = unCurl(was);
+    return now === was ? null : text.slice(0, from) + now + text.slice(at);
+  }
   // a digit straight after an opening single mark: the years ('90s)
   if (/\p{N}/u.test(c)) return text[at - 1] === '‘' ? put(text, at - 1, '’') : null;
   // the end of a word: 'em, 'tis, 'twas, 'til, 'cause, 'n
