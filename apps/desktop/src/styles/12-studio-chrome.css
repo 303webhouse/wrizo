@@ -312,3 +312,11 @@
    has a genuinely definite containing block to resolve against. */
 .mode-row[data-framed='true']{ grid-template-columns:minmax(0,1fr); justify-content:center; min-width:0; max-width:100%; }
 
+/* under 920 the gear stands over the end of the format bar: the bar ends before it, and on the narrowest windows gives up its own name to fit ("⋯ more" was under the gear) */
+@media (max-width:920px){
+  .mode-stage .mode-row[data-framed='false'] .mode-bar{ flex-wrap:wrap; padding-right:48px; }
+  .mode-stage:has(.mode-sound) .mode-row[data-framed='false'] .mode-bar{ padding-right:88px; }
+}
+@media (max-width:560px){
+  .mode-stage .mode-row[data-framed='false'] .mode-bar .mode-tlabel{ display:none; }
+}

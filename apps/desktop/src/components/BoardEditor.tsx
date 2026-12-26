@@ -27,7 +27,7 @@ import { SURVEY_DRAG_TYPE } from './CascadeSurvey';
 import { useBoardMode, lastShownBeforeWalk } from '../store/boardMode';
 import { StoryboardProjection, OutlineProjection } from './BoardProjection';
 import { withLanes } from '../store/boardStructure';
-import { BeginningsRow, type BeginningDoor } from './BeginningsRow';
+import { BeginningsRow, BEGINNING_GLYPH, type BeginningDoor } from './BeginningsRow';
 import { useUnborn } from './UnbornSurface';
 import { unbornHref, decodeDeckAnswers, birth, mintUnbornId, readDescriptor } from '../store/unbornPage';
 import { sceneOfCard } from '../store/sceneBoard';
@@ -2653,6 +2653,12 @@ export function BoardEditor({ id }: { id: string }) {
         <div className="sprint-actions" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {/* PARKED, NOT DELETED (Dec 23: it is the views' own door now, above): !isSystemBoard && !pairedPageId && <button type="button" className="btn-quiet board-pair" onClick={pairWithNewPage}>{t('boardPairWithPage')}</button> */}
           {canUndo && <button type="button" className="btn-quiet" onClick={undo}>Undo</button>}
+          {/* a narrow Board has no Tools: its New Card left with the empty Board's doors once the first Card stood, so it stands here from then on */}
+          {!isSystemBoard && boardMode === 'open' && sorted.length > 0 && (
+            <button type="button" className="btn-quiet wz-narrow-newcard" data-narrow-new-card="" aria-label={t('beginNewCard')} title={t('beginNewCard')} onClick={onAddCard}>
+              <span className="wz-beginning-glyph" aria-hidden="true">{BEGINNING_GLYPH.newCard}</span>
+            </button>
+          )}
           {/* CD4 S1 — "Done" removed; PAGE → (boardModeBar) is the Board's only exit now. */}
         </div>
       </div>

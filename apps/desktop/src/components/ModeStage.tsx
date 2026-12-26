@@ -283,6 +283,20 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
   const penTheme = useTheme();
   const { page: penPageTone } = usePageTone();   // the page in force (Arbor's day room: always light - Nick, Nov 18)
   const [gearOpen, setGearOpen] = useState(false);
+  // under 1100 the settings stood over her words until the gear was pressed again: Escape shuts them now, and so does a press anywhere else
+  const gearRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!gearOpen) return;
+    const press = (e: Event) => { if (!gearRef.current?.contains(e.target as Node)) setGearOpen(false); };
+    const keys = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault(); e.stopPropagation(); setGearOpen(false);
+      gearRef.current?.querySelector<HTMLElement>('.mode-gear')?.focus();
+    };
+    document.addEventListener('pointerdown', press, true);
+    window.addEventListener('keydown', keys, true);
+    return () => { document.removeEventListener('pointerdown', press, true); window.removeEventListener('keydown', keys, true); };
+  }, [gearOpen]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [, tick] = useReducer((n: number) => n + 1, 0);
 
@@ -495,7 +509,7 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
           block for sound before now. */}
       {!framed && (
       <FirstRunVeil active={!!firstRunGateActive}>
-        <div className="mode-gear-wrap mode-dissolve">
+        <div className="mode-gear-wrap mode-dissolve" ref={gearRef}>
           {onToggleSound && (
             <button
               type="button"
