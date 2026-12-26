@@ -7,6 +7,7 @@ import { withCardText } from '../../store/textMarks';
 import { tickedLine, toggleTick, untick, type Ticked } from '../../store/tickLines';
 import { homeViewOf, kindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
 import { useBoardKinds } from '../boardKinds/useBoardKinds';
+import { faceKind } from '../CardFields';
 import { cardTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
 import { greyToShow, promptToShow } from '../../store/guided';
 import { registerFlush } from '../../store/flushRegistry';
@@ -585,7 +586,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
                   {look.shape && <CardLines shape={look.shape} w={box.w * W} h={box.h * W} />}
                   {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={W} />
                     : box.kind === 'page-pin' ? <BoardPinBox box={box} />
-                    : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
+                    : <BoardTextBox boxId={box.id} named={!!box.cardKind && !!faceKind(liveBoxes(cur.boxes ?? []), box)} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
                         typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)}
                         onTick={editable && !box.sourceEntryId ? (line) => tickCard(box.id, line) : undefined} onTag={openTag} />}
                   {editable && selected === box.id && box.kind === 'text' && !box.groupId && !(fresh && fresh.id === box.id) && <div className="wz-split-handle" data-split-resize="" aria-hidden="true" />}

@@ -1978,6 +1978,7 @@ export function BoardEditor({ id }: { id: string }) {
                 <BoardTextBox
                   boxId={box.id}
                   initialText={box.text ?? ''}
+                  named={!!box.cardKind && !!faceKind(boxes, box)}
                   textMarks={box.textMarks}
                   file={box.file}
                   measureRef={measureRef}
