@@ -136,6 +136,7 @@ const Kind = ({ of }: { of: NamedKind }) => (
 const Marked = ({ text, at, len }: { text: string; at: number; len: number }) => (at < 0 ? <>{text}</> : <>{text.slice(0, at)}<b>{text.slice(at, at + len)}</b>{text.slice(at + len)}</>);
 
 /** Press the way to a tool's home, then light it once. */
+const TAKES_KEYS = 'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea, [tabindex]';
 function openHome(tool: FindTool): void {
   const way = tool.elsewhere && tool.press && !document.querySelector(tool.press[0]) ? tool.elsewhere : tool;
   const steps = [...(way.press ?? [])];
@@ -161,6 +162,8 @@ function openHome(tool: FindTool): void {
     const shut = lit.closest<HTMLElement>('[data-text-fold-body][hidden]');   // inside a shut fold: the fold opens first
     if (shut) { steps.push(`[data-text-fold="${shut.dataset.textFoldBody}"]`); next(); return; }
     lit.classList.add('wz-lit-once');
+    // THE KEYBOARD GOES WHERE THE LIGHT GOES (NOMAD's forty pages, Dec 26): it was nowhere, so what the box had opened could be used by the mouse alone, and Esc did not bring her back. Her caret was put back in her words first (goTool), so Esc finds it there
+    (lit.matches(TAKES_KEYS) ? lit : lit.querySelector<HTMLElement>(TAKES_KEYS))?.focus({ preventScroll: true });
     window.setTimeout(() => lit.classList.remove('wz-lit-once'), 1800);
   };
   window.setTimeout(next, 60);
@@ -259,7 +262,7 @@ export function FindOrDo() {
   const goTool = (x: FindTool): void => {
     if (x.go === 'replace' || x.go === 'find') { if (!here) return; if (workshopStands(here)) makeRoom(here); thenSearch(here, x.go === 'replace'); return; }
     if (here && inMenus(x)) makeRoom(here);
-    closeFind(x.go !== 'export' && x.go !== 'shortcuts');
+    closeFind(x.go ? x.go !== 'export' && x.go !== 'shortcuts' : !here);   // (a tool of a menu: her caret is back in her words before the menu has the keyboard)
     if (x.go === 'export') { if (here) openExportWindow(here); return; }
     if (x.go === 'tags') { openSearch('bar'); showTags(); return; }
     if (x.go === 'notes') { navigate('/journal'); return; }
