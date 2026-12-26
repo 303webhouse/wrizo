@@ -103,6 +103,15 @@ function writeLooseType(e: JournalEntry, patch: DocSettingsPatch): boolean {
   return true;
 }
 
+/** A loose page's style guide is a key in its own pageSettings. */
+function writeLooseStyle(e: JournalEntry, next: StyleGuide | undefined): boolean {
+  if (e.pageSettings?.styleGuide === next) return false;
+  const base = { ...PAGE_SETTINGS_FALLBACK, ...e.pageSettings } as Record<string, unknown>;   // what the Page shows, never her saved Default
+  if (next === undefined) delete base.styleGuide; else base.styleGuide = next;
+  saveJournalEntry({ ...e, pageSettings: base as unknown as JournalEntry['pageSettings'] });
+  return true;
+}
+
 /** Her place in the walk for the Doc this page belongs to (a loose page's own), or null. */
 export function walkPlaceOf(entryId: string): string | null {
   const e = getJournalEntry(entryId);
@@ -110,6 +119,18 @@ export function walkPlaceOf(entryId: string): string | null {
   const set = madeDocOf(e);
   const v: unknown = set ? set.docSettings?.walk : e.pageSettings?.walk;
   return isWalkPlace(v) ? v.stepId : null;
+}
+
+/** A loose page has just become a Doc (reorg/parts.ts ensureDoc): a style guide chosen on it is the Doc's now, so the Sections added to it (the Sources list among them) are under it too. */
+export function carryStyleGuide(entryId: string): void {
+  const own = peekJournalEntry(entryId)?.pageSettings?.styleGuide;
+  if (isStyleGuide(own)) setDocSetting(entryId, { styleGuide: own });
+}
+
+/** None is None for every Section of a Doc: a Section's own older key (chosen while it was a loose page) goes with the Doc's. */
+export function dropOwnStyleGuide(entryId: string): void {
+  const e = getJournalEntry(entryId);
+  if (e) writeLooseStyle(e, undefined);
 }
 
 /** Write the Doc's settings for the Doc this Part belongs to. Returns whether anything was written: a refused value (nothing written), a Part with no such Doc, or the same value again, is false. */
@@ -139,13 +160,7 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
     // a loose page keeps its walk place in its own pageSettings, as its style guide is kept
     if ('walk' in patch) return writeLooseWalk(e, patch.walk ?? null);
     if (!('styleGuide' in patch)) return false;
-    const cur = e.pageSettings?.styleGuide;
-    const next = isClear(patch.styleGuide) ? undefined : (patch.styleGuide as StyleGuide);
-    if (cur === next || (cur === undefined && next === undefined)) return false;
-    const base = { ...PAGE_SETTINGS_FALLBACK, ...e.pageSettings } as Record<string, unknown>;   // what the Page shows, never her saved Default
-    if (next === undefined) delete base.styleGuide; else base.styleGuide = next;
-    saveJournalEntry({ ...e, pageSettings: base as unknown as JournalEntry['pageSettings'] });
-    return true;
+    return writeLooseStyle(e, isClear(patch.styleGuide) ? undefined : (patch.styleGuide as StyleGuide));
   }
   const cur = (set.docSettings ?? {}) as Record<string, unknown>;
   const next: Record<string, unknown> = { ...cur };

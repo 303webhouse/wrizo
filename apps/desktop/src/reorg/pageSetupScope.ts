@@ -11,7 +11,7 @@
 // when she lets go (`writePageRest`), and the Section she is on is saved last so it stays the newest Section (the resume pointer and a Doc row's way in read the newest).
 // A screenplay or a Board among the Sections is not dressed by a Page-wide write (a screenplay has its own fixed page); the Section she is on is always written.
 import type { JournalEntry, PageSettings } from '../types';
-import { getJournalEntry, peekJournalEntry, peekProject, saveJournalEntry } from '../store/persistence';
+import { getJournalEntry, isAutoSet, peekJournalEntry, peekProject, saveJournalEntry } from '../store/persistence';
 import { wholePageSettings } from '../store/wholePageSettings';
 import { isOwn, markGone, markOwn } from '../store/ownKeys';
 import { partIdsOfDoc } from './parts';
@@ -25,7 +25,7 @@ export type SetupPatch = Partial<Pick<PageSettings, SetupKey>>;
 export function sectionIdsOf(entryId: string): string[] {
   const e = peekJournalEntry(entryId);
   const set = e?.projectId ? peekProject(e.projectId) : null;
-  if (!e || !set) return [entryId];
+  if (!e || !set || isAutoSet(set)) return [entryId];   // a Drawer's own set holds loose pages: each is its own one Section
   const ids = partIdsOfDoc(set.id);
   return ids.includes(entryId) ? ids : [entryId];
 }
