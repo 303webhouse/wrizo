@@ -307,7 +307,11 @@ export async function walk(look, w, h, guide) {
     // ---- the Title Page ----
     await tabTo('parts');
     await tap('[data-doc-menu-item="special"]', { wait: 1000 });
-    if (await tap('[data-special-pick="title"]', { wait: 2500 })) await see('title-page');
+    await tap('[data-special-pick="title"]', { wait: 2500 });
+    // she opens it from the list, as a writer would
+    const tid = await ev("[...document.querySelectorAll('[data-part-row]')].find((e) => /Title Page/.test(e.textContent))?.getAttribute('data-part-row') || ''");
+    if (tid) await tap(`[data-part-row="${tid}"]`, { wait: 2500 });
+    await see('title-page');
     for (const [field, value] of [['contact', 'Sam Rivers'], ['title', 'Keeping the Light'], ['author', 'Sam Rivers']]) {
       if (await tap(`[data-lens="title"] [data-field="${field}"]`, { quiet: true, wait: 250 })) await type(value, 200);
       else { console.log(`MISS title field ${field}`); misses.push(`title field ${field}`); }
