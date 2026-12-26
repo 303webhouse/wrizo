@@ -121,3 +121,5 @@
 :root[data-arbor2][data-theme='plateau'] .reorg-top .show-as .show-as-btn:not([aria-pressed='true']), :root[data-arbor2][data-theme='plateau'] .reorg-top .show-as .show-as-btn:not([aria-pressed='true']):is(:hover, :focus-visible){ color:var(--text-hi); }
 :root[data-arbor2][data-theme='plateau'] .reorg-top .show-as .show-as-btn:not([aria-pressed='true']):is(:hover, :focus-visible) .show-as-word{ text-decoration:underline; text-underline-offset:3px; }
 /* THE STAGE STRIP'S CLOTHS (a hanging tab for the current mode) are gone: Arbor's wood gives the modes no box and one brass mark (35-arbor-wood.css; Nick, Nov 30). */
+/* a list that is open is read whole: Arbor rests the top row at 60% when the pointer is elsewhere, and a Board's right-click opens its Connect list with the pointer out on the Board (Dec 25) */
+:root[data-arbor2][data-theme='plateau'] .chrome-top.sprint-nav > .reorg-top:has(.reorg-top-drop){ opacity:1 !important; }

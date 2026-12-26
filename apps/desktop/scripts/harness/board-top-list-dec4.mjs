@@ -49,7 +49,7 @@ await withHarness(async (app) => {
       //> if (now.front !== front) { await press('.wz-sliver-grip'); await sleep(500); }
       //> if ((await ev(OPEN)).back !== back) { await press('.wz-tutor-grip'); await sleep(500); }
       const onBoard = await ev("!!document.querySelector('[data-board-edge]')");
-      if (now.front !== front) { if (!onBoard) await press('.wz-sliver-grip'); else if (front) { await press('[data-board-edge="draw"]'); await sleep(300); await press('[data-board-edge="draw"]');   /* the menu stays, the pen goes down: the right-click is hers again */ } else await ev("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(500); }
+      if (now.front !== front) { if (!onBoard) await press('.wz-sliver-grip'); else if (front) { await press('[data-board-edge="draw"]');   /* never asked of a Board: see the list of asks below */ } else await ev("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(500); }
       if ((await ev(OPEN)).back !== back) { await press(onBoard ? '[data-board-edge="bring"]' : '.wz-tutor-grip'); await sleep(500); }
     }
     return ev(OPEN);
@@ -97,7 +97,9 @@ await withHarness(async (app) => {
           return press('[data-x-connect]');
         };
         const found = [];
-        for (const [front, back] of [[false, false], [true, false], [false, true], [true, true]]) {
+        // SUPERSEDED (Dec 25, piece H: a Board's Front menu is the pen's alone, with no tab to move to, and putting the pen down shuts it; so a Board's right-click is hers only with the Front menu shut), verbatim:
+        //> for (const [front, back] of [[false, false], [true, false], [false, true], [true, true]]) {
+        for (const [front, back] of [[false, false], [true, false], [false, true], [true, true]].filter(([f]) => kind !== 'Board' || !f)) {
           const menus = await set(front, back);
           // SUPERSEDED (Dec 25, piece H: a Board has no handles and no Connect button in its top row; Draw and Bring In open its menus, and its right-click opens the list), verbatim:
           //> const opened = await press(door) && await soft(`!!document.querySelector('${list}')`, 4000);
