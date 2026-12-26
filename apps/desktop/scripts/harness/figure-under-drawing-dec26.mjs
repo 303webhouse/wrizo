@@ -56,12 +56,13 @@ await withHarness(async (app) => {
     await ev(`window.wrizoPatchEntry(${J(id)}, { strokes: [{ points: ${J(pts)} }] }); window.wrizoFlushNow(); null`);
     await ev(`location.hash = '#/page/${id}'; null`);
     await until(`!!document.querySelector('${ED} .wz-row')`, 'the page again'); await sleep(1800);
-    await menuAt(app, 'left', 'figures'); await until("!!document.querySelector('[data-figure-make=table]')", 'the makes', 9000);
   };
+  const figures = async () => { await app.mouseMove(140, 420); await sleep(500); await menuAt(app, 'left', 'figures'); await until("!!document.querySelector('[data-figure-make=table]')", 'the makes', 9000); };
   const make = {
-    table: () => press('[data-figure-make="table"]', 1800),
-    chart: async () => { await press('[data-figure-make="chart"]', 1500); await press('[data-chart-row="0"] [data-chart-name]', 300); await app.typeKeys('First'); await app.key('Tab'); await app.typeKeys('41'); await sleep(1500); },
+    table: async () => { await figures(); await press('[data-figure-make="table"]', 1800); },
+    chart: async () => { await figures(); await press('[data-figure-make="chart"]', 1500); await press('[data-chart-row="0"] [data-chart-name]', 300); await app.typeKeys('First'); await app.key('Tab'); await app.typeKeys('41'); await sleep(1500); },
     picture: async () => {
+      await figures();
       const k = await ev(`(() => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#2C6E8F'; g.fillRect(0, 0, 320, 200); return c.toDataURL('image/png').split(',')[1]; })()`);
       const file = path.join(DIR, 'p.png'); fs.writeFileSync(file, Buffer.from(k, 'base64'));
       await setFiles('[data-figure-file]', [file]);
