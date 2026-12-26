@@ -18,7 +18,7 @@ const TOD_LIST = ['DAY', 'NIGHT', 'MORNING', 'AFTERNOON', 'EVENING', 'CONTINUOUS
 const EXTENSIONS = ['V.O.', 'O.S.', "CONT'D", 'O.C.'];
 const TRANSITIONS_LIST = ['CUT TO:', 'DISSOLVE TO:', 'SMASH CUT TO:', 'MATCH CUT TO:', 'FADE OUT.', 'FADE IN:'];
 
-function uniqueUpper(values: string[]): string[] {
+export function uniqueUpper(values: string[]): string[] {
   return [...new Set(values.map(v => v.trim().toUpperCase()).filter(Boolean))];
 }
 
@@ -72,8 +72,8 @@ function characterAutocomplete(text: string, elements: ScriptEl[], others?: () =
   }
   const query = text.trim().toUpperCase();
   if (query.length < 2) return null; // two-letter threshold
-  // every line but the one she is on; after them who else could speak, each once (store/scriptWho.ts), asked for at the second letter only
-  const known = [...new Set([...knownCharacters(elements), ...uniqueUpper((others?.() ?? []).map((n) => n.split('(')[0]!))])];
+  // every line but the one she is on; after them who else could speak (store/scriptWhoStore.ts: in capitals, each once), asked for at the second letter only
+  const known = [...new Set([...knownCharacters(elements), ...(others?.() ?? []).filter((n) => n.startsWith(query))])];
   const longer = known.filter(n => n.startsWith(query) && n !== query);
   // SAM, where she has SAM and SAMANTHA: her own name leads, so Enter never hands her speech to the longer one
   return longer.length ? { kind: 'character', options: known.includes(query) ? [query, ...longer] : longer, query } : null;
