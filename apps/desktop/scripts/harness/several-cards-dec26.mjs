@@ -166,11 +166,11 @@ try {
       const n = shelved.length, step = later.map((q) => { const w = first.find((z) => z.id === q.id); return [q.l - w.l, q.t - w.t]; });
       ok(`${tag} H11 on the Shelf a plain drag draws the box, Ctrl + A takes all, and a drag on one moves them all`, n >= 4 && swept.ring.length > 0 && swept.line === `${n} Cards` && let1.line === '' && allOfThem.line === `${n} Cards` && allOfThem.painted === 0 && shelfHeld.line === `${n} Cards` && step.every(([x, y]) => Math.abs(x - step[0][0]) <= 1 && Math.abs(y - step[0][1]) <= 1) && step[0][1] > 40, { n, swept, let1, allOfThem, step });
 
-      // H12 the Trash
-      await open('sc-b'); await three(); await key('Delete', { wait: 700 });
+      // H12 the Trash, with nothing in it from the checks above
+      await seed(); await open('sc-b'); await three(); await key('Delete', { wait: 700 });
       const goPress = async () => press(await ev("(() => { const b = document.querySelector('.wz-delete-go'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()"), { wait: 900 });
       await goPress();
-      const trash = async () => { await ev("document.querySelector('[data-category=\"trash\"]')?.click(); null"); await sleep(1800); };
+      const trash = async () => { await ev("location.hash = '#/trash'; null"); await app.waitFor("document.querySelectorAll('.board-canvas .board-box').length === 3", { label: 'the Trash', timeout: 25000 }).catch(() => {}); await sleep(1500); };
       await trash(); await key('a', { ctrl: true, wait: 500 }); const binned = await held();
       const onFirst = async () => { const q = (await boxes())[0]; return { x: Math.round((q.l + q.r) / 2), y: Math.round((q.t + q.b) / 2) }; };
       await press(await onFirst(), { button: 'right', wait: 600 }); const binList = await listed(); await press(await item('/^Restore$/'), { wait: 1200 }); const restored = (await stored()).map((b) => b.id).sort().join('');
