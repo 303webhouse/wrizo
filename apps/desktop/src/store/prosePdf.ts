@@ -186,8 +186,8 @@ const pageLines = (g: Geo): number => Math.floor((g.top - g.foot) / g.pitch) + 1
 /** A picture takes whole lines, and its foot never stands under the last of them (at wider spacing, 6 points over is not enough). */
 const imageLines = (h: number, g: Geo): number => Math.max(Math.ceil((h + 6) / g.pitch), Math.ceil((h - 9) / g.pitch) + 1);
 const tableLines = (t: Table): Line[] => [...t.above, ...t.head, ...t.rows.flat(), ...t.below];
-const keepOf = (t: Table, g: Geo): number => {
-  const all = t.above.length + t.head.length + t.rows.reduce((a, r) => a + r.length, 0) + t.below.length + (t.image ? imageLines(t.image.h, g) : 0);
+const keepOf = (t: Table, g: Geo, byHeight = false): number => {
+  const all = t.above.length + t.head.length + t.rows.reduce((a, r) => a + r.length, 0) + t.below.length + (t.image ? (byHeight ? (t.image.h + 3) / g.pitch : imageLines(t.image.h, g)) : 0);
   return all <= pageLines(g) ? all : t.above.length + t.head.length + (t.rows[0]?.length ?? 0);
 };
 
@@ -303,7 +303,7 @@ const lookOf = (segs?: Seg[]): { font?: string; dress?: true } => ({ ...(segs?.[
 const noteRoom = (n: number): number => (n > 0 ? NOTE_RULE + n * NOTE_LEAD : 0);
 
 // how blocks are set: the room between paragraphs, and whether a heading is bold (a manuscript has neither)
-const PLAIN: { gap: number; bold: boolean; noteIndent?: number; /** (Chicago: a blank line between footnotes) */ noteApart?: boolean; /** her face picked for the whole file: the head, the foot and the number are set in it */ face?: string; /** the file's own single line against its size (Times) */ tall?: number; /** what a Courier line of hers stands at against it */ mono?: number } = { gap: GAP, bold: true };
+const PLAIN: { gap: number; bold: boolean; noteIndent?: number; /** (Chicago: a blank line between footnotes) */ noteApart?: boolean; /** her face picked for the whole file: the head, the foot and the number are set in it */ face?: string; /** the file's own single line against its size (Times) */ tall?: number; /** what a Courier line of hers stands at against it */ mono?: number; /** (a style guide's paper: Word's widow and orphan control, as the plain face has it) */ widows?: boolean } = { gap: GAP, bold: true };
 
 /** The blocks set on pages. A blank 12 pt stands between paragraphs (none between the rows of one list), a heading never ends a page, and a Section whose setup differs from the one before starts a new page. */
 function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], starts?: Map<string, number>, how = PLAIN): Page[] {
@@ -341,6 +341,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
   };
   let before: Set | null = null;
   const gaps: Array<{ p: Page; y: number; from: number; to: number }> = [];   // where her breaks as room alone stand
+  const widows = sized || !!how.widows;   // Word's widow and orphan control: the plain face's and a style guide's paper alike (the Word file says nothing, so it is on)
   for (let i = 0; i < sets.length; i += 1) {
     // (a page's last line needs its own single line above the foot; the multiple's extra may hang, as in Word and the count under her Page)
     const lowOf = (k_: number): number => (sized ? Math.max(0, 13.8 * k_ - 9) : 0);
@@ -364,12 +365,12 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       // (headings one under another go on together, as Word keeps them: what stands under the last is looked at for the first)
       let to = i + 1, more = 0;
-      if (sized && lead !== 'self') for (; sets[to]?.heading && sets[to + 1]; to += 1) more += sets[to]!.lines.length * geos[at]!.pitch * pitchOf(blocks[to]!, how.tall ?? 1, how.mono) + how.gap;
+      if (widows && lead !== 'self') for (; sets[to]?.heading && sets[to + 1]; to += 1) more += sets[to]!.lines.length * geos[at]!.pitch * pitchOf(blocks[to]!, how.tall ?? 1, how.mono) + how.gap;
       const after = lead === 'self' ? undefined : sets[to];
       // (as Word's file: two lines of what follows go with it, all of it where it has no more than three)
-      const keep = after?.table ? keepOf(after.table, geo) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : sized && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
-      const theirs = sized && after ? pitchOf(blocks[to]!, how.tall ?? 1, how.mono) : k, under = sized && after ? { ...geo, low: lowOf(theirs) } : geo;
-      const held = after?.table || after?.face || after?.cap || (sized && after) ? Math.max(0, keep - 1) * (sized ? geos[at]!.pitch * theirs : geo.pitch) : 0;
+      const keep = after?.table ? keepOf(after.table, geo, widows) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : widows && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
+      const theirs = widows && after ? pitchOf(blocks[to]!, how.tall ?? 1, how.mono) : k, under = widows && after ? { ...geo, low: lowOf(theirs) } : geo;
+      const held = after?.table || after?.face || after?.cap || (widows && after) ? Math.max(0, keep - 1) * (sized ? geos[at]!.pitch * theirs : geo.pitch) : 0;
       const next = () => (after ? y - s.lines.length * step - how.gap - more - held : y - (s.lines.length - 1) * step);
       const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.face?.words ?? after?.lines ?? []).slice(0, keep)];
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
@@ -426,9 +427,10 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       if (pages.length === sheet) y = top - rows * geo.pitch;
     } else if (t) {
       // F2: a figure that doesn't fit at the foot of a page moves whole to the next; one longer than a page breaks between rows and says its column names again
-      const keep = keepOf(t, geo);
+      const keep = keepOf(t, geo, widows);
       const used = () => !!(page().runs.length || page().images || page().notes.length);   // something stands on this page
-      while (y - (keep - 1) * geo.pitch < floor(geo, count(bringing(tableLines(t).slice(0, keep), geo))) && used()) turn();
+      // (where the file is set as Word sets it, a picture stands in its height and the letters' room under it, not in whole lines of hers: the count under her Page ends the page by the same measure)
+      while ((y - (keep - 1) * geo.pitch < floor(geo, count(bringing(tableLines(t).slice(0, keep), geo))) || (widows && !!t.image && y + 9 - t.image.h - 3 < geo.foot)) && used()) turn();
       const rule = (at_: number) => page().rules.push({ x1: s.left, x2: s.left + t.width, y: at_ });
       const flow = (l: Line) => put(l, 1);
       const opens = !(page().runs.length || page().images);   // the figure is the first thing on its page
@@ -440,14 +442,14 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
         const free = Math.floor((y - floor(geo)) / geo.pitch), most = Math.min((free + 1) * geo.pitch - 6, free * geo.pitch + 9) - 0.01;
         if (opens && image.h > most && most >= image.h / 2) image = { ...image, w: (image.w * most) / image.h, h: most };
         const lines = imageLines(image.h, geo);
-        while (y - (lines - 1) * geo.pitch < floor(geo) && used()) turn();
+        while (!widows && y - (lines - 1) * geo.pitch < floor(geo) && used()) turn();
         // a figure with no line of her own (her Map) still says where its Section starts, for her Contents
         const starting = blocks[i].section;
         if (starts && starting && !starts.has(starting)) starts.set(starting, pages.length);
         begins(starting);
         const { center, ...drawn } = image;
         (page().images ??= []).push({ x: s.left + (center ? (s.room - drawn.w) / 2 : 0), y: y + 9 - drawn.h, ...drawn });
-        y -= lines * geo.pitch;
+        y -= widows ? image.h + 3 : lines * geo.pitch;
       }
       if (t.head.length + t.rows.length) {
         if (y < floor(geo)) turn();
@@ -461,7 +463,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
         rule(y + geo.pitch - 3.5);
       }
       t.below.forEach(flow);
-    } else if (sized) {
+    } else if (widows) {
       // Word's widow and orphan control, which its file has: never one line of a paragraph alone at a page's foot or head (her drop cap and the lines beside it stand together)
       for (let from = 0; from < s.lines.length;) {
         const left = s.lines.length - from;
@@ -549,7 +551,7 @@ function layPages(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>, how = 
   // Word's single line in Times at 12 pt is 13.8, so its double is 27.6
   const asWord = () => ({ ...doc, pages: doc.pages.map((s) => ({ ...s, lineSpacing: (s.lineSpacing * 13.8) / 12 })) });
   try {
-    if (times) return lay(asWord(), { ...set, gap: 0, bold: true, noteIndent: 36, noteApart: doc.paper === 'chicago', tall: 1.15 });
+    if (times) return lay(asWord(), { ...set, gap: 0, bold: true, noteIndent: 36, noteApart: doc.paper === 'chicago', tall: 1.15, widows: true });
     return plain ? lay(asWord(), { ...set, tall: 1.15, mono: 1 / 1.15 }) : lay(doc, set);
   } finally { measured = null; body = was; sized = before; }
 }

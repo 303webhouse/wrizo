@@ -41,7 +41,7 @@ const SOURCES = [
   'Quill, Ada. “When the Tide Turns.” Journal of Coastal Trades, vol. 4, 1999, pp. 44–61.',
 ].join('\n');
 const PAPER = [['Heading Block', HEADING], ['Introduction', INTRO], ['The Tide Tables', BODY], ['Works Cited', SOURCES]];
-// what choosing MLA sets on each Page (reorg/docKinds.ts, SETUP.mla)
+// what choosing MLA sets on each Page (reorg/docKinds.ts, SETUP.mla); its list of sources is the Bibliography template, as New makes it (reorg/docKindActs.ts)
 const MLA = { margins: 'normal', lineSpacing: 2, size: 12, pageNumbers: { on: true, placement: 'top-right' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
 // the Report is the preset's own, made by New (reorg/docKinds.ts, 'report')
 const REPORT_NAMES = ['Executive Summary', 'Introduction', 'Findings', 'Recommendations', 'Appendix'];
@@ -98,7 +98,7 @@ try {
       ${J(filled)}.forEach(([id, text]) => { W.wrizoPatchEntry(id, { text }); localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); });
       const p = W.wrizoCreateProject('The Harbour Wall'), pid = p.id ?? p; W.wrizoPatchProject(pid, { docSettings: { menuType: 'paper', styleGuide: 'mla' } });
       ${J(PAPER.map(([n, text], i) => [`mla-${i}`, n, text]))}.forEach(([id, name, text], i) => { W.wrizoCreateJournalPage({ id, createdAt: '2026-04-01T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: pid, text, pageType: 'manuscript' });
-        W.wrizoPatchEntry(id, { orderIndex: i, pageSettings: { name, ...${J(MLA)} } }); localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); });
+        W.wrizoPatchEntry(id, { orderIndex: i, pageSettings: { name, ...${J(MLA)}, ...(name === 'Works Cited' ? { template: 'bibliography' } : {}) } }); localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); });
       return W.wrizoFlushNow(); })()`);
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoPatchEntry && !!window.wrizoFiles", { label: 'the three documents', timeout: 45000 });
     await ev(`window.__blobs = []; HTMLAnchorElement.prototype.click = function () {}; const real = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = real(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; null`);
