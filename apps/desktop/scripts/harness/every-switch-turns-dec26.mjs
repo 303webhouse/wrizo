@@ -28,7 +28,7 @@ try {
     };
     await app.emulateDpr(1, 1920, 970);
     await app.goto('/');
-    await ev("localStorage.clear(); sessionStorage.clear(); for (const [k, v] of [['wrizo-first-run-complete','1'],['wrizo-first-run-done','1'],['wrizo-splash-hold','50'],['wrizo-tutor-disclosure-seen','1'],['wrizo-tutor-disclosure-seen-version','9'],['wrizo-nomad-tour-seen','1'],['wrizo-nomad','1'],['wrizo-mode-page-ev-1','drafting']]) localStorage.setItem(k, v); null");
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-first-run-done', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '9'); localStorage.setItem('wrizo-nomad-tour-seen', '1'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-mode-page-ev-1', 'drafting'); null");
     await app.reload(); await soft("typeof window.wrizoCreateJournalPage === 'function'", 'the seams', 30000);
     await ev("window.wrizoCreateJournalPage({ id: 'ev-1', text: 'The tide was late.', pageType: 'manuscript', origin: 'loose', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' }); window.wrizoFlushNow(); null"); await sleep(2600);
 
