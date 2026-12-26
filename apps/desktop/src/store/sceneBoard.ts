@@ -11,6 +11,7 @@ import { bottomOf, AFTER_HERS } from './visualPresets';
 import {
   addPageLink, createBoardPage, createJournalPage, generateId, getJournalEntries, getJournalEntry, getProject, isAutoSet, saveBoardBoxes, softDeleteEntry,
 } from './persistence';
+import { unnamedDoc } from './docName';
 
 // BOARD THIS SCENE (PRESETS-B; Fable, Dec 24, next-wave brief 3; Nick's plan of Dec 22). No AI. A scene's lines are read from the stored script; she ticks those that deserve a panel; each tick becomes a frame on a
 // Storyboard Board beside the script: the scene's heading over it, an empty frame, her line under it letter for letter. The heading card carries the way back to the script (`sourceEntryId`: a press on it goes
@@ -93,7 +94,7 @@ const drawerOf = (projectId: string | null | undefined): string | undefined => (
 const hasStoryboard = (projectId: string): boolean => getJournalEntries().some((e) => !e.deletedAt && e.pageType === 'board' && namedKindOf(e) === 'storyboard' && (e.projectId === projectId || (!!drawerOf(projectId) && drawerOf(e.projectId) === drawerOf(projectId))));
 const scriptName = (page: JournalEntry): string => {
   const project = page.projectId ? getProject(page.projectId) : undefined;
-  return (project && !isAutoSet(project) && project.title.trim()) || boardName(page.text, 'Script').slice(0, 60);
+  return (project && !isAutoSet(project) && !unnamedDoc(project.title) && project.title.trim()) || boardName(page.text, 'Script').slice(0, 60);
 };
 
 /** The scene a heading Card leads to, found by her own words: its heading, then the line under it where two scenes share a heading, then their order on the Board. Null: not a scene's Card. */

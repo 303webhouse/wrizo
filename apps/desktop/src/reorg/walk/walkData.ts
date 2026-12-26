@@ -7,6 +7,7 @@ import { walkPlaceOf } from '../docSettings';
 import { docOfPage, partOfRow } from '../backMenu/planPart';
 import { walkSteps, type WalkStep } from './stepModel';
 import { firstPlanOf } from '../../store/planShowing';
+import { docCalled } from '../../store/docName';
 
 // WHAT THE WALK READS (PRESETS-B, Nov 25): a page's own Plan board, read from the store's cache (never cloned on a keystroke), and where she has a walk to continue. Reads only.
 
@@ -30,7 +31,7 @@ export function docNameOf(pageId: string): string {
   const e = getJournalEntry(pageId);
   if (!e) return '';
   const set = e.projectId ? getProject(e.projectId) : null;
-  if (set && !isAutoSet(set)) return set.title;
+  if (set && !isAutoSet(set)) return docCalled(set);
   return firstLine(e.text ?? '').slice(0, 60);
 }
 

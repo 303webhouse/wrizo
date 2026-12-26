@@ -20,6 +20,7 @@ import { exportPageFiles, safeFilenameBase, dateStampFallback } from './pageExpo
 import { compareSections } from './place';
 import { hasScriptWords, restOfScript, scriptElements, scriptSections } from './scriptWhole';
 import { getBinderPages, getJournalEntry, getProject } from './persistence';
+import { docCalled } from './docName';
 
 /** One printed line. Row 0 is the first line under the top margin (the page number sits above it, at row -3); column 0 is the left margin. */
 export interface SheetLine { row: number; col: number; text: string; /** a play's scene head: its number */ scene?: number; /** a play's direction */ italic?: boolean }
@@ -245,7 +246,7 @@ export async function scriptPdf(entryId: string, scope: 'page' | 'script', frame
       if (fields) title = titleSheet(fields);
       else titleUnread = true;                   // hand-edited out of the Title Page's shape: left off, and said
     }
-    name = safeFilenameBase(project.title, dateStampFallback());
+    name = safeFilenameBase(docCalled(project), dateStampFallback());
   } else {
     name = exportPageFiles(entry).base;
   }

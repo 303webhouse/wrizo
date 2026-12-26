@@ -2,6 +2,7 @@ import type { JournalEntry, Project } from '../types';
 import { getJournalEntry, getProject, isAutoSet, isUnborn } from '../store/persistence';
 import { firstLine } from '../store/entryText';
 import { colorHex, firstSlug, partWordCount, isPartColor, partsOfDoc as inkPartsOfDoc, renamePart as inkRenamePart, type PartColor, type PartHex, type PartLevel } from './parts';
+import { docCalled } from '../store/docName';
 
 // THE PARTS SEAM (agreed with INK, Nov 19): everything that reads Parts (the top rail, the Front menu's Parts list, the moves between Parts)
 // imports from here and from nowhere else. Since train D this file is the ADAPTER over INK's layer (reorg/parts.ts), which owns the model and
@@ -38,7 +39,7 @@ export function partsOfDoc(entry: JournalEntry): DocParts {
     const at = parts.findIndex((p) => p.id === entry.id);
     if (at >= 0) {
       return {
-        doc: { id: set.id, name: set.title, set },
+        doc: { id: set.id, name: docCalled(set), set },
         parts: parts.map(rowOf),
         here: at + 1,
       };
@@ -51,7 +52,7 @@ export function partsOfDoc(entry: JournalEntry): DocParts {
     const own = typeof (entry.pageSettings as { name?: unknown } | undefined)?.name === 'string' ? ((entry.pageSettings as { name: string }).name).trim() : '';
     const mine: PartRow = { id: entry.id, n: rows.length + 1, name: own, named: !!own, words: 0, level: 0, color: null, hex: null, kind: 'text' };
     return {
-      doc: { id: set.id, name: set.title, set },
+      doc: { id: set.id, name: docCalled(set), set },
       parts: [...rows.map((p) => rowOf(p)), mine],
       here: rows.length + 1,
     };

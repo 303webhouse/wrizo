@@ -199,6 +199,7 @@ import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circu
 import { colourPicks } from '../reorg/menuMarks';
 import { isColourSlot, type ColourSlot } from '../reorg/colourSlots';
 import { readClipboardData } from '../store/clipboard';
+import { docCalled } from '../store/docName';
 
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
 const PlaceSign = lazy(() => import('./board/PlaceSign'));   // a place on that land stands as a sign and a name (PRESETS-B)
@@ -2494,7 +2495,7 @@ export function BoardEditor({ id }: { id: string }) {
           ) : <>
           <div className="sprint-crumb" aria-label="Location" style={{ marginRight: 'auto' }}>
             {drawer && <><span className="crumb-item">{drawer.name}</span><span className="crumb-sep">/</span></>}
-            {project && <><span className="crumb-item">{project.title}</span><span className="crumb-sep">/</span></>}
+            {project && <><span className="crumb-item">{docCalled(project)}</span><span className="crumb-sep">/</span></>}
             {boardNameControl}
             {gapsLine}
           </div>
@@ -2599,7 +2600,7 @@ export function BoardEditor({ id }: { id: string }) {
       <div className="sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div className="sprint-crumb" aria-label="Location">
           {drawer && <><span className="crumb-item">{drawer.name}</span><span className="crumb-sep">/</span></>}
-          {project && <><span className="crumb-item">{project.title}</span><span className="crumb-sep">/</span></>}
+          {project && <><span className="crumb-item">{docCalled(project)}</span><span className="crumb-sep">/</span></>}
           <span className="crumb-here">{title}</span>
           {gapsLine}
         </div>

@@ -8,6 +8,7 @@ import { wordCount } from '../store/wordCount';
 import { hasScriptWords, scriptElements, scriptSections } from '../store/scriptWhole';
 import { readPublication, type PubDoc, type PubViewPart } from './publishing';
 import { listOf, NOTEBOOK, projectOfEntry, type RailDoc } from './railData';
+import { docCalled } from '../store/docName';
 
 /** One Page of her Project as the window lists it. `ids`: the parts it gives the file (none: it does not go out). */
 export interface ProjectPage { key: string; name: string; ids: string[]; sections: number; words: number; script: boolean }
@@ -40,7 +41,7 @@ export function readScripts(drawerId: string): { title: string; list: ProjectScr
     const lead = d.parts[0];
     const scripts = d.set ? scriptSections(d.set.id) : [lead];
     const words = scripts.reduce((n, s) => n + scriptElements(s).reduce((k, el) => k + wordCount(el.text), 0), 0);
-    const name = d.set ? d.set.title : (lead.pageSettings?.name ?? '').trim() || firstLine(lead.text ?? '').trim();
+    const name = d.set ? docCalled(d.set) : (lead.pageSettings?.name ?? '').trim() || firstLine(lead.text ?? '').trim();
     return { key: d.set?.id ?? lead.id, name, id: (scripts[0] ?? lead).id, made: !!d.set, sections: scripts.length, words, empty: !scripts.some(hasScriptWords) };
   });
   return { title: drawer.name, list };
@@ -61,7 +62,7 @@ export function readProject(drawerId: string): { doc: PubDoc; pages: ProjectPage
     const lead = d.parts[0];
     if (!lead) continue;
     const key = d.set?.id ?? lead.id;
-    const name = d.set ? d.set.title : (lead.pageSettings?.name ?? '').trim() || firstLine(lead.text ?? '').trim();
+    const name = d.set ? docCalled(d.set) : (lead.pageSettings?.name ?? '').trim() || firstLine(lead.text ?? '').trim();
     const script = isScreenplay(d);
     const one = script ? null : readPublication(lead.id);
     if (!one) { pages.push({ key, name, ids: [], sections: d.parts.length, words: 0, script }); continue; }

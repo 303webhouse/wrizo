@@ -8,6 +8,7 @@ import { hasScriptWords, scriptElements, scriptSections } from './scriptWhole';
 import { exportPageFiles, safeFilenameBase, dateStampFallback } from './pageExport';
 import { compareSections } from './place';
 import { getBinderPages, getJournalEntry, getProject, isAutoSet } from './persistence';
+import { docCalled } from './docName';
 
 // her line as both formats take it: newlines one way, capitals where the screen draws capitals
 const said = (el: ScriptEl, form?: ScriptForm): string => {
@@ -154,7 +155,7 @@ export function scriptFile(entryId: string, format: 'fountain' | 'fdx'): ScriptF
       title = parseTitlePage(titlePart.text ?? '');
       titleUnread = !title;                                          // hand-edited out of the Title Page's shape: left off, and said
     }
-    name = safeFilenameBase(project.title, dateStampFallback());
+    name = safeFilenameBase(docCalled(project), dateStampFallback());
   } else {
     name = exportPageFiles(entry).base;
   }

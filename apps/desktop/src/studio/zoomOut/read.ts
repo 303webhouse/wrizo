@@ -7,7 +7,8 @@ import { scriptElements } from '../../store/scriptWhole';
 import { kindedCards } from '../../store/storyBible';
 import { isDefaultRoot } from '../../store/place';
 import { getJournalEntry } from '../../store/persistence';
-import { listOf, projectOfEntry, railProjects, unfiledMembers, type RailDoc } from '../../reorg/railData';
+import { listOf, projectOfEntry, railProjects, unfiledDocs, unfiledMembers, type RailDoc } from '../../reorg/railData';
+import { docCalled } from '../../store/docName';
 import { colorHex, isColourSlot } from '../../reorg/colourSlots';
 import type { Box, JournalEntry } from '../../types';
 import type { ScriptElType } from '../../types/script';
@@ -68,7 +69,7 @@ function shapeOf(parts: readonly JournalEntry[]): Line[] {
 
 const pageTile = (d: RailDoc, untitled: string): PageTile => ({
   id: d.parts[0]!.id,
-  name: d.set?.title || (d.parts[0]!.pageSettings as { name?: string } | null | undefined)?.name?.trim() || firstPlainLine(d.parts[0]!.text ?? '') || untitled,
+  name: (d.set ? docCalled(d.set) : '') || (d.parts[0]!.pageSettings as { name?: string } | null | undefined)?.name?.trim() || firstPlainLine(d.parts[0]!.text ?? '') || untitled,
   length: d.parts.reduce((n, p) => n + (p.text?.length ?? 0), 0),
   script: d.parts[0]!.pageType === 'script',
   shape: shapeOf(d.parts),
@@ -90,7 +91,7 @@ export function placeOf(boardId: string): string {
 export function sheetOf(place: string, words: { untitled: string; none: string }): Sheet {
   const list = place === NONE ? null : listOf(place);
   const loose = place === NONE ? unfiledMembers() : [];
-  const docs: RailDoc[] = list ? list.docs : loose.filter((e) => e.pageType !== 'board').map((p) => ({ set: null, parts: [p], boards: [] }));
+  const docs: RailDoc[] = list ? list.docs : unfiledDocs();
   const boards = list ? [...list.docs.flatMap((d) => d.boards), ...list.boards.map((b) => b.board)] : loose.filter((e) => e.pageType === 'board');
   const ids = new Set(boards.map((b) => b.id));
   return {

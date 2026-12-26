@@ -82,6 +82,7 @@ import { storedRowToken } from '../store/persistence/entries';
 import { useExternalPageText } from '../pages/pageEditor/useExternalPageText';
 import { mergeScriptLines, scriptLineKeys } from '../store/scriptMerge';
 import { announceKeptBoth, noteMerge } from '../store/mergeNotice';
+import { docCalled } from '../store/docName';
 
 // S1 — the Screenplay Room: a house-native block editor, one styled block per
 // element, ONLY the active element a live contenteditable (the BoardTextBox
@@ -1363,7 +1364,7 @@ export function ScriptEditor({ id }: { id: string }) {
       <div className="sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div className="sprint-crumb" aria-label="Location">
           {drawer && <><span className="crumb-item">{drawer.name}</span><span className="crumb-sep">/</span></>}
-          {project && <><span className="crumb-item">{project.title}</span><span className="crumb-sep">/</span></>}
+          {project && <><span className="crumb-item">{docCalled(project)}</span><span className="crumb-sep">/</span></>}
           <span className="crumb-here">{title}</span>
         </div>
         <div className="sprint-actions" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

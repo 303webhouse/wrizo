@@ -11,6 +11,7 @@ import { useProjectName } from '../ReorgRail';
 import { isPlanBoard, PlanFlag, planName } from '../../components/PlanFlag';
 import { RowPin } from './RowPin';
 import { RowMenu, RowTag } from './RowMenu';
+import { docCalled } from '../../store/docName';
 
 // A PROJECT'S OWN LIST (step 3; Nick, Nov 14, 11:14 am: "every Project box opens that Project's own list"). Opened from the where-she-is box,
 // from each pin and from each row of All projects. Its Docs by the read-time rule, then its Boards with no Doc. Until phase 3 brings the Parts
@@ -57,7 +58,7 @@ export function ProjectListPanel({ subject, navigate, travelFromCascade }: Casca
   const doc = (d: RailDoc) => {
     const first = d.parts[0];
     // a set she made is one Doc under its own name; a one-Part Doc is its page
-    const name = d.set ? d.set.title : titleOf(first, t);
+    const name = d.set ? docCalled(d.set) : titleOf(first, t);
     const many = d.parts.length > 1 || d.boards.length > 0;
     return (
       <li key={d.set ? d.set.id : first.id} className="wz-reorg-doc" data-reorg-doc={d.set ? d.set.id : first.id} data-parts={d.parts.length}>
