@@ -1,6 +1,8 @@
 /* THE ONE WINDOW BEHIND EVERY + NEW (PRESETS-B; the menu review, piece F, "3 New"; visual-rules.md). Each theme's own surfaces and letters; loaded with the window. */
 .wz-new-over{ position:fixed; inset:0; z-index:1100; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); }
 .wz-new{ box-sizing:border-box; width:min(1440px, calc(100vw - 96px)); max-height:calc(100vh - 64px); overflow:auto; padding:40px 44px 32px; background:var(--chrome-surface); color:var(--text-hi); border:1px solid var(--ink-border); font-family:var(--font-contentLabel); }
+/* with the search box up the window holds one height: it was centred and grew smaller as she typed, so the box she typed in jumped down the screen (MAPS, the walk, Dec 25) */
+.wz-new:has([data-new-search]){ height:calc(100vh - 64px); }
 .wz-new-head{ display:flex; align-items:baseline; gap:22px; margin-bottom:28px; }
 .wz-new-head h2{ margin:0; font-family:var(--font-contentLabel); font-size:30px; font-weight:600; text-transform:none; letter-spacing:normal; }
 .wz-new-place{ position:relative; }
@@ -21,6 +23,8 @@
 .wz-new .wz-new-more:hover, .wz-new .wz-new-more:focus-visible, .wz-new .wz-new-more[aria-expanded='true']{ color:var(--choice); }
 .wz-new-list{ position:absolute; z-index:2; top:48px; right:0; min-width:240px; max-height:320px; overflow:auto; margin:0; padding:6px 0; list-style:none; background:var(--chrome-surface); border:1px solid var(--ink-border-strong); box-shadow:0 10px 30px rgba(0,0,0,.35); }
 .wz-new-place .wz-new-list{ top:28px; left:0; right:auto; }
+/* the lower row's lists open upward: below the tile they ran past the window's foot (at 1366 x 768 "World" was cut, and "More…" under Paper and Work) (MAPS, the walk, Dec 25) */
+.wz-new-tiles > .wz-new-cell:nth-child(n+5) > .wz-new-list{ top:auto; bottom:calc(100% - 10px); }
 .wz-new .wz-new-list button, .wz-new .wz-new-found button{ display:block; width:100%; min-height:36px; padding:0 14px; background:none; border:0; border-radius:0; box-shadow:none; color:var(--text-hi); font:inherit; font-size:15px; text-align:left; text-transform:none; letter-spacing:normal; cursor:pointer; }
 .wz-new .wz-new-list button:is(:hover, :focus-visible), .wz-new .wz-new-found button:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 8%, transparent); outline:none; }
 .wz-new .wz-new-list button[aria-pressed='true']{ color:var(--choice); }
