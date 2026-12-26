@@ -30,7 +30,7 @@ import { planRows, titleOfText } from './backMenu/planOps';
 import { docOfPage, partOfRow } from './backMenu/planPart';
 import { liveBoxes } from '../store/boxTombstones';
 import { markdownToHtml, plainToHtml, inlineHtml } from './publishingHtml';
-import type { PageSetup } from '../store/proseDoc';
+import { isBook, type PageSetup } from '../store/proseDoc';
 import type { BxPart } from './beforeExportRules';
 import { readNotes, writeMarkers, noteStart, isNoteLine, markersIn } from './footnotes';
 import { castFigures, figureMarker, liftFigures, putFigures, stripMarkers, withFigureStyle, type FigureCounters, type FigureWords, type OutFigure } from '../store/figureOut';
@@ -51,6 +51,7 @@ import { pdfFace, faceFiles, travels, type PdfFace } from '../store/pdfFaces';
 import { prosePdfFonts, tinosPdfFonts } from '../store/prosePdfFonts';
 import { firstPlanOf } from '../store/planShowing';
 import { docCalled, unnamedDoc } from '../store/docName';
+import type { Cover } from './bookCover';
 import { withInk } from './publishInk';
 
 // PUBLISHING AS A VIEW, AND EXPORT (reorg-plan-v2 #5 and #6; Fable Nov 20, 11:45 am: "the whole Doc as one read-only scroll, each Part under its heading, as the prototype draws it
@@ -203,7 +204,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const index = made && set && isIndexSection(hers) ? set.id : null;
     const indexAs = (ids: readonly string[] | null, plan: PubPlan | null, numbers: boolean, as?: readonly PubViewPart[]): JournalEntry => ({ ...hers, text: indexWords(indexPrint(r.id, index!, { ids, plan, numbers, as })) });
     const builds = !chart && !family && !index && buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : index ? indexAs(null, null, false) : hers;
-    const fields = (made: JournalEntry) => { if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; };
+    const fields = (made: JournalEntry) => { if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src, { scenes: true }) }; };
     const carried = said && !builds && !index ? withComments(made0, said) : made0;
     // her Index's marks go in last, into a copy: her Comments are anchored on her own words first (the marks' places are counted without the Comments' ends, store/wordIndex.ts)
     const e = mark ? { ...carried, text: mark(r.id, carried.text ?? '') } : carried;
@@ -237,7 +238,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const files = exportPageFiles({ ...e, text: goes });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds || index ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
-    const web = prose ? markdownToHtml(files.src) : '';
+    const web = prose ? markdownToHtml(files.src, { scenes: menuTypeOf(e.id) !== 'poem' }) : '';   // (a poem keeps its own shape: its dividers as she set them)
     parts.push({
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
@@ -266,7 +267,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => {
         const made = withBuilt(hers, chosen, ids);
         if (!made.text) return null;
-        const cast = facedFor(ids), f = exportPageFiles(cast ? { ...made, text: cast.text } : made), held = markdownToHtml(f.src);
+        const cast = facedFor(ids), f = exportPageFiles(cast ? { ...made, text: cast.text } : made), held = markdownToHtml(f.src, { scenes: true });
         if (!cast) return { md: f.md, txt: f.txt, src: f.src, html: held, figures: undefined, webHeld: undefined };
         const put = (s: string, how: 'md' | 'txt' | 'html') => putFigures(s, cast.figures, how, inlineHtml);
         return { md: put(f.md, 'md'), txt: put(f.txt, 'txt'), src: f.src, html: put(held, 'html'), figures: cast.figures, webHeld: held };
@@ -345,7 +346,7 @@ function assetOut(a: { entryId: string; boxId?: string }, untitled: string, said
   const prose = s.src.pageType !== 'script' && s.src.pageType !== 'board' && (!s.src.pageSettings?.template || isStoryKind(s.src.pageSettings.template));
   const lifted = prose ? liftFigures(s.src.text ?? '', guideFor(s.src.id), { figure: 0, table: 0 }, figureWords()) : { text: s.src.text ?? '', ...NONE };
   const files = exportPageFiles(lifted.figures.length > 0 ? { ...s.src, text: lifted.text } : s.src);
-  const web = prose ? markdownToHtml(files.src) : '';
+  const web = prose ? markdownToHtml(files.src, { scenes: true }) : '';
   return { title: s.title, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { figures: lifted.figures, webHeld: web } : {}), ...(prose || isTitlePage(s.src) ? {} : { plain: true }) };
 }
 
@@ -442,6 +443,18 @@ export async function withArt(doc: PubDoc, ids: readonly string[] | null, attach
   for (const h of held) if (h.figures && h.webHeld !== undefined) h.html = putFigures(h.webHeld, h.figures, 'html', inlineHtml);
 }
 
+/** How long a printed book of these comes to, for its inside edge (Fable, Dec 26): the count's own pages, one made Doc at a time (reorg/countDoc.ts); where there is none to count with, her words at a page of a book. */
+async function bookLength(chosen: readonly PubViewPart[], shape?: (parts: DocPart[]) => DocPart[]): Promise<number> {
+  const docs: PubViewPart[][] = [];
+  for (const p of chosen) { if (p.opens || !docs.length) docs.push([p]); else docs[docs.length - 1]!.push(p); }
+  let pages = 0;
+  for (const d of docs) {
+    const c = await countDoc(d[0]!.id, d.map((p) => p.id), undefined, shape);
+    pages += c ? c.paged.total : Math.ceil(d.reduce((n, p) => n + p.words, 0) / 250);
+  }
+  return pages;
+}
+
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
 export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, /** her words as Track Changes kept them (reorg/changesOut.ts): the file then shows her changes */ was: PubDoc | null = null, /** how she set the whole document, for the count its Contents reads (reorg/docFormat.ts formattedRun) */ shape?: (parts: DocPart[]) => DocPart[]): Promise<boolean> {
   const own = wordsOwnIndex(doc, ids), hers = own?.doc ?? doc;
@@ -454,7 +467,7 @@ export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, p
   // her Contents takes each Section's page from the one count (reorg/countDoc.ts); with none to count it names the Sections
   const chosen = chosenParts(out.parts, ids);
   const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id), undefined, shape) : null;
-  const bytes = proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before ? { parts: before, merge: trackedDoc } : null);
+  const bytes = proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before ? { parts: before, merge: trackedDoc } : null, (chosen as PubViewPart[]).some((p) => isBook(p.page?.stock)) ? await bookLength(chosen as PubViewPart[], shape) : 0);
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
 }
 
@@ -487,11 +500,11 @@ async function herFaces(doc: PubDoc, ids: readonly string[] | null, plan: PubPla
 }
 
 /** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
-export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<'ok' | 'failed' | { missing: string[] }> {
+export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, cover: Cover | null = null): Promise<'ok' | 'failed' | { missing: string[] }> {
   try {
     await withArt(doc, ids, attach);
     const inked = await withInk(doc, ids);
-    const out = prosePdf(inked.title, withPages(inked.parts, plan), ids, await pdfFaces(inked, ids), plan, attach, await herFaces(inked, ids, plan, attach));
+    const out = prosePdf(inked.title, withPages(inked.parts, plan), ids, await pdfFaces(inked, ids), plan, attach, await herFaces(inked, ids, plan, attach), cover);
     if (!out) return 'failed';
     if ('missing' in out) return out;
     return triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
@@ -527,10 +540,10 @@ export async function downloadPublication(doc: PubDoc, format: PubFormat, ids: r
 }
 
 /** An e-book (.epub): the same Sections, Plan and attachments, a Section a file (reorg/publishEpub.ts, loaded when she asks for it). False when nothing was chosen or the download could not start. */
-export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, title?: string): Promise<boolean> {
+export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, title?: string, hers?: { cover?: Cover | null; author?: string }): Promise<boolean> {
   try {
     const { epubBytes } = await import('./publishEpub');
-    const bytes = await epubBytes(await withInk(doc, ids, true), ids, plan, attach, title || doc.name.trim() || fileBase(doc, null, doc.parts.length));
+    const bytes = await epubBytes(await withInk(doc, ids, true), ids, plan, attach, title || doc.name.trim() || fileBase(doc, null, doc.parts.length), hers);
     return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.epub`, new Uint8Array(bytes), 'application/epub+zip');
   } catch {
     return false;   // a picture that could not be drawn is left out with its line; anything worse saves nothing and says so
@@ -538,16 +551,16 @@ export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, p
 }
 
 /** The PDF's own laid pages, for the Export window's preview: what the file would hold, page by page. */
-export async function publicationPages(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<PdfPage[] | null> {
-  const out = await publicationPrint(doc, ids, plan, attach);
+export async function publicationPages(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, cover: Cover | null = null): Promise<PdfPage[] | null> {
+  const out = await publicationPrint(doc, ids, plan, attach, cover);
   return out && 'pages' in out ? out.pages : null;
 }
 /** The PDF as the download makes it, for the window's picture and for Print: its pages, or the letters the face lacks. */
-export async function publicationPrint(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<ProsePdf | null> {
+export async function publicationPrint(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, cover: Cover | null = null): Promise<ProsePdf | null> {
   try {
     await withArt(doc, ids, attach);
     const inked = await withInk(doc, ids);
-    return prosePdf(inked.title, withPages(inked.parts, plan), ids, await pdfFaces(inked, ids), plan, attach, await herFaces(inked, ids, plan, attach));
+    return prosePdf(inked.title, withPages(inked.parts, plan), ids, await pdfFaces(inked, ids), plan, attach, await herFaces(inked, ids, plan, attach), cover);
   } catch {
     return null;
   }

@@ -14,7 +14,7 @@ import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './
 import { readLead } from './markRuns';
 import { keepLast, type LineUnit } from './pageBreaks';
 import { pageSetupOf, type PageSetup } from './proseDoc';
-import { PAPER_PT, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, WORD_SINGLE, wordSingle } from './pageGeometry';
+import { WORD_FACE, WORD_POINTS, WORD_SINGLE, marginsOf, paperOf, wordSingle } from './pageGeometry';
 import { rosterFace } from './fontRoster';
 import { LETTER_IN_BASE } from './pageScale';
 import { numberNotes } from './noteMarks';
@@ -142,8 +142,8 @@ function singleOf(face: string, family: string): number {
 export const familyOf = (face: string): string => rosterFace(face)?.stack ?? `'${face.replace(/['\\]/g, '')}', 'Times New Roman', serif`;
 /** How the file sets one Section: its face, size and line. */
 export function dressOf(setup: PageSetup, face: string, points: number): Dress {
-  const family = familyOf(face);
-  return { family, sizePx: points * PT_PX, lineHeight: setup.lineSpacing * singleOf(face, family), widthPx: (PAPER_PT.w - 2 * WORD_MARGIN_TWIPS[setup.margins] / 20) * PT_PX };
+  const family = familyOf(face), m = marginsOf(setup);   // (a printed book's two sides differ)
+  return { family, sizePx: points * PT_PX, lineHeight: setup.lineSpacing * singleOf(face, family), widthPx: (paperOf(setup).w - (m.inside + m.outside) / 20) * PT_PX };
 }
 export const dressKey = (d: Dress): string => `${d.family}|${d.sizePx}|${d.lineHeight}|${d.widthPx}${d.indentPx ? `|${d.indentPx}` : ''}`;
 /** A Section's dress: a paper guide begins each of her plain lines half an inch in, as its file does (store/proseDoc.ts). */
@@ -384,7 +384,7 @@ export function docSections(id: string): JournalEntry[] {
 }
 
 /** The Doc as the file takes it: its title over the first page (a set she made), and each Section's setup, face, size, name and depth. */
-export interface DocPart { /** as she set the whole document in the Export window (reorg/docFormat.ts): no room between paragraphs, or room even under a guide */ tight?: boolean; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection, a chapter of a book: it begins a page (store/builtSources.ts) */ ownPage?: boolean; /** and what follows it begins another: her Title Page, her list of sources (reorg/publishing.ts) */ endsPage?: boolean; /** no name is printed over it, the file's title among them */ titlePage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number }; /** MLA, APA or Chicago (store/proseDoc.ts): no room between paragraphs, headings at 12 pt, the titles as that guide has them */ paper?: 'mla' | 'apa' | 'chicago'; /** its plain lines begin half an inch in */ indent?: boolean; /** APA's abstract; MLA's heading block; a list of sources; a centred line near the head of the Doc's first words (no file title over them) */ abstract?: boolean; blockHead?: boolean; hang?: boolean; own?: boolean }
+export interface DocPart { /** as she set the whole document in the Export window (reorg/docFormat.ts): no room between paragraphs, or room even under a guide */ tight?: boolean; /** her name's size there, and whether it stands a third down the page it begins */ nameSize?: number; nameThird?: true; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection, a chapter of a book: it begins a page (store/builtSources.ts) */ ownPage?: boolean; /** and what follows it begins another: her Title Page, her list of sources (reorg/publishing.ts) */ endsPage?: boolean; /** no name is printed over it, the file's title among them */ titlePage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number }; /** MLA, APA or Chicago (store/proseDoc.ts): no room between paragraphs, headings at 12 pt, the titles as that guide has them */ paper?: 'mla' | 'apa' | 'chicago'; /** its plain lines begin half an inch in */ indent?: boolean; /** APA's abstract; MLA's heading block; a list of sources; a centred line near the head of the Doc's first words (no file title over them) */ abstract?: boolean; blockHead?: boolean; hang?: boolean; own?: boolean }
 /** A paper guide over every Section with words (store/proseDoc.ts walk, which the files are made by): MLA's heading block has no page of its own, APA's abstract has one, and each plain line begins half an inch in. */
 function paperRun(entries: readonly JournalEntry[], parts: DocPart[]): void {
   const written = entries.map((x, i) => ({ x, i })).filter(({ i }) => parts[i]!.text.trim() !== '' || (!parts[i]!.bare && parts[i]!.name !== ''));

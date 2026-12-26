@@ -18,7 +18,7 @@
 //   PD3  PDF, a face from her own computer: Tinos stands in; the window can ask which faces a PDF can hold
 //   PD4  PDF, her size: words, names, notes' numbers and the page number
 //   PD5  PDF, justified: every full line of a paragraph ends at the right margin, its last line does not
-//   PD6  PDF, first lines in, or room between (even under MLA)
+//   PD6  PDF, first lines in, or room between (even under MLA); PD6c/d: no room above a Section's last paragraph, and room still between Sections
 //   PD7  PDF, names centred; no names and each Section on its own page
 //   PD8  PDF, her Index: its page numbers are the pages of the file as she formats it
 //   PD9  PDF, a bigger size: the raised note numbers grow with the words, the notes at the foot keep theirs; a font on a few words of a note travels
@@ -159,7 +159,9 @@ try {
 
   const w4 = word(dressed(pub, { firstLine: true }));
   const [a4, b4] = [P1, P2].map((x) => para(w4, x));
-  ok('WD4 Word, first lines in: each line a paragraph half an inch in, no room between; the Section\'s last keeps its room', !!a4 && !!b4 && a4.indent && b4.indent && a4.close && !para(w4, P2)?.br && !para(w4, 'Introduction')?.indent, [a4, b4, para(w4, 'Introduction')]);
+  // SUPERSEDED (EXPORT, Dec 26; Fable, 12:14 am: "With paragraphs set to Indent, the first paragraph after a break stands flush, as after a chapter's name"): the first paragraph after a Section's name is no longer set in. The line as it stood:
+  //> ok('WD4 Word, first lines in: each line a paragraph half an inch in, no room between; the Section\'s last keeps its room', !!a4 && !!b4 && a4.indent && b4.indent && a4.close && !para(w4, P2)?.br && !para(w4, 'Introduction')?.indent, [a4, b4, para(w4, 'Introduction')]);
+  ok('WD4 Word, first lines in: each line a paragraph, no room between, half an inch in but the first after a name; the Section\'s last keeps its room', !!a4 && !!b4 && !a4.indent && b4.indent && !w4.paras[w4.paras.findIndex((x) => x.text.trim() === 'Keepers') + 1]?.indent && !!w4.paras[w4.paras.findIndex((x) => x.text.trim() === 'Keepers') + 2]?.indent && a4.close && !para(w4, P2)?.br && !para(w4, 'Introduction')?.indent, [a4, b4, para(w4, 'Introduction')]);
   ok('WD4b the last paragraph of a Section keeps its room before the next name', !w4.paras[w4.paras.findIndex((x) => x.text.includes('accord')) ]?.close, w4.paras.map((x) => [x.text.slice(0, 20), x.close]));
 
   const mPub = S.readPublication(mla().ids[0]);
@@ -256,7 +258,19 @@ try {
   const gapOf = (ls, a, b) => { const x = ls.findIndex((l) => l.text.startsWith(a)), y = ls.findIndex((l) => l.text.startsWith(b)); return { x: ls[x], y: ls[y], prev: ls[y - 1], pitch: ls[x] && ls[x + 1] ? ls[x].y - ls[x + 1].y : 0, step: ls[y - 1] && ls[y] ? ls[y - 1].y - ls[y].y : 0 }; };
   const d6 = await printed(dressed(pub, { firstLine: true }));
   const g6 = gapOf(linesOf(d6), 'Lighthouse', 'The record');
-  ok('PD6 PDF, first lines in: each paragraph half an inch in, no room between', !!g6.x && !!g6.y && Math.abs(g6.x.x - 108) < 0.5 && Math.abs(g6.y.x - 108) < 0.5 && Math.abs(g6.step - g6.pitch) < 0.5, [g6.x?.x, g6.y?.x, g6.pitch, g6.step]);
+  // SUPERSEDED (EXPORT, Dec 26, the same): the line as it stood:
+  //> ok('PD6 PDF, first lines in: each paragraph half an inch in, no room between', !!g6.x && !!g6.y && Math.abs(g6.x.x - 108) < 0.5 && Math.abs(g6.y.x - 108) < 0.5 && Math.abs(g6.step - g6.pitch) < 0.5, [g6.x?.x, g6.y?.x, g6.pitch, g6.step]);
+  ok('PD6 PDF, first lines in: the first after a name flush, the next half an inch in, no room between', !!g6.x && !!g6.y && Math.abs(g6.x.x - 72) < 0.5 && Math.abs(g6.y.x - 108) < 0.5 && Math.abs(g6.step - g6.pitch) < 0.5, [g6.x?.x, g6.y?.x, g6.pitch, g6.step]);
+  // (the second Section's two paragraphs: its last is kept close as the rest are, and what comes after it keeps its room, with its name printed or not)
+  const lastOf = (out) => {
+    const ls = linesOf(out), pitch = ls[1] && ls[2] ? ls.find((l, i) => l.text.startsWith('Lighthouse') && ls[i + 1]) : null, k = ls.findIndex((l) => l.text.startsWith('Keepers'));
+    const step = (i) => ls[i - 1].y - ls[i].y, from = ls.findIndex((l) => l.text.startsWith('Lighthouse')), line = from >= 0 ? ls[from].y - ls[from + 1].y : 0;
+    const second = k >= 0 ? k + 1 : ls.map((l) => l.text.startsWith('The record')).lastIndexOf(true), last = ls.findIndex((l, i) => i > second && l.text.startsWith('Lighthouse'));
+    return { line, last: last > 0 ? step(last) : 0, between: second > 0 ? step(second) : 0, has: !!pitch && second > 0 && last > 0 };
+  };
+  const l6 = lastOf(d6), l6n = lastOf(await printed(dressed(pub, { firstLine: true, bare: true })));
+  ok('PD6c PDF, first lines in: no room above a Section\'s last paragraph either', l6.has && Math.abs(l6.last - l6.line) < 0.5, l6);
+  ok('PD6d PDF, first lines in, no names: a Section\'s last paragraph still keeps its room before the next', l6n.has && l6n.between > l6n.line + 6 && Math.abs(l6n.last - l6n.line) < 0.5, l6n);
   const d6b = await printed(dressed(S.readPublication(mla().ids[0]), { firstLine: false }));
   const g6b = gapOf(linesOf(d6b, TINOS), 'Lighthouse', 'The record');
   ok('PD6b PDF under MLA, room between: no first line in, and more room between her paragraphs than between their lines', !!g6b.x && !!g6b.y && Math.abs(g6b.x.x - 72) < 0.5 && Math.abs(g6b.y.x - 72) < 0.5 && g6b.step > g6b.pitch + 8, [g6b.x?.x, g6b.y?.x, g6b.pitch, g6b.step]);
@@ -294,7 +308,9 @@ try {
   ok('WW2 Web page, her face, size and line spacing around all of it, and Lora\'s letters in the file', /<body>\n<div style="font-family:'Lora', 'Lora Variable', serif;font-size:14pt;line-height:2.3">/.test(h2x?.content ?? '') && /@font-face\{font-family:'Lora';font-weight:400;font-style:normal;src:url\(data:font\/woff;base64,d09GR/.test(h2x.content) && (h2x.content.match(/@font-face/g) ?? []).length === 8, (h2x?.content ?? '').slice(0, 300));
   const h3x = bodyOf(webBody({ justify: true, firstLine: true }));
   const indented = (t) => new RegExp(`<p style="text-align:justify;text-indent:\\.5in;margin:0">${t}`).test(h3x);
-  ok('WW3 Web page, justified with first lines in: each of her lines its own paragraph; the quote justified, not indented; the last keeps its room', indented('First of the lines') && /<p style="text-align:justify;text-indent:\.5in;margin:0">Second of the lines\.<\/p>/.test(h3x) && /<blockquote><p style="text-align:justify">A quoted line/.test(h3x.replace(/\n/g, '')) && /<p style="text-align:justify;text-indent:\.5in;margin:0 0 1em">After it\./.test(h3x) && !/<br>/.test(h3x) && !/<h[1-6][^>]*justify/.test(h3x), h3x.slice(0, 900));
+  // SUPERSEDED (EXPORT, Dec 26, the same): the line as it stood:
+  //> ok('WW3 Web page, justified with first lines in: each of her lines its own paragraph; the quote justified, not indented; the last keeps its room', indented('First of the lines') && /<p style="text-align:justify;text-indent:\.5in;margin:0">Second of the lines\.<\/p>/.test(h3x) && /<blockquote><p style="text-align:justify">A quoted line/.test(h3x.replace(/\n/g, '')) && /<p style="text-align:justify;text-indent:\.5in;margin:0 0 1em">After it\./.test(h3x) && !/<br>/.test(h3x) && !/<h[1-6][^>]*justify/.test(h3x), h3x.slice(0, 900));
+  ok('WW3 Web page, justified with first lines in: each of her lines its own paragraph, the first after the name flush; the quote justified, not indented; the last keeps its room', /<p style="text-align:justify;text-indent:0;margin:0">First of the lines/.test(h3x) && /<p style="text-align:justify;text-indent:\.5in;margin:0">Second of the lines\.<\/p>/.test(h3x) && /<blockquote><p style="text-align:justify">A quoted line/.test(h3x.replace(/\n/g, '')) && /<p style="text-align:justify;text-indent:\.5in;margin:0 0 1em">After it\./.test(h3x) && !/<br>/.test(h3x) && !/<h[1-6][^>]*justify/.test(h3x), h3x.slice(0, 900));
   const h4x = bodyOf(webBody({ firstLine: false }));
   ok('WW4 Web page, room between: no first line in, room between her lines', /<p style="text-indent:0;margin:0 0 1em">First of the lines/.test(h4x) && /<p style="text-indent:0;margin:0 0 1em">Second of the lines/.test(h4x) && !/text-indent:\.5in/.test(h4x), h4x.slice(0, 500));
   const h5x = bodyOf(webBody({ nameAt: 'center' }));
@@ -311,7 +327,9 @@ try {
   ok('EB1 E-book, nothing picked: its style and words as before', inBook(eb0, 'EPUB/style.css') === inBook(ebp, 'EPUB/style.css') && inBook(eb0, 'EPUB/s001.xhtml') === inBook(ebp, 'EPUB/s001.xhtml') && !/font-family/.test(inBook(eb0, 'EPUB/style.css') ?? '') && !inBook(eb0, 'EPUB/fonts/f1.woff'), inBook(eb0, 'EPUB/style.css'));
   const eb2 = await bookOf({ face: 'Lora', size: 14, page: { lineSpacing: 2 }, firstLine: true, nameAt: 'center' });
   const ebCss = inBook(eb2, 'EPUB/style.css') ?? '', ebS1 = inBook(eb2, 'EPUB/s001.xhtml') ?? '', ebOpf = inBook(eb2, 'EPUB/package.opf') ?? '';
-  ok('EB2 E-book, her picks: the face\'s files in the book and its manifest, size and spacing relative, the paragraphs as on the web page', /body\{font-family:'Lora', 'Lora Variable', serif;font-size:1\.167em;line-height:2\.3\}/.test(ebCss) && /@font-face\{font-family:'Lora';font-weight:400;font-style:normal;src:url\(fonts\/f1\.woff\)/.test(ebCss) && /href="fonts\/f8\.woff" media-type="font\/woff"/.test(ebOpf) && !!inBook(eb2, 'EPUB/fonts/f1.woff') && /<h1 style="text-align:center">Introduction<\/h1>/.test(ebS1) && /<p style="text-indent:\.5in;margin:0">First of the lines/.test(ebS1), [ebCss.slice(0, 500), ebS1.slice(0, 600)]);
+  // SUPERSEDED (EXPORT, Dec 26, the same): the line as it stood:
+  //> ok('EB2 E-book, her picks: the face\'s files in the book and its manifest, size and spacing relative, the paragraphs as on the web page', /body\{font-family:'Lora', 'Lora Variable', serif;font-size:1\.167em;line-height:2\.3\}/.test(ebCss) && /@font-face\{font-family:'Lora';font-weight:400;font-style:normal;src:url\(fonts\/f1\.woff\)/.test(ebCss) && /href="fonts\/f8\.woff" media-type="font\/woff"/.test(ebOpf) && !!inBook(eb2, 'EPUB/fonts/f1.woff') && /<h1 style="text-align:center">Introduction<\/h1>/.test(ebS1) && /<p style="text-indent:\.5in;margin:0">First of the lines/.test(ebS1), [ebCss.slice(0, 500), ebS1.slice(0, 600)]);
+  ok('EB2 E-book, her picks: the face\'s files in the book and its manifest, size and spacing relative, the paragraphs as on the web page', /body\{font-family:'Lora', 'Lora Variable', serif;font-size:1\.167em;line-height:2\.3\}/.test(ebCss) && /@font-face\{font-family:'Lora';font-weight:400;font-style:normal;src:url\(fonts\/f1\.woff\)/.test(ebCss) && /href="fonts\/f8\.woff" media-type="font\/woff"/.test(ebOpf) && !!inBook(eb2, 'EPUB/fonts/f1.woff') && /<h1 style="text-align:center">Introduction<\/h1>/.test(ebS1) && /<p style="text-indent:0;margin:0">First of the lines/.test(ebS1) && /<p style="text-indent:\.5in;margin:0">Second of the lines/.test(ebS1), [ebCss.slice(0, 500), ebS1.slice(0, 600)]);
   done();
 } catch (e) {
   ok('the check ran to its end', false, String((e && e.stack) || e));

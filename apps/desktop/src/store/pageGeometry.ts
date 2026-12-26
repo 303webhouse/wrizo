@@ -1,9 +1,14 @@
 // THE PAGE'S RULE (page numbers S1; Fable, Dec 20 and Dec 22, 7:05 am): the screen's page count is the WORD file's. US Letter, her margin on all four sides, her line spacing times the face's own single
 // line (Times New Roman when she chose no face, as the file says), 12 pt after a paragraph, and the head and foot standing in the margin and moving the body in only when they are taller than it leaves.
 // The hidden measuring page (pageMeasure.ts) and the Word file (proseDocx.ts) read the numbers here. Her page on screen keeps its look. Pure: this file imports no code.
-import type { PageSetup } from './proseDoc';
+import type { BookMargins, PageSetup, Stock } from './proseDoc';
 
 export const PAPER_PT = { w: 612, h: 792 } as const;
+/** The paper of a file (L123, Fable, Dec 25 and 26: Letter, A4, or a printed book's three sizes): in points, and in twips as Word's `w:pgSz` writes it. */
+export const A4_PT = { w: 595.28, h: 841.89 } as const;
+const PAPERS: Readonly<Record<Stock, readonly [number, number, number, number]>> = { letter: [612, 792, 12240, 15840], a4: [595.28, 841.89, 11906, 16838], '5x8': [360, 576, 7200, 11520], '55x85': [396, 612, 7920, 12240], '6x9': [432, 648, 8640, 12960] };
+export const paperOf = (s?: { stock?: Stock }): { w: number; h: number } => { const p = PAPERS[s?.stock ?? 'letter']; return { w: p[0], h: p[1] }; };
+export const paperTwips = (s?: { stock?: Stock }): { w: number; h: number } => { const p = PAPERS[s?.stock ?? 'letter']; return { w: p[2], h: p[3] }; };
 /** The file's margins and the head's and foot's distance from the paper's edge, in twips (a twentieth of a point) - as `w:pgMar` writes them. */
 export const WORD_MARGIN_TWIPS: Record<PageSetup['margins'], number> = { normal: 1440, narrow: 985, wide: 2197 };
 export const WORD_EDGE_TWIPS = 720;
@@ -27,9 +32,14 @@ export const wordSingle = (face: string | undefined, measured?: number): number 
 const pt = (twips: number): number => twips / 20;
 const oneLine = (points: number): number => points * WORD_SINGLE[WORD_FACE]!;   // the head and the foot carry no face of their own: the file's
 
+/** A setup's margins, in twips: her margin on all four sides, or a printed book's (store/proseDoc.ts bookMargins, carried on the setup), where `inside` is the edge by the spine. */
+export const marginsOf = (s: PageSetup): BookMargins => { if (s.book) return s.book; const m = WORD_MARGIN_TWIPS[s.margins]; return { inside: m, outside: m, head: m, foot: m }; };
+/** Her words' width on the paper, in twips. */
+export const wordsTwips = (s: PageSetup): number => { const m = marginsOf(s); return paperTwips(s).w - m.inside - m.outside; };
+
 /** Where her words may stand on a page, in points, for one setup. `any` says whether ANY Section of the Doc has a head or a foot: the file gives every other Section an empty one (proseDocx.ts `none`). */
 export function pageBody(s: PageSetup, any: { head: boolean; foot: boolean } = { head: false, foot: false }): { top: number; bottom: number; body: number } {
-  const margin = pt(WORD_MARGIN_TWIPS[s.margins]);
+  const margin = marginsOf(s);
   const edge = pt(WORD_EDGE_TWIPS);
   const number = (at: 'head' | 'foot') => s.pageNumbers.on && (at === 'head') === (s.pageNumbers.placement === 'top-right');
   const height = (at: 'head' | 'foot'): number => {
@@ -41,9 +51,9 @@ export function pageBody(s: PageSetup, any: { head: boolean; foot: boolean } = {
     return h;
   };
   const head = height('head'), foot = height('foot');
-  const top = head ? Math.max(margin, edge + head) : margin;
-  const bottom = foot ? Math.max(margin, edge + foot) : margin;
-  return { top, bottom, body: PAPER_PT.h - top - bottom };
+  const top = head ? Math.max(pt(margin.head), edge + head) : pt(margin.head);
+  const bottom = foot ? Math.max(pt(margin.foot), edge + foot) : pt(margin.foot);
+  return { top, bottom, body: paperOf(s).h - top - bottom };
 }
 
 /** Whether a setup stands anything at the head or the foot of its pages. */

@@ -91,7 +91,7 @@ await withHarness(async (app) => {
   const headings = paras.filter((p) => /w:pStyle w:val="Heading/.test(p.xml)).map((p) => p.text);
   ok('BK3: Word: no name over them; Dedication centred and italic a third down; Copyright 9 pt at the foot; Epigraph’s last line to the right',
     !headings.some((h) => /^(Title Page|Copyright|Dedication|Epigraph|About the Author)$/.test(h)) && headings.includes('Acknowledgments')
-    && /<w:jc w:val="center"\/>/.test(at('For Maren.')) && /<w:i\/>/.test(at('For Maren.')) && /w:before="4320"/.test(at('For Maren.'))
+    && /<w:jc w:val="center"\/>/.test(at('For Maren.')) && /<w:i\/>/.test(at('For Maren.')) && +((/w:before="(\d+)"/.exec(at('For Maren.')) ?? [])[1] ?? 0) > 3000
     && /<w:sz w:val="18"\/>/.test(at('Copyright 2026')) && /<w:vAlign w:val="bottom"\/>/.test(xml) && /<w:jc w:val="right"\/>/.test(at('Herman Melville')),
     { headings, ded: at('For Maren.').slice(0, 300), cop: at('Copyright 2026').slice(0, 300), epi: at('Herman Melville').slice(0, 300), vAlign: /vAlign/.test(xml) });
 
