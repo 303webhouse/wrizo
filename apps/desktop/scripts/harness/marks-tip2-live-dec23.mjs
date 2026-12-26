@@ -12,6 +12,7 @@
 // Run: harness.yml files=marks-tip2-live-dec23.mjs (Actions or the box).
 import { withHarness } from '../runtime-verify.mjs';
 import { presser } from './visual-ink/press.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -44,8 +45,10 @@ try { await withHarness(async (app) => {
     await wait('!!window.wrizoThemePrefs', 15000);
     await ev("window.wrizoThemePrefs.set({ page: 'light' }); true");
     await sleep(900);
-    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    if ((await ev("[...document.querySelectorAll('[role=\"tab\"][id^=\"wz-tutor-tab-\"]')].map((e) => e.id.replace('wz-tutor-tab-', ''))")).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
+    // (menus of Dec 25: the lenses, the counts and Analyze stand under Checks at the menu's foot, her Facts and notes under What the AI Keeps; the menu opens at its tab)
+    //> if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    //> if ((await ev("[...document.querySelectorAll('[role=\"tab\"][id^=\"wz-tutor-tab-\"]')].map((e) => e.id.replace('wz-tutor-tab-', ''))")).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
+    await menuAt(app, 'right', 'tutor'); await sleep(400);
     await sleep(500);
   };
   const select = (a, b) => ev(`(() => { const ed = document.querySelector('${ED}'); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n, pos = 0, sn, so, en, eo; while ((n = w.nextNode())) { const len = n.nodeValue.length; if (sn === undefined && ${a} <= pos + len) { sn = n; so = ${a} - pos; } if (${b} <= pos + len) { en = n; eo = ${b} - pos; break; } pos += len; } ed.focus({ preventScroll: true }); const r = document.createRange(); r.setStart(sn, so); r.setEnd(en, eo); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return String(s); })()`);
@@ -60,7 +63,8 @@ try { await withHarness(async (app) => {
   // chrome dissolves while she writes (in the box too) and wakes on a real move of the mouse (useChromeDissolve: 12 px inside 400 ms); the presser's 1 px approach is not one
   const wake = async () => { for (const [x, y] of [[640, 300], [700, 320], [760, 340], [820, 360]]) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: 0 }); await sleep(40); } await sleep(1000); };
   // her keys on the page (Ctrl Z, Backspace) are "the writer resumed writing" and the Back menu vanishes by its own law (Tutor.tsx): a check that needs the list opens it again, as she would, with the grip
-  const menu = async () => { if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip', 800); await wake(); } };
+  //> const menu = async () => { if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip', 800); await wake(); } };
+  const menu = async () => { if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await menuAt(app, 'right', 'tutor'); await wake(); } };
   const typeInBox = async (s) => { await ev("document.querySelector('[data-mark-words]')?.focus(); true"); await app.typeKeys(s); await sleep(500); };
 
   await open(ID);

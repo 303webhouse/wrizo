@@ -12,7 +12,7 @@
 // Every press is a trusted pointer event on a control shown to be reached first. Seeding goes through the app's seams.
 // Run (the Actions harness):  node apps/desktop/scripts/harness/plans-arbor-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
-const { menuAt } = await import('../menu-at.mjs');
+const { menuAt, openFoot } = await import('../menu-at.mjs');
 // SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
 // and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
 import { newMine, newMineDoor, newHasMine, shutNew, seedPreset } from './one-list/doors.mjs';
@@ -62,7 +62,9 @@ const back = async (app, tab) => {
   // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
   //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-tutor-grip', 900);
   //> return press(app, `#wz-tutor-tab-${tab}`, 900);
-  return { pressed: await menuAt(app, 'right', tab) };
+  const pressed = await menuAt(app, 'right', tab);
+  if (tab === 'tutor') await openFoot(app, ['checks']);   // (Analyze stands under Checks since the menus of Dec 25)
+  return { pressed };
 };
 //> const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
 const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-onelist], [data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
@@ -115,7 +117,9 @@ await withHarness(async (app) => {
     ok(`ANALYZE Feedback has the Analyze My Project card with its edge, and it opens the drawer over the Page${tag}`, worn === here && !!anCard && anCard.edge >= 1 && !!anOpen.pressed && !!drawer && drawer.position === 'fixed' && drawer.solid, { worn, fb, anCard, anOpen, drawer });
 
     worn = await open(app, 'bd-1', { room });
-    const view = (await app.evalJs("!!document.querySelector('[data-card-table]')")) ? { pressed: true } : await press(app, '.show-as [data-board-mode-tab="table"]', 1100);
+    // (the Table stands under More on the Board's bar, Dec 25)
+    //> const view = (await app.evalJs("!!document.querySelector('[data-card-table]')")) ? { pressed: true } : await press(app, '.show-as [data-board-mode-tab="table"]', 1100);
+    const view = (await app.evalJs("!!document.querySelector('[data-card-table]')")) ? { pressed: true } : await (async () => { if (!(await app.evalJs("!!document.querySelector('.show-as [data-board-mode-tab=\"table\"]')"))) await press(app, '[data-board-more]', 700); return press(app, '[data-board-mode-tab="table"]', 1100); })();
     const table = await look(app, '.board-table'), ui2 = await uiFace(app);
     ok(`TABLE a Board with kinds of Card has the Table view, in Arbor's face${tag}`, worn === here && !!view.pressed && !!table && table.display === 'flex' && table.face === ui2, { worn, view, table, ui: ui2 });
     const rowOpen = await press(app, '[data-table-row="odren"] .wz-ct-name', 1300);

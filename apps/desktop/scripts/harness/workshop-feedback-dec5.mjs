@@ -15,6 +15,7 @@
 // Run (from apps/desktop): node scripts/harness/workshop-feedback-dec5.mjs   (dist-web built)
 const { withHarness } = await import('../runtime-verify.mjs');
 const { presser } = await import('./visual-ink/press.mjs');
+const { menuAt, openFoot } = await import('../menu-at.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
@@ -59,8 +60,10 @@ await withHarness(async (app) => {
   };
   const tab = (key) => `.reorg-top .desk-mode-tab[data-mode-key="${key}"]`;
   const feedback = async () => {
-    if (!(await read("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.desk-frame-host .wz-tutor-grip', 900);
+    //> if (!(await read("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.desk-frame-host .wz-tutor-grip', 900);
+    await menuAt(app, 'right', 'tutor');
     if (await read("!!document.getElementById('wz-tutor-tab-tutor') && document.getElementById('wz-tutor-tab-tutor').getAttribute('aria-selected') !== 'true'")) await press('#wz-tutor-tab-tutor', 700);
+    await openFoot(app, ['checks']);   // (the lenses and the counts stand under Checks since the menus of Dec 25)
   };
   const workshop = async () => {
     await press(tab('workshop'), 900);

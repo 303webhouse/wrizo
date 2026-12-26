@@ -23,6 +23,7 @@
 // Run (from apps/desktop; dist-web built; needs a box turn):  node scripts/harness/analyze-slice.mjs
 import { withHarness } from '../runtime-verify.mjs';
 import { presser } from './visual-ink/press.mjs';
+import { menuAt, openFoot } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
@@ -84,8 +85,11 @@ await withHarness(async (app) => {
     await wait('!!window.wrizoPrefs', 15000);
     await app.evalJs(`window.wrizoPrefs.set('noAi', { on: ${noAi} })`);
     await sleep(900);
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    if (tab && (await app.evalJs(TABS)).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
+    // (menus of Dec 25: the lenses, the counts and Analyze stand under Checks at the menu's foot, her Facts and notes under What the AI Keeps; the menu opens at its tab)
+    //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    //> if (tab && (await app.evalJs(TABS)).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
+    if (tab && (await app.evalJs(TABS)).includes('tutor')) { await menuAt(app, 'right', 'tutor'); await sleep(400); await openFoot(app, ['checks']); }
+    else if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
     await sleep(400);
   };
   const caretAt = async (n) => app.evalJs(`(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); const node = w.nextNode(); if (!node) return; getSelection().collapse(node, Math.min(${n}, node.length)); })()`);

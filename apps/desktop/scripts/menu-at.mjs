@@ -20,3 +20,12 @@ export async function menuAt(app, side, tab, wait = 900) {
   s = await read();
   return s.open && (s.on || !s.has);
 }
+
+// Feedback's two rows at the foot (menus of Dec 25: "Checks", "What the AI Keeps"), opened as a hand would. A check that reads what stands under them calls this once the menu is open.
+export async function openFoot(app, ids = ['checks', 'keeps'], wait = 500) {
+  for (const id of ids) {
+    const at = await app.evalJs(`(() => { const b = document.querySelector('[data-fb-foot="${id}"] > button[aria-expanded="false"]'); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
+    if (!at) continue;
+    await app.mouseMove(at.x, at.y); await sleep(30); await app.mouseDown(at.x, at.y); await sleep(20); await app.mouseUp(at.x, at.y); await sleep(wait);
+  }
+}
