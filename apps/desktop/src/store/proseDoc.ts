@@ -103,8 +103,6 @@ export interface Block {
   close?: true;
   /** a Section's last paragraph, set close as the rest are: what comes after it keeps its room */
   ends?: true;
-  /** a poem's white space under it: the blank lines she left past the one that ends a stanza */
-  more?: number;
   /** a blank line above it (Chicago's list of sources, one-spaced: `single` below) */
   blank?: true;
   /** her list of sources begins here: under a guide the page of her endnotes stands before it */
@@ -251,7 +249,7 @@ function laidFigure(f: OutFigure, face: Face, labels: ReadonlyMap<string, Cite>)
 // the page's text block by block, as the web export reads it (reorg/publishingHtml.ts): a blank line ends a paragraph, lines of one look are one paragraph
 function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figures: readonly OutFigure[] = [], how: { poem?: boolean; numbers?: readonly (number | null)[]; /** her Title Page: her lines are places on a sheet */ sheet?: boolean; /** her breaks as she picked them (absent: as she typed them) */ breaks?: SceneAs } = {}): Block[] {
   const blocks: Array<{ key: string; block: Block; rests: string[]; nums: (number | null)[]; apart: boolean }> = [];
-  let gap = true, white = 0;   // (white: the blank lines in a row before this one)
+  let gap = true;
   const all = text.split('\n');
   const nums = how.numbers ?? null;   // THE VERSE PAGE: the number beside each of these lines
   const counted = text.includes('#') ? listNumbers(all) : [];   // N-2: the page's own count, once
@@ -270,9 +268,7 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
     const lead = readLead(line, { lists: true });
     const rest = line.slice(lead.length).replace(/\r$/, '');
     // (on a Title Page a blank line is one of her lines: without it the title would not stand where she put it)
-    if (!how.sheet && !rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; white += 1; continue; }
-    if (how.poem && white > 1 && blocks.length && !blocks[blocks.length - 1]!.block.figure) blocks[blocks.length - 1]!.block.more = white - 1;
-    white = 0;
+    if (!how.sheet && !rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
     const mine = counted[at] ?? null;
     if (mine && !(at > 0 && counted[at - 1])) run += 1;
     let tabs = 0, indent = 0, level = 0, bullet: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0, quote = false, align: 'center' | 'right' | undefined;
@@ -301,13 +297,7 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
     if (nums && !b.block.figure) out.verse = b.nums;
     if (how.sheet && !b.block.figure) out.close = true;
     // A STANZA IS NOT BROKEN ACROSS TWO PAGES unless it is longer than one: its blocks keep their lines together, and each keeps with the next of the same stanza
-    if (how.poem && !b.block.figure && !b.block.heading) {
-      const next = blocks[i + 1], prev = blocks[i - 1], with_ = !!next && !next.apart && !next.block.figure;
-      out.lead = with_ ? 'next' : 'self';
-      // A STEPPED LINE IS A LINE OF ITS STANZA (NOMAD, Dec 26: a poet's evening). A line set in, or to the middle, is a paragraph of its own in a file, and each stood a blank line from the next, so one stanza went out as five
-      if (with_ && !next.block.heading) out.close = true;
-      if (!b.apart && prev && !prev.block.figure && !prev.block.heading) out.mark = 'Line';
-    }
+    if (how.poem && !b.block.figure && !b.block.heading) { const next = blocks[i + 1]; out.lead = next && !next.apart && !next.block.figure ? 'next' : 'self'; }
     return out;
   });
 }

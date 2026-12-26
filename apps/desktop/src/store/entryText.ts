@@ -53,9 +53,6 @@ export function cutAtWord(text: string, most: number): string {
   return `${text.slice(0, at > most / 2 ? at : most).replace(/[\s,;:.\u2013\u2014-]+$/, '')}\u2026`;
 }
 
-/** A POEM WITH NO NAME IS LISTED BY ITS FIRST LINE, as books of poems list one (NOMAD, Dec 26: twelve poems, seven of them begun by Ctrl + Enter with their titles typed on the page, and the Contents left all seven out). */
-export const poemLine = (text: string): string => cutAtWord(headLines(text.replace(/\u0003\d+\u0004/g, ''), 1)[0] ?? '', 90);
-
 // the opening non-empty line: entries have no titles, so this derives a label [entryText §2]
 export function firstLine(text: string): string {
   return firstPlainLine(stripCites(text)) || 'Untitled';

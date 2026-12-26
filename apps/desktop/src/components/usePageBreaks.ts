@@ -104,7 +104,7 @@ export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f:
   // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
   // (a figure is one line, as tall as the file sets it: nothing of it hangs; a paragraph's gap stands above it and under it, as the files set it: store/pageFigures.ts)
   const fig = withFigures(withNotes(laid, notes), figs, f.H);
-  const out = paragraphUnits(fig.laid.lines, fig.laid.units, gap, f.paper, f.keep).map((u): LineUnit => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing), ...(f.keep ? { keep: true } : {}) }));
+  const out = paragraphUnits(fig.laid.lines, fig.laid.units, gap, f.paper).map((u): LineUnit => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing), ...(f.keep ? { keep: true } : {}) }));
   if (fig.own.size) for (let i = 0; i < out.length; i += 1) {
     if (fig.own.has(out[i]!.base)) out[i] = { ...out[i]!, hang: 0, ...(i ? { before: gap } : {}) };
     else if (i && fig.own.has(out[i - 1]!.base)) out[i] = { ...out[i]!, before: gap };   // (and the room a paragraph leaves under it, as both files have it)

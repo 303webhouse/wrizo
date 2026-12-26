@@ -90,12 +90,12 @@ const OWN_PARAGRAPH = /^\s*(#{1,6}\s|>|[-*+\u2022\u25cb\u25aa]\s|\d+[.)]\s)/;
 const HEADING_LINE = /^\s*#{1,6}\s/;
 /** The file's paragraphs over the screen's lines, one unit each: plain lines that follow one another are one paragraph (the file joins them with line breaks), a blank line ends it and several end one. A blank
  *  takes no line of its own; the first paragraph after it takes `gap` above it. A unit's line starts are offsets from its first line's. */
-export function paragraphUnits(lines: readonly string[], units: readonly LineUnit[], gap: number, /** a paper guide: each of her lines is a paragraph of its own */ each = false, /** a poem: her blank lines past the first are kept, as the files keep them */ white = false): LineUnit[] {
+export function paragraphUnits(lines: readonly string[], units: readonly LineUnit[], gap: number, /** a paper guide: each of her lines is a paragraph of its own */ each = false): LineUnit[] {
   const out: LineUnit[] = [];
-  let cur: LineUnit | null = null, blank = false, joins = false, room = 0;
+  let cur: LineUnit | null = null, blank = false, joins = false;
   units.forEach((u, i) => {
     const line = lines[i] ?? '';
-    if (line.trim() === '') { if (white && blank) room += u.h; blank = true; cur = null; return; }
+    if (line.trim() === '') { blank = true; cur = null; return; }
     const own = each || OWN_PARAGRAPH.test(line);
     if (cur && joins && !own) {
       if (cur.notes || u.notes) cur.notes = [...(cur.notes ?? Array<number>(cur.n).fill(0)), ...(u.notes ?? Array<number>(Math.max(1, u.n)).fill(0))];
@@ -104,9 +104,9 @@ export function paragraphUnits(lines: readonly string[], units: readonly LineUni
       for (const s of u.starts) cur.starts.push(u.base - cur.base + s);
       return;
     }
-    cur = { h: u.h, n: Math.max(1, u.n), starts: [...u.starts], base: u.base, ...(blank && out.length ? { before: gap + room } : {}), ...(u.notes ? { notes: [...u.notes] } : {}), ...(HEADING_LINE.test(line) ? { next: true } : {}) };
+    cur = { h: u.h, n: Math.max(1, u.n), starts: [...u.starts], base: u.base, ...(blank && out.length ? { before: gap } : {}), ...(u.notes ? { notes: [...u.notes] } : {}), ...(HEADING_LINE.test(line) ? { next: true } : {}) };
     out.push(cur);
-    blank = false; room = 0; joins = !own;
+    blank = false; joins = !own;
   });
   return out;
 }
