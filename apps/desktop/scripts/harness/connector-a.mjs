@@ -53,7 +53,7 @@ const pins = (text) => ({
   linesOnlyInMode: /if \(threadArmedFrom != null\) \{\n\s*const src = boxes\.find\(b => b\.id === threadArmedFrom\);/.test(text) && !/\{connections\.map\(conn => \{\n\s*const a = boxes\.find/.test(text),
   // PARKED, NOT DELETED (NOMAD, Dec 26): the kinds a line may join are named once, in components/board/cardKeys.ts, for the pointer and for the keys
   //> sameBoard: /LINKABLE = new Set<string>\(\['text', 'ink', 'page-pin'\]\)/.test(text),
-  sameBoard: /import \{ LINKABLE \} from '\.\/cardKeys'/.test(text) && /LINKABLE: ReadonlySet<string> = new Set\(\['text', 'ink', 'page-pin'\]\)/.test(fs.readFileSync(path.join(SRC, 'components', 'board', 'cardKeys.ts'), 'utf8')),
+  sameBoard: /import \{ LINKABLE \} from '\.\/cardKeys'/.test(text) && /LINKABLE: ReadonlySet<string> = new Set\(\['text', 'ink', 'page-pin'\]\)/.test(srcText(SRC, 'components/board/cardKeys.ts')),
   footersOn: /const footerOn = true;/.test(text),
 });
 {

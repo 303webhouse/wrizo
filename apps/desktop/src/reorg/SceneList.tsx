@@ -41,6 +41,14 @@ export function SceneList({ sectionId, rows, label, untitled, grip, canMove, pre
   const title = (r: SceneRow) => r.title || untitled;
 
   const key = (r: SceneRow, i: number) => (e: KeyboardEvent) => {
+    // the arrows alone walk the scenes, through every Section's; Home and End go to the first and the last (NOMAD, Dec 26: Tab stops three times on every scene)
+    if (!e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && /^(ArrowUp|ArrowDown|Home|End)$/.test(e.key)) {
+      const all = Array.from((e.currentTarget.closest('.wz-sliver-panel') ?? document).querySelectorAll<HTMLElement>('[data-scene]')), at = all.indexOf(e.currentTarget as HTMLElement);
+      const to = all[e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : at + (e.key === 'ArrowDown' ? 1 : -1)];
+      e.preventDefault(); e.stopPropagation();
+      to?.focus();
+      return;
+    }
     if (!e.altKey || e.ctrlKey || e.metaKey || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
     // the row above is a Section's: its own Alt+arrows must never move the Section for a scene's key
     e.preventDefault();

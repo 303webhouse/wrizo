@@ -39,7 +39,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { joinerOf, joinSectionMarks, marksOfSettings, splitSectionMarks, marksPatch, unclash, withMarks } from '../store/partMarks';   // her marks (Marks tip 0): the Section's own list rides a split and a join, and is never inherited
 import { joinTrack, readTrack, splitTrack, type Track } from '../store/track';
 import { joinWithNotes, splitWithNotes } from './footnotes';   // footnotes and endnotes are the last lines of a Part's text: a split and a join carry them (Nick ruled A, Nov 21)
-import { carryStyleGuide } from './docSettings';
+import { carryExport, carryStyleGuide } from './docSettings';
 
 // ---------------------------------------------------------------- the saved keys
 
@@ -414,6 +414,7 @@ export function ensureDoc(partId: string): EnsureDocResult {
   const again = getJournalEntry(partId);
   if (again) saveJournalEntry({ ...again, projectId: doc.id });
   carryStyleGuide(partId);
+  carryExport(partId);
   return { ok: true, docId: doc.id, created: true };
 }
 
@@ -533,8 +534,8 @@ export type JoinResult = { ok: true; keepId: string; token: JoinToken } | { ok: 
 /** Settings a split-off Part inherits: the source's dress and size, never its per-Part facts (name, colour, template, limit, hidden plan cards). */
 function inheritedSettings(e: JournalEntry): PageSettings | undefined {
   if (!e.pageSettings) return undefined;
-  const { name, color, lengthLimit, template, hiddenPlanCards, kind, marks, ...rest } = e.pageSettings as PageSettings & PartKeys & Record<string, unknown>;
-  void name; void color; void lengthLimit; void template; void hiddenPlanCards; void kind; void marks;   // her marks are about the words above the cut: the tail is given its own (splitPart), never the source's list
+  const { name, color, lengthLimit, template, hiddenPlanCards, kind, marks, export: memory, ...rest } = e.pageSettings as PageSettings & PartKeys & Record<string, unknown>;
+  void name; void color; void lengthLimit; void template; void hiddenPlanCards; void kind; void marks; void memory;   // (what the Export window remembers is the document's) her marks are about the words above the cut: the tail is given its own (splitPart), never the source's list
   return rest as unknown as PageSettings;
 }
 
