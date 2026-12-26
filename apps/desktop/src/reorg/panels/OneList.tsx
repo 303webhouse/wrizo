@@ -7,6 +7,7 @@ import { PlanPanel } from '../../components/cascade/PlanPanel';
 import { AddToSheet } from '../../components/AddToSheet';
 import { useTheme } from '../../store/theme';
 import { getDeletedEntries, getJournalEntries, getJournalEntry, getSystemKind, subscribe } from '../../store/persistence';
+import { restoreTogether } from '../../store/persistence/restore';
 import { wordsInTotal } from '../../store/wordsInTotal';
 import { holdsSheets } from '../../store/inkSheet';
 import type { ContextMenuItem } from '../../store/contextMenu';
@@ -222,7 +223,8 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
           <ul className="wz-one-rows">
             {trashed.map((e) => (
               <Row key={e.id} icon={e.pageType === 'board' ? 'board' : 'pages'} name={w.titleOf(e)} meta={fill(t('olInTrash'), { when: w.when(e.deletedAt ?? e.updatedAt) })} onPress={toTrash}
-                menu={<MoreMenu id={e.id} name={w.titleOf(e)} items={() => [{ label: t('cascadeTrashOpen'), onSelect: toTrash }]} />} />
+                // (Fable, Dec 25, 4:36: "Put It Back" in the row's menu, for the mouse as much as for the keys - it is where anyone would look; a Page the bin took whole comes back whole)
+                menu={<MoreMenu id={e.id} name={w.titleOf(e)} items={() => [{ label: t('reorgPartPutBack'), onSelect: () => { restoreTogether(e.id); bump((n) => n + 1); } }, { label: t('cascadeTrashOpen'), onSelect: toTrash }]} />} />
             ))}
           </ul>
         </div>
