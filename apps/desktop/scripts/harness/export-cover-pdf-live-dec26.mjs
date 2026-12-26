@@ -3,7 +3,7 @@
 //   P2  a picture she chooses is the first sheet, alone, "Cover"; the arrow goes to page 1 of the writing; the head counts the writing's pages only
 //   P3  Export writes it: one sheet more, her picture in the file; Print draws the cover first, with no words on it
 //   P4  This Project: the same cover, and its PDF holds it
-//   P5  the e-book shows the same cover; None there takes it off the PDF too; closed, to the Desk and back, no reload: no cover
+//   P5  the e-book shows the same cover; None there takes it off the PDF too; closed, to the Desk and back, no reload: no cover, on the Page or This Project
 // Run: node scripts/harness/export-cover-pdf-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions). The PDF it writes is kept beside the frames.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -87,7 +87,7 @@ try {
     ok('P3 Export writes one sheet more with her picture in it; Print draws the cover first, with no words on it', one.pages === plain.pages + 1 && one.picture && printed && sheets.length === one.pages && sheets[0][0] === 1 && sheets[0][1] === 0 && sheets[1][0] === 0 && sheets[1][1] > 0, { one: one.pages, plain: plain.pages, picture: one.picture, sheets: sheets.slice(0, 3) });
 
     await press(`${W} [data-export-scope-pick="project"]`, 1500);
-    await until(`!!document.querySelector('${W} [data-format-row="cover"]')`, 'its rows', 15000);
+    await until(`!!document.querySelector('${W} [data-export-way="pdf"]')`, 'its ways', 15000);
     await press(`${W} [data-export-way="pdf"] .wz-export-pick`, 800);
     await onCover(); await sleep(600);
     const p4 = await now();
@@ -106,7 +106,12 @@ try {
     await ev("location.hash = '#/page/cv'; null"); await there(); await sleep(1500);
     await open(); await sleep(1500);
     const p6 = await now();
-    ok('P5 the e-book shows the same cover; None there takes it off the PDF; to the Desk and back, no reload: no cover', e5 && p5.pick === 'cover-none' && p5.pictures === 0 && !five.picture && p6.pick === 'cover-none' && p6.pictures === 0, { e5, p5, p6, five: five.pages });
+    await press(`${W} [data-export-scope-pick="project"]`, 1500);
+    await until(`!!document.querySelector('${W} [data-export-way="pdf"]')`, 'its ways', 15000);
+    await press(`${W} [data-export-way="pdf"] .wz-export-pick`, 800); await sleep(1500);
+    const p7 = await now();
+    ok('P5 the e-book shows the same cover; None there takes it off the PDF; to the Desk and back, no reload: no cover, on the Page or This Project', e5 && p5.pick === 'cover-none' && p5.pictures === 0 && !five.picture
+      && p6.pick === 'cover-none' && p6.pictures === 0 && p7.pick === 'cover-none' && p7.pictures === 0, { e5, p5, p6, p7, five: five.pages });
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
 console.log(`EXPORT-COVER-PDF-LIVE-DEC26 VERIFY: ${fails || count !== 5 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
