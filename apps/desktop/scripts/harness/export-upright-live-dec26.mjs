@@ -8,6 +8,7 @@
 //   U6  on a phone's width the Ways Out are one across, whole
 //   U7  lying down (1180 x 820) the three columns stand as they did
 //   U8  in Arbor, Nomad and Flux the same: nothing wider than the window, the rows whole, the button at the foot
+//   U9  a screenplay's window the same: rows whole, its Screenplay fold shut, the button at the foot
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -56,6 +57,8 @@ try {
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The Salt Road'), p = W.wrizoCreateBinder('The Salt Road', 'essay', d.id, 'academic'), q = W.wrizoCreateBinder('Mornings by the Harbour', 'essay', d.id, 'academic');
       let n = 0; const mk = (pid, id, name, text) => { n += 1; W.wrizoCreateJournalPage({ id, text, createdAt: '2026-12-26T00:00:0' + n + '.000Z', origin: 'project', source: 'page', projectId: pid, orderIndex: n, pageType: 'manuscript' }); W.wrizoPatchEntry(id, { pageSettings: { name } }); };
       mk(p.id, 'c1', 'Chapter 1', ${J(TEXT(1))}); mk(p.id, 'c2', 'Chapter 2', ${J(TEXT(2))}); mk(p.id, 'c3', 'Chapter 3', ${J(TEXT(3))}); mk(q.id, 'm1', 'Gulls', ${J(TEXT(4))});
+      W.wrizoCreateJournalPage({ id: 's1', text: 'INT. HARBOUR - DAY\n\nThe boat waits.', source: 'page', createdAt: '2026-12-26T00:00:30.000Z', origin: 'journal', pageType: 'script' });
+      W.wrizoPatchEntry('s1', { script: { v: 1, scenes: [{ id: 's1h', heading: { id: 's1h', t: 'scene', text: 'INT. HARBOUR - DAY' }, body: [{ id: 's1a', t: 'action', text: 'The boat waits for the tide.' }] }] }, pageSettings: { name: 'The Crossing' } });
       return W.wrizoFlushNow(); })()`);
     await ev("window.wrizoTheme.set('machina'); window.machina2Clock?.('23:00'); null");
     await app.reload();
@@ -129,8 +132,20 @@ try {
         good: !!at && !at.wide.length && at.cards.length === 6 && at.cards.every((c) => !c.cut && !c.overlap && c.hit !== false && c.h >= 44) && !!f && f.hit && f.b <= f.vh && f.t > f.vh * 0.75 };
     }
     ok('U8 in Arbor, Nomad and Flux: nothing wider than the window, the rows whole, the button at the foot', Object.values(rooms).every((r) => r.good), rooms);
+
+    await shut(); await finger(false); await app.emulateDpr(1, 1180, 820);
+    await ev("window.wrizoTheme.set('machina'); window.machina2Clock?.('23:00'); location.hash = '#/page/s1'; null");
+    await until("location.hash.includes('/page/s1') && !document.querySelector('.wz-splash')", 'the screenplay', 30000);
+    await sleep(2000);
+    await open(820, 1180, true);
+    const sc = await ev(LOOK);
+    await frame('upright-screenplay-820-top');
+    const sfeet = [];
+    for (const to of [0, 1]) { sfeet.push(await ev(foot(to))); await sleep(350); }
+    ok('U9 a screenplay: one column, its rows whole, Screenplay shut, the button at the foot', !!sc && !sc.wide.length && sc.cards.length >= 3 && sc.cards.every((c) => !c.cut && !c.overlap && c.h >= 44) && sc.folds.out?.open === true && sc.folds.layout?.open === false
+      && sfeet.every((f) => f && f.hit && f.b <= f.vh && f.t > f.vh * 0.75), sc && { wide: sc.wide, folds: sc.folds, cards: sc.cards.map((c) => [c.w, c.h, c.cut, c.overlap]), sfeet });
     await finger(false);
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
-console.log(`EXPORT-UPRIGHT-LIVE-DEC26 VERIFY: ${fails || count !== 8 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
-process.exit(fails || count !== 8 ? 1 : 0);
+console.log(`EXPORT-UPRIGHT-LIVE-DEC26 VERIFY: ${fails || count !== 9 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+process.exit(fails || count !== 9 ? 1 : 0);
