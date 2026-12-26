@@ -211,6 +211,8 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const [three, setThree] = useState<string[][] | null>(null);   // the five sets on offer, until she shuts them; never saved
   const [out, setOut] = useState(exportSitting);
   const setExport = (next: Partial<typeof exportSitting>) => { exportSitting = { ...exportSitting, ...next }; setOut(exportSitting); };
+  // CHOOSING A COLOR OR A BRUSH PUTS THE ERASER DOWN (walk 6, the first minute): she pressed a color after rubbing out, and her next line rubbed out instead
+  const draw = () => { if (opts.eraserArmed) opts.onToggleEraser(); };
   // VISUAL 1b.3: choosing anything to draw with puts Select down; taking Select up puts the eraser down
   const pick = (next: Partial<InkPen>) => { setInkTool({ select: false }); opts.onPick(next); };
   // VISUAL 2.4: another ink or size keeps the shape in hand; taking up a brush, the eraser or Select puts it down, and a shape puts the eraser and Select down
@@ -255,6 +257,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
 
   // each brush keeps its own size and see-through while she is here: the one in her hand is remembered as she leaves it, and the one she picks comes back as she left it
   const pickTip = (tip: StrokeTip) => {
+    draw();
     setInkTool({ form: null });
     if (tip === pen.tip) { setInkTool({ select: false }); set({ recent: brushList(tip, list) }); return; }
     const mine: BrushSet = { nib: pen.nib, size: pen.size, alpha: pen.alpha };
@@ -267,11 +270,12 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const larger = SIZE_STEPS.find((v) => v > width + 0.001);
   const setSize = (v: number) => pick({ size: tenth(v) });
   const clear = Math.round((1 - (pen.alpha ?? 1)) * 100);   // how see-through, in percent
-  const pickInk = (ink: StrokeInk) => pick({ ink, hex: undefined });
+  const pickInk = (ink: StrokeInk) => { draw(); pick({ ink, hex: undefined }); };
   const pickHex = (value: string) => {
     if (!isHexColour(value)) return;
     const own = value.toUpperCase();
     set({ lastHex: own });
+    draw();
     pick({ hex: own });
   };
   // MINE (Nick, Dec 21): kept with the Project, or the Shelf for a Page without one (store/inkSwatchHome.ts); the built-in rows are the same everywhere and kept nowhere
@@ -393,7 +397,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               data-last={lastHex ?? ''}
               aria-checked={!!pen.hex && pen.hex === lastHex}
               {...named(lastHex ? `${t('inkLastColour')} ${lastHex}` : t('inkLastColour'))}
-              onClick={() => { if (lastHex) pick({ hex: lastHex }); else { set({ studio: true, row: 'colour' }); setCustom(true); } }}
+              onClick={() => { if (lastHex) { draw(); pick({ hex: lastHex }); } else { set({ studio: true, row: 'colour' }); setCustom(true); } }}
             />
             {/* the eraser is a real two-state toggle and tip-agnostic: it erases whatever tip laid the ink [Sliver §15] */}
             <button
