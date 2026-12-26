@@ -2,12 +2,13 @@
 // without its asterisks (the walk made a word bold with a finger, looked for it, and read "did not **lift** till").
 // W4-W5: with Ink open a finger draws on the blank paper below her words, as it does over them. W6-W7: a Board open while the tablet is turned upright keeps its height, and
 // turned back it is its own size again and its Card still moves under a finger.
+// W8: the drawing's Select, a finger circling a stroke on the blank paper.
 // Run (from apps/desktop, after build:web): node scripts/harness/tablet-walk-dec25.mjs (a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const EXPECTED = 7;
+const EXPECTED = 8;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 500)}`}`); };
 
@@ -78,6 +79,16 @@ try {
     await drag({ x: mid - 100, y: at.words - 12 }, { x: mid + 100, y: at.words - 4 });
     const p2 = await painted();
     ok('W5 and over them, as before', p2 > p1 + 40, { painted: [p1, p2] });
+
+    await ev("[...document.querySelectorAll('.wz-sliver button')].find((b) => /^select/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()))?.click(); true");
+    await sleep(1500);
+    const y = at.words + 100;
+    const loop = [{ x: mid - 140, y: y - 40 }, { x: mid + 140, y: y - 40 }, { x: mid + 140, y: y + 50 }, { x: mid - 140, y: y + 50 }, { x: mid - 140, y: y - 40 }];
+    await touch('touchStart', [loop[0]]); await sleep(80);
+    for (let i = 1; i < loop.length; i += 1) for (let k = 1; k <= 6; k += 1) { await touch('touchMove', [{ x: loop[i - 1].x + (loop[i].x - loop[i - 1].x) * k / 6, y: loop[i - 1].y + (loop[i].y - loop[i - 1].y) * k / 6 }]); await sleep(25); }
+    await touch('touchEnd', []); await sleep(900);
+    const took = await ev("!!document.querySelector('.ink-sel-bar')");
+    ok('W8 with Select, a finger circling the stroke on the blank paper takes it', took === true, { took, y });
 
     const board = () => ev("(() => { const c = document.querySelector('.board-canvas'), w = c && c.closest('.board-canvas-wrap'), k = c && c.querySelector('.board-box'); if (!c || !w) return null; const a = c.getBoundingClientRect(), b = w.getBoundingClientRect(), d = k && k.getBoundingClientRect(); return { canvas: Math.round(a.width), wrap: [Math.round(b.width), Math.round(b.height)], card: d ? { x: Math.round(d.left), y: Math.round(d.top), w: Math.round(d.width), h: Math.round(d.height) } : null }; })()");
     await ev("location.hash = '#/page/bd'; null");
