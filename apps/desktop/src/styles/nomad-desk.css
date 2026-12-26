@@ -111,7 +111,9 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab[aria-selected='true']::after{ text-transform:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist li.wz-one-row[data-deep] > button.wz-one-open{ padding-left:32px; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-drawer-slide > .wz-drawer-body, :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-drawer-slide > .wz-drawer-body > .wz-sliver-body{ min-height:0; height:auto; }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.reorg-parts-row, .reorg-parts-name, .reorg-parts-words, .reorg-parts-num, .reorg-parts-tag, .reorg-parts-arrange, .reorg-parts-tool){ font-size:max(13px, 1em); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.reorg-parts-row, .reorg-parts-name, .reorg-parts-words:not([data-n]), .reorg-parts-num, .reorg-parts-tag, .reorg-parts-arrange, .reorg-parts-tool){ font-size:max(13px, 1em); }
+/* a script's Section says how many scenes it has: in a narrow menu its words give way to the number (23-reorg-scenes.css), and with their size set here both stood, "5 Scenes5" (NOMAD, Dec 26) */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .reorg-parts-words[data-n]::after{ font-size:max(13px, var(--sz-floor)); }
 /* no word under 13 (the sizes the ported sheet still writes by hand) */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-top-names :is(.reorg-top-sep, .reorg-top-part-count, .reorg-top-dot):not(#_){ font-size:max(13px, calc(var(--sz-bar-words) - 1.5px)); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-reorg-rail .wz-strip-item[data-world-door] .wz-strip-label{ font-size:13px; }

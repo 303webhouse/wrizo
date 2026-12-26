@@ -354,7 +354,11 @@ export function ScriptEditor({ id }: { id: string }) {
   const headings = (list: readonly ScriptEl[]) => list.reduce((n, el) => n + (el.t === 'scene' && el.text.trim() ? 1 : 0), 0);
   const scenesBefore = headings(rest.earlier), scenesHere = headings(elements);
   const scenesInAll = scenesBefore + scenesHere + headings(rest.later);
-  const sceneAt = scenesInAll ? { n: Math.max(1, scenesBefore + headings(elements.slice(0, activeIndex + 1))), of: scenesInAll } : undefined;
+  // (a play's scenes are numbered within their act, as the page numbers them: "Act Two · Scene 1 of 4" over SCENE 1. NOMAD, Dec 26)
+  const inAct = (list: readonly ScriptEl[]) => list.reduce((n, el) => n + (el.t === 'scene' ? 1 : 0), 0), last = elements[elements.length - 1], waits = last?.t === 'scene' && !last.text.trim() ? 1 : 0;   // the heading that waits after a blackout is no scene yet
+  const actN = Math.max(1, inAct(elements.slice(0, activeIndex + 1)));
+  const sceneAt = form ? (scenesHere ? { n: actN, of: Math.max(actN, inAct(elements) - waits) } : undefined)
+    : scenesInAll ? { n: Math.max(1, scenesBefore + headings(elements.slice(0, activeIndex + 1))), of: scenesInAll } : undefined;
 
   // THE SCENES TAB (menus-r2 02): it marks the scene her caret is in, and its New Scene opens one at this Section's end
   let sceneHere: string | null = null;
