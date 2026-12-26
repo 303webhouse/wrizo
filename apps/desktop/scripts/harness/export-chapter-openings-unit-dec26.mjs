@@ -26,7 +26,7 @@ const SRC = path.join(DESKTOP, 'src');
 
 let count = 0, fails = 0;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 900)}]`}`); };
-const done = () => { console.log(fails || count !== 14 ? `\nEXPORT-CHAPTER-OPENINGS-UNIT-DEC26 VERIFY: FAIL - ${fails} failed of ${count} (14 expected)` : `\nEXPORT-CHAPTER-OPENINGS-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== 14 ? 1 : 0); };
+const done = () => { console.log(fails || count !== 15 ? `\nEXPORT-CHAPTER-OPENINGS-UNIT-DEC26 VERIFY: FAIL - ${fails} failed of ${count} (15 expected)` : `\nEXPORT-CHAPTER-OPENINGS-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== 15 ? 1 : 0); };
 const fontFile = (spec) => path.join(DESKTOP, 'node_modules', spec.replace(/\?url$/, ''));
 const near = (a, b, by = 1) => Math.abs(a - b) <= by;
 
@@ -43,6 +43,7 @@ try {
         "export { readDocx } from './store/importFile/docx';",
         "export { planImport } from './store/importFile/plan';",
         "export { readProject } from './reorg/publishProject';",
+        "export { readWoff, measureText } from './store/pdfWriter';",
       ].join('\n'),
       resolveDir: SRC, loader: 'ts',
     },
@@ -67,6 +68,7 @@ try {
   new Function('require', 'module', 'exports', res.outputFiles[0].text)(require, m, m.exports);
   const S = m.exports;
   const { parseXml } = await import('../mini-xml.mjs');
+  const tinos = await Promise.all(['latin-400-normal', 'latin-ext-400-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource/tinos/files', `tinos-${s}.woff`))), 'Tinos')));
 
   const make = (title, sections) => {
     const doc = S.createBinder(title);
@@ -151,8 +153,12 @@ try {
   const c1 = chapter('The Fog'), c2 = chapter('The Lamp');
   const step = c1.lines[0] && c1.lines[1] ? c1.lines[0].y - c1.lines[1].y : 0;
   const notch = c1.lines[0] ? c1.lines[0].x - c1.lines[3].x : 0;
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"), the lines as they stood (Courier's letter and widths):
+  //> ok('CO6 PDF, Drop Cap: the letter large with its foot on the third line, three lines set in beside it and the fourth at the margin, her words whole',
+  //>   c1.cap?.text === 'T' && c2.cap?.text === '“A' && near(c1.cap.y, c1.lines[2].y, 0.01) && near(c1.cap.size, (2 * step) / 0.58 + 12, 0.1) && near(notch, (7.2 * c1.cap.size) / 12 + 3, 0.1) && c1.lines.slice(0, 3).every((l) => near(l.x, c1.lines[0].x, 0.01)) && near(c1.cap.x, c1.lines[3].x, 0.01)
+  //>   && `T${c1.lines.map((l) => l.text).join(' ')}`.replace(/\s+/g, ' ').startsWith(LONG.slice(0, 120)), { cap: c1.cap, c2: c2.cap, step, notch, lines: c1.lines.slice(0, 4) });
   ok('CO6 PDF, Drop Cap: the letter large with its foot on the third line, three lines set in beside it and the fourth at the margin, her words whole',
-    c1.cap?.text === 'T' && c2.cap?.text === '“A' && near(c1.cap.y, c1.lines[2].y, 0.01) && near(c1.cap.size, (2 * step) / 0.58 + 12, 0.1) && near(notch, (7.2 * c1.cap.size) / 12 + 3, 0.1) && c1.lines.slice(0, 3).every((l) => near(l.x, c1.lines[0].x, 0.01)) && near(c1.cap.x, c1.lines[3].x, 0.01)
+    c1.cap?.text === 'T' && c2.cap?.text === '“A' && near(c1.cap.y, c1.lines[2].y, 0.01) && near(c1.cap.size, (2000 * step) / tinos[0].capHeight + 12, 0.1) && near(notch, S.measureText(tinos, c1.cap.text, c1.cap.size) + 3, 0.1) && c1.lines.slice(0, 3).every((l) => near(l.x, c1.lines[0].x, 0.01)) && near(c1.cap.x, c1.lines[3].x, 0.01)
     && `T${c1.lines.map((l) => l.text).join(' ')}`.replace(/\s+/g, ' ').startsWith(LONG.slice(0, 120)), { cap: c1.cap, c2: c2.cap, step, notch, lines: c1.lines.slice(0, 4) });
   const bigOn = (name) => (pageWith(d1, name)?.runs ?? []).filter((r) => (r.size ?? 12) > 20).map((r) => r.text);
   ok('CO7 PDF, never on a short paragraph, a quotation, a list, a dash or a poem', ['Short Night', 'Epigraph Night', 'A List', 'A Dash', 'A Poem', 'Appendix'].every((n) => bigOn(n).length === 0), Object.fromEntries(NAMES.map((n) => [n, bigOn(n)])));

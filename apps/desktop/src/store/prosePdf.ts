@@ -498,7 +498,7 @@ export type ProsePdf = { bytes: Uint8Array<ArrayBuffer>; pages: PdfPage[] } | { 
 let paperFace: readonly PdfFont[] | null = null;
 function layPages(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>, how = PLAIN): Page[] {
   const times = doc.paper && !measured ? paperFace : null, size = doc.size ?? 12;
-  const plain = !doc.paper && !measured && doc.face !== 'Courier Prime' && paperFace && paperFace[0]!.name !== 'CourierPrime' ? paperFace : null;
+  const plain = !doc.paper && !measured && doc.face !== 'Courier Prime' && paperFace?.[0]?.name === 'Tinos' ? paperFace : null;   // (Times only when Times' own file is handed in: the manuscript Courier is read without a name)
   const fonts = measured ? null : herSet?.fonts ?? times ?? plain ?? (size !== 12 ? paperFace : null);
   if (!fonts) return lay(doc, how);
   const was = body;
@@ -577,7 +577,7 @@ export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: 
     const all = herSet?.fonts ?? fonts;
     const missing = herSet ? [...new Set(pages.flatMap((p) => p.runs.flatMap((r) => missingGlyphs((r.fonts ?? [0, 1]).map((i) => all[i]!), [r.text]))))] : missingGlyphs(fonts.slice(0, 2), pages.flatMap((p) => p.runs.map((r) => r.text)));
     if (missing.length) return { missing };
-    const family = doc.paper || fonts[0]!.name !== 'CourierPrime' ? { family: "'Tinos', 'Times New Roman', serif" } : {};
+    const family = doc.paper || fonts[0]!.name === 'Tinos' ? { family: "'Tinos', 'Times New Roman', serif" } : {};
     const faced = herSet ? { faces: herSet.css } : {}, names = herSet?.names;
     // one paper for the whole file: what she picked in the window (L123)
     const box = sheetOf(doc.pages[0]?.stock), boxed = doc.pages[0]?.stock ? { box } : {};

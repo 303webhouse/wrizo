@@ -69,7 +69,9 @@ try {
   new Function('require', 'module', 'exports', res.outputFiles[0].text)(require, m, m.exports);
   const S = m.exports;
   const { parseXml } = await import('../mini-xml.mjs');
-  const courier = await Promise.all(['latin-400-normal', 'latin-ext-400-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource/courier-prime/files', `courier-prime-${s}.woff`))))));
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"), the lines as they stood (Courier's widths):
+  //> const courier = await Promise.all(['latin-400-normal', 'latin-ext-400-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource/courier-prime/files', `courier-prime-${s}.woff`))))));
+  const tinos = await Promise.all(['latin-400-normal', 'latin-ext-400-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource/tinos/files', `tinos-${s}.woff`))), 'Tinos')));
 
   const make = (title, sections) => {
     const doc = S.createBinder(title);
@@ -129,7 +131,9 @@ try {
 
   // ---- PDF
   const runsOf = (d) => d.pages.flatMap((p, i) => p.runs.map((r) => ({ ...r, page: i })));
-  const mid = (r) => r.x + S.measureText(courier, r.text, r.size ?? 12) / 2;
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"):
+  //> const mid = (r) => r.x + S.measureText(courier, r.text, r.size ?? 12) / 2;
+  const mid = (r) => r.x + S.measureText(tinos, r.text, r.size ?? 12) / 2;
   const p0 = await S.publicationPrint(story.pub(), null);
   const marks = runsOf(p0).filter((r) => MARKS.includes(r.text.trim()));
   ok('SB6 PDF, nothing picked: the marks centred on the sheet', marks.length === 4 && marks.every((r) => near(mid(r), 306, 1.5)), marks.map((r) => [r.text, r.x, mid(r)]));
