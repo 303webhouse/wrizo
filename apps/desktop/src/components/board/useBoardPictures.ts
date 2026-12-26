@@ -47,10 +47,11 @@ export async function photoFrom(file: File | null, make: (ref: string, h: number
 }
 
 // HER OWN PICKS LIE THREE ACROSS ON FREE LAND (the comic walk, Dec 26: a second ten landed exactly on the first and hid them)
+const SPREAD_W = 0.28;   // a touch narrower than one dropped, so a line between two can be seen
 const freeSpot = (there: Box[], h: number, from: number): { x: number; y: number } => {
-  for (let y = from; y < BOARD_MAX_Y - BOARD_BREATHING_ROOM - h; y += 0.02) for (const x of [0.052, 0.356, 0.66])   // clear of the tool squares at the Board's left
-    if (!there.some((b) => b.kind !== 'connection' && b.kind !== 'board-meta' && x < b.x + b.w + 0.002 && b.x < x + PICTURE_W + 0.002 && y < b.y + b.h + 0.01 && b.y < y + h + 0.01)) return { x, y };
-  return { x: 0.052, y: from };
+  for (let y = from; y < BOARD_MAX_Y - BOARD_BREATHING_ROOM - h; y += 0.02) for (const x of [0.055, 0.363, 0.671])   // clear of the tool squares at the Board's left
+    if (!there.some((b) => b.kind !== 'connection' && b.kind !== 'board-meta' && x < b.x + b.w + 0.01 && b.x < x + SPREAD_W + 0.01 && y < b.y + b.h + 0.01 && b.y < y + h + 0.01)) return { x, y };
+  return { x: 0.055, y: from };
 };
 
 /** Something that stands over the Board: a Card's pop-up, a Sheet, a menu or a dialog that is drawn. */
@@ -89,8 +90,8 @@ export function useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, pop
     const cardId = generateId();
     const line = photoFrom(file, (ref, h) => {
       change((prev) => prev.concat([{
-        id: cardId, kind: 'text', text: '', file: ref, w: PICTURE_W, h,
-        ...(spread ? freeSpot(liveBoxes(prev), h, Math.max(y, 0)) : { x: Math.min(Math.max(x, 0), 1 - PICTURE_W), y: Math.min(Math.max(y, 0), Math.max(BOARD_MAX_Y - BOARD_BREATHING_ROOM - h, 0)) }),
+        id: cardId, kind: 'text', text: '', file: ref, w: spread ? SPREAD_W : PICTURE_W, h: spread ? ((h - 0.02) * SPREAD_W) / PICTURE_W + 0.02 : h,
+        ...(spread ? freeSpot(liveBoxes(prev), ((h - 0.02) * SPREAD_W) / PICTURE_W + 0.02, Math.max(y, 0)) : { x: Math.min(Math.max(x, 0), 1 - PICTURE_W), y: Math.min(Math.max(y, 0), Math.max(BOARD_MAX_Y - BOARD_BREATHING_ROOM - h, 0)) }),
         z: prev.reduce((m, b) => Math.max(m, b.z), 0) + 1, updatedAt: new Date().toISOString(),
       }]));
       next();
