@@ -25,8 +25,6 @@ export function buildsContents(e: JournalEntry): boolean {
   if ((e.text ?? '').trim() || e.pageType === 'board' || e.pageType === 'script') return false;
   return specialOf({ id: e.id, name: e.pageSettings?.name ?? '', template: e.pageSettings?.template ?? null }) === 'toc';
 }
-/** A COLLECTION OF POEMS, whose every poem begins a page (Fable, Dec 25, 5:31 pm): a Table of Contents among its Sections says so, hers or one that fills itself. A single Poem she has split has none, and its parts run on. (No preset is kept on a Page, so nothing else can say it.) */
-export const isCollection = (sections: readonly (JournalEntry | undefined)[]): boolean => sections.some((e) => !!e && specialOf({ id: e.id, name: e.pageSettings?.name ?? '', template: e.pageSettings?.template ?? null }) === 'toc');
 export interface ContentsRow { id: string; name: string; level: number }
 export function contentsRows(id: string, sections: ReadonlyArray<ContentsRow & { bare?: boolean; map?: unknown }>): ContentsRow[] {
   const at = sections.findIndex((s) => s.id === id);
