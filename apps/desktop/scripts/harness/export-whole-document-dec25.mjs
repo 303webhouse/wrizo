@@ -11,6 +11,7 @@
 //   WD7  Word, no names and each Section on its own page
 //   WD8  Word: a formatted file comes back as the same Sections and the same words
 //   WD9  Word with her changes shown: her face, size and guide stay
+//   WD10 Word: a Contents takes its pages from the one count, laid as she set the file; both windows hand that over
 //   PD1  PDF, nothing picked: Courier Prime at 12 as before (a Page's born size does not move it)
 //   PD2  PDF, her face: picked, or set on each Page (two faces in one file), with its own letters embedded and drawn on screen; a letter's dress face stays out of it
 //   PD3  PDF, a face from her own computer: Tinos stands in; the window can ask which faces a PDF can hold
@@ -47,7 +48,7 @@ try {
     stdin: {
       contents: [
         "export * from './store/persistence';",
-        "export { readPublication, publicationPrint, publicationFile, webPage } from './reorg/publishing';",
+        "export { readPublication, publicationPrint, publicationFile, webPage, downloadWord } from './reorg/publishing';",
         "export { epubBytes } from './reorg/publishEpub';",
         "export { proseDocx } from './store/proseDocx';",
         "export { trackedDoc } from './store/trackedDoc';",
@@ -64,6 +65,8 @@ try {
     },
     bundle: true, write: false, format: 'cjs', platform: 'node', logLevel: 'silent', loader: { '.css': 'empty' },
     plugins: [{ name: 'files', setup(b) {
+      // the count lays its pages in a browser: here it only says what it was handed
+      b.onResolve({ filter: /\/countDoc$/ }, () => ({ path: 'count', namespace: 'count' })); b.onLoad({ filter: /.*/, namespace: 'count' }, () => ({ loader: 'js', contents: 'export const countDoc = async (entryId, ids, stale, shape) => { globalThis.wzCounted = { ids, shape }; return { list: [], paged: { parts: [], total: 1 } }; }; export const startPages = () => new Map();' }));
       b.onResolve({ filter: /\?worker/ }, (a) => ({ path: a.path, namespace: 'worker' })); b.onLoad({ filter: /.*/, namespace: 'worker' }, () => ({ contents: 'module.exports = class {};', loader: 'js' }));
       b.onResolve({ filter: /\?url$/ }, (a) => ({ path: a.path, namespace: 'url' })); b.onLoad({ filter: /.*/, namespace: 'url' }, (a) => ({ contents: `module.exports = ${JSON.stringify(fontFile(a.path))};`, loader: 'js' }));
       b.onResolve({ filter: /^@fontsource.*\.css$/ }, (a) => ({ path: a.path, namespace: 'css' })); b.onLoad({ filter: /.*/, namespace: 'css' }, () => ({ contents: '', loader: 'js' }));
@@ -185,6 +188,15 @@ try {
   const shown = { parts: dressed(pub, { face: 'Lora' }).parts.map((q) => ({ ...q, md: q.md.replace(P3.slice(0, 20), ''), src: (q.src ?? q.md).replace(P3.slice(0, 20), '') })), merge: S.trackedDoc };
   const w9 = S.proseDocx(pub.title, dressed(pub, { face: 'Lora' }).parts, null, null, null, [], undefined, null, shown);
   ok('WD9 with her changes shown, her face stays in the file\'s defaults', /<w:ins |<w:del /.test(partOf(w9, 'word/document.xml')) && /w:ascii="Lora"/.test(/<w:rPrDefault>.*?<\/w:rPrDefault>/s.exec(partOf(w9, 'word/styles.xml'))?.[0] ?? ''), partOf(w9, 'word/styles.xml').slice(0, 300));
+
+  // her Contents in Word takes each Section's page from the one count (reorg/countDoc.ts), laid as she set the file
+  const ten = plain(), tenPub = S.readPublication(ten.ids[0]);
+  const listing = { ...tenPub, parts: tenPub.parts.map((q, i) => (i ? q : { ...q, toc: [{ id: ten.ids[1], name: 'Keepers', level: 0 }] })) };
+  const asSet = (parts) => parts;
+  await S.downloadWord(listing, null, null, null, 'Keeping the Light', null, asSet);
+  const source = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
+  const hands = ['reorg/ExportWindow.tsx', 'reorg/ExportProject.tsx'].map((f) => /downloadWord\([^\n]*formattedRun\(parts, format,/.test(source(f)));
+  ok('WD10 Word: her Contents is counted as she set the file, and both windows hand that over', globalThis.wzCounted?.shape === asSet && hands.every(Boolean), { handed: typeof globalThis.wzCounted?.shape, hands });
 
   // ---- the PDF
   const fontsOf = async (family) => Promise.all(['latin-400-normal', 'latin-ext-400-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource', family, 'files', `${family}-${s}.woff`))), family === 'courier-prime' ? undefined : 'x')));
