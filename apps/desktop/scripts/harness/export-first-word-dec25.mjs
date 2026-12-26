@@ -3,10 +3,13 @@
 //   FW1  a style guide chosen on a new Paper is the Page's after her first words: MLA, its spacing, its size, its page numbers
 //   FW2  so are margins she chose with no guide
 //   FW3  a new Paper where she chose nothing is made as before
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
-let count = 0, fails = 0;
+let count = 0, fails = 0, shots = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 700)}`}`); };
 
 try {
@@ -40,13 +43,22 @@ try {
       await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'a new Paper', timeout: 30000 });
       await sleep(1200);
     };
-    // her first words, and the Page as it is then stored
+    // her first words, waited for in the store, and the Page's settings as they then stand (what was on screen is kept when they never come)
     const write = async (line) => {
       await press('.forward-only-editor', 500);
       if (!(await ev("!!document.activeElement?.closest('.forward-only-editor')"))) await ev("document.querySelector('.forward-only-editor')?.focus(); null");
       await app.typeKeys(line);
-      await sleep(1800);
-      return ev(`(() => { window.wrizoFlushNow?.(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const e = all.find((x) => !x.deletedAt && (x.text || '').includes(${J(line)})); return e ? e.pageSettings || {} : null; })()`);
+      const stored = `(() => { window.wrizoFlushNow?.(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const e = all.find((x) => !x.deletedAt && (x.text || '').includes(${J(line)})); return e ? e.pageSettings || {} : null; })()`;
+      let got = null;
+      for (let i = 0; i < 30 && !got; i += 1) { await sleep(400); got = await ev(stored); }
+      if (got) return got;
+      shots += 1;
+      const dir = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'frames');
+      fs.mkdirSync(dir, { recursive: true });
+      const shot = await app.cdp('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(path.join(dir, `first-word-${shots}.png`), Buffer.from(shot.data ?? shot.result?.data, 'base64'));
+      console.log(`NOT STORED (${shots}) ${J(await ev("({ hash: location.hash, editors: document.querySelectorAll('.forward-only-editor').length, shows: (document.querySelector('.forward-only-editor')?.textContent || '').slice(0, 80), active: String(document.activeElement?.className || document.activeElement?.tagName), rows: JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').map((x) => [x.pageType || '', (x.text || '').slice(0, 30), x.deletedAt || '']).slice(0, 6) })"))}`);
+      return null;
     };
 
     for (const look of ['machina', 'plateau']) {
