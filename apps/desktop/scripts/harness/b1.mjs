@@ -42,7 +42,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const LAPTOP_W = 1280;
 const WIDE_W = 2200;
-const LEGACY_W = 1099; // one px below DESKFRAME_MIN_WIDTH (1100) — the floor
+// PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+//> const LEGACY_W = 1099; // one px below DESKFRAME_MIN_WIDTH (1100) — the floor
+const LEGACY_W = 600;
 
 const freshDesk = async (app, width = 1400, height = 900) => {
   await app.goto('/');
@@ -644,6 +646,10 @@ await withHarness(async (app) => {
     legacyRoomGone === true, String(legacyRoomGone));
 
   await freshDesk(app, LAPTOP_W, 900);
+  // (MOBILE-B, Dec 26) "Open Notes" comes with the first note now (Fable, Dec 25, 11:09 am: an empty Notes panel says nothing): one note of her own, seeded through the seam, for the press below
+  await app.evalJs("window.wrizoCreateJournalPage({ id: 'b1-notes', text: 'Notes', source: 'page', origin: 'system', pageType: 'board', boxes: [{ id: 'b1-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, systemKind: 'notes', journalMoved: '2026-01-01T00:00:00.000Z' }, { id: 'b1-note', kind: 'text', x: 0.05, y: 0.05, w: 0.3, h: 0.08, z: 1, text: 'A note of hers.', madeAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z' }] }); window.wrizoFlushNow(); true");
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk, with her note (S5 cascade check)' });
   await app.goto('/project/new');
   await app.waitFor("!!document.querySelector('[data-kind=\"book\"]')", { label: 'CreateProject picker (S5 cascade check)' });
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
