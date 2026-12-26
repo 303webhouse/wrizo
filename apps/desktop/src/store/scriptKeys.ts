@@ -29,6 +29,15 @@ export const TAB_MAP: Record<ScriptElType, ScriptElType> = {
   general: 'action',
 };
 
+// A STAGE PLAY'S BLANK LINE (NOMAD, Dec 26; two acts typed): after a speech the next name stands ready, and a direction there took three Tabs, twenty-four times an act. In a play Tab goes round name, direction, blackout, scene, At Rise. On the line that
+// Enter gives after a direction the first Tab is the next name, as in a screenplay, and under a setting it is At Rise. `again`: this line has been turned by Tab already. A screenplay's map is untouched.
+const STAGE_TAB: Partial<Record<ScriptElType, ScriptElType>> = { character: 'action', action: 'transition', transition: 'scene', scene: 'shot', shot: 'character' };
+export function tabOnBlank(t: ScriptElType, form?: 'stage', again = false, above?: ScriptElType): ScriptElType {
+  if (!form) return TAB_MAP[t];
+  if (t === 'action' && !again) return above === 'scene' ? 'shot' : 'character';
+  return STAGE_TAB[t] ?? TAB_MAP[t];
+}
+
 // SCRIPT #2: TAB_MAP is what a BLANK line becomes in place. Tab on a WRITTEN line never rewrites it: it adds this element below (Final Draft 13 User Guide 1.26.2; after a written cue, a parenthetical, 1.25.8).
 export function tabAfterWritten(t: ScriptElType): ScriptElType {
   return t === 'character' ? 'paren' : TAB_MAP[t];

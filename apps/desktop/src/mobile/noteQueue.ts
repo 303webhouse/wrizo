@@ -7,7 +7,8 @@
 
 import type { Stroke } from '../types';
 
-export type NoteTarget = { kind: 'board'; id: string } | { kind: 'assets'; id: string } | { kind: 'unfiled' };
+// `page`: what she wrote through Write, a loose Page of its own (Fable, Dec 26, 7:13 am); `unfiled`: a note, to her Notes
+export type NoteTarget = { kind: 'board'; id: string } | { kind: 'assets'; id: string } | { kind: 'unfiled' } | { kind: 'page' };
 
 export interface WaitingNote {
   id: string;            // made on the phone at write time; the Card's own id when it lands

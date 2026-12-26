@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import type { JournalEntry, Project } from '../types';
-import { generateId, getDrawers, getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, saveJournalEntry, setProjectDrawer, setPageHome } from '../store/persistence';
+import { createDrawer, generateId, getDrawers, getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, saveJournalEntry, setProjectDrawer, setPageHome } from '../store/persistence';
 import { clone } from '../store/persistence/core';
 import { compareSections, createSet } from '../store/place';
-import { newTargetOf, projectOfEntry } from './railData';
+import { docsOf, newTargetOf, projectOfEntry, type RailDoc } from './railData';
+import { ensureDoc, placeAtEnd } from './parts';
+import { liveBoxes } from '../store/boxTombstones';
 import { docCalled } from '../store/docName';
 import { carryExport } from './docSettings';
 
@@ -19,8 +21,8 @@ import { carryExport } from './docSettings';
 // the new home is written FIRST and the page last, so a stop between the two leaves the Page where it was, whole, and at most an empty set behind. A Copy writes the new home first and each new Page after,
 // and never touches the original: a stop leaves her original and a part of the copy.
 
-export type PageActVerb = 'move' | 'copy' | 'add';
-export interface PageActRequest { verb: PageActVerb; entryId: string; name: string; /** 'add' knows where it goes; move and copy ask first */ target?: string }
+export type PageActVerb = 'move' | 'copy' | 'add' | 'pin';
+export interface PageActRequest { verb: PageActVerb; entryId: string; name: string; /** an Add to This Project knows where it goes; a move, a copy and an Add to a Project ask first */ target?: string; /** the others that go with it: several Cards of the Shelf in her hand (Fable, Dec 26) */ also?: readonly string[] }
 
 const listable = (e: JournalEntry): boolean => !e.deletedAt && !e.purgedAt && !getSystemKind(e) && !isPairedPlanBoard(e.id) && e.pageType !== 'board';
 
@@ -46,6 +48,12 @@ export function otherProjects(entryId: string): { id: string }[] {
   return getDrawers().filter((d) => !d.deletedAt && d.id !== here).map((d) => ({ id: d.id }));
 }
 
+/** The Boards a Page can be pinned to: every Board of hers that does not hold it yet, the newest first, each with the Project it is in. (The old sheet asked for the document first and the Board after.) */
+export function boardsFor(entryId: string): { id: string; project: string | null }[] {
+  return getJournalEntries().filter((b) => b.pageType === 'board' && b.id !== entryId && !b.deletedAt && !b.purgedAt && !getSystemKind(b) && !liveBoxes(b.boxes ?? []).some((x) => x.kind === 'page-pin' && x.entryId === entryId))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((b) => ({ id: b.id, project: projectOfEntry(b) }));
+}
+
 /** The Project she is in, when it is a real one (not the Notebook, not Unfiled). */
 export function liveProject(here: string | null): string | null {
   return here != null && getDrawers().some((d) => d.id === here && !d.deletedAt) ? here : null;
@@ -62,6 +70,60 @@ export function moveDoc(entryId: string, drawerId: string, untitled: string): Pa
   const home = newTargetOf(drawerId, untitled);   // the new home first (a set, when the Project had none of its own), the page last
   if (!home || !('binderId' in home)) return 'gone';
   return setPageHome(entryId, home.binderId) === 'filed' ? 'done' : 'gone';
+}
+
+/** THE PAGES THAT CAN TAKE IT AS A SECTION (Fable, Dec 26): those of the Project it goes to, newest first, each by its first Section. Only a Page of one Section goes into another; a screenplay into a screenplay and prose
+ *  into prose; a Board into none. The old "Add to…" sheet was the one road to it, in the old words (MOVES, COPIES, "File here as new Page"). */
+export function takersIn(entryId: string, drawerId: string, called: (d: RailDoc) => string): { id: string; name: string }[] {
+  const e = getJournalEntry(entryId), doc = docOfPage(entryId);
+  if (!e || e.pageType === 'board' || !doc || doc.parts.length > 1) return [];
+  const script = e.pageType === 'script', at = (d: RailDoc): string => d.parts.map((p) => p.updatedAt).sort().pop() ?? '';
+  return docsOf(drawerId).filter((d) => d.parts.length > 0 && !d.parts.some((p) => p.id === entryId) && (d.parts[0].pageType === 'script') === script)
+    .sort((a, b) => at(b).localeCompare(at(a))).map((d) => ({ id: d.parts[0].id, name: called(d) }));
+}
+
+/** INTO ANOTHER PAGE, as its last Section. The Page it goes into has its own set first (reorg/parts.ts ensureDoc), and this one moves last, so a stop between leaves both whole. */
+export function moveInto(entryId: string, leadId: string): PageActResult {
+  const e = getJournalEntry(entryId), r = e ? ensureDoc(leadId) : null;
+  if (!e || !r || !r.ok) return 'gone';
+  if (e.projectId === r.docId) return 'same';
+  if (setPageHome(entryId, r.docId) !== 'filed') return 'gone';
+  placeAtEnd(entryId);
+  return 'done';
+}
+
+/** The same with a copy: her original stays where it is. */
+export function copyInto(entryId: string, leadId: string): string | null {
+  const e = getJournalEntry(entryId), r = e ? ensureDoc(leadId) : null;
+  if (!e || !r || !r.ok) return null;
+  const made = copyOf(e, r.docId, new Date().toISOString());
+  saveJournalEntry(made);
+  placeAtEnd(made.id);
+  return made.id;
+}
+
+/** SEVERAL AT ONCE. Her Pages in the order they were begun, and her Boards. `one`: every Page of them is one Section, and all are prose or all are scripts, so they can be Sections of one Page. */
+export function sortedOf(ids: readonly string[]): { pages: string[]; boards: string[]; one: boolean } {
+  const all = ids.map((id) => getJournalEntry(id)).filter((e): e is JournalEntry => !!e), pages = all.filter((e) => e.pageType !== 'board').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return { pages: pages.map((e) => e.id), boards: all.filter((e) => e.pageType === 'board').map((e) => e.id), one: pages.length > 0 && new Set(pages.map((e) => e.pageType === 'script')).size === 1 && pages.every((e) => docOfPage(e.id)?.parts.length === 1) };
+}
+
+/** TOGETHER AS ONE NEW PAGE, a Section each, in that order: a month of mornings becomes December. The new Page's set is written first and each goes into it after, so a stop leaves what has not gone where it was. */
+export function gather(ids: readonly string[], drawerId: string, title: string, copy: boolean): void {
+  const home = createSet(drawerId, title).id, now = new Date().toISOString();
+  ids.forEach((id) => {
+    const e = getJournalEntry(id);
+    if (!e) return;
+    if (copy) { const made = copyOf(e, home, now); saveJournalEntry(made); placeAtEnd(made.id); } else if (setPageHome(id, home) === 'filed') placeAtEnd(id);
+  });
+}
+
+/** A new Project by the name she gives it, for a Page that has none to go to. */
+export function newProject(name: string, or: string): string {
+  const taken = new Set(getDrawers().map((d) => d.name)), want = name.replace(/\s+/g, ' ').trim() || or;
+  let made = want;
+  for (let n = 2; taken.has(made); n += 1) made = `${want} ${n}`;
+  return createDrawer(made).id;
 }
 
 /** What a copy of a Page is: her words, its settings, its tags, its ink and its script, in a new record. Not its notes or tutor thread, its Board place (the plan Board it was paired with), its links, its beat,
@@ -114,6 +176,8 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 /** Hold a Move, a Copy To or an Add to This Project; the dialog asks. */
 export function requestPageAct(req: PageActRequest): void { pending = req; notify(); }
+// a check asks for several here (window.wrizoPageAct, as store/persistence/seams.ts's own do); never read by the app
+if (typeof window !== 'undefined') (window as unknown as { wrizoPageAct?: unknown }).wrizoPageAct = requestPageAct;
 export function cancelPageAct(): void { if (pending) { pending = null; notify(); } }
 export function usePendingPageAct(): PageActRequest | null {
   return useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => pending);

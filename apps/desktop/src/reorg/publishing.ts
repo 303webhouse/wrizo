@@ -4,7 +4,6 @@ import type { PageType } from './pageTypes';
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
 import type { DocPart } from '../store/pageMeasure';
-import { trackedDoc } from '../store/trackedDoc';
 import { bookDepth, buildsContents, buildsItself, citedBy, contentsRows, isCollection, withBuilt } from '../store/builtSources';
 import { indexLines, isIndexSection } from '../store/bookIndex';
 import { indexOf, indexPrint, indexWords } from './indexActs';
@@ -47,10 +46,10 @@ import { parseTitlePage, type TitleSheetFields } from '../store/titlePage';
 import { anchorComments, commentCount } from '../store/commentAnchors';
 import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
-import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
-import { prosePdf, pdfFaceNames, type PdfPage, type ProsePdf } from '../store/prosePdf';
-import { pdfFace, faceFiles, travels, type PdfFace } from '../store/pdfFaces';
-import { prosePdfFonts, tinosPdfFonts } from '../store/prosePdfFonts';
+import type { DocxAsset } from '../store/proseDoc';
+import type { PdfPage, ProsePdf } from '../store/prosePdf';
+import type { PdfFace } from '../store/pdfFaces';
+import { writers } from './writers';   // the Word and PDF writers, in their own file
 import { firstPlanOf } from '../store/planShowing';
 import { docCalled, unnamedDoc } from '../store/docName';
 import type { Cover } from './bookCover';
@@ -461,6 +460,8 @@ async function bookLength(chosen: readonly PubViewPart[], shape?: (parts: DocPar
 
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
 export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, /** her words as Track Changes kept them (reorg/changesOut.ts): the file then shows her changes */ was: PubDoc | null = null, /** how she set the whole document, for the count its Contents reads (reorg/docFormat.ts formattedRun) */ shape?: (parts: DocPart[]) => DocPart[]): Promise<boolean> {
+  const w = await writers().catch(() => null);
+  if (!w) return false;   // the writer could not be read (offline before it was ever fetched): nothing is saved, and she is told the download failed
   const own = wordsOwnIndex(doc, ids), hers = own?.doc ?? doc;
   await withArt(hers, ids, attach);
   const out = await withInk(hers, ids);
@@ -471,8 +472,8 @@ export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, p
   // her Contents takes each Section's page from the one count (reorg/countDoc.ts); with none to count it names the Sections
   const chosen = chosenParts(out.parts, ids);
   const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id), undefined, shape) : null;
-  const bytes = proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before ? { parts: before, merge: trackedDoc } : null, (chosen as PubViewPart[]).some((p) => isBook(p.page?.stock)) ? await bookLength(chosen as PubViewPart[], shape) : 0);
-  return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
+  const bytes = w.proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before ? { parts: before, merge: w.trackedDoc } : null, (chosen as PubViewPart[]).some((p) => isBook(p.page?.stock)) ? await bookLength(chosen as PubViewPart[], shape) : 0);
+  return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), w.DOCX_MIME);
 }
 
 // HER INDEX IN THE WORD FILE is Word's own (reorg/indexWord.ts): where it goes out, the Sections are read once more, a mark after each mention, and its words are wrapped in Word's INDEX field. Her
@@ -496,14 +497,16 @@ function withPages(parts: readonly PubViewPart[], plan: PubPlan | null): readonl
 }
 
 /** The PDF's plain face is Times New Roman's widths, as the Word file's is (Fable, Dec 26, 4:08 am); Courier Prime picked for the whole file, under no paper guide, is set as it always was. Read with that export alone. */
-const pdfFaces = (doc: PubDoc, ids: readonly string[] | null) => {
+const pdfFaces = async (doc: PubDoc, ids: readonly string[] | null) => {
+  const w = await writers();
   const parts = doc.parts.filter((p) => ids === null || ids.includes(p.id)), picked = parts.find((p) => p.picked);
-  return picked?.picked?.face && picked.face === 'Courier Prime' && !paperGuide(parts) ? prosePdfFonts() : tinosPdfFonts();
+  return picked?.picked?.face && picked.face === 'Courier Prime' && !paperGuide(parts) ? w.prosePdfFonts() : w.tinosPdfFonts();
 };
 /** And her own (Fable, Dec 25): each face a Section or a stretch of words names, read with that export alone. */
 async function herFaces(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null): Promise<Map<string, PdfFace> | null> {
-  const names = pdfFaceNames(doc.title, doc.parts, ids, plan, attach);   // (her Index unpaged: its pages are a whole layout, and name no face)
-  return names.length ? new Map(await Promise.all(names.map(async (n): Promise<[string, PdfFace]> => [n, await pdfFace(n)]))) : null;
+  const w = await writers();
+  const names = w.pdfFaceNames(doc.title, doc.parts, ids, plan, attach);   // (her Index unpaged: its pages are a whole layout, and name no face)
+  return names.length ? new Map(await Promise.all(names.map(async (n): Promise<[string, PdfFace]> => [n, await w.pdfFace(n)]))) : null;
 }
 
 /** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
@@ -511,7 +514,7 @@ export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | nul
   try {
     await withArt(doc, ids, attach);
     const inked = await withInk(doc, ids);
-    const out = prosePdf(inked.title, withPages(inked.parts, plan), ids, await pdfFaces(inked, ids), plan, attach, await herFaces(inked, ids, plan, attach), cover);
+    const out = (await writers()).prosePdf(inked.title, withPages(inked.parts, plan), ids, await pdfFaces(inked, ids), plan, attach, await herFaces(inked, ids, plan, attach), cover);
     if (!out) return 'failed';
     if ('missing' in out) return out;
     return triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
@@ -533,9 +536,11 @@ export async function webPage(doc: PubDoc, ids: readonly string[] | null, plan: 
   await withArt(doc, ids, attach);
   const f = publicationFile(await withInk(doc, ids, true), 'html', ids, plan, attach);
   const face = webPicks(chosenParts(doc.parts, ids))?.face;
-  if (!f || !face || !travels(face)) return f;
+  if (!f || !face) return f;
+  const w = await writers();
+  if (!w.travels(face)) return f;
   const base64 = (bytes: Uint8Array): string => { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(s); };
-  const { css } = await faceFiles(face, (_i, bytes) => `data:font/woff;base64,${base64(bytes)}`);
+  const { css } = await w.faceFiles(face, (_i, bytes) => `data:font/woff;base64,${base64(bytes)}`);
   return { ...f, content: (f.content as string).replace('</style>', () => `</style>\n<style>\n${css}\n</style>`) };
 }
 
@@ -567,7 +572,7 @@ export async function publicationPrint(doc: PubDoc, ids: readonly string[] | nul
   try {
     await withArt(doc, ids, attach);
     const inked = await withInk(doc, ids);
-    return prosePdf(inked.title, withPages(inked.parts, plan), ids, await pdfFaces(inked, ids), plan, attach, await herFaces(inked, ids, plan, attach), cover);
+    return (await writers()).prosePdf(inked.title, withPages(inked.parts, plan), ids, await pdfFaces(inked, ids), plan, attach, await herFaces(inked, ids, plan, attach), cover);
   } catch {
     return null;
   }

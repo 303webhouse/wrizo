@@ -1,6 +1,6 @@
 // the link dock's reader: a linked card or page, read-only, beside the page; its words as plain lines, live from the store [LinkDockReader §1]
 // ONE EXCEPTION (Fable, Dec 25, 4:13 pm): a Source Card stands here with its boxes, so a source is filled beside her Paper, where "+" put it.
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
 import { getJournalEntry, saveJournalEntry, subscribe } from '../store/persistence';
 import { SOURCE_KIND_ID } from '../store/sourceKind';
 import { CardFacts } from '../reorg/CardFields';
@@ -10,8 +10,28 @@ import { recordCopy } from '../store/voiceWall';
 import { liveBoxes } from '../store/boxTombstones';   // a reader never sees a tombstoned or purged card (box-tombstones T11)
 import type { LinkDockRef } from '../store/linkDock';
 
+// TAB STAYS IN THE MENU WHILE A CARD IS DOCKED (walk, Dec 26; Fable, 8:45 am). Past the last control, or back before the first, the Page took the keyboard with its caret at the very start, and what she
+// typed next went in before her first sentence. Tab goes round the docked menu instead; Esc still leaves the dock, and a press on the Page is a press on the Page.
+function useTabStays(ref: RefObject<HTMLDivElement | null>): void {
+  useEffect(() => {
+    const root = ref.current?.closest<HTMLElement>('.wz-tutor-panel') ?? ref.current;
+    if (!root) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const all = [...root.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]')].filter((x) => x.tabIndex >= 0 && !(x as HTMLButtonElement).disabled && x.getClientRects().length > 0);
+      const at = all.indexOf(e.target as HTMLElement);
+      if (at < 0 || at !== (e.shiftKey ? 0 : all.length - 1)) return;
+      e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0].focus();
+    };
+    root.addEventListener('keydown', onKey);
+    return () => root.removeEventListener('keydown', onKey);
+  });
+}
+
 export function LinkDockReader({ dock, onClose }: { dock: LinkDockRef; onClose: () => void }) {
   const { t } = useDeskLexicon();
+  const read = useRef<HTMLDivElement | null>(null);
+  useTabStays(read);
   // the item's text, re-read whenever the store changes (an edit to the card elsewhere shows here)
   const text = useSyncExternalStore(subscribe, () => {
     const e = getJournalEntry(dock.entryId);
@@ -27,7 +47,7 @@ export function LinkDockReader({ dock, onClose }: { dock: LinkDockRef; onClose: 
   if (source) return <SourceDock dock={dock} onClose={onClose} />;
   return (
     // text copied from the reader is the writer's own, so it passes the Voice Wall when pasted [LinkDockReader §2]
-    <div className="wz-link-dock" onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordCopy(sel); }} data-talk-card={talk ? '' : undefined} data-link-dock-entry={dock.entryId} {...(dock.boxId ? { 'data-link-dock-box': dock.boxId } : {})}>
+    <div ref={read} className="wz-link-dock" onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordCopy(sel); }} data-talk-card={talk ? '' : undefined} data-link-dock-entry={dock.entryId} {...(dock.boxId ? { 'data-link-dock-box': dock.boxId } : {})}>
       {/* the header carries the item's kind word, its name, and Undock - which returns the Grafts list (one item at a time: to swap, Undock, then Dock) */}
       <div className="wz-link-dock-head">
         <span className="wz-link-dock-kind">{dock.boxId ? t('linksKindCard') : t('linksKindPage')}</span>
@@ -46,6 +66,7 @@ function SourceDock({ dock, onClose }: { dock: LinkDockRef; onClose: () => void 
   const boxes = liveBoxes(getJournalEntry(dock.entryId)?.boxes);
   const card = boxes.find((x) => x.id === dock.boxId);
   const ref = useRef<HTMLDivElement | null>(null);
+  useTabStays(ref);
   useEffect(() => {
     if (card && !card.text && !Object.values(card.fields ?? {}).some(Boolean)) ref.current?.querySelector<HTMLInputElement>('input.wz-cf-value')?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps

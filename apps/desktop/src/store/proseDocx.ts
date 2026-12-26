@@ -66,21 +66,23 @@ function textRun(s: Seg, text: string): string {
   return `<w:r>${p.length ? `<w:rPr>${p.join('')}</w:rPr>` : ''}${body}</w:r>`;
 }
 
-// HER CHAPTER OPENING (store/proseDoc.ts): her first words in small capitals, as Word draws its own; or Word's own drop cap, a framed paragraph of her letter before her paragraph. The frame is three of her lines;
-// the letter's capitals stand from the first line's to the third line's foot. Word has no lines to count here, so a paragraph that would not fill three of them is left as it is
+// HER CHAPTER OPENING (store/proseDoc.ts): her first words in small capitals, as Word draws its own; or Word's own drop cap, a framed paragraph of her letter before her paragraph. The frame is three of her lines, or two
+// for a paragraph that fills only two; the letter's capitals stand from the first line's to the last one's foot. Word has no lines to count here, so it is reckoned by her letters; a single line is left as it is
 function openedIn(b: Block, line: number, room: number, face = WORD_FACE, points = WORD_POINTS): { cap: string; rest: Block } {
   const { opening, ...plain } = b;
   if (opening === 'small') return { cap: '', rest: { ...plain, lines: [smallFirst(b.lines[0]!), ...b.lines.slice(1)] } };
   const split = splitCap(b.lines[0]!);
   const size = split?.like.points ?? points, name = split?.like.font ?? face;
   const about = room / 20 / (size * (name === 'Courier Prime' ? 0.6 : 0.46));   // her letters to a line, about
-  if (!split || (b.lines.length < 3 && shortForCap(b.lines.map((l) => l.map((x) => x.text).join('')).join(' '), about))) return { cap: '', rest: plain };
+  const said = b.lines.map((l) => l.map((x) => x.text).join('')).join(' ');
+  const deep = !split ? 0 : b.lines.length >= 3 || !shortForCap(said, about) ? 3 : b.lines.length === 2 || said.length > about ? 2 : 0;
+  if (!split || !deep) return { cap: '', rest: plain };
   const pitch = (wordSingle(name) * size * line) / 240, tall = WORD_CAP[name] ?? WORD_CAP[WORD_FACE]!;
-  // (the frame's one exact line sets its letter on a baseline four fifths down it: from there it is lowered, or raised, to her third line's)
-  const low = Math.round((0.4 * pitch - tall.ascent * size) * 2);
-  const cap = textRun({ ...split.like, points: (2 * pitch) / tall.cap + size, sup: undefined, sub: undefined }, split.cap).replace('<w:sz ', `<w:position w:val="${low}"/><w:sz `);
+  // (the frame's one exact line sets its letter on a baseline four fifths down it: from there it is lowered, or raised, to her last line's beside it)
+  const low = Math.round(((deep === 3 ? 0.4 : 0.6) * pitch - tall.ascent * size) * 2);
+  const cap = textRun({ ...split.like, points: ((deep - 1) * pitch) / tall.cap + size, sup: undefined, sub: undefined }, split.cap).replace('<w:sz ', `<w:position w:val="${low}"/><w:sz `);
   return {
-    cap: `<w:p><w:pPr><w:keepNext/><w:framePr w:dropCap="drop" w:lines="3" w:wrap="around" w:vAnchor="text" w:hAnchor="text"/><w:spacing w:before="0" w:after="0" w:line="${Math.round(60 * pitch)}" w:lineRule="exact"/><w:textAlignment w:val="baseline"/><w:rPr>${cap.match(/<w:rPr>(.*?)<\/w:rPr>/)![1]}</w:rPr></w:pPr>${cap}</w:p>`,
+    cap: `<w:p><w:pPr><w:keepNext/><w:framePr w:dropCap="drop" w:hSpace="${Math.round(size * 5)}" w:lines="${deep}" w:wrap="around" w:vAnchor="text" w:hAnchor="text"/><w:spacing w:before="0" w:after="0" w:line="${Math.round(20 * deep * pitch)}" w:lineRule="exact"/><w:textAlignment w:val="baseline"/><w:rPr>${cap.match(/<w:rPr>(.*?)<\/w:rPr>/)![1]}</w:rPr></w:pPr>${cap}</w:p>`,
     rest: { ...plain, indent: undefined, tabs: undefined, lines: [split.rest, ...b.lines.slice(1)] },
   };
 }
@@ -412,13 +414,16 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     const room = wordsTwips(s), high = s.book ? paperTwips(s).h - s.book.head - s.book.foot : 0;   // her words' width, in twips; a printed book's text block
     // a name a third down: the room above it to a third of her paper, less the top margin and the height of its own letters. The paragraph before it leaves no room after itself: Word takes that room
     // out of the name's when the name begins a page (seen in Word: 12 points high)
-    const set = b.third ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h / 3) - marginsOf(s).head - Math.round((b.size ?? 16) * 16)) } : doc.blocks[i + 1]?.third ? { ...b, close: true as const, ends: undefined } : b;
+    // a paragraph set close (an Indented one) keeps the room under it before a block that stands apart (Fable, Dec 26, 7:54 am), as paginate in store/prosePdf.ts has it: never before a list or another close one,
+    // nor between the lines of one run of hers (`Line`); a paper's guide has no such room
+    const after = doc.blocks[i + 1], roomy = !doc.paper && !!b.close && !b.ends && !!after && !(after.bullet || after.list || after.num || after.close || after.mark === 'Line');
+    const set = b.third ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h / 3) - marginsOf(s).head - Math.round((b.size ?? 16) * 16)) } : after?.third ? { ...b, close: true as const, ends: undefined } : roomy ? { ...b, ends: true as const } : b;
     // what stands after a table, or after the note or caption under one, keeps the room a paragraph leaves (Fable, Dec 26, 4:08 am); none where paragraphs stand close, or at the head of a page
     const prev = doc.blocks[i - 1]?.figure;
     const apart = !!prev && !prev.sheet && !(prev.art && !prev.below.length) && !b.close && !b.fresh && !b.third && !b.before && !chapter(i);
     const laid = apart && !b.figure && !b.opening ? { ...set, before: 240 } : set;
     if (!b.figure) {
-      const open = laid.opening ? openedIn(laid, line, room, doc.face, doc.size) : null;
+      const open = laid.opening ? openedIn(laid, line, room, doc.face, doc.size ?? doc.normal) : null;
       const xml = para(open?.rest ?? laid, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet);
       return (open?.cap ?? '') + (b.ink ? inked(xml, b, line, room, images) : xml);
     }
@@ -455,7 +460,7 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     ['_rels/.rels', rels([['officeDocument', 'word/document.xml']])],
     ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ...feet.map((_, i): [string, string] => ['footer', `footer${i + 1}.xml`]), ...heads.map((_, i): [string, string] => ['header', `header${i + 1}.xml`]), ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`]), ...(said.length ? [['comments', 'comments.xml'] as [string, string]] : []), ...(index || cut >= 0 || book ? [['settings', 'settings.xml'] as [string, string]] : [])])],
     ['word/document.xml', documentXml(body, lastSect())],
-    ['word/styles.xml', styles(doc.face, doc.size).replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind, doc.paper)).join('')}${said.length ? COMMENT_STYLES : ''}${index ? INDEX_STYLES : ''}</w:styles>`)],
+    ['word/styles.xml', styles(doc.face, doc.size ?? doc.normal).replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind, doc.paper)).join('')}${said.length ? COMMENT_STYLES : ''}${index ? INDEX_STYLES : ''}</w:styles>`)],
     ['word/numbering.xml', numbering(doc.blocks.some((b) => (b.bullet ?? 0) > 3), [...lists.values()])],
     ...feet.map((x, i): [string, string] => [`word/footer${i + 1}.xml`, x]),
     ...heads.map((x, i): [string, string] => [`word/header${i + 1}.xml`, x]),

@@ -1,6 +1,7 @@
 // CHECK THIS SCRIPT (Fable, Dec 25, 8:55 pm; NOMAD): at Feedback's foot on a script, with No AI on or off. A press reads the script (store/scriptCheck.ts) and lists what is plainly so, a line each with her words in it. A press on a line
 // goes there and lights it once; "Two names, or one?" opens Rename Everywhere. Read again two seconds after she stops, as the Names tab is, so a line she has mended leaves the list. Nothing is kept.
-import { useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { paintScaleOf } from '../store/paintScale';
+import { useCallback, useEffect, useState, type MouseEvent, useRef } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { openMenuAt } from '../store/menusDrawers';
 import { subscribe } from '../store/persistence';
@@ -68,10 +69,21 @@ export default function ScriptCheck({ entryId, form, open }: { entryId: string; 
     host.go({ section: f.section, element: f.element, order: 0 });
     lightWhenUp(entryId);
   };
+  // WHAT IT FOUND COMES INTO SIGHT (NOMAD, Dec 26; an ordinary laptop's 590 px): the list stood under the menu's foot, and a press seemed to do nothing. The menu rolls only as far as it must, and never past the button
+  const box = useRef<HTMLDivElement>(null);
+  const press = () => {
+    read();
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      const el = box.current?.getBoundingClientRect(), body = box.current?.closest<HTMLElement>('.wz-drawer-body');
+      if (!el || !body) return;
+      const b = body.getBoundingClientRect(), under = Math.min(el.bottom - b.bottom, el.top - b.top - 8);
+      if (under > 0) body.scrollTop += under / paintScaleOf(body);
+    }));
+  };
   const say = (f: Finding) => t(SAYS[f.kind]).replace('{words}', () => f.words).replace('{next}', () => f.next ?? '');
   return (
-    <div className="wz-sc" data-script-check="">
-      <button type="button" className="wz-said-door" data-script-check-go="" onMouseDown={holdFocus} onClick={read}><span>{t('scriptCheck')}</span></button>
+    <div ref={box} className="wz-sc" data-script-check="">
+      <button type="button" className="wz-said-door" data-script-check-go="" onMouseDown={holdFocus} onClick={press}><span>{t('scriptCheck')}</span></button>
       <div role="status">
         {found && found.length === 0 && <p className="wz-sc-none" data-script-check-none="">{t('scriptCheckNone')}</p>}
       </div>

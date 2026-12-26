@@ -16,10 +16,11 @@ import { penField } from '../../store/penHold';
 // Commit-processing for an element that's about to stop being active:
 // auto (CONT'D) first (name-matching reads the raw typed case), then
 // uppercase-on-commit for the types that display uppercase.
-export function commitElement(elements: ScriptEl[], index: number, form?: ScriptForm): ScriptEl[] {
+/** `was`: the line as it stood when she came to it, where the host knows it. */
+export function commitElement(elements: ScriptEl[], index: number, form?: ScriptForm, was?: Pick<ScriptEl, 't' | 'text'> | null): ScriptEl[] {
   const el = elements[index];
   if (!el) return elements;
-  const text = commitText(el.t, applyAutoContd(elements, index, el.text), form);
+  const text = commitText(el.t, applyAutoContd(elements, index, el.text, was), form);
   if (text === el.text) return elements;
   return elements.map((e, i) => (i === index ? { ...e, text } : e));
 }

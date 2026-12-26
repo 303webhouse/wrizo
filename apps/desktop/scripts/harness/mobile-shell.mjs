@@ -49,6 +49,8 @@ const pagesWithText = (text) => rows('journalEntries').filter((r) => r.pageType 
 // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
 //> const journalNotes = (text) => pagesWithText(text).filter((r) => r.origin === 'journal' && r.projectId === null && r.id.startsWith('n-'));
 const journalNotes = (text) => cardsWithText(text).filter((c) => c.box.id.startsWith('n-') && (c.board.boxes || []).some((b) => b.kind === 'board-meta' && b.systemKind === 'notes')).map((c) => c.box);   // successor: an unfiled phone note is a Card in Notes, under its own id
+// (MOBILE-B, Dec 26) what she wrote through Write: a loose Page of her own, with the id the phone gave it
+const writtenPages = (text) => pagesWithText(text).filter((r) => r.origin === 'loose' && r.projectId === null && r.id.startsWith('n-'));
 const landed = (text) => cardsWithText(text).length + pagesWithText(text).length;   // wherever it went
 
 const T = (n) => new Date(Date.UTC(2026, 10, 20, 9, n)).toISOString();
@@ -462,22 +464,32 @@ try {
       await write('Writing on the bus,'); await write('Writing on the bus, the window fogged.');
       const q1 = await queued();
       await signal(); await sleep(9500);   // a signal, and longer than the companion's own 8 s try
-      ok('WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', q1.length === 1 && q1[0].text === 'Writing on the bus, the window fogged.' && q1[0].to.kind === 'unfiled' && landed('Writing on the bus, the window fogged.') === 0 && landed('Writing on the bus,') === 0 && pages() === before && A.asked === 0, `queued=${JSON.stringify(q1.map((n) => n.text))} asked=${A.asked} pages=${pages() - before}`);
+      // SUPERSEDED (MOBILE-B, Dec 26, Write makes a Page, loose, on her Shelf (Fable, Dec 26, 7:13 am); a note stays what goes to Notes). As it stood:
+      //> ok('WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', q1.length === 1 && q1[0].text === 'Writing on the bus, the window fogged.' && q1[0].to.kind === 'unfiled' && landed('Writing on the bus, the window fogged.') === 0 && landed('Writing on the bus,') === 0 && pages() === before && A.asked === 0, `queued=${JSON.stringify(q1.map((n) => n.text))} asked=${A.asked} pages=${pages() - before}`);
+      ok('WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', q1.length === 1 && q1[0].text === 'Writing on the bus, the window fogged.' && q1[0].to.kind === 'page' && landed('Writing on the bus, the window fogged.') === 0 && landed('Writing on the bus,') === 0 && pages() === before && A.asked === 0, `queued=${JSON.stringify(q1.map((n) => n.text))} asked=${A.asked} pages=${pages() - before}`);
       await reload();   // closed mid-writing
-      for (let i = 0; i < 60 && journalNotes('Writing on the bus, the window fogged.').length === 0; i++) await sleep(500);
+      // SUPERSEDED (MOBILE-B, Dec 26, Write makes a Page, loose, on her Shelf (Fable, Dec 26, 7:13 am); a note stays what goes to Notes). As it stood:
+      //> for (let i = 0; i < 60 && journalNotes('Writing on the bus, the window fogged.').length === 0; i++) await sleep(500);
+      for (let i = 0; i < 60 && writtenPages('Writing on the bus, the window fogged.').length === 0; i++) await sleep(500);
       // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
       //> ok('WRITE closed mid-writing, her words go to the Journal when it next opens, once', journalNotes('Writing on the bus, the window fogged.').length === 1 && landed('Writing on the bus, the window fogged.') === 1 && journalNotes('Writing on the bus, the window fogged.')[0].id === q1[0]?.id, `pages=${pagesWithText('Writing on the bus, the window fogged.').length}`);
-      ok('WRITE closed mid-writing, her words go to Notes when it next opens, once', journalNotes('Writing on the bus, the window fogged.').length === 1 && landed('Writing on the bus, the window fogged.') === 1 && journalNotes('Writing on the bus, the window fogged.')[0].id === q1[0]?.id, `pages=${pagesWithText('Writing on the bus, the window fogged.').length}`);
+      // SUPERSEDED (MOBILE-B, Dec 26, Write makes a Page, loose, on her Shelf (Fable, Dec 26, 7:13 am); a note stays what goes to Notes). As it stood:
+      //> ok('WRITE closed mid-writing, her words go to Notes when it next opens, once', journalNotes('Writing on the bus, the window fogged.').length === 1 && landed('Writing on the bus, the window fogged.') === 1 && journalNotes('Writing on the bus, the window fogged.')[0].id === q1[0]?.id, `pages=${pagesWithText('Writing on the bus, the window fogged.').length}`);
+      ok('WRITE closed mid-writing, her words are a Page when it next opens, once', writtenPages('Writing on the bus, the window fogged.').length === 1 && landed('Writing on the bus, the window fogged.') === 1 && writtenPages('Writing on the bus, the window fogged.')[0].id === q1[0]?.id, `pages=${pagesWithText('Writing on the bus, the window fogged.').length}`);
       const mine = 'First line of the page.\n\n  A second paragraph, kept as typed.  ';
       await openWrite();
       const blank = await js(`document.querySelector('${PAD}').value`);
       await write(mine); await click('[data-done]');
       const back = await until("document.querySelector('[data-write]') && document.querySelector('.mc-bar')", 'the Desk after Done', 8000);
-      for (let i = 0; i < 60 && journalNotes(mine).length === 0; i++) await sleep(500);
+      // SUPERSEDED (MOBILE-B, Dec 26, Write makes a Page, loose, on her Shelf (Fable, Dec 26, 7:13 am); a note stays what goes to Notes). As it stood:
+      //> for (let i = 0; i < 60 && journalNotes(mine).length === 0; i++) await sleep(500);
+      for (let i = 0; i < 60 && writtenPages(mine).length === 0; i++) await sleep(500);
       await sleep(1500); await signal(); await sleep(1500);
       // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
       //> ok('WRITE each opening is a new page; Done goes back to the Desk and makes one Journal Page of exactly her words', blank === '' && back && journalNotes(mine).length === 1 && landed(mine) === 1 && (await queued()).length === 0, `blank=${blank === ''} back=${back} pages=${journalNotes(mine).length}`);
-      ok('WRITE each opening is a new page; Done goes back to the Desk and makes one note of exactly her words', blank === '' && back && journalNotes(mine).length === 1 && landed(mine) === 1 && (await queued()).length === 0, `blank=${blank === ''} back=${back} pages=${journalNotes(mine).length}`);
+      // SUPERSEDED (MOBILE-B, Dec 26, Write makes a Page, loose, on her Shelf (Fable, Dec 26, 7:13 am); a note stays what goes to Notes). As it stood:
+      //> ok('WRITE each opening is a new page; Done goes back to the Desk and makes one note of exactly her words', blank === '' && back && journalNotes(mine).length === 1 && landed(mine) === 1 && (await queued()).length === 0, `blank=${blank === ''} back=${back} pages=${journalNotes(mine).length}`);
+      ok('WRITE each opening is a new page; Done goes back to the Desk and makes one Page of exactly her words', blank === '' && back && writtenPages(mine).length === 1 && landed(mine) === 1 && (await queued()).length === 0, `blank=${blank === ''} back=${back} pages=${writtenPages(mine).length}`);
       const count = pages();
       await openWrite(); await write('never mind'); await write(''); await click('.mc-head .mc-back');
       await until("document.querySelector('[data-write]')", 'the Desk after Back', 8000); await sleep(2500);
@@ -485,11 +497,17 @@ try {
       await openWrite(); A.offline = true; await write('left by Back, with no signal'); await click('.mc-head .mc-back');
       const marked = await until("document.querySelector('[data-waiting]') && document.body.innerText.includes('left by Back, with no signal')", 'the waiting mark', 8000);
       A.offline = false; await signal();
-      for (let i = 0; i < 60 && journalNotes('left by Back, with no signal').length === 0; i++) await sleep(500);
-      ok('WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', marked && journalNotes('left by Back, with no signal').length === 1, `marked=${marked} pages=${journalNotes('left by Back, with no signal').length}`);
+      // SUPERSEDED (MOBILE-B, Dec 26, Write makes a Page, loose, on her Shelf (Fable, Dec 26, 7:13 am); a note stays what goes to Notes). As it stood:
+      //> for (let i = 0; i < 60 && journalNotes('left by Back, with no signal').length === 0; i++) await sleep(500);
+      for (let i = 0; i < 60 && writtenPages('left by Back, with no signal').length === 0; i++) await sleep(500);
+      // SUPERSEDED (MOBILE-B, Dec 26, Write makes a Page, loose, on her Shelf (Fable, Dec 26, 7:13 am); a note stays what goes to Notes). As it stood:
+      //> ok('WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', marked && journalNotes('left by Back, with no signal').length === 1, `marked=${marked} pages=${journalNotes('left by Back, with no signal').length}`);
+      ok('WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', marked && writtenPages('left by Back, with no signal').length === 1, `marked=${marked} pages=${writtenPages('left by Back, with no signal').length}`);
       ok('WRITE the writing page fits: nothing sideways, targets 48px or more', problems.length === 0, problems.join(' ; '));
     } else {
-      for (const name of ['WRITE it is a bare editor: Back, Done and the page, the cursor in it, no bottom bar and no title field', 'WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', 'WRITE closed mid-writing, her words go to Notes when it next opens, once', 'WRITE each opening is a new page; Done goes back to the Desk and makes one note of exactly her words', 'WRITE an emptied page leaves nothing, on the phone or the account', 'WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', 'WRITE the writing page fits: nothing sideways, targets 48px or more']) ok(name, false, 'no Write door yet');
+      // SUPERSEDED (MOBILE-B, Dec 26, Write makes a Page, loose, on her Shelf (Fable, Dec 26, 7:13 am); a note stays what goes to Notes). As it stood:
+      //> for (const name of ['WRITE it is a bare editor: Back, Done and the page, the cursor in it, no bottom bar and no title field', 'WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', 'WRITE closed mid-writing, her words go to Notes when it next opens, once', 'WRITE each opening is a new page; Done goes back to the Desk and makes one note of exactly her words', 'WRITE an emptied page leaves nothing, on the phone or the account', 'WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', 'WRITE the writing page fits: nothing sideways, targets 48px or more']) ok(name, false, 'no Write door yet');
+      for (const name of ['WRITE it is a bare editor: Back, Done and the page, the cursor in it, no bottom bar and no title field', 'WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', 'WRITE closed mid-writing, her words are a Page when it next opens, once', 'WRITE each opening is a new page; Done goes back to the Desk and makes one Page of exactly her words', 'WRITE an emptied page leaves nothing, on the phone or the account', 'WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', 'WRITE the writing page fits: nothing sideways, targets 48px or more']) ok(name, false, 'no Write door yet');
     }
     await goto('#/desk');
 

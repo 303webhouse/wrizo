@@ -1,7 +1,9 @@
 // THE WAYS INTO THE EXPORT WINDOW (Nick, Dec 21, his default 3): Publish's Export button (reorg/PublishView.tsx), Export on This Page in the Pages menu
 // (reorg/panels/DocsPanel.tsx), and Ctrl + Shift + E (and Ctrl + P, which prints her Page without opening it). The window is mounted by the Page's own editor (pages/PageEditor.tsx; a screenplay's, components/ScriptEditor.tsx), which saves what she typed first.
 // Nothing here runs on her typing: the listener reads a chord and stops at once on any other key.
-import { createElement, useEffect, useRef, useState, type ComponentType } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
+import { later } from '../components/later';
+import { laterCode } from '../store/laterCode';
 import { getJournalEntry } from '../store/persistence';
 import { flushAll } from '../store/flushRegistry';
 import { holdsSheets } from '../store/inkSheet';
@@ -48,7 +50,7 @@ export function useExportDoor(entryId: string, on: boolean, open: () => void, sa
       if (printing.current) return;
       printing.current = true;
       keep.current?.();
-      void import('./printPage').then((m) => m.printPage(entryId)).then((printed) => { if (!printed) go(); }, () => go()).finally(() => { printing.current = false; });
+      void printer().then((m) => m.printPage(entryId)).then((printed) => { if (!printed) go(); }, () => go()).finally(() => { printing.current = false; });
     };
     const chord = (e: KeyboardEvent) => {
       if (keep.current && isPrintChord(e)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) print(); return; }
@@ -63,19 +65,17 @@ export function useExportDoor(entryId: string, on: boolean, open: () => void, sa
 
 type WindowProps = { entryId: string; onClose: () => void; /** opened by a screenplay's Publish (Fable, Dec 25): the window says first that nothing is posted */ fromPublish?: boolean };
 
-/** The window itself, fetched only when she opens it: nothing of it loads before. A fetch that fails closes it again, so the page under it stands. */
+// The windows come in their own files, by themselves once the app is quiet (Fable, Dec 26: until now they were asked for at her first press, so with no connection that press did nothing at all)
+const shut = (p: WindowProps) => p.onClose();
+const PageWindow = later<WindowProps>(2, () => import('./ExportWindow').then((m) => m.ExportWindow), shut);
+const ScriptWindow = later<WindowProps>(5, () => import('./ExportScript').then((m) => m.ExportScript), shut);
+const BoardWindow = later<WindowProps>(13, () => import('./ExportBoard').then((m) => m.ExportBoardWindow), shut);
+const printer = laterCode(13, () => import('./printPage'));
+
+/** The window for what this Page is, as it is when she opens it. */
 export function ExportWindowDoor(props: WindowProps) {
-  const [Win, setWin] = useState<ComponentType<WindowProps> | null>(null);
-  const close = useRef(props.onClose);
-  close.current = props.onClose;
-  useEffect(() => {
-    let live = true;
-    const kind = getJournalEntry(props.entryId)?.pageType;
-    const got = kind === 'script' ? import('./ExportScript').then((m) => m.ExportScript) : kind === 'board' ? import('./ExportBoard').then((m) => m.ExportBoardWindow) : import('./ExportWindow').then((m) => m.ExportWindow);
-    void got.then((W) => { if (live) setWin(() => W); }).catch(() => { if (live) close.current(); });
-    return () => { live = false; };
-  }, []);
-  return Win ? createElement(Win, props) : null;
+  const [kind] = useState(() => getJournalEntry(props.entryId)?.pageType);
+  return createElement(kind === 'script' ? ScriptWindow : kind === 'board' ? BoardWindow : PageWindow, props);
 }
 
 /** A Board that holds Sheets goes out too (reorg/ExportBoard.tsx): Ctrl + Shift + E and the Pages menu's Export answer while it is open. A Board with none answers neither with a window. */

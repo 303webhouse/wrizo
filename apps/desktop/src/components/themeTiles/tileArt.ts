@@ -1,7 +1,7 @@
 import { FX, FX_HEAD } from '../../flux3/fluxMark';
 
 // THE FIVE THEME TILES' PICTURES (the Wrizors' final page, theme-thumbnails-concept.html, Dec 6; Nick's notes to 2:43 am). Each tile is 206 x 150: the theme's NAME in the middle, in its own type, and the theme's own
-// progress instrument working on the name (Arbor's rhizome grows from behind it, Machina's underline steps under it, Flux's name glitches, Nomad's five stage glyphs light like stars, Fugue's two slashes part).
+// progress instrument working on the name (Arbor's rhizome grows from behind it, Machina's underline steps under it, Flux's name glitches, Nomad's land by night with a figure of stars coming on over it, Fugue's two slashes part).
 // Each function draws once into an <svg> it is handed and returns paint(t): the picture at t milliseconds into the tile's loop. A tile is still unless it is played; REST is the moment each shows still (its finished one).
 // Ported from the page's own code with its numbers; only the faces' names are the app's (the page names its own), and Flux's colours are the splash's (flux3/fluxMark.tsx).
 
@@ -196,44 +196,31 @@ function flux(svg: SVGSVGElement, uid: string): Paint {
   };
 }
 
-// ---------- NOMAD: the five stage glyphs ARE the name: they light one at a time like stars; at the goal a brass thread joins them, then fades ----------
-const GLYPHS: Record<string, string[]> = {
-  Ideas: ['M8.6 17.6 C8.6 15.4, 15.4 15.4, 15.4 17.6 C15.4 19.8, 8.6 19.8, 8.6 17.6 Z', 'M12 15.6 L12 10.4', 'M12 10.4 C12 7.2, 15.4 5.6, 18 6.2 C17.6 9, 14.6 10.6, 12 10.4', 'M12 11.6 C11.4 9.2, 8.6 8.2, 6.4 9 C7.2 11.2, 9.8 12, 12 11.6'],
-  Text: ['M4.4 16.6 C8 15.2, 10.6 9, 13.2 8.6 C15.4 8.3, 14.6 12.2, 12.6 12.6 M13.2 12.4 C16 13, 18 14.6, 19.8 16.8'],
-  Feedback: ['M10 5.4 C5.4 8.6, 5.4 15.4, 10 18.6 M14 5.4 C18.6 8.6, 18.6 15.4, 14 18.6', 'M12.8 12 a0.8 0.8 0 1 0 -1.6 0 a0.8 0.8 0 1 0 1.6 0'],
-  Page: ['M7.2 4.8 L16.4 5.4 L17.6 19.2 L6.6 18.6 L7.2 4.8 M13.6 5.2 L17.2 8.8'],
-  'Final draft': ['M17 10.6 a5 5 0 1 0 -10 0 a5 5 0 1 0 10 0', 'M12.9 10.6 a0.9 0.9 0 1 0 -1.8 0 a0.9 0.9 0 1 0 1.8 0', 'M4.4 19.4 L19.6 19.2'],
+// ---------- NOMAD: the land by night as it is drawn now (nomad/Plate.tsx, NomadLand: the same shapes and colors), the name on it; the stars of one figure come on over the horizon, its lines flash once and stay ----------
+const BIRD: { stars: [number, number][]; edges: [number, number][] } = {   // the library's own (nomad/figures.ts, "bird")
+  stars: [[0.02, 0.28], [0.18, 0.2], [0.34, 0.34], [0.48, 0.52], [0.62, 0.34], [0.8, 0.2], [0.98, 0.28], [0.48, 0.7], [0.4, 0.88]],
+  edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [3, 7], [7, 8]],
 };
 function nomad(svg: SVGSVGElement, uid: string): Paint {
-  const d = el('defs', {}, svg), rg = el('radialGradient', { id: `${uid}nsky`, cx: 0.5, cy: 1, r: 1 }, d);
-  el('stop', { offset: 0, 'stop-color': '#2A1612' }, rg); el('stop', { offset: 1, 'stop-color': '#0D0807' }, rg);
-  el('rect', { width: W, height: H, fill: `url(#${uid}nsky)` }, svg);
+  const d = el('defs', {}, svg);
+  const fade = (n: string, down: boolean, stops: [number, string][]) => { const g = el('linearGradient', { id: `${uid}n${n}`, x1: 0, y1: 0, x2: down ? 0 : 1, y2: 1 }, d); for (const [o, k] of stops) el('stop', { offset: o, 'stop-color': k }, g); return `url(#${uid}n${n})`; };
+  const land = el('g', { transform: `translate(0 ${H - W}) scale(${W / 120})` }, svg);   // drawn in a square of 120 that stands on the tile's foot
+  el('rect', { width: 120, height: 80, fill: fade('sky', true, [[0.3, '#140607'], [0.7, '#2A0A0A'], [1, '#B54D25']]) }, land);
   const R = rng(7);
-  for (let i = 0; i < 30; i++) el('circle', { cx: R() * W, cy: R() * H, r: 0.4 + R() * 0.5, fill: '#C9C0A8', opacity: 0.2 + R() * 0.25 }, svg);
-  const ORDER = ['Ideas', 'Text', 'Feedback', 'Page', 'Final draft'], S = 26, GAP = 8, x0 = CX - (5 * S + 4 * GAP) / 2, y0 = CY - S / 2 - 6, ctr: number[][] = [];
-  const thread = el('path', { fill: 'none', stroke: '#FF9800', 'stroke-width': 1.2, 'stroke-linecap': 'round', opacity: 0, pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1 }, svg);
-  const gl = ORDER.map((k, i) => {
-    const x = x0 + i * (S + GAP);
-    ctr.push([x + S / 2, y0 + S / 2]);
-    const g = el('g', { transform: `translate(${x} ${y0}) scale(${S / 24})`, fill: 'none', stroke: '#5A4A3E', 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
-    GLYPHS[k].forEach((p) => el('path', { d: p }, g));
-    return g;
-  });
-  let dd = 'M' + ctr[0][0] + ' ' + (ctr[0][1] + S / 2 + 3);
-  for (let i = 1; i < 5; i++) { const a = ctr[i - 1], b = ctr[i]; dd += ` Q${(a[0] + b[0]) / 2} ${b[1] + S / 2 + (i % 2 ? 9 : -1)} ${b[0]} ${b[1] + S / 2 + 3}`; }
-  thread.setAttribute('d', dd);
-  el('text', { x: CX, y: CY + 30, 'text-anchor': 'middle', fill: '#A88F7C', 'font-family': F_NOMAD, 'font-weight': 600, 'font-size': 8.5, 'letter-spacing': '5.5' }, svg).textContent = 'NOMAD';
-  const LIT = [2, 0, 4, 1, 3];
+  for (let i = 0; i < 26; i++) el('circle', { cx: 4 + R() * 112, cy: 37 + R() * 35, r: 0.22 + R() * 0.3, fill: '#F3EAD9', opacity: 0.2 + R() * 0.3 }, land);
+  el('rect', { y: 78, width: 120, height: 42, fill: fade('flat', true, [[0, '#4A170F'], [1, '#2A0C08']]) }, land);
+  el('path', { d: 'M0 79.500C14 75.500 24 76 36 78.500C52 76 60 77.500 70 78.500C86 74.500 100 76 120 78.500V86C90 81.500 40 82 0 86Z', fill: '#2B0D09' }, land);
+  el('path', { d: 'M64 120C70 106 88 93 120 84V120Z', fill: fade('side', false, [[0, '#2E0E09'], [1, '#1C0706']]) }, land);
+  el('path', { d: 'M0 93C10 84 21 82 30 85C34 87 33 92 30 97C26 104 36 112 58 120H0Z', fill: fade('lit', false, [[0, '#7A2B17'], [1, '#3A120B']]) }, land);
+  el('path', { d: 'M30 85C34 87 33 92 30 97C26 104 36 112 58 120H84C64 114 46 104 40 95C37 90 34 86.500 30 85Z', fill: fade('shade', false, [[0, '#210906'], [1, '#2A0C08']]) }, land);
+  const at = BIRD.stars.map(([x, y]) => [CX - 48 + x * 96, 4 + y * 66]);
+  const lines = BIRD.edges.map(([a, b]) => el('line', { x1: at[a]![0]!, y1: at[a]![1]!, x2: at[b]![0]!, y2: at[b]![1]!, stroke: '#F3EAD9', 'stroke-width': 1, 'stroke-linecap': 'round', opacity: 0 }, svg));
+  const stars = at.map(([x, y], i) => el('circle', { cx: x!, cy: y!, r: i % 3 ? 1.5 : 2, fill: '#FFF6E4', opacity: 0 }, svg));
+  word(svg, 'NOMAD', { y: 113, fill: '#F0E9D6', 'font-family': F_NOMAD, 'font-weight': 600, 'font-size': 22, 'letter-spacing': '7', dx: 3.5 });
   return (t) => {
-    const p = clamp((t - 200) / 2600);
-    LIT.forEach((gi, k) => {
-      const on = p >= (k + 1) / 5, glow = on && t < 3900;
-      gl[gi].setAttribute('stroke', on ? (glow ? '#F4ECDA' : '#C9B79E') : '#5A4A3E');
-      (gl[gi] as SVGElement).style.filter = glow ? 'drop-shadow(0 0 3px rgba(244,236,218,.6))' : 'none';
-    });
-    const k = t < 3000 ? 0 : t < 3500 ? ease((t - 3000) / 500) : 1;
-    thread.setAttribute('stroke-dashoffset', String(1 - k));
-    thread.setAttribute('opacity', String(t < 3000 ? 0 : t < 4100 ? 1 : Math.max(0, 1 - (t - 4100) / 900)));
+    stars.forEach((s, i) => { const k = ease(clamp((t - 200 - i * 260) / 320)), lit = t > 2850 && t < 3900; s.setAttribute('opacity', String(k)); (s as SVGElement).style.filter = lit ? 'drop-shadow(0 0 3px rgba(255,246,228,.8))' : 'none'; });
+    // drawn in one second as the last star comes on, bright once, then quiet
+    lines.forEach((l, i) => { const on = ease(clamp((t - 2700 - i * 60) / 300)), flash = t < 3100 ? 0 : t < 3300 ? (t - 3100) / 200 : clamp(1 - (t - 3300) / 700); l.setAttribute('opacity', String(on * (0.42 + 0.58 * flash))); });
   };
 }
 

@@ -90,7 +90,9 @@ await withHarness(async (app) => {
       if ((await ev("document.querySelector('[data-text-fold=pagesetup]')?.getAttribute('aria-expanded')")) !== 'true') await press('[data-text-fold=pagesetup]');
       const menu = await soft("!!document.querySelector('[data-text-fold-body=pagesetup] .wz-page-setup-seg[role=radiogroup]')", 4000);
       const i = MARGINS.indexOf(margin);
-      const radioSel = `[data-text-fold-body=pagesetup] .wz-page-setup-seg[role=radiogroup] > [role=radio]:nth-of-type(${i + 1})`;
+      // SUCCESSOR (Dec 26, Fable 8:45: a Blank Page's Middle Tab row stands first in the fold). As it stood, verbatim:
+      //> const radioSel = `[data-text-fold-body=pagesetup] .wz-page-setup-seg[role=radiogroup] > [role=radio]:nth-of-type(${i + 1})`;
+      const radioSel = `[data-text-fold-body=pagesetup] .wz-page-setup-seg[role=radiogroup]:not(:has([data-middle-tab])) > [role=radio]:nth-of-type(${i + 1})`;
       const radioWord = menu ? await ev(`(document.querySelector(${q(radioSel)}) || {}).textContent || null`) : null;
       // DIAG (run 45441205946: Normal's press stored, Narrow's and Wide's stored nothing): each radio's box and what the point at its centre really hits
       const hits = menu ? await ev("[...document.querySelectorAll('[data-text-fold-body=pagesetup] .wz-page-setup-seg[role=radiogroup] > [role=radio]')].map((b) => { const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return { word: b.textContent.trim(), box: [r.left, r.top, r.width, r.height].map((n) => Math.round(n)), hit: h === b || b.contains(h) ? 'itself' : h ? (h.tagName.toLowerCase() + '.' + [...h.classList].slice(0, 3).join('.') + ' ' + (h.textContent || '').trim().slice(0, 24)) : null }; })") : null;

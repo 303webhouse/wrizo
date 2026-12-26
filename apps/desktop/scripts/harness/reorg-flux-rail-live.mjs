@@ -199,7 +199,9 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.wz-reorg-swatches [data-swatch=\"#B7FF3C\"]')?.click(); null"); await sleep(500);
   const boxes = await app.evalJs("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-box')].map((b) => { const s = getComputedStyle(b); return [s.backgroundColor, s.webkitTextFillColor || s.color]; })");
   const limeBox = (boxes || []).find((b) => b[0] === LIME);
-  ok('R9 Box settings offers the six signals 01 to 06 (named on hover) beside Custom…; pressing 02 draws her box in lime, its letters 4.5:1 or better', !!bs && JSON.stringify(bs.swatches) === JSON.stringify(SIGNALS) && /^Custom/.test(bs.own) && !!limeBox && contrast(limeBox[1], limeBox[0]) >= 4.5, { bs, boxes });
+  // PARKED, NOT DELETED (Fable, Dec 26: one set of words; a color of her own is "Your Own Color" in every look). As it stood, verbatim:
+  //> ok('R9 Box settings offers the six signals 01 to 06 (named on hover) beside Custom…; pressing 02 draws her box in lime, its letters 4.5:1 or better', !!bs && JSON.stringify(bs.swatches) === JSON.stringify(SIGNALS) && /^Custom/.test(bs.own) && !!limeBox && contrast(limeBox[1], limeBox[0]) >= 4.5, { bs, boxes });
+  ok('R9-2 [successor] Box settings offers the six signals 01 to 06 (named on hover) beside Your Own Color; pressing 02 draws her box in lime, its letters 4.5:1 or better', !!bs && JSON.stringify(bs.swatches) === JSON.stringify(SIGNALS) && /^Your Own Color/.test(bs.own) && !!limeBox && contrast(limeBox[1], limeBox[0]) >= 4.5, { bs, boxes });
   await app.evalJs(door('reorg-projects')); await sleep(600);
   const page2 = await app.evalJs(PAGE);
   // SUPERSEDED (#142, Nick Nov 26: no rail pop-out covers the page - the page gives way from the rail's side), the original verbatim:

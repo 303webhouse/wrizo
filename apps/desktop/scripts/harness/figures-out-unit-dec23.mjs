@@ -77,7 +77,12 @@ try {
   //> ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before', w === WAS.word && p === WAS.pdf, { w, p });
   const files = unzip(word.proseDocx('A Title', sample(), null)), bare = Object.fromEntries(Object.entries(files).map(([n, v]) => [n, v.replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')]));
   const u = crypto.createHash('sha256').update(JSON.stringify(bare)).digest('hex');
-  ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before, but for the hidden marks of its Sections', u === WAS.word && w !== u && p === WAS.pdf, { w, u, p });
+  // SUPERSEDED (EXPORT, Dec 26; Fable, 4:08 am: the last line of a list leaves the room any paragraph leaves). The style sheet's list line is Word's own contextualSpacing now: the one difference in the Word parts,
+  // and the line is put back here before the sum. The line as it stood:
+  //> ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before, but for the hidden marks of its Sections', u === WAS.word && w !== u && p === WAS.pdf, { w, u, p });
+  const LIST = '<w:pPr><w:contextualSpacing/></w:pPr></w:style>', styled = bare['word/styles.xml'] ?? '';
+  const asWas = crypto.createHash('sha256').update(JSON.stringify({ ...bare, 'word/styles.xml': styled.replace(LIST, '<w:pPr><w:spacing w:after="0"/></w:pPr></w:style>') })).digest('hex');
+  ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before, but for the hidden marks of its Sections and the list style\'s own line', asWas === WAS.word && styled.split(LIST).length === 2 && w !== u && p === WAS.pdf, { w, u, asWas, p });
 } catch (e) { ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before', false, String(e)); }
 
 let O = null, figures = null, captions = null, chart = null, html = null;

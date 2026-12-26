@@ -22,6 +22,7 @@ import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { ensureDoc, joinPart, setPartTemplate, splitPart, undoSplit, type SplitToken } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
 import { firstLine } from '../store/entryText';
+import { ownName } from '../reorg/pageHead';
 import { ForwardOnlyEditor, type EditorMode } from '../components/ForwardOnlyEditor';
 import { useSurfaceSelection } from '../components/useSurfaceSelection';
 import { MarksBar } from '../components/MarksBar';
@@ -1149,7 +1150,7 @@ function PageEditorView({ id }: { id: string }) {
   const fromStepLabel = (location.state as { fromStepLabel?: string } | null)?.fromStepLabel ?? null;
   // PAGE TEMPLATES - set by a template pick that opened THIS page (the words never moved): the chip then reads "Opened as a new page · Back".
   const openedByTemplate = (location.state as { openedByTemplate?: boolean } | null)?.openedByTemplate === true;
-  const pageTitle = text.trim() ? firstLine(text).slice(0, 40) : 'Untitled';
+  const pageTitle = (entry && ownName(entry).slice(0, 40)) || (text.trim() ? firstLine(text).slice(0, 40) : 'Untitled');
 
   // the durable-relationship doors: pairing, porting and pinning outlive the visit, so they birth the page FIRST and then act on the real row, as one act: no dangling pointer, no orphan [PageEditor §11]
   const withBirth = (act: (pageId: string) => void) => () => {
@@ -1569,7 +1570,9 @@ function PageEditorView({ id }: { id: string }) {
   const layoutPick = mode === 'drafting' && layout && layout.id === id ? layout.pick : null;
   const offering = reorgTop && mode === 'drafting' && !publishing && !unborn && !layoutPick && text === '' && !templatesPutAway(id);
   const specialHere = offering ? specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) : null;
-  const offered = specialHere === 'title' ? titleOffers(styleGuideOf(id) ?? 'none') : [];
+  // (a script's Title Page has one layout, the one its PDF and its files read: Book Title and Report Cover are no play's, and while they stood over it Tab never came to the title. NOMAD, Dec 26)
+  const ofScript = specialHere === 'title' && !!entry && partsOfDoc(entry).parts.some((p) => p.kind === 'script');
+  const offered = specialHere === 'title' && !ofScript ? titleOffers(styleGuideOf(id) ?? 'none') : [];
   // the sources Section's two (item 4), where its style keeps a list (AP has none)
   const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
   const offersRefs = specialHere === 'sources' && !!refStyle && !built;   // not over a list that builds itself: its own head holds Import References

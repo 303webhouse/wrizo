@@ -40,7 +40,10 @@ export function movedScene(from: ScriptDoc, to: ScriptDoc | null, sceneId: strin
   let target = to ? regroup(to) : rest;
   // a script that holds only the blank heading a new one starts with takes the scene in its place
   if (to && target.length === 1 && !target[0].heading.text.trim() && !target[0].body.length) target = [];
-  const at = beforeId === null ? target.length : target.findIndex((s) => s.heading.id === beforeId);
+  // its end is after its last words: Enter on a blackout leaves the next scene's blank heading there, and a scene moved behind it left an empty scene in the middle of the act (NOMAD, Dec 26)
+  let end = target.length;
+  while (end > 0 && ![target[end - 1]!.heading, ...target[end - 1]!.body].some((e) => e.text.trim())) end -= 1;
+  const at = beforeId === null ? end : target.findIndex((s) => s.heading.id === beforeId);
   if (at < 0) return null;
   const placed = [...target.slice(0, at), scene, ...target.slice(at)];
   if (to) return { from: docOf(rest), to: docOf(placed) };

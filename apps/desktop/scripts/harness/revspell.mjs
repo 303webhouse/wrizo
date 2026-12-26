@@ -143,8 +143,20 @@ const s1v5 = (all) => {
   return { pass: stray.length === 0 && off.length === 7 && JSON.stringify(fields) === JSON.stringify(['author', 'contact', 'words']) && JSON.stringify(each) === '[1,1,1,1]' && !!titleLine && !/spellCheck/.test(titleLine), stray, fields, each };
 };
 const s1Now5 = s1v5(sites);
-ok('S1 [export-author successor]: no PROSE editor host hardcodes spellCheck={false}; the ONLY hardcoded-off sites are the named fields and command inputs, the Export window\'s Author among them, each matched by name and each really there',
-  s1Now5.pass, JSON.stringify(s1Now5));
+// SUCCESSOR (Fable, Dec 26, 9:08: the Export window's running heads are her name and a title, both written elsewhere: spell check stays off). As the line stood, verbatim:
+//> ok('S1 [export-author successor]: no PROSE editor host hardcodes spellCheck={false}; the ONLY hardcoded-off sites are the named fields and command inputs, the Export window\'s Author among them, each matched by name and each really there',
+//> s1Now5.pass, JSON.stringify(s1Now5));
+const ALLOWED_OFF_V6 = [...ALLOWED_OFF_V5, { name: 'the Export window\'s running heads (Fable, Dec 26)', test: (s) => s.startsWith('reorg/ExportFormat.tsx:') && /data-export-head=\{side\}/.test(s) }];
+const s1v6 = (all) => {
+  const off = all.filter((x) => /spellCheck=\{false\}/.test(x));
+  const stray = off.filter((x) => !ALLOWED_OFF_V6.some((a) => a.test(x)));
+  const fields = off.map((x) => (/data-field="([a-z]+)"/.exec(x) || [])[1] || null).filter(Boolean).sort();
+  const each = [1, 2, 3, 4, 5].map((n) => off.filter((x) => ALLOWED_OFF_V6[n].test(x)).length);   // the phrase, the word, the who-fields, the author, the heads: each really there, once
+  return { pass: stray.length === 0 && off.length === 8 && JSON.stringify(fields) === JSON.stringify(['author', 'contact', 'words']) && JSON.stringify(each) === '[1,1,1,1,1]' && !!titleLine && !/spellCheck/.test(titleLine), stray, fields, each };
+};
+const s1Now6 = s1v6(sites);
+ok('S1 [running-heads successor]: no PROSE editor host hardcodes spellCheck={false}; the ONLY hardcoded-off sites are the named fields and command inputs, the Export window\'s Author and running heads among them, each matched by name and each really there',
+  s1Now6.pass, JSON.stringify(s1Now6));
 // its mutants: a NEW hardcoded-off site anywhere else, and a SECOND one inside DestructiveConfirm on an unnamed element, must each turn it RED
 const s1MutOther = s1v2([...sites, 'components/SomeNewPanel.tsx:<textarea className="wz-new-notes" spellCheck={false} />']);
 const s1MutSameFile = s1v2([...sites, 'components/DestructiveConfirm.tsx:<textarea className="wz-destructive-note" spellCheck={false} />']);
@@ -165,8 +177,13 @@ const s1Mut4 = [[...sites, 'components/SomeNewPanel.tsx:<textarea className="wz-
 //> s1Now4.pass && s1Mut4.every((r) => r.pass === false && r.stray.length === 1), JSON.stringify(s1Mut4));
 const s1Mut5 = [[...sites, 'components/SomeNewPanel.tsx:<textarea className="wz-new-notes" spellCheck={false} />'], [...sites, 'components/DestructiveConfirm.tsx:<textarea className="wz-destructive-note" spellCheck={false} />'],
   [...sites, 'components/cascade/SettingsPanel.tsx:<textarea className="wz-cascade-notes" spellCheck={false} />'], [...sites, 'reorg/ExportFormat.tsx:<textarea data-export-note="" spellCheck={false} />']].map(s1v5);
-ok('S1 (mutants) [export-author successor]: a new spellCheck={false} in another file, or a second one beside a named input on an element that is not it, turns the successor RED',
-  s1Now5.pass && s1Mut5.every((r) => r.pass === false && r.stray.length === 1), JSON.stringify(s1Mut5));
+// SUCCESSOR (the same ruling): its mutants. As the line stood, verbatim:
+//> ok('S1 (mutants) [export-author successor]: a new spellCheck={false} in another file, or a second one beside a named input on an element that is not it, turns the successor RED',
+//> s1Now5.pass && s1Mut5.every((r) => r.pass === false && r.stray.length === 1), JSON.stringify(s1Mut5));
+const s1Mut6 = [[...sites, 'components/SomeNewPanel.tsx:<textarea className="wz-new-notes" spellCheck={false} />'], [...sites, 'components/DestructiveConfirm.tsx:<textarea className="wz-destructive-note" spellCheck={false} />'],
+  [...sites, 'components/cascade/SettingsPanel.tsx:<textarea className="wz-cascade-notes" spellCheck={false} />'], [...sites, 'reorg/ExportFormat.tsx:<textarea data-export-note="" spellCheck={false} />']].map(s1v6);
+ok('S1 (mutants) [running-heads successor]: a new spellCheck={false} in another file, or a second one beside a named input on an element that is not it, turns the successor RED',
+  s1Now6.pass && s1Mut6.every((r) => r.pass === false && r.stray.length === 1), JSON.stringify(s1Mut6));
 // ARCHIVED PARK (#13 step 14): archive/revspell.mjs.parked.md record 3
 const STEP11_GONE = ['pages/JournalEntry.tsx'];
 const s2v2 = (list) => {

@@ -18,8 +18,11 @@ const WORDS = 'The morning light came in low across the table, and she began to 
 const STORE = "(() => JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'))()";
 // every Section's saved stamp and settings, as the store holds them now
 const ALL = `(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const out = {}; for (const e of ${STORE}) if (${q(IDS)}.includes(e.id)) out[e.id] = { u: e.updatedAt, s: e.pageSettings || null }; return out; })()`;
-const CHIP = (fold, n) => `document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg [role=radio]:nth-child(${n + 1})')`;
-const CHOSEN = (fold) => `(() => { const z = document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg'); return z ? [...z.querySelectorAll('[role=radio]')].findIndex((b) => b.getAttribute('aria-checked') === 'true') : -1; })()`;
+// SUCCESSOR (Dec 26, Fable 8:45: a Blank Page's Middle Tab row stands first in the fold). As the two stood, verbatim:
+//> const CHIP = (fold, n) => `document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg [role=radio]:nth-child(${n + 1})')`;
+const CHIP = (fold, n) => `document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg:not(:has([data-middle-tab])) [role=radio]:nth-child(${n + 1})')`;
+//> const CHOSEN = (fold) => `(() => { const z = document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg'); return z ? [...z.querySelectorAll('[role=radio]')].findIndex((b) => b.getAttribute('aria-checked') === 'true') : -1; })()`;
+const CHOSEN = (fold) => `(() => { const z = document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg:not(:has([data-middle-tab]))'); return z ? [...z.querySelectorAll('[role=radio]')].findIndex((b) => b.getAttribute('aria-checked') === 'true') : -1; })()`;
 const SLIDER = "document.querySelector('[data-text-fold-body=\"pagesetup\"] .wz-page-setup-range')";
 const HEADER = "document.querySelector('[data-text-fold-body=\"pagesetup\"] .wz-page-setup-text')";
 const SET_VALUE = (el, v) => `(() => { const el = ${el}; if (!el) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${q(String(v))}); el.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`;

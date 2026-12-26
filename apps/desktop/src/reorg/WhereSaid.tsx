@@ -23,11 +23,10 @@ import { partsOfDoc } from './partsSeam';
 import { useProjectName } from './ReorgRail';
 import { goOpenScript, openScriptPlace, wantJump } from './search/openScript';
 import { startBoardTrip } from './split/fullTrip';
+import { Said } from './SaidDoors';
 import { SaidTile } from './SaidTile';
 import { saidCarded, saidKept, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
-import { ContinuityDoor } from './ContinuityCheck';
-import { openFootAgain } from './backMenu/FeedbackHome';
-import { carrySaid, setSaid, shutSaid, useSaid, useSaidOpen } from './whereSaidState';
+import { carrySaid, setSaid, shutSaid, useSaid } from './whereSaidState';
 import { fromWorld } from './world/worldTrip';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
@@ -43,23 +42,8 @@ function light(editor: HTMLElement, spans: { at: number; end: number }[], presse
 }
 
 const Arrow = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M13.5 8h-10M7 4.5L3.5 8 7 11.5" /></svg>);
-const Said = () => (<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 5h16v11h-8l-5 4v-4H4z" /><path d="M8 9h8M8 12.5h5" /></svg>);
 const LinkMark = () => (<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6.5 9.5l3-3M7 4.8l1.3-1.3a2.6 2.6 0 0 1 3.7 3.7L10.7 8.5M9 11.2l-1.3 1.3a2.6 2.6 0 0 1-3.7-3.7L5.3 7.5" /></svg>);
 const CardMark = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 3.5h12v9H2zM4.5 6.5h7M4.5 9.5h4.5" /></svg>);
-
-/** The door at the foot of Feedback's lenses. */
-export function WhereSaidDoor({ entryId }: { entryId: string }) {
-  const { t } = useDeskLexicon();
-  return (
-    <div className="wz-said-doors" data-said-doors="">
-      <div className="wz-tutor-h">{t('whereSaidProject')}</div>
-      <ContinuityDoor entryId={entryId} />
-      <button type="button" className="wz-said-door" data-said-door="" onMouseDown={holdFocus} onClick={() => { openFootAgain('checks'); setSaid({ open: true, card: null, cur: null, light: null, q: '', more: false, shut: [] }); }}>
-        <Said /><span>{t('whereSaid')}</span><span className="wz-said-chev" aria-hidden="true">›</span>
-      </button>
-    </div>
-  );
-}
 
 /** A sentence of hers with the name in it marked. */
 function marked(line: Line): ReactNode[] {
@@ -382,9 +366,3 @@ function SaidView({ entryId }: { entryId: string }) {
   );
 }
 export const WhereSaid = memo(SaidView);
-
-/** Feedback's own body, or the list in its place. It alone watches for the list opening, so a press draws this and not the whole menu. */
-export function SaidSwitch({ entryId, on, children }: { entryId: string; on: boolean; children: ReactNode }) {
-  const open = useSaidOpen();
-  return <>{on && open ? <WhereSaid entryId={entryId} /> : children}</>;
-}

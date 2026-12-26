@@ -79,6 +79,7 @@ export const MODULE_PARTS = {
     'components/board/CardTurnHandle.tsx',   // NOMAD N3: the handle that turns a Card
     'components/board/useRailLinkDrag.ts', 'components/board/useBoardGestures.ts', 'components/board/useBoardKeys.ts',
     'components/board/useBoardPictures.ts',   // a picture dropped or pasted onto a Board
+    'components/board/useBoardHand.ts',   // VISUAL-B, Dec 26: several Cards taken in her hand
     'components/board/useDiceHost.ts',   // STUDIO's dice: what the tray at a Board's foot may read and write
     'components/board/PlaceSign.tsx',   // part F: a place on the land stands as a sign and a name
     'components/board/BoardFilter.tsx',   // T5: the filter row at the Board's head

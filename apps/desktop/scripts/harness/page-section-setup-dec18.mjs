@@ -43,8 +43,11 @@ const PAGE = "(() => { const p = document.querySelector('.mode-page'); if (!p) r
 const FOLDS = "(() => [...document.querySelectorAll('.wz-sliver-panel [data-text-fold-wrap]')].map((e) => e.getAttribute('data-text-fold-wrap')))()";
 const VISIBLE_ZONES = "(() => [...document.querySelectorAll('.wz-sliver-panel .wz-page-setup')].filter((e) => e.getClientRects().length).length)()";
 // the Nth margins chip of a fold's zone (0 Normal, 1 Narrow, 2 Wide)
-const CHIP = (fold, n) => `document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg [role=radio]:nth-child(${n + 1})')`;
-const CHOSEN = (fold) => `(() => { const z = document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg'); return z ? [...z.querySelectorAll('[role=radio]')].findIndex((b) => b.getAttribute('aria-checked') === 'true') : -1; })()`;
+// SUCCESSOR (Dec 26, Fable l124-fable-1: a Blank Page has its Middle Tab row too, the first such row in the fold). As the two stood, verbatim:
+//> const CHIP = (fold, n) => `document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg [role=radio]:nth-child(${n + 1})')`;
+const CHIP = (fold, n) => `document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg:not(:has([data-middle-tab])) [role=radio]:nth-child(${n + 1})')`;
+//> const CHOSEN = (fold) => `(() => { const z = document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg'); return z ? [...z.querySelectorAll('[role=radio]')].findIndex((b) => b.getAttribute('aria-checked') === 'true') : -1; })()`;
+const CHOSEN = (fold) => `(() => { const z = document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup-seg:not(:has([data-middle-tab]))'); return z ? [...z.querySelectorAll('[role=radio]')].findIndex((b) => b.getAttribute('aria-checked') === 'true') : -1; })()`;
 
 try {
   await withHarness(async (app) => {

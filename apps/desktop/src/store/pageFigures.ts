@@ -58,7 +58,7 @@ function measure(f: Figure, out: OutFigure, dress: Dress): number {
     // a chart is drawn 624 by 360 and takes the page's width; a picture takes the part of it she set, by its own shape
     const shape = out.kind === 'chart' ? 360 / 624 : (f.h ?? 3) / (f.w ?? 4);
     const wide = dress.widthPx * (out.kind === 'chart' ? 1 : PART[(f.attrs ?? []).find(([k]) => k === 'fit')?.[1] ?? 'full'] ?? 1);
-    host.appendChild(el('div', `height:${Math.min(wide * shape, TALLEST_IMAGE_PT * PT_PX) * FINE}px`));
+    host.appendChild(el('div', `height:${(Math.min(wide * shape, TALLEST_IMAGE_PT * PT_PX) + 3 * PT_PX) * FINE}px`));   // (and the letters' room under it: a picture's line in the files)
   }
   for (const line of out.below) host.appendChild(words('div', line));
   document.body.appendChild(host);
@@ -96,7 +96,7 @@ export function withFigures(laid: Laid, blocks: readonly FigBlock[], H: number):
   const lines = laid.lines.slice(), units: LineUnit[] = laid.units.slice();
   for (const b of blocks) {
     if (!b.h || b.h > H || !units[b.from]) continue;
-    lines[b.from] = '# figure';   // a paragraph of its own (store/pageBreaks.ts paragraphUnits)
+    lines[b.from] = '- figure';   // a paragraph of its own (store/pageBreaks.ts paragraphUnits), and never a heading: neither file keeps a figure with the paragraph after it
     units[b.from] = { ...units[b.from]!, h: b.h, n: 1, starts: [0] };
     own.add(units[b.from]!.base);
     for (let i = b.from + 1; i <= b.to && i < lines.length; i += 1) lines[i] = '';

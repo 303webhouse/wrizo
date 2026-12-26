@@ -45,6 +45,10 @@ const readPdf = (bytes) => {
   return { pdf: raw.startsWith('%PDF'), pages };
 };
 const end = (r) => r.x + [...r.text].length * 7.2 * r.size / 12;
+// SUCCESSOR (Dec 26, EXPORT in L124: her plain face is Times - its line 1.15 em tall (1.6 spacing is 22.08 pt at 12), its digits half an em - and a head is drawn word by word).
+// The lines below that moved are kept verbatim where they stood.
+const asLines = (p) => Object.values(p.reduce((m, r) => { (m[r.y.toFixed(2)] ||= []).push(r); return m; }, {})).map((rs) => { const t = [...rs].sort((a, b) => a.x - b.x); return { ...t[0], text: t.map((r) => r.text).join('') }; });
+const endNum = (r) => r.x + [...r.text].length * 6 * r.size / 12;
 
 const A = { margins: 'narrow', lineSpacing: 2, pageNumbers: { on: true, placement: 'top-right' }, headers: { on: true, text: 'Running head' }, footers: { on: true, text: 'Draft for Nick' } };
 const B = { margins: 'wide', lineSpacing: 1.2, pageNumbers: { on: true, placement: 'bottom-right' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
@@ -114,10 +118,12 @@ await withHarness(async (app) => {
     const worn = await app.evalJs("document.documentElement.getAttribute('data-theme')");
     const f = await download();
     const p = f.pages[0] || [];
-    const head = p.find((r) => r.text === 'Running head'), foot = p.find((r) => r.text === 'Draft for Nick'), num = p.find((r) => r.text === '1');
+    //> const head = p.find((r) => r.text === 'Running head'), foot = p.find((r) => r.text === 'Draft for Nick'), num = p.find((r) => r.text === '1');
+    const head = asLines(p).find((r) => r.text === 'Running head'), foot = asLines(p).find((r) => r.text === 'Draft for Nick'), num = p.find((r) => r.text === '1');
     const body = p.filter((r) => r.size === 12 && !/^\d+$/.test(r.text));
     ok(`SETUP ${theme}: both Sections set alike come out on one page - her margins, number in the head, header and footer`,
-      worn === theme && f.pressed && f.pdf && f.pages.length === 1 && !!head && head.size === 10 && head.y > 745 && !!foot && foot.size === 10 && foot.y < 40 && !!num && num.y > 735 && near(end(num), 612 - 49.248)
+      //> worn === theme && f.pressed && f.pdf && f.pages.length === 1 && !!head && head.size === 10 && head.y > 745 && !!foot && foot.size === 10 && foot.y < 40 && !!num && num.y > 735 && near(end(num), 612 - 49.248)
+      worn === theme && f.pressed && f.pdf && f.pages.length === 1 && !!head && head.size === 10 && head.y > 745 && !!foot && foot.size === 10 && foot.y < 40 && !!num && num.y > 735 && near(endNum(num), 612 - 49.248)
         && body.length >= 3 && body.every((r) => r.x >= 49.2 && end(r) <= 612 - 49.2 + 0.1) && body.some((r) => r.text.trim() === 'The ferry is late again.'),
       { worn, pressed: f.pressed, pages: f.pages.length, head, foot, num, body: body.map((r) => [r.text.trim(), r.x, r.y]) });
   }
@@ -129,8 +135,10 @@ await withHarness(async (app) => {
     const [p1 = [], p2 = []] = f.pages;
     const one = p1.find((r) => r.text.trim() === 'The ferry is late again.'), two = p2.find((r) => r.text.trim() === 'Nobody comes at all.'), n2 = p2.find((r) => r.text === '2');
     ok(`SECTIONS ${theme}: two Sections that differ come out on two pages, the second with its own margins and its number at the foot's right, counted on`,
-      worn === theme && f.pressed && f.pdf && f.pages.length === 2 && !!one && near(one.x, 49.248, 0.1) && !!two && near(two.x, 109.872, 0.1) && !!n2 && n2.y < 40 && near(end(n2), 612 - 109.872)
-        && !p2.some((r) => r.text === 'Running head') && p1.some((r) => r.text === 'Running head'),
+      //> worn === theme && f.pressed && f.pdf && f.pages.length === 2 && !!one && near(one.x, 49.248, 0.1) && !!two && near(two.x, 109.872, 0.1) && !!n2 && n2.y < 40 && near(end(n2), 612 - 109.872)
+      worn === theme && f.pressed && f.pdf && f.pages.length === 2 && !!one && near(one.x, 49.248, 0.1) && !!two && near(two.x, 109.872, 0.1) && !!n2 && n2.y < 40 && near(endNum(n2), 612 - 109.872)
+        //> && !p2.some((r) => r.text === 'Running head') && p1.some((r) => r.text === 'Running head'),
+        && !asLines(p2).some((r) => r.text === 'Running head') && asLines(p1).some((r) => r.text === 'Running head'),
       { worn, pressed: f.pressed, pages: f.pages.length, one, two, n2 });
   }
 
@@ -140,7 +148,8 @@ await withHarness(async (app) => {
   const p = f.pages[0] || [];
   const a = p.find((r) => r.text.trim() === 'The ferry is late again.'), b = p.find((r) => r.text.trim() === 'Nobody comes at all.');
   ok('DEFAULT (control): Sections she never set take the app\'s default - one-inch margins, spacing 1.6, no page number',
-    d === 'machina' && f.pressed && f.pdf && f.pages.length === 1 && !!a && !!b && near(a.x, 72, 0.1) && near(a.y - b.y, 19.2 + 12, 0.1) && !p.some((r) => /^\d+$/.test(r.text)),
+    //> d === 'machina' && f.pressed && f.pdf && f.pages.length === 1 && !!a && !!b && near(a.x, 72, 0.1) && near(a.y - b.y, 19.2 + 12, 0.1) && !p.some((r) => /^\d+$/.test(r.text)),
+    d === 'machina' && f.pressed && f.pdf && f.pages.length === 1 && !!a && !!b && near(a.x, 72, 0.1) && near(a.y - b.y, 22.08 + 12, 0.1) && !p.some((r) => /^\d+$/.test(r.text)),
     { d, pressed: f.pressed, pages: f.pages.length, a, b, digits: p.filter((r) => /^\d+$/.test(r.text)) });
   return checks;
 });

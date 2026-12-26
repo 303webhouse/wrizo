@@ -15,7 +15,7 @@ import { renderCategoryPanel, buildSurvey, resolveStickyPlanSurvey, type Categor
 import type { PageFaceSubject } from './PageFace';
 import type { JournalEntry, Project } from '../types';
 import { routeForEntry } from '../store/routeForEntry';
-import { firstLine } from '../store/entryText';
+import { headOf } from '../reorg/pageHead';
 import { stageCascadeHandoff, takeCascadeHandoff } from '../store/planTrail';
 // FLUX3 S4b L2 - the command-box rail's true readouts (flag only; Arbor and every other theme render exactly as before)
 import { FLUX3 } from '../flux3/flag';
@@ -46,7 +46,7 @@ registerLiveSite('cascade.paper', cascadePaper);
 // page carries its first line; neither is ever allowed to be blank, because the
 // chip's whole job is to say where "back" goes.
 function originTitle(entry: JournalEntry): string {
-  return firstLine(entry.text).slice(0, 60) || (entry.pageType === 'board' ? 'Untitled board' : 'Untitled');
+  return headOf(entry).slice(0, 60) || (entry.pageType === 'board' ? 'Untitled board' : 'Untitled');
 }
 
 // CD2 — the Cascade (docs/wrizo-alpha/cd2-cascade-brief.md), replacing the

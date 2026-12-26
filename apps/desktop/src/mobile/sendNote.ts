@@ -131,7 +131,7 @@ export function openPage() {
         if (there && !empty) return true;
         letGo();                                                // emptied, or not begun yet
         if (empty) return true;
-        const note = q.make(text, { kind: 'unfiled' }, strokes);
+        const note = q.make(text, { kind: strokes?.length ? 'unfiled' : 'page' }, strokes);   // words make a Page; a drawing goes as it did
         if (!note) return false;
         id = note.id; writing.add(id); wrote.add(id); free = holdOpen(id);
         return true;

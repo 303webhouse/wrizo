@@ -5,6 +5,7 @@ import { kindsOn } from '../store/cardKinds';
 import { heldLand } from '../store/placeSigns';
 import { docCalled, unnamedDoc } from '../store/docName';
 import { firstLine } from '../store/entryText';
+import { ownName } from '../reorg/pageHead';
 import { getJournalEntry, getPairedPageId, getProject, isAutoSet, peekJournalEntries } from '../store/persistence';
 import { compareSections } from '../store/place';
 import type { JournalEntry } from '../types';
@@ -21,7 +22,7 @@ export function pageCalled(page: JournalEntry): string {
   // a whole of several Sections goes by the document's one name (store/docName.ts: hers, else the first words of the first Section that has any)
   if (set && leads && others.length) return unnamedDoc(set.title) ? short(docCalled(set)) : set.title.trim();
   const whole = set && leads && !unnamedDoc(set.title) ? set.title.trim() : '';
-  return whole || page.pageSettings?.name?.trim() || short(firstLine(page.text)) || 'Untitled';
+  return whole || ownName(page) || short(firstLine(page.text)) || 'Untitled';
 }
 /** A Board she has not named is called what it is (Fable, Dec 25): Map, Timeline, Family, by what it holds or the preset it was dealt from. A plain one has no name from here (null). Nothing is written. */
 function boardWhat(e: JournalEntry): string | null {

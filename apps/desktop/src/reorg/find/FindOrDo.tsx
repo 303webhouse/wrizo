@@ -13,7 +13,7 @@ import { encodeDeckAnswers } from '../../store/unbornPage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { openShortcuts } from '../../store/shortcuts';
 import { openExportWindow } from '../exportDoor';
-import { getSearch, openSearch, setSearchReach, setTagQ, showTags, toggleReplace } from '../search/searchStore';
+import { getSearch, openSearch, setSearchQ, setSearchReach, setTagQ, showTags, toggleReplace } from '../search/searchStore';
 import { useSearchMarks } from '../search/searchMarks';
 import { scriptPlaceOf } from '../search/scriptFind';
 import { askBeside, holdForField } from '../search/searchBack';
@@ -31,6 +31,7 @@ import { rememberUsed } from '../doors/doorMemory';
 import { drawerOfEntry, worldHas, worldOn } from '../world/worldData';
 import type { LibraryItem } from '../doors/doorData';
 import { findInWork, type Found } from './findWork';
+import { dayWord } from '../../store/dayWord';
 import { findNamed, lately, namesOf, type Named, type NamedKind } from './findNames';
 import { ICON, useOneWords } from '../panels/onePages';
 import { projectOfEntry } from '../railData';
@@ -175,6 +176,8 @@ function openHome(tool: FindTool): void {
 
 /** Search, on this Page (also where the panel stood open on All), with Replace open or as it was. */
 const searchHere = (page: string, replace: boolean): void => { askBeside(page); openSearch('bar'); setSearchReach('doc'); if (replace && !getSearch().replaceOpen) toggleReplace(); };
+/** Every place that holds it, in Search: what this box shows is the first few. */
+const seeAll = (word: string): void => { closeFind(); window.setTimeout(() => { openSearch('bar'); setSearchReach('all'); setSearchQ(word); }, 0); };
 /** From this box: her caret is put back in her words first, so Search knows where she was when it shuts (reorg/search/searchBack.ts). */
 const thenSearch = (page: string, replace: boolean): void => { closeFind(); window.setTimeout(() => searchHere(page, replace), 0); };
 /** Workshop's own side stands where her menus would (reorg/split/WorkshopSide.tsx). */
@@ -296,7 +299,9 @@ export function FindOrDo() {
   const kindOfPreset = (x: LibraryItem): FindIcon => (x.kind === 'deck' ? 'board' : x.kind === 'structure' ? 'check' : 'page');
   const hers = { head: t(word.length < 2 ? 'reorgRecent' : 'findInWork'), lists: [[
     ...named.map((n): Line => ({ key: n.key, icon: <Kind of={n.kind} />, label: <Marked text={n.name} at={n.at ?? -1} len={word.length} />, where: word.length < 2 ? `${n.where}, ${oneWords.when(n.changed)}` : n.where, go: () => goNamed(n) })),
-    ...work.map((f): Line => ({ key: f.key, icon: <Icon of={f.kind === 'page' ? 'book' : 'card'} />, label: <Marked text={f.text} at={f.at} len={f.len} />, where: f.where, go: () => goWork(f) })),
+    ...work.map((f): Line => ({ key: f.key, icon: <Icon of={f.kind === 'page' ? 'book' : 'card'} />, label: <Marked text={f.text} at={f.at} len={f.len} />, where: f.begun ? `${t('olShelf')}, ${dayWord(f.begun, t)}` : f.where, go: () => goWork(f) })),
+    // more than these hold it: Search has them all, in every Project and on the Shelf (Fable, Dec 26)
+    ...(work.some((f) => f.more) ? [{ key: 'see-all', icon: <Icon of="find" />, label: t('findSeeAll').replace('{word}', () => q.trim()), where: '', go: () => seeAll(q.trim()) } as Line] : []),
   ]] };
   const todo = { head: t('findToDo'), lists: [
     tools.map((x): Line => ({ key: x.id, icon: <Icon of={x.icon} />, label: <Marked text={t(x.word)} at={toolAt(x)} len={word.length} />, where: x.home.map((h) => t(h)).join(', '), go: () => goTool(x) })),

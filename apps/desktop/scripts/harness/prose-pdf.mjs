@@ -42,7 +42,9 @@ const readPdf = (bytes) => {
   }
   const lines = [];
   for (const r of runs.filter((r) => r.y > 50)) { const l = lines.find((x) => Math.abs(x.y - r.y) <= 5); if (l) l.runs.push(r); else lines.push({ y: r.y, runs: [r] }); }
-  return { pdf: raw.startsWith('%PDF'), courier: /CourierPrime/.test(raw), runs, texts: lines.map((l) => l.runs.sort((a, b) => a.x - b.x).map((r) => r.text).join('').replace(/\s+/g, ' ').trim()) };
+  // SUCCESSOR (Dec 26, EXPORT in L124: the plain face is Times, embedded as Tinos). As it stood, verbatim:
+  //> return { pdf: raw.startsWith('%PDF'), courier: /CourierPrime/.test(raw), runs, texts: lines.map((l) => l.runs.sort((a, b) => a.x - b.x).map((r) => r.text).join('').replace(/\s+/g, ' ').trim()) };
+  return { pdf: raw.startsWith('%PDF'), courier: /CourierPrime/.test(raw), times: /Tinos/.test(raw), runs, texts: lines.map((l) => l.runs.sort((a, b) => a.x - b.x).map((r) => r.text).join('').replace(/\s+/g, ' ').trim()) };
 };
 
 const ROWS = `(() => { const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const mine = all.filter((e) => e.id === 'wd-1' || e.id === 'wd-2'); return { found: mine.length, rows: mine.map((e) => JSON.stringify(e)).join('\\n') }; })()`;
@@ -127,8 +129,11 @@ await withHarness(async (app) => {
     const f = await download();
     const bold = f.runs.find((r) => r.text.trim() === 'late');
     const plain = f.runs.find((r) => r.text.includes('The ferry'));
-    ok(`FILE ${theme}: pressing it downloads a PDF in Courier Prime holding her words, her bold in the bold face`,
-      f.pressed && /\.pdf$/.test(f.name || '') && f.pdf && f.courier && f.texts.join('|') === 'The Long Day|The ferry is late again.|She waits on the slip.|Nobody comes at all.' && !!bold && !!plain && bold.font !== plain.font,
+    // SUCCESSOR (Dec 26: the same file, in her plain face). The two as they stood, verbatim:
+    //> ok(`FILE ${theme}: pressing it downloads a PDF in Courier Prime holding her words, her bold in the bold face`,
+    ok(`FILE ${theme}: pressing it downloads a PDF in Times holding her words, her bold in the bold face`,
+      //> f.pressed && /\.pdf$/.test(f.name || '') && f.pdf && f.courier && f.texts.join('|') === 'The Long Day|The ferry is late again.|She waits on the slip.|Nobody comes at all.' && !!bold && !!plain && bold.font !== plain.font,
+      f.pressed && /\.pdf$/.test(f.name || '') && f.pdf && f.times && !f.courier && f.texts.join('|') === 'The Long Day|The ferry is late again.|She waits on the slip.|Nobody comes at all.' && !!bold && !!plain && bold.font !== plain.font,
       { pressed: f.pressed, name: f.name, texts: f.texts, bold: bold?.font, plain: plain?.font, said: f.said });
     const after = await rows();
     ok(`SAVED ${theme} (control): the download wrote nothing - her rows are as they were, none re-stamped`, before.found === 2 && after.found === 2 && before.rows === after.rows, { found: [before.found, after.found], same: before.rows === after.rows });

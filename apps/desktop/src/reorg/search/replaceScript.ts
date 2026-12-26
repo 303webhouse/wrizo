@@ -2,6 +2,7 @@ import type { ScriptDoc } from '../../types';
 import { upperFor, type ScriptForm } from '../../store/scriptMetrics';
 import { scriptTextSpans } from '../../store/scriptText';
 import { findAll } from './searchFind';
+import { sameWord } from '../../store/plainQuotes';
 
 // FIND AND REPLACE ON A SCREENPLAY (SCRIPT #1; Fable, Nov 22, 10:10 pm). The search reads a page's derived text (`entry.text`), but a screenplay's words
 // live in its script lines (`entry.script`): the derived text is only their rendering, rebuilt on every save. So a find is carried back to the line it
@@ -18,13 +19,13 @@ export function replaceInScript(doc: ScriptDoc, ats: number[], q: string, put: s
     const span = [...spans].reverse().find((s) => s.start <= at);
     if (!span) continue;
     const local = at - span.start;
-    if (local + q.length > span.shown.length || span.shown.slice(local, local + q.length).toLowerCase() !== q.toLowerCase()) continue;
+    if (local + q.length > span.shown.length || !sameWord(span.shown.slice(local, local + q.length), q)) continue;
     const raw = rawOf(span.sceneIndex, span.elIndex);
     // capitals can change a word's length (ß is SS): then the find is located in the stored line by its place among the line's finds
     const rawAt = raw.length === span.shown.length ? local : findAll(raw, q)[findAll(span.shown, q).indexOf(local)];
     if (rawAt === undefined) continue;
     const found = raw.slice(rawAt, rawAt + q.length);
-    if (found.toLowerCase() !== q.toLowerCase()) continue;
+    if (!sameWord(found, q)) continue;
     const line = lineOf(span.sceneIndex, span.elIndex);
     const word = capital(found, put);
     line.text = line.text.slice(0, rawAt) + (upperFor(line.t, form) ? word.toUpperCase() : word) + line.text.slice(rawAt + q.length);

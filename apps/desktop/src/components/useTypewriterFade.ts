@@ -229,7 +229,8 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
       // stops — see index.css.
       setVar(scrolledEl, '--tw-fade-start', `${Math.round(lineHeight())}px`);
       // zoomed, the start offset below is the one that stands: writing the stage's own first and then overwriting it flipped the property twice a key
-      if (!zoom?.holdRef.current) setVar(scrolledEl, '--tw-start-offset', `${Math.round(stageHeight * START_FRACTION)}px`);
+      // on a phone, or any window as narrow or as low, her first line starts at the top: a quarter of the stage above it is room she does not have (Fable, Dec 26, 7:13 am)
+      if (!zoom?.holdRef.current) setVar(scrolledEl, '--tw-start-offset', `${window.innerWidth < 640 || window.innerHeight < 560 ? 0 : Math.round(stageHeight * START_FRACTION)}px`);
       // the band mask's line unit in screen px (line height x paint scale); zoomed, the start offset puts a fresh page's first line at the anchor [useTypewriterFade §10]
       if (zoom?.holdRef.current) {
         const sc = zoomScale();

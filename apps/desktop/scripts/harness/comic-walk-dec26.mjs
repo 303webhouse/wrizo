@@ -2,6 +2,7 @@
 //   P1  ten pictures picked, then ten more, on a Board made this moment: twenty picture Cards, none lying on another or under the tool squares, with room between them for a line to be seen, and the blank first Card has given its place
 //   L1  then the Line square and two pictures: the line joins those two, and nothing is joined to a Card that is not there (the blank first Card stayed chosen after it had gone)
 //   S1  the Storyboard shows each picture Card by its picture, and says "Untitled" for none
+//   S2  the picture carries that word for a screen reader (the Card has no words of its own), and opens its Card by keyboard
 //   C0  every step was reached
 // A stand-in account and file store (copied from drop-pictures-dec4.mjs): pictures need one. Run from apps/desktop: node scripts/harness/comic-walk-dec26.mjs (dist-web built; a box turn, or Actions)
 import http from 'node:http';
@@ -16,7 +17,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist-web');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0, count = 0;
-const NAMES = ['P1', 'L1', 'S1', 'C0'];
+const NAMES = ['P1', 'L1', 'S1', 'S2', 'C0'];
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${JSON.stringify(got).slice(0, 700)}`}`); };
 
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
@@ -103,8 +104,11 @@ try {
     ok('L1: the Line square and two pictures join those two, and nothing is joined to a Card that is not there', !!one && !!two && !!joined && joined.length === 1 && !joined[0].lost && [joined[0].a, joined[0].b].sort().join() === [one.id, two.id].sort().join(), { joined, one: one && one.id, two: two && two.id });
     await js("document.querySelector('.wz-view-words:not(.wz-view-menu) [data-view=\"storyboard\"]')?.click(); null");
     await until("document.querySelector('[data-sb-card]')", 'the Storyboard'); await sleep(1500);
-    const sb = await js(`(() => { const rows = [...document.querySelectorAll('[data-sb-card]')]; return { rows: rows.length, shown: rows.filter((r) => { const i = r.querySelector('img.board-sb-photo'); return !!i && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().height > 20; }).length, untitled: rows.filter((r) => /Untitled/.test(r.textContent)).length }; })()`);
+    const sb = await js(`(() => { const rows = [...document.querySelectorAll('[data-sb-card]')]; return { rows: rows.length, shown: rows.filter((r) => { const i = r.querySelector('img.board-sb-photo'); return !!i && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().height > 20; }).length, untitled: rows.filter((r) => /Untitled/.test(r.textContent)).length, said: rows.filter((r) => { const i = r.querySelector('img.board-sb-photo'); return !!i && i.alt === 'Untitled' && i.getAttribute('role') === 'button' && i.tabIndex === 0; }).length }; })()`);
     ok('S1: the Storyboard shows each of the twenty by its picture, and calls none Untitled', sb.rows === 20 && sb.shown === 20 && sb.untitled === 0, sb);
+    await js("document.querySelector('[data-sb-card] img.board-sb-photo')?.focus(); null"); await app.key('Enter'); await sleep(1200);
+    const opened = await js("!!document.querySelector('[data-card-kind]')");
+    ok('S2: a screen reader hears the word for a Card with no words on each picture, and Enter on one opens its Card', sb.said === 20 && opened === true, { said: sb.said, opened });
     ok('C0 every step was reached', unreached.length === 0, unreached);
   });
 } finally {

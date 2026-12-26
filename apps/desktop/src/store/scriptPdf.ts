@@ -82,7 +82,11 @@ function frameRows(sectionId: string, elements: ScriptEl[], frames: ReadonlyMap<
 /** A sheet as it is laid: its lines, and the rows of frames with the line each row starts on. */
 interface Sheet { lines: SheetLine[]; rows: { row: number; set: FrameRow }[] }
 
-function laidSheets(elements: ScriptEl[], form?: ScriptForm, after: ReadonlyMap<string, FrameRow[]> = new Map(), numbering?: Numbering): Sheet[] {
+/** The blank lines after her last words are the line she would write next, not the play: an act that ends on a blackout printed "SCENE 5" over nothing (NOMAD, Dec 26). A blank setting with a scene under it stays: "SCENE 2" alone is a scene. */
+function toLastWords(elements: ScriptEl[]): ScriptEl[] { let n = elements.length; while (n > 0 && !elements[n - 1]!.text.trim()) n -= 1; return n === elements.length ? elements : elements.slice(0, n); }
+
+function laidSheets(given: ScriptEl[], form?: ScriptForm, after: ReadonlyMap<string, FrameRow[]> = new Map(), numbering?: Numbering): Sheet[] {
+  const elements = form ? toLastWords(given) : given;
   const byId = new Map(elements.map((e) => [e.id, e]));
   const sceneNo = new Map(elements.filter((e) => e.t === 'scene').map((e, i) => [e.id, i + 1]));
   const rowOf = new Map([...after.values()].flat().map((r) => [r.id, r]));
