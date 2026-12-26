@@ -67,15 +67,14 @@ export function useBoardHand({ boxesRef, setBoxes, selectedId, selectedIdRef, se
   useEffect(() => {
     const el = (id: string) => canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${CSS.escape(id)}"]`) ?? null;
     const onKey = (e: KeyboardEvent) => {
-      if (!canvasRef.current) return;
       if (getStackView().on && document.documentElement.getAttribute('data-theme') === 'flux') return;   // Flux's Stack turns its Cards by these keys
       const on = e.target as Element | null, canvas = canvasRef.current;
       const field = !!on?.closest?.(FIELD);
-      const here = !on || !(on instanceof Node) || on.contains(canvas) || canvas.contains(on);   // the keyboard is on the Board itself, or nowhere
+      const here = !!canvas && (!on || !(on instanceof Node) || on.contains(canvas) || canvas.contains(on));   // the keyboard is on the Board itself, or nowhere
       const ctrl = e.ctrlKey || e.metaKey;
       if (ctrl && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'a') {
         if (field) return;
-        e.preventDefault();   // on a Board it never paints every word of the app
+        e.preventDefault();   // on a Board it never paints every word of the app, in whatever view it is shown
         if (popupBoxIdRef.current || !allowed.current || !here || on?.closest?.(THEIRS)) return;
         e.stopImmediatePropagation();
         last.current = null;

@@ -51,7 +51,7 @@ try {
     const zoom = async (act, times) => { for (let i = 0; i < times; i += 1) { await ev(`document.querySelector('[data-board-zoom-act=${act}]')?.click(); null`); await sleep(350); } await sleep(500); };
     const item = (re) => ev(`(() => { const b = [...document.querySelectorAll('.wz-ctx-item')].find((x) => ${re}.test(x.innerText.trim())); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + 30), y: Math.round(r.top + r.height / 2) }; })()`);
     const listed = () => ev("[...document.querySelectorAll('.wz-ctx-item, .wz-ctx-word')].map((x) => ({ w: x.innerText.trim(), off: !!x.disabled || x.getAttribute('aria-disabled') === 'true' }))");
-    const three = async () => { await press(await ground()); await press(await spot('a')); await press(await spot('b'), { shift: true }); await press(await spot('c'), { shift: true }); };
+    const three = async () => { await key('Escape', { wait: 500 }); await press(await spot('a')); await press(await spot('b'), { shift: true }); await press(await spot('c'), { shift: true }); };
 
     for (const [theme, W, H, all] of [['machina', 1366, 768, true], ['nomad', 1366, 768, true], ['flux', 1366, 768, false], ['plateau', 1920, 1000, false]]) {
       const tag = `[${theme} ${W}]`;
@@ -91,13 +91,15 @@ try {
       for (const [name, act, times] of [['own', null, 0], ['out', 'out', 2], ['in', 'in', 1]]) {
         await ev("document.querySelector('[data-board-zoom-act=home]')?.click(); null"); await sleep(600);
         if (act) await zoom(act, times);
-        await press(await ground()); if (await ev("!!document.querySelector('.board-popup')")) await key('Escape', { wait: 500 });
-        const a = await rect('a'), b = await rect('b'), c = await rect('c'), e = await rect('e');
-        const from = { x: Math.round((a.r + b.l) / 2), y: Math.round(b.t - 6) }, end = { x: Math.round(c.l + (c.r - c.l) * 0.3), y: Math.round((b.b + e.t) / 2) };
+        await key('Escape', { wait: 500 });
+        const b = await rect('b'), c = await rect('c'), f = await rect('f');
+        // from the ground under c, up and to the left, into the middle of b
+        const from = { x: Math.round((c.l + c.r) / 2), y: Math.round((c.b + f.t) / 2) }, end = { x: Math.round((b.l + b.r) / 2), y: Math.round((b.t + b.b) / 2) };
+        const bare = await ev(`document.elementFromPoint(${from.x}, ${from.y})?.classList.contains('board-canvas') === true`);
         await drag(from, end, { shift: true, held: true }); const box = await ev("(() => { const g = document.querySelector('.wz-hand-box'); if (!g || g.style.display === 'none') return null; const r = g.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; })()");
         await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: end.x, y: end.y, button: 'left', buttons: 0, modifiers: 8, clickCount: 1 }); await sleep(500);
         const got = await held(), gone = await ev("document.querySelector('.wz-hand-box')?.style.display === 'none'");
-        drawn.push({ name, ok: !!box && Math.abs(box.l - from.x) <= 2 && Math.abs(box.r - end.x) <= 2 && Math.abs(box.b - end.y) <= 2 && got.ring === 'bc' && got.cards === 6 && gone, ring: got.ring, box, from, end });
+        drawn.push({ name, ok: bare && !!box && Math.abs(box.r - from.x) <= 2 && Math.abs(box.l - end.x) <= 2 && Math.abs(box.b - from.y) <= 2 && Math.abs(box.t - end.y) <= 2 && got.ring === 'bc' && got.cards === 6 && gone, bare, ring: got.ring, box, from, end });
       }
       await ev("document.querySelector('[data-board-zoom-act=home]')?.click(); null"); await sleep(700);
       ok(`${tag} H2 a box drawn with Shift takes what it touches and nothing else, at the Board's own size, zoomed out and zoomed in`, drawn.every((d) => d.ok), drawn);
