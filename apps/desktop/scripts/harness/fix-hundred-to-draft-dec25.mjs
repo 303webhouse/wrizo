@@ -46,7 +46,7 @@ try {
       await app.typeKeys(' and on');
       await sleep(500);
       // (read from the Page itself: a moved account's rows are not in localStorage)
-      const got = await js("(document.querySelector('.forward-only-editor')?.textContent ?? '').replace(/\\\\s+/g, ' ').trim()");
+      const got = await js("(document.querySelector('.forward-only-editor')?.textContent ?? '').replace(/\\s+/g, ' ').trim()");
       const want = `${words(1, 130)} and on`;
       ok(`H3 [${theme}] every key is on the Page, in order`, got === want, { tail: got.slice(-120), len: got.length, want: want.length });
       const caret = await js("(() => { const ed = document.querySelector('.forward-only-editor'), s = window.getSelection(); if (!ed || !s.rangeCount) return { focus: false }; const r = document.createRange(); r.selectNodeContents(ed); r.setStart(s.focusNode, s.focusOffset); return { focus: document.activeElement === ed, after: r.toString().replace(/\\s+/g, '') }; })()");
