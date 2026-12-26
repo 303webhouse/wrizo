@@ -1,7 +1,7 @@
 // THE EXPORT WINDOW OPENS ON A LONG PAGE (EXPORT, found on Fable's walk, Dec 25, "try one thing with a lot in it": with 300 Sections the window took 15 seconds to stand, the screen still the whole while;
 // each Section's "has its own settings" mark worked the whole Page's settings out again).
 //   HO1  300 Sections: the window stands within 4 seconds of the press
-//   HO2  and no single stall on the way is longer than 2 seconds
+//   HO2  and no single stall on the way is longer than 300 ms (with the long-book patch alone it stalled 0.55 to 0.66 s; with the Page's values read once, 0.06)
 //   HO3  the Section that keeps its own line spacing is marked so, and no other
 //   HO4  two Sections that differ: the tie goes to the first, so the second is the one marked
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -48,7 +48,7 @@ try {
         const big = await openOn('ho-0');
         console.log(`(${tag} 300 Sections: ${big.took} ms, longest stall ${big.longest} ms)`);
         ok(`${tag} HO1 300 Sections: the window stands within 4 seconds of the press`, big.took < 4000, big);
-        ok(`${tag} HO2 and no single stall on the way is longer than 2 seconds`, big.longest < 2000, big);
+        ok(`${tag} HO2 and no single stall on the way is longer than 300 ms`, big.longest < 300, big);
         ok(`${tag} HO3 the Section that keeps its own line spacing is marked so, and no other`, J(big.marked) === J(['ho-5']), big.marked);
         await fresh(look);
         await make(2, 1);
