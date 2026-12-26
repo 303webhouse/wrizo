@@ -2243,12 +2243,12 @@ export function BoardEditor({ id }: { id: string }) {
   const people = plansOn(theme) && !isSystemBoard ? PEOPLE_PRESET : undefined;
   const places = people ? PLACES_PRESET : undefined;
   // what New's window is told this Board can take, and what to do with a press (nothing is dealt there)
-  const openBoardNew = () => {
+  const openBoardNew = (back?: string) => {
     const visual = reorgFrontOn ? visualRowsFor(VISUAL_PRESETS, { sections: herPages(false).parts.length, missingSections: herPages(false).missing.length, scenes: herPages(true).parts.length, missingScenes: herPages(true).missing.length, plans: plansHere() }, t) : undefined;
     const takeUp = (deckId: string | null, help: boolean) => { setFromNew({ help }); setStartDeckId(deckId); setDeckWizardOpen(true); };
     const mineOk = plansOn(theme) && !isSystemBoard;
     askNew({ board: {
-      View: BoardNew, boardId: id, decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual,
+      back, View: BoardNew, boardId: id, decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual,
       kinds: [people, places, ...(people ? WORLD_PRESETS : [])].filter((r): r is KindsRow => !!r), ...(kinds ? KIND_PRESETS[namedKind] : {}),
       onPick: (deckId) => takeUp(deckId, false), onGuide: () => takeUp(null, true),
       ...(mineOk ? { mine: { count: myBoardCount, open: () => setMyBoardsOpen(true) } } : {}),
@@ -2266,7 +2266,7 @@ export function BoardEditor({ id }: { id: string }) {
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? visualRowsFor(VISUAL_PRESETS, deckWizardOpen ? { sections: herPages(false).parts.length, missingSections: herPages(false).missing.length, scenes: herPages(true).parts.length, missingScenes: herPages(true).missing.length, plans: plansHere() } : { sections: 0, missingSections: 0, scenes: 0, missingScenes: 0 }, t) : undefined} people={people} places={places} {...(people ? { world: WORLD_PRESETS } : {})} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); setFromNew(null); }} {...(fromNew ? { startHelp: fromNew.help, onLibrary: () => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); setFromNew(null); openBoardNew(); } } : {})} />
+        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? visualRowsFor(VISUAL_PRESETS, deckWizardOpen ? { sections: herPages(false).parts.length, missingSections: herPages(false).missing.length, scenes: herPages(true).parts.length, missingScenes: herPages(true).missing.length, plans: plansHere() } : { sections: 0, missingSections: 0, scenes: 0, missingScenes: 0 }, t) : undefined} people={people} places={places} {...(people ? { world: WORLD_PRESETS } : {})} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); setFromNew(null); }} {...(fromNew ? { startHelp: fromNew.help, onLibrary: () => { const pressed = fromNew.help ? 'help-me-choose' : startDeckId ?? undefined; landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); setFromNew(null); openBoardNew(pressed); } } : {})} />
       )}
     </>
   );

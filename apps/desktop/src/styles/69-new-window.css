@@ -54,3 +54,4 @@
 }
 :root[data-nomad][data-theme='nomad'] .wz-new, :root[data-nomad][data-theme='nomad'] .wz-new-list{ border:0; }
 :root[data-nomad][data-theme='nomad'] .wz-new .wz-new-tile:focus-visible{ border-color:var(--choice); }
+.wz-new .wz-drawer-note-btn{ transition:none; }   /* nothing in New's lists moves, as nothing in the picker did (machina-forms M1) */
