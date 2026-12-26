@@ -16,6 +16,7 @@ const live = new WeakMap<HTMLElement, { x: number; owned: boolean; reset: boolea
 /** A click, a lost focus or any key that is not Up or Down ends the run: the next vertical key reads the column afresh. */
 export function clearVerticalGoal(el: HTMLElement): void { live.delete(el); }
 
+const BOXED = '.md-line, .md-mark-bare, .md-mark-pair, .md-mark-ahead';
 const MODIFIER_ONLY = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'NumLock', 'ScrollLock', 'AltGraph']);
 
 const lineRects = (node: Node): DOMRect[] => {
@@ -149,7 +150,10 @@ export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
     const next = R.rows[w.at + (e.key === 'ArrowUp' ? -1 : 1)];
     const lineH = own.length ? Math.min(...own.map((q) => q.height)) : 0;
     const crosses = R.chunk > 0 && !!next && (next.parentNode !== w.row.parentNode || empty || R.lines[w.at + (e.key === 'ArrowUp' ? -1 : 1)] === '') && (empty || (!!box && (e.key === 'ArrowUp' ? box.top <= Math.min(...own.map((q) => q.top)) + lineH * 0.6 : box.top >= Math.max(...own.map((q) => q.top)) - lineH * 0.6)));
-    if (g.owned || seamed || crosses) {
+    // the words of a list, a quote or a centered line stand in a box of their own inside their row (`.md-line`, store/draftDecoration.ts), and so does a mark her caret stands beside: coming out of one the browser found no line next to it and
+    // threw her caret to the top, or the end, of the whole Page (Fable, Dec 26; in every release until then)
+    const boxed = !!w.row.querySelector(BOXED);
+    if (g.owned || seamed || crosses || boxed) {
       // THE RUN IS OURS from the first step this file took in it: the browser's own goal column is now the caret's drawn column (a glyph's width from the writer's), so every further Up and Down of the run goes line by line at the run's column,
       // through the row's own lines and into the next row (its first line going down, its last going up); at the page's first or last line the browser has the key
       const dir = e.key === 'ArrowUp' ? -1 : 1;
