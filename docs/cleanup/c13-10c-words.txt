@@ -205,5 +205,5 @@ deckNameFromMyPages@plateau=From My Pages
 # TUTOR-B, Dec 25 (Fable, 10:16 pm, from the walk): no "desk", no "counsel"; what travels, in plain words
 tutorDisclosureBodyV4@none=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
 tutorDisclosureBodyV4@plateau=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
-tutorDisclosureBodyV4@flux=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your canon, and your notes on file.
+tutorDisclosureBodyV4@flux=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
 tutorDisclosureBodyV4@machina=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
