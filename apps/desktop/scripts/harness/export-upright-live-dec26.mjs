@@ -57,7 +57,7 @@ try {
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The Salt Road'), p = W.wrizoCreateBinder('The Salt Road', 'essay', d.id, 'academic'), q = W.wrizoCreateBinder('Mornings by the Harbour', 'essay', d.id, 'academic');
       let n = 0; const mk = (pid, id, name, text) => { n += 1; W.wrizoCreateJournalPage({ id, text, createdAt: '2026-12-26T00:00:0' + n + '.000Z', origin: 'project', source: 'page', projectId: pid, orderIndex: n, pageType: 'manuscript' }); W.wrizoPatchEntry(id, { pageSettings: { name } }); };
       mk(p.id, 'c1', 'Chapter 1', ${J(TEXT(1))}); mk(p.id, 'c2', 'Chapter 2', ${J(TEXT(2))}); mk(p.id, 'c3', 'Chapter 3', ${J(TEXT(3))}); mk(q.id, 'm1', 'Gulls', ${J(TEXT(4))});
-      W.wrizoCreateJournalPage({ id: 's1', text: 'INT. HARBOUR - DAY\n\nThe boat waits.', source: 'page', createdAt: '2026-12-26T00:00:30.000Z', origin: 'journal', pageType: 'script' });
+      W.wrizoCreateJournalPage({ id: 's1', text: 'INT. HARBOUR - DAY\\n\\nThe boat waits.', source: 'page', createdAt: '2026-12-26T00:00:30.000Z', origin: 'journal', pageType: 'script' });
       W.wrizoPatchEntry('s1', { script: { v: 1, scenes: [{ id: 's1h', heading: { id: 's1h', t: 'scene', text: 'INT. HARBOUR - DAY' }, body: [{ id: 's1a', t: 'action', text: 'The boat waits for the tide.' }] }] }, pageSettings: { name: 'The Crossing' } });
       return W.wrizoFlushNow(); })()`);
     await ev("window.wrizoTheme.set('machina'); window.machina2Clock?.('23:00'); null");
