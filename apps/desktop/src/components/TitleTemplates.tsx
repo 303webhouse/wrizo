@@ -60,14 +60,17 @@ export function TemplateSheet({ layout, text, onChange, onGone, onForward, onFoc
   const [fields, setFields] = useState<Fields>({});
   const first = useRef<HTMLInputElement>(null);
   useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
-  const mine = useRef(text);
-  useEffect(() => { if (text !== mine.current) onGone(); }, [text, onGone]);
+  // what this sheet has written, oldest first. Her keys can come faster than the page draws: the words of her first letter arrive back when her second is already in, and they are the sheet's own
+  // (Fable, Dec 26: on a slow machine the sheet took them for someone else's and gave way under her hand: "Ana Aldous" went in as "A", and " a Aldous" where the title stands)
+  const mine = useRef([text]);
+  useEffect(() => { const at = mine.current.lastIndexOf(text); if (at < 0) onGone(); else mine.current.splice(0, at); }, [text, onGone]);
   const set = (k: FieldId, v: string) => {
     const next = { ...fields, [k]: v };
     setFields(next);
     onForward?.();
-    mine.current = layoutText(layout, next);
-    onChange(mine.current);
+    const words = layoutText(layout, next);
+    mine.current.push(words);
+    onChange(words);
   };
   return (
     <div className="wz-title-sheet wz-template-sheet" data-lens="title-template" data-layout={layout} role="group" aria-label={t(WORD[layout])}>

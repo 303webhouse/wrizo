@@ -53,10 +53,11 @@ import { outlineNextRowPrefix, outlineShift } from '../store/outlineText';
 import { isTitlePageText } from '../store/titlePage';
 import { TitlePageSheet } from '../components/TitlePageSheet';
 import { TEMPLATE_WORD, TemplateSheet, TitleTemplateButtons } from '../components/TitleTemplates';
-import { BuiltList } from '../components/BuiltList';
+import { BuiltContents, BuiltList } from '../components/BuiltList';
 import { ImportReferences, type RefItem } from '../components/ImportReferences';
 import { requestDelete } from '../store/deleteGate';
-import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
+import { bookDepth, buildsContents, buildsItself, citedInDoc, contentsRows, sourceList } from '../store/builtSources';
+import { docRun } from '../store/pageMeasure';
 import { buildsOf, buildsWorld, castEntries, worldText, worldTimeline } from '../store/worldSections';
 import { CastBody } from '../components/CastBody';
 import { MapBody } from '../components/MapBody';
@@ -70,6 +71,8 @@ import { TimelineBody } from '../components/TimelineBody';
 import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
 import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
+import { applyStyleGuide } from '../reorg/docKindActs';
+import { renamePart } from '../reorg/parts';
 import { putTemplatesAway, subscribeTemplates, takeAsk, templatesPutAway, templatesVersion } from '../reorg/templateAsk';
 import { bookPageOf, specialOf, type BookPage } from '../reorg/docKinds';
 import { styleGuideOf, menuTypeOf } from '../reorg/docSettings';
@@ -86,6 +89,7 @@ import { citeRuns, citesIn, insertCiteAt, printCites, setCiteAt, setCitePrinter 
 import { citeNamerFor, citeOrderFor, citePrinterFor, sourceCards } from '../store/citePrinter';
 import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
+import { aboutWords } from '../store/submissionFacts';
 import { readFigures } from '../store/figures';
 import { rememberOnce } from '../store/figureBaseline';
 import { movingToSection, NEW_SECTION, sectionNameWanted } from '../reorg/menuCarry';
@@ -114,7 +118,7 @@ import { ModeStrip } from '../components/ModeStrip';
 import { WorkshopSide } from '../reorg/split/WorkshopSide';
 import { isJournalPage } from '../reorg/railData';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
-import { closeSplit, splitBlocked } from '../reorg/split/splitStore';
+import { closeSplit, openSplit, splitBlocked } from '../reorg/split/splitStore';
 import { Sliver, CAPTURE_ITEMS, type SliverContent } from '../components/Sliver';
 import { Tutor } from '../components/Tutor';
 import { GoalGlow } from '../components/GoalGlow';
@@ -385,6 +389,13 @@ function PageEditorView({ id }: { id: string }) {
     return () => window.removeEventListener(CARET_HOME, home);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // HOW A BUTTON CAME TO HOLD THE FOCUS (walk 6), noted as it arrives: at the key itself Chrome calls any focused button keyboard-focused, and her first space was taken as a press of the tab her mouse had pressed
+  const heldByMouse = useRef(false);
+  useEffect(() => {
+    const came = (e: FocusEvent) => { heldByMouse.current = !(e.target as Element | null)?.matches?.(':focus-visible'); };
+    document.addEventListener('focusin', came, true);
+    return () => document.removeEventListener('focusin', came, true);
+  }, []);
   // VISUAL 1a.3 - TYPING LANDS, ALWAYS (Fable, Nov 25). In BUILD and EDIT with the pen down, a typed character puts the pen down and goes into her words (the focus moves before the key's own
   // default act, so that very character lands). Fields keep their keys; a focused button keeps Space and Enter. Attached only while the pen is down, so nothing is on the typing path.
   useEffect(() => {
@@ -397,7 +408,8 @@ function PageEditorView({ id }: { id: string }) {
       const inWords = !!a?.classList.contains('forward-only-editor');
       if (!inWords && a && (a.matches('input, textarea, select') || a.isContentEditable)) return;
       if (a?.closest('[role="dialog"], [role="alertdialog"], [aria-modal="true"], .wz-split-asset')) return;   // a dialog, or the Board beside the page, keeps its own keys
-      if ((e.key === ' ' || e.key === 'Enter') && a?.matches('button, a, [role="button"], [role="tab"], [role="radio"]')) return;
+      // only a button her KEYBOARD brought the focus to keeps them: one her mouse pressed (the Ink tab, a color) still holds it (walk 6)
+      if ((e.key === ' ' || e.key === 'Enter') && !heldByMouse.current && a?.matches('button, a, [role="button"], [role="tab"], [role="radio"]')) return;
       setInstrument('text');
       if (!inWords) penDownToPage();
     };
@@ -475,6 +487,8 @@ function PageEditorView({ id }: { id: string }) {
   // THE QUESTION AN EMPTY SECTION OF A PRESET SHOWS (reorg/sectionAskHere.ts; Fable, Dec 26): the app's, gone at her first letter, never kept, counted or in a file. None in Free Write or Publish, and none where she turned them off
   const asking = useSectionQuestions();
   const wordless = !text.replace(/^\s*#{1,3}\s*$/, '').trim();   // (a heading she has emptied keeps its marker, and holds no word)
+  // her Table of Contents, with nothing of hers in it: what it will say, in Draft and Revise (components/BuiltList.tsx)
+  const contentsHere = reorgTop && mode !== 'journal' && !publishing && buildsContents({ ...entry, text }) ? contentsRows(id, docRun(id).parts) : [];
   const ask = asking && reorgTop && !unborn && !!realEntry && !bookPage && mode !== 'journal' && !publishing && wordless && !entry.strokes?.length ? askHere(id) : null;
   // (her first words in a preset's Headline are set as one: components/ForwardOnlyEditor.tsx)
   const headline = reorgTop && !unborn && !!realEntry && (mode === 'drafting' || mode === 'revise') && wordless && headlineHere(id);
@@ -737,6 +751,19 @@ function PageEditorView({ id }: { id: string }) {
   const [layout, setLayout] = useState<{ id: string; pick: LayoutId } | null>(null);
   const [importing, setImporting] = useState<string | null>(null);   // Import References' sheet, over this Section
   useEffect(() => { setLayout(null); setImporting(null); }, [mode, id]);
+  // A PAPER'S FIRST PAGE IS ITS STYLE'S (Fable, Dec 26, 10:28): while her Title Page is empty and a guide is chosen, by its button or from the Style menu, that guide's page stands there to fill. A Section
+  // with a word of hers in it is never touched; MLA's is called Heading Block, as its preset has it.
+  const paperStyle = menuTypeOf(id) === 'paper' ? styleGuideOf(id) : null;
+  useEffect(() => {
+    if (mode !== 'drafting' || !paperStyle || textRef.current !== '' || templatesPutAway(id)) return;
+    const pick: LayoutId | null = paperStyle === 'mla' ? 'mla' : paperStyle === 'apa' ? 'apa-student' : paperStyle === 'chicago' ? 'chicago' : null;
+    const e = getJournalEntry(id), named = e?.pageSettings?.name ?? '';
+    if (!pick || !e || specialOf({ id, name: named, template: e.pageSettings?.template ?? null }) !== 'title') return;
+    const want = pick === 'mla' ? 'Heading Block' : 'Title Page';
+    if (/^(title page|heading block)$/i.test(named.trim()) && named !== want) renamePart(id, want);
+    if (e.pageSettings?.template === 'title') setPartTemplate(id, null);
+    setLayout({ id, pick });
+  }, [mode, id, paperStyle]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (takeAsk(id)) switchModeRef.current('drafting'); }, [id, templatesTick]);   // "Show Templates" from a Section's row: the buttons are a Draft thing
   // Free Write, however she gets there, is outside Workshop
   useEffect(() => { if (mode === 'journal') setWorkshop('off'); }, [mode]);
@@ -1136,6 +1163,16 @@ function PageEditorView({ id }: { id: string }) {
   // Framed-only, matching the invariant that legacy (<1100px) stays
   // byte-identical — only the `if (framed)` branch below reads this.
   const fromBoard = (location.state as { fromBoardId?: string } | null)?.fromBoardId ?? null;
+  // WRITE THIS ON A PICTURE CARD (Fable, Dec 26): her Page comes with the Board she came from beside it, and the Card she is writing lit (the split, wantCard)
+  useEffect(() => {
+    const b = (location.state as { besideBoard?: { boardId: string; boxId: string } } | null)?.besideBoard;
+    if (!b) return;
+    wantCard(b.boardId, b.boxId);
+    openSplit(id, { entryId: b.boardId });
+    // used once: the browser keeps a page's own state through a reload, and the Board came back after she had shut it (Fable, Dec 26)
+    const { besideBoard: _used, ...rest } = location.state as Record<string, unknown>; void _used;
+    navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, { replace: true, state: rest });
+  }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps -- once, as she arrives
   // PW1 S4(ii) — THE CHIP NAMES THE SURFACE ACTUALLY LEFT. `fromBoardTitle`
   // has been carried on this very state object since BoardEditor's own travel
   // (`state: { fromBoardId: id, fromBoardTitle: title }`) and was never read:
@@ -1336,6 +1373,7 @@ function PageEditorView({ id }: { id: string }) {
     >
       {ask && !layoutPick && !titleSheet && !built && !indexOn && <div id={SECTION_ASK_ID} className="wz-book-line" data-section-ask="" aria-hidden="true"
         style={{ fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}>{headline ? <span className="md-h1">{ask}</span> : ask}</div>}
+      {contentsHere.length > 0 && <BuiltContents rows={contentsHere} t={dt} type={{ fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }} />}
       {bookPage && !text.trim() && <div className="wz-book-line" data-book-line="" aria-hidden="true">{dt(BOOK_LINE[bookPage]).replace('{year}', String(new Date().getFullYear()))}</div>}
       {layoutPick ? (
         <TemplateSheet
@@ -1364,6 +1402,7 @@ function PageEditorView({ id }: { id: string }) {
           text={text}
           autoFocus={offered.length === 0 && initialText.trim() === ''}
           offered={offered.length > 0}
+          wordsHint={titleWords}
           onChange={onTextChange}
           onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
           onFocus={() => setFocused(true)}
@@ -1406,13 +1445,14 @@ function PageEditorView({ id }: { id: string }) {
           // scales with --paper-scale so the editor's type grows with the paper (the measure is the constant, not the pixel width); it reaches the contenteditable by inheritance (ForwardOnlyEditor spreads this style on its outer wrap). A page's default is 12 real points in page units (index.css --wz-pt). [PageEditor §14]
           // a letter in a hand is set larger than type (Fable, Dec 24)
           fontSize: typeStyle.fontSize ?? `calc(${storyKind === 'letter' ? 14 : PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings),
+          ...(poem ? { ['--verse-turn' as string]: `calc(36em / ${entry?.pageSettings?.size ?? PAGE_SIZE_DEFAULT})` } : {}),   // half an inch, in her own size: the count's page is laid at another scale
         }}
       />
       )}
       {/* A1: said to a screen reader, never drawn (1px, clipped) - so it cannot move or resize the page. AFTER the editor, never
           the sheet's first child, so no first-child rule can ever take it for the page. */}
       <span id={ESC_HINT_ID} className="wz-sr-only">{dt('pageEscHint')}</span>
-      {offered.length > 0 && <TitleTemplateButtons key={id} label="templGroup" offers={offered.map((o) => ({ id: o, word: TEMPLATE_WORD(o) }))} onPick={(o) => pickTemplate(o as TemplateId)} onAway={() => putTemplatesAway(id)} />}
+      {offered.length > 0 && <TitleTemplateButtons key={id} label="templGroup" offers={offered.map((o) => ({ id: o, word: guidesAsked && o !== 'custom' ? (o === 'mla' ? 'styleGuideMla' : o === 'chicago' ? 'styleGuideChicago' : 'styleGuideApa') : TEMPLATE_WORD(o) }))} onPick={(o) => pickTemplate(o as TemplateId)} onAway={() => putTemplatesAway(id)} />}
       {offersRefs && <TitleTemplateButtons key={`${id}-refs`} label="refsTitle" offers={[{ id: 'import', word: 'refsTitle' }, { id: 'typing', word: 'refsTyping' }]} onPick={(o) => { if (o === 'import') setImporting(id); putTemplatesAway(id); }} onAway={() => putTemplatesAway(id)} />}
       {/* after Fill This Space: what moved, with one Undo (MOBILE-B) */}
       <FillNotice entryId={id} />
@@ -1572,7 +1612,15 @@ function PageEditorView({ id }: { id: string }) {
   const specialHere = offering ? specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) : null;
   // (a script's Title Page has one layout, the one its PDF and its files read: Book Title and Report Cover are no play's, and while they stood over it Tab never came to the title. NOMAD, Dec 26)
   const ofScript = specialHere === 'title' && !!entry && partsOfDoc(entry).parts.some((p) => p.kind === 'script');
-  const offered = specialHere === 'title' && !ofScript ? titleOffers(styleGuideOf(id) ?? 'none') : [];
+  // what the Title Page's empty word line offers: every Section's words but the Title Page's and her sources', rounded as a submission rounds them; a script has no such line, nor a paper (its type, or a paper's guide, as As a Submission knows one), but a book keeps it, Nonfiction Book with it: a book goes out with its count (Fable, Dec 26, 10:06, 10:28 and 10:34 am)
+  const titleWords = (): string | null => {
+    const { parts } = partsOfDoc(entry), guide = styleGuideOf(id), type = menuTypeOf(id), paper = type === 'paper' || (!!guide && guide !== 'ap');
+    if (parts.some((p) => p.kind === 'script') || (paper && bookDepth(parts.map((p) => getJournalEntry(p.id)), type) === null)) return null;
+    return aboutWords(parts.reduce((n, p) => { const s = p.id === id ? 'title' : specialOf({ id: p.id, name: p.named ? p.name : '', template: getJournalEntry(p.id)?.pageSettings?.template ?? null }); return s === 'title' || s === 'sources' ? n : n + p.words; }, 0));
+  };
+  // a paper with no guide yet is offered the guides by their own names
+  const guidesAsked = specialHere === 'title' && !ofScript && menuTypeOf(id) === 'paper' && !styleGuideOf(id);
+  const offered = specialHere === 'title' && !ofScript ? titleOffers(styleGuideOf(id) ?? 'none', menuTypeOf(id) === 'paper') : [];
   // the sources Section's two (item 4), where its style keeps a list (AP has none)
   const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
   const offersRefs = specialHere === 'sources' && !!refStyle && !built;   // not over a list that builds itself: its own head holds Import References
@@ -1594,6 +1642,8 @@ function PageEditorView({ id }: { id: string }) {
     setImporting(null);
   };
   const pickTemplate = (pick: TemplateId) => {
+    // her guide, pressed: the Style Guide is set as its menu sets it, and the effect above lays that guide's first page
+    if (guidesAsked && pick !== 'custom') { applyStyleGuide(id, pick === 'apa-student' ? 'apa' : (pick as 'mla' | 'chicago')); return; }
     // Custom is the plain page: the Section lets go of the five-field sheet (the template key it already has, cleared)
     if (pick === 'custom') { if (entry.pageSettings?.template === 'title') setPartTemplate(id, null); setModeSeed(textRef.current); }
     else if (pick === 'manuscript') { if (entry.pageSettings?.template !== 'title') setPartTemplate(id, 'title'); }

@@ -70,6 +70,11 @@ const ROADS = {
   'reorg/publishing.ts': 'N-2: plain-text and Markdown export write the counted number (the one place a number is written, and only in the file)',
   'reorg/changesOut.ts': 'N-2: the Export window\'s small page with her changes shown: a numbered line says the label the walk counted, a bulleted one a plain dot',
   'reorg/publishingHtml.ts': 'N-2: the web page builds ol / li, nested by level',
+  'store/verse.ts': 'not a marker road: turnOf asks whether a line of a poem begins with any mark at all, so that a list line, a heading or a line set to the middle is not hung (NOMAD, Dec 26)',
+  // (FIX, Dec 26: Save a Copy.) A copy's name and its rows are plain reading, and the view shows her words as the Page does
+  'store/savedCopies.ts': 'not a marker road: a copy takes its name from its first words as plain reading (stripLine); her words are kept as they are',
+  'reorg/copies/copyActs.ts': 'not a marker road: the name offered for a copy is a first line as plain reading (stripLine)',
+  'reorg/copies/CopyView.tsx': 'not a marker road: the head of a copy\'s Section is plain reading (stripLine); her words are drawn by the Page\'s own reader',
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
   // (EXPORT, Dec 25: the count under MLA, APA or Chicago.)
   'store/pageMeasure.ts': 'not a marker road: it reads only a line\'s alignment, to know whether she set page 1 herself under a paper guide',

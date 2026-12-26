@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import '../styles/machina-v2.css';
+import './sheets';   // (its style sheets, by themselves: main.tsx sends for them before the store has answered)
 import { useThemePrefs, setThemePrefs } from '../store/themePrefs';
 import { useCast, setCast } from '../store/themeCast';
 import { subscribeTheme } from '../store/theme';

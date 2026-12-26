@@ -180,6 +180,9 @@ try {
       const counts = [];
       for (const n of names) if (poemIds[n]) counts.push({ name: n, c: await countOf(poemIds[n]) });
       await go(poemIds['Poem 1']);
+      // (Fable, Dec 26, 10:28 am: the Title Page has nothing on it and stays home until she ticks it; her count still counts it, so the files are taken with every Section ticked)
+      await openWindow();
+      for (let k = 0; k < 12; k += 1) { const box = `${W} [data-export-part] input:not(:checked)`; if (!(await ev(`!!document.querySelector(${J(box)})`))) break; await tap(box, 900); }
       const { pdf, gotPdf, gotWord } = await filesOf('poems');
       const v = judge('poems', counts, POEMS, pdf, [...names, 'Title Page', 'Table of Contents', 'Contents']);
       ok('TA1 a Poetry Collection: the count says the PDF\'s pages, and each of its breaks begins one', poems.ok && counts.length === names.length && gotPdf && gotWord && v.pass, { made: [poems.ok, Object.keys(poemIds)], files: [gotPdf, gotWord], ...v.got });

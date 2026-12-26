@@ -62,7 +62,7 @@ export function submissionDocx(m: Manuscript): Uint8Array {
   const written = (b: Block, i: number): string => {
     const sect = i === lastTitle ? titleSect : '';
     if (b.figure) { const xml = figureXml(b.figure, 240, 9360, images); return sect ? `${xml}<w:p><w:pPr>${sect}</w:pPr></w:p>` : xml.endsWith('</w:tbl>') ? `${xml}<w:p/>` : xml; }
-    let out: Block = { ...b, spacing: b.single ? single : `<w:spacing${above(b) ? ` w:before="${above(b)}"` : ''} w:after="0" ${line}/>` };
+    let out: Block = { ...b, spacing: b.single ? single : `<w:spacing${above(b) ? ` w:before="${above(b)}"` : ''} w:after="${(b.more ?? 0) * (courier ? 480 : 552)}" ${line}/>` };   // (a poem's white space, a line of hers for each)
     // her first line of contact carries the word count at the right margin
     if (b.single && !counted) { counted = true; out = { ...out, tabStop: 9360, lines: [[...(b.lines[0] ?? []), { text: `\t${m.words}` }], ...b.lines.slice(1)] }; }
     return para(out, 480, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, 9360);

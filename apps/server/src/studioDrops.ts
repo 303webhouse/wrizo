@@ -80,6 +80,19 @@ export function piecesOf(pages: StudioPage[], max: number = PIECE_CHARS): Studio
   return out;
 }
 
+// ---- HER QUOTATION MARKS (Fable, Dec 26, 12:09 pm) ----
+// Every guard looks her line up letter for letter, and the model often sends straight marks back for curly ones (or the other way): a true pair, place or person was thrown away without a word. As a reply is
+// read, a line that differs from hers ONLY in its quotation marks becomes HERS, cut from her own text; nothing after that changes, so what reaches a Card is still her own letters.
+const MARKS: Record<string, string> = { '\u2018': "'", '\u2019': "'", '\u201a': "'", '\u201b': "'", '\u2032': "'", '\u201c': '"', '\u201d': '"', '\u201e': '"', '\u201f': '"', '\u2033': '"', '\u00ab': '"', '\u00bb': '"' };
+/** the same text with every quotation mark and apostrophe straight: one mark for one mark, so a place found in it is the same place in hers */
+export const straight = (s: string): string => s.replace(/[\u2018\u2019\u201a\u201b\u2032\u201c\u201d\u201e\u201f\u2033\u00ab\u00bb]/g, (c) => MARKS[c]);
+export function asHers(line: string, sources: readonly string[]): string {
+  if (!line || sources.some((s) => s.includes(line))) return line;
+  const want = straight(line);
+  for (const s of sources) { const at = straight(s).indexOf(want); if (at >= 0) return s.slice(at, at + line.length); }
+  return line;
+}
+
 // ---- FIND PLACES: reading a reply ----
 export interface FoundPlace { name: string; sentence: string; pageId: string }
 export interface FoundRelation { a: string; b: string; sentence: string; pageId: string }
@@ -141,6 +154,9 @@ export function verifyFind(pages: StudioPage[], read: FindRead): FindVerified {
   const whole = new Map<string, StudioPage>();
   for (const p of pages) { const have = whole.get(p.id); whole.set(p.id, have ? { ...have, text: have.text + p.text } : p); }
   const ps = [...whole.values()];
+  const texts = ps.map((p) => p.text), hers = (s: string): string => asHers(s, texts);
+  read = { ...read, places: read.places.map((x) => ({ name: hers(x.name), sentence: hers(x.sentence) })), relations: read.relations.map((x) => ({ a: hers(x.a), b: hers(x.b), sentence: hers(x.sentence) })),
+    people: read.people?.map((x) => ({ name: hers(x.name), sentence: hers(x.sentence) })), events: read.events?.map((x) => ({ when: hers(x.when), sentence: hers(x.sentence) })) };
   let dropped = 0;
   const places: FoundPlace[] = [];
   const seen = new Set<string>();
@@ -208,8 +224,8 @@ export function isCleanQuestion(line: string): boolean {
 const QWORDS = new Set(['What', 'Who', 'Why', 'How', 'Where', 'When', 'Which', 'Does', 'Is', 'Are', 'Do', 'Has', 'Have', 'Will', 'Can', 'Could', 'Would', 'Should', 'Did', 'Was', 'Were', 'Might', 'May', 'If', 'And', 'But', 'Or', 'The', 'A', 'An', 'In', 'On', 'Of', 'At', 'To', 'For', 'By', 'With', 'From', 'Cards', 'Card', 'Board', 'Page', 'Pages', 'Her', 'His', 'Their', 'It', 'This', 'That', 'These', 'Those', 'Nothing', 'Between', 'Beyond', 'I', 'She', 'He', 'They', 'There', 'Is', 'Any', 'Some', 'No', 'Yes', 'So', 'Then', 'After', 'Before', 'Since', 'While', 'Until', 'About', 'As', 'Not', 'Even', 'Still', 'Only']);
 /** M14: capitalised names in a line that stand in neither her Pages nor her Cards (a plain search; her own possessive is hers; the plural of her word is hers) */
 export function newNames(line: string, sourceLower: string): string[] {
-  const toks = stripBullet(line).match(/[A-Za-z][A-Za-z'’-]*|[.?!;:]|\S/g) ?? [];
-  const src = sourceLower.replace(/['’]s\b/g, '');
+  const toks = straight(stripBullet(line)).match(/[A-Za-z][A-Za-z'-]*|[.?!;:]|\S/g) ?? [];
+  const src = straight(sourceLower).replace(/'s\b/g, '');
   const out: string[] = []; let run: string[] = []; let sentenceStart = true;
   const flush = (): void => { if (run.length) { const n = run.join(' '); const low = n.toLowerCase(); if (!src.includes(low) && !(low.endsWith('s') && src.includes(low.slice(0, -1)))) out.push(n); run = []; } };
   const cap = (t: string): boolean => /^[A-Z]/.test(t) && !QWORDS.has(t);
@@ -227,7 +243,7 @@ export function newNames(line: string, sourceLower: string): string[] {
 
 // the her-words filter (Fable, Dec 14, 2:28 am): every word of a shown question is hers or on the fixed list
 const stem = (w: string): string => w.toLowerCase().replace(/['’]s$/, '').replace(/(ing|ed|es|ly|s)$/, '');
-const toks = (s: string): string[] => (String(s).toLowerCase().match(/[a-z][a-z'’-]*/g) ?? []);
+const toks = (s: string): string[] => (straight(String(s)).toLowerCase().match(/[a-z][a-z'-]*/g) ?? []);
 const FIXED = new Set<string>([...FUNCTION_WORDS, ...KIND_WORDS, ...GENERAL_WORDS].flatMap((w) => [w, stem(w)]));
 /** the forms a word of hers also stands as: itself, its stem, and it without a last "s" or the "d" of "-ed" ("owes" and "owed" are "owe" too: the stem alone reads them "ow"; Fable, Dec 24) */
 export const herForms = (w: string): string[] => [w, stem(w), w.replace(/s$/, ''), w.replace(/(?<=e)d$/, '')];

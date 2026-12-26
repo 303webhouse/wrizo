@@ -99,6 +99,7 @@ import { PLANS_GATE } from './store/plansGate';
 import { useSizeT } from './store/sizeT';
 import { FindOrDo } from './reorg/find/FindOrDo';
 import { SaveKey } from './components/SaveKey';
+import './reorg/presetLabelsHere';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
