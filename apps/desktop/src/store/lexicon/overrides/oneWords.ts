@@ -251,7 +251,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   // the Export window (SCRIPT, Dec 23)
   exportWeb: { a: 'Web Page', f: 'Web Page', m: 'Web Page' },
   exportSectionsOf: { a: '{n} of {m} Sections', f: '{n} of {m} Sections', m: '{n} of {m} Sections' },
-  exportSubScenes: { a: 'A # Goes Between Sections. Their Names Stay Behind.', f: 'A # Goes Between Sections. Their Names Stay Behind.', m: 'A # Goes Between Sections. Their Names Stay Behind.' },
+  exportSubScenes: { a: 'A # goes between Sections. Their names stay behind.', f: 'A # goes between Sections. Their names stay behind.', m: 'A # goes between Sections. Their names stay behind.' },
   exportStop: { a: 'No Section Is Ticked To Go Out', f: 'No Section Is Ticked To Go Out', m: 'No Section Is Ticked To Go Out' },
   exportTickAll: { a: 'Tick Every Section', f: 'Tick Every Section', m: 'Tick Every Section' },
   exportGoHtml: { a: 'Export Web Page', f: 'Export Web Page', m: 'Export Web Page' },
