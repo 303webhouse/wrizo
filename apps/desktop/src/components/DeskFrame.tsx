@@ -404,10 +404,6 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       // under NARROW_W the sheet is as narrow as a prose Page where the rail and it do not fit side by side
       const w = Math.round(PAGE_W_BASE * (winW < NARROW_W ? narrowRestFor(atWindow, winW, rail && rail.width > 0 ? rail.right : 0, menuLane(root.getAttribute('data-theme'))) : atWindow));
       stage.style.setProperty('--wz-script-w', `${w}px`);
-      // under NARROW_W it rests right of the rail and the lane its icons stand in (13-desk-frame.css draws the shift, and its anchors count it)
-      const lane = menuLane(root.getAttribute('data-theme')), mid = s.left + s.width / 2;
-      const shift = winW < NARROW_W && rail && rail.width > 0 ? Math.max(0, Math.min(rail.right + lane - (mid - w / 2), winW - lane - (mid + w / 2))) : 0;
-      if (shift > 0.5) stage.style.setProperty('--wz-script-shift', `${shift.toFixed(2)}px`); else stage.style.removeProperty('--wz-script-shift');
       const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
       // NOMAD N2's rule, as for a prose Page: a menu floating from the point she pressed stands over the sky and takes no room (and publishes no shared width)
       const floats = (a: string): boolean => root.getAttribute('data-theme') === 'nomad' && root.hasAttribute(a);

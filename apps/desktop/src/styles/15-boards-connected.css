@@ -310,7 +310,10 @@
    saying the whole; under 900 it stands alone, the Project's name and the count of Sections gone */
 @media (max-width:1099px){
   :root[data-theme] .reorg-top{ gap:8px; }
-  .desk-frame-stage--screenplay > .desk-frame-scroll-cap{ translate:var(--wz-script-shift, 0px) 0; }
+  /* a screenplay's sheet, moved sideways (store/scriptYield.ts): at rest beside the rail, or slid aside for a menu; the tabs on the other side ride it too */
+  .desk-frame-stage--screenplay[data-script-slid] > .desk-frame-scroll-cap{ translate:var(--wz-script-shift, 0px) 0; }
+  .desk-frame-stage--screenplay[data-yield~='l'] .desk-frame-tutor-anchor--screenplay{ --tutor-paper-half:var(--wz-script-half-r); }
+  .desk-frame-stage--screenplay[data-yield~='r'] .desk-frame-sliver-anchor--screenplay{ --sliver-paper-half:var(--wz-script-half-l); }
   :root:root:root:root[data-theme] .reorg-top .desk-mode-strip > :is(.desk-mode-tab, .page-plan-door){ padding-left:6px; padding-right:6px; letter-spacing:.05em; }
   :root[data-theme] .reorg-top-names{ min-width:5.6em; }
 }

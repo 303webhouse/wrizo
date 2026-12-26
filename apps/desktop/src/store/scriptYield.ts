@@ -9,7 +9,7 @@ import { settled } from './settle';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reorgFor } from '../reorg/flag';
 import { chromeK } from '../reorg/chromeScale';
-import { NARROW_W, onePanelAt, YIELD_FLOOR } from './pageScale';
+import { NARROW_FLOOR, NARROW_W, onePanelAt, RAIL_CLEAR, YIELD_FLOOR } from './pageScale';
 import { edgeHere, menuLane, menuOverRail } from './pageEdge';
 import { DRAWER_MIN, fadeLeftMs } from './menusDrawers';
 
@@ -19,6 +19,8 @@ type Side = 'l' | 'r';
 
 export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef: RefObject<HTMLElement | null>, screenplay: boolean, toolsOpen: boolean, backOpen: boolean): void {
   const given = useRef<{ px: number; side: Side }>({ px: 0, side: 'l' });   // px taken from the page, and from which edge
+  // under NARROW_W the sheet also moves sideways (rests right of the rail; slides aside for a menu before it narrows): how far it stands moved now
+  const moved = useRef(0);
   const place = useRef<{ rest: number; held: number } | null>(null);   // her scroll before the page gave, and what holding her line made of it
   const typed = useRef(0);
   const held = useRef(false);
@@ -34,6 +36,7 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
     const narrow = col.offsetWidth;
     for (const v of VARS) stage.style.removeProperty(v);
     stage.removeAttribute('data-yield');
+    stage.style.removeProperty('--wz-script-shift'); stage.removeAttribute('data-script-slid'); moved.current = 0;
     menuOverRail(stage, rootRef.current, false);
     // every measure of the sheet follows its width, so a scroll she moved herself scales with it
     cap.scrollTop = untouched && place.current ? place.current.rest : narrow > 0 ? cap.scrollTop * ((narrow + given.current.px) / narrow) : cap.scrollTop;
@@ -66,13 +69,19 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         const left = fadeLeftMs(given.current.side === 'r' ? '.wz-tutor-panel' : '.wz-sliver-panel');
         if (left > 0) { fading = window.setTimeout(apply, left + 20); return false; }
       }
-      let give = 0, room = 0, half = 0, over = false;   // over: under NARROW_W, no room that keeps her words readable (the sheet stands, the menu lies over it)
+      let give = 0, room = 0, half = 0, other = 0, over = false;   // over: under NARROW_W, no room that keeps her words readable (the sheet stands, the menu lies over it)
       const narrow = window.innerWidth < NARROW_W;
+      let rest = 0, slide = 0;   // under NARROW_W: how far the sheet rests from the stage's middle, and how far it slides from there for a menu
+      const s = stage.getBoundingClientRect(), c = col.getBoundingClientRect();
+      const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
+      // the sheet as it would stand with no menu and unmoved
+      const bareLeft = c.left - moved.current - (given.current.side === 'l' ? given.current.px : 0), bareRight = c.right - moved.current + (given.current.side === 'r' ? given.current.px : 0);
+      if (narrow && !zoomed && strip && strip.width > 0) {
+        const lane = menuLane(document.documentElement.getAttribute('data-theme'));
+        rest = Math.max(0, Math.min(strip.right + lane - bareLeft, window.innerWidth - lane - bareRight));
+      }
       if (open) {
-        const s = stage.getBoundingClientRect(), c = col.getBoundingClientRect();
-        // the page as it stands with no menu
-        const left = c.left - (given.current.side === 'l' ? given.current.px : 0), right = c.right + (given.current.side === 'r' ? given.current.px : 0), width = right - left;
-        const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
+        const left = bareLeft + rest, right = bareRight + rest, width = right - left, mid = s.left + s.width / 2;
         const small = onePanelAt(window.innerWidth);
         // above 1600 the menu runs out to the rail, past the stage's edge, as a prose Page's does (DeskFrame's railRight; Fable, Dec 22, 2:04 pm: from the stage's edge it opened at 288 where a Page's opens at 540)
         const theme = document.documentElement.getAttribute('data-theme'), lane = menuLane(theme);   // the Edge's icons between the sheet and the menu, and a laptop's menu over the rail side, as a prose Page's (DeskFrame.tsx)
@@ -83,28 +92,41 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         // above 1600 both menus take one width, DeskFrame's --wz-menu-common (the sheet is an ordinary Page's width, Fable, Dec 22); where it has published none, the rule that stood
         const common = small ? 0 : parseFloat(document.documentElement.style.getPropertyValue('--wz-menu-common')) || 0;
         const want = small ? 320 * k : common || Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, lane + back) - lane : back);
-        const most = Math.floor(width * (1 - YIELD_FLOOR));   // a screenplay yields by its own rule; under NARROW_W, past what that can give, the menu lies over it
+        // a screenplay yields by its own rule, giving its width. Under NARROW_W it slides first, its margin going past the window's edge, gives no further than 85 of 100, and past that the menu lies over it
+        const most = Math.floor(width * (1 - (narrow ? NARROW_FLOOR : YIELD_FLOOR)));
         if (side === 'r') {
           // the right menu ends at the stage's edge, as beside a prose Page: components/Tutor.tsx measures the room this leaves it
           const need = Math.ceil(right + lane + want - s.right);
-          over = narrow && need > most;
-          give = over ? 0 : Math.max(0, Math.min(need, most));
-          half = over ? s.right - want - lane - (s.left + s.width / 2) : right - give - (s.left + s.width / 2);
+          // (a script's left margin is an inch and a half: her words stay RAIL_CLEAR right of the rail)
+          const back = narrow && strip ? Math.min(Math.max(0, need), Math.max(0, Math.floor(left + (1.5 * width) / 8.5 - strip.right - RAIL_CLEAR))) : 0;
+          over = narrow && need - back > most;
+          slide = over ? 0 : -back;
+          give = over ? 0 : Math.max(0, Math.min(need - back, most));
+          half = over ? s.right - want - lane - mid : right + slide - give - mid;
+          other = mid - (left + slide);
         } else {
           const need = Math.ceil(rail + want + lane - left);
-          over = narrow && need > most;
-          if (small && !over) give = Math.max(0, Math.min(need, most));
-          room = Math.floor(over ? want : Math.min(want, left + give - rail - lane));
-          half = over ? s.left + s.width / 2 - (rail + want + lane) : s.left + s.width / 2 - (left + give);
+          const aside = narrow ? Math.min(Math.max(0, need), Math.max(0, Math.floor(document.documentElement.clientWidth + width / 8.5 - right))) : 0;
+          over = narrow && need - aside > most;
+          slide = over ? 0 : aside;
+          if (small && !over) give = Math.max(0, Math.min(need - slide, most));
+          room = Math.floor(over ? want : Math.min(want, left + slide + give - rail - lane));
+          half = over ? mid - (rail + want + lane) : mid - (left + slide + give);
+          other = right + slide - mid;
         }
       }
+      const shift = Math.round((rest + slide) * 100) / 100, shifted = shift !== moved.current;
       const set = () => {
         for (const v of VARS) stage.style.removeProperty(v);
+        if (shift) { stage.style.setProperty('--wz-script-shift', `${shift}px`); stage.setAttribute('data-script-slid', ''); }
+        else { stage.style.removeProperty('--wz-script-shift'); stage.removeAttribute('data-script-slid'); }
+        moved.current = shift;
         if (open && over) stage.setAttribute('data-over', side); else stage.removeAttribute('data-over');
         if (!open) stage.removeAttribute('data-yield');
         else {
           stage.style.setProperty('--wz-script-give', `${give}px`);
           stage.style.setProperty(side === 'l' ? '--wz-script-half-l' : '--wz-script-half-r', `${half.toFixed(2)}px`);
+          if (narrow) stage.style.setProperty(side === 'l' ? '--wz-script-half-r' : '--wz-script-half-l', `${other.toFixed(2)}px`);   // the other side's tabs ride the moved sheet
           if (side === 'l') stage.style.setProperty('--wz-front-yield', `${room}px`);
           stage.setAttribute('data-yield', side);
         }
@@ -129,8 +151,8 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         else place.current = untouched && place.current ? { rest: place.current.rest, held: cap.scrollTop } : null;
       }
       // a size change here fires no observer on the stage: what measured the old edges is told once
-      const key = `${open} ${side} ${give} ${room}${over ? ' over' : ''}`;
-      if (key === last || !(open || gave)) return false;
+      const key = `${open} ${side} ${give} ${room} ${shift}${over ? ' over' : ''}`;
+      if (key === last || !(open || gave || shifted)) return false;
       last = key;
       return true;
     };
