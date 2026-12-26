@@ -48,6 +48,8 @@ export const SHORTCUTS: readonly Shortcut[] = [
   row('moving', 'row-nest', ['Alt+Left', 'Alt+Right'], 'keysRowNest', 'keysAtNestRows'),
   row('moving', 'row-handle', ['Up', 'Down'], 'keysRowHandle', 'keysAtHandles'),
   row('moving', 'step', ['Left', 'Right', 'PageUp', 'PageDown'], 'keysStep', 'keysAtWalk'),
+  row('moving', 'find-page', ['Mod+F'], 'findInPage', 'keysAtPage'),
+  row('moving', 'find-replace', ['Mod+H'], 'findReplace', 'keysAtPage', ['Mod+Shift+H']),
   row('moving', 'find-next', ['Enter'], 'keysFindNext', 'keysAtFind'),
   row('moving', 'find-back', ['Shift+Enter'], 'keysFindBack', 'keysAtFind'),
   row('moving', 'name-card', ['Mod+Click'], 'keysNameCard', 'keysAtName'),

@@ -13,6 +13,7 @@
 //   A10 a Plan of her own names: no panel, no AI tab
 //   A11 on a narrow window the panel is shut until its tab is pressed; open, it stays inside the window
 //   A12 with the AI off it shows the structure's own note, her focus stays in the walk, and Escape still leaves
+//   A13 at 1366 the box shows its whole hint (the walk, Dec 25)
 // Run: node scripts/harness/reorg-walk-ai-live.mjs   (from apps/desktop; dist-web built; needs a box turn on the PC)
 import fs from 'node:fs';
 // the live defaults, asked for before the driver reads them
@@ -58,7 +59,9 @@ const PAGE_AI = `(() => {
       tab: q('[data-walk-ai-tab]')?.getAttribute('aria-selected') ?? null,
       locked: all('[data-walk-locked]').map((b) => b.getAttribute('aria-disabled')),
       head: q('.wz-walk-ai-head')?.textContent ?? '',
-      questions: all('[data-walk-ask]').map((b) => b.textContent),
+      // SUPERSEDED (PRESETS-B, Dec 25: each question now wears the AI mark, a word inside the button; the question itself is the button's data-walk-ask). As it stood:
+      //> questions: all('[data-walk-ask]').map((b) => b.textContent),
+      questions: all('[data-walk-ask]').map((b) => b.getAttribute('data-walk-ask')),
       lens: q('.wz-walk-ai .wz-lens-head')?.getAttribute('aria-expanded') ?? null,
       asked: all('[data-walk-asked]').map((p) => p.textContent),
       replies: all('[data-walk-reply]').map((p) => p.textContent),
@@ -123,6 +126,11 @@ async function panel(app, theme) {
   ok('A1: the panel stands: structure and step, the four questions, the AI tab lit, the others locked, the page unmoved from the walk\'s door' + tag,
     first.panel && /Three-Act/i.test(first.head) && /1/.test(first.head) && first.questions.length === 4 && first.questions[0] === 'What does an Opening do in Three-Act Structure?' && first.questions[1] === 'Show me Openings in well-known stories' && first.tab === 'true' && J(first.locked) === J(['true', 'true']) && J(page) === J(atDoor), { first, page, atDoor });
   ok('A2: it never speaks first' + tag, first.asks === 0 && first.asked.length === 0 && first.replies.length === 0, first);
+  // THE WALK, Dec 25 (PRESETS-B): at 1366 the box cut its own hint ("Ask about this s"), Send standing beside it
+  await app.emulateDpr(1, 1366, 768); await sleep(600);
+  const hint = await read(app, `(() => { const i = document.querySelector('[data-walk-own]'), s = getComputedStyle(i), c = document.createElement('canvas').getContext('2d'); c.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; if (s.letterSpacing !== 'normal') c.letterSpacing = s.letterSpacing; return { need: Math.ceil(c.measureText(i.placeholder).width), room: Math.floor(i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) }; })()`);
+  ok('A13: the box shows its whole hint' + tag, hint.need > 0 && hint.room >= hint.need, hint);
+  await app.emulateDpr(1, 1536, 864); await sleep(600);
 
   await press(app, '[data-walk-ask]');
   await sleep(1200);

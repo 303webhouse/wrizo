@@ -11,7 +11,7 @@
 // when she lets go (`writePageRest`), and the Section she is on is saved last so it stays the newest Section (the resume pointer and a Doc row's way in read the newest).
 // A screenplay or a Board among the Sections is not dressed by a Page-wide write (a screenplay has its own fixed page); the Section she is on is always written.
 import type { JournalEntry, PageSettings } from '../types';
-import { getJournalEntry, peekJournalEntry, peekProject, saveJournalEntry } from '../store/persistence';
+import { getJournalEntry, isAutoSet, peekJournalEntry, peekProject, saveJournalEntry } from '../store/persistence';
 import { wholePageSettings } from '../store/wholePageSettings';
 import { isOwn, markGone, markOwn } from '../store/ownKeys';
 import { partIdsOfDoc } from './parts';
@@ -25,7 +25,7 @@ export type SetupPatch = Partial<Pick<PageSettings, SetupKey>>;
 export function sectionIdsOf(entryId: string): string[] {
   const e = peekJournalEntry(entryId);
   const set = e?.projectId ? peekProject(e.projectId) : null;
-  if (!e || !set) return [entryId];
+  if (!e || !set || isAutoSet(set)) return [entryId];   // a Drawer's own set holds loose pages: each is its own one Section
   const ids = partIdsOfDoc(set.id);
   return ids.includes(entryId) ? ids : [entryId];
 }
@@ -55,11 +55,11 @@ export function pageSettingsOf(entryId: string): PageSettings {
   for (const k of SETUP_KEYS) {
     const free = held.filter((h) => !h.own(k));
     const counted = (free.length ? free : held).map((h) => h.s);
+    // each Section's value is said once and counted once (Fable, Dec 25: every one was set beside every other, so a book of sixty Sections took thirty milliseconds of every key she typed)
+    const said = counted.map((h) => JSON.stringify(h[k])), times = new Map<string | undefined, number>();
+    for (const v of said) times.set(v, (times.get(v) ?? 0) + 1);
     let best = counted[0][k], bestN = 0;
-    for (const h of counted) {                    // in her order, so the first to reach the top count is the earliest holder
-      const n = counted.filter((x) => same(x[k], h[k])).length;
-      if (n > bestN) { best = h[k]; bestN = n; }
-    }
+    counted.forEach((h, i) => { const n = times.get(said[i])!; if (n > bestN) { best = h[k]; bestN = n; } });   // in her order, so the first to reach the top count is the earliest holder
     (out as unknown as Record<string, unknown>)[k] = JSON.parse(JSON.stringify(best));
   }
   return out;

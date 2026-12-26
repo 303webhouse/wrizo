@@ -218,15 +218,13 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   const publishing = usePublishing(pageId);
   const includePlan = useIncludePlan(pageId);
 
-  // PRESETS (planPresets.ts): a starting shape appended to the Plan as ordinary rows. The page's board is born the first time something is put on it, as the add field does. The Acts of a grouped preset start folded
-  // closed (the Hero's Journey's twelve steps stay under three Acts, so the Plan stays short); a fold is a look, never stored.
+  // PRESETS (planPresets.ts): a starting shape appended to the Plan as ordinary rows. The page's board is born the first time something is put on it, as the add field does. A preset she has just pressed stands
+  // with its steps open, every one; she folds what she wants (Fable, Dec 25, 5:31: the Acts came folded and three headings showed where she had chosen nine steps). A fold is a look, never stored.
   // A PRESET MEETS A PLAN (step 4 S3; mockup B6; ?plans=1): a Plan with rows asks first (PresetMeets.tsx) and the answer leaves one Undo; an empty Plan takes the preset at once, as does every Plan with the switch off
   const [meeting, setMeeting] = useState<PlanPreset | null>(null);
-  const fold = (leaders: string[]): void => { if (leaders.length) setFolded((was) => new Set([...was, ...leaders])); };
   const fill = (preset: PlanPreset): void => {
     if (plans && !series && rows.length > 0) { setUndo(null); setSaid(null); setMeeting(preset); return; }
-    const made = loadPlanPreset(pageId, preset, (k) => t(k));   // the one loader (planPresetLoad.ts): the Guide's Start uses it too
-    if (made && !script) fold(made.leaders);   // a script's acts stand open, their beats under them (the drawing)
+    loadPlanPreset(pageId, preset, (k) => t(k));   // the one loader (planPresetLoad.ts): the Guide's Start uses it too
   };
   const meet = (choice: Meeting): void => {
     const preset = meeting;
@@ -234,7 +232,6 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
     if (!preset) return;
     const done = meetPreset(pageId, choice, preset, (k) => t(k), rows.map((r) => r.boxId));
     if (!done) return;
-    if (!script) fold(done.leaders);
     const line = t(choice === 'add' ? 'planMeetAdded' : choice === 'new' ? 'planMeetMade' : 'planMeetReplaced');
     setUndo({ line: line.replace('{n}', String(preset.rows.length)).replace('{preset}', () => t(preset.name)), run: done.undo });
   };

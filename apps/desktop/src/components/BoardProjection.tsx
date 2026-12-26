@@ -166,7 +166,7 @@ export function StoryboardProjection({ boxes, setBoxes, labelFor, readOnly, begi
         ))}
       </div>
       {!readOnly && (
-        <button type="button" className="btn-quiet board-add-lane" onClick={addLane}>+ {t('boardLaneDefault')}</button>
+        <button type="button" className="btn-quiet board-add-lane" onClick={addLane}>+ {t('beginNewLane')}</button>
       )}
     </div>
   );

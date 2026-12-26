@@ -6,7 +6,7 @@ import { flushAll } from '../../store/flushRegistry';
 import { routeForEntry } from '../../store/routeForEntry';
 import { firstLine } from '../../store/entryText';
 import { PRESETS, presetParts } from '../docKinds';
-import { newGuideDoc } from '../presetGuideActs';
+import { newGuideDoc, writingPart } from '../presetGuideActs';
 import type { GuidePick } from '../presetGuide';
 import { presetMark, structureMark } from '../doors/shapeMarks';
 import { playPresetArrival } from '../PresetArrival';
@@ -79,7 +79,7 @@ export function startPick(m: Making, pick: GuidePick, guided: boolean): void {
   flushAll();
   if (!pick.preset && !pick.structure) { m.navigate(unbornHref(at)); return; }
   const back = backTo();
-  const made = getJournalEntry(newGuideDoc(pick, at, m.t));
+  const made = getJournalEntry(writingPart(newGuideDoc(pick, at, m.t), pick.preset));
   if (!made) return;
   if (made.pageType !== 'script') openInText(made.id);
   m.navigate(routeForEntry(made), back);

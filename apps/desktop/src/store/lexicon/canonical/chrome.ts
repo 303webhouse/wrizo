@@ -3933,7 +3933,7 @@ export const CANONICAL_CHROME = {
   exportProjectSections: '{n} Sections',
   exportProjectScript: 'A Screenplay: Export It From Its Own Page',
   exportProjectSettings: 'Each Page Keeps Its Own Page Settings',
-  exportProjectZip: 'One File Each, Together In One .zip',
+  exportProjectZip: 'Each Page On Its Own, Together In One .zip',   // Fable, Dec 25, 4:36: no "File" (Machina has none); the word her menus use is Page
   exportTickAllPages: 'Tick Every Page',
   topNoteWord: 'Note',
   exportTopTip: 'Download Word or PDF',

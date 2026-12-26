@@ -70,7 +70,8 @@ import { TopRail, useReorgTop } from '../reorg/TopRail';
 import { useReorgPiece } from '../reorg/themeGate';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, splitScript } from '../reorg/parts';
-import { registerOpenScript, takeJump, goOpenScript, openScriptPlace, wantJump, type ScriptPlace } from '../reorg/search/openScript';
+import { stepOwnAct } from '../store/ownAct';
+import { registerOpenScript, flushOpenScript, takeJump, goOpenScript, openScriptPlace, wantJump, type ScriptPlace } from '../reorg/search/openScript';
 import { mapCaretThrough } from '../store/textMerge';
 import { wordCount } from '../store/wordCount';
 import { getCaretOffset, getSelectionEndOffset, restNearTop, setCaretOffset } from './script/caret';
@@ -606,6 +607,8 @@ export function ScriptEditor({ id }: { id: string }) {
     const letter = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.nativeEvent.isComposing && (letter === 'z' || letter === 'y')) {
       e.preventDefault();
+      // right after a Replace or a Rename the act goes back whole (store/ownAct.ts); this page's own history was begun again by it, and reaches no further
+      if (stepOwnAct(id, () => { flushOpenScript(id); return getJournalEntry(id)?.text ?? ''; }, letter === 'z' && !e.shiftKey ? 'undo' : 'redo')) return;
       stepHistoryRef.current(letter === 'z' && !e.shiftKey);
       return;
     }
@@ -807,6 +810,7 @@ export function ScriptEditor({ id }: { id: string }) {
     const at = elementsRef.current.findIndex((el) => el.id === place.line);
     const scroll = () => { if (scrollCapRef.current) scrollCapRef.current.scrollTop = place.scroll; };
     if (at >= 0) { quietMount.current = false; moveActive(at, place.offset); }
+    if (place.scroll < 0) return;   // the page is left where it stands (reorg/search/searchBack.ts)
     requestAnimationFrame(scroll);
     window.setTimeout(scroll, 200);                  // the line's own mount can nudge the page: her scroll is set again after it
   };
