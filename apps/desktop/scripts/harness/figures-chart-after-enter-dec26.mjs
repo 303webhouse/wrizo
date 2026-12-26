@@ -27,13 +27,16 @@ await withHarness(async (app) => {
   await sleep(1200);
   const toEnd = () => ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
   const look = () => ev("(() => ({ names: document.querySelectorAll('[data-chart-name]').length, tools: document.querySelector('[data-figure-tools]')?.getAttribute('data-figure-tools') ?? null, open: document.querySelector('.wz-sliver-panel')?.getAttribute('data-open'), makes: !!document.querySelector('[data-figure-make=chart]') }))()");
-  const chart = async () => { const menu = await menuAt(app, 'left', 'figures'); await until("!!document.querySelector('[data-figure-make=chart]')", 'the makes', 8000); const pressed = await press('[data-figure-make="chart"]'); return { menu, pressed, ...(await look()) }; };
+  const chart = async () => { const menu = await menuAt(app, 'left', 'figures'); await until("!!document.querySelector('[data-figure-make=chart]')", 'the makes', 8000); await ev(`(() => { window.__log = []; const say = (w) => { if (window.__log.at(-1) !== w && window.__log.length < 40) window.__log.push(w); }; const now = () => (document.querySelector('[data-figure-tools]')?.getAttribute('data-figure-tools') ?? '-') + ' counts ' + (document.querySelector('[data-figures]')?.getAttribute('data-counts') ?? 'none') + ' at ' + String(document.activeElement?.className || document.activeElement?.tagName).slice(0, 24); window.__mo?.disconnect(); window.__mo = new MutationObserver(() => say(now())); window.__mo.observe(document.body, { subtree: true, childList: true, attributes: true }); for (const t of ['mousedown', 'click', 'focusin', 'focusout']) window.addEventListener(t, (e) => say(t + ' ' + String(e.target.dataset?.figureMake ?? e.target.className).slice(0, 30)), true); say(now()); return true; })()`);
+    const pressed = await press('[data-figure-make="chart"]'); return { menu, pressed, ...(await look()), log: await ev('window.__log') }; };
 
   const one = await chart();
+  console.log('LOG1', J(one.log));
   ok('CE1: Chart on the Page as it opens: its boxes come up', one.pressed && one.names > 0, one);
   await press('[data-figure-back]', 900);
   await toEnd(); await sleep(300); await app.key('Enter'); await sleep(900);
   const two = await chart();
+  console.log('LOG2', J(two.log));
   ok('CE2: after Enter at the end of her words, Chart still opens', two.pressed && two.names > 0, two);
   await press('[data-figure-back]', 900);
   await toEnd(); await sleep(300); await app.typeKeys('More of her words.'); await sleep(2600);
