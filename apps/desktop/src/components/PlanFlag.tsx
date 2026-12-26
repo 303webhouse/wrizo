@@ -1,4 +1,8 @@
-import { useDeskLexicon } from '../store/deskLexicon';
+import { useDeskLexicon, deskTerm } from '../store/deskLexicon';
+import { namedKindOf } from '../store/boardKind';
+import { liveBoxes } from '../store/boxTombstones';
+import { kindsOn } from '../store/cardKinds';
+import { heldLand } from '../store/placeSigns';
 import { docCalled, unnamedDoc } from '../store/docName';
 import { firstLine } from '../store/entryText';
 import { getJournalEntry, getPairedPageId, getProject, isAutoSet, peekJournalEntries } from '../store/persistence';
@@ -19,12 +23,22 @@ export function pageCalled(page: JournalEntry): string {
   const whole = set && leads && !unnamedDoc(set.title) ? set.title.trim() : '';
   return whole || page.pageSettings?.name?.trim() || short(firstLine(page.text)) || 'Untitled';
 }
-/** An untitled Plan Board goes by its Page's name (the rail's own rule since PW1). Any other entry has no name from here (null). */
+/** A Board she has not named is called what it is (Fable, Dec 25): Map, Timeline, Family, by what it holds or the preset it was dealt from. A plain one has no name from here (null). Nothing is written. */
+function boardWhat(e: JournalEntry): string | null {
+  const boxes = liveBoxes(e.boxes ?? []);
+  if (namedKindOf({ boxes }) === 'map' || heldLand(boxes) !== '') return deskTerm('boardViewMap');
+  const deck = boxes.find((b) => b.deckStep)?.deckStep?.deck;
+  const event = new Set(['event', ...kindsOn(boxes).filter((k) => k.name.trim().toLowerCase() === 'event').map((k) => k.id)]);
+  if (deck === 'timeline' || boxes.some((b) => !!b.cardKind && event.has(b.cardKind))) return deskTerm('boardViewTimeline');
+  if (deck === 'people-and-houses' || boxes.some((b) => ['parent', 'parent2', 'partner'].some((f) => !!b.fields?.[f]))) return deskTerm('boardViewFamily');
+  return null;
+}
+/** An untitled Plan Board goes by its Page's name (the rail's own rule since PW1); another untitled Board by what it is. Any other entry has no name from here (null). */
 export function planName(e: JournalEntry, suffix: string): string | null {
   if (e.pageType !== 'board' || e.text.trim()) return null;
   const pageId = getPairedPageId(e.id);
   const page = pageId ? getJournalEntry(pageId) : null;
-  return page ? planNameOf(page, suffix) : null;
+  return page ? planNameOf(page, suffix) : boardWhat(e);
 }
 /** The name a Page's Plan Board goes by (her lists' own name for the Page: pageCalled). */
 export function planNameOf(page: JournalEntry, suffix: string): string {
