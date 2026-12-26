@@ -36,7 +36,7 @@ import { redrawPhoto, PHOTO_NAME, type Photo } from './photo';
 import { fileUrl, startFiles } from '../store/files';
 import { useFileUrl } from '../store/useFileUrl';
 import { whoIsHere, type Who } from './session';
-import { sendPhoto, sendWaiting, waitingNotes, writeNote } from './sendNote';
+import { sendPhoto, sendWaiting, waitingNotes, writeNote, keptNote } from './sendNote';
 import { ACCOUNT_POINTER_KEY, type WaitingNote, type NoteTarget } from './noteQueue';
 import { findMobileBoard, MOBILE_BOARD_NAME } from './mobileBoard';
 import { noteText } from './noteText';
@@ -280,7 +280,7 @@ export function Companion(): ReactNode {
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>}
-      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} given={shared ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
+      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} given={shared ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
     </div>
   );
 }
@@ -734,6 +734,9 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
   // choosing a Doc: its own connected Boards (one lands at once; several are listed; none says so). Never a Mobile Board made for a Doc.
   const [inDoc, setInDoc] = useState<string | null>(deskPlaces && deskPlaces.kind !== 'one' ? defaultDoc : null);
   const sent = useRef(false);
+  // HER NOTE KEEPS ITSELF (Fable, Dec 26): no Send. It is on the phone's queue at every change, and goes up when she leaves it or puts the app away. (What another app handed over is still hers to send or leave.)
+  const keeping = useRef<ReturnType<typeof keptNote> | null>(null);
+  if (!given && !keeping.current) keeping.current = keptNote();
   // A PHOTO (step 4): redrawn here before anything else, shown, and always a Card: on the Board she picks, else her Mobile Board (a Journal Page has nowhere to keep it)
   const picker = useRef<HTMLInputElement | null>(null);
   // (one from the picker; several when another app shared them: one place for all, in the order they came)
@@ -750,6 +753,9 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
     const drawn = await redrawPhoto(file);
     if (!drawn) { setPhotos([]); setPhotoSays('mobilePhotoUnreadable'); return; }
     setPhotos([made(drawn)]);
+    const refused = await keeping.current?.picture(drawn.blob, PHOTO_NAME, drawn.height / drawn.width);
+    if (!refused) return;
+    if (refused === 'not-kept') setNotKept(true); else { setPhotos([]); setPhotoSays(refused === 'full' ? 'mobilePhotoFull' : refused === 'unreadable' ? 'mobilePhotoUnreadable' : 'mobilePhotoFailed'); }
   };
   // shared pictures are redrawn as her own are, before anything else
   useEffect(() => {
@@ -777,6 +783,19 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
   const placeName = place.kind === 'board' ? nameOf(place.id) : toMobile ? MOBILE_BOARD_NAME : words.notebook;
   const note = noteText(title, text);
   const nothing = !note.trim() && !photo;
+  const placeKey = JSON.stringify(place);
+  useEffect(() => { const k = keeping.current; if (k) setNotKept(!k.keep(note, place)); }, [note, placeKey]);   // eslint-disable-line react-hooks/exhaustive-deps -- the place by its value
+  useEffect(() => {
+    const k = keeping.current;
+    if (!k) return undefined;
+    const putAway = () => { if (document.visibilityState === 'hidden') k.leave(); };
+    const gone = () => k.leave();
+    document.addEventListener('visibilitychange', putAway);
+    window.addEventListener('pagehide', gone);
+    return () => { document.removeEventListener('visibilitychange', putAway); window.removeEventListener('pagehide', gone); lastPlace = placeRef.current.kind === 'board' ? placeRef.current : null; k.leave(); };
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- once: leaving the sheet is leaving the note
+  const placeRef = useRef(place);
+  placeRef.current = place;
   const send = async () => {
     if (nothing || sent.current) return;
     sent.current = true;   // two taps on Send are one note
@@ -814,7 +833,7 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
           <input ref={picker} type="file" accept="image/*" data-photo-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void picked(file); }} />
           {given?.cant && <p role="alert" data-share-cant>{t('mobileShareCant')}</p>}
           {photo
-            ? photos.map((p) => <div key={p.url} className="mc-photo"><img data-photo-preview src={p.url} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => setPhotos((all) => all.filter((x) => x.url !== p.url))}>{t('mobileRemovePhoto')}</button></div>)
+            ? photos.map((p) => <div key={p.url} className="mc-photo"><img data-photo-preview src={p.url} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => { keeping.current?.noPicture(); setPhotos((all) => all.filter((x) => x.url !== p.url)); }}>{t('mobileRemovePhoto')}</button></div>)
             : <button type="button" className="mc-btn mc-iconbtn mc-photo-door mc-tipped" data-tip-start data-photo aria-label={t('mobileAddPhoto')} onClick={() => picker.current?.click()}><Sign icon="camera" name={t('mobileAddPhoto')} /></button>}
           {photoSays && <p role="alert">{t(photoSays)}</p>}
           <div className="mc-h2">{t('mobileSendTo')}</div>
@@ -851,7 +870,7 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
           )}
         </div>
         {notKept && <p role="alert">{t('mobileNotKept')}</p>}
-        <button type="button" className="mc-btn mc-solid" data-send disabled={nothing} onClick={() => void send()}>{t('mobileSend')}</button>
+        {given && <button type="button" className="mc-btn mc-solid" data-send disabled={nothing} onClick={() => void send()}>{t('mobileSend')}</button>}
       </div>
     </div>
   );
