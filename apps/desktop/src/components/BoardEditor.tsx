@@ -1271,6 +1271,22 @@ export function BoardEditor({ id }: { id: string }) {
   const meanings = useMemo(() => boardMeanings(boxes), [boxes]);
   const onDrawing = useMemo(() => (theme === 'nomad' ? cardsOnDrawings(liveBoxes(boxes)) : null), [boxes, theme]);   // Nomad's Cards have no paper: by night their words take the day's ink on a drawing's cream
 
+  // the Card a Board opens with stands chosen and shut: a press, Enter or a letter opens it (Fable, Dec 25: a Board opens as a Board)
+  const [bornBlank, setBornBlank] = useState<string | null>(null);
+  useEffect(() => {
+    if (!bornBlank) return;
+    if (popupBoxId || selectedId !== bornBlank) { setBornBlank(null); return; }
+    canvasRef.current?.querySelector<HTMLElement>(`[data-box-id="${bornBlank}"]`)?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key === ' ' || (e.key !== 'Enter' && e.key.length !== 1)) return;
+      if (document.activeElement?.closest?.('input, textarea, select, [contenteditable="true"], button, a, [role="dialog"]')) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.key !== 'Enter') setBoxes((prev) => prev.map((b) => (b.id === bornBlank ? { ...b, text: e.key } : b)));   // her first letter is the Card's first letter
+      setBornBlank(null); setPopupBoxId(bornBlank);
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  }, [bornBlank, popupBoxId, selectedId]);   // eslint-disable-line react-hooks/exhaustive-deps
   const bornCardRef = useRef<(() => void) | null>(null), bornDone = useRef(false);
   useEffect(() => { if (!bornDone.current) bornCardRef.current?.(); });
   if (!initialEntry) return null;
@@ -1476,7 +1492,7 @@ export function BoardEditor({ id }: { id: string }) {
     (document.activeElement as HTMLElement | null)?.blur?.();
     document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
   };
-  const newCardAt = (x: number, y: number) => {
+  const newCardAt = (x: number, y: number, opens = true) => {
     const cv = canvasRef.current;
     if (!cv) return;
     const cr = cv.getBoundingClientRect(), W = cr.width || pageWidthPx;
@@ -1488,16 +1504,16 @@ export function BoardEditor({ id }: { id: string }) {
     freshEmptyIdsRef.current.add(box.id);   // like a click-made card: closed still empty, it is discarded
     setBoxes(prev => [...prev, box]);
     setSelectedId(box.id);
-    setPopupBoxId(box.id);
+    if (opens) setPopupBoxId(box.id); else setBornBlank(box.id);
   };
-  // piece H: a Board made this moment (New Board's own) opens with one Card in the middle and her cursor in it; a Map opens on its land instead, and an empty Card closed goes again. On a Board not
+  // piece H: a Board made this moment (New Board's own) opens with one blank Card standing on it, chosen; a Map opens on its land instead, and an empty Card closed goes again. On a Board not
   // yet kept that Card keeps nothing until she writes in it (board/useBoardSave.ts)
   bornCardRef.current = () => {
     const justMade = unborn ? !unborn.descriptor.deck : Date.now() - Date.parse(initialEntry.createdAt) < 6000;
     if (!boardH || !justMade || namedKind === 'map' || cameToDraw || deckWizardOpen || boxesRef.current.some((b) => b.kind !== 'board-meta' && b.kind !== 'connection') || !canvasRef.current) return;
     bornCardRef.current = null; bornDone.current = true;
     const r = canvasRef.current.getBoundingClientRect();
-    newCardAt(r.left + r.width * 0.38, r.top + Math.min(r.height, window.innerHeight - r.top) * 0.28);
+    newCardAt(r.left + r.width * 0.38, r.top + Math.min(r.height, window.innerHeight - r.top) * 0.28, false);
   };
   const openBoardMenu = (x: number, y: number) => {
     // DELETE FOR GOOD: Trash's own menu - Empty Trash, naming the count, always asking; greyed while Trash is empty. Every other built-in
@@ -1806,6 +1822,8 @@ export function BoardEditor({ id }: { id: string }) {
               key={box.id}
               className="board-box"
               data-box-id={box.id}
+              tabIndex={box.id === bornBlank ? 0 : undefined}
+              onClick={box.id === bornBlank ? () => { setBornBlank(null); openCard(box); } : undefined}
               data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined}
               data-sheet={sheetOf(box) ?? undefined}
               data-kind={box.kind}
