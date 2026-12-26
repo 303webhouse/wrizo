@@ -284,47 +284,44 @@ await step('T7 a Section moved', async () => {
     const m = await pageMiddle();
     if (m) await tapAt(m.x, m.y, 900);
     await type(t + ' watch. The lamp was lit and nothing came in.'); await sleep(2000);
-    await shot('section-' + t);
-    if (!(await isOpen('left'))) { log('   the left menu shut itself while she wrote'); await openSide('left'); await press({ text: 'Sections' }, 1200); }
+    if (!(await isOpen('left'))) { await openSide('left'); await press({ text: 'Sections' }, 1200); }
   }
-  const before = await rows();
-  log('   rows: ' + JSON.stringify(before.map((r) => r.t)));
-  await shot('sections-three'); await names('with three Sections');
-  if (before.length < 3) return;
-  const last = before[before.length - 1], first = before[0];
-  const grip = await locate({ sel: '.wz-row-grip, .wz-section-grip', nth: (await ev(`document.querySelectorAll('.wz-row-grip, .wz-section-grip').length`)) - 1 });
-  log('   the last grip: ' + JSON.stringify(grip));
-  const from = grip && !grip.evalError ? grip : { x: last.x + 8, y: last.y + last.h / 2 };
-  await drag(from, { x: from.x, y: first.y + 6 });
-  log('   after a drag from the grip: ' + JSON.stringify((await rows()).map((r) => r.t)));
-  await shot('sections-after-grip-drag');
-  const mid = await rows();
-  const l2 = mid[mid.length - 1], f2 = mid[0];
-  await drag({ x: l2.x + l2.w * 0.35, y: l2.y + l2.h / 2 }, { x: l2.x + l2.w * 0.35, y: f2.y + 6 });
-  log('   after a drag on the row itself: ' + JSON.stringify((await rows()).map((r) => r.t)));
-  await shot('sections-after-row-drag');
-  await press({ sel: '.wz-grip-row .wz-row-more, [data-part-row] .wz-row-more' }, 1200);
+  await tapAt(size.w - 30, size.h / 2, 1500);
+  if (!(await isOpen('left'))) { await openSide('left'); await press({ text: 'Sections' }, 1200); }
+  const order = async () => (await rows()).map((r) => r.t.slice(0, 16));
+  log('   rows: ' + JSON.stringify(await order()));
+  await shot('sections-three');
+  const r0 = await rows();
+  if (r0.length < 3) return;
+  const g = await locate({ sel: '.wz-row-grip', nth: 2 });
+  log('   the third row\'s grip: ' + JSON.stringify(g) + ' opacity ' + (await ev(`getComputedStyle(document.querySelectorAll('.wz-row-grip')[2]).opacity`)));
+  if (g && !g.evalError) { await drag(g, { x: g.x, y: r0[1].y + 4 }, { hold: 600, steps: 22, step: 40 }); log('   after a held drag from the grip, third to second: ' + JSON.stringify(await order())); await shot('sections-drag'); }
+  await press({ text: 'More for Third watch' }, 1200);
   await shot('section-row-menu'); await names('the row menu');
-  await tapAt(size.w - 30, size.h - 30);
+  await press({ text: 'Move Up' }, 1500);
+  log('   after its menu, Move Up: ' + JSON.stringify(await order()));
+  await shot('section-moved-by-menu');
 });
 
 const boxes = () => ev(`[...document.querySelectorAll('.board-box')].map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), t: e.innerText.trim().replace(/\\s+/g, ' ').slice(0, 24) }; })`);
 const onBoard = async () => ev(`!!document.querySelector('.board-canvas')`);
+let boardHash = '';
 await step('T8 a Board with ten Cards', async () => {
   await shutSides();
   await press({ text: 'Pages' }, 1500);
-  await shot('pages-panel'); await names('in Pages');
-  await press({ sel: '.wz-reorg-new' }, 1500);
+  await press({ text: '+ New' }, 1800);
   await shot('new-window'); await names('in New');
-  log('   kinds: ' + JSON.stringify(await ev(`[...document.querySelectorAll('[data-new-kind], [data-door]')].map((e) => e.getAttribute('data-new-kind') || 'door:' + e.getAttribute('data-door'))`)));
+  log('   kinds: ' + JSON.stringify(await ev(`[...document.querySelectorAll('[data-new-kind]')].map((e) => e.getAttribute('data-new-kind'))`)));
   await press({ sel: '[data-new-kind="board"]' }, 2500);
-  await shot('board-door'); await names('behind Board');
+  await shot('after-board-tile'); await names('after the Board tile');
   if (!(await onBoard())) await press({ text: 'Blank' }, 2500);
+  if (!(await onBoard())) await press({ sel: '[data-door="board"] button:not([data-new-kind])' }, 2500);
   await shot('board-empty'); await names('on the empty Board');
   if (!(await onBoard())) { log('   no Board came'); return; }
+  boardHash = await ev('location.hash');
   log('   board strip: ' + JSON.stringify(await ev(`[...document.querySelectorAll('[data-board-strip] button')].map((e) => e.getAttribute('aria-label') || e.innerText)`)));
   for (let i = 0; i < 10; i += 1) {
-    const x = 330 + (i % 4) * 190, y = 220 + Math.floor(i / 4) * 170;
+    const x = 330 + (i % 4) * 190, y = 230 + Math.floor(i / 4) * 170;
     const n0 = (await boxes()).length;
     await tapAt(x, y, 900);
     let n1 = (await boxes()).length;
@@ -332,7 +329,7 @@ await step('T8 a Board with ten Cards', async () => {
     if (n1 === n0) { await doubleAt(x, y); n1 = (await boxes()).length; if (i === 0) log(`   a double tap: ${n1 > n0 ? 'a Card' : 'no Card'}`); }
     if (n1 === n0) { const ok = await press({ sel: '[data-board-strip] button[aria-label*="Card" i]' }, 900); if (i === 0) log('   by the strip: ' + ok); n1 = (await boxes()).length; }
     await type('Card ' + (i + 1));
-    await tapAt(size.w - 60, size.h - 40, 600);
+    await tapAt(size.w - 50, size.h - 30, 600);
     if (i === 0 || i === 9) await shot('card-' + (i + 1));
   }
   const all = await boxes();
@@ -355,67 +352,74 @@ await step('T8 a Board with ten Cards', async () => {
   log('   handles: ' + JSON.stringify(await ev(`[...document.querySelectorAll('[class*="knob"], [class*="connect"], [class*="thread"], .board-box [class*="handle"], .board-box [class*="link"]')].filter((e) => e.getBoundingClientRect().width > 2 && getComputedStyle(e).visibility !== 'hidden').slice(0, 10).map((e) => { const r = e.getBoundingClientRect(); return String(e.getAttribute('class')).slice(0, 40) + ' @' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' op ' + getComputedStyle(e).opacity; })`)));
 });
 
+const strokes = () => ev(`(() => { const id = ${JSON.stringify('')} || location.hash.split('/').pop().split('?')[0]; let n = null; for (let i = 0; i < localStorage.length; i += 1) { try { const v = JSON.parse(localStorage.getItem(localStorage.key(i))); if (Array.isArray(v)) { const e = v.find((x) => x && x.id === id); if (e) n = (e.strokes || []).length; } } catch {} } return n; })()`);
 await step('T10 a drawing with a finger', async () => {
   await turn(1180, 820);
   await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(2500);
   await shutSides();
   await openSide('left'); await press({ text: 'Ink' }, 1500);
-  await shot('ink-open');
   const m = await pageMiddle();
   if (!m) { log('   no page'); return; }
-  const count = () => ev(`document.querySelectorAll('.forward-only-editor svg path, .wz-ink-stratum path, .wz-ink-stratum polyline, [data-stroke]').length`);
-  log('   strokes before: ' + (await count()) + '; canvases: ' + (await ev(`document.querySelectorAll('canvas').length`)));
-  await drag({ x: m.x - 120, y: m.y + 40 }, { x: m.x - 10, y: m.y + 150 }, { steps: 20, step: 25 });
-  await drag({ x: m.x - 10, y: m.y + 150 }, { x: m.x + 130, y: m.y + 60 }, { steps: 20, step: 25 });
-  log('   strokes after: ' + (await count()));
-  await shot('finger-drawing');
-  await shutSides();
-  await shot('finger-drawing-menus-shut'); await names('after drawing');
+  log('   strokes kept before: ' + (await strokes()));
+  for (let i = 0; i < 4; i += 1) {
+    const y = m.y + 40 + i * 45;
+    await drag({ x: m.x - 130, y }, { x: m.x + 130, y: y + 15 }, { steps: 18, step: 25 });
+    await sleep(1200);
+    log(`   stroke ${i + 1} drawn; kept: ${await strokes()}`);
+    await shot('stroke-' + (i + 1), false);
+  }
 });
 
 await step('T11 Search', async () => {
+  await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(1500);
   await shutSides();
   await press({ text: 'Search' }, 1500);
-  await shot('search-open'); await names('in Search');
-  await type('fog'); await sleep(1500);
-  await shot('search-fog'); await names('with finds');
-  await press({ sel: '.wz-search-row, [data-search-row], .reorg-search-row, .wz-find-row' }, 1500);
-  await shot('search-find-pressed');
-  await press({ sel: handle.left }, 900);
-  await shot('search-shut');
+  await type('lift'); await sleep(1500);
+  await shot('find-lift');
+  log('   Find or Do says: ' + JSON.stringify(await ev(`[...document.querySelectorAll('[class*="wz-find"] button, [class*="wz-find"] li')].map((e) => e.innerText.replace(/\\s+/g, ' ')).slice(0, 4)`)));
+  await press({ text: '…' }, 300);
+  await ev(`(() => { const i = document.querySelector('[class*="wz-find"] input'); if (i) i.select(); })()`); await type('tags'); await sleep(900);
+  await press({ text: 'Tags' }, 1800);
+  await shot('search-panel');
+  await press({ sel: '.reorg-search input, [data-search-field] input, input[type="search"]' }, 500); await type('lift'); await sleep(1500);
+  await shot('search-panel-lift'); await names('the Search panel');
 });
 
-await step('T12 Export', async () => {
+await step('T12 Export, and shut again', async () => {
+  await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(1500);
   await shutSides();
   await press({ text: 'Export' }, 2500);
-  await shot('export-open'); await names('in Export');
-  await press({ text: 'PDF' }, 2500);
-  await shot('export-pdf'); await names('after PDF');
+  await shot('export-open');
+  await press({ sel: '.wz-export-head button[aria-label="Close"], .wz-export-x' }, 900) || await press({ text: 'Close' }, 900) || await press({ text: 'Back to Writing' }, 900);
+  await shot('export-shut');
 });
 
 await step('T13 upright: the Page', async () => {
   await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(1500);
   await turn(820, 1180); await sleep(800);
   await shot('upright-page'); await names('upright');
-  const doors = [['pages-tab', { text: 'Pages' }], ['gear', { text: 'Writing settings' }], ['more', { text: '⋯ more' }], ['publish', { text: 'Publish' }], ['revise', { text: 'Revise' }], ['projects', { text: 'Projects' }], ['notes', { text: 'Notes' }], ['boards', { text: 'Boards' }]];
+  const doors = [['pages-tab', { text: 'Pages' }], ['gear', { text: 'Writing settings' }], ['more', { text: '⋯ more' }], ['publish', { text: 'Publish' }], ['projects', { text: 'Projects' }], ['boards', { text: 'BOARDS' }]];
   for (const [label, what] of doors) {
-    await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(1500);
-    if (await press(what, 2000)) { await shot('upright-' + label); await names('upright ' + label); }
+    await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(1800);
+    if (await ev(`!!document.querySelector('.wz-export-over')`)) await press({ text: 'Back to Writing' }, 900);
+    if (await press(what, 2200)) { await shot('upright-' + label); await names('upright ' + label); }
   }
+  if (boardHash) { await ev(`location.hash = ${JSON.stringify(boardHash)}`); await sleep(2500); await shot('upright-board'); await names('upright Board'); }
 });
 
 await step('T14 Arbor', async () => {
   await turn(1180, 820);
   await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(2000);
+  if (await ev(`!!document.querySelector('.wz-export-over')`)) await press({ text: 'Back to Writing' }, 900);
   await shutSides();
   await press({ text: 'Themes' }, 1500);
   await shot('themes'); await names('in Themes');
-  await press({ text: 'Arbor' }, 3000);
-  await shot('arbor-chosen');
+  await press({ text: 'Arbor' }, 3500);
   log('   theme: ' + (await ev(`document.documentElement.getAttribute('data-theme')`)));
-  await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(2000);
+  await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(2500);
   await shot('arbor-page'); await names('Arbor page');
   for (const side of ['left', 'right']) await walkSide(side);
+  await openSide('left'); await press({ text: 'Sections' }, 1500); await tapAt(size.w - 30, size.h / 2, 1200); await shot('arbor-sections');
   await turn(820, 1180); await sleep(800);
   await shot('arbor-upright');
 });
