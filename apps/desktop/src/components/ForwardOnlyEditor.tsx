@@ -22,7 +22,7 @@ import { placeCaret } from '../store/hiddenMarksDom';
 import { showPageTop, openCaret, revealCaret } from '../store/caretInView';
 import { compositionDraft, planHost, runElementHtml, styleRun, writeWord, type CompositionDraft, type RunHtml, type StyledRun } from './freeWriteHost';
 import { chunkedHtml, sealChunks } from './freeWriteChunks';
-import { rowsVerticalKey, clearVerticalGoal } from '../store/rowsVertical';
+import { rowsPageKey, rowsVerticalKey, clearVerticalGoal } from '../store/rowsVertical';
 import { CARET_PLACED } from '../store/caretPlaced';
 import { escapeTyped } from '../store/hiddenMarks';
 import { copyPayload, pasteEdit, putOnClipboard, readEnvelope, WRIZO_MIME } from '../store/clipboardFormat';
@@ -728,6 +728,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // #65 - Up from a row's first line into a wrapped row above lands on that row's LAST line (the browser enters an inline-block row at its first); #62 - a run of Up and Down keeps its column, and Down leaves an empty row
       const onUpKeyDraft = (e: KeyboardEvent) => {
         if (e.key === 'Home' && (e.ctrlKey || e.metaKey) && !e.shiftKey) requestAnimationFrame(() => showPageTop(el));   // the browser stops at her first line: the Page's own top was cut
+        if (rowsPageKey(el, e)) return;
         rowsVerticalKey(el, e);
       };
       const onVerticalRunEnd = () => { clearVerticalGoal(el); };
