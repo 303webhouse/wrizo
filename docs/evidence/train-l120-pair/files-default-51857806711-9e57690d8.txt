@@ -1,0 +1,9 @@
+default 1: success lines 3/3 | CLEAN — tree=9e57690d8 bundle=index-f2XbdWu-.js/3010540b
+default 6: failure lines 8/8 | NOT CLEAN — tree=9e57690d8 bundle=index-f2XbdWu-.js/3010540b
+     FAIL nomad-rooms-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; NOMAD-ROOMS-DEC25 VERIFY: FAIL - 18 of 22
+default 2: success lines 8/8 | CLEAN — tree=9e57690d8 bundle=index-f2XbdWu-.js/3010540b
+default 4: success lines 7/7 | CLEAN — tree=9e57690d8 bundle=index-f2XbdWu-.js/3010540b
+default 3: success lines 7/7 | CLEAN — tree=9e57690d8 bundle=index-f2XbdWu-.js/3010540b
+default 5: success lines 8/8 | CLEAN — tree=9e57690d8 bundle=index-f2XbdWu-.js/3010540b
+RED 1 default:nomad-rooms-dec25.mjs
+UNFINISHED 0 

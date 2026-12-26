@@ -1,0 +1,21 @@
+parked 6: success lines 27/27 | CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+parked 7: failure lines 27/27 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL map-looks-strip.mjs :: MAP-LOOKS-STRIP PARKED: PASS (1 record) - S3 as first written, kept above its successor; it no longer runs ;; MAP-LOOKS-STRIP VERIFY: FAIL - 1/9 failed
+     FAIL one-drawer.mjs :: PASS PARKED (was "(O1) opening the TUTOR while the Tools drawer is open closes the Tools drawer, through its own registered close path - at any width (no measuring is involved)") - SUPERSEDED by page-size (Fable, Oct 23)
+parked 2: failure lines 26/26 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL board-filter-t5.mjs :: BOARD-FILTER-T5 PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; BOARD-FILTER-T5 VERIFY: FAIL - 34/38 failed
+parked 1: failure lines 25/25 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL bg1.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; "name": "PARKED, generation 3 [#136 successor] (was generation 2: the board door keeps the olive value --accent-door (#4F5730) and rests at opac
+     FAIL board-grip-views.mjs :: BOARD-GRIP-VIEWS PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; BOARD-GRIP-VIEWS VERIFY: FAIL - 39/42 failed
+parked 3: failure lines 26/26 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL flux-distraction-free.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; FLUX-DISTRACTION-FREE PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; FLUX-DISTRACTION-FREE VERIFY: FAIL - 1/16 failed
+     FAIL map-strip-yields.mjs :: MAP-STRIP-YIELDS PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; MAP-STRIP-YIELDS VERIFY: FAIL - 3/5 failed
+parked 10: success lines 25/25 | CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+parked 4: failure lines 27/27 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL guided-w1.mjs :: PARKED (never run, original kept verbatim in the source): Y3 - SUPERSEDED Oct 25 (Nick): the caret lands in the card on opening / stepping; successors Y4 Y5 Y6 | D1 - law retired by Nick, Nov 1; no successor needed (a re
+parked 9: success lines 27/27 | CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+parked 8: success lines 27/27 | CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+parked 5: failure lines 26/26 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL reorg-arbor-rail-live.mjs :: PASS PARKED (was "A4 DRAWERS opened stands 12 px out in olive with cream words (4.5:1 or better), and its pop-out is edged 3 px in olive", read false) - SUPERSEDED: #129 (Fable, Nov 24, 11:29 am): 12 px out ran the cloth
+RED 9 parked:map-looks-strip.mjs parked:one-drawer.mjs parked:board-filter-t5.mjs parked:bg1.mjs parked:board-grip-views.mjs parked:flux-distraction-free.mjs parked:map-strip-yields.mjs parked:guided-w1.mjs parked:reorg-arbor-rail-live.mjs
+UNFINISHED 0 
