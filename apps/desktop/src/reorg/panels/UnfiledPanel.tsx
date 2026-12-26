@@ -1,4 +1,5 @@
 import { useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { planName } from '../../components/PlanFlag';
 import { createPortal } from 'react-dom';
 import type { CascadeContext } from '../../components/cascade/shared';
 import { openTrashBoard } from '../../components/cascade/shared';
@@ -23,6 +24,8 @@ import { TitleWords } from './TitleWords';
 const fill = (s: string, k: string, v: string | number): string => s.replace(`{${k}}`, String(v));
 
 function titleOf(e: JournalEntry, t: (k: DeskTermId) => string): string {
+  const called = planName(e, t('cascadePlanOwnSuffix'));   // a Board with no name of its own: its Page's, or what it is
+  if (called) return called;
   if (!e.text.trim()) return e.pageType !== 'board' && (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : e.pageType === 'board' ? t('reorgUntitledBoard') : t('reorgUntitled');
   return firstLine(e.text).slice(0, 60);
 }
