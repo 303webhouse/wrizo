@@ -124,7 +124,8 @@ function purgeEmptiedProjects(): void {
     if (!d.deletedAt || d.purgedAt) continue;
     const sets = cache.projects.filter((p) => p.drawerId === d.id && !p.purgedAt);
     const ids = new Set(sets.map((s) => s.id));
-    if (sets.some((s) => !s.deletedAt) || cache.journalEntries.some((e) => !e.purgedAt && (e.deletedAt === d.deletedAt || (e.projectId != null && ids.has(e.projectId))))) continue;
+    // only what is still in the Trash keeps the name: a living Page that names a thrown set goes on standing on the Shelf (purgeProject lets it go loose)
+    if (sets.some((s) => !s.deletedAt) || cache.journalEntries.some((e) => !e.purgedAt && e.deletedAt && (e.deletedAt === d.deletedAt || (e.projectId != null && ids.has(e.projectId))))) continue;
     for (const s of sets) purgeProject(s.id);
     purgeDrawer(d.id);
   }

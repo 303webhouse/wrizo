@@ -127,34 +127,35 @@ try {
 
     await railOpen(); await tab('projects');
     const yes = async () => { await press("[...document.querySelectorAll('.wz-delete-dialog button')].filter((b) => !/cancel|keep/i.test(b.textContent)).pop()", 1500); };
-    await press(q(ROW(ids.salt)), 500); await pick('Trash', 900); await yes();
+    const throwSalt = async () => { await press(q(ROW(ids.salt)), 500); await pick('Trash', 900); await yes(); };
+    await throwSalt();
     const gone = await rows();
     const said = await js("document.querySelector('[data-page-trashed-said]')?.textContent ?? null");
     const where = await js('location.hash');
     await shot('gone-with-line');
     ok('T2 every Page, Board, set and the Project go at one moment; the Project beside it stays', allGone(gone), gone);
-    ok('T3 she stood in it: she is taken on, and the line names the Project', said === '“The Salt Road” is in the Trash' || said === 'The Salt Road is in the Trash', { said, where });
+    ok('T3 she stood in it: she is taken on, and the line names the Project', said === '“The Salt Road” is in the Trash.' && !where.includes(ids.low), { said, where });
+    await press(q('[data-page-put-back]'), 1500);
+    const back = await rows();
+    const pinBack = await js("[...document.querySelectorAll('.wz-reorg-pin')].length");
+    ok('T4 Put It Back brings every Page and Board back to its place, its order, its own Board and its pin', allBack(back) && placed(back) === placed(before) && pinBack > 0, { was: placed(before), now: placed(back), pinBack });
+
     // gone from her lists
+    await open('machina'); await tab('projects'); await throwSalt();
     await railOpen();
     const seen = [];
     for (const t of ['projects', 'pages', 'boards']) { await tab(t); seen.push(await js("document.querySelector('[data-onelist]')?.textContent ?? ''")); }
     const pins = await js("[...document.querySelectorAll('.wz-reorg-pin')].map((p) => p.getAttribute('aria-label') || p.textContent).join('|')");
-    await js("(() => { const f = document.querySelector('[data-one-find]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(f, 'Salt'); f.dispatchEvent(new Event('input', { bubbles: true })); return null; })()");
-    await sleep(600);
+    const typeFind = (v) => js(`(() => { const f = document.querySelector('[data-one-find]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(f, ${JSON.stringify(v)}); f.dispatchEvent(new Event('input', { bubbles: true })); return null; })()`);
+    await typeFind('Salt'); await sleep(600);
     const found = await js("[...document.querySelectorAll('[data-one-found] .wz-one-name')].map((x) => x.textContent)");
-    await js("(() => { const f = document.querySelector('[data-one-find]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(f, ''); f.dispatchEvent(new Event('input', { bubbles: true })); return null; })()");
-    ok('T4 it is gone from Projects, Pages, Boards, Find and the rail', seen.every((s) => !/Salt Road|Low Water|Counting the Dead|Harbour Map|Plan of the count/.test(s)) && !/Salt Road/.test(pins) && !found.some((x) => /Salt|Low Water|Count/.test(x)), { pins, found, seen: seen.map((s) => s.slice(0, 200)) });
-
-    // Put It Back (the line stood down when she walked her lists, so it is thrown again from where she stands)
-    const line = await js("!!document.querySelector('[data-page-put-back]')");
-    if (line) await press(q('[data-page-put-back]'), 1500);
-    else { await js("history.replaceState(null, '', '/?reorg=1#/shelf'); null"); }
-    let back = await rows();
-    if (!line) ok('T5 Put It Back stands after the lists', false, 'the line was gone');
-    else {
-      const pinBack = await js("[...document.querySelectorAll('.wz-reorg-pin')].length");
-      ok('T5 Put It Back brings every Page and Board back to its place, its order, its own Board and its pin', allBack(back) && placed(back) === placed(before), { was: placed(before), now: placed(back), pinBack });
-    }
+    await typeFind('');
+    ok('T5 it is gone from Projects, Pages, Boards, Find and the rail', seen.every((s) => !/Salt Road|Low Water|Counting the Dead|Harbour Map|Plan of the count/.test(s)) && !/Salt Road/.test(pins) && !found.some((x) => /Salt|Low Water|Count/.test(x)), { pins, found, seen: seen.map((s) => s.slice(0, 200)) });
+    // put it all back by the Trash list's own line, for what follows
+    await tab('trash');
+    await press(`[...document.querySelectorAll('[data-onelist] .wz-one-row')].find((li) => li.textContent.includes('Harbour Map'))?.querySelector('[data-row-more]')`, 500);
+    await pick('Restore All of', 1200);
+    ok('T6 Restore All, from the Trash list', allBack(await rows()), await rows());
 
     // ---- C · the Trash's own Cards: Restore, and Restore All ----------------------------------------------------------------------------------------------------
     await open('machina', ids.ebb); await tab('projects');
@@ -210,10 +211,18 @@ try {
 
     // ---- A · signed out, on the desk -----------------------------------------------------------------------------------------------------------------------------
     process.env.WS_ANON = '1';
-    await open('machina', ids.ebb); await tab('projects');
-    const f5 = await rename(ROW(ids.tide), 'Enter', 'Tides');
-    const tides = await js("[...document.querySelectorAll('[data-onelist] .wz-reorg-row-name')].map((x) => x.textContent)");
-    ok('A1 signed out: Rename from the row works the same', f5 && tides.includes('Tides'), { f5, tides });
+    await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
+    await js("history.replaceState(null, '', '/?reorg=1#/')"); await app.reload();
+    await app.waitFor("typeof window.wrizoCreateDrawer === 'function' && typeof window.wrizoCreateJournalPage === 'function'", { label: 'seams signed out', timeout: 30000 });
+    const desk = await js(`(() => { const W = window; const d = W.wrizoCreateDrawer('Night Ferry').id; const set = W.wrizoCreateBinder('Ferry', 'book', d).id; const p = W.wrizoParts.newPart(set); W.wrizoPatchEntry(p, { text: 'The ferry left without her.' }); W.wrizoFlushNow(); return { d, p }; })()`);
+    await open('machina', desk.p); await tab('projects');
+    const f5 = await rename(ROW(desk.d), 'Enter', 'Night Ferries');
+    const names = await js("[...document.querySelectorAll('[data-onelist] .wz-reorg-row-name')].map((x) => x.textContent)");
+    await press(q(ROW(desk.d)), 500); await pick('Trash', 900); await yes();
+    const line = await js("!!document.querySelector('[data-page-put-back]')");
+    await press(q('[data-page-put-back]'), 1500);
+    const home = await js('location.hash');
+    ok('A1 signed out: Rename from the row, Trash and Put It Back work the same', f5 && names.includes('Night Ferries') && line && home.includes(desk.p), { f5, names, line, home });
     delete process.env.WS_ANON;
 
     // ---- the frames ----------------------------------------------------------------------------------------------------------------------------------------------
@@ -227,7 +236,7 @@ try {
   }, { room: 'day' });
 } catch (e) { console.log('HARNESS ERROR ' + ((e && e.stack) || e)); ok('the walk finished', false, String((e && e.message) || e)); }
 
-const EXPECTED = 20;
+const EXPECTED = 21;
 const bad = checks.filter((c) => !c).length;
 console.log(!bad && checks.length === EXPECTED ? `\nPROJECT-LIST VERIFY: PASS (${checks.length} checks)` : `\nPROJECT-LIST VERIFY: FAIL - ${bad}/${checks.length} failed (of ${EXPECTED})`);
 process.exit(!bad && checks.length === EXPECTED ? 0 : 1);
