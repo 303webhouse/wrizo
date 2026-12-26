@@ -249,7 +249,8 @@ async function checks(over = {}) {
 const MUTANTS = [
   ['the Back menu copies the whole Page on every draw again', { 'Tutor.tsx': mut('components/Tutor.tsx', 'const liveEntry = panelVisible ? peekJournalEntry(entry.id) : null;', 'const liveEntry = panelVisible ? getJournalEntry(entry.id) : null;') }, /^K13v\b/],
   ['the marks load copies the whole Page', { 'markState.ts': mut('store/markState.ts', 'export function markLoad(id: string, text: string): Slot {\n  const entry = peekJournalEntry(id);', 'export function markLoad(id: string, text: string): Slot {\n  const entry = getJournalEntry(id);') }, /^K13v\b/],
-  ['every key makes the list anew', { 'markState.ts': mut('store/markState.ts', '  typing.add(id);\n', '') }, /^K13u\b/],
+  // (INK, Dec 26: her marks on a screenplay added a second `typing.add` in markState.ts; the anchor is the Page's own, which K13u drives)
+  ['every key makes the list anew', { 'markState.ts': mut('store/markState.ts', '  s.text = next;\n  s.marks = out.marks; s.placed = out.placed;\n  typing.add(id);\n', '  s.text = next;\n  s.marks = out.marks; s.placed = out.placed;\n') }, /^K13u\b/],
   ['a replace never moves the marks (the list comes back as it was)', { 'markOps.ts': mut('store/markOps.ts', 'list = r.marks; cut = [...cut, ...r.cut]; text = next;', 'text = next;') }, /^R1\b|^R2\b/],
   ['a replace keeps a plain highlight whose words it changed', { 'markOps.ts': mut('store/markOps.ts', 'list = r.marks; cut = [...cut, ...r.cut]; text = next;', 'list = marks as Stored[]; text = next;') }, /^R2\b/],
   ['the replace\'s Undo brings nothing back', { 'markOps.ts': mut('store/markOps.ts', 'return [...kept, ...put];', 'return [...kept];') }, /^R4\b/],
