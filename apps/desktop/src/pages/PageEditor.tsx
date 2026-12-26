@@ -389,6 +389,13 @@ function PageEditorView({ id }: { id: string }) {
     return () => window.removeEventListener(CARET_HOME, home);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // HOW A BUTTON CAME TO HOLD THE FOCUS (walk 6), noted as it arrives: at the key itself Chrome calls any focused button keyboard-focused, and her first space was taken as a press of the tab her mouse had pressed
+  const heldByMouse = useRef(false);
+  useEffect(() => {
+    const came = (e: FocusEvent) => { heldByMouse.current = !(e.target as Element | null)?.matches?.(':focus-visible'); };
+    document.addEventListener('focusin', came, true);
+    return () => document.removeEventListener('focusin', came, true);
+  }, []);
   // VISUAL 1a.3 - TYPING LANDS, ALWAYS (Fable, Nov 25). In BUILD and EDIT with the pen down, a typed character puts the pen down and goes into her words (the focus moves before the key's own
   // default act, so that very character lands). Fields keep their keys; a focused button keeps Space and Enter. Attached only while the pen is down, so nothing is on the typing path.
   useEffect(() => {
@@ -401,8 +408,8 @@ function PageEditorView({ id }: { id: string }) {
       const inWords = !!a?.classList.contains('forward-only-editor');
       if (!inWords && a && (a.matches('input, textarea, select') || a.isContentEditable)) return;
       if (a?.closest('[role="dialog"], [role="alertdialog"], [aria-modal="true"], .wz-split-asset')) return;   // a dialog, or the Board beside the page, keeps its own keys
-      // only a button her KEYBOARD stands on keeps them: one her mouse pressed (the Ink tab, a color) still holds the focus, and took her first space as a press (walk 6)
-      if ((e.key === ' ' || e.key === 'Enter') && a?.matches('button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [role="tab"]:focus-visible, [role="radio"]:focus-visible')) return;
+      // only a button her KEYBOARD brought the focus to keeps them: one her mouse pressed (the Ink tab, a color) still holds it (walk 6)
+      if ((e.key === ' ' || e.key === 'Enter') && !heldByMouse.current && a?.matches('button, a, [role="button"], [role="tab"], [role="radio"]')) return;
       setInstrument('text');
       if (!inWords) penDownToPage();
     };
