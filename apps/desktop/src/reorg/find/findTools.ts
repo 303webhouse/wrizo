@@ -162,7 +162,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('page', 'findNewPage', ['findLeftRail'], 'page', ['start', 'write something', ...making('page', 'story')], { go: 'new' }),
   tool('board', 'findNewBoard', ['findLeftRail'], 'board', making('board'), { go: 'new' }),
   // FABLE'S LIST (Dec 25, 2:23 am): each a thing a writer types
-  tool('track', 'trackChanges', ['inkLetterText'], 'check', ['track changes', 'revisions', 'redline', 'suggestions', 'edits', 'what did i change', 'what changed'], { press: ['[data-mode-key="revise"]', front('text')], light: '[data-track-switch]', needs: 'prose' }),
+  tool('track', 'trackChanges', ['inkLetterText'], 'check', ['track changes', 'revisions', 'redline', 'suggestions'], { press: ['[data-mode-key="revise"]', front('text')], light: '[data-track-switch]', needs: 'prose' }),
   tool('comment', 'marksComment', ['findFeedback'], 'note', ['comment', 'note in the margin', 'annotate'], { go: 'comment', needs: 'prose' }),
   tool('highlight', 'findHighlight', ['findFeedback'], 'pen', ['highlight', 'mark the words', 'color the words'], { press: [back('tutor')], light: '[data-mark-colour]', needs: 'prose' }),
   tool('tableread', 'tableRead', ['findFeedback'], 'voice', ['table read', 'read the script', 'voices', 'listen'], { press: [back('tutor')], light: '[data-read-aloud]', needs: 'script' }),
