@@ -39,10 +39,10 @@ try {
       await ev("history.replaceState(null, '', '/?reorg=1&plans=1#/page/wf'); null"); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.board-box[data-box-id=\"plain\"]')", { label: 'board', timeout: 25000 }).catch(() => {}); await sleep(2200);
 
       const plain = await openCard('plain'); await shot(`${theme}-words`);
-      ok(`${tag} W1 a Card of words says its words first, above Kind and all under it, and first for the Tab key`, !!plain && !!plain.ed && below(plain.ed, plain.kind) && plain.said.length > 0 && plain.said.every((s) => below(plain.ed, s)) && plain.first, plain);
+      ok(`${tag} W1 a Card of words says its words first, above Kind and all under it, and first for the Tab key`, !!plain && !!plain.ed && below(plain.ed, plain.kind) && plain.said.every((s) => below(plain.ed, s)) && plain.first, plain);   // a Card with no name has no Where row
       await shut();
       const who = await openCard('who'); await shot(`${theme}-person`);
-      ok(`${tag} W2 a Person's words stand beside the portrait, level with its top; Kind and the fields come under them`, !!who && !!who.ed && !!who.face && who.face.r <= who.ed.l + 2 && Math.abs(who.ed.t - who.face.t) <= 14 && below(who.ed, who.kind) && who.fields.length === 2 && who.fields.every((f) => below(who.ed, f)) && who.said.every((s) => below(who.ed, s)) && who.first, who);
+      ok(`${tag} W2 a Person's words stand beside the portrait, level with its top; Kind and the fields come under them`, !!who && !!who.ed && !!who.face && who.face.r <= who.ed.l + 2 && Math.abs(who.ed.t - who.face.t) <= 14 && below(who.ed, who.kind) && who.fields.length === 2 && who.fields.every((f) => below(who.ed, f)) && who.said.length >= 2 && who.said.every((s) => below(who.ed, s)) && who.first, who);
       // she writes in the words and in a field, as before
       await ev("(() => { const e = document.querySelector('.board-popup-editor'); e.focus(); const s = window.getSelection(), g = document.createRange(); g.selectNodeContents(e); g.collapse(false); s.removeAllRanges(); s.addRange(g); })(); null"); await sleep(200);
       await app.typeKeys('!'); await sleep(400);
