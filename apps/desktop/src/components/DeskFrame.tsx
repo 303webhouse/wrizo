@@ -66,7 +66,7 @@ import { useScriptYield } from '../store/scriptYield';
 // gear panels) because track WIDTHS never change, only content inside a
 // track re-flows. Extends the PAGE IS PRIMARY assertion pattern already
 // proven by w2.mjs's rect-invariance checks.
-export const DESKFRAME_MIN_WIDTH = 1100;
+export const DESKFRAME_MIN_WIDTH = 740;   // PROBE (MOBILE-B, Dec 25): the desk itself on a tablet held upright; was 1100
 
 export function useDeskFrameViewport(): boolean {
   const [active, setActive] = useState(
