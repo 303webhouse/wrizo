@@ -246,6 +246,8 @@ try { await withHarness(async (app) => {
   await until("!!document.querySelector('.wz-copy [data-copy-text]')"); await sleep(1400);
   await shot('machina-figures-2560');
   const drawn = await ev("(() => { const q = (root, s) => { const e = document.querySelector(root + ' ' + s); if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), d: getComputedStyle(e).display }; }; const own = (s) => q('.wz-copy-text', s), hers = (s) => q('.desk-frame-stage .forward-only-editor', s); return { row: [own('.md-fig-tr'), hers('.md-fig-tr')], art: [own('.md-fig-art'), hers('.md-fig-art')] }; })()");
+  const numbers = await ev("[...document.querySelectorAll('.wz-copy-text [data-no]')].map((e) => e.getAttribute('data-no')).join()");
+  ok('S14: and numbers them', numbers === '1,1', J(numbers));
   ok('S14: the copy draws the table and the chart as her Page does', !!drawn.row[0] && drawn.row[0].h > 8 && drawn.row[0].d === drawn.row[1]?.d && !!drawn.art[0] && drawn.art[0].h > 20, J(drawn));
   await click('[data-copy-bring]'); await sleep(2600);
   const wholeText = await stored();

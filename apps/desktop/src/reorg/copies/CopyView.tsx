@@ -9,6 +9,8 @@ import { sectionsIn } from '../../store/savedCopies';
 import { copyText, headOf } from '../../store/persistence/copies';
 import { bringAfterGoing, brought, closeCopy, readSection, type CopyBeside } from '../../store/copyBeside';
 import { detachRows, editorPlainText, mountRows } from '../../store/lineRows';
+import { numberFigures, type FigureBase } from '../../store/figureNumbers';
+import { readFigures } from '../../store/figures';
 import { rangeFromPlainOffsets } from '../../store/caretOffset';
 import { pageTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
 import { changesOf, TRACK_MAX } from '../../store/track';
@@ -68,7 +70,7 @@ function pageType(): { fontFamily?: string; fontSize?: string; lineHeight?: stri
 /** Her Page's own words in that Section, as they stand now. */
 const nowOf = (id: string): string => { const e = getJournalEntry(id); return e && !e.deletedAt ? e.text : ''; };
 
-function Prose({ section, stamp }: { section: JournalEntry; stamp: string }) {
+function Prose({ section, stamp, before }: { section: JournalEntry; stamp: string; /** the figures and tables of the Sections above it: its numbers run on from them */ before: FigureBase }) {
   const box = useRef<HTMLDivElement>(null);
   const face = section.pageSettings?.face, size = section.pageSettings?.size;
   const [hers, setHers] = useState(pageType);
@@ -80,8 +82,9 @@ function Prose({ section, stamp }: { section: JournalEntry; stamp: string }) {
     if (!el) return undefined;
     dressAsHerPage();
     mountRows(el, section.text, null);
+    numberFigures(el, before);
     return () => { detachRows(el); el.textContent = ''; };
-  }, [section.id, section.text]);
+  }, [section.id, section.text, before.f, before.t]);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return undefined;
@@ -141,6 +144,7 @@ export const CopyView = memo(function CopyView({ entryId, beside, onClose }: { e
   if (!copy || !section) return null;
   const title = copy.name || dayOf(copy.at);
   const stamp = `${beat} ${nowOf(section.id).length}`;
+  const before = sections.slice(0, sections.indexOf(section)).flatMap((s) => readFigures(s.text ?? '')).reduce<FigureBase>((n, x) => (x.kind === 'table' ? { ...n, t: n.t + 1 } : { ...n, f: n.f + 1 }), { f: 0, t: 0 });
   const goTo = (id: string): void => { const e = getJournalEntry(id); if (e) navigate(routeForEntry(e)); };
   const bring = (): void => {
     setSaid(null);
@@ -185,7 +189,7 @@ export const CopyView = memo(function CopyView({ entryId, beside, onClose }: { e
         </div>
       )}
       <div className="wz-copy-paper" data-copy-paper="">
-        {section.script ? <Script section={section} /> : <Prose section={section} stamp={stamp} />}
+        {section.script ? <Script section={section} /> : <Prose section={section} stamp={stamp} before={before} />}
       </div>
     </div>
   );
