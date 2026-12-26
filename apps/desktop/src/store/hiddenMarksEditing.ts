@@ -18,6 +18,8 @@
 import { backspaceAt, closersAt, deleteAt, enterAt, escapeTyped, nativeRange, reabsorb, replaceRange, snapCaret, snapCaretAfterClick, stepLeft, stepRight, wordBackspaceAt, wordDeleteAt, type EditResult } from './hiddenMarks';
 import { extendSelection, placeCaret, selectionEnds } from './hiddenMarksDom';
 import { revealCaret } from './caretInView';
+import { boxedHere, caretX, stepLine } from './lineSteps';
+import { rowsFor } from './lineRows';
 import { noteAt, offNote, stepNote, wholeNotes } from './noteMarks';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from './theme';
@@ -186,9 +188,28 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
 
   // The arrows move by visible characters, and Backspace and Delete never take a lone hidden mark. Modified arrows (word jumps) and
   // modified deletes stay native: the caret snap and the input rebuild cover them. Shift+Delete is the platform's cut on Windows.
+  // In a Card, Up and Down out of a list's, a quote's or a centered line's box are worked out here (store/lineSteps.ts; the Page's rows have store/rowsVertical.ts). `column` is where a run of them began, kept until another key, a press or a letter; `ours`: one of the run was not the browser's, so
+  // the browser no longer knows that column and the rest of the run is worked out here too.
+  let column: number | null = null, ours = false;
+  const upDown = (e: KeyboardEvent): boolean => {
+    const ends = rowsFor(el) ? null : selectionEnds(el);
+    if (!ends) return false;
+    const up = e.key === 'ArrowUp', from = e.shiftKey || ends.collapsed ? ends.focus : up ? Math.min(ends.anchor, ends.focus) : Math.max(ends.anchor, ends.focus);
+    column ??= caretX(el);
+    if (!ours && !boxedHere(el)) return false;
+    const text = host.plainNow(), at = stepLine(el, text, from, up, column);
+    e.preventDefault();
+    ours = true; exit = null;
+    if (e.shiftKey) extendSelection(el, at); else placeCaret(el, snapCaret(text, at));
+    revealCaret(el);
+    return true;
+  };
+
   const markKey = (e: KeyboardEvent): boolean => {
     if (e.isComposing || host.busy()) return false;
     const k = e.key;
+    if ((k === 'ArrowUp' || k === 'ArrowDown') && !e.ctrlKey && !e.metaKey && !e.altKey) return upDown(e);
+    if (k !== 'Shift') { column = null; ours = false; }
     if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'Backspace' && k !== 'Delete') return false;
     // Word deletion (Ctrl+Backspace / Ctrl+Delete, and Alt on a Mac) is computed over the visible text (hiddenMarks.ts wordBackspaceAt).
     // Cmd+Backspace (delete to the line's start) and word-jump arrows stay native: the caret snap and the input rebuild cover them.
@@ -266,7 +287,7 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     }
     if (pending) { const ends = selectionEnds(el); if (!ends || !ends.collapsed || ends.focus !== pending.at) pending = null; }
   };
-  const onPointerDown = () => { pointerDown = true; };
+  const onPointerDown = () => { pointerDown = true; column = null; ours = false; };
   const onPointerUp = () => {
     if (!pointerDown) return;
     pointerDown = false;

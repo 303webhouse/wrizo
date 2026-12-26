@@ -4,11 +4,12 @@
 //   CL3  "1." and a space starts a numbered list; one Ctrl + Z gives her characters back
 //   CL4  Shift + Tab brings an item a level out
 //   CL5  (control) on a plain line Enter is a new line and Tab writes nothing into the Card
+//   CL7  Up from the last line and Down from the first visit every line of the Card once (coming out of a bullet they went to its top or its end)
 //   CL6  what she closed the Card with is what is saved
 // Run: node scripts/harness/card-list-keys-dec26.mjs (from apps/desktop, after the web build)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
-const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), EXPECTED = 6;
+const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), EXPECTED = 7;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${got === undefined ? '' : `  ${J(got)?.slice(0, 700)}`}`); };
 try {
@@ -21,7 +22,7 @@ try {
     await app.reload();
     await until("typeof window.wrizoCreateJournalPage === 'function' && !document.querySelector('.wz-splash')", 'the seams', 30000);
     const AT = '2026-05-01T00:00:00.000Z', card = (id, x, text) => ({ id, kind: 'text', x, y: 0.25, w: 0.22, h: 0.3, z: 1, text, updatedAt: AT });
-    await ev(`(() => { const W = window; W.wrizoTheme.set('machina'); W.wrizoCreateJournalPage({ id: 'cl-b', text: 'Lists', pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'loose', boxes: ${J([card('c1', 0.1, 'Things to pack\n- one'), card('c2', 0.4, 'Plain'), card('c3', 0.7, 'Order')])} }); W.wrizoFlushNow(); location.hash = '#/page/cl-b'; return true; })()`);
+    await ev(`(() => { const W = window; W.wrizoTheme.set('machina'); W.wrizoCreateJournalPage({ id: 'cl-b', text: 'Lists', pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'loose', boxes: ${J([card('c1', 0.1, 'Things to pack\n- one'), card('c2', 0.4, 'Plain'), card('c3', 0.7, 'Order'), { ...card('c4', 0.1, 'First\n- one\n- two\n#. three\n> four\nLast'), y: 0.62 }])} }); W.wrizoFlushNow(); location.hash = '#/page/cl-b'; return true; })()`);
     await until("document.querySelectorAll('[data-card-id], [data-box-id]').length >= 3", 'the Board'); await sleep(1200);
     const said = () => ev("(document.querySelector('.board-popup-editor')?.innerText ?? '').replace(/\\u200b/g, '')");
     const open = async (id) => {
@@ -47,6 +48,13 @@ try {
     await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'z', code: 'KeyZ', windowsVirtualKeyCode: 90, modifiers: 2 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'z', code: 'KeyZ', windowsVirtualKeyCode: 90, modifiers: 2 }); await sleep(300);
     const back = await said();
     ok('CL3 "1." and a space starts a numbered list; one Ctrl + Z gives her characters back', begun === 'Order\n#. ' && back === 'Order\n1. ', { begun, back });
+    await shut();
+
+    await open('c4');
+    const LINE = "(() => { const e = document.querySelector('.board-popup-editor'), s = getSelection(); if (!s.rangeCount || !e.contains(s.focusNode)) return null; const r = document.createRange(); r.selectNodeContents(e); r.setEnd(s.focusNode, s.focusOffset); return r.toString().replace(/\\u200b/g, '').split('\\n').length - 1; })()";
+    const up = [await ev(LINE)]; for (let i = 0; i < 5; i += 1) { await app.key('ArrowUp'); await sleep(90); up.push(await ev(LINE)); }
+    const down = [await ev(LINE)]; for (let i = 0; i < 5; i += 1) { await app.key('ArrowDown'); await sleep(90); down.push(await ev(LINE)); }
+    ok('CL7 Up and Down visit every line of the Card once', J(up) === '[5,4,3,2,1,0]' && J(down) === '[0,1,2,3,4,5]', { up, down });
     await shut();
 
     await open('c2');
