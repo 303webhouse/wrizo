@@ -21,7 +21,8 @@
 .wz-cast-here .wz-cast-one{ display:flex; flex-direction:column; align-items:flex-start; width:132px; }
 .wz-cast-face{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:0; padding:0; background:none; border:0; border-radius:0; text-align:left; }
 .wz-cast-here .wz-cast-pic{ width:132px; height:176px; }
-.wz-cast-here .wz-cast-name{ font-size:calc(var(--sz-menu-row-words) + 2px); font-weight:700; line-height:1.25; }
+.wz-cast-here .wz-cast-face{ max-width:100%; }
+.wz-cast-here .wz-cast-name{ font-size:calc(var(--sz-menu-row-words) + 2px); font-weight:700; line-height:1.25; max-width:100%; overflow-wrap:anywhere; }   /* a long name goes on to a second line, never into the next one's */
 .wz-cast-pic{ display:flex; align-items:flex-end; justify-content:center; overflow:hidden; background:#F4F0E4; }
 .wz-cast-pic img, .wz-cast-pic .wz-kept{ width:100%; height:100%; object-fit:cover; }
 .wz-cast-plain{ width:70%; height:82%; fill:#8C887E; }
