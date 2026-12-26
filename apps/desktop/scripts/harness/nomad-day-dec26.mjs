@@ -4,6 +4,8 @@
 //   D3  a Card opened on a Board: no box round it, no capitals; the whole window goes quiet behind it and no second dark square stands there
 //   D4  the lists of the rail (Projects, Boards, Notes) hold no word under 13 px at 2560, none under 12 at 1366 (the lists' own second line is 12 there)
 //   D5  Storyboard, Plan and Walk: no word and no arrow under 13 px
+//   D6  by day: what stands on the land itself reads 4.5 to 1 where a dune's shade lies under it: a person opened in the World ("1 Line", the names of the fields) and a storyboard's New Lane
+//   D7  by day: New and an opened Card dim the land as lightly as Export does
 // Run (from apps/desktop): node scripts/harness/nomad-day-dec26.mjs (a box turn, or Actions)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1', WS_ACCOUNT_FOLD: '1' });
 import fs from 'node:fs';
@@ -11,9 +13,9 @@ import path from 'node:path';
 const { withHarness } = await import('../runtime-verify.mjs');
 const { readWords } = await import('../word-meter.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, FRAMES = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : null; if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
-const EXPECTED = 21, checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 900))); };
+const EXPECTED = 25, checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 900))); };
 const AT = '2026-04-01T00:00:00.000Z', PS = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
-const TEXT = ['The water had been in the kitchen since the bell.', 'He had a lamp with him and had not lit it.', 'She asked him to put the lamp down.'].join('\n\n');
+const TEXT = ['The water had been in the kitchen since the bell.', 'He had a lamp with him and had not lit it.', 'Maren Oake asked him to put the lamp down.'].join('\n\n');
 // someone in the World, with a tag: without a person the rail has no World, and without a tag or a note the Notes list has no search
 const PEOPLE = [{ id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'person', name: 'Person', fields: [] } }, { id: 'np1', kind: 'text', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1, text: 'Maren Oake\nCounts every hull that comes in on the tide. #varn', cardKind: 'person', updatedAt: AT }];
 const card = (id, text, x, y) => ({ id, kind: 'text', x, y, w: 0.2, h: 0.1, z: 1, text, updatedAt: AT });
@@ -45,16 +47,25 @@ try {
       const low = s ? (await readWords(app)).filter((q) => q.x >= s.box[0] && q.x <= s.box[2] && q.y >= s.box[1] && q.y <= s.box[3] && q.most < (q.off ? 3 : 4.5)).map((q) => [q.word, q.most]) : null; await shot(`day-${W}-${room}-search`);
       ok(`${at} D1 Search stands on a pane as tall as what it holds, in a menu's size, and reads`, !!s && s.solid > 0.5 && s.under >= 0 && s.under < 60 && s.size >= floor && low.length === 0, { s, low }); await key('Escape', 27); await key('Escape', 27); await key('Escape', 27);
       // D3 a Card opened, D5 the storyboard
-      await open('nd-plot'); await press('.board-box[data-box-id="b1"]', 700); await key('Enter', 13, 1500);
+      let lane = null, scrims = {}; await open('nd-plot'); await press('.board-box[data-box-id="b1"]', 700); await key('Enter', 13, 1500);
       const c = await ev("(() => { const p = document.querySelector('.board-popup'), b = document.querySelector('.board-popup-backdrop'), y = document.querySelector('.board-popup-eyebrow'), d = document.querySelector('.board-canvas-dim'); if (!p || !b || !y) return null; const r = b.getBoundingClientRect(), q = getComputedStyle(p); return { box: q.borderTopWidth, caps: getComputedStyle(y).textTransform, size: parseFloat(getComputedStyle(y).fontSize), whole: r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight, scrim: getComputedStyle(b).backgroundColor, dim: d ? getComputedStyle(d, '::after').opacity : 'none' }; })()"); await shot(`day-${W}-${room}-card`);
       ok(`${at} D3 a Card opened on a Board: no box, no capitals, the whole window quiet behind it and no second square`, !!c && c.box === '0px' && c.caps === 'none' && c.size >= floor && c.whole && !/, 0\)$|transparent/.test(c.scrim) && (c.dim === '0' || c.dim === 'none'), c); await key('Escape', 27); await key('Escape', 27);
-      await wake(); await press('[data-board-mode-tab="storyboard"]', 1700); const sb = [await ev("document.querySelectorAll('.board-sb-card').length"), await small('.board-storyboard', 12.95)]; await shot(`day-${W}-${room}-storyboard`);
+      await wake(); await press('[data-board-mode-tab="storyboard"]', 1700); const sb = [await ev("document.querySelectorAll('.board-sb-card').length"), await small('.board-storyboard', 12.95)]; if (room === 'light') lane = (await readWords(app)).filter((q) => /New Lane/.test(q.word ?? '')).map((q) => q.most); await shot(`day-${W}-${room}-storyboard`);
       const more = {}; for (const v of ['outline', 'walk']) { await press('[data-board-more]', 800); const there = await press(`[data-board-more-menu] [data-view="${v}"]`, 1700); more[v] = [there, await ev("document.querySelectorAll('[data-board-projection], .board-walk, .walk').length"), await small('.board-outline, .walk, .board-walk', 12.95)]; await shot(`day-${W}-${room}-${v}`); }
       ok(`${at} D5 no word or arrow of Storyboard, Plan or Walk is under 13 px`, sb[0] === 2 && sb[1].length === 0 && Object.values(more).every(([a, b, s]) => a && b > 0 && !s.length), { sb, more }); await press('[data-board-mode-tab="open"]', 900);
       // D2 the Timeline's first line
       await open('nd-c1'); await wake(); await press('[data-world-door]', 2800); if (!big) await press('[data-world-other="timeline"]', 1200);   // on a laptop the Timeline is a word beside People
       const t = await ev("(() => { const e = document.querySelector('[data-world-first=\"timeline\"]'), a = e?.querySelector('.wz-world-ask'); if (!a) return null; const g = document.createRange(); g.selectNodeContents(a); const w = g.getBoundingClientRect(), r = e.getBoundingClientRect(), rings = ['::before', '::after'].map((p) => [e, p]).concat([...e.querySelectorAll('*')].filter((x) => x !== a).flatMap((x) => [[x, null], [x, '::before']])).map(([x, p]) => { const c = getComputedStyle(x, p); if (p && (c.content === 'none' || !parseFloat(c.width))) return null; if (p) return r.left + parseFloat(c.left || 0) + parseFloat(c.width) + parseFloat(c.borderLeftWidth || 0) * (c.boxSizing === 'border-box' ? 0 : 2); return x.getBoundingClientRect().right; }).filter((n) => n !== null && !Number.isNaN(n)); return { word: Math.round(w.left), rings: rings.map(Math.round) }; })()"); await shot(`day-${W}-${room}-timeline`);
       ok(`${at} D2 the ring on the Timeline's first line stands clear of its first letter`, !!t && t.rings.length > 0 && t.rings.every((n) => t.word - n >= 3), t);
+      if (room === 'light') {
+        // D6 a person opened on the land, and the lane's line
+        if (!big) await press('[data-world-other="people"]', 1000); const there = await press('[data-world-card="np1"]', 1800); await app.mouseMove(Math.round(W * 0.5), 12); await sleep(500);
+        const box = await ev("(() => { const r = document.querySelector('.board-popup')?.getBoundingClientRect(); return r ? [r.left, r.top, r.right, Math.min(r.bottom, innerHeight)] : null; })()"), words = box ? (await readWords(app)).filter((q) => q.x >= box[0] && q.x <= box[2] && q.y >= box[1] && q.y <= box[3] - 26) : [], said = words.map((q) => q.word); await shot(`day-${W}-${room}-person`);
+        ok(`${at} D6 what stands on the land itself reads where a dune's shade lies under it`, there && said.some((w) => /1 Line/.test(w)) && words.every((q) => q.most >= (q.off ? 3 : 4.5)) && !!lane?.length && lane.every((n) => n >= 4.5), { there, said: said.slice(0, 14), low: words.filter((q) => q.most < 4.5).map((q) => [q.word, q.most, q.off]), lane }); await key('Escape', 27);
+        // D7 the dusk behind a window
+        scrims.card = c?.scrim; await open('nd-c1'); await wake(); await press('[data-category="reorg-docs"]', 1400); await press('.wz-one-new', 1600); scrims.new = await ev("(() => { const e = document.querySelector('.wz-new-over'); return e ? getComputedStyle(e).backgroundColor : null; })()"); await shot(`day-${W}-${room}-new`); await key('Escape', 27); await key('Escape', 27);
+        ok(`${at} D7 New and an opened Card dim the day as lightly as Export`, scrims.card === 'rgba(0, 0, 0, 0.28)' && scrims.new === 'rgba(0, 0, 0, 0.28)', scrims);
+      }
     }
     ok('D0 (premise) Nomad stood in each room at each size', count === 4, count);
   });
