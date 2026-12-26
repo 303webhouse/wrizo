@@ -8,6 +8,7 @@ import { pdfCanSet } from '../store/pdfFaces';
 import { bookMargins, hersOf, isBook, pageSetupOf, type PageSetup } from '../store/proseDoc';
 import type { PubDoc, PubViewPart } from './publishing';
 import { paperGuide } from './publishingText';
+import { specialOf } from './docKinds';
 
 export interface DocFormat {
   face?: string; points?: number;
@@ -19,6 +20,8 @@ export interface DocFormat {
   nameSize?: number;
   caps?: boolean;
   third?: boolean;
+  /** how the first paragraph after a name that begins a page opens: its first letter three lines deep, or its first words in small capitals; absent: as it is */
+  opening?: 'drop' | 'small';
   /** each Section on a page of its own, or none; absent: as the document is (a book's chapters each begin one) */
   fresh?: boolean;
   /** her breaks between scenes as three stars, a #, or one line's room; absent: as she typed them. Centred every way (store/markRuns.ts) */
@@ -45,6 +48,8 @@ export const hasScenes = (doc: PubDoc, ids: readonly string[] | null): boolean =
 /** Has what goes out a Section's name printed over it? (The window's rows for the names stand only then.) */
 export const hasNames = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && !p.bare && !p.titlePage && !!p.name.trim());
 const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang);
+/** A Section whose first paragraph may open as a chapter's: her running words. No script, in-world document, verse, list or special Section does. */
+const opensAsProse = (p: PubViewPart): boolean => !(p.story || p.dress || p.plain || p.contents || p.index || isScript(p.id) || verseOrSet(p as { poem?: boolean }) || specialOf({ id: p.id, name: p.name, template: null }));
 
 /** The document as she has set it, for every writer: the same parts with her picks laid over each (absent keys: the part as it is). */
 export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc {
@@ -65,6 +70,7 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
     if (f.nameSize) out.nameSize = f.nameSize;
     if (f.caps) out.nameCaps = true;
     if (f.third) out.nameThird = true;
+    if (f.opening && f.names !== 'none' && opensAsProse(p)) out.opening = f.opening;   // (with no names printed the row is gone, and nothing opens unseen)
     // in a Project it is each Page that begins on fresh paper or runs on; a book among them keeps its chapters' own
     if (f.fresh !== undefined && !p.endsPage && (!project || p.opens)) { delete out.ownPage; if (f.fresh && (project || p.level <= depth)) out.ownPage = true; }
     return out;

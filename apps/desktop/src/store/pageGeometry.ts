@@ -28,6 +28,13 @@ export const WORD_SINGLE: Readonly<Record<string, number>> = {
   'Courier Prime': 1.123, 'Chakra Petch': 1.300,
 };
 export const wordSingle = (face: string | undefined, measured?: number): number => WORD_SINGLE[face ?? WORD_FACE] ?? measured ?? WORD_SINGLE[WORD_FACE]!;
+/** A face's capital height and its ascent over its em, off the same tables, for a drop cap in Word (Dec 26). */
+export const WORD_CAP: Readonly<Record<string, { cap: number; ascent: number }>> = {
+  'Times New Roman': { cap: 0.662, ascent: 0.891 }, Arial: { cap: 0.716, ascent: 0.905 },
+  'Crimson Pro': { cap: 0.573, ascent: 0.896 }, Lora: { cap: 0.7, ascent: 1.006 }, 'EB Garamond': { cap: 0.65, ascent: 1.007 }, 'Source Serif 4': { cap: 0.67, ascent: 1.036 },
+  Figtree: { cap: 0.7, ascent: 0.95 }, 'Source Sans 3': { cap: 0.66, ascent: 1.024 }, 'Titillium Web': { cap: 0.692, ascent: 1.133 }, 'Atkinson Hyperlegible': { cap: 0.668, ascent: 0.95 },
+  'Courier Prime': { cap: 0.58, ascent: 0.781 }, 'Chakra Petch': { cap: 0.7, ascent: 0.992 },
+};
 
 const pt = (twips: number): number => twips / 20;
 const oneLine = (points: number): number => points * WORD_SINGLE[WORD_FACE]!;   // the head and the foot carry no face of their own: the file's
