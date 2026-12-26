@@ -219,30 +219,10 @@ function fileTitle(entry: JournalEntry): string {
 // with its own live-reconstructed `script` doc) so an unsaved keystroke is
 // never lost to a debounce window — see the call sites' own comments.
 export function exportPageFiles(entry: JournalEntry): PageExportFiles {
-  // S1 (E1.1) — the collision fix of record. Two DIFFERENT pages that happen
-  // to share a first line (two chapters both opening "Chapter One", a page and
-  // its retitled copy, two blank pages sharing the date-stamp fallback) would
-  // otherwise BOTH resolve to the same "This Page" filename, and the second
-  // download would clobber the first on disk — a silent loss of the writer's
-  // words, the exact defect E1's merge record claimed fixed but never landed.
-  // A short, STABLE fragment of the page's own id disambiguates them: the same
-  // page yields the same name on every export (deterministic — NO timestamp),
-  // while two different pages yield two distinct files. Applied HERE, the one
-  // "This Page" naming seam, so both call sites (PageEditor + ScriptEditor)
-  // inherit it for free. `safeFilenameBase` still scrubs illegal characters
-  // and caps the TITLE at 80 chars; the id-suffix is a short, legal,
-  // deterministic addition after that cap.
-  //
-  // Take the TAIL of the id, not its head: `generateId()` is
-  // `Date.now().toString(36)` (an 8-char TIMESTAMP prefix) + 9 random base36
-  // chars. The head is the clock, so two pages born in the SAME tick (a bulk
-  // import, a template expansion, a rapid duplicate) share their first chars
-  // and a head-slice suffix would still collide — the very loss this fix
-  // exists to prevent. `slice(-6)` draws from the random tail (36^6 ≈ 2.2B),
-  // so same-first-line pages stay distinct even when created in the same
-  // instant. All id chars are base36 ([0-9a-z]), filename-legal by construction.
-  const title = safeFilenameBase(fileTitle(entry), dateStampFallback());
-  const base = `${title} (${entry.id.slice(-6)})`;
+  // HER NAME, AND NO MORE (Nick, Dec 21: the file name starts as the Page's name; Fable, Dec 25: no code in a name she sends to a producer). The six
+  // characters of the Page's id that stood after the name kept one file from writing over another; a browser never does that - it adds a number.
+  // (S1/E1.1's checks on the code are superseded: scripts/harness/e1.mjs.) Download Everything makes no file of its own for a Page.
+  const base = safeFilenameBase(fileTitle(entry), dateStampFallback());
   return {
     base,
     md: withInkNote(pageBodyFormatted(entry), entry),

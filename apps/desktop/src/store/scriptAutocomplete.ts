@@ -72,8 +72,10 @@ function characterAutocomplete(text: string, elements: ScriptEl[]): Autocomplete
   }
   const query = text.trim().toUpperCase();
   if (query.length < 2) return null; // two-letter threshold
-  const opts = knownCharacters(elements).filter(n => n.startsWith(query) && n !== query);
-  return opts.length ? { kind: 'character', options: opts, query } : null;
+  const known = knownCharacters(elements);   // every line but the one she is on
+  const longer = known.filter(n => n.startsWith(query) && n !== query);
+  // SAM, where she has SAM and SAMANTHA: her own name leads, so Enter never hands her speech to the longer one
+  return longer.length ? { kind: 'character', options: known.includes(query) ? [query, ...longer] : longer, query } : null;
 }
 
 function transitionAutocomplete(text: string): AutocompleteState | null {

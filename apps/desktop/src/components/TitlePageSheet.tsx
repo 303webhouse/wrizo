@@ -6,7 +6,7 @@ import { parseTitlePage, serializeTitlePage, type TitleSheetFields } from '../st
 
 // spell-check on for the title (the writer's words), off for names, the contact block and the word line; the title carries no spellCheck attribute so only three deliberate `false` fields exist [TitlePageSheet §2]
 export function TitlePageSheet({
-  text, onChange, onForward, onFocus, onBlur, autoFocus,
+  text, onChange, onForward, onFocus, onBlur, autoFocus, offered,
 }: {
   text: string;
   onChange: (next: string) => void;
@@ -14,6 +14,8 @@ export function TitlePageSheet({
   onFocus?: () => void;
   onBlur?: () => void;
   autoFocus?: boolean;
+  /** the layouts' buttons stand over the middle of the sheet (components/TitleTemplates.tsx): its own middle lines wait until they are gone */
+  offered?: boolean;
 }) {
   const parsed = parseTitlePage(text);
   const [fields, setFields] = useState<TitleSheetFields>(() => parsed ?? { contact: [], words: '', title: '', author: '' });
@@ -52,7 +54,7 @@ export function TitlePageSheet({
   };
 
   return (
-    <div className="wz-title-sheet" data-lens="title" role="group" aria-label="Title page">
+    <div className="wz-title-sheet" data-lens="title" data-offered={offered || undefined} role="group" aria-label="Title page">
       <textarea
         className="wz-ts-contact" data-field="contact" rows={4} spellCheck={false}
         aria-label="Your name, address and email" placeholder="Name, address, email"
