@@ -38,7 +38,8 @@ await withHarness(async (app) => {
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); null");
   await app.reload();
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
-  await ev(`(() => { for (const b of ${J(BOARDS.map(({ want, ...b }) => b))}) window.wrizoCreateJournalPage({ ...b, pageType: 'board', source: 'page', origin: 'loose', projectId: null, createdAt: ${J(AT)} }); window.wrizoCreateJournalPage({ id: 'bm-page', text: 'Low Water', source: 'page', origin: 'loose', projectId: null, createdAt: ${J(AT)} }); window.wrizoFlushNow(); return true; })()`);
+  // in a Project, as MAPS met them: its Boards stand in the list with their squares
+  await ev(`(() => { const p = window.wrizoCreateProject('Low Water'), own = { origin: 'project', projectId: p.id, createdAt: ${J(AT)}, source: 'page' }; for (const b of ${J(BOARDS.map(({ want, ...b }) => b))}) window.wrizoCreateJournalPage({ ...b, pageType: 'board', ...own }); window.wrizoCreateJournalPage({ id: 'bm-page', text: 'Chapter one', ...own }); window.wrizoFlushNow(); return true; })()`);
   await app.reload();
   await app.waitFor("!document.querySelector('.wz-splash') && !!window.wrizoTheme && typeof window.wrizoFlushNow === 'function'", { label: 'the app', timeout: 30000 });
   const stored = () => ev(`(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.id.startsWith('bm-') && e.pageType === 'board').map((e) => [e.id, e.text, e.boxes.map((b) => [b.id, b.text ?? ''])]).sort(); })()`);
