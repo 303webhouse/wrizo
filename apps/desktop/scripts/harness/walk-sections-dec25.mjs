@@ -26,8 +26,8 @@ await withHarness(async (app) => {
   // where the keyboard is, and whether she can see it
   const held = () => ev("(() => { const a = document.activeElement; if (!a) return null; const r = a.getBoundingClientRect(); return { what: a.tagName + '.' + String(a.className).slice(0, 40), value: a.value ?? null, seen: r.width > 0 && r.right > 0 && r.left < innerWidth && getComputedStyle(a).visibility !== 'hidden' && !a.closest('[inert]'), drop: !!a.closest('[data-top-parts-drop]') }; })()");
   const shown = () => ev("[...document.querySelectorAll('.forward-only-editor')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.textContent).join('|')");
-  const write = async (words) => { await app.mouseMove(700, 420); await sleep(200); await ev("document.querySelector('.forward-only-editor')?.focus(); null"); await app.typeKeys(words); await sleep(1800); };
-  const next = async () => { await app.mouseMove(40, 300); await sleep(700); await press('[data-top-part-count]', 'the Section count', 900); const last = await ev("(() => { const d = document.querySelector('[data-top-parts-drop]'); if (!d) return null; const b = [...d.querySelectorAll('button')].filter((e) => e.getBoundingClientRect().height > 0); return { last: b.at(-1)?.textContent.replace(/\\s+/g, ' ').trim() ?? null, foot: !!b.at(-1)?.hasAttribute('data-parts-new') }; })()"); await press('[data-top-parts-drop] .reorg-parts-newfoot', 'New Section under the crumb', 1600); return last; };
+  const write = async (words) => { await app.mouseMove(700, 420); await sleep(200); await ev("document.querySelector('.forward-only-editor')?.focus(); null"); await app.typeKeys(words); await sleep(2800); };   // past her Page's own save (2 s)
+  const next = async () => { for (let i = 0; i < 5; i += 1) { await app.mouseMove(40 + i * 8, 300 + i * 3); await sleep(80); } await sleep(900); /* the menus faded as she typed */ await press('[data-top-part-count]', 'the Section count', 900); const last = await ev("(() => { const d = document.querySelector('[data-top-parts-drop]'); if (!d) return null; const b = [...d.querySelectorAll('button')].filter((e) => e.getBoundingClientRect().height > 0); return { last: b.at(-1)?.textContent.replace(/\\s+/g, ' ').trim() ?? null, foot: !!b.at(-1)?.hasAttribute('data-parts-new') }; })()"); await press('[data-top-parts-drop] .reorg-parts-newfoot', 'New Section under the crumb', 1600); return last; };
 
   await app.emulateDpr(1, 1366, 768); await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); null");
@@ -42,7 +42,7 @@ await withHarness(async (app) => {
   const blank = await shown();
   ok('N1 the list under the Section count ends with New Section', !!first && first.foot && /new (section|part)/i.test(first.last), first);
   console.log('HELD after New Section ' + J(await held()));
-  await app.typeKeys('Chapter two begins.'); await sleep(1800);   // as she would: no press first
+  await app.typeKeys('Chapter two begins.'); await sleep(2800);   // as she would: no press first
   console.log('HELD after typing ' + J(await held()));
   const two = await pages();
   ok('N2 a blank Section of the same work stands, her words are its own, and the first keeps its own', !blank.includes('Chapter one') && two.length === 2 && two.some((p) => p.text === 'Chapter one begins.') && two.some((p) => p.text === 'Chapter two begins.') && two.every((p) => !!p.projectId && p.projectId === two[0].projectId), { blank, two });
