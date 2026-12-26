@@ -6,7 +6,7 @@
 //   S4  Space picked: no mark in the picture mid-page, More says Space; * * * picked, the Word file writes it centred
 //   S5  the Web Page: its sheet and its file carry the pick, centred and never set in; Indented, the first after a break stands flush on the sheet
 //   S6  the E-Book: the file carries the room
-//   S7  closed, to the Desk and back, no reload: More shut, saying nothing, As Written
+//   S7  closed, to the Desk and back, no reload: More shut, saying Space, Space picked; "As My Pages Have It" gives As Written
 //   S8  a document with no break: no More line
 //   S9  This Project: the same line and row, and a pick goes into its file
 // Run: node scripts/harness/export-scene-breaks-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions)
@@ -115,7 +115,13 @@ try {
     const e = await row();
     await moreOpen();
     const e2 = await row();
-    ok('S7 closed, to the Desk and back, no reload: More shut and saying nothing, As Written picked', e.door?.open === 'false' && e.door?.said === '' && e2.chips?.[0]?.[1] === 'true' && !e.foot, { e, e2 });
+    await press(`${W} [data-format-back]`, 1800);
+    await moreOpen();
+    const e3 = await row();
+    // SUPERSEDED (EXPORT, Dec 26; Nick, 2:41 am: "keep the pages export settings saved"; kept with the document from L123), the old line verbatim:
+    //   ok('S7 closed, to the Desk and back, no reload: More shut and saying nothing, As Written picked', e.door?.open === 'false' && e.door?.said === '' && e2.chips?.[0]?.[1] === 'true' && !e.foot, { e, e2 });
+    ok('S7 closed, to the Desk and back, no reload: More shut, saying Space, Space picked; "As My Pages Have It" gives As Written',
+      e.door?.open === 'false' && e.door?.said === 'Space' && J(e2.chips?.map((c) => c[1])) === J(['false', 'false', 'false', 'true']) && e.foot && e3.door?.said === '' && J(e3.chips?.map((c) => c[1])) === J(['true', 'false', 'false', 'false']) && !e3.foot, { e, e2, e3 });
 
     await close();
     await visit('nb');
