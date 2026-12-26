@@ -180,6 +180,9 @@ export function bookViews(pages: readonly PdfPage[]): (PdfPage | null)[][] {
   return out;
 }
 
+/** Where she is once the pages are laid again: the same step, or the last that exists (a printed book steps by its openings, any other file by its pages). */
+export const stays = (at: number, pages: readonly PdfPage[] | null, book: boolean): number => Math.max(0, Math.min(at, (pages ? (book ? bookViews(pages).length : pages.length) : 1) - 1));
+
 /** The pages a view shows, as the pager says them: "Cover", "Page 3 of 12", "Pages 4–5 of 12". Her cover is counted in none. */
 export function pagesSaid(t: (id: DeskTermId) => string, view: readonly (PdfPage | null)[], pages: readonly PdfPage[]): string {
   if (view.some((p) => p?.cover)) return t('exportCover');

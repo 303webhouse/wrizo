@@ -1,5 +1,5 @@
 // THE WHOLE DOCUMENT, SET AS SHE WANTS IT (Nick, Dec 25, 10:12 pm). One group in the Export window, in this Page's and in This Project's: the font and its size, both edges or one, first lines, the Sections' names, a new page for each. It
-// is laid over the whole file (reorg/docFormat.ts) and nothing of it is written to a Page or kept. A row shows what the document has until she picks; one press puts all of it back. The paper is one of them, in Word and the PDF:
+// is laid over the whole file (reorg/docFormat.ts) and nothing of it is written on a Page; This Page's picks are kept with it (reorg/exportMemory.ts), This Project's go with the window. A row shows what the document has until she picks; one press puts all of it back. The paper is one of them, in Word and the PDF:
 // a list, Letter, A4 and a printed book's three sizes (Fable, Dec 26). Under one shut line, More, what most files never need: her Sections' names (their size, capitals, a third down their page) and how the breaks between her scenes are printed, where she has any; the line says what is picked there.
 // An e-book's cover and its author (Fable, Dec 26; reorg/bookCover.ts) stand first in the group: the book's own, not its setting, so the press that puts the setting back leaves them.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
@@ -244,7 +244,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
         )}
       </div>
       <div className="wz-export-row wz-export-format-foot">
-        <span className="wz-export-note" data-format-note="">{t('formatNote')}</span>
+        <span className="wz-export-note" data-format-note="">{t(project ? 'formatNote' : 'formatKept')}</span>
         {isFormatted(value) && <button type="button" className="wz-export-btn" data-format-back="" onClick={() => onChange({})}>{t('formatBack')}</button>}
       </div>
     </div>

@@ -14,7 +14,7 @@ import { chosenParts, publicationText } from './publishingText';
 import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationPrint, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, wordWillAsk, downloadProsePdf, downloadEpub, downloadPublication, copyPublication, commentsOf, type PubDoc } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
-import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
+import { exportMemoryOf, keepExport, keptOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
 import { beforeExport } from './beforeExportRules';
 import { ExportSettings, type Panel } from './ExportSettings';
 import { dresses, formatted, formattedRun, isFormatted, sheetAs, sheetHtml, sheetStyle, type DocFormat } from './docFormat';
@@ -31,7 +31,7 @@ import { fromWorld } from './exportWorld';
 import { toWorldSection } from './worldDoor';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { BookPages, CoverSheet, ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, WordSpread, bookViews, pagesSaid, wearPicked, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
+import { BookPages, CoverSheet, ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, WordSpread, bookViews, pagesSaid, stays, wearPicked, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { ExportDrawingNote } from './ExportDrawingNote';
@@ -61,8 +61,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
   const [wrote, bump] = useReducer((n: number) => n + 1, 0);   // a setting or the name changed here
   const read = useMemo(() => readPublication(entryId), [entryId, sig, wrote]);   // eslint-disable-line react-hooks/exhaustive-deps
-  // THE WHOLE DOCUMENT AS SHE SETS IT (reorg/docFormat.ts), for Word and the PDF: this window's alone, laid over the Page as it was read
-  const [format, setFormat] = useState<DocFormat>({});
+  // THE WHOLE DOCUMENT AS SHE SETS IT (reorg/docFormat.ts), laid over the Page as it was read. Her picks stay with the Page (Nick, Dec 26, 2:41 am; exportMemory.ts) and stand here again the next time
+  const [format, setFormat] = useState<DocFormat>(() => keptOf(entryId).picks);
   const off = usePickOff(entryId);
   const plan = useIncludePlan(entryId);
   const breaks = useSyncExternalStore(subscribePageBreaks, getPageBreaks);   // the count at the page's foot, which is the Word file's
@@ -88,9 +88,14 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const [submit, setSubmit] = useState(false);
   const [mine, setMine] = useState<{ face: SubmissionFace; name: string; contact: string }>({ face: 'times', name: '', contact: '' });
   const [sheets, setSheets] = useState<PdfPage[] | null>(null);
-  // HER BOOK'S COVER AND AUTHOR (Fable, Dec 26; reorg/bookCover.ts): this window's while it is open, This Page's and This Project's alike; nothing is kept
+  // HER BOOK'S COVER AND AUTHOR (Fable, Dec 26; reorg/bookCover.ts): the picture is this window's while it is open, This Page's and This Project's alike; the author she types stays with the Page
   const [cover, setCover] = useState<Cover | null>(null);
-  const [authorSaid, setAuthorSaid] = useState<string | null>(null);
+  const [authorSaid, setAuthorSaid] = useState<string | null>(() => keptOf(entryId).author);
+  // both are written a moment after the last pick, and as the window shuts or the app is left
+  const picks = useRef({ format, authorSaid }); picks.current = { format, authorSaid };
+  const keepPicks = useRef(() => { keepExport(entryId, { picks: picks.current.format, author: picks.current.authorSaid }); });
+  useEffect(() => { const later = window.setTimeout(keepPicks.current, 500); return () => window.clearTimeout(later); }, [format, authorSaid]);
+  useEffect(() => { const keep = keepPicks.current; window.addEventListener('pagehide', keep, true); return () => { window.removeEventListener('pagehide', keep, true); keep(); }; }, []);
   const coverUrl = useMemo(() => (cover ? jpegUrl(cover.jpeg) : ''), [cover]);
   // With Changes Shown (the Wrizors' picture 4): off each time the window opens, off again when she leaves Word, never remembered
   const [showing, setShowing] = useState(false);
@@ -141,7 +146,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     if (way !== 'pdf' || !doc || none) { setPages(null); return undefined; }
     const off2 = pickOff(entryId);
     void publicationPages(doc, doc.parts.length > 1 ? doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id) : null, planNow(), attachNow(), cover)
-      .then((p) => { if (live) { setPages(Array.isArray(p) ? p : null); setAt(0); } });
+      .then((p) => { if (live) { const next = Array.isArray(p) ? p : null; setPages(next); setAt((n) => stays(n, next, isBook(format.setup?.stock))); } });   // (she stays on her page: a new way starts at the first, in choose)
     return () => { live = false; };
   }, [way, doc, offKey, plan, attachKey, none, cover]);   // eslint-disable-line react-hooks/exhaustive-deps
 

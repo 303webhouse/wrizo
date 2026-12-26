@@ -42,6 +42,8 @@ function makeStore() {
     // place.ts reorderSections, verbatim in behaviour: write orderIndex only where it changes
     reorderSections: (ids) => { let n = 0; ids.forEach((id, i) => { const e = api.getJournalEntry(id); if (!e || e.orderIndex === i) return; api.saveJournalEntry({ ...e, orderIndex: i }); n += 1; }); return n; },
     firstPlainLine: (t) => { for (const l of String(t).split('\n')) { const s = l.replace(/[*_#>]/g, '').trim(); if (s) return s; } return undefined; },
+    // what stands for a name moved to entryText.ts (Fable, Dec 26, L123): its own rule, on the line above
+    firstWords: (t, n = 6) => { const line = api.firstPlainLine(t); if (!line) return ''; const w = line.split(/\s+/); return w.length > n ? `${w.slice(0, n).join(' ')}...` : line; },
     getUserPageDefaults: () => S.defaults,
     isAutoSet: (p) => !!p && (p.id.startsWith('top-set-') || p.id.startsWith('auto-set-')),
   };
