@@ -47,28 +47,6 @@ export function keepCaretVisible(node: HTMLElement): void {
   window.scrollBy(0, caret.top < 0 ? caret.top : caret.bottom - window.innerHeight);
 }
 
-// THE KEYS CROSS A SCRIPT'S LINES (the walk with no mouse, NOMAD, Dec 25). Each line is an editor of its own, so the browser's Up and Down stop at its edge: these say when she is on its first or last row, and which letter of the next line stands in her column.
-const rowsOf = (n: Node): DOMRect[] => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()].filter((q) => q.height > 0); };
-export const caretColumn = (node: HTMLElement): number => caretRectIn(node).left;
-export function onEdgeRow(node: HTMLElement, up: boolean): boolean {
-  const c = caretRectIn(node), rows = rowsOf(node);
-  return !rows.length || (up ? c.top - Math.min(...rows.map((q) => q.top)) : Math.max(...rows.map((q) => q.bottom)) - c.bottom) < c.height * 0.6;
-}
-/** The letter of that line nearest her column: on its first row going down, on its last going up. */
-export function letterInColumn(index: number, x: number, up: boolean): number | null {
-  const parts = [...document.querySelectorAll<HTMLElement>(`.script-sheet .script-el[data-doc-index="${index}"]`)], part = up ? parts[parts.length - 1] : parts[0], text = part?.firstChild;
-  if (!(text instanceof Text) || !text.data) return null;
-  const rows = rowsOf(text), row = up ? rows[rows.length - 1] : rows[0], r = document.createRange(), n = text.data.length;
-  let best: number | null = null, far = Infinity;
-  for (let k = 0; row && k < n; k += 1) {
-    const i = up ? n - 1 - k : k; r.setStart(text, i); r.setEnd(text, i + 1); const q = r.getBoundingClientRect();
-    if (!q.width) continue;
-    if (Math.abs(q.top - row.top) > row.height * 0.5) break;   // past that row: the rest of a long speech is not read
-    for (const [at, edge] of [[i, q.left], [i + 1, q.right]]) if (Math.abs(edge - x) < far) { far = Math.abs(edge - x); best = at; }
-  }
-  return best === null ? null : best + (Number(part!.dataset.charOffset) || 0);
-}
-
 // -- caret helpers: a live element here is always a single text node (or
 // none, when empty) — plaintext-only guarantees no nested markup. ----------
 export function getCaretOffset(el: HTMLElement): number {
