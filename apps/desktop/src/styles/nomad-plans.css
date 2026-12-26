@@ -48,6 +48,8 @@
 /* A CARD OPENED ON A BOARD, ON THE LAND (NOMAD, Dec 26, the day at 2560): a pane as every other, with no box round it, no rule across it and no capitals; and the whole window goes quiet behind it, where a dark
    square the size of the Board stood in the sand */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-backdrop:not(.wz-pc-beside){ background:rgba(0, 0, 0, .55); }
+/* (by day a window over the land dims it as Export does, .28: New and an opened Card stood over a brown dusk) */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] :is(.board-popup-backdrop:not(.wz-pc-beside), .wz-new-over){ background:rgba(0, 0, 0, .28); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-canvas-blurred > .board-canvas-dim::after{ opacity:0; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-backdrop:not(.wz-pc-beside) > .board-popup{ width:min(calc(520px + 140px * var(--wz-t, 0)), 88vw); border:0; background:var(--chrome-surface); box-shadow:0 18px 60px rgba(0, 0, 0, .35); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-backdrop:not(.wz-pc-beside) .board-popup-strip{ padding:14px 14px 4px 22px; border-bottom:0; }
