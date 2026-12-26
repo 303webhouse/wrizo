@@ -14,7 +14,7 @@
 //   MIXED   a picture and a text file: the picture lands, and she is told about the other
 //   LARGE   over 10 MB: no Card, "That picture is over 10 MB."
 //   BAD     a picture that cannot be drawn, and an empty file: no Card, "That couldn't be added."
-//   MANY    eleven at once: none are added, "Add up to 10 at a time."; ten are all added
+//   MANY    eleven at once are all added, and she is told how many are in (Fable, Dec 26: nothing is refused for being many; was: none added, "Add up to 10 at a time."); ten are all added
 //   FIRST   with the upload never finishing, the Card is already on the Board (so closing the app loses nothing)
 //   FULL    no room: the Card is taken back, "There's no room for more pictures."; also when she has left the Board before the answer
 //   COVERED with a Card's pop-up, a Sheet or a menu standing open over the Board, a drop and a paste add nothing
@@ -258,8 +258,11 @@ try {
     for (const f of [F.broken, F.empty, F.folder]) { await openBoard('bad', '#/page/b-other'); await openBoard('bad'); const r = await dropOn('bad', [f]); bad.push({ f: path.basename(f), reached: r.where.reached, cards: r.cards.length, line: r.line }); }
     ok(`BAD a picture that cannot be drawn, an empty file and a folder: no Card, "${LINE.bad}"`, bad.every((r) => r.reached && r.cards === 0 && r.line === LINE.bad), bad);
     await openBoard('many');
-    const many = await dropOn('many', Array(11).fill(F.png));
-    ok(`MANY eleven at once: none are added, "${LINE.many}"`, many.where.reached && many.cards.length === 0 && many.line === LINE.many, { cards: many.cards.length, line: many.line });
+    // PARKED (Fable, Dec 26, the comic walk: nothing is refused for being many; they go in ten at a time). As it stood, verbatim:
+    //> const many = await dropOn('many', Array(11).fill(F.png));
+    //> ok(`MANY eleven at once: none are added, "${LINE.many}"`, many.where.reached && many.cards.length === 0 && many.line === LINE.many, { cards: many.cards.length, line: many.line });
+    const many = await dropOn('many', Array(11).fill(F.png), { wait: 3600 });   // the line is read while it stands (4.2 s after the last one is in)
+    ok('MANY eleven at once are all added, and she is told "11 of 11"', many.where.reached && many.cards.length === 11 && many.line === '11 of 11', { cards: many.cards.length, line: many.line });
     await openBoard('ten');
     const ten = await dropOn('ten', Array(10).fill(F.png), { wait: 6000 });
     ok('MANY ten at once are all added', ten.cards.length === 10 && new Set(ten.cards.map((c) => c.file)).size === 10 && !ten.line, { cards: ten.cards.length, line: ten.line });
