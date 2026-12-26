@@ -44,12 +44,12 @@ await withHarness(async (app) => {
       return { panel: [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round), scrim: [q.left, q.top, q.width, q.height].map(Math.round), dim: a[3] ?? 1, old: !!document.querySelector('.deck-wizard-dialog'), menus: [...document.querySelectorAll('.wz-sliver-panel[data-open="true"], .wz-tutor-panel[data-open="true"], .wz-ctx, .wz-cascade-panel:not([data-leaving])')].length, covered: !!top?.closest('.wz-new-over'),
         groups: [...d.querySelectorAll('[data-new-group]')].map((g) => [g.dataset.newGroup, g.querySelector('h3')?.textContent.trim(), g.querySelectorAll('li').length, g.querySelectorAll('img, canvas, .wz-door-art').length]), tall: Math.max(...names.map((b) => b.getBoundingClientRect().height)), names: names.length, whole, scrolls: d.scrollHeight > d.clientHeight + 2, page: document.scrollingElement.scrollHeight > innerHeight + 2,
         own: ['[data-bp-mine]', '[data-bp-save]'].map((k) => { const e = d.querySelector(k); if (!e) return null; const c = getComputedStyle(e), f = d.querySelector('[data-new-search]').getBoundingClientRect(); return [e.textContent.trim(), c.borderStyle === 'none' || parseFloat(c.borderTopWidth) === 0, e.getBoundingClientRect().top >= f.bottom - 1]; }), asks: d.querySelectorAll('.reorg-preset-note button').length }; })()`);
-    const low = under(await readWords(app)).map((q) => [q.word, q.cls, q.most]);
+    const read = (await readWords(app)).filter((q) => !seen || (q.y > seen.panel[1] && q.y + q.h < size[1] - seen.panel[3])), low = under(read).map((q) => [q.word, q.cls, q.most]);   // whole in the panel: a row its scroll cuts in half is read over the Board
     const ground = await ev(`(() => { const b = document.querySelector('${WIN} .wz-new-found button'), r = b.getBoundingClientRect(); return { x: r.left + 30, y: r.top + r.height / 2, off: getComputedStyle(b).backgroundColor }; })()`); await app.mouseMove(ground.x, ground.y); await sleep(350); const on = await ev(`getComputedStyle(document.querySelector('${WIN} .wz-new-found button')).backgroundColor`);
     // a preset that asks a question before it is laid down (board-every-dec25 E4)
     await press(`${WIN} [data-deck-id="three-act"]`); await sleep(400); const question = await ev("(() => { const q = document.querySelector('.deck-wizard-question'); return q ? [q.textContent.trim().slice(0, 60), !!document.querySelector('[data-new-window]')] : null; })()"), backed = !!question && (await press('.deck-wizard-back')) && (await open()) && !(await ev("!!document.querySelector('.deck-wizard-dialog')"));
     await esc(); if (!(await shut())) await esc(); const gone = await shut(); await press(STAR); await open(); await esc(); const home = await ev(`document.activeElement?.matches?.(${J(STAR)}) ?? false`);
-    return { size, ...worn, byRight, opened, seen, low, off: ground.off, on, question, backed, gone, home };
+    return { size, ...worn, byRight, opened, seen, low, read: read.length, off: ground.off, on, question, backed, gone, home };
   };
   const all = []; for (const size of [[2560, 1250], [1366, 768]]) for (const room of ['dark', 'light']) all.push(await run(size, room));
   console.log('seen', J(all));
@@ -62,7 +62,7 @@ await withHarness(async (app) => {
   ok('P6 every preset whole in the panel, or reached by its own scroll; the page never scrolls', each((s) => s.seen.names >= 20 && !s.seen.page && (s.seen.whole === s.seen.names || s.seen.scrolls)), brief((s) => ({ names: s.seen?.names, whole: s.seen?.whole, scrolls: s.seen?.scrolls, page: s.seen?.page })));
   ok('P7 Back from a preset\'s first question is this window again', each((s) => !!s.question && !s.question[1] && s.backed), brief((s) => ({ question: s.question, backed: s.backed })));
   ok('P8 Esc shuts it, and the keyboard is back on the star', each((s) => s.gone && s.home), brief((s) => ({ gone: s.gone, home: s.home })));
-  ok('P9 every word of it reads, and a row under the pointer has a ground of its own', each((s) => s.low.length === 0 && s.on !== s.off), brief((s) => ({ low: s.low.slice(0, 6), off: s.off, on: s.on })));
+  ok('P9 every word of it reads, and a row under the pointer has a ground of its own', each((s) => s.read >= 25 && s.low.length === 0 && s.on !== s.off), brief((s) => ({ read: s.read, low: s.low.slice(0, 6), off: s.off, on: s.on })));
   ok('P10 My Presets and Save as Preset under Search with no line round them; the "?" beside a name', each((s) => s.seen.own.every((o) => o && o[1] && o[2]) && s.seen.asks >= 1), brief((s) => ({ own: s.seen?.own, asks: s.seen?.asks })));
 });
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
