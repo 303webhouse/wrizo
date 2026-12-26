@@ -19,7 +19,8 @@ export function usePageTrashed(): PageTrashed | null {
 /** Where she goes from a Page that is in the Trash, and what the line will say; null for a Page that is not there at all (deleted for good, or never was). */
 export function afterTrash(id: string): PageTrashed | null {
   const gone = getJournalEntryIncludingDeleted(id);
-  if (!gone?.deletedAt) return null;
+  // a Page only: a Board thrown away from inside it goes where it went before (Fable's word is for the Page)
+  if (!gone?.deletedAt || gone.pageType === 'board') return null;
   const set = gone.projectId ? getProject(gone.projectId) : null;
   const own = !!set && !isAutoSet(set);
   const project = projectOfEntry(gone);
