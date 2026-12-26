@@ -240,8 +240,8 @@ export function smallFirst<T extends { text: string; note?: unknown }>(segs: rea
 /** Under about three lines of `line` characters: no drop cap where a writer cannot measure its own lines. */
 export const shortForCap = (text: string, line: number): boolean => text.length < line * 2.2;
 
-/** A drop cap where a reader's software can draw one, three lines deep; where it cannot, a large first letter the lines go round. A device that does neither shows her letter as it is. */
-export const DROP_CSS = 'p.wz-drop{text-indent:0}p.wz-drop::first-letter{float:left;font-size:4.2em;line-height:.85;margin:0 .08em 0 0}@supports (initial-letter:3) or (-webkit-initial-letter:3){p.wz-drop::first-letter{float:none;font-size:inherit;line-height:inherit;margin:0 .12em 0 0;-webkit-initial-letter:3;initial-letter:3}}';
+/** A drop cap where a reader's software can draw one, three lines deep (two for a paragraph of two); where it cannot, a large first letter the lines go round. A device that does neither shows her letter as it is. */
+export const DROP_CSS = 'p.wz-drop{text-indent:0}p.wz-drop::first-letter{float:left;font-size:4.2em;line-height:.85;margin:0 .08em 0 0}p.wz-drop[data-deep="2"]::first-letter{font-size:2.75em}@supports (initial-letter:3) or (-webkit-initial-letter:3){p.wz-drop::first-letter{float:none;font-size:inherit;line-height:inherit;margin:0 .12em 0 0;-webkit-initial-letter:3;initial-letter:3}p.wz-drop[data-deep="2"]::first-letter{font-size:inherit;-webkit-initial-letter:2;initial-letter:2}}';
 /** Her chapter opening in a web page or an e-book (`body`: one Section's paragraphs): on the first paragraph, where it is a plain one of hers, a drop cap or its first words in small capitals. */
 export function openingHtml(body: string, as: 'drop' | 'small'): string {
   const at = /^(?:\s*<p(?: [^>]*)?>(?:\s|<br\s*\/?>|&nbsp;)*<\/p>)*\s*/.exec(body)![0].length;
@@ -250,7 +250,9 @@ export function openingHtml(body: string, as: 'drop' | 'small'): string {
   const inner = first[2]!;
   // her words as they are read: tags and note numbers out, the few entities back to their characters
   const said = inner.replace(/<sup[\s\S]*?<\/sup>|<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/^\s+/, '');
-  if (as === 'drop' && (!capOf(said) || (inner.split(/<br\s*\/?>/).length < 3 && shortForCap(said, 80)))) return body;
+  // (a page cannot count its own lines: by her letters, three deep, or two for what fills only two, and none for a single line)
+  const rows = inner.split(/<br\s*\/?>/).length, deep = rows >= 3 || !shortForCap(said, 80) ? 3 : rows === 2 || said.length > 80 ? 2 : 0;
+  if (as === 'drop' && (!capOf(said) || !deep)) return body;
   const style = (first[1] ?? '').replace(/text-indent:[^;]*;?/g, '').replace(/;$/, '');
   let made = inner;
   if (as === 'small') {
@@ -265,7 +267,7 @@ export function openingHtml(body: string, as: 'drop' | 'small'): string {
       return `${space}<span style="font-variant:small-caps">${words}</span>${bit.startsWith('&') ? '' : bit.slice(space.length + words.length)}`;
     });
   }
-  return `${body.slice(0, at)}<p${as === 'drop' ? ' class="wz-drop"' : ''}${style ? ` style="${style}"` : ''}>${made}</p>${body.slice(at + first[0].length)}`;
+  return `${body.slice(0, at)}<p${as === 'drop' ? ` class="wz-drop"${deep === 2 ? ' data-deep="2"' : ''}` : ''}${style ? ` style="${style}"` : ''}>${made}</p>${body.slice(at + first[0].length)}`;
 }
 
 // HER PICKS WHERE WORDS GO AS MARKUP: the Web Page and the e-book (Fable, Dec 25, 10:16 pm; reorg/docFormat.ts). Only what she picked in the window: a Page's own face and size never go there.

@@ -12,7 +12,7 @@ import { isBook, type PageSetup, type Stock } from '../store/proseDoc';
 import { readCover, type Cover } from './bookCover';
 import { PaperIcon, PictureIcon } from './exportArt';
 import { AppSwitch } from '../components/settings/Seg';
-import { formatNow, hasNames, hasScenes, isFormatted, withFormat, type DocFormat, type Way } from './docFormat';
+import { formatNow, hasNames, hasScenes, isFormatted, oneWorkingName, verseAlone, withFormat, type DocFormat, type Way } from './docFormat';
 import type { SceneAs } from '../store/markRuns';
 import type { PubDoc } from './publishing';
 
@@ -127,6 +127,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   const scenes = hasScenes(doc, ids), markWord = (w: DeskTermId | '* * *' | '#') => (w === '* * *' || w === '#' ? w : t(w));
   // her Section names, where any is printed: what the file has until she picks, never under her words' size, 36 at most; a third down only where each begins a new page
   const named = at !== 'none' && hasNames(doc, ids), drops = !web && fresh;
+  const lined = !verseAlone(doc, ids), placed = !oneWorkingName(doc);   // (a row that would do nothing does not stand)
   const words = points ?? WORD_POINTS, most = Math.max(NAME_MOST, words);
   const nameShown = value.nameSize ?? (now.name === null ? null : Math.max(now.name, value.points ?? 0));
   const nameFrom = nameShown ?? Math.round(words * (way === 'epub' || doc.title === null ? 2 : 1.5));
@@ -178,9 +179,9 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
             onChange={(e) => setTyped(e.target.value)} onBlur={keepTyped} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); keepTyped(); } }} />
           <button type="button" className="wz-export-icon" data-format-size="up" aria-label={t('formatLarger')} title={t('formatLarger')} disabled={(points ?? WORD_POINTS) >= MOST} onClick={() => size((points ?? WORD_POINTS) + 1)}>+</button>
         </div>
-        {seg('formatAlign', 'align', [['left', 'formatLeft', align === 'left', () => pick({ align: 'left' })], ['justify', 'formatJustified', align === 'justify', () => pick({ align: 'justify' })]])}
-        {seg('formatParas', 'paras', [['space', 'formatSpace', !indent, () => pick({ paras: 'space' })], ['indent', 'formatIndent', indent, () => pick({ paras: 'indent' })]])}
-        {seg(project ? 'formatNamesProject' : 'formatNames', 'names', [['left', 'formatLeft', at === 'left', () => pick({ names: 'left' })], ['center', 'formatCenter', at === 'center', () => pick({ names: 'center' })], ['none', 'formatNone', at === 'none', () => pick({ names: 'none' })]])}
+        {lined && seg('formatAlign', 'align', [['left', 'formatLeft', align === 'left', () => pick({ align: 'left' })], ['justify', 'formatJustified', align === 'justify', () => pick({ align: 'justify' })]])}
+        {lined && seg('formatParas', 'paras', [['space', 'formatSpace', !indent, () => pick({ paras: 'space' })], ['indent', 'formatIndent', indent, () => pick({ paras: 'indent' })]])}
+        {placed && seg(project ? 'formatNamesProject' : 'formatNames', 'names', [['left', 'formatLeft', at === 'left', () => pick({ names: 'left' })], ['center', 'formatCenter', at === 'center', () => pick({ names: 'center' })], ['none', 'formatNone', at === 'none', () => pick({ names: 'none' })]])}
         {!web && (
           <div className="wz-page-setup-row" data-format-row="fresh">
             <AppSwitch name="formatFresh" label={t(project ? 'formatFreshProject' : 'formatFresh')} labelClass="wz-page-setup-label" on={fresh} onPick={(on) => pick({ fresh: on })} />
