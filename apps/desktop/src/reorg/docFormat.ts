@@ -4,7 +4,7 @@ import { getJournalEntry } from '../store/persistence';
 import type { DocPart } from '../store/pageMeasure';
 import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, paperOf, paperTwips } from '../store/pageGeometry';
 import { pdfCanSet } from '../store/pdfFaces';
-import { pageSetupOf, type PageSetup } from '../store/proseDoc';
+import { bookMargins, hersOf, isBook, pageSetupOf, type PageSetup } from '../store/proseDoc';
 import type { PubDoc, PubViewPart } from './publishing';
 import { paperGuide } from './publishingText';
 
@@ -41,7 +41,7 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
   const parts = doc.parts.map((p): PubViewPart => {
     const own = !!p.story || isScript(p.id), lines = !own && !verseOrSet(p) && !p.contents && !p.plain && !p.index;
     const out: PubViewPart = { ...p };
-    if (f.setup) out.page = { ...p.page, ...f.setup };
+    if (f.setup) out.page = { ...p.page, ...f.setup, ...(f.setup.margins ? { chosen: true as const } : {}) };   // (hers: a printed book keeps them)
     if (!own) { if (f.face) out.face = f.face; if (f.points) out.size = f.points; }
     // which of these are her picks: a Page's own size, say, goes to Word but not to the PDF (store/proseDoc.ts)
     const picked = { ...(f.face && !own ? { face: true as const } : {}), ...(f.points && !own ? { size: true as const } : {}), ...(f.setup?.lineSpacing !== undefined ? { lineSpacing: true as const } : {}), ...(f.fresh ? { ownPage: true as const } : {}) };
@@ -61,7 +61,7 @@ export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | un
   if (!isFormatted(f)) return [...parts];
   return parts.map((p): DocPart => {
     const own = isScript(p.id), out: DocPart = { ...p };
-    if (f.setup) out.setup = pageSetupOf({ ...p.setup, ...f.setup });
+    if (f.setup) out.setup = pageSetupOf({ ...p.setup, ...f.setup, ...(f.setup.margins ? { chosen: true as const } : {}) });
     if (!own) { if (f.face) out.face = f.face; if (f.points) out.points = f.points; }
     if (!own && !verseOrSet(p) && f.paras) { if (f.paras === 'indent') { out.indent = true; out.tight = true; } else { delete out.indent; out.tight = false; } }
     if (f.names === 'none') out.bare = true;
@@ -71,14 +71,18 @@ export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | un
 }
 
 /** Her picks written into the web page's and the e-book's own words, at the sheet's scale (12 points as 9 px, an inch as 54). */
-export const sheetHtml = (html: string): string => html.replace(/font-size:([\d.]+)pt/g, (_m, n: string) => `font-size:${(Number(n) * 0.75).toFixed(2)}px`).replace(/text-indent:\.5in/g, 'text-indent:27px');
+export const sheetHtml = (html: string, /** px to a point */ unit = 0.75): string => html.replace(/font-size:([\d.]+)pt/g, (_m, n: string) => `font-size:${(Number(n) * unit).toFixed(2)}px`).replace(/text-indent:\.5in/g, `text-indent:${36 * unit}px`);
 
 /** What the window's own sheet of the Word file wears of it (58-export-window.css). */
 export const sheetAs = (f: DocFormat): Record<string, string> => ({ ...(f.align ? { 'data-set-align': f.align } : {}), ...(f.paras ? { 'data-set-paras': f.paras } : {}), ...(f.names ? { 'data-set-names': f.names } : {}) });
 
-/** ... and what the Page's own settings give it: her margins, her spacing, her size, at the sheet's scale (a Letter page 612 points wide, 12 points as 9 px), and A4's shape where she picked A4. */
-export function sheetStyle(p: { page?: Partial<PageSetup>; size?: number }): { padding: string; lineHeight: number; fontSize: string; aspectRatio?: string } {
+/** ... and what the Page's own settings give it: her margins, her spacing, her size, at the sheet's scale (a Letter page 612 points wide, 12 points as 9 px), and A4's shape where she picked A4. A printed book's page is drawn point for point inside its own box (exportShell.tsx WordSpread): its right-hand page, the inside edge by `pages`. */
+export function sheetStyle(p: { page?: Partial<PageSetup>; size?: number }, pages = 0): { padding: string; lineHeight: number; fontSize: string; aspectRatio?: string } {
   const s = pageSetupOf(p.page), sheet = paperOf(s);
+  if (isBook(s.stock)) {
+    const hers = hersOf(s), m = bookMargins(hers ? WORD_MARGIN_TWIPS[hers] : null, pages);
+    return { padding: `${m.head / 20}px ${m.outside / 20}px ${m.foot / 20}px ${m.inside / 20}px`, lineHeight: s.lineSpacing, fontSize: `${p.size ?? WORD_POINTS}px` };
+  }
   return { ...(s.stock === 'a4' ? { aspectRatio: `${sheet.w} / ${sheet.h}` } : {}), padding: `${((WORD_MARGIN_TWIPS[s.margins] / paperTwips(s).w) * 100).toFixed(2)}%`, lineHeight: s.lineSpacing, fontSize: `${((p.size ?? WORD_POINTS) * 0.75).toFixed(2)}px` };
 }
 

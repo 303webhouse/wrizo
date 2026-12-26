@@ -38,10 +38,14 @@ try {
       if (!(await ev(`!!document.querySelector('${W}')`))) { await app.keyCombo('e', { shift: true }); await sleep(900); }
       await until(`!!document.querySelector('${W} [data-export-way="${way}"]')`, 'the window', 10000);
       await press(`${W} [data-export-way="${way}"] .wz-export-pick`, 800);
-      return until(`!!document.querySelector('${W} [data-format-row="paper"] [data-format-pick="a4"]') && !!document.querySelector('${W} [data-export-sheet="${way}"]')`, `the Paper row and the ${way} sheet`, 15000);
+      // SUPERSEDED (EXPORT, Dec 26; Fable, 12:14 am: "The Paper row becomes a list"): the sizes are read on the list's door and picked in the list. The old line is kept verbatim (//>) with its successor.
+      //> return until(`!!document.querySelector('${W} [data-format-row="paper"] [data-format-pick="a4"]') && !!document.querySelector('${W} [data-export-sheet="${way}"]')`, `the Paper row and the ${way} sheet`, 15000);
+      return until(`!!document.querySelector('${W} [data-format-paper]') && !!document.querySelector('${W} [data-export-sheet="${way}"]')`, `the Paper row and the ${way} sheet`, 15000);
     };
     const now = (way) => ev(`(() => { const row = document.querySelector('${W} [data-format-row="paper"]'), s = document.querySelector('${W} [data-export-sheet="${way}"]'), r = s?.getBoundingClientRect();
-      return { on: row?.querySelector('[aria-checked="true"]')?.getAttribute('data-format-pick') ?? null, ratio: r && r.width ? +(r.height / r.width).toFixed(3) : null, box: s?.getAttribute('viewBox') ?? null }; })()`);
+      // (the same: the door says what is picked)
+      //> return { on: row?.querySelector('[aria-checked="true"]')?.getAttribute('data-format-pick') ?? null, ratio: r && r.width ? +(r.height / r.width).toFixed(3) : null, box: s?.getAttribute('viewBox') ?? null }; })()`);
+      return { on: row?.querySelector('[data-format-paper]')?.getAttribute('data-stock') ?? null, ratio: r && r.width ? +(r.height / r.width).toFixed(3) : null, box: s?.getAttribute('viewBox') ?? null }; })()`);
     const shaped = (way, ratio) => until(`(() => { const r = document.querySelector('${W} [data-export-sheet="${way}"]')?.getBoundingClientRect(); return !!r && r.width > 0 && Math.abs(r.height / r.width - ${ratio}) < 0.012; })()`, `the ${way} sheet's shape`, 15000);
     const file = async () => {
       await ev(`(() => { window.__blobs = []; if (window.__spied) return null; window.__spied = 1; HTMLAnchorElement.prototype.click = function () {}; const real = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = real(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; return null; })()`);
@@ -56,7 +60,9 @@ try {
     const opened = await open('docx'); await sleep(1000);
     const p1 = await now('docx');
     ok('PL1 premise: the window\'s Word way opens with Paper on Letter, its sheet in Letter\'s shape', opened && p1.on === 'letter' && Math.abs(p1.ratio - LETTER) < 0.012, p1);
-    await press(`${W} [data-format-row="paper"] [data-format-pick="a4"]`, 600);
+    // (the same: A4 is picked in the list)
+    //> await press(`${W} [data-format-row="paper"] [data-format-pick="a4"]`, 600);
+    await press(`${W} [data-format-paper]`, 500); await press(`${W} [data-format-papers] [data-format-pick="a4"]`, 600);
     const tall = await shaped('docx', A4), p2 = await now('docx');
     ok('PL2 A4 pressed: the sheet takes A4\'s shape', tall && p2.on === 'a4', p2);
     await frame('paper-a4-word-2560');
@@ -94,7 +100,9 @@ try {
     const way = async (w) => { await press(`${W} [data-export-way="${w}"] .wz-export-pick`, 800); await until(`!!document.querySelector('${W} [data-export-sheet="${w}"]')`, `the ${w} sheet`, 15000); };
     await inProject(); await way('docx');
     const q1 = await now('docx');
-    await press(`${W} [data-format-row="paper"] [data-format-pick="a4"]`, 600);
+    // (the same: A4 is picked in the list)
+    //> await press(`${W} [data-format-row="paper"] [data-format-pick="a4"]`, 600);
+    await press(`${W} [data-format-paper]`, 500); await press(`${W} [data-format-papers] [data-format-pick="a4"]`, 600);
     const qTall = await shaped('docx', A4), qw = await file();
     await way('pdf'); await shaped('pdf', A4); await sleep(600);
     const q4 = await now('pdf'), qf = await file();
@@ -104,7 +112,9 @@ try {
     await ev("location.hash = '#/'; null"); await sleep(2000);
     await inProject(); await way('docx');
     const r1 = await now('docx');
-    await press(`${W} [data-format-row="paper"] [data-format-pick="a4"]`, 600);
+    // (the same: A4 is picked in the list)
+    //> await press(`${W} [data-format-row="paper"] [data-format-pick="a4"]`, 600);
+    await press(`${W} [data-format-paper]`, 500); await press(`${W} [data-format-papers] [data-format-pick="a4"]`, 600);
     const rTall = await shaped('docx', A4), rw = await file();
     ok('PL8 to the Desk and back, no reload: This Project again on Letter, and A4 works again', r1.on === 'letter' && Math.abs(r1.ratio - LETTER) < 0.012 && rTall && a4Word(rw), { r1, rw });
   });

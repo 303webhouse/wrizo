@@ -1,8 +1,8 @@
 // WHAT THE TWO EXPORT WINDOWS SHARE (a prose Page's, ExportWindow.tsx; a screenplay's, ExportScript.tsx): her focus and caret, Tab going round, It Makes at rest,
 // the head, a way's card, one laid PDF sheet, and "Rename the Page to This".
 import { ensureFaceLoaded } from '../store/fontRoster';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { useDeskLexicon } from '../store/deskLexicon';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { flushNow, getDrawer, getJournalEntry, getProject, saveProject } from '../store/persistence';
 import { partsOfDoc, renamePart } from './partsSeam';
 import { BackIcon, DownIcon, FileArt, type ArtKind } from './exportArt';
@@ -168,6 +168,53 @@ export function PdfSheet({ page, print }: { page: PdfPage; print?: boolean }) {
       {page.images?.map((im, i) => <image key={`i${i}`} x={im.x} y={box.h - im.y - im.h} width={im.w} height={im.h} href={jpegUrl(im.jpeg)} />)}
       {page.rules.map((r, i) => <line key={`r${i}`} x1={r.x1} x2={r.x2} y1={box.h - r.y} y2={box.h - r.y} />)}
     </svg>
+  );
+}
+
+// A PRINTED BOOK IN THE WINDOW'S PICTURE (Fable, Dec 26: "two pages side by side for these sizes"). The book as it opens: her cover alone, page 1 alone on the right, then two and two. A side with no page is null.
+export function bookViews(pages: readonly PdfPage[]): (PdfPage | null)[][] {
+  const front = pages[0]?.cover ? 1 : 0, run = pages.slice(front);
+  const out: (PdfPage | null)[][] = front ? [[pages[0]!]] : [];
+  if (run.length) out.push([null, run[0]!]);
+  for (let i = 1; i < run.length; i += 2) out.push([run[i]!, run[i + 1] ?? null]);
+  return out;
+}
+
+/** The pages a view shows, as the pager says them: "Cover", "Page 3 of 12", "Pages 4–5 of 12". Her cover is counted in none. */
+export function pagesSaid(t: (id: DeskTermId) => string, view: readonly (PdfPage | null)[], pages: readonly PdfPage[]): string {
+  if (view.some((p) => p?.cover)) return t('exportCover');
+  const front = pages[0]?.cover ? 1 : 0, at = view.flatMap((p) => (p ? [pages.indexOf(p) + 1 - front] : [])), m = String(pages.length - front);
+  return at.length > 1 ? t('exportPagesOf').replace('{n}', String(at[0])).replace('{o}', String(at[1])).replace('{m}', m) : t('exportPageOf').replace('{n}', String(at[0])).replace('{m}', m);
+}
+
+const shape = (box: { w: number; h: number }): CSSProperties => ({ aspectRatio: `${box.w} / ${box.h}` });
+/** The side of a spread with no page on it: the same paper, blank. */
+function BlankSheet({ box }: { box: { w: number; h: number } }) {
+  return <svg className="wz-export-sheet" data-export-blank="" viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true" style={shape(box)}><rect width={box.w} height={box.h} fill="#fbfbf8" /></svg>;
+}
+/** Two sheets side by side, as large as the picture's place lets them be (58-export-window.css). */
+function Spread({ box, children }: { box: { w: number; h: number }; children: ReactNode }) {
+  return <div className="wz-export-spread" data-export-spread="" style={{ '--wz-page': box.w / box.h } as CSSProperties}>{children}</div>;
+}
+
+/** One view of a printed book's PDF: her cover alone, or a spread. */
+export function BookPages({ sides }: { sides: readonly (PdfPage | null)[] }) {
+  if (sides.length === 1) return <PdfSheet page={sides[0]!} />;
+  const box = (sides[0] ?? sides[1])?.box ?? { w: 432, h: 648 };
+  return <Spread box={box}>{sides.map((p, i) => (p ? <PdfSheet key={i} page={p} /> : <BlankSheet key={i} box={box} />))}</Spread>;
+}
+
+/** A printed book's first page as the Word file sets it: a right-hand page beside a blank one, its words drawn point for point inside the page's own box, so they keep their size against the paper. */
+export function WordSpread({ box, html, style, ...attrs }: { box: { w: number; h: number }; html: string; style: CSSProperties } & Record<`data-${string}`, string | undefined>) {
+  return (
+    <Spread box={box}>
+      <BlankSheet box={box} />
+      <svg className="wz-export-sheet" viewBox={`0 0 ${box.w} ${box.h}`} style={shape(box)}>
+        <foreignObject width={box.w} height={box.h}>
+          <div className="wz-export-word wz-export-wordpage" data-export-sheet="docx" {...attrs} style={style} dangerouslySetInnerHTML={{ __html: html }} />
+        </foreignObject>
+      </svg>
+    </Spread>
   );
 }
 

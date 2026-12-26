@@ -2,6 +2,8 @@
 // (7.2pt) wide, runs of text placed at points, and the fonts embedded whole. Text is written as glyph numbers, and each font carries the
 // map back to characters (ToUnicode), so the words can be selected, searched and read aloud. Pure but for the one inflate in readWoff.
 
+import type { Stock } from './proseDoc';
+
 /** One run of text: `x`, `y` are its baseline start in points from the page's bottom left. `size` is its point size (12 when absent; a character is 0.6 of it wide); `fonts` are the fonts it may be drawn from,
  *  by their place in the list (a bold run names the bold faces), every font when absent. */
 export interface PdfRun { x: number; y: number; text: string; size?: number; fonts?: readonly number[]; /** the face the window draws it in, where it is one of hers */ family?: string }
@@ -142,8 +144,8 @@ export function missingGlyphs(fonts: PdfFont[], texts: string[]): string[] {
   return [...missing];
 }
 
-/** A PDF page's paper, in points (L123): US Letter, or A4 where the Export window says so. */
-export const sheetOf = (stock?: 'letter' | 'a4'): { w: number; h: number } => (stock === 'a4' ? { w: 595.28, h: 841.89 } : { w: 612, h: 792 });
+/** A PDF page's paper, in points (L123): US Letter, or A4 or a printed book's size where the Export window says so. */
+export const sheetOf = (stock?: Stock): { w: number; h: number } => (stock === 'a4' ? { w: 595.28, h: 841.89 } : stock === '5x8' ? { w: 360, h: 576 } : stock === '55x85' ? { w: 396, h: 612 } : stock === '6x9' ? { w: 432, h: 648 } : { w: 612, h: 792 });
 
 /** The file. Every character must be in one of the fonts (see missingGlyphs). */
 export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][] = [], images: PdfImage[][] = [], /** every page's paper, in points */ box: { w: number; h: number } = sheetOf()): Uint8Array<ArrayBuffer> {

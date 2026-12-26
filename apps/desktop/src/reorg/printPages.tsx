@@ -15,15 +15,21 @@ const faceRules = (family: string, files: readonly string[]): string => files.ma
   const face = i >> 1;
   return `@font-face{ font-family:'${family}'; font-weight:${face % 2 ? 700 : 400}; font-style:${face > 1 ? 'italic' : 'normal'}; src:url("${files[i ^ 1]}") format("woff") }`;
 }).join('\n');
-/** All the frame knows: the paper (US Letter, or A4 where the pages are A4: L123), black on white, and the faces. */
-export const printRules = (box?: { w: number; h: number }): string => `@page{ size:${box ? 'A4' : 'letter'}; margin:0 }
+/** The sheet the printer is told of: its name, and the width and height each page is drawn at, a hair short so no page spills onto a blank one. */
+function sheetOfPrint(box?: { w: number; h: number }): [string, string, string] {
+  if (!box) return ['letter', '8.5in', '10.99in'];
+  if (Math.round(box.w) === 595) return ['A4', '210mm', '296.9mm'];
+  return [`${box.w / 72}in ${box.h / 72}in`, `${box.w / 72}in`, `${(box.h / 72 - 0.01).toFixed(2)}in`];   // a printed book's size
+}
+/** All the frame knows: the paper (US Letter, A4 or a printed book's size: L123), black on white, and the faces. */
+export const printRules = (box?: { w: number; h: number }): string => { const [size, width, height] = sheetOfPrint(box); return `@page{ size:${size}; margin:0 }
 html, body{ margin:0; padding:0; background:#fff }
-svg{ display:block; width:${box ? '210mm' : '8.5in'}; height:${box ? '296.9mm' : '10.99in'}; break-after:page }
+svg{ display:block; width:${width}; height:${height}; break-after:page }
 svg:last-child{ break-after:auto }
 text{ font-family:'wz-print-courier', monospace; fill:#000; font-variant-ligatures:none }
 line{ stroke:#000; stroke-width:.7 }
 ${faceRules('wz-print-courier', COURIER_FILES)}
-${faceRules('Tinos', TINOS_FILES)}`;
+${faceRules('Tinos', TINOS_FILES)}`; };
 
 /** An empty frame off the screen, a sheet of paper wide. */
 function blankFrame(box?: { w: number; h: number }): HTMLIFrameElement {

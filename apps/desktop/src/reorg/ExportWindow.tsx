@@ -18,6 +18,8 @@ import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exp
 import { beforeExport } from './beforeExportRules';
 import { ExportSettings, type Panel } from './ExportSettings';
 import { dresses, formatted, formattedRun, isFormatted, sheetAs, sheetHtml, sheetStyle, type DocFormat } from './docFormat';
+import { isBook } from '../store/proseDoc';
+import { paperOf } from '../store/pageGeometry';
 import { countDoc } from './countDoc';
 import { downloadSubmission, submissionFacts, submissionParts, submissionPrint, submissionSheets } from './submissionOut';
 import { PrintWith } from './printPages';
@@ -29,7 +31,7 @@ import { fromWorld } from './exportWorld';
 import { toWorldSection } from './worldDoor';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { CoverSheet, ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, wearPicked, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
+import { BookPages, CoverSheet, ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, WordSpread, bookViews, pagesSaid, wearPicked, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { ExportDrawingNote } from './ExportDrawingNote';
@@ -191,6 +193,9 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   // nothing of hers is ticked that a manuscript can hold (her Title Page alone, say)
   const hollow = submitting && !none && submissionParts(doc, ids).length === 0;
   const shown = submitting ? sheets : way === 'pdf' ? pages : null;
+  // a printed book's size (Fable, Dec 26): its pages are shown as the book opens, two side by side
+  const asBook = !submitting && (way === 'pdf' || way === 'docx') && isBook(format.setup?.stock);
+  const views = asBook && shown?.length ? bookViews(shown) : null, view = views?.[Math.min(at, views.length - 1)], steps = views?.length ?? shown?.length ?? 0;
   const before = beforeExport(facts, off, attached.size, unattached);
   const words = chosen.reduce((n, p) => n + p.words, 0);
   const own = doc.name.trim();
@@ -351,8 +356,9 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
             <div className="wz-export-preview" data-export-preview="" data-submission={submitting ? '' : undefined} onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) e.preventDefault(); }}>
               {none || hollow ? <div className="wz-export-sheet wz-export-none" data-export-sheet="none"><p>{t('exportNothingPreview')}</p></div> : (
                 <>
-                  {shown?.[at] && <PdfSheet page={shown[at]} />}
-                  {!submitting && (way === 'docx' || way === 'html') && first && (
+                  {view ? <BookPages sides={view} /> : shown?.[at] && <PdfSheet page={shown[at]} />}
+                  {asBook && way === 'docx' && first && <WordSpread box={paperOf({ stock: format.setup?.stock })} data-export-marked={marked ? '' : undefined} {...sheetAs(format)} style={{ ...sheetStyle(first, laid), fontFamily: first.face ? `'${first.face}', serif` : "'Times New Roman', Times, serif" }} html={sheetHtml(marked || opens, 1)} />}
+                  {!submitting && !asBook && (way === 'docx' || way === 'html') && first && (
                     <div className="wz-export-sheet wz-export-word" data-export-sheet={way} data-export-marked={marked ? '' : undefined} {...(way === 'docx' ? sheetAs(format) : {})} style={{ ...(way === 'docx' ? sheetStyle(first) : {}), fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : first.face ? `'${first.face}', serif` : "'Times New Roman', Times, serif" }}
                       dangerouslySetInnerHTML={{ __html: sheetHtml(marked || opens) }} />
                   )}
@@ -372,8 +378,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
             {shown && !none && !hollow && (
               <div className="wz-export-pager" data-export-pager="">
                 <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt((n) => Math.max(0, n - 1))}>‹</button>
-                <span>{shown[at]?.cover ? t('exportCover') : fill(t('exportPageOf'), { n: at + 1 - front, m: shown.length - front })}</span>
-                <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(shown.length - 1, n + 1))}>›</button>
+                <span>{view ? pagesSaid(t, view, shown) : shown[at]?.cover ? t('exportCover') : fill(t('exportPageOf'), { n: at + 1 - front, m: shown.length - front })}</span>
+                <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(steps - 1, n + 1))}>›</button>
               </div>
             )}
             {asks && !submitting && !none && !before.blocked && <p className="wz-export-note" data-export-asks="">{t('exportIndexAsks')}</p>}

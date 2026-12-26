@@ -21,9 +21,26 @@ export interface PageSetup {
   footers: { on: boolean; text: string };
   /** what stands before the page number: MLA's surname (never stored; the walk below) */
   lead?: string;
-  /** the file's paper where the Export window says A4 (L123; never stored on a Page); absent: US Letter */
-  stock?: 'letter' | 'a4';
+  /** the file's paper where the Export window says another than US Letter (L123; never stored on a Page) */
+  stock?: Stock;
+  /** her margins were her own pick in this file's window (a printed book keeps hers then) */
+  chosen?: true;
+  /** a printed book's margins, in twips, by its count of pages (bookMargins; never stored) */
+  book?: BookMargins;
 }
+/** The papers a file can take (Fable, Dec 25 and 26): the last three are a printed book's, its pages facing each other. */
+export type Stock = 'letter' | 'a4' | '5x8' | '55x85' | '6x9';
+const STOCKS: readonly Stock[] = ['a4', '5x8', '55x85', '6x9'];
+export const isBook = (stock?: Stock): boolean => stock === '5x8' || stock === '55x85' || stock === '6x9';
+export interface BookMargins { inside: number; outside: number; head: number; foot: number }
+/** A PRINTED BOOK'S MARGINS (Fable, Dec 26), in twips: the inside edge by the count of pages as the printers ask it; .6 in outside, .75 in at the head and the foot.
+ *  `hers`: the margin she picked herself (null: she did not): it stands, and only the inside is widened to the rule. */
+export function bookMargins(hers: number | null, pages: number): BookMargins {
+  const rule = pages > 500 ? 1440 : pages > 300 ? 1260 : pages > 150 ? 1080 : 900;
+  return hers ? { inside: Math.max(hers, rule), outside: hers, head: hers, foot: hers } : { inside: rule, outside: 864, head: 1080, foot: 1080 };
+}
+/** Which of her margins are her own pick: Narrow or Wide, or any she picked in the window (Normal on a Page is what nobody picked). */
+export const hersOf = (s: PageSetup): PageSetup['margins'] | null => (s.chosen || s.margins !== 'normal' ? s.margins : null);
 export const PAGE_DEFAULT: PageSetup = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
 const PLACES = ['bottom-center', 'bottom-right', 'top-right'] as const;
 /** A Section's setup, whole and plain: what is off carries nothing (so two Sections that print alike compare equal), a header or footer text is one line, a spacing outside what a line can take is the default. */
@@ -33,7 +50,7 @@ export function pageSetupOf(p?: Partial<PageSetup> | null): PageSetup {
   const num = !!p?.pageNumbers?.on;
   const place = PLACES.find((x) => x === p?.pageNumbers?.placement) ?? 'bottom-center';
   const line = (x?: { on?: boolean; text?: string }) => (x?.on ? { on: true, text: String(x.text ?? '').replace(/\s+/g, ' ').trim() } : { on: false, text: '' });
-  return { margins, lineSpacing: ls, pageNumbers: { on: num, placement: num ? place : 'bottom-center' }, headers: line(p?.headers), footers: line(p?.footers), ...(p?.stock === 'a4' ? { stock: 'a4' as const } : {}) };
+  return { margins, lineSpacing: ls, pageNumbers: { on: num, placement: num ? place : 'bottom-center' }, headers: line(p?.headers), footers: line(p?.footers), ...(p?.stock && STOCKS.includes(p.stock) ? { stock: p.stock } : {}), ...(p?.chosen ? { chosen: true as const } : {}), ...(p?.book ? { book: p.book } : {}) };
 }
 export const sameSetup = (a: PageSetup, b: PageSetup): boolean => JSON.stringify(a) === JSON.stringify(b);
 

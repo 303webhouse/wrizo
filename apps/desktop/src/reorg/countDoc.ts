@@ -3,7 +3,8 @@
 import { framed, framesOf, holds } from '../components/usePageBreaks';
 import { pageAt, paginate, type PartPages, type RunPart } from '../store/pageBreaks';
 import { LetterPage, chainKey, docRun, dressFor, dressKey, dressOf, familyOf, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
-import { WORD_FACE } from '../store/pageGeometry';
+import { WORD_FACE, WORD_MARGIN_TWIPS } from '../store/pageGeometry';
+import { bookMargins, hersOf, isBook } from '../store/proseDoc';
 import { ensureFaceLoaded } from '../store/fontRoster';
 import { readFigures, type Figure } from '../store/figures';
 import { figureBlocks } from '../store/pageFigures';
@@ -17,18 +18,20 @@ const kept = new Map<string, Laid>();   // Sections as last laid, by chain, dres
 
 export interface DocCount { list: DocPart[]; texts: string[]; figures: Figure[][]; noted: (SectionNotes | null)[]; parts: RunPart[]; paged: { parts: PartPages[]; total: number } }
 
-/** Count the Sections `ids` of `entryId`'s Doc, in that order. Null: nothing to lay with (no editor up), a Section that is gone, or `stale` said stop. */
+/** Count the Sections `ids` of `entryId`'s Doc, in that order. Null: nothing to lay with (no editor up), a Section that is gone, or `stale` said stop.
+ *  A printed book (Fable, Dec 26): its inside edge goes by the count itself, so it is counted again while that asks for a wider one. */
 export async function countDoc(entryId: string, ids: readonly string[], stale: () => boolean = () => false, /** as she set the whole document in the Export window (reorg/docFormat.ts) */ shape: (parts: DocPart[]) => DocPart[] = (x) => x): Promise<DocCount | null> {
   const ed = document.querySelector<HTMLElement>('.forward-only-editor');
   const chain = ed && liveChain(ed);
   if (!chain || !ids.length) return null;
   const sections = docRun(entryId);
-  const list = shape(ids.map((id) => sections.parts.find((s) => s.id === id)).filter((s): s is DocPart => !!s));
-  if (list.length !== ids.length) return null;
+  const asSet = shape(ids.map((id) => sections.parts.find((s) => s.id === id)).filter((s): s is DocPart => !!s));
+  if (asSet.length !== ids.length) return null;
   const later = () => new Promise<void>((r) => { window.setTimeout(r, 0); });
   const key = chainKey(chain);
-  await Promise.all([...new Set([WORD_FACE, ...list.map((p) => p.face)])].map((f) => ensureFaceLoaded(f).then(() => document.fonts.load(`16px ${familyOf(f)}`)).catch(() => undefined)));
+  await Promise.all([...new Set([WORD_FACE, ...asSet.map((p) => p.face)])].map((f) => ensureFaceLoaded(f).then(() => document.fonts.load(`16px ${familyOf(f)}`)).catch(() => undefined)));
   if (stale()) return null;
+  const count = async (list: DocPart[]): Promise<DocCount | null> => {
   // a Contents lists what goes out after it, a line each
   const texts = list.map((p) => { const e = getJournalEntry(p.id); return e && buildsContents(e) ? contentsRows(p.id, list).map((r) => r.name).join('\n') : p.text; });
   const frames = framesOf(sections.title, list, texts);
@@ -60,6 +63,13 @@ export async function countDoc(entryId: string, ids: readonly string[], stale: (
   });
   const all = withEnds(list, parts, noted, texts);
   return { list, texts, figures, noted, parts, paged: paginate(all) };
+  };
+  if (!isBook(asSet[0]?.setup.stock)) return count(asSet);
+  for (let n = 1; ;) {
+    const got = await count(asSet.map((p) => { const h = hersOf(p.setup); return { ...p, setup: { ...p.setup, book: bookMargins(h ? WORD_MARGIN_TWIPS[h] : null, n) } }; }));
+    if (!got || bookMargins(null, got.paged.total).inside <= bookMargins(null, n).inside) return got;
+    n = got.paged.total;
+  }
 }
 
 /** The page each Section starts on, counting from the file's first page. */

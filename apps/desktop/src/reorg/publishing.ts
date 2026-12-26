@@ -29,7 +29,7 @@ import { planRows, titleOfText } from './backMenu/planOps';
 import { docOfPage, partOfRow } from './backMenu/planPart';
 import { liveBoxes } from '../store/boxTombstones';
 import { markdownToHtml, plainToHtml, inlineHtml } from './publishingHtml';
-import type { PageSetup } from '../store/proseDoc';
+import { isBook, type PageSetup } from '../store/proseDoc';
 import type { BxPart } from './beforeExportRules';
 import { readNotes, writeMarkers, noteStart, isNoteLine, markersIn } from './footnotes';
 import { castFigures, figureMarker, liftFigures, putFigures, stripMarkers, withFigureStyle, type FigureCounters, type FigureWords, type OutFigure } from '../store/figureOut';
@@ -439,6 +439,18 @@ export async function withArt(doc: PubDoc, ids: readonly string[] | null, attach
   for (const h of held) if (h.figures && h.webHeld !== undefined) h.html = putFigures(h.webHeld, h.figures, 'html', inlineHtml);
 }
 
+/** How long a printed book of these comes to, for its inside edge (Fable, Dec 26): the count's own pages, one made Doc at a time (reorg/countDoc.ts); where there is none to count with, her words at a page of a book. */
+async function bookLength(chosen: readonly PubViewPart[], shape?: (parts: DocPart[]) => DocPart[]): Promise<number> {
+  const docs: PubViewPart[][] = [];
+  for (const p of chosen) { if (p.opens || !docs.length) docs.push([p]); else docs[docs.length - 1]!.push(p); }
+  let pages = 0;
+  for (const d of docs) {
+    const c = await countDoc(d[0]!.id, d.map((p) => p.id), undefined, shape);
+    pages += c ? c.paged.total : Math.ceil(d.reduce((n, p) => n + p.words, 0) / 250);
+  }
+  return pages;
+}
+
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
 export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, /** her words as Track Changes kept them (reorg/changesOut.ts): the file then shows her changes */ was: PubDoc | null = null, /** how she set the whole document, for the count its Contents reads (reorg/docFormat.ts formattedRun) */ shape?: (parts: DocPart[]) => DocPart[]): Promise<boolean> {
   const own = wordsOwnIndex(doc, ids), out = own?.doc ?? doc;
@@ -450,7 +462,7 @@ export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, p
   // her Contents takes each Section's page from the one count (reorg/countDoc.ts); with none to count it names the Sections
   const chosen = chosenParts(out.parts, ids);
   const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id), undefined, shape) : null;
-  const bytes = proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before ? { parts: before, merge: trackedDoc } : null);
+  const bytes = proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before ? { parts: before, merge: trackedDoc } : null, (chosen as PubViewPart[]).some((p) => isBook(p.page?.stock)) ? await bookLength(chosen as PubViewPart[], shape) : 0);
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
 }
 

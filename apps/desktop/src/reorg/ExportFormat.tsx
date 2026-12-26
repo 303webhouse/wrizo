@@ -1,20 +1,22 @@
 // THE WHOLE DOCUMENT, SET AS SHE WANTS IT (Nick, Dec 25, 10:12 pm). One group in the Export window, in this Page's and in This Project's: the font and its size, both edges or one, first lines, the Sections' names, a new page for each. It
-// is laid over the whole file (reorg/docFormat.ts) and nothing of it is written to a Page or kept. A row shows what the document has until she picks; one press puts all of it back. The paper (Letter or A4) is one of them, in Word and the PDF.
+// is laid over the whole file (reorg/docFormat.ts) and nothing of it is written to a Page or kept. A row shows what the document has until she picks; one press puts all of it back. The paper is one of them, in Word and the PDF:
+// a list, Letter, A4 and a printed book's three sizes (Fable, Dec 26).
 // An e-book's cover and its author (Fable, Dec 26; reorg/bookCover.ts) stand first in the group: the book's own, not its setting, so the press that puts the setting back leaves them.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { ROSTER, deviceFace, ensureFaceLoaded, faceStack, storedFaceFor } from '../store/fontRoster';
 import { useInstalledFonts } from '../store/installedFonts';
-import { WORD_FACE, WORD_POINTS } from '../store/pageGeometry';
+import { WORD_FACE, WORD_POINTS, paperOf } from '../store/pageGeometry';
 import { pdfCanSet } from '../store/pdfFaces';
-import type { PageSetup } from '../store/proseDoc';
+import { isBook, type PageSetup, type Stock } from '../store/proseDoc';
 import { readCover, type Cover } from './bookCover';
-import { PictureIcon } from './exportArt';
+import { PaperIcon, PictureIcon } from './exportArt';
 import { AppSwitch } from '../components/settings/Seg';
 import { formatNow, isFormatted, withFormat, type DocFormat, type Way } from './docFormat';
 import type { PubDoc } from './publishing';
 
 const LEAST = 6, MOST = 72;
+const PAPERS: readonly (readonly [Stock, DeskTermId])[] = [['letter', 'formatLetter'], ['a4', 'formatA4'], ['5x8', 'formatPaper5x8'], ['55x85', 'formatPaper55x85'], ['6x9', 'formatPaper6x9']];
 const stackOf = (name: string): string | undefined => { const f = ROSTER.find((x) => x.name === name); return faceStack(f ? storedFaceFor(f) : deviceFace(name)); };
 
 export function ExportFormat({ doc, ids, value, onChange, way, project = false, cover, author }: {
@@ -35,6 +37,8 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   const [unread, setUnread] = useState(false);   // the last picture she chose could not be read
   const chooser = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null), door = useRef<HTMLButtonElement>(null);
+  const [papers, setPapers] = useState(false);
+  const paperList = useRef<HTMLDivElement>(null), paperDoor = useRef<HTMLButtonElement>(null);
   const installed = useInstalledFonts();
   const web = way === 'html' || way === 'epub', pdf = way === 'pdf';
   const now = formatNow(doc, ids, way), lacks = value.face ? ((pdf || web) && !pdfCanSet(value.face) ? value.face : undefined) : now.lacks;
@@ -48,12 +52,21 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
     const at = list.current?.querySelector<HTMLElement>('[aria-selected="true"]') ?? list.current?.querySelector<HTMLElement>('button');
     at?.scrollIntoView({ block: 'nearest' }); at?.focus({ preventScroll: true });
   }, [faces]);
+  // the paper's list comes into view in its own column alone (nothing round the window moves), hers in focus
+  useEffect(() => {
+    if (!papers) return;
+    const el = paperList.current, col = el?.closest<HTMLElement>('.wz-export-how');
+    el?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
+    if (el && col) col.scrollTop += Math.max(0, el.getBoundingClientRect().bottom - col.getBoundingClientRect().bottom);
+  }, [papers]);
   const shut = () => { setFaces(false); door.current?.focus({ preventScroll: true }); };
-  const onList = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); return; }
+  const shutPapers = () => { setPapers(false); paperDoor.current?.focus({ preventScroll: true }); };
+  /** A list's own keys: Escape shuts it alone, and the arrows walk it. */
+  const inList = (close: () => void) => (e: KeyboardEvent) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault(); e.stopPropagation();
-    const rows = [...(list.current?.querySelectorAll<HTMLElement>('button') ?? [])], at = rows.indexOf(document.activeElement as HTMLElement);
+    const rows = [...e.currentTarget.querySelectorAll<HTMLElement>('button')], at = rows.indexOf(document.activeElement as HTMLElement);
     rows[Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]?.focus();
   };
   const size = (n: number) => pick({ points: Math.max(LEAST, Math.min(MOST, Math.round(n * 2) / 2)) });
@@ -69,6 +82,9 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   const align = value.align ?? (way === 'epub' ? null : 'left'), indent = value.paras ? value.paras === 'indent' : now.indent, at = value.names ?? 'left', fresh = value.fresh ?? now.fresh;
   const paper: PageSetup = { ...now.setup, ...value.setup };
   const lay = (patch: Partial<PageSetup>) => pick({ setup: { ...value.setup, ...patch } });
+  const stock: Stock = paper.stock ?? 'letter', printed = isBook(stock);
+  const sheet = (s: Stock) => <PaperIcon {...paperOf({ stock: s })} />;
+  const paperName = (s: Stock) => t(PAPERS.find(([id]) => id === s)![1]);
 
   return (
     <div className="wz-export-setup" data-export-format="">
@@ -98,7 +114,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
           </button>
         </div>
         {faces && (
-          <div ref={list} className="wz-export-faces" role="listbox" aria-label={t('exportSubFont')} data-format-faces="" onKeyDown={onList}>
+          <div ref={list} className="wz-export-faces" role="listbox" aria-label={t('exportSubFont')} data-format-faces="" onKeyDown={inList(shut)}>
             {names.map((n) => (
               <button key={n} type="button" role="option" aria-selected={face === n} data-format-pick={n} style={{ fontFamily: stackOf(n) }} onClick={() => { void ensureFaceLoaded(n); pick({ face: n }); shut(); }}>{n}</button>
             ))}
@@ -120,10 +136,26 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
             <AppSwitch name="formatFresh" label={t(project ? 'formatFreshProject' : 'formatFresh')} labelClass="wz-page-setup-label" on={fresh} onPick={(on) => pick({ fresh: on })} />
           </div>
         )}
-        {!web && seg('formatPaper', 'paper', [['letter', 'formatLetter', paper.stock !== 'a4', () => lay({ stock: 'letter' })], ['a4', 'formatA4', paper.stock === 'a4', () => lay({ stock: 'a4' })]])}
+        {!web && (
+          <div className="wz-page-setup-row" data-format-row="paper">
+            <span className="wz-page-setup-label">{t('formatPaper')}</span>
+            <button ref={paperDoor} type="button" className="wz-export-btn wz-export-face wz-export-paper" data-format-paper="" data-stock={stock} aria-haspopup="listbox" aria-expanded={papers} onClick={() => setPapers((v) => !v)}>
+              {sheet(stock)}<span>{paperName(stock)}</span><i aria-hidden="true">▾</i>
+            </button>
+            {printed && <span className="wz-export-note" data-format-printed="">{t('exportForPrint')}</span>}
+          </div>
+        )}
+        {!web && papers && (
+          <div ref={paperList} className="wz-export-faces wz-export-papers" role="listbox" aria-label={t('formatPaper')} data-format-papers="" onKeyDown={inList(shutPapers)}>
+            {PAPERS.map(([s]) => (
+              <button key={s} type="button" role="option" aria-selected={stock === s} data-format-pick={s} onClick={() => { lay({ stock: s }); shutPapers(); }}>{sheet(s)}{paperName(s)}</button>
+            ))}
+          </div>
+        )}
         {project && !web && (
           <>
-            {seg('pageSetupMargins', 'margins', (['normal', 'narrow', 'wide'] as const).map((m) => [m, m === 'normal' ? 'pageSetupMarginsNormal' : m === 'narrow' ? 'pageSetupMarginsNarrow' : 'pageSetupMarginsWide', paper.margins === m, () => lay({ margins: m })] as const))}
+            {/* (a printed book has margins of its own until she picks: none of the three is lit) */}
+            {seg('pageSetupMargins', 'margins', (['normal', 'narrow', 'wide'] as const).map((m) => [m, m === 'normal' ? 'pageSetupMarginsNormal' : m === 'narrow' ? 'pageSetupMarginsNarrow' : 'pageSetupMarginsWide', paper.margins === m && (!printed || !!value.setup?.margins || m !== 'normal'), () => lay({ margins: m })] as const))}
             <div className="wz-page-setup-row" data-format-row="lines">
               <label className="wz-page-setup-label" htmlFor="wz-export-lines">{t('pageSetupLineSpacing')}</label>
               <input id="wz-export-lines" className="wz-page-setup-range" type="range" min="1" max="2.2" step="0.1" value={paper.lineSpacing} onChange={(e) => lay({ lineSpacing: Number(e.target.value) })} />

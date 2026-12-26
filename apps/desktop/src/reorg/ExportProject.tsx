@@ -10,7 +10,9 @@ import ExportProjectScripts from './ExportProjectScripts';
 import { fileNameBase } from './exportMemory';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { CoverSheet, ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, wearPicked, useRestPlate } from './exportShell';
+import { BookPages, CoverSheet, ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, WordSpread, bookViews, pagesSaid, wearPicked, useRestPlate } from './exportShell';
+import { isBook } from '../store/proseDoc';
+import { paperOf } from '../store/pageGeometry';
 import { authorOf, type BookPicks, type Cover } from './bookCover';
 import { jpegUrl } from '../store/figureOut';
 import { PrintWith } from './printPages';
@@ -101,6 +103,10 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
   const choose = (w: ProseKind) => { unrest(); setWay(w); setSaid(null); setAt(0); };
   const author = bookPicks.said ?? authorOf(read.doc.parts.filter((p) => ids.includes(p.id)), bookPicks.submitted);
   const coverShows = way === 'epub' && !!bookPicks.cover && !none;
+  // a printed book's size (Fable, Dec 26): its pages are shown as the book opens, two side by side
+  const asBook = (way === 'pdf' || way === 'docx') && isBook(format.setup?.stock);
+  const views = asBook && way === 'pdf' && pages?.length ? bookViews(pages) : null, view = views?.[Math.min(at, views.length - 1)], steps = views?.length ?? pages?.length ?? 0;
+  const firstWords = doc.parts.find((p) => p.words > 0) ?? {};
   const run = async (w: ProseKind) => {
     if (none) return;
     const named = fileNameBase(typed, own, own), out = setFor(w)!;
@@ -179,8 +185,9 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
           <div className="wz-export-preview" data-export-preview="" onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) e.preventDefault(); }}>
             {none ? <div className="wz-export-sheet wz-export-none" data-export-sheet="none"><p>{t('exportNothingPreview')}</p></div> : (
               <>
-                {way === 'pdf' && pages?.[at] && <PdfSheet page={pages[at]} />}
-                {(way === 'docx' || way === 'html') && <div className="wz-export-sheet wz-export-word" data-export-sheet={way} {...(way === 'docx' ? sheetAs(format) : {})} style={{ ...(way === 'docx' ? sheetStyle(doc.parts.find((p) => p.words > 0) ?? {}) : {}), fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : format.face ? `'${format.face}', serif` : "'Times New Roman', Tinos, serif" }} dangerouslySetInnerHTML={{ __html: sheetHtml(opens) }} />}
+                {view ? <BookPages sides={view} /> : way === 'pdf' && pages?.[at] && <PdfSheet page={pages[at]} />}
+                {asBook && way === 'docx' && <WordSpread box={paperOf({ stock: format.setup?.stock })} {...sheetAs(format)} style={{ ...sheetStyle(firstWords, Math.ceil(words / 250)), fontFamily: format.face ? `'${format.face}', serif` : "'Times New Roman', Tinos, serif" }} html={sheetHtml(opens, 1)} />}
+                {!asBook && (way === 'docx' || way === 'html') && <div className="wz-export-sheet wz-export-word" data-export-sheet={way} {...(way === 'docx' ? sheetAs(format) : {})} style={{ ...(way === 'docx' ? sheetStyle(firstWords) : {}), fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : format.face ? `'${format.face}', serif` : "'Times New Roman', Tinos, serif" }} dangerouslySetInnerHTML={{ __html: sheetHtml(opens) }} />}
                 {coverShows && at === 0 && <CoverSheet url={coverUrl} />}
                 {way === 'epub' && !(coverShows && at === 0) && <div className="wz-export-sheet wz-export-word wz-export-book" data-export-sheet="epub" dangerouslySetInnerHTML={{ __html: sheetHtml(book) }} />}
                 {(way === 'md' || way === 'txt') && <pre className="wz-export-sheet wz-export-word wz-export-plain" data-export-sheet={way}>{opens}</pre>}
@@ -197,8 +204,8 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
           {way === 'pdf' && pages && !none && (
             <div className="wz-export-pager" data-export-pager="">
               <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt((n) => Math.max(0, n - 1))}>‹</button>
-              <span>{pages[at]?.cover ? t('exportCover') : fill(t('exportPageOf'), { n: at + 1 - (pages[0]?.cover ? 1 : 0), m: pages.length - (pages[0]?.cover ? 1 : 0) })}</span>
-              <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(pages.length - 1, n + 1))}>›</button>
+              <span>{view ? pagesSaid(t, view, pages) : pages[at]?.cover ? t('exportCover') : fill(t('exportPageOf'), { n: at + 1 - (pages[0]?.cover ? 1 : 0), m: pages.length - (pages[0]?.cover ? 1 : 0) })}</span>
+              <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(steps - 1, n + 1))}>›</button>
             </div>
           )}
           {!none && <ExportDrawingNote ids={ids} />}

@@ -3806,6 +3806,12 @@ export const CANONICAL_CHROME = {
   formatPaper: 'Paper',
   formatLetter: 'Letter',
   formatA4: 'A4',
+  // a printed book's three sizes, in inches, and its line (Fable, Dec 26)
+  formatPaper5x8: '5 × 8',
+  formatPaper55x85: '5.5 × 8.5',
+  formatPaper6x9: '6 × 9',
+  exportForPrint: 'For a printed book.',
+  exportPagesOf: 'Pages {n}–{o} of {m}',
   // an e-book's cover and its author (L123, Fable, Dec 26)
   exportCover: 'Cover',
   exportCoverChoose: 'Choose a Picture',
