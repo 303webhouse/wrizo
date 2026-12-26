@@ -37,9 +37,9 @@ interface Block { kind: 'p' | 'h' | 'li' | 'ol' | 'scene'; key: string; quote: b
 const GLYPH_MARKER: Readonly<Record<string, string>> = { 'bullet-dash': '"\u2013 "', 'bullet-arrow': '"\u2192 "', 'bullet-tick': '"\u2713 "' };
 
 /** The page's text as web markup, block by block. Empty text: an empty string. `scenes` (the files that go out): a break between scenes is a centred paragraph of its own, marked for her pick (publishingText.ts webScenes). */
-export function markdownToHtml(text: string, how: { scenes?: boolean } = {}): string {
+export function markdownToHtml(text: string, how: { scenes?: boolean; /** a poem: the lines of a stanza stand together however each is set, and her white space is kept */ verse?: boolean } = {}): string {
   const blocks: Block[] = [];
-  let gap = true;   // a blank line (or the start) ends the paragraph before it
+  let gap = true, white = 0;   // a blank line (or the start) ends the paragraph before it
   const all = text.split('\n');
   const counted = text.includes('#') ? listNumbers(all) : [];   // N-2: the page's own count, once, so the web page and the screen read the same number
   for (let at = 0; at < all.length; at++) {
@@ -47,7 +47,7 @@ export function markdownToHtml(text: string, how: { scenes?: boolean } = {}): st
     if (how.scenes && isBreakLine(line)) { blocks.push({ kind: 'scene', key: 'scene', quote: false, style: '', level: 0, html: escH(breakMark(line)), marker: '' }); gap = true; continue; }
     const lead = readLead(line, { lists: true });
     const rest = line.slice(lead.length).replace(/\r$/, '');
-    if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
+    if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; white += 1; continue; }
     const mine = counted[at] ?? null;
     let tabs = 0, block = 0, align = '', quote = false, level = 0, marker = '';
     let kind: Block['kind'] = 'p';
@@ -71,8 +71,12 @@ export function markdownToHtml(text: string, how: { scenes?: boolean } = {}): st
     const html = inlineHtml(rest);
     // consecutive lines of one kind and one look are one paragraph (their lines joined by a break), one list, or one quote; a heading is always alone
     if (!gap && prev && prev.key === key && kind === 'p') prev.html += `<br>\n${html}`;
-    else blocks.push({ kind, key, quote, style, level, html, marker, ...(kind === 'ol' && mine ? { label: mine.label, depth: mine.level } : {}) });
-    gap = false;
+    else {
+      const near = !!how.verse && !gap && kind === 'p' && prev?.kind === 'p' && !quote && !prev.quote, room = how.verse && gap && white > 1 && prev ? `margin-top:${1 + (white - 1) * 1.5}em` : '';
+      if (near) prev!.style = [prev!.style, 'margin-bottom:0'].filter(Boolean).join(';');
+      blocks.push({ kind, key, quote, style: [style, near ? 'margin-top:0' : room].filter(Boolean).join(';'), level, html, marker, ...(kind === 'ol' && mine ? { label: mine.label, depth: mine.level } : {}) });
+    }
+    gap = false; white = 0;
   }
   const out: string[] = [];
   // (a dash, arrow or tick bullet's mark is a quoted CSS string: the quotes are written as the attribute holds them, or the style ends at the first one)

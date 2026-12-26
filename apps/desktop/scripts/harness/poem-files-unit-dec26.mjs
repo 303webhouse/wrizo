@@ -1,0 +1,55 @@
+// A POEM IN HER FILES (NOMAD; Fable, Dec 26, 10:34 am: a poet's evening, "the line breaks that must hold"). BROWSERLESS. A line set in is a paragraph of its own in a file, and each stood a blank line from the next: one stanza went out as five.
+//   F1  Word: the lines of a stepped stanza stand together, and only its last leaves room under it
+//   F2  the PDF: they stand one line apart, and the next stanza further
+//   F3  her white space: three blank lines between two poems are three in Word, in the PDF and in the count, not one
+//   F4  the web page: the same stanza has no room inside it, and the white space is kept
+//   F5  a Contents lists a poem with no name by its first line, in the list and in the files; a story's Section with no name is left out, as before
+//   F6  the Word file comes back with her lines and her steps as they were
+//   F7  control: running prose is laid as it was
+// Run: node scripts/harness/poem-files-unit-dec26.mjs   (from apps/desktop)
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const DESKTOP = join(here, '..', '..');
+const SRC = join(DESKTOP, 'src');
+const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
+const load = async (entry, mutate) => {
+  const plugins = mutate ? [{ name: 'mutant', setup(b) { b.onLoad({ filter: mutate.file }, (a) => { const t = readFileSync(a.path, 'utf8'); if (!t.includes(mutate.find)) throw new Error('mutant text not found: ' + mutate.find); return { contents: t.replace(mutate.find, mutate.to), loader: 'ts' }; }); } }] : [];
+  const r = await build({ stdin: { contents: entry, resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', loader: { '.css': 'empty', '.woff': 'empty', '.woff2': 'empty' }, plugins });
+  return import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'));
+};
+const J = JSON.stringify, EXPECTED = 8;
+let failed = 0, total = 0;
+const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail === undefined || pass ? '' : '  ' + J(detail).slice(0, 900)}`); };
+const STAIRS = 'down\n\tand down\n\t\tand down\nto the wet door\n\t(it was never locked)', AFTER = 'You rang it for the living;\nthe living went to bed.', MD = `${STAIRS}\n\n${AFTER}\n\n\n\nTide`;
+const part = (md, poem) => ({ id: 'a', name: '', level: 0, md, src: md, txt: md, html: '', ...(poem ? { poem: true } : {}) });
+const xmlOf = (bytes) => { const s = Buffer.from(bytes).toString('utf8'), a = s.indexOf('<w:document '); return s.slice(a, s.indexOf('</w:document>', a)); };
+const paras = (xml) => (xml.match(/<w:p>(?:(?!<\/w:p>).)*<\/w:p>/gs) || []).map((p) => ({ words: (p.match(/<w:t[^>]*>[^<]*/g) || []).map((t) => t.replace(/<[^>]*>/, '')).join('/'), after: /w:after="(\d+)"/.exec(p)?.[1] ?? null }));
+try {
+  const V = await load("export { proseDocx } from './store/proseDocx'; export { prosePdf } from './store/prosePdf'; export { readWoff } from './store/pdfWriter'; export { paragraphUnits } from './store/pageBreaks'; export { markdownToHtml } from './reorg/publishingHtml'; export { publicationText } from './reorg/publishingText';");
+  const fonts = []; for (const style of ['400-normal', '700-normal', '400-italic', '700-italic']) for (const set of ['latin', 'latin-ext']) fonts.push(await V.readWoff(new Uint8Array(readFileSync(join(DESKTOP, 'node_modules/@fontsource/courier-prime/files', `courier-prime-${set}-${style}.woff`)))));
+  const word = paras(xmlOf(V.proseDocx(null, [part(MD, true)], null))), at = (w) => word.find((p) => p.words.startsWith(w));
+  const five = word.slice(0, 5); ok('F1 Word: the four lines before the last leave no room, and the last leaves a paragraph\'s', five.length === 5 && five.slice(0, 4).every((p) => p.after === '0') && five[4].after === null && /never locked/.test(five[4].words), five);
+  const runs = V.prosePdf(null, [part(MD, true)], null, fonts).pages.flatMap((p) => p.runs), y = (w) => runs.find((r) => r.text.includes(w))?.y ?? NaN, steps = ['down', 'to the wet', '(it was', 'You rang', 'the living went', 'Tide'].map(y), ys = [...new Set(runs.map((r) => r.y))], gaps = ys.slice(1).map((v, i) => Math.round((ys[i] - v) * 100) / 100), pitch = gaps[0];
+  ok('F2 the PDF: the five lines one line apart, then the room of a stanza', gaps.length === 7 && gaps.slice(0, 4).every((g) => g === pitch) && gaps[4] > pitch && gaps[5] === pitch, { gaps, steps });
+  const room = gaps[4] - pitch, units = V.paragraphUnits(MD.split('\n'), MD.split('\n').map((_, i) => ({ h: 10, n: 1, starts: [0], base: i * 100 })), 6, false, true), pt = +(at('You rang')?.after ?? 0) / 20;
+  ok('F3 three blank lines between two poems are kept in the PDF, in Word and in the count', Math.abs(gaps[6] - (pitch * 3 + room)) < 0.05 && pt > 12 + 2 * 12 && units.length === 3 && units[1].before === 6 && units[2].before === 26, { last: gaps[6], want: pitch * 3 + room, pt, units: units.map((u) => [u.n, u.before ?? 0]) });
+  const web = V.markdownToHtml(MD, { verse: true }), ps = web.match(/<p[^>]*>/g) ?? [];
+  ok('F4 the web page: no room inside the stanza, her white space kept, and her words the same', ps.length === 7 && ps.slice(0, 4).every((p) => /margin-bottom:0/.test(p)) && ps.slice(1, 5).every((p) => /margin-top:0/.test(p)) && !/margin-bottom/.test(ps[4]) && /margin-top:4em/.test(ps[6]) && web.replace(/<br>|<\/p>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() === MD.replace(/\s+/g, ' ').trim(), web);
+  globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
+  const B = await load("export { contentsRows } from './store/builtSources';");
+  const secs = (poem) => [{ id: 't', name: 'Table of Contents', level: 0 }, { id: 'a', name: 'Low Water', level: 0, poem, text: 'At low water' }, { id: 'b', name: '', level: 0, poem, text: '\n\n## **Salt**\n\nSalt is what they called it then,' }, { id: 'c', name: '', level: 0, poem, text: '  ' }, { id: 'd', name: 'Notes', level: 0, poem, text: '' }], list = (poem) => B.contentsRows('t', secs(poem)).map((r) => r.name);
+  ok('F5 a poem with no name is listed by its first line; an empty one is not; a story\'s Section with no name is left out', J(list(true)) === J(['Low Water', 'Salt', 'Notes']) && J(list(false)) === J(['Low Water', 'Notes']), [list(true), list(false)]);
+  const doc = (poem) => secs(poem).map((s) => ({ id: s.id, name: s.name, level: 0, md: s.text ?? '', src: s.text ?? '', txt: s.text ?? '', html: '<p>x</p>', ...(s.id === 't' ? { contents: true } : poem ? { poem: true } : {}) })), text = (poem) => V.publicationText(null, doc(poem), 'md', null).content;
+  ok('F5b and so in the files', /- Low Water\n- Salt\n- Notes/.test(text(true)) && /- Low Water\n- Notes/.test(text(false)), [text(true).slice(0, 200), text(false).slice(0, 200)]);
+  const { parseXml } = await import('../mini-xml.mjs'), I = await load("export { readDocx } from './store/importFile/docx'; export { planImport } from './store/importFile/plan';");
+  const back = I.planImport(await I.readDocx(V.proseDocx(null, [part(MD, true)], null), { parse: parseXml }), 'Stairs.docx').sections.map((x) => x.text ?? '').join('\n\n').trim();
+  ok('F6 the Word file comes back with the stanza\'s lines together, each step as it was', back.startsWith(STAIRS), back.slice(0, 200));
+  const prose = paras(xmlOf(V.proseDocx(null, [part(MD, false)], null)));
+  ok('F7 control: the same lines in prose are laid as they were', prose.length === 7 && prose.every((p) => p.after === null), prose);
+} catch (e) { ok('the modules load and run', false, String(e?.stack || e).slice(0, 700)); }
+console.log(`POEM-FILES-UNIT-DEC26 VERIFY: ${failed || total !== EXPECTED + 1 ? 'FAIL' : 'PASS'} - ${total - failed} of ${total}, ${EXPECTED + 1} expected`);
+process.exit(failed || total !== EXPECTED + 1 ? 1 : 0);

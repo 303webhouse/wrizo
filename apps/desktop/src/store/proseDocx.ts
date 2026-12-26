@@ -105,6 +105,7 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   if (b.tabStop) p.push(`<w:tabs><w:tab w:val="right" w:pos="${b.tabStop}"/></w:tabs>`);
   // a manuscript's block brings Word's own spacing element (store/submissionFiles.ts)
   if (b.spacing) p.push(b.spacing);
+  else if (b.more) p.push(`<w:spacing w:after="${b.more}"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);   // (a poem's white space, in twips by now: `written` below)
   else if (b.single) p.push(`<w:spacing${b.blank ? ' w:before="276"' : ''} w:after="0" w:line="240" w:lineRule="auto"/>`);
   else if (b.toc && !b.toc.last) p.push(`<w:spacing w:after="0"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
   else if (b.before) p.push(`<w:spacing w:before="${b.before}"${b.close && !b.ends ? ' w:after="0"' : ''}${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
@@ -421,7 +422,8 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     // what stands after a table, or after the note or caption under one, keeps the room a paragraph leaves (Fable, Dec 26, 4:08 am); none where paragraphs stand close, or at the head of a page
     const prev = doc.blocks[i - 1]?.figure;
     const apart = !!prev && !prev.sheet && !(prev.art && !prev.below.length) && !b.close && !b.fresh && !b.third && !b.before && !chapter(i);
-    const laid = apart && !b.figure && !b.opening ? { ...set, before: 240 } : set;
+    const spaced = apart && !b.figure && !b.opening ? { ...set, before: 240 } : set;
+    const laid = b.more ? { ...spaced, more: Math.round((doc.paper ? 0 : 240) + b.more * wordSingle(doc.face) * (doc.size ?? doc.normal ?? WORD_POINTS) * s.lineSpacing * 20) } : spaced;   // her blank lines, each as tall as a line of hers
     if (!b.figure) {
       const open = laid.opening ? openedIn(laid, line, room, doc.face, doc.size ?? doc.normal) : null;
       const xml = para(open?.rest ?? laid, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet);

@@ -352,6 +352,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     const one = (measured ? 13.8 : 12) * (k === 1 ? 1 : k);   // a single line, at her size
     const lead = blocks[i].lead, step = blocks[i].step ?? (blocks[i].single ? one : sized ? geo.pitch : Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25));
     if (before && !(before.tight && !before.ends && (s.tight || s.cont) && !blocks[i - 1].toc?.last) && y < geo.top) y -= blocks[i - 1]?.open ? GAP : how.gap;
+    if (before && blocks[i - 1]?.more && y < geo.top) y -= blocks[i - 1]!.more! * geo.pitch;   // a poem's white space (lost at a page's top, as every room is)
     if (blocks[i].drop) y -= blocks[i].drop!;
     // a book's copyright stands at the foot of its page: its lines are counted and begun that far up
     if (setups[at]?.foot && (i === 0 || (blocks[i - 1].sec ?? 0) !== at)) {
