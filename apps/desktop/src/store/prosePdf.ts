@@ -442,7 +442,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
         const free = Math.floor((y - floor(geo)) / geo.pitch), most = Math.min((free + 1) * geo.pitch - 6, free * geo.pitch + 9) - 0.01;
         if (opens && image.h > most && most >= image.h / 2) image = { ...image, w: (image.w * most) / image.h, h: most };
         const lines = imageLines(image.h, geo);
-        while (!widows && y - (lines - 1) * geo.pitch < floor(geo) && used()) turn();
+        while ((widows ? y + 9 - image.h : y - (lines - 1) * geo.pitch) < floor(geo) && used()) turn();   // (still so for a figure too long for one page, whose picture is not in `keep`)
         // a figure with no line of her own (her Map) still says where its Section starts, for her Contents
         const starting = blocks[i].section;
         if (starts && starting && !starts.has(starting)) starts.set(starting, pages.length);
