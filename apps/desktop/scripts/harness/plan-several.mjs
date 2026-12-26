@@ -20,7 +20,7 @@
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/plan-several.mjs
 import { withHarness } from '../runtime-verify.mjs';
-const { menuAt } = await import('../menu-at.mjs');
+const { menuAt, openFoot } = await import('../menu-at.mjs');
 import { presser } from './visual-ink/press.mjs';
 
 const checks = [];
@@ -182,6 +182,7 @@ await withHarness(async (app) => {
     //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
     //> await press('#wz-tutor-tab-tutor', 800);
     await menuAt(app, 'right', 'tutor'); await sleep(800);
+    await openFoot(app, ['checks']);   // (the counts stand under Checks since the menus of Dec 25)
     return app.evalJs("(() => (document.querySelector('[data-ws-count=\"planRows\"]')?.textContent || '').trim())()");
   };
   await open(page);

@@ -11,6 +11,7 @@
 //   H8  with No AI on, kept feedback is still readable and deletable (the tab stays, with no composer); with none kept the tab still stays for her Marks (Dec 23), with no composer
 // Run (from apps/desktop; dist-web built; needs a box turn):  node scripts/harness/ai-history-dec2.mjs
 import fs from 'node:fs';
+import { menuAt, openFoot } from '../menu-at.mjs';
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
@@ -57,8 +58,11 @@ const openPage = async (app, id, theme) => {
   await app.evalJs(SPY);
 };
 const openFeedback = async (app) => {
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await click(app, '.wz-tutor-grip'); await sleep(900); }
-  if ((await read(app, TABS)).includes('tutor')) { await click(app, '#wz-tutor-tab-tutor'); await sleep(600); }
+  // (menus of Dec 25: the lenses, the counts and Analyze stand under Checks at the menu's foot, her Facts and notes under What the AI Keeps; the menu opens at its tab)
+  //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await click(app, '.wz-tutor-grip'); await sleep(900); }
+  //> if ((await read(app, TABS)).includes('tutor')) { await click(app, '#wz-tutor-tab-tutor'); await sleep(600); }
+  await menuAt(app, 'right', 'tutor'); await sleep(600);
+  await openFoot(app, ['checks']);
 };
 const until = (app, cond, label) => app.waitFor(cond, { label, timeout: 20000 }).catch(() => {});
 const LOGN = "document.querySelectorAll('.wz-tutor-convo-log .wz-tutor-msg').length";
