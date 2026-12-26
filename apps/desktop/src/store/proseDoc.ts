@@ -75,6 +75,8 @@ export interface Block {
   block?: number;
   /** a leading tab, one per level: the first line only */
   tabs?: number;
+  /** an entry of a list of sources: its later lines half an inch in (MLA, APA and Chicago), as her Page sets it */
+  hang?: true;
   /** a Plan row's depth */
   depth?: number;
   /** a row of her Contents: how far under, the page its Section starts on where the file knows it, and whether it is the list's last */
@@ -310,6 +312,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     const words: Block[] = p.toc
       ? p.toc.map((r, k) => ({ lines: [[seg(r.name, face)]], toc: { id: r.id, level: r.level, ...(starts?.has(r.id) ? { page: starts.get(r.id) } : {}), ...(k === p.toc!.length - 1 ? { last: true } : {}) } }))
       : p.plain ? literal(p.txt, face) : prose((p.src ?? p.md).replace(/\s+$/, ''), face, n.labels, p.figures, { poem: !!p.poem, numbers: p.verse });
+    if (p.hang) for (const w of words) if (!(w.heading || w.figure || w.quote || w.bullet || w.num || w.list)) w.hang = true;
     let foot: Block[];
     if (real) {
       // a note's words take Word's own note size, in the Section's face
