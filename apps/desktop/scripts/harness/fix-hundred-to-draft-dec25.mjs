@@ -21,8 +21,8 @@ try {
       await js(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-theme', ${J(theme)}); localStorage.setItem('wrizo-splash-hold', '50'); null`);
       await app.reload();
       // Flux has its own first screen before the doors ([ ENTER ])
-      await app.waitFor("!!document.querySelector('.wz-arrival-write') || [...document.querySelectorAll('button')].some((b) => /ENTER/.test(b.textContent))", { label: `first screen ${theme}`, timeout: 30000 });
-      await js("(() => { if (!document.querySelector('.wz-arrival-write')) [...document.querySelectorAll('button')].find((b) => /ENTER/.test(b.textContent))?.click(); })(); null");
+      await app.waitFor("!!document.querySelector('.wz-arrival-write') || [...document.querySelectorAll('button')].some((b) => /enter/i.test(b.textContent))", { label: `first screen ${theme}`, timeout: 30000 });
+      await js("(() => { if (!document.querySelector('.wz-arrival-write')) [...document.querySelectorAll('button')].find((b) => /enter/i.test(b.textContent))?.click(); })(); null");
       await app.waitFor("!!document.querySelector('.wz-arrival-write') && !document.querySelector('.wz-arrival-write').disabled", { label: `arrival ${theme}`, timeout: 30000 });
       await app.emulateDpr(1, 1400, 900);
       await sleep(600);
@@ -45,9 +45,10 @@ try {
       ok(`H2 [${theme}] at the hundredth word the Page is in Draft`, /drafting/.test(after), after);
       await app.typeKeys(' and on');
       await sleep(500);
-      const got = await js("(() => { window.wrizoFlushNow(); const es = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => !e.deletedAt && (e.text || '').replace(/\\s+/g, ' ').trim().startsWith('w1 ')); return es.map((e) => e.text); })()");
+      // (read from the Page itself: a moved account's rows are not in localStorage)
+      const got = await js("(document.querySelector('.forward-only-editor')?.textContent ?? '').replace(/\\\\s+/g, ' ').trim()");
       const want = `${words(1, 130)} and on`;
-      ok(`H3 [${theme}] every key is on the Page, in order`, got.length === 1 && got[0].replace(/\s+/g, ' ').trim() === want, { pages: got.length, tail: (got[0] ?? '').slice(-120), len: (got[0] ?? '').length, want: want.length, keys: got.length ? undefined : await js("Object.keys(localStorage).map((k) => k + ':' + String(localStorage.getItem(k)).slice(0, 40))") });
+      ok(`H3 [${theme}] every key is on the Page, in order`, got === want, { tail: got.slice(-120), len: got.length, want: want.length });
       const caret = await js("(() => { const ed = document.querySelector('.forward-only-editor'), s = window.getSelection(); if (!ed || !s.rangeCount) return { focus: false }; const r = document.createRange(); r.selectNodeContents(ed); r.setStart(s.focusNode, s.focusOffset); return { focus: document.activeElement === ed, after: r.toString().replace(/\\s+/g, '') }; })()");
       ok(`H4 [${theme}] her caret is in the Page, at the end of her words`, caret.focus && caret.after === '', caret);
       ok(`H5 [${theme}] the veil is gone`, (await veil()) === 0, await veil());
