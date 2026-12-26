@@ -30,7 +30,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { markdownToHtml, plainToHtml, inlineHtml } from './publishingHtml';
 import type { PageSetup } from '../store/proseDoc';
 import type { BxPart } from './beforeExportRules';
-import { readNotes, writeMarkers } from './footnotes';
+import { readNotes, writeMarkers, noteStart, isNoteLine, markersIn } from './footnotes';
 import { castFigures, figureMarker, liftFigures, putFigures, stripMarkers, withFigureStyle, type FigureCounters, type FigureWords, type OutFigure } from '../store/figureOut';
 import { castEntries } from '../store/worldSections';
 import { holdMap, readyArt } from '../store/figureArt';
@@ -202,7 +202,8 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !!index || !e.pageSettings?.template || !!story);
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
     // Chicago's cites become notes before hers are read, so the two are numbered together; the others are turned by the file's own words (store/pageExport.ts), so the count leaves them out
-    const printed = prose ? citesOut(e.text ?? '', e.id) : e.text ?? '', out = prose && citesAreNotes(e.id) ? printed : e.text ?? '';
+    const words0 = prose && reorgFor(getTheme()) ? notesToEnd(e.text ?? '') : e.text ?? '';
+    const printed = prose ? citesOut(words0, e.id) : words0, out = prose && citesAreNotes(e.id) ? printed : words0;
     const nb = reorgFor(getTheme()) && prose ? readNotes(out) : null;
     const notes: PubNote[] = nb ? nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: stripLine(n.text, { lists: true }), html: inlineHtml(n.text) })) : [];
     const body = nb && nb.notes.length > 0 ? writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) : out;
@@ -269,6 +270,14 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
   const title = made && set ? set.title : null;
   return { docId: made && set ? set.id : null, title, name: title ?? parts[0]?.heading ?? '', parts, ...(said ? { comments: said } : {}) };
 }
+
+// Her words written under a note (the editor let her, before INK's mend): the file reads the note lines her words cite as notes, at the end, and prints those words above them (Fable, Dec 25, 8:03 pm)
+const notesToEnd = (text: string): string => {
+  const lines = text.split('\n'), cited = new Set(markersIn(lines.filter((l) => !isNoteLine(l)).join('\n')));
+  const note = (l: string): boolean => { const label = /^\[\^([\w-]+)\]:/.exec(l)?.[1]; return !!label && cited.has(label); };
+  if (!lines.slice(0, noteStart(lines)).some(note)) return text;
+  return `${lines.filter((l) => !note(l)).join('\n').replace(/\s+$/, '')}\n\n${lines.filter(note).join('\n')}`;
+};
 
 /** A Page with her Comments' ends written into a copy of its words; a screenplay or a Board has none to carry. */
 const withComments = (e: JournalEntry, said: string[]): JournalEntry =>
