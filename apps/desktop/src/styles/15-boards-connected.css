@@ -321,6 +321,7 @@
   :root:root[data-theme] .reorg-top-names :is([data-top-name='project'], [data-top-name='project'] + .reorg-top-sep, [data-top-name='doc'] + .reorg-top-sep, .reorg-top-part){ display:none; }
   :root:root[data-theme] .reorg-top-right :is(.reorg-top-notes, .reorg-top-search){ margin-left:0; margin-right:0; }
   :root:root[data-theme] .reorg-top{ gap:4px; }
+  :root:root[data-theme] .reorg-top-spring{ min-width:0; }
 }
 
 /* THE ICONS STAND OUTSIDE THE PAGE, FLUSH, under 1100 as from 1100 up (Nick, Dec 25: "flush against the pages edge, not overlapping it"; Fable, Dec 26, 1:40 am): the older allowance that let a narrow margin's tab
