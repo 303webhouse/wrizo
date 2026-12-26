@@ -86,7 +86,9 @@ await withHarness(async (app) => {
   // SUCCESSOR: New's window is opened as she opens it, from the rail's Plan list and its + New.
   //> const shot = async (name, width, tone) => { await fresh(width); await screens[name](app, { tone, width, theme: 'machina' }); await sleep(500); };
   const newBoard = async () => {
-    await ev("window.wrizoCreateJournalPage({ id: 'pl-page', text: 'The harbour was quiet when she arrived.', createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); location.hash = '#/page/pl-page'; null");
+    await ev("window.wrizoCreateJournalPage({ id: 'pl-page', text: 'The harbour was quiet when she arrived.', createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); history.replaceState(null, '', '/?reorg=1#/page/pl-page'); null");
+    await app.reload();
+    await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
     await app.waitFor("!!document.querySelector('[data-reorg-rail] [data-category=\"plan\"]')", { label: 'the rail', timeout: 20000 }); await sleep(900);
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"plan\"]').click(); null"); await sleep(1100);
     await ev("document.querySelector('[data-onelist] [data-new=\"window\"]').click(); null"); await sleep(1300);

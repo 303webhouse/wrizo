@@ -55,9 +55,9 @@ const back = async (app, tab) => {
 };
 //> const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
 const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-onelist], [data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
-// SUCCESSOR (Fable, Dec 25, 3:11 am: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections): read where plans are on.
-//> const planHead = (app) => app.evalJs("(document.querySelector('.wz-plan-empty-head') || {}).textContent || null");
-const planHead = (app) => app.evalJs("(document.querySelector('[data-plan-empty-basics]') || {}).textContent || null");
+const planHead = (app) => app.evalJs("(document.querySelector('.wz-plan-empty-head') || {}).textContent || null");
+// SUCCESSOR (Fable, Dec 25, 3:11 am: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections): those two doors stand where plans are on, and are read by their own mark.
+const planDoors = (app) => app.evalJs("(document.querySelector('[data-plan-empty-basics]') || {}).textContent || null");
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1920, 1080);
@@ -160,7 +160,8 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- the switch, and the theme that waits for its dress
   worn = await open(app, 'pg-1', { plans: 0 });
   await back(app, 'plan');
-  const offHead = await planHead(app);
+  //> const offHead = await planHead(app);
+  const offHead = await planDoors(app);
   worn = await open(app, 'pg-1', { plans: 0 });
   await docs(app);
   //> const offMine = await app.evalJs("!!document.querySelector('[data-new-kind=\"mine\"]')");
@@ -175,7 +176,8 @@ await withHarness(async (app) => {
     // SUCCESSOR (Fable, Dec 24: an open menu's own tab shuts it, so the Plan tab is pressed only where it is not the one open).
     //> await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan')");
     await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan[aria-selected=\"true\"]') ? null : document.querySelector('#wz-tutor-tab-plan')");
-    const h = await planHead(app);
+    //> const h = await planHead(app);
+    const h = await planDoors(app);
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
     //>await docs(app);
     //> await tap("document.querySelector('[data-new-doors]') ? null : document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')");
