@@ -126,7 +126,10 @@ await withHarness(async (app) => {
     const [bg] = OWN[id];
     return w[id]['z-index'] === '3' && ['text', 'parts'].every((t) => w[t]['background-color'] === OWN[t][0] && (!OWN[t][1] || w[t].color === OWN[t][1])) && w.border[0] === bg && w.border[1] === '1px' && String(w.border[2]) === 'none'; });
   // PARKED (Nick, Dec 16: 2 px became 1 px; AF2-C read the border as 1 px and 1 px inset in the cloth). Its name, verbatim: "AF2-C the open tab keeps its own cloth and comes forward (z-index 3) (FORMAT olive; SECTIONS cold blue with walnut words), and the drawer's 2 px border is that cloth"
-  ok("AF2-D the open tab keeps its own cloth and comes forward (z-index 3) (FORMAT olive; SECTIONS cold blue with walnut words), and the drawer's 1 px border is that cloth", woodOk, wood);
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the menus' tabs are square icons on the Page's edge since L120 (reorg/edge/PageEdge.tsx), and a menu's word is its head):
+  //> ok("AF2-D the open tab keeps its own cloth and comes forward (z-index 3) (FORMAT olive; SECTIONS cold blue with walnut words), and the drawer's 1 px border is that cloth", woodOk, wood);
+  const clothOk = ['text', 'parts'].every((id) => { const w = wood[id]; return !!w && !!w.border && ['text', 'parts'].every((t) => w[t]['background-color'] === OWN[t][0]) && w.border[0] === OWN[id][0] && w.border[1] === '5px' && String(w.border[2]) === 'none'; });
+  ok("AF2-E [successor] each menu's icon keeps its own cloth, open or shut (Text olive, Sections cold blue), and the open menu's head is a 5 px line of that cloth", clothOk, wood);
 
   // AF3: FORMAT
   await tab(app, 'text');
@@ -265,9 +268,12 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30: the greyed first tab reads Text, so its note names it Text): the original, verbatim:
   // ok('AF8 Free Write has no Front menu; Publish: FORMAT is greyed with the note, SECTIONS stands (the chosen tab) and shows the Publish list',
   //   free === true && !!noFront && noFront.sliver === false && noFront.tabs === 0 && !!pub && pub.pubView === true && !!fmtTab && fmtTab.disabled === true && fmtTab.title === 'Format and Ink rest in Publish. Go back to Revise to change the words.' && Number(fmtTab.opacity) < 0.6 && !!secTab && secTab.on === true && secTab.disabled === false && pub.list >= 3, { free, noFront, pub });
-  ok('AF8 Free Write has no Front menu; Publish: FORMAT is greyed with the note, SECTIONS stands (the chosen tab) and shows the Publish list',
-  // SUPERSEDED (Fable, Dec 23: INK's row 13; a word that is off reads 3 to 1, --off-word .6 where it was .5): "< 0.6" became "< 0.7"
-    free === true && !!noFront && noFront.sliver === false && noFront.tabs === 0 && !!pub && pub.pubView === true && !!fmtTab && fmtTab.disabled === true && fmtTab.title === 'Text and Ink rest in Publish. Go back to Revise to change the words.' && Number(fmtTab.opacity) < 0.7 && !!secTab && secTab.on === true && secTab.disabled === false && pub.list >= 3, { free, noFront, pub });
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: an icon that is off stands at .75, so that its mark still reads; it was .6 for a word):
+  //> ok('AF8 Free Write has no Front menu; Publish: FORMAT is greyed with the note, SECTIONS stands (the chosen tab) and shows the Publish list',
+  //> // SUPERSEDED (Fable, Dec 23: INK's row 13; a word that is off reads 3 to 1, --off-word .6 where it was .5): "< 0.6" became "< 0.7"
+  //> free === true && !!noFront && noFront.sliver === false && noFront.tabs === 0 && !!pub && pub.pubView === true && !!fmtTab && fmtTab.disabled === true && fmtTab.title === 'Text and Ink rest in Publish. Go back to Revise to change the words.' && Number(fmtTab.opacity) < 0.7 && !!secTab && secTab.on === true && secTab.disabled === false && pub.list >= 3, { free, noFront, pub });
+  ok('AF8-B [successor] Free Write has no Front menu; Publish: Text is greyed with the note, SECTIONS stands (the chosen one) and shows the Publish list',
+    free === true && !!noFront && noFront.sliver === false && noFront.tabs === 0 && !!pub && pub.pubView === true && !!fmtTab && fmtTab.disabled === true && fmtTab.title === 'Text and Ink rest in Publish. Go back to Revise to change the words.' && Number(fmtTab.opacity) < 0.8 && !!secTab && secTab.on === true && secTab.disabled === false && pub.list >= 3, { free, noFront, pub });
 
   // AF9: OFF
   await open(app, 'af-1', { lift: '' }); await leaveFreeWrite(app);

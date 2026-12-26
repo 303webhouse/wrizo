@@ -139,7 +139,7 @@ await withHarness(async (app) => {
     await toggle(app, '.wz-sliver-grip', '.wz-sliver', false);
     R.page2 = await app.evalJs(PAGE);
     await toggle(app, '.wz-tutor-grip', '.wz-tutor-panel', true);
-    R.back = { panel: await app.evalJs(box('.wz-tutor-panel')), tab: await app.evalJs(box('.wz-tutor-panel [role="tab"]')), stage: await app.evalJs(box('.desk-frame-stage')), paper: await app.evalJs(box('.mode-page')) };
+    R.back = { panel: await app.evalJs(box('.wz-tutor-panel')), tab: await app.evalJs(box('[id^="wz-tutor-tab-"]')) /* the icons (NOMAD, Dec 26), it was '.wz-tutor-panel [role="tab"]' */, stage: await app.evalJs(box('.desk-frame-stage')), paper: await app.evalJs(box('.mode-page')) };
     R.page3 = await app.evalJs(PAGE);
     await toggle(app, '.wz-tutor-grip', '.wz-tutor-panel', false);
     R.page4 = await app.evalJs(PAGE);
@@ -191,15 +191,22 @@ await withHarness(async (app) => {
   //   SIZES.every(([w]) => k4(read[w], WANT_K[w])), SIZES.map(([w]) => ({ w, ...read[w].front })));
   const fk = (R, k) => (R.front.panel ? Math.max(1, Math.min(k, (R.front.panel.w + 16) / 200)) : NaN);
   const k4b = (R, k) => !!R.front.tab && ratioOk(R.front.tab.h, b.front.tab && b.front.tab.h, fk(R, k)) && !!R.front.panel && (k === 1 || R.front.panel.w > b.front.panel.w + 1) && R.front.spill !== null && R.front.spill <= b.front.spill;
-  ok('K4-B the Front menu\'s tab grows by the drawer\'s own scale - min(k, its track / 200) - within 5%, the drawer is wider where the desk allows, and no more controls spill past its edge than at 1366',
-    SIZES.every(([w]) => k4b(read[w], WANT_K[w])), SIZES.map(([w]) => ({ w, fk: fk(read[w], WANT_K[w]), ...read[w].front })));
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the menus' tabs are square icons on the Page's edge since L120 (reorg/edge/PageEdge.tsx), and a menu's word is its head, in two sizes, not by the scale of a word):
+  //> ok('K4-B the Front menu\'s tab grows by the drawer\'s own scale - min(k, its track / 200) - within 5%, the drawer is wider where the desk allows, and no more controls spill past its edge than at 1366',
+  //> SIZES.every(([w]) => k4b(read[w], WANT_K[w])), SIZES.map(([w]) => ({ w, fk: fk(read[w], WANT_K[w]), ...read[w].front })));
+  const ICON_H = { 1366: 36, 1920: 46, 2560: 46 }, k4c = (R, w) => !!R.front.tab && Math.abs(R.front.tab.h - ICON_H[w]) <= 1 && Math.abs(R.front.tab.w - ICON_H[w]) <= 1 && !!R.front.panel && (w === 1366 || R.front.panel.w > b.front.panel.w) && R.front.spill !== null && R.front.spill <= b.front.spill;
+  ok('K4-C [successor] the Front menu\'s icon is a square of 36 px at 1366 and of 46 at 1920 and 2560, its menu is wider where the desk allows, and no more controls spill past its edge than at 1366',
+    SIZES.every(([w]) => k4c(read[w], w)), SIZES.map(([w]) => ({ w, ...read[w].front })));
   // MUT-K4-B: the 2560 reading with more controls past the edge than at 1366 turns K4-B red (the mutant LANDED: the reading changed)
   const spilled = { ...read[2560], front: { ...read[2560].front, spill: (b.front.spill || 0) + 8 } };
-  ok('MUT-K4-B a 2560 Front drawer spilling more than at 1366 turns K4-B red', spilled.front.spill !== read[2560].front.spill && !k4b(spilled, WANT_K[2560]), spilled.front);
+  ok('MUT-K4-B a 2560 Front drawer spilling more than at 1366 turns K4-B red', spilled.front.spill !== read[2560].front.spill && !k4c(spilled, 2560), spilled.front);
   const k5 = (R, k) => !!R.back.tab && ratioOk(R.back.tab.h, b.back.tab && b.back.tab.h, k) && !!R.back.panel && !!R.back.stage && !!R.back.paper
     && (k === 1 || near(R.back.panel.w, Math.min(320 * k, R.back.stage.r - R.back.paper.r - 16), 3) || R.back.panel.w >= 320 * k - 3);
-  ok('K5 the Back menu\'s tab is k times as tall as at 1366 (5%), and it opens 320 x k px wide where the desk allows', SIZES.every(([w]) => k5(read[w], WANT_K[w])),
-    SIZES.map(([w]) => ({ w, tab: read[w].back.tab && read[w].back.tab.h, panel: read[w].back.panel && read[w].back.panel.w, desk: read[w].back.stage && read[w].back.paper ? read[w].back.stage.r - read[w].back.paper.r : null })));
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the menus' tabs are square icons on the Page's edge since L120 (reorg/edge/PageEdge.tsx), and a menu's word is its head, in two sizes, not by the scale of a word):
+  //> ok('K5 the Back menu\'s tab is k times as tall as at 1366 (5%), and it opens 320 x k px wide where the desk allows', SIZES.every(([w]) => k5(read[w], WANT_K[w])),
+  //> SIZES.map(([w]) => ({ w, tab: read[w].back.tab && read[w].back.tab.h, panel: read[w].back.panel && read[w].back.panel.w, desk: read[w].back.stage && read[w].back.paper ? read[w].back.stage.r - read[w].back.paper.r : null })));
+  ok('K5-B [successor] the Back menu\'s icon is a square of 36 px at 1366 and of 46 at 1920 and 2560, and it opens 320 px wide or more, wider at 2560', SIZES.every(([w]) => { const t = read[w].back.tab, p = read[w].back.panel; return !!t && !!p && Math.abs(t.h - ICON_H[w]) <= 1 && Math.abs(t.w - ICON_H[w]) <= 1 && p.w >= 319 && (w < 2560 || p.w > read[1366].back.panel.w + 100); }),
+    SIZES.map(([w]) => ({ w, tab: read[w].back.tab, panel: read[w].back.panel && read[w].back.panel.w })));
   ok('K6 the Doc beside the page: its kind label is k times as tall as at 1366 (5%)', SIZES.every(([w]) => !!read[w].split.kind && ratioOk(read[w].split.kind.h, b.split.kind && b.split.kind.h, WANT_K[w])),
     SIZES.map(([w]) => ({ w, kind: read[w].split.kind && read[w].split.kind.h })));
   const big = read[2560];
