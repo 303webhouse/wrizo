@@ -76,7 +76,7 @@ step('P6 never dress', () => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 700)}]`}`);
 step('P7 Fountain and Final Draft keep her capitals in At Rise, and FDX calls it Action; a screenplay\'s Shot is as it was', () => {
-  const X = load('../../src/store/scriptExport.ts', { './scriptMetrics': M, './docName': { docCalled: (set) => set.title }, './titlePage': load('../../src/store/titlePage.ts'), './scriptWhole': {}, './pageExport': {}, './place': {}, './persistence': {} });
+  const X = load('../../src/store/scriptExport.ts', { './sceneNumbers': load('../../src/store/sceneNumbers.ts', {}), './scriptMetrics': M, './docName': { docCalled: (set) => set.title }, './titlePage': load('../../src/store/titlePage.ts'), './scriptWhole': {}, './pageExport': {}, './place': {}, './persistence': {} });
   const rise = [[el('r', 'shot', 'AT RISE: Ada mends a net.')]];
   const play = [X.fountainText(rise, null, ['stage']), X.fdxText(rise, null, ['stage'])], film = [X.fountainText(rise, null), X.fdxText(rise, null)];
   ok('P7 Fountain and Final Draft keep her capitals in At Rise, and FDX calls it Action; a screenplay\'s Shot is as it was',
