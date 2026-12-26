@@ -418,6 +418,14 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     return () => { ro.disconnect(); window.removeEventListener('resize', apply); };
   }, [pageKind, hands.tools, hands.tutor]);
   useScriptYield(stageRef, rootRef, pageKind === 'screenplay', hands.tools, hands.tutor);   // a screenplay's page gives a menu its room (store/scriptYield.ts)
+  // a screenplay's menu that lies over the sheet (under NARROW_W) goes when she presses her words, as beside a prose Page
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (pageKind !== 'screenplay' || !stage) return;
+    const away = (e: PointerEvent) => { if (stage.hasAttribute('data-over') && (e.target as Element | null)?.closest?.('.script-el, .script-sheet')) tuckDrawers(); };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [pageKind]);
 
   return (
     <div ref={rootRef} className="desk-frame" data-writing={dissolved ? 'true' : 'false'}>
