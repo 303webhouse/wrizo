@@ -211,7 +211,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
       // with her Comments the Parts are read once more, their ends written into a copy of the words (store/commentAnchors.ts)
       const said: string[] = [], read2 = withHers ? readPublication(entryId, said) : null, hersIn = read2 && formatted(read2, format);
       const was = showing && changes.any ? keptDoc(entryId, hersIn ?? out) : null;
-      done = await downloadWord(hersIn ?? out, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was);
+      done = await downloadWord(hersIn ?? out, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was, (parts) => formattedRun(parts, format, read?.book ?? 0));
     }
     else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named); done = typeof r === 'string' ? r === 'ok' : r; }
     else if (w === 'epub') done = await downloadEpub(out, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'));   // the book's title is the file's Name

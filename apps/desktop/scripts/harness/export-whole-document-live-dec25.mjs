@@ -43,7 +43,8 @@ try {
       return ev("(async () => { const a = new Uint8Array(await window.__blobs.filter((x) => x.type === 'application/pdf').pop().arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return [...s.matchAll(/BaseFont \\/(\\S+)/g)].map((m) => m[1]).join(' '); })()");
     };
     const close = async () => { for (const t of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type: t, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await until("!document.querySelector('[data-export-window]')", 'closed', 5000); };
-    const inHers = (p) => !!p && p.lora && p.loaded.includes('wz-pdf-lora') && p.loaded.includes('wz-pdf-arial') && p.style.includes("font-family:'wz-pdf-lora'")
+    const inHers = (p) => !!p   // (not document.fonts.check: it waits for the Latin Extended file, which nothing on the Page asks for)
+      && p.loaded.includes('wz-pdf-lora') && p.loaded.includes('wz-pdf-arial') && p.style.includes("font-family:'wz-pdf-lora'")
       && p.texts.some(([t, f]) => t.startsWith('Lighthouse') && f.startsWith('wz-pdf-lora')) && p.texts.some(([t, f]) => t === 'own' && f.startsWith('wz-pdf-arial'));
 
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'a new document', timeout: 30000 });
