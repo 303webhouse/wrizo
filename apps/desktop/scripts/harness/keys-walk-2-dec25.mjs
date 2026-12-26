@@ -40,7 +40,7 @@ try {
       }
       for (const [id, q, end] of [['kt-1', '.forward-only-editor', 'kitchen. Then'], ['kt-3', '.script-sheet', 'stair. Then']]) {
         await open(theme, id); if (id === 'kt-3') { await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 }); await sleep(300); }
-        await leave(); const f = await to('[data-mode-tab="journal"], [data-mode="journal"], .desk-mode-tab:first-child', 12, true); await enter(1700); const inWords = await on(q); await app.typeKeys(' Then'); await sleep(700); const got = await words(id);
+        await leave(); const f = await to('[data-mode-tab="journal"], [data-mode="journal"], .desk-mode-tab:first-child', 12, true); await enter(1700); const inWords = await on(q); await app.typeKeys(' Then'); await sleep(300); await esc(2600); const got = await words(id);   // out to Draft, where what she wrote is kept
         ok(`${tag} T5 Free Write by the keyboard: it is in her words, and the space typed first is kept (${id === 'kt-1' ? 'a Page' : 'a script'})`, inWords && (got ?? '').includes(end), { f, inWords, got });
       }
       await open(theme, 'kt-4'); const br = await to('[data-board-edge="bring"]', 50); await enter(); const p = await to('.wz-tutor-panel', 45), up = await ev("document.querySelector('.wz-tutor-panel')?.dataset.open === 'true'");
