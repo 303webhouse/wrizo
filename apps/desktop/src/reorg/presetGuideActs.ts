@@ -35,7 +35,7 @@ export function startGuide(entryId: string, p: GuidePick, t: (k: DeskTermId) => 
 
 // WHERE SHE LANDS IS NOT WHERE THE PLAN STANDS (Fable, Dec 25, 5:31: "a preset opens on the first Section she writes in"): past a Title Page, Front Matter, an Abstract, a Table of Contents,
 // Acknowledgments, and a play's Characters and Setting. The Plan stays with the first Section.
-const BEFORE_HER_WORDS = ['title page', 'front matter', 'abstract', 'table of contents', 'acknowledgments', 'acknowledgements'];
+const BEFORE_HER_WORDS = ['title page', 'copyright', 'dedication', 'epigraph', 'front matter', 'abstract', 'table of contents', 'acknowledgments', 'acknowledgements'];
 export function writingPart(firstId: string, presetId: string | null): string {
   const doc = getJournalEntry(firstId)?.projectId;
   if (!doc) return firstId;

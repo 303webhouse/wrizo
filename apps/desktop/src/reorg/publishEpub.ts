@@ -94,6 +94,8 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
       foot = laid.foot.map(noteBlock).join('');
       ends.push(...laid.end);
     }
+    // a book's own page is laid as a book lays it (the style below; a reader's device may refuse it without harm)
+    if (p.matter && body) body = `<div class="book-${p.matter}">${body}</div>`;
     if (!head && !body && !foot) continue;
     chapters.push({ id: p.id, html: head + body + foot, toc: name, level });
     last = chapters.length - 1;
@@ -144,8 +146,11 @@ export async function epubBytes(doc: PubDoc, ids: readonly string[] | null, plan
     got.files.forEach((data, i) => fonts.push({ name: `fonts/f${i + 1}.woff`, data }));
     css = `${got.css}\n${css}`;
   }
+  if (parts.some((p) => p.matter)) css = `${BOOK_PAGES}${css}`;
   return epubFile({ css, fonts, seed: doc.docId ?? doc.parts[0]?.id ?? '', title, author: laid.author, images: laid.images, chapters: laid.chapters.map((c) => ({ body: xhtmlOf(c.html), toc: c.toc, level: c.level })) });
 }
+
+const BOOK_PAGES = '.book-copyright{font-size:.75em;margin-top:60%}.book-dedication{text-align:center;font-style:italic;margin-top:30%}.book-epigraph{margin:30% 12% 0}.book-epigraph p:last-child{text-align:right}.book-copyright p,.book-dedication p,.book-epigraph p{text-indent:0}\n';
 
 /** The file's first chapter, for the window: the same laying, her pictures in place, and no link that would leave the window. */
 export async function epubOpening(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null): Promise<string> {

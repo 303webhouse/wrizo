@@ -244,3 +244,13 @@ a:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .chrome-handle { transition: none; }
 }
+
+/* A BOOK'S OWN PAGES (Fable, Dec 26; a story's Copyright, Dedication, Epigraph and About the Author): laid on the Page as a book lays them. A percent is of the words' width. */
+.wz-ink-sheet[data-book-page='copyright'] .forward-only-editor{ font-size:.75em !important; padding-top:100% !important; }
+.wz-ink-sheet[data-book-page='dedication'] .forward-only-editor{ text-align:center !important; font-style:italic; padding-top:45% !important; }
+.wz-ink-sheet[data-book-page='epigraph'] .forward-only-editor{ padding:45% 12% 0 !important; }
+.wz-ink-sheet[data-book-page='epigraph'] .forward-only-editor .wz-row:last-child{ text-align:right; }
+.wz-book-line{ position:absolute; left:0; right:0; top:0; pointer-events:none; color:var(--ink-on-paper-low); font-style:italic; }
+.wz-ink-sheet[data-book-page='copyright'] .wz-book-line{ padding-top:100%; }
+.wz-ink-sheet[data-book-page='dedication'] .wz-book-line{ text-align:center; padding-top:45%; }
+.wz-ink-sheet[data-book-page='epigraph'] .wz-book-line{ padding:45% 12% 0; }

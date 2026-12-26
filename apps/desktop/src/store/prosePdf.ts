@@ -310,6 +310,12 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     const lead = blocks[i].lead, step = blocks[i].step ?? (blocks[i].single ? one : Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25));
     if (before && !(before.tight && s.tight && !blocks[i - 1].toc?.last) && y < geo.top) y -= blocks[i - 1]?.open ? GAP : how.gap;
     if (blocks[i].drop) y -= blocks[i].drop!;
+    // a book's copyright stands at the foot of its page: its lines are counted and begun that far up
+    if (setups[at]?.foot && (i === 0 || (blocks[i - 1].sec ?? 0) !== at)) {
+      let rows = 0;
+      for (let k = i; k < sets.length && (blocks[k].sec ?? 0) === at; k += 1) rows += sets[k].lines.length;
+      y = Math.max(geo.foot, geo.foot + (rows - 1) * geo.pitch);
+    }
     if (blocks[i].blank && y < geo.top) y -= one;
     if (s.heading || lead) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page

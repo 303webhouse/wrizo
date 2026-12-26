@@ -70,7 +70,7 @@ import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
 import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
 import { putTemplatesAway, subscribeTemplates, takeAsk, templatesPutAway, templatesVersion } from '../reorg/templateAsk';
-import { specialOf } from '../reorg/docKinds';
+import { bookPageOf, specialOf, type BookPage } from '../reorg/docKinds';
 import { styleGuideOf, menuTypeOf } from '../reorg/docSettings';
 import { lineNumbersOn } from '../reorg/pageSetupScope';
 import { useWayBack } from '../components/useWayBack';
@@ -468,6 +468,8 @@ function PageEditorView({ id }: { id: string }) {
   useEffect(() => { setCiteBox(null); }, [id]);
   // A SOURCES SECTION THAT BUILDS ITSELF (store/builtSources.ts; Fable, Dec 23): settled as she opens it (and again only when the editor is mounted anew), so the list never comes back over her caret
   const sourcesHere = reorgTop && !unborn && !!realEntry && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'sources';
+  // A BOOK'S OWN PAGE, on a story (Fable, Dec 26): laid on the Page as a book lays it, with one gray line while it is empty (the app's, never in a file)
+  const bookPage = reorgTop && !unborn && !!realEntry && menuTypeOf(id) === 'story' ? bookPageOf(entry.pageSettings?.name ?? '') : null;
   // A SECTION FROM HER WORLD builds itself the same way (store/worldSections.ts; Dec 24), and stays up with nothing to show: its page says so
   const worldHere = reorgTop && !unborn && !!realEntry && buildsWorld({ ...entry, text });
   // HER INDEX (store/bookIndex.ts) is settled the same way. `indexByHand`: she asked to write an empty one herself
@@ -1321,8 +1323,10 @@ function PageEditorView({ id }: { id: string }) {
          header and item121-s0-survey.md §3. */
       ref={el => { warmWrapRef.current = el; inkSheetRef.current = el; }}
       className="wz-ink-sheet"
+      data-book-page={bookPage ?? undefined}
       style={{ position: 'relative', width: '100%', minHeight: '100%' }}
     >
+      {bookPage && !text.trim() && <div className="wz-book-line" data-book-line="" aria-hidden="true">{dt(BOOK_LINE[bookPage]).replace('{year}', String(new Date().getFullYear()))}</div>}
       {layoutPick ? (
         <TemplateSheet
           key={`${id}-${layoutPick}`}
@@ -2224,6 +2228,8 @@ const NotesHome = later(5, () => import('../components/notes/NotesHome').then((m
 // instead (AB1 S1/S2) — Board still never gets a mode strip; Script does
 // (Draft live, Free Write/Revise/Workshop deferred — script Free-write
 // itself is still AB2).
+const BOOK_LINE: Record<BookPage, 'bookLineCopyright' | 'bookLineDedication' | 'bookLineEpigraph' | 'bookLineAbout'> = { copyright: 'bookLineCopyright', dedication: 'bookLineDedication', epigraph: 'bookLineEpigraph', about: 'bookLineAbout' };
+
 export function PageEditor() {
   const { id } = useParams<{ id: string }>();
   // A2: where she has been this session, for the back box's "Last places" (store/lastPlaces.ts; in memory only)

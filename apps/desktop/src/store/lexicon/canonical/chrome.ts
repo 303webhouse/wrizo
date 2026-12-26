@@ -3784,6 +3784,10 @@ export const CANONICAL_CHROME = {
   exportFlags: "Before You Export · {n} to Check",
   exportStop: "No Part Is Ticked To Go Out",
   exportTickAll: "Tick Every Part",
+  bookLineCopyright: '© {year}, your name',
+  bookLineDedication: 'Who is it for?',
+  bookLineEpigraph: 'Whose words open the book?',
+  bookLineAbout: 'Who are you, in a paragraph?',
   exportDrawingStays: 'Your drawing doesn’t go in this file.',
   // THE WHOLE DOCUMENT, SET AS SHE WANTS IT (Nick, Dec 25, 10:12 pm; reorg/ExportFormat.tsx)
   formatTitle: 'Whole Document',

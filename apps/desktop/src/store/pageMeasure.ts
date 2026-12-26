@@ -7,6 +7,7 @@
 // is ever stored [pageMeasure §1]
 // PAGE NUMBERS S1: over that chain the copy wears the FILE's face, size and line (dressOf), so its pages are the Word file's; the chain still gives it the page's width, margins and row styles [pageMeasure §1c]
 import { bookDepth, buildsContents, buildsItself, contentsRows, isCollection, withBuilt } from './builtSources';
+import { bookPageOf } from '../reorg/docKinds';
 import type { JournalEntry } from '../types';
 import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
@@ -417,6 +418,8 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
     // her list of sources and her Title Page stand on pages of their own, and no name is printed over a Title Page (reorg/publishing.ts)
     ...(x.pageSettings?.template === 'bibliography' ? { ownPage: true, endsPage: true } : {}),
     ...(x.pageSettings?.template === 'title' && x.pageType !== 'script' && x.pageType !== 'board' ? { titlePage: true, bare: true, ownPage: true, endsPage: true } : {}),
+    // a book's own pages, on a story: each on a page of its own, no name over it (reorg/publishing.ts)
+    ...(menuTypeOf(x.id) === 'story' && bookPageOf(x.pageSettings?.name ?? '') ? { bare: true, ownPage: true, endsPage: true } : {}),
     ...(isMapSection(x) ? { bare: true, ...((m) => (m ? { map: m } : {}))(mapStands(x)) } : {}),
     // her Family Tree under its name; with nobody in it, nothing, its name either
     ...(isTreeSection(x) ? ((t) => (t ? { tree: t } : { bare: true }))(treeStands(x)) : {}),
