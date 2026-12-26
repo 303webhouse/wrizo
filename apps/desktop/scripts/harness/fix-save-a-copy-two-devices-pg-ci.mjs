@@ -66,7 +66,12 @@ async function visit(device, label, body) {
       await app.reload();
       await app.waitFor("!document.querySelector('.wz-arrival') || !!document.querySelector('.wz-arrival-open')", { label: 'signed in', timeout: 30000 }).catch(() => {});
       await sleep(2000);
+      const said = [];
+      app.tap((method, p) => { if (method === 'Runtime.exceptionThrown') said.push(String(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text).slice(0, 200)); if (method === 'Runtime.consoleAPICalled' && /error|warn/.test(p.type)) said.push(p.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 200)); if (method === 'Network.responseReceived' && /api\/sync/.test(p.response.url)) said.push('sync answered ' + p.response.status); });
+      await app.cdp('Network.enable');
+      const before = checks.filter((c) => !c).length;
       await body(app, js);
+      if (checks.filter((c) => !c).length > before) say(`  ${label} on ${device}: cursor ${await js('localStorage.getItem("writer-studio-last-sync")')}; dirty ${await js('localStorage.getItem("writer-studio-dirty-v1")')}; owner ${await js('!!localStorage.getItem("wz.owner")')}; signed out ${await js('localStorage.getItem("wrizo-signed-out-here")')}; online ${await js('navigator.onLine')}; ${JSON.stringify(said.slice(-14))}`);
       await sleep(9000);
     }, { targetUrl: ORIGIN, profile: device, keepProfile: seen[device], leaveProfile: true });
   } catch (e) { say('HARNESS ERROR ' + ((e && e.stack) || e)); ok(label + ' ran to its end', false, String((e && e.message) || e).slice(0, 300)); }
@@ -127,6 +132,7 @@ await visit('b', 'C4-back', async (app, js) => {
   const clean = await until(async () => { await push(js); await sleep(1500); server3 = await onServer(); mine = await onB(); return server3.length === 3 && server3.every((r) => r.text === '') && mine.length === 3 && mine.every((t) => t === ''); }, 90000);
   ok('C4 B comes back with the copy it made offline: it arrives, and is emptied, on the server and on B', clean && (await holds('mimsy')) === 0 && (await holds('zyzzyva')) === 0, J([server3.map((r) => r.text.length), mine.map((t) => t.length)]));
 });
+if (checks.some((c) => !c)) say('  the server said: ' + serverLog.split('\n').filter((l) => /error|warn|refus/i.test(l) && !/@/.test(l)).slice(-8).join(' | '));
 server.kill('SIGKILL');
 await db.end();
 const passed = checks.filter(Boolean).length;
