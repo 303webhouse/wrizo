@@ -117,7 +117,7 @@ await withHarness(async (app) => {
   ok('BK5: E-Book: each a file of its own, laid by style, with no name over it',
     /class="book-dedication"/.test(bodyWith('For Maren.')) && /class="book-copyright"/.test(bodyWith('Copyright 2026')) && /class="book-epigraph"/.test(bodyWith('Herman Melville')) && /class="book-about"/.test(bodyWith('writes by the water'))
     && !/<h\d[^>]*>(Dedication|Copyright|Epigraph|About the Author)</.test(chapters.join('')) && Object.values(z).some((v) => v.includes('.book-dedication{')),
-    { ded: bodyWith('For Maren.').slice(-300) });
+    { classes: [['For Maren.', 'dedication'], ['Copyright 2026', 'copyright'], ['Herman Melville', 'epigraph'], ['writes by the water', 'about']].map(([t, k]) => [k, bodyWith(t).includes(`class="book-${k}"`), bodyWith(t).split('<body>')[1]?.slice(0, 120)]), heads: chapters.join('').match(/<h\d[^>]*>[^<]*</g), css: Object.entries(z).filter(([n]) => n.endsWith('.css')).map(([n, v]) => [n, v.includes('.book-dedication{'), v.slice(-160)]) });
 
   for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await sleep(900);
