@@ -12,6 +12,7 @@ import '../styles/nomad-dunes.css';
 import '../styles/nomad-land.css';
 import '../styles/nomad-land-rooms.css';
 import '../styles/nomad-desk.css';
+import '../styles/nomad-signs.css';
 import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';
 import { distractionFree } from '../store/flourish';
@@ -23,6 +24,7 @@ import { DoorsLayer } from './DoorsLayer';
 import { HereSign } from './HereSign';
 import { initKeys } from './keys';
 import { LAND_ATTR, NEW_LAND } from './newLand';
+import { SIGNS, SIGNS_ATTR } from './signs';
 import { initTabTip } from './tabTip';
 import { SkyLayer } from './SkyLayer';
 import { initLand } from './duneRoom';
@@ -52,6 +54,7 @@ host.setAttribute('aria-hidden', 'true');
 // the sand filter (nomad-rc3.html's #sandx: fractal noise, displaced) for the hand-stroked underline; the SVG is empty of shapes and zero-sized
 host.innerHTML = '<svg width="0" height="0" focusable="false"><defs><filter id="nomad-sandx"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.016" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.4" /></filter><filter id="nomad-sand"><feTurbulence type="fractalNoise" baseFrequency="0.014 0.026" numOctaves="2" seed="11" /><feDisplacementMap in="SourceGraphic" scale="2.2" /></filter></defs></svg>' + (NEW_LAND ? '' : '<div class="nomad-horizon"></div>' + landSvg(horizonHeight('day'), horizonHeight('night')) + '<div class="nomad-ember"></div>');
 document.body.appendChild(host);
+if (SIGNS) root.setAttribute(SIGNS_ATTR, '');   // the fifteen signs, once Nick has seen them (nomad/signs.ts)
 if (NEW_LAND) { root.setAttribute(LAND_ATTR, ''); root.setAttribute('data-nomad-on-page', ''); }   // the land drawn again (nomad/newLand.ts)
 // S3b: HER PROGRESS, drawn on its own layer above the room and behind her words (nomad/SkyLayer.tsx), and the calm's lift (nomad/calm.ts)
 const skyHost = document.createElement('div');
