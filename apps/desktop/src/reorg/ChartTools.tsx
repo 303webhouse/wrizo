@@ -1,7 +1,7 @@
 // THE CHART'S TOOLS IN THE FIGURES TAB (Figures tip 4, FIX; drawings menus-3-07 to 11 and the colour set). Four kinds, the row of colour dots, her names and numbers in two columns, the caption and the
 // Note. A new chart is the tab's own until her first whole row (the page shows a grey box where it will stand, drawn by CSS from an attribute: no word changes); after that every change is one act on the
 // block in her words (store/figureEdit.ts), so Undo, the save and the count go as for her typing. A half-typed row stays in its boxes and off the page.
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type FocusEvent as BoxFocus, type KeyboardEvent as BoxKey, type MouseEvent, type ReactNode } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { editFigures } from '../store/figureEdit';
 import { figureMoved, figureTaken, insertBlock, keepCaret } from '../store/figurePicture';
@@ -117,8 +117,8 @@ export function ChartTools({ nth, at, onBack, onMade }: { nth: number | null; at
   // ENTER GOES DOWN A ROW, as in a spreadsheet and as her table's cells do (walk 8: "12Tuesday" went into a number): at the column she began the run in, the one she pressed into or Enter brought her to; Shift
   // and Enter goes up. A spare row always stands below the last, so there is somewhere to go.
   const run = useRef(0), tabbed = useRef(false);
-  const came = (e: FocusEvent) => { const box = e.target as HTMLElement; if (!tabbed.current && box.closest('[data-chart-row]')) run.current = box.hasAttribute('data-chart-number') ? 1 : 0; tabbed.current = false; };
-  const down = (e: KeyboardEvent) => {
+  const came = (e: BoxFocus) => { const box = e.target as HTMLElement; if (!tabbed.current && box.closest('[data-chart-row]')) run.current = box.hasAttribute('data-chart-number') ? 1 : 0; tabbed.current = false; };
+  const down = (e: BoxKey) => {
     if (e.key === 'Tab') { tabbed.current = true; return; }
     const box = e.target as HTMLInputElement, pair = box.closest('[data-chart-row]'), head = box.getAttribute('data-chart-col');
     if (e.key !== 'Enter' || e.nativeEvent.isComposing || (!pair && !head)) return;
