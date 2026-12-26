@@ -1,12 +1,13 @@
 // A FINGER SCROLLS HER WORDS (MOBILE-B; the tablet walk, Dec 25). Every writing field said touch-action: none, for the pen's sake, so on a tablet a finger's swipe over her words did nothing:
 // a long Page moved only by its thin margins. S1: with no touch screen nothing is changed. S2-S3: on a touch screen a swipe over the words of a long Page, and of a long screenplay, scrolls it.
 // S4: with Ink open the same finger draws, and the Page stays. S5: once a pen shows itself, the field is as it was for the pen (store/penHold.ts).
+// S6-S7 (Fable, Dec 25, 8:55 pm: it holds while a pen is near, not for the sitting): a pen crossing from one thing to another is still near; gone about a second, the finger scrolls again.
 // Run (from apps/desktop, after build:web): node scripts/harness/tablet-scroll-dec25.mjs (a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const EXPECTED = 5;
+const EXPECTED = 7;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 500)}`}`); };
 
@@ -85,6 +86,23 @@ try {
     await sleep(700);
     const penned = await look('.forward-only-editor');
     ok('S5 once a pen shows itself the field is touch-action none again', penned?.ta === 'none' && at.ta === 'manipulation', { before: at.ta, after: penned?.ta });
+
+    // Ink shut, so a finger here is a finger on her words and nothing else
+    await ev("document.querySelector('.wz-pgedge--left[data-open=true]') && document.querySelector('.wz-sliver-grip')?.click(); true"); await sleep(1500);
+    const pen = (type, sel) => ev(`document.querySelector('${sel}')?.dispatchEvent(new PointerEvent('${type}', { pointerType: 'pen', bubbles: true })); true`);
+    await pen('pointerover', '.forward-only-editor');
+    await pen('pointerout', '.forward-only-editor'); await pen('pointerover', 'body');
+    await sleep(1600);
+    const crossed = await look('.forward-only-editor');
+    ok('S6 a pen that crosses from one thing to another is still near: the field stays', crossed?.ta === 'none', crossed);
+
+    await pen('pointerout', '.forward-only-editor');
+    await sleep(300);
+    const soon = await look('.forward-only-editor');
+    await sleep(1400);
+    const later = await look('.forward-only-editor');
+    const again = await swipe('.forward-only-editor');
+    ok('S7 the pen gone about a second, the finger scrolls her Page again', soon?.ta === 'none' && later?.ta === 'manipulation' && again.after.top > 200, { soon: soon?.ta, later: later?.ta, top: [again.before.top, again.after.top] });
   });
 } catch (e) { console.log('ERROR ' + (e?.stack || e)); fails += 1; }
 console.log(`\nTABLET-SCROLL-DEC25 VERIFY: ${fails === 0 && count === EXPECTED ? 'PASS' : 'FAIL'} (${count - fails}/${EXPECTED})`);
