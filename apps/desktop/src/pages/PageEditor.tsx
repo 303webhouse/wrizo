@@ -72,6 +72,7 @@ import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/
 import { putTemplatesAway, subscribeTemplates, takeAsk, templatesPutAway, templatesVersion } from '../reorg/templateAsk';
 import { bookPageOf, specialOf, type BookPage } from '../reorg/docKinds';
 import { styleGuideOf, menuTypeOf } from '../reorg/docSettings';
+import { askHere, useSectionQuestions } from '../reorg/sectionAskHere';
 import { lineNumbersOn } from '../reorg/pageSetupScope';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus, wantPartFocus } from '../reorg/partFocus';
@@ -470,6 +471,9 @@ function PageEditorView({ id }: { id: string }) {
   const sourcesHere = reorgTop && !unborn && !!realEntry && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'sources';
   // A BOOK'S OWN PAGE, on a story (Fable, Dec 26): laid on the Page as a book lays it, with one gray line while it is empty (the app's, never in a file)
   const bookPage = reorgTop && !unborn && !!realEntry && menuTypeOf(id) === 'story' ? bookPageOf(entry.pageSettings?.name ?? '') : null;
+  // THE QUESTION AN EMPTY SECTION OF A PRESET SHOWS (reorg/sectionAskHere.ts; Fable, Dec 26): the app's, gone at her first letter, never kept, counted or in a file. None in Free Write or Publish, and none where she turned them off
+  const asking = useSectionQuestions();
+  const ask = asking && reorgTop && !unborn && !!realEntry && !bookPage && mode !== 'journal' && !publishing && !text.trim() && !entry.strokes?.length ? askHere(id) : null;
   // A SECTION FROM HER WORLD builds itself the same way (store/worldSections.ts; Dec 24), and stays up with nothing to show: its page says so
   const worldHere = reorgTop && !unborn && !!realEntry && buildsWorld({ ...entry, text });
   // HER INDEX (store/bookIndex.ts) is settled the same way. `indexByHand`: she asked to write an empty one herself
@@ -1326,6 +1330,8 @@ function PageEditorView({ id }: { id: string }) {
       data-book-page={bookPage ?? undefined}
       style={{ position: 'relative', width: '100%', minHeight: '100%' }}
     >
+      {ask && !layoutPick && !titleSheet && !built && !indexOn && <div id={SECTION_ASK_ID} className="wz-book-line" data-section-ask="" aria-hidden="true"
+        style={{ fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}>{ask}</div>}
       {bookPage && !text.trim() && <div className="wz-book-line" data-book-line="" aria-hidden="true">{dt(BOOK_LINE[bookPage]).replace('{year}', String(new Date().getFullYear()))}</div>}
       {layoutPick ? (
         <TemplateSheet
@@ -1384,7 +1390,7 @@ function PageEditorView({ id }: { id: string }) {
         onBlur={() => { if (editorRef.current) inkCaretRef.current = getCaretOffset(editorRef.current) ?? inkCaretRef.current; setFocused(false); flush(); }}
         placeholder=""
         ariaLabel="Page writing surface"
-        ariaDescribedBy={ESC_HINT_ID}
+        ariaDescribedBy={ask ? `${SECTION_ASK_ID} ${ESC_HINT_ID}` : ESC_HINT_ID}
         penColor={penColor}
         forwardLock={mode === 'journal' ? forwardLock : true}
         style={{
@@ -2228,6 +2234,7 @@ const NotesHome = later(5, () => import('../components/notes/NotesHome').then((m
 // instead (AB1 S1/S2) — Board still never gets a mode strip; Script does
 // (Draft live, Free Write/Revise/Workshop deferred — script Free-write
 // itself is still AB2).
+const SECTION_ASK_ID = 'wz-section-ask';
 const BOOK_LINE: Record<BookPage, 'bookLineCopyright' | 'bookLineDedication' | 'bookLineEpigraph' | 'bookLineAbout'> = { copyright: 'bookLineCopyright', dedication: 'bookLineDedication', epigraph: 'bookLineEpigraph', about: 'bookLineAbout' };
 
 export function PageEditor() {

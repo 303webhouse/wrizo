@@ -194,6 +194,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   flip('iconnames', 'settingsRailNames', ['names on icons', 'icon names', 'rail names', 'labels'], '[data-rail-names-switch]'),
   flip('turnsound', 'findTurnSound', ['page turn sound', 'page-turn', 'turning sound'], '.wz-cascade-turnsound'),
   flip('offernames', 'settingsOfferNames', ['offer to connect', 'name i type', 'connect a name'], '[data-offer-names]'),
+  flip('sectionquestions', 'sectionQuestions', ['questions', 'gray question', 'hint', 'hints'], '[data-section-questions]'),
   flip('noerase', 'settingsNoErasing', ['no erasing', 'erasing', 'forward only', 'backspace'], '[data-no-erasing]'),
   flip('askdelete', 'settingsAskBeforeDelete', ['ask before deleting', 'confirm delete', "don't ask me again"], '[data-ask-delete]'),
   flip('freeprompts', 'settingsFreePrompts', ['prompts', 'writing prompts', 'sprint prompts'], '[data-sprint-use]', { ai: true }),

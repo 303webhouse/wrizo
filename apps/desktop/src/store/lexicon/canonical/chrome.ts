@@ -3784,6 +3784,7 @@ export const CANONICAL_CHROME = {
   exportFlags: "Before You Export · {n} to Check",
   exportStop: "No Part Is Ticked To Go Out",
   exportTickAll: "Tick Every Part",
+  sectionQuestions: 'Questions in Empty Sections',
   bookLineCopyright: '© {year}, your name',
   bookLineDedication: 'Who is it for?',
   bookLineEpigraph: 'Whose words open the book?',

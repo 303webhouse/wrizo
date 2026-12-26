@@ -43,7 +43,7 @@ const isScript = (id: string): boolean => getJournalEntry(id)?.pageType === 'scr
 /** Has what goes out a break of hers between scenes? (The window's row for them stands only then; where the file takes a Section's words as they are, it has none to show.) */
 export const hasScenes = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && !isScript(p.id) && !p.plain && !p.contents && !p.titlePage && !p.blockHead && !(p as { poem?: boolean }).poem && (p.src ?? p.md).split('\n').some(isBreakLine));
 /** Has what goes out a Section's name printed over it? (The window's rows for the names stand only then.) */
-export const hasNames = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && !p.bare && !p.titlePage && !!p.name.trim());
+export const hasNames = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && (!p.bare || p.unsaid) && !p.titlePage && !!p.name.trim());
 const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang);
 
 /** The document as she has set it, for every writer: the same parts with her picks laid over each (absent keys: the part as it is). */
@@ -61,7 +61,7 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
     if (lines && f.align) out.justify = f.align === 'justify';
     if (lines && f.paras) out.firstLine = f.paras === 'indent';
     if (!own && f.breaks) out.breaks = f.breaks;
-    if (f.names === 'none') out.bare = true; else if (f.names) out.nameAt = f.names;
+    if (f.names === 'none') out.bare = true; else if (f.names) { out.nameAt = f.names; if (out.unsaid) delete out.bare; }   // (Left or Center asks for a preset's working names too)
     if (f.nameSize) out.nameSize = f.nameSize;
     if (f.caps) out.nameCaps = true;
     if (f.third) out.nameThird = true;
@@ -80,7 +80,7 @@ export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | un
     if (f.setup) out.setup = pageSetupOf({ ...p.setup, ...f.setup, ...(f.setup.margins ? { chosen: true as const } : {}) });
     if (!own) { if (f.face) out.face = f.face; if (f.points) out.points = f.points; }
     if (!own && !verseOrSet(p) && f.paras) { if (f.paras === 'indent') { out.indent = true; out.tight = true; } else { delete out.indent; out.tight = false; } }
-    if (f.names === 'none') out.bare = true;
+    if (f.names === 'none') out.bare = true; else if (f.names && out.unsaid) delete out.bare;
     if (f.nameSize) out.nameSize = f.nameSize;
     if (f.third) out.nameThird = true;
     if (f.fresh !== undefined && !p.endsPage) { delete out.ownPage; if (f.fresh && p.level <= depth) out.ownPage = true; }
@@ -107,16 +107,17 @@ export function sheetStyle(p: { page?: Partial<PageSetup>; size?: number }, page
 const one = <T,>(all: readonly T[]): T | null => (all.length && all.every((x) => x === all[0]) ? all[0]! : null);
 /** What her document wears before she picks anything, for the window's rows: null where her Sections differ. A PDF has a face of its own where neither she nor her guide has one, is set at 12 whatever a Page's size, leaves an
  *  in-world document's dress on the Page, and cannot hold a face from her own computer: `lacks` is the first of those. A web page is in Georgia; an e-book is as its reader's device has it: null. */
-export function formatNow(doc: PubDoc, ids: readonly string[] | null, way: Way): { face: string | null; points: number | null; lacks?: string; fresh: boolean; indent: boolean; setup: PageSetup; name: number | null } {
+export function formatNow(doc: PubDoc, ids: readonly string[] | null, way: Way): { face: string | null; points: number | null; lacks?: string; fresh: boolean; indent: boolean; setup: PageSetup; name: number | null; /** where her Section names stand till she picks: none, where every one is a preset's working name */ names: 'left' | 'none' } {
   const pdf = way === 'pdf';
   const going = doc.parts.filter((p) => !ids || ids.includes(p.id)), prose = going.filter((p) => !p.story && !isScript(p.id)), said = prose.filter((p) => p.words > 0), hers = said.length ? said : prose;
   const plain = pdf && !paperGuide(going) ? 'Courier Prime' : WORD_FACE, faceOf = (p: PubViewPart): string => (pdf && p.dress ? plain : p.face ?? plain), lacks = pdf ? hers.map(faceOf).find((n) => !pdfCanSet(n)) : undefined;
-  if (way === 'html' || way === 'epub') return { face: way === 'html' ? 'Georgia' : null, points: null, fresh: false, indent: false, setup: pageSetupOf((hers[0] ?? going[0])?.page), name: null };
+  const called = going.filter((p) => (!p.bare || p.unsaid) && !p.titlePage && p.name.trim()), names = called.length && called.every((p) => p.unsaid) ? 'none' as const : 'left' as const;
+  if (way === 'html' || way === 'epub') return { face: way === 'html' ? 'Georgia' : null, points: null, fresh: false, indent: false, setup: pageSetupOf((hers[0] ?? going[0])?.page), name: null, names };
   // her Section names as the file has them until she picks: the first one's own heading size (12 points under a paper guide)
-  const first = going.find((p) => !p.bare && !p.titlePage && p.name.trim());
+  const first = called[0];
   const name = !first ? null : paperGuide(going) ? 12 : (pdf && (first as { headSize?: number }).headSize) || headingPoints((doc.title === null ? 1 : 2) + Math.max(0, Math.min(2, first.level)));
   return {
     face: one(hers.map((p) => (pdf && !pdfCanSet(faceOf(p)) ? WORD_FACE : faceOf(p)))), points: pdf ? WORD_POINTS : one(hers.map((p) => p.size ?? WORD_POINTS)), ...(lacks ? { lacks } : {}),
-    fresh: going.some((p) => p.ownPage && !p.endsPage && (!going.some((x) => x.opens) || p.opens)), indent: going.some((p) => !!p.guide), setup: pageSetupOf((hers[0] ?? going[0])?.page), name,
+    fresh: going.some((p) => p.ownPage && !p.endsPage && (!going.some((x) => x.opens) || p.opens)), indent: going.some((p) => !!p.guide), setup: pageSetupOf((hers[0] ?? going[0])?.page), name, names,
   };
 }

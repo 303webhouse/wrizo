@@ -41,6 +41,8 @@ export interface PubPart {
   builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
   /** no heading is printed over it (her Map: the picture has its own title, as on her Page), so where its words are none, as in Markdown and plain text, nothing of it is written */
   bare?: boolean;
+  /** a preset's working name (reorg/sectionAsks.ts herNames): out of the file until she picks where the names stand */
+  unsaid?: true;
   /** it is a Title Page, in whatever layout: it says its own title (coveredTitle), and a manuscript sets its own (reorg/submissionOut.ts) */
   titlePage?: true;
   /** the paper guide its Doc is under: Word and the PDF set it that way (paperGuide) */

@@ -93,7 +93,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
       </div>
     </div>
   );
-  const align = value.align ?? (way === 'epub' ? null : 'left'), indent = value.paras ? value.paras === 'indent' : now.indent, at = value.names ?? 'left', fresh = value.fresh ?? now.fresh;
+  const align = value.align ?? (way === 'epub' ? null : 'left'), indent = value.paras ? value.paras === 'indent' : now.indent, at = value.names ?? now.names, fresh = value.fresh ?? now.fresh;
   const paper: PageSetup = { ...now.setup, ...value.setup };
   const lay = (patch: Partial<PageSetup>) => pick({ setup: { ...value.setup, ...patch } });
   const stock: Stock = paper.stock ?? 'letter', printed = isBook(stock);

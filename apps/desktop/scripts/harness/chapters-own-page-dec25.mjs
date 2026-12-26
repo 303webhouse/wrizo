@@ -31,7 +31,9 @@ try {
     const steps = await fresh('story', 'novel');
     steps.push(await section('Chapter 1')); await write(['The tide came in under the door.']); const f1 = await foot('[2,4]');
     steps.push(await section('Chapter 2')); await write(['Maren counted the hulls again.']); const f2 = await foot('[3,4]');
-    ok('B1 a new Novel: the foot says Chapter 1 on page 2 and Chapter 2 on page 3, of 4', steps.every(Boolean) && J(f1) === '[2,4]' && J(f2) === '[3,4]', { steps, f1, f2 });
+    // PARKED - SUPERSEDED (Fable, Dec 26: "Front Matter" is a working name and prints nowhere, so with no words in it that Section takes no page), verbatim:
+    //> ok('B1 a new Novel: the foot says Chapter 1 on page 2 and Chapter 2 on page 3, of 4', steps.every(Boolean) && J(f1) === '[2,4]' && J(f2) === '[3,4]', { steps, f1, f2 });
+    ok('B1 a new Novel: the foot says Chapter 1 on page 1 and Chapter 2 on page 2, of 3', steps.every(Boolean) && J(f1) === '[1,3]' && J(f2) === '[2,3]', { steps, f1, f2 });
 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novel-')); await app.enableDownloads(dir);
     const files = async () => { const o = await press('.reorg-top-export', 2000), said = await ev("(document.querySelector('[role=dialog]')?.innerText || '').match(/(\\d+) PAGES?/i)?.[1] ?? null");
@@ -42,12 +44,16 @@ try {
       for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(800);
       return { o, word, pdf, said: +said, breaks, leaves, made }; };
     const all = await files();
-    ok('B2 Export says 4 Pages, the PDF has 4, and Word begins three of the four Sections on a new page', all.o && all.word && all.pdf && all.said === 4 && all.breaks === 3 && all.leaves === 4, all);
+    // PARKED - SUPERSEDED (Fable, Dec 26: "Front Matter" is a working name and prints nowhere, so with no words in it that Section takes no page), verbatim:
+    //> ok('B2 Export says 4 Pages, the PDF has 4, and Word begins three of the four Sections on a new page', all.o && all.word && all.pdf && all.said === 4 && all.breaks === 3 && all.leaves === 4, all);
+    ok('B2 Export says 3 Pages, the PDF has 3, and Word begins each chapter after the first on a new page', all.o && all.word && all.pdf && all.said === 3 && all.breaks === 2 && all.leaves === 3, all);
 
     // Chapter 3 becomes a scene of Chapter 2: moved in one step, as its row's menu does
     const moved = await ev("(() => { const W = window, id = [...document.querySelectorAll('[data-reorg-parts] [data-part-row]')].map((r) => ({ id: r.dataset.partRow, name: r.querySelector('.reorg-parts-name')?.textContent.trim() })).find((r) => r.name === 'Chapter 3')?.id; if (!id) return null; const e = W.wrizoPatchEntry(id, {}); W.wrizoPatchEntry(id, { pageSettings: { ...(e.pageSettings ?? {}), name: 'The Stairs', level: 1 } }); W.wrizoFlushNow(); return id; })()");
     await sleep(600); const f3 = await foot('[3,3]');
-    ok('B3 a scene under a chapter runs on: three pages', !!moved && J(f3) === '[3,3]', { moved, f3 });
+    // PARKED - SUPERSEDED (Fable, Dec 26: "Front Matter" is a working name and prints nowhere, so with no words in it that Section takes no page), verbatim:
+    //> ok('B3 a scene under a chapter runs on: three pages', !!moved && J(f3) === '[3,3]', { moved, f3 });
+    ok('B3 a scene under a chapter runs on: two pages', !!moved && J(f3) === '[2,2]', { moved, f3 });
 
     const short = await fresh('story', 'short-story'); await write(['The water had been in the kitchen.']); const f4 = await foot('[1,1]');
     await menuAt(app, 'left', 'parts'); const rows = await ev("document.querySelectorAll('[data-reorg-parts] [data-part-row]').length");
