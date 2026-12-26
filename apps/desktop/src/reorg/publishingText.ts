@@ -11,6 +11,7 @@
 //   - A Part with no words and no name goes out as nothing.
 
 import type { SceneAs } from '../store/markRuns';
+import { poemLine } from '../store/entryText';
 
 export type PubFormat = 'md' | 'txt' | 'html';
 
@@ -156,7 +157,7 @@ function withLists(picked: PubPart[]): PubPart[] {
   return made.flatMap((p, i) => {
     if (!p.contents) return [p];
     // (a Map with no land to draw puts nothing in the file, so it is not listed)
-    const toc = made.slice(i + 1).filter((x) => x.name.trim() && !(x.bare && !x.html.trim()) && (!x.matter || x.matter === 'about')).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...((x.bare && x.matter !== 'about') || x.pictured ? { bare: true } : {}) }));
+    const toc = made.slice(i + 1).map((x) => { const q = x as PubPart & { poem?: true }; return q.poem && !x.name.trim() ? { ...x, name: poemLine(x.src ?? x.md) } : x; }).filter((x) => x.name.trim() && !(x.bare && !x.html.trim()) && (!x.matter || x.matter === 'about')).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...((x.bare && x.matter !== 'about') || x.pictured ? { bare: true } : {}) }));
     return toc.length ? [{ ...p, toc, ...contentsWords(toc) }] : [];
   });
 }

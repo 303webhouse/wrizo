@@ -169,7 +169,7 @@ export function publicationFacts(entryId: string): BxPart[] {
   const { docId, rows } = publicationList(entryId);
   const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
   // a Contents that fills itself has its rows to send: it is not a Section with no words
-  const named = rows.map((r) => ({ id: r.id, name: getJournalEntry(r.id)?.pageSettings?.name?.trim() ?? '', level: r.level }));
+  const named = rows.map((r) => { const e = getJournalEntry(r.id); return { id: r.id, name: e?.pageSettings?.name?.trim() ?? '', level: r.level, ...(e && menuTypeOf(r.id) === 'poem' ? { poem: true, text: e.text ?? '' } : {}) }; });
   return rows.map((r) => {
     const e = getJournalEntry(r.id);
     const fills = !!e && buildsContents(e) && contentsRows(r.id, named).length > 0;
@@ -240,7 +240,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const files = exportPageFiles({ ...e, text: goes });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds || index ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
-    const web = prose ? markdownToHtml(files.src, { scenes: menuTypeOf(e.id) !== 'poem' }) : '';   // (a poem keeps its own shape: its dividers as she set them)
+    const web = prose ? markdownToHtml(files.src, menuTypeOf(e.id) === 'poem' ? { verse: true } : { scenes: true }) : '';   // (a poem keeps its own shape: its dividers as she set them)
     parts.push({
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
@@ -282,7 +282,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     });
   });
   // a Contents on the reading page: a row for each named Section after it; its pages are set with the rest (reorg/publishPages.ts)
-  const named = parts.map((p) => ({ id: p.id, name: p.name, level: p.level }));
+  const named = parts.map((p) => ({ id: p.id, name: p.name, level: p.level, ...(p.poem ? { poem: true, text: p.src ?? '' } : {}) }));
   for (const p of parts) {
     if (!p.contents) continue;
     const toc = contentsRows(p.id, named);

@@ -20,7 +20,7 @@ import { exportPageFiles } from '../store/pageExport';
 import { isPictureField } from '../store/peoplePickers';
 import { isKept, keptOf } from '../store/keptPerson';
 import { getJournalEntry } from '../store/persistence';
-import { styleGuideOf } from '../reorg/docSettings';
+import { menuTypeOf, styleGuideOf } from '../reorg/docSettings';
 import { readNotes, writeMarkers } from '../reorg/footnotes';
 import { inlineHtml, markdownToHtml, plainToHtml } from '../reorg/publishingHtml';
 import { noteMarker, publicationText } from '../reorg/publishingText';
@@ -41,7 +41,7 @@ function contents(e: Parameters<typeof partsOfDoc>[0], after: readonly string[])
   const sections = [e.id, ...after].map((id) => {
     const x = getJournalEntry(id), map = !!x && buildsOf(x)?.kind === 'map' && buildsWorld(x);
     const empty = !!x && isTreeSection(x) && !treeStands(x);   // a Family Tree with nobody in it puts nothing on a page either
-    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : empty ? { bare: true } : {}) };
+    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, ...(x && menuTypeOf(id) === 'poem' ? { poem: true, text: x.text ?? '' } : {}), ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : empty ? { bare: true } : {}) };
   });
   const rows = contentsRows(e.id, sections);
   return rows.length ? `<ol class="mc-toc">${rows.map((r) => `<li style="margin-left:${r.level * 16}px">${esc(r.name)}</li>`).join('')}</ol>` : '';
