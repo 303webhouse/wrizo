@@ -74,14 +74,14 @@ await withHarness(async (app) => {
 
     await step(3, 'typed', 'she types a chapter', async () => {
       await caretAtEnd();
-      await app.typeKeys('The Harbour\nThe boat came in before light, low in the water, and nobody on the quay would say what was in it.\nMaren counted the crates twice. The second count was short by one, and she wrote both numbers down.\n');
+      await app.typeKeys('The Harbour\nThe boat came in before light, low in the water, and nobody on the quay would say what was in it.\nMaren counted the crates twice. The second count was short by one, and she wrote both numbers down.\nThe harbour master wanted the manifest, and the captain said there had never been one. He said it kindly, the way a man talks to a child who has asked for the moon. Behind him two of the crew were lifting the last of the salt, and a third stood with a hand on the hatch.\nShe did not argue. She had learned on this quay that a short count is a thing you keep to yourself until you know who else has counted, so she put the pencil behind her ear and watched the hatch.\n');
       await sleep(2600);
       const s = await stored();
       return { pages: s?.pages, words: s?.text?.split(/\s+/).filter(Boolean).length, start: s?.text?.slice(0, 40) };
     });
 
     await step(4, 'draft', 'she goes to Draft', async () => {
-      const pressed = await press('.desk-mode-strip [data-mode-key="drafting"]', 1200);
+      const pressed = await press('.desk-mode-strip [data-mode-key="draft"]', 1200);
       return { pressed, editor: await ev(`!!document.querySelector('${ED}')`), keys: await ev("[...document.querySelectorAll('.desk-mode-strip [data-mode-key]')].map((b) => b.getAttribute('data-mode-key'))") };
     });
 
