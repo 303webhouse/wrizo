@@ -1284,8 +1284,12 @@ export function BoardEditor({ id }: { id: string }) {
       if (e.key !== 'Enter') setBoxes((prev) => prev.map((b) => (b.id === bornBlank ? { ...b, text: e.key } : b)));   // her first letter is the Card's first letter
       setBornBlank(null); setPopupBoxId(bornBlank);
     };
-    window.addEventListener('keydown', key, true);
-    return () => window.removeEventListener('keydown', key, true);
+    // her press is read here: the canvas takes the pointer for a move, so the Card hears no click. A drag is still a move
+    let at: { x: number; y: number } | null = null;
+    const down = (e: PointerEvent) => { const t = e.target as Element; at = e.button === 0 && t.closest?.(`[data-box-id="${bornBlank}"]`) && !t.closest('button') ? { x: e.clientX, y: e.clientY } : null; };
+    const up = (e: PointerEvent) => { if (at && Math.hypot(e.clientX - at.x, e.clientY - at.y) < 6) window.setTimeout(() => { setBornBlank(null); setPopupBoxId(bornBlank); }, 0); at = null; };
+    window.addEventListener('keydown', key, true); window.addEventListener('pointerdown', down, true); window.addEventListener('pointerup', up, true);
+    return () => { window.removeEventListener('keydown', key, true); window.removeEventListener('pointerdown', down, true); window.removeEventListener('pointerup', up, true); };
   }, [bornBlank, popupBoxId, selectedId]);   // eslint-disable-line react-hooks/exhaustive-deps
   const bornCardRef = useRef<(() => void) | null>(null), bornDone = useRef(false);
   useEffect(() => { if (!bornDone.current) bornCardRef.current?.(); });
@@ -1823,7 +1827,6 @@ export function BoardEditor({ id }: { id: string }) {
               className="board-box"
               data-box-id={box.id}
               tabIndex={box.id === bornBlank ? 0 : undefined}
-              onClick={box.id === bornBlank ? () => { setBornBlank(null); openCard(box); } : undefined}
               data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined}
               data-sheet={sheetOf(box) ?? undefined}
               data-kind={box.kind}
