@@ -229,6 +229,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const inset = strip && strip.width > 0 ? strip.right - s.left : 0;
       // #138: with a menu open the page yields from that side only (pageScale.ts pageYieldFor); the zoom hides the openers, so it never yields there
       let k = kRest, shift = 0, frontRoom: number | null = null;
+      const over = window.innerWidth < 1100;   // PROBE
+      { const el = document.documentElement; el.toggleAttribute('data-upright', over); if (over) { const half0 = (PAGE_W_BASE * kRest) / 2, mid0 = s.left + s.width / 2; el.style.setProperty('--wz-over-l', `${Math.max(8, mid0 - half0)}px`); el.style.setProperty('--wz-over-r', `${Math.max(8, window.innerWidth - mid0 - half0)}px`); } }
       const small = onePanelAt(window.innerWidth);
       const zoomed = !!stage.querySelector('.mode-pagecol[data-zoom="true"]');
       // #142: a pop-out from the rail takes its room from the page too. Its layers are the rail's own: the pop-out, and the second one some of them open beside it
@@ -304,14 +306,15 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         }
         const leftLimit = Math.max(tools ? railRight + frontW + lane : -Infinity, popLimit ?? -Infinity);
         const rightLimit = Math.min(tutor ? viewRight - backW - lane : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
-        const y = pageYieldFor(centre, kRest, leftLimit === -Infinity ? null : leftLimit, rightLimit === Infinity ? null : rightLimit);
+        // PROBE (MOBILE-B, Dec 25): under 1100 the menu lies over the Page and the Page keeps its full width
+        const y = over ? { k: kRest, shift: 0 } : pageYieldFor(centre, kRest, leftLimit === -Infinity ? null : leftLimit, rightLimit === Infinity ? null : rightLimit);
         k = y.k; shift = y.shift;
         if (from != null && rail) {
           const room = Math.max(oneFree, Math.floor(centre + shift - (PAGE_W_BASE * k) / 2 - RAIL_GAP - opener - from));
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }
-        if (tools && (small || pairW)) frontRoom = Math.floor(Math.min(pairW || Infinity, centre + shift - (PAGE_W_BASE * k) / 2 - railRight - lane));
+        if (!over && tools && (small || pairW)) frontRoom = Math.floor(Math.min(pairW || Infinity, centre + shift - (PAGE_W_BASE * k) / 2 - railRight - lane));
       }
       rail?.toggleAttribute('data-one-layer', one);
       if (rail && from == null && rail.style.getPropertyValue('--wz-second-room')) { rail.style.removeProperty('--wz-rail-room'); rail.style.removeProperty('--wz-second-room'); }

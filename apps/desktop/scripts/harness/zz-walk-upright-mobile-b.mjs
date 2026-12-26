@@ -205,7 +205,8 @@ const openSide = async (side) => {
 };
 const shut = async () => {
   for (const s of ['left', 'right']) if (await isOpen(s)) await press({ sel: handle[s] }, 900);
-  for (const sel of ['.wz-export-x', '.wz-cascade-close']) if (await ev(`!!document.querySelector('${sel}')`)) await press({ sel }, 900);
+  if (await ev(`!!document.querySelector('[data-export-close]')`)) await press({ sel: '[data-export-close]' }, 900);
+  if (await ev(`[...document.querySelectorAll('.wz-cascade-panel:not([data-visible="false"])')].some((e) => e.getBoundingClientRect().width > 40)`)) await press({ text: 'Close' }, 900);
 };
 const tab = async (side, name) => {
   if (!(await openSide(side))) { log(`   the ${side} menu did not open`); return; }
