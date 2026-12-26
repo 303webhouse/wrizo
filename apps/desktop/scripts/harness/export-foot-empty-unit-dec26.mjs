@@ -4,6 +4,7 @@
 //   FE2  a Contents in the count lists what the count has, the one she is in with them; with nothing to list it takes none, unless she is in it
 //   FE3  in What Goes Out such a Contents stays home
 //   FE4  the phone's Contents lists the same ones
+//   FE5  an Index with no entry takes no page; with one it keeps it, as What Goes Out has it
 //   FE0  mutant: with nothing left out, FE1 is red
 // Run: node scripts/harness/export-foot-empty-unit-dec26.mjs   (from apps/desktop)
 import { createRequire } from 'node:module';
@@ -29,14 +30,14 @@ const files = { name: 'files', setup(b) {
   b.onResolve({ filter: /^@fontsource.*\.css$/ }, (a) => ({ path: a.path, namespace: 'css' })); b.onLoad({ filter: /.*/, namespace: 'css' }, () => ({ contents: '', loader: 'js' }));
 } };
 
-const ENTRY = "export * as P from './store/persistence'; export { footParts } from './reorg/footHome'; export { publicationFacts } from './reorg/publishing'; export { stayHome } from './reorg/beforeExportRules'; export { phonePage } from './mobile/phonePage'; export { docRun } from './store/pageMeasure'; export { holds } from './components/usePageBreaks';";
+const ENTRY = "export * as P from './store/persistence'; export { footParts } from './reorg/footHome'; export { publicationFacts } from './reorg/publishing'; export { stayHome } from './reorg/beforeExportRules'; export { phonePage } from './mobile/phonePage'; export { docRun } from './store/pageMeasure'; export { holds } from './components/usePageBreaks'; export { addWord } from './reorg/indexActs';";
 const load = async (mutate) => {
   const plugins = mutate ? [files, { name: 'mutant', setup(b) { b.onLoad({ filter: mutate.file }, (a) => { const t = readFileSync(a.path, 'utf8'); if (!t.includes(mutate.find)) throw new Error('mutant text not found: ' + mutate.find); return { contents: t.replace(mutate.find, mutate.to), loader: 'ts' }; }); } }] : [files];
   const r = await build({ stdin: { contents: ENTRY, resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', jsx: 'automatic', loader: { '.css': 'empty', '.woff': 'empty', '.woff2': 'empty', '.svg': 'empty', '.png': 'empty', '.ttf': 'empty' }, define: { 'import.meta.env': '{}' }, plugins });
   return import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'));
 };
 
-const J = JSON.stringify, EXPECTED = 5;
+const J = JSON.stringify, EXPECTED = 6;
 let failed = 0, total = 0;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail === undefined || pass ? '' : '  ' + J(detail).slice(0, 900)}`); };
 
@@ -92,6 +93,13 @@ try {
   const ids = BOOK.map(([key]) => book.ids[key]);
   const phone = V.phonePage(book.ids.toc, ids.slice(0, 1), ids.slice(2)).replace(/<\/li>/g, '\n').replace(/<[^>]+>/g, '').trim().split('\n');
   ok('FE4 the phone\'s Contents lists the same ones', J(phone) === J(want), { phone, want });
+
+  const ix = doc(V.P, 'Long Tide', [['one', 'Chapter 1', 'The tide came in.'], ['index', 'Index', '']]);
+  const indexEmpty = () => V.publicationFacts(ix.ids.one).find((p) => p.id === ix.ids.index)?.empty;
+  const before = [counted(V, ix, 'one').gone, indexEmpty()];
+  V.addWord(ix.set.id, 'tide');
+  const after = [counted(V, ix, 'one').gone, indexEmpty()];
+  ok('FE5 an Index with no entry takes no page; with one it keeps it, as What Goes Out has it', J(before) === J([['index'], true]) && J(after) === J([[], false]), { before, after });
 
   const M = await load({ file: /reorg[\\/]footHome\.ts$/, find: 'new Set(stayHome(', to: 'new Set<string>([] || stayHome(' });
   const again = doc(M.P, 'Tide Report Again', BOOK), mutant = counted(M, again, 'one');
