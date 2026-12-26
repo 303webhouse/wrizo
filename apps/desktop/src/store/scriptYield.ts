@@ -9,7 +9,7 @@ import { settled } from './settle';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reorgFor } from '../reorg/flag';
 import { chromeK } from '../reorg/chromeScale';
-import { onePanelAt, YIELD_FLOOR } from './pageScale';
+import { NARROW_FLOOR, NARROW_W, onePanelAt, YIELD_FLOOR } from './pageScale';
 import { edgeHere, menuLane, menuOverRail } from './pageEdge';
 import { DRAWER_MIN, fadeLeftMs } from './menusDrawers';
 
@@ -66,7 +66,8 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         const left = fadeLeftMs(given.current.side === 'r' ? '.wz-tutor-panel' : '.wz-sliver-panel');
         if (left > 0) { fading = window.setTimeout(apply, left + 20); return false; }
       }
-      let give = 0, room = 0, half = 0;
+      let give = 0, room = 0, half = 0, over = false;   // over: under NARROW_W, no room that keeps her words readable (the sheet stands, the menu lies over it)
+      const narrow = window.innerWidth < NARROW_W;
       if (open) {
         const s = stage.getBoundingClientRect(), c = col.getBoundingClientRect();
         // the page as it stands with no menu
@@ -82,18 +83,24 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         // above 1600 both menus take one width, DeskFrame's --wz-menu-common (the sheet is an ordinary Page's width, Fable, Dec 22); where it has published none, the rule that stood
         const common = small ? 0 : parseFloat(document.documentElement.style.getPropertyValue('--wz-menu-common')) || 0;
         const want = small ? 320 * k : common || Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, lane + back) - lane : back);
+        const most = Math.floor(width * (1 - (narrow ? NARROW_FLOOR : YIELD_FLOOR)));
         if (side === 'r') {
           // the right menu ends at the stage's edge, as beside a prose Page: components/Tutor.tsx measures the room this leaves it
-          give = Math.max(0, Math.min(Math.ceil(right + lane + want - s.right), Math.floor(width * (1 - YIELD_FLOOR))));
-          half = right - give - (s.left + s.width / 2);
+          const need = Math.ceil(right + lane + want - s.right);
+          over = narrow && need > most;
+          give = over ? 0 : Math.max(0, Math.min(need, most));
+          half = over ? s.right - want - lane - (s.left + s.width / 2) : right - give - (s.left + s.width / 2);
         } else {
-          if (small) give = Math.max(0, Math.min(Math.ceil(rail + want + lane - left), Math.floor(width * (1 - YIELD_FLOOR))));
-          room = Math.floor(Math.min(want, left + give - rail - lane));
-          half = s.left + s.width / 2 - (left + give);
+          const need = Math.ceil(rail + want + lane - left);
+          over = narrow && need > most;
+          if (small && !over) give = Math.max(0, Math.min(need, most));
+          room = Math.floor(over ? want : Math.min(want, left + give - rail - lane));
+          half = over ? s.left + s.width / 2 - (rail + want + lane) : s.left + s.width / 2 - (left + give);
         }
       }
       const set = () => {
         for (const v of VARS) stage.style.removeProperty(v);
+        if (open && over) stage.setAttribute('data-over', side); else stage.removeAttribute('data-over');
         if (!open) stage.removeAttribute('data-yield');
         else {
           stage.style.setProperty('--wz-script-give', `${give}px`);
@@ -122,7 +129,7 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         else place.current = untouched && place.current ? { rest: place.current.rest, held: cap.scrollTop } : null;
       }
       // a size change here fires no observer on the stage: what measured the old edges is told once
-      const key = `${open} ${side} ${give} ${room}`;
+      const key = `${open} ${side} ${give} ${room}${over ? ' over' : ''}`;
       if (key === last || !(open || gave)) return false;
       last = key;
       return true;
