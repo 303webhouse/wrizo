@@ -4,12 +4,14 @@
 //   CQL3  a Card's own box does as the Page does
 //   CQL4  a printed field (a Title Page's title, a table's cell, a caption) takes them curled, and one Ctrl+Z gives the straight mark back there too
 //   CQL5  a key on a 50,000-word Page costs about what it costs without them
+//   CQL6  "But I--" closes, the dashes become one, and Ctrl+Z walks back step by step
+//   CQL7  a script's own name in the top row stays as typed
 // Run: node scripts/harness/curly-quotes-dec26.mjs (from apps/desktop, after the web build)
 Object.assign(process.env, { WS_CURLY: '1', WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const { menuAt } = await import('../menu-at.mjs');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 5;
+const checks = [], EXPECTED = 7;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 
 await withHarness(async (app) => {
@@ -80,6 +82,20 @@ await withHarness(async (app) => {
   const caption = await inField('[data-figure-caption-in]', "the boat's load");
   ok('CQL4: a title, a table\'s cell and a caption take them curled, and Ctrl+Z gives the straight mark back',
     title.turned === 'The Harbormaster’s Daughter' && title.back === 'The Harbormaster’s Daughter"' && cell.turned === '“Salt”' && cell.back === '“Salt”"' && caption.turned === 'the boat’s load' && caption.back === 'the boat’s load"', { title, cell, caption });
+
+  await fresh(); await seed('dash', ''); await open('dash'); await toEnd();
+  await app.typeKeys('"But I--"'); await sleep(600);
+  const d1 = await words(); await app.keyCombo('z'); await sleep(500); const d2 = await words(); await app.keyCombo('z'); await sleep(500); const d3 = await words();
+  ok('CQL6: "But I--" closes and the dashes become one; Ctrl+Z gives back the dashes, then the straight mark', d1 === '“But I—”' && d2 === '“But I--”' && d3 === '“But I--"', { d1, d2, d3 });
+
+  await ev("(() => { window.wrizoCreateJournalPage({ id: 'scr', text: '', pageType: 'script', source: 'page', origin: 'loose', createdAt: '2026-04-05T00:00:00.000Z' }); window.wrizoFlushNow(); return null; })()");
+  await ev("location.hash = '#/page/scr'; null"); await until("!!document.querySelector('.script-sheet')", 'the script', 30000); await sleep(1500);
+  const opened = await ev("(() => { const b = [...document.querySelectorAll('[data-top-name][data-editable=\"true\"] button')].pop(); if (!b) return false; b.click(); return true; })()");
+  await sleep(500);
+  const box = await until("!!document.querySelector('input.reorg-top-rename')", 'the box', 6000);
+  if (box) { await ev("(() => { const e = document.querySelector('input.reorg-top-rename'); e.focus(); e.select(); return true; })()"); await app.typeKeys("The Keeper's"); await sleep(500); }
+  const said = await ev("document.querySelector('input.reorg-top-rename')?.value ?? null");
+  ok('CQL7: a script\'s own name in the top row stays as typed', opened && box && said === "The Keeper's", { opened, box, said });
 
   const LONG = Array.from({ length: 2500 }, (_, i) => `Line ${i} of the long chapter stands here, plainly, with a few more words to make it long enough today.`).join('\n');
   const median = async (id, off) => {

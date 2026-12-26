@@ -61,7 +61,7 @@ function Name({ id, text, editable, onCommit, why }: { id: string; text: string;
   return (
     <span className="reorg-top-name" data-top-name={id} data-editable="true">
       {editing ? (
-        <input data-curls=""
+        <input data-curls="page"
           className="reorg-top-rename"
           data-top-rename={id}
           value={draft}

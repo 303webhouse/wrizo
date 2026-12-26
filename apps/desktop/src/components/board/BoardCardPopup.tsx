@@ -7,7 +7,7 @@ import { attachHiddenMarkEditing, hiddenMarkEditingFor } from '../../store/hidde
 import { placeCaret } from '../../store/hiddenMarksDom';
 import { revealCaret } from '../../store/caretInView';
 import { applyEmDash, findEmDashTrigger } from '../../store/emDash';
-import { curls, curlTyped } from '../../store/curly';
+import { curls, curlTyped, dashBefore } from '../../store/curly';
 import { classifyEditKind, createTextUndoStack, type EditKind, type TextUndoStack } from '../../store/textUndo';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../../store/voiceWall';
 import { bodyIsEmpty } from '../../store/guided';
@@ -247,6 +247,8 @@ export function BoardCardPopup({
         undoStack.record({ text: plain, caret }, 'boundary');
         commit(curled);
         undoStack.record({ text: curled, caret, own: true }, 'atomic');
+        const dashed = dashBefore(curled, caret! - 1);
+        if (dashed) { commit(dashed.text); undoStack.record({ text: dashed.text, caret: caret! - dashed.cut, own: true }, 'atomic'); redecorate(dashed.text, caret! - dashed.cut); return; }
         redecorate(curled, caret);
         return;
       }
