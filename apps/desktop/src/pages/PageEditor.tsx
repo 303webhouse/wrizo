@@ -1573,10 +1573,10 @@ function PageEditorView({ id }: { id: string }) {
   const specialHere = offering ? specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) : null;
   // (a script's Title Page has one layout, the one its PDF and its files read: Book Title and Report Cover are no play's, and while they stood over it Tab never came to the title. NOMAD, Dec 26)
   const ofScript = specialHere === 'title' && !!entry && partsOfDoc(entry).parts.some((p) => p.kind === 'script');
-  // what the Title Page's empty word line offers: every Section's words but the Title Page's and her sources', rounded as a submission rounds them; a script has no such line (Fable, Dec 26, 10:06 am)
+  // what the Title Page's empty word line offers: every Section's words but the Title Page's and her sources', rounded as a submission rounds them; a script has no such line, nor a paper (Fable, Dec 26, 10:06 and 10:28 am), known as As a Submission knows one: its type, or a paper's guide
   const titleWords = (): string | null => {
-    const { parts } = partsOfDoc(entry);
-    if (parts.some((p) => p.kind === 'script')) return null;
+    const { parts } = partsOfDoc(entry), guide = styleGuideOf(id);
+    if (parts.some((p) => p.kind === 'script') || menuTypeOf(id) === 'paper' || (guide && guide !== 'ap')) return null;
     return aboutWords(parts.reduce((n, p) => { const s = p.id === id ? 'title' : specialOf({ id: p.id, name: p.named ? p.name : '', template: getJournalEntry(p.id)?.pageSettings?.template ?? null }); return s === 'title' || s === 'sources' ? n : n + p.words; }, 0));
   };
   const offered = specialHere === 'title' && !ofScript ? titleOffers(styleGuideOf(id) ?? 'none') : [];
