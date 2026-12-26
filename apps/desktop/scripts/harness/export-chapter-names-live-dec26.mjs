@@ -67,6 +67,8 @@ try {
     const pictured = () => ev(`(() => { const s = document.querySelector('${W} svg[data-export-sheet="pdf"]'); if (!s) return null; const [, , , H] = s.getAttribute('viewBox').split(' ').map(Number);
       return [...s.querySelectorAll('text')].filter((t) => /^chapter \\d$/i.test(t.textContent.trim())).map((t) => ({ t: t.textContent.trim(), size: Number(t.getAttribute('font-size')), down: +(Number(t.getAttribute('y')) / H).toFixed(3) })); })()`);
     const turn = async (which) => { await press(`${W} [data-export-pager] button:${which}-of-type`, 900); };
+    // (a change lays the PDF again and the picture starts at page 1, as it always has: so the second page is turned to afresh before it is read)
+    const page2 = async () => { await turn('first'); await turn('first'); await turn('last'); };
     const sw = async (name) => { await press(`${W} [data-format-row="${name}"] [role="switch"]`, 1500); };
     const made = async (type, probe) => {
       await ev(`(() => { window.__blobs = []; if (window.__spied) return null; window.__spied = 1; HTMLAnchorElement.prototype.click = function () {}; const real = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = real(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; return null; })()`);
@@ -94,20 +96,23 @@ try {
     await typeSize(30); const c5 = await rows(), c6 = await pictured();
     ok('N3 Size: + grows the pictured name and More says it; past 36 or under her words\' is not taken', c.size === '16' && c.door?.said === '16' && c2?.[0]?.size === 16 && c3.size === '16' && c4.size === '16' && c5.size === '30' && c5.door?.said === '30' && c6?.[0]?.size === 30, { c, c2, c3, c4, c5, c6 });
 
-    await sw('caps');
+    await sw('caps'); await page2();
     const d = await rows(), d2 = await pictured();
     ok('N4 Capitals: the pictured name in capitals; More says both', d.caps === 'true' && d.door?.said === '30, Capitals' && d2?.[0]?.t === 'CHAPTER 2', { d, d2 });
 
     await sw('third');
+    await frame('names-third-2560');   // page 1: the document's title heads it, and the two sink together
+    await page2();
     const e = await rows(), e2 = await pictured();
-    await frame('names-third-2560');
     const pages = (s) => Number(/(\d+) pages?/i.exec(s)?.[1] ?? 0);
     ok('N5 A Third Down: the chapter\'s name a third down its page; More says all three; the pages at the head stand', e.third === 'true' && e.door?.said === '30, Capitals, A Third Down' && e2?.[0]?.t === 'CHAPTER 2' && Math.abs(e2[0].down - 1 / 3) < 0.01 && pages(e.sum) >= pages(b.sum) && pages(e.sum) > 0 && e.foot, { e, e2, before, sums: [b.sum, e.sum] });
 
     await open('docx'); await sleep(1200);
     await moreOpen();
-    const wordFile = await made('wordprocessingml', NAMES);
-    ok('N6 the Word file: capitals, 30 points and the room above each name; her letters kept', Array.isArray(wordFile) && wordFile.length === 3 && wordFile.every(([caps, sz, room]) => caps && sz === '60' && Number(room) > 3000), wordFile);
+    const HEADED = `(s) => ({ names: (${NAMES})(s), head: /w:before="(\\d+)"/.exec(s.match(/<w:p>(?:(?!<\\/w:p>)[^])*<\\/w:p>/)?.[0] ?? '')?.[1] ?? null })`;
+    const wordFile = await made('wordprocessingml', HEADED);
+    // the first page is headed by the document's title, so the room stands above that, and each later name has its own
+    ok('N6 the Word file: capitals and 30 points on each name, the room above each page\'s head; her letters kept', wordFile?.names?.length === 3 && wordFile.names.every(([caps, sz]) => caps && sz === '60') && Number(wordFile.head) > 3000 && wordFile.names[0][2] === null && wordFile.names.slice(1).every(([, , room]) => Number(room) > 3000), wordFile);
 
     await open('html'); await sleep(1200);
     await moreOpen();
