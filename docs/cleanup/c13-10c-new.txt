@@ -4775,3 +4775,8 @@ nwEveryday=Everyday
 # (PRESETS-B, Dec 26: Research's Term Paper; Fable, 10:28 and 11:25. "Paper", "Research Paper" and its line above read the new words)
 guideProjWhyTermPaper=A term paper, from its title page to its conclusion, with your question beside it.
 exportNoWords=No Words
+# (INK, Dec 26: quotation marks curl as she types; Curl This Page's Quotes in Find or Do)
+curlQuotes=Curl This Page’s Quotes
+curledOne=Curled 1 quote.
+curledMany=Curled {n} quotes.
+curledNone=No straight quotes on this Page.

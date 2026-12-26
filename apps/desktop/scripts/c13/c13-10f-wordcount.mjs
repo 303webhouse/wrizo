@@ -51,6 +51,9 @@ const KNOWN = [
   ['store/submission.ts', 'title.trim().split(/\\s+/)', "headTitle: a TITLE cut to a word or two for a manuscript's running head, not a count of any page"],
   ['store/storyNames.ts', 'm[0].split(/\\s+/)', "the matched name's words, to check their capitals; not a count"],
   ['store/familyTree.ts', 'n.split(/\\s+/).map((w) => w.length)', "a box's width on her Family Tree, from the longest word of a Card's NAME; not a count of any page"],
+  // (Dec 26, L126: a saved copy's stamp on this device, and the names a Characters page begins its lines with)
+  ['store/persistence/core.ts', "before.split(' ')[0]", "a saved copy's stamp and size, as this device wrote them: the stamp is the first; no words of a page"],
+  ['store/scriptWho.ts', 'words = head.split(/\\s+/)', "namesOnPage: a NAME at the head of a Characters line, to check its capitals; not a count of any page"],
 ];
 const SURFACES = ['components/FirstRunGate.tsx', 'components/HomeFlow.tsx', 'components/ScriptEditor.tsx', 'components/Sliver.tsx', 'pages/JournalEntry.tsx', 'pages/PageEditor.tsx', 'pages/QuickSprint.tsx'];
 
