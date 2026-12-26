@@ -1,17 +1,20 @@
 /* SAVE A COPY (the brief and his picture, Dec 26): the fold in the Text menu and the copy beside her Page. Weights 400, heads 500; no arrows but the fold's own mark. */
+/* the lines are each look's chosen colour (Machina's orange, as his picture has them) */
+.wz-copies, .wz-copy{ --copy-mark:var(--choice, var(--accent-rest)); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-copies, .wz-copy){ --copy-mark:var(--nomad-act, var(--accent-rest)); }
 .wz-copies{ --copy-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); --copy-lit:var(--drawn-tint, color-mix(in srgb, var(--text-hi) 13%, transparent)); }
 .wz-copies-body{ display:flex; flex-direction:column; gap:8px; }
 .wz-copies-body[hidden]{ display:none; }
 .wz-copies-new{ display:flex; gap:8px; align-items:stretch; }
 .wz-copies .wz-copies-name{ flex:1; min-width:0; box-sizing:border-box; min-height:34px; padding:6px 10px; border:0; background:var(--copy-fill); color:var(--text-hi); font:inherit; }
 .wz-copies .wz-copies-name::placeholder{ color:var(--text-mid); }
-.wz-copies .wz-copies-save{ flex:none; min-height:34px; padding:6px 12px; border:0; border-bottom:2px solid var(--accent-rest); background:var(--copy-fill); color:var(--text-hi); font:inherit; font-weight:500; white-space:nowrap; cursor:pointer; }
+.wz-copies .wz-copies-save{ flex:none; min-height:34px; padding:6px 12px; border:0; border-bottom:2px solid var(--copy-mark); background:var(--copy-fill); color:var(--text-hi); font:inherit; font-weight:500; white-space:nowrap; cursor:pointer; }
 .wz-copies-save:hover, .wz-copies-save:focus-visible{ background:var(--copy-lit); }
 .wz-copies-gone{ margin:0; color:var(--text-mid); }
 .wz-copies-gone button{ padding:0 4px; border:0; background:none; color:var(--text-hi); font:inherit; text-decoration:underline; cursor:pointer; }
 .wz-copies-list{ display:flex; flex-direction:column; margin:0; padding:0; list-style:none; }
 .wz-copies-list li{ display:flex; align-items:center; border-left:3px solid transparent; transition:background-color .6s ease; }
-.wz-copies-list li[data-open]{ border-left-color:var(--accent-rest); background:var(--copy-lit); }
+.wz-copies-list li[data-open]{ border-left-color:var(--copy-mark); background:var(--copy-lit); }
 .wz-copies-list li[data-lit]{ background:rgba(46, 125, 79, .28); }
 .wz-copies .wz-copies-row{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:6px 9px; border:0; background:none; color:var(--text-hi); font:inherit; text-align:left; cursor:pointer; }
 .wz-copies-title{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -20,7 +23,7 @@
 .wz-copies-list li:hover .wz-copies-bin, .wz-copies-list li:focus-within .wz-copies-bin{ opacity:1; }
 .wz-copies-bin:hover, .wz-copies-bin:focus-visible{ color:var(--text-hi); }
 @media (hover:none){ .wz-copies .wz-copies-bin{ opacity:1; } }
-.wz-copies button:focus-visible, .wz-copies input:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
+.wz-copies button:focus-visible, .wz-copies input:focus-visible{ outline:1px solid var(--copy-mark); outline-offset:-1px; }
 
 /* the copy, in the Back menu's place; its own Close stands where the menu's would */
 .desk-frame-tutor-anchor:has(+ .desk-frame-tutor-panel-anchor .wz-copy) > .wz-tutor-grip{ visibility:hidden; }
@@ -29,14 +32,14 @@
 .wz-copy-of{ flex:1; min-width:0; }
 .wz-copy-name{ font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .wz-copy-meta{ color:var(--text-mid); font-size:max(11px, .84em); }
-.wz-copy .wz-copy-bring{ flex:none; display:flex; align-items:center; gap:6px; min-height:32px; padding:4px 10px; border:0; border-bottom:2px solid var(--accent-rest); background:var(--copy-fill); color:var(--text-hi); font:inherit; font-weight:500; white-space:nowrap; cursor:pointer; }
+.wz-copy .wz-copy-bring{ flex:none; display:flex; align-items:center; gap:6px; min-height:32px; padding:4px 10px; border:0; border-bottom:2px solid var(--copy-mark); background:var(--copy-fill); color:var(--text-hi); font:inherit; font-weight:500; white-space:nowrap; cursor:pointer; }
 .wz-copy .wz-copy-icon{ flex:none; display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; background:var(--copy-fill); color:var(--text-hi); cursor:pointer; }
-.wz-copy button:focus-visible, .wz-copy-text:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
+.wz-copy button:focus-visible, .wz-copy-text:focus-visible{ outline:1px solid var(--copy-mark); outline-offset:-1px; }
 .wz-copy-said{ margin:0; padding:0 12px 8px; color:var(--text-mid); }
 .wz-copy-said button{ padding:0 4px; border:0; background:none; color:var(--text-hi); font:inherit; text-decoration:underline; cursor:pointer; }
 .wz-copy-parts{ display:flex; flex-wrap:wrap; gap:4px; padding:0 12px 8px; max-height:96px; overflow-y:auto; }
 .wz-copy-parts button{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:3px 8px; border:0; border-bottom:2px solid transparent; background:none; color:var(--text-mid); font:inherit; cursor:pointer; }
-.wz-copy-parts button[aria-pressed='true']{ border-bottom-color:var(--accent-rest); color:var(--text-hi); }
+.wz-copy-parts button[aria-pressed='true']{ border-bottom-color:var(--copy-mark); color:var(--text-hi); }
 .wz-copy-paper{ flex:1; min-height:0; overflow-y:auto; box-sizing:border-box; padding:clamp(18px, 3vw, 56px) clamp(18px, 3vw, 56px); background:var(--paper); color:var(--ink-on-paper); }
 .wz-copy-text{ white-space:pre-wrap; overflow-wrap:break-word; font-family:var(--font-prose); line-height:1.65; user-select:text; counter-reset:figN var(--fig0, 0) tblN var(--tbl0, 0); }
 .wz-copy-text .md-fig-raw{ font-size:0; opacity:0; white-space:normal; }

@@ -168,6 +168,61 @@ try { await withHarness(async (app) => {
   const shelf = await ev('document.body.innerText');
   ok('S9: nor is it on the Shelf', !shelf.toLowerCase().includes('quillwort'), J(shelf.slice(0, 200)));
 
+  // S10: Revise has the fold too, under Track Changes
+  await open('low', 2560, 1250, 'revise');
+  await textMenu();
+  const order = await ev("(() => { const t = document.querySelector('.wz-sliver [data-track-switch]'), c = document.querySelector('.wz-sliver [data-copies]'); return { track: !!t, copies: !!c, under: !!t && !!c && !!(t.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) }; })()");
+  ok('S10: in Revise it stands under Track Changes', order.track && order.copies && order.under, J(order));
+
+  // S11: a script reads as a script, and comes back as one step
+  const SCRIPT = { v: 1, scenes: [{ id: 'h1', heading: { id: 'h1', t: 'scene', text: 'INT. BOATHOUSE - NIGHT' }, body: [{ id: 'a1', t: 'action', text: 'Hesper counts the oars.' }, { id: 'c1', t: 'character', text: 'HESPER' }, { id: 'd1', t: 'dialogue', text: 'Eleven.' }] }] };
+  await ev(`window.wrizoCreateJournalPage({ id: 'scr', text: '', origin: 'loose' }); window.wrizoPatchEntry('scr', { pageType: 'script', script: ${J(SCRIPT)}, pageSettings: { name: 'The boathouse' } }); true`);
+  const lines = () => ev("[...document.querySelectorAll('.desk-frame-stage .script-el, .desk-frame-stage .script-el-active')].map((e) => e.textContent).join(' / ')");
+  await app.emulateDpr(1, 2560, 1250);
+  await ev("location.hash = '#/'; true"); await sleep(300);
+  await ev("location.hash = '#/page/scr'; true");
+  await until("!!document.querySelector('.script-el, .script-el-active')", 20000);
+  await sleep(900);
+  await textMenu(); await fold(); await setName('first pass'); await keys('Enter', 'Enter', 13); await sleep(300);
+  await ev("(() => { const e = [...document.querySelectorAll('.script-el, .script-el-active')].find((x) => x.textContent === 'Eleven.'); e.click(); return true; })()"); await sleep(300);
+  await keys('End', 'End', 35);
+  await app.typeKeys(' Twelve.'); await sleep(2500);
+  const typed = await lines();
+  await ev("[...document.querySelectorAll('[data-copy-row] [data-copy-open]')].at(-1).click(); true");
+  await until("!!document.querySelector('[data-copy-script]')");
+  await sleep(1400);
+  const sc = await ev("({ lines: [...document.querySelectorAll('.wz-copy-line')].map((l) => [l.dataset.el, l.textContent, l.hasAttribute('data-gone')]) })");
+  ok('S11: the copy reads as a script, and the line she changed is marked', typed.includes('Twelve.') && sc.lines.length === 4 && sc.lines[2][0] === 'character' && sc.lines[3][1] === 'Eleven.' && sc.lines[3][2] === true && sc.lines[1][2] === false, J({ typed, sc }));
+  await shot('machina-script-2560');
+  await click('[data-copy-bring]'); await sleep(900);
+  const scriptBack = await lines();
+  await ev("(() => { const e = [...document.querySelectorAll('.script-el, .script-el-active')].find((x) => x.textContent === 'Eleven.'); e?.click(); return true; })()"); await sleep(300);
+  await keys('z', 'KeyZ', 90, 2); await sleep(900);
+  const scriptUndone = await lines();
+  ok('S11: Bring This Back puts the script back, and Ctrl + Z puts back what was there', !scriptBack.includes('Twelve.') && scriptBack.includes('Eleven.') && scriptUndone.includes('Twelve.'), J({ scriptBack, scriptUndone }));
+  await click('[data-copy-close]'); await sleep(700);
+
+  // S12: another Section of the copy: she is taken to it, and it comes back there
+  await ev("window.wrizoPatchEntry('bell', { text: 'The bell was silent.' }); true");
+  const openNamed = async () => { await textMenu(); await fold(); await ev("[...document.querySelectorAll('[data-copy-row] [data-copy-open]')].at(-1).click(); true"); await until("!!document.querySelector('.wz-copy [data-copy-text]')"); await sleep(900); };
+  const bellPart = () => ev("(() => { const b = [...document.querySelectorAll('[data-copy-part]')].find((x) => x.textContent === 'The Harbor Bell'); b.click(); return true; })()");
+  await open('low', 2560, 1250);
+  await openNamed(); await bellPart(); await sleep(400);
+  await click('[data-copy-bring]'); await sleep(2500);
+  const there = await ev("({ hash: location.hash, text: document.querySelector('.forward-only-editor')?.textContent ?? '', copy: !!document.querySelector('.wz-copy') })");
+  ok('S12: Bring This Back for another Section takes her to it and puts its words there, the copy still standing', there.hash.includes('/page/bell') && there.text === TWO && there.copy, J(there));
+  await click('[data-copy-close]'); await sleep(700);
+
+  // S13: a Section she has deleted comes back as a Section; what lies in the Trash is not written over
+  await ev("window.wrizoPatchEntry('bell', { text: 'Changed, then deleted.' }); window.wrizoPatchEntry('bell', { deletedAt: new Date().toISOString() }); true");
+  await open('low', 2560, 1250);
+  await openNamed(); await bellPart(); await sleep(400);
+  await click('[data-copy-bring]'); await sleep(2500);
+  const again = await ev("({ hash: location.hash, text: document.querySelector('.forward-only-editor')?.textContent ?? '' })");
+  const trashed = await ev("(async () => { const db = await new Promise((r) => { const o = indexedDB.open('wrizo-store-v1'); o.onsuccess = () => r(o.result); }); const e = await new Promise((r) => { const q = db.transaction('journalEntries').objectStore('journalEntries').get('bell'); q.onsuccess = () => r(q.result); }); db.close(); return { text: e?.text, deleted: !!e?.deletedAt }; })()");
+  ok('S13: a deleted Section comes back with the copy\'s words as a Section of the Page, and the one in the Trash is left as it was', again.hash.includes('/page/') && !again.hash.includes('/page/bell') && !again.hash.includes('/page/low') && again.text === TWO && trashed.deleted && trashed.text === 'Changed, then deleted.', J({ again, trashed }));
+  await click('[data-copy-close]'); await sleep(700);
+
   // frames: each look, by day and by night, 2560 x 1250 with the copy open; Arbor at 1366
   const stand = async (w, h) => {
     await open('low', w, h);
