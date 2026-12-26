@@ -11,7 +11,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-tablet-menus');
 mkdirSync(FRAMES, { recursive: true });
-const EXPECTED = 5;
+const EXPECTED = 6;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 600)}`}`); };
 const PARA = 'My mother kept bees for thirty years and never once wrote down how she did it, and this spring the second hive woke late. ';
@@ -51,6 +51,17 @@ try {
       await frame(`menu-${n}`);
       ok(`S${n} ${what} comes up from the foot, full width, at most half the screen, with its own scroll; her Page stays where and as big as it was; her caret line is above it`, footed(got) && JSON.stringify(box) === JSON.stringify(rest), { got, box, rest });
     }
+    // each menu shows its own close in its top right corner, and a finger shuts it there
+    const shut = [];
+    for (const press of [".wz-pgedge--left .wz-drawer-tab, .desk-frame-sliver-anchor .wz-sliver-grip", ".wz-pgedge--right .wz-drawer-tab, .desk-frame-tutor-anchor .wz-tutor-grip", ".wz-strip-item[data-category=\"settings\"]"]) {
+      await ev("document.querySelector('.wz-cascade-dock-btn, [aria-label=\"Close\"]')?.click(); null"); await sleep(500);
+      await ev(`document.querySelector(${JSON.stringify(press)})?.click(); null`); await sleep(1600);
+      const x = await ev(`(() => { const sheet = document.querySelector(${JSON.stringify(SHEETS)}); if (!sheet) return null; const q = sheet.getBoundingClientRect(); for (const e of document.querySelectorAll('button')) { if (!/close/i.test(e.getAttribute('aria-label') || '')) continue; const r = e.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; if (cx < q.right - 90 || cx > q.right || cy < q.top || cy > q.top + 90) continue; const h = document.elementFromPoint(cx, cy); if (h && (h === e || e.contains(h))) return { x: cx, y: cy }; } return { none: true }; })()`);
+      if (x && !x.none) { await app.cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x.x, y: x.y }] }); await sleep(60); await app.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(1500); }
+      shut.push({ press: press.slice(0, 30), x, left: (await read()).n });
+    }
+    ok('C1 each menu has its close in its top right corner, and a finger shuts it there', shut.every((g) => g.x && !g.x.none && g.left === 0), shut);
+    await ev(`document.querySelector(".wz-strip-item[data-category=\"settings\"]")?.click(); null`); await sleep(1600);
     const last = await read();
     ok('O1 one menu at a time: after the third, one stands', last.n === 1, last);
     await open(1180, 820);
