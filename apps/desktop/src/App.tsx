@@ -73,6 +73,7 @@ import { useSigningOut } from './store/useSigningOut';
 import { saveHerWords } from './store/saveHerWords';
 import { LogoutBlockedSheet } from './components/LogoutBlockedSheet';
 import { PageTrashedLine } from './components/PageTrashedLine';
+import { ProjectExportDoor } from './reorg/exportDoor';
 import { StaleClientBanner } from './components/StaleClientBanner';
 import { isSignedOutHere, markSignedOutHere, markSessionEnded, liftSessionEndedLock, saveThroughLock, clearSignedOutHere, SIGNED_OUT_KEY } from './store/signedOutHere';
 import { clearLastPlace } from './store/lastPlace';
@@ -587,6 +588,8 @@ export function App() {
         <CoveredPop part="logout" close={clearLogoutBlock}><LogoutBlockedSheet /></CoveredPop>
         {/* TRUST: the line after the Page she was on went to the Trash, with Put It Back. It lies over the page and moves nothing. */}
         <PageTrashedLine />
+        {/* A Project's ⋯, Export (Fable, Dec 26): the window on This Project, whatever she is on. */}
+        <ProjectExportDoor />
         {/* TRUST piece D: the one question about words written signed out. An overlay beside the routes, as the sheet above: it moves and unmounts nothing. */}
         <CoveredPop part="kept"><KeptWordsAsk user={authState === 'authed' ? getCurrentUser()?.id ?? null : null} />{INTAKE_GATE && <IntakeShelfNote />}</CoveredPop>
         {/* NEW BOARD (step 4 S1, behind ?plans=1): the one dialog its doors ask for */}

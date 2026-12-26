@@ -5,7 +5,11 @@ import type { CategoryId, CascadeContext } from '../../components/cascade/shared
 import { openTrashBoard } from '../../components/cascade/shared';
 import { PlanPanel } from '../../components/cascade/PlanPanel';
 import { useTheme } from '../../store/theme';
-import { getDeletedEntries, getJournalEntries, getJournalEntry, getSystemKind, subscribe } from '../../store/persistence';
+import { flushNow, getDeletedEntries, getJournalEntries, getJournalEntry, getSystemKind, projectGoneWith, renameDrawer, restoreWholeProject, subscribe, trashWholeProject } from '../../store/persistence';
+import { requestDelete } from '../../store/deleteGate';
+import { afterTrash, setPageTrashed } from '../../store/pageTrashed';
+import { setsOfDrawer } from '../../store/place';
+import { ProjectNameField } from './ProjectNameField';
 import { restoreTogether } from '../../store/persistence/restore';
 import { wordsInTotal } from '../../store/wordsInTotal';
 import { holdsSheets } from '../../store/inkSheet';
@@ -21,7 +25,7 @@ import { usePinnedHere } from '../pins';
 import { RailBox } from '../RailBox';
 import { useWhereSheIs } from '../ReorgRail';
 import { useReorgPiece } from '../themeGate';
-import { openExportWindow } from '../exportDoor';
+import { exportProject, openExportWindow } from '../exportDoor';
 import { openRoom, useRoomOn } from '../room/roomDoor';
 import { askNew } from '../newWindow/newAsk';
 import { openFind } from '../find/FindOrDo';
@@ -44,6 +48,8 @@ import { Fold, ICON, Mark, PagesList, Row, fill, newest, useDocRows, useOneWords
 export type OneTab = 'projects' | 'pages' | 'boards' | 'shelf' | 'trash';
 const CATEGORY: Record<OneTab, CategoryId> = { projects: 'reorg-projects', pages: 'reorg-docs', boards: 'plan', shelf: 'reorg-unfiled', trash: 'trash' };
 const live = (e: JournalEntry): boolean => !e.deletedAt && !e.purgedAt && !getSystemKind(e);
+/** which name is a field: a Project's, at one of the three places it stands */
+interface Naming { id: string; where: 'row' | 'head' | 'fold' }
 const LAPTOP = '(max-width: 2299px)';   // the list is 320 wide at 1920 and 560 at 2560: the long hint is whole from about 460
 const isLaptop = (): boolean => typeof window !== 'undefined' && window.matchMedia(LAPTOP).matches;
 const onLaptop = (changed: () => void): (() => void) => { const m = window.matchMedia(LAPTOP); m.addEventListener('change', changed); return () => m.removeEventListener('change', changed); };
@@ -71,6 +77,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   const [boxFor, setBoxFor] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  const [naming, setNaming] = useState<Naming | null>(null);
   const [, bump] = useState(0);
   // an act in a row's menu (Trash, Move, a pin, a colour) shows at once
   useEffect(() => subscribe(() => bump((n) => n + 1)), []);
@@ -97,6 +104,13 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   const openFold = openProject === undefined ? (project ? null : 'none') : openProject;
   const go = (e: JournalEntry) => ctx.travelFromCascade(e);
 
+  // Export from a Project's own ⋯: the window on This Project, opened by a Page of it (a Project with no Page has nothing to send, and no line)
+  const exportProjectLine = (p: RailProject): ContextMenuItem[] => {
+    if (!canExport || !p.drawer || p.id === NOTEBOOK) return [];
+    const parts = listOf(p.id).docs.flatMap((d) => d.parts);
+    const first = parts.find((e) => e.pageType !== 'script') ?? parts[0];
+    return first ? [{ label: t('exportTitle'), onSelect: () => exportProject(first.id) }] : [];
+  };
   const exportLine = (e: JournalEntry): ContextMenuItem[] => (canExport && (e.pageType !== 'board' || holdsSheets(e)) ? [{ label: t('exportTitle'), onSelect: () => openExportWindow(e.id) }] : []);
   const boardsOf = (id: string): JournalEntry[] => { const l = listOf(id); return [...l.docs.flatMap((d) => d.boards), ...l.boards.map((b) => b.board), ...(plans.get(id) ?? [])].sort(newest); };
   // what is in no Project is a Page too: Move and Copy To stand in its ⋯ as for any other (a Board has neither)
@@ -120,21 +134,44 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
 
   // ---- a Project's own menu: its ⋯ and its right-click, wherever it stands ----
   const pickProject = (id: string) => { setOpenProject(id === here ? null : id); ctx.openCategory?.('reorg-docs'); };
-  const projectItems = (p: RailProject, sorts: boolean) => (): ContextMenuItem[] => [
+  // ONE LIST FOR A PROJECT, wherever it stands (Fable, Dec 26: she could make one five ways and never throw it away): open it, change it, send it out, Trash
+  const nameField = (p: RailProject, where: Naming['where']): ReactNode => (naming?.id !== p.id || naming.where !== where ? null : (
+    <ProjectNameField name={p.name} label={fill(t('myPresetRename'), { name: p.name })}
+      onDone={(next) => { if (next != null && next.trim()) { renameDrawer(p.id, next); flushNow(); } setNaming(null); bump((n) => n + 1); }} />
+  ));
+  // all of it at one moment, asked first by the gate every delete goes through; where she stood in it she is taken on, with Put It Back
+  const trashProject = (p: RailProject) => {
+    const pages = listOf(p.id).docs.length, boards = new Set(boardsOf(p.id).map((b) => b.id)).size;
+    const said = [pages ? w.count(pages, 'olPageOne', 'olPageMany') : '', boards ? w.count(boards, 'olBoardOne', 'olBoardMany') : ''].filter(Boolean);
+    const title = said.length === 2 ? fill(t('projTrashAskBoth'), { name: p.name, p: said[0], b: said[1] }) : said.length ? fill(t('projTrashAskOne'), { name: p.name, what: said[0] }) : fill(t('pageActTrashAsk'), { name: p.name });
+    requestDelete(() => {
+      const sets = new Set(setsOfDrawer(p.id).map((s) => s.id));
+      const inIt = getJournalEntries().filter((e) => live(e) && e.projectId != null && sets.has(e.projectId));
+      trashWholeProject(p.id, [...inIt.map((e) => e.id), ...boardsOf(p.id).map((b) => b.id), ...inIt.flatMap((e) => (e.planBoardId ? [e.planBoardId] : []))]);
+      flushNow();
+      const gone = afterTrash(ctx.subject.entry.id);
+      if (gone?.project === p.id) { ctx.closeCascade(); setPageTrashed(gone); ctx.navigate(gone.to); } else bump((n) => n + 1);
+    }, { title });
+  };
+  const projectItems = (p: RailProject, sorts: boolean, where: Naming['where']) => (): ContextMenuItem[] => [
+    { label: t('rowActOpen'), onSelect: () => pickProject(p.id) },
+    ...(roomOn && p.drawer ? [{ label: t('rowActRoom'), group_: 'open' as const, icon: 'open' as const, onSelect: () => { ctx.closeCascade(); openRoom(p.id, pathname); } }] : []),
+    ...(p.drawer && p.id !== NOTEBOOK ? [{ label: t('reorgTagsRename'), group_: 'change' as const, icon: 'edit' as const, onSelect: () => setNaming({ id: p.id, where }) }] : []),
     { label: t(isPinned(p.id) ? 'rowActUnpin' : 'rowActPin'), onSelect: () => { togglePin(p.id); bump((n) => n + 1); } },
-    ...(roomOn && p.drawer ? [{ label: fill(t('reorgRoomOpen'), { name: p.name }), group_: 'open' as const, icon: 'open' as const, onSelect: () => { ctx.closeCascade(); openRoom(p.id, pathname); } }] : []),
     ...(p.drawer && p.id !== NOTEBOOK ? [{ label: t('olBoxSettings'), onSelect: () => { setSaved(null); setBoxFor(p.id); } }] : []),
     ...(p.drawer && p.id !== NOTEBOOK && plansOn(theme) ? [{ label: t('myPresetSave'), onSelect: () => { setSaved(null); setSaving(p.id); } }] : []),
+    ...exportProjectLine(p),
+    ...(p.drawer && p.id !== NOTEBOOK ? [{ label: t('rowActTrash'), onSelect: () => trashProject(p) }] : []),
     ...(sorts ? [null, ...(['changed', 'name', 'words'] as Sort[]).filter((s) => s !== sort).map((s): ContextMenuItem => ({ label: t(s === 'changed' ? 'olSortChanged' : s === 'name' ? 'olSortName' : 'olSortWords'), onSelect: () => setSort(s) }))] : []),
   ];
   const head = (sorts: boolean) => (project ? (
     <div className="wz-one-project" data-reorg-project={project.id}>
       <RailBox id={project.id} name={project.name} size="row" />
-      <span className="wz-one-text"><span className="wz-one-name">{project.name}</span><span className="wz-one-meta">{t('olOpenNow')}</span></span>
-      <MoreMenu id={project.id} name={project.name} items={projectItems(project, sorts)} row=".wz-one-project" />
+      <span className="wz-one-text">{nameField(project, 'head') ?? <span className="wz-one-name">{project.name}</span>}<span className="wz-one-meta">{t('olOpenNow')}</span></span>
+      <MoreMenu id={project.id} name={project.name} items={projectItems(project, sorts, 'head')} row=".wz-one-project" />
     </div>
   ) : null);
-  const foldMenu = (p: RailProject) => <MoreMenu id={p.id} name={p.name} items={projectItems(p, false)} row=".wz-one-fold-head" />;
+  const foldMenu = (p: RailProject) => <MoreMenu id={p.id} name={p.name} items={projectItems(p, false, 'fold')} row=".wz-one-fold-head" />;
   const boxed = boxFor ? projects.find((p) => p.id === boxFor) : undefined;
 
   // ---- Find: by name, as she types ----
@@ -205,20 +242,20 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
       ) : at === 'pages' ? (
         <div className="wz-one-pages wz-reorg-docs">
           <ContinueGuide closeCascade={ctx.closeCascade} />
-          <PagesList currentId={currentId} here={here} sort={sort} onOpen={go} fold={openProject} onFold={setOpenProject} head={head(true)} projectMenu={foldMenu}
+          <PagesList currentId={currentId} here={here} sort={sort} onOpen={go} fold={openProject} onFold={setOpenProject} head={head(true)} projectMenu={foldMenu} projectField={(p) => nameField(p, 'fold')}
             pageMenu={pageMenu}
             sectionMenu={sectionMenu}
             entryMenu={entryMenu} />
         </div>
       ) : at === 'projects' ? (
-        <div className="wz-one-held"><ProjectsPanel {...ctx} inList newTick={newTick} onPick={pickProject} menuFor={(p) => projectItems(p, false)} /></div>
+        <div className="wz-one-held"><ProjectsPanel {...ctx} inList newTick={newTick} onPick={pickProject} menuFor={(p) => projectItems(p, false, 'row')} fieldFor={(p) => nameField(p, 'row')} /></div>
       ) : at === 'boards' ? (
         <div className="wz-one-pages">
           {head(false)}
           <div className="wz-one-held"><PlanPanel {...ctx} inList zoneOnly={!project} /></div>
           {project && plans.has(project.id) && <ul className="wz-one-rows wz-reorg-rows">{plans.get(project.id)!.slice().sort(newest).map(entryRow)}</ul>}
           <ul className="wz-one-folds">
-            {others.filter((p) => boardsOf(p.id).length).map((p) => <Fold key={p.id} id={p.id} name={p.name} right={w.count(boardsOf(p.id).length, 'olBoardOne', 'olBoardMany')} open={openFold === p.id} onToggle={() => setOpenProject(openFold === p.id ? null : p.id)} projectId={p.id} menu={foldMenu(p)}>{() => boardsOf(p.id).map(entryRow)}</Fold>)}
+            {others.filter((p) => boardsOf(p.id).length).map((p) => <Fold key={p.id} id={p.id} name={p.name} nameField={nameField(p, 'fold')} right={w.count(boardsOf(p.id).length, 'olBoardOne', 'olBoardMany')} open={openFold === p.id} onToggle={() => setOpenProject(openFold === p.id ? null : p.id)} projectId={p.id} menu={foldMenu(p)}>{() => boardsOf(p.id).map(entryRow)}</Fold>)}
             {unfiledBoards.length > 0 && <Fold id="none" name={t('olNotIn')} right={w.count(unfiledBoards.length, 'olBoardOne', 'olBoardMany')} open={openFold === 'none'} onToggle={() => setOpenProject(openFold === 'none' ? null : 'none')}>{() => unfiledBoards.map(entryRow)}</Fold>}
           </ul>
         </div>
@@ -233,7 +270,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
             {trashed.map((e) => (
               <Row key={e.id} icon={e.pageType === 'board' ? 'board' : 'pages'} name={w.titleOf(e)} meta={fill(t('olInTrash'), { when: w.when(e.deletedAt ?? e.updatedAt) })} onPress={toTrash}
                 // (Fable, Dec 25, 4:36: "Put It Back" in the row's menu, for the mouse as much as for the keys - it is where anyone would look; a Page the bin took whole comes back whole)
-                menu={<MoreMenu id={e.id} name={w.titleOf(e)} items={() => [{ label: t('reorgPartPutBack'), onSelect: () => { restoreTogether(e.id); bump((n) => n + 1); } }, { label: t('cascadeTrashOpen'), onSelect: toTrash }]} />} />
+                menu={<MoreMenu id={e.id} name={w.titleOf(e)} items={() => { const went = projectGoneWith(e.id); return [{ label: t('reorgPartPutBack'), onSelect: () => { restoreTogether(e.id); bump((n) => n + 1); } }, ...(went ? [{ label: fill(t('restoreAllOf'), { name: went.name }), group_: 'open' as const, icon: 'restore' as const, onSelect: () => { restoreWholeProject(went.id); flushNow(); bump((n) => n + 1); } }] : []), { label: t('cascadeTrashOpen'), onSelect: toTrash }]; }} />} />
             ))}
           </ul>
         </div>
