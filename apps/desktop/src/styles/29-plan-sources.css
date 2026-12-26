@@ -75,7 +75,9 @@
 .wz-built-gap{ height:.8em; }
 /* her Table of Contents in Draft: what it builds, in gray behind her caret, till her first word (components/BuiltList.tsx BuiltContents). A line of dots and the page, as the files set it */
 .wz-built-contents{ pointer-events:none; color:var(--ink-on-paper-low, #525A62); }
-.wz-built-contents ~ .forward-only-editor-wrap{ position:absolute !important; inset:0; }   /* the page is as long as the list; her editor lies over it (said here and not on the editor, whose own style names the count's copy) */
+/* the page is as long as the list, and her editor lies over it and no farther: longer, it lay over the way to the next Section, under it. (Said here and not on the editor, whose own style names the count's copy) */
+.wz-built-contents ~ .forward-only-editor-wrap{ position:absolute !important; inset:0; min-height:0 !important; overflow:hidden; }
+.wz-built-contents ~ .forward-only-editor-wrap > .forward-only-editor{ min-height:0 !important; height:100%; }
 .wz-toc-line{ display:flex; align-items:baseline; gap:.5em; box-sizing:border-box; padding-left:calc(var(--toc-level, 0) * 1.5em); white-space:nowrap; }
 .wz-toc-line > span{ overflow:hidden; text-overflow:ellipsis; }
 .wz-toc-line[data-p]::before{ content:''; order:1; flex:1 1 1em; border-bottom:2px dotted currentColor; opacity:.35; }
