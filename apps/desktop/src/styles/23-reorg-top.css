@@ -523,3 +523,4 @@
   :root:root:root[data-theme] .reorg-top-right :is(.reorg-top-notes, .reorg-top-search), :root:root:root[data-theme] .reorg-top > :is(.reorg-top-notes, .reorg-top-search){ margin-left:8px; margin-right:8px; }   /* their middles 44 px apart */
   :root:root .wz-tone-seg{ margin-top:8px; margin-bottom:8px; }   /* a row's reach clear of the next row's */
 }
+@media (pointer:coarse){ :root:root:root[data-theme] .reorg-top-search-wrap{ margin-left:16px; } }   /* Search stands in its own box: its 8 and Export's 8 */
