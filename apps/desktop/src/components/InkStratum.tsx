@@ -563,6 +563,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
           <button
             type="button"
             className="btn-quiet ink-undo"
+            data-doubled={tool.tab && permission === 'edit' ? '' : undefined}
             onClick={() => turn('undo')}
             disabled={!canUndo}
             aria-label={t('inkUndoStroke')}
@@ -574,6 +575,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
           <button
             type="button"
             className="btn-quiet ink-redo"
+            data-doubled={tool.tab && permission === 'edit' ? '' : undefined}
             onClick={() => turn('redo')}
             disabled={!canRedo}
             aria-label={t('inkRedoStroke')}

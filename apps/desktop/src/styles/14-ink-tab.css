@@ -246,3 +246,6 @@
   .wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks{ flex-wrap:wrap; }
   .wz-ink-face .wz-ink-face-line--ink :is(.wz-ink-swatch, .wz-ink-last), .wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks :is(.wz-ink-eraser, .wz-ink-select){ flex:0 0 44px; min-width:44px; height:44px; aspect-ratio:auto; }
 }
+
+/* While the Page's INK tab stands, its own Undo and Redo are the pair; the one beside the Sheet steps back (Fable, Dec 25). A Board keeps the pair at its corner. */
+.wz-ink-sheet > :is(.ink-undo, .ink-redo)[data-doubled]{ display:none; }
