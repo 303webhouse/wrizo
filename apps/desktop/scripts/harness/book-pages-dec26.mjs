@@ -7,6 +7,7 @@
 //   BK5  E-Book: each a file of its own, laid by style, with no name over it
 //   BK6  a paper is offered what it was, and Acknowledgments stays in front
 //   BK7  Copyright opens with its words in sight, low on the page (at 1366 x 768 too)
+//   BK8  Dedication and Epigraph begin about a third down the page she sees
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { menuAt } from '../menu-at.mjs';
@@ -15,7 +16,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }); };
-const EXPECTED = 7;
+const EXPECTED = 8;
 void fs;
 
 function unzip(buf) {
@@ -77,6 +78,12 @@ await withHarness(async (app) => {
   await open('Copyright'); await sleep(900);
   const low = await ev("(() => { const r = [...document.querySelectorAll('.forward-only-editor .wz-row')].find((x) => x.textContent.includes('Copyright 2026')); if (!r) return null; const b = r.getBoundingClientRect(), s = document.querySelector('.wz-ink-sheet').getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), sheetTop: Math.round(s.top), tall: innerHeight }; })()");
   ok('BK7: Copyright opens with its words in sight, low on the page', !!low && low.bottom <= low.tall && low.top > low.sheetTop + (low.tall - low.sheetTop) * 0.55, low);
+  const down = [];
+  for (const [name, word] of [['Dedication', 'For Maren'], ['Epigraph', 'The sea']]) {
+    await open(name); await sleep(900);
+    down.push(await ev(`(() => { const r = [...document.querySelectorAll('.forward-only-editor .wz-row')].find((x) => x.textContent.includes('${word}')); return r ? Math.round(r.getBoundingClientRect().top / innerHeight * 100) / 100 : null; })()`));
+  }
+  ok('BK8: Dedication and Epigraph begin about a third down the page she sees', down.every((d) => d !== null && d > 0.3 && d < 0.5), down);
   await open('Chapter 1'); await app.emulateDpr(1, 2560, 1250); await sleep(600);
 
   await ev("window.__blobs = []; const keep = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = keep(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; HTMLAnchorElement.prototype.click = function () {}; null");

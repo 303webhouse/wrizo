@@ -245,14 +245,15 @@ a:focus-visible,
   .chrome-handle { transition: none; }
 }
 
-/* A BOOK'S OWN PAGES (Fable, Dec 26; a story's Copyright, Dedication, Epigraph and About the Author): laid on the Page as a book lays them. A percent is of the words' width. */
-/* the copyright stands at the foot of the page as she sees it, whatever her window: a percent of the width put it under the fold at 1366, and she met a blank page */
-.wz-ink-sheet[data-book-page='copyright']{ display:flex; flex-direction:column; justify-content:flex-end; }
-.wz-ink-sheet[data-book-page='copyright'] .forward-only-editor{ font-size:.75em !important; }
-.wz-ink-sheet[data-book-page='dedication'] .forward-only-editor{ text-align:center !important; font-style:italic; padding-top:45% !important; }
-.wz-ink-sheet[data-book-page='epigraph'] .forward-only-editor{ padding:45% 12% 0 !important; }
+/* A BOOK'S OWN PAGES (Fable, Dec 26; a story's Copyright, Dedication, Epigraph and About the Author): laid on the Page as a book lays them.
+   How far down is measured by her window's height (the page she sees is the window less its bars): a percent of the width put Dedication past the middle and the copyright under the fold. */
+.wz-ink-sheet[data-book-page]{ --book-page:calc(100vh - 150px); }
+.wz-ink-sheet[data-book-page='dedication'], .wz-ink-sheet[data-book-page='epigraph']{ --book-drop:calc(var(--book-page) / 3 - 75px); }
+.wz-ink-sheet[data-book-page='copyright']{ --book-drop:calc(var(--book-page) - 245px); }   /* room under it for the foot of the Section */
+.wz-ink-sheet[data-book-page='copyright'] .forward-only-editor{ font-size:.75em !important; padding-top:var(--book-drop) !important; }
+.wz-ink-sheet[data-book-page='dedication'] .forward-only-editor{ text-align:center !important; font-style:italic; padding-top:var(--book-drop) !important; }
+.wz-ink-sheet[data-book-page='epigraph'] .forward-only-editor{ padding:var(--book-drop) 12% 0 !important; }
 .wz-ink-sheet[data-book-page='epigraph'] .forward-only-editor .wz-row:last-child{ text-align:right; }
-.wz-book-line{ position:absolute; left:0; right:0; top:0; pointer-events:none; color:var(--ink-on-paper-low); font-style:italic; }
-.wz-ink-sheet[data-book-page='copyright'] .wz-book-line{ top:auto; bottom:0; }
-.wz-ink-sheet[data-book-page='dedication'] .wz-book-line{ text-align:center; padding-top:45%; }
-.wz-ink-sheet[data-book-page='epigraph'] .wz-book-line{ padding:45% 12% 0; }
+.wz-book-line{ position:absolute; left:0; right:0; top:0; padding-top:var(--book-drop, 0px); pointer-events:none; color:var(--ink-on-paper-low); font-style:italic; }
+.wz-ink-sheet[data-book-page='dedication'] .wz-book-line{ text-align:center; }
+.wz-ink-sheet[data-book-page='epigraph'] .wz-book-line{ padding-left:12%; padding-right:12%; }
