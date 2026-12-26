@@ -25,7 +25,7 @@ const ok = (name, pass, detail = '') => { checks.push(!!pass); console.log(`${pa
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = path.join(d, n); return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(n) ? [p] : []; });
 const readers = walk(SRC).filter((f) => /from '[^']*(persistence\/copies|\/savedCopies|\.\/copies)'/.test(readFileSync(f, 'utf8'))).map((f) => path.relative(SRC, f).replace(/\\/g, '/')).sort();
-ok('G8: a saved copy is read by the download, the delete for good, the sync and the device\'s own word count, and by nothing else', J(readers) === J(['store/accountExport.ts', 'store/deviceWords.ts', 'store/persistence.ts', 'store/persistence/purge.ts', 'store/persistence/syncApply.ts', 'store/savedCopies.ts']), J(readers));
+ok('G8: a saved copy is read by the download, the delete for good, the sync and the device\'s own word count, and by nothing else', J(readers) === J(['store/accountExport.ts', 'store/deviceWords.ts', 'store/persistence/purge.ts', 'store/persistence/syncApply.ts', 'store/savedCopies.ts']), J(readers));
 
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
