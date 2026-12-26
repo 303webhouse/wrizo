@@ -6,6 +6,8 @@
 //   PL4 the PDF way keeps the pick: its pictured page is A4, and the file's pages are A4
 //   PL5 Print draws A4 pages and tells the printer A4
 //   PL6 the window closed, to the Desk and back, no reload: Letter again (nothing is kept), and the file is Letter
+//   PL7 This Project (two Docs in one Project): the same row; A4 gives an A4 picture and A4 files
+//   PL8 to the Desk and back, no reload: This Project again, on Letter, and A4 works again (the window's part is loaded late)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_RAIL_GROWS: '1' });
 import fs from 'node:fs';
 import path from 'node:path';
@@ -79,7 +81,33 @@ try {
     const again = await open('docx'); await sleep(1000);
     const p6 = await now('docx'), w6 = await file();
     ok('PL6 closed, to the Desk and back, no reload: Letter again (nothing is kept), and the file is Letter', again && p6.on === 'letter' && Math.abs(p6.ratio - LETTER) < 0.012 && w6.includes('w:w="12240" w:h="15840"') && !w6.includes('11906'), { p6, w6 });
+    await close();
+    await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The Keeper'); ['Nights', 'Mornings'].forEach((name, i) => { const b = W.wrizoCreateBinder(name, 'essay', d.id, 'academic'), id = 'pr' + i; W.wrizoCreateJournalPage({ id, text: ${J(TEXT)}, source: 'page', origin: 'project', createdAt: '2026-12-25T00:00:0' + (2 + i) + '.000Z' }); W.wrizoPatchEntry(id, { projectId: b.id, pageType: 'manuscript', orderIndex: 0 }); }); return W.wrizoFlushNow(); })()`);
+    const inProject = async () => {
+      await ev("localStorage.setItem('wrizo-mode-page-pr0', 'drafting'); location.hash = '#/page/pr0'; null");
+      await until("location.hash.includes('pr0') && !!document.querySelector('.forward-only-editor')", 'its page', 30000); await sleep(1500);
+      await app.keyCombo('e', { shift: true }); await sleep(900);
+      await until(`!!document.querySelector('${W} [data-export-scope-pick="project"]')`, 'This Project', 10000);
+      await press(`${W} [data-export-scope-pick="project"]`, 1500);
+      await until(`!!document.querySelector('${W} [data-export-project] [data-format-row="paper"], ${W} [data-format-row="paper"]')`, 'its Paper row', 15000);
+    };
+    const way = async (w) => { await press(`${W} [data-export-way="${w}"] .wz-export-pick`, 800); await until(`!!document.querySelector('${W} [data-export-sheet="${w}"]')`, `the ${w} sheet`, 15000); };
+    await inProject(); await way('docx');
+    const q1 = await now('docx');
+    await press(`${W} [data-format-row="paper"] [data-format-pick="a4"]`, 600);
+    const qTall = await shaped('docx', A4), qw = await file();
+    await way('pdf'); await shaped('pdf', A4); await sleep(600);
+    const q4 = await now('pdf'), qf = await file();
+    await frame('paper-a4-project-2560');
+    ok('PL7 This Project: the same Paper row; A4 gives an A4 picture and A4 files', q1.on === 'letter' && qTall && a4Word(qw) && q4.box === '0 0 595.28 841.89' && qf === 'MediaBox [0 0 595.28 841.89]', { q1, qw, q4, qf });
+    await close();
+    await ev("location.hash = '#/'; null"); await sleep(2000);
+    await inProject(); await way('docx');
+    const r1 = await now('docx');
+    await press(`${W} [data-format-row="paper"] [data-format-pick="a4"]`, 600);
+    const rTall = await shaped('docx', A4), rw = await file();
+    ok('PL8 to the Desk and back, no reload: This Project again on Letter, and A4 works again', r1.on === 'letter' && Math.abs(r1.ratio - LETTER) < 0.012 && rTall && a4Word(rw), { r1, rw });
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
-console.log(`EXPORT-PAPER-LIVE-DEC25 VERIFY: ${fails || count !== 6 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
-process.exitCode = fails || count !== 6 ? 1 : 0;
+console.log(`EXPORT-PAPER-LIVE-DEC25 VERIFY: ${fails || count !== 8 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+process.exitCode = fails || count !== 8 ? 1 : 0;
