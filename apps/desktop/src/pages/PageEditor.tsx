@@ -134,7 +134,7 @@ import { BLOCK_TOKEN, MARK_OF, type MarkKind } from '../store/markRuns';
 const MARK_KIND: Record<string, MarkKind> = Object.fromEntries(Object.entries(MARK_OF).map(([k, m]) => [m, k as MarkKind]));
 import { decorateEditorFor, decorateMarkdownForCard, readEditorPlainText } from '../store/draftDecoration';
 import { editorPlainText, writeRows } from '../store/lineRows';
-import { LEAVE_JACK_EVENT } from '../flux3/jackIn';
+import { LEAVE_JACK_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { carryUndoStack, getRegisteredUndoStack } from '../store/textUndo';
 import { proseTextToScriptDoc, isProseEmpty } from '../store/structureConvert';
 import { serializeScriptDoc } from '../store/scriptText';
@@ -152,6 +152,7 @@ import { celebrateReturnChip } from '../store/deckRewards';
 import { wordCount } from '../store/wordCount';
 import { useFirstRunGate, FIRST_RUN_WORD_TARGET } from './pageEditor/useFirstRunGate';
 import { usePageTypewriter } from './pageEditor/usePageTypewriter';
+import { useHerPlace } from './pageEditor/useHerPlace';
 import { usePageAutosave } from './pageEditor/usePageAutosave';
 import { useExternalPageText } from './pageEditor/useExternalPageText';
 import { announceKeptBoth, noteMerge } from '../store/mergeNotice';
@@ -159,6 +160,7 @@ import { mapCaretThrough, mergeText } from '../store/textMerge';
 import { throughArrival } from '../store/undoRebase';
 import { stepOwnAct } from '../store/ownAct';
 import { CARET_HOME, CARET_PLACED } from '../store/caretPlaced';
+import { useStrayLetters } from '../store/strayLetters';
 import { lightPressed } from '../reorg/search/searchLight';
 import { personNamed } from '../components/menu/personNamed';
 import { MenuIcon } from '../components/menu/MenuIcon';
@@ -365,6 +367,7 @@ function PageEditorView({ id }: { id: string }) {
     el.focus({ preventScroll: true });
     setCaretOffset(el, inkCaretRef.current ?? editorPlainText(el).length, { preventScroll: true });
   };
+  useStrayLetters(() => { if (instrument === 'text' && !publishing) penDownToPage(); });
   // the same way back for whoever covered the page and has left (the Guide walk): asked for by an event, nothing on the typing path
   useEffect(() => {
     const home = (e: Event) => { if (!editorRef.current?.isConnected) return; e.preventDefault(); penDownToPage(); };
@@ -678,8 +681,10 @@ function PageEditorView({ id }: { id: string }) {
     applyCaret: offset => { if (editorRef.current) { setCaretOffset(editorRef.current, offset); editorRef.current.dispatchEvent(new Event(CARET_PLACED)); } },
   });
 
+  const herPlace = useHerPlace({ mode, editorRef, textRef, scrollEl: () => surfaceRef.current?.querySelector<HTMLElement>('.mode-scroll') ?? null });
   const switchMode = (next: EditorMode) => {
     if (next === mode) return;
+    herPlace.note();
     setMode(next);   // her words go with it where the new editor is made (`seededFor`)
     localStorage.setItem(modeKey, next);
   };
@@ -716,6 +721,7 @@ function PageEditorView({ id }: { id: string }) {
   }, []);
   useEffect(() => {
     if (mode !== 'drafting' || !caretToEndRef.current) return undefined;
+    if (herPlace.back.current) { caretToEndRef.current = false; return undefined; }   // nothing was written in Free Write: she is where she was
     let raf = 0;
     let tries = 0;
     const place = () => {
@@ -967,6 +973,7 @@ function PageEditorView({ id }: { id: string }) {
     const onKeyDown = (e: KeyboardEvent) => {
       // A1 (accessibility audit): Tab indents here, so Esc is the way OUT - to the current mode tab, after any open popup has
       // closed on its own Esc (store/escapeExit.ts). Every mode, the same key.
+      if (getWriteQuiet() && e.key === 'Escape') return;   // in Free Write Esc is the way back to Draft (flux3/useLeaveKeys.ts), and she writes on there: on a busy machine this one's timer sent the keyboard to the tab
       if (escapeFromEditor(e, el)) return;
       if (outlineKeysRef.current && !typewriterForPage(id, textRef.current.trim().length === 0)) return;   // PAGE TEMPLATES: the Outline's own Tab (onLensKey) acts instead; typewriter-scope: THIS page's own value, never the shared mirror
       const step = chord.keydown(e);
