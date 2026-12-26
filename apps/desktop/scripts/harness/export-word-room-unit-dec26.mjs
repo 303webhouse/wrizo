@@ -55,7 +55,7 @@ try {
 
   const TABLE = '```figure:table Boats\n| Month | Boats |\n| --- | --- |\n| May | 12 |\n```';
   const NOTED = '```figure:table Nets\n{note=Counted%20by%20hand.}\n| Net | Mended |\n| --- | --- |\n| Drift | yes |\n```\nAfter the nets came the sails.';
-  const BODY = `The boats came in.\n- ropes\n- nets\n## Timeline\n1. Mend the net\n2. Sail\n${TABLE}\n## Team\nTwo of them.\n${TABLE}\nA line after it.`;
+  const BODY = `The boats came in.\n- ropes\n- nets\n## Timeline\n#. Mend the net\n#. Sail\n${TABLE}\n## Team\nTwo of them.\n${TABLE}\nA line after it.`;
   const make = (guide, text) => {
     const doc = S.createBinder('The Quay');
     const page = S.createBinderPage(doc.id, 'manuscript');
