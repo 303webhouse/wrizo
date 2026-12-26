@@ -11,16 +11,16 @@ export const DOORS: readonly DoorId[] = ['blank', 'story', 'script', 'paper', 'w
 export type ListedDoor = 'story' | 'script' | 'paper' | 'work';
 /** Each door's five, by the preset's id (the brief's section 3). */
 export const DOOR_LISTS: Readonly<Record<ListedDoor, readonly string[]>> = {
-  story: ['short-story', 'novel', 'personal-essay', 'poem', 'memoir'],
+  story: ['short-story', 'novel', 'personal-essay', 'poem', 'memoir', 'fan-fiction'],
   script: ['screenplay-feature', 'tv-half-hour', 'tv-hour', 'short-film', 'treatment'],
-  paper: ['class-essay', 'argumentative-essay', 'academic-research', 'literature-review', 'thesis-or-dissertation'],
-  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application'],
+  paper: ['class-essay', 'argumentative-essay', 'academic-research', 'literature-review', 'thesis-or-dissertation', 'personal-statement'],
+  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application', 'resume'],
 };
 export const isListed = (d: DoorId): d is ListedDoor => d in DOOR_LISTS;
 
 // THE EIGHT FAMILIES of the approved structure, by name and order (Fable, Nov 28, 12:11): Fiction, Screen and Stage, Poetry, Nonfiction and Memoir, Academic, Business and Grants, Journalism and Web, Game and Interactive. Which item sits in which is the tables below.
 // A family with nothing in it is not shown (NewDoors): nothing of Game and Interactive is in the app yet, and it appears by itself when something is.
-export const FAMILIES = ['fiction', 'script', 'poetry', 'nonfiction', 'academic', 'business', 'journalism', 'game'] as const;
+export const FAMILIES = ['fiction', 'script', 'poetry', 'nonfiction', 'academic', 'business', 'journalism', 'everyday', 'game'] as const;
 export type FamilyId = (typeof FAMILIES)[number];
 /** "More Stories..." opens More at this family. */
 export const DOOR_FAMILY: Readonly<Record<ListedDoor, FamilyId>> = { story: 'fiction', script: 'script', paper: 'academic', work: 'business' };
@@ -40,6 +40,8 @@ const PRESET_FAMILY: Readonly<Record<string, FamilyId>> = {
   'blog-post': 'journalism', newsletter: 'journalism', 'news-story': 'journalism', feature: 'journalism', 'op-ed': 'journalism', profile: 'journalism', explainer: 'journalism',
   // THE SECOND WAVE (Dec 1): which family of More each of the sixteen sits in
   investigation: 'journalism', column: 'journalism', 'lesson-plan': 'academic', 'series-bible': 'script', 'podcast-episode': 'script', 'poetry-collection': 'poetry', 'linked-stories': 'fiction', 'memoir-in-essays': 'nonfiction', 'nonfiction-book': 'nonfiction', 'nonfiction-book-proposal': 'nonfiction', 'case-study': 'business', 'cover-letter': 'business', bio: 'business', 'project-brief': 'business', 'press-release': 'business', faq: 'business',
+  // the everyday ten (Dec 26)
+  speech: 'everyday', toast: 'everyday', eulogy: 'everyday', letter: 'everyday', recipe: 'everyday', song: 'poetry', resume: 'business', 'personal-statement': 'academic', 'book-review': 'journalism', 'fan-fiction': 'fiction',
 };
 const STRUCTURE_FAMILY: Readonly<Record<string, FamilyId>> = {
   three: 'fiction', hero: 'fiction', circle: 'fiction', seven: 'fiction', freytag: 'fiction', scene: 'fiction',

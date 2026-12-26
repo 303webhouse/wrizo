@@ -72,6 +72,17 @@ export const SECTION_ASKS: Readonly<Record<string, Asks>> = {
   treatment: { Logline: 'Who wants what, against what, and what happens if they fail?', 'The World': 'What are the rules here that the audience needs early?', Characters: 'Who are they, and what does each want from the others?', 'Act One': ACT, 'Act Two': ACT, 'Act Three': ACT, Tone: 'What should it feel like to watch?' },
   'series-bible': { Logline: 'Who wants what, against what, and what happens if they fail?', 'The World': 'What are the rules here that the audience needs early?', Characters: 'Who are they, and what does each want from the others?', 'The Pilot': 'What happens in the first episode, and what does it promise?', 'Season One': 'Where does everyone start and end the season?', 'Future Seasons': 'What keeps this going after the first question is answered?', 'Why Now': 'Why does this story belong to this moment, and to you?' },
   'podcast-episode': { 'Cold Open': 'What moment or question will make someone keep listening?', Intro: 'Who are you, and what will this episode give them?', Segment: 'What is the one thing this segment is for?', Outro: 'What should they remember, or do, when it ends?' },
+  // THE EVERYDAY TEN (Dec 26; slice B, the load sheet word for word)
+  speech: { Opening: 'What will make the room look up?', 'The Point': 'What is the one thing they should remember tomorrow?', 'The Story': 'What happened, and to whom, that shows it?', 'The Ask': 'What do you want them to do when they leave?', 'The Close': 'What line do you want to end on?' },
+  toast: { 'Who You Are': 'How do you know them?', 'The Story': 'What is one story about them that only you can tell?', 'The Wish': 'What do you wish for them?' },
+  eulogy: { 'Who They Were': 'Who were they, to the people who knew them best?', 'A Story': 'What is one small thing they did that was entirely them?', 'What They Leave': 'What will you still do because of them?', Goodbye: 'What would you say to them now?' },
+  letter: { Letter: 'Who is it to, and what should they know when they put it down?' },
+  recipe: { 'About It': 'Whose dish is it, and when do you make it?', Ingredients: 'What goes in, in the order you use it?', Steps: 'What does someone do first, and how do they know it worked?', Tips: 'What do you know about it that isn\'t in the steps?' },
+  song: {},   // the poet's rule: no questions, and known by its names still
+  resume: { 'Name and Contact': 'What is your name, and how can they reach you?', Experience: 'What did you do there that wouldn\'t have happened without you?', Education: 'What did you study, and where?', Skills: 'What can you do on your first day?' },
+  'personal-statement': { Opening: 'What moment would you start with if you had only one?', 'What Happened': 'What did you do, in the order it happened?', 'What It Changed': 'What do you do differently because of it?', 'Why Here': 'Why this place, and why now?' },
+  'book-review': { 'The Book': 'What is it about, without giving away the end?', 'What It Tries to Do': 'What is the writer trying to do?', 'Does It Work': 'Where does it work, where doesn\'t it, and which line shows it?', 'Who It\'s For': 'Who should read it, and who shouldn\'t?' },
+  'fan-fiction': { 'Author\'s Note': 'What does a reader need to know before they start?', Chapter: 'What does this chapter do that the original never did?' },
 };
 
 /** THE NAMES THAT ARE FOR HER WHILE SHE WORKS: no reader of a letter, an essay or a news story sees them as headings. 'all' is the whole preset but its list of sources; the rest are named. A report's, a proposal's or a paper's names are its headings and print as ever. */
@@ -80,6 +91,8 @@ export const HER_NAMES: Readonly<Record<string, 'all' | readonly string[]>> = {
   memo: ['Header'], 'cover-letter': 'all', 'press-release': ['Headline', 'Dateline and Lead', 'Body', 'Quote'],
   'blog-post': 'all', newsletter: 'all', 'news-story': 'all', feature: 'all', 'op-ed': 'all', profile: 'all', investigation: 'all', column: 'all',
   novel: ['Front Matter'], 'flash-fiction': 'all', poem: 'all', 'personal-essay': 'all', 'lyric-essay': 'all', 'collage-essay': 'all',
+  // the everyday ten
+  speech: 'all', toast: 'all', eulogy: 'all', letter: 'all', recipe: ['About It'], resume: ['Name and Contact'], 'personal-statement': 'all', 'book-review': 'all',
 };
 
 const low = (name: string): string => name.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -91,6 +104,8 @@ const matter = (name: string): boolean => { const kind = specialOf({ id: '', nam
 const PLAIN: ReadonlySet<string> = new Set(['chapter', 'part', 'section', 'story', 'poem', 'part one', 'part two', 'part three']);
 /** The presets made of plain names alone are known only while the Page holds nothing else: all of them, or (these two) a run of any length. */
 const RUNS: ReadonlySet<string> = new Set(['lyric-essay', 'linked-stories']);
+// Fan Fiction is known only while the Page holds no more Sections than it made: a novel of hers with an Author's Note and its chapters is not to be asked what they do that "the original" never did
+const AS_MADE: ReadonlySet<string> = new Set(['fan-fiction']);
 
 interface Known { id: string; type: PageType | undefined; full: ReadonlySet<string>; runs: ReadonlySet<string>; telling: ReadonlySet<string> }
 let known: Known[] | null = null;
@@ -106,6 +121,7 @@ export function presetOfNames(names: readonly string[], type: PageType | null): 
   const fits: { id: string; hit: number; part: number }[] = [];
   for (const p of presets()) {
     if (type && type !== 'blank' && p.type !== type && p.type !== 'blank') continue;
+    if (AS_MADE.has(p.id) && hers.length > p.full.size) continue;
     const inside = hers.filter((n) => p.runs.has(run(n))).length;
     if (p.telling.size) {
       // at least two of its own names (or its only one), half of them or more, and half of hers or more
