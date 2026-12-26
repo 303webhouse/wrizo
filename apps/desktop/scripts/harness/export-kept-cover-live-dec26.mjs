@@ -6,6 +6,7 @@
 //   CL4  the app opened again: the cover is there
 //   CL5  This Project's e-book takes it too
 //   CL6  None: the document keeps no cover, and the window opens without one
+//   CL7  Export pressed while the kept picture is still being read: the e-book waits for it and takes it
 // Run: node scripts/harness/export-kept-cover-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,8 +20,8 @@ const ok = (name, pass, detail = '') => { count += 1; if (!pass) fails += 1; con
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const TEXT = (c) => Array.from({ length: 12 }, (_, i) => `Day ${c}.${i + 1}. The ferry was late again, and nobody on the quay would say why the tide had turned so early.`).join('\n\n');
 const DOC = 'Keeping the Light';
-// the server's half of the file store is away: her picture waits on the device
-const AWAY = "(() => { const real = window.fetch.bind(window); window.fetch = (u, o) => (String(u && u.url ? u.url : u).includes('/api/file') ? Promise.reject(new TypeError('offline')) : real(u, o)); })();";
+// the server's half of the file store is away: her picture waits on the device (and, where a row asks for it, reading it back from the device is slow)
+const AWAY = "(() => { const real = window.fetch.bind(window); window.fetch = (u, o) => { const s = String(u && u.url ? u.url : u); if (s.includes('/api/file')) return Promise.reject(new TypeError('offline')); if (s.startsWith('blob:') && window.__slow) return new Promise((r) => setTimeout(r, window.__slow)).then(() => real(u, o)); return real(u, o); }; })();";
 
 try {
   await withHarness(async (app) => {
@@ -100,8 +101,24 @@ try {
     await open(); await sleep(1500);
     const still = await state();
     ok('CL6 None: the document keeps no cover, and the window opens without one', gone.chosen === 'cover-none' && !gone.first && keptGone === null && still.chosen === 'cover-none' && !still.first, { gone, keptGone, still });
+
+    // a cover again, then Export pressed at once while the picture is slow to be read back
+    await ev(`(async () => { const k = document.createElement('canvas'); k.width = 800; k.height = 1280; const g = k.getContext('2d'); g.fillStyle = '#6B3E2E'; g.fillRect(0, 0, 800, 1280);
+      const blob = await new Promise((r) => k.toBlob(r, 'image/jpeg', 0.9));
+      const input = document.querySelector('${W} [data-export-cover-file]'); const dt = new DataTransfer(); dt.items.add(new File([blob], 'cover.jpg', { type: 'image/jpeg' })); input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    await settled();
+    await until(`!!JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((p) => p.title === ${J(DOC)})?.docSettings?.export?.cover`, 'the cover kept', 10000);
+    await close();
+    await ev("window.__slow = 6000; window.__blobs = []; HTMLAnchorElement.prototype.click = function () {}; if (!window.__kept) { window.__kept = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = window.__kept(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; } null");
+    await open();
+    const waiting = await state();
+    await press(`${W} [data-export-go]`, 200);
+    const made = await until("window.__blobs.some((b) => b.type === 'application/epub+zip')", 'the e-book written', 30000);
+    const holds = made ? await ev(`(async () => { const b = window.__blobs.filter((x) => x.type === 'application/epub+zip').pop(); const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode(...a.subarray(i, i + 0x8000)); return s.includes('images/cover.jpg'); })()`) : false;
+    ok('CL7 Export pressed while the kept picture is still being read: the e-book waits for it and takes it', !waiting.first && made && holds === true, { waiting, made, holds });
+    await ev('window.__slow = 0; null');
     await close();
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
-console.log(`EXPORT-KEPT-COVER-LIVE-DEC26 VERIFY: ${fails || count !== 6 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
-process.exitCode = fails || count !== 6 ? 1 : 0;
+console.log(`EXPORT-KEPT-COVER-LIVE-DEC26 VERIFY: ${fails || count !== 7 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+process.exitCode = fails || count !== 7 ? 1 : 0;
