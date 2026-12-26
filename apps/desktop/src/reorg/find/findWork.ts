@@ -2,7 +2,7 @@
 import { getJournalEntries, getProject, getSystemKind } from '../../store/persistence';
 import { firstLine } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
-import { asShown } from '../search/searchFind';
+import { asShown } from '../../store/asShown';
 import type { Box, JournalEntry } from '../../types';
 
 export interface Found { key: string; kind: 'person' | 'page' | 'card'; text: string; at: number; len: number; where: string; entryId: string; boxId: string | null; /** a find on a Page: where in her words it stands */ pos?: number }
