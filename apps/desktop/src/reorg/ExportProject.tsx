@@ -14,6 +14,7 @@ import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, useRestPlate } 
 import { PrintWith } from './printPages';
 import { WAYS } from './ExportWindow';
 import type { PdfPage } from '../store/prosePdf';
+import { ExportDrawingNote } from './ExportDrawingNote';
 
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
@@ -168,6 +169,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
               <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(pages.length - 1, n + 1))}>›</button>
             </div>
           )}
+          {!none && <ExportDrawingNote ids={ids} />}
           <label className="wz-export-file">
             <span>{t('exportName')}</span>
             <span className="wz-export-filename">

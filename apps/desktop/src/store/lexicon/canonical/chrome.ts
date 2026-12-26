@@ -3781,6 +3781,7 @@ export const CANONICAL_CHROME = {
   exportFlags: "Before You Export · {n} to Check",
   exportStop: "No Part Is Ticked To Go Out",
   exportTickAll: "Tick Every Part",
+  exportDrawingStays: 'Your drawing doesn’t go in this file.',
   exportIndexAsks: 'Word will ask to update fields. Press Yes to fill in your Index’s page numbers.',
   // As a Submission (EXPORT, Dec 24): her prose in the standard manuscript form
   exportSubmission: 'As a Submission',
