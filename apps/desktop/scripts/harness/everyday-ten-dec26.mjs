@@ -2,9 +2,6 @@
 //   T1  Eulogy: Ctrl + K gives it first; it opens on Who They Were with its question; the Word file has her words and none of its Sections' names (they are hers)
 //   T2  Song: opens on Verse 1 and asks nothing; the Word file has her words and the names Verse 1 and Chorus (a lyric sheet prints them)
 //   T3  Resume: opens on Name and Contact with its question; the Word file has her words and "Experience", not "Name and Contact"
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
@@ -28,12 +25,6 @@ await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const until = async (js, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await ev(js)) return true; await sleep(150); } return false; };
   const key = async (k, code, vk, modifiers = 0) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers }); };
-  const press = async (sel, wait = 700) => {
-    const p = await ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
-    if (!p) return false;
-    await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait);
-    return true;
-  };
   /** Ctrl + K, the word, and the press on its preset's row. */
   const ask = async (word, id) => {
     await key('k', 'KeyK', 75, 2);
@@ -46,17 +37,19 @@ await withHarness(async (app) => {
   };
   /** The open Section: its name, its question, and every Section of its Page. */
   const here = () => ev("(() => { window.wrizoFlushNow(); const id = /#\\/page\\/([^?/]+)/.exec(location.hash)?.[1]; const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => !e.deletedAt); const e = all.find((x) => x.id === id); return { id: id ?? null, name: e?.pageSettings?.name ?? null, asks: document.querySelector('[data-section-ask]')?.textContent ?? null, parts: e?.projectId ? all.filter((x) => x.projectId === e.projectId).map((x) => [x.id, x.pageSettings?.name ?? null]) : [], text: e?.text ?? null }; })()");
-  const type = async (s) => { await press('.forward-only-editor', 400); await app.typeKeys(s); await sleep(900); };
+  // her hand in the words, the caret at their end (as section-asks-live does)
+  const type = async (s) => { await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const sel = getSelection(); sel.selectAllChildren(e); sel.collapseToEnd(); return null; })()"); await app.typeKeys(s); await sleep(900); };
+  const click = async (sel, wait = 900) => { const there = await ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.scrollIntoView({ block: 'nearest' }); e.click(); return true; })()`); await sleep(wait); return there; };
+  // the Export window by its key, Word, and the file as the app hands it over (the anchor's click is held, the blob read)
   const toWord = async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ten-'));
-    await app.enableDownloads(dir);
-    await press('.reorg-top-export', 2500);
-    await press('[data-export-way="docx"] .wz-export-pick', 900);
-    await press('[data-export-go]', 500);
-    const deadline = Date.now() + 15000;
+    await app.keyCombo('e', { shift: true });
+    if (!(await until("!!document.querySelector('[data-export-window] [data-export-way=\"docx\"]')", 10000))) return [];
+    await ev("(() => { window.__b = []; if (window.__spy) return null; window.__spy = 1; HTMLAnchorElement.prototype.click = function () {}; const real = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { if (b instanceof Blob) window.__b.push(b); return real(b); }; return null; })()");
+    await click('[data-export-window] [data-export-way="docx"] .wz-export-pick', 1200);
+    await click('[data-export-window] [data-export-go]', 500);
     let file = null;
-    while (!file && Date.now() < deadline) { await sleep(150); const names = fs.readdirSync(dir).filter((x) => x.endsWith('.docx')); if (names.length) { await sleep(200); file = fs.readFileSync(path.join(dir, names[0])); } }
-    await key('Escape', 'Escape', 27); await sleep(900);
+    if (await until('window.__b.length > 0', 15000)) file = Buffer.from(await ev("(async () => { const u = new Uint8Array(await window.__b.pop().arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); })()"), 'base64');
+    await key('Escape', 'Escape', 27); await until("!document.querySelector('[data-export-window]')", 5000); await sleep(500);
     return words(file);
   };
   const toShelf = async () => { await ev("location.hash = '#/shelf-board'; null"); await until("!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-reorg-rail]')"); await sleep(700); };
