@@ -29,13 +29,13 @@ const ROOM_HEAD: Partial<Record<DeckRoom, DeskTermId>> = { business: 'deckRoomBu
 const WORD: Record<Door, DeskTermId> = { story: 'doorStory', script: 'doorScript', paper: 'doorPaper', work: 'doorWork', visual: 'visualHeading', guide: 'guideRow' };
 const HINT: Record<Door, DeskTermId> = { story: 'doorHintStory', script: 'doorHintScript', paper: 'doorHintPaper', work: 'doorHintWork', visual: 'boardPresetsVisualHint', guide: 'doorHintGuide' };
 // the decks that have a note of their own: the Plan's, for the same structure (Fable, Dec 4, 6:26 pm). Hero's Journey has none, and none is invented for it
-const DECK_NOTE: Readonly<Record<string, PresetNote | undefined>> = { 'story-circle': STRUCTURE_NOTES.circle };
+export const DECK_NOTE: Readonly<Record<string, PresetNote | undefined>> = { 'story-circle': STRUCTURE_NOTES.circle };
 const plain = (s: string) => s.toLowerCase().trim();
 const two = (n: number) => String(n).padStart(2, '0');
 const REST_MS = 220;   // how long the pointer rests on a card before its plate shows (the New list's own rest)
 
 /** the titles of the Cards a deck deals with its default answers (the deal the card's map draws); none where it deals a Card per page she picks */
-function itMakes(deck: DeckDefinition): string[] {
+export function itMakes(deck: DeckDefinition): string[] {
   if (deck.questions.some((q) => q.kind === 'pages')) return [];
   return deck.deal({}).map((c) => c.title).filter(Boolean);
 }

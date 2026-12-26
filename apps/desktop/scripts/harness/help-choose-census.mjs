@@ -254,7 +254,9 @@ ok('C1: Q3 is little / shape / everything', !!m && same(m.Q3, Q3), m ? JSON.stri
   const popEffect = mounts[0].replace('const [helpOpen, setHelpOpen] = useState(false);', 'const [helpOpen, setHelpOpen] = useState(false);\n  useEffect(() => { setHelpOpen(true); }, []);');
   ok('MUTANT [Boards tab]: an auto-open effect in the pop-out - C10 must go RED (the mutation LANDED: the real host passes)', popEffect !== mounts[0] && mountOkPop(mounts[0], view) && !mountOkPop(popEffect, view), JSON.stringify({ landed: popEffect !== mounts[0] }));
   // the successor's own mutants (it must not have gone blind): an auto-open effect in DeckWizard (a bare setHelpOpen(true) that is not an onClick), and the Forms door losing its onClick
-  const effectOpen = mounts[1].replace('const [helpOpen, setHelpOpen] = useState(false);', 'const [helpOpen, setHelpOpen] = useState(false);\n  useEffect(() => { setHelpOpen(true); }, []);');
+  // SUPERSEDED (PRESETS-B, Dec 25: New's "Not Sure?" opens a Board's Guide at once, so DeckWizard's helpOpen starts from `startHelp` - a press in New, not the mount's own idea). As it stood:
+  //> const effectOpen = mounts[1].replace('const [helpOpen, setHelpOpen] = useState(false);', 'const [helpOpen, setHelpOpen] = useState(false);\n  useEffect(() => { setHelpOpen(true); }, []);');
+  const effectOpen = mounts[1].replace(/const \[helpOpen, setHelpOpen\] = useState\([^;]*\);/, (m) => m + '\n  useEffect(() => { setHelpOpen(true); }, []);');
   // ARCHIVED PARK (#13 step 14): archive/help-choose-census.mjs.parked.md record 2
   // PARKED (PRESETS-B, Dec 4, with the checks above). The former mutants, verbatim:
   //>ok('MUTANT [Intake-embedded successor]: an auto-open effect in DeckWizard (a bare setHelpOpen(true)) - the successor must go RED (the mutation LANDED: the real host passes)', mountOk2(mounts[1]) && effectOpen !== mounts[1] && !mountOk2(effectOpen), JSON.stringify({ real: mountOk2(mounts[1]), landed: effectOpen !== mounts[1], mutant: mountOk2(effectOpen) }));

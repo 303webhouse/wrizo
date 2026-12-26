@@ -356,7 +356,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     beside.observe(stage, { attributes: true, attributeFilter: ['data-split'] });
     const host = stage.closest('.desk-frame-host');   // what stands above the stage can settle late and move it without resizing it: the running sheet's reach is read again
     if (host) ro.observe(host);
-    const onType = (e: KeyboardEvent) => { if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') typed.current = performance.now(); };
+    // (a chord is no typing: a menu shut by its own key left the Page at the size it had given up; Fable, Dec 25)
+    const onType = (e: KeyboardEvent) => { if (!e.ctrlKey && !e.metaKey && (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace')) typed.current = performance.now(); };
     const release = () => { typed.current = 0; if (!held.current) return; held.current = false; apply(); };   // her pointer ends the typing's claim
     document.addEventListener('keydown', onType, true);
     document.addEventListener('pointermove', release, true);

@@ -173,6 +173,8 @@
 [data-theme='machina'] .reorg-top-part-count:focus-visible{ outline:1px solid #3F6183; outline-offset:2px; }
 [data-theme='machina'] .reorg-top-part{ position:relative; }
 [data-theme='machina'] .reorg-top-parts-drop{ padding:10px 12px; max-height:320px; overflow-y:auto; }
+.reorg-top-parts-drop .reorg-parts-newfoot{ display:block; width:100%; min-height:36px; margin-top:6px; padding:0 10px; background:none; border:0; border-top:1px solid var(--ink-border); border-radius:0; box-shadow:none; color:var(--text-hi); font:inherit; font-size:14px; text-align:left; cursor:pointer; }
+.reorg-top-parts-drop .reorg-parts-newfoot:hover, .reorg-top-parts-drop .reorg-parts-newfoot:focus-visible{ background:color-mix(in srgb, var(--text-hi) 8%, transparent); outline:none; }
 /* THE REORG'S SEARCH (reorg/search/): the menu takes the Back menu's place; the door sits atop each tab; the found words are a paint layer on
    the page (::highlight, no letter moves). Provisional for the restyle. */
 [data-theme='machina'] .reorg-search{ display:flex; flex-direction:column; min-height:0; height:100%; font-family:var(--font-ui); color:var(--text-hi); }

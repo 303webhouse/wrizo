@@ -67,8 +67,11 @@ await withHarness(async (app) => {
     //> await ev("(() => { document.querySelectorAll('[data-dp-door]').forEach((e) => e.removeAttribute('data-dp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/.test(x.textContent || '')); if (b) b.setAttribute('data-dp-door', ''); return !!b; })()");
     //> await press('[data-dp-door]', 900);
     await openBoardPresets(app, press);
-    await press('.deck-wizard-dialog [data-door="visual"]', 700);
-    await press(`.deck-wizard-dialog [data-visual-id="${preset}"]`, 900);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, what makes a Board stands by family; a preset's questions are still the wizard's). As it stood:
+    //> await press('.deck-wizard-dialog [data-door="visual"]', 700);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, what makes a Board stands by family; a preset's questions are still the wizard's). As it stood:
+    //> await press(`.deck-wizard-dialog [data-visual-id="${preset}"]`, 900);
+    await press(`[data-new-window] [data-visual-id="${preset}"]`, 900);
     return ev("(() => ({ q: document.querySelector('.deck-wizard-question')?.textContent.trim() ?? null, options: [...document.querySelectorAll('.deck-wizard-option-btn')].map((b) => b.textContent.trim()) }))()");
   };
   const choose = async (label) => {

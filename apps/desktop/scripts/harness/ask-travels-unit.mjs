@@ -11,6 +11,8 @@ ok(/const noteLines = walk \? \[\] : await readNotesForAsk\(/.test(server) && /m
 const said = (file) => /\n\s*tutorDisclosureBodyV4: "([^"]*)"/.exec(rd(file))?.[1] ?? '';
 const files = ['src/store/lexicon/canonical/chrome.ts', ...fs.readdirSync(new URL('../../src/store/lexicon/overrides/', import.meta.url)).map((f) => `src/store/lexicon/overrides/${f}`).filter((f) => said(f))];
 ok(files.length >= 2 && files.every((f) => /\bnotes on file\b/.test(said(f))), 'AT2 the "?" names the notes on file, in the plain words and in every theme\'s own', JSON.stringify(files.map((f) => [f, said(f)])));
-ok(files.every((f) => /recent changes/.test(said(f)) && /only when pressed/.test(said(f))), 'AT3 and still says what it said: the Page\'s recent changes, and that more is sent only when pressed');
+// PARKED (Dec 25, 10:16 pm: Fable's plain sentence says what sends nothing first), verbatim:
+//> ok(files.every((f) => /recent changes/.test(said(f)) && /only when pressed/.test(said(f))), 'AT3 and still says what it said: the Page\'s recent changes, and that more is sent only when pressed');
+ok(files.every((f) => /recent changes/.test(said(f)) && /unless you press for it/.test(said(f))), 'AT3 [successor] and still says the Page\'s recent changes travel, and that nothing goes unless she presses');
 console.log(fails === 0 ? `\nASK-TRAVELS VERIFY: PASS (${checks} checks)` : `\nASK-TRAVELS VERIFY: FAIL - ${fails}/${checks} failed`);
 process.exit(fails === 0 ? 0 : 1);

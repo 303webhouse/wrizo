@@ -60,13 +60,17 @@ export interface DeckWizardProps {
   // step 4 S1 - what this Board's KIND offers first: the door that stands open, and the group first within it. Absent = every door shut, as before.
   firstDoor?: BoardDoor | null;
   leadRoom?: DeckRoom;
+  // A BOARD'S PRESETS STAND IN NEW'S WINDOW NOW (reorg/newWindow/BoardNew.tsx; Fable, Dec 25, 7:49 am). Given, this wizard never shows its own list: Back from a preset's first question, and the Guide's
+  // close, go there. `startHelp` opens straight on the Guide (New's "Not Sure?").
+  onLibrary?: () => void;
+  startHelp?: boolean;
 }
 
 type Step =
   | { kind: 'library' }
   | { kind: 'question'; deck: DeckDefinition; index: number; answers: DeckAnswers; note: string | null };
 
-export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, people, places, world, firstDoor, leadRoom, onMine, onSaveAs }: DeckWizardProps) {
+export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, people, places, world, firstDoor, leadRoom, onMine, onSaveAs, onLibrary, startHelp }: DeckWizardProps) {
   const mineCount = useMyBoardPresets().length;
   const { t } = useDeskLexicon();
   const theme = useTheme();
@@ -83,7 +87,8 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
   const [step, setStep] = useState<Step>(() => (startDeck && startDeck.questions.length > 0 && firstOpen(startDeck, seeded) >= 0
     ? { kind: 'question', deck: startDeck, index: firstOpen(startDeck, seeded), answers: seeded, note: null }
     : { kind: 'library' }));
-  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(!!startHelp);
+  const leaveHelp = () => (onLibrary ? onLibrary() : setHelpOpen(false));
   const [door, setDoor] = useState<BoardDoor | null>(firstDoor ?? (nomad ? 'story' : null));   // the Presets view's open door, kept across a question and the Guide
   const helpDoorRef = useRef<HTMLButtonElement>(null);
   // MACHINA: Intake replaces the Forms list while open, so the Intake row is unmounted; when Intake closes, focus goes back to its row on the Forms list that returns.
@@ -180,10 +185,10 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
       >
         {step.kind === 'library' && oneLayer && helpOpen && (
           // MACHINA: the Guide REPLACES the Presets inside this same dialog (no second layer); Back / Esc / All Presets return
-          <HelpMeChoose embedded onBegin={(choice, landing) => beginChoice(choice, landing)} onBrowse={() => setHelpOpen(false)} onClose={() => setHelpOpen(false)} />
+          <HelpMeChoose embedded onBegin={(choice, landing) => beginChoice(choice, landing)} onBrowse={leaveHelp} onClose={leaveHelp} />
         )}
 
-        {step.kind === 'library' && !(oneLayer && helpOpen) && (
+        {step.kind === 'library' && !(oneLayer && helpOpen) && !onLibrary && (
           <>
             <div className="deck-wizard-strip">
               <span className="eyebrow deck-wizard-eyebrow">{t('deckWizardChooseTitle')}</span>
@@ -261,7 +266,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
                   type="button"
                   className="btn-quiet deck-wizard-back"
                   onClick={() => (index === 0
-                    ? setStep({ kind: 'library' })
+                    ? (onLibrary ? onLibrary() : setStep({ kind: 'library' }))
                     : setStep({ kind: 'question', deck, index: index - 1, answers, note: null }))}
                 >
                   {t('deckWizardBack')}
@@ -272,7 +277,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
           );
         })()}
       </div>
-      {helpOpen && !oneLayer && <HelpMeChoose onBegin={(choice, landing) => beginChoice(choice, landing)} onBrowse={() => setHelpOpen(false)} onClose={() => setHelpOpen(false)} returnFocusTo={helpDoorRef.current} />}
+      {helpOpen && !oneLayer && <HelpMeChoose onBegin={(choice, landing) => beginChoice(choice, landing)} onBrowse={leaveHelp} onClose={leaveHelp} returnFocusTo={helpDoorRef.current} />}
     </div>,
     document.body,
   );

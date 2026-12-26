@@ -8,7 +8,8 @@ export type SelectShape = 'box' | 'loop';
 /** `drawn`: the drawing in front of her holds ink (VISUAL 2.7, so Export can rest when there is nothing to send). */
 /** `form` (VISUAL 2.4): the shape in her hand, which a drag then draws, or `cut` (VISUAL 2.2), which a drag cuts frames with; null is freehand. `screen` and `gutter` are what frames are drawn and cut by. */
 /** `picked` (VISUAL 5.3): which of Select's acts have something to do with what she has taken, by name (store/inkArrange.ts canArrange). */
-export interface InkTool { select: boolean; shape: SelectShape; drawn: boolean; form: StrokeShapeKind | 'cut' | 'letter' | null; screen: ScreenShape; gutter: Gutter; letter: LetterKind; upright: boolean; picked: string; textured: boolean; /** a map's name along a line she draws (MAPS) */ along: boolean; /** whether the drawing has a step to take back, or to put back */ canUndo: boolean; canRedo: boolean }
+/** `tab`: the Page's INK tab stands, with its own Undo and Redo, so the pair beside the Sheet steps back (Fable, Dec 25). */
+export interface InkTool { tab: boolean; select: boolean; shape: SelectShape; drawn: boolean; form: StrokeShapeKind | 'cut' | 'letter' | null; screen: ScreenShape; gutter: Gutter; letter: LetterKind; upright: boolean; picked: string; textured: boolean; /** a map's name along a line she draws (MAPS) */ along: boolean; /** whether the drawing has a step to take back, or to put back */ canUndo: boolean; canRedo: boolean }
 
 // VISUAL 2.7 - the drawing in front of her, as the tab may ask for it: set while she can draw on it. Read only when she presses a button.
 export interface InkDrawing { sheet: () => HTMLElement | null; strokes: () => Stroke[]; selection: () => number[]; arrange: (act: ArrangeAct) => void; turn: (way: 'undo' | 'redo') => void }
@@ -19,7 +20,7 @@ export function holdInkDrawing(next: InkDrawing): () => void {
   return () => { if (drawing === next) { drawing = null; setInkTool({ drawn: false, picked: '', canUndo: false, canRedo: false }); } };
 }
 
-let tool: InkTool = { select: false, shape: 'box', drawn: false, form: null, screen: 'free', gutter: 'medium', letter: 'speech', upright: false, picked: '', textured: false, along: false, canUndo: false, canRedo: false };
+let tool: InkTool = { tab: false, select: false, shape: 'box', drawn: false, form: null, screen: 'free', gutter: 'medium', letter: 'speech', upright: false, picked: '', textured: false, along: false, canUndo: false, canRedo: false };
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 const read = () => tool;

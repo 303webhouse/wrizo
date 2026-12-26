@@ -8,6 +8,7 @@ import { assetColour, assetHex } from '../assetColour';
 import type { ColourSlot } from '../colourSlots';
 import { listOf, type RailDoc } from '../railData';
 import { firstWords } from '../parts';
+import { docCalled } from '../../store/docName';
 
 // WHAT THE PROJECT ROOM SHOWS (T3): the Project's own list (railData.listOf, the same read the rail's list draws), as cards. Its Pages in their order, then its Boards in the order they were made. Every value is
 // read from records that exist; nothing here writes.
@@ -37,7 +38,7 @@ function pageCard(d: RailDoc, untitled: string): RoomCard {
   const first = d.parts[0];
   const words = d.parts.map((p) => firstWords(p.text ?? '', WORDS)).find(Boolean) ?? '';
   return {
-    id: first.id, kind: 'page', name: d.set ? d.set.title : firstLine(first.text).slice(0, 60) || untitled, count: d.parts.length, words,
+    id: first.id, kind: 'page', name: d.set ? docCalled(d.set) : firstLine(first.text).slice(0, 60) || untitled, count: d.parts.length, words,
     list: words ? [] : d.parts.map(sectionName).filter(Boolean).slice(0, LISTED), ...colourOf(first.id),
   };
 }

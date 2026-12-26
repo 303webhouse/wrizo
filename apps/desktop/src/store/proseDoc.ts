@@ -401,7 +401,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const own = !!paper && !!first && setsPageOne(first);
   const covered = title !== null && (coveredTitle(chosen) || own);   // no name is printed over a Title Page, the file's among them
   const under = paper && title !== null && !covered && first?.blockHead ? first : null;   // MLA: her title, when there is one, goes under the heading block
-  const titled = (): Block => (paper ? { align: 'center', lead: 'next', mark: 'Title', lines: [[seg(title!, {}, paper === 'apa' ? { bold: true } : {})]] } : { ...head(title!, 1, undefined, big ? big + 3 : undefined), mark: 'Title' });
+  const titled = (): Block => (paper ? { align: 'center', lead: 'next', mark: 'Title', lines: [[seg(title!, {}, paper === 'apa' ? { bold: true } : {})]] } : { ...head(title!, 1, undefined, big ? big + 3 : undefined), ...(chosen.some((p) => p.nameAt === 'center') ? { align: 'center' as const } : {}), mark: 'Title' });   // (over centred names the title is centred too)
   if (title !== null && !covered && !under) body.push(titled());
   if (plan && plan.rows.length > 0) {
     body.push(head(plan.label, base));

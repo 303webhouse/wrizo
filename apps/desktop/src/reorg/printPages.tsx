@@ -44,8 +44,8 @@ function blankFrame(): HTMLIFrameElement {
 async function had(doc: Document, pages: readonly PdfPage[]): Promise<void> {
   const letters = new Map<string, string>();
   for (const p of pages) for (const r of p.runs) {
-    const face = Math.floor((r.fonts?.[0] ?? 0) / 2);
-    const spec = `${face > 1 ? 'italic' : 'normal'} ${face % 2 ? 700 : 400} 12px ${p.family ?? "'wz-print-courier'"}`;
+    const face = Math.floor(((r.fonts?.[0] ?? 0) % 8) / 2);
+    const spec = `${face > 1 ? 'italic' : 'normal'} ${face % 2 ? 700 : 400} 12px ${r.family ?? p.family ?? "'wz-print-courier'"}`;
     letters.set(spec, (letters.get(spec) ?? '') + r.text);
   }
   await Promise.all([...letters].map(([spec, text]) => doc.fonts.load(spec, text).catch(() => [])));

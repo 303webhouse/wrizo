@@ -56,12 +56,12 @@ export interface PubPart {
   /** those rows, once chosen: Word and the PDF set each with its page */
   toc?: readonly { id: string; name: string; level: number; bare?: boolean }[];
   /** THE WHOLE DOCUMENT AS SHE FORMATS IT IN THE EXPORT WINDOW (Nick, Dec 25, 10:12 pm; reorg/docFormat.ts dresses every part alike). Absent: as before, to the letter */
-  justify?: true;
+  justify?: boolean;   // (false: she picked the left edge, which only an e-book has to say, for a reader's device may justify by itself)
   /** true: each of her paragraphs begins half an inch in, with no room between them; false: none does, with room between, even under a guide */
   firstLine?: boolean;
   nameAt?: 'left' | 'center';
   /** which of the face, the size and the line spacing she picked there: a Page's own size goes to Word as before, never to the PDF or the web page */
-  picked?: { face?: true; size?: true; lineSpacing?: true };
+  picked?: { face?: true; size?: true; lineSpacing?: true; ownPage?: true };
   /** its `face` is an in-world document's dress (store/storyDocs.ts), not one she chose: the PDF keeps its own */
   dress?: true;
 }
@@ -184,6 +184,59 @@ export const paperGuide = (chosen: readonly PubPart[]): PaperGuide | null => {
 };
 export const coveredTitle = (chosen: readonly PubPart[]): boolean => !!chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim()))?.titlePage;
 
+// HER PICKS WHERE WORDS GO AS MARKUP: the Web Page and the e-book (Fable, Dec 25, 10:16 pm; reorg/docFormat.ts). Only what she picked in the window: a Page's own face and size never go there.
+type Picking = PubPart & { face?: string; size?: number; page?: { lineSpacing?: number }; ownPage?: true; poem?: true; plain?: boolean };
+export interface WebPicks { face?: string; size?: number; lineSpacing?: number; justify?: boolean; firstLine?: boolean; nameAt?: 'left' | 'center'; ownPage?: true }
+export function webPicks(chosen: readonly PubPart[]): WebPicks | null {
+  const out: WebPicks = {};
+  for (const p of chosen as readonly Picking[]) {
+    if (p.picked?.face && p.face) out.face ??= p.face;
+    if (p.picked?.size && p.size) out.size ??= p.size;
+    if (p.picked?.lineSpacing && p.page?.lineSpacing) out.lineSpacing ??= p.page.lineSpacing;
+    if (p.picked?.ownPage) out.ownPage = true;
+    if (p.justify !== undefined) out.justify = out.justify || p.justify;
+    if (p.firstLine !== undefined) out.firstLine ??= p.firstLine;
+    if (p.nameAt) out.nameAt ??= p.nameAt;
+  }
+  return Object.keys(out).length ? out : null;
+}
+const SANS = ['Figtree', 'Source Sans 3', 'Titillium Web', 'Atkinson Hyperlegible', 'Chakra Petch'];
+/** A face's names as CSS tries them: hers, then the app's own copy of it (its variable cut), then a face of its kind. */
+export function webStack(face: string): string {
+  const name = face.replace(/['"\\;{}<>]/g, '');
+  if (name === 'Times New Roman') return "'Times New Roman', Tinos, Times, serif";
+  if (name === 'Arial') return 'Arial, Arimo, Helvetica, sans-serif';
+  if (name === 'Courier Prime') return "'Courier Prime', 'Courier New', monospace";
+  const variable = ['Crimson Pro', 'Lora', 'EB Garamond', 'Source Serif 4', 'Figtree', 'Source Sans 3'].includes(name) ? `'${name} Variable', ` : '';
+  return `'${name}', ${variable}${SANS.includes(name) ? 'sans-serif' : 'serif'}`;
+}
+/** Her face, size and line spacing as one style, set round all of it. A word processor's single line is about 1.15 of its size. */
+export const webLook = (w: WebPicks, size: (points: number) => string): string =>
+  [w.face ? `font-family:${webStack(w.face)}` : '', w.size ? `font-size:${size(w.size)}` : '', w.lineSpacing ? `line-height:${Math.round(w.lineSpacing * 115) / 100}` : '', w.justify === false ? 'text-align:left' : ''].filter(Boolean).join(';');
+/** A Section's paragraphs as she picked them: justified, first lines in or room between. Each of her lines is then a paragraph of its own, as in Word and the PDF; a quote and a list are never indented, and a line she
+ *  set centred or right is left as it is. A heading block, a Title Page, a poem, a screenplay and a list of sources keep their own shape (the list is justified). */
+export function webParas(p: PubPart, html: string, w: WebPicks): string {
+  const q = p as Picking, running = !(q.titlePage || q.blockHead || q.hang || q.poem || q.plain || q.contents);
+  const first = running ? w.firstLine : undefined, just = !!w.justify && (running || !!q.hang);
+  if (first === undefined && !just) return html;
+  let quoted = 0;
+  const made = html.replace(/<blockquote[^>]*>|<\/blockquote>|<li( style="[^"]*")?>|<p( style="([^"]*)")?>([\s\S]*?)<\/p>/g, (m: string, li: string | undefined, _s: string | undefined, own: string | undefined, inner: string | undefined) => {
+    if (m.startsWith('<blockquote')) { quoted += 1; return m; }
+    if (m === '</blockquote>') { quoted -= 1; return m; }
+    if (m.startsWith('<li')) return !just ? m : li ? m.replace('style="', 'style="text-align:justify;') : '<li style="text-align:justify">';
+    if (/text-align:/.test(own ?? '')) return m;
+    return inner!.split(/<br\s*\/?>\n?/).map((line, i) => {
+      // (her own indent, typed with Tab, stays on the line she typed it on)
+      const hers = i ? (own ?? '').replace(/text-indent:[^;]*;?/, '') : own ?? '';
+      const style = [just ? 'text-align:justify' : '', quoted || first === undefined ? '' : first ? 'text-indent:.5in;margin:0' : 'text-indent:0;margin:0 0 1em', hers].filter(Boolean).join(';');
+      return `<p${style ? ` style="${style}"` : ''}>${line}</p>`;
+    }).join('\n');
+  });
+  // the last indented paragraph of a Section keeps its room before what follows
+  const last = made.lastIndexOf('text-indent:.5in;margin:0');
+  return last < 0 ? made : `${made.slice(0, last)}text-indent:.5in;margin:0 0 1em${made.slice(last + 'text-indent:.5in;margin:0'.length)}`;
+}
+
 /** One file's text. `title` null: the Doc is one loose page, whose words are the whole document, so nothing is put above them. For html this is the fragment (wrapHtml makes the page).
  *  `plan`, when given with rows, goes after the title and before the first Part, under a heading of the Parts' own level; with no Part chosen nothing goes out, the Plan included.
  *  `attach`, when given with items, goes LAST (after the Parts and after the endnotes), under one heading of the Parts' own level and each asset under its own title one level down; the assets are attached to the Doc, they are not its body. */
@@ -193,7 +246,9 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   const blocks: string[] = [];
   const base = title === null ? 1 : 2;
   const head = (name: string, level: number): string => (format === 'md' ? `${'#'.repeat(level)} ${name}` : format === 'html' ? `<h${level}>${esc(name)}</h${level}>` : name);
-  if (title !== null && !coveredTitle(chosen)) blocks.push(head(title, 1));
+  const picks = format === 'html' ? webPicks(chosen) : null;
+  let begun = false;
+  if (title !== null && !coveredTitle(chosen)) blocks.push(picks?.nameAt === 'center' ? head(title, 1).replace('>', () => ' style="text-align:center">') : head(title, 1));   // (over centred names the title is centred too)
   if (plan && plan.rows.length > 0) blocks.push(head(plan.label, base), planBlock(plan, format));
   const counters = { fn: 0, en: 0 };
   const first = new Set<string>();
@@ -202,11 +257,14 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
     if (p.pictured && format !== 'html') continue;
     const laid = layNotes(p, format, counters, first);
     const body = trimTail(laid.body);
+    const shown = picks && body ? webParas(p, body, picks) : body;   // her paragraphs as she picked them
     ends.push(...laid.end);
     const name = p.name.trim();
     if (!body && !name && laid.foot.length === 0) continue;
-    if (name && !p.bare) blocks.push(head(name, base + Math.max(0, Math.min(2, p.level))));
-    if (body) blocks.push(body);
+    if (picks?.ownPage && begun) blocks.push('<div style="break-before:page"></div>');   // (printed, each Section begins a page)
+    begun = true;
+    if (name && !p.bare) { const h = head(name, base + Math.max(0, Math.min(2, p.level))); blocks.push(picks?.nameAt ? h.replace('>', () => ` style="text-align:${picks.nameAt}">`) : h); }
+    if (shown) blocks.push(shown);
     if (laid.foot.length > 0) blocks.push(laid.foot.join('\n'));
   }
   if (ends.length > 0) blocks.push(ends.join('\n'));
@@ -218,5 +276,6 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
       if (w) blocks.push(w);
     }
   }
-  return { content: blocks.join(format === 'html' ? '\n' : '\n\n') + '\n', count: chosen.length };
+  const text = blocks.join(format === 'html' ? '\n' : '\n\n') + '\n', look = picks ? webLook(picks, (points) => `${points}pt`) : '';
+  return { content: look ? `<div style="${look}">\n${text}</div>\n` : text, count: chosen.length };
 }

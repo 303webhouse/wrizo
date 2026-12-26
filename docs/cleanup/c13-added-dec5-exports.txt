@@ -11,3 +11,5 @@ peekJournalEntries
 peekProject
 # Dec 25, 2026 (TRUST, menu mend): the Sections the bin took at one moment come back together
 restoreTogether
+# TRUST board-stays (Dec 25): a Plan thrown away from inside it is paired again by Put It Back
+unpairedFrom

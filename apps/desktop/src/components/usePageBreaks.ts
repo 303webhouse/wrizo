@@ -38,7 +38,7 @@ const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
 
 // ---- what the file lays around one Section's lines ----
-interface Frame { /** MLA, APA or Chicago: no room between paragraphs */ paper?: true; /** Chicago's list: the blank line above each entry */ apart?: number; H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number; /** a Poem: its stanzas are kept whole */ keep?: boolean; /** a poem of a collection with a name and no words yet, or a Title Page not filled yet: the file gives it a page, so the count has that page */ named?: boolean }
+interface Frame { /** MLA, APA or Chicago: no room between paragraphs */ paper?: true; /** her own word on that, for this file (reorg/docFormat.ts) */ tight?: boolean; /** Chicago's list: the blank line above each entry */ apart?: number; H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number; /** a Poem: its stanzas are kept whole */ keep?: boolean; /** a poem of a collection with a name and no words yet, or a Title Page not filled yet: the file gives it a page, so the count has that page */ named?: boolean }
 const headingPitch = (level: number, face: string, setup: PageSetup): number => (headingPoints(level) * dressOf(setup, face, headingPoints(level)).lineHeight + PARA_GAP_PT) * PT_PX;
 /** FILL THIS SPACE (figures-build-brief-dec23.md F2): where a break of Section `at` stands before a figure that left three lines or more of room behind it, and paragraphs after the figure could fill it. By the break's offset. */
 export function fillsOf(texts: readonly string[], at: number, breaks: readonly number[], left: readonly number[], units: readonly LineUnit[], pitch: number): Map<number, NonNullable<Seam['fill']>> {
@@ -75,7 +75,7 @@ export function framesOf(title: string | null, parts: readonly DocPart[], texts:
   let again = paper === 'apa' && !!parts.find((p, i) => holds(p, texts[i]!))?.titlePage;
   return parts.map((p, i) => {
     const turned = !!p.map?.turned;
-    // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25, 4:36 and 5:31 pm), no switch; the Word file and the PDF have the same rule (store/proseDoc.ts). The parts of a single Poem run on
+    // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25, 4:36 and 5:31 pm), and every chapter of a book (Nick, 9:47 pm), no switch; the Word file and the PDF have the same rule (store/proseDoc.ts). The parts of a single Poem, a short story and an essay run on
     const newPage = prev !== null && (alone || turned || !!p.ownPage || !sameSetup(prev, p.setup));
     const flowGap = prev !== null && !newPage;
     let lead = 0;
@@ -84,11 +84,11 @@ export function framesOf(title: string | null, parts: readonly DocPart[], texts:
     if (again && holds(p, texts[i]!) && !p.titlePage && !p.abstract && !p.hang) { again = false; lead += over(p.setup, p.face); }
     if (holds(p, texts[i]!)) { prev = p.setup; alone = turned || !!p.endsPage; }
     const H = pageBody(p.setup, any).body * PT_PX, apart = oneSpaced(p) ? over({ ...p.setup, lineSpacing: 1 }, p.face) : 0;
-    return { H, newPage, flowGap, lead, spacing: apart ? 1 : Math.max(1, p.setup.lineSpacing), ...(apart ? { apart } : {}), ...(paper ? { paper: true as const } : {}), ...(p.titlePage ? { named: true } : {}), ...(p.poem ? { keep: true, ...(p.ownPage && p.name && !p.bare ? { named: true } : {}) } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
+    return { H, newPage, flowGap, lead, spacing: apart ? 1 : Math.max(1, p.setup.lineSpacing), ...(apart ? { apart } : {}), ...(paper ? { paper: true as const } : {}), ...(p.tight !== undefined ? { tight: p.tight } : {}), ...(p.titlePage ? { named: true } : {}), ...(p.poem ? { keep: true } : {}), ...(p.ownPage && p.name && !p.bare && !p.built && !p.hang ? { named: true } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
   });
 }
 export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame, figs: readonly FigBlock[] = [], notes: SectionNotes | null = null): LineUnit[] {
-  const gap = f.paper ? 0 : PARA_GAP_PT * PT_PX;   // the file's room between paragraphs (a paper guide has none)
+  const gap = (f.tight ?? f.paper) ? 0 : PARA_GAP_PT * PT_PX;   // the file's room between paragraphs (a paper guide has none)
   if (f.picture) return [{ h: f.picture, n: 1, starts: [0], base: 0, hang: 0, ...(f.lead ? { lead: f.lead } : {}), ...(f.flowGap ? { before: gap } : {}) }];
   // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
   // (a figure is one line, as tall as the file sets it: nothing of it hangs; a paragraph's gap stands above it, as after any paragraph, and none under it: store/pageFigures.ts)

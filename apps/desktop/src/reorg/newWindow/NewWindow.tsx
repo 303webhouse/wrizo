@@ -253,5 +253,5 @@ function Window({ ask }: { ask: NewAsk }) {
 
 export function NewWindowHost() {
   const ask = useNewAsk();
-  return ask ? <Window ask={ask} /> : null;
+  return !ask ? null : ask.board ? <ask.board.View board={ask.board} /> : <Window ask={ask} />;
 }

@@ -16,7 +16,9 @@ const WORDS = [
   card('berth', 2, 'word', 'berth', { fields: { means: 'A place to tie up.' } }),
   card('scrip', 3, 'word', 'scrip', { fields: { means: 'Paper money.' } }),
 ];
-const PANEL = '.deck-wizard-dialog';
+// SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+//> const PANEL = '.deck-wizard-dialog';
+const PANEL = '[data-new-window][data-view="board"]';
 const PAGE = "(() => { const b = document.querySelector('[data-built-list]'); return b ? [...b.querySelectorAll('.wz-row')].map((r) => r.textContent.trim()) : null; })()";
 const LINES = ['berth · A place to tie up.', 'neap · neep · The lowest tide. · The Pilots'];
 try {
@@ -45,11 +47,16 @@ try {
     //> const found = await js("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent)); if (b) b.click(); return !!b; })()");
     const found = await openBoardPresets(app, press);
     await soft(`!!document.querySelector('${PANEL}')`, 8000);
-    if ((await js(`document.querySelector('${PANEL} [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await press(`${PANEL} [data-door="story"]`, 700);
-    const row = await js(`(() => { const all = [...document.querySelectorAll('${PANEL} [data-kinds-preset]')]; const c = all.find((x) => x.dataset.kindsPreset === 'words'); return c ? [all.map((x) => x.dataset.kindsPreset).slice(-2), c.querySelector('.wz-bp-name')?.textContent.trim(), c.querySelector('.wz-bp-line')?.textContent.trim()] : null; })()`);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+    //> if ((await js(`document.querySelector('${PANEL} [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await press(`${PANEL} [data-door="story"]`, 700);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+    //> const row = await js(`(() => { const all = [...document.querySelectorAll('${PANEL} [data-kinds-preset]')]; const c = all.find((x) => x.dataset.kindsPreset === 'words'); return c ? [all.map((x) => x.dataset.kindsPreset).slice(-2), c.querySelector('.wz-bp-name')?.textContent.trim(), c.querySelector('.wz-bp-line')?.textContent.trim()] : null; })()`);
+    const row = await js(`(() => { const c = document.querySelector('${PANEL} [data-kinds-preset="words"]'); return c ? [c.textContent.trim(), !!document.querySelector('${PANEL} [data-kinds-preset="factions"]')] : null; })()`);
     await press(`${PANEL} [data-kinds-preset="words"]`, 2600);
     const made0 = ((await stored()).find((e) => e.id === 'wds')?.boxes ?? []).find((b) => b.cardKindDef?.id === 'word')?.cardKindDef;
-    ok('L1 Words stands after Factions; taken, the Board has the kind Word with its four lines, and Whose Word links to a faction', found && J(row) === J([['factions', 'words'], 'Words', 'The words your world made up.'])
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+    //> ok('L1 Words stands after Factions; taken, the Board has the kind Word with its four lines, and Whose Word links to a faction', found && J(row) === J([['factions', 'words'], 'Words', 'The words your world made up.'])
+    ok('L1 Words stands after Factions; taken, the Board has the kind Word with its four lines, and Whose Word links to a faction', found && J(row) === J(['Words', true])
       && J(made0?.fields.map((f) => f.name)) === J(['Also Called', 'What It Means', "How It's Said", 'Whose Word']) && made0.fields[3].to === 'faction', [found, row, made0]);
     await js("location.hash = '#/'; null"); await app.reload(); await app.waitFor("typeof window.wrizoPatchEntry === 'function'", { label: 'the desk', timeout: 20000 }); await sleep(900);
     await js(`(() => { window.wrizoPatchEntry('wds', { boxes: window.wrizoStoredBoxes('wds').concat(${J(WORDS)}) }); window.wrizoFlushNow(); return true; })()`);

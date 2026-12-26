@@ -15,6 +15,7 @@ import { describePageHome } from './pageHome';
 import { compareSections } from './place';
 import { getProject, getJournalEntry, getJournalEntries, getBinderPages, getSystemKind, getDeletedEntries } from './persistence';
 import { isAutoSet } from './persistence';
+import { docCalled } from './docName';
 
 // E1 S3 — real file export, the ticket's own reason for existing. Pure,
 // theme-independent content/naming logic (no hook, no React) — the download
@@ -194,7 +195,7 @@ export interface PageExportFiles {
 function fileTitle(entry: JournalEntry): string {
   if (entry.pageType === 'script') {
     const project = entry.projectId ? getProject(entry.projectId) : null;
-    const doc = project && !isAutoSet(project) ? project.title.trim() : '';
+    const doc = project && !isAutoSet(project) ? docCalled(project) : '';
     const named = [doc, (entry.pageSettings?.name ?? '').trim()].filter(Boolean).join(' - ');
     if (named) return named;
   }

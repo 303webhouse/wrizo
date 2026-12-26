@@ -10,7 +10,7 @@
 //   T2  with something in the Trash the line is gone
 //   T3  the control: an ordinary Board keeps Connect Page and its zoom
 //   B1  a new Timeline asks its question with no Card window standing over it
-//   B2  a new Family Board opens with its one Card and her cursor in it, as any new Board does
+//   B2  a new Family Board opens with its one blank Card standing on it, chosen (Fable, Dec 25, 9:44 pm: a Board opens as a Board, no window by itself)
 //   B3  Draw on a Board: the Board opens with her pen out and its tools in reach, and no Card window over them
 //   F1  in Flux the empty Trash has no hint about dragging Cards and no counts of zero
 import { withHarness } from '../runtime-verify.mjs';
@@ -134,7 +134,8 @@ await withHarness(async (app) => {
     await fresh(app);
     await go(app, '#/page/new?kind=board&deck=people-and-houses', 3000);
     const got = await born(app);
-    ok('B2: a new Family Board opens with its one Card and her cursor in it', got.card && got.ready && !got.question, got);
+    const one = await js(app, "({ cards: document.querySelectorAll('.board-canvas [data-box-id]').length, chosen: document.querySelector('.board-canvas [data-box-id]')?.getAttribute('data-selected') })");
+    ok('B2: a new Family Board opens with its one blank Card standing on it, chosen, and no window over it', !got.card && !got.question && one.cards === 1 && one.chosen === 'true', { ...got, ...one });
   });
   await one('B3', async () => {
     await fresh(app);

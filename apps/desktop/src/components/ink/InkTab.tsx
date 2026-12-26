@@ -204,6 +204,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const { pen } = opts;
   const named = (name: string) => ({ 'aria-label': name, 'data-tip': name });
   useEffect(() => { void loadBrushes(); }, []);   // the brush library comes when the tab first opens
+  useEffect(() => { if (opts.onSheet) return undefined; setInkTool({ tab: true }); return () => setInkTool({ tab: false }); }, [opts.onSheet]);
   const tool = useInkTool();
   const [lining, setLining] = useState(false);   // VISUAL 5.3: Line Up's six edges stand open until she presses it again
   const can = (act: string) => ` ${tool.picked} `.includes(` ${act} `);

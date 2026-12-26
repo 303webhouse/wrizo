@@ -361,7 +361,9 @@ async function runSync(fullPull: boolean): Promise<SyncRun> {
   try {
     // #79: a page with unsynced words and a kept base is merged with the server's copy BEFORE it is pushed: the push replaces the server's whole text, so the other device's words must be pulled in first (the merged page is then what is pushed).
     let dirtyNow = getDirtyRecords();
-    if ((dirtyNow.journalEntries ?? []).some(e => getSyncBase(e.id) !== null)) {
+    // from a hidden window her words go FIRST: there may be no second request. The account refuses a row another write reached (it says which stamp it grew from), and that is merged and sent at the next send.
+    const leaving = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+    if (!leaving && (dirtyNow.journalEntries ?? []).some(e => getSyncBase(e.id) !== null)) {
       const pre = await apiSync({ lastSyncAt: cursor, push: {} });
       live();
       checkBuild(pre);

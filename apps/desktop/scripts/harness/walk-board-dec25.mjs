@@ -10,7 +10,7 @@ if (process.env.HARNESS_PARKED === '1') { console.log('WALK-BOARD PARKED: PASS (
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['W1', 'W2', 'W3', 'W4', 'C0'];
+const NAMES = ['W1', 'W1b', 'W2', 'W2b', 'W3b', 'W3', 'W4', 'C0'];
 let fails = 0, count = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 600)}`}`); };
 
@@ -25,7 +25,7 @@ await withHarness(async (app) => {
   };
   const kept = () => ev("(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board' && !e.deletedAt && !/^Notes$/.test(e.text || '')).map((e) => ({ id: e.id, cards: (e.boxes || []).filter((b) => b.kind === 'text').map((b) => b.text) })); })()");
   const newBoard = async () => { await ev("location.hash = '#/'; null"); await sleep(600); await ev("location.hash = '#/page/new?kind=board'; null"); await app.waitFor("!!document.querySelector('[data-board-strip]')", { label: 'a new Board', timeout: 15000 }).catch(() => unreached.push('a new Board')); await sleep(1400); };
-  const look = () => ev("({ cards: document.querySelectorAll('.board-canvas [data-box-id]').length, cursor: document.activeElement?.classList?.contains('board-popup-editor') ?? false, doors: document.querySelectorAll('[data-beginning]').length })");
+  const look = () => ev("({ cards: document.querySelectorAll('.board-canvas [data-box-id]').length, cursor: document.activeElement?.classList?.contains('board-popup-editor') ?? false, doors: document.querySelectorAll('[data-beginning]').length, window: !!document.querySelector('.board-popup-editor'), chosen: document.querySelector('.board-canvas [data-box-id]')?.getAttribute('data-selected') ?? null, held: !!document.activeElement?.getAttribute?.('data-box-id') })");
 
   await app.emulateDpr(1, 1366, 768); await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); null");
@@ -34,14 +34,28 @@ await withHarness(async (app) => {
 
   await newBoard(); await sleep(2600);   // past the Board's own save
   const opened = await look(), none = await kept();
-  ok('W1 New Board opens with one Card and her cursor in it, and nothing is stored yet', opened.cards === 1 && opened.cursor && none.length === 0, { opened, none });
+  // Fable, Dec 25, 9:44 pm: a Board opens as a Board. The blank Card stands on it, chosen; one press, Enter or a letter opens it
+  ok('W1 New Board opens with one blank Card standing on it, chosen, no window over it, and nothing is stored', opened.cards === 1 && !opened.window && opened.chosen === 'true' && opened.held && none.length === 0, { opened, none });
+  await press('.board-canvas [data-box-id]', 'the blank Card');
+  const pressed = await look();
+  ok('W1b one press opens it, with her cursor in it', pressed.window && pressed.cursor, pressed);
   await press('.board-popup-close', 'close the Card'); await sleep(2600);
   const shut = await look(), still = await kept();
   ok('W2 closed still empty, the Card goes, the doors stand again, and nothing is stored', shut.cards === 0 && shut.doors >= 2 && still.length === 0, { shut, still });
+  await newBoard(); await sleep(600);
+  // Fable, Dec 25, 10:16 pm: she presses the land beside it, and the empty Card goes, as before
+  const land = await ev("(() => { const c = document.querySelector('.board-canvas [data-box-id]').getBoundingClientRect(); return { x: c.right + 120, y: c.bottom + 90 }; })()");
+  await app.mouseMove(land.x, land.y); await app.mouseDown(land.x, land.y); await app.mouseUp(land.x, land.y); await sleep(2600);
+  const beside = await look(), nothing = await kept();
+  ok('W2b a press on the land beside it, and the empty Card goes: the doors stand, nothing is stored', beside.cards === 0 && !beside.window && beside.doors >= 2 && nothing.length === 0, { beside, nothing });
+  await newBoard(); await sleep(600); await app.key('Enter'); await sleep(900);
+  const entered = await look();
+  ok('W3b Enter opens it too', entered.window && entered.cursor, entered);
+  await press('.board-popup-close', 'close it'); await sleep(900);
   await newBoard();
-  await app.typeKeys('M'); await sleep(900); await press('.board-popup-close', 'close the written Card'); await sleep(2600);
+  await app.typeKeys('M'); await sleep(900); await app.typeKeys('ap'); await sleep(600); await press('.board-popup-close', 'close the written Card'); await sleep(2600);
   const one = await kept();
-  ok('W3 a first letter keeps the Board with that Card', one.length === 1 && J(one[0].cards) === J(['M']), one);
+  ok('W3 a first letter opens the Card and keeps the Board, the letters in her order', one.length === 1 && J(one[0].cards) === J(['Map']), one);
   await press('.wz-view-words:not(.wz-view-menu) [data-view="storyboard"]', 'Storyboard', 1200);
   const before = await ev("({ lanes: document.querySelectorAll('.board-lane').length, word: document.querySelector('.board-add-lane')?.textContent.trim() ?? null })");
   await press('.board-add-lane', 'the lane button', 900);

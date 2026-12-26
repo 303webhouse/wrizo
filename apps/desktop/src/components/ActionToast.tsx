@@ -14,13 +14,13 @@ export function useActionToast() {
 
   useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
 
-  const show = (message: string) => {
+  const show = (message: string, hold: number = HOLD_MS) => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setMsg(message);
     setShown(true);
-    timers.current.push(setTimeout(() => setShown(false), HOLD_MS));
-    timers.current.push(setTimeout(() => setMsg(null), HOLD_MS + FADE_MS));
+    timers.current.push(setTimeout(() => setShown(false), hold));
+    timers.current.push(setTimeout(() => setMsg(null), hold + FADE_MS));
   };
 
   const node = msg ? <div className="action-toast" data-shown={shown ? 'true' : 'false'} role="status">{msg}</div> : null;

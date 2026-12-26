@@ -6,7 +6,8 @@ import { wordsInTotal } from '../../store/wordsInTotal';
 import { sectionScenes } from '../../store/scriptScenes';
 import { getJournalEntry } from '../../store/persistence';
 import type { JournalEntry } from '../../types';
-import { listOf, railProjects, unfiledMembers, projectOfEntry, type RailDoc, type RailProject } from '../railData';
+import { listOf, railProjects, unfiledDocs, projectOfEntry, type RailDoc, type RailProject } from '../railData';
+import { docCalled } from '../../store/docName';
 import { planName } from '../../components/PlanFlag';
 import { partsOfDoc } from '../parts';
 import { menuTypeOf } from '../docSettings';
@@ -65,7 +66,7 @@ export function useOneWords() {
     if (e.pageType === 'board') return planName(e, t('cascadePlanOwnSuffix')) ?? t('reorgUntitledBoard');   // a Page's own Board with no name of its own goes by its Page's
     return (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : t('reorgUntitled');
   };
-  const docName = (d: RailDoc): string => (d.set ? d.set.title : titleOf(d.parts[0]));
+  const docName = (d: RailDoc): string => (d.set ? docCalled(d.set) : titleOf(d.parts[0]));
   const kindOfDoc = (d: RailDoc): string => (d.parts[0].pageType === 'script' ? 'script' : menuTypeOf(d.parts[0].id) ?? '');
   const wordsOfDoc = (d: RailDoc): number => d.parts.reduce((n, p) => n + wordsInTotal(p), 0);
   const changedOf = (d: RailDoc): string => d.parts.map((p) => p.updatedAt).sort().pop() as string;
@@ -143,20 +144,12 @@ export interface PagesListProps {
   projectMenu?: (p: RailProject) => ReactNode;
 }
 
-export function PagesList({ currentId, here, sort, onOpen, fold, onFold, head, pageMenu, sectionMenu, entryMenu, projectMenu }: PagesListProps) {
+/** A list's Docs as rows: a Page one row, its Sections folded under it (a Project's list, and what is in no Project). */
+export function useDocRows({ currentId, sort, onOpen, pageMenu, sectionMenu }: Pick<PagesListProps, 'currentId' | 'sort' | 'onOpen' | 'pageMenu' | 'sectionMenu'>): (docs: RailDoc[]) => ReactNode[] {
   const w = useOneWords();
   const { t } = w;
-  const projects = useProjects();
-  const project = projects.find((p) => p.id === here);
-  const others = projects.filter((p) => p.id !== here);
-  const unfiled = unfiledMembers().filter((e) => e.pageType !== 'board').sort(newest);
-  const [own, setOwn] = useState<string | null | undefined>(undefined);
   const [openDoc, setOpenDoc] = useState<Record<string, boolean>>({});
-  const asked = onFold ? fold : own;
-  const openFold = asked === undefined ? (project ? null : 'none') : asked;
-  const toggle = (id: string) => (onFold ?? setOwn)(openFold === id ? null : id);
-
-  const docRows = (docs: RailDoc[]): ReactNode[] => w.sorted(docs, sort).flatMap((d) => {
+  return (docs: RailDoc[]): ReactNode[] => w.sorted(docs, sort).flatMap((d) => {
     const key = d.set?.id ?? d.parts[0].id;
     const mine = d.parts.find((p) => p.id === currentId);
     const lead = mine ?? d.parts.slice().sort(newest)[0];
@@ -178,6 +171,21 @@ export function PagesList({ currentId, here, sort, onOpen, fold, onFold, head, p
       );
     })];
   });
+}
+
+export function PagesList({ currentId, here, sort, onOpen, fold, onFold, head, pageMenu, sectionMenu, entryMenu, projectMenu }: PagesListProps) {
+  const w = useOneWords();
+  const { t } = w;
+  const projects = useProjects();
+  const project = projects.find((p) => p.id === here);
+  const others = projects.filter((p) => p.id !== here);
+  const [own, setOwn] = useState<string | null | undefined>(undefined);
+  const docRows = useDocRows({ currentId, sort, onOpen, pageMenu, sectionMenu });
+  const none = unfiledDocs();   // what is in no Project, as Docs: a document made On Its Own is one row (Fable, Dec 25)
+  const asked = onFold ? fold : own;
+  const openFold = asked === undefined ? (project ? null : 'none') : asked;
+  const toggle = (id: string) => (onFold ?? setOwn)(openFold === id ? null : id);
+
   const loose = (e: JournalEntry) => {
     const name = w.titleOf(e), words = wordsInTotal(e);
     return <Row key={e.id} icon="pages" name={name} entryId={e.id} current={e.id === currentId} onPress={() => onOpen(e)} meta={words ? `${w.wordsStr(words)}, ${w.when(e.updatedAt)}` : t('olPage')} menu={entryMenu?.(e, name)} />;
@@ -189,7 +197,7 @@ export function PagesList({ currentId, here, sort, onOpen, fold, onFold, head, p
       {project ? <ul className="wz-one-rows wz-reorg-rows" data-this-project="">{docRows(listOf(project.id).docs)}</ul> : null}
       <ul className="wz-one-folds">
         {others.map((p) => <Fold key={p.id} id={p.id} name={p.name} right={w.countLine(p.id)} open={openFold === p.id} onToggle={() => toggle(p.id)} projectId={p.id} menu={projectMenu?.(p)}>{() => docRows(listOf(p.id).docs)}</Fold>)}
-        {unfiled.length > 0 && <Fold id="none" name={t('olNotIn')} right={fill(t('olOnShelf'), { pages: w.count(unfiled.length, 'olPageOne', 'olPageMany') })} open={openFold === 'none'} onToggle={() => toggle('none')}>{() => unfiled.map(loose)}</Fold>}
+        {none.length > 0 && <Fold id="none" name={t('olNotIn')} right={fill(t('olOnShelf'), { pages: w.count(none.length, 'olPageOne', 'olPageMany') })} open={openFold === 'none'} onToggle={() => toggle('none')}>{() => w.sorted(none, sort).flatMap((d): ReactNode[] => (d.set ? docRows([d]) : [loose(d.parts[0])]))}</Fold>}
       </ul>
     </>
   );

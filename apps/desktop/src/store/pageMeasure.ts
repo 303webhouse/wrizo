@@ -6,7 +6,7 @@
 // nothing in it reads the window, so a resize or the Typewriter zoom never moves a break. It is hidden, inert and aria-hidden; nothing in it
 // is ever stored [pageMeasure §1]
 // PAGE NUMBERS S1: over that chain the copy wears the FILE's face, size and line (dressOf), so its pages are the Word file's; the chain still gives it the page's width, margins and row styles [pageMeasure §1c]
-import { buildsContents, buildsItself, contentsRows, isCollection, withBuilt } from './builtSources';
+import { bookDepth, buildsContents, buildsItself, contentsRows, isCollection, withBuilt } from './builtSources';
 import type { JournalEntry } from '../types';
 import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
@@ -24,6 +24,7 @@ import { compareSections } from './place';
 import { isMapSection, mapStands } from './worldMapOut';
 import { isTreeSection, treeStands } from './worldTreeOut';
 import { menuTypeOf, styleGuideOf } from '../reorg/docSettings';
+import { unnamedDoc } from './docName';
 
 interface Level { tag: string; cls: string; style: string; data: Record<string, string> }
 
@@ -382,7 +383,7 @@ export function docSections(id: string): JournalEntry[] {
 }
 
 /** The Doc as the file takes it: its title over the first page (a set she made), and each Section's setup, face, size, name and depth. */
-export interface DocPart { /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection: it begins a page (store/builtSources.ts isCollection) */ ownPage?: boolean; /** and what follows it begins another: her Title Page, her list of sources (reorg/publishing.ts) */ endsPage?: boolean; /** no name is printed over it, the file's title among them */ titlePage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number }; /** MLA, APA or Chicago (store/proseDoc.ts): no room between paragraphs, headings at 12 pt, the titles as that guide has them */ paper?: 'mla' | 'apa' | 'chicago'; /** its plain lines begin half an inch in */ indent?: boolean; /** APA's abstract; MLA's heading block; a list of sources; a centred line near the head of the Doc's first words (no file title over them) */ abstract?: boolean; blockHead?: boolean; hang?: boolean; own?: boolean }
+export interface DocPart { /** as she set the whole document in the Export window (reorg/docFormat.ts): no room between paragraphs, or room even under a guide */ tight?: boolean; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection, a chapter of a book: it begins a page (store/builtSources.ts) */ ownPage?: boolean; /** and what follows it begins another: her Title Page, her list of sources (reorg/publishing.ts) */ endsPage?: boolean; /** no name is printed over it, the file's title among them */ titlePage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number }; /** MLA, APA or Chicago (store/proseDoc.ts): no room between paragraphs, headings at 12 pt, the titles as that guide has them */ paper?: 'mla' | 'apa' | 'chicago'; /** its plain lines begin half an inch in */ indent?: boolean; /** APA's abstract; MLA's heading block; a list of sources; a centred line near the head of the Doc's first words (no file title over them) */ abstract?: boolean; blockHead?: boolean; hang?: boolean; own?: boolean }
 /** A paper guide over every Section with words (store/proseDoc.ts walk, which the files are made by): MLA's heading block has no page of its own, APA's abstract has one, and each plain line begins half an inch in. */
 function paperRun(entries: readonly JournalEntry[], parts: DocPart[]): void {
   const written = entries.map((x, i) => ({ x, i })).filter(({ i }) => parts[i]!.text.trim() !== '' || (!parts[i]!.bare && parts[i]!.name !== ''));
@@ -405,13 +406,14 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   const entries = docSections(id);
   const e = entries.find((x) => x.id === id);
   const set = e?.projectId ? getProject(e.projectId) : null;
-  const collection = isCollection(entries);
+  const collection = isCollection(entries), book = bookDepth(entries, menuTypeOf(id));
   const parts: DocPart[] = entries.map((x) => ({
     // a Section that builds itself takes the pages its list takes (store/builtSources.ts)
     id: x.id, text: withBuilt(x).text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
     points: x.pageSettings?.size ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
     ...(buildsItself(x) || buildsContents(x) ? { built: true } : {}),
     ...(menuTypeOf(x.id) === 'poem' ? { poem: true, ...(collection ? { ownPage: true } : {}) } : {}),
+    ...(book !== null && (x.pageSettings?.level ?? 0) <= book ? { ownPage: true } : {}),
     // her list of sources and her Title Page stand on pages of their own, and no name is printed over a Title Page (reorg/publishing.ts)
     ...(x.pageSettings?.template === 'bibliography' ? { ownPage: true, endsPage: true } : {}),
     ...(x.pageSettings?.template === 'title' && x.pageType !== 'script' && x.pageType !== 'board' ? { titlePage: true, bare: true, ownPage: true, endsPage: true } : {}),
@@ -422,7 +424,7 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   paperRun(entries, parts);
   // a Contents takes the lines of the names after it
   entries.forEach((x, i) => { if (buildsContents(x)) parts[i] = { ...parts[i]!, text: contentsRows(x.id, parts).map((r) => r.name).join('\n') }; });
-  return { title: set && !isAutoSet(set) && entries.every((x) => x.projectId === set.id) ? set.title : null, parts };
+  return { title: set && !isAutoSet(set) && !unnamedDoc(set.title) && entries.every((x) => x.projectId === set.id) ? set.title : null, parts };
 }
 
 // a Section that is not open, laid in a copy of the open page's chain in ITS OWN dress, kept in memory by text, chain and dress (never stored). Only the newest are kept (`cap`: the last 64 laid, or the

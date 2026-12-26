@@ -16,6 +16,7 @@ import { menuTypeOf } from './docSettings';
 import { readNotes } from './footnotes';
 import { listOf, projectOfEntry, type RailDoc } from './railData';
 import { flushOpenScript } from './search/openScript';
+import { docCalled } from '../store/docName';
 
 // WHERE DID I SAY THAT?, WHAT IS READ (MOBILE-B; Fable, Dec 23, start-builders-dec23.md section 5, tip 3). Her Project as Search's "This Project" has it (./railData.ts `listOf`): every Page in her order, each Page's
 // Sections in her order, and every Board of every Page. The Trash and her notes are never listed there. Read when she opens the list or a name, never on a key. Nothing is written.
@@ -92,7 +93,7 @@ export function saidScope(entryId: string, untitled: string): SaidScope | null {
   const titled = (e: JournalEntry): string => (e.pageSettings as { name?: string } | null | undefined)?.name?.trim() || firstPlainLine(e.text ?? '') || untitled;
   const pages = docs.filter((d) => d.parts.length).map((d): SaidPage => ({
     id: idOf(d),
-    name: d.set?.title || titled(d.parts[0]),
+    name: (d.set ? docCalled(d.set) : '') || titled(d.parts[0]),
     sections: d.parts.map((e): SaidSection => (e.pageType === 'script'
       ? { id: e.id, name: titled(e), elements: scriptElements(e) }
       : { id: e.id, name: titled(e), text: readNotes((e.id === entryId && shown) || (e.text ?? '')).body })),

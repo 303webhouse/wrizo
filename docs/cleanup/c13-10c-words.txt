@@ -181,10 +181,10 @@ tutorBibleTitle@machina=The Book's Facts
 # tutorDisclosureBodyV4@plateau=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
 # tutorDisclosureBodyV4@flux=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
 # tutorDisclosureBodyV4@machina=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
-tutorDisclosureBodyV4@none=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
-tutorDisclosureBodyV4@plateau=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
-tutorDisclosureBodyV4@flux=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
-tutorDisclosureBodyV4@machina=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
+# tutorDisclosureBodyV4@none=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
+# tutorDisclosureBodyV4@plateau=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
+# tutorDisclosureBodyV4@flux=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
+# tutorDisclosureBodyV4@machina=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
 # Dec 24 (Fable, 1:29 pm): American spelling in every word she reads.
 pageSetupNumbersPlacementBottomCenter@none=Bottom center
 pageSetupNumbersPlacementBottomCenter@plateau=Bottom center
@@ -202,3 +202,8 @@ ctxDelete@machina=Trash
 # PRESETS-B, Dec 25 (Fable, 5:01 am): "From my pages" is From My Pages
 deckNameFromMyPages@none=From My Pages
 deckNameFromMyPages@plateau=From My Pages
+# TUTOR-B, Dec 25 (Fable, 10:16 pm, from the walk): no "desk", no "counsel"; what travels, in plain words
+tutorDisclosureBodyV4@none=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
+tutorDisclosureBodyV4@plateau=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
+tutorDisclosureBodyV4@flux=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
+tutorDisclosureBodyV4@machina=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
