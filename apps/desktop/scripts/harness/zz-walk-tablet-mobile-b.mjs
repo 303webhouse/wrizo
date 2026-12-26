@@ -248,82 +248,51 @@ const swipe = async (label, x) => {
   log(`   ${label} (x ${Math.round(x)}): scrolled from ${b.top} to ${a.top} of ${a.h - a.seen}`);
 };
 let pageHash = '';
-await step('S1 a long page, a finger scrolling', async () => {
-  const m = await ev(`(() => { const r = document.querySelector('.forward-only-editor').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 8 }; })()`);
-  await tapAt(m.x, Math.min(m.y, 600), 900);
-  for (let i = 0; i < 40; i += 1) { await type('And another line of the night watch, counted and written down.'); await enter(); }
-  await sleep(2500);
-  pageHash = await ev('location.hash');
-  await tapAt(30, size.h / 2, 1200);
-  await shutSides();
-  const g = await scroll();
-  log('   the page: ' + JSON.stringify(g));
-  await swipe('a swipe up over her words', (g.ed[0] + g.ed[1]) / 2);
-  await swipe('a swipe up in the left margin', (g.sc[0] + g.ed[0]) / 2);
-  await shot('after-swipes');
-});
-
 const cards = () => ev(`[...document.querySelectorAll('.board-box')].map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), t: e.innerText.trim().replace(/[\\s⋯]+/g, ' ').trim().slice(0, 20) }; })`);
-const canvasBox = () => ev(`(() => { const e = document.querySelector('.board-canvas'); if (!e) return null; const r = e.getBoundingClientRect(); const w = e.closest('.board-canvas-wrap'); const q = w && w.getBoundingClientRect(); return { canvas: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], wrap: q ? [Math.round(q.width), Math.round(q.height)] : null }; })()`);
 const links = () => ev(`document.querySelectorAll('.board-connection-hit').length`);
-let boardHash = '';
-await step('S3 a Board: three Cards, joined', async () => {
+const centre = (x) => ({ x: x.x + x.w / 2, y: x.y + x.h / 2 });
+await step('J1 Export, pressed', async () => {
+  pageHash = await ev('location.hash');
+  await press({ text: 'Export' }, 2500);
+  await press({ text: 'Export Word Now' }, 1200) || await press({ text: 'Export Word' }, 3500);
+  await sleep(2500);
+  await shot('export-pressed'); await names('after Export Word');
+  await press({ sel: '.wz-export-head button[aria-label="Close"], .wz-export-x' }, 900) || await press({ text: 'Close' }, 900) || await press({ text: 'Back to Writing' }, 900);
+  await shot('export-shut');
+});
+await step('J2 a Board: ten Cards, joined by a finger', async () => {
   await press({ text: 'Pages' }, 1500);
   await press({ text: '+ New' }, 1800);
   await press({ text: 'Board Cards, a map' }, 2500);
   if (!(await ev(`!!document.querySelector('.board-canvas')`))) { log('   no Board came'); return; }
   await shutSides();
-  const at = [[380, 260], [720, 260], [380, 520]];
-  for (let i = 0; i < 3; i += 1) {
-    await tapAt(at[i][0], at[i][1], 900);
-    if ((await cards()).length === i) await tapAt(at[i][0], at[i][1], 900);
+  // the strip's Card button, one Card a press: the way that is never a matter of where the finger lands
+  for (let i = 0; i < 10; i += 1) {
+    const n0 = (await cards()).length;
+    await press({ sel: '[data-board-strip] button', nth: 0 }, 1200);
     await type('Card ' + (i + 1));
-    await tapAt(1000, 650, 900);
+    await tapAt(1000, 700, 900);
+    if (i < 2 || i === 9) log(`   Card ${i + 1} by the strip: ${(await cards()).length > n0 ? 'made' : 'not made'} (${(await cards()).length} now)`);
   }
-  boardHash = await ev('location.hash');
   let c = await cards();
-  log('   Cards: ' + JSON.stringify(c.map((x) => [x.t, x.x, x.y])));
-  await shot('three-cards');
-  const mid = (x) => ({ x: x.x + x.w / 2, y: x.y + x.h / 2 });
-  const one = c.find((x) => x.t === 'Card 1'), two = c.find((x) => x.t === 'Card 2'), three = c.find((x) => x.t === 'Card 3');
-  if (!one || !two || !three) return;
+  log('   Cards: ' + JSON.stringify(c.map((x) => [x.t, x.x, x.y, x.w])));
+  await shot('ten-cards');
+  if (c.length < 3) return;
   await press({ text: 'Line' }, 900);
   await shot('line-tool'); await names('with the Line tool');
-  await tapAt(mid(one).x, mid(one).y, 900);
-  await tapAt(mid(two).x, mid(two).y, 1200);
-  log('   joined by the Line tool: ' + (await links()) + ' line(s)');
-  await shot('joined-by-line');
-  await tapAt(1000, 650, 900);
   c = await cards();
-  const t3 = c.find((x) => x.t === 'Card 3');
-  await drag(mid(t3), { x: mid(t3).x + 300, y: mid(t3).y + 20 }, { hold: 800 });
-  const moved = (await cards()).find((x) => x.t === 'Card 3');
-  log(`   hold and drag Card 3: ${t3.x},${t3.y} to ${moved?.x},${moved?.y}`);
-  await shot('card-3-moved');
-});
-
-const upright = async (label) => {
-  await turn(820, 1180); await sleep(1500);
-  log(`   ${label}, the Board after turning: ` + JSON.stringify(await canvasBox()));
-  await shot(label + '-turned');
-  await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(1500);
-  await ev(`location.hash = ${JSON.stringify(boardHash)}`); await sleep(2500);
-  log(`   ${label}, the Board opened upright: ` + JSON.stringify(await canvasBox()));
-  await shot(label + '-opened');
-  await turn(1180, 820); await sleep(1500);
-};
-await step('S4 the Board upright', async () => {
-  if (!boardHash) return;
-  await upright('machina');
-  await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(1500);
-  await shutSides();
-  await press({ text: 'Themes' }, 1500);
-  await press({ text: 'Arbor' }, 3500);
-  await press({ text: 'Close' }, 1500);
-  await ev(`location.hash = ${JSON.stringify(boardHash)}`); await sleep(2500);
-  log('   theme: ' + (await ev(`document.documentElement.getAttribute('data-theme')`)) + ', the Board on its side: ' + JSON.stringify(await canvasBox()));
-  await shot('arbor-board');
-  await upright('arbor');
+  await tapAt(centre(c[0]).x, centre(c[0]).y, 900);
+  await tapAt(centre(c[1]).x, centre(c[1]).y, 1200);
+  log('   after Line, a tap on one Card and a tap on another: ' + (await links()) + ' line(s)');
+  await shot('joined-by-line');
+  await tapAt(1000, 700, 900);
+  c = await cards();
+  await tapAt(c[2].x + c[2].w / 2, c[2].y + 8, 1200);
+  await shot('card-selected');
+  const knobs = await ev(`[...document.querySelectorAll('[class*="knob"], [data-connect], [class*="connect-handle"], [class*="board-connect"]')].filter((e) => e.getBoundingClientRect().width > 2 && getComputedStyle(e).visibility !== 'hidden').map((e) => { const r = e.getBoundingClientRect(); return { c: String(e.getAttribute('class')).slice(0, 40), x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width) }; }).slice(0, 8)`);
+  log('   knobs: ' + JSON.stringify(knobs));
+  await press({ text: 'More for Card' }, 1200);
+  await shot('card-menu'); await names('a Card\'s menu');
 });
 
 await step('end', async () => { await shot('end'); });
