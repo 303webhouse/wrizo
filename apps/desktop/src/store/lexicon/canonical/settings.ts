@@ -258,7 +258,6 @@ export const CANONICAL_SETTINGS = {
   keysZoomTrue: 'True size',
   keysOpenCard: 'Open the Card',
   keysCardMenu: 'Card menu',
-  keysCardChoose: 'Choose a Card',
   keysCardMove: 'Move the Card',
   keysCardMoveSmall: 'Move the Card a small step',
   keysLineChoose: 'Choose the other Card, and join them',

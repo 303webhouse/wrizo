@@ -62,7 +62,6 @@ export const SHORTCUTS: readonly Shortcut[] = [
   row('boards', 'zoom-true', ['Mod+0'], 'keysZoomTrue', 'keysAtBoard'),
   row('boards', 'open-card', ['Enter'], 'keysOpenCard', 'keysAtChosenCard'),
   row('boards', 'card-menu', ['Shift+F10'], 'keysCardMenu', 'keysAtChosenCard'),
-  row('boards', 'card-choose', ['Left', 'Right', 'Up', 'Down'], 'keysCardChoose', 'keysAtBoard'),
   row('boards', 'card-move', ['Alt+Left', 'Alt+Right', 'Alt+Up', 'Alt+Down'], 'keysCardMove', 'keysAtChosenCard'),
   row('boards', 'card-move-small', ['Alt+Shift+Left', 'Alt+Shift+Right', 'Alt+Shift+Up', 'Alt+Shift+Down'], 'keysCardMoveSmall', 'keysAtChosenCard'),
   row('boards', 'line-choose', ['Tab', 'Enter'], 'keysLineChoose', 'keysAtLineOut'),

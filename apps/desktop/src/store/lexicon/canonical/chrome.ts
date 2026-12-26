@@ -501,7 +501,7 @@ export const CANONICAL_CHROME = {
   menuSectionFromHere: 'New Section From Here',
   menuHighlight: 'Highlight',
   menuConnectPage: 'Connect to a Page',
-  menuConnectTo: 'Connect to a Card',
+  menuConnectTo: 'Connect To…',
   menuFromPreset: 'From a Preset',
   rowActOpen: 'Open',
   rowActPin: 'Pin',
