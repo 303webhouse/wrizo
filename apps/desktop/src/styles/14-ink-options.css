@@ -744,5 +744,5 @@
 /* A FADED THING TAKES NO FINGER (Fable, Dec 26, 1:18 pm). While the bars are away on a touch screen, the two handles (and Flux's plus) keep their places unseen: the finger passes them, so a touch there only
    wakes the bars (useChromeDissolve's own press off her words). A mouse is as it was: it wakes them by moving. */
 @media (pointer:coarse){
-  :root:root[data-wz-writing='true'] :is(.wz-sliver-grip, .wz-tutor-grip, .flux3-plus), :root:root .desk-frame[data-writing='true'] :is(.wz-sliver-grip, .wz-tutor-grip, .flux3-plus){ pointer-events:none; }   /* (the Page's bars go by the root's mark; a Board's by the frame's) */
+  :root:not(#_):not(#_):not(#_)[data-wz-writing='true'] :is(.wz-sliver-grip, .wz-tutor-grip, .flux3-plus), :root:not(#_):not(#_):not(#_) .desk-frame[data-writing='true'] :is(.wz-sliver-grip, .wz-tutor-grip, .flux3-plus){ pointer-events:none; }   /* (the Page's bars go by the root's mark; a Board's by the frame's) */
 }
