@@ -58,7 +58,8 @@ const bareCue = (s: string): string => s.replace(/\s*\(CONT['’]D\)\s*$/i, '').
 export function applyAutoContd(elements: ScriptEl[], activeIndex: number, text: string, was?: { t: ScriptElType; text: string } | null): string {
   const el = elements[activeIndex];
   if (!el || el.t !== 'character') return text;
-  if (was?.t === 'character' && was.text.trim() && bareCue(was.text) === bareCue(text)) return text;
+  // (a name not yet in capitals was never left: she typed it and went to another Page, and it is finished now)
+  if (was?.t === 'character' && was.text.trim() && was.text === was.text.toUpperCase() && bareCue(was.text) === bareCue(text)) return text;
   if (/\(CONT'D\)\s*$/i.test(text)) return text;
   const currentName = text.split('(')[0].trim().toUpperCase();
   if (!currentName) return text;

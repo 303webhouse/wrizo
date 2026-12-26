@@ -18,8 +18,8 @@ try {
   const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
   const r = await build({ stdin: { contents: "export { applyAutoContd } from './store/scriptSmartText';", resolveDir: join(DESKTOP, 'src'), loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
   const { applyAutoContd: f } = await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64')), at = (text, was) => f(els(...ROWS(text)), 4, text, was);
-  const got = [at('MAREN', { t: 'character', text: C }), at('MAREN', { t: 'character', text: 'MAREN' }), at('maren', { t: 'character', text: '' }), at('maren', null), at('MAREN', { t: 'character', text: 'TOBIAS' }), at('MAREN', { t: 'action', text: 'MAREN' }), at('MAREN (V.O.)', { t: 'character', text: C }), at(C, { t: 'character', text: C })];
-  ok('R1 the rule: the bracket gone or nothing changed, left alone; typed, renamed, made a name or given another bracket, added', J(got) === J(['MAREN', 'MAREN', "maren (CONT'D)", "maren (CONT'D)", C, C, "MAREN (V.O.) (CONT'D)", C]), got);
+  const got = [at('MAREN', { t: 'character', text: C }), at('MAREN', { t: 'character', text: 'MAREN' }), at('maren', { t: 'character', text: '' }), at('maren', null), at('MAREN', { t: 'character', text: 'TOBIAS' }), at('MAREN', { t: 'action', text: 'MAREN' }), at('MAREN (V.O.)', { t: 'character', text: C }), at(C, { t: 'character', text: C }), at('maren', { t: 'character', text: 'maren' })];
+  ok('R1 the rule: the bracket gone or nothing changed, left alone; typed, renamed, made a name, given another bracket or never finished, added', J(got) === J(['MAREN', 'MAREN', "maren (CONT'D)", "maren (CONT'D)", C, C, "MAREN (V.O.) (CONT'D)", C, "maren (CONT'D)"]), got);
 } catch (e) { ok('R1 the rule was read', false, String(e).slice(0, 300)); }
 try {
   const { withHarness } = await import('../runtime-verify.mjs');
