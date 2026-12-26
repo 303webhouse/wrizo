@@ -179,17 +179,18 @@ export function usePassage(host: PassageHost): {
 
   // the open line's keys: Shift past its edge begins a passage; Ctrl + A takes the whole script
   const key = (e: React.KeyboardEvent): boolean => {
-    const mod = e.ctrlKey || e.metaKey, lines = h.current.lines(), o = h.current.open(), root = h.current.root.current;
+    const mod = e.ctrlKey || e.metaKey, all = mod && !e.shiftKey && e.key.toLowerCase() === 'a';
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'Shift') goal.current = null;
-    if (!h.current.on || !o || !root || e.altKey || e.nativeEvent.isComposing) return false;
+    if (!h.current.on || e.altKey || e.nativeEvent.isComposing || !(all || (e.shiftKey && KEYS.has(e.key)))) return false;   // (a letter costs nothing here; from line to line with no Shift is ScriptEditor's own: NOMAD's walk with no mouse)
+    const lines = h.current.lines(), o = h.current.open(), root = h.current.root.current;
+    if (!o || !root) return false;
     const line = lines[o.i]!;
-    if (mod && !e.shiftKey && e.key.toLowerCase() === 'a' && lines.length > 1) {
+    if (all) {
+      if (lines.length < 2) return false;
       e.preventDefault();
       choose({ anchor: { id: lines[0]!.id, offset: 0 }, focus: { id: lines[lines.length - 1]!.id, offset: lines[lines.length - 1]!.text.length } });
       return true;
     }
-    if (!KEYS.has(e.key)) return false;
-    if (!e.shiftKey) return false;   // from line to line with no Shift: ScriptEditor's own (NOMAD's walk with no mouse)
     const to = reach(e, { id: line.id, offset: o.focus });
     if (!to || to.id === line.id) return false;
     e.preventDefault();

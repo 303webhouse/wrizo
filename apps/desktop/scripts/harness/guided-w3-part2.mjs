@@ -220,7 +220,8 @@ await withHarness(async (app) => {
     await click(".wz-sections [data-deck-id='from-my-pages']");
   await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'preset wizard', timeout: 6000 });
   // a preset-born board is a DECK (W1: home view Walk), so the deal would land in the Walk, where there is no .board-text to press (train #9's verdict, item 3). The fixture asks for TOOLS' own landing hint, `land=open`: the same address with it added, the wizard reopened.
-  await q("location.hash = location.hash + (location.hash.includes('?') ? '&' : '?') + 'land=open'"); await sleep(900);
+  // PARKED (Fable, Dec 26, L121's pair): with `land=open` in the address the deal opens as Cards, as that address asks, and the two lines below read the Walk: a plain deal is what they are about. The former, verbatim:
+  //>  await q("location.hash = location.hash + (location.hash.includes('?') ? '&' : '?') + 'land=open'"); await sleep(900);
   await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'preset wizard after land=open', timeout: 6000 });
   const listed = await q("[...document.querySelectorAll('.deck-wizard-page-btn')].map((b) => b.getAttribute('data-page-id'))");
   ok('a NEW board from the preset: the picker lists the current drawer\'s pages (the three, in the writer\'s order) though the board has no row yet', ['gw3-pg1', 'gw3-pg2', 'gw3-pg3'].every((id) => listed.includes(id)), JSON.stringify(listed));

@@ -286,6 +286,16 @@ export async function walk(theme, look, NAME, size) {
 
         const openSettings = async () => { if (!(await ev("!!document.querySelector('[data-account-fold]')"))) await press('[data-reorg-rail] [data-category="settings"]', 1000); if (await ev("document.querySelector('[data-account-fold]')?.getAttribute('aria-expanded') !== 'true'")) await press('[data-account-fold]', 800); };
 
+        const signBackIn = async () => {
+          if ((await me()) === 200) return;
+          await ev("location.hash = '#/'; null"); await sleep(1500);
+          if (!(await ev("!!document.querySelector('.wz-popout[data-popout=signin]')"))) await press('.wz-arrival-signin');
+          const S = '.wz-popout[data-popout="signin"]';
+          await press(`${S} input[name="email"]`, 100); await app.type(email);
+          await press(`${S} input[name="password"]`, 100); await app.type(PASS);
+          await press(`${S} button[type="submit"]`, 6000);
+        };
+
         await step('signing out with a dead network', async () => {
           if (!(await ev("!!document.querySelector('.forward-only-editor')"))) { const id = await ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => !e.deletedAt && /MARKONE/.test(e.text || '')) || {}).id || null"); if (id) { await ev(`location.hash = '#/page/${id}'; null`); await sleep(2000); } }
           await toDraft(); await offline(true); await ev("window.dispatchEvent(new Event('offline')); null");
@@ -303,7 +313,9 @@ export async function walk(theme, look, NAME, size) {
         });
 
         await step('signing out in the middle of a line', async () => {
-          if ((await me()) !== 200) { saw('already out', 'signing in again'); }
+          // SUCCESSOR (Fable, Dec 25, 4:36 pm: the question goes when everything is saved, and she is signed out, as she pressed): the step before this one may leave her signed out, so she signs in first. The old line verbatim:
+          //> if ((await me()) !== 200) { saw('already out', 'signing in again'); }
+          if ((await me()) !== 200) { saw('already out', 'signing in again'); await signBackIn(); }
           if (!(await ev("!!document.querySelector('.forward-only-editor')"))) { const id = await ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => !e.deletedAt && /MARKONE/.test(e.text || '')) || {}).id || null"); if (id) { await ev(`location.hash = '#/page/${id}'; null`); await sleep(2000); } }
           await toDraft(); await openSettings();
           await endOfPage(); await app.type(' EIGHTNOW half a sentence and');
@@ -320,15 +332,6 @@ export async function walk(theme, look, NAME, size) {
           ok(`[${tag}] the half sentence reached the server before she was signed out`, (await onServer(email, 'EIGHTNOW', 30000)).n > 0, await me());
         });
 
-        const signBackIn = async () => {
-          if ((await me()) === 200) return;
-          await ev("location.hash = '#/'; null"); await sleep(1500);
-          if (!(await ev("!!document.querySelector('.wz-popout[data-popout=signin]')"))) await press('.wz-arrival-signin');
-          const S = '.wz-popout[data-popout="signin"]';
-          await press(`${S} input[name="email"]`, 100); await app.type(email);
-          await press(`${S} input[name="password"]`, 100); await app.type(PASS);
-          await press(`${S} button[type="submit"]`, 6000);
-        };
 
         await step('signing in again', async () => {
           if ((await me()) === 200) { saw('still in', 'nothing to sign in'); return; }
