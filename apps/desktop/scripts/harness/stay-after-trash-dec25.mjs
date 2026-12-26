@@ -117,7 +117,7 @@ for (const theme of THEMES) {
       await js(`(() => { const W = window; const p = W.wrizoCreateProject('The Quay', 'academic'), d = W.wrizoCreateDrawer('Harbour Side'); W.wrizoSetProjectDrawer(p.id, d.id);
         W.wrizoCreateJournalPage({ id: 'st-own', projectId: p.id, origin: 'project', source: 'page', text: 'The owned page.' });
         const q = W.wrizoCreateProject('The Sheds', 'academic'); W.wrizoSetProjectDrawer(q.id, d.id);
-        W.wrizoCreateJournalPage({ id: 'st-plan', pageType: 'board', projectId: null, origin: 'loose', text: '', boxes: [] }); W.wrizoPairing.pair('st-plan', 'st-own');
+        W.wrizoCreateJournalPage({ id: 'st-plan', pageType: 'board', projectId: p.id, origin: 'loose', text: '', boxes: [] }); W.wrizoPairing.pair('st-plan', 'st-own');
         W.wrizoCreateJournalPage({ id: 'st-board', pageType: 'board', projectId: q.id, origin: 'project', text: 'Tide Board', boxes: [] }); W.wrizoFlushNow(); return true; })()`);
       const onBoard = async (id) => { await js(`location.hash = '#/page/${id}'; null`); await app.waitFor("!!document.querySelector('.board-canvas')", { label: `the board ${id}`, timeout: 25000 }).catch(() => {}); await sleep(1200); };
       await onBoard('st-plan');
