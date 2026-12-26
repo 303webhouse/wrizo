@@ -373,6 +373,7 @@ function restyle(blocks: readonly Block[], notes: readonly Seg[][], face: string
     }
   };
   for (const b of blocks) {
+    if (size && b.size !== undefined && b.size < size) b.size = size;   // (a heading's own size in the PDF is never smaller than her words)
     const points = !size ? undefined : b.heading ? (paper ? size : Math.max(HEADING_POINTS[b.heading - 1]!, size)) : size;
     const f = b.figure;
     for (const l of [...b.lines, ...(f ? [...f.above, ...f.head, ...f.rows.flat(), ...f.below, ...(f.beside ?? [])] : [])]) turn(l, points);

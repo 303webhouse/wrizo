@@ -71,7 +71,8 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
     const up = s.sup || !!s.note;
     const like = s.note && !s.font ? prior ?? segs.find((q) => !q.note && !!q.text.trim()) : undefined;
     if (!s.note && s.text.trim()) prior = s;
-    const look = { size: up || s.sub ? SMALL : base, dy: up ? 4 : s.sub ? -2 : 0, fonts: faceOf(like ? { ...s, font: like.font, dress: like.dress } : s, bold), underline: !!s.underline, strike: !!s.strike, ...(s.note ? { note: s.note } : {}) };
+    const grow = base === body && body > 12 ? body / 12 : 1;   // her bigger size: the raised and lowered marks grow with the words
+    const look = { size: up || s.sub ? SMALL * grow : base, dy: up ? 4 * grow : s.sub ? -2 * grow : 0, fonts: faceOf(like ? { ...s, font: like.font, dress: like.dress } : s, bold), underline: !!s.underline, strike: !!s.strike, ...(s.note ? { note: s.note } : {}) };
     for (const bit of clean(s.note ? noteMark(s.note) : s.text).replace(/\t/g, '     ').split(/(\n| +)/)) {
       if (!bit) continue;
       const marked = [...bit.matchAll(MARK)].map((m) => m[0].codePointAt(0)! - 0xf0000);
@@ -186,7 +187,7 @@ const keepOf = (t: Table, g: Geo): number => {
 const PAGE_ROOM = 6;   // letters kept for the dots' last space and the number
 function contentsRow(b: Block, g: Geo, room: number): Set {
   const indent = b.toc!.level * 18;
-  const lines = b.lines.flatMap((segs) => wrap(segs, false, 0, 0, room - indent - PAGE_ROOM * CHAR_PT));
+  const lines = b.lines.flatMap((segs) => wrap(segs, false, 0, 0, room - indent - (PAGE_ROOM * CHAR_PT * body) / 12));
   const last = lines[lines.length - 1];
   if (last && b.toc!.page !== undefined) {
     const like = last.pieces[last.pieces.length - 1];
@@ -484,7 +485,8 @@ export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: 
 
 /** The faces of hers a PDF of these Sections would draw in (her Page's, or picked in the window), and Times New Roman with any, for a letter hers lacks; none: an empty list, and nothing more is read. */
 export function pdfFaceNames(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): string[] {
-  const any = parts.some((p) => (p.face && !p.dress) || /\{\.font-/.test(p.src ?? p.md)) || !!attach?.items.some((a) => /\{\.font-/.test(a.src ?? a.md));
+  const marked = (s: string) => /\{\.font-/.test(s);
+  const any = parts.some((p) => (p.face && !p.dress) || marked(p.src ?? p.md) || !!p.notes?.some((n) => marked(n.md))) || !!attach?.items.some((a) => marked(a.src ?? a.md));
   const doc = any ? proseDocWithNotes(title, parts, ids, plan, attach) : null;
   if (!doc) return [];
   const names = new Set<string>(doc.face ? [doc.face] : []);
