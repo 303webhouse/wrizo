@@ -1208,7 +1208,8 @@ export function BoardEditor({ id }: { id: string }) {
 
   useBoardGestures({ framed, lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
 
-  useCardKeys({ allowedRef: createAllowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef });   // Alt and the arrows move the chosen Card; a line's other end by keys
+  const openCardRef = useRef(openCard); openCardRef.current = openCard;
+  useCardKeys({ allowedRef: createAllowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef: openCardRef });   // Enter opens the chosen Card; Alt and the arrows move the chosen Card; a line's other end by keys
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
   // a Card pressed in Find is opened here, once the Board has its boxes (reorg/cardJump.ts); and at once when the find was pressed on the Board she is on

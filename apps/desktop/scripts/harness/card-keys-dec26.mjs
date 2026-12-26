@@ -4,7 +4,7 @@
 //   K3  Shift and F10, "Connect To…": the arrows look at the Card that way, Tab at the next as they are read, Shift and Tab at the one before; Enter joins them, once, and the line is put down
 //   K4  Escape lets go: nothing is joined, and the Card is still the chosen one
 //   K5  with the mouse: right-click, "Connect To…", a press on another Card joins them
-//   K6  nothing of it while she writes in a Card, and no "Connect To…" on a Board with one Card
+//   K6  Enter opens the chosen Card; nothing of the rest while she writes in it, and no "Connect To…" on a Board with one Card
 //   K7  Settings' list of keys has them
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -41,7 +41,7 @@ try {
       const p = await spot('a'); await mouse(p.x, p.y, 'right'); const it = await ev("(() => { const b = [...document.querySelectorAll('.wz-ctx-item')].find((x) => /^Connect To/.test(x.innerText.trim())); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + 40, y: r.top + r.height / 2 }; })()"); if (it) await mouse(it.x, it.y); const h0 = await now(), q = await spot('c'); await mouse(q.x, q.y); const h1 = await now(), l3 = (await kept()).filter((b) => b.kind === 'connection').map((l) => [l.connA, l.connB].sort().join('-')).sort();
       ok(`${tag} K5 with the mouse: "Connect To…" and a press on another Card`, !!it && h0.out && !h1.out && J(l3) === J(['a-c', 'b-d']), { it, h0, h1, l3 });
       await open('ck-b'); await choose('a'); await key('Enter', { wait: 900 }); const inCard = await ev("!!document.activeElement?.closest?.('.board-popup, [contenteditable]')"), x0 = (await kept()).find((b) => b.id === 'a').x; await key('ArrowRight', { alt: true }); const x1 = (await kept()).find((b) => b.id === 'a').x; await open('ck-one'); const o = await spot('a'); await mouse(o.x, o.y, 'right'); const lone = await ev("[...document.querySelectorAll('.wz-ctx-item')].map((x) => x.innerText.trim())"); await key('Escape');
-      ok(`${tag} K6 nothing of it while she writes in a Card, nor on a Board with one`, inCard && x0 === x1 && lone.length > 2 && !lone.some((w) => /^Connect To…/.test(w)), { inCard, x0, x1, lone });
+      ok(`${tag} K6 Enter opens the chosen Card, and there Alt and the arrows leave it where it is; no Connect To… on a Board with one`, inCard && x0 === x1 && lone.length > 2 && !lone.some((w) => /^Connect To…/.test(w)), { inCard, x0, x1, lone });
     }
     await ev("location.hash = '#/'; null"); await sleep(600); await ev("window.dispatchEvent(new Event('wz-open-shortcuts')); null"); await sleep(400);
     const src = await ev("document.body.innerText.includes('Move the Card')"); if (!src) { await open('ck-b'); await ev("document.querySelector('[data-category=\"settings\"]')?.click(); null"); await sleep(1200); await ev("[...document.querySelectorAll('.wz-cascade-panel button')].find((b) => /Keyboard Shortcuts/i.test(b.textContent))?.click(); null"); await sleep(900); }

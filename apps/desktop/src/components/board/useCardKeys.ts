@@ -12,7 +12,8 @@ const THEIRS = 'input, textarea, select, [contenteditable="true"], [contentedita
 const RUN_MS = 1500;
 
 /** THE CHOSEN CARD BY KEYS (components/board/cardKeys.ts says which and how far). A run of moves is one Undo. */
-export function useCardKeys({ allowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef }: {
+export function useCardKeys({ allowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef }: {
+  openRef: MutableRefObject<(card: Box) => void>;
   allowedRef: MutableRefObject<boolean>; popupBoxIdRef: MutableRefObject<string>; selectedIdRef: MutableRefObject<string>; threadArmedFromRef: MutableRefObject<string>; boxesRef: MutableRefObject<Box[]>; setBoxes: Dispatch<SetStateAction<Box[]>>;
   lineRef: MutableRefObject<LineHands>; lastActionRef: MutableRefObject<LastAction>; setCanUndo: Dispatch<SetStateAction<boolean>>; canvasRef: MutableRefObject<HTMLDivElement | null>;
 }): void {
@@ -35,8 +36,11 @@ export function useCardKeys({ allowedRef, popupBoxIdRef, selectedIdRef, threadAr
         if (next) { reveal(next.id); line.aim(next.id); }
         return;
       }
-      const id = selectedIdRef.current, box = id && e.altKey && way ? boxesRef.current.find((b) => b.id === id) : null;
-      if (!box || !way) return;
+      const id = selectedIdRef.current, box = id ? boxesRef.current.find((b) => b.id === id) : null;
+      if (!box) return;
+      // Enter opens the chosen Card, as Settings' list of keys says (nothing answered it but a Card just born); on a button or a thing with a press of its own Enter is that one's
+      if (e.key === 'Enter' && !e.altKey && !e.shiftKey && !e.repeat && !(e.target as Element | null)?.closest?.('button, a[href], [role="button"], [tabindex]')) { take(); openRef.current(box); return; }
+      if (!e.altKey || !way) return;
       take();   // (Alt and the left arrow is the browser's Back)
       const step = e.shiftKey ? SMALL_STEP : STEP, dx = way === 'left' ? -step : way === 'right' ? step : 0, dy = way === 'up' ? -step : way === 'down' ? step : 0;
       const ids = box.groupId ? groupMembers(boxesRef.current, box.groupId).map((b) => b.id) : [box.id], them = new Set(ids), before = boxesRef.current, moved = movedBy(before, them, dx, dy);
