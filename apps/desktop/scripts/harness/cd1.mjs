@@ -392,15 +392,23 @@ await withHarness(async (app) => {
 
   // -- Legacy (<1100px) stays completely untouched — DeskRail mounts, the
   // sliver/drawer-Page-rest concepts don't apply (no DeskFrame at all). -----
-  await app.emulateDpr(1, 900, 900);
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> await app.emulateDpr(1, 900, 900);
+  await app.emulateDpr(1, 600, 900);
   await sleep(200);
   const legacyUntouched = await app.evalJs(`({
     deskFrameGone: !document.querySelector('.desk-frame'),
     railPresent: !!document.querySelector('.desk-rail'),
+    // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+    //> appMainPadding: getComputedStyle(document.querySelector('.app-main')).paddingLeft,
     appMainPadding: getComputedStyle(document.querySelector('.app-main')).paddingLeft,
+    appMainFoot: getComputedStyle(document.querySelector('.app-main')).paddingBottom,
   })`);
-  ok('Invariant: legacy (<1100px) is completely untouched — DeskFrame does not mount, DeskRail is back, the gutter is reserved again',
-    legacyUntouched.deskFrameGone && legacyUntouched.railPresent && legacyUntouched.appMainPadding !== '0px',
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> ok('Invariant: legacy (<1100px) is completely untouched — DeskFrame does not mount, DeskRail is back, the gutter is reserved again',
+  //> legacyUntouched.deskFrameGone && legacyUntouched.railPresent && legacyUntouched.appMainPadding !== '0px',
+  ok('Invariant [one app successor]: below 640 px the old look is untouched - DeskFrame does not mount, DeskRail is back (along the foot), and room is kept for it',
+  legacyUntouched.deskFrameGone && legacyUntouched.railPresent && (legacyUntouched.appMainPadding !== '0px' || legacyUntouched.appMainFoot !== '0px'),
     JSON.stringify(legacyUntouched));
 
   return checks;

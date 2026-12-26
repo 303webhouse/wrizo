@@ -311,7 +311,9 @@ await withHarness(async (app) => {
 // ==========================================================================
 await withHarness(async (app) => {
   await freshArrival(app, { anon: false });
-  await app.emulateDpr(1, 800, 900); // below DESKFRAME_MIN_WIDTH (1100)
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> await app.emulateDpr(1, 800, 900); // below DESKFRAME_MIN_WIDTH (1100)
+  await app.emulateDpr(1, 600, 900); // below DESKFRAME_MIN_WIDTH (640)
   await sleep(200); // let useDeskFrameViewport's matchMedia listener settle before interacting
   // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
   //> await app.click('Start Writing');
@@ -326,7 +328,9 @@ await withHarness(async (app) => {
     ceremony: !!document.querySelector('.hb1-ceremony'),
     forwardLock: localStorage.getItem('wrizo-forward-lock'),
   })`);
-  ok('F4: below 1100px, the legacy (unframed) branch renders — no DeskFrame host',
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> ok('F4: below 1100px, the legacy (unframed) branch renders — no DeskFrame host',
+  ok('F4 [one app successor]: below 640px, the legacy (unframed) branch renders — no DeskFrame host',
     legacy.framedHost === false && legacy.legacyPage === true, JSON.stringify(legacy));
   ok('F4: no rite at all below the gate — no veil, no banner, no ceremony, even on an un-completed first run',
     legacy.veil === 0 && legacy.banner === false && legacy.ceremony === false, JSON.stringify(legacy));
