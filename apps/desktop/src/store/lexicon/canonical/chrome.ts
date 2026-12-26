@@ -2343,6 +2343,7 @@ export const CANONICAL_CHROME = {
   boardHandCount: '{n} Cards',
   boardHandDeleted: '{n} Cards deleted',
   boardHandTrashAsk: 'Send {n} Cards to Trash?',
+  boardHandPurgeAsk: 'Delete {n} for good?',
   boardGroup: 'Group',
   graftHideAria: 'Hide from this page',
   graftHiddenLine: '{title} hidden from this page.',

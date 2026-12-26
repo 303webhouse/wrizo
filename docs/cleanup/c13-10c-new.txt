@@ -4691,4 +4691,5 @@ authTagline=For humans who write.
 boardHandCount={n} Cards
 boardHandDeleted={n} Cards deleted
 boardHandTrashAsk=Send {n} Cards to Trash?
+boardHandPurgeAsk=Delete {n} for good?
 boardGroup=Group

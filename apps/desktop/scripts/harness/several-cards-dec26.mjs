@@ -9,6 +9,8 @@
 //   H8  right-click on one of them: "3 Cards" first and not a press, then Color (all at once), Copy (all, a little down and along), Group and Ungroup, Trash; each one Undo where it changes places or colour
 //   H9  a group counts whole; while she writes in a Card, Ctrl + A and Shift and the arrows are the box's own
 //   H10 two devices: she moves three here while one of them was edited there, and both stand
+//   H11 the Shelf: a plain drag over empty ground draws the box, Ctrl + A takes all, and a drag on one moves them all
+//   H12 the Trash: the same box; right-click: "3 Cards", Restore puts all three back; Delete for Good asks once, with the number
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-12-26T00:00:01.000Z';
@@ -150,6 +152,31 @@ try {
       const theirs = { ...there, updatedAt: new Date().toISOString(), boxes: there.boxes.map((b) => (b.id === 'b' ? { ...b, text: 'The bell, at dusk', updatedAt: '2026-12-26T00:00:09.000Z' } : b)) };
       await ev(`window.wrizoApplyRemoteBoard(${J(theirs)}); null`); await sleep(900); const both = await stored();
       ok(`${tag} H10 she moves three here while one was edited there: the places and the words both stand`, ['a', 'b', 'c'].every((id) => Math.abs(by(id, both).y - by(id, here).y) < 0.001 && by(id, both).y > by(id, CARDS).y + 0.02) && by('b', both).text === 'The bell, at dusk', { here: places(here), both: both.map((b) => [b.id, b.y, b.text]) });
+
+      // H11 the Shelf
+      await ev(`for (let i = 1; i <= 4; i += 1) window.wrizoCreateJournalPage({ id: 'sh-' + i, text: 'Morning ' + i, source: 'page', origin: 'loose', createdAt: '${AT}' }); window.wrizoFlushNow(); true`);
+      const shelf = async () => { await ev("location.hash = '#/shelf-board'; null"); await app.waitFor("document.querySelectorAll('.board-canvas .board-box').length >= 4", { label: 'the Shelf', timeout: 25000 }).catch(() => {}); await sleep(1800); };
+      const boxes = () => ev("[...document.querySelectorAll('.board-canvas .board-box')].map((e) => { const r = e.getBoundingClientRect(); return { id: e.dataset.boxId, l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; })");
+      const sweep = async () => { const all4 = await boxes(); const c = await ev("(() => { const r = document.querySelector('.board-canvas').getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: Math.min(r.bottom, window.innerHeight) }; })()");
+        const end = { x: Math.round(Math.min(c.r - 8, Math.max(...all4.map((q) => q.r)) + 14)), y: Math.round(Math.min(c.b - 8, Math.max(...all4.map((q) => q.b)) + 14)) }, from = { x: Math.round(Math.max(c.l + 3, Math.min(...all4.map((q) => q.l)) - 3)), y: Math.round(Math.max(c.t + 3, Math.min(...all4.map((q) => q.t)) - 3)) };
+        await drag(from, end); return all4; };
+      await shelf(); const shelved = await sweep(); const swept = await held(); await press(await ground()); const let1 = await held();
+      await ev('document.activeElement?.blur?.(); null'); await key('a', { ctrl: true, wait: 500 }); const allOfThem = await held();
+      const first = await boxes(); const p0 = { x: Math.round((first[0].l + first[0].r) / 2), y: Math.round((first[0].t + first[0].b) / 2) }; await drag(p0, { x: p0.x + 30, y: p0.y + 90 }); const later = await boxes(); const shelfHeld = await held();
+      const n = shelved.length, step = later.map((q) => { const w = first.find((z) => z.id === q.id); return [q.l - w.l, q.t - w.t]; });
+      ok(`${tag} H11 on the Shelf a plain drag draws the box, Ctrl + A takes all, and a drag on one moves them all`, n >= 4 && swept.ring.length > 0 && swept.line === `${n} Cards` && let1.line === '' && allOfThem.line === `${n} Cards` && allOfThem.painted === 0 && shelfHeld.line === `${n} Cards` && step.every(([x, y]) => Math.abs(x - step[0][0]) <= 1 && Math.abs(y - step[0][1]) <= 1) && step[0][1] > 40, { n, swept, let1, allOfThem, step });
+
+      // H12 the Trash
+      await open('sc-b'); await three(); await key('Delete', { wait: 700 });
+      const goPress = async () => press(await ev("(() => { const b = document.querySelector('.wz-delete-go'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()"), { wait: 900 });
+      await goPress();
+      const trash = async () => { await ev("document.querySelector('[data-category=\"trash\"]')?.click(); null"); await sleep(1800); };
+      await trash(); await key('a', { ctrl: true, wait: 500 }); const binned = await held();
+      const onFirst = async () => { const q = (await boxes())[0]; return { x: Math.round((q.l + q.r) / 2), y: Math.round((q.t + q.b) / 2) }; };
+      await press(await onFirst(), { button: 'right', wait: 600 }); const binList = await listed(); await press(await item('/^Restore$/'), { wait: 1200 }); const restored = (await stored()).map((b) => b.id).sort().join('');
+      await open('sc-b'); await three(); await key('Delete', { wait: 700 }); await goPress(); await trash(); await key('a', { ctrl: true, wait: 500 }); await press(await onFirst(), { button: 'right', wait: 600 }); await press(await item('/^Delete for Good$/'), { wait: 700 });
+      const askGood = await ev("document.querySelector('.wz-delete-title')?.textContent ?? ''"); await goPress(); const emptied = await ev("document.querySelectorAll('.board-canvas .board-box').length"), gone = (await stored()).map((b) => b.id).sort().join('');
+      ok(`${tag} H12 on the Trash the list says how many; Restore puts all back; Delete for Good asks once, with the number`, binned.line === '3 Cards' && !!binList.length && binList[0].w === '3 Cards' && binList[0].off && restored === 'abcdef' && askGood === 'Delete 3 for good?' && emptied === 0 && gone === 'def', { binned, binList, restored, askGood, emptied, gone });
     }
   });
 } catch (e) { ok('the run ended', false, String(e && e.stack || e).slice(0, 700)); }
