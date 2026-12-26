@@ -15,6 +15,7 @@ const SEE = `(() => ({ buttons: [...document.querySelectorAll('[data-title-templ
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
+  process.on('uncaughtException', (e) => { console.log(`\nPAPER-FIRST-PAGE VERIFY: FAIL - stopped: ${String(e && e.message || e).slice(0, 600)}`); process.exit(1); });
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50')");
@@ -27,27 +28,29 @@ await withHarness(async (app) => {
     await sleep(1200);
     return ev(SEE);
   };
-  const guide = (id) => ev(`window.wrizoDocSettings.get('${id}')?.styleGuide ?? null`);
+  const guide = (id) => ev(`window.wrizoDocSettings.styleGuideOf('${id}') ?? null`);
   const entry = (id) => ev(`(() => { const e = window.wrizoGetEntry ? window.wrizoGetEntry('${id}') : JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === '${id}'); return e ? { text: e.text, name: e.pageSettings?.name ?? null } : null; })()`);
 
-  const a = await open('fp-a');
-  ok('F1 an empty paper Title Page offers MLA, APA, Chicago and Custom, MLA first', JSON.stringify(a.buttons.map((b) => b[1])) === JSON.stringify(['MLA', 'APA', 'Chicago', 'Custom']), a);
-  await ev("document.querySelector('[data-template-pick=\"mla\"]')?.click()"); await sleep(1500);
-  const m = await ev(SEE), mg = await guide('fp-a'), me = await entry('fp-a');
-  ok('F2 MLA pressed: the guide is MLA, its heading block stands to be filled, and the Section is Heading Block', mg === 'mla' && m.layout === 'mla' && m.fields.join() === 'name,instructor,course,date,title' && me?.name === 'Heading Block', { m, mg, me });
-  await ev("document.querySelector('.wz-template-sheet [data-field=\"name\"]')?.focus()");
-  for (const c of 'Ana Aldous') await app.typeKeys(c);
-  await sleep(900); await ev('window.wrizoFlushNow(); null'); await sleep(300);
-  const before = await entry('fp-a');
-  await ev("window.wrizoDocSettings.set('fp-a', { styleGuide: 'apa' })"); await sleep(1500); await ev('window.wrizoFlushNow(); null');
-  const after = await entry('fp-a');
-  ok('F3 a Section with a word of hers in it is never touched when the guide changes', !!before?.text && /Ana Aldous/.test(before.text) && after?.text === before.text && after?.name === before.name, { before, after });
-  const b = await open('fp-b');
-  await ev("window.wrizoDocSettings.set('fp-b', { styleGuide: 'chicago' })"); await sleep(1500);
-  const c = await ev(SEE);
-  ok('F4 the guide picked from the menu on an empty one gives that guide\'s first page, with no button', b.buttons.length === 4 && c.layout === 'chicago' && c.buttons.length === 0, { b, c });
-  const s = await open('fp-s');
-  ok('F5 a story\'s Title Page still offers its own four', JSON.stringify(s.buttons.map((x) => x[0])) === JSON.stringify(['manuscript', 'book', 'report', 'custom']), s);
+  try {
+    const a = await open('fp-a');
+    ok('F1 an empty paper Title Page offers MLA, APA, Chicago and Custom, MLA first', JSON.stringify(a.buttons.map((b) => b[1])) === JSON.stringify(['MLA', 'APA', 'Chicago', 'Custom']), a);
+    await ev("document.querySelector('[data-template-pick=\"mla\"]')?.click()"); await sleep(1500);
+    const m = await ev(SEE), mg = await guide('fp-a'), me = await entry('fp-a');
+    ok('F2 MLA pressed: the guide is MLA, its heading block stands to be filled, and the Section is Heading Block', mg === 'mla' && m.layout === 'mla' && m.fields.join() === 'name,instructor,course,date,title' && me?.name === 'Heading Block', { m, mg, me });
+    await ev("document.querySelector('.wz-template-sheet [data-field=\"name\"]')?.focus()");
+    for (const c of 'Ana Aldous') await app.typeKeys(c);
+    await sleep(900); await ev('window.wrizoFlushNow(); null'); await sleep(300);
+    const before = await entry('fp-a');
+    await ev("window.wrizoDocSettings.set('fp-a', { styleGuide: 'apa' })"); await sleep(1500); await ev('window.wrizoFlushNow(); null');
+    const after = await entry('fp-a');
+    ok('F3 a Section with a word of hers in it is never touched when the guide changes', !!before?.text && /Ana Aldous/.test(before.text) && after?.text === before.text && after?.name === before.name, { before, after });
+    const b = await open('fp-b');
+    await ev("window.wrizoDocSettings.set('fp-b', { styleGuide: 'chicago' })"); await sleep(1500);
+    const c = await ev(SEE);
+    ok('F4 the guide picked from the menu on an empty one gives that guide\'s first page, with no button', b.buttons.length === 4 && c.layout === 'chicago' && c.buttons.length === 0, { b, c });
+    const s = await open('fp-s');
+    ok('F5 a story\'s Title Page still offers its own four', JSON.stringify(s.buttons.map((x) => x[0])) === JSON.stringify(['manuscript', 'book', 'report', 'custom']), s);
+  } catch (e) { ok('the run reached its end', false, String(e && e.message || e).slice(0, 500)); }
 });
 
 const failed = checks.filter((c) => !c.pass).length;
