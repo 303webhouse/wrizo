@@ -71,6 +71,8 @@
 .wz-export-own{ flex:none; padding:1px 10px; border:1px solid var(--ink-border); border-radius:999px; font-size:var(--sz-menu-label); color:var(--text-mid); white-space:nowrap; }
 /* ONE TICK EVERYWHERE, EACH LOOK'S OWN (Fable, Dec 25): the window's ticks and Publish's are the same tick. Machina: the colour its switches wear for "on". Arbor: its olive. Flux: its drawn tick. Nomad keeps its own */
 .wz-export input[type='checkbox']{ accent-color:var(--choice); margin:0; }
+.wz-export-setup .wz-page-setup-row[data-format-row='cover']{ flex-wrap:wrap; row-gap:4px; }
+.wz-export-coverfirst{ display:inline-flex; align-items:center; gap:6px; min-height:var(--sz-menu-row-h); white-space:nowrap; cursor:pointer; color:var(--text-mid); font-size:var(--sz-menu-label); }
 :root[data-theme='machina'] :is(.reorg-pub .reorg-pub-tick input, .reorg-pubparts-row input)[type='checkbox']{ accent-color:var(--choice); }
 :root[data-arbor2][data-theme='plateau'] .wz-export input[type='checkbox']{ accent-color:#56632E; }
 :root[data-theme='nomad'] .wz-export input[type='checkbox']{ accent-color:var(--brass); }

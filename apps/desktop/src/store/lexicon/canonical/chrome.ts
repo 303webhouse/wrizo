@@ -3859,6 +3859,7 @@ export const CANONICAL_CHROME = {
   // an e-book's cover and its author (L123, Fable, Dec 26)
   exportCover: 'Cover',
   exportCoverChoose: 'Choose a Picture',
+  exportCoverFirst: 'Cover First',   // (L127: a tick beside the picked cover, for the PDF)
   exportAuthor: 'Author',
   // a printed book's two running heads (L124, Fable, Dec 26)
   exportHeadLeft: 'Left Pages',

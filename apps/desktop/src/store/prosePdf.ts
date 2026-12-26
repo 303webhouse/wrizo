@@ -612,7 +612,7 @@ function coverSheet(c: Pick<PdfImage, 'jpeg' | 'pw' | 'ph'>, box: { w: number; h
 type Sheet = Pick<Page, 'runs' | 'rules' | 'images'> & { cover?: true };
 
 /** The PDF for the Sections chosen (`ids` null: every one). Nothing chosen: null. A character the face lacks: no file, and the characters (as the screenplay's PDF says). `cover`: her picture first, with no number and counted in none. */
-export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, fonts: PdfFont[], plan: PubPlan | null = null, attach: PubAttach | null = null, hers: ReadonlyMap<string, PdfFace> | null = null, cover: Pick<PdfImage, 'jpeg' | 'pw' | 'ph'> | null = null): ProsePdf | null {
+export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, fonts: PdfFont[], plan: PubPlan | null = null, attach: PubAttach | null = null, hers: ReadonlyMap<string, PdfFace> | null = null, cover: (Pick<PdfImage, 'jpeg' | 'pw' | 'ph'> & { first?: boolean }) | null = null): ProsePdf | null {
   paperFace = fonts;
   herSet = hers?.size ? gather(fonts, hers) : null;
   try {
@@ -629,7 +629,8 @@ export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: 
     // the window and the print frame draw each of hers in the face the file holds it in
     const drawn = (runs: PdfRun[]): PdfRun[] => (names ? runs.map((r) => { const f = names[Math.floor((r.fonts?.[0] ?? 0) / 8)]; return f ? { ...r, family: f } : r; }) : runs);
     // (her cover goes in once the pages are laid: nothing on them, their numbers and her Contents' among them, moves for it)
-    const sheets: Sheet[] = cover ? [coverSheet(cover, box), ...pages] : pages;
+    // (her tick "Cover First" (Fable, Dec 26): on unless she says otherwise, but off at a book size, where a printer takes the cover as its own file)
+    const sheets: Sheet[] = cover && (cover.first ?? !isBook(doc.pages[0]?.stock)) ? [coverSheet(cover, box), ...pages] : pages;
     return { bytes: writePdf(sheets.map((p) => p.runs), all, sheets.map((p) => p.rules), sheets.map((p) => p.images ?? []), box), pages: sheets.map(({ runs, rules, images, cover: front }) => ({ runs: drawn(runs), rules, ...(images ? { images } : {}), ...(front ? { cover: front } : {}), ...family, ...faced, ...boxed })) };
   } finally { paperFace = null; herSet = null; }
 }
