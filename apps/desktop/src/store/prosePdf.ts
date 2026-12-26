@@ -2,6 +2,7 @@ import { noteMark, notesAt, proseDocWithNotes, type Block, type DocWithNotes, ty
 import { CHAR_PT, measureText, missingGlyphs, writePdf, type PdfFont, type PdfImage, type PdfRule, type PdfRun } from './pdfWriter';
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 import type { PdfFace } from './pdfFaces';
+import { placeInk } from './inkMarks';
 
 // THE PROSE PDF (D7; Fable accepted Dec 2, 3:00 am: "one fixed manuscript face" for every theme). The face is Courier Prime, the screenplay PDF's own: a manuscript face, and fixed-pitch, so a line is a count
 // of characters and nothing has to be measured. US Letter, her margins (one inch is 65 characters a line, 0.684 is 71, 1.526 is 54), her line spacing (12 pt times her number; a blank 12 pt between paragraphs), her page number, header and foot
@@ -320,6 +321,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
       while ((y < geo.top || page().notes.length) && next() < floor(geo, count(bringing(soon, geo)))) turn();
     }
+    let began: { page: number; top: number } | null = null;   // where her paragraph's first line stands: her marks by it are laid from there
     const put = (line: Line, k: number) => {
       const mine = bringing([line], geo);
       // her line and the note it cites go on together (a note longer than a page runs on from there)
@@ -340,6 +342,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       if (k === 0 && s.mark) page().runs.push({ x: s.mark.x, y, text: s.mark.text, fonts: s.mark.fonts ?? [0, 1], ...(body !== 12 ? { size: body } : {}) });
       // a poem's line number, small, in the margin, ending 12 pt short of her words (Courier: 0.6 em a figure)
       if (line.verse) page().runs.push({ x: geo.left - 12 - String(line.verse).length * 5.4, y, text: String(line.verse), fonts: [0, 1], size: 9 });
+      began ??= { page: pages.length - 1, top: y + 9 };
       draw(page(), line, x, y);
       y -= step;
     };
@@ -398,6 +401,20 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       }
       t.below.forEach(flow);
     } else s.lines.forEach(put);
+    // HER DRAWING WHERE IT STANDS (store/inkMarks.ts): by its paragraph, behind the words; a mark with no paragraph takes its own room after them
+    for (const m of blocks[i].ink ?? []) {
+      const room = geo.right - geo.left, at = began as { page: number; top: number } | null, drawn = { jpeg: m.jpeg, pw: m.pw, ph: m.ph, over: true as const };
+      if (m.by && at) {
+        const p = placeInk(m, room, Math.max(step, (s.lines.length - 1) * step + 12));
+        const w = Math.min(p.w, 576), h = (p.h * w) / p.w;
+        (pages[at.page].images ??= []).push({ x: Math.min(Math.max(geo.left + p.x, 18), 594 - w), y: Math.min(Math.max(at.top - p.y - h, 18), 774 - h), w, h, ...drawn });
+      } else {
+        const broad = Math.min(m.w * room, room), tall = Math.min((broad * m.ph) / m.pw, geo.top - geo.foot), w = (tall * m.pw) / m.ph;
+        if (y + 9 - tall < geo.foot && (page().runs.length || page().images)) turn();
+        (page().images ??= []).push({ x: geo.left + Math.max(0, Math.min(m.x * room, room - w)), y: y + 9 - tall, w, h: tall, ...drawn });
+        y -= tall + 6;
+      }
+    }
     before = s;
   }
   // what is still running on gets its own pages; so does a note whose reference no line of this file holds, so that none of her words are lost

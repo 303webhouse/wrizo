@@ -56,6 +56,9 @@ await withHarness(async (app) => {
   await window_('dr');
   await ev("window.__blobs = []; const keep = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = keep(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; HTMLAnchorElement.prototype.click = function () {}; null");
   const said = () => ev("(() => ({ lines: [...document.querySelectorAll('[data-export-window] [data-export-drawn]')].map((p) => p.textContent), head: (document.querySelector('[data-export-window] header') || document.querySelector('[data-export-window]')).textContent.slice(0, 120) }))()");
+  // SUPERSEDED (Fable, Dec 25: by paragraph; Word, the PDF, the web page and the E-Book carry the drawing, so the window says it stays only on Markdown and Plain Text), verbatim:
+  //> const first = await said();
+  await press('[data-export-way="md"] .wz-export-pick', 1500);
   const first = await said();
   ok('DS1: the window says so before she presses, in one line, and counts her words only', first.lines.length === 1 && first.lines[0] === 'Your drawing doesn’t go in this file.' && /17 words/i.test(first.head), first);
 
@@ -79,7 +82,9 @@ await withHarness(async (app) => {
   await press('[data-export-way="pdf"] .wz-export-pick', 2500);
   const sheet = await ev("(() => { const s = document.querySelector('[data-export-window] svg[data-export-sheet=\"pdf\"]'); return s ? [...s.querySelectorAll('text')].map((t) => t.textContent).join(' ') : ''; })()");
   const pdf = await file('pdf');
-  ok('DS5: PDF: its pages show her words and no sentence, and the file is made', words(sheet) && !!pdf && pdf.subarray(0, 4).toString() === '%PDF' && (await said()).lines.length === 1, { sheet: sheet.slice(-300), pdf: !!pdf });
+  // SUPERSEDED (Fable, Dec 25: by paragraph; Word, the PDF, the web page and the E-Book carry the drawing, so the window says it stays only on Markdown and Plain Text), verbatim:
+  //> ok('DS5: PDF: its pages show her words and no sentence, and the file is made', words(sheet) && !!pdf && pdf.subarray(0, 4).toString() === '%PDF' && (await said()).lines.length === 1, { sheet: sheet.slice(-300), pdf: !!pdf });
+  ok('DS5 [successor]: PDF: its pages show her words and no sentence, the file is made, and no line says the drawing stays', words(sheet) && !!pdf && pdf.subarray(0, 4).toString() === '%PDF' && (await said()).lines.length === 0, { sheet: sheet.slice(-300), pdf: !!pdf });
 
   await window_('no');
   const second = await said();

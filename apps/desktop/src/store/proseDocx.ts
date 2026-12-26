@@ -2,6 +2,7 @@ import { zipStore } from './zipStore';
 import { WORD_EDGE_TWIPS, WORD_MARGIN_TWIPS } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
 import type { PubAttach, PubPlan, PaperGuide } from '../reorg/publishingText';
 import { KIND_LEVELS, type NumberKind } from './markRuns';
+import { placeInk } from './inkMarks';
 import { notesAt, XE_CHARS, XE_SPLIT, xeNumber, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg, type WordIndexPlan, type XeMark } from './proseDoc';
 
 // WORD (.docx) FOR PROSE (D7; Fable accepted the plan Dec 2, 3:00 am: no package - a .docx is a zip of a few XML files, written here by hand and escaped, zipped by store/zipStore.ts; US Letter, her margins, line spacing, page numbers, header and foot
@@ -106,6 +107,35 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
 
 /** One image in its own run: `k` its number among the file's images, its size in EMU, and the words a screen reader is told. */
 const drawingOf = (k: number, cx: number, cy: number, alt: string): string => `<w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${k}" name="Picture ${k}" descr="${esc(alt)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${k}" name="image${k}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`;
+
+// ---- HER DRAWING WHERE IT STANDS (store/inkMarks.ts): a mark by a paragraph is a picture behind the words, tied to that paragraph; one with no paragraph follows them in a paragraph of its own
+const EMU = 12700;   // to a point
+/** Word does not say how tall a paragraph will stand, so it is reckoned: a letter about 0.45 of its size wide, a line about 1.15 of its size. A mark by a paragraph needs no more. */
+const DRAWING = 'Her drawing';
+const tallOf = (b: Block, line: number, roomPt: number): number => {
+  const size = b.lines[0]?.[0]?.points ?? 12, pitch = size * 1.15 * (line / 240);
+  return b.lines.reduce((n, l) => n + Math.max(1, Math.ceil((l.reduce((k, s) => k + s.text.length, 0) * 0.45 * size) / roomPt)), 0) * pitch;
+};
+function inked(xml: string, b: Block, line: number, room: number, images: Uint8Array[]): string {
+  const roomPt = room / 20, tall = tallOf(b, line, roomPt);
+  let behind = '', after = '';
+  for (const m of b.ink ?? []) {
+    images.push(m.jpeg);
+    const k = images.length;
+    if (m.by) {
+      const p = placeInk(m, roomPt, tall), cx = Math.round(p.w * EMU), cy = Math.round(p.h * EMU);
+      const anchor = drawingOf(k, cx, cy, DRAWING)
+        .replace(/<wp:inline ([^>]*?)distT="0" distB="0" distL="0" distR="0">/, (_x, ns: string) => `<wp:anchor ${ns}distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${k}" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column"><wp:posOffset>${Math.round(p.x * EMU)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>${Math.round(p.y * EMU)}</wp:posOffset></wp:positionV>`)
+        .replace(/(<wp:extent [^>]*\/>)/, '$1<wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/>')
+        .replace('</wp:inline>', '</wp:anchor>');
+      behind += `<w:r>${anchor}</w:r>`;
+    } else {
+      const w = Math.min(m.w * roomPt, roomPt), cx = Math.round(w * EMU), cy = Math.round(((w * m.ph) / m.pw) * EMU), left = Math.round(Math.max(0, Math.min(m.x * roomPt, roomPt - w)) * 20);
+      after += `<w:p><w:pPr><w:spacing w:before="120" w:after="0" w:line="240" w:lineRule="auto"/>${left ? `<w:ind w:left="${left}"/>` : ''}</w:pPr><w:r>${drawingOf(k, cx, cy, DRAWING)}</w:r></w:p>`;
+    }
+  }
+  return xml.replace(/^<w:p>(<w:pPr>[\s\S]*?<\/w:pPr>)?/, (m) => m + behind) + after;
+}
 
 // ---- a figure (Figures tip 7a): its caption as paragraphs, a real table whose column names repeat over a page break, and its note
 export function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, images: Uint8Array[], change?: 'ins' | 'del'): string {
@@ -319,7 +349,10 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
   const written = (b: Block, i: number): string => {
     const s = doc.pages[b.sec ?? 0], line = Math.round(s.lineSpacing * 240), sect = breaks.get(i);
     const quiet = numberedLines && (!b.verse || !!b.heading);
-    if (!b.figure) return para(b, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, 12240 - 2 * WORD_MARGIN_TWIPS[s.margins], quiet);
+    if (!b.figure) {
+      const room = 12240 - 2 * WORD_MARGIN_TWIPS[s.margins], xml = para(b, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet);
+      return b.ink ? inked(xml, b, line, room, images) : xml;
+    }
     // a figure's own paragraphs are no lines of a poem
     const hush = (x: string): string => (numberedLines ? x.replace(/<w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext\/>)?(?:<w:keepLines\/>)?(?:<w:pageBreakBefore\/>)?)/g, '<w:pPr>$1<w:suppressLineNumbers/>').replace(/<w:p>(?!<w:pPr>)/g, '<w:p><w:pPr><w:suppressLineNumbers/></w:pPr>') : x);
     const xml = hush(figureXml(b.figure, line, 12240 - 2 * WORD_MARGIN_TWIPS[s.margins], images, b.change)), next = doc.blocks[i + 1];
@@ -333,7 +366,8 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
   // her Sections are marked between the paragraphs with hidden bookmarks, so the app's own file comes back as the same Sections (store/importFile/docx.ts); nothing of them shows in Word
   let marked = 0;
   const body = doc.blocks.map((b, i) => {
-    const xml = written(b, i);
+    // (a Section whose last thing is a figure: the marks that follow her words follow it)
+    const xml = written(b, i) + (b.figure && b.ink ? inked('', b, 240, 12240 - 2 * WORD_MARGIN_TWIPS[doc.pages[b.sec ?? 0].margins], images) : '');
     const out = i && (b.fresh || (doc.blocks[i - 1].figure?.sheet && !breaks.has(i - 1))) ? onNewPage(xml) : xml;
     const mk = (name: string): string => { marked += 1; return `<w:bookmarkStart w:id="${9000 + marked}" w:name="_Wz${name}_${marked}"/><w:bookmarkEnd w:id="${9000 + marked}"/>`; };
     // a figure says how many paragraphs stand over and under its table or picture, so they go back into the figure
