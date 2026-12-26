@@ -86,7 +86,7 @@ import { closeCopy, COPY_FOLDS_FRONT_UNDER, COPY_MARGIN, copyWidthFor, useCopyBe
 import { TUTOR_STAGE_EVENT } from '../store/tutorStage';
 import { pendingAssetsFocus, subscribeAssetsFocus, takeAssetsFocus } from '../reorg/backMenu/assetsFocus';
 import { takeStoryOpen } from '../reorg/story/storyStore';
-import { assembleTutorDelta, capSelection, assembleBible } from './tutor/assemble';
+import { assembleTutorDelta, capSelection, assembleBible, whatWasRead, type ReadSaid } from './tutor/assemble';
 import { FREE_WRITE_PRESETS, NO_DRAWS, DRAFT_ASKS } from './tutor/presets';
 import { liveQuery, registerLiveSite } from '../store/liveDom';
 
@@ -394,7 +394,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // delta had to be tail-capped. Not sticky across turns for the same
   // reason `status` isn't: it describes what just happened, not a
   // standing page property.
-  const [deltaTruncated, setDeltaTruncated] = useState(false);
+  const [readSaid, setReadSaid] = useState<(ReadSaid & { on: string }) | null>(null);   // under the answer: what was read for it
   const [lostOn, setLostOn] = useState<string | null>(null);   // the Page on which her last typed ask was where something went (B3: the app's own list, drawn below the answer)
   // TU5 S3 — the book's Bible: writer-authored facts read off the project
   // record (reactive via the store's own subscribe seam). The gate is
@@ -452,7 +452,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const composerRef = useRef<HTMLInputElement | null>(null);
   // ITEM word-diet — the last-attempted request, for "Try again" (see
   // `attemptSend`/`lastSendArgsRef.current` below).
-  const lastSendArgsRef = useRef<{ history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string } | null>(null);
+  const lastSendArgsRef = useRef<{ history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string; read: ReadSaid } | null>(null);
   // THE AI'S HISTORY: the lens or Draft ask she pressed and has not yet sent; it marks that send and its reply as formal feedback (kept). Anything else she sends is general talk (held in memory).
   const armedFormalRef = useRef<string | null>(null);
   const [savedNote, setSavedNote] = useState(false);
@@ -995,7 +995,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     if (ready) { armedFormalRef.current = 'ready'; setArmedSelection(null); setSelectionTruncated(false); setSelectionSentWords(0); }   // a ready question is formal feedback, kept with the Page
     setComposerText('');
     setStatus('idle');
-    setDeltaTruncated(false);
+    setReadSaid(null);
     // ITEM 84, TD4 — THE ARMED SELECTION IS CONSUMED HERE, and cleared in the same
     // breath it is read. "Only then" means one press, one send: a second send
     // cannot re-carry a stretch the writer pressed for once, and a failed send
@@ -1014,14 +1014,16 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     // append ordering).
     const lastRead = visitCursor(entry.id) ?? getJournalEntry(entry.id)?.tutor?.lastRead;   // this visit's cursor first (general talk keeps no thread), else the kept thread's
     const { delta, truncated } = assembleTutorDelta(pageText, lastRead);
-    if (truncated) setDeltaTruncated(true);
+    const read = whatWasRead({ delta, truncated }, !lastRead, !!selection);
     // the standing draw commits into the thread here, just ahead of the writer's message, so the model sees the spur it answers; a send does not refill the deck [Tutor §31]
     if (draw) {
       say({ id: generateId(), role: 'tutor', text: draw.text, at: new Date().toISOString() });
       setDraw(null);
     }
     const writerMsg: TutorMessage = { id: generateId(), role: 'writer' as const, text, at: new Date().toISOString(), ...(formal ? { kind: 'feedback' as const, lens: formal } : {}) };
-    say(writerMsg);
+    // her question, sent again because no answer came (it is back in the box): it stands in the thread once
+    const before = threadOf(getJournalEntry(entry.id)?.tutor?.messages, entry.id), last = before[before.length - 1];
+    if (!(last?.role === 'writer' && last.text === text)) say(writerMsg);
     setSending(true);
     // send only the most recent messages within the server's cap, ending with the writer's; the stored thread is untouched [Tutor §32]
     const fullHistory = threadOf(getJournalEntry(entry.id)?.tutor?.messages, entry.id);
@@ -1034,7 +1036,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     // (never an empty string) unless the chip whose own words name it was the
     // press that staged this ask. `pageText` is not passed and never becomes a
     // key: it stays a render prop, per the lock record's own wire precision.
-    const args = { history, delta: delta ?? undefined, bible: bible ?? undefined, selection: selection ?? undefined, formal: formal ?? undefined };
+    const args = { history, delta: delta ?? undefined, bible: bible ?? undefined, selection: selection ?? undefined, formal: formal ?? undefined, read };
     // ITEM word-diet — the EXACT request just assembled, kept for "Try
     // again" (tutorConversationError's own new button): a retry replays
     // this SAME call rather than re-reading armedSelection/re-assembling
@@ -1045,12 +1047,16 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     await attemptSend(args);
   };
 
-  const attemptSend = async (args: { history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string }) => {
+  const attemptSend = async (args: { history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string; read: ReadSaid }) => {
     setSending(true);
     const result = await apiTutorChat(args.history, args.delta, args.bible, args.selection);
     setSending(false);
-    if (!result.ok) { setStatus('error'); return; }
+    const asked = args.history[args.history.length - 1];
+    // nothing came in the time: Try again, and her question back in the box (where she has typed nothing else, and picked no words that a fresh send would leave behind)
+    if (!result.ok) { setStatus('error'); if (result.gaveUp && !args.selection && asked?.role === 'writer') setComposerText((c) => c || asked.text); return; }
     if (!result.configured) { setStatus('offline'); return; }
+    setComposerText((c) => (c === asked?.text ? '' : c));
+    setReadSaid({ ...args.read, on: entry.id });
     if (result.reply) {
       say({ id: generateId(), role: 'tutor', text: result.reply, at: new Date().toISOString(), ...(args.formal ? { kind: 'feedback' as const, lens: args.formal } : {}) });
       // A11Y AUDIT A8 — the one and only place this fires: a genuine new
@@ -1402,7 +1408,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               {status === 'unborn' && <div className="wz-tutor-convo-status">{t('tutorConversationUnborn')}</div>}
               {sending && <div className="wz-tutor-convo-status">{t('tutorConversationSending')}</div>}
               {lostOn === entry.id && !sending && status !== 'idle' && <RecentlySaved hereId={entry.id} searchDoor={back} />}
-              {deltaTruncated && <div className="wz-tutor-convo-status">{t('tutorDeltaTruncated')}</div>}
+              {readSaid?.on === entry.id && !sending && status === 'idle' && <div className="wz-tutor-convo-status" data-read-said="">{t(readSaid.word).replace('{n}', () => (readSaid.n ?? 0).toLocaleString('en-US'))}</div>}
               {selectionTruncated && <div className="wz-tutor-convo-status">{t('tutorSelectionTruncated').replace('{n}', () => String(selectionSentWords))}</div>}
               {/* the Free Write roster mounts in the shared chip row above the composer; absent outright in Draft, on screenplay and on a board [Tutor §39] */}
               {freeWrite && (
