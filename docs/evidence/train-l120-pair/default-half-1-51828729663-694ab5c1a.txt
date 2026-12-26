@@ -1,0 +1,78 @@
+default 4: failure lines 76/76 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL my-presets-one-picker.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; MY-PRESETS-ONE-PICKER VERIFY: FAIL - 1/8 failed
+default 5: failure lines 76/76 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     NOVERDICT analyze-slice.mjs :: (no verdict — see /home/runner/work/_temp/suite/analyze-slice.mjs.default.txt)
+     FAIL board-presets-window-views.mjs :: BOARD-PRESETS-WINDOW-VIEWS VERIFY: FAIL - 18/23 failed
+     FAIL deal-pages-dec24-live.mjs :: DEAL-PAGES VERIFY: FAIL - 6/6 failed (6 of 6 ran)
+     FAIL deck-keys-dec24-live.mjs :: DECK-KEYS-DEC24-LIVE VERIFY: FAIL - 5/5 failed (5 of 5 ran)
+     FAIL flux-chrome.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; FLUX-CHROME VERIFY: FAIL - 6/20 failed
+     FAIL m1-flux-menu-edge-dec21.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; M1-FLUX-MENU-EDGE-DEC21 VERIFY: FAIL - 8/17
+     FAIL menus-back-nov30.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; MENUS-BACK-NOV30 VERIFY: FAIL - 3/13 failed
+     FAIL my-presets-edit.mjs :: ROWS-SHADOW VERIFY: PASS (42 renders checked, shadow == DOM on every one) ;; MY-PRESETS-EDIT VERIFY: FAIL - 10/10 failed
+     FAIL my-presets-other-pickers.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; MY-PRESETS-OTHER-PICKERS VERIFY: FAIL - 8/12 failed
+default 10: failure lines 74/74 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL arbor-129-overlaps.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (36 renders checked, shadow == DOM on every one) ;; ARBOR-129-OVERLAPS VERIFY: FAIL - 25/77 fa
+     FAIL board-presets-window-plans.mjs :: BOARD-PRESETS-WINDOW-PLANS VERIFY: FAIL - 6/6 failed
+     NOVERDICT fakeIndexedDB.mjs :: (no verdict — see /home/runner/work/_temp/suite/fakeIndexedDB.mjs.default.txt)
+     FAIL fix-storage-kill-dec24.mjs :: FIX-STORAGE-KILL VERIFY: FAIL - 1/1 failed
+     FAIL flux-dec2-beam.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; FLUX-DEC2-BEAM VERIFY: FAIL - 6/11 failed
+     FAIL guided-w1.mjs :: PARKED (never run, original kept verbatim in the source): Y3 - SUPERSEDED Oct 25 (Nick): the caret lands in the card on opening / stepping; successors Y4 Y5 Y6 | D1 - law retired by Nick, Nov 1; no successor needed (a re
+     FAIL machina-board-2560.mjs :: MACHINA-BOARD-2560 VERIFY: FAIL - 9/16 failed
+     FAIL map-looks-strip.mjs :: MAP-LOOKS-STRIP VERIFY: FAIL - 1/9 failed
+     FAIL marks-tip2-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; MARKS-TIP2-LIVE-DEC23 VERIFY: FAIL - 3/13 failed
+default 1: failure lines 76/76 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL board-filter-t5.mjs :: BOARD-FILTER-T5 VERIFY: FAIL - 34/38 failed
+     NOVERDICT find-panel-door.mjs :: (no verdict — see /home/runner/work/_temp/suite/find-panel-door.mjs.default.txt)
+     FAIL flux-139-board.mjs :: FLUX-139-BOARD VERIFY: FAIL - 12/23 failed
+     FAIL map-how-long-dec24.mjs :: MAP-HOW-LONG VERIFY: FAIL (9 of 16)
+default 8: failure lines 76/76 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL arbor-135-board-drawer.mjs :: ARBOR-135-BOARD-DRAWER VERIFY: FAIL - 3/22 failed
+     FAIL board-h-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; BOARD-H-DEC25 VERIFY: FAIL - 2/16 failed
+     FAIL board-help-tab-dec4.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; BOARD-HELP-TAB-DEC4 VERIFY: FAIL - 10/10 failed ;; ROOM VERIFY: PASS (asked day, every Arbor or Machina page wore it: p
+     NOVERDICT board-scene-dec24-live.mjs :: (no verdict — see /home/runner/work/_temp/suite/board-scene-dec24-live.mjs.default.txt)
+     FAIL drawers-p1.mjs :: DRAWERS-P1 VERIFY: FAIL — 5/103
+     FAIL fix-board-notes-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; BOARD-NOTES VERIFY: FAIL (13/42)
+     FAIL genre-set-live.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; GENRE-SET-LIVE VERIFY: FAIL - 2/11 failed
+     FAIL marks-tip1-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (101 renders checked, shadow == DOM on every one) ;; MARKS-TIP1-LIVE-DEC23 VERIFY: FAIL - 4/19 failed
+     FAIL nomad-five-dec23.mjs :: NOMAD-FIVE VERIFY: FAIL (1 of 6)
+default 3: failure lines 76/76 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL ai-history-dec2.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; AI-HISTORY VERIFY: FAIL - 21/24 failed
+     FAIL arbor-back-tab-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR-BACK-TAB-DEC22 VERIFY: FAIL - 9/13
+     FAIL board-grip-views.mjs :: BOARD-GRIP-VIEWS VERIFY: FAIL - 39/42 failed
+     FAIL board-takes-room-dec4.mjs :: BOARD-TAKES-ROOM-DEC4 VERIFY: FAIL (18/72 checks)
+     FAIL copy-card-shows-dec5.mjs :: COPY-CARD-SHOWS-DEC5 VERIFY: FAIL (6/9 checks)
+     FAIL flux-dec2-board.mjs :: FLUX-DEC2-BOARD VERIFY: FAIL - 4/25 failed
+     FAIL flux-live-successors.mjs :: ROWS-SHADOW VERIFY: PASS (72 renders checked, shadow == DOM on every one) ;; FLUX-LIVE-SUCCESSORS VERIFY: FAIL - 5/30 failed
+     FAIL glossary-dec24-live.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; GLOSSARY-LIVE VERIFY: FAIL - 1/9 failed (of 9)
+     FAIL layout-nov30.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; LAYOUT-NOV30 VERIFY: FAIL - 2/20 failed
+     FAIL map-tools-strip-dec25.mjs :: MAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - 1/12 failed
+default 6: failure lines 76/76 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL arrows-dec24.mjs :: ARROWS-DEC24 VERIFY: FAIL - 2/12 failed
+     FAIL board-undo-keeps.mjs :: BOARD-UNDO-KEEPS VERIFY: FAIL (10/14 checks)
+     NOVERDICT flux-icons-dec4.mjs :: (no verdict — see /home/runner/work/_temp/suite/flux-icons-dec4.mjs.default.txt)
+     FAIL list-to-menu-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; LIST-TO-MENU-DEC25 VERIFY: FAIL - 6 of 18
+     FAIL map-3d-file-dec24.mjs :: MAP-3D-FILE-DEC24 VERIFY: FAIL - 1/6 failed
+     FAIL map-strip-yields.mjs :: MAP-STRIP-YIELDS VERIFY: FAIL - 3/5 failed
+     FAIL menus-nov30.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; MENUS-NOV30 VERIFY: FAIL - 9/19 failed
+     NOVERDICT my-presets-use.mjs :: (no verdict — see /home/runner/work/_temp/suite/my-presets-use.mjs.default.txt)
+default 9: failure lines 76/76 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL bg1.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; BG1 VERIFY: FAIL — 1/32 failed
+     FAIL board-frame-dec25.mjs :: BOARD-FRAME-DEC25 VERIFY: FAIL - 45 of 51
+     FAIL card-table-live.mjs :: CARD-TABLE-LIVE VERIFY: FAIL - 15/18 failed
+     FAIL import-scriv-live-dec24.mjs :: IMPORT-SCRIV-LIVE VERIFY: FAIL (12 checks) ;; ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one)
+     FAIL nomad-land-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-LAND VERIFY: FAIL (1 of 6)
+default 2: failure lines 76/76 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL board-preset-live.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; BOARD-PRESET-LIVE VERIFY: FAIL - 3/10 failed
+     FAIL board-room-dec3.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; BOARD-ROOM-DEC3 VERIFY: FAIL - 9/11 failed ;; ROOM VERIFY: PASS (asked day, every Arbor or Machina page wore it: platea
+     FAIL flux-distraction-free.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; FLUX-DISTRACTION-FREE VERIFY: FAIL - 1/16 failed
+     NOVERDICT four-presets-dec24-live.mjs :: (no verdict — see /home/runner/work/_temp/suite/four-presets-dec24-live.mjs.default.txt)
+     NOVERDICT import-file-live-dec24.mjs :: (no verdict — see /home/runner/work/_temp/suite/import-file-live-dec24.mjs.default.txt)
+     FAIL machina-one-size-dec4.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; MACHINA-ONE-SIZE-DEC4 VERIFY: FAIL - 4/31 f
+default 7: failure lines 76/76 | NOT CLEAN — tree=694ab5c1a bundle=index-CPR0gaVS.js/3008594b
+     FAIL arbor-outline-nine-live.mjs :: ROWS-SHADOW VERIFY: PASS (13 renders checked, shadow == DOM on every one) ;; ARBOR-OUTLINE-NINE-LIVE VERIFY: FAIL - 6/25 failed
+     FAIL board-outside-writes-dec5.mjs :: BOARD-OUTSIDE-WRITES-DEC5 VERIFY: FAIL (6/9 checks)
+     FAIL board-top-list-dec4.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; BOARD-TOP-LIST-DEC4 VERIFY: FAIL - 18/45 f
+     FAIL board-views-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; BOARD-VIEWS VERIFY: FAIL (1 of 5)
+     FAIL nomad-laptop-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-LAPTOP VERIFY: FAIL (1 of 8)
+RED 66 default:my-presets-one-picker.mjs default:analyze-slice.mjs default:board-presets-window-views.mjs default:deal-pages-dec24-live.mjs default:deck-keys-dec24-live.mjs default:flux-chrome.mjs default:m1-flux-menu-edge-dec21.mjs default:menus-back-nov30.mjs default:my-presets-edit.mjs default:my-presets-other-pickers.mjs default:arbor-129-overlaps.mjs default:board-presets-window-plans.mjs default:fakeIndexedDB.mjs default:fix-storage-kill-dec24.mjs default:flux-dec2-beam.mjs default:guided-w1.mjs default:machina-board-2560.mjs default:map-looks-strip.mjs default:marks-tip2-live-dec23.mjs default:board-filter-t5.mjs default:find-panel-door.mjs default:flux-139-board.mjs default:map-how-long-dec24.mjs default:arbor-135-board-drawer.mjs default:board-h-dec25.mjs default:board-help-tab-dec4.mjs default:board-scene-dec24-live.mjs default:drawers-p1.mjs default:fix-board-notes-dec22.mjs default:genre-set-live.mjs default:marks-tip1-live-dec23.mjs default:nomad-five-dec23.mjs default:ai-history-dec2.mjs default:arbor-back-tab-dec22.mjs default:board-grip-views.mjs default:board-takes-room-dec4.mjs default:copy-card-shows-dec5.mjs default:flux-dec2-board.mjs default:flux-live-successors.mjs default:glossary-dec24-live.mjs default:layout-nov30.mjs default:map-tools-strip-dec25.mjs default:arrows-dec24.mjs default:board-undo-keeps.mjs default:flux-icons-dec4.mjs default:list-to-menu-dec25.mjs default:map-3d-file-dec24.mjs default:map-strip-yields.mjs default:menus-nov30.mjs default:my-presets-use.mjs default:bg1.mjs default:board-frame-dec25.mjs default:card-table-live.mjs default:import-scriv-live-dec24.mjs default:nomad-land-dec23.mjs default:board-preset-live.mjs default:board-room-dec3.mjs default:flux-distraction-free.mjs default:four-presets-dec24-live.mjs default:import-file-live-dec24.mjs default:machina-one-size-dec4.mjs default:arbor-outline-nine-live.mjs default:board-outside-writes-dec5.mjs default:board-top-list-dec4.mjs default:board-views-dec23.mjs default:nomad-laptop-dec23.mjs
+UNFINISHED 0 

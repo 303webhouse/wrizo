@@ -1,0 +1,7 @@
+﻿L120 - train-l120-1 9e57690d81191acd3c0c065fc5d7ea65304596f2 (tree 891d126268a8d8bd3d17fc7ed5fdb3b6483e11d4) = menus-joined's tip
+utc 2026-12-26 05:10:40
+HEAD = origin/train-l120-1; origin/main 47c388c1c (contained: merge-tree = HEAD tree); tracked tree clean. Live 31e5a4b36 is contained.
+diff vs live outside the web app: apps/server/src/tutorPrompts.ts (four words), apps/desktop/package.json and pnpm-lock.yaml (three leaves with the 3D people). No new env name, database statement or workflow file.
+local web bundle index-f2XbdWu-.js (= the hosted bundle for this sha); server build exit 0; smoke before 6/6
+checks on this commit: browserless 51857809326 green; 51857806711 (41 files, default) 40 green, nomad-rooms-dec25 R6 red (the check's, per reports\l120-reds.md)
+full pairs on the branch: 4bcbd15c5 and 694ab5c1a; every red with its cause in reports\l120-reds.md. Fable: no new pair; L120 CLEARED (Dec 25, 1:29 pm and 6:15 pm). Shipped on Nick's standing yes. CHAT 1 holds the PC's turn. No roll-back below 59adf1c9b (storage).
