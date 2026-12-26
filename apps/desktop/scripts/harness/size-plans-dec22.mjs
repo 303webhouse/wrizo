@@ -38,7 +38,9 @@ const WINDOWS = {
   story: { sel: '.wz-story-box', width: { 2560: [330, 330], 1366: [268, 268] } },
   room: { sel: '.wz-room-sheet', width: { 2560: [1980, 1980], 1366: [1180, 1480] } },
   table: { sel: '.board-table', width: { 2560: [600, 2500], 1366: [900, 1300] } },
-  'board-presets': { sel: '.deck-wizard-dialog--presets', width: { 2560: [1050, 1050], 1366: [840, 840] } },
+  // SUCCESSOR (board-every: every door to a preset opens New's own view, on the same sheet as New).
+  //> 'board-presets': { sel: '.deck-wizard-dialog--presets', width: { 2560: [1050, 1050], 1366: [840, 840] } },
+  'board-presets': { sel: '.wz-new', width: { 2560: [1440, 1440], 1366: [1270, 1270] } },
 };
 // today 12 to 13.5 px: 15 or more at 2560
 // a Card with a face (a Person, a House, a Place) wears its Kind as the label over her name, drawn at a label's 13 (the Wrizors' People Board; Fable, Dec 23): the floor above holds it, the row words' 15 does not
