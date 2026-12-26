@@ -17,5 +17,6 @@ export { getDrawers, getDrawer, saveDrawer, createDrawer, renameDrawer, softDele
 import './persistence/seams';
 import './persistence/syncBase';
 import './persistence/cloneJson';
+import './persistence/copies';
 export { type RemoteRecords, applyRemoteRecords, resetLocalData } from './persistence/syncApply';
 export { type PurgeAck, isPurged, subscribePurgedElsewhere, purgeEntry, purgeProject, purgeDrawer, purgeStoryPlan, emptyTrash, purgeAllDeleted, softDeleteProject, softDeleteStoryPlan, applyAcknowledgedPurged } from './persistence/purge';
