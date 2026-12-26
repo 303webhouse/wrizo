@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { openMenuAt } from '../store/menusDrawers';
+import { subscribe } from '../store/persistence';
 import { checkScript, type CheckKind, type Finding } from '../store/scriptCheck';
 import { openFootAgain } from './backMenu/FeedbackHome';
 import { lightGreen, unlightGreen } from './greenLight';
@@ -51,7 +52,9 @@ export default function ScriptCheck({ entryId, form, open }: { entryId: string; 
     const later = () => { window.clearTimeout(timer); timer = window.setTimeout(read, AFTER_MS); };
     document.addEventListener('input', later, true);
     document.addEventListener('keydown', later, true);
-    return () => { window.clearTimeout(timer); document.removeEventListener('input', later, true); document.removeEventListener('keydown', later, true); };
+    const off = subscribe(later);   // and after a rename, an undo, a line mended in another Section: whatever changed her script without a key of hers here
+    read();   // the menu opens again: the list as her script stands now
+    return () => { off(); window.clearTimeout(timer); document.removeEventListener('input', later, true); document.removeEventListener('keydown', later, true); };
   }, [open, standing, read]);
   const go = (f: Finding) => {
     const host = scriptHostOf(entryId);
