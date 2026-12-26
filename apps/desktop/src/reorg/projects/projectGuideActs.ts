@@ -7,7 +7,7 @@ import { birth, mintUnbornId, readDescriptor, unbornHref } from '../../store/unb
 import { DECKS } from '../../decks/library';
 import { materializeDeck } from '../../decks/engine';
 import type { DeckDefinition } from '../../decks/types';
-import { applyPreset, applyQuickPreset } from '../docKindActs';
+import { applyPreset, applyQuickPreset, addSpecialPart } from '../docKindActs';
 import { PRESETS } from '../docKinds';
 import { ensureDoc, partsOfDoc } from '../parts';
 import { PLAN_PRESETS } from '../backMenu/planPresets';
@@ -82,6 +82,7 @@ export function startProject(typeId: string, structure: string | null, planTick:
     // the Page's own Sections: the Pages preset's act, or the same act with the appendix's names; a blank Page keeps its one empty Section
     if (preset) applyPreset(born.id, preset.id);
     else if (p.sections) applyQuickPreset(born.id, p.sections.join('\n'));
+    if (p.titlePage) addSpecialPart(born.id, 'title');
     const doc = ensureDoc(born.id);
     return (doc.ok ? partsOfDoc(doc.docId)[0]?.id : undefined) ?? born.id;
   });

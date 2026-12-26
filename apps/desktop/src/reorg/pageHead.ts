@@ -16,7 +16,7 @@ const asked = new Map<string, boolean>();   // (asked of every row and Card at e
 function isWorking(name: string, type: PageType | null): boolean {
   const key = `${type ?? ''}|${name.toLowerCase()}`;
   let is = asked.get(key);
-  if (is === undefined) { if (asked.size > 2000) asked.clear(); is = herNames([name], type).has(name.toLowerCase()); asked.set(key, is); }
+  if (is === undefined) { if (asked.size > 2000) asked.clear(); is = !/^poem \d+$/i.test(name) && herNames([name], type).has(name.toLowerCase()); asked.set(key, is); }   // (a collection's "Poem 3" stays out of print, and the lists keep it until she names it: Fable, Dec 26, 11:52 am)
   return is;
 }
 

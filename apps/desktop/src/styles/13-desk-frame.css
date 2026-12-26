@@ -259,6 +259,9 @@
   padding:calc(var(--wz-letter-in) * .85) var(--wz-page-pad-x);
   transform:translateX(var(--wz-page-shift, 0px)) scale(var(--wz-k, 1)); transform-origin:50% 0;   /* #138: the shift is the side a menu took */
 }
+/* HER LETTERS ON AN UPRIGHT TABLET (Fable, Dec 26, 1:18 pm; store/pageScale.ts FOLD_W): the side margins fold to 8 page px. DeskFrame writes the folded width as --wz-page-w, so the column is the same
+   column (her lines break as they will print) and the anchors read the sheet as it is painted. */
+.desk-frame-stage--prose[data-folded] .mode-page{ --wz-page-pad-x: 8px; }
 /* PAGE-SIZE - a scrollbar arriving or leaving (Typewriter's start offset makes the content taller) narrowed the text column and REFLOWED lines on
    main (red run 143: Arbor 3840, 34 -> 35 lines). The gutter is reserved always, so no scrollbar can ever move a line break. */
 /* #143: `stable` alone reserves nothing where the bar is drawn by ::-webkit-scrollbar, so a page that stopped scrolling (one a menu made taller) gained 8 px and
@@ -293,6 +296,8 @@
   height:var(--wz-page-hl-zoom, var(--wz-page-hl, var(--wz-page-h)));
   box-shadow:none; border-color:transparent;
 }
+/* a folded sheet's Free Write is zoomed by 1: it rests beside the rail like Draft's, so it takes the same shift [desk-frame, Dec 26] */
+.desk-frame-stage--prose[data-folded] .mode-pagecol[data-zoom='true'] .mode-page{ transform:translateX(var(--wz-page-shift, 0px)) scale(calc(var(--wz-k, 1) * var(--wz-zoom, 1.6))); }
 .desk-frame-stage--prose .mode-pagecol[data-zoom='true'] .mode-scroll{ -webkit-mask-image:none; mask-image:none;
   padding-bottom:max(30vh, var(--tw-end-pad, 30vh)); }   /* room for the LAST line to rise to the anchor (the engine writes --tw-end-pad) */
 /* FREE WRITE ON A SCREENPLAY (item 17a): the prose zoom's twin. The same engine and the same band; what differs is the thing that scrolls. A prose page scrolls INSIDE the page (`.mode-scroll`), which is the box that is
@@ -1162,7 +1167,8 @@ html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; 
 /* the intake's Page under 1100 px, where the desk frame is not drawn: the Page in its own centred column (the ModeStage's own narrow widths), the rhizome behind it as in the frame */
 .wz-intake-narrow{ position:relative; isolation:isolate; display:flex; justify-content:center; padding:1.5rem 0 4rem; }
 /* the page's scroller keeps a bar's width on its right only, which put her column that far left of the window's middle (the head lines and the count stand on the middle): the same width on both sides, so she is centred with or without a bar */
-:root:root:root .wz-intake-narrow .mode-scroll{ scrollbar-gutter:stable both-edges; }   /* three :root, because Arbor's own rule on .mode-scroll (arbor-v2.css, scrollbar-gutter:auto, four classes deep) read above the plain selector and kept the gutter on one side only (the diagnostic chain, run 47712121943: computed "auto") */
+/* (MOBILE-B, Dec 26) the whole intake, not its narrow column alone: since one app at every width the desk frame draws it from 640 up, and her column stood half a bar left of the middle there too */
+:root:root:root .wz-intake .mode-scroll{ scrollbar-gutter:stable both-edges; }   /* three :root, because Arbor's own rule on .mode-scroll (arbor-v2.css, scrollbar-gutter:auto, four classes deep) read above the plain selector and kept the gutter on one side only (the diagnostic chain, run 47712121943: computed "auto") */
 
 /* THE INTAKE'S SHELF LINE (components/IntakeShelfNote.tsx): one line over the corner of the screen, never displacing the page */
 .wz-intake-shelfnote{ position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:60; display:flex; align-items:center; gap:12px; padding:8px 14px; border-radius:6px; background:var(--paper, #fff); color:var(--ink-on-paper, #222); box-shadow:0 2px 14px rgba(0,0,0,.28); font-size:14px; max-width:calc(100vw - 32px); }

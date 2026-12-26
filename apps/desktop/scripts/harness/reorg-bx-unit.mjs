@@ -4,6 +4,7 @@
 // the source) that must LAND and turn its own check red.
 //   BLOCK   nothing ticked in a Doc of two or more Parts blocks the export and says why; one tick, or a one-Part Doc (which has no ticks), blocks nothing
 //   NOTE    "Parts with no words" counts only the Parts that GO OUT (an empty Part she ticked out is not announced), names them in the Doc's order, and is absent at zero; it never blocks
+//           SUPERSEDED (EXPORT; Fable, Dec 26: a Section with nothing in it stays home until she ticks it, and the line stays): it counts EVERY Part with no words, ticked or not; none while nothing is ticked
 //   PLAN    (Nov 21; train E is live, FIX's partOfRow) "Plan rows never attached to a Part" is a count the caller reads (the rows of the open page's Plan with no Part), announced as a note BEFORE "Parts with no words" (the stage menus' order), absent at zero or on a bad count, a whole number, and never a block
 //   ATTACH  (item 5b, Nov 21) the assets she ticked to attach are a REMINDER: a count beside the notes (0 when none), never a block and never a note; with the export blocked (nothing ticked to go out) there is nothing going out to remind of
 //   QUIET   the answer is a pure reading: the same input twice gives the same answer, and the input is not changed
@@ -47,9 +48,13 @@ function suite(src) {
     const all = run(three, []), out2 = run(three, ['p2']), none = run([P(1), P(2), P(3)], []), solo = run([P(1, true)], []), blocked = run(three, ['p1', 'p2', 'p3']);
     const many = run([P(1, true), P(2), P(3, true), P(4, true)], ['p4']);
     const note = (r) => (r.notes || []).find((x) => x.kind === 'emptyParts');
+    // SUPERSEDED (EXPORT; Fable, Dec 26, 10:28 am: a Section with nothing in it stays home until she ticks it, and the line counts every Section with no words). The old lines, verbatim:
+    //   R.NOTE = { pass: !!note(all) && note(all).count === 1 && J(note(all).partIds) === J(['p2']) && all.blocked === false
+    //     && !note(out2) && !note(none) && (none.notes || []).length === 0 && !!note(solo) && note(solo).count === 1 && J(note(solo).partIds) === J(['p1'])
+    //     && !!note(many) && note(many).count === 2 && J(note(many).partIds) === J(['p1', 'p3']) && !note(blocked),
     R.NOTE = { pass: !!note(all) && note(all).count === 1 && J(note(all).partIds) === J(['p2']) && all.blocked === false
-      && !note(out2) && !note(none) && (none.notes || []).length === 0 && !!note(solo) && note(solo).count === 1 && J(note(solo).partIds) === J(['p1'])
-      && !!note(many) && note(many).count === 2 && J(note(many).partIds) === J(['p1', 'p3']) && !note(blocked),
+      && !!note(out2) && note(out2).count === 1 && J(note(out2).partIds) === J(['p2']) && !note(none) && (none.notes || []).length === 0 && !!note(solo) && note(solo).count === 1 && J(note(solo).partIds) === J(['p1'])
+      && !!note(many) && note(many).count === 3 && J(note(many).partIds) === J(['p1', 'p3', 'p4']) && !note(blocked),
     detail: J({ all, out2, none, solo, many, blocked }) };
   }
   // QUIET
@@ -83,7 +88,9 @@ for (const k of ['BLOCK', 'NOTE', 'PLAN', 'ATTACH', 'QUIET']) ok(`${k} on the re
 const MUT = [
   ['the block ignores the ticks', 'BLOCK', (t) => t.replace('parts.length > 1 && going.length === 0', () => 'false')],
   ['a Doc with no Parts at all is blocked', 'BLOCK', (t) => t.replace('parts.length > 1 && going.length === 0', () => 'going.length === 0')],
-  ['the empty Parts are counted among the ones ticked OUT too', 'NOTE', (t) => t.replace('const empties = going.filter', () => 'const empties = parts.filter')],
+  // SUPERSEDED (EXPORT; Fable, Dec 26, 10:28 am: a Section with nothing in it stays home until she ticks it, and the line counts every Section with no words). The old lines, verbatim:
+  //   ['the empty Parts are counted among the ones ticked OUT too', 'NOTE', (t) => t.replace('const empties = going.filter', () => 'const empties = parts.filter')],
+  ['only the Parts ticked in are counted', 'NOTE', (t) => t.replace('const empties = blocks.length > 0 ? [] : parts.filter', () => 'const empties = going.filter')],
   ['a zero count is announced', 'NOTE', (t) => t.replace('if (empties.length > 0) notes.push', () => 'if (true) notes.push')],
   ['the empty Parts are listed in a changed order', 'NOTE', (t) => t.replace('partIds: empties.map((p) => p.id)', () => 'partIds: empties.map((p) => p.id).reverse()')],
   ['the attached count is not given at all', 'ATTACH', (t) => t.replace('attached: blocks.length > 0 ? 0 : Math.max(0, Math.trunc(attached))', () => 'attached: 0')],
