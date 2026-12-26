@@ -52,7 +52,9 @@ const ENTRY = (id) => `(${ENTRIES}).find((x) => x.id === ${J(id)}) || null`;
 const META = (id) => `((${ENTRY(id)})?.boxes || []).find((b) => b.kind === 'board-meta' && !b.deletedAt) || null`;
 const COUNTS = `({ entries: (${ENTRIES}).length, sets: JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').length })`;
 const CARDS = (id) => `((${ENTRY(id)})?.boxes || []).filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => [b.id, b.x, b.y, b.w, b.h, b.text])`;
-const VIEW = "document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') ?? null";
+// SUCCESSOR (VISUAL-B, Dec 26; L121: the Walk, the Web and the Table stand under More, and each view says what it is on the page), verbatim:
+//> const VIEW = "document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') ?? null";
+const VIEW = "document.querySelector('[data-board-projection]')?.getAttribute('data-board-projection') || (document.querySelector('[data-walk]') ? 'walk' : document.querySelector('[data-web]') ? 'web' : document.querySelector('.board-canvas') ? 'open' : null)";
 const CHIP = "(() => { const c = document.querySelector('[data-board-kind-chip]'); return c ? { kind: c.getAttribute('data-kind'), word: (c.textContent || '').trim() } : null; })()";
 const INK = "(() => { const t = document.querySelector('.wz-ink-tab'); const s = document.querySelector('.wz-sliver'); return !!t && t.getBoundingClientRect().width > 0 && s?.getAttribute('data-open') === 'true'; })()";
 const DIALOG = `(() => { const d = document.querySelector('[data-new-board]'); if (!d) return null;
@@ -181,7 +183,9 @@ await withHarness(async (app) => {
   const want = {
     plan: { born: true, saved: 'plan', view: 'outline', ink: false, chip: null },
     storyboard: { born: true, saved: 'storyboard', view: 'storyboard', ink: false, chip: null },
-    map: { born: true, saved: 'map', view: 'open', ink: true, chip: null },
+    // SUCCESSOR (VISUAL-B, Dec 26; Nick, Dec 25: a Map opens on its land with the pen away and its menu shut; the pen is one of the strip's tools), verbatim:
+    //> map: { born: true, saved: 'map', view: 'open', ink: true, chip: null },
+    map: { born: true, saved: 'map', view: 'open', ink: false, chip: null },
     sources: { born: true, saved: 'sources', view: 'open', ink: false, chip: null },
     blank: { born: true, saved: null, view: 'open', ink: false, chip: null },
   };
@@ -196,6 +200,9 @@ await withHarness(async (app) => {
   await key('Escape', 27);
   await open('pk-page');
   await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(800);
+  // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
+  //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+  for (let i = 0; i < 5; i += 1) { await app.mouseMove(1300 - i * 8, 300 + i * 3); await new Promise((r) => setTimeout(r, 80)); }   // the menus rest faded: wake them before the press
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
   await press('#wz-tutor-tab-links', 600);
   await press('[data-sources] [data-assets-add]', 500);

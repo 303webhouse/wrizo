@@ -80,7 +80,9 @@ await withHarness(async (app) => {
   }
 
   await open('table');
-  const shown = await app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\\\"true\\\"]')?.getAttribute('data-view') || null");
+  // SUCCESSOR (VISUAL-B, Dec 26; L121: the Walk, the Web and the Table stand under More, and each view says what it is on the page), verbatim:
+  //> const shown = await app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\\\"true\\\"]')?.getAttribute('data-view') || null");
+  const shown = await app.evalJs("document.querySelector('[data-board-projection]')?.getAttribute('data-board-projection') || (document.querySelector('[data-walk]') ? 'walk' : document.querySelector('[data-web]') ? 'web' : document.querySelector('.board-canvas') ? 'open' : null)");
   const winT = shown === 'table' ? await fromTools() : false;
   ok('T the Table: "From a Preset" opens the window', shown === 'table' && winT, { shown, winT });
 

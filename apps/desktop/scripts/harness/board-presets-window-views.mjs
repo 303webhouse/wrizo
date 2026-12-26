@@ -57,7 +57,9 @@ await withHarness(async (app) => {
   // SUCCESSOR (POLISH, Dec 25: the other views stand under More, so the view she is in is read from what is drawn, and More is opened for a view the row does not carry). As they stood:
   //> const viewNow = () => app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || null");
   //> const show = async (view) => { if ((await viewNow()) !== view) { await press(`.show-as-btn[data-view="${view}"]`, 600); } return (await viewNow()) === view; };
-  const viewNow = () => app.evalJs("document.querySelector('[data-board-projection]')?.getAttribute('data-board-projection') || (document.querySelector('.board-canvas') ? 'open' : null)");
+  // SUCCESSOR (VISUAL-B, Dec 26; L121: the Walk, the Web and the Table stand under More, and each view says what it is on the page), verbatim:
+  //> const viewNow = () => app.evalJs("document.querySelector('[data-board-projection]')?.getAttribute('data-board-projection') || (document.querySelector('.board-canvas') ? 'open' : null)");
+  const viewNow = () => app.evalJs("document.querySelector('[data-board-projection]')?.getAttribute('data-board-projection') || (document.querySelector('[data-walk]') ? 'walk' : document.querySelector('[data-web]') ? 'web' : document.querySelector('.board-canvas') ? 'open' : null)");
   const more = () => app.evalJs("(() => { document.querySelector('[data-board-more]')?.click(); return true; })()");
   const show = async (view) => { if ((await viewNow()) !== view) { if (!(await app.evalJs(`!!document.querySelector('.show-as-btn[data-view="${view}"]')`))) { await more(); await new Promise((r) => setTimeout(r, 400)); } await press(`.show-as-btn[data-view="${view}"]`, 600); } return (await viewNow()) === view; };
   // "From a Preset" in Tools: marked, then pressed like any control
