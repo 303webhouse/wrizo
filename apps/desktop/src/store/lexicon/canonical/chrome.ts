@@ -3984,6 +3984,7 @@ export const CANONICAL_CHROME = {
   exportGoFdx: 'Export Final Draft',
   exportTitleSheet: 'Title Page',
   exportLeftEmpty: 'Left Out: No Words',
+  exportNoWords: 'No Words',
   exportLeftProse: 'Left Out: Not a Script',
   exportLeftTitle: 'Left Out: Not a Title Page',
   exportScriptLayout: 'Script Layout',

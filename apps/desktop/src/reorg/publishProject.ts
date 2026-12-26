@@ -6,12 +6,13 @@ import { getDrawer, getJournalEntry } from '../store/persistence';
 import { firstLine } from '../store/entryText';
 import { wordCount } from '../store/wordCount';
 import { hasScriptWords, scriptElements, scriptSections } from '../store/scriptWhole';
-import { readPublication, type PubDoc, type PubViewPart } from './publishing';
+import { publicationFacts, readPublication, type PubDoc, type PubViewPart } from './publishing';
+import { nothingIn } from './beforeExportRules';
 import { listOf, NOTEBOOK, projectOfEntry, type RailDoc } from './railData';
 import { docCalled } from '../store/docName';
 
-/** One Page of her Project as the window lists it. `ids`: the parts it gives the file (none: it does not go out). */
-export interface ProjectPage { key: string; name: string; ids: string[]; sections: number; words: number; script: boolean }
+/** One Page of her Project as the window lists it. `ids`: the parts it gives the file (none: it does not go out). `empty`: nothing in it, so it stands unticked until she ticks it. */
+export interface ProjectPage { key: string; name: string; ids: string[]; sections: number; words: number; script: boolean; empty?: boolean }
 
 /** The Project this Page stands in, where it holds another Page besides: there is no "This Project" for one Page alone, and none for a Page in no Project. */
 export function projectWithPages(entryId: string): string | null {
@@ -66,10 +67,12 @@ export function readProject(drawerId: string): { doc: PubDoc; pages: ProjectPage
     const script = isScreenplay(d);
     const one = script ? null : readPublication(lead.id);
     if (!one) { pages.push({ key, name, ids: [], sections: d.parts.length, words: 0, script }); continue; }
+    // a Section with nothing in it stays home (Fable, Dec 26); a Page with nothing at all stands unticked, and ticked it goes as it is
+    const none = new Set(nothingIn(publicationFacts(lead.id))), empty = one.parts.every((p) => none.has(p.id));
     // a Page of one Section named as the Page is: that Section's heading is the Page's
     const lone = !!d.set && one.parts.length === 1 && one.parts[0].name.trim() === name.trim();
     // her Index is made per Page and its page numbers are that Page's own, so in a book of Pages it goes out as its entries alone
-    const mine: PubViewPart[] = one.parts.map((p) => {
+    const mine: PubViewPart[] = one.parts.filter((p) => empty || !none.has(p.id)).map((p) => {
       const { index: _index, indexPaged: _paged, ...rest } = p;
       return { ...rest, level: d.set && !lone ? Math.min(2, rest.level + 1) : rest.level };
     });
@@ -78,7 +81,7 @@ export function readProject(drawerId: string): { doc: PubDoc; pages: ProjectPage
     else if (!d.set && mine[0] && !mine[0].name && name) mine[0] = { ...mine[0], name: headline(name), heading: headline(name) };
     // each Page of the Project begins on fresh paper (Fable, Dec 25): they are pieces of their own, put into one file; the window can let them run on (reorg/docFormat.ts)
     if (mine[0]) mine[0] = { ...mine[0], opens: true, ownPage: true };
-    pages.push({ key, name, ids: mine.map((p) => p.id), sections: one.parts.length, words: one.parts.reduce((n, p) => n + p.words, 0), script });
+    pages.push({ key, name, ids: mine.map((p) => p.id), sections: one.parts.length, words: one.parts.reduce((n, p) => n + p.words, 0), script, ...(empty ? { empty } : {}) });
     parts.push(...mine);
   }
   parts.forEach((p, i) => { p.n = i + 1; });

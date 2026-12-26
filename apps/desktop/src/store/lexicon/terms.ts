@@ -1319,7 +1319,7 @@ export type DeskTermId =
   | 'reorgPresetGroupStage' | 'planStagePlay' | 'planOneAct' | 'planTenMinute' | 'planStageCharacters' | 'planStageCharactersP' | 'planStageSetting' | 'planStageSettingP' | 'planStageActOne' | 'planStageActTwo' | 'planStageScene1' | 'planStageScene2' | 'planStageScene3' | 'planStageSceneP' | 'planStageThePlay' | 'planStageThePlayP'
   | 'exportKeysN' | 'exportScreenplay' | 'exportScreenplayPage' | 'exportScreenplayPages' | 'exportPdfPage'
   | 'exportPdfPageFor' | 'exportPdfScript' | 'exportPdfScriptFor' | 'exportFountain' | 'exportFountainFor' | 'exportFdx'
-  | 'exportFdxFor' | 'exportGoFountain' | 'exportGoFdx' | 'exportTitleSheet' | 'exportLeftEmpty' | 'exportLeftProse'
+  | 'exportFdxFor' | 'exportGoFountain' | 'exportGoFdx' | 'exportTitleSheet' | 'exportLeftEmpty' | 'exportNoWords' | 'exportLeftProse'
   | 'exportLeftTitle' | 'exportScriptLayout' | 'exportScriptLayoutNote' | 'exportSceneNumbers' | 'exportNumbersOff' | 'exportNumbersLeft' | 'exportNumbersBoth' | 'exportWithStoryboard' | 'exportMakesPdfPage' | 'exportMakesPdfScript' | 'exportMakesFountain'
   | 'exportMakesFdx' | 'exportCarriesPdfPage' | 'exportCarriesPdfScript' | 'exportCarriesFountain' | 'exportCarriesFdx' | 'exportLeavesPdfPage'
   | 'exportLeavesPdfScript' | 'exportLeavesFountain' | 'exportLeavesFdx' | 'exportLooksScriptPdf' | 'exportLooksFountain' | 'exportLooksFdx'

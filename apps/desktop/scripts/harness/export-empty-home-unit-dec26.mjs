@@ -60,7 +60,7 @@ const MUT = [
   ['nothing stays home', 'HOME', (t) => t.replace('if (parts.length < 2) return [];', () => 'return [];')],
   ['a heading over written Sections stays home too', 'HEAD', (t) => t.replace('!p.empty || (!p.bare && written)', () => '!p.empty')],
   ['a Title Page is kept as a heading', 'HEAD', (t) => t.replace('!p.empty || (!p.bare && written)', () => '!p.empty || written')],
-  ['the Sections under it are not looked through', 'HEAD', (t) => t.replace('parts[j]!.level > p.level', () => 'j === i + 1 && parts[j]!.level > p.level')],
+  ['the Sections under it are not looked through', 'HEAD', (t) => t.replace('(parts[j]!.level ?? 0) > (p.level ?? 0)', () => 'j === i + 1 && (parts[j]!.level ?? 0) > (p.level ?? 0)')],
   ['only the Sections ticked in are counted', 'COUNT', (t) => t.replace('const empties = blocks.length > 0 ? [] : parts.filter', () => 'const empties = going.filter')],
   ['a count stands while nothing is ticked', 'COUNT', (t) => t.replace('const empties = blocks.length > 0 ? [] : parts.filter', () => 'const empties = parts.filter')],
 ];

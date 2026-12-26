@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 // WHAT GOES OUT, while she is in FINALIZE (Fable, Nov 20: "PARTS only re-orders and ticks"). The Parts she has ticked OUT of the publication, as session state shared by the two places that
-// show it: the publishing view's own ticks and the Front menu's PARTS tab. Saved nowhere ("no new saved data"): it starts empty each time the view opens and is gone when it closes or she
+// show it: the publishing view's own ticks and the Front menu's PARTS tab. Saved nowhere ("no new saved data"): it starts again each time the view opens and is gone when it closes or she
 // leaves the page. Keyed by the page it was opened on, so a stale pick can never reach another Doc.
 interface Pick { key: string | null; off: ReadonlySet<string>; plan: boolean; attach: ReadonlySet<string> }
 const EMPTY: ReadonlySet<string> = new Set();
@@ -9,8 +9,8 @@ let pick: Pick = { key: null, off: EMPTY, plan: false, attach: EMPTY };
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
-/** Start a pick for a page (the view opened). */
-export function openPick(key: string, plan = false, attach: readonly string[] = []): void { pick = { key, off: EMPTY, plan, attach: attach.length > 0 ? new Set(attach) : EMPTY }; emit(); }
+/** Start a pick for a page (the view opened). `home`: the Sections with nothing in them, unticked until she ticks them (Fable, Dec 26; publishing.ts homeOf). */
+export function openPick(key: string, plan = false, attach: readonly string[] = [], home: readonly string[] = []): void { pick = { key, off: home.length > 0 ? new Set(home) : EMPTY, plan, attach: attach.length > 0 ? new Set(attach) : EMPTY }; emit(); }
 /** Whether a pick is live for this page (the Publish sheet under the Export window: the window joins it and leaves it standing). */
 export const picking = (key: string): boolean => pick.key === key;
 /** End it (the view closed). */

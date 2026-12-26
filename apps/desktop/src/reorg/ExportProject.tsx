@@ -41,7 +41,8 @@ export default function ExportProject(props: Props) {
 function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: held }: Props) {
   const { t } = useDeskLexicon();
   const read = useMemo(() => readProject(drawerId), [drawerId]);
-  const [off, setOff] = useState<ReadonlySet<string>>(new Set());   // the Pages she unticked: this window's alone
+  // the Pages she unticked: this window's alone; a Page with nothing in it starts so (Fable, Dec 26)
+  const [off, setOff] = useState<ReadonlySet<string>>(() => new Set((read?.pages ?? []).filter((p) => p.empty).map((p) => p.key)));
   const [way, setWay] = useState<ProseKind>(way0);
   const [name, setName] = useState('');
   const [shut, setShut] = useState(false);
@@ -170,8 +171,8 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
             <ul className="wz-export-parts wz-export-world">
               {read.pages.map((p) => (
                 <li key={p.key} data-export-page={p.key}>
-                  <label><input type="checkbox" checked={p.ids.length > 0 && !off.has(p.key)} disabled={!p.ids.length} onChange={() => toggle(p.key)} /><span className="wz-export-rowname">{p.name || t('reorgUntitled')}</span></label>
-                  {p.script ? <span className="wz-export-left">{t('exportProjectScript')}</span> : p.sections > 1 ? <span className="wz-export-board-count">{fill(t('exportProjectSections'), { n: p.sections })}</span> : null}
+                  <label data-export-home={p.empty ? '' : undefined}><input type="checkbox" checked={p.ids.length > 0 && !off.has(p.key)} disabled={!p.ids.length} onChange={() => toggle(p.key)} /><span className="wz-export-rowname">{p.name || t('reorgUntitled')}</span></label>
+                  {p.script ? <span className="wz-export-left">{t('exportProjectScript')}</span> : p.empty ? <span className="wz-export-left" data-export-nothing="">{t('exportNoWords')}</span> : p.sections > 1 ? <span className="wz-export-board-count">{fill(t('exportProjectSections'), { n: p.sections })}</span> : null}
                 </li>
               ))}
             </ul>

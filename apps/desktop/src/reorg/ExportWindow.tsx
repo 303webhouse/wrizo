@@ -11,11 +11,11 @@ import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { getWriteQuiet } from '../flux3/jackIn';
 import { fillPictures } from '../store/figureArt';
 import { chosenParts, publicationText } from './publishingText';
-import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationPrint, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, wordWillAsk, downloadProsePdf, downloadEpub, downloadPublication, copyPublication, commentsOf, type PubDoc } from './publishing';
+import { homeOf, readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationPrint, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, wordWillAsk, downloadProsePdf, downloadEpub, downloadPublication, copyPublication, commentsOf, type PubDoc } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
 import { exportMemoryOf, keepExport, keptOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
-import { beforeExport } from './beforeExportRules';
+import { beforeExport, stayHome } from './beforeExportRules';
 import { ExportSettings, type Panel } from './ExportSettings';
 import { dresses, formatted, formattedRun, headName, isFormatted, sheetAs, sheetHtml, sheetStyle, withHeads, type DocFormat } from './docFormat';
 import { isBook } from '../store/proseDoc';
@@ -125,7 +125,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const copiedTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
     const mine = !picking(entryId);   // opened over the Publish sheet, her ticks there are these ticks
-    if (mine) openPick(entryId, includePlanOf(entryId), attachedOf(entryId));
+    if (mine) openPick(entryId, includePlanOf(entryId), attachedOf(entryId), homeOf(entryId));
     return () => { window.clearTimeout(copiedTimer.current); if (mine) closePick(entryId); };
   }, [entryId]);
   useHeldFocus(ref, entryId);
@@ -139,6 +139,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const hers = useMemo(() => (doc ? commentsOf(entryId, doc, off, attached) : { any: false, going: 0 }), [entryId, doc, offKey, attachKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   // what Before You Export reads, worked out once for what is drawn: a list that builds itself and her world are a real search of her words
   const facts = useMemo(() => publicationFacts(entryId), [entryId, doc]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const home = useMemo(() => new Set(stayHome(facts)), [facts]);   // the Sections with nothing in them: unticked as the window opens, and said so
   const world = useMemo(() => (doc ? fromWorld(chosen.map((p) => p.id)) : null), [doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const asks = useMemo(() => way === 'docx' && !!doc && wordWillAsk(doc, ids), [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const manu = useMemo(() => (read ? submissionFacts(entryId, read, ids) : null), [entryId, read, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -373,7 +374,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
             </div>
           </section>
           <section className="wz-export-how" data-drawn="">
-            <ExportSettings entryId={entryId} doc={doc} way={way} off={off} plan={plan} attached={attached.size} comments={{ ...hers, on: withHers, pick: (v) => { setWithHers(v); rememberExport(entryId, { comments: v }); setSaid(null); } }} changes={{ ...changes, on: showing, pick: (v) => { setShowing(v); setSaid(null); } }} choosing={choosing} setChoosing={setChoosing}
+            <ExportSettings entryId={entryId} doc={doc} way={way} off={off} home={home} plan={plan} attached={attached.size} comments={{ ...hers, on: withHers, pick: (v) => { setWithHers(v); rememberExport(entryId, { comments: v }); setSaid(null); } }} changes={{ ...changes, on: showing, pick: (v) => { setShowing(v); setSaid(null); } }} choosing={choosing} setChoosing={setChoosing}
               read={read!} format={format} onFormat={(next) => { setFormat(next); setSaid(null); }} book={bookPicks} applyAll={applyAll} setApplyAll={setApplyAll} closed={closed} toggleFold={toggleFold} panel={panel} setPanel={setPanel} onWrote={() => { setSaid(null); bump(); }}
               sub={{
                 offered: !!manu?.offered, on: submit, pick: (on) => { setSubmit(on); setSaid(null); setAt(0); },

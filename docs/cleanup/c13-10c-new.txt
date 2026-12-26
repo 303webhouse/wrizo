@@ -4713,3 +4713,4 @@ boardHandDeleted={n} Cards deleted
 boardHandTrashAsk=Send {n} Cards to the Trash?
 boardHandPurgeAsk=Delete {n} Cards for good?
 boardGroup=Group
+exportNoWords=No Words

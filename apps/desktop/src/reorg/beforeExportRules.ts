@@ -1,7 +1,7 @@
 // BEFORE YOU EXPORT, THE RULES (reorg-plan-v2, INK queue item 4; the stage menus, F4, Nick's ruling Nov 20: "the Wrizors' list"). PURE: no store, no DOM; the Back menu's tab (BeforeExport.tsx) feeds it what the
 // publishing sheet shows and draws the answer. It reads, it never writes.
 //   BLOCKS the export (only what makes it impossible): no Part ticked to go out. (The second block in the list, "for Send to Read: not signed in, or no connection", waits for Read: there is no Send to Read.)
-//   ANNOUNCES, and never blocks (each line a count she can press to jump to it): the Parts that go out with no words.
+//   ANNOUNCES, and never blocks (each line a count she can press to jump to it): the Parts with no words, ticked or not (Fable, Dec 26, 10:28 am: those with nothing in them stay home until she ticks them, and the line stays).
 // NOT BUILT, because the data they need does not exist yet (each waits on a ruling, none is faked here):
 //   - possible grammar or spelling issues left: the page's check is the browser's own and no count of it can be read back;
 // BUILT since (Nov 21, train E live): Plan rows never attached to a Part, a count the caller reads off FIX's partOfRow (the open page's own Plan rows with no Part), announced BEFORE the empty Parts (the stage menus' order), never a block.
@@ -10,7 +10,26 @@
 // A line is added here when its data lands: `notes` is a list, in the stage menus' order, for that.
 
 /** One Part as the publishing sheet draws it: the facts this reads. */
-export interface BxPart { id: string; n: number; heading: string; empty: boolean }
+export interface BxPart { id: string; n: number; heading: string; empty: boolean; level?: number; bare?: boolean }
+
+// A SECTION WITH NOTHING IN IT STAYS HOME UNLESS SHE TICKS IT (Fable, Dec 26, 10:28 am). `empty`: no words, no drawing, no figure, and nothing that builds itself (reorg/publishing.ts). One with nothing of its own
+// that stands over a written one is its heading and goes with it; a bare one prints no name, so it heads nothing. A Doc of one Section has no ticks: it always goes.
+export interface HomePart { id: string; level?: number; empty: boolean; bare?: boolean }
+
+/** The ones with nothing in them, in any Doc, of one Section too (This Project lists such a Page unticked). */
+export function nothingIn(parts: readonly HomePart[]): string[] {
+  return parts.filter((p, i) => {
+    let written = false;
+    for (let j = i + 1; j < parts.length && (parts[j]!.level ?? 0) > (p.level ?? 0); j += 1) written = written || !parts[j]!.empty;
+    return !(!p.empty || (!p.bare && written));
+  }).map((p) => p.id);
+}
+
+/** The Sections a window leaves unticked as it opens. */
+export function stayHome(parts: readonly HomePart[]): string[] {
+  if (parts.length < 2) return [];
+  return nothingIn(parts);
+}
 
 export type BxBlock = { kind: 'noneTicked' };
 export type BxNote = { kind: 'planRows'; count: number } | { kind: 'emptyParts'; count: number; partIds: string[] };
@@ -26,8 +45,8 @@ export function beforeExport(parts: readonly BxPart[], off: ReadonlySet<string>,
   // the Plan's rows with no Part (the caller counted them): a whole number, announced when there is one, before the empty Parts
   const rows = Number.isFinite(unattached) ? Math.max(0, Math.trunc(unattached)) : 0;
   if (rows > 0) notes.push({ kind: 'planRows', count: rows });
-  // only the Parts that go out: an empty Part she ticked out is not in the way of anything
-  const empties = going.filter((p) => p.empty);
+  // every Part with no words, ticked or not (they stay home until she ticks them); none while nothing at all is ticked
+  const empties = blocks.length > 0 ? [] : parts.filter((p) => p.empty);
   if (empties.length > 0) notes.push({ kind: 'emptyParts', count: empties.length, partIds: empties.map((p) => p.id) });
   const blocked = blocks.length > 0;
   return { blocked, blocks, notes, attached: blocks.length > 0 ? 0 : Math.max(0, Math.trunc(attached)) };
