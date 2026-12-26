@@ -135,11 +135,11 @@ await withHarness(async (app) => {
   // ---- the Undo arrow stands off her words (the no-overlap rule) ----
   for (const [theme, stageName, width, height] of [['machina', 'draft', 1366, 768], ['plateau', 'revise', 1366, 768], ['flux', 'draft', 1366, 768], ['flux', 'draft', 1100, 700]]) {
     await boot(app, width, height);
+    // SUCCESSOR (VISUAL-B, Dec 26; Fable, Dec 25: one pair of Undo on a Page, the Ink tab's while it stands; the pair beside the Sheet is measured with the menu shut), verbatim:
+    //> await window.__vi.draw([{ x: 0.2, y: 0.6 }, { x: 0.5, y: 0.65 }]); await window.__vi.sleep(900); return window.__vi3.undoClear();`);
     const got = await run(app, `await window.__vi3.buildPage(${JSON.stringify(theme)}, 'The morning light came in low across the table, and she began to write while the kettle ticked. '.repeat(4)); await window.__vi.sleep(1500);
       if (${JSON.stringify(stageName)} === 'revise') { await window.__vi3.stage('revise'); await window.__vi.sleep(900); }
       await window.__vi.openDrawer(); await window.__vi3.tab('ink'); await window.__vi3.until(() => !!document.querySelector('.wz-ink-face')); await window.__vi.sleep(900);
-      // SUCCESSOR (VISUAL-B, Dec 26; Fable, Dec 25: one pair of Undo on a Page, the Ink tab's while it stands; the pair beside the Sheet is measured with the menu shut), verbatim:
-      //> await window.__vi.draw([{ x: 0.2, y: 0.6 }, { x: 0.5, y: 0.65 }]); await window.__vi.sleep(900); return window.__vi3.undoClear();`);
       await window.__vi.draw([{ x: 0.2, y: 0.6 }, { x: 0.5, y: 0.65 }]); await window.__vi.sleep(900); document.querySelector('.wz-sliver-grip')?.click(); await window.__vi.sleep(1100); return window.__vi3.undoClear();`);
     if (theme === 'machina') {
       const er = await run(app, "const b = document.querySelector('.wz-ink-eraser'), s = b && b.querySelector('svg'), r = s && s.getBoundingClientRect(); return { text: b && b.textContent.trim(), svg: !!s, icon: r ? [Math.round(r.width), Math.round(r.height)] : null, name: b && b.getAttribute('aria-label') };");
