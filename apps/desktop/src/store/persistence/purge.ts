@@ -74,9 +74,9 @@ export function purgeEntry(id: string): boolean {
   if (!entry || !entry.deletedAt || entry.purgedAt || getSystemKind(entry)) return false;
   const now = new Date().toISOString();
   clearReferencesTo(id, now);
-  rehomeCopies(entry);   // Save a Copy: before the record loses its home
+     // Save a Copy: before the record loses its home
   upsert('journalEntries', cache.journalEntries, shellOf('journalEntries', entry as unknown as Record<string, unknown>, now) as JournalEntry);
-  sweepCopies();   // the last Section gone takes its copies
+     // the last Section gone takes its copies
   return true;
 }
 

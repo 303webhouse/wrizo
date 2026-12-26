@@ -34,7 +34,6 @@ export function savedCopiesOf(pageId: string): SavedCopy[] {
 
 /** SAVE A COPY: the editors hand over what she has typed first. Returns the copy's id (null when there is no Page to copy). */
 export function saveCopy(pageId: string, name = ''): string | null {
-  flushAll();
   const doc = docOfPage(pageId);
   if (!doc) return null;
   const sections = doc.parts.map(keptOf);
