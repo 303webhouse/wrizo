@@ -235,8 +235,8 @@ async function suite(M, mk = () => load()) {
   // ---- PARKED - SUPERSEDED (Fable, Dec 26, L123: Keyboard Shortcuts names the key that begins a Section; one word in every theme, Nick Nov 30). The original line, verbatim:
   // const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack'];
   // const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection'];
-  // (Fable, Dec 26: the pager under a PDF's picture says "Page 1 of 3", and the kept picks speak of this Page's files)
-  const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection', 'exportPagesOf', 'formatKept'];
+  // (Fable, Dec 26: the pager under a PDF's picture says "Pages 2-3 of 5")
+  const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection', 'exportPagesOf'];
   const census2 = census.filter((id) => !LX2_ALLOW.includes(id));
   keep('LX2b', census2.length === 0 && LX2_ALLOW.every((id) => census.includes(id)),
     `${census2.length} still name an Arbor noun: ${census2.slice(0, 8).join(', ')}; allowed and still Arbor: ${LX2_ALLOW.filter((id) => census.includes(id)).join(', ') || 'none (stale allowance)'}`);

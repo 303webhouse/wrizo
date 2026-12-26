@@ -54,6 +54,8 @@ function makeStore() {
     getSystemKind: () => null, isPairedPlanBoard: () => false, flushNow: () => {},
     // place.ts reorderSections, verbatim in behaviour: write orderIndex only where it changes
     reorderSections: (ids) => { let n = 0; ids.forEach((id, i) => { const e = api.getJournalEntry(id); if (!e || e.orderIndex === i) return; api.saveJournalEntry({ ...e, orderIndex: i }); n += 1; }); return n; },
+    // what stands for a name moved to entryText.ts (Fable, Dec 26, L123): its own rule, on the line above
+    firstWords: (t, n = 6) => { const line = api.firstPlainLine(t); if (!line) return ''; const w = line.split(/\s+/); return w.length > n ? `${w.slice(0, n).join(' ')}...` : line; },
     firstPlainLine: (t) => { for (const l of String(t).split('\n')) { const s = l.replace(/[*_#>]/g, '').trim(); if (s) return s; } return undefined; },
     getUserPageDefaults: () => S.defaults,
     isAutoSet: (p) => !!p && (p.id.startsWith('top-set-') || p.id.startsWith('auto-set-')),
@@ -75,7 +77,7 @@ function load(src) {
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const { S, api } = makeStore();
   const mods = {
-    '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/markRuns': MARKRUNS, '../store/track': TRACK, '../store/partMarks': PARTMARKS, '../store/scriptMetrics': SCRIPTMETRICS, './docSettings': { carryStyleGuide: () => {} }, './footnotes': FOOTNOTES, '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) },
+    '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/markRuns': MARKRUNS, '../store/track': TRACK, '../store/partMarks': PARTMARKS, '../store/scriptMetrics': SCRIPTMETRICS, './docSettings': { carryStyleGuide: () => {}, carryExport: () => {} }, './footnotes': FOOTNOTES, '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) },
     '../store/persistence': api, '../store/persistence/restore': api, '../store/place': api, '../store/entryText': api, '../store/pageDefaults': api, '../store/wordCount': { wordCount: (t) => { const s = String(t ?? '').trim(); return s ? s.split(/\s+/).length : 0; } },
   };
   const module = { exports: {} };
