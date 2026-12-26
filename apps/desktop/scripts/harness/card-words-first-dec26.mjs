@@ -1,0 +1,62 @@
+// AN OPENED CARD SAYS HER OWN WORDS FIRST (Fable, Dec 26, 3:11 pm), on every kind of Card; Kind, its fields, Where Did I Say That? and What Did You Leave Open? come after them. All four looks at 1366.
+//   W1  a Card of words: its words stand above Kind and everything under it, and come first for the Tab key too
+//   W2  a Person's Card (a face): her words stand beside the portrait, level with its top; Kind and the fields come under the words
+//   W3  an Event's Card (the list of fields at the right): the words above Kind and its fields, and none of them under the list
+//   W4  the words take her typing as before, and the fields still take theirs
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { writeFileSync, mkdirSync } = await import('node:fs');
+const { withHarness } = await import('../runtime-verify.mjs');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-12-26T00:00:01.000Z';
+let count = 0, fails = 0;
+const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  ${J(got).slice(0, 700)}`}`); };
+const card = (id, text, x, more = {}) => ({ id, kind: 'text', text, x, y: 0.05, w: 0.2, h: 0.14, z: 1, updatedAt: AT, ...more });
+const def = (id, name, fields) => ({ id: `kind-${id}`, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id, name, fields } });
+const BOXES = [card('plain', 'The harbor\nA grey morning, and the boats out past the wall', 0.04), card('who', 'Mara Quill\nKeeps the harbor ledger', 0.28, { cardKind: 'person' }),
+  card('ev', 'The flood\nIt took the lower town', 0.52, { cardKind: 'event' }),
+  def('person', 'Person', [{ id: 'role', name: 'Role', type: 'text' }, { id: 'age', name: 'Age', type: 'text' }]), def('event', 'Event', [{ id: 'when', name: 'When', type: 'text' }])];
+// what the opened Card shows, and where
+const READ = `(() => { const d = document.querySelector('.board-popup'); if (!d) return null; const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return b.width || b.height ? { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) } : null; };
+  const all = (s) => [...d.querySelectorAll(s)].map(r).filter(Boolean); const ed = d.querySelector('.board-popup-editor'), facts = d.querySelector('[data-card-facts]');
+  return { ed: r(ed), kind: r(d.querySelector('[data-kind-row] .wz-cf-value')), fields: all('[data-card-field]'), said: all('.wz-said-oncard'), face: r(d.querySelector('.wz-cf-face')), panel: r(d.querySelector('.wz-cf-panel')),
+    first: !!(ed && facts && (ed.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING)), words: ed ? ed.textContent : null }; })()`;
+const below = (ed, x) => !!x && x.t >= ed.b - 1;
+try {
+  await withHarness(async (app) => {
+    const ev = (js) => app.evalJs(js);
+    const shot = async (name) => { const dir = process.env.WS_FRAMES; if (!dir) return; mkdirSync(dir, { recursive: true }); writeFileSync(`${dir}/${name}.png`, Buffer.from(await app.screenshot(), 'base64')); };
+    const openCard = async (id) => {
+      const at = await ev(`(() => { const e = document.querySelector('.board-canvas [data-box-id="${id}"]'); if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }; })()`);
+      if (at) { await app.doubleClick(at.x, at.y); await sleep(1100); }
+      return ev(READ);
+    };
+    const shut = async () => { await app.key('Escape'); await sleep(900); };
+    for (const theme of ['nomad', 'machina', 'flux', 'plateau']) {
+      const tag = `[${theme}]`;
+      await app.emulateDpr(1, 1366, 768); await app.goto('/');
+      await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-nomad','1'); localStorage.setItem('wrizo-nomad-tour','done'); localStorage.setItem('wrizo-theme','${theme}'); null`);
+      await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && typeof window.wrizoCreateJournalPage === 'function'", { label: 'app', timeout: 25000 });
+      await ev(`window.wrizoCreateJournalPage({ id: 'wf', text: 'Ideas', pageType: 'board', source: 'page', origin: 'loose', createdAt: '${AT}', boxes: ${J(BOXES)} }); window.wrizoFlushNow(); true`);
+      await ev("history.replaceState(null, '', '/?reorg=1&plans=1#/page/wf'); null"); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.board-box[data-box-id=\"plain\"]')", { label: 'board', timeout: 25000 }).catch(() => {}); await sleep(2200);
+
+      const plain = await openCard('plain'); await shot(`${theme}-words`);
+      ok(`${tag} W1 a Card of words says its words first, above Kind and all under it, and first for the Tab key`, !!plain && !!plain.ed && below(plain.ed, plain.kind) && plain.said.length > 0 && plain.said.every((s) => below(plain.ed, s)) && plain.first, plain);
+      await shut();
+      const who = await openCard('who'); await shot(`${theme}-person`);
+      ok(`${tag} W2 a Person's words stand beside the portrait, level with its top; Kind and the fields come under them`, !!who && !!who.ed && !!who.face && who.face.r <= who.ed.l + 2 && Math.abs(who.ed.t - who.face.t) <= 14 && below(who.ed, who.kind) && who.fields.length === 2 && who.fields.every((f) => below(who.ed, f)) && who.said.every((s) => below(who.ed, s)) && who.first, who);
+      // she writes in the words and in a field, as before
+      await ev("(() => { const e = document.querySelector('.board-popup-editor'); e.focus(); const s = window.getSelection(), g = document.createRange(); g.selectNodeContents(e); g.collapse(false); s.removeAllRanges(); s.addRange(g); })(); null"); await sleep(200);
+      await app.typeKeys('!'); await sleep(400);
+      await ev("document.querySelector('.board-popup [data-card-field=\"role\"] input')?.focus(); null"); await sleep(200);
+      await app.typeKeys('k'); await sleep(500);
+      const wrote = await ev("({ words: document.querySelector('.board-popup-editor')?.textContent, role: document.querySelector('.board-popup [data-card-field=\"role\"] input')?.value })");
+      ok(`${tag} W4 the words and a field take her typing`, !!wrote && /ledger!$/.test(wrote.words ?? '') && wrote.role === 'k', wrote);
+      await shut();
+      const evc = await openCard('ev'); await shot(`${theme}-event`);
+      const col = evc && evc.panel ? [evc.ed, evc.kind, ...evc.fields, ...evc.said] : [];
+      ok(`${tag} W3 an Event's words come above Kind and its fields, and nothing of the Card lies under the list at the right`, !!evc && !!evc.ed && !!evc.panel && below(evc.ed, evc.kind) && evc.fields.length === 1 && evc.fields.every((f) => below(evc.ed, f)) && col.every((c) => !!c && c.r <= evc.panel.l + 1) && evc.first, evc);
+      await shut();
+    }
+  });
+} catch (e) { ok('the run ended', false, String(e && e.stack || e).slice(0, 500)); }
+console.log(`CARD-WORDS-FIRST-DEC26 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+process.exitCode = fails ? 1 : 0;
