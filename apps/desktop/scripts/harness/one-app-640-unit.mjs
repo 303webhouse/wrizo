@@ -40,7 +40,7 @@ ok('C1 at 683 the menu lies over the Page, which stays as it rests', g.over === 
 // the Back menu, from the right
 const R = 960 - 320 - LANE;
 g = give(at(960), 1, null, R, 960, RAIL); e = edges(at(960), g);
-ok('A2 at 960 the Back menu is given room and no word of hers goes under the rail', !g.over && g.k >= 0.85 && near(e.r, R) && e.wl >= RAIL - 0.6, { g, e });
+ok('A2 at 960 the Back menu is given room, and 12 px stand between the rail and her words', !g.over && g.k >= 0.85 && near(e.r, R) && e.wl >= RAIL + 12 - 0.6, { g, e });
 g = give(at(820), 1, null, 820 - 320 - LANE, 820, RAIL);
 ok('C2 at 820 the Back menu lies over the Page', g.over === true && g.k === 1 && g.shift === 0, g);
 
