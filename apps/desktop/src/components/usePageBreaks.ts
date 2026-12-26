@@ -38,7 +38,7 @@ const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
 
 // ---- what the file lays around one Section's lines ----
-interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number; /** a Poem: its stanzas are kept whole */ keep?: boolean }
+interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number; /** a Poem: its stanzas are kept whole */ keep?: boolean; /** a poem of a collection with a name and no words yet: the file prints its name on a page of its own, so the count has that page */ named?: boolean }
 const headingPitch = (level: number, face: string, setup: PageSetup): number => (headingPoints(level) * dressOf(setup, face, headingPoints(level)).lineHeight + PARA_GAP_PT) * PT_PX;
 /** FILL THIS SPACE (figures-build-brief-dec23.md F2): where a break of Section `at` stands before a figure that left three lines or more of room behind it, and paragraphs after the figure could fill it. By the break's offset. */
 export function fillsOf(texts: readonly string[], at: number, breaks: readonly number[], left: readonly number[], units: readonly LineUnit[], pitch: number): Map<number, NonNullable<Seam['fill']>> {
@@ -72,14 +72,15 @@ export function framesOf(title: string | null, parts: readonly DocPart[], texts:
   let prev: PageSetup | null = null, alone = false;   // alone: the picture before stands on a page of its own
   return parts.map((p, i) => {
     const turned = !!p.map?.turned;
-    const newPage = prev !== null && (alone || turned || !sameSetup(prev, p.setup));
+    // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25, 4:36 and 5:31 pm), no switch; the Word file and the PDF have the same rule (store/proseDoc.ts). The parts of a single Poem run on
+    const newPage = prev !== null && (alone || turned || !!p.ownPage || !sameSetup(prev, p.setup));
     const flowGap = prev !== null && !newPage;
     let lead = 0;
     if (title !== null && prev === null) lead += headingPitch(1, WORD_FACE, p.setup);
     if (p.name && !p.bare) lead += headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
     if (holds(p, texts[i]!)) { prev = p.setup; alone = turned; }
     const H = pageBody(p.setup, any).body * PT_PX;
-    return { H, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing), ...(p.poem ? { keep: true } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
+    return { H, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing), ...(p.poem ? { keep: true, ...(p.ownPage && p.name && !p.bare ? { named: true } : {}) } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
   });
 }
 export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame, figs: readonly FigBlock[] = [], notes: SectionNotes | null = null): LineUnit[] {
@@ -92,6 +93,7 @@ export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f:
     if (fig.own.has(out[i]!.base)) out[i] = { ...out[i]!, hang: 0, ...(i ? { before: PARA_GAP_PT * PT_PX } : {}) };
     else if (i && fig.own.has(out[i - 1]!.base)) out[i] = { ...out[i]!, before: 0 };
   }
+  if (!out.length && f.named) return [{ h: 0, n: 1, starts: [0], base: 0, hang: 0, lead: f.lead }];
   if (out.length && (f.lead || f.flowGap)) out[0] = { ...out[0]!, lead: f.lead, ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) };
   return out;
 }
