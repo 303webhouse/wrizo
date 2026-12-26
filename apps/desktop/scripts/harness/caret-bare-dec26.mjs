@@ -4,11 +4,12 @@
 //   CB2  and it stands where her first letter comes (the letter's own left edge, or for a line set right its right edge)
 //   CB3  nothing of the mark is seen: its letters are not painted
 //   CB4  Enter at the end of a list's line: the new bullet has its caret at once
+//   CB6  Ctrl + B or Ctrl + U with nothing chosen: the caret stays as tall as it was and where it was, and her letter comes there
 //   CB5  (control) one Backspace on the empty line still takes the setting off, and the words above are untouched
 // Run: node scripts/harness/caret-bare-dec26.mjs (from apps/desktop, after the web build)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
-const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), EXPECTED = 5;
+const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), EXPECTED = 6;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${got === undefined ? '' : `  ${J(got)?.slice(0, 1100)}`}`); };
 const KINDS = [['bullet', '- '], ['tick', '-+ '], ['inner bullet', '\t- '], ['number', '#. '], ['heading', '# '], ['centered heading', '>< # '], ['quote', '> '], ['centered', '>< '], ['right', '>> ']];
@@ -49,6 +50,17 @@ try {
     ok('CB1 the caret is as tall as her letters on every line that has its setting and no words yet', !short.length, { short });
     ok('CB2 and it stands where her first letter comes', !away.length, { away });
     ok('CB3 nothing of the mark is painted', !seen.length, { seen });
+    const styled = [];
+    for (const [key, vk] of [['b', 66], ['u', 85]]) {
+      await ev(`window.wrizoCreateJournalPage({ id: 'cb-${key}', text: 'Words above\\nShe said ', source: 'page', origin: 'loose', createdAt: '2026-05-01T00:00:00.000Z' }); localStorage.setItem('wrizo-mode-page-cb-${key}', 'drafting'); window.wrizoFlushNow(); location.hash = '#/page/cb-${key}'; null`);
+      await until("/She said/.test(document.querySelector('.forward-only-editor')?.textContent ?? '')", key); await sleep(900); await toEnd();
+      const was = await ev(CARET);
+      for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key, code: `Key${key.toUpperCase()}`, windowsVirtualKeyCode: vk, modifiers: 2 });
+      await sleep(400);
+      const now = await ev(CARET); await app.typeKeys('M'); await sleep(350); const m = await ev(LETTER);
+      if (!was || !now || !m || Math.abs(now.h - was.h) > 1 || Math.abs(now.x - was.x) > 1 || Math.abs(m.left - was.x) > 1.5) styled.push([key, { was, now, letter: m }]);
+    }
+    ok('CB6 a style pressed with nothing chosen leaves the caret in sight and where it was', !styled.length, { styled });
     await ev("location.hash = '#/page/cb-0'; null"); await sleep(1200);
     await toEnd();
     await app.key('Backspace'); await sleep(3000);
