@@ -308,6 +308,11 @@ export async function walk(look, w, h, guide) {
     await tabTo('parts');
     await tap('[data-doc-menu-item="special"]', { wait: 1000 });
     if (await tap('[data-special-pick="title"]', { wait: 2500 })) await see('title-page');
+    for (const [field, value] of [['contact', 'Sam Rivers'], ['title', 'Keeping the Light'], ['author', 'Sam Rivers']]) {
+      if (await tap(`[data-lens="title"] [data-field="${field}"]`, { quiet: true, wait: 250 })) await type(value, 200);
+      else { console.log(`MISS title field ${field}`); misses.push(`title field ${field}`); }
+    }
+    await see('title-page-filled');
     await see('sections-after');
     console.log(`PARTS ${J(await ev("[...document.querySelectorAll('[data-part-row]')].map((e) => e.getAttribute('data-part-row') + ':' + e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 60))"))}`);
 
