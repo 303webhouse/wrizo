@@ -11,7 +11,9 @@ import { placeOf, pointOf, lineOf } from './passage';
 import type { MarkAct } from '../../store/markActs';
 import type { ScriptEl } from '../../types';
 
-const NAMES = ['wz-mk-1', 'wz-mk-2', 'wz-mk-3'] as const;
+// two sets of names, one for a light page and one for a dark: a ::highlight() rule stands bare, or Chrome works it out again for every element a key redraws (reorg/greenLight.ts; Fable, Dec 26). Nomad's page takes its tone from its room
+const NIGHT = ['wz-mk-1', 'wz-mk-2', 'wz-mk-3'] as const, DAY = ['wz-mk-1-day', 'wz-mk-2-day', 'wz-mk-3-day'] as const;
+const byDay = (): boolean => { const at = document.documentElement; return at.getAttribute(at.getAttribute('data-theme') === 'nomad' ? 'data-nomad-room' : 'data-page') === 'light'; };
 type Lights = { set(name: string, h: unknown): void; delete(name: string): void };
 const lights = (): Lights | null => (globalThis as { CSS?: { highlights?: Lights } }).CSS?.highlights ?? null;
 const Light = (globalThis as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
@@ -66,10 +68,14 @@ export function ScriptMarks({ entryId, lines, root, stepped, onAct }: {
         }
       }
     }
-    NAMES.forEach((name, i) => { if (ranges[i].length) over.set(name, new Light(...ranges[i])); else over.delete(name); });
+    const [names, others] = byDay() ? [DAY, NIGHT] : [NIGHT, DAY];
+    others.forEach((name) => over.delete(name));
+    names.forEach((name, i) => { if (ranges[i].length) over.set(name, new Light(...ranges[i])); else over.delete(name); });
     lit.current = spans.length > 0;
   });
-  useEffect(() => () => { const over = lights(); if (over) NAMES.forEach((n) => over.delete(n)); }, []);
+  useEffect(() => () => { const over = lights(); if (over) [...NIGHT, ...DAY].forEach((n) => over.delete(n)); }, []);
+  // her page may turn light or dark while they are drawn
+  useEffect(() => { const seen = new MutationObserver(() => setDrawn((n) => n + 1)); seen.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page', 'data-theme', 'data-nomad-room'] }); return () => seen.disconnect(); }, []);
 
   // HER CHOOSING, as places in the script; and what the list and the bar ask
   useEffect(() => {
