@@ -209,6 +209,14 @@ try {
     const after = await rows();
     ok('G1 Empty Trash takes the Project’s name away with the last of what was in it', emptied && (!after.salt || (after.salt.purged && !after.salt.name)) && (!after.boat || after.boat.purged), { emptied, sure, salt: after.salt, boat: after.boat });
 
+    // ---- the frames ----------------------------------------------------------------------------------------------------------------------------------------------
+    if (SHOTS) {
+      for (const [w, h] of [[1366, 625], [2560, 1250]]) for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
+        await open(theme, ids.ebb, w, h); await tab('projects');
+        await press(q(ROW(ids.tide)), 700); await shot(`${theme}-${w}-row-list`); await app.key('Escape'); await sleep(300);
+        await press(q(ROW(ids.tide)), 500); await pick('Rename', 700); await shot(`${theme}-${w}-field`); await app.key('Escape'); await sleep(300);
+      }
+    }
     // ---- A · signed out, on the desk -----------------------------------------------------------------------------------------------------------------------------
     process.env.WS_ANON = '1';
     await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
@@ -225,14 +233,6 @@ try {
     ok('A1 signed out: Rename from the row, Trash and Put It Back work the same', f5 && names.includes('Night Ferries') && line && home.includes(desk.p), { f5, names, line, home });
     delete process.env.WS_ANON;
 
-    // ---- the frames ----------------------------------------------------------------------------------------------------------------------------------------------
-    if (SHOTS) {
-      for (const [w, h] of [[1366, 625], [2560, 1250]]) for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
-        await open(theme, ids.ebb, w, h); await tab('projects');
-        await press(q(ROW(ids.tide)), 700); await shot(`${theme}-${w}-row-list`); await app.key('Escape'); await sleep(300);
-        await press(q(ROW(ids.tide)), 500); await pick('Rename', 700); await shot(`${theme}-${w}-field`); await app.key('Escape'); await sleep(300);
-      }
-    }
   }, { room: 'day' });
 } catch (e) { console.log('HARNESS ERROR ' + ((e && e.stack) || e)); ok('the walk finished', false, String((e && e.message) || e)); }
 

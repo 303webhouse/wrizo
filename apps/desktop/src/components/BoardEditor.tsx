@@ -1525,7 +1525,7 @@ export function BoardEditor({ id }: { id: string }) {
     if (systemKind === 'trash' && box.kind === 'page-pin' && box.entryId) items.push({ label: t('boardRestore'), onSelect: () => restoreSelected(box.entryId!) });
     // a Card whose Project went with it can bring back everything that went at that moment (Fable, Dec 26)
     const went = systemKind === 'trash' && box.kind === 'page-pin' && box.entryId ? projectGoneWith(box.entryId) : null;
-    if (went) items.push({ label: t('restoreAllOf').replace('{name}', () => went.name), onSelect: () => { restoreWholeProject(went.id); setSelectedId(null); flushNow(); } });
+    if (went) items.push({ label: t('restoreAllOf').replace('{name}', () => went.name), group_: 'open', icon: 'restore', onSelect: () => { restoreWholeProject(went.id); setSelectedId(null); flushNow(); } });
     if (systemKind === 'trash' && box.trashedFrom) {
       const from = box.trashedFrom;
       items.push({ label: t('boardRestore'), onSelect: () => { restoreDeletedBox(from.boardId, from.boxId); setSelectedId(null); flushNow(); actionToast.show(t('toastCardRestored')); } });
