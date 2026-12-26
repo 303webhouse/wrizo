@@ -10,7 +10,7 @@ const PAD = 12;   // px of the sheet left between the line and its edge, so the 
 
 // NOMAD'S LAND STANDS IN FRONT OF THE PAGE'S FOOT (nomad/newLand.ts; Fable's redraw brief, Dec 25: her words go down behind the crest, "Her cursor never does: the scroller keeps it above 84 percent of the window's height").
 const LAND_FOOT = 0.84;
-const windowFoot = (): number => window.innerHeight * (document.documentElement.hasAttribute('data-nomad-land') && document.documentElement.getAttribute('data-theme') === 'nomad' ? LAND_FOOT : 1);
+export const windowFoot = (): number => window.innerHeight * (document.documentElement.hasAttribute('data-nomad-land') && document.documentElement.getAttribute('data-theme') === 'nomad' ? LAND_FOOT : 1);
 
 function scrollerOf(el: HTMLElement): HTMLElement | null {
   for (let p: HTMLElement | null = el.parentElement; p && p !== document.body; p = p.parentElement) {
