@@ -1273,9 +1273,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               <TutorAgree asked={agreeAsked && consultantOn} />
               {consultantOn && <MadeByAi />}
             </>) : noAiHere ? (<>
-              {readCard}
-              {marksCard}
-              {trackCard}
+              {/* No AI takes the asking away and nothing else: the head and On This Page stand as they do with the AI on (walk, Dec 25) */}
+              {lensFrame && edge ? <HeadTool side="right">{readCard}</HeadTool> : lensFrame ? <FeedbackHead t={t} read={readCard} onClose={() => { setDocked(false); setOpen(false); }} /> : readCard}
+              {lensFrame ? <div className="wz-fb-page">{marksCard}{trackCard}</div> : <>{marksCard}{trackCard}</>}
               {analyzeCard}
               {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head />}
               {saidHere && <WhereSaidDoor entryId={entry.id} />}
@@ -1337,7 +1337,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               </div>
               {/* directly under her answer, above the talk's own acts (Fable, Dec 3); with no answer it stands under the line that says why, below */}
               {lostOn === entry.id && !sending && status === 'idle' && <RecentlySaved hereId={entry.id} searchDoor={back} />}
-              {thread.length > 0 && (
+              {/* a talk is offered for saving once it has been answered: her question alone, with "unavailable" under it, is not one */}
+              {thread.some((m) => m.role === 'tutor') && (
                 <div className="wz-tutor-save" role="group" aria-label={t('tutorSaveTalk')} data-save-talk-group="">
                   <span>{t('tutorSaveTalk')}</span>
                   <button type="button" className="wz-tutor-bible-btn" data-save-talk="plan" onClick={() => saveTalk('plan')}>{t('tutorSaveToPlan')}</button>
