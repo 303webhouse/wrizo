@@ -56,9 +56,9 @@ const FINISHED = `(() => {
   let underLast = null;
   if (mTop && mRect) { const e = mTop.getExtentOfChar(6), x = +mRect.getAttribute('x'), w = +mRect.getAttribute('width'); underLast = Math.abs(x - e.x) < 4 && Math.abs(x + w - (e.x + e.width)) < 6; }
   const fWord = flux && words(flux).filter((t) => t.textContent === 'FLUX');
-  const nGlyphs = nomad ? [...nomad.querySelectorAll('g[transform]')].map((g) => g.getAttribute('stroke')) : [];
+  const nStars = nomad ? [...nomad.querySelectorAll(':scope > circle')].map((e) => e.getAttribute('opacity')) : [], nLines = nomad ? [...nomad.querySelectorAll(':scope > line')].map((e) => +e.getAttribute('opacity')) : [], nName = nomad && words(nomad).find((t) => t.textContent === 'NOMAD');
   const fName = fug && words(fug).find((t) => /FUGUE/i.test(t.textContent));
-  return { aName: fill(aName), aPaths, mTop: fill(mTop), underLast, fluxFills: (fWord || []).filter((t) => getComputedStyle(t).opacity === '1').map(fill), fluxOnce: (fWord || []).filter((t) => getComputedStyle(t).opacity === '1').length === 2, nomadLit: nGlyphs.length === 5 && nGlyphs.every((c) => /C9B79E/i.test(c || '')), fugueNameOpacity: fName ? getComputedStyle(fName).opacity : null };
+  return { aName: fill(aName), aPaths, mTop: fill(mTop), underLast, fluxFills: (fWord || []).filter((t) => getComputedStyle(t).opacity === '1').map(fill), fluxOnce: (fWord || []).filter((t) => getComputedStyle(t).opacity === '1').length === 2, nomadLit: nStars.length === 9 && nStars.every((o) => o === '1') && nLines.length === 8 && nLines.every((o) => o > 0.35 && o < 0.5) && fill(nName) === 'rgb(240, 233, 214)' && !!nomad.querySelector('g[transform] path'), fugueNameOpacity: fName ? getComputedStyle(fName).opacity : null };
 })()`;
 const FACES = `(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '') + ' ' + f.weight))()`;
 const CONTRAST = `(() => {
@@ -134,7 +134,10 @@ await withHarness(async (app) => {
     const still = await stillOf();
     ok('T3 at rest not one tile changes its picture over 1.5 s', Object.values(still).every((n) => n === 1), still);
     const fin = await ev(FINISHED);
-    ok('T3b each tile shows its finished moment: Arbor\'s name cream over a drawn rhizome; Machina cool white with the underline under the last A; Flux\'s name whole; Nomad\'s five glyphs lit; Fugue\'s two slashes without a name',
+    // PARKED, NOT DELETED (NOMAD, Dec 26; Fable, 7:31 am: the tile shows the land as it is drawn now, and a figure of stars over it): Nomad's five glyphs, by their stroke
+    //> const nGlyphs = nomad ? [...nomad.querySelectorAll('g[transform]')].map((g) => g.getAttribute('stroke')) : [];
+    //> nomadLit: nGlyphs.length === 5 && nGlyphs.every((c) => /C9B79E/i.test(c || ''))
+    ok('T3b each tile shows its finished moment: Arbor\'s name cream over a drawn rhizome; Machina cool white with the underline under the last A; Flux\'s name whole; Nomad\'s land with its name on it, nine stars out and their eight lines quiet; Fugue\'s two slashes without a name',
       fin.aName === 'rgb(239, 228, 203)' && fin.aPaths === 3 && fin.mTop === 'rgb(230, 233, 241)' && fin.underLast === true && fin.fluxOnce && fin.fluxFills.every((f) => f === 'rgb(227, 241, 236)') && fin.nomadLit && fin.fugueNameOpacity === '0', fin);
 
     // ---- T4 under a real pointer
