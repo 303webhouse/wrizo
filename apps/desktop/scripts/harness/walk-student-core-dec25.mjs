@@ -72,8 +72,9 @@ export async function walk(look, w, h, guide) {
     const at = (sel, nth = 0) => ev(`(() => { const all = [...document.querySelectorAll(${J(sel)})].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height; }); const e = all[${nth} < 0 ? all.length + ${nth} : ${nth}]; if (!e) return null; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const top = document.elementFromPoint(x, y); return { x, y, top: top && (top === e || e.contains(top) || top.contains(e)) ? null : (top ? top.tagName + '.' + String(top.className).slice(0, 40) : 'nothing') }; })()`);
     const clickAt = async (p) => { await app.mouseMove(p.x, p.y); await sleep(60); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); };
     const tap = async (sel, { wait = 800, nth = 0, quiet = false } = {}) => {
-      let p = null;
-      for (let i = 0; i < 20; i += 1) { p = await at(sel, nth); if (p && !p.top) break; if (p) await app.mouseMove(p.x + (i % 2 ? 6 : -6), p.y); await sleep(300); }
+      let p = null, was = null;
+      // uncovered AND still: a drawer that is sliving away still stands under the pointer for a moment, and a press on it lands on the page
+      for (let i = 0; i < 20; i += 1) { p = await at(sel, nth); if (p && !p.top && was && Math.abs(was.x - p.x) < 1 && Math.abs(was.y - p.y) < 1) break; was = p && !p.top ? p : null; if (p) await app.mouseMove(p.x + (i % 2 ? 6 : -6), p.y); await sleep(220); }
       if (!p) { if (!quiet) { misses.push(`${sel} absent`); console.log(`MISS ${sel}: absent`); } return false; }
       if (p.top) console.log(`UNDER ${sel}: ${p.top}`);
       await clickAt(p);
@@ -125,6 +126,8 @@ export async function walk(look, w, h, guide) {
 
     // ---- a first visit: nothing on this machine ----
     console.log(`\n===== ${tag} x ${h} (${guide}) =====`);
+    // the test server answers any PUT with its own page, which the app would read as "kept"; a picture therefore waits on this device, as with no network
+    await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "(() => { const real = window.fetch.bind(window); window.fetch = (u, o) => (String(u && u.url ? u.url : u).includes('/api/file') ? Promise.reject(new TypeError('Failed to fetch')) : real(u, o)); })();" });
     await app.emulateDpr(1, w, h);
     await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); null");
@@ -161,7 +164,12 @@ export async function walk(look, w, h, guide) {
     };
     const menuOpen = () => ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') === 'true'");
     const openMenu = async () => { if (!(await menuOpen())) await tap('.wz-sliver-grip', { wait: 1500 }); };
-    const tabTo = async (tab) => { await openMenu(); return tap(`#wz-sliver-tab-${tab}`, { wait: 1200 }); };
+    // a press on the tab that already stands open shuts the menu (the edge tabs do both), so it is pressed only when the menu is shut or on another
+    const tabTo = async (tab) => {
+      await openMenu();
+      if (await ev(`document.getElementById('wz-sliver-tab-${tab}')?.getAttribute('aria-selected') === 'true'`)) return true;
+      return tap(`#wz-sliver-tab-${tab}`, { wait: 1200 });
+    };
     const aa = async (sel) => {
       await tabTo('text');
       return tap(`[data-text-menu] ${sel}`, { wait: 900 });
@@ -177,9 +185,9 @@ export async function walk(look, w, h, guide) {
     // ---- the style guide first, as the assignment says ----
     await tabTo('text');
     await see('text-menu');
-    await tapName(/Style Guide/i, { quiet: true, within: '[data-text-menu]', wait: 1200 });
+    await tap('[data-text-fold="styleguide"]', { wait: 1200 });
     await see('style-guide-list');
-    await tapName(new RegExp(`^${guide}\\b`), { quiet: true, wait: 1500 });
+    await tap(`[data-style-guide="${guide.toLowerCase()}"]`, { wait: 1500 });
     await see('style-guide-set');
     await app.key('Escape'); await sleep(700);
 
@@ -290,7 +298,7 @@ export async function walk(look, w, h, guide) {
     await see('sections');
     await tap('[data-doc-menu-item="special"]', { wait: 1000 });
     await see('sections-more');
-    if (await tap('[data-special-pick="bibliography"]', { wait: 2500 })) await see('bibliography');
+    if (await tap('[data-special-pick="sources"]', { wait: 2500 })) await see('reference-list');
     // ---- the Title Page ----
     await tabTo('parts');
     await tap('[data-doc-menu-item="special"]', { wait: 1000 });
@@ -299,7 +307,8 @@ export async function walk(look, w, h, guide) {
     console.log(`PARTS ${J(await ev("[...document.querySelectorAll('[data-part-row]')].map((e) => e.getAttribute('data-part-row') + ':' + e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 60))"))}`);
 
     const all = await entries();
-    for (const e of all.filter((x) => x.pageType !== 'board')) console.log(`ENTRY ${J({ id: e.id, type: e.pageType, name: e.pageSettings?.name ?? null, title: e.title ?? null, text: (e.text || '').slice(0, 1600), marks: e.marks ?? null, settings: e.pageSettings ?? null })}`);
+    for (const e of all.filter((x) => x.pageType !== 'board')) console.log(`ENTRY ${J({ id: e.id, type: e.pageType, name: e.pageSettings?.name ?? null, title: e.title ?? null, text: (e.text || '').slice(0, 2000), marks: e.marks ?? null, settings: e.pageSettings ?? null })}`);
+    for (const b of all.filter((x) => x.pageType === 'board')) console.log(`BOARD ${b.id} ${J((b.boxes || []).filter((x) => x.values).map((x) => x.values)).slice(0, 1600)}`);
 
     // ---- out: Word and PDF ----
     await app.key('Escape'); await sleep(900);
