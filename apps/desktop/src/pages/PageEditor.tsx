@@ -56,12 +56,8 @@ import { TEMPLATE_WORD, TemplateSheet, TitleTemplateButtons } from '../component
 import { BuiltContents, BuiltList } from '../components/BuiltList';
 import { ImportReferences, type RefItem } from '../components/ImportReferences';
 import { requestDelete } from '../store/deleteGate';
-<<<<<<< HEAD
-import { buildsContents, buildsItself, citedInDoc, contentsRows, sourceList } from '../store/builtSources';
+import { bookDepth, buildsContents, buildsItself, citedInDoc, contentsRows, sourceList } from '../store/builtSources';
 import { docRun } from '../store/pageMeasure';
-=======
-import { bookDepth, buildsItself, citedInDoc, sourceList } from '../store/builtSources';
->>>>>>> nomad/title-word-line
 import { buildsOf, buildsWorld, castEntries, worldText, worldTimeline } from '../store/worldSections';
 import { CastBody } from '../components/CastBody';
 import { MapBody } from '../components/MapBody';
