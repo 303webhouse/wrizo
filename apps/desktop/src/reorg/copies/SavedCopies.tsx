@@ -2,6 +2,7 @@
 // newest first. A press opens one beside her Page; the bin on a row deletes it, with Undo until her next act.
 import { memo, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { DrawerNote } from '../../components/DrawerNote';
+import { FootFold } from '../TextFolds';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { subscribe } from '../../store/persistence';
 import { deleteCopy, saveCopy, savedCopiesOf, undoDeleteCopy } from '../../store/savedCopies';
@@ -28,19 +29,20 @@ export function askCopies(tries = 0): void {
 }
 
 // (memoised: her keys redraw the menu, never this; it reads her copies when the store says something changed)
-export const SavedCopies = memo(function SavedCopies({ entryId }: { entryId: string }) {
+export const SavedCopies = memo(function SavedCopies({ entryId, foot }: { entryId: string; /** a row of the Text menu's foot, as its neighbours are (Fable, Dec 26); else a fold with its own heading */ foot?: boolean }) {
   const { t } = useDeskLexicon();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [lit, setLit] = useState<string | null>(null);
   const [gone, setGone] = useState<{ id: string; held: string } | null>(null);
   const field = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const beside = useCopyBeside();
   const stamp = useSyncExternalStore(subscribe, () => savedCopiesOf(entryId).map((c) => `${c.id} ${c.name} ${c.words}`).join('|'));
   const copies = stamp ? savedCopiesOf(entryId) : [];
 
   useEffect(() => {
-    const show = (): void => { asked = false; setOpen(true); window.setTimeout(() => field.current?.focus(), 60); };
+    const show = (): void => { asked = false; if (foot) root.current?.querySelector<HTMLElement>('[data-text-fold="copies"][aria-expanded="false"]')?.click(); else setOpen(true); window.setTimeout(() => field.current?.focus(), 60); };
     window.addEventListener(SHOW, show);
     if (asked) show();
     return () => window.removeEventListener(SHOW, show);
@@ -67,19 +69,13 @@ export const SavedCopies = memo(function SavedCopies({ entryId }: { entryId: str
     setGone({ id, held });
   };
 
-  return (
-    <div className="reorg-text-fold wz-copies" data-text-fold-wrap="copies" data-copies="">
-      <div className="reorg-text-fold-head">
-        <button type="button" className="reorg-text-fold-btn" data-text-fold="copies" data-copies-fold="" aria-expanded={open ? 'true' : 'false'} onMouseDown={hold} onClick={() => setOpen((o) => !o)}>
-          <span className="wz-sliver-h reorg-text-fold-word">{t('savedCopies')}</span><span className="reorg-text-fold-mark" aria-hidden="true">{open ? '▾' : '▸'}</span>
-        </button>
-        <span className="reorg-text-fold-aside"><DrawerNote label={t('copyHelpLabel')}>{t('copyHelp')}</DrawerNote></span>
-      </div>
-      <div className="reorg-text-fold-body wz-copies-body" data-text-fold-body="copies" hidden={!open}>
+  const inside = (
+    <>
         <div className="wz-copies-new">
           <input ref={field} className="wz-copies-name" data-copy-name="" type="text" maxLength={120} value={name} placeholder={t('copyNameHint')} aria-label={t('copyNameHint')}
             onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); save(); } }} />
           <button type="button" className="wz-copies-save" data-copy-save="" onMouseDown={hold} onClick={save}>{t('copySave')}</button>
+          {foot && <span className="wz-copies-help"><DrawerNote label={t('copyHelpLabel')}>{t('copyHelp')}</DrawerNote></span>}
         </div>
         {gone && (
           <p className="wz-copies-gone" role="status">
@@ -101,6 +97,26 @@ export const SavedCopies = memo(function SavedCopies({ entryId }: { entryId: str
             ))}
           </ul>
         )}
+    </>
+  );
+
+  if (foot) {
+    return (
+      <div ref={root} className="wz-copies wz-copies--foot" data-copies="">
+        <FootFold k="copies" label={t('savedCopies')} quiet={copies.length ? String(copies.length) : undefined}><div className="wz-copies-body">{inside}</div></FootFold>
+      </div>
+    );
+  }
+  return (
+    <div ref={root} className="reorg-text-fold wz-copies" data-text-fold-wrap="copies" data-copies="">
+      <div className="reorg-text-fold-head">
+        <button type="button" className="reorg-text-fold-btn" data-text-fold="copies" data-copies-fold="" aria-expanded={open ? 'true' : 'false'} onMouseDown={hold} onClick={() => setOpen((o) => !o)}>
+          <span className="wz-sliver-h reorg-text-fold-word">{t('savedCopies')}</span><span className="reorg-text-fold-mark" aria-hidden="true">{open ? '▾' : '▸'}</span>
+        </button>
+        <span className="reorg-text-fold-aside"><DrawerNote label={t('copyHelpLabel')}>{t('copyHelp')}</DrawerNote></span>
+      </div>
+      <div className="reorg-text-fold-body wz-copies-body" data-text-fold-body="copies" hidden={!open}>
+        {inside}
       </div>
     </div>
   );

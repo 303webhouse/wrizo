@@ -8,6 +8,8 @@
 .wz-copies-new{ display:flex; gap:8px; align-items:stretch; }
 .wz-copies .wz-copies-name{ flex:1; min-width:0; box-sizing:border-box; min-height:34px; padding:6px 10px; border:0; background:var(--copy-fill); color:var(--text-hi); font:inherit; }
 .wz-copies .wz-copies-name::placeholder{ color:var(--text-mid); }
+.wz-copies .wz-copies-help{ flex:none; display:grid; place-items:center; }
+.wz-copies--foot .wz-copies-name{ font-size:var(--drawn-words, 12px); }
 .wz-copies .wz-copies-save{ flex:none; min-height:34px; padding:6px 12px; border:0; border-bottom:2px solid var(--copy-mark); background:var(--copy-fill); color:var(--text-hi); font:inherit; font-weight:500; white-space:nowrap; cursor:pointer; }
 .wz-copies-save:hover, .wz-copies-save:focus-visible{ background:var(--copy-lit); }
 .wz-copies-gone{ margin:0; color:var(--text-mid); }
@@ -27,11 +29,13 @@
 
 /* the copy, in the Back menu's place; its own Close stands where the menu's would */
 .desk-frame-tutor-anchor:has(+ .desk-frame-tutor-panel-anchor .wz-copy) > .wz-tutor-grip{ visibility:hidden; }
-.wz-copy{ --copy-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); display:flex; flex-direction:column; width:100%; height:100%; min-height:0; color:var(--text-hi); }
+.wz-copy{ --copy-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); font-size:var(--drawn-words, 12px); display:flex; flex-direction:column; width:100%; height:100%; min-height:0; color:var(--text-hi); }
 .wz-copy-head{ display:flex; align-items:center; gap:8px; padding:10px 12px; }
 .wz-copy-of{ flex:1; min-width:0; }
-.wz-copy-name{ font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.wz-copy-meta{ color:var(--text-mid); font-size:max(11px, .84em); }
+/* the menus' own sizes (Fable, Dec 26): the name two steps over its second line, which stands at the menus' words */
+.wz-copy-name{ font-size:calc(var(--drawn-words, 12px) + 2px); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-copy-meta{ display:flex; flex-wrap:wrap; height:1.45em; line-height:1.45; overflow:hidden; color:var(--text-mid); }
+.wz-copy-meta > span{ white-space:pre; }
 .wz-copy .wz-copy-bring{ flex:none; display:flex; align-items:center; gap:6px; min-height:32px; padding:4px 10px; border:0; border-bottom:2px solid var(--copy-mark); background:var(--copy-fill); color:var(--text-hi); font:inherit; font-weight:500; white-space:nowrap; cursor:pointer; }
 .wz-copy .wz-copy-icon{ flex:none; display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; background:var(--copy-fill); color:var(--text-hi); cursor:pointer; }
 .wz-copy button:focus-visible, .wz-copy-text:focus-visible{ outline:1px solid var(--copy-mark); outline-offset:-1px; }

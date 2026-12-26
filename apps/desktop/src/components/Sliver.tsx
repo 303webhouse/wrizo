@@ -884,7 +884,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
 
       {elementsTab && content.kind === 'draft' && content.script && (<>
         <ScriptElements current={content.script.current} onPick={content.script.onPick} form={content.script.form} />
-        {frontEntry && <SavedCopies key={`copies-${frontEntry.id}`} entryId={frontEntry.id} />}
+        {!scriptFoot && frontEntry && <SavedCopies key={`copies-${frontEntry.id}`} entryId={frontEntry.id} />}
         {/* Tags fold under the eight, and no other act of a Page's (the Wrizors' picture menus-r2-01: "No More") */}
         {!scriptFoot && <div className="wz-sliver-section reorg-v2-tags"><TextFold k="tags" on label={t('actionTags')}><TagsArea actions={content.script} /></TextFold></div>}
       </>)}
@@ -1111,7 +1111,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
           {/* CONNECTOR-A: the "Show grafts" toggle is RETIRED - a card's connection footers are simply on. */}
         </div>
       )}
-      {scriptFoot && content.kind === 'draft' && content.script && <ScriptFoot actions={content.script} />}
+      {scriptFoot && content.kind === 'draft' && content.script && <ScriptFoot actions={content.script} entryId={frontEntry?.id} />}
       {/* FIND (stage menus T3) stands in the foot, beside its three dots (A10: no row of dots on its own): see the instruments row below */}
     </div>
   );

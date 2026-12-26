@@ -165,7 +165,8 @@ export const CopyView = memo(function CopyView({ entryId, beside, onClose }: { e
       <div className="wz-copy-head">
         <div className="wz-copy-of">
           <div className="wz-copy-name" data-copy-title="">{title}</div>
-          <div className="wz-copy-meta">{t('copySavedOn').replace('{when}', momentOf(t, copy.at))} · {wordsOf(t, copy.words)}</div>
+          {/* one line; where there is no room the count goes first (it wraps out of sight) */}
+          <div className="wz-copy-meta"><span>{momentOf(t, copy.at)}</span><span>{` · ${wordsOf(t, copy.words)}`}</span></div>
         </div>
         <button type="button" className="wz-copy-bring" data-copy-bring="" onMouseDown={hold} onClick={bring}>
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5 3 6.5l3 3M3 6.5h6.5a3.2 3.2 0 0 1 0 6.4H7.5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>

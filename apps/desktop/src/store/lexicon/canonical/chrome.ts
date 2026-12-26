@@ -4125,7 +4125,6 @@ export const CANONICAL_CHROME = {
   copyHelpLabel: "About Save a Copy",
   copyHelp: "Save a Copy keeps this Page as it stands right now, with every Section. It stays here until you delete it. Nobody else sees it, and it never goes to the AI.",
   copyToday: "Today, {time}",
-  copySavedOn: "Saved {when}",
   copyWordOne: "{n} word",
   copyWordMany: "{n} words",
   copyDelete: "Delete this copy",

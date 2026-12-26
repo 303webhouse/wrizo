@@ -46,7 +46,7 @@ try { await withHarness(async (app) => {
   const rects = () => ev("(() => { const b = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), w: Math.round(r.width) }; }; return { page: b('.desk-frame-stage .mode-page'), copy: b('.wz-copy'), front: !!document.querySelector('.wz-sliver-grip[aria-expanded=\"true\"]'), back: !!document.querySelector('.wz-tutor-grip[aria-expanded=\"true\"]') }; })()");
   // the Text menu, opened as Find or Do and a right-click open it (pressing its lit tab again would shut it)
   const textMenu = async () => { await ev("window.wrizoOpenMenuAt('text')"); await until("!!document.querySelector('.wz-sliver[data-open=\"true\"] [data-copies]')"); await sleep(500); };
-  const fold = async () => { if (await ev("document.querySelector('[data-copies-fold]')?.getAttribute('aria-expanded') !== 'true'")) await click('[data-copies-fold]'); };
+  const fold = async () => { if (await ev("document.querySelector('[data-text-fold=\"copies\"]')?.getAttribute('aria-expanded') !== 'true'")) await click('[data-text-fold="copies"]'); };
   const setName = async (name) => { const there = await ev("(() => { const f = document.querySelector('[data-copy-name]'); f.focus(); return document.activeElement === f; })()"); if (!there) throw new Error('the name field did not take the caret'); await app.cdp('Input.insertText', { text: name }); await sleep(120); };
 
   const open = async (id, w, h, mode = 'drafting') => {
@@ -68,8 +68,8 @@ try { await withHarness(async (app) => {
 
   await open('low', 2560, 1250);
   await textMenu();
-  const s1 = await ev("(() => { const f = document.querySelector('[data-copies]'); return f ? { closed: f.querySelector('[data-copies-fold]').getAttribute('aria-expanded'), help: !!f.querySelector('.reorg-text-fold-aside button'), word: f.querySelector('.reorg-text-fold-word').textContent } : null; })()");
-  ok('S1: the Text menu in Draft has Saved Copies, closed as it comes, with its "?"', !!s1 && s1.closed === 'false' && s1.help && s1.word === 'Saved Copies', J(s1));
+  const s1 = await ev("(() => { const f = document.querySelector('[data-copies]'); const b = f?.querySelector('button.reorg-foot-row'); if (!b) return null; const more = document.querySelector('[data-text-foot] [data-text-fold=more]'); return { closed: b.getAttribute('aria-expanded'), help: !!f.querySelector('.wz-copies-help button'), word: b.querySelector('.reorg-foot-word').textContent, quiet: b.querySelector('.reorg-foot-quiet')?.textContent ?? '', high: [b.getBoundingClientRect().height, more?.getBoundingClientRect().height], line: getComputedStyle(f.querySelector('.reorg-foot-fold')).borderTopWidth }; })()");
+  ok('S1: the Text menu has Saved Copies as a row of its foot, like its neighbours: closed as it comes, nothing quiet while there are none, no line of its own, its "?" inside', !!s1 && s1.closed === 'false' && s1.help && s1.word === 'Saved Copies' && s1.quiet === '' && s1.high[0] === s1.high[1] && parseFloat(s1.line) === 0, J(s1));
 
   await fold();
   await setName('The draft I sent to Hesper'); await keys('Enter', 'Enter', 13);
@@ -92,10 +92,14 @@ try { await withHarness(async (app) => {
   const at = await rects();
   ok('S3: the copy stands beside her Page in the Back menu\'s place, and nothing covers her Page', !!at.copy && !!at.page && at.back && at.page.r <= at.copy.l + 1 && at.copy.w >= 320, J(at));
   const head = await ev("({ title: document.querySelector('[data-copy-title]')?.textContent, meta: document.querySelector('.wz-copy-meta')?.textContent, parts: [...document.querySelectorAll('[data-copy-part]')].map((b) => b.textContent), text: document.querySelector('[data-copy-text]')?.textContent })");
-  ok('S3: its head says its name, when and how many; its Sections are listed; it reads the words as they were', head.title === 'The draft I sent to Hesper' && /^Saved Today, .* words$/.test(head.meta) && J(head.parts) === J(['Low Water', 'The Harbor Bell']) && head.text.includes('thirty years'), J(head));
+  ok('S3: its head says its name, when and how many; its Sections are listed; it reads the words as they were', head.title === 'The draft I sent to Hesper' && /^Today, \d{1,2}:\d\d [ap]m · [\d,]+ words$/.test(head.meta) && J(head.parts) === J(['Low Water', 'The Harbor Bell']) && head.text.includes('thirty years'), J(head));
   const g = await grey();
   ok('S3: the words no longer in her Page are marked, and only those', g.includes('thirty years') && !g.includes(P2), J(g));
   await shot('machina-2560-copy');
+  const sizes = () => ev("(() => { const q = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e) : null; }; const meta = document.querySelector('.wz-copy-meta'), words = parseFloat(getComputedStyle(document.querySelector('.wz-copy')).getPropertyValue('--drawn-words')) || parseFloat(q('.wz-copy').fontSize); return { words: parseFloat(q('.wz-copy').fontSize), name: parseFloat(q('.wz-copy-name').fontSize), part: parseFloat(q('.wz-copy-parts button')?.fontSize ?? '0'), oneLine: meta.getBoundingClientRect().height <= parseFloat(getComputedStyle(meta).fontSize) * 1.6 }; })()");
+  const sz = await sizes();
+  ok('S15: its head is in the menus' + "'" + ' sizes: the name two over its second line, the Sections at the menus' + "'" + ' words, one line under the name', sz.name === sz.words + 2 && sz.part === sz.words && sz.words <= 16 && sz.oneLine, J(sz));
+  ok('S2: the fold says how many there are', (await ev("document.querySelector('[data-text-fold=copies] .reorg-foot-quiet')?.textContent")) === '2');
   const x = await ev("(() => { const g = document.querySelector('.wz-tutor-grip'), c = document.querySelector('[data-copy-close]'); if (!c) return null; const r = c.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { onTop: c.contains(top), grip: g ? getComputedStyle(g).visibility : 'none', lit: [...document.querySelectorAll('.wz-edge-right [aria-pressed=\"true\"], .wz-edge-right [aria-selected=\"true\"]')].length }; })()");
   ok('S3: its Close is the one × there, and no Back menu icon is lit', !!x && x.onTop && x.grip !== 'visible' && x.lit === 0, J(x));
 
@@ -150,13 +154,13 @@ try { await withHarness(async (app) => {
   await click('[data-copies-undo]');
   ok('S7: delete says "Copy deleted." and Undo brings it back', said.startsWith('Copy deleted.') && fewer === n - 1 && (await ev("document.querySelectorAll('[data-copy-row]').length")) === n, J({ n, fewer, said }));
 
-  await click('[data-copies-fold]');
+  await click('[data-text-fold="copies"]');
   await keys('k', 'KeyK', 75, 2);
   await until("!!document.querySelector('[data-find-q]')");
   await app.cdp('Input.insertText', { text: 'snapshot' }); await sleep(400);
   await keys('Enter', 'Enter', 13);
   await sleep(1200);
-  const found = await ev("({ open: document.querySelector('[data-copies-fold]')?.getAttribute('aria-expanded'), caret: document.activeElement?.hasAttribute('data-copy-name') || false })");
+  const found = await ev("({ open: document.querySelector('[data-text-fold=\"copies\"]')?.getAttribute('aria-expanded'), caret: document.activeElement?.hasAttribute('data-copy-name') || false })");
   ok('S8: Find or Do ("snapshot") opens the fold with the caret in the name\'s field', found.open === 'true' && found.caret, J(found));
 
   // S9: a word that is only in a copy
@@ -253,6 +257,32 @@ try { await withHarness(async (app) => {
   const wholeText = await stored();
   ok('S14: a table, a footnote and a figure come back exactly, letter for letter', cutText !== null && cutText !== FIGS && wholeText === FIGS, J({ cut: cutText && cutText.length, whole: wholeText, want: FIGS }));
   await click('[data-copy-close]'); await sleep(700);
+
+  // S16, S17: Fable's three sizes (Dec 26). At 1920 her Page gives way and the copy has its room, inside the menus' margin; a press on a Back icon leaves the copy for that menu
+  const three = async (look, tone, w, h, name) => {
+    await ev(`localStorage.setItem('wrizo-theme', ${J(look)}); window.wrizoTheme.set(${J(look)}); window.wrizoThemePrefs.set({ page: ${J(tone)} }); true`);
+    await sleep(500);
+    await open('low', w, h);
+    await openNamed(); await sleep(1200);
+    const r = await rects();
+    const edge = await ev("(() => { const g = document.querySelector('.wz-tutor-grip'); return { right: Math.round(document.documentElement.clientWidth - document.querySelector('.wz-copy').getBoundingClientRect().right), grip: g ? getComputedStyle(g).visibility : 'none', lit: document.querySelectorAll('.wz-edge-right [aria-pressed=\\'true\\'], .wz-edge-right [aria-selected=\\'true\\']').length }; })()");
+    await shot(name);
+    ok(`${name}: the copy stands, one × on it, no icon lit, her Page uncovered`, !!r.copy && r.page.r <= r.copy.l + 1 && edge.grip !== 'visible' && edge.lit === 0, J({ r, edge }));
+    return { r, edge };
+  };
+  await ev("window.wrizoPatchEntry('low', { text: " + J(ONE.replace(P3 + '\n\n', '')) + " }); true");
+  const wide = await three('plateau', 'light', 1920, 970, 'plateau-1920x970');
+  ok('S16: at 1920 the copy has about 560, and keeps a margin at the window' + "'" + 's edge', wide.r.copy.w >= 540 && wide.edge.right >= 24 && !wide.r.front, J(wide));
+  const pressed = await ev("(() => { const b = document.querySelector('.wz-edge-right button'); if (!b) return false; b.click(); return true; })()");
+  await sleep(900);
+  const after = await rects();
+  ok('S17: a press on a Back icon leaves the copy and opens that menu', pressed && !after.copy && after.back, J({ pressed, after }));
+  await three('machina', 'light', 1366, 625, 'machina-1366x625');
+  await click('[data-copy-close]'); await sleep(700);
+  await three('nomad', 'dark', 2560, 1250, 'nomad-night-2560');
+  await click('[data-copy-close]'); await sleep(700);
+  await ev("localStorage.setItem('wrizo-theme', 'machina'); window.wrizoTheme.set('machina'); window.wrizoThemePrefs.set({ page: 'light' }); true");
+  await sleep(500);
 
   // frames: each look, by day and by night, 2560 x 1250 with the copy open; Arbor at 1366
   const stand = async (w, h) => {

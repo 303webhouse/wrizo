@@ -82,7 +82,7 @@ import { menuWidthFor } from '../store/sizeAt';
 import { getLinkDock, setLinkDock, useLinkDock } from '../store/linkDock';
 import { LinkDockReader } from './LinkDockReader';   // its own line: one-drawer.mjs O6 reads the line above verbatim
 import { CopyView } from '../reorg/copies/CopyView';
-import { closeCopy, COPY_FOLDS_FRONT_UNDER, copyWidthFor, useCopyBeside } from '../store/copyBeside';
+import { closeCopy, COPY_FOLDS_FRONT_UNDER, COPY_MARGIN, copyWidthFor, useCopyBeside } from '../store/copyBeside';
 import { TUTOR_STAGE_EVENT } from '../store/tutorStage';
 import { pendingAssetsFocus, subscribeAssetsFocus, takeAssetsFocus } from '../reorg/backMenu/assetsFocus';
 import { takeStoryOpen } from '../reorg/story/storyStore';
@@ -594,7 +594,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       const tab = pageKind === 'board' ? (edgeHere(document.documentElement.getAttribute('data-theme')) ? 0 : TUTOR_TAB_PX) : menuLane(document.documentElement.getAttribute('data-theme'));   // the Edge's icons stand between the Page and the menu (store/pageEdge.ts)
       // under 1100 with no room beside the page (DeskFrame's data-over) the menu lies over it at its open width, never squeezed
       if (!stage.getAttribute('data-over')?.includes('r') && (beside || geoMargin >= DRAWER_MIN)) {
-        const drawerW = beside ? Math.max(geoMargin, tab + DRAWER_MIN) : Math.min(geoMargin, tab + openW);
+        const drawerW = beside ? Math.max(geoMargin, tab + DRAWER_MIN) : Math.min(geoMargin - (copyHere && wideMenus ? COPY_MARGIN : 0), tab + openW);
         setPanelWidthPx(beside ? Math.floor(drawerW - tab) : Math.round(drawerW - tab));   // beside the page, never a rounded pixel onto it
         setPanelOffsetPx(wideMenus ? Math.round(stageMargin - drawerW) : Math.max(0, Math.round(geoMargin - drawerW)));   // S2a: past the stage's edge the panel runs out of its container by a negative margin
       } else {

@@ -17,7 +17,9 @@ export function brought(): void { if (at?.bring) { at = { ...at, bring: undefine
 export function closeCopy(): void { if (at) { at = null; say(); } }
 export const useCopyBeside = (): CopyBeside | null => useSyncExternalStore(subscribe, copyBeside);
 
-/** How wide it asks to be: her Page's own size beside it on a wide screen, the Back menu's on a laptop, a little more where there is room. */
-export const copyWidthFor = (winW: number): number => (winW > 1600 ? 640 : Math.max(320, Math.min(480, Math.round(winW * 0.34))));
-/** Under this the Front menu folds away while a copy stands (the brief, section 3). */
-export const COPY_FOLDS_FRONT_UNDER = 1700;
+/** Under this the Front menu folds away while a copy stands, and above 1600 her Page gives way for it (Fable, Dec 26: at 1920 it had 413 of its 640). */
+export const COPY_FOLDS_FRONT_UNDER = 2200;
+/** How wide it asks to be: the room beside her Page on a wide screen, about 560 where the Page has to give it, the Back menu's on a laptop. */
+export const copyWidthFor = (winW: number): number => (winW >= COPY_FOLDS_FRONT_UNDER ? 640 : winW > 1600 ? 560 : Math.max(320, Math.min(480, Math.round(winW * 0.34))));
+/** The menus' own margin at the window's right, where the copy would otherwise run to the edge (above 1600). */
+export const COPY_MARGIN = 32;

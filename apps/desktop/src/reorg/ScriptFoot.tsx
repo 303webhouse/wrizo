@@ -4,12 +4,14 @@ import { TagsArea } from '../components/DrawerActions';
 import type { PageActions } from '../store/pageActions';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { FootFold } from './TextFolds';
+import { SavedCopies } from './copies/SavedCopies';
 
-export function ScriptFoot({ actions }: { actions: Pick<PageActions, 'tags'> }) {
+export function ScriptFoot({ actions, entryId }: { actions: Pick<PageActions, 'tags'>; /** the script's own Page: its saved copies stand here too */ entryId?: string }) {
   const { t } = useDeskLexicon();
   const n = actions.tags.list.length;
   return (
     <div className="reorg-tm-foot" data-script-foot="">
+      {entryId && <SavedCopies key={`copies-${entryId}`} entryId={entryId} foot />}
       <FootFold k="tags" label={t('actionTags')} quiet={n ? String(n) : undefined}><TagsArea actions={actions} /></FootFold>
     </div>
   );
