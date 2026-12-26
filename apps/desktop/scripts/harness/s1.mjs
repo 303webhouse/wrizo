@@ -315,8 +315,14 @@ await withHarness(async (app) => {
   await sleep(80);
   const lastCopy = await app.evalJs('window.__wzLastCopy');
   ok('DoD7: "Copy script text" emits a non-empty derived serialization', typeof lastCopy === 'string' && lastCopy.includes('INT. KITCHEN - DAY') && lastCopy.includes("BOB (CONT'D)"), lastCopy);
-  const ownAllowed = await app.evalJs('__pasteText(window.__wzLastCopy)');
-  ok('DoD7: a paste matching the own-ink shadow is allowed (preventDefault NOT called)', ownAllowed === false, ownAllowed);
+  // SUCCESSOR (Dec 26, Fable's script-passage patch: lines pasted into the open line come in as lines, so the app takes that paste itself). As it stood, verbatim:
+  //> const ownAllowed = await app.evalJs('__pasteText(window.__wzLastCopy)');
+  //> ok('DoD7: a paste matching the own-ink shadow is allowed (preventDefault NOT called)', ownAllowed === false, ownAllowed);
+  const linesBefore = await app.evalJs("document.querySelectorAll('.script-el').length");
+  const ownTaken = await app.evalJs('__pasteText(window.__wzLastCopy)');
+  await sleep(500);
+  const linesAfter = await app.evalJs("document.querySelectorAll('.script-el').length");
+  ok('DoD7 [successor]: a paste matching the own-ink shadow is taken in, its lines arriving as lines', ownTaken === true && linesAfter > linesBefore, { ownTaken, linesBefore, linesAfter });
 
   // -- DoD 8: the pen points, never types, never inks. ------------------------
   const penGuard = await app.evalJs(`

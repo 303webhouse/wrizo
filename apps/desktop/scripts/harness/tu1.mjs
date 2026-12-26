@@ -335,7 +335,9 @@ await withHarness(async (app) => {
   ok('S6 [word-diet successor, apostrophe fix]: pressed, it reveals the TRUST wording, every promise carried',
     // PARKED (Nick's yes to Facts; Fable, Dec 23, 8:53 am: the list is "The Book's Facts"). The old line, verbatim:
     // typeof noteShown === 'string' && noteShown.includes('Nothing leaves your desk unasked') && noteShown.includes("these Pages' recent changes") && noteShown.includes('your Bible'),
-    typeof noteShown === 'string' && noteShown.includes('Nothing leaves your desk unasked') && noteShown.includes("these Pages' recent changes") && noteShown.includes('your Facts') && !noteShown.includes('Bible'),
+    // SUCCESSOR (Fable, Dec 25, to TUTOR-B: "Nothing goes to the AI unless you press for it, and the button says what goes"). As it stood, verbatim:
+    //> typeof noteShown === 'string' && noteShown.includes('Nothing leaves your desk unasked') && noteShown.includes("these Pages' recent changes") && noteShown.includes('your Facts') && !noteShown.includes('Bible'),
+    typeof noteShown === 'string' && noteShown.includes('Nothing goes to the AI unless you press for it') && noteShown.includes("these Pages' recent changes") && noteShown.includes('your Facts') && noteShown.includes('your notes on file') && !noteShown.includes('Bible'),
     String(noteShown));
 
   // ==========================================================================
