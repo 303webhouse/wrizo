@@ -34,7 +34,7 @@ try {
     const steps = [await press('[data-category="reorg-docs"]'), await press('.wz-one-new', 1200), await press('[data-new-more="poem"]', 700), await press('[data-new-list="poem"] [data-new-preset="poetry-collection"]', 2200)];
     steps.push(await section('Poem 1')); await write(['At low water the road comes up', 'white as a held breath.']); const f1 = await foot();
     steps.push(await section('Poem 2')); await write(['It keeps the hour and the hand', 'that would not let it swing.']); const f2 = await foot();
-    ok('E1 the foot says Poem 1 on page 3 and Poem 2 on page 4, of 6 (the three with no words and no title of hers go nowhere)', steps.every(Boolean) && J(f1) === '[3,6]' && J(f2) === '[4,6]', { steps, f1, f2 });
+    ok('E1 the foot says Poem 1 on page 3 of 5, and Poem 2, when it is written, on page 4 of 6 (those with no words and no title of hers go nowhere)', steps.every(Boolean) && J(f1) === '[3,5]' && J(f2) === '[4,6]', { steps, f1, f2 });
     // SUPERSEDED (Fable, Dec 26, 10:28 am: Sections with nothing in them stay home until she ticks them; E2 to E4 read the whole Doc, so every Section is ticked first). The old line verbatim:
     //> const pub = await press('.desk-mode-tab[data-mode-key="publish"]', 3500), c1 = await contents();
     const pub = await press('.desk-mode-tab[data-mode-key="publish"]', 3500) && await press('[data-pub-all]', 2000), c1 = await contents();

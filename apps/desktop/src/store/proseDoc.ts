@@ -298,7 +298,7 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
     const key = JSON.stringify(block);
     const prev = blocks[blocks.length - 1];
     const alone = (b: Block) => !b.heading && !b.bullet && !b.num;
-    if (line_) (!gap && prev && prev.key === key ? prev.block : block).steps!.push(tabs);
+    if (line_) (!gap && prev && prev.key === key ? prev.block : block).steps!.push(Math.min(tabs, 9));   // (nine at the most, as her Page draws them)
     if (!gap && prev && prev.key === key && alone(block)) { prev.rests.push(rest); prev.nums.push(nums?.[at] ?? null); }
     else blocks.push({ key, block, rests: [rest], nums: [nums?.[at] ?? null], apart: gap });
     gap = false;
