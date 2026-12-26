@@ -127,6 +127,7 @@ for (const theme of THEMES) {
       await press('[data-page-put-back]', 1400);
       const s6b = await js('location.hash');
       const paired = await js("window.wrizoPairing.pairedPageId('st-plan')");
+      console.log('PROBE S6 ' + tag + ' ' + JSON.stringify(s6.line));
       ok(`S6 ${tag} a Page's own Board trashed from inside it: she is at its Page, the line, and Put It Back takes her to the Board`, picked6 && s6.at === '#/page/st-own' && /^“The owned page\.? — plan” is in the Trash\.$/.test(s6.line || '') && s6b === '#/page/st-plan' && !(await trashed('st-plan')) && paired === 'st-own', { picked6, s6, s6b, paired });
 
       await onBoard('st-board');
