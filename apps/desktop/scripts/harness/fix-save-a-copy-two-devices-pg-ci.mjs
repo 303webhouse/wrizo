@@ -52,10 +52,13 @@ const email = `copy-${Date.now()}@example.test`;
 if (!(await fetch(`${ORIGIN}/auth/register`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: J({ email, password: PASS, name: 'two', code: INVITE, adult: true }) })).ok) die('register');
 // how many rows of the account hold a word, in any table her words live in
 const holds = async (word) => (await db.query("select (select count(*) from drafts where strpos(text, $1) > 0)::int + (select count(*) from journal_entries where strpos(coalesce(text,''), $1) > 0)::int as n", [word])).rows[0].n;
-const until = async (test, ms = 45000) => { for (let t = 0; t < ms; t += 300) { if (await test()) return true; await sleep(300); } return !!(await test()); };
+const born = Date.now();
+const clock = () => `${Math.round((Date.now() - born) / 1000)}s`;
+const until = async (test, ms = 45000) => { const at = Date.now(); let got = false; for (let t = 0; t < ms && !got; t += 300) { got = !!(await test()); if (!got) await sleep(300); } if (!got) got = !!(await test()); say(`    waited ${Math.round((Date.now() - at) / 100) / 10}s, ${got ? 'got' : 'NOT got'} (at ${clock()})`); return got; };
 const seen = { a: false, b: false };
 // one visit of a device: its own kept profile, signed in; `body`; then time for the small store to reach the disk before the browser is closed
 async function visit(device, label, body) {
+  say(`  visit ${label} on ${device} at ${clock()}`);
   try {
     await withHarness(async (app) => {
       const js = (e) => app.evalJs(e);
@@ -71,6 +74,7 @@ async function visit(device, label, body) {
       await app.cdp('Network.enable');
       const before = checks.filter((c) => !c).length;
       await body(app, js);
+      say(`    body done at ${clock()}; holds ${await js('(async () => { const db = await new Promise((r) => { const o = indexedDB.open("wrizo-store-v1"); o.onsuccess = () => r(o.result); }); const d = await new Promise((r) => { const q = db.transaction("drafts").objectStore("drafts").getAll(); q.onsuccess = () => r(q.result); }); db.close(); return JSON.stringify(d.map((x) => [x.id.slice(5, 13), x.text.length])) + " dirty " + localStorage.getItem("writer-studio-dirty-v1"); })()')}; server ${JSON.stringify((await db.query('select left(id, 13) as id, length(text) as n from drafts')).rows.map((r) => [r.id.slice(5), r.n]))}; syncs ${said.filter((x) => x.startsWith('sync')).length}`);
       if (checks.filter((c) => !c).length > before) say(`  ${label} on ${device}: cursor ${await js('localStorage.getItem("writer-studio-last-sync")')}; dirty ${await js('localStorage.getItem("writer-studio-dirty-v1")')}; owner ${await js('!!localStorage.getItem("wz.owner")')}; signed out ${await js('localStorage.getItem("wrizo-signed-out-here")')}; online ${await js('navigator.onLine')}; ${JSON.stringify(said.slice(-14))}`);
       await sleep(9000);
     }, { targetUrl: ORIGIN, profile: device, keepProfile: seen[device], leaveProfile: true });
