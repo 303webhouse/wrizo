@@ -68,7 +68,9 @@ await withHarness(async (app) => {
     o.keep = await ev("wk.read(document.querySelector('[data-terrain-keep]'))");
   }
   // the window made narrow with the room open (a window that narrow has no World door): one place at a time, the three names in one line with all the rest
-  await app.emulateDpr(1, 1366, 768); await go('nk-page', '.forward-only-editor', 'dark'); await world(); await looked(); await app.emulateDpr(1, 1000, 768); await soft("document.querySelector('.wz-world')?.getAttribute('data-tier') === 'narrow'", 6000); await sleep(900); const narrow = await ev("wk.head(document.querySelector('.wz-world'))");
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> await app.emulateDpr(1, 1366, 768); await go('nk-page', '.forward-only-editor', 'dark'); await world(); await looked(); await app.emulateDpr(1, 1000, 768); await soft("document.querySelector('.wz-world')?.getAttribute('data-tier') === 'narrow'", 6000); await sleep(900); const narrow = await ev("wk.head(document.querySelector('.wz-world'))");
+  await app.emulateDpr(1, 1366, 768); await go('nk-page', '.forward-only-editor', 'dark'); await world(); await looked(); await app.emulateDpr(1, 600, 768); await soft("document.querySelector('.wz-world')?.getAttribute('data-tier') === 'narrow'", 6000); await sleep(900); const narrow = await ev("wk.head(document.querySelector('.wz-world'))");
   // and beside her Page, by the way her World check opens it
   await app.emulateDpr(1, 1366, 768); await go('nk-page', '.forward-only-editor', 'dark'); await world(); await press('[data-world-split="all"]', 2600); await looked(); await sleep(900); const beside = await ev("(() => { const w = document.querySelector('.wz-split-world'); return w ? wk.head(w) : null; })()");
 

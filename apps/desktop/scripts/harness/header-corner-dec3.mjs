@@ -53,7 +53,9 @@ const SCROLL = (to) => `(() => { const all = [document.scrollingElement, ...docu
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: ACCOUNT });
-  await app.emulateDpr(1, 900, 700);
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> await app.emulateDpr(1, 900, 700);
+  await app.emulateDpr(1, 600, 700);
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); null");
   await app.reload();
@@ -89,7 +91,9 @@ await withHarness(async (app) => {
       await sleep(1500);
       const wide = await ev(PROBE);
       ok(`H5 [${name}]: at 1366 the bar is still drawn flush at the window's top`, !!wide.bar && Math.abs(wide.bar[1]) <= 1, { bar: wide.bar });
-      await app.emulateDpr(1, 900, 700);
+      // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+      //> await app.emulateDpr(1, 900, 700);
+      await app.emulateDpr(1, 600, 700);
       await ev("location.hash = '#/drawers'; null");
       await sleep(1500);
       const away = await ev("(() => { const c = document.querySelector('[data-corner-inline]'); return { at: location.hash, worn: document.documentElement.getAttribute('data-theme'), bar: !!document.querySelector('.chrome-top.sprint-nav'), position: c ? getComputedStyle(c).position : null }; })()");

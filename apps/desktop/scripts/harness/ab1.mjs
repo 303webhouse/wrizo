@@ -413,7 +413,9 @@ await withHarness(async (app) => {
   await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1')");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk before mobile fixture' });
-  await app.emulateDpr(1, 900, 700); // below DESKFRAME_MIN_WIDTH
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> await app.emulateDpr(1, 900, 700); // below DESKFRAME_MIN_WIDTH
+  await app.emulateDpr(1, 600, 700); // below DESKFRAME_MIN_WIDTH (640)
   await app.goto('/project/new');
   await app.waitFor("!!document.querySelector('[data-kind=\"book\"]')", { label: 'CreateProject picker (book), mobile' });
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
@@ -421,9 +423,15 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, mobile' });
   await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(200);
-  ok('below 1100px: DeskFrame does NOT mount (non-goal — mobile keeps current behavior)', await app.evalJs("!document.querySelector('.desk-frame')"));
-  ok('below 1100px: the legacy 3-tab ModeSwitcher renders instead of the 5-string strip', await app.evalJs("!!document.querySelector('.mode-tabs') && !document.querySelector('.desk-mode-strip')"));
-  ok('below 1100px: GlobalHeader renders its three controls inline, not collapsed', await app.evalJs("!document.querySelector('.gh-corner-glyph')"));
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> ok('below 1100px: DeskFrame does NOT mount (non-goal — mobile keeps current behavior)', await app.evalJs("!document.querySelector('.desk-frame')"));
+  ok('below 640px [one app successor]: DeskFrame does NOT mount (non-goal — mobile keeps current behavior)', await app.evalJs("!document.querySelector('.desk-frame')"));
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> ok('below 1100px: the legacy 3-tab ModeSwitcher renders instead of the 5-string strip', await app.evalJs("!!document.querySelector('.mode-tabs') && !document.querySelector('.desk-mode-strip')"));
+  ok('below 640px [one app successor]: the legacy 3-tab ModeSwitcher renders instead of the 5-string strip', await app.evalJs("!!document.querySelector('.mode-tabs') && !document.querySelector('.desk-mode-strip')"));
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> ok('below 1100px: GlobalHeader renders its three controls inline, not collapsed', await app.evalJs("!document.querySelector('.gh-corner-glyph')"));
+  ok('below 640px [one app successor]: GlobalHeader renders its three controls inline, not collapsed', await app.evalJs("!document.querySelector('.gh-corner-glyph')"));
 
   return checks;
 });
