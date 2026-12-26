@@ -61,8 +61,6 @@ export function applyAutoContd(elements: ScriptEl[], activeIndex: number, text: 
   let sawAction = false;
   for (let i = activeIndex - 1; i >= 0; i--) {
     const other = elements[i];
-    // A NEW SCENE BEGINS AGAIN (NOMAD, Dec 26; forty pages typed): whoever spoke last in one scene and first in the next was written (CONT'D) there, on 37 of 38 scenes. It says a speech goes on past an action, and no speech goes on past a heading
-    if (other.t === 'scene') return text;
     if (other.t === 'character') {
       const priorName = other.text.split('(')[0].trim().toUpperCase();
       return sawAction && priorName === currentName ? `${text} (CONT'D)` : text;
