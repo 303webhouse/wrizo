@@ -190,6 +190,8 @@ export interface PageBreakState {
   page: number;
   /** True when this section has a section above it and opens a page of its own: its first line then opens with a pair (spec §2). */
   sectionHead: boolean;
+  /** On a Contents that fills itself: the page each Section of the Doc starts on, for the list she sees in Draft (components/BuiltList.tsx). */
+  starts?: Readonly<Record<string, number>>;
   /** Bumped whenever the breaks themselves change (the marks redraw on it; a caret move alone does not bump it). */
   version: number;
 }
@@ -203,7 +205,7 @@ export function setPageBreaks(next: Omit<PageBreakState, 'version'> & { version?
   const sameBreaks = next.id === state.id && next.breaks.length === state.breaks.length && next.breaks.every((b, k) => b === state.breaks[k])
     && next.sectionHead === state.sectionHead;
   const version = sameBreaks ? state.version : state.version + 1;
-  if (sameBreaks && next.before === state.before && next.total === state.total && next.page === state.page) return;
+  if (sameBreaks && next.before === state.before && next.total === state.total && next.page === state.page && JSON.stringify(next.starts) === JSON.stringify(state.starts)) return;
   state = { ...next, version };
   listeners.forEach((l) => l());
 }
