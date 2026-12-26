@@ -47,7 +47,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const LAPTOP_W = 1280;
 const WIDE_W = 2200;
-const LEGACY_W = 1099; // one px below DESKFRAME_MIN_WIDTH (1100) — the floor
+// SUCCESSOR (VISUAL-B, Dec 26; MOBILE-B one-app-640: the desk stands from 640 now, so the legacy branch is below it), verbatim:
+//> const LEGACY_W = 1099; // one px below DESKFRAME_MIN_WIDTH (1100) — the floor
+const LEGACY_W = 639; // one px below DESKFRAME_MIN_WIDTH (1100) — the floor
 
 const freshDesk = async (app, width = 1400, height = 900) => {
   await app.goto('/');

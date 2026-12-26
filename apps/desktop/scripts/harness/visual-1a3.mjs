@@ -237,9 +237,13 @@ await withHarness(async (app) => {
   const made = await run(app, "document.querySelector('.board-popup-done')?.click(); await window.__vi.sleep(3000); const id = location.hash.replace('#/page/', ''); window.__late = window.__vi3.entry(id); return { id, born: !!window.__late };");
   const onScreen = () => run(app, "return { app: document.getElementById('root').childElementCount, board: !!document.querySelector('.board-canvas') };");
   const later = (n) => `new Date(Date.parse(window.__late.updatedAt) + ${n}000).toISOString()`;
-  await run(app, `window.wrizoApplyRemoteBoard({ ...window.__late, text: '', boxes: [], deletedAt: ${later(1)}, purgedAt: ${later(1)}, updatedAt: ${later(1)} }); await window.__vi.sleep(1800);`);
+  // SUCCESSOR (VISUAL-B, Dec 26; NOMAD, L123: deleted for good elsewhere now takes her Home, born this visit or not; sent to the Trash elsewhere still leaves the Board mounted without its row, which is what L1 and L2 read), verbatim:
+  //> await run(app, `window.wrizoApplyRemoteBoard({ ...window.__late, text: '', boxes: [], deletedAt: ${later(1)}, purgedAt: ${later(1)}, updatedAt: ${later(1)} }); await window.__vi.sleep(1800);`);
+  await run(app, `window.wrizoApplyRemoteBoard({ ...window.__late, text: '', boxes: [], deletedAt: ${later(1)}, updatedAt: ${later(1)} }); await window.__vi.sleep(1800);`);
   const away = await onScreen();
-  ok('L1: a Board deleted for good elsewhere while it is on screen draws nothing, and the app stays up', made.born && away.app > 0 && !away.board, { made, away });
+  // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
+  //> ok('L1: a Board deleted for good elsewhere while it is on screen draws nothing, and the app stays up', made.born && away.app > 0 && !away.board, { made, away });
+  ok('L1 [successor]: a Board sent to the Trash elsewhere while it is on screen draws nothing, and the app stays up', made.born && away.app > 0 && !away.board, { made, away });
   await run(app, `window.wrizoApplyRemoteBoard({ ...window.__late, updatedAt: ${later(2)} }); await window.__vi.sleep(1800);`);
   const entryBack = await onScreen();
   ok('L2: when the entry arrives after that paint, the Board draws', entryBack.app > 0 && entryBack.board, entryBack);
