@@ -40,7 +40,7 @@ await withHarness(async (app) => {
     ok('F2 MLA pressed: the guide is MLA, its heading block stands to be filled, and the Section is Heading Block', mg === 'mla' && m.layout === 'mla' && m.fields.join() === 'name,instructor,course,date,title' && me?.name === 'Heading Block', { m, mg, me });
     await ev("document.querySelector('.wz-template-sheet [data-field=\"name\"]')?.focus()");
     for (const c of 'Ana Aldous') await app.typeKeys(c);
-    await sleep(900); await ev('window.wrizoFlushNow(); null'); await sleep(300);
+    for (let i = 0; i < 20 && !/Ana Aldous/.test((await entry('fp-a'))?.text ?? ''); i++) { await sleep(500); await ev('window.wrizoFlushNow(); null'); }   // her words are on the record first
     const before = await entry('fp-a');
     await ev("window.wrizoDocSettings.set('fp-a', { styleGuide: 'apa' })"); await sleep(1500); await ev('window.wrizoFlushNow(); null');
     const after = await entry('fp-a');
