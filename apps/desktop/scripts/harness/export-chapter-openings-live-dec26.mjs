@@ -12,6 +12,7 @@
 //   O10 Names: None: the row leaves and the file opens plain; put back, it stands as picked
 //   O11 closed, to the Desk and back, no reload: Drop Cap is kept with the document; "As My Pages Have It" gives Plain
 //   O12 This Project: the same row, and Drop Cap goes into its Word file
+//   O13 a first paragraph of two lines (Fable, Dec 26, 5:05 am): the PDF picture drops its letter two lines deep, both set in; the Web Page the same by style
 // Run: node scripts/harness/export-chapter-openings-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +27,8 @@ const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(pro
 // (long enough that each first paragraph runs well past the three lines its letter stands beside)
 const LONG = (c) => (c === 2 ? '“A light,” she said on day 2, and pointed past the breakwater to where the old lamp had burned every night for forty years and was burning still, though nobody had climbed its stairs since the winter the keeper went away. The others looked where she pointed and said nothing, because there was nothing to say that would not be argued with, and the water went on slapping at the stones below them as it always had.'
   : `The ferry was late again on day ${c}, and nobody on the quay would say why the tide had turned so early that week. The boats sat low in the harbour while the gulls walked the wet stones and waited for word from the water. Nobody had seen the keeper since the storm, and the lamp on the point had not been lit in all that time, though the oil was there and the glass was clean and the stairs were as sound as ever.`);
+// (two lines at the file's measure, with or without a letter beside them)
+const TWO = 'The lamp was out when we came down to the quay, and no one there would say who had last been up the stair to trim it, or why the door stood open.';
 const TEXT = (c) => [LONG(c), `Then day ${c} went on as the others had, slowly and without much to say for itself.`].join('\n\n');
 
 try {
@@ -42,6 +45,7 @@ try {
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The Keeper'), p = W.wrizoCreateBinder('The Long Watch', 'essay', d.id, 'academic'), q = W.wrizoCreateBinder('Mornings', 'essay', d.id, 'academic');
       ${J([1, 2, 3].map((c) => [`c${c}`, `Chapter ${c}`, TEXT(c)]))}.forEach(([id, name, text], i) => { W.wrizoCreateJournalPage({ id, text, createdAt: '2026-12-26T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: p.id, orderIndex: i, pageType: 'manuscript' }); const e = W.wrizoPatchEntry(id, {}); W.wrizoPatchEntry(id, { pageSettings: { ...(e.pageSettings || {}), name } }); });
       W.wrizoCreateJournalPage({ id: 'nb', text: 'The harbor keeps its own hours.', createdAt: '2026-12-26T00:00:09.000Z', origin: 'project', source: 'page', projectId: q.id, pageType: 'manuscript' });
+      { const e = W.wrizoCreateDrawer('Elsewhere'), s = W.wrizoCreateBinder('Short Nights', 'essay', e.id, 'academic'); W.wrizoCreateJournalPage({ id: 'sn', text: ${J(TWO)}, createdAt: '2026-12-26T00:00:08.000Z', origin: 'project', source: 'page', projectId: s.id, orderIndex: 0, pageType: 'manuscript' }); W.wrizoPatchEntry('sn', { pageSettings: { name: 'The Lamp' } }); }
       return W.wrizoFlushNow(); })()`);
     await ev("window.wrizoTheme.set('machina'); window.machina2Clock?.('23:00'); null");
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'a new document', timeout: 30000 });
@@ -167,8 +171,22 @@ try {
     const projectFile = await made('wordprocessingml', FRAMED);
     ok('O12 This Project: the same row, and Drop Cap goes into its Word file', i.label === 'Chapter Openings' && J(projectFile?.caps.map((x) => x[0])) === J(['T', '“A', 'T']), { i, projectFile });
 
+    await close();
+    await visit('sn');
+    await open(); await sleep(1500);
+    await moreOpen();
+    await pick('drop'); await toPage(1);
+    const all = await sheet(), two = all.find((r) => r.size > 20) ?? null;
+    const beside = two ? [...new Set(all.filter((r) => r.size <= 20 && r.t.trim() && r.x > two.x + 8 && r.y > two.y - 40).map((r) => Math.round(r.y)))].sort((a, b) => a - b) : [];
+    await frame('openings-two-lines-pdf-2560');
+    await open('html'); await sleep(1500);
+    const short = await ev(`(() => { const p = document.querySelector('${W} [data-export-sheet="html"] p.wz-drop'); if (!p) return null; const cs = getComputedStyle(p, '::first-letter'); return { deep: p.getAttribute('data-deep'), letters: String(cs.initialLetter || cs.webkitInitialLetter || ''), float: cs.float }; })()`);
+    await frame('openings-two-lines-web-2560');
+    ok('O13 a first paragraph of two lines: the PDF picture drops its letter two lines deep, both set in; the Web Page the same by style', two?.t === 'T' && beside.length === 2 && Math.abs(beside[1] - two.y) < 1.5 && short?.deep === '2' && (short.letters.startsWith('2') || short.float === 'left'), { two, beside, short });
+
     // ---- the four looks, at both sizes: More open with Drop Cap, over the PDF way
     await close();
+    await visit('c1');
     for (const room of ['machina', 'arbor', 'flux', 'nomad']) {
       await ev(`window.wrizoTheme.set(${J(room === 'arbor' ? 'plateau' : room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);   // (Arbor's theme is 'plateau': 'arbor' set nothing)
       await open(); await sleep(900);
@@ -184,5 +202,5 @@ try {
     }
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
-console.log(`EXPORT-CHAPTER-OPENINGS-LIVE-DEC26 VERIFY: ${fails || count !== 12 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
-process.exitCode = fails || count !== 12 ? 1 : 0;
+console.log(`EXPORT-CHAPTER-OPENINGS-LIVE-DEC26 VERIFY: ${fails || count !== 13 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+process.exitCode = fails || count !== 13 ? 1 : 0;
