@@ -84,7 +84,7 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
     if (f.nameSize) out.nameSize = f.nameSize;
     if (f.caps) out.nameCaps = true;
     if (f.third) out.nameThird = true;
-    if (f.opening && f.names !== 'none' && opensAsProse(p)) out.opening = f.opening;   // (with no names printed the row is gone, and nothing opens unseen)
+    if (f.opening && !out.bare && opensAsProse(p)) out.opening = f.opening;   // (no name printed over it, none opens unseen: with none picked, the row is gone too)
     // in a Project it is each Page that begins on fresh paper or runs on; a book among them keeps its chapters' own
     if (f.fresh !== undefined && !p.endsPage && (!project || p.opens)) { delete out.ownPage; if (f.fresh && (project || p.level <= depth)) out.ownPage = true; }
     return out;
