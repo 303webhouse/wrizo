@@ -99,8 +99,9 @@ try { await withHarness(async (app) => {
   const did = await purge(S2);
   ok('G6: one Section deleted for good leaves the copies, every Section in them', did === true && (await copies('list', S1)).length === 2 && (await copies('sections', first)).length === 3, J({ did }));
   await ev(`for (const id of ${J([S1, S3])}) window.wrizoPatchEntry(id, { deletedAt: new Date().toISOString() }); true`);
-  await ev(`for (const id of ${J([S1, S3])}) window.wrizoPatchEntry(id, { deletedAt: undefined }); true`);
-  ok('G6: the Page in the Trash and back: its copies are there', (await copies('list', S1)).length === 2);
+  const inTrash = (await copies('list', S1)).length;
+  await ev(`for (const id of ${J([S1, S3])}) window.wrizoRestoreEntry(id); true`);
+  ok('G6: the Page in the Trash and back: its copies are there', (await copies('list', S1)).length === 2 && inTrash === 0, J({ inTrash, after: await copies('list', S1) }));
   ok('premise: the word is in a copy and nowhere else in her Pages', (await stored()).everything.includes('quixotry') && !(await ev(`(async () => JSON.stringify(window.wrizoCopies.sections(${J(second)}).map((s) => s.text)))()`)).includes('quixotry'));
   await purge(S1);
   await purge(S3);
