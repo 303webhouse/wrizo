@@ -46,11 +46,11 @@ export function bookDepth(sections: readonly (JournalEntry | undefined)[], type:
   return own.some((s, i) => s.level === 0 && PART.test(s.name) && own[i + 1]?.level === 1) ? 1 : 0;
 }
 export interface ContentsRow { id: string; name: string; level: number }
-export function contentsRows(id: string, sections: ReadonlyArray<ContentsRow & { bare?: boolean; map?: unknown; poem?: boolean; text?: string }>): ContentsRow[] {
+export function contentsRows(id: string, sections: ReadonlyArray<ContentsRow & { bare?: boolean; map?: unknown; poem?: boolean; text?: string; /** its name is its preset's, and stays out of print */ unsaid?: boolean }>): ContentsRow[] {
   const at = sections.findIndex((s) => s.id === id);
   // (a Map Section with no land to draw puts nothing in the file, so it is not listed)
   // (a book's front pages are never listed; About the Author is, though no name is printed over it: Fable, Dec 26)
-  return at < 0 ? [] : sections.slice(at + 1).map((s) => (s.poem && !s.name.trim() ? { ...s, name: poemLine(s.text ?? '') } : s)).flatMap((s) => { const page = bookPageOf(s.name); return s.name.trim() && page !== 'copyright' && page !== 'dedication' && page !== 'epigraph' && !(s.bare && !s.map && page !== 'about') ? [{ id: s.id, name: s.name.trim(), level: s.level }] : []; });
+  return at < 0 ? [] : sections.slice(at + 1).map((s) => (s.poem && (!s.name.trim() || (s.unsaid && s.bare)) ? { ...s, name: poemLine(s.text ?? ''), bare: false } : s)).flatMap((s) => { const page = bookPageOf(s.name); return s.name.trim() && page !== 'copyright' && page !== 'dedication' && page !== 'epigraph' && !(s.bare && !s.map && page !== 'about') ? [{ id: s.id, name: s.name.trim(), level: s.level }] : []; });
 }
 
 /** The sources her words cite. */

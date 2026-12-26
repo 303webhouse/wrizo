@@ -222,7 +222,7 @@ function setBlock(b: Block, g: Geo, bold = true, notch?: { lines: number; width:
   const hang = b.hang ? 36 : 0;   // a list of sources: later lines half an inch in
   let set_ = 0;   // lines set so far: her drop cap narrows the first three
   const slant = sized && (b.heading ?? 0) >= 4;   // (Word's fourth level and under are italic)
-  const lines = b.lines.flatMap((theirs, i) => { const hers = slant ? theirs.map((s) => ({ ...s, italic: true })) : theirs; const segs = hers.some((s) => s.caps) ? hers.map((s) => (s.caps ? { ...s, text: s.text.toUpperCase() } : s)) : hers; const wrapped = wrap(segs, bold && !!b.heading && !b.light, hang ? -hang : i ? 0 : dent, hang, room - hang, sized ? wordsOf(b) : b.size, notch && { ...notch, lines: notch.lines - set_ }); set_ += wrapped.length; const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
+  const lines = b.lines.flatMap((theirs, i) => { const hers = slant ? theirs.map((s) => ({ ...s, italic: true })) : theirs; const segs = hers.some((s) => s.caps) ? hers.map((s) => (s.caps ? { ...s, text: s.text.toUpperCase() } : s)) : hers; const over = b.steps ? (b.steps[i] ?? 0) * 36 + 36 : hang, wrapped = wrap(segs, bold && !!b.heading && !b.light, b.steps ? -36 : hang ? -hang : i ? 0 : dent, over, room - over, sized ? wordsOf(b) : b.size, notch && { ...notch, lines: notch.lines - set_ }); set_ += wrapped.length; const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
   if (b.toc) return contentsRow(b, g, room);
   if (b.justify) lines.forEach((l, i) => { lines[i] = spread(l, room); });
   const set: Set = { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num || b.close), ends: b.ends, ...(b.mark === 'Line' ? { cont: true as const } : {}), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
@@ -369,13 +369,15 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       if (widows && lead !== 'self') for (; sets[to]?.heading && sets[to + 1]; to += 1) more += sets[to]!.lines.length * geos[at]!.pitch * pitchOf(blocks[to]!, how.tall ?? 1, how.mono) + how.gap;
       const after = lead === 'self' ? undefined : sets[to];
       // (as Word's file: two lines of what follows go with it, all of it where it has no more than three)
-      const keep = after?.table ? keepOf(after.table, geo, widows) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : widows && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
+      const keep = after?.table ? keepOf(after.table, geo, widows) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : after && blocks[to]!.steps && s.lines.length * step + how.gap + more + after.lines.length * geos[at]!.pitch <= geo.top - geo.foot ? after.lines.length : widows && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
       const theirs = widows && after ? pitchOf(blocks[to]!, how.tall ?? 1, how.mono) : k, under = widows && after ? { ...geo, low: lowOf(theirs) } : geo;
       const held = after?.table || after?.face || after?.cap || (widows && after) ? Math.max(0, keep - 1) * (sized ? geos[at]!.pitch * theirs : geo.pitch) : 0;
       const next = () => (after ? y - s.lines.length * step - how.gap - more - held : y - (s.lines.length - 1) * step);
       const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.face?.words ?? after?.lines ?? []).slice(0, keep)];
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
-      while ((y < geo.top || page().notes.length) && next() < floor(under, count(bringing(soon, under)))) turn();
+      // (a stanza taller than a page cannot be kept whole: it runs on from where it stands, as the count has it)
+      const tall = !!blocks[i].steps && geo.top - (s.lines.length - 1) * step < geo.foot + (geo.low ?? 0);
+      while (!tall && (y < geo.top || page().notes.length) && next() < floor(under, count(bringing(soon, under)))) turn();
     }
     let began: { page: number; top: number } | null = null;   // where her paragraph's first line stands: her marks by it are laid from there
     const put = (line: Line, k: number) => {

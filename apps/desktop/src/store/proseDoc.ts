@@ -103,6 +103,10 @@ export interface Block {
   close?: true;
   /** a Section's last paragraph, set close as the rest are: what comes after it keeps its room */
   ends?: true;
+  /** a stanza of verse, one entry to each of its lines: how many half inches in it begins. A LINE THAT TURNS OVER goes on half an inch farther in than it began (Fable, Dec 26, 11:52 am), so the rest of it is never read as a line of hers */
+  steps?: number[];
+  /** one of those lines, as Word sets it: a paragraph of its own, hung */
+  turn?: number;
   /** a poem's white space under it: the blank lines she left past the one that ends a stanza */
   more?: number;
   /** a blank line above it (Chicago's list of sources, one-spaced: `single` below) */
@@ -288,9 +292,13 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
     }
     if (mine) tabs = 0;   // a numbered line's tabs are its LEVEL, drawn by the number's own indent
     const block: Block = { ...(level ? { heading: level } : {}), ...(quote ? { quote } : {}), ...(bullet && !level && !mine ? { bullet } : {}), ...(mine && !level ? { num: { label: mine.label, level: mine.level, kind: mine.kind, n: mine.n, run } } : {}), ...(align ? { align } : {}), ...(indent ? { block: indent } : {}), ...(tabs ? { tabs } : {}), lines: [] };
+    // a poem's own line, set to the left: its steps are its own, so a stepped stanza is one stanza
+    const line_ = !!how.poem && !level && !quote && !bullet && !mine && !align && !indent;
+    if (line_) { delete block.tabs; block.steps = []; }
     const key = JSON.stringify(block);
     const prev = blocks[blocks.length - 1];
     const alone = (b: Block) => !b.heading && !b.bullet && !b.num;
+    if (line_) (!gap && prev && prev.key === key ? prev.block : block).steps!.push(tabs);
     if (!gap && prev && prev.key === key && alone(block)) { prev.rests.push(rest); prev.nums.push(nums?.[at] ?? null); }
     else blocks.push({ key, block, rests: [rest], nums: [nums?.[at] ?? null], apart: gap });
     gap = false;
@@ -304,7 +312,7 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
     if (how.poem && !b.block.figure && !b.block.heading) {
       const next = blocks[i + 1], prev = blocks[i - 1], with_ = !!next && !next.apart && !next.block.figure;
       out.lead = with_ ? 'next' : 'self';
-      // A STEPPED LINE IS A LINE OF ITS STANZA (NOMAD, Dec 26: a poet's evening). A line set in, or to the middle, is a paragraph of its own in a file, and each stood a blank line from the next, so one stanza went out as five
+      // (a line she set to the middle is still a line of its stanza: no room between them. NOMAD, Dec 26, a poet's evening: each stood a blank line from the next, so one stanza went out as five)
       if (with_ && !next.block.heading) out.close = true;
       if (!b.apart && prev && !prev.block.figure && !prev.block.heading) out.mark = 'Line';
     }

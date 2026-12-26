@@ -66,15 +66,17 @@ export function markdownToHtml(text: string, how: { scenes?: boolean; /** a poem
     const inward = kind === 'li' ? tabs : 0;
     if (kind === 'li') tabs = 0;
     const style = [align ? `text-align:${align}` : '', block || inward ? `margin-left:${(block + inward) * 2}em` : '', tabs ? `text-indent:${tabs * 2}em` : '', marker ? `list-style-type:${marker}` : ''].filter(Boolean).join(';');
+    // a poem's own line, set to the left, turns over half an inch (three ems of 12 pt) farther in than it began
+    const hung = !!how.verse && kind === 'p' && !quote && !align && !block;
     const key = `${kind}|${quote ? 'q' : ''}|${style}|${kind === 'h' ? level : ''}`;
     const prev = blocks[blocks.length - 1];
     const html = inlineHtml(rest);
     // consecutive lines of one kind and one look are one paragraph (their lines joined by a break), one list, or one quote; a heading is always alone
-    if (!gap && prev && prev.key === key && kind === 'p') prev.html += `<br>\n${html}`;
+    if (!gap && prev && prev.key === key && kind === 'p' && !hung) prev.html += `<br>\n${html}`;
     else {
       const near = !!how.verse && !gap && kind === 'p' && prev?.kind === 'p' && !quote && !prev.quote, room = how.verse && gap && white > 1 && prev ? `margin-top:${1 + (white - 1) * 1.5}em` : '';
       if (near) prev!.style = [prev!.style, 'margin-bottom:0'].filter(Boolean).join(';');
-      blocks.push({ kind, key, quote, style: [style, near ? 'margin-top:0' : room].filter(Boolean).join(';'), level, html, marker, ...(kind === 'ol' && mine ? { label: mine.label, depth: mine.level } : {}) });
+      blocks.push({ kind, key, quote, style: [hung ? `margin-left:${tabs * 2 + 3}em;text-indent:-3em` : style, near ? 'margin-top:0' : room].filter(Boolean).join(';'), level, html, marker, ...(kind === 'ol' && mine ? { label: mine.label, depth: mine.level } : {}) });
     }
     gap = false; white = 0;
   }

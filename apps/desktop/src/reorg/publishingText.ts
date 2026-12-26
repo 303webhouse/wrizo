@@ -57,7 +57,7 @@ export interface PubPart {
   pictured?: boolean;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
   contents?: boolean;
-  /** a poem with no name: what a Contents lists it by, its first line (store/entryText.ts poemLine) */
+  /** a poem with no name, or with its preset's ("Poem 3") while that stays out of print: what a Contents lists it by, its first line (store/entryText.ts poemLine) */
   listed?: string;
   /** a list of sources (its template is the bibliography): each entry hangs, as on her Page */
   hang?: boolean;
@@ -158,7 +158,7 @@ function withLists(picked: PubPart[]): PubPart[] {
   return made.flatMap((p, i) => {
     if (!p.contents) return [p];
     // (a Map with no land to draw puts nothing in the file, so it is not listed)
-    const toc = made.slice(i + 1).map((x) => (x.name.trim() || !x.listed ? x : { ...x, name: x.listed })).filter((x) => x.name.trim() && !(x.bare && !x.html.trim()) && (!x.matter || x.matter === 'about')).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...((x.bare && x.matter !== 'about') || x.pictured ? { bare: true } : {}) }));
+    const toc = made.slice(i + 1).map((x) => (x.listed && (!x.name.trim() || (x.unsaid && x.bare)) ? { ...x, name: x.listed, bare: undefined } : x)).filter((x) => x.name.trim() && !(x.bare && !x.html.trim()) && (!x.matter || x.matter === 'about')).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...((x.bare && x.matter !== 'about') || x.pictured ? { bare: true } : {}) }));
     return toc.length ? [{ ...p, toc, ...contentsWords(toc) }] : [];
   });
 }
