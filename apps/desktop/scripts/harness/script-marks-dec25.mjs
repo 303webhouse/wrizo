@@ -26,7 +26,9 @@ await withHarness(async (app) => {
   const key = async (k, { code = k, vk = 0, mod = 0, text } = {}) => { await app.cdp('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, code, windowsVirtualKeyCode: vk, modifiers: mod, ...(text ? { text } : {}) }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk, modifiers: mod }); await sleep(250); };
   const ctrl = (l, shift = false) => key(l, { code: `Key${l.toUpperCase()}`, vk: l.toUpperCase().charCodeAt(0), mod: shift ? 10 : 2 });
   const kept = () => ev("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'sm'); return ((e && e.pageSettings && e.pageSettings.marks) || []).filter((m) => !m.gone).map((m) => ({ q: m.q, c: m.c, line: m.line, col: m.col, note: m.note })); })()");
-  const drawn = () => ev("(() => [1, 2, 3].map((n) => [...(CSS.highlights.get('wz-mk-' + n) || [])].map((r) => r.toString())))()");
+  // SUCCESSOR (Fable, Dec 26: on a light page the three go by names of their own). The former line, verbatim:
+  //> const drawn = () => ev("(() => [1, 2, 3].map((n) => [...(CSS.highlights.get('wz-mk-' + n) || [])].map((r) => r.toString())))()");
+  const drawn = () => ev("(() => [1, 2, 3].map((n) => [...(CSS.highlights.get('wz-mk-' + n) || CSS.highlights.get('wz-mk-' + n + '-day') || [])].map((r) => r.toString())))()");
   const lineIds = () => ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'sm'); return e.script.scenes.flatMap((s) => [s.heading, ...s.body]).map((l) => [l.id, l.text]); })()");
 
   // her lines as they stand on screen, and the line open to write in with its caret
@@ -116,7 +118,7 @@ await withHarness(async (app) => {
     await ev("window.__keys = []; window.__on ??= addEventListener('keydown', () => { const t = performance.now(); requestAnimationFrame(() => setTimeout(() => window.__keys.push(performance.now() - t), 0)); }, true) ?? 1; true");
     for (const c of 'abcdefghijklmnopqrstuvwxyzabcd') { await key(c, { code: `Key${c.toUpperCase()}`, vk: c.toUpperCase().charCodeAt(0), text: c }); }
     const t = await ev('window.__keys.slice().sort((a, b) => a - b)');
-    return { n: t.length, median: t[Math.floor(t.length / 2)], lit: await ev("[...(CSS.highlights.get('wz-mk-1') || [])].length") };
+    return { n: t.length, median: t[Math.floor(t.length / 2)], lit: await ev("[...(CSS.highlights.get('wz-mk-1') || CSS.highlights.get('wz-mk-1-day') || [])].length") };
   };
   const bare = await median('sb', false), marked = await median('sk', true);
   console.log('COST', JSON.stringify({ bare, marked }));

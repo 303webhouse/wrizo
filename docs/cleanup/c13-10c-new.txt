@@ -4641,3 +4641,5 @@ exportPagesOf=Pages {n}–{o} of {m}
 exportCover=Cover
 exportCoverChoose=Choose a Picture
 exportAuthor=Author
+# (Fable, Dec 26: her Export picks stay with the Page)
+formatKept=Kept for this Page's files. Your Pages stay as they are.

@@ -114,7 +114,8 @@ export interface PageSettings {
   own?: Record<string, string>;
   ownGone?: Record<string, string>;
   // THE EXPORT WINDOW'S MEMORY ON A LOOSE PAGE (Nick, Dec 21; reorg/exportMemory.ts; a made Doc keeps the same two in docSettings.export): her last way out and a file name she typed. Absent until she chooses. Never dress.
-  export?: { last?: string; name?: string; comments?: true };
+  // `picks` and `author`: what she picked for her files under Whole Document, and the author she typed (Nick, Dec 26, 2:41 am).
+  export?: { last?: string; name?: string; comments?: true; picks?: import('../reorg/docFormat').DocFormat; author?: string };
   // A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts, joined across devices by store/carryBuilds.ts): which Board it reads and her presses, never the words it shows. Nick's yes of Dec 23,
   // 4:08 pm. Absent on every other Page. A fact about THIS Section, never dress: store/pageDefaults.ts strips it from the per-user default.
   // TRACK CHANGES (TRUST, Dec 24; store/track.ts; Nick's yes, 1:54 pm): her words as they stood when she turned it on or last accepted, and that day's date (the day alone). Absent: never on. Empty: turned off.

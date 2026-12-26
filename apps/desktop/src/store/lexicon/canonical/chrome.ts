@@ -3826,6 +3826,7 @@ export const CANONICAL_CHROME = {
   exportCoverChoose: 'Choose a Picture',
   exportAuthor: 'Author',
   formatNote: 'For this file. Your Pages stay as they are.',
+  formatKept: "Kept for this Page's files. Your Pages stay as they are.",   // Nick, Dec 26, 2:41 am
   formatStandIn: "A PDF can't hold {face}. Times New Roman stands in.",
   formatOnlyHere: '{face} is on your computer only. A reader without it sees another font.',
   formatReaders: "Your Reader's Own",
