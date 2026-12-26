@@ -507,3 +507,14 @@
   font:inherit; font-size:inherit; color:inherit; text-align:left; outline:none; box-shadow:none; opacity:1; text-decoration:none; }
 .reorg-parts-row[data-new-section] .reorg-parts-name-input::placeholder{ color:var(--text-mid); opacity:1; }
 .reorg-parts-row[data-new-section] .reorg-parts-name-input:focus{ border-bottom-width:2px; }
+
+/* 44 px TO PRESS ON A TOUCH SCREEN (Fable, Dec 26, 1:18 pm, from the tablet walk): her Page's name, New Note, Export and Search, a Card's three dots, the Export window's back, close and downloads, the tone
+   switch. The drawing keeps its size: the reach is a clear field round it (the name's own field clips, so it takes its reach as padding it gives back). */
+@media (pointer:coarse){
+  :where(.reorg-top-notes, .reorg-top-search, .wz-export-icon, .wz-tone-seg > button){ position:relative; }
+  :root:root :is(.reorg-top-notes, .reorg-top-search, .wz-export-icon)::after{ content:''; position:absolute; left:50%; top:50%; width:max(100%, 44px); height:max(100%, 44px); transform:translate(-50%, -50%); }
+  :root:root:root[data-theme] .reorg-top-name-btn{ padding-top:15px; padding-bottom:15px; margin-top:-15px; margin-bottom:-15px; }
+  :root:root .board-card-more::after{ content:''; position:absolute; left:-6px; top:-28px; width:44px; height:44px; }   /* up and outward: the sizing corner below it stays its own */
+  :root:root .wz-tone-seg > button{ min-width:44px; }
+  :root:root .wz-tone-seg > button::after{ content:''; position:absolute; left:0; right:0; top:50%; height:44px; transform:translateY(-50%); }
+}
