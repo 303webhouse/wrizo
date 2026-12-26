@@ -25,7 +25,7 @@ const PAGE = `Tide goes out.[^1]\n\n${NOTE}`;
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await js(app, "localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','plateau'); null");
+  await js(app, "localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','plateau'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival') && typeof window.wrizoCreateJournalPage === 'function'", { label: 'Desk' });
   let n = 0;
@@ -35,9 +35,12 @@ await withHarness(async (app) => {
     await js(app, `(() => { const W = window; W.wrizoCreateJournalPage({ id: '${id}', text: ${JSON.stringify(text)}, createdAt: '2026-01-01T00:00:00.000Z', source: 'page', origin: 'loose' }); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); W.wrizoFlushNow(); return true; })()`);
     await js(app, `location.hash = '#/page/${id}'; null`);
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the Page', timeout: 20000 });
-    await sleep(1200);
+    await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 20000 }).catch(() => {});
+    await sleep(1500);
     return id;
   };
+  // what stood on screen, for a check that fails
+  const seen = () => js(app, "(() => { const el = document.querySelector('.forward-only-editor'), a = document.activeElement; return { dom: (el && el.textContent || '').slice(-60), active: a ? (a.className || a.tagName).toString().slice(0, 40) : null, over: !!document.querySelector('.wz-splash, [role=dialog]') }; })()");
   const stored = async (id) => { await sleep(500); return js(app, `(() => { window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === '${id}') || {}).text; })()`); };
   // press on the drawn row that holds these words (near its left end), then stand at its end
   const onRow = async (has) => {
@@ -57,30 +60,30 @@ await withHarness(async (app) => {
   await type('\nMore words.');
   let got = await stored(id);
   const u1 = `Tide goes out.[^1]\nMore words.\n\n${NOTE}`;
-  ok('U1: Draft: Enter at the end of a note opens her line above the notes', got === u1, { got });
+  ok('U1: Draft: Enter at the end of a note opens her line above the notes', got === u1, { got, ...(await seen()) });
   for (let i = 0; i < 12 && (await stored(id)) !== PAGE; i += 1) await app.keyCombo('z');
   got = await stored(id);
-  ok('U5: Draft: Undo takes it all back, to the text as it was', got === PAGE, { got });
+  ok('U5: Draft: Undo takes it all back, to the text as it was', got === PAGE, { got, ...(await seen()) });
 
   id = await open(PAGE, 'drafting');
   await onRow('the note words');
   for (let i = 0; i < 5; i += 1) await app.key('ArrowLeft');
   await type('\nMid.');
   got = await stored(id);
-  ok('U2: Draft: Enter in the middle of a note leaves it whole', got === `Tide goes out.[^1]\nMid.\n\n${NOTE}`, { got });
+  ok('U2: Draft: Enter in the middle of a note leaves it whole', got === `Tide goes out.[^1]\nMid.\n\n${NOTE}`, { got, ...(await seen()) });
 
   id = await open(PAGE + '\n', 'drafting');
   await onRow('the note words');
   await app.key('ArrowDown'); await app.key('End');
   await type('Below.');
   got = await stored(id);
-  ok('U3: Draft: a letter on an empty line left under the notes lands above them', got === `Tide goes out.[^1]\nBelow.\n\n${NOTE}\n`, { got });
+  ok('U3: Draft: a letter on an empty line left under the notes lands above them', got === `Tide goes out.[^1]\nBelow.\n\n${NOTE}\n`, { got, ...(await seen()) });
 
   id = await open(PAGE, 'drafting');
   await onRow('the note words');
   await type(' and more');
   got = await stored(id);
-  ok('U4: Draft: writing on a note’s own line still writes the note', got === `${PAGE} and more`, { got });
+  ok('U4: Draft: writing on a note’s own line still writes the note', got === `${PAGE} and more`, { got, ...(await seen()) });
 
   id = await open(`One line.\nTwo line.[^1]\n\n${NOTE}`, 'drafting');
   await onRow('One line.');
@@ -89,16 +92,16 @@ await withHarness(async (app) => {
   await onRow('the note words');
   await clip('v', 'KeyV', 86, 'paste'); await sleep(400);
   got = await stored(id);
-  ok('U6: Draft: her own lines pasted into a note’s line land above the notes', !!got && got.endsWith(`\n\n${NOTE}`) && got.split('One line.').length === 3, { got });
+  ok('U6: Draft: her own lines pasted into a note’s line land above the notes', !!got && got.endsWith(`\n\n${NOTE}`) && got.split('One line.').length === 3, { got, ...(await seen()) });
 
   id = await open(PAGE, 'journal');
-  await js(app, "document.querySelector('.forward-only-editor').focus(); null"); await sleep(200);
+  await js(app, "(() => { const el = document.querySelector('.forward-only-editor'); el.focus(); const s = getSelection(); s.selectAllChildren(el); s.collapseToEnd(); return true; })()"); await sleep(200);
   await type(' And on.\nNext.');
   got = await stored(id);
-  ok('U7: Free Write: what she writes at the tip, and her Enter, stand above the notes', got === `Tide goes out.[^1] And on.\nNext.\n\n${NOTE}`, { got });
+  ok('U7: Free Write: what she writes at the tip, and her Enter, stand above the notes', got === `Tide goes out.[^1] And on.\nNext.\n\n${NOTE}`, { got, ...(await seen()) });
   await app.key('Backspace');
   got = await stored(id);
-  ok('U8: Free Write: Backspace strikes her last letter, not the note’s', got === `Tide goes out.[^1] And on.\nNext\n\n${NOTE}`, { got });
+  ok('U8: Free Write: Backspace strikes her last letter, not the note’s', got === `Tide goes out.[^1] And on.\nNext\n\n${NOTE}`, { got, ...(await seen()) });
 });
 
 let fails = 0;
