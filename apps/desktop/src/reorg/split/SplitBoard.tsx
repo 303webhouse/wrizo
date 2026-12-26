@@ -119,6 +119,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const rootRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
+  const keysRef = useRef<HTMLSpanElement>(null);   // what a press on the map gives her keys to
   const [side, setSide] = useState(0);              // how wide the view is
   const width = side > 0 ? Math.max(side, LEAST_W) : 0;   // and the Board in it
   const openedRef = useRef(!!was);                   // where it opens is worked out once; a look she comes back to is hers
@@ -364,7 +365,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       gestureRef.current = { kind: 'pan', px: camRef.current.x, py: camRef.current.y, ...start };
       setPanning(true);
     }
-    wrapRef.current.focus({ preventScroll: true });
+    keysRef.current?.focus({ preventScroll: true });   // her keys, and no ring round the whole map: the ring is for the Tab key (MAPS, the walk, Dec 25)
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* a pointer the browser no longer tracks: the drag still reads its moves */ }
     e.preventDefault();
   };
@@ -560,7 +561,8 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       {view === 'open' ? (
         <div ref={wrapRef} className="wz-split-board-wrap" data-split-board-wrap="" data-panning={panning ? 'true' : undefined} tabIndex={0}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onDoubleClick={onDoubleClick}>
-          {drawn.length === 0 && ownInk.length === 0 && !mapOnly && !land?.held && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
+          <span ref={keysRef} tabIndex={-1} data-split-keys="" style={{ position: 'absolute', outline: 'none' }} />
+          {drawn.length === 0&& ownInk.length === 0 && !mapOnly && !land?.held && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
           {W > 0 && (
             <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
               style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
