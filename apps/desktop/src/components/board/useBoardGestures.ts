@@ -8,6 +8,8 @@ import { CARD_H } from '../../decks/layout';
 import { drawnShape, drawnTurn, handlePoint, keptOnBoard, lowestEdge, pointOn, rightPoint, roomOf, straighten, withCardTurn, type Point } from '../../store/cardShape';
 import { type BoardView } from '../../store/boardKind';
 import { stopWaiting } from '../../store/studioFind';
+import { LINKABLE } from './cardKeys';
+import type { LineHands } from './useCardKeys';
 
 export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef, framed }: {
   canvasRef: MutableRefObject<HTMLDivElement | null>;
@@ -21,7 +23,7 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
   setConnectTarget: Dispatch<SetStateAction<string | null>>;
   setSelectedConnectionId: Dispatch<SetStateAction<string | null>>;
   /** the Board's Line square: `from` starts a line at a chosen Card; `wait` means the next Card pressed starts one */
-  lineRef?: MutableRefObject<{ wait: boolean; from?: (id: string) => void; done?: () => void }>;
+  lineRef?: MutableRefObject<LineHands>;
   setConnectFlash: Dispatch<SetStateAction<{ a: string; b: string; off: boolean; line: boolean } | null>>;
   setBoxes: Dispatch<SetStateAction<Box[]>>;
   popupBoxIdRef: MutableRefObject<string>;
@@ -87,7 +89,6 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
     // the last press on a corner square: a SECOND one at the same spot, soon, with nothing moved in between, is a double-click (a resize in between is not)
     let handleClick: { t: number; x: number; y: number; moved: boolean; boxId: string } | null = null;
     let flashTimers: ReturnType<typeof setTimeout>[] = [];
-    const LINKABLE = new Set<string>(['text', 'ink', 'page-pin']);
 
     // NOMAD N3: the corner of a turned or shaped Card is a point of its outline (the star its handle stands on), not of the upright rectangle the browser gives for it. null: an ordinary Card, read off the screen as before
     const drawnClient = (boxId: string, at: (b: Box) => Point): Point | null => {
@@ -757,6 +758,12 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
     connectEndRef.current = endConnect;
     document.addEventListener('contextmenu', onCtx, true);
     if (lineRef) lineRef.current.from = (from: string) => { const r = canvas.getBoundingClientRect(); enterConnect(from, false, new PointerEvent('pointerdown', { clientX: r.left + r.width / 2, clientY: r.top + 40, button: 0 })); };
+    // and by keys (useCardKeys.ts): another Card is looked at, as when the pointer is over it, and joined
+    if (lineRef) {
+      lineRef.current.aim = (tid) => { if (!connect) return; connect.target = tid; connect.railEntry = null; connect.railEl = null; setConnectTarget(tid); requestAnimationFrame(placeArm); };
+      lineRef.current.aimed = () => connect?.target ?? null;
+      lineRef.current.join = () => { if (connect?.target) commit(connect.target); };
+    }
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove, { passive: false });
     canvas.addEventListener('pointerup', onUp);

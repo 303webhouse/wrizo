@@ -79,7 +79,7 @@ import { stepOwnAct } from '../store/ownAct';
 import { registerOpenScript, flushOpenScript, takeJump, goOpenScript, openScriptPlace, wantJump, type ScriptPlace } from '../reorg/search/openScript';
 import { mapCaretThrough } from '../store/textMerge';
 import { wordCount } from '../store/wordCount';
-import { caretColumn, getCaretOffset, getSelectionEndOffset, letterInColumn, onEdgeRow, restNearTop, setCaretOffset } from './script/caret';
+import { aScreenAway, caretColumn, getCaretOffset, getSelectionEndOffset, letterInColumn, onEdgeRow, restNearTop, setCaretOffset } from './script/caret';
 import { useStrayLetters } from '../store/strayLetters';
 import { keepLine, lineOn } from '../store/herPlaces';
 import { ActiveScriptElement, AutocompletePopover, type CaretHint, ScriptFurniture, StaticScriptElement, commitElement, openLineText, partStart, textOfPart } from './script/elements';
@@ -674,7 +674,7 @@ export function ScriptEditor({ id }: { id: string }) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') column.current = null;   // any other key ends the run
+    if (!/^(Arrow(Up|Down)|Page(Up|Down))$/.test(e.key)) column.current = null;   // any other key ends the run
     // SCRIPT #4 — Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z. AltGr reads as Ctrl+Alt on Windows and is a letter, not a command.
     const letter = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.nativeEvent.isComposing && (letter === 'z' || letter === 'y')) {
@@ -802,6 +802,14 @@ export function ScriptEditor({ id }: { id: string }) {
     // One press takes her over a line's edge, in her column, as on a Page; Left and Right cross it too; Ctrl + Home and Ctrl + End (Command and the arrows on a Mac) are the script's two ends. The walk with no mouse, Dec 25
     const up = e.key === 'ArrowUp', down = e.key === 'ArrowDown', plain = !e.ctrlKey && !e.metaKey && !e.altKey, last = elements.length - 1;
     if (node && !zoomed && collapsed && !e.shiftKey && !e.nativeEvent.isComposing) {
+      if (plain && (e.key === 'PageDown' || e.key === 'PageUp')) {
+        const there = aScreenAway(node, column.current ??= caretColumn(node), e.key === 'PageUp');
+        if (!there) return;
+        e.preventDefault();
+        setElements(prev => commit(prev.map((el, i) => (i === activeIndex ? { ...el, text } : el)), activeIndex));
+        moveActive(there.index, there.at);
+        return;
+      }
       const ends = (e.ctrlKey && (e.key === 'Home' || e.key === 'End')) || (e.metaKey && (up || down)), first = up || e.key === 'Home';
       if (plain && (up || down)) column.current ??= caretColumn(node);
       const to = ends ? (first ? 0 : last) : plain && (up || down) && onEdgeRow(node, up) ? activeIndex + (up ? -1 : 1)

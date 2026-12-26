@@ -174,6 +174,8 @@ import { useRailLinkDrag } from './board/useRailLinkDrag';
 import { useBoardGestures } from './board/useBoardGestures';
 import { useBoardKeys } from './board/useBoardKeys';
 import type { LastAction } from './board/geometry';
+import { useCardKeys, type LineHands } from './board/useCardKeys';
+import { LINKABLE } from './board/cardKeys';
 // FLUX3 S1 - the Schema Live view's two mount points (src/flux3/): the layer and readouts in the board frame, a node record on each card; both render only under ?flux3=1 in Flux
 import { FLUX3 } from '../flux3/flag';
 import { REORG } from '../reorg/flag';
@@ -389,7 +391,7 @@ export function BoardEditor({ id }: { id: string }) {
   const eventKinds = boardH ? new Set(['event', ...kindsOn(boxes).filter((k) => k.name.trim().toLowerCase() === 'event').map((k) => k.id)]) : null;
   const holdsEvents = !!eventKinds && boxes.some((b) => !!b.cardKind && eventKinds.has(b.cardKind) && !b.deletedAt);
   const holdsFamily = boardH && boxes.some((b) => !b.deletedAt && ['parent', 'parent2', 'partner'].some((f) => !!b.fields?.[f]));
-  const lineRef = useRef<{ wait: boolean; from?: (id: string) => void; done?: () => void }>({ wait: false });
+  const lineRef = useRef<LineHands>({ wait: false });
   const [lineWaits, setLineWaits] = useState(false);
   lineRef.current.done = () => setLineWaits(false);
   const pictureFile = useRef<HTMLInputElement>(null);
@@ -1229,6 +1231,8 @@ export function BoardEditor({ id }: { id: string }) {
 
   useBoardGestures({ framed, lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
 
+  const openCardRef = useRef(openCard); openCardRef.current = openCard;
+  useCardKeys({ allowedRef: createAllowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef: openCardRef });   // Enter opens the chosen Card; Alt and the arrows move the chosen Card; a line's other end by keys
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
   // a Card pressed in Find is opened here, once the Board has its boxes (reorg/cardJump.ts); and at once when the find was pressed on the Board she is on
@@ -1483,6 +1487,7 @@ export function BoardEditor({ id }: { id: string }) {
       { label: t('menuConnectPage'), group_: 'make', icon: 'connect', onSelect: () => { const el = canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${box.id}"]`); if (el) setPlaceFor({ box, el }); } },
       { ...colourPicks(t, isColourSlot(box.color) ? box.color : null, !box.color, (c) => colourCard(box.id, c)), word: t('reorgColour'), icon: 'swatch' },
     );
+    if (createAllowedRef.current && LINKABLE.has(box.kind) && boxesRef.current.some((b) => b.id !== box.id && LINKABLE.has(b.kind))) items.push({ label: t('menuConnectTo'), group_: 'make', icon: 'connect', onSelect: () => lineRef.current.from?.(box.id) });   // the line comes out of this Card: a press on another joins them, or Tab and Enter (board/useCardKeys.ts)
     if (!isSystemBoard) items.push({ label: t('menuCopy'), group_: 'change', icon: 'copy', onSelect: () => copyCardHere(box.id) });
     if (sheetOf(box) && !isSystemBoard) items.push({ label: t('boardSheetOpen'), onSelect: () => setPopupBoxId(box.id) });
     if (box.groupId) items.push({ label: t('ctxUngroup'), onSelect: ungroup });
