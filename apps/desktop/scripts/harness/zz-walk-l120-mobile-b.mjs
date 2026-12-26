@@ -241,113 +241,6 @@ const draw = async (lines) => {
 };
 const LINES = [[[0.45, 0.12], [0.55, 0.12], [0.62, 0.5], [0.38, 0.5], [0.45, 0.12]], [[0.3, 0.6], [0.7, 0.6]], [[0.2, 0.92], [0.35, 0.88], [0.5, 0.92], [0.65, 0.88], [0.8, 0.92]]];
 
-await step('P1 the phone, signed out', async () => {
-  await phone.goto('/m/');
-  await phone.shot('front-signed-out');
-  await phone.press({ sel: '.mc-signin a' }, 500);
-  await until(phone, has('.wz-popout input[name=email]'), 30000);
-  await until(phone, `!document.querySelector('.wz-splash')`, 40000); await sleep(2500);
-  await phone.shot('signin-box');
-  await signIn(phone);
-  await until(phone, `location.pathname === '/m/' && !!document.querySelector('[data-write]')`, 30000); await sleep(2000);
-  await phone.shot('desk-empty');
-});
-
-await step('P3 Write: her first page', async () => {
-  await phone.press({ sel: '[data-write]' });
-  await phone.type('The lighthouse keeper counted the ships twice.'); await phone.enter(); await phone.enter();
-  await phone.type('She never told anyone why the second count mattered, and nobody on the island asked her.'); await phone.enter();
-  await phone.type('On the ninth night one ship was missing from the second count only.');
-  await phone.press({ sel: '[data-done]' }, 4000);
-  await phone.shot('desk-after-write');
-});
-
-await step('P4 a note: how long it says Waiting', async () => {
-  await phone.press({ sel: '.mc-plus' });
-  await phone.press({ sel: '#mc-title' }, 300); await phone.type('The second count');
-  await phone.press({ sel: '#mc-note' }, 300); await phone.type('Why does she count twice? Her brother, the fog year.');
-  const t0 = Date.now();
-  await phone.press({ sel: '[data-send]' }, 100);
-  await until(phone, `!document.querySelector('[data-waiting]')`, 20000);
-  log(`   the Waiting mark stood ${((Date.now() - t0) / 1000).toFixed(1)} s with a signal`);
-});
-
-await step('P5 a sketch, and Done', async () => {
-  await phone.press({ sel: '.mc-plus' });
-  await phone.press({ sel: '[data-sketch]' });
-  await phone.ev(`window.__seen = []; for (const k of ['pointerdown', 'pointerup', 'pointercancel', 'click']) document.addEventListener(k, (e) => window.__seen.push(k + ':' + (e.target.closest?.('[data-done]') ? 'Done' : e.target.tagName)), true); true`);
-  await draw(LINES);
-  await phone.shot('sketch-drawn');
-  await sleep(1500);
-  await phone.ev('window.__seen = []; true');
-  await phone.press({ sel: '[data-done]' }, 2500);
-  log(`   first press on Done: ${JSON.stringify(await phone.ev('window.__seen'))} now at ${await at()}`);
-  if (String(await at()).startsWith('#/sketch')) {
-    await phone.ev('window.__seen = []; true');
-    await phone.press({ sel: '[data-done]' }, 2500);
-    log(`   second press on Done: ${JSON.stringify(await phone.ev('window.__seen'))} now at ${await at()}`);
-  }
-  if (String(await at()).startsWith('#/sketch')) { await phone.ev('history.back()'); await sleep(1500); }
-  await phone.shot('desk-after-sketch');
-  // the same again with the last line quick, as a flick
-  await phone.press({ sel: '.mc-plus' }); await phone.press({ sel: '[data-sketch]' });
-  await draw([[[0.3, 0.3], [0.7, 0.3]]]);
-  await sleep(1500);
-  await phone.press({ sel: '[data-done]' }, 2500);
-  log(`   a second drawing, one line, one press on Done: now at ${await at()}`);
-  if (String(await at()).startsWith('#/sketch')) { await phone.press({ sel: '.mc-back' }, 2000); }
-  await home();
-});
-
-await step('P6 a photo', async () => {
-  await phone.press({ sel: '.mc-plus' });
-  const { root } = await phone.cdp('DOM.getDocument', { depth: -1 });
-  const { nodeId } = await phone.cdp('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-photo-input]' });
-  await phone.cdp('DOM.setFileInputFiles', { nodeId, files: [PHOTO] });
-  await until(phone, has('[data-photo-preview]'), 10000);
-  await phone.press({ sel: '#mc-note' }, 300); await phone.type('The island from the ferry');
-  await phone.shot('sheet-photo-words');
-  await phone.press({ sel: '[data-send]' }, 6000);
-  await phone.shot('desk-after-photo');
-});
-
-await step('P7 the Mobile Board: wall, list, a card, Add Card', async () => {
-  await phone.press({ sel: '[data-mobile-board]' }, 2500);
-  await phone.shot('mobile-board-wall');
-  await phone.press({ sel: '[data-as=list]' }); await phone.shot('mobile-board-list');
-  await phone.press({ sel: '[data-card]' }, 1500); await phone.shot('card-open'); await back();
-  await phone.press({ sel: '[data-add-card]' });
-  await phone.shot('add-card-sheet');
-  await phone.press({ sel: '#mc-title' }, 300); await phone.type('Tide table');
-  await phone.press({ sel: '#mc-note' }, 300); await phone.type('High water moves 50 minutes later each day. Use it for the ninth night.');
-  await phone.press({ sel: '[data-send]' }, 3000);
-  await phone.shot('mobile-board-after-add');
-  await phone.press({ sel: '[data-as=wall]' }); await phone.shot('mobile-board-wall-2');
-  await back(); await home();
-});
-
-await step('P8 what she made, opened again: the sketch, the written page, the desk', async () => {
-  await phone.shot('desk-full');
-  await phone.press({ sel: '[data-row]' }, 2000); await phone.shot('first-recent-open');
-  await back(); await home();
-  await phone.press({ sel: '[data-notes]' }); await phone.shot('notes');
-  await phone.press({ text: 'The lighthouse keeper' }, 1500); await phone.shot('written-page-open');
-  await back(); await back(); await home();
-});
-
-await step('P12 the phone: Plan, Notes, Show', async () => {
-  await phone.press({ sel: '[data-view=plan]' }); await phone.shot('doc-plan');
-  await phone.press({ sel: '[data-view=assets]' }); await phone.shot('doc-notes');
-  await phone.press({ sel: '[data-view=read]' });
-  await phone.press({ sel: '[data-mc-show]' }, 1500); await phone.shot('show-picker');
-  log('   phone buttons: ' + (await phone.names()).join(' | '));
-  await phone.press({ text: 'Start' }, 2500) || await phone.press({ sel: '.mc-body .mc-btn.mc-solid' }, 2500);
-  await phone.shot('show-reader');
-  log('   phone buttons: ' + (await phone.names()).join(' | '));
-  await phone.ev('history.back()'); await sleep(1500); await phone.shot('after-show-back');
-});
-
-
 // ====================== THE NARROW WINDOW (a computer, a mouse, under 1100 px), its own empty account ======================
 let pageHash = '';
 const sign2 = async () => {
@@ -386,47 +279,39 @@ await step('N2 a look, the hundred words', async () => {
   pageHash = await pc.ev('location.hash');
   await pc.shot('n-draft'); await names();
 });
-await step('N3 bold, find, the keys', async () => {
-  const at = await pc.ev(`(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const i = n.data.indexOf('lift'); if (i < 0) continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 4); const b = r.getBoundingClientRect(); if (b.width) return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; } return null; })()`);
-  if (at) await dbl(at.x, at.y);
-  await pc.shot('n-word-chosen'); await names();
-  await pc.press({ sel: '[data-markbar] button[data-mark="bold"], button[aria-label^="Bold"]' }, 900) || await pc.press({ text: 'B' }, 900);
-  await pc.shot('n-after-bold');
-  await chord('k', 'KeyK', 75); await pc.shot('n-ctrl-k');
-  await pc.type('lift'); await sleep(1200); await pc.shot('n-ctrl-k-lift'); await esc();
-  await chord('f', 'KeyF', 70); await pc.shot('n-ctrl-f'); await esc();
-});
-await step('N4 the header, one door at a time', async () => {
-  for (const [label, what] of [['gear', { text: 'Writing settings' }], ['more', { text: '⋯ more' }], ['publish', { text: 'Publish' }], ['revise', { text: 'Revise' }], ['free', { text: 'Free write' }], ['pages', { text: 'Pages' }], ['boards', { text: 'BOARDS' }], ['projects', { text: 'Projects' }], ['notes', { text: 'Notes' }], ['note', { text: 'New Note' }]]) {
-    await home2(); await esc();
-    if (await pc.press(what, 2000)) { await pc.shot('n-' + label); await names(); }
-  }
-});
-await step('N5 a new Page, and a Board with Cards', async () => {
-  await home2(); await esc();
-  await pc.press({ text: 'Projects' }, 2000); await pc.shot('n-projects'); await names();
-  await home2(); await esc();
-  await pc.press({ text: 'BOARDS' }, 2500); await pc.shot('n-board-empty'); await names();
-  for (const t of ['Her brother', 'The harbour master']) { await pc.press({ text: 'New Card' }, 1200); await pc.type(t); await pc.tapAt(900, 650); await sleep(900); }
-  await pc.shot('n-board-two-cards'); await names();
-});
-await step('N6 other sizes', async () => {
-  for (const [w, h] of [[1099, 700], [800, 900], [640, 900], [480, 800]]) {
+const boxes = () => pc.ev(`(() => { const R = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 1 ? [Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.height)] : null; }; const wide = [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && getComputedStyle(e).position !== 'fixed').map((e) => String(e.className).split(' ')[0] + ':' + Math.round(e.getBoundingClientRect().right)).slice(0, 6); return { win: innerWidth, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, row: R('.mode-row'), col: R('.mode-pagecol'), page: R('.mode-page'), left: R('.mode-rail.left'), right: R('.mode-rail.right'), more: R('.fmt-more, [data-fmt-more]'), words: R('.forward-only-editor'), wide }; })()`);
+await step('N3 the columns at each width', async () => {
+  for (const [w, h] of [[1099, 700], [1000, 700], [950, 700], [901, 700], [900, 700], [800, 900], [480, 800]]) {
     await pc.metrics(w, h); await home2(); await esc();
-    await pc.shot(`n-${w}-page`); log(`   at ${w}: ` + JSON.stringify(await pc.ev(`(() => { const R = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }; return { words: R('.forward-only-editor'), header: R('.gh-bar, .wz-header, header'), sideways: document.documentElement.scrollWidth - innerWidth }; })()`)));
-    await pc.press({ text: 'Publish' }, 1800); await pc.shot(`n-${w}-publish`); await esc();
+    log(`   at ${w}: ` + JSON.stringify(await boxes()));
+    await pc.shot(`n-${w}-draft`);
   }
-  await pc.metrics(1000, 700);
+  await pc.metrics(1000, 700); await home2(); await sleep(800);
 });
-await step('P13 the phone, signed in as the narrow writer', async () => {
-  await phone.ev(`fetch('/auth/logout', { method: 'POST', credentials: 'include' }).then(() => { localStorage.clear(); return true; })`);
-  await phone.goto('/m/'); await sleep(2000);
-  await phone.press({ sel: '.mc-signin a' }, 800);
-  await phone.press({ sel: '.wz-popout input[name=email]' }, 300); await phone.type(WHO2.email);
-  await phone.press({ sel: '.wz-popout input[name=password]' }, 300); await phone.type(WHO2.password);
-  await phone.press({ sel: '.wz-popout button[type=submit]' }, 7000);
-  await phone.shot('m-narrow-writer-desk');
-  await phone.press({ sel: '[data-row]' }, 2500); await phone.shot('m-narrow-writer-page');
+await step('N4 Structure, Notes and Find on the left; the gear; Escape', async () => {
+  for (const t of ['Structure', 'Notes & Worldbuilding', 'Find']) {
+    await home2(); await esc();
+    if (await pc.press({ text: t }, 1800)) { await pc.shot('n-rail-' + t.split(' ')[0].toLowerCase()); await names(); log('   now at ' + (await pc.ev('location.hash'))); }
+    else log(`   no door "${t}"`);
+    await esc();
+  }
+  await home2(); await esc();
+  await pc.press({ text: 'Writing settings' }, 900); await esc();
+  log('   the settings popover after Escape: ' + (await pc.ev(`!!document.querySelector('.settings-pop, .wz-settings-pop, [data-settings-pop]')`)) + ' | ' + (await pc.names()).filter((n) => /Arbor|Serif|Ambiance|^50$/.test(n)).join(','));
+  await pc.shot('n-gear-after-escape');
+});
+await step('N5 Projects, Notes, a new note, a Board', async () => {
+  for (const [label, what] of [['projects', { text: 'Projects' }], ['notes', { text: 'Notes' }], ['note', { text: 'New Note' }]]) {
+    await home2(); await esc(); await sleep(400);
+    if (await pc.press(what, 2500)) { await pc.shot('n-' + label); await names(); log('   now at ' + (await pc.ev('location.hash'))); }
+    await esc();
+  }
+  await home2(); await esc();
+  await pc.press({ text: 'BOARDS' }, 3000); await pc.shot('n-board-empty'); await names(); log('   now at ' + (await pc.ev('location.hash')));
+  for (const t of ['Her brother', 'The harbour master']) { if (await pc.press({ text: 'New Card' }, 1200)) { await pc.type(t); await pc.tapAt(900, 650); await sleep(900); } }
+  await pc.shot('n-board-two-cards'); await names();
+  for (const [w, h] of [[800, 900], [640, 900]]) { await pc.metrics(w, h); await sleep(1500); await pc.shot(`n-${w}-board`); }
+  await pc.metrics(1000, 700);
 });
 for (const d of [phone, pc]) await d.shot('end');
 log('\nthe server said:\n' + readFileSync(path.join(OUT, 'server.txt'), 'utf8').split('\n').filter((l) => /error|warn|fail/i.test(l)).slice(0, 20).join('\n'));
