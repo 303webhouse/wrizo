@@ -400,7 +400,8 @@ function PageEditorView({ id }: { id: string }) {
       const inWords = !!a?.classList.contains('forward-only-editor');
       if (!inWords && a && (a.matches('input, textarea, select') || a.isContentEditable)) return;
       if (a?.closest('[role="dialog"], [role="alertdialog"], [aria-modal="true"], .wz-split-asset')) return;   // a dialog, or the Board beside the page, keeps its own keys
-      if ((e.key === ' ' || e.key === 'Enter') && a?.matches('button, a, [role="button"], [role="tab"], [role="radio"]')) return;
+      // only a button her KEYBOARD stands on keeps them: one her mouse pressed (the Ink tab, a color) still holds the focus, and took her first space as a press (walk 6)
+      if ((e.key === ' ' || e.key === 'Enter') && a?.matches('button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [role="tab"]:focus-visible, [role="radio"]:focus-visible')) return;
       setInstrument('text');
       if (!inWords) penDownToPage();
     };

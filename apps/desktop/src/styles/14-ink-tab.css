@@ -249,3 +249,6 @@
 
 /* While the Page's INK tab stands, its own Undo and Redo are the pair; the one beside the Sheet steps back (Fable, Dec 25). A Board keeps the pair at its corner. */
 .wz-ink-sheet > :is(.ink-undo, .ink-redo)[data-doubled]{ display:none; }
+
+/* her pen is live on a Page: the pointer says so (a Board's Sheet already does). The editor carries its own inline text cursor. (walk 6) */
+.mode-page[data-instrument='ink'] .wz-ink-sheet, .mode-page[data-instrument='ink'] .wz-ink-sheet .forward-only-editor{ cursor:crosshair !important; }
