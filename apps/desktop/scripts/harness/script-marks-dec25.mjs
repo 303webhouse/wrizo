@@ -54,9 +54,10 @@ await withHarness(async (app) => {
   const k2 = await kept(), d2 = await drawn(), l2 = await onScreen();
   await click(5, 2); await click(1, 3); const c3 = await caret(); await key('Enter', { vk: 13, text: '\r' }); await sleep(900);
   const k3 = await kept(), d3 = await drawn(), l3 = await onScreen();
-  ok('SS2: typing before them, and Enter that splits their line, carry the mark', l2[1].startsWith('Oh The ferry') && k2[0]?.col === 7 && d2[0].join() === 'ferry' && k3[0]?.q === 'ferry' && d3[0].join() === 'ferry' && k3[0].line !== 'm-1', { c0, c3, k2, l2, k3, l3, d3 });
-  await ctrl('z'); await ctrl('z'); await sleep(900);
-  console.log('AFTER-UNDO', JSON.stringify({ lines: await onScreen(), kept: await kept() }));
+  // (the place in the line is only a hint and waits for a save; the line is what is kept)
+  await ctrl('z'); await ctrl('z'); await sleep(1200);
+  const u = await kept(), du = await drawn();
+  ok('SS2: typing before them, and Enter that splits their line, carry the mark; Undo brings it home', l2[1].startsWith('Oh The ferry') && k2[0]?.q === 'ferry' && d2[0].join() === 'ferry' && k3[0]?.q === 'ferry' && d3[0].join() === 'ferry' && k3[0].line !== 'm-1' && k3[0].col === 4 && u[0]?.line === 'm-1' && du[0].join() === 'ferry', { c0, c3, k2, l2, k3, l3, d3, u });
 
   await drag(3, 3, 3, 7);   // "wait"
   await press('[data-marks-bar] [data-mark-colour="3"]');

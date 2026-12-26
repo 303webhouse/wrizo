@@ -126,7 +126,13 @@ export function markReviveLast(id: string): boolean {
 function save(id: string, s: Slot): void {
   const entry = getJournalEntry(id);
   if (!entry) return;
-  const hinted = withHints(s.marks, s.placed), list = s.lines ? onTheirLines(s.lines, hinted, s.placed) : hinted;
+  const hinted = withHints(s.marks, s.placed);
+  let list = s.lines ? onTheirLines(s.lines, hinted, s.placed) : hinted;
+  if (s.lines) {
+    // a mark gone to another line (a split, a join, a move) is a change of hers, and is stamped as one: at an equal stamp the save's own guard (store/carryMarks.ts) may keep the older line
+    const was = new Map(s.saved.map((m) => [m.id, m]));
+    list = list.map((m) => { const old = was.get(m.id); return !m.gone && old && !old.gone && (old as Mark).line !== (m as Mark).line ? { ...m, at: now() } : m; });
+  }
   s.marks = list;
   const patch = marksPatch(entry.pageSettings, list);
   if (!('pageSettings' in patch)) { s.saved = list; return; }
