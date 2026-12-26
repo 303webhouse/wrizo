@@ -1,4 +1,3 @@
-import { pageHere } from '../../store/pageHere';
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
@@ -113,7 +112,7 @@ function ProjectRoom({ room }: { room: RoomOpen }) {
     if (!entry) return;
     const to = routeForEntry(entry);
     if (to.split('?')[0] === pathname) return;
-    const fromId = pageHere(pathname);
+    const fromId = /^\/page\/([^/]+)$/.exec(pathname)?.[1];
     const from = fromId ? getJournalEntry(fromId) : null;
     const title = from?.text.trim().split('\n')[0].slice(0, 60);
     navigate(to, from && title ? { state: { fromBoardId: from.id, fromBoardTitle: title } } : undefined);
