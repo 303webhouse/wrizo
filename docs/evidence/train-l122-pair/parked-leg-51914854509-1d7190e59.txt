@@ -1,0 +1,25 @@
+parked 5: success lines 28/28 | CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+parked 7: failure lines 28/28 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     NOVERDICT b3.mjs :: (no verdict — see /home/runner/work/_temp/suite/b3.mjs.parked.txt)
+     FAIL one-drawer.mjs :: PASS PARKED (was "(O1) opening the TUTOR while the Tools drawer is open closes the Tools drawer, through its own registered close path - at any width (no measuring is involved)") - SUPERSEDED by page-size (Fable, Oct 23)
+     FAIL s1.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"DoD5: the Desk's mirror surfaces the SCRIPT tag unprompted\") — DORMANT, no unprompted successor: the resume pointer stil
+parked 1: success lines 27/27 | CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+parked 3: failure lines 29/29 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL page-templates-r2.mjs :: PAGE-TEMPLATES-R2 PARKED: PASS (1 checks) - HARNESS_PARKED=1 armed; P14's old shared-field probe retired on purpose, successor above. ;; ROWS-SHADOW VERIFY: PASS (73 renders checked, shadow == DOM on every one) ;; PAGE-T
+     FAIL tu1.mjs :: ROWS-SHADOW VERIFY: PASS (64 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"S6 geometry @1100: the grip never enters the paper's text measure\") — page-size: the text's edge is the editor's (the p
+parked 9: failure lines 28/28 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL fx7.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"S4: the page/script editor content area (.mode-scroll — used to hide its scrollbar ENTIRELY) now carries the minimal, THI
+parked 6: failure lines 28/28 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL sized-by-hand-logic.mjs :: FAIL  PARKED (was "S5b: the client clones and pushes a journal record WHOLE (JSON round trip), with no per-key mapping of a box") - SUPERSEDED: #85 replaced the round trip with cloneJson; live successor: S5b2 + MUT-S5b2 
+parked 8: failure lines 27/27 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL a11y-tutor-live-region.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; A11Y-TUTOR-LIVE-REGION PARKED: PASS (0 checks) — HARNESS_PARKED=1 armed; this file parks two A8 originals as quoted comments (the Phase 1 "first
+     FAIL bg1.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; "name": "PARKED, generation 3 [#136 successor] (was generation 2: the board door keeps the olive value --accent-door (#4F5730) and rests at opac
+parked 10: failure lines 25/25 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL ab3.mjs :: ROWS-SHADOW VERIFY: PASS (65 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (54 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"R1(a): a LOOSE-origin page shows none of th
+parked 4: failure lines 29/29 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL arbor-pause-focus.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; ARBOR-PAUSE-FOCUS PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; ARBOR-PAUSE-FOCUS VERIFY: FAIL - 1/3 failed
+parked 2: failure lines 28/28 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL b2-1.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"S6g: QuickSprint's own Save button reads \\\"Save to Binder\\\", never \\\"Save to project\\\"\") - generation 2, RETIRED
+     FAIL reorg-arbor-rail-live.mjs :: PASS PARKED (was "A4 DRAWERS opened stands 12 px out in olive with cream words (4.5:1 or better), and its pop-out is edged 3 px in olive", read false) - SUPERSEDED: #129 (Fable, Nov 24, 11:29 am): 12 px out ran the cloth
+RED 13 parked:b3.mjs parked:one-drawer.mjs parked:s1.mjs parked:page-templates-r2.mjs parked:tu1.mjs parked:fx7.mjs parked:sized-by-hand-logic.mjs parked:a11y-tutor-live-region.mjs parked:bg1.mjs parked:ab3.mjs parked:arbor-pause-focus.mjs parked:b2-1.mjs parked:reorg-arbor-rail-live.mjs
+UNFINISHED 0 

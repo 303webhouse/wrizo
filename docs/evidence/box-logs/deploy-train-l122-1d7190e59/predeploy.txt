@@ -1,0 +1,6 @@
+﻿L122 - train-l122-1 1d7190e59ce2adfdbbc5dd79e98f701133b73ce1 (tree 8b6c51d5c) = l122-joined at the sha Fable cleared
+utc 2026-12-26 09:34:46
+HEAD = origin/train-l122-1; origin/main af9eea6cd (merge-tree clean, 0b878c503); tracked tree clean. Live 029a4e6c1 is contained.
+diff vs live outside the web app: apps/desktop/package.json and pnpm-lock.yaml only (six @fontsource packages). No server change, new env name, database statement or workflow file.
+fresh install (frozen lockfile, +6); nomad-reorg-css gate: no content change; local web bundle index-Che-8uC5.js (= the hosted bundle for this sha); server build exit 0; smoke before 6/6
+full pair on this commit: 51914852175, 51919213552, parked 51914854509, 0 unfinished; every red named by FIX (reports\FIX.md, 2:26 am). Fable: L122 IS CLEARED (Dec 26, 2:30 am). Shipped on the standing yes. CHAT 1 holds the PC's turn. No roll-back below 59adf1c9b (storage).
