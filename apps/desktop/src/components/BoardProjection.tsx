@@ -168,7 +168,8 @@ export function StoryboardProjection({ boxes, setBoxes, labelFor, readOnly, begi
   }
   return (
     <div className="board-projection board-storyboard" data-board-projection="storyboard">
-      <div className="board-lanes">
+      {/* one lane: its Cards stand in rows across the whole Board, small panels, read left to right (Fable, Dec 26, the comic walk) */}
+      <div className={struct.lanes.length === 1 ? 'board-lanes board-lanes--one' : 'board-lanes'}>
         {struct.lanes.map((lane) => (
           <LaneColumn key={lane.id || '__default'} lane={lane} boxes={boxes} setBoxes={setBoxes}
             labelFor={labelFor} laneOptions={laneOptions} readOnly={readOnly} sceneWord={sceneWord} onAddScenes={onAddScenes} dimmed={dimmed} onOpen={onOpen} />
