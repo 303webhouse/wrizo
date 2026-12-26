@@ -52,7 +52,7 @@ export async function runReds({ name, steps }) {
       if (!ok) {
         bad.push(`${s.script}${theme ? ' ' + theme : ''}${s.tone ? ' ' + s.tone : ''}${on}`);
         const lines = r.text.split(/\r?\n/);
-        const fails = lines.filter((l) => /^FAIL\b/.test(l)).slice(0, 6);
+        const fails = lines.filter((l) => /^FAIL\b|\] \S+ FAIL /.test(l)).slice(0, 6);   // PROBE
         for (const l of (fails.length ? fails : lines.filter((l) => l.trim()).slice(-4))) console.log('    ' + l.replace(/^\s+/, '').slice(0, 400));
       }
     }
