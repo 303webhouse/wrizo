@@ -210,26 +210,23 @@ await step('T1 the way in', async () => {
   log('   theme: ' + (await ev(`document.documentElement.getAttribute('data-theme')`)));
 });
 
-await step('T2 a new Page', async () => {
-  if (!(await press({ sel: '.wz-reorg-new' }, 1500))) await press({ text: 'New' }, 1500);
-  await shot('new-window'); await names('in New');
-  log('   kinds: ' + JSON.stringify(await ev(`[...document.querySelectorAll('[data-new-kind], [data-door]')].map((e) => e.getAttribute('data-new-kind') || 'door:' + e.getAttribute('data-door'))`)));
-  if (!(await press({ sel: '[data-new-kind="page"]' }, 2000))) await press({ text: 'Page' }, 2000);
-  await shot('after-page-pressed'); await names('after Page');
-});
-
-await step('T3 write', async () => {
-  if (!(await ev(`!!(document.activeElement && (document.activeElement.isContentEditable || document.activeElement.tagName === 'TEXTAREA'))`))) { log('   the caret is not in the page yet: a tap on the page'); await tapAt(size.w / 2, 300); }
+await step('T2 pick a look, write the hundred words', async () => {
+  await press({ text: process.env.WS_LOOK === 'arbor' ? 'Start in Arbor' : 'Start in Machina' }, 4000);
+  await shot('free-write-fresh'); await names('in Free Write');
+  if (!(await ev(`!!(document.activeElement && document.activeElement.isContentEditable)`))) { log('   the caret is not in the page yet: a tap on the page'); await tapAt(size.w / 2, 300); }
   await type("The keeper's log"); await enter();
   await type('Night one. Forty ships went out past the light and forty came home, and I wrote the number down.'); await enter();
   await type('Night nine. Forty ships, thirty-nine counted back, and the fog did not lift till morning.'); await enter();
-  await sleep(1500);
-  log('   ' + (await selection()));
-  await shot('written'); await names('while writing');
+  await type('I went down to the slip with the lamp and counted them again by their names, one after another, the way my father taught me before his eyes failed him.'); await enter();
+  await type('The Marigold was not there. Nobody on the quay would say her name, and the harbour master shut his book without looking at me.'); await enter();
+  await type('At noon her brother came to the door and asked whether I was sure, and I told him that I had counted twice, as I always do, and that the second count never differs.'); await enter();
+  await sleep(5000);
+  await shot('hundred-words'); await names('after the hundred words');
 });
 
 await step('T4 choose a line and make it bold', async () => {
   const at = await wordAt('lift');
+  log('   the page: ' + (await ev('location.hash')));
   if (!at) { log('   the word "lift" is nowhere on screen'); return; }
   await holdAt(at.x, at.y);
   log('   after a long press: ' + (await selection()));
