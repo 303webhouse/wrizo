@@ -2469,7 +2469,7 @@ export const CANONICAL_CHROME = {
   tutorDisclosureBodyV2: 'When you ask the Tutor, your question — and any new writing on this page since the Tutor last read it — travels to the language model provider configured for this app. Nothing is ever sent unless you ask. Your pages remain yours.',
   tutorDisclosureBodyV3: "When you ask the Tutor, your question — and any new writing on this page since the Tutor last read it, and any facts you've saved in this book's Bible — travels to the language model provider configured for this app. Nothing is ever sent unless you ask. Your pages remain yours.",
   // behind a "?" beside the Ask box, no standing text [deskLexicon §43]
-  tutorDisclosureBodyV4: "Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.",
+  tutorDisclosureBodyV4: "Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.",
   // before her first send, and always under Ask (TUTOR-B with TRUST, Dec 4; Fable's words)
   tutorAgreeLine: 'What you ask, and the writing that goes with it, goes to DeepSeek, a company in China, which writes the reply with AI.',
   tutorAgreeYes: 'I Agree',
