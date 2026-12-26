@@ -2058,7 +2058,7 @@ export function BoardEditor({ id }: { id: string }) {
                   data-graft-knob="true"
                   data-active={inMode && threadArmedFrom === box.id && connectFromKnob ? 'true' : 'false'}
                   title={t('graftKnobTip')}
-                  aria-label={t('graftKnobTip')}
+                  role="img" aria-label={t('graftKnobTip')}
                 >
                   {/* the knob's glyph: the theme's INPUT icon through the shared seam (Flux: the arrow into a socket; a theme with no set draws the plain dot) */}
                   <ThemeIcon id="input" fallback={null} size={16} />

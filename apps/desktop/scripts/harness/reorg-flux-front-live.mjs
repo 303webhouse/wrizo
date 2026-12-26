@@ -258,7 +258,9 @@ await withHarness(async (app) => {
   // ok('FF9 Uplink: MARKUP is greyed with Flux\'s note, and TRACKS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Markup and Ink lock at Uplink. Patch to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
   // SUPERSEDED (Nov 30: the greyed first tab reads Text, so its note names it Text): the original, verbatim:
   // ok('FF9 [successor] Publish: TEXT is greyed with Flux\'s note, and SECTIONS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Format and Ink lock at Publish. Revise to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
-  ok('FF9 [successor] Publish: TEXT is greyed with Flux\'s note, and SECTIONS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Text and Ink lock at Publish. Revise to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
+  // PARKED, NOT DELETED (Fable, Dec 26: one sentence in every look, and true of a story, which has no Ink tab). As it stood, verbatim:
+  //> ok('FF9 [successor] Publish: TEXT is greyed with Flux\'s note, and SECTIONS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Text and Ink lock at Publish. Revise to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
+  ok('FF9-B [successor] Publish: TEXT is greyed with the note, and SECTIONS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Your words rest in Publish. Go back to Revise to change them.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
 
   // FF23: read from the pixels of each piece: the commonest pixel is the paper, and the pixel farthest from it is the ink's core
   await open(app, 'ff-2');

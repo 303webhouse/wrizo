@@ -257,10 +257,10 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     <div className="wz-strip wz-reorg-rail" data-reorg-rail="" data-pergola={wood ? '' : undefined} data-names-away={away ? '' : undefined} data-rail-names={named ? undefined : 'off'} ref={railRef}>
       {/* on the diamonds a pin has no name beside it: it comes out under the pointer whether Rail names is on or off */}
       {(!named || wood) && <RailTip rail={railRef} doors={!named || away} pins={wood} wood={wood} />}
-      {/* 1. where she is: her Project's box and name; it opens her Project's own list (Unfiled writing has no list: its door is UNFILED) */}
+      {/* 1. where she is: her Project's box and name; it opens her Project's own list. Where that is the Shelf it opens the Shelf's (Fable, Dec 26: it stood there like the others and a press did nothing, for every writer whose Page is in no Project yet) */}
       {!logIsHere && has.projects && <div className="wz-strip-section wz-reorg-where">
         <button type="button" className="wz-strip-item wz-reorg-where-item" data-reorg-where={here ?? 'unfiled'} data-rail-word={hereName}
-          aria-disabled={here == null ? 'true' : undefined} aria-pressed={here == null ? undefined : listShown(here)} onClick={here == null ? undefined : () => openListOf(here)}
+          aria-pressed={here == null ? open === 'reorg-unfiled' : listShown(here)} onClick={here == null ? () => { if (open !== 'reorg-unfiled') noteDoor('rail:reorg-unfiled'); toggle('reorg-unfiled'); } : () => openListOf(here)}
           aria-label={fill(t('reorgWhereLabel'), hereName)} aria-current="location" title={placeRead?.hint}>
           <RailBox id={here} name={hereName} size="rail" />
           <span className="wz-strip-label wz-reorg-where-name" style={saidBy ? { display: 'none' } : undefined}>{hereName}</span>
@@ -314,7 +314,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
 
   function worldButton(side: 'l' | 'r' | undefined) {
     return (
-      <button key="world" type="button" data-world-door="" data-rail-word={t('worldRoom')} data-zig={side} className={`wz-strip-item${inWorld ? ' active' : ''}`} aria-current={inWorld ? 'page' : undefined}
+      <button key="world" type="button" data-world-door="" data-rail-word={t('worldRoom')} aria-label={t('worldRoom')} data-zig={side} className={`wz-strip-item${inWorld ? ' active' : ''}`} aria-current={inWorld ? 'page' : undefined}
         onClick={() => { if (inWorld || !worldDoor) return; noteDoor('rail:world'); if (entry.pageType !== 'board') leaveForWorld(entry.id, worldDoor); navigate(`/world/${worldDoor}`); }}>
         <span className="wz-strip-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg></span>
         <span className="wz-strip-label">{t('worldRoom')}</span>

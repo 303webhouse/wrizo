@@ -86,7 +86,7 @@ step('P7 Fountain and Final Draft keep her capitals in At Rise, and FDX calls it
 step('P8 Replace keeps her case in At Rise', () => {
   const T = load('../../src/store/scriptText.ts');
   const F = { findAll: (text, q) => { const out = []; for (let at = text.toLowerCase().indexOf(q.toLowerCase()); at >= 0; at = text.toLowerCase().indexOf(q.toLowerCase(), at + q.length)) out.push(at); return out; } };
-  const R = load('../../src/reorg/search/replaceScript.ts', { '../../store/scriptMetrics': M, '../../store/scriptText': T, './searchFind': F });
+  const R = load('../../src/reorg/search/replaceScript.ts', { '../../store/scriptMetrics': M, '../../store/scriptText': T, './searchFind': F, '../../store/plainQuotes': load('../../src/store/plainQuotes.ts') });
   const doc = { v: 1, scenes: [{ id: 'h', heading: el('h', 'scene', 'the quay'), body: [el('r', 'shot', 'AT RISE: Ada mends a net.')] }] };
   const at = [T.serializeScriptDoc(doc).toLowerCase().indexOf('net')];
   const play = R.replaceInScript(doc, at, 'net', 'sail', (f, p) => p, 'stage').doc.scenes[0].body[0].text;

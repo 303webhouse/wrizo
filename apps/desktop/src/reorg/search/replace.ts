@@ -9,6 +9,7 @@ import { replaceInScript, sameScriptLines } from './replaceScript';
 import { marksOfSettings, marksPatch } from '../../store/partMarks';   // her marks (Marks tip 1): a replace moves them with their words, as her typing does
 import { afterReplace, restoreAfterReplace } from '../../store/markOps';
 import { noteOwnAct, noteTakenBack, type OwnAct } from '../../store/ownAct';
+import { sameWord } from '../../store/plainQuotes';
 
 // FIND AND REPLACE INSIDE THE CURRENT DOC (reorg plan draft 2, section 3 item 4; the prototype's replaceHits). Only the words of the Doc she is in
 // are ever replaced (the menu passes this Doc's finds and nothing else); across a Project is a later bet. Each press is one step to undo. A find
@@ -73,7 +74,7 @@ export function replaceHits(hits: Hit[], q: string, put: string): ReplaceSaid | 
     const told: Array<{ start: number; removed: number; added: string }> = [];
     for (const h of [...list].sort((a, b) => b.at - a.at)) {
       const found = text.slice(h.at, h.at + h.len);
-      if (found.toLowerCase() !== q.toLowerCase()) continue;
+      if (!sameWord(found, q)) continue;
       const added = keepCapital(found, put);
       text = text.slice(0, h.at) + added + text.slice(h.at + h.len);
       told.push({ start: h.at, removed: h.len, added });

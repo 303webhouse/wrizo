@@ -67,8 +67,11 @@ try {
       const spot = await ev("(() => { const ed = document.querySelector('.forward-only-editor'); const r = ed.getBoundingClientRect(); const rg = document.createRange(); const t = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT).nextNode(); rg.setStart(t, 4); rg.setEnd(t, 5); const w = rg.getBoundingClientRect(); const sheet = ed.closest('.mode-page').getBoundingClientRect(); return { paper: [Math.round(r.left + 24), Math.round(Math.min(r.bottom + 60, sheet.bottom - 12, innerHeight - 40))], word: [Math.round(w.left + w.width / 2), Math.round(w.top + w.height / 2)] }; })()");
       await rightAt(spot.paper[0], spot.paper[1]); await sleep(600);
       const blank = await lines();
-      ok(`[${name}] C9 nothing chosen, on bare paper: Paste, and under it Copy All`, JSON.stringify(blank) === JSON.stringify(['Paste', 'Copy page text']), blank);
-      await ev("window.__wzLastCopy = null; true"); await pick('Copy page text'); await sleep(500);
+      // SUCCESSOR (Fable, Dec 26: the row is called Copy All in every look, as this check's own name says; it read "Copy page text", and "Clone page text" in Flux). As the two stood, verbatim:
+      //> ok(`[${name}] C9 nothing chosen, on bare paper: Paste, and under it Copy All`, JSON.stringify(blank) === JSON.stringify(['Paste', 'Copy page text']), blank);
+      ok(`[${name}] C9 nothing chosen, on bare paper: Paste, and under it Copy All`, JSON.stringify(blank) === JSON.stringify(['Paste', 'Copy All']), blank);
+      //> await ev("window.__wzLastCopy = null; true"); await pick('Copy page text'); await sleep(500);
+      await ev("window.__wzLastCopy = null; true"); await pick('Copy All'); await sleep(500);
       const all = await ev("window.__wzLastCopy ?? ''");
       ok(`[${name}] C10 Copy All takes the whole Page`, /third stair/.test(all) && /kitchen/.test(all), all);
       const passed = await rightAt(spot.word[0], spot.word[1]); await sleep(400);

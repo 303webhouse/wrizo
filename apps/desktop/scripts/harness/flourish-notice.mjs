@@ -34,8 +34,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 
 const THEMES = [
-  { id: 'plateau', name: 'Arbor', on: 'The Rhizome is on', turn: 'Turn off', off: 'The Rhizome is off', drawn: (s) => s.rhizome && !s.bar, quiet: (s) => !s.rhizome && s.bar },
-  { id: 'flux', name: 'Flux', on: 'GLITCH MODE ENABLED', turn: 'Turn off', off: 'GLITCH MODE OFF', drawn: (s) => s.checked === 'true', quiet: (s) => s.checked === 'false' },
+  // PARKED, NOT DELETED (Fable, Dec 26: one set of words; the act is "Turn Off" in every look). As they stood, verbatim:
+  //> { id: 'plateau', name: 'Arbor', on: 'The Rhizome is on', turn: 'Turn off', off: 'The Rhizome is off', drawn: (s) => s.rhizome && !s.bar, quiet: (s) => !s.rhizome && s.bar },
+  //> { id: 'flux', name: 'Flux', on: 'GLITCH MODE ENABLED', turn: 'Turn off', off: 'GLITCH MODE OFF', drawn: (s) => s.checked === 'true', quiet: (s) => s.checked === 'false' },
+  { id: 'plateau', name: 'Arbor', on: 'The Rhizome is on', turn: 'Turn Off', off: 'The Rhizome is off', drawn: (s) => s.rhizome && !s.bar, quiet: (s) => !s.rhizome && s.bar },
+  { id: 'flux', name: 'Flux', on: 'GLITCH MODE ENABLED', turn: 'Turn Off', off: 'GLITCH MODE OFF', drawn: (s) => s.checked === 'true', quiet: (s) => s.checked === 'false' },
   { id: 'machina', name: 'Machina', on: 'Run Strip On', turn: 'Turn Off', off: 'Run Strip Off', drawn: (s) => s.run && !s.plain, quiet: (s) => !s.run && s.plain },
 ];
 

@@ -9,6 +9,7 @@ import { getDrawers, getJournalEntry } from '../../store/persistence';
 import { partsOfDoc } from '../partsSeam';
 import { listOf, NOTEBOOK, projectOfEntry, unfiledDocs, unfiledMembers, type RailDoc } from '../railData';
 import { docCalled } from '../../store/docName';
+import { readFor } from '../../store/plainQuotes';
 
 // THE REORG'S SEARCH, what it finds (pure reads of the store; reorg plan draft 2 section 3 item 3, the prototype's runSearch, Nick's Nov 14
 // rulings). Three reaches: This Doc (the words of the Doc she is in, by Part), This Project (its Docs, then its Boards: a Board by its name
@@ -25,12 +26,11 @@ export interface Hit { key: string; entryId: string; boxId: string | null; at: n
 export interface HitGroup { id: string; kind: 'part' | 'doc' | 'board' | 'top'; name: string; /** a Section's own name, where she gave it one */ called?: string; n: number; rows: Hit[]; here: boolean; /** a loose Page with no name of its own: the day it was begun stands before its first words */ begun?: string }
 export interface Found { q: string; reach: Reach; groups: HitGroup[]; here: Hit[]; total: number; project: string | null }
 
-/** Where q is in text: upper and lower case alike, no two overlapping. */
+/** Where q is in text: upper and lower case alike, a quote finding either kind (store/plainQuotes.ts), no two overlapping. */
 export function findAll(text: string, q: string): number[] {
   const out: number[] = [];
   if (!q) return out;
-  const lo = text.toLowerCase();
-  const ql = q.toLowerCase();
+  const read = readFor(q), lo = read(text), ql = read(q);
   let at = lo.indexOf(ql);
   while (at !== -1) { out.push(at); at = lo.indexOf(ql, at + ql.length); }
   return out;

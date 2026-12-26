@@ -85,13 +85,13 @@
 
 /* ---------- THE MENU BARS: dark in BOTH tones, their temperature by CAST ----------
    The top bar, the rail and the "..." carry the bar's own tokens, so they letter in the bar's labels on the bar in either room. */
-:root[data-machina2][data-theme='machina'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu){
+:root[data-machina2][data-theme='machina'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu:not(.wz-dots)){
   --ink-950:#1E262E; --ink-900:#1E262E; --chrome-surface:#1E262E; --rail-surface:#1E262E; --desk-ground:#1E262E; --ink-800:#27313B;
   --ink-border:#2E3A46; --ink-border-strong:#46525E;
   --text-hi:#E6E8EA; --text-mid:#E6E8EA; --text-low:#9AA1A8;
   --help:#8FA3B8; --help-hi:#B4C3D2; --text-accent:#8FA3B8; --accent-door:#8FA3B8; --machina2-guide:#8FA3B8;
 }
-:root[data-machina2][data-theme='machina'][data-cast='neutral'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu){
+:root[data-machina2][data-theme='machina'][data-cast='neutral'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu:not(.wz-dots)){
   --ink-950:#201E1B; --ink-900:#201E1B; --chrome-surface:#201E1B; --rail-surface:#201E1B; --desk-ground:#201E1B; --ink-800:#2A2724;
   --ink-border:#332F2A; --ink-border-strong:#4A453F;
   --text-hi:#E6E2DB; --text-mid:#E6E2DB; --text-low:#A09A91;
@@ -113,8 +113,8 @@
 :root[data-machina2][data-theme='machina'] .brand-mark::after{ border-color:currentColor; }
 
 /* the bars' own "where you are" text (the token is the label colour, resolved per surface) */
-:root[data-machina2][data-theme='machina'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu){ --accent-rest:#E6E8EA; }
-:root[data-machina2][data-theme='machina'][data-cast='neutral'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu){ --accent-rest:#E6E2DB; }
+:root[data-machina2][data-theme='machina'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu:not(.wz-dots)){ --accent-rest:#E6E8EA; }
+:root[data-machina2][data-theme='machina'][data-cast='neutral'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu:not(.wz-dots)){ --accent-rest:#E6E2DB; }
 
 /* ---------- BRASS: where the writer acted, as a MARK (an underline, an edge, a notch) - never a resting text colour ----------
    "where you are" letters in the label colour (--accent-rest = the surface's labels: brass text on the light room is 1.9:1); the current mode
@@ -311,7 +311,7 @@
 :root[data-machina2][data-theme='machina'][data-tc-accent][data-machina2-room='light']{ --help:var(--tc-accent-deep) !important; --text-accent:var(--tc-accent-deep) !important; --machina2-guide:var(--tc-accent-deep) !important; --machina2-guide-mark:var(--tc-accent-deep) !important; }
 :root[data-machina2][data-theme='machina'][data-tc-accent][data-page='light']{ --accent-door:var(--tc-accent-deep) !important; }
 :root[data-machina2][data-theme='machina'][data-tc-accent][data-page='dark']{ --accent-door:var(--tc-accent-lit) !important; }
-:root[data-machina2][data-theme='machina'][data-tc-accent] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu){ --help:var(--tc-accent-lit) !important; --text-accent:var(--tc-accent-lit) !important; --machina2-guide:var(--tc-accent-lit) !important; --accent-door:var(--tc-accent-lit) !important; }
+:root[data-machina2][data-theme='machina'][data-tc-accent] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu:not(.wz-dots)){ --help:var(--tc-accent-lit) !important; --text-accent:var(--tc-accent-lit) !important; --machina2-guide:var(--tc-accent-lit) !important; --accent-door:var(--tc-accent-lit) !important; }
 
 /* THE FOOT OF THE WINDOW (Fable, Dec 4, from FIX's Machina sweep): the height budget counts a 63 px top bar and Machina's is 52, so the desk ended 11 px short
    and the darker ground showed under it. The desk now reaches the foot; nothing above it moves. Not on a narrow window, where the rail is a bar down there. */

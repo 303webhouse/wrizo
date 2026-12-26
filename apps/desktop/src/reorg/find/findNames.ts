@@ -3,6 +3,7 @@
 import type { JournalEntry } from '../../types';
 import { firstLine } from '../../store/entryText';
 import { unnamedDoc } from '../../store/docName';
+import { readFor } from '../../store/plainQuotes';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getJournalEntries, getSystemKind } from '../../store/persistence';
 import { allDocRows, projectOfEntry, type RailDoc } from '../railData';
@@ -57,11 +58,11 @@ export function namesOf(w: ReturnType<typeof useOneWords>, here: string | null):
 const ORDER: Record<NamedKind, number> = { page: 0, person: 1, section: 2, board: 3, project: 4 };
 /** Her things and her people that go by what she typed, the nearest name first; of two as near, what is in the Project she is in, then the kind, then what changed last. */
 export function findNamed(all: readonly Named[], people: readonly Found[], raw: string, here: string | null): NamedRow[] {
-  const word = raw.trim().toLowerCase();
+  const read = readFor(raw), word = read(raw.trim());
   if (word.length < 2) return [];
   const rows: NamedRow[] = [];
   const add = (n: Named) => {
-    const s = n.name.toLowerCase(), at = s.indexOf(word);
+    const s = read(n.name), at = s.indexOf(word);
     if (at >= 0) rows.push({ ...n, at, near: s === word ? 0 : at === 0 ? 1 : /[\p{L}\p{N}]/u.test(s[at - 1]!) ? 3 : 2 });
   };
   all.forEach((n) => { if (!n.byWords) add(n); });

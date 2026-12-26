@@ -427,7 +427,7 @@
    wood and pergola around them"). By day they carry the night room's tokens, so they letter in cream on #1B120C exactly as by night (the
    "..." too, now inside the bar). Colour only: no box property, so no rect moves.
    ========================================================================================================================================== */
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu){
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu:not(.wz-dots)){
   --ink-950:#120A06; --ink-900:#1B120C; --ink-800:#261A12; --ink-border:#3A2A1C; --ink-border-strong:#4A3726; --chrome-surface:#1B120C; --desk-ground:#1B120C;
   --arbor-line:#9C8A6E; --arbor-letter:#EFE4CB; --text-hi:#EDE6DA; --text-mid:#B5A998; --text-low:#B9AA8C; --arbor-guide:#A7B27E; --accent-rest:#85914C;
   --help:#A7B27E; --help-hi:#EFE4CB;
@@ -439,7 +439,7 @@
    them off the warm waypoint). Lettering: cream 8.29 / 13.60, quiet #BDB09A 4.91 / 8.05, sage 4.64 / 7.62, brass 4.86 / 7.97 (day / night). */
 :root[data-arbor2][data-theme='plateau'] :is(.chrome-top.sprint-nav, .gh-corner-glyph){ background-color:var(--arbor2-bar); border-color:var(--arbor2-bar-line); }
 :root[data-arbor2][data-theme='plateau'] :is(.desk-frame-strip, .desk-rail){ --desk-ground:var(--arbor2-bar); background-color:var(--arbor2-bar); border-color:var(--arbor2-bar-line); }
-:root[data-arbor2][data-theme='plateau'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu){ --ink-900:var(--arbor2-bar); --chrome-surface:var(--arbor2-bar); --ink-border:var(--arbor2-bar-line); --text-mid:#BDB09A; --accent-rest:#A7B27E; }
+:root[data-arbor2][data-theme='plateau'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu:not(.wz-dots)){ --ink-900:var(--arbor2-bar); --chrome-surface:var(--arbor2-bar); --ink-border:var(--arbor2-bar-line); --text-mid:#BDB09A; --accent-rest:#A7B27E; }
 /* (after g18, runs 41914807736 / 41913722381: the night olive #85914C on the bars measured 4.32:1 mid-fade, as the bar mixed toward the day olive;
    the bars' olive marks are the sage #A7B27E in both rooms - 7.62:1 on the brown, 4.64:1 on the olive) */
 
@@ -484,8 +484,8 @@
 :root[data-arbor2][data-theme='plateau']{ --arbor2-chrome-face:'Alegreya Sans', var(--font-ui); }
 :root[data-arbor2][data-theme='plateau'] :is(.desk-frame-strip .wz-strip-label, .desk-rail-label),
 :root[data-arbor2][data-theme='plateau'] .chrome-top.sprint-nav :is(.sprint-crumb, .btn-quiet){ font-family:var(--arbor2-chrome-face); font-weight:400; font-size:13px; letter-spacing:.04em; }
-:root[data-arbor2][data-theme='plateau'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .gh-corner-menu){ font-family:var(--arbor2-chrome-face); }
-:root[data-arbor2][data-theme='plateau'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .gh-corner-menu) :is(button, input, select, label):not([style*='font-family']){ font-family:var(--arbor2-chrome-face); }
+:root[data-arbor2][data-theme='plateau'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .gh-corner-menu:not(.wz-dots)){ font-family:var(--arbor2-chrome-face); }
+:root[data-arbor2][data-theme='plateau'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .gh-corner-menu:not(.wz-dots)) :is(button, input, select, label):not([style*='font-family']){ font-family:var(--arbor2-chrome-face); }
 :root[data-arbor2][data-theme='plateau'] :is(.wz-sliver-h, .wz-cascade-panel-title, .wz-drawers-cluster-title){ font-family:var(--font-proseSerif); font-variant-caps:small-caps;
   text-transform:none; letter-spacing:.06em; font-size:12px; color:var(--text-mid); }
 /* the drawer tabs (the cloths) keep the chrome face too */
@@ -1048,7 +1048,7 @@
 
 /* r19 §18.2 - the bars' lettering by day (after the first green leg 41902687605): quiet #BDB09A (4.91:1 on the olive) and the sage #A7B27E for
    the olive marks (the PLAN arrow was --accent-rest #85914C, 3.07:1 on the olive). Same specificity as r5's day re-scope above, later. */
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu){ --text-mid:#BDB09A; --accent-rest:#A7B27E; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu:not(.wz-dots)){ --text-mid:#BDB09A; --accent-rest:#A7B27E; }
 
 /* r19 (the Wrizors' nov4c, polish 6): the Tutor question box's focus ring was the browser's heavy black; Arbor's own ring instead (the room's olive, 1 px) */
 :root[data-arbor2][data-theme='plateau'] .wz-tutor-convo-input:focus, :root[data-arbor2][data-theme='plateau'] .wz-tutor-convo-input:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:1px; box-shadow:none; }
@@ -1116,7 +1116,7 @@
 :root[data-arbor2][data-theme='plateau'][data-wz-writing='true'] .desk-frame-stage--prose .mode-scroll::-webkit-scrollbar-thumb{ background:transparent; }
 :root[data-arbor2][data-theme='plateau'] :is(.mode-scroll, .wz-sliver-panel, .wz-tutor-panel, .wz-cascade-panel-body){ scrollbar-gutter:auto; }
 /* the "..." menu's full-screen line (an inline muted grey, near-invisible on the bar's ground): the bar's own cream */
-:root[data-arbor2][data-theme='plateau'] :is(.gh-corner-menu, .chrome-fade) button[aria-label$='full screen']{ color:var(--arbor-letter, #EFE4CB) !important; }
+:root[data-arbor2][data-theme='plateau'] :is(.gh-corner-menu:not(.wz-dots), .chrome-fade:not([data-rail-more-menu])) button[aria-label$='full screen']{ color:var(--arbor-letter, #EFE4CB) !important; }
 
 /* r22 - NOTE 3, THREE DARKER NIGHT BROWNS FOR NICK TO PICK (Nick's walk, Nov 8: "Render THREE darker dark-mode browns that keep the lamplight
    glow"; Fable's ruling 2: "ALL night-room browns step darker together (the room ground, rails, panels, the dark page), keeping the lamplight's
@@ -1161,7 +1161,7 @@
 :root[data-arbor2][data-theme='plateau'][data-tc-accent]{ --accent-rest:var(--tc-accent-lit) !important; --arbor-guide:var(--tc-accent-lit) !important; --help:var(--tc-accent-lit) !important; --accent-door:var(--tc-accent-deep) !important; }
 :root[data-arbor2][data-theme='plateau'][data-tc-accent][data-arbor2-room='day']{ --accent-rest:var(--tc-accent-deep) !important; --arbor-guide:var(--tc-accent-deep) !important; --help:var(--tc-accent-deep) !important; }
 :root[data-arbor2][data-theme='plateau'][data-tc-accent][data-page='dark']{ --accent-door:var(--tc-accent-lit) !important; }
-:root[data-arbor2][data-theme='plateau'][data-tc-accent] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu){ --accent-rest:var(--tc-accent-lit) !important; --arbor-guide:var(--tc-accent-lit) !important; --help:var(--tc-accent-lit) !important; }
+:root[data-arbor2][data-theme='plateau'][data-tc-accent] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu:not(.wz-dots)){ --accent-rest:var(--tc-accent-lit) !important; --arbor-guide:var(--tc-accent-lit) !important; --help:var(--tc-accent-lit) !important; }
 /* every folder tab the one cloth, and the open drawer's border with it */
 :root[data-arbor2][data-theme='plateau'][data-tc-tabs]:not([data-arbor2-off~='tabs']) .arbor2-c2 .wz-drawer-tab{ background:var(--tc-tab) !important; color:var(--tc-tab-ink) !important; -webkit-text-fill-color:var(--tc-tab-ink) !important; }
 :root[data-arbor2][data-theme='plateau'][data-tc-tabs]:not([data-arbor2-off~='tabs']) :is(.desk-frame-sliver-anchor, .desk-frame-stage){ --arbor2-chosen-l:var(--tc-tab) !important; --arbor2-chosen-r:var(--tc-tab) !important; }
