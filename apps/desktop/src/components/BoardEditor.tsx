@@ -4,7 +4,7 @@ import { ThemeIcon } from './ThemeIcon';
 import { liveBoxes, tombstone } from '../store/boxTombstones';
 import { withCardText } from '../store/textMarks';
 import { tickedLine, toggleTick, untick } from '../store/tickLines';
-import { keepPlace, takePlace } from './board/tagDoor';
+import { forgetBoardPlace, keepPlace, takePlace } from './board/tagDoor';
 import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
@@ -786,9 +786,11 @@ export function BoardEditor({ id }: { id: string }) {
     setBoxes(prev => prev.map(b => (b.id === boxId ? withCardText(b, after) : b)));
   };
 
-  // a chip on a Card is a door to its tag's view; where she was on this Board is put back when she returns
-  const openTag = (tag: string) => { keepPlace(id, canvasRef.current); flushNow(); navigate(`/tags/${encodeURIComponent(tag)}`, { state: { fromId: id } }); };
-  useEffect(() => { const frame = requestAnimationFrame(() => requestAnimationFrame(() => takePlace(id, canvasRef.current))); return () => cancelAnimationFrame(frame); }, [id]);
+  // a chip on a Card is a door to its tag's view
+  const openTag = (tag: string) => { flushNow(); navigate(`/tags/${encodeURIComponent(tag)}`, { state: { fromId: id } }); };
+  // where she was on this Board is put back when she returns, whichever way she left it (board/tagDoor.ts); a Card she asked for by name comes first. Read as she leaves, while the Board still stands (a layout effect's cleanup)
+  useEffect(() => { const at = location.state as { openCardId?: string } | null; if (at?.openCardId) forgetBoardPlace(id); return takePlace(id, () => canvasRef.current); }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => () => keepPlace(id, canvasRef.current), [id]);
 
   // never the whole list from before: a Card added since stays, and so do words written since (board-undo-keeps)
   const undo = () => {

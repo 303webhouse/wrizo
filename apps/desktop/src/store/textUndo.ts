@@ -130,6 +130,8 @@ export interface TextUndoStack {
   /** #82: words arrived from another window, so every state this history holds is mapped through them (`map`: a state's text -> that text with theirs in it). Only the last REBASE_KEEP steps are kept
    * (each is one merge of the page's text); their carets are dropped (an undo puts the caret at the change, as it does for any step). The next edit opens a fresh step. */
   rebase(map: (text: string) => string): void;
+  /** Only the last `steps` of it: a Page she has left keeps no more (keepUndoStack below). */
+  trim(steps: number): void;
 }
 
 // #74: a step remembers the caret of the edit that MADE it (or the page's first caret), which is not where the edit it undoes was: an Enter in the middle of a line
@@ -219,6 +221,7 @@ export function createTextUndoStack(initial: TextSnapshot): TextUndoStack {
     canUndo: () => past.length > 0,
     canRedo: () => future.length > 0,
     peek: () => current,
+    trim(steps) { if (past.length > steps) past.splice(0, past.length - steps); if (future.length > steps) future.splice(0, future.length - steps); },
     rebase(map) {
       if (past.length > REBASE_KEEP) past.splice(0, past.length - REBASE_KEEP);
       const through = (x: Held): Held => ({ text: map(x.text), caret: null, ...(x.act ? { act: x.act } : {}) });   // a mark act is by id and stands through another window's words
@@ -290,4 +293,21 @@ export function takeCarriedUndoStack(text: string): TextUndoStack | null {
   const c = carried;
   carried = null;
   return c && Date.now() - c.at < 5000 && c.stack.peek().text === text ? c.stack : null;
+}
+
+// HER UNDO GOES WITH HER (Fable, Dec 25). Revise, or a look at another Section or at a Board and back, makes her editor anew, and a new one had nothing to undo: a paragraph cut by mistake in Draft was gone for good once she pressed Revise.
+// Each Page's own history is kept while the app is open, the last few Pages' only, and is taken again where the Page reads as it did when she left it. In memory: nothing of it is saved.
+const PAGES_KEPT = 8;
+const left = new Map<string, TextUndoStack>();
+export function keepUndoStack(id: string, stack: TextUndoStack): void {
+  left.forEach((s, other) => { if (other !== id) s.trim(REBASE_KEEP); });
+  left.delete(id);
+  if (!stack.canUndo() && !stack.canRedo()) return;
+  left.set(id, stack);
+  if (left.size > PAGES_KEPT) left.delete(left.keys().next().value!);
+}
+export function takeKeptUndoStack(id: string, text: string): TextUndoStack | null {
+  const s = left.get(id);
+  left.delete(id);
+  return s && s.peek().text === text ? s : null;
 }

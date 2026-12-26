@@ -92,3 +92,21 @@ export function stepForward(h: ScriptHistory): ScriptSnap | null {
   h.typing = null;
   return to;
 }
+
+// HER UNDO GOES WITH HER (Fable, Dec 25; as a Page's, store/textUndo.ts): a look at another Page and back opened the script with nothing to undo. The last few scripts' histories are kept while the app is open, and taken again where the script reads as it did.
+const SCRIPTS_KEPT = 4;
+const left = new Map<string, ScriptHistory>();
+export function keepHistory(id: string, h: ScriptHistory): void {
+  left.delete(id);
+  if (!h.past.length && !h.future.length) return;
+  left.set(id, h);
+  if (left.size > SCRIPTS_KEPT) left.delete(left.keys().next().value!);
+}
+export function takeHistory(id: string, elements: ScriptEl[]): ScriptHistory | null {
+  const h = left.get(id);
+  left.delete(id);
+  if (!h || linesKey(h.present.elements) !== linesKey(elements)) return null;
+  h.present = { ...h.present, elements };
+  h.typing = null;
+  return h;
+}

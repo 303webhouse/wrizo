@@ -76,8 +76,9 @@ import { mapCaretThrough } from '../store/textMerge';
 import { wordCount } from '../store/wordCount';
 import { getCaretOffset, getSelectionEndOffset, restNearTop, setCaretOffset } from './script/caret';
 import { useStrayLetters } from '../store/strayLetters';
+import { keepLine, lineOn } from '../store/herPlaces';
 import { ActiveScriptElement, AutocompletePopover, type CaretHint, ScriptFurniture, StaticScriptElement, commitElement, openLineText, partStart, textOfPart } from './script/elements';
-import { createHistory, linesKey, noteChange, noteKeyCaret, stepBack, stepForward, type ScriptHistory } from './script/history';
+import { createHistory, linesKey, noteChange, noteKeyCaret, stepBack, stepForward, type ScriptHistory, keepHistory, takeHistory } from './script/history';
 import { storedRowToken } from '../store/persistence/entries';
 import { useExternalPageText } from '../pages/pageEditor/useExternalPageText';
 import { mergeScriptLines, scriptLineKeys } from '../store/scriptMerge';
@@ -232,13 +233,31 @@ export function ScriptEditor({ id }: { id: string }) {
   // batch 3 item 18: where she is, for the trip to a Board's full screen and back
   const placeRef = useRef<() => ScriptPlace | null>(() => null);
   const restRef = useRef<(place: ScriptPlace) => void>(() => {});
+  const moveRef = useRef<(at: number, hint: CaretHint) => void>(() => {});
+  const zoomedRef = useRef(false);
+  const sentRef = useRef(false);   // the app put her somewhere in it itself (a find, a scene, Back): that is where she wants to be
   useEffect(() => {
-    const line = takeJump(id);
-    if (line) requestAnimationFrame(() => goRef.current(line));
+    const line = takeJump(id), was = lineOn(id);
+    sentRef.current = false;
+    if (line) { requestAnimationFrame(() => goRef.current(line)); return undefined; }
+    if (!was) return undefined;
+    // she has been on this script while the app is open: she is where she was (store/herPlaces.ts); her scroll is set again once the line's own mount has settled, unless she has acted
+    const back = () => { if (!sentRef.current && scrollCapRef.current) scrollCapRef.current.scrollTop = was.scroll; }, act = () => { sentRef.current = true; };
+    const raf = requestAnimationFrame(() => {
+      const at = sentRef.current ? -1 : elementsRef.current.findIndex((el) => el.id === was.line);
+      if (at < 0) return;
+      quietMount.current = false; moveRef.current(at, was.offset);
+      requestAnimationFrame(back);
+    });
+    const again = window.setTimeout(back, 200), acts = ['keydown', 'wheel', 'pointerdown', 'touchstart'];
+    acts.forEach((n) => window.addEventListener(n, act, { capture: true, passive: true }));
+    return () => { cancelAnimationFrame(raf); window.clearTimeout(again); acts.forEach((n) => window.removeEventListener(n, act, true)); };
   }, [id]);
+  // she leaves it: read while the page still stands (a layout effect's cleanup runs before it is taken down)
+  useLayoutEffect(() => () => { const at = placeRef.current(); keepLine(id, at && !zoomedRef.current ? at : null); if (historyRef.current) keepHistory(id, historyRef.current); }, [id]);
   // SCRIPT #4 — undo and redo across the whole script (script/history.ts). In memory only, for as long as this page is open.
   const historyRef = useRef<ScriptHistory>(null as unknown as ScriptHistory);
-  if (!historyRef.current) historyRef.current = createHistory(elements, elements[0]?.id ?? null, elements[0]?.text.length ?? 0);
+  if (!historyRef.current) historyRef.current = takeHistory(id, elements) ?? createHistory(elements, elements[0]?.id ?? null, elements[0]?.text.length ?? 0);
   const typedRef = useRef(false);
   const stepHistoryRef = useRef<(back: boolean) => void>(() => {});
   useEffect(() => {
@@ -409,7 +428,7 @@ export function ScriptEditor({ id }: { id: string }) {
     };
     const onHide = () => { if (document.visibilityState === 'hidden') { doFlush(); flushNow(); } };
     document.addEventListener('visibilitychange', onHide);
-    const closeOpenScript = registerOpenScript(id, { flush: doFlush, adopt: () => adoptRef.current(), go: (line) => goRef.current(line), place: () => placeRef.current(), rest: (place) => restRef.current(place) });
+    const closeOpenScript = registerOpenScript(id, { flush: doFlush, adopt: () => adoptRef.current(), go: (line) => { sentRef.current = true; goRef.current(line); }, place: () => placeRef.current(), rest: (place) => { sentRef.current = true; restRef.current(place); } });
     return () => {
       closeOpenScript();
       document.removeEventListener('visibilitychange', onHide);
@@ -810,11 +829,14 @@ export function ScriptEditor({ id }: { id: string }) {
     requestAnimationFrame(() => { const now = activeElRef.current; if (now) restNearTop(now); });
   };
 
+  moveRef.current = moveActive;
+  zoomedRef.current = zoomed;
   placeRef.current = () => {
     const el = elements[activeIndex], sc = scrollCapRef.current;
     if (!el || !sc) return null;
     const noted = liveCaret.current?.key === `${el.id}:${seedNonce}` ? liveCaret.current.offset : null;
-    return { line: el.id, offset: noted ?? el.text.length, scroll: sc.scrollTop };
+    const node = activeElRef.current, live = node && node.contains(window.getSelection()?.anchorNode ?? null) ? getCaretOffset(node) : null;   // (a press alone is not noted: only a key is)
+    return { line: el.id, offset: live ?? noted ?? el.text.length, scroll: sc.scrollTop };
   };
   restRef.current = (place) => {
     const at = elementsRef.current.findIndex((el) => el.id === place.line);

@@ -701,7 +701,7 @@ function PageEditorView({ id }: { id: string }) {
     applyCaret: offset => { if (editorRef.current) { setCaretOffset(editorRef.current, offset); editorRef.current.dispatchEvent(new Event(CARET_PLACED)); } },
   });
 
-  const herPlace = useHerPlace({ mode, editorRef, textRef, scrollEl: () => surfaceRef.current?.querySelector<HTMLElement>('.mode-scroll') ?? null });
+  const herPlace = useHerPlace({ id, mode, editorRef, textRef, caretLeft: inkCaretRef, scrollEl: () => surfaceRef.current?.querySelector<HTMLElement>('.mode-scroll') ?? null });
   const switchMode = (next: EditorMode) => {
     if (next === mode) return;
     herPlace.note();
@@ -765,6 +765,7 @@ function PageEditorView({ id }: { id: string }) {
       if (ed && ed.isConnected) {
         const rows = !!ed.querySelector('.wz-row');   // Draft and Revise draw one row a line: a caret at the start; Free Write's insertion point is the end
         ed.focus({ preventScroll: true });
+        if (herPlace.back.current) return;   // she has been on this Section while the app is open: she is where she was (store/herPlaces.ts)
         setCaretOffset(ed, rows ? 0 : editorPlainText(ed).length);
         return;
       }

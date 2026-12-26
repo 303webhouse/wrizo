@@ -15,7 +15,7 @@ import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
 import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
-import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
+import { classifyEditKind, createTextUndoStack, keepUndoStack, registerUndoStack, takeCarriedUndoStack, takeKeptUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
 import { openCaret, revealCaret } from '../store/caretInView';
 import { compositionDraft, planHost, runElementHtml, styleRun, writeWord, type CompositionDraft, type RunHtml, type StyledRun } from './freeWriteHost';
@@ -226,6 +226,8 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   // AB2 S2 — the native listeners below attach once ([] deps), so a toggle
   // flipped mid-session (the rail's forward-lock switch) must reach
   // handleBackspace through a ref, not the closed-over prop value.
+  const marksIdRef = useRef(marksId);
+  marksIdRef.current = marksId;
   const forwardLockRef = useRef(forwardLock);
   forwardLockRef.current = forwardLock;
 
@@ -396,7 +398,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // click, which lives OUTSIDE this closure, in the parent component)
       // can record an atomic step into the SAME stack a keystroke would.
       // #82: a mount that follows words arriving from another window takes the history PageEditor carried across (rebased through them) instead of starting an empty one
-      const undoStack = takeCarriedUndoStack(initialText) ?? createTextUndoStack({ text: initialText, caret: initialText.length });
+      const undoStack = takeCarriedUndoStack(initialText) ?? (marksId ? takeKeptUndoStack(marksId, initialText) : null) ?? createTextUndoStack({ text: initialText, caret: initialText.length });
       registerUndoStack(el, undoStack);
       const mk = marksId ? attachMarkControl(el, marksId, undoStack) : null;
       // Classified at beforeinput (before the DOM mutates — the SAME
@@ -760,6 +762,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         el.removeEventListener('drop', blockPaste);
         giveBackDoor();
         mk?.detach();
+        if (marksIdRef.current) keepUndoStack(marksIdRef.current, undoStack);   // her undo goes with her: through Revise, and to another Page and back (store/textUndo.ts)
         unregisterUndoStack(el);
       };
     }

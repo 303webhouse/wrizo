@@ -65,8 +65,13 @@ export function themeChosen(): boolean {
   try { return typeof localStorage !== 'undefined' && localStorage.getItem(KEY) !== null; } catch { return true; }
 }
 
+const going = new Set<() => void>();
+/** Told just before another theme is put on, while the old one still stands: a theme lays her words out anew, and her Page keeps the line she is on (pages/pageEditor/useHerPlace.ts). */
+export function onThemeGoing(fn: () => void): () => void { going.add(fn); return () => { going.delete(fn); }; }
+
 export function setTheme(theme: ThemeId): void {
   if (!isRegistered(theme)) return; // unknown theme id — no-op, never a blank/broken root
+  if (theme !== current) going.forEach((fn) => fn());
   current = theme;
   try { localStorage.setItem(KEY, theme); } catch { /* ignore */ }
   applyAttribute(current);
@@ -82,6 +87,7 @@ export function savedTheme(): ThemeId | null {
 export function wearTheme(theme: ThemeId | null): void {
   const next = theme ?? load();
   if (!isRegistered(next) || next === current) return;
+  going.forEach((fn) => fn());
   current = next;
   applyAttribute(current);
   subs.forEach(fn => fn(current));
