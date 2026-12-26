@@ -83,7 +83,9 @@ await withHarness(async (app) => {
   const moved = (i) => s[i] ? { dx: on(s[i], b).x0 - on(base[i], b).x0, dy: on(s[i], b).y0 - on(base[i], b).y0 } : { dx: 0, dy: 0 };
   const m0 = moved(0), m1 = moved(1);
   const movedOk = s.length === 3 && Math.abs(m0.dx - 60) <= 2 && Math.abs(m0.dy - 40) <= 2 && Math.abs(m1.dx - m0.dx) < 0.01 && same(s[2], base[2]);
-  await click('.ink-undo');
+  // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+  //> await click('.ink-undo');
+  await click('.wz-ink-turn[data-turn=undo]');
   s = await strokes();
   ok('S4 the drag moves what was taken, together and alone; one Undo puts it back', movedOk && same(s, base), { m0, m1, back: same(s, base) });
 
@@ -95,7 +97,9 @@ await withHarness(async (app) => {
   const big = s.length === 3 ? on({ points: [...s[0].points, ...s[1].points] }, b) : { x0: 0, x1: 0, y0: 0, y1: 0 };
   const k = (big.x1 - big.x0) / (g.x1 - g.x0);
   const sizedOk = Math.abs(big.x0 - g.x0) <= 1 && Math.abs(big.y0 - g.y0) <= 1 && k > 1.7 && k < 2.3 && s[0].size > 2 && same(s[2], base[2]);
-  await click('.ink-undo');
+  // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+  //> await click('.ink-undo');
+  await click('.wz-ink-turn[data-turn=undo]');
   s = await strokes();
   ok('S5 a corner resizes about the opposite corner, weight and all; one Undo puts it back', sizedOk && same(s, base), { k: Math.round(k * 100) / 100, size: s[0]?.size, back: same(s, base) });
 
@@ -107,7 +111,9 @@ await withHarness(async (app) => {
   await click('.ink-sel-delete');
   s = await strokes();
   const gone = s.length === 2 && same(s, base.slice(0, 2));
-  await click('.ink-undo');
+  // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+  //> await click('.ink-undo');
+  await click('.wz-ink-turn[data-turn=undo]');
   s = await strokes();
   ok('S6 a loop around one stroke, then Delete, removes that one; Undo brings it back', st.bar?.n === 1 && gone && same(s, base), { n: st.bar?.n, gone, back: same(s, base) });
 
@@ -117,7 +123,9 @@ await withHarness(async (app) => {
   s = await strokes();
   const copy = s.length === 4 ? { dx: on(s[3], b).x0 - on(base[2], b).x0, dy: on(s[3], b).y0 - on(base[2], b).y0 } : null;
   const copied = !!copy && same(s.slice(0, 3), base) && Math.abs(copy.dx - 12) <= 1.5 && Math.abs(copy.dy - 12) <= 1.5;
-  await click('.ink-undo');
+  // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+  //> await click('.ink-undo');
+  await click('.wz-ink-turn[data-turn=undo]');
   s = await strokes();
   ok('S7 Copy adds the stroke again, offset; Undo removes it', copied && same(s, base), { copy, back: same(s, base) });
 

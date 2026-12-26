@@ -26,7 +26,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   tutorOpen: 'Open Feedback', tutorClose: 'Close Feedback', tutorTitle: 'AI',
   drawerRightTabsLabel: 'Notes and Feedback',
   tutorConversationOffline: 'The AI is unavailable.', tutorConversationError: 'The AI is unavailable right now.',
-  tutorDisclosureBodyV4: "Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.",
+  tutorDisclosureBodyV4: "Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.",
   tutorDisclosureBody: 'What you ask the AI travels to a language model; your pages stay yours.',
   tutorBibleTitle: "The Book's Facts", tutorBibleEmpty: 'Nothing saved yet.', tutorBibleAddPlaceholder: 'Add Note',
   tutorNotesTitle: 'Notes on File', fbOnPage: 'On This Page',

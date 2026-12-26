@@ -1,4 +1,5 @@
 import { useCallback, Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnLetter, pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -75,7 +76,7 @@ import { lineNumbersOn } from '../reorg/pageSetupScope';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
-import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
+import { markerAt, markersIn, readNotes, splitAboveNotes } from '../reorg/footnotes';
 import { noteBase, numberNotes, type NoteBase } from '../store/noteMarks';
 import { setCiteInsert } from '../store/citeInsert';
 import { CiteBox } from '../components/CiteBox';
@@ -171,6 +172,7 @@ import type { ContextMenuItem } from '../store/contextMenu';
 import { askMarks } from '../store/markEvents';
 import { readClipboardText } from '../store/clipboard';
 import { notePasteBlocked, shadowAllows } from '../store/voiceWall';
+import { docCalled } from '../store/docName';
 
 /** W5 - the glow for a page born from a step: a STABLE ref callback (one function for the module), so a re-render never re-fires it; celebrateReturnChip itself is once-per-element. */
 const glowStepChip = (el: HTMLElement | null): void => { if (el) celebrateReturnChip(el); };
@@ -365,7 +367,7 @@ function PageEditorView({ id }: { id: string }) {
     const el = editorRef.current;
     if (!el || !el.isConnected) return;
     el.focus({ preventScroll: true });
-    setCaretOffset(el, inkCaretRef.current ?? editorPlainText(el).length, { preventScroll: true });
+    setCaretOffset(el, inkCaretRef.current ?? splitAboveNotes(editorPlainText(el)).words.length, { preventScroll: true });
   };
   useStrayLetters(() => { if (instrument === 'text' && !publishing) penDownToPage(); });
   // the same way back for whoever covered the page and has left (the Guide walk): asked for by an event, nothing on the typing path
@@ -643,7 +645,25 @@ function PageEditorView({ id }: { id: string }) {
     };
   }, [mode, text]);
 
-  const { gateActive, gateWords, gateReached } = useFirstRunGate({ framed, firstRunGateRequested, gateUnlocked, text, setGateUnlocked });
+  // AT THE HUNDREDTH WORD THE PAGE GOES OVER INTO DRAFT (Fable, Dec 25): her caret where it is, and no key stopped. After this task, so a key already waiting is typed on the Page she is on;
+  // then in one go (flushSync), so none falls between the two editors. A word being composed (a phone keyboard, dictation) is let finish first.
+  const composing = useRef(false);
+  useEffect(() => {
+    const on = () => { composing.current = true; }, off = () => { composing.current = false; };
+    window.addEventListener('compositionstart', on, true); window.addEventListener('compositionend', off, true);
+    return () => { window.removeEventListener('compositionstart', on, true); window.removeEventListener('compositionend', off, true); };
+  }, []);
+  const modeNow = useRef(mode);
+  modeNow.current = mode;
+  const toDraft = () => {
+    window.setTimeout(function go() {
+      if (composing.current) { window.addEventListener('compositionend', () => window.setTimeout(go, 0), { once: true }); return; }
+      if (modeNow.current !== 'journal') return;
+      caretToEndRef.current = true;
+      flushSync(() => switchModeRef.current('drafting'));
+    }, 0);
+  };
+  const { gateActive, gateWords, gateReached } = useFirstRunGate({ framed, firstRunGateRequested, gateUnlocked, text, setGateUnlocked, onReached: toDraft });
   // THE FIRST-OPEN CHOOSER (flourish-v3 §4): on the first run, before the gate, while no theme has ever been chosen. Read from the door's own mark, so a narrow window (no gate) is asked too
   const [choosing, setChoosing] = useState(() => !!(location.state as { firstRunGate?: boolean } | null)?.firstRunGate && !themeChosen());
   const chooser = choosing ? <ThemeChooser onChosen={() => { setChoosing(false); window.setTimeout(() => document.querySelector<HTMLElement>('.forward-only-editor')?.focus(), 0); }} /> : null;
@@ -681,11 +701,14 @@ function PageEditorView({ id }: { id: string }) {
     applyCaret: offset => { if (editorRef.current) { setCaretOffset(editorRef.current, offset); editorRef.current.dispatchEvent(new Event(CARET_PLACED)); } },
   });
 
-  const herPlace = useHerPlace({ mode, editorRef, textRef, scrollEl: () => surfaceRef.current?.querySelector<HTMLElement>('.mode-scroll') ?? null });
+  const herPlace = useHerPlace({ id, mode, editorRef, textRef, caretLeft: inkCaretRef, scrollEl: () => surfaceRef.current?.querySelector<HTMLElement>('.mode-scroll') ?? null });
   const switchMode = (next: EditorMode) => {
     if (next === mode) return;
     herPlace.note();
     setMode(next);   // her words go with it where the new editor is made (`seededFor`)
+    // Free Write puts the row of modes away, and the keyboard was on it: it goes into her words, as the other modes send it (the walk with no mouse, Dec 25: a space typed first went nowhere)
+    const home = (tries: number): void => { if (document.activeElement === document.body) penDownToPage(); else if (tries) window.setTimeout(() => home(tries - 1), 150); };
+    if (next === 'journal') window.setTimeout(() => home(4), 60);
     localStorage.setItem(modeKey, next);
   };
 
@@ -745,6 +768,7 @@ function PageEditorView({ id }: { id: string }) {
       if (ed && ed.isConnected) {
         const rows = !!ed.querySelector('.wz-row');   // Draft and Revise draw one row a line: a caret at the start; Free Write's insertion point is the end
         ed.focus({ preventScroll: true });
+        if (herPlace.back.current) return;   // she has been on this Section while the app is open: she is where she was (store/herPlaces.ts)
         setCaretOffset(ed, rows ? 0 : editorPlainText(ed).length);
         return;
       }
@@ -2047,7 +2071,7 @@ function PageEditorView({ id }: { id: string }) {
       <div className="chrome-fade chrome-top sprint-nav">
         <div className="sprint-crumb" aria-label="Location">
           {drawer && <><span className="crumb-item">{drawer.name}</span><span className="crumb-sep">/</span></>}
-          {project && <><span className="crumb-item">{project.title}</span><span className="crumb-sep">/</span></>}
+          {project && <><span className="crumb-item">{docCalled(project)}</span><span className="crumb-sep">/</span></>}
           <span className="crumb-here">{pageTitle}</span>
           {entry.importedAt && <span className="page-imported-tag" title={`Imported into this ${lex('binder').toLowerCase()}`}>Imported</span>}
         </div>

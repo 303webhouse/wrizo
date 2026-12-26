@@ -208,6 +208,11 @@ interface Ctx {
   hidden: boolean;
   media: (id: string) => Promise<{ data: Uint8Array | null; type: string; linked: boolean } | null>;
   marks: SectionMark[];
+  /** the hex of what the last mark's Section did not print (store/proseDocx.ts) */
+  said: string;
+  saidTitle: string;
+  /** inside her Title Page, as the app's own file says: its blank lines are lines of it */
+  sheet: boolean;
   sections: Element[];
   breakNext: boolean;
   join: Para | null;
@@ -313,12 +318,23 @@ async function inline(el: Element, ctx: Ctx, base: RunLook, out: Piece[]): Promi
     else if (isW(c, 'bookmarkStart')) mark(c, ctx);
   }
 }
-/** A mark the app's own Word writer left (store/proseDocx.ts): the title, a Section's name, an unnamed Section's first words. */
+/** A mark the app's own Word writer left (store/proseDocx.ts): the title, a Section's name, an unnamed Section's first words, a Title Page's, and in hex what was not printed over it. */
 function mark(el: Element, ctx: Ctx): void {
-  const m = /^_Wz(Title|Name(\d)|Start(\d)|Keep|Fig(\d+)x(\d+))_/.exec(wval(el, 'name') ?? '');
+  const m = /^_Wz(Title|Name(\d)|Start(\d)|Cover(\d)|Keep|Line|Again|Notes|Fig(\d+)x(\d+)|SaidT([0-9a-f]+)|Said([0-9a-f]+))_/.exec(wval(el, 'name') ?? '');
   if (!m) return;
-  if (m[1].startsWith('Fig')) ctx.figure = { above: Number(m[4]), below: Number(m[5]) };
-  else ctx.marks.push(m[1] === 'Title' ? { at: 'title', level: 0 } : m[1] === 'Keep' ? { at: 'keep', level: 0 } : m[1].startsWith('Name') ? { at: 'name', level: Number(m[2]) } : { at: 'start', level: Number(m[3]) });
+  if (m[7]) { ctx.saidTitle += m[7]; return; }
+  if (m[8]) { ctx.said += m[8]; return; }
+  if (m[1].startsWith('Fig')) { ctx.figure = { above: Number(m[5]), below: Number(m[6]) }; return; }
+  if (m[1].startsWith('Cover')) ctx.sheet = true; else if (m[1].startsWith('Name') || m[1].startsWith('Start')) ctx.sheet = false;
+  ctx.said = ''; ctx.saidTitle = '';   // they follow their own mark
+  ctx.marks.push(m[1] === 'Title' ? { at: 'title', level: 0 } : m[1] === 'Keep' || m[1] === 'Line' || m[1] === 'Again' || m[1] === 'Notes' ? { at: m[1].toLowerCase() as 'keep' | 'line' | 'again' | 'notes', level: 0 } : m[1].startsWith('Name') ? { at: 'name', level: Number(m[2]) } : m[1].startsWith('Cover') ? { at: 'start', level: Number(m[4]), cover: true } : { at: 'start', level: Number(m[3]) });
+}
+const fromHex = (hex: string): string => new TextDecoder().decode(new Uint8Array((hex.match(/../g) ?? []).map((x) => parseInt(x, 16)))).replace(/[\u0000-\u001f]/g, ' ');
+/** The marks met since the last block, as this block's (the last wins). */
+function takeMarks(ctx: Ctx): { mark?: SectionMark; figure?: FigureMark } {
+  const m = ctx.marks[ctx.marks.length - 1], figure = ctx.figure, said = fromHex(ctx.said), saidTitle = fromHex(ctx.saidTitle);
+  ctx.marks = []; ctx.figure = undefined; ctx.said = ''; ctx.saidTitle = '';
+  return { ...(m ? { mark: { ...m, ...(said ? { said } : {}), ...(saidTitle ? { saidTitle } : {}) } } : {}), ...(figure ? { figure } : {}) };
 }
 
 export const hasWords = (runs: readonly Run[]): boolean => runs.some((r) => r.note !== undefined || r.t.trim() !== '');
@@ -372,12 +388,11 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
   const typedHere = !item && !heading && (look.hanging !== undefined && look.hanging > 0 || /^list paragraph$/.test(style.name));
 
   // the app's mark names where a Section begins: it goes to the first thing this paragraph makes
-  const takeMark = () => { const m = ctx.marks[ctx.marks.length - 1], f = ctx.figure; ctx.marks = []; ctx.figure = undefined; return { ...(m ? { mark: m } : {}), ...(f ? { figure: f } : {}) }; };
   const flush = (runs: Run[]): void => {
-    let words = trimStart(runs);
-    if (!hasWords(words)) return;
+    let words = ctx.sheet ? runs : trimStart(runs);
+    if (!ctx.sheet && !hasWords(words)) return;
     let it = item;
-    if (typedHere) {
+    if (typedHere && words.length) {
       const first = words[0], m = first.note === undefined ? TYPED.exec(words.slice(0, 3).map((r) => r.t).join('')) : null;
       if (m) {
         let cut = m[0].length;
@@ -399,7 +414,7 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
       kind: 'p', runs: words,
       ...(heading ? { heading } : {}), ...(role ? { role } : {}), ...(jc ? { align: jc } : {}), ...(quote ? { quote: true as const } : {}),
       ...(!it && !heading && !jc && !quote && (look.left ?? 0) >= 360 && !look.hanging ? { block: Math.min(6, Math.max(1, Math.round((look.left ?? 0) / 720))) } : {}),
-      ...(it ? { item: it } : {}), ...(breakBefore ? { breakBefore: true as const } : {}), ...takeMark(),
+      ...(it ? { item: it } : {}), ...(breakBefore ? { breakBefore: true as const } : {}), ...takeMarks(ctx),
     };
     breakBefore = false;
     if (ctx.join) { ctx.join.runs = [...ctx.join.runs, ...para.runs]; para.runs = []; }
@@ -410,7 +425,7 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
   for (const piece of pieces) {
     if ('run' in piece) line.push(piece.run);
     else if ('brk' in piece) { flush(line); line = []; breakBefore = true; }
-    else { flush(line); line = []; into.push({ ...piece.pic, ...(breakBefore ? { breakBefore: true as const } : {}), ...takeMark() }); breakBefore = false; }
+    else { flush(line); line = []; into.push({ ...piece.pic, ...(breakBefore ? { breakBefore: true as const } : {}), ...takeMarks(ctx) }); breakBefore = false; }
   }
   flush(line);
   if (!joins) ctx.join = null;
@@ -421,9 +436,7 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
 
 /** A table's cells, each her words and their looks; a picture in a cell follows the table. */
 async function table(tbl: Element, ctx: Ctx, into: Block[]): Promise<void> {
-  const before = ctx.marks[ctx.marks.length - 1], figure = ctx.figure;
-  ctx.marks = [];
-  ctx.figure = undefined;
+  const own = takeMarks(ctx);   // before its cells are read: a mark is the table's, not a cell's
   const rows: Run[][][] = [], after: Block[] = [];
   const cellsOf = (el: Element, name: string): Element[] => {
     const out: Element[] = [];
@@ -452,7 +465,7 @@ async function table(tbl: Element, ctx: Ctx, into: Block[]): Promise<void> {
     }
     if (row.length) rows.push(row);
   }
-  const t: Table = { kind: 'table', rows, ...(ctx.breakNext ? { breakBefore: true as const } : {}), ...(before ? { mark: before } : {}), ...(figure ? { figure } : {}) };
+  const t: Table = { kind: 'table', rows, ...(ctx.breakNext ? { breakBefore: true as const } : {}), ...own };
   ctx.breakNext = false;
   ctx.join = null;
   if (rows.length) into.push(t);
@@ -523,7 +536,7 @@ export async function readDocx(bytes: Uint8Array, opts: { parse?: ParseXml; prog
     got.set(id, out);
     return out;
   };
-  const fresh = (): Ctx => ({ style, numbers, behind, tracked: false, fields: [], hidden: false, media, marks: [], sections: [], breakNext: false, join: null, typed: { styles: [], list: 0 } });
+  const fresh = (): Ctx => ({ style, numbers, behind, tracked: false, fields: [], hidden: false, media, marks: [], said: '', saidTitle: '', sheet: false, sections: [], breakNext: false, join: null, typed: { styles: [], list: 0 } });
 
   const notes = new Map<string, Note>();
   for (const kind of ['footnote', 'endnote'] as const) {

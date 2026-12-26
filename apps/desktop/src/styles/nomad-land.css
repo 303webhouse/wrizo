@@ -13,8 +13,8 @@
 /* a letter she types scrolls by the browser's own hand: it keeps the same foot, 84 percent of the window (store/caretInView.ts keeps it for a cursor the app places) */
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-pagecol:not([data-zoom='true']) .mode-page .mode-scroll{ scroll-padding-bottom:calc(16vh / var(--wz-k, 1)); }
 /* the count stands on the land, under the middle of the Page, as in the other looks; low enough that her last line, gone down to the crest's lowest place, never meets it (1366: 690 of 768) */
-:root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose > .desk-frame-rhizome-anchor{ z-index:3; }
-:root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose > .desk-frame-rhizome-anchor .desk-frame-instrument{ top:auto; bottom:-39px; text-align:center; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] :is(.desk-frame-stage--prose, .desk-frame-stage--screenplay) > .desk-frame-rhizome-anchor{ z-index:3; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] :is(.desk-frame-stage--prose, .desk-frame-stage--screenplay) > .desk-frame-rhizome-anchor .desk-frame-instrument{ top:auto; bottom:-39px; text-align:center; }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose > .desk-frame-rhizome-anchor .desk-frame-instrument .mode-pmeta{ justify-content:center; }
 /* with no paper there is no edge for a line to go under: at the top her words thin out over two lines' height instead of being cut, and by day at the foot too, above the count. By night, once the land is laid, the crest hides them */
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-pagecol:not([data-zoom='true']) .mode-page .mode-scroll{ --nomad-foot:calc(50px / var(--wz-k, 1)); -webkit-mask-image:linear-gradient(transparent 0, #000 var(--nomad-thin, 0px), #000 calc(100% - var(--nomad-foot) - 34px), transparent calc(100% - var(--nomad-foot))); mask-image:linear-gradient(transparent 0, #000 var(--nomad-thin, 0px), #000 calc(100% - var(--nomad-foot) - 34px), transparent calc(100% - var(--nomad-foot))); }

@@ -136,7 +136,9 @@ export async function apiSync(payload: {
   const stop = new AbortController();
   let timer = setTimeout(() => stop.abort(), syncLimitMs(new Blob([body]).size));
   try {
-    const res = await fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body, signal: stop.signal });
+    // FROM A HIDDEN WINDOW the send is finished by the browser even if the page is frozen before the answer (Fable, Dec 25, 6:12 pm); a browser refuses keepalive past 64 KB, so a bigger one goes without
+    const keepalive = typeof document !== 'undefined' && document.visibilityState === 'hidden' && new Blob([body]).size < 60 * 1024;
+    const res = await fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body, signal: stop.signal, keepalive });
     if (!res.ok) throw new SyncHttpError(res.status);
     // THE ANSWER can be far larger than what was sent (a first pull): once it has started it is let go only for silence, never for its size.
     const reader = res.body?.getReader();

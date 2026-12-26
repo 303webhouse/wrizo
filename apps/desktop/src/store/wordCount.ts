@@ -15,6 +15,8 @@ export function wordCount(text: string): number {
   return n;
 }
 const words = (t: string): number => { const s = t.trim(); return s ? s.split(/\s+/).length : 0; };
+/** A passage as it reads on her screen (its marks are not in it): counted by the same rule, apart from the page's own kept answer (store/chosenWords.ts). */
+export const wordsIn = (seen: string): number => words(withoutListMarkers(wordsOnly(seen)));
 const wholePage = (text: string): number => words(withoutListMarkers(wordsOnly(withoutFontMarks(text ?? '')))) + figureShift(text ?? '');   // and a list's marker (a bullet, a number, a letter) is not one of her words either [wordCount §2]
 
 // A FIGURE'S MARKS ARE NOT HER WORDS (Fable, Dec 24: one count everywhere - her words in cells and captions count, the marks that draw a figure never). What she wrote in a figure (its caption, its cells, a chart's column names, the note

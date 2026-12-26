@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useLayoutEffect, useMemo, useReducer, useRef, us
 import { createPortal } from 'react-dom';
 import type { Run } from '../types';
 import { append, derivedText, eraseTail, isBoundary, seedContent, strikeStep } from '../store/forwardOnly';
+import { lineAboveNotes, readNotes, splitAboveNotes } from '../reorg/footnotes';
 import { markSelection } from '../store/wireInFormat';
 import { WIRE_FORMAT_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
@@ -15,9 +16,9 @@ import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
 import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
-import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
+import { classifyEditKind, createTextUndoStack, keepUndoStack, registerUndoStack, takeCarriedUndoStack, takeKeptUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
-import { openCaret, revealCaret } from '../store/caretInView';
+import { showPageTop, openCaret, revealCaret } from '../store/caretInView';
 import { compositionDraft, planHost, runElementHtml, styleRun, writeWord, type CompositionDraft, type RunHtml, type StyledRun } from './freeWriteHost';
 import { chunkedHtml, sealChunks } from './freeWriteChunks';
 import { rowsVerticalKey, clearVerticalGoal } from '../store/rowsVertical';
@@ -39,6 +40,7 @@ import { pictureFilesOf } from '../store/figureAdd';
 import { placePictures } from '../store/figurePlace';
 import { fileUrl } from '../store/files';
 import './chartElement';   // <wz-chart>, a chart drawn on the page
+import { penField } from '../store/penHold';
 
 setFigureFileResolver(fileUrl);   // a picture's row draws from the file store (store/figureFiles.ts)
 
@@ -171,7 +173,9 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   // content (committed runs) + word (uncommitted active word) are the model.
   // Refs are the truth read by the input handlers (no stale closures); state
   // mirrors them for rendering. force() re-renders on a model change.
-  const contentRef = useRef<Run[]>(seedContent(initialText));
+  // WRITING AT THE TIP (Free Write) GOES ABOVE HER NOTE TEXTS (Fable, Dec 25, 8:03): they are held apart while she writes and are said after her words, as they were
+  const [held] = useState(() => { const h = freeEdit ? { words: initialText, tail: '' } : splitAboveNotes(initialText); return { ...h, noted: readNotes(h.tail).notes.map((x) => x.label) }; });
+  const contentRef = useRef<Run[]>(seedContent(held.words));
   const wordRef = useRef('');
   const nudgeRef = useRef<string | null>(null);
   const bsRef = useRef(0);        // consecutive backspaces since the last forward key
@@ -190,16 +194,16 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     const node = hostRef.current;
     if (!node) return;
     printCites(node);
-    numberNotes(node, noteBaseRef.current);
+    numberNotes(node, noteBaseRef.current, held.noted);
     // only a change that brought or took a mark is counted again: a typed line without one costs a look at what changed, not at the page
     const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.classList.contains('md-cite') || n.querySelector('.md-fn, .md-cite') !== null);
     // a page with no mark and no cite on it does no work here (a live list answers that without walking what changed)
     const marks = node.getElementsByClassName('md-fn'), cites = node.getElementsByClassName('md-cite');
-    const seen = new MutationObserver((changes) => { if ((marks.length || cites.length) && changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) { printCites(node); numberNotes(node, noteBaseRef.current); } });
+    const seen = new MutationObserver((changes) => { if ((marks.length || cites.length) && changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) { printCites(node); numberNotes(node, noteBaseRef.current, held.noted); } });
     seen.observe(node, { childList: true, subtree: true });
     return () => seen.disconnect();
   }, []);
-  useLayoutEffect(() => { if (hostRef.current) numberNotes(hostRef.current, noteBaseRef.current); }, [noteBase?.fn, noteBase?.en]);
+  useLayoutEffect(() => { if (hostRef.current) numberNotes(hostRef.current, noteBaseRef.current, held.noted); }, [noteBase?.fn, noteBase?.en]);
   // THE FIGURES' NUMBERS (store/figureNumbers.ts, Fable's 9:42 pm order): an attribute on each caption, set after the page's words are set and after a row that holds a figure is drawn again; a page with no figure does no work here
   const figBaseRef = useRef<FigureBase>({ f: 0, t: 0 });
   figBaseRef.current = figBase ?? { f: 0, t: 0 };
@@ -225,13 +229,15 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   // AB2 S2 — the native listeners below attach once ([] deps), so a toggle
   // flipped mid-session (the rail's forward-lock switch) must reach
   // handleBackspace through a ref, not the closed-over prop value.
+  const marksIdRef = useRef(marksId);
+  marksIdRef.current = marksId;
   const forwardLockRef = useRef(forwardLock);
   forwardLockRef.current = forwardLock;
 
   const gateRef = useRef(gate);
   gateRef.current = gate;
 
-  const emit = () => onChangeRef.current(derivedText(contentRef.current) + wordRef.current);
+  const emit = () => onChangeRef.current(derivedText(contentRef.current) + wordRef.current + held.tail);
   const changed = () => { force(); emit(); };
 
   // Any forward keystroke resets the backspace runway and clears the nudge.
@@ -395,7 +401,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // click, which lives OUTSIDE this closure, in the parent component)
       // can record an atomic step into the SAME stack a keystroke would.
       // #82: a mount that follows words arriving from another window takes the history PageEditor carried across (rebased through them) instead of starting an empty one
-      const undoStack = takeCarriedUndoStack(initialText) ?? createTextUndoStack({ text: initialText, caret: initialText.length });
+      const undoStack = takeCarriedUndoStack(initialText) ?? (marksId ? takeKeptUndoStack(marksId, initialText) : null) ?? createTextUndoStack({ text: initialText, caret: initialText.length });
       registerUndoStack(el, undoStack);
       const mk = marksId ? attachMarkControl(el, marksId, undoStack) : null;
       // Classified at beforeinput (before the DOM mutates — the SAME
@@ -606,9 +612,27 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         if (r.end !== r.start) setSelectionOffsets(el, r.start, r.end);
         return true;
       };
+      // HER WORDS NEVER GO UNDER THE NOTE TEXTS (Fable, Dec 25, 8:03; reorg/footnotes.ts): Enter on a note's line, or a letter on an empty line under the notes, opens her line above them
+      const drawnNotes = el.getElementsByClassName('md-note');   // a live list: a page with no note line costs a key nothing
+      const aboveNotes = (under: boolean): boolean => {
+        if (!drawnNotes.length || composingDraft || applyingEmDash) return false;
+        const o = getSelectionOffsets(el);
+        if (!o) return false;
+        const text = plainNow(), r = lineAboveNotes(text, Math.min(o.start, o.end, text.length), under);
+        if (!r) return false;
+        marks.reset();
+        undoStack.record({ text: r.text, caret: r.caret }, 'boundary');
+        onChangeRef.current(r.text);
+        redecorate(r.text, r.caret);
+        return true;
+      };
       const onKeyDownDraft = (e: KeyboardEvent) => {
         // the lens's own keys (Tab, Shift+Tab, Enter) come first and once; a handled key is the lens's and nothing after it sees it (otherwise one Enter is done twice) [ForwardOnlyEditor §2]
         if (onLensKeyRef.current?.(e)) { e.stopImmediatePropagation(); return; }
+        if (!e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (e.key === 'Enter' && aboveNotes(false)) { e.preventDefault(); e.stopImmediatePropagation(); onForwardRef.current?.(); return; }
+          if (e.key.length === 1) aboveNotes(true);   // the letter itself is left to the browser, at the caret set here
+        }
         if (onListKeyDraft(e)) { e.stopImmediatePropagation(); return; }
         // ITEM 211 — a raw newline inside a styled run would leave each line one unpaired, visible mark, so the text is computed
         // (store/hiddenMarks.ts enterAt): the run closes before the newline and opens again after it. Recorded as a 'boundary' step
@@ -618,7 +642,10 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // ITEM 211 rules 2 and 3 — the arrows move by visible characters, and Backspace and Delete never take a lone hidden mark.
       const onMarkKeyDraft = (e: KeyboardEvent) => { marks.markKey(e); };
       // #65 - Up from a row's first line into a wrapped row above lands on that row's LAST line (the browser enters an inline-block row at its first); #62 - a run of Up and Down keeps its column, and Down leaves an empty row
-      const onUpKeyDraft = (e: KeyboardEvent) => { rowsVerticalKey(el, e); };
+      const onUpKeyDraft = (e: KeyboardEvent) => {
+        if (e.key === 'Home' && (e.ctrlKey || e.metaKey) && !e.shiftKey) requestAnimationFrame(() => showPageTop(el));   // the browser stops at her first line: the Page's own top was cut
+        rowsVerticalKey(el, e);
+      };
       const onVerticalRunEnd = () => { clearVerticalGoal(el); };
       // TYPED-LITERAL: a composition's committed text is typed text too - captured at its start, escaped at its end
       const onCompStartDraft = () => { noteNativeEdit(el); marks.reset(); marks.noteComposition(); composingDraft = true; };
@@ -637,7 +664,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       };
       const blockPaste = (e: Event) => {
         // IN-APP-COPY-FORMAT: own ink passes the wall; Wrizo's own markup is then pasted when its envelope can be trusted
-        if (shadowAllows(extractIncomingText(e))) { if (e.type === 'paste') { mk?.noteInput('insertFromPaste'); marks.paste(e as ClipboardEvent); } return; }
+        if (shadowAllows(extractIncomingText(e))) { if (e.type === 'paste') { if (extractIncomingText(e).includes('\n')) aboveNotes(false); mk?.noteInput('insertFromPaste'); marks.paste(e as ClipboardEvent); } return; }   // lines pasted into a note go above the notes
         e.preventDefault(); notePasteBlocked();
       };
       // REVEAL-ON-CLICK — the page surface had NO caret-move reveal at all:
@@ -759,6 +786,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         el.removeEventListener('drop', blockPaste);
         giveBackDoor();
         mk?.detach();
+        if (marksIdRef.current) keepUndoStack(marksIdRef.current, undoStack);   // her undo goes with her: through Revise, and to another Page and back (store/textUndo.ts)
         unregisterUndoStack(el);
       };
     }
@@ -882,7 +910,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
-    el.style.touchAction = 'none';
+    const unfield = penField(el);   // touch-action, by who touches (store/penHold.ts)
     el.setAttribute('handwriting', 'false');
     const neutralizePen = (e: PointerEvent) => {
       if (e.pointerType !== 'pen') return; // finger / mouse fall through, byte-identical
@@ -894,6 +922,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     el.addEventListener('pointermove', neutralizePen, opts);
     el.addEventListener('pointerup', neutralizePen, opts);
     return () => {
+      unfield();
       el.removeEventListener('pointerdown', neutralizePen, opts);
       el.removeEventListener('pointermove', neutralizePen, opts);
       el.removeEventListener('pointerup', neutralizePen, opts);
@@ -919,9 +948,10 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       const el = hostRef.current;
       if (el) {
         if (marksId) { markLoad(marksId, initialText); setRowPaint(el, (start, len) => markPieces(marksId, start, len)); }
-        mountRows(el, initialText, initialText.length);
-        if (initialText.endsWith('\n')) placeCaret(el, initialText.length);
-        else { setPlainOffset(el, initialText.length, { preventScroll: true }); openCaret(el); }   // the page opens on a whole line: the browser's own caret scroll cut the first line of a page that only just overflows (store/caretInView.ts)
+        const parts = splitAboveNotes(initialText), here = parts.tail ? parts.words.length : initialText.length;   // she opens at the end of her words, above her note texts, never inside the last one
+        mountRows(el, initialText, here);
+        if (initialText.slice(0, here).endsWith('\n')) placeCaret(el, here);
+        else { setPlainOffset(el, here, { preventScroll: true }); openCaret(el); }   // the page opens on a whole line: the browser's own caret scroll cut the first line of a page that only just overflows (store/caretInView.ts)
       }
     }
     emit();

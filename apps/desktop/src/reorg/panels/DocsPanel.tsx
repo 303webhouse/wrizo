@@ -36,6 +36,7 @@ import { allDocRows, newTargetOf, projectOfEntry, RECENT_DOCS } from '../railDat
 import { useTheme } from '../../store/theme';
 import { useReorgPiece } from '../themeGate';
 import { useProjectName, useWhereSheIs } from '../ReorgRail';
+import { docCalled } from '../../store/docName';
 
 // DOCS (step 5, frame R7). NEW DOC is the door cards (PRESETS-B item 8, Nov 28; reorg/doors/NewDoors.tsx): Blank, Story, Script, Paper, Work, Guide, then More, the ticks and New Board; it replaced the six rows of kinds. Each act goes through today's own route into the
 // Project she is in (an unborn page or board in its set, made by the first keystroke, or the Guide's Start for a preset or a structure). THE GUIDE opens its own panel over the dimmed room (GuidePanel.tsx; never by itself, writing nothing).
@@ -86,7 +87,7 @@ function recentDocs(): JournalEntry[] {
 
 /** FLUX: Recent is one row a Doc (the Wrizors' rail pass 1, REAL 2: a set of Tracks is one Doc, as her Drive counts it): its name, its words, and the Track she changed last as the way in. */
 function recentByDoc(t: (k: DeskTermId) => string) {
-  return allDocRows().slice(0, RECENT).map((d) => ({ e: d.lead, title: d.set ? d.set.title : titleOf(d.lead, t), words: d.parts.reduce((n, p) => n + wordsInTotal(p), 0), ids: d.parts.map((p) => p.id) }));
+  return allDocRows().slice(0, RECENT).map((d) => ({ e: d.lead, title: d.set ? docCalled(d.set) : titleOf(d.lead, t), words: d.parts.reduce((n, p) => n + wordsInTotal(p), 0), ids: d.parts.map((p) => p.id) }));
 }
 
 /** Recent in the chosen order. `recentDocs` is newest first, so a stable sort leaves a tie newest first. */

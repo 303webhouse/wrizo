@@ -14,7 +14,7 @@
 // and foot leave; a blank line is the file's paragraph gap; the file's headings stand over their Sections; Sections that print alike flow on, one that differs starts a new page [usePageBreaks §2]
 import { useEffect, type RefObject } from 'react';
 import { pageAt, wouldTurn, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
-import { LAID_KEPT, LetterPage, forgetLaid, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
+import { LAID_KEPT, LetterPage, forgetLaid, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressFor, oneSpaced, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
 import { PARA_GAP_PT, WORD_FACE, WORD_MARGIN_TWIPS, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
 import { LETTER_IN_BASE } from '../store/pageScale';
 import { mapShape } from '../store/figureOut';
@@ -32,13 +32,13 @@ import { figureLabel, offerFor } from '../store/fillSpace';
 import { fillThisSpace } from '../store/fillSpaceAct';
 import { readFigures } from '../store/figures';
 import { deskTerm } from '../store/deskLexicon';
-import { endUnits, noteRule, sectionNotes, withNotes, type SectionNotes } from '../store/pageNotes';
+import { noteRule, sectionNotes, withEnds, withNotes, type SectionNotes } from '../store/pageNotes';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
 
 // ---- what the file lays around one Section's lines ----
-interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number; /** a Poem: its stanzas are kept whole */ keep?: boolean; /** a poem of a collection with a name and no words yet: the file prints its name on a page of its own, so the count has that page */ named?: boolean }
+interface Frame { /** MLA, APA or Chicago: no room between paragraphs */ paper?: true; /** her own word on that, for this file (reorg/docFormat.ts) */ tight?: boolean; /** Chicago's list: the blank line above each entry */ apart?: number; H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number; /** a Poem: its stanzas are kept whole */ keep?: boolean; /** a poem of a collection with a name and no words yet, or a Title Page not filled yet: the file gives it a page, so the count has that page */ named?: boolean }
 const headingPitch = (level: number, face: string, setup: PageSetup): number => (headingPoints(level) * dressOf(setup, face, headingPoints(level)).lineHeight + PARA_GAP_PT) * PT_PX;
 /** FILL THIS SPACE (figures-build-brief-dec23.md F2): where a break of Section `at` stands before a figure that left three lines or more of room behind it, and paragraphs after the figure could fill it. By the break's offset. */
 export function fillsOf(texts: readonly string[], at: number, breaks: readonly number[], left: readonly number[], units: readonly LineUnit[], pitch: number): Map<number, NonNullable<Seam['fill']>> {
@@ -54,8 +54,8 @@ export function fillsOf(texts: readonly string[], at: number, breaks: readonly n
   return out;
 }
 
-/** Whether the file takes this Section at all: words, or a name of its own, or her Map's picture. */
-export const holds = (p: DocPart, text: string): boolean => !!p.map || !!p.tree || text.trim() !== '' || (!p.bare && p.name !== '');
+/** Whether the file takes this Section at all: words, or a name of its own, her Map's picture, or her Title Page (empty, it is still its page). */
+export const holds = (p: DocPart, text: string): boolean => !!p.map || !!p.tree || !!p.titlePage || text.trim() !== '' || (!p.bare && p.name !== '');
 // her Map's picture as the file sets it (store/figureOut.ts, store/proseDocx.ts): across her words' width; turned, the whole page
 const pictureH = (setup: PageSetup, turned: boolean, H: number): number => {
   const wide = 8.5 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
@@ -69,32 +69,38 @@ const treeH = (setup: PageSetup, tree: { w: number; h: number }, H: number): num
 export function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
   let any = { head: false, foot: false };
   parts.forEach((p, i) => { if (holds(p, texts[i]!)) { const s = standsAt(p.setup); any = { head: any.head || s.head, foot: any.foot || s.foot }; } });
-  let prev: PageSetup | null = null, alone = false;   // alone: the picture before stands on a page of its own
+  let prev: PageSetup | null = null, alone = false;   // alone: what stands before (a picture, her Title Page, her list of sources) has its page to itself
+  // a paper guide: its titles and headings are lines of 12 pt, and APA says her title once more over the first page of text (store/proseDoc.ts)
+  const paper = parts.find((p) => p.paper)?.paper, over = (setup: PageSetup, face: string): number => 12 * dressOf(setup, face, 12).lineHeight * PT_PX;
+  let again = paper === 'apa' && !!parts.find((p, i) => holds(p, texts[i]!))?.titlePage;
   return parts.map((p, i) => {
     const turned = !!p.map?.turned;
-    // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25, 4:36 and 5:31 pm), no switch; the Word file and the PDF have the same rule (store/proseDoc.ts). The parts of a single Poem run on
+    // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25, 4:36 and 5:31 pm), and every chapter of a book (Nick, 9:47 pm), no switch; the Word file and the PDF have the same rule (store/proseDoc.ts). The parts of a single Poem, a short story and an essay run on
     const newPage = prev !== null && (alone || turned || !!p.ownPage || !sameSetup(prev, p.setup));
     const flowGap = prev !== null && !newPage;
     let lead = 0;
-    if (title !== null && prev === null) lead += headingPitch(1, WORD_FACE, p.setup);
-    if (p.name && !p.bare) lead += headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
-    if (holds(p, texts[i]!)) { prev = p.setup; alone = turned; }
-    const H = pageBody(p.setup, any).body * PT_PX;
-    return { H, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing), ...(p.poem ? { keep: true, ...(p.ownPage && p.name && !p.bare ? { named: true } : {}) } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
+    if (title !== null && prev === null && !(p.titlePage && texts[i]!.trim()) && !p.own) lead += paper ? over(p.setup, WORD_FACE) : headingPitch(1, WORD_FACE, p.setup);
+    if (p.name && !p.bare) lead += paper ? over(p.setup, p.face) : headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
+    if (again && holds(p, texts[i]!) && !p.titlePage && !p.abstract && !p.hang) { again = false; lead += over(p.setup, p.face); }
+    if (holds(p, texts[i]!)) { prev = p.setup; alone = turned || !!p.endsPage; }
+    const H = pageBody(p.setup, any).body * PT_PX, apart = oneSpaced(p) ? over({ ...p.setup, lineSpacing: 1 }, p.face) : 0;
+    return { H, newPage, flowGap, lead, spacing: apart ? 1 : Math.max(1, p.setup.lineSpacing), ...(apart ? { apart } : {}), ...(paper ? { paper: true as const } : {}), ...(p.tight !== undefined ? { tight: p.tight } : {}), ...(p.titlePage ? { named: true } : {}), ...(p.poem ? { keep: true } : {}), ...(p.ownPage && p.name && !p.bare && !p.built && !p.hang ? { named: true } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
   });
 }
 export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame, figs: readonly FigBlock[] = [], notes: SectionNotes | null = null): LineUnit[] {
-  if (f.picture) return [{ h: f.picture, n: 1, starts: [0], base: 0, hang: 0, ...(f.lead ? { lead: f.lead } : {}), ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) }];
+  const gap = (f.tight ?? f.paper) ? 0 : PARA_GAP_PT * PT_PX;   // the file's room between paragraphs (a paper guide has none)
+  if (f.picture) return [{ h: f.picture, n: 1, starts: [0], base: 0, hang: 0, ...(f.lead ? { lead: f.lead } : {}), ...(f.flowGap ? { before: gap } : {}) }];
   // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
   // (a figure is one line, as tall as the file sets it: nothing of it hangs; a paragraph's gap stands above it, as after any paragraph, and none under it: store/pageFigures.ts)
   const fig = withFigures(withNotes(laid, notes), figs, f.H);
-  const out = paragraphUnits(fig.laid.lines, fig.laid.units, PARA_GAP_PT * PT_PX).map((u): LineUnit => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing), ...(f.keep ? { keep: true } : {}) }));
+  const out = paragraphUnits(fig.laid.lines, fig.laid.units, gap, f.paper).map((u): LineUnit => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing), ...(f.keep ? { keep: true } : {}) }));
   if (fig.own.size) for (let i = 0; i < out.length; i += 1) {
-    if (fig.own.has(out[i]!.base)) out[i] = { ...out[i]!, hang: 0, ...(i ? { before: PARA_GAP_PT * PT_PX } : {}) };
+    if (fig.own.has(out[i]!.base)) out[i] = { ...out[i]!, hang: 0, ...(i ? { before: gap } : {}) };
     else if (i && fig.own.has(out[i - 1]!.base)) out[i] = { ...out[i]!, before: 0 };
   }
   if (!out.length && f.named) return [{ h: 0, n: 1, starts: [0], base: 0, hang: 0, lead: f.lead }];
-  if (out.length && (f.lead || f.flowGap)) out[0] = { ...out[0]!, lead: f.lead, ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) };
+  if (out.length && (f.lead || f.flowGap)) out[0] = { ...out[0]!, lead: f.lead, ...(f.flowGap ? { before: gap } : {}) };
+  if (f.apart) out.forEach((u, i) => { out[i] = i ? { ...u, before: f.apart } : { ...u, lead: f.lead ? f.lead + f.apart! : 0 }; });   // (under her list's name, at a page's top too)
   return out;
 }
 
@@ -241,7 +247,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       // (a Section that builds itself is empty on the page she sees, and takes the lines of what it builds)
       const texts = run.parts.map((p, i) => { if (i !== at) return p.text; const own = cleanText(ed); return p.built && !own.trim() ? p.text : own; });
       const frames = framesOf(run.title, run.parts, texts);
-      const dress = dressOf(mine.setup, mine.face, mine.points);
+      const dress = dressFor(mine);
       if (!page || page.key !== `${key}|${dressKey(dress)}`) { page?.destroy(); page = new LetterPage(chain, key, dress); }
       clear.at = -1;
       page.setLines(texts[at]!.split('\n'));
@@ -258,7 +264,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         for (; next < run.parts.length; next += 1) {
           const p = run.parts[next]!;
           if (next === at || !holds(p, texts[next]!)) continue;
-          const dressOfIt = dressOf(p.setup, p.face, p.points);
+          const dressOfIt = dressFor(p);
           let got = laidKept(key, dressOfIt, texts[next]!);
           if (!got) {
             if (!slice) { later(); return; }
@@ -269,17 +275,15 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         }
         const figs = run.parts.map((p, i) => figureBlocks(id, texts[i]!, dressOf(p.setup, p.face, p.points)));
         openFigs = figs[at]!;
-        const notes = run.parts.map((p, i) => (holds(p, texts[i]!) ? sectionNotes(p.id, texts[i]!, p.setup, p.face) : null));
+        const notes = run.parts.map((p, i) => (holds(p, texts[i]!) ? sectionNotes(p.id, texts[i]!, p.setup, p.face, p.paper, p.points) : null));
         openNotes = notes[at]!; openRule = openNotes ? noteRule(mine.setup, mine.face) : 0;
         const parts: RunPart[] = run.parts.map((p, i) => {
           const f = frames[i]!;
           const its = i === at ? laid : closed.get(i);
           return { units: its ? framed(its, f, figs[i], notes[i]) : [], H: f.H, newPage: f.newPage, ...(f.picture ? { whole: true } : {}), ...(notes[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
         });
-        // the endnotes follow the Doc's last words
-        const last = parts.map((x) => x.units.length > 0).lastIndexOf(true);
-        if (last >= 0) parts[last] = { ...parts[last]!, units: [...parts[last]!.units, ...endUnits(notes, texts[last]!.length)] };
-        const paged = paginate(parts);
+        // the endnotes follow the Doc's last words (under a paper guide they have a page of their own: `parts` stays hers, a Section each)
+        const paged = paginate(withEnds(run.parts, parts, notes, texts));
         const own = paged.parts[at]!;
         breaks = own.breaks; before = own.before; total = paged.total; used0 = own.used0; openFrame = frames[at]!;
         { const d = dressOf(mine.setup, mine.face, mine.points); openFills = fillsOf(texts, at, own.breaks, own.left, parts[at]!.units, d.sizePx * d.lineHeight); }

@@ -3,7 +3,8 @@
 // Nothing here writes, and nothing here is a new saved field. No word a writer sees is typed here: the stand-in for a nameless thing is handed in by the screen.
 import type { Box, JournalEntry } from '../types';
 import { getJournalEntries, getJournalEntry, getPairedPageId, getPlanBoardId, getProject, getSystemKind, isAutoSet, isPairedPlanBoard } from '../store/persistence';
-import { allDocRows, listOf, railProjects, unfiledMembers, type DocRow } from '../reorg/railData';
+import { allDocRows, listOf, railProjects, unfiledDocs, unfiledMembers, type DocRow } from '../reorg/railData';
+import { docCalled } from '../store/docName';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { planRows, titleOfText } from '../reorg/backMenu/planOps';
 import { partOfRow } from '../reorg/backMenu/planPart';
@@ -37,7 +38,7 @@ const boardLine = (e: JournalEntry, untitled: string): Line => {
 
 /** A Doc as a row: its set's name, or its one page's. The id is the entry changed last (the way in). */
 function docLine(row: DocRow, untitled: string): Line {
-  return { id: row.lead.id, name: short((row.set ? row.set.title : sketchName(row.lead) || partsOfDoc(row.lead).doc.name) || untitled), updatedAt: row.lead.updatedAt };
+  return { id: row.lead.id, name: short((row.set ? docCalled(row.set) : sketchName(row.lead) || partsOfDoc(row.lead).doc.name) || untitled), updatedAt: row.lead.updatedAt };
 }
 
 export function docLines(untitled: string): Line[] {
@@ -75,7 +76,7 @@ export function projectContents(projectId: string, untitled: string): { docs: Li
 export function unfiledLines(untitled: string): { docs: Line[]; boards: Line[] } {
   const mine = unfiledMembers();
   return {
-    docs: mine.filter((e) => e.pageType !== 'board').map((e) => docLine({ set: null, parts: [e], lead: e }, untitled)).sort(byRecent),
+    docs: unfiledDocs().map((d) => docLine({ set: d.set, parts: d.parts, lead: [...d.parts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] }, untitled)).sort(byRecent),
     boards: mine.filter((e) => e.pageType === 'board').map((e) => boardLine(e, untitled)).sort(byRecent),
   };
 }
@@ -229,5 +230,5 @@ export const cardColour = (boardId: string, boxId: string): string | null => dra
 export function boardDocName(boardId: string): string | null {
   const id = getJournalEntry(boardId)?.projectId;
   const set = id ? getProject(id) : null;
-  return set && !isAutoSet(set) ? set.title : null;
+  return set && !isAutoSet(set) ? docCalled(set) : null;
 }

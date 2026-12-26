@@ -800,7 +800,7 @@ export type DeskTermId =
   | 'boardModeTable' | 'cardTableName' | 'cardTableAdd' | 'cardTableChip' | 'cardTableCount' | 'cardTableCountOne' | 'cardTableSorted' | 'cardTableNone'
   | 'walkNotes' | 'walkPrev' | 'walkNext' | 'walkRail' | 'walkResize' | 'walkOpen' | 'flipEmpty' | 'deckFact'
   // PAGE BREAKS (the Wrizors' spec draft 3, section 3): the page the caret is on, out of the Doc's pages, one reading in every theme
-  | 'pageOfPages'
+  | 'pageOfPages' | 'wordsChosen'
   // W2 (Write this / Place a page... / Place this...): the Walk's two doors, the page's own door, and the two filtered pickers' search words.
   | 'walkWrite' | 'walkPlace' | 'graftPlaceThis' | 'graftPlaceSearchPages' | 'graftPlaceSearchSteps'
   // W5 (gaps, rewards, Lit): the Deck header's line (its lead words and Flux's STACK) and the writer's own finished-mark door (never a verdict: she says it, the app does not)
@@ -1307,8 +1307,7 @@ export type DeskTermId =
   | 'exportHead' | 'exportSteps'
   // the Export window, tip 1 (EXPORT, Dec 23; reorg/ExportWindow.tsx and its parts)
   | 'exportNoSources' | 'exportNow' | 'exportOpenTip' | 'exportBack' | 'exportCopyText' | 'exportCopyFormatted' | 'exportCopied' | 'exportCopyFailed'
-  | 'exportOwn' | 'exportKeepsOwn' | 'exportMoveSection' | 'exportRename' | 'exportNothingPreview' | 'exportNoteFace'
-  | 'exportAboutOpen' | 'exportAbout' | 'exportAboutFace' | 'exportAboutOwnFace' | 'exportAboutMissing' | 'exportNoteWeb'
+  | 'exportOwn' | 'exportKeepsOwn' | 'exportMoveSection' | 'exportRename' | 'exportNothingPreview' | 'exportNoteWeb'
   | 'exportNoteMd' | 'exportNoteTxt' | 'exportBxHead' | 'exportBxNothingStops' | 'exportBxPlanOne' | 'exportBxPlanMany'
   | 'exportBxEmptyOne' | 'exportBxEmptyMany' | 'exportBxSourceOne' | 'exportBxSourceMany' | 'exportBxCardOne' | 'exportBxCardMany' | 'exportMakes' | 'exportCarries'
   | 'exportLeaves' | 'exportLooks' | 'exportMakesDocx' | 'exportMakesPdf' | 'exportMakesHtml' | 'exportMakesMd'
@@ -1344,7 +1343,8 @@ export type DeskTermId =
   // and Story Bible beside them (reorg/StoryBible.tsx)
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
   // her Index in a Word file (reorg/ExportWindow.tsx)
-  | 'exportIndexAsks'
+  | 'exportIndexAsks' | 'exportDrawingStays'
+  | 'formatTitle' | 'formatMixed' | 'formatSize' | 'formatSmaller' | 'formatLarger' | 'formatAlign' | 'formatLeft' | 'formatCenter' | 'formatJustified' | 'formatNone' | 'formatParas' | 'formatSpace' | 'formatIndent' | 'formatNames' | 'formatNamesProject' | 'formatFresh' | 'formatFreshProject' | 'formatNote' | 'formatStandIn' | 'formatOnlyHere' | 'formatReaders' | 'formatBack'
   // As a Submission, the standard manuscript (EXPORT, Dec 24; reorg/ExportSettings.tsx)
   | 'exportSubmission' | 'exportSubFont' | 'exportSubTimes' | 'exportSubCourier' | 'exportSubName' | 'exportSubContact' | 'exportSubOnce' | 'exportSubLeft' | 'exportSubScenes'
   | 'exportPrint' | 'exportPrintFailed' | 'exportPrintNoTitle'

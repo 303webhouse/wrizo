@@ -11,12 +11,14 @@ import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { getWriteQuiet } from '../flux3/jackIn';
 import { fillPictures } from '../store/figureArt';
 import { chosenParts, publicationText } from './publishingText';
-import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationPrint, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, wordWillAsk, downloadProsePdf, downloadEpub, downloadPublication, copyPublication, commentsOf } from './publishing';
+import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationPrint, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, wordWillAsk, downloadProsePdf, downloadEpub, downloadPublication, copyPublication, commentsOf, type PubDoc } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
 import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
 import { beforeExport } from './beforeExportRules';
 import { ExportSettings, type Panel } from './ExportSettings';
+import { dresses, formatted, formattedRun, isFormatted, sheetAs, sheetHtml, sheetStyle, type DocFormat } from './docFormat';
+import { countDoc } from './countDoc';
 import { downloadSubmission, submissionFacts, submissionParts, submissionPrint, submissionSheets } from './submissionOut';
 import { PrintWith } from './printPages';
 import { changesFacts, changesPreview, keptDoc } from './changesOut';
@@ -27,9 +29,10 @@ import { fromWorld } from './exportWorld';
 import { toWorldSection } from './worldDoor';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
+import { ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, wearPicked, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
+import { ExportDrawingNote } from './ExportDrawingNote';
 
 const ExportWorldPack = lazy(() => import('./ExportWorldPack'));   // her world's side of the window: loaded when she asks for it
 const ExportProject = lazy(() => import('./ExportProject'));   // every Page of her Project as one file: loaded when she asks for it
@@ -52,7 +55,9 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const navigate = useNavigate();
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
   const [wrote, bump] = useReducer((n: number) => n + 1, 0);   // a setting or the name changed here
-  const doc = useMemo(() => readPublication(entryId), [entryId, sig, wrote]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const read = useMemo(() => readPublication(entryId), [entryId, sig, wrote]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // THE WHOLE DOCUMENT AS SHE SETS IT (reorg/docFormat.ts), for Word and the PDF: this window's alone, laid over the Page as it was read
+  const [format, setFormat] = useState<DocFormat>({});
   const off = usePickOff(entryId);
   const plan = useIncludePlan(entryId);
   const breaks = useSyncExternalStore(subscribePageBreaks, getPageBreaks);   // the count at the page's foot, which is the Word file's
@@ -60,6 +65,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const unattached = useSyncExternalStore(subscribe, () => unattachedPlanRows(entryId));
   const [way, setWay] = useState<Way>(() => { const last = exportMemoryOf(entryId).last; return isWay(last) ? last : 'docx'; });
   const [name, setName] = useState(() => exportMemoryOf(entryId).name ?? '');
+  const setFor = (w: Way): PubDoc | null => (read && dresses(w) ? formatted(read, format) : read);
+  const doc = useMemo(() => setFor(way), [read, way, format]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [applyAll, setApplyAll] = useState(false);
   const [withHers, setWithHers] = useState(() => exportMemoryOf(entryId).comments === true);   // her Comments go with a Word file: off until she turns it on
   const [choosing, setChoosing] = useState(false);
@@ -70,6 +77,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
   const [pages, setPages] = useState<PdfPage[] | null>(null);
   const [book, setBook] = useState('');   // the e-book's own first chapter, as the file lays it (reorg/publishEpub.ts)
+  const [laid, setLaid] = useState(0);
   const [at, setAt] = useState(0);
   // As a Submission: off each time the window opens, and her name and address are for this file alone, never kept
   const [submit, setSubmit] = useState(false);
@@ -107,7 +115,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const facts = useMemo(() => publicationFacts(entryId), [entryId, doc]);   // eslint-disable-line react-hooks/exhaustive-deps
   const world = useMemo(() => (doc ? fromWorld(chosen.map((p) => p.id)) : null), [doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const asks = useMemo(() => way === 'docx' && !!doc && wordWillAsk(doc, ids), [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const manu = useMemo(() => (doc ? submissionFacts(entryId, doc, ids) : null), [entryId, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const manu = useMemo(() => (read ? submissionFacts(entryId, read, ids) : null), [entryId, read, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const submitting = submit && !!manu?.offered && (way === 'docx' || way === 'pdf');
   const changes = useMemo(() => (doc ? changesFacts(doc, off) : { any: false, going: 0 }), [doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const shows = showing && changes.any && way === 'docx' && !submitting;
@@ -115,7 +123,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const attachNow = () => publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId));
   // below planNow: this runs while the window is being drawn, and a name read before its line throws then
   const marked = useMemo(() => {
-    const kept = shows && doc ? keptDoc(entryId, doc) : null;
+    const was = shows && doc ? keptDoc(entryId, doc) : null, kept = was && formatted(was, format);   // her words as kept are set as hers are, or a paragraph's own line shows as a change
     return kept && doc ? changesPreview(doc, kept, off, planNow(), SHEETFUL) : '';
   }, [shows, doc, offKey, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
   // the PDF's own pages, laid again when what goes out or how changes (never on a key on her page: the window covers it)
@@ -127,6 +135,14 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
       .then((p) => { if (live) { setPages(Array.isArray(p) ? p : null); setAt(0); } });
     return () => { live = false; };
   }, [way, doc, offKey, plan, attachKey, none]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Word's pages once she has set the file otherwise than her Pages: the count at the page's foot no longer says them, so they are laid (reorg/countDoc.ts)
+  useEffect(() => {
+    let live = true;
+    if (way !== 'docx' || !read || none || !isFormatted(format)) { setLaid(0); return undefined; }
+    const later = window.setTimeout(() => { void countDoc(entryId, ids ?? read.parts.map((p) => p.id), () => !live, (parts) => formattedRun(parts, format, read.book ?? 0)).then((c) => { if (live && c) setLaid(c.paged.total); }); }, 120);
+    return () => { live = false; window.clearTimeout(later); };
+  }, [way, read, format, offKey, none]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // the e-book's beginning is its own first chapter, laid by the writer of the file (loaded when she chooses it)
   useEffect(() => {
@@ -152,17 +168,18 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     return web ? (end < 0 ? text : text.slice(0, end + 4)) : text.slice(0, SHEETFUL);
   }, [way, doc, offKey, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { fillPictures(ref.current); }, [opens]);   // the pictures in the beginning shown
+  useEffect(() => { fillPictures(ref.current); wearPicked(opens); }, [opens]);   // the pictures in the beginning shown
+  useEffect(() => { wearPicked(book); }, [book]);
 
   // the manuscript's pages, set again when what goes out or what she told the window changes: at once the first time, then when her typing in the window pauses
   useEffect(() => {
     let live = true;
     if (!submitting || !doc || !manu || none) { setSheets(null); drawn.current = false; return undefined; }
     const later = window.setTimeout(() => {
-      void submissionSheets(doc, ids, manu, { ...mine, typed: name.trim() }).then((p) => { if (live) { drawn.current = true; setSheets(p); setAt((n) => Math.min(n, Math.max(0, (p?.length ?? 1) - 1))); } });
+      void submissionSheets(read!, ids, manu, { ...mine, typed: name.trim() }).then((p) => { if (live) { drawn.current = true; setSheets(p); setAt((n) => Math.min(n, Math.max(0, (p?.length ?? 1) - 1))); } });
     }, drawn.current ? 200 : 0);
     return () => { live = false; window.clearTimeout(later); };
-  }, [submitting, doc, offKey, mine, name, none]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [submitting, read, offKey, mine, name, none]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!doc) return null;
   // nothing of hers is ticked that a manuscript can hold (her Title Page alone, say)
@@ -174,31 +191,31 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const typed = name.trim();
   const picked = WAYS.find((w) => w.id === way)!;
   // the head's page count: the PDF's own pages; for Word the count at the page's foot, said only while everything goes out and nothing is added
-  const count = submitting || way === 'pdf' ? shown?.length ?? 0 : way === 'docx' && !shows && breaks.version > 0 && breaks.id === entryId && chosen.length === doc.parts.length && !plan && !attached.size ? breaks.total : 0;
+  const count = submitting || way === 'pdf' ? shown?.length ?? 0 : way === 'docx' && !shows && isFormatted(format) ? (!plan && !attached.size ? laid : 0) : way === 'docx' && !shows && breaks.version > 0 && breaks.id === entryId && chosen.length === doc.parts.length && !plan && !attached.size ? breaks.total : 0;
 
   const choose = (w: Way) => {
     unrest();
     setWay(w);
     setSaid(null);
     if (w !== 'docx') setShowing(false);
-    if (panel && ((panel.kind === 'about' && w !== 'pdf') || (panel.kind === 'section' && w !== 'pdf' && w !== 'docx'))) setPanel(null);
+    if (panel && w !== 'pdf' && w !== 'docx') setPanel(null);
   };
   const run = async (w: Way) => {
     if (before.blocked) return;
-    const named = typed ? fileNameBase(typed, own, typed) : undefined;
+    const named = typed ? fileNameBase(typed, own, typed) : undefined, out = setFor(w)!;   // (a quick press chooses and exports in one: the file is set for the way pressed)
     let done: boolean | { missing: string[] };
     if (submit && manu?.offered && (w === 'docx' || w === 'pdf')) {
-      const r = await downloadSubmission(doc, ids, manu, { ...mine, typed }, w, named);
+      const r = await downloadSubmission(read!, ids, manu, { ...mine, typed }, w, named);
       done = typeof r === 'string' ? r === 'ok' : r;
     } else if (w === 'docx') {
       // with her Comments the Parts are read once more, their ends written into a copy of the words (store/commentAnchors.ts)
-      const said: string[] = [], hersIn = withHers ? readPublication(entryId, said) : null;
-      const was = showing && changes.any ? keptDoc(entryId, hersIn ?? doc) : null;
-      done = await downloadWord(hersIn ?? doc, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was);
+      const said: string[] = [], read2 = withHers ? readPublication(entryId, said) : null, hersIn = read2 && formatted(read2, format);
+      const read3 = showing && changes.any ? keptDoc(entryId, hersIn ?? out) : null, was = read3 && formatted(read3, format);
+      done = await downloadWord(hersIn ?? out, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was, (parts) => formattedRun(parts, format, read?.book ?? 0));
     }
-    else if (w === 'pdf') { const r = await downloadProsePdf(doc, ids, planNow(), attachNow(), named); done = typeof r === 'string' ? r === 'ok' : r; }
-    else if (w === 'epub') done = await downloadEpub(doc, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'));   // the book's title is the file's Name
-    else done = await downloadPublication(doc, w, ids, planNow(), attachNow(), named);
+    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'epub') done = await downloadEpub(out, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'));   // the book's title is the file's Name
+    else done = await downloadPublication(out, w, ids, planNow(), attachNow(), named);
     if (typeof done === 'object') { setSaid(t('publishPdfMissing').replace('{letters}', () => (done as { missing: string[] }).missing.slice(0, 12).join(' '))); return; }
     if (done) rememberExport(entryId, { last: w }, own);
     setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
@@ -206,7 +223,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   // Print: the PDF way's own pages (the manuscript's, where it is on), built as the download builds them
   const printed = async (): Promise<PdfPage[] | null> => {
     setSaid(null);
-    const r = submit && manu?.offered ? await submissionPrint(doc, ids, manu, { ...mine, typed }) : await publicationPrint(doc, ids, planNow(), attachNow());
+    const r = submit && manu?.offered ? await submissionPrint(read!, ids, manu, { ...mine, typed }) : await publicationPrint(doc, ids, planNow(), attachNow());
     if (r && 'pages' in r) return r.pages;
     const missing = r && 'missing' in r ? r.missing : null;
     setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));
@@ -309,7 +326,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
           </section>
           <section className="wz-export-how" data-drawn="">
             <ExportSettings entryId={entryId} doc={doc} way={way} off={off} plan={plan} attached={attached.size} comments={{ ...hers, on: withHers, pick: (v) => { setWithHers(v); rememberExport(entryId, { comments: v }); setSaid(null); } }} changes={{ ...changes, on: showing, pick: (v) => { setShowing(v); setSaid(null); } }} choosing={choosing} setChoosing={setChoosing}
-              applyAll={applyAll} setApplyAll={setApplyAll} closed={closed} toggleFold={toggleFold} panel={panel} setPanel={setPanel} onWrote={() => { setSaid(null); bump(); }}
+              read={read!} format={format} onFormat={(next) => { setFormat(next); setSaid(null); }} applyAll={applyAll} setApplyAll={setApplyAll} closed={closed} toggleFold={toggleFold} panel={panel} setPanel={setPanel} onWrote={() => { setSaid(null); bump(); }}
               sub={{
                 offered: !!manu?.offered, on: submit, pick: (on) => { setSubmit(on); setSaid(null); setAt(0); },
                 face: mine.face, pickFace: (face) => { setMine((m) => ({ ...m, face })); setSaid(null); },
@@ -326,10 +343,10 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
                 <>
                   {shown?.[at] && <PdfSheet page={shown[at]} />}
                   {!submitting && (way === 'docx' || way === 'html') && first && (
-                    <div className="wz-export-sheet wz-export-word" data-export-sheet={way} data-export-marked={marked ? '' : undefined} style={{ fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : first.face ? `'${first.face}', serif` : "'Times New Roman', Times, serif" }}
-                      dangerouslySetInnerHTML={{ __html: marked || opens }} />
+                    <div className="wz-export-sheet wz-export-word" data-export-sheet={way} data-export-marked={marked ? '' : undefined} {...(way === 'docx' ? sheetAs(format) : {})} style={{ ...(way === 'docx' ? sheetStyle(first) : {}), fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : first.face ? `'${first.face}', serif` : "'Times New Roman', Times, serif" }}
+                      dangerouslySetInnerHTML={{ __html: sheetHtml(marked || opens) }} />
                   )}
-                  {way === 'epub' && <div className="wz-export-sheet wz-export-word wz-export-book" data-export-sheet="epub" dangerouslySetInnerHTML={{ __html: book }} />}
+                  {way === 'epub' && <div className="wz-export-sheet wz-export-word wz-export-book" data-export-sheet="epub" dangerouslySetInnerHTML={{ __html: sheetHtml(book) }} />}
                   {(way === 'md' || way === 'txt') && <pre className="wz-export-sheet wz-export-word wz-export-plain" data-export-sheet={way}>{opens}</pre>}
                 </>
               )}
@@ -342,6 +359,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
               </div>
             )}
             {asks && !submitting && !none && !before.blocked && <p className="wz-export-note" data-export-asks="">{t('exportIndexAsks')}</p>}
+            {!none && !before.blocked && <ExportDrawingNote ids={chosen.map((p) => p.id)} />}
             <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} world={world} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
             {!before.blocked && (
               <label className="wz-export-file">

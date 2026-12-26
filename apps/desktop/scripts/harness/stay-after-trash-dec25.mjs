@@ -6,6 +6,8 @@
 //   S3  a Page with no Project: she is at the Shelf, with the same line, and Put It Back works from there
 //   S4  the line goes when she writes
 //   S5  a Page trashed while she is on another one moves her nowhere and says nothing of this
+//   S6  (Fable, Dec 25, 6:12 pm: "Boards too") a Page's own Board trashed from inside it: she is at its Page, the line, and Put It Back takes her to the Board
+//   S7  a Board that is no Page's own, in a Project: she is on a Page of that Project, with the line
 //
 // Run (from apps/desktop, a box turn, or Actions): node scripts/harness/stay-after-trash-dec25.mjs
 import fs from 'node:fs';
@@ -19,7 +21,7 @@ fs.mkdirSync(FRAMES, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 const THEMES = ['plateau', 'flux'];
-const EXPECTED = THEMES.length * 5;
+const EXPECTED = THEMES.length * 7;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 600))); };
 const ROWS = "JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')";
@@ -46,6 +48,16 @@ for (const theme of THEMES) {
         if (picked) await press('[data-st-trash]', 900);
         if (await js("!!document.querySelector('.wz-delete-go')")) await press('.wz-delete-go', 1400);
         await sleep(600);
+        return picked;
+      };
+      const trashBoard = async (id) => {
+        const rowSeen = () => js(`[...document.querySelectorAll('[data-onelist] [data-row-more="${id}"]')].some((x) => x.getClientRects().length > 0)`);
+        for (let i = 0; i < 2 && !(await rowSeen()); i += 1) await press('[data-reorg-rail] [data-category="plan"]', 1400);
+        await press(`[data-onelist] [data-row-more="${id}"]`, 700);
+        const picked = await js("(() => { const b = [...document.querySelectorAll('.wz-ctx .wz-ctx-item')].find((x) => x.textContent.trim() === 'Trash'); if (!b) return false; b.setAttribute('data-st-trash', ''); return true; })()");
+        if (picked) await press('[data-st-trash]', 900);
+        if (await js("!!document.querySelector('.wz-delete-go')")) await press('.wz-delete-go', 1400);
+        await sleep(700);
         return picked;
       };
       const trashed = (id) => js(`(() => { window.wrizoFlushNow(); return !!(${ROWS}.find((e) => e.id === ${J(id)}) || {}).deletedAt; })()`);
@@ -101,6 +113,28 @@ for (const theme of THEMES) {
       const picked5 = await trashFromList('st-lamp');
       const s5 = await js(HERE);
       ok(`S5 ${tag} a Page trashed while she is on another moves her nowhere and says nothing of this`, (await trashed('st-lamp')) && s5.at === at && s5.line === null, { picked5, gone: await trashed('st-lamp'), at, s5 });
+
+      await js(`(() => { const W = window; const p = W.wrizoCreateProject('The Quay', 'academic'), d = W.wrizoCreateDrawer('Harbour Side'); W.wrizoSetProjectDrawer(p.id, d.id);
+        W.wrizoCreateJournalPage({ id: 'st-own', projectId: p.id, origin: 'project', source: 'page', text: 'The owned page.' });
+        const q = W.wrizoCreateProject('The Sheds', 'academic'); W.wrizoSetProjectDrawer(q.id, d.id);
+        W.wrizoCreateJournalPage({ id: 'st-plan', pageType: 'board', projectId: p.id, origin: 'loose', text: '', boxes: [] }); W.wrizoPairing.pair('st-plan', 'st-own');
+        W.wrizoCreateJournalPage({ id: 'st-board', pageType: 'board', projectId: q.id, origin: 'project', text: 'Tide Board', boxes: [] }); W.wrizoFlushNow(); return true; })()`);
+      const onBoard = async (id) => { await js(`location.hash = '#/page/${id}'; null`); await app.waitFor("!!document.querySelector('.board-canvas')", { label: `the board ${id}`, timeout: 25000 }).catch(() => {}); await sleep(1200); };
+      await onBoard('st-plan');
+      const picked6 = await trashBoard('st-plan');
+      const s6 = await js(HERE);
+      await shot('3-board-to-its-page');
+      await press('[data-page-put-back]', 1400);
+      const s6b = await js('location.hash');
+      const paired = await js("window.wrizoPairing.pairedPageId('st-plan')");
+      // SUCCESSOR (Dec 25, the join: the line names a Plan as her lists do, and a whole's Plan goes by the whole's name where the Page begins it (Fable's long-book rule)). As it stood, verbatim:
+      //> ok(`S6 ${tag} a Page's own Board trashed from inside it: she is at its Page, the line, and Put It Back takes her to the Board`, picked6 && s6.at === '#/page/st-own' && /^“The owned page\.? — plan” is in the Trash\.$/.test(s6.line || '') && s6b === '#/page/st-plan' && !(await trashed('st-plan')) && paired === 'st-own', { picked6, s6, s6b, paired });
+      ok(`S6 ${tag} a Page's own Board trashed from inside it: she is at its Page, the line, and Put It Back takes her to the Board`, picked6 && s6.at === '#/page/st-own' && /^“The Quay — plan” is in the Trash\.$/.test(s6.line || '') && s6b === '#/page/st-plan' && !(await trashed('st-plan')) && paired === 'st-own', { picked6, s6, s6b, paired });
+
+      await onBoard('st-board');
+      const picked7 = await trashBoard('st-board');
+      const s7 = await js(HERE);
+      ok(`S7 ${tag} a Board that is no Page's own, in a Project: she is on a Page of that Project, with the line`, picked7 && (await trashed('st-board')) && s7.at === '#/page/st-own' && s7.editor && s7.line === '“Tide Board” is in the Trash.', { picked7, s7 });
     }, {});
   } catch (e) { ok(`RUN ${tag}`, false, String((e && e.message) || e).slice(0, 300)); }
 }

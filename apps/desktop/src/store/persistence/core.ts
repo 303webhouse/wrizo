@@ -98,8 +98,24 @@ if (!idbOn) (Object.keys(onDisk) as Array<keyof typeof onDisk>).forEach(noteOnDi
 // reference, and so each read yields a fresh object (screens that re-fetch
 // after a write and feed the result to setState rely on a new reference to
 // re-render — this matches the previous JSON.parse-per-read behavior).
+// HER DRAWING IS COPIED ONLY WHEN SOMEBODY ASKS FOR IT, AND CHEAPLY (Fable, Dec 25, 4:13). A Page of 3,000 strokes was copied point by point at every read of it, hundreds of reads as it opened and three at every
+// key: her words waited three seconds. The copy is a new list, new strokes and new lists of points. A point, once her pen has put it down, is never changed (an edit makes new ones), so the points are shared:
+// a few thousandths for 3,000 strokes, and only for a reader who looks at the drawing.
+const COPY_LATER = 64;   // fewer strokes than this are quicker copied than put off
+const copyStroke = (one: unknown): unknown => {
+  const points = (one as { points?: unknown } | null)?.points;
+  return Array.isArray(points) ? { ...(one as object), points: points.slice() } : cloneJson(one);
+};
 export function clone<T>(value: T): T {
-  return cloneJson(value);
+  const strokes = (value as { strokes?: unknown } | null | undefined)?.strokes;
+  if (!Array.isArray(strokes) || strokes.length < COPY_LATER) return cloneJson(value);
+  const bare: Record<string, unknown> = {};
+  for (const k of Object.keys(value as object)) bare[k] = k === 'strokes' ? [] : (value as Record<string, unknown>)[k];   // the same keys in the same order
+  const out = cloneJson(bare);
+  const held = strokes.slice();   // the list as it stands now, whatever its giver does with it afterwards
+  let copy: unknown;
+  Object.defineProperty(out, 'strokes', { enumerable: true, configurable: true, get: () => (copy ??= held.map(copyStroke)), set: (next: unknown) => { copy = next; } });
+  return out as T;
 }
 
 export function generateId(): string {

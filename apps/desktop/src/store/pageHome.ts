@@ -1,6 +1,7 @@
 import type { JournalEntry, Project } from '../types';
 import { inJournalView, getProject } from './persistence';
 import { deskTerm } from './deskLexicon';
+import { docCalled } from './docName';
 
 // the location line says "in <drawer>", and in ONE reader: three spellings of one fact drifted, so they are now three callers of this [pageHome §1]
 export function boardDrawerLine(board: JournalEntry): string {
@@ -41,7 +42,7 @@ export function describePageHome(entry: JournalEntry, project: Project | null, p
   const journalLabel = deskTerm('pageHomeJournal');
   let homeLabel: string;
   if (entry.projectId) {
-    homeLabel = deskTerm('pageHomeProject').replace('{drawer name}', () => project?.title || 'Untitled');
+    homeLabel = deskTerm('pageHomeProject').replace('{drawer name}', () => (project ? docCalled(project) : 'Untitled'));
   } else if (inJournalView(entry)) {
     homeLabel = journalLabel;
   } else if (entry.origin === 'loose') {

@@ -88,6 +88,9 @@ const CLASSIFIED = [
   // ['components/ScriptEditor.tsx', 'const text = node?.textContent ?? activeEl?.text', 'the screenplay', 'a script element (no rows)'],
   // ['components/ScriptEditor.tsx', 'const domText = activeElRef.current?.textContent;', 'the screenplay', 'a script element (no rows)'],
   ['components/script/elements.tsx', "node.childNodes.forEach((c) => { if (!isStruck(c)) out += c.textContent ?? ''; });", 'the screenplay', 'the open line\'s words outside a struck run (no rows): every reader of the line - the input, Enter, Tab, a click away - takes this and never the whole node, so struck letters are never saved, counted or copied'],
+  // Fable, Dec 26: a letter in the Export window's font list goes to the next name that begins with it
+  ['reorg/ExportFormat.tsx', "(r.textContent ?? '').toLowerCase().startsWith(e.key.toLowerCase())", 'a row of the font list (no rows of her Page)',
+    'the names on the list\'s own buttons, read on a key press to move the keyboard among them; never her words, never saved, counted, copied or sent'],
   // EXPORT, the screenplay's Export window (Dec 23): the .fdx preview reads the writer's own XML
   // MOVED (EXPORT, Dec 25): FdxSheet stands in the two windows' shared shell now, for This Project's .fdx preview too. As it stood:
   //> ['reorg/ExportScript.tsx', "p.querySelector('Text')?.textContent ?? ''", 'the .fdx preview (parsed XML)',

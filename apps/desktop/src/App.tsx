@@ -97,6 +97,7 @@ import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
 import { useSizeT } from './store/sizeT';
 import { FindOrDo } from './reorg/find/FindOrDo';
+import { SaveKey } from './components/SaveKey';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -563,6 +564,7 @@ export function App() {
         <CoveredPop part="ctx" close={closeContextMenu}><ContextMenuHost /></CoveredPop>
         <CoveredPop part="delete" close={() => { resolveDelete(false); cancelPageAct(); }}><DeleteDialog /><PageActDialog /></CoveredPop>
       <FindOrDo />
+      <SaveKey />
         {/* HELP BUTTONS: the one shared "?" sentence overlay, mounted once - every HelpButton asks for it through store/help.ts. An overlay beside the routes, never inside one: it cannot move or resize the page. */}
         <CoveredPop part="help" close={closeHelp}><HelpPop /></CoveredPop>
         {/* DELETE FOR GOOD: the in-app typed confirmation for the account-wide paths (change 1), and the quiet line when a page open here was

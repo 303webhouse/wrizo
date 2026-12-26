@@ -145,7 +145,9 @@ const MUT = [
   // ['the file trims a Part\'s words from the front', 'WORDS-md', (t) => t.replace("const body = (format === 'md' ? p.md : p.txt).replace(/\\s+$/, '');", () => "const body = (format === 'md' ? p.md : p.txt).trim().replace(/^\\S+\\s*/, '');")],
   // ORIGINAL, SUPERSEDED Nov 21 (footnotes: publishingText.ts now lays each Part through layNotes and keeps a Part with only notes, so this anchor no longer lands; its successor stands below), kept verbatim:
   // ['the file trims a Part\'s words from the front', 'WORDS-md', (t) => t.replace("const body = (format === 'md' ? p.md : format === 'html' ? p.html : p.txt).replace(/\\s+$/, '');", () => "const body = (format === 'md' ? p.md : p.txt).trim().replace(/^\\S+\\s*/, '');")],
-  ['the file trims a Part\'s words from the front', 'WORDS-md', (t) => t.replace("const body = laid.body.replace(/\\s+$/, '');", () => "const body = laid.body.trim().replace(/^\\S+\\s*/, '');")],
+  // SUPERSEDED (EXPORT, Dec 25: the body now keeps its last line's own mark, `trimTail`, so this mutant's first text is gone). As it stood:
+  //> ['the file trims a Part\'s words from the front', 'WORDS-md', (t) => t.replace("const body = laid.body.replace(/\\s+$/, '');", () => "const body = laid.body.trim().replace(/^\\S+\\s*/, '');")],
+  ['the file trims a Part\'s words from the front', 'WORDS-md', (t) => t.replace("const body = trimTail(laid.body);", () => "const body = laid.body.trim().replace(/^\\S+\\s*/, '');")],
   // ORIGINAL, SUPERSEDED Nov 20 (publishingText.ts now has a third format, so the body line names html too; the mutant stands on the new line):
   // ['the .txt carries the .md conventions', 'WORDS-txt', (t) => t.replace("const body = (format === 'md' ? p.md : p.txt)", () => 'const body = (p.md)')],
   // ORIGINAL, SUPERSEDED Nov 21 (footnotes: publishingText.ts now lays each Part through layNotes and keeps a Part with only notes, so this anchor no longer lands; its successor stands below), kept verbatim:
@@ -154,7 +156,11 @@ const MUT = [
   ['an unnamed Part gets a heading of its own words', 'HEAD', (t) => t.replace('const name = p.name.trim();', () => "const name = p.name.trim() || body.split('\\n')[0];")],
   ['the headings ignore the level', 'HEAD', (t) => t.replace("Math.max(0, Math.min(2, p.level))", () => '0')],
   ['a titleless Doc keeps the deeper base', 'HEAD', (t) => t.replace('const base = title === null ? 1 : 2;', () => 'const base = 2;')],
-  ['a loose page gets a title anyway', 'TITLE', (t) => t.replace('if (title !== null) blocks.push', () => "if (true) blocks.push").replace('head(title, 1)', () => "head(String(title ?? ''), 1)")],
+  // SUPERSEDED (EXPORT, Dec 25: the title line also asks whether a Title Page says the title, so the mutant's first text is gone). As it stood:
+  //> ['a loose page gets a title anyway', 'TITLE', (t) => t.replace('if (title !== null) blocks.push', () => "if (true) blocks.push").replace('head(title, 1)', () => "head(String(title ?? ''), 1)")],
+  // (since the title is centred over centred names, `head(title, 1)` stands twice on its line)
+  //> ['a loose page gets a title anyway', 'TITLE', (t) => t.replace('if (title !== null && !coveredTitle(chosen)) blocks.push', () => "if (true) blocks.push").replace('head(title, 1)', () => "head(String(title ?? ''), 1)")],
+  ['a loose page gets a title anyway', 'TITLE', (t) => t.replace('if (title !== null && !coveredTitle(chosen)) blocks.push', () => "if (true) blocks.push").replaceAll('head(title, 1)', () => "head(String(title ?? ''), 1)")],
   // ORIGINAL, SUPERSEDED Nov 21 (footnotes: publishingText.ts now lays each Part through layNotes and keeps a Part with only notes, so this anchor no longer lands; its successor stands below), kept verbatim:
   // ['an empty unnamed Part leaves a blank block', 'EMPTY', (t) => t.replace('if (!body && !name) continue;', () => 'if (!body && !name) blocks.push(\'\');')],
   ['an empty unnamed Part leaves a blank block', 'EMPTY', (t) => t.replace('if (!body && !name && laid.foot.length === 0) continue;', () => "if (!body && !name && laid.foot.length === 0) blocks.push('');")],

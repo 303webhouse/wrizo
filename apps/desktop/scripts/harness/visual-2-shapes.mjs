@@ -142,7 +142,9 @@ await withHarness(async (app) => {
     s = await strokes();
     const l1 = s[0].shape;
     moved = { ax: (l1.a.x - l0.a.x) * b.w, ay: (l1.a.y - l0.a.y) * b.w, bx: (l1.b.x - l0.b.x) * b.w, by: (l1.b.y - l0.b.y) * b.w, last: Math.abs(s[0].points.at(-1).x - l1.b.x) < 1e-6 };
-    await click('.ink-undo');
+    // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+    //> await click('.ink-undo');
+    await click('.wz-ink-turn[data-turn=undo]');
     back = JSON.stringify(await strokes()) === JSON.stringify(base);
   }
   ok('H7 a line is changed by its end, the other stays; one Undo puts it back', !!moved && Math.abs(moved.ax) < 0.01 && Math.abs(moved.ay) < 0.01 && Math.abs(moved.bx - 20) <= 1.5 && Math.abs(moved.by - 60) <= 1.5 && moved.last && back, { moved, back });
@@ -158,7 +160,9 @@ await withHarness(async (app) => {
     const g = s[2].shape;
     const w = (e) => (Math.max(e.a.x, e.b.x) - Math.min(e.a.x, e.b.x)) * b.w, h = (e) => (Math.max(e.a.y, e.b.y) - Math.min(e.a.y, e.b.y)) * b.w;
     grown = { dw: w(g) - w(bx0), dh: h(g) - h(bx0), left: (Math.min(g.a.x, g.b.x) - bx0.a.x) * b.w, topY: (Math.min(g.a.y, g.b.y) - bx0.a.y) * b.w, ink: await inkAt(br[0] + 60, br[1] + 10) };
-    await click('.ink-undo');
+    // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+    //> await click('.ink-undo');
+    await click('.wz-ink-turn[data-turn=undo]');
   }
   ok('H8 a corner changes width and height each on its own; the opposite corner stays', !!grown && Math.abs(grown.dw - 60) <= 1.5 && Math.abs(grown.dh - 10) <= 1.5 && Math.abs(grown.left) < 0.5 && Math.abs(grown.topY) < 0.5 && grown.ink, grown ?? '');
 

@@ -4,6 +4,7 @@ import { generateId, getDrawers, getJournalEntries, getJournalEntry, getProject,
 import { clone } from '../store/persistence/core';
 import { compareSections, createSet } from '../store/place';
 import { newTargetOf, projectOfEntry } from './railData';
+import { docCalled } from '../store/docName';
 
 // THE PAGES POP-OUT'S THREE ACTS (Nick, Dec 19, 12:54 pm: "a way to Move, Copy To, and Trash the Current Page", the same from a right-click on any Recent row, plus "Add to This Project" when she is in a Project, and
 // "a dialog box should ask if they are sure"; Fable's 12:56 pm). Trash is the delete gate's own (store/deleteGate.ts), asked with the Page's name. Move, Copy To and Add to This Project are here, and a request for one
@@ -81,7 +82,7 @@ export function copyDoc(entryId: string, drawerId: string, untitled: string, cop
   if (!doc || !getDrawers().some((d) => d.id === drawerId && !d.deletedAt)) return null;
   const now = new Date().toISOString();
   let home: string;
-  if (doc.set) home = createSet(drawerId, `${doc.set.title} ${copyWord}`.trim()).id;
+  if (doc.set) home = createSet(drawerId, `${docCalled(doc.set)} ${copyWord}`.trim()).id;
   else { const t = newTargetOf(drawerId, untitled); if (!t || !('binderId' in t)) return null; home = t.binderId; }
   let mine: string | null = null;
   for (const part of doc.parts) {
@@ -101,7 +102,7 @@ export function sectionIds(entryId: string): string[] {
 /** What that ask names: the Page by its name, and how many Sections go with it. */
 export function trashAsk(entryId: string, name: string, one: string, many: string): string {
   const doc = docOfPage(entryId), n = doc?.parts.length ?? 1;
-  const called = doc?.set?.title.trim() || name.trim();
+  const called = (doc?.set ? docCalled(doc.set) : '') || name.trim();
   return (n > 1 ? many : one).replace('{name}', () => called).replace('{n}', String(n));
 }
 

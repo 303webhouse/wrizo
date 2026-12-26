@@ -40,6 +40,8 @@ const deepFreeze = (o) => { if (o && typeof o === 'object') { Object.values(o).f
 
 // THE CENSUS: every file of src that reads a line's lead (readLead / stripLine) or names a list marker, and the slice that moves it. A file not named here turns the census red.
 const ROADS = {
+  // (MOBILE-B, Dec 25: the tablet walk.) A line Find or Do and Search show is shown as the Page shows it, so a bold word stands without its asterisks
+  'store/asShown.ts': 'not a marker road: a found line shows as plain reading (stripLine); it writes no number and draws no marker',
   // (TRUST, Dec 24: Track Changes.) It compares her words without their lead, shows a stretch and a Page's name plain, and writes no number and draws no marker
   'store/track.ts': 'not a marker road: the lead is left out of the words being compared',
   'reorg/TrackChanges.tsx': 'not a marker road: a row of the list shows a stretch of her words as plain reading (stripLine)',
@@ -67,6 +69,8 @@ const ROADS = {
   'reorg/changesOut.ts': 'N-2: the Export window\'s small page with her changes shown: a numbered line says the label the walk counted, a bulleted one a plain dot',
   'reorg/publishingHtml.ts': 'N-2: the web page builds ol / li, nested by level',
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
+  // (EXPORT, Dec 25: the count under MLA, APA or Chicago.)
+  'store/pageMeasure.ts': 'not a marker road: it reads only a line\'s alignment, to know whether she set page 1 herself under a paper guide',
   'store/proseDocx.ts': 'N-2: Word: the counted label, a tab and the words, hung at the line\'s level (not Word\'s own count: Start At, Carry On and 1.2.3. are the page\'s)',
   'store/prosePdf.ts': 'N-2: PDF draws the counted label at a hanging indent, as it draws a bullet',
   // (EXPORT, Dec 24: As a Submission, her prose in the standard manuscript form.)

@@ -41,7 +41,9 @@ const DRAW = `window.__sign = () => new Promise((res) => { const c = document.cr
 const boxesWith = (file) => [card('a', 'The Salt Guild', 0.04), card('pic', 'A sign', 0.3, { file }), META];
 const BOXES_PLAIN = [card('a', 'The Salt Guild', 0.04), META];
 const HERS = [card('a', 'Tides', 0.04), { id: 'k1', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'mine', name: 'Rule', fields: [{ id: 'f1', name: 'Mine', type: 'text' }] } }, META];
-const PANEL = '.deck-wizard-dialog';
+// SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+//> const PANEL = '.deck-wizard-dialog';
+const PANEL = '[data-new-window][data-view="board"]';
 const PRESET = (id) => `${PANEL} [data-kinds-preset="${id}"]`;
 
 await withHarness(async (app) => {
@@ -77,7 +79,8 @@ await withHarness(async (app) => {
     //> if (found) await press('[data-pp-door]', 900);
     await openBoardPresets(app, press);
     await soft(`!!document.querySelector('${PANEL}')`, 8000);
-    if ((await ev(`document.querySelector('${PANEL} [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await press(`${PANEL} [data-door="story"]`, 700);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+    //> if ((await ev(`document.querySelector('${PANEL} [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await press(`${PANEL} [data-door="story"]`, 700);
   };
   const toast = () => ev("(() => { const e = document.querySelector('.action-toast[data-shown=\"true\"]'); return e ? e.textContent.trim() : null; })()");
   const take = async (id) => { await openPresets(); await press(PRESET(id), 900); return toast(); };
@@ -94,8 +97,10 @@ await withHarness(async (app) => {
   await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_SERVER });
   await boot(boxesWith);
   await openPresets();
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). The script's second line as it stood, without its closing mark:
+  //> return all.map((c) => ({ id: c.dataset.kindsPreset, name: t(c, '.wz-bp-name'), line: t(c, '.wz-bp-line'), makes: t(c, '.wz-bp-makes') })); })());
   const offered = await ev(`(() => { const all = [...document.querySelectorAll('${PANEL} [data-kinds-preset]')]; const t = (c, s) => (c.querySelector(s)?.textContent || '').trim();
-    return all.map((c) => ({ id: c.dataset.kindsPreset, name: t(c, '.wz-bp-name'), line: t(c, '.wz-bp-line'), makes: t(c, '.wz-bp-makes') })); })()`);
+    return all.map((c) => ({ id: c.dataset.kindsPreset, name: c.textContent.trim(), line: '', makes: c.title })); })()`);
   await shot('world-kinds-door-1366');
   // SUPERSEDED (TRUST, Dec 24: Words stands after them). The old line, verbatim:
   // const three = offered.slice(-3);
@@ -103,8 +108,12 @@ await withHarness(async (app) => {
 // SUPERSEDED (TRUST, Dec 24: Words stands after Factions; Fable, 10:18 am). The old line, verbatim:
 //   ok('K1: Rules, Canon, Factions stand after Places, each with its name, line and what it adds', J(offered.map((o) => o.id)) === J(['people-and-houses', 'places', 'rules', 'canon', 'factions'])
 //     && J(three.map((o) => o.name)) === J(['Rules', 'Canon', 'Factions']) && three.every((o) => o.line && o.makes === 'Adds a kind and one Card'), offered);
-  ok('K1 [successor: and Words] Rules, Canon, Factions and Words stand after Places, each with its name, line and what it adds', J(offered.map((o) => o.id)) === J(['people-and-houses', 'places', 'rules', 'canon', 'factions', 'words'])
-    && J(three.map((o) => o.name)) === J(['Rules', 'Canon', 'Factions']) && three.every((o) => o.line && o.makes === 'Adds a kind and one Card'), offered);
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+  //> ok('K1 [successor: and Words] Rules, Canon, Factions and Words stand after Places, each with its name, line and what it adds', J(offered.map((o) => o.id)) === J(['people-and-houses', 'places', 'rules', 'canon', 'factions', 'words'])
+  ok('K1 [successor: and Words] Rules, Canon, Factions and Words stand after Places, each with its name, line and what it adds', J(offered.map((o) => o.id)) === J(['canon', 'factions', 'people-and-houses', 'places', 'rules', 'words'])
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+    //> && J(three.map((o) => o.name)) === J(['Rules', 'Canon', 'Factions']) && three.every((o) => o.line && o.makes === 'Adds a kind and one Card'), offered);
+    && [['rules', 'Rules'], ['canon', 'Canon'], ['factions', 'Factions']].every(([id, name]) => offered.some((o) => o.id === id && o.name === name && o.makes === 'Adds a kind and one Card')), offered);
 
   await press(PRESET('factions'), 900);
   const said = await toast();

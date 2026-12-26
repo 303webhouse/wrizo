@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { planName } from '../../components/PlanFlag';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
@@ -247,7 +248,7 @@ function useAssetView(asset: SplitRef): { e: ReturnType<typeof getJournalEntry>;
       if (b && b.kind === 'text') { lines = plainLines(b.text ?? ''); title = lines[0] ?? t('linkDockGone'); lines = lines.length > 1 ? lines.slice(1) : []; }
     } else if (isBoard) {
       kind = t('linksKindBoard');
-      title = plainLines(e.text ?? '')[0] || t('reorgUntitledBoard');
+      title = plainLines(e.text ?? '')[0] || planName(e, t('cascadePlanOwnSuffix')) || t('reorgUntitledBoard');
     } else {
       lines = plainLines(e.text ?? '');
       title = lines[0] ?? t('linkDockGone');

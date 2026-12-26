@@ -55,8 +55,12 @@ await withHarness(async (app) => {
     await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at(points.at(-1)), buttons: 0, clickCount: 1 });
     await sleep(700);
   };
-  const buttons = () => run(app, "const b = (s) => { const e = document.querySelector('.wz-ink-sheet > ' + s); if (!e) return null; const r = e.getBoundingClientRect(); return { off: e.disabled, name: e.getAttribute('aria-label'), x: r.left, y: r.top, w: r.width, h: r.height }; }; return { undo: b('.ink-undo'), redo: b('.ink-redo') };");
-  const press = async (sel) => { const live = await run(app, `const b = document.querySelector('.wz-ink-sheet > ${sel}'); return !!b && !b.disabled;`); if (!live) { await sleep(700); return false; } return tap('.wz-ink-sheet > ' + sel, 700); };
+  // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+  //> const buttons = () => run(app, "const b = (s) => { const e = document.querySelector('.wz-ink-sheet > ' + s); if (!e) return null; const r = e.getBoundingClientRect(); return { off: e.disabled, name: e.getAttribute('aria-label'), x: r.left, y: r.top, w: r.width, h: r.height }; }; return { undo: b('.ink-undo'), redo: b('.ink-redo') };");
+  const buttons = () => run(app, "const b = (s) => { const e = document.querySelector('.wz-ink-turn[data-turn=' + s + ']'); if (!e) return null; const r = e.getBoundingClientRect(); return { off: e.disabled, name: e.getAttribute('aria-label'), x: r.left, y: r.top, w: r.width, h: r.height }; }; return { undo: b('undo'), redo: b('redo') };");
+  // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+  //> const press = async (sel) => { const live = await run(app, `const b = document.querySelector('.wz-ink-sheet > ${sel}'); return !!b && !b.disabled;`); if (!live) { await sleep(700); return false; } return tap('.wz-ink-sheet > ' + sel, 700); };
+  const press = async (sel) => { const live = await run(app, `const b = document.querySelector('${sel}'); return !!b && !b.disabled;`); if (!live) { await sleep(700); return false; } return tap(sel, 700); };
 
   const atStart = await buttons();
   ok('U0 (premise): INK is on a Page with her words, nothing drawn, neither button offered', (await strokes()).length === 0 && !atStart.undo && !atStart.redo, atStart);
@@ -66,14 +70,20 @@ await withHarness(async (app) => {
   const b1 = await buttons();
   ok('U1a three strokes: Undo offered and live, Redo beside it and still, the two not on top of each other', three.length === 3 && !!b1.undo && !b1.undo.off && !!b1.redo && b1.redo.off && (b1.redo.y >= b1.undo.y + b1.undo.h - 1 || b1.redo.x >= b1.undo.x + b1.undo.w - 1), b1);
   const counts = [];
-  for (let i = 0; i < 3; i++) { await press('.ink-undo'); counts.push((await strokes()).length); }
+  // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+  //> for (let i = 0; i < 3; i++) { await press('.ink-undo'); counts.push((await strokes()).length); }
+  for (let i = 0; i < 3; i++) { await press('.wz-ink-turn[data-turn=undo]'); counts.push((await strokes()).length); }
   const b2 = await buttons();
   ok('U1 Undo three times steps back one stroke each time, saved: 2, 1, 0; then Undo rests and Redo is live', counts.join() === '2,1,0' && !!b2.undo && b2.undo.off && !!b2.redo && !b2.redo.off, { counts, b2 });
   const back = [];
-  for (let i = 0; i < 3; i++) { await press('.ink-redo'); back.push((await strokes()).length); }
+  // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+  //> for (let i = 0; i < 3; i++) { await press('.ink-redo'); back.push((await strokes()).length); }
+  for (let i = 0; i < 3; i++) { await press('.wz-ink-turn[data-turn=redo]'); back.push((await strokes()).length); }
   ok('U2 Redo three times brings them back, point for point', back.join() === '1,2,3' && shape(await strokes()) === shape(three), { back });
 
-  await press('.ink-undo');
+  // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+  //> await press('.ink-undo');
+  await press('.wz-ink-turn[data-turn=undo]');
   await draw(line(0.75));
   const b3 = await buttons();
   ok('U3 a new stroke after an Undo empties Redo', (await strokes()).length === 3 && !!b3.redo && b3.redo.off && !!b3.undo && !b3.undo.off, b3);
@@ -83,7 +93,9 @@ await withHarness(async (app) => {
   const armed = await app.evalJs("!!document.querySelector('.wz-ink-eraser[aria-pressed=\"true\"]')");
   await draw([{ x: 0.4, y: 0.4 }, { x: 0.42, y: 0.8 }]);
   const erased = await strokes();
-  await press('.ink-undo');
+  // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+  //> await press('.ink-undo');
+  await press('.wz-ink-turn[data-turn=undo]');
   ok('U4 an erase is a step like any other', erased.length === beforeErase.length + 1 && erased.at(-1).eraser === true && shape(await strokes()) === shape(beforeErase), { armed, before: beforeErase.length, erased: erased.length });
 
   // for the sitting. A Journal Page comes back in Free Write, which never shows drawing buttons: go to Draft and INK again, and say whether that was reached (so U5 and U6 ask where buttons can be)
@@ -95,7 +107,9 @@ await withHarness(async (app) => {
   await sleep(900);
   const in5 = await inkAgain();
   const n5 = (await strokes()).length;
-  const did5 = await press('.ink-undo');
+  // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+  //> const did5 = await press('.ink-undo');
+  const did5 = await press('.wz-ink-turn[data-turn=undo]');
   ok('U5 for the sitting: after leaving the Page and coming back, Undo still steps back', in5 && did5 && n5 === 3 && (await strokes()).length === 2, { in5, n5, did5 });
 
   const text = await run(app, `return window.__vi3.entry(${JSON.stringify(id)}).text;`);

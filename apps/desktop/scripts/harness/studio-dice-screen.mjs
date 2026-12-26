@@ -2,7 +2,7 @@
 // and clear of it; a tray with Roll, Room and Names; shut at every visit, nothing remembered; not in the Feedback tab, and "No AI" leaves it alone). The real app, a real pointer. The D numbers are the plan's.
 //   D7   no press makes a request of its own: fetch, XHR and beacons are recorded across every press; the only ones allowed are the app's own save and settings calls (it makes them with no tray at all), and none of
 //        those carries a rolled name she did not press. A probe the check sends itself proves the record sees a request
-//   D8   with No AI on the mark and the tray are there and work, and the Board's Feedback tab is as it was (gone)
+//   D8   with No AI on the mark and the tray are there and work; the Board keeps its Feedback tab (Fable, Dec 25, 9:44 pm; it was gone before)
 //   D9   rolling and forging write nothing: the browser's storage is the same, key for key, and so no rolled word is anywhere a request could read it from (D10)
 //   D11  the tray's file is not loaded until the mark is first pressed, then exactly one new file is; a Page opened cold loads none
 //   D12  nothing in the tray can be selected or dragged, so no rolled word can be carried to a Page
@@ -158,8 +158,10 @@ async function run(app, part) {
     await typeIn(SAMPLES);
     await press('[data-dice-go]', 500);
     const got = await names();
-    const tab = await ev("!!document.querySelector('#wz-tutor-tab-tutor')");
-    ok('D8 with No AI on: the mark and the tray work (twenty names), and the Board has no Feedback tab, as before', got.length === 20 && tab === false, { got: got.length, tab });
+    const tab = await ev("!!document.querySelector('[data-board-edge=\"feedback\"], #wz-tutor-tab-tutor')");   // a Board's way in is its own square
+    // PARKED, NOT DELETED (Fable, Dec 25, 9:44 pm: with No AI on a Board keeps its Feedback). It stood as
+    //> ok('D8 with No AI on: the mark and the tray work (twenty names), and the Board has no Feedback tab, as before', got.length === 20 && tab === false, { got: got.length, tab });
+    ok('D8 [successor] with No AI on: the mark and the tray work (twenty names), and the Board keeps its Feedback tab', got.length === 20 && tab === true, { got: got.length, tab });
     ok('D7b with No AI on no press made a request of its own', others(await calls()).length === 0, others(await calls()));
     ok('D0c every control pressed was reached by a real pointer', unreached.length === 0, unreached);
     return;

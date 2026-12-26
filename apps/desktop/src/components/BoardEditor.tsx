@@ -4,7 +4,7 @@ import { ThemeIcon } from './ThemeIcon';
 import { liveBoxes, tombstone } from '../store/boxTombstones';
 import { withCardText } from '../store/textMarks';
 import { tickedLine, toggleTick, untick } from '../store/tickLines';
-import { keepPlace, takePlace } from './board/tagDoor';
+import { forgetBoardPlace, keepPlace, takePlace } from './board/tagDoor';
 import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
@@ -58,7 +58,9 @@ import { Tutor } from './Tutor';
 import { useActionToast } from './ActionToast';
 import { SaveBoardPreset } from '../reorg/backMenu/SaveBoardPreset';
 import { PresetPicker } from '../reorg/backMenu/PresetPicker';
-import { makeBoardFromPreset } from '../reorg/backMenu/myBoardPresets';
+import { makeBoardFromPreset, useMyBoardPresets } from '../reorg/backMenu/myBoardPresets';
+import { askNew, closeBoardAsk } from '../reorg/newWindow/newAsk';
+import { BoardNew } from '../reorg/newWindow/BoardNew';
 import { backPath } from '../reorg/world/worldTrip';
 import { BackBox } from '../reorg/BackBox';
 import { useBoardPictures } from './board/useBoardPictures';
@@ -109,7 +111,7 @@ import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
 import { VISUAL_PRESETS, visualArrival, visualRowOf, visualRowsFor, type VisualRow } from '../decks/visual';
 import { dealParts, herPlans, herScenes, herSections, missingParts, PART_SHEETS } from '../store/dealPages';
-import { PEOPLE_PRESET, PLACES_PRESET } from '../decks/people';
+import { PEOPLE_PRESET, PLACES_PRESET, type KindsRow } from '../decks/people';
 import { WORLD_PRESETS } from '../decks/worldKinds';
 import { withWorldKind } from '../store/worldKinds';
 import { pressBack } from '../store/presetUndo';
@@ -199,6 +201,7 @@ import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circu
 import { colourPicks } from '../reorg/menuMarks';
 import { isColourSlot, type ColourSlot } from '../reorg/colourSlots';
 import { readClipboardData } from '../store/clipboard';
+import { docCalled } from '../store/docName';
 
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
 const PlaceSign = lazy(() => import('./board/PlaceSign'));   // a place on that land stands as a sign and a name (PRESETS-B)
@@ -437,6 +440,10 @@ export function BoardEditor({ id }: { id: string }) {
   const [deckWizardOpen, setDeckWizardOpen] = useState(() => !!unborn?.descriptor.deck);
   const [savePresetOpen, setSavePresetOpen] = useState(false);   // MY PRESETS: this Board's shape into a preset (under ?plans=1)
   const [myBoardsOpen, setMyBoardsOpen] = useState(false);   // her Board presets, from this Board's Presets
+  // A Board's Presets stands in New's window (reorg/newWindow/BoardNew.tsx; Fable, Dec 25, 7:49 am). `fromNew`: the wizard up now was sent from there, so its way back is there too, and `help` opens it on the Guide
+  const [fromNew, setFromNew] = useState<{ help: boolean } | null>(() => (unborn?.descriptor.deck ? { help: false } : null));
+  const myBoardCount = useMyBoardPresets().length;
+  useEffect(() => () => closeBoardAsk(id), [id]);
   // W3 - From my pages' picker reads the writer's CURRENT PLACE (the Drawer she is in, or the Journal), so it works on a board that does not exist yet; the cards it deals are grafted once the board's row does
   // (a graft needs the row: an unborn board is born by its first box, in the effect below the autosave).
   const place = usePlace();
@@ -656,7 +663,7 @@ export function BoardEditor({ id }: { id: string }) {
   };
   const cascade = useCascade({ subject: pageFaceSubject, project, navigate });
 
-  const { containerWidthPx, widthMeasured, availHeightPx } = useBoardMeasure({ wrapRef, boardMode });
+  const { containerWidthPx, widthMeasured, availHeightPx } = useBoardMeasure({ wrapRef, boardMode, framed });
   // FX4 S4 — the effective page width every normalized box coordinate
   // converts against: the persisted override once the writer has dragged
   // the canvas wider/narrower, else the wrap's own natural (auto-fit)
@@ -664,7 +671,7 @@ export function BoardEditor({ id }: { id: string }) {
   const pageWidthPx = canvasOverrideW != null ? Math.max(canvasOverrideW, CANVAS_MIN_W) : containerWidthPx;
 
   const areaRef = useRef<HTMLDivElement | null>(null);
-  const { boardBox } = useBoardBox({ areaRef, narrows: boardMode === 'open' });
+  const { boardBox } = useBoardBox({ areaRef, narrows: boardMode === 'open', framed });
   // the brushes' column stands beside the map and covers none of it: the Board's area gives it the room, as it does a drawer (two pictures of 85 or 145, their gap and its own padding)
   // in Nomad the Board runs to the window's edge, where her right menu's handle lies: room is left for it past the column
   const brushColumnPx = mapTool === 'draw' && namedKind === 'map' && boardMode === 'open' ? (window.innerWidth >= 1900 ? 321 : 194) + (theme === 'nomad' ? 52 : 0) : 0;
@@ -779,9 +786,11 @@ export function BoardEditor({ id }: { id: string }) {
     setBoxes(prev => prev.map(b => (b.id === boxId ? withCardText(b, after) : b)));
   };
 
-  // a chip on a Card is a door to its tag's view; where she was on this Board is put back when she returns
-  const openTag = (tag: string) => { keepPlace(id, canvasRef.current); flushNow(); navigate(`/tags/${encodeURIComponent(tag)}`, { state: { fromId: id } }); };
-  useEffect(() => { const frame = requestAnimationFrame(() => requestAnimationFrame(() => takePlace(id, canvasRef.current))); return () => cancelAnimationFrame(frame); }, [id]);
+  // a chip on a Card is a door to its tag's view
+  const openTag = (tag: string) => { flushNow(); navigate(`/tags/${encodeURIComponent(tag)}`, { state: { fromId: id } }); };
+  // where she was on this Board is put back when she returns, whichever way she left it (board/tagDoor.ts); a Card she asked for by name comes first. Read as she leaves, while the Board still stands (a layout effect's cleanup)
+  useEffect(() => { const at = location.state as { openCardId?: string } | null; if (at?.openCardId) forgetBoardPlace(id); return takePlace(id, () => canvasRef.current); }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => () => keepPlace(id, canvasRef.current), [id]);
 
   // never the whole list from before: a Card added since stays, and so do words written since (board-undo-keeps)
   const undo = () => {
@@ -1010,7 +1019,7 @@ export function BoardEditor({ id }: { id: string }) {
   // onAddExistingPage already carry).
   // NOMAD: one layer at a time (Nick, Dec 17, 8:22 pm: the Presets "confuse the User since the first step of options remains on the screen"): the Front menu that held this row closes through
   // its own path as the Presets open (nomad-presets-one.mjs). The other themes keep today's behaviour; PRESETS-B owns theirs.
-  const onAddFromDeck = () => { closeDrawer('tools'); setDeckWizardOpen(true); };   // the Board's menu closes under Presets, in every theme (Fable, Dec 22)
+  const onAddFromDeck = () => { closeDrawer('tools'); openBoardNew(); };   // the Board's menu closes under Presets, in every theme (Fable, Dec 22)
 
   // BG1 S1 — "New Lane," STORYBOARD's own door. The lane-append mechanism
   // already existed (BoardProjection.tsx's own `addLane`) but was unreachable
@@ -1195,7 +1204,7 @@ export function BoardEditor({ id }: { id: string }) {
     else if (box.kind === 'page-pin') travelToPin(box);
   };
 
-  useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
+  useBoardGestures({ framed, lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
 
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
@@ -1271,6 +1280,29 @@ export function BoardEditor({ id }: { id: string }) {
   const meanings = useMemo(() => boardMeanings(boxes), [boxes]);
   const onDrawing = useMemo(() => (theme === 'nomad' ? cardsOnDrawings(liveBoxes(boxes)) : null), [boxes, theme]);   // Nomad's Cards have no paper: by night their words take the day's ink on a drawing's cream
 
+  // the Card a Board opens with stands chosen and shut: a press, Enter or a letter opens it (Fable, Dec 25: a Board opens as a Board)
+  const [bornBlank, setBornBlank] = useState<string | null>(null);
+  useEffect(() => {
+    if (!bornBlank) return;
+    if (popupBoxId || selectedId !== bornBlank) { setBornBlank(null); return; }
+    canvasRef.current?.querySelector<HTMLElement>(`[data-box-id="${bornBlank}"]`)?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key === ' ' || (e.key !== 'Enter' && e.key.length !== 1)) return;
+      if (document.activeElement?.closest?.('input, textarea, select, [contenteditable="true"], button, a, [role="dialog"]')) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.key !== 'Enter') setBoxes((prev) => prev.map((b) => (b.id === bornBlank ? { ...b, text: e.key } : b)));   // her first letter is the Card's first letter
+      setBornBlank(null); setPopupBoxId(bornBlank);
+    };
+    // her press is read here: the canvas takes the pointer for a move, so the Card hears no click. A drag is still a move
+    let at: { x: number; y: number } | null = null;
+    // a press on the land beside it, and the empty Card goes, as a Card closed still empty does
+    const goes = () => { if (!freshEmptyIdsRef.current.delete(bornBlank)) return; setBoxes((prev) => prev.filter((b) => b.id !== bornBlank || (b.kind === 'text' && !!b.text?.trim()))); setSelectedId((cur) => (cur === bornBlank ? null : cur)); setBornBlank(null); };
+    const down = (e: PointerEvent) => { const t = e.target as Element; at = e.button === 0 && t.closest?.(`[data-box-id="${bornBlank}"]`) && !t.closest('button') ? { x: e.clientX, y: e.clientY } : null;
+      if (e.button === 0 && !!t.closest && !!wrapRef.current?.contains(t) && !t.closest('[data-box-id], button, input, a, [role="menu"], [role="dialog"]')) window.setTimeout(goes, 0); };
+    const up = (e: PointerEvent) => { if (at && Math.hypot(e.clientX - at.x, e.clientY - at.y) < 6) window.setTimeout(() => { setBornBlank(null); setPopupBoxId(bornBlank); }, 0); at = null; };
+    window.addEventListener('keydown', key, true); window.addEventListener('pointerdown', down, true); window.addEventListener('pointerup', up, true);
+    return () => { window.removeEventListener('keydown', key, true); window.removeEventListener('pointerdown', down, true); window.removeEventListener('pointerup', up, true); };
+  }, [bornBlank, popupBoxId, selectedId]);   // eslint-disable-line react-hooks/exhaustive-deps
   const bornCardRef = useRef<(() => void) | null>(null), bornDone = useRef(false);
   useEffect(() => { if (!bornDone.current) bornCardRef.current?.(); });
   if (!initialEntry) return null;
@@ -1476,7 +1508,7 @@ export function BoardEditor({ id }: { id: string }) {
     (document.activeElement as HTMLElement | null)?.blur?.();
     document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
   };
-  const newCardAt = (x: number, y: number) => {
+  const newCardAt = (x: number, y: number, opens = true) => {
     const cv = canvasRef.current;
     if (!cv) return;
     const cr = cv.getBoundingClientRect(), W = cr.width || pageWidthPx;
@@ -1488,16 +1520,16 @@ export function BoardEditor({ id }: { id: string }) {
     freshEmptyIdsRef.current.add(box.id);   // like a click-made card: closed still empty, it is discarded
     setBoxes(prev => [...prev, box]);
     setSelectedId(box.id);
-    setPopupBoxId(box.id);
+    if (opens) setPopupBoxId(box.id); else setBornBlank(box.id);
   };
-  // piece H: a Board made this moment (New Board's own) opens with one Card in the middle and her cursor in it; a Map opens on its land instead, and an empty Card closed goes again. On a Board not
+  // piece H: a Board made this moment (New Board's own) opens with one blank Card standing on it, chosen; a Map opens on its land instead, and an empty Card closed goes again. On a Board not
   // yet kept that Card keeps nothing until she writes in it (board/useBoardSave.ts)
   bornCardRef.current = () => {
     const justMade = unborn ? !unborn.descriptor.deck : Date.now() - Date.parse(initialEntry.createdAt) < 6000;
     if (!boardH || !justMade || namedKind === 'map' || cameToDraw || deckWizardOpen || boxesRef.current.some((b) => b.kind !== 'board-meta' && b.kind !== 'connection') || !canvasRef.current) return;
     bornCardRef.current = null; bornDone.current = true;
     const r = canvasRef.current.getBoundingClientRect();
-    newCardAt(r.left + r.width * 0.38, r.top + Math.min(r.height, window.innerHeight - r.top) * 0.28);
+    newCardAt(r.left + r.width * 0.38, r.top + Math.min(r.height, window.innerHeight - r.top) * 0.28, false);
   };
   const openBoardMenu = (x: number, y: number) => {
     // DELETE FOR GOOD: Trash's own menu - Empty Trash, naming the count, always asking; greyed while Trash is empty. Every other built-in
@@ -1806,6 +1838,7 @@ export function BoardEditor({ id }: { id: string }) {
               key={box.id}
               className="board-box"
               data-box-id={box.id}
+              tabIndex={box.id === bornBlank ? 0 : undefined}
               data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined}
               data-sheet={sheetOf(box) ?? undefined}
               data-kind={box.kind}
@@ -2181,10 +2214,23 @@ export function BoardEditor({ id }: { id: string }) {
   // People and Houses follows Card fields' own gate, and only a Board of hers takes it (decks/people.ts)
   const people = plansOn(theme) && !isSystemBoard ? PEOPLE_PRESET : undefined;
   const places = people ? PLACES_PRESET : undefined;
+  // what New's window is told this Board can take, and what to do with a press (nothing is dealt there)
+  const openBoardNew = () => {
+    const visual = reorgFrontOn ? visualRowsFor(VISUAL_PRESETS, { sections: herPages(false).parts.length, missingSections: herPages(false).missing.length, scenes: herPages(true).parts.length, missingScenes: herPages(true).missing.length, plans: plansHere() }, t) : undefined;
+    const takeUp = (deckId: string | null, help: boolean) => { setFromNew({ help }); setStartDeckId(deckId); setDeckWizardOpen(true); };
+    const mineOk = plansOn(theme) && !isSystemBoard;
+    askNew({ board: {
+      View: BoardNew, boardId: id, decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual,
+      kinds: [people, places, ...(people ? WORLD_PRESETS : [])].filter((r): r is KindsRow => !!r), ...(kinds ? KIND_PRESETS[namedKind] : {}),
+      onPick: (deckId) => takeUp(deckId, false), onGuide: () => takeUp(null, true),
+      ...(mineOk ? { mine: { count: myBoardCount, open: () => setMyBoardsOpen(true) } } : {}),
+      ...(mineOk && !unborn ? { onSave: () => { setSelectedId(null); setSavePresetOpen(true); } } : {}),
+    } });
+  };
   const presetsWindow = (
     <>
       {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
-      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, people, places, ...(people ? { world: WORLD_PRESETS } : {}), ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
+      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, people, places, ...(people ? { world: WORLD_PRESETS } : {}), ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setFromNew({ help: false }); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
         // a new Board where this one lives, never into this one; one tap brings her back
         setMyBoardsOpen(false);
         const made = makeBoardFromPreset(preset, project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' });
@@ -2192,7 +2238,7 @@ export function BoardEditor({ id }: { id: string }) {
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? visualRowsFor(VISUAL_PRESETS, deckWizardOpen ? { sections: herPages(false).parts.length, missingSections: herPages(false).missing.length, scenes: herPages(true).parts.length, missingScenes: herPages(true).missing.length, plans: plansHere() } : { sections: 0, missingSections: 0, scenes: 0, missingScenes: 0 }, t) : undefined} people={people} places={places} {...(people ? { world: WORLD_PRESETS } : {})} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? visualRowsFor(VISUAL_PRESETS, deckWizardOpen ? { sections: herPages(false).parts.length, missingSections: herPages(false).missing.length, scenes: herPages(true).parts.length, missingScenes: herPages(true).missing.length, plans: plansHere() } : { sections: 0, missingSections: 0, scenes: 0, missingScenes: 0 }, t) : undefined} people={people} places={places} {...(people ? { world: WORLD_PRESETS } : {})} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); setFromNew(null); }} {...(fromNew ? { startHelp: fromNew.help, onLibrary: () => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); setFromNew(null); openBoardNew(); } } : {})} />
       )}
     </>
   );
@@ -2494,7 +2540,7 @@ export function BoardEditor({ id }: { id: string }) {
           ) : <>
           <div className="sprint-crumb" aria-label="Location" style={{ marginRight: 'auto' }}>
             {drawer && <><span className="crumb-item">{drawer.name}</span><span className="crumb-sep">/</span></>}
-            {project && <><span className="crumb-item">{project.title}</span><span className="crumb-sep">/</span></>}
+            {project && <><span className="crumb-item">{docCalled(project)}</span><span className="crumb-sep">/</span></>}
             {boardNameControl}
             {gapsLine}
           </div>
@@ -2599,7 +2645,7 @@ export function BoardEditor({ id }: { id: string }) {
       <div className="sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div className="sprint-crumb" aria-label="Location">
           {drawer && <><span className="crumb-item">{drawer.name}</span><span className="crumb-sep">/</span></>}
-          {project && <><span className="crumb-item">{project.title}</span><span className="crumb-sep">/</span></>}
+          {project && <><span className="crumb-item">{docCalled(project)}</span><span className="crumb-sep">/</span></>}
           <span className="crumb-here">{title}</span>
           {gapsLine}
         </div>

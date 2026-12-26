@@ -1,7 +1,8 @@
 // VISUAL 1a.3 - A BOARD'S DRAWING IS NEVER SILENTLY DROPPED OR MISNAMED, BROWSERLESS. A Board can now carry ink in its row's own `strokes`. The real pageExport.ts is transpiled and run with its
 // imports stubbed; the drawer table (store/drawerSet.ts), the Front menu's tabs (reorg/frontTabs.ts) and Arbor's regrouping (arbor2/drawerTabs.ts) are run for real; the three lists that name an
 // untitled row are read at the source.
-//   EXPORT  a Board with ink says so in the export (.md and .txt), beside its cards or alone; a Board without ink exports byte for byte as before
+//   EXPORT  a Board's ink adds no sentence of ours to the export (.md and .txt), beside its cards or alone; a Board without ink exports byte for byte as before
+//           (successor, Fable, Dec 25, 9:44 pm; before it, the export named the drawing)
 //   TABLE   BUILD and EDIT show the ink zone on the Front menu's INK tab (reorg/frontTabs.ts), a Board on its own INK tab (store/drawerSet.ts); the classic table gives a Draft no ink
 //   TABS    the Front menu offers INK only where the host passes an instrument; Arbor's union still equals the table (nothing lost)
 //   NAMES   an untitled Board with ink is still named an untitled Board (never "Sketch") in the Docs, Projects and Unfiled lists
@@ -36,7 +37,11 @@ function exportLaw(src) {
   //>  const E = load(src, { './entryText': { firstLine: (s) => String(s).split('\n')[0] || 'Untitled' }, './boxTombstones': { liveBoxes: (b) => b ?? [] }, './draftFormat': { stripMarkdownConventions: (s) => s } });
   const E = load(src, { './entryText': { firstLine: (s) => String(s).split('\n')[0] || 'Untitled' }, './boxTombstones': { liveBoxes: (b) => b ?? [] }, './draftFormat': { stripMarkdownConventions: (s) => s }, './builtSources': { withBuilt: (e) => e, buildsItself: () => false } });
   const plain = E.pageBodyFormatted(board()), inked = E.pageBodyFormatted(board({ strokes: INK })), alone = E.pageBodyPlain(board({ boxes: [], strokes: INK })), none = E.pageBodyFormatted(board({ boxes: [], strokes: [] }));
-  return { pass: plain === '## One card\n\nOne card' && inked.startsWith(plain) && /Ink/.test(inked) && /not exported as text/.test(inked) && /not exported as text/.test(alone) && !/No cards/.test(alone) && none === '(No cards on this board.)', detail: J({ plain, inked, alone, none }) };
+  // SUPERSEDED (Fable, Dec 25, 9:44 pm: nothing of ours in her file), verbatim:
+  //>  return { pass: plain === '## One card\n\nOne card' && inked.startsWith(plain) && /Ink/.test(inked) && /not exported as text/.test(inked) && /not exported as text/.test(alone) && !/No cards/.test(alone) && none === '(No cards on this board.)', detail: J({ plain, inked, alone, none }) };
+  // SUPERSEDED (Fable, Dec 25, 11:02 pm: "(No cards on this board.)" is ours too), verbatim:
+  //>  return { pass: plain === '## One card\n\nOne card' && inked === plain && alone === '' && none === '(No cards on this board.)', detail: J({ plain, inked, alone, none }) };
+  return { pass: plain === '## One card\n\nOne card' && inked === plain && alone === '' && none === '', detail: J({ plain, inked, alone, none }) };
 }
 function tableLaw(src, frontSrc = FRONT) {
   const m = load(src);
@@ -71,7 +76,9 @@ const real = { EXPORT: run(() => exportLaw(EXPORT)), TABLE: run(() => tableLaw(S
 for (const [k, v] of Object.entries(real)) ok(k, v.pass, v.detail);
 
 const mutant = (key, src, from, to, law) => { const landed = src.includes(from); ok(`mutant ${key}`, landed && run(() => law(src.replace(from, to))).pass === false, landed ? 'did not turn red' : 'did not land'); };
-mutant('EXPORT', EXPORT, 'if (entry.strokes && entry.strokes.length > 0) parts.push', 'if (false) parts.push', exportLaw);
+//>  mutant('EXPORT', EXPORT, 'if (entry.strokes && entry.strokes.length > 0) parts.push', 'if (false) parts.push', exportLaw);
+//>  mutant('EXPORT', EXPORT, 'return drawn ? laneHeader :', 'return false ? laneHeader :', exportLaw);
+mutant('EXPORT', EXPORT, 'if (parts.length === 0) return laneHeader;', "if (parts.length === 0) return laneHeader + '(No cards on this board.)';", exportLaw);
 mutant('TABLE', SET, "board: { text: ['boardTools'], ink: ['ink'] }", "board: { text: ['boardTools'], ink: [] }", tableLaw);
 mutant('TABS', ARBOR, "board: { format: ['boardTools'], ink: ['ink'] }", "board: { format: ['boardTools'] }", (s) => tabsLaw(FRONT, s));
 mutant('NAMES', panels[0][1], "e.pageType !== 'board' && ", '', (s) => namesLaw([[PANELS[0], s]]));

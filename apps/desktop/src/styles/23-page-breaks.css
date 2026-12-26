@@ -22,6 +22,8 @@
 .wz-pagecount-div{ display:inline-block; width:1px; height:12px; margin:0 16px; background:currentColor; opacity:.5; vertical-align:middle; }
 .machina-run .wz-pagecount-div, .machina-run .wz-pagecount{ align-self:center; }
 .wz-pagecount-alone{ display:flex; justify-content:center; }
+/* a screenplay's sheets run to the frame's foot, so its count stands under them, level with a Page's (components/ScriptFoot.tsx) */
+.desk-frame-stage--screenplay > .desk-frame-rhizome-anchor .desk-frame-instrument[data-script-foot]{ bottom:-40px; }
 .wz-pagecount-alone-inline{ display:flex; justify-content:center; margin-top:2px; }
 .flux3-glitchbar .wz-pagecount{ margin-left:10px; }
 /* Distraction Free's one line (components/QuietCount.tsx): her words and her page, still, in the page count's own colour */
@@ -65,6 +67,9 @@
 .reorg-pub .wz-pub-notes{ padding-top:calc(var(--pub-inch, 96px) * .22); }
 .reorg-pub .wz-pub-notes::before{ content:''; display:block; width:calc(var(--pub-inch, 96px) * 2); border-top:1px solid; opacity:.4; margin-bottom:calc(var(--pub-inch, 96px) * .08); }
 .reorg-pub .wz-pub-ends{ margin-top:calc(var(--pub-inch, 96px) * .3); }
+.reorg-pub .wz-pub-ends[data-head]::before{ content:attr(data-head); display:block; text-align:center; font-size:calc(var(--pub-inch, 96px) * 12 / 72); margin-bottom:calc(var(--pub-inch, 96px) * .16); }   /* under a paper guide: the notes' own page */
+.reorg-pub .wz-pub-ends[data-head][data-bold]::before{ font-weight:700; }
+.reorg-pub .wz-pub-ends[data-head] .wz-pub-note{ text-indent:calc(var(--pub-inch, 96px) / 2); }
 .reorg-pub .wz-pub-note{ display:block; white-space:pre-wrap; overflow-wrap:break-word; }
 .reorg-pub .wz-pub-note::before{ content:attr(data-n) ' '; font-size:.8em; vertical-align:super; }
 .reorg-pub .wz-pub-note > span::before{ content:attr(data-t); }

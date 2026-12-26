@@ -15,6 +15,7 @@ import { describePageHome } from './pageHome';
 import { compareSections } from './place';
 import { getProject, getJournalEntry, getJournalEntries, getBinderPages, getSystemKind, getDeletedEntries } from './persistence';
 import { isAutoSet } from './persistence';
+import { docCalled } from './docName';
 
 // E1 S3 — real file export, the ticket's own reason for existing. Pure,
 // theme-independent content/naming logic (no hook, no React) — the download
@@ -27,7 +28,7 @@ import { isAutoSet } from './persistence';
 // so in the file itself" — that is a property of the FILE, not of the
 // clipboard payload Copy already ships.
 //
-// Exported file BODY TEXT (titles, the ink placeholder, "(No pages…)",
+// Exported file BODY TEXT (titles,
 // section separators) is deliberately NOT routed through deskLexicon: that
 // seam is reactive UI vocabulary keyed to the live theme
 // (Plateau/Flux/…) and rendered by hook-bearing components; an exported
@@ -65,25 +66,11 @@ export function dateStampFallback(at: Date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-// The one honest placeholder for content this export cannot render as text
-// — never silently dropped, always a named line in its place.
-const INK_PLACEHOLDER = '[Hand-drawn ink — not exported as text.]';
-
-// S4 (E1.1) — the honest placeholder for a box kind this exporter does not
-// recognise. The inverted whitelist's named fallback (see boardBody): a future
-// card species can never vanish silently from a claimed-complete export.
-const UNKNOWN_KIND_PLACEHOLDER = '[A card of an unrecognized kind — not exported as text.]';
-
-function withInkNote(body: string, entry: JournalEntry): string {
-  if (entry.strokes && entry.strokes.length > 0) {
-    return `${body}\n\n${INK_PLACEHOLDER} (this page also carries hand-drawn ink alongside the text above)`;
-  }
-  return body;
-}
+// A FILE OF HERS HOLDS HER WORDS AND NOTHING OF OURS (Fable, Dec 25, 9:44 pm): a drawing this file cannot carry is left out without a sentence in its place; the Export window says so before she presses.
 
 // A Board's honest export: a plain list of its cards' text, with titles
 // (derived from each card's own first line, the same convention every page
-// title already uses). Ink cards degrade to the named placeholder; a
+// title already uses). An ink card holds no words and is left out; a
 // page-pin card is a MEMBERSHIP reference, not a copy — it names the page it
 // points at rather than duplicating that page's content here (the
 // referenced page gets its own full entry elsewhere in a multi-page export,
@@ -101,8 +88,8 @@ function boardBody(entry: JournalEntry, plainCards = false): string {
   // S4 (E1.1) — the whitelist INVERTED. This loop used to filter the boxes
   // down to a text/ink/page-pin whitelist and SILENTLY DROP everything else,
   // so a future box kind could vanish from a "complete" export with no trace.
-  // It now walks EVERY box and fails LOUD: any kind it does not recognise
-  // emits a named placeholder line instead of nothing. Two KNOWN kinds carry
+  // It walks EVERY box: a kind it does not recognise still sends its words
+  // (Fable, Dec 25: and no line of ours). Two KNOWN kinds carry
   // no writer text and are skipped BY NAME (deliberately — they are not
   // unrecognised, and not cards, so a placeholder would misdescribe them):
   //   • 'connection' — a link BETWEEN two cards (connA/connB), not a card; it
@@ -128,22 +115,17 @@ function boardBody(entry: JournalEntry, plainCards = false): string {
       const words = withSourceDetails(box);
       parts.push(`## ${title}\n\n${plainCards ? stripMarkdownConventions(words) : words}`);   // the .txt reads the words [pageExport §1]
     } else if (box.kind === 'ink') {
-      parts.push(`## Ink card\n\n${INK_PLACEHOLDER}`);
+      continue;   // a drawing holds no words
     } else if (box.kind === 'page-pin') {
       const ref = box.entryId ? getJournalEntry(box.entryId) : null;
       const refTitle = ref ? firstLine(ref.text ?? '') : 'a page';
-      parts.push(`## Pinned: ${refTitle}\n\n[A membership card pointing at another page — see that page's own entry.]`);
-    } else {
-      // An unrecognised kind (a future box species this exporter predates) —
-      // named, never silent: the whole point of the S4 inversion.
-      parts.push(UNKNOWN_KIND_PLACEHOLDER);
+      parts.push(`## Pinned: ${refTitle}`);
+    } else if (box.text?.trim()) {
+      // a kind of card this exporter predates: her words go, and nothing of ours in their place (Fable, Dec 25, 11:02)
+      parts.push(`## ${firstLine(box.text)}\n\n${box.text}`);
     }
   }
-  // VISUAL 1a.3: drawing on the Board itself (the row's own strokes) is named, never silently dropped
-  if (entry.strokes && entry.strokes.length > 0) parts.push(`## Ink
-
-${INK_PLACEHOLDER} (drawn on the board itself)`);
-  if (parts.length === 0) return laneHeader + '(No cards on this board.)';
+  if (parts.length === 0) return laneHeader;
   return laneHeader + parts.join('\n\n---\n\n');
 }
 
@@ -205,7 +187,7 @@ export interface PageExportFiles {
 function fileTitle(entry: JournalEntry): string {
   if (entry.pageType === 'script') {
     const project = entry.projectId ? getProject(entry.projectId) : null;
-    const doc = project && !isAutoSet(project) ? project.title.trim() : '';
+    const doc = project && !isAutoSet(project) ? docCalled(project) : '';
     const named = [doc, (entry.pageSettings?.name ?? '').trim()].filter(Boolean).join(' - ');
     if (named) return named;
   }
@@ -225,10 +207,10 @@ export function exportPageFiles(entry: JournalEntry): PageExportFiles {
   const base = safeFilenameBase(fileTitle(entry), dateStampFallback());
   return {
     base,
-    md: withInkNote(pageBodyFormatted(entry), entry),
-    txt: withInkNote(pageBodyPlain(entry), entry),
-    src: withInkNote(pageBodyDialect(entry), entry),
-    bare: withInkNote(pageBodyBare(entry), entry),
+    md: pageBodyFormatted(entry),
+    txt: pageBodyPlain(entry),
+    src: pageBodyDialect(entry),
+    bare: pageBodyBare(entry),
   };
 }
 
@@ -252,8 +234,7 @@ function pageBlock(entry: JournalEntry): string {
 function blockBody(entry: JournalEntry): string {
   const project = entry.projectId ? getProject(entry.projectId) : null;
   const { homeLabel } = describePageHome(entry, project);
-  const body = withInkNote(pageBodyFormatted(entry), entry);
-  return `_${homeLabel}_\n\n${body}`;
+  return `_${homeLabel}_\n\n${pageBodyFormatted(entry)}`;
 }
 
 // SCRIPT #6: a Part in the folder download is headed by its own name. An unnamed screenplay Part has no heading, because its first line is a slugline its body already carries.
@@ -279,7 +260,7 @@ function partBlock(entry: JournalEntry): string {
 // choice the brief's own words invite ("builder's call, disclosed").
 export function exportBinderDocument(project: Project): MultiDocResult {
   const pages = getBinderPages(project.id).slice().sort(compareSections);
-  const content = pages.length ? pages.map(partBlock).join(PAGE_SEPARATOR) : '(No pages in this binder yet.)';
+  const content = pages.map(partBlock).join(PAGE_SEPARATOR);   // none: an empty file, and no line of ours (Fable, Dec 25, 11:45)
   const filename = `${safeFilenameBase(project.title, dateStampFallback())}.md`;
   return { filename, content, count: pages.length };
 }

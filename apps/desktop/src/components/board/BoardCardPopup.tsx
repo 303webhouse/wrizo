@@ -27,6 +27,7 @@ import { useTheme } from '../../store/theme';
 import { edgeHere } from '../../store/pageEdge';
 import { rewriteTag, type TagAt } from '../../store/cardTags';
 import { escapeTyped } from '../../store/hiddenMarks';
+import { penField } from '../../store/penHold';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
 export function BoardCardPopup({
@@ -146,7 +147,7 @@ export function BoardCardPopup({
     // surface, everywhere on this app — j4.mjs's own "pen on an editing
     // text box produces ZERO characters" check is the live proof, re-homed
     // to the popup (fx4.mjs's own S5 section).
-    el.style.touchAction = 'none';
+    const unfield = penField(el);   // touch-action, by who touches (store/penHold.ts)
     el.setAttribute('handwriting', 'false');
     const neutralizePen = (e: PointerEvent) => {
       if (e.pointerType !== 'pen') return;
@@ -367,6 +368,7 @@ export function BoardCardPopup({
       el.removeEventListener('pointerdown', neutralizePen, penOpts);
       el.removeEventListener('pointermove', neutralizePen, penOpts);
       el.removeEventListener('pointerup', neutralizePen, penOpts);
+      unfield();
       el.removeEventListener('input', onInput);
       el.removeEventListener('keydown', onKeyDown);
       el.removeEventListener('keydown', onMarkKey);

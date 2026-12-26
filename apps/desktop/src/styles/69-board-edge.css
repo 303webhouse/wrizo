@@ -16,6 +16,7 @@
 .wz-view-words{ gap:4px; }
 .wz-view-words .show-as-btn{ width:auto; min-width:0; height:32px; padding:0 12px; border:0; border-bottom:2px solid transparent; background:none; color:var(--text-mid); }   /* the views not chosen take the modes' gray (Fable, Dec 25) */
 .wz-view-words .show-as-btn .show-as-word{ display:inline; position:static; font-family:var(--font-prose); font-size:16px; letter-spacing:0; text-transform:none; }
+.wz-view-words .show-as-btn:focus-visible{ outline:2px solid var(--orange, #FF9900); outline-offset:-2px; color:var(--text-hi); }   /* where the keyboard is: the view she is in wears its own color already, and said nothing of it (the walk with no mouse, Dec 25) */
 .wz-view-words .show-as-btn[aria-pressed='true']{ border-bottom-color:var(--orange, #FF9900); background:none; color:var(--text-hi); }
 .wz-view-menu{ position:fixed; z-index:100002; min-width:200px; display:flex; flex-direction:column; align-items:stretch; padding:6px; background:var(--chrome-surface, #23272B); border:1px solid var(--ink-border); box-shadow:0 12px 30px rgba(0,0,0,.35); color:var(--text-mid); }
 .wz-view-menu .show-as-btn{ display:flex; align-items:center; justify-content:flex-start; height:36px; color:inherit; cursor:pointer; }
@@ -51,6 +52,11 @@
 :root:not(#_) .wz-view-words .show-as-btn{ width:auto; min-width:0; height:32px; padding:0 12px; border:0; border-bottom:2px solid transparent; border-radius:0; background:none; clip-path:none; transform:none; box-shadow:none; }
 :root:not(#_) .wz-view-words .show-as-btn[aria-pressed='true']{ border-bottom-color:var(--orange, #FF9900); }
 :root:not(#_) .wz-view-words .show-as-btn::before, :root:not(#_) .wz-view-words .show-as-btn::after{ content:none; }
+/* a view under the pointer lights as a mode does, its word and a soft ground (in Nomad its word alone), and never the orange of a thing she does (L121's pair, VISUAL-B's V3); at rest it stands in the modes' own gray, Arbor too */
+:root:not(#_) .wz-view-words:not(.wz-view-menu) .show-as-btn:not([aria-pressed='true']):not([aria-expanded='true']){ color:var(--text-mid); }
+:root:not(#_) .wz-view-words:not(.wz-view-menu) .show-as-btn:not([aria-pressed='true']):not([aria-expanded='true']):is(:hover, :focus-visible){ color:var(--text-hi); }
+:root:not(#_):not([data-theme='nomad']) .wz-view-words:not(.wz-view-menu) .show-as-btn:not([aria-pressed='true']):is(:hover, :focus-visible){ background:color-mix(in srgb, currentColor 10%, transparent); }
+:root:not(#_) .wz-view-words:not(.wz-view-menu) .show-as-btn:is(:hover, :focus-visible) .show-as-word{ text-decoration:none; }
 :root:not(#_) .wz-view-words .show-as-btn .show-as-word{ display:inline; position:static; opacity:1; width:auto; }
 :root:not(#_)[data-theme='plateau'] .wz-view-words .show-as-word{ font-family:var(--arbor2-chrome-face, var(--font-prose)); font-size:16px; }
 :root:not(#_)[data-theme='flux'] .wz-view-words .show-as-word{ font-family:var(--font-contentLabel); font-size:14px; letter-spacing:.04em; }

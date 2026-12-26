@@ -29,6 +29,7 @@ import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 import type { BxResult } from './beforeExportRules';
 import type { JournalEntry } from '../types';
+import { ExportDrawingNote } from './ExportDrawingNote';
 const ExportWorldPack = lazy(() => import('./ExportWorldPack'));
 const ExportProject = lazy(() => import('./ExportProject'));   // her Project's screenplays, one file each: loaded when she asks for it
 
@@ -312,6 +313,7 @@ export function ExportScript({ entryId, onClose, fromPublish }: { entryId: strin
                 <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(made.pages.length - 1, n + 1))}>›</button>
               </div>
             )}
+            <ExportDrawingNote ids={going.map((p) => p.id)} />
             <ExportBefore r={before} many={shown.length > 1} rows={null} onPlan={() => {}} onPart={onPart} onSources={() => {}} />
             <label className="wz-export-file">
               <span>{t('exportName')}</span>

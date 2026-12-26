@@ -10,10 +10,13 @@ import ExportProjectScripts from './ExportProjectScripts';
 import { fileNameBase } from './exportMemory';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, useRestPlate } from './exportShell';
+import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, wearPicked, useRestPlate } from './exportShell';
 import { PrintWith } from './printPages';
 import { WAYS } from './ExportWindow';
 import type { PdfPage } from '../store/prosePdf';
+import { ExportDrawingNote } from './ExportDrawingNote';
+import { ExportFormat } from './ExportFormat';
+import { dresses, formatted, formattedRun, sheetAs, sheetHtml, sheetStyle, type DocFormat } from './docFormat';
 
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
@@ -36,6 +39,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
   const [way, setWay] = useState<ProseKind>(way0);
   const [name, setName] = useState('');
   const [shut, setShut] = useState(false);
+  const [wholeShut, setWholeShut] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
   const [pages, setPages] = useState<PdfPage[] | null>(null);
@@ -44,9 +48,12 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
   const copiedTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
   const { rest, plate, restOn, unrest } = useRestPlate(winRef, way);
-  const offKey = [...off].join(' ');
+  const offKey = [...off].join(' '), shownOnce = useRef(false);
 
-  const doc = read?.doc ?? null;
+  // the whole document as she sets it for this file, for Word and the PDF (reorg/docFormat.ts): this window's alone
+  const [format, setFormat] = useState<DocFormat>({});
+  const setFor = (w: ProseKind) => (read && dresses(w) ? formatted(read.doc, format) : read?.doc ?? null);
+  const doc = useMemo(() => setFor(way), [read, way, format]);   // eslint-disable-line react-hooks/exhaustive-deps
   const going = (read?.pages ?? []).filter((p) => p.ids.length && !off.has(p.key));
   const ids = going.flatMap((p) => p.ids);
   const none = ids.length === 0;
@@ -54,8 +61,9 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
   useEffect(() => {
     let live = true;
     if (way !== 'pdf' || !doc || none) { setPages(null); return undefined; }
-    void publicationPages(doc, ids).then((p) => { if (live) { setPages(Array.isArray(p) ? p : null); setAt(0); } });
-    return () => { live = false; };
+    // (a word typed in the Header, or a slider drawn along, lays the pages once she pauses)
+    const later = window.setTimeout(() => { void publicationPages(doc, ids).then((p) => { if (live) { shownOnce.current = true; setPages(Array.isArray(p) ? p : null); setAt((n) => Math.min(n, Math.max(0, (p?.length ?? 1) - 1))); } }); }, shownOnce.current ? 200 : 0);
+    return () => { live = false; window.clearTimeout(later); };
   }, [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let live = true;
@@ -74,7 +82,8 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
     const end = web ? text.indexOf('</p>', SHEETFUL) : -1;
     return web ? (end < 0 ? text : text.slice(0, end + 4)) : text.slice(0, SHEETFUL);
   }, [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { fillPictures(winRef.current); }, [opens]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { fillPictures(winRef.current); wearPicked(opens); }, [opens]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { wearPicked(book); }, [book]);
 
   if (!read || !doc) return null;
   const own = read.doc.name.trim() || t('reorgUntitled');
@@ -85,12 +94,12 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
   const choose = (w: ProseKind) => { unrest(); setWay(w); setSaid(null); };
   const run = async (w: ProseKind) => {
     if (none) return;
-    const named = fileNameBase(typed, own, own);
+    const named = fileNameBase(typed, own, own), out = setFor(w)!;
     let done: boolean | { missing: string[] };
-    if (w === 'docx') done = await downloadWord(doc, ids, null, null, named);
-    else if (w === 'pdf') { const r = await downloadProsePdf(doc, ids, null, null, named); done = typeof r === 'string' ? r === 'ok' : r; }
-    else if (w === 'epub') done = await downloadEpub(doc, ids, null, null, named, typed || own);
-    else done = await downloadPublication(doc, w, ids, null, null, named);
+    if (w === 'docx') done = await downloadWord(out, ids, null, null, named, null, (parts) => formattedRun(parts, format, read?.doc.book ?? 0));
+    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'epub') done = await downloadEpub(out, ids, null, null, named, typed || own);
+    else done = await downloadPublication(out, w, ids, null, null, named);
     if (typeof done === 'object') { const m = done.missing; setSaid(t('publishPdfMissing').replace('{letters}', () => m.slice(0, 12).join(' '))); return; }
     setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
   };
@@ -148,15 +157,20 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
               ))}
             </ul>
           )}
-          <p className="wz-export-note" data-export-note="project">{t('exportProjectSettings')}</p>
+          {dresses(way) ? (
+            <>
+              <ExportFold id="whole" title={t('formatTitle')} shut={wholeShut} onToggle={() => setWholeShut((v) => !v)} />
+              {!wholeShut && <ExportFormat doc={read.doc} ids={ids} value={format} onChange={(next) => { setFormat(next); setSaid(null); }} way={way} project />}
+            </>
+          ) : <p className="wz-export-note" data-export-note="project">{t('exportProjectSettings')}</p>}
         </section>
         <section className="wz-export-see">
           <div className="wz-export-preview" data-export-preview="" onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) e.preventDefault(); }}>
             {none ? <div className="wz-export-sheet wz-export-none" data-export-sheet="none"><p>{t('exportNothingPreview')}</p></div> : (
               <>
                 {way === 'pdf' && pages?.[at] && <PdfSheet page={pages[at]} />}
-                {(way === 'docx' || way === 'html') && <div className="wz-export-sheet wz-export-word" data-export-sheet={way} style={{ fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : "'Times New Roman', Tinos, serif" }} dangerouslySetInnerHTML={{ __html: opens }} />}
-                {way === 'epub' && <div className="wz-export-sheet wz-export-word wz-export-book" data-export-sheet="epub" dangerouslySetInnerHTML={{ __html: book }} />}
+                {(way === 'docx' || way === 'html') && <div className="wz-export-sheet wz-export-word" data-export-sheet={way} {...(way === 'docx' ? sheetAs(format) : {})} style={{ ...(way === 'docx' ? sheetStyle(doc.parts.find((p) => p.words > 0) ?? {}) : {}), fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : format.face ? `'${format.face}', serif` : "'Times New Roman', Tinos, serif" }} dangerouslySetInnerHTML={{ __html: sheetHtml(opens) }} />}
+                {way === 'epub' && <div className="wz-export-sheet wz-export-word wz-export-book" data-export-sheet="epub" dangerouslySetInnerHTML={{ __html: sheetHtml(book) }} />}
                 {(way === 'md' || way === 'txt') && <pre className="wz-export-sheet wz-export-word wz-export-plain" data-export-sheet={way}>{opens}</pre>}
               </>
             )}
@@ -168,6 +182,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
               <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(pages.length - 1, n + 1))}>›</button>
             </div>
           )}
+          {!none && <ExportDrawingNote ids={ids} />}
           <label className="wz-export-file">
             <span>{t('exportName')}</span>
             <span className="wz-export-filename">

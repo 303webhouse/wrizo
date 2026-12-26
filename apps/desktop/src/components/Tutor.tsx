@@ -44,6 +44,7 @@ import { reorgFor, themeHas } from '../reorg/themeGate';
 import { isJournalPage } from '../reorg/railData';
 import { usePublishing } from '../reorg/publishPick';
 import { useNoAi } from '../store/noAi';
+import { isWalking } from '../store/escapeExit';
 import { STUDIO_GATE } from '../store/studioGate';
 import { StudioFeedback } from '../reorg/backMenu/StudioFeedback';
 import { FeedbackHead, FootRow, ReadyAsks } from '../reorg/backMenu/FeedbackHome';
@@ -247,7 +248,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // asked when the Page or the menu's opening changes, never on a key: it reads her Project's Boards
   const saidHere = useMemo(() => lensFrame && !inJournal && saidOffered(entry.id), [lensFrame, inJournal, entry.id, open]);   // eslint-disable-line react-hooks/exhaustive-deps
   const summon = useSaidSummon();   // the one thing of the list this menu watches: a whole redraw of it on a very long Page is the cost, so the list watches itself (SaidSwitch)
-  const noTutorTab = noAiHere && !hasKept && !(back && foldExport && publishing) && !inWorkshop && !analyzeHere && !marksHere && !saidHere;   // in Workshop the tab holds the counts, which use no AI
+  const noTutorTab = noAiHere && pageKind !== 'board' && !hasKept && !(back && foldExport && publishing) && !inWorkshop && !analyzeHere && !marksHere && !saidHere;   // a Board keeps it: its own checks use no AI (Fable, Dec 25, 9:44 pm)   // in Workshop the tab holds the counts, which use no AI
   const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : noTutorTab && tabState === 'tutor' ? 'links' : tabState;
   // MOBILE-B (Send to Desk): a quiet dot on the Assets tab while a Board of this Doc holds a note from the phone she has not looked at yet; looking is device memory (store/phoneMark.ts)
   const phoneMark = usePhoneMark(entry.id, open && rightTab === 'links');
@@ -501,7 +502,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     const onKeyDown = (e: KeyboardEvent) => {
       if (showDisclosure) return; // the disclosure has no Escape-dismiss, by design (hb1.1's own UnlockCeremony precedent)
       // a key held for another (Ctrl, before Ctrl + ]) is not typing, and Ctrl + ] shuts this menu itself, below: on a Board, where typing puts the menu away, it shut here and that key opened it again (NOMAD, Dec 25)
-      if (e.key === 'Control' || e.key === 'Meta' || e.key === 'Alt' || e.key === 'Shift' || ((e.ctrlKey || e.metaKey) && e.key === ']')) return;
+      if (e.key === 'Control' || e.key === 'Meta' || e.key === 'Alt' || e.key === 'Shift' || ((e.ctrlKey || e.metaKey) && e.key === ']') || isWalking(e)) return;
       const target = e.target as HTMLElement | null;
       // Esc closes the drawer from inside it too, unless a control already handled it; focus returns to the PAGE's editor (her caret where it was) when it was in the drawer, the tab when the page has no editor [Tutor §18, bug-list #49]
       if (e.key === 'Escape' && !e.defaultPrevented) {
@@ -856,7 +857,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     <div className="flux3-prompt-card" data-flux3-prompt-card="" role="status" aria-live="polite" aria-busy={sprintBusy ? 'true' : undefined}>
       <div className="flux3-prompt-body">
         {agreeAsked && !getTutorDisclosureSeen()
-          ? <TutorAgree asked onAgree={() => setCard(false)} />
+          // a prompt sends nothing of her page, and the card says so above the notice, whose words are its own (Fable, Dec 25, 9:44 pm)
+          ? <><p data-prompt-travels="" style={{ marginBottom: 8 }}>{t('reorgSprintTravels')}</p><TutorAgree asked onAgree={() => setCard(false)} /></>
           : <p data-prompt-text="">{refillNote === 'writingPrompt' ? t('tutorFreeWriteRefill') : cardText ?? '\u2026'}</p>}
         {consultantOn && <MadeByAi />}
       </div>
@@ -1279,6 +1281,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               {analyzeCard}
               {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head />}
               {saidHere && <WhereSaidDoor entryId={entry.id} />}
+              {/* a Board's own checks, where they stand with the AI on */}
+              {pageKind === 'board' && (boardFrame ? <div className="wz-fb-foot"><FootRow id="checks" name={t('fbChecks')} sub="">{lensSections}</FootRow></div> : <div className="wz-tutor-sections">{lensSections}</div>)}
               <div className="wz-tutor-kept-log" data-kept-log="">
                 {keptMessages.filter(isKept).map((m) => (
                   <div key={m.id} className={`wz-tutor-msg wz-tutor-msg-${m.role}`} data-kept="feedback">

@@ -5,7 +5,7 @@
 //   TP3  Copy Text and Copy Formatted put the words on the clipboard, say so, and the window's keys still work
 //   TP4  resting on a way not chosen says what it makes, beside the cards; on the chosen one nothing; leaving takes it away
 //   TP5  each way shows its own settings: Page Settings for Word and PDF only; a line for PDF, Web Page, Markdown and Plain Text
-//   TP6  the PDF's "?" opens its card in the settings' place; Back and Escape return, and the window stays
+//   TP6  the PDF says its font in a row (its "?" and its card are gone, Dec 25); Escape closes a Section's settings and the window stays
 //   TP7  a fold shuts and opens; the count of Sections stands beside its name
 //   TP8  a Section moves by its grip (the arrows, and a drag), and it is the Doc's own order that moves
 //   TP9  a Section with settings of its own says so; its Section Settings writes that Section alone
@@ -149,22 +149,33 @@ await withHarness(async (app) => {
     per[w] = await ev("({ folds: [...document.querySelectorAll('[data-export-fold]')].map((f) => f.getAttribute('data-export-fold')), setup: !!document.querySelector('[data-export-setup]'), note: document.querySelector('[data-export-note]')?.textContent.trim() ?? null, sheet: document.querySelector('[data-export-sheet]')?.getAttribute('data-export-sheet') ?? null })");
     if (w !== 'docx') await frame(`export-${w}-machina-2560`);
   }
-  const want = { docx: [['out', 'page'], true, null], pdf: [['out', 'page', 'way'], true, /^Set in One Manuscript Face/], html: [['out', 'way'], false, /^No Page Settings\. A Web Page/], md: [['out', 'way'], false, /^No Page Settings\. Markdown/], txt: [['out', 'way'], false, /^No Page Settings\. Plain Text/] };
+//>   const want = { docx: [['out', 'page'], true, null], pdf: [['out', 'page', 'way'], true, /^Set in One Manuscript Face/], html: [['out', 'way'], false, /^No Page Settings\. A Web Page/], md: [['out', 'way'], false, /^No Page Settings\. Markdown/], txt: [['out', 'way'], false, /^No Page Settings\. Plain Text/] };
+  // SUPERSEDED (Fable, Dec 25; Nick, 10:12 pm: the whole document formatted in the Export window): Word, the PDF and the Web Page (and the E-Book) have a fold more, "Whole Document", and the PDF's own line and its card are gone, for a PDF carries her font now
+  const want = { docx: [['out', 'whole', 'page'], true, null], pdf: [['out', 'whole', 'page'], true, null], html: [['out', 'whole', 'way'], false, /^No Page Settings\. A Web Page/], md: [['out', 'way'], false, /^No Page Settings\. Markdown/], txt: [['out', 'way'], false, /^No Page Settings\. Plain Text/] };
   ok('TP5 Page Settings for Word and PDF only; a line for PDF, Web Page, Markdown and Plain Text; each previews its own file',
     Object.entries(want).every(([w, [folds, setup, note]]) => !!per[w] && J(per[w].folds) === J(folds) && per[w].setup === setup && per[w].sheet === w && (note ? note.test(per[w].note || '') : per[w].note === null)), per);
 
-  // ---- TP6, the "?" card ----
+  // ---- TP6 ----
+  // SUPERSEDED (Fable, Dec 25): the PDF is set in her own font, or the one she picks, so its "?" and its card are gone; the font stands in a row, and her own is what it says
+//>   // ---- TP6, the "?" card ----
+//>   await choose('pdf', 2000);
+//>   await press('[data-export-ask]', 500);
+//>   const a6 = await ev("(() => { const a = document.querySelector('[data-export-about]'); return a ? { ps: a.querySelectorAll('p').length, text: a.textContent } : null; })()");
+//>   await frame('export-about-pdf-machina-2560');
+//>   await press('[data-export-panel-back]', 500);
+//>   const b6 = await ev("!document.querySelector('[data-export-about]') && !!document.querySelector('[data-export-setup]')");
+//>   await press('[data-export-ask]', 500);
+//>   await escape();
+//>   const e6 = { card: await ev("!!document.querySelector('[data-export-about]')"), window: await isOpen() };
+//>   ok('TP6 "?" opens the PDF\'s card in the settings\' place; Back returns; Escape closes the card and not the window',
+//>     !!a6 && a6.ps === 3 && a6.text.includes('Courier Prime') && b6 && !e6.card && e6.window, { ps: a6?.ps, b6, e6 });
   await choose('pdf', 2000);
-  await press('[data-export-ask]', 500);
-  const a6 = await ev("(() => { const a = document.querySelector('[data-export-about]'); return a ? { ps: a.querySelectorAll('p').length, text: a.textContent } : null; })()");
-  await frame('export-about-pdf-machina-2560');
-  await press('[data-export-panel-back]', 500);
-  const b6 = await ev("!document.querySelector('[data-export-about]') && !!document.querySelector('[data-export-setup]')");
-  await press('[data-export-ask]', 500);
+  const a6 = await ev("(() => { const f = document.querySelector('[data-format-face] span'); return { font: f?.textContent ?? null, ask: !!document.querySelector('[data-export-ask]'), card: !!document.querySelector('[data-export-about]') }; })()");
+  await press('[data-export-ownline] [data-export-section]', 500);
+  const b6 = await ev("!!document.querySelector('[data-export-section-panel]')");
   await escape();
-  const e6 = { card: await ev("!!document.querySelector('[data-export-about]')"), window: await isOpen() };
-  ok('TP6 "?" opens the PDF\'s card in the settings\' place; Back returns; Escape closes the card and not the window',
-    !!a6 && a6.ps === 3 && a6.text.includes('Courier Prime') && b6 && !e6.card && e6.window, { ps: a6?.ps, b6, e6 });
+  const e6 = { card: await ev("!!document.querySelector('[data-export-section-panel]')"), window: await isOpen() };
+  ok('TP6 the PDF says its font in a row, with no "?"; Escape closes a Section\'s settings and not the window', a6.font === 'Courier Prime' && !a6.ask && !a6.card && b6 && !e6.card && e6.window, { a6, b6, e6 });
 
   // ---- TP7, a fold ----
   await choose('docx');

@@ -88,7 +88,9 @@ await withHarness(async (app) => {
     const id = await ready(app, 'machina');
     await app.penStroke('.wz-ink-sheet', BELOW);
     await sleep(700);
-    const p = await run(app, "const b = document.querySelector('.ink-undo'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };");
+    // SUPERSEDED (Dec 25, one pair on a Page: with the INK tab open its own Undo and Redo are the pair, and the one beside the Sheet is not drawn), verbatim:
+    //> const p = await run(app, "const b = document.querySelector('.ink-undo'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };");
+    const p = await run(app, "const b = document.querySelector('.wz-ink-turn[data-turn=undo]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };");
     if (p) { await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); }
     await sleep(900);
     const a = await state(app, id);

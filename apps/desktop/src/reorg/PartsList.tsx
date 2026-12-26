@@ -114,7 +114,7 @@ function PartWords({ n, said }: { n: number; said: string }) {
   return i !== 0 ? <span className="reorg-parts-words">{said}</span> : <span className="reorg-parts-words" aria-label={said} title={said}>{n}<span className="reorg-parts-words-w">{said.slice(String(n).length)}</span></span>;
 }
 
-export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: { entry: JournalEntry; beforeLeave?: () => void; stage?: PartsStage | null; host?: PartsHost; docMenu?: DocMenuHost }) {
+export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foot }: { entry: JournalEntry; beforeLeave?: () => void; stage?: PartsStage | null; host?: PartsHost; docMenu?: DocMenuHost; /** the list under the crumb ends with New Section (Fable, Dec 25) */ foot?: boolean }) {
   const { t } = useDeskLexicon();
   const storyOn = useStoryOn();
   const navigate = useNavigate();
@@ -308,7 +308,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     if (unborn && name !== (unborn.descriptor.partName ?? '')) navigate(unbornHref({ ...unborn.descriptor, partName: name }), { replace: true });
     if (toPage) document.querySelector<HTMLElement>('.forward-only-editor')?.focus();
   };
-  const fresh = () => {
+  // `asks`: whether the new Section's row takes the keyboard for its name. From under the crumb it does not (Fable, Dec 25): no row stands there to ask in, and the wish would wait and take her keyboard later
+  const fresh = (asks: unknown = true) => {
     if (mineNow) { nameRef.current?.focus(); return; }   // she is on the new Section already: the name is what is left to say
     save();
     let into = docId;
@@ -318,7 +319,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       into = r.docId;
       flushNow();
     }
-    movingToSection(NEW_SECTION); wantSectionName();
+    movingToSection(NEW_SECTION); if (asks !== false) wantSectionName();
     // `partName: ''` is the door that files a Part at the END of the Doc when it is born (store/unbornPage.ts birth: placeAtEnd), never sorted among the others by creation time
     navigate(unbornHref({ binderId: into, structure: latest.pageType === 'script' ? 'screenplay' : null, partName: '' }));   // SCRIPT #5: a new Part follows the page she is on
   };
@@ -744,6 +745,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       {picker && (() => { const pp = parts.find((x) => x.id === picker.id); if (!pp) return null;
         return <ColourPicker key={pp.id} partId={pp.id} partName={pp.name || fill(t('reorgPartN'), { n: pp.n })} current={pp.hex ?? pp.color} at={picker.at} onClose={() => setPicker(null)} />; })()}
       {boarding && <BoardScene sectionId={boarding.sectionId} sceneId={boarding.sceneId} onClose={() => setBoarding(null)} />}
+      {/* where she counts her Sections she can add the next: the same act as the + in the left menu */}
+      {foot && !scriptList && <button type="button" className="reorg-parts-newfoot" data-parts-new="" onMouseDown={(e) => e.preventDefault()} onClick={() => fresh(false)}><span aria-hidden="true">+</span> {t('reorgPartsNew')}</button>}
       <div className="reorg-parts-live" role="status">
         {line && (
           <div className="reorg-parts-line" data-reorg-connect-line="">

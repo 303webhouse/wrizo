@@ -76,13 +76,13 @@ export function walkLines(units: LineUnit[], H: number = PAGE_TEXT_H): number[] 
 const OWN_PARAGRAPH = /^\s*(#{1,6}\s|>|[-*+\u2022\u25cb\u25aa]\s|\d+[.)]\s)/;
 /** The file's paragraphs over the screen's lines, one unit each: plain lines that follow one another are one paragraph (the file joins them with line breaks), a blank line ends it and several end one. A blank
  *  takes no line of its own; the first paragraph after it takes `gap` above it. A unit's line starts are offsets from its first line's. */
-export function paragraphUnits(lines: readonly string[], units: readonly LineUnit[], gap: number): LineUnit[] {
+export function paragraphUnits(lines: readonly string[], units: readonly LineUnit[], gap: number, /** a paper guide: each of her lines is a paragraph of its own */ each = false): LineUnit[] {
   const out: LineUnit[] = [];
   let cur: LineUnit | null = null, blank = false, joins = false;
   units.forEach((u, i) => {
     const line = lines[i] ?? '';
     if (line.trim() === '') { blank = true; cur = null; return; }
-    const own = OWN_PARAGRAPH.test(line);
+    const own = each || OWN_PARAGRAPH.test(line);
     if (cur && joins && !own) {
       if (cur.notes || u.notes) cur.notes = [...(cur.notes ?? Array<number>(cur.n).fill(0)), ...(u.notes ?? Array<number>(Math.max(1, u.n)).fill(0))];
       cur.h += u.h;
@@ -111,7 +111,7 @@ export function wouldTurn(units: LineUnit[], at: number, more: number, H: number
 }
 
 /** One Section of a Doc as the file sets it: its lines, its page's text height, and whether its setup differs from the one before (the file then starts a new page; Sections that print alike flow on). */
-export interface RunPart { units: LineUnit[]; H: number; newPage: boolean; /** the room of the rule above a page's footnotes */ sep?: number; /** one picture (her Map): never split, it starts the next page when this one has no room for it */ whole?: boolean }
+export interface RunPart { units: LineUnit[]; H: number; newPage: boolean; /** the room of the rule above a page's footnotes */ sep?: number; /** no Section of hers (a guide's "Notes" page): it takes its pages, and is left out of what `paginate` returns */ extra?: true; /** one picture (her Map): never split, it starts the next page when this one has no room for it */ whole?: boolean }
 export interface PartPages {
   /** Its own breaks, as offsets in its text. */
   breaks: number[];
@@ -144,7 +144,7 @@ export function paginate(parts: readonly RunPart[]): { parts: PartPages[]; total
     page += r.breaks.length; used = r.used;
     return at;
   });
-  return { parts: out, total: page + 1 };
+  return { parts: out.filter((_, i) => !parts[i]!.extra), total: page + 1 };
 }
 
 /** Keep `value` under `key` as the newest, and only the `cap` newest keys. */
