@@ -53,13 +53,15 @@ try {
     await app.key('ArrowUp'); await sleep(200); await app.key('Home'); await sleep(500);
     ok('PW5 (control) a line set to the middle with words still shows its mark beside the caret', (await ev(MARKS)).some((m) => m.startsWith('><')), await ev(MARKS));
 
-    // the same sheet as itself: a loose Title Page set to Manuscript
-    await ev("(() => { const W = window; W.wrizoCreateJournalPage({ id: 'pw-2', text: '', source: 'page', origin: 'loose', createdAt: '2026-04-02T00:00:00.000Z' }); W.wrizoPatchEntry('pw-2', { pageSettings: { name: 'Title Page', template: 'title' } }); localStorage.setItem('wrizo-mode-page-pw-2', 'drafting'); localStorage.setItem('wrizo-mode-page-pw-1', 'drafting'); W.wrizoFlushNow(); location.hash = '#/page/pw-1'; })(); null");
-    await until("!!document.querySelector('.forward-only-editor')", 'a page of words'); await sleep(900);
-    const hers = await ev(`(${FACE})(document.querySelector('.forward-only-editor'))`);
-    await ev("location.hash = '#/page/pw-2'; null"); await until("!!document.querySelector('.wz-title-sheet, [data-template-pick]')", 'the Title Page'); await sleep(900);
-    await click('[data-template-pick="manuscript"]', 900);
+    // the same sheet as itself: a loose Title Page set to Manuscript, then the same page with words the sheet cannot draw, which the page's own editor takes at the same place and size
+    await ev("(() => { const W = window; W.wrizoCreateJournalPage({ id: 'pw-2', text: '', source: 'page', origin: 'loose', createdAt: '2026-04-02T00:00:00.000Z' }); W.wrizoPatchEntry('pw-2', { pageSettings: { name: 'Title Page', template: 'title' } }); localStorage.setItem('wrizo-mode-page-pw-2', 'drafting'); localStorage.setItem('wrizo-mode-page-pw-1', 'drafting'); W.wrizoFlushNow(); location.hash = '#/page/pw-2'; })(); null");
+    await until("!!document.querySelector('.wz-title-sheet, [data-template-pick]')", 'the Title Page'); await sleep(900);
+    await click('[data-template-pick="manuscript"]', 1200);
     const sheet = await ev(`(() => { const s = document.querySelector('.wz-title-sheet'); if (!s) return null; const t = s.querySelector('[data-field="title"]'); return { sheet: (${FACE})(s), title: getComputedStyle(t).fontFamily + ' | ' + getComputedStyle(t).fontSize }; })()`);
+    await ev("location.hash = '#/page/pw-1'; null"); await sleep(900);
+    await ev("window.wrizoPatchEntry('pw-2', { text: '>< A Title\\n>< by\\n>< A Name\\nand a line that is no part of a title page' }); window.wrizoFlushNow(); location.hash = '#/page/pw-2'; null");
+    await until("!!document.querySelector('.forward-only-editor') && /no part of a title page/.test(document.querySelector('.forward-only-editor').textContent)", 'the same page as words'); await sleep(1200);
+    const hers = await ev(`(${FACE})(document.querySelector('.forward-only-editor'))`);
     ok('PW2 the manuscript sheet wears her page\'s own letters', !!sheet && sheet.sheet === hers && sheet.title === hers.split(' | ').slice(0, 2).join(' | '), { hers, ...sheet });
   });
 } catch (e) { ok('the run ended', false, String(e?.stack || e).slice(0, 300)); }
