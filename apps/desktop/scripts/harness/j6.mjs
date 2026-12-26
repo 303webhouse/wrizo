@@ -359,7 +359,9 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'B3 scratch loose page mounted' });
     await sleep(300);
     await app.evalJs("document.querySelector('.wz-strip-item[data-category=journal]').click()");
-    await app.waitFor("!!document.querySelector('[data-notes-open]')", { label: 'Notes pop-out open' });
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, Dec 25, 11:09 am: an empty Notes panel says nothing, so "Open Notes" comes with the first note; the pop-out is open when New Note stands). As it stood:
+    //> await app.waitFor("!!document.querySelector('[data-notes-open]')", { label: 'Notes pop-out open' });
+    await app.waitFor("!!document.querySelector('[data-notes-new]')", { label: 'Notes pop-out open' });
     const listed = await app.evalJs(`[...document.querySelectorAll('.wz-cascade-list-item')].some(el => el.textContent.includes(${JSON.stringify(entryText)}))`);
     await app.evalJs(`location.hash = '#/page/${id}'`);
     await app.waitFor("!!document.querySelector('.forward-only-editor, .script-el, .board-canvas')", { label: 'the Page at its own address' });
