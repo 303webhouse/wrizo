@@ -6,11 +6,13 @@ import { afterEdit, locate, mergeMarks, revive, withHints, type Mark, type Place
 import { applyMarkStep, type MarkAct, type MarkStep } from './markActs';
 import { bin as binOp, isComment, noteAct, numbers, paint as paintOp, recolour as recolourOp, runOrder, setNote, type MarkColour, type Pressed } from './markOps';
 import { marksOfSettings, marksPatch } from './partMarks';
+import { editScript, onTheirLines, placeScript, scriptText, type Line } from './scriptMarks';
 import { getJournalEntry, peekJournalEntry, saveJournalEntry } from './persistence';
 import type { Piece } from './markDraw';
 
 export type MarkCause = 'text' | 'pause' | 'press' | 'undo' | 'eye' | 'remote' | 'load' | 'sel' | 'note' | 'box' | 'lit';
-interface Slot { text: string; marks: Stored[]; placed: Placed; cut: Mark[]; cutAt: number; saved: Stored[] }
+interface Slot { text: string; marks: Stored[]; placed: Placed; cut: Mark[]; cutAt: number; saved: Stored[]; /** a screenplay's lines, where the Page is one: her marks keep their line (store/scriptMarks.ts) */ lines?: readonly Line[] }
+const placeIn = (s: Pick<Slot, 'lines'>, text: string, marks: readonly Stored[]): Placed => (s.lines ? placeScript(s.lines, marks) : locate(text, marks));
 const slots = new Map<string, Slot>();
 const eyes = new Map<string, boolean>();            // the eye, per Page, for this session: open unless she shut it
 const listeners = new Map<string, Set<(cause: MarkCause) => void>>();
@@ -39,8 +41,28 @@ export function markLoad(id: string, text: string): Slot {
     slots.set(id, s);
     return s;
   }
-  if (s.text !== text) { s.text = text; s.placed = s.marks.length ? locate(text, s.marks) : {}; }
+  if (s.text !== text) { s.text = text; s.placed = s.marks.length ? placeIn(s, text, s.marks) : {}; }
   return s;
+}
+
+/** A screenplay's marks, loaded on her lines. */
+export function markScriptLoad(id: string, lines: readonly Line[]): void {
+  const s = markLoad(id, scriptText(lines));
+  s.lines = lines; s.text = scriptText(lines); s.placed = s.marks.length ? placeScript(lines, s.marks) : {};
+  emit(id, 'load');
+}
+/** Her lines went to `next`: `markTextChanged` for a screenplay, where a line moved takes its marks by its id. */
+export function markScriptChanged(id: string, next: readonly Line[]): void {
+  const s = slots.get(id);
+  if (!s?.lines) return;
+  if (s.marks.length === 0) { s.lines = next; s.text = scriptText(next); return; }
+  const out = editScript(s.lines, next, s.marks, s.placed, now());
+  s.lines = next; s.text = scriptText(next);
+  s.marks = out.marks; s.placed = out.placed;
+  typing.add(id);
+  if (out.cut.length) { s.cut = out.cut; s.cutAt = Date.now(); }
+  emit(id, 'text');
+  pauseSoon(id);
 }
 
 /** A mark list another device (or window) wrote into the entry arrives: joined with ours by id, then placed in the words. True when it changed anything here. Never runs in a key; the caller waits for her pause. */
@@ -48,11 +70,11 @@ export function markRefresh(id: string, text: string): boolean {
   const s = markLoad(id, text);
   const entry = peekJournalEntry(id);
   const stored = entry ? marksOfSettings(entry.pageSettings) : [];
-  if (stored === s.saved || JSON.stringify(stored) === JSON.stringify(s.saved)) { if (s.text !== text) { s.text = text; s.placed = s.marks.length ? locate(text, s.marks) : {}; } return false; }
+  if (stored === s.saved || JSON.stringify(stored) === JSON.stringify(s.saved)) { if (s.text !== text) { s.text = text; s.placed = s.marks.length ? placeIn(s, text, s.marks) : {}; } return false; }
   const joined = mergeMarks(s.marks, stored, text);
   s.saved = stored;
   if (JSON.stringify(joined) === JSON.stringify(s.marks)) return false;
-  s.marks = joined; s.text = text; s.placed = locate(text, joined);
+  s.marks = joined; s.text = text; s.placed = placeIn(s, text, joined);
   emit(id, 'remote');
   return true;
 }
@@ -104,7 +126,7 @@ export function markReviveLast(id: string): boolean {
 function save(id: string, s: Slot): void {
   const entry = getJournalEntry(id);
   if (!entry) return;
-  const list = withHints(s.marks, s.placed);
+  const hinted = withHints(s.marks, s.placed), list = s.lines ? onTheirLines(s.lines, hinted, s.placed) : hinted;
   s.marks = list;
   const patch = marksPatch(entry.pageSettings, list);
   if (!('pageSettings' in patch)) { s.saved = list; return; }
@@ -121,7 +143,7 @@ function commit(id: string, s: Slot, p: Pressed, cause: MarkCause): void {
 /** A colour pressed over the words [start, end) of the page. The press says what it did (`refused`: the cap, nothing to mark, or a comment stands there) and the act, for the Undo step. */
 export function markPaint(id: string, text: string, start: number, end: number, c: MarkColour): Pressed {
   const s = markLoad(id, text);
-  if (s.text !== text) { s.text = text; s.placed = s.marks.length ? locate(text, s.marks) : {}; }
+  if (s.text !== text) { s.text = text; s.placed = s.marks.length ? placeIn(s, text, s.marks) : {}; }
   const p = paintOp(text, s.marks, s.placed, start, end, c, newId(), now());
   if (p.act) { eyes.set(id, true); commit(id, s, p, 'press'); }
   return p;
@@ -145,7 +167,7 @@ export function markStep(id: string, step: MarkStep): void {
   const s = slots.get(id);
   if (!s) return;
   const marks = applyMarkStep(s.marks, step, now());
-  s.marks = marks; s.placed = locate(s.text, marks);
+  s.marks = marks; s.placed = placeIn(s, s.text, marks);
   save(id, s);
   emit(id, 'undo');
 }

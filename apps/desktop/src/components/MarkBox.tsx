@@ -13,7 +13,7 @@ import { NOTE_CAP } from '../store/markOps';
 const listen = (id: string) => (fn: () => void) => markSubscribe(id, (cause: MarkCause) => { if (cause !== 'text' && cause !== 'sel') fn(); });
 const GAP = 6;
 
-export function MarkBox({ entryId }: { entryId: string }) {
+export function MarkBox({ entryId, rectAt }: { entryId: string; /** where a mark's words stand, where the Page is not the prose editor (a screenplay) */ rectAt?: (start: number) => { box: DOMRect; sheet: DOMRect } | null }) {
   const { t } = useDeskLexicon();
   const snap = useSyncExternalStore(listen(entryId), () => markView(entryId));
   const row = snap.box ? snap.rows.find((r) => r.id === snap.box) ?? null : null;
@@ -42,14 +42,15 @@ export function MarkBox({ entryId }: { entryId: string }) {
   }, [open, entryId]);
   useLayoutEffect(() => {
     if (!row || row.start === null) { setAt(null); return; }
-    const ed = document.querySelector<HTMLElement>('.forward-only-editor');
-    const box = ed ? rowsRectAt(ed, row.start, row.start + 1) : null;
+    const ed = rectAt ? null : document.querySelector<HTMLElement>('.forward-only-editor');
+    const held = rectAt?.(row.start) ?? null;
+    const box = held ? held.box : ed ? rowsRectAt(ed, row.start, row.start + 1) : null;
     const me = ref.current;
     if (!box || !me) { setAt(null); return; }
     const w = me.offsetWidth, h = me.offsetHeight;
     const below = box.bottom + GAP, above = box.top - GAP - h;
     const top = below + h <= window.innerHeight - 8 || above < 8 ? below : above;
-    const right = Math.min(window.innerWidth - 8, ed ? sheetOf(ed).right - 8 : window.innerWidth);   // never over a menu: the box stays on the sheet
+    const right = Math.min(window.innerWidth - 8, held ? held.sheet.right - 8 : ed ? sheetOf(ed).right - 8 : window.innerWidth);   // never over a menu: the box stays on the sheet
     setAt({ left: Math.round(Math.max(8, Math.min(right - w, box.left))), top: Math.round(top) });
   }, [row?.id, row?.start, row?.note, snap, tick]);   // eslint-disable-line react-hooks/exhaustive-deps
   const first = useRef<string | null>(null);
