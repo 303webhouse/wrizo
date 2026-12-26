@@ -353,7 +353,8 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
   // her Sections are marked between the paragraphs with hidden bookmarks, so the app's own file comes back as the same Sections (store/importFile/docx.ts); nothing of them shows in Word
   let marked = 0;
   const body = doc.blocks.map((b, i) => {
-    const xml = written(b, i);
+    // (a Section whose last thing is a figure: the marks that follow her words follow it)
+    const xml = written(b, i) + (b.figure && b.ink ? inked('', b, 240, 12240 - 2 * WORD_MARGIN_TWIPS[doc.pages[b.sec ?? 0].margins], images) : '');
     const out = i && (b.fresh || (doc.blocks[i - 1].figure?.sheet && !breaks.has(i - 1))) ? onNewPage(xml) : xml;
     const mk = (name: string): string => { marked += 1; return `<w:bookmarkStart w:id="${9000 + marked}" w:name="_Wz${name}_${marked}"/><w:bookmarkEnd w:id="${9000 + marked}"/>`; };
     // a figure says how many paragraphs stand over and under its table or picture, so they go back into the figure
