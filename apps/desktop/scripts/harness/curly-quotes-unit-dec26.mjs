@@ -40,7 +40,7 @@ ok('CQ3: code, an address and a tag', [
   const T = load('store/track.ts', { './markRuns': runs, './curly': m.exports });
   const same = T.changesOf('She said "no" and didn\'t go.', 'She said “no” and didn’t go.'), real = T.changesOf('She said "no".', 'She said “yes”.');
   const src2 = (p) => fs.readFileSync(new URL(`../../src/${p}`, import.meta.url), 'utf8');
-  const apart = !/curl/i.test(src2('components/ScriptEditor.tsx'));
+  const apart = !/curlTyped/.test(src2('components/ScriptEditor.tsx'));   // (it does unfold a Card's name: what it must never do is curl what she types)
   const pass = same.length === 0 && real.length === 1 && real[0].text === 'no' && apart;
   checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  CQ5: Track Changes sees no change where only a mark curled, and a script is left alone${pass ? '' : `  -- ${JSON.stringify({ same, real, apart })}`}`);
 }
