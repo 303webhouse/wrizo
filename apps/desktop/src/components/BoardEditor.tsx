@@ -2662,7 +2662,7 @@ export function BoardEditor({ id }: { id: string }) {
               onPreset={() => { lineDown(); onAddFromDeck(); }} />}
             {<input ref={pictureFile} type="file" accept="image/*" multiple hidden onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; const wrap = wrapRef.current, W = canvasRef.current?.getBoundingClientRect().width || 1;
               // the Board's own blank first Card gives its place to her pictures
-              if (files.length && bornBlank) { freshEmptyIdsRef.current.delete(bornBlank); setBoxes((prev) => prev.filter((b) => b.id !== bornBlank || (b.kind === 'text' && !!b.text?.trim()))); setBornBlank(null); }
+              if (files.length && bornBlank) { freshEmptyIdsRef.current.delete(bornBlank); setBoxes((prev) => prev.filter((b) => b.id !== bornBlank || (b.kind === 'text' && !!b.text?.trim()))); setSelectedId((cur) => (cur === bornBlank ? null : cur)); setBornBlank(null); }   // it is not left chosen: the Line would have begun on it
               if (files.length && wrap) pictureDrop.pick(files, (wrap.scrollLeft + wrap.clientWidth * 0.35) / W, wrap.scrollTop / W + 0.02); }} />}
             {presetsWindow}
             {/* ONLY MATCHES: the matching Cards gathered, for looking, in a layer over the Board. The Board under it is never touched, so no place of hers can be written. */}
