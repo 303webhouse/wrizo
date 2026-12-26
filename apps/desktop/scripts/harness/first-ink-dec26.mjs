@@ -47,7 +47,7 @@ await withHarness(async (app) => {
   await press('.wz-sliver-panel .wz-ink-eraser');
   const armedAgain = await armed();
   await press('.wz-sliver-panel .wz-ink-brush');
-  const tipped = await press('.wz-sliver-panel .wz-ink-tip[data-tip-kind]:not([data-tip-kind="pen"])');
+  const tipped = await press('.wz-sliver-panel .wz-ink-recent-item[aria-checked="false"]');   // (the brush's own list, at the face)
   const off = await armed();
   ok('FI2: so does a press on a brush', armedAgain === 'true' && tipped && off === 'false', { armedAgain, tipped, off });
 
