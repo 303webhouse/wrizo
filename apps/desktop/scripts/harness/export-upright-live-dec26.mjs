@@ -7,6 +7,7 @@
 //   U5  This Project's window is the same: one column, its folds, its button at the foot
 //   U6  on a phone's width the Ways Out are one across, whole
 //   U7  lying down (1180 x 820) the three columns stand as they did
+//   U8  in Arbor, Nomad and Flux the same: nothing wider than the window, the rows whole, the button at the foot
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -112,8 +113,23 @@ try {
     ok('U6 on a phone the Ways Out are one across, whole, nothing wider than the window', !!phone && !phone.wide.length && phone.cards.length === 6 && prows.every((n) => n === 1) && phone.cards.every((c) => !c.cut && !c.overlap), phone && { wide: phone.wide, prows, cards: phone.cards.map((c) => [c.w, c.h, c.cut, c.overlap]) });
 
     ok('U7 lying down the three columns stand as they did', !!lying && !!lying.ways && !!lying.how && !!lying.see && lying.how.l >= lying.ways.r - 1 && lying.see.l >= lying.how.r - 1 && lying.ways.t === lying.how.t, lying && { ways: lying.ways, how: lying.how, see: lying.see });
+    const rooms = {};
+    for (const [theme, name] of [['plateau', 'arbor'], ['nomad', 'nomad'], ['flux', 'flux']]) {
+      if (await ev(`!!document.querySelector('${W}')`)) { await app.keyCombo('Escape', {}); await sleep(500); }
+      await finger(false); await app.emulateDpr(1, 1180, 820);
+      await ev(`window.wrizoTheme.set(${J(theme)}); null`); await sleep(1500);
+      await open(820, 1180, true);
+      await press(`${W} [data-export-way="pdf"] .wz-export-pick`, 1500);
+      await ev(`(() => { const c = document.querySelector('${W} .wz-export-cols'); if (c) c.scrollTop = 0; return null; })()`); await sleep(400);
+      const at = await ev(LOOK);
+      await frame(`upright-${name}-820-top`);
+      const f = await ev(foot(0));
+      rooms[name] = { theme: await ev("document.documentElement.getAttribute('data-theme')"), wide: at?.wide, cards: at?.cards.map((c) => [c.w, c.h, c.cut, c.overlap, c.hit]), foot: f,
+        good: !!at && !at.wide.length && at.cards.length === 6 && at.cards.every((c) => !c.cut && !c.overlap && c.hit !== false && c.h >= 44) && !!f && f.hit && f.b <= f.vh && f.t > f.vh * 0.75 };
+    }
+    ok('U8 in Arbor, Nomad and Flux: nothing wider than the window, the rows whole, the button at the foot', Object.values(rooms).every((r) => r.good), rooms);
     await finger(false);
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
-console.log(`EXPORT-UPRIGHT-LIVE-DEC26 VERIFY: ${fails || count !== 7 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
-process.exit(fails || count !== 7 ? 1 : 0);
+console.log(`EXPORT-UPRIGHT-LIVE-DEC26 VERIFY: ${fails || count !== 8 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+process.exit(fails || count !== 8 ? 1 : 0);
