@@ -193,7 +193,10 @@ if (portCss !== null) {
   const fake = gen.generate(() => "[data-theme='machina'] .x button{ border:1px solid #fff; border-top:2px solid var(--a); padding:4px; }");
   ok('P5 a visible Machina border becomes `border: 0` in the port (the browser\'s own button border must not show through)', /border: 0; border-top: 0; padding: 4px/.test(fake), fake.split('\n').find((l) => l.includes('.x')) ?? '');
   const mnt = read('nomad/mount.tsx');
-  ok('P4 Nomad\'s mount loads the port, so no other theme ever does', !!mnt && /import '\.\.\/styles\/nomad-reorg-port\.css'/.test(mnt));
+  // PARKED (Fable, Dec 26: the look's style sheets stand in a file of their own, nomad/sheets.ts, which main.tsx sends for before the store has answered; the mount brings it). The line as it stood:
+  //> ok('P4 Nomad\'s mount loads the port, so no other theme ever does', !!mnt && /import '\.\.\/styles\/nomad-reorg-port\.css'/.test(mnt));
+  const shs = read('nomad/sheets.ts');
+  ok('P4 Nomad\'s mount loads the port, by its own sheets, so no other theme ever does', !!mnt && /import '\.\/sheets';/.test(mnt) && !!shs && /import '\.\.\/styles\/nomad-reorg-port\.css'/.test(shs));
 } else for (const n of ['P1', 'MUT7', 'P2', 'P3', 'P4']) ok(`${n} (needs styles/nomad-reorg-port.css)`, false);
 
 const failed = results.filter((r) => !r.pass);
