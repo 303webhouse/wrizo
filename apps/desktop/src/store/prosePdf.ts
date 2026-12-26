@@ -45,7 +45,7 @@ const NOTE_SIZE = 10, NOTE_LEAD = 12, NOTE_RULE = 12, NOTE_SEP = 144;
 
 // ---- one setup's page: the margin (the screen's own 0.684 and 1.526 inch), the line pitch, and the head and foot, which take room only when they need more than the margin has
 const MARGIN: Record<PageSetup['margins'], number> = { normal: 72, narrow: 49.248, wide: 109.872 };
-interface Geo { left: number; right: number; pitch: number; top: number; foot: number; head: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number; lead?: string; /** it stands at a corner: a book's outside one */ corner?: true } | null; edge: number; /** the paper's height */ tall: number; /** its width */ across: number; /** a printed book: how far a left-hand page's words stand from where a right-hand page's do */ shift?: number }
+interface Geo { left: number; right: number; pitch: number; top: number; foot: number; head: Line[]; /** a printed book's left-hand pages' head, where they have one of their own */ facing?: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number; lead?: string; /** it stands at a corner: a book's outside one */ corner?: true } | null; edge: number; /** the paper's height */ tall: number; /** its width */ across: number; /** a printed book: how far a left-hand page's words stand from where a right-hand page's do */ shift?: number }
 
 // one printable stretch: its characters, look, and how far it sits off the baseline
 interface Piece { /** her Index's marks standing in these characters (markPages) */ pins?: number[]; text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean; /** the room a justified line adds after it */ pad?: number; /** a table's cell: where it starts, from the line's own left */ at?: number; /** a note's reference: the line that holds it brings the note */ note?: Seg['note'] }
@@ -251,15 +251,17 @@ function geometry(s: PageSetup, face?: string): Geo {
   const edge = Math.min(36, Math.min(mt, mb) - 22);
   const text = (t: string): Line[] => (t ? wrap([{ text: t, ...(face ? { font: face } : {}) }], false, 0, 0, room, EDGE_SIZE) : []);
   const numberHead = s.pageNumbers.on && s.pageNumbers.placement === 'top-right', numberFoot = s.pageNumbers.on && !numberHead;
-  const head = s.headers.on ? text(s.headers.text) : [], tail = s.footers.on ? text(s.footers.text) : [];
-  const nh = head.length + (numberHead ? 1 : 0), nf = tail.length + (numberFoot ? 1 : 0);
+  // (a printed book's pair: the right-hand pages' line, and the left-hand pages' beside it in 'facing')
+  const head = s.headers.on ? text(s.running ? s.running.right : s.headers.text) : [], tail = s.footers.on ? text(s.footers.text) : [];
+  const facing = s.headers.on && s.running ? text(s.running.left) : null, lines = Math.max(head.length, facing?.length ?? 0);
+  const nh = lines + (numberHead ? 1 : 0), nf = tail.length + (numberFoot ? 1 : 0);
   const under = H - 9 - mt;   // the first baseline: a line's height under the top margin
   const top = nh ? Math.min(under, H - edge - 9 - EDGE_LEAD * (nh - 1) - 17) : under;
   const foot = nf ? Math.max(mb, edge + EDGE_LEAD * (nf - 1) + 17) : mb;
   const where = s.pageNumbers.placement, middle = b ? (left + right) / 2 : W / 2;   // a number in the middle stands in the middle of her words
   return {
-    left, right, pitch: 12 * s.lineSpacing, top, foot, head, tail, edge, tall: H, across: W, ...(b ? { shift: (b.outside - b.inside) / 20 } : {}),
-    number: s.pageNumbers.on ? { x: (w: number) => (where === 'bottom-center' ? middle - w / 2 : right - w), y: numberHead ? H - edge - 9 - EDGE_LEAD * head.length : edge, ...(s.lead ? { lead: s.lead } : {}), ...(where === 'bottom-center' ? {} : { corner: true as const }) } : null,
+    left, right, pitch: 12 * s.lineSpacing, top, foot, head, tail, edge, tall: H, across: W, ...(b ? { shift: (b.outside - b.inside) / 20 } : {}), ...(facing ? { facing } : {}),
+    number: s.pageNumbers.on ? { x: (w: number) => (where === 'bottom-center' ? middle - w / 2 : right - w), y: numberHead ? H - edge - 9 - EDGE_LEAD * lines : edge, ...(s.lead ? { lead: s.lead } : {}), ...(where === 'bottom-center' ? {} : { corner: true as const }) } : null,
   };
 }
 
@@ -477,7 +479,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       p.rules.push({ x1: geo.left, x2: p.runOn ? geo.right : geo.left + NOTE_SEP, y: geo.foot + p.notes.length * NOTE_LEAD + 4 });
     }
     const line = (l: Line, y0: number) => { const w = l.pieces.reduce((n, q) => n + wide(q), 0); let x = geo.left + (geo.right - geo.left - w) / 2; for (const q of l.pieces) { const last = p.runs[p.runs.length - 1]; if (last && last.y === y0 && last.size === EDGE_SIZE && last.fonts?.[0] === q.fonts[0] && Math.abs(last.x + ([...last.text].length * CHAR_PT * EDGE_SIZE) / 12 - x) < 0.01) last.text += q.text; else p.runs.push({ x, y: y0, text: q.text, fonts: q.fonts, size: EDGE_SIZE }); x += wide(q); } };
-    if (!(book && (i === 0 || p.opener))) geo.head.forEach((l, j) => line(l, geo.tall - geo.edge - 9 - EDGE_LEAD * j));
+    if (!(book && (i === 0 || p.opener))) (verso && geo.facing ? geo.facing : geo.head).forEach((l, j) => line(l, geo.tall - geo.edge - 9 - EDGE_LEAD * j));
     geo.tail.forEach((l, j) => line(l, geo.edge + EDGE_LEAD * (geo.tail.length - 1 - j + (geo.number && geo.number.y === geo.edge ? 1 : 0))));
     if (geo.number) { const text = `${geo.number.lead ? `${geo.number.lead} ` : ''}${i + 1}`; const fonts = faceOf({ text, ...(how.face ? { font: how.face } : {}) }, false); p.runs.push({ x: verso && geo.number.corner ? geo.left : geo.number.x(measured ? measured(text, body, fonts) : (text.length * CHAR_PT * body) / 12), y: geo.number.y, text, fonts, ...(body !== 12 ? { size: body } : {}) }); }
     // a left-hand page: its wide edge is on the right

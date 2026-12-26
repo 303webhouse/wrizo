@@ -1,6 +1,7 @@
 // HOW THE WHOLE DOCUMENT IS SET IN ITS FILE (Nick, Dec 25, 10:12 pm: "the User should always have the ability in the Export window to format the entire merged document however they want"). What she picks in the Export window
 // (ExportFormat.tsx) is laid over every part alike just before the writers read it: her Pages are never touched, nothing is kept, and a key she has not picked leaves the file as it was, to the letter. What she picks wins over a style guide.
 import { getJournalEntry } from '../store/persistence';
+import { unnamedDoc } from '../store/docName';
 import { isBreakLine, type SceneAs } from '../store/markRuns';
 import type { DocPart } from '../store/pageMeasure';
 import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, headingPoints, paperOf, paperTwips } from '../store/pageGeometry';
@@ -28,6 +29,8 @@ export interface DocFormat {
   breaks?: SceneAs;
   /** margins, line spacing, page numbers, header and footer, for this file alone (This Project has no Page Settings of its own) */
   setup?: Partial<PageSetup>;
+  /** a printed book's running heads where she typed over what stands there ('' : none on that side); absent: her Author on the left pages, the document's name on the right */
+  heads?: { left?: string; right?: string };
 }
 /** The ways out that wear what she picks; Markdown and plain text have no look to set. */
 export type Way = 'docx' | 'pdf' | 'html' | 'epub' | 'md' | 'txt';
@@ -39,6 +42,15 @@ export function withFormat(f: DocFormat, patch: Partial<DocFormat>): DocFormat {
   (Object.keys(next) as (keyof DocFormat)[]).forEach((k) => { if (next[k] === undefined) delete next[k]; });
   return next;
 }
+
+// A PRINTED BOOK'S RUNNING HEADS (Fable, Dec 26): her Author on the left-hand pages and the document's name on the right, till she types over them. A loose Page with no name of its own has none to give.
+export function headName(d: Pick<PubDoc, 'title' | 'docId' | 'parts'>): string {
+  const name = (d.title ?? (d.docId ? '' : d.parts[0]?.name ?? '')).trim();
+  return unnamedDoc(name) ? '' : name;
+}
+export const headsOf = (f: DocFormat, author: string, name: string): { left: string; right: string } => ({ left: f.heads?.left ?? author, right: f.heads?.right ?? name });
+/** Her picks as the writers take them: a book size has the pair laid into its setup (never a Page's); any other paper is as it was. */
+export const withHeads = (f: DocFormat, author: string, name: string): DocFormat => (isBook(f.setup?.stock) ? { ...f, setup: { ...f.setup, running: headsOf(f, author, name) } } : f);
 
 // what keeps a form of its own: a script's lines, an in-world document's dress; and, for paragraphs and their edges, a verse's lines and the pages set apart (her Title Page, her heading block, her abstract, her lists)
 const isScript = (id: string): boolean => getJournalEntry(id)?.pageType === 'script';

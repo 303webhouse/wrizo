@@ -20,7 +20,7 @@ import { WAYS } from './ExportWindow';
 import type { PdfPage } from '../store/prosePdf';
 import { ExportDrawingNote } from './ExportDrawingNote';
 import { ExportFormat } from './ExportFormat';
-import { dresses, formatted, formattedRun, sheetAs, sheetHtml, sheetStyle, type DocFormat } from './docFormat';
+import { dresses, formatted, formattedRun, headName, headsOf, sheetAs, sheetHtml, sheetStyle, withFormat, withHeads, type DocFormat } from './docFormat';
 
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
@@ -61,11 +61,15 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
 
   // the whole document as she sets it for this file, for Word and the PDF (reorg/docFormat.ts): this window's alone
   const [format, setFormat] = useState<DocFormat>({});
-  const setFor = (w: ProseKind) => (read && dresses(w) ? formatted(read.doc, format) : read?.doc ?? null);
-  const doc = useMemo(() => setFor(way), [read, way, format]);   // eslint-disable-line react-hooks/exhaustive-deps
   const going = (read?.pages ?? []).filter((p) => p.ids.length && !off.has(p.key));
   const ids = going.flatMap((p) => p.ids);
   const none = ids.length === 0;
+  // who wrote it (an e-book says so, and a printed book's left-hand pages): hers typed, else what is going out names
+  const author = bookPicks.said ?? authorOf((read?.doc.parts ?? []).filter((p) => ids.includes(p.id)), bookPicks.submitted), bookName = read ? headName(read.doc) : '';
+  // what she picked, as the writers take it: a printed book's running heads laid in (reorg/docFormat.ts)
+  const picks = useMemo(() => withHeads(format, author, bookName), [format, author, bookName]);
+  const setFor = (w: ProseKind) => (read && dresses(w) ? formatted(read.doc, picks) : read?.doc ?? null);
+  const doc = useMemo(() => setFor(way), [read, way, picks]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let live = true;
@@ -101,7 +105,6 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
   const total = read.pages.filter((p) => p.ids.length).length;
   const words = going.reduce((n, p) => n + p.words, 0);
   const choose = (w: ProseKind) => { unrest(); setWay(w); setSaid(null); setAt(0); };
-  const author = bookPicks.said ?? authorOf(read.doc.parts.filter((p) => ids.includes(p.id)), bookPicks.submitted);
   const coverShows = way === 'epub' && !!bookPicks.cover && !none;
   // a printed book's size (Fable, Dec 26): its pages are shown as the book opens, two side by side
   const asBook = (way === 'pdf' || way === 'docx') && isBook(format.setup?.stock);
@@ -111,7 +114,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
     if (none) return;
     const named = fileNameBase(typed, own, own), out = setFor(w)!;
     let done: boolean | { missing: string[] };
-    if (w === 'docx') done = await downloadWord(out, ids, null, null, named, null, (parts) => formattedRun(parts, format, read?.doc.book ?? 0));
+    if (w === 'docx') done = await downloadWord(out, ids, null, null, named, null, (parts) => formattedRun(parts, picks, read?.doc.book ?? 0));
     else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named, bookPicks.cover); done = typeof r === 'string' ? r === 'ok' : r; }
     else if (w === 'epub') done = await downloadEpub(out, ids, null, null, named, typed || own, { cover: bookPicks.cover, author });
     else done = await downloadPublication(out, w, ids, null, null, named);
@@ -176,6 +179,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
             <>
               <ExportFold id="whole" title={t('formatTitle')} shut={wholeShut} onToggle={() => setWholeShut((v) => !v)} />
               {!wholeShut && <ExportFormat doc={read.doc} ids={ids} value={format} onChange={(next) => { setFormat(next); setSaid(null); }} way={way} project
+                heads={{ ...headsOf(format, author, bookName), set: (side, v) => { setFormat((f) => withFormat(f, { heads: { ...f.heads, [side]: v } })); setSaid(null); } }}
                 {...(way === 'epub' || way === 'pdf' ? { cover: { value: bookPicks.cover, pick: (c) => { bookPicks.pickCover(c); setAt(0); setSaid(null); } } } : {})}
                 {...(way === 'epub' ? { author: { value: author, set: (v) => { bookPicks.say(v); setSaid(null); } } } : {})} />}
             </>

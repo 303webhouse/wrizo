@@ -51,7 +51,7 @@ export function pageBody(s: PageSetup, any: { head: boolean; foot: boolean } = {
   const number = (at: 'head' | 'foot') => s.pageNumbers.on && (at === 'head') === (s.pageNumbers.placement === 'top-right');
   const height = (at: 'head' | 'foot'): number => {
     const text = at === 'head' ? s.headers : s.footers;
-    let h = text.on && text.text ? oneLine(HEAD_POINTS) : 0;
+    let h = text.on && (at === 'head' ? headWords(s) : text.text) ? oneLine(HEAD_POINTS) : 0;
     // a foot that holds only a number keeps the paragraph's 12 pt below it (the file's first foot, written as it always was)
     if (number(at)) h += oneLine(NUMBER_POINTS) + (h || at === 'head' ? 0 : PARA_GAP_PT);
     if (!h && any[at]) h = oneLine(NUMBER_POINTS);
@@ -63,9 +63,11 @@ export function pageBody(s: PageSetup, any: { head: boolean; foot: boolean } = {
   return { top, bottom, body: paperOf(s).h - top - bottom };
 }
 
+/** The words at a setup's head: its one line, or a printed book's pair (either side of it). */
+const headWords = (s: PageSetup): string => (s.running ? s.running.left || s.running.right : s.headers.text);
 /** Whether a setup stands anything at the head or the foot of its pages. */
 export const standsAt = (s: PageSetup): { head: boolean; foot: boolean } => ({
-  head: !!(s.headers.on && s.headers.text) || (s.pageNumbers.on && s.pageNumbers.placement === 'top-right'),
+  head: !!(s.headers.on && headWords(s)) || (s.pageNumbers.on && s.pageNumbers.placement === 'top-right'),
   foot: !!(s.footers.on && s.footers.text) || (s.pageNumbers.on && s.pageNumbers.placement !== 'top-right'),
 });
 

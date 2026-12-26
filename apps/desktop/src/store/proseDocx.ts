@@ -292,14 +292,15 @@ export const numbering = (more: boolean, lists: readonly WordList[] = []): strin
 const FIELD = '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>';
 /** The head or the foot of one setup: her line (centred, small), then the page number where she put it. A foot with only a centred number is the file's first foot, written as it always was. Null: nothing stands there.
  *  A printed book (Fable, Dec 26): a number at a corner stands at the outside one on both sides, in a frame of its own as Word's own page numbers are placed; `first`: a chapter's first page, which wears no running head. */
-function edge(kind: 'head' | 'foot', s: PageSetup, first = false): string | null {
+function edge(kind: 'head' | 'foot', s: PageSetup, first = false, /** a printed book's pair: this is the left-hand pages' head */ left = false): string | null {
   const text = (kind === 'head' ? s.headers : s.footers);
+  const words = kind === 'head' && s.running ? (left ? s.running.left : s.running.right) : text.text;
   const mine = s.pageNumbers.on && (kind === 'head') === (s.pageNumbers.placement === 'top-right');
   const ps: string[] = [];
   const outer = mine && !!s.book && s.pageNumbers.placement !== 'bottom-center';
   const cornered = (words: string): string => `<w:p><w:pPr><w:framePr w:wrap="around" w:vAnchor="text" w:hAnchor="margin" w:xAlign="outside" w:y="1"/><w:spacing w:after="0"/></w:pPr>${words}</w:p>`;
   if (mine && s.lead && kind === 'head') ps.push(outer ? cornered(`<w:r><w:t xml:space="preserve">${esc(s.lead)} </w:t></w:r>${FIELD}`) : `<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="right"/></w:pPr><w:r><w:t xml:space="preserve">${esc(s.lead)} </w:t></w:r>${FIELD}</w:p>`);
-  else if (text.on && text.text && !first) ps.push(`<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${esc(text.text)}</w:t></w:r></w:p>`);
+  else if (text.on && words && !first) ps.push(`<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${esc(words)}</w:t></w:r></w:p>`);
   if (mine && !(s.lead && kind === 'head')) ps.push(outer ? cornered(FIELD) : `<w:p><w:pPr>${ps.length || kind === 'head' ? '<w:spacing w:after="0"/>' : ''}<w:jc w:val="${s.pageNumbers.placement === 'bottom-center' ? 'center' : 'right'}"/></w:pPr>${FIELD}</w:p>`);
   // the frame's own line: it stands beside this one. At the head a hair of room under it, or Word wraps her first line round the frame when the head runs past the top margin
   if (outer) ps.push(`<w:p>${kind === 'head' ? '<w:pPr><w:spacing w:after="60"/></w:pPr>' : ''}</w:p>`);
@@ -319,7 +320,7 @@ export const DOCX_MIME = `${WORD}.document`;
 // Word asks, as the file opens, to fill in its fields: that is how its own page numbers reach her Index. Both parts are in a file with an index and in no other
 const INDEX_SETTINGS = `${HEAD}<w:settings ${W}><w:updateFields w:val="true"/></w:settings>`;
 /** Word's settings: the fields to be worked out on opening (an Index), and endnotes printed at a section's end (a guide's "Notes" page). */
-const settingsXml = (fields: boolean, ends: boolean, arabic: boolean, /** a printed book's facing pages */ mirror = false): string => `${HEAD}<w:settings ${W}>${mirror ? '<w:mirrorMargins/>' : ''}${fields ? '<w:updateFields w:val="true"/>' : ''}${ends ? `<w:endnotePr><w:pos w:val="sectEnd"/>${arabic ? '<w:numFmt w:val="decimal"/>' : ''}<w:endnote w:id="-1"/><w:endnote w:id="0"/></w:endnotePr>` : ''}</w:settings>`;
+const settingsXml = (fields: boolean, ends: boolean, arabic: boolean, /** a printed book's facing pages */ mirror = false, /** and a head of their own for the left-hand ones */ evens = false): string => `${HEAD}<w:settings ${W}>${mirror ? '<w:mirrorMargins/>' : ''}${evens ? '<w:evenAndOddHeaders/>' : ''}${fields ? '<w:updateFields w:val="true"/>' : ''}${ends ? `<w:endnotePr><w:pos w:val="sectEnd"/>${arabic ? '<w:numFmt w:val="decimal"/>' : ''}<w:endnote w:id="-1"/><w:endnote w:id="0"/></w:endnotePr>` : ''}</w:settings>`;
 const indexStyle = (id: string, name: string, pPr: string, bold = false): string => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:pPr>${pPr}</w:pPr>${bold ? '<w:rPr><w:b/></w:rPr>' : ''}</w:style>`;
 const INDEX_STYLES = indexStyle('IndexHeading', 'index heading', '<w:keepNext/><w:spacing w:before="240" w:after="0"/>', true) + indexStyle('Index1', 'index 1', '<w:spacing w:after="0"/><w:ind w:left="240" w:hanging="240"/>') + indexStyle('Index2', 'index 2', '<w:spacing w:after="0"/><w:ind w:left="480" w:hanging="240"/>');
 
@@ -359,20 +360,32 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
   const own = doc.pages.map((s) => ({ foot: edge('foot', s), head: edge('head', s) }));
   const none = (tag: 'hdr' | 'ftr'): string => `${HEAD}<w:${tag} ${W}><w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p></w:${tag}>`;
   if (own.some((o) => o.foot)) own.forEach((o) => { o.foot ??= none('ftr'); });
-  if (own.some((o) => o.head)) own.forEach((o) => { o.head ??= none('hdr'); });
+  // (a printed book's pair: Word's odd and even pages; then every section says what each of the two has)
+  const paired = doc.pages.some((s) => s.running);
+  if (paired || own.some((o) => o.head)) own.forEach((o) => { o.head ??= none('hdr'); });
   const slot = (list: string[], xml: string | null): number => (xml === null ? -1 : (list.includes(xml) ? list : (list.push(xml), list)).indexOf(xml));
   const where = own.map((o) => ({ foot: slot(feet, o.foot), head: slot(heads, o.head) }));
   // (a chapter's first page: a head without her running line, and the same foot in a part of its own)
   const firsts = new Map<string, { head: number; foot: number }>();
   const opening = doc.pages.map((s, k) => {
-    if (!(book && s.headers.on && s.headers.text)) return null;
+    if (!(book && s.headers.on && (s.running ? s.running.left || s.running.right : s.headers.text))) return null;
     const head = edge('head', s, true) ?? none('hdr'), foot = where[k]!.foot, key = `${foot}\u0000${head}`;
     let at = firsts.get(key);
     if (!at) firsts.set(key, at = { head: heads.push(head) - 1, foot: foot < 0 ? -1 : feet.push(feet[foot]!) - 1 });
     return at;
   });
+  // the left-hand pages: a head of their own and the foot again, each in a part of its own (Word's "even" pages)
+  const evens = new Map<string, { head: number; foot: number }>();
+  const facing = doc.pages.map((s, k) => {
+    if (!paired) return null;
+    const head = edge('head', s, false, true) ?? none('hdr'), foot = where[k]!.foot, key = `${foot}\u0000${head}`;
+    let at = evens.get(key);
+    if (!at) evens.set(key, at = { head: heads.push(head) - 1, foot: foot < 0 ? -1 : feet.push(feet[foot]!) - 1 });
+    return at;
+  });
   const rid = (kind: 'foot' | 'head', i: number): string => `rId${3 + i + (kind === 'head' ? feet.length : 0)}`;
-  const refs = doc.pages.map((_, k) => `${where[k].head >= 0 ? `<w:headerReference w:type="default" r:id="${rid('head', where[k].head)}"/>` : ''}${where[k].foot >= 0 ? `<w:footerReference w:type="default" r:id="${rid('foot', where[k].foot)}"/>` : ''}`);
+  const ref = (kind: 'foot' | 'head', type: 'default' | 'even', i: number): string => (i < 0 ? '' : `<w:${kind === 'head' ? 'header' : 'footer'}Reference w:type="${type}" r:id="${rid(kind, i)}"/>`);
+  const refs = doc.pages.map((_, k) => { const e = facing[k]; return `${ref('head', 'default', where[k].head)}${e ? ref('head', 'even', e.head) : ''}${ref('foot', 'default', where[k].foot)}${e ? ref('foot', 'even', e.foot) : ''}`; });
   const sect = (k: number, last: boolean, how: { flows?: boolean; lines?: boolean; cols?: number; held?: boolean; first?: boolean } = {}): string => {
     const o = how.first ? opening[k] : null;
     const its = o ? `${refs[k]}<w:headerReference w:type="first" r:id="${rid('head', o.head)}"/>${o.foot >= 0 ? `<w:footerReference w:type="first" r:id="${rid('foot', o.foot)}"/>` : ''}` : refs[k]!;
@@ -444,7 +457,7 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     ...heads.map((x, i): [string, string] => [`word/header${i + 1}.xml`, x]),
     ...notes.map((n): [string, string] => [`word/${n.file}.xml`, notesXml(n.kind, n.list, !!doc.paper)]),
     ...(said.length ? [['word/comments.xml', commentsXml(said.map((k): [number, string] => [k, comments[k] ?? '']))] as [string, string]] : []),
-    ...(index || cut >= 0 || book ? [['word/settings.xml', cut >= 0 || book ? settingsXml(!!index, cut >= 0, !!doc.arabic, book) : INDEX_SETTINGS] as [string, string]] : []),
+    ...(index || cut >= 0 || book ? [['word/settings.xml', cut >= 0 || book ? settingsXml(!!index, cut >= 0, !!doc.arabic, book, paired) : INDEX_SETTINGS] as [string, string]] : []),
   ];
   const entries = files.map(([name, text]) => ({ name, data: enc.encode(text) }));
   if (images.length > 0) {
