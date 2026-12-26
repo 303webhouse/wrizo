@@ -89,8 +89,8 @@ export function ImportDraft() {
   const from = (useLocation().state as { importFrom?: string } | null)?.importFrom;
   const framed = useDeskFrameViewport();
   const stand = useMemo(() => (framed ? standIn(from) : null), [framed, from]);
-  // Binder-scoped (/project/:id/import) knows its target; the unscoped door picks one first.
-  const [binderId, setBinderId] = useState<string | null>(id ?? null);
+  // Binder-scoped (/project/:id/import) knows its target; the unscoped door picks one first. With one Project there is no question (Fable, Dec 25, on the walk).
+  const [binderId, setBinderId] = useState<string | null>(() => { const mine = id ? [] : getProjects(); return id ?? (mine.length === 1 ? mine[0].id : null); });
   const [text, setText] = useState('');
   const [kind, setKind] = useState<ImportKind>('manuscript');
   const [files, setFiles] = useState<File[] | null>(null);
