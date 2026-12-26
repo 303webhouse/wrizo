@@ -23,6 +23,7 @@ import { compareSections } from './place';
 import { isMapSection, mapStands } from './worldMapOut';
 import { isTreeSection, treeStands } from './worldTreeOut';
 import { menuTypeOf } from '../reorg/docSettings';
+import { unnamedDoc } from './docName';
 
 interface Level { tag: string; cls: string; style: string; data: Record<string, string> }
 
@@ -380,7 +381,7 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   }));
   // a Contents takes the lines of the names after it
   entries.forEach((x, i) => { if (buildsContents(x)) parts[i] = { ...parts[i]!, text: contentsRows(x.id, parts).map((r) => r.name).join('\n') }; });
-  return { title: set && !isAutoSet(set) && entries.every((x) => x.projectId === set.id) ? set.title : null, parts };
+  return { title: set && !isAutoSet(set) && !unnamedDoc(set.title) && entries.every((x) => x.projectId === set.id) ? set.title : null, parts };
 }
 
 // a Section that is not open, laid in a copy of the open page's chain in ITS OWN dress, kept in memory by text, chain and dress (never stored). Only the newest are kept (`cap`: the last 64 laid, or the

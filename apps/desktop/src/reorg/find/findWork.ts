@@ -3,6 +3,8 @@ import { getJournalEntries, getProject, getSystemKind } from '../../store/persis
 import { firstLine } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
 import type { Box, JournalEntry } from '../../types';
+import { docCalled } from '../../store/docName';
+import { isAutoSet } from '../../store/persistence';
 
 export interface Found { key: string; kind: 'person' | 'page' | 'card'; text: string; at: number; len: number; where: string; entryId: string; boxId: string | null; /** a find on a Page: where in her words it stands */ pos?: number }
 
@@ -13,7 +15,7 @@ const name = (e: JournalEntry): string => {
 };
 const inDoc = (e: JournalEntry): string => {
   const set = e.projectId ? getProject(e.projectId) : null;
-  return set?.title?.trim() ? `${set.title.trim()}, ${name(e)}` : name(e);
+  return set && !isAutoSet(set) ? `${docCalled(set)}, ${name(e)}` : set?.title?.trim() ? `${set.title.trim()}, ${name(e)}` : name(e);
 };
 /** The words round a find, on one line: from the start of a word to the end of one, never inside (Fable, Dec 25, 1:15 am). */
 function around(text: string, at: number, len: number): { text: string; at: number } {

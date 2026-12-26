@@ -12,7 +12,7 @@ import { holdsSheets } from '../../store/inkSheet';
 import type { ContextMenuItem } from '../../store/contextMenu';
 import type { JournalEntry } from '../../types';
 import { isPlanBoard, PlanFlag } from '../../components/PlanFlag';
-import { allDocRows, listOf, plansOfPages, unfiledMembers, NOTEBOOK, type RailDoc, type RailProject } from '../railData';
+import { allDocRows, listOf, plansOfPages, unfiledDocs, unfiledMembers, NOTEBOOK, type RailDoc, type RailProject } from '../railData';
 import { partsOfDoc } from '../parts';
 import { isPinned, togglePin } from '../railMemory';
 import { togglePinSaved } from '../railSaved';
@@ -33,7 +33,7 @@ import { ContinueGuide } from './ContinueGuide';
 import { ProjectsPanel } from './ProjectsPanel';
 import { RowMenu, RowTag } from './RowMenu';
 import { MoreMenu } from './MoreMenu';
-import { Fold, ICON, Mark, PagesList, Row, fill, newest, useOneWords, useProjects, type Sort } from './onePages';
+import { Fold, ICON, Mark, PagesList, Row, fill, newest, useDocRows, useOneWords, useProjects, type Sort } from './onePages';
 
 // ONE LIST (FIX; the menu review's piece E; Fable's build brief and 1:43 am note, Dec 25): Projects, Pages, Boards, Shelf and Trash on the rail open one panel, 560 wide, at their own tab; the tab and the
 // rail's light are one thing. Find and + New on top. PAGES: onePages.tsx. The other tabs hold what their pop-outs held (nothing is lost): a row's pin, room, Box Settings, Save as Preset, Move, Copy, Export
@@ -107,6 +107,15 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
         meta={board ? `${t('olBoard')}, ${w.when(e.updatedAt)}` : words ? `${w.wordsStr(words)}, ${w.when(e.updatedAt)}` : t('olPage')} menu={entryMenu(e, name)} />
     );
   };
+
+  const pageMenu = (lead: JournalEntry, name: string) => <RowMenu entry={lead} name={name} open={() => go(lead)} acts={{ here }} extra={() => exportLine(lead)} />;
+  const sectionMenu = (e: JournalEntry, name: string) => <SectionMenu entry={e} name={name} open={() => go(e)} extra={exportLine(e)} />;
+  const docRows = useDocRows({ currentId, sort, onOpen: go, pageMenu, sectionMenu });
+  // THE SHELF: what Pages shows as not in a Project (a document made On Its Own is one row), and her Boards that are in none, newest first
+  const shelf = (): ReactNode[] => [
+    ...unfiledDocs().map((d) => ({ at: d.parts.map((p) => p.updatedAt).sort().pop() as string, rows: () => (d.set ? docRows([d]) : [entryRow(d.parts[0])]) })),
+    ...unfiled.filter((e) => e.pageType === 'board').map((e) => ({ at: e.updatedAt, rows: () => [entryRow(e)] })),
+  ].sort((a, b) => b.at.localeCompare(a.at)).flatMap((x): ReactNode[] => x.rows());
 
   // ---- a Project's own menu: its ⋯ and its right-click, wherever it stands ----
   const pickProject = (id: string) => { setOpenProject(id === here ? null : id); ctx.openCategory?.('reorg-docs'); };
@@ -185,8 +194,8 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
         <div className="wz-one-pages wz-reorg-docs">
           <ContinueGuide closeCascade={ctx.closeCascade} />
           <PagesList currentId={currentId} here={here} sort={sort} onOpen={go} fold={openProject} onFold={setOpenProject} head={head(true)} projectMenu={foldMenu}
-            pageMenu={(lead, name) => <RowMenu entry={lead} name={name} open={() => go(lead)} acts={{ here }} extra={() => exportLine(lead)} />}
-            sectionMenu={(e, name) => <SectionMenu entry={e} name={name} open={() => go(e)} extra={exportLine(e)} />}
+            pageMenu={pageMenu}
+            sectionMenu={sectionMenu}
             entryMenu={entryMenu} />
         </div>
       ) : at === 'projects' ? (
@@ -203,7 +212,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
         </div>
       ) : at === 'shelf' ? (
         <section className="wz-one-held wz-reorg-unfiled" data-reorg-group="unfiled">
-          <ul className="wz-one-rows wz-reorg-rows">{unfiled.map(entryRow)}</ul>
+          <ul className="wz-one-rows wz-reorg-rows">{shelf()}</ul>
         </section>
       ) : (
         <div className="wz-one-pages">

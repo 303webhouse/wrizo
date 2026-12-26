@@ -362,7 +362,7 @@ function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: Names
       <Name id="doc" text={docName} editable={canRename}
         onCommit={(v) => write(() => {
           // a Doc she made is renamed through its set's title (an existing field); a one-Part Doc's name is its page's own (pageSettings.name)
-          if (made) { const set = getProject(parts.doc.set!.id); if (set && v.trim()) saveProject({ ...set, title: v.trim() }); }
+          if (made) { const set = getProject(parts.doc.set!.id); if (set && v.trim() && v.trim() !== docName) saveProject({ ...set, title: v.trim() }); }   // the name shown, left as it is, writes nothing
           else renamePart(latest.id, v);
         })} />
       <Sep glyph={own ? '//' : undefined} />

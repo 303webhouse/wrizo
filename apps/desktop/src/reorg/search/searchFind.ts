@@ -5,7 +5,8 @@ import { firstLine } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getDrawers, getJournalEntry } from '../../store/persistence';
 import { partsOfDoc } from '../partsSeam';
-import { listOf, NOTEBOOK, projectOfEntry, unfiledMembers, type RailDoc } from '../railData';
+import { listOf, NOTEBOOK, projectOfEntry, unfiledDocs, unfiledMembers, type RailDoc } from '../railData';
+import { docCalled } from '../../store/docName';
 
 // THE REORG'S SEARCH, what it finds (pure reads of the store; reorg plan draft 2 section 3 item 3, the prototype's runSearch, Nick's Nov 14
 // rulings). Three reaches: This Doc (the words of the Doc she is in, by Part), This Project (its Docs, then its Boards: a Board by its name
@@ -69,7 +70,7 @@ function boardHits(b: JournalEntry, q: string): Hit[] {
   return out;
 }
 
-const docName = (d: RailDoc): string => (d.set ? d.set.title : firstLine(d.parts[0]?.text ?? '').trim());
+const docName = (d: RailDoc): string => (d.set ? docCalled(d.set) : firstLine(d.parts[0]?.text ?? '').trim());
 const docId = (d: RailDoc): string => (d.set ? d.set.id : d.parts[0]?.id ?? '');
 
 /** One Project's groups (or the Notebook's, or Unfiled's): its Docs, then its Boards (frame P3-26A2). The Doc she is in reads `hereHits`. */
@@ -90,7 +91,7 @@ function projectGroups(docs: RailDoc[], boards: JournalEntry[], q: string, hereD
 
 function unfiledList(): { docs: RailDoc[]; boards: JournalEntry[] } {
   const members = unfiledMembers().filter((e) => !e.deletedAt && !e.purgedAt);
-  return { docs: members.filter((e) => e.pageType !== 'board').map((p) => ({ set: null, parts: [p], boards: [] })), boards: members.filter((e) => e.pageType === 'board') };
+  return { docs: unfiledDocs(), boards: members.filter((e) => e.pageType === 'board') };
 }
 
 /** What a search finds from the page she is on. Below MIN_LETTERS it finds nothing (q is ''). */

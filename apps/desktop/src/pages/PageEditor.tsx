@@ -167,6 +167,7 @@ import type { ContextMenuItem } from '../store/contextMenu';
 import { askMarks } from '../store/markEvents';
 import { readClipboardText } from '../store/clipboard';
 import { notePasteBlocked, shadowAllows } from '../store/voiceWall';
+import { docCalled } from '../store/docName';
 
 /** W5 - the glow for a page born from a step: a STABLE ref callback (one function for the module), so a re-render never re-fires it; celebrateReturnChip itself is once-per-element. */
 const glowStepChip = (el: HTMLElement | null): void => { if (el) celebrateReturnChip(el); };
@@ -2029,7 +2030,7 @@ function PageEditorView({ id }: { id: string }) {
       <div className="chrome-fade chrome-top sprint-nav">
         <div className="sprint-crumb" aria-label="Location">
           {drawer && <><span className="crumb-item">{drawer.name}</span><span className="crumb-sep">/</span></>}
-          {project && <><span className="crumb-item">{project.title}</span><span className="crumb-sep">/</span></>}
+          {project && <><span className="crumb-item">{docCalled(project)}</span><span className="crumb-sep">/</span></>}
           <span className="crumb-here">{pageTitle}</span>
           {entry.importedAt && <span className="page-imported-tag" title={`Imported into this ${lex('binder').toLowerCase()}`}>Imported</span>}
         </div>

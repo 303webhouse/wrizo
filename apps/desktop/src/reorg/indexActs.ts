@@ -14,6 +14,7 @@ import type { Project } from '../types';
 import { partsOfDoc } from './parts';
 import { readPublication } from './publishing';
 import type { PubPlan } from './publishingText';
+import { docCalled } from '../store/docName';
 
 /** The Doc a Section stands in; null for a page that is no Doc. */
 export function indexDocOf(entryId: string): Project | null {
@@ -74,7 +75,7 @@ export function indexView(docId: string): IndexView {
     const { all, dropped } = entryMentions(e, sections, cards);
     return { ...line, n: all.length - dropped.size, see: (e.see ?? []).filter((id) => index.entries[id] && !index.entries[id].gone).map((id) => ({ id, term: index.entries[id].term })) };
   });
-  return { docId, title: set?.title ?? '', words: sections.reduce((n, s) => n + wordCount(s.text), 0), rows };
+  return { docId, title: set ? docCalled(set) : '', words: sections.reduce((n, s) => n + wordCount(s.text), 0), rows };
 }
 
 /** NAMES FROM MY CARDS: an entry for each Card whose name stands in her words and has none yet. An entry she took out stays out. */

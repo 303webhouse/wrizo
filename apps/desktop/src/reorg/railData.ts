@@ -55,10 +55,14 @@ export function listOf(id: string): RailList {
     const mine = [...notebookMembers(), ...plans].sort(compareSections);
     return { docs: mine.filter((e) => !isBoard(e)).map((p) => ({ set: null, parts: [p], boards: [] })), boards: mine.filter(isBoard).map((board) => ({ board, setName: null })) };
   }
-  const live = getJournalEntries().filter(inProjectList);
+  return readSets(setsOfDrawer(id), getJournalEntries().filter(inProjectList));
+}
+
+/** Sets read by that one rule (a Project's sets, or the sets that sit in no Project). */
+function readSets(sets: Project[], live: JournalEntry[]): RailList {
   const docs: RailDoc[] = [];
   const boards: LooseBoard[] = [];
-  for (const set of setsOfDrawer(id)) {
+  for (const set of sets) {
     const mine = live.filter((e) => e.projectId === set.id).sort(compareSections);
     const pages = mine.filter((e) => !isBoard(e));
     const setBoards = mine.filter(isBoard);
@@ -74,6 +78,13 @@ export function listOf(id: string): RailList {
   return { docs, boards };
 }
 
+/** WHAT IS IN NO PROJECT, AS DOCS (Fable, Dec 25, 5:31: a document made On Its Own is ONE thing, its Sections folded under it in their own order, as in a
+ *  Project): the sets with no live Project are read as a Project's are, and each loose Page is a one-Part Doc. Boards stay rows of their own. */
+export function unfiledDocs(): RailDoc[] {
+  const loose = journalMembers().filter((e) => !isBoard(e) && !(e.projectId == null && inJournalView(e)));
+  return [...readSets(setsOfDrawer(UNSORTED), getJournalEntries().filter(listable)).docs, ...loose.map((p) => ({ set: null, parts: [p], boards: [] }))];
+}
+
 /** A Project's Docs by the read-time rule (the count All projects shows). */
 export function docsOf(drawerId: string): RailDoc[] {
   return listOf(drawerId).docs;
@@ -86,7 +97,7 @@ export function notebookDocs(): RailDoc[] {
 
 /** What a place holds by the reorg's own count, the one its lists show: Docs (a set of Parts is ONE Doc) and Circuits/Boards. id null is Unfiled, one row an entry. */
 export function countsOf(id: string | null): { docs: number; boards: number } {
-  if (id == null) { const m = unfiledMembers(); const boards = m.filter(isBoard).length; return { docs: m.length - boards, boards }; }
+  if (id == null) return { docs: unfiledDocs().length, boards: unfiledMembers().filter(isBoard).length };
   const l = listOf(id);
   return { docs: l.docs.length, boards: l.boards.length + l.docs.reduce((n, d) => n + d.boards.length, 0) };
 }
@@ -101,7 +112,7 @@ export function allDocRows(): DocRow[] {
   const docs: RailDoc[] = [
     ...getDrawers().flatMap((d) => docsOf(d.id)),
     ...notebookDocs(),
-    ...unfiledMembers().filter((e) => !isBoard(e)).map((p) => ({ set: null, parts: [p], boards: [] })),
+    ...unfiledDocs(),
   ];
   const newest = (a: JournalEntry, b: JournalEntry) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id);
   return docs.map((d) => ({ set: d.set, parts: d.parts, lead: [...d.parts].sort(newest)[0] })).sort((a, b) => newest(a.lead, b.lead));
@@ -114,7 +125,7 @@ export function railCounts(place: Pick<Place, 'kind' | 'id'>, here: string | nul
   return {
     docs: Math.min(all, RECENT_DOCS), docsAll: all,
     drives: getDrawers().length, logPinned: pins.includes(NOTEBOOK),
-    orphans: unfiledMembers().length,
+    orphans: unfiledDocs().length + unfiledMembers().filter(isBoard).length,
     circuits: sectionsOf(place, 'boards').reduce((n, g) => n + g.items.length, 0),
     log: getNotes().length,
     held: countsOf(here),

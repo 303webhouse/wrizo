@@ -47,6 +47,7 @@ import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
 import { prosePdf, type PdfPage, type ProsePdf } from '../store/prosePdf';
 import { prosePdfFonts } from '../store/prosePdfFonts';
 import { firstPlanOf } from '../store/planShowing';
+import { docCalled, unnamedDoc } from '../store/docName';
 
 // PUBLISHING AS A VIEW, AND EXPORT (reorg-plan-v2 #5 and #6; Fable Nov 20, 11:45 am: "the whole Doc as one read-only scroll, each Part under its heading, as the prototype draws it
 // (stage-table.js, FINALIZE); export the whole Doc or chosen Parts, in order, today's .md and .txt. Red-first; switch-gated; no new saved data"; and 1:27 pm: "FINALIZE = your publish view:
@@ -261,8 +262,8 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     p.empty = false;
     p.view = `<span class="wz-toc">${toc.map((r) => `<span class="wz-toc-row" data-toc="${esc(r.id)}" style="--toc-level:${r.level}">${esc(r.name)}</span>`).join('\n')}</span>`;
   }
-  const title = made && set ? set.title : null;
-  return { docId: made && set ? set.id : null, title, name: title ?? parts[0]?.heading ?? '', parts, ...(said ? { comments: said } : {}) };
+  const title = made && set && !unnamedDoc(set.title) ? set.title : null;
+  return { docId: made && set ? set.id : null, title, name: (made && set ? docCalled(set) : parts[0]?.heading) ?? '', parts, ...(said ? { comments: said } : {}) };
 }
 
 /** A Page with her Comments' ends written into a copy of its words; a screenplay or a Board has none to carry. */
