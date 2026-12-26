@@ -13,26 +13,24 @@ try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     const at = (sel) => ev(`(() => { const e = [...document.querySelectorAll(${J(sel)})].find((x) => x.getClientRects().length); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y); return { x, y, clear: !!t && (t === e || e.contains(t)) }; })()`);
-    // pressed where it stands still and uncovered: a drawer on its way in or out is not pressed
+    // pressed where it stands still: uncovered if it will be, else where it is (an empty editor's middle answers for its paper)
     const press = async (sel, wait = 900) => {
-      let p = null, was = null;
-      for (let i = 0; i < 25; i += 1) {
+      let p = null, was = null, still = null;
+      for (let i = 0; i < 14; i += 1) {
         p = await at(sel);
-        if (p && p.clear && was && Math.abs(was.x - p.x) < 1 && Math.abs(was.y - p.y) < 1) break;
-        was = p && p.clear ? p : null;
+        if (p && was && Math.abs(was.x - p.x) < 1 && Math.abs(was.y - p.y) < 1) { still = p; if (p.clear) break; }
+        was = p;
         if (p) await app.mouseMove(p.x + (i % 2 ? 4 : -4), p.y);
-        p = null;
         await sleep(240);
       }
-      if (!p) return false;
-      await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y);
+      if (!still) return false;
+      await app.mouseMove(still.x, still.y); await app.mouseDown(still.x, still.y); await app.mouseUp(still.x, still.y);
       await sleep(wait);
       return true;
     };
-    // the menu's Style tab: the grip opens the menu, and a tab is pressed only when another stands (a second press on a tab shuts the menu)
+    // the Style tab, then its Style Guide fold: the tab is pressed only when it is not already the one standing open (a second press shuts the menu)
     const styleTab = async () => {
-      if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 1500);
-      if (!(await ev("document.getElementById('wz-sliver-tab-text')?.getAttribute('aria-selected') === 'true'"))) await press('#wz-sliver-tab-text', 1200);
+      if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true' && document.getElementById('wz-sliver-tab-text')?.getAttribute('aria-selected') === 'true'"))) await press('#wz-sliver-tab-text', 1500);
       return press('[data-text-fold="styleguide"]', 900);
     };
     const newPaper = async () => {
@@ -45,6 +43,7 @@ try {
     // her first words, and the Page as it is then stored
     const write = async (line) => {
       await press('.forward-only-editor', 500);
+      if (!(await ev("!!document.activeElement?.closest('.forward-only-editor')"))) await ev("document.querySelector('.forward-only-editor')?.focus(); null");
       await app.typeKeys(line);
       await sleep(1800);
       return ev(`(() => { window.wrizoFlushNow?.(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const e = all.find((x) => !x.deletedAt && (x.text || '').includes(${J(line)})); return e ? e.pageSettings || {} : null; })()`);
