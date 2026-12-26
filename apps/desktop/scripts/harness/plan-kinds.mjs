@@ -272,10 +272,16 @@ await withHarness(async (app) => {
     //> const found = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (!b) return false; b.setAttribute('data-pk-presets', ''); return true; })()");
     //> if (found) await press('[data-pk-presets]', 900);
     await press('[data-board-edge="preset"]', 900);
-    return app.evalJs("(() => { const p = document.querySelector('.deck-wizard-dialog'); return p ? { open: [...p.querySelectorAll('[data-door][aria-expanded=\"true\"]')].map((d) => d.getAttribute('data-door')) } : null; })()");
+    // SUCCESSOR (VISUAL-B, Dec 26; New's Every Preset has no doors: what a Board's kind offers first stands first), verbatim:
+    //> return app.evalJs("(() => { const p = document.querySelector('.deck-wizard-dialog'); return p ? { open: [...p.querySelectorAll('[data-door][aria-expanded=\"true\"]')].map((d) => d.getAttribute('data-door')) } : null; })()");
+    const order = await app.evalJs("[...document.querySelectorAll('[data-new-window][data-view=board] [data-new-group]')].map((g) => g.getAttribute('data-new-group'))");
+    await app.key('Escape'); await new Promise((r) => setTimeout(r, 300));
+    return order;
   };
   const p1 = { world: await doorOf('pk-world'), storyboard: await doorOf('pk-story'), blank: await doorOf('pk-unknown') };
-  ok('P1: Presets open the Story door on a World Board, the Visual door on a Storyboard Board, and none on a Blank one', J(p1.world?.open) === J(['story']) && J(p1.storyboard?.open) === J(['visual']) && J(p1.blank?.open) === J([]), J(p1));
+  // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
+  //> ok('P1: Presets open the Story door on a World Board, the Visual door on a Storyboard Board, and none on a Blank one', J(p1.world?.open) === J(['story']) && J(p1.storyboard?.open) === J(['visual']) && J(p1.blank?.open) === J([]), J(p1));
+  ok('P1 [New successor]: the Story family stands first on a World Board, the Visual family on a Storyboard Board, and a Blank one keeps New\'s own order', p1.world?.[0] === 'story' && p1.storyboard?.[0] === 'visual' && J(p1.blank) === J(['story', 'script', 'paper', 'work', 'visual']), J(p1));
 
   ok('Z1: every press was a real pointer on a control that is seen and reached', unreached.length === 0, J(unreached.slice(0, 8)));
 });

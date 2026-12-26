@@ -12,7 +12,9 @@ const { presser } = await import('./visual-ink/press.mjs');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${JSON.stringify(detail).slice(0, 700)}]` : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const PANEL = '.deck-wizard-dialog';
+// SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+//> const PANEL = '.deck-wizard-dialog';
+const PANEL = '[data-new-window][data-view=board]';
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
@@ -37,7 +39,9 @@ await withHarness(async (app) => {
     await wait("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.show-as-btn')", 20000);
     await wait("!document.querySelector('.wz-splash')", 15000);
     await sleep(700);
-    if (await app.evalJs(`document.querySelector('.show-as-btn[aria-pressed="true"]')?.getAttribute('data-view') !== '${view}'`)) await press(`.show-as-btn[data-view="${view}"]`, 600);
+    // SUCCESSOR (VISUAL-B, Dec 26; piece H: a view that is not in the top row stands under More, the Table among them), verbatim:
+    //> if (await app.evalJs(`document.querySelector('.show-as-btn[aria-pressed="true"]')?.getAttribute('data-view') !== '${view}'`)) await press(`.show-as-btn[data-view="${view}"]`, 600);
+    if (await app.evalJs(`document.querySelector('.show-as-btn[aria-pressed="true"]')?.getAttribute('data-view') !== '${view}'`)) { if (!(await has(`.show-as-btn[data-view="${view}"]`)) && await has('[data-board-more]')) await press('[data-board-more]', 500); await press(`.show-as-btn[data-view="${view}"]`, 600); }
   };
   const fromTools = async () => {
     // SUCCESSOR (POLISH, Dec 25: From a Preset is a square at the window's side now, in every view; what stood in the Front menu's Tools is kept below, for a tree without the squares).
