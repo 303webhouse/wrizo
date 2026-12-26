@@ -299,6 +299,13 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     }
     openRef.current = null;
     setOpen(null);
+    // the keyboard goes back to the row the Card was opened from, and the row into sight: it was nowhere, and a person just made stood under the list's foot (NOMAD, Dec 26)
+    if (o) window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      const row = table?.querySelector<HTMLElement>(`[data-world-card="${CSS.escape(o.card)}"]`);
+      if (!row || openRef.current) return;
+      row.scrollIntoView({ block: 'nearest' });
+      if (!document.activeElement || document.activeElement === document.body) row.focus({ preventScroll: true });
+    }));
   };
   const press = (slot: Side, board: string, card: string) => { flushRef.current(); if (slot === 'people') setAged(card); setOpen({ slot, board, card }); };
   const addPerson = () => {
