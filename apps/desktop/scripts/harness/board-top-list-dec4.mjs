@@ -49,7 +49,7 @@ await withHarness(async (app) => {
       //> if (now.front !== front) { await press('.wz-sliver-grip'); await sleep(500); }
       //> if ((await ev(OPEN)).back !== back) { await press('.wz-tutor-grip'); await sleep(500); }
       const onBoard = await ev("!!document.querySelector('[data-board-edge]')");
-      if (now.front !== front) { if (!onBoard) await press('.wz-sliver-grip'); else if (front) { await press('[data-board-edge="draw"]'); await sleep(300); await press('[data-board-edge="draw"]');   /* the menu stays, the pen goes down: the right-click is hers again */ } else await ev("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(500); }
+      if (now.front !== front) { if (!onBoard) await press('.wz-sliver-grip'); else if (front) { await ev("['text', 'names', 'sections', 'figures'].some((tab) => window.wrizoOpenMenuAt(tab))"); await sleep(400);   /* the Front menu without the pen (Draw's second press shuts it): the right-click stays hers */ } else await ev("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(500); }
       if ((await ev(OPEN)).back !== back) { await press(onBoard ? '[data-board-edge="bring"]' : '.wz-tutor-grip'); await sleep(500); }
     }
     return ev(OPEN);
