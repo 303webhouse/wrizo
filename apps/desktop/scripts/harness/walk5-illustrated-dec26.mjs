@@ -118,7 +118,30 @@ await withHarness(async (app) => {
       return { menuOpen: open, clicked, strokes: s?.strokes, tail: s?.text?.slice(-90) };
     });
 
-    await step(8, 'table', 'a Table from Figures, filled in', async () => {
+    await step(8, 'find-table', 'she asks Find for a table', async () => {
+      await clickEnd(); await app.key('Enter');
+      await menuAt(app, 'left', 'text');
+      const tabs = await ev("[...document.querySelectorAll('[id^=wz-sliver-tab-]')].map((t) => t.id.replace('wz-sliver-tab-', ''))");
+      await app.keyCombo('k'); await until("!!document.querySelector('[data-find-q]')", 'Find', 5000);
+      await app.cdp('Input.insertText', { text: 'table' }); await sleep(600);
+      const rows = await ev("[...document.querySelectorAll('[data-find-row]')].map((r) => r.getAttribute('data-find-row') + ': ' + r.textContent.trim().slice(0, 50)).slice(0, 8)");
+      const took = await press('[data-find-row="figures"]', 1500);
+      const lit = await ev("(() => ({ lit: document.querySelector('.wz-lit-once')?.outerHTML.slice(0, 90) ?? null, chips: [...document.querySelectorAll('[data-middle-tab]')].map((b) => b.getAttribute('data-middle-tab')), type: document.querySelector('[data-page-type]')?.value ?? null }))()");
+      if (!took) await app.key('Escape');
+      return { tabs, rows, took, ...lit };
+    });
+
+    await step(9, 'page-setup', 'Page Setup: the Page is a Story, and its middle tab Figures', async () => {
+      await menuAt(app, 'left', 'text');
+      if (!(await ev("!!document.querySelector('[data-page-type]')"))) await press('[data-text-fold="pagesetup"]', 900);
+      const chose = await ev("(() => { const s = document.querySelector('[data-page-type]'); if (!s) return null; const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, 'story'); s.dispatchEvent(new Event('change', { bubbles: true })); return s.value; })()");
+      await sleep(900);
+      const chips = await ev("[...document.querySelectorAll('[data-middle-tab]')].map((b) => b.getAttribute('data-middle-tab'))");
+      const took = await press('[data-middle-tab="figures"]', 1500);
+      return { chose, chips, took, tabs: await ev("[...document.querySelectorAll('[id^=wz-sliver-tab-]')].map((t) => t.id.replace('wz-sliver-tab-', ''))") };
+    });
+
+    await step(10, 'table', 'a Table from Figures, filled in', async () => {
       await clickEnd(); await app.key('Enter');
       const open = await menuAt(app, 'left', 'figures');
       await until("!!document.querySelector('[data-figures] [data-figure-make=table]')", 'the makes');
@@ -136,7 +159,7 @@ await withHarness(async (app) => {
       return { menuOpen: open, made, gaveKeys, cell, caption: cap, table: (s?.text?.match(/```figure:table[\s\S]*?```/) ?? [null])[0], stray: s?.text?.slice(-200) };
     });
 
-    await step(9, 'chart', 'a Chart from Figures', async () => {
+    await step(11, 'chart', 'a Chart from Figures', async () => {
       await press('[data-figure-back]', 700);
       await clickEnd(); await app.key('Enter');
       await menuAt(app, 'left', 'figures');
@@ -152,7 +175,7 @@ await withHarness(async (app) => {
       return { made, names, first, caption: cap, chart: (s?.text?.match(/```figure:chart[\s\S]*?```/) ?? [null])[0] };
     });
 
-    await step(10, 'picture', 'a Picture from a file of hers', async () => {
+    await step(12, 'picture', 'a Picture from a file of hers', async () => {
       const made = await ev(`(() => { const k = document.createElement('canvas'); k.width = 640; k.height = 400; const g = k.getContext('2d'); g.fillStyle = '#2C6E8F'; g.fillRect(0, 0, 640, 400); g.fillStyle = '#E8C547'; g.fillRect(80, 240, 480, 90); g.fillStyle = '#B23A2E'; g.fillRect(300, 80, 20, 160); return k.toDataURL('image/png').split(',')[1]; })()`);
       const file = path.join(DIR, 'harbour.png'); fs.writeFileSync(file, Buffer.from(made, 'base64'));
       await press('[data-figure-back]', 700);
@@ -168,7 +191,7 @@ await withHarness(async (app) => {
       return { set, caption: cap, line: (s?.text?.match(/!\[[^\n]*\]\(file:[^\n]*/) ?? [null])[0], drawn: await ev(`[...document.querySelectorAll('${ED} img')].map((i) => i.naturalWidth)`) };
     });
 
-    await step(11, 'refs', 'her sentences point at them', async () => {
+    await step(13, 'refs', 'her sentences point at them', async () => {
       await press('[data-figure-back]', 700);
       await menuAt(app, 'left', 'text');
       await clickEnd(); await app.key('Enter');
@@ -178,7 +201,7 @@ await withHarness(async (app) => {
       return { tail: s?.text?.slice(-160), strokes: s?.strokes };
     });
 
-    await step(12, 'moved', 'she moves the picture up, and is told what her sentences still say', async () => {
+    await step(14, 'moved', 'she moves the picture up, and is told what her sentences still say', async () => {
       await menuAt(app, 'left', 'figures');
       await until("document.querySelectorAll('[data-figure-row]').length >= 3", 'three rows');
       const before = await ev("[...document.querySelectorAll('[data-figure-row]')].map((r) => r.getAttribute('data-figure-row') + ' ' + r.getAttribute('data-figure-kind'))");
@@ -192,7 +215,7 @@ await withHarness(async (app) => {
       return { before, opened, ups, after, moved };
     });
 
-    await step(13, 'changed', 'Change All', async () => {
+    await step(15, 'changed', 'Change All', async () => {
       const pressed = await press('[data-figure-change-all]', 1200);
       await sleep(2600);
       const s = await stored();
@@ -212,14 +235,14 @@ await withHarness(async (app) => {
       return { name: r.name, bytes };
     };
 
-    await step(14, 'window', 'the Export window opens', async () => {
+    await step(16, 'window', 'the Export window opens', async () => {
       await app.keyCombo('e', { shift: true });
       const open = await until("!!document.querySelector('[data-export-window]')", 'the window', 8000);
       await sleep(1500);
       return { open, ways: await ev("[...document.querySelectorAll('[data-export-way]')].map((w) => w.getAttribute('data-export-way'))") };
     });
 
-    await step(15, 'word', 'out as Word', async () => {
+    await step(17, 'word', 'out as Word', async () => {
       const w = await out('docx', 'application/vnd');
       if (!w) return { written: false };
       const z = unzip(w.bytes), x = z['word/document.xml'] ?? '';
@@ -227,14 +250,14 @@ await withHarness(async (app) => {
       return { name: w.name, media: Object.keys(z).filter((n) => n.startsWith('word/media/')), tables: (x.match(/<w:tbl>/g) ?? []).length, drawings: (x.match(/<w:drawing>/g) ?? []).length, anchored: (x.match(/<wp:anchor/g) ?? []).length, raw: /figure:|\(file:|```/.test(words), words: words.slice(0, 700) };
     });
 
-    await step(16, 'pdf', 'out as PDF', async () => {
+    await step(18, 'pdf', 'out as PDF', async () => {
       const p = await out('pdf', 'application/pdf');
       if (!p) return { written: false };
       const raw = p.bytes.toString('latin1');
       return { name: p.name, bytes: p.bytes.length, images: (raw.match(/\/Subtype \/Image/g) ?? []).length, pages: (raw.match(/\/Type \/Page\b[^s]/g) ?? []).length };
     });
 
-    await step(17, 'web', 'out as a Web Page, and read in the browser', async () => {
+    await step(19, 'web', 'out as a Web Page, and read in the browser', async () => {
       const h = await out('html', 'text/html');
       if (!h) return { written: false };
       const s = h.bytes.toString('utf8');
@@ -244,7 +267,7 @@ await withHarness(async (app) => {
     // the web page as her reader sees it, whole
     const page = FRAMES && path.join(FRAMES, `walk5-${room}.html`);
     if (page && fs.existsSync(page)) {
-      await step(18, 'web-read', 'the Web Page as a reader sees it', async () => {
+      await step(20, 'web-read', 'the Web Page as a reader sees it', async () => {
         const html = fs.readFileSync(page, 'utf8');
         await ev(`(() => { const f = document.createElement('iframe'); f.id = 'w5read'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:99999'; f.srcdoc = ${J(html)}; document.body.append(f); return true; })()`);
         await sleep(1500);
@@ -252,7 +275,7 @@ await withHarness(async (app) => {
         const got = [];
         for (let i = 0, y = 0; y < tall && i < 4; i += 1, y += 700) {
           await ev(`document.getElementById('w5read').contentWindow.scrollTo(0, ${y}); null`); await sleep(300);
-          if (i > 0) await frame(18 + i / 10, `web-read-${i}`);
+          if (i > 0) await frame(20 + i / 10, `web-read-${i}`);
           got.push(y);
         }
         await ev("document.getElementById('w5read').contentWindow.scrollTo(0, 0); null"); await sleep(300);
