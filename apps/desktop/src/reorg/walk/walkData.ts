@@ -3,6 +3,7 @@ import { getJournalEntry, getProject, isAutoSet } from '../../store/persistence'
 import { cache } from '../../store/persistence/core';
 import { liveBoxes } from '../../store/boxTombstones';
 import { firstLine } from '../../store/entryText';
+import { headOf } from '../pageHead';
 import { walkPlaceOf } from '../docSettings';
 import { docOfPage, partOfRow } from '../backMenu/planPart';
 import { walkSteps, type WalkStep } from './stepModel';
@@ -32,7 +33,7 @@ export function docNameOf(pageId: string): string {
   if (!e) return '';
   const set = e.projectId ? getProject(e.projectId) : null;
   if (set && !isAutoSet(set)) return docCalled(set);
-  return firstLine(e.text ?? '').slice(0, 60);
+  return (headOf(e) || firstLine('')).slice(0, 60);
 }
 
 export interface WalkToContinue { pageId: string; doc: string; step: WalkStep; total: number; changed: string }

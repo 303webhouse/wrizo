@@ -91,9 +91,11 @@ function CardWords({ words, onOpen }: { words: string; /** a press, or Enter, op
   }, [words]);
   return <span ref={ref} className="board-sb-card-label" {...(onOpen ? { role: 'button', tabIndex: 0, onClick: onOpen, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } } } : {})}>{words}</span>;
 }
-function CardPicture({ file, onOpen }: { file: string; onOpen?: () => void }) {
+// A picture Card with words is read by its words, so its picture says nothing. One with none is read by the picture: it carries the word a wordless Card has, and is the way in by keyboard.
+function CardPicture({ file, word, onOpen }: { file: string; word?: string; onOpen?: () => void }) {
   const url = useFileUrl(file);
-  return url ? <img className="board-sb-photo" src={url} alt="" draggable={false} onClick={onOpen} style={{ display: 'block', maxWidth: '100%', maxHeight: 120, cursor: onOpen ? 'pointer' : undefined }} /> : null;
+  const door = word && onOpen ? { role: 'button', tabIndex: 0, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } } } : {};
+  return url ? <img className="board-sb-photo" src={url} alt={word ?? ''} {...door} draggable={false} onClick={onOpen} style={{ display: 'block', maxWidth: '100%', maxHeight: 120, cursor: onOpen ? 'pointer' : undefined }} /> : null;
 }
 const wordsOf = (b: Box, name: string): string => (b.kind === 'text' ? plainLines(b.text ?? '').join('\n') || name : name);
 
@@ -113,7 +115,7 @@ function LaneColumn({ lane, boxes, setBoxes, labelFor, laneOptions, readOnly, sc
         return (
           <div key={boxId} className="board-sb-card" data-sb-card={boxId} data-filtered-out={dimmed?.has(boxId) ? 'true' : undefined}>
             {/* a picture Card shows its picture, not the word for a Card with no words (the comic walk, Dec 26) */}
-            {b.kind === 'text' && b.file && <CardPicture file={b.file} onOpen={onOpen && (() => onOpen(boxId))} />}
+            {b.kind === 'text' && b.file && <CardPicture file={b.file} word={b.text?.trim() ? undefined : labelFor(b)} onOpen={onOpen && (() => onOpen(boxId))} />}
             {!(b.kind === 'text' && b.file && !b.text?.trim()) && <CardWords words={wordsOf(b, labelFor(b))} onOpen={onOpen && (() => onOpen(boxId))} />}
             {!readOnly && (
               <span className="board-sb-card-ctl">

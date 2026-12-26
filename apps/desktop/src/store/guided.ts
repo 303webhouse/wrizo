@@ -2,6 +2,7 @@ import type { Box } from '../types';
 import { graftsOf } from './grafts';
 import { sectionsOf, type Place } from './place';
 import { firstLine } from './entryText';
+import { ownName } from '../reorg/pageHead';
 import { liveBoxes } from './boxTombstones';
 
 // W3 (guided paths) - the PURE reading of a dealt step. A card's text is `Title\nbody`; a dealt Tier 1 card is `Title\n` (an EMPTY body) and carries its question as `prompt`
@@ -71,5 +72,5 @@ export function withLit(boxes: readonly Box[], id: string, on: boolean, now: str
 
 // the pages of the writer's CURRENT PLACE, in the writer's own order - not the board's own set, so a brand-new board's preset still works; boards, system boards and plan faces never listed [guided §2]
 export function pagesOfPlace(place: Pick<Place, 'kind' | 'id'>): { id: string; title: string }[] {
-  return sectionsOf(place, 'pages').flatMap(g => g.items).map(e => ({ id: e.id, title: firstLine(e.text) }));
+  return sectionsOf(place, 'pages').flatMap(g => g.items).map(e => ({ id: e.id, title: firstLine(ownName(e) || e.text) }));
 }

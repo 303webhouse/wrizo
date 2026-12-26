@@ -4,8 +4,12 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
 import { addFromCards, indexDocOf, indexPrint, indexWords, type PrintRun } from '../reorg/indexActs';
-import { Icon, IndexWindow, useCountFace } from '../reorg/IndexWindow';
+import { Icon } from '../reorg/indexIcons';
+import { useCountFace } from '../reorg/countFace';
+import { later } from './later';
 import type { PubPlan } from '../reorg/publishingText';
+
+const IndexWindow = later(9, () => import('../reorg/IndexWindow').then((m) => m.IndexWindow), (p) => p.onClose());   // Build Index opens on a press
 
 /** How long nothing must have been written before the pages are worked out again: that is the whole PDF laid out, and in Split Screen her typing is a write every two seconds. */
 const SETTLE = 2000;

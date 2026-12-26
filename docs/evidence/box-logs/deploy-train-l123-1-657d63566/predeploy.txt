@@ -1,0 +1,7 @@
+﻿L123 - train-l123-1 657d6356691406867ba89988d2b33379a11e0a6b (tree 9c742ee91) = l123-joined at the sha Fable cleared
+utc 2026-12-26 13:08:12
+HEAD = origin/train-l123-1; origin/main 4a5851f1b (merge-tree clean); tracked tree clean. Live 1d7190e59 is contained.
+diff vs live outside the web app: none (no server change, package, lock file or workflow file). No new env name, no database statement.
+fresh install (frozen lockfile); nomad-reorg-css gate: no content change; local web bundle index-CJU-Gz2u.js 3144632 bytes (= the hosted bundle for this sha); server build exit 0; smoke before 6/6
+browserless checks on this commit: 51950181549 success. Full pair on 1a8c4780c: 51934545997, 51939676988, parked 51934555247, 0 unfinished; reds run again twice on this commit: 51948944409, 51948952479. Every red is in reports\l123-reds.md (TRUST), read by Fable.
+Fable: L123 IS CLEARED (Dec 26, 5:49 am). Shipped on the standing yes. CHAT 1 holds the PC's turn. No roll-back below storage 59adf1c9b, only forward.

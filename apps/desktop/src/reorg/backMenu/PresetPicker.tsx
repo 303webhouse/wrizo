@@ -7,8 +7,7 @@ import { PresetsHeldNote } from '../PresetsHeldNote';
 import { presetBar, removePreset, restorePreset, savePreset, useMyPresets, type MyPreset } from './myPresets';
 import { removeBoardPreset, renameBoardPreset, restoreBoardPreset, saveBoardPreset, useMyBoardPresets, type MyBoardPreset } from './myBoardPresets';
 import { removeProjectPreset, renameProjectPreset, restoreProjectPreset, saveProjectPreset, useMyProjectPresets, type MyProjectPreset } from './myProjectPresets';
-import { PresetEditor } from './PresetEditor';
-import { NotesPresetWindow } from './NotesPresetWindow';
+import { later } from '../../components/later';
 import { notesDoor } from './notesDoor';
 import { useNoAi } from '../../store/noAi';
 import { INSIDE_GLYPH, PresetInside } from './PresetInside';
@@ -19,6 +18,10 @@ import { DECKS } from '../../decks/library';
 import { PRESETS, presetParts } from '../docKinds';
 import { DOOR_FAMILY, DOOR_LISTS, isListed, libraryItems, type ListedDoor } from '../doors/doorData';
 import type { BuiltInCard, BuiltInDoor } from './builtInDoors';
+
+// a preset's own window and the presets for Notes open on a press
+const PresetEditor = later(11, () => import('./PresetEditor').then((m) => m.PresetEditor), (p) => p.onClose());
+const NotesPresetWindow = later(11, () => import('./NotesPresetWindow').then((m) => m.NotesPresetWindow), (p) => p.onClose());
 
 // MY PRESETS (PRESETS-B, step 2 P2; mockup A1): her presets as cards, the sentence of what the chosen one holds, and one button. Two doors lead here, under ?plans=1: "My Presets" under the New Page doors (the button is "Make Page")
 // and "My Presets" in the Plan tab's Presets list (the button is "Fill the Plan"). A card draws the preset's SHAPE, bars for its rows or Sections in their colours, never a word of them. The box writes nothing: the host does.

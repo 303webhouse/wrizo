@@ -187,8 +187,11 @@ await withHarness(async (app) => {
   await shot('shelf-row-dark');
   ok('SHELF [successor] [Flux] a Shelf row\'s ⋯ holds Add to a Project… and Trash', rows.includes('Add to a Project…') && rows.includes('Trash'), rows);
   await pick(app, '/^Add to a Project…$/'); await sleep(500);
-  const sheet = await ev("(() => !!document.querySelector('[role=\"dialog\"]'))()");
-  ok('SHELF [successor] [Flux] Add to a Project… opens the Add to sheet', sheet === true, { sheet });
+  // SUPERSEDED (Fable, Dec 26: the one window that adds, moves and copies, reorg/PageActDialog.tsx, in place of the old Add to sheet), verbatim:
+  //> const sheet = await ev("(() => !!document.querySelector('[role=\"dialog\"]'))()");
+  //> ok('SHELF [successor] [Flux] Add to a Project… opens the Add to sheet', sheet === true, { sheet });
+  const sheet = await ev("(() => !!document.querySelector('[data-page-act-dialog=\"add\"]'))()");
+  ok('SHELF [successor 2] [Flux] Add to a Project… opens the one window', sheet === true, { sheet });
   await press('Escape', 'Escape', 27);
   const light = await shelf('flux', 'light');
   await shot('shelf-row-light');

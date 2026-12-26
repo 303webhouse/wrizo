@@ -1044,7 +1044,9 @@ await withHarness(async (app) => {
   //>   !!u1 && JSON.stringify(u1.rows) === JSON.stringify(['rr-j-1', 'rr-l-1', 'rr-o-1']) && u1.count === '3' && u1.acts.every((a) => a[0] && a[1]), JSON.stringify(u1));
   //> ok('U3: the Trash is the row at the very foot, and carries no count (today\'s law for the Trash)', !!u1 && u1.trashLast && u1.trashText === 'Trash', JSON.stringify(u1 && { trashLast: u1.trashLast, trashText: u1.trashText }));
   await click('[data-unfiled-file="rr-l-1"]'); await sleep(400);
-  const sheet = await app.evalJs("!!document.querySelector('.desk-frame-cascade-anchor .board-sheet, .board-sheet')");
+  // SUPERSEDED (Fable, Dec 26: the list's Add to a Project… opens the one window, reorg/PageActDialog.tsx; the old list still opens the sheet), verbatim:
+  //> const sheet = await app.evalJs("!!document.querySelector('.desk-frame-cascade-anchor .board-sheet, .board-sheet')");
+  const sheet = await app.evalJs("!!document.querySelector('.board-sheet, [data-page-act-dialog=\"add\"]')");
   await app.key('Escape'); await sleep(600);
   if (!(await app.evalJs("!!document.querySelector('.wz-reorg-unfiled:not([data-leaving])') && !document.querySelector('.wz-cascade-panel[data-leaving]')"))) { await click('[data-reorg-rail] [data-category="reorg-unfiled"]'); await sleep(600); }
   await click('[data-unfiled-trash="rr-o-1"]'); await sleep(300);

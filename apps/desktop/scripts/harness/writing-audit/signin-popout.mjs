@@ -107,8 +107,11 @@ await withHarness(async (app) => {
   const ARBOR_ON = cfg.flag === 'on' && cfg.theme === 'plateau';
   const FLUX_ON = cfg.flag === 'on' && cfg.theme === 'flux';
   const SIGN = FLUX_ON ? '[data-flux-door=login]' : '.wz-arrival-signin';
-  const WRITE = FLUX_ON ? '[data-flux-door=compose]' : ARBOR_ON ? '.arbor2-front-doors .wz-arrival-write' : '.wz-hero .wz-arrival-write';
-  const FRONT = ARBOR_ON ? '.arbor2-front' : '.wz-hero';
+  // SUCCESSOR (the same patch: Machina's doors are on .machina-front, and its picture behind the panel is .machina-behind). As the two stood, verbatim:
+  //> const WRITE = FLUX_ON ? '[data-flux-door=compose]' : ARBOR_ON ? '.arbor2-front-doors .wz-arrival-write' : '.wz-hero .wz-arrival-write';
+  //> const FRONT = ARBOR_ON ? '.arbor2-front' : '.wz-hero';
+  const WRITE = FLUX_ON ? '[data-flux-door=compose]' : ARBOR_ON ? '.arbor2-front-doors .wz-arrival-write' : cfg.theme === 'machina' ? '.machina-front .wz-arrival-write' : '.wz-hero .wz-arrival-write';
+  const FRONT = ARBOR_ON ? '.arbor2-front' : cfg.theme === 'machina' ? '.machina-behind' : '.wz-hero';
   // the point a real pointer reaches the door at, or null while it is not yet there to be pressed
   const REACH = `(() => { const e = document.querySelector('${SIGN}'); if (!e || e.disabled || e.hasAttribute('data-wait')) return null; const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h)) ? { x: Math.round(x), y: Math.round(y) } : null; })()`;
   // a door's words as she reads them (Flux draws them in capitals between brackets, and says them in aria-label)
@@ -125,8 +128,11 @@ await withHarness(async (app) => {
   // PARKED 2026-12-09 (as above), verbatim; with the flag off FRONT is .wz-hero, so the read is the same:
   // const p1 = await ev(`(() => { const p = document.querySelector('.wz-popout'); const h = document.querySelector('.wz-hero'); const door = document.querySelector('.wz-hero .wz-arrival-signin');
   // return { panel: !!p, dialog: !!p && p.getAttribute('role') === 'dialog' && p.getAttribute('aria-modal') === 'true', hero: !!h && h.classList.contains('behind'), heroOpacity: h ? getComputedStyle(h).opacity : null, doorPressable: !!door && door.tagName === 'BUTTON' && !door.closest('[aria-hidden="true"]') }; })()`);
+  // SUCCESSOR (the same patch: behind the panel Machina holds the splash's finished frame, .machina-behind). As the two stood, verbatim:
+  //> const p1 = await ev(`(() => { const p = document.querySelector('.wz-popout'); const h = document.querySelector('${FRONT}'); const door = document.querySelector('${FRONT} .wz-arrival-signin');
+  //> return { panel: !!p, dialog: !!p && p.getAttribute('role') === 'dialog' && p.getAttribute('aria-modal') === 'true', hero: !!h && h.classList.contains('behind'), heroOpacity: h ? getComputedStyle(h).opacity : null, doorPressable: !!door && door.tagName === 'BUTTON' && !door.closest('[aria-hidden="true"]') }; })()`);
   const p1 = await ev(`(() => { const p = document.querySelector('.wz-popout'); const h = document.querySelector('${FRONT}'); const door = document.querySelector('${FRONT} .wz-arrival-signin');
-    return { panel: !!p, dialog: !!p && p.getAttribute('role') === 'dialog' && p.getAttribute('aria-modal') === 'true', hero: !!h && h.classList.contains('behind'), heroOpacity: h ? getComputedStyle(h).opacity : null, doorPressable: !!door && door.tagName === 'BUTTON' && !door.closest('[aria-hidden="true"]') }; })()`);
+    return { panel: !!p, dialog: !!p && p.getAttribute('role') === 'dialog' && p.getAttribute('aria-modal') === 'true', hero: !!h && (h.classList.contains('behind') || h.classList.contains('machina-behind')), heroOpacity: h ? getComputedStyle(h).opacity : null, doorPressable: !!door && door.tagName === 'BUTTON' && !door.closest('[aria-hidden="true"]') }; })()`);
   check('P1', p1.panel && p1.dialog && p1.hero && Number(p1.heroOpacity) > 0 && !p1.doorPressable, JSON.stringify(p1));
   const active0 = await ev("(() => { const a = document.activeElement; return a ? { tag: a.tagName, type: a.type || null, inPanel: !!a.closest('.wz-popout'), first: a === document.querySelector('.wz-popout input.wz-field') } : null; })()");
   const top1 = await ev("document.querySelector('.wz-popout').getBoundingClientRect().top");
@@ -157,7 +163,9 @@ await withHarness(async (app) => {
   //  const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? String(sp.ghost).toLowerCase() === String(realWrite).toLowerCase() : sp.ghost === realWrite;
   // PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
   //> const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'launch' : sp.ghost === realWrite;
-  const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'enter' : sp.ghost === realWrite;
+  // SUCCESSOR (Dec 26, Fable l124-fable-2: Machina draws no door behind the panel, as Arbor draws none). As it stood, verbatim:
+  //> const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'enter' : sp.ghost === realWrite;
+  const ghostOk = ARBOR_ON || cfg.theme === 'machina' ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'enter' : sp.ghost === realWrite;
   check('P7-B', veilOkB && !!realWrite && ghostOk, `layer ${sp.veilShown ? `${sp.veilBg}, live blur ${sp.veilBlur || 'none'}` : 'none'}; ghost door ${JSON.stringify(sp.ghost)} (seen ${sp.ghostSeen}); the picture's door ${JSON.stringify(sp.chartWrite)} against the real door ${JSON.stringify(realWrite)}`);
   const same = (a, h) => !!a && hex(a) === h;
   const p8 = cfg.theme === 'plateau' ? sp.ph === 'rgb(156, 144, 129)' : cfg.theme === 'machina' ? same(sp.edge, '#9AA1A8') && same(sp.link, '#9AA1A8') && sp.ph === 'rgb(154, 161, 168)' : cfg.theme === 'flux' ? same(sp.edge, '#5F8F95') && same(sp.link, '#9AD7EA') && same(sp.tag, '#7EB4C4') && same(sp.panelEdge, '#7EB4C4') && sp.panelEdgeW === '1px' && sp.br.toUpperCase() === '#7EB4C4' && same(sp.head, '#E7F4F1') && same(sp.typed, '#E7F4F1') : true;
@@ -321,7 +329,9 @@ await withHarness(async (app) => {
     check('P16M', Math.abs(m16.l - Math.round(m16.l)) > 0.4 && !m16.left && !m16.right, `the old build (417 px, left 50%, a translate; landed: left ${m16.l}) draws each side as two half columns: P16's read goes RED`);
     await ev("document.getElementById('mut-half').remove(); true"); await sleep(200);
     // ---- P17: no scroll at 1366x768
-    const FIT = "(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); const r = p.getBoundingClientRect(); const l = document.querySelector('.wz-hero .wz-logo').getBoundingClientRect(); const sub = p.querySelector('.wz-popout-subline'); return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, logoBottom: Math.round(l.bottom * 10) / 10, winH: innerHeight, scrollOver: sc.scrollHeight - sc.clientHeight, panelOver: p.scrollHeight - p.clientHeight, sub: sub ? getComputedStyle(sub).display : null }; })()";
+    // SUCCESSOR (Dec 26, Fable l124-fable-2: Machina's front door has no .wz-logo; the mark's foot is only reported, P17 asks nothing of it). As it stood, verbatim:
+    //> const FIT = "(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); const r = p.getBoundingClientRect(); const l = document.querySelector('.wz-hero .wz-logo').getBoundingClientRect(); const sub = p.querySelector('.wz-popout-subline'); return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, logoBottom: Math.round(l.bottom * 10) / 10, winH: innerHeight, scrollOver: sc.scrollHeight - sc.clientHeight, panelOver: p.scrollHeight - p.clientHeight, sub: sub ? getComputedStyle(sub).display : null }; })()";
+    const FIT = "(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); const r = p.getBoundingClientRect(); const lg = document.querySelector('.wz-hero .wz-logo'); const l = lg ? lg.getBoundingClientRect() : { bottom: NaN }; const sub = p.querySelector('.wz-popout-subline'); return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, logoBottom: Math.round(l.bottom * 10) / 10, winH: innerHeight, scrollOver: sc.scrollHeight - sc.clientHeight, panelOver: p.scrollHeight - p.clientHeight, sub: sub ? getComputedStyle(sub).display : null }; })()";
     // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
     // const fitOk = (g) => g.top >= g.logoBottom + 7 && g.bottom <= 744.5 && g.scrollOver <= 1 && g.panelOver <= 1 && g.sub === 'none';
     const fitOk = (g) => g.top >= 23.5 && g.bottom <= 744.5 && g.scrollOver <= 1 && g.panelOver <= 1 && g.sub === 'none' && Math.abs((g.top + g.bottom) / 2 - g.winH / 2) <= 1.5;

@@ -14,6 +14,10 @@
 //   CO12 a submission is as it was
 //   CO13 with no names printed (the row is gone) nothing opens so
 //   CO14 This Project: a chapter under a Page's name opens so; the chapter that runs on does not
+//   CO16 PDF, a first paragraph of two lines (Fable, Dec 26, 5:05 am): a cap two lines deep, its foot on the second, both lines set in; a paragraph of one line stays plain
+//   CO17 Word, the same: a two-line frame at her size; one line none
+//   CO18 the Web Page and the e-book, the same: a two-line class on it; one line none
+//   CO19 Word: a hair of room at every cap's right, as the PDF has (a quarter of her size)
 // Run: node scripts/harness/export-chapter-openings-unit-dec26.mjs  (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,7 +30,7 @@ const SRC = path.join(DESKTOP, 'src');
 
 let count = 0, fails = 0;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 900)}]`}`); };
-const done = () => { console.log(fails || count !== 15 ? `\nEXPORT-CHAPTER-OPENINGS-UNIT-DEC26 VERIFY: FAIL - ${fails} failed of ${count} (15 expected)` : `\nEXPORT-CHAPTER-OPENINGS-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== 15 ? 1 : 0); };
+const done = () => { console.log(fails || count !== 19 ? `\nEXPORT-CHAPTER-OPENINGS-UNIT-DEC26 VERIFY: FAIL - ${fails} failed of ${count} (19 expected)` : `\nEXPORT-CHAPTER-OPENINGS-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== 19 ? 1 : 0); };
 const fontFile = (spec) => path.join(DESKTOP, 'node_modules', spec.replace(/\?url$/, ''));
 const near = (a, b, by = 1) => Math.abs(a - b) <= by;
 
@@ -80,7 +84,7 @@ try {
     });
     return { doc, ids, pub: () => S.readPublication(ids[0]) };
   };
-  const LONG = 'The ferry was late again, and nobody on the quay would say why the tide had turned so early that week. The boats sat low in the harbour while the gulls walked the wet stones and waited with everyone else for some word from the far side of the water.';
+  const LONG = 'The ferry was late again, and nobody on the quay would say why the tide had turned so early that week. The boats sat low in the harbour while the gulls walked the wet stones and waited with everyone else for some word from the far side of the water. Nobody went home, and by dusk the whole quay smelled of wet rope and coffee.';
   const QUOTED = '“A light,” she said, and pointed past the breakwater to where the old lamp had burned every night for forty years and was burning still, though nobody had climbed its stairs since the winter the keeper went away and left the door unlocked behind him.';
   const AFERRY = 'A ferry horn sounded twice from the dark and the crowd on the quay turned together toward it, the way a field of grass leans when the wind comes over the hill, and stayed leaning there long after the sound had gone and the water had closed over its echo.';
   const story = make('Keeper', [
@@ -123,7 +127,9 @@ try {
   const h0 = S.publicationFile(plain, 'html', null).content;
   const e0 = partsOf(await S.epubBytes(plain, null, null, null, 'Keeper'));
   const sizes = (d) => [...new Set(d.pages.flatMap((pg) => pg.runs.map((r) => r.size ?? 12)))].sort((a, b) => a - b);
-  ok('CO1 nothing picked: no frame, no small capitals, no drop class, in Word, the PDF, the Web Page or the e-book', !/framePr|smallCaps/.test(w0.xml) && sizes(p0).every((s) => s === 12 || s === 10 || s === 9) && !/wz-drop|small-caps/.test(h0) && !Object.values(e0).some((v) => /wz-drop|small-caps/.test(v)), { sizes: sizes(p0) });
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"):
+  //> ok('CO1 nothing picked: no frame, no small capitals, no drop class, in Word, the PDF, the Web Page or the e-book', !/framePr|smallCaps/.test(w0.xml) && sizes(p0).every((s) => s === 12 || s === 10 || s === 9) && !/wz-drop|small-caps/.test(h0) && !Object.values(e0).some((v) => /wz-drop|small-caps/.test(v)), { sizes: sizes(p0) });
+  ok('CO1 nothing picked: no frame, no small capitals, no drop class, in Word, the PDF, the Web Page or the e-book', !/framePr|smallCaps/.test(w0.xml) && sizes(p0).every((s) => [9, 10, 11, 14, 16].includes(s)) && !/wz-drop|small-caps/.test(h0) && !Object.values(e0).some((v) => /wz-drop|small-caps/.test(v)), { sizes: sizes(p0) });
 
   // ---- Word
   const w1 = word(S.formatted(story.pub(), { opening: 'drop', fresh: true }));
@@ -148,7 +154,9 @@ try {
   // ---- PDF
   const d1 = await S.publicationPrint(S.formatted(story.pub(), { opening: 'drop', fresh: true }), null);
   const pageWith = (d, name) => d.pages.find((pg) => pg.runs.some((r) => r.text === name));
-  const linesOf = (pg, name) => pg.runs.filter((r) => r.y < pg.runs.find((q) => q.text === name).y && (r.size ?? 12) === 12 && !/^\d+$/.test(r.text)).sort((a, b) => b.y - a.y);
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"): her words stand at her Page's 11 points, so her lines are the runs at 11:
+  //> const linesOf = (pg, name) => pg.runs.filter((r) => r.y < pg.runs.find((q) => q.text === name).y && (r.size ?? 12) === 12 && !/^\d+$/.test(r.text)).sort((a, b) => b.y - a.y);
+  const linesOf = (pg, name) => pg.runs.filter((r) => r.y < pg.runs.find((q) => q.text === name).y && (r.size ?? 12) === 11 && !/^\d+$/.test(r.text)).sort((a, b) => b.y - a.y);
   const chapter = (name) => { const pg = pageWith(d1, name); const cap = pg.runs.find((r) => (r.size ?? 12) > 20); return { cap, lines: linesOf(pg, name) }; };
   const c1 = chapter('The Fog'), c2 = chapter('The Lamp');
   const step = c1.lines[0] && c1.lines[1] ? c1.lines[0].y - c1.lines[1].y : 0;
@@ -157,8 +165,12 @@ try {
   //> ok('CO6 PDF, Drop Cap: the letter large with its foot on the third line, three lines set in beside it and the fourth at the margin, her words whole',
   //>   c1.cap?.text === 'T' && c2.cap?.text === '“A' && near(c1.cap.y, c1.lines[2].y, 0.01) && near(c1.cap.size, (2 * step) / 0.58 + 12, 0.1) && near(notch, (7.2 * c1.cap.size) / 12 + 3, 0.1) && c1.lines.slice(0, 3).every((l) => near(l.x, c1.lines[0].x, 0.01)) && near(c1.cap.x, c1.lines[3].x, 0.01)
   //>   && `T${c1.lines.map((l) => l.text).join(' ')}`.replace(/\s+/g, ' ').startsWith(LONG.slice(0, 120)), { cap: c1.cap, c2: c2.cap, step, notch, lines: c1.lines.slice(0, 4) });
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"): the letter's size and its room are reckoned from her 11:
+  //> ok('CO6 PDF, Drop Cap: the letter large with its foot on the third line, three lines set in beside it and the fourth at the margin, her words whole',
+  //>   c1.cap?.text === 'T' && c2.cap?.text === '“A' && near(c1.cap.y, c1.lines[2].y, 0.01) && near(c1.cap.size, (2000 * step) / tinos[0].capHeight + 12, 0.1) && near(notch, S.measureText(tinos, c1.cap.text, c1.cap.size) + 3, 0.1) && c1.lines.slice(0, 3).every((l) => near(l.x, c1.lines[0].x, 0.01)) && near(c1.cap.x, c1.lines[3].x, 0.01)
+  //>   && `T${c1.lines.map((l) => l.text).join(' ')}`.replace(/\s+/g, ' ').startsWith(LONG.slice(0, 120)), { cap: c1.cap, c2: c2.cap, step, notch, lines: c1.lines.slice(0, 4) });
   ok('CO6 PDF, Drop Cap: the letter large with its foot on the third line, three lines set in beside it and the fourth at the margin, her words whole',
-    c1.cap?.text === 'T' && c2.cap?.text === '“A' && near(c1.cap.y, c1.lines[2].y, 0.01) && near(c1.cap.size, (2000 * step) / tinos[0].capHeight + 12, 0.1) && near(notch, S.measureText(tinos, c1.cap.text, c1.cap.size) + 3, 0.1) && c1.lines.slice(0, 3).every((l) => near(l.x, c1.lines[0].x, 0.01)) && near(c1.cap.x, c1.lines[3].x, 0.01)
+    c1.cap?.text === 'T' && c2.cap?.text === '“A' && near(c1.cap.y, c1.lines[2].y, 0.01) && near(c1.cap.size, (2000 * step) / tinos[0].capHeight + 11, 0.1) && near(notch, S.measureText(tinos, c1.cap.text, c1.cap.size) + 11 / 4, 0.1) && c1.lines.slice(0, 3).every((l) => near(l.x, c1.lines[0].x, 0.01)) && near(c1.cap.x, c1.lines[3].x, 0.01)
     && `T${c1.lines.map((l) => l.text).join(' ')}`.replace(/\s+/g, ' ').startsWith(LONG.slice(0, 120)), { cap: c1.cap, c2: c2.cap, step, notch, lines: c1.lines.slice(0, 4) });
   const bigOn = (name) => (pageWith(d1, name)?.runs ?? []).filter((r) => (r.size ?? 12) > 20).map((r) => r.text);
   ok('CO7 PDF, never on a short paragraph, a quotation, a list, a dash or a poem', ['Short Night', 'Epigraph Night', 'A List', 'A Dash', 'A Poem', 'Appendix'].every((n) => bigOn(n).length === 0), Object.fromEntries(NAMES.map((n) => [n, bigOn(n)])));
@@ -166,7 +178,9 @@ try {
   const d2 = await S.publicationPrint(S.formatted(story.pub(), { opening: 'small', fresh: true }), null);
   const first = linesOf(pageWith(d2, 'The Fog'), 'The Fog');
   const top = pageWith(d2, 'The Fog').runs.filter((r) => r.y === (first[0]?.y ?? 0));
-  const upper = pageWith(d2, 'The Fog').runs.filter((r) => (r.size ?? 12) === 9).map((r) => r.text);
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"): three quarters of 11 is 8.25:
+  //> const upper = pageWith(d2, 'The Fog').runs.filter((r) => (r.size ?? 12) === 9).map((r) => r.text);
+  const upper = pageWith(d2, 'The Fog').runs.filter((r) => Math.abs((r.size ?? 12) - 8.25) < 0.01).map((r) => r.text);
   ok('CO8 PDF, Small Capitals: her small letters drawn as capitals at three quarters, up to the comma', upper.join('') === 'HEFERRYWASLATEAGAIN' && pageWith(d2, 'The Fog').runs.some((r) => r.text.startsWith(', and nobody')), { upper, top: top.map((r) => [r.text, r.size]) });
 
   // ---- the Web Page and the E-Book
@@ -202,10 +216,32 @@ try {
   // (no names printed: the row leaves the window, so nothing may keep opening unseen under the title)
   const bare = S.formatted(story.pub(), { opening: 'drop', names: 'none', fresh: true });
   const h3 = S.publicationFile(bare, 'html', null).content;
-  ok('CO13 with no names printed nothing opens so, in Word, the PDF or the Web Page', !/framePr/.test(word(bare).xml) && sizes(await S.publicationPrint(bare, null)).every((s) => s <= 12) && !/wz-drop/.test(h3), { cap: word(bare).paras.filter((p) => p.cap).map((p) => p.text) });
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"): the file's title stands at Word's 16:
+  //> ok('CO13 with no names printed nothing opens so, in Word, the PDF or the Web Page', !/framePr/.test(word(bare).xml) && sizes(await S.publicationPrint(bare, null)).every((s) => s <= 12) && !/wz-drop/.test(h3), { cap: word(bare).paras.filter((p) => p.cap).map((p) => p.text) });
+  ok('CO13 with no names printed nothing opens so, in Word, the PDF or the Web Page', !/framePr/.test(word(bare).xml) && sizes(await S.publicationPrint(bare, null)).every((s) => s <= 16) && !/wz-drop/.test(h3), { cap: word(bare).paras.filter((p) => p.cap).map((p) => p.text) });
   // (Fable, Dec 26, 3:44 am: the opening asks the part, not the pick: a name kept out of the file, as a preset's working name will be, takes no opening)
   const some = story.pub(), fq = S.formatted({ ...some, parts: some.parts.map((p) => (p.name === 'The Fog' ? { ...p, bare: true } : p)) }, { opening: 'drop', fresh: true });
   ok('CO15 a Section with no name printed takes no opening; the others keep theirs', fq.parts.find((p) => p.name === 'The Fog')?.opening === undefined && fq.parts.find((p) => p.name === 'The Lamp')?.opening === 'drop', fq.parts.map((p) => [p.name, !!p.bare, p.opening]));
+
+  const TWO = 'The lamp was out when we came down to the quay, and no one there would say who had last been up the stair to trim it, or why the door stood open.';
+  const ONE = 'The lamp was out when we came down.';
+  const short = make('Two Lines', [['Two', TWO], ['One', ONE]]);
+  const sd = await S.publicationPrint(S.formatted(short.pub(), { opening: 'drop', fresh: true }), null);
+  const twoPg = pageWith(sd, 'Two'), twoCap = twoPg.runs.find((r) => (r.size ?? 12) > 20), twoLines = linesOf(twoPg, 'Two');
+  const twoStep = twoLines[1] ? twoLines[0].y - twoLines[1].y : 0;
+  ok('CO16 PDF, two lines: a cap two lines deep, its foot on the second, both lines set in; one line stays plain',
+    twoLines.length === 2 && twoCap?.text === 'T' && near(twoCap.y, twoLines[1].y, 0.01) && near(twoCap.size, (1000 * twoStep) / tinos[0].capHeight + 11, 0.1) && twoLines.every((l) => near(l.x, twoCap.x + S.measureText(tinos, 'T', twoCap.size) + 11 / 4, 0.1))
+    && `T${twoLines.map((l) => l.text).join(' ')}`.replace(/\s+/g, ' ') === TWO && !pageWith(sd, 'One').runs.some((r) => (r.size ?? 12) > 20), { twoCap, twoLines, one: pageWith(sd, 'One')?.runs.map((r) => [r.text.slice(0, 16), r.size]) });
+  const sw = word(S.formatted(short.pub(), { opening: 'drop', fresh: true })), sFrames = sw.paras.filter((p) => p.cap);
+  const framed = /<w:framePr w:dropCap="drop" (?:w:hSpace="\d+" )?w:lines="2"[^>]*\/><w:spacing w:before="0" w:after="0" w:line="(\d+)"/.exec(sFrames[0]?.xml ?? '');
+  const twoRun = /<w:position w:val="(-?\d+)"\/><w:sz w:val="(\d+)"\/>/.exec(sFrames[0]?.xml ?? ''), twoPitch = (1.15 * 11 * 384) / 240;
+  ok('CO17 Word, two lines: one frame, two lines deep, at her size; one line none', sFrames.length === 1 && sFrames[0].text === 'T' && Number(framed?.[1]) === Math.round(40 * twoPitch) && Number(twoRun?.[2]) === Math.round((twoPitch / 0.662 + 11) * 2) && Number(twoRun?.[1]) === Math.round((0.6 * twoPitch - 0.891 * 11) * 2), { frames: sFrames.map((p) => p.xml), framed: framed?.[1], run: twoRun?.slice(1) });
+  const sh = S.publicationFile(S.formatted(short.pub(), { opening: 'drop', fresh: true }), 'html', null).content;
+  const se = partsOf(await S.epubBytes(S.formatted(short.pub(), { opening: 'drop' }), null, null, null, 'Keeper'));
+  const marked = (x) => [...x.matchAll(/<p class="wz-drop"( data-deep="2")?[^>]*>([^<]{0,8})/g)].map((m) => [m[1] ? 2 : 3, m[2]]);
+  const bookMarks = marked(Object.entries(se).filter(([n]) => /\.xhtml$/.test(n) && !/nav/.test(n)).map(([, v]) => v).join(''));
+  ok('CO18 the Web Page and the e-book, two lines: a two-line cap; one line none', JSON.stringify(marked(sh)) === JSON.stringify([[2, 'The lamp']]) && JSON.stringify(bookMarks) === JSON.stringify([[2, 'The lamp']]) && sh.includes('p.wz-drop[data-deep="2"]::first-letter{') && Object.values(se).some((v) => v.includes('p.wz-drop[data-deep="2"]::first-letter{')), { web: marked(sh), book: bookMarks });
+  ok('CO19 Word, a hair of room at every cap\'s right: a quarter of her size', capXml.length === 3 && [...capXml, ...sFrames].every((p) => p.xml.includes('w:hSpace="55"')), { caps: capXml.map((p) => /<w:framePr[^>]*>/.exec(p.xml)?.[0]) });
 } catch (e) {
   ok('the check ran to its end', false, String(e?.stack ?? e).slice(0, 900));
 }

@@ -68,7 +68,7 @@ export function FluxGlitchBar({ unitCount, frac, celebrating, foot, pageCount }:
 
   return (
     <div className="flux3-glitchbar" data-flux3-glitchbar="" data-goal={celebrating ? 'true' : 'false'} data-filled={filled} data-still={still ? 'true' : 'false'}
-      role="img" aria-label={`${unitCount} ${unitCount === 1 ? t('flux3WordOne') : t('flux3WordMany')}`}>
+      role="group" aria-label={`${unitCount} ${unitCount === 1 ? t('flux3WordOne') : t('flux3WordMany')}`}>
       <span className="flux3-glitchbar-units">
         {letters.map((ch, i) => (
           <span key={i} className="flux3-glitchbar-unit" data-on={i < filled ? 'true' : 'false'} data-glitch={glitch && glitch.i === i ? 'true' : undefined}>

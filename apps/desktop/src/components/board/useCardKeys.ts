@@ -15,8 +15,9 @@ const THEIR_ARROWS = '[role="toolbar"], [role="tablist"], [role="tab"], [role="r
 const RUN_MS = 1500;
 
 /** THE CHOSEN CARD BY KEYS (components/board/cardKeys.ts says which and how far). A run of moves is one Undo. */
-export function useCardKeys({ inCardsRef, choose, allowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef }: {
+export function useCardKeys({ heldRef, inCardsRef, choose, allowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef }: {
   inCardsRef: MutableRefObject<boolean>;   // the Board stands as its Cards (no list view)
+  heldRef: MutableRefObject<{ ids: () => string[] }>;   // several in her hand (useBoardHand.ts): these keys are theirs
   choose: (id: string) => void;
   openRef: MutableRefObject<(card: Box) => void>;
   allowedRef: MutableRefObject<boolean>; popupBoxIdRef: MutableRefObject<string>; selectedIdRef: MutableRefObject<string>; threadArmedFromRef: MutableRefObject<string>; boxesRef: MutableRefObject<Box[]>; setBoxes: Dispatch<SetStateAction<Box[]>>;
@@ -29,6 +30,7 @@ export function useCardKeys({ inCardsRef, choose, allowedRef, popupBoxIdRef, sel
     const reveal = (id: string) => cardEl(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const onKey = (e: KeyboardEvent) => {
       if (getStackView().on && document.documentElement.getAttribute('data-theme') === 'flux') return;   // Flux's Stack turns its Cards by the same keys
+      if (heldRef.current.ids().length) return;
       if (popupBoxIdRef.current || !inCardsRef.current || e.ctrlKey || e.metaKey || (e.target as Element | null)?.closest?.(THEIRS)) return;
       const src = threadArmedFromRef.current, way = wayOf(e.key), take = () => { e.preventDefault(); e.stopPropagation(); };
       if (src != null) {   // a line is out from a Card: Tab and the arrows look at another, Enter joins it (Escape is useBoardKeys' own)

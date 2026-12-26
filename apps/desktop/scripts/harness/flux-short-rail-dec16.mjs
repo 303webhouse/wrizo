@@ -73,10 +73,13 @@ await withHarness(async (app) => {
     ok(`S3 ${tag}: the first pin's box is whole in the pins' run, and a real pointer reaches it`, !!s && s.whole && s.reached, s);
   }
   ok('S2 [Flux] the space under the Trash is the same at 706 as at 768', !!at[768] && !!at[706] && Math.abs(at[768].space - at[706].space) <= 1, at);
-  await app.evalJs(`(() => { const e = document.querySelector('[data-reorg-rail] > .wz-reorg-pins'); e.style.setProperty('min-height', '44px', 'important'); e.style.setProperty('margin-bottom', '3px', 'important'); })(); null`);
+  // SUPERSEDED (Fable, Dec 26: under 800 px a name in the rail stands without its count, so the rail has 10 px more in every counted box and the pins' 8 px alone no longer tip it), verbatim:
+  //> await app.evalJs(`(() => { const e = document.querySelector('[data-reorg-rail] > .wz-reorg-pins'); e.style.setProperty('min-height', '44px', 'important'); e.style.setProperty('margin-bottom', '3px', 'important'); })(); null`);
+  await app.evalJs(`(() => { const e = document.querySelector('[data-reorg-rail] > .wz-reorg-pins'); e.style.setProperty('min-height', '44px', 'important'); e.style.setProperty('margin-bottom', '3px', 'important'); const s = document.createElement('style'); s.textContent = '[data-reorg-rail] .wz-strip-item > .wz-strip-readout{ display:block !important; }'; document.head.append(s); })(); null`);
   await sleep(500);
   const m = await app.evalJs(READ);
-  ok('M1 [Flux 1536x706]: (mutant) the pins given back their 44 px and their lower margin: the rail scrolls, so those are what make the room', !!m && !m.missing && m.over > 1, m);
+  //> ok('M1 [Flux 1536x706]: (mutant) the pins given back their 44 px and their lower margin: the rail scrolls, so those are what make the room', !!m && !m.missing && m.over > 1, m);
+  ok('M1 [successor] [Flux 1536x706]: (mutant) the counts given back beside the names, and the pins their 44 px and lower margin: the rail scrolls, so those are what make the room', !!m && !m.missing && m.over > 1, m);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  -- ${c.detail.slice(0, 700)}`}`);

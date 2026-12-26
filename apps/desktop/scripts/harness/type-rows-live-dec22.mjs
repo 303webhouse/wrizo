@@ -50,7 +50,9 @@ try {
       await open(theme, 'ty-loose');
       await ev("window.__ed = document.querySelector('.forward-only-editor'); null");
       let v = await ev(READ);
-      ok(`T1 ${T} a Page with no type reads Blank at the head of Page Settings; no Middle Tab row yet`, !!v && v.value === 'blank' && v.shown === 'Blank' && v.head && v.tabs === 0 && v.margins && !v.guide, v);
+      // SUCCESSOR (Dec 26, Fable l124-fable-1: a Page with no type is offered the Middle Tab too: Ink and the two built tabs). As it stood, verbatim:
+      //> ok(`T1 ${T} a Page with no type reads Blank at the head of Page Settings; no Middle Tab row yet`, !!v && v.value === 'blank' && v.shown === 'Blank' && v.head && v.tabs === 0 && v.margins && !v.guide, v);
+      ok(`T1 ${T} a Page with no type reads Blank at the head of Page Settings; the Middle Tab row beneath it`, !!v && v.value === 'blank' && v.shown === 'Blank' && v.head && v.tabs === 3 && v.margins && !v.guide, v);
       await choose('paper');
       v = await ev(READ); let k = await ev(KEPT);
       ok(`T2 ${T} Paper is kept on the Page; the Style Guide appears and the three rows leave Page Settings, at once`, !!v && v.value === 'paper' && v.guide && !v.margins && v.headers && k.loose === 'paper', { v, k });

@@ -73,3 +73,7 @@
 
 /* a part of the app that did not arrive when she pressed for it (components/later.tsx): one line and a way to ask again, where it would have stood */
 .wz-later{ display:flex; flex-direction:column; align-items:center; gap:14px; max-width:30em; margin:28vh auto 0; padding:0 20px; text-align:center; font-size:15px; color:var(--text-mid); }
+/* in a menu or a list it stands where the part would begin; for a window, over her page as the window would */
+.wz-tutor-panel .wz-later, .desk-frame-cascade .wz-later, .wz-rail-panel .wz-later{ margin:24px auto; }
+.wz-later-over{ position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); }
+.wz-later-over .wz-later{ margin:0; padding:26px 30px; background:var(--desk-ground); border:1px solid var(--ink-border-strong); color:var(--text-hi); }

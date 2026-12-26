@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { getJournalEntries, getJournalEntry, getDrawer, getSystemKind, isPairedPlanBoard } from '../store/persistence';
 import { firstLine } from '../store/entryText';
+import { ownName } from './pageHead';
 import { getCurrentUser } from '../store/currentUser';
 import type { JournalEntry } from '../types';
 import { NOTEBOOK } from './railData';
@@ -45,9 +46,9 @@ export function iconOf(pin: { kind: Pin['kind']; first: boolean }, facts: RailBo
   if (pin.first) return 'leaf';
   return pin.kind === 'board' ? 'board' : pin.kind === 'project' ? 'book' : 'page';
 }
-/** A Page's or a Board's name for its pin: its first line. */
+/** A Page's or a Board's name for its pin: her name for it, else its first line. */
 export function entryName(e: JournalEntry | null | undefined, untitled: string): string {
-  const line = e ? firstLine(e.text).trim() : '';
+  const line = e ? (ownName(e) || firstLine(e.text)).trim() : '';
   return line ? line.slice(0, 60) : untitled;
 }
 

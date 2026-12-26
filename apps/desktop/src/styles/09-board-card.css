@@ -437,6 +437,8 @@
 .wz-arrival .wz-popout .wz-fieldcol{ align-items:stretch; gap:.5rem; margin-top:.1rem; }
 .wz-arrival .wz-popout .wz-field{ width:100%; box-sizing:border-box; text-align:left; font-size:.9rem; padding:.55rem .75rem; background:var(--wz-lift); border:1px solid #9C8A6E; }
 .wz-arrival .wz-popout .wz-field:focus{ border-color:var(--wz-orange); }
+/* 16 px on a phone: an iPhone zooms the screen into a field under that (Fable, Dec 26) */
+@media (max-width:599px){ :root .wz-arrival .wz-popout .wz-field.wz-field{ font-size:16px; } }
 /* a field's ring stands inside its own edge: the panel scrolls, so a line outside it was cut off above and at both sides (Fable, Dec 26) */
 .wz-arrival .wz-popout .wz-field.wz-field:focus-visible{ outline-offset:-2px; }
 [data-theme='machina'] .wz-arrival .wz-popout .wz-field:focus-visible{ outline-color:var(--text-hi); }

@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import type { Box, CardValue, JournalEntry } from '../../types';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { boardName, firstLine } from '../../store/entryText';
+import { ownName } from '../pageHead';
 import { withCardValue, rowsOfCard } from '../../store/cardKinds';
 import { isPictureField, picturesOn } from '../../store/peoplePickers';
 import { withKeptHere, withKeptHereUndone, PORTRAIT } from '../../store/keptNew';
@@ -290,7 +291,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         <textarea ref={nameRef} className="wz-who-name" rows={1} aria-label={t('cardKindName')} value={text.name} placeholder={t('cardFieldPlain')} onChange={(e) => type({ ...text, name: e.target.value.replace(/\n/g, ' ') })} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} onPaste={wall} onDrop={wall} data-who-name="" />
         <textarea className="wz-who-bio" aria-label={t('whoAbout')} value={text.words} placeholder={t('whoAbout')} rows={2} onChange={(e) => type({ ...text, words: e.target.value })} onPaste={wall} onDrop={wall} data-who-bio="" />
         <CardFacts key={cardId} face boardId={boardId} boxes={boxes} card={card} apply={apply} asks={asks} go={kind === 'house' && screenOn('place', theme) ? (b, c) => turn(c, b) : undefined}
-          pages={() => sectionsOf(placeOfEntry(place.board), 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(e.text) }))}
+          pages={() => sectionsOf(placeOfEntry(place.board), 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(ownName(e) || e.text) }))}
           boards={() => place.boards.filter((b) => b.id !== boardId).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes ?? []) }))} />
         {family && (
           <div className="wz-who-family" data-who-family="">

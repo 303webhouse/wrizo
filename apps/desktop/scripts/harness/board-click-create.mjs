@@ -36,11 +36,16 @@ const be = noCR(srcText(SRC, 'components/BoardEditor.tsx'));
 const pins = (text) => ({
   gate: /createAllowedRef\.current = !isSystemBoard && boardMode === 'open';/.test(text),
   press: /if \(!hadSelectedCard && createAllowedRef\.current && target === canvas && \(e\.pointerType !== 'mouse' \|\| e\.button === 0\)\) \{/.test(text),
-  deselect: /if \(!boxEl\) \{\n(?:\s*\/\/[^\n]*\n)*\s*const hadSelectedCard = selectedIdRef\.current != null;\n\s*setSelectedId\(null\);/.test(text),
+  // PARKED (VISUAL-B, Dec 26; several Cards, Fable's brief: a press on the ground lets go of what she holds as well as the chosen Card, and a Shift drag there draws a box). As it stood:
+  //> deselect: /if \(!boxEl\) \{\n(?:\s*\/\/[^\n]*\n)*\s*const hadSelectedCard = selectedIdRef\.current != null;\n\s*setSelectedId\(null\);/.test(text),
+  deselect: /const hadSelectedCard = selectedIdRef\.current != null \|\| handRef\.current\.ids\(\)\.length > 0;\n\s*handRef\.current\.clear\(\);\n\s*setSelectedId\(null\);/.test(text)
+    && /target === canvas && e\.pointerType === 'mouse' && e\.button === 0 && \(e\.shiftKey \|\| plainBox\)/.test(text),   // the box is drawn only with Shift, or where a drag makes no Card
   // PARKED (PRESETS-B, Dec 10; Card fields, presets-b/card-fields): a new Card she gave a Kind or a field is kept though it has no words yet. The line as it stood:
   //   discard: /if \(freshEmptyIdsRef\.current\.delete\(closingId\)\) \{\n\s*const b = boxesRef\.current\.find\(x => x\.id === closingId\);\n\s*if \(b && b\.kind === 'text' && !\(b\.text \?\? ''\)\.trim\(\)\) \{/.test(text),
   discard: /if \(freshEmptyIdsRef\.current\.delete\(closingId\)\) \{\n\s*const b = boxesRef\.current\.find\(x => x\.id === closingId\);\n\s*if \(b && b\.kind === 'text' && !\(b\.text \?\? ''\)\.trim\(\) && !b\.cardKind && !b\.fields\) \{/.test(text),
-  popupOpensOnRelease: /setPopupBoxId\(box\.id\);\n\s*\};\n\n\s*const beginMove/.test(text),
+  // PARKED (VISUAL-B, Dec 26; the thin box's hands stand between the ghost's end and the move's start now). As it stood:
+  //> popupOpensOnRelease: /setPopupBoxId\(box\.id\);\n\s*\};\n\n\s*const beginMove/.test(text),
+  popupOpensOnRelease: /setSelectedId\(box\.id\);\n\s*setPopupBoxId\(box\.id\);\n\s*\};/.test(text),
   cancelClean: /if \(phase === 'creating'\) \{ finishCreate\(false\); return; \}/.test(text),
 });
 {
@@ -48,7 +53,9 @@ const pins = (text) => ({
   ok('S1: the gesture is gated to the OPEN projection on an ordinary board, begins only when the press lands ON the canvas itself (not a door, a hairline, the resize handle) with the primary button, and the old deselect is still the first thing an empty press does',
     p.gate && p.press && p.deselect, JSON.stringify(p));
   ok('S2: closing the pop-up discards a card this gesture made ONLY if it is still empty text; a pointercancel (a touch drag turning into a scroll) cancels the card cleanly; release opens the pop-up', p.discard && p.cancelClean && p.popupOpensOnRelease, JSON.stringify(p));
-  const m1 = be.replace("target === canvas && ", '');
+  // PARKED (VISUAL-B, Dec 26: the box's own condition names the canvas too, so the mutant takes the guard from the creating press by name). As it stood:
+  //> const m1 = be.replace("target === canvas && ", '');
+  const m1 = be.replace('createAllowedRef.current && target === canvas && ', 'createAllowedRef.current && ');
   const m2 = be.replace("&& !(b.text ?? '').trim()", '');
   const m3 = be.replace("createAllowedRef.current = !isSystemBoard && boardMode === 'open';", 'createAllowedRef.current = !isSystemBoard;');
   const m4 = be.replace('if (!hadSelectedCard && createAllowedRef.current', 'if (createAllowedRef.current');

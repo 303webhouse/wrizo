@@ -1,4 +1,5 @@
-import { plainLines } from '../../store/entryText';
+import { cutAtWord, headLines } from '../../store/entryText';
+import { sentencesOf } from '../../store/sentences';
 import type { Box } from '../../types';
 import { drawnShape, holdCorner, inOwnAxes, lowestEdge, outerBox, shapeSizedBy } from '../../store/cardShape';
 
@@ -70,13 +71,18 @@ export function resizedAsDrawn(b: Box, dx: number, dy: number, pinAspect: number
   return holdCorner(b, { ...b, ...size });   // its place and its size only: that she sized it by hand is the gesture's own to say
 }
 
-// a bounded notecard read (title + up to 3 lines, ~160 chars): it trims what the card's face shows, never what is stored [BoardEditor §3]
-export function notecardExcerpt(text: string): { title: string; excerpt: string } {
+const TITLE_MOST = 100;
+// a bounded notecard read (title + up to 3 lines, ~160 chars): it trims what the card's face shows, never what is stored [BoardEditor §3]. A pinned Page asks for more (`most`): its Card shows as many whole lines as it has room for, so one
+// pulled larger, or seen on a large screen, shows more of the Page (60-board-cards.css)
+export function notecardExcerpt(text: string, most = 160, /** the name she gave the Page: it heads the Card, and her words begin under it */ named = ''): { title: string; excerpt: string } {
   // a card's face is plain text - the same reader as every other derived title [BoardEditor §4]
-  const lines = plainLines(text);
-  const title = lines[0] ? lines[0].slice(0, 100) : '';
-  const excerpt = lines.slice(1, 4).join(' ').slice(0, 160);
-  return { title, excerpt };
+  const lines = headLines(text, most > 160 ? 12 : 4), first = lines[0] ?? '';
+  if (named) return { title: cutAtWord(named, TITLE_MOST), excerpt: cutAtWord((first.toLowerCase() === named.toLowerCase() ? lines.slice(1) : lines).join(' '), most) };
+  // a line too long to head a Card (a journal's day is one paragraph): its first sentence heads it, or as many whole words as go, and the rest of it runs on below. It was cut in the middle of a word, and the rest was gone
+  const whole = first.length <= TITLE_MOST, end = whole ? 0 : sentencesOf(first.slice(0, TITLE_MOST + 40)).map(([, to]) => to).find((to) => to >= 5 && to <= TITLE_MOST) ?? 0;   // ("No." heads nothing: it takes the next with it)
+  const title = whole ? first : end ? first.slice(0, end) : cutAtWord(first, TITLE_MOST);
+  const rest = whole ? '' : first.slice(title.replace(/\u2026$/, '').length).replace(/^[\s,;:.\u2013\u2014-]+/, '');
+  return { title, excerpt: cutAtWord([rest, ...lines.slice(1)].filter(Boolean).join(' '), most) };
 }
 
 // Undo puts back only what the action changed: the boxes it acted on, and what it changed on them ('gone': it took them away). `before` is read for those alone.

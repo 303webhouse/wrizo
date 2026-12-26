@@ -1,0 +1,5 @@
+﻿.                                        |  WARN  Unsupported engine: wanted: {"node":"18.x"} (current: {"node":"v24.13.0","pnpm":"10.28.2"})
+
+> @writer-studio/server@0.0.1 build F:\wrizo-work\lanes\chat1\apps\server
+> tsc -p tsconfig.json
+

@@ -7,12 +7,14 @@ import { routeForEntry } from '../../store/routeForEntry';
 import { walkPlaceOf } from '../docSettings';
 import { ensureDoc } from '../parts';
 import { docOfPage, partOfRow, toPartHref } from '../backMenu/planPart';
-import { GuideWalk } from './GuideWalk';
+import { later } from '../../components/later';
 import { forgetWalk, leaveWalk, openWalk, useWalkDoor } from './walkDoor';
 import { placeIn } from './stepModel';
 import { stepsOfPage } from './walkData';
 import { walkPageRect } from './pageRect';
 import { openInText } from '../pageStage';
+
+const GuideWalk = later(10, () => import('./GuideWalk').then((m) => m.GuideWalk), (p) => p.onLeave());   // the Walk opens on a press
 
 // WHERE THE WALK STANDS (PRESETS-B, Nov 25): one host, inside the router, beside the routes (never around them: it can neither move nor unmount a page). It draws the walk over the page it belongs to, and, once she
 // has left it, the chip above her page that brings her back in one tap ("The Guide · Midpoint · 5 of 9 ›"), on any page of that Doc.

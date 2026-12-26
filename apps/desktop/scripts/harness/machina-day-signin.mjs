@@ -82,7 +82,9 @@ try { await withHarness(async (app) => {
     night.every((f) => f && f.room === 'dark' && f.ground === GROUND && f.edge === LOW && f.words.every((w) => (/wz-consent/.test(w.cls) ? w.color === CONSENT : w.color === HI || w.color === LOW)) && f.edges.filter((e) => !e.focused).every((e) => e.color === LOW) && (f.placeholder === null || f.placeholder === LOW)),
     night.map((f) => f && { face: f.face, ground: f.ground, edge: f.edge, off: f.words.filter((w) => w.color !== HI && w.color !== LOW && w.color !== CONSENT).slice(0, 3), edges: f.edges.filter((e) => !e.focused && e.color !== LOW).slice(0, 3) }));
   // the front door is the ground: it fills the window and is opaque, so what the page paints under it is never seen
-  ok('G1 the ground behind the box is the same by day and by night', !!day[0] && !!night[0] && day[0].covers && night[0].covers && !/^rgba\(.*, 0\)/.test(day[0].behind) && day[0].behind === night[0].behind, { day: day[0] && day[0].behind, night: night[0] && night[0].behind });
+  // SUCCESSOR (Dec 26, Fable l124-fable-2: the front door wears the room's ground, light by day, dark by night; it still covers and is opaque). As it stood, verbatim:
+  //> ok('G1 the ground behind the box is the same by day and by night', !!day[0] && !!night[0] && day[0].covers && night[0].covers && !/^rgba\(.*, 0\)/.test(day[0].behind) && day[0].behind === night[0].behind, { day: day[0] && day[0].behind, night: night[0] && night[0].behind });
+  ok("G1 the ground behind the box is the room's own, light by day and dark by night, opaque and covering", !!day[0] && !!night[0] && day[0].covers && night[0].covers && !/^rgba\(.*, 0\)/.test(day[0].behind) && day[0].behind.startsWith(HI) && night[0].behind.startsWith(GROUND), { day: day[0] && day[0].behind, night: night[0] && night[0].behind });
 
   await open({ room: 'light', cast: 'neutral' });
   const warm = await ev(READ);

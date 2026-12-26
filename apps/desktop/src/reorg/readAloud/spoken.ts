@@ -2,7 +2,7 @@
 // it. WHAT SHOWS IS READ, NOT WHAT IS STORED: no mark of hers, no cite, no note number, no list mark, no note's own line; a table its caption; a picture its Description if she wrote one. Nothing is changed.
 import { closeMark, readEscapes, readLead, readMarks } from '../../store/markRuns';
 import { readFigures, type Figure } from '../../store/figures';
-import { ABBREVIATIONS } from '../../store/mentions';
+import { ABBREVIATIONS } from '../../store/sentences';
 
 export interface Sentence { text: string; /** where it stands in her words */ from: number; to: number; /** a heading: a short rest follows */ heading?: boolean }
 /** One paragraph as it is read: `map[i]` is where `text[i]` stands in her words. `whole`: one sentence, never split. `over`: said for a figure, lit over the whole of it. */

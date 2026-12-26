@@ -1,0 +1,4 @@
+﻿Starting Container
+[migrate] done: nothing new
+Writer Studio server listening on :8080
+[migrate] settings cleared on Docs deleted for good: 0

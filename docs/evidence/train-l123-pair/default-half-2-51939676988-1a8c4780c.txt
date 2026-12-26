@@ -1,0 +1,48 @@
+default 4: failure lines 83/83 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL cd2.mjs :: ROWS-SHADOW VERIFY: PASS (35 renders checked, shadow == DOM on every one) ;; CD2 VERIFY: FAIL — 1/53 failed
+     FAIL freewrite-typewriter.mjs :: ROWS-SHADOW VERIFY: PASS (15 renders checked, shadow == DOM on every one) ;; FREE-WRITE-TYPEWRITER VERIFY: FAIL - 2/60 failed
+     FAIL fx9.mjs :: FX9 VERIFY: FAIL — 2/9 failed
+     FAIL reorg-rails.mjs :: ROWS-SHADOW VERIFY: PASS (47 renders checked, shadow == DOM on every one) ;; REORG-RAILS VERIFY: FAIL - 5/41 failed
+     FAIL reorg-sprint-back.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; REORG-SPRINT-BACK VERIFY: FAIL - 1/12 failed
+default 8: failure lines 81/81 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     NOVERDICT b1.mjs :: (no verdict — see /home/runner/work/_temp/suite/b1.mjs.default.txt)
+     NOVERDICT m1.mjs :: (no verdict — see /home/runner/work/_temp/suite/m1.mjs.default.txt)
+     FAIL nomad-walk-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (19 renders checked, shadow == DOM on every one) ;; NOMAD-WALK-DEC23 VERIFY: FAIL (1 of 5)
+     FAIL nomad-walk-l114-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-WALK-L114 VERIFY: FAIL (1 of 6)
+default 10: failure lines 82/82 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL flux-page-ink.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; FLUX-PAGE-INK VERIFY: FAIL - 1/32 failed
+     NOVERDICT marks-tip1-unit-dec23.mjs :: (no verdict — see /home/runner/work/_temp/suite/marks-tip1-unit-dec23.mjs.default.txt)
+     FAIL return-caret-rerender.mjs :: RETURN-CARET-RERENDER VERIFY: FAIL - 1/1 failed
+     FAIL silhouettes-tray-live-dec23.mjs :: SILHOUETTES-TRAY-LIVE-DEC23 VERIFY: FAIL - 5/30 failed
+default 6: failure lines 82/82 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL faint-text-sweep.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; FAINT-TEXT-SWEEP VERIFY: FAIL - 3/18 failed
+     FAIL polish10-recede.mjs :: ROWS-SHADOW VERIFY: PASS (106 renders checked, shadow == DOM on every one) ;; POLISH10-RECEDE VERIFY: FAIL - 2/30 failed
+     NOVERDICT th1.mjs :: (no verdict — see /home/runner/work/_temp/suite/th1.mjs.default.txt)
+     NOVERDICT w2.mjs :: (no verdict — see /home/runner/work/_temp/suite/w2.mjs.default.txt)
+     FAIL workshop-gate-dec2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; WORKSHOP-GATE-DEC2 VERIFY: FAIL - 9/27 failed
+default 5: failure lines 83/83 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL help-choose.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; HELP-CHOOSE VERIFY: FAIL - 1/29 failed
+     NOVERDICT j6.mjs :: (no verdict — see /home/runner/work/_temp/suite/j6.mjs.default.txt)
+     FAIL machina-doc-word.mjs :: MACHINA-DOC-WORD VERIFY: FAIL - 5/15 failed
+default 1: failure lines 84/84 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL hide-workshop-source.mjs :: HIDE-WORKSHOP-SOURCE VERIFY: FAIL - 1/11
+default 7: failure lines 82/82 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL b3.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; B3 VERIFY: FAIL — 2/72 failed
+     FAIL fx8.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FX8 VERIFY: FAIL — 1/20 failed
+     FAIL guided-w1-part2.mjs :: GUIDED-W1 PART 2 VERIFY: FAIL - 1/87
+     FAIL m3.mjs :: ROWS-SHADOW VERIFY: PASS (42 renders checked, shadow == DOM on every one) ;; M3 VERIFY: FAIL — 2/7 failed
+     FAIL marks-tip1-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (101 renders checked, shadow == DOM on every one) ;; MARKS-TIP1-LIVE-DEC23 VERIFY: FAIL - 4/19 failed
+default 2: failure lines 84/84 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL export-chapter-names-live-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; EXPORT-CHAPTER-NAMES-LIVE-DEC26 VERIFY: FAIL - 11 of 12
+     FAIL one-drawer.mjs :: ONE-DRAWER VERIFY: FAIL - 1/14
+default 3: failure lines 83/83 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     NOVERDICT arrival-signin-walk.mjs :: (no verdict — see /home/runner/work/_temp/suite/arrival-signin-walk.mjs.default.txt)
+     FAIL export-cover-live-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; EXPORT-COVER-LIVE-DEC26 VERIFY: FAIL - 5 of 6
+     FAIL hb1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; HB1 VERIFY: FAIL — 4/27 failed
+     FAIL header-corner-dec3.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; HEADER-CORNER-DEC3 VERIFY: FAIL - 18/25 fai
+     FAIL m4.mjs :: ROWS-SHADOW VERIFY: PASS (61 renders checked, shadow == DOM on every one) ;; M4 VERIFY: FAIL — 2/36 failed
+     FAIL visual-2-narrow-ink.mjs :: ROWS-SHADOW VERIFY: PASS (24 renders checked, shadow == DOM on every one) ;; VISUAL-2-NARROW-INK VERIFY: FAIL - 7/8 failed
+default 9: failure lines 82/82 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     NOVERDICT b2-1.mjs :: (no verdict — see /home/runner/work/_temp/suite/b2-1.mjs.default.txt)
+RED 36 default:cd2.mjs default:freewrite-typewriter.mjs default:fx9.mjs default:reorg-rails.mjs default:reorg-sprint-back.mjs default:b1.mjs default:m1.mjs default:nomad-walk-dec23.mjs default:nomad-walk-l114-dec24.mjs default:flux-page-ink.mjs default:marks-tip1-unit-dec23.mjs default:return-caret-rerender.mjs default:silhouettes-tray-live-dec23.mjs default:faint-text-sweep.mjs default:polish10-recede.mjs default:th1.mjs default:w2.mjs default:workshop-gate-dec2.mjs default:help-choose.mjs default:j6.mjs default:machina-doc-word.mjs default:hide-workshop-source.mjs default:b3.mjs default:fx8.mjs default:guided-w1-part2.mjs default:m3.mjs default:marks-tip1-live-dec23.mjs default:export-chapter-names-live-dec26.mjs default:one-drawer.mjs default:arrival-signin-walk.mjs default:export-cover-live-dec26.mjs default:hb1.mjs default:header-corner-dec3.mjs default:m4.mjs default:visual-2-narrow-ink.mjs default:b2-1.mjs
+UNFINISHED 0 

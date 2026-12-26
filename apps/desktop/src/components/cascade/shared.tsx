@@ -1,7 +1,8 @@
 import { getOrCreateNotesBoard } from '../../store/notes';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
-import { firstLine, plainLines } from '../../store/entryText';
+import { plainLines } from '../../store/entryText';
+import { headOf } from '../../reorg/pageHead';
 import { useSectionFold } from '../../store/sectionFold';
 import { getOrCreateSystemBoard } from '../../store/persistence';
 import { type PageFaceSubject } from '../PageFace';
@@ -102,8 +103,9 @@ export interface CascadeContext {
 
 export function itemTitle(entry: JournalEntry): string {
   const hasInk = (entry.strokes?.length ?? 0) > 0;
-  if (!entry.text.trim()) return hasInk ? 'A sketch' : 'Untitled';
-  return firstLine(entry.text).slice(0, 60);
+  const head = headOf(entry);
+  if (!head) return hasInk ? 'A sketch' : 'Untitled';
+  return head.slice(0, 60);
 }
 export function itemExcerpt(entry: JournalEntry): string | undefined {
   const lines = plainLines(entry.text);   // excerpts are plain text [CascadePanels §1]

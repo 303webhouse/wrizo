@@ -84,7 +84,9 @@ try {
   const printed = async (p) => S.publicationPrint(p, null);
   const d = await printed(book(pub));
   const boxes = [...Buffer.from(d.bytes).toString('latin1').matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map((b) => [Number(b[1]), Number(b[2])]);
-  ok('BK1 PDF 6 x 9: every page 432 x 648, and says so to the window', d.pages.length >= 6 && boxes.length === d.pages.length && boxes.every(([w, h]) => w === W && h === H) && d.pages.every((p) => p.box && p.box.w === W && p.box.h === H), { n: d.pages.length, boxes: boxes.slice(0, 3) });
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"): at her Page's 11 points five pages hold what six held:
+  //> ok('BK1 PDF 6 x 9: every page 432 x 648, and says so to the window', d.pages.length >= 6 && boxes.length === d.pages.length && boxes.every(([w, h]) => w === W && h === H) && d.pages.every((p) => p.box && p.box.w === W && p.box.h === H), { n: d.pages.length, boxes: boxes.slice(0, 3) });
+  ok('BK1 PDF 6 x 9: every page 432 x 648, and says so to the window', d.pages.length >= 5 && boxes.length === d.pages.length && boxes.every(([w, h]) => w === W && h === H) && d.pages.every((p) => p.box && p.box.w === W && p.box.h === H), { n: d.pages.length, boxes: boxes.slice(0, 3) });
 
   const isHead = (r) => r.text === 'RUNHEAD', isNum = (r) => /^\d+$/.test(r.text) && r.y > H - 60;   // (the number stands under the running head, both above the words)
   const body = (p) => p.runs.filter((r) => !isHead(r) && !isNum(r));
@@ -92,8 +94,13 @@ try {
   // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"):
   //> const rights = d.pages.map((p) => Math.max(...body(p).map((r) => r.x + S.measureText(courier, r.text, r.size ?? 12))));
   const rights = d.pages.map((p) => Math.max(...body(p).map((r) => r.x + S.measureText(tinos, r.text, r.size ?? 12))));
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"): at 11 points no line of this text comes within 15 points of the margin, so the measure is read from the word that did not fit:
+  //> ok('BK2 the inside edge is on the left of an odd page and the right of an even one (.625 in; .6 in outside)',
+  //>   lefts.every((x, i) => near(x, i % 2 ? OUT : IN, 0.2)) && rights.every((x, i) => x <= W - (i % 2 ? IN : OUT) + 0.2) && rights.some((x, i) => i % 2 === 0 && x > W - OUT - 15) && rights.some((x, i) => i % 2 === 1 && x > W - IN - 15), { lefts, rights });
+  const lines11 = d.pages.map((p) => body(p).filter((r) => (r.size ?? 12) === 11).sort((a, b) => b.y - a.y));
+  const turns = lines11.flatMap((ls) => ls.slice(1).map((r, k) => [ls[k], r]).filter(([, next]) => !next.text.startsWith('Day ')));   // (a line and the one it runs on into)
   ok('BK2 the inside edge is on the left of an odd page and the right of an even one (.625 in; .6 in outside)',
-    lefts.every((x, i) => near(x, i % 2 ? OUT : IN, 0.2)) && rights.every((x, i) => x <= W - (i % 2 ? IN : OUT) + 0.2) && rights.some((x, i) => i % 2 === 0 && x > W - OUT - 15) && rights.some((x, i) => i % 2 === 1 && x > W - IN - 15), { lefts, rights });
+    lefts.every((x, i) => near(x, i % 2 ? OUT : IN, 0.2)) && rights.every((x, i) => x <= W - (i % 2 ? IN : OUT) + 0.2) && turns.length > 6 && turns.every(([a, b]) => S.measureText(tinos, `${a.text.trimEnd()} ${b.text.split(' ')[0]}`, 11) > W - IN - OUT - 0.2), { lefts, rights, turns: turns.length });
 
   const ys = d.pages.flatMap((p) => body(p).map((r) => r.y));
   const nums = d.pages.map((p) => p.runs.filter(isNum));

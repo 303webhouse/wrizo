@@ -6,7 +6,7 @@ import { useTheme } from '../../store/theme';
 import { flushNow, generateId, getDrawer, getJournalEntry, getProject, subscribe } from '../../store/persistence';
 import { registerFlush } from '../../store/flushRegistry';
 import { liveBoxes } from '../../store/boxTombstones';
-import { characterOn, characterPath, fromCharacter, goingIn, screenOn } from '../character/door';
+import { characterOn, characterPath, fromCharacter, goingIn, screenOn, takeLeft } from '../character/door';
 import { houseLinkOf } from '../character/kindData';
 import { placeOf } from '../character/characterData';
 import { openSplit, splitPageNow } from '../split/splitStore';
@@ -15,6 +15,7 @@ import { routeForEntry } from '../../store/routeForEntry';
 import { withCardText } from '../../store/textMarks';
 import { promptToShow } from '../../store/guided';
 import { boardName, firstLine } from '../../store/entryText';
+import { ownName } from '../pageHead';
 import { sectionsOf } from '../../store/place';
 import { tagKey } from '../../store/cardTags';
 import { useFileUrl } from '../../store/useFileUrl';
@@ -299,13 +300,17 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     openRef.current = null;
     setOpen(null);
     // the keyboard goes back to the row the Card was opened from, and the row into sight: it was nowhere, and a person just made stood under the list's foot (NOMAD, Dec 26)
-    if (o) window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-      const row = table?.querySelector<HTMLElement>(`[data-world-card="${CSS.escape(o.card)}"]`);
-      if (!row || openRef.current) return;
-      row.scrollIntoView({ block: 'nearest' });
-      if (!document.activeElement || document.activeElement === document.body) row.focus({ preventScroll: true });
-    }));
+    if (o) standAt(o.card);
   };
+  const standAt = (card: string) => window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+    const row = table?.querySelector<HTMLElement>(`[data-world-card="${CSS.escape(card)}"]`);
+    if (!row || openRef.current) return;
+    (row.closest('.wz-world-row') ?? row).scrollIntoView({ block: 'nearest' });   // the whole row: the name's own button is shorter
+    if (!document.activeElement || document.activeElement === document.body) row.focus({ preventScroll: true });
+  }));
+  // back from a person's own screen: the list stands where they are
+  const listed = !inSplit && people.length > 0 && peopleBoard ? peopleBoard.id : null;
+  useEffect(() => { const card = listed ? takeLeft(listed) : null; if (card) standAt(card); }, [listed]);   // eslint-disable-line react-hooks/exhaustive-deps
   const press = (slot: Side, board: string, card: string) => { flushRef.current(); if (slot === 'people') setAged(card); setOpen({ slot, board, card }); };
   const addPerson = () => {
     flushRef.current();
@@ -508,7 +513,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
             where: boardName(getJournalEntry(open.board)?.text ?? '', ''),
             face: faceKind(openBoxes, openBox) ? <CardFace key={`face-${openBox.id}`} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }} boardId={open.board} /> : undefined,
             facts: <><CardFacts key={openBox.id} face={!!faceKind(openBoxes, openBox)} boardId={open.board} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }}
-              pages={() => sectionsOf(place, 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(e.text) }))}
+              pages={() => sectionsOf(place, 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(ownName(e) || e.text) }))}
               boards={() => boards.filter((b) => b.id !== open.board).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes) }))} />
               <WhereSaidOnCard key={`said-${openBox.id}`} boardId={open.board} cardId={openBox.id} world={drawerId} />
               <LeftOpenRow key={`open-${openBox.id}`} boxes={openBoxes} card={openBox} /></>,

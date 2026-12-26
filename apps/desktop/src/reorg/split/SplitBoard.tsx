@@ -31,6 +31,7 @@ import { landRecord } from '../../store/boardLand';
 import { sceneKind } from '../../store/sceneKind';
 import { planPlaces, signBox } from '../../store/placeSigns';
 import { boardName } from '../../store/entryText';
+import { ownName } from '../pageHead';
 
 const MapLooks = lazy(() => import('../../studio/map/looks/MapLooks'));   // a map's 2D, 3D and Look (MAPS)
 const MapLand = lazy(() => import('../../studio/map/MapLand'));   // loaded only where a Board keeps a land
@@ -86,6 +87,15 @@ function fillingView(w: HTMLElement, wide: number, all: Box[], strokes: readonly
   const left = Math.max(0, Math.min(wide, ...spans)), right = Math.min(wide, Math.max(0, ...spans)), hers = right > left;
   const z = clampScale(Math.max(whole, Math.min(h / sheet, hers ? s / (right - left) : h / sheet))), mid = hers ? (left + right) / 2 : wide / 2;
   return { s: z, x: wide * z > s ? clamp(s / 2 - mid * z, s - wide * z, 0) : (s - wide * z) / 2, y: Math.max(0, (h - sheet * z) / 2) };
+}
+
+// AND IN A LOW WINDOW EVERY PLACE STANDS IN SIGHT (NOMAD; Fable, Dec 26, 9:21 am: the World on an ordinary laptop). At its whole width two places of five stood under the Map's edge at 1366 x 625, and nothing said so.
+// The Map opens as much smaller as they need, her ink with them, never under half its width's size; it stands in the middle. Null where all of it is in sight.
+function wholeView(w: HTMLElement, wide: number, all: Box[], strokes: readonly { eraser?: boolean; points: readonly { y: number }[] }[]): { s: number; x: number; y: number } | null {
+  const s = w.clientWidth, h = w.clientHeight, whole = Math.min(1, s / wide), foot = Math.max(0, ...all.filter((b) => DRAWN.has(b.kind)).map((b) => (b.y + b.h) * wide), ...strokes.flatMap((st) => (st.eraser ? [] : st.points.map((p) => p.y * wide))));
+  if (h <= 0 || foot * whole <= h) return null;
+  const z = clampScale(Math.max(whole / 2, h / (foot + 12)));
+  return { s: z, x: (s - wide * z) / 2, y: 0 };
 }
 
 type Gesture =
@@ -276,7 +286,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       if (s > 0 && !openedRef.current) {
         openedRef.current = true;
         // the World's map opens showing its whole width: a Map is read at a glance, and a narrower cell would cut its right-hand places off (VISUAL-B's walk, Dec 24)
-        const full = fills ? fillingView(w, wide, storedLive(), getJournalEntry(id)?.strokes ?? []) : null;
+        const ink = getJournalEntry(id)?.strokes ?? [], full = fills ? fillingView(w, wide, storedLive(), ink) ?? wholeView(w, wide, storedLive(), ink) : null;
         if (full) setCam(full);
         else if (wide > s && mapOnly) setCam({ s: clampScale(s / wide), x: 0, y: 0 });
         else if (wide > s) {   // it does not all show: where her first Card, the left-hand one of the top row, is not in view from the Board's own corner, it opens on that Card
@@ -532,7 +542,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const label = (b: Box): string => {
     if (b.kind === 'page-pin') {
       const e = b.entryId ? getJournalEntryIncludingDeleted(b.entryId) : null;
-      return e ? (notecardExcerpt(e.text ?? '').title || t('boardThreadUntitled')) : t('boardThreadUntitled');
+      return e ? (ownName(e) || notecardExcerpt(e.text ?? '').title || t('boardThreadUntitled')) : t('boardThreadUntitled');
     }
     return notecardExcerpt(b.text ?? '').title || t('boardThreadUntitled');
   };
