@@ -228,7 +228,10 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search .reorg-search-hit:is(:hover, [aria-current='true']){ background:var(--nomad-tint-2); }
 /* THE LAST SMALL WORDS OF THE RAIL'S LISTS AND THE BOARD (NOMAD, Dec 26, the day at 2560): a list's counts, New Folder, a note's search, a storyboard's two arrows and its head, a chosen Card's dots stood at 10.9 to 12 on
    every screen. They are the menus' own small size now: 13, and 15 on hers */
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-reorg-row-meta, .wz-set-count, .wz-sections-newset, .wz-notes-tags-count, .wz-notes-new-count, .wz-notes-search input, .wz-notes-search-hint, .board-lane-title, .board-sb-card-ctl button, .board-card-more){ font-size:calc(13px + 2px * var(--wz-t, 0)); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-reorg-row-meta, .wz-set-name, .wz-set-count, .wz-sections-newset, .wz-notes-tags-count, .wz-notes-new-count, .wz-notes-search input, .wz-notes-search-hint, .board-lane-title, .board-sb-card-ctl button, .board-outline-ctl button, .board-outline .wz-back-plan-btn, .walk-door, .board-card-more){ font-size:calc(13px + 2px * var(--wz-t, 0)); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-outline-text{ font-size:calc(14px + 3px * var(--wz-t, 0)); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-outline-body{ font-size:calc(13px + 3px * var(--wz-t, 0)); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-lane-title{ letter-spacing:0; text-transform:none; }
 /* FIND AND REPLACE on the land (Fable, Dec 25): the found word in the color of what is chosen, never the browser's yellow; each field on one thin line */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search mark{ background:none; color:var(--nomad-act); font-weight:600; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search .reorg-search-field{ border-bottom:1px solid color-mix(in srgb, currentColor 45%, transparent); }
