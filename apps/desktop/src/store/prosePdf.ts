@@ -131,7 +131,7 @@ function spread(l: Line, room: number): Line {
   return spaces.size && left > 0 ? { ...l, pieces: l.pieces.map((p, i) => (spaces.has(i) ? { ...p, pad: left / spaces.size } : p)) } : l;
 }
 
-interface Set { /** the size its mark is drawn at, where the block has one of its own */ size?: number; lines: Line[]; heading: boolean; tight: boolean; ends?: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number; fonts?: readonly number[] }; left: number; room: number; table?: Table; face?: Face; /** her Map turned: a picture alone on its page */ sheet?: Face['image']; /** her drop cap, at the left edge, its baseline the third line's */ cap?: { text: string; size: number; fonts: readonly number[] } }
+interface Set { /** the size its mark is drawn at, where the block has one of its own */ size?: number; lines: Line[]; heading: boolean; tight: boolean; ends?: boolean; /** a further line of the same run of hers: no room opens above it */ cont?: true; align?: 'center' | 'right'; mark?: { text: string; x: number; fonts?: readonly number[] }; left: number; room: number; table?: Table; face?: Face; /** her Map turned: a picture alone on its page */ sheet?: Face['image']; /** her drop cap, at the left edge, its baseline the third line's */ cap?: { text: string; size: number; fonts: readonly number[] } }
 /** A person with their portrait: her words, set to the right of a picture `h` points tall (none: its place, empty). */
 interface Face { words: Line[]; h: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number } }
 /** How many lines a person takes: the taller of the words and the picture. */
@@ -225,7 +225,7 @@ function setBlock(b: Block, g: Geo, bold = true, notch?: { lines: number; width:
   const lines = b.lines.flatMap((theirs, i) => { const hers = slant ? theirs.map((s) => ({ ...s, italic: true })) : theirs; const segs = hers.some((s) => s.caps) ? hers.map((s) => (s.caps ? { ...s, text: s.text.toUpperCase() } : s)) : hers; const wrapped = wrap(segs, bold && !!b.heading && !b.light, hang ? -hang : i ? 0 : dent, hang, room - hang, sized ? wordsOf(b) : b.size, notch && { ...notch, lines: notch.lines - set_ }); set_ += wrapped.length; const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
   if (b.toc) return contentsRow(b, g, room);
   if (b.justify) lines.forEach((l, i) => { lines[i] = spread(l, room); });
-  const set: Set = { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num || b.close), ends: b.ends, align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
+  const set: Set = { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num || b.close), ends: b.ends, ...(b.mark === 'Line' ? { cont: true as const } : {}), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
   if (set.mark) set.mark.fonts = faceOf(b.lines[0]?.[0] ?? { text: '' }, false);
   if (sized) set.size = wordsOf(b);
   if (measured && b.num && set.mark) set.mark.x = left - 7.2 - measured(b.num.label, set.size ?? body, set.mark.fonts);   // (a face whose letters differ in width: Times under a guide)
@@ -348,7 +348,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     if (blocks[i].mark?.startsWith('Cover')) page().held = true;   // an empty one is a page all the same, as in Word and the count
     const one = (measured ? 13.8 : 12) * (k === 1 ? 1 : k);   // a single line, at her size
     const lead = blocks[i].lead, step = blocks[i].step ?? (blocks[i].single ? one : sized ? geo.pitch : Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25));
-    if (before && !(before.tight && !before.ends && s.tight && !blocks[i - 1].toc?.last) && y < geo.top) y -= blocks[i - 1]?.open ? GAP : how.gap;
+    if (before && !(before.tight && !before.ends && (s.tight || s.cont) && !blocks[i - 1].toc?.last) && y < geo.top) y -= blocks[i - 1]?.open ? GAP : how.gap;
     if (blocks[i].drop) y -= blocks[i].drop!;
     if (blocks[i].third && !page().runs.length && !page().images) y = Math.min(y, (geo.tall * 2) / 3);   // her name a third down the page it begins
     if (blocks[i].blank && y < geo.top) y -= one;
