@@ -37,6 +37,7 @@ import { DeskFrame, useDeskFrameViewport } from './DeskFrame';
 import { FluxPageRoom } from '../flux3/FluxPageRoom';
 import { FluxScriptFoot } from '../flux3/FluxScriptFoot';
 import { ScriptFoot } from './ScriptFoot';
+import { usePassage } from './script/usePassage';
 import { FLUX3 } from '../flux3/flag';
 import { ModeStrip } from './ModeStrip';
 import type { EditorMode } from './ForwardOnlyEditor';
@@ -501,6 +502,41 @@ export function ScriptEditor({ id }: { id: string }) {
   // since FX14; it is left alone and recorded rather than touched.)
   const column = useRef<number | null>(null);   // her column, kept through a run of Up and Down
   const placeIn = useRef<{ id: string; text: string; at: number } | null>(null);   // her place going into Free Write (switchMode); a hook, so above this return
+  // (above the return, as every hook here must be: a render that found no entry would run fewer of them and React would throw)
+  // A PASSAGE OF THE SCRIPT, and the arrows from line to line (Fable, Dec 25; components/script/usePassage.ts)
+  const linesNow = (): ScriptEl[] => {
+    const node = activeElRef.current, list = elementsRef.current, text = node ? openLineText(node) : null;
+    return text === null || !list[activeIndex] || list[activeIndex].text === text ? list : list.map((el, i) => (i === activeIndex ? { ...el, text } : el));
+  };
+  const choosing = usePassage({
+    on: !zoomed && !showPublish && !exporting && workshop === 'off', root: fluxPaperRef, lines: linesNow,
+    open: () => {
+      const node = activeElRef.current, s = window.getSelection();
+      if (!node || !s?.anchorNode || !s.focusNode || !node.contains(s.anchorNode) || !node.contains(s.focusNode)) return null;
+      const within = (n: Node, at: number) => { const r = document.createRange(); r.setStart(node, 0); r.setEnd(n, at); return r.toString().length; };
+      return { i: activeIndex, anchor: within(s.anchorNode, s.anchorOffset), focus: within(s.focusNode, s.focusOffset) };
+    },
+    act: (left, from) => {
+      noteKeyCaret(historyRef.current, from.id, from.offset);   // Undo brings her back to where she was choosing
+      noteFirstKeystroke();
+      lastTypedAtRef.current = Date.now();
+      liveCaret.current = null; quietMount.current = false;
+      elementsRef.current = left.lines;
+      setElements(left.lines);
+      moveActive(left.at, left.offset);
+    },
+    put: (i, offset) => { const list = linesNow(); liveCaret.current = null; quietMount.current = false; setElements(activeElRef.current ? commit(list, activeIndex) : list); moveActive(i, offset); },
+    leave: () => { const el = elementsRef.current[activeIndex]; if (el && activeElRef.current) noteKeyCaret(historyRef.current, el.id, getCaretOffset(activeElRef.current)); const list = commit(linesNow(), activeIndex); if (list !== elementsRef.current) { elementsRef.current = list; setElements(list); } },
+    rest: (at) => {
+      const list = elementsRef.current, i = list.findIndex((el) => el.id === at.id);
+      quietMount.current = true;
+      if (i < 0) return;
+      setActiveIndex(i); setCaretHint(at.offset);
+      liveCaret.current = { key: `${at.id}:${seedNonce}`, offset: at.offset };   // where her next letter goes, if it comes from nowhere else
+    },
+    after: (type) => enterAfter(type, form), numbered: (n) => TYPE_CYCLE[n - 1], undo: (back) => stepHistoryRef.current(back),
+  });
+  useEffect(() => { quietMount.current = false; }, [choosing.passage]);   // (a line drawn again because the keyboard went to a field took neither it nor the scroll)
   if (!initialEntry) return null;
 
   // SCRIPT #1 — take the stored lines after a replace or its Undo (the page has already saved its typing). The live line is rewritten in place, the way an
@@ -596,10 +632,12 @@ export function ScriptEditor({ id }: { id: string }) {
   };
   // A PRESS IS THE KEY (TUTOR-B; the Elements list, reorg/ScriptElements.tsx): what Ctrl and a number do, the caret noted first so one Undo takes it back. Free Write's caret is at the end of the line.
   pickElementRef.current = (nextType) => {
+    if (choosing.retype(nextType)) return;   // a passage: every line of it
     const node = activeElRef.current;
     if (activeEl) noteKeyCaret(historyRef.current, activeEl.id, zoomed ? openLineText(node).length : node ? getCaretOffset(node) : 0);
     retype(nextType);
   };
+
 
   const handleInput = (text: string) => {
     noteFirstKeystroke();
@@ -647,6 +685,7 @@ export function ScriptEditor({ id }: { id: string }) {
       if (e.key === 'Enter') { e.preventDefault(); acceptAutocomplete(); if (ac.kind === 'slugline' || ac.kind === 'location') return; }
       if (e.key === 'Escape') { e.preventDefault(); setAcDismissed(acSig); return; }
     }
+    if (choosing.key(e)) return;
     // A1 (accessibility audit): this surface takes Tab too (it cycles the element type), so it gets the page's exit - Esc moves
     // focus to the current mode tab, after the autocomplete above or any other open popup has closed first (store/escapeExit.ts).
     if (zoomed && e.key === 'Escape') return;   // in Free Write Esc is the way back to Draft, and she writes on there (as in pages/PageEditor.tsx)
@@ -765,6 +804,7 @@ export function ScriptEditor({ id }: { id: string }) {
         const hint: CaretHint = ends ? (first ? 'start' : 'end') : e.key === 'ArrowLeft' ? 'end' : e.key === 'ArrowRight' ? 'start' : letterInColumn(to, column.current!, up) ?? (up ? 'end' : 'start');
         setElements(prev => commit(prev.map((el, i) => (i === activeIndex ? { ...el, text } : el)), activeIndex));
         moveActive(to, hint);
+        if (ends && first) requestAnimationFrame(() => { if (scrollCapRef.current) scrollCapRef.current.scrollTop = 0; });   // from the very top: the sheet's head and margin too
         return;
       }
     }
@@ -808,8 +848,8 @@ export function ScriptEditor({ id }: { id: string }) {
     if (node && !showPublish) { node.focus({ preventScroll: true }); setCaretOffset(node, noted ?? openLineText(node).length); }
   };
 
-  const activateAt = (index: number, clientX: number, clientY: number, part?: Element) => {
-    if (index === activeIndex) return;
+  const activateAt = (index: number, clientX: number, clientY: number, part?: Element, again = false) => {
+    if (index === activeIndex && !again) return;
     const domText = activeElRef.current ? openLineText(activeElRef.current) : undefined;
     setElements(prev => commit(
       domText != null ? prev.map((el, i) => (i === activeIndex ? { ...el, text: domText } : el)) : prev,
@@ -850,13 +890,15 @@ export function ScriptEditor({ id }: { id: string }) {
   moveRef.current = moveActive;
   zoomedRef.current = zoomed;
   placeRef.current = () => {
-    const el = elements[activeIndex], sc = scrollCapRef.current;
+    const el = elements[activeIndex], sc = scrollCapRef.current, chosen = choosing.place();
     if (!el || !sc) return null;
+    if (chosen) return { line: chosen.id, offset: chosen.offset, scroll: sc.scrollTop };
     const noted = liveCaret.current?.key === `${el.id}:${seedNonce}` ? liveCaret.current.offset : null;
     const node = activeElRef.current, live = node && node.contains(window.getSelection()?.anchorNode ?? null) ? getCaretOffset(node) : null;   // (a press alone is not noted: only a key is)
     return { line: el.id, offset: live ?? noted ?? el.text.length, scroll: sc.scrollTop };
   };
   restRef.current = (place) => {
+    if (choosing.wake({ id: place.line, offset: place.offset })) return;   // she had several lines chosen when she opened Search: they are chosen again
     const at = elementsRef.current.findIndex((el) => el.id === place.line);
     const scroll = () => { if (scrollCapRef.current) scrollCapRef.current.scrollTop = place.scroll; };
     if (at >= 0) { quietMount.current = false; moveActive(at, place.offset); }
@@ -879,6 +921,9 @@ export function ScriptEditor({ id }: { id: string }) {
   const onSequenceClick = (e: React.MouseEvent<HTMLDivElement>) => {
     column.current = null;
     if (zoomed) return;   // Free Write goes forward: a press elsewhere on the page does not take the writing back
+    if (choosing.spent()) return;   // the end of a drag over several lines, or a Shift and press: the passage stands
+    const stood = choosing.live.current;   // a press lets a passage go
+    if (stood) choosing.drop();
     const target = (e.target as HTMLElement | null)?.closest?.('.script-el[data-doc-index]');
     if (!target) {
       // presses anywhere else are unchanged: only a press on bare paper LOWER than the last element's bottom edge is handled here - never one on
@@ -887,11 +932,12 @@ export function ScriptEditor({ id }: { id: string }) {
       const els = e.currentTarget.querySelectorAll('.script-el[data-doc-index]');
       const lastEl = els.length ? (els[els.length - 1] as HTMLElement) : null;
       if (lastEl && e.clientY > lastEl.getBoundingClientRect().bottom) activateLastAtEnd();
+      else if (stood) moveActive(Math.max(0, elements.findIndex((el) => el.id === stood.focus.id)), stood.focus.offset);
       return;
     }
     const index = Number(target.getAttribute('data-doc-index'));
     if (!Number.isInteger(index) || index < 0 || index >= elements.length) return;
-    activateAt(index, e.clientX, e.clientY, target);
+    activateAt(index, e.clientX, e.clientY, target, !!stood);
   };
 
   // copyScriptText is used by BOTH the legacy (<1100px) toolbar's own
@@ -1178,7 +1224,7 @@ export function ScriptEditor({ id }: { id: string }) {
             const i = docIndexById.get(p.entry.id);
             const el = i === undefined ? undefined : elements[i];
             if (!el || i === undefined) return null;
-            if (i === activeIndex) {
+            if (i === activeIndex && !choosing.passage) {
               // THE ONE LIVE BLOCK, AND ITS ONE STATED EXCEPTION. A
               // contenteditable cannot be cut in half, so an active element the
               // projection splits renders WHOLE on the page where it begins and

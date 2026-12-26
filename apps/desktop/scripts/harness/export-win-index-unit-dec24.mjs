@@ -57,7 +57,7 @@ try {
   W = run('../../src/store/wordIndex.ts', { './markRuns': runs, './proseDoc': M });
   const lexicon = { deskTerm: (k) => ({ idxPrintSee: 'See', idxPrintSeeAlso: 'See also' })[k] ?? k };
   IA = run('../../src/reorg/indexActs.ts', {
-    '../store/bookIndex': B, '../store/builtSources': { buildsItself: () => false }, '../store/cardKinds': { kindsOn: () => [] }, '../store/cardNames': { nameKey: (s) => s.toLowerCase(), namedCards: () => [] },
+    '../store/docName': { docCalled: (d) => d.title }, '../store/bookIndex': B, '../store/builtSources': { buildsItself: () => false }, '../store/cardKinds': { kindsOn: () => [] }, '../store/cardNames': { nameKey: (s) => s.toLowerCase(), namedCards: () => [] },
     '../store/boxTombstones': { liveBoxes: (x) => x ?? [] }, '../store/prosePdf': { markPages: () => new Map() }, '../store/worldRoomStore': { worldBoardsOf: () => [] }, '../store/deskLexicon': lexicon,
     '../store/wordCount': { wordCount: (s) => (s.match(/\S+/g) ?? []).length }, './publishing': { readPublication: () => null }, './parts': { partsOfDoc: () => order.map((id) => ({ id, name: pages.get(id).pageSettings.name, level: 0 })) },
     '../store/persistence': { generateId: () => 'x', getJournalEntries: () => [...pages.values()], getJournalEntry: (id) => pages.get(id), getProject: (id) => (id === 'doc' ? DOC : undefined), isAutoSet: () => false, saveProject: () => {} },

@@ -223,6 +223,9 @@
   :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-tool{ width:28px; height:28px; }
   :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-cf-facts > .wz-cf-row{ grid-template-columns:96px minmax(0,1fr); }
   :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-cf-row > dt{ letter-spacing:.04em; }
+  /* her Page keeps its own size beside her, so on a laptop this column is 418 px: thirteen come off the gaps, and the first line about her stands clear of the Cast (L121's pair, N8) */
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside textarea.wz-who-bio{ margin:4px 0 8px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-said-grouphead{ margin:6px 0 4px; }
 }
 
 /* ======== A HOUSE AND A PLACE (house-place-brief-dec24.md; the four drawings reports/NOMAD-house-place, "yes, as drawn, all four": Fable, Dec 24, 6:12 pm). The screen and its places are VISUAL-B's.

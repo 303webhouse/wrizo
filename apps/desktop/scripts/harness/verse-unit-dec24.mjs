@@ -4,6 +4,7 @@
 //   V3  Word: its own line numbering, every fifth, restarting with each poem; a heading takes none; a stanza keeps its lines together; with numbers off, none of it
 //   V4  the PDF: the numbers stand in the left margin, beside the fifth and tenth lines, and nothing of hers moves
 //   V6  every poem of a collection begins a page (Fable, Dec 25, 4:36 and 5:31 pm): the count, the Word file and the PDF each give it a page of its own, the first under the title; a story's Sections and a single poem's parts flow on
+//   V6f an empty Title Page keeps its page in the PDF, as in Word and the count
 //   V7  that Word file comes back in as the same Sections, with the same words
 //   V5  the page's walk and the count go red when their rule is taken out (the mutants)
 // Run: node scripts/harness/verse-unit-dec24.mjs   (from apps/desktop; needs no box turn)
@@ -80,6 +81,11 @@ try {
   const bareRun = (poem) => { const parts = ['Title Page', 'Poem 1', 'Poem 2'].map((name, i) => ({ id: `e${i}`, name, level: 0, text: '', setup, face: 'Courier Prime', points: 12, ...(poem ? { poem: true, ownPage: true } : {}) })); const f = P.framesOf('Eleven Lamps', parts, parts.map(() => '')); return P.paginate(f.map((x) => ({ units: P.framed({ lines: [''], units: [] }, x), H: x.H, newPage: x.newPage }))).total; };
   const blank = (poem) => V.prosePdf('Eleven Lamps', ['Title Page', 'Poem 1', 'Poem 2'].map((name, i) => ({ id: `e${i}`, name, level: 0, md: '', src: '', txt: '', html: '', ...(poem ? { poem: true, ownPage: true } : {}) })), null, fonts).pages.length;
   ok('V6c poems with a name and no words yet: the count has as many pages as the file, three; a story of the same is one', bareRun(true) === 3 && blank(true) === 3 && bareRun(false) === 1 && blank(false) === 1, JSON.stringify([bareRun(true), blank(true), bareRun(false), blank(false)]));
+  // a collection as New makes it, unnamed: its Title Page with no words is a page of its own (Fable, Dec 25, 11:02 pm: the count and Word said 9 pages, the PDF 8)
+  const opened = (first) => ['Title Page', 'Poem 1', 'Poem 2'].map((name, i) => ({ id: `t${i}`, name, level: 0, md: '', src: '', txt: '', html: '', ...(i ? { poem: true, ownPage: true } : { titlePage: true, bare: true, ownPage: true, endsPage: true, ...first }) }));
+  const openPdf = (first) => V.prosePdf(null, opened(first ?? {}), null, fonts).pages.length, openWord = breaksIn(xmlOf(V.proseDocx(null, opened({}), null)));
+  const openCount = (() => { const parts = opened({}).map((x) => ({ ...x, text: '', setup, face: 'Courier Prime', points: 12 })); const f = P.framesOf('', parts, parts.map(() => '')); return P.paginate(f.map((x) => ({ units: P.framed({ lines: [''], units: [] }, x), H: x.H, newPage: x.newPage }))).total; })();
+  ok('V6f an empty Title Page keeps its page in the PDF, as in Word and the count, with page numbers of its own or not', openCount === 3 && openPdf() === 3 && openWord === 2 && openPdf({ page: { pageNumbers: { on: true, placement: 'bottom-center' } } }) === 3, JSON.stringify([openCount, openPdf(), openWord, openPdf({ page: { pageNumbers: { on: true, placement: 'bottom-center' } } })]));
   const { parseXml } = await import('../mini-xml.mjs');
   const I = await load("export { readDocx } from './store/importFile/docx'; export { planImport } from './store/importFile/plan';");
   const back = I.planImport(await I.readDocx(docx(true), { parse: parseXml }), 'Eleven Lamps.docx');

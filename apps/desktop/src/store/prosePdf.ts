@@ -1,4 +1,4 @@
-import { noteMark, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg } from './proseDoc';
+import { noteMark, notesAt, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg } from './proseDoc';
 import { CHAR_PT, measureText, missingGlyphs, writePdf, type PdfFont, type PdfImage, type PdfRule, type PdfRun } from './pdfWriter';
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 import type { PdfFace } from './pdfFaces';
@@ -72,7 +72,8 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
     const up = s.sup || !!s.note;
     const like = s.note && !s.font ? prior ?? segs.find((q) => !q.note && !!q.text.trim()) : undefined;
     if (!s.note && s.text.trim()) prior = s;
-    const look = { size: up || s.sub ? SMALL : base, dy: up ? 4 : s.sub ? -2 : 0, fonts: faceOf(like ? { ...s, font: like.font, dress: like.dress } : s, bold), underline: !!s.underline, strike: !!s.strike, ...(s.note ? { note: s.note } : {}) };
+    const grow = base === body && body > 12 ? body / 12 : 1;   // her bigger size: the raised and lowered marks grow with the words
+    const look = { size: up || s.sub ? SMALL * grow : base, dy: up ? 4 * grow : s.sub ? -2 * grow : 0, fonts: faceOf(like ? { ...s, font: like.font, dress: like.dress } : s, bold), underline: !!s.underline, strike: !!s.strike, ...(s.note ? { note: s.note } : {}) };
     for (const bit of clean(s.note ? noteMark(s.note) : s.text).replace(/\t/g, '     ').split(/(\n| +)/)) {
       if (!bit) continue;
       const marked = [...bit.matchAll(MARK)].map((m) => m[0].codePointAt(0)! - 0xf0000);
@@ -187,7 +188,7 @@ const keepOf = (t: Table, g: Geo): number => {
 const PAGE_ROOM = 6;   // letters kept for the dots' last space and the number
 function contentsRow(b: Block, g: Geo, room: number): Set {
   const indent = b.toc!.level * 18;
-  const lines = b.lines.flatMap((segs) => wrap(segs, false, 0, 0, room - indent - PAGE_ROOM * CHAR_PT));
+  const lines = b.lines.flatMap((segs) => wrap(segs, false, 0, 0, room - indent - (PAGE_ROOM * CHAR_PT * body) / 12));
   const last = lines[lines.length - 1];
   if (last && b.toc!.page !== undefined) {
     const like = last.pieces[last.pieces.length - 1];
@@ -238,7 +239,7 @@ function geometry(s: PageSetup, face?: string): Geo {
   };
 }
 
-interface Page { pins?: number[]; runs: PdfRun[]; rules: PdfRule[]; g: number; images?: PdfImage[]; /** the note lines at its foot */ notes: Line[]; /** its first note line runs on from the page before */ runOn?: boolean }
+interface Page { pins?: number[]; /** her Title Page stands on it, words or none */ held?: true; runs: PdfRun[]; rules: PdfRule[]; g: number; images?: PdfImage[]; /** the note lines at its foot */ notes: Line[]; /** its first note line runs on from the page before */ runOn?: boolean }
 
 /** A printed line on a page, its left at `x` and its baseline at `y`: its runs, and the lines drawn under or through its words. */
 function draw(p: Page, line: Line, x0: number, y: number): void {
@@ -266,7 +267,7 @@ const lookOf = (segs?: Seg[]): { font?: string; dress?: true } => ({ ...(segs?.[
 const noteRoom = (n: number): number => (n > 0 ? NOTE_RULE + n * NOTE_LEAD : 0);
 
 // how blocks are set: the room between paragraphs, and whether a heading is bold (a manuscript has neither)
-const PLAIN: { gap: number; bold: boolean; noteIndent?: number; /** her face picked for the whole file: the head, the foot and the number are set in it */ face?: string; /** the file's own single line against its size (Times under a guide) */ tall?: number } = { gap: GAP, bold: true };
+const PLAIN: { gap: number; bold: boolean; noteIndent?: number; /** (Chicago: a blank line between footnotes) */ noteApart?: boolean; /** her face picked for the whole file: the head, the foot and the number are set in it */ face?: string; /** the file's own single line against its size (Times under a guide) */ tall?: number } = { gap: GAP, bold: true };
 
 /** The blocks set on pages. A blank 12 pt stands between paragraphs (none between the rows of one list), a heading never ends a page, and a Section whose setup differs from the one before starts a new page. */
 function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], starts?: Map<string, number>, how = PLAIN): Page[] {
@@ -279,7 +280,10 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
   // A FOOTNOTE TAKES THE FOOT OF THE PAGE THAT CITES IT. `placed`: the notes a page holds; `carry`: what is left of a note longer than its page, which goes on at the next foot
   const placed = new Set<number>();
   const carry: Line[] = [];
-  const noteLines = (id: number, geo: Geo): Line[] => wrap([{ text: String(id), sup: true, ...lookOf(footnotes[id - 1]) }, { text: ' ', ...lookOf(footnotes[id - 1]) }, ...(footnotes[id - 1] ?? [])], false, how.noteIndent ?? 0, 0, geo.right - geo.left, NOTE_SIZE);
+  const noteLines = (id: number, geo: Geo): Line[] => {
+    const lines = wrap([{ text: String(id), sup: true, ...lookOf(footnotes[id - 1]) }, { text: ' ', ...lookOf(footnotes[id - 1]) }, ...(footnotes[id - 1] ?? [])], false, how.noteIndent ?? 0, 0, geo.right - geo.left, NOTE_SIZE);
+    return how.noteApart ? [{ pieces: [], indent: 0 }, ...lines] : lines;   // (Chicago: a blank line between footnotes)
+  };
   /** The notes these lines cite that no page holds yet, set in this page's measure. */
   const bringing = (lines: readonly Line[], geo: Geo): Array<{ id: number; lines: Line[] }> => {
     const out: Array<{ id: number; lines: Line[] }> = [];
@@ -299,8 +303,9 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
   let before: Set | null = null;
   for (let i = 0; i < sets.length; i += 1) {
     const s = sets[i], at = blocks[i].sec ?? 0, k = pitchOf(blocks[i], how.tall ?? 1), geo = k === 1 ? geos[at] : { ...geos[at], pitch: geos[at].pitch * k };
-    if (at !== g) { g = at; if (page().runs.length || page().images) turn(); else { page().g = g; y = geo.top; } before = null; }
-    if (blocks[i].fresh && (page().runs.length || page().images)) { turn(); before = null; }
+    if (at !== g) { g = at; if (page().runs.length || page().images || page().held) turn(); else { page().g = g; y = geo.top; } before = null; }
+    if (blocks[i].fresh && (page().runs.length || page().images || page().held)) { turn(); before = null; }
+    if (blocks[i].mark?.startsWith('Cover')) page().held = true;   // an empty one is a page all the same, as in Word and the count
     const one = (measured ? 13.8 : 12) * (k === 1 ? 1 : k);   // a single line, at her size
     const lead = blocks[i].lead, step = blocks[i].step ?? (blocks[i].single ? one : Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25));
     if (before && !(before.tight && s.tight && !blocks[i - 1].toc?.last) && y < geo.top) y -= blocks[i - 1]?.open ? GAP : how.gap;
@@ -450,16 +455,19 @@ function layPages(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>, how = 
   const set = { ...how, ...(doc.face ? { face: doc.face } : {}) };
   try {
     // Word's single line in Times at 12 pt is 13.8, so its double is 27.6
-    return times ? lay({ ...doc, pages: doc.pages.map((s) => ({ ...s, lineSpacing: (s.lineSpacing * 13.8) / 12 })) }, { ...set, gap: 0, bold: true, noteIndent: 36, tall: 1.15 }) : lay(doc, set);
+    return times ? lay({ ...doc, pages: doc.pages.map((s) => ({ ...s, lineSpacing: (s.lineSpacing * 13.8) / 12 })) }, { ...set, gap: 0, bold: true, noteIndent: 36, noteApart: doc.paper === 'chicago', tall: 1.15 }) : lay(doc, set);
   } finally { measured = null; body = was; }
 }
 function lay(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>, how: typeof PLAIN): Page[] {
   const last = doc.pages.length > 1 ? { sec: doc.pages.length - 1 } : {};
-  const ends: Block[] = doc.endnotes.map((segs, i) => ({ ...last, ...(doc.paper ? { indent: true as const, close: true as const } : {}), lines: [[{ text: noteMark({ kind: 'endnote', id: i + 1 }), sup: true, ...lookOf(segs) }, { text: ' ', ...lookOf(segs) }, ...segs]] }));
-  const after = [...ends, ...doc.blocks.slice(doc.tail)];
+  const notes = notesAt(doc), sec = notes ? notes.head.sec : last.sec;
+  const ends: Block[] = doc.endnotes.map((segs, i) => ({ ...(sec !== undefined ? { sec } : {}), ...(doc.paper ? { indent: true as const, close: true as const } : {}), ...(doc.paper === 'chicago' ? { single: true as const, blank: true as const } : {}), lines: [[{ text: noteMark({ kind: 'endnote', id: i + 1, ...(doc.arabic ? { arabic: true as const } : {}) }), sup: true, ...lookOf(segs) }, { text: ' ', ...lookOf(segs) }, ...segs]] }));
+  // under a guide the notes have a page of their own, and what follows them begins the next (store/proseDoc.ts notesAt)
+  const at = notes ? notes.at : doc.tail;
+  const after = notes ? [notes.head, ...ends, ...doc.blocks.slice(at).map((b, i) => (i ? b : { ...b, fresh: true as const }))] : [...ends, ...doc.blocks.slice(at)];
   // a last Section that stands alone (her list of sources): the endnotes, or what she attached, begin a page
-  if (doc.ended && after.length) after[0] = { ...after[0]!, fresh: true };
-  const all = [...doc.blocks.slice(0, doc.tail), ...after];
+  if (!notes && doc.ended && after.length) after[0] = { ...after[0]!, fresh: true };
+  const all = [...doc.blocks.slice(0, at), ...after];
   // her Contents names the pages of this file: laid once to learn where each Section starts, then with the numbers in (their room was kept, so nothing moves)
   const starts = new Map<string, number>();
   const pages = paginate(all, doc.pages, doc.footnotes, starts, how);
@@ -501,7 +509,8 @@ export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: 
 
 /** The faces of hers a PDF of these Sections would draw in (her Page's, or picked in the window), and Times New Roman with any, for a letter hers lacks; none: an empty list, and nothing more is read. */
 export function pdfFaceNames(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): string[] {
-  const any = parts.some((p) => (p.face && !p.dress) || /\{\.font-/.test(p.src ?? p.md)) || !!attach?.items.some((a) => /\{\.font-/.test(a.src ?? a.md));
+  const marked = (s: string) => /\{\.font-/.test(s);
+  const any = parts.some((p) => (p.face && !p.dress) || marked(p.src ?? p.md) || !!p.notes?.some((n) => marked(n.md))) || !!attach?.items.some((a) => marked(a.src ?? a.md));
   const doc = any ? proseDocWithNotes(title, parts, ids, plan, attach) : null;
   if (!doc) return [];
   const names = new Set<string>(doc.face ? [doc.face] : []);

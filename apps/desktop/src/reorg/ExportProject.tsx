@@ -16,7 +16,7 @@ import { WAYS } from './ExportWindow';
 import type { PdfPage } from '../store/prosePdf';
 import { ExportDrawingNote } from './ExportDrawingNote';
 import { ExportFormat } from './ExportFormat';
-import { dresses, formatted, sheetAs, sheetHtml, sheetStyle, type DocFormat } from './docFormat';
+import { dresses, formatted, formattedRun, sheetAs, sheetHtml, sheetStyle, type DocFormat } from './docFormat';
 
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
@@ -96,7 +96,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
     if (none) return;
     const named = fileNameBase(typed, own, own), out = setFor(w)!;
     let done: boolean | { missing: string[] };
-    if (w === 'docx') done = await downloadWord(out, ids, null, null, named);
+    if (w === 'docx') done = await downloadWord(out, ids, null, null, named, null, (parts) => formattedRun(parts, format, read?.doc.book ?? 0));
     else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named); done = typeof r === 'string' ? r === 'ok' : r; }
     else if (w === 'epub') done = await downloadEpub(out, ids, null, null, named, typed || own);
     else done = await downloadPublication(out, w, ids, null, null, named);

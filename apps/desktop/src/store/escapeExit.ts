@@ -29,6 +29,9 @@ export function currentModeTab(doc: Document = document): HTMLElement | null {
  *  harness (escexit.mjs) MEASURES how long each popup really takes to go and fails if it is not inside this window. */
 export const POPUP_SETTLE_MS = 60;
 
+/** Tab (and the Shift held with it) on its way across the window, where it writes nothing: a list or a menu that shuts at a key typed elsewhere stays for this one, or no Tab ever reaches it (the walk with no mouse, Dec 25). In her words and in a field Tab is hers. */
+export const isWalking = (e: KeyboardEvent): boolean => (e.key === 'Tab' || e.key === 'Shift') && !(e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable]');
+
 /** Call from the editor's keydown. Returns true when it took the key. */
 export function escapeFromEditor(e: KeyboardEvent, editor: HTMLElement): boolean {
   if (e.key !== 'Escape' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false;
