@@ -294,8 +294,11 @@ ok('C1: Q3 is little / shape / everything', !!m && same(m.Q3, Q3), m ? JSON.stri
   const unbornOk = (t) => /landing: rawDeck && rawDeck\.trim\(\) \? landingFromToken\(q\.get\('land'\)\) : null/.test(t) && /if \(d\.deck && d\.landing\) q\.set\('land', landingToken\(d\.landing\)\)/.test(t);
   const popoutOk = (t) => /const helpBegin = \(choice: [^)]*\}, landing: HelpLanding\)/.test(t) && /unbornHref\(\{ kind: 'board', deck: choice\.deck, deckAnswers: encodeDeckAnswers\(choice\.answers\), landing,/.test(t);
   const wizardOk = (t) => /beginChoice = \(choice: [^)]*\}, landing: HelpLanding\)/.test(t) && /onLanding\?\.\(landing\)/.test(t) && /onBegin=\{\(choice, landing\) => beginChoice\(choice, landing\)\}/.test(t);
+  // SUCCESSOR (FIX, Dec 26: a Timeline with no landing lands on its line, one statement between the use and the landing). As it stood, verbatim:
+//> const editorOk = (t) => /landingRef = useRef<HelpLanding \| null>\(unborn\?\.descriptor\.landing \?\? null\)/.test(t) && /if \(landing\.view === 'open'\) setBoardMode\('open'\)/.test(t) && /if \(landing\.helpOpen && .*&& result\.firstCardId\) setWalkHelpId\(result\.firstCardId\)/.test(t)
+//> && /onLanding=\{\(l\) => \{ landingRef\.current = l; \}\}/.test(t) && /helpCardId=\{walkHelpId\}/.test(t) && /onHelpShown=\{\(\) => setWalkHelpId\(null\)\}/.test(t) && /landingRef\.current = null;\s*\n\s*if \(landing\)/.test(t);
   const editorOk = (t) => /landingRef = useRef<HelpLanding \| null>\(unborn\?\.descriptor\.landing \?\? null\)/.test(t) && /if \(landing\.view === 'open'\) setBoardMode\('open'\)/.test(t) && /if \(landing\.helpOpen && .*&& result\.firstCardId\) setWalkHelpId\(result\.firstCardId\)/.test(t)
-    && /onLanding=\{\(l\) => \{ landingRef\.current = l; \}\}/.test(t) && /helpCardId=\{walkHelpId\}/.test(t) && /onHelpShown=\{\(\) => setWalkHelpId\(null\)\}/.test(t) && /landingRef\.current = null;\s*\n\s*if \(landing\)/.test(t);
+    && /onLanding=\{\(l\) => \{ landingRef\.current = l; \}\}/.test(t) && /helpCardId=\{walkHelpId\}/.test(t) && /onHelpShown=\{\(\) => setWalkHelpId\(null\)\}/.test(t) && /landingRef\.current = null;\s*\n(\s*if \(!landing && presetBorn[^\n]*\n)?\s*if \(landing\)/.test(t);
   const walkOk = (t) => /openOnce=\{p\.helpCardId === card\.id\} onOpened=\{p\.onHelpShown\}/.test(t);
   const stepOk = (t) => /if \(!openOnce\) \{ shown\.current = false; return; \}\s*\n\s*if \(at == null \|\| shown\.current\) return;[^\n]*\n\s*shown\.current = true;\s*\n\s*setOpen\(true\);\s*\n\s*onOpened\?\.\(\);/.test(t)
     && /\}, \[open\]\);/.test(t) && !/\}, \[open, at\]\);/.test(t);   // the popover's position effect sets state: keyed on `at` (every keystroke in a growing card) it was a render loop (React #185)
@@ -308,7 +311,9 @@ ok('C1: Q3 is little / shape / everything', !!m && same(m.Q3, Q3), m ? JSON.stri
     ['the pop-out drops the landing from the address', popout, (t) => t.replace('encodeDeckAnswers(choice.answers), landing,', 'encodeDeckAnswers(choice.answers),'), popoutOk],
     ['the wizard never tells its host the landing', wizard, (t) => t.replace('onLanding?.(landing);', ''), wizardOk],
     ['"everything" no longer opens the board as Open', editor, (t) => t.replace("if (landing.view === 'open') setBoardMode('open');", "if (landing.view === 'open') { /* nothing */ }"), editorOk],
-    ['the landing is never consumed (it would apply to every later deal)', editor, (t) => t.replace(/landingRef\.current = null;(\s*\n\s*if \(landing\))/, '$1'), editorOk],
+    // SUCCESSOR (FIX, Dec 26, the same line). As it stood, verbatim:
+//> ['the landing is never consumed (it would apply to every later deal)', editor, (t) => t.replace(/landingRef\.current = null;(\s*\n\s*if \(landing\))/, '$1'), editorOk],
+    ['the landing is never consumed (it would apply to every later deal)', editor, (t) => t.replace(/landingRef\.current = null;(\s*\n(?:\s*if \(!landing && presetBorn[^\n]*\n)?\s*if \(landing\))/, '$1'), editorOk],
     ['readDescriptor ignores `land`', unborn, (t) => t.replace("landingFromToken(q.get('land'))", 'null'), unbornOk],
     ['the Walk never asks the "?" to open', walk, (t) => t.replace('openOnce={p.helpCardId === card.id}', 'openOnce={false}'), walkOk],
     ['StepHelp never opens on openOnce', stepHelp, (t) => t.replace('setOpen(true);\n    onOpened?.();', 'onOpened?.();'), stepOk],
