@@ -151,7 +151,9 @@ await withHarness(async (app) => {
   }
 //>   const want = { docx: [['out', 'page'], true, null], pdf: [['out', 'page', 'way'], true, /^Set in One Manuscript Face/], html: [['out', 'way'], false, /^No Page Settings\. A Web Page/], md: [['out', 'way'], false, /^No Page Settings\. Markdown/], txt: [['out', 'way'], false, /^No Page Settings\. Plain Text/] };
   // SUPERSEDED (Fable, Dec 25; Nick, 10:12 pm: the whole document formatted in the Export window): Word, the PDF and the Web Page (and the E-Book) have a fold more, "Whole Document", and the PDF's own line and its card are gone, for a PDF carries her font now
-  const want = { docx: [['out', 'whole', 'page'], true, null], pdf: [['out', 'whole', 'page'], true, null], html: [['out', 'whole', 'way'], false, /^No Page Settings\. A Web Page/], md: [['out', 'way'], false, /^No Page Settings\. Markdown/], txt: [['out', 'way'], false, /^No Page Settings\. Plain Text/] };
+  // SUPERSEDED (Fable, Dec 26, 4:03 am: a sentence reads as a sentence), the old line verbatim:
+  //   const want = { docx: [['out', 'whole', 'page'], true, null], pdf: [['out', 'whole', 'page'], true, null], html: [['out', 'whole', 'way'], false, /^No Page Settings\. A Web Page/], md: [['out', 'way'], false, /^No Page Settings\. Markdown/], txt: [['out', 'way'], false, /^No Page Settings\. Plain Text/] };
+  const want = { docx: [['out', 'whole', 'page'], true, null], pdf: [['out', 'whole', 'page'], true, null], html: [['out', 'whole', 'way'], false, /^No page settings\. A web page/], md: [['out', 'way'], false, /^No page settings\. Markdown/], txt: [['out', 'way'], false, /^No page settings\. Plain text/] };
   ok('TP5 Page Settings for Word and PDF only; a line for PDF, Web Page, Markdown and Plain Text; each previews its own file',
     Object.entries(want).every(([w, [folds, setup, note]]) => !!per[w] && J(per[w].folds) === J(folds) && per[w].setup === setup && per[w].sheet === w && (note ? note.test(per[w].note || '') : per[w].note === null)), per);
 
@@ -175,7 +177,9 @@ await withHarness(async (app) => {
   const b6 = await ev("!!document.querySelector('[data-export-section-panel]')");
   await escape();
   const e6 = { card: await ev("!!document.querySelector('[data-export-section-panel]')"), window: await isOpen() };
-  ok('TP6 the PDF says its font in a row, with no "?"; Escape closes a Section\'s settings and not the window', a6.font === 'Courier Prime' && !a6.ask && !a6.card && b6 && !e6.card && e6.window, { a6, b6, e6 });
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"):
+  //> ok('TP6 the PDF says its font in a row, with no "?"; Escape closes a Section\'s settings and not the window', a6.font === 'Courier Prime' && !a6.ask && !a6.card && b6 && !e6.card && e6.window, { a6, b6, e6 });
+  ok('TP6 the PDF says its font in a row, with no "?"; Escape closes a Section\'s settings and not the window', a6.font === 'Times New Roman' && !a6.ask && !a6.card && b6 && !e6.card && e6.window, { a6, b6, e6 });
 
   // ---- TP7, a fold ----
   await choose('docx');

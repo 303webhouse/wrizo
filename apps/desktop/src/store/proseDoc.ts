@@ -1,5 +1,6 @@
 import { listNumbers, readEscapes, readLead, readMarks, closeMark, breakMark, isBreakLine, type MarkRun, type NumberKind, type SceneAs } from './markRuns';
-import { chosenParts, coveredTitle, paperGuide, trimTail, type PaperGuide, type PubAsset, type PubAttach, type PubNote, type PubPart, type PubPlan } from '../reorg/publishingText';
+import { capOf, chosenParts, coveredTitle, paperGuide, trimTail, type PaperGuide, type PubAsset, type PubAttach, type PubNote, type PubPart, type PubPlan } from '../reorg/publishingText';
+export { shortForCap, smallFirst, splitCap } from '../reorg/publishingText';   // (the Word and PDF writers read her openings by the same rule)
 import { faceForSlug } from './fontRoster';
 import type { OutFigure } from './figureOut';
 import { layInk, type InkMark } from './inkMarks';
@@ -25,6 +26,8 @@ export interface PageSetup {
   lead?: string;
   /** her words stand at the foot of the page (a book's copyright page) */
   foot?: true;
+  /** a printed book's pair: the head of her left-hand pages and of her right-hand ones (reorg/docFormat.ts; never stored on a Page). The one header text is not used then. */
+  running?: { left: string; right: string };
   /** the file's paper where the Export window says another than US Letter (L123; never stored on a Page) */
   stock?: Stock;
   /** her margins were her own pick in this file's window (a printed book keeps hers then) */
@@ -53,8 +56,11 @@ export function pageSetupOf(p?: Partial<PageSetup> | null): PageSetup {
   const ls = typeof p?.lineSpacing === 'number' && Number.isFinite(p.lineSpacing) && p.lineSpacing >= 0.5 && p.lineSpacing <= 4 ? p.lineSpacing : PAGE_DEFAULT.lineSpacing;
   const num = !!p?.pageNumbers?.on;
   const place = PLACES.find((x) => x === p?.pageNumbers?.placement) ?? 'bottom-center';
-  const line = (x?: { on?: boolean; text?: string }) => (x?.on ? { on: true, text: String(x.text ?? '').replace(/\s+/g, ' ').trim() } : { on: false, text: '' });
-  return { margins, lineSpacing: ls, pageNumbers: { on: num, placement: num ? place : 'bottom-center' }, headers: line(p?.headers), footers: line(p?.footers), ...(p?.stock && STOCKS.includes(p.stock) ? { stock: p.stock } : {}), ...(p?.chosen ? { chosen: true as const } : {}), ...(p?.book ? { book: p.book } : {}) };
+  const one = (x?: string) => String(x ?? '').replace(/\s+/g, ' ').trim();
+  const line = (x?: { on?: boolean; text?: string }) => (x?.on ? { on: true, text: one(x.text) } : { on: false, text: '' });
+  // (a book's pair stands where the one line did: that line is left out, so Sections that differ only there stay one)
+  const pair = p?.running && p.headers?.on ? { headers: { on: true, text: '' }, running: { left: one(p.running.left), right: one(p.running.right) } } : {};
+  return { margins, lineSpacing: ls, pageNumbers: { on: num, placement: num ? place : 'bottom-center' }, headers: line(p?.headers), footers: line(p?.footers), ...pair, ...(p?.stock && STOCKS.includes(p.stock) ? { stock: p.stock } : {}), ...(p?.chosen ? { chosen: true as const } : {}), ...(p?.book ? { book: p.book } : {}) };
 }
 export const sameSetup = (a: PageSetup, b: PageSetup): boolean => JSON.stringify(a) === JSON.stringify(b);
 
@@ -78,7 +84,7 @@ export const xeNumber = (c: string): number => (c.codePointAt(0) ?? 0) - XE_BASE
 const CM_SPLIT = /([\u000E\u0010][\uE000-\uF8FF])/;
 
 /** A stretch of one look (`cm`: one end of a Comment, with no words of its own). `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
-export interface Seg { cm?: CommentEnd; text: string; /** not bold, under a style that would be (MLA's "Works Cited") */ light?: true; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; /** `font` is an in-world document's dress, not a face she chose (the PDF keeps its own) */ dress?: true; points?: number; /** drawn in capitals, her letters kept */ caps?: true; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number; /** an endnote printed 1, 2 (a paper guide, with no footnotes) */ arabic?: true }; /** her changes shown (Word only, store/trackedDoc.ts): added, or taken out */ change?: 'ins' | 'del' }
+export interface Seg { cm?: CommentEnd; text: string; /** her chapter opening's first words; and, in the PDF alone, a small letter of theirs drawn as a capital three quarters tall */ smallCaps?: true; small?: true; /** not bold, under a style that would be (MLA's "Works Cited") */ light?: true; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; /** `font` is an in-world document's dress, not a face she chose (the PDF keeps its own) */ dress?: true; points?: number; /** drawn in capitals, her letters kept */ caps?: true; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number; /** an endnote printed 1, 2 (a paper guide, with no footnotes) */ arabic?: true }; /** her changes shown (Word only, store/trackedDoc.ts): added, or taken out */ change?: 'ins' | 'del' }
 type NoteKind = 'footnote' | 'endnote';
 /** One end of one of her Comments: a stretch with no words of its own. */
 export interface CommentEnd { k: number; end: boolean }
@@ -155,6 +161,10 @@ export interface Block {
   place?: 'title' | 'chapter' | 'gap';
   /** her name stands a third down the page it begins (picked in the Export window); Word's room above it, in twips, is worked out from her paper (store/proseDocx.ts) */
   third?: true;
+  /** her chapter opening, on the first paragraph after a name that begins a page: its letter three lines deep, or its first words in small capitals */
+  opening?: 'drop' | 'small';
+  /** ... asked for here, until the name above it is known to begin a page */
+  openable?: 'drop' | 'small';
   before?: number;
   single?: true;
   /** the widest its lines may run, in points (the PDF), and Word's own spacing and right tab, as the manuscript's writer set them */
@@ -460,6 +470,9 @@ function restyle(blocks: readonly Block[], notes: readonly Seg[][], face: string
 /** A list of sources she typed: an entry to a paragraph, her italics and bold read (a book's title), and nothing taken for a list or a heading (an entry may begin with a year) */
 const listed = (text: string, face: Face, labels: ReadonlyMap<string, Cite>): Block[] => text.replace(/\r/g, '').split(/\n{2,}/).filter((p) => p.trim()).map((p) => ({ lines: p.replace(/\s+$/, '').split('\n').map((l) => inline(l, face, labels)) }));
 
+/** A block that prints no word and no picture: an empty line of hers. */
+const unprinted = (b: Block): boolean => !b.figure && !b.scene && !b.toc && b.lines.every((l) => l.every((s) => !s.note && !s.text.trim()));
+
 function walk(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, real: boolean, starts?: ReadonlyMap<string, number>): DocWithNotes | null {
   const chosen = chosenParts(parts, ids) as DocxPart[];
   if (chosen.length === 0) return null;
@@ -549,6 +562,13 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     if (p.firstLine && !paper) flushFirst(words, !!name);   // (a paper's guide sets every paragraph in)
     // her break as room alone: no more than its line among close paragraphs, and in Word kept on one page with what is above and below it
     words.forEach((w, i) => { if (w.scene !== 'space') return; if (p.firstLine) w.close = true; w.keepNext = true; if (i) words[i - 1]!.keepNext = true; });
+    // her chapter opening: the first thing printed after this Section's name, where that is a plain paragraph of hers (never a quote, a list, a set-apart or centred line, or a figure)
+    if (p.opening) {
+      const at = words.find((w) => !unprinted(w));
+      const said = at && !(at.heading || at.quote || at.bullet || at.num || at.list || at.toc || at.scene || at.figure || at.hang || at.lead || at.rule || at.align || at.depth || at.block || at.single || at.tabStop || at.cols || at.spacing || at.place)
+        ? at.lines[0]?.map((s) => (s.note ? '' : s.text)).join('').replace(/^\s+/, '') : undefined;
+      if (at && said && (p.opening === 'small' || capOf(said))) at.openable = p.opening;
+    }
     if (words.length === 0 && !name && foot.length === 0) continue;
     if (p.story === 'newspaper') dressNewspaper(words);
     const group = open(p);
@@ -620,6 +640,17 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       for (const s of b.lines.flat()) if (!s.note && !s.cm) { if (points) s.points = points; if (heads.nameCaps) s.caps = true; }
     }
     if (heads.nameThird && ((named && b.fresh) || (i === 0 && (named || b.mark === 'Title')))) b.third = true;
+  });
+  // HER CHAPTER OPENINGS: where a name above begins a page (the file's first name among them, under its title or alone), or the title does and there is no name under it
+  body.forEach((b, i) => {
+    const as = b.openable;
+    if (!as) return;
+    delete b.openable;
+    // up through the names that stand directly over it (in a Project, a Page's name and then its first Section's): a page begins with any one of them
+    let k = i - 1, named = false, begins = false;
+    for (; k >= 0 && (unprinted(body[k]!) || body[k]!.mark?.startsWith('Name')); k -= 1) { named ||= !!body[k]!.mark?.startsWith('Name'); begins ||= !!body[k]!.fresh; }
+    const top = k < 0 || (k === 0 && body[0]!.mark === 'Title');
+    if (named ? begins || top : k === 0 && body[0]!.mark === 'Title') b.opening = as;
   });
   // the title and the Plan go with the first Section's setup, the notes and the attachments with the last's; one setup throughout carries no mark at all
   const last = pages.length - 1;

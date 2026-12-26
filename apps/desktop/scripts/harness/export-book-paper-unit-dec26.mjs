@@ -63,7 +63,9 @@ try {
   const m = { exports: {} };
   new Function('require', 'module', 'exports', res.outputFiles[0].text)(require, m, m.exports);
   const S = m.exports;
-  const courier = await Promise.all(['latin-400-normal', 'latin-ext-400-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource/courier-prime/files', `courier-prime-${s}.woff`))))));
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"), the lines as they stood (Courier's widths):
+  //> const courier = await Promise.all(['latin-400-normal', 'latin-ext-400-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource/courier-prime/files', `courier-prime-${s}.woff`))))));
+  const tinos = await Promise.all(['latin-400-normal', 'latin-ext-400-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource/tinos/files', `tinos-${s}.woff`))), 'Tinos')));
 
   // ---- two Sections with a running head and a number at the head's corner
   const P = 'The record shows that the work gave a household, a fuel allowance, and a standing in the town that wages alone did not, which mattered more in a small harbour than in a city.';
@@ -87,13 +89,17 @@ try {
   const isHead = (r) => r.text === 'RUNHEAD', isNum = (r) => /^\d+$/.test(r.text) && r.y > H - 60;   // (the number stands under the running head, both above the words)
   const body = (p) => p.runs.filter((r) => !isHead(r) && !isNum(r));
   const lefts = d.pages.map((p) => Math.min(...body(p).map((r) => r.x)));
-  const rights = d.pages.map((p) => Math.max(...body(p).map((r) => r.x + S.measureText(courier, r.text, r.size ?? 12))));
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"):
+  //> const rights = d.pages.map((p) => Math.max(...body(p).map((r) => r.x + S.measureText(courier, r.text, r.size ?? 12))));
+  const rights = d.pages.map((p) => Math.max(...body(p).map((r) => r.x + S.measureText(tinos, r.text, r.size ?? 12))));
   ok('BK2 the inside edge is on the left of an odd page and the right of an even one (.625 in; .6 in outside)',
     lefts.every((x, i) => near(x, i % 2 ? OUT : IN, 0.2)) && rights.every((x, i) => x <= W - (i % 2 ? IN : OUT) + 0.2) && rights.some((x, i) => i % 2 === 0 && x > W - OUT - 15) && rights.some((x, i) => i % 2 === 1 && x > W - IN - 15), { lefts, rights });
 
   const ys = d.pages.flatMap((p) => body(p).map((r) => r.y));
   const nums = d.pages.map((p) => p.runs.filter(isNum));
-  ok('BK3 her words between the head and the foot\'s .75 in; the number at the outside corner on both sides', ys.every((y) => y >= EDGE - 0.1 && y <= H - EDGE - 8) && nums.every((n, i) => n.length === 1 && n[0].text === String(i + 1) && (i % 2 ? near(n[0].x, OUT, 0.2) : near(n[0].x + S.measureText(courier, n[0].text, n[0].size ?? 12), W - OUT, 0.2))), { ys: [Math.min(...ys), Math.max(...ys)], nums: nums.map((n) => n.map((r) => [r.text, r.x])) });
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"):
+  //> ok('BK3 her words between the head and the foot\'s .75 in; the number at the outside corner on both sides', ys.every((y) => y >= EDGE - 0.1 && y <= H - EDGE - 8) && nums.every((n, i) => n.length === 1 && n[0].text === String(i + 1) && (i % 2 ? near(n[0].x, OUT, 0.2) : near(n[0].x + S.measureText(courier, n[0].text, n[0].size ?? 12), W - OUT, 0.2))), { ys: [Math.min(...ys), Math.max(...ys)], nums: nums.map((n) => n.map((r) => [r.text, r.x])) });
+  ok('BK3 her words between the head and the foot\'s .75 in; the number at the outside corner on both sides', ys.every((y) => y >= EDGE - 0.1 && y <= H - EDGE - 8) && nums.every((n, i) => n.length === 1 && n[0].text === String(i + 1) && (i % 2 ? near(n[0].x, OUT, 0.2) : near(n[0].x + S.measureText(tinos, n[0].text, n[0].size ?? 12), W - OUT, 0.2))), { ys: [Math.min(...ys), Math.max(...ys)], nums: nums.map((n) => n.map((r) => [r.text, r.x])) });
 
   const keepers = d.pages.findIndex((p) => p.runs.some((r) => r.text.trim() === 'Keepers'));
   const headless = d.pages.map((p, i) => (p.runs.some(isHead) ? -1 : i)).filter((i) => i >= 0);

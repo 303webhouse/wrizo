@@ -1,6 +1,7 @@
 // HOW THE WHOLE DOCUMENT IS SET IN ITS FILE (Nick, Dec 25, 10:12 pm: "the User should always have the ability in the Export window to format the entire merged document however they want"). What she picks in the Export window
 // (ExportFormat.tsx) is laid over every part alike just before the writers read it: her Pages are never touched, nothing is kept, and a key she has not picked leaves the file as it was, to the letter. What she picks wins over a style guide.
 import { getJournalEntry } from '../store/persistence';
+import { unnamedDoc } from '../store/docName';
 import { isBreakLine, type SceneAs } from '../store/markRuns';
 import type { DocPart } from '../store/pageMeasure';
 import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, headingPoints, paperOf, paperTwips } from '../store/pageGeometry';
@@ -8,6 +9,7 @@ import { pdfCanSet } from '../store/pdfFaces';
 import { bookMargins, hersOf, isBook, pageSetupOf, type PageSetup } from '../store/proseDoc';
 import type { PubDoc, PubViewPart } from './publishing';
 import { paperGuide } from './publishingText';
+import { specialOf } from './docKinds';
 
 export interface DocFormat {
   face?: string; points?: number;
@@ -19,23 +21,38 @@ export interface DocFormat {
   nameSize?: number;
   caps?: boolean;
   third?: boolean;
+  /** how the first paragraph after a name that begins a page opens: its first letter three lines deep, or its first words in small capitals; absent: as it is */
+  opening?: 'drop' | 'small';
   /** each Section on a page of its own, or none; absent: as the document is (a book's chapters each begin one) */
   fresh?: boolean;
   /** her breaks between scenes as three stars, a #, or one line's room; absent: as she typed them. Centred every way (store/markRuns.ts) */
   breaks?: SceneAs;
   /** margins, line spacing, page numbers, header and footer, for this file alone (This Project has no Page Settings of its own) */
   setup?: Partial<PageSetup>;
+  /** a printed book's running heads where she typed over what stands there ('' : none on that side); absent: her Author on the left pages, the document's name on the right */
+  heads?: { left?: string; right?: string };
+  /** a screenplay's, not the prose's: its scene headings numbered in its files, at the left or at both sides (store/sceneNumbers.ts); absent: not */
+  sceneNumbers?: 'left' | 'both';
 }
 /** The ways out that wear what she picks; Markdown and plain text have no look to set. */
 export type Way = 'docx' | 'pdf' | 'html' | 'epub' | 'md' | 'txt';
 export const dresses = (way: Way): boolean => way !== 'md' && way !== 'txt';
-export const isFormatted = (f: DocFormat | null | undefined): f is DocFormat => !!f && Object.keys(f).length > 0;
+export const isFormatted = (f: DocFormat | null | undefined): f is DocFormat => !!f && Object.keys(f).some((k) => k !== 'sceneNumbers');   // (a screenplay's choice is no setting of the prose's)
 /** One pick; `undefined` takes a key off, so what is put back is the file as it was. */
 export function withFormat(f: DocFormat, patch: Partial<DocFormat>): DocFormat {
   const next: DocFormat = { ...f, ...patch };
   (Object.keys(next) as (keyof DocFormat)[]).forEach((k) => { if (next[k] === undefined) delete next[k]; });
   return next;
 }
+
+// A PRINTED BOOK'S RUNNING HEADS (Fable, Dec 26): her Author on the left-hand pages and the document's name on the right, till she types over them. A loose Page with no name of its own has none to give.
+export function headName(d: Pick<PubDoc, 'title' | 'docId' | 'parts'>): string {
+  const name = (d.title ?? (d.docId ? '' : d.parts[0]?.name ?? '')).trim();
+  return unnamedDoc(name) ? '' : name;
+}
+export const headsOf = (f: DocFormat, author: string, name: string): { left: string; right: string } => ({ left: f.heads?.left ?? author, right: f.heads?.right ?? name });
+/** Her picks as the writers take them: a book size has the pair laid into its setup (never a Page's); any other paper is as it was. */
+export const withHeads = (f: DocFormat, author: string, name: string): DocFormat => (isBook(f.setup?.stock) ? { ...f, setup: { ...f.setup, running: headsOf(f, author, name) } } : f);
 
 // what keeps a form of its own: a script's lines, an in-world document's dress; and, for paragraphs and their edges, a verse's lines and the pages set apart (her Title Page, her heading block, her abstract, her lists)
 const isScript = (id: string): boolean => getJournalEntry(id)?.pageType === 'script';
@@ -45,6 +62,8 @@ export const hasScenes = (doc: PubDoc, ids: readonly string[] | null): boolean =
 /** Has what goes out a Section's name printed over it? (The window's rows for the names stand only then.) */
 export const hasNames = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && (!p.bare || p.unsaid) && !p.titlePage && !!p.name.trim());
 const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang);
+/** A Section whose first paragraph may open as a chapter's: her running words. No script, in-world document, verse, list or special Section does. */
+const opensAsProse = (p: PubViewPart): boolean => !(p.story || p.dress || p.plain || p.contents || p.index || isScript(p.id) || verseOrSet(p as { poem?: boolean }) || specialOf({ id: p.id, name: p.name, template: null }));
 
 /** The document as she has set it, for every writer: the same parts with her picks laid over each (absent keys: the part as it is). */
 export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc {
@@ -65,6 +84,7 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
     if (f.nameSize) out.nameSize = f.nameSize;
     if (f.caps) out.nameCaps = true;
     if (f.third) out.nameThird = true;
+    if (f.opening && !out.bare && opensAsProse(p)) out.opening = f.opening;   // (no name printed over it, none opens unseen: with none picked, the row is gone too)
     // in a Project it is each Page that begins on fresh paper or runs on; a book among them keeps its chapters' own
     if (f.fresh !== undefined && !p.endsPage && (!project || p.opens)) { delete out.ownPage; if (f.fresh && (project || p.level <= depth)) out.ownPage = true; }
     return out;
@@ -105,12 +125,12 @@ export function sheetStyle(p: { page?: Partial<PageSetup>; size?: number }, page
 }
 
 const one = <T,>(all: readonly T[]): T | null => (all.length && all.every((x) => x === all[0]) ? all[0]! : null);
-/** What her document wears before she picks anything, for the window's rows: null where her Sections differ. A PDF has a face of its own where neither she nor her guide has one, is set at 12 whatever a Page's size, leaves an
+/** What her document wears before she picks anything, for the window's rows: null where her Sections differ. A PDF's plain face is Word's (Fable, Dec 26), is set at 12 whatever a Page's size, leaves an
  *  in-world document's dress on the Page, and cannot hold a face from her own computer: `lacks` is the first of those. A web page is in Georgia; an e-book is as its reader's device has it: null. */
 export function formatNow(doc: PubDoc, ids: readonly string[] | null, way: Way): { face: string | null; points: number | null; lacks?: string; fresh: boolean; indent: boolean; setup: PageSetup; name: number | null; /** where her Section names stand till she picks: none, where every one is a preset's working name */ names: 'left' | 'none' } {
   const pdf = way === 'pdf';
   const going = doc.parts.filter((p) => !ids || ids.includes(p.id)), prose = going.filter((p) => !p.story && !isScript(p.id)), said = prose.filter((p) => p.words > 0), hers = said.length ? said : prose;
-  const plain = pdf && !paperGuide(going) ? 'Courier Prime' : WORD_FACE, faceOf = (p: PubViewPart): string => (pdf && p.dress ? plain : p.face ?? plain), lacks = pdf ? hers.map(faceOf).find((n) => !pdfCanSet(n)) : undefined;
+  const faceOf = (p: PubViewPart): string => (pdf && p.dress ? WORD_FACE : p.face ?? WORD_FACE), lacks = pdf ? hers.map(faceOf).find((n) => !pdfCanSet(n)) : undefined;
   const called = going.filter((p) => (!p.bare || p.unsaid) && !p.titlePage && p.name.trim()), names = called.length && called.every((p) => p.unsaid) ? 'none' as const : 'left' as const;
   if (way === 'html' || way === 'epub') return { face: way === 'html' ? 'Georgia' : null, points: null, fresh: false, indent: false, setup: pageSetupOf((hers[0] ?? going[0])?.page), name: null, names };
   // her Section names as the file has them until she picks: the first one's own heading size (12 points under a paper guide)

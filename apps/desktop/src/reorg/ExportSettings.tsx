@@ -11,9 +11,10 @@ import { ManuscriptIcon, type ProseKind } from './exportArt';
 import type { SubmissionFace } from '../store/submissionFacts';
 import { ExportSectionList } from './ExportSectionList';
 import { ExportFold } from './exportShell';
-import { ExportFormat } from './ExportFormat';
+import { BookHeads, ExportFormat } from './ExportFormat';
 import { authorOf, type BookPicks } from './bookCover';
-import { dresses, type DocFormat } from './docFormat';
+import { dresses, headName, headsOf, withFormat, type DocFormat } from './docFormat';
+import { isBook } from '../store/proseDoc';
 import { hasMadeDoc, setDocSetting } from './docSettings';
 import { departedKeys, pageSettingsOf } from './pageSetupScope';
 import { setIncludePlan, togglePick } from './publishPick';
@@ -58,7 +59,7 @@ interface Props {
   sub: SubmissionUi;
   /** the whole document as she has set it for this file (reorg/docFormat.ts); this window's alone */
   read: PubDoc; format: DocFormat; onFormat: (next: DocFormat) => void;
-  /** her book's cover and author (reorg/bookCover.ts), this window's alone */
+  /** her book's cover and author (reorg/bookCover.ts), held by the window and kept with the document */
   book: BookPicks;
 }
 
@@ -79,6 +80,11 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
     <button type="button" className="wz-export-backline" data-export-panel-back="" onClick={() => setPanel(null)}>‹ {t('exportBack')}</button>
   );
 
+  // a printed book (the paper she picked in this window): its two running heads stand where the Header's one field does (reorg/docFormat.ts)
+  const printed = isBook(format.setup?.stock);
+  const heads = { ...headsOf(format, book.said ?? authorOf(doc.parts.filter((p) => !off.has(p.id)), book.submitted), headName(doc)),
+    set: (side: 'left' | 'right', v: string) => onFormat(withFormat(format, { heads: { ...format.heads, [side]: v } })) };
+
   if (panel?.kind === 'section') {
     const section = getJournalEntry(panel.id);
     return (
@@ -86,7 +92,7 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
         {back}
         <b className="wz-export-section-name">{headingOf(panel.id)}</b>
         <h3>{t('reorgDocSectionSetup')}</h3>
-        <div className="wz-export-setup">{section && <PageSetupZone key={panel.id} entry={section} switches scope="section" onWrote={onWrote} />}</div>
+        <div className="wz-export-setup">{section && <PageSetupZone key={panel.id} entry={section} switches scope="section" onWrote={onWrote} {...(printed ? { headFields: null } : {})} />}</div>
       </div>
     );
   }
@@ -195,7 +201,7 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
           {!closed.has('page') && (
             <>
               <div className="wz-export-setup" data-export-setup="">
-                <PageSetupZone entry={entry} switches scope="page" onWrote={onWrote} applyAll={applyAll} onApplyAll={setApplyAll} noteUp />
+                <PageSetupZone entry={entry} switches scope="page" onWrote={onWrote} applyAll={applyAll} onApplyAll={setApplyAll} noteUp {...(printed ? { headFields: <BookHeads {...heads} /> } : {})} />
               </div>
               {doc.parts.filter((p) => own.has(p.id)).map((p) => (
                 <div key={p.id} className="wz-export-row wz-export-ownline" data-export-ownline={p.id}>

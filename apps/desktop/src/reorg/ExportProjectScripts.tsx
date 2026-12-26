@@ -10,7 +10,7 @@ import { uniqueNames, zipStore } from '../store/zipStore';
 import { safeFilenameBase } from '../store/pageExport';
 import { triggerDownload } from '../store/download';
 import type { ProjectScript } from './publishProject';
-import { fileNameBase } from './exportMemory';
+import { fileNameBase, keptOf } from './exportMemory';
 import { ExportMakes } from './ExportMakes';
 import { PrintWith } from './printPages';
 import { DownIcon, type ProseKind, type ScriptKind } from './exportArt';
@@ -30,14 +30,17 @@ const fill = (s: string, vals: Record<string, string | number>): string => s.rep
 /** A screenplay's file in the .zip wears its Doc's name, as her list says it, with the writer's own extension. */
 const entryName = (s: ProjectScript, writers: string, untitled: string): string => `${safeFilenameBase(s.name, untitled)}${writers.slice(writers.lastIndexOf('.'))}`;
 
+// its scene numbers as she chose them in its own window (kept with its document)
+const sidesOf = (id: string) => keptOf(id).picks.sceneNumbers;
+
 /** One screenplay's file in the chosen way, or the letters that stop its PDF. */
 type Made = { name: string; data: Uint8Array; titleUnread: boolean } | { missing: string[] };
 const make = async (s: ProjectScript, way: Way): Promise<Made> => {
   if (way === 'pdf-script') {
-    const r = await scriptPdf(s.id, s.made ? 'script' : 'page');
+    const r = await scriptPdf(s.id, s.made ? 'script' : 'page', undefined, sidesOf(s.id));
     return 'missing' in r ? { missing: r.missing } : { name: r.filename, data: r.bytes, titleUnread: r.titleUnread };
   }
-  const f = scriptFile(s.id, way);
+  const f = scriptFile(s.id, way, sidesOf(s.id));
   return { name: f.filename, data: new TextEncoder().encode(f.content), titleUnread: f.titleUnread };
 };
 
@@ -72,11 +75,11 @@ export default function ExportProjectScripts({ title, list, keysRef, winRef, sco
     if (!first) return undefined;
     flushNow();
     if (way === 'pdf-script') {
-      void scriptPdf(first.id, first.made ? 'script' : 'page').then((r) => {
+      void scriptPdf(first.id, first.made ? 'script' : 'page', undefined, sidesOf(first.id)).then((r) => {
         if (live) setShown('missing' in r ? { way, name: '', missing: r.missing } : { way, name: entryName(first, r.filename, t('reorgUntitled')), pages: r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] })) });
       }, () => { if (live) setShown(null); });
     } else {
-      try { const f = scriptFile(first.id, way); setShown({ way, name: entryName(first, f.filename, t('reorgUntitled')), content: f.content }); } catch { setShown(null); }
+      try { const f = scriptFile(first.id, way, sidesOf(first.id)); setShown({ way, name: entryName(first, f.filename, t('reorgUntitled')), content: f.content }); } catch { setShown(null); }
     }
     return () => { live = false; };
   }, [way, first?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -114,7 +117,7 @@ export default function ExportProjectScripts({ title, list, keysRef, winRef, sco
     const pages: PdfPage[] = [];
     try {
       for (const s of going) {
-        const r = await scriptPdf(s.id, s.made ? 'script' : 'page');
+        const r = await scriptPdf(s.id, s.made ? 'script' : 'page', undefined, sidesOf(s.id));
         if ('missing' in r) { setSaid(lettersSaid(r.missing)); return null; }
         pages.push(...r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] })));
       }

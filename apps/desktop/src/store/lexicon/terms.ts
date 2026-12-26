@@ -1319,7 +1319,7 @@ export type DeskTermId =
   | 'exportKeysN' | 'exportScreenplay' | 'exportScreenplayPage' | 'exportScreenplayPages' | 'exportPdfPage'
   | 'exportPdfPageFor' | 'exportPdfScript' | 'exportPdfScriptFor' | 'exportFountain' | 'exportFountainFor' | 'exportFdx'
   | 'exportFdxFor' | 'exportGoFountain' | 'exportGoFdx' | 'exportTitleSheet' | 'exportLeftEmpty' | 'exportLeftProse'
-  | 'exportLeftTitle' | 'exportScriptLayout' | 'exportScriptLayoutNote' | 'exportWithStoryboard' | 'exportMakesPdfPage' | 'exportMakesPdfScript' | 'exportMakesFountain'
+  | 'exportLeftTitle' | 'exportScriptLayout' | 'exportScriptLayoutNote' | 'exportSceneNumbers' | 'exportNumbersOff' | 'exportNumbersLeft' | 'exportNumbersBoth' | 'exportWithStoryboard' | 'exportMakesPdfPage' | 'exportMakesPdfScript' | 'exportMakesFountain'
   | 'exportMakesFdx' | 'exportCarriesPdfPage' | 'exportCarriesPdfScript' | 'exportCarriesFountain' | 'exportCarriesFdx' | 'exportLeavesPdfPage'
   | 'exportLeavesPdfScript' | 'exportLeavesFountain' | 'exportLeavesFdx' | 'exportLooksScriptPdf' | 'exportLooksFountain' | 'exportLooksFdx'
   | 'figOutPicture' | 'figOutMissing'
@@ -1345,7 +1345,7 @@ export type DeskTermId =
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
   // her Index in a Word file (reorg/ExportWindow.tsx)
   | 'exportIndexAsks' | 'exportDrawingStays' | 'sectionQuestions' | 'bookLineCopyright' | 'bookLineDedication' | 'bookLineEpigraph' | 'bookLineAbout'
-  | 'formatTitle' | 'formatKept' | 'formatMixed' | 'formatSize' | 'formatSmaller' | 'formatLarger' | 'formatAlign' | 'formatLeft' | 'formatCenter' | 'formatJustified' | 'formatNone' | 'formatParas' | 'formatSpace' | 'formatIndent' | 'formatNames' | 'formatNamesProject' | 'formatCaps' | 'formatThird' | 'formatFresh' | 'formatFreshProject' | 'formatMore' | 'formatBreaks' | 'formatAsWritten' | 'formatBreakSpace' | 'formatPaper' | 'formatLetter' | 'formatA4' | 'formatPaper5x8' | 'formatPaper55x85' | 'formatPaper6x9' | 'exportForPrint' | 'exportPagesOf' | 'exportCover' | 'exportCoverChoose' | 'exportAuthor' | 'formatNote' | 'formatStandIn' | 'formatOnlyHere' | 'formatReaders' | 'formatBack'
+  | 'formatTitle' | 'formatKept' | 'formatMixed' | 'formatSize' | 'formatSmaller' | 'formatLarger' | 'formatAlign' | 'formatLeft' | 'formatCenter' | 'formatJustified' | 'formatNone' | 'formatParas' | 'formatSpace' | 'formatIndent' | 'formatNames' | 'formatNamesProject' | 'formatCaps' | 'formatThird' | 'formatFresh' | 'formatFreshProject' | 'formatMore' | 'formatBreaks' | 'formatAsWritten' | 'formatBreakSpace' | 'formatPaper' | 'formatLetter' | 'formatA4' | 'formatPaper5x8' | 'formatPaper55x85' | 'formatPaper6x9' | 'exportForPrint' | 'exportPagesOf' | 'exportCover' | 'exportCoverChoose' | 'exportAuthor' | 'formatNote' | 'formatStandIn' | 'formatOnlyHere' | 'formatReaders' | 'formatBack' | 'formatOpenings' | 'formatPlain' | 'formatDropCap' | 'formatSmallCaps' | 'exportHeadLeft' | 'exportHeadRight'
   // As a Submission, the standard manuscript (EXPORT, Dec 24; reorg/ExportSettings.tsx)
   | 'exportSubmission' | 'exportSubFont' | 'exportSubTimes' | 'exportSubCourier' | 'exportSubName' | 'exportSubContact' | 'exportSubOnce' | 'exportSubLeft' | 'exportSubScenes'
   | 'exportPrint' | 'exportPrintFailed' | 'exportPrintNoTitle'

@@ -1,11 +1,11 @@
-import { bookMargins, hersOf, isBook, noteMark, notesAt, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg } from './proseDoc';
+import { bookMargins, hersOf, isBook, noteMark, notesAt, proseDocWithNotes, smallFirst, splitCap, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg } from './proseDoc';
 import { CHAR_PT, measureText, missingGlyphs, sheetOf, writePdf, type PdfFont, type PdfImage, type PdfRule, type PdfRun } from './pdfWriter';
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 import type { PdfFace } from './pdfFaces';
 import { placeInk } from './inkMarks';
 
-// THE PROSE PDF (D7; Fable accepted Dec 2, 3:00 am: "one fixed manuscript face" for every theme). The face is Courier Prime, the screenplay PDF's own: a manuscript face, and fixed-pitch, so a line is a count
-// of characters and nothing has to be measured. US Letter, her margins (one inch is 65 characters a line, 0.684 is 71, 1.526 is 54), her line spacing (12 pt times her number; a blank 12 pt between paragraphs), her page number, header and foot
+// THE PROSE PDF (D7). Its plain face is Times New Roman, as the Word file's is (Fable, Dec 26, 4:08 am; Tinos, which has its widths), measured, at Word's single line (13.8 pt at 12). Courier Prime, the face ruled Dec 2,
+// is fixed-pitch, so a line there is a count of characters (one inch is 65 a line, 0.684 is 71, 1.526 is 54): it is what she picks under Font or for a Submission. US Letter, her margins, her line spacing (times her number; a blank 12 pt between paragraphs), her page number, header and foot
 // where her Page Setup puts them (Nick, Dec 19: the export honours it). A Section that differs from the one before starts a new page with its own. What goes in, and in what order, is store/proseDoc.ts, the same as the Word file's. A footnote stands at the foot of the page that cites it, under a short rule (Fable, Dec 23). Pure: the fonts are handed in (reorg/publishing.ts loads them).
 
 /** The fonts, in this order: regular, bold, italic, bold italic - each as its Latin file then its Latin Extended file; the file's own face's eight stand first, then eight for each of hers. */
@@ -33,9 +33,9 @@ function gather(base: readonly PdfFont[], hers: ReadonlyMap<string, PdfFace>): H
 /** A face's single line, as Word measures it, against its size. */
 const single = (f: PdfFont): number => (f.ascent - f.descent + (f.gap ?? 0)) / 1000;
 /** How much taller or shorter this block's lines stand than the file's own, for her size and her face. */
-function pitchOf(b: Block, tall: number): number {
+function pitchOf(b: Block, tall: number, mono = 1): number {
   const s = b.lines[0]?.[0] ?? b.figure?.head[0]?.[0] ?? b.figure?.rows[0]?.[0]?.[0];
-  const f = s ? famOf(s) : 0, face = f && herSet!.fonts[f * 8]!.name !== 'CourierPrime' ? single(herSet!.fonts[f * 8]!) / tall : 1;
+  const f = s ? famOf(s) : 0, face = !f ? 1 : herSet!.fonts[f * 8]!.name === 'CourierPrime' ? mono : single(herSet!.fonts[f * 8]!) / tall;
   return (body / 12) * face;
 }
 
@@ -45,7 +45,7 @@ const NOTE_SIZE = 10, NOTE_LEAD = 12, NOTE_RULE = 12, NOTE_SEP = 144;
 
 // ---- one setup's page: the margin (the screen's own 0.684 and 1.526 inch), the line pitch, and the head and foot, which take room only when they need more than the margin has
 const MARGIN: Record<PageSetup['margins'], number> = { normal: 72, narrow: 49.248, wide: 109.872 };
-interface Geo { left: number; right: number; pitch: number; top: number; foot: number; head: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number; lead?: string; /** it stands at a corner: a book's outside one */ corner?: true } | null; edge: number; /** the paper's height */ tall: number; /** its width */ across: number; /** a printed book: how far a left-hand page's words stand from where a right-hand page's do */ shift?: number }
+interface Geo { left: number; right: number; pitch: number; top: number; foot: number; head: Line[]; /** a printed book's left-hand pages' head, where they have one of their own */ facing?: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number; lead?: string; /** it stands at a corner: a book's outside one */ corner?: true } | null; edge: number; /** the paper's height */ tall: number; /** its width */ across: number; /** a printed book: how far a left-hand page's words stand from where a right-hand page's do */ shift?: number }
 
 // one printable stretch: its characters, look, and how far it sits off the baseline
 interface Piece { /** her Index's marks standing in these characters (markPages) */ pins?: number[]; text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean; /** the room a justified line adds after it */ pad?: number; /** a table's cell: where it starts, from the line's own left */ at?: number; /** a note's reference: the line that holds it brings the note */ note?: Seg['note'] }
@@ -61,7 +61,7 @@ const clean = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E
 // her Index's mark: one private code point from U+F0000 before a word of hers (markPages). It takes no room and is never drawn
 const MARK = /[\u{F0000}-\u{FFFFD}]/gu;
 /** One of her lines set into printed lines: words kept whole (a word of several looks stays one word), a longer-than-a-line word broken, a line's own breaks kept. */
-function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: number, base = body): Line[] {
+function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: number, base = body, notch?: { lines: number; width: number }): Line[] {
   const words: Array<{ space: Piece[]; word: Piece[] } | 'break'> = [];
   let space: Piece[] = [], word: Piece[] = [];
   const held: number[] = [];   // marks waiting for the next word
@@ -73,7 +73,7 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
     const like = s.note && !s.font ? prior ?? segs.find((q) => !q.note && !!q.text.trim()) : undefined;
     if (!s.note && s.text.trim()) prior = s;
     const grow = base === body && body > 12 ? body / 12 : 1;   // her bigger size: the raised and lowered marks grow with the words
-    const look = { size: up || s.sub ? SMALL * grow : base, dy: up ? 4 * grow : s.sub ? -2 * grow : 0, fonts: faceOf(like ? { ...s, font: like.font, dress: like.dress } : s, bold), underline: !!s.underline, strike: !!s.strike, ...(s.note ? { note: s.note } : {}) };
+    const look = { size: up || s.sub ? SMALL * grow : s.small ? base * 0.75 : base, dy: up ? 4 * grow : s.sub ? -2 * grow : 0, fonts: faceOf(like ? { ...s, font: like.font, dress: like.dress } : s, bold), underline: !!s.underline, strike: !!s.strike, ...(s.note ? { note: s.note } : {}) };
     for (const bit of clean(s.note ? noteMark(s.note) : s.text).replace(/\t/g, '     ').split(/(\n| +)/)) {
       if (!bit) continue;
       const marked = [...bit.matchAll(MARK)].map((m) => m[0].codePointAt(0)! - 0xf0000);
@@ -87,10 +87,10 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
   }
   close();
   const lines: Line[] = [];
-  let line: Line = { pieces: [], indent: indent + first };
+  let line: Line = { pieces: [], indent: indent + first + (notch && notch.lines > 0 ? notch.width : 0) };
   let used = 0;
   const free = () => room - (line.indent - indent) - used;
-  const next = () => { lines.push(line); line = { pieces: [], indent }; used = 0; };
+  const next = () => { lines.push(line); line = { pieces: [], indent: indent + (notch && lines.length < notch.lines ? notch.width : 0) }; used = 0; };
   for (const w of words) {
     if (w === 'break') { line.end = true; next(); continue; }
     const gap = w.space.reduce((n, p) => n + wide(p), 0), size = w.word.reduce((n, p) => n + wide(p), 0);
@@ -125,7 +125,7 @@ function spread(l: Line, room: number): Line {
   return spaces.size && left > 0 ? { ...l, pieces: l.pieces.map((p, i) => (spaces.has(i) ? { ...p, pad: left / spaces.size } : p)) } : l;
 }
 
-interface Set { lines: Line[]; heading: boolean; tight: boolean; ends?: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number; fonts?: readonly number[] }; left: number; room: number; table?: Table; face?: Face; /** her Map turned: a picture alone on its page */ sheet?: Face['image'] }
+interface Set { lines: Line[]; heading: boolean; tight: boolean; ends?: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number; fonts?: readonly number[] }; left: number; room: number; table?: Table; face?: Face; /** her Map turned: a picture alone on its page */ sheet?: Face['image']; /** her drop cap, at the left edge, its baseline the third line's */ cap?: { text: string; size: number; fonts: readonly number[] } }
 /** A person with their portrait: her words, set to the right of a picture `h` points tall (none: its place, empty). */
 interface Face { words: Line[]; h: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number } }
 /** How many lines a person takes: the taller of the words and the picture. */
@@ -206,7 +206,7 @@ function contentsRow(b: Block, g: Geo, room: number): Set {
   // every row is tight, so none stands apart from the one before it (paginate still gives the last one the paragraph's gap after it)
   return { lines, heading: false, tight: true, left: g.left + indent, room: room - indent };
 }
-function setBlock(b: Block, g: Geo, bold = true): Set {
+function setBlock(b: Block, g: Geo, bold = true, notch?: { lines: number; width: number }): Set {
   if (b.figure) return setFigure(b.figure, g);
   const left = g.left + (b.block ?? 0) * 36 + (b.quote ? 36 : 0) + (b.bullet ? 36 * (1 + (b.tabs ?? 0)) : 0) + (b.num ? 36 * (b.num.level + 1) : 0) + Math.round((b.depth ?? 0) * 3) * CHAR_PT;
   const right = g.right - (b.quote ? 36 : 0);
@@ -214,13 +214,32 @@ function setBlock(b: Block, g: Geo, bold = true): Set {
   const first = b.bullet ? 0 : (b.tabs ?? 0) * 36;   // a bullet's tabs are its level (its left, above), not a first line's push
   const dent = first || (b.indent ? 36 : 0);   // a paper's plain line begins half an inch in (MLA, APA, Chicago)
   const hang = b.hang ? 36 : 0;   // a list of sources: later lines half an inch in
-  const lines = b.lines.flatMap((hers, i) => { const segs = hers.some((s) => s.caps) ? hers.map((s) => (s.caps ? { ...s, text: s.text.toUpperCase() } : s)) : hers; const wrapped = wrap(segs, bold && !!b.heading && !b.light, hang ? -hang : i ? 0 : dent, hang, room - hang, b.size); const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
+  let set_ = 0;   // lines set so far: her drop cap narrows the first three
+  const lines = b.lines.flatMap((hers, i) => { const segs = hers.some((s) => s.caps) ? hers.map((s) => (s.caps ? { ...s, text: s.text.toUpperCase() } : s)) : hers; const wrapped = wrap(segs, bold && !!b.heading && !b.light, hang ? -hang : i ? 0 : dent, hang, room - hang, b.size, notch && { ...notch, lines: notch.lines - set_ }); set_ += wrapped.length; const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
   if (b.toc) return contentsRow(b, g, room);
   if (b.justify) lines.forEach((l, i) => { lines[i] = spread(l, room); });
   const set: Set = { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num || b.close), ends: b.ends, align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
   if (set.mark) set.mark.fonts = faceOf(b.lines[0]?.[0] ?? { text: '' }, false);
   if (measured && b.num && set.mark) set.mark.x = left - 7.2 - measured(b.num.label, body, set.mark.fonts);   // (a face whose letters differ in width: Times under a guide)
   return set;
+}
+
+/** Small capitals as this file can draw them: her small letters as capitals, three quarters tall. */
+const inSmallCaps = (segs: Seg[]): Seg[] => segs.flatMap((s) => (s.smallCaps ? s.text.split(/(\p{Ll}+)/u).filter(Boolean).map((t): Seg => (/^\p{Ll}/u.test(t) ? { ...s, text: t.toUpperCase(), small: true } : { ...s, text: t })) : [s]));
+/** Her chapter opening (store/proseDoc.ts): her first words in small capitals, or her first letter three lines deep with her lines set round it. A paragraph of fewer than three lines takes no drop cap. */
+function opened(b: Block, g: Geo, bold: boolean, tall: number, mono = 1): Set {
+  const { opening, ...plain } = b;
+  if (opening === 'small') return setBlock({ ...plain, lines: [inSmallCaps(smallFirst(b.lines[0]!)), ...b.lines.slice(1)] }, g, bold);
+  const split = splitCap(b.lines[0]!);
+  if (split) {
+    const fonts = faceOf(split.like, false), words = b.size ?? body, step = Math.max(g.pitch * pitchOf(b, tall, mono), (b.size ?? 0) * 1.25);
+    // the letter's capitals stand from the first line's to the third line's foot
+    const size = (2 * step * 1000) / ((herSet?.fonts ?? paperFace)?.[fonts[0]!]?.capHeight || 660) + words;
+    const width = (measured ? measured(split.cap, size, fonts) : ([...split.cap].length * CHAR_PT * size) / 12) + words / 4;
+    const set = setBlock({ ...plain, indent: undefined, tabs: undefined, lines: [split.rest, ...b.lines.slice(1)] }, g, bold, { lines: 3, width });
+    if (set.lines.length >= 3) return { ...set, cap: { text: split.cap, size, fonts } };
+  }
+  return setBlock(plain, g, bold);
 }
 
 /** One setup's page, on its paper (H tall). The first baseline is H - M - 9 from the foot (783 - M on Letter), a line stays while its baseline is at or above the foot limit M; the head and the foot (her line wrapped to the measure, then the number where she put it) stand in the margin, `edge` from the paper's edge, and move the body in only when they are taller than the margin leaves room for. */
@@ -232,15 +251,17 @@ function geometry(s: PageSetup, face?: string): Geo {
   const edge = Math.min(36, Math.min(mt, mb) - 22);
   const text = (t: string): Line[] => (t ? wrap([{ text: t, ...(face ? { font: face } : {}) }], false, 0, 0, room, EDGE_SIZE) : []);
   const numberHead = s.pageNumbers.on && s.pageNumbers.placement === 'top-right', numberFoot = s.pageNumbers.on && !numberHead;
-  const head = s.headers.on ? text(s.headers.text) : [], tail = s.footers.on ? text(s.footers.text) : [];
-  const nh = head.length + (numberHead ? 1 : 0), nf = tail.length + (numberFoot ? 1 : 0);
+  // (a printed book's pair: the right-hand pages' line, and the left-hand pages' beside it in 'facing')
+  const head = s.headers.on ? text(s.running ? s.running.right : s.headers.text) : [], tail = s.footers.on ? text(s.footers.text) : [];
+  const facing = s.headers.on && s.running ? text(s.running.left) : null, lines = Math.max(head.length, facing?.length ?? 0);
+  const nh = lines + (numberHead ? 1 : 0), nf = tail.length + (numberFoot ? 1 : 0);
   const under = H - 9 - mt;   // the first baseline: a line's height under the top margin
   const top = nh ? Math.min(under, H - edge - 9 - EDGE_LEAD * (nh - 1) - 17) : under;
   const foot = nf ? Math.max(mb, edge + EDGE_LEAD * (nf - 1) + 17) : mb;
   const where = s.pageNumbers.placement, middle = b ? (left + right) / 2 : W / 2;   // a number in the middle stands in the middle of her words
   return {
-    left, right, pitch: 12 * s.lineSpacing, top, foot, head, tail, edge, tall: H, across: W, ...(b ? { shift: (b.outside - b.inside) / 20 } : {}),
-    number: s.pageNumbers.on ? { x: (w: number) => (where === 'bottom-center' ? middle - w / 2 : right - w), y: numberHead ? H - edge - 9 - EDGE_LEAD * head.length : edge, ...(s.lead ? { lead: s.lead } : {}), ...(where === 'bottom-center' ? {} : { corner: true as const }) } : null,
+    left, right, pitch: 12 * s.lineSpacing, top, foot, head, tail, edge, tall: H, across: W, ...(b ? { shift: (b.outside - b.inside) / 20 } : {}), ...(facing ? { facing } : {}),
+    number: s.pageNumbers.on ? { x: (w: number) => (where === 'bottom-center' ? middle - w / 2 : right - w), y: numberHead ? H - edge - 9 - EDGE_LEAD * lines : edge, ...(s.lead ? { lead: s.lead } : {}), ...(where === 'bottom-center' ? {} : { corner: true as const }) } : null,
   };
 }
 
@@ -272,12 +293,12 @@ const lookOf = (segs?: Seg[]): { font?: string; dress?: true } => ({ ...(segs?.[
 const noteRoom = (n: number): number => (n > 0 ? NOTE_RULE + n * NOTE_LEAD : 0);
 
 // how blocks are set: the room between paragraphs, and whether a heading is bold (a manuscript has neither)
-const PLAIN: { gap: number; bold: boolean; noteIndent?: number; /** (Chicago: a blank line between footnotes) */ noteApart?: boolean; /** her face picked for the whole file: the head, the foot and the number are set in it */ face?: string; /** the file's own single line against its size (Times under a guide) */ tall?: number } = { gap: GAP, bold: true };
+const PLAIN: { gap: number; bold: boolean; noteIndent?: number; /** (Chicago: a blank line between footnotes) */ noteApart?: boolean; /** her face picked for the whole file: the head, the foot and the number are set in it */ face?: string; /** the file's own single line against its size (Times) */ tall?: number; /** what a Courier line of hers stands at against it */ mono?: number } = { gap: GAP, bold: true };
 
 /** The blocks set on pages. A blank 12 pt stands between paragraphs (none between the rows of one list), a heading never ends a page, and a Section whose setup differs from the one before starts a new page. */
 function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], starts?: Map<string, number>, how = PLAIN): Page[] {
   const geos = setups.map((s) => geometry(s, how.face));
-  const sets = blocks.map((b) => setBlock(b, geos[b.sec ?? 0], how.bold));
+  const sets = blocks.map((b) => (b.opening ? opened(b, geos[b.sec ?? 0]!, how.bold, how.tall ?? 1, how.mono) : setBlock(b, geos[b.sec ?? 0], how.bold)));
   let g = blocks.length ? blocks[0].sec ?? 0 : 0;
   const pages: Page[] = [{ runs: [], rules: [], g, notes: [] }];
   let y = geos[g].top;
@@ -311,7 +332,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
   let before: Set | null = null;
   const gaps: Array<{ p: Page; y: number; from: number; to: number }> = [];   // where her breaks as room alone stand
   for (let i = 0; i < sets.length; i += 1) {
-    const s = sets[i], at = blocks[i].sec ?? 0, k = pitchOf(blocks[i], how.tall ?? 1), geo = k === 1 ? geos[at] : { ...geos[at], pitch: geos[at].pitch * k };
+    const s = sets[i], at = blocks[i].sec ?? 0, k = pitchOf(blocks[i], how.tall ?? 1, how.mono), geo = k === 1 ? geos[at] : { ...geos[at], pitch: geos[at].pitch * k };
     if (at !== g) { g = at; if (page().runs.length || page().images || page().held) turn(); else { page().g = g; y = geo.top; } before = null; }
     if (blocks[i].fresh && (page().runs.length || page().images || page().held)) { turn(); before = null; }
     if (blocks[i].mark?.startsWith('Cover')) page().held = true;   // an empty one is a page all the same, as in Word and the count
@@ -330,8 +351,8 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     if (s.heading || lead) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       const after = lead === 'self' ? undefined : sets[i + 1];
-      const keep = after?.table ? keepOf(after.table, geo) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : 1;
-      const held = after?.table || after?.face ? Math.max(0, keep - 1) * geo.pitch : 0;
+      const keep = after?.table ? keepOf(after.table, geo) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? 3 : 1;
+      const held = after?.table || after?.face || after?.cap ? Math.max(0, keep - 1) * geo.pitch : 0;
       const next = () => (after ? y - s.lines.length * step - how.gap - held : y - (s.lines.length - 1) * step);
       const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.face?.words ?? after?.lines ?? []).slice(0, keep)];
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
@@ -356,9 +377,10 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       }
       const width = line.pieces.reduce((n, p) => n + wide(p), 0);
       const x = s.left + line.indent + (s.align === 'center' ? Math.max(0, (s.room - line.indent - width) / 2) : s.align === 'right' ? Math.max(0, s.room - line.indent - width) : 0);
+      if (k === 0 && s.cap) page().runs.push({ x: s.left, y: y - 2 * step, text: s.cap.text, fonts: s.cap.fonts, size: s.cap.size });
       if (k === 0 && s.mark) page().runs.push({ x: s.mark.x, y, text: s.mark.text, fonts: s.mark.fonts ?? [0, 1], ...(body !== 12 ? { size: body } : {}) });
-      // a poem's line number, small, in the margin, ending 12 pt short of her words (Courier: 0.6 em a figure)
-      if (line.verse) page().runs.push({ x: geo.left - 12 - String(line.verse).length * 5.4, y, text: String(line.verse), fonts: [0, 1], size: 9 });
+      // a poem's line number, small, in the margin, ending 12 pt short of her words (Courier: 0.6 em a figure; a measured face measures it)
+      if (line.verse) { const n = String(line.verse); page().runs.push({ x: geo.left - 12 - (measured ? measured(n, 9, [0, 1]) : n.length * 5.4), y, text: n, fonts: [0, 1], size: 9 }); }
       began ??= { page: pages.length - 1, top: y + 9 };
       const from = page().runs.length;
       draw(page(), line, x, y);
@@ -422,7 +444,11 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
         rule(y + geo.pitch - 3.5);
       }
       t.below.forEach(flow);
-    } else s.lines.forEach(put);
+    } else {
+      // her drop cap and the three lines beside it stand on one page
+      if (s.cap) while (y - 2 * step < floor(geo, count(bringing(s.lines.slice(0, 3), geo))) && y < geo.top) turn();
+      s.lines.forEach(put);
+    }
     // HER DRAWING WHERE IT STANDS (store/inkMarks.ts): by its paragraph, behind the words; a mark with no paragraph takes its own room after them
     for (const m of blocks[i].ink ?? []) {
       const room = geo.right - geo.left, at = began as { page: number; top: number } | null, drawn = { jpeg: m.jpeg, pw: m.pw, ph: m.ph, over: true as const };
@@ -459,7 +485,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       p.rules.push({ x1: geo.left, x2: p.runOn ? geo.right : geo.left + NOTE_SEP, y: geo.foot + p.notes.length * NOTE_LEAD + 4 });
     }
     const line = (l: Line, y0: number) => { const w = l.pieces.reduce((n, q) => n + wide(q), 0); let x = geo.left + (geo.right - geo.left - w) / 2; for (const q of l.pieces) { const last = p.runs[p.runs.length - 1]; if (last && last.y === y0 && last.size === EDGE_SIZE && last.fonts?.[0] === q.fonts[0] && Math.abs(last.x + ([...last.text].length * CHAR_PT * EDGE_SIZE) / 12 - x) < 0.01) last.text += q.text; else p.runs.push({ x, y: y0, text: q.text, fonts: q.fonts, size: EDGE_SIZE }); x += wide(q); } };
-    if (!(book && (i === 0 || p.opener))) geo.head.forEach((l, j) => line(l, geo.tall - geo.edge - 9 - EDGE_LEAD * j));
+    if (!(book && (i === 0 || p.opener))) (verso && geo.facing ? geo.facing : geo.head).forEach((l, j) => line(l, geo.tall - geo.edge - 9 - EDGE_LEAD * j));
     geo.tail.forEach((l, j) => line(l, geo.edge + EDGE_LEAD * (geo.tail.length - 1 - j + (geo.number && geo.number.y === geo.edge ? 1 : 0))));
     if (geo.number) { const text = `${geo.number.lead ? `${geo.number.lead} ` : ''}${i + 1}`; const fonts = faceOf({ text, ...(how.face ? { font: how.face } : {}) }, false); p.runs.push({ x: verso && geo.number.corner ? geo.left : geo.number.x(measured ? measured(text, body, fonts) : (text.length * CHAR_PT * body) / 12), y: geo.number.y, text, fonts, ...(body !== 12 ? { size: body } : {}) }); }
     // a left-hand page: its wide edge is on the right
@@ -474,19 +500,22 @@ export type PdfPage = { runs: PdfRun[]; rules: PdfRule[]; images?: PdfImage[]; /
 export type ProsePdf = { bytes: Uint8Array<ArrayBuffer>; pages: PdfPage[] } | { missing: string[] };
 
 /** The document's pages. Her endnotes stand after her last words, before what she attached (as this file has always had them). */
-// THE FACE A PAPER GUIDE'S PDF IS SET IN (Fable, Dec 25, 8:03 pm: "a serif near Times, 12 pt"): Tinos, which has Times' widths, handed in with the file's fonts. Without a guide the PDF is as ruled Dec 2
+// THE FILE'S OWN FACE: Times (Tinos, which has Times' widths) as the Word file's is, a paper guide's too (Fable, Dec 25, 8:03 pm; Dec 26, 4:08 am), handed in with the file's fonts. Courier, picked for the whole file, is counted as before
 let paperFace: readonly PdfFont[] | null = null;
 function layPages(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>, how = PLAIN): Page[] {
   const times = doc.paper && !measured ? paperFace : null, size = doc.size ?? 12;
-  const fonts = measured ? null : herSet?.fonts ?? times ?? (size !== 12 ? paperFace : null);
+  const plain = !doc.paper && !measured && doc.face !== 'Courier Prime' && paperFace?.[0]?.name === 'Tinos' ? paperFace : null;   // (Times only when Times' own file is handed in: the manuscript Courier is read without a name)
+  const fonts = measured ? null : herSet?.fonts ?? times ?? plain ?? (size !== 12 ? paperFace : null);
   if (!fonts) return lay(doc, how);
   const was = body;
   measured = (text, s, from) => measureText(fonts, text, s, from);
   body = size;
   const set = { ...how, ...(doc.face ? { face: doc.face } : {}) };
+  // Word's single line in Times at 12 pt is 13.8, so its double is 27.6
+  const asWord = () => ({ ...doc, pages: doc.pages.map((s) => ({ ...s, lineSpacing: (s.lineSpacing * 13.8) / 12 })) });
   try {
-    // Word's single line in Times at 12 pt is 13.8, so its double is 27.6
-    return times ? lay({ ...doc, pages: doc.pages.map((s) => ({ ...s, lineSpacing: (s.lineSpacing * 13.8) / 12 })) }, { ...set, gap: 0, bold: true, noteIndent: 36, noteApart: doc.paper === 'chicago', tall: 1.15 }) : lay(doc, set);
+    if (times) return lay(asWord(), { ...set, gap: 0, bold: true, noteIndent: 36, noteApart: doc.paper === 'chicago', tall: 1.15 });
+    return plain ? lay(asWord(), { ...set, tall: 1.15, mono: 1 / 1.15 }) : lay(doc, set);
   } finally { measured = null; body = was; }
 }
 function lay(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>, how: typeof PLAIN): Page[] {
@@ -521,11 +550,18 @@ export function manuscriptPages(doc: DocWithNotes, measure: Measure | null): Pdf
   try { return layPages(doc, { gap: 0, bold: false }).map(({ runs, rules, images }) => ({ runs, rules, ...(images ? { images } : {}) })); } finally { measured = null; }
 }
 
+/** The file's face for a count made outside a file (her Index as the app shows it): handed in once it is read (reorg/IndexWindow.tsx). */
+let countFace: readonly PdfFont[] | null = null;
+export const countWith = (fonts: readonly PdfFont[]): void => { countFace = fonts; };
+
 /** THE PAGE EACH MARK LANDS ON (her Index; reorg/indexActs.ts): the same blocks laid by the same setter, so a page number is the file's. A mark is one private code point from U+F0000 before her word; it takes no room. */
 export function markPages(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null = null, plan: PubPlan | null = null): Map<number, number> {
-  const out = new Map<number, number>();
-  const doc = proseDocWithNotes(title, parts, ids, plan, null);
-  if (doc) laid(doc).forEach((p, i) => p.pins?.forEach((m) => { if (!out.has(m)) out.set(m, i + 1); }));
+  const out = new Map<number, number>(), was = paperFace;
+  paperFace ??= countFace;
+  try {
+    const doc = proseDocWithNotes(title, parts, ids, plan, null);
+    if (doc) laid(doc).forEach((p, i) => p.pins?.forEach((m) => { if (!out.has(m)) out.set(m, i + 1); }));
+  } finally { paperFace = was; }
   return out;
 }
 
@@ -547,7 +583,7 @@ export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: 
     const all = herSet?.fonts ?? fonts;
     const missing = herSet ? [...new Set(pages.flatMap((p) => p.runs.flatMap((r) => missingGlyphs((r.fonts ?? [0, 1]).map((i) => all[i]!), [r.text]))))] : missingGlyphs(fonts.slice(0, 2), pages.flatMap((p) => p.runs.map((r) => r.text)));
     if (missing.length) return { missing };
-    const family = doc.paper ? { family: "'Tinos', 'Times New Roman', serif" } : {};
+    const family = doc.paper || fonts[0]!.name === 'Tinos' ? { family: "'Tinos', 'Times New Roman', serif" } : {};
     const faced = herSet ? { faces: herSet.css } : {}, names = herSet?.names;
     // one paper for the whole file: what she picked in the window (L123)
     const box = sheetOf(doc.pages[0]?.stock), boxed = doc.pages[0]?.stock ? { box } : {};

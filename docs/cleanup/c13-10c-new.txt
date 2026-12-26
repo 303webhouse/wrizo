@@ -3032,22 +3032,32 @@ scriptPlanMeetReplaced=Structure replaced with {preset}.
 eventKind=Event
 eventFieldWhen=When
 # the Export window, tip 1 (EXPORT, Dec 23)
-exportNoSources=No Sources Yet. Add Them in the Sources Tab.
+# a sentence reads as a sentence (EXPORT; Fable, Dec 26, 4:03 am)
+#   exportNoSources=No Sources Yet. Add Them in the Sources Tab.
+exportNoSources=No Sources yet. Add them in the Sources tab.
 exportNow=Export {name} Now
 exportOpenTip=Opens the Export Window · Ctrl + Shift + E
 exportBack=Back
 exportCopyText=Copy Text
 exportCopyFormatted=Copy Formatted
 exportCopied=Copied
-exportCopyFailed=Copy Failed. Try Again.
+# a sentence reads as a sentence (EXPORT; Fable, Dec 26, 4:03 am)
+#   exportCopyFailed=Copy Failed. Try Again.
+exportCopyFailed=Copy failed. Try again.
 exportOwn=Own Settings
 exportKeepsOwn={name} Keeps Its Own Settings
 exportMoveSection=Move {name}
 exportRename=Rename the Page to This
 exportNothingPreview=Nothing Ticked, Nothing To Show
-exportNoteWeb=No Page Settings. A Web Page Has No Pages, So No Margins, Page Numbers, Header or Footer Go Out.
-exportNoteMd=No Page Settings. Markdown Has No Pages. Headings, Bold, Italic and Notes Go Out as Markdown Marks.
-exportNoteTxt=No Page Settings. Plain Text Has No Pages. Words Only: No Bold, Italic or Heading Styles.
+# a sentence reads as a sentence (EXPORT; Fable, Dec 26, 4:03 am)
+#   exportNoteWeb=No Page Settings. A Web Page Has No Pages, So No Margins, Page Numbers, Header or Footer Go Out.
+exportNoteWeb=No page settings. A web page has no pages, so no margins, page numbers, header or footer go out.
+# a sentence reads as a sentence (EXPORT; Fable, Dec 26, 4:03 am)
+#   exportNoteMd=No Page Settings. Markdown Has No Pages. Headings, Bold, Italic and Notes Go Out as Markdown Marks.
+exportNoteMd=No page settings. Markdown has no pages. Headings, bold, italic and notes go out as Markdown marks.
+# a sentence reads as a sentence (EXPORT; Fable, Dec 26, 4:03 am)
+#   exportNoteTxt=No Page Settings. Plain Text Has No Pages. Words Only: No Bold, Italic or Heading Styles.
+exportNoteTxt=No page settings. Plain text has no pages. Words only: no bold, italic or heading styles.
 exportBxHead=Before You Export
 exportBxNothingStops=Nothing Stops It
 exportBxPlanOne=Plan Row With No Part
@@ -3100,7 +3110,11 @@ exportLeftEmpty=Left Out: No Words
 exportLeftProse=Left Out: Not a Script
 exportLeftTitle=Left Out: Not a Title Page
 exportScriptLayout=Script Layout
-exportScriptLayoutNote=Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed, So There Is Nothing To Set.
+# SUPERSEDED (L124, Dec 26: a screenplay's Scene Numbers can be set, so the note no longer says there is nothing to set), the old line verbatim:
+#   exportScriptLayoutNote=Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed, So There Is Nothing To Set.
+# a sentence reads as a sentence (EXPORT; Fable, Dec 26, 4:03 am)
+#   exportScriptLayoutNote=Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed.
+exportScriptLayoutNote=Standard script layout. Margins, spacing and page numbers are fixed.
 exportMakesPdfPage=A PDF of This Page
 exportMakesPdfScript=A PDF of the Whole Script
 exportMakesFountain=A Fountain Script, for Other Script Apps
@@ -3738,7 +3752,9 @@ visualNotNow=Not Now
 exportEpub=E-Book
 exportEpubFor=To Read on a Phone or Kindle
 exportGoEpub=Export E-Book
-exportNoteEpub=Your Reader's Device Sets Margins, Page Numbers and Headers, and the Rest Unless You Pick It.
+# a sentence reads as a sentence (EXPORT; Fable, Dec 26, 4:03 am)
+#   exportNoteEpub=Your Reader's Device Sets Margins, Page Numbers and Headers, and the Rest Unless You Pick It.
+exportNoteEpub=Your reader's device sets the margins, page numbers and headers, and the rest unless you pick it.
 exportMakesEpub=An E-Book, Ready for a Phone or Kindle
 exportCarriesEpub=Your Words and Their Formatting · Your Drawing · Notes · Pictures, Figures and Maps · Title Page · Plan and Sources, If Ticked
 exportLeavesEpub=Highlights, Comments and Feedback · Your Page's Font · Page Settings
@@ -3961,9 +3977,15 @@ exportSubTimes=Times
 exportSubCourier=Courier Prime
 exportSubName=Your Name
 exportSubContact=Address or Email
-exportSubOnce=For This File Only. Never Saved.
-exportSubLeft=Your Plan, Sources, Highlights, Comments, Ink and Page Look Stay Behind.
-exportSubScenes=A # Goes Between Parts. Their Names Stay Behind.
+# a sentence reads as a sentence (EXPORT; Fable, Dec 26, 4:03 am)
+#   exportSubOnce=For This File Only. Never Saved.
+exportSubOnce=For this file only. Never saved.
+# a sentence reads as a sentence (EXPORT; Fable, Dec 26, 4:03 am)
+#   exportSubLeft=Your Plan, Sources, Highlights, Comments, Ink and Page Look Stay Behind.
+exportSubLeft=Your Plan, Sources, highlights, comments, ink and Page look stay behind.
+# a sentence reads as a sentence (EXPORT; Fable, Dec 26, 4:03 am)
+#   exportSubScenes=A # Goes Between Parts. Their Names Stay Behind.
+exportSubScenes=A # goes between Parts. Their names stay behind.
 exportPrint=Print
 exportPrintFailed=Nothing was printed. Try again.
 exportPrintNoTitle=Printing without the Title Page: its layout was changed by hand.
@@ -4641,6 +4663,19 @@ exportPagesOf=Pages {n}–{o} of {m}
 exportCover=Cover
 exportCoverChoose=Choose a Picture
 exportAuthor=Author
+# L124 (Dec 26): Chapter Openings in the Export window
+formatOpenings=Chapter Openings
+formatPlain=Plain
+formatDropCap=Drop Cap
+formatSmallCaps=Small Capitals
+# L124 (Dec 26): a printed book's running heads in the Export window
+exportHeadLeft=Left Pages
+exportHeadRight=Right Pages
+# L124 (Dec 26): a screenplay's Scene Numbers in the Export window
+exportSceneNumbers=Scene Numbers
+exportNumbersOff=Off
+exportNumbersLeft=Left
+exportNumbersBoth=Both Sides
 # (Fable, Dec 26: her Export picks stay with the Page)
 formatKept=Kept for this Page's files. Your Pages stay as they are.
 # (Fable, Dec 26: a question in an empty Section of a preset, and its one switch)
