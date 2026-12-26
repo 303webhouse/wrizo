@@ -18,7 +18,7 @@ export interface HandOps {
 
 // a key that belongs to a field, and one that belongs to a menu, a window or a list with keys of its own
 const FIELD = 'input, textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"]';
-const THEIRS = '[role="menu"], .wz-ctx, [role="dialog"], [role="tree"], [role="listbox"], .wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel';
+const THEIRS = '[role="menu"], .wz-ctx, [role="dialog"], [role="alertdialog"], [role="tree"], [role="listbox"], .wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel';
 const THEIR_ARROWS = '[role="toolbar"], [role="tablist"], [role="tab"], [role="radiogroup"], [role="radio"], [role="slider"], [role="separator"], video, audio';
 
 export function useBoardHand({ boxesRef, setBoxes, selectedId, selectedIdRef, setSelectedId, canvasRef, tracedRef, popupBoxIdRef, removeRef, lastActionRef, setCanUndo }: {

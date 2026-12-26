@@ -1581,7 +1581,7 @@ export function BoardEditor({ id }: { id: string }) {
     const worded = cards.filter((b) => b.kind === 'text');
     const loose = cards.filter((b) => !b.groupId).length;
     const items: ContextMenuItem[] = [
-      { label: t('boardHandCount').replace('{n}', String(ids.length)), disabled: true, onSelect: () => {} },
+      { label: t('boardHandCount').replace('{n}', String(ids.length)), group_: 'open', disabled: true, onSelect: () => {} },
       ...(worded.length ? [{ ...colourPicks(t, colourWorn(worded), worded.every((b) => !b.color), (c) => colourCards(worded.map((b) => b.id), c)), word: t('reorgColour'), icon: 'swatch' as const }] : []),
       { label: t('menuCopy'), group_: 'change', icon: 'copy', onSelect: () => copyCards(ids) },
       ...(loose >= 2 ? [{ label: t('boardGroup'), group_: 'change' as const, onSelect: () => groupCards(ids) }] : cards.some((b) => b.groupId) ? [{ label: t('ctxUngroup'), group_: 'change' as const, onSelect: () => ungroupCards(ids) }] : []),
@@ -1900,7 +1900,7 @@ export function BoardEditor({ id }: { id: string }) {
           {sorted.length === 0 && boardStrokes.length === 0 && !isSystemBoard && (tryLand ?? mapLand.held) === '' && !terrainOpen && mapTool !== 'draw' && <BeginningsRow surface="board" doors={namedKind === 'map' && boardMode === 'open' ? beginningDoors.filter((d) => d.key === 'terrain' || d.key === 'draw') : beginningDoors} faded={startersFaded} />}
           {/* BOARD CLICK-TO-CREATE - the ghost outline of the card being made; moved imperatively (no render per pointermove), never takes the pointer */}
           {!isSystemBoard && <div ref={ghostRef} className="board-create-ghost" aria-hidden="true" style={{ display: 'none' }} />}
-          <div ref={handBoxRef} className="wz-hand-box" aria-hidden="true" style={{ display: 'none' }} />
+          <div ref={handBoxRef} className="wz-hand-box" aria-hidden="true" style={{ display: 'none', zIndex: sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3 }} />
           {sorted.length === 0 && systemKind === 'shelf' && <div className="board-canvas-empty" aria-hidden="true">{t('shelfBoardEmpty')}</div>}
           {sorted.length === 0 && systemKind === 'trash' && <div className="board-canvas-empty" data-trash-empty="">{t('trashBoardEmpty')}</div>}
           {sorted.map(box => {
@@ -2124,7 +2124,7 @@ export function BoardEditor({ id }: { id: string }) {
       />
       {FLUX3 && !isSystemBoard && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
-      {hand.hand.length > 1 && <span className="wz-board-hand" data-board-hand={hand.hand.length} role="status">{t('boardHandCount').replace('{n}', String(hand.hand.length))}</span>}
+      {hand.hand.length > 1 && <span className="wz-board-hand" data-board-hand={hand.hand.length} role="status" style={{ zIndex: sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2 }}>{t('boardHandCount').replace('{n}', String(hand.hand.length))}</span>}
       {!isSystemBoard && <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />}
       {/* past the Board's own outer limit: her Project, then every Project (MOBILE-B; fetched at the first step) */}
       <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard} />

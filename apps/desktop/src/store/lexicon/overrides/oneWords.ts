@@ -229,7 +229,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgSearchBoardHead: 'Board · {name}',
   // one tag's Cards as a view (TUTOR-B, T4)
   reorgViewCount: '{n} Cards from {m} Boards',
-  boardHandCount: '{n} Cards', boardHandDeleted: '{n} Cards deleted', boardHandTrashAsk: 'Send {n} Cards to Trash?',   // several Cards in her hand
+  boardHandCount: '{n} Cards', boardHandDeleted: '{n} Cards deleted', boardHandTrashAsk: 'Send {n} Cards to the Trash?',   // several Cards in her hand
   reorgViewCountOneBoard: '{n} Cards from 1 Board',
   reorgViewCountOne: '1 Card from 1 Board',
   reorgViewGroupBy: 'Group by Board',

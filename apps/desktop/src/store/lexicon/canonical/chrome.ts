@@ -2342,7 +2342,7 @@ export const CANONICAL_CHROME = {
   // Several Cards in her hand (Fable, Dec 26): the line at the Board's foot, the toast, the ask, and the act that makes them one group
   boardHandCount: '{n} Cards',
   boardHandDeleted: '{n} Cards deleted',
-  boardHandTrashAsk: 'Send {n} Cards to Trash?',
+  boardHandTrashAsk: 'Send {n} Cards to the Trash?',
   boardGroup: 'Group',
   graftHideAria: 'Hide from this page',
   graftHiddenLine: '{title} hidden from this page.',

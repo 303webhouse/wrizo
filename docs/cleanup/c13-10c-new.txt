@@ -4690,5 +4690,5 @@ authTagline=For humans who write.
 # (Fable, Dec 26: several Cards at once, brief-several-cards)
 boardHandCount={n} Cards
 boardHandDeleted={n} Cards deleted
-boardHandTrashAsk=Send {n} Cards to Trash?
+boardHandTrashAsk=Send {n} Cards to the Trash?
 boardGroup=Group
