@@ -20,11 +20,12 @@ await withHarness(async (app) => {
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50')");
   await app.reload();
-  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoDocSettings && !!window.wrizoTheme && !document.querySelector('.wz-splash')", { label: 'the seams', timeout: 30000 });
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme && !document.querySelector('.wz-splash')", { label: 'the seams', timeout: 30000 });
   await ev(`(() => { const W = window; for (const [id, type] of [['fp-a', 'paper'], ['fp-b', 'paper'], ['fp-s', 'story']]) { W.wrizoCreateJournalPage({ id, text: '', source: 'page', origin: 'loose', createdAt: '2026-04-01T00:00:00.000Z' }); W.wrizoPatchEntry(id, { pageSettings: { menuType: type, name: 'Title Page' } }); } W.wrizoFlushNow(); W.wrizoTheme.set('machina'); })()`);
   const open = async (id) => {
     await ev(`localStorage.setItem('wrizo-mode-page-${id}', 'draft'); history.replaceState(null, '', '/?reorg=1&arbor2=0#/page/${id}')`); await app.reload();
     await app.waitFor("!!document.querySelector('.forward-only-editor, .wz-template-sheet') && !document.querySelector('.wz-splash')", { label: id, timeout: 30000 }).catch(() => {});
+    await app.waitFor('!!window.wrizoDocSettings', { label: 'the settings seam', timeout: 20000 });
     await sleep(1200);
     return ev(SEE);
   };
