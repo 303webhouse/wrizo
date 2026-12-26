@@ -15,7 +15,7 @@
 // two formats - the plain characters for other apps, Wrizo's own markup beside them (store/clipboardFormat.ts) - and a cut then deletes
 // through replaceRange, the same rule a native cut's input rebuild applied (it has to: once the clipboard is written, the browser deletes
 // nothing).
-import { backspaceAt, closersAt, deleteAt, enterAt, escapeTyped, nativeRange, overLines, reabsorb, replaceRange, snapCaret, snapCaretAfterClick, stepLeft, stepRight, wordBackspaceAt, wordDeleteAt, type EditResult } from './hiddenMarks';
+import { backspaceAt, chosenRange, closersAt, deleteAt, enterAt, escapeTyped, nativeRange, reabsorb, replaceRange, snapCaret, snapCaretAfterClick, stepLeft, stepRight, wordBackspaceAt, wordDeleteAt, type EditResult } from './hiddenMarks';
 import { extendSelection, placeCaret, selectionEnds } from './hiddenMarksDom';
 import { revealCaret } from './caretInView';
 import { boxedHere, caretX, stepLine } from './lineSteps';
@@ -75,7 +75,7 @@ export function hiddenMarkEditingFor(el: HTMLElement): HiddenMarkEditing | undef
 
 export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing {
   const { el } = host;
-  let beforeEdit: { text: string; start: number; end: number } | null = null;
+  let beforeEdit: { text: string; start: number; end: number; typed?: string | null } | null = null;
   let exit: { closeAt: number; closers: string; wsEnd: number } | null = null;
   let pointerDown = false;
   let lastSnap = -1;
@@ -122,14 +122,18 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
       }
     }
     const T = before.text;
-    let P = 0;
-    const maxP = Math.min(T.length, after.length, before.start);
-    while (P < maxP && T[P] === after[P]) P++;
-    let S = 0;
-    const maxS = Math.min(T.length - Math.max(P, before.end), after.length - P);
-    while (S < maxS && T[T.length - 1 - S] === after[after.length - 1 - S]) S++;
-    const ins = after.slice(P, after.length - S);
-    let span = nativeRange(T, P, before.end > before.start ? overLines(T, P, T.length - S, ins) : T.length - S);
+    let P = 0, S = 0, ins = before.typed ?? '';
+    if (before.typed != null && T.slice(before.start, before.end).includes('\n')) {
+      // Chosen words that cross lines: the browser joins the lines its own way and can take one more line break along (a bullet typed over in front of a heading), so what is left is worked out from what she chose and typed.
+      P = before.start; S = T.length - before.end;
+    } else {
+      const maxP = Math.min(T.length, after.length, before.start);
+      while (P < maxP && T[P] === after[P]) P++;
+      const maxS = Math.min(T.length - Math.max(P, before.end), after.length - P);
+      while (S < maxS && T[T.length - 1 - S] === after[after.length - 1 - S]) S++;
+      ins = after.slice(P, after.length - S);
+    }
+    let span = (before.end > before.start ? chosenRange : nativeRange)(T, P, T.length - S, ins);
     if (span.s === span.e && ins === '') return null;
     // a note's mark is one thing to an edit too (a phone's Backspace comes this way, with no key): cut into, it goes whole; a note line's lead is left standing
     if (reorgFor(getTheme())) {
@@ -169,7 +173,7 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     const o = getSelectionOffsets(el);
     if (!o) return;
     const text = host.plainNow();
-    beforeEdit = { text, start: Math.min(o.start, text.length), end: Math.min(o.end, text.length) };
+    beforeEdit = { text, start: Math.min(o.start, text.length), end: Math.min(o.end, text.length), typed: it === 'insertText' ? e.data : it.startsWith('delete') ? '' : null };
   };
 
   const enter = (e: KeyboardEvent): boolean => {
@@ -309,7 +313,7 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     // a note's mark is one thing to Copy and Cut: a selection ending inside one takes it whole; a cut that only nibbles a note line's lead cuts nothing
     const whole = reorgFor(getTheme()) ? wholeNotes(text, s, t) : { s, e: t };
     putOnClipboard(e.clipboardData, copyPayload(text, whole?.s ?? s, whole?.e ?? t), !el.closest('[data-talk-card]'));
-    if (e.type === 'cut' && whole) { beforeEdit = null; commit(replaceRange(text, whole.s, whole.e, ''), 'atomic'); }
+    if (e.type === 'cut' && whole) { const c = chosenRange(text, whole.s, whole.e, ''); beforeEdit = null; commit(replaceRange(text, c.s, c.e, ''), 'atomic'); }
   };
   el.addEventListener('copy', onCopyOrCut);
   el.addEventListener('cut', onCopyOrCut);

@@ -1,5 +1,5 @@
 // a copy puts two formats on the clipboard - plain characters for other apps and Wrizo's markup for Wrizo - both from the one reader (markRuns), line by line, so they cannot disagree [clipboardFormat §1]
-import { escapeTyped, overLines, replaceRange } from './hiddenMarks';
+import { chosenRange, escapeTyped, linesLandAt, replaceRange } from './hiddenMarks';
 import { citePrinted } from './citeMarks';
 import { closeMark, readEscapes, readLead, readMarks, removeMarkers, stripLine, type MarkRun } from './markRuns';
 import { recordShadow } from './voiceWall';
@@ -176,7 +176,8 @@ function fitFragment(fragment: string, text: string, at: number): string {
 /** A paste of `plain` over [s, e) of `text`: the trusted `fragment` as markup when it reads, where it lands, as exactly the characters the
  *  literal paste would show; otherwise the literal paste (typed-literal: escaped). */
 export function pasteEdit(text: string, s: number, e: number, fragment: string | null, plain: string): { text: string; caret: number; formatted: boolean } {
-  e = overLines(text, s, e, lf(plain));
+  if (e > s) ({ s, e } = chosenRange(text, s, e, lf(plain)));
+  else s = e = linesLandAt(text, s, lf(plain));
   const L = replaceRange(text, s, e, escapeTyped(lf(plain), text, s));
   if (fragment !== null) {
     const F = replaceRange(text, s, e, fitFragment(fragment, text, s));
