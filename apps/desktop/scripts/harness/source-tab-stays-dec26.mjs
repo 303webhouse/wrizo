@@ -72,6 +72,10 @@ await withHarness(async (app) => {
     //>}
     for (const [back, dir] of [[false, 'Tab past its last control'], [true, 'Shift + Tab before its first']]) {
       await standAt();
+      // as her hand does it: a press in the Card (its box, or its words) takes the selection off her Page; then the keyboard to the end of the menu she is leaving by
+      const inCard = await ev("(() => { const e = document.querySelector('.wz-link-dock input, .wz-link-dock textarea') || [...document.querySelectorAll('.wz-link-dock p, .wz-link-dock li, .wz-link-dock h3, .wz-link-dock div')].find((x) => !x.children.length && x.textContent.trim()); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: r.left + Math.min(20, r.width / 2), y: r.top + r.height / 2 }; })()");
+      if (inCard) await press(inCard.x, inCard.y);
+      const left = await ev("!getSelection().anchorNode || !document.querySelector('.forward-only-editor').contains(getSelection().anchorNode)");
       await ev(`(() => { const all = ${controls}; all[${back ? 0 : 'all.length - 1'}]?.focus(); })()`);
       const from = await at();
       const was = String(await text());
@@ -79,7 +83,7 @@ await withHarness(async (app) => {
       for (const c of 'zz') await app.typeKeys(c);
       await sleep(500);
       const now = await text();
-      ok(`${whose} Card [successor]: ${dir} leaves it, and on her Page she stands in her sentence where she was`, n > 0 && from.inMenu && tabs > 0 && now === was.slice(0, AT) + 'zz' + was.slice(AT), { tabs, now: String(now).slice(0, 90) });
+      ok(`${whose} Card [successor]: ${dir} leaves it, and on her Page she stands in her sentence where she was`, n > 0 && !!inCard && left && from.inMenu && tabs > 0 && now === was.slice(0, AT) + 'zz' + was.slice(AT), { tabs, left, inCard: !!inCard, now: String(now).slice(0, 90) });
     }
   }
   // A SCRIPT: Tab from a menu brings her back to the line she was in, where she stood in it (only the line she is in is a field)
