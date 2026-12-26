@@ -99,9 +99,10 @@ export async function walkWork(NAME) {
       const p = await ev(reach(sel, text)); await app.mouseMove(p.x - 20, p.y - 12); await app.mouseMove(p.x, p.y); await sleep(350); await app.mouseDown(p.x, p.y); await sleep(30); await app.mouseUp(p.x, p.y); await sleep(pause); return true;
     };
     const snap = async (n) => { try { fs.writeFileSync(path.join(FRAMES, `${device}-${n}.png`), Buffer.from(await app.screenshot(), 'base64')); } catch { saw('no picture', n); } };
-    const words = () => ev("document.querySelector('.forward-only-editor')?.innerText ?? null");
+    const LIVE = "[...document.querySelectorAll('.forward-only-editor')].find((e) => !e.closest('.wz-letter-measure'))";
+    const words = () => ev(`(${LIVE})?.innerText ?? null`);
     const buttons = () => ev("[...document.querySelectorAll('button')].filter((b) => b.getClientRects().length && b.textContent.trim()).map((b) => b.textContent.trim().replace(/\\s+/g, ' ')).slice(0, 40)");
-    const caretEnd = () => ev("(() => { const e = [...document.querySelectorAll('.forward-only-editor')].pop(); if (!e) return false; e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
+    const caretEnd = () => ev("(() => { const e = [...document.querySelectorAll('.forward-only-editor')].find((x) => !x.closest('.wz-letter-measure')); if (!e) return false; e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
     const toDraft = async () => { if (await ev("!!document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')")) await press('.reorg-top .desk-mode-tab[data-mode-key="draft"]', 1200); };
     const key = async (k, code, vk, modifiers = 0) => { await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers }); };
     return { app, ev, wait, press, snap, words, buttons, caretEnd, toDraft, key };
@@ -169,6 +170,8 @@ export async function walkWork(NAME) {
         await sleep(900);
         await lap.snap('05-table-typed');
         saw('the table, typed', await lap.words());
+        await lap.toDraft(); await lap.caretEnd(); await lapApp.type(' AFTERTABLE the crossing takes forty minutes.'); await sleep(1500);
+        saw('typed after the table', await lap.words());
         saw('the table in her words', (await onServer('CELLSOUTH', 30000)));
       });
 
@@ -177,12 +180,12 @@ export async function walkWork(NAME) {
         saw('Import shows', await lap.ev("document.body.innerText.replace(/\\s+/g, ' ').slice(0, 300)"));
         saw('Import buttons', await lap.buttons());
         await lap.snap('06-import');
-        if (!(await lap.ev("!!document.querySelector('[data-import-file-input]')"))) { await lap.press('button', 1200, 'Top Drawer'); saw('Import, after the first pick', await lap.buttons()); }
+        if (await lap.ev("document.body.innerText.includes('Which project?')")) { await lap.press('button', 1500, 'My Project'); saw('Import, after the project', await lap.ev("document.body.innerText.replace(/\\s+/g, ' ').slice(0, 300)")); saw('its buttons', await lap.buttons()); await lap.snap('06b-import-step'); }
         await lapApp.cdp('DOM.enable', {});
         const doc = await lapApp.cdp('DOM.getDocument', { depth: 1 });
-        const found = await lapApp.cdp('DOM.querySelector', { nodeId: doc.result.root.nodeId, selector: '[data-import-file-input]' });
-        if (!found.result.nodeId) { saw('no file chooser', await lap.buttons()); return; }
-        await lapApp.cdp('DOM.setFileInputFiles', { files: [WORD], nodeId: found.result.nodeId });
+        const found = await lapApp.cdp('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '[data-import-file-input]' });
+        if (!found.nodeId) { saw('no file chooser', await lap.buttons()); return; }
+        await lapApp.cdp('DOM.setFileInputFiles', { files: [WORD], nodeId: found.nodeId });
         await sleep(3000);
         await lap.snap('07-import-chosen');
         saw('after choosing', await lap.ev("document.body.innerText.replace(/\\s+/g, ' ').slice(0, 500)"));
