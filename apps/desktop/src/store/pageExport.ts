@@ -28,7 +28,7 @@ import { docCalled } from './docName';
 // so in the file itself" — that is a property of the FILE, not of the
 // clipboard payload Copy already ships.
 //
-// Exported file BODY TEXT (titles, "(No pages…)",
+// Exported file BODY TEXT (titles,
 // section separators) is deliberately NOT routed through deskLexicon: that
 // seam is reactive UI vocabulary keyed to the live theme
 // (Plateau/Flux/…) and rendered by hook-bearing components; an exported
@@ -260,7 +260,7 @@ function partBlock(entry: JournalEntry): string {
 // choice the brief's own words invite ("builder's call, disclosed").
 export function exportBinderDocument(project: Project): MultiDocResult {
   const pages = getBinderPages(project.id).slice().sort(compareSections);
-  const content = pages.length ? pages.map(partBlock).join(PAGE_SEPARATOR) : '(No pages in this binder yet.)';
+  const content = pages.map(partBlock).join(PAGE_SEPARATOR);   // none: an empty file, and no line of ours (Fable, Dec 25, 11:45)
   const filename = `${safeFilenameBase(project.title, dateStampFallback())}.md`;
   return { filename, content, count: pages.length };
 }
