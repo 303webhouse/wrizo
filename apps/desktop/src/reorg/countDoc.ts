@@ -7,7 +7,7 @@ import { WORD_FACE } from '../store/pageGeometry';
 import { ensureFaceLoaded } from '../store/fontRoster';
 import { readFigures, type Figure } from '../store/figures';
 import { figureBlocks } from '../store/pageFigures';
-import { endUnits, noteRule, sectionNotes, type SectionNotes } from '../store/pageNotes';
+import { addEnds, endUnits, noteRule, sectionNotes, type SectionNotes } from '../store/pageNotes';
 import { buildsContents, contentsRows } from '../store/builtSources';
 import { getJournalEntry } from '../store/persistence';
 
@@ -59,7 +59,7 @@ export async function countDoc(entryId: string, ids: readonly string[], stale: (
     return { units: its ? framed(its, f, figureBlocks(entryId, texts[i]!, dressOf(p.setup, p.face, p.points)), noted[i]) : [], H: f.H, newPage: f.newPage, ...(f.picture ? { whole: true } : {}), ...(noted[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
   });
   const tail = parts.map((x) => x.units.length > 0).lastIndexOf(true);
-  if (tail >= 0) parts[tail] = { ...parts[tail]!, units: [...parts[tail]!.units, ...endUnits(noted, texts[tail]!.length)] };
+  if (tail >= 0) addEnds(parts, tail, endUnits(noted, texts[tail]!.length), !!list[tail]!.endsPage);
   return { list, texts, figures, noted, parts, paged: paginate(parts) };
 }
 

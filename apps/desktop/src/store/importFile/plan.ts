@@ -10,7 +10,7 @@ import { Refusal, type Behind, type Block, type Bullet, type Para, type Picture,
 
 export interface PlanPicture { data: Uint8Array; type: string; w: number; h: number; caption: string; note: string; alt: string }
 /** `text` holds a line `\u0001n\u0001` where `pictures[n]` goes (store/importFile/make.ts writes the picture's line there once the file is kept). */
-export interface PlanSection { name: string | null; level: 0 | 1 | 2; text: string; words: number; pictures: PlanPicture[] }
+export interface PlanSection { name: string | null; level: 0 | 1 | 2; text: string; words: number; pictures: PlanPicture[]; /** her Title Page, as the app's own file says */ titlePage?: true }
 /** `words`: every word that comes in, Section names included; a Section's own `words` is what its Page will count. */
 export interface ImportPlan { fileName: string; title: string | null; sections: PlanSection[]; words: number; tables: number; pictures: number; notes: number; behind: Behind; tracked: boolean }
 
@@ -137,7 +137,7 @@ function uncaption(under: readonly Run[], alt: string): { caption: Run[]; note: 
 }
 
 // ---- where the Sections begin -----------------------------------------------------------------------------------------------------------------------------------------
-interface Start { name: string | null; level: 0 | 1 | 2 }
+interface Start { name: string | null; level: 0 | 1 | 2; titlePage?: true }
 function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number, Start>; dropped: Set<number> } {
   const blocks = read.blocks;
   const starts = new Map<number, Start>(), dropped = new Set<number>();
@@ -150,7 +150,10 @@ function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number,
       if (m.at === 'keep') return;   // a Heading 1 she wrote inside a Section
       if (m.at === 'title' && isPara(b)) { title = plain(b.runs); dropped.add(k); }
       else if (m.at === 'name' && isPara(b)) { starts.set(k, { name: plain(b.runs), level: clamp(m.level) }); dropped.add(k); }
-      else starts.set(k, { name: null, level: clamp(m.level) });
+      else {
+        if (m.saidTitle) title = m.saidTitle;   // the file's title, not printed over her Title Page
+        starts.set(k, { name: m.said ?? null, level: clamp(m.level), ...(m.cover ? { titlePage: true as const } : {}) });
+      }
     });
     return { title, starts, dropped };
   }
@@ -346,10 +349,10 @@ export function planImport(file: ReadFile, fileName: string, opts: { keepPicture
   const mine = file.blocks.some((b) => b.mark);   // a Word file Wrizo wrote
   const read: ReadFile = { ...file, blocks: ours.blocks };
   const { title, starts, dropped } = sectionsOf(read);
-  const groups: Array<{ name: string | null; level: 0 | 1 | 2; at: Array<{ b: Block; k: number }> }> = [{ name: null, level: 0, at: [] }];
+  const groups: Array<Start & { at: Array<{ b: Block; k: number }> }> = [{ name: null, level: 0, at: [] }];
   read.blocks.forEach((b, k) => {
     const s = starts.get(k);
-    if (s) groups.push({ name: s.name, level: s.level, at: [] });
+    if (s) groups.push({ ...s, at: [] });
     if (!dropped.has(k) && !ours.taken.has(k)) groups[groups.length - 1].at.push({ b, k });
     // a note cited in a chapter's heading stands at the head of its Section: no note is lost
     else if (s && isPara(b) && b.runs.some((r) => r.note !== undefined)) groups[groups.length - 1].at.push({ b: { kind: 'p', runs: b.runs.filter((r) => r.note !== undefined) }, k: -1 - k });
@@ -362,7 +365,7 @@ export function planImport(file: ReadFile, fileName: string, opts: { keepPicture
     if (!keep) gone += g.at.filter((x) => x.b.kind === 'picture' && x.b.data).length;
     if (!g.name && !made.text.trim()) continue;
     tables += made.tables; pictures += made.pictures.length; notes += made.notes;
-    sections.push({ name: g.name, level: g.level, text: made.text, words: counted(made.text, made.pictures), pictures: made.pictures });
+    sections.push({ name: g.name, level: g.level, text: made.text, words: counted(made.text, made.pictures), pictures: made.pictures, ...(g.titlePage ? { titlePage: true as const } : {}) });
   }
   const inPages = sections.reduce((n, s) => n + s.words, 0);
   if (!inPages && !pictures && !tables) throw new Refusal('importNoWords');

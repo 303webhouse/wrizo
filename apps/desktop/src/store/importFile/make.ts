@@ -54,7 +54,7 @@ export async function makeFile(plan: ImportPlan, projectId: string, kind: Import
       pageType: kind,
       source: 'page',
       origin: 'project',
-      pageSettings: { ...bornPageSettings(), ...(s.name ? { name: s.name } : {}), ...(s.level ? { level: s.level } : {}) },
+      pageSettings: { ...bornPageSettings(), ...(s.name ? { name: s.name } : {}), ...(s.level ? { level: s.level } : {}), ...(s.titlePage ? { template: 'title' as const } : {}) },
       ...(numbered ? { orderIndex: next } : {}),
       importedAt: at,
       createdAt: at,

@@ -154,7 +154,9 @@ const MUT = [
   ['an unnamed Part gets a heading of its own words', 'HEAD', (t) => t.replace('const name = p.name.trim();', () => "const name = p.name.trim() || body.split('\\n')[0];")],
   ['the headings ignore the level', 'HEAD', (t) => t.replace("Math.max(0, Math.min(2, p.level))", () => '0')],
   ['a titleless Doc keeps the deeper base', 'HEAD', (t) => t.replace('const base = title === null ? 1 : 2;', () => 'const base = 2;')],
-  ['a loose page gets a title anyway', 'TITLE', (t) => t.replace('if (title !== null) blocks.push', () => "if (true) blocks.push").replace('head(title, 1)', () => "head(String(title ?? ''), 1)")],
+  // SUPERSEDED (EXPORT, Dec 25: the title line also asks whether a Title Page says the title, so the mutant's first text is gone). As it stood:
+  //> ['a loose page gets a title anyway', 'TITLE', (t) => t.replace('if (title !== null) blocks.push', () => "if (true) blocks.push").replace('head(title, 1)', () => "head(String(title ?? ''), 1)")],
+  ['a loose page gets a title anyway', 'TITLE', (t) => t.replace('if (title !== null && !coveredTitle(chosen)) blocks.push', () => "if (true) blocks.push").replace('head(title, 1)', () => "head(String(title ?? ''), 1)")],
   // ORIGINAL, SUPERSEDED Nov 21 (footnotes: publishingText.ts now lays each Part through layNotes and keeps a Part with only notes, so this anchor no longer lands; its successor stands below), kept verbatim:
   // ['an empty unnamed Part leaves a blank block', 'EMPTY', (t) => t.replace('if (!body && !name) continue;', () => 'if (!body && !name) blocks.push(\'\');')],
   ['an empty unnamed Part leaves a blank block', 'EMPTY', (t) => t.replace('if (!body && !name && laid.foot.length === 0) continue;', () => "if (!body && !name && laid.foot.length === 0) blocks.push('');")],

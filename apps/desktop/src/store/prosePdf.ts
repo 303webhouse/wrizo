@@ -372,7 +372,10 @@ export type ProsePdf = { bytes: Uint8Array<ArrayBuffer>; pages: PdfPage[] } | { 
 function layPages(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>, how = PLAIN): Page[] {
   const last = doc.pages.length > 1 ? { sec: doc.pages.length - 1 } : {};
   const ends: Block[] = doc.endnotes.map((segs, i) => ({ ...last, lines: [[{ text: noteMark({ kind: 'endnote', id: i + 1 }), sup: true }, { text: ' ' }, ...segs]] }));
-  const all = [...doc.blocks.slice(0, doc.tail), ...ends, ...doc.blocks.slice(doc.tail)];
+  const after = [...ends, ...doc.blocks.slice(doc.tail)];
+  // a last Section that stands alone (her list of sources): the endnotes, or what she attached, begin a page
+  if (doc.ended && after.length) after[0] = { ...after[0]!, fresh: true };
+  const all = [...doc.blocks.slice(0, doc.tail), ...after];
   // her Contents names the pages of this file: laid once to learn where each Section starts, then with the numbers in (their room was kept, so nothing moves)
   const starts = new Map<string, number>();
   const pages = paginate(all, doc.pages, doc.footnotes, starts, how);

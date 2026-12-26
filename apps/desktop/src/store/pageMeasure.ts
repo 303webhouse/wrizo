@@ -367,7 +367,7 @@ export function docSections(id: string): JournalEntry[] {
 }
 
 /** The Doc as the file takes it: its title over the first page (a set she made), and each Section's setup, face, size, name and depth. */
-export interface DocPart { /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection: it begins a page (store/builtSources.ts isCollection) */ ownPage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number } }
+export interface DocPart { /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection: it begins a page (store/builtSources.ts isCollection) */ ownPage?: boolean; /** and what follows it begins another: her Title Page, her list of sources (reorg/publishing.ts) */ endsPage?: boolean; /** no name is printed over it, the file's title among them */ titlePage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number } }
 export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   const entries = docSections(id);
   const e = entries.find((x) => x.id === id);
@@ -379,6 +379,9 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
     points: x.pageSettings?.size ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
     ...(buildsItself(x) || buildsContents(x) ? { built: true } : {}),
     ...(menuTypeOf(x.id) === 'poem' ? { poem: true, ...(collection ? { ownPage: true } : {}) } : {}),
+    // her list of sources and her Title Page stand on pages of their own, and no name is printed over a Title Page (reorg/publishing.ts)
+    ...(x.pageSettings?.template === 'bibliography' ? { ownPage: true, endsPage: true } : {}),
+    ...(x.pageSettings?.template === 'title' && x.pageType !== 'script' && x.pageType !== 'board' ? { titlePage: true, bare: true, ownPage: true, endsPage: true } : {}),
     ...(isMapSection(x) ? { bare: true, ...((m) => (m ? { map: m } : {}))(mapStands(x)) } : {}),
     // her Family Tree under its name; with nobody in it, nothing, its name either
     ...(isTreeSection(x) ? ((t) => (t ? { tree: t } : { bare: true }))(treeStands(x)) : {}),

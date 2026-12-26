@@ -32,7 +32,7 @@ import { figureLabel, offerFor } from '../store/fillSpace';
 import { fillThisSpace } from '../store/fillSpaceAct';
 import { readFigures } from '../store/figures';
 import { deskTerm } from '../store/deskLexicon';
-import { endUnits, noteRule, sectionNotes, withNotes, type SectionNotes } from '../store/pageNotes';
+import { addEnds, endUnits, noteRule, sectionNotes, withNotes, type SectionNotes } from '../store/pageNotes';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
@@ -69,16 +69,16 @@ const treeH = (setup: PageSetup, tree: { w: number; h: number }, H: number): num
 export function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
   let any = { head: false, foot: false };
   parts.forEach((p, i) => { if (holds(p, texts[i]!)) { const s = standsAt(p.setup); any = { head: any.head || s.head, foot: any.foot || s.foot }; } });
-  let prev: PageSetup | null = null, alone = false;   // alone: the picture before stands on a page of its own
+  let prev: PageSetup | null = null, alone = false;   // alone: what stands before (a picture, her Title Page, her list of sources) has its page to itself
   return parts.map((p, i) => {
     const turned = !!p.map?.turned;
     // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25, 4:36 and 5:31 pm), no switch; the Word file and the PDF have the same rule (store/proseDoc.ts). The parts of a single Poem run on
     const newPage = prev !== null && (alone || turned || !!p.ownPage || !sameSetup(prev, p.setup));
     const flowGap = prev !== null && !newPage;
     let lead = 0;
-    if (title !== null && prev === null) lead += headingPitch(1, WORD_FACE, p.setup);
+    if (title !== null && prev === null && !(p.titlePage && texts[i]!.trim())) lead += headingPitch(1, WORD_FACE, p.setup);
     if (p.name && !p.bare) lead += headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
-    if (holds(p, texts[i]!)) { prev = p.setup; alone = turned; }
+    if (holds(p, texts[i]!)) { prev = p.setup; alone = turned || !!p.endsPage; }
     const H = pageBody(p.setup, any).body * PT_PX;
     return { H, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing), ...(p.poem ? { keep: true, ...(p.ownPage && p.name && !p.bare ? { named: true } : {}) } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
   });
@@ -278,7 +278,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         });
         // the endnotes follow the Doc's last words
         const last = parts.map((x) => x.units.length > 0).lastIndexOf(true);
-        if (last >= 0) parts[last] = { ...parts[last]!, units: [...parts[last]!.units, ...endUnits(notes, texts[last]!.length)] };
+        if (last >= 0) addEnds(parts, last, endUnits(notes, texts[last]!.length), !!run.parts[last]!.endsPage);
         const paged = paginate(parts);
         const own = paged.parts[at]!;
         breaks = own.breaks; before = own.before; total = paged.total; used0 = own.used0; openFrame = frames[at]!;

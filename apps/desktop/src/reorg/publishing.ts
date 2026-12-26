@@ -70,8 +70,6 @@ export interface PubViewPart extends PubPart {
   indexPaged?: (ids: readonly string[], plan: PubPlan | null) => ReturnType<NonNullable<PubPart['builds']>>;
   /** a Title Page's five fields, which the e-book sets as its title page (reorg/publishEpub.ts) */
   sheet?: TitleSheetFields;
-  /** it is a Title Page, in whatever layout (a manuscript sets its own: reorg/submissionOut.ts) */
-  titlePage?: true;
   /** Word only: her Index is written as Word's own (store/wordIndex.ts) */
   wordIndex?: boolean;
   /** Word only (D7): its characters go as they are (a screenplay, a board, a template that is not prose); the page's own face and size when she chose them */
@@ -82,6 +80,8 @@ export interface PubViewPart extends PubPart {
   poem?: true;
   /** a Section of a collection of poems: it begins a page in Word and the PDF, as in the count */
   ownPage?: true;
+  /** and what follows it begins another (with ownPage: her Title Page and her list of sources, each on pages of its own) */
+  endsPage?: true;
   verse?: readonly (number | null)[];
   /** Word and PDF (Nick, Dec 19: the export honours Page Setup): the five keys her Page Setup stored for this Section, those she has (store/proseDoc.ts reads a missing one as the app's default) */
   page?: Partial<PageSetup>;
@@ -236,11 +236,12 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       ...(chart || (family && !tree) ? { bare: true } : {}), ...(tree ? { pictured: true } : {}),
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
-      ...(tpl === 'bibliography' ? { hang: true } : {}),
+      ...(tpl === 'bibliography' ? { hang: true, ownPage: true as const, endsPage: true as const } : {}),
       // a Poem keeps its stanzas whole in Word and the PDF, and carries its line numbers there where she has them on (store/verse.ts)
       ...(prose && menuTypeOf(e.id) === 'poem' ? { poem: true as const, ...(lineNumbersOn(e.id) ? { verse: verseNumbers(files.src.replace(/\s+$/, '').replace(/^\u0003\d+\u0004$/gm, '')) } : {}) } : {}),
       ...(collection && menuTypeOf(e.id) === 'poem' ? { ownPage: true as const } : {}),
-      ...(isTitlePage(e) ? { titlePage: true as const } : {}),
+      // no name over a Title Page (Fable, Dec 25, 8:03 pm): the Word file carries it out of sight and gives it back (store/proseDocx.ts)
+      ...(isTitlePage(e) ? { titlePage: true as const, bare: true, ownPage: true as const, endsPage: true as const } : {}),
       ...(sheet ? { sheet } : {}),
       cites: citedBy(hers.text ?? ''),
       ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => {

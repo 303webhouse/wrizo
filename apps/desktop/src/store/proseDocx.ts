@@ -269,6 +269,9 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
   if (!stands) return null;
   const kept = shown ? proseDocWithNotes(title, shown.parts, ids, plan, attach, starts) : null;
   const doc = shown && kept ? shown.merge(kept, stands) : stands;
+  // a last Section that stands alone (her list of sources): what she attached begins a page; and Word sets its own endnotes after the last paragraph, so with none attached an empty one begins that page
+  if (doc.ended && doc.blocks.length > doc.tail) doc.blocks[doc.tail] = { ...doc.blocks[doc.tail]!, fresh: true };
+  else if (doc.ended && doc.endnotes.length > 0) doc.blocks.push({ lines: [[]], fresh: true, ...(doc.pages.length > 1 ? { sec: doc.pages.length - 1 } : {}) });
   // each setup's foot and head, one part for each different one (two setups that print alike share it)
   const feet: string[] = [], heads: string[] = [];
   // Word gives a Section with no head or foot the one before's, so once any Section has one, every other says plainly that it has none
@@ -319,7 +322,9 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     // a figure says how many paragraphs stand over and under its table or picture, so they go back into the figure
     const f = b.figure, whole = f && !f.beside && (f.art || f.head.length || f.rows.length);   // a cast row is a picture and words side by side, with no lines of its own to give back
     const fig = whole ? mk(`Fig${f.above.length}x${f.below.length}`) : '';
-    return `${b.mark ? mk(b.mark) : ''}${fig}${out}`;
+    // what is not printed over a Section (its name; over a Title Page, the file's title too) goes as more hidden bookmarks, in hex, a few letters to each (a bookmark's name is at most 40 of letters and digits)
+    const hidden = (kind: 'Said' | 'SaidT', words: string): string => (Array.from(new TextEncoder().encode(words), (x) => x.toString(16).padStart(2, '0')).join('').match(/.{1,24}/g) ?? []).map((h) => mk(kind + h)).join('');
+    return `${b.mark ? mk(b.mark) : ''}${b.said ? hidden('Said', b.said) : ''}${b.saidTitle ? hidden('SaidT', b.saidTitle) : ''}${fig}${out}`;
   }).join('');
   const notes = (['footnote', 'endnote'] as const).map((kind) => ({ kind, list: kind === 'footnote' ? doc.footnotes : doc.endnotes, file: NOTE_KINDS[kind].file })).filter((n) => n.list.length > 0);
   const enc = new TextEncoder();

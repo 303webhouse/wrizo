@@ -25,7 +25,7 @@ export interface Para {
 /** In a file Wrizo wrote: this block is the first of a figure — `above` caption paragraphs, the table or picture, then `below`. */
 export interface FigureMark { above: number; below: number }
 /** The app's own marks in a Word file it wrote (store/proseDocx.ts): its title, a Section's name, an unnamed Section's first words. */
-export interface SectionMark { at: 'title' | 'name' | 'start' | 'keep'; level: number }
+export interface SectionMark { at: 'title' | 'name' | 'start' | 'keep'; level: number; /** a Title Page */ cover?: true; /** a name, or over a Title Page the file's title, that was not printed */ said?: string; saidTitle?: string }
 export interface Table { kind: 'table'; rows: Run[][][]; breakBefore?: true; mark?: SectionMark; figure?: FigureMark; caption?: Run[]; note?: Run[] }
 /** `data` null: the picture is at an address or could not be had; nothing is asked for. */
 export interface Picture { kind: 'picture'; data: Uint8Array | null; type: string; w: number; h: number; alt: string; breakBefore?: true; mark?: SectionMark; figure?: FigureMark; caption?: Run[]; note?: Run[] }

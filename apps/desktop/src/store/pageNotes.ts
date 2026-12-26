@@ -4,7 +4,7 @@ import { readNotes } from '../reorg/footnotes';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from './theme';
 import { citesAreNotes, citesOut } from './citePrinter';
-import type { LineUnit } from './pageBreaks';
+import type { LineUnit, RunPart } from './pageBreaks';
 import { dressKey, dressOf, type Dress, type Laid } from './pageMeasure';
 import { inline, type PageSetup } from './proseDoc';
 
@@ -75,4 +75,11 @@ export function withNotes(laid: Laid, notes: SectionNotes | null): Laid {
 export function endUnits(all: ReadonlyArray<SectionNotes | null>, base: number): LineUnit[] {
   const trail = all.flatMap((s) => (s ? s.notes.filter((n) => n.end || n.line < 0) : []));
   return trail.map((n) => ({ h: n.h, n: 1, starts: [0], base }));
+}
+
+/** `ends` after the last Section's words (`parts[last]`): on their page, or on a page of their own where that Section has its pages to itself (her list of sources). */
+export function addEnds(parts: RunPart[], last: number, ends: LineUnit[], alone: boolean): void {
+  if (!ends.length) return;
+  if (alone) parts.push({ units: ends, H: parts[last]!.H, newPage: true });
+  else parts[last] = { ...parts[last]!, units: [...parts[last]!.units, ...ends] };
 }

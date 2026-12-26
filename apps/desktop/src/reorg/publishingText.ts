@@ -39,6 +39,8 @@ export interface PubPart {
   builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
   /** no heading is printed over it (her Map: the picture has its own title, as on her Page), so where its words are none, as in Markdown and plain text, nothing of it is written */
   bare?: boolean;
+  /** it is a Title Page, in whatever layout: it says its own title (coveredTitle), and a manuscript sets its own (reorg/submissionOut.ts) */
+  titlePage?: true;
   /** its words are a picture alone, under its name (her Family Tree): where words alone go, as in Markdown and plain text, nothing of it is written, its name either */
   pictured?: boolean;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
@@ -155,6 +157,9 @@ export function planBlock(plan: PubPlan, format: PubFormat): string {
   return rows.map((r) => `${'  '.repeat(r.depth)}${r.number} ${r.title}`).join('\n');
 }
 
+/** A TITLE PAGE SAYS ITS OWN TITLE (Fable, Dec 25, 8:03 pm: "no name is printed over a Title Page"): with one, written, first in what goes out, the Doc's name is not set over it either. */
+export const coveredTitle = (chosen: readonly PubPart[]): boolean => !!chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim()))?.titlePage;
+
 /** One file's text. `title` null: the Doc is one loose page, whose words are the whole document, so nothing is put above them. For html this is the fragment (wrapHtml makes the page).
  *  `plan`, when given with rows, goes after the title and before the first Part, under a heading of the Parts' own level; with no Part chosen nothing goes out, the Plan included.
  *  `attach`, when given with items, goes LAST (after the Parts and after the endnotes), under one heading of the Parts' own level and each asset under its own title one level down; the assets are attached to the Doc, they are not its body. */
@@ -164,7 +169,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   const blocks: string[] = [];
   const base = title === null ? 1 : 2;
   const head = (name: string, level: number): string => (format === 'md' ? `${'#'.repeat(level)} ${name}` : format === 'html' ? `<h${level}>${esc(name)}</h${level}>` : name);
-  if (title !== null) blocks.push(head(title, 1));
+  if (title !== null && !coveredTitle(chosen)) blocks.push(head(title, 1));
   if (plan && plan.rows.length > 0) blocks.push(head(plan.label, base), planBlock(plan, format));
   const counters = { fn: 0, en: 0 };
   const first = new Set<string>();

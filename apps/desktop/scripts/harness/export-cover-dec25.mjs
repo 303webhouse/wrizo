@@ -7,6 +7,7 @@
 //   CV5  her Word file comes back as the same Sections, the Title Page a Title Page again under its own name (a long one, with letters past ASCII, too), and the file's title with it
 //   CV6  the count: the same new pages, no line kept for a name that is not printed; endnotes do not stand on the list's page
 //   CV7  with no Title Page the file's title still leads, and a list of sources as the only Section makes no blank page
+//   CV8  her endnotes do not stand on the list's page
 // Run: node scripts/harness/export-cover-dec25.mjs  (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -149,10 +150,12 @@ try {
   const laid = (alone) => { const parts = [{ units: unit, H: 100, newPage: false }, { units: unit, H: 100, newPage: true }]; (S.notes.addEnds ?? (() => {}))(parts, 1, unit, alone); return S.paginate(parts).total; };
   ok('CV6c the count: endnotes do not stand on the list\'s page (and elsewhere follow the last words)', typeof S.notes.addEnds === 'function' && laid(true) === 3 && laid(false) === 2, { alone: laid(true), not: laid(false) });
 
-  const noted = make([{ name: 'Why Keepers Stayed', text: `${BODY}[^1]\n[^en1]: The logs are in the county archive.` }, { name: 'References', text: LIST, template: 'bibliography' }]);
+  const noted = make([{ name: 'Why Keepers Stayed', text: `${BODY}[^e1]\n[^e1]: The logs are in the county archive.` }, { name: 'References', text: LIST, template: 'bibliography' }]);
   const notedPub = S.readPublication(noted.ids[0]);
   const plainPages = await pagesOf(notedPub);
   ok('CV7 with no Title Page the file\'s title still leads', plainPages[0]?.startsWith('Keeping the Light') && heads(parasOf(xmlOf(S.proseDocx(notedPub.title, notedPub.parts, null))), 'Keeping the Light').length === 1, plainPages);
+  const endsAt = parasOf(xmlOf(S.proseDocx(notedPub.title, notedPub.parts, null)));
+  ok('CV8 an endnote does not stand on the list\'s page: in the PDF it begins one, and in Word an empty paragraph begins the page its endnotes follow', plainPages.length === 3 && plainPages[2].includes('county archive') && !plainPages[1].includes('county archive') && endsAt[endsAt.length - 1]?.text === '' && !!endsAt[endsAt.length - 1]?.breaks, { plainPages, last: endsAt[endsAt.length - 1] });
   const alone = make([{ name: 'References', text: LIST, template: 'bibliography' }]);
   const alonePages = await pagesOf(S.readPublication(alone.ids[0]));
   ok('CV7b a list of sources as the only Section makes no blank page', alonePages.length === 1 && alonePages[0].includes('Bell, Ada'), alonePages);

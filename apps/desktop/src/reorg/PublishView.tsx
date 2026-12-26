@@ -15,7 +15,7 @@ import { usePublishPages } from './publishPages';
 import { fillVersion, subscribeFill } from '../store/fillSpaceAct';
 import { DownIcon } from './exportArt';
 import { attachedNow, closePick, includePlanNow, openPick, setPickOff, togglePick, usePickOff } from './publishPick';
-import type { PubFormat } from './publishingText';
+import { coveredTitle, type PubFormat } from './publishingText';
 
 // PUBLISHING AS A VIEW (reorg-plan-v2 #5; the prototype's FINALIZE page, docs/mockups/reorg/app.js renderPage "whole", reorg.css .whole-part and .whole-label): the whole Doc as one read-only scroll,
 // each Part under its heading, with what goes out and how at the foot. Behind ?reorg=1 in Machina, on a Page, and only after she presses Publish.
@@ -93,7 +93,7 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
       {/* PUBLISH SAYS FIRST (Fable, Dec 25, the way out) */}
       <div className="reorg-pub-label"><span data-pub-nothing="">{t('publishNothingPosted')}</span></div>
       <div className="reorg-pub-scroll" data-pub-scroll>
-        {doc.title !== null && <h1 className="reorg-pub-title">{doc.title}</h1>}
+        {doc.title !== null && !coveredTitle(doc.parts.filter((p) => !off.has(p.id))) && <h1 className="reorg-pub-title">{doc.title}</h1>}
         {doc.parts.map((p) => {
           const on = !off.has(p.id);
           return (
