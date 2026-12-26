@@ -127,7 +127,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   onText('symbols', 'reorgTextSymbols', '[data-text-fold="symbols"]', ['symbol', 'special character', 'em dash', 'copyright sign']),
   tool('headers', 'pageSetupHeaders', ['inkLetterText', 'findPageSettings'], 'lines', ['header', 'running head', 'top of the page'], { press: SETUP, light: '[data-switch="headers"]', needs: 'prose' }),
   tool('footers', 'pageSetupFooters', ['inkLetterText', 'findPageSettings'], 'lines', ['footer', 'foot of the page'], { press: SETUP, light: '[data-switch="footers"]', needs: 'prose' }),
-  tool('scenes', 'scriptScenesCol', ['scriptElements'], 'stack', ['scene', 'scene list', 'section', 'act', 'reorder', 'rearrange', 'move a scene'], { press: [front('parts')], keys: '[data-scene-li][data-here] [data-scene]', needs: 'script' }),
+  tool('scenes', 'scriptScenesCol', ['scriptElements'], 'stack', ['scene', 'scenes', 'scene list', 'section', 'sections', 'act', 'acts', 'reorder', 'rearrange', 'move a scene'], { press: [front('parts')], keys: '[data-scene-li][data-here] [data-scene]', needs: 'script' }),
   tool('newscene', 'scriptNewScene', ['scriptScenesCol'], 'stack', ['new scene', 'add a scene', 'next scene', 'start a scene'], { press: [front('parts')], light: '[data-scene-new]', needs: 'script' }),
   element('scene', 'scriptElScene', ['slugline', 'slug line', 'int', 'ext', 'heading']),
   element('action', 'scriptElAction', ['action', 'description', 'stage direction']),
