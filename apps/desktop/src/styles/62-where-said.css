@@ -1,7 +1,7 @@
 /* WHERE DID I SAY THAT? in Feedback (MOBILE-B; reorg/WhereSaid.tsx; the Wrizors' continuity frames 1, 9 and 10). Fills, no outlines; the drawn look's own names (58-drawn-look.css), with the theme's text colour mixed
    where a theme has none (Nomad). Nothing here touches the page: it is all inside the Back menu's panel. Sizes follow the panel's --wz-t, as the Marks list does. */
 
-.wz-said, .wz-said-doors{ --said-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); --said-lit:var(--drawn-tint, color-mix(in srgb, var(--text-hi) 13%, transparent)); --said-line:var(--drawn-line, var(--brass, #d98b2b)); --said-quiet:var(--drawn-quiet, var(--text-mid)); }
+.wz-said, .wz-said-doors, .wz-sc{ --said-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); --said-lit:var(--drawn-tint, color-mix(in srgb, var(--text-hi) 13%, transparent)); --said-line:var(--drawn-line, var(--brass, #d98b2b)); --said-quiet:var(--drawn-quiet, var(--text-mid)); }
 .wz-said{ display:flex; flex-direction:column; gap:6px; min-width:0; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); }
 
 .wz-said-doors{ margin:14px 0 4px; }

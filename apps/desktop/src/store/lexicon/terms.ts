@@ -1331,6 +1331,7 @@ export type DeskTermId =
   | 'exportScopeBoard' | 'exportSheetOne' | 'exportSheets' | 'exportStaysOutOne' | 'exportStaysOut' | 'exportDrawingSheets'
   | 'exportCbz' | 'exportCbzFor' | 'exportGoCbz' | 'exportStrip' | 'exportStripFor' | 'exportGoStrip' | 'exportComicPage' | 'exportStripOf' | 'exportComicLeft'
   | 'storyGroup' | 'storyLetter' | 'storyNewspaper' | 'storyAskDate' | 'storyAskGreeting' | 'storyAskBody' | 'storyAskSignoff' | 'storyAskMasthead' | 'storyAskDateline' | 'storyAskHeadline' | 'storyAskStory' | 'storyLog' | 'storyTelegram' | 'storyAskEntry' | 'storyAskWire' | 'storyAskSender'
+  | 'scriptCheck' | 'scriptCheckUnsaid' | 'scriptCheckUnnamed' | 'scriptCheckBracket' | 'scriptCheckEmpty' | 'scriptCheckWhere' | 'scriptCheckWhen' | 'scriptCheckTwins' | 'scriptCheckNone'
   | 'scriptRename' | 'scriptRenameBack' | 'scriptRenameOld' | 'scriptRenameNew' | 'scriptRenamePlaces' | 'scriptRenamePlaceOne' | 'scriptRenameScene' | 'scriptRenameStands' | 'scriptRenameGo' | 'scriptRenameCancel' | 'scriptRenameNothing'
   | 'castElsewhere' | 'castElsewhereScript' | 'castPlaces' | 'castLineHere' | 'castLinesHere' | 'castForge' | 'castRenamePlaces' | 'castRenamePlaceOne'
   | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameCardAsk' | 'scriptRenameCardAdd' | 'scriptRenameCardDone' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'

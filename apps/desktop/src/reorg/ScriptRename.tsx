@@ -77,9 +77,9 @@ function Line({ place, on, typed }: { place: RenamePlace; on: boolean; typed: bo
   );
 }
 
-export function ScriptRename({ host, name, open, onClose, onDone }: { host: NamesHost; name: string; open: boolean; onClose: () => void; onDone: (done: Renamed) => void }) {
+export function ScriptRename({ host, name, offered, open, onClose, onDone }: { host: NamesHost; name: string; /** a new name to begin with (Check This Script's "Two names, or one?"); nothing changes until she presses Rename */ offered?: string; open: boolean; onClose: () => void; onDone: (done: Renamed) => void }) {
   const { t } = useDeskLexicon();
-  const [to, setTo] = useState('');
+  const [to, setTo] = useState(offered ?? '');
   const [sections, setSections] = useState(() => host.sections());
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const field = useRef<HTMLInputElement>(null);
