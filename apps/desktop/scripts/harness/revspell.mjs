@@ -131,8 +131,20 @@ const s1v4 = (all) => {
   return { pass: stray.length === 0 && off.length === 6 && JSON.stringify(fields) === JSON.stringify(['author', 'contact', 'words']) && JSON.stringify(each) === '[1,1,1]' && !!titleLine && !/spellCheck/.test(titleLine), stray, fields, each };
 };
 const s1Now4 = s1v4(sites);
-ok('S1 [as-a-submission successor]: no PROSE editor host hardcodes spellCheck={false}; the ONLY hardcoded-off sites are the Title Page sheet AUTHOR, CONTACT and WORD LINE fields, the typed-confirmation PHRASE input, the delete-my-account WORD input in Settings and the WHO-FIELDS of As a Submission (a sender\'s name and address), each matched by name and each really there; the Title Page TITLE carries no spellCheck attribute',
-  s1Now4.pass, JSON.stringify(s1Now4));
+// SUCCESSOR (Fable, Dec 26: the Export window's Author field, reorg/ExportFormat.tsx, is a name, the category the Title Page's author is in). As it stood, verbatim:
+//> ok('S1 [as-a-submission successor]: no PROSE editor host hardcodes spellCheck={false}; the ONLY hardcoded-off sites are the Title Page sheet AUTHOR, CONTACT and WORD LINE fields, the typed-confirmation PHRASE input, the delete-my-account WORD input in Settings and the WHO-FIELDS of As a Submission (a sender\'s name and address), each matched by name and each really there; the Title Page TITLE carries no spellCheck attribute',
+//> s1Now4.pass, JSON.stringify(s1Now4));
+const ALLOWED_OFF_V5 = [...ALLOWED_OFF_V4, { name: 'the Export window\'s Author field (Fable, Dec 26)', test: (s) => s.startsWith('reorg/ExportFormat.tsx:') && /data-export-author=""/.test(s) }];
+const s1v5 = (all) => {
+  const off = all.filter((x) => /spellCheck=\{false\}/.test(x));
+  const stray = off.filter((x) => !ALLOWED_OFF_V5.some((a) => a.test(x)));
+  const fields = off.map((x) => (/data-field="([a-z]+)"/.exec(x) || [])[1] || null).filter(Boolean).sort();
+  const each = [1, 2, 3, 4].map((n) => off.filter((x) => ALLOWED_OFF_V5[n].test(x)).length);   // the phrase, the word, the who-fields, the author: each really there, once
+  return { pass: stray.length === 0 && off.length === 7 && JSON.stringify(fields) === JSON.stringify(['author', 'contact', 'words']) && JSON.stringify(each) === '[1,1,1,1]' && !!titleLine && !/spellCheck/.test(titleLine), stray, fields, each };
+};
+const s1Now5 = s1v5(sites);
+ok('S1 [export-author successor]: no PROSE editor host hardcodes spellCheck={false}; the ONLY hardcoded-off sites are the named fields and command inputs, the Export window\'s Author among them, each matched by name and each really there',
+  s1Now5.pass, JSON.stringify(s1Now5));
 // its mutants: a NEW hardcoded-off site anywhere else, and a SECOND one inside DestructiveConfirm on an unnamed element, must each turn it RED
 const s1MutOther = s1v2([...sites, 'components/SomeNewPanel.tsx:<textarea className="wz-new-notes" spellCheck={false} />']);
 const s1MutSameFile = s1v2([...sites, 'components/DestructiveConfirm.tsx:<textarea className="wz-destructive-note" spellCheck={false} />']);
@@ -148,8 +160,13 @@ const s1MutSettings3 = s1v3([...sites, 'components/cascade/SettingsPanel.tsx:<te
 //>  s1Now3.pass && s1MutOther3.pass === false && s1MutSameFile3.pass === false && s1MutSettings3.pass === false && s1MutOther3.stray.length === 1 && s1MutSameFile3.stray.length === 1 && s1MutSettings3.stray.length === 1, JSON.stringify({ s1MutOther3, s1MutSameFile3, s1MutSettings3 }));
 const s1Mut4 = [[...sites, 'components/SomeNewPanel.tsx:<textarea className="wz-new-notes" spellCheck={false} />'], [...sites, 'components/DestructiveConfirm.tsx:<textarea className="wz-destructive-note" spellCheck={false} />'],
   [...sites, 'components/cascade/SettingsPanel.tsx:<textarea className="wz-cascade-notes" spellCheck={false} />'], [...sites, 'reorg/ExportSettings.tsx:<textarea data-export-letter="" spellCheck={false} />']].map(s1v4);
-ok('S1 (mutants) [as-a-submission successor]: a new spellCheck={false} in another file, or a second one in DestructiveConfirm.tsx, SettingsPanel.tsx or ExportSettings.tsx on an element that is not the named input, turns the successor RED (the inputs really differ from the census)',
-  s1Now4.pass && s1Mut4.every((r) => r.pass === false && r.stray.length === 1), JSON.stringify(s1Mut4));
+// SUCCESSOR (the same ruling): its mutants. As it stood, verbatim:
+//> ok('S1 (mutants) [as-a-submission successor]: a new spellCheck={false} in another file, or a second one in DestructiveConfirm.tsx, SettingsPanel.tsx or ExportSettings.tsx on an element that is not the named input, turns the successor RED (the inputs really differ from the census)',
+//> s1Now4.pass && s1Mut4.every((r) => r.pass === false && r.stray.length === 1), JSON.stringify(s1Mut4));
+const s1Mut5 = [[...sites, 'components/SomeNewPanel.tsx:<textarea className="wz-new-notes" spellCheck={false} />'], [...sites, 'components/DestructiveConfirm.tsx:<textarea className="wz-destructive-note" spellCheck={false} />'],
+  [...sites, 'components/cascade/SettingsPanel.tsx:<textarea className="wz-cascade-notes" spellCheck={false} />'], [...sites, 'reorg/ExportFormat.tsx:<textarea data-export-note="" spellCheck={false} />']].map(s1v5);
+ok('S1 (mutants) [export-author successor]: a new spellCheck={false} in another file, or a second one beside a named input on an element that is not it, turns the successor RED',
+  s1Now5.pass && s1Mut5.every((r) => r.pass === false && r.stray.length === 1), JSON.stringify(s1Mut5));
 // ARCHIVED PARK (#13 step 14): archive/revspell.mjs.parked.md record 3
 const STEP11_GONE = ['pages/JournalEntry.tsx'];
 const s2v2 = (list) => {
