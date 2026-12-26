@@ -10,7 +10,7 @@
 //   O8  Small Capitals: the PDF's first words in small capitals, and the Word file's; More says so
 //   O9  Plain again: More says nothing and the picture is as it was
 //   O10 Names: None: the row leaves and the file opens plain; put back, it stands as picked
-//   O11 closed, to the Desk and back, no reload: Plain
+//   O11 closed, to the Desk and back, no reload: Drop Cap is kept with the document; "As My Pages Have It" gives Plain
 //   O12 This Project: the same row, and Drop Cap goes into its Word file
 // Run: node scripts/harness/export-chapter-openings-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
@@ -149,7 +149,12 @@ try {
     await open(); await sleep(1500);
     await moreOpen();
     const h = await rows(), h2 = await opening();
-    ok('O11 closed, to the Desk and back, no reload: Plain', J(h.chips?.map((x) => x[1])) === J(['true', 'false', 'false']) && h.said === '' && h2.cap === null, { h, h2 });
+    // SUPERSEDED (EXPORT, Dec 26; Nick, 2:41 am: "keep the pages export settings saved", and Fable: opening joins the kept picks), the old line verbatim:
+    //   ok('O11 closed, to the Desk and back, no reload: Plain', J(h.chips?.map((x) => x[1])) === J(['true', 'false', 'false']) && h.said === '' && h2.cap === null, { h, h2 });
+    await press(`${W} [data-format-back]`, 1800);
+    await moreOpen();
+    const h3 = await rows(), h4 = await opening();
+    ok('O11 closed, to the Desk and back, no reload: Drop Cap is kept with the document; "As My Pages Have It" gives Plain', J(h.chips?.map((x) => x[1])) === J(['false', 'true', 'false']) && h.said === 'Drop Cap' && h2.cap !== null && J(h3.chips?.map((x) => x[1])) === J(['true', 'false', 'false']) && h3.said === '' && h4.cap === null, { h, h2, h3, h4 });
 
     await press(`${W} [data-export-scope-pick="project"]`, 1500);
     await until(`!!document.querySelector('${W} [data-export-way="docx"]')`, 'its ways', 15000);
@@ -165,7 +170,7 @@ try {
     // ---- the four looks, at both sizes: More open with Drop Cap, over the PDF way
     await close();
     for (const room of ['machina', 'arbor', 'flux', 'nomad']) {
-      await ev(`window.wrizoTheme.set(${J(room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);
+      await ev(`window.wrizoTheme.set(${J(room === 'arbor' ? 'plateau' : room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);   // (Arbor's theme is 'plateau': 'arbor' set nothing)
       await open(); await sleep(900);
       await moreOpen();
       await pick('drop');
