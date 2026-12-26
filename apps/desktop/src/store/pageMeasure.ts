@@ -29,7 +29,7 @@ interface Level { tag: string; cls: string; style: string; data: Record<string, 
 
 // the letter stage above the page column: what the framed prose page sits in, so its CSS (the letter width, margins in page-inches, type in
 // points) lays the copy out exactly as the framed page, at any window [pageMeasure §2]
-const TOP: Level[] = [
+export const TOP: Level[] = [
   { tag: 'div', cls: 'desk-frame-stage desk-frame-stage--prose', style: '', data: {} },
   { tag: 'div', cls: 'mode-stage', style: '', data: {} },
   { tag: 'div', cls: 'mode-row', style: '', data: { 'data-framed': 'true' } },
