@@ -2,6 +2,7 @@
 //   F1  held a moment (with the small tremor of a real finger) and dragged, a Card goes with her finger; one Undo puts it back
 //   F2  a quick swipe over a Card moves no Card
 //   F3  with a second Card added by a long press, a drag moves both
+//   F4  a Card of many words (in Nomad it can scroll a little): held, it goes with the finger; a swipe over its words still scrolls them where they can
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-12-26T00:00:01.000Z';
@@ -39,6 +40,13 @@ try {
       const c = await spot('c'); await touch('touchStart', [c]); await sleep(900); await touch('touchEnd', []); await sleep(600);
       const s4 = await stored(); await finger(await spot('a'), 0, 170); const s5 = await stored();
       ok(`${tag} F3 a second Card added by a long press, a drag moves both`, ['a', 'c'].every((id) => by(s5, id).y - by(s4, id).y > 0.09) && by(s5, 'b').y === by(s4, 'b').y, { moved: ['a', 'b', 'c'].map((id) => [id, by(s5, id).y - by(s4, id).y]) });
+      await ev(`window.wrizoCreateJournalPage({ id: 'fl', text: 'Long', pageType: 'board', source: 'page', origin: 'loose', createdAt: '${AT}', boxes: ${J([card('d', 'The tide came in. '.repeat(40), 0.3, 0.03)])} }); window.wrizoFlushNow(); true`);
+      await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false, maxTouchPoints: 1 });
+      await ev("history.replaceState(null, '', '/?reorg=1#/page/fl'); null"); await app.reload(); await app.waitFor("!!document.querySelector('.board-box[data-box-id=\"d\"]')", { label: 'long', timeout: 25000 }); await sleep(2200);
+      await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      const words = () => ev("(() => { const t = document.querySelector('.board-box[data-box-id=\"d\"] > .board-text'), r = t.getBoundingClientRect(); return { top: Math.round(r.top), can: t.scrollHeight > t.clientHeight && getComputedStyle(t).overflowY !== 'hidden', at: t.scrollTop, p: { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 60) } }; })()");
+      const w0 = await words(); await finger(w0.p, 0, -30, { hold: 0 }); const w1 = await words(); await finger(w1.p, 60, 90); const w2 = await words();
+      ok(`${tag} F4 a Card of many words goes with a held finger, and a swipe still scrolls its words where they can`, w2.top - w1.top > 50 && w1.top === w0.top && (!w0.can || w1.at > w0.at), { w0, w1, w2 });
       await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false, maxTouchPoints: 1 });
     }
   });
