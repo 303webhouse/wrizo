@@ -18,6 +18,7 @@ import { setScriptHost } from '../reorg/scriptHost';
 import { underlineOnSheet } from '../reorg/ScriptRename';
 import { TYPE_CYCLE, cycleBackward, enterAfter, tabAfterWritten, tabOnBlank } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
+import { whoCouldSpeak } from '../store/scriptWhoStore';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
 import { copyText } from '../store/clipboard';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -195,7 +196,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [caretHint, setCaretHint] = useState<CaretHint>('end');
   const [seedNonce, setSeedNonce] = useState(0);
-  const [acIndex, setAcIndex] = useState(0);
+  const [acPick, setAcPick] = useState<{ sig: string | null; i: number } | null>(null);   // the row her arrows are on, of this very list
   const [acDismissed, setAcDismissed] = useState<string | null>(null);
   // CD1 S7 — the Page face's sending-verb sheets (mirrors PageEditor.tsx's
   // own wiring verbatim; the Screenplay Room never had a Page face before
@@ -407,14 +408,16 @@ export function ScriptEditor({ id }: { id: string }) {
 
   const activeEl = elements[activeIndex];
   // the whole script's names, in its order, for the two lines that offer them
+  // who else could speak: her Characters page and her World's people, read once for each name she begins (store/scriptWhoStore.ts)
+  const who = useMemo(() => { let names: string[] | null = null; return () => (names ??= whoCouldSpeak(id)); }, [id, activeEl?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const named = activeEl && (activeEl.t === 'scene' || activeEl.t === 'character') && (rest.earlier.length || rest.later.length) ? [...rest.earlier, ...elements, ...rest.later] : elements;
   // a play's heads and Blackout are its own words: no INT., no CUT TO:
   // on a name line the names are the OTHER lines': what she has typed is a whole name of hers only where another line has it
-  const ac = activeEl && !(form && (activeEl.t === 'scene' || activeEl.t === 'transition')) ? computeAutocomplete(activeEl.t, activeEl.text, activeEl.t === 'character' ? named.filter((e) => e !== activeEl) : named) : null;
+  const ac = activeEl && !(form && (activeEl.t === 'scene' || activeEl.t === 'transition')) ? computeAutocomplete(activeEl.t, activeEl.text, activeEl.t === 'character' ? named.filter((e) => e !== activeEl) : named, who) : null;
   const acSig = ac ? `${activeIndex}:${ac.kind}:${ac.query}` : null;
   const acVisible = !!ac && acSig !== acDismissed && !zoomed;   // Free Write offers no suggestions
 
-  useEffect(() => { setAcIndex(0); }, [acSig]);
+  const acIndex = acPick && acPick.sig === acSig ? acPick.i : ac?.offered ? -1 : 0;   // (-1: offered, none chosen)
 
   // Autosave — debounced, through saveScriptDoc (doc + shadow in one write).
   useEffect(() => {
@@ -715,11 +718,11 @@ export function ScriptEditor({ id }: { id: string }) {
       return;
     }
     if (acVisible && ac) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); setAcIndex(i => (i + 1) % ac.options.length); return; }
-      if (e.key === 'ArrowUp') { e.preventDefault(); setAcIndex(i => (i - 1 + ac.options.length) % ac.options.length); return; }
-      if (e.key === 'Tab') { e.preventDefault(); acceptAutocomplete(); return; }   // Tab takes it and stays
+      if (e.key === 'ArrowDown') { e.preventDefault(); setAcPick({ sig: acSig, i: (acIndex + 1) % ac.options.length }); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setAcPick({ sig: acSig, i: acIndex <= 0 ? ac.options.length - 1 : acIndex - 1 }); return; }
+      if (e.key === 'Tab' && acIndex >= 0) { e.preventDefault(); acceptAutocomplete(); return; }   // Tab takes it and stays
       // Enter takes it and goes on, as on a finished line (below). After INT. or a place more of the heading is still to come, so she stays on it.
-      if (e.key === 'Enter') { e.preventDefault(); acceptAutocomplete(); if (ac.kind === 'slugline' || ac.kind === 'location') return; }
+      if (e.key === 'Enter' && acIndex >= 0) { e.preventDefault(); acceptAutocomplete(); if (ac.kind === 'slugline' || ac.kind === 'location') return; }
       if (e.key === 'Escape') { e.preventDefault(); setAcDismissed(acSig); return; }
     }
     if (choosing.key(e)) return;
