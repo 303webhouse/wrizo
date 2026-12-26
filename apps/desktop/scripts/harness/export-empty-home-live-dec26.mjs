@@ -19,7 +19,7 @@ const { menuAt } = await import('../menu-at.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['EH1', 'EH2', 'EH3', 'EH4', 'EH5', 'EH6', 'EH7', 'EH0'];
+const NAMES = ['EH1', 'EH8', 'EH2', 'EH3', 'EH4', 'EH5', 'EH6', 'EH7', 'EH0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -101,6 +101,19 @@ await withHarness(async (app) => {
   ok('EH1 the Sections with nothing in them stand unticked, gray, each saying No Words; the rest ticked; 6 of 9 Sections',
     J(name(stays)) === J(home) && J(name(tagged.map((r) => r.id))) === J(home) && tagged.every((r) => r.end === 'No Words') && J(name(grayed)) === J(home) && c1 === '6 of 9 Sections',
     { stays: name(stays), tagged: name(tagged.map((r) => r.id)), ends: tagged.map((r) => r.end), grayed: name(grayed), c1, rows: r1.rows.length });
+
+  // ---- EH8, her file: the head counts Word's pages of what goes out, and only her own untick is in the file's name ----
+  await press(`${W} [data-export-way="docx"]`, 700);
+  const paged = await until(`/Pages?\\b/.test(document.querySelector('${W} [data-export-sum]')?.textContent || '')`, 'Word pages in the head', 15000);
+  const sum8 = await textOf(`${W} [data-export-sum]`);
+  const download = async () => { await ev('window.__dl = []; HTMLAnchorElement.prototype.click = function () { window.__dl.push(this.download); }; null'); await press(`${W} [data-export-go]`, 2500); return ev('window.__dl.splice(0)'); };
+  const whole = await download();
+  await openWindow(); await sleep(500);
+  await press(`${W} [data-export-part="${ids.summary}"] input`, 900);
+  const mine = await download();
+  await closeWindow(); await openWindow(); await sleep(500);
+  ok('EH8 the head counts the Word pages of what goes out; her file is named plainly, and says how many Sections only when she left one out',
+    paged && /^\d+ Pages? · [\d,]+ Words$/.test(sum8 || '') && J(whole) === J(['Tide Report.docx']) && J(mine) === J(['Tide Report (5 of 9 Sections).docx']), { sum8, whole, mine });
 
   // ---- EH2, Before You Export ----
   const said = await textOf(`${W} [data-bx-line="emptyParts"]`);

@@ -433,9 +433,11 @@ export interface PubFile { filename: string; content: string; count: number; mim
 
 const MIME: Record<PubFormat, string> = { md: 'text/markdown', txt: 'text/plain', html: 'text/html' };
 
-// what a file is called: the Page's name, and how many of its Sections went when not all of them did
+// what a file is called: the Page's name, and how many of its Sections went when she left one out (one with nothing in it stays home by itself: that is not her leaving it out)
 export function fileBase(doc: PubDoc, ids: readonly string[] | null, count: number): string {
-  const some = ids !== null && chosenParts(doc.parts, ids).length < doc.parts.length;
+  const kept = ids === null ? null : new Set(chosenParts(doc.parts, ids).map((p) => p.id));
+  const home = kept !== null && kept.size < doc.parts.length ? new Set(homeOf(doc.parts[0]!.id)) : null;
+  const some = home !== null && doc.parts.some((p) => !kept!.has(p.id) && !home.has(p.id));
   return safeFilenameBase(doc.name, dateStampFallback()) + (some ? ` (${count} of ${doc.parts.length} ${partsWord()})` : '');
 }
 
