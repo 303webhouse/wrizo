@@ -68,6 +68,7 @@ const { server, url } = await serve();
 try {
   for (const LOOK of ['machina', 'nomad']) await withHarness(async (app) => {
     console.log(`-- ${LOOK}`);
+    for (const c of COLLECTIONS) A.rows[c].clear(); A.files.clear();   // each look is a new writer: the stand-in account keeps nothing of the last
     const js = (e) => app.evalJs(e);
     const unreached = [];
     const until = async (expr, what, ms = 15000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await js(`!!(${expr})`)) return true; } catch { /* changing */ } await sleep(150); } unreached.push(what); return false; };
