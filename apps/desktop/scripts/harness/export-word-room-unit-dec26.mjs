@@ -4,14 +4,13 @@
 //   WR2  a heading and a line after a table keep the room above them
 //   WR3  so does a line after a note under a table
 //   WR4  under a paper guide, where paragraphs stand close, nothing is added
-import { build } from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const require = createRequire(import.meta.url);
-const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const here = path.dirname(fileURLToPath(import.meta.url)), DESKTOP = path.resolve(here, '..', '..'), require = createRequire(path.join(DESKTOP, 'package.json'));
+const { build } = createRequire(require.resolve('vite'))('esbuild');
 const SRC = path.join(DESKTOP, 'src');
 
 let count = 0, fails = 0;
