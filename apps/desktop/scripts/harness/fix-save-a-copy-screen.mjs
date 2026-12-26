@@ -199,9 +199,12 @@ try { await withHarness(async (app) => {
   const sc = await ev("({ lines: [...document.querySelectorAll('.wz-copy-line')].map((l) => [l.dataset.el, l.textContent, l.hasAttribute('data-gone')]) })");
   ok('S11: the copy reads as a script, and the line she changed is marked', typed.includes('Twelve.') && sc.lines.length === 4 && sc.lines[2][0] === 'character' && sc.lines[3][1] === 'Eleven.' && sc.lines[3][2] === true && sc.lines[1][2] === false, J({ typed, sc }));
   await shot('machina-script-2560');
+  // (its drawer fades in: read once it has come)
+  await until("(() => { const p = document.querySelector('.wz-tutor-panel'); return !!p && parseFloat(getComputedStyle(p).opacity) > 0.99; })()", 6000);
   const lit2 = await seen();
   ok('S11: the script\'s copy is as bright while she writes', lit2.all >= 0.99 && !lit2.by.length, J(lit2));
-  ok('S11: its count is of the script\'s words', /\\b[1-9]\\d* words/.test(await ev("document.querySelector('.wz-copy-meta').textContent")), await ev("document.querySelector('.wz-copy-meta').textContent"));
+  const meta = await ev("document.querySelector('.wz-copy-meta').textContent");
+  ok('S11: its count is of the script\'s words', / · [1-9][0-9]* words$/.test(meta), meta);
   await click('[data-copy-bring]'); await sleep(900);
   const scriptBack = await lines();
   await ev("(() => { const e = [...document.querySelectorAll('.script-el, .script-el-active')].find((x) => x.textContent === 'Eleven.'); e?.click(); return true; })()"); await sleep(300);
