@@ -1,5 +1,5 @@
 // THE COMIC WALK (Fable, Dec 26, 3:44 am: walk 4). Two of her stops, mended: a second ten pictures landed exactly on the first and hid them, and the Storyboard showed every picture Card as "Untitled".
-//   P1  ten pictures picked, then ten more, on a Board made this moment: twenty picture Cards, none lying on another, and the blank first Card has given its place
+//   P1  ten pictures picked, then ten more, on a Board made this moment: twenty picture Cards, none lying on another or under the tool squares, and the blank first Card has given its place
 //   L1  then the Line square and two pictures: the line joins those two, and nothing is joined to a Card that is not there (the blank first Card stayed chosen after it had gone)
 //   S1  the Storyboard shows each picture Card by its picture, and says "Untitled" for none
 //   C0  every step was reached
@@ -93,8 +93,8 @@ try {
     await until("document.querySelectorAll('.board-canvas img.board-photo').length >= 10", 'the first ten', 20000); await sleep(1200);
     await pick(10);
     await until("document.querySelectorAll('.board-canvas img.board-photo').length >= 20", 'the second ten', 20000); await sleep(3000);
-    const laid = await js(`(() => { const all = [...document.querySelectorAll('.board-canvas [data-box-id]')].map((e) => e.getBoundingClientRect()); let over = 0; for (let i = 0; i < all.length; i += 1) for (let j = i + 1; j < all.length; j += 1) { const a = all[i], b = all[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) over += 1; } return { cards: all.length, pictures: document.querySelectorAll('.board-canvas img.board-photo').length, over }; })()`);
-    ok('P1: ten pictures and then ten more lie each in its own place, twenty Cards and no blank one, none on another', laid.cards === 20 && laid.pictures === 20 && laid.over === 0, laid);
+    const laid = await js(`(() => { const all = [...document.querySelectorAll('.board-canvas [data-box-id]')].map((e) => e.getBoundingClientRect()); let over = 0; for (let i = 0; i < all.length; i += 1) for (let j = i + 1; j < all.length; j += 1) { const a = all[i], b = all[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) over += 1; } const strip = document.querySelector('[data-board-strip]')?.getBoundingClientRect(); return { under: strip ? all.filter((c) => c.left < strip.right - 1 && c.top < strip.bottom).length : -1, cards: all.length, pictures: document.querySelectorAll('.board-canvas img.board-photo').length, over }; })()`);
+    ok('P1: ten pictures and then ten more lie each in its own place, twenty Cards and no blank one, none on another', laid.cards === 20 && laid.pictures === 20 && laid.over === 0 && laid.under === 0, laid);
     const spot = (q) => js(`(() => { const e = ${q}; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 140), id: e.getAttribute('data-box-id') }; })()`);
     const tap = async (p) => { if (!p) { unreached.push('a press'); return; } await app.mouseMove(p.x, p.y); await sleep(100); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(700); };
     const one = await spot("document.querySelectorAll('.board-canvas [data-box-id]')[0]"), two = await spot("document.querySelectorAll('.board-canvas [data-box-id]')[1]");
