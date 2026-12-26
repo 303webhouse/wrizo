@@ -104,7 +104,6 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('export', 'exportTitle', ['findTopRow'], 'export', ['download', 'word', 'pdf', 'save as', 'send', 'print', 'docx', 'epub', 'kindle', 'ebook', 'e-book', 'web page', 'html', 'markdown', 'submission', 'manuscript format', 'book cover', 'book size', 'fdx', 'fountain', 'final draft file', 'justify', 'justified', 'justified text'], { go: 'export', needs: 'out' }),
   tool('curlquotes', 'curlQuotes', ['inkLetterText'], 'replace', ['curly quotes', 'smart quotes', 'quote marks', 'apostrophes', 'curl quotes', 'straight quotes'], { go: 'curl', needs: 'prose' }),
   tool('margins', 'findMargins', ['inkLetterText', 'findPageSettings'], 'lines', ['margin', 'page size', 'paper', 'indent the page'], { press: SETUP, needs: 'prose' }),
-  tool('saved-copies', 'savedCopies', ['inkLetterText'], 'lines', ['version', 'versions', 'snapshot', 'back up', 'backup', 'save as', 'save a copy', 'keep this draft', 'old draft', 'history', 'restore', 'go back'], { go: 'copies', needs: 'page' }),
   tool('footnote', 'reorgNoteFootnote', ['inkLetterText'], 'note', ['footnote', 'endnote', 'note at the bottom', 'cite'], { press: [front('text')], light: '[data-note-pick="footnote"]', needs: 'prose' }),
   // the search panel itself: the finds lit in her Page one after another, This Page, the Project or Everything; and its Tags (Nothing is lost: the top row used to open it)
   tool('find', 'findInPage', ['reorgSearch'], 'find', ['find', 'search this page', 'find a word', 'step through'], { go: 'find', needs: 'menu' }),
@@ -197,6 +196,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('bibliography', 'reorgSpecialBibliography', ['sectionsHeading'], 'stack', ['bibliography', 'works cited', 'references'], { press: SECTIONS_MORE, light: '[data-special-pick="sources"]', needs: 'prose' }),
   tool('phone', 'findShowPhone', ['findOnPhone'], 'page', ['phone', 'show on my phone', 'hand over', 'mobile', 'tablet', 'ipad'], { go: 'say' }),
   tool('download', 'settingsDownloadAll', ['stripSettings'], 'export', ['download everything', 'backup', 'export all', 'my data', 'autosave', 'sync', 'save everything'], { press: [rail('settings'), '[data-account-fold]'], light: '[data-download-everything]' }),
+  tool('saved-copies', 'savedCopies', ['inkLetterText'], 'lines', ['version', 'versions', 'snapshot', 'back up', 'backup', 'save as', 'save a copy', 'keep this draft', 'old draft', 'history', 'restore', 'go back'], { go: 'copies', needs: 'page' }),   // (after Download Everything and the Trash: "backup" is all her work, "restore" a thing she deleted; this one stands under them)
   tool('noai', 'settingsNoAi', ['stripSettings'], 'gear', ['no ai', 'turn off ai', 'private'], { press: [rail('settings')], light: '[data-no-ai]' }),
   tool('full', 'reorgSplitFull', ['findTopRow'], 'look', ['full screen', 'fullscreen', 'maximize'], { go: 'full' }),
   tool('minimal', 'sessionQuiet', ['stripChangeTheme'], 'look', ['minimal', 'quiet', 'hide everything', 'distraction free', 'focus', 'zen', 'hide the menus'], { press: [rail('theme')], light: '[aria-labelledby="wz-tc-df"]' }),
