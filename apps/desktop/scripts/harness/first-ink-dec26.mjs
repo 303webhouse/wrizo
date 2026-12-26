@@ -58,7 +58,11 @@ await withHarness(async (app) => {
   await mouse('mouseMoved', s.x, s.y - 80);
   await app.typeKeys('one two'); await sleep(900);
   await menuAt(app, 'left', 'ink'); await sleep(700);
+  await ev(`(() => { window.__log = []; const who = (e) => e ? e.tagName + '.' + String(e.className).slice(0, 30) : null; const a = document.activeElement; window.__log.push(['before', who(a), a?.matches(':focus-visible'), document.querySelector('.mode-page')?.dataset.instrument ?? null]);
+    addEventListener('keydown', (e) => { if (window.__log.length < 14) window.__log.push(['keydown', e.key, e.defaultPrevented, who(e.target), who(document.activeElement)]); }, false);
+    for (const t of ['keypress', 'beforeinput', 'click']) document.addEventListener(t, (e) => { if (window.__log.length < 14) window.__log.push([t, e.data ?? e.key ?? null, e.defaultPrevented, who(e.target)]); }, true); return true; })()`);
   await app.typeKeys(' three four'); const typed = await page();
+  console.log('FI4LOG', J(await ev('window.__log')));
   ok('FI4: typing with the Ink menu open lands every letter and space', typed.text === 'one two three four', typed.text);
 });
 const fails = checks.filter((c) => !c).length + (checks.length === EXPECTED ? 0 : 1);
