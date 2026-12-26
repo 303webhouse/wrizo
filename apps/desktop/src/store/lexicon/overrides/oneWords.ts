@@ -34,6 +34,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgLensLabel: 'Checks', myPresetLeftOther: 'Sources, Feedback and what the AI keeps',
   notesLimit: 'The AI has reached its limit for now. Try again later.', ccLimit: 'The AI has reached its limit for now. Try again later.',
   cardFieldDoc: 'Page',   // a field that links to a Page (G22a: "link · Page")
+  // A SECTION'S OWN MENU (the second-draft walk, Dec 26): buttons in Title Case in every look (Nick's rule, Dec 3); Nomad read the plain table's "Move up"
+  reorgPartUp: 'Move Up', reorgPartDown: 'Move Down',
   // Customize Nomad's "Menus on the Page" (NOMAD, round 2 D, Dec 21): the page she writes on, in every theme's table, though only Nomad shows the row
   themesMenusOnPage: 'Menus on the Page',
   themesMenusOnPageHint: 'the menus open from the page\'s edges; the stars and glints stop being doors',
