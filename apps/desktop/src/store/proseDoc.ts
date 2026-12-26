@@ -475,8 +475,8 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   // the title and the Plan go with the first Section's setup, the notes and the attachments with the last's; one setup throughout carries no mark at all
   const last = pages.length - 1;
   body.forEach((b, i) => { if (pages.length === 1) delete b.sec; else if (b.sec === undefined) { b.sec = i >= tail ? last : 0; } });
-  // THE NOTES' PAGE UNDER A GUIDE: "Notes" at its head, centred as the list's own name is (APA's bold)
+  // THE NOTES' PAGE UNDER A GUIDE: "Notes" at its head, centred as the list's own name is; APA's is "Footnotes", bold (APA 7, 2.13)
   const bare = paper === 'apa' ? {} : { light: true as const };
-  const notesHead: Block | null = paper && real && endnotes.length ? { heading: base, lines: [[seg('Notes', { font: first?.face, points: 12 }, bare)]], ...bare, align: 'center', lead: 'next', fresh: true, close: true, mark: 'Notes' } : null;
+  const notesHead: Block | null = paper && real && endnotes.length ? { heading: base, lines: [[seg(paper === 'apa' ? 'Footnotes' : 'Notes', { font: first?.face, points: 12 }, bare)]], ...bare, align: 'center', lead: 'next', fresh: true, close: true, mark: 'Notes' } : null;
   return { blocks: body, footnotes, endnotes, pages, tail, ...(ended ? { ended: true as const } : {}), ...(paper ? { paper } : {}), ...(notesHead ? { notesHead } : {}), ...(arabic && endnotes.length ? { arabic: true as const } : {}) };
 }

@@ -175,12 +175,12 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
         }
       });
       const atFoot = (page: number): HTMLElement[] => { const list = feet.get(page); return list ? [notes('notes', list)] : []; };
-      // under a paper guide her endnotes have a page of their own, headed "Notes", before her list of sources (APA: after it), as the files and the count set it (store/pageNotes.ts notesPage)
+      // under a paper guide her endnotes have a page of their own, headed "Notes", before her list of sources (APA: headed "Footnotes", after it), as the files and the count set it (store/pageNotes.ts notesPage)
       const paper = list.find((p) => p.paper)?.paper;
       const apart = paper ? written.flatMap((w) => [...numbered[w]!].filter(([note]) => note.end && note.line >= 0).map(([note, k]) => ({ k, text: note.text }))) : [];
       const listAt = paper === 'apa' ? -1 : written.findIndex((i) => list[i]!.hang);
       const notesAt = !apart.length ? -1 : listAt < 0 ? written.length : listAt;   // (an index into `written`; its length: after the last words)
-      const notesPage = (): HTMLElement => { const e = notes('ends', apart); e.setAttribute('data-head', 'Notes'); if (paper === 'apa') e.setAttribute('data-bold', ''); return e; };
+      const notesPage = (): HTMLElement => { const e = notes('ends', apart); e.setAttribute('data-head', paper === 'apa' ? 'Footnotes' : 'Notes'); if (paper === 'apa') e.setAttribute('data-bold', ''); return e; };
       /** Her words end on page `last`, the notes stand on the pages up to `to`, and (with `next`) what follows begins the page after. */
       const setApart = (from: { section: HTMLElement; setup: PageSetup }, setup: PageSetup, last: number, to: number, next: HTMLElement | null): void => {
         const seen = shows(from.setup) || shows(setup) || feet.has(last);

@@ -1,7 +1,7 @@
 // HER FOOTNOTES AND ENDNOTES UNDER A PAPER GUIDE (EXPORT; Fable, Dec 25, 9:44 pm: "Chicago's first line in half an inch and one-spaced; APA's and MLA's lists on a page of their own, "Notes"").
 //   NT1  MLA, Word: "Notes" on its own page before Works Cited; the endnotes there, double-spaced, begun half an inch in, numbered 1, 2
 //   NT2  MLA, PDF: the same
-//   NT3  APA: "Notes" after References
+//   NT3  APA: "Footnotes" after References
 //   NT4  Chicago: footnotes and endnotes one-spaced with a blank line between; "Notes" before the Bibliography; both kinds together: the endnotes keep i, ii
 //   NT5  her Word file comes back with her endnotes as endnotes and nothing of the file's among her words
 //   NT6  with no guide the files are as they were
@@ -150,9 +150,11 @@ try {
 
   const an = noted('apa', 'References');
   const aw2 = word(S.readPublication(an.ids[0])), aw2_ = texts(aw2);
-  const aHead = paraXml(aw2.xml, 'Notes');
+  const aHead = paraXml(aw2.xml, 'Footnotes');
   const aPages2 = await print(S.readPublication(an.ids[0]));
-  ok('NT3 APA: "Notes", bold, after References, in Word and on the last page of the PDF', aw2_.indexOf('Notes') > aw2_.indexOf('References') && /<w:pStyle w:val="Heading/.test(aHead) && !/<w:b w:val="0"\/>/.test(aHead) && !!run(aPages2[aPages2.length - 1], 'Notes') && !run(aPages2[aPages2.length - 1], 'References') && !/sectEnd/.test(partOfFile(aw2.bytes, 'word/settings.xml')), { aw2_, last: aPages2[aPages2.length - 1]?.runs.slice(0, 3) });
+  // SUPERSEDED (EXPORT, Dec 25, 11:02 pm; Fable: "Under APA the page of notes after the References is headed 'Footnotes' (APA 7, 2.13)"). As it stood:
+  // ok('NT3 APA: "Notes", bold, after References, in Word and on the last page of the PDF', aw2_.indexOf('Notes') > aw2_.indexOf('References') && /<w:pStyle w:val="Heading/.test(aHead) && !/<w:b w:val="0"\/>/.test(aHead) && !!run(aPages2[aPages2.length - 1], 'Notes') && !run(aPages2[aPages2.length - 1], 'References') && !/sectEnd/.test(partOfFile(aw2.bytes, 'word/settings.xml')), { aw2_, last: aPages2[aPages2.length - 1]?.runs.slice(0, 3) });
+  ok('NT3b APA: "Footnotes", bold, after References, in Word and on the last page of the PDF', aw2_.indexOf('Footnotes') > aw2_.indexOf('References') && !aw2_.includes('Notes') && /<w:pStyle w:val="Heading/.test(aHead) && !/<w:b w:val="0"\/>/.test(aHead) && !!run(aPages2[aPages2.length - 1], 'Footnotes') && !run(aPages2[aPages2.length - 1], 'References') && !/sectEnd/.test(partOfFile(aw2.bytes, 'word/settings.xml')), { aw2_, last: aPages2[aPages2.length - 1]?.runs.slice(0, 3) });
 
   const FOOT = `${P1}[^1]\n${P2}[^2]\n${P3}[^e1]\n\n[^1]: Board minutes, 1881.\n[^2]: Another minute.\n[^e1]: ${LONG_NOTE}`;
   const cn = noted('chicago', 'Bibliography', FOOT);
