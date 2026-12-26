@@ -102,6 +102,7 @@ await withHarness(async (app) => {
   const before = await app.evalJs(PAGE);
   await drawer(app);
   const tabs = await app.evalJs(TABS);
+  console.log('PROBE', JSON.stringify(await app.evalJs("(() => [...document.querySelectorAll('.wz-pgedge--left .wz-drawer-tab')].map((b) => { const c = getComputedStyle(b), r = b.getBoundingClientRect(), a = getComputedStyle(b, '::before'); return { id: b.id, text: (b.textContent || '').trim(), on: b.getAttribute('data-on'), sel: b.getAttribute('aria-selected'), off: b.getAttribute('data-disabled'), color: c.color, bg: c.backgroundColor, bl: c.borderLeftColor + ' ' + c.borderLeftWidth, opacity: c.opacity, size: c.fontSize, w: Math.round(r.width), before: a.content.slice(0, 20), row: !!b.closest('.wz-sliver-panel') }; }))()")));
   // SUPERSEDED (Nov 25, VISUAL 1a.3: INK joins BUILD, EDIT and a Board, VISUAL's kit §3), the original, verbatim:
   // ok('FF1 the tab row reads MARKUP, TRACKS and MARKUP is open', Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'MARKUP,TRACKS' && tabs[0].on === true, tabs);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Front menu's tabs are Text, Ink, Sections in every theme): the original, verbatim:
@@ -239,6 +240,7 @@ await withHarness(async (app) => {
   const up = await app.evalJs(TABS);
   const upMark = Array.isArray(up) ? up.find((x) => x.id === 'text') : null, upTrack = Array.isArray(up) ? up.find((x) => x.id === 'parts') : null;
   const greyed = await app.evalJs(CS('#wz-sliver-tab-text', ['opacity', 'color']));
+  console.log('PROBE-UP', JSON.stringify(await app.evalJs("(() => [...document.querySelectorAll('[id^=wz-sliver-tab-]')].map((b) => { const c = getComputedStyle(b); return { id: b.id, off: b.getAttribute('data-disabled'), on: b.getAttribute('data-on'), color: c.color, opacity: c.opacity, inEdge: !!b.closest('.wz-pgedge'), shown: b.getBoundingClientRect().width > 0 }; }))()")), JSON.stringify(greyed));
   // SUPERSEDED (Nov 22, the Wrizors' Front pass 1 @ d72cc6ea), the original, verbatim:
   // ok('FF15 Uplink\'s greyed MARKUP is text-low at full strength, not dimmed', !!greyed && greyed.opacity === '1' && greyed.color === 'rgb(126, 180, 196)', greyed);
   ok('FF15 Uplink\'s greyed MARKUP looks locked at full strength: #5F8F95, not dimmed', !!greyed && greyed.opacity === '1' && greyed.color === 'rgb(95, 143, 149)', greyed);
