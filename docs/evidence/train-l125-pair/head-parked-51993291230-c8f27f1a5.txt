@@ -1,0 +1,6 @@
+parked 2: success lines 27/27 | CLEAN — tree=c8f27f1a5 bundle=index-D9bhaXcX.js/2964211b
+parked 3: success lines 24/24 | CLEAN — tree=c8f27f1a5 bundle=index-D9bhaXcX.js/2964211b
+parked 1: failure lines 27/27 | NOT CLEAN — tree=c8f27f1a5 bundle=index-D9bhaXcX.js/2964211b
+     FAIL prose-pdf-settings.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PROSE-PDF-SETTINGS VERIFY: FAIL - 3/7 failed
+RED 1 parked:prose-pdf-settings.mjs
+UNFINISHED 0 
