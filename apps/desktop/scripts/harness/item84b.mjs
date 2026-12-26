@@ -95,9 +95,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // HTML — that record's own §3 rule.
 const ASKS = [
   "Where does this drag?",
-  "What's load-bearing here — and what could go?",
+  "What’s load-bearing here — and what could go?",
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> "What's load-bearing here — and what could go?",
   "Where does the thread slip?",
-  "Look at just this stretch — what's it doing?",
+  "Look at just this stretch — what’s it doing?",
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> "Look at just this stretch — what's it doing?",
 ];
 const ASK_IDS = ['drag', 'loadBearing', 'threadSlip', 'stretch'];
 const STRETCH_ASK = ASKS[3];              // TD4 — the one chip that adds a payload

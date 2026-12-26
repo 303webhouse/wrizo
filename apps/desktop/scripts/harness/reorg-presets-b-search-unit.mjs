@@ -85,11 +85,15 @@ const SHEET = [
   {"kind":"preset","id":"stage-play","name":"Stage Play","gated":false,"words":["play","theater","theatre","drama"]},
   {"kind":"preset","id":"game-design-document","name":"Game Design Document","gated":true,"words":["gdd","game design","design doc","game doc"]},
   {"kind":"structure","id":"three","name":"Three-Act","gated":false,"words":["three act structure","three acts","beginning middle end","plot"]},
-  {"kind":"structure","id":"hero","name":"The Hero's Journey","gated":false,"words":["hero's journey","monomyth","quest","call to adventure"]},
+  {"kind":"structure","id":"hero","name":"The Hero’s Journey","gated":false,"words":["hero's journey","monomyth","quest","call to adventure"]},
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> {"kind":"structure","id":"hero","name":"The Hero's Journey","gated":false,"words":["hero's journey","monomyth","quest","call to adventure"]},
   {"kind":"structure","id":"stasis","name":"Stasis Theory","gated":false,"words":["stasis","rhetoric","what is at issue","finding the argument"]},
   {"kind":"structure","id":"circle","name":"Story Circle","gated":false,"words":["circle","eight steps","character change","harmon"]},
   {"kind":"structure","id":"seven","name":"Seven-Point","gated":false,"words":["seven point","7 point","plot points","pinch points","wells"]},
-  {"kind":"structure","id":"freytag","name":"Freytag's Pyramid","gated":false,"words":["freytag","pyramid","five act","tragedy","rising action","falling action"]},
+  {"kind":"structure","id":"freytag","name":"Freytag’s Pyramid","gated":false,"words":["freytag","pyramid","five act","tragedy","rising action","falling action"]},
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> {"kind":"structure","id":"freytag","name":"Freytag's Pyramid","gated":false,"words":["freytag","pyramid","five act","tragedy","rising action","falling action"]},
   {"kind":"structure","id":"beats","name":"Fifteen Beats","gated":false,"words":["beat sheet","beats","15 beats","screenplay beats"]},
   {"kind":"structure","id":"scene","name":"Scene–Sequel","gated":false,"words":["scene and sequel","scene sequel","pacing","goal conflict disaster","swain"]},
   {"kind":"structure","id":"toulmin","name":"Toulmin","gated":false,"words":["claim","grounds","warrant","argument model"]},
