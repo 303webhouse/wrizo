@@ -15,6 +15,7 @@ await withHarness(async (app) => {
     active: a ? a.tagName + '.' + String(a.className).slice(0, 30) : null,
     pages: JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType !== 'board' && !e.deletedAt).map((e) => [(e.text || '').slice(0, 40), e.pageSettings?.name ?? null]) }; })()`)));
   const type = async (words) => { await app.typeKeys(words); await sleep(2000); };
+  const wake = async () => { for (let i = 0; i < 5; i += 1) { await app.mouseMove(40 + i * 8, 300 + i * 3); await sleep(80); } await sleep(900); };
   const start = async () => {
     await app.emulateDpr(1, 1366, 768); await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); null");
@@ -28,8 +29,9 @@ await withHarness(async (app) => {
 
   // A: the left menu's +, then a press on the page and typing
   await start();
-  await ev("(() => { const s = document.querySelector('.wz-sliver'); if (s?.getAttribute('data-open') !== 'true') s?.querySelector('.wz-sliver-grip')?.click(); return true; })()"); await sleep(900);
-  console.log('PLUS ' + J(await ev("!!document.querySelector('.wz-sliver [data-parts-new], [data-parts-new]')")));
+  await wake();
+  await press('.wz-sliver-grip', 1200);
+  console.log('PLUS ' + J(await ev("({ plus: !!document.querySelector('[data-parts-new]'), open: document.querySelector('.wz-sliver')?.getAttribute('data-open'), head: !!document.querySelector('.reorg-head-add'), tabs: [...document.querySelectorAll('[id^=wz-sliver-tab]')].map((t) => t.id) })")));
   await ev("document.querySelector('[data-parts-new]')?.click(); null"); await sleep(1800);
   await look('left, after +');
   await ev("[...document.querySelectorAll('.forward-only-editor')].find((e) => e.getBoundingClientRect().width > 0)?.focus(); null"); await sleep(300);
@@ -38,7 +40,9 @@ await withHarness(async (app) => {
 
   // B: the crumb's New Section, then typing with no press
   await start();
+  await wake();
   await press('[data-top-part-count]', 900);
+  console.log('DROP ' + J(await ev("({ drop: !!document.querySelector('[data-top-parts-drop]'), foot: !!document.querySelector('.reorg-parts-newfoot'), count: !!document.querySelector('[data-top-part-count]') })")));
   console.log('FOOT ' + J(await press('[data-top-parts-drop] .reorg-parts-newfoot', 1800)));
   await look('crumb, after New Section');
   await type('Chapter two by the crumb.');
