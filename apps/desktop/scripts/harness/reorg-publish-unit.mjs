@@ -227,9 +227,11 @@ ok('the real publishingHtml.ts exists', hExists, 'src/reorg/publishingHtml.ts is
 const hBase = suiteHtml(hText);
 ok('HTMLMD on the real publishingHtml.ts: the page\'s conventions become strong, em, u, s, h1-h6, blockquote, ul, aligned and indented paragraphs; typed escapes are the character; no marker or app class is left in the text', hBase.HTMLMD && hBase.HTMLMD.pass, hBase.HTMLMD ? hBase.HTMLMD.detail : 'missing');
 const HMUT = [
-  ['an escape\'s backslash is left in the text', (t) => t.replace('if (!escapes.has(i)) out += escH(rest[i]);', () => 'out += escH(rest[i]);')],
+  //> (FIX, Dec 26: the line is written otherwise now. As it stood:) ['an escape\'s backslash is left in the text', (t) => t.replace('if (!escapes.has(i)) out += escH(rest[i]);', () => 'out += escH(rest[i]);')],
+  ['an escape\'s backslash is left in the text', (t) => t.replace('if (!escapes.has(i)) { const ch = rest[i];', () => '{ const ch = rest[i];')],
   ['bold is not marked up', (t) => t.replace("bold: '<strong>'", () => "bold: ''").replace("bold: '</strong>'", () => "bold: ''")],
-  ['the words are not escaped', (t) => t.replace('out += escH(rest[i]);', () => 'out += rest[i];')],
+  //> (FIX, Dec 26: a plain line is escaped whole, so the mutant takes the escaping itself away. As it stood:) ['the words are not escaped', (t) => t.replace('out += escH(rest[i]);', () => 'out += rest[i];')],
+  ['the words are not escaped', (t) => t.replace('const escH = (s: string): string => s.replace(', () => 'const escH = (s: string): string => s; const unused = (s: string): string => s.replace(')],
   ['the lines of a paragraph are run together', (t) => t.replace('prev.html += `<br>\\n${html}`', () => 'prev.html += html')],
   ['a heading is read as a paragraph', (t) => t.replace("kind = 'h';", () => "kind = 'p';")],
   ['a block indent is dropped', (t) => t.replace("block || inward ? `margin-left:${(block + inward) * 2}em` : ''", () => "''")],
