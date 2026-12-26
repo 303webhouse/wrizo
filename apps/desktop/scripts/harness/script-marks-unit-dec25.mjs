@@ -29,7 +29,9 @@ const AT = '2026-12-26T00:00:00.000Z', LATER = '2026-12-26T00:01:00.000Z';
 function run(S, say) {
   const L = [{ id: 'h', text: 'INT. LANDING - DAY' }, { id: 'a', text: 'The ferry has not run since the spring tides.' }, { id: 'c', text: 'MARA' }, { id: 'd', text: 'We wait.' }, { id: 'e', text: 'JONAH' }, { id: 'f', text: 'We wait.' }];
   const full = S.scriptText(L), at = (word, from = 0) => full.indexOf(word, from);
-  const one = (from, len, note) => { const m = S.markOnScript(L, from, from + len, 1, 'm1', AT, note); return { marks: [m], placed: S.placeScript(L, [m]), m }; };
+  // (a mark is made by the engine, as markOps.paint makes it for her press, and takes its line when it is saved: S.onTheirLines)
+  const made = (lines, from, to, note) => { const t = S.scriptText(lines), m = M.makeMark(t, from, to, 1, 'm1', AT, note); return S.onTheirLines(lines, [m], M.locate(t, [m]))[0]; };
+  const one = (from, len, note) => { const m = made(L, from, from + len, note); return { marks: [m], placed: S.placeScript(L, [m]), m }; };
   const word = (lines, placed, id = 'm1') => (placed[id] ? S.scriptText(lines).slice(placed[id].start, placed[id].end) : null);
   const lineOf = (step, id = 'm1') => step.marks.find((m) => m.id === id)?.line;
   const step = (before, after, s) => S.editScript(before, after, s.marks, s.placed, LATER);
@@ -60,7 +62,7 @@ function run(S, say) {
   say('SM5', r8.cut.length === 1 && r8.marks[0].gone === true && word(L, back.placed) === 'ferry' && !r9.marks[0].gone && r9.placed.m1 === null, { cut: r8.cut.length, stamp: r8.marks[0].gone, back: word(L, back.placed), note: r9.placed.m1 });
 
   // fourteen lines that all say the same: only the line's id tells them apart
-  const same = Array.from({ length: 14 }, (_, i) => ({ id: 'y' + i, text: 'Yes.' })), ninth = S.markOnScript(same, 8 * 5, 8 * 5 + 3, 1, 'm1', AT);
+  const same = Array.from({ length: 14 }, (_, i) => ({ id: 'y' + i, text: 'Yes.' })), ninth = made(same, 8 * 5, 8 * 5 + 3);
   const found = S.placeScript(same, [ninth]);
   say('SM6', ninth.line === 'y8' && found.m1 && S.onLines(same, found.m1)[0].id === 'y8', { line: ninth.line, found: found.m1 });
 

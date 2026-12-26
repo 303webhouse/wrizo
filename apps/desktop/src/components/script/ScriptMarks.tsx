@@ -12,6 +12,8 @@ import type { MarkAct } from '../../store/markActs';
 import type { ScriptEl } from '../../types';
 
 const NAMES = ['wz-mk-1', 'wz-mk-2', 'wz-mk-3'] as const;
+// The page's tone picks the name (styles/59-marks.css): a ::highlight() rule with anything in front of it is worked out again for every element a first key redraws. Nomad's tone is its room, not data-page.
+const dayPaper = (): boolean => { const d = document.documentElement; return d.getAttribute('data-theme') === 'nomad' ? d.getAttribute('data-nomad-room') === 'light' : d.getAttribute('data-page') === 'light'; };
 type Lights = { set(name: string, h: unknown): void; delete(name: string): void };
 const lights = (): Lights | null => (globalThis as { CSS?: { highlights?: Lights } }).CSS?.highlights ?? null;
 const Light = (globalThis as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
@@ -66,10 +68,17 @@ export function ScriptMarks({ entryId, lines, root, stepped, onAct }: {
         }
       }
     }
-    NAMES.forEach((name, i) => { if (ranges[i].length) over.set(name, new Light(...ranges[i])); else over.delete(name); });
+    const day = dayPaper();
+    NAMES.forEach((name, i) => { const on = day ? `${name}-day` : name; over.delete(day ? name : `${name}-day`); if (ranges[i].length) over.set(on, new Light(...ranges[i])); else over.delete(on); });
     lit.current = spans.length > 0;
   });
-  useEffect(() => () => { const over = lights(); if (over) NAMES.forEach((n) => over.delete(n)); }, []);
+  useEffect(() => () => { const over = lights(); if (over) NAMES.forEach((n) => { over.delete(n); over.delete(`${n}-day`); }); }, []);
+  // her page may turn dark or light while her marks stand: they are drawn again under the other names
+  useEffect(() => {
+    const turned = new MutationObserver(() => setDrawn((n) => n + 1));
+    turned.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page', 'data-nomad-room', 'data-theme'] });
+    return () => turned.disconnect();
+  }, []);
 
   // HER CHOOSING, as places in the script; and what the list and the bar ask
   useEffect(() => {

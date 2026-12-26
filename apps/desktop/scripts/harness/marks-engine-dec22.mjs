@@ -199,7 +199,11 @@ async function checks(src) {
   //> const OUT = ['store/commentAnchors.ts', 'mobile/phonePage.ts', 'mobile/phoneMarks.ts'];
   // (Fable, Dec 24, L118: she highlights and Comments on the phone, mobile/PhoneMarking.tsx, by the desk's own markOps: it makes none itself; store/carryPageSettings.ts names one type.)
   const OUT = ['store/commentAnchors.ts', 'mobile/phonePage.ts', 'mobile/phoneMarks.ts', 'mobile/PhoneMarking.tsx', 'store/carryPageSettings.ts'];
-  const strangers = readers.filter((r) => ![...TIP0, ...TIP1, ...OUT].includes(r.split(path.sep).join('/')));
+  // PARKED (INK, Dec 26; her marks on a screenplay), the line as it stood, verbatim:
+  //> const strangers = readers.filter((r) => ![...TIP0, ...TIP1, ...OUT].includes(r.split(path.sep).join('/')));
+  // SUCCESSOR: and store/scriptMarks.ts, the same engine run over a screenplay's lines: it carries and places her marks and makes none (hers are pressed by markOps.paint, as on a Page).
+  const SCRIPT = ['store/scriptMarks.ts'];
+  const strangers = readers.filter((r) => ![...TIP0, ...TIP1, ...OUT, ...SCRIPT].includes(r.split(path.sep).join('/')));
   const makers = readers.filter((r) => /\b(makeMark|addMark)\b/.test(lf(fs.readFileSync(path.join(SRC, r), 'utf8')))).map((r) => r.split(path.sep).join('/'));
   ok('P3: a mark is made in ONE place, a press she makes (store/markOps.ts paint): only tip 0\'s five files and tip 1\'s three (markOps, markDraw, markState) read the module or `pageSettings.marks`, and nothing else calls makeMark or addMark', strangers.length === 0 && makers.length === 1 && makers[0] === 'store/markOps.ts', { strangers, makers }); void readers;
 

@@ -12,7 +12,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }); };
-const EXPECTED = 8;
+const EXPECTED = 9;
 const ROWS = [['scene', 'INT. LANDING - DAY'], ['action', 'The ferry has not run since the spring tides.'], ['character', 'MARA'], ['dialogue', 'We wait for the water.'], ...Array.from({ length: 6 }, (_, k) => ['action', `(${k}) The keeper writes in the book.`])];
 const SCRIPT = { v: 1, scenes: [{ id: 'm-0', heading: { id: 'm-0', t: 'scene', text: ROWS[0][1] }, body: ROWS.slice(1).map(([t, text], i) => ({ id: `m-${i + 1}`, t, text })) }] };
 
@@ -26,7 +26,8 @@ await withHarness(async (app) => {
   const key = async (k, { code = k, vk = 0, mod = 0, text } = {}) => { await app.cdp('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, code, windowsVirtualKeyCode: vk, modifiers: mod, ...(text ? { text } : {}) }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk, modifiers: mod }); await sleep(250); };
   const ctrl = (l, shift = false) => key(l, { code: `Key${l.toUpperCase()}`, vk: l.toUpperCase().charCodeAt(0), mod: shift ? 10 : 2 });
   const kept = () => ev("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'sm'); return ((e && e.pageSettings && e.pageSettings.marks) || []).filter((m) => !m.gone).map((m) => ({ q: m.q, c: m.c, line: m.line, col: m.col, note: m.note })); })()");
-  const drawn = () => ev("(() => [1, 2, 3].map((n) => [...(CSS.highlights.get('wz-mk-' + n) || [])].map((r) => r.toString())))()");
+  const drawn = () => ev("(() => [1, 2, 3].map((n) => [...(CSS.highlights.get('wz-mk-' + n) || []), ...(CSS.highlights.get('wz-mk-' + n + '-day') || [])].map((r) => r.toString())))()");
+  const names = () => ev("[...CSS.highlights.keys()].filter((k) => k.startsWith('wz-mk-')).sort()");
   const lineIds = () => ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'sm'); return e.script.scenes.flatMap((s) => [s.heading, ...s.body]).map((l) => [l.id, l.text]); })()");
 
   // her lines as they stand on screen, and the line open to write in with its caret
@@ -99,6 +100,13 @@ await withHarness(async (app) => {
   await open(); await sleep(800);
   const back = await kept(), db = await drawn();
   ok('SS7: she leaves and comes back: the marks stand on their lines', back.length === noted.length && db[0].join('|') === 'ferry|The keeper' && db[2].join() === 'wait' && db[1].length === 2, { back, db });
+  // (Dec 26: a name for each page tone, so no highlight rule has anything in front of it)
+  const toned = [];
+  for (const page of ['light', 'dark']) {
+    await ev(`window.wrizoThemePrefs.set({ page: '${page}' }); true`); await sleep(900);
+    toned.push({ page, stands: await ev("document.documentElement.getAttribute('data-page')"), names: await names(), drawn: (await drawn())[0].join('|') });
+  }
+  ok('SS9: her page turned light or dark, the marks stand under that tone\'s names', toned.every((t) => t.stands === t.page && t.names.length > 0 && t.names.every((n) => n.endsWith('-day') === (t.page === 'light')) && t.drawn === 'ferry|The keeper'), toned);
 
   // THE COST OF A KEY: the same long script, bare and then marked
   const LONG = Array.from({ length: 2600 }, (_, i) => `Line ${i} of the long script stands here, plainly.`);
@@ -116,7 +124,7 @@ await withHarness(async (app) => {
     await ev("window.__keys = []; window.__on ??= addEventListener('keydown', () => { const t = performance.now(); requestAnimationFrame(() => setTimeout(() => window.__keys.push(performance.now() - t), 0)); }, true) ?? 1; true");
     for (const c of 'abcdefghijklmnopqrstuvwxyzabcd') { await key(c, { code: `Key${c.toUpperCase()}`, vk: c.toUpperCase().charCodeAt(0), text: c }); }
     const t = await ev('window.__keys.slice().sort((a, b) => a - b)');
-    return { n: t.length, median: t[Math.floor(t.length / 2)], lit: await ev("[...(CSS.highlights.get('wz-mk-1') || [])].length") };
+    return { n: t.length, median: t[Math.floor(t.length / 2)], lit: await ev("[...(CSS.highlights.get('wz-mk-1') || []), ...(CSS.highlights.get('wz-mk-1-day') || [])].length") };
   };
   const bare = await median('sb', false), marked = await median('sk', true);
   console.log('COST', JSON.stringify({ bare, marked }));
