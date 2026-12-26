@@ -98,7 +98,7 @@ export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | un
   return parts.map((p): DocPart => {
     const own = isScript(p.id), out: DocPart = { ...p };
     if (f.setup) out.setup = pageSetupOf({ ...p.setup, ...f.setup, ...(f.setup.margins ? { chosen: true as const } : {}) });
-    if (!own) { if (f.face) out.face = f.face; if (f.points) out.points = f.points; }
+    if (!own) { if (f.face) out.face = f.face; if (f.points) { out.points = f.points; out.picked = true; } }
     if (!own && !verseOrSet(p) && f.paras) { if (f.paras === 'indent') { out.indent = true; out.tight = true; } else { delete out.indent; out.tight = false; } }
     if (f.names === 'none') out.bare = true; else if (f.names && out.unsaid) delete out.bare;
     if (f.nameSize) out.nameSize = f.nameSize;
@@ -125,7 +125,8 @@ export function sheetStyle(p: { page?: Partial<PageSetup>; size?: number }, page
 }
 
 const one = <T,>(all: readonly T[]): T | null => (all.length && all.every((x) => x === all[0]) ? all[0]! : null);
-/** What her document wears before she picks anything, for the window's rows: null where her Sections differ. A PDF's plain face is Word's (Fable, Dec 26), is set at 12 whatever a Page's size, leaves an
+/** What her document wears before she picks anything, for the window's rows: null where her Sections differ. A PDF's plain face is Word's (Fable, Dec 26), at her Page's size as the Word file is (at 12 under a
+ *  style guide, and for a screenplay), leaves an
  *  in-world document's dress on the Page, and cannot hold a face from her own computer: `lacks` is the first of those. A web page is in Georgia; an e-book is as its reader's device has it: null. */
 export function formatNow(doc: PubDoc, ids: readonly string[] | null, way: Way): { face: string | null; points: number | null; lacks?: string; fresh: boolean; indent: boolean; setup: PageSetup; name: number | null; /** where her Section names stand till she picks: none, where every one is a preset's working name */ names: 'left' | 'none' } {
   const pdf = way === 'pdf';
@@ -135,9 +136,9 @@ export function formatNow(doc: PubDoc, ids: readonly string[] | null, way: Way):
   if (way === 'html' || way === 'epub') return { face: way === 'html' ? 'Georgia' : null, points: null, fresh: false, indent: false, setup: pageSetupOf((hers[0] ?? going[0])?.page), name: null, names };
   // her Section names as the file has them until she picks: the first one's own heading size (12 points under a paper guide)
   const first = called[0];
-  const name = !first ? null : paperGuide(going) ? 12 : (pdf && (first as { headSize?: number }).headSize) || headingPoints((doc.title === null ? 1 : 2) + Math.max(0, Math.min(2, first.level)));
+  const name = !first ? null : paperGuide(going) ? 12 : headingPoints((doc.title === null ? 1 : 2) + Math.max(0, Math.min(2, first.level)));
   return {
-    face: one(hers.map((p) => (pdf && !pdfCanSet(faceOf(p)) ? WORD_FACE : faceOf(p)))), points: pdf ? WORD_POINTS : one(hers.map((p) => p.size ?? WORD_POINTS)), ...(lacks ? { lacks } : {}),
+    face: one(hers.map((p) => (pdf && !pdfCanSet(faceOf(p)) ? WORD_FACE : faceOf(p)))), points: pdf && (paperGuide(going) || !hers.length) ? WORD_POINTS : one(hers.map((p) => p.size ?? WORD_POINTS)), ...(lacks ? { lacks } : {}),
     fresh: going.some((p) => p.ownPage && !p.endsPage && (!going.some((x) => x.opens) || p.opens)), indent: going.some((p) => !!p.guide), setup: pageSetupOf((hers[0] ?? going[0])?.page), name, names,
   };
 }

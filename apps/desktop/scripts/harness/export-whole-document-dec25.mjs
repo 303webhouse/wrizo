@@ -142,7 +142,9 @@ try {
 
   const p = plain(), pub = S.readPublication(p.ids[0]);
   const w0 = word(pub);
-  ok('WD1 Word, nothing picked: Times New Roman 12 in the file\'s defaults, nothing justified, nothing indented', /Times New Roman/.test(docDefault(w0)) && /<w:sz w:val="24"/.test(docDefault(w0)) && !w0.paras.some((x) => x.both || x.indent) && !!para(w0, P1)?.br, { d: docDefault(w0).slice(0, 200), p: para(w0, P1) });
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"): Word's Normal is her Page's size, as her words already were:
+  //> ok('WD1 Word, nothing picked: Times New Roman 12 in the file\'s defaults, nothing justified, nothing indented', /Times New Roman/.test(docDefault(w0)) && /<w:sz w:val="24"/.test(docDefault(w0)) && !w0.paras.some((x) => x.both || x.indent) && !!para(w0, P1)?.br, { d: docDefault(w0).slice(0, 200), p: para(w0, P1) });
+  ok('WD1 Word, nothing picked: Times New Roman at her Page\'s 11 in the file\'s defaults, nothing justified, nothing indented', /Times New Roman/.test(docDefault(w0)) && /<w:sz w:val="22"/.test(docDefault(w0)) && !w0.paras.some((x) => x.both || x.indent) && !!para(w0, P1)?.br, { d: docDefault(w0).slice(0, 200), p: para(w0, P1) });
 
   const w2 = word(dressed(pub, { face: 'Lora', size: 14 }));
   const runs = [...w2.paras, ...w2.notes].flatMap((x) => x.runs);
@@ -233,9 +235,13 @@ try {
   const own0 = runsOf(d0).filter((r) => r.family);
   // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"), the line as it stood:
   //> ok('PD1 PDF, nothing picked: Courier Prime at 12 as before (a Page born at 11 does not move it); only the word she set in Arial draws in its own', !d0.pages[0].family && runsOf(d0).every((r) => r.size <= 12) && runsOf(d0).some((r) => r.size === 12) && embedded(d0, 'CourierPrime') && !embedded(d0, 'Tinos') && own0.length === 1 && own0[0].text === 'own' && own0[0].family === 'wz-pdf-arial' && embedded(d0, 'Arimo'), own0.map((r) => [r.text, r.family]));
-  ok('PD1 PDF, nothing picked: Times New Roman\'s widths at 12, as Word (a Page born at 11 does not move it); only the word she set in Arial draws in its own', /Tinos/.test(d0.pages[0].family ?? '') && runsOf(d0).every((r) => r.size <= 12) && runsOf(d0).some((r) => r.size === 12) && embedded(d0, 'Tinos') && !embedded(d0, 'CourierPrime') && own0.length === 1 && own0[0].text === 'own' && own0[0].family === 'wz-pdf-arial' && embedded(d0, 'Arimo'), [d0.pages[0].family, own0.map((r) => [r.text, r.family])]);
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"):
+  //> ok('PD1 PDF, nothing picked: Times New Roman\'s widths at 12, as Word (a Page born at 11 does not move it); only the word she set in Arial draws in its own', /Tinos/.test(d0.pages[0].family ?? '') && runsOf(d0).every((r) => r.size <= 12) && runsOf(d0).some((r) => r.size === 12) && embedded(d0, 'Tinos') && !embedded(d0, 'CourierPrime') && own0.length === 1 && own0[0].text === 'own' && own0[0].family === 'wz-pdf-arial' && embedded(d0, 'Arimo'), [d0.pages[0].family, own0.map((r) => [r.text, r.family])]);
+  ok('PD1 PDF, nothing picked: Times New Roman\'s widths at her Page\'s 11, as Word (names 14, the title 16); only the word she set in Arial draws in its own', /Tinos/.test(d0.pages[0].family ?? '') && runsOf(d0).every((r) => r.size <= 16) && runsOf(d0).some((r) => r.size === 11) && !runsOf(d0).some((r) => r.size === 12) && embedded(d0, 'Tinos') && !embedded(d0, 'CourierPrime') && own0.length === 1 && own0[0].text === 'own' && own0[0].family === 'wz-pdf-arial' && embedded(d0, 'Arimo'), [d0.pages[0].family, own0.map((r) => [r.text, r.family])]);
   const l0 = linesOf(d0, TINOS), at0 = l0.findIndex((l) => l.text.startsWith('Lighthouse')), pitch0 = at0 >= 0 && l0[at0 + 1] ? l0[at0].y - l0[at0 + 1].y : 0;
-  ok('PD1b its lines stand at Word\'s single line in Times (13.8 pt at 12, times her spacing, 1.6 on a new Page), a line holding more than Courier\'s 65 letters', Math.abs(pitch0 - 13.8 * 1.6) < 0.05 && l0[at0].text.length > 70, [pitch0, l0[at0]?.text]);
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"):
+  //> ok('PD1b its lines stand at Word\'s single line in Times (13.8 pt at 12, times her spacing, 1.6 on a new Page), a line holding more than Courier\'s 65 letters', Math.abs(pitch0 - 13.8 * 1.6) < 0.05 && l0[at0].text.length > 70, [pitch0, l0[at0]?.text]);
+  ok('PD1b its lines stand at Word\'s single line in Times (13.8 pt at 12, at her 11, times her spacing), a line holding more than Courier\'s 65 letters', Math.abs(pitch0 - 13.8 * 1.6 * 11 / 12) < 0.05 && l0[at0].text.length > 70, [pitch0, l0[at0]?.text]);
   const dC = await printed(dressed(pub, { face: 'Courier Prime' })), lC = linesOf(dC), atC = lC.findIndex((l) => l.text.startsWith('Lighthouse'));
   ok('PD10 Courier Prime picked for the whole file: set and counted as it was, 12 pt lines (times her spacing) of at most 65 letters, and no Times', embedded(dC, 'CourierPrime') && !embedded(dC, 'Tinos') && atC >= 0 && Math.abs(lC[atC].y - lC[atC + 1].y - 12 * 1.6) < 0.05 && lC.every((l) => l.text.length <= 66), [lC[atC]?.text, lC[atC] && lC[atC + 1] && lC[atC].y - lC[atC + 1].y]);
   ok('PD10b and the window draws those pages in Courier: no page or run of them asks for Times', !!dC && dC.pages.every((pg) => !/Tinos|Times/.test(pg.family ?? '')) && runsOf(dC).every((r) => !/Tinos|Times/.test(r.family ?? '')), dC && [dC.pages.map((pg) => pg.family ?? null), runsOf(dC).slice(0, 3).map((r) => [r.text.slice(0, 12), r.family ?? null])]);
@@ -261,7 +267,9 @@ try {
 
   const d4 = await printed(dressed(pub, { size: 14 }));
   const sizes = runsOf(d4).filter((r) => !/^\d+$/.test(r.text.trim()) && r.size >= 12);
-  ok('PD4 PDF, her size: words and names at 14, the notes keep theirs', sizes.length > 6 && sizes.every((r) => r.size === 14) && runsOf(d4).some((r) => r.size === 10) && at(d4, 'Introduction')?.size === 14, sizes.filter((r) => r.size !== 14).map((r) => [r.text.slice(0, 20), r.size]));
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"):
+  //> ok('PD4 PDF, her size: words and names at 14, the notes keep theirs', sizes.length > 6 && sizes.every((r) => r.size === 14) && runsOf(d4).some((r) => r.size === 10) && at(d4, 'Introduction')?.size === 14, sizes.filter((r) => r.size !== 14).map((r) => [r.text.slice(0, 20), r.size]));
+  ok('PD4 PDF, her size: words and names at 14, the title at Word\'s 16, the notes keep theirs', sizes.length > 6 && sizes.every((r) => r.size === (r.text === 'Keeping the Light' ? 16 : 14)) && runsOf(d4).some((r) => r.size === 10) && at(d4, 'Introduction')?.size === 14, sizes.filter((r) => r.size !== 14).map((r) => [r.text.slice(0, 20), r.size]));
 
   // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"), the line as it stood:
   //> for (const [label, face, fonts] of [['Courier', undefined, COURIER], ['Arial', 'Arial', ARIMO]]) {
