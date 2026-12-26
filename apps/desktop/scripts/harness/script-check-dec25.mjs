@@ -1,5 +1,5 @@
 // CHECK THIS SCRIPT, ON THE SCREEN (Fable, Dec 25, 8:55 pm; NOMAD; reorg/ScriptCheck.tsx). The rules: script-check-unit-dec25.mjs. Nomad by night at 1366 and by day at 2560, Machina, Arbor and Flux at 1366.
-//   L1  with No AI on it stands at Feedback's foot; a press lists the faults of the whole script in its order, a sentence each, and sends nothing anywhere
+//   L1  with No AI on it stands at Feedback's foot; a press lists the faults of the whole script in its order, a sentence each, and sends nothing anywhere; the button keeps its ground under the pointer
 //   L2  a press on a line puts her caret there and lights it, once; it goes out by itself, and no word of hers has changed
 //   L3  a line she mends leaves the list by itself, two seconds after she stops
 //   L4  "Two names, or one?" opens Rename Everywhere on the seldom name with the other one offered; nothing changes until she presses Rename; then the line is gone
@@ -38,8 +38,8 @@ try {
         W.wrizoCreateJournalPage({ id: 'ck-4', text: 'It was the first night.', createdAt: '2026-12-25T00:00:04.000Z', source: 'page', origin: 'loose' }); for (const id of ['ck-1', 'ck-2', 'ck-3', 'ck-4']) localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); W.wrizoFlushNow(); return true; })()`);
       await open(theme, tone, null, 'ck-1'); const none = await setNoAi(true);
       await ev("window.__sent = 0; (() => { const f = window.fetch; window.fetch = (...a) => { window.__sent += 1; return f(...a); }; const b = navigator.sendBeacon?.bind(navigator); if (b) navigator.sendBeacon = (...a) => { window.__sent += 1; return b(...a); }; })(); null");
-      await menuAt(app, 'right', 'tutor'); await sleep(700); const was = await kept(), sent0 = await ev('window.__sent'), stood = await press(GO), list = await rows(), sent = (await ev('window.__sent')) - sent0;
-      ok(`${tag} L1 with No AI on a press lists the whole script's faults, in its order, and sends nothing`, none && stood && J(list) === J(WANT) && sent === 0, { none, stood, list, sent });
+      await menuAt(app, 'right', 'tutor'); await sleep(700); const was = await kept(), sent0 = await ev('window.__sent'), stood = await press(GO), under_ = await ev(`(() => { const e = ${GO}; if (!e) return null; const c = getComputedStyle(e).backgroundColor; return [e.matches(':hover'), c]; })()`), list = await rows(), sent = (await ev('window.__sent')) - sent0;
+      ok(`${tag} L1 with No AI on a press lists the whole script's faults, in its order, and sends nothing`, none && stood && J(list) === J(WANT) && sent === 0 && !!under_?.[0] && !/rgba\(0, 0, 0, 0\)|transparent|\/ 0\)/.test(under_[1]), { none, stood, list, sent, under_ });
       const p1 = await press(row('unsaid'), 500), a = await now(); await sleep(2400); const b = await now();
       ok(`${tag} L2 a press on a line puts her caret there and lights it once; no word has changed`, p1 && a.type === 'character' && /^JORY/.test(a.text) && a.lit > 0 && b.lit === 0 && J(await kept()) === J(was), { p1, a, b });
       await app.key('End'); await app.typeKeys('\n'); await app.typeKeys('Eleven.'); await sleep(3000); const after = await rows();

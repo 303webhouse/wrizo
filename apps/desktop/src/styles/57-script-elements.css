@@ -104,7 +104,7 @@
 .wz-rn-done[data-rename-card] span{ color:var(--text-hi); font-size:var(--sz-menu-row-words); }
 .wz-rn-said{ margin:0; padding:0 8px; color:var(--text-mid); }
 /* CHECK THIS SCRIPT (reorg/ScriptCheck.tsx): its button is Where Did I Say That?'s; its list is plain lines, each a press, no box, no color of alarm */
-.wz-sc{ --said-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); margin:14px 0 4px; }
+.wz-sc{ margin:14px 0 4px; }
 .wz-sc-none{ margin:8px 0 0; padding:0 10px; color:var(--text-mid); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); line-height:1.45; }
 .wz-sc-list{ list-style:none; margin:6px 0 0; padding:0; }
 .wz-sc-row{ position:static; display:block; width:100%; min-height:32px; margin:0; padding:7px 10px; box-sizing:border-box; background:none; border:0; border-radius:0; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); line-height:1.45; text-align:left; overflow-wrap:anywhere; cursor:pointer; }
