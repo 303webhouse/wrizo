@@ -31,7 +31,6 @@ nomad-no-rail-boxes.mjs
 nomad-note-box.mjs
 nomad-notes-home.mjs
 nomad-page-sheet.mjs
-nomad-presets-one.mjs
 nomad-rail-break-live.mjs
 nomad-room-live.mjs
 nomad-s2b-live.mjs

@@ -7,7 +7,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { oldLookNames, readsOldLook } from '../runtime-verify.mjs';
-const HERE = path.dirname(fileURLToPath(import.meta.url)), SRC = path.resolve(HERE, '..', '..', 'src'), MOST = 53;
+const HERE = path.dirname(fileURLToPath(import.meta.url)), SRC = path.resolve(HERE, '..', '..', 'src'), MOST = 52;
 let fails = 0, count = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  ${JSON.stringify(got).slice(0, 600)}`}`); };
 const names = oldLookNames(), gone = (list) => list.filter((n) => !existsSync(path.join(HERE, n))), tidy = (list) => new Set(list).size === list.length && list.join() === [...list].sort().join();
