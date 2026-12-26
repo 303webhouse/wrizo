@@ -9,9 +9,9 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const OUT = process.env.W640_OUT || path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'mobile-b-640');
 mkdirSync(OUT, { recursive: true });
-const LOG = path.join(OUT, 'walk.txt');
+const LOG = path.join(OUT, `walk-${(process.env.W640_LOOKS || 'machina').slice(0, 4)}.txt`);
 const log = (s) => { console.log(s); appendFileSync(LOG, s + '\n'); };
-const LOOKS = (process.env.W640_LOOKS || 'machina,plateau,flux,nomad').split(',');
+const LOOKS = (process.env.W640_LOOKS || 'machina,plateau').split(',');
 const WIDTHS = [[1000, 700], [960, 1040], [820, 900], [683, 700]];
 
 const PROBE = `(() => {
@@ -21,7 +21,7 @@ const PROBE = `(() => {
   if (words) { const walk = document.createTreeWalker(words, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode())) { const r = document.createRange(); r.selectNodeContents(n); for (const b of r.getClientRects()) { if (b.width < 8 || b.top < 0 || b.bottom > innerHeight) continue; for (const x of [b.left + 3, b.left + b.width / 2, b.right - 3]) { seen += 1; if (x < 0 || x > innerWidth) { off += 1; continue; } const h = document.elementFromPoint(x, b.top + b.height / 2); if (!h || !(words === h || words.contains(h))) { covered += 1; by = by || String(h && (h.getAttribute('class') || h.tagName)).slice(0, 50); } } } } }
   const k = document.querySelector('.desk-frame-stage');
   return { desk: !!document.querySelector('.desk-frame'), rail: R('.desk-frame-strip'), page: R('.mode-page') || R('.script-sheet') || R('.board-canvas-wrap'), k: k && k.style.getPropertyValue('--wz-k'), shift: k && k.style.getPropertyValue('--wz-page-shift'), yield: k && k.getAttribute('data-yield'),
-    front: R('.wz-sliver[data-open="true"] .wz-sliver-panel'), back: R('.wz-tutor-panel[data-open="true"]'), lg: R('.wz-sliver-grip'), rg: R('.wz-tutor-grip'), top: R('.sprint-nav'), words: [seen, covered, off, by], sideways: document.documentElement.scrollWidth - innerWidth };
+    front: R('.wz-sliver[data-open="true"] .wz-sliver-panel'), back: R('.wz-tutor-panel[data-open="true"]'), lg: R('.wz-sliver-grip'), rg: R('.wz-tutor-grip'), top: R('.sprint-nav'), row: [...(document.querySelector('.reorg-top')?.querySelectorAll(':scope > *, :scope > .reorg-top-names > *, :scope > .reorg-top-right button') || [])].map((e) => { const r = e.getBoundingClientRect(); return String(e.getAttribute('data-top-name') || e.getAttribute('data-stage') || e.getAttribute('class') || e.tagName).split(' ')[0].slice(0, 22) + ' ' + Math.round(r.left) + '-' + Math.round(r.right); }), over: k && k.getAttribute('data-over'), pop: R('.wz-cascade-panel:not([data-visible="false"])'), words: [seen, covered, off, by], sideways: document.documentElement.scrollWidth - innerWidth };
 })()`;
 
 await withHarness(async (app) => {
@@ -66,7 +66,7 @@ await withHarness(async (app) => {
         await ev("location.hash = '#/page/s1'; null"); await sleep(1800);
         const rail = await ev(`[...document.querySelectorAll('.desk-frame-strip button, .desk-frame-strip a')].map((e) => (e.getAttribute('aria-label') || e.innerText || e.getAttribute('title') || '').trim().replace(/\\s+/g, ' '))`);
         log(`   rail: ${JSON.stringify(rail)}`);
-        for (let i = 0; i < (rail || []).length && i < 9; i += 1) {
+        for (const i of [1, 4, 7, 8]) {
           await ev("location.hash = '#/page/s1'; null"); await sleep(900);
           if (!(await press('.desk-frame-strip button, .desk-frame-strip a', i))) continue;
           await look(`${tag}-rail-${i}-${String(rail[i]).replace(/[^A-Za-z]+/g, '').slice(0, 12)}`);
@@ -74,6 +74,8 @@ await withHarness(async (app) => {
         }
         await ev("location.hash = '#/page/s1'; null"); await sleep(900);
         if (await press('[data-top-export], button[aria-label^="Export"]')) { await look(`${tag}-export`); await esc(); }
+        await ev("location.hash = '#/page/s1'; null"); await sleep(900);
+        if (await press('[data-top-search]')) { await look(`${tag}-find`); await esc(); }
       } catch (e) { log('   !! ' + String(e?.message || e).slice(0, 300)); }
     }
   }
