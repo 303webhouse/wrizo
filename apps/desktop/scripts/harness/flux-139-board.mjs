@@ -23,7 +23,7 @@ const J = (v) => JSON.stringify(v);
 
 // THE HANDLES' SUCCESSORS (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has a strip on its left and two squares on its right, and no handle; board-frame-dec25 B1 to B3): the strip's Draw opens the Front, at Ink, and Bring In the Back. Every reading and press below that names an old handle is given its square
 const NOW = { '.wz-sliver-grip': '[data-board-edge=draw]', '.wz-tutor-grip': '[data-board-edge=bring]' };
-const now = (s) => Object.entries(NOW).reduce((t, [a, z]) => t.replaceAll(a, z), s).replaceAll("q('[data-board-edge=bring]')?.getAttribute('aria-expanded') === 'true'", "!!q('.wz-edge-right [aria-pressed=true]')");
+const now = (s) => Object.entries(NOW).reduce((t, [a, z]) => t.replace(new RegExp(a.replace('.', '\\.') + '(?!-)', 'g'), z), s).replaceAll("q('[data-board-edge=bring]')?.getAttribute('aria-expanded') === 'true'", "!!q('.wz-edge-right [aria-pressed=true]')");
 const PROBE_THEN = `(() => {
   const box = (e) => { if (!e) return null; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return null;
     const b = e.getBoundingClientRect(); return b.width > 1 && b.height > 1 ? [b.left, b.top, b.right, b.bottom].map((n) => Math.round(n * 10) / 10) : null; };

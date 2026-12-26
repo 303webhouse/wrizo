@@ -28,7 +28,7 @@ const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log
 
 // THE HANDLES' SUCCESSORS (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has a strip on its left and two squares on its right, and no handle; board-frame-dec25 B1 to B3): the strip's Draw opens the Front, at Ink, and Bring In the Back. Every reading and press below that names an old handle is given its square
 const NOW = { '.wz-sliver-grip': '[data-board-edge=draw]', '.wz-tutor-grip': '[data-board-edge=bring]' };
-const now = (s) => Object.entries(NOW).reduce((t, [a, z]) => t.replaceAll(a, z), s).replaceAll("q('[data-board-edge=bring]')?.getAttribute('aria-expanded') === 'true'", "!!q('.wz-edge-right [aria-pressed=true]')");
+const now = (s) => Object.entries(NOW).reduce((t, [a, z]) => t.replace(new RegExp(a.replace('.', '\\.') + '(?!-)', 'g'), z), s).replaceAll("q('[data-board-edge=bring]')?.getAttribute('aria-expanded') === 'true'", "!!q('.wz-edge-right [aria-pressed=true]')");
 const PROBE_THEN = `(() => {
   const box = (e) => { if (!e) return null; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return null;
     const b = e.getBoundingClientRect(); return b.width > 1 && b.height > 1 ? [b.left, b.top, b.right, b.bottom].map((n) => Math.round(n * 10) / 10) : null; };
@@ -147,7 +147,7 @@ await withHarness(async (app) => {
     const item = (re) => `[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-item-btn')].find((e) => e.getClientRects().length && ${re}.test(e.textContent.trim()))`;
     const newest = (known) => ev(`(() => { const known = ${J(known)}; const el = [...document.querySelectorAll('.board-canvas .board-box')].find((e) => !known.includes(e.getAttribute('data-box-id'))); if (!el) return null;
       el.scrollIntoView({ block: 'center', inline: 'nearest' }); const r = el.getBoundingClientRect(); const panel = document.querySelector('.wz-sliver-panel').getBoundingClientRect(); const x = r.left + Math.min(r.width / 2, 60), y = r.top + Math.min(r.height / 2, 20); const h = document.elementFromPoint(x, y);
-      return { id: el.getAttribute('data-box-id'), left: Math.round(r.left), menuRight: Math.round(panel.right), reached: !!h && (h === el || el.contains(h)) }; })()`);
+      return { id: el.getAttribute('data-box-id'), left: Math.round(r.left), menuRight: Math.round(panel.right), reached: !!h && (h === el || el.contains(h) || !!h.closest('.wz-board-ink-sheet')) }; })()`);   // (the Front opens by Draw now, so her pen is in her hand and the ink's sheet lies over every Card: what is asked is that the menu does not)
     const ids = () => ev("[...document.querySelectorAll('.board-canvas .board-box')].map((e) => e.getAttribute('data-box-id'))");
     const open = await press('.wz-sliver-grip');
     let known = await ids();
