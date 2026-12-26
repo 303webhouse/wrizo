@@ -128,7 +128,9 @@ export const newHasMine = async (app) => !!(await newMineDoor(app));
 /** A Project's room, from its row's ⋯ (the room's button left the row for its menu). */
 export async function roomByMenu(app, drawerId) {
   if (!(await rowMenu(app, drawerId))) return { pressed: false, why: 'no row' };
-  const hit = await pick(app, '/^Open the Project Room for /');
+  // SUPERSEDED (Fable, Dec 26, a Project's own list: the Room's line no longer says the Project's name). As it stood:
+  //> const hit = await pick(app, '/^Open the Project Room for /');
+  const hit = await pick(app, '/^Open the Project Room$/');
   if (!hit) await shutMenu(app);
   await sleep(500);
   return { pressed: hit };
@@ -141,7 +143,9 @@ export async function roomDoors(app) {
   for (const r of rows || []) {
     await app.evalJs(`(() => { document.querySelector(${J(`[data-onelist] [data-row-more="${r.row}"]`)})?.click(); return null; })()`);
     await sleep(300);
-    const label = await app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim()).find((w) => /^Open the Project Room for /.test(w)) ?? null");
+    // SUPERSEDED (Fable, Dec 26, a Project's own list: the Room's line no longer says the Project's name). As it stood:
+    //> const label = await app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim()).find((w) => /^Open the Project Room for /.test(w)) ?? null");
+    const label = await app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim()).find((w) => w === 'Open the Project Room') ?? null");
     await shutMenu(app);
     out.push({ ...r, door: label ? { label, tip: label, words: '' } : null });
   }
