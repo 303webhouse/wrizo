@@ -91,8 +91,8 @@ function fillingView(w: HTMLElement, wide: number, all: Box[], strokes: readonly
 
 // AND IN A LOW WINDOW EVERY PLACE STANDS IN SIGHT (NOMAD; Fable, Dec 26, 9:21 am: the World on an ordinary laptop). At its whole width two places of five stood under the Map's edge at 1366 x 625, and nothing said so.
 // The Map opens as much smaller as they need, her ink with them, never under half its width's size; it stands in the middle. Null where all of it is in sight.
-function wholeView(w: HTMLElement, wide: number, all: Box[], strokes: readonly { points: readonly { y: number }[] }[]): { s: number; x: number; y: number } | null {
-  const s = w.clientWidth, h = w.clientHeight, whole = Math.min(1, s / wide), foot = Math.max(0, ...all.filter((b) => DRAWN.has(b.kind)).map((b) => (b.y + b.h) * wide), ...strokes.flatMap((st) => st.points.map((p) => p.y * wide)));
+function wholeView(w: HTMLElement, wide: number, all: Box[], strokes: readonly { eraser?: boolean; points: readonly { y: number }[] }[]): { s: number; x: number; y: number } | null {
+  const s = w.clientWidth, h = w.clientHeight, whole = Math.min(1, s / wide), foot = Math.max(0, ...all.filter((b) => DRAWN.has(b.kind)).map((b) => (b.y + b.h) * wide), ...strokes.flatMap((st) => (st.eraser ? [] : st.points.map((p) => p.y * wide))));
   if (h <= 0 || foot * whole <= h) return null;
   const z = clampScale(Math.max(whole / 2, h / (foot + 12)));
   return { s: z, x: (s - wide * z) / 2, y: 0 };

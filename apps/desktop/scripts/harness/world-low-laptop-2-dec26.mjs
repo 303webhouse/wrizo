@@ -1,6 +1,6 @@
 // THE WORLD ROOM ON AN ORDINARY LAPTOP, THE SECOND WALK (NOMAD; Fable, Dec 26, 9:21 am: "walk it as a writer who has twenty people and one map, and mend what stops her"). Twenty people, five places. Real pointer and keys.
 //   P1  the Map opens with every place in sight at 1366 x 625 and at 1280 x 590 (two of five stood under its edge). Four looks
-//   P2  one press on the lowest place's sign opens its Card. Four looks
+//   P2  the lowest place opens where it stands: a double press, as any Card on a Board (this Map has no land; on a land a place is a sign, and one press opens it: map-walk-dec24). Four looks
 //   P3  Nomad, by day and by night, at four windows: on a person's own screen the way back can be pressed (it lay under the rail), and the figure, the Cast's first name and the words are clear of the rail
 //   P4  back from the fifteenth person's own screen, the World's list stands where they are, and the keyboard with it
 //   P5  a person just made: their whole row is in sight when their Card is shut
@@ -27,8 +27,8 @@ try {
     for (const theme of ['nomad', 'machina', 'plateau', 'flux']) {
       const got = []; for (const [w, h] of [[1366, 625], [1280, 590]]) { const d = await start(theme); await size(w, h); await into(d); got.push(await map()); }
       ok(`[${theme}] P1 the Map opens with every place in sight, on both low windows`, got.every((g) => g.n === 5 && g.out.length === 0), got);
-      const p = await ev("(() => { const b = document.querySelector('.wz-world-canvas [data-split-box=m4]'), r = b.getBoundingClientRect(), g = (b.querySelector('svg, i, [data-sign-mark]') ?? b).getBoundingClientRect(); return [Math.round(g.left + g.width / 2), Math.round(g.top + g.height / 2), Math.round(r.left), Math.round(r.top)]; })()"); await app.mouseMove(p[0] - 4, p[1]); await sleep(80); await app.mouseMove(p[0], p[1]); await sleep(80); await app.mouseDown(p[0], p[1]); await sleep(90); await app.mouseUp(p[0], p[1]); await sleep(1500);
-      const says = await ev("document.querySelector('.board-popup')?.innerText.slice(0, 60) ?? document.querySelector('.board-popup')?.className ?? null"), field = await ev("[...document.querySelectorAll('.board-popup [contenteditable=true], .board-popup textarea')].map((e) => e.innerText || e.value).join('|').slice(0, 60)"); ok(`[${theme}] P2 one press on the lowest place opens its Card`, /Place 5/.test(`${says} ${field}`), { p, says, field });
+      const p = await ev("(() => { const b = document.querySelector('.wz-world-canvas [data-split-box=m4]'), r = b.getBoundingClientRect(), g = (b.querySelector('svg, i, [data-sign-mark]') ?? b).getBoundingClientRect(); return [Math.round(g.left + g.width / 2), Math.round(g.top + g.height / 2), Math.round(r.left), Math.round(r.top)]; })()"); await app.mouseMove(p[0] - 4, p[1]); await sleep(80); await app.mouseMove(p[0], p[1]); await sleep(80); for (const clickCount of [1, 2]) { for (const type of ['mousePressed', 'mouseReleased']) { await app.cdp('Input.dispatchMouseEvent', { type, x: p[0], y: p[1], button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount }); await sleep(45); } } await sleep(1500);
+      const says = await ev("document.querySelector('.board-popup')?.innerText.slice(0, 60) ?? document.querySelector('.board-popup')?.className ?? null"), field = await ev("[...document.querySelectorAll('.board-popup [contenteditable=true], .board-popup textarea')].map((e) => e.innerText || e.value).join('|').slice(0, 60)"); ok(`[${theme}] P2 a double press on the lowest place opens its Card`, /Place 5/.test(`${says} ${field}`), { p, says, field });
     }
     for (const room of ['light', 'dark']) {
       const tag = `[nomad ${room}]`, d = await start('nomad', room), seen = [];
