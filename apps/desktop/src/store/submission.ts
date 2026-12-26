@@ -53,10 +53,13 @@ const isBreak = (b: Block): boolean => b.align === 'center' && !b.heading && b.l
 const isProse = (b: Block): boolean => !b.heading && !b.quote && !b.bullet && !b.num && !b.list && !b.toc && !b.figure && !b.align && !b.block;
 
 /** Her words as a manuscript takes them: every line of prose its own paragraph with a half-inch first line, a break line the one centred mark. */
-function paragraphs(b: Block): Block[] {
-  const { section: _section, fresh: _fresh, ...rest } = b;
-  if (!isProse(b)) return [b.align === 'center' && b.lines.length === 1 && said(b.lines[0]) === '#' ? centred('#') : (rest as Block)];
-  return b.lines.filter((l) => said(l) || l.some((s) => s.note)).map((l) => (said(l) === '#' && !l.some((s) => s.note) ? centred('#') : { ...(rest as Block), lines: [l], tabs: Math.max(1, b.tabs ?? 0) }));
+/** (`stanza`: a stanza of verse with another after it. A manuscript leaves no room between paragraphs, so the blank line between two stanzas is kept as her white space is, under the last line alone.) */
+function paragraphs(b: Block, stanza = false): Block[] {
+  const { section: _section, fresh: _fresh, steps, more, ...rest } = b, white = (more ?? 0) + (stanza ? 1 : 0);
+  if (!isProse(b)) return [b.align === 'center' && b.lines.length === 1 && said(b.lines[0]) === '#' ? centred('#') : { ...(rest as Block), ...(more ? { more } : {}) }];
+  const out = b.lines.flatMap((l, i) => (!said(l) && !l.some((s) => s.note) ? [] : said(l) === '#' && !l.some((s) => s.note) ? [centred('#')] : [{ ...(rest as Block), lines: [l], tabs: Math.max(1, steps?.[i] ?? b.tabs ?? 0) }]));
+  if (white && out.length) out[out.length - 1] = { ...out[out.length - 1]!, more: white };
+  return out;
 }
 
 /** The manuscript's one page setup (a book has it twice: its Title Page's, and its chapters'). */
@@ -84,10 +87,10 @@ export function manuscript(parts: readonly DocxPart[], ids: readonly string[] | 
 
   // her words Section by Section
   const groups: { id: string | undefined; blocks: Block[] }[] = [];
-  words.slice(titled ? 1 : 0).forEach((b, i) => {
+  words.slice(titled ? 1 : 0).forEach((b, i, all) => {
     const opens = titled && i === 0 ? (words[0].section ?? b.section) : b.section;
     if (opens !== undefined || !groups.length) groups.push({ id: opens, blocks: [] });
-    groups[groups.length - 1].blocks.push(...paragraphs(b));
+    groups[groups.length - 1].blocks.push(...paragraphs(b, !!b.steps && !!all[i + 1] && all[i + 1]!.section === undefined && !all[i + 1]!.figure));
   });
 
   const body: Block[] = [];

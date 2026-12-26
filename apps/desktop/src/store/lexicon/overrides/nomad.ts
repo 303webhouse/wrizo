@@ -11,6 +11,10 @@ export const NOMAD_WORDS: Partial<Record<DeskTermId, string>> = {
   modeRevise: 'Reflect',
   modeWorkshop: 'Commune',
   modePublish: 'Share',
+  // THE SPLASH'S LINE (Fable, Dec 26): the soil, the roots and the notebook are Arbor's own (Nick, Oct 11). Over the desert the first line stands and stays.
+  splashLoading2: 'Gathering your pages…',
+  splashLoading3: 'Gathering your pages…',
+  splashLoading4: 'Gathering your pages…',
 };
 
 export const NOMAD_OVERRIDES: Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>> = { nomad: NOMAD_WORDS };

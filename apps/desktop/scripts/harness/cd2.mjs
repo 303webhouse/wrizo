@@ -234,8 +234,12 @@ await withHarness(async (app) => {
   //>   journalPanel.open && journalPanel.title === 'Journal' && journalPanel.hasOpenJournal && journalPanel.hasNewPage,
   //>   JSON.stringify(journalPanel));
   const notesPanel = await app.evalJs("({ newNote: document.querySelector('.wz-cascade-panel [data-notes-new]')?.textContent?.trim() ?? null, open: document.querySelector('.wz-cascade-panel [data-notes-open]')?.textContent?.trim() ?? null })");
-  ok('S3 [Notes successor]: clicking Notes opens layer 2 with "New Note" and "Open Notes"',
-    journalPanel.open && journalPanel.title === 'Notes' && notesPanel.newNote === 'New Note' && notesPanel.open === 'Open Notes',
+  // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, Dec 25, 11:09 am: an empty Notes panel says nothing, so "Open Notes" comes with the first note). As it stood, verbatim:
+  //> ok('S3 [Notes successor]: clicking Notes opens layer 2 with "New Note" and "Open Notes"',
+  //> journalPanel.open && journalPanel.title === 'Notes' && notesPanel.newNote === 'New Note' && notesPanel.open === 'Open Notes',
+  //> JSON.stringify({ journalPanel, notesPanel }));
+  ok('S3 [Notes successor 2]: clicking Notes opens layer 2; with no note yet, "New Note" stands alone',
+    journalPanel.open && journalPanel.title === 'Notes' && notesPanel.newNote === 'New Note' && notesPanel.open === null,
     JSON.stringify({ journalPanel, notesPanel }));
 
   await clickCategory(app, 'page'); // Page (switches category)

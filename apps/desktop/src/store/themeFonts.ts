@@ -6,12 +6,13 @@ type Loader = () => Promise<unknown>;
 const loaders = new Map<ThemeId, Loader>();
 const wanted = new Set<ThemeId>();
 const loaded = new Set<ThemeId>();
+const coming = new Map<ThemeId, Promise<unknown>>();
 
 function run(theme: ThemeId): void {
   const load = loaders.get(theme);
   if (!load || !wanted.has(theme) || loaded.has(theme)) return;
   loaded.add(theme);
-  void load().catch(() => { loaded.delete(theme); /* offline: the CSS stacks fall back; the next switch retries */ });
+  coming.set(theme, load().catch(() => { loaded.delete(theme); /* offline: the CSS stacks fall back; the next switch retries */ }));
 }
 
 /** Called by store/themeFontFaces.ts (main.tsx's import) - the one place a theme's face imports are written. */
@@ -25,3 +26,6 @@ export function ensureThemeFonts(theme: ThemeId): void {
   wanted.add(theme);
   run(theme);
 }
+
+/** Settled once the faces `theme` asked for are declared (at once when it asked for none). It never fails. */
+export const themeFontsIn = (theme: ThemeId): Promise<unknown> => coming.get(theme) ?? Promise.resolve();

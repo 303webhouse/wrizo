@@ -29,11 +29,13 @@ try {
     const fresh = async (kind, preset) => [await press('[data-category="reorg-docs"]'), await press('.wz-one-new', 1200), await press(`[data-new-more="${kind}"]`, 700), await press(`[data-new-list="${kind}"] [data-new-preset="${preset}"]`, 2200)];
 
     const steps = await fresh('story', 'novel');
-    steps.push(await section('Chapter 1')); await write(['The tide came in under the door.']); const f1 = await foot('[2,4]');
-    steps.push(await section('Chapter 2')); await write(['Maren counted the hulls again.']); const f2 = await foot('[3,4]');
+    steps.push(await section('Chapter 1')); await write(['The tide came in under the door.']); const f1 = await foot('[1,1]');
+    steps.push(await section('Chapter 2')); await write(['Maren counted the hulls again.']); const f2 = await foot('[2,2]');
     // PARKED - SUPERSEDED (Fable, Dec 26: "Front Matter" is a working name and prints nowhere, so with no words in it that Section takes no page), verbatim:
     //> ok('B1 a new Novel: the foot says Chapter 1 on page 2 and Chapter 2 on page 3, of 4', steps.every(Boolean) && J(f1) === '[2,4]' && J(f2) === '[3,4]', { steps, f1, f2 });
-    ok('B1 a new Novel: the foot says Chapter 1 on page 1 and Chapter 2 on page 2, of 3', steps.every(Boolean) && J(f1) === '[1,3]' && J(f2) === '[2,3]', { steps, f1, f2 });
+    // PARKED AGAIN - SUPERSEDED (Fable, Dec 26, 12:17 pm: the foot counts what goes out, so a chapter with nothing in it has no page but the one she is in), verbatim:
+    //> ok('B1 a new Novel: the foot says Chapter 1 on page 1 and Chapter 2 on page 2, of 3', steps.every(Boolean) && J(f1) === '[1,3]' && J(f2) === '[2,3]', { steps, f1, f2 });
+    ok('B1 a new Novel: the foot says Chapter 1 on page 1 of 1, then Chapter 2 on page 2 of 2', steps.every(Boolean) && J(f1) === '[1,1]' && J(f2) === '[2,2]', { steps, f1, f2 });
 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novel-')); await app.enableDownloads(dir);
     const files = async () => { const o = await press('.reorg-top-export', 2000), said = await ev("(document.querySelector('[role=dialog]')?.innerText || '').match(/(\\d+) PAGES?/i)?.[1] ?? null");
@@ -46,10 +48,12 @@ try {
     const all = await files();
     // PARKED - SUPERSEDED (Fable, Dec 26: "Front Matter" is a working name and prints nowhere, so with no words in it that Section takes no page), verbatim:
     //> ok('B2 Export says 4 Pages, the PDF has 4, and Word begins three of the four Sections on a new page', all.o && all.word && all.pdf && all.said === 4 && all.breaks === 3 && all.leaves === 4, all);
-    ok('B2 Export says 3 Pages, the PDF has 3, and Word begins each chapter after the first on a new page', all.o && all.word && all.pdf && all.said === 3 && all.breaks === 2 && all.leaves === 3, all);
+    // PARKED - SUPERSEDED (Fable, Dec 26, 10:28 am: a Section with nothing in it stays home until she ticks it, and Chapter 3 has nothing), verbatim:
+    //> ok('B2 Export says 3 Pages, the PDF has 3, and Word begins each chapter after the first on a new page', all.o && all.word && all.pdf && all.said === 3 && all.breaks === 2 && all.leaves === 3, all);
+    ok('B2 Export says 2 Pages, the PDF has 2, and Word begins Chapter 2 on a new page (Chapter 3, with nothing in it, stays home)', all.o && all.word && all.pdf && all.said === 2 && all.breaks === 1 && all.leaves === 2, all);
 
-    // Chapter 3 becomes a scene of Chapter 2: moved in one step, as its row's menu does
-    const moved = await ev("(() => { const W = window, id = [...document.querySelectorAll('[data-reorg-parts] [data-part-row]')].map((r) => ({ id: r.dataset.partRow, name: r.querySelector('.reorg-parts-name')?.textContent.trim() })).find((r) => r.name === 'Chapter 3')?.id; if (!id) return null; const e = W.wrizoPatchEntry(id, {}); W.wrizoPatchEntry(id, { pageSettings: { ...(e.pageSettings ?? {}), name: 'The Stairs', level: 1 } }); W.wrizoFlushNow(); return id; })()");
+    // Chapter 3 becomes a scene of Chapter 2: moved in one step, as its row's menu does (with words in it, since Dec 26: an empty one takes no page wherever it stands)
+    const moved = await ev("(() => { const W = window, id = [...document.querySelectorAll('[data-reorg-parts] [data-part-row]')].map((r) => ({ id: r.dataset.partRow, name: r.querySelector('.reorg-parts-name')?.textContent.trim() })).find((r) => r.name === 'Chapter 3')?.id; if (!id) return null; const e = W.wrizoPatchEntry(id, {}); W.wrizoPatchEntry(id, { text: 'Up the back stairs.', pageSettings: { ...(e.pageSettings ?? {}), name: 'The Stairs', level: 1 } }); W.wrizoFlushNow(); return id; })()");
     await sleep(600); const f3 = await foot('[3,3]');
     // PARKED - SUPERSEDED (Fable, Dec 26: "Front Matter" is a working name and prints nowhere, so with no words in it that Section takes no page), verbatim:
     //> ok('B3 a scene under a chapter runs on: three pages', !!moved && J(f3) === '[3,3]', { moved, f3 });

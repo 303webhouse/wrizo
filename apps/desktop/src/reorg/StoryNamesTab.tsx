@@ -173,7 +173,7 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
       {said && <p className="wz-rn-said" role="status" data-rename-said="">{said}</p>}
       <CastView people={people} places={places} elsewhere={t('castElsewhere')} onAdd={add}
         renames={[...view.characters, ...view.locations].map((r) => ({ key: `${r.board} ${r.card}`, name: r.name, onPress: () => { setRenaming(r); setDraft(''); setRenamed(null); setSaidLine(''); } }))}
-        renameBox={renaming && <input className="wz-cast-input" data-cast-newname="" autoFocus aria-label={t('scriptRenameNew')} placeholder={`${renaming.name}: ${t('scriptRenameNew')}`} value={draft} maxLength={60} onChange={(e) => setDraft(e.target.value)} onPaste={wall} onDrop={wall}
+        renameBox={renaming && <input data-curls="" className="wz-cast-input" data-cast-newname="" autoFocus aria-label={t('scriptRenameNew')} placeholder={`${renaming.name}: ${t('scriptRenameNew')}`} value={draft} maxLength={60} onChange={(e) => setDraft(e.target.value)} onPaste={wall} onDrop={wall}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); rename(); } if (e.key === 'Escape') { e.stopPropagation(); setRenaming(null); } }} />} />
       {taken && <TakenLine line={t('storyNamesTaken').replace('{word}', () => taken.word).replace('{name}', () => taken.name)} undoWord={t('storyNamesUndo')} onUndo={() => { taken.undo(); setTaken(null); count(); }} />}
     </div>

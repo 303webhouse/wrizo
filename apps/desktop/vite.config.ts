@@ -1,9 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { spreadIs } from './scripts/css/spread-is.mjs';
 
 export default defineConfig({
   plugins: [react()],
   base: './',
+  css: { postcss: { plugins: [spreadIs()] } },   // a rule that ends in :is() is written out, so the browser tries it only where it belongs (scripts/css/spread-is.mjs)
   build: {
     outDir: 'dist/renderer',
     emptyOutDir: false,

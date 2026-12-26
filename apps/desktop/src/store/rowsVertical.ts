@@ -16,14 +16,16 @@ const live = new WeakMap<HTMLElement, { x: number; owned: boolean; reset: boolea
 /** A click, a lost focus or any key that is not Up or Down ends the run: the next vertical key reads the column afresh. */
 export function clearVerticalGoal(el: HTMLElement): void { live.delete(el); }
 
+const BOXED = '.md-line, .md-mark-tall, .md-mark-ahead';
 const MODIFIER_ONLY = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'NumLock', 'ScrollLock', 'AltGraph']);
 
 const lineRects = (node: Node): DOMRect[] => {
-  const r = document.createRange();
-  r.selectNodeContents(node);
+  // the letters' own boxes, never the box a list or a quote is drawn in: that one is as tall as all its lines, and a bullet that turns over was taken for one line (Fable, Dec 26)
+  const r = document.createRange(), all: DOMRect[] = [], words = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  for (let n = words.nextNode(); n; n = words.nextNode()) { if (n.parentElement?.closest('.md-mark-hidden')) continue; r.selectNodeContents(n); all.push(...r.getClientRects()); }
   // a page's seam (store/seams.ts) is a box with no line of text in it: it is not a line the caret can stand on
   const seams = node instanceof Element ? [...node.getElementsByClassName(SEAM)].map((e) => e.getBoundingClientRect()) : [];
-  return [...r.getClientRects()].filter((q) => q.height > 0 && q.width >= 0 && !seams.some((z) => q.top >= z.top - 1 && q.bottom <= z.bottom + 1));
+  return all.filter((q) => q.height > 0 && q.width >= 0 && !seams.some((z) => q.top >= z.top - 1 && q.bottom <= z.bottom + 1));
 };
 
 /** A row's rectangles grouped into its visual lines (one entry per line: where it starts, its top and its middle), top to bottom. */
@@ -38,7 +40,7 @@ function distinctLines(rects: DOMRect[]): Array<{ top: number; left: number; mid
   return out;
 }
 
-interface Where { row: HTMLElement; at: number; atRowStart: boolean; fnode: Node; foff: number }
+interface Where { row: HTMLElement; at: number; atRowStart: boolean; atRowEnd: boolean; fnode: Node; foff: number }
 
 /** The row the selection's focus is in (a caret at a row's START is often drawn in the separator BETWEEN rows, after its newline, or on the host itself: the row it starts is the one that follows). */
 function whereIs(el: HTMLElement, rows: HTMLElement[], sel: Selection): Where | null {
@@ -46,7 +48,14 @@ function whereIs(el: HTMLElement, rows: HTMLElement[], sel: Selection): Where | 
   if (!fnode || !el.contains(fnode)) return null;
   const fe = fnode.nodeType === 1 ? (fnode as Element) : fnode.parentElement;
   let row = fe ? (fe.closest('.wz-row') as HTMLElement | null) : null;
-  let atRowStart = false;
+  let atRowStart = false, atRowEnd = false;
+  // (a selection that grows upward leaves its end in front of the newline BEHIND a row: that is the row's end; Fable, Dec 26)
+  if (!row && fnode.nodeType === 3 && foff === 0 && holdsRows(el, fnode.parentNode)) {
+    let was: Node | null = fnode.previousSibling;
+    while (was && was.nodeType !== 1) was = was.previousSibling;
+    if (was && (was as Element).classList.contains('wz-chunk')) was = [...(was as Element).querySelectorAll(':scope > .wz-row')].pop() ?? null;
+    if (was && (was as Element).classList.contains('wz-row')) { row = was as HTMLElement; atRowEnd = true; }
+  }
   if (!row) {
     let next: Node | null = null;
     if (holdsRows(el, fnode)) next = fnode.childNodes[foff] ?? null;
@@ -57,7 +66,7 @@ function whereIs(el: HTMLElement, rows: HTMLElement[], sel: Selection): Where | 
   }
   if (!row) return null;
   const at = rows.indexOf(row);
-  return at < 0 ? null : { row, at, atRowStart, fnode, foff };
+  return at < 0 ? null : { row, at, atRowStart, atRowEnd, fnode, foff };
 }
 
 /** Where the caret is drawn: its top, left and height (a caret at a row's start: the row's first line). */
@@ -67,6 +76,11 @@ function caretBox(w: Where): { top: number; left: number; height: number } | nul
     if (!own.length) return null;
     const f = own.reduce((m, q) => (q.top < m.top ? q : m), own[0]);
     return { top: f.top, left: f.left, height: f.height };
+  }
+  if (w.atRowEnd) {
+    if (!own.length) return null;
+    const l = own.reduce((m, q) => (q.top > m.top + 1 || (Math.abs(q.top - m.top) <= 1 && q.right > m.right) ? q : m), own[0]);
+    return { top: l.top, left: l.right, height: l.height };
   }
   // a collapsed range at a soft wrap reports the END of the line above (a quirk of its rectangle, not where the caret is drawn): the line a position is on is the line of the character AFTER it
   if (w.fnode.nodeType === 3 && w.foff < (w.fnode as Text).length) {
@@ -81,6 +95,19 @@ function caretBox(w: Where): { top: number; left: number; height: number } | nul
   here.collapse(true);
   const q = [...here.getClientRects()].find((x) => x.height > 0) ?? here.getBoundingClientRect();
   if (q && q.height > 0) return { top: q.top, left: q.left, height: q.height };
+  // behind a mark that is not drawn (a bullet's, a style's) the caret has no height of its own: it is drawn where the next letter stands, or behind the row's last one (Fable, Dec 26)
+  const letters = document.createTreeWalker(w.row, NodeFilter.SHOW_TEXT), one = document.createRange();
+  let past = false, last: DOMRect | null = null;
+  for (let n = letters.nextNode() as Text | null; n; n = letters.nextNode() as Text | null) {
+    for (let i = n === w.fnode ? w.foff : 0; i < n.data.length; i += 1) {
+      one.setStart(n, i); one.setEnd(n, i + 1);
+      const z = [...one.getClientRects()].find((x) => x.height > 0);
+      if (z && (past || n === w.fnode)) return { top: z.top, left: z.left, height: z.height };
+      if (z) last = z;
+    }
+    if (n === w.fnode) past = true;
+  }
+  if (last) return { top: last.top, left: last.right, height: last.height };
   // an empty row has no text to draw a rectangle from: its own box is where the caret stands
   const rb = w.row.getBoundingClientRect();
   return own.length === 0 && rb.height > 0 ? { top: rb.top, left: rb.left, height: rb.height } : null;
@@ -149,7 +176,10 @@ export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
     const next = R.rows[w.at + (e.key === 'ArrowUp' ? -1 : 1)];
     const lineH = own.length ? Math.min(...own.map((q) => q.height)) : 0;
     const crosses = R.chunk > 0 && !!next && (next.parentNode !== w.row.parentNode || empty || R.lines[w.at + (e.key === 'ArrowUp' ? -1 : 1)] === '') && (empty || (!!box && (e.key === 'ArrowUp' ? box.top <= Math.min(...own.map((q) => q.top)) + lineH * 0.6 : box.top >= Math.max(...own.map((q) => q.top)) - lineH * 0.6)));
-    if (g.owned || seamed || crosses) {
+    // the words of a list, a quote or a centered line stand in a box of their own inside their row (`.md-line`, store/draftDecoration.ts), and so does a mark her caret stands beside: coming out of one the browser found no line next to it and
+    // threw her caret to the top, or the end, of the whole Page (Fable, Dec 26; in every release until then)
+    const boxed = !!w.row.querySelector(BOXED);
+    if (g.owned || seamed || crosses || boxed) {
       // THE RUN IS OURS from the first step this file took in it: the browser's own goal column is now the caret's drawn column (a glyph's width from the writer's), so every further Up and Down of the run goes line by line at the run's column,
       // through the row's own lines and into the next row (its first line going down, its last going up); at the page's first or last line the browser has the key
       const dir = e.key === 'ArrowUp' ? -1 : 1;
@@ -170,7 +200,7 @@ export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
       }
       if (line) {
         let p = pointToCaret(Math.max(g.x, line.left + 1.5), line.mid);
-        if ((!p || !row.contains(p.node)) && seamed) p = letterNear(row, Math.max(g.x, line.left), line.mid);
+        if (!p || !row.contains(p.node)) p = letterNear(row, Math.max(g.x, line.left), line.mid);   // (outside the window, or under something that stands over her words)
         if (!p || !row.contains(p.node)) return false;
         target = p;
       }
