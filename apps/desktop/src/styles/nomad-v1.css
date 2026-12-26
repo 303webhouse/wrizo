@@ -503,11 +503,6 @@
   -webkit-mask:radial-gradient(closest-side, rgba(0, 0, 0, 0) calc(100% - 2px), #000 calc(100% - 1.5px), #000 calc(100% - .5px), rgba(0, 0, 0, 0) 100%); mask:radial-gradient(closest-side, rgba(0, 0, 0, 0) calc(100% - 2px), #000 calc(100% - 1.5px), #000 calc(100% - .5px), rgba(0, 0, 0, 0) 100%);
 }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin:is(:hover, :focus-visible, [aria-current='page'], [aria-pressed='true']) .wz-reorg-box--pin::after{ opacity:1; scale:1; }
-/* and out from the corner: her pin is 20 px across here, and the button lay over the middle of it, so a press on her Page opened its options (the walk of Dec 25) */
-:root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-more{ top:-3px; right:-10px; }
-/* where she is has no glyph of the kind the ring goes round: with the keyboard on it, it takes the color, and its word a dotted line */
-:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-reorg-where-item:focus-visible{ color:var(--nomad-act); }
-:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-reorg-where-item:focus-visible > .wz-strip-label{ color:inherit; text-decoration:underline dotted; text-underline-offset:4px; }
 /* the pin's ... button stands over the pin's corner (30-rail-pins.css), so the pointer there is on the cell, not the pin: the ring comes in for the whole cell. nomad-l99-pins L3 */
 :root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-cell:hover .wz-reorg-box--pin::after{ opacity:1; scale:1; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin:focus-visible .wz-reorg-box--pin{ --nomad-ring-paint:repeating-conic-gradient(var(--nomad-act) 0 10deg, rgba(0, 0, 0, 0) 10deg 20deg); }

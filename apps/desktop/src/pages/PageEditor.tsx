@@ -706,9 +706,6 @@ function PageEditorView({ id }: { id: string }) {
     if (next === mode) return;
     herPlace.note();
     setMode(next);   // her words go with it where the new editor is made (`seededFor`)
-    // Free Write puts the row of modes away, and the keyboard was on it: it goes into her words, as the other modes send it (the walk with no mouse, Dec 25: a space typed first went nowhere)
-    const home = (tries: number): void => { if (document.activeElement === document.body) penDownToPage(); else if (tries) window.setTimeout(() => home(tries - 1), 150); };
-    if (next === 'journal') window.setTimeout(() => home(4), 60);
     localStorage.setItem(modeKey, next);
   };
 

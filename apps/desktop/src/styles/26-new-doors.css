@@ -69,7 +69,6 @@
 
 /* ---- "IT MAKES" (part 2, section B2): the rested-on row, grown into a plate. No motion: it simply appears ---- */
 .wz-door-row[data-plated] > .wz-door-pick{ grid-column:1 / -1; flex-direction:column; align-items:stretch; gap:0; padding:5px 8px 7px; border:1px solid currentColor; }
-.wz-door-why:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }   /* in Machina nothing showed the keyboard on it (the walk with no mouse, Dec 25) */
 .wz-door-row[data-plated] > .wz-door-why{ grid-column:2; align-self:start; margin-top:8px; position:relative; z-index:1; }
 .wz-plate-head{ display:flex; align-items:center; gap:8px; padding-right:40px; }
 .wz-plate-mark{ flex:none; display:inline-flex; }

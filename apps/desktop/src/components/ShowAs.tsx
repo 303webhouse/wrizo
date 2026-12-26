@@ -52,15 +52,11 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick,
   const views: BoardView[] = [...viewsFor(kind, narrow, deck), ...(table ? ['table' as const] : []), ...(chart ? ['chart' as const] : []), ...(web ? ['web' as const] : [])];
   // More's list hangs from the body (the top row's own layer is under the Board): where it stands is read from its button when it opens
   const [more, setMore] = useState<{ left: number; top: number } | null>(null);
-  const moreBtn = useRef<HTMLButtonElement>(null), moreMenu = useRef<HTMLDivElement>(null), byKey = useRef(false);   // opened by the keyboard, the list takes it (the walk with no mouse, Dec 25)
+  const moreBtn = useRef<HTMLButtonElement>(null), moreMenu = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!more) return;
-    const stops = () => [...(moreMenu.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? [])];
-    if (byKey.current) stops()[0]?.focus();
     const down = (e: PointerEvent) => { const n = e.target as Element; if (!moreMenu.current?.contains(n) && !moreBtn.current?.contains(n) && !n.closest?.('.wz-kind-menu')) setMore(null); };
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.wz-kind-menu')) { e.preventDefault(); e.stopPropagation(); setMore(null); moreBtn.current?.focus(); return; }
-      const l = stops(), at = l.indexOf(document.activeElement as HTMLElement), way = e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey) ? -1 : e.key === 'ArrowDown' || e.key === 'Tab' ? 1 : 0;
-      if (way && at >= 0) { e.preventDefault(); e.stopPropagation(); l[(at + way + l.length) % l.length]?.focus(); } };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.wz-kind-menu')) { e.preventDefault(); e.stopPropagation(); setMore(null); moreBtn.current?.focus(); } };
     window.addEventListener('pointerdown', down, true);
     window.addEventListener('keydown', key, true);
     return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('keydown', key, true); };
@@ -73,13 +69,13 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick,
     const said = (v: BoardView) => t(v === 'open' ? (words.open === 'map' ? 'boardViewMap' : words.open === 'timeline' ? 'boardViewTimeline' : 'boardViewCards') : v === 'chart' ? 'boardViewFamily'
       : v === 'storyboard' ? 'boardViewStoryboard' : v === 'outline' ? 'boardViewOutline' : v === 'walk' ? 'boardViewWalk' : v === 'table' ? 'boardViewTable' : v === 'web' ? 'boardViewWeb' : WORD[v]);
     const one = (v: BoardView) => (
-      <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={(e) => { if (e.detail === 0 && moreMenu.current?.contains(e.currentTarget)) moreBtn.current?.focus(); setMore(null); setStackView({ on: false }); onPick(v); }}><span className="show-as-word">{said(v)}</span></button>
+      <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={() => { setMore(null); setStackView({ on: false }); onPick(v); }}><span className="show-as-word">{said(v)}</span></button>
     );
     return (
       <div className="show-as wz-view-words" role="group" aria-label={t('showAsLabel')}>
         {front.map(one)}
         <button ref={moreBtn} type="button" className="show-as-btn board-mode-tab" data-board-more="" aria-haspopup="menu" aria-expanded={!!more} aria-pressed={rest.includes(current)}
-          onClick={(e) => { byKey.current = e.detail === 0; const r = moreBtn.current!.getBoundingClientRect(); setMore(more ? null : { left: Math.min(r.left, window.innerWidth - 232), top: r.bottom + 6 }); }}><span className="show-as-word">{t('boardViewMore')}</span></button>
+          onClick={() => { const r = moreBtn.current!.getBoundingClientRect(); setMore(more ? null : { left: Math.min(r.left, window.innerWidth - 232), top: r.bottom + 6 }); }}><span className="show-as-word">{t('boardViewMore')}</span></button>
         {more && createPortal(<div ref={moreMenu} className="wz-view-words wz-view-menu" data-board-more-menu="" style={more}>{rest.map(one)}{FLUX3 && kind === 'board' && views.includes('open') && <FluxStackTab current={current} onPick={(v) => { setMore(null); onPick(v); }} showTip={showTip} hideTip={hideTip} />}{words.extra && <div className="wz-view-extra">{words.extra(() => setMore(null))}</div>}</div>, document.body)}
       </div>
     );
