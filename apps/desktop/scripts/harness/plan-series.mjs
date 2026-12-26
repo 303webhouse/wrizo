@@ -177,6 +177,8 @@ await withHarness(async (app) => {
   if (await app.evalJs("!!document.querySelector('[data-workshop-close]')")) await press('[data-workshop-close]', 900);
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
   await press('#wz-tutor-tab-tutor', 800);
+  // (the counts stand under Checks at the menu's foot since the menus of Dec 25)
+  if (await app.evalJs("!!document.querySelector('[data-fb-foot=\"checks\"] > button[aria-expanded=\"false\"]')")) await press('[data-fb-foot="checks"] > button', 700);
   const f1 = await app.evalJs("(() => (document.querySelector('[data-ws-count=\"planRows\"]')?.textContent || '').trim())()");
   ok('F1: Feedback counts only this book\'s rows with no Section (one: "Ilse learns")', /^1 Plan row/.test(f1), J(f1));
 
