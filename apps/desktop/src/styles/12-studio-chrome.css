@@ -282,6 +282,19 @@
   .mode-pagecol{ width:min(620px,94vw); }
 }
 
+/* THE TWO OLD RAILS UNDER 1100 (MOBILE-B, the walk of L120, Dec 25). Between 901 and 1099 they lay over a third of every line of hers and pushed the window sideways. Neither does anything (plain words
+   on the left, a "Connect AI" stub on the right) and under 901 they were already gone: now under 1100 too, and the Page takes the middle. The glow behind the Page is wider than the window: it is cut
+   at the edge, so nothing scrolls sideways for it. */
+@media (max-width:1099px){
+  .mode-row:not([data-framed='true']){ grid-template-columns:minmax(0,1fr); justify-items:center; }
+  .mode-row:not([data-framed='true']) .mode-rail{ display:none; }
+  .mode-row:not([data-framed='true']) .mode-pagecol{ max-width:100%; min-width:0; }
+  .app-main:has(.mode-stage){ overflow-x:clip; }
+}
+@media (min-width:901px) and (max-width:1099px){
+  .mode-row:not([data-framed='true']) .mode-pagecol{ width:min(700px,100%); }
+}
+
 /* A framed ModeStage (AB1 S2) has no rails either side — center the single
    remaining column instead of leaving it pinned to the old 3-column grid's
    first track.
