@@ -54,9 +54,11 @@ await withHarness(async (app) => {
   ok('PU3: she shuts the menu: whenever her pen is still on, a pair is in reach (never neither)', shut.tab || shut.beside || !penOn, { penOn, ...shut });
 
   await js(app, "location.hash = '#/page/pu-b'; null");
-  await app.waitFor("!!document.querySelector('.wz-board-ink-sheet') && !!document.querySelector('[data-board-edge=\"draw\"]')", { label: 'the Board', timeout: 20000 });
+  await app.waitFor("!!document.querySelector('[data-board-edge=\"draw\"]')", { label: 'the Board', timeout: 20000 });
   await sleep(1500);
   await press('[data-board-edge="draw"]');
+  await app.waitFor("!!document.querySelector('.wz-board-ink-sheet')", { label: 'the Board pen', timeout: 20000 });
+  await sleep(1000);
   await stroke('.wz-board-ink-sheet', 0.4);
   const board = await shows();
   ok('PU4: a Board keeps the pair at its corner, as it was', board.corner, board);
