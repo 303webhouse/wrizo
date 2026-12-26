@@ -9,13 +9,15 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
+const said = [];   // what the box held and where the keyboard was, told with a red
 const ok = (name, pass, detail) => checks.push({ name, pass: !!pass, detail: detail === undefined ? '' : JSON.stringify(detail) });
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const until = async (js, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await ev(js)) return true; await sleep(150); } return false; };
   const key = async (k, code, vk, modifiers = 0) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers }); };
-  const shut = async () => { if (await ev("!!document.querySelector('[data-find-q]')")) { await key('Escape', 'Escape', 27); await sleep(500); } };
+  const where = () => ev("(() => { const a = document.activeElement; return a ? a.tagName + ' ' + (a.getAttribute('class') || '') + ' ' + [...a.attributes].map((x) => x.name).filter((n) => n.startsWith('data-')).join(' ') : 'nothing'; })()");
+  const shut = async () => { if (await ev("!!document.querySelector('[data-find-q]')")) { await key('Escape', 'Escape', 27); await sleep(500); if (await ev("!!document.querySelector('[data-find-q]')")) said.push('Escape left the box open, keyboard: ' + await where()); } };
   /** Ctrl + K, the word typed, and the rows that stand: [key, label]. */
   const box = async (word) => {
     await shut();
@@ -23,6 +25,7 @@ await withHarness(async (app) => {
     if (!(await until("!!document.querySelector('[data-find-q]')", 5000))) return [['not opened', await ev("(() => { const a = document.activeElement; return a ? a.tagName + ' ' + (a.getAttribute('class') || '') + ' ' + [...a.attributes].map((x) => x.name).filter((n) => n.startsWith('data-')).join(' ') : 'nothing'; })()")]];
     await app.cdp('Input.insertText', { text: word });
     await sleep(700);
+    said.push(await ev(`(() => { const i = document.querySelector('[data-find-q]'); return ${JSON.stringify(word)} + ' -> box "' + (i?.value ?? 'gone') + '", keyboard ' + (document.activeElement === i ? 'in it' : 'elsewhere: ' + (document.activeElement?.tagName ?? '') + ' ' + (document.activeElement?.getAttribute('class') ?? ''))})()`));
     return ev("[...document.querySelectorAll('[data-find-row]')].map((r) => [r.getAttribute('data-find-row'), r.querySelector('.wz-find-label')?.textContent ?? ''])");
   };
   const firstPreset = (rows) => rows.find((r) => /^(preset-|paper-)/.test(r[0]))?.[0] ?? null;
@@ -78,6 +81,7 @@ await withHarness(async (app) => {
   ok('A5 "abstract" lights Abstract among the special parts', abs[0]?.[0] === 'abstract' && !!special && special.seen && special.lit, { rows: abs.slice(0, 3), special });
 });
 
+if (checks.some((c) => !c.pass)) console.log('SAID ' + JSON.stringify(said).slice(0, 2000));
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
 const passed = checks.filter((c) => c.pass).length;
 const all = checks.length === 5 && passed === checks.length;
