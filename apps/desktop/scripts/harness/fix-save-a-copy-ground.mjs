@@ -39,7 +39,7 @@ try { await withHarness(async (app) => {
   if (!has) return;
   const copies = (act, ...args) => ev(`window.wrizoCopies.${act}(${args.map((a) => J(a)).join(',')})`);
   // every row the device's database holds, of every collection, as one string; and the drafts rows alone
-  const stored = async () => { await ev('window.wrizoFlushNow(); true'); await sleep(400); return ev(`(async () => { const db = await new Promise((r) => { const o = indexedDB.open('wrizo-store-v1'); o.onsuccess = () => r(o.result); }); const all = {}; for (const n of db.objectStoreNames) all[n] = await new Promise((r) => { const q = db.transaction(n).objectStore(n).getAll(); q.onsuccess = () => r(q.result); }); db.close(); return { drafts: all.drafts || [], everything: JSON.stringify(all) + JSON.stringify(Object.entries(localStorage)) }; })()`); };
+  const stored = async () => { await ev('window.wrizoFlushNow(); true'); await sleep(400); return ev(`(async () => { const db = await new Promise((r) => { const o = indexedDB.open('wrizo-store-v1'); o.onsuccess = () => r(o.result); }); const all = {}; for (const n of db.objectStoreNames) all[n] = await new Promise((r) => { const q = db.transaction(n).objectStore(n).getAll(); q.onsuccess = () => r(q.result); }); db.close(); return { where: [...Object.entries(all).filter(([, v]) => JSON.stringify(v).includes('obsidian')).map(([k]) => k), ...Object.entries(localStorage).filter(([, v]) => String(v).includes('obsidian')).map(([k]) => 'local:' + k)], drafts: all.drafts || [], everything: JSON.stringify(all) + JSON.stringify(Object.entries(localStorage)) }; })()`); };
 
   const WHEN = (i) => `2026-12-0${i}T10:00:00.000Z`;
   const P = await ev("window.wrizoCreateProject('The Tide Book').id");
@@ -112,9 +112,9 @@ try { await withHarness(async (app) => {
   const T = 'sc-track';
   await ev(`window.wrizoCreateJournalPage(${J({ id: T, text: 'The words as they stand now.', origin: 'loose' })}); window.wrizoPatchEntry(${J(T)}, ${J({ pageSettings: { name: 'Tracked', track: { at: '2026-12-01', words: 'older wording obsidian' } } })}); true`);
   const onCopy = await copies('save', T, 'while tracking');
-  await ev(`window.wrizoPatchEntry(${J(T)}, ${J({ pageSettings: { name: 'Tracked' } })}); true`);
+  await ev(`window.wrizoPatchEntry(${J(T)}, ${J({ pageSettings: { name: 'Tracked', track: {} } })}); true`);   // the switch turned off, as it writes it
   const tracked = await stored();
-  ok('G9: Track Changes\' kept words do not ride in a saved copy: on, saved, off, and none of the older words is anywhere', !!onCopy && !tracked.everything.includes('obsidian') && (await copies('sections', onCopy))[0]?.text === 'The words as they stand now.' && (await copies('sections', onCopy))[0]?.pageSettings?.name === 'Tracked', J((await copies('sections', onCopy))[0]?.pageSettings));
+  ok('G9: Track Changes\' kept words do not ride in a saved copy: on, saved, off, and none of the older words is anywhere', !!onCopy && !tracked.everything.includes('obsidian') && (await copies('sections', onCopy))[0]?.text === 'The words as they stand now.' && (await copies('sections', onCopy))[0]?.pageSettings?.name === 'Tracked', J({ where: tracked.where, settings: (await copies('sections', onCopy))[0]?.pageSettings }));
   await copies('delete', onCopy);
 
   // G7: a loose Page that grows

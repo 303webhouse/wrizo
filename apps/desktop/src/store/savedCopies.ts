@@ -9,6 +9,7 @@ import { wordCount } from './wordCount';
 import { pageBodyBare, pageBodyFormatted } from './pageExport';
 import { stripLine } from './markRuns';
 import { docOfPage, keptOf } from '../reorg/pageActs';
+import { withoutTrack } from './track';
 import type { DownloadCopy } from './accountExportFiles';
 
 export interface SavedCopy { id: string; name: string; at: string; words: number }
@@ -36,7 +37,7 @@ export function savedCopiesOf(pageId: string): SavedCopy[] {
 // gone"; in a copy they would outlive the switch, where she has no switch to press). Copy To goes on carrying them: that is a live Page with its own switch.
 function sectionAsSaved(e: JournalEntry): JournalEntry {
   const kept = keptOf(e);
-  if (kept.pageSettings && 'track' in kept.pageSettings) delete (kept.pageSettings as { track?: unknown }).track;
+  if (kept.pageSettings) kept.pageSettings = withoutTrack(kept.pageSettings);
   return kept;
 }
 
