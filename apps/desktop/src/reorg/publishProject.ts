@@ -76,6 +76,8 @@ export function readProject(drawerId: string): { doc: PubDoc; pages: ProjectPage
     // a Page of Sections stands under its name; its Title Page, where it has one, comes before that
     if (d.set && !lone) mine.splice(mine[0]?.titlePage ? 1 : 0, 0, heading(key, name));
     else if (!d.set && mine[0] && !mine[0].name && name) mine[0] = { ...mine[0], name: headline(name), heading: headline(name) };
+    // each Page of the Project begins on fresh paper (Fable, Dec 25): they are pieces of their own, put into one file; the window can let them run on (reorg/docFormat.ts)
+    if (mine[0]) mine[0] = { ...mine[0], opens: true, ownPage: true };
     pages.push({ key, name, ids: mine.map((p) => p.id), sections: one.parts.length, words: one.parts.reduce((n, p) => n + p.words, 0), script });
     parts.push(...mine);
   }

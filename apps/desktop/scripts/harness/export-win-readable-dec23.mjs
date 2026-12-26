@@ -142,9 +142,13 @@ await withHarness(async (app) => {
       await hover('[data-export-way="pdf"] .wz-export-pick');
       await read('makes', true);
       await press('[data-export-way="pdf"] .wz-export-pick', 1800);
-      await press('[data-export-ask]', 700);
-      await read('about', true);
-      await press('[data-export-panel-back]', 500);
+//>   await press('[data-export-ask]', 700);
+//>   await read('about', true);
+//>   await press('[data-export-panel-back]', 500);
+      // SUPERSEDED (Fable, Dec 25): the PDF's card is gone; its fonts, opened, are read in its place
+      await press('[data-format-face]', 900);
+      await read('fonts', true);
+      await press('[data-format-face]', 400);
       await press('[data-export-way="md"] .wz-export-pick', 900);
       await read('md');
       await press('[data-export-way="docx"] .wz-export-pick', 700);

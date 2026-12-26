@@ -1307,8 +1307,7 @@ export type DeskTermId =
   | 'exportHead' | 'exportSteps'
   // the Export window, tip 1 (EXPORT, Dec 23; reorg/ExportWindow.tsx and its parts)
   | 'exportNoSources' | 'exportNow' | 'exportOpenTip' | 'exportBack' | 'exportCopyText' | 'exportCopyFormatted' | 'exportCopied' | 'exportCopyFailed'
-  | 'exportOwn' | 'exportKeepsOwn' | 'exportMoveSection' | 'exportRename' | 'exportNothingPreview' | 'exportNoteFace'
-  | 'exportAboutOpen' | 'exportAbout' | 'exportAboutFace' | 'exportAboutOwnFace' | 'exportAboutMissing' | 'exportNoteWeb'
+  | 'exportOwn' | 'exportKeepsOwn' | 'exportMoveSection' | 'exportRename' | 'exportNothingPreview' | 'exportNoteWeb'
   | 'exportNoteMd' | 'exportNoteTxt' | 'exportBxHead' | 'exportBxNothingStops' | 'exportBxPlanOne' | 'exportBxPlanMany'
   | 'exportBxEmptyOne' | 'exportBxEmptyMany' | 'exportBxSourceOne' | 'exportBxSourceMany' | 'exportBxCardOne' | 'exportBxCardMany' | 'exportMakes' | 'exportCarries'
   | 'exportLeaves' | 'exportLooks' | 'exportMakesDocx' | 'exportMakesPdf' | 'exportMakesHtml' | 'exportMakesMd'
@@ -1345,6 +1344,7 @@ export type DeskTermId =
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
   // her Index in a Word file (reorg/ExportWindow.tsx)
   | 'exportIndexAsks' | 'exportDrawingStays'
+  | 'formatTitle' | 'formatMixed' | 'formatSize' | 'formatSmaller' | 'formatLarger' | 'formatAlign' | 'formatLeft' | 'formatCenter' | 'formatJustified' | 'formatNone' | 'formatParas' | 'formatSpace' | 'formatIndent' | 'formatNames' | 'formatNamesProject' | 'formatFresh' | 'formatFreshProject' | 'formatNote' | 'formatStandIn' | 'formatOnlyHere' | 'formatReaders' | 'formatBack'
   // As a Submission, the standard manuscript (EXPORT, Dec 24; reorg/ExportSettings.tsx)
   | 'exportSubmission' | 'exportSubFont' | 'exportSubTimes' | 'exportSubCourier' | 'exportSubName' | 'exportSubContact' | 'exportSubOnce' | 'exportSubLeft' | 'exportSubScenes'
   | 'exportPrint' | 'exportPrintFailed' | 'exportPrintNoTitle'

@@ -7,17 +7,19 @@ import { getJournalEntry } from '../store/persistence';
 import { PageSetupZone } from '../components/cascade/PagePanel';
 import { AppSwitch } from '../components/settings/Seg';
 import { ExportAttach } from './ExportAttach';
-import { FileArt, ManuscriptIcon, type ProseKind } from './exportArt';
+import { ManuscriptIcon, type ProseKind } from './exportArt';
 import type { SubmissionFace } from '../store/submissionFacts';
 import { ExportSectionList } from './ExportSectionList';
 import { ExportFold } from './exportShell';
+import { ExportFormat } from './ExportFormat';
+import { dresses, type DocFormat } from './docFormat';
 import { hasMadeDoc, setDocSetting } from './docSettings';
 import { departedKeys, pageSettingsOf } from './pageSetupScope';
 import { setIncludePlan, togglePick } from './publishPick';
 import { attachables, type PubDoc } from './publishing';
 
 /** What stands in the settings' place: the "?" card, or one Section's own settings. */
-export type Panel = null | { kind: 'about' } | { kind: 'section'; id: string };
+export type Panel = null | { kind: 'section'; id: string };
 
 /** As a Submission (a prose Page, Word and PDF): whether it is offered, her switch, the face, and what this one file needs from her. */
 export interface SubmissionUi {
@@ -53,9 +55,11 @@ interface Props {
   setPanel: (p: Panel) => void;
   onWrote: () => void;
   sub: SubmissionUi;
+  /** the whole document as she has set it for this file (reorg/docFormat.ts); this window's alone */
+  read: PubDoc; format: DocFormat; onFormat: (next: DocFormat) => void;
 }
 
-export function ExportSettings({ entryId, doc, way, off, plan, attached, comments, changes, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote, sub }: Props) {
+export function ExportSettings({ entryId, doc, way, off, plan, attached, comments, changes, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote, sub, read, format, onFormat }: Props) {
   const { t } = useDeskLexicon();
   const many = doc.parts.length > 1;
   const canMove = many && !!doc.docId;
@@ -72,17 +76,6 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
     <button type="button" className="wz-export-backline" data-export-panel-back="" onClick={() => setPanel(null)}>‹ {t('exportBack')}</button>
   );
 
-  if (panel?.kind === 'about') {
-    return (
-      <div className="wz-export-about" data-export-about="">
-        {back}
-        <div className="wz-export-about-head"><FileArt kind="pdf" /><div><span className="wz-export-lab">{t('exportAbout')}</span><b>{t('exportPdf')}</b></div></div>
-        <p>{t('exportAboutFace')}</p>
-        <p>{t('exportAboutOwnFace')}</p>
-        <p>{t('exportAboutMissing')}</p>
-      </div>
-    );
-  }
   if (panel?.kind === 'section') {
     const section = getJournalEntry(panel.id);
     return (
@@ -185,6 +178,12 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
           )}
         </>
       )}
+      {dresses(way) && !ms && (
+        <>
+          {fold('whole', t('formatTitle'))}
+          {!closed.has('whole') && <ExportFormat doc={read} ids={many ? doc.parts.filter((p) => !off.has(p.id)).map((p) => p.id) : null} value={format} onChange={onFormat} way={way} />}
+        </>
+      )}
       {paged && !ms && (
         <>
           {fold('page', t('reorgDocPageSetup'))}
@@ -200,17 +199,6 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
                 </div>
               ))}
             </>
-          )}
-        </>
-      )}
-      {way === 'pdf' && !ms && (
-        <>
-          {fold('way', t('exportPdf'))}
-          {!closed.has('way') && (
-            <div className="wz-export-row" data-export-note="pdf">
-              <span>{t('exportNoteFace')}</span>
-              <button type="button" className="wz-export-icon wz-export-q" data-export-ask="" aria-label={t('exportAboutOpen')} title={t('exportAboutOpen')} onClick={() => setPanel({ kind: 'about' })}>?</button>
-            </div>
           )}
         </>
       )}
