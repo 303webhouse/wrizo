@@ -107,8 +107,11 @@ await withHarness(async (app) => {
   const ARBOR_ON = cfg.flag === 'on' && cfg.theme === 'plateau';
   const FLUX_ON = cfg.flag === 'on' && cfg.theme === 'flux';
   const SIGN = FLUX_ON ? '[data-flux-door=login]' : '.wz-arrival-signin';
-  const WRITE = FLUX_ON ? '[data-flux-door=compose]' : ARBOR_ON ? '.arbor2-front-doors .wz-arrival-write' : '.wz-hero .wz-arrival-write';
-  const FRONT = ARBOR_ON ? '.arbor2-front' : '.wz-hero';
+  // SUCCESSOR (the same patch: Machina's doors are on .machina-front, and its picture behind the panel is .machina-behind). As the two stood, verbatim:
+  //> const WRITE = FLUX_ON ? '[data-flux-door=compose]' : ARBOR_ON ? '.arbor2-front-doors .wz-arrival-write' : '.wz-hero .wz-arrival-write';
+  //> const FRONT = ARBOR_ON ? '.arbor2-front' : '.wz-hero';
+  const WRITE = FLUX_ON ? '[data-flux-door=compose]' : ARBOR_ON ? '.arbor2-front-doors .wz-arrival-write' : cfg.theme === 'machina' ? '.machina-front .wz-arrival-write' : '.wz-hero .wz-arrival-write';
+  const FRONT = ARBOR_ON ? '.arbor2-front' : cfg.theme === 'machina' ? '.machina-behind' : '.wz-hero';
   // the point a real pointer reaches the door at, or null while it is not yet there to be pressed
   const REACH = `(() => { const e = document.querySelector('${SIGN}'); if (!e || e.disabled || e.hasAttribute('data-wait')) return null; const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h)) ? { x: Math.round(x), y: Math.round(y) } : null; })()`;
   // a door's words as she reads them (Flux draws them in capitals between brackets, and says them in aria-label)
@@ -125,8 +128,11 @@ await withHarness(async (app) => {
   // PARKED 2026-12-09 (as above), verbatim; with the flag off FRONT is .wz-hero, so the read is the same:
   // const p1 = await ev(`(() => { const p = document.querySelector('.wz-popout'); const h = document.querySelector('.wz-hero'); const door = document.querySelector('.wz-hero .wz-arrival-signin');
   // return { panel: !!p, dialog: !!p && p.getAttribute('role') === 'dialog' && p.getAttribute('aria-modal') === 'true', hero: !!h && h.classList.contains('behind'), heroOpacity: h ? getComputedStyle(h).opacity : null, doorPressable: !!door && door.tagName === 'BUTTON' && !door.closest('[aria-hidden="true"]') }; })()`);
+  // SUCCESSOR (the same patch: behind the panel Machina holds the splash's finished frame, .machina-behind). As the two stood, verbatim:
+  //> const p1 = await ev(`(() => { const p = document.querySelector('.wz-popout'); const h = document.querySelector('${FRONT}'); const door = document.querySelector('${FRONT} .wz-arrival-signin');
+  //> return { panel: !!p, dialog: !!p && p.getAttribute('role') === 'dialog' && p.getAttribute('aria-modal') === 'true', hero: !!h && h.classList.contains('behind'), heroOpacity: h ? getComputedStyle(h).opacity : null, doorPressable: !!door && door.tagName === 'BUTTON' && !door.closest('[aria-hidden="true"]') }; })()`);
   const p1 = await ev(`(() => { const p = document.querySelector('.wz-popout'); const h = document.querySelector('${FRONT}'); const door = document.querySelector('${FRONT} .wz-arrival-signin');
-    return { panel: !!p, dialog: !!p && p.getAttribute('role') === 'dialog' && p.getAttribute('aria-modal') === 'true', hero: !!h && h.classList.contains('behind'), heroOpacity: h ? getComputedStyle(h).opacity : null, doorPressable: !!door && door.tagName === 'BUTTON' && !door.closest('[aria-hidden="true"]') }; })()`);
+    return { panel: !!p, dialog: !!p && p.getAttribute('role') === 'dialog' && p.getAttribute('aria-modal') === 'true', hero: !!h && (h.classList.contains('behind') || h.classList.contains('machina-behind')), heroOpacity: h ? getComputedStyle(h).opacity : null, doorPressable: !!door && door.tagName === 'BUTTON' && !door.closest('[aria-hidden="true"]') }; })()`);
   check('P1', p1.panel && p1.dialog && p1.hero && Number(p1.heroOpacity) > 0 && !p1.doorPressable, JSON.stringify(p1));
   const active0 = await ev("(() => { const a = document.activeElement; return a ? { tag: a.tagName, type: a.type || null, inPanel: !!a.closest('.wz-popout'), first: a === document.querySelector('.wz-popout input.wz-field') } : null; })()");
   const top1 = await ev("document.querySelector('.wz-popout').getBoundingClientRect().top");
@@ -157,7 +163,9 @@ await withHarness(async (app) => {
   //  const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? String(sp.ghost).toLowerCase() === String(realWrite).toLowerCase() : sp.ghost === realWrite;
   // PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
   //> const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'launch' : sp.ghost === realWrite;
-  const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'enter' : sp.ghost === realWrite;
+  // SUCCESSOR (Dec 26, Fable l124-fable-2: Machina draws no door behind the panel, as Arbor draws none). As it stood, verbatim:
+  //> const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'enter' : sp.ghost === realWrite;
+  const ghostOk = ARBOR_ON || cfg.theme === 'machina' ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'enter' : sp.ghost === realWrite;
   check('P7-B', veilOkB && !!realWrite && ghostOk, `layer ${sp.veilShown ? `${sp.veilBg}, live blur ${sp.veilBlur || 'none'}` : 'none'}; ghost door ${JSON.stringify(sp.ghost)} (seen ${sp.ghostSeen}); the picture's door ${JSON.stringify(sp.chartWrite)} against the real door ${JSON.stringify(realWrite)}`);
   const same = (a, h) => !!a && hex(a) === h;
   const p8 = cfg.theme === 'plateau' ? sp.ph === 'rgb(156, 144, 129)' : cfg.theme === 'machina' ? same(sp.edge, '#9AA1A8') && same(sp.link, '#9AA1A8') && sp.ph === 'rgb(154, 161, 168)' : cfg.theme === 'flux' ? same(sp.edge, '#5F8F95') && same(sp.link, '#9AD7EA') && same(sp.tag, '#7EB4C4') && same(sp.panelEdge, '#7EB4C4') && sp.panelEdgeW === '1px' && sp.br.toUpperCase() === '#7EB4C4' && same(sp.head, '#E7F4F1') && same(sp.typed, '#E7F4F1') : true;
