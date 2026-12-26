@@ -441,7 +441,8 @@ export function BoardEditor({ id }: { id: string }) {
   const [savePresetOpen, setSavePresetOpen] = useState(false);   // MY PRESETS: this Board's shape into a preset (under ?plans=1)
   const [myBoardsOpen, setMyBoardsOpen] = useState(false);   // her Board presets, from this Board's Presets
   // A Board's Presets stands in New's window (reorg/newWindow/BoardNew.tsx; Fable, Dec 25, 7:49 am). `fromNew`: the wizard up now was sent from there, so its way back is there too, and `help` opens it on the Guide
-  const [fromNew, setFromNew] = useState<{ help: boolean } | null>(() => (unborn?.descriptor.deck ? { help: false } : null));
+  // `deck=library` on the address asks for the list itself (the old Boards pop-out's All Presets): New's window does not stand in for it there
+  const [fromNew, setFromNew] = useState<{ help: boolean } | null>(() => (unborn?.descriptor.deck && unborn.descriptor.deck !== 'library' ? { help: false } : null));
   const myBoardCount = useMyBoardPresets().length;
   useEffect(() => () => closeBoardAsk(id), [id]);
   // W3 - From my pages' picker reads the writer's CURRENT PLACE (the Drawer she is in, or the Journal), so it works on a board that does not exist yet; the cards it deals are grafted once the board's row does
