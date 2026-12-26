@@ -23,7 +23,9 @@ await withHarness(async (app) => {
     await shut();
     await key('k', 'KeyK', 75, 2);
     if (!(await until("!!document.querySelector('[data-find-q]')", 5000))) return [['not opened', await ev("(() => { const a = document.activeElement; return a ? a.tagName + ' ' + (a.getAttribute('class') || '') + ' ' + [...a.attributes].map((x) => x.name).filter((n) => n.startsWith('data-')).join(' ') : 'nothing'; })()")]];
-    said.push(await ev("(() => { const all = document.querySelectorAll('[data-find-q]'); return 'opened: ' + all.length + ' box, holding \"' + (all[0]?.value ?? '') + '\"'; })()"));
+    const opened = await ev("(() => { const all = document.querySelectorAll('[data-find-q]'); return 'opened: ' + all.length + ' box, holding \"' + (all[0]?.value ?? '') + '\"'; })()");
+    said.push(opened);
+    if (!opened.endsWith('\"\"')) said.push(await ev("(window.__fod || []).filter((x) => !/render open=false/.test(x)).slice(-40)"));
     await app.cdp('Input.insertText', { text: word });
     await sleep(700);
     said.push(await ev(`(() => { const i = document.querySelector('[data-find-q]'); return ${JSON.stringify(word)} + ' -> box "' + (i?.value ?? 'gone') + '", keyboard ' + (document.activeElement === i ? 'in it' : 'elsewhere: ' + (document.activeElement?.tagName ?? '') + ' ' + (document.activeElement?.getAttribute('class') ?? ''))})()`));
@@ -82,7 +84,7 @@ await withHarness(async (app) => {
   ok('A5 "abstract" lights Abstract among the special parts', abs[0]?.[0] === 'abstract' && !!special && special.seen && special.lit, { rows: abs.slice(0, 3), special });
 });
 
-if (checks.some((c) => !c.pass)) console.log('SAID ' + JSON.stringify(said).slice(0, 2000));
+if (checks.some((c) => !c.pass)) console.log('SAID ' + JSON.stringify(said).slice(0, 6000));
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
 const passed = checks.filter((c) => c.pass).length;
 const all = checks.length === 5 && passed === checks.length;
