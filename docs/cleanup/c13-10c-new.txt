@@ -4687,3 +4687,8 @@ bookLineEpigraph=Whose words open the book?
 bookLineAbout=Who are you, in a paragraph?
 # (Fable, Dec 26: Nick's tagline of Nov 2 on Machina's front door and on the plain one)
 authTagline=For humans who write.
+# (Fable, Dec 26: several Cards at once, brief-several-cards)
+boardHandCount={n} Cards
+boardHandDeleted={n} Cards deleted
+boardHandTrashAsk=Send {n} Cards to Trash?
+boardGroup=Group

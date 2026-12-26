@@ -10,9 +10,14 @@ import { type BoardView } from '../../store/boardKind';
 import { stopWaiting } from '../../store/studioFind';
 import { LINKABLE } from './cardKeys';
 import type { LineHands } from './useCardKeys';
+import type { HandOps } from './useBoardHand';
 
-export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef, framed }: {
+export function useBoardGestures({ handRef, handBoxRef, plainBox, lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef, framed }: {
   canvasRef: MutableRefObject<HTMLDivElement | null>;
+  /** several Cards in her hand (useBoardHand.ts), the thin box drawn over the ground, and whether a plain drag there draws it (the Shelf and the Trash, where a drag makes no Card) */
+  handRef: MutableRefObject<HandOps>;
+  handBoxRef: MutableRefObject<HTMLDivElement | null>;
+  plainBox: boolean;
   previewLineRef: MutableRefObject<SVGLineElement | null>;
   armTipRef: MutableRefObject<SVGCircleElement | null>;
   id: string;
@@ -28,7 +33,7 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
   setBoxes: Dispatch<SetStateAction<Box[]>>;
   popupBoxIdRef: MutableRefObject<string>;
   setSelectedId: Dispatch<SetStateAction<string | null>>;
-  ctxActionsRef: MutableRefObject<{ card: (x: number, y: number, boxId: string) => void; board: (x: number, y: number) => void }>;
+  ctxActionsRef: MutableRefObject<{ card: (x: number, y: number, boxId: string) => void; board: (x: number, y: number) => void; hand: (x: number, y: number) => void }>;
   pageWidthPx: number;
   ghostRef: MutableRefObject<HTMLDivElement | null>;
   freshEmptyIdsRef: MutableRefObject<Set<string>>;
@@ -53,7 +58,9 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    let phase: 'idle' | 'pending' | 'dragging' | 'resizing' | 'creating' | 'turning' = 'idle';
+    let phase: 'idle' | 'pending' | 'dragging' | 'resizing' | 'creating' | 'turning' | 'boxing' = 'idle';
+    let boxing: { keep: string[]; ox: number; oy: number; drawn: boolean } | null = null;   // the thin box: where it began, as fractions of the Board's width
+    let collapse: string | null = null;   // pressed on one of several: let go without a drag, she means that one alone
     // NOMAD N3 - the Card being turned: its centre on the screen (which a turn never moves), where the pointer took hold, and the turn it had
     let turning: { id: string; cx: number; cy: number; from: number; start: number } | null = null;
     // BOARD CLICK-TO-CREATE - the press that may become a card: where it began (client px), whether it has been dragged past the threshold, and the geometry the ghost shows
@@ -332,8 +339,9 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
       const hit = document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null;   // not e.target: a held pointer retargets mouse events to the canvas
       const boxEl = hit?.closest?.('.board-box') as HTMLElement | null;
       e.preventDefault();
-      if (boxEl?.dataset.boxId) { setSelectedId(boxEl.dataset.boxId); ctxActionsRef.current.card(me.clientX, me.clientY, boxEl.dataset.boxId); return; }
-      if (hit === canvas || hit?.closest?.('.board-connections') || hit?.classList?.contains('board-canvas')) { setSelectedId(null); ctxActionsRef.current.board(me.clientX, me.clientY); }
+      if (boxEl?.dataset.boxId && handRef.current.ids().includes(boxEl.dataset.boxId)) { ctxActionsRef.current.hand(me.clientX, me.clientY); return; }   // the list for several
+      if (boxEl?.dataset.boxId) { handRef.current.clear(); setSelectedId(boxEl.dataset.boxId); ctxActionsRef.current.card(me.clientX, me.clientY, boxEl.dataset.boxId); return; }
+      if (hit === canvas || hit?.closest?.('.board-connections') || hit?.classList?.contains('board-canvas')) { handRef.current.clear(); setSelectedId(null); ctxActionsRef.current.board(me.clientX, me.clientY); }
     };
 
     // BOARD CLICK-TO-CREATE - the card the press would make, in the board's own units (x and BOTH y and h are fractions of the WIDTH, as every box here is). A plain press takes the
@@ -380,6 +388,29 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
       setBoxes(prev => [...prev, box]);
       setSelectedId(box.id);
       setPopupBoxId(box.id);
+    };
+
+    // THE THIN BOX (useBoardHand.ts): drawn in the Board's own measure, so it holds at any zoom and under a scroll mid-drag
+    const boxClient = (e: PointerEvent) => {
+      const cr = canvas.getBoundingClientRect(), W = cr.width || pageWidthPx, b = boxing!;
+      const px = (e.clientX - cr.left) / W, py = (e.clientY - cr.top) / W;
+      const x = Math.min(b.ox, px), y = Math.min(b.oy, py), w = Math.abs(px - b.ox), h = Math.abs(py - b.oy);
+      return { x, y, w, h, left: cr.left + x * W, top: cr.top + y * W, right: cr.left + (x + w) * W, bottom: cr.top + (y + h) * W };
+    };
+    const finishBox = (e: PointerEvent | null) => {
+      if (activePointerId != null && canvas.hasPointerCapture(activePointerId)) {
+        try { canvas.releasePointerCapture(activePointerId); } catch { /* already released */ }
+      }
+      const g = handBoxRef.current;
+      if (g) g.style.display = 'none';
+      phase = 'idle';
+      if (e && boxing?.drawn) {
+        const r = boxClient(e);
+        const touched = [...canvas.querySelectorAll<HTMLElement>('.board-box[data-box-id]')].filter((el) => { const c = el.getBoundingClientRect(); return c.right > r.left && c.left < r.right && c.bottom > r.top && c.top < r.bottom; }).map((el) => el.dataset.boxId!);
+        handRef.current.take([...boxing.keep, ...touched]);
+        lastGestureEndRef.current = performance.now();
+      }
+      boxing = null;
     };
 
     const beginMove = (ids: string[]) => {
@@ -471,6 +502,8 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
       // — clearing here unconditionally is safe and correct: it's already
       // false for a plain click (beginMove was never called), and a no-op
       // React state set when already false costs nothing.
+      if (commit && phase === 'pending' && collapse) handRef.current.take([collapse]);
+      collapse = null;
       setIsDragging(false);
       canvas.querySelectorAll('.nomad-held-place').forEach((n) => n.remove());   // Nomad's held place and lift (beginMove), gone with the gesture
       canvas.querySelectorAll('[data-lifted]').forEach((n) => n.removeAttribute('data-lifted'));
@@ -479,7 +512,10 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
         const moved = [...movingIds], at = new Date().toISOString();
         const placedNow = phase === 'dragging' && stopWaiting(boxesRef.current, startBoxes, moved, at) !== boxesRef.current;
         if (placedNow) setBoxes(prev => stopWaiting(prev, startBoxes, moved, at));
-        lastActionRef.current = phase === 'dragging' ? { before: startBoxes, ids: moved, fields: placedNow ? ['x', 'y', 'fields'] : ['x', 'y'] } : { before: startBoxes, ids: resizingId ? [resizingId] : [], fields: startBoxes.some(b => b.id === resizingId && drawnTurn(b)) ? ['x', 'y', 'w', 'h', 'sizedByHand'] : ['w', 'h', 'sizedByHand'] };   // a turned Card is moved as it grows (resizedAsDrawn)
+        // several moved from her hand are dated, so that the move and another device's words both stand
+        const several = phase === 'dragging' && moved.length > 1 && handRef.current.ids().length > 1;
+        if (several) setBoxes(prev => prev.map(b => (moved.includes(b.id) ? { ...b, updatedAt: at } : b)));
+        lastActionRef.current = phase === 'dragging' ? { before: startBoxes, ids: moved, fields: placedNow ? ['x', 'y', 'fields'] : ['x', 'y'], ...(several ? { stamp: true as const } : {}) } : { before: startBoxes, ids: resizingId ? [resizingId] : [], fields: startBoxes.some(b => b.id === resizingId && drawnTurn(b)) ? ['x', 'y', 'w', 'h', 'sizedByHand'] : ['w', 'h', 'sizedByHand'] };   // a turned Card is moved as it grows (resizedAsDrawn)
         setCanUndo(true);
       } else if (!commit && (phase === 'dragging' || phase === 'resizing')) {
         setBoxes(startBoxes); // release outside canvas / cancel: revert to the pre-gesture snapshot
@@ -605,8 +641,21 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
       }
 
       if (!boxEl) {
+        if (target === canvas && e.pointerType === 'mouse' && e.button === 0 && (e.shiftKey || plainBox)) {
+          e.preventDefault();
+          clearBoardSelection();
+          const keep = e.shiftKey ? handRef.current.current() : [];
+          if (!e.shiftKey) { handRef.current.clear(); setSelectedId(null); }
+          const cr = canvas.getBoundingClientRect(), W = cr.width || pageWidthPx;
+          boxing = { keep, ox: (e.clientX - cr.left) / W, oy: (e.clientY - cr.top) / W, drawn: false };
+          activePointerId = e.pointerId; startX = e.clientX; startY = e.clientY; ptype = e.pointerType;
+          phase = 'boxing';
+          try { canvas.setPointerCapture(activePointerId); } catch { /* gone */ }
+          return;
+        }
         // with a card selected, the FIRST empty-space press only deselects - it makes nothing; the next press, with nothing selected, is the one that creates [BoardEditor §39]
-        const hadSelectedCard = selectedIdRef.current != null;
+        const hadSelectedCard = selectedIdRef.current != null || handRef.current.ids().length > 0;
+        handRef.current.clear();
         setSelectedId(null);   // unchanged: a press on empty space deselects the selected card
         // BOARD CLICK-TO-CREATE: ...and, on GENUINELY empty canvas (the press landed on the canvas itself - not a door, a hairline, the resize handle or anything laid over it) with nothing selected, begins a card.
         if (!hadSelectedCard && createAllowedRef.current && target === canvas && (e.pointerType !== 'mouse' || e.button === 0)) {
@@ -623,19 +672,38 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
 
       const boxId = boxEl.dataset.boxId!;
       // the Line square is waiting: this Card is where the line begins
+      // SHIFT AND A PRESS takes a Card into her hand, or lets it go; nothing on the Card answers that press
+      if (e.shiftKey && e.button === 0 && e.pointerType === 'mouse') {
+        e.preventDefault(); e.stopPropagation();
+        clearBoardSelection();
+        setSelectedConnectionId(null);
+        handRef.current.toggle(boxId);
+        window.addEventListener('pointerup', swallowReleaseClick, { once: true, capture: true });
+        return;
+      }
       if (lineRef?.current.wait && e.button === 0) { lineRef.current.wait = false; lineRef.current.done?.(); e.preventDefault(); e.stopPropagation(); clearBoardSelection(); setSelectedId(boxId); enterConnect(boxId, true, e); return; }   // held: the press that begins it is not the press that ends it
+      const inHand = handRef.current.ids().includes(boxId);
+      const before = inHand ? [] : handRef.current.current();   // what she held before this press: a finger's long press adds to it
       clearBoardSelection(); // CARD RESIZE RELOCK — a press on a card body never lands inside a selection a gesture left behind
-      setSelectedId(boxId);
+      if (!inHand) { handRef.current.clear(); setSelectedId(boxId); }
       setSelectedConnectionId(null); // AB4 S3 — selecting a box clears any connection selection
       const box = boxesRef.current.find(b => b.id === boxId);
-      const ids = box ? (box.groupId ? groupMembers(boxesRef.current, box.groupId).map(b => b.id) : [boxId]) : [boxId];
+      const ids = inHand ? handRef.current.ids() : box ? (box.groupId ? groupMembers(boxesRef.current, box.groupId).map(b => b.id) : [boxId]) : [boxId];
+      collapse = inHand && e.button === 0 ? boxId : null;
       if (ids.some(i => tracedRef.current.includes(i))) return;   // TRACE OVER: a held picture, and the group it is in, is selected and not dragged
       startX = e.clientX; startY = e.clientY; ptype = e.pointerType; activePointerId = e.pointerId;
       phase = 'pending';
       // capture the pointer on the first pointerdown, not at the drag threshold: an uncaptured fast drag can hit-test outside the canvas and drop the gesture [BoardEditor §40]
       try { canvas.setPointerCapture(activePointerId); } catch { /* gone */ }
       if (ptype === 'touch' || ptype === 'pen') {
-        longPressTimer = setTimeout(() => { if (phase === 'pending') beginMove(ids); }, LONG_PRESS_MS);
+        longPressTimer = setTimeout(() => {
+          if (phase !== 'pending') return;
+          if (!before.length || before.includes(boxId)) { beginMove(ids); return; }
+          collapse = null;
+          handRef.current.take([...before, boxId]);   // a long press on a second Card while one is chosen adds it
+          const all = handRef.current.ids();
+          beginMove(all.length ? all : ids);
+        }, LONG_PRESS_MS);
       } else {
         // mouse: stash the candidate ids; promoted to a real drag past the threshold in onMove
         movingIds = ids;
@@ -643,6 +711,14 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
     };
 
     const onMove = (e: PointerEvent) => {
+      if (phase === 'boxing' && boxing) {
+        if (!boxing.drawn && Math.hypot(e.clientX - startX, e.clientY - startY) <= MOUSE_DRAG_THRESHOLD) return;
+        boxing.drawn = true;
+        e.preventDefault();
+        const g = handBoxRef.current, r = boxClient(e);
+        if (g) { g.style.display = 'block'; g.style.left = `${r.x * pageWidthPx}px`; g.style.top = `${r.y * pageWidthPx}px`; g.style.width = `${r.w * pageWidthPx}px`; g.style.height = `${r.h * pageWidthPx}px`; }
+        return;
+      }
       if (phase === 'creating') {
         if (!createDragged && Math.hypot(e.clientX - startX, e.clientY - startY) > MOUSE_DRAG_THRESHOLD) createDragged = true;
         if (createDragged) e.preventDefault();
@@ -690,11 +766,11 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
         const movingStart = startBoxes.filter(b => ids.has(b.id));
         const lowestBottom = Math.max(...movingStart.map(lowestEdge));
         const dyLimit = (BOARD_MAX_Y - BOARD_BREATHING_ROOM) - lowestBottom;
-        const dy = Math.min(dyRaw, Math.max(0, dyLimit));
+        const dy = Math.max(Math.min(dyRaw, Math.max(0, dyLimit)), Math.min(0, -Math.min(...movingStart.map(b => roomOf(b).y))));
         // the right edge stops a drag as the bottom does: the canvas width never grows (x and w are fractions of it); clamped on the shared delta, and floored at 0 so a card already past the edge is never yanked back [BoardEditor §41]
         const rightmost = Math.max(...movingStart.map(b => { const r = roomOf(b); return r.x + r.w; }));
         const dxLimit = 1 - rightmost;
-        const dx = Math.min(dxRaw, Math.max(0, dxLimit));
+        const dx = Math.max(Math.min(dxRaw, Math.max(0, dxLimit)), Math.min(0, -Math.min(...movingStart.map(b => roomOf(b).x))));   // the first to meet an edge stops them all
         setBoxes(startBoxes.map(b => (ids.has(b.id) ? { ...b, x: Math.max(b.x - roomOf(b).x, b.x + dx), y: Math.max(b.y - roomOf(b).y, b.y + dy) } : b)));
         return;
       }
@@ -744,6 +820,7 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
     };
 
     const onUp = (e: PointerEvent) => {
+      if (phase === 'boxing') { finishBox(e); return; }
       if (phase === 'creating') { finishCreate(true, e); return; }
       finish(true);
     };
@@ -751,6 +828,7 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
       // A genuine pointercancel (not a plain release) always disarms
       // without ever committing — never trust wherever the OS happened to
       // report the pointer at cancel time.
+      if (phase === 'boxing') { finishBox(null); return; }
       if (phase === 'creating') { finishCreate(false); return; }   // a touch drag that turned into a native scroll cancels the card, cleanly
       finish(false);
     };

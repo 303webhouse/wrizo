@@ -34,6 +34,9 @@
 .board-canvas-wrap:has(.wz-board-ink-sheet[data-ink='true']) .wz-beginnings[data-beginnings='board'] .wz-beginning{ pointer-events:auto; }
 /* BOARD CLICK-TO-CREATE - the ghost that follows the pointer while a card is being sized (functional default; the look follows the mockup). Never takes the pointer. */
 .board-create-ghost{ position:absolute; box-sizing:border-box; border:1px solid var(--accent-door); background:none; opacity:.7; pointer-events:none; z-index:50; border-radius:0; }
+/* SEVERAL CARDS IN HER HAND (board/useBoardHand.ts): the thin box she draws over the ground, in the look's own colour of her act, and the one quiet line at the Board's foot */
+.wz-hand-box{ position:absolute; box-sizing:border-box; border:1px solid var(--accent-door); background:none; pointer-events:none; z-index:9999; border-radius:0; }
+.wz-board-hand{ position:absolute; left:128px; bottom:22px; height:26px; display:inline-flex; align-items:center; padding:0 10px; background:var(--paper); border:1px solid var(--ink-border-strong); color:var(--text-mid); font-family:var(--font-ui); font-size:12px; white-space:nowrap; pointer-events:none; }
 /* the empty board's starters: a thin square outline at about 40%, lifted to full by hover and focus, fading on the first press (--faded); the board row only; the outline takes currentColor [beginnings §4]
    #136 (Fable, Nov 25): the 40% is the OUTLINE's alone. At 40% opacity the words and icons read 1.4 to 2.6:1 on every theme's Board; they are drawn solid now */
 .wz-beginnings[data-beginnings='board'] .wz-beginning{

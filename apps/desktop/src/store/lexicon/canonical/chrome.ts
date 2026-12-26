@@ -2339,6 +2339,11 @@ export const CANONICAL_CHROME = {
   graftPlanBoard: 'Plan board',
   graftPlanCardsOne: '1 card',
   graftPlanCardsMany: '{n} cards',
+  // Several Cards in her hand (Fable, Dec 26): the line at the Board's foot, the toast, the ask, and the act that makes them one group
+  boardHandCount: '{n} Cards',
+  boardHandDeleted: '{n} Cards deleted',
+  boardHandTrashAsk: 'Send {n} Cards to Trash?',
+  boardGroup: 'Group',
   graftHideAria: 'Hide from this page',
   graftHiddenLine: '{title} hidden from this page.',
   graftRemovedLine: 'Graft to {title} removed.',
