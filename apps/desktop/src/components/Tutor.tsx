@@ -1134,6 +1134,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const named = useRailNames();
   const edgeVars = edge || boardFrame ? { '--wz-edge-w': `${square.w}px`, '--wz-edge-h': `${square.h}px`, ...(panelWidthPx != null ? { '--wz-back-w': `${panelWidthPx}px` } : {}) } as CSSProperties : undefined;
   const edgePress = (id: string) => {
+    // while a saved copy stands no icon is lit, and a press on one leaves the copy for that menu
+    if (copyHere) { if (copyWas.current) copyWas.current.back = true; closeCopy(); setDocked(false); setRightTab(id as RightTab | 'plan' | 'export'); setOpen(true); return; }
     if (searching) { searchSeen.current = false; closeSearch(); setRightTab(id as RightTab | 'plan' | 'export'); setOpen(true); return; }   // Search lies over the menu: a press on an icon leaves it for that tab
     if (open && !docked && rightTab === id) { setOpen(false); return; }
     setRightTab(id as RightTab | 'plan' | 'export');
@@ -1265,7 +1267,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       {/* THE REORG'S SPLIT SCREEN (behind ?reorg=1; a prose page, and a screenplay since batch 3 item 18): an asset opened beside the page from the Assets tab; renders nothing until one is */}
       {back && splitOn && <SplitHost pageId={entry.id} />}
       <div className={`desk-frame-tutor-anchor desk-frame-tutor-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined} data-edge={edge ? '' : boardFrame ? 'board' : undefined} data-edge-tab={edge || boardFrame ? rightTab : undefined} style={edge || boardFrame ? edgeVars : gripLeftPx != null ? { left: `${gripLeftPx}px`, right: 'auto' } : undefined}>
-        {edge && <PageEdge side="right" items={rightTabs.items as DrawerTabItem<string>[]} value={rightTab} label={rightTabs.label} idPrefix="wz-tutor" open={open} named={named} onChange={(id) => setRightTab(id as RightTab | 'plan' | 'export')} onPress={edgePress} />}
+        {edge && <PageEdge side="right" items={rightTabs.items as DrawerTabItem<string>[]} value={copyHere ? '' : rightTab} label={rightTabs.label} idPrefix="wz-tutor" open={open} named={named} onChange={(id) => setRightTab(id as RightTab | 'plan' | 'export')} onPress={edgePress} />}
         <button
           type="button"
           className="wz-tutor-grip"

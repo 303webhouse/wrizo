@@ -94,6 +94,8 @@ try { await withHarness(async (app) => {
   const g = await grey();
   ok('S3: the words no longer in her Page are marked, and only those', g.includes('thirty years') && !g.includes(P2), J(g));
   await shot('machina-2560-copy');
+  const x = await ev("(() => { const g = document.querySelector('.wz-tutor-grip'), c = document.querySelector('[data-copy-close]'); if (!c) return null; const r = c.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { onTop: c.contains(top), grip: g ? getComputedStyle(g).visibility : 'none', lit: [...document.querySelectorAll('.wz-edge-right [aria-pressed=\"true\"], .wz-edge-right [aria-selected=\"true\"]')].length }; })()");
+  ok('S3: its Close is the one × there, and no Back menu icon is lit', !!x && x.onTop && x.grip !== 'visible' && x.lit === 0, J(x));
 
   await ev("document.querySelector('.forward-only-editor').focus(); true");
   await select(P4); await keys('ArrowRight', 'ArrowRight', 39);
