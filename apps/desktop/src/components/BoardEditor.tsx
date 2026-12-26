@@ -449,7 +449,8 @@ export function BoardEditor({ id }: { id: string }) {
   const [savePresetOpen, setSavePresetOpen] = useState(false);   // MY PRESETS: this Board's shape into a preset (under ?plans=1)
   const [myBoardsOpen, setMyBoardsOpen] = useState(false);   // her Board presets, from this Board's Presets
   // A Board's Presets stands in New's window (reorg/newWindow/BoardNew.tsx; Fable, Dec 25, 7:49 am). `fromNew`: the wizard up now was sent from there, so its way back is there too, and `help` opens it on the Guide
-  const [fromNew, setFromNew] = useState<{ help: boolean } | null>(() => (unborn?.descriptor.deck ? { help: false } : null));
+  // `deck=library` on the address asks for the list itself (the old Boards pop-out's All Presets): New's window does not stand in for it there
+  const [fromNew, setFromNew] = useState<{ help: boolean } | null>(() => (unborn?.descriptor.deck && unborn.descriptor.deck !== 'library' ? { help: false } : null));
   const myBoardCount = useMyBoardPresets().length;
   useEffect(() => () => closeBoardAsk(id), [id]);
   // W3 - From my pages' picker reads the writer's CURRENT PLACE (the Drawer she is in, or the Journal), so it works on a board that does not exist yet; the cards it deals are grafted once the board's row does
@@ -1132,8 +1133,18 @@ export function BoardEditor({ id }: { id: string }) {
   }));
   // ONE UNDO takes back what a press of a kinds preset brought, unless she has written in it since (store/presetUndo.ts); read BEFORE the Board's cards are changed
   const keepPress = (after: Box[]) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: pressBack(boxesRef.current, after) }; setCanUndo(true); };
+  // THE BLANK CARD a new Board opens with is not hers till she writes in it (useBoardSave): a Preset takes its place, so no empty Card stays among the Preset's, and none pushes them down the Board
+  const dropSpare = () => {
+    const spare = new Set(boxesRef.current.filter((b) => b.kind === 'text' && !b.text?.trim() && freshEmptyIdsRef.current.has(b.id)).map((b) => b.id));
+    if (!spare.size) return;
+    spare.forEach((x) => freshEmptyIdsRef.current.delete(x));
+    boxesRef.current = boxesRef.current.filter((b) => !spare.has(b.id));
+    setBoxes((prev) => prev.filter((b) => !spare.has(b.id)));
+    setSelectedId((cur) => (cur && spare.has(cur) ? null : cur));
+  };
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
     const visual = visualRowOf(deck.id);
+    if (!(visual && answers.sure === 'no')) dropSpare();
     if (visual) { arriveVisual(visual, answers); showDealt(); return; }
     if (deck.id === PEOPLE_PRESET.id || deck.id === PLACES_PRESET.id) {
       // People and Houses, and Places, add kinds of Card and no Card, so nothing on the Board shows it: the line after says what happened (a Board that has them is left as it was)
