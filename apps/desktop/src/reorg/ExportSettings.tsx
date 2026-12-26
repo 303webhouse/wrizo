@@ -12,7 +12,7 @@ import type { SubmissionFace } from '../store/submissionFacts';
 import { ExportSectionList } from './ExportSectionList';
 import { ExportFold } from './exportShell';
 import { hasMadeDoc, setDocSetting } from './docSettings';
-import { departedKeys } from './pageSetupScope';
+import { departedKeys, pageSettingsOf } from './pageSetupScope';
 import { setIncludePlan, togglePick } from './publishPick';
 import { attachables, type PubDoc } from './publishing';
 
@@ -60,10 +60,11 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
   const many = doc.parts.length > 1;
   const canMove = many && !!doc.docId;
   // the Sections that keep settings of their own (a screenplay or a Board has its own fixed page and keeps none)
-  const own = useMemo(() => new Set(many ? doc.parts.filter((p) => {
-    const e = getJournalEntry(p.id);
-    return !!e && e.pageType !== 'script' && e.pageType !== 'board' && departedKeys(p.id).length > 0;
-  }).map((p) => p.id) : []), [doc, many]);
+  const own = useMemo(() => {
+    const prose = many ? doc.parts.filter((p) => { const e = getJournalEntry(p.id); return !!e && e.pageType !== 'script' && e.pageType !== 'board'; }) : [];
+    const page = prose.length ? pageSettingsOf(prose[0].id) : undefined;   // once for them all: once for each Section held the window shut for seconds
+    return new Set(prose.filter((p) => departedKeys(p.id, page).length > 0).map((p) => p.id));
+  }, [doc, many]);
   const headingOf = (id: string): string => doc.parts.find((p) => p.id === id)?.heading || t('reorgUntitled');
 
   const fold = (id: string, title: string, note?: string) => <ExportFold id={id} title={title} note={note} shut={closed.has(id)} onToggle={() => toggleFold(id)} />;

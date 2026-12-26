@@ -69,8 +69,7 @@ export function pageSettingsOf(entryId: string): PageSettings {
 export const sectionSettingsOf = (entryId: string): PageSettings => wholePageSettings(lookSettings(peekJournalEntry(entryId)));
 
 /** The keys on which this Section differs from the Page, or that she made its own: the rows that offer "back to the Page's". */
-export function departedKeys(entryId: string): SetupKey[] {
-  const page = pageSettingsOf(entryId);
+export function departedKeys(entryId: string, /** the Page's own values, where the caller has them already: read once for many Sections */ page: PageSettings = pageSettingsOf(entryId)): SetupKey[] {
   const mine = sectionSettingsOf(entryId);
   return SETUP_KEYS.filter((k) => !same(page[k], mine[k]) || isOwn(mine, k));
 }
