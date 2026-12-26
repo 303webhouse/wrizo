@@ -9,7 +9,7 @@ import { settled } from './settle';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reorgFor } from '../reorg/flag';
 import { chromeK } from '../reorg/chromeScale';
-import { NARROW_FLOOR, NARROW_W, onePanelAt, YIELD_FLOOR } from './pageScale';
+import { NARROW_W, onePanelAt, YIELD_FLOOR } from './pageScale';
 import { edgeHere, menuLane, menuOverRail } from './pageEdge';
 import { DRAWER_MIN, fadeLeftMs } from './menusDrawers';
 
@@ -83,7 +83,7 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         // above 1600 both menus take one width, DeskFrame's --wz-menu-common (the sheet is an ordinary Page's width, Fable, Dec 22); where it has published none, the rule that stood
         const common = small ? 0 : parseFloat(document.documentElement.style.getPropertyValue('--wz-menu-common')) || 0;
         const want = small ? 320 * k : common || Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, lane + back) - lane : back);
-        const most = Math.floor(width * (1 - (narrow ? NARROW_FLOOR : YIELD_FLOOR)));
+        const most = Math.floor(width * (1 - YIELD_FLOOR));   // a screenplay yields by its own rule; under NARROW_W, past what that can give, the menu lies over it
         if (side === 'r') {
           // the right menu ends at the stage's edge, as beside a prose Page: components/Tutor.tsx measures the room this leaves it
           const need = Math.ceil(right + lane + want - s.right);

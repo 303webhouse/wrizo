@@ -121,6 +121,14 @@ export function narrowRestFor(k: number, winW: number, railRight: number, lane: 
   return room > 0 ? Math.min(k, room / PAGE_W_BASE) : k;
 }
 
+/** Under NARROW_W the Front menu gives a few pixels before the Page goes under NARROW_FLOOR: as wide as it is, or as wide as leaves the Page 85 of 100 (never under NARROW_FRONT_MIN). Where even that is
+ *  not enough it keeps its width: it will lie over the Page, and lies there whole. */
+export const NARROW_FRONT_MIN = 272;
+export function narrowFrontFor(frontW: number, winW: number, railRight: number, lane: number): number {
+  const fit = Math.floor(winW - (PAGE_W_BASE - LETTER_IN_BASE) * NARROW_FLOOR - Math.max(0, railRight) - lane);
+  return fit >= NARROW_FRONT_MIN ? Math.min(frontW, fit) : frontW;
+}
+
 /** The same question as pageYieldFor, under NARROW_W. `over`: there is no room that keeps her words readable, so the Page stays as it rests and the menu lies over it. One menu at a time there. */
 export function narrowYieldFor(centre: number, k: number, leftLimit: number | null, rightLimit: number | null, winW: number, railRight: number): { k: number; shift: number; over: boolean } {
   const rest = { k, shift: 0, over: false };
