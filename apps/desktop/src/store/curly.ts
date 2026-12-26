@@ -1,0 +1,60 @@
+// CURLY QUOTES AS SHE TYPES (Fable, Dec 26, 9:21; BUILT AND WAITING FOR NICK'S YES). Pure: what the character just typed turns curly, and nothing else of hers. No store, no DOM.
+//   A double or single quote opens at the start of a line, after a space, an opening bracket, a dash or another opening quote; else it closes. Marks of format are looked past.
+//   An apostrophe is ’: in don't (it closes anyway), before a digit ('90s) and in 'em, 'tis, 'twas, 'til, 'cause, 'n' (mended when the next character tells).
+//   In code, in a web or mail address and in a tag the mark stays as typed.
+
+const OPENERS = /[\s([{<\-–—“‘«]/;
+const WORDLIKE = /[\p{L}\p{N}’‘']/u;
+const SHORT = /‘(em|tis|twas|til|cause|n)$/i;
+const FONT_CLOSE = /\]\{\.font-[a-z0-9]+(?:-[a-z0-9]+)*\}$/;
+
+/** The character she sees before `at`: the marks of format (bold, italic, underline, a struck run, superscript, a font's own brackets) are looked past; a mark she escaped is hers. */
+function seenBefore(text: string, at: number): string {
+  let head = text.slice(Math.max(0, at - 120), at);
+  for (;;) {
+    const close = FONT_CLOSE.exec(head);
+    if (close) { head = head.slice(0, -close[0].length); continue; }
+    const c = head[head.length - 1];
+    if (c && '*_~^['.includes(c) && head[head.length - 2] !== '\\') { head = head.slice(0, -1); continue; }
+    return c ?? '';
+  }
+}
+
+/** Whether a mark at `at` stands where nothing is curled: a fenced or inline code, a web or mail address, a tag. */
+function leftAsTyped(text: string, at: number): boolean {
+  const lineStart = text.lastIndexOf('\n', at - 1) + 1, line = text.slice(lineStart, at);
+  if ((line.match(/`/g)?.length ?? 0) % 2 === 1 || line.startsWith('```')) return true;
+  // a fenced block: an odd count of fence lines above this one
+  let fences = 0;
+  for (let i = text.indexOf('```'); i >= 0 && i < lineStart; i = text.indexOf('```', i + 3)) if (i === 0 || text[i - 1] === '\n') fences += 1;
+  if (fences % 2 === 1) return true;
+  const token = /\S*$/.exec(line)![0];
+  return token.includes('://') || /^www\./i.test(token) || token.includes('@') || /^#[^#\s]/.test(token);
+}
+
+const put = (text: string, at: number, mark: string): string => text.slice(0, at) + mark + text.slice(at + 1);
+
+/**
+ * The text after the character she just typed at `at` has had its say: a straight quote there turns curly; a digit or the end of a short word turns the opening mark before it into an
+ * apostrophe. Null where nothing changes. The result is as long as `text`: no caret moves.
+ */
+export function curlTyped(text: string, at: number): string | null {
+  if (at < 0 || at >= text.length) return null;
+  const c = text[at];
+  if (c === '"' || c === "'") {
+    if (leftAsTyped(text, at)) return null;
+    const before = seenBefore(text, at), opens = before === '' || OPENERS.test(before);
+    let out = put(text, at, c === '"' ? (opens ? '“' : '”') : (opens ? '‘' : '’'));
+    // 'n' — the second mark tells what the first was
+    if (c === "'" && text.slice(Math.max(0, at - 2), at).toLowerCase() === '‘n' && !WORDLIKE.test(seenBefore(text, at - 2))) out = put(out, at - 2, '’');
+    return out;
+  }
+  // a digit straight after an opening single mark: the years ('90s)
+  if (/\p{N}/u.test(c)) return text[at - 1] === '‘' ? put(text, at - 1, '’') : null;
+  // the end of a word: 'em, 'tis, 'twas, 'til, 'cause, 'n
+  if (!WORDLIKE.test(c)) {
+    const m = SHORT.exec(text.slice(Math.max(0, at - 7), at));
+    if (m && !WORDLIKE.test(seenBefore(text, at - m[0].length))) return put(text, at - m[0].length, '’');
+  }
+  return null;
+}
