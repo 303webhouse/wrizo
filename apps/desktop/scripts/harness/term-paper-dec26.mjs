@@ -19,7 +19,7 @@ await withHarness(async (app) => {
     await click('[data-new=project]', 900);
   };
   const answer = (id) => click(`[data-guide] [data-guide-option=${id}]`, 600);
-  const tiles = () => ev("[...document.querySelectorAll('[data-guide][data-guide-kind-of=projects] [data-guide-option]')].map((b) => b.textContent.trim())");
+  const tiles = () => ev("[...document.querySelectorAll('[data-guide][data-guide-kind-of=projects] [data-guide-option]')].map((b) => b.textContent.trim().replace(/^[0-9]+/, '').trim())");
   /** The newest Project of that name: its Sections in order, its Boards, and the Section she is on. */
   const made = (name) => ev(`(() => { window.wrizoFlushNow(); const d = JSON.parse(localStorage.getItem('writer-studio-drawers') || '[]').filter((x) => !x.deletedAt && x.name === ${JSON.stringify(name)}).pop(); if (!d) return null;
     const sets = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').filter((p) => !p.deletedAt && p.drawerId === d.id); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => !e.deletedAt);
