@@ -23,6 +23,8 @@ export interface PageSetup {
   footers: { on: boolean; text: string };
   /** what stands before the page number: MLA's surname (never stored; the walk below) */
   lead?: string;
+  /** a printed book's pair: the head of her left-hand pages and of her right-hand ones (reorg/docFormat.ts; never stored on a Page). The one header text is not used then. */
+  running?: { left: string; right: string };
   /** the file's paper where the Export window says another than US Letter (L123; never stored on a Page) */
   stock?: Stock;
   /** her margins were her own pick in this file's window (a printed book keeps hers then) */
@@ -51,8 +53,11 @@ export function pageSetupOf(p?: Partial<PageSetup> | null): PageSetup {
   const ls = typeof p?.lineSpacing === 'number' && Number.isFinite(p.lineSpacing) && p.lineSpacing >= 0.5 && p.lineSpacing <= 4 ? p.lineSpacing : PAGE_DEFAULT.lineSpacing;
   const num = !!p?.pageNumbers?.on;
   const place = PLACES.find((x) => x === p?.pageNumbers?.placement) ?? 'bottom-center';
-  const line = (x?: { on?: boolean; text?: string }) => (x?.on ? { on: true, text: String(x.text ?? '').replace(/\s+/g, ' ').trim() } : { on: false, text: '' });
-  return { margins, lineSpacing: ls, pageNumbers: { on: num, placement: num ? place : 'bottom-center' }, headers: line(p?.headers), footers: line(p?.footers), ...(p?.stock && STOCKS.includes(p.stock) ? { stock: p.stock } : {}), ...(p?.chosen ? { chosen: true as const } : {}), ...(p?.book ? { book: p.book } : {}) };
+  const one = (x?: string) => String(x ?? '').replace(/\s+/g, ' ').trim();
+  const line = (x?: { on?: boolean; text?: string }) => (x?.on ? { on: true, text: one(x.text) } : { on: false, text: '' });
+  // (a book's pair stands where the one line did: that line is left out, so Sections that differ only there stay one)
+  const pair = p?.running && p.headers?.on ? { headers: { on: true, text: '' }, running: { left: one(p.running.left), right: one(p.running.right) } } : {};
+  return { margins, lineSpacing: ls, pageNumbers: { on: num, placement: num ? place : 'bottom-center' }, headers: line(p?.headers), footers: line(p?.footers), ...pair, ...(p?.stock && STOCKS.includes(p.stock) ? { stock: p.stock } : {}), ...(p?.chosen ? { chosen: true as const } : {}), ...(p?.book ? { book: p.book } : {}) };
 }
 export const sameSetup = (a: PageSetup, b: PageSetup): boolean => JSON.stringify(a) === JSON.stringify(b);
 

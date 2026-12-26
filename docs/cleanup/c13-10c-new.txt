@@ -4645,3 +4645,6 @@ formatOpenings=Chapter Openings
 formatPlain=Plain
 formatDropCap=Drop Cap
 formatSmallCaps=Small Capitals
+# L124 (Dec 26): a printed book's running heads in the Export window
+exportHeadLeft=Left Pages
+exportHeadRight=Right Pages
