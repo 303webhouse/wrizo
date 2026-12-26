@@ -1109,8 +1109,18 @@ export function BoardEditor({ id }: { id: string }) {
   }));
   // ONE UNDO takes back what a press of a kinds preset brought, unless she has written in it since (store/presetUndo.ts); read BEFORE the Board's cards are changed
   const keepPress = (after: Box[]) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: pressBack(boxesRef.current, after) }; setCanUndo(true); };
+  // THE BLANK CARD a new Board opens with is not hers till she writes in it (useBoardSave): a Preset takes its place, so no empty Card stays among the Preset's, and none pushes them down the Board
+  const dropSpare = () => {
+    const spare = new Set(boxesRef.current.filter((b) => b.kind === 'text' && !b.text?.trim() && freshEmptyIdsRef.current.has(b.id)).map((b) => b.id));
+    if (!spare.size) return;
+    spare.forEach((x) => freshEmptyIdsRef.current.delete(x));
+    boxesRef.current = boxesRef.current.filter((b) => !spare.has(b.id));
+    setBoxes((prev) => prev.filter((b) => !spare.has(b.id)));
+    setSelectedId((cur) => (cur && spare.has(cur) ? null : cur));
+  };
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
     const visual = visualRowOf(deck.id);
+    if (!(visual && answers.sure === 'no')) dropSpare();
     if (visual) { arriveVisual(visual, answers); showDealt(); return; }
     if (deck.id === PEOPLE_PRESET.id || deck.id === PLACES_PRESET.id) {
       // People and Houses, and Places, add kinds of Card and no Card, so nothing on the Board shows it: the line after says what happened (a Board that has them is left as it was)
