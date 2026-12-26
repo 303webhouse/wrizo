@@ -89,9 +89,10 @@ await withHarness(async (app) => {
     await wait("!document.querySelector('.wz-splash')", 15000);
     await sleep(900);
   };
+  // (menus of Dec 25: the right menu opens by its tab at the Page's edge; the old handle is not drawn. A press on the tab that is open would shut it, so it is pressed only when needed)
+  const side = async (tab) => { if (!(await app.evalJs(`document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' && document.getElementById('wz-tutor-tab-${tab}')?.getAttribute('aria-selected') === 'true'`))) await press(`#wz-tutor-tab-${tab}`, 800); };
   const planTab = async () => {
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    await press('#wz-tutor-tab-plan', 400);
+    await side('plan');
     await wait("!!document.querySelector('[data-back-plan]')");
     await sleep(400);
   };
@@ -175,8 +176,7 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- FEED, OUT
   await press('.reorg-top .desk-mode-tab[data-mode-key="workshop"]', 900);
   if (await app.evalJs("!!document.querySelector('[data-workshop-close]')")) await press('[data-workshop-close]', 900);
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-  await press('#wz-tutor-tab-tutor', 800);
+  await side('tutor');
   // (the counts stand under Checks at the menu's foot since the menus of Dec 25)
   if (await app.evalJs("!!document.querySelector('[data-fb-foot=\"checks\"] > button[aria-expanded=\"false\"]')")) await press('[data-fb-foot="checks"] > button', 700);
   const f1 = await app.evalJs("(() => (document.querySelector('[data-ws-count=\"planRows\"]')?.textContent || '').trim())()");
