@@ -1,0 +1,97 @@
+// HOW THE WHOLE DOCUMENT IS SET IN ITS FILE (Nick, Dec 25, 10:12 pm: "the User should always have the ability in the Export window to format the entire merged document however they want"). What she picks in the Export window
+// (ExportFormat.tsx) is laid over every part alike just before the writers read it: her Pages are never touched, nothing is kept, and a key she has not picked leaves the file as it was, to the letter. What she picks wins over a style guide.
+import { getJournalEntry } from '../store/persistence';
+import type { DocPart } from '../store/pageMeasure';
+import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS } from '../store/pageGeometry';
+import { pdfCanSet } from '../store/pdfFaces';
+import { pageSetupOf, type PageSetup } from '../store/proseDoc';
+import type { PubDoc, PubViewPart } from './publishing';
+import { paperGuide } from './publishingText';
+
+export interface DocFormat {
+  face?: string; points?: number;
+  align?: 'left' | 'justify';
+  /** room between paragraphs and no indent, or each first line half an inch in and no room */
+  paras?: 'space' | 'indent';
+  names?: 'left' | 'center' | 'none';
+  /** each Section on a page of its own, or none; absent: as the document is (a book's chapters each begin one) */
+  fresh?: boolean;
+  /** margins, line spacing, page numbers, header and footer, for this file alone (This Project has no Page Settings of its own) */
+  setup?: Partial<PageSetup>;
+}
+/** The ways out that wear what she picks; Markdown and plain text have no look to set. */
+export type Way = 'docx' | 'pdf' | 'html' | 'epub' | 'md' | 'txt';
+export const dresses = (way: Way): boolean => way !== 'md' && way !== 'txt';
+export const isFormatted = (f: DocFormat | null | undefined): f is DocFormat => !!f && Object.keys(f).length > 0;
+/** One pick; `undefined` takes a key off, so what is put back is the file as it was. */
+export function withFormat(f: DocFormat, patch: Partial<DocFormat>): DocFormat {
+  const next: DocFormat = { ...f, ...patch };
+  (Object.keys(next) as (keyof DocFormat)[]).forEach((k) => { if (next[k] === undefined) delete next[k]; });
+  return next;
+}
+
+// what keeps a form of its own: a script's lines, an in-world document's dress; and, for paragraphs and their edges, a verse's lines and the pages set apart (her Title Page, her heading block, her abstract, her lists)
+const isScript = (id: string): boolean => getJournalEntry(id)?.pageType === 'script';
+const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang);
+
+/** The document as she has set it, for every writer: the same parts with her picks laid over each (absent keys: the part as it is). */
+export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc {
+  if (!isFormatted(f)) return doc;
+  const depth = doc.book ?? 0, project = doc.parts.some((p) => p.opens);
+  const parts = doc.parts.map((p): PubViewPart => {
+    const own = !!p.story || isScript(p.id), lines = !own && !verseOrSet(p) && !p.contents && !p.plain && !p.index;
+    const out: PubViewPart = { ...p };
+    if (f.setup) out.page = { ...p.page, ...f.setup };
+    if (!own) { if (f.face) out.face = f.face; if (f.points) out.size = f.points; }
+    // which of these are her picks: a Page's own size, say, goes to Word but not to the PDF (store/proseDoc.ts)
+    const picked = { ...(f.face && !own ? { face: true as const } : {}), ...(f.points && !own ? { size: true as const } : {}), ...(f.setup?.lineSpacing !== undefined ? { lineSpacing: true as const } : {}), ...(f.fresh ? { ownPage: true as const } : {}) };
+    if (Object.keys(picked).length) out.picked = picked;
+    if (lines && f.align) out.justify = f.align === 'justify';
+    if (lines && f.paras) out.firstLine = f.paras === 'indent';
+    if (f.names === 'none') out.bare = true; else if (f.names) out.nameAt = f.names;
+    // in a Project it is each Page that begins on fresh paper or runs on; a book among them keeps its chapters' own
+    if (f.fresh !== undefined && !p.endsPage && (!project || p.opens)) { delete out.ownPage; if (f.fresh && (project || p.level <= depth)) out.ownPage = true; }
+    return out;
+  });
+  return { ...doc, parts };
+}
+
+/** The same picks on the count's parts, so the pages said in the window are the file's. */
+export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | undefined, depth: number): DocPart[] {
+  if (!isFormatted(f)) return [...parts];
+  return parts.map((p): DocPart => {
+    const own = isScript(p.id), out: DocPart = { ...p };
+    if (f.setup) out.setup = pageSetupOf({ ...p.setup, ...f.setup });
+    if (!own) { if (f.face) out.face = f.face; if (f.points) out.points = f.points; }
+    if (!own && !verseOrSet(p) && f.paras) { if (f.paras === 'indent') { out.indent = true; out.tight = true; } else { delete out.indent; out.tight = false; } }
+    if (f.names === 'none') out.bare = true;
+    if (f.fresh !== undefined && !p.endsPage) { delete out.ownPage; if (f.fresh && p.level <= depth) out.ownPage = true; }
+    return out;
+  });
+}
+
+/** Her picks written into the web page's and the e-book's own words, at the sheet's scale (12 points as 9 px, an inch as 54). */
+export const sheetHtml = (html: string): string => html.replace(/font-size:([\d.]+)pt/g, (_m, n: string) => `font-size:${(Number(n) * 0.75).toFixed(2)}px`).replace(/text-indent:\.5in/g, 'text-indent:27px');
+
+/** What the window's own sheet of the Word file wears of it (58-export-window.css). */
+export const sheetAs = (f: DocFormat): Record<string, string> => ({ ...(f.align ? { 'data-set-align': f.align } : {}), ...(f.paras ? { 'data-set-paras': f.paras } : {}), ...(f.names ? { 'data-set-names': f.names } : {}) });
+
+/** ... and what the Page's own settings give it: her margins, her spacing, her size, at the sheet's scale (a Letter page 612 points wide, 12 points as 9 px). */
+export function sheetStyle(p: { page?: Partial<PageSetup>; size?: number }): { padding: string; lineHeight: number; fontSize: string } {
+  const s = pageSetupOf(p.page);
+  return { padding: `${((WORD_MARGIN_TWIPS[s.margins] / 12240) * 100).toFixed(2)}%`, lineHeight: s.lineSpacing, fontSize: `${((p.size ?? WORD_POINTS) * 0.75).toFixed(2)}px` };
+}
+
+const one = <T,>(all: readonly T[]): T | null => (all.length && all.every((x) => x === all[0]) ? all[0]! : null);
+/** What her document wears before she picks anything, for the window's rows: null where her Sections differ. A PDF has a face of its own where neither she nor her guide has one, is set at 12 whatever a Page's size, leaves an
+ *  in-world document's dress on the Page, and cannot hold a face from her own computer: `lacks` is the first of those. A web page is in Georgia; an e-book is as its reader's device has it: null. */
+export function formatNow(doc: PubDoc, ids: readonly string[] | null, way: Way): { face: string | null; points: number | null; lacks?: string; fresh: boolean; indent: boolean; setup: PageSetup } {
+  const pdf = way === 'pdf';
+  const going = doc.parts.filter((p) => !ids || ids.includes(p.id)), prose = going.filter((p) => !p.story && !isScript(p.id)), said = prose.filter((p) => p.words > 0), hers = said.length ? said : prose;
+  const plain = pdf && !paperGuide(going) ? 'Courier Prime' : WORD_FACE, faceOf = (p: PubViewPart): string => (pdf && p.dress ? plain : p.face ?? plain), lacks = pdf ? hers.map(faceOf).find((n) => !pdfCanSet(n)) : undefined;
+  if (way === 'html' || way === 'epub') return { face: way === 'html' ? 'Georgia' : null, points: null, fresh: false, indent: false, setup: pageSetupOf((hers[0] ?? going[0])?.page) };
+  return {
+    face: one(hers.map((p) => (pdf && !pdfCanSet(faceOf(p)) ? WORD_FACE : faceOf(p)))), points: pdf ? WORD_POINTS : one(hers.map((p) => p.size ?? WORD_POINTS)), ...(lacks ? { lacks } : {}),
+    fresh: going.some((p) => p.ownPage && !p.endsPage && (!going.some((x) => x.opens) || p.opens)), indent: going.some((p) => !!p.guide), setup: pageSetupOf((hers[0] ?? going[0])?.page),
+  };
+}

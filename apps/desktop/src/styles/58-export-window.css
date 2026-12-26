@@ -85,16 +85,26 @@
 .wz-export-n{ margin-left:6px; color:var(--text-mid); }
 .wz-export-ownline{ margin-top:6px; padding-top:6px; border-top:1px solid var(--ink-border); color:var(--text-mid); }
 .wz-export-note{ margin:4px 0 0; color:var(--text-mid); line-height:1.6; }
-.wz-export-q{ font-size:var(--sz-menu-row-words); }
 /* the switches and Page Settings' rows start at the edge the rows above start at (the panel's own inset is the menu's, not the window's) */
 .wz-export-setup .wz-page-setup{ padding:0; }
+/* THE WHOLE DOCUMENT (reorg/ExportFormat.tsx): the face on its button in its own letters, the list of faces under it, the size between its two steps; the window's sheet wears what she picks */
+.wz-export-face{ min-width:200px; justify-content:space-between; }
+.wz-export-face span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wz-export-face i{ font-style:normal; }
+.wz-export-faces{ display:flex; flex-direction:column; max-height:min(300px, 34vh); overflow-y:auto; margin:2px 0 8px; border:1px solid var(--ink-border); }
+.wz-export-faces button{ flex:none; min-height:var(--sz-menu-row-h); padding:0 14px; background:none; border:0; color:var(--text-hi); font-size:var(--sz-menu-row-words); text-align:left; cursor:pointer; }
+.wz-export-faces button:hover{ background:color-mix(in srgb, var(--text-hi) 7%, transparent); }
+.wz-export-faces button[aria-selected='true']{ box-shadow:inset 3px 0 0 var(--brass); }
+.wz-export .wz-export-size{ width:56px; height:var(--sz-btn-h); box-sizing:border-box; padding:0 4px; text-align:center; background:none; border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:var(--sz-menu-row-words); }
+.wz-export-icon:disabled{ opacity:var(--off-word); cursor:default; }
+.wz-export-format-foot{ margin-top:4px; }
+.wz-export-word[data-set-align='justify'] p{ text-align:justify; }
+.wz-export-word[data-set-paras='indent'] p{ margin-bottom:0; text-indent:3em; }
+.wz-export .wz-export-word[data-set-names='center'] :is(h1, h2, h3, h4){ text-align:center; }   /* the document's own title goes with them */
 .wz-export-setup :is([data-switch='exportWithStoryboard'], [data-switch='exportSubmission']) .wz-page-setup-label{ display:inline-flex; align-items:center; gap:8px; }
-/* the "?" card and a Section's own settings stand in the column's place */
+/* a Section's own settings stand in the column's place */
 .wz-export-backline{ padding:0; background:none; border:0; color:var(--text-mid); font:inherit; cursor:pointer; }
-.wz-export-about-head{ display:flex; align-items:flex-end; gap:40px; margin:28px 0 24px; }
 .wz-export-lab{ display:block; font-size:var(--sz-menu-label); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
-.wz-export-about-head b{ font-size:calc(var(--sz-menu-row-words) + 7px); }
-.wz-export-about p{ margin:0 0 1.4em; line-height:1.6; }
 .wz-export-section-name{ display:block; margin:20px 0 4px; font-size:calc(var(--sz-menu-row-words) + 3px); }
 .wz-export-section-panel h3{ margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--ink-border); }
 /* the file's own page, what there is to check, its name and the one button */
@@ -117,7 +127,7 @@
 .wz-export .wz-export-word h1{ font-size:1.7em; }
 .wz-export-plain{ margin:0; font-family:'Courier Prime', ui-monospace, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
 /* the e-book shows itself on a reader held in the hand: narrower than paper, its corners round, its parts set as the file's own style sheet sets them (store/epubFile.ts) */
-.wz-export-sheet.wz-export-book{ aspect-ratio:10 / 16; border-radius:18px; padding:9% 9% 7%; }
+.wz-export-sheet.wz-export-book{ aspect-ratio:10 / 16; border-radius:18px; padding:9% 9% 7%; font-family:Georgia, 'Times New Roman', serif; }   /* (a reader's device has a face of its own, never the app's) */
 .wz-export-book figure{ margin:0 0 .9em; }
 .wz-export-book img{ display:block; max-width:100%; height:auto; margin:0 auto; }
 .wz-export-book .cast{ clear:both; margin:0 0 .9em; }
@@ -300,7 +310,7 @@
 :root[data-flux3][data-theme='flux'] .wz-export{ border-color:color-mix(in srgb, var(--flux-glow) 55%, var(--chrome-surface)); text-transform:uppercase; letter-spacing:.03em; }
 :root[data-flux3][data-theme='flux'] .wz-export button{ text-transform:uppercase; letter-spacing:inherit; }
 /* what she types, what the file says, and the sentences that explain stay as written */
-:root[data-flux3][data-theme='flux'] .wz-export :is(input, textarea, .wz-export-preview, .wz-export-preview *, .wz-export-note, .wz-export-about, .wz-export-about *, .wz-export-makes, .wz-export-makes *, .wz-export-said, .wz-export-code, .wz-export-file i, .wz-export-sheets span){ text-transform:none; }
+:root[data-flux3][data-theme='flux'] .wz-export :is(input, textarea, .wz-export-preview, .wz-export-preview *, .wz-export-note, .wz-export-makes, .wz-export-makes *, .wz-export-said, .wz-export-code, .wz-export-file i, .wz-export-sheets span){ text-transform:none; }
 /* and the file's own page is set as the file sets it: Flux's wider letters ran its lines past their column */
 :root[data-flux3][data-theme='flux'] .wz-export-preview{ letter-spacing:normal; }
 :root[data-flux3][data-theme='flux'] .wz-export-fold-note{ text-transform:uppercase; letter-spacing:.06em; }

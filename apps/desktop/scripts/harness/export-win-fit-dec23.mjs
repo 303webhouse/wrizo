@@ -56,7 +56,7 @@ function readShape() {
     if (cards && m.left < box(cards).right - 0.5) out.push('It Makes covers the cards');
   }
   function J4(a) { return JSON.stringify(a.map(Math.round)); }
-  return { out, makes: !!makes, about: !!w.querySelector('[data-export-about]'), section: !!w.querySelector('[data-export-section-panel]'), lines: w.querySelectorAll('[data-bx-line]').length, stopped: !!w.querySelector('[data-export-tickall]') };
+  return { out, makes: !!makes, fonts: !!w.querySelector('[data-format-faces]'), section: !!w.querySelector('[data-export-section-panel]'), lines: w.querySelectorAll('[data-bx-line]').length, stopped: !!w.querySelector('[data-export-tickall]') };
 }
 
 await withHarness(async (app) => {
@@ -117,9 +117,13 @@ await withHarness(async (app) => {
     await hover('[data-export-way="pdf"] .wz-export-pick');
     await read('makes', (s) => s.makes);
     await press('[data-export-way="pdf"] .wz-export-pick', 1800);
-    await press('[data-export-ask]', 700);
-    await read('about', (s) => s.about);
-    await press('[data-export-panel-back]', 500);
+//> await press('[data-export-ask]', 700);
+//> await read('about', (s) => s.about);
+//> await press('[data-export-panel-back]', 500);
+    // SUPERSEDED (Fable, Dec 25): the PDF's card is gone; its fonts, opened, are the state to hold
+    await press('[data-format-face]', 700);
+    await read('fonts', (s) => s.fonts);
+    await press('[data-format-face]', 400);
     await press('[data-export-way="docx"] .wz-export-pick', 700);
     await press(`[data-export-section="${ids[1]}"]`, 700);
     await read('section', (s) => s.section);

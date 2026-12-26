@@ -84,6 +84,8 @@ export interface PubViewPart extends PubPart {
   ownPage?: true;
   /** and what follows it begins another (with ownPage: her Title Page and her list of sources, each on pages of its own) */
   endsPage?: true;
+  /** This Project: the part a Page of hers begins with (reorg/publishProject.ts) */
+  opens?: true;
   verse?: readonly (number | null)[];
   /** Word and PDF (Nick, Dec 19: the export honours Page Setup): the five keys her Page Setup stored for this Section, those she has (store/proseDoc.ts reads a missing one as the app's default) */
   page?: Partial<PageSetup>;
@@ -105,6 +107,8 @@ export interface PubDoc {
   parts: PubViewPart[];
   /** her Comments' words, by the number each one's ends carry in the parts (only in a Doc read for the Word file with her Comments) */
   comments?: string[];
+  /** a book: how deep a Section may stand and still begin a page (store/builtSources.ts bookDepth) */
+  book?: number;
 }
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -278,7 +282,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     p.view = `<span class="wz-toc">${toc.map((r) => `<span class="wz-toc-row" data-toc="${esc(r.id)}" style="--toc-level:${r.level}">${esc(r.name)}</span>`).join('\n')}</span>`;
   }
   const title = made && set && !unnamedDoc(set.title) ? set.title : null;
-  return { docId: made && set ? set.id : null, title, name: (made && set ? docCalled(set) : parts[0]?.heading) ?? '', parts, ...(said ? { comments: said } : {}) };
+  return { docId: made && set ? set.id : null, title, name: (made && set ? docCalled(set) : parts[0]?.heading) ?? '', parts, ...(book !== null ? { book } : {}), ...(said ? { comments: said } : {}) };
 }
 
 // Her words written under a note (the editor let her, before INK's mend): the file reads the note lines her words cite as notes, at the end, and prints those words above them (Fable, Dec 25, 8:03 pm)

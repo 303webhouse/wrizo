@@ -27,7 +27,7 @@ try {
         await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-2', '1'); localStorage.setItem('wrizo-theme', '${theme}'); true`);
         await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
         await ev(`(() => { const W = window, now = '2026-04-02T00:00:00.000Z'; W.wrizoCreateJournalPage({ id: 'cw', text: '${TEXT}', createdAt: now, source: 'page', origin: 'loose', pageType: 'manuscript' }); localStorage.setItem('wrizo-mode-page-cw', 'drafting');
-          W.wrizoCreateJournalPage({ id: 'cw-script', text: 'INT. HARBOR - NIGHT', createdAt: now, source: 'page', origin: 'loose', pageType: 'script' }); W.wrizoPatchEntry('cw-script', { script: { v: 1, scenes: [{ id: 'cw-0', heading: { id: 'cw-0', t: 'scene', text: 'INT. HARBOR - NIGHT' }, body: [{ id: 'cw-1', t: 'action', text: 'Maren counts the ropes and the lamp burns low.' }] }] } }); W.wrizoFlushNow(); return true; })()`);
+          W.wrizoCreateJournalPage({ id: 'cw-script', text: 'INT. HARBOR - NIGHT', createdAt: now, source: 'page', origin: 'loose', pageType: 'script' }); W.wrizoPatchEntry('cw-script', { script: { v: 1, scenes: [{ id: 'cw-0', heading: { id: 'cw-0', t: 'scene', text: 'INT. HARBOR - NIGHT' }, body: [{ id: 'cw-1', t: 'action', text: 'Maren counts the ropes and the lamp burns low.' }, { id: 'cw-2', t: 'action', text: 'She waits.' }] }] } }); W.wrizoFlushNow(); return true; })()`);
         await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams again', timeout: 20000 });
         const open = async (id) => { await ev(`location.hash = '#/page/${id}'; true`); await soft("!!document.querySelector('.forward-only-editor, .script-sheet') && !document.querySelector('.wz-splash')", 20000); await sleep(1600); };
         // chosen as a person's hand would leave it: a range over the words from one row to another
@@ -42,7 +42,7 @@ try {
         const top = await ev("Math.round(document.querySelector('.mode-scroll').scrollTop)");
         ok(`[${name}] C4 Ctrl + Home shows her Page from its very top`, top === 0, { top });
         await open('cw-script'); const at = await ev("(() => { const e = [...document.querySelectorAll('.wz-pagecount')].find((x) => x.getClientRects().length); return e ? { n: e.dataset.pageN, m: e.dataset.pageM, under: Math.round(e.getBoundingClientRect().top - document.querySelector('.desk-frame-scroll-cap').getBoundingClientRect().bottom) } : null; })()");
-        // by hand: only her open line can be written in, so a range set by script is cut to one line
+        // by hand, over two lines that are not her open one (the last): a choice that touches the open line stops at its edge today
         const two = await ev("[...document.querySelectorAll('.script-sheet .script-el')].slice(0, 2).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom].map(Math.round); })");
         const mouse = (type, x, y, held) => app.cdp('Input.dispatchMouseEvent', { type, x, y, button: held || type !== 'mouseMoved' ? 'left' : 'none', buttons: held ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : 1 });
         const [x0, y0, x1, y1] = [two[0][0] + 2, two[0][2] + 8, two[1][1] - 6, two[1][3] - 6];

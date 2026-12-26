@@ -56,7 +56,7 @@ export interface PubPart {
   /** those rows, once chosen: Word and the PDF set each with its page */
   toc?: readonly { id: string; name: string; level: number; bare?: boolean }[];
   /** THE WHOLE DOCUMENT AS SHE FORMATS IT IN THE EXPORT WINDOW (Nick, Dec 25, 10:12 pm; reorg/docFormat.ts dresses every part alike). Absent: as before, to the letter */
-  justify?: true;
+  justify?: boolean;   // (false: she picked the left edge, which only an e-book has to say, for a reader's device may justify by itself)
   /** true: each of her paragraphs begins half an inch in, with no room between them; false: none does, with room between, even under a guide */
   firstLine?: boolean;
   nameAt?: 'left' | 'center';
@@ -186,7 +186,7 @@ export const coveredTitle = (chosen: readonly PubPart[]): boolean => !!chosen.fi
 
 // HER PICKS WHERE WORDS GO AS MARKUP: the Web Page and the e-book (Fable, Dec 25, 10:16 pm; reorg/docFormat.ts). Only what she picked in the window: a Page's own face and size never go there.
 type Picking = PubPart & { face?: string; size?: number; page?: { lineSpacing?: number }; ownPage?: true; poem?: true; plain?: boolean };
-export interface WebPicks { face?: string; size?: number; lineSpacing?: number; justify?: true; firstLine?: boolean; nameAt?: 'left' | 'center'; ownPage?: true }
+export interface WebPicks { face?: string; size?: number; lineSpacing?: number; justify?: boolean; firstLine?: boolean; nameAt?: 'left' | 'center'; ownPage?: true }
 export function webPicks(chosen: readonly PubPart[]): WebPicks | null {
   const out: WebPicks = {};
   for (const p of chosen as readonly Picking[]) {
@@ -194,7 +194,7 @@ export function webPicks(chosen: readonly PubPart[]): WebPicks | null {
     if (p.picked?.size && p.size) out.size ??= p.size;
     if (p.picked?.lineSpacing && p.page?.lineSpacing) out.lineSpacing ??= p.page.lineSpacing;
     if (p.picked?.ownPage) out.ownPage = true;
-    if (p.justify) out.justify = true;
+    if (p.justify !== undefined) out.justify = out.justify || p.justify;
     if (p.firstLine !== undefined) out.firstLine ??= p.firstLine;
     if (p.nameAt) out.nameAt ??= p.nameAt;
   }
@@ -212,7 +212,7 @@ export function webStack(face: string): string {
 }
 /** Her face, size and line spacing as one style, set round all of it. A word processor's single line is about 1.15 of its size. */
 export const webLook = (w: WebPicks, size: (points: number) => string): string =>
-  [w.face ? `font-family:${webStack(w.face)}` : '', w.size ? `font-size:${size(w.size)}` : '', w.lineSpacing ? `line-height:${Math.round(w.lineSpacing * 115) / 100}` : ''].filter(Boolean).join(';');
+  [w.face ? `font-family:${webStack(w.face)}` : '', w.size ? `font-size:${size(w.size)}` : '', w.lineSpacing ? `line-height:${Math.round(w.lineSpacing * 115) / 100}` : '', w.justify === false ? 'text-align:left' : ''].filter(Boolean).join(';');
 /** A Section's paragraphs as she picked them: justified, first lines in or room between. Each of her lines is then a paragraph of its own, as in Word and the PDF; a quote and a list are never indented, and a line she
  *  set centred or right is left as it is. A heading block, a Title Page, a poem, a screenplay and a list of sources keep their own shape (the list is justified). */
 export function webParas(p: PubPart, html: string, w: WebPicks): string {
@@ -248,7 +248,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   const head = (name: string, level: number): string => (format === 'md' ? `${'#'.repeat(level)} ${name}` : format === 'html' ? `<h${level}>${esc(name)}</h${level}>` : name);
   const picks = format === 'html' ? webPicks(chosen) : null;
   let begun = false;
-  if (title !== null && !coveredTitle(chosen)) blocks.push(head(title, 1));
+  if (title !== null && !coveredTitle(chosen)) blocks.push(picks?.nameAt === 'center' ? head(title, 1).replace('>', () => ' style="text-align:center">') : head(title, 1));   // (over centred names the title is centred too)
   if (plan && plan.rows.length > 0) blocks.push(head(plan.label, base), planBlock(plan, format));
   const counters = { fn: 0, en: 0 };
   const first = new Set<string>();
