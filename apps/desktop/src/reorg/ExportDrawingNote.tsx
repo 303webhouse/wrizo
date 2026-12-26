@@ -6,7 +6,7 @@ import { getJournalEntry } from '../store/persistence';
 
 export function ExportDrawingNote({ ids }: { ids: readonly string[] }) {
   const { t } = useDeskLexicon();
-  const key = ids.join(' ');
-  const drawn = useMemo(() => key.split(' ').some((id) => !!getJournalEntry(id)?.strokes?.some((s) => !s.eraser)), [key]);
+  const key = ids.join('|');
+  const drawn = useMemo(() => key.split('|').some((id) => !!getJournalEntry(id)?.strokes?.some((s) => !s.eraser)), [key]);
   return drawn ? <p className="wz-export-note" data-export-drawn="">{t('exportDrawingStays')}</p> : null;
 }
