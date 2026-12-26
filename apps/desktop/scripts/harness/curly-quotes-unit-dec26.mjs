@@ -3,6 +3,7 @@
 //   CQ2  apostrophes: don't, '90s, 'em, 'tis, 'til, rock 'n' roll
 //   CQ3  code, an address and a tag keep what she typed
 //   CQ4  nothing changes but the marks: the same length, and no other character
+//   CQ6  a name is one name, curled or not (Cards, Also Called, the index)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -41,6 +42,15 @@ ok('CQ3: code, an address and a tag', [
   const apart = !/curl/i.test(src2('components/ScriptEditor.tsx'));
   const pass = same.length === 0 && real.length === 1 && real[0].text === 'no' && apart;
   checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  CQ5: Track Changes sees no change where only a mark curled, and a script is left alone${pass ? '' : `  -- ${JSON.stringify({ same, real, apart })}`}`);
+}
+// CQ6: the name key, and the index's finder (the real store/cardNames.ts and store/bookIndex.ts)
+{
+  const load = (rel, stubs) => { const code = ts.transpileModule(fs.readFileSync(new URL(`../../src/${rel}`, import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText; const mm = { exports: {} }; new Function('require', 'module', 'exports', code)((p) => stubs[p] ?? {}, mm, mm.exports); return mm.exports; };
+  const N = load('store/cardNames.ts', {}), I = load('store/bookIndex.ts', { './curly': m.exports });
+  const keys = [N.nameKey('O’Brien') === N.nameKey("O'Brien"), N.nameKey('Jo “the Gull” Ames') === N.nameKey('Jo "the Gull" Ames'), N.nameKey('The Harbormaster’s Daughter') === N.nameKey("harbormaster's daughter")];
+  const found = I.mentionsOf(["O'Brien"], [{ id: 's', text: 'Then O’Brien came.' }], true).length, known = I.fingerprint(['didn’t', 'go']) === I.fingerprint(["didn't", 'go']);
+  const pass = keys.every(Boolean) && found === 1 && known;
+  checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  CQ6: a name is one name, curled or not${pass ? '' : `  -- ${JSON.stringify({ keys, found, known })}`}`);
 }
 const fails = checks.filter((c) => !c).length;
 console.log(fails ? `\nCURLY-QUOTES-UNIT VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nCURLY-QUOTES-UNIT VERIFY: PASS (${checks.length} checks)`);
