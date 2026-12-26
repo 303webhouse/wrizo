@@ -63,7 +63,7 @@ export function specialOf(part: PlacePart): SpecialKind | null {
   if (part.template === 'title') return 'title';
   if (part.template === 'bibliography') return 'sources';
   const n = part.name.trim().toLowerCase();
-  if (n === 'title page') return 'title';
+  if (n === 'title page' || n === 'heading block') return 'title';   // MLA's first page is its heading block (Fable, Dec 26)
   if (n === 'abstract') return 'abstract';
   if (n === 'copyright') return 'copyright';
   if (n === 'dedication') return 'dedication';
