@@ -60,11 +60,15 @@ await withHarness(async (app) => {
     backAfter >= 170 && f1.writing !== 'true' && f1.onPage && /wwwwwwb$/.test((f1b.text || '').trim()), J({ backAfter, f1, after: f1b && f1b.text && f1b.text.slice(-12) }));
 
   // M1: the focus moved to the DRAFT tab during the pause - F1's read must go red
-  await app.evalJs("(() => { const b = [...document.querySelectorAll('.desk-mode-tab')].find((x) => (x.textContent || '').trim().toLowerCase() === 'draft'); if (b) b.focus(); return !!b; })()"); await sleep(200);
+  // SUCCESSOR (Fable, Dec 25: her letters never go nowhere, so from a mode's tab the next letter goes home to her Page; in a field a letter means something).
+  //> await app.evalJs("(() => { const b = [...document.querySelectorAll('.desk-mode-tab')].find((x) => (x.textContent || '').trim().toLowerCase() === 'draft'); if (b) b.focus(); return !!b; })()"); await sleep(200);
+  await app.evalJs("(() => { const i = document.createElement('input'); i.id = 'm1-field'; document.body.appendChild(i); i.focus(); return true; })()"); await sleep(200);
   const m1 = await app.evalJs(FOCUS);
   await app.typeKeys('x'); await sleep(400);
   const m1b = await app.evalJs(FOCUS);
-  ok(`M1 (mutant): the focus moved to the DRAFT tab (LANDED: ${m1.active}) - F1's read goes RED (the next key does not land on the page)`, !m1.onPage && !/bx$/.test((m1b.text || '').trim()), J({ m1, after: m1b && m1b.text && m1b.text.slice(-12) }));
+  //> ok(`M1 (mutant): the focus moved to the DRAFT tab (LANDED: ${m1.active}) - F1's read goes RED (the next key does not land on the page)`, !m1.onPage && !/bx$/.test((m1b.text || '').trim()), J({ m1, after: m1b && m1b.text && m1b.text.slice(-12) }));
+  ok(`M1 (mutant): the keyboard moved to a field during the pause (LANDED: ${m1.active}) - F1's read goes RED (the next key does not land on the page)`, !m1.onPage && !/bx$/.test((m1b.text || '').trim()), J({ m1, after: m1b && m1b.text && m1b.text.slice(-12) }));
+  await app.evalJs("document.getElementById('m1-field')?.remove(); true");
 
   // INFORMATION: Escape - where the focus goes and where the next key lands
   await open();

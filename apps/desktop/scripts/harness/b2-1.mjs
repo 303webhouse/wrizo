@@ -593,13 +593,21 @@ await withHarness(async (app) => {
     await app.waitFor(waitExpr, { label: `sweep: ${route}` });
     await sleep(200);
     const bodyText = await app.evalJs('document.body.innerText');
+    // SUCCESSOR (Fable, Dec 25: "Project" has been the word since Nov 30): the word gone now is "Binder".
+    //> const hasBareProject = /\bProject\b/.test(bodyText);
     const hasBareProject = /\bProject\b/.test(bodyText);
-    sweepResults.push({ route, hasBareProject });
+    const hasBinder = /\bBinders?\b/.test(bodyText);
+    //> sweepResults.push({ route, hasBareProject });
+    sweepResults.push({ route, hasBareProject, hasBinder });
   }
-  ok('S6h (Definition of Done) [c13-12a successor]: no bare "Project" word (case-sensitive, word-boundary) renders anywhere across every swept surface that remains (New project, Drawers, Import)',
-    sweepResults.length === 3 && sweepResults.every(r => !r.hasBareProject), JSON.stringify(sweepResults));
-  ok('S6h [c13-12a successor mutant]: the sweep\'s reader is red on a bare "Project" and green on "project" and "Projects"',
-    /\bProject\b/.test('Back to Project') && !/\bProject\b/.test('a project') && !/\bProject\b/.test('Projects'), '');
+  //> ok('S6h (Definition of Done) [c13-12a successor]: no bare "Project" word (case-sensitive, word-boundary) renders anywhere across every swept surface that remains (New project, Drawers, Import)',
+  ok('S6h [c13-12a successor, generation 2]: no "Binder" word renders anywhere across every swept surface that remains (New project, Drawers, Import)',
+    //> sweepResults.length === 3 && sweepResults.every(r => !r.hasBareProject), JSON.stringify(sweepResults));
+    sweepResults.length === 3 && sweepResults.every(r => !r.hasBinder), JSON.stringify(sweepResults));
+  //> ok('S6h [c13-12a successor mutant]: the sweep\'s reader is red on a bare "Project" and green on "project" and "Projects"',
+  ok('S6h [generation 2 mutant]: the sweep\'s reader is red on "Binder" and green on "Project" and "binding"',
+    //> /\bProject\b/.test('Back to Project') && !/\bProject\b/.test('a project') && !/\bProject\b/.test('Projects'), '');
+    /\bBinders?\b/.test('Save to Binder') && !/\bBinders?\b/.test('Back to Project') && !/\bBinders?\b/.test('binding'), '');
 
   // ==========================================================================
   // S6i — the route-path boundary, held deliberately: /project/* routes are

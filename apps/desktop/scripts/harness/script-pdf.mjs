@@ -219,7 +219,9 @@ await withHarness(async (app) => {
 
   // ---- this page
   const page = await download('.publish-pdf-page');
-  ok('P1: "PDF, this page" saves one .pdf named as the page\'s other downloads, US Letter, in embedded Courier Prime', page.files === 1 && /^Late Ferry \(act1\)\.pdf$/.test(page.name || '') && page.pdf.header && page.pdf.letter && page.pdf.embedded, { pressed: page.pressed, name: page.name, files: page.files, letter: page.pdf.letter, embedded: page.pdf.embedded });
+  // SUCCESSOR (the code left a file's name: EXPORT, by Fable's word).
+  //> ok('P1: "PDF, this page" saves one .pdf named as the page\'s other downloads, US Letter, in embedded Courier Prime', page.files === 1 && /^Late Ferry \(act1\)\.pdf$/.test(page.name || '') && page.pdf.header && page.pdf.letter && page.pdf.embedded, { pressed: page.pressed, name: page.name, files: page.files, letter: page.pdf.letter, embedded: page.pdf.embedded });
+  ok('P1: "PDF, this page" saves one .pdf named as the page\'s other downloads, US Letter, in embedded Courier Prime', page.files === 1 && page.name === 'Late Ferry.pdf' && page.pdf.header && page.pdf.letter && page.pdf.embedded, { pressed: page.pressed, name: page.name, files: page.files, letter: page.pdf.letter, embedded: page.pdf.embedded });
   ok('P2: one PDF page per sheet, and every line sits where the screen draws it', page.pdf.pages.length === one.length && same(page.pdf.pages, one), { sheets: one.length, pdf: page.pdf.pages.length, diff: firstDiff(one, page.pdf.pages) });
 
   // ---- the whole script
