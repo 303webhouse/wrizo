@@ -1180,5 +1180,14 @@ html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; 
   .wz-export-cols{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); overflow-y:auto; padding:14px 20px; }
   .wz-export-cols > section:first-child{ padding:0 16px 0 0; }
   .wz-export-cols > section + section{ padding:0 0 0 16px; }
-  .wz-export-cols > section:last-child{ grid-column:1 / -1; padding:18px 0 0; border-left:0; min-height:420px; }
+  .wz-export-cols > section:last-child{ grid-column:1 / -1; padding:18px 0 0; border-left:0; }
+  .wz-export-cols{ grid-auto-rows:max-content; align-content:start; }
+  .wz-export-cols > section{ overflow:visible !important; height:auto !important; }
+  .wz-export-cols > section:last-child > *{ max-height:520px; }
+  /* the open side's three icons stay outside the Page, beside the menu that lies over it */
+  :root:not(#_):not(#_)[data-upright] .wz-pgedge--left[data-open='true']{ position:fixed !important; left:calc(var(--wz-over-l) - var(--wz-edge-w, 44px)) !important; right:auto !important; top:126px !important; z-index:31 !important; }
+  :root:not(#_):not(#_)[data-upright] .wz-pgedge--right[data-open='true']{ position:fixed !important; right:calc(var(--wz-over-r) - var(--wz-edge-w, 44px)) !important; left:auto !important; top:126px !important; z-index:31 !important; }
+  :root:not(#_):not(#_)[data-upright] .wz-tutor-panel[data-open='true']{ min-width:320px !important; max-width:320px !important; }
+  /* a Board's two strips stand beside it, not over its Cards */
+  :root[data-upright] .desk-frame-stage--board .board-area{ padding-left:56px; padding-right:56px; box-sizing:border-box; }
 }

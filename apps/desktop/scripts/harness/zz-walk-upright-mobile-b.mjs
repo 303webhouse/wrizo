@@ -208,9 +208,12 @@ const shut = async () => {
   if (await ev(`!!document.querySelector('[data-export-close]')`)) await press({ sel: '[data-export-close]' }, 900);
   if (await ev(`[...document.querySelectorAll('.wz-cascade-panel:not([data-visible="false"])')].some((e) => e.getBoundingClientRect().width > 40)`)) await press({ text: 'Close' }, 900);
 };
+// with a finger: the handle shows the three icons, and a press on one opens its menu
 const tab = async (side, name) => {
-  if (!(await openSide(side))) { log(`   the ${side} menu did not open`); return; }
-  await press({ sel: `.wz-pgedge--${side} .wz-drawer-tab[id$="${name}"]` }, 1600) || await press({ text: name }, 1600);
+  await shut();
+  await press({ sel: handle[side] }, 900);
+  await press({ sel: `.wz-pgedge--${side} .wz-drawer-tab[id$="${name}"]` }, 1800);
+  if (!(await isOpen(side))) log(`   the ${side} menu did not open at ${name}`);
 };
 // the Page, the rail and an open menu, as boxes: what lies over what, and how wide her Page is
 const boxes = () => ev(`(() => { const R = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 1 ? [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] : null; }; return { win: [innerWidth, innerHeight], framed: !!document.querySelector('.desk-frame'), page: R('.mode-page'), words: R('.forward-only-editor'), rail: R('.desk-frame-strip'), front: R('.wz-sliver-panel'), back: R('.wz-tutor-panel[data-open="true"]'), pages: R('.wz-cascade-panel'), board: R('.board-canvas'), sideways: document.documentElement.scrollWidth - innerWidth }; })()`);
