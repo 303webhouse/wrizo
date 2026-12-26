@@ -4,7 +4,7 @@
 //   PR2  a poem alone under its preset's working name "Poem": none of the three rows stands; the paper row does
 //   PR3  a poem of her own name: no Align, no Paragraphs; Section Names stands, Left lit
 //   PR4  the same in the e-book: no Align, no Paragraphs
-//   PR5  a poem and a prose Section in one document: This Page (the poem) no Align, no Paragraphs; This Project both
+//   PR5  a poem and a prose Section in one document: both rows stand; the prose Section unchecked, only verse goes out and they leave
 // Run: node scripts/harness/export-poem-rows-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,7 +31,7 @@ try {
     await app.goto('/'); await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
     // [the Page, its Binder, its Section's name, its type, its words, its place]
-    const PAGES = [['pm1', 'Night Book', 'Poem', 'poem', POEM, 0], ['pm2', 'Night Songs', 'Night Song', 'poem', POEM, 0], ['pr1', 'Day Book', 'Chapter 1', null, PROSE, 0], ['pm3', 'Harbour', 'Night Song', 'poem', POEM, 0], ['pr2', 'Harbour', 'Notes', null, PROSE, 1]];
+    const PAGES = [['pm1', 'Night Book', 'Poem', 'poem', POEM, 0], ['pm2', 'Night Songs', 'Night Song', 'poem', POEM, 0], ['pr1', 'Day Book', 'Harbor Morning', null, PROSE, 0], ['pm3', 'Harbour', 'Night Song', 'poem', POEM, 0], ['pr2', 'Harbour', 'The Tide', null, PROSE, 1]];
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('Verses'), binders = {};
       ${J(PAGES)}.forEach(([id, title, name, type, text, at], i) => { const b = binders[title] ?? (binders[title] = W.wrizoCreateBinder(title, 'essay', d.id, 'academic'));
         W.wrizoCreateJournalPage({ id, text, createdAt: '2026-12-26T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: b.id, orderIndex: at, pageType: 'manuscript' });
@@ -73,13 +73,11 @@ try {
     await close();
 
     await visit('pm3'); await open(); await sleep(1200);
-    const page = await rows();
-    await press(`${W} [data-export-scope-pick="project"]`, 1500);
-    await until(`!!document.querySelector('${W} [data-export-way="pdf"]')`, 'its ways', 15000);
-    await press(`${W} [data-export-way="pdf"] .wz-export-pick`, 1500); await sleep(800);
-    const project = await rows();
-    await frame('poem-and-prose-project-2560');
-    ok('PR5 a poem and a prose Section: This Page (the poem) no Align, no Paragraphs; This Project both', !page.align && !page.paras && project.align && project.paras, { page, project });
+    const both = await rows();
+    await press(`${W} [data-export-part="pr2"] input`, 1500);
+    const verse = await rows();
+    await frame('poem-and-prose-verse-only-2560');
+    ok('PR5 a poem and a prose Section: both rows stand; the prose unchecked, they leave', both.align && both.paras && !verse.align && !verse.paras && verse.paper, { both, verse });
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
 console.log(`EXPORT-POEM-ROWS-LIVE-DEC26 VERIFY: ${fails || count !== 5 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
