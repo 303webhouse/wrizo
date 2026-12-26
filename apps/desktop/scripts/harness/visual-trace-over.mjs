@@ -132,6 +132,8 @@ try {
       await sleep(600);
       return true;
     };
+    // SUCCESSOR (VISUAL-B, Dec 26; the walk, Dec 25: Trace Over puts the pen in her hand, so it is put down again before she takes hold of anything).
+    const penDown = async () => { if (await js("document.querySelector('.wz-board-ink-sheet')?.getAttribute('data-ink') === 'true' && !!document.querySelector('[data-board-edge=draw]')")) await press('[data-board-edge=draw]', 900); };
     // the card's own menu, by its three dots; answers the labels it offers
     const menu = async (id) => {
       await press(`${sel(id)} .board-text`, 500);
@@ -156,6 +158,7 @@ try {
     const before = JSON.stringify((await saved('trace')).boxes);
     const was = await strength('trace-p');
     await choose('trace-p', 'Trace Over');
+    await penDown();
     const dim = await strength('trace-p');
     ok('M2 the picture is drawn dimmed, her caption is not, and her saved Cards are as they were', was.picture === 1 && faint(dim.picture) && dim.caption === 1 && JSON.stringify((await saved('trace')).boxes) === before, { was, dim });
 
@@ -203,6 +206,7 @@ try {
     ok('M5 the menu reads Stop Tracing: pressed, the picture is whole again and moves', offers.includes('Stop Tracing') && !offers.includes('Trace Over') && whole.picture === 1 && moved !== stood, { offers, whole, stood, moved });
 
     await choose('trace-p', 'Trace Over');
+    await penDown();
     const on = await strength('trace-p');
     await openBoard('trace');   // she leaves for the Desk and comes back
     const back = await strength('trace-p');
@@ -211,6 +215,7 @@ try {
 
     await openBoard('group');
     await choose('group-p', 'Trace Over');
+    await penDown();
     const g0 = (await saved('group')).boxes.map(place).join(';');
     const pulled = await drag(`${sel('group-k')} .board-text`, -40, 150, sel('group-k'));
     await drag(`${sel('group-p')} img.board-photo`, 40, 120, sel('group-p'));

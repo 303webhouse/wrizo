@@ -202,8 +202,8 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(800);
   // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
   //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-  for (let i = 0; i < 5; i += 1) { await app.mouseMove(1300 - i * 8, 300 + i * 3); await new Promise((r) => setTimeout(r, 80)); }   // the menus rest faded: wake them before the press
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+  // (the handle is not drawn while the menu already stands open: it is pressed only when the Notes tab is not there to press)
+  if (!(await app.evalJs("(() => { const t = document.querySelector('#wz-tutor-tab-links'); return !!t && t.getBoundingClientRect().width > 0; })()"))) await press('.wz-tutor-grip', 700);
   await press('#wz-tutor-tab-links', 600);
   await press('[data-sources] [data-assets-add]', 500);
   await press('[data-assets-add-menu] [data-add-kind="new-board"]', 700);

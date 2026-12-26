@@ -72,8 +72,12 @@ await withHarness(async (app) => {
   const rest = await ev(READ(VIEW));
   await shot('view-strip-dark');
   //> ok('VIEWS [Flux] Live, Sequence, Spine, Trace and Stack are icons with no word drawn, reachable and named', iconed(rest, NAMES), rest);
-  ok('VIEWS [Flux] Live, Sequence, Spine, Trace, Web and Stack are icons with no word drawn, reachable and named', iconed(rest, NAMES), rest);
-  ok('VIEWS mutant: a word still drawn turns it red', !iconed(rest.map((b, i) => (i === 2 ? { ...b, words: 'SPINE' } : b)), NAMES), rest);
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
+  //> ok('VIEWS [Flux] Live, Sequence, Spine, Trace, Web and Stack are icons with no word drawn, reachable and named', iconed(rest, NAMES), rest);
+  ok('VIEWS [successor] [Flux] the views are words, Cards, Storyboard and More, each seen and reached (More holds the rest)', J(rest.map((b) => b.words)) === J(['Cards', 'Storyboard', 'More']) && rest.every((b) => b.seen), rest);
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
+  //> ok('VIEWS mutant: a word still drawn turns it red', !iconed(rest.map((b, i) => (i === 2 ? { ...b, words: 'SPINE' } : b)), NAMES), rest);
+  ok('VIEWS mutant: a word gone turns it red', J(rest.map((b, i) => (i === 1 ? '' : b.words))) !== J(['Cards', 'Storyboard', 'More']), rest);
   const hovers = [];
   for (let i = 0; i < rest.length; i += 1) {
     await move(rest[i].cx, rest[i].cy);
@@ -83,7 +87,9 @@ await withHarness(async (app) => {
     await move(683, 600);
   }
   //> ok('NAME [Flux] each view\'s name comes out under its icon on hover, takes no press, moves nothing; no second native pop-up', hovers.length === 5 && hovers.every((h) => h.ok), hovers);   // PARKED (Fable, Dec 24, L115: six views now, the Web among them)
-  ok('NAME [Flux] each view\'s name comes out under its icon on hover, takes no press, moves nothing; no second native pop-up', hovers.length === 6 && hovers.every((h) => h.ok), hovers);
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
+  //> ok('NAME [Flux] each view\'s name comes out under its icon on hover, takes no press, moves nothing; no second native pop-up', hovers.length === 6 && hovers.every((h) => h.ok), hovers);
+  ok('NAME [successor] [Flux] the names are the words, so no pop-up comes and nothing moves', hovers.length === 3 && hovers.every((h) => h.tip === null) && places(await ev(READ(VIEW))) === places(rest), hovers);
   ok('NAME [Flux] the pop-up leaves with the pointer', (await ev(TIP)) === null, await ev(TIP));
   await ev(`document.querySelector('${VIEW}').focus(); null`);
   const keyed = [];
@@ -94,14 +100,30 @@ await withHarness(async (app) => {
     keyed.push({ held, tip: tip && tip.text, ok: held === rest[i].name && named(tip, rest[i], held) });
   }
   //> ok('NAME [Flux] with the keyboard\'s focus on a view its name is in the pop-up, the Stack too', keyed.length === 4 && keyed.every((k) => k.ok), keyed);   // PARKED (Fable, Dec 24, L115: six views now, the Web among them)
-  ok('NAME [Flux] with the keyboard\'s focus on a view its name is in the pop-up, the Stack too', keyed.length === 5 && keyed.every((k) => k.ok), keyed);
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
+  //> ok('NAME [Flux] with the keyboard\'s focus on a view its name is in the pop-up, the Stack too', keyed.length === 5 && keyed.every((k) => k.ok), keyed);
+  ok('NAME [successor] [Flux] the keyboard\'s focus on a word brings no pop-up either', keyed.length === 2 && keyed.every((k) => k.tip === null), keyed);
   await ev('document.activeElement && document.activeElement.blur(); null');
-  await click(rest[4].cx, rest[4].cy);
-  const stacked = await ev(READ(VIEW));
-  await click(rest[2].cx, rest[2].cy);
-  const spined = await ev(READ(VIEW));
-  ok('PRESS [Flux] a press on the Stack turns it on, and a press on Spine switches to it', !!stacked[4] && stacked[4].on && !!spined[2] && spined[2].on && !spined[4].on, { stacked: stacked.filter((b) => b.on).map((b) => b.name), spined: spined.filter((b) => b.on).map((b) => b.name) });
-  await click(rest[0].cx, rest[0].cy);
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More): the Stack and the Spine are pressed under More, verbatim:
+  //> await click(rest[4].cx, rest[4].cy);
+  const at = (sel) => ev(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, on: b.getAttribute('aria-pressed') === 'true' }; })()`);
+  const viaMore = async (sel) => { const m = await at('[data-board-more]'); if (m) await click(m.x, m.y); await sleep(500); const b = await at(sel); if (b) await click(b.x, b.y); await sleep(900); return b; };
+  await viaMore('[data-flux3-stack-tab]');
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
+  //> const stacked = await ev(READ(VIEW));
+  const m1 = await at('[data-board-more]'); await click(m1.x, m1.y); await sleep(500); const stacked = await at('[data-flux3-stack-tab]'); await click(m1.x, m1.y); await sleep(300);
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
+  //> await click(rest[2].cx, rest[2].cy);
+  await viaMore('[data-board-more-menu] [data-view="outline"]');
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
+  //> const spined = await ev(READ(VIEW));
+  const spined = await ev("document.querySelector('[data-board-projection]')?.getAttribute('data-board-projection') ?? null");
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
+  //> ok('PRESS [Flux] a press on the Stack turns it on, and a press on Spine switches to it', !!stacked[4] && stacked[4].on && !!spined[2] && spined[2].on && !spined[4].on, { stacked: stacked.filter((b) => b.on).map((b) => b.name), spined: spined.filter((b) => b.on).map((b) => b.name) });
+  ok('PRESS [successor] [Flux] under More a press on the Stack turns it on, and a press on the Outline switches to it', !!stacked && stacked.on && spined === 'outline', { stacked, spined });
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
+  //> await click(rest[0].cx, rest[0].cy);
+  await click(rest[0].cx, rest[0].cy); await sleep(600);
   await open('flux', 'fi-board', VIEW, 'light');
   await shot('view-strip-light');
 

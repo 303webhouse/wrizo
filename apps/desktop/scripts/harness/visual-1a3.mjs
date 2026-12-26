@@ -222,7 +222,11 @@ await withHarness(async (app) => {
   // ---- a Board whose entry is away for a render and then arrives (Chat 1, Nov 25: a hook sat below the Board's early return, and React stopped the whole page). The way a writer gets there: a Board just
   // made on /page/new (that surface keeps the Board mounted without a row), deleted for good on another device while she has it open; the pull arrives. ----
   await boot(app);
-  const made = await run(app, "location.hash = '#/page/new?kind=board'; await window.__vi.sleep(2500); [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'New Card').click(); await window.__vi.sleep(3000); const id = location.hash.replace('#/page/', ''); window.__late = window.__vi3.entry(id); return { id, born: !!window.__late };");
+  // SUCCESSOR (VISUAL-B, Dec 26; Fable, Dec 25, 9:44 pm: a Board opens with one blank Card standing on it, so there is no door to press; her first letter is the way in), verbatim:
+  //> const made = await run(app, "location.hash = '#/page/new?kind=board'; await window.__vi.sleep(2500); [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'New Card').click(); await window.__vi.sleep(3000); const id = location.hash.replace('#/page/', ''); window.__late = window.__vi3.entry(id); return { id, born: !!window.__late };");
+  await run(app, "location.hash = '#/page/new?kind=board'; await window.__vi.sleep(2500); return 1;");
+  await app.typeKeys('K'); await new Promise((r) => setTimeout(r, 900));   // a letter opens the blank Card that stands there, and the Board is born
+  const made = await run(app, "document.querySelector('.board-popup-done')?.click(); await window.__vi.sleep(3000); const id = location.hash.replace('#/page/', ''); window.__late = window.__vi3.entry(id); return { id, born: !!window.__late };");
   const onScreen = () => run(app, "return { app: document.getElementById('root').childElementCount, board: !!document.querySelector('.board-canvas') };");
   const later = (n) => `new Date(Date.parse(window.__late.updatedAt) + ${n}000).toISOString()`;
   await run(app, `window.wrizoApplyRemoteBoard({ ...window.__late, text: '', boxes: [], deletedAt: ${later(1)}, purgedAt: ${later(1)}, updatedAt: ${later(1)} }); await window.__vi.sleep(1800);`);

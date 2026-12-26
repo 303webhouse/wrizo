@@ -78,7 +78,9 @@ await withHarness(async (app) => {
   await shot('board-scene-window-1366');
   const want = [['a1', 'The lamp turns. Maren counts the hulls.', true], ['c1', 'MAREN: (quietly) Seven. There were eight.', false], ['a2', 'She takes the tide book.', true], ['t1', 'CUT TO:', false], ['h1', 'CLOSE ON THE KEY', true]];
   ok('S2: the window lists the scene’s lines: action and shot ticked, the speech one line with its speaker and not ticked, the transition not; nothing is written yet',
-    !!w1 && w1.heading === 'INT. LIGHTHOUSE - NIGHT' && J(w1.lines) === J(want) && w1.make === 'Make 3 Frames' && (await boards()).length === 0, w1);
+    // DETAIL (VISUAL-B, Dec 26): what stands at the mark when no window comes, verbatim:
+    //> !!w1 && w1.heading === 'INT. LIGHTHOUSE - NIGHT' && J(w1.lines) === J(want) && w1.make === 'Make 3 Frames' && (await boards()).length === 0, w1);
+    !!w1 && w1.heading === 'INT. LIGHTHOUSE - NIGHT' && J(w1.lines) === J(want) && w1.make === 'Make 3 Frames' && (await boards()).length === 0, w1 ?? await ev("(() => { const e = document.querySelector('.wz-sliver [data-scene-board=\\'s1\\']'); if (!e) return { mark: null }; const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { mark: [r.left, r.top, r.width, r.height].map(Math.round), met: h ? (h.getAttribute('class') || h.tagName) : null, open: document.querySelector('.wz-sliver')?.getAttribute('data-open') }; })()"));
 
   await press('[data-bs-line="c1"]', 300);   // a speech she does want
   await press('[data-bs-make]', 900);
