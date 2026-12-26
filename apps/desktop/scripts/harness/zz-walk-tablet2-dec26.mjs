@@ -22,7 +22,7 @@ if (process.env.WS_CI_RUNNER !== '1' || process.platform !== 'linux') {
   process.exit(0);
 }
 
-const OUT = path.join(process.env.RUNNER_TEMP, 'suite', 'mobile-b-tablet');
+const OUT = path.join(process.env.RUNNER_TEMP, 'suite', 'mobile-b-tablet2');
 mkdirSync(OUT, { recursive: true });
 const LOG = path.join(OUT, 'walk.txt');
 const log = (s) => { say(s); appendFileSync(LOG, s + '\n'); };
@@ -266,76 +266,66 @@ await step('T3 a look, and an account', async () => {
   if (await ev(`/written on this device/.test(document.body.innerText || '')`)) { log('   a sheet asks about pages written signed out'); await see('asks-pages'); await press({ text: 'Add them to this account' }, 5000); await see('added'); }
 });
 
-await step('T4 her Page, upright and lying down', async () => {
-  if (await ev(`/written on this device/.test(document.body.innerText || '')`)) await press({ text: 'Add them to this account' }, 5000);
-  if (await ev(`/Pick where you/.test(document.body.innerText || '')`)) await press({ text: 'Start in Machina' }, 4000);
-  if (!(await ev(`!!document.querySelector('.forward-only-editor, .mode-page')`))) { for (const w of ['Resume', 'Pages', 'Write', 'New', 'Continue']) { await press({ text: w }, 3000); if (await ev(`!!document.querySelector('.mode-page')`)) break; } }
-  await see('page'); log('   page ' + JSON.stringify(await pageBox()) + '; menus ' + (await menus()));
-  await lie(true); await see('page-flat'); log('   page ' + JSON.stringify(await pageBox()));
-  await lie(false);
-});
-
-await step('T5 each left menu by a finger, upright', async () => {
-  for (const c of ['pages', 'boards', 'notes', 'settings', 'themes', 'trash', 'place']) {
-    if (!(await ev(`!!document.querySelector('.wz-strip-item[data-category="${c}"]')`))) { log('   no ' + c + ' on the rail'); continue; }
-    await press({ sel: `.wz-strip-item[data-category="${c}"]` }, 1800);
-    await see('menu-' + c); log('   page ' + JSON.stringify(await pageBox()));
-    await press({ sel: `.wz-strip-item[data-category="${c}"]` }, 900);
-  }
-  const still = await ev(`!!document.querySelector('.wz-cascade-panel[data-open="true"], .wz-cascade-panel')`);
-  log('   a menu still standing after its own press: ' + still);
-});
-
-await step('T6 the right side and the top row', async () => {
-  for (const sel of ['.wz-sliver-handle', '.wz-tutor-handle', '[data-sliver-handle]', '[data-tutor-handle]', '.desk-frame-tutor-anchor button', '.desk-frame-sliver-anchor button']) {
-    if (await ev(`!!document.querySelector('${sel}')`)) { await press({ sel }, 1800); await see('right-' + sel.replace(/[^a-z-]+/gi, '')); log('   page ' + JSON.stringify(await pageBox())); await press({ sel }, 900); }
-  }
-  for (const w of ['Plan', 'Draft', 'Revise', 'Publish']) { if (await press({ text: w }, 2500)) { await see('top-' + w.toLowerCase()); if (w === 'Plan') { await cdp('Runtime.evaluate', { expression: 'history.back()' }); await sleep(2000); } } }
-  await press({ text: 'Draft' }, 1500);
-});
-
-await step('T7 Find or Do, with a finger', async () => {
-  if (!(await press({ sel: '[data-top-search]' }, 2000))) await press({ text: 'Search' }, 2000);
-  await see('search'); await kb(true); await type('bees'); await sleep(900); await see('search-bees-keys'); await kb(false);
-  await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(900);
+let pageHash = '';
+await step('T7 Find, with a finger', async () => {
+  pageHash = await ev('location.hash');
+  await press({ text: 'Search' }, 2000); await see('search');
+  await kb(true); await type('bees'); await sleep(1200); await see('search-bees-keys');
+  await kb(false); await see('search-bees');
+  await press({ sel: '[data-find-hit], [data-find-row], .wz-find-row, .wz-find-hit' }, 1500); await see('search-pressed');
+  await press({ sel: '[aria-label="Close"]' }, 1000);
 });
 
 await step('T8 writing on, the keys standing, both ways', async () => {
   for (const flat of [false, true]) {
     await lie(flat);
-    const at = await locate({ sel: '.mode-page .mode-scroll, .forward-only-editor' });
-    if (at) await tapAt(at.x, at.y, 900);
-    await kb(true); await type(' And then the rain came and she did not go out.'); await sleep(1200);
+    const at = await locate({ sel: '.mode-page .mode-scroll' });
+    if (at) await tapAt(at.x, Math.min(at.y, size.h / 2), 900);
+    await kb(true); await type(' And then the rain came, and she did not go out.'); await sleep(1500);
     log(`   ${flat ? 'flat' : 'upright'}: caret ${JSON.stringify(await caret())} window ${size.h} page ${JSON.stringify(await pageBox())}`);
     await see(flat ? 'writing-on-flat' : 'writing-on'); await kb(false);
   }
   await lie(false);
 });
 
-await step('T9 a Board, three Cards, one carried', async () => {
-  await press({ sel: '.wz-strip-item[data-category="boards"]' }, 1500);
-  if (!(await press({ text: 'New Board' }, 2500))) await press({ text: 'New' }, 2500);
-  await see('new-board');
-  for (const w of ['Blank Board', 'Blank', 'Create']) { if (await press({ text: w }, 3000)) break; }
+await step('T9 her Sections, and the grip', async () => {
+  await press({ text: 'Open hand tools' }, 1200) || await press({ text: 'Tools' }, 1200);
+  await press({ text: 'Sections' }, 1800); await see('sections');
+  if (await press({ text: 'Add' }, 1500) || await press({ text: 'New Section' }, 1500)) { await kb(true); await type('The second hive'); await enter(); await kb(false); await see('sections-added'); }
+  const grip = await locate({ sel: '.wz-section-grip, .wz-row-grip' });
+  if (grip) { await drag(grip, { x: grip.x, y: grip.y + 120 }); await see('sections-dragged'); } else log('   no grip to drag');
+  await press({ sel: '[aria-label="Close"]' }, 900);
+});
+
+await step('T10 a Board: three Cards by a finger, one carried', async () => {
+  await press({ text: 'Boards' }, 2500); await see('boards-door');
+  if (!(await ev(`!!document.querySelector('.board-canvas')`))) { await cdp('Runtime.evaluate', { expression: "location.hash = '#/page/new?kind=board'" }); await sleep(3000); }
   await see('board');
   for (let i = 0; i < 3; i += 1) {
-    if (!(await press({ sel: '.board-add-card, [data-board-add]' }, 1500))) await press({ text: 'Card' }, 1500);
-    await type('Card ' + (i + 1) + ': the smoker.'); await sleep(500);
-    await tapAt(size.w - 30, size.h / 2, 900);
+    if (i === 0) await press({ sel: '.board-canvas [data-box-id]' }, 1500);
+    else { const land = await ev(`(() => { const all = [...document.querySelectorAll('.board-canvas [data-box-id]')]; const c = all[all.length - 1].getBoundingClientRect(); return { x: Math.min(c.right + 90, innerWidth - 60), y: Math.min(c.bottom + 120, innerHeight - 160) }; })()`); if (land && !land.evalError) await tapAt(land.x, land.y, 1500); }
+    if (!(await ev(`!!document.querySelector('.board-popup-editor')`))) { log('   no Card window for Card ' + (i + 1)); const last = await locate({ sel: '.board-canvas [data-box-id]', nth: i }); if (last) await tapAt(last.x, last.y, 1500); }
+    await kb(true); await type('Card ' + (i + 1) + ': the smoker.'); await sleep(700); if (i === 0) await see('card-keys'); await kb(false);
+    await press({ sel: '.board-popup-close' }, 1500);
   }
   await see('board-cards');
-  const card = await locate({ sel: '.board-box' });
-  if (card) { const to = { x: Math.min(card.x + 180, size.w - 40), y: card.y + 260 }; await drag(card, to); const after = await locate({ sel: '.board-box' }); log('   a Card carried: ' + JSON.stringify({ from: [Math.round(card.x), Math.round(card.y)], to: after && [Math.round(after.x), Math.round(after.y)] })); }
+  log('   Cards on the Board: ' + (await ev(`document.querySelectorAll('.board-canvas [data-box-id]').length`)));
+  const card = await locate({ sel: '.board-canvas [data-box-id]' });
+  if (card) { await drag(card, { x: Math.min(card.x + 150, size.w - 60), y: card.y + 300 }); const after = await locate({ sel: '.board-canvas [data-box-id]' }); log('   a Card carried: ' + JSON.stringify({ from: [Math.round(card.x), Math.round(card.y)], to: after && [Math.round(after.x), Math.round(after.y)] })); }
   await see('board-carried');
   await lie(true); await see('board-flat'); await lie(false); await see('board-upright-again');
 });
 
-await step('T10 Export, turned while it stands', async () => {
-  await press({ sel: '.wz-strip-item[data-category="pages"]' }, 1500);
-  await press({ text: 'My mother' }, 3000);
-  if (!(await press({ sel: '[data-top-export]' }, 2500))) await press({ text: 'Export' }, 2500);
-  await see('export');
+await step('T11 Export, turned while it stands', async () => {
+  await cdp('Runtime.evaluate', { expression: `location.hash = ${JSON.stringify(pageHash)}` }); await sleep(3000);
+  await press({ text: 'Export' }, 2500); await see('export');
   await lie(true); await see('export-flat'); await lie(false); await see('export-upright-again');
+  await press({ sel: '[aria-label="Close"]' }, 900);
+});
+
+await step('T12 Themes, and Show All', async () => {
+  await press({ text: 'Themes' }, 2000); await see('themes'); await press({ text: 'Themes' }, 900);
+  await press({ text: 'Show All' }, 1500); await see('show-all');
 });
 
 await step('T11 the account holds', async () => { await sleep(12000); log('   ' + JSON.stringify(await server_words())); });
