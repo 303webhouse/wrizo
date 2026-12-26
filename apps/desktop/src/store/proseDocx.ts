@@ -66,21 +66,23 @@ function textRun(s: Seg, text: string): string {
   return `<w:r>${p.length ? `<w:rPr>${p.join('')}</w:rPr>` : ''}${body}</w:r>`;
 }
 
-// HER CHAPTER OPENING (store/proseDoc.ts): her first words in small capitals, as Word draws its own; or Word's own drop cap, a framed paragraph of her letter before her paragraph. The frame is three of her lines;
-// the letter's capitals stand from the first line's to the third line's foot. Word has no lines to count here, so a paragraph that would not fill three of them is left as it is
+// HER CHAPTER OPENING (store/proseDoc.ts): her first words in small capitals, as Word draws its own; or Word's own drop cap, a framed paragraph of her letter before her paragraph. The frame is three of her lines, or two
+// for a paragraph that fills only two; the letter's capitals stand from the first line's to the last one's foot. Word has no lines to count here, so it is reckoned by her letters; a single line is left as it is
 function openedIn(b: Block, line: number, room: number, face = WORD_FACE, points = WORD_POINTS): { cap: string; rest: Block } {
   const { opening, ...plain } = b;
   if (opening === 'small') return { cap: '', rest: { ...plain, lines: [smallFirst(b.lines[0]!), ...b.lines.slice(1)] } };
   const split = splitCap(b.lines[0]!);
   const size = split?.like.points ?? points, name = split?.like.font ?? face;
   const about = room / 20 / (size * (name === 'Courier Prime' ? 0.6 : 0.46));   // her letters to a line, about
-  if (!split || (b.lines.length < 3 && shortForCap(b.lines.map((l) => l.map((x) => x.text).join('')).join(' '), about))) return { cap: '', rest: plain };
+  const said = b.lines.map((l) => l.map((x) => x.text).join('')).join(' ');
+  const deep = !split ? 0 : b.lines.length >= 3 || !shortForCap(said, about) ? 3 : b.lines.length === 2 || said.length > about ? 2 : 0;
+  if (!split || !deep) return { cap: '', rest: plain };
   const pitch = (wordSingle(name) * size * line) / 240, tall = WORD_CAP[name] ?? WORD_CAP[WORD_FACE]!;
-  // (the frame's one exact line sets its letter on a baseline four fifths down it: from there it is lowered, or raised, to her third line's)
-  const low = Math.round((0.4 * pitch - tall.ascent * size) * 2);
-  const cap = textRun({ ...split.like, points: (2 * pitch) / tall.cap + size, sup: undefined, sub: undefined }, split.cap).replace('<w:sz ', `<w:position w:val="${low}"/><w:sz `);
+  // (the frame's one exact line sets its letter on a baseline four fifths down it: from there it is lowered, or raised, to her last line's beside it)
+  const low = Math.round(((deep === 3 ? 0.4 : 0.6) * pitch - tall.ascent * size) * 2);
+  const cap = textRun({ ...split.like, points: ((deep - 1) * pitch) / tall.cap + size, sup: undefined, sub: undefined }, split.cap).replace('<w:sz ', `<w:position w:val="${low}"/><w:sz `);
   return {
-    cap: `<w:p><w:pPr><w:keepNext/><w:framePr w:dropCap="drop" w:lines="3" w:wrap="around" w:vAnchor="text" w:hAnchor="text"/><w:spacing w:before="0" w:after="0" w:line="${Math.round(60 * pitch)}" w:lineRule="exact"/><w:textAlignment w:val="baseline"/><w:rPr>${cap.match(/<w:rPr>(.*?)<\/w:rPr>/)![1]}</w:rPr></w:pPr>${cap}</w:p>`,
+    cap: `<w:p><w:pPr><w:keepNext/><w:framePr w:dropCap="drop" w:hSpace="${Math.round(size * 5)}" w:lines="${deep}" w:wrap="around" w:vAnchor="text" w:hAnchor="text"/><w:spacing w:before="0" w:after="0" w:line="${Math.round(20 * deep * pitch)}" w:lineRule="exact"/><w:textAlignment w:val="baseline"/><w:rPr>${cap.match(/<w:rPr>(.*?)<\/w:rPr>/)![1]}</w:rPr></w:pPr>${cap}</w:p>`,
     rest: { ...plain, indent: undefined, tabs: undefined, lines: [split.rest, ...b.lines.slice(1)] },
   };
 }

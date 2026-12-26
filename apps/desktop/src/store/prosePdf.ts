@@ -131,7 +131,7 @@ function spread(l: Line, room: number): Line {
   return spaces.size && left > 0 ? { ...l, pieces: l.pieces.map((p, i) => (spaces.has(i) ? { ...p, pad: left / spaces.size } : p)) } : l;
 }
 
-interface Set { /** the size its mark is drawn at, where the block has one of its own */ size?: number; lines: Line[]; heading: boolean; tight: boolean; ends?: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number; fonts?: readonly number[] }; left: number; room: number; table?: Table; face?: Face; /** her Map turned: a picture alone on its page */ sheet?: Face['image']; /** her drop cap, at the left edge, its baseline the third line's */ cap?: { text: string; size: number; fonts: readonly number[] } }
+interface Set { /** the size its mark is drawn at, where the block has one of its own */ size?: number; lines: Line[]; heading: boolean; tight: boolean; ends?: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number; fonts?: readonly number[] }; left: number; room: number; table?: Table; face?: Face; /** her Map turned: a picture alone on its page */ sheet?: Face['image']; /** her drop cap, at the left edge, its baseline the foot of the last line it stands beside (the third, or the second) */ cap?: { text: string; size: number; fonts: readonly number[]; deep: 2 | 3 } }
 /** A person with their portrait: her words, set to the right of a picture `h` points tall (none: its place, empty). */
 interface Face { words: Line[]; h: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number } }
 /** How many lines a person takes: the taller of the words and the picture. */
@@ -234,18 +234,20 @@ function setBlock(b: Block, g: Geo, bold = true, notch?: { lines: number; width:
 
 /** Small capitals as this file can draw them: her small letters as capitals, three quarters tall. */
 const inSmallCaps = (segs: Seg[]): Seg[] => segs.flatMap((s) => (s.smallCaps ? s.text.split(/(\p{Ll}+)/u).filter(Boolean).map((t): Seg => (/^\p{Ll}/u.test(t) ? { ...s, text: t.toUpperCase(), small: true } : { ...s, text: t })) : [s]));
-/** Her chapter opening (store/proseDoc.ts): her first words in small capitals, or her first letter three lines deep with her lines set round it. A paragraph of fewer than three lines takes no drop cap. */
+/** Her chapter opening (store/proseDoc.ts): her first words in small capitals, or her first letter with her lines set round it: three lines deep, two for a paragraph that fills only two, and none for a single line. */
 function opened(b: Block, g: Geo, bold: boolean, tall: number, mono = 1): Set {
   const { opening, ...plain } = b;
   if (opening === 'small') return setBlock({ ...plain, lines: [inSmallCaps(smallFirst(b.lines[0]!)), ...b.lines.slice(1)] }, g, bold);
   const split = splitCap(b.lines[0]!);
   if (split) {
     const fonts = faceOf(split.like, false), words = wordsOf(b), step = Math.max(g.pitch * pitchOf(b, tall, mono), sized ? 0 : (b.size ?? 0) * 1.25);
-    // the letter's capitals stand from the first line's to the third line's foot
-    const size = (2 * step * 1000) / ((herSet?.fonts ?? paperFace)?.[fonts[0]!]?.capHeight || 660) + words;
-    const width = (measured ? measured(split.cap, size, fonts) : ([...split.cap].length * CHAR_PT * size) / 12) + words / 4;
-    const set = setBlock({ ...plain, indent: undefined, tabs: undefined, lines: [split.rest, ...b.lines.slice(1)] }, g, bold, { lines: 3, width });
-    if (set.lines.length >= 3) return { ...set, cap: { text: split.cap, size, fonts } };
+    for (const deep of [3, 2] as const) {
+      // the letter's capitals stand from the first line's to the foot of the last line beside it
+      const size = ((deep - 1) * step * 1000) / ((herSet?.fonts ?? paperFace)?.[fonts[0]!]?.capHeight || 660) + words;
+      const width = (measured ? measured(split.cap, size, fonts) : ([...split.cap].length * CHAR_PT * size) / 12) + words / 4;
+      const set = setBlock({ ...plain, indent: undefined, tabs: undefined, lines: [split.rest, ...b.lines.slice(1)] }, g, bold, { lines: deep, width });
+      if (set.lines.length >= deep) return { ...set, cap: { text: split.cap, size, fonts, deep } };
+    }
   }
   return setBlock(plain, g, bold);
 }
@@ -362,7 +364,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       const after = lead === 'self' ? undefined : sets[i + 1];
       // (as Word's file: two lines of what follows go with it, all of it where it has no more than three)
-      const keep = after?.table ? keepOf(after.table, geo) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? 3 : sized && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
+      const keep = after?.table ? keepOf(after.table, geo) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : sized && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
       const theirs = sized && after ? pitchOf(blocks[i + 1]!, how.tall ?? 1, how.mono) : k, under = sized && after ? { ...geo, low: lowOf(theirs) } : geo;
       const held = after?.table || after?.face || after?.cap || (sized && after) ? Math.max(0, keep - 1) * (sized ? geos[at]!.pitch * theirs : geo.pitch) : 0;
       const next = () => (after ? y - s.lines.length * step - how.gap - held : y - (s.lines.length - 1) * step);
@@ -389,7 +391,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       }
       const width = line.pieces.reduce((n, p) => n + wide(p), 0);
       const x = s.left + line.indent + (s.align === 'center' ? Math.max(0, (s.room - line.indent - width) / 2) : s.align === 'right' ? Math.max(0, s.room - line.indent - width) : 0);
-      if (k === 0 && s.cap) page().runs.push({ x: s.left, y: y - 2 * step, text: s.cap.text, fonts: s.cap.fonts, size: s.cap.size });
+      if (k === 0 && s.cap) page().runs.push({ x: s.left, y: y - (s.cap.deep - 1) * step, text: s.cap.text, fonts: s.cap.fonts, size: s.cap.size });
       if (k === 0 && s.mark) page().runs.push({ x: s.mark.x, y, text: s.mark.text, fonts: s.mark.fonts ?? [0, 1], ...((s.size ?? body) !== 12 ? { size: s.size ?? body } : {}) });
       // a poem's line number, small, in the margin, ending 12 pt short of her words (Courier: 0.6 em a figure; a measured face measures it)
       if (line.verse) { const n = String(line.verse); page().runs.push({ x: geo.left - 12 - (measured ? measured(n, 9, [0, 1]) : n.length * 5.4), y, text: n, fonts: [0, 1], size: 9 }); }
@@ -464,7 +466,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
         while (n < left && y - n * step >= floor(geo, count(bringing(s.lines.slice(from, from + n + 1), geo)))) n += 1;
         if (n < left) {
           n = Math.min(n, left - 2);
-          if (n < (from || !s.cap ? 2 : 3)) n = 0;
+          if (n < (from || !s.cap ? 2 : s.cap.deep)) n = 0;
           if (!n && y < geo.top) { turn(); continue; }
           if (!n) n = left;   // (a page that cannot hold two takes them all the same)
         }
@@ -473,8 +475,8 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
         if (from < s.lines.length) turn();
       }
     } else {
-      // her drop cap and the three lines beside it stand on one page
-      if (s.cap) while (y - 2 * step < floor(geo, count(bringing(s.lines.slice(0, 3), geo))) && y < geo.top) turn();
+      // her drop cap and the lines beside it stand on one page
+      if (s.cap) while (y - (s.cap.deep - 1) * step < floor(geo, count(bringing(s.lines.slice(0, s.cap.deep), geo))) && y < geo.top) turn();
       s.lines.forEach(put);
     }
     // HER DRAWING WHERE IT STANDS (store/inkMarks.ts): by its paragraph, behind the words; a mark with no paragraph takes its own room after them
