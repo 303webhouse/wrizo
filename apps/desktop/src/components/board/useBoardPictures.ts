@@ -62,7 +62,7 @@ function standsOpen(): boolean {
 
 export const inAField = (t: EventTarget | null): boolean => !!(t as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]');
 
-export function useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, popupBoxIdRef, setBoxes, say }: {
+export function useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, popupBoxIdRef, setBoxes, say, tell }: {
   id: string;
   canvasRef: RefObject<HTMLDivElement>;
   wrapRef: RefObject<HTMLDivElement>;
@@ -70,6 +70,7 @@ export function useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, pop
   popupBoxIdRef: MutableRefObject<string | null>;
   setBoxes: Dispatch<SetStateAction<Box[]>>;
   say: (line: PictureLine) => void;
+  tell: (inNow: number, of: number) => void;   // many at once: how many are in
 }) {
   const here = useRef(true);
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
@@ -99,17 +100,22 @@ export function useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, pop
     return { placed, line };
   }
 
+  // NOTHING IS REFUSED FOR BEING MANY (Fable, Dec 26, the comic walk): ten at a time, one ten behind another, and she is told how many are in. More than ten dropped are laid out, never piled
   async function add(files: (File | null)[], x: number, y: number, spread = false): Promise<void> {
-    if (files.length > MAX_AT_ONCE) { say('boardPictureTooMany'); return; }
-    const lines: Promise<PictureLine | null>[] = [];
-    let n = 0;
-    for (const file of files) {
-      const r = one(file, x + n * STEP, spread ? y : y + n * STEP, spread);
-      lines.push(r.line);
-      await r.placed;
-      n += 1;
+    const many = files.length > MAX_AT_ONCE, lay = spread || many;
+    const lines: (PictureLine | null)[] = [];
+    let n = 0, inNow = 0;
+    for (let from = 0; from < files.length; from += MAX_AT_ONCE) {
+      const ten: Promise<PictureLine | null>[] = [];
+      for (const file of files.slice(from, from + MAX_AT_ONCE)) {
+        const r = one(file, x + n * STEP, lay ? y : y + n * STEP, lay);
+        ten.push(r.line.then((line) => { if (many && !line) tell(inNow += 1, files.length); return line; }));
+        await r.placed;
+        n += 1;
+      }
+      lines.push(...await Promise.all(ten));
     }
-    const said = (await Promise.all(lines)).find((l) => !!l);
+    const said = lines.find((l) => !!l);
     if (said) say(said);
   }
 

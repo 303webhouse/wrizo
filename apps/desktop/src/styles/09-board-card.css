@@ -167,6 +167,10 @@
   border-bottom:1px solid var(--card-hairline);
 }
 .board-popup-eyebrow{ margin-right:auto; color:var(--ink-on-card-low); }
+/* A PICTURE CARD (Fable, Dec 26): the window takes what the screen gives, the picture whole in it, her words under it */
+.board-popup.board-popup--picture{ width:min(1100px,92vw); max-height:94vh; overflow:auto; }
+.board-popup--picture .board-popup-picture{ display:block; width:100%; height:calc(94vh - 300px); min-height:160px; object-fit:contain; background:rgba(0,0,0,.06); }
+.board-popup--picture .board-popup-editor{ min-height:84px; padding-top:12px; border-top:1px solid var(--card-hairline); border-bottom:1px solid var(--card-hairline); }
 .board-popup-tool{ width:30px; height:28px; font-family:var(--font-prose); font-size:14px; }
 .board-popup-editor{
   display:block; width:100%; min-height:170px; padding:18px 22px 6px; box-sizing:border-box;

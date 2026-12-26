@@ -2344,6 +2344,7 @@ export const CANONICAL_CHROME = {
   boardHandDeleted: '{n} Cards deleted',
   boardHandTrashAsk: 'Send {n} Cards to the Trash?',
   boardGroup: 'Group',
+  boardPictureSome: '{n} of {of}',   // many pictures chosen at once: how many are in (Fable, Dec 26)
   graftHideAria: 'Hide from this page',
   graftHiddenLine: '{title} hidden from this page.',
   graftRemovedLine: 'Graft to {title} removed.',

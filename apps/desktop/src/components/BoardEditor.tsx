@@ -928,7 +928,7 @@ export function BoardEditor({ id }: { id: string }) {
   };
   useRailLinkDrag({ canvasRef, linkedCopyRef, threadArmedFromRef, popupBoxIdRef, id });
   // a picture dropped or pasted from outside (Fable, Dec 4, 11:12 am): the Add Photo Card
-  const pictureDrop = useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, popupBoxIdRef, setBoxes, say: (line) => actionToast.show(t(line)) });
+  const pictureDrop = useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, popupBoxIdRef, setBoxes, say: (line) => actionToast.show(t(line)), tell: (n, of) => actionToast.show(t('boardPictureSome').replace('{n}', String(n)).replace('{of}', String(of))) });
 
   // AB4 S3 — thread deletion: confirm-free (a thread is cheap; re-drawing is
   // one gesture, the brief's own words).
@@ -2216,6 +2216,7 @@ export function BoardEditor({ id }: { id: string }) {
   // the Card's own box: drawn over the canvas, and over the Table
   const cardBox = popupBox && !sheetOf(popupBox) && (
     <BoardCardPopup
+      picture={!beside && popupBox.kind === 'text' ? popupBox.file : undefined}
       key={beside ? `${popupBox.id}:${aside ? rewrites : 0}:${sitting.wrote}` : sitting.wrote ? `${popupBox.id}:${sitting.wrote}` : undefined}   // an answer put into its words draws the Card's box again, with them
       beside={beside}
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && (hasPlaceCard(boxes) || !placeFacts(id, boxes, popupBox, setBoxes)) ? {
@@ -2384,7 +2385,8 @@ export function BoardEditor({ id }: { id: string }) {
     flushNow();
     setWalkPos(id, box.id);
     const plan = planWriteThis({ boardId: id, boardTitle: title, setId: project?.id ?? null, origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' }, box);
-    navigate(plan.href, { state: plan.state });
+    // a picture Card she writes from goes with her: her Page opens with this Board beside it and the Card lit (Fable, Dec 26)
+    navigate(plan.href, { state: box.file ? { ...plan.state, besideBoard: { boardId: id, boxId: box.id } } : plan.state });
   };
   // PLACE A PAGE: the graft picker, filtered to pages (a press grafts; nothing is placed without one), anchored under the door. An overlay: the Walk never moves.
   const walkDoors = [

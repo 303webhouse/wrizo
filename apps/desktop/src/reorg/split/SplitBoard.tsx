@@ -7,6 +7,7 @@ import { withCardText } from '../../store/textMarks';
 import { tickedLine, toggleTick, untick, type Ticked } from '../../store/tickLines';
 import { homeViewOf, kindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
 import { useBoardKinds } from '../boardKinds/useBoardKinds';
+import { takeCard } from '../cardJump';
 import { cardTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
 import { greyToShow, promptToShow } from '../../store/guided';
 import { registerFlush } from '../../store/flushRegistry';
@@ -128,7 +129,9 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
   const [ghost, setGhost] = useState<Ghost>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  // the Card she came to write (Write This on a picture Card, reorg/cardJump.ts): lit, and in view
+  const [wanted] = useState(() => takeCard(entry.id));
+  const [selected, setSelected] = useState<string | null>(wanted);
   const [popupId, setPopupId] = useState<string | null>(null);
   // the card a double-click on the empty canvas made: drawn, not written, until its first word
   const [fresh, setFresh] = useState<Box | null>(null);
@@ -325,6 +328,10 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   }, [view]);
 
   const W = width;
+  useEffect(() => {
+    const b = wanted && W > 0 ? liveBoxes(cur.boxes ?? []).find((x) => x.id === wanted) : null, tall = wrapRef.current?.clientHeight ?? 0;
+    if (b && tall && ((b.y + b.h) * W * cam.s + cam.y > tall || b.y * W * cam.s + cam.y < 0)) setCam((c) => ({ ...c, y: Math.min(0, 24 - b.y * W * c.s) }));
+  }, [W > 0]);   // eslint-disable-line react-hooks/exhaustive-deps -- once, when the canvas has its size
   // a drag's delta in board units (fractions of the width), the move kept inside the board for every card it carries
   const moveDelta = (ids: string[], dxPx: number, dyPx: number) => {
     const s = camRef.current.s;

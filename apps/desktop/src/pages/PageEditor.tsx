@@ -113,7 +113,7 @@ import { ModeStrip } from '../components/ModeStrip';
 import { WorkshopSide } from '../reorg/split/WorkshopSide';
 import { isJournalPage } from '../reorg/railData';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
-import { closeSplit, splitBlocked } from '../reorg/split/splitStore';
+import { closeSplit, openSplit, splitBlocked } from '../reorg/split/splitStore';
 import { Sliver, CAPTURE_ITEMS, type SliverContent } from '../components/Sliver';
 import { Tutor } from '../components/Tutor';
 import { GoalGlow } from '../components/GoalGlow';
@@ -1135,6 +1135,13 @@ function PageEditorView({ id }: { id: string }) {
   // Framed-only, matching the invariant that legacy (<1100px) stays
   // byte-identical — only the `if (framed)` branch below reads this.
   const fromBoard = (location.state as { fromBoardId?: string } | null)?.fromBoardId ?? null;
+  // WRITE THIS ON A PICTURE CARD (Fable, Dec 26): her Page comes with the Board she came from beside it, and the Card she is writing lit (the split, wantCard)
+  useEffect(() => {
+    const b = (location.state as { besideBoard?: { boardId: string; boxId: string } } | null)?.besideBoard;
+    if (!b) return;
+    wantCard(b.boardId, b.boxId);
+    openSplit(id, { entryId: b.boardId });
+  }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps -- once, as she arrives
   // PW1 S4(ii) — THE CHIP NAMES THE SURFACE ACTUALLY LEFT. `fromBoardTitle`
   // has been carried on this very state object since BoardEditor's own travel
   // (`state: { fromBoardId: id, fromBoardTitle: title }`) and was never read:

@@ -28,11 +28,20 @@ import { edgeHere } from '../../store/pageEdge';
 import { rewriteTag, type TagAt } from '../../store/cardTags';
 import { escapeTyped } from '../../store/hiddenMarks';
 import { penField } from '../../store/penHold';
+import { useFileUrl } from '../../store/useFileUrl';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
+/** The picture at the head of its Card's window. */
+function PopupPicture({ file }: { file: string }) {
+  const url = useFileUrl(file);
+  return url ? <img className="board-popup-picture" src={url} alt="" draggable={false} /> : null;
+}
+
 export function BoardCardPopup({
-  initialText, onWrite, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside, face,
+  initialText, onWrite, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside, face, picture,
 }: {
+  // A PICTURE CARD OPENS ON ITS PICTURE (Fable, Dec 26, the comic walk): as large as the window gives, with its words under it to write in, then Kind and Write This.
+  picture?: string;
   // THE FACE of a Person or a House (reorg/CardFields.tsx, CardFace): the portrait or crest at the left, her name large beside it, the fields under both. Absent, the Card is as it was.
   face?: ReactNode;
   // BESIDE THE PEOPLE CHART (reorg/PeopleChartView.tsx): the Card stands at the chart's right, nothing dims and the chart stays pressable. Esc closes it as ever; Tab is not held inside it. Absent, the pop-up.
@@ -565,7 +574,7 @@ export function BoardCardPopup({
       style={beside ? ({ '--pc-top': `${beside.top}px`, '--pc-right': `${beside.right}px`, '--pc-card': `${beside.width}px`, '--pc-bottom': beside.bottom !== undefined ? `${beside.bottom}px` : undefined } as CSSProperties) : undefined}>
       <div
         ref={dialogRef}
-        className={`${panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}${face ? ` board-popup--face${panel ? ' board-popup--panel' : ''}` : ''}`}
+        className={`${panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}${face ? ` board-popup--face${panel ? ' board-popup--panel' : ''}` : ''}${picture ? ' board-popup--picture' : ''}`}
         data-talk-card={talk ? '' : undefined}
         role="dialog"
         aria-modal={beside ? undefined : true}
@@ -624,8 +633,9 @@ export function BoardCardPopup({
             <span aria-hidden="true">{'\u00d7'}</span>
           </button>
         </div>
-        {face}
-        {facts}
+        {picture && <PopupPicture file={picture} />}
+        {!picture && face}
+        {!picture && facts}
         <div
           ref={elRef}
           className="board-popup-editor"
@@ -636,6 +646,8 @@ export function BoardCardPopup({
           aria-label={`${lex('board')} text box`}
           style={cardTypeStyle(fontFace, fontSize)}
         />
+        {picture && face}
+        {picture && facts}
         {panel}
         {tagList}
         {onWrite && <button type="button" className="board-popup-write" data-card-write="" onClick={onWrite}>{dt('cardWriteThis')}</button>}

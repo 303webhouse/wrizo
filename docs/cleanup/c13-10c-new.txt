@@ -4692,3 +4692,5 @@ boardHandCount={n} Cards
 boardHandDeleted={n} Cards deleted
 boardHandTrashAsk=Send {n} Cards to the Trash?
 boardGroup=Group
+# (Fable, Dec 26: the comic walk, all pictures taken)
+boardPictureSome={n} of {of}

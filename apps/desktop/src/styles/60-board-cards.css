@@ -19,6 +19,9 @@
 /* ---------- THE STORYBOARD'S CARDS (components/BoardProjection.tsx; Fable, Dec 23, 1:11 pm) ---------- */
 /* all her words, eight lines at most, then a fade; the size table's Card words (13 at 1366, 17 at 2560; Arbor 18), a step less in the narrow view beside a Page */
 .board-storyboard .board-sb-card{ position:relative; padding:8px 10px; }
+.board-storyboard .board-lanes--one > .board-lane{ flex:1 1 auto; max-width:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px; align-items:stretch; }
+.board-storyboard .board-lanes--one > .board-lane > .board-lane-title{ grid-column:1 / -1; margin:0; }
+.board-storyboard .board-lanes--one .board-sb-card{ margin:0; align-content:space-between; }
 .board-storyboard .board-sb-card-label{ --sb-words:round(nearest, calc(13px + 4px * var(--wz-t, 0)), .5px); font-family:var(--font-prose); font-weight:400; letter-spacing:0; font-size:var(--sb-words); line-height:1.45; max-height:calc(8 * 1.45em); white-space:pre-line; text-overflow:clip; overflow:hidden; overflow-wrap:anywhere; }
 :root[data-theme='plateau'] .board-storyboard .board-sb-card-label{ --sb-words:round(nearest, calc(13px + 5px * var(--wz-t, 0)), .5px); }
 :root .wz-split-board-list .board-storyboard .board-sb-card-label{ --sb-words:round(nearest, calc(13px + 2px * var(--wz-t, 0)), .5px); }
