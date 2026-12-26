@@ -1756,6 +1756,11 @@ export const CANONICAL_CHROME = {
   olFind: 'Find a Page, a Board, a person',
   olFindShort: 'Find',
   olBoxSettings: 'Box Settings',
+  // A PROJECT'S OWN LIST (Fable, Dec 26): the Room's line without the Project's name, the ask before its Trash, and what a Card says when its Project went with it
+  rowActRoom: 'Open the Project Room',
+  projTrashAskBoth: 'Send “{name}”, its {p} and {b} to the Trash?',
+  projTrashAskOne: 'Send “{name}” and its {what} to the Trash?',
+  restoreAllOf: 'Restore All of {name}',
   olJustNow: 'just now',
   olToday: 'today',
   olYesterday: 'yesterday',

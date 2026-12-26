@@ -12,6 +12,7 @@ export { overlayDirty, flushForReload, accountHasWork, isAutoSet, hasAnyDrawerRo
 export { storedCardsMark, getJournalEntries, getDeletedEntries, inJournalView, getJournalPages, belongsOnShelf, getShelfEntries, getNotebookPages, getDrawerFiledPages, createLoosePage, createLooseHomePage, patchJournalEntry, setNotebookPosition, getBinderPages, type PageHomeResult, setPageHome, unpinPageFromBoard, getAllUserBoards, setUnbornEntry, getUnbornEntry, isUnborn, getJournalEntry, peekJournalEntry, peekJournalEntries, softDeleteEntry } from './persistence/entries';
 export { isPairedPlanBoard, getPairedPageId, getFirstPlanPageId, getPagePlanIds, getPlanBoardId, getOrCreatePlanBoard, pairBoardWithPage, unpairPlanBoard, unpairedFrom } from './persistence/planPairing';
 export { getJournalEntryIncludingDeleted, restoreEntry, restoreTogether } from './persistence/restore';
+export { trashWholeProject, projectGoneWith, restoreWholeProject } from './persistence/projectTrash';
 export { type SystemBoardKind, getSystemKind, getOrCreateSystemBoard, reconcileSystemBoard } from './persistence/systemBoards';
 export { getDrawers, getDrawer, saveDrawer, createDrawer, renameDrawer, softDeleteDrawer, setProjectDrawer } from './persistence/drawers';
 import './persistence/seams';
