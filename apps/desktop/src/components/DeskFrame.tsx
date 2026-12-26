@@ -398,7 +398,10 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const s = stage.getBoundingClientRect();
       const winW = window.innerWidth;
       // a window scrollbar is not a narrower window: if something above the frame ever makes the window scroll, her sheet keeps its width (a page never resizes while she types)
-      const w = Math.round(PAGE_W_BASE * pageScaleFor(s.width + Math.max(0, winW - root.clientWidth), s.height, 0, winW));
+      const atWindow = pageScaleFor(s.width + Math.max(0, winW - root.clientWidth), s.height, 0, winW);
+      const rail = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
+      // under NARROW_W the sheet is as narrow as a prose Page where the rail and it do not fit side by side
+      const w = Math.round(PAGE_W_BASE * (winW < NARROW_W ? narrowRestFor(atWindow, winW, rail && rail.width > 0 ? rail.right : 0, menuLane(root.getAttribute('data-theme'))) : atWindow));
       stage.style.setProperty('--wz-script-w', `${w}px`);
       const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
       // NOMAD N2's rule, as for a prose Page: a menu floating from the point she pressed stands over the sky and takes no room (and publishes no shared width)
