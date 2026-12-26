@@ -29,6 +29,7 @@ try {
         "export { readPublication, publicationPrint } from './reorg/publishing';",
         "export { publicationText } from './reorg/publishingText';",
         "export { proseDocx } from './store/proseDocx';",
+        "export { trackedDoc } from './store/trackedDoc';",
         "export { readDocx } from './store/importFile/docx';",
         "export { planImport } from './store/importFile/plan';",
         "export { makeFile } from './store/importFile/make';",
@@ -162,6 +163,13 @@ try {
   const first = cPages2[0], fy = yRuns({ runs: first.runs.filter((r) => r.y < 200) }), cNotes = cPages2.find((p) => p.runs.some((r) => r.text === 'Notes'));
   ok('NT4b Chicago PDF: at a page\'s foot a blank line between footnotes; on the Notes page a note one-spaced, begun half an inch in', JSON.stringify(gapsOf(fy)) === JSON.stringify([24]) && gapsOf(yRuns(cNotes)).some((g) => Math.abs(g - 13.8) < 0.2) && Math.abs(startX(cNotes, 'second note') - 108) < 0.6, { fy, gaps: gapsOf(yRuns(cNotes)), page: first.runs.filter((r) => r.y < 200) });
   ok('NT4c footnotes and endnotes together: the endnotes keep i, ii', /lowerRoman/.test(cw2.xml) && !!run(cPages2[0], 'i') && !!cPages2[0].runs.some((r) => r.text === '1'), null);
+
+  // her changes shown (Track Changes): the same page of notes, once
+  const tn = noted('mla'), tp = S.readPublication(tn.ids[0]);
+  const older = tp.parts.map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === 'string' && ['md', 'txt', 'src'].includes(k) ? v.replace('paid badly', 'paid well') : v])));
+  const tb = S.proseDocx(tp.title, tp.parts, null, null, null, [], undefined, null, { parts: older, merge: S.trackedDoc });
+  const tx = partOf(tb, 'word/document.xml'), tt = parasOf(tx).map((x) => x.text.trim());
+  ok('NT8 with Changes Shown: her change is marked, "Notes" stands once before Works Cited, the endnotes are 1, 2 at a section\'s end', /<w:(ins|del) /.test(tx) && tt.filter((t) => t === 'Notes').length === 1 && tt.indexOf('Notes') < tt.indexOf('Works Cited') && /<w:numFmt w:val="decimal"\/>/.test(tx) && /sectEnd/.test(partOf(tb, 'word/settings.xml') ?? ''), { tt });
 
   const read2 = await S.readDocx(new Uint8Array(mw.bytes), { parse: parseXml });
   const into2 = S.createBinder('Notes back');
