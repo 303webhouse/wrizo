@@ -198,8 +198,12 @@ try {
   const asSet = (parts) => parts;
   await S.downloadWord(listing, null, null, null, 'Keeping the Light', null, asSet);
   const source = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
-  const hands = ['reorg/ExportWindow.tsx', 'reorg/ExportProject.tsx'].map((f) => /downloadWord\([^\n]*formattedRun\(parts, format,/.test(source(f)));
-  ok('WD10 Word: her Contents is counted as she set the file, and both windows hand that over', globalThis.wzCounted?.shape === asSet && hands.every(Boolean), { handed: typeof globalThis.wzCounted?.shape, hands });
+  // SUPERSEDED (EXPORT, Dec 26, L124: a printed book's running heads are part of what she set, so each window hands its format with them), the old lines verbatim:
+  //   const hands = ['reorg/ExportWindow.tsx', 'reorg/ExportProject.tsx'].map((f) => /downloadWord\([^\n]*formattedRun\(parts, format,/.test(source(f)));
+  //   ok('WD10 Word: her Contents is counted as she set the file, and both windows hand that over', globalThis.wzCounted?.shape === asSet && hands.every(Boolean), { handed: typeof globalThis.wzCounted?.shape, hands });
+  const hands = [['reorg/ExportWindow.tsx', 'headed'], ['reorg/ExportProject.tsx', 'picks']].map(([f, name]) => new RegExp('downloadWord\\([^\\n]*formattedRun\\(parts, ' + name + ',').test(source(f))
+    && new RegExp('const ' + name + ' = useMemo\\(\\(\\) => withHeads\\(format,').test(source(f)));
+  ok('WD10 Word: her Contents is counted as she set the file, running heads and all, and both windows hand that over', globalThis.wzCounted?.shape === asSet && hands.every(Boolean), { handed: typeof globalThis.wzCounted?.shape, hands });
 
   // her words as Track Changes kept them, with her paragraphs indented: set the same way as hers, only what she changed is marked
   const keptWords = { ...pub, parts: pub.parts.map((q) => ({ ...q, md: q.md.replace(P3.slice(0, 20), ''), src: (q.src ?? q.md).replace(P3.slice(0, 20), '') })) };
