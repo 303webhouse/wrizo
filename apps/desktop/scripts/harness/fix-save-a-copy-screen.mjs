@@ -193,6 +193,9 @@ try { await withHarness(async (app) => {
   await until("!!document.querySelector('.script-el, .script-el-active')", 20000);
   await sleep(900);
   await textMenu(); await fold(); await setName('first pass'); await keys('Enter', 'Enter', 13); await sleep(300);
+  const foot = await ev("(() => { const f = document.querySelector('.wz-sliver [data-script-foot]'); return f ? [...f.querySelectorAll('.reorg-foot-row .reorg-foot-word')].map((e) => e.textContent) : null; })()");
+  ok('S11: in a script it is a row of the foot, beside Tags', !!foot && foot.length === 2 && foot[0] === 'Saved Copies' && foot[1] === 'Tags', J(foot));
+  await shot('machina-script-fold');
   await ev("(() => { const e = [...document.querySelectorAll('.script-el, .script-el-active')].find((x) => x.textContent === 'Eleven.'); e.click(); return true; })()"); await sleep(300);
   await keys('End', 'End', 35);
   await app.typeKeys(' Twelve.'); await sleep(2500);
@@ -202,10 +205,11 @@ try { await withHarness(async (app) => {
   await sleep(1400);
   const sc = await ev("({ lines: [...document.querySelectorAll('.wz-copy-line')].map((l) => [l.dataset.el, l.textContent, l.hasAttribute('data-gone')]) })");
   ok('S11: the copy reads as a script, and the line she changed is marked', typed.includes('Twelve.') && sc.lines.length === 4 && sc.lines[2][0] === 'character' && sc.lines[3][1] === 'Eleven.' && sc.lines[3][2] === true && sc.lines[1][2] === false, J({ typed, sc }));
-  await shot('machina-script-2560');
   // (its drawer fades in: read once it has come)
   await until("(() => { const p = document.querySelector('.wz-tutor-panel'); return !!p && parseFloat(getComputedStyle(p).opacity) > 0.99; })()", 6000);
   const lit2 = await seen();
+  await sleep(800);
+  await shot('machina-script-2560');
   ok('S11: the script\'s copy is as bright while she writes (its drawer\'s own slow fade-in ends)', lit2.all >= 0.98, J(lit2));
   const meta = await ev("document.querySelector('.wz-copy-meta').textContent");
   ok('S11: its count is of the script\'s words', / · [1-9][0-9]* words$/.test(meta), meta);
@@ -263,7 +267,9 @@ try { await withHarness(async (app) => {
     await ev(`localStorage.setItem('wrizo-theme', ${J(look)}); window.wrizoTheme.set(${J(look)}); window.wrizoThemePrefs.set({ page: ${J(tone)} }); true`);
     await sleep(500);
     await open('low', w, h);
+    await ev(`document.documentElement.setAttribute('data-room', ${J(tone)}); true`); await sleep(1500);
     await openNamed(); await sleep(1200);
+    if (look === 'nomad') ok(`${name}: it is night in Nomad's room`, (await ev("document.documentElement.getAttribute('data-nomad-room')")) !== 'light');
     const r = await rects();
     const edge = await ev("(() => { const g = document.querySelector('.wz-tutor-grip'); return { right: Math.round(document.documentElement.clientWidth - document.querySelector('.wz-copy').getBoundingClientRect().right), grip: g ? getComputedStyle(g).visibility : 'none', lit: document.querySelectorAll('.wz-pgedge--right [aria-pressed=\\'true\\'], .wz-pgedge--right [aria-selected=\\'true\\']').length }; })()");
     await shot(name);
