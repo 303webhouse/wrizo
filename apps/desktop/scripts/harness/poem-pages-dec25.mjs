@@ -1,6 +1,6 @@
 // EVERY POEM OF A COLLECTION BEGINS A PAGE (NOMAD, Dec 25; Fable, 4:36 pm: "In a Poetry Collection every poem begins a page: in the count at the foot, in Publish, in the PDF and the Word file, and its Contents says that page"). As she does it:
 // New, Poem, Poetry Collection; two poems written; no reload. The rules themselves, without a browser: verse-unit-dec24.mjs V6 and V7.
-//   E1  the foot of Poem 2 says page 4 of 9: Title Page, Contents, Poem 1, then hers
+//   E1  the foot of Poem 2 says page 3 of 3: Contents, Poem 1, then hers (the empty Sections and the Title Page of a Doc with no name take no page; Fable, Dec 26, 12:17 pm)
 //   E2  Publish's Contents gives each Section after it the next page, 3 to 9
 //   E3  Export says 9 Pages, the PDF has 9, and the Word file begins eight of its nine Sections on a new page
 //   E4  Poem 2 moved before Poem 1: the Contents and the foot follow
@@ -33,7 +33,9 @@ try {
     const steps = [await press('[data-category="reorg-docs"]'), await press('.wz-one-new', 1200), await press('[data-new-more="poem"]', 700), await press('[data-new-list="poem"] [data-new-preset="poetry-collection"]', 2200)];
     steps.push(await section('Poem 1')); await write(['At low water the road comes up', 'white as a held breath.']); const f1 = await foot();
     steps.push(await section('Poem 2')); await write(['It keeps the hour and the hand', 'that would not let it swing.']); const f2 = await foot();
-    ok('E1 the foot says Poem 1 on page 3 and Poem 2 on page 4, of 9', steps.every(Boolean) && J(f1) === '[3,9]' && J(f2) === '[4,9]', { steps, f1, f2 });
+    // SUPERSEDED (Fable, Dec 26, 12:17 pm: the foot counts what goes out, so a Section with nothing in it has no page but the one she is in). The old line verbatim:
+    //> ok('E1 the foot says Poem 1 on page 3 and Poem 2 on page 4, of 9', steps.every(Boolean) && J(f1) === '[3,9]' && J(f2) === '[4,9]', { steps, f1, f2 });
+    ok('E1 the foot says Poem 1 on page 2 of 2, then Poem 2 on page 3 of 3', steps.every(Boolean) && J(f1) === '[2,2]' && J(f2) === '[3,3]', { steps, f1, f2 });
     // SUPERSEDED (Fable, Dec 26, 10:28 am: Sections with nothing in them stay home until she ticks them; E2 to E4 read the whole Doc, so every Section is ticked first). The old line verbatim:
     //> const pub = await press('.desk-mode-tab[data-mode-key="publish"]', 3500), c1 = await contents();
     const pub = await press('.desk-mode-tab[data-mode-key="publish"]', 3500) && await press('[data-pub-all]', 2000), c1 = await contents();

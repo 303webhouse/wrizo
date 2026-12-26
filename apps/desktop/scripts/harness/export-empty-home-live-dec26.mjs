@@ -10,6 +10,7 @@
 //   EH6  This Project: a Page with nothing stands unticked and says so; inside a Page, its Sections with nothing stay home; ticked, the Page's name goes
 //   EH7  one Section alone goes as it did: no ticks, and its file is made
 //   EH9  in a Doc with no name the empty Title Page has nothing to print: it stays home
+//   EH10 the count at her page's foot is the files' (Fable, Dec 26, 12:17 pm): as many pages as Export says as it opens, and one more while she stands in an empty Section
 //   EH0  every page opened and every control was reached
 // Run: node scripts/harness/export-empty-home-live-dec26.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ const { menuAt } = await import('../menu-at.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['EH1', 'EH8', 'EH2', 'EH3', 'EH4', 'EH5', 'EH6', 'EH7', 'EH9', 'EH0'];
+const NAMES = ['EH1', 'EH8', 'EH2', 'EH3', 'EH4', 'EH5', 'EH6', 'EH7', 'EH9', 'EH10', 'EH0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -172,7 +173,7 @@ await withHarness(async (app) => {
   const pg = (list, x) => list.find((p) => p.name === x);
   ok('EH6 This Project: a Page with nothing stands unticked and says so, a Page\'s Sections with nothing stay home, and ticked the Page\'s name goes',
     p6.length === 3 && !!pg(p6, 'Ideas') && !pg(p6, 'Ideas').on && !pg(p6, 'Ideas').shut && pg(p6, 'Ideas').end === 'No Words' && !!pg(p6, 'Tide Report')?.on && !!pg(p6, 'Low Tide')?.on && pg(p6, 'Tide Report').count === '7 Sections'
-    && /^3 Pages · [\d,]+ Words$/.test(h6 || '') && line(t6, 'Chapter One') && line(t6, 'Low Tide') && !/Findings|Works Cited|Title Page|Ideas/.test(t6) && !!pg(p6b, 'Ideas')?.on && line(t6b, 'Ideas') && !/Findings|Works Cited/.test(t6b),
+    && /^2 Pages · [\d,]+ Words$/.test(h6 || '') && line(t6, 'Chapter One') && line(t6, 'Low Tide') && !/Findings|Works Cited|Title Page|Ideas/.test(t6) && !!pg(p6b, 'Ideas')?.on && line(t6b, 'Ideas') && !/Findings|Works Cited/.test(t6b),
     { p6, h6, t6: t6.slice(0, 600), t6b: t6b.slice(-300) });
   await closeWindow();
 
@@ -192,6 +193,18 @@ await withHarness(async (app) => {
   ok('EH9 in a Doc with no name the empty Title Page has nothing to print: it stays home',
     J(name(r9.rows.filter((r) => !r.on).map((r) => r.id))) === J(['untTitle']) && r9.rows.find((r) => r.id === ids.untTitle)?.end === 'No Words' && c9 === '1 of 2 Sections', { rows: r9.rows.map((r) => `${name([r.id])[0]}:${r.on}:${r.end}`), c9 });
   await closeWindow();
+
+  // ---- EH10, the count at her page's foot is the files' ----
+  const foot = () => ev("(() => { const e = document.querySelector('.wz-pagecount'); return e && [+e.dataset.pageN, +e.dataset.pageM]; })()");
+  const standing = async (page) => { ids = await open(page); await until("!!document.querySelector('.wz-pagecount')", 'the count', 15000); await sleep(1500); return foot(); };
+  const f1 = await standing('summary');
+  await frame('EH-10-foot-machina-2560');
+  await openWindow(); await press(`${W} [data-export-way="docx"]`, 700);
+  await until(`/Pages?\\b/.test(document.querySelector('${W} [data-export-sum]')?.textContent || '')`, 'Word pages in the head', 15000);
+  const inWindow = +(/(\d+) Pages?/.exec((await textOf(`${W} [data-export-sum]`)) ?? '')?.[1] ?? 0);
+  await closeWindow();
+  const f2 = await standing('findings');
+  ok("EH10 the count at her page's foot is as many pages as Export says, and one more while she stands in an empty Section", !!f1 && !!f2 && inWindow > 1 && f1[1] === inWindow && f2[1] === inWindow + 1, { f1, inWindow, f2 });
 
   // ---- the other rooms and the small screen, to be looked at ----
   for (const [look, theme, width, height] of [['machina-1366', 'machina', 1366, 768], ['arbor-2560', 'plateau', 2560, 1250], ['flux-2560', 'flux', 2560, 1250], ['nomad-1366', 'nomad', 1366, 768]]) {
