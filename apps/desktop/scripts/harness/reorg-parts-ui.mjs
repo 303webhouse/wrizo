@@ -216,7 +216,12 @@ await withHarness(async (app) => {
   await app.evalJs(click('.reorg-top [data-top-part-count]')); await sleep(300);
   const g4 = await app.evalJs("(() => { const d = document.querySelector('[data-top-parts-drop]'); return d ? { rows: d.querySelectorAll('[data-part-row]').length, tools: !!d.querySelector('[data-parts-tools], [data-part-more], [data-parts-new], [data-parts-split]') } : null; })()");
   await app.evalJs("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null"); await sleep(250);
-  ok('G4 the top rail\'s Parts drop is a plain list: four rows, no tools', !!g4 && g4.rows === 4 && !g4.tools, g4);
+  // SUPERSEDED (Dec 25, Fable 5:31 pm: the list under the crumb ends with New Section; no other tool stands in it), verbatim:
+  //> ok('G4 the top rail\'s Parts drop is a plain list: four rows, no tools', !!g4 && g4.rows === 4 && !g4.tools, g4);
+  const foot = await app.evalJs("(() => { const d = document.querySelector('[data-top-connect-list], [data-top-parts-drop]'); if (!d) { document.querySelector('.reorg-top [data-top-part-count]')?.click(); } return null; })()"); await sleep(300);
+  const g4b = await app.evalJs("(() => { const d = document.querySelector('[data-top-parts-drop]'); if (!d) return null; const tools = [...d.querySelectorAll('[data-parts-tools], [data-part-more], [data-parts-new], [data-parts-split]')]; return { rows: d.querySelectorAll('[data-part-row]').length, tools: tools.length, foot: tools.length === 1 && tools[0].classList.contains('reorg-parts-newfoot') }; })()"); void foot;
+  await app.evalJs("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null"); await sleep(250);
+  ok('G4 [successor] the Parts drop is her list and, at its end, New Section: four rows, no other tools', !!g4b && g4b.rows === 4 && g4b.foot, { g4, g4b });
 
   // ---- LIST, COLOUR, LEVEL, MOVE ---------------------------------------------------------------------------------------------------------
   await open(app, 'machina', true, 'pu-1'); await stage(app, 'draft'); await partsTab(app);
