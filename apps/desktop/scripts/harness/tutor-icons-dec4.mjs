@@ -13,7 +13,7 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
-const { openFoot } = await import('../menu-at.mjs');
+const { menuAt, openFoot } = await import('../menu-at.mjs');
 
 const VARIANTS = [['plateau', 'Arbor night', 'night'], ['plateau', 'Arbor day', 'day'], ['flux', 'Flux', null], ['machina', 'Machina', 'night']];
 const checks = [];
@@ -95,8 +95,10 @@ const openPage = async (app, theme, room) => {
   if (room) await app.evalJs(`(window.arbor2Clock || window.machina2Clock) && (window.arbor2Clock || window.machina2Clock)(${J(room === 'day' ? '12:00' : '23:00')}); null`);
   await sleep(1200);
   await app.evalJs(SPY);
-  if (!(await app.evalJs(`document.querySelector(${J(PANEL)})?.getAttribute('data-open') === 'true'`))) await press(app, '.wz-tutor-grip');
-  if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) await press(app, '#wz-tutor-tab-tutor');
+  // PARKED (a press on the tab that is open shuts the menu, since the menus of Dec 25). As it stood:
+  //> if (!(await app.evalJs(`document.querySelector(${J(PANEL)})?.getAttribute('data-open') === 'true'`))) await press(app, '.wz-tutor-grip');
+  //> if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) await press(app, '#wz-tutor-tab-tutor');
+  await menuAt(app, 'right', 'tutor'); await sleep(600);
   await openFoot(app, ['keeps']);   // (her Facts and notes stand under What the AI Keeps since the menus of Dec 25)
   await until(app, `!!document.querySelector(${J(SEND)}) && !!document.querySelector(${J(BIBLE_ADD)})`, 'Feedback');
   const worn = await app.evalJs("document.documentElement.getAttribute('data-theme')");
@@ -141,8 +143,10 @@ async function send(app, tag) {
 
 // S4's Escape is the app's own too: it shuts the drawer. Open it again, by its grip, before the next press
 const reopen = async (app) => {
-  if (!(await app.evalJs(`document.querySelector(${J(PANEL)})?.getAttribute('data-open') === 'true'`))) { await press(app, '.wz-tutor-grip'); await sleep(600); }
-  if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) await press(app, '#wz-tutor-tab-tutor');
+  // PARKED (a press on the tab that is open shuts the menu, since the menus of Dec 25). As it stood:
+  //> if (!(await app.evalJs(`document.querySelector(${J(PANEL)})?.getAttribute('data-open') === 'true'`))) { await press(app, '.wz-tutor-grip'); await sleep(600); }
+  //> if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) await press(app, '#wz-tutor-tab-tutor');
+  await menuAt(app, 'right', 'tutor'); await sleep(600);
   await openFoot(app, ['keeps']);   // (her Facts and notes stand under What the AI Keeps since the menus of Dec 25)
 };
 
