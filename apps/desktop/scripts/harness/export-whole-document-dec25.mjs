@@ -11,6 +11,14 @@
 //   WD7  Word, no names and each Section on its own page
 //   WD8  Word: a formatted file comes back as the same Sections and the same words
 //   WD9  Word with her changes shown: her face, size and guide stay
+//   PD1  PDF, nothing picked: Courier Prime at 12 as before (a Page's born size does not move it)
+//   PD2  PDF, her face: picked, or set on each Page (two faces in one file), with its own letters embedded and drawn on screen; a letter's dress face stays out of it
+//   PD3  PDF, a face from her own computer: Tinos stands in; the window can ask which faces a PDF can hold
+//   PD4  PDF, her size: words, names, notes' numbers and the page number
+//   PD5  PDF, justified: every full line of a paragraph ends at the right margin, its last line does not
+//   PD6  PDF, first lines in, or room between (even under MLA)
+//   PD7  PDF, names centred; no names and each Section on its own page
+//   PD8  PDF, her Index: its page numbers are the pages of the file as she formats it
 // Run: node scripts/harness/export-whole-document-dec25.mjs  (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,6 +46,10 @@ try {
         "export { planImport } from './store/importFile/plan';",
         "export { makeFile } from './store/importFile/make';",
         "export { applyStyleGuide } from './reorg/docKindActs';",
+        "export { readWoff, measureText } from './store/pdfWriter';",
+        "export * as faces from './store/pdfFaces';",
+        "export { emptyIndex, addEntry } from './store/bookIndex';",
+        "export { saveIndex } from './reorg/indexActs';",
       ].join('\n'),
       resolveDir: SRC, loader: 'ts',
     },
@@ -162,6 +174,77 @@ try {
   const shown = { parts: dressed(pub, { face: 'Lora' }).parts.map((q) => ({ ...q, md: q.md.replace(P3.slice(0, 20), ''), src: (q.src ?? q.md).replace(P3.slice(0, 20), '') })), merge: S.trackedDoc };
   const w9 = S.proseDocx(pub.title, dressed(pub, { face: 'Lora' }).parts, null, null, null, [], undefined, null, shown);
   ok('WD9 with her changes shown, her face stays in the file\'s defaults', /<w:ins |<w:del /.test(partOf(w9, 'word/document.xml')) && /w:ascii="Lora"/.test(/<w:rPrDefault>.*?<\/w:rPrDefault>/s.exec(partOf(w9, 'word/styles.xml'))?.[0] ?? ''), partOf(w9, 'word/styles.xml').slice(0, 300));
+
+  // ---- the PDF
+  const fontsOf = async (family) => Promise.all(['latin-400-normal', 'latin-ext-400-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource', family, 'files', `${family}-${s}.woff`))), family === 'courier-prime' ? undefined : 'x')));
+  const COURIER = await fontsOf('courier-prime'), TINOS = await fontsOf('tinos'), ARIMO = await fontsOf('arimo');
+  const printed = async (x) => S.publicationPrint(x, null);
+  const runsOf = (out) => out.pages.flatMap((pg, i) => pg.runs.map((r) => ({ ...r, page: i, size: r.size ?? 12 })));
+  const embedded = (out, name) => new RegExp(`/BaseFont /WRIZ[A-Z]+\\+${name}\\b`).test(Buffer.from(out.bytes).toString('latin1'));
+  const linesOf = (out, fonts = COURIER) => {
+    const rows = new Map();
+    for (const r of runsOf(out)) { const k = `${r.page}:${r.y.toFixed(1)}`; rows.set(k, [...(rows.get(k) ?? []), r]); }
+    return [...rows.values()].map((rs) => { const s = rs.slice().sort((a, b) => a.x - b.x); const last = s[s.length - 1]; return { page: s[0].page, y: s[0].y, x: s[0].x, right: last.x + S.measureText(fonts, last.text, last.size), text: s.map((r) => r.text).join(''), runs: s }; })
+      .sort((a, b) => a.page - b.page || b.y - a.y);
+  };
+  const lineStart = (ls, t) => ls.find((l) => l.text.startsWith(t));
+
+  const d0 = await printed(pub);
+  const own0 = runsOf(d0).filter((r) => r.family);
+  ok('PD1 PDF, nothing picked: Courier Prime at 12 as before (a Page born at 11 does not move it); only the word she set in Arial draws in its own', !d0.pages[0].family && runsOf(d0).every((r) => r.size <= 12) && runsOf(d0).some((r) => r.size === 12) && embedded(d0, 'CourierPrime') && !embedded(d0, 'Tinos') && own0.length === 1 && own0[0].text === 'own' && own0[0].family === 'wz-pdf-arial' && embedded(d0, 'Arimo'), own0.map((r) => [r.text, r.family]));
+
+  const d2 = await printed(dressed(pub, { face: 'Lora' }));
+  ok('PD2 PDF, her face picked: its own letters embedded, drawn on screen in the same ones', !!d2 && !d2.missing && embedded(d2, 'Lora') && !embedded(d2, 'CourierPrime') && runsOf(d2).every((r) => /wz-pdf-lora/.test(r.family ?? '')) && /@font-face\{font-family:'wz-pdf-lora'/.test(d2.pages[0].faces ?? '') && /lora-latin-400-normal/.test(d2.pages[0].faces ?? ''), d2?.missing ?? runsOf(d2).slice(0, 4).map((r) => [r.text.slice(0, 16), r.family]));
+  const two = make(null, [{ name: 'One', text: P1, settings: { face: { name: 'EB Garamond', generic: 'serif', source: 'bundled' } } }, { name: 'Two', text: P2, settings: { face: { name: 'Arial', generic: 'sans-serif', source: 'named', fallback: 'Arimo' } } }]);
+  const d2b = await printed(S.readPublication(two.ids[0]));
+  const at = (out, t) => runsOf(out).find((r) => r.text.includes(t));
+  ok('PD2b PDF, the faces she set on two Pages, both in one file, nothing picked', embedded(d2b, 'EBGaramond') && embedded(d2b, 'Arimo') && /eb-garamond/.test(at(d2b, 'Lighthouse')?.family ?? '') && /arial/.test(at(d2b, 'record')?.family ?? ''), [at(d2b, 'Lighthouse')?.family, at(d2b, 'record')?.family]);
+  const letter = make(null, [{ name: 'A Letter', text: '12 May\nDear Ada,\nThe light is lit.\nYours,\nBell', template: 'letter' }]);
+  const lPub = S.readPublication(letter.ids[0]);
+  const d2c = await printed(lPub);
+  ok('PD2c PDF, a letter\'s own dress face stays out of it (Word wears it, as before)', lPub.parts[0].face === 'EB Garamond' && !embedded(d2c, 'EBGaramond') && embedded(d2c, 'CourierPrime') && /w:ascii="EB Garamond"/.test(partOf(S.proseDocx(lPub.title, lPub.parts, null), 'word/document.xml')), [lPub.parts[0].face, lPub.parts[0].dress]);
+
+  const own = make(null, [{ name: 'One', text: P1, settings: { face: { name: 'Comic Sans MS', generic: 'serif', source: 'device' } } }]);
+  const d3 = await printed(S.readPublication(own.ids[0]));
+  ok('PD3 PDF, a face from her own computer: Tinos stands in, and the window can ask which faces it can hold', !!d3 && !d3.missing && embedded(d3, 'Tinos') && S.faces.pdfCanSet('Lora') && S.faces.pdfCanSet('Chakra Petch') && !S.faces.pdfCanSet('Comic Sans MS') && ['Crimson Pro', 'Lora', 'EB Garamond', 'Source Serif 4', 'Times New Roman', 'Figtree', 'Source Sans 3', 'Titillium Web', 'Atkinson Hyperlegible', 'Arial', 'Courier Prime', 'Chakra Petch'].every(S.faces.pdfCanSet), d3?.missing);
+  const every = await Promise.all(['Crimson Pro', 'Lora', 'EB Garamond', 'Source Serif 4', 'Times New Roman', 'Figtree', 'Source Sans 3', 'Titillium Web', 'Atkinson Hyperlegible', 'Arial', 'Courier Prime', 'Chakra Petch'].map(async (face) => { const out = await printed(dressed(pub, { face })); return [face, !!out && !out.missing && !!out.bytes?.length, out?.missing]; }));
+  ok('PD3b PDF: each of the twelve faces makes its file, with none of her letters missing', every.every(([, good]) => good), every.filter(([, good]) => !good));
+
+  const d4 = await printed(dressed(pub, { size: 14 }));
+  const sizes = runsOf(d4).filter((r) => !/^\d+$/.test(r.text.trim()) && r.size >= 12);
+  ok('PD4 PDF, her size: words and names at 14, the notes keep theirs', sizes.length > 6 && sizes.every((r) => r.size === 14) && runsOf(d4).some((r) => r.size === 10) && at(d4, 'Introduction')?.size === 14, sizes.filter((r) => r.size !== 14).map((r) => [r.text.slice(0, 20), r.size]));
+
+  for (const [label, face, fonts] of [['Courier', undefined, COURIER], ['Arial', 'Arial', ARIMO]]) {
+    const dj = await printed(dressed(pub, { justify: true, ...(face ? { face } : {}) }));
+    const ls = linesOf(dj, fonts);
+    const from = ls.findIndex((l) => l.text.startsWith('Lighthouse')), to = ls.findIndex((l, i) => i >= from && l.text.trimEnd().endsWith('there.'));
+    const para = from >= 0 && to > from ? ls.slice(from, to + 1) : [];
+    ok(`PD5 PDF, justified (${label}): every full line ends at the right margin, the paragraph's last does not`, para.length > 1 && para.slice(0, -1).every((l) => Math.abs(l.right - 540) < 0.6) && para[para.length - 1].right < 539, para.map((l) => [Math.round(l.right * 10) / 10, l.text.slice(0, 18)]));
+  }
+  const gapOf = (ls, a, b) => { const x = ls.findIndex((l) => l.text.startsWith(a)), y = ls.findIndex((l) => l.text.startsWith(b)); return { x: ls[x], y: ls[y], prev: ls[y - 1], pitch: ls[x] && ls[x + 1] ? ls[x].y - ls[x + 1].y : 0, step: ls[y - 1] && ls[y] ? ls[y - 1].y - ls[y].y : 0 }; };
+  const d6 = await printed(dressed(pub, { firstLine: true }));
+  const g6 = gapOf(linesOf(d6), 'Lighthouse', 'The record');
+  ok('PD6 PDF, first lines in: each paragraph half an inch in, no room between', !!g6.x && !!g6.y && Math.abs(g6.x.x - 108) < 0.5 && Math.abs(g6.y.x - 108) < 0.5 && Math.abs(g6.step - g6.pitch) < 0.5, [g6.x?.x, g6.y?.x, g6.pitch, g6.step]);
+  const d6b = await printed(dressed(S.readPublication(mla().ids[0]), { firstLine: false }));
+  const g6b = gapOf(linesOf(d6b, TINOS), 'Lighthouse', 'The record');
+  ok('PD6b PDF under MLA, room between: no first line in, and more room between her paragraphs than between their lines', !!g6b.x && !!g6b.y && Math.abs(g6b.x.x - 72) < 0.5 && Math.abs(g6b.y.x - 72) < 0.5 && g6b.step > g6b.pitch + 8, [g6b.x?.x, g6b.y?.x, g6b.pitch, g6b.step]);
+
+  const d7 = await printed(dressed(pub, { nameAt: 'center' }));
+  const name = linesOf(d7).find((l) => l.text === 'Introduction');
+  ok('PD7 PDF, Section names centred', !!name && Math.abs((name.x + name.right) / 2 - 306) < 1, [name?.x, name?.right]);
+  const d7b = await printed(dressed(pub, { bare: true, ownPage: true }));
+  ok('PD7b PDF, no names and each Section on its own page', d7b.pages.length === 2 && !runsOf(d7b).some((r) => r.text === 'Introduction' || r.text === 'Keepers') && d7b.pages[1].runs[0]?.text.startsWith('The record'), d7b.pages.map((pg) => pg.runs.slice(0, 2).map((r) => r.text.slice(0, 20))));
+  const filler = Array.from({ length: 20 }, () => P1).join('\n');
+  const indexed = make(null, [{ name: 'One', text: filler }, { name: 'Two', text: 'Herring went into the brine.' }, { name: 'Index', text: '' }]);
+  S.saveIndex(indexed.doc.id, S.addEntry(S.emptyIndex(), 'herring', '2026-12-25T00:00:00.000Z', 'herring').index);
+  const pagesSaid = async (format) => {
+    const out = await printed(dressed(S.readPublication(indexed.ids[0]), format));
+    const ls = linesOf(out), at = ls.find((l) => l.text.startsWith('Herring went'))?.page;
+    const row = ls.find((l) => /^herring\b.*\d\s*$/.test(l.text));
+    return { at: at === undefined ? null : at + 1, said: row ? Number(row.text.match(/(\d+)\s*$/)[1]) : null, row: row?.text };
+  };
+  const i0 = await pagesSaid({}), i8 = await pagesSaid({ size: 24 });
+  ok('PD8 PDF, her Index: its page numbers are those of the file as she formats it', i0.at === i0.said && i8.at === i8.said && i8.at > i0.at, [i0, i8]);
   done();
 } catch (e) {
   ok('the check ran to its end', false, String((e && e.stack) || e));

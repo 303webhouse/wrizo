@@ -4,7 +4,7 @@
 
 /** One run of text: `x`, `y` are its baseline start in points from the page's bottom left. `size` is its point size (12 when absent; a character is 0.6 of it wide); `fonts` are the fonts it may be drawn from,
  *  by their place in the list (a bold run names the bold faces), every font when absent. */
-export interface PdfRun { x: number; y: number; text: string; size?: number; fonts?: readonly number[] }
+export interface PdfRun { x: number; y: number; text: string; size?: number; fonts?: readonly number[]; /** the face the window draws it in, where it is one of hers */ family?: string }
 /** A thin level line (an underline, a strike), from `x1` to `x2` at `y`. */
 export interface PdfRule { x1: number; x2: number; y: number }
 /** A JPEG set on a page: its lower left corner and size in points, and its own size in pixels. */
@@ -20,6 +20,8 @@ export interface PdfFont {
   ascent: number;
   descent: number;
   capHeight: number;
+  /** the room a line keeps between its descent and the next line's ascent */
+  gap?: number;
   /** a face whose letters are not one width (the manuscript's Times): its name, and each glyph's advance in thousandths of the size */
   name?: string;
   advance?: Map<number, number>;
@@ -126,6 +128,7 @@ export async function readWoff(woff: Uint8Array, face?: string): Promise<PdfFont
     bbox: [36, 38, 40, 42].map((o) => scale(s16(table('head'), o))),
     ascent: scale(s16(table('hhea'), 4)),
     descent: scale(s16(table('hhea'), 6)),
+    gap: scale(s16(table('hhea'), 8)),
     capHeight: scale(s16(table('OS/2'), 88)),
   };
 }
@@ -190,7 +193,8 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][]
 
   const resources = fonts.map((font, i) => {
     if (used[i].size === 0) return '';
-    const name = `WRIZO${'ABCDEFGH'[i]}+${font.name ?? 'CourierPrime'}`;
+    const tag = i < 26 ? `WRIZO${String.fromCharCode(65 + i)}` : `WRIZ${String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26))}`;   // six letters, each font its own
+    const name = `${tag}+${font.name ?? 'CourierPrime'}`;
     const file = addStream(font.sfnt, ` /Length1 ${font.sfnt.length}`);
     const descriptor = add(`<< /Type /FontDescriptor /FontName /${name} /Flags ${font.advance ? 34 : 33} /FontBBox [${font.bbox.join(' ')}] /ItalicAngle 0 /Ascent ${font.ascent} /Descent ${font.descent} /CapHeight ${font.capHeight} /StemV 80 /FontFile2 ${file} 0 R >>`);
     const cid = add(`<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${name} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R ${font.advance ? `/DW 500 /W [${[...used[i].keys()].sort((a, b) => a - b).map((g) => `${g} [${font.advance!.get(g) ?? 500}]`).join(' ')}]` : '/DW 600'} /CIDToGIDMap /Identity >>`);
