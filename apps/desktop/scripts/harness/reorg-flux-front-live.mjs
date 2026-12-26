@@ -44,7 +44,9 @@ const press = (sel) => `(() => { const b = document.querySelector(${q(sel)}); if
 const PAGE = "(() => ['.mode-pagecol', '.mode-page', '.forward-only-editor'].map((s) => { const p = document.querySelector(s); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(','); }).join('|'))()";
 const PS = "{ margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }";
 const CS = (sel, props, pseudo) => `(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; const c = getComputedStyle(e${pseudo ? ', ' + q(pseudo) : ''}); return ${q(props)}.reduce((o, p) => { o[p] = c.getPropertyValue(p); return o; }, {}); })()`;
-const TABS = "(() => { const row = document.querySelector('.wz-sliver-panel .wz-drawer-tabs'); if (!row) return null; return [...row.querySelectorAll('.wz-drawer-tab')].map((b) => ({ id: b.id.replace('wz-sliver-tab-', ''), text: (b.textContent || '').trim(), on: b.getAttribute('data-on') === 'true', off: b.getAttribute('data-disabled') === 'true', title: b.getAttribute('title') || '' })); })()";
+// SUPERSEDED (INK, Dec 26: since the Edge the menu's tabs stand as icons on the Page's edge, not in a row inside the panel), verbatim:
+//> const TABS = "(() => { const row = document.querySelector('.wz-sliver-panel .wz-drawer-tabs'); if (!row) return null; return [...row.querySelectorAll('.wz-drawer-tab')].map((b) => ({ id: b.id.replace('wz-sliver-tab-', ''), text: (b.textContent || '').trim(), on: b.getAttribute('data-on') === 'true', off: b.getAttribute('data-disabled') === 'true', title: b.getAttribute('title') || '' })); })()";
+const TABS = "(() => { const row = document.querySelector('.wz-pgedge--left .wz-drawer-tabs'); if (!row) return null; return [...row.querySelectorAll('.wz-drawer-tab')].map((b) => ({ id: b.id.replace('wz-sliver-tab-', ''), text: (b.textContent || '').trim(), on: b.getAttribute('data-on') === 'true', off: b.getAttribute('data-disabled') === 'true', title: b.getAttribute('title') || '' })); })()";
 
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
@@ -102,7 +104,6 @@ await withHarness(async (app) => {
   const before = await app.evalJs(PAGE);
   await drawer(app);
   const tabs = await app.evalJs(TABS);
-  console.log('PROBE', JSON.stringify(await app.evalJs("(() => [...document.querySelectorAll('.wz-pgedge--left .wz-drawer-tab')].map((b) => { const c = getComputedStyle(b), r = b.getBoundingClientRect(), a = getComputedStyle(b, '::before'); return { id: b.id, text: (b.textContent || '').trim(), on: b.getAttribute('data-on'), sel: b.getAttribute('aria-selected'), off: b.getAttribute('data-disabled'), color: c.color, bg: c.backgroundColor, bl: c.borderLeftColor + ' ' + c.borderLeftWidth, opacity: c.opacity, size: c.fontSize, w: Math.round(r.width), before: a.content.slice(0, 20), row: !!b.closest('.wz-sliver-panel') }; }))()")));
   // SUPERSEDED (Nov 25, VISUAL 1a.3: INK joins BUILD, EDIT and a Board, VISUAL's kit §3), the original, verbatim:
   // ok('FF1 the tab row reads MARKUP, TRACKS and MARKUP is open', Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'MARKUP,TRACKS' && tabs[0].on === true, tabs);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Front menu's tabs are Text, Ink, Sections in every theme): the original, verbatim:
@@ -127,6 +128,7 @@ await withHarness(async (app) => {
   // [Nov 30] the open tab's left side, and whether any block is still drawn on it (read here, while MARKUP is the open tab)
   const sideTab = await app.evalJs(CS('#wz-sliver-tab-text', ['border-left-color', 'border-left-width', 'border-right-color']));
   const blockTab = await app.evalJs(CS('#wz-sliver-tab-text', ['content'], '::before'));
+  const lit = await app.evalJs("[...document.querySelectorAll('.wz-pgedge--left .wz-drawer-tab')].map((b) => ({ on: b.getAttribute('data-on') === 'true', bg: getComputedStyle(b).backgroundColor }))");
   for (let i = 0; i < 2; i += 1) { await app.evalJs("(() => { for (const b of document.querySelectorAll('.wz-sliver-panel [data-text-fold][aria-expanded=\"false\"]')) b.click(); return null; })()"); await sleep(250); }
   const rawMarkup = await app.evalJs(RAW);
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The Front menu draws no COMMANDS buttons now.) As it stood, verbatim:
@@ -165,10 +167,14 @@ await withHarness(async (app) => {
   // ok('FF6 the open tab wears the mark, and no control in MARKUP or TRACKS is the browser\'s grey or white',
   //   !!barTab && barTab.width === '3px' && barTab.height === '24px' && barTab['background-color'] === BRASS && !!edgeTab && edgeTab['border-top-color'] === CYAN && edgeTab['text-transform'] === 'uppercase'
   //   && !!rawMarkup && rawMarkup.n >= 12 && rawMarkup.bad.length === 0 && !!rawTracks && rawTracks.n >= 4 && rawTracks.bad.length === 0, { barTab, edgeTab, rawMarkup, rawTracks });
-  ok('FF6-2 [successor] the open tab turns only its left side orange, and no control in MARKUP or TRACKS is the browser\'s grey or white',
-    !!sideTab && sideTab['border-left-color'] === BRASS && parseFloat(sideTab['border-left-width']) >= 2 && sideTab['border-right-color'] !== BRASS && sideTab['border-right-color'] !== CYAN && !!blockTab && /^(none|normal)$/.test(blockTab.content)
-    && !!edgeTab && edgeTab['border-top-color'] !== CYAN && edgeTab['text-transform'] === 'uppercase'
-    && !!rawMarkup && rawMarkup.n >= 12 && rawMarkup.bad.length === 0 && !!rawTracks && rawTracks.n >= 4 && rawTracks.bad.length === 0, { sideTab, blockTab, edgeTab, rawMarkup, rawTracks, barTab });
+  // SUPERSEDED (INK, Dec 26: the Edge marks the open tab by filling its icon; there is no left side and no capitals on it), verbatim:
+  //> ok('FF6-2 [successor] the open tab turns only its left side orange, and no control in MARKUP or TRACKS is the browser\'s grey or white',
+  //> !!sideTab && sideTab['border-left-color'] === BRASS && parseFloat(sideTab['border-left-width']) >= 2 && sideTab['border-right-color'] !== BRASS && sideTab['border-right-color'] !== CYAN && !!blockTab && /^(none|normal)$/.test(blockTab.content)
+  //> && !!edgeTab && edgeTab['border-top-color'] !== CYAN && edgeTab['text-transform'] === 'uppercase'
+  //> && !!rawMarkup && rawMarkup.n >= 12 && rawMarkup.bad.length === 0 && !!rawTracks && rawTracks.n >= 4 && rawTracks.bad.length === 0, { sideTab, blockTab, edgeTab, rawMarkup, rawTracks, barTab });
+  ok('FF6-3 [successor, the Edge] the open tab alone is filled, and no control in MARKUP or TRACKS is the browser\'s grey or white',
+    Array.isArray(lit) && lit.filter((x) => x.on).length === 1 && lit.every((x) => (x.on ? x.bg !== NONE : x.bg === NONE))
+    && !!rawMarkup && rawMarkup.n >= 12 && rawMarkup.bad.length === 0 && !!rawTracks && rawTracks.n >= 4 && rawTracks.bad.length === 0, { lit, sideTab, blockTab, edgeTab, rawMarkup, rawTracks, barTab });
 
   await kindMenu(app);
   const menu = await app.evalJs("(() => { const m = document.querySelector('[data-doc-menu]'); if (!m) return null; const c = getComputedStyle(m); return { items: [...m.querySelectorAll('[data-doc-menu-item]')].map((b) => (b.querySelector('span')?.textContent || '').trim()), bg: c.backgroundColor, edge: c.borderTopColor, w: c.borderTopWidth }; })()");
@@ -240,10 +246,11 @@ await withHarness(async (app) => {
   const up = await app.evalJs(TABS);
   const upMark = Array.isArray(up) ? up.find((x) => x.id === 'text') : null, upTrack = Array.isArray(up) ? up.find((x) => x.id === 'parts') : null;
   const greyed = await app.evalJs(CS('#wz-sliver-tab-text', ['opacity', 'color']));
-  console.log('PROBE-UP', JSON.stringify(await app.evalJs("(() => [...document.querySelectorAll('[id^=wz-sliver-tab-]')].map((b) => { const c = getComputedStyle(b); return { id: b.id, off: b.getAttribute('data-disabled'), on: b.getAttribute('data-on'), color: c.color, opacity: c.opacity, inEdge: !!b.closest('.wz-pgedge'), shown: b.getBoundingClientRect().width > 0 }; }))()")), JSON.stringify(greyed));
   // SUPERSEDED (Nov 22, the Wrizors' Front pass 1 @ d72cc6ea), the original, verbatim:
   // ok('FF15 Uplink\'s greyed MARKUP is text-low at full strength, not dimmed', !!greyed && greyed.opacity === '1' && greyed.color === 'rgb(126, 180, 196)', greyed);
-  ok('FF15 Uplink\'s greyed MARKUP looks locked at full strength: #5F8F95, not dimmed', !!greyed && greyed.opacity === '1' && greyed.color === 'rgb(95, 143, 149)', greyed);
+  // SUPERSEDED (INK, Dec 26: a locked tab on the Edge is bare and stands at three quarters, in the tabs' own colour), verbatim:
+  //> ok('FF15 Uplink\'s greyed MARKUP looks locked at full strength: #5F8F95, not dimmed', !!greyed && greyed.opacity === '1' && greyed.color === 'rgb(95, 143, 149)', greyed);
+  ok('FF15-2 [successor, the Edge] Uplink\'s locked Text tab is told from the open one: bare, at three quarters', !!greyed && greyed.opacity === '0.75' && greyed.color === 'rgb(154, 215, 234)' && !!upMark && upMark.off === true && !upMark.on, { greyed, upMark });
   const TICK = (sel) => `(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; const c = getComputedStyle(e), a = getComputedStyle(e, '::after'); return { look: c.appearance, bg: c.backgroundColor, edge: c.borderTopColor, radius: c.borderTopLeftRadius, mark: a.content !== 'none', markEdge: a.borderRightColor }; })()`;
   const ticks = [await app.evalJs(TICK('.reorg-pubparts-row input')), await app.evalJs(TICK('.reorg-pub-tick input'))];
   ok('FF18 Uplink\'s ticks are the one Flux tick, in TRACKS and in the view', ticks.every((x) => !!x && x.look === 'none' && x.bg === 'rgb(4, 20, 26)' && x.edge === 'rgb(126, 180, 196)' && x.radius === '0px' && x.mark && x.markEdge === CYAN), ticks);
