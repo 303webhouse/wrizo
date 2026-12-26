@@ -11,6 +11,7 @@
 //   EH7  one Section alone goes as it did: no ticks, and its file is made
 //   EH9  in a Doc with no name the empty Title Page has nothing to print: it stays home
 //   EH10 the count at her page's foot is the files' (Fable, Dec 26, 12:17 pm): as many pages as Export says as it opens, and one more while she stands in an empty Section
+//   EH12 her first words under an empty heading give the heading its page at once, before the store has them (it saves two seconds after her pause)
 //   EH0  every page opened and every control was reached
 // Run: node scripts/harness/export-empty-home-live-dec26.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -22,7 +23,7 @@ const { menuAt } = await import('../menu-at.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['EH1', 'EH8', 'EH2', 'EH3', 'EH4', 'EH5', 'EH6', 'EH7', 'EH9', 'EH10', 'EH0'];
+const NAMES = ['EH1', 'EH8', 'EH2', 'EH3', 'EH4', 'EH5', 'EH6', 'EH7', 'EH9', 'EH10', 'EH12', 'EH0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -205,6 +206,14 @@ await withHarness(async (app) => {
   await closeWindow();
   const f2 = await standing('findings');
   ok("EH10 the count at her page's foot is as many pages as Export says, and one more while she stands in an empty Section", !!f1 && !!f2 && inWindow > 1 && f1[1] === inWindow && f2[1] === inWindow + 1, { f1, inWindow, f2 });
+
+  // ---- EH12, her first words under an empty heading ----
+  ids = await open('summary'); await ev(`window.wrizoPatchEntry(${J(ids.chapter)}, { text: '' }); location.hash = '#/page/${ids.chapter}'; null`);
+  await until("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-pagecount')", 'her empty chapter', 15000); await sleep(2500);
+  const was = await foot();
+  await ev("document.querySelector('.forward-only-editor').focus(); null"); await app.typeKeys('By noon the count was different.'); await sleep(1200);
+  const now = await foot();
+  ok('EH12 her first words under an empty heading give the heading its page at once', !!was && !!now && now[0] === was[0] + 1 && now[1] === was[1] + 1, { was, now });
 
   // ---- the other rooms and the small screen, to be looked at ----
   for (const [look, theme, width, height] of [['machina-1366', 'machina', 1366, 768], ['arbor-2560', 'plateau', 2560, 1250], ['flux-2560', 'flux', 2560, 1250], ['nomad-1366', 'nomad', 1366, 768]]) {
