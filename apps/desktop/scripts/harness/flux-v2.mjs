@@ -235,8 +235,11 @@ async function suite(M, mk = () => load()) {
   // ---- PARKED - SUPERSEDED (Fable, Dec 26, L123: Keyboard Shortcuts names the key that begins a Section; one word in every theme, Nick Nov 30). The original line, verbatim:
   // const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack'];
   // const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection'];
-  // (Fable, Dec 26: the pager under a PDF's picture says "Pages 2-3 of 5")
-  const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection', 'exportPagesOf'];
+  // ---- PARKED - SUPERSEDED (EXPORT, Dec 26, L124: a printed book's two running heads are set for its left-hand and right-hand pages, the paper's pages; one word in every theme, Nick Nov 30). The original line, verbatim:
+  // // (Fable, Dec 26: the pager under a PDF's picture says "Pages 2-3 of 5")
+  // const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection', 'exportPagesOf'];
+  // (the pager under a PDF's picture says "Pages 2-3 of 5"; a printed book's running heads say "Left Pages" and "Right Pages")
+  const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection', 'exportPagesOf', 'exportHeadLeft', 'exportHeadRight'];
   const census2 = census.filter((id) => !LX2_ALLOW.includes(id));
   keep('LX2b', census2.length === 0 && LX2_ALLOW.every((id) => census.includes(id)),
     `${census2.length} still name an Arbor noun: ${census2.slice(0, 8).join(', ')}; allowed and still Arbor: ${LX2_ALLOW.filter((id) => census.includes(id)).join(', ') || 'none (stale allowance)'}`);
