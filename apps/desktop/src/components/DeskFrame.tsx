@@ -235,8 +235,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       // the strip is fixed at the window's left and stands over the stage's edge: the zoomed page keeps clear of it (pageScale.ts ZOOM_CLEAR)
       const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       const inset = strip && strip.width > 0 ? strip.right - s.left : 0;
-      // folded, a rail she does not see takes no room (the intake hides it): her sheet stands in the window's middle
-      const railAt = strip && strip.width > 0 && !(folded && getComputedStyle(rootRef.current!.querySelector('.desk-frame-strip') as HTMLElement).visibility === 'hidden') ? strip.right : 0;
+      // folded, the intake's rail takes no room (it is never drawn there): her sheet stands in the window's middle
+      const railAt = strip && strip.width > 0 && !(folded && stage.closest('.wz-intake')) ? strip.right : 0;
       // Free Write draws no icons beside her Page: folded, it needs no lanes for them, only a breath
       const themeLane = folded && mode === 'journal' ? 8 : menuLane(document.documentElement.getAttribute('data-theme'));
       const kRest = folded ? foldScaleFor(width, window.innerWidth, railAt, themeLane) : narrow ? narrowRestFor(kWindow, window.innerWidth, railAt, themeLane) : kWindow;
