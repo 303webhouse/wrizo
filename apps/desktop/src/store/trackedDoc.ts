@@ -126,6 +126,6 @@ export function trackedDoc(was: DocWithNotes, now: DocWithNotes): DocWithNotes {
   }
   emit(B, done, B.length);
   if (line.length) close({ lines: [], ...(sec !== undefined ? { sec } : {}) }, line[line.length - 1]!.change);
-  // (her changes shown change no format: the guide and the face and size she picked stay)
-  return { blocks, footnotes, endnotes, pages: now.pages, tail: tail < 0 ? blocks.length : tail, ...(now.ended ? { ended: true as const } : {}), ...(now.paper ? { paper: now.paper } : {}), ...(now.face ? { face: now.face } : {}), ...(now.size ? { size: now.size } : {}) };
+  // (her changes shown change no format: the guide, the face and size she picked and the notes' page stay)
+  return { blocks, footnotes, endnotes, pages: now.pages, tail: tail < 0 ? blocks.length : tail, ...(now.ended ? { ended: true as const } : {}), ...(now.paper ? { paper: now.paper } : {}), ...(now.notesHead ? { notesHead: now.notesHead } : {}), ...(now.arabic ? { arabic: now.arabic } : {}), ...(now.face ? { face: now.face } : {}), ...(now.size ? { size: now.size } : {}) };
 }

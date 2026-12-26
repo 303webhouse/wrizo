@@ -19,6 +19,7 @@
 //   PD6  PDF, first lines in, or room between (even under MLA)
 //   PD7  PDF, names centred; no names and each Section on its own page
 //   PD8  PDF, her Index: its page numbers are the pages of the file as she formats it
+//   PD9  PDF, a bigger size: the raised note numbers grow with the words, the notes at the foot keep theirs; a font on a few words of a note travels
 //   WW1  Web page, nothing picked: as before (a Page's own face and size never go)
 //   WW2  Web page, her face, size and line spacing, around all of it; the face's letters travel in the file
 //   WW3  Web page, justified with first lines in: each of her lines its own paragraph; a quote justified, never indented
@@ -254,6 +255,11 @@ try {
     return { at: at === undefined ? null : at + 1, said: row ? Number(row.text.match(/(\d+)\s*$/)[1]) : null, row: row?.text };
   };
   const i0 = await pagesSaid({}), i8 = await pagesSaid({ size: 24 });
+  const d9 = await printed(dressed(pub, { size: 24 }));
+  const marks = runsOf(d9).filter((r) => r.text === '1').map((r) => r.size);
+  const noteFont = make(null, [{ name: 'One', text: 'A lamp.[^1]\n\n[^1]: Said [once]{.font-arial}.' }]);
+  const d9b = await printed(S.readPublication(noteFont.ids[0]));
+  ok('PD9 PDF, a bigger size: the raised note number grows, the foot keeps its own; a font on a note\'s words travels', marks.includes(16) && marks.includes(8) && runsOf(d9).some((r) => r.size === 10) && embedded(d9b, 'Arimo'), [marks, runsOf(d9b).map((r) => [r.text, r.family])]);
   ok('PD8 PDF, her Index: its page numbers are those of the file as she formats it', i0.at === i0.said && i8.at === i8.said && i8.at > i0.at, [i0, i8]);
   // ---- the Web Page
   const QUOTE = 'First of the lines, long enough to fill a line of its own on a page and so to be justified.\nSecond of the lines.\n\n> A quoted line of hers.\n\nAfter it.';
