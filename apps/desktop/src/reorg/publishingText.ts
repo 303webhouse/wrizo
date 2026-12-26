@@ -41,6 +41,12 @@ export interface PubPart {
   bare?: boolean;
   /** it is a Title Page, in whatever layout: it says its own title (coveredTitle), and a manuscript sets its own (reorg/submissionOut.ts) */
   titlePage?: true;
+  /** the paper guide its Doc is under: Word and the PDF set it that way (paperGuide) */
+  guide?: PaperGuide;
+  /** MLA's heading block, her name and the rest at the top of page 1: never indented, and her title goes under it */
+  blockHead?: true;
+  /** APA's abstract: on a page of its own, its first line not indented */
+  abstract?: true;
   /** its words are a picture alone, under its name (her Family Tree): where words alone go, as in Markdown and plain text, nothing of it is written, its name either */
   pictured?: boolean;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
@@ -160,6 +166,13 @@ export function planBlock(plan: PubPlan, format: PubFormat): string {
 /** A TITLE PAGE SAYS ITS OWN TITLE (Fable, Dec 25, 8:03 pm: "no name is printed over a Title Page"): with one, written, first in what goes out, the Doc's name is not set over it either. */
 /** Trailing blank lines go; the last line stands as it is (the space in `>< `, an empty centred line, is its mark: without it the two characters print). */
 export const trimTail = (s: string): string => s.replace(/(?:\r?\n[ \t]*)+$/, '');
+/** MLA, APA and Chicago set a paper their own way (Nick, Nov 20; Fable, Dec 25, 8:03 pm). AP is news copy and goes out as everything else does. */
+export type PaperGuide = 'mla' | 'apa' | 'chicago';
+/** The one guide everything with words going out is under; null where there is none, or they differ. */
+export const paperGuide = (chosen: readonly PubPart[]): PaperGuide | null => {
+  const written = chosen.filter((p) => p.md.trim()), g = written[0]?.guide;
+  return g && written.every((p) => p.guide === g) ? g : null;
+};
 export const coveredTitle = (chosen: readonly PubPart[]): boolean => !!chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim()))?.titlePage;
 
 /** One file's text. `title` null: the Doc is one loose page, whose words are the whole document, so nothing is put above them. For html this is the fragment (wrapHtml makes the page).

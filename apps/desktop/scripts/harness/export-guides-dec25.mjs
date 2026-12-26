@@ -39,6 +39,7 @@ try {
         "export * as notes from './store/pageNotes';",
         "export { docRun } from './store/pageMeasure';",
         "export { applyStyleGuide } from './reorg/docKindActs';",
+        "export { paragraphUnits } from './store/pageBreaks';",
         "export { layoutText } from './store/titleTemplates';",
         "export { holds } from './components/usePageBreaks';",
       ].join('\n'),
@@ -148,7 +149,7 @@ try {
   ok('GD3 APA Word: her Title Page as she filled it, then the title again, bold and centred, over the first page of text', aTitle.length === 2 && aTitle.every((p) => p.center && p.bold) && aTitle[1].breaks && at(aw, 'Abstract') > at(aw, 'December 25'), aTitle);
   ok('GD3b APA Word: "Abstract" and "References" centred and bold; the abstract not indented, the text indented', !!para(aw, 'Abstract')?.center && !!para(aw, 'References')?.center && para(aw, 'References')?.bold && !para(aw, P2)?.indent && !!para(aw, P1)?.indent, [para(aw, 'Abstract'), para(aw, 'References'), para(aw, P2), para(aw, P1)]);
   const aPages = await print(aPub);
-  ok('GD3c APA PDF: in Times; page 1 her Title Page numbered 1; page 2 opens with the title, then "Abstract"', /Tinos|Times/.test(aPages[0]?.family ?? '') && !!run(aPages[0], 'Ada Student') && !!aPages[0]?.runs.some((r) => r.text === '1') && !!run(aPages[1], 'Keeping the Light') && Math.abs(run(aPages[1], 'Keeping the Light').y - TOP_Y) < 1 && run(aPages[1], 'Abstract').y < TOP_Y, aPages.map((pg) => pg.runs.slice(0, 3).map((r) => `${Math.round(r.y)} ${r.text.slice(0, 20)}`)));
+  ok('GD3c APA PDF: in Times; page 1 her Title Page numbered 1; the abstract alone on page 2; page 3 opens with the title, then "Introduction"', /Tinos|Times/.test(aPages[0]?.family ?? '') && !!run(aPages[0], 'Ada Student') && !!aPages[0]?.runs.some((r) => r.text === '1') && !!run(aPages[1], 'Abstract') && !run(aPages[1], 'Lighthouse') && !run(aPages[1], 'Keeping the Light') && !!run(aPages[2], 'Keeping the Light') && Math.abs(run(aPages[2], 'Keeping the Light').y - TOP_Y) < 1 && run(aPages[2], 'Introduction').y < TOP_Y && aPages.length === 4, aPages.map((pg) => pg.runs.slice(0, 3).map((r) => `${Math.round(r.y)} ${r.text.slice(0, 20)}`)));
 
   const c = chicago();
   const cPub = S.readPublication(c.ids[0]);
@@ -177,6 +178,42 @@ try {
   const typedPub = S.readPublication(typed.ids[0]);
   const tPages = await print(typedPub);
   ok('GD7 a Header she typed stands for the surname', !!run(tPages[0], 'Student-Reyes 1') && !run(tPages[0], 'Student 1'), tPages[0]?.runs.slice(-3).map((r) => r.text));
+
+  const junior = mla();
+  S.saveJournalEntry({ ...S.getJournalEntry(junior.ids[0]), text: BLOCK.replace(BLOCK.split('\n')[0], 'Jordan Reyes, Jr.') });
+  S.applyStyleGuide(junior.ids[0], 'mla');
+  const jPages = await print(S.readPublication(junior.ids[0]));
+  ok('GD7b her surname is the last name on the line, past Jr.', !!run(jPages[0], 'Reyes 1'), jPages[0]?.runs.slice(-3).map((r) => r.text));
+
+  // GD8: a list of sources typed a line each: every entry hangs by itself in Word (one paragraph each), and comes back a line each
+  const TWO = 'Bell, Ada. *The Keeper at Night*. Harbor Press, 1998.\nNorth, Ruth. *Lamps and Ledgers*. Coastal Press, 2003.';
+  const listed = make('mla', [{ name: 'Introduction', text: P1 }, { name: 'Works Cited', text: TWO, template: 'bibliography' }]);
+  S.saveJournalEntry({ ...S.getJournalEntry(listed.ids[1]), text: TWO });   // (as typed on the Page, a line each)
+  const lw = word(S.readPublication(listed.ids[0]));
+  const entries = ['Keeper at Night', 'Lamps and Ledgers'].map((x) => para(lw, x));
+  const lread = await S.readDocx(new Uint8Array(lw.bytes), { parse: parseXml });
+  const linto = S.createBinder('Listed again');
+  const lgot = await S.makeFile(S.planImport(lread, 'listed.docx'), linto.id, 'manuscript', async () => {});
+  const lback = lgot.entryIds.map((id) => S.getJournalEntry(id)).find((e) => e.pageSettings?.name === 'Works Cited');
+  ok('GD8 two entries on two lines: two paragraphs, each hung; they come back as her two entries', entries[0] !== entries[1] && entries.every((e) => e && e.hang && !e.indent) && (lback?.text ?? "").split(/\n+/).join("\n") === TWO, [entries, lback?.text]);
+
+  ok('GD8b Word: the book\'s title in an entry is italic', /<w:i\/>(?:(?!<\/w:r>).)*<w:t[^>]*>The Keeper at Night</.test(lw.xml), lw.xml.slice(lw.xml.indexOf('Bell, Ada') - 200, lw.xml.indexOf('Bell, Ada') + 300));
+
+  const lhtml = S.readPublication(listed.ids[0]).parts[1].html;
+  ok('GD8c and so is the web page (EPUB, HTML): the title italic, an entry to a paragraph', /<(em|i)>The Keeper at Night<\/\1>/.test(lhtml) && (lhtml.match(/<p>/g) ?? []).length === 2, lhtml);
+
+  // GD9: the count at the Page's foot follows the file (store/pageMeasure.ts, components/usePageBreaks.ts)
+  const aRun = S.docRun(a.ids[0]), texts = aRun.parts.map((p) => p.text), frames = S.framesOf(aRun.title, aRun.parts, texts);
+  const LINE = 2 * 1.15 * 12;
+  const px = frames[2]?.lead ? frames[2].lead / LINE / 2 : 0;   // (the copy's px for a point)
+  ok('GD9 the count, APA: a page each for her Title Page, the abstract, the text and the list; the title again and the heading are a line each', JSON.stringify(frames.map((f) => f.newPage)) === JSON.stringify([false, true, true, true]) && frames.every((f) => f.paper) && !!frames[2] && Math.abs(frames[2].lead - 2 * frames[3].lead) < 0.01 && px > 0, { newPage: frames.map((f) => f.newPage), lead: frames.map((f) => f.lead) });
+  ok('GD9b her plain lines are indented in the count, not her Title Page, abstract or list', JSON.stringify(aRun.parts.map((p) => !!p.indent)) === JSON.stringify([false, false, true, false]), aRun.parts.map((p) => [p.name, !!p.indent, !!p.abstract, !!p.hang]));
+  const mRun = S.docRun(ml.ids[0]), mFrames = S.framesOf(mRun.title, mRun.parts, mRun.parts.map((p) => p.text));
+  ok('GD9c MLA: the heading block has no page of its own, and the title under it is one line', JSON.stringify(mFrames.map((f) => f.newPage)) === JSON.stringify([false, false, true]) && !!mRun.parts[0].blockHead && !mRun.parts[0].indent && Math.abs(mFrames[0].lead - mFrames[1].lead) < 0.01, { newPage: mFrames.map((f) => f.newPage), lead: mFrames.map((f) => f.lead) });
+  const two = [{ h: 10, n: 1, starts: [0], base: 0 }, { h: 10, n: 1, starts: [0], base: 4 }];
+  ok('GD9d each of her lines is a paragraph in the count, with no room between', S.paragraphUnits(['one', 'two'], two, 0, true).length === 2 && S.paragraphUnits(['one', 'two'], two, 12).length === 1, S.paragraphUnits(['one', 'two'], two, 0, true));
+  const pRun = S.docRun(plain.ids[0]);
+  ok('GD9e with no guide the count is as it was', pRun.parts.every((p) => !p.paper && !p.indent) && S.framesOf(pRun.title, pRun.parts, pRun.parts.map((p) => p.text)).every((f) => !f.paper), pRun.parts.map((p) => [p.paper, p.indent]));
 
   done();
 } catch (err) {

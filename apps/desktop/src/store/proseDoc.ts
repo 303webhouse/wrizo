@@ -1,5 +1,5 @@
 import { listNumbers, readEscapes, readLead, readMarks, closeMark, type MarkRun, type NumberKind } from './markRuns';
-import { chosenParts, coveredTitle, trimTail, type PubAsset, type PubAttach, type PubNote, type PubPart, type PubPlan } from '../reorg/publishingText';
+import { chosenParts, coveredTitle, paperGuide, trimTail, type PaperGuide, type PubAsset, type PubAttach, type PubNote, type PubPart, type PubPlan } from '../reorg/publishingText';
 import { faceForSlug } from './fontRoster';
 import type { OutFigure } from './figureOut';
 
@@ -19,6 +19,8 @@ export interface PageSetup {
   pageNumbers: { on: boolean; placement: 'bottom-center' | 'bottom-right' | 'top-right' };
   headers: { on: boolean; text: string };
   footers: { on: boolean; text: string };
+  /** what stands before the page number: MLA's surname (never stored; the walk below) */
+  lead?: string;
 }
 export const PAGE_DEFAULT: PageSetup = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
 const PLACES = ['bottom-center', 'bottom-right', 'top-right'] as const;
@@ -53,7 +55,7 @@ export const xeNumber = (c: string): number => (c.codePointAt(0) ?? 0) - XE_BASE
 const CM_SPLIT = /([\u000E\u0010][\uE000-\uF8FF])/;
 
 /** A stretch of one look (`cm`: one end of a Comment, with no words of its own). `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
-export interface Seg { cm?: CommentEnd; text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number }; /** her changes shown (Word only, store/trackedDoc.ts): added, or taken out */ change?: 'ins' | 'del' }
+export interface Seg { cm?: CommentEnd; text: string; /** not bold, under a style that would be (MLA's "Works Cited") */ light?: true; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number }; /** her changes shown (Word only, store/trackedDoc.ts): added, or taken out */ change?: 'ins' | 'del' }
 type NoteKind = 'footnote' | 'endnote';
 /** One end of one of her Comments: a stretch with no words of its own. */
 export interface CommentEnd { k: number; end: boolean }
@@ -70,6 +72,9 @@ export interface Block {
   rule?: 'double' | 'single';
   /** no room after it: a Title Page's lines stand where she put them */
   close?: true;
+  /** its first line half an inch in (MLA, APA, Chicago); `light`: a heading that is not bold */
+  indent?: true;
+  light?: true;
   /** a Plan row: set tight, as a list is */
   list?: boolean;
   align?: 'center' | 'right';
@@ -271,7 +276,7 @@ function numbered(p: DocxPart, counters: { fn: number; en: number }, real: boole
 const noteBlock = (k: string, note: PubNote, face: Face): Block => ({ lines: [[seg(k, face, { sup: true }), seg(' ', face), ...inline(note.md, face, new Map())]] });
 
 /** The document with its notes kept apart, as Word keeps them: `footnotes[i]` and `endnotes[i]` are the words of note i + 1, and the citing stretch in `blocks` carries that number. */
-export interface DocWithNotes { blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][]; /** the page setups of the document, in order: a new one wherever a Section differs from the one before; the title and the Plan are the first's, the notes and the attachments the last's */ pages: PageSetup[]; /** the first block after her Sections (what she attached starts there) */ tail: number; /** the last Section stands on pages of its own, so what follows it begins another */ ended?: true }
+export interface DocWithNotes { /** the paper guide it is set by (MLA, APA, Chicago) */ paper?: PaperGuide; blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][]; /** the page setups of the document, in order: a new one wherever a Section differs from the one before; the title and the Plan are the first's, the notes and the attachments the last's */ pages: PageSetup[]; /** the first block after her Sections (what she attached starts there) */ tail: number; /** the last Section stands on pages of its own, so what follows it begins another */ ended?: true }
 
 /** The document for the Sections chosen (`ids` null: every one), in the Page's own order, its notes laid as paragraphs (the PDF). Nothing chosen: null. The arguments are Publish's own. */
 export function proseDoc(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Block[] | null {
@@ -295,6 +300,43 @@ function dressNewspaper(words: Block[]): void {
   for (const b of words.slice(last + 1)) b.cols = 2;
 }
 
+// MLA, APA AND CHICAGO, TO THE LETTER (Nick, Nov 20; Fable, Dec 25, 8:03 pm): no room between paragraphs and each begun half an inch in; the title centred, bold in APA alone, under MLA's heading block; APA's title
+// again over the first page of text; APA's abstract and headings centred; a list of sources' name centred; MLA's surname before the page number; no number on Chicago's Title Page. Nothing is saved: her name is
+// read from her heading block, or what she typed in Header
+/** A line's words, past its marks for where it stands. */
+const past = (line: string): string => line.slice(readLead(line, { lists: true }).length);
+const isCentred = (line: string): boolean => readLead(line, { lists: true }).tokens.some((t) => t.kind === 'align-center') && !!past(line).trim();
+const written = (p: DocxPart): string[] => (p.src ?? p.md).split('\n').filter((l) => past(l).trim());
+/** A line as she reads it, its spaces single. */
+const saidLine = (line: string): string => inline(past(line), {}, new Map()).map((s) => s.text).join('').replace(/\s+/g, ' ').trim();
+/** She set page 1 herself: a centred line near its head (the file's title is then not printed over it). */
+const setsPageOne = (p: DocxPart): boolean => !p.titlePage && written(p).slice(0, 6).some(isCentred);
+const AFTER_NAME = /[\s,]+(jr|sr|ii|iii|iv|phd)$/i;
+/** The last name on a line: past what may follow it (Jr., III), the last run of letters. */
+const surnameOf = (line: string): string => {
+  const tidy = (x: string): string => x.replace(/[\s,;.:]+$/, '');
+  let name = tidy(saidLine(line));
+  while (AFTER_NAME.test(name)) name = tidy(name.replace(AFTER_NAME, ''));
+  return /\S*$/.exec(name)![0].replace(/[,;.:]+$/, '');
+};
+/** MLA's heading block is her first four lines, or what stands before her first empty one: her title goes under it, the rest of her words after. */
+const splitHead = (text: string): [string, string] => {
+  const all = text.replace(/^(?:[ \t]*\r?\n)+/, '').split('\n');
+  let at = 0;
+  while (at < all.length && at < 4 && all[at]!.trim()) at += 1;
+  return [all.slice(0, at).join('\n'), all.slice(at).join('\n').replace(/^(?:[ \t]*\r?\n)+/, '')];
+};
+/** (the layout's last, empty, centred line is no line of a paper) */
+const noEmptyEnd = (text: string): string => { const all = text.split('\n'); while (all.length && !past(all[all.length - 1]!).trim()) all.pop(); return all.join('\n'); };
+/** Each of her lines a paragraph of its own: a first line half an inch in, and an entry of a list of sources hung by itself. `Line` brings them back as one run of lines (store/importFile). */
+const byLine = (w: Block, indent: boolean): Block[] => (w.heading || w.figure || w.quote || w.bullet || w.num || w.list || w.toc || w.align || w.block ? [w] : w.lines.map((line, i) => {
+  const { tabs, ...rest } = w;
+  return { ...rest, lines: [line], ...(tabs && !i ? { tabs } : indent ? { indent: true as const } : {}), ...(i ? { mark: 'Line' } : {}), ...(i < w.lines.length - 1 ? { close: true as const } : {}) };
+}));
+
+/** A list of sources she typed: an entry to a paragraph, her italics and bold read (a book's title), and nothing taken for a list or a heading (an entry may begin with a year) */
+const listed = (text: string, face: Face, labels: ReadonlyMap<string, Cite>): Block[] => text.replace(/\r/g, '').split(/\n{2,}/).filter((p) => p.trim()).map((p) => ({ lines: p.replace(/\s+$/, '').split('\n').map((l) => inline(l, face, labels)) }));
+
 function walk(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, real: boolean, starts?: ReadonlyMap<string, number>): DocWithNotes | null {
   const chosen = chosenParts(parts, ids) as DocxPart[];
   if (chosen.length === 0) return null;
@@ -302,27 +344,49 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const base = title === null ? 1 : 2;
   const head = (name: string, level: number, font?: string, size?: number): Block => ({ heading: Math.min(6, level), lines: [[seg(name, { font })]], ...(size ? { size } : {}) });
   const big = chosen.reduce((m, p) => Math.max(m, p.headSize ?? 0), 0);
-  const covered = title !== null && coveredTitle(chosen);   // no name is printed over a Title Page, the file's among them
-  if (title !== null && !covered) body.push({ ...head(title, 1, undefined, big ? big + 3 : undefined), mark: 'Title' });
+  const paper = paperGuide(chosen);
+  const first = chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim()));
+  const own = !!paper && !!first && setsPageOne(first);
+  const covered = title !== null && (coveredTitle(chosen) || own);   // no name is printed over a Title Page, the file's among them
+  const under = paper && !covered && first?.blockHead ? first : null;   // MLA: her title goes under the heading block
+  const titled = (): Block => (paper ? { align: 'center', lead: 'next', mark: 'Title', lines: [[seg(title!, {}, paper === 'apa' ? { bold: true } : {})]] } : { ...head(title!, 1, undefined, big ? big + 3 : undefined), mark: 'Title' });
+  if (title !== null && !covered && !under) body.push(titled());
   if (plan && plan.rows.length > 0) {
     body.push(head(plan.label, base));
     for (const r of plan.rows) body.push({ list: true, ...(r.depth ? { depth: r.depth } : {}), lines: [[seg(`${r.number} ${r.title}`, {})]] });
   }
   const counters = { fn: 0, en: 0 };
   const pages: PageSetup[] = [];
-  const open = (p: DocxPart): number => { const s = pageSetupOf(p.page); if (!pages.length || !sameSetup(pages[pages.length - 1], s)) pages.push(s); return pages.length - 1; };
+  // MLA's name before the number: her Header where she typed one, else the last word of her heading block's first line. No number on Chicago's Title Page
+  const typed = chosen.map((p) => pageSetupOf(p.page).headers).find((h) => h.on && h.text)?.text;
+  const blockOf = chosen.find((p) => p.blockHead) ?? (own && first && !isCentred(written(first)[0] ?? '') ? first : undefined);
+  const surname = paper === 'mla' ? typed || surnameOf((blockOf?.src ?? blockOf?.md ?? '').replace(/^(?:[ \t]*\r?\n)+/, '').split('\n')[0] ?? '') : '';
+  const setupOf = (p: DocxPart): PageSetup => {
+    const s = pageSetupOf(p.page);
+    if (paper === 'chicago' && p.titlePage) return { ...s, pageNumbers: { on: false, placement: 'bottom-center' } };
+    return surname && s.pageNumbers.on && s.pageNumbers.placement === 'top-right' ? { ...s, headers: { on: false, text: '' }, lead: surname } : s;
+  };
+  const open = (p: DocxPart): number => { const s = setupOf(p); if (!pages.length || !sameSetup(pages[pages.length - 1], s)) pages.push(s); return pages.length - 1; };
   const ends: Block[] = [];
   const footnotes: Seg[][] = [], endnotes: Seg[][] = [];
   // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25), as the count at the Page's foot has it (components/usePageBreaks.ts framesOf); the first Section stays under the title. A Section with a setup of its own begins one already
-  let before = -1, ended = false;
+  let before = -1, ended = false, again = paper === 'apa' && title !== null && coveredTitle(chosen);
   for (const p of chosen) {
     const face = { font: p.face, points: p.size };
     const n = numbered(p, counters, real);
     // her Contents: a row a Section, the face of the page it stands on, its page set where the file knows it
-    const words: Block[] = p.toc
+    let words: Block[] = p.toc
       ? p.toc.map((r, k) => ({ lines: [[seg(r.name, face)]], toc: { id: r.id, level: r.level, ...(starts?.has(r.id) ? { page: starts.get(r.id) } : {}), ...(k === p.toc!.length - 1 ? { last: true } : {}) } }))
-      : p.plain ? literal(p.txt, face) : prose(trimTail(p.src ?? p.md), face, n.labels, p.figures, { poem: !!p.poem, numbers: p.verse, sheet: !!p.titlePage });
+      : p.hang && p.plain ? listed(p.src ?? p.md, face, n.labels) : p.plain ? literal(p.txt, face) : prose(p.blockHead ? noEmptyEnd(p.src ?? p.md) : trimTail(p.src ?? p.md), face, n.labels, p.figures, { poem: !!p.poem, numbers: p.verse, sheet: !!p.titlePage || !!p.blockHead });
+    // MLA's title under her heading block: her first lines, the title, then the rest of her words (unless her block holds the title itself)
+    if (p === under) {
+      const [top, rest] = splitHead(noEmptyEnd(p.src ?? p.md));
+      words = [...prose(top, face, n.labels, p.figures, { sheet: true }), titled(), ...(rest ? prose(rest, face, n.labels, p.figures).flatMap((w) => byLine(w, true)) : [])];
+    }
     if (p.hang) for (const w of words) if (!(w.heading || w.figure || w.quote || w.bullet || w.num || w.list)) w.hang = true;
+    const dent = !!paper && !(p.titlePage || p.blockHead || p.abstract || p.hang || p.plain || p.poem || p.toc);
+    if (dent || p.hang) words = words.flatMap((w) => byLine(w, dent));
+    if (paper) for (const w of words) if (w.heading) w.lines = w.lines.map((l) => l.map((s) => ({ ...s, points: 12 })));
     let foot: Block[];
     if (real) {
       // a note's words take Word's own note size, in the Section's face
@@ -333,10 +397,20 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       foot = n.foot.map((x) => noteBlock(x.k, x.note, face));
       ends.push(...n.end.map((x) => noteBlock(x.k, x.note, face)));
     }
-    const name = p.bare ? '' : p.name.trim();
+    const name = p.bare || (own && p === first) ? '' : p.name.trim();
     if (words.length === 0 && !name && foot.length === 0) continue;
     if (p.story === 'newspaper') dressNewspaper(words);
-    const from = body.length, group = open(p);
+    const group = open(p);
+    // APA: the title again, over the first page of her text (her Title Page's own words for it)
+    if (again && !p.titlePage && !p.abstract && !p.hang) {
+      again = false;
+      const cover = chosen.find((q) => q.titlePage), said = (cover && saidLine(written(cover).find(isCentred) ?? '')) || title!;
+      if (saidLine(written(p)[0] ?? '').toLowerCase() !== said.toLowerCase()) {
+        body.push({ align: 'center', lead: 'next', mark: 'Again', sec: group, ...(before === group ? { fresh: true as const } : {}), lines: [[seg(said, {}, { bold: true })]] });
+        ended = false; before = group;
+      }
+    }
+    const from = body.length;
     if (p.lead) words.forEach((b, i) => {
       // a Card's name opens its block in bold; a person with a portrait is one figure already
       const opens = (x: Block) => (x.figure ? !!x.figure.beside : !!x.lines[0]?.length && x.lines[0].every((s) => s.bold));
@@ -345,7 +419,16 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       b.lead = after && !after.heading && !opens(after) ? 'next' : 'self';
     });
     const deep = Math.max(0, Math.min(2, p.level));
-    if (name) body.push({ ...head(name, base + deep, p.face, p.headSize), mark: `Name${deep}` });
+    if (name) {
+      const named = head(name, base + deep, p.face, paper ? undefined : p.headSize);
+      if (paper) {
+        const light = !!p.hang && paper !== 'apa';
+        named.lines = [[seg(name, { font: p.face, points: 12 }, light ? { light: true } : {})]];
+        if (light) named.light = true;
+        if (p.hang || (paper === 'apa' && (deep === 0 || p.abstract))) named.align = 'center';
+      }
+      body.push({ ...named, mark: `Name${deep}` });
+    }
     if (p.wordIndex && words.length > 0) {
       // Word lays its two columns under a break of its own: a mark of hers in the field's own first paragraph leaves a blank line over the first letter (seen in Word), so it goes in the paragraph above
       const above = body[body.length - 1];
@@ -354,7 +437,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     }
     // a Heading 1 of her own, inside the words, is marked too: a reader would take an unmarked one for a new chapter added in Word
     body.push(...words.map((w) => (w.heading === 1 ? { ...w, mark: 'Keep' } : w)), ...foot);
-    if (!name && body.length > from) body[from] = { ...body[from]!, mark: `${p.titlePage ? 'Cover' : 'Start'}${deep}`, ...(p.name.trim() ? { said: p.name.trim() } : {}), ...(covered && p === chosen[0] ? { saidTitle: title! } : {}) };
+    if (!name && body.length > from) body[from] = { ...body[from]!, mark: `${p.titlePage ? 'Cover' : 'Start'}${deep}`, ...(p.name.trim() ? { said: p.name.trim() } : {}), ...(covered && p === first ? { saidTitle: title! } : {}) };
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
     if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh || ((p.ownPage || ended) && before === group) || (p.endsPage && before === -1 && !!plan?.rows.length) ? { fresh: true } : {}) };
     if (body.length > from) { before = group; ended = !!p.endsPage; }
@@ -369,9 +452,10 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     }
   }
   if (ended && !real && body.length > tail) body[tail] = { ...body[tail]!, fresh: true };   // (the writers of real notes set this themselves: their endnotes are not in `body`)
-  if (!pages.length) pages.push(pageSetupOf(chosen[0].page));
+  if (!pages.length) pages.push(setupOf(chosen[0]));
+  if (paper) for (const b of body) b.close = true;
   // the title and the Plan go with the first Section's setup, the notes and the attachments with the last's; one setup throughout carries no mark at all
   const last = pages.length - 1;
   body.forEach((b, i) => { if (pages.length === 1) delete b.sec; else if (b.sec === undefined) { b.sec = i >= tail ? last : 0; } });
-  return { blocks: body, footnotes, endnotes, pages, tail, ...(ended ? { ended: true as const } : {}) };
+  return { blocks: body, footnotes, endnotes, pages, tail, ...(ended ? { ended: true as const } : {}), ...(paper ? { paper } : {}) };
 }

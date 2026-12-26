@@ -5,7 +5,7 @@ import { reorgFor } from '../reorg/flag';
 import { getTheme } from './theme';
 import { citesAreNotes, citesOut } from './citePrinter';
 import type { LineUnit, RunPart } from './pageBreaks';
-import { dressKey, dressOf, type Dress, type Laid } from './pageMeasure';
+import { PT_PX, dressKey, dressOf, type Dress, type Laid } from './pageMeasure';
 import { inline, type PageSetup } from './proseDoc';
 
 export interface PageNote { label: string; end: boolean; text: string; /** the line that cites it first, and where in the line; -1: cited nowhere (the file sets it as a paragraph) */ line: number; col: number; h: number }
@@ -28,6 +28,7 @@ function heightOf(text: string, dress: Dress): number {
   const d = document.createElement('div');
   d.style.cssText = `position:fixed;left:-30000px;top:0;visibility:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;width:${dress.widthPx * FINE}px;font-size:${dress.sizePx * FINE}px;line-height:${dress.lineHeight};font-kerning:none;font-variant-ligatures:none`;
   d.style.fontFamily = dress.family;
+  if (dress.indentPx) d.style.textIndent = `${dress.indentPx * FINE}px`;
   d.setAttribute('aria-hidden', 'true');
   d.textContent = `00 ${text}`;   // the note's number and the space after it
   document.body.appendChild(d);
@@ -39,14 +40,14 @@ function heightOf(text: string, dress: Dress): number {
 }
 
 /** A Section's notes and the lines that cite them, or null where its words carry none. */
-export function sectionNotes(pageId: string, text: string, setup: PageSetup, face: string): SectionNotes | null {
+export function sectionNotes(pageId: string, text: string, setup: PageSetup, face: string, /** a paper guide begins each note half an inch in */ paper = false): SectionNotes | null {
   if (!text.includes('[^') && !text.includes('[@')) return null;
   if (!reorgFor(getTheme())) return null;   // the files keep her note lines as words there, so the count does too
   const out = citesAreNotes(pageId) ? citesOut(text, pageId) : text;
   const { body, notes } = readNotes(out);
   if (!notes.length) return null;
   const lines = body.split('\n');
-  const dress = noteDress(setup, face, NOTE_PT);
+  const dress = { ...noteDress(setup, face, NOTE_PT), ...(paper ? { indentPx: 36 * PT_PX } : {}) };
   const at = new Map<string, { line: number; col: number }>();
   lines.forEach((l, line) => { for (const m of l.matchAll(/(?<!\\)\[\^([\w-]+)\]/g)) if (!at.has(m[1]!)) at.set(m[1]!, { line, col: m.index! }); });
   const list = notes.map((n) => ({ label: n.label, end: n.endnote, text: n.text, ...(at.get(n.label) ?? { line: -1, col: 0 }), h: heightOf(inline(n.text, {}, new Map()).map((s) => s.text).join(''), dress) }));   // the words as the file sets them

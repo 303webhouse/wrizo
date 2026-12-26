@@ -147,7 +147,8 @@ function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number,
     blocks.forEach((b, k) => {
       const m = b.mark;
       if (!m) { if (isPara(b) && b.heading === 1) { starts.set(k, { name: plain(b.runs), level: 0 }); dropped.add(k); } return; }
-      if (m.at === 'keep') return;   // a Heading 1 she wrote inside a Section
+      if (m.at === 'keep' || m.at === 'line') return;   // a Heading 1 she wrote inside a Section; her next line
+      if (m.at === 'again') { dropped.add(k); return; }   // a paper's title said once more
       if (m.at === 'title' && isPara(b)) { title = plain(b.runs); dropped.add(k); }
       else if (m.at === 'name' && isPara(b)) { starts.set(k, { name: plain(b.runs), level: clamp(m.level) }); dropped.add(k); }
       else {
@@ -328,7 +329,11 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
     const lead = `${b.align === 'center' ? '>< ' : b.align === 'right' ? '>> ' : ''}${'>| '.repeat(b.block ?? 0)}${b.quote ? '> ' : ''}`;
     const heading = b.heading ? `${'#'.repeat(b.heading)} ` : b.role === 'title' ? '# ' : '';
     const own = heading ? lines(oneLine(b.runs)) : lines(b.runs, sheet);
-    if (own.length) push(null, own.map((x2) => `${lead}${heading}${markLine(x2, label)}`).join('\n'));
+    if (!own.length) continue;
+    // her next line of the same paragraph (a paper guide sets each line by itself)
+    const made = own.map((x2) => `${lead}${heading}${markLine(x2, label)}`).join('\n'), last = chunks[chunks.length - 1];
+    if (b.mark?.at === 'line' && last && !last.list && last.lines.length) last.lines.push(made);
+    else push(null, made);
   }
   const body = chunks.filter((c) => c.lines.length).map((c) => c.lines.join('\n')).join(sheet ? '\n' : '\n\n');   // (a Title Page's paragraphs stand line on line)
   return { text: writeNotes(body, notes), pictures, tables, notes: notes.length };

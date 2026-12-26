@@ -67,6 +67,8 @@ const ROADS = {
   'reorg/changesOut.ts': 'N-2: the Export window\'s small page with her changes shown: a numbered line says the label the walk counted, a bulleted one a plain dot',
   'reorg/publishingHtml.ts': 'N-2: the web page builds ol / li, nested by level',
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
+  // (EXPORT, Dec 25: the count under MLA, APA or Chicago.)
+  'store/pageMeasure.ts': 'not a marker road: it reads only a line\'s alignment, to know whether she set page 1 herself under a paper guide',
   'store/proseDocx.ts': 'N-2: Word: the counted label, a tab and the words, hung at the line\'s level (not Word\'s own count: Start At, Carry On and 1.2.3. are the page\'s)',
   'store/prosePdf.ts': 'N-2: PDF draws the counted label at a hanging indent, as it draws a bullet',
   // (EXPORT, Dec 24: As a Submission, her prose in the standard manuscript form.)
