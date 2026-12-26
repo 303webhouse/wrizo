@@ -367,18 +367,25 @@ function showCommitted(name: CollectionName): void {
 const channel: BroadcastChannel | null = idbOn && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('wrizo-store') : null;
 (channel as unknown as { unref?: () => void } | null)?.unref?.();
 
+// A SAVED COPY IS BIG, AND IS ONLY EVER WRITTEN WHOLE (persistence/copies.ts): whether the store still holds the one this window knows is told by its time and
+// length, so neither a start nor a flush serialises a novel for every copy (twenty of them cost a start some 45 ms). Every other row is told by its whole
+// serialisation, as ever.
+const isCopy = (name: CollectionName, id: string): boolean => name === 'drafts' && id.startsWith('copy-');
+const heldForm = (name: CollectionName, r: Row): string => (isCopy(name, r.id) ? `${r.updatedAt} ${(r as { text?: string }).text?.length ?? 0}` : JSON.stringify(r));
+
 function meetStored(name: CollectionName, known: ReadonlyMap<string, string | undefined>, stored: Row | undefined, mine: Row): Row {
   const before = known.get(mine.id);
   if (!stored || before === undefined || !preFlush) return mine;
+  if (heldForm(name, stored) === before) return mine;
   const theirs = JSON.stringify(stored);
-  if (theirs === before || theirs === JSON.stringify(mine)) return mine;
-  const was = JSON.parse(before) as Row & { text?: string };
+  if (theirs === JSON.stringify(mine)) return mine;
+  const was = (isCopy(name, mine.id) ? { id: mine.id, updatedAt: before.split(' ')[0] } : JSON.parse(before)) as Row & { text?: string };
   onDisk[name].set(mine.id, was.updatedAt);   // ours counts as not yet written, so the two are merged, never one over the other
   if (name === 'journalEntries' && typeof was.text === 'string') onDiskText.set(mine.id, was.text);
   preFlush(name, `[${theirs}]`);
   const merged = (filling[name] as Row[]).find((r) => r.id === mine.id);
   if (!merged) return mine;
-  held[name].set(merged.id, JSON.stringify(merged));
+  held[name].set(merged.id, heldForm(name, merged));
   return JSON.parse(JSON.stringify(merged)) as Row;
 }
 
@@ -395,7 +402,7 @@ if (channel) channel.onmessage = (e: MessageEvent): void => {
   if (rows.length && preFlush) preFlush(name, `[${rows.join(',')}]`);
   // (`held` names only records this window has: one it did not take in is never taken for one it removed)
   const have = new Set((cache[name] as Row[]).map((r) => r.id));
-  for (const json of rows) { const r = JSON.parse(json) as Row; if (have.has(r.id)) held[name].set(r.id, json); if (mirror()) committed[name].set(r.id, json); }
+  for (const json of rows) { const r = JSON.parse(json) as Row; if (have.has(r.id)) held[name].set(r.id, isCopy(name, r.id) ? heldForm(name, r) : json); if (mirror()) committed[name].set(r.id, json); }
   for (const id of msg.dels ?? []) {
     const list = cache[name] as Row[], i = list.findIndex((r) => r.id === id);
     held[name].delete(id); committed[name].delete(id);
@@ -403,16 +410,16 @@ if (channel) channel.onmessage = (e: MessageEvent): void => {
   }
   showCommitted(name);
   // where ours differs from what the store now holds, ours goes back to it (the newer of the two, or the merge)
-  if ((cache[name] as Row[]).some((r) => held[name].get(r.id) !== JSON.stringify(r))) scheduleFlush(name);
+  if ((cache[name] as Row[]).some((r) => held[name].get(r.id) !== heldForm(name, r))) scheduleFlush(name);
 };
 
 function flushRows(name: CollectionName): void {
-  const known = held[name], live = new Set<string>(), puts: Array<[Row, string]> = [];
+  const known = held[name], live = new Set<string>(), puts: Array<[Row, string, string]> = [];
   for (const r of cache[name] as Row[]) {
     if (!r || !r.id) continue;
     live.add(r.id);
-    const json = JSON.stringify(r);
-    if (known.get(r.id) !== json) puts.push([r, json]);
+    const form = heldForm(name, r);
+    if (known.get(r.id) !== form) puts.push([r, isCopy(name, r.id) ? JSON.stringify(r) : form, form]);
   }
   const dels = [...known.keys()].filter((id) => !live.has(id));
   if (puts.length === 0 && dels.length === 0) { persistDirty(); return; }
@@ -422,7 +429,7 @@ function flushRows(name: CollectionName): void {
   const unsent = new Set(puts.filter(([r]) => dirty[name].has(r.id)).map(([r]) => r.id));
   for (const [r] of puts) if (unsent.has(r.id)) marked.set(`${name}:${r.id}`, r.updatedAt);
   for (const id of dels) marked.delete(`${name}:${id}`);
-  for (const [r, json] of puts) { if (journalPut(name, r, token)) onlyInMemory.delete(`${name}:${r.id}`); else onlyInMemory.add(`${name}:${r.id}`); known.set(r.id, json); }
+  for (const [r, , form] of puts) { if (journalPut(name, r, token)) onlyInMemory.delete(`${name}:${r.id}`); else onlyInMemory.add(`${name}:${r.id}`); known.set(r.id, form); }
   for (const id of dels) { journalDelete(name, id, token); known.delete(id); onlyInMemory.delete(`${name}:${id}`); }
   if (mirror()) { for (const [r, json] of puts) committed[name].set(r.id, json); for (const id of dels) committed[name].delete(id); showCommitted(name); }
   noteOnDisk(name);   // #76: what this window changed is now kept
@@ -438,7 +445,7 @@ function flushRows(name: CollectionName): void {
   }).catch(() => {
     if (at !== epoch) return false;
     unwritten.add(name);
-    for (const [r, json] of puts) if (known.get(r.id) === json) known.delete(r.id);   // written again at the next flush; the journal still holds it
+    for (const [r, , form] of puts) if (known.get(r.id) === form) known.delete(r.id);   // written again at the next flush; the journal still holds it
     for (const id of unsent) marked.delete(`${name}:${id}`);
     if (mirror()) { for (const [r] of puts) committed[name].delete(r.id); showCommitted(name); console.error(`WZ-STORE-COMMIT-FAILED ${name}`); }
     reportFlushFailed(name);   // the edit stays in the journal and the cache
@@ -630,8 +637,8 @@ async function load(): Promise<void> {
       const list = filling[name] as Row[];
       // what was written while this loaded stays (the newer copy wins)
       const mine = new Map(list.map((r) => [r.id, r]));
-      for (const r of rows) { held[name].set(r.id, JSON.stringify(r)); confirmed[name].add(r.id); }
-      if (mirror()) for (const r of rows) committed[name].set(r.id, held[name].get(r.id)!);
+      for (const r of rows) { held[name].set(r.id, heldForm(name, r)); confirmed[name].add(r.id); }
+      if (mirror()) for (const r of rows) committed[name].set(r.id, JSON.stringify(r));
       list.length = 0;
       for (const r of rows) { const m = mine.get(r.id); if (m && m.updatedAt > r.updatedAt) since.add(`${name}:${r.id}`); list.push(m && m.updatedAt > r.updatedAt ? m : r); mine.delete(r.id); }
       for (const id of mine.keys()) since.add(`${name}:${id}`);
@@ -666,7 +673,7 @@ async function load(): Promise<void> {
       const record = entry.record as Row;
       if (i >= 0 && list[i].updatedAt > record.updatedAt) { journalClearId(name, id); continue; }
       if (i >= 0) list[i] = record; else list.push(record);
-      if (held[name].get(id) === JSON.stringify(record)) journalClearId(name, id);
+      if (held[name].get(id) === heldForm(name, record as Row)) journalClearId(name, id);
     }
   }
   const m = mirror();
