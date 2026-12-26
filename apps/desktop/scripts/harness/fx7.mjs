@@ -19,7 +19,7 @@
 // root-caused against BOTH a deck-dealt card AND an ordinary board card,
 // through genuinely trusted CDP pointer/click events (S5-S8); the deck
 // wizard's own routing — which door Nick actually reached (S9).
-import { openDoorFor, CLICK_PRESETS } from './presets-b/board-door.mjs';
+import { openDoorFor } from './presets-b/board-door.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 import { assertHittable } from '../trusted-point.mjs';
 import { freeWriteStage } from './helpers/free-write-stage.mjs';
@@ -744,8 +744,11 @@ await withHarness(async (app) => {
   //> ok('S9: B3\'s own door 2 ("From a deck…", BoardEditor.tsx\'s sliver) ALSO launches the GENUINE DeckWizard pop-out-over-blur correctly — both of B3\'s own doors are sound; the routing defect Nick hit belongs to a completely different, pre-existing button',
   //>   door2Shape.hasBackdrop && door2Shape.hasBlurredBoard?.includes('board-canvas-blurred') && door2Shape.deckRowCount > 0,
   //>   JSON.stringify(door2Shape));
-  await app.evalJs(CLICK_PRESETS);
-  await sleep(600);
+  // (this file runs with the switch off, so the Tools row still says "From a deck…": the old press stands, only what it opens is new)
+  await openSliver(app);
+  await sleep(200);
+  await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…')?.click()");
+  await sleep(900);
   const door2 = await app.evalJs(`(() => ({ window: !!document.querySelector('.wz-new-over [data-new-window][data-view="board"]'), rows: document.querySelectorAll('[data-new-window] [data-deck-id]').length, second: !!document.querySelector('.deck-wizard-dialog') }))()`);
   ok('S9 [board-every successor]: B3\'s own door 2 (the Board\'s Presets) opens New\'s own Every Preset over the Board, with what makes one, and no second picker',
     door2.window && door2.rows > 15 && !door2.second, JSON.stringify(door2));

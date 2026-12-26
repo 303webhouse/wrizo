@@ -58,6 +58,8 @@ ok('M5: nothing outside Machina changed - every added rule is scoped under [data
 if (!process.env.BROWSERLESS_ONLY) {
   const { withHarness } = await import('../runtime-verify.mjs');
   const { openDoorFor, CLICK_PRESETS } = await import('./presets-b/board-door.mjs');
+  // SUCCESSOR (MOBILE-B, Dec 26, board-every): New's window is what a writer has, so this half runs as she has it, with the reorg on (it ran with the switch off while it read the old picker)
+  Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default' });
   const FRAMES = process.env.MDW_FRAMES || null;
   const frame = async (app, name) => { if (!FRAMES) return; mkdirSync(FRAMES, { recursive: true }); writeFileSync(join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
   const SCAN = `(() => { const d = document.querySelector('.deck-wizard-dialog'); if (!d) return null;
