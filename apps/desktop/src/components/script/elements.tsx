@@ -11,7 +11,6 @@ import { forwardBackspace, forwardSeed, forwardText, forwardType } from '../../s
 import { PLAINTEXT_MODE, elementStyle, elementStyleStatic, furnitureStyle, ghostFor, headStyle } from './styles';
 import { keepCaretVisible, setCaretOffset } from './caret';
 import { compositionDraft } from '../freeWriteHost';
-import { penField } from '../../store/penHold';
 
 // Commit-processing for an element that's about to stop being active:
 // auto (CONT'D) first (name-matching reads the raw typed case), then
@@ -111,7 +110,7 @@ export function ActiveScriptElement({
     // I0 pen discipline: the pen points, never types, never inks — the
     // recognizer hazard returns exactly at a live contenteditable and is
     // pre-empted here (BoardTextBox's pattern, verbatim).
-    const unfield = penField(node);   // touch-action, by who touches (store/penHold.ts)
+    node.style.touchAction = 'none';
     node.setAttribute('handwriting', 'false');
     const neutralizePen = (e: PointerEvent) => {
       if (e.pointerType !== 'pen') return;
@@ -232,7 +231,6 @@ export function ActiveScriptElement({
     }
 
     return () => {
-      unfield();
       node.removeEventListener('pointerdown', neutralizePen, opts);
       node.removeEventListener('pointermove', neutralizePen, opts);
       node.removeEventListener('pointerup', neutralizePen, opts);

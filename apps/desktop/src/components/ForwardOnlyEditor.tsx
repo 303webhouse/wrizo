@@ -39,7 +39,6 @@ import { pictureFilesOf } from '../store/figureAdd';
 import { placePictures } from '../store/figurePlace';
 import { fileUrl } from '../store/files';
 import './chartElement';   // <wz-chart>, a chart drawn on the page
-import { penField } from '../store/penHold';
 
 setFigureFileResolver(fileUrl);   // a picture's row draws from the file store (store/figureFiles.ts)
 
@@ -878,7 +877,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
-    const unfield = penField(el);   // touch-action, by who touches (store/penHold.ts)
+    el.style.touchAction = 'none';
     el.setAttribute('handwriting', 'false');
     const neutralizePen = (e: PointerEvent) => {
       if (e.pointerType !== 'pen') return; // finger / mouse fall through, byte-identical
@@ -890,7 +889,6 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     el.addEventListener('pointermove', neutralizePen, opts);
     el.addEventListener('pointerup', neutralizePen, opts);
     return () => {
-      unfield();
       el.removeEventListener('pointerdown', neutralizePen, opts);
       el.removeEventListener('pointermove', neutralizePen, opts);
       el.removeEventListener('pointerup', neutralizePen, opts);
