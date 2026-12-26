@@ -61,8 +61,13 @@ try {
     ok('S2 on a touch screen a swipe up over the words of a long Page scrolls it', page.before.room > 400 && page.after.top > 200, page);
 
     await open('sc', '.script-el-active');
-    const script = await swipe('.script-el-active');
-    ok('S3 and a long screenplay', script.before.room > 400 && script.after.top > 200, script);
+    // from the line she is writing, the one field there that said touch-action none
+    const line = () => ev(`(() => { const e = document.querySelector('.script-el-active'); let s = e && e.parentElement; while (s && !(s.scrollHeight > s.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement; if (!e || !s) return null; const r = e.getBoundingClientRect(); return { x: r.left + Math.min(r.width / 2, 120), y: r.top + r.height / 2, top: Math.round(s.scrollTop), room: s.scrollHeight - s.clientHeight }; })()`);
+    await ev("document.querySelector('.script-el-active')?.scrollIntoView({ block: 'center' }); null"); await sleep(700);
+    const was = await line();
+    if (was) await drag({ x: was.x, y: was.y }, { x: was.x, y: was.top > was.room / 2 ? Math.min(800, was.y + 260) : Math.max(20, was.y - 260) });
+    const now = await line();
+    ok('S3 and a swipe that starts on the line she is writing scrolls a long screenplay', !!was && !!now && was.room > 400 && Math.abs(now.top - was.top) > 100, { was, now });
 
     await open('s1', '.forward-only-editor');
     await ev("document.querySelector('.wz-sliver-grip')?.click(); true"); await sleep(700);
