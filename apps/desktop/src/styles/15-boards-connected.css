@@ -329,6 +329,8 @@
 @media (max-width:1099px){
   :is(.desk-frame-stage--prose, .desk-frame-stage--screenplay) .desk-frame-sliver-anchor{ --sliver-overflow:0px; }
   :is(.desk-frame-stage--prose, .desk-frame-stage--screenplay) .desk-frame-tutor-anchor{ --tutor-overflow:0px; }
+  /* the Page's left margin is under the rail (a right menu has slid it there): the left side's icons would stand under the rail too */
+  .desk-frame-stage[data-under-rail] .desk-frame-sliver-anchor{ visibility:hidden; }
   /* Arbor's mark before the chosen mode stands inside that tab's own room, never against the word beside it */
   :root:root:root:root[data-arbor2][data-theme='plateau'] .reorg-top .desk-mode-strip > .desk-mode-tab[aria-selected='true']{ padding-left:18px; }
   :root:root[data-arbor2][data-theme='plateau'] .reorg-top .desk-mode-tab[aria-selected='true']::before{ left:7px; }
