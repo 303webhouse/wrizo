@@ -236,6 +236,12 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       let k = kRest, shift = 0, frontRoom: number | null = null;
       const small = onePanelAt(window.innerWidth);
       const zoomed = !!stage.querySelector('.mode-pagecol[data-zoom="true"]');
+      // under NARROW_W the Page rests to the right of the rail and the lane its icons stand in: at 683 the window's middle would set it under the rail
+      const edge = menuLane(document.documentElement.getAttribute('data-theme')), box = narrow && !zoomed ? col?.getBoundingClientRect() : null;
+      const restShift = box ? Math.max(0, Math.min(railAt + edge - (box.left + box.width / 2 - (PAGE_W_BASE * kRest) / 2), window.innerWidth - edge - (box.left + box.width / 2 + (PAGE_W_BASE * kRest) / 2))) : 0;
+      shift = restShift;
+      // a menu that lies over the Page stands as if the Page had made room for it: these are the edges it is placed by (the Page itself does not move)
+      let standL: number | null = null, standR: number | null = null;
       // #142: a pop-out from the rail takes its room from the page too. Its layers are the rail's own: the pop-out, and the second one some of them open beside it
       const rail = stage.querySelector<HTMLElement>(':scope > .desk-frame-cascade-anchor');
       const pop = rail?.querySelector<HTMLElement>(':scope > .wz-cascade-panel:not([data-visible="false"])') ?? null;
@@ -263,7 +269,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       }
       if (open && col) {
         const cr = col.getBoundingClientRect();
-        const centre = cr.left + cr.width / 2;
+        const centre = cr.left + cr.width / 2 + restShift;
         const ck = chromeK();
         const root = document.documentElement;
         // S2a: above 1600 with the redesign on, the menus use the desk beside the page out to the rail and out to the window's edge, not only the stage (which stops at 1720 wide: at 2560 it left a menu 288)
@@ -305,19 +311,21 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           const popW = oneList ? Math.round(Math.max(360, Math.min(560, centre - (PAGE_W_BASE * kRest) / 2 - RAIL_GAP - opener - from))) : POPOUT_W;
           one = !!pop && !!second && most < POPOUT_W + POPOUT_SEAM + SECOND_LEAST;   // no room for both: the second takes the pop-out's place until it is closed
           beside = second && pop && !one ? POPOUT_W + POPOUT_SEAM : 0;
-          popLimit = oneFree ? null : from + (second ? beside + Math.min(SECOND_W, most - beside) : Math.min(popW, most)) + RAIL_GAP + opener;
+          popLimit = oneFree ? null : from + (second ? beside + Math.min(SECOND_W, narrow ? SECOND_W : most - beside) : Math.min(popW, narrow ? popW : most)) + RAIL_GAP + opener;   // under NARROW_W the pop-out is whole, or lies over the Page
         }
         const leftLimit = Math.max(tools ? railRight + frontW + lane : -Infinity, popLimit ?? -Infinity);
         const rightLimit = Math.min(tutor ? viewRight - backW - lane : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
         const L = leftLimit === -Infinity ? null : leftLimit, R = rightLimit === Infinity ? null : rightLimit;
         const y = narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt) : { ...pageYieldFor(centre, kRest, L, R), over: false };
-        k = y.k; shift = y.shift; over = y.over;
+        k = y.k; shift = y.shift + restShift; over = y.over;
+        if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
+        if (over && tutor) standR = viewRight - backW - lane - (centre - restShift);
         if (from != null && rail && !over) {
           const room = Math.max(oneFree, Math.floor(centre + shift - (PAGE_W_BASE * k) / 2 - RAIL_GAP - opener - from));
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }
-        if (tools && !over && (small || pairW)) frontRoom = Math.floor(Math.min(pairW || Infinity, centre + shift - (PAGE_W_BASE * k) / 2 - railRight - lane));
+        if (tools && (small || pairW)) frontRoom = Math.floor(over ? frontW : Math.min(pairW || Infinity, centre + shift - restShift - (PAGE_W_BASE * k) / 2 - railRight - lane));
       }
       rail?.toggleAttribute('data-one-layer', one);
       if (over) { stage.setAttribute('data-over', [tools ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : ''].filter(Boolean).join(' ')); rail?.style.removeProperty('--wz-rail-room'); rail?.style.removeProperty('--wz-second-room'); }
@@ -326,10 +334,10 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       stage.style.setProperty('--wz-k', k.toFixed(4));
       stage.style.setProperty('--wz-page-shift', `${shift.toFixed(2)}px`);
       const half = (PAGE_W_BASE * k) / 2;
-      if (open) { stage.style.setProperty('--wz-page-half-l', `${(half - shift).toFixed(2)}px`); stage.style.setProperty('--wz-page-half-r', `${(half + shift).toFixed(2)}px`); }
+      if (open || restShift) { stage.style.setProperty('--wz-page-half-l', `${(standL ?? half - shift).toFixed(2)}px`); stage.style.setProperty('--wz-page-half-r', `${(standR ?? half + shift).toFixed(2)}px`); }
       else { stage.style.removeProperty('--wz-page-half-l'); stage.style.removeProperty('--wz-page-half-r'); }
       if (frontRoom != null) stage.style.setProperty('--wz-front-yield', `${frontRoom}px`); else stage.style.removeProperty('--wz-front-yield');
-      const sides = open && !over ? [tools && frontRoom != null ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : '', note ? 'b' : ''].filter(Boolean).join(' ') : '';
+      const sides = open ? [tools && frontRoom != null ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : '', note ? 'b' : ''].filter(Boolean).join(' ') : '';
       if (sides) stage.setAttribute('data-yield', sides); else stage.removeAttribute('data-yield');
       menuOverRail(stage, rootRef.current, small && tools && frontRoom != null && edgeHere(document.documentElement.getAttribute('data-theme')));
       const fit = fitScaleFor(s.width, tall, top);
@@ -351,7 +359,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       stage.style.setProperty('--wz-page-foot', `${(sheet ? tall + reach - SHEET_BAR : top + pageLayoutHeightFor(tall, top, k) * k).toFixed(2)}px`);
       // a painted size change fires no observer: what measured the old edges (the drawers, the readouts) is told once
       gave.current = sides !== '';
-      const key = `${k.toFixed(4)} ${shift.toFixed(2)} ${sides}`;
+      const key = `${k.toFixed(4)} ${shift.toFixed(2)} ${sides}${over ? ' over' : ''}`;
       if (key === yielded.current) return false;
       yielded.current = key;
       return true;
