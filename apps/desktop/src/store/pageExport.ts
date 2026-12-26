@@ -68,11 +68,6 @@ export function dateStampFallback(at: Date = new Date()): string {
 
 // A FILE OF HERS HOLDS HER WORDS AND NOTHING OF OURS (Fable, Dec 25, 9:44 pm): a drawing this file cannot carry is left out without a sentence in its place; the Export window says so before she presses.
 
-// S4 (E1.1) — the honest placeholder for a box kind this exporter does not
-// recognise. The inverted whitelist's named fallback (see boardBody): a future
-// card species can never vanish silently from a claimed-complete export.
-const UNKNOWN_KIND_PLACEHOLDER = '[A card of an unrecognized kind — not exported as text.]';
-
 // A Board's honest export: a plain list of its cards' text, with titles
 // (derived from each card's own first line, the same convention every page
 // title already uses). An ink card holds no words and is left out; a
@@ -93,8 +88,8 @@ function boardBody(entry: JournalEntry, plainCards = false): string {
   // S4 (E1.1) — the whitelist INVERTED. This loop used to filter the boxes
   // down to a text/ink/page-pin whitelist and SILENTLY DROP everything else,
   // so a future box kind could vanish from a "complete" export with no trace.
-  // It now walks EVERY box and fails LOUD: any kind it does not recognise
-  // emits a named placeholder line instead of nothing. Two KNOWN kinds carry
+  // It walks EVERY box: a kind it does not recognise still sends its words
+  // (Fable, Dec 25: and no line of ours). Two KNOWN kinds carry
   // no writer text and are skipped BY NAME (deliberately — they are not
   // unrecognised, and not cards, so a placeholder would misdescribe them):
   //   • 'connection' — a link BETWEEN two cards (connA/connB), not a card; it
@@ -124,16 +119,13 @@ function boardBody(entry: JournalEntry, plainCards = false): string {
     } else if (box.kind === 'page-pin') {
       const ref = box.entryId ? getJournalEntry(box.entryId) : null;
       const refTitle = ref ? firstLine(ref.text ?? '') : 'a page';
-      parts.push(`## Pinned: ${refTitle}\n\n[A membership card pointing at another page — see that page's own entry.]`);
-    } else {
-      // An unrecognised kind (a future box species this exporter predates) —
-      // named, never silent: the whole point of the S4 inversion.
-      parts.push(UNKNOWN_KIND_PLACEHOLDER);
+      parts.push(`## Pinned: ${refTitle}`);
+    } else if (box.text?.trim()) {
+      // a kind of card this exporter predates: her words go, and nothing of ours in their place (Fable, Dec 25, 11:02)
+      parts.push(`## ${firstLine(box.text)}\n\n${box.text}`);
     }
   }
-  // a Board that holds only a drawing says nothing: not that it has no cards
-  const drawn = (entry.strokes?.length ?? 0) > 0 || liveBoxes(entry.boxes).some((b) => b.kind === 'ink');
-  if (parts.length === 0) return drawn ? laneHeader : laneHeader + '(No cards on this board.)';
+  if (parts.length === 0) return laneHeader;
   return laneHeader + parts.join('\n\n---\n\n');
 }
 
