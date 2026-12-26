@@ -2,6 +2,7 @@
 // only for these: 'For a printed book.'"). The rules of the files, without a browser: export-book-paper-unit-dec26.mjs.
 //   L1  premise: the PDF way with Paper on Letter: one sheet, no line beside it
 //   L2  Paper opens a list of five; 6 × 9 picked: the list shuts, the door says it, "For a printed book." beside
+//   L2b the list reads in the window's own face, as its door does (a list's buttons take the browser's face unless they ask for the window's)
 //   L3  the picture opens as the book: page 1 alone on the right of a spread; the next view is pages 2 and 3, side by side
 //   L4  the pictured words stand inside the wide inside edge: from .6 in on the left page, from .625 in on the right
 //   L5  Export PDF is 6 × 9 on every page; Print draws them and tells the printer 6 × 9
@@ -71,6 +72,8 @@ try {
     await press(`${W} [data-format-paper]`, 700);
     const listed = await ev(`[...document.querySelectorAll('${W} [data-format-papers] [role="option"]')].map((o) => [o.textContent.trim(), o.getAttribute('aria-selected')])`);
     await frame('book-list-2560');
+    const faced = await ev(`(() => { const f = (el) => getComputedStyle(el).fontFamily; return { door: f(document.querySelector('${W} [data-format-paper]')), list: [...document.querySelectorAll('${W} [data-format-papers] [role="option"]')].map(f) }; })()`);
+    ok('L2b the list reads in the window\'s own face, as its door does', faced.list.length === 5 && faced.list.every((x) => x === faced.door), faced);
     await press(`${W} [data-format-papers] [data-format-pick="6x9"]`, 900);
     await until(`!!document.querySelector('${W} [data-export-spread]')`, 'a spread', 20000);
     const p2 = await now();
@@ -140,5 +143,5 @@ try {
     }
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
-console.log(`EXPORT-BOOK-PAPER-LIVE-DEC26 VERIFY: ${fails || count !== 8 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
-process.exitCode = fails || count !== 8 ? 1 : 0;
+console.log(`EXPORT-BOOK-PAPER-LIVE-DEC26 VERIFY: ${fails || count !== 9 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+process.exitCode = fails || count !== 9 ? 1 : 0;
