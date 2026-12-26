@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import '../styles/arbor-v2.css';
-import '../styles/arbor-world.css';
-import '../styles/arbor-character.css';
+import './sheets';   // (its style sheets, by themselves: main.tsx sends for them before the store has answered)
 import { mountSun } from './sun';
 import { mountPaper } from './paper';
 import { mountChrome } from './chrome';

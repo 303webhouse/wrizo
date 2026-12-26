@@ -7,12 +7,14 @@ import type { JournalEntry } from '../../types';
 import type { FindTool } from './findTools';
 import { besideFits } from '../split/splitStore';
 
-/** `world`: her Page's Project has a World (reorg/world/worldData.ts; the caller asks, since it reads the lexicon). */
-export function opensHere(x: FindTool, e: JournalEntry | null, world = false): boolean {
+/** `world`: her Page's Project has a World (reorg/world/worldData.ts; the caller asks, since it reads the lexicon). `type`: her Page's own type (reorg/styleHold.ts typeOfPage; the caller asks). */
+export function opensHere(x: FindTool, e: JournalEntry | null, world = false, type: string | null = null): boolean {
   if (x.id === 'worldbeside' && !besideFits()) return false;   // no room for two: the door is not offered
   if (!x.needs) return true;
   if (!e || getSystemKind(e)) return false;
   const on = e.pageType === 'board' ? (namedKindOf(e) === 'map' ? 'map' : 'board') : e.pageType === 'script' ? 'script' : 'prose';
+  if (x.needs === 'styled') return on === 'prose' && (type === 'paper' || type === 'article');   // (as styleHold.ts hasStyleTab)
+  if (x.needs === 'paper') return on === 'prose' && type === 'paper';
   if (x.needs === 'world') return world && (on === 'prose' || on === 'script');
   if (x.needs === 'menu') return true;   // a Page or a Board: each has its right menu
   if (x.needs === 'board') return on === 'board' || on === 'map';

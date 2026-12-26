@@ -3,6 +3,7 @@
 // The fixture (seams only; WS_PLACE=1): a set she made, "Brief": three pages -> one Doc of three Parts: bx-1 "Opening" (seventy lines, so the sheet scrolls), bx-2 with no words at all, bx-3 "Close".
 //   BX1  the Back menu's tabs: with the sheet closed PLAN, ASSETS, FEEDBACK only; with it open the new tab joins them; closing the sheet takes the tab away and the drawer is not left on a tab that is gone
 //   BX2  all three Parts ticked: no block; one line announces "1 Part with no words" (data-bx-note="emptyParts"), and it never disables an export button
+//        SUPERSEDED (EXPORT; Fable, Dec 26: bx-2 has nothing in it, so it stands unticked as the sheet opens; the line still says it; BX4: ticking it or not, the line stays)
 //   BX3  pressing that line jumps the sheet to that Part (the Part comes into the sheet's own view; the sheet scrolls, nothing else does) and changes no word, tick or tab
 //   BX4  unticking the empty Part takes the line away (an empty Part that is not going out is not announced); ticking it back brings it back
 //   BX5  nothing ticked: the block line says so (data-bx-block="noneTicked"), the export and copy buttons are disabled, and the empty-Parts line is gone
@@ -100,15 +101,21 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
   // ok('BX2 all Parts ticked: no block; one line announces "1 Part with no words", and it never disables an export button',
   //   !!lines && lines.block === null && !!lines.note && /^1 Part with no words$/.test(lines.note) && lines.noteIsButton && !!sh0 && sh0.mdOff === false && sh0.copyOff === false && sh0.ticks === 'true,true,true', { lines, sh0 });
-  ok('BX2 all Sections ticked: no block; one line announces "1 Section with no words", and it never disables an export button',
-    !!lines && lines.block === null && !!lines.note && /^1 Section with no words$/.test(lines.note) && lines.noteIsButton && !!sh0 && sh0.mdOff === false && sh0.copyOff === false && sh0.ticks === 'true,true,true', { lines, sh0 });
+  // SUPERSEDED (EXPORT; Fable, Dec 26, 10:28 am: a Section with nothing in it stays home until she ticks it, and the line counts every Section with no words). The old lines, verbatim:
+  //   ok('BX2 all Sections ticked: no block; one line announces "1 Section with no words", and it never disables an export button',
+  //     !!lines && lines.block === null && !!lines.note && /^1 Section with no words$/.test(lines.note) && lines.noteIsButton && !!sh0 && sh0.mdOff === false && sh0.copyOff === false && sh0.ticks === 'true,true,true', { lines, sh0 });
+  ok('BX2 the empty Section stands unticked, the others ticked: no block; one line announces "1 Section with no words", and it never disables an export button',
+    !!lines && lines.block === null && !!lines.note && /^1 Section with no words$/.test(lines.note) && lines.noteIsButton && !!sh0 && sh0.mdOff === false && sh0.copyOff === false && sh0.ticks === 'true,false,true', { lines, sh0 });
 
   ok('BX2b the sheet is long enough to scroll (the premise of BX3)', !!sh0 && sh0.canScroll && sh0.scrollTop === 0, sh0);
   await app.evalJs(press('[data-bx-note="emptyParts"]')); await sleep(500);
   const sh1 = await app.evalJs(SHEET);
   const stillTab = await app.evalJs(TABS);
-  ok('BX3 pressing the line jumps the sheet to that Part: the Part comes into the sheet\'s own view, the sheet scrolls, and the ticks and the tab are as they were',
-    !!sh1 && sh1.scrollTop > 0 && sh1.partInView && sh1.ticks === 'true,true,true' && /export:true/.test((stillTab || []).join(',')), { sh1, stillTab });
+  // SUPERSEDED (EXPORT; Fable, Dec 26, 10:28 am: a Section with nothing in it stays home until she ticks it, and the line counts every Section with no words). The old lines, verbatim:
+  //   ok('BX3 pressing the line jumps the sheet to that Part: the Part comes into the sheet\'s own view, the sheet scrolls, and the ticks and the tab are as they were',
+  //     !!sh1 && sh1.scrollTop > 0 && sh1.partInView && sh1.ticks === 'true,true,true' && /export:true/.test((stillTab || []).join(',')), { sh1, stillTab });
+  ok('BX3 pressing the line jumps the sheet to that Section: it comes into the sheet\'s own view, the sheet scrolls, and the ticks and the tab are as they were',
+    !!sh1 && sh1.scrollTop > 0 && sh1.partInView && sh1.ticks === 'true,false,true' && /export:true/.test((stillTab || []).join(',')), { sh1, stillTab });
 
   await app.evalJs("document.querySelector('[data-pub-part=\"bx-2\"] input[type=checkbox]').click(); null"); await sleep(400);
   const out = await app.evalJs(BX);
@@ -117,8 +124,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
   // ok('BX4 unticking the empty Part takes the line away; ticking it back brings it back',
   //   !!out && out.note === null && out.block === null && !!back && /^1 Part with no words$/.test(back.note || ''), { out, back });
-  ok('BX4 unticking the empty Section takes the line away; ticking it back brings it back',
-    !!out && out.note === null && out.block === null && !!back && /^1 Section with no words$/.test(back.note || ''), { out, back });
+  // SUPERSEDED (EXPORT; Fable, Dec 26, 10:28 am: a Section with nothing in it stays home until she ticks it, and the line counts every Section with no words). The old lines, verbatim:
+  //   ok('BX4 unticking the empty Section takes the line away; ticking it back brings it back',
+  //     !!out && out.note === null && out.block === null && !!back && /^1 Section with no words$/.test(back.note || ''), { out, back });
+  ok('BX4 ticking the empty Section keeps the line, and unticking it again keeps it too: it counts every Section with no words',
+    !!out && /^1 Section with no words$/.test(out.note || '') && out.block === null && !!back && /^1 Section with no words$/.test(back.note || ''), { out, back });
 
   await app.evalJs("document.querySelector('[data-pub-none]').click(); null"); await sleep(400);
   const nothing = await app.evalJs(BX);

@@ -1,0 +1,8 @@
+﻿L124 - train-l124-1 bdc79a9651e28fb8596d61bb5c9a6a8b944cbf83 (tree 8f64ce40c) = l124-joined at the sha Fable cleared
+utc 2026-12-26 16:50:58
+HEAD = origin/train-l124-1; origin/main 3d8866a4b (merge-tree clean); tracked tree clean. Live 657d63566 is contained.
+diff vs live outside the web app: pnpm-lock.yaml only (server: body-parser, qs, proxy-addr, iconv-lite, content-type; web: react-router 7.13.0 to 7.18.5). No .github, no new env name, no database statement.
+way back to L123 rehearsed on this PC (way-back.txt): L124's server and then L123's, each installed from its own lock file, on one throwaway database: L123 changes nothing in it, keeps the session L124 opened, reads the Page L124 saved and saves it again, sign-in smoke 6/6 on both.
+fresh install (frozen lockfile); nomad-reorg-css gate: no content change; local web bundle index-7ktrxwy3.js 3184780 bytes (= the hosted bundle for this sha); server build exit 0; smoke before 6/6
+browserless checks on this commit: 51977364624 success. Full pair on this commit: 51957811921, 51962877517, parked 51957821198 (reports\l124-reds.md, TRUST), read by Fable; the sign-in pop-out check 51975821561 green (same app files).
+Fable: L124 IS CLEARED (Dec 26, 9:42 am). TRUST: GO (9:43). Shipped on the standing yes. CHAT 1 holds the PC's turn. No roll-back below storage 59adf1c9b, only forward.

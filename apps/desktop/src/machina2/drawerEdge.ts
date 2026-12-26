@@ -16,8 +16,10 @@ export function mountDrawerEdge(root: HTMLElement, prefix: string): void {
   const strip = (p: HTMLElement) => `${Math.max(0, p.offsetWidth - p.clientWidth)}px`;
   const write = () => {
     const [rp, lp] = els;
-    if (rp) { root.style.setProperty(`${prefix}-r`, `${Math.round(rp.offsetWidth)}px`); rp.style.setProperty(`${prefix}-gr`, strip(rp)); }
-    if (lp) lp.style.setProperty(`${prefix}-gl`, strip(lp));
+    // (all read, then all written: a value on <html> restyles the whole window, and a measure taken between two of them had it done again each time; Fable, Dec 26)
+    const r = rp ? `${Math.round(rp.offsetWidth)}px` : '', gr = rp ? strip(rp) : '', gl = lp ? strip(lp) : '';
+    if (rp) { root.style.setProperty(`${prefix}-r`, r); rp.style.setProperty(`${prefix}-gr`, gr); }
+    if (lp) lp.style.setProperty(`${prefix}-gl`, gl);
   };
   const ro = new ResizeObserver(write);
   const find = () => {

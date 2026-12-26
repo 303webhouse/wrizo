@@ -93,7 +93,9 @@ function suite(src) {
     }
     // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
     //>const ids = J(Object.keys(S).sort()) === J(STRUCT_NOTES.map((n) => n.id).sort()) && J(Object.keys(P).sort()) === J(PRESET_NOTES.map((n) => n.id).sort());
-    const ids = J(Object.keys(S).sort()) === J(STRUCT_NOTES.map((n) => n.id).sort()) && J(Object.keys(P).sort()) === J(PRESET_NOTES.map((n) => n.id).concat(WAVE2_IDS).sort());
+    // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+    //> const ids = J(Object.keys(S).sort()) === J(STRUCT_NOTES.map((n) => n.id).sort()) && J(Object.keys(P).sort()) === J(PRESET_NOTES.map((n) => n.id).concat(WAVE2_IDS).sort());
+    const ids = J(Object.keys(S).sort()) === J(STRUCT_NOTES.map((n) => n.id).sort()) && J(Object.keys(P).sort()) === J(PRESET_NOTES.map((n) => n.id).concat(WAVE2_IDS, ['speech', 'toast', 'eulogy', 'letter', 'recipe', 'song', 'resume', 'personal-statement', 'book-review', 'fan-fiction']).sort());
     const labels = ['reorgPreNoteLabel', 'reorgPreNoteEg', 'reorgPreNoteCredit', 'reorgPreNoteNames'].every((k) => typeof w[k] === 'string' && w[k].length > 0) && /\{name\}/.test(w.reorgPreNoteLabel || '');
     return { pass: bad.length === 0 && ids && labels, detail: J({ bad: bad.slice(0, 3), ids, labels }) };
   });
@@ -104,7 +106,9 @@ function suite(src) {
     const poem = P.poem, beats = S.beats, oration = S.oration;
     // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
     //>const must = ['class-essay', 'thesis-or-dissertation', 'grant-application'].every((id) => P[id] && P[id].must) && Object.keys(P).filter((id) => P[id].must).length === 3;
-    const must = ['class-essay', 'thesis-or-dissertation', 'grant-application'].every((id) => P[id] && P[id].must) && Object.keys(P).filter((id) => P[id].must).length === 3 + WAVE2_IDS.filter((id) => P[id] && P[id].must).length && WAVE2_IDS.filter((id) => P[id] && P[id].must).length === 5;
+    // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+    //> const must = ['class-essay', 'thesis-or-dissertation', 'grant-application'].every((id) => P[id] && P[id].must) && Object.keys(P).filter((id) => P[id].must).length === 3 + WAVE2_IDS.filter((id) => P[id] && P[id].must).length && WAVE2_IDS.filter((id) => P[id] && P[id].must).length === 5;
+    const must = ['class-essay', 'thesis-or-dissertation', 'grant-application'].every((id) => P[id] && P[id].must) && Object.keys(P).filter((id) => P[id].must).length === 3 + 3 /* Resume, Personal Statement, Fan Fiction */ + WAVE2_IDS.filter((id) => P[id] && P[id].must).length && WAVE2_IDS.filter((id) => P[id] && P[id].must).length === 5;
     const live = LIVE_PRESET_IDS.filter((id) => P[id]).concat(LIVE_PLAN_IDS.filter((id) => S[id]));
     const mustSay = P['class-essay'] && w[P['class-essay'].must] === 'Three body Parts is a starting point, not a rule. Add or remove one whenever your argument needs it.';
     const grant = P['grant-application'] && /New Part/.test(w[P['grant-application'].must]) && !/Quick Preset/.test(text);

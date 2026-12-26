@@ -255,10 +255,10 @@ export function Splash({ ready, authed = null }: { ready: boolean; authed?: bool
         {arborFront && <ArborFront mode="splash" width={box.width} authed={authed} />}
       </div>
       {/* (r16's logo written out in the corner mark's rect moved into the drawing in r18, above) */}
-      {/* role=status: announced politely; `key` remounts each line to restart the fade, which reduced motion drops [Splash §7] */}
+      {/* role=status: announced politely; `key` (the words, so the same line twice stands still) remounts each new line to restart the fade, which reduced motion drops [Splash §7] */}
       {!fluxFive && t(LOADING_LINE_KEYS[lineIndex]) !== '' && (
         <div className="wz-splash-loading" role="status">
-          <span key={lineIndex} className="wz-splash-loading-text">{t(LOADING_LINE_KEYS[lineIndex])}</span>
+          <span key={t(LOADING_LINE_KEYS[lineIndex])} className="wz-splash-loading-text">{t(LOADING_LINE_KEYS[lineIndex])}</span>
         </div>
       )}
     </div>

@@ -136,7 +136,7 @@ export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef:
 
   if (!cell || !cell.editing || !at) return null;
   return createPortal(
-    <input ref={box} className="wz-fig-cell-in" data-figure-cell-in="" aria-label="Cell" value={value}
+    <input data-curls="" ref={box} className="wz-fig-cell-in" data-figure-cell-in="" aria-label="Cell" value={value}
       style={{ position: 'fixed', left: at.left, top: at.top, width: at.width, height: at.height, background: at.ground, color: at.ink, font: at.font, fontSize: at.size, zIndex: 60 }}
       onChange={(e) => type(e.target.value)} onKeyDown={key} onPaste={paste}
       onBlur={() => { const cur = live.current; if (cur && cur.editing) setCell({ ...cur, editing: false }); }} />,

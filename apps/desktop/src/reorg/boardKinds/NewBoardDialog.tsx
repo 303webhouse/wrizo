@@ -62,7 +62,7 @@ function Dialog({ ask }: { ask: NewBoardAsk }) {
           <button type="button" className="wz-newboard-x" data-new-board-x="" aria-label={t('newBoardCancel')} title={t('newBoardCancel')} onClick={closeNewBoard}>×</button>
         </div>
         <div className="wz-newboard-body">
-          <input ref={field} className="wz-newboard-name" data-new-board-name="" value={name} placeholder={t('newBoardName')} aria-label={t('newBoardName')}
+          <input data-curls="" ref={field} className="wz-newboard-name" data-new-board-name="" value={name} placeholder={t('newBoardName')} aria-label={t('newBoardName')}
             onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); make(); } }} />
           <div className="wz-newboard-label" data-new-board-kind-label="" id="wz-newboard-kind">{t('newBoardKind')}</div>
           <div className="wz-newboard-tiles" role="radiogroup" aria-labelledby="wz-newboard-kind" onKeyDown={walk}>

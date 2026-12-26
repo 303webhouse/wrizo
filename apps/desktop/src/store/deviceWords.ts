@@ -7,6 +7,7 @@
 // Nothing here deletes writing: what leaves the working store is written to wz.aside FIRST, and if the browser has no room for it, nothing moves.
 import { COLLECTIONS, DIRTY_KEY, cache, dirty, flushNow, holdWritesForClaim, notify, persistDirty, scheduleFlush, type CollectionName, onIndexedDb, storageReady, sideRows, sideWrite, storedNow, isKept, oldRows, keepDevice, keepCursor, storedMarks } from './persistence/core';
 import { clearWorkingStore } from './persistence/syncApply';
+import { isCopyRow } from './persistence/copies';
 import { getSyncBase, setSyncBase } from './persistence/syncBase';
 import { createJournalPage } from './persistence/journal';
 import { getStorageFailedCollections } from './storageHealth';
@@ -266,7 +267,7 @@ export function keptWordsFor(user: string): { pages: number; from: string; to: s
   for (const a of unasked(user)) for (const w of writingIn(a.records)) seen.set(keyOf(w.collection, w.record.id), w);
   if (seen.size === 0) return null;
   const all = [...seen.values()];
-  const pages = all.filter((w) => w.collection === 'journalEntries' || w.collection === 'drafts').length || all.length;
+  const pages = all.filter((w) => w.collection === 'journalEntries' || (w.collection === 'drafts' && !isCopyRow(w.record.id))).length || all.length;   // a saved copy is no Page of its own
   const times = all.map((w) => w.record.createdAt ?? w.record.updatedAt).filter(Boolean).sort();
   return { pages, from: times[0] ?? '', to: times[times.length - 1] ?? '' };
 }
