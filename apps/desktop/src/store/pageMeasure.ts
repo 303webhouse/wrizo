@@ -101,8 +101,12 @@ export function unitOfRow(row: HTMLElement): LineUnit {
   if (lt.length <= 1) return { h, n: 1, starts: [0], base: 0 };
   const starts = [0];
   for (let k = 1; k < lt.length; k++) {
-    let c = 0, d = T.total;
-    while (c < d) { const m = (c + d) >> 1; const q = rectAt(T, m, R); if (q && q.top >= lt[k] - 3) d = m; else c = m + 1; }
+    const there = (m: number): boolean => { const q = rectAt(T, m, R); return !!q && q.top >= lt[k] - 3; };
+    // the next line starts near the last one: it is looked for from there, a hundred letters at a time, and not in the whole paragraph again
+    let c = starts[k - 1], d = c + 128;
+    while (d < T.total && !there(d)) { c = d + 1; d += 128; }
+    d = Math.min(d, T.total);
+    while (c < d) { const m = (c + d) >> 1; if (there(m)) d = m; else c = m + 1; }
     starts.push(c);
   }
   return { h, n: lt.length, starts, base: 0 };
