@@ -46,8 +46,9 @@ export function beforeExport(parts: readonly BxPart[], off: ReadonlySet<string>,
   // the Plan's rows with no Part (the caller counted them): a whole number, announced when there is one, before the empty Parts
   const rows = Number.isFinite(unattached) ? Math.max(0, Math.trunc(unattached)) : 0;
   if (rows > 0) notes.push({ kind: 'planRows', count: rows });
-  // every Part with no words, ticked or not (they stay home until she ticks them); none while nothing at all is ticked
-  const empties = blocks.length > 0 ? [] : parts.filter((p) => p.empty);
+  // every Part with no words, ticked or not: the very rows that say No Words (a heading over written ones and a Title Page that prints her name are not among them; Fable, Dec 26); none while nothing at all is ticked
+  const bare = new Set(nothingIn(parts));
+  const empties = blocks.length > 0 ? [] : parts.filter((p) => bare.has(p.id));
   if (empties.length > 0) notes.push({ kind: 'emptyParts', count: empties.length, partIds: empties.map((p) => p.id) });
   const blocked = blocks.length > 0;
   return { blocked, blocks, notes, attached: blocks.length > 0 ? 0 : Math.max(0, Math.trunc(attached)) };

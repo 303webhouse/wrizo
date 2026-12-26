@@ -127,7 +127,9 @@ await withHarness(async (app) => {
   await press(`${W} [data-bx-line="emptyParts"]`, 900);
   const focus = await ev("document.activeElement?.closest('[data-export-part]')?.getAttribute('data-export-part') ?? null");
   ok('EH2 Before You Export says how many Sections have no words, ticked or not, and pressing it opens What Goes Out at the first of them',
-    !!said && /^4\s*Sections With No Words/.test(said) && focus === ids.title, { said, focus: name([focus]) });
+    // (Fable, Dec 26: the number is the number of rows that say No Words, Findings and Works Cited here.) The line before, verbatim:
+    //>!!said && /^4\s*Sections With No Words/.test(said) && focus === ids.title, { said, focus: name([focus]) });
+    !!said && /^2\s*Sections With No Words/.test(said) && focus === ids.findings, { said, focus: name([focus]) });
 
   // ---- EH3, Copy Text ----
   const t1 = await copyText();
