@@ -2909,7 +2909,7 @@ export const CANONICAL_CHROME = {
   guideProjGrant: 'Grant',
   guideProjWhyWorldbuilding: 'A place to build a world before, or beside, the stories set in it.',
   guideProjWhyResearch: 'A question, and a place to keep everything you find while you chase it.',
-  guideProjWhyResearchPaper: 'A study with its methods and results, with a map of what you have read beside it.',
+  guideProjWhyResearchPaper: 'A study, with its methods and results, and a map of what you have read beside it.',
   guideProjWhyTermPaper: 'A term paper, from its title page to its conclusion, with your question beside it.',
   guideProjWhyThesis: 'A long project, with its argument on one Board and its reading on another.',
   guideProjWhyBlog: 'Every post in one Project, with a Board for the ones you haven’t written yet.',
