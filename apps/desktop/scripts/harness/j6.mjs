@@ -63,7 +63,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const FLOOR_W = 1100; // DESKFRAME_MIN_WIDTH — the mandatory floor, never skipped
 const LAPTOP_W = 1280;
 const WIDE_W = 2200;
-const LEGACY_W = 900;
+// PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+//> const LEGACY_W = 900;
+const LEGACY_W = 600;
 
 // --- fixtures, copied verbatim from their most recently evolved committed
 // versions (m2.mjs / cd2.mjs / fx8.mjs) -------------------------------------

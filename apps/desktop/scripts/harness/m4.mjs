@@ -52,7 +52,9 @@ const FLOOR_W = 1100;   // DESKFRAME_MIN_WIDTH — the mandatory floor, never sk
 const LAPTOP_W = 1366;  // the mandatory 1366×768 leg (geometry touched)
 const LAPTOP_H = 768;
 const WIDE_W = 1920;
-const LEGACY_W = 1000;
+// PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+//> const LEGACY_W = 1000;
+const LEGACY_W = 600;
 
 // --- m3.mjs's fixtures, verbatim -------------------------------------------
 const freshDesk = async (app, width = 1400, height = 900, { skipDisclosure = true } = {}) => {

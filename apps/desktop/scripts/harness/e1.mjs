@@ -24,7 +24,9 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const LAPTOP_W = 1280;
-const LEGACY_W = 900;
+// PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+//> const LEGACY_W = 900;
+const LEGACY_W = 600;
 
 const freshDesk = async (app, width = 1400, height = 900) => {
   await app.goto('/');

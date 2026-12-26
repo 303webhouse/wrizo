@@ -403,7 +403,9 @@ await withHarness(async (app) => {
   // Bar or Rhizome is stored.
   // ==========================================================================
   {
-    await freshProsePage(app, 900, 1400); // < 1100px — legacy
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+    //> await freshProsePage(app, 900, 1400); // < 1100px — legacy
+    await freshProsePage(app, 600, 1400); // < 1100px — legacy
     await app.evalJs(
       "localStorage.setItem('wrizo-writing-settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'), progress: 'words', progressStyle: 'bar', timer: true }))",
     );
@@ -471,7 +473,9 @@ await withHarness(async (app) => {
   {
     // Legacy (<1100px): the control never appears in the corner gear, at
     // ANY Progress metric, per this build's own framed-only scope decision.
-    await freshProsePage(app, 900, 1400);
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+    //> await freshProsePage(app, 900, 1400);
+    await freshProsePage(app, 600, 1400);
     await app.evalJs("document.querySelector('.mode-gear').click()");
     await sleep(200);
     const seenLegacy = await app.evalJs("[...document.querySelectorAll('.mode-settings .mode-crow')].some(row => row.textContent.includes('Progress style'))");
@@ -486,7 +490,9 @@ await withHarness(async (app) => {
   // reading — NO stored style value ever changes legacy's own rendering.
   // ==========================================================================
   {
-    await freshProsePage(app, 900, 1400); // fresh device, nothing stored yet
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+    //> await freshProsePage(app, 900, 1400); // fresh device, nothing stored yet
+    await freshProsePage(app, 600, 1400); // fresh device, nothing stored yet
     const stored = await app.evalJs("localStorage.getItem('wrizo-writing-settings')");
     const parsed = stored ? JSON.parse(stored) : {};
     ok("Legacy default: a genuinely fresh device has NO stored progressStyle key at all (the DEFAULTS merge supplies 'bar' at read time, never written until the writer touches the gear)",

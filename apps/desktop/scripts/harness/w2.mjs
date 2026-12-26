@@ -41,6 +41,8 @@ window.__setCaretAt = function(selector, target) {
 `;
 
 await withHarness(async (app) => {
+  // (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am) this file reads the narrow look; it took the harness's own window, 800 wide, which is the desk now
+  await app.emulateDpr(1, 600, 600);
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'authed Desk' });
   await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1')");

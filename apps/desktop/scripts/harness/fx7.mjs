@@ -199,7 +199,9 @@ await withHarness(async (app) => {
   // script page's pre-AB1 markup (maxWidth:'60ch' inline, no .mode-pagecol)
   // is untouched by this fix; a plain mount-shape check confirms the
   // legacy branch, not the framed one, is what's live below the gate.
-  await freshDesk(app, 900, 900);
+  // PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+  //> await freshDesk(app, 900, 900);
+  await freshDesk(app, 600, 900);
   await app.goto('/project/new');
   await app.waitFor("!!document.querySelector('[data-kind=\"screenplay\"]')", { label: 'CreateProject picker (screenplay, legacy)' });
   await app.evalJs("document.querySelector('[data-kind=\"screenplay\"]').click()");
