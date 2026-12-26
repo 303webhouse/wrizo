@@ -49,6 +49,26 @@ export function writeNotes(body: string, notes: readonly Note[]): string {
   return body === '' ? lines : body + '\n\n' + lines;
 }
 
+// HER WORDS NEVER GO UNDER THE NOTE TEXTS (Fable, Dec 25, 8:03): a note is a note only at the end, so a line written under one turned it into words in Word and PDF
+/** Her words and the note texts apart: `tail` is the notes with the blank line before them, so what is written at the end of `words` stands above the notes. No notes: `tail` is empty. */
+export function splitAboveNotes(text: string): { words: string; tail: string } {
+  const lines = text.split('\n'), start = noteStart(lines);
+  if (start >= lines.length) return { words: text, tail: '' };
+  const words = text.slice(0, start === 0 ? 0 : lines.slice(0, start).join('\n').length + 1).replace(/\n{1,2}$/, ''), tail = text.slice(words.length);
+  return { words, tail: tail.startsWith('\n') ? tail : '\n\n' + tail };
+}
+
+/** With her caret among the note texts (`under`: only below the last of them), the empty line above the notes where her words go instead; null when she is not there. */
+export function lineAboveNotes(text: string, caret: number, under: boolean): { text: string; caret: number } | null {
+  const lines = text.split('\n'), start = noteStart(lines);
+  if (start >= lines.length) return null;
+  let from = start;
+  if (under) for (let i = lines.length - 1; i >= start; i -= 1) if (NOTE_LINE.test(lines[i])) { from = i + 1; break; }
+  if (caret < (from === 0 ? 0 : lines.slice(0, from).join('\n').length + 1)) return null;
+  const { words, tail } = splitAboveNotes(text), head = !words || words.endsWith('\n') ? words : words + '\n';
+  return { text: head + tail, caret: head.length };
+}
+
 /** The labels of the markers in the words, in the order they stand (once per marker). Pass the body, not the whole text. */
 export function markersIn(body: string): string[] {
   return Array.from(body.matchAll(MARKER_G), (m) => m[1]);
