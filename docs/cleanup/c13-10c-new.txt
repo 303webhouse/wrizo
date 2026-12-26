@@ -4642,3 +4642,22 @@ exportCoverChoose=Choose a Picture
 exportAuthor=Author
 # (Fable, Dec 26: her Export picks stay with the Page)
 formatKept=Kept for this Page's files. Your Pages stay as they are.
+# SAVE A COPY (FIX; Nick's yes, Dec 26): the Saved Copies fold and the copy beside her Page
+savedCopies=Saved Copies
+copyNameHint=Name it, if you like
+copySave=Save a Copy
+copyHelpLabel=About Save a Copy
+copyHelp=Save a Copy keeps this Page as it stands right now, with every Section. It stays here until you delete it. Nobody else sees it, and it never goes to the AI.
+copyToday=Today, {time}
+copySavedOn=Saved {when}
+copyWordOne={n} word
+copyWordMany={n} words
+copyDelete=Delete this copy
+copyDeleted=Copy deleted.
+copyUndo=Undo
+copyBringBack=Bring This Back
+copyMakePage=Make It a Page
+copyClose=Close
+copyMade=“{name}” is a Page now.
+copyOpen=Open
+copySectionsLabel=Sections of this copy
