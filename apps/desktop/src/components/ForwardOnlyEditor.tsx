@@ -610,9 +610,11 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         return true;
       };
       // HER WORDS NEVER GO UNDER THE NOTE TEXTS (Fable, Dec 25, 8:03; reorg/footnotes.ts): Enter on a note's line, or a letter on an empty line under the notes, opens her line above them
+      const drawnNotes = el.getElementsByClassName('md-note');   // a live list: a page with no note line costs a key nothing
       const aboveNotes = (under: boolean): boolean => {
+        if (!drawnNotes.length || composingDraft || applyingEmDash) return false;
         const o = getSelectionOffsets(el);
-        if (!o || composingDraft || applyingEmDash) return false;
+        if (!o) return false;
         const text = plainNow(), r = lineAboveNotes(text, Math.min(o.start, o.end, text.length), under);
         if (!r) return false;
         marks.reset();
