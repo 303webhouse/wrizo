@@ -11,6 +11,8 @@ export interface AutocompleteState {
   kind: AutocompleteKind;
   options: string[];
   query: string;
+  /** Offered and not chosen: nothing is lit till she presses an arrow, and Enter keeps what she typed (names not in this script yet: Fable, Dec 26, 10:12 am; a new SAM stays SAM). */
+  offered?: true;
 }
 
 const SLUGLINE_PREFIXES = ['INT./EXT.', 'INT.', 'EXT.', 'EST.'];
@@ -73,10 +75,11 @@ function characterAutocomplete(text: string, elements: ScriptEl[], others?: () =
   const query = text.trim().toUpperCase();
   if (query.length < 2) return null; // two-letter threshold
   // every line but the one she is on; after them who else could speak (store/scriptWhoStore.ts: in capitals, each once), asked for at the second letter only
-  const known = [...new Set([...knownCharacters(elements), ...(others?.() ?? []).filter((n) => n.startsWith(query))])];
+  const spoken = knownCharacters(elements), known = [...new Set([...spoken, ...(others?.() ?? []).filter((n) => n.startsWith(query))])];
   const longer = known.filter(n => n.startsWith(query) && n !== query);
   // SAM, where she has SAM and SAMANTHA: her own name leads, so Enter never hands her speech to the longer one
-  return longer.length ? { kind: 'character', options: known.includes(query) ? [query, ...longer] : longer, query } : null;
+  const options = known.includes(query) ? [query, ...longer] : longer;
+  return longer.length ? { kind: 'character', options, query, ...(spoken.includes(options[0]!) ? {} : { offered: true as const }) } : null;
 }
 
 function transitionAutocomplete(text: string): AutocompleteState | null {
