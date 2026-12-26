@@ -3,7 +3,7 @@
 //
 //   F1  the Section's foot names the Section before and the one after, with their arrows and no numbers
 //   F2  "end of Section" stands on its own line below the two, and the two are whole and apart
-//   T1  an empty word line on a Title Page offers the same count as the page's footer, never a fixed "About 0 words"
+//   T1  an empty word line on a Title Page offers the whole Page's words, every Section but itself and her sources (successor, Dec 26: it offered the Title Page's own count, which is no length of anything; Fable, 10:06 am)
 //   T2  a long title wraps inside the sheet: every word of it is in sight
 //   T3  Enter in the title adds no line to it
 //   T4  a wrapped title grows upward: the "by" line and the author sit where they sit under a one-line title, and the title stays clear of the contact block
@@ -35,6 +35,7 @@ await withHarness(async (app) => {
     const q = W.wrizoCreateProject('A paper');
     W.wrizoCreateJournalPage({ id: 'sw-title', text: '>> \\n\\n>< ${LONG}\\n>< by\\n>< Ada Marsh', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'project', projectId: q.id, orderIndex: 0 });
     W.wrizoPatchEntry('sw-title', { pageSettings: { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, template: 'title' } });
+    W.wrizoCreateJournalPage({ id: 'sw-body', text: 'word '.repeat(240).trim(), createdAt: '2026-04-05T01:00:00.000Z', source: 'page', origin: 'project', projectId: q.id, orderIndex: 1 });
     const s = W.wrizoCreateProject('A short one');
     W.wrizoCreateJournalPage({ id: 'sw-short', text: '>> \\n\\n>< The Mill\\n>< by\\n>< Ada Marsh', createdAt: '2026-04-06T00:00:00.000Z', source: 'page', origin: 'project', projectId: s.id, orderIndex: 0 });
     W.wrizoPatchEntry('sw-short', { pageSettings: { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, template: 'title' } });
@@ -55,9 +56,11 @@ await withHarness(async (app) => {
 
     await open('sw-title');
     const t = await ev(TITLE);
-    const words = await ev("(() => { const e = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === 'sw-title'); return e ? e.text.trim().split(/\\s+/).filter(Boolean).length : null; })()");
-    const counted = Number((/^About ([\d,]+) words?$/.exec(t?.hint || '') || [])[1]?.replace(/,/g, ''));
-    ok(`T1 [${name}]: the empty word line offers the page's own count, not "About 0 words"`, !!t && counted > 0 && Math.abs(counted - words) <= 6, { hint: t?.hint, words });
+    //> const words = await ev("(() => { const e = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === 'sw-title'); return e ? e.text.trim().split(/\\s+/).filter(Boolean).length : null; })()");
+    //> const counted = Number((/^About ([\d,]+) words?$/.exec(t?.hint || '') || [])[1]?.replace(/,/g, ''));
+    ok(`T1 [${name}]: the empty word line offers the whole Page's words, about`, t?.hint === 'About 200 words', t?.hint);
+    // PARKED, NOT DELETED (NOMAD, Dec 26; Fable: the hint counts the whole Page, not the Title Page):
+    //> ok(`T1 [${name}]: the empty word line offers the page's own count, not "About 0 words"`, !!t && counted > 0 && Math.abs(counted - words) <= 6, { hint: t?.hint, words });
     ok(`T2 [${name}]: a long title wraps inside the sheet, all of it in sight`, !!t && t.value === LONG && t.wraps && t.inside && t.height >= t.line * 2, t);
     const long = await ev(SEEN);
     await ev("(() => { const e = document.querySelector('.wz-title-sheet [data-field=\"title\"]'); if (!e) return false; e.focus(); e.setSelectionRange(e.value.length, e.value.length); return true; })()");
