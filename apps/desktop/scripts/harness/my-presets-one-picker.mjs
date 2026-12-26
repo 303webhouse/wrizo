@@ -142,9 +142,13 @@ await withHarness(async (app) => {
   const rowPress = await press(app, '[data-new-list="story"] [data-new-preset="novel"]');
   await sleep(1500);
   const fromRail = await sectionsBorn(app, ids);
-  ok('P7: Make Page on Novel closes the box and makes what the rail\'s own Novel row makes: the same Sections, and she is on the first',
+  // SUCCESSOR (from the walks, L121: a preset opens where she writes, so she stands on Chapter 1, not the front matter).
+  //> ok('P7: Make Page on Novel closes the box and makes what the rail\'s own Novel row makes: the same Sections, and she is on the first',
+  const where = (x) => x.sections.find((s) => !!x.hash && x.hash.includes(s.id))?.name ?? null;
+  ok('P7: Make Page on Novel closes the box and makes what the rail\'s own Novel row makes: the same Sections, and she is on the one she writes in first, as from the rail',
     chose.pressed && made.pressed && closed && rowPress.pressed && fromRail.sections.length > 0
-    && J(fromBox.sections.map((x) => x.name)) === J(fromRail.sections.map((x) => x.name)) && !!fromBox.hash && fromBox.hash.includes(fromBox.sections[0]?.id), J({ chose, made, closed, fromBox, fromRail, rowPress }));
+    //> && J(fromBox.sections.map((x) => x.name)) === J(fromRail.sections.map((x) => x.name)) && !!fromBox.hash && fromBox.hash.includes(fromBox.sections[0]?.id), J({ chose, made, closed, fromBox, fromRail, rowPress }));
+    && J(fromBox.sections.map((x) => x.name)) === J(fromRail.sections.map((x) => x.name)) && where(fromBox) === 'Chapter 1' && where(fromRail) === 'Chapter 1', J({ chose, made, closed, fromBox, fromRail, rowPress }));
 
   // ---- as it was
   await open(app, 'op-loose');
@@ -160,7 +164,9 @@ await withHarness(async (app) => {
   const guide = { closed: !await has(app, '[data-my-presets]'), open: await has(app, '.guide-backdrop') };
   //> ok('P8: Blank Page and Guide still go where they went', blank.closed && blank.hash !== hashWas && guide.closed && guide.open, J({ blank, guide }));
   // SUPERSEDED (FIX, Dec 25: the menu review's piece F - the box stands in the New window; a door in its column brings the window's tiles back, where Blank and the Guide are)
-  ok('P8 [successor]: the Blank Page and Guide doors in the box bring back the New window\'s tiles, and nothing is made', blank.closed && guide.closed && !guide.open && blank.hash === hashWas && await has(app, '[data-new-window] [data-new-tile="blank"]'), J({ blank, guide }));
+  // SUCCESSOR (340ee1217: in the box, Blank makes a page and the Guide opens the Guide, as before the box moved).
+  //> ok('P8 [successor]: the Blank Page and Guide doors in the box bring back the New window\'s tiles, and nothing is made', blank.closed && guide.closed && !guide.open && blank.hash === hashWas && await has(app, '[data-new-window] [data-new-tile="blank"]'), J({ blank, guide }));
+  ok('P8 [successor, generation 2]: Blank Page and Guide still go where they went', blank.closed && blank.hash !== hashWas && guide.closed && guide.open, J({ blank, guide }));
 
   return checks;
 });

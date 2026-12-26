@@ -220,13 +220,21 @@ await withHarness(async (app) => {
     return true;
   })()`);
   const n1 = await downloadName('nact-1');
-  ok('N1: a named screenplay Part is named for its Doc and its Part', n1 === 'Feature - Act One (nact-1).md', { n1 });
+  // SUCCESSOR (the code left a file's name: EXPORT, by Fable's word).
+  //> ok('N1: a named screenplay Part is named for its Doc and its Part', n1 === 'Feature - Act One (nact-1).md', { n1 });
+  ok('N1: a named screenplay Part is named for its Doc and its Part', n1 === 'Feature - Act One.md', { n1 });
   const n2 = await downloadName('nact-2');
-  ok('N2: an unnamed screenplay Part is named for its Doc', n2 === 'Feature (nact-2).md', { n2 });
+  // SUCCESSOR (the code left a file's name: EXPORT, by Fable's word).
+  //> ok('N2: an unnamed screenplay Part is named for its Doc', n2 === 'Feature (nact-2).md', { n2 });
+  ok('N2: an unnamed screenplay Part is named for its Doc', n2 === 'Feature.md', { n2 });
   const n3 = await downloadName('nloose');
-  ok('N3 (control): a loose screenplay keeps its first line as its name', n3 === 'INT. BUS - DAY (nloose).md', { n3 });
+  // SUCCESSOR (the code left a file's name: EXPORT, by Fable's word).
+  //> ok('N3 (control): a loose screenplay keeps its first line as its name', n3 === 'INT. BUS - DAY (nloose).md', { n3 });
+  ok('N3 (control): a loose screenplay keeps its first line as its name', n3 === 'INT. BUS - DAY.md', { n3 });
   const n4 = await downloadName('nprose');
-  ok('N4 (control): a prose page keeps its first line as its name', n4 === 'Essay line (nprose).md', { n4 });
+  // SUCCESSOR (the code left a file's name: EXPORT, by Fable's word).
+  //> ok('N4 (control): a prose page keeps its first line as its name', n4 === 'Essay line (nprose).md', { n4 });
+  ok('N4 (control): a prose page keeps its first line as its name', n4 === 'Essay line.md', { n4 });
   return checks;
 });
 
