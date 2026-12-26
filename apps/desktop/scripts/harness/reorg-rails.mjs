@@ -323,7 +323,10 @@ await withHarness(async (app) => {
     const erases = (k) => k === 'settings' && (String(liveOf(k)).match(ERASE) ?? []).length !== 1;
     // SUCCESSOR (VISUAL-B, Dec 26; Fable, Dec 25, 2:51 am: an empty place shows the blank thing and one press, never a "yet"): Notes' reference is read without its "No notes yet." line, verbatim:
     //> return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || erases(k) || named(k, lift(k, held(k, unroomed(noErase(k, noOffer(k, liveOf(k))))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
-    const quiet = (k, h) => (k === 'journal' ? String(h).replace('<div class="wz-cascade-empty">No notes yet.</div>', '') : h);
+    // SUCCESSOR (VISUAL-B, Dec 26, L123's tree: with no notes, Notes shows New Note alone: no search, Tags, Newest or footer), verbatim:
+    //> const quiet = (k, h) => (k === 'journal' ? String(h).replace('<div class="wz-cascade-empty">No notes yet.</div>', '') : h);
+    const quiet = (k, h) => (k === 'journal' ? String(h).replace(/<div class="wz-notes-search">.*?<\/div>/, '').replace(/<button [^>]*data-notes-tags[^>]*>.*?<\/button>/, '').replace('<div class="wz-notes-newest"><span>Newest</span></div>', '')
+      .replace('<div class="wz-cascade-empty">No notes yet.</div>', '').replace(/<div class="wz-cascade-panel-footer">.*?<\/div>/, '') : h);
     return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || erases(k) || named(k, lift(k, held(k, unroomed(noErase(k, noOffer(k, liveOf(k))))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : quiet(k, wantOf(k))))))));
   };
   for (const theme of THEMES) {

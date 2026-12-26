@@ -1,3 +1,4 @@
+import { backToScript } from '../reorg/search/openScript';
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
 
@@ -49,6 +50,8 @@ export function DrawerTabs<T extends string>({ items, notes, value, onChange, la
   const refs = useRef(new Map<T, HTMLButtonElement>());
   const ids = items.filter(i => !i.locked).map(i => i.id);
   const onKeyDown = (e: React.KeyboardEvent) => {
+    // on the icon of a shut menu Esc gives her words back (NOMAD, Dec 26): it did nothing there, and nothing else did
+    if (passing && e.key === 'Escape') { const page = document.querySelector<HTMLElement>('.forward-only-editor'); if (backToScript() || page) { e.preventDefault(); e.stopPropagation(); page?.focus({ preventScroll: true }); } return; }
     const at = passing ? ids.find((id) => refs.current.get(id) === document.activeElement) ?? value : value;
     const next = nextTab(ids, at, e.key);
     if (next === null) return;

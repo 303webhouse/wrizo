@@ -66,8 +66,9 @@ export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef:
     return () => { cancelAnimationFrame(frame); mo.disconnect(); window.removeEventListener('resize', later); window.removeEventListener('scroll', later, true); };
   }, [cellKey, place, editorRef]);
 
-  // the cell's words when she comes to it; the box takes the focus
-  useEffect(() => {
+  // the cell's words when she comes to it; the box takes the focus. AT ONCE where the box already stands (Tab and Enter walk it from cell to cell): a letter typed in a gap went into the old cell's words, and the late
+  // select() threw it away with them (walk 5, Dec 26: "Crates" was kept as "ates")
+  useLayoutEffect(() => {
     if (!cellKey || !editorRef.current) return;
     const cur = live.current as NonNullable<typeof cell>;
     if (!viaTab.current) runStart.current = Math.max(0, cur.c);
@@ -75,6 +76,8 @@ export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef:
     const f = tableOf(editorPlainText(editorRef.current), cur.nth);
     const words = f ? (cur.r === -1 ? f.header?.[cur.c] : (f.rows as string[][] | undefined)?.[cur.r]?.[cur.c]) ?? '' : '';
     setValue(words);
+    const stands = box.current;
+    if (stands) { stands.value = words; stands.focus({ preventScroll: true }); stands.select(); return undefined; }
     const t = window.setTimeout(() => { box.current?.focus({ preventScroll: true }); box.current?.select(); }, 0);
     return () => window.clearTimeout(t);
   }, [cellKey, editorRef]);
