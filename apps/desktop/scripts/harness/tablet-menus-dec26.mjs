@@ -61,7 +61,7 @@ try {
       shut.push({ press: press.slice(0, 30), x, left: (await read()).n });
     }
     ok('C1 each menu has its close in its top right corner, and a finger shuts it there', shut.every((g) => g.x && !g.x.none && g.left === 0), shut);
-    await ev(`document.querySelector(".wz-strip-item[data-category=\"settings\"]")?.click(); null`); await sleep(1600);
+    await ev("document.querySelector('.wz-strip-item[data-category=settings]')?.click(); null"); await sleep(1600);
     const last = await read();
     ok('O1 one menu at a time: after the third, one stands', last.n === 1, last);
     await open(1180, 820);
