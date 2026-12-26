@@ -99,7 +99,9 @@ const readers = ['components', 'pages'].flatMap((d) => walk(join(SRC, d))).filte
 // ok('T4: no component or page reads the modeWorkshop term - every theme\'s word for the tab is unreachable until it is re-added', readers.length === 0, JSON.stringify(readers.map((p) => p.replace(SRC, ''))));
 // Successor T4-B: the word is read by the strip's tab and by Workshop's own side, and by nothing else.
 const wsReaders = ['components', 'pages', 'reorg'].flatMap((d) => walk(join(SRC, d))).filter((p) => /modeWorkshop/.test(noComments(readFileSync(p, 'utf8')))).map((p) => p.replace(SRC, '').replace(/\\/g, '/')).sort();
-ok('T4-B: only ModeStrip and Workshop\'s side read the modeWorkshop word', JSON.stringify(wsReaders) === JSON.stringify(['/components/ModeStrip.tsx', '/reorg/split/WorkshopSide.tsx']), JSON.stringify(wsReaders));
+// SUCCESSOR (Fable, Dec 26: Find anything names every mode, so it reads the word too). As it stood, verbatim:
+//> ok('T4-B: only ModeStrip and Workshop\'s side read the modeWorkshop word', JSON.stringify(wsReaders) === JSON.stringify(['/components/ModeStrip.tsx', '/reorg/split/WorkshopSide.tsx']), JSON.stringify(wsReaders));
+ok('T4-B: only ModeStrip, Find anything and Workshop\'s side read the modeWorkshop word', JSON.stringify(wsReaders) === JSON.stringify(['/components/ModeStrip.tsx', '/reorg/find/findTools.ts', '/reorg/split/WorkshopSide.tsx']), JSON.stringify(wsReaders));
 ok('T4: the lexicon KEEPS the term (canonical + Flux\'s Relay) so un-hiding is a one-line re-add per site', /modeWorkshop: 'Workshop'/.test(srcText(SRC, 'store/deskLexicon.ts').replace(/\r\n/g, '\n')) && /modeWorkshop: 'Relay'/.test(srcText(SRC, 'store/deskLexicon.ts').replace(/\r\n/g, '\n')), '');
 
 // T5
