@@ -5,7 +5,7 @@ import { peekJournalEntry } from '../store/persistence';
 import { menuTypeOf } from './docSettings';
 import type { PageType } from './pageTypes';
 import { docOfPage } from './pageActs';
-import { askOf } from './sectionAsks';
+import { askOf, isHeadline } from './sectionAsks';
 
 const KEY = 'wrizo-section-questions';
 const read = (): boolean => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } };
@@ -18,10 +18,15 @@ export function setSectionQuestions(next: boolean): void {
 }
 export const useSectionQuestions = (): boolean => useSyncExternalStore((f) => { heard.add(f); return () => { heard.delete(f); }; }, () => on);
 
-/** The question this empty Section shows; null for none (her own name on it, a poem, a script, no preset of ours). */
-export function askHere(entryId: string): string | null {
+/** This Section's name, its Page's names and the Page's type; null where nothing of a preset can be read (no name, a script, a Board). */
+function namesHere(entryId: string): [string[], PageType | null, string] | null {
   const e = peekJournalEntry(entryId), name = e?.pageSettings?.name?.trim() ?? '';
   if (!e || !name || e.pageType === 'script' || e.pageType === 'board') return null;
   const doc = docOfPage(entryId);
-  return askOf(doc?.parts.length ? doc.parts.map((p) => p.pageSettings?.name ?? '') : [name], menuTypeOf(entryId) as PageType | null, name);
+  return [doc?.parts.length ? doc.parts.map((p) => p.pageSettings?.name ?? '') : [name], menuTypeOf(entryId) as PageType | null, name];
 }
+
+/** The question this empty Section shows; null for none (her own name on it, a poem, a script, no preset of ours). */
+export const askHere = (entryId: string): string | null => { const at = namesHere(entryId); return at ? askOf(...at) : null; };
+/** Is this Section a preset's Headline? (Asked only while it is empty.) */
+export const headlineHere = (entryId: string): boolean => { const at = namesHere(entryId); return !!at && isHeadline(...at); };

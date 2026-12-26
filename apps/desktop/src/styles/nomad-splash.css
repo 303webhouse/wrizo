@@ -15,6 +15,15 @@
 :root[data-nomad][data-theme='nomad'] .wz-arrival:has(.nomad-behind){ background:#140708; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-arrival:has(.nomad-behind){ background:#F5F4E6; }
 :root[data-nomad][data-theme='nomad'] .wz-arrival:has(.nomad-behind) .wz-ambient{ display:none; }
+/* THE SIGN-IN PANEL WEARS NOMAD (Fable, Dec 26): it wore Arbor's brown, and by day a grey fog lay over the land behind it. A sheet and its ink, the land's own haze, the act colour where she is. One set of rules for its four faces */
+:root[data-nomad][data-theme='nomad'] .wz-arrival{ --wz-ink:var(--nomad-ink); --wz-ink-dim:var(--nomad-muted); --wz-hint:var(--nomad-muted); --wz-orange:var(--nomad-act); --wz-lift:var(--nomad-ground); --splash-dim-own:color-mix(in srgb, var(--nomad-ground) 45%, transparent); }
+:root[data-nomad][data-theme='nomad'] .wz-arrival .wz-screen.wz-popout{ background:var(--nomad-sheet); border:1px solid var(--nomad-faint); color:var(--nomad-ink); --adult-edge:var(--nomad-muted); --adult-mark:var(--nomad-act); --wz-sb-thumb:var(--nomad-muted); --wz-sb-track:var(--nomad-sheet); }
+:root[data-nomad][data-theme='nomad'] .wz-arrival .wz-popout :is(.wz-bighead, .wz-adult, .wz-field, .wz-btn){ color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-arrival .wz-popout :is(.wz-sub, .wz-error, .wz-link){ color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-arrival .wz-popout :is(.wz-field, .wz-btn){ border:1px solid var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-arrival .wz-popout .wz-field::placeholder{ color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-arrival .wz-popout .wz-field:focus{ border-color:var(--nomad-act); outline-color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-arrival .wz-popout .wz-btn:is(:hover, :focus-visible):not(:disabled){ color:var(--nomad-act-word); border-color:var(--nomad-act); }
 
 /* the afterglow: by night amber, rose and dusky violet going up into the dark; by day a soft peach haze */
 .wz-nomad-splash .ag0{ stop-color:#2A1630; stop-opacity:0; }
