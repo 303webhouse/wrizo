@@ -207,32 +207,56 @@ await withHarness(async (app) => {
   ok('M1 [successor]: Arbor draws the series Plan with its switcher, as Machina does (Dec 17)', arbor.rows.includes('Book One') && arbor.rows.includes('Threads') && /Series Plan/.test(arbor.switcher || ''), J(arbor));
 
   // ---------------------------------------------------------------- KIND
+  // PARKED (menus of Dec 25: the Board's kind chip left the bar; "Series Plan" is a toggle under More, [data-board-series], aria-pressed). The former K1 to K3, verbatim:
+  //>await load('ss-series');
+  //>const k1 = { chip: await app.evalJs(CHIP), view: await app.evalJs(VIEW) };
+  //>ok('K1: the series Board\'s chip says "Series Plan" and it opens in Outline', k1.chip?.kind === 'series-plan' && /series plan/i.test(k1.chip.word) && k1.view === 'outline', J(k1));
+  //>const kinds = "[...document.querySelectorAll('[data-board-kind-menu] [data-kind-item]')].map((i) => i.getAttribute('data-kind-item'))";
+  //>await load('ss-loose');
+  //>await press('[data-board-kind-chip]', 500);
+  //>const loose = await app.evalJs(kinds);
+  //>await load('ss-spare');
+  //>await press('[data-board-kind-chip]', 500);
+  //>const offered = await app.evalJs(kinds);
+  //>await press('[data-kind-item="series-plan"]', 2800);
+  //>const made = await app.evalJs(META('ss-spare'));
+  //>ok('K2: a Plan Board in a book of a Project can be made the series Plan from its chip; a loose Board is not offered it',
+  //>  loose.length === 6 && !loose.includes('series-plan') && offered.length === 7 && offered[6] === 'series-plan' && made?.boardKind === 'series-plan', J({ loose, offered, made }));
+
+  //>// a Page's own first Plan, made the series Plan, is listed once: as the Project's
+  //>await load('ss-first');
+  //>const first = { chip: await app.evalJs(CHIP) };
+  //>await press('[data-board-kind-chip]', 500);
+  //>first.items = await app.evalJs(kinds);
+  //>await press('[data-kind-item="series-plan"]', 2800);
+  //>await open(ids.two);
+  //>await press('[data-plan-switcher]', 500);
+  //>first.listed = await app.evalJs(`[...document.querySelectorAll('[data-plan-switch-menu] [data-plan-choice="ss-first"]')].map((i) => i.hasAttribute('data-plan-project'))`);
+  //>ok('K3: a Page\'s first Plan kept in a book reads "Plan" and offers "Series Plan"; once made it is listed once, under the Project',
+  //>  first.chip?.kind === 'plan' && first.items.includes('series-plan') && !first.items.includes('blank') && J(first.listed) === J([true]), J(first));
+
+  const more = async () => { await press('[data-board-more]', 500); return app.evalJs("(() => { const b = document.querySelector('[data-board-series]'); const v = document.querySelector('.show-as-btn[data-view][aria-pressed=\"true\"]'); return { offered: !!b, pressed: b ? b.getAttribute('aria-pressed') : null, word: b ? b.textContent.trim() : null, view: v ? v.getAttribute('data-view') : null }; })()"); };
   await load('ss-series');
-  const k1 = { chip: await app.evalJs(CHIP), view: await app.evalJs(VIEW) };
-  ok('K1: the series Board\'s chip says "Series Plan" and it opens in Outline', k1.chip?.kind === 'series-plan' && /series plan/i.test(k1.chip.word) && k1.view === 'outline', J(k1));
-  const kinds = "[...document.querySelectorAll('[data-board-kind-menu] [data-kind-item]')].map((i) => i.getAttribute('data-kind-item'))";
+  const k1 = await more();
+  ok('K1 [successor]: the series Board has "Series Plan" on under More, and it opens in Outline', k1.offered && k1.pressed === 'true' && /series plan/i.test(k1.word) && k1.view === 'outline', J(k1));
   await load('ss-loose');
-  await press('[data-board-kind-chip]', 500);
-  const loose = await app.evalJs(kinds);
+  const loose = await more();
   await load('ss-spare');
-  await press('[data-board-kind-chip]', 500);
-  const offered = await app.evalJs(kinds);
-  await press('[data-kind-item="series-plan"]', 2800);
+  const spare = await more();
+  if (spare.offered) await press('[data-board-series]', 2800);
   const made = await app.evalJs(META('ss-spare'));
-  ok('K2: a Plan Board in a book of a Project can be made the series Plan from its chip; a loose Board is not offered it',
-    loose.length === 6 && !loose.includes('series-plan') && offered.length === 7 && offered[6] === 'series-plan' && made?.boardKind === 'series-plan', J({ loose, offered, made }));
+  ok('K2 [successor]: a Plan Board in a book of a Project can be made the series Plan from More; a loose Board is not offered it',
+    !loose.offered && spare.offered && spare.pressed === 'false' && made?.boardKind === 'series-plan', J({ loose, spare, made }));
 
   // a Page's own first Plan, made the series Plan, is listed once: as the Project's
   await load('ss-first');
-  const first = { chip: await app.evalJs(CHIP) };
-  await press('[data-board-kind-chip]', 500);
-  first.items = await app.evalJs(kinds);
-  await press('[data-kind-item="series-plan"]', 2800);
+  const first = await more();
+  if (first.offered) await press('[data-board-series]', 2800);
   await open(ids.two);
   await press('[data-plan-switcher]', 500);
   first.listed = await app.evalJs(`[...document.querySelectorAll('[data-plan-switch-menu] [data-plan-choice="ss-first"]')].map((i) => i.hasAttribute('data-plan-project'))`);
-  ok('K3: a Page\'s first Plan kept in a book reads "Plan" and offers "Series Plan"; once made it is listed once, under the Project',
-    first.chip?.kind === 'plan' && first.items.includes('series-plan') && !first.items.includes('blank') && J(first.listed) === J([true]), J(first));
+  ok('K3 [successor]: a Page\'s first Plan kept in a book offers "Series Plan" under More; once made it is listed once, under the Project',
+    first.offered && first.pressed === 'false' && J(first.listed) === J([true]), J(first));
 
   ok('Z1: every press was a real pointer on a control that is seen and reached', unreached.length === 0, J(unreached.slice(0, 8)));
 });
