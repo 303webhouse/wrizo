@@ -488,8 +488,11 @@ function withPages(parts: readonly PubViewPart[], plan: PubPlan | null): readonl
   return parts.map((p) => (p.indexPaged ? { ...p, builds: (_c: readonly string[], ids: readonly string[]) => p.indexPaged!(ids, plan, parts) } : p));
 }
 
-/** The PDF's faces: the manuscript face, or Times' widths under a paper guide (MLA, APA, Chicago), read with that export alone. */
-const pdfFaces = (doc: PubDoc, ids: readonly string[] | null) => (paperGuide(doc.parts.filter((p) => ids === null || ids.includes(p.id))) ? tinosPdfFonts() : prosePdfFonts());
+/** The PDF's plain face is Times New Roman's widths, as the Word file's is (Fable, Dec 26, 4:08 am); Courier Prime picked for the whole file, under no paper guide, is set as it always was. Read with that export alone. */
+const pdfFaces = (doc: PubDoc, ids: readonly string[] | null) => {
+  const parts = doc.parts.filter((p) => ids === null || ids.includes(p.id)), picked = parts.find((p) => p.picked);
+  return picked?.picked?.face && picked.face === 'Courier Prime' && !paperGuide(parts) ? prosePdfFonts() : tinosPdfFonts();
+};
 /** And her own (Fable, Dec 25): each face a Section or a stretch of words names, read with that export alone. */
 async function herFaces(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null): Promise<Map<string, PdfFace> | null> {
   const names = pdfFaceNames(doc.title, doc.parts, ids, plan, attach);   // (her Index unpaged: its pages are a whole layout, and name no face)

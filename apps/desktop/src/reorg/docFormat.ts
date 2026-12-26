@@ -125,12 +125,12 @@ export function sheetStyle(p: { page?: Partial<PageSetup>; size?: number }, page
 }
 
 const one = <T,>(all: readonly T[]): T | null => (all.length && all.every((x) => x === all[0]) ? all[0]! : null);
-/** What her document wears before she picks anything, for the window's rows: null where her Sections differ. A PDF has a face of its own where neither she nor her guide has one, is set at 12 whatever a Page's size, leaves an
+/** What her document wears before she picks anything, for the window's rows: null where her Sections differ. A PDF's plain face is Word's (Fable, Dec 26), is set at 12 whatever a Page's size, leaves an
  *  in-world document's dress on the Page, and cannot hold a face from her own computer: `lacks` is the first of those. A web page is in Georgia; an e-book is as its reader's device has it: null. */
 export function formatNow(doc: PubDoc, ids: readonly string[] | null, way: Way): { face: string | null; points: number | null; lacks?: string; fresh: boolean; indent: boolean; setup: PageSetup; name: number | null } {
   const pdf = way === 'pdf';
   const going = doc.parts.filter((p) => !ids || ids.includes(p.id)), prose = going.filter((p) => !p.story && !isScript(p.id)), said = prose.filter((p) => p.words > 0), hers = said.length ? said : prose;
-  const plain = pdf && !paperGuide(going) ? 'Courier Prime' : WORD_FACE, faceOf = (p: PubViewPart): string => (pdf && p.dress ? plain : p.face ?? plain), lacks = pdf ? hers.map(faceOf).find((n) => !pdfCanSet(n)) : undefined;
+  const faceOf = (p: PubViewPart): string => (pdf && p.dress ? WORD_FACE : p.face ?? WORD_FACE), lacks = pdf ? hers.map(faceOf).find((n) => !pdfCanSet(n)) : undefined;
   if (way === 'html' || way === 'epub') return { face: way === 'html' ? 'Georgia' : null, points: null, fresh: false, indent: false, setup: pageSetupOf((hers[0] ?? going[0])?.page), name: null };
   // her Section names as the file has them until she picks: the first one's own heading size (12 points under a paper guide)
   const first = going.find((p) => !p.bare && !p.titlePage && p.name.trim());
