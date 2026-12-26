@@ -112,7 +112,8 @@
 .wz-walk .wz-walk-ai .wz-walk-ai-note{ margin:0; font-size:13px; line-height:1.45; color:var(--text-mid); }
 .wz-walk .wz-walk-ai button.wz-walk-ai-retry{ text-decoration:underline; text-underline-offset:3px; text-transform:none; }
 .wz-walk .wz-walk-ai .wz-walk-ai-row{ display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:6px; flex:none; }
-.wz-walk .wz-walk-ai .wz-walk-ai-input{ flex:1 1 120px; min-width:0; font:inherit; font-size:12.5px; color:var(--text-hi); background:var(--ink-800); border:1px solid var(--ink-border-strong); border-radius:0; padding:7px 8px; }
+/* the box never cuts its own hint: where Send cannot stand beside 168px, Send goes under it (the walk, Dec 25) */
+.wz-walk .wz-walk-ai .wz-walk-ai-input{ flex:1 1 168px; min-width:0; font:inherit; font-size:12.5px; color:var(--text-hi); background:var(--ink-800); border:1px solid var(--ink-border-strong); border-radius:0; padding:7px 8px; }
 .wz-walk .wz-walk-ai .wz-walk-ai-input:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
 .wz-walk .wz-walk-ai button.wz-walk-ai-send{ flex:none; padding:7px 8px; font-size:12px; border:1px solid var(--ink-border-strong); }
 
