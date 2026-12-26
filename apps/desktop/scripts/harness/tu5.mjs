@@ -439,7 +439,9 @@ await withHarness(async (app) => {
     // Typing into the Bible add input never touches the page.
     await openTutor(app);
     await app.evalJs("document.querySelector('.wz-tutor-bible-row .wz-tutor-bible-input')?.focus()");
+    console.log('PROBE before ' + await app.evalJs("(() => { const i = document.querySelector('.wz-tutor-bible-row .wz-tutor-bible-input'); const p = document.querySelector('.wz-tutor-panel'); return JSON.stringify({ input: !!i, seen: i ? i.getClientRects().length : 0, inert: i ? !!i.closest('[inert],[aria-hidden=true]') : null, active: document.activeElement ? document.activeElement.tagName + '.' + document.activeElement.className : null, open: p?.getAttribute('data-open'), tab: [...document.querySelectorAll('[id^=wz-tutor-tab-][aria-selected=true]')].map((x) => x.id) }); })()"));
     await app.typeKeys('write this onto my page please');
+    console.log('PROBE after ' + await app.evalJs("JSON.stringify({ active: document.activeElement?.tagName + '.' + document.activeElement?.className, input: document.querySelector('.wz-tutor-bible-row .wz-tutor-bible-input')?.value ?? null })"));
     await sleep(120);
     ok('A13 Bible: typing into the Bible input never places a byte on the page',
       (await app.evalJs("document.querySelector('.forward-only-editor')?.innerText ?? ''")) === pageBefore);
