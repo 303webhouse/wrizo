@@ -744,7 +744,7 @@ export type DeskTermId =
   | 'keysStrike' | 'keysUndo' | 'keysRedo' | 'keysWordDelete' | 'keysIndent' | 'keysOutdent' | 'keysIndentParagraph' | 'keysSelectionMenu'
   | 'keysScriptKind' | 'keysScriptNext' | 'keysScriptBack' | 'keysOfferName' | 'keysNewNote' | 'keysNewSection' | 'keysKeepNote' | 'keysQuickAdd' | 'keysLeave'
   | 'keysRowMove' | 'keysRowNest' | 'keysRowHandle' | 'keysStep' | 'keysFindNext' | 'keysFindBack' | 'keysNameCard' | 'keysLeavePage'
-  | 'keysZoomIn' | 'keysZoomOut' | 'keysZoomTrue' | 'keysOpenCard' | 'keysCardMenu' | 'keysCardMove' | 'keysCardMoveSmall' | 'keysLineChoose' | 'keysDeleteChosen' | 'keysLetGo' | 'keysPen'
+  | 'keysZoomIn' | 'keysZoomOut' | 'keysZoomTrue' | 'keysOpenCard' | 'keysCardMenu' | 'keysCardChoose' | 'keysCardMove' | 'keysCardMoveSmall' | 'keysLineChoose' | 'keysDeleteChosen' | 'keysLetGo' | 'keysPen'
   | 'keysEraser' | 'keysSelect' | 'keysTurn' | 'keysTurnFar' | 'keysSplitZoom' | 'keysFindOrDo' | 'keysAtNotFreeWrite' | 'keysFrontMenu' | 'keysBackMenu' | 'keysExport'
   | 'keysPrint' | 'keysExportChoose' | 'keysRowMenu' | 'keysClose' | 'keysAtPageOrCard' | 'keysAtWalkNote' | 'keysAtPage' | 'keysAtPageOrScript' | 'keysAtDraft'
   | 'keysAtScript' | 'keysAtOffer' | 'keysAtAnywhere' | 'keysAtPlainRail' | 'keysAtNewNote' | 'keysAtQuickForm' | 'keysAtFreeWrite' | 'keysAtRows'
@@ -1345,7 +1345,7 @@ export type DeskTermId =
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
   // her Index in a Word file (reorg/ExportWindow.tsx)
   | 'exportIndexAsks' | 'exportDrawingStays'
-  | 'formatTitle' | 'formatMixed' | 'formatSize' | 'formatSmaller' | 'formatLarger' | 'formatAlign' | 'formatLeft' | 'formatCenter' | 'formatJustified' | 'formatNone' | 'formatParas' | 'formatSpace' | 'formatIndent' | 'formatNames' | 'formatNamesProject' | 'formatFresh' | 'formatFreshProject' | 'formatNote' | 'formatStandIn' | 'formatOnlyHere' | 'formatReaders' | 'formatBack'
+  | 'formatTitle' | 'formatMixed' | 'formatSize' | 'formatSmaller' | 'formatLarger' | 'formatAlign' | 'formatLeft' | 'formatCenter' | 'formatJustified' | 'formatNone' | 'formatParas' | 'formatSpace' | 'formatIndent' | 'formatNames' | 'formatNamesProject' | 'formatCaps' | 'formatThird' | 'formatFresh' | 'formatFreshProject' | 'formatMore' | 'formatBreaks' | 'formatAsWritten' | 'formatBreakSpace' | 'formatPaper' | 'formatLetter' | 'formatA4' | 'formatPaper5x8' | 'formatPaper55x85' | 'formatPaper6x9' | 'exportForPrint' | 'exportPagesOf' | 'exportCover' | 'exportCoverChoose' | 'exportAuthor' | 'formatNote' | 'formatStandIn' | 'formatOnlyHere' | 'formatReaders' | 'formatBack'
   // As a Submission, the standard manuscript (EXPORT, Dec 24; reorg/ExportSettings.tsx)
   | 'exportSubmission' | 'exportSubFont' | 'exportSubTimes' | 'exportSubCourier' | 'exportSubName' | 'exportSubContact' | 'exportSubOnce' | 'exportSubLeft' | 'exportSubScenes'
   | 'exportPrint' | 'exportPrintFailed' | 'exportPrintNoTitle'

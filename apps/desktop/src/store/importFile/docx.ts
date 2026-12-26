@@ -320,14 +320,14 @@ async function inline(el: Element, ctx: Ctx, base: RunLook, out: Piece[]): Promi
 }
 /** A mark the app's own Word writer left (store/proseDocx.ts): the title, a Section's name, an unnamed Section's first words, a Title Page's, and in hex what was not printed over it. */
 function mark(el: Element, ctx: Ctx): void {
-  const m = /^_Wz(Title|Name(\d)|Start(\d)|Cover(\d)|Keep|Line|Again|Notes|Fig(\d+)x(\d+)|SaidT([0-9a-f]+)|Said([0-9a-f]+))_/.exec(wval(el, 'name') ?? '');
+  const m = /^_Wz(Title|Name(\d)|Start(\d)|Cover(\d)|Keep|Line|Again|Notes|Scene|Fig(\d+)x(\d+)|SaidT([0-9a-f]+)|Said([0-9a-f]+))_/.exec(wval(el, 'name') ?? '');
   if (!m) return;
   if (m[7]) { ctx.saidTitle += m[7]; return; }
   if (m[8]) { ctx.said += m[8]; return; }
   if (m[1].startsWith('Fig')) { ctx.figure = { above: Number(m[5]), below: Number(m[6]) }; return; }
   if (m[1].startsWith('Cover')) ctx.sheet = true; else if (m[1].startsWith('Name') || m[1].startsWith('Start')) ctx.sheet = false;
   ctx.said = ''; ctx.saidTitle = '';   // they follow their own mark
-  ctx.marks.push(m[1] === 'Title' ? { at: 'title', level: 0 } : m[1] === 'Keep' || m[1] === 'Line' || m[1] === 'Again' || m[1] === 'Notes' ? { at: m[1].toLowerCase() as 'keep' | 'line' | 'again' | 'notes', level: 0 } : m[1].startsWith('Name') ? { at: 'name', level: Number(m[2]) } : m[1].startsWith('Cover') ? { at: 'start', level: Number(m[4]), cover: true } : { at: 'start', level: Number(m[3]) });
+  ctx.marks.push(m[1] === 'Title' ? { at: 'title', level: 0 } : m[1] === 'Keep' || m[1] === 'Line' || m[1] === 'Again' || m[1] === 'Notes' || m[1] === 'Scene' ? { at: m[1].toLowerCase() as 'keep' | 'line' | 'again' | 'notes' | 'scene', level: 0 } : m[1].startsWith('Name') ? { at: 'name', level: Number(m[2]) } : m[1].startsWith('Cover') ? { at: 'start', level: Number(m[4]), cover: true } : { at: 'start', level: Number(m[3]) });
 }
 const fromHex = (hex: string): string => new TextDecoder().decode(new Uint8Array((hex.match(/../g) ?? []).map((x) => parseInt(x, 16)))).replace(/[\u0000-\u001f]/g, ' ');
 /** The marks met since the last block, as this block's (the last wins). */
@@ -390,7 +390,8 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
   // the app's mark names where a Section begins: it goes to the first thing this paragraph makes
   const flush = (runs: Run[]): void => {
     let words = ctx.sheet ? runs : trimStart(runs);
-    if (!ctx.sheet && !hasWords(words)) return;
+    // (her break written as one line's room is a paragraph with no words: it comes back as a break)
+    if (!ctx.sheet && !hasWords(words)) { if (ctx.marks.some((m) => m.at === 'scene')) into.push({ kind: 'p', runs: [], align: 'center', ...takeMarks(ctx) }); return; }
     let it = item;
     if (typedHere && words.length) {
       const first = words[0], m = first.note === undefined ? TYPED.exec(words.slice(0, 3).map((r) => r.t).join('')) : null;

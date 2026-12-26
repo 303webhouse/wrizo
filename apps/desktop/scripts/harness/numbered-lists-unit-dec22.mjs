@@ -40,6 +40,7 @@ const deepFreeze = (o) => { if (o && typeof o === 'object') { Object.values(o).f
 
 // THE CENSUS: every file of src that reads a line's lead (readLead / stripLine) or names a list marker, and the slice that moves it. A file not named here turns the census red.
 const ROADS = {
+  'reorg/find/findTools.ts': 'not a marker road: Find or Do names the Text menu\'s two list buttons to light them for her (Fable, Dec 26); it reads no line and draws no marker',
   // (MOBILE-B, Dec 25: the tablet walk.) A line Find or Do and Search show is shown as the Page shows it, so a bold word stands without its asterisks
   'store/asShown.ts': 'not a marker road: a found line shows as plain reading (stripLine); it writes no number and draws no marker',
   // (TRUST, Dec 24: Track Changes.) It compares her words without their lead, shows a stretch and a Page's name plain, and writes no number and draws no marker
@@ -52,6 +53,7 @@ const ROADS = {
   'store/draftDecoration.ts': 'N-1: the editor draws the counted number (it needs the count per line where a bullet needs none)',
   'store/draftFormat.ts': 'N-1: the button, Tab and Enter (the marker is carried to the next line; Enter on an empty one ends the list; a bullet swaps its marker and keeps its level)',
   'store/hiddenMarks.ts': 'N-1: the caret never stops inside the marker (a lead token is hidden like a bullet\'s)',
+  'store/inkPlace.ts': 'N-0: her drawing is laid by the first words of a paragraph, so a line\'s lead, the number\'s marker too, is left out of that key (INK; Fable, Dec 25)',
   'store/shownWords.ts': 'N-1: her words as they show (the tag reader, tick lines, the Outline): the marker is not words',
   'store/writingGoal.ts': 'N-1: the goal\'s word count does not count the marker',
   'store/clipboardFormat.ts': 'N-1: copy, cut and paste carry the marker with the line (a paste of "1. a / 2. b" stays words)',

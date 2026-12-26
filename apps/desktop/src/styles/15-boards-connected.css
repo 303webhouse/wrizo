@@ -303,19 +303,25 @@
 
 /* under 1100 there is no room for two: the doors to Beside say nothing and are not drawn (reorg/split/splitStore.ts besideFits; Fable, Dec 26) */
 @media (max-width:1099px){
-  .wz-back-beside, .wz-world-besiderow, [data-plan-split], .wz-story-from{ display:none; }
+  .wz-back-beside, .wz-world-besiderow, .wz-story-from, :root[data-theme]:not(#_):not(#_) [data-plan-split]{ display:none; }
 }
 
 /* ONE APP AT EVERY WIDTH (Fable, Dec 26): under 1100 the five modes and the icons stay whole, and the way to where she is gives. The tabs draw closer; the Page's name stands, cut with "…", its title
    saying the whole; under 900 it stands alone, the Project's name and the count of Sections gone */
 @media (max-width:1099px){
   :root[data-theme] .reorg-top{ gap:8px; }
+  /* a screenplay's sheet, moved sideways (store/scriptYield.ts): at rest beside the rail, or slid aside for a menu; the tabs on the other side ride it too */
+  .desk-frame-stage--screenplay[data-script-slid] > .desk-frame-scroll-cap{ translate:var(--wz-script-shift, 0px) 0; }
+  .desk-frame-stage--screenplay[data-yield~='l'] .desk-frame-tutor-anchor--screenplay{ --tutor-paper-half:var(--wz-script-half-r); }
+  .desk-frame-stage--screenplay[data-yield~='r'] .desk-frame-sliver-anchor--screenplay{ --sliver-paper-half:var(--wz-script-half-l); }
   :root:root:root:root[data-theme] .reorg-top .desk-mode-strip > :is(.desk-mode-tab, .page-plan-door){ padding-left:6px; padding-right:6px; letter-spacing:.05em; }
   :root[data-theme] .reorg-top-names{ min-width:5.6em; }
 }
 @media (max-width:899px){
   :root:root[data-theme] .reorg-top-names :is([data-top-name='project'], [data-top-name='project'] + .reorg-top-sep, [data-top-name='doc'] + .reorg-top-sep, .reorg-top-part){ display:none; }
   :root:root[data-theme] .reorg-top-right :is(.reorg-top-notes, .reorg-top-search){ margin-left:0; margin-right:0; }
+  :root:root[data-theme] .reorg-top{ gap:4px; }
+  :root:root[data-theme] .reorg-top-spring{ min-width:0; }
 }
 
 /* THE ICONS STAND OUTSIDE THE PAGE, FLUSH, under 1100 as from 1100 up (Nick, Dec 25: "flush against the pages edge, not overlapping it"; Fable, Dec 26, 1:40 am): the older allowance that let a narrow margin's tab
@@ -323,6 +329,8 @@
 @media (max-width:1099px){
   :is(.desk-frame-stage--prose, .desk-frame-stage--screenplay) .desk-frame-sliver-anchor{ --sliver-overflow:0px; }
   :is(.desk-frame-stage--prose, .desk-frame-stage--screenplay) .desk-frame-tutor-anchor{ --tutor-overflow:0px; }
+  /* the Page's left margin is under the rail (a right menu has slid it there): the left side's icons would stand under the rail too */
+  .desk-frame-stage[data-under-rail] .desk-frame-sliver-anchor{ visibility:hidden; }
   /* Arbor's mark before the chosen mode stands inside that tab's own room, never against the word beside it */
   :root:root:root:root[data-arbor2][data-theme='plateau'] .reorg-top .desk-mode-strip > .desk-mode-tab[aria-selected='true']{ padding-left:18px; }
   :root:root[data-arbor2][data-theme='plateau'] .reorg-top .desk-mode-tab[aria-selected='true']::before{ left:7px; }

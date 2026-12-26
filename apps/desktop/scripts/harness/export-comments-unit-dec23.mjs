@@ -43,8 +43,8 @@ try {
   F = run(read('../../src/reorg/footnotes.ts'), {});
   C = run(read('../../src/store/citeMarks.ts'), { '../reorg/footnotes': F });
   const T = run(read('../../src/reorg/publishingText.ts'), {});
-  const model = run(read('../../src/store/proseDoc.ts'), { './markRuns': runs, '../reorg/publishingText': T, './fontRoster': { faceForSlug: (s) => ({ name: s }) } });
-  D = run(read('../../src/store/proseDocx.ts'), { './zipStore': run(read('../../src/store/zipStore.ts'), {}), './pageGeometry': run(read('../../src/store/pageGeometry.ts'), {}), './proseDoc': model, './markRuns': runs });
+  const model = run(read('../../src/store/proseDoc.ts'), { './inkMarks': run(read('../../src/store/inkMarks.ts'), {}), './markRuns': runs, '../reorg/publishingText': T, './fontRoster': { faceForSlug: (s) => ({ name: s }) } });
+  D = run(read('../../src/store/proseDocx.ts'), { './inkMarks': run(read('../../src/store/inkMarks.ts'), {}), './zipStore': run(read('../../src/store/zipStore.ts'), {}), './pageGeometry': run(read('../../src/store/pageGeometry.ts'), {}), './proseDoc': model, './markRuns': runs });
   A = run(read('../../src/store/commentAnchors.ts'), { './marks': marks, './markOps': ops, './markRuns': runs, './figures': figures, './citeMarks': C, '../reorg/footnotes': F, './proseDoc': model });
 } catch (e) {
   for (const n of NAMES) ok(`${n}: the modules load`, false, String((e && e.stack) || e));

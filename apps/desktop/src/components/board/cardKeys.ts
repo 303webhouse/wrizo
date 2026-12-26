@@ -1,4 +1,4 @@
-// A BOARD'S CARDS BY KEYS (NOMAD's walk with no mouse; Fable, Dec 25, 11:45 pm: "Alt and the arrows move the chosen Card (Shift for a small step), and "Connect To…" in a Card's menu: then Tab or the arrows choose the other Card, Enter joins
+// A BOARD'S CARDS BY KEYS (NOMAD's walk with no mouse; Fable, Dec 25, 11:45 pm: "Alt and the arrows move the chosen Card (Shift for a small step), and "Connect to a Card" in a Card's menu: then Tab or the arrows choose the other Card, Enter joins
 // them, Escape lets go"). Pure: the Cards as they lie, x, y, w and h all fractions of the Board's width.
 import type { Box } from '../../types';
 import { BOARD_BREATHING_ROOM, BOARD_MAX_Y } from './geometry';

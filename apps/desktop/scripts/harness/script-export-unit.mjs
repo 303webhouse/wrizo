@@ -56,6 +56,8 @@ try {
     './pageExport': { safeFilenameBase: (raw, fall) => (String(raw ?? '').replace(/[:?]/g, ' ').replace(/\s+/g, ' ').trim() || fall), dateStampFallback: () => '2026-01-01', exportPageFiles: (e) => ({ base: `page ${e.id}` }) },
     './place': { compareSections: (a, b) => a.orderIndex - b.orderIndex },
     './persistence': api,
+    // (Dec 26: scriptExport names its file by the document's one name, store/docName.ts: here every set has been named by her, so its title)
+    './docName': { docCalled: (set) => set.title },
   });
 } catch (e) {
   for (const n of NAMES) ok(`${n}: store/scriptExport.ts runs`, false, String(e?.message ?? e));

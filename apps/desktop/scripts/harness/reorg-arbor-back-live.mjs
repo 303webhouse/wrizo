@@ -13,6 +13,7 @@
 //   AB8  OFF: without the door Arbor's own drawer stands (TUTOR | GRAFTS | BOARD, no Plan tab); with ?arbor2=0 (the classic Plateau) even the door gives no Back menu
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-arbor-back-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 process.env.WS_PLACE = '1';
 const checks = [];
@@ -24,7 +25,9 @@ const PAGE = "(() => ['.mode-pagecol', '.mode-page', '.forward-only-editor'].map
 const PS = "{ margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }";
 const card = (id, text, seq, y) => ({ id, kind: 'text', x: 0.05, y, w: 0.3, h: 0.1, z: seq + 1, text, seq });
 const link = (id, boxId, toEntry) => ({ id, aEntryId: 'ab-own', aBoxId: boxId, bEntryId: toEntry, createdAt: '2026-04-01T00:00:00.000Z', updatedAt: '2026-04-01T00:00:00.000Z' });
-const TABS = "(() => { const all = [...document.querySelectorAll('[id^=\"wz-tutor-tab-\"]')]; if (all.length === 0) return null; return all.map((b) => ({ id: b.id.replace('wz-tutor-tab-', ''), text: (b.textContent || '').trim(), on: b.getAttribute('data-on') === 'true', locked: b.getAttribute('data-locked') === 'true' })); })()";
+// PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the menus' tabs are square icons on the Page's edge since L120 (reorg/edge/PageEdge.tsx), and a menu's word is its head):
+//> const TABS = "(() => { const all = [...document.querySelectorAll('[id^=\"wz-tutor-tab-\"]')]; if (all.length === 0) return null; return all.map((b) => ({ id: b.id.replace('wz-tutor-tab-', ''), text: (b.textContent || '').trim(), on: b.getAttribute('data-on') === 'true', locked: b.getAttribute('data-locked') === 'true' })); })()";
+const TABS = "[...document.querySelectorAll('[id^=wz-tutor-tab-]')].map((b) => ({ id: b.id.replace('wz-tutor-tab-', ''), text: (b.textContent || '').trim(), on: b.getAttribute('aria-selected') === 'true', locked: b.getAttribute('data-locked') === 'true' }))";
 const CS = (sel, props, pseudo) => `(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; const c = getComputedStyle(e${pseudo ? ', ' + q(pseudo) : ''}); return ${q(props)}.reduce((o, p) => { o[p] = c.getPropertyValue(p); return o; }, {}); })()`;
 
 async function seed(app) {
@@ -63,7 +66,9 @@ async function open(app, id, { w = 1366, lift = 'plateau.back', arbor2 = true } 
 const drawer = async (app) => { if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); } };
 // PARKED, NOT DELETED (NOMAD, Dec 25: a press on the open menu's own icon shuts it). It stood as
 //> const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click(); null`); await sleep(500); };
-const tab = async (app, id) => { await app.evalJs(`(() => { const b = document.getElementById('wz-tutor-tab-${id}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true')) b.click(); })(); null`); await sleep(500); };
+// PARKED, NOT DELETED (NOMAD, Dec 26: the icons are brought out by the pointer, as she does it):
+//> const tab = async (app, id) => { await app.evalJs(`(() => { const b = document.getElementById('wz-tutor-tab-${id}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true')) b.click(); })(); null`); await sleep(500); };
+const tab = async (app, id) => { await menuAt(app, 'right', id); await sleep(400); };
 const rgb = (id) => CS('#wz-tutor-tab-' + id, ['background-color', 'z-index']);
 
 await withHarness(async (app) => {
@@ -83,8 +88,11 @@ await withHarness(async (app) => {
   // PARKED (TRUST, Dec 18; the middle tab of the Back menu is Notes in every theme, Notes slice 3, cleared by Fable Dec 17, 7:14 pm; its place of Sources is the group under From This Page). The former, verbatim:
   //>ok('AB1 [successor 2] the tab row reads PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
   //>  Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.id).join(',') === 'plan,links,tutor' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
-  ok('AB1 [successor 3] the tab row reads PLAN, NOTES, FEEDBACK, in that order, and the drawer opens on NOTES',
-    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,NOTES,FEEDBACK' && tabs.map((x) => x.id).join(',') === 'plan,links,tutor' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the menus' tabs are square icons on the Page's edge since L120 (reorg/edge/PageEdge.tsx), and a menu's word is its head):
+  //> ok('AB1 [successor 3] the tab row reads PLAN, NOTES, FEEDBACK, in that order, and the drawer opens on NOTES',
+  //> Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,NOTES,FEEDBACK' && tabs.map((x) => x.id).join(',') === 'plan,links,tutor' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  ok('AB1 [successor 4] the icons are PLAN, NOTES, FEEDBACK, in that order, and the right side opens on PLAN the first time (Fable, Dec 25, 2:59 am)',
+    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,NOTES,FEEDBACK' && tabs.map((x) => x.id).join(',') === 'plan,links,tutor' && tabs.map((x) => x.on).join(',') === 'true,false,false', tabs);
 
   const cloth = {};
   // SUPERSEDED (Nov 22, arbor-keyflip: the Back menu's rules no longer set --arbor2-chosen-r on the stage; the edge is read from what is drawn). The original, verbatim:
@@ -121,11 +129,14 @@ await withHarness(async (app) => {
   }
   const woodOk = Object.keys(CLOTHS).every((id) => { const w = wood[id], bg = CLOTHS[id]; return !!w && !!w.border && w[id]['z-index'] === '3' && Object.keys(CLOTHS).every((o) => w[o]['background-color'] === CLOTHS[o]) && w.border[0] === bg && w.border[1] === '1px' && String(w.border[2]) === 'none'; });
   // PARKED (Nick, Dec 16: 2 px became 1 px; AB2-C read the border as 1 px and 1 px inset in the cloth)
-  ok('AB2-D the open tab keeps its own cloth and comes forward (z-index 3) (PLAN madder, GRAFTS cold blue, TUTOR olive), and the drawer\'s 1 px border is that cloth', woodOk, wood);
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the menus' tabs are square icons on the Page's edge since L120 (reorg/edge/PageEdge.tsx), and a menu's word is its head):
+  //> ok('AB2-D the open tab keeps its own cloth and comes forward (z-index 3) (PLAN madder, GRAFTS cold blue, TUTOR olive), and the drawer\'s 1 px border is that cloth', woodOk, wood);
+  const clothOk = Object.keys(CLOTHS).every((id) => { const w = wood[id], bg = CLOTHS[id]; return !!w && !!w.border && Object.keys(CLOTHS).every((o) => w[o]['background-color'] === CLOTHS[o]) && w.border[0] === bg && w.border[1] === '5px' && String(w.border[2]) === 'none'; });
+  ok('AB2-E [successor] each menu\'s icon keeps its own cloth, open or shut (Plan madder, Notes cold blue, Feedback olive), and the open menu\'s head is a 5 px line of that cloth', clothOk, wood);
 
   await tab(app, 'plan');
   const door = await app.evalJs(CS('.reorg-search-door', ['border-top-width', 'border-top-style', 'border-top-color']));
-  const line = await app.evalJs("(() => { const e = document.querySelector('.reorg-search-door'); const probe = document.createElement('i'); probe.style.borderTop = '1px solid var(--arbor-line)'; e.appendChild(probe); const c = getComputedStyle(probe).borderTopColor; probe.remove(); return c; })()");
+  //> const line = await app.evalJs("(() => { const e = document.querySelector('.reorg-search-door'); const probe = document.createElement('i'); probe.style.borderTop = '1px solid var(--arbor-line)'; e.appendChild(probe); const c = getComputedStyle(probe).borderTopColor; probe.remove(); return c; })()");   // (the search door is gone: AB3-T)
   await tab(app, 'links');
   // PARKED (PRESETS-B, Nov 30; section 10: the group heads are the kinds', no Section head and no own-board head). Verbatim, then the successor
   //>  const raw = await app.evalJs("(() => { const bad = []; const root = document.querySelector('.wz-tutor-panel'); for (const b of root.querySelectorAll('.wz-assets-sort > button, .wz-assets-add, .wz-back-part-head')) { const c = getComputedStyle(b); if (/^rgb\\((239|233|240), \\1, \\1\\)$/.test(c.backgroundColor) || c.borderTopColor === 'rgb(118, 118, 118)') bad.push(b.className || b.textContent.slice(0, 12)); } return { bad, sortBtns: root.querySelectorAll('.wz-assets-sort > button').length, heads: root.querySelectorAll('.wz-back-part-head').length }; })()");
@@ -133,9 +144,12 @@ await withHarness(async (app) => {
   // PARKED (Fable, Dec 23: the Back menu wears the drawn look, so the search door is a fill with no line round it, as the Front menu's fields are; styles/61-back-drawn.css). Verbatim, then the successor:
   // ok('AB3 the search door heads each tab in the drawer\'s own field style (1 px --arbor-line); nothing is left raw (sort row, group heads, "+")',
   //   !!door && door['border-top-width'] === '1px' && door['border-top-style'] === 'solid' && door['border-top-color'] === line && !!raw && raw.bad.length === 0 && raw.sortBtns === 4 && raw.heads >= 1, { door, line, raw });
-  const doorFill = await app.evalJs("(() => { const e = document.querySelector('.reorg-search-door'); const probe = document.createElement('i'); probe.style.background = 'var(--drawn-fill)'; e.appendChild(probe); const c = getComputedStyle(probe).backgroundColor; probe.remove(); const d = getComputedStyle(e); return { want: c, fill: d.backgroundColor, line: d.borderTopColor }; })()");
-  ok('AB3-S [successor] the search door heads each tab as a fill with no line round it; nothing is left raw (sort row, group heads, "+")',
-    !!doorFill && doorFill.fill === doorFill.want && /, 0\)$/.test(doorFill.line) && !!raw && raw.bad.length === 0 && raw.sortBtns === 4 && raw.heads >= 1, { doorFill, raw });
+  //> const doorFill = await app.evalJs("(() => { const e = document.querySelector('.reorg-search-door'); const probe = document.createElement('i'); probe.style.background = 'var(--drawn-fill)'; e.appendChild(probe); const c = getComputedStyle(probe).backgroundColor; probe.remove(); const d = getComputedStyle(e); return { want: c, fill: d.backgroundColor, line: d.borderTopColor }; })()");
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: Search has one place, the top row (and Ctrl + F), since the menu build):
+  //> ok('AB3-S [successor] the search door heads each tab as a fill with no line round it; nothing is left raw (sort row, group heads, "+")',
+  //> !!doorFill && doorFill.fill === doorFill.want && /, 0\)$/.test(doorFill.line) && !!raw && raw.bad.length === 0 && raw.sortBtns === 4 && raw.heads >= 1, { doorFill, raw });
+  ok('AB3-T [successor 2] no search door heads the Back menu (Search stands in the top row); nothing in it is left raw (sort row, group heads, "+")',
+    !door && !!raw && raw.bad.length === 0 && raw.sortBtns === 4 && raw.heads >= 1, { door, raw });
 
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Grafts are "Sources"): the line, verbatim:
   // const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /grafts/i.test(txt), thisPage: /this page/i.test(txt) }; })()");
@@ -177,8 +191,11 @@ await withHarness(async (app) => {
   await drawer(app);
   const free = await app.evalJs(TABS);
   const note = await app.evalJs("(() => { const n = document.querySelector('.wz-sprint-note, [data-sprint-note]'); return n ? (n.textContent || '').trim() : [...document.querySelectorAll('.wz-tutor-panel *')].map((e) => (e.children.length === 0 ? (e.textContent || '').trim() : '')).find((x) => /free write/i.test(x)) || null; })()");
-  ok('AB6 Free Write: PLAN and GRAFTS are locked and the note reads "In Free Write the Tutor only offers prompts."; TUTOR is the one in use',
-    mode === true && Array.isArray(free) && free.find((x) => x.id === 'plan')?.locked === true && free.find((x) => x.id === 'links')?.locked === true && free.find((x) => x.id === 'tutor')?.on === true && note === 'In Free Write the Tutor only offers prompts.', { mode, free, note });
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: one set of words: the Tutor is the AI):
+  //> ok('AB6 Free Write: PLAN and GRAFTS are locked and the note reads "In Free Write the Tutor only offers prompts."; TUTOR is the one in use',
+  //> mode === true && Array.isArray(free) && free.find((x) => x.id === 'plan')?.locked === true && free.find((x) => x.id === 'links')?.locked === true && free.find((x) => x.id === 'tutor')?.on === true && note === 'In Free Write the Tutor only offers prompts.', { mode, free, note });
+  ok('AB6-B [successor] Free Write: PLAN and NOTES are locked and the note reads "In Free Write the AI only offers prompts."; FEEDBACK is the one in use',
+    mode === true && Array.isArray(free) && free.find((x) => x.id === 'plan')?.locked === true && free.find((x) => x.id === 'links')?.locked === true && free.find((x) => x.id === 'tutor')?.on === true && note === 'In Free Write the AI only offers prompts.', { mode, free, note });
 
   // AB9 (the Wrizors' pass 1, REAL 1 and NIT 2): in Free Write the three tabs are SEEN, PLAN and GRAFTS greyed (the frames showed no tabs at all), and the opened panel sits clear of her writing line (law 1: the line is the page)
   const seen = await app.evalJs(`(() => { const out = []; for (const b of document.querySelectorAll('[id^="wz-tutor-tab-"]')) { const r = b.getBoundingClientRect(); const c = getComputedStyle(b); let vis = true; for (let e = b; e; e = e.parentElement) { const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || Number(s.opacity) < 0.05) vis = false; } out.push({ id: b.id.replace('wz-tutor-tab-', ''), w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), top: Math.round(r.top), opacity: c.opacity, locked: b.getAttribute('data-locked') === 'true', visible: vis && r.width > 4 && r.height > 4 && r.right > 0 && r.left < innerWidth }); } return out; })()`);
