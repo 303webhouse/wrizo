@@ -2891,6 +2891,16 @@ storyBibleOffer=“{word}” in {n} Scenes. Count Them Too
 storyBibleOfferOne=“{word}” in 1 Scene. Count It Too
 storyNamesTaken=“{word}” is on {name}'s Card now.
 storyNamesUndo=Undo
+# CHECK THIS SCRIPT (NOMAD, Dec 25; reorg/ScriptCheck.tsx)
+scriptCheck=Check This Script
+scriptCheckUnsaid=Nothing is said under {words}.
+scriptCheckUnnamed=No name stands over “{words}”
+scriptCheckBracket=Nothing follows {words}.
+scriptCheckEmpty=Nothing stands between {words} and {next}.
+scriptCheckWhere={words} does not say INT. or EXT.
+scriptCheckWhen={words} does not say when.
+scriptCheckTwins={words} and {next}: two names, or one?
+scriptCheckNone=Nothing to mend.
 # RENAME EVERYWHERE (SCRIPT, Dec 23; reorg/ScriptRename.tsx, reorg/ScriptNamesTab.tsx)
 scriptRename=Rename Everywhere
 scriptRenameBack=Back to Names
