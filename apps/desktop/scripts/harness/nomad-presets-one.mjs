@@ -1,128 +1,70 @@
-// nomad-presets-one.mjs - NOMAD: PRESETS ON A BOARD, PICTURE 05 (Nick, Dec 17, 8:22 pm: "Presets on the Board (when opened) go almost all the way to the bottom of the screen and confuse the
-// User since the first step of options remains on the screen"; Fable, Dec 17, 10:32 pm, item 3e: "Presets on a Board to picture 05: the Board's menu closes, the Board dims, one panel in the middle
-// that never comes within 48 px of the window's edge, the six kinds as a row of tabs, "‹ Board Menu" back one step"; the Wrizors' nomad-ui-05). The first step is the Front menu's Board rows.
-// On a Board in Nomad, at 2560 x 1250 and at 1366 x 768, night and day: the Front menu opened with Ctrl+[ (nomad/keys.ts; real key events), then "From a Preset" pressed with a real click. Read live:
-//   P4  the Presets open at all four (theme, room and size read back), so the rest is not read on nothing
-//   P1  one layer at a time: none of the first step's rows (Add Card, New Page, Place Pages, From a Preset) is shown once Presets is open
-//   P2  the Board dims: a scrim covers the whole window behind the panel (its own background, 30% or more opaque)
-//   P3  one panel in the middle: it stands 48 px or more from every edge of the window, centred within 4 px each way
-//   P5  the kinds are one row of tabs, not tiles: five or more shown, on one line, none taller than 48 px, no door picture shown; Story is open from the start, its Presets shown with no press
-//   P6  Story's Presets show: every one inside the panel at 2560 x 1250 (no scrolling), and at 1366 x 768 any the panel cuts off is reached by the panel's own scroll; the page never scrolls
-//   P7  "‹ Board Menu" (a real click) goes back one step: the panel closes and the Board's menu stands open again
-//   P8  the foot says how many Presets the open kind holds and that Esc closes ("8 Presets · Esc closes"), and Esc (a real key) does close it
-//   P9  round 2's dress (picture 07): the open kind wears a capsule in her act colour, the Preset under the pointer is ringed in it, and no point of light shows over the dimmed Board; the list of what it makes, beside it, has a ground of its own (it had none, and its words lay on the Presets behind it: seen in the app, Dec 22)
-//   P10 My Presets and Save as Preset (Plans) stand at the right end of the kinds' own row, in the Search field's fill, with no line round them, and the "?" on a Preset is a circle (Fable, Dec 23, 12:20 am)
+// nomad-presets-one.mjs - NOMAD: A BOARD'S PRESETS (Nick, Dec 17, 8:22 pm: "Presets on the Board (when opened) go almost all the way to the bottom of the screen and confuse the User since the first step of options remains on the screen";
+// Fable, Dec 25, 7:49 am: "One window for presets, everywhere"). Since PRESETS-B's board-every they are New's own Every Preset, in Nomad as it is worn today. The check of the old panel stands whole in archive/nomad-presets-one.mjs.parked.md; each line here
+// is the successor of the line of its number there. A Board in Nomad at 2560 x 1250 and 1366 x 768, night and day, real presses:
+//   P4  the star on the Board's strip opens the window at all four (look, room and size read back), and so does "From a Preset" of the Board's right-click
+//   P1  one layer at a time: no menu, no old panel, and the Board's own squares lie under the window's scrim
+//   P2  the Board dims: the scrim covers the whole window, 30% or more
+//   P3  one panel in the middle: 48 px from each side, 32 from the head and the foot (New's own), centred within 4 px
+//   P5  the kinds are families by name, not tiles: Story, Script, Paper, Work, Visual, each with its presets under it and no picture
+//   P6  every preset is whole inside the panel, or reached by the panel's own scroll; the page never scrolls
+//   P7  one step back: a preset that asks a question, and Back from its first, is this window again
+//   P8  Esc shuts it, and the keyboard is back on the star
+//   P9  every word in it reads at 4.5, night and day, and a row under the pointer has a ground of its own
+//   P10 My Presets and Save as Preset stand under Search with no line round them; the "?" beside a name is there
 // Verdict: `NOMAD-PRESETS-ONE VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
-import { withHarness } from '../runtime-verify.mjs';
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [];
-const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
-const J = JSON.stringify;
-
-const BOXES = [
-  { id: 'pr-a', kind: 'text', x: 0.1, y: 0.1, w: 0.2, h: 0.1, z: 1, text: 'The bell rings at low water.' },
-  { id: 'pr-b', kind: 'text', x: 0.4, y: 0.3, w: 0.2, h: 0.1, z: 2, text: 'Mara counts the steps.' },
-];
-
-// THE PRODUCT LOOK, as she has it and as the frames job draws it: the reorg's chrome and the flourish on, no account (runtime-verify.mjs pins both off for older files)
 Object.assign(process.env, { WS_REORG: '1', WS_FLOURISH: '1', WS_ANON: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+const { readWords, under } = await import('../word-meter.mjs');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
+const BOXES = [{ id: 'pr-a', kind: 'text', x: 0.2, y: 0.1, w: 0.2, h: 0.1, z: 1, text: 'The bell rings at low water.' }, { id: 'pr-b', kind: 'text', x: 0.5, y: 0.3, w: 0.2, h: 0.1, z: 2, text: 'Mara counts the steps.' }];
+const WIN = '[data-new-window][data-view="board"]', STAR = '[data-board-edge="preset"]';
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 10000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
-  const mouse = (type, x, y) => app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse' });
-  const press = async (p) => { await app.mouseMove(p.x, p.y); await mouse('mousePressed', p.x, p.y); await sleep(40); await mouse('mouseReleased', p.x, p.y); };
-  const key = async (k, code, vk, modifiers = 0) => { for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers }); };
-  const SHOWN = `const shown = (el) => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.right <= 0 || r.left >= innerWidth || r.bottom <= 0 || r.top >= innerHeight) return false;
-    for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) < 0.05) return false; } return true; };`;
-  const rows = `[...document.querySelectorAll('button.wz-sliver-item-btn')]`;
-  const at = (sel, test) => ev(`(() => { ${SHOWN} const b = [...document.querySelectorAll(${J(sel)})].find((x) => shown(x) && ${test}); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
-  const frontMenu = async () => { await ev("document.activeElement && document.activeElement.blur && document.activeElement.blur()"); await key('[', 'BracketLeft', 219, 2); await sleep(900); };
-  const fromPreset = async () => { const b = await at('button.wz-sliver-item-btn', "/preset/i.test(x.textContent)"); if (b) await press(b); return !!b; };
-
+  const at = async (x, y, button = 'left') => { await app.mouseMove(x - 20, y + 8); await sleep(60); await app.mouseMove(x, y); await sleep(120); for (const type of ['mousePressed', 'mouseReleased']) { await app.cdp('Input.dispatchMouseEvent', { type, x, y, button, buttons: type === 'mousePressed' ? (button === 'right' ? 2 : 1) : 0, clickCount: 1, pointerType: 'mouse' }); await sleep(90); } };
+  const press = async (sel) => { const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 60), y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h)) ? { x, y } : null; })()`); if (!p) return false; await at(p.x, p.y); await sleep(700); return true; };
+  const esc = async () => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(700); };
+  const open = () => soft(`!!document.querySelector(${J(WIN)})`, 6000), shut = () => ev(`!document.querySelector('[data-new-window]') && !document.querySelector('.deck-wizard-dialog')`);
   const run = async (size, room) => {
-    await app.emulateDpr(1, size[0], size[1]);
-    await app.goto('/');
-    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-nomad','1'); localStorage.setItem('wrizo-theme','nomad'); history.replaceState(null, '', '/#/')");
-    await app.reload();
-    await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
-    await soft("!document.querySelector('.wz-splash')", 20000);
-    await ev(`window.wrizoCreateJournalPage(${J({ id: 'pr-board', text: 'The crossing', pageType: 'board', boxes: BOXES, createdAt: '2026-12-02T00:00:00.000Z', origin: null, source: null })})`);
-    await sleep(400);
-    await ev("location.hash = '#/page/pr-board'");
-    if (!(await soft("!!document.querySelector('.board-canvas [data-box-id=\"pr-b\"]')", 20000))) throw new Error('the Board did not open');
-    const worn = await ev("document.documentElement.getAttribute('data-theme')");
-    if (worn !== 'nomad') throw new Error(`the page wears ${worn}, not nomad`);
-    await ev(`document.documentElement.setAttribute('data-room', '${room}')`);
-    if (!(await soft(`document.documentElement.getAttribute('data-nomad-room') === '${room}'`))) throw new Error(`the room is not ${room}`);
-    await app.mouseMove(size[0] - 6, size[1] - 6);
-    await sleep(900);
-    await frontMenu();
-    const before = await ev(`(() => { ${SHOWN} return ${rows}.filter(shown).map((b) => b.textContent.trim()); })()`);
-    const btn = await fromPreset();
-    const opened = await soft("!!document.querySelector('.deck-wizard-dialog--presets')", 6000);
-    await app.mouseMove(size[0] - 6, size[1] - 6);
-    await sleep(1200);   // the Front menu's own fade has run out
-    const seen = await ev(`(() => { ${SHOWN}
-      const rgb = (c) => { const m = String(c || '').match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(',').map((x) => parseFloat(x)); return p.length === 3 ? [...p, 1] : p; };
-      const d = document.querySelector('.deck-wizard-dialog--presets'), bd = d && d.closest('.deck-wizard-backdrop');
-      const r = d && d.getBoundingClientRect(), br = bd && bd.getBoundingClientRect();
-      const tabs = d ? [...d.querySelectorAll('.wz-bp-doors .wz-door')].filter(shown).map((b) => { const q = b.getBoundingClientRect(); return { word: (b.querySelector('.wz-door-word') || b).textContent.trim(), top: Math.round(q.top), h: Math.round(q.height), open: b.getAttribute('aria-expanded'), door: b.getAttribute('data-door'), art: [...b.querySelectorAll('.wz-door-art, svg')].filter(shown).length }; }) : [];
-      const cards = d ? [...d.querySelectorAll('.wz-bp-cards .wz-bp-card')].filter((c) => getComputedStyle(c).display !== 'none') : [];
-      const inside = cards.filter((c) => { const q = c.getBoundingClientRect(); return q.top >= r.top - 1 && q.bottom <= r.bottom + 1 && shown(c); }).length;
-      const scrollers = d ? [...d.querySelectorAll('*')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4).length : 0;
-      const foot = d ? (d.querySelector('.wz-bp-foot') || null) : null;
-      const back = d ? [...d.querySelectorAll('button')].find((b) => /board menu/i.test(b.textContent) && shown(b)) : null;
-      return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), w: innerWidth, h: innerHeight,
-        rows: ${rows}.filter(shown).map((b) => b.textContent.trim()),
-        panel: r && { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom) },
-        scrim: bd ? { bg: rgb(getComputedStyle(bd).backgroundColor), rect: [Math.round(br.left), Math.round(br.top), Math.round(br.width), Math.round(br.height)] } : null,
-        tabs, cards: cards.length, inside, scrollers, pageScrolls: document.scrollingElement.scrollHeight > innerHeight + 2,
-        foot: foot && shown(foot) ? [...foot.children].filter(shown).map((c) => c.textContent.replace(/\\s+/g, ' ').trim()).join(' | ') : null, back: !!back };   /* the foot read part by part, so a number is not run into the word before it */
-    })()`);
-    // P7: "‹ Board Menu", a real click
-    const backAt = await at('.deck-wizard-dialog--presets button', "/board menu/i.test(x.textContent)");
-    if (backAt) await press(backAt);
-    await sleep(1000);
-    const backed = await ev(`(() => { ${SHOWN} return { dialog: !!document.querySelector('.deck-wizard-dialog--presets'), rows: ${rows}.filter(shown).map((b) => b.textContent.trim()) }; })()`);
-    // P8: open again from the menu (re-opened by Ctrl+[ if Back left it shut), then Esc
-    if (!backed.rows.length) await frontMenu();
-    const again = await fromPreset();
-    const reopened = await soft("!!document.querySelector('.deck-wizard-dialog--presets')", 6000);
-    await sleep(500);
-    const card = await ev("(() => { const c = document.querySelectorAll('.deck-wizard-dialog--presets .wz-bp-card')[1]; if (!c) return null; const r = c.getBoundingClientRect(); return { x: Math.round(r.left + 30), y: Math.round(r.top + 30) }; })()");
-    if (card) await app.mouseMove(card.x, card.y); await sleep(400);
-    const own = await ev("(() => { const d = document.querySelector('.deck-wizard-dialog--presets'), s = d.querySelector('.wz-bp-search'), k = d.querySelector('.wz-bp-doors'), g = d.querySelector('.wz-bp-grid'), q = d.querySelector('.wz-bp-item--noted > :not(.wz-bp-card)'), mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }, b = [...d.querySelectorAll('.wz-bp-own .wz-bp-mine')], h = q && (q.matches('button') ? q : q.querySelector('button')); const clear = (v) => /rgba\\([^)]*, 0\\)|transparent/.test(v); return { n: b.length, fill: b.every((e) => getComputedStyle(e).backgroundColor === getComputedStyle(s).backgroundColor), lines: b.filter((e) => { const c = getComputedStyle(e); return parseFloat(c.borderTopWidth) > 0 && !clear(c.borderTopColor); }).length, row: Math.max(...b.map((e) => Math.abs(mid(e) - mid(k)))), right: Math.abs(b[b.length - 1]?.getBoundingClientRect().right - g.getBoundingClientRect().right), over: b.some((e) => e.getBoundingClientRect().left < k.lastElementChild.getBoundingClientRect().right + 8), cut: b.filter((e) => e.scrollWidth > e.clientWidth + 1).length, round: h ? parseFloat(getComputedStyle(h).borderTopLeftRadius) >= h.offsetHeight / 2 - 1 : null }; })()");
-    const dress = await ev("(() => { const o = document.querySelector('.deck-wizard-dialog--presets .wz-door[aria-expanded=\"true\"]'), c = document.querySelectorAll('.deck-wizard-dialog--presets .wz-bp-card')[1]; if (!o || !c) return null; const s = getComputedStyle(o), k = getComputedStyle(c); const p = document.querySelector('.wz-bp-plate'), g = p && getComputedStyle(p).backgroundColor.match(/[\\d.]+/g).map(Number), r = o.getBoundingClientRect(), b = o.closest('.wz-doors, .deck-wizard-body').getBoundingClientRect(); return { plate: p ? (g.length > 3 ? g[3] : 1) : null, whole: r.left >= b.left - 0.5, line: s.borderTopColor, w: parseFloat(s.borderTopWidth), round: parseFloat(s.borderTopLeftRadius) >= o.offsetHeight / 2 - 1, stroke: s.backgroundImage, ring: [k.outlineStyle, k.outlineColor], points: [...document.querySelectorAll('.nomad-door')].filter((d) => getComputedStyle(d).visibility !== 'hidden').length }; })()");
-    await key('Escape', 'Escape', 27);
-    await sleep(800);
-    const escaped = await ev("!document.querySelector('.deck-wizard-dialog--presets')");
-    return { size, room, btn, opened, before, ...seen, backAt: !!backAt, backed, again, reopened, escaped, dress, own };
+    await app.emulateDpr(1, size[0], size[1]); await app.goto('/');
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-nomad','1'); localStorage.setItem('wrizo-nomad-tour-seen','1'); localStorage.setItem('wrizo-theme','nomad'); history.replaceState(null, '', '/#/')");
+    await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 }); await soft("!document.querySelector('.wz-splash')", 20000);
+    await ev(`window.wrizoCreateJournalPage(${J({ id: 'pr-board', text: 'The crossing', pageType: 'board', boxes: BOXES, createdAt: '2026-12-02T00:00:00.000Z', origin: null, source: null })})`); await sleep(400); await ev("location.hash = '#/page/pr-board'");
+    if (!(await soft(`!!document.querySelector('.board-canvas [data-box-id="pr-b"]') && !!document.querySelector(${J(STAR)})`, 20000))) throw new Error('the Board and its strip did not open');
+    await ev(`document.documentElement.setAttribute('data-room', '${room}')`); await soft(`document.documentElement.getAttribute('data-nomad-room') === '${room}'`); await sleep(1200);
+    const worn = await ev("({ theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), land: document.documentElement.hasAttribute('data-nomad-land'), w: innerWidth, h: innerHeight })");
+    // the right-click first, then the star
+    const spot = await ev("(() => { const b = document.querySelector('.board-canvas-wrap').getBoundingClientRect(); return { x: Math.round(b.left + b.width * 0.45), y: Math.round(Math.min(b.bottom, innerHeight) - 160) }; })()"); await at(spot.x, spot.y, 'right'); await sleep(500);
+    const asked = await ev("(() => { const b = [...document.querySelectorAll('[role=\"menuitem\"], .wz-ctx button')].find((x) => /From a Preset/.test(x.textContent || '')); b?.setAttribute('data-np', ''); return !!b; })()"); const byRight = asked && (await press('[data-np]')) && (await open()); await esc();
+    const star = await press(STAR), opened = star && (await open()); await app.mouseMove(6, size[1] - 6); await sleep(500);
+    const seen = await ev(`(() => { const d = document.querySelector(${J(WIN)}); if (!d) return null; const r = d.getBoundingClientRect(), o = d.closest('.wz-new-over'), q = o.getBoundingClientRect(), a = getComputedStyle(o).backgroundColor.match(/[\\d.]+/g).map(Number), s = document.querySelector(${J(STAR)}).getBoundingClientRect(), top = document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2);
+      const names = [...d.querySelectorAll('.wz-new-found button')].filter((b) => !b.closest('.reorg-preset-note')), whole = names.filter((b) => { const z = b.getBoundingClientRect(); return z.top >= r.top - 1 && z.bottom <= r.bottom + 1; }).length;
+      return { panel: [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round), scrim: [q.left, q.top, q.width, q.height].map(Math.round), dim: a[3] ?? 1, old: !!document.querySelector('.deck-wizard-dialog'), menus: [...document.querySelectorAll('.wz-sliver-panel[data-open="true"], .wz-tutor-panel[data-open="true"], .wz-ctx, .wz-cascade-panel:not([data-leaving])')].length, covered: !!top?.closest('.wz-new-over'),
+        groups: [...d.querySelectorAll('[data-new-group]')].map((g) => [g.dataset.newGroup, g.querySelector('h3')?.textContent.trim(), g.querySelectorAll('li').length, g.querySelectorAll('img, canvas, .wz-door-art').length]), tall: Math.max(...names.map((b) => b.getBoundingClientRect().height)), names: names.length, whole, scrolls: d.scrollHeight > d.clientHeight + 2, page: document.scrollingElement.scrollHeight > innerHeight + 2,
+        own: ['[data-bp-mine]', '[data-bp-save]'].map((k) => { const e = d.querySelector(k); if (!e) return null; const c = getComputedStyle(e), f = d.querySelector('[data-new-search]').getBoundingClientRect(); return [e.textContent.trim(), c.borderStyle === 'none' || parseFloat(c.borderTopWidth) === 0, e.getBoundingClientRect().top >= f.bottom - 1]; }), asks: d.querySelectorAll('.reorg-preset-note button').length }; })()`);
+    const low = under(await readWords(app)).map((q) => [q.word, q.cls, q.most]);
+    const ground = await ev(`(() => { const b = document.querySelector('${WIN} .wz-new-found button'), r = b.getBoundingClientRect(); return { x: r.left + 30, y: r.top + r.height / 2, off: getComputedStyle(b).backgroundColor }; })()`); await app.mouseMove(ground.x, ground.y); await sleep(350); const on = await ev(`getComputedStyle(document.querySelector('${WIN} .wz-new-found button')).backgroundColor`);
+    // a preset that asks a question before it is laid down (board-every-dec25 E4)
+    await press(`${WIN} [data-deck-id="three-act"]`); await sleep(400); const question = await ev("(() => { const q = document.querySelector('.deck-wizard-question'); return q ? [q.textContent.trim().slice(0, 60), !!document.querySelector('[data-new-window]')] : null; })()"), backed = !!question && (await press('.deck-wizard-back')) && (await open()) && !(await ev("!!document.querySelector('.deck-wizard-dialog')"));
+    await esc(); if (!(await shut())) await esc(); const gone = await shut(); await press(STAR); await open(); await esc(); const home = await ev(`document.activeElement?.matches?.(${J(STAR)}) ?? false`);
+    return { size, ...worn, byRight, opened, seen, low, off: ground.off, on, question, backed, gone, home };
   };
-
-  const seen = [];
-  for (const size of [[2560, 1250], [1366, 768]]) for (const room of ['dark', 'light']) seen.push(await run(size, room));
-  console.log('seen', J(seen));
-  const brief = (f) => J(seen.map((s) => ({ size: s.size[0], room: s.room, ...f(s) })));
-  const all = (f) => seen.length === 4 && seen.every((s) => s.opened && f(s));
-  ok('P4 the Presets open from the Front menu at both sizes, night and day', seen.length === 4 && seen.every((s) => s.theme === 'nomad' && s.btn && s.opened && s.before.length >= 4 && s.w === s.size[0]) && seen.filter((s) => s.room === 'dark').length === 2,
-    brief((s) => ({ btn: s.btn, opened: s.opened, before: s.before, room2: s.room })));
-  ok('P1 one layer at a time: the first step\'s menu is gone once Presets is open', all((s) => s.rows.length === 0), brief((s) => ({ rows: s.rows })));
-  ok('P2 the Board dims: a scrim covers the whole window behind the panel', all((s) => !!s.scrim && !!s.scrim.bg && s.scrim.bg[3] >= 0.3 && s.scrim.rect[0] <= 0 && s.scrim.rect[1] <= 0 && s.scrim.rect[2] >= s.w && s.scrim.rect[3] >= s.h), brief((s) => ({ scrim: s.scrim })));
-  const middle = (s) => !!s.panel && s.panel.left >= 48 && s.panel.top >= 48 && s.panel.right <= s.w - 48 && s.panel.bottom <= s.h - 48 && Math.abs((s.panel.left + s.panel.right) / 2 - s.w / 2) <= 4 && Math.abs((s.panel.top + s.panel.bottom) / 2 - s.h / 2) <= 4;
-  ok('P3 one panel in the middle, 48 px or more from every edge', all(middle), brief((s) => ({ panel: s.panel, w: s.w, h: s.h })));
-  const tabRow = (s) => s.tabs.length >= 5 && s.tabs.every((t) => Math.abs(t.top - s.tabs[0].top) <= 4 && t.h <= 48 && t.art === 0) && s.tabs.some((t) => t.door === 'story' && t.open === 'true') && s.cards >= 1;
-  ok('P5 the kinds are one row of tabs, Story open from the start with its Presets shown', all(tabRow), brief((s) => ({ tabs: s.tabs.map((t) => [t.word, t.top, t.h, t.open, t.art]), cards: s.cards })));
-  ok('P6 Story\'s Presets show: all inside the panel at 2560, reachable by its own scroll at 1366; the page never scrolls', all((s) => s.cards >= 1 && !s.pageScrolls && (s.size[0] === 2560 ? s.inside === s.cards : (s.inside === s.cards || s.scrollers >= 1))),
-    brief((s) => ({ cards: s.cards, inside: s.inside, scrollers: s.scrollers, pageScrolls: s.pageScrolls })));
-  ok('P7 "‹ Board Menu" (a real click) goes back one step: the panel closes and the Board\'s menu stands open', all((s) => s.back && s.backAt && !s.backed.dialog && s.backed.rows.length >= 4), brief((s) => ({ back: s.back, backed: s.backed })));
-  ok('P8 the foot counts the open kind\'s Presets and says Esc closes; Esc does close it', all((s) => !!s.foot && new RegExp(`\\b${s.cards}\\b`).test(s.foot) && /esc/i.test(s.foot) && s.reopened && s.escaped), brief((s) => ({ foot: s.foot, cards: s.cards, reopened: s.reopened, escaped: s.escaped })));
-  const act = (s) => (s.room === 'dark' ? 'rgb(255, 152, 0)' : 'rgb(166, 83, 0)');
-  ok('P9 the open kind in a capsule, the Preset under the pointer ringed, no point of light over the dimmed Board', all((s) => !!s.dress && s.dress.line === act(s) && s.dress.w > 0 && s.dress.round && s.dress.stroke === 'none' && s.dress.ring[0] === 'solid' && s.dress.ring[1] === act(s) && s.dress.points === 0 && s.dress.plate === 1 && s.dress.whole), brief((s) => ({ dress: s.dress })));
-  ok('P10 My Presets and Save as Preset at the right end of the kinds\' row, the Search field\'s fill and no line; the "?" a circle', all((s) => !!s.own && s.own.n === 2 && s.own.fill && s.own.lines === 0 && s.own.row <= 3 && s.own.right <= 12 && !s.own.over && s.own.cut === 0 && s.own.round === true), brief((s) => ({ own: s.own })));
+  const all = []; for (const size of [[2560, 1250], [1366, 768]]) for (const room of ['dark', 'light']) all.push(await run(size, room));
+  console.log('seen', J(all));
+  const each = (f) => all.length === 4 && all.every((s) => s.opened && s.seen && f(s)), brief = (f) => J(all.map((s) => ({ size: s.size[0], room: s.room, ...f(s) })));
+  ok('P4 the star and the right-click open the Presets at both sizes, night and day', each((s) => s.theme === 'nomad' && s.land && s.w === s.size[0] && s.byRight) && all.filter((s) => s.room === 'dark').length === 2, brief((s) => ({ theme: s.theme, land: s.land, byRight: s.byRight, opened: s.opened })));
+  ok('P1 one layer at a time: no menu, no old panel, the strip under the scrim', each((s) => !s.seen.old && s.seen.menus === 0 && s.seen.covered), brief((s) => ({ old: s.seen?.old, menus: s.seen?.menus, covered: s.seen?.covered })));
+  ok('P2 the Board dims: the scrim covers the whole window', each((s) => s.seen.dim >= 0.3 && s.seen.scrim[0] <= 0 && s.seen.scrim[1] <= 0 && s.seen.scrim[2] >= s.w && s.seen.scrim[3] >= s.h), brief((s) => ({ dim: s.seen?.dim, scrim: s.seen?.scrim })));
+  ok('P3 one panel in the middle, 48 px from the sides, 32 from the head and the foot', each((s) => { const [l, t, r, b] = s.seen.panel; return l >= 47 && r >= 47 && t >= 31 && b >= 31 && Math.abs(l - r) <= 4 && Math.abs(t - b) <= 4; }), brief((s) => ({ panel: s.seen?.panel })));
+  ok('P5 the kinds are families by name, no tiles and no pictures', each((s) => J(s.seen.groups.map((g) => g[0]).sort()) === J(['paper', 'script', 'story', 'visual', 'work']) && s.seen.groups.every((g) => g[1] && g[2] >= 1 && g[3] === 0) && s.seen.tall <= 60), brief((s) => ({ groups: s.seen?.groups, tall: s.seen?.tall })));
+  ok('P6 every preset whole in the panel, or reached by its own scroll; the page never scrolls', each((s) => s.seen.names >= 20 && !s.seen.page && (s.seen.whole === s.seen.names || s.seen.scrolls)), brief((s) => ({ names: s.seen?.names, whole: s.seen?.whole, scrolls: s.seen?.scrolls, page: s.seen?.page })));
+  ok('P7 Back from a preset\'s first question is this window again', each((s) => !!s.question && !s.question[1] && s.backed), brief((s) => ({ question: s.question, backed: s.backed })));
+  ok('P8 Esc shuts it, and the keyboard is back on the star', each((s) => s.gone && s.home), brief((s) => ({ gone: s.gone, home: s.home })));
+  ok('P9 every word of it reads, and a row under the pointer has a ground of its own', each((s) => s.low.length === 0 && s.on !== s.off), brief((s) => ({ low: s.low.slice(0, 6), off: s.off, on: s.on })));
+  ok('P10 My Presets and Save as Preset under Search with no line round them; the "?" beside a name', each((s) => s.seen.own.every((o) => o && o[1] && o[2]) && s.seen.asks >= 1), brief((s) => ({ own: s.seen?.own, asks: s.seen?.asks })));
 });
-
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
 const failed = checks.filter((c) => !c.pass).length + (checks.length === 10 ? 0 : 1);
 console.log(failed ? `NOMAD-PRESETS-ONE VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-PRESETS-ONE VERIFY: PASS (${checks.length} checks)`);
