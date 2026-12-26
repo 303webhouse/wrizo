@@ -29,7 +29,8 @@ function makeStore() {
   const live = () => S.rows.filter((r) => !r.deletedAt);
   const note = (op, id, extra = {}) => { S.log.push({ op, id, ...extra }); if (S.onWrite) S.onWrite(op, id); };
   const api = {
-    getJournalEntries: () => live().map(clone),
+    //> (FIX, Dec 26: a Doc's Sections are found by a look that copies nothing, so the stand-in answers that look too. As it stood:) getJournalEntries: () => live().map(clone),
+    getJournalEntries: () => live().map(clone), peekJournalEntries: () => live(),
     getJournalEntry: (id) => { const r = live().find((x) => x.id === id); return r ? clone(r) : null; },
     getJournalEntryIncludingDeleted: (id) => { const r = S.rows.find((x) => x.id === id); return r ? clone(r) : null; },
     saveJournalEntry: (e) => { const row = clone(e); row.updatedAt = iso(); const i = S.rows.findIndex((x) => x.id === row.id); if (i >= 0) S.rows[i] = row; else S.rows.push(row); note('save', row.id, { text: row.text }); },

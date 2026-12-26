@@ -14,7 +14,7 @@ import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
 import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
-import { exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
+import { pageBodyPlain, exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
 import { firstLine, poemLine } from '../store/entryText';
 import { wordCount, wordsInFigures } from '../store/wordCount';
 import { decorateMarkdownForCard } from '../store/draftDecoration';
@@ -182,7 +182,7 @@ export function publicationFacts(entryId: string): BxPart[] {
     // her Index and a list that builds itself (her Sources, her world) store no words of their own: what they build is what goes out
     const built = !!e && (docId && isIndexSection(e) ? indexLines(indexOf(docId)).length > 0 : buildsItself(e) && !!withBuilt(e, cited).text);
     // her Map Section is its picture: never a Section with no words, where there is land to draw
-    return { id: r.id, n: r.n, heading: r.heading, level: r.level, ...(e && isTitlePage(e) ? { bare: true, ...(titled ? { builds: true } : {}) } : {}), empty: !e || (!lists.has(r.id) && !built && !(isMapSection(e) && mapFigure(e, figureWords())) && !treeStands(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
+    return { id: r.id, n: r.n, heading: r.heading, level: r.level, ...(e && isTitlePage(e) ? { bare: true, ...(titled ? { builds: true } : {}) } : {}), empty: !e || (!lists.has(r.id) && !built && !(isMapSection(e) && mapFigure(e, figureWords())) && !treeStands(e) && isEmptyPart(e, wordCount(pageBodyPlain(e)))) };
   });
   // a Contents lists what goes out (Fable, Dec 26, 12:17 pm: the same ones as the count at the foot), and with nothing to list it has nothing in it
   const home = new Set(stayHome(facts));
