@@ -66,6 +66,13 @@ try {
     const first = await js(LIST);
     ok('C1 Sources lists what she cited, with how many times across the Page\'s Sections, then what she has not; another Project\'s source is not there', !!first && J(first.cited.map((r) => [r[0], r[2]])) === J([['c-alder', '2×'], ['c-brandt', '1×']]) && J(first.not.map((r) => r[0])) === J(['c-ferro', 'c-moss']), first);
     ok('C2 each is named and dated, and a book with no publisher says so', !!first && J(first.cited.map((r) => r[1])) === J(['Alder (2019)', 'Brandt & Oyelaran (2021)']) && first.not[0][3] === 'Check This: Publisher' && first.not[1][3] === '' && first.cited[0][3] === '', first);
+    // THE WORD ON EVERY ROW (Fable, Dec 26): with the pointer nowhere near, at the desk's width and at a laptop's
+    for (const [w, h] of [[2560, 1250], [1366, 768]]) {
+      await app.emulateDpr(1, w, h); await app.mouseMove(2, 2); await sleep(600);
+      const rows = await js("[...document.querySelectorAll('[data-source-card]')].map((r) => { const seen = (e) => !!e && e.getBoundingClientRect().width > 8 && getComputedStyle(e).visibility !== 'hidden' && !getComputedStyle(e).clipPath.includes('inset'); const b = r.querySelector('[data-cite-do]'); return { word: seen(b?.querySelector('.wz-cite-word')) && seen(b) ? b.textContent.trim() : null, sign: seen(b?.querySelector('svg')), open: seen(r.querySelector('[data-cite-open]')) }; })");
+      ok(`C2b "Cite" stands on every source's row as the word, with no pointer on it, and the open mark waits (${w})`, rows.length >= 4 && rows.every((x) => x.word === 'Cite' && !x.sign && !x.open), rows);
+    }
+    await app.emulateDpr(1, 2560, 1250); await sleep(600);
     const before = await js(PAGE), at = ONE.indexOf('. The working');
     await caretTo(ONE.indexOf('. The working'));
     await press('[data-source-card="c-ferro"] [data-cite-do]');
