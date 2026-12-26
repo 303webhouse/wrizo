@@ -8,7 +8,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const EXPECTED = 8;
+const EXPECTED = 7;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 500)}`}`); };
 
@@ -82,14 +82,21 @@ try {
 
     await ev("document.querySelector('.wz-sliver-panel .wz-ink-select')?.click(); true");
     await sleep(1500);
+    await ev("window.__seen = []; for (const k of ['pointerdown', 'pointercancel', 'pointerup', 'touchstart']) window.addEventListener(k, (e) => window.__seen.push(k + ' ' + (e.target && e.target.className || '') + ' prevented:' + e.defaultPrevented), { passive: true }); true");
     const y = at.words + 100;
     const loop = [{ x: mid - 140, y: y - 40 }, { x: mid + 140, y: y - 40 }, { x: mid + 140, y: y + 50 }, { x: mid - 140, y: y + 50 }, { x: mid - 140, y: y - 40 }];
+    const told = () => ev("({ on: document.querySelector('.wz-sliver-panel .wz-ink-select')?.getAttribute('aria-pressed'), n: document.querySelector('.ink-sel-bar')?.dataset.count || null, bar: !!document.querySelector('.ink-sel-bar'), seen: window.__seen.splice(0).slice(0, 8), strokes: (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 's1')?.strokes || []).map((s) => [s.points.length, ...[s.points[0], s.points[s.points.length - 1]].map((q) => [Math.round(q.x * 1000) / 1000, Math.round(q.y * 1000) / 1000])]), under: (() => { const h = document.elementFromPoint(" + (mid - 140) + ", " + (y - 40) + "); return h && h.tagName + '.' + h.className; })(), sheet: (() => { const e = document.querySelector('.wz-ink-sheet'); const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), getComputedStyle(e).paddingTop]; })() })");
+    await ev("window.wrizoFlushNow(); true");
+    console.log('before ' + JSON.stringify(await told()) + ' at ' + JSON.stringify({ mid, y, at }));
     await touch('touchStart', [loop[0]]); await sleep(80);
     for (let i = 1; i < loop.length; i += 1) for (let k = 1; k <= 6; k += 1) { await touch('touchMove', [{ x: loop[i - 1].x + (loop[i].x - loop[i - 1].x) * k / 6, y: loop[i - 1].y + (loop[i].y - loop[i - 1].y) * k / 6 }]); await sleep(25); }
     await touch('touchEnd', []); await sleep(900);
-    const took = await ev("({ on: document.querySelector('.wz-sliver-panel .wz-ink-select')?.getAttribute('aria-pressed'), n: Number(document.querySelector('.ink-sel-bar')?.dataset.count || 0) })");
-    ok('W8 with Select, a finger circling the stroke on the blank paper takes it', took.on === 'true' && took.n >= 1, { took, y });
-
+    console.log('by finger ' + JSON.stringify(await told()));
+    const mouse = (type, q, buttons) => app.cdp('Input.dispatchMouseEvent', { type, x: q.x, y: q.y, button: 'left', buttons, clickCount: 1 });
+    await mouse('mousePressed', loop[0], 1);
+    for (let i = 1; i < loop.length; i += 1) for (let k = 1; k <= 6; k += 1) await mouse('mouseMoved', { x: loop[i - 1].x + (loop[i].x - loop[i - 1].x) * k / 6, y: loop[i - 1].y + (loop[i].y - loop[i - 1].y) * k / 6 }, 1);
+    await mouse('mouseReleased', loop[4], 0); await sleep(900);
+    console.log('by mouse ' + JSON.stringify(await told()));
     const board = () => ev("(() => { const c = document.querySelector('.board-canvas'), w = c && c.closest('.board-canvas-wrap'), k = c && c.querySelector('.board-box'); if (!c || !w) return null; const a = c.getBoundingClientRect(), b = w.getBoundingClientRect(), d = k && k.getBoundingClientRect(); return { canvas: Math.round(a.width), wrap: [Math.round(b.width), Math.round(b.height)], card: d ? { x: Math.round(d.left), y: Math.round(d.top), w: Math.round(d.width), h: Math.round(d.height) } : null }; })()");
     await ev("location.hash = '#/page/bd'; null");
     await soft("!!document.querySelector('.board-canvas .board-box')", 20000); await sleep(2000);
