@@ -3,7 +3,7 @@
 import type { DeskTermId } from '../../store/lexicon/terms';
 
 export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find' | 'card' | 'line' | 'picture';
-export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags';
+export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'script' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags';
 /** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names, a Page in a Project with a World, a Board of any kind (a Map too). */
 export type FindNeeds = 'page' | 'board' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out' | 'world';
 
@@ -161,10 +161,13 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('map', 'findMap', ['findNewBoard'], 'board', ['map', 'land', 'places', 'world', 'star chart', 'town', ...making('map')], { go: 'map' }),
   tool('page', 'findNewPage', ['findLeftRail'], 'page', ['start', 'write something', ...making('page', 'story')], { go: 'new' }),
   tool('board', 'findNewBoard', ['findLeftRail'], 'board', making('board'), { go: 'new' }),
+  // forty pages from the keyboard (NOMAD, Dec 26): "script" and "new script" found nothing, and "screenplay" found a Board only. It makes one at once, as New's own tile does
+  tool('script', 'findNewScript', ['findLeftRail'], 'page', ['screenplay', 'teleplay', 'stage play', ...making('script', 'screenplay')], { go: 'script' }),
   // FABLE'S LIST (Dec 25, 2:23 am): each a thing a writer types
   tool('track', 'trackChanges', ['inkLetterText'], 'check', ['track changes', 'revisions', 'redline', 'suggestions'], { press: ['[data-mode-key="revise"]', front('text')], light: '[data-track-switch]', needs: 'prose' }),
   tool('comment', 'marksComment', ['findFeedback'], 'note', ['comment', 'note in the margin', 'annotate'], { go: 'comment', needs: 'prose' }),
   tool('highlight', 'findHighlight', ['findFeedback'], 'pen', ['highlight', 'mark the words', 'color the words'], { press: [back('tutor')], light: '[data-mark-colour]', needs: 'prose' }),
+  tool('checkscript', 'scriptCheck', ['findFeedback'], 'check', ['check my script', 'script check', 'mistakes', 'errors', 'problems', 'proofread'], { press: [back('tutor'), '[data-fb-foot="checks"] .wz-fb-foot-head'], light: '[data-script-check-go]', needs: 'script' }),
   tool('tableread', 'tableRead', ['findFeedback'], 'voice', ['table read', 'read the script', 'voices', 'listen'], { press: [back('tutor')], light: '[data-read-aloud]', needs: 'script' }),
   tool('print', 'exportPrint', ['exportTitle'], 'export', ['print', 'printer', 'paper copy'], { go: 'export', needs: 'page' }),
   tool('import', 'reorgImportDraft', ['findNewPage'], 'page', ['import', 'open a file', 'bring in', 'word file', 'scrivener', 'final draft'], { go: 'import' }),
