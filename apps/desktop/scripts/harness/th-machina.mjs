@@ -81,7 +81,9 @@ await withHarness(async (app) => {
   // ======================================================= SP - the splash (a real launch, not the held one)
   await boot(app, { theme: 'machina', splash: true });
   const seen = await app.waitFor("!!document.querySelector('.wz-splash[data-splash-theme=\"machina\"] .wz-splash-machina')", { label: 'the Machina splash', timeout: 8000 }).then(() => true, () => false);
-  const sp = seen ? await app.evalJs(`(() => ({ units: document.querySelectorAll('.wz-splash .ma-unit').length, loading: document.querySelectorAll('.wz-splash .wz-splash-loading').length, word: (document.querySelector('.ma-word') || {}).textContent, ends: [...document.querySelectorAll('.ma-end')].map((e) => e.textContent) }))()`) : null;
+  // SUCCESSOR (Dec 26, Fable l124-fable-2: the front door behind the splash is the same drawing, so the splash's own word and stations are read). As it stood, verbatim:
+  //> const sp = seen ? await app.evalJs(`(() => ({ units: document.querySelectorAll('.wz-splash .ma-unit').length, loading: document.querySelectorAll('.wz-splash .wz-splash-loading').length, word: (document.querySelector('.ma-word') || {}).textContent, ends: [...document.querySelectorAll('.ma-end')].map((e) => e.textContent) }))()`) : null;
+  const sp = seen ? await app.evalJs(`(() => ({ units: document.querySelectorAll('.wz-splash .ma-unit').length, loading: document.querySelectorAll('.wz-splash .wz-splash-loading').length, word: (document.querySelector('.wz-splash .ma-word') || {}).textContent, ends: [...document.querySelectorAll('.wz-splash .ma-end')].map((e) => e.textContent) }))()`) : null;
   // ---- PARKED - SUPERSEDED (Dec 1, Machina's splash gets its five stations, splash-dec1.md §4): kept VERBATIM below and no longer run; the live successor follows.
   // ok('SP1: the Machina splash draws the WRIZ mark, IDEAS / FINAL DRAFT, and twenty units - and NO loading line (the Run strip is the readout)',
   // !!sp && sp.units === 20 && sp.loading === 0 && sp.word === 'WRIZ' && sp.ends.join('|') === 'IDEAS|FINAL DRAFT', JSON.stringify(sp));
