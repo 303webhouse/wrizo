@@ -38,7 +38,9 @@ for (const theme of THEMES) {
         return true;
       };
       const trashFromList = async (id) => {
-        if (!(await js("!!document.querySelector('[data-onelist]')"))) await press('[data-reorg-rail] [data-category="reorg-docs"]', 1400);
+        // the list may be shut, or open from before and not drawn: asked for until the row itself is there to press
+        const rowSeen = () => js(`[...document.querySelectorAll('[data-onelist] [data-row-more="${id}"]')].some((x) => x.getClientRects().length > 0)`);
+        for (let i = 0; i < 2 && !(await rowSeen()); i += 1) await press('[data-reorg-rail] [data-category="reorg-docs"]', 1400);
         await press(`[data-onelist] [data-row-more="${id}"]`, 700);
         const picked = await js("(() => { const b = [...document.querySelectorAll('.wz-ctx .wz-ctx-item')].find((x) => x.textContent.trim() === 'Trash'); if (!b) return false; b.setAttribute('data-st-trash', ''); return true; })()");
         if (picked) await press('[data-st-trash]', 900);
@@ -95,9 +97,9 @@ for (const theme of THEMES) {
 
       await open('st-tide');
       const at = await js('location.hash');
-      await trashFromList('st-loose');
+      const picked5 = await trashFromList('st-loose');
       const s5 = await js(HERE);
-      ok(`S5 ${tag} a Page trashed while she is on another moves her nowhere and says nothing of this`, (await trashed('st-loose')) && s5.at === at && s5.line === null, { at, s5 });
+      ok(`S5 ${tag} a Page trashed while she is on another moves her nowhere and says nothing of this`, (await trashed('st-loose')) && s5.at === at && s5.line === null, { picked5, gone: await trashed('st-loose'), at, s5 });
     }, {});
   } catch (e) { ok(`RUN ${tag}`, false, String((e && e.message) || e).slice(0, 300)); }
 }
