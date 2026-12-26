@@ -176,8 +176,11 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     // (her Map and her Family Tree write nothing where words alone go: the beginning shown there is the first Section that does)
     const one = (web ? all : all.filter((p) => !p.pictured && !(p.bare && !p[way === 'txt' ? 'txt' : 'md'].trim()))).slice(0, 1).map((p) => ({ ...p, builds: undefined }));
     const text = publicationText(doc.title, one, web ? 'html' : way, null, planNow()).content;
-    const end = web ? text.indexOf('</p>', SHEETFUL) : -1;
-    return web ? (end < 0 ? text : text.slice(0, end + 4)) : text.slice(0, SHEETFUL);
+    if (!web) return text.slice(0, SHEETFUL);
+    // a picture's own letters are not words on the sheet: the cut is measured without them, or one drawing ends the sheetful
+    const held: string[] = [], light = text.replace(/data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+/g, (u) => `wz-held:${held.push(u) - 1};`);
+    const end = light.indexOf('</p>', SHEETFUL);
+    return (end < 0 ? light : light.slice(0, end + 4)).replace(/wz-held:(\d+);/g, (_m, i: string) => held[Number(i)]);
   }, [way, doc, seen, offKey, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { fillPictures(ref.current); wearPicked(opens); }, [opens]);   // the pictures in the beginning shown
