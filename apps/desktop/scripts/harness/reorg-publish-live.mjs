@@ -51,7 +51,9 @@ const SHEET = `(() => {
     md: !!s.querySelector('[data-pub-export="md"]'), mdOff: !!s.querySelector('[data-pub-export="md"]')?.disabled, txtOff: !!s.querySelector('[data-pub-export="txt"]')?.disabled };
 })()`;
 const TABS = "[...document.querySelectorAll('.reorg-top .desk-mode-tab')].map((b) => b.getAttribute('data-mode-key') + ':' + b.getAttribute('aria-selected')).join(',')";
-const CATCH = "(() => { window.__pbBlobs = []; const B = window.__pbRealBlob || (window.__pbRealBlob = window.Blob); window.Blob = function (parts, o) { window.__pbBlobs.push({ text: parts.join(''), type: o && o.type, name: null, stk: String(new Error().stack || '').split('\\n').slice(2, 5).map((s) => s.trim().slice(-70)).join(' < ') }); return new B(parts, o); }; window.Blob.prototype = B.prototype; HTMLAnchorElement.prototype.click = function () { const l = window.__pbBlobs[window.__pbBlobs.length - 1]; if (l && !l.name) l.name = this.download; }; return true; })()";
+// SUCCESSOR (Dec 26, Fable l125-fable-4: the app's late files are unpacked through Blobs of bytes; a file of her words is made of strings). As it stood, verbatim:
+//> const CATCH = "(() => { window.__pbBlobs = []; const B = window.__pbRealBlob || (window.__pbRealBlob = window.Blob); window.Blob = function (parts, o) { window.__pbBlobs.push({ text: parts.join(''), type: o && o.type, name: null, stk: String(new Error().stack || '').split('\\n').slice(2, 5).map((s) => s.trim().slice(-70)).join(' < ') }); return new B(parts, o); }; window.Blob.prototype = B.prototype; HTMLAnchorElement.prototype.click = function () { const l = window.__pbBlobs[window.__pbBlobs.length - 1]; if (l && !l.name) l.name = this.download; }; return true; })()";
+const CATCH = "(() => { window.__pbBlobs = []; const B = window.__pbRealBlob || (window.__pbRealBlob = window.Blob); window.Blob = function (parts, o) { if (parts.every((p) => typeof p === 'string')) window.__pbBlobs.push({ text: parts.join(''), type: o && o.type, name: null, stk: String(new Error().stack || '').split('\\n').slice(2, 5).map((s) => s.trim().slice(-70)).join(' < ') }); return new B(parts, o); }; window.Blob.prototype = B.prototype; HTMLAnchorElement.prototype.click = function () { const l = window.__pbBlobs[window.__pbBlobs.length - 1]; if (l && !l.name) l.name = this.download; }; return true; })()";
 const at = (id) => `location.hash.indexOf('/page/${id}') >= 0`;
 const press = (sel) => `(() => { const b = document.querySelector(${q(sel)}); if (!b || b.disabled) return false; b.click(); return true; })()`;
 const PS = "{ margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }";
@@ -285,7 +287,9 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.wz-sliver #wz-sliver-tab-text')?.click(); null"); await sleep(250);
   const stillParts = await app.evalJs("!!document.querySelector('.wz-sliver [data-reorg-pubparts]')");
   ok('F3 FINALIZE in the Front menu: TEXT (and INK where it has one) are greyed and do nothing, PARTS is the one that is on and holds the note and the Parts to tick and order',
-    !!drawer && fm.tabs.length >= 2 && fm.tabs.filter((x) => x.id !== 'parts').every((x) => x.disabled === 'true' && x.on === 'false') && fm.tabs.find((x) => x.id === 'parts').on === 'true' && fm.hasBody && /fixed here/.test(fm.note) && !fm.plainList
+    // SUCCESSOR (Dec 26, Fable l125-fable-3, one set of words: Machina says what every look says). As it stood, verbatim:
+    //> !!drawer && fm.tabs.length >= 2 && fm.tabs.filter((x) => x.id !== 'parts').every((x) => x.disabled === 'true' && x.on === 'false') && fm.tabs.find((x) => x.id === 'parts').on === 'true' && fm.hasBody && /fixed here/.test(fm.note) && !fm.plainList
+    !!drawer && fm.tabs.length >= 2 && fm.tabs.filter((x) => x.id !== 'parts').every((x) => x.disabled === 'true' && x.on === 'false') && fm.tabs.find((x) => x.id === 'parts').on === 'true' && fm.hasBody && /Your words rest in Publish/.test(fm.note) && !fm.plainList
     && fm.rows.join(',') === 'pub-1,pub-2,pub-3' && stillParts, { drawer, fm, stillParts });
 
   // F4 a tick in the Front menu is the sheet's tick, and the other way round; the count follows
