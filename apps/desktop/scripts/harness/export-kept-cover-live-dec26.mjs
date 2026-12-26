@@ -4,7 +4,7 @@
 //   CL2  she chooses a picture: it stands first, and the document keeps its name as a stored file
 //   CL3  closed, to the Desk and back, no reload: the cover is there, first
 //   CL4  the app opened again: the cover is there
-//   CL5  This Project's e-book takes it too
+//   CL5  This Project shows This Page's cover until she picks there; hers there is not kept with the Page (Fable, Dec 26, 4:03 am)
 //   CL6  None: the document keeps no cover, and the window opens without one
 //   CL7  Export pressed while the kept picture is still being read: the e-book waits for it and takes it
 // Run: node scripts/harness/export-kept-cover-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions)
@@ -88,9 +88,29 @@ try {
     await press(`${W} [data-export-scope-pick="project"]`, 1500);
     await until(`!!document.querySelector('${W} [data-export-way="epub"]')`, 'its ways', 15000);
     await press(`${W} [data-export-way="epub"] .wz-export-pick`, 1500);
+    // SUPERSEDED (Fable, Dec 26, 4:03 am: what she picks in This Project's window goes with that window), the old lines verbatim:
+    //   const project = await settled();
+    //   await frame('cover-kept-project-2560');
+    //   ok('CL5 This Project\'s e-book takes it too', project.chosen === 'cover-choose' && project.first, { project });
     const project = await settled();
+    await ev(`(async () => { const k = document.createElement('canvas'); k.width = 1000; k.height = 1500; const g = k.getContext('2d'); g.fillStyle = '#7A3B2E'; g.fillRect(0, 0, 1000, 1500); g.fillStyle = '#F2E6C9'; g.fillRect(120, 260, 760, 190);
+      const blob = await new Promise((r) => k.toBlob(r, 'image/png'));
+      const input = document.querySelector('${W} [data-export-cover-file]'); const dt = new DataTransfer(); dt.items.add(new File([blob], 'book.png', { type: 'image/png' })); input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    const hers = () => until(`document.querySelector('${W} [data-export-sheet="cover"] img')?.naturalWidth === 1000`, 'the Project\'s own', 8000);
+    await hers();
+    const mine = await state();
+    await sleep(2500);   // a write would have landed by now
+    const held = await kept();
     await frame('cover-kept-project-2560');
-    ok('CL5 This Project\'s e-book takes it too', project.chosen === 'cover-choose' && project.first, { project });
+    await press(`${W} [data-export-scope-pick="page"]`, 1500);
+    await press(`${W} [data-export-way="epub"] .wz-export-pick`, 1500);
+    const page = await settled();
+    await press(`${W} [data-export-scope-pick="project"]`, 1500);
+    await press(`${W} [data-export-way="epub"] .wz-export-pick`, 1500);
+    await hers();
+    const returned = await state();
+    ok('CL5 This Project shows This Page\'s cover until she picks there; hers there is not kept with the Page, and each window shows its own', project.first && J(project.size) === J(picked.size) && mine.first && J(mine.size) === J([1000, 1500]) && held === ref
+      && page.first && J(page.size) === J(picked.size) && returned.first && J(returned.size) === J([1000, 1500]), { project, mine, keptSame: held === ref, page, returned });
 
     await close(); await open();
     await press(`${W} [data-format-row="cover"] [data-format-pick="cover-none"]`, 1500);

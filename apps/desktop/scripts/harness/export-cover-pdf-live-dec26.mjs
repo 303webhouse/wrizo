@@ -3,7 +3,7 @@
 //   P2  a picture she chooses is the first sheet, alone, "Cover"; the arrow goes to page 1 of the writing; the head counts the writing's pages only
 //   P3  Export writes it: one sheet more, her picture in the file; Print draws the cover first, with no words on it
 //   P4  This Project: the same cover, and its PDF holds it
-//   P5  the e-book shows the same cover; None there takes it off the PDF too; closed, to the Desk and back, no reload: no cover, on the Page or This Project
+//   P5  None in This Project takes it off This Project's PDF only; to the Desk and back, This Page still has hers (L124, Fable, Dec 26)
 // Run: node scripts/harness/export-cover-pdf-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions). The PDF it writes is kept beside the frames.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -105,13 +105,18 @@ try {
     await ev("location.hash = '#/'; null"); await sleep(2000);
     await ev("location.hash = '#/page/cv'; null"); await there(); await sleep(1500);
     await open(); await sleep(1500);
+    await onCover(); await sleep(600);
     const p6 = await now();
     await press(`${W} [data-export-scope-pick="project"]`, 1500);
     await until(`!!document.querySelector('${W} [data-export-way="pdf"]')`, 'its ways', 15000);
     await press(`${W} [data-export-way="pdf"] .wz-export-pick`, 800); await sleep(1500);
+    await onCover(); await sleep(600);
     const p7 = await now();
-    ok('P5 the e-book shows the same cover; None there takes it off the PDF; to the Desk and back, no reload: no cover, on the Page or This Project', e5 && p5.pick === 'cover-none' && p5.pictures === 0 && !five.picture
-      && p6.pick === 'cover-none' && p6.pictures === 0 && p7.pick === 'cover-none' && p7.pictures === 0, { e5, p5, p6, p7, five: five.pages });
+    // SUPERSEDED (L124, Fable, Dec 26, 4:03 am: her cover is kept with the Page, and what she picks in This Project goes with that window), the old lines verbatim:
+    //   ok('P5 the e-book shows the same cover; None there takes it off the PDF; to the Desk and back, no reload: no cover, on the Page or This Project', e5 && p5.pick === 'cover-none' && p5.pictures === 0 && !five.picture
+    //     && p6.pick === 'cover-none' && p6.pictures === 0 && p7.pick === 'cover-none' && p7.pictures === 0, { e5, p5, p6, p7, five: five.pages });
+    ok('P5 the e-book shows the same cover; None there takes it off This Project\'s PDF only: to the Desk and back, no reload, This Page still has hers, and This Project shows it', e5 && p5.pick === 'cover-none' && p5.pictures === 0 && !five.picture
+      && p6.pick === 'cover-choose' && p6.pictures === 1 && p7.pick === 'cover-choose' && p7.pictures === 1, { e5, p5, p6, p7, five: five.pages });
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
 console.log(`EXPORT-COVER-PDF-LIVE-DEC26 VERIFY: ${fails || count !== 5 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
