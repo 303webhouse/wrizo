@@ -22,7 +22,7 @@
 .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > .wz-cascade-dock-btn::before{ content:''; width:14px; height:14px; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1.5 1.5l11 11M12.5 1.5l-11 11' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1.5 1.5l11 11M12.5 1.5l-11 11' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat; }
 .wz-onelist{ --one-fill:var(--drawn-fill, color-mix(in srgb, currentColor 6%, transparent)); --one-quiet:var(--drawn-quiet, color-mix(in srgb, currentColor 62%, transparent)); --one-hair:color-mix(in srgb, currentColor 12%, transparent);
   display:flex; flex-direction:column; gap:14px; padding:14px 20px 20px; font-size:15px; font-family:var(--font-contentLabel, 'IBM Plex Sans', sans-serif); }
-:root[data-theme='plateau'] .wz-onelist{ font-family:'Alegreya Sans', var(--font-contentLabel, sans-serif); }
+:root[data-theme='plateau'] .wz-onelist{ font-family:var(--font-contentLabel, serif); }
 .wz-onelist button, .wz-onelist input{ font-family:inherit; }
 .wz-onelist ul{ list-style:none; margin:0; padding:0; }
 .wz-one-top{ display:flex; gap:8px; margin-right:40px; }

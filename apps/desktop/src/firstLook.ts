@@ -14,7 +14,7 @@ export const LOOK_WAIT = 1500;
 
 const FACES: Record<ThemeId, { all: string[]; serif: string[]; sans: string[] }> = {
   machina: { all: ["500 13px 'IBM Plex Mono'", "400 13px 'IBM Plex Sans'", "500 13px 'IBM Plex Sans'", "600 13px 'IBM Plex Sans'"], serif: ["400 16px 'Source Sans 3 Variable'", "italic 400 16px 'Source Sans 3 Variable'"], sans: ["400 16px 'Atkinson Hyperlegible'", "700 16px 'Atkinson Hyperlegible'"] },
-  plateau: { all: ["400 13px 'Alegreya Sans'", "500 13px 'Alegreya Sans'"], serif: ["400 16px 'EB Garamond Variable'", "italic 400 16px 'EB Garamond Variable'"], sans: [] },
+  plateau: { all: ["400 13px 'Arbor Garamond'"], serif: ["400 16px 'EB Garamond Variable'", "italic 400 16px 'EB Garamond Variable'"], sans: [] },
   flux: { all: ["500 13px 'Rajdhani'", "600 13px 'Rajdhani'", "700 13px 'Rajdhani'", "400 13px 'Chakra Petch'", "500 13px 'Chakra Petch'", "600 13px 'Chakra Petch'"], serif: ["400 16px 'Crimson Pro Variable'", "400 16px 'Titillium Web'", "italic 400 16px 'Titillium Web'", "700 16px 'Titillium Web'"], sans: [] },
   nomad: { all: [], serif: [], sans: [] },
 };
