@@ -46,7 +46,9 @@ try {
     const all = await files();
     // PARKED - SUPERSEDED (Fable, Dec 26: "Front Matter" is a working name and prints nowhere, so with no words in it that Section takes no page), verbatim:
     //> ok('B2 Export says 4 Pages, the PDF has 4, and Word begins three of the four Sections on a new page', all.o && all.word && all.pdf && all.said === 4 && all.breaks === 3 && all.leaves === 4, all);
-    ok('B2 Export says 3 Pages, the PDF has 3, and Word begins each chapter after the first on a new page', all.o && all.word && all.pdf && all.said === 3 && all.breaks === 2 && all.leaves === 3, all);
+    // PARKED - SUPERSEDED (Fable, Dec 26, 10:28 am: a Section with nothing in it stays home until she ticks it, and Chapter 3 has nothing), verbatim:
+    //> ok('B2 Export says 3 Pages, the PDF has 3, and Word begins each chapter after the first on a new page', all.o && all.word && all.pdf && all.said === 3 && all.breaks === 2 && all.leaves === 3, all);
+    ok('B2 Export says 2 Pages, the PDF has 2, and Word begins Chapter 2 on a new page (Chapter 3, with nothing in it, stays home)', all.o && all.word && all.pdf && all.said === 2 && all.breaks === 1 && all.leaves === 2, all);
 
     // Chapter 3 becomes a scene of Chapter 2: moved in one step, as its row's menu does
     const moved = await ev("(() => { const W = window, id = [...document.querySelectorAll('[data-reorg-parts] [data-part-row]')].map((r) => ({ id: r.dataset.partRow, name: r.querySelector('.reorg-parts-name')?.textContent.trim() })).find((r) => r.name === 'Chapter 3')?.id; if (!id) return null; const e = W.wrizoPatchEntry(id, {}); W.wrizoPatchEntry(id, { pageSettings: { ...(e.pageSettings ?? {}), name: 'The Stairs', level: 1 } }); W.wrizoFlushNow(); return id; })()");
