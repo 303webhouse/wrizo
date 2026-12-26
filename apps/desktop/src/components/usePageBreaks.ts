@@ -95,7 +95,7 @@ export function framesOf(title: string | null, parts: readonly DocPart[], texts:
     if (again && holds(p, texts[i]!) && !p.titlePage && !p.abstract && !p.hang) { again = false; lead += over(p.setup, p.face); }
     if (holds(p, texts[i]!)) { prev = p.setup; alone = turned || !!p.endsPage; }
     const H = pageBody(p.setup, any).body * PT_PX, apart = oneSpaced(p) ? over({ ...p.setup, lineSpacing: 1 }, p.face) : 0;
-    return { H, newPage, flowGap, lead, spacing: apart ? 1 : Math.max(1, p.setup.lineSpacing), ...(apart ? { apart } : {}), ...(paper ? { paper: true as const } : {}), ...(p.tight !== undefined ? { tight: p.tight } : {}), ...(p.titlePage ? { named: true } : {}), ...(p.poem ? { keep: true } : {}), ...(p.ownPage && p.name && !p.bare && !p.built && !p.hang ? { named: true } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
+    return { H: H * 0.93, newPage, flowGap, lead, spacing: apart ? 1 : Math.max(1, p.setup.lineSpacing), ...(apart ? { apart } : {}), ...(paper ? { paper: true as const } : {}), ...(p.tight !== undefined ? { tight: p.tight } : {}), ...(p.titlePage ? { named: true } : {}), ...(p.poem ? { keep: true } : {}), ...(p.ownPage && p.name && !p.bare && !p.built && !p.hang ? { named: true } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
   });
 }
 export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame, figs: readonly FigBlock[] = [], notes: SectionNotes | null = null): LineUnit[] {
