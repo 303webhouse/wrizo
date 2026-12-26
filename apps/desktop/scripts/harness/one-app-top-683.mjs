@@ -15,10 +15,12 @@ const PROBE = `(() => {
   const b = bar.getBoundingClientRect();
   const all = [...document.querySelectorAll('.reorg-top .desk-mode-tab, .reorg-top .page-plan-door:not([data-top-strut]), .reorg-top-right button:not([data-top-strut]), .reorg-top-notes, .reorg-top-search')].filter((e) => e.getBoundingClientRect().width > 1);
   const n = document.querySelector('.reorg-top-names [data-top-name="doc"] .reorg-top-name-btn') || document.querySelector('.reorg-top-names [data-top-name="doc"]');
-  const mark = document.querySelector('.brand-mark');
+  // the mark as it stands on the desk: Machina's nameplate, or the brand mark
+  const marks = [...document.querySelectorAll('.machina2-nameplate, .brand-mark')].filter((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && s.visibility !== 'hidden' && s.display !== 'none'; });
+  const under = !!n && marks.some((m) => { const a = m.getBoundingClientRect(), r = n.getBoundingClientRect(); return a.left < r.right && r.left < a.right && a.top < r.bottom && r.top < a.bottom; });
   const door = [...document.querySelectorAll('.page-plan-door')].find((e) => !e.hasAttribute('data-top-strut'));
   return { controls: all.length, past: all.filter((e) => e.getBoundingClientRect().right > b.right + 0.5).map((e) => String(e.getAttribute('class')).slice(0, 30) + ' ' + Math.round(e.getBoundingClientRect().right)), bar: Math.round(b.right),
-    name: n ? Math.round(n.getBoundingClientRect().width) : 0, whole: !!n && n.scrollWidth <= n.clientWidth + 1, mark: !!mark && getComputedStyle(mark).visibility !== 'hidden' && mark.getBoundingClientRect().width > 1,
+    name: n ? Math.round(n.getBoundingClientRect().width) : 0, whole: !!n && n.scrollWidth <= n.clientWidth + 1, mark: marks.length > 0, under,
     door: door ? Math.round(door.getBoundingClientRect().width) : 0, doorSays: door ? (door.textContent || '').trim().length > 2 : false };
 })()`;
 
@@ -42,7 +44,7 @@ try {
         return ev(PROBE);
       };
       const small = await at(683, 700);
-      ok(`T${n}a ${theme} at 683: the Page's name has 120 px or stands whole, and BOARDS still says what it opens`, !!small && small.name > 0 && (small.name >= 120 || small.whole) && small.doorSays, small);
+      ok(`T${n}a ${theme} at 683: the Page's name has 120 px or stands whole, no mark lies over it, and BOARDS still says what it opens`, !!small && small.name > 0 && (small.name >= 120 || small.whole) && !small.under && small.doorSays, small);
       ok(`T${n}b ${theme} at 683: every control ends inside the bar`, !!small && small.controls >= 6 && small.past.length === 0, small);
     }
     await ev("localStorage.setItem('wrizo-theme','machina'); null"); await app.reload();

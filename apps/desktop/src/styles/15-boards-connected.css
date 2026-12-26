@@ -338,10 +338,11 @@
 
 /* A NAME KEEPS AT LEAST 120 px (reorg/TopRail.tsx sets data-top-tight; Fable, Dec 26): the mark steps aside, then BOARDS keeps only its arrow (its word stays for a screen reader) */
 @media (max-width:1099px){
-  :root[data-top-tight] .brand-mark{ visibility:hidden; }
+  :root[data-top-tight] :is(.brand-mark, .machina2-nameplate){ visibility:hidden; }   /* (on the desk Machina's mark is its nameplate) */
   :root:root:root[data-top-tight][data-theme] .chrome-top.sprint-nav{ padding-left:16px; }
   :root:root:root:root[data-top-tight='2'][data-theme] .reorg-top .page-plan-door{ font-size:0; }
   :root:root:root:root[data-top-tight='2'][data-theme] .reorg-top .page-plan-door > span{ font-size:14px; }
-  :root:root:root:root[data-top-tight='2'][data-theme] .reorg-top .desk-mode-strip > .desk-mode-tab{ padding-left:4px; padding-right:4px; letter-spacing:0; }
+  :root:root:root:root[data-top-tight='2'][data-theme] .reorg-top .desk-mode-strip{ gap:2px; }
+  :root:root:root:root[data-top-tight='2'][data-theme] .reorg-top .desk-mode-strip > .desk-mode-tab{ padding-left:2px; padding-right:2px; letter-spacing:0; }
 }
 
