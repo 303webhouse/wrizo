@@ -6,7 +6,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const EXPECTED = 17;
+const EXPECTED = 19;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 600)}`}`); };
 
@@ -24,7 +24,7 @@ const PROBE = `(() => {
   const inside_ = paper ? ['.wz-sliver-grip', '.wz-tutor-grip'].map((q) => box(q)).filter((b) => b && b.l < paper.r - 1 && b.r > paper.l + 1).length : 0;
   return { gap: rail && first < 1e6 ? Math.round(first - rail.r) : null, tabsIn: inside_, desk: !!document.querySelector('.desk-frame'), seen, covered, off, under, by, sideways: document.documentElement.scrollWidth - innerWidth, k: Number(stage && stage.style.getPropertyValue('--wz-k')) || 0, over: stage && stage.getAttribute('data-over'),
     front: box('.wz-sliver[data-open="true"] .wz-sliver-panel'), back: box('.wz-tutor-panel[data-open="true"]'), pop: box('.wz-cascade-panel:not([data-visible="false"])'),
-    top: { controls: inside.length, outside: inside.filter((e) => { const r = e.getBoundingClientRect(); return r.left < -0.5 || r.right > innerWidth + 0.5; }).length, name: name ? Math.round(name.getBoundingClientRect().width) : 0 }, win: innerWidth };
+    top: { controls: inside.length, outside: inside.filter((e) => { const r = e.getBoundingClientRect(); return r.left < -0.5 || r.right > innerWidth + 0.5; }).length, out: inside.filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => String(e.getAttribute('class')).slice(0, 40) + ' ' + Math.round(e.getBoundingClientRect().right)), row: [...(document.querySelector('.reorg-top')?.children || [])].map((e) => String(e.getAttribute('class') || e.tagName).split(' ')[0] + ' ' + Math.round(e.getBoundingClientRect().left) + '-' + Math.round(e.getBoundingClientRect().right) + ' ' + getComputedStyle(e).marginLeft), name: name ? Math.round(name.getBoundingClientRect().width) : 0 }, win: innerWidth };
 })()`;
 
 try {
@@ -91,8 +91,12 @@ try {
 
     await open(960, 1040, '#/page/sc1'); p = await front();
     ok('S1 a screenplay at 960: the Front menu stands whole and no word of hers is under it', clear(p) && !!p.front && p.front.w >= 240 && !p.over, p);
-    await shut(); await open(683, 700, '#/page/sc1'); p = await front();
-    ok('S2 a screenplay at 683: the menu lies over the sheet, whole', !!p.front && p.front.w >= 240 && p.front.l >= -2 && /l/.test(p.over || ''), p);
+    await shut(); await open(820, 900, '#/page/sc1'); p = await front();
+    ok('S2 a screenplay at 820: the menu stands beside her words, the sheet slid aside and a little narrower', clear(p) && !!p.front && p.front.w >= 240 && !p.over, p);
+    await shut(); await open(683, 700, '#/page/sc1'); p = await read();
+    ok('S3 a screenplay at 683 rests clear of the rail', clear(p), p);
+    p = await front();
+    ok('S4 a screenplay at 683: the menu lies over the sheet, whole', !!p.front && p.front.w >= 240 && p.front.l >= -2 && /l/.test(p.over || ''), p);
 
     await shut(); await open(1366, 768);
     await onWords(); await app.cdp('Input.insertText', { text: ' Yet' }); await sleep(500);
