@@ -25,6 +25,12 @@ const oneOf = <T extends string>(v: unknown, all: readonly T[]): v is T => typeo
 const size = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 6 && v <= 72;
 const PAPER: readonly Stock[] = ['letter', 'a4', '5x8', '55x85', '6x9'];
 const said = (v: unknown): v is { on: boolean; text: string } => !!v && typeof v === 'object' && typeof (v as { on?: unknown }).on === 'boolean' && typeof (v as { text?: unknown }).text === 'string';
+// her two running heads for a printed book: each side as she typed it, an emptied one kept empty
+const keptHeads = (v: unknown): DocFormat['heads'] => {
+  const h = (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as { left?: unknown; right?: unknown };
+  const out = { ...(typeof h.left === 'string' ? { left: h.left.slice(0, NAME_MAX) } : {}), ...(typeof h.right === 'string' ? { right: h.right.slice(0, NAME_MAX) } : {}) };
+  return Object.keys(out).length ? out : undefined;
+};
 /** Her picks as kept, key by key: what is not one of ours is left out, and nothing picked is `{}`. */
 export function keptPicks(v: unknown): DocFormat {
   const o = (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as Record<string, unknown>, s = (o.setup && typeof o.setup === 'object' ? o.setup : {}) as Record<string, unknown>, n = s.pageNumbers as { on?: unknown; placement?: unknown } | undefined;
@@ -39,12 +45,12 @@ export function keptPicks(v: unknown): DocFormat {
     ...(typeof o.face === 'string' && o.face.trim() && o.face.length <= NAME_MAX ? { face: o.face } : {}), ...(size(o.points) ? { points: o.points } : {}),
     ...(oneOf(o.align, ['left', 'justify'] as const) ? { align: o.align } : {}), ...(oneOf(o.paras, ['space', 'indent'] as const) ? { paras: o.paras } : {}), ...(oneOf(o.names, ['left', 'center', 'none'] as const) ? { names: o.names } : {}),
     ...(size(o.nameSize) ? { nameSize: o.nameSize } : {}), ...(o.caps === true ? { caps: true } : {}), ...(o.third === true ? { third: true } : {}), ...(oneOf(o.opening, ['drop', 'small'] as const) ? { opening: o.opening } : {}), ...(typeof o.fresh === 'boolean' ? { fresh: o.fresh } : {}),
-    ...(oneOf(o.breaks, ['stars', 'hash', 'space'] as const) ? { breaks: o.breaks } : {}), ...(Object.keys(setup).length ? { setup } : {}),
+    ...(oneOf(o.breaks, ['stars', 'hash', 'space'] as const) ? { breaks: o.breaks } : {}), ...(keptHeads(o.heads) ? { heads: keptHeads(o.heads) } : {}), ...(Object.keys(setup).length ? { setup } : {}),
   };
 }
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);   // (both read by keptPicks: one order of keys)
 // what a newer app keeps in there and this one does not know: carried when it writes
-const PICK_KEYS = ['face', 'points', 'align', 'paras', 'names', 'nameSize', 'caps', 'third', 'opening', 'fresh', 'breaks', 'setup'], SETUP_KEYS = ['margins', 'lineSpacing', 'pageNumbers', 'headers', 'footers', 'stock'];
+const PICK_KEYS = ['face', 'points', 'align', 'paras', 'names', 'nameSize', 'caps', 'third', 'opening', 'fresh', 'breaks', 'heads', 'setup'], SETUP_KEYS = ['margins', 'lineSpacing', 'pageNumbers', 'headers', 'footers', 'stock'];
 const newer = (raw: unknown, known: readonly string[]): Record<string, unknown> | undefined => { const more = raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.entries(raw).filter(([k]) => !known.includes(k)) : []; return more.length ? Object.fromEntries(more) : undefined; };
 const setupOf = (picks: unknown): unknown => (picks as { setup?: unknown } | undefined)?.setup;
 const rawExport = (e: JournalEntry, id: string): { picks?: unknown } | undefined => (hasMadeDoc(id) ? docSettingsOf(id).export : e.pageSettings?.export) as { picks?: unknown } | undefined;
