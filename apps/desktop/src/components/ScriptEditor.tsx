@@ -36,6 +36,7 @@ import { useLexicon } from '../store/themeLexicon';
 import { DeskFrame, useDeskFrameViewport } from './DeskFrame';
 import { FluxPageRoom } from '../flux3/FluxPageRoom';
 import { FluxScriptFoot } from '../flux3/FluxScriptFoot';
+import { ScriptFoot } from './ScriptFoot';
 import { FLUX3 } from '../flux3/flag';
 import { ModeStrip } from './ModeStrip';
 import type { EditorMode } from './ForwardOnlyEditor';
@@ -1301,8 +1302,8 @@ export function ScriptEditor({ id }: { id: string }) {
           tutor={<Tutor entry={initialEntry} project={project} pageText={goalText} pageKind="screenplay" mode={zoomed ? 'journal' : 'drafting'} selectionText={scriptSelection} workshop={workshop !== 'off'} />}
           goalGlow={<GoalGlow text={goalText} />}
           dissolved={scriptDissolve.dissolved}
-          rhizome={FLUX3 && barTheme === 'flux' ? <FluxScriptFoot entryId={id} paperRef={fluxPaperRef} total={rest.before + pages.length + rest.after}
-            page={rest.before + Math.max(0, pages.findIndex((s) => s.placed.some((p) => docIndexById.get(p.entry.id) === activeIndex))) + 1} /> : undefined}
+          rhizome={((at: { page: number; total: number }) => (FLUX3 && barTheme === 'flux' ? <FluxScriptFoot entryId={id} paperRef={fluxPaperRef} {...at} /> : <ScriptFoot {...at} />))({ total: rest.before + pages.length + rest.after,
+            page: rest.before + Math.max(0, pages.findIndex((s) => s.placed.some((p) => docIndexById.get(p.entry.id) === activeIndex))) + 1 })}
         >
           <div ref={scrollCapRef} className="desk-frame-scroll-cap" data-typewriter={zoomed ? 'true' : 'false'}>
             <div className="mode-pagecol" data-zoom={zoomed ? 'true' : undefined}>{scriptSheet}</div>

@@ -800,7 +800,7 @@ export type DeskTermId =
   | 'boardModeTable' | 'cardTableName' | 'cardTableAdd' | 'cardTableChip' | 'cardTableCount' | 'cardTableCountOne' | 'cardTableSorted' | 'cardTableNone'
   | 'walkNotes' | 'walkPrev' | 'walkNext' | 'walkRail' | 'walkResize' | 'walkOpen' | 'flipEmpty' | 'deckFact'
   // PAGE BREAKS (the Wrizors' spec draft 3, section 3): the page the caret is on, out of the Doc's pages, one reading in every theme
-  | 'pageOfPages'
+  | 'pageOfPages' | 'wordsChosen'
   // W2 (Write this / Place a page... / Place this...): the Walk's two doors, the page's own door, and the two filtered pickers' search words.
   | 'walkWrite' | 'walkPlace' | 'graftPlaceThis' | 'graftPlaceSearchPages' | 'graftPlaceSearchSteps'
   // W5 (gaps, rewards, Lit): the Deck header's line (its lead words and Flux's STACK) and the writer's own finished-mark door (never a verdict: she says it, the app does not)

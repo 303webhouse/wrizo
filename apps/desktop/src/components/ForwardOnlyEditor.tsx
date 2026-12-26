@@ -17,7 +17,7 @@ import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset a
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
 import { classifyEditKind, createTextUndoStack, keepUndoStack, registerUndoStack, takeCarriedUndoStack, takeKeptUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
-import { openCaret, revealCaret } from '../store/caretInView';
+import { showPageTop, openCaret, revealCaret } from '../store/caretInView';
 import { compositionDraft, planHost, runElementHtml, styleRun, writeWord, type CompositionDraft, type RunHtml, type StyledRun } from './freeWriteHost';
 import { chunkedHtml, sealChunks } from './freeWriteChunks';
 import { rowsVerticalKey, clearVerticalGoal } from '../store/rowsVertical';
@@ -621,7 +621,10 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // ITEM 211 rules 2 and 3 — the arrows move by visible characters, and Backspace and Delete never take a lone hidden mark.
       const onMarkKeyDraft = (e: KeyboardEvent) => { marks.markKey(e); };
       // #65 - Up from a row's first line into a wrapped row above lands on that row's LAST line (the browser enters an inline-block row at its first); #62 - a run of Up and Down keeps its column, and Down leaves an empty row
-      const onUpKeyDraft = (e: KeyboardEvent) => { rowsVerticalKey(el, e); };
+      const onUpKeyDraft = (e: KeyboardEvent) => {
+        if (e.key === 'Home' && (e.ctrlKey || e.metaKey) && !e.shiftKey) requestAnimationFrame(() => showPageTop(el));   // the browser stops at her first line: the Page's own top was cut
+        rowsVerticalKey(el, e);
+      };
       const onVerticalRunEnd = () => { clearVerticalGoal(el); };
       // TYPED-LITERAL: a composition's committed text is typed text too - captured at its start, escaped at its end
       const onCompStartDraft = () => { noteNativeEdit(el); marks.reset(); marks.noteComposition(); composingDraft = true; };

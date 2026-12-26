@@ -144,3 +144,9 @@ export function openCaret(el: HTMLElement): void {
     ['keydown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => document.addEventListener(t, stop, true));
   } catch { /* no observer: the page rests where the first measure put it */ }
 }
+
+/** Ctrl + Home: her Page from its very top, its head and margin whole (the Typewriter keeps the line where it keeps it). */
+export function showPageTop(el: HTMLElement): void {
+  const sc = scrollerOf(el);
+  if (sc && sc.getAttribute('data-typewriter') !== 'true') sc.scrollTop = 0;
+}

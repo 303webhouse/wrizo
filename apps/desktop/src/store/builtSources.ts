@@ -27,6 +27,23 @@ export function buildsContents(e: JournalEntry): boolean {
 }
 /** A COLLECTION OF POEMS, whose every poem begins a page (Fable, Dec 25, 5:31 pm): a Table of Contents among its Sections says so, hers or one that fills itself. A single Poem she has split has none, and its parts run on. (No preset is kept on a Page, so nothing else can say it.) */
 export const isCollection = (sections: readonly (JournalEntry | undefined)[]): boolean => sections.some((e) => !!e && specialOf({ id: e.id, name: e.pageSettings?.name ?? '', template: e.pageSettings?.template ?? null }) === 'toc');
+// A BOOK, WHOSE CHAPTERS EACH BEGIN A PAGE (Nick, Dec 25, 9:47 pm: every chapter is a Section of its own; no switch, and nothing kept). As with poems, what is there says so: a Section named as a chapter; or, in a story, Front Matter, a Prologue, an
+// Epilogue or a Table of Contents, a Story 1 or an Essay 1, or the length of a novella. An essay, an article, a report and a short story run on, as they did.
+const NUMBER = '(?:\\d+|[ivxlc]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[a-z]+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\\b';
+const CHAPTER = new RegExp(`^(?:chapter|ch\\.)\\s+${NUMBER}`, 'i'), PIECE = new RegExp(`^(?:story|essay)\\s+${NUMBER}`, 'i'), PART = new RegExp(`^(?:part|book|volume)\\s+${NUMBER}`, 'i');
+const AROUND = /^(?:front matter|prologue|epilogue)\b/i;
+const NOVELLA = 100_000;   // letters: about 17,500 words
+/** How deep a Section of this book may stand and still begin a page (0, her Sections themselves; 1, the chapters under her Parts), or null where it is no book and its Sections run on. `type`: what her Page is (reorg/docSettings.ts menuTypeOf). */
+export function bookDepth(sections: readonly (JournalEntry | undefined)[], type: string | null): number | null {
+  const own = sections.flatMap((e) => (e && e.pageType !== 'board' ? [{ name: (e.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, e.pageSettings?.level ?? 0)), e }] : []));
+  if (own.length < 2 || type === 'script' || type === 'poem' || own.some((s) => s.e.pageType === 'script')) return null;
+  const chapters = own.filter((s) => CHAPTER.test(s.name));
+  if (chapters.length) return Math.max(...chapters.map((s) => s.level));
+  if (type !== null && type !== 'blank' && type !== 'story') return null;
+  const says = own.some((s) => AROUND.test(s.name) || PIECE.test(s.name) || specialOf({ id: s.e.id, name: s.name, template: s.e.pageSettings?.template ?? null }) === 'toc');
+  if (!says && own.reduce((n, s) => n + (s.e.text ?? '').length, 0) < NOVELLA) return null;
+  return own.some((s, i) => s.level === 0 && PART.test(s.name) && own[i + 1]?.level === 1) ? 1 : 0;
+}
 export interface ContentsRow { id: string; name: string; level: number }
 export function contentsRows(id: string, sections: ReadonlyArray<ContentsRow & { bare?: boolean; map?: unknown }>): ContentsRow[] {
   const at = sections.findIndex((s) => s.id === id);

@@ -35,6 +35,8 @@ export const CANONICAL_CHROME = {
   deckFact: '{n} of {m} begun',
   // PAGE BREAKS (spec draft 3, section 3): the count row under the page, after the word count
   pageOfPages: 'p. {n} of {m}',
+  // in the page number's place while she has a passage chosen (Fable, Dec 25; store/chosenWords.ts)
+  wordsChosen: '{n} words chosen',
   gapsLead: 'Nothing yet:',
   deckStack: 'Stack',
   walkLit: 'Mark lit',

@@ -1,7 +1,7 @@
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
 import { trackedDoc } from '../store/trackedDoc';
-import { buildsContents, buildsItself, citedBy, contentsRows, isCollection, withBuilt } from '../store/builtSources';
+import { bookDepth, buildsContents, buildsItself, citedBy, contentsRows, isCollection, withBuilt } from '../store/builtSources';
 import { indexLines, isIndexSection } from '../store/bookIndex';
 import { indexOf, indexPrint, indexWords } from './indexActs';
 import { wordIndexFor, wordWillNumber } from './indexWord';
@@ -79,7 +79,7 @@ export interface PubViewPart extends PubPart {
   size?: number;
   /** its Page's type is Poem, and, where she has line numbers on, the number beside each line of `src` (store/verse.ts) */
   poem?: true;
-  /** a Section of a collection of poems: it begins a page in Word and the PDF, as in the count */
+  /** a poem of a collection, a chapter of a book: it begins a page in Word and the PDF, as in the count (store/builtSources.ts) */
   ownPage?: true;
   /** and what follows it begins another (with ownPage: her Title Page and her list of sources, each on pages of its own) */
   endsPage?: true;
@@ -181,7 +181,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     : [{ id: e0.id, name: (e0.pageSettings?.name ?? '').trim(), heading: (e0.pageSettings?.name ?? '').trim() || firstLine(e0.text ?? '').trim(), level: 0 }];
   const parts: PubViewPart[] = [];
   const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
-  const collection = isCollection(rows.map((r) => getJournalEntry(r.id)));
+  const sections = rows.map((r) => getJournalEntry(r.id)), collection = isCollection(sections), book = bookDepth(sections, menuTypeOf(entryId));
   const counters: FigureCounters = { figure: 0, table: 0 };   // numbered through the whole piece, as on her screen
   rows.forEach((r, i) => {
     const hers = getJournalEntry(r.id);
@@ -243,7 +243,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       ...(tpl === 'bibliography' ? { hang: true, ownPage: true as const, endsPage: true as const } : {}),
       // a Poem keeps its stanzas whole in Word and the PDF, and carries its line numbers there where she has them on (store/verse.ts)
       ...(prose && menuTypeOf(e.id) === 'poem' ? { poem: true as const, ...(lineNumbersOn(e.id) ? { verse: verseNumbers(files.src.replace(/\s+$/, '').replace(/^\u0003\d+\u0004$/gm, '')) } : {}) } : {}),
-      ...(collection && menuTypeOf(e.id) === 'poem' ? { ownPage: true as const } : {}),
+      ...((collection && menuTypeOf(e.id) === 'poem') || (book !== null && r.level <= book) ? { ownPage: true as const } : {}),
       // no name over a Title Page (Fable, Dec 25, 8:03 pm): the Word file carries it out of sight and gives it back (store/proseDocx.ts)
       ...(isTitlePage(e) && !blockHead ? { titlePage: true as const, bare: true, ownPage: true as const, endsPage: true as const } : {}),
       // MLA has no title page: her heading block (or the Title Page she made of it) stands unnamed at the top of page 1, and her words go on under it

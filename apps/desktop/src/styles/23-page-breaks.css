@@ -22,6 +22,8 @@
 .wz-pagecount-div{ display:inline-block; width:1px; height:12px; margin:0 16px; background:currentColor; opacity:.5; vertical-align:middle; }
 .machina-run .wz-pagecount-div, .machina-run .wz-pagecount{ align-self:center; }
 .wz-pagecount-alone{ display:flex; justify-content:center; }
+/* a screenplay's sheets run to the frame's foot, so its count stands under them, level with a Page's (components/ScriptFoot.tsx) */
+.desk-frame-stage--screenplay > .desk-frame-rhizome-anchor .desk-frame-instrument[data-script-foot]{ bottom:-40px; }
 .wz-pagecount-alone-inline{ display:flex; justify-content:center; margin-top:2px; }
 .flux3-glitchbar .wz-pagecount{ margin-left:10px; }
 /* Distraction Free's one line (components/QuietCount.tsx): her words and her page, still, in the page count's own colour */
