@@ -9,6 +9,7 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/menus-back-nov30.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -75,8 +76,10 @@ await withHarness(async (app) => {
     const pageAfterFront = await app.evalJs(PAGE);
 
     // the Back menu's Plan
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await click(app, '.wz-tutor-grip'); await sleep(700); }
-    await click(app, '#wz-tutor-tab-plan'); await sleep(600);
+    // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: a press on the open menu's own icon shuts it, so the page was read with no menu open):
+    //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await click(app, '.wz-tutor-grip'); await sleep(700); }
+    //> await click(app, '#wz-tutor-tab-plan'); await sleep(600);
+    await menuAt(app, 'right', 'plan'); await sleep(600);
     const pageBack = await app.evalJs(PAGE);
     const dots = '[data-plan-row] [data-row-more]';
     const n = await app.evalJs(`document.querySelectorAll(${q(dots)}).length`);
@@ -90,7 +93,8 @@ await withHarness(async (app) => {
     const gone = await app.evalJs("!document.querySelector('.wz-ctx')");
     ok(`B2 [${name}]: a Plan row has one three-dots button, its list holds its Section and Remove, and a right-click opens the same`, n >= 2 && byButton.length === 2 && /Section/.test(byButton[0]) && /Remove/.test(byButton[1]) && same(byButton, byRightClick) && shown && gone, { n, byButton, byRightClick, gone });
     // the Sources tab: every group open, then a row and a Board's head
-    await click(app, '#wz-tutor-tab-links'); await sleep(600);
+    //> await click(app, '#wz-tutor-tab-links'); await sleep(600);
+    await menuAt(app, 'right', 'links'); await sleep(600);
     await app.evalJs("document.querySelectorAll('[data-sources] [data-source-toggle][aria-expanded=\"false\"]').forEach((b) => b.click()); null"); await sleep(500);
     const sdots = await app.evalJs("document.querySelectorAll('[data-sources] [data-back-asset] [data-row-more], [data-sources] .wz-back-boardhead [data-row-more]').length");
     const srows = await app.evalJs("document.querySelectorAll('[data-sources] [data-back-asset], [data-sources] .wz-back-boardhead').length");

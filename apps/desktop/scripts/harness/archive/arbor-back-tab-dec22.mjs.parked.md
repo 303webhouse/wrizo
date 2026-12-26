@@ -1,3 +1,9 @@
+# Parked whole: arbor-back-tab-dec22.mjs (NOMAD, Dec 26, 2026; the known reds of L121's pair)
+
+RETIRED, NOT DELETED. Every line of it asked whether a word standing on its side fits between the slanted ends of a tall tab of Arbor's Back menu. By Nick's menu drawing, live with L120, there is no such tab in any look: a menu's tabs are square icons on the Page's edge, with an upright word under them where names are on, and its word is the menu's head.
+What holds now is `page-edge-dec25.mjs`: E3 (each icon its menu's word at the head, 22 px), E10 (names on the icons, 13 px, in squares of 72 by 66 and 64 by 54) and E14 (every mark reads at 4.5), at 2560 and 1366 [successor]. The file as it stood, VERBATIM:
+
+```js
 // ARBOR'S BACK TABS HOLD THEIR WORDS (Fable, Dec 22, 7:32 pm: "at 2560 it is 98 px tall for a word of 94, so its slanted ends cut the F and the K. Plan and Notes fit; so does everything at 1366 and 1920.
 // By my eye it wants about 24 more"). Arbor, the Back menu open, on a Page:
 //   F   every Back tab's word stands clear of its slanted ends (at least 10 px each end), at 2560, 1920 and 1366
@@ -51,3 +57,4 @@ try {
 }
 console.log(fails ? `ARBOR-BACK-TAB-DEC22 VERIFY: FAIL - ${fails}/${count}` : `ARBOR-BACK-TAB-DEC22 VERIFY: PASS (${count} checks)`);
 process.exit(fails ? 1 : 0);
+```

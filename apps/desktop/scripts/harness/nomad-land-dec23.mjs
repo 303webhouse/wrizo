@@ -43,6 +43,7 @@ await withHarness(async (app) => {
     const o = { tag: `${w} ${room}`, room }; await boot(w, h, room);
     o.up = await board(room);
     o.menu = await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (!p || p.getAttribute('data-open') !== 'true') return null; const r = p.getBoundingClientRect(), f = document.querySelector('[data-board-window] [data-filter-funnel]')?.getBoundingClientRect(); return { way: document.documentElement.getAttribute('data-nomad-front-at'), l: Math.round(r.left), t: Math.round(r.top), funnel: f ? Math.round(f.bottom) : 0, tabs: [...p.querySelectorAll('.wz-drawer-tab')].map((e) => getComputedStyle(e).borderTopLeftRadius) }; })()");
+    o.strip = await ev("[...document.querySelectorAll('[data-map-tool], .wz-map-tools button')].filter((e) => e.getBoundingClientRect().width > 0).length");
     o.board = await ev(READ);
     await ev("window.wrizoFlushNow(); location.hash = '#/page/nl-page'; null"); await sleep(1500); await ev("document.querySelector('.nomad-here')?.click(); null"); await sleep(800); await ev("document.querySelector('[data-world-door]')?.click(); null"); await soft("!!document.querySelector('.wz-world')"); await turn(room); o.up2 = await shown(); await sleep(1200); o.room = await ev(READ); S.push(o);
     if (w === 1366) { await ev("location.hash = '#/'; null"); await sleep(900); await ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === 'nl-map'), at = '2030-01-01T00:00:00.000Z'; window.wrizoPatchEntry('nl-map', { boxes: e.boxes.map((b) => (b.kind === 'board-meta' ? { ...b, updatedAt: at, land: { ...b.land, view: '3d', at } } : b)) }); window.wrizoFlushNow(); return null; })()"); o.up3 = await board(room); o.raised = await ev(READ); }
@@ -57,7 +58,9 @@ await withHarness(async (app) => {
   ok('L3 night and day, 2D and 3D: four pictures', small.length === 2 && new Set(small.flatMap((s) => [s.board?.sum, s.raised?.sum])).size === 4 && small.every((s) => s.raised?.view === '3d' && s.board?.view !== '3d'), say((s) => [s.board.sum, s.board.view, s.raised?.sum, s.raised?.view], small));
   ok('L4 a place is a point level with its name, and the name is read over any of the sand', all((s) => both(s).every((m) => !m.mark.bar && (s.tag.endsWith('dark') ? m.mark.light : m.mark.star) && Math.abs(m.mark.off) <= 3 && stands(m) >= 4.5)), say((s) => both(s).map((m) => [m.mark, Math.round(stands(m) * 10) / 10])));
   ok('L5 no menu point on the land, and the Board keeps both handles', all((s) => both(s).every((m) => m.doors === 0) && s.board.grips[1] && (s.board.grips[0] || !!s.menu)), say((s) => both(s).map((m) => [m.doors, m.grips])));
-  ok("L6 the menu a Map opens by itself floats at the side, under the filter sign", all((s) => !s.menu || (!!s.menu.way && s.menu.t >= s.menu.funnel && s.menu.l >= 0 && s.menu.tabs.every((r) => parseFloat(r) >= 20 || r === '50%'))) && S.some((s) => s.menu), say((s) => s.menu));
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: MAPS's strip, Dec 25: a Map's tools stand on the Board's own strip, and no menu opens by itself any more):
+  //> ok("L6 the menu a Map opens by itself floats at the side, under the filter sign", all((s) => !s.menu || (!!s.menu.way && s.menu.t >= s.menu.funnel && s.menu.l >= 0 && s.menu.tabs.every((r) => parseFloat(r) >= 20 || r === '50%'))) && S.some((s) => s.menu), say((s) => s.menu));
+  ok('L6 no menu opens by itself on a Map: its tools are on its strip', all((s) => !s.menu && s.strip >= 3), say((s) => [s.menu, s.strip]));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
