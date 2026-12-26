@@ -183,6 +183,8 @@ type AuthState = 'loading' | 'anon' | 'authed';
 // bring it back together with the sprint chrome — one frame settling, not two.
 function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: boolean }) {
   const signingOut = useSigningOut();
+  // the first screen's drawing covers this corner: what she cannot see or press takes no keyboard either (the walk with no mouse; Fable, Dec 25, 3:54)
+  const underDrawing = useLocation().pathname === '/';
   const { isWriting } = useWritingSession();
   // AB1 S4 — "top-bar orphans collapse to one corner glyph + gear." While a
   // DeskFrame is mounted (store/deskFrameActive.ts), these three previously
@@ -267,6 +269,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
       data-flux-corner={deskFrameActive && theme === 'flux' ? 'true' : undefined}
       // the words stand in the corner themselves (no desk frame, so no "..."): Arbor and Machina then leave their top bar below them (arbor2/chrome.ts, machina2/chrome.ts)
       data-corner-inline={deskFrameActive ? undefined : 'true'}
+      {...(underDrawing ? { inert: '' } : {})}
       style={{
         position: 'fixed', top: 0, right: 0, zIndex: 50,
         display: 'flex', alignItems: 'center', gap: '0.75rem',
