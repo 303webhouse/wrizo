@@ -51,6 +51,8 @@
 /* ---- the menus: one pane, as tall as what it holds. A field or a button in one is a paler square, never a line ---- */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel){ background:none !important; border:0; box-shadow:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-drawer-slide{ height:auto; max-height:100%; background:var(--nomad-pane) !important; -webkit-backdrop-filter:blur(26px) saturate(1.15); backdrop-filter:blur(26px) saturate(1.15); }
+/* the Ink tab's brush and colors are pinned at the top of its menu: on a short screen her Color rows scroll under them, and a clear ground let those words print over her swatches */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-ink-face{ background:var(--ink-900); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-drawer-slide > .wz-drawer-body{ flex:0 1 auto; min-height:0; overflow:hidden auto; background:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-drawer-slide--left > .wz-sliver-instruments{ margin-top:0; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-pgedge-word{ font-weight:600; }
