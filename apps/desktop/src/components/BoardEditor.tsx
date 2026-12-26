@@ -1286,7 +1286,10 @@ export function BoardEditor({ id }: { id: string }) {
     };
     // her press is read here: the canvas takes the pointer for a move, so the Card hears no click. A drag is still a move
     let at: { x: number; y: number } | null = null;
-    const down = (e: PointerEvent) => { const t = e.target as Element; at = e.button === 0 && t.closest?.(`[data-box-id="${bornBlank}"]`) && !t.closest('button') ? { x: e.clientX, y: e.clientY } : null; };
+    // a press on the land beside it, and the empty Card goes, as a Card closed still empty does
+    const goes = () => { if (!freshEmptyIdsRef.current.delete(bornBlank)) return; setBoxes((prev) => prev.filter((b) => b.id !== bornBlank || (b.kind === 'text' && !!b.text?.trim()))); setSelectedId((cur) => (cur === bornBlank ? null : cur)); setBornBlank(null); };
+    const down = (e: PointerEvent) => { const t = e.target as Element; at = e.button === 0 && t.closest?.(`[data-box-id="${bornBlank}"]`) && !t.closest('button') ? { x: e.clientX, y: e.clientY } : null;
+      if (e.button === 0 && !!t.closest && !!wrapRef.current?.contains(t) && !t.closest('[data-box-id], button, input, a, [role="menu"], [role="dialog"]')) window.setTimeout(goes, 0); };
     const up = (e: PointerEvent) => { if (at && Math.hypot(e.clientX - at.x, e.clientY - at.y) < 6) window.setTimeout(() => { setBornBlank(null); setPopupBoxId(bornBlank); }, 0); at = null; };
     window.addEventListener('keydown', key, true); window.addEventListener('pointerdown', down, true); window.addEventListener('pointerup', up, true);
     return () => { window.removeEventListener('keydown', key, true); window.removeEventListener('pointerdown', down, true); window.removeEventListener('pointerup', up, true); };

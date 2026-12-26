@@ -10,7 +10,7 @@ if (process.env.HARNESS_PARKED === '1') { console.log('WALK-BOARD PARKED: PASS (
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['W1', 'W1b', 'W2', 'W3b', 'W3', 'W4', 'C0'];
+const NAMES = ['W1', 'W1b', 'W2', 'W2b', 'W3b', 'W3', 'W4', 'C0'];
 let fails = 0, count = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 600)}`}`); };
 
@@ -42,6 +42,12 @@ await withHarness(async (app) => {
   await press('.board-popup-close', 'close the Card'); await sleep(2600);
   const shut = await look(), still = await kept();
   ok('W2 closed still empty, the Card goes, the doors stand again, and nothing is stored', shut.cards === 0 && shut.doors >= 2 && still.length === 0, { shut, still });
+  await newBoard(); await sleep(600);
+  // Fable, Dec 25, 10:16 pm: she presses the land beside it, and the empty Card goes, as before
+  const land = await ev("(() => { const c = document.querySelector('.board-canvas [data-box-id]').getBoundingClientRect(); return { x: c.right + 120, y: c.bottom + 90 }; })()");
+  await app.mouseMove(land.x, land.y); await app.mouseDown(land.x, land.y); await app.mouseUp(land.x, land.y); await sleep(2600);
+  const beside = await look(), nothing = await kept();
+  ok('W2b a press on the land beside it, and the empty Card goes: the doors stand, nothing is stored', beside.cards === 0 && !beside.window && beside.doors >= 2 && nothing.length === 0, { beside, nothing });
   await newBoard(); await sleep(600); await app.key('Enter'); await sleep(900);
   const entered = await look();
   ok('W3b Enter opens it too', entered.window && entered.cursor, entered);
