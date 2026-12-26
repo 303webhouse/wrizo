@@ -176,7 +176,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('numbers', 'pageSetupNumbers', ['inkLetterText', 'findPageSettings'], 'lines', ['page numbers', 'numbering'], { press: SETUP, needs: 'prose' }),
   tool('spacing', 'pageSetupLineSpacing', ['inkLetterText', 'findPageSettings'], 'lines', ['line spacing', 'double space', 'leading'], { press: SETUP, needs: 'prose' }),
   tool('goal', 'findWordGoal', ['stripSettings', 'findSession'], 'check', ['word goal', 'goal', 'timer', 'word count', 'sprint', 'progress', 'stats', 'statistics', 'streak', 'how many words'], { press: [rail('settings'), '[data-session-fold]'], needs: 'page' }),   // (a Board has no Session)
-  tool('rename', 'scriptRename', ['reorgMiddleNames'], 'replace', ['rename', 'rename everywhere', 'change a name'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
+  tool('rename', 'scriptRename', ['reorgMiddleNames'], 'replace', ['rename', 'rename everywhere', 'change a name'], { press: [front('names')], light: '[data-cast-rename]', elsewhere: middle('names'), needs: 'names' }),
   tool('forge', 'castForge', ['reorgMiddleNames'], 'people', ['name forge', 'name ideas', 'make up a name', 'name generator', 'random name', 'dice'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
   tool('silhouettes', 'diceSil', ['reorgMiddleNames'], 'people', ['silhouettes', 'portrait', 'figure of a person'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
   tool('terrain', 'terrainDoor', ['findMap'], 'board', ['terrain', 'randomize', 'land', 'mountains', 'coast'], { light: '[data-map-tool="land"]', needs: 'map' }),

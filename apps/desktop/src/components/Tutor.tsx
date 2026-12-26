@@ -509,7 +509,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       const target = e.target as HTMLElement | null;
       // Esc closes the drawer from inside it too, unless a control already handled it; focus returns to the PAGE's editor (her caret where it was) when it was in the drawer, the tab when the page has no editor [Tutor §18, bug-list #49]
       if (e.key === 'Escape' && !e.defaultPrevented) {
-        const inDrawer = !!target?.closest?.('.wz-tutor-zone');
+        const inDrawer = !!target?.closest?.('.wz-tutor-zone') || document.activeElement === document.body;   // (or nowhere: as in Sliver.tsx)
         if (getLinkDock(entry.id)) setLinkDock(entry.id, null);   // Esc leaves a docked reader with the dock [Tutor §19]
         setOpen(false); setDocked(false);
         if (inDrawer) (document.querySelector<HTMLElement>('.forward-only-editor, .script-el-active') ?? document.querySelector<HTMLElement>(".wz-edge-right [aria-pressed='true']") ?? document.querySelector<HTMLElement>('.wz-tutor-grip'))?.focus({ preventScroll: true });
