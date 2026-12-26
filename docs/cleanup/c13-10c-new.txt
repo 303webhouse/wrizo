@@ -4585,3 +4585,6 @@ findTurnSound=Page-Turn Sound
 exportProjectZip=Each Page On Its Own, Together In One .zip
 exportProjectZip=One File Each, Together In One .zip
 wordsChosen={n} words chosen
+# L122 join (Dec 25): the two words these pieces added
+wordsChosen={n} words chosen
+exportDrawingStays=Your drawing doesn’t go in this file.
