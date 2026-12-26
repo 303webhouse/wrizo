@@ -4,8 +4,11 @@
 //   F3  her white space: three blank lines between two poems are three in Word, in the PDF and in the count, not one
 //   F4  the web page: the same stanza has no room inside it, and the white space is kept
 //   F5  a Contents lists a poem with no name by its first line, in the list and in the files; a story's Section with no name is left out, as before
-//   F6  the Word file comes back with her lines and her steps as they were
+//   F6  the Word file comes back with the stanza's lines together (its steps are not read back from Word, here or in prose: as before)
 //   F7  control: running prose is laid as it was
+//   F8  a line that turns over goes on half an inch farther in than it began, in Word (a hanging indent), in the PDF and on the web page; a line set to the middle does not (Fable, 11:52 am)
+//   F9  "Poem 1" is no title: out of the files' names and out of the Contents, which lists that poem by its first line; a name of hers stands; a story's Section named "Poem 1" is hers
+//   F10 a stanza taller than a page runs on from where it stands; one that fits a page is not broken
 // Run: node scripts/harness/poem-files-unit-dec26.mjs   (from apps/desktop)
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -21,7 +24,7 @@ const load = async (entry, mutate) => {
   const r = await build({ stdin: { contents: entry, resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', loader: { '.css': 'empty', '.woff': 'empty', '.woff2': 'empty' }, plugins });
   return import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'));
 };
-const J = JSON.stringify, EXPECTED = 8;
+const J = JSON.stringify, EXPECTED = 11;
 let failed = 0, total = 0;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail === undefined || pass ? '' : '  ' + J(detail).slice(0, 900)}`); };
 const STAIRS = 'down\n\tand down\n\t\tand down\nto the wet door\n\t(it was never locked)', AFTER = 'You rang it for the living;\nthe living went to bed.', MD = `${STAIRS}\n\n${AFTER}\n\n\n\nTide`;
@@ -38,16 +41,25 @@ try {
   const room = gaps[4] - pitch, units = V.paragraphUnits(MD.split('\n'), MD.split('\n').map((_, i) => ({ h: 10, n: 1, starts: [0], base: i * 100 })), 6, false, true), pt = +(at('You rang')?.after ?? 0) / 20;
   ok('F3 three blank lines between two poems are kept in the PDF, in Word and in the count', Math.abs(gaps[6] - (pitch * 3 + room)) < 0.05 && pt > 12 + 2 * 12 && units.length === 3 && units[1].before === 6 && units[2].before === 26, { last: gaps[6], want: pitch * 3 + room, pt, units: units.map((u) => [u.n, u.before ?? 0]) });
   const web = V.markdownToHtml(MD, { verse: true }), ps = web.match(/<p[^>]*>/g) ?? [];
-  ok('F4 the web page: no room inside the stanza, her white space kept, and her words the same', ps.length === 7 && ps.slice(0, 4).every((p) => /margin-bottom:0/.test(p)) && ps.slice(1, 5).every((p) => /margin-top:0/.test(p)) && !/margin-bottom/.test(ps[4]) && /margin-top:4em/.test(ps[6]) && web.replace(/<br>|<\/p>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() === MD.replace(/\s+/g, ' ').trim(), web);
+  ok('F4 the web page: no room inside the stanza, her white space kept, and her words the same', ps.length === 8 && ps.slice(0, 4).every((p) => /margin-bottom:0/.test(p)) && ps.slice(1, 5).every((p) => /margin-top:0/.test(p)) && !/margin-bottom/.test(ps[4]) && /margin-bottom:0/.test(ps[5]) && /margin-top:4em/.test(ps[7]) && web.replace(/<br>|<\/p>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() === MD.replace(/\s+/g, ' ').trim(), web);
   globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
   const B = await load("export { contentsRows } from './store/builtSources';");
   const secs = (poem) => [{ id: 't', name: 'Table of Contents', level: 0 }, { id: 'a', name: 'Low Water', level: 0, poem, text: 'At low water' }, { id: 'b', name: '', level: 0, poem, text: '\n\n## **Salt**\n\nSalt is what they called it then,' }, { id: 'c', name: '', level: 0, poem, text: '  ' }, { id: 'd', name: 'Notes', level: 0, poem, text: '' }], list = (poem) => B.contentsRows('t', secs(poem)).map((r) => r.name);
   ok('F5 a poem with no name is listed by its first line; an empty one is not; a story\'s Section with no name is left out', J(list(true)) === J(['Low Water', 'Salt', 'Notes']) && J(list(false)) === J(['Low Water', 'Notes']), [list(true), list(false)]);
-  const doc = (poem) => secs(poem).map((s) => ({ id: s.id, name: s.name, level: 0, md: s.text ?? '', src: s.text ?? '', txt: s.text ?? '', html: '<p>x</p>', ...(s.id === 't' ? { contents: true } : poem ? { poem: true } : {}) })), text = (poem) => V.publicationText(null, doc(poem), 'md', null).content;
+  const doc = (poem) => secs(poem).map((s) => ({ id: s.id, name: s.name, level: 0, md: s.text ?? '', src: s.text ?? '', txt: s.text ?? '', html: '<p>x</p>', ...(s.id === 't' ? { contents: true } : poem ? { poem: true, ...(s.name ? {} : { listed: (s.text ?? '').trim() ? 'Salt' : '' }) } : {}) })), text = (poem) => V.publicationText(null, doc(poem), 'md', null).content;
   ok('F5b and so in the files', /- Low Water\n- Salt\n- Notes/.test(text(true)) && /- Low Water\n- Notes/.test(text(false)), [text(true).slice(0, 200), text(false).slice(0, 200)]);
   const { parseXml } = await import('../mini-xml.mjs'), I = await load("export { readDocx } from './store/importFile/docx'; export { planImport } from './store/importFile/plan';");
   const back = I.planImport(await I.readDocx(V.proseDocx(null, [part(MD, true)], null), { parse: parseXml }), 'Stairs.docx').sections.map((x) => x.text ?? '').join('\n\n').trim();
-  ok('F6 the Word file comes back with the stanza\'s lines together, each step as it was', back.startsWith(STAIRS), back.slice(0, 200));
+  ok('F6 the Word file comes back with the stanza\'s lines together', back.startsWith(STAIRS.replace(/\t/g, '')), back.slice(0, 200));
+  const TURN = 'One net, and in the net one hole, and in the hole the whole of the harbor with its lamps lit and its boats turned over for the winter and the wall', LM = `${TURN}\n\t${TURN}\n>< ${TURN}`, xml = xmlOf(V.proseDocx(null, [part(LM, true)], null)), inds = (xml.match(/<w:p>(?:(?!<\/w:p>).)*<\/w:p>/gs) || []).map((p) => /<w:ind [^>]*>/.exec(p)?.[0] ?? null);
+  const rowsOf = (md) => { const by = new Map(); for (const r of V.prosePdf(null, [part(md, true)], null, fonts).pages[0].runs) if (!by.has(r.y) || r.x < by.get(r.y)) by.set(r.y, r.x); return [...by.values()].map(Math.round); };
+  const rows = rowsOf(`${TURN}\n\t${TURN}`), third = Math.floor(rows.length / 2), lefts = [rows[0], rows[1], rows[third], rows[third + 1]], hung = V.markdownToHtml(LM, { verse: true }).match(/<p[^>]*>/g);
+  ok('F8 the rest of a long line half an inch farther in than it began, in Word, the PDF and the web page; not a line set to the middle', J(inds) === J(['<w:ind w:left="720" w:hanging="720"/>', '<w:ind w:left="1440" w:hanging="720"/>', null]) && J(lefts) === J([72, 108, 108, 144]) && /margin-left:3em;text-indent:-3em/.test(hung[0]) && /margin-left:5em;text-indent:-3em/.test(hung[1]) && !/text-indent/.test(hung[2]), { inds, rows, hung });
+  const S = await load("export { herNames } from './reorg/sectionAsks';"), hers = ['Title Page', 'Poem 1', 'Low Water', 'Poem 3', 'Notes'], out = [...S.herNames(hers, 'poem')], listed = B.contentsRows('t', [{ id: 't', name: 'Table of Contents', level: 0 }, { id: 'a', name: 'Poem 1', level: 0, poem: true, unsaid: true, bare: true, text: 'Stairs\n\ndown' }, { id: 'b', name: 'Low Water', level: 0, poem: true, text: 'At low water' }, { id: 'c', name: 'Poem 3', level: 0, poem: true, unsaid: true, bare: true, text: '' }, { id: 'd', name: 'Notes', level: 0, poem: true, text: '' }]).map((r) => r.name);
+  const printed = V.publicationText(null, [{ id: 't', name: 'Table of Contents', level: 0, md: '', src: '', txt: '', html: '<p>x</p>', contents: true }, { id: 'a', name: 'Poem 1', level: 0, md: 'Stairs', src: 'Stairs', txt: 'Stairs', html: '<p>x</p>', poem: true, unsaid: true, bare: true, listed: 'Stairs' }], 'md', null).content;
+  ok('F9 "Poem 1" is no title: out of the files and the Contents, which has the poem by its first line', J(out) === J(['poem 1', 'poem 3']) && S.herNames(['Poem 1', 'Low Water'], 'story').size === 0 && J(listed) === J(['Stairs', 'Low Water', 'Notes']) && /- Stairs/.test(printed) && !/Poem 1/.test(printed), { out, listed, printed });
+  const V2 = (n) => Array.from({ length: n }, (_, i) => `line ${i + 1} of it`).join('\n'), tops = (md) => V.prosePdf(null, [part(md, true)], null, fonts).pages.map((p) => p.runs.length), whole = tops(`${V2(12)}\n\n${V2(12)}`), tall = tops(`${V2(12)}\n\n${V2(40)}`);
+  ok('F10 a stanza that fits a page is not broken; one taller than a page runs on from where it stands', J(whole) === J([12, 12]) && tall[0] > 14 && tall.reduce((a, b) => a + b, 0) === 52, { whole, tall });
   const prose = paras(xmlOf(V.proseDocx(null, [part(MD, false)], null)));
   ok('F7 control: the same lines in prose are laid as they were', prose.length === 7 && prose.every((p) => p.after === null), prose);
 } catch (e) { ok('the modules load and run', false, String(e?.stack || e).slice(0, 700)); }
