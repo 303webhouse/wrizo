@@ -134,7 +134,8 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
       const mine = ++turn;
       const stale = () => dead || mine !== turn;
       const picked = doc.parts.filter((p) => !off.has(p.id));
-      if (!picked.length || picked.some((p) => p.plain)) return;   // a script lays its own pages
+      // a script lays its own pages; a list of sources (plain, hung) is paged with the prose around it, as the count and the files page it
+      if (!picked.length || picked.some((p) => p.plain && !p.hang)) return;
       const got = await countDoc(entryId, picked.map((p) => p.id), stale);
       if (!got || stale()) return;
       const { list, texts, figures: blocks, noted, parts, paged } = got;
