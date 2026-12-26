@@ -151,7 +151,7 @@ import { cardTypeStyle, ensureFaceLoaded } from '../store/fontRoster';
 import { SIZE_DEFAULT } from '../store/fontSize';
 
 import { registerFlush } from '../store/flushRegistry';
-import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_W, NEW_CARD_H, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
+import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_H, newCardW, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
 import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardFacts, CardKindPanel, CardFace, faceKind } from '../reorg/CardFields';
@@ -995,12 +995,13 @@ export function BoardEditor({ id }: { id: string }) {
   const onAddCard = () => {
     if (boardMode === 'time') { addEvent(walkOrder(boxesRef.current).at(-1)?.id ?? null); return; }   // on the line a new Card is what happens next
     // where she is looking, else under her Cards; a Timeline's order is where its events stand, so there it always goes last
-    const free = boardMode === 'open' && !holdsEvents ? freeInView(boxesRef.current, boardStrokes, NEW_CARD_W, NEW_CARD_H) : null;
+    const w = newCardW(boxesRef.current, pageWidthPx);   // as wide as the last one made here (board/geometry.ts)
+    const free = boardMode === 'open' && !holdsEvents ? freeInView(boxesRef.current, boardStrokes, w, NEW_CARD_H) : null;
     const y = free ? free.y : maxBottom(boxesRef.current) + ADD_CARD_GAP;
     const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);
     // W1 - ADDING FOLLOWS THE VIEW SHOWN: Open places a card at a position; Storyboard, Outline and the Walk append it to the order (`seq`, after the last).
     const placement = addPlacement(boardMode, boxesRef.current);
-    const box: Box = { id: generateId(), kind: 'text', x: free ? free.x : clearOfMenu(NEW_CARD_W), y, w: NEW_CARD_W, h: NEW_CARD_H, z: maxZ + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
+    const box: Box = { id: generateId(), kind: 'text', x: free ? free.x : clearOfMenu(w), y, w, h: NEW_CARD_H, z: maxZ + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
     setBoxes(prev => [...prev, box]);
     setSelectedId(box.id);
     if (boardMode === 'walk') setWalkJumpId(box.id);
@@ -1170,7 +1171,8 @@ export function BoardEditor({ id }: { id: string }) {
     const world = WORLD_PRESETS.find((r) => r.id === deck.id);
     if (world) {
       // Rules, Canon, Factions: the kind and ONE empty Card of it, under what stands there, opened where this view can open one; a Board that has both is left as it was (store/worldKinds.ts)
-      const at = { id: generateId(), x: clearOfMenu(NEW_CARD_W), y: maxBottom(boxesRef.current) + ADD_CARD_GAP, w: NEW_CARD_W, h: NEW_CARD_H };
+      const newW = newCardW(boxesRef.current, pageWidthPx);
+      const at = { id: generateId(), x: clearOfMenu(newW), y: maxBottom(boxesRef.current) + ADD_CARD_GAP, w: newW, h: NEW_CARD_H };
       const made = withWorldKind(boxesRef.current, world.which, deskTerm, new Date().toISOString(), at);
       showDealt();
       landingRef.current = null;
@@ -1617,7 +1619,7 @@ export function BoardEditor({ id }: { id: string }) {
     const cv = canvasRef.current;
     if (!cv) return;
     const cr = cv.getBoundingClientRect(), W = cr.width || pageWidthPx;
-    const w = Math.min(NEW_CARD_W, 1), h = NEW_CARD_H;
+    const w = newCardW(boxesRef.current, pageWidthPx), h = NEW_CARD_H;
     const px = Math.min(Math.max((x - cr.left) / W, 0), Math.max(1 - w, 0));
     const py = Math.min(Math.max((y - cr.top) / W, 0), Math.max(BOARD_MAX_Y - BOARD_BREATHING_ROOM - h, 0));
     const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);

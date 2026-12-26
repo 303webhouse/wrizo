@@ -69,7 +69,7 @@ try {
       await ev(`history.replaceState(null, '', '/?reorg=1#/page/${b.page}'); null`); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash')", { label: 'page', timeout: 25000 }); await sleep(2000);
       await ev(`window.wrizoSplit && window.wrizoSplit.open('${b.page}', { entryId: '${b.id}' }); null`); await sleep(2500);
       await ev("document.querySelector('[data-split-asset] [data-view=\"open\"]')?.click(); null"); await sleep(1500);
-      pressed = await press(await ev(EMPTY('[data-split-board-canvas]', 0.5, 0.75)));
+      const sp = await ev(EMPTY('[data-split-board-canvas]', 0.5, 0.75)); pressed = !!sp; if (sp) { await app.doubleClick(sp.x, sp.y); await sleep(1100); }   // beside a Page a Card is made by a double press
       got = await ev(made('data-split-box')); want = await ev(`document.querySelector('[data-split-asset] [data-split-box="${NEW}"]')?.offsetWidth`);
       ok(`${tag} W5 beside a Page the same`, pressed && near(got, want), { got, want, pressed });
       await board(THIN);
