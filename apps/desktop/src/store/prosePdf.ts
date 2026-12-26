@@ -187,7 +187,7 @@ const pageLines = (g: Geo): number => Math.floor((g.top - g.foot) / g.pitch) + 1
 const imageLines = (h: number, g: Geo): number => Math.max(Math.ceil((h + 6) / g.pitch), Math.ceil((h - 9) / g.pitch) + 1);
 const tableLines = (t: Table): Line[] => [...t.above, ...t.head, ...t.rows.flat(), ...t.below];
 const keepOf = (t: Table, g: Geo, byHeight = false): number => {
-  const all = t.above.length + t.head.length + t.rows.reduce((a, r) => a + r.length, 0) + t.below.length + (t.image ? (byHeight ? (t.image.h + 3) / g.pitch : imageLines(t.image.h, g)) : 0);
+  const all = t.above.length + t.head.length + t.rows.reduce((a, r) => a + r.length, 0) + t.below.length + (t.image ? (!byHeight ? imageLines(t.image.h, g) : t.below.length ? (t.image.h + 3) / g.pitch : 1 + (t.image.h - 6) / g.pitch) : 0);   // (by height: the last line's foot, or the picture's own, clears the page)
   return all <= pageLines(g) ? all : t.above.length + t.head.length + (t.rows[0]?.length ?? 0);
 };
 
@@ -430,7 +430,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       const keep = keepOf(t, geo, widows);
       const used = () => !!(page().runs.length || page().images || page().notes.length);   // something stands on this page
       // (where the file is set as Word sets it, a picture stands in its height and the letters' room under it, not in whole lines of hers: the count under her Page ends the page by the same measure)
-      while ((y - (keep - 1) * geo.pitch < floor(geo, count(bringing(tableLines(t).slice(0, keep), geo))) || (widows && !!t.image && y + 9 - t.image.h - 3 < geo.foot)) && used()) turn();
+      while (y - (keep - 1) * geo.pitch < floor(geo, count(bringing(tableLines(t).slice(0, keep), geo))) && used()) turn();
       const rule = (at_: number) => page().rules.push({ x1: s.left, x2: s.left + t.width, y: at_ });
       const flow = (l: Line) => put(l, 1);
       const opens = !(page().runs.length || page().images);   // the figure is the first thing on its page
