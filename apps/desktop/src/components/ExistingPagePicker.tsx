@@ -55,7 +55,12 @@ export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, onN
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     root.current?.querySelector<HTMLElement>('.wz-place-new, .board-dest-row, .btn-quiet')?.focus();   // the first row as they stand, as in a menu
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
+      if (e.key !== 'Tab' || !root.current) return;   // Tab goes round in the window, as in the others: it went on over the Board it covers (the walk with no mouse, Dec 25)
+      const l = [...root.current.querySelectorAll<HTMLElement>('button')], at = l.indexOf(document.activeElement as HTMLElement);
+      e.preventDefault(); l[at < 0 ? 0 : (at + (e.shiftKey ? -1 : 1) + l.length) % l.length]?.focus();
+    };
     window.addEventListener('keydown', esc, true);
     return () => window.removeEventListener('keydown', esc, true);
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
