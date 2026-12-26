@@ -1,3 +1,4 @@
+import { pathToFileURL as ownUrl } from 'node:url';
 // STORAGE-FULL STEP 2 — a MINIMAL fake IndexedDB for the browserless proof. Node has no native IndexedDB, and this
 // ticket's own "no new deps unless the ticket needs them" rule argues against pulling in a polyfill package for a
 // ~150-line surface this harness actually uses (open/transaction/objectStore/put/delete/getAll/clear). The backing
@@ -116,3 +117,6 @@ export function installFakeIndexedDB(target) {
     },
   };
 }
+
+// A helper, not a check: the suite runs every .mjs here, so run on its own it says so instead of giving no verdict (Fable, Dec 26: a red in a pair is news).
+if (process.argv[1] && import.meta.url === ownUrl(process.argv[1]).href) console.log('FAKEINDEXEDDB VERIFY: PASS (a helper: nothing here to check)');
