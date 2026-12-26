@@ -43,8 +43,8 @@ export function LinkDockReader({ dock, onClose }: { dock: LinkDockRef; onClose: 
 function SourceDock({ dock, onClose }: { dock: LinkDockRef; onClose: () => void }) {
   const { t } = useDeskLexicon();
   useSyncExternalStore(subscribe, () => getJournalEntry(dock.entryId)?.updatedAt ?? '');
-  const boxes = getJournalEntry(dock.entryId)?.boxes ?? [];
-  const card = liveBoxes(boxes).find((x) => x.id === dock.boxId);
+  const boxes = liveBoxes(getJournalEntry(dock.entryId)?.boxes);
+  const card = boxes.find((x) => x.id === dock.boxId);
   const ref = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (card && !card.text && !Object.values(card.fields ?? {}).some(Boolean)) ref.current?.querySelector<HTMLInputElement>('input.wz-cf-value')?.focus();
