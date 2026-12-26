@@ -39,7 +39,7 @@ function distinctLines(rects: DOMRect[]): Array<{ top: number; left: number; mid
   return out;
 }
 
-interface Where { row: HTMLElement; at: number; atRowStart: boolean; fnode: Node; foff: number }
+interface Where { row: HTMLElement; at: number; atRowStart: boolean; atRowEnd: boolean; fnode: Node; foff: number }
 
 /** The row the selection's focus is in (a caret at a row's START is often drawn in the separator BETWEEN rows, after its newline, or on the host itself: the row it starts is the one that follows). */
 function whereIs(el: HTMLElement, rows: HTMLElement[], sel: Selection): Where | null {
@@ -47,7 +47,14 @@ function whereIs(el: HTMLElement, rows: HTMLElement[], sel: Selection): Where | 
   if (!fnode || !el.contains(fnode)) return null;
   const fe = fnode.nodeType === 1 ? (fnode as Element) : fnode.parentElement;
   let row = fe ? (fe.closest('.wz-row') as HTMLElement | null) : null;
-  let atRowStart = false;
+  let atRowStart = false, atRowEnd = false;
+  // (a selection that grows upward leaves its end in front of the newline BEHIND a row: that is the row's end; Fable, Dec 26)
+  if (!row && fnode.nodeType === 3 && foff === 0 && holdsRows(el, fnode.parentNode)) {
+    let was: Node | null = fnode.previousSibling;
+    while (was && was.nodeType !== 1) was = was.previousSibling;
+    if (was && (was as Element).classList.contains('wz-chunk')) was = [...(was as Element).querySelectorAll(':scope > .wz-row')].pop() ?? null;
+    if (was && (was as Element).classList.contains('wz-row')) { row = was as HTMLElement; atRowEnd = true; }
+  }
   if (!row) {
     let next: Node | null = null;
     if (holdsRows(el, fnode)) next = fnode.childNodes[foff] ?? null;
@@ -58,7 +65,7 @@ function whereIs(el: HTMLElement, rows: HTMLElement[], sel: Selection): Where | 
   }
   if (!row) return null;
   const at = rows.indexOf(row);
-  return at < 0 ? null : { row, at, atRowStart, fnode, foff };
+  return at < 0 ? null : { row, at, atRowStart, atRowEnd, fnode, foff };
 }
 
 /** Where the caret is drawn: its top, left and height (a caret at a row's start: the row's first line). */
@@ -68,6 +75,11 @@ function caretBox(w: Where): { top: number; left: number; height: number } | nul
     if (!own.length) return null;
     const f = own.reduce((m, q) => (q.top < m.top ? q : m), own[0]);
     return { top: f.top, left: f.left, height: f.height };
+  }
+  if (w.atRowEnd) {
+    if (!own.length) return null;
+    const l = own.reduce((m, q) => (q.top > m.top + 1 || (Math.abs(q.top - m.top) <= 1 && q.right > m.right) ? q : m), own[0]);
+    return { top: l.top, left: l.right, height: l.height };
   }
   // a collapsed range at a soft wrap reports the END of the line above (a quirk of its rectangle, not where the caret is drawn): the line a position is on is the line of the character AFTER it
   if (w.fnode.nodeType === 3 && w.foff < (w.fnode as Text).length) {
@@ -82,6 +94,19 @@ function caretBox(w: Where): { top: number; left: number; height: number } | nul
   here.collapse(true);
   const q = [...here.getClientRects()].find((x) => x.height > 0) ?? here.getBoundingClientRect();
   if (q && q.height > 0) return { top: q.top, left: q.left, height: q.height };
+  // behind a mark that is not drawn (a bullet's, a style's) the caret has no height of its own: it is drawn where the next letter stands, or behind the row's last one (Fable, Dec 26)
+  const letters = document.createTreeWalker(w.row, NodeFilter.SHOW_TEXT), one = document.createRange();
+  let past = false, last: DOMRect | null = null;
+  for (let n = letters.nextNode() as Text | null; n; n = letters.nextNode() as Text | null) {
+    for (let i = n === w.fnode ? w.foff : 0; i < n.data.length; i += 1) {
+      one.setStart(n, i); one.setEnd(n, i + 1);
+      const z = [...one.getClientRects()].find((x) => x.height > 0);
+      if (z && (past || n === w.fnode)) return { top: z.top, left: z.left, height: z.height };
+      if (z) last = z;
+    }
+    if (n === w.fnode) past = true;
+  }
+  if (last) return { top: last.top, left: last.right, height: last.height };
   // an empty row has no text to draw a rectangle from: its own box is where the caret stands
   const rb = w.row.getBoundingClientRect();
   return own.length === 0 && rb.height > 0 ? { top: rb.top, left: rb.left, height: rb.height } : null;
