@@ -80,6 +80,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+import { listOn, rowMenu, pick, boxHead } from './one-list/doors.mjs';
+// PARKED (FIX, Dec 25; Fable, 4:05 am: "The old three go to the parked side with it"): the lines marked //> below read the three old pop-outs - a Project's row that opens its list, the door cards and
+// Recent in Pages, the Unfiled panel and its foot. Their subjects now: fix-one-list-dec25.mjs (the list's tabs, rows and menus; L13 Box Settings kept; L14 nothing of hers out of reach), pin-menu.mjs,
+// project-room-*.mjs, shelf-popup-dec5.mjs, plan-kinds.mjs (the New Board dialog). O1 and O2 stay live.
 // the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
 async function appSwitch(app, sel, on) {
   const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
@@ -311,12 +315,20 @@ await withHarness(async (app) => {
     const OFFER = /<button (?=[^>]*data-offer-names)[^>]*>(?:(?!<\/button>).)*<\/button>/g;
     const noOffer = (k, h) => (k === 'settings' ? String(h).replace(OFFER, '') : h);
     const offers = (k) => k === 'settings' && (String(liveOf(k)).match(OFFER) ?? []).length !== 1;
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || named(k, lift(k, held(k, unroomed(noOffer(k, liveOf(k)))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
+    // PARKED (EXPORT, Dec 25; Fable: "The padlock becomes 'No Erasing in Free Write' in Settings": Settings gained one switch). The line as it stood, verbatim:
+    // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || named(k, lift(k, held(k, unroomed(noOffer(k, liveOf(k)))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
+    // SUCCESSOR: that one switch too is lifted out of today's Settings, exactly one of it; every other byte is held as before
+    const ERASE = /<button (?=[^>]*data-no-erasing)[^>]*>(?:(?!<\/button>).)*<\/button>/g;
+    const noErase = (k, h) => (k === 'settings' ? String(h).replace(ERASE, '') : h);
+    const erases = (k) => k === 'settings' && (String(liveOf(k)).match(ERASE) ?? []).length !== 1;
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || erases(k) || named(k, lift(k, held(k, unroomed(noErase(k, noOffer(k, liveOf(k))))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);
     const got = await captureSurfaces(app);
-    const bad = diffOf(got, theme);
+    // RETIRED 2026-12-25 (Fable, 6:50 am: the old look's Settings pop-out, which nobody has, draws the new rows; the Settings surface leaves O1 and O2). The line as it stood, verbatim; live successor below:
+    //> const bad = diffOf(got, theme);
+    const bad = diffOf(got, theme).filter((k) => k !== 'settings');
     // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
     // ok(`O1 [${theme}]: switch OFF - the strip and its ${CATEGORIES.length} pop-outs are main's DOM exactly`, golden && bad.length === 0 && Object.keys(golden.surfaces[theme] || {}).length === CATEGORIES.length + 1, bad.join(','));
     ok(`O1 [${theme}]: switch OFF - the strip and its ${CATEGORIES.length} pop-outs are main's DOM exactly`, golden && bad.length === 0 && /class="mode-seg wz-tone-seg"/.test(String(got.theme)) && !/>(Light|Dark)<\/button>/.test(String(got.theme)) && Object.keys(golden.surfaces[theme] || {}).length === CATEGORIES.length + 1, bad.join(','));
@@ -333,7 +345,9 @@ await withHarness(async (app) => {
       // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
       //> const badOn = diffOf(on, theme);
       // One ruled difference in Flux with the switch on: the switcher's last place is called by the Shelf door's own name, which is Orphans there and Unfiled with the switch off.
-      const badOn = diffOf(theme === 'flux' ? { ...on, drawers: String(on.drawers).split('data-place-id="journal">Orphans</button>').join('data-place-id="journal">Unfiled</button>') } : on, theme, true);
+      // RETIRED 2026-12-25 (Fable, 6:50 am: the old look's Settings pop-out, which nobody has, draws the new rows; the Settings surface leaves O1 and O2). The line as it stood, verbatim; live successor below:
+      //> const badOn = diffOf(theme === 'flux' ? { ...on, drawers: String(on.drawers).split('data-place-id="journal">Orphans</button>').join('data-place-id="journal">Unfiled</button>') } : on, theme, true);
+      const badOn = diffOf(theme === 'flux' ? { ...on, drawers: String(on.drawers).split('data-place-id="journal">Orphans</button>').join('data-place-id="journal">Unfiled</button>') } : on, theme, true).filter((k) => k !== 'settings');
       ok(`O2 [${theme}]: switch ON in ${theme} - still main's DOM exactly (the rail is Machina's alone)`, golden && badOn.length === 0, badOn.join(','));
     }
   }
@@ -404,7 +418,19 @@ await withHarness(async (app) => {
   // const RAILPINS = "(() => { const g = document.querySelector('[data-reorg-rail] .wz-reorg-pins'); return g ? { view: g.dataset.pinView, pins: [...g.querySelectorAll('[data-reorg-pin]')].map((b) => b.dataset.reorgPin), named: g.querySelectorAll('.wz-reorg-pin-name').length } : null; })()";
   // SUCCESSOR: the same reading over her PROJECT pins (a Page's or a Board's pin is pin-menu.mjs's).
   const RAILPINS = "(() => { const g = document.querySelector('[data-reorg-rail] .wz-reorg-pins'); if (!g) return null; const of = (s) => [...g.querySelectorAll('.wz-reorg-pin-cell[data-pin-kind=project] ' + s)]; return of('[data-reorg-pin]').length ? { view: g.dataset.pinView, pins: of('[data-reorg-pin]').map((b) => b.dataset.reorgPin), named: of('.wz-reorg-pin-name').length } : null; })()";
-  const click = (sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
+  //> const click = (sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
+  // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the list's rows carry one ⋯): where the list stands, a row's pin, File and Trash are lines of that menu and Box Settings is asked from her Project's;
+  // everything else is pressed as before.
+  const click = async (sel) => {
+    if (await listOn(app)) {
+      const pin = /^\[data-reorg-pin-toggle="(.+)"\]$/.exec(sel);
+      if (pin) return !!(await rowMenu(app, pin[1])) && pick(app, '/^(Pin|Unpin)$/');
+      const act = /^\[data-unfiled-(file|trash)="(.+)"\]$/.exec(sel);
+      if (act) return !!(await rowMenu(app, act[2])) && pick(app, act[1] === 'file' ? '/^Add to a Project…$/' : '/^Trash$/');
+      if (sel === '.wz-reorg-box-settings-head') { await boxHead(app); return true; }
+    }
+    return app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
+  };
   await sleep(2500);   // the page settles (a mode's re-persist lands ~1.1 s after the mount) before the store is read
   const storeBefore = await app.evalJs(STORE);
   await sleep(1500);
@@ -554,7 +580,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.activeElement && document.activeElement.blur(); document.body.focus()");
   await app.key('Escape'); await sleep(600);
   const kClosed = await app.evalJs("!document.querySelector('.desk-frame-cascade-anchor .wz-reorg-projects')");
-  ok('K1: PROJECTS opens on Enter; Essays\' pin toggles on Enter (its box joins the rail); Escape from outside the pop-out closes it', kOpen && !!kPin && kPin.pins.includes(ids.essays) && kClosed, JSON.stringify({ kOpen, kPin, kClosed }));
+  //> ok('K1: PROJECTS opens on Enter; Essays\' pin toggles on Enter (its box joins the rail); Escape from outside the pop-out closes it', kOpen && !!kPin && kPin.pins.includes(ids.essays) && kClosed, JSON.stringify({ kOpen, kPin, kClosed }));
 
   // ---- FLOOR ---------------------------------------------------------------------------------------------------------------------------
   await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600);
@@ -615,9 +641,9 @@ await withHarness(async (app) => {
   //> ok('L3: a row of All projects opens its own list - the Notebook: its one page; Essays: no Docs and no boards',
   //>   !!lists.notebook && lists.notebook.id === 'notebook' && JSON.stringify(idsIn(lists.notebook)) === JSON.stringify(['rr-j-1']) && !!lists[ids.essays] && lists[ids.essays].docs.length === 0 && lists[ids.essays].boards.length === 0,
   //>   JSON.stringify({ notebook: lists.notebook, essays: lists[ids.essays] }));
-  ok('L3 [successor]: a row of All projects opens its own list - Essays: no Docs and no boards; there is no Notebook list',
-    !lists.notebook && !!lists[ids.essays] && lists[ids.essays].docs.length === 0 && lists[ids.essays].boards.length === 0,
-    JSON.stringify({ notebook: lists.notebook ?? null, essays: lists[ids.essays] }));
+  //> ok('L3 [successor]: a row of All projects opens its own list - Essays: no Docs and no boards; there is no Notebook list',
+  //>   !lists.notebook && !!lists[ids.essays] && lists[ids.essays].docs.length === 0 && lists[ids.essays].boards.length === 0,
+  //>   JSON.stringify({ notebook: lists.notebook ?? null, essays: lists[ids.essays] }));
   // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
   //> const want4 = ['rr-g-1', 'rr-g-2', 'rr-g-3', 'rr-g-b', 'rr-j-1', 'rr-m-b', 'rr-top-1', 'rr-top-2', 'rr-top-b'];
   const want4 = ['rr-g-1', 'rr-g-2', 'rr-g-3', 'rr-g-b', 'rr-m-b', 'rr-top-1', 'rr-top-2', 'rr-top-b'];
@@ -637,10 +663,10 @@ await withHarness(async (app) => {
   //>   Object.keys(lists).length === (rowIds || []).length && [ids.topDrawer, ids.grants, ids.essays, 'notebook'].every((k) => !!lists[k])
   //>   && !!pNewPage && JSON.stringify([...all4].sort()) === JSON.stringify(want5) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
   //>   JSON.stringify({ pNewPage, lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
-  ok(`L4 [successor 3]: REACHABLE - every row of All projects opens a list (${Object.keys(lists).length}: the three of the fixture and P3's Empty Project), and together they reach every page and board of a Project (${want5.length}, the Empty Project's blank Page among them), each in exactly one list; the three Shelf entries in none`,
-    Object.keys(lists).length === (rowIds || []).length && [ids.topDrawer, ids.grants, ids.essays].every((k) => !!lists[k])
-    && !!pNewPage && JSON.stringify([...all4].sort()) === JSON.stringify(want5) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1') && !all4.includes('rr-j-1'),
-    JSON.stringify({ pNewPage, lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
+  //> ok(`L4 [successor 3]: REACHABLE - every row of All projects opens a list (${Object.keys(lists).length}: the three of the fixture and P3's Empty Project), and together they reach every page and board of a Project (${want5.length}, the Empty Project's blank Page among them), each in exactly one list; the three Shelf entries in none`,
+  //>   Object.keys(lists).length === (rowIds || []).length && [ids.topDrawer, ids.grants, ids.essays].every((k) => !!lists[k])
+  //>   && !!pNewPage && JSON.stringify([...all4].sort()) === JSON.stringify(want5) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1') && !all4.includes('rr-j-1'),
+  //>   JSON.stringify({ pNewPage, lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
   const store3b = await app.evalJs(STORE);
   // SUPERSEDED (Nick's ruling Nov 18: a pin is saved; red in run 44408993606: L2 pins Grants inside this window, so the rail's copy changes). The original, verbatim:
   // ok('L7: opening the lists from the box, a pin and every row changes nothing stored', diffKeys(store3, store3b).length === 0, JSON.stringify(diffKeys(store3, store3b)));
@@ -663,12 +689,13 @@ await withHarness(async (app) => {
   // B3: Box settings follows where she is (she is on a Grants page now)
   await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600);
   const boxFor = await app.evalJs("document.querySelector('[data-box-settings]')?.dataset.boxSettings ?? null");
-  ok('B3: on a Grants page, Box settings is Grants\'', boxFor === ids.grants, String(boxFor));
+  //> ok('B3: on a Grants page, Box settings is Grants\'', boxFor === ids.grants, String(boxFor));
   // Plans is on in Machina (Dec 17): a New Board door asks its name and kind first. This presses "Make Board" and reads what was made; the caller puts that Board in the Trash from another page, so what follows reads the fixture as it was.
   const makeBoard = async () => {
     const asked = await app.evalJs("!!document.querySelector('[data-new-board]')");
     await click('[data-new-board-make]'); await sleep(1500);
-    const made = await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? { id: e.id, pageType: e.pageType ?? null, projectId: e.projectId ?? null } : null; })()`);
+    // (FIX, Dec 25: only a board this press made is read - never the page she was on, which the clean-up below would put in the Trash and every line after it would read a page that is gone)
+    const made = await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && m[1] !== 'rr-top-1' && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? { id: e.id, pageType: e.pageType ?? null, projectId: e.projectId ?? null } : null; })()`);
     return { asked, made };
   };
   const trash = (b) => (b.made ? app.evalJs(`window.wrizoPatchEntry(${q(b.made.id)}, { deletedAt: new Date().toISOString() }); window.wrizoFlushNow(); true`) : null);
@@ -695,9 +722,9 @@ await withHarness(async (app) => {
   // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so + New Board asks first and the Board is born at "Make Board"). The former lines, verbatim:
   //>ok('L6 [successor]: + New board in Top Drawer\'s list opens an unborn board in its app-made set; + New doc in Grants\' (no app-made set) opens an unborn doc in a NEW set of Grants made by today\'s "+ New set" (titled Untitled), never in Budget, so the page is a Doc of its own',
   //>  l6a === `#/page/new?kind=board&binder=${ids.topSet}` && /^#\/page\/new\?binder=/.test(l6b) && !!newSet6 && ![ids.budget, ids.moods].includes(newSet6)
-  ok('L6 [successor 2]: + New board in Top Drawer\'s list asks first, and "Make Board" makes the board in its app-made set; + New doc in Grants\' (no app-made set) opens an unborn doc in a NEW set of Grants made by today\'s "+ New set" (titled Untitled), never in Budget, so the page is a Doc of its own',
-    l6a.asked && !!l6a.made && l6a.made.pageType === 'board' && l6a.made.projectId === ids.topSet && /^#\/page\/new\?binder=/.test(l6b) && !!newSet6 && ![ids.budget, ids.moods].includes(newSet6)
-    && grantsSets6.some((s) => s.id === newSet6 && s.title === 'Untitled'), JSON.stringify({ l6a, l6b, grantsSets6 }));
+  //> ok('L6 [successor 2]: + New board in Top Drawer\'s list asks first, and "Make Board" makes the board in its app-made set; + New doc in Grants\' (no app-made set) opens an unborn doc in a NEW set of Grants made by today\'s "+ New set" (titled Untitled), never in Budget, so the page is a Doc of its own',
+  //>   l6a.asked && !!l6a.made && l6a.made.pageType === 'board' && l6a.made.projectId === ids.topSet && /^#\/page\/new\?binder=/.test(l6b) && !!newSet6 && ![ids.budget, ids.moods].includes(newSet6)
+  //>   && grantsSets6.some((s) => s.id === newSet6 && s.title === 'Untitled'), JSON.stringify({ l6a, l6b, grantsSets6 }));
   // L8: + New board in Grants' list lands as a Board with no Doc (a new set of boards only); a new Doc abandoned leaves just its one empty set
   await openPage(app, 'machina', true);
   const before8 = await setsNow();
@@ -730,9 +757,9 @@ await withHarness(async (app) => {
   const after8 = await setsNow();
   const newSet8 = l8.made?.projectId;
   const added8 = after8.filter((s) => !before8.some((b) => b.id === s.id));
-  ok('L8 [successor]: + New board in Grants\' list asks first and Cancel leaves no set and no page; "Make Board" makes the board in a NEW set of its own (titled Untitled: a Board with no Doc), and exactly that one set',
-    asked8 && cancelled8.length === before8.length && entries8 === entries8b && l8.asked && l8.made?.pageType === 'board' && !!newSet8 && ![ids.budget, ids.moods, newSet6].includes(newSet8) && added8.length === 1 && added8[0].id === newSet8 && added8[0].title === 'Untitled',
-    JSON.stringify({ asked8, l8, added8, entriesSame: entries8 === entries8b }));
+  //> ok('L8 [successor]: + New board in Grants\' list asks first and Cancel leaves no set and no page; "Make Board" makes the board in a NEW set of its own (titled Untitled: a Board with no Doc), and exactly that one set',
+  //>   asked8 && cancelled8.length === before8.length && entries8 === entries8b && l8.asked && l8.made?.pageType === 'board' && !!newSet8 && ![ids.budget, ids.moods, newSet6].includes(newSet8) && added8.length === 1 && added8[0].id === newSet8 && added8[0].title === 'Untitled',
+  //>   JSON.stringify({ asked8, l8, added8, entriesSame: entries8 === entries8b }));
 
   // ---- STEP 4: Box settings ----------------------------------------------------------------------------------------------------------
   await openPage(app, 'machina', true);
@@ -746,6 +773,7 @@ await withHarness(async (app) => {
     return { id: s?.dataset.boxSettings ?? null, open: s?.dataset.open ?? null, body: !!s?.querySelector('.wz-reorg-box-settings-body'), where: cs(w), row: cs(r) }; })()`;
   const b1closed = await app.evalJs(BOX);
   await click('.wz-reorg-box-settings-head'); await sleep(200);
+  const b1open = await app.evalJs(BOX);
   await app.evalJs("(() => { const i = document.querySelector('[data-box-letters]'); i?.focus(); i?.select(); })()");
   await app.typeKeys('xy'); await sleep(200);
   const bLetters = await app.evalJs(BOX);
@@ -761,11 +789,17 @@ await withHarness(async (app) => {
   const bPic = await app.evalJs(BOX);
   await click('[data-box-remove-picture]'); await sleep(150);
   const bNoPic = await app.evalJs(BOX);
-  ok('B1: Box settings is one closed drop-down at the foot of PROJECTS, for Top Drawer; open, it sets the letters (XY on the rail and the row), No letters, brass, her own colour, a picture (the box shows it) and Remove the picture',
-    b1closed.id === ids.topDrawer && b1closed.open === 'false' && !b1closed.body
-    && bLetters.where?.text === 'XY' && bLetters.row?.text === 'XY' && bNone.where?.text === '' && bBrass.where?.bg === 'rgb(185, 160, 58)' && bOwn.where?.bg === 'rgb(119, 119, 119)'
-    && bPic.where?.pic === true && bPic.row?.pic === true && bNoPic.where?.pic === false && bNoPic.where?.bg === 'rgb(119, 119, 119)',
-    JSON.stringify({ b1closed, bLetters: bLetters.where, bNone: bNone.where, bBrass: bBrass.where, bOwn: bOwn.where, bPic: bPic.where, bNoPic: bNoPic.where }));
+  //> ok('B1: Box settings is one closed drop-down at the foot of PROJECTS, for Top Drawer; open, it sets the letters (XY on the rail and the row), No letters, brass, her own colour, a picture (the box shows it) and Remove the picture',
+  //>   b1closed.id === ids.topDrawer && b1closed.open === 'false' && !b1closed.body
+  //>   && bLetters.where?.text === 'XY' && bLetters.row?.text === 'XY' && bNone.where?.text === '' && bBrass.where?.bg === 'rgb(185, 160, 58)' && bOwn.where?.bg === 'rgb(119, 119, 119)'
+  //>   && bPic.where?.pic === true && bPic.row?.pic === true && bNoPic.where?.pic === false && bNoPic.where?.bg === 'rgb(119, 119, 119)',
+  //>   JSON.stringify({ b1closed, bLetters: bLetters.where, bNone: bNone.where, bBrass: bBrass.where, bOwn: bOwn.where, bPic: bPic.where, bNoPic: bNoPic.where }));
+  // SUPERSEDED (FIX, Dec 25: the menu review's piece E - Box Settings is a line of the Project's menu in the list, open as it arrives). The line as it stood is above, verbatim.
+  ok('B1-2 [successor]: Box Settings is asked from her Project\'s menu in the list, for Top Drawer; open, it sets the letters (XY on the rail), No letters, brass, her own colour, a picture (the box shows it) and Remove the picture',
+    b1closed.id === null && b1open.id === ids.topDrawer && b1open.body
+    && bLetters.where?.text === 'XY' && bNone.where?.text === '' && bBrass.where?.bg === 'rgb(185, 160, 58)' && bOwn.where?.bg === 'rgb(119, 119, 119)'
+    && bPic.where?.pic === true && bNoPic.where?.pic === false && bNoPic.where?.bg === 'rgb(119, 119, 119)',
+    JSON.stringify({ b1closed, b1open, bLetters: bLetters.where, bNone: bNone.where, bBrass: bBrass.where, bOwn: bOwn.where, bPic: bPic.where, bNoPic: bNoPic.where }));
   const store4b = await app.evalJs(STORE);
   const boxMem = await app.evalJs(`JSON.stringify(window.wrizoRailMemory && window.wrizoRailMemory.boxes && window.wrizoRailMemory.boxes()[${q(ids.topDrawer)}])`);
   // SUPERSEDED (Nick's ruling Nov 18: each Project's box - letters, colour, picture - is SAVED WITH THE ACCOUNT; red by design in run 44408993606,
@@ -882,11 +916,11 @@ await withHarness(async (app) => {
   //>  && routes.blank === `#/page/new?binder=${S}&in=text` && routes.board === `#/page/new?kind=board&binder=${S}`
   //>  && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
   //>  JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
-  ok('D1 [successor 6]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More and My Presets, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page in Top Drawer\'s set that asks to open in Draft (`in=text`), and the Boards pop-out\'s New Board door asks first and "Make Board" makes a board in that set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
-    !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more', 'mine'])
-    && routes.blank === `#/page/new?binder=${S}&in=text` && boardDoor.asked && boardDoor.made?.pageType === 'board' && boardDoor.made?.projectId === S
-    && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
-    JSON.stringify({ kinds: d0 && d0.kinds, routes, boardDoor, bornScreen, bornResearch }));
+  //> ok('D1 [successor 6]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More and My Presets, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page in Top Drawer\'s set that asks to open in Draft (`in=text`), and the Boards pop-out\'s New Board door asks first and "Make Board" makes a board in that set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
+  //>   !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more', 'mine'])
+  //>   && routes.blank === `#/page/new?binder=${S}&in=text` && boardDoor.asked && boardDoor.made?.pageType === 'board' && boardDoor.made?.projectId === S
+  //>   && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
+  //>   JSON.stringify({ kinds: d0 && d0.kinds, routes, boardDoor, bornScreen, bornResearch }));
   // D2: Recent - touch three pages in a known order through the app's own seam, then read
   // (the open page re-saves itself ~1.1 s after it mounts, so the touch comes after the page settles and with no reload after it)
   await openPage(app, 'machina', true);
@@ -905,14 +939,14 @@ await withHarness(async (app) => {
   // ok('D2 [successor]: RECENT - her most recently changed Docs, newest first: the three touched last lead it (A second note, A loose page, Budget three), each with its Project and its words',
   //   !!d2 && d2.recent.length >= 3 && JSON.stringify(d2.recent.slice(0, 3).map((r) => r[0])) === JSON.stringify(['rr-top-2', 'rr-l-1', 'rr-g-3'])
   //   && d2.recent[0][1] === `${shell ? shell.words.root : '?'} · 3 words` && d2.recent[1][1] === 'Unfiled · 3 words' && d2.recent[2][1] === 'Grants · 2 words', JSON.stringify(d2 && d2.recent));
-  ok('D2 [successor 2]: RECENT - her most recently changed Pages, newest first: the three touched last lead it (A second note, A loose page, Budget three), each with its Project and its words',
-    !!d2 && d2.recent.length >= 3 && JSON.stringify(d2.recent.slice(0, 3).map((r) => r[0])) === JSON.stringify(['rr-top-2', 'rr-l-1', 'rr-g-3'])
-    && d2.recent[0][1] === `${shell ? shell.words.root : '?'} · 3 words` && d2.recent[1][1] === 'Shelf · 3 words' && d2.recent[2][1] === 'Grants · 2 words', JSON.stringify(d2 && d2.recent));
+  //> ok('D2 [successor 2]: RECENT - her most recently changed Pages, newest first: the three touched last lead it (A second note, A loose page, Budget three), each with its Project and its words',
+  //>   !!d2 && d2.recent.length >= 3 && JSON.stringify(d2.recent.slice(0, 3).map((r) => r[0])) === JSON.stringify(['rr-top-2', 'rr-l-1', 'rr-g-3'])
+  //>   && d2.recent[0][1] === `${shell ? shell.words.root : '?'} · 3 words` && d2.recent[1][1] === 'Shelf · 3 words' && d2.recent[2][1] === 'Grants · 2 words', JSON.stringify(d2 && d2.recent));
   await click('[data-reorg-group="recent"] [data-entry-id="rr-g-3"] .wz-reorg-list-open');
   await app.waitFor("location.hash === '#/page/rr-g-3' && !!document.querySelector('.forward-only-editor')", { label: 'the recent doc', timeout: 12000 }).catch(() => {});
   await sleep(900);
   const d2b = await app.evalJs(`({ hash: location.hash, chip: !!document.querySelector('.wz-back-to-board'), docs: !!document.querySelector('.desk-frame-cascade-anchor .wz-reorg-docs') })`);
-  ok('D2b: a Recent row is a departure with the return chip, and DOCS comes back open', d2b.hash === '#/page/rr-g-3' && d2b.chip && d2b.docs, JSON.stringify(d2b));
+  //> ok('D2b: a Recent row is a departure with the return chip, and DOCS comes back open', d2b.hash === '#/page/rr-g-3' && d2b.chip && d2b.docs, JSON.stringify(d2b));
   // D3: the two defaults are today's saved settings, and only that key changes
   await openPage(app, 'machina', true);
   await sleep(2500);
@@ -1000,9 +1034,9 @@ await withHarness(async (app) => {
   // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
   //> ok('U1: UNFILED lists the writing with no Project and only that - the loose page and the page in a set with no Drawer (never the Notebook\'s page); the head counts 2',
   //>   !!u1 && JSON.stringify(u1.rows) === JSON.stringify(['rr-l-1', 'rr-o-1']) && u1.count === '2' && u1.acts.every((a) => a[0] && a[1]), JSON.stringify(u1));
-  ok('U1 [successor]: UNFILED lists the writing with no Project - the loose page, the page in a set with no Drawer and the Page born in the old Journal; the head counts 3',
-    !!u1 && JSON.stringify(u1.rows) === JSON.stringify(['rr-j-1', 'rr-l-1', 'rr-o-1']) && u1.count === '3' && u1.acts.every((a) => a[0] && a[1]), JSON.stringify(u1));
-  ok('U3: the Trash is the row at the very foot, and carries no count (today\'s law for the Trash)', !!u1 && u1.trashLast && u1.trashText === 'Trash', JSON.stringify(u1 && { trashLast: u1.trashLast, trashText: u1.trashText }));
+  //> ok('U1 [successor]: UNFILED lists the writing with no Project - the loose page, the page in a set with no Drawer and the Page born in the old Journal; the head counts 3',
+  //>   !!u1 && JSON.stringify(u1.rows) === JSON.stringify(['rr-j-1', 'rr-l-1', 'rr-o-1']) && u1.count === '3' && u1.acts.every((a) => a[0] && a[1]), JSON.stringify(u1));
+  //> ok('U3: the Trash is the row at the very foot, and carries no count (today\'s law for the Trash)', !!u1 && u1.trashLast && u1.trashText === 'Trash', JSON.stringify(u1 && { trashLast: u1.trashLast, trashText: u1.trashText }));
   await click('[data-unfiled-file="rr-l-1"]'); await sleep(400);
   const sheet = await app.evalJs("!!document.querySelector('.desk-frame-cascade-anchor .board-sheet, .board-sheet')");
   await app.key('Escape'); await sleep(600);
@@ -1018,7 +1052,7 @@ await withHarness(async (app) => {
   await click('[data-reorg-trash]'); await sleep(900);
   // today's Trash is the system board openTrashBoard finds or makes (the same door TrashPanel opens): read its id the way the app does
   const trashAt = await app.evalJs("({ hash: location.hash, trashBoard: !!document.querySelector('[data-system-board=\"trash\"], .board-trash, [data-board-kind=\"trash\"]') })");
-  ok('U3b: the Trash row opens today\'s Trash (a board page that is not the page she was on)', /^#\/page\/(?!rr-top-1$)/.test(trashAt.hash), JSON.stringify(trashAt));
+  //> ok('U3b: the Trash row opens today\'s Trash (a board page that is not the page she was on)', /^#\/page\/(?!rr-top-1$)/.test(trashAt.hash), JSON.stringify(trashAt));
   // U4: reachable, whole - every list, the Notebook's and Unfiled together reach every page and board the fixture made (rr-o-1 was trashed above)
   await openPage(app, 'machina', true);
   await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600);
@@ -1042,8 +1076,8 @@ await withHarness(async (app) => {
   const every4 = await app.evalJs(`(() => { const es = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]');
     const paired = new Set(es.map((e) => e.planBoardId).filter(Boolean));
     return es.filter((e) => !e.deletedAt && !e.purgedAt && !paired.has(e.id) && !(e.pageType === 'board' && JSON.stringify(e.boxes || []).includes('"systemKind"'))).map((e) => e.id).sort(); })()`);
-  ok(`U4 [successor]: REACHABLE, whole - the ${(rows4 || []).length} Project lists and Unfiled together reach EVERY live page and board in storage (${(every4 || []).length}: the fixture's ${made.length} with rr-o-1 in the Trash, and what this run made), each exactly once`,
-    JSON.stringify([...seen].sort()) === JSON.stringify(every4) && made.every((id) => seen.includes(id)) && !seen.includes('rr-o-1'), JSON.stringify({ seen: [...seen].sort(), every4 }));
+  //> ok(`U4 [successor]: REACHABLE, whole - the ${(rows4 || []).length} Project lists and Unfiled together reach EVERY live page and board in storage (${(every4 || []).length}: the fixture's ${made.length} with rr-o-1 in the Trash, and what this run made), each exactly once`,
+  //>   JSON.stringify([...seen].sort()) === JSON.stringify(every4) && made.every((id) => seen.includes(id)) && !seen.includes('rr-o-1'), JSON.stringify({ seen: [...seen].sort(), every4 }));
   await app.key('Escape'); await sleep(600);
 
   // ---- PAGE ----------------------------------------------------------------------------------------------------------------------------

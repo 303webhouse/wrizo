@@ -10,12 +10,19 @@
 [data-theme='flux'] .wz-ink-tab{ --wz-ink-open:color-mix(in srgb, var(--accent-rest) 55%, var(--text-mid)); }
 
 /* the face stays: when a long row makes the drawer scroll, the face holds its place at the drawer's top */
-.wz-ink-face{ position:sticky; top:0; z-index:2; display:flex; flex-direction:column; gap:8px; background:var(--desk-ground); margin:-8px -6px 0; padding:8px 6px 10px; border-bottom:1px solid var(--ink-border); }
+.wz-ink-face{ position:sticky; top:0; z-index:2; display:flex; flex-direction:column; gap:8px; background:var(--desk-ground); margin:-8px -6px 0; padding:8px 6px 10px; }   /* no line under it: a menu has one line, above its foot (Dec 25) */
 .wz-ink-face-line{ display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
 .wz-ink-face-line--brush{ position:relative; flex-wrap:nowrap; }
 .wz-ink-face-line--brush .mode-tbtn{ font-size:11px; letter-spacing:0; }
 .wz-ink-brush{ display:inline-flex; align-items:center; gap:4px; min-width:0; padding:0 2px; }
-.wz-ink-arrow{ font-size:10px; line-height:1; }
+.wz-ink-arrow{ display:inline-block; font-size:13px; line-height:1; }
+.wz-ink-arrow::before{ content:'\203A'; }
+.wz-ink-arrow[data-open]{ transform:rotate(90deg); }
+/* Undo and Redo, with what she draws with (piece N) */
+.wz-ink-turns{ display:inline-flex; align-items:center; gap:4px; flex:0 0 auto; }
+.wz-ink-turns .mode-tbtn{ min-width:26px; padding:0 3px; }
+.wz-ink-turns svg{ display:block; }
+.wz-ink-turn:disabled{ opacity:var(--off-mark); cursor:default; }
 .wz-ink-size{ display:inline-flex; align-items:center; gap:1px; flex:0 0 auto; }
 .wz-ink-size .mode-tbtn{ min-width:22px; height:24px; padding:0; border-color:var(--ink-border); }
 .wz-ink-size .mode-tbtn:disabled{ opacity:var(--off-word); cursor:default; }
@@ -27,9 +34,10 @@
 .wz-ink-recent-item[aria-checked='true']{ border-color:var(--choice); }
 
 /* the one door, and the rows under it: one icon and one word each, the arrow pointing the way things open */
-.wz-ink-studio, .wz-ink-row{ display:flex; align-items:center; gap:9px; width:100%; min-height:30px; padding:4px 6px; background:none; border:1px solid transparent; color:inherit; font:inherit; font-size:12px; text-align:left; cursor:pointer; }
+.wz-ink-studio, .wz-ink-row{ display:flex; align-items:center; gap:9px; width:100%; min-height:36px; padding:4px 6px; background:none; border:1px solid transparent; color:inherit; font:inherit; font-size:12px; text-align:left; cursor:pointer; }
+.wz-ink-daily{ display:flex; flex-direction:column; gap:2px; margin-top:24px; }
 .wz-ink-studio{ margin-top:8px; justify-content:space-between; letter-spacing:.04em; }
-.wz-ink-studio[aria-expanded='true'], .wz-ink-row[aria-expanded='true']{ color:var(--wz-ink-open); border-color:var(--wz-ink-open); }
+.wz-ink-studio[aria-expanded='true'], .wz-ink-row[aria-expanded='true']{ color:var(--wz-ink-open); }   /* no box round an open row (Dec 25): the turned mark and the quiet colour say it */
 .wz-ink-studio-body{ display:flex; flex-direction:column; gap:2px; margin-top:4px; }
 .wz-ink-group{ font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--accent-rest); padding:6px 6px 2px; }
 .wz-ink-row svg{ flex:0 0 auto; display:block; }
@@ -43,8 +51,7 @@
 .wz-ink-colour-dot{ width:16px; height:16px; border:1px solid var(--ink-border-strong); flex:0 0 auto; }
 [data-theme='plateau'] .wz-ink-swatch, [data-theme='plateau'] .wz-ink-colour-dot{ border-radius:50%; }   /* Arbor's round ink-pot dots */
 
-/* Flux sets its rows in capitals, and an open row carries the brass bar on its edge (ink-tab-plan §6) */
-[data-theme='flux'] :is(.wz-ink-studio, .wz-ink-row){ text-transform:uppercase; letter-spacing:.08em; }
+/* Flux: rows in Title Case, as the other menus (Fable, Dec 25); an open row keeps the brass bar on its edge */
 [data-theme='flux'] .wz-ink-row[aria-expanded='true']{ box-shadow:inset 3px 0 0 var(--orange); }
 
 .wz-ink-tab :is(button):focus-visible{ outline:2px solid var(--choice); outline-offset:1px; }
@@ -65,15 +72,17 @@
 .mode-scroll > .wz-ink-sheet[data-ink-foot]{ min-height:max(calc(100% + 30vh), var(--wz-ink-foot)) !important; }
 
 /* VISUAL 1a.3 - the Page's quiet door, and a Board's drawing layer */
-.wz-ink-door{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; padding:6px; background:none; border:0; border-top:1px solid var(--ink-border); color:var(--text-mid); font:inherit; font-size:12px; text-align:left; cursor:pointer; }
+.wz-ink-door{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; padding:6px; background:none; border:0; color:var(--text-mid); font:inherit; font-size:12px; text-align:left; cursor:pointer; }
 .wz-ink-door:hover{ color:inherit; text-decoration:underline; text-underline-offset:3px; }
-[data-theme='flux'] .wz-ink-door{ text-transform:uppercase; letter-spacing:.08em; }
 .wz-board-ink-sheet{ position:absolute; top:0; left:0; width:100%; height:100%; z-index:99999; pointer-events:none; }
 .wz-board-ink-sheet[data-ink='true']{ pointer-events:auto; touch-action:none; cursor:crosshair; }
 /* a Board is often wider than its window and scrolls: the Undo arrow keeps to the corner she can see. `position` is set on the element, hence the !important (its own top and right become the sticky offsets) */
 .wz-board-ink-sheet > :is(.ink-undo, .ink-redo){ position:sticky !important; display:block; width:max-content; margin:4px 4px 0 auto; }
 .wz-board-ink-sheet > .ink-undo{ top:4px; right:4px; }
 .wz-board-ink-sheet > .ink-redo{ top:calc(4px + var(--ink-step, 26px)); right:4px; }
+/* WHERE A BOARD'S SQUARES STAND ON ITS EDGES (piece H), its corner Undo and Redo stand beside the two right ones, never under them (visual-1a3 U2, visual-1a-touch R4) */
+.desk-frame-stage[data-board-edges] .wz-board-ink-sheet > :is(.ink-undo, .ink-redo){ right:52px; margin-right:52px; }
+.desk-frame-stage[data-board-edges]:has(.wz-edge-right.named) .wz-board-ink-sheet > :is(.ink-undo, .ink-redo){ right:78px; margin-right:78px; }
 /* the Page's Undo arrow stands in the right margin, off her words (Fable, Nov 25: the no-overlap rule). `right` is set on the element, hence the !important */
 .wz-ink-sheet > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 6px); top:4px; }
 .wz-ink-sheet > .ink-redo{ top:calc(4px + var(--ink-step, 26px)); }
@@ -115,11 +124,10 @@
 /* VISUAL 2.7 - Export at the tab's foot: one door like Studio's, then the three papers and the two kinds of file */
 .wz-ink-foot{ margin-top:8px; padding-top:6px; border-top:1px solid var(--ink-border); }
 .wz-ink-export{ display:flex; align-items:center; justify-content:space-between; gap:9px; width:100%; min-height:30px; padding:4px 6px; background:none; border:1px solid transparent; color:inherit; font:inherit; font-size:12px; letter-spacing:.04em; text-align:left; cursor:pointer; }
-.wz-ink-export[aria-expanded='true']{ color:var(--wz-ink-open); border-color:var(--wz-ink-open); }
+.wz-ink-export[aria-expanded='true']{ color:var(--wz-ink-open); }
 .wz-ink-export-body{ display:flex; flex-direction:column; gap:8px; padding:8px 6px 2px; }
 .wz-ink-papers, .wz-ink-export-kinds{ display:flex; flex-wrap:wrap; gap:4px; }
 .wz-ink-paper-choice[aria-checked='true']{ border-color:var(--choice); }
-[data-theme='flux'] .wz-ink-export{ text-transform:uppercase; letter-spacing:.08em; }
 
 /* VISUAL 1a - TOUCH SCREENS ONLY (Fable, Nov 26: the kit's §9, "every tool at least 44 px on a touch screen"). With a mouse nothing here applies. Bigger tools need more lines, so the face's two lines wrap instead of squeezing. */
 @media (pointer: coarse){
@@ -198,6 +206,7 @@
 .wz-ink-recent-item{ justify-content:center; }
 /* the name under (or over) the picture a pointer or the keyboard rests on (components/ink/InkTip.tsx), in the rail pop-up's own look; over it, the rail pop-up's own [data-above] rule (28-menus-clean.css, later in index.css) */
 :root[data-theme] .wz-rail-tip.wz-ink-pop{ transform:translateX(-50%); }
+:root[data-theme] .wz-rail-tip.wz-ink-pop[data-beside]{ transform:translateY(-50%); }
 
 /* I2a - the Colour row's built-in rows and her own swatches (Nick's Flux review, Dec 21). The chips are the Studio's own .mode-swatch (22 px), wrapped; no size, type or width is added. Arbor's inks are round pots, so its chips are round. */
 .wz-ink-chips{ display:flex; flex-wrap:wrap; gap:6px; padding:2px; }
@@ -220,3 +229,20 @@
 .wz-ink-tip-group{ display:flex; flex-wrap:wrap; gap:4px; padding-left:6px; border-left:1px solid var(--ink-border); }
 .wz-ink-tip-group .wz-ink-tip{ display:flex; align-items:center; justify-content:center; min-width:48px; min-height:28px; padding:2px; }
 .wz-ink-sample{ display:block; }
+
+/* WHAT SHE DRAWS WITH, FIRST AND LARGE ENOUGH TO HIT (piece N, Dec 25): her brush and size and Undo; then her colors and the eraser. 36 px presses; the line wraps where a menu is narrow (a Sheet's). */
+:is(.wz-ink-face-line--brush){ flex-wrap:wrap; column-gap:6px; row-gap:6px; }
+.wz-ink-face .wz-ink-face-line .mode-tbtn{ min-width:36px; height:36px; }
+.wz-ink-face .wz-ink-face-line .wz-ink-size .mode-tbtn{ min-width:30px; }
+.wz-ink-face .wz-ink-face-line svg{ width:20px; height:20px; }
+/* one line in any menu: 26 px colors and 36 px presses where there is room, a little smaller each where a drawer is 200 wide; nothing wraps or is cut off */
+.wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks{ flex-wrap:nowrap; }
+.wz-ink-face .wz-ink-face-line--ink :is(.wz-ink-swatch, .wz-ink-last){ flex:0 1 26px; width:auto; min-width:18px; height:auto; aspect-ratio:1; }
+.wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks :is(.wz-ink-eraser, .wz-ink-select){ flex:0 1 36px; min-width:22px; }
+.wz-ink-face .wz-ink-turns .mode-tbtn{ min-width:28px; }
+/* ON A TOUCH SCREEN THEY ARE 44 (the kit's §9; visual-1a-touch S1 to S7): the smaller presses above are the mouse's, and the colors' line may wrap */
+@media (pointer: coarse){
+  .wz-ink-face .wz-ink-face-line .mode-tbtn, .wz-ink-face .wz-ink-face-line .wz-ink-size .mode-tbtn, .wz-ink-face .wz-ink-turns .mode-tbtn{ min-width:44px; height:44px; }
+  .wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks{ flex-wrap:wrap; }
+  .wz-ink-face .wz-ink-face-line--ink :is(.wz-ink-swatch, .wz-ink-last), .wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks :is(.wz-ink-eraser, .wz-ink-select){ flex:0 0 44px; min-width:44px; height:44px; aspect-ratio:auto; }
+}

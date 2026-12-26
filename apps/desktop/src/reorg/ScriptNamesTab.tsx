@@ -1,12 +1,21 @@
 // THE SCREENPLAY'S NAMES (TUTOR-B; Fable, Dec 22, 7:26 pm, script-menus-brief-dec22.md section 2; the Wrizors' pictures menus-r2-03 to 05): her characters and places, the whole script's, with their counts.
 // COUNTED when the tab opens and again two seconds after she stops: never on a key (a key only puts the count off), and never while the menu is shut. A press on a name goes to its next place from her caret.
-// A row's marks show under the pointer or the focus: the next place, her Card where a Board of this Project has one by that name (store/cardNames.ts, PRESETS-B's one rule), and Rename Everywhere (SCRIPT, Dec 23;
+// Drawn as faces by MOBILE-B (Dec 25, the build brief's piece C: ./names/CastView.tsx): who speaks in this Section stands at the top with how many times; a press on one of them who has a Card opens their page
+// beside hers, and one with no Card goes to their next line. A row's marks show under the pointer or the focus: the next place, her Card where a Board of this Project has one by that name (store/cardNames.ts, PRESETS-B's one rule), and Rename Everywhere (SCRIPT, Dec 23;
 // reorg/ScriptRename.tsx), which takes the tab while it is open. After a rename a line says what changed, with one Undo. At a narrow menu the marks take the counts' place.
 import { memo, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ScriptRename } from './ScriptRename';
 import { keepRename, lastRename, undoRename, type Renamed } from './renameEverywhere';
 import { cardFor } from './renameCard';
-import { takeFirstName } from '../store/storyBibleStore';
+import { addBibleCard, takeFirstName } from '../store/storyBibleStore';
+import { getJournalEntry, flushNow } from '../store/persistence';
+import { liveBoxes } from '../store/boxTombstones';
+import { CastView, type CastFace } from './names/CastView';
+import { saidKept, saidKind, saidPicture } from './whereSaidRead';
+import { summonSaid } from './whereSaidState';
+import { useTheme } from '../store/theme';
+import { fromCharacter, screenOn } from './character/door';
+import { openSplit, splitBlocked } from './split/splitStore';
 import { characterKey, locationKey } from '../store/scriptNames';
 import type { RenamePlace } from '../store/scriptRename';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -41,6 +50,7 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
   const [counted, setCounted] = useState<{ view: NamesView; cards: NamedCard[]; ms: number; n: number } | null>(null);
   const times = useRef(0);
   const [renaming, setRenaming] = useState<string | null>(null);
+  const theme = useTheme();
   const [said, setSaid] = useState<string | null>(null);
   const count = useCallback(() => {
     const from = performance.now();
@@ -86,40 +96,30 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
   const { view, cards } = counted;
   const go = (row: NameRow) => { const place = nextPlace(row.places, view.order, host.here()); if (place) host.go(place); };
 
-  const group = (head: 'characters' | 'locations', title: string, rows: NameRow[]) => {
-    if (rows.length === 0) return null;
-    const speeches = head === 'characters';
-    return (
-      <section className="wz-names-group" data-names-head={head} data-speeches={speeches ? 'true' : undefined}>
-        <div className="wz-names-head">
-          <span className="wz-names-title" data-names-title="">{title} <span data-names-count="">{rows.length}</span></span>
-          <span className="wz-names-col wz-names-scenes-col" data-names-col="">{t('scriptScenesCol')}</span>
-          {speeches && <span className="wz-names-col wz-names-speeches-col" data-names-col="">{t('scriptSpeechesCol')}</span>}
-        </div>
-        <ul className="wz-names-list">
-          {rows.map((row) => {
-            const card = cardsNamed(row.name, cards)[0];
-            return (
-              <li key={row.name} className="wz-name-row" data-name-row={row.name} data-made={made.includes(row.name) ? '' : undefined}>
-                <button type="button" className="wz-name" data-name="" onMouseDown={holdFocus} onClick={() => go(row)}>{row.name}</button>
-                <span className="wz-name-marks">
-                  <button type="button" className="wz-name-mark" data-mark="next" aria-label={t('scriptNextPlace')} title={t('scriptNextPlace')} onMouseDown={holdFocus} onClick={() => go(row)}><Arrow /></button>
-                  {card && <button type="button" className="wz-name-mark" data-mark="card" aria-label={t('scriptHerCard')} title={t('scriptHerCard')} onMouseDown={holdFocus} onClick={() => host.openCard(card.board, card.card.id)}><Card /></button>}
-                  <button type="button" className="wz-name-mark" data-mark="rename" aria-label={t('scriptRename')} title={t('scriptRename')} onMouseDown={holdFocus} onClick={() => { setSaid(null); setRenaming(row.name); }}><Pen /></button>
-                </span>
-                <span className="wz-name-num wz-name-scenes" data-name-scenes="">{row.scenes}</span>
-                {speeches && <span className="wz-name-num wz-name-speeches" data-name-speeches="">{row.speeches}</span>}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    );
+  const section = host.here()?.section ?? host.sections()[0]?.id ?? '';
+  const face = (row: NameRow, speaks: boolean): CastFace => {
+    const card = cardsNamed(row.name, cards)[0];
+    const boards = card ? [{ id: card.board, name: '', boxes: liveBoxes(getJournalEntry(card.board)?.boxes) }] : [];
+    const beside = card && speaks && saidKind(boards, card.board, card.card.id) && screenOn('person', theme) && !splitBlocked(undefined);
+    const count = speaks ? row.speeches : row.scenes;
+    return {
+      key: row.name, name: row.name, count, here: row.places.filter((p) => p.section === section).length,
+      picture: card ? saidPicture(boards, card.board, card.card.id) : undefined, kept: card ? saidKept(boards, card.board, card.card.id) : undefined,
+      onPress: beside ? () => { flushNow(); openSplit(section, { entryId: fromCharacter(card.board, card.card.id) }); } : () => go(row),
+      onCount: card && count ? () => summonSaid({ board: card.board, card: card.card.id }) : undefined,
+      marks: <>
+        <button type="button" className="wz-name-mark" data-mark="next" aria-label={t('scriptNextPlace')} title={t('scriptNextPlace')} onMouseDown={holdFocus} onClick={() => go(row)}><Arrow /></button>
+        {card && <button type="button" className="wz-name-mark" data-mark="card" aria-label={t('scriptHerCard')} title={t('scriptHerCard')} onMouseDown={holdFocus} onClick={() => host.openCard(card.board, card.card.id)}><Card /></button>}
+        <button type="button" className="wz-name-mark" data-mark="rename" aria-label={t('scriptRename')} title={t('scriptRename')} onMouseDown={holdFocus} onClick={() => { setSaid(null); setRenaming(row.name); }}><Pen /></button>
+      </>,
+      made: made.includes(row.name),
+    };
   };
+  const people = view.characters.map((r) => face(r, true)), places = view.locations.map((r) => face(r, false));
+  const addPerson = (name: string) => { if (section && addBibleCard(section, 'person', name, t)) count(); };
 
-  const none = view.characters.length === 0 && view.locations.length === 0;
   return (
-    <div className="wz-names" data-script-names="" data-counts={counted.n} data-ms={counted.ms}>
+    <div className="wz-names wz-cast" data-script-names="" data-counts={counted.n} data-ms={counted.ms}>
       {done && (
         <div className="wz-rn-done" data-renamed="">
           <p>
@@ -137,10 +137,8 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
       )}
       {done?.card && <p className="wz-rn-said" data-rename-card-done="">{fill(t('scriptRenameCardDone'), { name: done.to.toLocaleUpperCase(), card: done.card.name })}</p>}
       {said && <p className="wz-rn-said" role="status" data-rename-said="">{said}</p>}
-      {none ? <p className="wz-names-empty" data-names-empty="">{t('scriptNamesEmpty')}</p> : (<>
-        {group('characters', t('scriptCharacters'), view.characters)}
-        {group('locations', t('scriptLocations'), view.locations)}
-      </>)}
+      <CastView people={people} places={places} elsewhere={t('castElsewhereScript')} onAdd={addPerson}
+        renames={[...view.characters, ...view.locations].map((r) => ({ key: r.name, name: r.name, onPress: () => { setSaid(null); setRenaming(r.name); } }))} />
     </div>
   );
 });

@@ -119,7 +119,9 @@ const openDrawer = async (app) => {
   const open = await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'");
   if (!open) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click()"); await sleep(700); }
 };
-const planTab = async (app) => { await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click()"); await sleep(500); };
+// PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+//> const planTab = async (app) => { await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click()"); await sleep(500); };
+const planTab = async (app) => { await app.evalJs("(() => { const t = document.getElementById('wz-tutor-tab-plan'), open = document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'; if (t && !(open && t.getAttribute('aria-selected') === 'true')) t.click(); return true; })()"); await sleep(500); };
 const click = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
 const load = async (app, id, preset) => {
   await openPage(app, id); await openDrawer(app); await planTab(app);

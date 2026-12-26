@@ -69,38 +69,71 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
 
     // ---- A: the Actions ----
     await menuOpen();
-    await press(q('#wz-sliver-tab-text'), 600);
+    // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+    await press(q('#wz-sliver-tab-text:not([aria-selected="true"])'), 600);
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The four Actions are the new tab's icons; A1 to A4 read them as they read the old four.) As it stood, verbatim:
 //     const act = (i) => `[...document.querySelectorAll('.wz-sliver-panel .wz-actions .wz-action-btn')].filter((e) => e.getClientRects().length)[${i}]`;
 //     const acts = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-actions .wz-action-btn')].filter((e) => e.getClientRects().length).map((b) => ({ text: b.innerText.trim(), label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg'), title: b.getAttribute('title') }))");
     await ev("(() => { document.querySelector('.wz-sliver-panel [data-v2-icons]')?.scrollIntoView({ block: 'center' }); return null; })()"); await sleep(300);
     const act = (i) => `[...document.querySelectorAll('.wz-sliver-panel [data-v2-icons] [data-action]')].filter((e) => e.getClientRects().length)[${i}]`;
     const acts = await ev("[...document.querySelectorAll('.wz-sliver-panel [data-v2-icons] [data-action]')].filter((e) => e.getClientRects().length).map((b) => ({ text: b.innerText.trim(), label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg'), title: b.getAttribute('title') }))");
-    ok(`A1 [${name}] the four Actions are drawings: no word on any, each named to a screen reader`, acts.length === 4 && acts.every((a) => a.text === '' && a.icon && !!a.label), acts);
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`A1 [${name}] the four Actions are drawings: no word on any, each named to a screen reader`, acts.length === 4 && acts.every((a) => a.text === '' && a.icon && !!a.label), acts);
+    const gone1 = await ev("document.querySelectorAll('.wz-sliver-panel [data-v2-icons], .wz-sliver-panel [data-action=header-footer], .wz-sliver-panel [data-action=forward-lock], .wz-sliver-panel [data-action=copy], .wz-sliver-panel [data-action=delete]').length");
+    ok('A1 [' + name + "] [successor] the Text menu holds no Actions icons (Header and Footer are Page Settings', the padlock Settings', Copy the right-click menu's, Delete the right-click piece's)", gone1 === 0, gone1);
     const hovered = [];
     for (let i = 0; i < acts.length; i += 1) hovered.push(await hover(act(i)));
-    ok(`A2 [${name}] a pointer resting on each brings out its name, and only one name at a time`, acts.length === 4 && acts.every((a, i) => hovered[i] === a.label && !a.title), { hovered, titles: acts.map((a) => a.title) });
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`A2 [${name}] a pointer resting on each brings out its name, and only one name at a time`, acts.length === 4 && acts.every((a, i) => hovered[i] === a.label && !a.title), { hovered, titles: acts.map((a) => a.title) });
+    const eight = (i) => "[...document.querySelectorAll('.wz-sliver-panel [data-eight] button')][" + i + "]";
+    const named = await ev("[...document.querySelectorAll('.wz-sliver-panel [data-eight] button')].map((b) => ({ label: b.getAttribute('aria-label'), title: b.getAttribute('title') }))");
+    const hov = [];
+    for (let i = 0; i < named.length; i += 1) hov.push(await hover(eight(i)));
+    ok('A2 [' + name + "] [successor] a pointer resting on each of the Text menu's eight brings out its name, and only one name at a time", named.length === 8 && named.every((n, i) => !!n.label && hov[i] === n.label && !n.title), { hov, named });
     await hover(act(1)); await shot('actions');
     await app.mouseMove(5, 5); await sleep(300);
     const gone = await tipWord();
-    ok(`A3 [${name}] the name goes when the pointer leaves`, gone === null, gone);
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`A3 [${name}] the name goes when the pointer leaves`, gone === null, gone);
+    await app.mouseMove(5, 5); await sleep(300);
+    const gone3 = await tipWord();
+    ok('A3 [' + name + '] [successor] the name goes when the pointer leaves', hov.length === 8 && gone3 === null, gone3);
     await ev(`(${act(0)})?.focus(); null`);
     await tab();
     const focused = await ev("document.activeElement?.getAttribute('aria-label') || null");
     const keyed = await tipWord();
-    ok(`A4 [${name}] the keyboard's focus brings the name out too`, !!focused && focused === acts[1]?.label && keyed === focused, { focused, keyed });
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`A4 [${name}] the keyboard's focus brings the name out too`, !!focused && focused === acts[1]?.label && keyed === focused, { focused, keyed });
+    await ev('(' + eight(0) + ')?.focus(); null');
+    await tab();
+    const f4 = await ev("document.activeElement?.getAttribute('aria-label') || null");
+    const k4 = await tipWord();
+    ok('A4 [' + name + "] [successor] the keyboard's focus brings the name out too", !!f4 && f4 === named[1]?.label && k4 === f4, { f4, k4 });
+    await ev("document.activeElement?.blur(); null"); await sleep(300);
     await ev("document.activeElement?.blur(); null"); await sleep(300);
 
     // ---- F: Find ----
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = p.scrollHeight; return true; })()"); await sleep(300);
     const find = await ev("(() => { const b = document.querySelector('.wz-sliver-panel [data-front-find]'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg') } : null; })()");
-    ok(`F1 [${name}] Find is a drawing (the glass), named to a screen reader`, !!find && find.text === '' && find.icon && !!find.label, find);
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`F1 [${name}] Find is a drawing (the glass), named to a screen reader`, !!find && find.text === '' && find.icon && !!find.label, find);
+    const top = await ev("(() => { const b = document.querySelector('.reorg-top-search'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), title: b.getAttribute('title'), icon: !!b.querySelector('svg'), front: !!document.querySelector('.wz-sliver-panel [data-front-find]') } : null; })()");
+    ok('F1 [' + name + "] [successor] Find left the menu's foot for the top bar: there it is a drawing named to a screen reader, and no glass stands in the menu", !!top && top.text === '' && top.icon && !!top.label && !top.front, top);
     const findTip = await hover(q('.wz-sliver-panel [data-front-find]'));
     await shot('find');
-    ok(`F2 [${name}] a pointer brings out its name`, !!find && !!find.label && findTip === find.label, { findTip, find });
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`F2 [${name}] a pointer brings out its name`, !!find && !!find.label && findTip === find.label, { findTip, find });
+    ok('F2 [' + name + "] [successor] a pointer brings out its name (the top bar's own pop-up)", !!top && top.title === top.label, top);
     const pressed = await press(q('.wz-sliver-panel [data-front-find]'), 900);
     const finder = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
-    ok(`F3 [${name}] pressed, it opens the finder with its field ready`, pressed && finder.field && finder.focused, { pressed, finder });
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`F3 [${name}] pressed, it opens the finder with its field ready`, pressed && finder.field && finder.focused, { pressed, finder });
+    const p3 = await press("document.querySelector('.reorg-top-search')", 900);
+    // PARKED (EXPORT, Dec 25: the top row's Search opens the box, "Find or Do" (piece J)). As the lines stood, verbatim:
+    //   const fdr = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
+    //   ok('F3 [' + name + '] [successor] pressed, it opens the finder with its field ready', p3 && fdr.field && fdr.focused, { p3, fdr });
+    const fdr = await ev("(() => { const i = document.querySelector('[data-find-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
+    ok('F3 [' + name + '] [successor 2] pressed, it opens Find or Do with its field ready', p3 && fdr.field && fdr.focused, { p3, fdr });
     await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await sleep(600);
@@ -114,8 +147,14 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     const pairs = (sel) => ev(`(${PAIRWORDS})(document.querySelector(${J(sel)}))`);
 
     // the Session, on the rail's Settings
+    // (FIX, Dec 25: at 1366 her open left menu lies over the rail (Nick, Nov 25) - it is shut first, as she would)
+    await app.key('Escape'); await sleep(500);
+    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) { await press(q('.wz-sliver-grip'), 700); }
     await press(q('[data-reorg-rail] [data-category="settings"]'), 900);
+    // (FIX, Dec 25: the new menus' pane is only as tall as what it holds and scrolls inside: the fold is brought into view before the press)
+    await ev("document.querySelector('[data-reorg-group=\"session\"]')?.scrollIntoView({ block: 'center' }); null"); await sleep(300);
     if (await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.getAttribute('aria-expanded') !== 'true'")) await press(q('[data-reorg-group="session"] [data-session-fold]'));
+    await ev("document.querySelector('[data-session-row=\"progress\"]')?.scrollIntoView({ block: 'nearest' }); null"); await sleep(300);
     for (const row of ['tracker', 'timer', 'progress']) {
       const f = await flips(`[data-session-row="${row}"] [role="switch"]`);
       ok(`S1 [${name}] Session, ${row}: the app's switch, on and back`, f.ok, f);
@@ -143,7 +182,8 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. Machina opens Page Setup from the foot's icon.) As it stood, verbatim:
 //     await press(q('#wz-sliver-tab-text'), 600);
 //     if (!(await setupThere())) {
-    await press(q('#wz-sliver-tab-text'), 600);
+    // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+    await press(q('#wz-sliver-tab-text:not([aria-selected="true"])'), 600);
     if (await ev("!!document.querySelector('.wz-sliver-panel [data-v2-setup]')")) await press(q('.wz-sliver-panel [data-v2-setup]'), 700);
     // POLISH, Dec 18 (Nick's word of 11:03 am, Fable's order of 12:10 pm): there is no foot icon now; Page Setup is a fold on the Text tab, in every theme. The line above finds no icon and presses nothing.
     if (await ev("!!document.querySelector('.wz-sliver-panel [data-text-fold=\"pagesetup\"]')")) await press(q('.wz-sliver-panel [data-text-fold="pagesetup"]'), 700);

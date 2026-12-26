@@ -135,7 +135,12 @@ async function run(app, part) {
     await sleep(1500);
     await ev(SPY);
     await ev(`window.__places = ${J(PLACES)}; window.__rels = ${J([...RELS, REL_C2])}; window.__questions = ${J(QUESTIONS)}; null`);
-    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }
+    // (menus, Dec 25: a Board opens its menus from its own strip)
+    // (a Board with No AI on has no Feedback door today, so there is nothing to press)
+    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) {
+      const door = (await ev("!!document.querySelector('[data-board-edge=feedback]')")) ? '[data-board-edge="feedback"]' : (await ev("(() => { const g = document.querySelector('.wz-tutor-grip'); return !!g && !g.disabled && g.getBoundingClientRect().width > 0; })()")) ? '.wz-tutor-grip' : null;
+      if (door) { await press(door); await sleep(900); }
+    }
     if (await ev("!!document.querySelector('#wz-tutor-tab-tutor')")) { await press('#wz-tutor-tab-tutor'); await sleep(500); }
   };
   const tick = async (sel) => { await press(sel); await sleep(250); };
@@ -181,7 +186,8 @@ async function run(app, part) {
 
   // ---- SC16b her own Card is DRAWN taller than its stored height ----
   if (part === 'drawn') {
-  await seed({ studioOn: true, seen: '7' });   // she has agreed to File It's words (its consent is SC4's own)
+  // PARKED (Fable, Dec 25: the agreement is version 8 once the three that only ask are open, store/tutorDisclosure.ts; whoever agreed before is asked again), here and twice below: seen: '7'
+  await seed({ studioOn: true, seen: '8' });   // she has agreed to File It's words (its consent is SC4's own)
   await ev(`window.wrizoPatchEntry('st-b', { boxes: [{ id: 'st-kind', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, cardKindDef: { id: 'studio-place', name: 'Place', fields: [] } }, { id: 'st-varn', kind: 'text', text: 'Varn\\nA harbour town. Tide tables in every kitchen. The fish market opens before light. Three bells for a boat that is late, and nobody sleeps until the last one is in.', x: 0.42, y: 0.3, w: 0.2, h: 0.05, z: 1 }] }); window.wrizoFlushNow(); null`);
   await app.reload();
   await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams again');
@@ -287,7 +293,7 @@ async function run(app, part) {
   await app.keyCombo('0', { ctrl: true }); await sleep(900);
   const size3 = await northSize();
   ok('SC17 the north mark is one readable size on screen, at true size, with the Board zoomed out and back again', !!size1 && !!size2 && !!size3 && size1.zoom === 1 && size2.zoom < 0.75 && size3.zoom === 1 && size1.h >= 20 && Math.abs(size2.h - size1.h) <= 1.5 && Math.abs(size2.w - size1.w) <= 1.5, { size1, size2, size3 });
-  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }
+  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press((await ev("!!document.querySelector('[data-board-edge=feedback]')")) ? '[data-board-edge="feedback"]' : '.wz-tutor-grip'); await sleep(900); }
   // SC7 Undo
   await press('[data-studio-undo]');
   await sleep(1500);
@@ -307,7 +313,7 @@ async function run(app, part) {
   await ev("location.hash = '#/'"); await sleep(1500);
   await ev("location.hash = '#/page/st-b'");
   await until("!!document.querySelector('.board-canvas') && !document.querySelector('.wz-splash')", 'the Board again'); await sleep(1500);
-  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }
+  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press((await ev("!!document.querySelector('[data-board-edge=feedback]')")) ? '[data-board-edge="feedback"]' : '.wz-tutor-grip'); await sleep(900); }
   await press('[data-studio-find]');
   const k5 = keyed(await studioDom());
   const keysOfStorage = await ev("Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])");
@@ -397,7 +403,7 @@ async function run(app, part) {
   if (openedHers) { await press('.board-popup-done'); await sleep(900); }
   ok('SC15b a Card of her own, opened, shows none of it', openedHers && f3 === null, { openedHers, f3 });
 
-  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }   // a drag on the Board shuts the menu; she opens it again
+  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press((await ev("!!document.querySelector('[data-board-edge=feedback]')")) ? '[data-board-edge="feedback"]' : '.wz-tutor-grip'); await sleep(900); }   // a drag on the Board shuts the menu; she opens it again
   // ---- SC10 What's Missing? ----
   const callsBefore = (await studio()).length;
   await press('[data-studio-missing]');
@@ -429,7 +435,7 @@ async function run(app, part) {
   ok('SC11b the Tutor\'s daily limit is a line of its own', limited.view === 'note' && /limit/i.test(limited.text), limited);
 
   // ---- SC21 File It: people and dates too, each on its own Board, and one Undo ----
-  await seed({ studioOn: true, seen: '7' });
+  await seed({ studioOn: true, seen: '8' });
   await ev(`window.__people = [{ name: 'Orrin', sentence: ${J(S[1])}, pageId: 'st-wb' }]; window.__events = [{ when: 'On clear nights', sentence: ${J(S[6])}, pageId: 'st-wb' }]; null`);
   // and this Board holds no Place kind: a Places Board is made for the place
   await ev("window.wrizoPatchEntry('st-b', { boxes: JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'st-b').boxes.filter((b) => b.id !== 'st-kind') }); window.wrizoFlushNow(); null");
@@ -450,7 +456,7 @@ async function run(app, part) {
   ok('SC21b one Undo takes the whole press back, the Boards it made with it', !!person && !!time && undone21.filter((b) => b.id === person.id || b.id === time.id).every((b) => b.gone), { undone21 });
 
   // ---- SC22 "has a Card already" by the app's one rule for names (Fable, Dec 24, 3:16 pm) ----
-  await seed({ studioOn: true, seen: '7' });
+  await seed({ studioOn: true, seen: '8' });
   await ev(`window.wrizoPatchEntry('st-b', { boxes: [...JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'st-b').boxes,
     { id: 'st-abbey', kind: 'text', text: 'the glass abbey', x: 0.05, y: 0.05, w: 0.2, h: 0.08, z: 8 }, { id: 'st-orrin', kind: 'text', text: 'Orrin Vale', x: 0.05, y: 0.2, w: 0.2, h: 0.08, z: 9 }] }); window.wrizoFlushNow(); null`);
   await ev(`window.__people = [{ name: 'Orrin', sentence: ${J(S[1])}, pageId: 'st-wb' }, { name: 'Ash', sentence: ${J(S[0])}, pageId: 'st-wb' }]; window.__events = []; null`);

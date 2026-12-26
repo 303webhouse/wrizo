@@ -26,6 +26,9 @@
 process.env.WS_ARBOR2 = process.env.WS_ARBOR2 || 'default';
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; the brief: "The ⋯ on every row"): a row's icons (pin, File, Trash) are lines of its ⋯ and right-click in the list. Each old
+// line is kept verbatim (//>) with its successor.
+import { rowMenu, pick } from './one-list/doors.mjs';
 const { presser } = await import('./visual-ink/press.mjs');
 
 const checks = [];
@@ -122,7 +125,8 @@ await withHarness(async (app) => {
   // her pins, pinned the way she pins them: from the Projects pop-out
   await visit(app, 'plateau', 'day');
   await press(door('reorg-projects'), 900);
-  for (const id of [ids.grants, ids.essays, ids.talks]) await press(`[data-reorg-pin-toggle="${id}"]`, 500);
+  //> for (const id of [ids.grants, ids.essays, ids.talks]) await press(`[data-reorg-pin-toggle="${id}"]`, 500);
+  for (const id of [ids.grants, ids.essays, ids.talks]) { await rowMenu(app, id); await pick(app, '/^Pin$/'); }
   await press(door('reorg-projects'), 900);
   // Dec 13 (Nick, 2:58 am; Fable, 2:59 am): an untouched rail shows icons alone, its words on hover. D7 reads the names BESIDE the diamonds and D8 turns them off by her switch, so she is given the names ON first,
   // by the app's own preference seam (what the Rail names switch saves); rail-hover-dec13.mjs reads the untouched rail.
@@ -242,7 +246,9 @@ await withHarness(async (app) => {
   // D14: a name never lies over what she is using
   const states = [
     ['a pop-out', 'drafting', 'wr-a', async () => { await press(door('reorg-docs'), 1100); }],
-    ['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) await press(".wz-sliver-grip[data-front='true']", 1100); }],
+    // SUPERSEDED (MOBILE-B, Dec 25, for NOMAD's row: the Edge's squares open the Front menu; its handle is not shown while it is shut). The line as it stood, verbatim:
+    //> ['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) await press(".wz-sliver-grip[data-front='true']", 1100); }],
+    ['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) await press('#wz-sliver-tab-text', 1100); }],
     ['a Board', 'drafting', 'wr-b', async () => {}],
     ['Free Write', 'journal', 'wr-a', async () => {}],
   ];

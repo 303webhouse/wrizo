@@ -15,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 11;
+const WANT = 15;   // 11 before piece C (Dec 25): B, a press on a person, and R, Rename Everywhere, are new
 
 const ONE = 'Maren Oake watched the harbour from the Anchor.\n\nJonah came late. The Harbourmaster did not wait for him.\n\nShe will not say it.';
 const TWO = "Jonah's boat was gone. Jonah was not in it.";
@@ -27,8 +27,11 @@ const BOXES = [
   card('jonah', 'Jonah\nLate.', 0.3, 0.05, { cardKind: 'person' }), card('ada', 'Ada\nNot yet met.', 0.55, 0.05, { cardKind: 'person' }),
   card('anchor', 'The Anchor\nA pub.', 0.05, 0.3, { cardKind: 'studio-place' }),
 ];
-const STATE = "(() => { const w = document.querySelector('[data-story-names]'); const of = (h) => Array.from(w ? w.querySelectorAll('[data-names-head=\"' + h + '\"] [data-name-row]') : []).map((li) => [li.dataset.nameRow, li.querySelector('[data-name-sections]')?.textContent, li.querySelector('[data-name-mentions]')?.textContent]);"
-  + " return { tabs: Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim()), there: !!w, people: of('characters'), places: of('locations'), heads: w ? Array.from(w.querySelectorAll('[data-names-col]')).map((h) => h.textContent) : [], cut: w ? Array.from(w.querySelectorAll('[data-name]')).filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent) : [], counts: Number(w?.dataset.counts || 0) }; })()";
+// PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces now; the columns of Sections and mentions are gone). As it stood, verbatim; the live successor below:
+//> const STATE = "(() => { const w = document.querySelector('[data-story-names]'); const of = (h) => Array.from(w ? w.querySelectorAll('[data-names-head=\"' + h + '\"] [data-name-row]') : []).map((li) => [li.dataset.nameRow, li.querySelector('[data-name-sections]')?.textContent, li.querySelector('[data-name-mentions]')?.textContent]);"
+//>   + " return { tabs: Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim()), there: !!w, people: of('characters'), places: of('locations'), heads: w ? Array.from(w.querySelectorAll('[data-names-col]')).map((h) => h.textContent) : [], cut: w ? Array.from(w.querySelectorAll('[data-name]')).filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent) : [], counts: Number(w?.dataset.counts || 0) }; })()";
+const STATE = "(() => { const w = document.querySelector('[data-story-names]'); const rows = (h) => Array.from(w ? w.querySelectorAll(h + ' [data-name-row]') : []);"
+  + " return { tabs: Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim()), there: !!w, here: rows('[data-cast-here]').map((li) => [li.dataset.nameRow, li.querySelector('.wz-cast-lines')?.textContent]), rest: rows('.wz-cast-rest').map((li) => li.dataset.nameRow), places: rows('[data-names-head=\"locations\"]').map((li) => li.dataset.nameRow), counts_: Object.fromEntries(Array.from(w ? w.querySelectorAll('[data-name-row]') : []).map((li) => [li.dataset.nameRow, li.dataset.mentions])), people: [...rows('[data-cast-here]'), ...rows('.wz-cast-rest')].map((li) => [li.dataset.nameRow]), cut: w ? Array.from(w.querySelectorAll('[data-name]')).filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent) : [], counts: Number(w?.dataset.counts || 0) }; })()";
 const TABS = "Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim())";
 // the page's words up to her caret, as its text nodes give them
 const BEFORE = "(() => { const ed = document.querySelector('.forward-only-editor'); const s = getSelection(); if (!ed || !s.focusNode || !ed.contains(s.focusNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); return r.toString(); })()";
@@ -69,32 +72,46 @@ await withHarness(async (app) => {
     await openMenu();
     return { ids, board: `sn-${tag}-b` };
   };
-  const toNames = async () => { await press('#wz-sliver-tab-names', 700); await until("!!document.querySelector('[data-story-names] [data-name-row]')", 'the names'); };
+  // A press on the open menu's own tab shuts it now (piece A, meant: Fable, Dec 25): so a tab is pressed only when it is not the open one
+  const tab = async (sel) => { if (await ev(`document.querySelector(${J(sel)})?.getAttribute('aria-selected') !== 'true' || document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'`)) await press(sel, 700); else await sleep(300); };
+  const toNames = async () => { await tab('#wz-sliver-tab-names'); await until("!!document.querySelector('[data-story-names] [data-name-row]')", 'the names'); };
   const toStart = () => ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); const t = w.nextNode(); getSelection().setBaseAndExtent(t, 0, t, 0); return null; })()");
 
-  const WANT_PEOPLE = [['Jonah', '2', '3'], ['Maren Oake', '1', '2'], ['Ada', '0', '0']];
-  const WANT_PLACES = [['The Anchor', '1', '1']];
+  // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces now; who is here, with lines; the rest; places). As it stood, verbatim; the live successor below:
+  //> const WANT_PEOPLE = [['Jonah', '2', '3'], ['Maren Oake', '1', '2'], ['Ada', '0', '0']];
+  //> const WANT_PLACES = [['The Anchor', '1', '1']];
+  const WANT_HERE = [['Jonah', '1 line here'], ['Maren Oake', '2 lines here']], WANT_COUNTS = { Jonah: '3', 'Maren Oake': '2', Ada: '0', 'The Anchor': '1' };
   let at;
   for (const [theme, name, width, height] of [['machina', 'machina', 2560, 1250], ['machina', 'machina', 1366, 768], ['plateau', 'arbor', 1366, 768]]) {
     at = await open({ theme, width, height });
     await toNames();
     const s = await ev(STATE);
-    ok(`L [${name} ${width}] Text, Names, Sections; her Cards with their Sections and mentions, the unmentioned after with 0, no name cut`,
-      J(s.tabs) === J(['Text', 'Names', 'Sections']) && J(s.people) === J(WANT_PEOPLE) && J(s.places) === J(WANT_PLACES) && s.heads.includes('Sections') && s.heads.includes('Mentions') && s.cut.length === 0 && s.counts >= 1 && s.counts <= 3, s);
+    // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces now; no Sections column, no mentions column). As it stood, verbatim; the live successor below:
+    //> ok(`L [${name} ${width}] Text, Names, Sections; her Cards with their Sections and mentions, the unmentioned after with 0, no name cut`,
+    //>   J(s.tabs) === J(['Text', 'Names', 'Sections']) && J(s.people) === J(WANT_PEOPLE) && J(s.places) === J(WANT_PLACES) && s.heads.includes('Sections') && s.heads.includes('Mentions') && s.cut.length === 0 && s.counts >= 1 && s.counts <= 3, s);
+    ok(`L [${name} ${width}] Text, Names, Sections; who is in this Section stands with its lines, the rest wait, places are rows, no name cut`,
+      J(s.tabs) === J(['Text', 'Names', 'Sections']) && J(s.here) === J(WANT_HERE) && J(s.rest) === J(['Ada']) && J(s.places) === J(['The Anchor']) && Object.entries(WANT_COUNTS).every(([n, v]) => s.counts_[n] === v) && s.cut.length === 0 && s.counts >= 1 && s.counts <= 3, s);
   }
 
   // J and W, C on one page at 1366
   at = await open({ width: 1366, height: 768 });
   await toNames();
   await toStart();
-  const jonah = '[data-name-row="Jonah"] [data-name]';
+  // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces now; a press on a person opens their page now; the arrow mark goes to the next mention). As it stood, verbatim; the live successor below:
+  //> const jonah = '[data-name-row="Jonah"] [data-name]';
+  //> const seen = [];
+  //> for (let i = 0; i < 4; i += 1) {
+  //>   await press(jonah, 1400);
+  //>   seen.push(await ev(`[location.hash.includes(${J(at.ids[1])}) ? 2 : 1, ${BEFORE}]`));
+  //> }
+  const hover = async (sel) => { const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + 14)]; })()`); if (p) { await app.mouseMove(p[0], p[1]); await sleep(300); } };
   const seen = [];
   for (let i = 0; i < 4; i += 1) {
-    await press(jonah, 1400);
+    await hover('[data-name-row="Jonah"]'); await press('[data-name-row="Jonah"] [data-mark="next"]', 1400);
     seen.push(await ev(`[location.hash.includes(${J(at.ids[1])}) ? 2 : 1, ${BEFORE}]`));
   }
   const ends = (s, tail) => typeof s === 'string' && s.endsWith(tail);
-  ok('J a press goes to the next mention from her caret, just after it, into the next Section and round',
+  ok('J the arrow mark goes to the next mention from her caret, just after it, into the next Section and round',
     seen[0][0] === 1 && ends(seen[0][1], 'Jonah') && seen[0][1].includes('Anchor.') && seen[1][0] === 2 && seen[1][1] === 'Jonah' && seen[2][0] === 2 && ends(seen[2][1], 'gone. Jonah') && seen[3][0] === 1 && ends(seen[3][1], 'Jonah'), seen);
 
   // W: typing at the end of Section 1
@@ -104,10 +121,21 @@ await withHarness(async (app) => {
   await sleep(3600);
   await openMenu();
   const now = await ev(STATE);
-  ok('W what she types is counted two seconds after she stops', J(was.people[2]) === J(['Ada', '0', '0']) && now.people.some((r) => J(r) === J(['Ada', '1', '1'])) && now.counts > was.counts, { was: was.people, now: now.people, counts: [was.counts, now.counts] });
+  // PARKED 2026-12-25 (MOBILE-B, piece C). As it stood, verbatim; the live successor below:
+  //> ok('W what she types is counted two seconds after she stops', J(was.people[2]) === J(['Ada', '0', '0']) && now.people.some((r) => J(r) === J(['Ada', '1', '1'])) && now.counts > was.counts, { was: was.people, now: now.people, counts: [was.counts, now.counts] });
+  ok('W what she types is counted two seconds after she stops: Ada comes up to the Section', J(was.rest) === J(['Ada']) && now.here.some((r) => J(r) === J(['Ada', '1 line here'])) && now.counts_.Ada === '1' && now.counts > was.counts, { was: was.rest, now: now.here, counts: [was.counts, now.counts] });
 
+  // B: a press on a person opens their page beside hers; her Page stays where it is (on a fresh Page: just after typing the menu has stepped back, and the first press only brings it)
+  at = await open({ width: 1366, height: 768 });
+  await toNames();
+  const home = await ev('location.hash');
+  await press('[data-name-row="Maren Oake"] [data-name]', 2500);
+  const beside = await ev("[location.hash, !!document.querySelector('[data-split-asset^=\"who:\"]'), !!document.querySelector('.forward-only-editor')]");
+  ok('B a press on a person opens their page beside hers, and her Page stays', beside[0] === home && beside[1] && beside[2], { beside, home });
   // C: her Card
-  await press('[data-name-row="Maren Oake"] [data-name]', 100);
+  at = await open({ width: 1366, height: 768 });
+  await toNames();
+  await hover('[data-name-row="Maren Oake"]');
   await ev("document.querySelector('[data-name-row=\"Maren Oake\"] [data-name]')?.focus(); null");
   await sleep(400);
   await press('[data-name-row="Maren Oake"] [data-mark="card"]', 1800);
@@ -118,7 +146,7 @@ await withHarness(async (app) => {
 
   // M: Middle Tab
   at = await open({ width: 1366, height: 768 });
-  await press('#wz-sliver-tab-text', 700);
+  await tab('#wz-sliver-tab-text');
   const fold = async () => { if (await ev("!document.querySelector('[data-middle-tab]')?.getClientRects().length")) await press('[data-text-fold="pagesetup"]', 900); };
   await fold();
   await press('.wz-sliver-panel [data-middle-tab="ink"]', 900);
@@ -130,7 +158,7 @@ await withHarness(async (app) => {
 
   // K: a Page with ink
   at = await open({ width: 1366, height: 768, ink: true });
-  await press('#wz-sliver-tab-text', 700);
+  await tab('#wz-sliver-tab-text');
   await fold();
   const chips = () => ev("Array.from(document.querySelectorAll('.wz-sliver-panel [data-middle-tab]')).map((b) => [b.dataset.middleTab, b.getAttribute('aria-checked'), b.disabled])");
   const inkOf = () => ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(at.ids[0])}); return (e?.strokes || []).length; })()`);
@@ -157,7 +185,9 @@ await withHarness(async (app) => {
   at = await open({ width: 1366, height: 768, two: `${TWO} Maren waited. Maren left.` });
   await toNames();
   const card = () => ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(at.board)}); return e ? e.boxes.find((b) => b.id === 'maren')?.fields?.alsocalled ?? null : null; })()`);
-  const offer = () => ev("(() => { const r = document.querySelector('[data-name-row=\"Maren Oake\"]'); const o = r && r.querySelector('[data-offer]'); const s = document.querySelector('[data-names-taken]'); return { offer: o ? o.textContent : null, says: o ? o.title : null, mentions: r?.querySelector('[data-name-mentions]')?.textContent.replace(o ? o.textContent : '', '') ?? null, line: s ? s.textContent : null }; })()");
+  // PARKED 2026-12-25 (MOBILE-B, piece C: the count is carried by the row). As it stood, verbatim; the live successor below:
+  //> const offer = () => ev("(() => { const r = document.querySelector('[data-name-row=\"Maren Oake\"]'); const o = r && r.querySelector('[data-offer]'); const s = document.querySelector('[data-names-taken]'); return { offer: o ? o.textContent : null, says: o ? o.title : null, mentions: r?.querySelector('[data-name-mentions]')?.textContent.replace(o ? o.textContent : '', '') ?? null, line: s ? s.textContent : null }; })()");
+  const offer = () => ev("(() => { const r = document.querySelector('[data-name-row=\"Maren Oake\"]'); const o = r && r.querySelector('[data-offer]'); const s = document.querySelector('[data-names-taken]'); return { offer: o ? o.textContent : null, says: o ? o.title : null, mentions: r?.dataset.mentions ?? null, line: s ? s.textContent : null }; })()");
   const o0 = await offer(), c0 = await card();
   await press('[data-name-row="Maren Oake"] [data-offer]', 1200);
   const o1 = await offer(), c1 = await card();
@@ -183,6 +213,35 @@ await withHarness(async (app) => {
   await toNames();
   const all = (await ev(STATE)).people.map((r) => r[0]);
   ok('J2 a Person on another Page\'s Board, and one on the Project\'s own Board, are listed', all.includes('Dob') && all.includes('Bo Ferrow') && all.includes('Maren Oake'), all);
+  // R: Rename Everywhere: the words and their Card change together, and one Undo puts both back (Fable, Dec 25, 2:20 am)
+  at = await open({ width: 1366, height: 768 });
+  await toNames();
+  const world = () => ev(`(() => { window.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const of = (id) => all.find((x) => x.id === id); return { words: ${J(at.ids)}.map((id) => of(id)?.text ?? ''), card: of(${J(at.board)})?.boxes.find((b) => b.id === 'jonah')?.text ?? '' }; })()`);
+  const w0 = await world();
+  await press('[data-cast-rename]', 600);
+  await press('[data-cast-rename-name="Jonah"]', 600);
+  await app.type('Silas');
+  await app.key('Enter');
+  await sleep(1500);
+  const w1 = await world();
+  const done = await ev("document.querySelector('[data-renamed]')?.textContent ?? null");
+  await press('[data-rename-undo]', 1500);
+  const w2 = await world();
+  ok('R Rename Everywhere changes the words and their Card, and one Undo puts both back', w0.words.join(' ').includes('Jonah') && !w1.words.join(' ').includes('Jonah') && w1.words.join(' ').split('Silas').length === 4 && w1.card.startsWith('Silas\n') && /Jonah is now Silas/.test(done || '') && J(w2) === J(w0), { w0, w1, w2, done });
+  // R2: a name she has typed on the Card since the rename is hers: Undo leaves it, as it leaves a Section changed since (Fable, Dec 25, 4:11 am)
+  await openMenu();
+  if (!(await ev("!!document.querySelector('[data-cast-rename-name]')"))) await press('[data-cast-rename]', 600);   // the fold stays open after a rename
+  await press('[data-cast-rename-name="Jonah"]', 600);
+  await app.type('Silas');
+  await app.key('Enter');
+  await sleep(1500);
+  await ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(at.board)}); window.wrizoPatchEntry(${J(at.board)}, { boxes: e.boxes.map((b) => (b.id === 'jonah' ? { ...b, text: 'Silas Penn\\nLate.', updatedAt: new Date().toISOString() } : b)) }); window.wrizoFlushNow(); return null; })()`);
+  await press('[data-rename-undo]', 1500);
+  const w3 = await world();
+  ok('R2 Undo leaves a Card she has renamed by hand since, and puts the words back', w3.card.startsWith('Silas Penn\n') && J(w3.words) === J(w0.words), { w3 });
+  // P1: a place's count stands on its name's line (Fable, Dec 25, 5:30 am)
+  const line = await ev("(() => { const r = document.querySelector('[data-story-names] .wz-cast-place'); const box = (e) => { if (!e) return null; const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(); return (b.top + b.bottom) / 2; }; return r ? [box(r.querySelector('.wz-name span')), box(r.querySelector('.wz-cast-num'))] : null; })()");
+  ok('P1 a place\'s count stands on the line of its name', !!line && line[0] !== null && line[1] !== null && Math.abs(line[0] - line[1]) <= 1.5, { line });
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 

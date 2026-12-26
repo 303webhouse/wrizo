@@ -21,6 +21,9 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/list-open-draft.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { openBox, typeInBox } from './find-box/doors.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E - the Pages pop-out is the one list): a row of the list is what a Recent row was; its pin is a line of its ⋯. Each old line is kept verbatim (//>).
+import { rowMenu, pick, unfoldTo } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -35,7 +38,8 @@ const click = (sel) => `(() => { const b = document.querySelector(${q(sel)}); if
 const saved = (id) => `localStorage.getItem(${q(`wrizo-mode-page-${id}`)})`;
 const keep = (id, stage) => (stage ? `localStorage.setItem(${q(`wrizo-mode-page-${id}`)}, ${q(stage)})` : `localStorage.removeItem(${q(`wrizo-mode-page-${id}`)})`);
 const DOCS = '[data-reorg-rail] [data-category="reorg-docs"]';
-const row = (id) => `.wz-reorg-docs [data-reorg-group="recent"] [data-entry-id="${id}"] .wz-reorg-list-open`;
+//> const row = (id) => `.wz-reorg-docs [data-reorg-group="recent"] [data-entry-id="${id}"] .wz-reorg-list-open`;
+const row = (id) => `[data-onelist] [data-entry-id="${id}"] .wz-reorg-list-open`;
 
 // the page she starts from each time: a Project's page left in Draft, so the rail and the top rail stand
 async function home(app) {
@@ -51,14 +55,18 @@ const arrived = async (app, id) => {
   return { hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE), saved: await app.evalJs(saved(id)) };
 };
 async function openDocs(app) {
-  if (!(await app.evalJs("!!document.querySelector('.wz-reorg-docs [data-reorg-group=\"recent\"]')"))) await app.evalJs(click(DOCS));
-  await app.waitFor("!!document.querySelector('.wz-reorg-docs [data-reorg-group=\"recent\"]')", { label: 'Docs', timeout: 8000 }).catch(() => {});
+  //> if (!(await app.evalJs("!!document.querySelector('.wz-reorg-docs [data-reorg-group=\"recent\"]')"))) await app.evalJs(click(DOCS));
+  if (!(await app.evalJs("!!document.querySelector('[data-onelist]')"))) await app.evalJs(click(DOCS));
+  //> await app.waitFor("!!document.querySelector('.wz-reorg-docs [data-reorg-group=\"recent\"]')", { label: 'Docs', timeout: 8000 }).catch(() => {});
+  await app.waitFor("!!document.querySelector('[data-onelist]')", { label: 'the list', timeout: 8000 }).catch(() => {});
   await sleep(400);
 }
 async function viaDocs(app, id, stage) {
   await home(app);
   await app.evalJs(`${keep(id, stage)}; null`);
   await openDocs(app);
+  //> const pressed = await app.evalJs(click(row(id)));
+  await unfoldTo(app, `[data-entry-id="${id}"]`);
   const pressed = await app.evalJs(click(row(id)));
   return { pressed, ...(await arrived(app, id)) };
 }
@@ -106,23 +114,31 @@ await withHarness(async (app) => {
   // SEARCH: the top rail's door, everywhere, one word only the Journal page holds
   await home(app);
   await app.evalJs(`${keep('lo-jfree', 'journal')}; null`);
-  await app.evalJs(click('[data-top-search]'));
-  await app.waitFor("!!document.querySelector('[data-search-menu]')", { label: 'the search menu', timeout: 6000 }).catch(() => {});
-  await app.evalJs(click('[data-search-menu] [data-search-reach="all"]'));
-  await sleep(500);
-  await app.evalJs(`(() => { const i = document.querySelector('[data-search-menu] [data-search-q]'); if (!i) return false; i.focus();
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'marmalade'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
-  await sleep(900);
-  const hit = await app.evalJs(click('[data-search-menu] [data-search-hit][data-hit-entry="lo-jfree"]'));
+  // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"). As the lines stood, verbatim:
+  //   await app.evalJs(click('[data-top-search]'));
+  //   await app.waitFor("!!document.querySelector('[data-search-menu]')", { label: 'the search menu', timeout: 6000 }).catch(() => {});
+  //   await app.evalJs(click('[data-search-menu] [data-search-reach="all"]'));
+  //   await sleep(500);
+  //   await app.evalJs(`(() => { const i = document.querySelector('[data-search-menu] [data-search-q]'); if (!i) return false; i.focus();
+  //     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'marmalade'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+  //   await sleep(900);
+  //   const hit = await app.evalJs(click('[data-search-menu] [data-search-hit][data-hit-entry="lo-jfree"]'));
+  //   const l6 = { pressed: hit, ...(await arrived(app, 'lo-jfree')) };
+  //   ok('L6 [Search] a hit on a Journal page she left in Free Write opens in Draft', opened(l6, 'lo-jfree', 'draft', 'drafting'), l6);
+  //   await app.evalJs(click('[data-search-back]'));
+  await openBox(app);
+  await typeInBox(app, 'marmalade');
+  await sleep(400);
+  const hit = await app.evalJs(click('[data-find-or-do] [data-find-row="lo-jfree"]'));
   const l6 = { pressed: hit, ...(await arrived(app, 'lo-jfree')) };
   ok('L6 [Search] a hit on a Journal page she left in Free Write opens in Draft', opened(l6, 'lo-jfree', 'draft', 'drafting'), l6);
-  await app.evalJs(click('[data-search-back]'));
   await sleep(500);
 
   // PIN: pinned from the Docs row, opened from the rail
   await home(app);
   await openDocs(app);
-  const pinned = await app.evalJs(click('.wz-reorg-docs [data-reorg-group="recent"] [data-entry-id="lo-proj"] [data-reorg-pin-toggle="lo-proj"]'));
+  //> const pinned = await app.evalJs(click('.wz-reorg-docs [data-reorg-group="recent"] [data-entry-id="lo-proj"] [data-reorg-pin-toggle="lo-proj"]'));
+  const pinned = !!(await rowMenu(app, 'lo-proj')) && await pick(app, '/^Pin$/');
   await sleep(500);
   await app.evalJs(click(DOCS));
   await sleep(400);
@@ -169,7 +185,10 @@ await withHarness(async (app) => {
   // A BRAND-NEW PAGE has no row yet: New Doc's Blank, from a Journal page
   await viaDocs(app, 'lo-jrev', 'drafting');
   await openDocs(app);
-  const pressedNew = await app.evalJs(click('[data-new-kind="blank"]'));
+  //> const pressedNew = await app.evalJs(click('[data-new-kind="blank"]'));
+  // SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Blank is a tile of the window behind + New)
+  await app.evalJs(click('[data-onelist] [data-new="window"]')); await sleep(600);
+  const pressedNew = await app.evalJs(click('[data-new-window] [data-new-tile="blank"]'));
   await app.waitFor("location.hash.includes('/page/new')", { label: 'the new page', timeout: 10000 }).catch(() => {});
   await sleep(1500);
   const born = { pressed: pressedNew, hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE) };

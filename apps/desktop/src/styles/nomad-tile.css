@@ -22,3 +22,16 @@
   .wz-theme-card.wz-theme-card-nomad .wz-nomad-braid-row{ display:block; bottom:2px; height:24px; }
   .wz-theme-card.wz-theme-card-nomad .wz-theme-nameblock{ bottom:22px; }
 }
+
+/* the tile of the land as it is drawn now (nomad/Plate.tsx, NomadLand): the colors of the land itself, night first */
+.wz-nomad-plate{ position:absolute; inset:0; width:100%; height:100%; --s0:#140607; --sm:#2A0A0A; --s1:#B54D25; --f0:#4A170F; --f1:#2A0C08; --far:#2B0D09; --l0:#7A2B17; --l1:#3A120B; --d0:#210906; --d1:#2A0C08; --r0:#2E0E09; --r1:#1C0706; }
+.wz-theme-card-nomad[data-tone='light'] .wz-nomad-plate{ --s0:#E7E0C8; --sm:#F7EDD8; --s1:#FCF1DC; --f0:#F3E4CC; --f1:#FAE9D3; --far:#E9D6B8; --l0:#E9C99F; --l1:#D8B58C; --d0:#B9A797; --d1:#CDBBA9; --r0:#F3D9B4; --r1:#D6B48C; }
+.wz-nomad-plate .sky-0{ stop-color:var(--s0); } .wz-nomad-plate .sky-m{ stop-color:var(--sm); } .wz-nomad-plate .sky-1{ stop-color:var(--s1); }
+.wz-nomad-plate .flat-0{ stop-color:var(--f0); } .wz-nomad-plate .flat-1{ stop-color:var(--f1); }
+.wz-nomad-plate .lit-0{ stop-color:var(--l0); } .wz-nomad-plate .lit-1{ stop-color:var(--l1); }
+.wz-nomad-plate .shade-0{ stop-color:var(--d0); } .wz-nomad-plate .shade-1{ stop-color:var(--d1); }
+.wz-nomad-plate .side-0{ stop-color:var(--r0); } .wz-nomad-plate .side-1{ stop-color:var(--r1); }
+.wz-nomad-plate .far{ fill:var(--far); } .wz-nomad-plate .stars{ fill:#F3EAD9; }
+.wz-theme-card-nomad[data-tone='light'] .wz-nomad-plate .stars{ display:none; }
+/* the first-open chooser: its "Start in Nomad" line is a bar of its own at the foot; the land stands on it, not under it */
+.wz-chooser-tile.wz-theme-card-nomad .wz-nomad-plate{ height:calc(100% - 44px); }

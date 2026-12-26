@@ -22,6 +22,7 @@ import { PrintWith } from './printPages';
 import { changesFacts, changesPreview, keptDoc } from './changesOut';
 import type { SubmissionFace } from '../store/submissionFacts';
 import { ExportBefore } from './ExportBefore';
+import { projectWithPages } from './publishProject';
 import { fromWorld } from './exportWorld';
 import { toWorldSection } from './worldDoor';
 import { ExportMakes } from './ExportMakes';
@@ -31,8 +32,9 @@ import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 
 const ExportWorldPack = lazy(() => import('./ExportWorldPack'));   // her world's side of the window: loaded when she asks for it
+const ExportProject = lazy(() => import('./ExportProject'));   // every Page of her Project as one file: loaded when she asks for it
 type Way = ProseKind;
-const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskTermId }[] = [
+export const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskTermId }[] = [
   { id: 'docx', ext: '.docx', name: 'exportWord', for: 'exportWordFor', go: 'exportGoDocx' },
   { id: 'pdf', ext: '.pdf', name: 'exportPdf', for: 'exportPdfFor', go: 'exportGoPdf' },
   { id: 'html', ext: '.html', name: 'exportWeb', for: 'exportWebFor', go: 'exportGoHtml' },
@@ -81,6 +83,10 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const [inWorld, setInWorld] = useState(false);
   const worldProject = useMemo(() => hasWorldFor(entryId, { timeline: t('guideProjBoardTimeline'), untitled: t('reorgUntitled'), event: t('eventKind') }), [entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
   const worldKeys = useRef<((key: string, tag: string) => boolean) | null>(null);
+  // THIS PROJECT (Fable, Dec 25): offered where her Project holds another Page besides this one
+  const [inProject, setInProject] = useState(false);
+  const project = useMemo(() => projectWithPages(entryId), [entryId]);
+  const projectKeys = useRef<((key: string, tag: string) => boolean) | null>(null);
   const tick = useRef<HTMLButtonElement>(null);
   const copiedTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
@@ -250,12 +256,27 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     e.stopPropagation();
     if (e.key === 'Tab') { tabRound(e, ref.current); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (inProject) { if (projectKeys.current?.(e.key, tag)) e.preventDefault(); return; }
     if (inWorld) { if (worldKeys.current?.(e.key, tag)) e.preventDefault(); return; }
     if (/^[1-9]$/.test(e.key) && Number(e.key) <= WAYS.length) { e.preventDefault(); choose(WAYS[Number(e.key) - 1].id); }
     else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); void run(way); }
   };
   const first = chosen[0] ?? doc.parts[0];
-  const scope = worldProject ? <ScopeSwitch world={inWorld} onPick={(w) => { setInWorld(w); setPanel(null); unrest(); }} /> : undefined;
+  const scope = worldProject || project ? (
+    <ScopeSwitch world={inWorld} noWorld={!worldProject} onPick={(w) => { setInWorld(w); setInProject(false); setPanel(null); unrest(); }}
+      project={project ? { on: inProject, pick: () => { setInProject(true); setInWorld(false); setPanel(null); unrest(); } } : undefined} />
+  ) : undefined;
+
+  if (inProject && project) {
+    return createPortal(
+      <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
+        <div ref={ref} className="wz-export" data-export-window="" data-scope="project" role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
+          <Suspense fallback={null}><ExportProject drawerId={project} way0={way} keysRef={projectKeys} winRef={ref} scope={scope} onClose={onClose} /></Suspense>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
 
   if (inWorld && worldProject) {
     return createPortal(

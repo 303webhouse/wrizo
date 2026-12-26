@@ -15,6 +15,7 @@
 //   N8  in Flux the one "?" stands beside that head's +, on its row, and opening it does not move the Page
 //   W1  in Nomad the middle tab shows the word Notes, not the Sources glyph (Nick, Dec 16: a place with no glyph of his stays a word); Plan and Feedback keep theirs
 import { withHarness } from '../runtime-verify.mjs';
+const { menuAt } = await import('../menu-at.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -45,9 +46,13 @@ async function open(app, theme, id) {
   await sleep(1200);
   await press(app, '.reorg-top [data-mode-key="draft"]');
   await sleep(800);
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+  // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+  //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+  await menuAt(app, 'right', 'plan');
 }
-const notesTab = async (app) => { await press(app, '#wz-tutor-tab-links'); await sleep(600); };
+// SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+//> const notesTab = async (app) => { await press(app, '#wz-tutor-tab-links'); await sleep(600); };
+const notesTab = async (app) => { await menuAt(app, 'right', 'links'); await sleep(600); };
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
@@ -85,7 +90,9 @@ await withHarness(async (app) => {
       ok(`N1 [${name}]: From This Page lists this Page's two notes, newest first, with their words and when; the other Page's note and the note from no Page are not there`,
         rows.length === 2 && /Warden was a diver/.test(rows[0].words) && /Odren coat/.test(rows[1].words) && rows.every((r) => r.when.length > 0), rows);
       const head = await app.evalJs("(document.querySelector('[data-notes-here] [data-notes-here-head]')?.textContent || '').replace(/\\s+/g, ' ').trim()");
-      ok(`N2 [${name}]: the head says From This Page and how many`, /^from this page\b/i.test(head) && /\b2\b/.test(head), head);
+      // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+      //> ok(`N2 [${name}]: the head says From This Page and how many`, /^from this page\b/i.test(head) && /\b2\b/.test(head), head);
+      ok(`N2 [successor] [${name}]: a blank note stands first, with no head and no count`, !head && await there(app, '[data-notes-here] [data-notes-here-blank]'), head);
     });
   }
 
@@ -97,26 +104,48 @@ await withHarness(async (app) => {
     ok('N4: the Sources list stands under the group', await app.evalJs("(() => { const g = document.querySelector('[data-notes-here]'), s = document.querySelector('[data-back-assets]'); return !!g && !!s && !!(g.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING); })()"));
 
     await app.evalJs("window.__ed = document.querySelector('.forward-only-editor'); null");
-    await press(app, '#wz-tutor-tab-tutor'); await sleep(500);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+    //> await press(app, '#wz-tutor-tab-tutor'); await sleep(500);
+    await menuAt(app, 'right', 'tutor'); await sleep(500);
     const r0 = await app.evalJs(RECT);
     await notesTab(app);
     const r1 = await app.evalJs(RECT);
-    await press(app, '#wz-tutor-tab-tutor'); await sleep(500);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+    //> await press(app, '#wz-tutor-tab-tutor'); await sleep(500);
+    await menuAt(app, 'right', 'tutor'); await sleep(500);
     const r2 = await app.evalJs(RECT);
     ok('P1: changing between Feedback and Notes leaves the Page\'s rect and its editor as they were', !!r0 && same(r0, r1) && same(r0, r2) && (await app.evalJs("window.__ed === document.querySelector('.forward-only-editor')")), { r0, r1, r2 });
 
     await notesTab(app);
-    ok('A1a: the + is beside the head', await there(app, '[data-notes-here] [data-notes-here-new]'));
-    await press(app, '[data-notes-here] [data-notes-here-new]');
-    await app.waitFor("!!document.querySelector('[data-new-note] textarea')", { label: 'the New Note box', timeout: 5000 }).catch(() => {});
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> ok('A1a: the + is beside the head', await there(app, '[data-notes-here] [data-notes-here-new]'));
+    ok('A1a [successor]: a blank note stands to type in', await there(app, '[data-notes-here] [data-notes-here-blank]'));
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> await press(app, '[data-notes-here] [data-notes-here-new]');
+    // PARKED (INK, Dec 25: a click() from a script gives a text box no caret, so the words went to the Page behind it: a real pointer press, as a hand makes). As it stood, verbatim:
+    //> await press(app, '[data-notes-here] [data-notes-here-blank]');
+    const at = await app.evalJs("(() => { const r = document.querySelector('[data-notes-here] [data-notes-here-blank]')?.getBoundingClientRect(); return r ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()");
+    if (at) { await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); }
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> await app.waitFor("!!document.querySelector('[data-new-note] textarea')", { label: 'the New Note box', timeout: 5000 }).catch(() => {});
+    // she types straight into the blank note
     await sleep(300);
-    const named = await app.evalJs("(document.querySelector('[data-new-note] .wz-note-from-name')?.textContent || '').trim()");
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> const named = await app.evalJs("(document.querySelector('[data-new-note] .wz-note-from-name')?.textContent || '').trim()");
+    const named = null;
     await app.type('A line jotted from the tab'); await sleep(150);
-    await key(app, 'Enter', 'Enter', 13, 2); await sleep(700);
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> await key(app, 'Enter', 'Enter', 13, 2); await sleep(700);
+    await key(app, 'Enter', 'Enter', 13, 0); await sleep(700);
+    const fromPage = await app.evalJs("(window.wrizoFlushNow(), JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').flatMap((e) => e.boxes || []).find((b) => b.text === 'A line jotted from the tab')?.fromPage || null)");
     const after = await app.evalJs(ROWS);
     const r3 = await app.evalJs(RECT);
-    ok('A1: the + opens New Note with her Page named in it; Keep puts the note at the top of From This Page at once; the Page is the same editor in the same rect',
-      /Chapter one/.test(named) && after.length === 3 && /jotted from the tab/.test(after[0].words) && same(r3, r0) && (await app.evalJs("window.__ed === document.querySelector('.forward-only-editor')")), { named, after, r0, r3 });
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> ok('A1: the + opens New Note with her Page named in it; Keep puts the note at the top of From This Page at once; the Page is the same editor in the same rect',
+    ok('A1 [successor]: Enter in the blank note keeps it with her Page, at the top at once; the Page is the same editor in the same rect',
+      // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+      //> /Chapter one/.test(named) && after.length === 3 && /jotted from the tab/.test(after[0].words) && same(r3, r0) && (await app.evalJs("window.__ed === document.querySelector('.forward-only-editor')")), { named, after, r0, r3 });
+      fromPage === 'ns-a' && after.length === 3 && /jotted from the tab/.test(after[0].words) && same(r3, r0) && (await app.evalJs("window.__ed === document.querySelector('.forward-only-editor')")), { fromPage, after, r0, r3 });
 
     await press(app, '[data-notes-here] [data-notes-here-row]'); await sleep(1500);
     const onBoard = await app.evalJs("location.hash");
@@ -131,7 +160,9 @@ await withHarness(async (app) => {
     await open(app, 'machina', 'ns-e');
     await notesTab(app);
     const rows = await app.evalJs(ROWS);
-    ok('N3: a Page with no notes has the head and the +, and no rows', rows.length === 0 && (await there(app, '[data-notes-here] [data-notes-here-head]')) && (await there(app, '[data-notes-here] [data-notes-here-new]')), rows);
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> ok('N3: a Page with no notes has the head and the +, and no rows', rows.length === 0 && (await there(app, '[data-notes-here] [data-notes-here-head]')) && (await there(app, '[data-notes-here] [data-notes-here-new]')), rows);
+    ok('N3 [successor]: a Page with no notes has the blank note, and no rows', rows.length === 0 && (await there(app, '[data-notes-here] [data-notes-here-blank]')), rows);
     await open(app, 'machina', 'ns-b');
     await notesTab(app);
     const b = await app.evalJs(ROWS);
@@ -151,7 +182,9 @@ await withHarness(async (app) => {
     await app.evalJs("document.querySelector('.wz-tutor-panel .wz-help')?.click(); null"); await sleep(250);
     const r1 = await app.evalJs(RECT);
     await app.evalJs("document.querySelector('.wz-tutor-panel .wz-help')?.click(); null"); await sleep(200);
-    ok('N8: in Flux the one "?" stands beside the Sources head\'s +, on its row, and opening it does not move the Page', note && note.n === 1 && note.oneRow === true && note.row === false && same(r0, r1), { note, r0, r1 });
+    // PARKED (INK, Dec 25: the insides of Notes carry no "?" (Fable, Dec 25, 3:11 and 4:19 am)). As it stood, verbatim:
+    //> ok('N8: in Flux the one "?" stands beside the Sources head\'s +, on its row, and opening it does not move the Page', note && note.n === 1 && note.oneRow === true && note.row === false && same(r0, r1), { note, r0, r1 });
+    ok('N8 [successor]: in Flux no "?" stands in Notes, and the Page is where it was', note && note.n === 0 && note.a === true && same(r0, r1), { note, r0, r1 });
   });
 
   await one('Nomad', async () => {
@@ -159,7 +192,9 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')", { label: 'Nomad page', timeout: 25000 }).catch(() => {});
     await sleep(1500);
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+    //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+    await menuAt(app, 'right', 'plan');
     const t = await app.evalJs("(() => { const one = (id) => { const e = document.querySelector('#wz-tutor-tab-' + id); if (!e) return null; return { text: (e.textContent || '').trim(), size: parseFloat(getComputedStyle(e).fontSize), glyph: getComputedStyle(e, '::before').content }; }; return { theme: document.documentElement.getAttribute('data-theme'), plan: one('plan'), links: one('links'), tutor: one('tutor') }; })()");
     ok('W1: in Nomad the middle tab shows the word Notes and no glyph; Plan and Feedback keep their glyphs', t.theme === 'nomad' && t.links && t.links.text === 'Notes' && t.links.size > 0 && /^(none|normal)$/.test(t.links.glyph) && t.plan.size === 0 && t.tutor.size === 0 && t.plan.glyph !== 'none', t);
   });

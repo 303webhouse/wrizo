@@ -19,6 +19,9 @@
 // Run (the Actions harness):  node apps/desktop/scripts/harness/my-presets-other-pickers.mjs
 process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
+// and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
+import { newMine, newMineDoor, newHasMine, shutNew } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
@@ -102,7 +105,8 @@ const afterDeck = (app, id) => app.evalJs(`(() => { const e = (${ALL}).find((x) 
 const openProjectGuide = async (app) => {
   await open(app, 'ot-loose');
   if (!(await has(app, '.wz-reorg-projects'))) await press(app, '[data-reorg-rail] [data-category=reorg-projects]', 800);
-  await press(app, '.wz-reorg-projects [data-new="project"]', 900);
+  //> await press(app, '.wz-reorg-projects [data-new="project"]', 900);
+  await press(app, '[data-onelist] [data-new="project"]', 900);
   return has(app, '[data-guide]');
 };
 const openProjectBox = async (app) => { await openProjectGuide(app); await press(app, '[data-guide-mine]', 900); return has(app, '[data-my-presets]'); };

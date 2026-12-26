@@ -75,7 +75,10 @@ async function press(app, sel) {
 const menuItems = async (app) => {
   await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null");
   await sleep(380);
-  if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) await press(app, '.wz-sliver [data-doc-kind]');
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) await press(app, '.wz-sliver [data-doc-kind]');
+  if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) await press(app, '.wz-sliver [data-doc-menu-item="special"]');
+  if (!(await app.evalJs("!!document.querySelector('[data-doc-menu] [data-doc-sub=presets]')"))) await press(app, '[data-doc-menu] [data-doc-kind]');
   return (await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-doc-menu-item]')].map((b) => b.getAttribute('data-doc-menu-item'))")) || [];
 };
 const openFold = async (app) => {

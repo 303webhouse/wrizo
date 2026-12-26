@@ -50,6 +50,10 @@ const DEFAULT_DIST = path.resolve(HERE, '..', 'dist-web');
 // landing switched OFF (window.__wrizoNoLanding, read by components/LandingGate.tsx) unless WS_LANDING=1, which only
 // scripts/harness/resume-on-open.mjs sets. Served in the HTML itself, not injected after launch, so even the very first
 // document is covered; a localStorage.clear() in a harness cannot undo it.
+// (exported for nomad-old-look-unit.mjs)
+export const oldLookNames = () => readFileSync(path.join(HERE, 'harness', 'nomad-old-look.txt'), 'utf8').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+export const readsOldLook = (script) => !!script && oldLookNames().includes(path.basename(script));
+
 function noLandingIndex(body) {
   // BIG PROJECTS 1a: the same for the Top Drawer bootstrap (window.__wrizoNoBootstrap, read by components/PlaceBootstrap.tsx) - ~150 harnesses seed their own accounts and
   // must not be handed a Drawer. WS_PLACE=1 (scripts/harness/big-projects-1a.mjs) leaves it on.
@@ -66,6 +70,15 @@ function noLandingIndex(body) {
   // THE FLOURISH DEFAULT (Nick, Nov 26: each theme's flourish is on until she turns it off): a file that does not ask keeps the style-decided lane it was written
   // against (window.__wrizoFlourishPin, read by src/store/flourish.ts) unless WS_FLOURISH=1 (scripts/harness/flourish-notice.mjs).
   if (process.env.WS_FLOURISH !== '1') flags += 'window.__wrizoFlourishPin=true;';
+  // THE RAIL THAT GROWS (MOBILE-B, Dec 25): a new writer's rail holds only the places with something in them. A file that does not ask keeps the whole rail it was
+  // written against (window.__wrizoRailFull, read by src/reorg/railGrows.ts) unless WS_RAIL_GROWS=1 (scripts/harness/rail-grows-dec25.mjs).
+  if (process.env.WS_RAIL_GROWS !== '1') flags += 'window.__wrizoRailFull=true;';
+  // PIECE O (MOBILE-B, Dec 25): Settings keeps the account behind one row, closed. A file that does not ask finds it open, as the rows were written against
+  // (window.__wrizoAccountOpen, read by components/cascade/SettingsPanel.tsx) unless WS_ACCOUNT_FOLD=1.
+  if (process.env.WS_ACCOUNT_FOLD !== '1') flags += 'window.__wrizoAccountOpen=true;';
+  // NOMAD'S OLD LOOK (Fable, Dec 25, 9:09 am: "by a list"): the checks named in harness/nomad-old-look.txt, and only those, open Nomad as it was before the land was drawn again (window.__wrizoLand, read by
+  // src/nomad/newLand.ts; ?land= in an address wins). nomad-old-look-unit.mjs
+  if (readsOldLook(process.argv[1])) flags += "window.__wrizoLand='0';";
   // THE FIRST-TIME INTAKE IS ON FOR EVERYONE (FIX, Dec 16; src/store/intakeGate.ts). A file written for the door without it (the sign-up panel from the front, the first-run gate on a Page, a phone's two doors) sets
   // WS_INTAKE=0 and its device holds the way back (wrizo-intake = 0) on every load, after a localStorage.clear() too. Unset = the app as it ships (intake-on-dec16.mjs, intake*.mjs).
   if (process.env.WS_INTAKE === '0') flags += "try{localStorage.setItem('wrizo-intake','0')}catch(e){}";

@@ -45,7 +45,9 @@ const PROBE = `(() => {
     names: Object.fromEntries(rows.map((r) => [r.getAttribute('data-tc-colour'), r.querySelector('.wz-tc-hint')?.textContent ?? null])),
     notes: [...document.querySelectorAll('[data-tc-moved]')].map((e) => e.textContent),
     toneRowOff: toneRow.length ? toneRow.every((b) => b.matches(':disabled')) : null,
-    tabs: [...document.querySelectorAll('.arbor2-c2 .wz-drawer-tab')].map((b) => { const s = getComputedStyle(b), l = getComputedStyle(b, '::before'), fill = rgb(l.content !== 'none' && l.position === 'absolute' ? l.backgroundColor : s.backgroundColor); return { bg: rgb(s.backgroundColor), word: ratio(rgb(s.backgroundColor), rgb(s.color)), on: b.getAttribute('data-on') === 'true', fill, fillWord: ratio(fill, rgb(s.webkitTextFillColor || s.color)) }; }),
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+    //> tabs: [...document.querySelectorAll('.arbor2-c2 .wz-drawer-tab')].map((b) => { const s = getComputedStyle(b), l = getComputedStyle(b, '::before'), fill = rgb(l.content !== 'none' && l.position === 'absolute' ? l.backgroundColor : s.backgroundColor); return { bg: rgb(s.backgroundColor), word: ratio(rgb(s.backgroundColor), rgb(s.color)), on: b.getAttribute('data-on') === 'true', fill, fillWord: ratio(fill, rgb(s.webkitTextFillColor || s.color)) }; }),
+    tabs: [...document.querySelectorAll('.wz-pgedge .wz-drawer-tab')].map((b) => { const s = getComputedStyle(b), l = getComputedStyle(b, '::before'), fill = rgb(l.content !== 'none' && l.position === 'absolute' ? l.backgroundColor : s.backgroundColor); return { bg: rgb(s.backgroundColor), word: ratio(rgb(s.backgroundColor), rgb(s.color)), on: b.getAttribute('data-on') === 'true', fill, fillWord: ratio(fill, rgb(s.webkitTextFillColor || s.color)) }; }),
     stripBg: strip ? rgb(getComputedStyle(strip).backgroundColor) : null,
     custom,
   };
@@ -135,7 +137,7 @@ await withHarness(async (app) => {
 
     if (t.id === 'plateau') {
       const before = await S();
-      ok('Arbor (premise): the folder tabs are there, in more than one cloth', before.tabs.length >= 2 && new Set(before.tabs.map((x) => J(x.bg))).size > 1, before.tabs);
+      ok('Arbor (premise): the icons are there, in more than one cloth', before.tabs.length >= 2 && new Set(before.tabs.map((x) => J(x.bg))).size > 1, before.tabs);
       for (const [i, cloth] of [[1, '#56632E'], [2, '#7FA0BC']]) {
         await swatch('tabs', i);
         const s = await S();
@@ -144,7 +146,7 @@ await withHarness(async (app) => {
         const shut = s.tabs.filter((x) => !x.on), open = s.tabs.filter((x) => x.on);
         // PARKED (Nick, Dec 15: the open tab keeps its own colour, not brass). The line, verbatim:
         //  ok(`Arbor T${i}-B: Tab colours swatch ${i + 1} - every shut folder tab is ${cloth} and the open ones stay brass, every word readable; it is saved`, shut.length >= 2 && shut.every((x) => near(x.bg, rgbOf(cloth)) && x.word >= 4.5) && open.length >= 1 && open.every((x) => near(x.fill, [242, 162, 58]) && x.fillWord >= 4.5) && s.custom?.plateau?.tabs === cloth, { tabs: s.tabs, saved: s.custom?.plateau });
-        ok(`Arbor T${i}-C: Tab colours swatch ${i + 1} - every folder tab, shut or open, is ${cloth}, every word readable; it is saved`, shut.length >= 2 && open.length >= 1 && shut.every((x) => near(x.bg, rgbOf(cloth)) && x.word >= 4.5) && open.every((x) => near(x.fill, rgbOf(cloth)) && x.fillWord >= 4.5) && s.custom?.plateau?.tabs === cloth, { tabs: s.tabs, saved: s.custom?.plateau });
+        ok(`Arbor T${i}-C: Tab colours swatch ${i + 1} - every icon of both menus, shut or open, is ${cloth}, every word readable; it is saved`, shut.length >= 2 && open.length >= 1 && shut.every((x) => near(x.bg, rgbOf(cloth)) && x.word >= 4.5) && open.every((x) => near(x.fill, rgbOf(cloth)) && x.fillWord >= 4.5) && s.custom?.plateau?.tabs === cloth, { tabs: s.tabs, saved: s.custom?.plateau });
       }
       await swatch('tabs', 0);
       const g = await S();

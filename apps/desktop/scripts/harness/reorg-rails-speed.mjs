@@ -26,6 +26,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+import { rowMenu, pick, shutMenu } from './one-list/doors.mjs';
 import { isOnBox, timingGate } from '../lib/timing-gate.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -107,7 +108,9 @@ await withHarness(async (app) => {
       await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-projects\"]')?.click()"); await sleep(500);
       // pinned only if not pinned already: since Nick's ruling Nov 18 the pins are SAVED, so a reload keeps the last round's and a blind toggle
       // would unpin them (run 44408993606, P1 read 0 pins in R rounds 2 and 4)
-      for (const id of made.drawers) { await app.evalJs(`(() => { const b = document.querySelector('[data-reorg-pin-toggle="${id}"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); })()`); await sleep(120); }
+      // SUPERSEDED (FIX, Dec 25: the menu review's piece E - a Project's pin is a line of its row's ⋯). The line as it stood, verbatim:
+      //> for (const id of made.drawers) { await app.evalJs(`(() => { const b = document.querySelector('[data-reorg-pin-toggle="${id}"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); })()`); await sleep(120); }
+      for (const id of made.drawers) { if (await rowMenu(app, id)) { if (!(await pick(app, '/^Pin$/'))) await shutMenu(app); } await sleep(120); }
       await app.evalJs("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))"); await sleep(600);
     }
     // SUPERSEDED (Dec 1: her first Page is pinned for her once (Nick, Nov 30; Fable, 5:07 pm), so the rail holds a Page pin beside her Project pins). The count's original line, verbatim; its successor counts her Project pins:

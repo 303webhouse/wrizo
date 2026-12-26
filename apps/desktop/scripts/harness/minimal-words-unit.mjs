@@ -20,8 +20,18 @@ const rel = (f) => path.relative(SRC, f).split(path.sep).join('/');
 const bare = (text) => text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, '')).split(/\r?\n/).map((line) => line.replace(/(^|\s)\/\/.*$/, '$1')).join('\n');
 const hits = (re) => files.flatMap((f) => bare(fs.readFileSync(f, 'utf8')).split('\n').flatMap((line, i) => (re.test(line.replace(/data-distraction-free/g, '')) ? [`${rel(f)}:${i + 1} ${line.trim().slice(0, 110)}`] : [])));
 
-const old = hits(/distraction[ -]free/i);
-ok('MW1 no words in the app read "Distraction Free"', old.length === 0, `${old.length}: ${old.join(' | ')}`);
+// PARKED (TRUST, Dec 25; Fable, 8:41 am: "distraction free" in reorg/find/findTools.ts is a word SHE may type into Find to reach Minimal; no screen shows it), the old lines verbatim:
+//>const old = hits(/distraction[ -]free/i);
+//>ok('MW1 no words in the app read "Distraction Free"', old.length === 0, `${old.length}: ${old.join(' | ')}`);
+// SUCCESSOR: a tool's search words are left out BY NAME (that file, that word, inside a tool's own list of everyday words) and nothing else is.
+const SEARCH_WORD = { file: 'reorg/find/findTools.ts', word: 'distraction free' };
+const unsought = (line) => (line.startsWith(`${SEARCH_WORD.file}:`) && /^\S+:\d+ tool\(/.test(line) ? !/distraction[ -]free/i.test(line.replace(/\[[^\]]*\], '[a-z]+', \[[^\]]*\]/, (m) => m.replace(`'${SEARCH_WORD.word}', `, '').replace(`, '${SEARCH_WORD.word}'`, ''))) : false);
+const whole = (re) => files.flatMap((f) => bare(fs.readFileSync(f, 'utf8')).split('\n').flatMap((line, i) => (re.test(line.replace(/data-distraction-free/g, '')) ? [`${rel(f)}:${i + 1} ${line.trim()}`] : [])));
+const old = whole(/distraction[ -]free/i).filter((l) => !unsought(l));
+ok('MW1 no words in the app read "Distraction Free"', old.length === 0, `${old.length}: ${old.map((l) => l.slice(0, 140)).join(' | ')}`);
+// its mutant: the same words on a screen are still caught, in that file's own words too
+const onScreen = ["store/lexicon/canonical/chrome.ts:1 sessionQuiet: 'Distraction Free',", `${SEARCH_WORD.file}:1 tool('minimal', 'distraction free', ['stripSettings'], 'look', ['quiet'], {}),`, `${SEARCH_WORD.file}:2 const HEAD = 'Distraction Free';`];
+ok('MW1 (mutant): the words on a screen are still caught, there as anywhere', onScreen.filter((l) => !unsought(l)).length === onScreen.length, onScreen.filter((l) => unsought(l)).join(' | '));
 const called = hits(/\bdistractions\b/i);
 ok('MW2 no words call anything "distractions"', called.length === 0, called.join(' | '));
 

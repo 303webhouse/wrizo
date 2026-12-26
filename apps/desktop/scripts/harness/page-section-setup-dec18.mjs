@@ -8,6 +8,8 @@
 //   PS7  the second fold's word is each theme's own (Section Setup; Arbor "Section setup"; Machina and Nomad "Section Setup"; Flux "Section frame")
 // No new saved field: every write is one of the five keys that were already in `pageSettings`.
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/page-section-setup-dec18.mjs
+// Nomad has what every look has (Fable, Dec 25, 7:19 am). The lines written for its old look stand, and are asked again only of a build that shows it (?land=0): set OLD_LOOK to true there
+const OLD_LOOK = false, oldNomad = (id) => id === 'nomad' && OLD_LOOK;
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
@@ -24,9 +26,13 @@ const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log
 //   { id: 'nomad', name: 'nomad', attr: 'data-nomad-room', day: 'light', word: 'Section Setup' },
 // ];
 const THEMES = [
-  { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'light', first: 'Page settings', word: 'Section settings' },
+  // PARKED (EXPORT, Dec 25: one set of words (Fable, Dec 25, 2:44 am and 2:51: "Flux says Page Settings and Tags"; "both capitals in Arbor and Flux")). The line as it stood, verbatim:
+  // { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'light', first: 'Page settings', word: 'Section settings' },
+  { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'light', first: 'Page Settings', word: 'Section Settings' },
   { id: 'machina', name: 'machina', attr: 'data-machina2-room', day: 'light', first: 'Page Settings', word: 'Section Settings' },
-  { id: 'flux', name: 'flux', attr: 'data-page', day: 'light', first: 'Frame settings', word: 'Section settings' },
+  // PARKED (EXPORT, Dec 25: one set of words (Fable, Dec 25, 2:44 am and 2:51: "Flux says Page Settings and Tags"; "both capitals in Arbor and Flux")). The line as it stood, verbatim:
+  // { id: 'flux', name: 'flux', attr: 'data-page', day: 'light', first: 'Frame settings', word: 'Section settings' },
+  { id: 'flux', name: 'flux', attr: 'data-page', day: 'light', first: 'Page Settings', word: 'Section Settings' },
   { id: 'nomad', name: 'nomad', attr: 'data-nomad-room', day: 'light', first: 'Page Settings', word: 'Section Settings' },
 ];
 const WORDS = 'The morning light came in low across the table, and she began to write.';
@@ -64,7 +70,8 @@ try {
       await ev(theme.id === 'flux' ? `window.wrizoThemePrefs.set({ page: ${q(theme.day)} }); null` : `document.documentElement.setAttribute('data-room', ${q(theme.day)}); null`);
       await sleep(700);
       if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
-      await click('#wz-sliver-tab-text', 400);
+      // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+      await click('#wz-sliver-tab-text:not([aria-selected="true"])', 400);
     };
 
     for (const theme of THEMES) {
@@ -79,8 +86,14 @@ try {
       const menuHad = await click('[data-doc-kind]', 500);
       const setupRow = await ev("!!document.querySelector('[data-doc-menu-item=\"setup\"]')");
       await click('[data-doc-kind]', 300); await click('#wz-sliver-tab-text', 400);
-      ok(`PS1 ${T} the Text tab holds More, Page Setup, Section Setup, Tags in that order, both shut; no foot icon; the kind menu has no Page Setup row`,
-        at('more') >= 0 && at('more') < at('pagesetup') && at('pagesetup') < at('sectionsetup') && at('sectionsetup') < at('tags') && shut.every((x) => x === 'false') && !icon && !setupRow, { folds, shut, icon, menuHad, setupRow });
+      // PARKED (EXPORT, Dec 25: the Text menu's foot is More Tools (Tags inside it), Page Settings, Section Settings (menu-review brief, piece B); Nomad keeps the old tab). As the lines stood, verbatim:
+      //   ok(`PS1 ${T} the Text tab holds More, Page Setup, Section Setup, Tags in that order, both shut; no foot icon; the kind menu has no Page Setup row`,
+      //     at('more') >= 0 && at('more') < at('pagesetup') && at('pagesetup') < at('sectionsetup') && at('sectionsetup') < at('tags') && shut.every((x) => x === 'false') && !icon && !setupRow, { folds, shut, icon, menuHad, setupRow });
+      const tagsIn = await ev("!!document.querySelector('.wz-sliver-panel [data-text-fold-body=\"more\"] [data-text-fold=\"tags\"]')");
+      const oneAfterMore = oldNomad(theme.id) ? at('sectionsetup') < at('tags') : tagsIn;
+      ok(oldNomad(theme.id) ? `PS1 ${T} the Text tab holds More, Page Setup, Section Setup, Tags in that order, both shut; no foot icon; the kind menu has no Page Setup row`
+        : `PS1 [successor] ${T} More Tools (Tags inside it), then Page Settings, then Section Settings, all shut; no foot icon; the kind menu has no Page Setup row`,
+        at('more') >= 0 && at('more') < at('pagesetup') && at('pagesetup') < at('sectionsetup') && oneAfterMore && shut.every((x) => x === 'false') && !icon && !setupRow, { folds, shut, tagsIn, icon, menuHad, setupRow });
       // PS7: the second fold's word
       const word = await ev("(() => (document.querySelector('[data-text-fold=\"sectionsetup\"] .reorg-text-fold-word') || {}).textContent || null)()");
       // SUPERSEDED (POLISH, Dec 19): read the second fold's word only. As it stood: ok(`PS7 ${T} the second fold is called "${theme.word}"`, word === theme.word, { word });

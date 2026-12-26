@@ -1,5 +1,7 @@
+import { useId } from 'react';
 import '../styles/nomad-tile.css';
 import { glyphByName } from './glyphs';
+import { NEW_LAND } from './newLand';
 
 // NOMAD'S TILE (S5; brief: "in its own look"). The splash's picture at rest: dry channels in the sand that split and rejoin toward the horizon, one brass route changing sides at each stage, the five stage
 // glyphs of the registry set along it, smaller as they go. The narrow pop-out's short card has no height for that, so it carries the same five in one row. Fetched only where the tile shows (components/ThemePicker NomadPlate). No colour here: styles/nomad-tile.css gives it Nomad's day or night.
@@ -81,7 +83,30 @@ function NomadTall() {
   );
 }
 
-// both are drawn; the stylesheet shows the one the card has room for
+// THE TILE OF THE LAND AS IT IS DRAWN NOW (Fable, Dec 25; nomad/newLand.ts): the land itself in a few flat shapes, the sky, the far dunes, one dune and its shade, another beside it, stars by night. No path, no glyph, no ring:
+// they are not on that land any more. One drawing for every size of card: its foot always shows. The colors are the land's own (styles/nomad-tile.css).
+const STARS: [number, number, number][] = [[18, 14, 0.7], [43, 26, 0.5], [71, 10, 0.6], [97, 21, 0.8], [108, 41, 0.5], [28, 40, 0.45]];
+function NomadLand() {
+  const k = useId().replace(/[^\w-]/g, '');   // two tiles can stand on one screen, by day and by night: each has its own fills
+  const fade = (n: string, down: boolean, mid = false) => (
+    <linearGradient id={`${k}${n}`} x1="0" y1="0" x2={down ? 0 : 1} y2="1"><stop offset="0" className={`${n}-0`} />{mid ? <stop offset=".6" className={`${n}-m`} /> : null}<stop offset="1" className={`${n}-1`} /></linearGradient>
+  );
+  const fill = (n: string) => `url(#${k}${n})`;
+  return (
+    <svg className="wz-nomad-plate" aria-hidden="true" viewBox="0 0 120 120" preserveAspectRatio="xMidYMax slice">
+      <defs>{fade('sky', true, true)}{fade('flat', true)}{fade('lit', false)}{fade('shade', false)}{fade('side', false)}</defs>
+      <rect width="120" height="80" fill={fill('sky')} />
+      <g className="stars">{STARS.map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} />)}</g>
+      <rect y="78" width="120" height="42" fill={fill('flat')} />
+      <path className="far" d="M0 79.500C14 75.500 24 76 36 78.500C52 76 60 77.500 70 78.500C86 74.500 100 76 120 78.500V86C90 81.500 40 82 0 86Z" />
+      <path d="M64 120C70 106 88 93 120 84V120Z" fill={fill('side')} />
+      <path d="M0 93C10 84 21 82 30 85C34 87 33 92 30 97C26 104 36 112 58 120H0Z" fill={fill('lit')} />
+      <path d="M30 85C34 87 33 92 30 97C26 104 36 112 58 120H84C64 114 46 104 40 95C37 90 34 86.500 30 85Z" fill={fill('shade')} />
+    </svg>
+  );
+}
+
+// the old land: both are drawn; the stylesheet shows the one the card has room for
 export function NomadBraid() {
-  return <><NomadTall /><NomadRow /></>;
+  return NEW_LAND ? <NomadLand /> : <><NomadTall /><NomadRow /></>;
 }

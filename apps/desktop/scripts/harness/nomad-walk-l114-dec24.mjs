@@ -6,6 +6,7 @@
 //   G5  the Export window at 1366 with a number, a header and a footer: Page Settings stand to their last line
 //   G6  opened by a key, the rail names the icon that has the focus beside that icon, and takes the name away when she presses on
 // Verdict: `NOMAD-WALK-L114 VERIFY: PASS|FAIL`.
+import { menuAt } from '../menu-at.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 
 if (process.env.HARNESS_PARKED === '1') { console.log('NOMAD-WALK-L114 PARKED: PASS (0 records)'); process.exit(0); }
@@ -51,13 +52,15 @@ await withHarness(async (app) => {
   const DOORS = "[...document.querySelectorAll('.wz-beginnings[data-beginnings=\"board\"] .wz-beginning')].map((e) => [gk.line(e), gk.rgba(getComputedStyle(e).backgroundColor)[3] > .02, gk.read(e)])";
   for (const room of ['dark', 'light']) { await turn(room); await app.mouseMove(683, 740); await sleep(400); const rest = await ev(DOORS), p = await spot('[data-beginning=draw]'); if (p) await app.mouseMove(p.x, p.y); await sleep(450); doors.push([room, rest, await ev("(() => { const e = document.querySelector('[data-beginning=draw]'); return [e.matches(':hover'), gk.line(e), gk.read(e)]; })()")]); }
   await click('[data-beginning=terrain]', 1500); await soft("!!document.querySelector('[data-terrain-keep]')", 20000); await sleep(600); const tray = await ev("['[data-terrain-more]', '[data-terrain-keep]'].map((q) => { const e = document.querySelector(q); return e ? [gk.line(e), gk.read(e)] : null; }).concat([[gk.line(document.querySelector('[data-terrain-tray]')), 9]])");
-  ok('G3 doors and buttons are fills, and read', doors.every(([, rest, over]) => rest.length === 5 && rest.every(([l, f, r]) => l === 0 && f && r >= 4.5) && over[0] && over[1] === 0 && over[2] >= 4.5) && tray.every((x) => x && x[0] === 0 && x[1] >= 4.5), J({ doors, tray }));
+  // PARKED (MAPS, Dec 25, the Map's strip: an empty Map offers two doors, Draw Terrain and Random Terrain; New Card and A Page are on the strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>ok('G3 doors and buttons are fills, and read', doors.every(([, rest, over]) => rest.length === 5 && rest.every(([l, f, r]) => l === 0 && f && r >= 4.5) && over[0] && over[1] === 0 && over[2] >= 4.5) && tray.every((x) => x && x[0] === 0 && x[1] >= 4.5), J({ doors, tray }));
+  ok('G3b doors and buttons are fills, and read', doors.every(([, rest, over]) => rest.length === 2 && rest.every(([l, f, r]) => l === 0 && f && r >= 4.5) && over[0] && over[1] === 0 && over[2] >= 4.5) && tray.every((x) => x && x[0] === 0 && x[1] >= 4.5), J({ doors, tray }));
 
   // G4
   const boards = (n) => ['People', 'Map', 'Timeline', 'Rules', 'Sources'].slice(0, n).map((b, i) => page(`bd-${i}`, b, `, pageType: 'board', boxes: ${J([def('person', 'Person'), card(`c-${i}`, `${b} card\nA line of hers.`, 0.05, 0.05, { cardKind: 'person' })])}`)).join(' '), cc = [];
   for (const [n, w, h] of [[5, 1366, 768], [1, 1366, 768], [5, 2560, 1250]]) {
     await fresh('nomad', `${project} ${page('seven', 'Her younger brother Jory was late, as usual.')} ${boards(n)} ${mode('seven')}`, 'seven', '.forward-only-editor', w, h); await turn('light');
-    await ev("window.wrizoContinuityRoad = { ask() { return Promise.resolve({ ok: true, raw: { pairs: [] } }); }, kept() { return []; }, keep() {} }; null"); await click('.wz-tutor-grip', 1200); await click('#wz-tutor-tab-tutor', 900); await press('[data-cc-door]', 1100);
+    await ev("window.wrizoContinuityRoad = { ask() { return Promise.resolve({ ok: true, raw: { pairs: [] } }); }, kept() { return []; }, keep() {} }; null"); await menuAt(app, 'right', 'tutor'); /* was: await click('.wz-tutor-grip', 1200); await click('#wz-tutor-tab-tutor', 900); */ await press('[data-cc-door]', 1100);
     cc.push([n, w, await ev("(() => { const c = document.querySelector('[data-cc=\"before\"]'); if (!c) return null; const f = c.querySelector('.wz-cc-foot').getBoundingClientRect(), k = c.querySelector('[data-cc-keeps]').getBoundingClientRect(), to = c.querySelector('[data-cc-to]').getBoundingClientRect(), pn = document.querySelector('.wz-tutor-panel').getBoundingClientRect(), l = c.querySelector('.wz-said-rows'), g = c.querySelector('[data-cc-check]').getBoundingClientRect(); return { rows: l.children.length, keeps: Math.round(f.top - k.bottom), to: Math.round(k.top - to.bottom), check: g.bottom <= pn.bottom + 1 && g.top > pn.top, cut: l.scrollHeight - l.clientHeight, seen: Math.round(l.clientHeight / l.children[0].getBoundingClientRect().height * 10) / 10 }; })()")]);
   }
   ok('G4 what it keeps stands over Check', cc.every(([n, , c]) => c && c.keeps >= 0 && c.to >= 0 && c.check && c.rows === n + 1 && c.seen >= 2) && cc[1][2].cut <= 1 && cc[2][2].cut <= 1, J(cc));

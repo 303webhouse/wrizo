@@ -9,6 +9,7 @@
 //   A6  the view's Close is the quiet kind: no fill, with the edge, the ink and the height of the Search button beside it (Fable, Dec 17, 4:05 am)
 //   F   frames for the read: the Board, the picker, the filter, Search's tab and the view
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+import { OPEN_PANEL } from './find-panel-door.mjs';
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
 import os from 'node:os';
@@ -104,7 +105,10 @@ try {
       // A3
       await open('/page/n-board', board);
       worn = await room(attr);
-      const funnel = await press('[data-filter-funnel]');
+      // SUPERSEDED (Dec 25, piece H: no funnel stands until she asks; the filter is Filter Cards, under More), verbatim:
+      //> const funnel = await press('[data-filter-funnel]');
+      await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(400);
+      const funnel = await press('[data-board-filter-door]');
       const controls = await ev("[...document.querySelectorAll('.board-filter button')].map((b) => { const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === b || b.contains(h)); })");
       const add = await press('[data-filter-tag-add]');
       const took = await press('[data-filter-tag="odren"]');
@@ -117,7 +121,9 @@ try {
       // A4
       await open('/page/n-page', "!!document.querySelector('[data-top-search]')");
       worn = await room(attr);
-      const search = await press('[data-top-search]');
+      // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+      //> const search = await press('[data-top-search]');
+      const search = await app.evalJs(OPEN_PANEL);
       const tab = await press('[data-search-menu] [data-search-tags]');
       const open4 = await at('[data-tag-row="odren"] [data-tag-open]');
       const nameReads = await reads('[data-tag-row="odren"] .reorg-tag-name');

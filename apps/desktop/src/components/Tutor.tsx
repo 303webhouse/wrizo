@@ -2,7 +2,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { StoryBible } from '../reorg/StoryBible';
 import { menuTypeOf } from '../reorg/docSettings';
 import { tabWordFor } from '../reorg/pageTypes';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useWriteQuiet, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
 import { useNavigate } from 'react-router-dom';
@@ -26,6 +26,7 @@ import { useMonotonicWordCount } from './FirstRunGate';
 import { capTutorHistory } from '../store/tutorHistory';
 import { drawerArrow, setDrawerInert } from '../store/drawerShell';
 import { SideDrawer, type DrawerTabsConfig } from './SideDrawer';
+import type { DrawerTabItem } from './DrawerTabs';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme } from '../store/theme';
 import { DrawerNote } from './DrawerNote';
@@ -44,6 +45,8 @@ import { usePublishing } from '../reorg/publishPick';
 import { useNoAi } from '../store/noAi';
 import { STUDIO_GATE } from '../store/studioGate';
 import { StudioFeedback } from '../reorg/backMenu/StudioFeedback';
+import { FeedbackHead, FootRow, ReadyAsks } from '../reorg/backMenu/FeedbackHome';
+import { AiMark } from './AiMark';
 import { asksWhereItWent } from '../store/recentlySaved';
 import { RecentlySaved } from './tutor/RecentlySaved';
 import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, setVisitCursor, subscribeTalk, talkVersion, threadOf, visitCursor } from '../store/tutorTalk';
@@ -65,9 +68,12 @@ import { chromeK } from '../reorg/chromeScale';
 import { SprintFeedback } from '../reorg/backMenu/SprintFeedback';
 import { SearchMenu } from '../reorg/search/SearchMenu';
 import { SearchField } from '../reorg/search/SearchField';
-import { noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/searchStore';
-import { requestOpen, noteClosed, registerDrawer, registerOpener } from '../store/menusDrawers';
+import { closeSearch, noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/searchStore';
+import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
 import { DRAWER_MIN, fadeLeftMs, menusOpenInward } from '../store/menusDrawers';
+import { edgeHere, lastMenu, menuLane, noteLastMenu, noteOpenTab, useEdgeSquare } from '../store/pageEdge';
+import { useRailNames } from '../reorg/railNames';
+import { EdgeHandleMark, PageEdge, HeadTool } from '../reorg/edge/PageEdge';
 import { onePanelAt } from '../store/pageScale';
 import { menuWidthFor } from '../store/sizeAt';
 import { getLinkDock, setLinkDock, useLinkDock } from '../store/linkDock';
@@ -484,13 +490,15 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (showDisclosure) return; // the disclosure has no Escape-dismiss, by design (hb1.1's own UnlockCeremony precedent)
+      // a key held for another (Ctrl, before Ctrl + ]) is not typing, and Ctrl + ] shuts this menu itself, below: on a Board, where typing puts the menu away, it shut here and that key opened it again (NOMAD, Dec 25)
+      if (e.key === 'Control' || e.key === 'Meta' || e.key === 'Alt' || e.key === 'Shift' || ((e.ctrlKey || e.metaKey) && e.key === ']')) return;
       const target = e.target as HTMLElement | null;
       // Esc closes the drawer from inside it too, unless a control already handled it; focus returns to the PAGE's editor (her caret where it was) when it was in the drawer, the tab when the page has no editor [Tutor §18, bug-list #49]
       if (e.key === 'Escape' && !e.defaultPrevented) {
         const inDrawer = !!target?.closest?.('.wz-tutor-zone');
         if (getLinkDock(entry.id)) setLinkDock(entry.id, null);   // Esc leaves a docked reader with the dock [Tutor §19]
         setOpen(false); setDocked(false);
-        if (inDrawer) (document.querySelector<HTMLElement>('.forward-only-editor') ?? document.querySelector<HTMLElement>('.wz-tutor-grip'))?.focus({ preventScroll: true });
+        if (inDrawer) (document.querySelector<HTMLElement>('.forward-only-editor') ?? document.querySelector<HTMLElement>(".wz-edge-right [aria-pressed='true']") ?? document.querySelector<HTMLElement>('.wz-tutor-grip'))?.focus({ preventScroll: true });
         return;
       }
       if (target?.closest?.('.wz-tutor-zone')) return;
@@ -539,9 +547,10 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       // #138: on a writing page at 1600 and narrower the page yields to the open drawer (DeskFrame), and the drawer takes ALL the room beside it, never over the page.
       // (Wider windows, the zoom, Boards and the other surfaces keep their older measure.)
       const beside = pageKind === 'prose' && onePanelAt(window.innerWidth) && !liveQuery('.mode-pagecol[data-zoom="true"]');
+      const tab = pageKind === 'board' ? (edgeHere(document.documentElement.getAttribute('data-theme')) ? 0 : TUTOR_TAB_PX) : menuLane(document.documentElement.getAttribute('data-theme'));   // the Edge's icons stand between the Page and the menu (store/pageEdge.ts)
       if (beside || geoMargin >= DRAWER_MIN) {
-        const drawerW = beside ? Math.max(geoMargin, TUTOR_TAB_PX + DRAWER_MIN) : Math.min(geoMargin, TUTOR_TAB_PX + openW);
-        setPanelWidthPx(beside ? Math.floor(drawerW - TUTOR_TAB_PX) : Math.round(drawerW - TUTOR_TAB_PX));   // beside the page, never a rounded pixel onto it
+        const drawerW = beside ? Math.max(geoMargin, tab + DRAWER_MIN) : Math.min(geoMargin, tab + openW);
+        setPanelWidthPx(beside ? Math.floor(drawerW - tab) : Math.round(drawerW - tab));   // beside the page, never a rounded pixel onto it
         setPanelOffsetPx(wideMenus ? Math.round(stageMargin - drawerW) : Math.max(0, Math.round(geoMargin - drawerW)));   // S2a: past the stage's edge the panel runs out of its container by a negative margin
       } else {
         setPanelWidthPx(Math.round(openW));
@@ -594,8 +603,27 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // the disclosure modal no longer opens (its text sits behind a "?" by the Ask box); showDisclosure stays declared and is never set, so the guards that read it are dormant [Tutor §25]
   const handleGripClick = () => {
     if (docked) { if (linkDock) setLinkDock(entry.id, null); setDocked(false); return; } // reopening the grip while docked restores the panel; a docked reader is left with it [Tutor §26]
+    // THE EDGE: opened for the first time on this Page, it opens on the menu last used on this side, Plan to begin with (store/pageEdge.ts)
+    if (!open && !openedHere.current && back && edgeHere(tutorTheme) && !searching) setRightTab(lastMenu('right') as RightTab | 'plan' | 'export');
+    if (!open && !openedHere.current && pageKind === 'board' && edgeHere(tutorTheme) && !searching) setRightTab(lastMenu('right') === RIGHT_TABS[0] ? RIGHT_TABS[0] : RIGHT_TABS[1]);   // a Board has Bring In and Feedback: Bring In to begin with
     setOpen((o) => !o);
   };
+  const openedHere = useRef(false);
+  useEffect(() => { if (!open || searching || !(back || (pageKind === 'board' && edgeHere(tutorTheme)))) return; openedHere.current = true; noteLastMenu('right', rightTab); }, [open, back, searching, rightTab]);
+
+  // Ctrl + ] in every look, as Ctrl + [ opens and shuts the Front menu (Sliver.tsx; Fable, Dec 25: piece A); Nomad's own is nomad/keys.ts's
+  const byKey = useRef(handleGripClick);
+  byKey.current = handleGripClick;
+  useEffect(() => {
+    if (!edgeHere(tutorTheme)) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key !== ']' || e.altKey || e.shiftKey) return;
+      e.preventDefault();
+      if (!wired) byKey.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tutorTheme, wired]);
 
   const handleDockButton = () => {
     if (docked) { setDocked(false); setOpen(false); return; } // the docked panel's own explicit close
@@ -909,13 +937,14 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // a press that is no longer in the composer (she cleared it) marks nothing
   useEffect(() => { if (!composerText.trim()) armedFormalRef.current = null; }, [composerText]);
 
-  const send = async () => {
-    const text = composerText.trim();
+  const send = async (ready?: string) => {
+    const text = (ready ?? composerText).trim();
     if (!text || sending) return;
     setLostOn(asksWhereItWent(text) ? entry.id : null);   // read here, on this device: a new blank page may be where she asks it, and what is sent is unchanged
     // an unborn surface refuses a send out loud and keeps the composer's text: a chat message must not birth the row [Tutor §30]
     if (isUnborn(entry.id)) { setStatus('unborn'); return; }
-    if (!getTutorDisclosureSeen()) { setAgreeAsked(true); return; }   // nothing is sent before "I Agree"; her words stay in the box
+    if (!getTutorDisclosureSeen()) { if (ready) setComposerText(ready); setAgreeAsked(true); return; }   // nothing is sent before "I Agree"; her words stay in the box
+    if (ready) { armedFormalRef.current = 'ready'; setArmedSelection(null); setSelectionTruncated(false); setSelectionSentWords(0); }   // a ready question is formal feedback, kept with the Page
     setComposerText('');
     setStatus('idle');
     setDeltaTruncated(false);
@@ -1044,7 +1073,134 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     label: rowName,
   };
 
-  const marksCard = marksHere ? <MarksList t={t} entryId={entry.id} onGo={(id) => navigate(`/page/${id}`)} /> : null;
+  // THE EDGE (reorg/edge/PageEdge.tsx; Fable, Dec 25): this menu's tabs stand as icons on the Page's right edge, in Machina, Arbor and Flux; a Board has its own strip
+  const edge = back && edgeHere(tutorTheme);
+  // A BOARD'S RIGHT MENU, IN THE SAME FRAME (Fable, Dec 25, 4:00 am): its tabs are the Board's own two squares, Bring In and Feedback (board/BoardEdge.tsx), and the old handle is only its ×
+  const boardFrame = boardBack && edgeHere(tutorTheme);
+  // and its Feedback wears the Page's dress (Fable, Dec 25, 4:19 am): Ask, the Board's own two asks, and the same two rows at the foot
+  const fbFrame = lensFrame || boardFrame;
+  const boardRow = rightTabs.items.map((i) => i.id).join('|');
+  useEffect(() => { noteOpenTab('right', open && !searching ? rightTab : null, boardRow.split('|')); }, [open, searching, rightTab, boardRow]);
+  useEffect(() => () => noteOpenTab('right', null, []), []);
+  const square = useEdgeSquare();
+  const named = useRailNames();
+  const edgeVars = edge || boardFrame ? { '--wz-edge-w': `${square.w}px`, '--wz-edge-h': `${square.h}px`, ...(panelWidthPx != null ? { '--wz-back-w': `${panelWidthPx}px` } : {}) } as CSSProperties : undefined;
+  const edgePress = (id: string) => {
+    if (searching) { searchSeen.current = false; closeSearch(); setRightTab(id as RightTab | 'plan' | 'export'); setOpen(true); return; }   // Search lies over the menu: a press on an icon leaves it for that tab
+    if (open && !docked && rightTab === id) { setOpen(false); return; }
+    setRightTab(id as RightTab | 'plan' | 'export');
+    setOpen(true);
+  };
+  // openMenuAt (store/menusDrawers.ts): the row as it stands on this surface, at the tab asked for; a tab that is not here, or is locked, opens nothing
+  const rowNow = useRef<DrawerTabsConfig<string>>();
+  rowNow.current = ((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>;
+  const quietNow = useRef(wired);
+  quietNow.current = wired;
+  useEffect(() => registerTabOpener('tutor', (id) => {
+    const row = rowNow.current, item = row?.items.find((i) => i.id === id);
+    if (quietNow.current || !row || !item || item.disabled || item.locked) return false;
+    if (row.value !== id) row.onChange(id);
+    setOpen(true);
+    return true;
+  }), []);
+
+  // the Bible: writer-authored, and nothing here can place text on a page [Tutor §45]; only when the page rides a project. On a Page it stands under What the AI Keeps
+  const bibleSection = entry.projectId ? (
+
+              <div className="wz-tutor-section">
+                <div className="wz-tutor-h">{t('tutorBibleTitle')}</div>
+                {bibleFacts.length === 0
+                  ? lensFrame || boardBack ? null : <div className="wz-tutor-empty">{t('tutorBibleEmpty')}</div>
+                  : (
+                    <div className="wz-tutor-bible-list">
+                      {bibleFacts.map((f) => (
+                        <div key={f.id} className="wz-tutor-bible-fact">
+                          {bibleEditingId === f.id ? (
+                            <div className="wz-tutor-bible-edit">
+                              <input
+                                className="wz-tutor-bible-input"
+                                type="text"
+                                value={bibleEditText}
+                                maxLength={FACT_TEXT_CAP}
+                                onChange={(e) => setBibleEditText(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') { e.preventDefault(); commitBibleEdit(f.id); }
+                                  if (e.key === 'Escape') { e.preventDefault(); cancelBibleEdit(); }
+                                }}
+                                autoFocus
+                              />
+                              <button type="button" className="wz-tutor-bible-btn" onClick={() => commitBibleEdit(f.id)}>{t('tutorBibleSave')}</button>
+                              <button type="button" className="wz-tutor-bible-btn" onClick={cancelBibleEdit}>{t('tutorBibleCancel')}</button>
+                            </div>
+                          ) : (
+                            <>
+                              <span className="wz-tutor-bible-text">{f.text}</span>
+                              <span className="wz-tutor-bible-actions">
+                                <button type="button" className="wz-tutor-bible-btn" onClick={() => startBibleEdit(f)}>{t('tutorBibleEdit')}</button>
+                                <button type="button" className="wz-tutor-bible-btn" onClick={() => removeBibleFact(f.id)}>{t('tutorBibleDelete')}</button>
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                <div className="wz-tutor-bible-row">
+                  <input
+                    className="wz-tutor-bible-input"
+                    type="text"
+                    value={bibleInput}
+                    maxLength={FACT_TEXT_CAP}
+                    placeholder={t('tutorBibleAddPlaceholder')}
+                    onChange={(e) => setBibleInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addBibleFact(); } }}
+                  />
+                  <IconButton className="wz-tutor-bible-add" word={t('tutorBibleAdd')} icon={PlusMark} disabled={!bibleInput.trim()} onClick={addBibleFact} />
+                </div>
+              </div>
+  ) : null;
+
+  // what the app reads by itself, with no AI: the three plain sections of the panel; on a Board in the Page's dress they stand under Checks
+  const lensSections = (<>
+            <div className="wz-tutor-section">
+              <div className="wz-tutor-h">{t('tutorLensConsistency')}</div>
+              {consistencyObservations.length === 0
+                ? <div className="wz-tutor-empty">{t('tutorLensConsistencyEmpty')}</div>
+                : consistencyObservations.map((o) => <div key={o} className="wz-tutor-obs">{o}</div>)}
+            </div>
+
+            <div className="wz-tutor-section">
+              <div className="wz-tutor-h">{t('tutorLensStructure')}</div>
+              <div className="wz-tutor-obs">{structure?.homeLabel}</div>
+              {structure?.memberships.map((m) => <div key={m} className="wz-tutor-obs">{m}</div>)}
+              {/* FX12 S2 — the beats sentence dies (V3): the beats system is dormant
+                  (CD4), so the Structure lens no longer speaks a dead language — the
+                  "Not linked to a beat." line is retired. Home + memberships
+                  (home-derived, true) survive; the Thread arc gives Structure its true
+                  linked-language later. Silence over falsehood until then. */}
+            </div>
+
+            <div className="wz-tutor-section">
+              {/* the note sits behind a "?" beside the lens heading [Tutor §43] */}
+              <div className="wz-tutor-h">
+                {t('tutorLensFragments')}{' '}
+                <DrawerNote label="About Fragments">{t('tutorLensFragmentsNote')}</DrawerNote>
+              </div>
+              {fragments.length === 0
+                ? <div className="wz-tutor-empty">{t('tutorLensFragmentsEmpty')}</div>
+                : (
+                  <div className="wz-tutor-frag-list">
+                    {fragments.map((f) => (
+                      <button key={f.id} type="button" className="wz-tutor-frag-item" onClick={() => navigate(`/page/${f.id}`)}>
+                        {f.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+            </div>
+  </>);
+
+  const marksCard = marksHere ? <MarksList t={t} entryId={entry.id} heading={lensFrame ? t('fbOnPage') : undefined} onGo={(id) => navigate(`/page/${id}`)} /> : null;
   // READ ALOUD (TRUST, Dec 24; reorg/ReadAloudMark.tsx): a loudspeaker at the head of Feedback on a Page in Draft or Revise (a screenplay: Table Read); it uses no AI, and is not offered on a Board
   const readCard = marksHere ? <ReadAloudMark key={entry.id} entryId={entry.id} script={pageKind === 'screenplay'} /> : null;
   // TRACK CHANGES (TRUST, Dec 24): its two groups stand under her Comments, on a Page of words in Draft or Revise
@@ -1058,7 +1214,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     <>
       {/* THE REORG'S SPLIT SCREEN (behind ?reorg=1; a prose page, and a screenplay since batch 3 item 18): an asset opened beside the page from the Assets tab; renders nothing until one is */}
       {back && splitOn && <SplitHost pageId={entry.id} />}
-      <div className={`desk-frame-tutor-anchor desk-frame-tutor-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined} style={gripLeftPx != null ? { left: `${gripLeftPx}px`, right: 'auto' } : undefined}>
+      <div className={`desk-frame-tutor-anchor desk-frame-tutor-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined} data-edge={edge ? '' : boardFrame ? 'board' : undefined} data-edge-tab={edge || boardFrame ? rightTab : undefined} style={edge || boardFrame ? edgeVars : gripLeftPx != null ? { left: `${gripLeftPx}px`, right: 'auto' } : undefined}>
+        {edge && <PageEdge side="right" items={rightTabs.items as DrawerTabItem<string>[]} value={rightTab} label={rightTabs.label} idPrefix="wz-tutor" open={open} named={named} onChange={(id) => setRightTab(id as RightTab | 'plan' | 'export')} onPress={edgePress} />}
         <button
           type="button"
           className="wz-tutor-grip"
@@ -1070,15 +1227,16 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           aria-label={open ? t('tutorClose') : t('tutorOpen')}
           title={open ? t('tutorClose') : t('tutorOpen')}
           onClick={handleGripClick}
+          tabIndex={(edge || boardFrame) && !open ? -1 : undefined}
         >
           {/* FX18 S1 (SV25): the RIGHT drawer mirrors the left. Closed → '›' (points right/
               outward); open → '‹' (points left/inward, toward the panel that slides out).
               The mirror of Sliver.tsx's left grip; that literal is left untouched. */}
-          <span className="wz-tutor-grip-glyph" aria-hidden="true">{drawerArrow('right', open)}</span>
+          <span className="wz-tutor-grip-glyph" aria-hidden="true">{edge || boardFrame ? <EdgeHandleMark side="right" open={open} mark={boardFrame ? 'links' : undefined} word={named ? t('reorgBackPlan') : undefined} /> : drawerArrow('right', open)}</span>
         </button>
       </div>
 
-      <div className={`desk-frame-tutor-panel-anchor desk-frame-tutor-panel-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined}>
+      <div className={`desk-frame-tutor-panel-anchor desk-frame-tutor-panel-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined} data-edge={edge ? '' : boardFrame ? 'board' : undefined} data-edge-tab={edge || boardFrame ? rightTab : undefined} style={edgeVars}>
         <div className={stays && !docked ? 'wz-tutor-panel chrome-fade desk-dissolve' : 'wz-tutor-panel'} ref={(el) => setDrawerInert(el, !open)} aria-hidden={!open} data-open={open ? 'true' : 'false'} data-docked={docked ? 'true' : 'false'} data-back-tab={back ? rightTab : undefined} data-back-sprint={sprint ? 'true' : undefined} style={panelWidthPx != null ? { width: `${panelWidthPx}px`, maxWidth: `${panelWidthPx}px`, marginRight: `${panelOffsetPx}px` } : undefined}>
           {/* PHASE 1 - the sliding layer: the panel above is the clip and the scroller; <SideDrawer> is what slides in from behind the tab.
               No tab row yet (S3 adds TUTOR | the theme's links word). */}
@@ -1086,7 +1244,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {linkDock && docked ? <LinkDockReader dock={linkDock} onClose={closeLinkDock} /> : searching ? (
             <SearchMenu entry={entry} open={open} backWord={search.wasOpen ? ((l) => (typeof l === 'string' ? l : null))(rightTabs.items.find((i) => i.id === rightTab)?.label) : null} />
           ) : (
-          <SideDrawer side="right" idPrefix="wz-tutor" tabs={((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>}>
+          <SideDrawer side="right" idPrefix="wz-tutor" tabs={((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>} edge={edge ? {} : boardFrame ? { word: rightTab === RIGHT_TABS[0] ? t('boardEdgeFeedback') : t('boardEdgeBring') } : undefined}>
           {/* THE REORG'S SEARCH DOOR: a field atop every Back menu tab; a press turns the menu into the search menu (reorg/search/SearchField.tsx) */}
           {back && <SearchField from={rightTab === 'plan' ? 'plan' : rightTab === 'links' ? 'links' : 'tutor'} />}
           {/* A11Y AUDIT A8 — the reply announcement, visually hidden. Lives at
@@ -1097,7 +1255,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {/* the body renders unconditionally inside the faded panel (the Sliver's shape), so the close fades the content instead of unmounting it and fading an empty box [Tutor §35] */}
           {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
           {rightTab === 'tutor' && (
-            <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>
+            <div className={['wz-tutor-body', studioStep ? 'wz-studio-step' : '', fbFrame ? 'wz-fb-body' : ''].filter(Boolean).join(' ')}>
             <CcSwitch entryId={entry.id} on={saidHere && !promptsOnly}><SaidSwitch entryId={entry.id} on={saidHere && !promptsOnly}>{promptsOnly ? (<>
               <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
               <TutorAgree asked={agreeAsked && consultantOn} />
@@ -1120,9 +1278,12 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               </div>
             </>) : (<>
             {/* no standing header (the tab row names it); the dock toggle is icon-only, its full wording on aria-label and title [Tutor §36] */}
+            {/* on the Edge the menu's head is its own (the word, and the x is the handle): Read Aloud goes beside it */}
+            {lensFrame && edge ? <HeadTool side="right">{readCard}</HeadTool> : lensFrame ? <FeedbackHead t={t} read={readCard} onClose={() => { setDocked(false); setOpen(false); }} /> : boardFrame ? null : (
             <button type="button" className="wz-tutor-dock-btn" aria-label={docked ? t('tutorClose') : t('tutorDockClose')} title={docked ? t('tutorClose') : t('tutorDockClose')} onClick={handleDockButton}>
               {docked ? '×' : '⊙'}
             </button>
+            )}
 
             {/* FX10 S1 — the conversation is now the panel's own center of
                 gravity ("with the room this much wider, the composer and
@@ -1134,18 +1295,22 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 `.wz-tutor-convo-log` for the full before/after) — it grows
                 with its content now, the panel's single `overflow-y:auto`
                 is the only scrollbar in this whole subtree. */}
-            {readCard}
-            {marksCard}
-            {trackCard}
-            {analyzeCard}
-            {lensFrame && <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />}
-            {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
-            {saidHere && <WhereSaidDoor entryId={entry.id} />}
+            {/* MENUS PIECE D: on a Page, Feedback opens on what is pointed at (her comments, then the changes), then Ask; the checks and what the AI keeps stand at the foot */}
+            {lensFrame ? (<>
+              <div className="wz-fb-page">{marksCard}{trackCard}</div>
+            </>) : (<>
+              {readCard}
+              {marksCard}
+              {trackCard}
+              {analyzeCard}
+              {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
+              {saidHere && <WhereSaidDoor entryId={entry.id} />}
+            </>)}
             <div className="wz-tutor-convo">
-              <div className="wz-tutor-h">{lensFrame ? t('reorgLensAskOwn') : t('tutorConversationTitle')}</div>
+              {fbFrame ? <ReadyAsks t={t} busy={sending} questions={lensFrame} onAsk={(q) => void send(q)} /> : <div className="wz-tutor-h">{t('tutorConversationTitle')}</div>}
               <div className="wz-tutor-convo-log">
                 {messages.length === 0 && !draw
-                  ? <div className="wz-tutor-empty">{t('tutorConversationEmpty')}</div>
+                  ? fbFrame ? null : <div className="wz-tutor-empty">{t('tutorConversationEmpty')}</div>
                   : messages.map((m) => (
                       <div key={m.id} className={`wz-tutor-msg wz-tutor-msg-${m.role}`} data-kept={m.kind ? 'feedback' : undefined}>
                         {m.text}
@@ -1174,7 +1339,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 <div className="wz-tutor-convo-status">
                   {t('tutorConversationError')}{' '}
                   <button type="button" className="wz-tutor-retry" onClick={() => { if (lastSendArgsRef.current) { setStatus('idle'); attemptSend(lastSendArgsRef.current); } }}>
-                    {t('tutorConversationRetry')}
+                    {t('tutorConversationRetry')} <AiMark />
                   </button>
                 </div>
               )}
@@ -1249,22 +1414,18 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                   className="wz-tutor-convo-input"
                   type="text"
                   value={composerText}
-                  placeholder={lensFrame ? t('reorgLensAskPlaceholder') : t('tutorConversationPlaceholder')}
+                  placeholder={lensFrame ? t('fbOwn') : t('tutorConversationPlaceholder')}
                   onChange={(e) => setComposerText(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void send(); } }}
                 />
+                <AiMark />
                 <IconButton className="wz-tutor-convo-send" word={t('tutorConversationSend')} icon={SendMark} disabled={!composerText.trim() || sending} onClick={() => void send()} />
-                {/* what travels when you ask: behind a "?" beside the Ask box, no standing text [Tutor §42] */}
-                <DrawerNote label="What travels when you ask">{t('tutorDisclosureBodyV4')}</DrawerNote>
+                {/* what travels when you ask: behind a "?" beside the Ask box, no standing text [Tutor §42]; on a Page it stands under What the AI Keeps */}
+                {!fbFrame && <DrawerNote label="What travels when you ask">{t('tutorDisclosureBodyV4')}</DrawerNote>}
               </div>
-              <MadeByAi />
-              {/* #147, #149: her "Prompts from the Operator" (Consultant) switch stands here, since Wire In, Free Write and Sprint draw no menu to hold it */}
-              {back && SPRINT_CONSULTANT && (
-                <button type="button" role="switch" className="wz-sprint-use" data-sprint-use aria-checked={consultantOn ? 'true' : 'false'} onClick={() => setWritingSettings({ consultant: !consultantOn })}>
-                  <span className="wz-sprint-use-track" aria-hidden="true"><span className="wz-sprint-use-knob" /></span>
-                  <span>{t('reorgSprintUse')}</span>
-                </button>
-              )}
+              {/* the provider's terms (DeepSeek 8.1) want a reply marked as made by AI: on a Page the line stands under a reply, not on the resting menu */}
+              {(!fbFrame || messages.length > 0 || !!draw) && <MadeByAi />}
+              {/* menus piece D: her prompts switch stands in Settings now ("Free Write Prompts by AI", components/cascade/SettingsPanel.tsx) */}
             </div>
 
             {/* STUDIO (behind ?studio=1): FIND PLACES and WHAT'S MISSING? on a Board in a Project, under the talk and above the lenses (STUDIO's frame 1); nothing with No AI on */}
@@ -1275,105 +1436,32 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 the whole demotion; no section here grows its own scrollbar (S1's "no
                 scroll-within-scroll" applies just as much to these as to the
                 conversation log). */}
-            <div className="wz-tutor-sections">
-            {!lensFrame && (<>
-            <div className="wz-tutor-section">
-              <div className="wz-tutor-h">{t('tutorLensConsistency')}</div>
-              {consistencyObservations.length === 0
-                ? <div className="wz-tutor-empty">{t('tutorLensConsistencyEmpty')}</div>
-                : consistencyObservations.map((o) => <div key={o} className="wz-tutor-obs">{o}</div>)}
-            </div>
-
-            <div className="wz-tutor-section">
-              <div className="wz-tutor-h">{t('tutorLensStructure')}</div>
-              <div className="wz-tutor-obs">{structure?.homeLabel}</div>
-              {structure?.memberships.map((m) => <div key={m} className="wz-tutor-obs">{m}</div>)}
-              {/* FX12 S2 — the beats sentence dies (V3): the beats system is dormant
-                  (CD4), so the Structure lens no longer speaks a dead language — the
-                  "Not linked to a beat." line is retired. Home + memberships
-                  (home-derived, true) survive; the Thread arc gives Structure its true
-                  linked-language later. Silence over falsehood until then. */}
-            </div>
-
-            <div className="wz-tutor-section">
-              {/* the note sits behind a "?" beside the lens heading [Tutor §43] */}
-              <div className="wz-tutor-h">
-                {t('tutorLensFragments')}{' '}
-                <DrawerNote label="About Fragments">{t('tutorLensFragmentsNote')}</DrawerNote>
+            {fbFrame && (
+              <div className="wz-fb-foot">
+                <FootRow id="checks" name={t('fbChecks')} sub={lensFrame ? t('fbChecksSub') : ''}>
+                  {lensFrame ? <>
+                  {analyzeCard}
+                  {saidHere && <WhereSaidDoor entryId={entry.id} />}
+                  <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />
+                  </> : lensSections}
+                  {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
+                </FootRow>
+                <FootRow id="keeps" name={t('fbKeeps')} sub={entry.projectId && bibleFacts.length ? (bibleFacts.length === 1 ? t('fbFactsOne') : t('fbFactsMany').replace('{n}', String(bibleFacts.length))) : ''}>
+                  {bibleSection}
+                  <TutorNotes open={open} />
+                  <p className="wz-fb-travels" data-fb-travels="">{t('tutorDisclosureBodyV4')}</p>
+                </FootRow>
               </div>
-              {fragments.length === 0
-                ? <div className="wz-tutor-empty">{t('tutorLensFragmentsEmpty')}</div>
-                : (
-                  <div className="wz-tutor-frag-list">
-                    {fragments.map((f) => (
-                      <button key={f.id} type="button" className="wz-tutor-frag-item" onClick={() => navigate(`/page/${f.id}`)}>
-                        {f.title}
-                      </button>
-                    ))}
-                  </div>
-                )}
-            </div>
-            </>)}
+            )}
+            <div className="wz-tutor-sections">
+            {!fbFrame && lensSections}
 
             {/* the nudges sleep: their section does not render and the engine (tutorNudges.ts) has no caller; the engine and its data stay, dormant [Tutor §44] */}
 
-            {/* the Bible sits last in the cluster, only when the page rides a project; writer-authored, and nothing here can place text on a page [Tutor §45] */}
-            {entry.projectId && (
-              <div className="wz-tutor-section">
-                <div className="wz-tutor-h">{t('tutorBibleTitle')}</div>
-                {bibleFacts.length === 0
-                  ? <div className="wz-tutor-empty">{t('tutorBibleEmpty')}</div>
-                  : (
-                    <div className="wz-tutor-bible-list">
-                      {bibleFacts.map((f) => (
-                        <div key={f.id} className="wz-tutor-bible-fact">
-                          {bibleEditingId === f.id ? (
-                            <div className="wz-tutor-bible-edit">
-                              <input
-                                className="wz-tutor-bible-input"
-                                type="text"
-                                value={bibleEditText}
-                                maxLength={FACT_TEXT_CAP}
-                                onChange={(e) => setBibleEditText(e.target.value)}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter') { e.preventDefault(); commitBibleEdit(f.id); }
-                                  if (e.key === 'Escape') { e.preventDefault(); cancelBibleEdit(); }
-                                }}
-                                autoFocus
-                              />
-                              <button type="button" className="wz-tutor-bible-btn" onClick={() => commitBibleEdit(f.id)}>{t('tutorBibleSave')}</button>
-                              <button type="button" className="wz-tutor-bible-btn" onClick={cancelBibleEdit}>{t('tutorBibleCancel')}</button>
-                            </div>
-                          ) : (
-                            <>
-                              <span className="wz-tutor-bible-text">{f.text}</span>
-                              <span className="wz-tutor-bible-actions">
-                                <button type="button" className="wz-tutor-bible-btn" onClick={() => startBibleEdit(f)}>{t('tutorBibleEdit')}</button>
-                                <button type="button" className="wz-tutor-bible-btn" onClick={() => removeBibleFact(f.id)}>{t('tutorBibleDelete')}</button>
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                <div className="wz-tutor-bible-row">
-                  <input
-                    className="wz-tutor-bible-input"
-                    type="text"
-                    value={bibleInput}
-                    maxLength={FACT_TEXT_CAP}
-                    placeholder={t('tutorBibleAddPlaceholder')}
-                    onChange={(e) => setBibleInput(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addBibleFact(); } }}
-                  />
-                  <IconButton className="wz-tutor-bible-add" word={t('tutorBibleAdd')} icon={PlusMark} disabled={!bibleInput.trim()} onClick={addBibleFact} />
-                </div>
-              </div>
-            )}
+            {!fbFrame && bibleSection}
 
             {/* the Tutor's notes on file (item 7): her own list on her account, kept only on her yes; renders nothing when signed out. A tool in the panel's own track: it never touches the page. */}
-            <TutorNotes open={open} />
+            {!fbFrame && <TutorNotes open={open} />}
             </div>
 
             {/* TU2 S5 — the session meter's own quiet foot line. Absent
@@ -1396,6 +1484,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {back && rightTab === 'links' && menuTypeOf(entry.id) === 'script' && <StoryBible entryId={entry.id} open={open} />}
           {rightTab === 'links' && <ConnectionsDrawerPanel only={arbor2 && !back && !boardBack ? (arborBoard ? 'board' : 'grafts') : undefined} back={back} mode={mode} beside={pageKind !== 'board'}
             help={(arbor2 && !arborBoard) || (back && tutorTheme === 'flux') ? notesHelp : undefined} />}
+          {/* with No AI there is no What the AI Keeps to hold them, and her Project's facts are hers: they stand in Notes (Fable, Dec 25) */}
+          {rightTab === 'links' && noAi && (back || boardBack) && bibleSection && <div className="wz-tutor-body wz-fb-facts" data-facts-in-notes="">{bibleSection}</div>}
           </SideDrawer>
           )}
         </div>

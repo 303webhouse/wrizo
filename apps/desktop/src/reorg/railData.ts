@@ -1,5 +1,5 @@
 import type { Drawer, JournalEntry, Project } from '../types';
-import { getDrawers, getJournalEntries, getProject, getSystemKind, inJournalView, isAutoSet, isPairedPlanBoard } from '../store/persistence';
+import { getDrawers, getJournalEntries, getJournalEntry, getPairedPageId, getProject, getSystemKind, inJournalView, isAutoSet, isPairedPlanBoard } from '../store/persistence';
 import { getNotes } from '../store/notes';
 import { compareSections, createSet, ensureSet, journalMembers, sectionsOf, setsOfDrawer, UNSORTED, type Place } from '../store/place';
 
@@ -151,6 +151,20 @@ export function projectOfEntry(e: JournalEntry): string | null {
     }
   }
   return inJournalView(e) ? NOTEBOOK : null;
+}
+
+/** The Boards that are a Page's Plan and sit in no set of their own (a Plan is born so: getOrCreatePlanBoard), by that Page's Project (null: the Page is in none): one look for every Project at once, newest first.
+ *  They stay listed among the Boards (Fable, Nov 30 6:12 pm; the one list had left them out, Dec 25); the Shelf does not take them. */
+export function plansOfPages(): Map<string | null, JournalEntry[]> {
+  const out = new Map<string | null, JournalEntry[]>();
+  for (const e of getJournalEntries()) {
+    if (!isBoard(e) || !inProjectList(e) || (e.projectId != null && getProject(e.projectId))) continue;
+    const page = getJournalEntry(getPairedPageId(e.id) ?? '');
+    if (!page) continue;
+    const at = projectOfEntry(page), id = at === NOTEBOOK ? null : at;
+    out.set(id, [...(out.get(id) ?? []), e]);
+  }
+  return out;
 }
 
 /** A Page of the Journal's (Nick, Nov 30; nov30-review-plan.md section 8): it always opens in Free Write, and it has no Sections tab. A read of what is stored; boards,

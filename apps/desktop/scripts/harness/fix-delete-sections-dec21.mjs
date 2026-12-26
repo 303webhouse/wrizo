@@ -19,6 +19,7 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 const fs = await import('node:fs'); const path = await import('node:path'); const os = await import('node:os');
 // the frames Fable asked for (the row menu, the ask, the line after), kept beside the run's logs: <suite out>/fix-delete-sections/<theme>-<width>-<name>.png
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'fix-delete-sections');
@@ -72,7 +73,9 @@ await withHarness(async (app) => {
   };
   const toDraft = async () => { try { await app.click('Draft'); } catch { /* already */ } await new Promise((r) => setTimeout(r, 1000)); };
   const menuOpen = async () => {
-    await ev(`(() => { const g = document.querySelector('.wz-sliver-grip'); if (g && document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true') g.click(); document.getElementById('wz-sliver-tab-parts')?.click(); return null; })()`);
+    //> await ev(`(() => { const g = document.querySelector('.wz-sliver-grip'); if (g && document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true') g.click(); document.getElementById('wz-sliver-tab-parts')?.click(); return null; })()`);
+    // SUPERSEDED (FIX, Dec 25; the Edge: a press on the open menu's own tab shuts it): the menu is opened at its tab by the helper every check uses now; the old line stands above
+    await menuAt(app, 'left', 'parts');
     await soft(`document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true' && !!document.querySelector('.wz-sliver [data-reorg-parts]')`, 12000);
     await new Promise((r) => setTimeout(r, 700));
   };

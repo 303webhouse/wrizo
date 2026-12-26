@@ -4,6 +4,10 @@
 // Run (from apps/desktop, after build:web): node scripts/harness/menu-mend-trust-dec25.mjs (a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+import { typeInBox, shutBox } from './find-box/doors.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable, 1:43 am: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"): "This Page"'s buttons are lines of the
+// Page's row menu in the list. Each old line is kept verbatim (//>) with its successor.
+import { pageAct, rowMenu, pick } from './one-list/doors.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['plateau', 'arbor'], ['machina', 'machina'], ['flux', 'flux'], ['nomad', 'nomad']];
@@ -21,9 +25,11 @@ try {
     const at = (hash, ready) => ev(`location.hash = '${hash}'; true`).then(() => soft(`${ready} && !document.querySelector('.wz-splash')`, 25000)).then(async (r) => { await sleep(900); return r; });
     const click = (sel) => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`);
     const openPages = async () => {
-      if (await ev(`!!document.querySelector('[data-reorg-group="recent"]')`)) return;
+      //> if (await ev(`!!document.querySelector('[data-reorg-group="recent"]')`)) return;
+      if (await ev(`!!document.querySelector('[data-onelist], [data-reorg-group="recent"]')`)) return;
       await click('[data-reorg-rail] [data-category="reorg-docs"]');
-      await soft(`!!document.querySelector('[data-reorg-group="recent"]')`);
+      //> await soft(`!!document.querySelector('[data-reorg-group="recent"]')`);
+      await soft(`!!document.querySelector('[data-onelist], [data-reorg-group="recent"]')`);
       await sleep(300);
     };
     const askTitle = () => ev(`(document.querySelector('.wz-delete-title') || {}).textContent || ''`);
@@ -35,15 +41,25 @@ try {
       await sleep(900);
       return opened && done;
     };
+    // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"). As the lines stood, verbatim:
+    //   const search = async (word) => {
+    //     const pressed = await click('.reorg-top [data-top-search]');
+    //     const open = await soft(`!!document.querySelector('[data-search-menu] [data-search-q]')`, 6000);
+    //     const soon = await ev(`!!document.querySelector('.reorg-top-soon')`);
+    //     if (open && word) { await sleep(400); await ev(`(() => { const i = document.querySelector('[data-search-q]'); i.focus(); i.select(); return true; })()`); await app.cdp('Input.insertText', { text: word }); await sleep(800); }
+    //     const hits = open ? await ev(`[...document.querySelectorAll('[data-search-hit]')].map((b) => b.textContent.trim()).slice(0, 6)`) : [];
+    //     return { pressed, open, soon, hits };
+    //   };
+    //   const shut = async () => { await click('[data-search-back]'); await sleep(500); };
     const search = async (word) => {
       const pressed = await click('.reorg-top [data-top-search]');
-      const open = await soft(`!!document.querySelector('[data-search-menu] [data-search-q]')`, 6000);
+      const open = await soft(`!!document.querySelector('[data-find-or-do] [data-find-q]')`, 6000);
       const soon = await ev(`!!document.querySelector('.reorg-top-soon')`);
-      if (open && word) { await sleep(400); await ev(`(() => { const i = document.querySelector('[data-search-q]'); i.focus(); i.select(); return true; })()`); await app.cdp('Input.insertText', { text: word }); await sleep(800); }
-      const hits = open ? await ev(`[...document.querySelectorAll('[data-search-hit]')].map((b) => b.textContent.trim()).slice(0, 6)`) : [];
+      if (open && word) { await sleep(400); await typeInBox(app, word); await sleep(300); }
+      const hits = open ? await ev(`[...document.querySelectorAll('[data-find-or-do] #wz-find-list [data-find-row]')].map((b) => b.textContent.trim()).slice(0, 9)`) : [];   // "In your work": her finds, not the tools
       return { pressed, open, soon, hits };
     };
-    const shut = async () => { await click('[data-search-back]'); await sleep(500); };
+    const shut = async () => { await shutBox(app); };
 
     for (const [theme, name] of THEMES) {
       await app.goto('/');
@@ -64,7 +80,8 @@ try {
 
       // (a) the bin under This Page
       await openPages();
-      await click('[data-page-act="trash"]');
+      //> await click('[data-page-act="trash"]');
+      await pageAct(app, 'trash');
       await soft(`!!document.querySelector('.wz-delete-dialog')`);
       const t1 = await askTitle();
       ok(`[${name}] B1 the bin under This Page names the Page and says how many Sections go with it`, /Tidebreak/.test(t1) && /3 Sections/.test(t1), t1);
@@ -80,7 +97,8 @@ try {
       // the Trash on a Recent row takes the Page too
       await at('#/page/bd-1', "!!document.querySelector('.board-canvas [data-box-id]')");
       await openPages();
-      const rowPressed = await ev(`(() => { const b = [...document.querySelectorAll('[data-reorg-group="recent"] [data-row-more]')].find((x) => /^tide-/.test(x.getAttribute('data-row-more'))); if (!b) return false; b.click(); return true; })()`);
+      //> const rowPressed = await ev(`(() => { const b = [...document.querySelectorAll('[data-reorg-group="recent"] [data-row-more]')].find((x) => /^tide-/.test(x.getAttribute('data-row-more'))); if (!b) return false; b.click(); return true; })()`);
+      const rowPressed = (await ev("!!document.querySelector('[data-onelist]')")) ? !!(await rowMenu(app, 'tide-1', 'tide-2', 'tide-3')) : await ev(`(() => { const b = [...document.querySelectorAll('[data-reorg-group="recent"] [data-row-more]')].find((x) => /^tide-/.test(x.getAttribute('data-row-more'))); if (!b) return false; b.click(); return true; })()`);
       await sleep(500);
       await ev(`(() => { const i = [...document.querySelectorAll('.wz-ctx .wz-ctx-item')].find((x) => x.textContent.trim() === 'Trash'); if (i) i.click(); return !!i; })()`);
       await soft(`!!document.querySelector('.wz-delete-dialog')`);
@@ -97,7 +115,9 @@ try {
       const b = await search('lantern');
       ok(`[${name}] S1 on a Board the search opens, and says nothing about arriving later`, b.pressed && b.open && !b.soon, b);
       ok(`[${name}] S2 it finds the word on her Card`, b.hits.some((h) => /lantern/i.test(h)), b.hits);
-      await click('[data-search-hit]');
+      // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"). As the lines stood, verbatim:
+      //   await click('[data-search-hit]');
+      await click('[data-find-or-do] #wz-find-list [data-find-row*="|"]');   // the first Card among her finds (a Card's key holds its Board and its box)
       const popup = await soft(`!!document.querySelector('.board-popup')`, 5000);
       ok(`[${name}] S3 a press on the find opens that Card`, popup, popup);
       if (popup) { await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.activeElement && document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true`); await sleep(700); }

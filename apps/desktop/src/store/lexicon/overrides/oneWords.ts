@@ -22,6 +22,17 @@ type Row = string | { a?: string; f?: string; m?: string };
 // The guideProj rows are PRESETS-B's too (the Projects guide, presets-b/projects-guide; Fable, Nov 30 9:18 pm): its eight Flux and two Machina lines, in the one set.
 type Ahead = 'reorgSourcesLinked' | 'boardPlanFlag' | 'guideProjEmptyLine' | 'guideProjWhyThesis' | 'guideProjWhyBlog' | 'guideProjWhyNewsletter' | 'guideProjWhySerial' | 'guideProjWhyNovel' | 'guideProjWhyMemoir' | 'guideProjWhyScreenplay';
 export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
+  // THE AI HAS ONE NAME (Nick's yes, Dec 25, 12:41 am, to the menus' review; piece D): AI, in every look. The Consultant, the Tutor and the Operator are gone from every word she reads; the theme tables keep theirs
+  tutorOpen: 'Open Feedback', tutorClose: 'Close Feedback', tutorTitle: 'AI',
+  drawerRightTabsLabel: 'Notes and Feedback',
+  tutorConversationOffline: 'The AI is unavailable.', tutorConversationError: 'The AI is unavailable right now.',
+  tutorDisclosureBodyV4: "Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.",
+  tutorDisclosureBody: 'What you ask the AI travels to a language model; your pages stay yours.',
+  tutorBibleTitle: "The Book's Facts", tutorBibleEmpty: 'Nothing saved yet.', tutorBibleAddPlaceholder: 'Add Note',
+  tutorNotesTitle: 'Notes on File', fbOnPage: 'On This Page',
+  reorgSprintTravels: 'A press asks the AI for one prompt. Nothing of your page goes with it.', reorgSprintUse: 'Prompts from the AI',
+  reorgLensLabel: 'Checks', myPresetLeftOther: 'Sources, Feedback and what the AI keeps',
+  notesLimit: 'The AI has reached its limit for now. Try again later.', ccLimit: 'The AI has reached its limit for now. Try again later.',
   cardFieldDoc: 'Page',   // a field that links to a Page (G22a: "link · Page")
   // Customize Nomad's "Menus on the Page" (NOMAD, round 2 D, Dec 21): the page she writes on, in every theme's table, though only Nomad shows the row
   themesMenusOnPage: 'Menus on the Page',
@@ -31,6 +42,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   animPlayBoard: 'Play the Board',   // a Board that plays (PRESETS-B)
   exportComicPage: 'Page {n}',   // a Board's comic pages out (PRESETS-B)
   exportComicLeft: 'Your notes, Cards off the page and blank pages stay out.',
+  nwBoard: 'Board', nwBoardLine: 'Cards, a map, a family, a timeline', nwCards: 'Cards', nwPage: 'Page',   // the New window (PRESETS-B)
   // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
   walkPlace: { a: 'Place a Page…', f: '[PLACE PAGE]', m: 'Place a Page…' },   // Flux keeps its brackets; the act keeps its one word (Fable, Dec 4, 10:41 pm)
   graftPlaceSearchPages: 'Search pages…',
@@ -133,7 +145,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgBxAttachedMany: '{n} Sources attached',
   reorgPlanInclude: { f: 'Include Plan in what goes out' },
   reorgPlanIncludeNone: 'Your Plan is empty: nothing to include.',
-  reorgSprintLocked: { f: 'In Free Write: the Operator sends prompts only.', m: 'Plan and Sources are locked in Free Write. Move to Draft to use them.' },
+  // the row as it stood (one name for the AI, Dec 25): reorgSprintLocked: { f: 'In Free Write: the Operator sends prompts only.', m: 'Plan and Sources are locked in Free Write. Move to Draft to use them.' },
+  reorgSprintLocked: { a: 'In Free Write the AI only offers prompts.', f: 'In Free Write the AI only offers prompts.', m: 'Plan and Sources are locked in Free Write. Move to Draft to use them.' },
   reorgPlanEmpty: 'Nothing is in this page\'s plan.',
   reorgPlanRename: 'Name of the plan row',
   reorgPlanRemove: 'Remove from Plan',
@@ -222,7 +235,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgReplaceAll: 'Replace all {n} in this Page',
   reorgReplacedMany: 'Replaced {n} in this Page: “{q}” is now “{with}”.',
   plainTrackerSwitch: { f: 'Use the theme\'s meter' },
-  reorgDefaults: 'Page Defaults · Every Page',
+  reorgDefaults: 'Page Defaults',
   reorgTypewriter: 'Typewriter mode',
   reorgNoProjectHeading: 'Writing on the Shelf',
   reorgFile: { a: 'Put {name} in a project…', f: 'File {name} to a project…' },
@@ -299,13 +312,16 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgPartsSplitNo: 'This Section can’t be split.',
   reorgPartsSplitDone: 'Split: the words after the caret are Section {n} now.',
   // C5 (Nick, Dec 2; Fable, Dec 2, 4:17 pm: "with the one set on, a card is a Card"): the row as it stood: reorgPartJoinCarries: { f: 'Not merged: this Section holds ink, nodes, links or an Operator thread, and merging would drop them.', m: 'Not merged: this Section holds ink, blocks, linked sources or a Consultant thread, and merging would drop them.' },
-  reorgPartJoinCarries: { f: 'Not merged: this Section holds ink, cards, links or an Operator thread, and merging would drop them.', m: 'Not merged: this Section holds ink, cards, linked sources or a Consultant thread, and merging would drop them.' },
+  // the row as it stood (one name for the AI, Dec 25): reorgPartJoinCarries: { f: 'Not merged: this Section holds ink, cards, links or an Operator thread, and merging would drop them.', m: 'Not merged: this Section holds ink, cards, linked sources or a Consultant thread, and merging would drop them.' },
+  reorgPartJoinCarries: { a: 'Not joined: this Section holds ink, cards, links or a talk with the AI, and joining would drop them.', f: 'Not merged: this Section holds ink, cards, links or a talk with the AI, and merging would drop them.', m: 'Not merged: this Section holds ink, cards, linked sources or a talk with the AI, and merging would drop them.' },
   reorgPartJoinScript: 'Not merged: a screenplay Section has no plain text to merge.',
   reorgPartsJoinDone: 'Merged into Section {n}.',
   reorgPartTrashOnly: 'This is the only Section. To trash the whole Page, use Trash in Pages.',
   reorgSchemeLine: { a: 'Changes every Section\'s colors.', f: 'Changes every Section\'s colors in this Page.', m: 'Changes every Section\'s colors.' },
   reorgColourThisPart: { a: 'This Section', f: 'This section', m: 'This Section' },
   ctxDeleteBoard: 'Delete Board',
+  // the menu build, piece H (VISUAL-B, Dec 25): the Board's edges and views, a Card a Card and a Page a Page in every look
+  boardEdgeTools: 'Board Tools', boardEdgeAbout: 'About This Board', boardEdgeCard: 'Card', boardEdgePage: 'A Page', boardViewCards: 'Cards', boardViewFilter: 'Filter Cards', boardConnectPage: 'Connect Page',
   purgedElsewhere: 'This page was deleted for good on another device.',
   samePageElsewhere: { f: 'PAGE OPEN IN ANOTHER WINDOW', m: 'This page is open in another window.' },
   linksRemoveTitle: 'Remove source?',
@@ -325,12 +341,13 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   graftPairedPage: 'Page',
   tutorTabTutor: 'Feedback',
   drawerLinks: 'Sources',
-  drawerRightTabsLabel: { a: 'Tutor and sources', f: 'Operator and sources', m: 'Consultant and sources' },
+  // the row as it stood (one name for the AI, Dec 25): drawerRightTabsLabel: { a: 'Tutor and sources', f: 'Operator and sources', m: 'Consultant and sources' },
   tutorFreeWriteRoster: { m: 'Free Write tools' },
   tutorFreeWriteTips: { m: 'Free Write Tips' },
   tutorDraftStretchNeedsSelection: 'Select a stretch on the page first',
-  tutorDisclosureBody: { f: 'What you ask the Operator travels to a language model; your pages stay yours.', m: 'What you ask the Consultant travels to a language model; your pages stay yours.' },
-  tutorDisclosureBodyV2: { f: 'When you ask the Operator, your question — and any new writing on this page since the Operator last read it — travels to the language model provider configured for this app. Nothing is ever sent unless you ask. Your pages remain yours.', m: 'When you ask the Consultant, your question — and any new writing on this page since the Consultant last read it — travels to the language model provider configured for this app. Nothing is ever sent unless you ask. Your pages remain yours.' },
+  // the row as it stood (one name for the AI, Dec 25): tutorDisclosureBody: { f: 'What you ask the Operator travels to a language model; your pages stay yours.', m: 'What you ask the Consultant travels to a language model; your pages stay yours.' },
+  // the row as it stood (one name for the AI, Dec 25): tutorDisclosureBodyV2: { f: 'When you ask the Operator, your question — and any new writing on this page since the Operator last read it — travels to the language model provider configured for this app. Nothing is ever sent unless you ask. Your pages remain yours.', m: 'When you ask the Consultant, your question — and any new writing on this page since the Consultant last read it — travels to the language model provider configured for this app. Nothing is ever sent unless you ask. Your pages remain yours.' },
+  tutorDisclosureBodyV2: { f: 'When you ask the AI, your question — and any new writing on this page since the AI last read it — travels to the language model provider configured for this app. Nothing is ever sent unless you ask. Your pages remain yours.', m: 'When you ask the AI, your question — and any new writing on this page since the AI last read it — travels to the language model provider configured for this app. Nothing is ever sent unless you ask. Your pages remain yours.' },
   cascadePageNewPage: { f: 'New Page', m: 'New page' },
   syncPullShort: '{pulled} Pages sent, {live} showing. Reload to retry.',
   actionCopy: { f: 'Clone page text' },
@@ -400,7 +417,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   pinIconPage: 'Page',
   pinIconBoard: 'Board',
   backBoxBoard: 'the board',   // the back box's card (Fable, Dec 3 8:55 am): the one set says the board in every theme
-  deckNameFromMyPages: 'From my pages',
+  deckNameFromMyPages: 'From My Pages',
   deckRoomEvery: { m: 'Your pages' },
   deckFromMyPagesQPrompt: 'Which pages, in what order?',
   deckFromMyPagesNone: 'No pages here yet.',
@@ -601,11 +618,19 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   sectionsNewSet: { a: '＋ New Set', f: '＋ New Cartridge', m: '＋ New Folder' },
   reorgPubBack: 'Back to Writing',
   settingsPrivacy: 'Privacy Notice',
-  settingsRailNames: 'Rail Names',
+  settingsRailNames: 'Names on Icons',   // one switch for the rail, the Edge and a Board's strip (Fable, Dec 25; it read 'Rail Names')
+  settingsOfferNames: 'Offer to Connect a Name I Type',
   settingsFadeMenus: 'Fade the Menus While I Type',
   importPickTitle: 'Which project?',
   importPickNone: 'No projects yet — begin a project first.',
   // her Index: a Card is a Card, and a page of a file is a page, in every theme
+  // THE TEXT MENU (EXPORT; Fable, Dec 25, 2:44 am: "no, one set of words ... Flux says Page Settings and Tags, in Flux's letters"; 2:51: "both capitals in Arbor and Flux"): the words this menu
+  // shows, the same in every look. As the looks had them: Arbor "Page settings" / "Section settings"; Flux "Frame settings" / "Section settings" / "Insert symbol" / "Flags" / "Add a flag".
+  reorgDocPageSetup: 'Page Settings',
+  reorgDocSectionSetup: 'Section Settings',
+  reorgTextSymbols: 'Insert Symbol',
+  actionTags: 'Tags',
+  pageFaceAddTag: 'Add a tag',
   idxFromCards: { a: 'Names From My Cards', f: 'Names From My Cards', m: 'Names From My Cards' },
   idxNoCardNames: { a: 'No name from your Cards stands in these words.', f: 'No name from your Cards stands in these words.', m: 'No name from your Cards stands in these words.' },
   idxPagesNote: { a: 'The app finds the page numbers from the same page breaks your files use.', f: 'The app finds the page numbers from the same page breaks your files use.', m: 'The app finds the page numbers from the same page breaks your files use.' },

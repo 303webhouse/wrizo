@@ -361,17 +361,33 @@ await withHarness(async (app) => {
     // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone; it draws no Commands section, its acts are icons under the folds). The lines as they stood, verbatim:
     //>    const order = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body > .wz-sliver-section')].map((s) => [...s.classList].find((c) => /^wz-sliver-(type|actions|templates|page-kind)$/.test(c)) || (s.querySelector('.wz-sliver-fieldset, .wz-sliver-format--letters') ? 'format' : 'other')).filter((x) => x !== 'other')");
     //>    ok('SL-ORDER MARKUP\'s sections run Typeface, Format, Commands, with no Presets or kind row among them', JSON.stringify(order) === JSON.stringify(['wz-sliver-type', 'format', 'wz-sliver-actions']), order);
-    const order = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body .wz-sliver-type, .wz-sliver-panel .wz-sliver-body [data-v2-lit], .wz-sliver-panel .wz-sliver-body .wz-sliver-actions, .wz-sliver-panel .wz-sliver-body .wz-sliver-templates, .wz-sliver-panel .wz-sliver-body .wz-sliver-page-kind')].map((e) => e.hasAttribute('data-v2-lit') ? 'format' : [...e.classList].find((c) => /^wz-sliver-(type|actions|templates|page-kind)$/.test(c)))");
-    ok('SL-ORDER [successor] MARKUP runs Typeface, then Format, with no Commands section and no Presets or kind row among them', JSON.stringify(order) === JSON.stringify(['wz-sliver-type', 'format']), order);
-    const head = await ev("(document.querySelector('.wz-sliver-panel .wz-sliver-type .wz-sliver-h') || {}).textContent || null");
+    // PARKED (EXPORT, Dec 25: MARKUP is the Text menu (menu-review brief, piece B): the row of Aa's, the format row, the typeface line, no heads). As the lines stood, verbatim:
+    //   const order = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body .wz-sliver-type, .wz-sliver-panel .wz-sliver-body [data-v2-lit], .wz-sliver-panel .wz-sliver-body .wz-sliver-actions, .wz-sliver-panel .wz-sliver-body .wz-sliver-templates, .wz-sliver-panel .wz-sliver-body .wz-sliver-page-kind')].map((e) => e.hasAttribute('data-v2-lit') ? 'format' : [...e.classList].find((c) => /^wz-sliver-(type|actions|templates|page-kind)$/.test(c)))");
+    //   ok('SL-ORDER [successor] MARKUP runs Typeface, then Format, with no Commands section and no Presets or kind row among them', JSON.stringify(order) === JSON.stringify(['wz-sliver-type', 'format']), order);
+    const order = await ev("[...document.querySelectorAll('.wz-sliver-panel [data-text-menu] [data-aa-row], .wz-sliver-panel [data-text-menu] [data-eight], .wz-sliver-panel [data-text-menu] [data-font-line], .wz-sliver-panel .wz-sliver-actions, .wz-sliver-panel .wz-sliver-templates, .wz-sliver-panel .wz-sliver-page-kind')].map((e) => e.hasAttribute('data-aa-row') ? 'styles' : e.hasAttribute('data-eight') ? 'format' : e.hasAttribute('data-font-line') ? 'typeface' : 'other')");
+    ok('SL-ORDER [successor 2] MARKUP runs the styles, the format row, then the typeface, with no Commands section and no Presets or kind row among them', JSON.stringify(order) === JSON.stringify(['styles', 'format', 'typeface']), order);
+    // PARKED (EXPORT, Dec 25: MARKUP is the Text menu (menu-review brief, piece B): the row of Aa's, the format row, the typeface line, no heads). As the lines stood, verbatim:
+    //   const head = await ev("(document.querySelector('.wz-sliver-panel .wz-sliver-type .wz-sliver-h') || {}).textContent || null");
+    const head = await ev("[...document.querySelectorAll('.wz-sliver-panel [data-text-menu] .wz-sliver-h')].filter((e) => e.getClientRects().length).length");
     await ev("document.getElementById('wz-sliver-tab-parts')?.click(); null");
     await sleep(400);
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> await ev("document.querySelector('.wz-sliver-panel [data-doc-kind]')?.click(); null");
+    await ev("document.querySelector('.wz-sliver-panel [data-doc-menu-item=special]')?.click(); null");
+    await sleep(300);
     await ev("document.querySelector('.wz-sliver-panel [data-doc-kind]')?.click(); null");
     await sleep(350);
     const menu = await ev("(document.querySelector('.wz-sliver-panel .reorg-dockind-menu, .wz-sliver-panel [data-doc-menu]') || {}).textContent || null");
     // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; TRACKS' Presets is a button whose list opens at once, so the list's own words no longer say "Presets"). As it stood: ok('SL-HEADS MARKUP\'s first head reads Typeface and TRACKS\' head menu offers Presets', head === 'Typeface' && /Presets/.test(menu || ''), { head, menu: menu && menu.slice(0, 80) });
     const door = await ev("(() => ({ word: (document.querySelector('.wz-sliver-panel [data-doc-kind]')?.textContent || '').trim(), list: !!document.querySelector('.wz-sliver-panel [data-doc-sub=presets]') }))()");
-    ok('SL-HEADS MARKUP\'s first head reads Typeface and TRACKS\' head has a Presets button that opens its list', head === 'Typeface' && door.word === 'Presets' && door.list, { head, door, menu: menu && menu.slice(0, 80) });
+    // PARKED (EXPORT, Dec 25: MARKUP is the Text menu (menu-review brief, piece B): the row of Aa's, the format row, the typeface line, no heads). As the lines stood, verbatim:
+    //   ok('SL-HEADS MARKUP\'s first head reads Typeface and TRACKS\' head has a Presets button that opens its list', head === 'Typeface' && door.word === 'Presets' && door.list, { head, door, menu: menu && menu.slice(0, 80) });
+    //   ok('SL-HEADS [successor] MARKUP draws no head, and TRACKS\' head has a Presets button that opens its list', head === 0 && door.word === 'Presets' && door.list, { head, door, menu: menu && menu.slice(0, 80) });
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> ok('SL-HEADS MARKUP\'s first head reads Typeface and TRACKS\' head has a Presets button that opens its list', head === 'Typeface' && door.word === 'Presets' && door.list, { head, door, menu: menu && menu.slice(0, 80) });
+    // PARKED (EXPORT, Dec 25: both of the above at once: MARKUP draws no head, TRACKS has one +). As PRESETS-B's successor stood:
+    //   ok('SL-HEADS [successor] MARKUP\'s first head reads Typeface and TRACKS\' one + holds From a Preset, which opens its list', head === 'Typeface' && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
+    ok('SL-HEADS [successor 2] MARKUP draws no head, and TRACKS\' one + holds From a Preset, which opens its list', head === 0 && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
     await ev("document.querySelector('.wz-sliver-grip')?.click(); null");
   });
   await section(['SL-PROGRESS'], async () => {

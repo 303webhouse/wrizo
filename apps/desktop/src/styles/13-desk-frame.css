@@ -271,7 +271,7 @@
    Typewriter brings them back. visibility keeps each handle's box (nothing moves) and takes it out of reach and out of the tab order. Entering
    Typewriter already tucks both drawers (ModeStage §7); a Tools drawer opened by Ctrl+/ under it closes by Esc or Ctrl+/ (this supersedes §12's
    "its grip stays on top, so it still closes"). Checked by frames/arbor2-r22.mjs r22-typewriter-handles. [desk-frame §12b] */
-.desk-frame-stage:has(.mode-pagecol[data-zoom='true']) :is(.wz-sliver-grip, .wz-tutor-grip){ visibility:hidden; }
+.desk-frame-stage:has(.mode-pagecol[data-zoom='true']) :is(.wz-sliver-grip, .wz-tutor-grip, .wz-pgedge){ visibility:hidden; }
 /* while zoomed the column fills the stage: .mode-stage is a content-sized flex item, so a 100% column inside it would stay narrow and the band mask would cut the enlarged page at its sides [desk-frame §13] */
 .desk-frame-stage--prose:has(.mode-pagecol[data-zoom='true']) > .mode-stage{ flex:1 1 auto; width:100%; }
 .desk-frame-stage--prose .mode-pagecol[data-zoom='true']{
@@ -575,7 +575,7 @@
 .desk-frame-stage--prose .desk-frame-tutor-panel-anchor{ height: min(100%, var(--wz-page-foot, 100%)); }
 /* #133: at 1600 and narrower (store/pageScale.ts SMALL_W) a rail pop-out lies over the page's left edge, where the Front menu's opener stands: while the pop-out is open the opener is out of sight and reach, never under a panel's border [desk-frame §22] */
 @media (max-width:1600px){
-  .desk-frame-stage--prose:has(.wz-cascade-panel[data-visible='true']:not([data-leaving]), .wz-cascade-survey[data-docked='true']) .wz-sliver-grip{ visibility:hidden; }
+  .desk-frame-stage--prose:has(.wz-cascade-panel[data-visible='true']:not([data-leaving]), .wz-cascade-survey[data-docked='true']) :is(.wz-sliver-grip, .wz-pgedge--left){ visibility:hidden; }
   .desk-frame-stage--prose .wz-cascade-survey[data-docked='true']{ max-width:var(--wz-rail-room, 300px); }
   .desk-frame-stage--prose .wz-cascade-panel[data-category]:not([data-visible='false']){ max-width:var(--wz-rail-room, 300px); }
 }
@@ -1117,23 +1117,23 @@ html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; 
 
 /* A BOARD TAKES THE ROOM IN MACHINA AND ARBOR TOO (Nick, Dec 4; #139, which Flux has had since Nov: flux-v3.css carries Flux's own copy). useBoardBox.ts places the Board from the rail to the window's edge and marks the
    stage; each menu then lies OVER the Board, its outer edge on the Board's edge, its closing tab on the inner side, and stops above the zoom bar and the resize handle. Shut, the tabs stand outside the Board, in the lanes it
-   leaves. The drawer-edge rules (machina-v2.css, arbor-v2.css #135) place these menus beside a page; on such a Board these out-rank them. */
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor.desk-frame-sliver-anchor--board{
+   leaves. The drawer-edge rules (machina-v2.css, arbor-v2.css #135) place these menus beside a page; on such a Board these out-rank them. Nomad's stage carries the mark only on its new land (store/menusDrawers.ts). */
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor.desk-frame-sliver-anchor--board{
   --sliver-anchor-w:280px; left:var(--board-l); right:auto; width:var(--sliver-anchor-w); max-width:none; height:calc(100% - 60px); pointer-events:none; }
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver{ pointer-events:none; }
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver .wz-sliver-panel{
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver{ pointer-events:none; }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver .wz-sliver-panel{
   left:0; right:auto !important; width:calc(100% - 16px); max-width:none; height:100%; background:var(--desk-ground); }
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board :is(.wz-sliver-grip, .wz-sliver-panel[data-open='true']){ pointer-events:auto; }
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver[data-open='true'] .wz-sliver-grip{ left:auto; right:0; }
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver:not([data-open='true']) .wz-sliver-grip{ left:-16px; right:auto; }
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-panel-anchor--board{ right:var(--board-r); height:calc(100% - 60px); }
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-panel-anchor--board .wz-tutor-panel[data-open='true']{ background:var(--desk-ground); }
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-anchor--board{ left:calc(100% - var(--board-r)); right:auto; width:16px; }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board :is(.wz-sliver-grip, .wz-sliver-panel[data-open='true']){ pointer-events:auto; }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver[data-open='true'] .wz-sliver-grip{ left:auto; right:0; }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver:not([data-open='true']) .wz-sliver-grip{ left:-16px; right:auto; }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-panel-anchor--board{ right:var(--board-r); height:calc(100% - 60px); }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-panel-anchor--board .wz-tutor-panel[data-open='true']{ background:var(--desk-ground); }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-anchor--board{ left:calc(100% - var(--board-r)); right:auto; width:16px; }
 /* the drawer-edge rules pull the Back 16 px in and push its open tab out to the drawer's room; here the anchor already stands where each belongs */
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-panel-anchor--board .wz-tutor-panel{ left:0; }
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-anchor--board .wz-tutor-grip:is([data-open='true'], [data-docked='true']){ left:0; }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-panel-anchor--board .wz-tutor-panel{ left:0; }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-anchor--board .wz-tutor-grip:is([data-open='true'], [data-docked='true']){ left:0; }
 /* the arrows point the way the menu will travel: inward while shut, outward on the closing tab */
-:root:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] :is(.desk-frame-sliver-anchor--board .wz-sliver-grip-glyph, .desk-frame-tutor-anchor--board .wz-tutor-grip-glyph){ display:inline-block; transform:scaleX(-1); }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='nomad']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] :is(.desk-frame-sliver-anchor--board .wz-sliver-grip-glyph, .desk-frame-tutor-anchor--board .wz-tutor-grip-glyph){ display:inline-block; transform:scaleX(-1); }
 
 /* THE INTAKE'S 100-WORD SCREEN (FIX piece E, pages/Intake.tsx): the Typewriter's Page, with its two lines above it and the count below, both in the host's own padding, so nothing stands on the Page. */
 .wz-intake{ position:relative; }

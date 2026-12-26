@@ -175,6 +175,8 @@ try {
 
     // the pen: the Ink Studio's own door
     const pen = async () => {
+      // SUCCESSOR (POLISH, Dec 25: a Board's pen is its Draw square now; the handle and the tab below stand for a tree without it).
+      if (await js("!!document.querySelector('[data-board-edge=draw]')")) { await press('[data-board-edge=draw]', 1500); return js("document.querySelector('.wz-board-ink-sheet')?.getAttribute('data-ink') === 'true'"); }
       if (await js("document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded') === 'false'")) await press('.wz-sliver-grip', 700);
       await press('#wz-sliver-tab-ink', 1500);
       return js("document.querySelector('.wz-board-ink-sheet')?.getAttribute('data-ink') === 'true'");
@@ -188,7 +190,9 @@ try {
     const dimStill = await strength('trace-p');
     ok('M4 with the pen on, a line drawn across it is the Board\'s own ink over the picture, and the Card stands', penOn && overInk && (e4.strokes ?? []).length === strokes0 + 1 && place(e4.boxes.find((b) => b.id === 'trace-p')) === stood && faint(dimStill.picture), { penOn, overInk, strokes: (e4.strokes ?? []).length - strokes0, dimStill });
     // the pen down again
-    await press(await js("(() => { const t = [...document.querySelectorAll('[id^=\"wz-sliver-tab-\"]')].find((e) => e.id !== 'wz-sliver-tab-ink'); return t ? '#' + t.id : '#none'; })()"), 1200);
+    // SUCCESSOR (the pen down again is Draw pressed again).
+    //> await press(await js("(() => { const t = [...document.querySelectorAll('[id^=\"wz-sliver-tab-\"]')].find((e) => e.id !== 'wz-sliver-tab-ink'); return t ? '#' + t.id : '#none'; })()"), 1200);
+    if (await js("!!document.querySelector('[data-board-edge=draw]')")) await press('[data-board-edge=draw]', 1200); else await press(await js("(() => { const t = [...document.querySelectorAll('[id^=\"wz-sliver-tab-\"]')].find((e) => e.id !== 'wz-sliver-tab-ink'); return t ? '#' + t.id : '#none'; })()"), 1200);
     if (await js("document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded') === 'true'")) await press('.wz-sliver-grip', 900);
 
     const offers = await menu('trace-p'); await shut();

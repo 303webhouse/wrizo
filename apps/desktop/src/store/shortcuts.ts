@@ -69,9 +69,13 @@ export const SHORTCUTS: readonly Shortcut[] = [
   row('boards', 'turn-far', ['Shift+Left', 'Shift+Right'], 'keysTurnFar', 'keysAtTurnHandle'),
   row('boards', 'split-zoom', ['+', '-', '0'], 'keysSplitZoom', 'keysAtSplitBoard'),
 
+  row('windows', 'find-or-do', ['Mod+K'], 'keysFindOrDo', 'keysAtNotFreeWrite'),   // TRUST, piece J: the one box (reorg/find/FindOrDo.tsx)
   row('windows', 'front-menu', ['Mod+/'], 'keysFrontMenu', 'keysAtFrontMenu'),
-  row('windows', 'nomad-front', ['Mod+['], 'keysFrontMenu', 'keysAtNomad'),
-  row('windows', 'nomad-back', ['Mod+]'], 'keysBackMenu', 'keysAtNomad'),
+  // PARKED, NOT DELETED (Fable, Dec 25, 1:42 am: "Ctrl + [ and ] go to every look"; their ids stay, the checks know them):
+  //> row('windows', 'nomad-front', ['Mod+['], 'keysFrontMenu', 'keysAtNomad'),
+  //> row('windows', 'nomad-back', ['Mod+]'], 'keysBackMenu', 'keysAtNomad'),
+  row('windows', 'nomad-front', ['Mod+['], 'keysFrontMenu', 'keysAtFrontMenu'),
+  row('windows', 'nomad-back', ['Mod+]'], 'keysBackMenu', 'keysAtFrontMenu'),
   row('windows', 'export', ['Mod+Shift+E'], 'keysExport', 'keysAtExportable'),
   row('windows', 'print', ['Mod+P'], 'keysPrint', 'keysAtPageOrScript'),
   row('windows', 'export-choose', ['1…9', 'Enter'], 'keysExportChoose', 'keysAtExport'),

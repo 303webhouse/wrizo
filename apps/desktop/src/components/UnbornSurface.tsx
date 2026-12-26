@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { getJournalEntry, setUnbornEntry } from '../store/persistence';
 import {
   birth, mintUnbornId, readDescriptor, unbornEntry,
@@ -24,7 +24,19 @@ export function useUnborn(id: string): UnbornHandle | null {
   return handle && handle.id === id ? handle : null;
 }
 
-export function UnbornProvider({ children }: { children: (id: string, descriptor: UnbornDescriptor) => ReactNode }) {
+type Inside = (id: string, descriptor: UnbornDescriptor) => ReactNode;
+
+/** EACH DOOR OPENS A PAGE OF ITS OWN. At birth only the address is corrected and the router is not told (see `birthWith`), so it still stands at /page/new; the next door she took from that Page is /page/new again, and it found
+ *  this same surface with her first Page in it: the new Page never opened, and what she typed went into the old one (VISUAL-B's walk, Dec 25). And a Page with nothing on it yet stayed what it was: New, Script opened prose.
+ *  So a door she takes is a new surface, always. An address that is only replaced (a template, a Section's name, a landing's words taken off) stays on the surface it is for. */
+export function UnbornProvider({ children }: { children: Inside }) {
+  const at = useLocation(), how = useNavigationType();
+  const door = useRef({ at, n: 0 });
+  if (door.current.at !== at) door.current = { at, n: door.current.n + (how === 'REPLACE' ? 0 : 1) };
+  return <OneDoor key={door.current.n}>{children}</OneDoor>;
+}
+
+function OneDoor({ children }: { children: Inside }) {
   const location = useLocation();
   // Set once, at birth. From then on the context yields null, so every child
   // takes the ordinary born path — WITHOUT the surface ever unmounting. See the
@@ -70,7 +82,7 @@ export function UnbornProvider({ children }: { children: (id: string, descriptor
     // a NEW SECTION's name rides the address like the template does (the Front menu's row for it rewrites `?pn=` with a replace-navigation), so the slot follows that too
     const curName = (cur?.pageSettings as { name?: unknown } | undefined)?.name;
     const wantName = descriptor.kind === 'prose' ? (descriptor.partName ?? '') : '';
-    if (!cur || (cur.pageSettings?.template ?? null) !== descriptor.template || (typeof curName === 'string' ? curName : '') !== wantName) {
+    if (!cur || (cur.pageSettings?.template ?? null) !== descriptor.template || ((cur.pageSettings as { menuType?: unknown } | undefined)?.menuType ?? null) !== descriptor.menu || (typeof curName === 'string' ? curName : '') !== wantName) {
       setUnbornEntry(unbornEntry(id, descriptor, createdAt));
     }
   }

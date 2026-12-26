@@ -1,0 +1,35 @@
+/* THE MENUS TOGETHER (POLISH; Fable, Dec 25, 3:23 am: faults that show only when the pieces stand in one tree). Each line says which. menus-together-dec25.mjs */
+
+/* ONE FACE IN MACHINA'S MENUS, IBM Plex Sans: the side menus and the rail's panels. The typewriter letter stays on the rail, the top row, counts and tags. The two variables are what
+   the sheets ask for, so a line with its own face (her face on an Aa, a sample in the font list) keeps it */
+:root:not(#_):not(#_)[data-theme='machina'] :is([data-edge] .wz-sliver-panel, [data-edge] .wz-tutor-panel, .wz-cascade-panel){ --font-ui:var(--font-contentLabel); --font-chromeLabel:var(--font-contentLabel); font-family:var(--font-contentLabel); }
+:root:not(#_):not(#_)[data-theme='machina'] :is([data-edge] .wz-sliver-panel, [data-edge] .wz-tutor-panel, .wz-cascade-panel) :is(.wz-said-num, .reorg-dockind-count, .wz-head-count, .reorg-parts-num, .reorg-parts-words, .reorg-parts-tag, .reorg-scene-num, .reorg-scene-fold-n, [data-scene-num], [data-scene-page], [data-scenes-total], .wz-reorg-head-count, .wz-reorg-group-count, .wz-plan-count, .wz-cast-num, .wz-walk-num, .wz-track-count){ font-family:'IBM Plex Mono', monospace; }
+
+/* INSIDE A MENU A FILL IS ONE STEP LIGHTER AGAIN: the Edge's menus stand one step off the room (--pe-menu), which is the drawn look's own fill, so their fields and buttons lost their ground.
+   Machina's cold night reads #373B40 here (Fable's #363C42); Flux takes the same step. By day Machina's fields are white already */
+:root:not(#_):not(#_)[data-theme='machina']:not([data-machina2-room='light']) [data-edge] :is([data-drawn], .wz-tutor-panel, .wz-sliver-panel),
+:root:not(#_):not(#_)[data-theme='flux'] [data-edge] :is([data-drawn], .wz-tutor-panel, .wz-sliver-panel){ --drawn-ground:var(--pe-menu); --drawn-fill:color-mix(in srgb, var(--pe-menu) 95%, #FFFFFF); }
+/* A FOOT WITH NOTHING IN IT DRAWS NO LINE (Fable, Dec 25, 3:47 am: Sections and Names still had one across them, the magnifier gone) */
+:root:not(#_):not(#_) [data-edge] .wz-sliver-instruments:not(:has(button, input, select, textarea, a)){ display:none; }
+/* From a Preset, under an empty Plan and at a Plan's foot, wore no ground at all */
+:root:not(#_):not(#_):is([data-theme='machina'], [data-theme='flux']) [data-edge] .wz-tutor-panel :is(.wz-back-plan-part[data-plan-presets], .wz-plan-empty-btn:not(.wz-plan-empty-first)){ background:var(--drawn-fill); border-color:transparent; }
+/* NAMES HAS NO HEAD BUT HER PEOPLE'S BAND: the ground its × keeps while the menu scrolls (70-page-edge.css) is the band's own; the menu's stood in the band's corner as a square, and in Arbor the × was cream on cream (Fable, Dec 25) */
+:root:not(#_):not(#_) [data-edge]:has(.wz-cast-here:not([data-blank])) .wz-pgedge-head[data-bare]::before{ background:color-mix(in srgb, var(--text-hi) 9%, var(--pe-menu)); }
+:root:not(#_):not(#_)[data-theme='plateau'] [data-edge]:has(.wz-cast-here:not([data-blank])) .wz-pgedge-head[data-bare]::before{ background:#9A3529; }
+:root:not(#_):not(#_)[data-theme='flux'] [data-edge]:has(.wz-cast-here:not([data-blank])) .wz-pgedge-head[data-bare]::before{ background:color-mix(in srgb, var(--accent-rest, var(--text-hi)) 16%, var(--pe-menu)); }
+/* Your World stood 14 px left of the head over it and of Sources under it */
+:root:not(#_):not(#_):not([data-theme='nomad']) [data-edge] .wz-links-pane > .wz-world-besiderow{ margin-left:var(--back-in, 14px); margin-right:var(--back-in, 14px); }
+/* THE RAIL'S PANELS WEAR THE MENUS' OWN HEAD: Themes and Settings said their name in small capitals with an × of 11, beside menus whose word is 22 and whose × is 14 in a place of 36 */
+:root:not(#_):not(#_) .wz-cascade-panel[data-category]{ --pe-face:var(--font-contentLabel); }
+:root:not(#_):not(#_)[data-theme='plateau'] .wz-cascade-panel[data-category]{ --pe-face:var(--arbor2-chrome-face, var(--font-prose)); }
+:root:not(#_):not(#_) .wz-cascade-panel[data-category]:not(:has(> .wz-onelist)) > .wz-cascade-panel-head{ box-sizing:border-box; min-height:60px; padding:14px 10px 6px 12px; border-bottom:0; }
+:root:not(#_):not(#_) .wz-cascade-panel[data-category]:not(:has(> .wz-onelist)) > .wz-cascade-panel-head .wz-cascade-panel-title{ font-family:var(--pe-face); font-size:22px; font-weight:500; line-height:36px; letter-spacing:0; text-transform:none; font-variant-caps:normal; color:var(--text-hi); }
+:root:not(#_):not(#_) .wz-cascade-panel[data-category]:not(:has(> .wz-onelist)) > .wz-cascade-panel-head .wz-cascade-dock-btn{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; font-size:0; color:var(--text-mid); }
+:root:not(#_):not(#_) .wz-cascade-panel[data-category]:not(:has(> .wz-onelist)) > .wz-cascade-panel-head .wz-cascade-dock-btn:is(:hover, :focus-visible){ color:var(--text-hi); }
+:root:not(#_):not(#_) .wz-cascade-panel[data-category]:not(:has(> .wz-onelist)) > .wz-cascade-panel-head .wz-cascade-dock-btn::before{ content:''; width:14px; height:14px; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1.5 1.5l11 11M12.5 1.5l-11 11' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1.5 1.5l11 11M12.5 1.5l-11 11' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* ARBOR'S SIGNATURE UNDER 2100 WIDE: at 1366 and 1920 it lay over the corner of an open right menu (Plan, Notes, Feedback); there it stands whole in the strip under the Page */
+@media (max-width:2100px){ :root:not(#_):not(#_)[data-arbor2][data-theme='plateau'] .brand-mark{ width:66px; bottom:6px; } }
+/* the rows of From a Preset, under the ▾ of Sections, stood 12 px left of the rows over them */
+:root:not(#_):not(#_) .wz-pgedge-head .reorg-dockind-menu :is(.reorg-dockind-group > button, .reorg-dockind-prow > button:first-child){ padding-left:12px; }
+/* Arbor's first-open notice ("The Rhizome is on") lay under the signature: while it stands it is the upper one */
+:root:not(#_)[data-theme='plateau'] .wz-mode-notice{ z-index:111; }

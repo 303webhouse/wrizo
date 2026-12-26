@@ -12,6 +12,8 @@
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/menus-move-dec2.mjs
 import fs from 'node:fs';
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes): Pages and Boards open the one list (no door cards, no Recent; this Project's Pages stand first); a New Board is made through + New; the list
+// is wider than the other pop-outs, so Settings leaves the page its own way. Each old line is kept verbatim (//>) with its successor.
 // the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
 async function appSwitch(app, sel, on) {
   const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
@@ -62,8 +64,10 @@ await withHarness(async (app) => {
     await click(app, '[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(900);
     const pages = await app.evalJs(`({ board: !!document.querySelector('[data-new-kind="board"]'), defaults: !!document.querySelector('[data-reorg-group="defaults"]'), session: !!document.querySelector('[data-reorg-group="session"]'),
       doors: !!document.querySelector('[data-new-doors] [data-door]'), recent: !!document.querySelector('[data-reorg-group="recent"]'), page: ${PAGE} })`);
-    ok(`V1 [${name}]: the Pages pop-out holds no New Board, Page defaults or Session, and still holds the doors and Recent`,
-      !pages.board && !pages.defaults && !pages.session && pages.doors && pages.recent, pages);
+    //> ok(`V1 [${name}]: the Pages pop-out holds no New Board, Page defaults or Session, and still holds the doors and Recent`,
+    //> !pages.board && !pages.defaults && !pages.session && pages.doors && pages.recent, pages);
+    const list = await app.evalJs("({ list: !!document.querySelector('[data-onelist]'), rows: document.querySelectorAll('[data-onelist] [data-this-project] > li, [data-onelist] [data-fold]').length })");
+    ok(`V1 [successor] [${name}]: the Pages list holds no New Board, Page defaults, Session or door card, and holds her Pages`, !pages.board && !pages.defaults && !pages.session && !pages.doors && list.list && list.rows > 0, { pages, list });
     const pagePages = pages.page;
 
     // V2: the Boards pop-out's own door
@@ -87,7 +91,11 @@ await withHarness(async (app) => {
     //>ok(`V2 [${name}] [successor]: the Boards pop-out has its own new-board door, and it opens a new Board (in Machina: it asks first, and "Make Board" opens it)`, !!door && (theme === 'machina' ? asked && made === 'board' : !asked && /page\/new\?.*kind=board/.test(hash)), { door, hash, asked, made });
     // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
     //>ok(`V2 [${name}] [successor]: the Boards pop-out has its own new-board door, and it opens a new Board (in Machina: it asks first, and "Make Board" opens it)`, !!door && (theme === 'machina' || theme === 'plateau' ? asked && made === 'board' : !asked && /page\/new\?.*kind=board/.test(hash)), { door, hash, asked, made });
-    ok(`V2 [${name}] [flux successor]: the Boards pop-out has its own new-board door, and it opens a new Board (in Machina: it asks first, and "Make Board" opens it)`, !!door && (theme === 'machina' || theme === 'plateau' || theme === 'flux' ? asked && made === 'board' : !asked && /page\/new\?.*kind=board/.test(hash)), { door, hash, asked, made });
+    //> ok(`V2 [${name}] [flux successor]: the Boards pop-out has its own new-board door, and it opens a new Board (in Machina: it asks first, and "Make Board" opens it)`, !!door && (theme === 'machina' || theme === 'plateau' || theme === 'flux' ? asked && made === 'board' : !asked && /page\/new\?.*kind=board/.test(hash)), { door, hash, asked, made });
+    await open(app, theme, 'mv-a', null); await click(app, '[data-reorg-rail] [data-category="plan"]'); await sleep(900);
+    await click(app, '[data-onelist] [data-new="window"]'); await sleep(700); await click(app, '[data-new-window] [data-new-tile="board"]'); await sleep(1500);
+    const born = await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)/.exec(location.hash); const e = m && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return { hash: location.hash, type: e ? (e.pageType ?? null) : null, asked: !!document.querySelector('[data-new-board]') }; })()`);
+    ok(`V2 [successor] [${name}]: from the Boards list + New makes a Board (the window's Board tile)`, born.type === 'board' || /kind=board/.test(born.hash) || born.asked, born);
 
     // V3 and V4: Settings
     await open(app, theme, 'mv-a', 'settings');
@@ -114,8 +122,10 @@ await withHarness(async (app) => {
 
     // with a pop-out open the page yields from the rail's side alone (the ruled exception: no pop-out covers it): the same top, the same right edge, and the same place for all three pop-outs
     const yields = (r) => !!r && !!page0 && r[1] === page0[1] && Math.abs(r[0] + r[2] - (page0[0] + page0[2])) <= 2 && r[2] <= page0[2];
-    ok(`V6 [${name}]: Pages, Boards and Settings leave the page in the same place, yielding from the rail's side alone`, yields(pagePages) && yields(pageBoards) && yields(pageSettings)
-      && JSON.stringify(pagePages) === JSON.stringify(pageBoards) && JSON.stringify(pageBoards) === JSON.stringify(pageSettings), { page0, pagePages, pageBoards, pageSettings });
+    //> ok(`V6 [${name}]: Pages, Boards and Settings leave the page in the same place, yielding from the rail's side alone`, yields(pagePages) && yields(pageBoards) && yields(pageSettings)
+    //> && JSON.stringify(pagePages) === JSON.stringify(pageBoards) && JSON.stringify(pageBoards) === JSON.stringify(pageSettings), { page0, pagePages, pageBoards, pageSettings });
+    ok(`V6 [successor] [${name}]: Pages and Boards (the one list) leave the page in the same place, and Settings yields from the rail's side alone too`, yields(pagePages) && yields(pageBoards) && yields(pageSettings)
+      && JSON.stringify(pagePages) === JSON.stringify(pageBoards), { page0, pagePages, pageBoards, pageSettings });
 
     // V5: on a Board
     await open(app, theme, 'mv-board', 'settings');

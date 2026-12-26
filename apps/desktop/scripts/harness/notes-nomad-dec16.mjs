@@ -9,6 +9,7 @@
 //   (A3 also: the row stands clear of the top bar; A5 also: the view's Card wears the ground it wears on its Board. Both were seen in frames after the numbers had passed.)
 //   F   frames for the read: the Board, the picker, the filter, Search's tab and the view
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+import { OPEN_PANEL } from './find-panel-door.mjs';
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
 import os from 'node:os';
@@ -104,7 +105,10 @@ try {
       // A3
       await open('/page/n-board', board);
       worn = await room(attr);
-      const funnel = await press('[data-filter-funnel]');
+      // PARKED, NOT DELETED (Fable, Dec 25, 7:19 am: Nomad has the common doors and menus; its old look is ?land=0). It stood as
+      //> const funnel = await press('[data-filter-funnel]');
+      // in the Board's frame the filter is a row under More, in every look
+      const funnel = (await press('[data-board-more]')) && (await press('[data-board-filter-door]'));
       const controls = await ev("[...document.querySelectorAll('.board-filter button')].map((b) => { const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === b || b.contains(h)); })");
       const clear = await ev(`(() => { const t = document.querySelector('.reorg-top'); if (!t) return null; let bar = 0; for (const b of t.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.width && r.height) bar = Math.max(bar, r.bottom); } for (let n = t; n && n !== document.body; n = n.parentElement) { const r = n.getBoundingClientRect(), c = getComputedStyle(n).backgroundColor; if (r.height < 120 && c !== 'rgba(0, 0, 0, 0)') { bar = Math.max(bar, r.bottom); break; } } const tops = [...document.querySelectorAll('.board-filter button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => r.top); return { bar: Math.round(bar), row: Math.round(Math.min(...tops)) }; })()`);
       const add = await press('[data-filter-tag-add]');
@@ -118,7 +122,9 @@ try {
       // A4
       await open('/page/n-page', "!!document.querySelector('[data-top-search]')");
       worn = await room(attr);
-      const search = await press('[data-top-search]');
+      // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+      //> const search = await press('[data-top-search]');
+      const search = await app.evalJs(OPEN_PANEL);
       const tab = await press('[data-search-menu] [data-search-tags]');
       const open4 = await at('[data-tag-row="odren"] [data-tag-open]');
       const nameReads = await reads('[data-tag-row="odren"] .reorg-tag-name');

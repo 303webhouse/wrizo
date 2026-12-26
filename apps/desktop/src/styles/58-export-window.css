@@ -69,7 +69,16 @@
 .wz-export-grip{ display:inline-flex; align-items:center; justify-content:center; width:20px; height:var(--sz-menu-row-h); flex:none; padding:0; background:none; border:0; color:var(--text-mid); cursor:grab; }
 .wz-export-grip .wz-export-glyph{ stroke-width:2; }
 .wz-export-own{ flex:none; padding:1px 10px; border:1px solid var(--ink-border); border-radius:999px; font-size:var(--sz-menu-label); color:var(--text-mid); white-space:nowrap; }
-.wz-export input[type='checkbox']{ accent-color:var(--brass); margin:0; }
+/* ONE TICK EVERYWHERE, EACH LOOK'S OWN (Fable, Dec 25): the window's ticks and Publish's are the same tick. Machina: the colour its switches wear for "on". Arbor: its olive. Flux: its drawn tick. Nomad keeps its own */
+.wz-export input[type='checkbox']{ accent-color:var(--choice); margin:0; }
+:root[data-theme='machina'] :is(.reorg-pub .reorg-pub-tick input, .reorg-pubparts-row input)[type='checkbox']{ accent-color:var(--choice); }
+:root[data-arbor2][data-theme='plateau'] .wz-export input[type='checkbox']{ accent-color:#56632E; }
+:root[data-theme='nomad'] .wz-export input[type='checkbox']{ accent-color:var(--brass); }
+:root[data-flux3][data-theme='flux'] .wz-export input[type='checkbox']{ -webkit-appearance:none; appearance:none; position:relative; flex:none; box-sizing:border-box; width:15px; height:15px; background:#04141A; border:1px solid #7EB4C4; border-radius:0; cursor:pointer; }
+:root[data-flux3][data-theme='flux'] .wz-export input[type='checkbox']:checked::after{ content:''; position:absolute; left:4px; top:1px; width:4px; height:8px; box-sizing:border-box; border:solid var(--line-active); border-width:0 2px 2px 0; transform:rotate(45deg); }
+:root[data-flux3][data-theme='flux'] .wz-export input[type='checkbox']:hover:not([disabled]){ border-color:var(--line-active); }
+:root[data-flux3][data-theme='flux'] .wz-export input[type='checkbox']:focus-visible{ outline:1px solid var(--line-active); outline-offset:1px; }
+:root[data-flux3][data-theme='flux'] .wz-export input[type='checkbox'][disabled]{ border-color:#5F8F95; cursor:default; }
 .wz-export-row{ display:flex; align-items:center; gap:12px; min-height:var(--sz-menu-row-h); }
 .wz-export-row > span:first-child{ margin-right:auto; }
 .wz-export-attached{ color:var(--text-mid); white-space:nowrap; }
@@ -200,6 +209,7 @@
 @media (max-height:900px){
   .wz-export-head{ height:52px; padding:0 20px; }
   .wz-export-cols{ padding:14px 20px; }
+  .wz-export-first{ padding:8px 20px 0; }
   .wz-export-card{ height:124px; }
   .wz-export-pick{ gap:2px; padding:10px 8px 8px; }
   .wz-export-art{ height:54px; }
@@ -237,6 +247,11 @@
 }
 /* Make Default stands at the right, its own width, as in Page Settings (Fable, Dec 23) */
 .wz-export-setup .wz-page-setup .wz-cascade-action{ display:block; width:fit-content; margin-left:auto; }
+/* what Publish says first, when a screenplay's Publish opened the window (Fable, Dec 25) */
+.wz-export-first{ margin:0; padding:14px 40px 0; color:var(--text-hi); }
+/* PUBLISH'S FOOT WITH THE WINDOW (Fable, Dec 25): Back at the left of its line, Export at the right */
+:root[data-theme] .reorg-pub-foot[data-pub-ways='window'] :is([data-pub-show], [data-pub-window]){ margin-left:auto; }
+:root[data-theme] .reorg-pub-foot[data-pub-ways='window'] [data-pub-show] + [data-pub-window]{ margin-left:0; }
 /* Publish's way in: the arrow before the word */
 .reorg-pub-btn[data-pub-window]{ display:inline-flex; align-items:center; gap:6px; }
 .reorg-pub-btn[data-pub-window] .wz-export-glyph{ width:13px; height:13px; }
@@ -311,7 +326,16 @@
 :root[data-flux3][data-theme='flux'] :is(.wz-export-icon, .wz-export-btn):hover{ background:#0A2A33; }
 :root[data-flux3][data-theme='flux'] .wz-export-close{ border-color:transparent; background:none; }
 
+/* RAIL NAMES ON THE TOP ROW (Fable, Dec 25, 1:43 am): New Note, Export and Search wear their word beside the icon. A named door takes its word's width; the bar keeps its height */
+:root:root:root[data-theme] .reorg-top :is(.reorg-top-notes, .reorg-top-search)[data-named]{ width:auto; min-width:max(28px, var(--sz-bar-btn, 28px)); padding:0 8px; gap:6px; white-space:nowrap; }
+.reorg-top-word{ font-family:var(--font-ui); font-size:max(11px, var(--sz-bar-words, 11px)); line-height:1; letter-spacing:.08em; text-transform:uppercase; }
+/* Nomad rings a sign on hover: round the icon of a named door, not its word */
+:root[data-nomad][data-theme='nomad'] .reorg-top :is(.reorg-top-notes, .reorg-top-search)[data-named]::after{ left:16px; }
+
 /* NOMAD: square, no edges on the cards, the chosen picture in a circle, his Export glyph in the head, rows of 44, the taller window; its own colours by night and by day. */
+/* Nomad lights its New Note sign while the note's box is open (nomad-notes.css); Export wears the same dress and stays as it was */
+:root[data-nomad][data-theme='nomad']:has(.wz-note-box) .reorg-top-notes.reorg-top-export:not(:hover){ color:var(--text-mid); }
+:root[data-nomad][data-theme='nomad']:has(.wz-note-box) .reorg-top-notes.reorg-top-export:not(:hover)::after{ opacity:0; }
 :root[data-theme='nomad'] .wz-export-over{ --brass:var(--nomad-act); }
 :root[data-theme='nomad'][data-nomad-room='light'] .wz-export-over{ background:rgba(0,0,0,.28); }
 :root[data-theme='nomad'] .wz-export{ height:min(1110px, calc(100vh - 68px)); border-radius:0; }

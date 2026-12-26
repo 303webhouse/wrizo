@@ -27,7 +27,9 @@ const PAGE = "(() => ['.mode-pagecol', '.mode-page', '.forward-only-editor'].map
 const ENTRIES = "(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => [e.id, e.text ?? null, e.pageSettings ?? null, e.pageLinks ?? null, e.projectId ?? null, e.orderIndex ?? null])";
 const KEYS = "Object.keys(localStorage).sort()";
 const PS = "{ margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }";
-const TABS = "(() => { const row = document.querySelector('.wz-tutor-panel .wz-drawer-tabs'); if (!row) return null; return [...row.querySelectorAll('.wz-drawer-tab')].map((b) => b.id.replace('wz-tutor-tab-', '') + ':' + b.getAttribute('aria-selected')); })()";
+// PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+//> const TABS = "(() => { const row = document.querySelector('.wz-tutor-panel .wz-drawer-tabs'); if (!row) return null; return [...row.querySelectorAll('.wz-drawer-tab')].map((b) => b.id.replace('wz-tutor-tab-', '') + ':' + b.getAttribute('aria-selected')); })()";
+const TABS = "(() => { const row = document.querySelector('.wz-pgedge--right .wz-drawer-tabs'); if (!row) return null; return [...row.querySelectorAll('.wz-drawer-tab')].map((b) => b.id.replace('wz-tutor-tab-', '') + ':' + b.getAttribute('aria-selected')); })()";
 const BX = "(() => { const b = document.querySelector('[data-back-export]'); if (!b) return null; const n = b.querySelector('[data-bx-note=\"emptyParts\"]'); const k = b.querySelector('[data-bx-block=\"noneTicked\"]'); return { note: n ? (n.textContent || '').trim() : null, noteIsButton: !!n && n.tagName === 'BUTTON', block: k ? (k.textContent || '').trim() : null }; })()";
 const SHEET = "(() => { const s = document.querySelector('[data-reorg-pub]'); if (!s) return null; const sc = s.querySelector('[data-pub-scroll]'); const p = s.querySelector('[data-pub-part=\"bx-2\"]'); const sr = sc.getBoundingClientRect(), pr = p ? p.getBoundingClientRect() : null; const dis = (k) => !!s.querySelector('[data-pub-export=\"' + k + '\"]')?.disabled; return { scrollTop: Math.round(sc.scrollTop), canScroll: sc.scrollHeight > sc.clientHeight + 40, partInView: !!pr && pr.top >= sr.top - 2 && pr.bottom <= sr.bottom + 2, ticks: [...s.querySelectorAll('[data-pub-part]')].map((e) => e.getAttribute('data-pub-in')).join(','), mdOff: dis('md'), copyOff: !!s.querySelector('[data-pub-copy=\"text\"]')?.disabled }; })()";
 
@@ -67,7 +69,9 @@ const sheet = async (app, on) => { await app.evalJs(on ? press('.reorg-top .desk
 const drawer = async (app) => {
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); }
 };
-const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click(); null`); await sleep(400); };
+// PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+//> const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click(); null`); await sleep(400); };
+const tab = async (app, id) => { await app.evalJs(`(() => { const b = document.getElementById('wz-tutor-tab-${id}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true')) b.click(); })(); null`); await sleep(400); };
 
 await withHarness(async (app) => {
   await seed(app);
@@ -119,10 +123,14 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-pub-none]').click(); null"); await sleep(400);
   const nothing = await app.evalJs(BX);
   const sh2 = await app.evalJs(SHEET);
-  ok('BX5 nothing ticked: the block line says so, the export and copy buttons are disabled, and the empty-Parts line is gone',
+  const noCopies = await app.evalJs("document.querySelectorAll('[data-reorg-pub] [data-pub-copy]').length === 0");
+  // SUPERSEDED (EXPORT; Fable, Dec 25, the way out: the two Copies stand in the Export window), the old lines verbatim:
+  // ok('BX5 nothing ticked: the block line says so, the export and copy buttons are disabled, and the empty-Parts line is gone',
+  //   !!nothing && !!nothing.block && /ticked|tick/i.test(nothing.block) && nothing.note === null && !!sh2 && sh2.copyOff === true, { nothing, sh2 });
+  ok('BX5 nothing ticked: the block line says so, Publish has no Copy button of its own, and the empty-Parts line is gone',
     // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
     // !!nothing && !!nothing.block && /ticked|tick/i.test(nothing.block) && nothing.note === null && !!sh2 && sh2.mdOff === true && sh2.copyOff === true, { nothing, sh2 });
-    !!nothing && !!nothing.block && /ticked|tick/i.test(nothing.block) && nothing.note === null && !!sh2 && sh2.copyOff === true, { nothing, sh2 });
+    !!nothing && !!nothing.block && /ticked|tick/i.test(nothing.block) && nothing.note === null && !!sh2 && noCopies, { nothing, sh2, noCopies });
   await app.evalJs("document.querySelector('[data-pub-all]').click(); null"); await sleep(300);
 
   const after = await app.evalJs(PAGE);

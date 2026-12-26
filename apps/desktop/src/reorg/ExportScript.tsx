@@ -58,7 +58,7 @@ function FdxSheet({ content }: { content: string }) {
   return <div className="wz-export-sheet wz-export-word wz-export-fdx" data-export-sheet="fdx">{lines.map(([type, text], i) => <p key={i} data-type={type}>{text}</p>)}</div>;
 }
 
-export function ExportScript({ entryId, onClose }: { entryId: string; onClose: () => void }) {
+export function ExportScript({ entryId, onClose, fromPublish }: { entryId: string; onClose: () => void; fromPublish?: boolean }) {
   const { t } = useDeskLexicon();
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
   const [wrote, bump] = useReducer((n: number) => n + 1, 0);   // a move or the name changed here
@@ -246,6 +246,7 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
     <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
       <div ref={ref} className="wz-export" data-export-window="" data-way={way} role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
         <ExportHead name={own || t('reorgUntitled')} sum={sum} keys={fill(t('exportKeysN'), { n: ways.length })} onClose={onClose} scope={scope} />
+        {fromPublish && <p className="wz-export-first" data-export-first="">{t('publishNothingPosted')}</p>}
         <div className="wz-export-cols">
           <section className="wz-export-ways" aria-label={t('exportWaysOut')}>
             <h3>{t('exportWaysOut')}</h3>

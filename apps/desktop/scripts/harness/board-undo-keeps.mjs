@@ -60,14 +60,18 @@ try {
     //   return done();
     // };
     const addCard = async (words) => {
-      const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
-      const pressed = open && await press("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-item-btn')].find((e) => e.getClientRects().length && /^Add Card$/i.test(e.textContent.trim()))");
+      // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+      //> const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
+      //> const pressed = open && await press("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-item-btn')].find((e) => e.getClientRects().length && /^Add Card$/i.test(e.textContent.trim()))");
+      const pressed = await press("document.querySelector('[data-board-edge=\"card\"]')");
       if (!pressed) return false;
       await app.type(words); await sleep(400);
       const kept = await done();
       // then the menu is shut, as she would shut it: since the Board takes the screen the Front menu lies over its Cards
-      const shut = await press("document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-grip')");
-      return kept && shut && await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'");
+      // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+      //> const shut = await press("document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-grip')");
+      //> return kept && shut && await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'");
+      return kept;
     };
     const key = async (k, opts) => { await ev('document.activeElement && document.activeElement.blur(); null'); await app.keyCombo(k, opts); await saved(); };
 
@@ -82,7 +86,9 @@ try {
     await app.waitFor("typeof window.wrizoApplyRemoteBoard === 'function'", { label: 'the seams', timeout: 20000 });
     await ev(`window.wrizoApplyRemoteBoard(${J(board)}); null`);
     await ev("location.hash = '#/page/bu-board'");
-    await app.waitFor(`!!${el('bu-a')} && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')`, { label: 'the Board', timeout: 20000 });
+    // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+    //> await app.waitFor(`!!${el('bu-a')} && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')`, { label: 'the Board', timeout: 20000 });
+    await app.waitFor(`!!${el('bu-a')} && !!document.querySelector('[data-board-strip]') && !document.querySelector('.wz-splash')`, { label: 'the Board', timeout: 20000 });
     await sleep(1500);
 
     // ---- MOVE, then a Card added and words written on another

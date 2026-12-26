@@ -86,10 +86,12 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
     const label = many ? `${p.n}. ${p.heading}` : p.name;
     return p.level === 0 ? <h2 className="reorg-pub-head">{label}</h2> : p.level === 1 ? <h3 className="reorg-pub-head">{label}</h3> : <h4 className="reorg-pub-head">{label}</h4>;
   };
+  const back = <button type="button" className="reorg-pub-btn" data-pub-back onClick={onClose}>{t('reorgPubBack')}</button>;
   return (
     <div ref={ref} className="reorg-pub" data-reorg-pub tabIndex={-1} role="region" aria-label={t('reorgPubLabel')}
       onClick={stop} onMouseDown={stop} onPointerDown={stop} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
-      <div className="reorg-pub-label"><span>{t('reorgPubLabel')}</span></div>
+      {/* PUBLISH SAYS FIRST (Fable, Dec 25, the way out) */}
+      <div className="reorg-pub-label"><span data-pub-nothing="">{t('publishNothingPosted')}</span></div>
       <div className="reorg-pub-scroll" data-pub-scroll>
         {doc.title !== null && <h1 className="reorg-pub-title">{doc.title}</h1>}
         {doc.parts.map((p) => {
@@ -107,8 +109,8 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
           );
         })}
       </div>
-      <div className="reorg-pub-foot">
-        <button type="button" className="reorg-pub-btn" data-pub-back onClick={onClose}>{t('reorgPubBack')}</button>
+      <div className="reorg-pub-foot" data-pub-ways={onExport ? 'window' : 'row'}>
+        {!onExport && back}
         <span className="reorg-pub-count" data-pub-count>{many ? fill(t('reorgPubCount'), { n: chosen.length, total: doc.parts.length }) : ''}</span>
         <span className="reorg-pub-said" role="status" data-pub-said>{said ?? ''}</span>
         {many && (
@@ -118,8 +120,12 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
           </>
         )}
         <span className="reorg-pub-break" aria-hidden="true" />
-        <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
-        <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>
+        {/* THE WAY OUT (Fable, Dec 25): with the window her ticks take the line above, and Back and Export the line below; the two Copies stand in the window, and only a host with no window keeps them here */}
+        {onExport && back}
+        {!onExport && (<>
+          <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>
+        </>)}
         {/* SHOW (MOBILE-B; Fable, Dec 24, 4:53 pm: "Publish, in the row with Copy Text and Export"): her tablet handed to someone in the room. A touch screen only, behind the same switch; it leaves for the phone app's Show */}
         {handOverOn() && window.matchMedia('(pointer: coarse)').matches && <button type="button" className="reorg-pub-btn" data-pub-show onClick={() => { flushForReload(); window.location.assign(`/m/?from=${encodeURIComponent(window.location.hash)}#/show/${encodeURIComponent(entryId)}`); }}>{t('mobileShow')}</button>}
         {/* MACHINA HAS THE WINDOW (Fable, Dec 23): one Export here, not two beside each other; every theme that has this view gives it one (tip 3); the row stays for a host that gives none */}

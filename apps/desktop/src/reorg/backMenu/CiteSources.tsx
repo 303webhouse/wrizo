@@ -99,14 +99,13 @@ export function CiteSources({ pageId, sectionIds, linked, canCite, paper, t }: {
   );
   return (
     <div className="wz-cite-sources" data-cite-sources="" data-drawn="">
+      {/* no zeros and no "nothing yet": the tools stand alone over an empty list, and a group stands when it holds something (Fable, Dec 25, 3:11 am) */}
       {rows.length === 0 ? (
-        <div className="wz-cite-head"><span className="wz-cite-none" data-cite-none="">{t('citeNone')}</span>{tools}</div>
+        <div className="wz-cite-head">{tools}</div>
       ) : (
         <>
-          <div className="wz-cite-head"><span className="wz-graft-gh">{t('citeCited')} <span className="wz-head-count">{cited.length}</span></span>{tools}</div>
-          {list('cited', cited)}
-          <div className="wz-cite-head"><span className="wz-graft-gh">{t('citeNotCited')} <span className="wz-head-count">{not.length}</span></span></div>
-          {list('not', not)}
+          {cited.length > 0 && <><div className="wz-cite-head"><span className="wz-graft-gh">{t('citeCited')} <span className="wz-head-count">{cited.length}</span></span>{tools}</div>{list('cited', cited)}</>}
+          {not.length > 0 && <><div className="wz-cite-head"><span className="wz-graft-gh">{t('citeNotCited')} <span className="wz-head-count">{not.length}</span></span>{cited.length === 0 && tools}</div>{list('not', not)}</>}
         </>
       )}
     </div>

@@ -40,7 +40,9 @@ const reloadHere = async (app, ready) => {
   await app.evalJs(PAGE);
   await app.evalJs(PAGE3);
 };
-const newBoard = (app, name) => run(app, `location.hash = '#/'; await window.__vi.sleep(700); const b = window.wrizoCreateJournalPage({ pageType: 'board', text: ${JSON.stringify(name)}, boxes: [] }); window.wrizoFlushNow(); location.hash = '#/page/' + b.id; await window.__vi.sleep(2500); return b.id;`);
+// PARKED (INK, Dec 25: a Board made this moment opens with a Card over everything (piece H), so the fixture is a Board she made earlier). As it stood, verbatim:
+//> const newBoard = (app, name) => run(app, `location.hash = '#/'; await window.__vi.sleep(700); const b = window.wrizoCreateJournalPage({ pageType: 'board', text: ${JSON.stringify(name)}, boxes: [] }); window.wrizoFlushNow(); location.hash = '#/page/' + b.id; await window.__vi.sleep(2500); return b.id;`);
+const newBoard = (app, name) => run(app, `location.hash = '#/'; await window.__vi.sleep(700); const b = window.wrizoCreateJournalPage({ createdAt: '2026-01-01T00:00:00.000Z', pageType: 'board', text: ${JSON.stringify(name)}, boxes: [] }); window.wrizoFlushNow(); location.hash = '#/page/' + b.id; await window.__vi.sleep(2500); return b.id;`);
 const caretToEnd = (app) => run(app, "const ed = document.querySelector('.forward-only-editor'); ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(r);");
 const stored = (app, id) => run(app, `const e = window.__vi3.entry(${JSON.stringify(id)}); return { text: e && e.text, strokes: (e && e.strokes || []).length };`);
 
@@ -139,7 +141,9 @@ await withHarness(async (app) => {
       await window.__vi.draw([{ x: 0.2, y: 0.6 }, { x: 0.5, y: 0.65 }]); await window.__vi.sleep(900); return window.__vi3.undoClear();`);
     if (theme === 'machina') {
       const er = await run(app, "const b = document.querySelector('.wz-ink-eraser'), s = b && b.querySelector('svg'), r = s && s.getBoundingClientRect(); return { text: b && b.textContent.trim(), svg: !!s, icon: r ? [Math.round(r.width), Math.round(r.height)] : null, name: b && b.getAttribute('aria-label') };");
-      ok('E1: the eraser is a drawn icon like the brushes, never a typed character, and keeps its name', er.svg && er.text === '' && er.icon[0] === 16 && er.icon[1] === 16 && !!er.name, er);
+      // PARKED (INK, Dec 25: the Ink tab's icons are 20 px, as the Text menu's are). As it stood, verbatim:
+      //> ok('E1: the eraser is a drawn icon like the brushes, never a typed character, and keeps its name', er.svg && er.text === '' && er.icon[0] === 16 && er.icon[1] === 16 && !!er.name, er);
+      ok('E1 [successor, Dec 25]: the eraser is a drawn icon like the brushes, never a typed character, and keeps its name', er.svg && er.text === '' && er.icon[0] === 20 && er.icon[1] === 20 && !!er.name, er);
     }
     ok(`U1: the Undo arrow stands in the page's margin, off her words, pressable, with no sideways scroll (${theme}, ${stageName === 'revise' ? 'EDIT' : 'BUILD'}, ${width})`, got.pass, got.why);
   }

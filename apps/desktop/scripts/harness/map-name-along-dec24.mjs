@@ -30,7 +30,7 @@ await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const until = (cond, label, timeout = 15000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
   const shot = async (name) => fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
-  const { press } = presser(app, sleep);
+  const { press, unreached } = presser(app, sleep);
   const exists = (sel) => ev(`!!document.querySelector(${J(sel)})`);
   const rect = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; })()`);
   const mouse = (type, x, y) => app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse' });
@@ -57,7 +57,9 @@ await withHarness(async (app) => {
     await sleep(1500);
   };
   const lettering = async () => {
-    if (await ev("document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded') === 'false'")) await press('.wz-sliver-grip', 700);
+    // PARKED (MAPS, Dec 25, the menus joined: a Map's left menu is opened by its Pen, a Board's by Draw; there is no handle), verbatim:
+    //>if (await ev("document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded') === 'false'")) await press('.wz-sliver-grip', 700);
+    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press((await exists('[data-map-tool="pen"]')) ? '[data-map-tool="pen"]' : '[data-board-edge="draw"]', 900);
     if (!(await exists('.wz-sliver-panel .wz-ink-face'))) await press('#wz-sliver-tab-ink', 1200);
     if (await ev("document.querySelector('.wz-sliver-panel .wz-ink-studio')?.getAttribute('aria-expanded') !== 'true'")) await press('.wz-sliver-panel .wz-ink-studio', 600);
     const open = await ev("document.querySelector('.wz-sliver-panel [data-ink-row][aria-expanded=\"true\"]')?.getAttribute('data-ink-row') ?? null");
@@ -80,7 +82,7 @@ await withHarness(async (app) => {
   const chip = await ev(`(() => { const b = document.querySelector(${J(CHIP)}); return b ? { label: b.getAttribute('aria-label'), tip: b.getAttribute('data-tip') } : null; })()`);
   ok('N1 the Map Board\'s Lettering row holds Name Along a Line, named to a screen reader; a plain Board\'s does not', !plain && chip?.label === 'Name Along a Line' && !!chip.tip, { plain, chip });
 
-  await press(CHIP, 500);
+  const chipPressed = await press(CHIP, 500);
   // her press must meet the drawing, or the line is never drawn
   const under = await (async () => { const d = await rect(SHEET); return ev(`(() => { const e = document.elementFromPoint(${d.x + BOW[0][0] * d.w}, ${d.y + BOW[0][1] * d.w}); return e?.closest(${J(SHEET)}) ? null : e ? e.tagName.toLowerCase() + '.' + String(e.getAttribute('class') || '') : 'nothing'; })()`); })();
   await drag(BOW);
@@ -90,7 +92,7 @@ await withHarness(async (app) => {
   await sleep(900);
   const made = await strokes();
   const s = made[0];
-  ok('N2 a bent line asks for her words; the name is kept as her line with her words, along: look', asked && made.length === 1 && s?.along === 'look' && s?.letter?.text === 'the salt sea' && s.points.length > 10, { under, asked, n: made.length, along: s?.along, text: s?.letter?.text, points: s?.points?.length });
+  ok('N2 a bent line asks for her words; the name is kept as her line with her words, along: look', asked && made.length === 1 && s?.along === 'look' && s?.letter?.text === 'the salt sea' && s.points.length > 10, { under, chipPressed, unreached, asked, n: made.length, along: s?.along, text: s?.letter?.text, points: s?.points?.length });
 
   await press(`${BOX} .wz-letter-done`, 900);
   const painted = await marks(BOW.map(([x, y]) => ({ x, y })));

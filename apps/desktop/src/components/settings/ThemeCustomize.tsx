@@ -12,6 +12,7 @@ import { setCast, useCast } from '../../store/themeCast';
 import type { ThemeId } from '../../store/theme';
 // Nomad's two small bridges: neither imports anything but React, so the other themes load nothing more of Nomad's
 import { calmMode, setCalmMode, type CalmMode } from '../../nomad/calm';
+import { NEW_LAND } from '../../nomad/newLand';
 import { askClearSky, askLookUp, askUndoClear, useCanUndoClear, useFinishedGoals, useSkyKept } from '../../nomad/lookUp';
 
 // THE THEMES PANEL BELOW ITS THEMES (Nick's Nov 30 review §7; themes-panel-v1.png and nov30-frames §3): DISTRACTION FREE, shared by every theme, with a box that
@@ -38,20 +39,19 @@ function Switch({ id, name, hint, on, onPick, off }: { id: string; name: string;
 }
 
 function DistractionRow({ theme, t, quiet }: { theme: ThemeId; t: T; quiet: boolean }) {
-  // the box shows while the pointer rests on the name or its "i", while the "i" holds focus, and after a press on it (touch)
+  // the box shows while the pointer rests on the name, and while the keyboard is on its switch
   const [over, setOver] = useState(false);
-  const [held, setHeld] = useState(false);
-  const shown = over || held;
+  const shown = over;
   return (
     <div className="wz-tc-df" data-tc-df={quiet ? 'on' : 'off'} onMouseLeave={() => setOver(false)}>
       <div className="wz-tc-row">
         <span className="wz-tc-label wz-tc-df-label" onMouseEnter={() => setOver(true)}>
           <span className="wz-tc-name" id="wz-tc-df">{t('sessionQuiet')}</span>
-          <button type="button" className="wz-tc-info" aria-label={t('themesDfAbout')} aria-expanded={shown} aria-controls="wz-tc-df-box"
-            onFocus={() => setOver(true)} onBlur={() => { setOver(false); setHeld(false); }} onClick={() => setHeld((h) => !h)}
-            onKeyDown={(e) => { if (e.key === 'Escape' && shown) { e.stopPropagation(); setOver(false); setHeld(false); } }}>i</button>
         </span>
+        {/* piece O: no "i" — what Minimal turns off is the switch's own tip, under the pointer on its name or with the keyboard on it */}
         <button type="button" role="switch" className="wz-tc-switch" aria-checked={quiet} aria-labelledby="wz-tc-df" aria-describedby="wz-tc-df-box"
+          onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setOver(true); }} onBlur={() => setOver(false)}
+          onKeyDown={(e) => { if (e.key === 'Escape' && over) { e.stopPropagation(); setOver(false); } }}
           onClick={() => setDistractionFree(!quiet)}><i aria-hidden="true" /></button>
       </div>
       <div className="wz-tc-df-box" id="wz-tc-df-box" role="note" hidden={!shown}>
@@ -180,6 +180,8 @@ function NomadRows({ t, quiet }: { t: T; quiet: boolean }) {
   const pickCalm = (next: CalmMode) => { setCalmMode(next); setCalm(next); };
   const laidOut = useMenusLaidOut();   // round 2, D's second switch: off unless she picks it
   const onPage = useMenusOnPage();   // round 2, D: off unless she picks it (on from the start on a touch-only screen); where her menus open is not a flourish, so Distraction Free leaves it alone
+  // drawn again, its doors and menus are every look's and the old horizon is not drawn (nomad/newLand.ts): what is left to choose is whether her words bring out the stars and the walk
+  if (NEW_LAND) return <Switch id="sky" off={quiet} name={t('themesSky')} hint={t('themesSkyHint')} on={sky} onPick={(v) => setFlourishOff('nomad', !v)} />;
   return (
     <>
       <Switch id="menusOnPage" name={t('themesMenusOnPage')} hint={t('themesMenusOnPageHint')} on={onPage} onPick={(v) => setMenusOnPage(v)} />

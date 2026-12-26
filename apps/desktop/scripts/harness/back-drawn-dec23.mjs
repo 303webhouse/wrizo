@@ -7,6 +7,7 @@
 //   BD6                    the count stands beside "Sources" with no brackets, and the sorts are there only when there are two sources to put in order
 // Run:  node apps/desktop/scripts/harness/back-drawn-dec23.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -62,7 +63,10 @@ const LIB = `window.__bd = (() => {
       for (const e of root?.querySelectorAll('.wz-graft-gh, .wz-tutor-h, .wz-sb-head, .wz-marks-title, .wz-lens-head') ?? []) { if (!seen(e)) continue; const c = getComputedStyle(e); out[e.textContent.trim().slice(0, 18)] = [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); }
       return out;
     },
-    front() { const e = [...document.querySelectorAll('.wz-sliver-h')].find(seen); if (!e) return null; const c = getComputedStyle(e); return [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); },
+    // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu and draws no heading (menu-review brief, piece B). The head kind is still the one its heads wear (Nomad, a Paper's guide, Lists): where none is in sight it is read from a head put in the open menu and taken away again). As the lines stood, verbatim:
+    //   front() { const e = [...document.querySelectorAll('.wz-sliver-h')].find(seen); if (!e) return null; const c = getComputedStyle(e); return [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); },
+    front() { const shown = [...document.querySelectorAll('.wz-sliver-h')].find(seen); let probe = null; if (!shown) { const body = [...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body')].find(seen); if (body) { probe = document.createElement('div'); probe.className = 'wz-sliver-h'; probe.textContent = 'head'; body.appendChild(probe); } }
+      const e = shown || probe; if (!e) return null; const c = getComputedStyle(e); const out = [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); probe?.remove(); return out; },
     faint() {
       const out = {};
       for (const e of P()?.querySelectorAll('*') ?? []) {
@@ -113,9 +117,13 @@ await withHarness(async (app) => {
     await ev(`location.hash = '#/page/${id}'; null`);
     await until("!!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor, .script-sheet')", id, 45000); await sleep(1300);
     await ev(LIB); await mouse();
-    if ((await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open')")) !== 'true') await press('.wz-tutor-grip', 1000);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+    //> if ((await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open')")) !== 'true') await press('.wz-tutor-grip', 1000);
+    // the tab asked for next opens it (tab, below)
   };
-  const tab = async (t, w, h) => { await press(`#wz-tutor-tab-${t}`, 700); await away(w, h); };
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+  //> const tab = async (t, w, h) => { await press(`#wz-tutor-tab-${t}`, 700); await away(w, h); };
+  const tab = async (t, w, h) => { await menuAt(app, 'right', t, 700); await away(w, h); };
   // the browser here says it has no mouse, so the rules written for one ("wakes under the pointer") are switched on by hand; a real pointer then does the rest
   const mouse = () => ev("(() => { let n = 0; const walk = (rules) => { for (const r of rules) { if (r.media && /hover:\\s*hover|^not all and \\(hover:\\s*none\\)/.test(r.conditionText || r.media.mediaText)) { r.media.mediaText = 'all'; n += 1; } else if (r.cssRules) walk(r.cssRules); } }; for (const s of document.styleSheets) { try { walk(s.cssRules); } catch { /* another's sheet */ } } return n; })()");
   // the light changes slowly (its colours fade over a second or so): read it when it has settled
@@ -146,16 +154,28 @@ await withHarness(async (app) => {
     }
     ok(`BD4 ${at0} a source's name is one line, and its buttons wake under the pointer on that same line`, rows?.length === 2 && rows.every((r) => r.h <= 40 && r.name > r.full * 0.6) && !!hov && hov.h <= 40 && hov.out === 0 && opened === true, { rows, hov, opened });
     if (w === 2560) ok(`BD6 ${at0} "Sources" has its count beside it with no brackets, and two sources can be sorted`, /^Sources\s*\d+$/.test(words || '') && sorts === true, { words, sorts });
-    await tab('tutor', w, h); await look('Feedback'); Object.assign(lefts.Feedback, await ev("window.__bd.lefts('.wz-tutor-h, .wz-marks-title, .wz-lens-head')"));
-    const front = theme === 'plateau' ? (await press('.wz-sliver-grip', 1100), await ev('window.__bd.front()')) : null;
+    // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the Feedback dress has its own heads and rows), verbatim:
+    // await tab('tutor', w, h); await look('Feedback'); Object.assign(lefts.Feedback, await ev("window.__bd.lefts('.wz-tutor-h, .wz-marks-title, .wz-lens-head')"));
+    // (menus piece D: Feedback's parts stand under its two foot rows; they are opened so their heads are read too)
+    await tab('tutor', w, h); await ev("document.querySelectorAll('[data-fb-foot] > button[aria-expanded=\\'false\\']').forEach((b) => b.click())"); await sleep(400);
+    await look('Feedback'); Object.assign(lefts.Feedback, await ev("window.__bd.lefts('.wz-tutor-h, .wz-marks-title, .wz-lens-head, .wz-fb-h strong, .wz-fb-foot-head > span:first-child')"));
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+    //> const front = theme === 'plateau' ? (await press('.wz-sliver-grip', 1100), await ev('window.__bd.front()')) : null;
+    const front = theme === 'plateau' ? (await menuAt(app, 'left', 'text', 1100), await ev('window.__bd.front()')) : null;
     if (theme === 'plateau') await press('.wz-sliver-grip', 700);
     await go(`${tag}-s`); await tab('links', w, h); await until("!!document.querySelector('.wz-sb-head')", 'Story Bible', 8000); await look('Story Bible');
     Object.assign(lefts['Story Bible'], await ev("window.__bd.lefts('.wz-sb-head, .wz-graft-gh')"));
     ok(`BD1 ${at0} nothing in the Back menu has a line drawn round it`, theme0 === theme && Object.keys(heads).length >= 6 && Object.keys(lined).length === 0, { theme0, lined });
     const tabs = Object.values(lefts), span = tabs.map((t) => Math.max(...Object.values(t)) - Math.min(...Object.values(t)));
     ok(`BD2 ${at0} in each tab every head and every row starts on one left edge`, tabs.every((t) => Object.keys(t).length >= 3) && span.every((x) => x <= 1), { span, lefts });
-    const kinds = new Set(Object.values(heads));
-    ok(`BD3 ${at0} there is one kind of head${theme === 'plateau' ? ", and it is the Front menu's" : ''}`, Object.keys(heads).length >= 6 && kinds.size === 1 && (theme !== 'plateau' || [...kinds][0] === front), { kinds: [...kinds], front });
+    // PARKED (menus piece D and Fable's Feedback patch, Dec 25: 'On This Page' is the menu's own head in the dress; the parts' heads are one kind), verbatim:
+    // const kinds = new Set(Object.values(heads));
+    // PARKED (the Checks' three are the brief's rows, not heads; they are read now that the row is opened), verbatim:
+    // const kinds = new Set(Object.entries(heads).filter(([k]) => k !== 'On This Page').map(([, v]) => v));
+    const kinds = new Set(Object.entries(heads).filter(([k]) => k !== 'On This Page' && !/^(Structure|Tone|Consistency)/.test(k)).map(([, v]) => v));
+    // PARKED (Fable, Dec 25, 6:11 am: "one head in the menu, the parts' heads as they are drawn now"), verbatim:
+    // ok(`BD3 ${at0} there is one kind of head${theme === 'plateau' ? ", and it is the Front menu's" : ''}`, Object.keys(heads).length >= 6 && kinds.size === 1 && (theme !== 'plateau' || [...kinds][0] === front), { kinds: [...kinds], front });
+    ok(`BD3 ${at0} the parts' heads are of two makes and no more: the Notes' and Story Bible's quiet one, and Feedback's heavier one`, Object.keys(heads).length >= 6 && kinds.size <= 2 && [...kinds].filter((k) => / 600$/.test(k)).length <= 1 && [...kinds].filter((k) => / 400$/.test(k)).length <= 1, { kinds: [...kinds] });
     ok(`BD5 ${at0} every word in the Back menu can be read`, Object.keys(heads).length >= 6 && Object.keys(faint).length === 0, faint);
   }
 });

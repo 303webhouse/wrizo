@@ -63,7 +63,9 @@ await withHarness(async (app) => {
   await shot('door-1366');
   // PARKED (TUTOR-B, Dec 23: Draw Terrain takes the second place, as the brief and Fable's 8:05 pm say, so an empty Map offers five):
   // ok('T1 an empty Map offers Randomize Terrain first in the offers\' row, a plain Board none', !plain.door && empty.door && empty.offers[0] === 'terrain' && empty.offers.length === 4 && !empty.tray && empty.stored === null, { plain: plain.offers, empty: empty.offers });
-  ok('T1b an empty Map offers Randomize Terrain first and Draw Terrain second in the offers\' row, a plain Board neither', !plain.door && empty.door && empty.offers[0] === 'terrain' && empty.offers[1] === 'draw' && empty.offers.length === 5 && !plain.offers.includes('draw') && !empty.tray && empty.stored === null, { plain: plain.offers, empty: empty.offers });
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>ok('T1b an empty Map offers Randomize Terrain first and Draw Terrain second in the offers\' row, a plain Board neither', !plain.door && empty.door && empty.offers[0] === 'terrain' && empty.offers[1] === 'draw' && empty.offers.length === 5 && !plain.offers.includes('draw') && !empty.tray && empty.stored === null, { plain: plain.offers, empty: empty.offers });
+  ok('T1c an empty Map offers Randomize Terrain and Draw Terrain and nothing else, a plain Board neither', !plain.door && empty.door && empty.offers.join() === 'terrain,draw' && !plain.offers.includes('draw') && !empty.tray && empty.stored === null, { plain: plain.offers, empty: empty.offers });
 
   await press('[data-beginning=terrain]', 1500);
   const five = await state();
@@ -115,26 +117,44 @@ await withHarness(async (app) => {
   const offersOverKept = (await state()).offers;
   const afterKeep = await ev("document.querySelectorAll('[data-draw-tool]').length");
   await press('[data-draw-close]', 900);
-  await press('[data-dice-mark]', 900);
-  const tab = await rect('[data-dice-tool="terrain"]');
-  await press('[data-dice-tool="terrain"]', 1800);
-  const eleven = await ev("document.querySelectorAll('[data-draw-tool]').length");
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>await press('[data-dice-mark]', 900);
+  //>const tab = await rect('[data-dice-tool="terrain"]');
+  //>await press('[data-dice-tool="terrain"]', 1800);
+  //>const eleven = await ev("document.querySelectorAll('[data-draw-tool]').length");
+  const tab = await rect('[data-map-tool="shape"]');   // the die keeps chance only: the strip's Shape is the way to the brushes
+  await press('[data-map-tool="shape"]', 1800);
+  const seven = await ev("document.querySelectorAll('[data-draw-tool]').length");
   await press('[data-draw-random]', 1500);
   const again = await state();
   // SUPERSEDED (Fable's brief, part D: "After Keep on a random land the same eleven stand where the five lands stood"): the tab brought the five straight back. Parked verbatim:
   // ok('T8 the dice tray\'s Terrain tab brings the five back, and nothing is offered over a land', !!tab && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { tab: !!tab, tray: again.tray, offersOverKept });
-  ok('T8b after Keep the eleven stand; the Terrain tab brings them back and their Randomize Terrain the five; nothing is offered over a land', afterKeep === 11 && !!tab && eleven === 11 && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { afterKeep, tab: !!tab, eleven, tray: again.tray, offersOverKept });
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>ok('T8b after Keep the eleven stand; the Terrain tab brings them back and their Randomize Terrain the five; nothing is offered over a land', afterKeep === 11 && !!tab && eleven === 11 && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { afterKeep, tab: !!tab, eleven, tray: again.tray, offersOverKept });
+  ok('T8c after Keep the seven shape brushes stand; the strip\'s Shape brings them back and their Randomize Terrain the five; nothing is offered over a land', afterKeep === 7 && !!tab && seven === 7 && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { afterKeep, tab: !!tab, seven, tray: again.tray, offersOverKept });
   await press('[data-terrain-close]', 600);
 
-  await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1500); await press('[data-draw-random]', 1500);
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1500); await press('[data-draw-random]', 1500);
+  // PARKED (MAPS, Dec 25, the menus joined: in the Board's frame a Map's left menu is its Ink, which shuts as Land is taken; the menu that can stand beside the five is the right one), verbatim:
+  //>await press('.wz-sliver-grip', 900);   // the Map's menu is shut when she comes in now: opened, so "clear of an open side menu" is asked of a real one
+  //>const tray = await rect('[data-terrain-tray]'), wrap = await rect('.board-canvas-wrap');
+  //>const menu = await rect('.wz-drawer-slide--left'), first = await rect('[data-terrain-land="coast"]'), tag = await rect('[data-terrain-tag]');
+  //>ok('T6 the tray stands within the Board\'s window at 1366, clear of an open side menu', !!tray && !!wrap && !!first && !!tag && (!menu || (tray.l >= menu.r - 1 && first.l >= menu.r - 1 && tag.l >= menu.r - 1)) && tray.l >= wrap.l - 1 && tray.r <= wrap.r + 1 && tray.t >= wrap.t - 1 && tray.b <= wrap.b + 1, { tray, wrap, menu, first });
+  //>await ev("(() => { const m = document.querySelector('.wz-drawer-slide--left'); m?.parentElement?.setAttribute('data-open', 'false'); return null; })()");
+  //>await sleep(900);   // the tray takes the middle by itself as the menu goes (useClearOfMenus, Fable, Dec 24): a press sent at once landed where More had been, on the ×
+  //>await press('[data-terrain-more]', 1500);
+  //>const middle = await rect('[data-terrain-tray]'), board_ = await rect('.board-canvas-wrap');
+  //>ok('T6b with the menu shut the tray stands in the middle of the Board', !!middle && !!board_ && Math.abs((middle.l + middle.r) / 2 - (board_.l + board_.r) / 2) <= 6 && middle.w < board_.w - 100, { middle, board: board_ });
+  await press('[data-map-tool="land"]', 1500);
+  await press('[data-board-edge="bring"]', 1500);
   const tray = await rect('[data-terrain-tray]'), wrap = await rect('.board-canvas-wrap');
-  const menu = await rect('.wz-drawer-slide--left'), first = await rect('[data-terrain-land="coast"]'), tag = await rect('[data-terrain-tag]');
-  ok('T6 the tray stands within the Board\'s window at 1366, clear of an open side menu', !!tray && !!wrap && !!first && !!tag && (!menu || (tray.l >= menu.r - 1 && first.l >= menu.r - 1 && tag.l >= menu.r - 1)) && tray.l >= wrap.l - 1 && tray.r <= wrap.r + 1 && tray.t >= wrap.t - 1 && tray.b <= wrap.b + 1, { tray, wrap, menu, first });
-  await ev("(() => { const m = document.querySelector('.wz-drawer-slide--left'); m?.parentElement?.setAttribute('data-open', 'false'); return null; })()");
-  await sleep(900);   // the tray takes the middle by itself as the menu goes (useClearOfMenus, Fable, Dec 24): a press sent at once landed where More had been, on the ×
+  const menu = await rect('.wz-tutor-panel[data-open="true"]'), first = await rect('[data-terrain-land="coast"]'), tag = await rect('[data-terrain-tag]');
+  ok('T6c the tray stands within the Board\'s window at 1366, clear of an open side menu (the right one)', !!tray && !!wrap && !!menu && !!first && !!tag && tray.r <= menu.l + 1 && first.r <= menu.l + 1 && tag.r <= menu.l + 1 && tray.l >= wrap.l - 1 && tray.t >= wrap.t - 1 && tray.b <= wrap.b + 1, { tray, wrap, menu, first });
+  await press('[data-board-edge="bring"]', 1200);
   await press('[data-terrain-more]', 1500);
   const middle = await rect('[data-terrain-tray]'), board_ = await rect('.board-canvas-wrap');
-  ok('T6b with the menu shut the tray stands in the middle of the Board', !!middle && !!board_ && Math.abs((middle.l + middle.r) / 2 - (board_.l + board_.r) / 2) <= 6 && middle.w < board_.w - 100, { middle, board: board_ });
+  ok('T6d with the menu shut the tray stands in the middle of the Board', !!middle && !!board_ && Math.abs((middle.l + middle.r) / 2 - (board_.l + board_.r) / 2) <= 6 && middle.w < board_.w - 100, { middle, board: board_ });
   // the brushes still in her hand: the first land taken back takes them with it
   await board('map');
   await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 1800);
@@ -142,7 +162,9 @@ await withHarness(async (app) => {
   await ev(`(() => { [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width)?.click(); return null; })()`);
   await sleep(1500);
   const bare = await state(), stood = await ev("document.querySelectorAll('[data-draw-tool]').length");
-  ok('T10 Keep puts the eleven in her hand; Undo of that first land puts them away and offers the two doors again', inHand === 11 && stood === 0 && bare.stored === '' && bare.offers[0] === 'terrain' && bare.offers[1] === 'draw', { inHand, stood, stored: bare.stored.length, offers: bare.offers });
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>ok('T10 Keep puts the eleven in her hand; Undo of that first land puts them away and offers the two doors again', inHand === 11 && stood === 0 && bare.stored === '' && bare.offers[0] === 'terrain' && bare.offers[1] === 'draw', { inHand, stood, stored: bare.stored.length, offers: bare.offers });
+  ok('T10c Keep puts the seven shape brushes in her hand; Undo of that first land puts them away and offers the two doors again', inHand === 7 && stood === 0 && bare.stored === '' && bare.offers.join() === 'terrain,draw', { inHand, stood, stored: bare.stored.length, offers: bare.offers });
 
   const looks = {};
   for (const [theme, look] of [['flux', 'flux'], ['plateau', 'arbor'], ['nomad', 'sand']]) {

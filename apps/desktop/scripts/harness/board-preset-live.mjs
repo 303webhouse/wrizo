@@ -15,6 +15,9 @@
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/board-preset-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
+// and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
+import { newMine, newMineDoor, newHasMine, shutNew } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
@@ -77,7 +80,8 @@ async function boardMenu(app) {
 }
 const pickItem = async (app, label) => { const hit = await app.evalJs(`(() => { const b = [...document.querySelectorAll('.wz-ctx-item')].find((x) => x.textContent.trim() === ${J(label)}); if (!b) return false; b.click(); return true; })()`); await sleep(700); return hit; };
 const openDocs = async (app) => { if (!await app.evalJs(DOCS)) { await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(800); } return app.evalJs(DOCS); };
-const openMine = async (app) => { await open(app, 'bl-loose'); await openDocs(app); await press(app, '[data-new-kind="mine"]'); };
+//> const openMine = async (app) => { await open(app, 'bl-loose'); await openDocs(app); await press(app, '[data-new-kind="mine"]'); };
+const openMine = async (app) => { await open(app, 'bl-loose'); await openDocs(app); await newMine(app); };
 const BOX = `(() => { const d = document.querySelector('[data-my-presets]'); if (!d) return null; const t = (e) => (e ? e.textContent.trim() : null);
   return { cards: [...d.querySelectorAll('[data-mine-card]')].map((c) => [t(c.querySelector('.wz-mine-name')), t(c.querySelector('[data-mine-kind]')), c.hasAttribute('data-mine-board'), c.getAttribute('data-mine-card')]),
     use: t(d.querySelector('[data-mine-use]')), sum: t(d.querySelector('[data-mine-sum]')), acts: [...d.querySelectorAll('.wz-mine-act')].map((a) => a.getAttribute('aria-label')), neu: !!d.querySelector('[data-mine-new]') }; })()`;
@@ -85,9 +89,11 @@ const BOX = `(() => { const d = document.querySelector('[data-my-presets]'); if 
 async function openPresets(app, plans = '1') {
   await open(app, 'bl-board', plans);
   if ((await app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || 'open'")) !== 'open') { await press(app, '.show-as-btn[data-view="open"]'); await open(app, 'bl-board', plans); }
-  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip');
-  await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-bl-presets', ''); return null; })()");
-  await press(app, '[data-bl-presets]');
+  // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+  //> if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip');
+  //> await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-bl-presets', ''); return null; })()");
+  //> await press(app, '[data-bl-presets]');
+  await press(app, '[data-board-edge="preset"]');
 }
 const boardsNow = async (app) => (await app.evalJs(allJs())).filter((e) => e.pageType === 'board' && !e.deletedAt);
 

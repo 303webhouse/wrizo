@@ -11,6 +11,7 @@
 //        T3 the sheet closed: three tabs on one line, as they were
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/plan-tab-names.mjs
+import { menuAt } from '../menu-at.mjs';
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
 const { presser } = await import('./visual-ink/press.mjs');
@@ -70,8 +71,10 @@ await withHarness(async (app) => {
     await wait("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", 20000);
     await wait("!document.querySelector('.wz-splash')", 15000);
     await sleep(900);
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    await press('#wz-tutor-tab-plan', 400);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+    //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    //> await press('#wz-tutor-tab-plan', 400);
+    await menuAt(app, 'right', 'plan');
     await wait("!!document.querySelector('[data-back-plan]')");
     await sleep(500);
   };
@@ -104,14 +107,24 @@ await withHarness(async (app) => {
   ok('S3: in the open list each Plan says its whole name on hover; the list opens under the switcher; "+" is still beside it', !!l && l.items.length >= 2 && l.items.every((i) => !!i.says && i.title === i.says) && l.top >= l.under && !!s?.plus && s.plus.left >= s.btn.right, J({ l, plus: s?.plus }));
 
   // ---------------------------------------------------------------- TABS
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+  //> for (const [n, plans, how] of [['T1', '1', 'with ?plans=1'], ['T2', '0', 'without ?plans=1']]) {
+  //> await open(plans);
+  //> const closed = await app.evalJs(TABS);
+  //> if (n === 'T1') ok('T3: the sheet closed - three tabs on one line, the Search box below them', !!closed && closed.tabs.length === 3 && !closed.tabs.some((t) => t.spills) && closed.tabs.every((t) => Math.abs(t.top - closed.tabs[0].top) <= 2) && closed.search >= closed.tabs[0].bottom, J(closed));
+  //> await click('.reorg-top .desk-mode-tab[data-mode-key="publish"]', 900);
+  //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await click('.wz-tutor-grip', 800);
+  //> const t = await app.evalJs(TABS);
+  //> ok(`${n}: the publishing sheet open, ${how} - "Before You Publish" has a line of its own under the three, nothing spills, the Search box is below every tab`, four(t), J(t));
+  //> }
   for (const [n, plans, how] of [['T1', '1', 'with ?plans=1'], ['T2', '0', 'without ?plans=1']]) {
     await open(plans);
-    const closed = await app.evalJs(TABS);
-    if (n === 'T1') ok('T3: the sheet closed - three tabs on one line, the Search box below them', !!closed && closed.tabs.length === 3 && !closed.tabs.some((t) => t.spills) && closed.tabs.every((t) => Math.abs(t.top - closed.tabs[0].top) <= 2) && closed.search >= closed.tabs[0].bottom, J(closed));
+    const ICONS = "[...document.querySelectorAll('.wz-pgedge--right .wz-drawer-tab')].map((b) => ({ id: b.id.replace('wz-tutor-tab-', ''), word: (b.getAttribute('aria-label') || b.textContent).trim(), h: Math.round(b.getBoundingClientRect().height), out: [...b.querySelectorAll('*')].some((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') }))";
+    const shut = await app.evalJs(ICONS);
+    if (n === 'T1') ok('T3 [successor]: the sheet closed - three icons at the Page, each named: Plan, Notes, Feedback', shut.map((t) => t.id).join() === 'plan,links,tutor' && shut.every((t) => t.word && !t.out), J(shut));
     await click('.reorg-top .desk-mode-tab[data-mode-key="publish"]', 900);
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await click('.wz-tutor-grip', 800);
-    const t = await app.evalJs(TABS);
-    ok(`${n}: the publishing sheet open, ${how} - "Before You Publish" has a line of its own under the three, nothing spills, the Search box is below every tab`, four(t), J(t));
+    const t = await app.evalJs(ICONS);
+    ok(`${n} [successor]: the publishing sheet open, ${how} - a fourth icon of its own joins the three, named, nothing cut`, t.length === 4 && t.map((x) => x.id).slice(0, 3).join() === 'plan,links,tutor' && t.every((x) => x.word && x.h > 20 && !x.out), J(t));
   }
 });
 

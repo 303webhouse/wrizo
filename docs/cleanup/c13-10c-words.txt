@@ -199,3 +199,6 @@ ctxDelete@none=Trash
 ctxDelete@plateau=Trash
 ctxDelete@flux=Trash
 ctxDelete@machina=Trash
+# PRESETS-B, Dec 25 (Fable, 5:01 am): "From my pages" is From My Pages
+deckNameFromMyPages@none=From My Pages
+deckNameFromMyPages@plateau=From My Pages

@@ -1,0 +1,180 @@
+// THIS PROJECT IN THE EXPORT WINDOW (Fable, Dec 25, the way out): every Page of her Project as one file, in the six ways a Page goes out. Her Pages are ticked here and nothing is kept;
+// each Page's own Page Settings go with its Sections (the writers read them per Section). The Plan, Sources, Comments, changes and the manuscript layout stay a Page's own, under This Page.
+import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
+import { useDeskLexicon } from '../store/deskLexicon';
+import { fillPictures } from '../store/figureArt';
+import { chosenParts, publicationText } from './publishingText';
+import { copyPublication, downloadEpub, downloadProsePdf, downloadPublication, downloadWord, publicationPages, publicationPrint } from './publishing';
+import { readProject } from './publishProject';
+import { fileNameBase } from './exportMemory';
+import { ExportMakes } from './ExportMakes';
+import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
+import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, useRestPlate } from './exportShell';
+import { PrintWith } from './printPages';
+import { WAYS } from './ExportWindow';
+import type { PdfPage } from '../store/prosePdf';
+
+const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
+const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
+
+interface Props {
+  drawerId: string; way0: ProseKind;
+  keysRef: MutableRefObject<((key: string, tag: string) => boolean) | null>; winRef: RefObject<HTMLDivElement>; scope?: ReactNode; onClose: () => void;
+}
+
+export default function ExportProject({ drawerId, way0, keysRef, winRef, scope, onClose }: Props) {
+  const { t } = useDeskLexicon();
+  const read = useMemo(() => readProject(drawerId), [drawerId]);
+  const [off, setOff] = useState<ReadonlySet<string>>(new Set());   // the Pages she unticked: this window's alone
+  const [way, setWay] = useState<ProseKind>(way0);
+  const [name, setName] = useState('');
+  const [shut, setShut] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+  const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
+  const [pages, setPages] = useState<PdfPage[] | null>(null);
+  const [book, setBook] = useState('');
+  const [at, setAt] = useState(0);
+  const copiedTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+  const { rest, plate, restOn, unrest } = useRestPlate(winRef, way);
+  const offKey = [...off].join(' ');
+
+  const doc = read?.doc ?? null;
+  const going = (read?.pages ?? []).filter((p) => p.ids.length && !off.has(p.key));
+  const ids = going.flatMap((p) => p.ids);
+  const none = ids.length === 0;
+
+  useEffect(() => {
+    let live = true;
+    if (way !== 'pdf' || !doc || none) { setPages(null); return undefined; }
+    void publicationPages(doc, ids).then((p) => { if (live) { setPages(Array.isArray(p) ? p : null); setAt(0); } });
+    return () => { live = false; };
+  }, [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    let live = true;
+    if (way !== 'epub' || !doc || none) { setBook(''); return undefined; }
+    void import('./publishEpub').then((m) => m.epubOpening(doc, ids, null)).then((html) => { if (live) setBook(html); }, () => { if (live) setBook(''); });
+    return () => { live = false; };
+  }, [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // the other four ways show the file's own beginning, by the writer the file is made by: its title, the first Page's name and its first words
+  const opens = useMemo(() => {
+    if (!doc || none || way === 'pdf' || way === 'epub') return '';
+    const web = way === 'docx' || way === 'html';
+    const all = chosenParts(doc.parts, ids);
+    const first = all.findIndex((p) => (p[way === 'txt' ? 'txt' : way === 'md' ? 'md' : 'html'] ?? '').trim() !== '');
+    const some = all.slice(0, Math.max(1, first + 1)).map((p) => ({ ...p, builds: undefined }));
+    const text = publicationText(doc.title, some, web ? 'html' : way, null).content;
+    const end = web ? text.indexOf('</p>', SHEETFUL) : -1;
+    return web ? (end < 0 ? text : text.slice(0, end + 4)) : text.slice(0, SHEETFUL);
+  }, [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { fillPictures(winRef.current); }, [opens]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!read || !doc) return null;
+  const own = read.doc.name.trim() || t('reorgUntitled');
+  const typed = name.trim();
+  const picked = WAYS.find((w) => w.id === way)!;
+  const total = read.pages.filter((p) => p.ids.length).length;
+  const words = going.reduce((n, p) => n + p.words, 0);
+  const choose = (w: ProseKind) => { unrest(); setWay(w); setSaid(null); };
+  const run = async (w: ProseKind) => {
+    if (none) return;
+    const named = fileNameBase(typed, own, own);
+    let done: boolean | { missing: string[] };
+    if (w === 'docx') done = await downloadWord(doc, ids, null, null, named);
+    else if (w === 'pdf') { const r = await downloadProsePdf(doc, ids, null, null, named); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'epub') done = await downloadEpub(doc, ids, null, null, named, typed || own);
+    else done = await downloadPublication(doc, w, ids, null, null, named);
+    if (typeof done === 'object') { const m = done.missing; setSaid(t('publishPdfMissing').replace('{letters}', () => m.slice(0, 12).join(' '))); return; }
+    setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
+  };
+  const printed = async (): Promise<PdfPage[] | null> => {
+    setSaid(null);
+    const r = await publicationPrint(doc, ids);
+    if (r && 'pages' in r) return r.pages;
+    const missing = r && 'missing' in r ? r.missing : null;
+    setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));
+    return null;
+  };
+  const copy = async (kind: 'text' | 'formatted') => {
+    if (none) return;
+    const had = document.activeElement as HTMLElement | null;
+    const ok = await copyPublication(doc, kind, ids);
+    if (had && had.isConnected && document.activeElement !== had) had.focus({ preventScroll: true });
+    setSaid(t(ok ? 'exportCopied' : 'exportCopyFailed'));
+    window.clearTimeout(copiedTimer.current);
+    setCopied(ok ? kind : null);
+    if (ok) copiedTimer.current = window.setTimeout(() => setCopied(null), 1600);
+  };
+  keysRef.current = (key, tag) => {
+    if (/^[1-9]$/.test(key) && Number(key) <= WAYS.length) { choose(WAYS[Number(key) - 1].id); return true; }
+    if (key === 'Enter' && tag !== 'BUTTON') { void run(way); return true; }
+    return false;
+  };
+  const toggle = (key: string) => { setSaid(null); setOff((o) => { const next = new Set(o); if (!next.delete(key)) next.add(key); return next; }); };
+
+  return (
+    <>
+      <ExportHead name={own} sum={fill(t(going.length === 1 ? 'exportProjectHeadOne' : 'exportProjectHead'), { p: going.length, w: words.toLocaleString('en-US') })} keys={fill(t('exportKeysN'), { n: WAYS.length })} onClose={onClose} scope={scope} />
+      <div className="wz-export-cols" data-export-project="">
+        <section className="wz-export-ways" aria-label={t('exportWaysOut')}>
+          <h3>{t('exportWaysOut')}</h3>
+          <div className="wz-export-cards wz-export-cards--page">
+            {WAYS.map((w, i) => (
+              <ExportCard key={w.id} kind={w.id} n={i + 1} ext={w.ext} on={way === w.id} described={rest?.way === w.id} name={<>{t(w.name)} <i>{w.ext}</i></>} line={t(w.for)}
+                quick={fill(t('exportNow'), { name: t(w.name) })} onPick={() => choose(w.id)} onQuick={() => { choose(w.id); void run(w.id); }} restOn={(card, delay) => restOn(w.id, card, delay)} unrest={unrest} />
+            ))}
+            <div className="wz-export-copies">
+              <button type="button" className="wz-export-btn" data-export-copy="text" onClick={() => { void copy('text'); }}><CopyIcon />{t(copied === 'text' ? 'exportCopied' : 'exportCopyText')}</button>
+              <button type="button" className="wz-export-btn" data-export-copy="formatted" onClick={() => { void copy('formatted'); }}><CopyIcon />{t(copied === 'formatted' ? 'exportCopied' : 'exportCopyFormatted')}</button>
+            </div>
+          </div>
+        </section>
+        <section className="wz-export-how" data-drawn="">
+          <ExportFold id="out" title={t('exportWhat')} note={fill(t('exportProjectOf'), { n: going.length, m: total })} shut={shut} onToggle={() => setShut((v) => !v)} />
+          {!shut && (
+            <ul className="wz-export-parts wz-export-world">
+              {read.pages.map((p) => (
+                <li key={p.key} data-export-page={p.key}>
+                  <label><input type="checkbox" checked={p.ids.length > 0 && !off.has(p.key)} disabled={!p.ids.length} onChange={() => toggle(p.key)} /><span className="wz-export-rowname">{p.name || t('reorgUntitled')}</span></label>
+                  {p.script ? <span className="wz-export-left">{t('exportProjectScript')}</span> : p.sections > 1 ? <span className="wz-export-board-count">{fill(t('exportProjectSections'), { n: p.sections })}</span> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="wz-export-note" data-export-note="project">{t('exportProjectSettings')}</p>
+        </section>
+        <section className="wz-export-see">
+          <div className="wz-export-preview" data-export-preview="" onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) e.preventDefault(); }}>
+            {none ? <div className="wz-export-sheet wz-export-none" data-export-sheet="none"><p>{t('exportNothingPreview')}</p></div> : (
+              <>
+                {way === 'pdf' && pages?.[at] && <PdfSheet page={pages[at]} />}
+                {(way === 'docx' || way === 'html') && <div className="wz-export-sheet wz-export-word" data-export-sheet={way} style={{ fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : "'Times New Roman', Tinos, serif" }} dangerouslySetInnerHTML={{ __html: opens }} />}
+                {way === 'epub' && <div className="wz-export-sheet wz-export-word wz-export-book" data-export-sheet="epub" dangerouslySetInnerHTML={{ __html: book }} />}
+                {(way === 'md' || way === 'txt') && <pre className="wz-export-sheet wz-export-word wz-export-plain" data-export-sheet={way}>{opens}</pre>}
+              </>
+            )}
+          </div>
+          {way === 'pdf' && pages && !none && (
+            <div className="wz-export-pager" data-export-pager="">
+              <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt((n) => Math.max(0, n - 1))}>‹</button>
+              <span>{fill(t('exportPageOf'), { n: at + 1, m: pages.length })}</span>
+              <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(pages.length - 1, n + 1))}>›</button>
+            </div>
+          )}
+          <label className="wz-export-file">
+            <span>{t('exportName')}</span>
+            <span className="wz-export-filename">
+              <input type="text" data-export-name="" value={name} placeholder={own} size={Math.max(4, (name || own).length)} onChange={(e) => setName(e.target.value)} />
+              <i>{picked.ext}</i>
+            </span>
+          </label>
+          {none
+            ? <button type="button" className="wz-export-go" data-export-tickall="" onClick={() => setOff(new Set())}>{t('exportTickAllPages')}</button>
+            : <PrintWith pages={way === 'pdf' ? printed : null}><button type="button" className="wz-export-go" data-export-go="" onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button></PrintWith>}
+          <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
+        </section>
+      </div>
+      {rest && <div ref={plate} className="wz-export-rest"><ExportMakes kind={rest.way} id={MAKES_ID} /></div>}
+    </>
+  );
+}

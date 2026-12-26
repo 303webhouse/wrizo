@@ -128,6 +128,9 @@ try {
     await closeCard();
 
     await openBoard('o-board', '&notes=1');
+    // SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
+    //> await ev("document.querySelector('[data-board-mode-tab=\"outline\"]')?.click(); null");
+    await ev("(() => { if (!document.querySelector('.show-as-btn[data-view=\"outline\"]')) document.querySelector('[data-board-more]')?.click(); return true; })()"); await sleep(300);
     await ev("document.querySelector('[data-board-mode-tab=\"outline\"]')?.click(); null");
     await app.waitFor("!!document.querySelector('[data-board-projection=outline] [data-outline-input=\"o-a\"]')", { label: 'the Outline', timeout: 10000 });
     await sleep(800);

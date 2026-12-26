@@ -13,6 +13,18 @@ export function wordsSelectedIn(el: HTMLElement | null): Range | null {
   return wordCount(r.toString()) >= 2 ? r : null;   // the app's own count of a word (store/wordCount.ts), never a private split
 }
 
+/** True when (x, y) is on a letter of her words: there the browser's own menu has spelling to give. Elsewhere it is bare paper (Fable, Dec 25, 6:59 am). */
+export function pointOnLetter(x: number, y: number): boolean {
+  const at = (document as unknown as { caretRangeFromPoint?: (x: number, y: number) => Range | null }).caretRangeFromPoint?.(x, y);
+  const t = at?.startContainer as Text | undefined;
+  if (!t || t.nodeType !== 3) return false;
+  return [at!.startOffset - 1, at!.startOffset].some((i) => {
+    if (i < 0 || i >= t.length || /\s/.test(t.data[i]!)) return false;
+    const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1);
+    return pointOnRange(r, x, y);
+  });
+}
+
 /** True when (x, y) is on one of the selection's own rectangles (a line's worth of slack above and below its edge is not given: the pointer is on the words). */
 export function pointOnRange(r: Range, x: number, y: number): boolean {
   return [...r.getClientRects()].some((b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom);

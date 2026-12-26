@@ -98,14 +98,18 @@ try {
     await boot('/?reorg=1');
     await until("(localStorage.getItem('writer-studio-journal-entries') || '').includes('s-two')", 30000);
     const publish = async () => { await boot('/?reorg=1#/page/s-one'); await until("document.querySelector('.reorg-top .desk-mode-strip [data-mode-key=\"publish\"]') && !document.querySelector('.wz-splash')", 60000); await sleep(800); await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 1200); await until("document.querySelector('[data-reorg-pub]')", 15000); };
-    const door = () => js("(() => { const b = document.querySelector('[data-pub-show]'); return b ? { words: b.textContent.trim(), beside: !!b.parentElement.querySelector('[data-pub-copy]') } : null; })()");
+    // SUPERSEDED (EXPORT; Fable, Dec 25, the way out: the two Copies stand in the Export window, so Show stands beside Export), the old line verbatim:
+    // const door = () => js("(() => { const b = document.querySelector('[data-pub-show]'); return b ? { words: b.textContent.trim(), beside: !!b.parentElement.querySelector('[data-pub-copy]') } : null; })()");
+    const door = () => js("(() => { const b = document.querySelector('[data-pub-show]'); return b ? { words: b.textContent.trim(), beside: !!b.parentElement.querySelector('[data-pub-window]') } : null; })()");
     await publish();
     //> ok('D0 with the switch shut there is no door on the desk', await door() === null);
     // SUCCESSOR (MOBILE-B; Nick's yes, Dec 24, 5:12 pm: the switch is open)
     ok('D0 the door stands in Publish on a touch screen', !!(await door()));
     await frame('publish');   // (Publish is open already: opened again at the same address, its own press would shut it. Fable, the L118 join)
     const found = await door();
-    ok('D1 Publish has Show beside Copy Text on a touch screen', found?.words === 'Show' && found.beside, { found });
+    // SUPERSEDED (EXPORT; Fable, Dec 25, the way out), the old line verbatim:
+    // ok('D1 Publish has Show beside Copy Text on a touch screen', found?.words === 'Show' && found.beside, { found });
+    ok('D1 Publish has Show beside Export on a touch screen', found?.words === 'Show' && found.beside, { found });
     await press('[data-pub-show]', 2500);
     await until("document.querySelector('[data-mc-pick]')", 20000);
     const picker = await js("({ path: location.pathname, hash: location.hash, picks: document.querySelectorAll('[data-mc-pick]').length })");

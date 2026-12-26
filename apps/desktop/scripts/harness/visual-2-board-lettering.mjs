@@ -77,8 +77,13 @@ await withHarness(async (app) => {
   };
   const esc = async () => { await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(700); };
   const studio = async () => {
-    if (await run(app, "return document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded') === 'false';")) await press('.wz-sliver-grip', 700);
-    if (!(await exists('.wz-sliver-panel .wz-ink-face'))) await press('#wz-sliver-tab-ink', 1200);
+    // SUPERSEDED (Dec 25, piece H: the Board's pen is the Draw square; the side handle and the Board's own tab are gone), verbatim:
+    //> if (await run(app, "return document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded') === 'false';")) await press('.wz-sliver-grip', 700);
+    //> if (!(await exists('.wz-sliver-panel .wz-ink-face'))) await press('#wz-sliver-tab-ink', 1200);
+    if (!(await exists('.wz-sliver-panel .wz-ink-face'))) {
+      if (await run(app, "return document.querySelector('[data-board-edge=\"draw\"]')?.getAttribute('aria-pressed') === 'true';")) await press('[data-board-edge="draw"]', 700);
+      await press('[data-board-edge="draw"]', 1200);
+    }
     if (await run(app, "return document.querySelector('.wz-sliver-panel .wz-ink-studio')?.getAttribute('aria-expanded') !== 'true';")) await press('.wz-sliver-panel .wz-ink-studio', 600);
   };
   const studioRow = async (row) => {
@@ -231,7 +236,9 @@ await withHarness(async (app) => {
   // the pen put down with words open
   await doubleTap(0.47, 0.135);
   const wasOpen = await exists(BOX);
-  const boardTab = await run(app, "const t = [...document.querySelectorAll('[id^=\"wz-sliver-tab-\"]')].find((e) => e.id !== 'wz-sliver-tab-ink'); return t ? '#' + t.id : null;");
+  // SUPERSEDED (Dec 25, piece H: the Board's pen is the Draw square; the side handle and the Board's own tab are gone), verbatim:
+  //> const boardTab = await run(app, "const t = [...document.querySelectorAll('[id^=\"wz-sliver-tab-\"]')].find((e) => e.id !== 'wz-sliver-tab-ink'); return t ? '#' + t.id : null;");
+  const boardTab = '[data-board-edge="draw"]';   // the pen is put down where it was taken up
   await press(boardTab, 1200);
   const closed = !(await exists(BOX));
   ok('L12 the pen put down: the box closes and the words are kept', wasOpen && closed && (await words())[0] === 'pes: I kept it', { wasOpen, closed, boardTab });

@@ -27,6 +27,9 @@ const MEASURE = `(() => {
   const tabs = [...document.querySelectorAll('.wz-drawer-tab')].filter((e) => e.getClientRects().length).map((e) => parseFloat(getComputedStyle(e).fontSize));
   const strip = rect('.desk-frame-strip'); const glyph = rect('.wz-reorg-rail .wz-strip-glyph svg'); const fold = rect('.reorg-text-fold-btn'); const btn = rect('.reorg-top-search');
   return { tab: tabs[0], backTab: tabs[tabs.length - 1], style: fs('.reorg-v2-style-btn'), head: fs('.wz-sliver-h'), word: fs('.wz-template-word'), chip: fs('.wz-page-setup-chip'), mark: fs('.reorg-text-fold-mark'),
+    // [EXPORT, Dec 25] the Text menu's own rows, and the drawn look's two sizes as this menu resolves them
+    textMenu: !!first('[data-text-menu]'), footWord: fs('.reorg-foot-word'), footMark: fs('.reorg-foot-mark'), footH: rect('.reorg-foot-row')?.height ?? null,
+    dw: (() => { const m = first('[data-text-menu]'); if (!m) return null; const d = document.createElement('div'); d.style.cssText = 'font-size:var(--drawn-words);height:var(--drawn-h)'; m.appendChild(d); const cs = getComputedStyle(d), out = [parseFloat(cs.fontSize), parseFloat(cs.height)]; d.remove(); return out; })(),
     foldH: fold && fold.height, stripW: strip && strip.width, glyphW: glyph && glyph.width, barTab: fs('.desk-mode-tab'), btnW: btn && btn.width, rail: fs('.wz-reorg-rail .wz-strip-label'),
     paper: getComputedStyle(document.documentElement).getPropertyValue('--paper-scale').trim() };
 })()`;
@@ -59,17 +62,26 @@ try {
         const arbor = theme.id === 'plateau';
         try {
           await up(theme, size);
-          await click('.wz-sliver-grip', 1300); await click('#wz-sliver-tab-text', 600);
+          // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+          if (await ev("!document.querySelector('.wz-sliver[data-open=\"true\"]')")) await click('.wz-sliver-grip', 1300);
+          await click('#wz-sliver-tab-text:not([aria-selected="true"])', 600);
           for (const f of ['[data-text-fold="pagesetup"]', '[data-text-fold="sectionsetup"]']) await click(f, 400);
           await click('.wz-tutor-grip', 1300);
           const m = await ev(MEASURE);
           const wide = W > 1366;
           const tabE = Math.max(arbor ? 12 : 11, arbor ? V(W, 13, 17, 0.5) : V(W, 11, 13, 0.5));
           const labelTok = arbor ? V(W, 13, 17, 0.5) : V(W, 11, 13, 0.5);
-          ok(`[${at}] the Front menu's tabs follow the table (${wide ? tabE : 'as before'})`, near(m.tab, wide ? tabE : (arbor ? 12 : 11)), m.tab);
-          ok(`[${at}] the Back menu's tabs follow the table`, near(m.backTab, wide ? tabE : (arbor ? 12 : 11)), m.backTab);
-          ok(`[${at}] the menu's heads follow the table`, near(m.head, wide ? Math.max(arbor ? 12 : 11, labelTok) : (arbor ? 12 : 11)), m.head);
-          ok(`[${at}] the row words follow the table`, near(m.style, wide ? Math.max(12, arbor ? V(W, 12, 16, 0.5) : V(W, 12, 15, 0.5)) : 12), m.style);
+          // PARKED (TRUST, Dec 25; the Edge, Nick, Dec 25, 5:39 am: a menu's tabs are squares on the Edge, their names 13 at every size), the old lines verbatim:
+          //>ok(`[${at}] the Front menu's tabs follow the table (${wide ? tabE : 'as before'})`, near(m.tab, wide ? tabE : (arbor ? 12 : 11)), m.tab);
+          //>ok(`[${at}] the Back menu's tabs follow the table`, near(m.backTab, wide ? tabE : (arbor ? 12 : 11)), m.backTab);
+          ok(`[${at}] the Front menu's names on the Edge are 13`, near(m.tab, 13), m.tab);
+          ok(`[${at}] the Back menu's names on the Edge are 13`, near(m.backTab, 13), m.backTab);
+          // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu (menu-review brief, piece B): no heads, and its rows take the drawn look's sizes (--drawn-words, --drawn-h)). As the lines stood, verbatim:
+          //   ok(`[${at}] the menu's heads follow the table`, near(m.head, wide ? Math.max(arbor ? 12 : 11, labelTok) : (arbor ? 12 : 11)), m.head);
+          ok(`[${at}] the Text menu draws no heads`, m.textMenu === true && m.head === null, m.head);
+          // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu (menu-review brief, piece B): no heads, and its rows take the drawn look's sizes (--drawn-words, --drawn-h)). As the lines stood, verbatim:
+          //   ok(`[${at}] the row words follow the table`, near(m.style, wide ? Math.max(12, arbor ? V(W, 12, 16, 0.5) : V(W, 12, 15, 0.5)) : 12), m.style);
+          ok(`[${at}] the foot rows' words take the drawn look's size`, !!m.dw && near(m.footWord, m.dw[0], 0.5) && m.footWord >= 12, [m.footWord, m.dw]);
           if (theme.id === 'machina') {
             // SUPERSEDED (Fable, Dec 22, 8:26 pm: the old Presets list at the foot of Text goes for every Page; Presets is a button on the Sections heading). As it stood: ok(`[${at}] the preset rows' words follow the table`, near(m.word, wide ? Math.max(13, V(W, 12, 15, 0.5)) : 13), m.word);
             ok(`[${at}] the old Presets list is gone from the Text tab`, m.word === null, m.word);
@@ -77,8 +89,12 @@ try {
             // ok(`[${at}] the Page kind chips follow the table`, near(m.chip, wide ? Math.max(11, labelTok) : 11), m.chip);
             ok(`[${at}] the margin words (Page Setup's first chip) take the button's row`, near(m.chip, wide ? Math.max(11, V(W, 12, 15, 0.5)) : 12), m.chip);
           }
-          ok(`[${at}] the fold arrows follow the table`, near(m.mark, wide ? Math.max(10, V(W, 11, 14, 0.5)) : 10), m.mark);
-          ok(`[${at}] a fold's row is at least the table's row height${wide ? ` (${V(W, 28, 36, 1)})` : ''}`, wide ? m.foldH >= V(W, 28, 36, 1) - 0.5 : m.foldH < 28, m.foldH);
+          // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu (menu-review brief, piece B): no heads, and its rows take the drawn look's sizes (--drawn-words, --drawn-h)). As the lines stood, verbatim:
+          //   ok(`[${at}] the fold arrows follow the table`, near(m.mark, wide ? Math.max(10, V(W, 11, 14, 0.5)) : 10), m.mark);
+          ok(`[${at}] the foot rows' arrows take the same size`, !!m.dw && near(m.footMark, m.dw[0], 0.5), [m.footMark, m.dw]);
+          // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu (menu-review brief, piece B): no heads, and its rows take the drawn look's sizes (--drawn-words, --drawn-h)). As the lines stood, verbatim:
+          //   ok(`[${at}] a fold's row is at least the table's row height${wide ? ` (${V(W, 28, 36, 1)})` : ''}`, wide ? m.foldH >= V(W, 28, 36, 1) - 0.5 : m.foldH < 28, m.foldH);
+          ok(`[${at}] a foot row is at least the drawn row height (${V(W, 28, 36, 1)})`, !!m.dw && m.footH >= V(W, 28, 36, 1) - 0.5 && m.footH >= m.dw[1] - 0.5, [m.footH, m.dw]);
           ok(`[${at}] the rail's track follows the table`, near(m.stripW, wide ? Math.max(84, V(W, 84, 104, 1)) : 84, 1), m.stripW);
           if (!arbor) ok(`[${at}] the rail's icons follow the table`, near(m.glyphW, wide ? Math.max(21.6, V(W, 20, 24, 1)) : 21.6, 0.1), m.glyphW);
           ok(`[${at}] the top bar's words follow the table`, near(m.barTab, wide ? Math.max(arbor ? 12 : 11, arbor ? V(W, 11, 14, 0.5) : V(W, 11, 13, 0.5)) : (arbor ? 12 : 11)), m.barTab);

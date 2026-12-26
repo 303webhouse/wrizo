@@ -7,6 +7,7 @@ import { PageCount } from './PageCount';
 import { getJournalEntry } from '../store/persistence';
 import { buildsOf } from '../store/worldSections';
 import { PlainTracker } from './PlainTracker';
+import { sessionDoor } from '../store/sessionDoor';
 // the flourish spec: the "mode on" notice (§2, every theme) and Flux's GLITCH switch beside the page count (§4.1)
 import { ModeNotice } from './ModeNotice';
 import { FluxGlitchSwitch } from '../flux3/FluxGlitchSwitch';
@@ -113,7 +114,7 @@ function DeskGoalLane({ unitCount, entryId, runShown, foot }: { unitCount: numbe
   const fluxFlourish = useFlourish('flux');
   // Flux's footer line: her words (the app's one count, handed in), her connections, the page, one "+"
   const footLine = foot
-    ? <FluxFoot entryId={entryId} page={count} words={<span className="flux3-glitchbar-count">{unitCount} {unitCount === 1 ? t('flux3WordOne') : t('flux3WordMany')}</span>} />
+    ? <FluxFoot entryId={entryId} page={count} words={<span className="flux3-glitchbar-count" {...sessionDoor(t('reorgSession'))}>{unitCount} {unitCount === 1 ? t('flux3WordOne') : t('flux3WordMany')}</span>} />
     : null;
   const alone = <div className="desk-frame-instrument wz-pagecount-alone" data-style="count">{footLine ?? count}</div>;
   if (settings.progress !== 'words') return runShown ? null : alone;
@@ -145,6 +146,7 @@ function DeskGoalLane({ unitCount, entryId, runShown, foot }: { unitCount: numbe
           celebrating={celebrating}
           label={`${unitCount} word${unitCount === 1 ? '' : 's'}`}
           metricLabel="words"
+          labelDoor={sessionDoor(t('reorgSession'))}
           samePageLine={theme !== 'flux'}   /* Flux carries the line in its page frame's header readouts instead */
           labelAfter={<><span className="wz-pagecount-sep" aria-hidden="true"> · </span>{count}</>}
         />

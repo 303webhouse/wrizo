@@ -336,7 +336,9 @@ const MUT = [
   { name: 'the bottom fade is a drop shadow', file: 'index.css', find: /background:linear-gradient\(to bottom, transparent, var\(--card-stock\)\);/, to: 'box-shadow:inset 0 -20px 20px rgba(0,0,0,.4);', red: ['D10'] },
   { name: 'the bottom fade stays on at the end of the text', file: 'components/Walk.tsx', find: /el\.scrollTop \+ el\.clientHeight < el\.scrollHeight - 2/, to: 'true', red: ['D10'] },
   { name: 'the Walk offers Write this before W2', file: 'components/Walk.tsx', find: /\.\.\.\(p\.extraDoors \?\? \[\]\),/, to: '...(p.extraDoors ?? []), writeThis,', red: ['D8'] },
-  { name: 'Show as drops its pressed state', file: 'components/ShowAs.tsx', find: /aria-pressed=/, to: 'data-pressed=', red: ['S5'] },
+  // SUPERSEDED (Dec 25, piece H: the Board's row of words is a second place a view says it is chosen, so every one of them drops it), verbatim:
+  //> { name: 'Show as drops its pressed state', file: 'components/ShowAs.tsx', find: /aria-pressed=/, to: 'data-pressed=', red: ['S5'] },
+  { name: 'Show as drops its pressed state', file: 'components/ShowAs.tsx', find: /aria-pressed=/g, to: 'data-pressed=', red: ['S5'] },
   // PARKED, never edited - SUPERSEDED by hover intent (Show as: the words open once a mouse has rested, not on arrival): this mutant patches the PREVIOUS text of the onPointerEnter line, so it no longer lands. Kept VERBATIM, never run; the successor below is re-aimed at the line as it now reads.
   // { name: 'Show as opens on a touch pointer too', file: 'components/ShowAs.tsx', find: /onPointerEnter=\{\(e\) => \{ if \(e\.pointerType === 'mouse'\) setOpen\(true\); \}\}/, to: 'onPointerEnter={() => setOpen(true)}', red: ['S10'] },
   // PARKED (Nick, Dec 4: nothing grows under a pointer on the Board's view icons; the view's name comes out in the small pop-up. Fable, 7:42 pm). The line, verbatim:

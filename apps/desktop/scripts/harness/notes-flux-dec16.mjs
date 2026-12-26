@@ -10,6 +10,7 @@
 //   F   frames for the read: the Board, the picker, the filter, Search's tab and the view
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+import { openTags } from './find-box/doors.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -104,7 +105,10 @@ try {
       // A3
       await open('/page/n-board', board);
       worn = await room(attr);
-      const funnel = await press('[data-filter-funnel]');
+      // SUPERSEDED (Dec 25, piece H: no funnel stands until she asks; the filter is Filter Cards, under More), verbatim:
+      //> const funnel = await press('[data-filter-funnel]');
+      await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(400);
+      const funnel = await press('[data-board-filter-door]');
       const controls = await ev("[...document.querySelectorAll('.board-filter button')].map((b) => { const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === b || b.contains(h)); })");
       const clear = await ev(`(() => { const t = document.querySelector('.reorg-top'); if (!t) return null; let bar = 0; for (const b of t.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.width && r.height) bar = Math.max(bar, r.bottom); } for (let n = t; n && n !== document.body; n = n.parentElement) { const r = n.getBoundingClientRect(), c = getComputedStyle(n).backgroundColor; if (r.height < 120 && c !== 'rgba(0, 0, 0, 0)') { bar = Math.max(bar, r.bottom); break; } } const tops = [...document.querySelectorAll('.board-filter button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => r.top); return { bar: Math.round(bar), row: Math.round(Math.min(...tops)) }; })()`);
       const add = await press('[data-filter-tag-add]');
@@ -119,7 +123,11 @@ try {
       // A4
       await open('/page/n-page', "!!document.querySelector('[data-top-search]')");
       worn = await room(attr);
-      const search = await press('[data-top-search]');
+      // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
+      //   const search = await press('[data-top-search]');
+      // PARKED (EXPORT, Dec 25: the box has its own Tags line now (Fable, Dec 25, 5:13 am)). As it stood, verbatim:
+      //   const search = await findAndReplace(app, { replace: false, press });
+      const search = await openTags(app, { press });
       const tab = await press('[data-search-menu] [data-search-tags]');
       const open4 = await at('[data-tag-row="odren"] [data-tag-open]');
       const nameReads = await reads('[data-tag-row="odren"] .reorg-tag-name');

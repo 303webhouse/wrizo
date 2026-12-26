@@ -86,54 +86,78 @@ await withHarness(async (app) => {
     const worn = await app.evalJs("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-arbor2-room')]");
     ok(`T [${room}]: the page wears Arbor in this room`, worn[0] === 'plateau' && worn[1] === room, worn);
 
+    // PARKED (TRUST, Dec 25; the Edge, Nick, Dec 25, 5:39 am: the wooden handles and the folder tabs are gone; her own tab colour is under colour-pickers' look), the old lines verbatim:
+    //>let frontGround = null, backGround = null;
+    //>for (const menu of MENUS) {
+    //>  const [a, b, c] = menu.n;
+    //>  const shut = await dressed(app, menu);
+    //>  ok(`G [${room}] ${menu.name}: shut, the edge tab is wood`, shut.bg === WOOD[room], shut);
+    //>  await press(menu.grip, 1400);
+    //>  await app.mouseMove(700, 420); await sleep(500);
+    //>  const first = await tabs(app, menu.row);
+    //>  const was = first.find((t) => t.on);
+    //>  // each tab in turn, the one that opened first
+    //>  const order = [was, ...first.filter((t) => !t.on)].filter(Boolean);
+    //>  const seen = [];
+    //>  for (const t of order) {
+    //>    if (t !== was) { await press(`#${t.id}`, 1400); await app.mouseMove(700, 420); await sleep(500); }
+    //>    const now = await tabs(app, menu.row);
+    //>    seen.push({ id: t.id, tabs: now, frame: await frame(app, menu.slide, menu.side), worn: await dressed(app, menu) });
+    //>  }
+    //>  ok(`M${a} [${room}] ${menu.name}: whichever tab is open wears its own colour, not brass`, seen.length === 3 && seen.every((x) => wearsOwn(x.tabs.find((t) => t.on && t.id === x.id))), seen.map((x) => x.tabs));
+    //>  ok(`M${b} [${room}] ${menu.name}: the tabs that are not open keep their colour`, seen.length === 3 && seen.every((x) => x.tabs.length === 3 && ownCloth(x.tabs)), seen.map((x) => x.tabs));
+    //>  for (const x of seen) {
+    //>    const tab = x.id.replace(/^.*-tab-/, '');
+    //>    ok(`M${c} [${room}] ${menu.name}: with ${tab} open the border is that tab's colour, 1 px`, framed(x.frame, CLOTH[x.id], menu.side), x.frame);
+    //>    ok(`G [${room}] ${menu.name}: with ${tab} open the edge tab is that tab's colour`, x.worn.bg === CLOTH[x.id], x.worn);
+    //>    ok(`G [${room}] ${menu.name}: with ${tab} open there is no orange on the edge tab or on any folder tab`, !!x.worn.grip && x.worn.tabs.length === 3 && ![x.worn.grip, ...x.worn.tabs].some((s) => ORANGE.test(s)), x.worn);
+    //>  }
+    //>  // PARKED (Nick, Dec 16: the border's second pixel is gone, so there is nothing left to paint over). The line, verbatim:
+    //>  //  ok(`M${c}-whole [${room}] ${menu.name}: nothing inside the menu is painted over the border`, seen.every((x) => Array.isArray(x.over) && x.over.length === 0), seen.map((x) => x.over));
+    //>  if (menu.name === 'Front') {
+    //>    const one = seen[0], fr = one?.frame, row = one?.tabs ?? [];
+    //>    const from = fr && row.length ? (Math.min(...row.map((t) => t.left)) - fr.left) / fr.w : null;
+    //>    ok(`M9 [${room}]: the Front tabs start about 5% in from the corner, and each is wider than its word and 18 px a side`, from !== null && from >= 0.04 && from <= 0.065 && row.every((t) => t.pad >= 22), { from, row, frame: fr });
+    //>    ok(`M10 [${room}]: no gap between a tab's bottom and the box's top`, seen.every((x) => !!x.frame && x.tabs.every((t) => Math.abs(t.bottom - x.frame.top) < 0.6) && x.frame.colours[0] === CLOTH[x.id]), seen.map((x) => ({ top: x.frame?.top, colour: x.frame?.colours[0], bottoms: x.tabs.map((t) => t.bottom) })));
+    //>    frontGround = fr?.ground ?? null;
+    //>  } else backGround = seen[0]?.frame?.ground ?? null;
+    //>  if (was) await press(`#${was.id}`, 900);
+    //>  await press(menu.grip, 1400);
+    //>}
+
+    //>// her own tab colour, set as store/themeColours.ts sets it
+    //>await app.evalJs("(() => { const r = document.documentElement; r.style.setProperty('--tc-tab', '#2F5D8C'); r.style.setProperty('--tc-tab-ink', '#FFFFFF'); r.setAttribute('data-tc-tabs', 'true'); return null; })()");
+    //>const hers = [];
+    //>for (const menu of MENUS) {
+    //>  await press(menu.grip, 1400);
+    //>  await app.mouseMove(700, 420); await sleep(500);
+    //>  hers.push({ side: menu.side, tabs: await tabs(app, menu.row), frame: await frame(app, menu.slide, menu.side), grip: (await dressed(app, menu)).bg });
+    //>  await press(menu.grip, 1400);
+    //>}
+    //>ok(`M7 [${room}]: with a tab colour of her own, the tabs, the border and the open edge tab wear it`, hers.every((h) => h.tabs.length === 3 && h.tabs.every((t) => t.fill === 'rgb(47, 93, 140)') && h.grip === 'rgb(47, 93, 140)' && framed(h.frame, 'rgb(47, 93, 140)', h.side)), hers);
+    // SUCCESSOR: what the new look rules (Fable, 10:06): a menu's squares wear its cloth, stand flush with the Page and never over it, and each name is whole at 13. Each menu is opened by its first square.
     let frontGround = null, backGround = null;
     for (const menu of MENUS) {
-      const [a, b, c] = menu.n;
-      const shut = await dressed(app, menu);
-      ok(`G [${room}] ${menu.name}: shut, the edge tab is wood`, shut.bg === WOOD[room], shut);
-      await press(menu.grip, 1400);
-      await app.mouseMove(700, 420); await sleep(500);
-      const first = await tabs(app, menu.row);
-      const was = first.find((t) => t.on);
-      // each tab in turn, the one that opened first
-      const order = [was, ...first.filter((t) => !t.on)].filter(Boolean);
-      const seen = [];
-      for (const t of order) {
-        if (t !== was) { await press(`#${t.id}`, 1400); await app.mouseMove(700, 420); await sleep(500); }
-        const now = await tabs(app, menu.row);
-        seen.push({ id: t.id, tabs: now, frame: await frame(app, menu.slide, menu.side), worn: await dressed(app, menu) });
-      }
-      ok(`M${a} [${room}] ${menu.name}: whichever tab is open wears its own colour, not brass`, seen.length === 3 && seen.every((x) => wearsOwn(x.tabs.find((t) => t.on && t.id === x.id))), seen.map((x) => x.tabs));
-      ok(`M${b} [${room}] ${menu.name}: the tabs that are not open keep their colour`, seen.length === 3 && seen.every((x) => x.tabs.length === 3 && ownCloth(x.tabs)), seen.map((x) => x.tabs));
-      for (const x of seen) {
-        const tab = x.id.replace(/^.*-tab-/, '');
-        ok(`M${c} [${room}] ${menu.name}: with ${tab} open the border is that tab's colour, 1 px`, framed(x.frame, CLOTH[x.id], menu.side), x.frame);
-        ok(`G [${room}] ${menu.name}: with ${tab} open the edge tab is that tab's colour`, x.worn.bg === CLOTH[x.id], x.worn);
-        ok(`G [${room}] ${menu.name}: with ${tab} open there is no orange on the edge tab or on any folder tab`, !!x.worn.grip && x.worn.tabs.length === 3 && ![x.worn.grip, ...x.worn.tabs].some((s) => ORANGE.test(s)), x.worn);
-      }
-      // PARKED (Nick, Dec 16: the border's second pixel is gone, so there is nothing left to paint over). The line, verbatim:
-      //  ok(`M${c}-whole [${room}] ${menu.name}: nothing inside the menu is painted over the border`, seen.every((x) => Array.isArray(x.over) && x.over.length === 0), seen.map((x) => x.over));
-      if (menu.name === 'Front') {
-        const one = seen[0], fr = one?.frame, row = one?.tabs ?? [];
-        const from = fr && row.length ? (Math.min(...row.map((t) => t.left)) - fr.left) / fr.w : null;
-        ok(`M9 [${room}]: the Front tabs start about 5% in from the corner, and each is wider than its word and 18 px a side`, from !== null && from >= 0.04 && from <= 0.065 && row.every((t) => t.pad >= 22), { from, row, frame: fr });
-        ok(`M10 [${room}]: no gap between a tab's bottom and the box's top`, seen.every((x) => !!x.frame && x.tabs.every((t) => Math.abs(t.bottom - x.frame.top) < 0.6) && x.frame.colours[0] === CLOTH[x.id]), seen.map((x) => ({ top: x.frame?.top, colour: x.frame?.colours[0], bottoms: x.tabs.map((t) => t.bottom) })));
-        frontGround = fr?.ground ?? null;
-      } else backGround = seen[0]?.frame?.ground ?? null;
-      if (was) await press(`#${was.id}`, 900);
-      await press(menu.grip, 1400);
+      const left = menu.name === 'Front';
+      await app.evalJs(`document.getElementById('${left ? 'wz-sliver-tab-text' : 'wz-tutor-tab-tutor'}')?.click(); null`); await sleep(1500);
+      await app.mouseMove(700, 420); await sleep(400);
+      const FAMILY = { 'wz-sliver-tab-text': '--pe-green', 'wz-tutor-tab-tutor': '--pe-green', 'wz-sliver-tab-ink': '--pe-red', 'wz-sliver-tab-names': '--pe-red', 'wz-sliver-tab-figures': '--pe-red', 'wz-tutor-tab-plan': '--pe-red', 'wz-sliver-tab-parts': '--pe-blue', 'wz-tutor-tab-links': '--pe-blue' };
+      const seen = await app.evalJs(`(() => { const side = document.querySelector('.wz-pgedge--${left ? 'left' : 'right'}'), pg = document.querySelector('.mode-page')?.getBoundingClientRect(), slide = document.querySelector('${menu.slide}');
+        const solid = (c) => !!c && c !== 'transparent' && !/,\\s*0\\)$/.test(c);
+        const tabs = [...(side?.querySelectorAll('[role=tab]') ?? [])].map((t) => { const s = getComputedStyle(t), bf = getComputedStyle(t, '::before'), r = t.getBoundingClientRect(), n = t.querySelector('.wz-pgedge-name');
+          return { id: t.id, bg: solid(s.backgroundColor) ? s.backgroundColor : bf.backgroundColor, l: r.left, r: r.right, name: n ? n.textContent.trim() : null, fs: n ? parseFloat(getComputedStyle(n).fontSize) : 0, whole: !!n && n.clientWidth > 0 && n.scrollWidth <= n.clientWidth + 1 }; });
+        const fam = ${JSON.stringify(FAMILY)};
+        for (const x of tabs) { const d = document.createElement('i'); d.style.background = 'var(' + fam[x.id] + ')'; side.appendChild(d); x.want = getComputedStyle(d).backgroundColor; d.remove(); }
+        return { tabs, page: pg ? { l: pg.left, r: pg.right } : null, ground: slide ? getComputedStyle(slide).backgroundColor : null }; })()`);
+      const three = !!seen && seen.tabs.length === 3 && !!seen.page;
+      // the cloth as the Edge declares it (70-page-edge.css: --pe-green, --pe-red, --pe-blue), a few shades off the old folders' for red and blue
+      ok(`C [${room}] ${menu.name}: each square wears its menu's cloth, three cloths apart`, three && seen.tabs.every((t) => !!t.want && t.bg === t.want) && new Set(seen.tabs.map((t) => t.bg)).size === 3, seen);
+      ok(`F [${room}] ${menu.name}: the squares are flush with the Page and never over it`, three && seen.tabs.every((t) => (left ? Math.abs(t.r - seen.page.l) <= 1.5 : Math.abs(t.l - seen.page.r) <= 1.5)), seen);
+      ok(`N [${room}] ${menu.name}: each square's name is whole at 13`, three && seen.tabs.every((t) => !!t.name && t.fs === 13 && t.whole), seen);
+      if (left) frontGround = seen.ground; else backGround = seen.ground;
+      await app.key('Escape'); await sleep(800);
     }
 
-    // her own tab colour, set as store/themeColours.ts sets it
-    await app.evalJs("(() => { const r = document.documentElement; r.style.setProperty('--tc-tab', '#2F5D8C'); r.style.setProperty('--tc-tab-ink', '#FFFFFF'); r.setAttribute('data-tc-tabs', 'true'); return null; })()");
-    const hers = [];
-    for (const menu of MENUS) {
-      await press(menu.grip, 1400);
-      await app.mouseMove(700, 420); await sleep(500);
-      hers.push({ side: menu.side, tabs: await tabs(app, menu.row), frame: await frame(app, menu.slide, menu.side), grip: (await dressed(app, menu)).bg });
-      await press(menu.grip, 1400);
-    }
-    ok(`M7 [${room}]: with a tab colour of her own, the tabs, the border and the open edge tab wear it`, hers.every((h) => h.tabs.length === 3 && h.tabs.every((t) => t.fill === 'rgb(47, 93, 140)') && h.grip === 'rgb(47, 93, 140)' && framed(h.frame, 'rgb(47, 93, 140)', h.side)), hers);
 
     const rail = {};
     await visit(app, 'plateau', room);
@@ -151,9 +175,13 @@ await withHarness(async (app) => {
     await visit(app, theme, 'day');
     const seen = [];
     for (const menu of MENUS) {
-      await press(menu.grip, 1400);
+      // PARKED (TRUST, Dec 25; the Edge: the handle gives way to the squares under the pointer), the old line verbatim:
+      //>await press(menu.grip, 1400);
+      await app.evalJs(`document.getElementById('${menu.name === 'Front' ? 'wz-sliver-tab-text' : 'wz-tutor-tab-tutor'}')?.click(); null`); await sleep(1400);
       seen.push(await app.evalJs(`[...document.querySelectorAll('.wz-drawer-tab[data-on="true"]')].map((t) => [t.id, getComputedStyle(t).backgroundColor, getComputedStyle(t, '::before').backgroundColor])`));
-      await press(menu.grip, 1400);
+      // PARKED (TRUST, Dec 25; as above), the old line verbatim:
+      //>await press(menu.grip, 1400);
+      await app.key('Escape'); await sleep(900);
     }
     ok(`M8 [${theme}]: none of Arbor's frame`, seen.flat().length >= 2 && seen.flat().every((t) => !t.slice(1).some((x) => Object.values(CLOTH).includes(x))), seen);
   }

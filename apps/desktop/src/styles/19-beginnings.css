@@ -336,6 +336,18 @@
   display:block; width:100%; text-align:left; padding:7px 14px; background:none; border:0; border-radius:0; cursor:pointer;
   font-family:var(--font-ui); font-size:13px; color:var(--text-mid);
 }
+/* ONE RIGHT-CLICK (TRUST; piece G): an icon and a word, a 36 px row, 15 px in the look's own letter; a quiet word or count at the end */
+.wz-ctx{ min-width:260px; }
+.wz-ctx .wz-ctx-item{ display:flex; align-items:center; gap:12px; min-height:36px; padding:0 16px; font-family:var(--font-contentLabel); font-size:15px; color:var(--text-hi); }
+.wz-ctx-icon{ flex:none; color:var(--text-mid); }
+.wz-ctx-word{ flex:1; min-width:0; }
+.wz-ctx-hint{ color:var(--text-low); font-size:13px; }
+.wz-ctx .wz-ctx-picks--word{ gap:12px; min-height:36px; padding:0 16px; color:var(--text-hi); font-family:var(--font-contentLabel); font-size:15px; }
+.wz-ctx .wz-ctx-picks--word .wz-ctx-pick{ min-width:16px; width:16px; height:16px; border-radius:50%; }
+/* every look shows the three highlights in their colors (Arbor's swatch dress left them empty rings; Fable, Dec 25) */
+:root:root:root .wz-ctx .wz-ctx-picks--word .wz-ctx-pick[data-part-colour="mark-1"]{ background:var(--wz-mk-fill-1, #A3C8F1); border-color:var(--wz-mk-line-1, #2B5FA8); }
+:root:root:root .wz-ctx .wz-ctx-picks--word .wz-ctx-pick[data-part-colour="mark-2"]{ background:var(--wz-mk-fill-2, #F1ACBF); border-color:var(--wz-mk-line-2, #B0305A); }
+:root:root:root .wz-ctx .wz-ctx-picks--word .wz-ctx-pick[data-part-colour="mark-3"]{ background:var(--wz-mk-fill-3, #C1BCAD); border-color:var(--wz-mk-line-3, #6B5E48); }
 .wz-ctx-item:hover, .wz-ctx-item:focus-visible{ color:var(--text-hi); background:var(--ink-800); outline:none; }
 /* icons before words (Dec 5): one line of drawn choices, and the Section menu's four moves; each names itself in the rail's pop-up, which stands over the menu */
 .wz-ctx-picks{ display:flex; align-items:center; gap:6px; padding:6px 14px; }
@@ -352,7 +364,7 @@
 [data-theme='plateau'] .wz-menu-mark{ stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
 [data-theme='flux'] .wz-menu-mark{ stroke-width:1.1; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 2px currentColor); }
 /* every swatch in a menu wears a hairline in the menu's text colour, so a dark one is told from a dark ground; the one worn keeps its ring outside it */
-:root[data-theme] :is(.wz-ctx, .reorg-part-menu) .reorg-part-swatch{ box-shadow:0 0 0 1px var(--text-mid); }
+:root[data-theme] :is(.wz-ctx, .reorg-part-menu) .reorg-part-swatch{ box-shadow:0 0 0 1px var(--text-hi); }
 :root[data-theme] :is(.wz-ctx, .reorg-part-menu) .reorg-part-swatch.reorg-part-swatch[aria-pressed='true']{ outline-width:2px; outline-offset:2px; }
 /* a menu's swatch is a menuitemradio and says aria-checked alone (Fable, Dec 5, 1:27 pm); the one worn wears the same ring */
 :root[data-theme] .wz-ctx .reorg-part-swatch.reorg-part-swatch[aria-checked='true']{ outline:2px solid var(--text-hi); outline-offset:2px; }

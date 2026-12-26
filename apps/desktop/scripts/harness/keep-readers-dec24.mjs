@@ -78,6 +78,13 @@ async function checks(over = {}) {
   const src = (k) => over[k] ?? SRCS[k];
   ok('R10 a Card\'s Portrait row says "Kept" for a kept person and never the dash of a Board that is not there (the Table\'s cell is blank: R2)', /isKept\(row\.value\) \? \{ name: t\('diceSilKept'\), gone: false \} : linkTarget\(boxes, row\.value, boardId\)/.test(src('fields')));
   ok('R8 search reads only what is words: a Card\'s values enter its search as strings and nothing else', /typeof r\.value === 'string'/.test(SRCS.find) && !/sil|keptOf|isKept/.test(SRCS.find));
+  // (INK, Dec 25: People in 3D left the app.) A Card may still hold a person once kept in 3D (`p3`): nothing draws her, every reader passes her by as it does no Portrait, and her value stays whole.
+  const once = { e: '', p3: { v: 1, n: [3, 1, 4, 1, 5] } }, D = mk(once), odd = [], sansKept = (x) => J(JSON.parse(J(x), (k, v) => (k === 'kept' ? undefined : v)));
+  for (const [name, fn] of Object.entries(readers)) {
+    try { if (sansKept(fn(D)) !== sansKept(fn(B))) odd.push(name); } catch (e) { odd.push(`${name}: ${String(e.message).slice(0, 80)}`); }
+  }
+  const after = M.withCardValue(D, 'ilse', 'born', '1201').find((x) => x.id === 'ilse').fields.portrait;
+  ok('R11 a person once kept in 3D is still a kept person, with no silhouette to draw: every reader answers as with no Portrait, and her value stays whole', M.isKept(once) && M.keptOf(once) === null && odd.length === 0 && J(after) === J(once), { odd, after });
   // older copy: any write of another field of the Card, a join of two copies, leaves the kept value whole
   const w1 = M.withCardValue(A, 'ilse', 'born', '1201'), v1 = w1.find((b) => b.id === 'ilse').fields.portrait;
   ok('R9 an older copy writing another field of the Card leaves the kept value whole, key for key (it is passed through, never rebuilt)', J(v1) === J(kept) && J(w1.find((b) => b.id === 'ilse').fields.born) === '"1201"');
@@ -113,7 +120,8 @@ const MUTANTS = [
   // parked (INK, Dec 24, People in 3D: a kept person may be `p3` as well as `sil`):
   // ['a link to a picture is read as a kept person', { kept: mut('kept', "export const isKept = (v: unknown): boolean => !!v && typeof v === 'object' && !Array.isArray(v) && typeof (v as { sil?: unknown }).sil === 'object' && (v as { sil?: unknown }).sil !== null;", "export const isKept = (v: unknown): boolean => !!v && typeof v === 'object';") }, /^K4\b/],
   ['a link to a picture is read as a kept person', { kept: mut('kept', "export const isKept = (v: unknown): boolean => !!v && typeof v === 'object' && !Array.isArray(v) && (held((v as { sil?: unknown }).sil) || held((v as { p3?: unknown }).p3));", "export const isKept = (v: unknown): boolean => !!v && typeof v === 'object';") }, /^K4\b/],
-  ['the table\'s guard lets a kept person through as words', { table: mut('table', "if (isKept(value)) return null;", "if (isKept(value)) return { text: 'face plain', key: 'face plain' };") }, /^R2\b/],
+  ['a person once kept in 3D is no longer a kept person', { kept: mut('kept', " || held((v as { p3?: unknown }).p3)", "") }, /^R11\b/],
+  ['the table\'s guard lets a kept person through as words',{ table: mut('table', "if (isKept(value)) return null;", "if (isKept(value)) return { text: 'face plain', key: 'face plain' };") }, /^R2\b/],
   ['the Continuity Check sends a kept person\'s names', { cont: mut('cont', "if (isKept(v)) continue;", "if (isKept(v)) { lines.push(`${f.name}: ${Object.values((v as { sil: object }).sil).join(' ')}`); continue; }") }, /^R3\b/],
   ['Names read a kept person\'s names as Also Called', { names: mut('names', "if (typeof v !== 'string') continue;", "if (typeof v === 'object' && v && 'sil' in v) { out.push(String((v as { sil: { face: string } }).sil.face)); continue; }\n    if (typeof v !== 'string') continue;") }, /^R1\b/],
 ];

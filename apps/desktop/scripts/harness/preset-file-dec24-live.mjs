@@ -9,6 +9,9 @@
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/preset-file-dec24-live.mjs
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
+// and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
+import { newMine, newMineDoor, newHasMine, shutNew } from './one-list/doors.mjs';
 const path = await import('node:path'); const fs = await import('node:fs'); const FRAMES = process.env.WR_FRAMES;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,11 +51,13 @@ await withHarness(async (app) => {
     await soft("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 20000);
     await sleep(900);
   };
-  const DOCS = "!!document.querySelector('[data-new-doors]')";
+  //> const DOCS = "!!document.querySelector('[data-new-doors]')";
+  const DOCS = "!!document.querySelector('[data-onelist]')";
   const openBox = async () => {
     if (await ev("!!document.querySelector('[data-my-presets]')")) return true;
     if (!(await ev(DOCS))) { await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(800); }
-    await press('[data-new-kind="mine"]', 900);
+    //> await press('[data-new-kind="mine"]', 900);
+    await newMine(app);
     return ev("!!document.querySelector('[data-my-presets]')");
   };
   const give = async (text, name, wait = 900) => {

@@ -135,15 +135,15 @@ export type DeskTermId =
   // THE REORG'S RAIL (src/reorg/, behind ?reorg=1 in Machina): new words only, no rename; the rail mounts in Machina alone, so each reads its Machina word
   // THE PAGES POP-OUT'S ACTS (TRUST, Dec 19; Nick approved them Dec 19, 12:54 pm): Move, Copy To, Add to This Project and the confirm each one asks (reorg/pageActs.ts, PageActDialog.tsx)
   // a row's menu says the act alone (VISUAL-B, Dec 23)
-  | 'rowActOpen' | 'rowActPin' | 'rowActUnpin' | 'rowActMove' | 'rowActCopy' | 'rowActAdd' | 'rowActFile' | 'rowActTrash'
-  | 'pageActMove' | 'pageActCopy' | 'pageActAdd' | 'pageActsHere' | 'pageActMoveWord' | 'pageActCopyWord' | 'pageActPickMove' | 'pageActPickCopy' | 'pageActNone' | 'pageActAskMove' | 'pageActAskMoveParts' | 'pageActTrashAskParts' | 'pageActAskCopy' | 'pageActAskCopyParts' | 'pageActAskAdd' | 'pageActAskAddParts' | 'pageActGoMove' | 'pageActGoCopy' | 'pageActGoAdd' | 'pageActTrashAsk' | 'pageActCopyWordSet'
+  | 'menuCut' | 'menuCopy' | 'menuPaste' | 'menuOpenName' | 'menuEveryLine' | 'menuSectionFromHere' | 'menuHighlight' | 'menuConnectPage' | 'menuFromPreset' | 'rowActOpen' | 'rowActPin' | 'rowActUnpin' | 'rowActMove' | 'rowActCopy' | 'rowActAdd' | 'rowActFile' | 'rowActTrash'
+  | 'pageActMove' | 'pageActCopy' | 'pageActAdd' | 'pageActsHere' | 'pageActMoveWord' | 'pageActCopyWord' | 'pageActPickMove' | 'pageActPickCopy' | 'pageActNone' | 'pageActAskMove' | 'pageActAskMoveParts' | 'pageActTrashAskParts' | 'findHint' | 'findInWork' | 'findToDo' | 'findEnter' | 'findNone' | 'findTopRow' | 'findLeftRail' | 'findRightMenu' | 'findPageSettings' | 'findMargins' | 'findReplace' | 'findNewBoard' | 'findFamilyTree' | 'findTimeline' | 'findMap' | 'findNewPage' | 'findProjects' | 'findPages' | 'findPageNotes' | 'findFeedback' | 'pageActAskCopy' | 'pageActAskCopyParts' | 'pageActAskAdd' | 'pageActAskAddParts' | 'pageActGoMove' | 'pageActGoCopy' | 'pageActGoAdd' | 'pageActTrashAsk' | 'pageActCopyWordSet' | 'findWordGoal' | 'findSession' | 'findPageFoot' | 'findContents' | 'findShowPhone' | 'findOnPhone' | 'findPrivacy' | 'findHighlight' | 'findInPage'
   // THE IMPORT DOOR (TRUST, Dec 19; Nick approved it Dec 19, 12:54 pm): the Projects pop-out's row and the screen it opens (pages/ImportDraft.tsx); the words moved out of the page whole, same in every theme but the noun
   | 'importScrivOpen' | 'importScrivReading' | 'importScrivYours' | 'importScrivDocOne' | 'importScrivDocs' | 'importScrivFolderOne' | 'importScrivFolders' | 'importScrivPages' | 'importScrivPeople' | 'importScrivPlaces' | 'importScrivLeave' | 'importScrivTrashOne' | 'importScrivTrash' | 'importScrivSnapshotOne' | 'importScrivSnapshots' | 'importScrivLabelOne' | 'importScrivLabels' | 'importScrivKeywordOne' | 'importScrivKeywords' | 'importScrivCollectionOne' | 'importScrivCollections' | 'importScrivTargets' | 'importScrivPdfOne' | 'importScrivPdfs' | 'importScrivTemplateOne' | 'importScrivTemplates' | 'importScrivOtherOne' | 'importScrivOther' | 'importScrivUnreadableOne' | 'importScrivUnreadable' | 'importScrivCompileOne' | 'importScrivCompile' | 'importScrivIn' | 'importScrivNewProject' | 'importScrivPlan' | 'importScrivRowOne' | 'importScrivRows' | 'importScrivWorld' | 'importScrivPersonOne' | 'importScrivPersons' | 'importScrivPlaceOne' | 'importScrivPlaceMany' | 'importScrivNotes' | 'importScrivCardOne' | 'importScrivCards' | 'importScrivPageOne' | 'importScrivPageMany' | 'importScrivResearch' | 'importScrivFootnoteOne' | 'importScrivFootnotes' | 'importScrivGo' | 'importScrivNot' | 'importScrivBroken' | 'importScrivOld' | 'importScrivAlone'
   | 'importFileFrontMatter' | 'importFileMoreOne' | 'importFileMore' | 'importFileHeld' | 'importFileOpen' | 'importFileTypes' | 'importFileDrop' | 'importFileDropNow' | 'importFileReading' | 'importFileYours' | 'importFileWillMake' | 'importFileWordsOne' | 'importFileWords' | 'importFileNoteOne' | 'importFileNotes' | 'importFileTableOne' | 'importFileTables' | 'importFilePictureOne' | 'importFilePictures' | 'importFileStays' | 'importFileCommentOne' | 'importFileComments' | 'importFileBoxOne' | 'importFileBoxes' | 'importFileHeaderFooter' | 'importFileHeader' | 'importFileFooter' | 'importFileFonts' | 'importFileContents' | 'importFileHiddenOne' | 'importFileHidden' | 'importFileLinkedOne' | 'importFileLinked' | 'importFileChartOne' | 'importFileCharts' | 'importFileDrawingOne' | 'importFileDrawings' | 'importFileEquationOne' | 'importFileEquations' | 'importFileSignIn' | 'importFileTracked' | 'importFileNewDoc' | 'importFileInto' | 'importFileFirst' | 'importFileOnePage' | 'importFileMakeOne' | 'importFileMake' | 'importFileUndoSays' | 'importFileNoRoom' | 'importFileMaking' | 'importFileDone' | 'importFileLostOne' | 'importFileLost' | 'importFileUndo' | 'importFileGo' | 'importFileUndone' | 'importFileAnother' | 'importFileCancel' | 'importFileClose' | 'importNoWords' | 'importNotWhole' | 'importNotWord' | 'importLocked' | 'importOldWord' | 'importTooBig' | 'importUnread' | 'importUnknownKind' | 'importNotScript' | 'importScriptLineOne' | 'importScriptLines' | 'importScriptTitlePage' | 'importScriptSceneOne' | 'importScriptScenes' | 'importScriptPageOne' | 'importScriptPages' | 'importScriptOpening' | 'importScriptSpeaks' | 'importScriptMake' | 'importScriptDualOne' | 'importScriptDual' | 'importScriptMerged' | 'importScriptNoteOne' | 'importScriptNotes' | 'importScriptRevisionOne' | 'importScriptRevisions' | 'importScriptTagOne' | 'importScriptTags' | 'importScriptLocked' | 'importScriptNumberOne' | 'importScriptNumbers' | 'importScriptEmphasisOne' | 'importScriptEmphasis' | 'importScriptLyricOne' | 'importScriptLyrics' | 'importScriptCentredOne' | 'importScriptCentred' | 'importScriptBreakOne' | 'importScriptBreaks' | 'importScriptSynopsisOne' | 'importScriptSynopses' | 'importScriptAsideOne' | 'importScriptAside' | 'importScriptHeadingOne' | 'importScriptHeadings' | 'importScriptOmittedOne' | 'importScriptOmitted' | 'importScriptTitleStays' | 'reorgImportDraft' | 'reorgImportNotes' | 'folderName' | 'folderSub' | 'folderChoose' | 'folderOther' | 'folderReading' | 'folderNone' | 'folderUnread' | 'folderYours' | 'folderNotesOne' | 'folderNotesMany' | 'folderWords' | 'folderMore' | 'folderWillMake' | 'folderProjectRow' | 'folderProjectWhy' | 'folderBoardOne' | 'folderBoardMany' | 'folderBoardsWhy' | 'folderCardOne' | 'folderCardMany' | 'folderCardsWhy' | 'folderPageOne' | 'folderPageMany' | 'folderPagesWhy' | 'folderLinkOne' | 'folderLinkMany' | 'folderLinksWhy' | 'folderLostOne' | 'folderLostMany' | 'folderLostWhy' | 'folderLeftOne' | 'folderLeftMany' | 'folderLeftWhy' | 'folderUndoSays' | 'folderCancel' | 'folderClose' | 'folderTooBig' | 'folderGoOne' | 'folderGo' | 'folderWorldBoardsWhy' | 'folderWorldCardsWhy' | 'folderPictureOne' | 'folderPictureMany' | 'folderPicturesWhy' | 'folderGoWorld' | 'folderMaking' | 'folderDone' | 'folderLostCountOne' | 'folderLostCount' | 'folderLeftCountOne' | 'folderLeftCount' | 'folderOpen' | 'folderUndo' | 'folderUndone' | 'importEyebrow' | 'importEyebrowTo' | 'importPickTitle' | 'importPickSub' | 'importPickNone' | 'importBack' | 'importPasteTitle' | 'importPasteSub' | 'importPastePlaceholder' | 'importPasteAria' | 'importKindsAria' | 'importKindManuscript' | 'importKindManuscriptHint' | 'importKindResearch' | 'importKindResearchHint' | 'importKindNote' | 'importKindNoteHint' | 'importGo'
   | 'reorgUnfiled' | 'reorgAllProjects' | 'reorgNewProject' | 'reorgDocOne' | 'reorgDocMany' | 'reorgPin' | 'reorgUnpin' | 'reorgPinnedGroup' | 'reorgUnpinnedGroup'
   // THE FIVE THEME TILES (components/ThemeTiles.tsx; the Wrizors' final page, Dec 6): the tag on Machina's tile and the counts on Nomad's and Fugue's (Flux's is chooserFluxAt)
   | 'tileUnlocked' | 'tileNomadAt' | 'tileFugueAt'
-  | 'reorgPinsLabel' | 'reorgPinsAsList' | 'reorgPinsAsBoxes' | 'reorgWhereLabel' | 'reorgBoxOpen'
+  | 'railShowAll' | 'reorgPinsLabel' | 'reorgPinsAsList' | 'reorgPinsAsBoxes' | 'reorgWhereLabel' | 'reorgBoxOpen'
   // A PIN'S OWN MENU (reorg/PinMenu.tsx; Nick, Nov 30)
   | 'pinOptions' | 'pinShow' | 'pinIcon' | 'pinUnpin' | 'pinMoveHint' | 'pinIconQuill' | 'pinIconMap' | 'pinIconPage' | 'pinIconBook' | 'pinIconBoard' | 'pinIconLeaf' | 'pinIconFlag' | 'pinIconBulb'
   // THE REORG'S RAIL, step 3 (a Project's own list) and step 4 (Box settings)
@@ -162,7 +162,7 @@ export type DeskTermId =
   | 'reorgNotesFoot' | 'reorgNotesEnd' | 'reorgNotesEmpty' | 'reorgNotesNowFoot' | 'reorgNotesNowEnd' | 'reorgPartsNew' | 'reorgPartsSplit' | 'reorgPartsNewNo' | 'reorgPartsSplitCaret' | 'reorgPartsSplitNo' | 'reorgPartsSplitDone' | 'reorgPartJoinCarries' | 'reorgPartJoinScript' | 'reorgPartJoinNo' | 'reorgPartsJoinDone' | 'reorgPartsUndo' | 'reorgPartsUndone' | 'reorgPartsUndoNo' | 'reorgPartMore' | 'reorgPartMenu' | 'reorgPartUp' | 'reorgPartDown' | 'reorgPartIn' | 'reorgPartOut' | 'reorgPartJoin' | 'reorgPartColour' | 'reorgPartColourNone' | 'reorgColourHead' | 'reorgColourScheme' | 'reorgSchemeDefault' | 'reorgSchemeMuted' | 'reorgSchemeVivid' | 'reorgSchemeLine' | 'reorgColourThisPart' | 'reorgColourCustom' | 'reorgColourHex' | 'reorgColourUse' | 'reorgColourOpen'
   | 'reorgPubCopyText' | 'reorgPubCopyFormatted' | 'reorgPubExport' | 'reorgPubHtml' | 'reorgPubWord' | 'reorgPubPdf' | 'reorgPubFrozen' | 'reorgPubOnePart' | 'reorgPubPartsHint' | 'reorgPubPartsLabel' | 'reorgPubUp' | 'reorgPubDown'
   // THE REORG'S BACK MENU (src/reorg/backMenu/, behind ?reorg=1 in Machina): new words only; the tab row reads PLAN, ASSETS (drawerLinks), FEEDBACK (tutorTabTutor)
-  | 'reorgBackPlan' | 'reorgBackTabsLabel'
+  | 'edgeTools' | 'reorgBackPlan' | 'reorgBackTabsLabel'
   // BEFORE YOU EXPORT (src/reorg/BeforeExport.tsx: the Back menu's tab while the publishing sheet is open)
   | 'reorgBackExport' | 'reorgBxLabel' | 'reorgBxNoneTicked' | 'reorgBxPlanOne' | 'reorgBxPlanMany' | 'reorgBxEmptyOne' | 'reorgBxEmptyMany' | 'reorgBxClear' | 'reorgBxAttachedOne' | 'reorgBxAttachedMany' | 'reorgAttachHead' | 'reorgAttachTick' | 'reorgPlanInclude' | 'reorgPlanIncludeNone'
   | 'reorgPlanEmpty' | 'reorgPlanRename' | 'reorgPlanUp' | 'reorgPlanDown' | 'reorgPlanIndent' | 'reorgPlanOutdent' | 'reorgRowGrip' | 'reorgRowGripPlan' | 'reorgRowMoved' | 'reorgRowLevel' | 'reorgPlanRemove' | 'reorgPlanAdd' | 'reorgPlanToPart' | 'reorgPlanOpenPart' | 'reorgPlanTick'
@@ -243,13 +243,17 @@ export type DeskTermId =
   | 'animPlayBoard' | 'animBack' | 'animPlay' | 'animPause' | 'animOn' | 'animLine' | 'animSlower' | 'animFaster' | 'animNotes' | 'animPanels' | 'animRtl' | 'animSaveVideo' | 'animClose' | 'animSaving' | 'animStop' | 'animNoVideo' | 'animFrameOf' | 'animEmpty'
   | 'myPresetInside' | 'myPresetInsideDocs' | 'myPresetInsideBoards' | 'myPresetInsideSections' | 'myPresetInsideLanes' | 'myPresetInsideKinds' | 'myPresetInsideCards' | 'myPresetInsideBlankOne' | 'myPresetInsideBlank' | 'myPresetInsideWith' | 'myPresetInsideClose' | 'myPresetSaveFile' | 'myPresetBringIn' | 'myPresetNotOne' | 'myPresetTooBig' | 'myPresetComing' | 'myPresetComingNote' | 'myPresetAdd' | 'myPresetBrought' | 'myPresetInsideLand'
   // MY PRESETS (P2): the picker (mockup A1) and its two doors
+  // the one window behind every + New (PRESETS-B)
+  // THE ONE LIST (FIX; the menu review's piece E)
+  | 'olFind' | 'olFindShort' | 'olBoxSettings' | 'olJustNow' | 'olToday' | 'olYesterday' | 'olOpenNow' | 'olNotBegun' | 'olSceneOne' | 'olSceneMany' | 'olPoemOne' | 'olPoemMany' | 'olScriptOne' | 'olScriptMany' | 'olNotIn' | 'olOnShelf' | 'olInTrash' | 'olLookWords' | 'olSortChanged' | 'olSortName' | 'olSortWords' | 'olPage' | 'olPages' | 'olPageOne' | 'olPageMany' | 'olBoard' | 'olBoards' | 'olBoardOne' | 'olBoardMany' | 'olProjects' | 'olShelf' | 'olTrash' | 'olNewFolder' | 'olFolderName'
+  | 'nwTitle' | 'nwGoesIn' | 'nwOnItsOwn' | 'nwEvery' | 'nwBlankLine' | 'nwStoryLine' | 'nwScriptLine' | 'nwPoem' | 'nwPoemLine' | 'nwPaperLine' | 'nwWorkLine' | 'nwBoard' | 'nwBoardLine' | 'nwNotSure' | 'nwNotSureLine' | 'nwPresetsOf' | 'nwCards' | 'nwTimeline' | 'nwFamily' | 'nwMore' | 'nwSearch' | 'nwNothing' | 'nwBack' | 'nwClose' | 'nwNew' | 'nwPlan' | 'nwPage' | 'partsMore' | 'partsFromPreset'
   | 'myPresets' | 'myPresetDelete' | 'myPresetDeleted' | 'myPresetBlank' | 'myPresetNewPage' | 'myPresetSearch' | 'myPresetMakePage' | 'myPresetFill' | 'myPresetCardRows' | 'myPresetCardRowOne' | 'myPresetCardSections' | 'myPresetCardSectionOne' | 'myPresetQuestions' | 'myPresetMade' | 'myPresetSum' | 'myPresetSumAsk' | 'myPresetSumAskOne' | 'myPresetSumColours' | 'myPresetSumColourOne' | 'myPresetNone' | 'myPresetNoMatch' | 'myPresetFilled' | 'myPresetFilledOne'
   | 'myPresetNew' | 'notesDoor' | 'notesSignedOut' | 'notesYours' | 'notesBoxHint' | 'notesBoxCount' | 'notesFull' | 'notesProposed' | 'notesEmpty' | 'notesDashed' | 'notesAsk' | 'notesAsking' | 'notesAskAgain' | 'notesReplaced' | 'notesNothing' | 'notesLimit' | 'notesOff' | 'notesOffline' | 'notesTryLater' | 'notesSideHead' | 'notesSideOwn' | 'notesSideAsks' | 'notesSideNoAi' | 'myPresetEdit' | 'myPresetCopy' | 'myPresetCopyName' | 'myPresetDocKind' | 'myPresetSaveTo' | 'myPresetAddRow' | 'myPresetAddAsk' | 'myPresetAddPart' | 'myPresetRowName' | 'myPresetAskName' | 'myPresetPartName' | 'myPresetLevel' | 'myPresetLands' | 'myPresetLandsLine' | 'myPresetPartsHead' | 'myPresetPlanHead' | 'myPresetRemove' | 'myPresetRemoved' | 'myPresetColourOf'
   // AN ASSET ONTO A PART (reorg plan 5.2, reorg/assetConnect.ts): the drag's lines and the keyboard path's "→ Part"
   // THE WEB, a view of a Board (VISUAL-B, Dec 24; studio/web/; links-web-index-brief-dec24.md, A)
   | 'boardModeWeb' | 'webEmpty' | 'webTieOne' | 'webTies' | 'webNamedNone' | 'webNamedOne' | 'webNamed' | 'webOpenCard' | 'webOnly' | 'webAll'
   // THE CHARACTER SCREEN (VISUAL-B, Dec 24; reorg/character/; character-screen-brief-dec24.md)
-  | 'whoFull' | 'whoAbout' | 'whoNoLines' | 'whoNoEvents' | 'whoParent' | 'whoPartner' | 'whoChild' | 'whoAt' | 'arrowName' | 'arrowTurn' | 'arrowWord' | 'arrowRemove' | 'whoSeatOf'
+  | 'whoFull' | 'whoAbout' | 'whoNoLines' | 'whoNoEvents' | 'whoParent' | 'whoPartner' | 'whoChild' | 'whoAt' | 'arrowName' | 'arrowTurn' | 'arrowWord' | 'arrowRemove' | 'boardEdgeTools' | 'boardEdgeAbout' | 'boardEdgeCard' | 'boardEdgeLine' | 'boardEdgeDraw' | 'boardEdgePicture' | 'boardEdgePage' | 'boardEdgePreset' | 'boardEdgeBring' | 'boardEdgeFeedback' | 'boardViewCards' | 'boardViewFamily' | 'boardViewMore' | 'cardWriteThis' | 'boardViewFilter' | 'boardViewMap' | 'boardViewTimeline' | 'boardViewStoryboard' | 'boardViewOutline' | 'boardViewWalk' | 'boardViewTable' | 'boardViewWeb' | 'boardConnectPage' | 'whoSeatOf'
   // THE SCRIPT CHANGED (VISUAL-B, Dec 24; components/board/SheetDot.tsx)
   | 'sheetChanged'
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a)
@@ -283,7 +287,7 @@ export type DeskTermId =
   // TRUST T3: Settings' "Delete my account"
   | 'settingsDeleteAccount' | 'settingsDeleteWhat' | 'settingsDeleteKeep' | 'settingsDeleteBusy'
   // TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
-  | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsFadeMenus' | 'settingsOfferNames' | 'nameOfferKeys' | 'settingsRailNames' | 'backBoxTo' | 'backBoxLast' | 'backBoxBoard'
+  | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsFadeMenus' | 'settingsOfferNames' | 'settingsHeadWriting' | 'settingsHeadAi' | 'settingsHeadPages' | 'settingsYourAccount' | 'settingsNoErasing' | 'nameOfferKeys' | 'settingsRailNames' | 'backBoxTo' | 'backBoxLast' | 'backBoxBoard'
   // TUTOR-B (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): the AI's history, kept feedback and saving a talk
   | 'tutorKeptMark' | 'tutorKeptDelete' | 'tutorSaveTalk' | 'tutorSaveToPlan' | 'tutorSaveToSources' | 'tutorSavedNote' | 'tutorYouName'
   // TUTOR-B (Fable, Dec 2, 2:15 am): the "how this was written" note and its preview
@@ -336,6 +340,7 @@ export type DeskTermId =
   // the disclosure's v3 body: v2 plus the writer's Bible as a third traveler [deskLexicon §10]
   | 'tutorDisclosureBodyV3'
   // the disclosure's v4 body, rendered above v3 (v3 stands verbatim beneath it, unedited) [deskLexicon §11]
+  | 'settingsFreePrompts' | 'fbOnPage' | 'fbTitle' | 'fbAsk' | 'fbAskNote' | 'fbReadyReader' | 'fbReadyFacts' | 'fbReadySlow' | 'fbOwn' | 'fbChecks' | 'fbChecksSub' | 'fbKeeps' | 'fbFactsOne' | 'fbFactsMany'
   | 'tutorDisclosureBodyV4'
   // the agreement before her first send, and the line under Ask [components/TutorAgree.tsx]
   | 'tutorAgreeLine' | 'tutorAgreeYes' | 'tutorMadeByAi'
@@ -420,8 +425,10 @@ export type DeskTermId =
   | 'kindNormal' | 'kindScreenplay' | 'kindResearch'
   | 'styleGuideMla' | 'styleGuideApa' | 'styleGuideChicago' | 'styleGuideAp'
   | 'reorgTextLines' | 'reorgEyeHidden' | 'reorgEyeShown'
+  // THE TEXT MENU (EXPORT, Dec 25)
+  | 'reorgMoreTools' | 'reorgMoreLists' | 'reorgMoreCount' | 'reorgPageLetter' | 'reorgSceneBreak' | 'reorgAaQuote' | 'settingsNoErasing'
   // HER MARKS (Marks tip 1, Dec 23): the list at the head of Feedback, its colours and its eye
-  | 'figuresHead' | 'figuresNone'
+  | 'figuresHead' | 'figuresOnPage' | 'figuresNone'
   | 'figuresPicture' | 'figuresAnother' | 'figuresCaption' | 'figuresAlt' | 'figuresAltFor' | 'figuresAltHint' | 'figuresNote' | 'figuresNoteHint' | 'figuresWidth' | 'figuresFull' | 'figuresTwoThirds' | 'figuresHalf' | 'figuresBack' | 'figuresUp' | 'figuresDown' | 'figuresRemove' | 'figuresOpen'
   | 'figuresTable' | 'figuresRow' | 'figuresColumn' | 'figuresHeadRow' | 'figuresRowAbove' | 'figuresRowBelow' | 'figuresColLeft' | 'figuresColRight' | 'figuresDeleteRow' | 'figuresDeleteCol' | 'figuresTableHint' | 'figuresNoteTableHint'
   | 'figuresMoved' | 'figuresMovedSay' | 'figuresMovedSayOne' | 'figuresChangeAll' | 'figuresLeave'
@@ -456,7 +463,7 @@ export type DeskTermId =
   // Shelf structurally never has). 'boardPinToBoard' is the Shelf's own
   // selected-card action (reuses PinToBoardSheet verbatim; the label
   // mirrors 'pageFacePin' — same verb, a second doorway to it).
-  | 'boardHomeLabelShelf' | 'shelfBoardEmpty'
+  | 'boardHomeLabelShelf' | 'shelfBoardEmpty' | 'trashBoardEmpty'
   // B2 S5 gave the Board's Add flow "Existing page…" beside FX6's New page
   // card. (The Page pop-out's own "New Journal Entry" action, added here by
   // B2 S5, was RETIRED by FX15 S3 — dead SV6 vocabulary; see CascadePanels.)
@@ -738,7 +745,7 @@ export type DeskTermId =
   | 'keysScriptKind' | 'keysScriptNext' | 'keysScriptBack' | 'keysOfferName' | 'keysNewNote' | 'keysKeepNote' | 'keysQuickAdd' | 'keysLeave'
   | 'keysRowMove' | 'keysRowNest' | 'keysRowHandle' | 'keysStep' | 'keysFindNext' | 'keysFindBack' | 'keysNameCard' | 'keysLeavePage'
   | 'keysZoomIn' | 'keysZoomOut' | 'keysZoomTrue' | 'keysOpenCard' | 'keysCardMenu' | 'keysDeleteChosen' | 'keysLetGo' | 'keysPen'
-  | 'keysEraser' | 'keysSelect' | 'keysTurn' | 'keysTurnFar' | 'keysSplitZoom' | 'keysFrontMenu' | 'keysBackMenu' | 'keysExport'
+  | 'keysEraser' | 'keysSelect' | 'keysTurn' | 'keysTurnFar' | 'keysSplitZoom' | 'keysFindOrDo' | 'keysAtNotFreeWrite' | 'keysFrontMenu' | 'keysBackMenu' | 'keysExport'
   | 'keysPrint' | 'keysExportChoose' | 'keysRowMenu' | 'keysClose' | 'keysAtPageOrCard' | 'keysAtWalkNote' | 'keysAtPage' | 'keysAtPageOrScript' | 'keysAtDraft'
   | 'keysAtScript' | 'keysAtOffer' | 'keysAtAnywhere' | 'keysAtPlainRail' | 'keysAtNewNote' | 'keysAtQuickForm' | 'keysAtFreeWrite' | 'keysAtRows'
   | 'keysAtNestRows' | 'keysAtHandles' | 'keysAtWalk' | 'keysAtFind' | 'keysAtName' | 'keysAtBoardOrMap' | 'keysAtPenOn' | 'keysAtBoard'
@@ -1255,6 +1262,8 @@ export type DeskTermId =
   | 'dictate' | 'dictateListening' | 'dictateHearing' | 'dictatePack' | 'dictateGet' | 'dictateClose' | 'dictateGetting' | 'dictateFailed' | 'dictateNone'
   // the Map's ruler (TUTOR-B; studio/map/MapRuler.tsx): its button and the one question a map with no scale asks. No word names a Board, a Page or a Card.
   | 'mapRuler' | 'mapNoScale' | 'mapScaleAsk' | 'mapScaleSet'
+  // the Map's strip of tools (MAPS; studio/map/MapStrip.tsx): its own name, and the tools no other word says yet
+  | 'mapTools' | 'mapShape' | 'mapName' | 'mapAPage'
   // the Map's 2D, 3D and Look (MAPS; studio/map/looks/MapLooks.tsx). No word names a Board, a Page or a Card.
   | 'mapView2d' | 'mapView3d' | 'mapLook' | 'mapLookTheme' | 'mapLookInk' | 'mapLookChart' | 'mapLookHex' | 'mapLookLocked'
   // and her map saved as a picture (MAPS; studio/map/looks/MapLooks.tsx)
@@ -1265,20 +1274,6 @@ export type DeskTermId =
   | 'howFoot' | 'howHorse' | 'howCart' | 'howShip' | 'howFootSaid' | 'howHorseSaid' | 'howCartSaid' | 'howShipSaid' | 'howFrom' | 'howPlain' | 'howSays' | 'howFar' | 'howSplit' | 'howDay' | 'howDays' | 'howHalf' | 'howFew' | 'howNoWay' | 'howADay' | 'howAsk' | 'howAskShip' | 'howClear'
   // STUDIO's dice (TUTOR-B; studio/dice/): the mark at a Board's foot and its tray. None names a Board, a Page or a Card, so one set of words stands in every theme.
   | 'diceDice' | 'diceRoll' | 'diceRoom' | 'diceNames' | 'dicePlace' | 'dicePerson' | 'diceAgain' | 'diceSounds' | 'diceRolled' | 'diceLock' | 'diceUnlock' | 'diceClose' | 'diceUndo' | 'diceNameAdded' | 'diceFilled' | 'diceFill' | 'diceAdd' | 'diceTwo' | 'diceVowel' | 'diceFew' | 'diceSize' | 'diceCondition' | 'diceTerrain' | 'diceWeather' | 'diceRole' | 'diceManner' | 'diceWant' | 'diceTime' | 'diceLight' | 'diceWays' | 'diceSil' | 'diceSilAny' | 'diceSilMany' | 'diceSilColor' | 'diceSilBefore' | 'diceSilSheet' | 'diceSilWorlds' | 'diceSilNone' | 'diceSilFace' | 'diceSilHair' | 'diceSilBeard' | 'diceSilHat' | 'diceSilBuild' | 'diceSilClothes' | 'diceSilItem' | 'diceSilSkin' | 'diceSilLetGo' | 'diceSilKeep' | 'diceSilKeepNew' | 'diceSilKept' | 'diceWorldF' | 'diceWorldA' | 'diceWorldM' | 'diceWorldH' | 'diceWorldW' | 'diceWorldN' | 'diceWorldG' | 'diceWorldP' | 'diceWorldC' | 'diceWorldR' | 'diceWorldK' | 'diceWorldT' | 'diceWorldS'
-  // PEOPLE IN 3D (INK; Nick, Dec 24): the window on the Character screen
-  | 'p3Open' | 'p3People' | 'p3Body' | 'p3Face' | 'p3Hair' | 'p3Clothes' | 'p3Mood' | 'p3Anyone' | 'p3Use' | 'p3Save' | 'p3wLegs' | 'p3wFeet' | 'p3wColor' | 'p3wNone' | 'p3wLeggings' | 'p3wTrousers' | 'p3wShorts' | 'p3wShortSkirt' | 'p3wLongSkirt' | 'p3wTallBoots' | 'p3wAnkleBoots' | 'p3wShoes' | 'p3wSandals' | 'p3wTop' | 'p3wOver' | 'p3wTunic' | 'p3wShirt' | 'p3wTShirt' | 'p3wBodice' | 'p3wWrap' | 'p3wSweater' | 'p3wBreastplate' | 'p3wJerkin' | 'p3wJacket' | 'p3wLongCoat' | 'p3wRobe' | 'p3wSuitJacket' | 'p3wHead' | 'p3wWideHat' | 'p3wCap' | 'p3wHoodUp' | 'p3wHelm' | 'p3wCrown' | 'p3wHeadband' | 'p3wBackRow' | 'p3wCloak' | 'p3wHoodCloak' | 'p3wScarf' | 'p3wPack' | 'p3wHands' | 'p3wGloves' | 'p3wBelt' | 'p3wSash' | 'p3wPauldrons' | 'p3sJeans' | 'p3sSuit' | 'p3sLongCoat' | 'p3sUniform' | 'p3sSpace' | 'p3sDesert' | 'p3sWinter' | 'p3sCourt' | 'p3File' | 'p3FileNote'
-  | 'p3Wait' | 'p3No' | 'p3Head' | 'p3Half' | 'p3Whole' | 'p3Ink' | 'p3Painted' | 'p3Marble' | 'p3Sex' | 'p3Age'
-  | 'p3Height' | 'p3Weight' | 'p3Muscle' | 'p3Skin' | 'p3Freckles' | 'p3Flush' | 'p3Brow' | 'p3Eyes' | 'p3Nose' | 'p3Mouth'
-  | 'p3Jaw' | 'p3Ears' | 'p3EyeColor' | 'p3Start' | 'p3One' | 'p3Two' | 'p3Three' | 'p3Horns' | 'p3HornsNone' | 'p3HornsSmall'
-  | 'p3HornsTall' | 'p3HornsRam' | 'p3Tusks' | 'p3Style' | 'p3Loose' | 'p3Bob' | 'p3Short' | 'p3Swept' | 'p3Tail' | 'p3Bun'
-  | 'p3Braid' | 'p3Coils' | 'p3Crest' | 'p3Crop' | 'p3Bald' | 'p3Length' | 'p3Volume' | 'p3Curl' | 'p3Part' | 'p3Tuck'
-  | 'p3Gray' | 'p3HairColor' | 'p3Brows' | 'p3Beard' | 'p3BeardNone' | 'p3Stubble' | 'p3Moustache' | 'p3Goatee' | 'p3BeardFull' | 'p3BeardLength'
-  | 'p3Outfit' | 'p3Traveller' | 'p3Robe' | 'p3Gown' | 'p3Plate' | 'p3Worker' | 'p3Main' | 'p3Second' | 'p3Trim' | 'p3Stance'
-  | 'p3Easy' | 'p3Hip' | 'p3Hips' | 'p3Turned' | 'p3Tilted' | 'p3Nod' | 'p3dFullness' | 'p3dLongToRound' | 'p3dTaperedToSquare' | 'p3dOval'
-  | 'p3dForeheadHeight' | 'p3dBrowRidge' | 'p3dBrowTilt' | 'p3dBrowHeight' | 'p3dCheekbones' | 'p3dCheeks' | 'p3dEyeSize' | 'p3dEyesApart' | 'p3dEyeTilt' | 'p3dLids'
-  | 'p3dEyeFold' | 'p3dUnderTheEyes' | 'p3dNoseLength' | 'p3dNoseWidth' | 'p3dNoseReach' | 'p3dBridge' | 'p3dTip' | 'p3dNostrils' | 'p3dMouthWidth' | 'p3dUpperLip'
-  | 'p3dLowerLip' | 'p3dCorners' | 'p3dJaw' | 'p3dChinLength' | 'p3dChinReach' | 'p3dUnderbite' | 'p3dEarSize' | 'p3dPointed' | 'p3dEarsOut' | 'p3dNeck'
-  | 'p3dShoulders' | 'p3dChestAndBack' | 'p3dBelly' | 'p3dHips' | 'p3dLegs' | 'p3dArms' | 'p3dHands' | 'p3dSmile' | 'p3dBrowsDownToUp' | 'p3dEyesNarrowToWide'
   // the screenplay's Elements list (TUTOR-B; reorg/ScriptElements.tsx): the eight kinds of line, in the order of their keys. No word names a Board, a Page or a Card.
   | 'scriptElements' | 'scriptElScene' | 'scriptElAction' | 'scriptElCharacter' | 'scriptElParen' | 'scriptElDialogue' | 'scriptElTransition' | 'scriptElShot' | 'scriptElGeneral'
   // a stage play's names for four of them
@@ -1330,12 +1325,15 @@ export type DeskTermId =
   | 'exportLeavesPdfScript' | 'exportLeavesFountain' | 'exportLeavesFdx' | 'exportLooksScriptPdf' | 'exportLooksFountain' | 'exportLooksFdx'
   | 'figOutPicture' | 'figOutMissing'
   // your world in the Export window (EXPORT; reorg/ExportWorldPack.tsx)
+  | 'exportScopeProject' | 'exportProjectHeadOne' | 'exportProjectHead' | 'exportProjectOf' | 'exportProjectSections' | 'exportProjectScript' | 'exportProjectSettings' | 'exportTickAllPages'
+  | 'topNoteWord' | 'exportTopTip' | 'exportTopTipScript' | 'publishNothingPosted'
   | 'exportScopePage' | 'exportScopeWorld' | 'exportWorldName' | 'exportPackIn' | 'exportPackCard' | 'exportPackCards' | 'exportPackNone' | 'exportPackSecrets' | 'exportNotesFolder' | 'exportNotesFolderFor' | 'exportGoNotes' | 'exportNotesPicture' | 'exportPackConnected' | 'exportPackChart'
   // this Board, its Sheets (EXPORT; reorg/ExportBoard.tsx)
   | 'exportScopeBoard' | 'exportSheetOne' | 'exportSheets' | 'exportStaysOutOne' | 'exportStaysOut' | 'exportDrawingSheets'
   | 'exportCbz' | 'exportCbzFor' | 'exportGoCbz' | 'exportStrip' | 'exportStripFor' | 'exportGoStrip' | 'exportComicPage' | 'exportStripOf' | 'exportComicLeft'
   | 'storyGroup' | 'storyLetter' | 'storyNewspaper' | 'storyAskDate' | 'storyAskGreeting' | 'storyAskBody' | 'storyAskSignoff' | 'storyAskMasthead' | 'storyAskDateline' | 'storyAskHeadline' | 'storyAskStory' | 'storyLog' | 'storyTelegram' | 'storyAskEntry' | 'storyAskWire' | 'storyAskSender'
   | 'scriptRename' | 'scriptRenameBack' | 'scriptRenameOld' | 'scriptRenameNew' | 'scriptRenamePlaces' | 'scriptRenamePlaceOne' | 'scriptRenameScene' | 'scriptRenameStands' | 'scriptRenameGo' | 'scriptRenameCancel' | 'scriptRenameNothing'
+  | 'castElsewhere' | 'castElsewhereScript' | 'castPlaces' | 'castLineHere' | 'castLinesHere' | 'castForge' | 'castRenamePlaces' | 'castRenamePlaceOne'
   | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameCardAsk' | 'scriptRenameCardAdd' | 'scriptRenameCardDone' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'
   // the Event Card (store/eventKind.ts)
   | 'eventKind' | 'eventFieldWhen'

@@ -67,7 +67,9 @@ await withHarness(async (app) => {
 
   // D1
   await goto('ch-1'); await sectionsTab();
-  await press('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]', 600);
+  // SUPERSEDED (PRESETS-B, Dec 25: the + and its mark stand in the menu's head, outside [data-reorg-parts] (Fable, Dec 25, 3:47 am)). As it stood:
+  //> await press('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]', 600);
+  await press('.wz-sliver [data-doc-menu-item="special"]', 600);
   const offered = await ev("({ head: document.querySelector('[data-doc-menu] [data-story-head]')?.textContent, picks: [...document.querySelectorAll('[data-doc-menu] [data-story-pick]')].map((b) => [b.textContent.trim(), !!b.querySelector('svg')]) })");
   await shot('story-menu-2560');
   ok('D1 Special Sections offers In the Story: the four, each with a picture', offered.head === 'In the Story' && J(offered.picks) === J([['Letter', true], ['Newspaper', true], ['Ship’s Log', true], ['Telegram', true]]), offered);

@@ -27,6 +27,7 @@
 //               The other window is a real one: a same-origin iframe of the app, its own realm and cache on the one localStorage, writing through the app's own seam.
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/script-undo.mjs
+import { OPEN_PANEL } from './find-panel-door.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
@@ -260,7 +261,9 @@ await withHarness(async (app) => {
   const r1 = [HEAD, ['character', 'DELIA'], ['dialogue', 'Delia knows.']];
   const rId = await open(r0, 2, docId);
   await app.waitFor("!!document.querySelector('[data-top-search]')", { label: 'the search button', timeout: 8000 }).catch(() => {});
-  await app.evalJs(click('[data-top-search]'));
+  // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+  //> await app.evalJs(click('[data-top-search]'));
+  await app.evalJs(OPEN_PANEL);
   await app.waitFor("!!document.querySelector('[data-search-menu]')", { label: 'the search menu', timeout: 4000 }).catch(() => {});
   await sleep(350);
   await app.evalJs(setInput('[data-search-menu] [data-search-q]', 'Mara')); await sleep(450);

@@ -11,6 +11,8 @@
 // Seeding goes through the app's seams. Run (the Actions harness):  node apps/desktop/scripts/harness/plans-live-default.mjs
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes): the Pages pop-out is the one list and its door cards give way to + New (the one window): Blank and each kind are tiles, a kind's presets
+// under its mark, My Presets at its foot. Each old line is kept verbatim (//>) with its successor.
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 900)}]` : ''}`); };
@@ -41,8 +43,17 @@ async function open(app, theme, plans) {
 
 // "My Presets" under the New Page doors. `doors` is the control: the doors themselves are drawn.
 async function mine(app) {
-  if (!(await has(app, '[data-new-doors] [data-door="story"]'))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 900);
-  return { doors: await has(app, '[data-new-doors] [data-door="story"]'), mine: await has(app, '[data-new-kind="mine"]') };
+  //> if (!(await has(app, '[data-new-doors] [data-door="story"]'))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 900);
+  if (!(await has(app, '[data-new-window]'))) { if (!(await has(app, '[data-onelist]'))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 900); await press(app, '[data-onelist] [data-new="window"]', 900); }
+  //> return { doors: await has(app, '[data-new-doors] [data-door="story"]'), mine: await has(app, '[data-new-kind="mine"]') };
+  //> const got = { doors: await has(app, '[data-new-window] [data-new-tile="story"]'), mine: await has(app, '[data-new-window] [data-new-mine]') };
+  // [successor] My Presets shows in the window once she has one (the menu review, piece F): she saves one through the app's seam before it is looked for
+  await app.evalJs("(() => { const id = ((/#\\/page\\/([^/?#]+)/).exec(location.hash) || [])[1]; const M = window.wrizoMyPresets; if (M && id && !(M.list?.() ?? []).length) { M.save(id, 'Seeded'); window.__seeded = true; } return null; })()"); await new Promise((r) => setTimeout(r, 400));
+  const got = { doors: await has(app, '[data-new-window] [data-new-tile="story"]'), mine: await has(app, '[data-new-window] [data-new-mine]') };
+  await press(app, '[data-new-window] [data-new-close]', 500);
+  // (and it is taken away again, so a look with the switch off later finds none of this check's making)
+  await app.evalJs("(() => { const M = window.wrizoMyPresets; if (M && window.__seeded) (M.list?.() ?? []).forEach((p) => M.remove(p.id)); window.__seeded = false; return null; })()"); await new Promise((r) => setTimeout(r, 400));
+  return got;
 }
 // the "Session Notes" row in a Section's list of presets. `rows` is the control: the list is open.
 async function notes(app) {
@@ -50,7 +61,10 @@ async function notes(app) {
   //>if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip', 800);
   if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { const grip = await press(app, '.wz-sliver-grip', 800); if (grip && grip.why && await has(app, ".nomad-door[data-side='left']")) await press(app, ".nomad-door[data-side='left']", 900); }
   await press(app, '#wz-sliver-tab-parts', 600);
-  const a = await press(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 500);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const a = await press(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 500);
+  await press(app, '.wz-sliver [data-doc-menu-item="special"]', 400);
+  const a = await press(app, '.wz-sliver [data-doc-kind]', 500);
   const b = await press(app, '[data-doc-menu] [data-doc-menu-item=presets]', 600);
   return { a, b, ...(await app.evalJs("({ rows: document.querySelectorAll('[data-doc-menu] [data-preset-pick]').length, notes: !!document.querySelector('[data-preset-pick=session-notes]') })")) };
 }

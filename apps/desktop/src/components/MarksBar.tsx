@@ -7,6 +7,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { askMarks } from '../store/markEvents';
 import { termFromSelection } from '../store/bookIndex';
 import { Icon } from '../reorg/IndexWindow';
+import { useOpenContextMenu } from '../store/contextMenu';
 
 const H = 36, GAP = 8;
 type FormatAction = 'bold' | 'italic' | 'underline';
@@ -29,6 +30,7 @@ export function MarksBar({ entryId, onFormat, index, marks = true, host: within 
 }) {
   const { t } = useDeskLexicon();
   const [at, setAt] = useState<{ left: number; top: number; w: number; term: string; has: boolean } | null>(null);
+  const menuUp = !!useOpenContextMenu();
   // THE HOST HANDS A NEW `onFormat` AT EVERY DRAW, and a selection draws the page: an effect that hung on it took these listeners off in the middle of each selectionchange, before their turn came, so a drag with a real pointer never showed the bar (Fable, 9:49 am: "your K2 selects by script, once, and passes"). The effect hangs on whether there is a format door, and the function is read from a ref.
   const formats = !!onFormat, format = useRef(onFormat);
   format.current = onFormat;
@@ -71,7 +73,7 @@ export function MarksBar({ entryId, onFormat, index, marks = true, host: within 
       document.removeEventListener('selectionchange', place); window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true);
     };
   }, [entryId, formats, indexed, marks, within]);
-  if (!at || typeof document === 'undefined') return null;
+  if (menuUp || !at || typeof document === 'undefined') return null;   // the right-click says these itself while it is open (TRUST; piece G)
   const paint = (c: 1 | 2 | 3) => askMarks(entryId, { op: 'paint', c });
   return createPortal(
     <div className="wz-marksbar" data-marks-bar="" role="toolbar" style={{ left: at.left, top: at.top }} onMouseDown={(e) => e.preventDefault()}>

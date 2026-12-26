@@ -6,6 +6,7 @@
 //   S   a Section's foot paints 11 px at 1366 and 15 at 2560 (it painted as large as her words)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');   // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -77,7 +78,7 @@ try {
           if (screen.startsWith('ink:')) console.log(`INFO ${theme} ${W} ${screen} ${JSON.stringify(m)} chips-groups ${await ev("document.querySelectorAll('.wz-ink-chips').length")} chips ${await ev("document.querySelectorAll('.wz-ink-chips [data-chip]').length")} rows ${await ev("JSON.stringify([...document.querySelectorAll('[data-ink-row]')].map((b) => b.getAttribute('data-ink-row') + ':' + b.getAttribute('aria-expanded')))")}`); };
         const front = async () => { if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200); };
         await page();
-        await front(); await click('#wz-sliver-tab-text', 700); await click('[data-text-fold="pagesetup"]', 700);
+        await front(); await menuAt(app, 'left', 'text', 700); await click('[data-text-fold="pagesetup"]', 700);
         await read('text+pagesetup');
         await click('.wz-type-face', 600); await click('.wz-type-add', 600);
         await read('text+fontlist');
@@ -108,11 +109,12 @@ try {
         ok(`N2 [${theme} ${W}] a row's name takes the row's size (${rowSize})`, names.length > 0 && names.every((v) => Math.abs(v - rowSize) <= 0.1), names);
         if (arbor) { const big = f.flatMap((x) => x.small).filter(([, v]) => v > (wide ? 13 : 11) + 0.1); ok(`A [${theme} ${W}] Arbor's plain small words are ${wide ? 13 : 11}`, big.length === 0, [...new Set(big.map((b) => `${b[0]} ${b[1]}`))].slice(0, 8)); }
         const doors = flat('door'), least = theme === 'flux' ? 13 : 14;
-        ok(`D [${theme} ${W}] a door's name is no smaller than it was (${least})`, doors.length > 0 && doors.every((v) => v >= least - 0.1), doors);
+        //> ok(`D [${theme} ${W}] a door's name is no smaller than it was (${least})`, doors.length > 0 && doors.every((v) => v >= least - 0.1), doors);
+        // PARKED (FIX, Dec 25; the menu review's piece E: the six door cards are gone with the old Pages pop-out, + New opens the one window): D above and H below have no subject.
         const saves = flat('save');
         ok(`P [${theme} ${W}] "Save as Preset" is a small button (${wide ? 13 : 11})`, saves.every((v) => Math.abs(v - (wide ? 13 : 11)) <= 0.1), saves);
         const hints = flat('hint');
-        ok(`H [${theme} ${W}] a door's hint breathes (line 1.3)`, hints.length > 0 && hints.every((v) => v >= 1.28), hints);
+        //> ok(`H [${theme} ${W}] a door's hint breathes (line 1.3)`, hints.length > 0 && hints.every((v) => v >= 1.28), hints);
         const gaps = f.map((x) => x.gap).filter(Boolean);
         ok(`G [${theme} ${W}] the ink stepper's number stands 6 px from - and +`, gaps.length > 0 && gaps.every((g) => g[0] >= 5.5 && g[1] >= 5.5), gaps.slice(0, 3));
         const sw = flat('swatch'), swSize = wide ? (arbor ? 16 : 15) : 12;
@@ -121,7 +123,9 @@ try {
         ok(`M [${theme} ${W}] the margin words take the button's size`, mg.length > 0 && mg.every((v) => (wide ? Math.abs(v - (arbor ? 16 : 15)) <= 0.1 : v >= (arbor ? 13 : 12) - 0.1)), mg);
         const feet = mine.filter((x) => x.foot !== null);
         // 15 px at 2560; at 1366 as before, 11 px x the page's own zoom (it keeps what it was there)
-        ok(`S [${theme} ${W}] a Section's foot paints ${W === 2560 ? '15 px' : '11 px x the page zoom, as before'}`, feet.length > 0 && feet.every((x) => Math.abs(x.foot - (W === 2560 ? 15 : 11 * x.k)) <= 0.6 && x.end !== null && Math.abs(x.end - x.foot) <= 0.6), feet.slice(0, 3).map((x) => [x.foot, x.end, x.k]));
+        //> ok(`S [${theme} ${W}] a Section's foot paints ${W === 2560 ? '15 px' : '11 px x the page zoom, as before'}`, feet.length > 0 && feet.every((x) => Math.abs(x.foot - (W === 2560 ? 15 : 11 * x.k)) <= 0.6 && x.end !== null && Math.abs(x.end - x.foot) <= 0.6), feet.slice(0, 3).map((x) => [x.foot, x.end, x.k]));
+        // SUPERSEDED (FIX, Dec 25; Fable, 6:59 am: floor 11): where the page gives way for a menu its foot still paints 11 px at 1366, never less.
+        ok(`S2 [${theme} ${W}] a Section's foot paints ${W === 2560 ? '15 px' : '11 px x the page zoom, never under 11'}`, feet.length > 0 && feet.every((x) => Math.abs(x.foot - (W === 2560 ? 15 : 11 * Math.max(1, x.k))) <= 0.6 && x.end !== null && Math.abs(x.end - x.foot) <= 0.6), feet.map((x) => [x.screen, x.foot, x.end, x.k]));
       }
     }
   });

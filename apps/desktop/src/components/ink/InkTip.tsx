@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom';
 // EVERY PICTURE IN THE INK TAB NAMES ITSELF (Nick's rule, Dec 4): while a pointer or the keyboard's focus rests on a control marked data-tip, its name stands under it (above it, at the foot of the
 // window). It is a drawing only, in the rail's own pop-up look (the button carries its name for a screen reader): it takes no press and moves nothing. A press, Escape or typing takes it away.
 // Portalled to <body> so the drawer's own clipping cannot cut it.
-export function InkTip({ root }: { root: RefObject<HTMLElement> }) {
+// `beside`: on an upright strip its name stands to its right, as on the rail; under it, it lay over the next one down (Fable, Dec 25).
+export function InkTip({ root, beside = false }: { root: RefObject<HTMLElement>; beside?: boolean }) {
   const [tip, setTip] = useState<{ text: string; x: number; y: number; above: boolean } | null>(null);
   useEffect(() => {
     const el = root.current;
@@ -16,6 +17,7 @@ export function InkTip({ root }: { root: RefObject<HTMLElement> }) {
       const text = item.dataset.tip;
       if (!text) return;
       const r = item.getBoundingClientRect();
+      if (beside) { setTip({ text, x: Math.round(r.right + 8), y: Math.round(r.top + r.height / 2), above: false }); return; }
       const above = r.bottom + 36 > window.innerHeight;
       setTip({ text, x: Math.round(r.left + r.width / 2), y: Math.round(above ? r.top - 6 : r.bottom + 6), above });
     };
@@ -45,6 +47,6 @@ export function InkTip({ root }: { root: RefObject<HTMLElement> }) {
       window.removeEventListener('keydown', key, true);
       window.removeEventListener('scroll', hide, true);
     };
-  }, [root]);
-  return tip ? createPortal(<span className="wz-rail-tip wz-ink-pop" data-ink-pop="" data-above={tip.above ? '' : undefined} aria-hidden="true" style={{ left: tip.x, top: tip.y }}>{tip.text}</span>, document.body) : null;
+  }, [root, beside]);
+  return tip ? createPortal(<span className="wz-rail-tip wz-ink-pop" data-ink-pop="" data-above={tip.above ? '' : undefined} data-beside={beside ? '' : undefined} aria-hidden="true" style={{ left: tip.x, top: tip.y }}>{tip.text}</span>, document.body) : null;
 }

@@ -233,7 +233,9 @@ const claims = (rules = rulesNow, reducedRules = rulesReduced) => ({
   // the markup the CSS keys on: both panels write data-open as the string 'true' / 'false' from the same open state
   const sliver = read('components/Sliver.tsx'), tutor = read('components/Tutor.tsx');
   ok('(G6) the markup: both panels carry data-open={open ? \'true\' : \'false\'}, so the closed rule and the open rules see one state, and the left panel still carries the dissolve classes (the ghost\'s source)',
-    /className="wz-sliver-panel chrome-fade desk-dissolve"[\s\S]{0,240}?data-open=\{open \? 'true' : 'false'\}/.test(sliver) && /className="wz-tutor-panel"[\s\S]{0,240}?data-open=\{open \? 'true' : 'false'\}/.test(tutor));
+    // PARKED (Fable, Dec 25: on a Page the right menu stays while she types and carries the fade's two classes), the old line verbatim:
+    // /className="wz-sliver-panel chrome-fade desk-dissolve"[\s\S]{0,240}?data-open=\{open \? 'true' : 'false'\}/.test(sliver) && /className="wz-tutor-panel"[\s\S]{0,240}?data-open=\{open \? 'true' : 'false'\}/.test(tutor));
+    /className="wz-sliver-panel chrome-fade desk-dissolve"[\s\S]{0,240}?data-open=\{open \? 'true' : 'false'\}/.test(sliver) && /className=\{stays && !docked \? 'wz-tutor-panel chrome-fade desk-dissolve' : 'wz-tutor-panel'\}[\s\S]{0,240}?data-open=\{open \? 'true' : 'false'\}/.test(tutor));
 }
 
 // =============================================================================

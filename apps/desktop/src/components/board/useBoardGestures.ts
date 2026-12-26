@@ -9,7 +9,7 @@ import { drawnShape, drawnTurn, handlePoint, keptOnBoard, lowestEdge, pointOn, r
 import { type BoardView } from '../../store/boardKind';
 import { stopWaiting } from '../../store/studioFind';
 
-export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef }: {
+export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef }: {
   canvasRef: MutableRefObject<HTMLDivElement | null>;
   previewLineRef: MutableRefObject<SVGLineElement | null>;
   armTipRef: MutableRefObject<SVGCircleElement | null>;
@@ -20,6 +20,8 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
   setConnectFromKnob: Dispatch<SetStateAction<boolean>>;
   setConnectTarget: Dispatch<SetStateAction<string | null>>;
   setSelectedConnectionId: Dispatch<SetStateAction<string | null>>;
+  /** the Board's Line square: `from` starts a line at a chosen Card; `wait` means the next Card pressed starts one */
+  lineRef?: MutableRefObject<{ wait: boolean; from?: (id: string) => void; done?: () => void }>;
   setConnectFlash: Dispatch<SetStateAction<{ a: string; b: string; off: boolean; line: boolean } | null>>;
   setBoxes: Dispatch<SetStateAction<Box[]>>;
   popupBoxIdRef: MutableRefObject<string>;
@@ -276,7 +278,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       // the browser fires `contextmenu` right after a right-button release (on Windows, after pointerup): that one belongs to THIS gesture and is suppressed. It is a short beat tied to the release itself -
       // an Esc that ends the mode, or the writer's NEXT right-click, is not inside it (the first review run lost a card's menu to a 500ms window that ran from the mode's end).
       if (connect.right) ctxQuietUntil = performance.now() + 250;
-      if ((e.target as Element).closest?.('.wz-arrow-bar')) return;   // a press on a chosen line's three things is not a press on the Board
+      if ((e.target as Element).closest?.('.wz-arrow-bar, .wz-edge')) return;   // a press on a chosen line's three things, or on the Board's own squares, is not a press on the Board
       const hit = onModeCircle(e.clientX, e.clientY) ? undefined : document.elementsFromPoint(e.clientX, e.clientY).find(n => (n as Element).classList?.contains('board-connection-hit')) as Element | undefined;
       if (hit) {                                   // a click on a line selects it; Delete removes it
         connect.held = false;
@@ -298,7 +300,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
     }
     function cDown(e: PointerEvent) {
       // connection mode owns every press: the board's own select / move / resize stand down (and a stray press cannot start a native drag)
-      if (!connect || (e.target as Element).closest?.('.wz-arrow-bar')) return;
+      if (!connect || (e.target as Element).closest?.('.wz-arrow-bar, .wz-edge')) return;
       e.preventDefault(); e.stopPropagation();
     }
     const enterConnect = (src: string, held: boolean, e: PointerEvent, origin: 'corner' | 'knob' = 'corner') => {
@@ -618,6 +620,8 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       }
 
       const boxId = boxEl.dataset.boxId!;
+      // the Line square is waiting: this Card is where the line begins
+      if (lineRef?.current.wait && e.button === 0) { lineRef.current.wait = false; lineRef.current.done?.(); e.preventDefault(); e.stopPropagation(); clearBoardSelection(); setSelectedId(boxId); enterConnect(boxId, true, e); return; }   // held: the press that begins it is not the press that ends it
       clearBoardSelection(); // CARD RESIZE RELOCK — a press on a card body never lands inside a selection a gesture left behind
       setSelectedId(boxId);
       setSelectedConnectionId(null); // AB4 S3 — selecting a box clears any connection selection
@@ -751,6 +755,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
 
     connectEndRef.current = endConnect;
     document.addEventListener('contextmenu', onCtx, true);
+    if (lineRef) lineRef.current.from = (from: string) => { const r = canvas.getBoundingClientRect(); enterConnect(from, false, new PointerEvent('pointerdown', { clientX: r.left + r.width / 2, clientY: r.top + 40, button: 0 })); };
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove, { passive: false });
     canvas.addEventListener('pointerup', onUp);

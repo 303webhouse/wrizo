@@ -3,6 +3,7 @@ import { liveQuery, registerLiveSite } from './liveDom';
 import { onePanelAt } from './pageScale';
 import { FLUX3 } from '../flux3/flag';
 import { reorgFor } from '../reorg/flag';
+import { NEW_LAND } from '../nomad/newLand';
 
 // the two-drawer law: coexistence is a decision about both drawers, so it lives in one store (the useSyncExternalStore pub-sub shape); measuring here is a policy, not an anchor [menusDrawers §1]
 
@@ -79,9 +80,9 @@ export function canCoexist(): boolean {
 // the page's two hands, measured: both stand where there is DRAWER_MIN of desk on each side of the paper, else the later closes the other; the page never moves, so it reads the same open or shut; a failed measurement says yes [menusDrawers §6]
 export const DRAWER_MIN = 200;   // a drawer's narrowest open width, px - page-size.mjs and the drawer harnesses read the same number
 // #139 (Nick, Nov 26): a Board takes the screen and its menus open inward over it, each outer edge on the Board's edge. Flux's first (under its new look); Machina's and Arbor's
-// too since Dec 4 (Nick: "the Board take up most of the real estate with the Front/Back menus opening in and over"), where the reorg is on. Nomad's Board is NOMAD's to say.
+// too since Dec 4 (Nick: "the Board take up most of the real estate with the Front/Back menus opening in and over"), where the reorg is on. Nomad's too, on its new land (Nick, Dec 25, 5:59 am).
 export const menusOpenInward = (theme: string, pageKind: string): boolean =>
-  pageKind === 'board' && ((FLUX3 && theme === 'flux') || ((theme === 'machina' || theme === 'plateau') && reorgFor(theme)));
+  pageKind === 'board' && ((FLUX3 && theme === 'flux') || ((theme === 'machina' || theme === 'plateau' || (NEW_LAND && theme === 'nomad')) && reorgFor(theme)));
 export function canHoldBoth(): boolean {
   if (typeof document === 'undefined') return true;
   const paper = menusPaper();
@@ -121,6 +122,24 @@ export function openDrawerNow(id: DrawerId): boolean {
   open();
   return true;
 }
+
+// ONE WAY TO OPEN A SIDE MENU AT A TAB (Fable, Dec 25, 1:58 am: "one function that opens a side menu at a named tab"). A tab is asked for by the word she reads on it, whichever side it stands on. Each menu says
+// how it opens at one (Sliver.tsx, Tutor.tsx). False when this surface has no such tab: nothing opens, nothing is faked. page-edge-dec25.mjs E9
+export type MenuTab = 'text' | 'names' | 'ink' | 'figures' | 'sections' | 'plan' | 'notes' | 'feedback' | 'export';
+const TAB_OF: Record<MenuTab, { side: 'tools' | 'tutor'; id: string }> = {
+  text: { side: 'tools', id: 'text' }, names: { side: 'tools', id: 'names' }, ink: { side: 'tools', id: 'ink' }, figures: { side: 'tools', id: 'figures' }, sections: { side: 'tools', id: 'parts' },
+  plan: { side: 'tutor', id: 'plan' }, notes: { side: 'tutor', id: 'links' }, feedback: { side: 'tutor', id: 'tutor' }, export: { side: 'tutor', id: 'export' },
+};
+const tabOpeners = new Map<DrawerId, (id: string) => boolean>();
+export function registerTabOpener(id: 'tools' | 'tutor', open: (tab: string) => boolean): () => void {
+  tabOpeners.set(id, open);
+  return () => { if (tabOpeners.get(id) === open) tabOpeners.delete(id); };
+}
+export function openMenuAt(tab: MenuTab): boolean {
+  const at = TAB_OF[tab];
+  return tabOpeners.get(at.side)?.(at.id) ?? false;
+}
+if (typeof window !== 'undefined') (window as unknown as { wrizoOpenMenuAt?: unknown }).wrizoOpenMenuAt = openMenuAt;   // for the checks, as theme.ts's wrizoTheme
 
 // #133 - on a small screen the page takes most of the width, so one side panel stands at a time: a rail pop-out, the Front menu or the Back menu. Prose page only: the board and the screenplay keep their own sizing [menusDrawers §11]
 const onePanel = (): boolean => typeof window !== 'undefined' && onePanelAt(window.innerWidth) && !!menusStage()?.classList.contains('desk-frame-stage--prose');

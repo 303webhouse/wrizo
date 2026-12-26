@@ -74,8 +74,15 @@ await withHarness(async (app) => {
   await app.key('Escape'); await sleep(400);
   const shut = await ev("({ window: !!document.querySelector('[data-map-3d]'), files: window.__files.length })");
   await app.emulateDpr(1, 1366, 768); await sleep(900);
+  // (MAPS, Dec 25, the Map's strip: her menu is shut as she comes in now, so it is opened here: "beside her open menu" is asked of one)
+  // PARKED (MAPS, Dec 25, the menus joined: the old handle is gone from a Board in Machina, Arbor and Flux), verbatim:
+  //>if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip', 900);
+  if (await rect('[data-board-edge="bring"]')) await press('[data-board-edge="bring"]', 900);
+  else if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip', 900);
   await strip(); await sleep(400);
-  const narrow = await ev("(() => { const s = document.querySelector('[data-map-strip]'); if (!s) return null; const t = s.getBoundingClientRect(); const of = (sel) => { const b = s.querySelector(sel); if (!b) return null; const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { within: r.width > 0 && r.left >= t.left - 1 && r.right <= t.right + 1 && r.top >= t.top - 1 && r.bottom <= t.bottom + 1, hit: !!hit && b.contains(hit), w: Math.round(r.width), h: Math.round(r.height) }; }; return { menu: !!document.querySelector('.wz-sliver[data-open=\"true\"]'), strip: Math.round(t.width), inner: s.clientWidth, full: s.scrollWidth, moved: s.scrollLeft, high: Math.round(t.height), picture: of('[data-map-save]'), file: of('[data-map-save3d]') }; })()");
+  // PARKED (MAPS, Dec 25: the open menu may be the right one now), verbatim:
+  //>const narrow = await ev("(() => { const s = document.querySelector('[data-map-strip]'); if (!s) return null; const t = s.getBoundingClientRect(); const of = (sel) => { const b = s.querySelector(sel); if (!b) return null; const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { within: r.width > 0 && r.left >= t.left - 1 && r.right <= t.right + 1 && r.top >= t.top - 1 && r.bottom <= t.bottom + 1, hit: !!hit && b.contains(hit), w: Math.round(r.width), h: Math.round(r.height) }; }; return { menu: !!document.querySelector('.wz-sliver[data-open=\"true\"]'), strip: Math.round(t.width), inner: s.clientWidth, full: s.scrollWidth, moved: s.scrollLeft, high: Math.round(t.height), picture: of('[data-map-save]'), file: of('[data-map-save3d]') }; })()");
+  const narrow = await ev("(() => { const s = document.querySelector('[data-map-strip]'); if (!s) return null; const t = s.getBoundingClientRect(); const of = (sel) => { const b = s.querySelector(sel); if (!b) return null; const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { within: r.width > 0 && r.left >= t.left - 1 && r.right <= t.right + 1 && r.top >= t.top - 1 && r.bottom <= t.bottom + 1, hit: !!hit && b.contains(hit), w: Math.round(r.width), h: Math.round(r.height) }; }; return { menu: !!document.querySelector('.wz-sliver[data-open=\"true\"], .wz-tutor-panel[data-open=\"true\"]'), strip: Math.round(t.width), inner: s.clientWidth, full: s.scrollWidth, moved: s.scrollLeft, high: Math.round(t.height), picture: of('[data-map-save]'), file: of('[data-map-save3d]') }; })()");
   await shot('strip-1366');
   ok('T1b at 1366 beside her open menu both saves stand within the strip, nothing to scroll', narrow && narrow.menu && narrow.moved === 0 && narrow.full <= narrow.inner + 1 && narrow.picture?.within && narrow.picture.hit && narrow.file?.within && narrow.file.hit, narrow);
   await press('[data-map-save3d]', 600);
@@ -85,6 +92,7 @@ await withHarness(async (app) => {
   const shut2 = await ev("!!document.querySelector('[data-map-3d]')");
   ok('T2 a small window with the one line and the button, within the map at 2560 and at 1366; Escape and its mark shut it and nothing is made',
     at2560 && at1366 && at2560.inside && at1366.inside && at2560.line === 'Opens in Blender, Unity and most 3D programs.' && at2560.go === 'Save as 3D File' && at2560.focused && at2560.shut === 'Close' && !shut.window && shut.files === 0 && !shut2, { at2560, at1366, shut, shut2 });
+  if (await ev("!!document.querySelector('.wz-tutor-panel[data-open=\"true\"]')")) await press('[data-board-edge="bring"]', 700);   // shut again: the lit square shuts its menu
   await app.emulateDpr(1, 2560, 1250); await sleep(900);
 
   const made = [], kept = [];

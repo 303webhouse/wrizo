@@ -43,7 +43,7 @@ export function useTypedMenus(entryId: string | undefined, /** the menu is open:
 export interface TypedFormat { onFormat: (a: FormatAction) => void; boldOn?: boolean; italicOn?: boolean; underlineOn?: boolean; strikeOn?: boolean; supOn?: boolean; subOn?: boolean; headingLevel?: number }
 type Mark = (kind: 'outdent' | 'indent' | 'left' | 'center' | 'right' | 'quote') => ReactNode;
 
-const EyeMark = ({ size = 14 }: { size?: number }) => (
+export const EyeMark = ({ size = 14 }: { size?: number }) => (
   <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M1.5 8C3.2 5 5.4 3.5 8 3.5S12.8 5 14.5 8C12.8 11 10.6 12.5 8 12.5S3.2 11 1.5 8Z" /><circle cx="8" cy="8" r="2" /></svg>
 );
 

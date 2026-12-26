@@ -64,7 +64,8 @@ const openDrawer = async (app) => {
   const open = await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'");
   if (!open) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click()"); await sleep(700); }
 };
-const feedbackTab = async (app) => { await app.evalJs("document.getElementById('wz-tutor-tab-tutor')?.click()"); await sleep(500); };
+// (menus piece D, Dec 25: the lenses stand under the Checks row at the menu's foot; reaching Feedback opens it)
+const feedbackTab = async (app) => { await app.evalJs("document.getElementById('wz-tutor-tab-tutor')?.click()"); await sleep(500); await app.evalJs("document.querySelector('[data-fb-foot=\"checks\"] > button[aria-expanded=\"false\"]')?.click()"); await sleep(300); };
 const click = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
 const LENSES = "(() => [...document.querySelectorAll('.wz-tutor-panel [data-lens]')].map((s) => ({ id: s.getAttribute('data-lens'), name: (s.querySelector('.wz-lens-head') || {}).textContent, expanded: (s.querySelector('.wz-lens-head') || {}).getAttribute && s.querySelector('.wz-lens-head').getAttribute('aria-expanded'), prompts: [...s.querySelectorAll('[data-lens-prompt]')].map((b) => b.textContent.trim()) })))()";
 const OLD = "(() => ({ roster: document.querySelectorAll('.wz-tutor-panel .wz-tutor-draft-roster .wz-tutor-draft-ask').length, sections: [...document.querySelectorAll('.wz-tutor-panel .wz-tutor-sections .wz-tutor-h')].map((h) => h.textContent.trim()).filter((t) => /Consistency|Structure|Fragments/.test(t)), lens: document.querySelectorAll('.wz-tutor-panel [data-lens]').length }))()";
@@ -86,8 +87,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Structure's third prompt asks about each Section): the original, verbatim:
   // ok('FL2 opening a lens shows its three approved prompts verbatim (Structure, Tone, Consistency), and the names read in Title Case',
   //   !!open && open.length === 3 && open.every((l) => l.expanded === 'true' && l.prompts.map(norm).join('|') === W[l.id].join('|') && norm(l.name).replace(/[\u25B8\u25BE]/g, '') === NAMES[l.id]), open);
+  // PARKED (Fable, Dec 25, 2:59 am: one arrow, "›", turned down when open), verbatim:
+  // ok('FL2 opening a lens shows its three approved prompts verbatim (Structure, Tone, Consistency), and the names read in Title Case',
+  // !!open && open.length === 3 && open.every((l) => l.expanded === 'true' && l.prompts.map(norm).join('|') === SHOWN[l.id].join('|') && norm(l.name).replace(/[\u25B8\u25BE]/g, '') === NAMES[l.id]), open);
   ok('FL2 opening a lens shows its three approved prompts verbatim (Structure, Tone, Consistency), and the names read in Title Case',
-    !!open && open.length === 3 && open.every((l) => l.expanded === 'true' && l.prompts.map(norm).join('|') === SHOWN[l.id].join('|') && norm(l.name).replace(/[\u25B8\u25BE]/g, '') === NAMES[l.id]), open);
+    !!open && open.length === 3 && open.every((l) => l.expanded === 'true' && l.prompts.map(norm).join('|') === SHOWN[l.id].join('|') && norm(l.name).replace(/[\u25B8\u25BE\u203A]/g, '') === NAMES[l.id]), open);
 
   // ---- FL3 ----
   await app.evalJs("window.__reqs = 0; const f = window.fetch; window.fetch = function () { window.__reqs += 1; return f.apply(this, arguments); }; const o = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function () { window.__reqs += 1; return o.apply(this, arguments); }; true");
@@ -108,11 +112,17 @@ await withHarness(async (app) => {
   const emptied = await app.evalJs("!document.querySelector('.wz-tutor-convo-send').disabled");
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the placeholder asks about this Page): the original, verbatim:
   // ok('FL4 the composer is headed "Ask Your Own" with the placeholder "Ask about this Doc…"; staged it can send, empty it cannot', norm(own.head) === 'Ask Your Own' && own.ph === PLACEHOLDER && own.sendOn === true && emptied === false, { own, emptied });
-  ok('FL4 the composer is headed "Ask Your Own" with the placeholder "Ask about this Page…"; staged it can send, empty it cannot', norm(own.head) === 'Ask Your Own' && own.ph === SHOWN_PLACEHOLDER && own.sendOn === true && emptied === false, { own, emptied });
+  // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the composer stands under Ask), verbatim:
+  // ok('FL4 the composer is headed "Ask Your Own" with the placeholder "Ask about this Page…"; staged it can send, empty it cannot', norm(own.head) === 'Ask Your Own' && own.ph === SHOWN_PLACEHOLDER && own.sendOn === true && emptied === false, { own, emptied });
+  const askHead = await app.evalJs("(document.querySelector('.wz-fb-h strong') || {}).textContent");
+  ok('FL4 the composer stands under "Ask" with the placeholder "Ask about this Page…"; staged it can send, empty it cannot', norm(askHead) === 'Ask' && own.ph === SHOWN_PLACEHOLDER && own.sendOn === true && emptied === false, { askHead, own, emptied });
 
   // ---- FL7 ----
-  const keep = await app.evalJs("(() => ({ dock: !!document.querySelector('.wz-tutor-dock-btn'), convo: !!document.querySelector('.wz-tutor-convo-log') }))()");
-  ok('FL7 the dock button and the conversation are still there in BUILD', keep.dock && keep.convo, keep);
+  // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the dock button left Feedback; the handle shuts the menu), verbatim:
+  // const keep = await app.evalJs("(() => ({ dock: !!document.querySelector('.wz-tutor-dock-btn'), convo: !!document.querySelector('.wz-tutor-convo-log') }))()");
+  // ok('FL7 the dock button and the conversation are still there in BUILD', keep.dock && keep.convo, keep);
+  const keep = await app.evalJs("(() => ({ shut: !!document.querySelector('.wz-tutor-grip[aria-expanded=\"true\"]'), convo: !!document.querySelector('.wz-tutor-convo-log') }))()");
+  ok('FL7 the handle that shuts the menu and the conversation are there in BUILD', keep.shut && keep.convo, keep);
 
   // ---- FL5 ----
   await openPage(app, 'fl-p', 'revise'); await openDrawer(app); await feedbackTab(app);

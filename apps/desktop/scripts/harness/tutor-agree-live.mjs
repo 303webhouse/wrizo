@@ -19,6 +19,7 @@
 //   G0  every control pressed was reached by a real pointer, in the theme the check set
 //   G1  (read in the source) the three sends are made in two files only, and the disclosure version is 5
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/tutor-agree-live.mjs
+import { menuAt } from '../menu-at.mjs';
 import fs from 'node:fs';
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
@@ -107,8 +108,10 @@ const openTutor = async (app) => {
   await until(app, "!document.querySelector('.wz-splash')", 'splash gone', 15000);
   await sleep(1200);
   await app.evalJs(SPY);
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
-  if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) { await press(app, '#wz-tutor-tab-tutor'); await sleep(600); }
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+  //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+  //> if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) { await press(app, '#wz-tutor-tab-tutor'); await sleep(600); }
+  await menuAt(app, 'right', 'tutor');
   return app.evalJs("document.documentElement.getAttribute('data-theme')");
 };
 const PANEL = '.wz-tutor-panel';
@@ -142,7 +145,9 @@ async function ask(app, theme, tag) {
   // (its name said 6: the number is NOW's, Fable, Dec 25)
   ok(`A3: "I Agree" takes the ask away and saves version ${NOW} with nothing sent; her next Send leaves once` + tag, agreed.gone && agreed.version === NOW && agreed.sent.length === 0 && agreed.box === 'What should I keep?' && J(after) === J(['chat']), { agreed, after });
   const later = await made(app, PANEL, INPUT);
-  ok('A5: "Replies are made by AI." stands under the Ask box, in view, before she agrees and after' + tag, asMade(before) && asMade(later), { before, later });
+// PARKED (menus piece D, Dec 25; Fable, 1:42 am: the line leaves the resting menu, "the AI letters already say the first"). It stays under a reply, which the provider's terms (8.1) ask. The old line, verbatim:
+//  ok('A5: "Replies are made by AI." stands under the Ask box, in view, before she agrees and after' + tag, asMade(before) && asMade(later), { before, later });
+  ok('A5: "Replies are made by AI." is not on the resting menu and stands under the reply, in view' + tag, before === null && asMade(later), { before, later });
 
   await app.reload();
   await openTutor(app);

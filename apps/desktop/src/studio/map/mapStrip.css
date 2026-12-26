@@ -1,0 +1,41 @@
+/* THE MAP'S TOOLS (MAPS; piece I of the menus). Fills, no outlines; the room's own colours; the one in her hand stands lit */
+/* the strip takes its own room and lies over none of the map, neither its frame nor its places (as the brushes' column takes its room on the other side) */
+.board-area:has(> .wz-map-tools){ box-sizing:border-box; padding-left:46px; }
+.board-area:has(> .wz-map-tools[data-named]){ padding-left:72px; }
+@media (max-width:1366px){ .board-area:has(> .wz-map-tools){ padding-left:36px; } }
+@media (pointer:coarse) and (max-width:1366px){ .board-area:has(> .wz-map-tools){ padding-left:44px; } }
+/* one Ruler: it stands in the strip, so the foot's button goes (it keeps its place unseen, for the foot's bars are placed from it) and 2D, 3D and Look close up to the zoom */
+.board-area:has(> .wz-map-tools) [data-board-ruler]{ visibility:hidden; pointer-events:none; }
+/* beside the zoom; where a room has none (Flux), up against the edge, where a zoom would stand */
+.board-area:has(> .wz-map-tools) .wz-map-looks--foot{ margin-left:-166px; }
+.board-area:has(> .wz-map-tools) .board-zoom ~ .wz-map-looks--foot{ margin-left:calc(var(--map-foot-shift, 0px) - 44px); }
+/* Nomad's Board is the window and its rail lies over the left edge: the strip stands right of the rail and takes no room (she is being drawn again; this only keeps it whole) */
+:root[data-nomad-board] .board-area:has(> .wz-map-tools){ padding-left:0; }
+:root[data-nomad-board] .wz-map-tools{ transform:none; margin-left:92px; }
+/* under the side menus (55): an open menu lies over the map and its tools */
+.wz-map-tools{ position:absolute; transform:translateX(-100%); z-index:54; display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-mid); box-shadow:0 2px 12px rgba(0,0,0,.22); user-select:none; }
+:root .wz-map-tools > button{ box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:46px; height:46px; min-width:0; margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; color:inherit; font-family:var(--font-chromeLabel, var(--font-ui)); font-size:13px; line-height:1; letter-spacing:0; text-transform:none; cursor:pointer; }
+:root .wz-map-tools[data-named] > button{ width:72px; height:66px; }
+:root .wz-map-tools[data-tight] > button{ height:52px; gap:4px; }
+:root .wz-map-tools > button:hover, :root .wz-map-tools > button:focus-visible{ background:color-mix(in srgb, var(--text-hi) 12%, transparent); color:var(--text-hi); }
+:root .wz-map-tools > button[aria-pressed='true']{ background:var(--text-hi); color:var(--chrome-surface); }
+:root .wz-map-tools > button[data-map-tool='card']{ border-top:1px solid var(--ink-border-strong); }
+@media (max-width:1366px){ :root .wz-map-tools > button{ width:36px; height:36px; } }
+@media (pointer:coarse){ :root .wz-map-tools > button{ min-width:44px; min-height:44px; } }
+/* ONE DRESS FOR EVERY BOARD'S TOOLS: the strip wears what a Board's own wears in each look (69-board-edge.css), and takes its sizes under 1600 */
+@media (max-width:1599px){
+  .board-area:has(> .wz-map-tools){ padding-left:36px; } .board-area:has(> .wz-map-tools[data-named]){ padding-left:56px; }
+  :root .wz-map-tools > button{ width:36px; height:36px; } :root .wz-map-tools[data-named] > button{ width:56px; height:50px; gap:3px; }
+}
+@media (pointer:coarse) and (max-width:1599px){ .board-area:has(> .wz-map-tools:not([data-named])){ padding-left:44px; } }
+:root:not(#_)[data-theme='plateau'] .wz-map-tools{ gap:4px; background:none; box-shadow:none; }
+:root:not(#_)[data-theme='plateau'] .wz-map-tools > button{ --cloth:#56632E; --thread:#F4ECDD; background:var(--cloth); color:var(--thread); font-family:var(--arbor2-chrome-face, var(--font-prose)); }
+:root:not(#_)[data-theme='plateau'][data-tc-tabs] .wz-map-tools > button{ --cloth:var(--tc-tab); --thread:var(--tc-tab-ink); }
+:root:not(#_)[data-theme='plateau'] .wz-map-tools > button:is(:hover, :focus-visible){ filter:brightness(1.12); }
+:root:not(#_)[data-theme='plateau'] .wz-map-tools > button[aria-pressed='true']{ outline:2px solid #F4ECDD; outline-offset:-4px; }
+:root:not(#_)[data-theme='plateau'] .wz-map-tools > button[data-map-tool='card']{ margin-top:8px; border-top:0; }
+@media (max-width:1599px){ :root:not(#_)[data-theme='plateau'] .wz-map-tools{ gap:2px; } :root:not(#_)[data-theme='plateau'] .wz-map-tools > button[data-map-tool='card']{ margin-top:6px; } }
+:root:not(#_)[data-theme='flux'] .wz-map-tools{ background:#04141A; box-shadow:inset 0 0 0 1px var(--f3-box-edge, #1F4A52), 0 6px 18px rgba(0,0,0,.3); }
+:root:not(#_)[data-theme='flux'] .wz-map-tools > button{ color:#A9C9D1; font-family:var(--font-contentLabel); }
+:root:not(#_)[data-theme='flux'] .wz-map-tools > button:is(:hover, :focus-visible){ color:#EAF6F9; }
+:root:not(#_)[data-theme='flux'] .wz-map-tools > button[aria-pressed='true']{ background:var(--flux-glow); color:#04141A; }

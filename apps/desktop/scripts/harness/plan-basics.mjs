@@ -26,6 +26,7 @@
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/plan-basics.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 700)}]` : ''}`); };
@@ -98,8 +99,10 @@ async function openPlan(app, id, { plans = null, theme = 'machina' } = {}) {
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 20000 }).catch(() => {});
   await sleep(900);
   const open = await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'");
-  if (!open) { await press(app, '.wz-tutor-grip'); await sleep(700); }
-  await press(app, '#wz-tutor-tab-plan');
+  //> if (!open) { await press(app, '.wz-tutor-grip'); await sleep(700); }
+  //> await press(app, '#wz-tutor-tab-plan');
+  // SUPERSEDED (FIX, Dec 25; the Edge: a press on the open menu's own tab shuts it): the menu is opened at its tab by the helper every check uses now; the old line stands above
+  await menuAt(app, 'right', 'plan');
   await app.waitFor("!!document.querySelector('[data-back-plan]')", { label: 'the Plan tab', timeout: 10000 }).catch(() => {});
   await sleep(500);
 }
@@ -160,14 +163,22 @@ await withHarness(async (app) => {
   await openPlan(app, p2, { plans: '1' });
   const s1 = await app.evalJs(`(() => { const box = document.querySelector('[data-plan-empty-basics]'); return { on: localStorage.getItem('wrizo-plans'), head: ${txt('[data-plan-empty-head]')}, line: ${txt('[data-plan-empty-line]')}, doors: box ? [...box.querySelectorAll('button')].map((b) => (b.textContent || '').replace(/^\\s*\\+\\s*/, '').trim()) : [], oldLine: !!document.querySelector('.wz-back-quiet[data-back-plan-empty]'), theme: document.documentElement.getAttribute('data-theme') }; })()`);
   const page2 = await app.evalJs(ENTRY(p2));
-  ok('S1a: switch ON, an empty Plan on a born Page says "This Page has no Plan yet." and the one line, then three doors in order; looking saves no board', s1.on === '1' && s1.theme === 'machina' && s1.head === W.head && s1.line === W.line && J(s1.doors) === J(W.doors) && !s1.oldLine && !page2.planBoardId, J({ s1, board: page2.planBoardId || null }));
+  // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+  //> ok('S1a: switch ON, an empty Plan on a born Page says "This Page has no Plan yet." and the one line, then three doors in order; looking saves no board', s1.on === '1' && s1.theme === 'machina' && s1.head === W.head && s1.line === W.line && J(s1.doors) === J(W.doors) && !s1.oldLine && !page2.planBoardId, J({ s1, board: page2.planBoardId || null }));
+  ok('S1a [successor]: switch ON, an empty Plan on a born Page says the one line with no "nothing yet" head, then two doors in order; looking saves no board', s1.on === '1' && s1.theme === 'machina' && !s1.head && s1.line === W.line && J(s1.doors) === J(W.doors.slice(1)) && !s1.oldLine && !page2.planBoardId, J({ s1, board: page2.planBoardId || null }));
   const seen = [];
-  for (const sel of ['[data-plan-empty-type]', '[data-plan-empty-preset]', '[data-plan-empty-sections]']) seen.push(await reached(app, sel));
-  await press(app, '[data-plan-empty-type]');
+  // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+  //> for (const sel of ['[data-plan-empty-type]', '[data-plan-empty-preset]', '[data-plan-empty-sections]']) seen.push(await reached(app, sel));
+  for (const sel of ['[data-plan-add]', '[data-plan-empty-preset]', '[data-plan-empty-sections]']) seen.push(await reached(app, sel));
+  // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+  //> await press(app, '[data-plan-empty-type]');
+  await press(app, '[data-plan-add]');
   const caret = await app.evalJs("document.activeElement && document.activeElement.hasAttribute('data-plan-add')");
   await press(app, '[data-plan-empty-preset]');
   const list = await app.evalJs("!!document.querySelector('[data-plan-preset-list]')");
-  ok('S1b: all three doors are seen and reached by a real pointer; Type the First Row puts the caret in the add field and From a Preset opens the Presets list', seen.every(Boolean) && caret === true && list === true, J({ seen, caret, list }));
+  // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+  //> ok('S1b: all three doors are seen and reached by a real pointer; Type the First Row puts the caret in the add field and From a Preset opens the Presets list', seen.every(Boolean) && caret === true && list === true, J({ seen, caret, list }));
+  ok('S1b [successor]: the line and both doors are seen and reached by a real pointer; a press on the line puts the caret in it and From a Preset opens the Presets list', seen.every(Boolean) && caret === true && list === true, J({ seen, caret, list }));
   await press(app, '[data-plan-presets]');   // the list closed again (the toggle is the Presets button's own; closing it is not under test)
   const s2 = await app.evalJs(`(() => { const w = document.querySelector('[data-plan-add-wrap]'); const plus = w && w.querySelector('.wz-back-plan-plus'); const inp = w && w.querySelector('[data-plan-add]'); if (!plus || !inp) return null; const a = plus.getBoundingClientRect(), b = inp.getBoundingClientRect(); return { ph: inp.getAttribute('placeholder'), plus: plus.textContent, left: a.right <= b.left + 1, sameRow: Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)) < 8, hidden: plus.getAttribute('aria-hidden') }; })()`);
   ok('S2a: the add field has the "+" mark before it (to its left, on its row) and the words "Type a row, Enter for the next"', !!s2 && s2.ph === W.hint && s2.plus === '+' && s2.left && s2.sameRow, J(s2));
@@ -220,7 +231,9 @@ await withHarness(async (app) => {
   const s4 = await app.evalJs(`(() => ({ tags: [...document.querySelectorAll('[data-plan-row] [data-plan-nosec]')].map((e) => e.textContent), count: ${txt('[data-plan-count]')}, door: [...document.querySelectorAll('[data-plan-row] [data-plan-part]')].map((b) => b.getAttribute('data-plan-part')) }))()`);
   ok('S2a: typing a row and Enter adds it as before - the field empties and keeps the caret (and the device remembered the switch: wrizo-plans is 1 with no ask in the address)', J(r2.map((r) => r.name)) === J(['Alpha', 'Beta']) && caret2 === true && kept === '1', J({ r2, caret2, kept }));
   //> PARKED (SCRIPT, Dec 23; Fable 3:47 pm: "no Section" goes from every row): ok('S4a: each row with no Section says "no Section" where the tick would be (its door is still there), and the foot counts "0 of 2 rows have Sections", counted at draw', J(s4.tags) === J(['no Section', 'no Section']) && s4.count === '0 of 2 rows have Sections' && J(s4.door) === J(['new', 'new']), J(s4));
-  ok('S4a [successor, Fable Dec 23]: no row says "no Section" (its door is still there), and the foot counts "0 of 2 rows have Sections", counted at draw', J(s4.tags) === J([]) && s4.count === '0 of 2 rows have Sections' && J(s4.door) === J(['new', 'new']), J(s4));
+  //> ok('S4a [successor, Fable Dec 23]: no row says "no Section" (its door is still there), and the foot counts "0 of 2 rows have Sections", counted at draw', J(s4.tags) === J([]) && s4.count === '0 of 2 rows have Sections' && J(s4.door) === J(['new', 'new']), J(s4));
+  // SUPERSEDED (FIX, Dec 25; the menu review, rule 3 'no zeros': the foot's count comes with the first row that has its Section): the line as it stood is above, verbatim
+  ok('S4a-2 [successor]: no row says "no Section" (its door is still there), and with none of the two rows in a Section the foot says no count (no zeros)', J(s4.tags) === J([]) && s4.count === null && J(s4.door) === J(['new', 'new']), J(s4));
 
   await press(app, '[data-plan-presets]');
   const footEntry = await press(app, '[data-plan-from-sections="presets"]');
@@ -266,7 +279,9 @@ await withHarness(async (app) => {
   await sleep(500);
   const board1c = await planOf(app, p1);
   const rows1c = await rowsNow(app);
-  ok('S3e: Undo after the second Plan takes back exactly the four rows and four records and leaves Alpha and Beta (and the foot counts 0 of 2 again)', undone1.pressed && J(rows1c.map((r) => r.name)) === J(['Alpha', 'Beta']) && liveLinks(board1c).length === 0 && (await app.evalJs(txt('[data-plan-count]'))) === '0 of 2 rows have Sections' && (await sectionsStored()) === sections0, J({ rows1c: rows1c.map((r) => r.name), links: liveLinks(board1c).length }));
+  //> ok('S3e: Undo after the second Plan takes back exactly the four rows and four records and leaves Alpha and Beta (and the foot counts 0 of 2 again)', undone1.pressed && J(rows1c.map((r) => r.name)) === J(['Alpha', 'Beta']) && liveLinks(board1c).length === 0 && (await app.evalJs(txt('[data-plan-count]'))) === '0 of 2 rows have Sections' && (await sectionsStored()) === sections0, J({ rows1c: rows1c.map((r) => r.name), links: liveLinks(board1c).length }));
+  // SUPERSEDED (FIX, Dec 25; the menu review, rule 3 'no zeros': the foot's count comes with the first row that has its Section): the line as it stood is above, verbatim
+  ok('S3e-2 [successor]: Undo after the second Plan takes back exactly the four rows and four records and leaves Alpha and Beta (and the foot says no count again)', undone1.pressed && J(rows1c.map((r) => r.name)) === J(['Alpha', 'Beta']) && liveLinks(board1c).length === 0 && (await app.evalJs(txt('[data-plan-count]'))) === null && (await sectionsStored()) === sections0, J({ rows1c: rows1c.map((r) => r.name), links: liveLinks(board1c).length }));
 
   // ---------------------------------------------------------------- S3f: a Page with no Sections of its own
   await openPlan(app, 'pb-loose', { plans: null });
@@ -294,7 +309,9 @@ await withHarness(async (app) => {
   const open1 = await panelOpen();
   await app.key('Tab'); await sleep(500);   // she leaves the name (the rename is kept on blur); Enter blurs it in the product's own handler, but the harness sends the key's second event to the page, which the side panel reads as her writing on and shuts
   const open2 = await panelOpen();
-  if (open2 !== 'true') { await press(app, '.wz-tutor-grip'); await sleep(700); }   // she opens the side panel again (a key outside it shuts it: the Tutor's own rule); the Undo line lives in the Plan, which stays
+  //> if (open2 !== 'true') { await press(app, '.wz-tutor-grip'); await sleep(700); }   // she opens the side panel again (a key outside it shuts it: the Tutor's own rule); the Undo line lives in the Plan, which stays
+  // SUPERSEDED (FIX, Dec 25; the Edge: a press on the open menu's own tab shuts it): the menu is opened at its tab by the helper every check uses now; the old line stands above
+  await menuAt(app, 'right', 'plan');
   const open3 = await panelOpen();
   const renamed = (await app.evalJs(ENTRY((await app.evalJs(ENTRY(p3))).planBoardId))).boxes.find((b) => b.id === rowTwo);
   const barBefore = await app.evalJs("document.querySelector('[data-graft-undo] span')?.textContent || null");

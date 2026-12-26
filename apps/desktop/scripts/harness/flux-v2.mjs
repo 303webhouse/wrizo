@@ -123,6 +123,8 @@ const KEEP = {
   pageActsHere: 'the Pages pop-out, the reorg\'s one word set: "This Page" (Nick\'s own word)', pageActAskMoveParts: 'the ask before a Move, the reorg\'s one word set: "and its n Sections"', pageActAskCopyParts: 'the ask before a Copy, the reorg\'s one word set: "and its n Sections"', pageActAskAddParts: 'the ask before an Add, the reorg\'s one word set: "and its n Sections"',
   // (TRUST, Dec 25: the bin's ask counts the Sections as the Move's and the Copy's do)
   pageActTrashAskParts: 'the ask before the Trash takes a Page, the reorg\'s one word set: "and its n Sections"',
+  // (TRUST, Dec 25: the box's tool for the search panel; one set of words in every look, Fable 2:44 am)
+  findInPage: 'Find or Do\'s tool for the search panel: "Find in This Page"',
   // L115 (Fable, Dec 24; one set of words in every theme since Nov 30): the Export window's This Page, its World Pack's two lines about her Boards, and the sheet's "… starts the next page."
   exportScopePage: 'the Export window, one set of words: "This Page"', exportPackNone: 'the Export window, one set of words: "Nothing on These Boards Yet"', exportPackSecrets: 'the Export window, one set of words: "Everything on these Boards goes in"', fillLine: 'the printed page: which paragraph starts the next one',
   // L116 (Fable, Dec 24): the same one set of words: This Board as a file, and the counts on the way out past a Board
@@ -184,6 +186,12 @@ const KEEP = {
   ...Object.fromEntries('importFileTypes importFileOnePage importFileMakeOne importFileMake'.split(' ').map((id) => [id, 'Import a Draft, a file: Page and Section, in the one set of words in every theme (oneWords.ts), and "web page" in the web sense'])),
   ...Object.fromEntries('importScriptTitlePage importScriptPageOne importScriptPages importScriptLocked importScriptBreakOne importScriptBreaks importScriptTitleStays'.split(' ').map((id) => [id, "Import a Draft, a screenplay file: the sheets of a script and its Title Page, in the one set of words in every theme"])),
   ...Object.fromEntries('importScrivPages importScrivPdfOne importScrivPdfs importScrivPageOne importScrivPageMany'.split(' ').map((id) => [id, 'Open a Scrivener Project: Page, in the one set of words in every theme (oneWords.ts), and "web page" in the web sense'])),
+  // THE NEW MENUS (POLISH, Dec 25; pieces D, F, G, J, L, O): they say Page, Board and Section in every theme, the one set of words (Nick, Nov 30; Fable, Dec 25, 2:44: "no, one set of words"; the build brief, rule 8)
+  ...Object.fromEntries('menuSectionFromHere menuConnectPage findPageSettings findNewBoard findNewPage findPages findPageNotes findPageFoot nwBoard settingsSendCopyNote settingsHeadPages fbOnPage fbOwn exportProjectHeadOne exportProjectHead exportProjectOf exportProjectSections exportProjectScript exportProjectSettings exportTickAllPages'.split(' ').map((id) => [id, 'the new menus: one set of words in every theme'])),
+  // THE NEW WINDOW (PRESETS-B, Dec 25; the menu review, piece F): it stands in Flux too, and its Board tile says Board in every theme, the one set of words (oneWords.ts, Nick, Nov 30)
+  nwBoard: 'the New window\'s Board tile: Board, in the one set of words in every theme',
+  // THE ONE LIST (FIX, piece E; Fable, Dec 25, 5:30 am: its words, and its menu's Box Settings by its own name): Page, Board and Shelf in every theme, the one set of words
+  ...Object.fromEntries('olFind olBoxSettings olOnShelf olPage olPages olPageOne olPageMany olBoard olBoards olBoardOne olBoardMany olShelf'.split(' ').map((id) => [id, 'the one list: one set of words in every theme'])),
 };
 const FORBID = /\b(boards?|pages?|links?|grafts?|grafted|shelf|schematics?|drawers?|journals?|settings|themes?|tutor|sections?|binder)\b/i;
 function deskIdsFromSource() {

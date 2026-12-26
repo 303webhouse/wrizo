@@ -87,8 +87,11 @@ async function open(app, id, { w = 1366, lift = LIFT, flux3 = true, theme = 'flu
   worn.push([theme, await app.evalJs("document.documentElement.getAttribute('data-theme')")]);
 }
 const drawer = async (app) => { if (!(await app.evalJs("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); } };
-const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-sliver-tab-${id}')?.click(); null`); await sleep(450); };
-const kindMenu = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs(press('[data-doc-kind]')); await sleep(350); } };
+// [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+const tab = async (app, id) => { await app.evalJs(`(() => { const b = document.getElementById('wz-sliver-tab-${id}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver[data-open="true"]'))) b.click(); })(); null`); await sleep(450); };
+// SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+//> const kindMenu = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs(press('[data-doc-kind]')); await sleep(350); } };
+const kindMenu = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs(press('[data-doc-menu-item="special"]')); await sleep(300); await app.evalJs(press('[data-doc-kind]')); await sleep(350); } };
 const RAW = "(() => { const bad = []; const root = document.querySelector('.wz-sliver-panel'); if (!root) return null; const els = [...root.querySelectorAll('button, input, select')]; for (const b of els) { const c = getComputedStyle(b); const m = /rgba?\\((\\d+), (\\d+), (\\d+)(?:, ([\\d.]+))?/.exec(c.backgroundColor); if (!m) continue; const [r, g, b2] = [+m[1], +m[2], +m[3]]; const a = m[4] === undefined ? 1 : +m[4]; if (a > 0.5 && r === g && g === b2 && r >= 200) bad.push((b.className || b.tagName) + ' ' + c.backgroundColor); } return { n: els.length, bad: bad.slice(0, 6) }; })()";
 
 await withHarness(async (app) => {
@@ -107,12 +110,16 @@ await withHarness(async (app) => {
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The marks are in the lit box.) As it stood, verbatim:
 //   const markup = await app.evalJs("(() => { const r = document.querySelector('.wz-sliver-panel'); if (!r) return null; return { type: !!r.querySelector('.wz-sliver-type'), marks: r.querySelectorAll('.wz-sliver-format--letters .mode-tbtn').length, folds:
-  const markup = await app.evalJs("(() => { const r = document.querySelector('.wz-sliver-panel'); if (!r) return null; return { type: !!r.querySelector('.wz-sliver-type'), marks: r.querySelectorAll('[data-v2-lit] > .mode-tbtn').length, folds: [...r.querySelectorAll('[data-text-fold]')].map((b) => b.getAttribute('data-text-fold')), templates: r.querySelectorAll('[data-template]').length, kind: r.querySelectorAll('.wz-sliver-page-kind').length, setup: r.querySelectorAll('.wz-page-setup-seg, .wz-page-setup-chip').length }; })()");
+  // PARKED (EXPORT, Dec 25: MARKUP is the Text menu (menu-review brief, piece B): one typeface line, B I U in the row of eight, Tags inside More Tools, no command icons). The line as it stood, verbatim:
+  // const markup = await app.evalJs("(() => { const r = document.querySelector('.wz-sliver-panel'); if (!r) return null; return { type: !!r.querySelector('.wz-sliver-type'), marks: r.querySelectorAll('[data-v2-lit] > .mode-tbtn').length, folds: [...r.querySelectorAll('[data-text-fold]')].map((b) => b.getAttribute('data-text-fold')), templates: r.querySelectorAll('[data-template]').length, kind: r.querySelectorAll('.wz-sliver-page-kind').length, setup: r.querySelectorAll('.wz-page-setup-seg, .wz-page-setup-chip').length }; })()");
+  const markup = await app.evalJs("(() => { const r = document.querySelector('.wz-sliver-panel'); if (!r) return null; return { type: !!r.querySelector('[data-text-menu] [data-font-line] .wz-type-face'), marks: r.querySelectorAll('[data-text-menu] [data-eight] > .reorg-tm-run:first-child > .mode-tbtn').length, tagsInMore: !!r.querySelector('[data-text-fold-body=\"more\"] [data-text-fold=\"tags\"]'), folds: [...r.querySelectorAll('[data-text-fold]')].map((b) => b.getAttribute('data-text-fold')), templates: r.querySelectorAll('[data-template]').length, kind: r.querySelectorAll('.wz-sliver-page-kind').length, setup: r.querySelectorAll('.wz-page-setup-seg, .wz-page-setup-chip').length }; })()");
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The Paragraph fold is gone.) As it stood, verbatim:
 //   ok('FF2 MARKUP holds Typeface, the marks and the folds; Presets, the kind row and Frame are not on it', !!markup && markup.type && markup.marks >= 6 && markup.folds.includes('paragraph') && markup.folds.includes('more') && markup.templates === 0 && markup.kind === 0 && markup.setup === 0, markup);
 // SUPERSEDED (POLISH, Dec 18; Fable's order of 12:10 pm: Page Setup and Section Setup are folds on the Text tab). As it stood, verbatim:
 // ok('FF2 [successor] MARKUP holds Typeface, B, I, U and the folds More and Tags; Presets, the kind row and Frame are not on it', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('tags') && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0 && markup.setup === 0, markup);
-  ok('FF2 [successor 2] MARKUP holds Typeface, B, I, U and the folds More, Page Setup, Section Setup and Tags; Presets and the kind row are not on it (Frame is the fold)', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('pagesetup') && markup.folds.includes('sectionsetup') && markup.folds.includes('tags') && markup.folds.indexOf('more') < markup.folds.indexOf('pagesetup') && markup.folds.indexOf('pagesetup') < markup.folds.indexOf('tags') && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0, markup);
+  // PARKED (EXPORT, Dec 25: MARKUP is the Text menu (menu-review brief, piece B): one typeface line, B I U in the row of eight, Tags inside More Tools, no command icons). The line as it stood, verbatim:
+  // ok('FF2 [successor 2] MARKUP holds Typeface, B, I, U and the folds More, Page Setup, Section Setup and Tags; Presets and the kind row are not on it (Frame is the fold)', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('pagesetup') && markup.folds.includes('sectionsetup') && markup.folds.includes('tags') && markup.folds.indexOf('more') < markup.folds.indexOf('pagesetup') && markup.folds.indexOf('pagesetup') < markup.folds.indexOf('tags') && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0, markup);
+  ok('FF2 [successor 3] MARKUP holds Typeface, B, I, U, then More Tools (Tags in it), Page Settings and Section Settings; Presets and the kind row are not on it', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('pagesetup') && markup.folds.includes('sectionsetup') && markup.folds.includes('tags') && markup.folds.indexOf('more') < markup.folds.indexOf('pagesetup') && markup.folds.indexOf('pagesetup') < markup.folds.indexOf('sectionsetup') && markup.tagsInMore && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0, markup);
 
   const barTab = await app.evalJs(CS('#wz-sliver-tab-text', ['width', 'height', 'background-color'], '::before'));
   const edgeTab = await app.evalJs(CS('#wz-sliver-tab-text', ['border-top-color', 'text-transform']));
@@ -175,11 +182,19 @@ await withHarness(async (app) => {
   // SUPERSEDED (Fable, Dec 22, 8:26 pm; picture 09: the kind box is gone; Presets is a button on the Sections heading that opens its list at once, Special Sections a button beside New Section, the Style Guide is in Page Settings). As it stood:
   // ok('FF3 [successor 2] SECTIONS\' head menu holds Style guide, Special sections and Presets, in node dress, and no Frame row: the page setup is the Text tab\'s fold',
   // !!menu && ['Style guide', 'Special sections', 'Presets'].every((x) => menu.items.includes(x)) && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup });
-  const doors = await app.evalJs("(() => ({ list: !!document.querySelector('[data-doc-menu] [data-doc-sub=presets]'), special: (document.querySelector('[data-doc-menu-item=special]')?.textContent || '').replace(/[▸▾]/g, '').trim() }))()");
-  ok('FF3 [successor 3] SECTIONS: the Presets list opens in node dress with no Frame row, and Special Sections stands beside New Track: the page setup is the Text tab\'s fold',
-    !!menu && doors.list && doors.special === 'Special Sections' && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup, doors });
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const doors = await app.evalJs("(() => ({ list: !!document.querySelector('[data-doc-menu] [data-doc-sub=presets]'), special: (document.querySelector('[data-doc-menu-item=special]')?.textContent || '').replace(/[▸▾]/g, '').trim() }))()");
+  const doors = await app.evalJs("(() => ({ list: !!document.querySelector('[data-doc-menu] [data-doc-sub=presets]'), special: document.querySelector('[data-doc-menu-item=special]')?.getAttribute('aria-label') || '' }))()");
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> ok('FF3 [successor 3] SECTIONS: the Presets list opens in node dress with no Frame row, and Special Sections stands beside New Track: the page setup is the Text tab\'s fold',
+  ok('FF3 [successor 4] SECTIONS: From a Preset opens in node dress with no Frame row, behind the one + beside New Track: no Presets or Special Sections button',
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> !!menu && doors.list && doors.special === 'Special Sections' && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup, doors });
+    !!menu && doors.list && doors.special === 'More to Add' && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.w === '0px' && setup === -1, { menu, setup, doors });
   const inMenu = await app.evalJs(PAGE);
-  await app.evalJs(press('[data-doc-kind]')); await sleep(300);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> await app.evalJs(press('[data-doc-kind]')); await sleep(300);
+  await app.evalJs(press('[data-doc-menu-item="special"]')); await sleep(300);
   await tab(app, 'text');
   const after = await app.evalJs(PAGE);
   const same = await app.evalJs("!!document.querySelector('.forward-only-editor')?.__ffMark");
@@ -187,7 +202,9 @@ await withHarness(async (app) => {
   const b2 = await app.evalJs(PAGE);
   await drawer(app); await tab(app, 'parts'); await kindMenu(app);
   const m2 = await app.evalJs(PAGE);
-  await app.evalJs(press('[data-doc-kind]')); await sleep(300); await tab(app, 'text');
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> await app.evalJs(press('[data-doc-kind]')); await sleep(300); await tab(app, 'text');
+  await app.evalJs(press('[data-doc-menu-item="special"]')); await sleep(300); await tab(app, 'text');
   const a2 = await app.evalJs(PAGE);
   // SUPERSEDED at 1600 and narrower (#138, Nick Nov 26: an open menu never covers the page - the page gives from that menu's side only, its top and far edge stay), the original verbatim of its test: before !== '-|-|-' && !before.includes('-|') && before === mid && before === inMenu && before === after && same === true && b2 === m2 && b2 === a2
   ok('FF7 [#138 successor] PAGE IS PRIMARY [1366, 1920]: at 1366 the paper gives only from its left side and holds through the menu (1920: the rects hold through) the menu, both tabs and the kind menu, and the editor is the same node',
@@ -321,7 +338,9 @@ await withHarness(async (app) => {
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. FF19 read the COMMANDS edges in the Front menu.) As it stood, verbatim:
 //   ok('FF19 the COMMANDS edges are #5F8F95 in the Front menu, and today\'s drawer keeps its own', !!frontEdge && frontEdge['border-top-color'] === 'rgb(95, 143, 149)' && !!todayEdge && todayEdge['border-top-color'] !== 'rgb(95, 143, 149)', { frontEdge, todayEdge });
-  ok('FF19 [successor] the Front menu draws the four icons and no COMMANDS button, and today\'s drawer keeps its own edge', !!frontCmds && frontCmds.icons === 4 && frontCmds.old === 0 && !!todayEdge && todayEdge['border-top-color'] !== 'rgb(95, 143, 149)', { frontCmds, todayEdge });
+  // PARKED (EXPORT, Dec 25: MARKUP is the Text menu (menu-review brief, piece B): one typeface line, B I U in the row of eight, Tags inside More Tools, no command icons). The line as it stood, verbatim:
+  // ok('FF19 [successor] the Front menu draws the four icons and no COMMANDS button, and today\'s drawer keeps its own edge', !!frontCmds && frontCmds.icons === 4 && frontCmds.old === 0 && !!todayEdge && todayEdge['border-top-color'] !== 'rgb(95, 143, 149)', { frontCmds, todayEdge });
+  ok('FF19 [successor 2] the Front menu draws no command icons and no COMMANDS button, and today\'s drawer keeps its own edge', !!frontCmds && frontCmds.icons === 0 && frontCmds.old === 0 && !!todayEdge && todayEdge['border-top-color'] !== 'rgb(95, 143, 149)', { frontCmds, todayEdge });
   await open(app, 'ff-1', { flux3: false });
   await drawer(app);
   const plain = await app.evalJs("({ flux3: document.documentElement.hasAttribute('data-flux3'), grip: !!document.querySelector('.wz-sliver-grip'), parts: !!document.querySelector('#wz-sliver-tab-parts'), list: !!document.querySelector('.reorg-parts') })");

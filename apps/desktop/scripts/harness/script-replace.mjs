@@ -21,6 +21,7 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/script-replace.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { OPEN_PANEL } from './find-panel-door.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -109,7 +110,9 @@ await withHarness(async (app) => {
     await sleep(900);
   };
   const openSearch = async (word, put) => {
-    await app.evalJs(click('[data-top-search]'));
+    // PARKED (TRUST, Dec 25; piece J: the top row's Search opens Find or Do, where "Find in This Page" stands the panel), the old line verbatim:
+    //>await app.evalJs(click('[data-top-search]'));
+    await app.evalJs(OPEN_PANEL);
     await app.waitFor("!!document.querySelector('[data-search-menu]')", { label: 'the search menu', timeout: 4000 });
     await sleep(350);
     await app.evalJs(setInput('[data-search-menu] [data-search-q]', word)); await sleep(450);
@@ -197,13 +200,15 @@ await withHarness(async (app) => {
   // [successor]
   const wantLine = 'DELIA turns. delia waits. Delia again.';
   ok('L1: words typed a moment ago survive the replace and are replaced too; nothing reverts after the page\'s own save', typedWasUnsaved && l1a?.script?.[3]?.text === wantLine && l1b?.script?.[3]?.text === wantLine && l1Page[3] === wantLine && !(l1b?.script || []).some((e) => /mara/i.test(e.text)), { typedWasUnsaved, a: l1a?.script?.[3]?.text, b: l1b?.script?.[3]?.text, page: l1Page[3] });
+  // (Fable, Dec 25: the right menu stays open while she is in the Page now, so after a Replace the focus stands in the Replace field, as SearchMenu's R4 says; she goes back to her line herself)
+  await clickLine(3);
   await typeKeys(' X');
   await sleep(2700);
   const l2before = await stored('s-1');
   await app.evalJs(click('[data-search-menu] [data-replace-undo]'));
   await sleep(600);
   const l2after = await stored('s-1'), l2said = await box();
-  ok('L2: typing after a replace, Undo refuses and writes nothing (the caret stayed where she typed)', l2before?.script?.[3]?.text === `${wantLine} X` && same(l2after?.script, l2before?.script) && l2after?.text === l2before?.text && l2said.said === 'Not undone: the words have changed since.', { line: l2after?.script?.[3]?.text, said: l2said.said });
+  ok('L2: typing after a replace, Undo refuses and writes nothing', l2before?.script?.[3]?.text === `${wantLine} X` && same(l2after?.script, l2before?.script) && l2after?.text === l2before?.text && l2said.said === 'Not undone: the words have changed since.', { line: l2after?.script?.[3]?.text, said: l2said.said });
 
   // ---- AFTER: reopen, one more edit
   await open('s-1');

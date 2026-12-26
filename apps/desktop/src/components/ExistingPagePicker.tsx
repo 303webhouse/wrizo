@@ -1,4 +1,6 @@
-import { getJournalEntries, getBoardsPinning, pinPageToBoard, getSystemKind } from '../store/persistence';
+import { useEffect, useRef } from 'react';
+import { getJournalEntries, getBoardsPinning, pinPageToBoard, getSystemKind, isPairedPlanBoard } from '../store/persistence';
+import { partsOfDoc } from '../reorg/partsSeam';
 import { useLexicon } from '../store/themeLexicon';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { useTheme } from '../store/theme';
@@ -22,7 +24,9 @@ function itemTitle(e: JournalEntry): string {
   return firstLine(e.text).slice(0, 60);   // plain text, through the one reader [ExistingPagePicker §1]
 }
 
-export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced }: { boardId: string; onClose: () => void; beforePick?: () => void; onPlaced?: (board: JournalEntry | null, pageId: string) => void }) {
+export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, onNew, byName }: { boardId: string; onClose: () => void; beforePick?: () => void; onPlaced?: (board: JournalEntry | null, pageId: string) => void;
+  /** a new Page, made and placed in one act: the first row (Fable, Dec 25: the old Front menu's New Page had no door on a Board any more) */ onNew?: () => void;
+  /** her Pages by their names, one row a Page as the one list has them (the menu build, piece H); else every page and Board by its first line, as before */ byName?: boolean }) {
   const { t: lex } = useLexicon();
   const { t } = useDeskLexicon();
   const theme = useTheme();
@@ -36,6 +40,26 @@ export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced }: {
     && !getBoardsPinning(e.id).some(b => b.id === boardId)
   ));
 
+  // one row a Page, by its name; a Page any part of which is on this Board already is not offered again
+  const seen = new Set<string>(), named: { id: string; name: string }[] = [];
+  if (byName) for (const e of getJournalEntries().filter((x) => !x.deletedAt && !x.purgedAt && !getSystemKind(x) && !isPairedPlanBoard(x.id) && x.pageType !== 'board').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))) {
+    const p = partsOfDoc(e);
+    if (seen.has(p.doc.id)) continue;
+    seen.add(p.doc.id);
+    if (p.parts.some((x) => x.id === boardId || getBoardsPinning(x.id).some((b) => b.id === boardId))) continue;
+    named.push({ id: p.parts[0]?.id ?? e.id, name: p.doc.name || t('reorgUntitled') });
+  }
+  const rows = byName ? named : candidates.map((e) => ({ id: e.id, name: itemTitle(e) }));
+
+  // Esc shuts it, and the first row takes the keyboard
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    (root.current?.querySelector<HTMLElement>('.board-dest-row, .btn-quiet') ?? root.current?.querySelector<HTMLElement>('.wz-place-new'))?.focus();
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } };
+    window.addEventListener('keydown', esc, true);
+    return () => window.removeEventListener('keydown', esc, true);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+
   const choose = (pageId: string) => {
     // PW1 S3 — BOARD-SIDE ("Add an existing page", from the board's own sheet).
     // past the open Front menu, where the Board has one over it. The open Board is told: it draws the new card at once, and its next save holds it (beforePick: an unborn board gets its row first)
@@ -48,18 +72,20 @@ export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced }: {
   // with the one set of words on, the heading is the act's own word from that set ("Place Pages", the buttons that open this sheet); otherwise as it was
   const head = oneWordsFor(theme) ? t('beginConnectPage') : `Add existing ${lex('page')}`;
   return (
-    <div className="board-sheet" role="dialog" aria-label={head}>
+    <div className={byName ? 'board-sheet wz-place-window' : 'board-sheet'} role="dialog" aria-label={head} ref={root} {...(byName ? { 'data-place-page': '', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } } : {})}>
       <div className="board-sheet-inner">
         <div className="board-sheet-title">{head}</div>
-        {candidates.length === 0 && <p style={{ color: 'var(--text-mid)', marginBottom: 12 }}>Nothing else to add yet.</p>}
+        {byName && <button type="button" className="wz-place-x" aria-label={t('partClose')} onClick={onClose}>×</button>}
+        {byName && onNew && <button type="button" className="dz-row wz-place-new" data-place-new="" onClick={() => { onClose(); onNew(); }}><span className="dz-rowtitle">+ {t('boardNewPageCard')}</span></button>}
+        {rows.length === 0 && !byName && <p style={{ color: 'var(--text-mid)', marginBottom: 12 }}>Nothing else to add yet.</p>}
         <div style={{ maxHeight: 320, overflow: 'auto' }}>
-          {candidates.map(e => (
+          {rows.map(e => (
             <button key={e.id} type="button" className="dz-row board-dest-row" onClick={() => choose(e.id)}>
-              <span className="dz-rowtitle">{itemTitle(e)}</span>
+              <span className="dz-rowtitle">{e.name}</span>
             </button>
           ))}
         </div>
-        <button type="button" className="btn-quiet" onClick={onClose} style={{ marginTop: 16 }}>Cancel</button>
+        {!byName && <button type="button" className="btn-quiet" onClick={onClose} style={{ marginTop: 16 }}>Cancel</button>}
       </div>
     </div>
   );

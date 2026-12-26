@@ -1,0 +1,25 @@
+/* THE ROOMS WITH NO PAGE IN THEM, ON NOMAD'S NEW LAND (nomad/newLand.ts). The old land was dark and even behind her words; this one has stars by night and the shade of a dune by day, and in her Notes a word read as low as 1.47 to 1
+   (nomad-notes-home.mjs N6 with the switch on, Dec 25). Her words stand on a pane there, the one a Card has on a Board; the stars keep clear of a room's head (duneRoom.ts, SIGNS). Every rule waits for data-nomad-land. */
+
+/* ---------- her Notes: a note is a small pane, her words the brighter under the pointer; the caret, its circle and the tick stand inside it ---------- */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-noteshome .wz-noteshome-note{ padding:12px 16px 12px 36px; background:var(--nomad-card); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-noteshome .wz-noteshome-note:is(:hover, :focus-visible, [aria-pressed='true']){ background:var(--nomad-card-lit); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-noteshome .wz-noteshome-note::before{ left:7px; top:11px; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-noteshome .wz-noteshome-note[aria-pressed='true']::after{ right:9px; top:14px; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-noteshome .wz-tagview-grid:not(.wz-noteshome-list){ gap:calc(24px + 16px * var(--wz-t, 0)) calc(20px + 20px * var(--wz-t, 0)); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-noteshome .wz-tagview-grid.wz-noteshome-list{ gap:calc(10px + 4px * var(--wz-t, 0)); }
+
+/* ---------- by day the shade of a dune can lie under any word: what stands on the land itself is in full ink there, not in the quiet one (2.6 to 1 on the shade) ---------- */
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .desk-frame-instrument, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .desk-frame-instrument span, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .board-zoom > button, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .wz-reorg-rail .wz-strip-item[data-world-door] .wz-strip-label, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .desk-rail .desk-rail-label{ color:var(--nomad-ink); }
+/* the act's orange as a WORD by day is the darker one (nomad-v1.css, --nomad-act-word) */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .dz-new, :root[data-nomad][data-nomad-land][data-theme='nomad'] .dz-more{ color:var(--nomad-act-word); }
+
+/* ---------- the old New Project page (pages/CreateProject.tsx): only an old link leads there now, but its cream title could not be seen on the sand and its boxes stayed black ---------- */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .create-picker{ --cp-panel:var(--nomad-card); --cp-line:color-mix(in srgb, var(--nomad-muted) 36%, transparent); --cp-light:var(--nomad-ink); --cp-accent:var(--nomad-act-word); --cp-tan:var(--nomad-muted); --cp-tan-mid:var(--nomad-muted); --cp-tan-faint:var(--nomad-muted); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .create-picker{ --cp-tan-mid:var(--nomad-ink); --cp-tan-faint:var(--nomad-ink); }
+
+/* ---------- the foot of a Page with a goal (components/PlainTracker.tsx, DictateButton.tsx): the count and its bar had the plain tracker's gray, 1.4 to 1 on the sand by day, and Dictate stood on top of them (a poet's walk, Dec 25) ---------- */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .plain-tracker{ --pt:var(--nomad-muted); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .plain-tracker, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .wz-dictate{ --pt:var(--nomad-ink); color:var(--nomad-ink); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .plain-tracker-tick{ background:var(--nomad-act); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-foottool{ bottom:34px; }

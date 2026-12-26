@@ -7,6 +7,9 @@
 //   M5  Find, at the Front menu's foot, is a fill with no line, as its neighbours are
 // Verdict: `WALK-MACHINA-DEC23 VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable, 1:43 am: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"): "This Page"'s buttons are lines of the
+// Page's row menu in the list. Each old line is kept verbatim (//>) with its successor.
+import { pageAct } from './one-list/doors.mjs';
 
 Object.assign(process.env, { WS_REORG: '1', WS_FLOURISH: '1' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-12-02T00:00:00.000Z';
@@ -58,7 +61,9 @@ if (PARKED) {
       o.room = await ev("document.documentElement.getAttribute('data-machina2-room')");
       o.strip = await ev(`(() => { const n = vw.all('.wz-mode-notice')[0]; if (!n) return null; const b = n.querySelector('button'); return { light: Math.round(vw.light(n) * 100) / 100, words: vw.ratio(n), button: !!b && vw.fill(b) && !vw.line(b), ratio: b ? vw.ratio(b) : 0 }; })()`);
       await tap('.wz-sliver-grip'); await sleep(900);
-      o.find = await ev(`(() => { const f = vw.all('.wz-sliver-panel button.wz-front-find')[0]; return f ? { fill: vw.fill(f), line: vw.line(f), ratio: vw.ratio(f) } : null; })()`);
+      // SUPERSEDED (MOBILE-B, Dec 25, for NOMAD's row: Fable, 1:58 am: "the Front menu's magnifier goes"). The line as it stood, verbatim:
+      //> o.find = await ev(`(() => { const f = vw.all('.wz-sliver-panel button.wz-front-find')[0]; return f ? { fill: vw.fill(f), line: vw.line(f), ratio: vw.ratio(f) } : null; })()`);
+      o.find = await ev(`(() => { const m = vw.all('.wz-sliver[data-open="true"] .wz-sliver-panel')[0]; return m ? { magnifier: m.querySelectorAll('button.wz-front-find').length } : null; })()`);
 
       await load('/page/wm-1', tone, '.forward-only-editor');
       await tap('[data-mode-key="publish"]'); await sleep(1600); await ev(LIB);
@@ -66,7 +71,8 @@ if (PARKED) {
 
       await load('/page/wm-1', tone, '.forward-only-editor');
       await tap('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(900);
-      o.asked = await tap('.wz-cascade-panel button', 'Trash|Delete'); await sleep(900); await ev(LIB);
+      //> o.asked = await tap('.wz-cascade-panel button', 'Trash|Delete'); await sleep(900); await ev(LIB);
+      o.asked = await pageAct(app, 'trash'); await sleep(900); await ev(LIB);
       o.del = await ev(`(() => { const g = vw.all('.wz-delete-go')[0]; return g ? { ratio: vw.ratio(g) } : null; })()`);
 
       // the signed-out front door, then its sign-in face: on the device that knew her, and as a first visitor (the links differ)
@@ -97,10 +103,14 @@ if (PARKED) {
     const all = (f) => S.every((s) => { try { return !!f(s); } catch { return false; } }), say = (f) => J(S.map((s) => [s.tag, f(s)]));
     ok('M0 the screens under test: Machina, and the room asked for, in all four passes', all((s) => s.theme === 'machina' && s.room === (s.tag.endsWith('night') ? 'dark' : 'light')), say((s) => [s.theme, s.room]));
     ok('M1 sign-in: links that share a line have 12 px between them, none is broken in two, all inside the box, on both ways in', all((s) => s.sign.every((f) => f.n >= 2 && f.gaps.every((g) => g >= 12) && f.broken.length === 0 && f.inside)), say((s) => s.sign));
-    ok("M2 Publish's row: every button a fill with no line, its words 4.5 or better", all((s) => s.pub.n >= 6 && s.pub.filled === s.pub.n && s.pub.low >= 4.5), say((s) => s.pub));
+    // PARKED (EXPORT, Dec 25; Fable's way out: where the window is, Publish's two Copies stand in it, so its row holds four buttons). The line as it stood, verbatim:
+    // ok("M2 Publish's row: every button a fill with no line, its words 4.5 or better", all((s) => s.pub.n >= 6 && s.pub.filled === s.pub.n && s.pub.low >= 4.5), say((s) => s.pub));
+    ok("M2 Publish's row: every button a fill with no line, its words 4.5 or better", all((s) => s.pub.n >= 4 && s.pub.filled === s.pub.n && s.pub.low >= 4.5), say((s) => s.pub));
     ok('M3 the delete question: "Trash" 4.5 to 1 or better on its own ground', all((s) => s.asked && s.del.ratio >= 4.5), say((s) => s.del));
     ok("M4 the Run Strip line wears the room's tone, words 4.5, \"Turn Off\" a fill with no line", all((s) => (s.tag.endsWith('night') ? s.strip.light < .2 : s.strip.light > .6) && s.strip.words >= 4.5 && s.strip.button && s.strip.ratio >= 4.5), say((s) => s.strip));
-    ok('M5 Find at the Front menu\'s foot: a fill with no line, 4.5', all((s) => s.find.fill && !s.find.line && s.find.ratio >= 4.5), say((s) => s.find));
+    // SUPERSEDED (MOBILE-B, Dec 25: the button is gone). The line as it stood, verbatim:
+    //>ok('M5 Find at the Front menu\'s foot: a fill with no line, 4.5', all((s) => s.find.fill && !s.find.line && s.find.ratio >= 4.5), say((s) => s.find));
+    ok('M5 [successor] the Front menu is open and holds no magnifier where the Edge stands (Search is in the top row and on Ctrl + F)', all((s) => !!s.find && s.find.magnifier === 0), say((s) => s.find));
   });
 
   for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);

@@ -73,7 +73,9 @@ const ROWS = `(() => {
       nameLeft: nr ? Math.round(nr.left) : null, more: !!li.querySelector('[data-part-more]') };
   });
 })()`;
-const TOOLS = "(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null; return { tools: !!l.querySelector('[data-parts-tools]'), neu: !!l.querySelector('[data-parts-new]'), split: !!l.querySelector('[data-parts-split]'), more: l.querySelectorAll('[data-part-more]').length }; })()";
+// SUPERSEDED (PRESETS-B, Dec 25: the + and its mark stand in the menu's head, outside [data-reorg-parts] (Fable, Dec 25, 3:47 am)). As it stood:
+//> const TOOLS = "(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null; return { tools: !!l.querySelector('[data-parts-tools]'), neu: !!l.querySelector('[data-parts-new]'), split: !!l.querySelector('[data-parts-split]'), more: l.querySelectorAll('[data-part-more]').length }; })()";
+const TOOLS = "(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null; return { tools: !!document.querySelector('.wz-sliver [data-parts-tools]'), neu: !!document.querySelector('.wz-sliver [data-parts-new]'), split: !!l.querySelector('[data-parts-split]'), more: l.querySelectorAll('[data-part-more]').length }; })()";
 const MENU = (id) => `(() => { const m = document.querySelector('[data-part-menu="${id}"]'); if (!m) return null; return { acts: [...m.querySelectorAll('[data-part-act]')].map((b) => [b.getAttribute('data-part-act'), b.disabled]), colours: [...m.querySelectorAll('[data-part-colour]')].map((b) => b.getAttribute('data-part-colour')) }; })()`;
 const SAID = "(() => { const s = document.querySelector('[data-parts-said]'); return s ? (s.textContent || '').trim() : null; })()";
 const PAGE = "(() => { const els = ['.mode-pagecol', '.mode-page', '.forward-only-editor'].map((s) => document.querySelector(s)); if (!els[1] && !els[0]) return null; return els.map((p) => { if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 10) / 10).join(','); }).join(' | '); })()";

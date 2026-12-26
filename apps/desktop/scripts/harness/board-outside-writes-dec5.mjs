@@ -9,6 +9,9 @@
 // Run (from apps/desktop): node scripts/harness/board-outside-writes-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; the brief: "The ⋯ on every row"): a row's icons (pin, File, Trash) are lines of its ⋯ and right-click in the list. Each old
+// line is kept verbatim (//>) with its successor.
+import { rowMenu, pick } from './one-list/doors.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
@@ -31,14 +34,19 @@ for (const part of ['U', 'S', 'C', 'D', 'E']) {
     const stored = () => ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ow-b'); return (e?.boxes || []).filter((b) => !b.deletedAt).map((b) => ({ id: b.id, kind: b.kind, text: (b.text || '').slice(0, 30) })); })()");
     const onBoard = (id) => ev(`!!document.querySelector('.board-canvas .board-box[data-box-id=${J(id || 'none')}]')`);
     const addCard = async () => {
-      const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
-      const added = open && await press(first('.wz-sliver-panel .wz-sliver-item-btn', '/^Add Card$/i'));
+      // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+      //> const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
+      //> const added = open && await press(first('.wz-sliver-panel .wz-sliver-item-btn', '/^Add Card$/i'));
+      const open = true;
+      const added = await press("document.querySelector('[data-board-edge=\"card\"]')");
       await press("document.querySelector('.board-popup-done')");
       await sleep(3200);   // past the Board's own 2 s save
       return !!added;
     };
     const arrive = async () => {
-      await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+      // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+      //> await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+      await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('[data-board-strip]') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
       await sleep(1500);
     };
     const board = { id: 'ow-b', text: 'Open board', pageType: 'board', boxes: [{ id: 'ow-have', kind: 'text', text: 'Alpha', x: 0.5, y: 0.02, w: 0.2, h: 0.08, z: 0 }], createdAt: '2026-04-01T00:00:00.000Z', updatedAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page', projectId: null };
@@ -57,7 +65,8 @@ for (const part of ['U', 'S', 'C', 'D', 'E']) {
       await arrive();
       const worn = await ev("document.documentElement.getAttribute('data-theme')");
       const rail = await press("document.querySelector('.desk-frame-strip [data-category=\"reorg-unfiled\"]')");
-      const file = rail && await press("document.querySelector('[data-unfiled-file=\"ow-p\"]')");
+      //> const file = rail && await press("document.querySelector('[data-unfiled-file=\"ow-p\"]')");
+      const file = rail && !!(await rowMenu(app, 'ow-p')) && await pick(app, '/^Add to a Project…$/');
       const drawer = file && await press(first('.board-sheet .dz-row', '/Case/'));
       const project = drawer && await press(first('.board-sheet .dz-row', '/Plots/'));
       const onto = project && await press(first('.board-sheet .dz-row', '/Open board/'));
