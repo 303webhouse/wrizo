@@ -63,7 +63,11 @@ export function figureUnderDrawing(editor: HTMLElement, strokes: readonly Stroke
   let last = lines.length - 1;
   while (last >= 0 && !lines[last].trim()) last -= 1;
   if (last < 0) return after;
+  // (the grey box where a new chart will stand is no word of hers: it is set aside while her words are measured)
+  const ghosts = Array.from(editor.querySelectorAll<HTMLElement>('[data-chart-ghost]'), (g) => [g, g.getAttribute('data-chart-ghost') ?? ''] as const);
+  ghosts.forEach(([g]) => g.removeAttribute('data-chart-ghost'));
   const frame = sheet.getBoundingClientRect(), column = editor.getBoundingClientRect(), words = shown(rows, last);
+  ghosts.forEach(([g, said]) => g.setAttribute('data-chart-ghost', said));
   const tall = (parseFloat(getComputedStyle(editor).lineHeight) || 0) * (editor.offsetHeight ? column.height / editor.offsetHeight : 1);
   if (!frame.width || tall <= 0) return after;
   const low = drawingBelow(strokes, frame.width, (column.left - frame.left) / frame.width, (column.right - frame.left) / frame.width, (words.bottom - frame.top) / frame.width);
