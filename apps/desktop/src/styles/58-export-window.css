@@ -109,6 +109,10 @@
 .wz-export-word[data-set-align='justify'] p{ text-align:justify; }
 .wz-export-word[data-set-paras='indent'] p{ margin-bottom:0; text-indent:3em; }
 .wz-export .wz-export-word[data-set-names='center'] :is(h1, h2, h3, h4){ text-align:center; }   /* the document's own title goes with them */
+/* her Title Page there: her lines where the file has them (never indented), the middle of them well down the sheet */
+.wz-export-word [data-title-page] p{ text-indent:0; }
+.wz-export-word [data-title-page=''] p[style*='text-align:center']{ margin-top:32%; }
+.wz-export-word [data-title-page=''] p[style*='text-align:center'] ~ p[style*='text-align:center']{ margin-top:0; }
 .wz-export-setup :is([data-switch='exportWithStoryboard'], [data-switch='exportSubmission']) .wz-page-setup-label{ display:inline-flex; align-items:center; gap:8px; }
 /* a Section's own settings stand in the column's place */
 .wz-export-backline{ padding:0; background:none; border:0; color:var(--text-mid); font:inherit; cursor:pointer; }
@@ -396,13 +400,8 @@
 :root[data-theme='nomad'] .wz-export-grip{ height:44px; }
 /* Nomad draws the page's labels a size up (57-style-held.css): "Sources" and the Sections' names with them (Fable, Dec 24; NOMAD's walk) */
 :root[data-theme='nomad'] .wz-export-how :is(.wz-export-row > span:first-child, .wz-export-parts label){ font-size:var(--drawn-words); }
-/* the file's page is the room's own paper at night, as the Wrizors drew it in Flux and Nomad */
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet > rect{ fill:var(--paper); }
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet text{ fill:var(--ink-on-paper); }
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet line{ stroke:var(--ink-on-paper); }
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-word, .wz-export-none, .wz-export-tree){ background:var(--paper); color:var(--ink-on-paper); }
-/* a dark page on a dark window needs its edge, as the Wrizors drew it */
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-sheet, .wz-export-word, .wz-export-none, .wz-export-tree){ outline:1px solid var(--ink-border); }
+/* her page's picture is the white paper it goes out on, by night too (Fable, Dec 26; NOMAD's walk): only the note on an empty sheet wears the room's paper */
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-none{ background:var(--paper); color:var(--ink-on-paper); outline:1px solid var(--ink-border); }
 
 /* with no keys line or steps (Arbor, Nomad) Close stands at the right all the same */
 .wz-export-head > .wz-export-sum + .wz-export-close{ margin-left:auto; }
