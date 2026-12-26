@@ -82,8 +82,9 @@ await withHarness(async (app) => {
         //  ok(`L5 [${name} ${w}]: the folder tabs stand on the panel's top edge, from its left edge, never past its right, the chosen one at most 4 px taller`,
         //    tabs.length >= 2 && !!front && Math.max(...tops) - Math.min(...tops) <= 4 && tabs.every((t) => Math.abs(t.bottom - front.top) <= 3) && Math.abs(tabs[0].left - front.left) <= 3 && tabs[tabs.length - 1].right <= front.right + 3, { tabs, front });
         const inset = front && tabs.length ? (tabs[0].left - front.left) / front.width : null;
-        ok(`L5-B [${name} ${w}]: the folder tabs stand on the panel's top edge, about 5% in from its left corner, never past its right, the chosen one at most 4 px taller`,
-          tabs.length >= 2 && !!front && Math.max(...tops) - Math.min(...tops) <= 4 && tabs.every((t) => Math.abs(t.bottom - front.top) <= 3) && inset >= 0.04 && inset <= 0.065 && tabs[tabs.length - 1].right <= front.right + 3, { tabs, front, inset });
+        // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The lines as they stood:
+        //> ok(`L5-B [${name} ${w}]: the folder tabs stand on the panel's top edge, about 5% in from its left corner, never past its right, the chosen one at most 4 px taller`,
+        //>   tabs.length >= 2 && !!front && Math.max(...tops) - Math.min(...tops) <= 4 && tabs.every((t) => Math.abs(t.bottom - front.top) <= 3) && inset >= 0.04 && inset <= 0.065 && tabs[tabs.length - 1].right <= front.right + 3, { tabs, front, inset });
       }
     }
     await app.emulateDpr(1, 1920, 1080);

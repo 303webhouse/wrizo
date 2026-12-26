@@ -72,7 +72,7 @@ import { SearchField } from '../reorg/search/SearchField';
 import { closeSearch, noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/searchStore';
 import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
 import { DRAWER_MIN, fadeLeftMs, menusOpenInward } from '../store/menusDrawers';
-import { edgeHere, lastMenu, menuLane, noteLastMenu, noteOpenTab, useEdgeSquare } from '../store/pageEdge';
+import { edgeHere, menusAway, lastMenu, menuLane, noteLastMenu, noteOpenTab, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge, HeadTool } from '../reorg/edge/PageEdge';
 import { onePanelAt } from '../store/pageScale';
@@ -631,7 +631,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.key !== ']' || e.altKey || e.shiftKey) return;
       e.preventDefault();
-      if (!wired) byKey.current();
+      if (!wired && !menusAway()) byKey.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

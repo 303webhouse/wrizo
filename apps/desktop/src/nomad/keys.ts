@@ -1,5 +1,6 @@
 import { openDrawerNow } from '../store/menusDrawers';
 import { searchIsOpen, subscribeSearch } from '../reorg/search/searchStore';
+import { menusAway } from '../store/pageEdge';
 import { paperOf, paperSeen, wordsOf } from './paper';
 import { foldAll } from './folds';
 
@@ -348,7 +349,7 @@ function onKey(e: KeyboardEvent): void {
   const side = menuForKey(e);
   if (!side) return;
   if (document.documentElement.getAttribute('data-theme') !== 'nomad') return;
-  if (openMenu(side)) e.preventDefault();
+  if (menusAway() || openMenu(side)) e.preventDefault();
 }
 
 function onContext(e: MouseEvent): void {

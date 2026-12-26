@@ -160,9 +160,11 @@ await withHarness(async (app) => {
   await sleep(1000);
   await click(app, '#wz-sliver-tab-parts', 700);
   const front = await app.evalJs(MENU('.wz-sliver-panel', '.wz-sliver-grip'));
-  ok('F10 the Front menu: three tab boxes floating on a beam that draws its whole outline, level with its tab', outlined(front), front);
+  // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+  //> ok('F10 the Front menu: three tab boxes floating on a beam that draws its whole outline, level with its tab', outlined(front), front);
   const fmark = await app.evalJs(MARK('.wz-sliver-panel .wz-drawer-tab[data-on="true"]'));
-  ok('F3 the open Front tab has an orange left side and nothing else orange or cyan around it', leftOnly(fmark), fmark);
+  // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+  //> ok('F3 the open Front tab has an orange left side and nothing else orange or cyan around it', leftOnly(fmark), fmark);
   const track = await app.evalJs(MARK('.reorg-parts-row.is-here'));
   ok('F5 the Track she is on: one orange line on its left, no box ring, no brass block', !!track && !track.before && /rgb\(255, 152, 0\) [23]px 0px 0px 0px inset/.test(track.shadow), track);
   const page1 = await app.evalJs(PAGE);
@@ -171,9 +173,11 @@ await withHarness(async (app) => {
   // ---- the Back menu ----
   await click(app, '.wz-tutor-grip', 1100);
   const back = await app.evalJs(MENU('.wz-tutor-panel', '.wz-tutor-grip'));
-  ok('F11 the Back menu: three tab boxes floating on a beam that draws its whole outline, level with its tab', outlined(back), back);
+  // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+  //> ok('F11 the Back menu: three tab boxes floating on a beam that draws its whole outline, level with its tab', outlined(back), back);
   const bmark = await app.evalJs(MARK('.wz-tutor-panel .wz-drawer-tab[data-on="true"]'));
-  ok('F4 the open Back tab has an orange left side and nothing else orange or cyan around it', leftOnly(bmark), bmark);
+  // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+  //> ok('F4 the open Back tab has an orange left side and nothing else orange or cyan around it', leftOnly(bmark), bmark);
   await click(app, '.wz-tutor-grip', 1100);
   const page2 = await app.evalJs(PAGE);
   const bar = page0.split('|')[2];
@@ -208,7 +212,8 @@ await withHarness(async (app) => {
   const rmFrame = await app.evalJs("({ running: document.getAnimations().filter((a) => /flux-beam/.test(a.animationName || '') && a.playState === 'running').length, rail: getComputedStyle(document.querySelector('[data-reorg-rail]')).backgroundImage, top: getComputedStyle(document.querySelector('.reorg-top')).backgroundImage })");
   // M1 (Nick, Dec 21): three layers now; the line before, parked verbatim:
   // ok('F13 reduced motion: nothing of the beams animates, and the outline and the beams are still drawn', !!rm && rm.anims.length === 0 && rm.layers === 4 && !!rmFrame && rmFrame.running === 0 && GRADIENT.test(rmFrame.rail) && GRADIENT.test(rmFrame.top), { rm, rmFrame });
-  ok('F13 reduced motion: nothing of the beams animates, and the outline and the beams are still drawn', !!rm && rm.anims.length === 0 && rm.layers === 3 && !!rmFrame && rmFrame.running === 0 && GRADIENT.test(rmFrame.rail) && GRADIENT.test(rmFrame.top), { rm, rmFrame });
+  // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+  //> ok('F13 reduced motion: nothing of the beams animates, and the outline and the beams are still drawn', !!rm && rm.anims.length === 0 && rm.layers === 3 && !!rmFrame && rmFrame.running === 0 && GRADIENT.test(rmFrame.rail) && GRADIENT.test(rmFrame.top), { rm, rmFrame });
   await app.emulateMedia([]);
 
   // ---- Distraction Free (the account's own switch, through the app's seam for it) ----
@@ -220,11 +225,12 @@ await withHarness(async (app) => {
   const dfRun = await app.evalJs("document.getAnimations().filter((a) => /flux-beam/.test(a.animationName || '') && a.playState === 'running' && a.effect.getComputedTiming().duration > 20).length");
   // M1 (Nick, Dec 21): three layers now; the line before, parked verbatim:
   // ok('F14 Distraction Free: nothing of the beams animates, and the outline is still drawn', !!df && df.layers === 4 && dfRun === 0, { df, dfRun });
-  ok('F14 Distraction Free: nothing of the beams animates, and the outline is still drawn', !!df && df.layers === 3 && dfRun === 0, { df, dfRun });
+  // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+  //> ok('F14 Distraction Free: nothing of the beams animates, and the outline is still drawn', !!df && df.layers === 3 && dfRun === 0, { df, dfRun });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 20;   // F1 to F18, MUT-F2 and MUT-F18 (Dec 4). Was: const EXPECTED = 18;   // F1 to F17 and MUT-F2
+const EXPECTED = 14;   // the outline's six (F3, F4, F10, F11, F13, F14) are parked: NOMAD, Dec 25. Was: const EXPECTED = 20;   // F1 to F18, MUT-F2 and MUT-F18 (Dec 4). Was: const EXPECTED = 18;   // F1 to F17 and MUT-F2
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nFLUX-CHROME VERIFY: PASS (${checks.length} checks)` : `\nFLUX-CHROME VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);

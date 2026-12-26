@@ -75,6 +75,7 @@ import { registerOpenScript, flushOpenScript, takeJump, goOpenScript, openScript
 import { mapCaretThrough } from '../store/textMerge';
 import { wordCount } from '../store/wordCount';
 import { getCaretOffset, getSelectionEndOffset, restNearTop, setCaretOffset } from './script/caret';
+import { useStrayLetters } from '../store/strayLetters';
 import { ActiveScriptElement, AutocompletePopover, type CaretHint, ScriptFurniture, StaticScriptElement, commitElement, openLineText, partStart, textOfPart } from './script/elements';
 import { createHistory, linesKey, noteChange, noteKeyCaret, stepBack, stepForward, type ScriptHistory } from './script/history';
 import { storedRowToken } from '../store/persistence/entries';
@@ -134,6 +135,9 @@ export function ScriptEditor({ id }: { id: string }) {
   useZoomEntry(zoomed, scrollCapRef, '.script-el-active');
   // Wire In's way out (an Esc tap, F9, the circled X: flux3/jackIn.ts leaveJackedIn) asks the page to go back to Draft on the same script, as a prose page does
   const leaveRef = useRef<() => void>(() => {});
+  // a letter typed with the keyboard on a button goes to her open line, her caret where she left it (store/strayLetters.ts)
+  const homeRef = useRef<() => void>(() => {});
+  useStrayLetters(() => homeRef.current());
   useEffect(() => {
     if (!zoomed) return undefined;
     const onLeave = () => leaveRef.current();
@@ -622,6 +626,7 @@ export function ScriptEditor({ id }: { id: string }) {
     }
     // A1 (accessibility audit): this surface takes Tab too (it cycles the element type), so it gets the page's exit - Esc moves
     // focus to the current mode tab, after the autocomplete above or any other open popup has closed first (store/escapeExit.ts).
+    if (zoomed && e.key === 'Escape') return;   // in Free Write Esc is the way back to Draft, and she writes on there (as in pages/PageEditor.tsx)
     if (escapeFromEditor(e.nativeEvent, e.currentTarget)) return;
     // Free Write never goes back: Backspace and Delete do not join or remove a line, and ArrowUp does not leave it for the one above
     if (zoomed && (e.key === 'Backspace' || e.key === 'Delete' || e.key === 'ArrowUp')) { e.preventDefault(); return; }
@@ -752,7 +757,7 @@ export function ScriptEditor({ id }: { id: string }) {
       placeIn.current = el && node && at !== null ? { id: el.id, text: openLineText(node), at } : null;
     } else if (el && node) {
       const was = placeIn.current, text = openLineText(node);
-      setCaretHint(was && was.id === el.id && was.text === text ? was.at : text.length);
+      setCaretHint(was && was.id === el.id && was.text === text ? was.at : 'end');   // (the end as it is when the line is drawn: a letter typed in between stands before it)
       setSeedNonce((n) => n + 1);   // a new edit session: the offset noted in Free Write is not spent on it
     }
     liveCaret.current = null;
@@ -760,6 +765,10 @@ export function ScriptEditor({ id }: { id: string }) {
     setMode(next);
   };
   leaveRef.current = () => switchMode('drafting');
+  homeRef.current = () => {
+    const node = activeElRef.current, noted = liveCaret.current?.key === `${elements[activeIndex]?.id}:${seedNonce}` ? liveCaret.current.offset : null;
+    if (node && !showPublish) { node.focus({ preventScroll: true }); setCaretOffset(node, noted ?? openLineText(node).length); }
+  };
 
   const activateAt = (index: number, clientX: number, clientY: number, part?: Element) => {
     if (index === activeIndex) return;

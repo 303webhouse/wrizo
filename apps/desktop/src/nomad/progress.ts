@@ -4,6 +4,7 @@ import { partsOfDoc } from '../reorg/partsSeam';
 import { countGoalWords, goalCount, type WritingGoal } from '../store/writingGoal';
 import { goalSeed, goalState, reached, type GoalState } from './progressMath';
 import { pickFigure, type Figure } from './figures';
+import { litCount } from './stars';
 import { isLifted, settle } from './calm';
 import { keepFinished, skyOf, type KeptGoal } from './keep';
 import { NEW_LAND } from './newLand';
@@ -39,6 +40,8 @@ function listen(): void {
 
 const pageIdOf = (hash: string): string | null => { const m = /^#\/page\/([^/?#]+)/.exec(hash); if (!m) return null; try { return decodeURIComponent(m[1]); } catch { return m[1]; } };
 
+// THE FIGURE SHE IS ON STAYS THE SAME from its first star to her goal, whatever she writes meanwhile (Fable, Dec 25): it is chosen from her words, and a word used once more would have moved every star already out. For this visit only, never saved
+const holding = new Map<string, Figure>();
 /** The Page as it is saved now, in the sky's terms; null when there is no such Page. */
 function readNow(pageId: string, goal: WritingGoal | null): Omit<Snapshot, 'moment'> | null {
   const entry = getJournalEntry(pageId);
@@ -55,7 +58,10 @@ function readNow(pageId: string, goal: WritingGoal | null): Omit<Snapshot, 'mome
   const partIds = doc.parts.map((p) => p.id);
   const partNames = doc.parts.map((p) => p.name);
   const docWords = doc.parts.reduce((sum, p) => sum + (p.id === pageId ? words : p.words), 0) || words;
-  return { pageId, words, state, goalKey: goal ? `${goal.n}${goal.unit}` : '0', figure: pickFigure({ sectionName, planRows, title, text, seed: pageId }), section: sectionName, partIds, partNames, kept: skyOf(partIds), docId: doc.doc.id || pageId, docWords };
+  const goalKey = goal ? `${goal.n}${goal.unit}` : '0', on = goalSeed(pageId, state.number, goalKey);
+  const figure = holding.get(on) ?? pickFigure({ sectionName, planRows, title, text, seed: pageId });
+  if (litCount({ frac: state.frac, words: state.wordsInFigure }) > 0) holding.set(on, figure);
+  return { pageId, words, state, goalKey, figure, section: sectionName, partIds, partNames, kept: skyOf(partIds), docId: doc.doc.id || pageId, docWords };
 }
 
 let current: Snapshot | null = null;
@@ -78,7 +84,8 @@ function take(goal: WritingGoal | null, force: boolean): void {
   const done = reached(current ? { pageId: current.pageId, number: current.state.number, goalKey: current.goalKey } : null, { pageId: now.pageId, number: now.state.number, goalKey: now.goalKey });
   let moment = current?.pageId === now.pageId ? current.moment : null;
   if (done !== null) {
-    moment = { goal: done, at: Date.now(), seed: goalSeed(now.pageId, done, now.goalKey), figure: now.figure.name };
+    const seed = goalSeed(now.pageId, done, now.goalKey);
+    moment = { goal: done, at: Date.now(), seed, figure: (holding.get(seed) ?? now.figure).name };
     keepFinished(now.pageId, { seed: moment.seed, section: now.section, figure: moment.figure });
     now.kept = skyOf(now.partIds);
   }

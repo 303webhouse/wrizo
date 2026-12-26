@@ -7,7 +7,7 @@ import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useTheme, type ThemeId } from '../store/theme';
 import { TypeControl, type TypeControlProps } from './TypeControl';
 import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
-import { boardStrip, edgeHere, lastMenu, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
+import { boardStrip, edgeHere, menusAway, lastMenu, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge } from '../reorg/edge/PageEdge';
 import { useWritingSettings, setWritingSettings } from '../store/writingSettings';
@@ -330,7 +330,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
       // Ctrl + [ in every look (Fable, Dec 25: piece A), as Ctrl + / ; in Nomad nomad/keys.ts answers it, from the point it opens at
       if (e.key !== '/' && !(e.key === '[' && !e.altKey && !e.shiftKey && edgeHere(sliverTheme))) return;
       e.preventDefault();
-      if (wired) return;   // #147: nothing in Wire In
+      if (wired || menusAway()) return;   // #147: nothing in Wire In
       // on a Board the front tools are its strip: the key puts her on its first square (Fable, Dec 25, 4:00 am), and shuts the Ink menu if it stands open
       const first = !open && content.kind === 'board' && edgeHere(sliverTheme) ? boardStrip()?.querySelector<HTMLElement>('button') : null;
       if (first) { first.focus(); return; }
