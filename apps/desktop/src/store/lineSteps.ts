@@ -1,7 +1,7 @@
 // UP AND DOWN BY THE LINES ON HER SCREEN, IN A CARD (Fable, Dec 26). The words of a list, a quote or a centered line stand in a box of their own (store/draftDecoration.ts, `.md-line`). Coming out of such a box the browser's
 // own Up and Down found no line beside it and threw her caret to the top, or the end, of all her words. The Page's rows have their own answer (store/rowsVertical.ts); this one is for an editor without rows: a Card, a note
 // in a Walk. Where the line she is on holds such a box the step is worked out here: the next line on the screen, at the column she set out from. On every other line the browser's keys stay. Read only.
-const BOXED = '.md-line, .md-mark-bare, .md-mark-pair, .md-mark-ahead';
+const BOXED = '.md-line, .md-mark-tall, .md-mark-ahead';
 const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 interface Letter { at: number; end: number; before: number; after: number; top: number; bottom: number }
 type Line = Letter[];
