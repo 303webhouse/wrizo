@@ -79,6 +79,7 @@ const CENSUS = {
   'flux3/FluxDoc.tsx': ['remove' /* remove a page link */],
   'reorg/panels/DocsPanel.tsx': ['trash' /* a Page, Pages and Recent */],
   'reorg/panels/RowMenu.tsx': ['trash' /* a Page or Board row's menu */],
+  'reorg/panels/shelfCard.ts': ['trash' /* a Card on the Shelf, one or several (Fable's patch 1) */],
   'reorg/panels/UnfiledPanel.tsx': ['trash' /* Unfiled */],
   'reorg/PartsList.tsx': ['trash' /* a Section */],
   'reorg/split/SplitBoard.tsx': ['trash' /* a card on the split Board */],
