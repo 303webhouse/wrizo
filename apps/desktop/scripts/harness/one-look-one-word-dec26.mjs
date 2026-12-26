@@ -38,7 +38,9 @@ try {
     const seen = {};
     for (const theme of ['flux', 'nomad']) {
       await go(theme); await rightPress(); const rows = await ev("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((e) => e.querySelector('.wz-ctx-word')?.textContent ?? e.textContent)"); await esc();
-      await ev("document.querySelector('[data-category=\"reorg-unfiled\"].wz-strip-item').click(); null"); await until("/Nobody had asked/.test(document.querySelector('.wz-cascade-panel')?.textContent || '')", 'the Shelf list', 8000); await sleep(500);
+      // SUCCESSOR (Fable, Dec 26, 11:25: spelled as vw1 reads a pick by category). As it stood, verbatim:
+      //> await ev("document.querySelector('[data-category=\"reorg-unfiled\"].wz-strip-item').click(); null"); await until("/Nobody had asked/.test(document.querySelector('.wz-cascade-panel')?.textContent || '')", 'the Shelf list', 8000); await sleep(500);
+      await ev("document.querySelector('.wz-strip-item[data-category=\"reorg-unfiled\"]').click(); null"); await until("/Nobody had asked/.test(document.querySelector('.wz-cascade-panel')?.textContent || '')", 'the Shelf list', 8000); await sleep(500);
       seen[theme] = { rows, shelf: await ev("(document.querySelector('.wz-cascade-panel')?.textContent || '').match(/Untitled|Unnamed/g)") }; await esc();
     }
     ok('W2 in Flux and in Nomad: Untitled on the Shelf, and Paste, Copy All on bare paper', Object.values(seen).every((s) => J(s.rows) === J(['Paste', 'Copy All']) && s.shelf && s.shelf.every((w) => w === 'Untitled')), seen);
