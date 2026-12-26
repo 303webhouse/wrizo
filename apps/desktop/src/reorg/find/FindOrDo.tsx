@@ -54,9 +54,7 @@ const tell = () => subs.forEach((l) => l());
 let held: { el: HTMLElement | null; ranges: Range[] } | null = null;
 // `word`: letters already typed somewhere else (the one list's "Look in Your Words"); the box opens with them in it.
 let asked = '';
-const fod = (x: string): void => { ((window as unknown as { __fod?: string[] }).__fod ??= []).push(`${Math.round(performance.now())} ${x}`); };   // THROWAWAY
 export function openFind(word = ''): void {
-  fod(`open shown=${shown} word=${word}`);
   if (shown) return;
   asked = word;
   const sel = window.getSelection();
@@ -64,7 +62,6 @@ export function openFind(word = ''): void {
   shown = true; tell();
 }
 export function closeFind(leaving = false): void {
-  fod(`close shown=${shown} leaving=${leaving}`);
   if (!shown) return;
   shown = false; tell();
   const was = held; held = null;
@@ -223,9 +220,7 @@ export function FindOrDo() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [quiet, pathname]);
-  useEffect(() => { fod(`effect open=${open} asked=${asked}`); if (open) { setQ(asked); setAt(0); asked = ''; } }, [open]);
-  fod(`render open=${open} quiet=${quiet} q=${q}`);
-  useEffect(() => { fod('mounted'); return () => fod('unmounted'); }, []);
+  useEffect(() => { if (open) { setQ(asked); setAt(0); asked = ''; } }, [open]);
 
   const word = q.trim().toLowerCase();
   const at_ = here ? getJournalEntry(here) ?? null : null;
