@@ -191,8 +191,11 @@ await withHarness(async (app) => {
   await drawer(app);
   const free = await app.evalJs(TABS);
   const note = await app.evalJs("(() => { const n = document.querySelector('.wz-sprint-note, [data-sprint-note]'); return n ? (n.textContent || '').trim() : [...document.querySelectorAll('.wz-tutor-panel *')].map((e) => (e.children.length === 0 ? (e.textContent || '').trim() : '')).find((x) => /free write/i.test(x)) || null; })()");
-  ok('AB6 Free Write: PLAN and GRAFTS are locked and the note reads "In Free Write the Tutor only offers prompts."; TUTOR is the one in use',
-    mode === true && Array.isArray(free) && free.find((x) => x.id === 'plan')?.locked === true && free.find((x) => x.id === 'links')?.locked === true && free.find((x) => x.id === 'tutor')?.on === true && note === 'In Free Write the Tutor only offers prompts.', { mode, free, note });
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: one set of words: the Tutor is the AI):
+  //> ok('AB6 Free Write: PLAN and GRAFTS are locked and the note reads "In Free Write the Tutor only offers prompts."; TUTOR is the one in use',
+  //> mode === true && Array.isArray(free) && free.find((x) => x.id === 'plan')?.locked === true && free.find((x) => x.id === 'links')?.locked === true && free.find((x) => x.id === 'tutor')?.on === true && note === 'In Free Write the Tutor only offers prompts.', { mode, free, note });
+  ok('AB6-B [successor] Free Write: PLAN and NOTES are locked and the note reads "In Free Write the AI only offers prompts."; FEEDBACK is the one in use',
+    mode === true && Array.isArray(free) && free.find((x) => x.id === 'plan')?.locked === true && free.find((x) => x.id === 'links')?.locked === true && free.find((x) => x.id === 'tutor')?.on === true && note === 'In Free Write the AI only offers prompts.', { mode, free, note });
 
   // AB9 (the Wrizors' pass 1, REAL 1 and NIT 2): in Free Write the three tabs are SEEN, PLAN and GRAFTS greyed (the frames showed no tabs at all), and the opened panel sits clear of her writing line (law 1: the line is the page)
   const seen = await app.evalJs(`(() => { const out = []; for (const b of document.querySelectorAll('[id^="wz-tutor-tab-"]')) { const r = b.getBoundingClientRect(); const c = getComputedStyle(b); let vis = true; for (let e = b; e; e = e.parentElement) { const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || Number(s.opacity) < 0.05) vis = false; } out.push({ id: b.id.replace('wz-tutor-tab-', ''), w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), top: Math.round(r.top), opacity: c.opacity, locked: b.getAttribute('data-locked') === 'true', visible: vis && r.width > 4 && r.height > 4 && r.right > 0 && r.left < innerWidth }); } return out; })()`);
