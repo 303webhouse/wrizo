@@ -20,7 +20,11 @@ export function planName(e: JournalEntry, suffix: string): string | null {
   if (e.pageType !== 'board' || e.text.trim()) return null;
   const pageId = getPairedPageId(e.id);
   const page = pageId ? getJournalEntry(pageId) : null;
-  return page ? `${pageCalled(page)} ${suffix}` : null;
+  return page ? planNameOf(page, suffix) : null;
+}
+/** The name a Page's Plan Board goes by (her lists' own name for the Page: pageCalled). */
+export function planNameOf(page: JournalEntry, suffix: string): string {
+  return `${pageCalled(page)} ${suffix}`;
 }
 
 export function PlanFlag() {

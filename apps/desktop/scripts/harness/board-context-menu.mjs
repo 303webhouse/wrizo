@@ -610,7 +610,10 @@ await withHarness(async (app) => {
     ok('K11 [its row]: Trash on the Board\'s row asks "Send to Trash?" first', !!db && db.title === 'Send to Trash?', JSON.stringify({ db, trashed }));
     await dlgClick(app, 'go'); await sleep(700);
     const row = await app.evalJs(`(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${JSON.stringify(f.id)}) || {})`);
-    ok('K11: after Delete the board is soft-deleted (deletedAt stamped, its cards untouched) and the writer has LEFT it', !!row.deletedAt && (row.boxes || []).length === 6 && !(await app.evalJs("!!document.querySelector('.board-canvas')")), JSON.stringify({ deletedAt: row.deletedAt, n: (row.boxes || []).length }));
+    // PARKED (TRUST, Dec 25; Fable, 6:12 pm: a Board thrown away from inside it leaves her in her room, with the line), the old line verbatim:
+    //>ok('K11: after Delete the board is soft-deleted (deletedAt stamped, its cards untouched) and the writer has LEFT it', !!row.deletedAt && (row.boxes || []).length === 6 && !(await app.evalJs("!!document.querySelector('.board-canvas')")), JSON.stringify({ deletedAt: row.deletedAt, n: (row.boxes || []).length }));
+    const left = await app.evalJs(`({ at: location.hash, line: !!document.querySelector('[data-page-trashed]') })`);
+    ok('K11 [successor]: after Delete the board is soft-deleted (its cards untouched), she is no longer on it, and a line says it is in the Trash', !!row.deletedAt && (row.boxes || []).length === 6 && !left.at.includes(f.id) && left.line, JSON.stringify({ deletedAt: row.deletedAt, n: (row.boxes || []).length, left }));
   }
 
   // ============================================================ K16 a board delete through the gate is SOFT - it is in the Trash, and Restore brings it back (Fable, Oct 15, ledger 64)

@@ -140,8 +140,12 @@ export function unpairPlanBoard(boardId: string): void {
   const live = getJournalEntry(stale.id);
   if (!live) return;
   const { planBoardId: _drop, ...rest } = live;
+  unpairedFrom.set(boardId, stale.id);
   saveJournalEntry(rest as JournalEntry);
 }
+
+/** Which Page a Plan Board was taken from, this visit (memory only, nothing saved): she who throws the Board away from inside it is left at that Page, and Put It Back pairs them again. */
+export const unpairedFrom = new Map<string, string>();
 
 // Test/inspection seam — the pairing view (the wrizoBoard/wrizoNotebook
 // convention). Lets bm1.mjs assert lazy birth / explicit pair / unpair / orphan

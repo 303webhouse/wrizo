@@ -1,13 +1,15 @@
 // SHE STAYS IN HER ROOM (TRUST; Fable, Dec 25, 4:36 pm, find 1). A Page thrown away while she is on it: she goes to the Page of the same Project she changed last, or to the Shelf where there is none, and a line
 // says it is in the Trash, with Put It Back. The line is kept in memory only; nothing of it is saved.
 import { useSyncExternalStore } from 'react';
-import { getJournalEntries, getJournalEntryIncludingDeleted, getProject, getSystemKind, isAutoSet } from './persistence';
+import type { JournalEntry } from '../types';
+import { namedKindOf } from './boardKind';
+import { getJournalEntries, getJournalEntryIncludingDeleted, getProject, getSystemKind, isAutoSet, unpairedFrom } from './persistence';
 import { NOTEBOOK, projectOfEntry } from '../reorg/railData';
 import { routeForEntry } from './routeForEntry';
 import { withoutFontMarks } from './markRuns';
 
 /** `name` is the Page's as her lists say it ('' for one with no words and no name of its own). */
-export interface PageTrashed { id: string; name: string; to: string }
+export interface PageTrashed { id: string; name: string; to: string; /** the Page a Board was a Plan of */ owner?: string }
 
 let note: PageTrashed | null = null;
 const listeners = new Set<() => void>();
@@ -16,19 +18,28 @@ export function usePageTrashed(): PageTrashed | null {
   return useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => note);
 }
 
-/** Where she goes from a Page that is in the Trash, and what the line will say; null for a Page that is not there at all (deleted for good, or never was). */
+// the Page a Board is a Plan of (the pairing: its first Plan, or a Board of the kind Plan joined to it whole). Read here because the Board is already in the Trash.
+const joined = (a: JournalEntry, id: string): boolean => (a.pageLinks ?? []).some((l) => !l.deletedAt && !l.aBoxId && !l.bBoxId && l.bEntryId === id);
+// (trashing a Page's first Plan unpairs it, so which Page it was is remembered for this visit: store/persistence/planPairing.ts)
+const ownerOf = (board: JournalEntry): JournalEntry | null => getJournalEntries().find((e) => e.pageType !== 'board'
+  && (e.id === unpairedFrom.get(board.id) || e.planBoardId === board.id || (namedKindOf(board) === 'plan' && (joined(board, e.id) || joined(e, board.id))))) ?? null;
+
+/** Where she goes from a Page or a Board that is in the Trash, and what the line will say; null for a Page that is not there at all (deleted for good, or never was). */
 export function afterTrash(id: string): PageTrashed | null {
   const gone = getJournalEntryIncludingDeleted(id);
-  // a Page only: a Board thrown away from inside it goes where it went before (Fable's word is for the Page)
-  if (!gone?.deletedAt || gone.pageType === 'board') return null;
+  // Boards too (Fable, Dec 25, 6:12 pm); never one of the app's own
+  if (!gone?.deletedAt || getSystemKind(gone)) return null;
+  const board = gone.pageType === 'board';
   const set = gone.projectId ? getProject(gone.projectId) : null;
   const own = !!set && !isAutoSet(set);
   const project = projectOfEntry(gone);
-  // never a Section of the Page that is going, and never a Board
-  const next = !project || project === NOTEBOOK ? null
-    : getJournalEntries().filter((e) => e.id !== id && e.pageType !== 'board' && !getSystemKind(e) && !(own && e.projectId === gone.projectId) && projectOfEntry(e) === project)
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null;
+  // a Board that is a Page's own leaves her at that Page
+  const owner = board ? ownerOf(gone) : null;
+  // else never a Section of the Page that is going, and never a Board
+  const next = owner ?? (!project || project === NOTEBOOK ? null
+    : getJournalEntries().filter((e) => e.id !== id && e.pageType !== 'board' && !getSystemKind(e) && !(own && !board && e.projectId === gone.projectId) && projectOfEntry(e) === project)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null);
   const first = withoutFontMarks(gone.text ?? '').trim().split('\n')[0].trim();
-  const name = (own ? set.title.trim() : '') || (first.length > 40 ? `${first.slice(0, 40).trim()}…` : first) || (gone.pageSettings?.name?.trim() ?? '');
-  return { id, name, to: next ? routeForEntry(next) : '/shelf' };
+  const name = (own && !board ? set.title.trim() : '') || (first.length > 40 ? `${first.slice(0, 40).trim()}…` : first) || (gone.pageSettings?.name?.trim() ?? '');
+  return { id, name, to: next ? routeForEntry(next) : '/shelf', ...(owner && unpairedFrom.get(id) === owner.id ? { owner: owner.id } : {}) };
 }
