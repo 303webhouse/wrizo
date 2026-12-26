@@ -245,7 +245,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const small = onePanelAt(window.innerWidth);
       const zoomed = !!stage.querySelector('.mode-pagecol[data-zoom="true"]');
       // under NARROW_W the Page rests to the right of the rail and the lane its icons stand in: at 683 the window's middle would set it under the rail
-      const edge = folded ? themeLane : menuLane(document.documentElement.getAttribute('data-theme')), box = narrow && !zoomed ? col?.getBoundingClientRect() : null;
+      const edge = folded ? themeLane : menuLane(document.documentElement.getAttribute('data-theme')), box = narrow && (!zoomed || folded) ? col?.getBoundingClientRect() : null;   // folded, Free Write's zoom is 1 and she rests beside the rail too
       const restShift = box ? Math.max(0, Math.min(railAt + edge - (box.left + box.width / 2 - (width * kRest) / 2), window.innerWidth - edge - (box.left + box.width / 2 + (width * kRest) / 2))) : 0;
       shift = restShift;
       // a menu that lies over the Page stands as if the Page had made room for it: these are the edges it is placed by (the Page itself does not move)
