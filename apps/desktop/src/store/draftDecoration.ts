@@ -70,8 +70,9 @@ function decorateInlineForCard(text: string, caret: number | null): string {
         i++;
       }
       // markers never show; the style still paints and the marks stay in the text, so storage, undo and innerText are unchanged [draftDecoration §3]
-      void caret;   // kept in the signature: a caret move and a format press call the same painter
       const markCls = 'md-mark md-mark-hidden';
+      // bold, or another style, pressed with nothing chosen: her caret stands between two marks of no height and was gone until her first letter. The first one keeps the height of her letters there, and no width (Fable, Dec 26)
+      const first = caret === r.close && r.close === r.open + ml ? `<span class="${markCls} md-mark-pair"><span>${escHtml(r.mark)}</span></span>` : `<span class="${markCls}">${escHtml(r.mark)}</span>`;
       out += seg(cur, r.open);   // TYPED-LITERAL: the text before a run, its escapes' backslashes hidden
       // FONT-SPAN: a font span paints its face (the roster's whole stack) on its words; its two marks are hidden like every other
       // mark. A face this build does not have loaded yet is fetched now (memoised; the stack's fallback shows meanwhile).
@@ -89,7 +90,7 @@ function decorateInlineForCard(text: string, caret: number | null): string {
         if (r.points != null) { attrs += ` data-size="${r.points}"`; style.push(`font-size:calc(${r.points} * var(--wz-pt, 1.33333px))`); }
         wrap = `<span class="md-font"${attrs} style="${style.join(';')}">`;
       } else wrap = `<span class="${cls[r.kind]}">`;
-      out += `${wrap}<span class="${markCls}">${escHtml(r.mark)}</span>${emit(r.open + ml, r.close, kids)}<span class="${markCls}">${escHtml(cm)}</span></span>`;
+      out += `${wrap}${first}${emit(r.open + ml, r.close, kids)}<span class="${markCls}">${escHtml(cm)}</span></span>`;
       cur = end;
     }
     return out + seg(cur, hi);
