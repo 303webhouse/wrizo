@@ -525,8 +525,9 @@ export type ProsePdf = { bytes: Uint8Array<ArrayBuffer>; pages: PdfPage[] } | { 
 // THE FILE'S OWN FACE: Times (Tinos, which has Times' widths) as the Word file's is, a paper guide's too (Fable, Dec 25, 8:03 pm; Dec 26, 4:08 am), handed in with the file's fonts. Courier, picked for the whole file, is counted as before
 let paperFace: readonly PdfFont[] | null = null;
 function layPages(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>, how = PLAIN): Page[] {
-  const times = doc.paper && !measured ? paperFace : null, size = doc.size ?? 12;
+  const times = doc.paper && !measured ? paperFace : null;
   const plain = !doc.paper && !measured && doc.face !== 'Courier Prime' && paperFace?.[0]?.name === 'Tinos' ? paperFace : null;   // (Times only when Times' own file is handed in: the manuscript Courier is read without a name)
+  const size = doc.size ?? (plain ? doc.normal : undefined) ?? 12;   // (her Page's own size is the plain face's: a blank line of hers stands in it too)
   const fonts = measured ? null : herSet?.fonts ?? times ?? plain ?? (size !== 12 ? paperFace : null);
   if (!fonts) return lay(doc, how);
   const was = body, before = sized;

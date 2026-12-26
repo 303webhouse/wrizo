@@ -332,7 +332,7 @@ function numbered(p: DocxPart, counters: { fn: number; en: number }, real: boole
 const noteBlock = (k: string, note: PubNote, face: Face): Block => ({ lines: [[seg(k, face, { sup: true }), seg(' ', face), ...inline(note.md, face, new Map())]] });
 
 /** The document with its notes kept apart, as Word keeps them: `footnotes[i]` and `endnotes[i]` are the words of note i + 1, and the citing stretch in `blocks` carries that number. */
-export interface DocWithNotes { /** the paper guide it is set by (MLA, APA, Chicago) */ paper?: PaperGuide; /** under a guide, the head of her endnotes' page */ notesHead?: Block; /** her endnotes are printed 1, 2 */ arabic?: true; /** the face and the size she picked for the whole document */ face?: string; size?: number; blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][]; /** the page setups of the document, in order: a new one wherever a Section differs from the one before; the title and the Plan are the first's, the notes and the attachments the last's */ pages: PageSetup[]; /** the first block after her Sections (what she attached starts there) */ tail: number; /** the last Section stands on pages of its own, so what follows it begins another */ ended?: true }
+export interface DocWithNotes { /** the paper guide it is set by (MLA, APA, Chicago) */ paper?: PaperGuide; /** under a guide, the head of her endnotes' page */ notesHead?: Block; /** her endnotes are printed 1, 2 */ arabic?: true; /** the face and the size she picked for the whole document */ face?: string; size?: number; /** none picked, and her words all stand in one size that is not Word's 12 (a new Page is born at 11): the Word file's own size, and the PDF's plain face's */ normal?: number; blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][]; /** the page setups of the document, in order: a new one wherever a Section differs from the one before; the title and the Plan are the first's, the notes and the attachments the last's */ pages: PageSetup[]; /** the first block after her Sections (what she attached starts there) */ tail: number; /** the last Section stands on pages of its own, so what follows it begins another */ ended?: true }
 
 /** The document for the Sections chosen (`ids` null: every one), in the Page's own order, its notes laid as paragraphs (the PDF). Nothing chosen: null. The arguments are Publish's own. */
 export function proseDoc(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Block[] | null {
@@ -466,6 +466,9 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const hers = { face: dressed?.picked?.face ? dressed.face : undefined, size: dressed?.picked?.size ? dressed.size : undefined };
   const big = chosen.reduce((m, p) => Math.max(m, p.headSize ?? 0), 0);
   const paper = paperGuide(chosen);
+  // HER PAGE'S SIZE IS THE FILE'S (Fable, Dec 26): with it, her blank lines, line breaks and paragraph marks stand as tall as her words, so both files break where her Page's count does
+  const sizes = chosen.filter((p) => p.md.trim() && !p.plain && !p.toc && !p.story).map((p) => p.size ?? 12);
+  const normal = !paper && !hers.size && sizes.length && sizes[0] !== 12 && sizes.every((n) => n === sizes[0]) ? sizes[0] : undefined;
   const first = chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim()));
   const own = !!paper && !!first && setsPageOne(first);
   const covered = title !== null && (coveredTitle(chosen) || own);   // no name is printed over a Title Page, the file's among them
@@ -637,5 +640,5 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const bare = paper === 'apa' ? {} : { light: true as const };
   const notesHead: Block | null = paper && real && endnotes.length ? { heading: base, lines: [[seg(paper === 'apa' ? 'Footnotes' : 'Notes', { font: first?.face, points: 12 }, bare)]], ...bare, align: 'center', lead: 'next', fresh: true, close: true, mark: 'Notes' } : null;
   if (notesHead && (hers.face || hers.size)) restyle([notesHead], [], hers.face, hers.size, true);   // her picks head the notes too
-  return { blocks: body, footnotes, endnotes, pages, tail, ...(ended ? { ended: true as const } : {}), ...(paper ? { paper } : {}), ...(notesHead ? { notesHead } : {}), ...(arabic && endnotes.length ? { arabic: true as const } : {}), ...(hers.face ? { face: hers.face } : {}), ...(hers.size ? { size: hers.size } : {}) };
+  return { blocks: body, footnotes, endnotes, pages, tail, ...(ended ? { ended: true as const } : {}), ...(paper ? { paper } : {}), ...(notesHead ? { notesHead } : {}), ...(arabic && endnotes.length ? { arabic: true as const } : {}), ...(hers.face ? { face: hers.face } : {}), ...(hers.size ? { size: hers.size } : {}), ...(normal ? { normal } : {}) };
 }
