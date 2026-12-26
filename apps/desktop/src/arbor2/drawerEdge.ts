@@ -27,8 +27,10 @@ export function mountDrawerEdge(root: HTMLElement, prefix: string): void {
   };
   const write = () => {
     const [rp, lp] = els;
-    if (rp) { root.style.setProperty(`${prefix}-r`, `${Math.round(rp.offsetWidth)}px`); rp.style.setProperty(`${prefix}-gr`, strip(rp)); }
-    if (lp) lp.style.setProperty(`${prefix}-gl`, strip(lp));
+    // (all read, then all written, as machina2/drawerEdge.ts; Fable, Dec 26)
+    const r = rp ? `${Math.round(rp.offsetWidth)}px` : '', gr = rp ? strip(rp) : '', gl = lp ? strip(lp) : '';
+    if (rp) { root.style.setProperty(`${prefix}-r`, r); rp.style.setProperty(`${prefix}-gr`, gr); }
+    if (lp) lp.style.setProperty(`${prefix}-gl`, gl);
     // r19: on the zoomed page the Tutor drawer ends on its own anchor's right edge, not the opener's - where the open opener rides (-zx)
     const ga = document.querySelector<HTMLElement>('.desk-frame-tutor-anchor');
     if (rp && ga) root.style.setProperty(`${prefix}-zx`, `${Math.round(rp.getBoundingClientRect().right - ga.getBoundingClientRect().left)}px`);

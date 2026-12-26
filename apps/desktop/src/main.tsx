@@ -17,6 +17,7 @@ import '@fontsource/rajdhani/600.css';
 import '@fontsource/rajdhani/700.css';
 import '@fontsource/chakra-petch/400.css';
 import '@fontsource/chakra-petch/500.css';
+import '@fontsource/chakra-petch/600.css';
 // THEME PICKER (theme-rules.md B.4 / the picker's own brief) - Flux's card wordmark, bundled
 // locally like every other theme font here, no CDN. One weight: a wordmark is static display
 // text, never a body face.
@@ -26,7 +27,7 @@ import { LastResort } from './components/Boundary';
 import './index.css';
 // FLUX WIRE IN - the Corridor's stylesheet and its root marker (data-wirein), for every writer; every rule in it is scoped to the Flux theme (src/flux3/wireIn.ts)
 import './flux3/wireIn';
-import { initTheme } from './store/theme';
+import { getTheme, initTheme } from './store/theme';
 import { endFluxSittingAtBoot } from './store/fluxSitting';
 import { initThemePrefs } from './store/themePrefs';
 import { initThemeCast } from './store/themeCast';
@@ -61,36 +62,48 @@ import { isNomad } from './nomad/flag';
 // STORAGE STEP 2: nothing of the app starts, and nothing is drawn, before the device's copy is in the cache (store/persistence/core.ts). The first boot after the move never shows an empty app.
 import { onStoreSlow, storageReady } from './store/persistence/core';
 import { storeAnswered, storeUnreadable } from './storeUnreadable';
+import { dressFirst, inTime } from './firstLook';
+import { liftGround } from './store/ground';
 
-const start = (): void => {
-  installFileSeams();
-  if (FLUX3) void import('./flux3/boot');
-  installDropGuard();
-
+// what her first screen wears, read from this device's small settings and sent for while the store is still being read (firstLook.ts)
+const dress = (): Promise<void> => {
   // TH1 — apply the theme + preference attributes to <html> before the first
   // render so there is never a themeless/wrong-voice flash.
   initTheme();
   endFluxSittingAtBoot();   // D10: a later open ends her one sitting in Flux, before the first paint (store/fluxSitting.ts)
   initThemePrefs();
   initThemeCast();
+  return dressFirst(getTheme());
+};
+
+const start = async (dressed: Promise<void>): Promise<void> => {
+  installFileSeams();
+  installDropGuard();
+  const look: Promise<unknown>[] = [dressed];
+  if (FLUX3) look.push(import('./flux3/boot'));
   // THE ARBOR REDESIGN (src/arbor2/flag.ts): on by default in Arbor (Nick, Nov 15). Its CSS and modules load when Arbor is the theme at boot, or the
   // first time a writer switches to Arbor in the session; under the test-only ?arbor2=0 nothing is fetched.
-  if (isArbor2()) void import('./arbor2/mount');
+  if (isArbor2()) look.push(import('./arbor2/mount'));
   else if (arbor2Enabled()) { const off = subscribeTheme((t) => { if (t === 'plateau') { off(); void import('./arbor2/mount'); } }); }
   // MACHINA'S LOOK (src/machina2/flag.ts): on by default in Machina (Fable, Nov 19), loaded the same way - Machina at boot, or the first switch to it;
   // under the test-only ?machina2=0 nothing is fetched.
-  if (isMachina2()) void import('./machina2/mount');
+  if (isMachina2()) look.push(import('./machina2/mount'));
   else if (machina2Enabled()) { const off = subscribeTheme((t) => { if (t === 'machina') { off(); void import('./machina2/mount'); } }); }
-  if (isNomad()) void import('./nomad/mount');
+  if (isNomad()) look.push(import('./nomad/mount'));
   else if (NOMAD_GATE) { const off = subscribeTheme((t) => { if (t === 'nomad') { off(); void import('./nomad/mount'); } }); }
 
+  await inTime(Promise.all(look));
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <LastResort><App /></LastResort>
     </React.StrictMode>,
   );
+  liftGround();
 };
 
 // HAND OVER (MOBILE-B; Fable, Dec 24, 4:14 pm: "a few lines, read before anything is drawn"): while this phone is in a reader's hands, the front door goes back to the reader's page (mobile/handOver.ts). Nothing of hers is opened first.
 if (showingKept()) window.location.replace('/m/');
-else (window as unknown as { wrizoReady?: Promise<void> }).wrizoReady = (onStoreSlow(storeUnreadable), storageReady.then(() => { storeAnswered(); start(); }, storeUnreadable));
+else {
+  const dressed = dress();
+  (window as unknown as { wrizoReady?: Promise<void> }).wrizoReady = (onStoreSlow(storeUnreadable), storageReady.then(() => { storeAnswered(); return start(dressed); }, storeUnreadable));
+}
