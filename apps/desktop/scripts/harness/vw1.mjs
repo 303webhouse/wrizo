@@ -120,6 +120,9 @@ const LAWFUL = [
   // MOBILE-B, Dec 25 (Fable, 8:41 am: "The eye is no category; name it on the exemptions")
   { why: "the whole RAIL read in order, brackets in its selector and all (rail-grows-dec25): every item but the Trash's held square, to say which stand. The rail's eye and that square wear .wz-strip-item and are no category",
     re: /\[\s*\.\.\.document\.querySelectorAll\('\[data-reorg-rail\] \.wz-strip-item:not\(\[data-rail-hold\]\)'\)\s*\]\s*\.\s*(map|every|some|filter)\b/ },
+  // Fable, Dec 26, 11:25
+  { why: "flux-short-rail-dec16.mjs's CSS mutant - the text of a STYLE RULE it appends to show every readout; it selects no item by its position",
+    re: /s\.textContent = '\[data-reorg-rail\] \.wz-strip-item > \.wz-strip-readout\{/ },
 ];
 
 // A COLLECTION ASSIGNED TO A VARIABLE is the one exemption that cannot be
