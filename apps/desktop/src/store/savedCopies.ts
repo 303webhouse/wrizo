@@ -32,12 +32,20 @@ export function savedCopiesOf(pageId: string): SavedCopy[] {
     .sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
 }
 
+// What a saved copy holds of a Section: what Copy To keeps of it (reorg/pageActs.ts keptOf), but not Track Changes' kept words (Fable, Dec 26: "off and it's
+// gone"; in a copy they would outlive the switch, where she has no switch to press). Copy To goes on carrying them: that is a live Page with its own switch.
+function sectionAsSaved(e: JournalEntry): JournalEntry {
+  const kept = keptOf(e);
+  if (kept.pageSettings && 'track' in kept.pageSettings) delete (kept.pageSettings as { track?: unknown }).track;
+  return kept;
+}
+
 /** SAVE A COPY: the editors hand over what she has typed first. Returns the copy's id (null when there is no Page to copy). */
 export function saveCopy(pageId: string, name = ''): string | null {
   flushAll();
   const doc = docOfPage(pageId);
   if (!doc) return null;
-  const sections = doc.parts.map(keptOf);
+  const sections = doc.parts.map(sectionAsSaved);
   const head: CopyHead = { copy: 1, set: doc.set?.id ?? null, page: pageId, name: name.trim().slice(0, 120), at: new Date().toISOString(), words: sections.reduce((n, s) => n + wordCount(s.text ?? ''), 0) };
   const id = COPY_PREFIX + generateId();
   putCopyRow(id, `${JSON.stringify(head)}\n${JSON.stringify(sections)}`);

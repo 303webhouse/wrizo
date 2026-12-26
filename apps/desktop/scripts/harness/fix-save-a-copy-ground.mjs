@@ -108,6 +108,15 @@ try { await withHarness(async (app) => {
   const end = await stored();
   ok('G6: every Section deleted for good empties the copies, and no word of them is left in the device\'s database', end.drafts.filter((d) => [first, second].includes(d.id)).every((d) => d.text === '') && !end.everything.includes('quixotry'), J(end.drafts.map((d) => [d.id, d.text.length])));
 
+  // G9 (Fable, Dec 26): Track Changes' kept words do not ride in a copy. On, saved, off: none of those older words is anywhere
+  const T = 'sc-track';
+  await ev(`window.wrizoCreateJournalPage(${J({ id: T, text: 'The words as they stand now.', origin: 'loose' })}); window.wrizoPatchEntry(${J(T)}, ${J({ pageSettings: { name: 'Tracked', track: { at: '2026-12-01', words: 'older wording obsidian' } } })}); true`);
+  const onCopy = await copies('save', T, 'while tracking');
+  await ev(`window.wrizoPatchEntry(${J(T)}, ${J({ pageSettings: { name: 'Tracked' } })}); true`);
+  const tracked = await stored();
+  ok('G9: Track Changes\' kept words do not ride in a saved copy: on, saved, off, and none of the older words is anywhere', !!onCopy && !tracked.everything.includes('obsidian') && (await copies('sections', onCopy))[0]?.text === 'The words as they stand now.' && (await copies('sections', onCopy))[0]?.pageSettings?.name === 'Tracked', J((await copies('sections', onCopy))[0]?.pageSettings));
+  await copies('delete', onCopy);
+
   // G7: a loose Page that grows
   const L = 'sc-loose', M = 'sc-mate';
   await ev(`window.wrizoCreateJournalPage(${J({ id: L, text: 'Alone for now. zyzzyva', createdAt: WHEN(4), origin: 'loose' })}); true`);

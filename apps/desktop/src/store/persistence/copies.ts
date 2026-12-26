@@ -52,7 +52,9 @@ export function rehomeCopies(entry: JournalEntry): void {
 }
 
 /** DELETED FOR GOOD: when no Section of the document is left alive or in the Trash, its copies are emptied. Run after a delete for good, and after a sync
- *  (another device may have made a copy while it was offline). Only a Page KNOWN to be deleted for good empties anything: a row not yet here never does. */
+ *  (another device may have made a copy while it was offline). Only a Page KNOWN to be deleted for good empties anything: a row not yet here never does.
+ *  One narrow gap, accepted (Fable, Dec 26): a copy made with no network of a loose Page, which another device meanwhile grew by a Section and then deleted
+ *  the first for good, is emptied. */
 export function sweepCopies(): void {
   const rows = copyRows();
   if (!rows.length) return;
