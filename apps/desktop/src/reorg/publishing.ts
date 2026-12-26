@@ -483,10 +483,10 @@ async function herFaces(doc: PubDoc, ids: readonly string[] | null, plan: PubPla
 }
 
 /** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
-export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<'ok' | 'failed' | { missing: string[] }> {
+export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, cover: Cover | null = null): Promise<'ok' | 'failed' | { missing: string[] }> {
   try {
     await withArt(doc, ids, attach);
-    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach, await herFaces(doc, ids, plan, attach));
+    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach, await herFaces(doc, ids, plan, attach), cover);
     if (!out) return 'failed';
     if ('missing' in out) return out;
     return triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
@@ -533,15 +533,15 @@ export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, p
 }
 
 /** The PDF's own laid pages, for the Export window's preview: what the file would hold, page by page. */
-export async function publicationPages(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<PdfPage[] | null> {
-  const out = await publicationPrint(doc, ids, plan, attach);
+export async function publicationPages(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, cover: Cover | null = null): Promise<PdfPage[] | null> {
+  const out = await publicationPrint(doc, ids, plan, attach, cover);
   return out && 'pages' in out ? out.pages : null;
 }
 /** The PDF as the download makes it, for the window's picture and for Print: its pages, or the letters the face lacks. */
-export async function publicationPrint(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<ProsePdf | null> {
+export async function publicationPrint(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, cover: Cover | null = null): Promise<ProsePdf | null> {
   try {
     await withArt(doc, ids, attach);
-    return prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach, await herFaces(doc, ids, plan, attach));
+    return prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach, await herFaces(doc, ids, plan, attach), cover);
   } catch {
     return null;
   }

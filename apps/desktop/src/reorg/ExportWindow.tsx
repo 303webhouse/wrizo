@@ -132,15 +132,15 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     const kept = shows && doc ? keptDoc(entryId, doc) : null;
     return kept && doc ? changesPreview(doc, kept, off, planNow(), SHEETFUL) : '';
   }, [shows, doc, offKey, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
-  // the PDF's own pages, laid again when what goes out or how changes (never on a key on her page: the window covers it)
+  // the PDF's own pages, her cover first where she chose one, laid again when what goes out or how changes (never on a key on her page: the window covers it)
   useEffect(() => {
     let live = true;
     if (way !== 'pdf' || !doc || none) { setPages(null); return undefined; }
     const off2 = pickOff(entryId);
-    void publicationPages(doc, doc.parts.length > 1 ? doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id) : null, planNow(), attachNow())
+    void publicationPages(doc, doc.parts.length > 1 ? doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id) : null, planNow(), attachNow(), cover)
       .then((p) => { if (live) { setPages(Array.isArray(p) ? p : null); setAt(0); } });
     return () => { live = false; };
-  }, [way, doc, offKey, plan, attachKey, none]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [way, doc, offKey, plan, attachKey, none, cover]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Word's pages once she has set the file otherwise than her Pages: the count at the page's foot no longer says them, so they are laid (reorg/countDoc.ts)
   useEffect(() => {
@@ -197,7 +197,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const typed = name.trim();
   const picked = WAYS.find((w) => w.id === way)!;
   // the head's page count: the PDF's own pages; for Word the count at the page's foot, said only while everything goes out and nothing is added
-  const count = submitting || way === 'pdf' ? shown?.length ?? 0 : way === 'docx' && !shows && isFormatted(format) ? (!plan && !attached.size ? laid : 0) : way === 'docx' && !shows && breaks.version > 0 && breaks.id === entryId && chosen.length === doc.parts.length && !plan && !attached.size ? breaks.total : 0;
+  const front = shown?.[0]?.cover ? 1 : 0;   // her cover is no page of the writing: neither the head nor the arrows count it
+  const count = submitting || way === 'pdf' ? Math.max(0, (shown?.length ?? 0) - front) : way === 'docx' && !shows && isFormatted(format) ? (!plan && !attached.size ? laid : 0) : way === 'docx' && !shows && breaks.version > 0 && breaks.id === entryId && chosen.length === doc.parts.length && !plan && !attached.size ? breaks.total : 0;
 
   const choose = (w: Way) => {
     unrest();
@@ -220,7 +221,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
       const was = showing && changes.any ? keptDoc(entryId, hersIn ?? out) : null;
       done = await downloadWord(hersIn ?? out, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was, (parts) => formattedRun(parts, format, read?.book ?? 0));
     }
-    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named, cover); done = typeof r === 'string' ? r === 'ok' : r; }
     else if (w === 'epub') done = await downloadEpub(out, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'), { cover, author: authorSaid ?? authorOf(chosen, mine.name) });   // the book's title is the file's Name
     else done = await downloadPublication(out, w, ids, planNow(), attachNow(), named);
     if (typeof done === 'object') { setSaid(t('publishPdfMissing').replace('{letters}', () => (done as { missing: string[] }).missing.slice(0, 12).join(' '))); return; }
@@ -230,7 +231,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   // Print: the PDF way's own pages (the manuscript's, where it is on), built as the download builds them
   const printed = async (): Promise<PdfPage[] | null> => {
     setSaid(null);
-    const r = submit && manu?.offered ? await submissionPrint(read!, ids, manu, { ...mine, typed }) : await publicationPrint(doc, ids, planNow(), attachNow());
+    const r = submit && manu?.offered ? await submissionPrint(read!, ids, manu, { ...mine, typed }) : await publicationPrint(doc, ids, planNow(), attachNow(), cover);
     if (r && 'pages' in r) return r.pages;
     const missing = r && 'missing' in r ? r.missing : null;
     setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));
@@ -371,7 +372,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
             {shown && !none && !hollow && (
               <div className="wz-export-pager" data-export-pager="">
                 <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt((n) => Math.max(0, n - 1))}>‹</button>
-                <span>{fill(t('exportPageOf'), { n: at + 1, m: shown.length })}</span>
+                <span>{shown[at]?.cover ? t('exportCover') : fill(t('exportPageOf'), { n: at + 1 - front, m: shown.length - front })}</span>
                 <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(shown.length - 1, n + 1))}>›</button>
               </div>
             )}

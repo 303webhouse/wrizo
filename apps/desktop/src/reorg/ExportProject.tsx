@@ -69,9 +69,9 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
     let live = true;
     if (way !== 'pdf' || !doc || none) { setPages(null); return undefined; }
     // (a word typed in the Header, or a slider drawn along, lays the pages once she pauses)
-    const later = window.setTimeout(() => { void publicationPages(doc, ids).then((p) => { if (live) { shownOnce.current = true; setPages(Array.isArray(p) ? p : null); setAt((n) => Math.min(n, Math.max(0, (p?.length ?? 1) - 1))); } }); }, shownOnce.current ? 200 : 0);
+    const later = window.setTimeout(() => { void publicationPages(doc, ids, null, null, bookPicks.cover).then((p) => { if (live) { shownOnce.current = true; setPages(Array.isArray(p) ? p : null); setAt((n) => Math.min(n, Math.max(0, (p?.length ?? 1) - 1))); } }); }, shownOnce.current ? 200 : 0);
     return () => { live = false; window.clearTimeout(later); };
-  }, [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [way, doc, offKey, bookPicks.cover]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let live = true;
     if (way !== 'epub' || !doc || none) { setBook(''); return undefined; }
@@ -106,7 +106,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
     const named = fileNameBase(typed, own, own), out = setFor(w)!;
     let done: boolean | { missing: string[] };
     if (w === 'docx') done = await downloadWord(out, ids, null, null, named, null, (parts) => formattedRun(parts, format, read?.doc.book ?? 0));
-    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named, bookPicks.cover); done = typeof r === 'string' ? r === 'ok' : r; }
     else if (w === 'epub') done = await downloadEpub(out, ids, null, null, named, typed || own, { cover: bookPicks.cover, author });
     else done = await downloadPublication(out, w, ids, null, null, named);
     if (typeof done === 'object') { const m = done.missing; setSaid(t('publishPdfMissing').replace('{letters}', () => m.slice(0, 12).join(' '))); return; }
@@ -114,7 +114,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
   };
   const printed = async (): Promise<PdfPage[] | null> => {
     setSaid(null);
-    const r = await publicationPrint(doc, ids);
+    const r = await publicationPrint(doc, ids, null, null, bookPicks.cover);
     if (r && 'pages' in r) return r.pages;
     const missing = r && 'missing' in r ? r.missing : null;
     setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));
@@ -170,7 +170,8 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
             <>
               <ExportFold id="whole" title={t('formatTitle')} shut={wholeShut} onToggle={() => setWholeShut((v) => !v)} />
               {!wholeShut && <ExportFormat doc={read.doc} ids={ids} value={format} onChange={(next) => { setFormat(next); setSaid(null); }} way={way} project
-                {...(way === 'epub' ? { cover: { value: bookPicks.cover, pick: (c) => { bookPicks.pickCover(c); setAt(0); setSaid(null); } }, author: { value: author, set: (v) => { bookPicks.say(v); setSaid(null); } } } : {})} />}
+                {...(way === 'epub' || way === 'pdf' ? { cover: { value: bookPicks.cover, pick: (c) => { bookPicks.pickCover(c); setAt(0); setSaid(null); } } } : {})}
+                {...(way === 'epub' ? { author: { value: author, set: (v) => { bookPicks.say(v); setSaid(null); } } } : {})} />}
             </>
           ) : <p className="wz-export-note" data-export-note="project">{t('exportProjectSettings')}</p>}
         </section>
@@ -196,7 +197,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
           {way === 'pdf' && pages && !none && (
             <div className="wz-export-pager" data-export-pager="">
               <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt((n) => Math.max(0, n - 1))}>‹</button>
-              <span>{fill(t('exportPageOf'), { n: at + 1, m: pages.length })}</span>
+              <span>{pages[at]?.cover ? t('exportCover') : fill(t('exportPageOf'), { n: at + 1 - (pages[0]?.cover ? 1 : 0), m: pages.length - (pages[0]?.cover ? 1 : 0) })}</span>
               <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(pages.length - 1, n + 1))}>›</button>
             </div>
           )}

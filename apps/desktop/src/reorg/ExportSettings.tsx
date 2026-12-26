@@ -185,7 +185,8 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
         <>
           {fold('whole', t('formatTitle'))}
           {!closed.has('whole') && <ExportFormat doc={read} ids={many ? doc.parts.filter((p) => !off.has(p.id)).map((p) => p.id) : null} value={format} onChange={onFormat} way={way}
-            {...(way === 'epub' ? { cover: { value: book.cover, pick: book.pickCover }, author: { value: book.said ?? authorOf(doc.parts.filter((p) => !off.has(p.id)), book.submitted), set: book.say } } : {})} />}
+            {...(way === 'epub' || way === 'pdf' ? { cover: { value: book.cover, pick: book.pickCover } } : {})}
+            {...(way === 'epub' ? { author: { value: book.said ?? authorOf(doc.parts.filter((p) => !off.has(p.id)), book.submitted), set: book.say } } : {})} />}
         </>
       )}
       {paged && !ms && (

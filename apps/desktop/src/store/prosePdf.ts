@@ -424,7 +424,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
 }
 
 /** One laid page as the file holds it: its runs (each with its own left, baseline and size, in points from the foot of a 612 x 792 sheet) and its rules. */
-export type PdfPage = { runs: PdfRun[]; rules: PdfRule[]; images?: PdfImage[]; /** its paper, where it is not US Letter (612 x 792) */ box?: { w: number; h: number }; /** the face the window draws it in, where it is not the PDF's own Courier Prime */ family?: string; /** the rules declaring the faces of hers its runs name */ faces?: string };
+export type PdfPage = { runs: PdfRun[]; rules: PdfRule[]; images?: PdfImage[]; /** her cover: no page of the writing, and counted in none */ cover?: true; /** its paper, where it is not US Letter (612 x 792) */ box?: { w: number; h: number }; /** the face the window draws it in, where it is not the PDF's own Courier Prime */ family?: string; /** the rules declaring the faces of hers its runs name */ faces?: string };
 /** The file, and the pages it was written from (the Export window draws the first of them and counts them: Fable, Dec 21); or the letters the face lacks. */
 export type ProsePdf = { bytes: Uint8Array<ArrayBuffer>; pages: PdfPage[] } | { missing: string[] };
 
@@ -474,8 +474,15 @@ export function markPages(title: string | null, parts: readonly DocxPart[], ids:
   return out;
 }
 
-/** The PDF for the Sections chosen (`ids` null: every one). Nothing chosen: null. A character the face lacks: no file, and the characters (as the screenplay's PDF says). */
-export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, fonts: PdfFont[], plan: PubPlan | null = null, attach: PubAttach | null = null, hers: ReadonlyMap<string, PdfFace> | null = null): ProsePdf | null {
+/** Her cover on a sheet of its own (Fable, Dec 26: "the picture alone on the first sheet, to its edges"): the whole picture, as large as the sheet lets it be and centred, so nothing of it is ever cut off. */
+function coverSheet(c: Pick<PdfImage, 'jpeg' | 'pw' | 'ph'>, box: { w: number; h: number }): Sheet {
+  const k = Math.min(box.w / c.pw, box.h / c.ph), w = c.pw * k, h = c.ph * k;
+  return { runs: [], rules: [], images: [{ x: (box.w - w) / 2, y: (box.h - h) / 2, w, h, jpeg: c.jpeg, pw: c.pw, ph: c.ph }], cover: true };
+}
+type Sheet = Pick<Page, 'runs' | 'rules' | 'images'> & { cover?: true };
+
+/** The PDF for the Sections chosen (`ids` null: every one). Nothing chosen: null. A character the face lacks: no file, and the characters (as the screenplay's PDF says). `cover`: her picture first, with no number and counted in none. */
+export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, fonts: PdfFont[], plan: PubPlan | null = null, attach: PubAttach | null = null, hers: ReadonlyMap<string, PdfFace> | null = null, cover: Pick<PdfImage, 'jpeg' | 'pw' | 'ph'> | null = null): ProsePdf | null {
   paperFace = fonts;
   herSet = hers?.size ? gather(fonts, hers) : null;
   try {
@@ -491,7 +498,9 @@ export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: 
     const box = sheetOf(doc.pages[0]?.stock), boxed = doc.pages[0]?.stock === 'a4' ? { box } : {};
     // the window and the print frame draw each of hers in the face the file holds it in
     const drawn = (runs: PdfRun[]): PdfRun[] => (names ? runs.map((r) => { const f = names[Math.floor((r.fonts?.[0] ?? 0) / 8)]; return f ? { ...r, family: f } : r; }) : runs);
-    return { bytes: writePdf(pages.map((p) => p.runs), all, pages.map((p) => p.rules), pages.map((p) => p.images ?? []), box), pages: pages.map(({ runs, rules, images }) => ({ runs: drawn(runs), rules, ...(images ? { images } : {}), ...family, ...faced, ...boxed })) };
+    // (her cover goes in once the pages are laid: nothing on them, their numbers and her Contents' among them, moves for it)
+    const sheets: Sheet[] = cover ? [coverSheet(cover, box), ...pages] : pages;
+    return { bytes: writePdf(sheets.map((p) => p.runs), all, sheets.map((p) => p.rules), sheets.map((p) => p.images ?? []), box), pages: sheets.map(({ runs, rules, images, cover: front }) => ({ runs: drawn(runs), rules, ...(images ? { images } : {}), ...(front ? { cover: front } : {}), ...family, ...faced, ...boxed })) };
   } finally { paperFace = null; herSet = null; }
 }
 
