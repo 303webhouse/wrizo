@@ -1,0 +1,47 @@
+﻿=== new build first: L124 bdc79a965, server and web as built, a throwaway database on this PC
+The files belonging to this database system will be owned by user "<user>".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "English_United States.1252".
+The default database encoding has accordingly been set to "WIN1252".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+creating directory F:/wrizo-work/lanes/chat1/docs/evidence/pgtmp/way-back-l124 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... windows
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... America/Denver
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    ^"F^:^\wrizo^-work^\pgproof^\node^_modules^\^@embedded^-postgres^\windows^-x64^\native^\bin^\pg^_ctl^" -D F:/wrizo-work/lanes/chat1/docs/evidence/pgtmp/way-back-l124 -l logfile start
+
+boot: [migrate] settings cleared on Docs deleted for good: 0 | [migrate] done: 14 added | Writer Studio server listening on :54872
+PASS  healthz answers and names its build  [index-7ktrxwy3]
+PASS  the front page answers  [200]
+schema: 139 columns d9ee68ac02a6
+PASS  a local test account is made  [exit 0]
+PASS  sign-in smoke against this server  [SMOKE: PASS (6/6)]
+PASS  sign in
+PASS  a Page saves  [200]
+SEED: ALL PASS
+=== then the way back: L123 657d63566, installed from its own lock file, on the same database
+boot: [migrate] settings cleared on Docs deleted for good: 0 | [migrate] done: nothing new | Writer Studio server listening on :54872
+PASS  healthz answers and names its build  [index-CJU-Gz2u]
+PASS  the front page answers  [200]
+schema: 142 columns 530cf7a90e0e
+PASS  the boot changes nothing in the database
+PASS  the database has the same tables and columns  [142 columns 530cf7a90e0e]
+PASS  the session opened on the new build is still signed in
+PASS  the Page saved on the new build reads back  [200]
+PASS  it can be written on and saved again  [200]
+PASS  sign-in smoke against this server  [SMOKE: PASS (6/6)]
+CHECK: ALL PASS
+(139 columns at first boot; the 3 more are the sign-in session table, made at the first sign-in. 142 is what both builds saw.)
