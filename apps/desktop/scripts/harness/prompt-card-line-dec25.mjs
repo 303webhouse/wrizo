@@ -17,7 +17,7 @@ await withHarness(async (app) => {
     await app.goto('/');
     await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50')");
     await app.reload();
-    await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !document.querySelector('.wz-splash')", { label: 'the seams', timeout: 30000 });
+    await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme && !!window.wrizoPrefs && !document.querySelector('.wz-splash')", { label: 'the seams', timeout: 30000 });
     await app.evalJs(`window.wrizoCreateJournalPage({ id: 'pc-p', text: 'The boat was late and the lamp was out.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-pc-p', 'draft'); ${noAi ? "window.wrizoPrefs.set('noAi', { on: true });" : ''} history.replaceState(null, '', '/?reorg=1&arbor2=0#/page/pc-p')`);
     await app.reload();
     await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the Page', timeout: 30000 });
