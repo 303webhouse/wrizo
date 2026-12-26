@@ -158,7 +158,7 @@ async function run(app, part) {
     await typeIn(SAMPLES);
     await press('[data-dice-go]', 500);
     const got = await names();
-    const tab = await ev("!!document.querySelector('#wz-tutor-tab-tutor')");
+    const tab = await ev("!!document.querySelector('[data-board-edge=\"feedback\"], #wz-tutor-tab-tutor')");   // a Board's way in is its own square
     // PARKED, NOT DELETED (Fable, Dec 25, 9:44 pm: with No AI on a Board keeps its Feedback). It stood as
     //> ok('D8 with No AI on: the mark and the tray work (twenty names), and the Board has no Feedback tab, as before', got.length === 20 && tab === false, { got: got.length, tab });
     ok('D8 [successor] with No AI on: the mark and the tray work (twenty names), and the Board keeps its Feedback tab', got.length === 20 && tab === true, { got: got.length, tab });
