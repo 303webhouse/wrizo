@@ -740,3 +740,9 @@
 .wz-tutor-kept-mark{ font-size:10px; color:var(--text-low); margin-left:6px; }
 .wz-tutor-kept-del{ background:none; border:0; color:var(--text-low); cursor:pointer; margin-left:4px; padding:0 2px; font-size:14px; line-height:1; }
 .wz-tutor-save{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px; font-size:11px; color:var(--text-low); }
+
+/* A FADED THING TAKES NO FINGER (Fable, Dec 26, 1:18 pm). While the bars are away on a touch screen, the two handles (and Flux's plus) keep their places unseen: the finger passes them, so a touch there only
+   wakes the bars (useChromeDissolve's own press off her words). A mouse is as it was: it wakes them by moving. */
+@media (pointer:coarse){
+  :root:root .desk-frame[data-writing='true'] :is(.wz-sliver-grip, .wz-tutor-grip, .flux3-plus){ pointer-events:none; }
+}
