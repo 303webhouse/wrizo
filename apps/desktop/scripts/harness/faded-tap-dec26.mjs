@@ -37,35 +37,38 @@ try {
     const tap = async (p) => { await app.cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y }] }); await sleep(60); await app.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(1100); };
     const esc = async () => { for (let i = 0; i < 2; i += 1) { await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape' }); await sleep(400); } };
 
-    const one = async (label, sel, done) => {
+    // a tap on a faded control does what the same tap does when nothing has faded: both are done, one after the other, and their outcomes set side by side
+    const one = async (label, w, h, sel, state) => {
+      await seed(); await open(w, h);
+      const lit = await at(sel); if (lit) await tap(lit);
+      const want = await ev(state);
+      await seed(); await open(w, h);
+      const rest = await ev(state);
       await write();
-      const before = await at(sel);
-      if (before) await tap(before);
-      const did = await ev(done);
-      ok(label, !!before && before.seen < 0.3 && did === true, { before, did });
+      const faded = await at(sel); if (faded) await tap(faded);
+      const got = await ev(state);
+      ok(label, !!lit && !!faded && faded.seen < 0.3 && JSON.stringify(want) !== JSON.stringify(rest) && JSON.stringify(got) === JSON.stringify(want), { rest, want, got, faded });
       await esc();
     };
+    const MODE = "document.querySelector('.reorg-top .desk-mode-tab[aria-selected=\"true\"]')?.getAttribute('data-mode-key') || null";
+    const LIST = "!!document.querySelector('.wz-cascade-panel:not([data-visible=\"false\"])')";
+    const SIDE = (side, panel) => `(() => { const e = document.querySelector('.wz-pgedge--${side}'); const t = e && e.querySelector('.wz-drawer-tab'); return { open: !!document.querySelector('${panel}'), icons: !!e && e.getAttribute('data-out') === 'true' && !!t && getComputedStyle(e).opacity !== '0' }; })()`;
+    const LEFT = SIDE('left', '.wz-sliver[data-open="true"]'), RIGHT = SIDE('right', '.wz-tutor-panel[data-open="true"]');
+    const FIND = "!!document.querySelector('.wz-find')";
+    const REVISE = '.reorg-top .desk-mode-tab[data-mode-key="revise"]';
+    const PROJECTS = '.desk-frame-strip button[aria-label*="roject" i], .desk-frame-strip [title*="roject" i], .desk-frame-strip button:nth-of-type(2)';
 
     await app.emulateDpr(1, 1180, 820);
     await app.goto('/');
     await touchOn(true);
-    await seed();
-    await open(1180, 820);
-    await one('T1 a tablet, lying: one tap on a faded mode changes the mode', '.reorg-top .desk-mode-tab[data-mode-key="revise"]', "document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"revise\"]')?.getAttribute('aria-selected') === 'true'");
-    await open(1180, 820);
-    await one('T2 one tap on the faded Projects of the rail opens the list', '.desk-frame-strip button[aria-label*="roject" i], .desk-frame-strip [title*="roject" i], .desk-frame-strip .desk-rail-item:nth-of-type(2), .desk-frame-strip button:nth-of-type(2)', "!!document.querySelector('.wz-cascade-panel:not([data-visible=\"false\"])')");
-    await open(1180, 820);
-    await one('T3 one tap on the faded left tab opens the left menu', '.wz-sliver-grip', "!!document.querySelector('.wz-sliver[data-open=\"true\"]')");
-    await open(1180, 820);
-    await one('T4 one tap on the faded right tab opens the right menu', '.wz-tutor-grip', "!!document.querySelector('.wz-tutor-panel[data-open=\"true\"]')");
-    await open(1180, 820);
-    await one('T5 one tap on the faded Find opens Find Anything', '.reorg-top-search', "!!document.querySelector('[data-find], .wz-find')");
-    await open(820, 1180);
-    await one('T6 a tablet upright: one tap on a faded mode changes the mode', '.reorg-top .desk-mode-tab[data-mode-key="revise"]', "document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"revise\"]')?.getAttribute('aria-selected') === 'true'");
-    await open(820, 1180);
-    await one('T7 upright: one tap on the faded left tab opens the left menu', '.wz-sliver-grip', "!!document.querySelector('.wz-sliver[data-open=\"true\"]')");
-    await open(390, 844);
-    await one('P1 a phone: one tap on the faded gear opens the settings', '.mode-gear', "!!document.querySelector('.mode-gear-wrap .mode-settings')");
+    await one('T1 a tablet, lying: one tap on a faded mode does what it does unfaded', 1180, 820, REVISE, MODE);
+    await one('T2 the same for Projects on the rail', 1180, 820, PROJECTS, LIST);
+    await one('T3 the same for the left handle', 1180, 820, '.wz-sliver-grip', LEFT);
+    await one('T4 the same for the right handle', 1180, 820, '.wz-tutor-grip', RIGHT);
+    await one('T5 the same for Find', 1180, 820, '.reorg-top-search', FIND);
+    await one('T6 a tablet upright: a faded mode', 820, 1180, REVISE, MODE);
+    await one('T7 upright: the left handle', 820, 1180, '.wz-sliver-grip', LEFT);
+    await one('P1 a phone: the faded gear', 390, 844, '.mode-gear', "!!document.querySelector('.mode-gear-wrap .mode-settings')");
 
     // with a mouse nothing changes
     await touchOn(false);
