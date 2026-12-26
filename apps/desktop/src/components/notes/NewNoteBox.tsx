@@ -1,3 +1,4 @@
+import { pageHere } from '../../store/pageHere';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
@@ -14,8 +15,8 @@ import { notePlace, type NotePlace } from '../../nomad/notePlace';
 // she opens it (held in memory only). Mounted once, at the app's root.
 
 const fromOf = (pathname: string): { id: string; name: string | null } | null => {
-  const id = /^\/page\/([^/]+)$/.exec(pathname)?.[1];
-  if (!id || id === 'new') return null;
+  const id = pageHere(pathname);   // a Page made in this visit too: its notes lost their Page (store/pageHere.ts)
+  if (!id) return null;
   const e = getJournalEntry(id);
   if (!e || e.deletedAt || e.pageType === 'board' || getSystemKind(e)) return null;
   return { id, name: e.text.trim().split('\n')[0].slice(0, 48) || null };
