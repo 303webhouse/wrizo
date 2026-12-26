@@ -146,7 +146,7 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
       // hand. Showing it when the caret touches the mark puts `-=` on the page.
       // The glyph stays. Pressing the same style again removes the list.
       const isBullet = t.kind !== 'align-center' && t.kind !== 'align-right' && t.kind !== 'block' && t.kind !== 'quote';   // a list's stored token (a bullet's, a number's) is never shown, whatever the caret does
-      const reveal = !isBullet && caret !== null && caret >= t.start && caret <= t.end;
+      const reveal = !isBullet && caret !== null && caret >= t.start && caret <= t.end && rawLine.length > lead.length;   // (a line she has set to the middle and not written on yet showed her a "><"; one Backspace still takes the setting off. Fable, Dec 26)
       const markCls = reveal ? 'md-mark' : 'md-mark md-mark-hidden';
       // a list line one level in is a box of the width that is left after its tabs (store/draftDecoration.ts LIST_KINDS): the tab and the box share one line, wrapped lines return under the words
       const inner = levels > 0 && LIST_KINDS.has(t.kind);

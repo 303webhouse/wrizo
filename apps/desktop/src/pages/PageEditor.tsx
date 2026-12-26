@@ -1401,7 +1401,7 @@ function PageEditorView({ id }: { id: string }) {
       ) : titleSheet ? (
         <TitlePageSheet
           key={`${id}-title`}
-          text={text}
+          type={pageLetters} text={text}
           autoFocus={offered.length === 0 && initialText.trim() === ''}
           offered={offered.length > 0}
           wordsHint={titleWords}
