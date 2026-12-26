@@ -31,6 +31,17 @@ ok('CQ3: code, an address and a tag', [
   const t = typed(s), same = t.length === s.length && [...t].every((c, i) => c === s[i] || (s[i] === '"' && '“”'.includes(c)) || (s[i] === "'" && '‘’'.includes(c)));
   checks.push(same); console.log(`${same ? 'PASS' : 'FAIL'}  CQ4: only the marks change${same ? '' : `  -- ${JSON.stringify([s, t])}`}`);
 }
+// CQ5: what compares her words does not see a mark that only curled (the real store/track.ts), and the script and Title Page editors are untouched
+{
+  const load = (rel, stubs) => { const code = ts.transpileModule(fs.readFileSync(new URL(`../../src/${rel}`, import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText; const mm = { exports: {} }; new Function('require', 'module', 'exports', code)((p) => stubs[p] ?? {}, mm, mm.exports); return mm.exports; };
+  const runs = load('store/markRuns.ts', { './fontRoster': load('store/fontRoster.ts', {}) });
+  const T = load('store/track.ts', { './markRuns': runs, './curly': m.exports });
+  const same = T.changesOf('She said "no" and didn\'t go.', 'She said “no” and didn’t go.'), real = T.changesOf('She said "no".', 'She said “yes”.');
+  const src2 = (p) => fs.readFileSync(new URL(`../../src/${p}`, import.meta.url), 'utf8');
+  const apart = !/curl/i.test(src2('components/ScriptEditor.tsx'));
+  const pass = same.length === 0 && real.length === 1 && real[0].text === 'no' && apart;
+  checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  CQ5: Track Changes sees no change where only a mark curled, and a script is left alone${pass ? '' : `  -- ${JSON.stringify({ same, real, apart })}`}`);
+}
 const fails = checks.filter((c) => !c).length;
 console.log(fails ? `\nCURLY-QUOTES-UNIT VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nCURLY-QUOTES-UNIT VERIFY: PASS (${checks.length} checks)`);
 process.exit(fails ? 1 : 0);
