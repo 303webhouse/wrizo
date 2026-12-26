@@ -63,7 +63,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const FLOOR_W = 1100; // DESKFRAME_MIN_WIDTH — the mandatory floor, never skipped
 const LAPTOP_W = 1280;
 const WIDE_W = 2200;
-const LEGACY_W = 900;
+// PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+//> const LEGACY_W = 900;
+const LEGACY_W = 600;
 
 // --- fixtures, copied verbatim from their most recently evolved committed
 // versions (m2.mjs / cd2.mjs / fx8.mjs) -------------------------------------
@@ -357,7 +359,9 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'B3 scratch loose page mounted' });
     await sleep(300);
     await app.evalJs("document.querySelector('.wz-strip-item[data-category=journal]').click()");
-    await app.waitFor("!!document.querySelector('[data-notes-open]')", { label: 'Notes pop-out open' });
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, Dec 25, 11:09 am: an empty Notes panel says nothing, so "Open Notes" comes with the first note; the pop-out is open when New Note stands). As it stood:
+    //> await app.waitFor("!!document.querySelector('[data-notes-open]')", { label: 'Notes pop-out open' });
+    await app.waitFor("!!document.querySelector('[data-notes-new]')", { label: 'Notes pop-out open' });
     const listed = await app.evalJs(`[...document.querySelectorAll('.wz-cascade-list-item')].some(el => el.textContent.includes(${JSON.stringify(entryText)}))`);
     await app.evalJs(`location.hash = '#/page/${id}'`);
     await app.waitFor("!!document.querySelector('.forward-only-editor, .script-el, .board-canvas')", { label: 'the Page at its own address' });
@@ -532,8 +536,11 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'legacy loose entry mounted on THE Page' });
     await sleep(300);
     const legacyGeom = await readGeometry(app);
-    ok('Legacy (<1100px): no DeskFrame ever mounts, and the gutter stays at its own untouched default (data-desk-frame-active="false", padding-left:64px) -- S1\'s fix never engages below the gate',
-      !legacyGeom.hasDeskFrame && legacyGeom.deskFrameActive === 'false' && legacyGeom.mainPaddingLeft === '64px', JSON.stringify(legacyGeom));
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640, where the rail stands at the foot and the page has no left gutter). As it stood:
+    //> ok('Legacy (<1100px): no DeskFrame ever mounts, and the gutter stays at its own untouched default (data-desk-frame-active="false", padding-left:64px) -- S1\'s fix never engages below the gate',
+    //> !legacyGeom.hasDeskFrame && legacyGeom.deskFrameActive === 'false' && legacyGeom.mainPaddingLeft === '64px', JSON.stringify(legacyGeom));
+    ok('Below 640 [one app successor]: no DeskFrame ever mounts, and the gutter stays at its own untouched default (data-desk-frame-active="false", padding-left:0px: under 640 the rail stands at the foot) -- S1\'s fix never engages below the gate',
+      !legacyGeom.hasDeskFrame && legacyGeom.deskFrameActive === 'false' && legacyGeom.mainPaddingLeft === '0px', JSON.stringify(legacyGeom));
 
     // PREMISE BROADENED, CHECK STILL PASSES [FX14 S2] — this once proved the
     // pageType-SPECIFIC (typed-only) redirect guard below the gate. FX14 makes

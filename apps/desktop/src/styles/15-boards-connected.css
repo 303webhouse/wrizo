@@ -145,6 +145,11 @@
    ever EMITTED by decorateMarkdownForCard — Draft mode's own plain
    `.md-mark` rule above is completely untouched. */
 .md-mark-hidden{ font-size:0; opacity:0; }
+/* A MARK HER CARET STANDS BESIDE (Fable, Dec 26). The browser takes the caret's height from the mark next to it, and these have none: on an empty bullet or heading, at the start of a list item, or with bold just
+   pressed, there was no caret at all until her next letter. There the mark keeps the height of her letters, is not drawn and takes no room. The caret behind it (tall): its letters end where her next one comes. The
+   caret in front of it, where a line begins with one (ahead): they run out to the right from there. */
+.md-mark-hidden:is(.md-mark-tall, .md-mark-ahead){ display:inline-block; width:0; font-size:inherit; opacity:1; white-space:pre; text-indent:0; pointer-events:none; -webkit-text-fill-color:transparent; }
+.md-mark-tall > span{ display:inline-block; transform:translateX(-100%); }
 .md-bold{ font-weight:700; }
 .md-italic{ font-style:italic; }
 /* ITEM 79 FAMILY — underline's own mark. The engine emitted no underline

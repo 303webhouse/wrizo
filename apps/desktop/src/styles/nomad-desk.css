@@ -206,8 +206,10 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-pgedge-head[data-bare]::before{ background:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist .wz-one-find input{ background:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel[data-category]:not(:has(> .wz-onelist)) > .wz-cascade-panel-head{ padding-left:14px; }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here:not([data-blank]) .wz-cast-add{ margin-top:20px; }
-@media (max-width:1599px){ :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here:not([data-blank]){ padding-top:68px; } :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here:not([data-blank]) .wz-cast-add{ margin-top:16px; } }
+/* who is in this Section stands on the sand's own color, edge to edge (Fable, Dec 26): these menus pad 20px at their sides and nothing at the top, and the band reached back 16 for both, so it stood in a frame with her first picture cut close */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here{ margin:0 -20px; background:rgba(203, 156, 104, .15); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] [data-edge] .wz-cast-here{ background:rgba(190, 140, 78, .2); }
+@media (max-width:1599px){ :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here:not([data-blank]){ padding-top:52px; } }
 /* the Map's tools as a Board's here: no pane, at the same place, and words, for no sign of his is drawn for them */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools{ gap:2px; margin-left:0; transform:translateX(-100%); background:none; box-shadow:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-area:has(> .wz-map-tools){ padding-left:66px; }

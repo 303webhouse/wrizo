@@ -354,11 +354,12 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     if (before && !(before.tight && !before.ends && (s.tight || s.cont) && !blocks[i - 1].toc?.last) && y < geo.top) y -= blocks[i - 1]?.open ? GAP : how.gap;
     if (before && blocks[i - 1]?.more && y < geo.top) y -= blocks[i - 1]!.more! * geo.pitch;   // a poem's white space (lost at a page's top, as every room is)
     if (blocks[i].drop) y -= blocks[i].drop!;
-    // a book's copyright stands at the foot of its page: its lines are counted and begun that far up
+    // a book's copyright stands at the foot of its page: its lines, and the room between its paragraphs, are counted up from the lowest place a line of hers may stand (at her size in the plain face that
+    // is a little over the foot: a line set at the very foot was thrown to the next sheet, and a blank one left behind it)
     if (setups[at]?.foot && (i === 0 || (blocks[i - 1].sec ?? 0) !== at)) {
-      let rows = 0;
-      for (let k = i; k < sets.length && (blocks[k].sec ?? 0) === at; k += 1) rows += sets[k].lines.length;
-      y = Math.max(geo.foot, geo.foot + (rows - 1) * geo.pitch);
+      let up = 0;
+      for (let k = i; k < sets.length && (blocks[k].sec ?? 0) === at; k += 1) up += sets[k].lines.length * step + (blocks[k].blank ? one : 0) + (k > i && !(sets[k - 1].tight && !sets[k - 1].ends && (sets[k].tight || sets[k].cont)) ? how.gap : 0);
+      y = Math.min(geo.top, floor(geo) + Math.max(0, up - step) + 0.01);   // (one longer than a sheet begins at its top)
     }
     if (blocks[i].third && !page().runs.length && !page().images) y = Math.min(y, (geo.tall * 2) / 3);   // her name a third down the page it begins
     if (blocks[i].blank && y < geo.top) y -= one;

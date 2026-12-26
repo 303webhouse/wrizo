@@ -113,7 +113,8 @@ const g1 = (t) => /\.board-graft-knob::before\{[^}]*mask:url\("data:image\/svg\+
 
 // index.css is read as its joined parts (srcText, the one way), where an imported board sheet would show by its own token
 const others = [srcText(SRC, 'index.css'), read('main.tsx'), read('nomad/themeRoom.tsx')].join('\n');
-const mount = read('nomad/mount.tsx');
+// (Fable, Dec 26: the look's style sheets stand in nomad/sheets.ts, which the mount brings and main.tsx sends for early; read as one) //> const mount = read('nomad/mount.tsx');
+const mount = read('nomad/mount.tsx').replace("import './sheets';", () => read('nomad/sheets.ts'));
 let m = null;
 try { m = threadSrc ? await load(threadSrc) : null; } catch (e) { console.log('thread.tsx does not build: ' + e.message.split('\n')[0]); }
 const run = (f) => { try { return !!m && f(m); } catch (e) { console.log('     ' + e.message.split('\n')[0]); return false; } };

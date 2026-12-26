@@ -37,7 +37,9 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const LEG_W = 1366, LEG_H = 768;   // the canonical small-laptop leg (fx13's own)
-const LEGACY_W = 1000;             // below DESKFRAME_MIN_WIDTH — the untouched path
+// PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+//> const LEGACY_W = 1000;             // below DESKFRAME_MIN_WIDTH — the untouched path
+const LEGACY_W = 600;              // below DESKFRAME_MIN_WIDTH — the untouched path
 const STANDING_WRAP_W = 1088;      // Fable's rider: with the gutter reserved this is
                                    // the wrap's standing clientWidth at LEG_W,
                                    // scrollbar or not. Assertions are written

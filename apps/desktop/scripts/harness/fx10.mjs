@@ -625,7 +625,9 @@ await withHarness(async (app) => {
   // Legacy (<1100) sanity: DeskRail's own fade (a separate code path this
   // ticket never touches) is unaffected.
   {
-    await freshProsePage(app, 900, 900);
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+    //> await freshProsePage(app, 900, 900);
+    await freshProsePage(app, 600, 900);
     await app.evalJs("document.querySelector('.forward-only-editor')?.focus()");
     await app.typeKeys('legacy width dissolve sanity');
     await sleep(500);

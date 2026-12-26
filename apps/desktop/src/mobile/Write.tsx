@@ -24,7 +24,7 @@ export function Write({ t, onLeave }: { t: (term: DeskTermId) => string; onLeave
         </div>
       </header>
       {!kept && <p className="mc-dim mc-unkept" role="alert">{t('mobileNotKept')}</p>}
-      <textarea className="mc-pad" data-write-page aria-label={t('mobileWrite')} autoFocus value={text} onChange={(e) => type(e.target.value)} />
+      <textarea className="mc-pad" data-write-page data-curls="" aria-label={t('mobileWrite')} autoFocus value={text} onChange={(e) => type(e.target.value)} />
     </div>
   );
 }

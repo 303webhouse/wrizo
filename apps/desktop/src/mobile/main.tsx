@@ -15,6 +15,7 @@ import { initDress } from './dress';
 import { DRESS_FACES } from './dressFaces';
 import { Companion } from './Companion';
 import { installDropGuard } from '../store/dropGuard';
+import { installCurlyFields } from '../store/curlyFields';
 import { showingKept } from '../store/showingMark';
 import { onStoreSlow, storageReady } from '../store/persistence/core';
 import { storeAnswered, storeUnreadable } from '../storeUnreadable';
@@ -29,6 +30,7 @@ const start = (): void => {
   initTheme();
   initThemePrefs();
   initDress(DRESS_FACES);
+  installCurlyFields();   // the phone's own boxes curl her quotes as she types, by the desk's rule (Fable, Dec 26; store/curly.ts)
   if ('serviceWorker' in navigator) {
     // the app's own files only, so the companion opens with no signal (public/m/sw.js)
     navigator.serviceWorker.register('/m/sw.js', { scope: '/m/' }).catch(() => { /* no helper: it still works with a signal */ });

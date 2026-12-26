@@ -31,6 +31,10 @@ const H1 = /^(#\s+)([\s\S]*)$/;
 const LEADING_TABS = /^(\t+)([\s\S]*)$/;
 
 
+/** A mark that is not drawn. `beside`: her caret stands right behind it, and the browser takes the caret's height from it: an empty bullet, Home in a list or a heading, bold just pressed, and there was no caret at all. There the mark
+ * keeps the height of her letters and takes no room (styles/15-boards-connected.css; Fable, Dec 26). */
+const hiddenMark = (mark: string, beside: boolean): string => (beside ? `<span class="md-mark md-mark-hidden md-mark-tall"><span>${escHtml(mark)}</span></span>` : `<span class="md-mark md-mark-hidden">${escHtml(mark)}</span>`);
+
 // the card's display register: markers hidden by font-size:0, never display:none or visibility:hidden, because the stored text is read from innerText [draftDecoration §2]
 function decorateInlineForCard(text: string, caret: number | null): string {
   // STEP 3: the runs come from store/markRuns.ts - the SAME reader the formatter toggles from - so the page can nest marks
@@ -41,7 +45,7 @@ function decorateInlineForCard(text: string, caret: number | null): string {
   // TYPED-LITERAL: a typed formatting character is stored escaped (`\*`); its backslash is a hidden mark, so the page shows the character
   // alone and still holds every stored character (the 1:1 count the caret restore depends on). `seg` writes plain text with its escapes.
   const escapes = readEscapes(text);
-  const ESC = '<span class="md-mark md-mark-hidden md-escape">\\</span>';
+  const ESC = '<span class="md-mark md-mark-hidden md-escape">\\</span>', ESC_AHEAD = ESC.replace('md-escape', 'md-escape md-mark-ahead');
   const notes = reorgFor(getTheme());   // a note's mark is drawn as a number (noteMarks.ts); a mark after a backslash is only words
   const plainHtml = (s: string, escaped: boolean): string => (notes ? citeSpans(markSpans(escHtml(s), escaped), escaped) : escHtml(s));
   const seg = (a: number, b: number): string => {
@@ -49,7 +53,7 @@ function decorateInlineForCard(text: string, caret: number | null): string {
     let from = a;
     for (const x of escapes) {
       if (x < a || x >= b) continue;
-      out += plainHtml(text.slice(from, x), escapes.includes(from - 1)) + ESC;
+      out += plainHtml(text.slice(from, x), escapes.includes(from - 1)) + (x === 0 && caret === 0 ? ESC_AHEAD : ESC);
       from = x + 1;
     }
     return out + plainHtml(text.slice(from, b), escapes.includes(from - 1));
@@ -70,8 +74,10 @@ function decorateInlineForCard(text: string, caret: number | null): string {
         i++;
       }
       // markers never show; the style still paints and the marks stay in the text, so storage, undo and innerText are unchanged [draftDecoration §3]
-      void caret;   // kept in the signature: a caret move and a format press call the same painter
       const markCls = 'md-mark md-mark-hidden';
+      // bold, or another style, pressed with nothing chosen: her caret stands between two marks of no height and was gone until her first letter. The first one keeps the height of her letters there, and no width (Fable, Dec 26)
+      // (and where a line begins with a mark, her caret in front of it had nothing else to stand by: up or down onto a line that opens in bold, and it was gone)
+      const first = caret === r.close && r.close === r.open + ml ? hiddenMark(r.mark, true) : `<span class="${markCls}${caret === 0 && r.open === 0 ? ' md-mark-ahead' : ''}">${escHtml(r.mark)}</span>`;
       out += seg(cur, r.open);   // TYPED-LITERAL: the text before a run, its escapes' backslashes hidden
       // FONT-SPAN: a font span paints its face (the roster's whole stack) on its words; its two marks are hidden like every other
       // mark. A face this build does not have loaded yet is fetched now (memoised; the stack's fallback shows meanwhile).
@@ -89,7 +95,7 @@ function decorateInlineForCard(text: string, caret: number | null): string {
         if (r.points != null) { attrs += ` data-size="${r.points}"`; style.push(`font-size:calc(${r.points} * var(--wz-pt, 1.33333px))`); }
         wrap = `<span class="md-font"${attrs} style="${style.join(';')}">`;
       } else wrap = `<span class="${cls[r.kind]}">`;
-      out += `${wrap}<span class="${markCls}">${escHtml(r.mark)}</span>${emit(r.open + ml, r.close, kids)}<span class="${markCls}">${escHtml(cm)}</span></span>`;
+      out += `${wrap}${first}${emit(r.open + ml, r.close, kids)}<span class="${markCls}">${escHtml(cm)}</span></span>`;
       cur = end;
     }
     return out + seg(cur, hi);
@@ -120,6 +126,7 @@ const LINE_CLASS: Record<string, string> = {
   'bullet-dash': 'md-bullet md-bullet-dash', 'bullet-arrow': 'md-bullet md-bullet-arrow', 'bullet-tick': 'md-bullet md-bullet-tick', number: 'md-number',
 };
 
+
 /** `label` is the counted number of a numbered line (store/markRuns.ts listNumbers), worked out by the caller from the lines above: this one line cannot know it. */
 export function decorateLineForCard(rawLine: string, caret: number | null, label: string | null = null): string {
   // STEP 3: the line's structure comes from the ONE reader (store/markRuns.ts readLead), with positions - so the caret-adjacent
@@ -130,6 +137,7 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
   let head = '';                     // what is emitted so far INSIDE the innermost open wrapper
   let heading: { text: string; start: number; end: number } | null = null;
   let tabRun = '';                   // consecutive tabs are ONE mark span, as they always were (item83f's E3 counts spans)
+  const wordless = rawLine.length === lead.length;   // a line with its setting and no words yet: the caret stands right behind the mark
   let levels = 0;                    // the tabs standing right before the next line wrapper: a list line's own level (Fable, Dec 22, 10:34 pm: the tab took a line to itself, the item stood at the margin)
   // the tabs standing before a list line's wrapper take the 2em step themselves (class md-tab-in), so the stylesheet needs no look at the neighbour on every key (Fable, Dec 23, 1:09 am)
   const flushTabs = (beforeList = false) => { if (tabRun) { head += `<span class="md-mark${beforeList ? ' md-tab-in' : ''}">${escHtml(tabRun)}</span>`; levels += tabRun.length; tabRun = ''; } };
@@ -146,11 +154,12 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
       // hand. Showing it when the caret touches the mark puts `-=` on the page.
       // The glyph stays. Pressing the same style again removes the list.
       const isBullet = t.kind !== 'align-center' && t.kind !== 'align-right' && t.kind !== 'block' && t.kind !== 'quote';   // a list's stored token (a bullet's, a number's) is never shown, whatever the caret does
-      const reveal = !isBullet && caret !== null && caret >= t.start && caret <= t.end;
-      const markCls = reveal ? 'md-mark' : 'md-mark md-mark-hidden';
+      const here = caret !== null && caret >= t.start && caret <= t.end;
+      const reveal = !isBullet && here && !wordless;   // (a line she has set to the middle and not written on yet showed her a "><"; one Backspace still takes the setting off. Fable, Dec 26)
+      const beside = here && t.end === lead.length && (wordless || caret === t.end);
       // a list line one level in is a box of the width that is left after its tabs (store/draftDecoration.ts LIST_KINDS): the tab and the box share one line, wrapped lines return under the words
       const inner = levels > 0 && LIST_KINDS.has(t.kind);
-      open += head + `<span class="md-line ${LINE_CLASS[t.kind]}${reveal ? ' md-revealed' : ''}${inner ? ' md-in' : ''}"${t.kind === 'number' && label ? ` data-n="${escHtml(label)}"` : ''}${inner ? ` style="--lv:${levels}"` : ''}><span class="${markCls}">${escHtml(t.text)}</span>`;
+      open += head + `<span class="md-line ${LINE_CLASS[t.kind]}${reveal ? ' md-revealed' : ''}${inner ? ' md-in' : ''}"${t.kind === 'number' && label ? ` data-n="${escHtml(label)}"` : ''}${inner ? ` style="--lv:${levels}"` : ''}>${reveal ? `<span class="md-mark">${escHtml(t.text)}</span>` : hiddenMark(t.text, beside)}`;
       head = '';
       levels = 0;
       close = '</span>' + close;
@@ -163,9 +172,9 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
   // The hash is a mark, same as an asterisk: it stays in the text and it
   // does not show. The heading's size is the `.md-h1` / `.md-h2` wrapper.
   // Pressing Heading on a heading line removes it, which is how the mark comes off.
-  const headCls = 'md-mark md-mark-hidden';
+  const byHead = !!heading && caret !== null && caret <= heading.end && caret >= (wordless ? heading.start : heading.end);
   const body = heading
-    ? `<span class="md-h${heading.text.length - 1}"><span class="${headCls}">${escHtml(heading.text)}</span>${inline}</span>`
+    ? `<span class="md-h${heading.text.length - 1}">${hiddenMark(heading.text, byHead)}${inline}</span>`
     : inline;
   const html = open + head + body + close;
   // REORG FOOTNOTES (Nick, Nov 21): a note line ("[^1]: the note") is set apart (.md-note: smaller, quieter). The page draws rows, one line at a time, so this is a property of the LINE; a wrapper only, so the 1:1 character count the caret restore depends on holds

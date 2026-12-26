@@ -43,6 +43,7 @@ const CLASSIFIED = [
   ['store/lineRows.ts', "const dom = readEditorPlainText(R.el.textContent ?? '', null).plain;", 'harness only',
     'verifyRows: the shadow-vs-DOM check, armed only by window.__wzVerifyRows (runtime-verify.mjs)'],
   ['store/lineRows.ts', "(row.textContent ?? '').split(EOF_GUARD).join('') !== R.lines[i]", 'harness only', 'verifyRows, row by row (the row now holds the end-of-file guard, so it is stripped before the compare)'],
+  ['reorg/TopRail.tsx', 'const reads = [nav.textContent,', 'the top bar, its own crumbs', 'whether the crumbs, the window or the look changed since they were last fitted (Fable, Dec 26: they were measured again after every draw)'],
   ['store/hiddenMarksDom.ts', 'const raw = el.innerText;', 'page rows (editing) + the board card',
     'selectionEnds FALLBACK: caret offsets for the 211 rules while the rows map is stale, and on the card (no rows); an offset, not a saved text'],
   ['store/draftDecoration.ts', 'readEditorPlainText(el.innerText, getCaret(el));', 'the board card',

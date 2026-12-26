@@ -10,6 +10,7 @@ import { paginate, type Page } from '../store/scriptPaginate';
 import { setSceneHere } from '../store/scriptHere';
 import { restOfScript, scriptElements, scriptSections } from '../store/scriptWhole';
 import { namedCards } from '../store/cardNames';
+import { unCurl } from '../store/curly';
 import { routeForEntry } from '../store/routeForEntry';
 import { startBoardTrip } from '../reorg/split/fullTrip';
 import { movingToSection } from '../reorg/menuCarry';
@@ -18,6 +19,7 @@ import { setScriptHost } from '../reorg/scriptHost';
 import { underlineOnSheet } from '../reorg/ScriptRename';
 import { TYPE_CYCLE, cycleBackward, enterAfter, tabAfterWritten, tabOnBlank } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
+import { whoCouldSpeak } from '../store/scriptWhoStore';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
 import { copyText } from '../store/clipboard';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -195,7 +197,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [caretHint, setCaretHint] = useState<CaretHint>('end');
   const [seedNonce, setSeedNonce] = useState(0);
-  const [acIndex, setAcIndex] = useState(0);
+  const [acPick, setAcPick] = useState<{ sig: string | null; i: number } | null>(null);   // the row her arrows are on, of this very list
   const [acDismissed, setAcDismissed] = useState<string | null>(null);
   // CD1 S7 — the Page face's sending-verb sheets (mirrors PageEditor.tsx's
   // own wiring verbatim; the Screenplay Room never had a Page face before
@@ -407,14 +409,16 @@ export function ScriptEditor({ id }: { id: string }) {
 
   const activeEl = elements[activeIndex];
   // the whole script's names, in its order, for the two lines that offer them
+  // who else could speak: her Characters page and her World's people, read once for each name she begins (store/scriptWhoStore.ts)
+  const who = useMemo(() => { let names: string[] | null = null; return () => (names ??= whoCouldSpeak(id)); }, [id, activeEl?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const named = activeEl && (activeEl.t === 'scene' || activeEl.t === 'character') && (rest.earlier.length || rest.later.length) ? [...rest.earlier, ...elements, ...rest.later] : elements;
   // a play's heads and Blackout are its own words: no INT., no CUT TO:
   // on a name line the names are the OTHER lines': what she has typed is a whole name of hers only where another line has it
-  const ac = activeEl && !(form && (activeEl.t === 'scene' || activeEl.t === 'transition')) ? computeAutocomplete(activeEl.t, activeEl.text, activeEl.t === 'character' ? named.filter((e) => e !== activeEl) : named) : null;
+  const ac = activeEl && !(form && (activeEl.t === 'scene' || activeEl.t === 'transition')) ? computeAutocomplete(activeEl.t, activeEl.text, activeEl.t === 'character' ? named.filter((e) => e !== activeEl) : named, who) : null;
   const acSig = ac ? `${activeIndex}:${ac.kind}:${ac.query}` : null;
   const acVisible = !!ac && acSig !== acDismissed && !zoomed;   // Free Write offers no suggestions
 
-  useEffect(() => { setAcIndex(0); }, [acSig]);
+  const acIndex = acPick && acPick.sig === acSig ? acPick.i : ac?.offered ? -1 : 0;   // (-1: offered, none chosen)
 
   // Autosave — debounced, through saveScriptDoc (doc + shadow in one write).
   useEffect(() => {
@@ -550,6 +554,18 @@ export function ScriptEditor({ id }: { id: string }) {
   useEffect(() => { quietMount.current = false; }, [choosing.passage]);   // (a line drawn again because the keyboard went to a field took neither it nor the scroll)
   const openId = elements[activeIndex]?.id;
   useLayoutEffect(() => { cameTo.current = elements[activeIndex] ?? null; }, [openId]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // Bring This Back from a saved copy (reorg/copies/copyActs.ts). The hook stands here, above the gate; what it does is written below, with the page's own acts
+  const copyScriptRef = useRef<(scenes: Parameters<typeof flattenScenes>[0]) => void>(() => {});
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ id: string; script: { scenes: Parameters<typeof flattenScenes>[0] } }>).detail;
+      if (d?.id !== id) return;
+      e.preventDefault();
+      copyScriptRef.current(d.script.scenes);
+    };
+    window.addEventListener('wz-copy-script', on);
+    return () => window.removeEventListener('wz-copy-script', on);
+  }, [id]);
   if (!initialEntry) return null;
 
   // SCRIPT #1 — take the stored lines after a replace or its Undo (the page has already saved its typing). The live line is rewritten in place, the way an
@@ -625,6 +641,16 @@ export function ScriptEditor({ id }: { id: string }) {
     liveCaret.current = { key: `${el.id}:${seedNonce}`, offset: getCaretOffset(node) };
   };
 
+  // SAVE A COPY (Bring This Back): a copy's lines come in as one step of this page's own Undo, and save as her typing does
+  copyScriptRef.current = (scenes) => {
+    const next = flattenScenes(scenes);
+    scenesRef.current = scenes;
+    liveCaret.current = null;
+    elementsRef.current = next;
+    setElements(next);
+    moveActive(Math.max(0, Math.min(activeIndex, next.length - 1)), 0);
+  };
+
   // SCRIPT #4 — one step back or forward: the lines, the line the caret was in, and where in it
   stepHistoryRef.current = (back) => {
     const h = historyRef.current;
@@ -693,11 +719,11 @@ export function ScriptEditor({ id }: { id: string }) {
       return;
     }
     if (acVisible && ac) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); setAcIndex(i => (i + 1) % ac.options.length); return; }
-      if (e.key === 'ArrowUp') { e.preventDefault(); setAcIndex(i => (i - 1 + ac.options.length) % ac.options.length); return; }
-      if (e.key === 'Tab') { e.preventDefault(); acceptAutocomplete(); return; }   // Tab takes it and stays
+      if (e.key === 'ArrowDown') { e.preventDefault(); setAcPick({ sig: acSig, i: (acIndex + 1) % ac.options.length }); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setAcPick({ sig: acSig, i: acIndex <= 0 ? ac.options.length - 1 : acIndex - 1 }); return; }
+      if (e.key === 'Tab' && acIndex >= 0) { e.preventDefault(); acceptAutocomplete(); return; }   // Tab takes it and stays
       // Enter takes it and goes on, as on a finished line (below). After INT. or a place more of the heading is still to come, so she stays on it.
-      if (e.key === 'Enter') { e.preventDefault(); acceptAutocomplete(); if (ac.kind === 'slugline' || ac.kind === 'location') return; }
+      if (e.key === 'Enter' && acIndex >= 0) { e.preventDefault(); acceptAutocomplete(); if (ac.kind === 'slugline' || ac.kind === 'location') return; }
       if (e.key === 'Escape') { e.preventDefault(); setAcDismissed(acSig); return; }
     }
     if (choosing.key(e)) return;
@@ -1141,7 +1167,8 @@ export function ScriptEditor({ id }: { id: string }) {
       flushNow();
       navigate(`/page/${place.section}`);
     },
-    cards: () => (oneScript ? namedCards(getBinderPages(project!.id).filter((e) => e.pageType === 'board')) : []),
+    // (a script keeps straight marks: a Card's curled name goes in straight)
+    cards: () => (oneScript ? namedCards(getBinderPages(project!.id).filter((e) => e.pageType === 'board')).map((c) => ({ ...c, name: unCurl(c.name), also: c.also.map(unCurl) })) : []),
     script: () => (oneScript ? project!.id : id),
     // Rename Everywhere's places on this Section, underlined on its sheet (reorg/ScriptRename.tsx): the words are not touched
     underline: (places) => underlineOnSheet(places.filter((p) => p.section === id).flatMap((p) => { const index = docIndexById.get(p.id); return index === undefined ? [] : [{ index, start: p.edit.start, end: p.edit.start + p.edit.removed }]; })),

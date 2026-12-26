@@ -28,6 +28,7 @@ import { SaidTile } from './SaidTile';
 import { saidCarded, saidKept, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
 import { carrySaid, setSaid, shutSaid, useSaid } from './whereSaidState';
 import { fromWorld } from './world/worldTrip';
+import { unCurl } from '../store/curly';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 const lineKey = (l: Line): string => `${l.section} ${l.element ?? ''} ${l.from}`;
@@ -255,7 +256,7 @@ function SaidView({ entryId }: { entryId: string }) {
       const editor = document.querySelector<HTMLElement>('.forward-only-editor');
       const words = editor ? editorPlainText(editor) : '';
       // where her sentence stands now (she may have written above it since it was read)
-      let from = words.slice(at.from, at.from + at.sentence.length) === at.sentence ? at.from : words.indexOf(at.sentence);
+      let from = unCurl(words.slice(at.from, at.from + at.sentence.length)) === unCurl(at.sentence) ? at.from : unCurl(words).indexOf(unCurl(at.sentence));
       if (!editor || from < 0) { if (++frames < LOOK_FRAMES) frame = requestAnimationFrame(settle); return; }
       const moved = from - at.from;
       light(editor, mine.flatMap((l) => l.marks.map(([a, b]) => ({ at: l.from + a + moved, end: l.from + b + moved }))), (x) => x >= from && x < from + at.sentence.length);

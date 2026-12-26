@@ -7,6 +7,7 @@ import { attachHiddenMarkEditing, hiddenMarkEditingFor } from '../../store/hidde
 import { placeCaret } from '../../store/hiddenMarksDom';
 import { revealCaret } from '../../store/caretInView';
 import { applyEmDash, findEmDashTrigger } from '../../store/emDash';
+import { curls, curlTyped, dashBefore } from '../../store/curly';
 import { classifyEditKind, createTextUndoStack, type EditKind, type TextUndoStack } from '../../store/textUndo';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../../store/voiceWall';
 import { bodyIsEmpty } from '../../store/guided';
@@ -28,11 +29,20 @@ import { edgeHere } from '../../store/pageEdge';
 import { rewriteTag, type TagAt } from '../../store/cardTags';
 import { escapeTyped } from '../../store/hiddenMarks';
 import { penField } from '../../store/penHold';
+import { useFileUrl } from '../../store/useFileUrl';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
+/** The picture at the head of its Card's window. */
+function PopupPicture({ file }: { file: string }) {
+  const url = useFileUrl(file);
+  return url ? <img className="board-popup-picture" src={url} alt="" draggable={false} /> : null;
+}
+
 export function BoardCardPopup({
-  initialText, onWrite, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside, face,
+  initialText, onWrite, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside, face, picture,
 }: {
+  // A PICTURE CARD OPENS ON ITS PICTURE (Fable, Dec 26, the comic walk): as large as the window gives, with its words under it to write in, then Kind and Write This.
+  picture?: string;
   // THE FACE of a Person or a House (reorg/CardFields.tsx, CardFace): the portrait or crest at the left, her name large beside it, the fields under both. Absent, the Card is as it was.
   face?: ReactNode;
   // BESIDE THE PEOPLE CHART (reorg/PeopleChartView.tsx): the Card stands at the chart's right, nothing dims and the chart stays pressable. Esc closes it as ever; Tab is not held inside it. Absent, the pop-up.
@@ -165,6 +175,7 @@ export function BoardCardPopup({
     // that file's own comment for the full "why beforeinput, why the
     // guard" reasoning — not repeated here).
     let justTypedSpace = false;
+    let justTypedOne = false;   // one character of hers just typed: what a curly quote looks at
     let applyingEmDash = false;
     // FX6 S1 — the real, walkable undo/redo stack (store/textUndo.ts's own
     // header comment carries the full mechanism-choice + coalescing-
@@ -238,6 +249,18 @@ export function BoardCardPopup({
           return;
         }
       }
+      // CURLY QUOTES (Fable, Dec 26): the Page's own two steps, so one Ctrl+Z gives the straight mark back
+      const curled = justTypedOne && curls() && caret ? curlTyped(plain, caret - 1) : null;
+      justTypedOne = false;
+      if (curled) {
+        undoStack.record({ text: plain, caret }, 'boundary');
+        commit(curled);
+        undoStack.record({ text: curled, caret, own: true }, 'atomic');
+        const dashed = dashBefore(curled, caret! - 1);
+        if (dashed) { commit(dashed.text); undoStack.record({ text: dashed.text, caret: caret! - dashed.cut, own: true }, 'atomic'); redecorate(dashed.text, caret! - dashed.cut); return; }
+        redecorate(curled, caret);
+        return;
+      }
       undoStack.record({ text: plain, caret }, kind);
       redecorate(plain, caret);
     };
@@ -295,7 +318,7 @@ export function BoardCardPopup({
     const onMarkKey = (e: KeyboardEvent) => { marks.markKey(e); };
     // TYPED-LITERAL: a composition's committed text is typed text too - captured at its start, escaped at its end
     const onCompStart = () => { marks.reset(); marks.noteComposition(); composing = true; };
-    const onCompEnd = () => {
+    const onCompEnd = (e?: Event) => {
       composing = false;
       let { plain, caret } = readEditorPlainText(rawText(), getCaretOffset(el));
       const lit = marks.repairInput(plain);
@@ -305,6 +328,9 @@ export function BoardCardPopup({
       // early while `composing` is true).
       undoStack.record({ text: plain, caret }, 'atomic');
       commit(plain);
+      const said = (e as CompositionEvent | undefined)?.data ?? '';
+      const curled = curls() && caret && /["']$/.test(said) ? curlTyped(plain, caret - 1) : null;
+      if (curled) { commit(curled); undoStack.record({ text: curled, caret: caret!, own: true }, 'atomic'); redecorate(curled, caret); return; }
       redecorate(plain, caret);
     };
     const onBeforeInput = (e: InputEvent) => {
@@ -313,6 +339,7 @@ export function BoardCardPopup({
       // ForwardOnlyEditor.tsx's own onBeforeInputDraft: only a genuinely
       // just-typed space arms the em-dash trigger check in onInput.
       justTypedSpace = it === 'insertText' && e.data === ' ';
+      justTypedOne = it === 'insertText' && e.data?.length === 1;
       // FX6 S1 — classify the upcoming edit for the undo stack (store/
       // textUndo.ts's own classifyEditKind — shared with ForwardOnlyEditor.
       // tsx so the two surfaces can't drift).
@@ -565,7 +592,7 @@ export function BoardCardPopup({
       style={beside ? ({ '--pc-top': `${beside.top}px`, '--pc-right': `${beside.right}px`, '--pc-card': `${beside.width}px`, '--pc-bottom': beside.bottom !== undefined ? `${beside.bottom}px` : undefined } as CSSProperties) : undefined}>
       <div
         ref={dialogRef}
-        className={`${panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}${face ? ` board-popup--face${panel ? ' board-popup--panel' : ''}` : ''}`}
+        className={`${panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}${face ? ` board-popup--face${panel ? ' board-popup--panel' : ''}` : ''}${picture ? ' board-popup--picture' : ''}`}
         data-talk-card={talk ? '' : undefined}
         role="dialog"
         aria-modal={beside ? undefined : true}
@@ -624,8 +651,9 @@ export function BoardCardPopup({
             <span aria-hidden="true">{'\u00d7'}</span>
           </button>
         </div>
-        {face}
-        {facts}
+        {picture && <PopupPicture file={picture} />}
+        {!picture && face}
+        {!picture && facts}
         <div
           ref={elRef}
           className="board-popup-editor"
@@ -636,6 +664,8 @@ export function BoardCardPopup({
           aria-label={`${lex('board')} text box`}
           style={cardTypeStyle(fontFace, fontSize)}
         />
+        {picture && face}
+        {picture && facts}
         {panel}
         {tagList}
         {onWrite && <button type="button" className="board-popup-write" data-card-write="" onClick={onWrite}>{dt('cardWriteThis')}</button>}

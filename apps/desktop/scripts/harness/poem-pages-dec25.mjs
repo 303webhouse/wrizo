@@ -1,7 +1,7 @@
 // EVERY POEM OF A COLLECTION BEGINS A PAGE (NOMAD, Dec 25; Fable, 4:36 pm: "In a Poetry Collection every poem begins a page: in the count at the foot, in Publish, in the PDF and the Word file, and its Contents says that page"). As she does it:
 // New, Poem, Poetry Collection; two poems written; no reload. The rules themselves, without a browser: verse-unit-dec24.mjs V6 and V7.
 //   (successor, Dec 26: 9 pages were 6 and the names her own first lines: "Poem 1" to "Poem 5" stay out of print, so the three with no words are on no page)
-//   E1  the foot of Poem 2 says page 4 of 9: Title Page, Contents, Poem 1, then hers
+//   E1  the foot of Poem 2 says page 3 of 3: Contents, Poem 1, then hers (the empty Sections and the Title Page of a Doc with no name take no page; Fable, Dec 26, 12:17 pm)
 //   E2  Publish's Contents gives each Section after it the next page, 3 to 9
 //   E3  Export says 9 Pages, the PDF has 9, and the Word file begins eight of its nine Sections on a new page
 //   E4  Poem 2 moved before Poem 1: the Contents and the foot follow
@@ -34,8 +34,14 @@ try {
     const steps = [await press('[data-category="reorg-docs"]'), await press('.wz-one-new', 1200), await press('[data-new-more="poem"]', 700), await press('[data-new-list="poem"] [data-new-preset="poetry-collection"]', 2200)];
     steps.push(await section('Poem 1')); await write(['At low water the road comes up', 'white as a held breath.']); const f1 = await foot();
     steps.push(await section('Poem 2')); await write(['It keeps the hour and the hand', 'that would not let it swing.']); const f2 = await foot();
-    ok('E1 the foot says Poem 1 on page 3 of 5, and Poem 2, when it is written, on page 4 of 6 (those with no words and no title of hers go nowhere)', steps.every(Boolean) && J(f1) === '[3,5]' && J(f2) === '[4,6]', { steps, f1, f2 });
-    const pub = await press('.desk-mode-tab[data-mode-key="publish"]', 3500), c1 = await contents();
+    // SUPERSEDED (Fable, Dec 26, 12:17 pm: the foot counts what goes out, so a Section with nothing in it has no page but the one she is in). The old line verbatim:
+    //> ok('E1 the foot says Poem 1 on page 3 and Poem 2 on page 4, of 9', steps.every(Boolean) && J(f1) === '[3,9]' && J(f2) === '[4,9]', { steps, f1, f2 });
+    // SUPERSEDED (NOMAD's successor of Dec 26, by the same 12:17 pm ruling: in the join the empty Sections and the unnamed Title Page stay home). The old line verbatim:
+    //> ok('E1 the foot says Poem 1 on page 3 of 5, and Poem 2, when it is written, on page 4 of 6 (those with no words and no title of hers go nowhere)', steps.every(Boolean) && J(f1) === '[3,5]' && J(f2) === '[4,6]', { steps, f1, f2 });
+    ok('E1 the foot says Poem 1 on page 2 of 2, then Poem 2 on page 3 of 3', steps.every(Boolean) && J(f1) === '[2,2]' && J(f2) === '[3,3]', { steps, f1, f2 });
+    // SUPERSEDED (Fable, Dec 26, 10:28 am: Sections with nothing in them stay home until she ticks them; E2 to E4 read the whole Doc, so every Section is ticked first). The old line verbatim:
+    //> const pub = await press('.desk-mode-tab[data-mode-key="publish"]', 3500), c1 = await contents();
+    const pub = await press('.desk-mode-tab[data-mode-key="publish"]', 3500) && await press('[data-pub-all]', 2000), c1 = await contents();
     //> const WANT = ['Poem 1', 'Poem 2', 'Poem 3', 'Poem 4', 'Poem 5', 'Notes', 'Acknowledgments'].map((n, k) => [n, k + 3]);
     // (successor, Dec 26: "Poem 1" is no title and stays out; Fable, 11:52 am)
     const WANT = ['At low water the road comes up', 'It keeps the hour and the hand', 'Notes', 'Acknowledgments'].map((n, k) => [n, k + 3]);
@@ -51,7 +57,11 @@ try {
     if (g) { await app.mouseMove(g.x + 20, g.y); await sleep(150); await app.mouseMove(g.x, g.y); await sleep(150); await app.mouseDown(g.x, g.y); for (let k = 1; k <= 12; k += 1) { await app.mouseMove(g.x + 1, g.y + (g.to - g.y) * k / 12); await sleep(35); } await app.mouseUp(g.x + 1, g.to); await sleep(3000); }
     const moved = (await contents() ?? []).slice(0, 2);
     await press('.desk-mode-tab[data-mode-key="draft"]', 2500); const f3 = await foot();
-    ok('E4 Poem 2 moved first: the Contents says 3 for it and 4 for Poem 1, and its own foot says 3 of 9', !!g && J(moved) === J([['It keeps the hour and the hand', 3], ['At low water the road comes up', 4]]) && J(f3) === '[3,6]', { g, moved, f3 });
+    // SUPERSEDED (Fable, Dec 26, 12:17 pm: the foot counts what goes out. Publish has every Section ticked here, so its Contents is as it was). The old line verbatim:
+    //> ok('E4 Poem 2 moved first: the Contents says 3 for it and 4 for Poem 1, and its own foot says 3 of 9', !!g && J(moved) === J([['Poem 2', 3], ['Poem 1', 4]]) && J(f3) === '[3,9]', { g, moved, f3 });
+    // SUPERSEDED (NOMAD's successor of Dec 26, by the same 12:17 pm ruling: in the join the empty Sections and the unnamed Title Page stay home). The old line verbatim:
+    //> ok('E4 Poem 2 moved first: the Contents says 3 for it and 4 for Poem 1, and its own foot says 3 of 9', !!g && J(moved) === J([['It keeps the hour and the hand', 3], ['At low water the road comes up', 4]]) && J(f3) === '[3,6]', { g, moved, f3 });
+    ok('E4 Poem 2 moved first: the Contents says 3 for it and 4 for Poem 1, and its own foot, which counts what goes out, says 2 of 3', !!g && J(moved) === J([['It keeps the hour and the hand', 3], ['At low water the road comes up', 4]]) && J(f3) === '[2,3]', { g, moved, f3 });
     // E5: one poem in two parts
     const five = [await press('[data-category="reorg-docs"]'), await press('.wz-one-new', 1200), await press('[data-new-more="poem"]', 700), await press('[data-new-list="poem"] [data-new-preset="poem"]', 2200)]; await write(['At low water the road comes up', 'white as a held breath.']); await menuAt(app, 'left', 'parts');
     five.push(await press("[...document.querySelectorAll('.wz-sliver-panel button')].filter((e) => /New Section/.test((e.getAttribute('aria-label') || '') + ' ' + (e.title || '') + ' ' + e.textContent))", 1800)); await write(['It keeps the hour and the hand', 'that would not let it swing.']); await menuAt(app, 'left', 'parts'); const two = await ev("document.querySelectorAll('[data-reorg-parts] [data-part-row]').length"), f5 = await foot();

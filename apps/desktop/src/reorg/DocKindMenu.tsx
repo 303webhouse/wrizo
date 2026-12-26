@@ -50,11 +50,11 @@ export interface DocMenuExtra { key: string; label: string; attrs: Record<string
 const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'sources', 'appendix', 'index'];
 // a story is offered a book's pages, in a book's order (Fable, Dec 26)
 const BOOK_SPECIALS: readonly SpecialKind[] = ['title', 'copyright', 'dedication', 'epigraph', 'toc', 'ack', 'about', 'sources', 'appendix', 'index'];
-const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay', 'stage'];
+const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'everyday', 'screenplay', 'stage'];
 /** her Page's own family first, as in the Plan's list: a story's opened on Academic (Fable, Dec 25) */
 const LEAD_GROUP: Readonly<Record<string, PresetGroup>> = { paper: 'academic', work: 'business', article: 'web' };
 const groupsFor = (kind: string | null): readonly PresetGroup[] => { const lead = LEAD_GROUP[kind ?? ''] ?? 'creative'; return [lead, ...GROUPS.filter((g) => g !== lead)]; };
-const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', stage: 'reorgPresetGroupStage', screenplay: 'reorgPresetGroupScreenplay' } as const;
+const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', stage: 'reorgPresetGroupStage', everyday: 'reorgPresetGroupEveryday', screenplay: 'reorgPresetGroupScreenplay' } as const;
 
 export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }: { entry: JournalEntry; docId: string | null; host?: DocMenuHost; beforeWrite: () => void; /** no New button stands beside it */ alone?: boolean; extra?: DocMenuExtra[]; /** special ones not to offer: a script that has its Title Page */ without?: SpecialKind[] }) {
   const { t } = useDeskLexicon();

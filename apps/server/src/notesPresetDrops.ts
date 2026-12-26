@@ -5,7 +5,7 @@
 // THE RULE NICK SIGNED ON DEC 14 HOLDS: her words, letter for letter, and the only thing the AI adds is a question. A row's name is one to six words, every one hers or on the small fixed list below; its
 // question passes What's Missing?'s own drops, or the row stands without it. Nothing else of the reply is read: no praise, no summary, no advice.
 import { FUNCTION_WORDS } from './studioWords';
-import { herForms, isCleanQuestion, newNames, wordsNotHers } from './studioDrops';
+import { asHers, herForms, isCleanQuestion, newNames, straight, wordsNotHers } from './studioDrops';
 
 export const NOTES_MAX = 40_000;
 export const MAX_ROWS = 24;
@@ -41,7 +41,7 @@ export const notesMessage = (b: NotesBody): string => `NOTES:\n${b.notes}`;
 
 const SMALL = new Set<string>([...FUNCTION_WORDS, ...SHAPE_WORDS].map((w) => w.toLowerCase()));
 const stem = (w: string): string => w.toLowerCase().replace(/['’]s$/, '').replace(/(ing|ed|es|ly|s)$/, '');
-const words = (s: string): string[] => s.toLowerCase().match(/[\p{L}\p{N}'’-]+/gu) ?? [];
+const words = (s: string): string[] => straight(s).toLowerCase().match(/[\p{L}\p{N}'-]+/gu) ?? [];
 /** a question opens with a question's word: TUTOR-B's list (questionDrops.ts) and, for her notes, seven more (Fable, Dec 24, 2:11 pm). "Find the rule…?" is an order with a hook on it. "or" may stand: both sides are hers */
 const OPENS = /^(who|whose|what|when|where|why|how|is|does|has|which|do|did|are|was|were|can)\b/i;
 
@@ -64,7 +64,7 @@ export function readRows(reply: string, notes: string): NotesRow[] | null {
   for (const r of raw.rows) {
     if (out.length >= MAX_ROWS) break;
     if (!isObj(r) || typeof r.name !== 'string') continue;
-    const name = r.name.replace(/\s+/g, ' ').trim();
+    const name = asHers(r.name.replace(/\s+/g, ' ').trim(), [notes]);
     if (!isHerName(name, have) || seen.has(name.toLowerCase())) continue;
     seen.add(name.toLowerCase());
     const level = r.level === 2 || r.level === 3 ? r.level : 1;

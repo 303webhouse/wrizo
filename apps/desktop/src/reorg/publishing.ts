@@ -14,7 +14,7 @@ import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
 import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
-import { exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
+import { pageBodyPlain, exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
 import { firstLine, poemLine } from '../store/entryText';
 import { wordCount, wordsInFigures } from '../store/wordCount';
 import { decorateMarkdownForCard } from '../store/draftDecoration';
@@ -32,7 +32,7 @@ import { docOfPage, partOfRow } from './backMenu/planPart';
 import { liveBoxes } from '../store/boxTombstones';
 import { markdownToHtml, plainToHtml, inlineHtml } from './publishingHtml';
 import { isBook, type PageSetup } from '../store/proseDoc';
-import type { BxPart } from './beforeExportRules';
+import { stayHome, type BxPart } from './beforeExportRules';
 import { readNotes, writeMarkers, noteStart, isNoteLine, markersIn } from './footnotes';
 import { castFigures, figureMarker, liftFigures, putFigures, stripMarkers, withFigureStyle, type FigureCounters, type FigureWords, type OutFigure } from '../store/figureOut';
 import { castEntries } from '../store/worldSections';
@@ -51,7 +51,7 @@ import type { PdfPage, ProsePdf } from '../store/prosePdf';
 import type { PdfFace } from '../store/pdfFaces';
 import { writers } from './writers';   // the Word and PDF writers, in their own file
 import { firstPlanOf } from '../store/planShowing';
-import { docCalled, unnamedDoc } from '../store/docName';
+import { docCalled, docTitle, unnamedDoc } from '../store/docName';
 import type { Cover } from './bookCover';
 import { withInk } from './publishInk';
 
@@ -166,24 +166,31 @@ function pageKeys(e: JournalEntry): { page: Partial<PageSetup> } | Record<string
   return Object.keys(page).length ? { page } : {};
 }
 
-/** A Part with no words and no ink: the one rule the sheet's "Nothing written in this Part yet." and Before You Export's count both use. */
-const isEmptyPart = (e: JournalEntry, words: number): boolean => words === 0 && !(e.strokes && e.strokes.length > 0);
+/** A Part with no words, no ink and no figure: the one rule the sheet's "Nothing written in this Part yet." and Before You Export's count both use. */
+const isEmptyPart = (e: JournalEntry, words: number): boolean => words === 0 && !(e.strokes && e.strokes.length > 0) && liftFigures(e.text ?? '', guideFor(e.id), { figure: 0, table: 0 }, figureWords()).figures.length === 0;
 
 /** What Before You Export reads (reorg/beforeExportRules.ts): each Part of the Doc in its order, with its number, its heading and whether it has no words. Light: no markup is built. */
 export function publicationFacts(entryId: string): BxPart[] {
   const { docId, rows } = publicationList(entryId);
   const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
-  // a Contents that fills itself has its rows to send: it is not a Section with no words
   const named = rows.map((r) => { const e = getJournalEntry(r.id); return { id: r.id, name: e?.pageSettings?.name?.trim() ?? '', level: r.level, ...(e && menuTypeOf(r.id) === 'poem' ? { poem: true, text: e.text ?? '' } : {}) }; });
-  return rows.map((r) => {
+  const titled = !!docId && !unnamedDoc(getProject(docId)?.title);   // a named Doc's Title Page prints her name for it
+  const lists = new Set<string>();   // her Contents that fill themselves: asked after, by their rows
+  const facts = rows.map((r) => {
     const e = getJournalEntry(r.id);
-    const fills = !!e && buildsContents(e) && contentsRows(r.id, named).length > 0;
+    if (e && buildsContents(e)) lists.add(r.id);
     // her Index and a list that builds itself (her Sources, her world) store no words of their own: what they build is what goes out
     const built = !!e && (docId && isIndexSection(e) ? indexLines(indexOf(docId)).length > 0 : buildsItself(e) && !!withBuilt(e, cited).text);
-    // her Map Section is its picture: never a Section with no words
-    return { id: r.id, n: r.n, heading: r.heading, empty: !e || (!fills && !built && !isMapSection(e) && !treeStands(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
+    // her Map Section is its picture: never a Section with no words, where there is land to draw
+    return { id: r.id, n: r.n, heading: r.heading, level: r.level, ...(e && isTitlePage(e) ? { bare: true, ...(titled ? { builds: true } : {}) } : {}), empty: !e || (!lists.has(r.id) && !built && !(isMapSection(e) && mapFigure(e, figureWords())) && !treeStands(e) && isEmptyPart(e, wordCount(pageBodyPlain(e)))) };
   });
+  // a Contents lists what goes out (Fable, Dec 26, 12:17 pm: the same ones as the count at the foot), and with nothing to list it has nothing in it
+  const home = new Set(stayHome(facts));
+  return facts.map((p) => (lists.has(p.id) && !contentsRows(p.id, named.filter((x) => !home.has(x.id))).length ? { ...p, empty: true } : p));
 }
+
+/** The Sections that stay home until she ticks them (beforeExportRules.ts): what the Export window, Publish and printing leave unticked as they open. */
+export const homeOf = (entryId: string): string[] => stayHome(publicationFacts(entryId));
 
 /** The Doc this page is a Part of, read from the store (the caller flushes the open page's typing first). Null: no such page. With `said`, her Comments go with the words, for the Word file alone: their ends are written into a copy of each Part's words and their own words are gathered there (store/commentAnchors.ts). */
 export function readPublication(entryId: string, said?: string[], /** her Index's marks, written into a copy of each Section's words (reorg/indexActs.ts) */ mark?: (id: string, text: string) => string): PubDoc | null {
@@ -252,7 +259,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : tpl === 'bibliography' ? files.src.split(/\n{2,}/).filter((p) => p.trim()).map((p) => `<p>${p.split('\n').map(inlineHtml).join('<br>\n')}</p>`).join('\n') : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
       ...(story ? { story } : {}),
       view: story ? storyView(story, goes, lifted.text, lifted.figures) : faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => { const numbered = !!(prose && menuTypeOf(e.id) === 'poem' && lineNumbersOn(e.id)); const poem = prose && menuTypeOf(e.id) === 'poem', plain = (x: string) => (poem ? verseTurns(decorateMarkdownForCard(x, null), x) : decorateMarkdownForCard(x, null)), draw = (x: string) => (numbered ? verseMarks(plain(x), x) : plain(x)); return lifted.figures.length === 0 ? draw(t) : putFigures(draw(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text), lifted.figures, 'html', inlineHtml); }, !!nb),
-      empty: builds || index ? !e.text : !chart && !family && isEmptyPart(e, words) && lifted.figures.length === 0,
+      empty: builds || index ? !e.text : !(chart && map) && !(family && tree) && isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(chart || (family && !tree) ? { bare: true } : {}), ...(tree ? { pictured: true } : {}),
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
@@ -295,7 +302,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     p.empty = false;
     p.view = `<span class="wz-toc">${toc.map((r) => `<span class="wz-toc-row" data-toc="${esc(r.id)}" style="--toc-level:${r.level}">${esc(r.name)}</span>`).join('\n')}</span>`;
   }
-  const title = made && set && !unnamedDoc(set.title) ? set.title : null;
+  const title = made && set ? docTitle(set) : null;
   return { docId: made && set ? set.id : null, title, name: (made && set ? docCalled(set) : parts[0]?.heading) ?? '', parts, ...(book !== null ? { book } : {}), ...(said ? { comments: said } : {}) };
 }
 
@@ -435,9 +442,11 @@ export interface PubFile { filename: string; content: string; count: number; mim
 
 const MIME: Record<PubFormat, string> = { md: 'text/markdown', txt: 'text/plain', html: 'text/html' };
 
-// what a file is called: the Page's name, and how many of its Sections went when not all of them did
+// what a file is called: the Page's name, and how many of its Sections went when she left one out (one with nothing in it stays home by itself: that is not her leaving it out)
 export function fileBase(doc: PubDoc, ids: readonly string[] | null, count: number): string {
-  const some = ids !== null && chosenParts(doc.parts, ids).length < doc.parts.length;
+  const kept = ids === null ? null : new Set(chosenParts(doc.parts, ids).map((p) => p.id));
+  const home = kept !== null && kept.size < doc.parts.length ? new Set(homeOf(doc.parts[0]!.id)) : null;
+  const some = home !== null && doc.parts.some((p) => !kept!.has(p.id) && !home.has(p.id));
   return safeFilenameBase(doc.name, dateStampFallback()) + (some ? ` (${count} of ${doc.parts.length} ${partsWord()})` : '');
 }
 
