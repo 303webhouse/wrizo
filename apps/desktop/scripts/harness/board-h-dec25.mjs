@@ -170,10 +170,10 @@ await withHarness(async (app) => {
 
   // H10 a new Board
   await ev(`window.wrizoCreateJournalPage({ id: 'bh-new', text: 'New One', pageType: 'board', source: 'page', origin: 'loose', createdAt: new Date().toISOString(), boxes: [] }); window.wrizoFlushNow(); location.hash = '#/page/bh-new'; null`);
-  await soft("!!document.querySelector('.board-popup-editor')", 'a Card on the new Board'); await sleep(700);
-  const born = await ev("({ cursor: document.activeElement?.classList?.contains('board-popup-editor') ?? false, cards: document.querySelectorAll('.board-canvas [data-box-id]').length })");
+  await soft("!!document.querySelector('.board-canvas [data-box-id]')", 'a Card on the new Board'); await sleep(700);
+  const born = await ev("({ window: !!document.querySelector('.board-popup-editor'), chosen: document.querySelector('.board-canvas [data-box-id]')?.getAttribute('data-selected'), cards: document.querySelectorAll('.board-canvas [data-box-id]').length })");
   await frame('board-h-new');
-  ok('H10 a new Board opens with one Card and her cursor in it', born.cursor && born.cards === 1, born);
+  ok('H10 a new Board opens with one blank Card standing on it, chosen, and no window over it', !born.window && born.chosen === 'true' && born.cards === 1, born);
   const looks = {};
   for (const theme of ['plateau', 'flux']) {
     await ev(`window.wrizoTheme.set(${J(theme)}); null`);
