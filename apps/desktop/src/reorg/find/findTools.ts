@@ -156,7 +156,6 @@ export const FIND_TOOLS: readonly FindTool[] = [
   // THE WORDS THAT FOUND NOTHING (Fable, Dec 25, 7:49 am)
   tool('typeface', 'typeFace', ['inkLetterText'], 'look', ['font', 'typeface', 'serif', 'lettering'], { press: [front('text')], light: '[data-font-line] .wz-type-face, .wz-sliver-type .wz-type-face', needs: 'prose' }),
   tool('size', 'typeSizeWord', ['inkLetterText'], 'look', ['font size', 'text size', 'type size', 'bigger', 'smaller', 'larger'], { press: [front('text')], light: '[data-font-line] .wz-type-num, .wz-sliver-type .wz-type-num', needs: 'prose' }),
-  tool('worldroom', 'worldRoom', ['findLeftRail'], 'board', ['world', 'my world', 'people and places', 'story world'], { press: ['[data-world-door]'], needs: 'world' }),   // "world" offered it beside her Page and never the room itself (NOMAD, Dec 26)
   tool('worldbeside', 'findWorldBeside', ['drawerPlaceNotes'], 'board', ['split screen', 'beside', 'side by side', 'your world', 'world beside'], { press: [back('links')], light: '[data-world-beside]', needs: 'world' }),
   tool('starchart', 'terrainKindStars', ['findMap'], 'board', ['star chart', 'stars', 'constellation', 'sky'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="stars"]'], needs: 'map' }),
   tool('town', 'terrainKindTown', ['findMap'], 'board', ['town', 'city', 'streets', 'village'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="town"]'], needs: 'map' }),
