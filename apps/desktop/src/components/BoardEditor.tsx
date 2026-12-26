@@ -2164,6 +2164,12 @@ export function BoardEditor({ id }: { id: string }) {
           }
         }
         setSelectedId(cur => cur ?? closingId);   // the Card she has closed is the chosen one, a new one too: the keys go on from it (the walk with no mouse)
+        requestAnimationFrame(() => requestAnimationFrame(() => {   // and it has the keyboard, not the square on the strip that made it; never taken from where she has pressed since
+          const on = document.activeElement, el = canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${CSS.escape(closingId)}"]`);
+          if (!el || popupBoxIdRef.current || (on && on !== document.body && !on.closest('[data-board-strip], .wz-edge-left'))) return;
+          if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+          el.focus({ preventScroll: true });
+        }));
         setPopupBoxId(null);
       }}
     />

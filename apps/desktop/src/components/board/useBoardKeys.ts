@@ -25,6 +25,7 @@ export function useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef,
     const onKey = (e: KeyboardEvent) => {
       if (popupBoxIdRef.current) return;
       if (e.key === 'Escape') {
+        if (e.defaultPrevented) return;   // the Escape that has just shut a Card is spent: the Card stays the chosen one (its window was gone before this was asked)
         // CONNECTOR-A - Esc cancels connection mode (the pointer effect owns the mode, so it is asked to end it).
         if (threadArmedFromRef.current != null) {
           connectEndRef.current?.();

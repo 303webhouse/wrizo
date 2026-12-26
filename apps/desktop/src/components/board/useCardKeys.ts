@@ -11,7 +11,7 @@ export interface LineHands { wait: boolean; from?: (id: string) => void; done?: 
 // a key that belongs to a field, a menu, a window or a list with keys of its own
 const THEIRS = 'input, textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"], [role="menu"], .wz-ctx, [role="dialog"], [role="tree"], [role="listbox"], .wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel';
 // what the arrows alone already move along
-const THEIR_ARROWS = '[role="tablist"], [role="tab"], [role="radiogroup"], [role="radio"], [role="slider"], [role="separator"], video, audio';
+const THEIR_ARROWS = '[role="toolbar"], [role="tablist"], [role="tab"], [role="radiogroup"], [role="radio"], [role="slider"], [role="separator"], video, audio';
 const RUN_MS = 1500;
 
 /** THE CHOSEN CARD BY KEYS (components/board/cardKeys.ts says which and how far). A run of moves is one Undo. */
