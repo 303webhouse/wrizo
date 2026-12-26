@@ -16,7 +16,7 @@ import { recentUsed, rememberUsed } from '../doors/doorMemory';
 import { PresetNoteButton } from '../PresetNote';
 import { PRESET_NOTES } from '../presetNotes';
 import { GuidePanel } from '../GuidePanel';
-import { railProjects } from '../railData';
+import { useProjects } from '../panels/onePages';
 import { openInText } from '../pageStage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { getJournalEntry } from '../../store/persistence';
@@ -68,7 +68,7 @@ function Window({ ask }: { ask: NewAsk }) {
   const mineCount = mine.length + myBoards.length;
   // My Presets goes with the Plans switch (a device that asked for ?plans=0 has neither, as at the old doors)
   const mineOn = plansOn(useTheme());
-  const projects = useMemo(() => railProjects(''), []);
+  const projects = useProjects();   // by the names her lists show: "Goes in" offered "Top Drawer" for what every list calls My Project (the walk, Dec 25)
   const placeName = place === null ? t('nwOnItsOwn') : projects.find((p) => p.id === place)?.name ?? t('reorgUntitled');
   // the Board column holds the Visual presets too, as the old Boards list did (Fable, Dec 25, 5:01 am): a press makes the Board from it; what each makes is searched with its name, so "comic" finds Thumbnail Sheet, Manga Five and Scroll Strip as well
   const items = useMemo(() => newList(t), [t]);   // reorg/newWindow/newList.ts: Find or Do offers these too

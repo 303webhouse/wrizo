@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getDrawer, getJournalEntries, getJournalEntry, getProject, getProjects, getSystemKind, importDraft, isAutoSet } from '../store/persistence';
-import { isDefaultRoot } from '../store/place';
+import { getBinderPages, getDrawer, getJournalEntries, getJournalEntry, getProject, getProjects, getSystemKind, importDraft, isAutoSet } from '../store/persistence';
+import { compareSections, isDefaultRoot } from '../store/place';
+import { firstLine } from '../store/entryText';
 import { useLexicon } from '../store/themeLexicon';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
@@ -45,6 +46,7 @@ export const KIND_CHOICES: { key: ImportKind; label: DeskTermId; hint: DeskTermI
   { key: 'note', label: 'importKindNote', hint: 'importKindNoteHint' },
 ];
 const fill = (s: string, vals: Record<string, string>): string => Object.entries(vals).reduce((acc, [k, v]) => acc.split(`{${k}}`).join(v), s);
+const cutAtWord = (s: string): string => (s.length <= 60 ? s : `${s.slice(0, 60).replace(/\s+\S*$/, '')}…`);
 
 /** The Page the rail stands on while this screen is open: the one she pressed the row on, else the one she last left, else her latest Page. Null when she has none (the screen then keeps the old, unframed look). */
 export function standIn(fromId: string | undefined): JournalEntry | null {
@@ -153,6 +155,9 @@ export function ImportDraft() {
   // Step 0 (the unscoped door only): pick the binder to import into.
   if (!binderId) {
     const projects = getProjects();
+    // two choices under one name are told apart by her own first words (a document made on its own with Sections is "Untitled": the walk, Dec 25, offered it five times)
+    const toldBy = (p: (typeof projects)[number]): string => (projects.some((o) => o.id !== p.id && shownName(o, t) === shownName(p, t))
+      ? cutAtWord(firstLine(getBinderPages(p.id).sort(compareSections).find((e) => e.pageType !== 'board' && e.text.trim())?.text ?? '')) : '');
     return wrap(
       <>
         {back}
@@ -162,7 +167,7 @@ export function ImportDraft() {
         {(files || scriv) && <p className="import-sub" data-import-held>{fill(t('importFileHeld'), { name: files ? files[0].name : givenName(scriv!) })}</p>}
         <div className="import-binders">
           {projects.map(p => (
-            <button key={p.id} type="button" className="import-binder" onClick={() => setBinderId(p.id)}>{shownName(p, t)}</button>
+            <button key={p.id} type="button" className="import-binder" onClick={() => setBinderId(p.id)}>{shownName(p, t)}{toldBy(p) ? <span className="import-binder-words">{toldBy(p)}</span> : null}</button>
           ))}
           {projects.length === 0 && <span className="import-empty">{fill(t('importPickNone'), { nouns: lexMany('binder').toLowerCase(), noun })}</span>}
         </div>

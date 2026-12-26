@@ -2,6 +2,8 @@
 .desk-frame-foottool{ position:absolute; left:50%; bottom:4px; transform:translateX(-50%); width:var(--wz-anchor-w, min(calc(760px * var(--paper-scale, 1)), 60ch)); max-width:100%; z-index:3; pointer-events:none; display:flex; justify-content:flex-start; }
 /* Arbor's word count stands at the left end of its foot row: the microphone comes after it, not on it (the walk, Dec 25). The other looks keep the count or the meter in the middle */
 :root[data-theme='plateau'] .desk-frame-foottool{ box-sizing:border-box; padding-left:104px; }
+/* a padding to the right holds only while the count is short ("103 words · p. 1 of 1" runs past it, a longer one further), and the plain tracker (a look's own tracker turned off) writes its count at the left in every look: where a bar or that tracker is drawn, the microphone stands above it (the walk, Dec 25) */
+.desk-frame-stage:has(.desk-frame-instrument .mode-progress, .plain-tracker) > .desk-frame-foottool{ bottom:40px; }
 .wz-dictate{ pointer-events:auto; display:flex; align-items:center; gap:8px; min-width:0; max-width:48%; color:var(--text-mid, inherit); font-family:var(--font-ui, sans-serif); font-size:round(nearest, calc(12px + 3px * var(--wz-t, 0)), .5px); transition:opacity 240ms ease; }
 .desk-frame[data-writing='true'] .wz-dictate[data-dictate='off']{ opacity:0; pointer-events:none; }
 .wz-dictate-mic{ display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:28px; padding:0 6px; background:transparent; border:1px solid transparent; border-radius:3px; color:inherit; font:inherit; cursor:pointer; }
