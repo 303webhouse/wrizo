@@ -1,4 +1,5 @@
 import type { ScriptEl } from '../../types';
+import { stepFor, type MarkAct, type MarkStep } from '../../store/markActs';
 
 // SCRIPT #4: undo and redo across the whole script. Each line is its own short-lived editor, so the browser's undo stops at the edge of a line; this history holds the page's lines
 // instead. It lives in memory for as long as the page is open and saves nothing. A step is a reference to the page's immutable line array, so a step costs one array of pointers.
@@ -9,7 +10,7 @@ import type { ScriptEl } from '../../types';
 const MAX_STEPS = 300;
 const TYPING_PAUSE_MS = 1000;
 
-export interface ScriptSnap { elements: ScriptEl[]; activeId: string | null; caret: number }
+export interface ScriptSnap { elements: ScriptEl[]; activeId: string | null; caret: number; /** the mark act that led here, where one did */ act?: MarkAct }
 
 export interface ScriptHistory {
   past: ScriptSnap[];
@@ -75,22 +76,29 @@ export function noteKeyCaret(h: ScriptHistory, activeId: string, offset: number)
   h.present.caret = offset;
 }
 
-export function stepBack(h: ScriptHistory): ScriptSnap | null {
-  const to = h.past.pop();
-  if (!to) return null;
-  h.future.push(h.present);
-  h.present = to;
+/** An act on one of her marks is a step of its own (Fable, Dec 25: one Undo with the act that took it). */
+export function recordMarkAct(h: ScriptHistory, act: MarkAct): void {
+  advance(h, { elements: h.present.elements, activeId: h.present.activeId, caret: h.present.caret, act });
   h.typing = null;
-  return to;
 }
 
-export function stepForward(h: ScriptHistory): ScriptSnap | null {
+export function stepBack(h: ScriptHistory): (ScriptSnap & { mark?: MarkStep }) | null {
+  const to = h.past.pop();
+  if (!to) return null;
+  const was = h.present;
+  h.future.push(was);
+  h.present = to;
+  h.typing = null;
+  return was.act ? { ...to, mark: stepFor(was.act, 'undo') } : to;
+}
+
+export function stepForward(h: ScriptHistory): (ScriptSnap & { mark?: MarkStep }) | null {
   const to = h.future.pop();
   if (!to) return null;
   h.past.push(h.present);
   h.present = to;
   h.typing = null;
-  return to;
+  return to.act ? { ...to, mark: stepFor(to.act, 'redo') } : to;
 }
 
 // HER UNDO GOES WITH HER (Fable, Dec 25; as a Page's, store/textUndo.ts): a look at another Page and back opened the script with nothing to undo. The last few scripts' histories are kept while the app is open, and taken again where the script reads as it did.

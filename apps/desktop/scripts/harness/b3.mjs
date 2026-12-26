@@ -47,7 +47,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const LAPTOP_W = 1280;
 const WIDE_W = 2200;
-const LEGACY_W = 1099; // one px below DESKFRAME_MIN_WIDTH (1100) — the floor
+// SUCCESSOR (VISUAL-B, Dec 26; MOBILE-B one-app-640: the desk stands from 640 now, so the legacy branch is below it), verbatim:
+//> const LEGACY_W = 1099; // one px below DESKFRAME_MIN_WIDTH (1100) — the floor
+const LEGACY_W = 639; // one px below DESKFRAME_MIN_WIDTH (1100) — the floor
 
 const freshDesk = async (app, width = 1400, height = 900) => {
   await app.goto('/');
@@ -177,7 +179,9 @@ await withHarness(async (app) => {
     // preBoxBefore = await app.evalJs(`document.querySelector('[data-box-id="b3-preexisting"]').getBoundingClientRect().toJSON()`);
     console.log('B3 STATE before the wizard @' + width + ': ' + JSON.stringify(await app.evalJs(`(() => { const st = document.querySelector('.desk-frame-stage'); return { vars: st ? ['--board-l','--board-r','--board-strip'].map((k) => st.style.getPropertyValue(k)) : null, tools: document.querySelector('.wz-sliver-panel')?.getAttribute('data-open'), tutor: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), area: (() => { const a = document.querySelector('.board-area'); return a ? [a.style.marginLeft, a.style.width] : null; })(), card: document.querySelector('[data-box-id="b3-preexisting"]')?.getBoundingClientRect().left }; })()`)));
     await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…').click()");
-    await app.waitFor("!!document.querySelector('.deck-wizard-backdrop')", { label: `deck wizard open @${width}px` });
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+    //> await app.waitFor("!!document.querySelector('.deck-wizard-backdrop')", { label: `deck wizard open @${width}px` });
+    await app.waitFor("!!document.querySelector('[data-new-window][data-view=board]')", { label: `New's Every Preset open @${width}px` });
     await sleep(400); // clear the .28s blur/dim transition fully, same discipline fx4.mjs's own S5 section uses
     console.log('B3 STATE with the wizard open @' + width + ': ' + JSON.stringify(await app.evalJs(`(() => { const st = document.querySelector('.desk-frame-stage'); return { vars: st ? ['--board-l','--board-r','--board-strip'].map((k) => st.style.getPropertyValue(k)) : null, tools: document.querySelector('.wz-sliver-panel')?.getAttribute('data-open'), tutor: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), area: (() => { const a = document.querySelector('.board-area'); return a ? [a.style.marginLeft, a.style.width] : null; })(), card: document.querySelector('[data-box-id="b3-preexisting"]')?.getBoundingClientRect().left }; })()`)));
 
@@ -199,10 +203,13 @@ await withHarness(async (app) => {
       geomWhileOpen.canvas.w === canvasBefore.w && geomWhileOpen.canvas.h === canvasBefore.h, JSON.stringify({ before: canvasBefore, open: geomWhileOpen.canvas }));
     ok(`@${width}px: the pre-existing card's own rendered rect is BYTE-IDENTICAL with the wizard open vs. closed (no reflow anywhere under the pop-out)`,
       JSON.stringify(geomWhileOpen.preBox) === JSON.stringify(preBoxBefore), JSON.stringify({ before: preBoxBefore, open: geomWhileOpen.preBox }));
-    ok(`@${width}px: the wizard runs as a pop-out over the FADED board (blur+dim, the SAME .board-canvas-blurred the card popup already uses)`,
-      // SUPERSEDED (look A, fog pass 1): the wrap's own opacity stays 1 (the .55 fade sits on its inner board layer, .board-canvas-dim); original, verbatim:
-      // geomWhileOpen.blurred && geomWhileOpen.opacity < 0.7, JSON.stringify(geomWhileOpen));
-      geomWhileOpen.blurred && geomWhileOpen.opacity === 1, JSON.stringify(geomWhileOpen));
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions): New's view lays its own veil over the whole window. The former check, verbatim:
+    //> ok(`@${width}px: the wizard runs as a pop-out over the FADED board (blur+dim, the SAME .board-canvas-blurred the card popup already uses)`,
+    //> // SUPERSEDED (look A, fog pass 1): the wrap's own opacity stays 1 (the .55 fade sits on its inner board layer, .board-canvas-dim); original, verbatim:
+    //> // geomWhileOpen.blurred && geomWhileOpen.opacity < 0.7, JSON.stringify(geomWhileOpen));
+    const veil = await app.evalJs("(() => { const v = document.querySelector('.wz-new-over'); if (!v) return null; const r = v.getBoundingClientRect(); return { bg: getComputedStyle(v).backgroundColor, covers: r.width >= window.innerWidth - 1 && r.height >= window.innerHeight - 1 }; })()");
+    ok(`@${width}px [New successor]: New's view stands over the whole window on its own veil`, !!veil && veil.covers && !/rgba\(.*, 0\)$|transparent/.test(veil.bg), JSON.stringify(veil));
+      //> geomWhileOpen.blurred && geomWhileOpen.opacity === 1, JSON.stringify(geomWhileOpen));
 
     // PARKED (PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open; the library has no room headings any more). The former check, verbatim:
     //>// The library, grouped by room — Three-Act Structure under The Fiction Room.
@@ -214,10 +221,15 @@ await withHarness(async (app) => {
     //>ok(`@${width}px: the library groups decks by room — "The Fiction Room" heading present, Three-Act Structure named under it`,
     //>libraryState.headingPresent && libraryState.rowText === 'Three-Act Structure', JSON.stringify(libraryState));
     // SUCCESSOR: the library groups Presets behind doors
-    await app.evalJs(openDoorFor('three-act'));
-    const libraryState = await app.evalJs(`(() => ({ open: document.querySelector('.wz-bp [data-door="story"]')?.getAttribute('aria-expanded'), name: document.querySelector('[data-deck-id="three-act"] .wz-bp-name')?.textContent }))()`);
-    ok(`@${width}px [PRESETS successor]: the library groups Presets behind doors — Story open, Three-Act Structure named on its card`,
-      libraryState.open === 'true' && libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+    //> await app.evalJs(openDoorFor('three-act'));
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+    //> const libraryState = await app.evalJs(`(() => ({ open: document.querySelector('.wz-bp [data-door="story"]')?.getAttribute('aria-expanded'), name: document.querySelector('[data-deck-id="three-act"] .wz-bp-name')?.textContent }))()`);
+    const libraryState = await app.evalJs(`(() => ({ name: document.querySelector('[data-new-group="story"] [data-deck-id="three-act"]')?.textContent.trim() ?? null }))()`);
+    // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions): families by name, no doors. The former check, verbatim:
+    //> ok(`@${width}px [PRESETS successor]: the library groups Presets behind doors — Story open, Three-Act Structure named on its card`,
+    //> libraryState.open === 'true' && libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
+    ok(`@${width}px [New successor]: Three-Act Structure stands by name in the Story family`, libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
 
     await app.evalJs("document.querySelector('[data-deck-id=\"three-act\"]').click()");
     await app.waitFor("!!document.querySelector('.deck-wizard-question')", { label: `Three-Act question step @${width}px` });
@@ -461,7 +473,9 @@ await withHarness(async (app) => {
   await app.evalJs(POINTER_HELPER);
   await openSliver(app);
   await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…').click()");
-  await app.waitFor("!!document.querySelector('.deck-wizard-backdrop')", { label: 'Character Study wizard open' });
+  // SUCCESSOR (VISUAL-B, Dec 26; presets-b/board-every, Fable, Dec 25, 7:49 am: a Board's Presets is New's own Every Preset; the picker's dialog is left for a preset's own questions), verbatim:
+  //> await app.waitFor("!!document.querySelector('.deck-wizard-backdrop')", { label: 'Character Study wizard open' });
+  await app.waitFor("!!document.querySelector('[data-new-window][data-view=board]')", { label: "New's Every Preset for Character Study" });
   await app.evalJs(openDoorFor('character-study'));
   await app.evalJs("document.querySelector('[data-deck-id=\"character-study\"]').click()");
   await app.waitFor("!!document.querySelector('.deck-wizard-question')", { label: 'Character Study question step' });

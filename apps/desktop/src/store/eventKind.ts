@@ -24,6 +24,16 @@ export const eventKindOn = (boxes: Box[], word: string): CardKindDef | null => {
 };
 /** Every kind here whose Cards are events: the preset's, and any she called Event. */
 export const eventKindIds = (boxes: Box[], word: string): Set<string> => new Set([EVENT_KIND_ID, ...kindsOn(boxes).filter((k) => nameKey(k.name) === nameKey(word)).map((k) => k.id)]);
+/** Is this a Board of events: it holds a live one, or it was made for them (it has the kind) and is still empty? */
+export const holdsEvents = (boxes: Box[], word: string): boolean => {
+  const live = liveBoxes(boxes), ids = eventKindIds(live, word), cards = live.filter((b) => b.kind === 'text');
+  return cards.length ? cards.some((b) => !!b.cardKind && ids.has(b.cardKind)) : !!eventKindOn(live, word);
+};
+/** Is it a Board OF events: more of its Cards are than are not, or it is empty and was made for them. One event among her people stands on a Board of people: that one opens as it did, and its line holds the events alone. */
+export const ofEvents = (boxes: Box[], word: string): boolean => {
+  const live = liveBoxes(boxes), ids = eventKindIds(live, word), cards = live.filter((b) => b.kind === 'text');
+  return cards.length ? cards.filter((b) => !!b.cardKind && ids.has(b.cardKind)).length * 2 > cards.length : !!eventKindOn(live, word);
+};
 // ONE READER FOR WHEN (Fable, Dec 23, 11:30 am): the field by its id, then by her name for it
 const whenField = (boxes: Box[], kindId: string, word: string): string | null => {
   const fields = fieldsOfKind(boxes, kindId);

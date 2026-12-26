@@ -62,8 +62,12 @@ await withHarness(async (app) => {
     const rest = await ev(STRIP);
     // SUPERSEDED (Nick, Dec 4: icons before words; Fable, 8:32 pm: Flux's Board views and Shelf acts become icons).  The line(s) as they stood, verbatim:
     // const worded = theme === 'flux';
-    const worded = false;   // [successor] Flux draws icons too: the same STILL, NAME and PRESS hold in all three
-    ok(`REST [${name}]: the strip shows ${worded ? 'its words' : 'icons only'}, each button reachable and named`, rest.length >= 4 && rest.every((b) => b.seen && !!b.name && (worded || !b.word)), rest);
+    // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
+    //> const worded = false;   // [successor] Flux draws icons too: the same STILL, NAME and PRESS hold in all three
+    const worded = true;
+    // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More); a Board of loose Cards offers Cards, Storyboard and More, verbatim:
+    //> ok(`REST [${name}]: the strip shows ${worded ? 'its words' : 'icons only'}, each button reachable and named`, rest.length >= 4 && rest.every((b) => b.seen && !!b.name && (worded || !b.word)), rest);
+    ok(`REST [${name}]: the strip shows ${worded ? 'its words' : 'icons only'}, each button reachable and named`, rest.length >= 3 && rest.every((b) => b.seen && !!b.name && (worded || !b.word)), rest);
     const other = rest.find((b) => !b.on && b.view !== 'stack');
     await move(other.cx, other.cy);
     await sleep(400);

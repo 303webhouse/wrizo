@@ -29,6 +29,8 @@ await withHarness(async (app) => {
   const shot = async (name) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
   const soft = async (expr, timeout = 12000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
   const press = async (sel, wait = 500) => {
+    // SUCCESSOR (VISUAL-B, Dec 26): the jump to a scene shuts the menu a moment later; if it has, she opens it by its handle before she presses a scene's mark
+    if (sel.includes('data-scene-board') && !(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await press('.wz-sliver-grip', 900); if (!(await ev("!!document.querySelector('.wz-sliver [data-scene-board]')"))) await press('#wz-sliver-tab-parts', 700); }
     const at = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`);
     if (!at) return false;
     await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(wait);

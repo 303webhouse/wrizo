@@ -1,6 +1,6 @@
 // FIND OR DO, "IN YOUR WORK" (TRUST; piece J, Dec 25): her people first, then her words on a Page, then a Card on a Board; a few of each. Read from the store as she types; nothing is saved.
 import { getJournalEntries, getProject, getSystemKind } from '../../store/persistence';
-import { firstLine } from '../../store/entryText';
+import { firstLine, firstWords } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
 import { asShown } from '../../store/asShown';
 import type { Box, JournalEntry } from '../../types';
@@ -12,11 +12,12 @@ export interface Found { key: string; kind: 'person' | 'page' | 'card'; text: st
 const EACH = 3;
 const name = (e: JournalEntry): string => {
   const own = (e.pageSettings as { name?: unknown } | undefined)?.name;
-  return typeof own === 'string' && own.trim() ? own.trim() : firstLine(e.text ?? '').trim();
+  return typeof own === 'string' && own.trim() ? own.trim() : firstWords(e.text ?? '');   // (no name of its own: the few words her lists show for it, never its whole first line)
 };
 const inDoc = (e: JournalEntry): string => {
   const set = e.projectId ? getProject(e.projectId) : null;
-  return set && !isAutoSet(set) ? `${docCalled(set)}, ${name(e)}` : set?.title?.trim() ? `${set.title.trim()}, ${name(e)}` : name(e);
+  const at = set && !isAutoSet(set) ? docCalled(set) : set?.title?.trim() ?? '', part = name(e);
+  return at && at.toLowerCase() !== part.toLowerCase() ? [at, part].filter(Boolean).join(', ') : part;
 };
 /** The words round a find, on one line: from the start of a word to the end of one, never inside (Fable, Dec 25, 1:15 am). */
 function around(text: string, at: number, len: number): { text: string; at: number } {
@@ -34,7 +35,8 @@ function around(text: string, at: number, len: number): { text: string; at: numb
   return { text: lead + text.slice(from, to) + (to < end ? '…' : ''), at: at - from + lead.length };
 }
 
-export function findInWork(raw: string): Found[] {
+/** `headed`: Pages already found by a name that is their first line; for those the words under it are looked in. */
+export function findInWork(raw: string, headed?: ReadonlySet<string>): Found[] {
   const q = raw.trim().toLowerCase();
   if (q.length < 2) return [];
   const people: Found[] = [], pages: Found[] = [], cards: Found[] = [];
@@ -56,7 +58,8 @@ export function findInWork(raw: string): Found[] {
         }
       }
     } else if (pages.length < EACH) {
-      const text = e.text ?? '', at = text.toLowerCase().indexOf(q);
+      const text = e.text ?? '', low = text.toLowerCase(), under = headed?.has(e.id) ? low.search(/\S.*(\n|$)/) : -1;
+      const from = under < 0 ? 0 : low.indexOf('\n', under), at = from < 0 ? -1 : low.indexOf(q, from);
       if (at < 0) continue;
       const s = asShown(text, at, q.length), a = around(s.text, s.at, s.len);
       pages.push({ key: e.id, kind: 'page', text: a.text, at: a.at, len: s.len, where: inDoc(e), entryId: e.id, boxId: null, pos: at });

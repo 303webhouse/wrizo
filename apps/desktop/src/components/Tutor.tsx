@@ -2,7 +2,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { StoryBible } from '../reorg/StoryBible';
 import { menuTypeOf } from '../reorg/docSettings';
 import { tabWordFor } from '../reorg/pageTypes';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { useWritingSession } from './WritingSession';
 import { createPortal } from 'react-dom';
 import { useWriteQuiet, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
@@ -48,6 +48,7 @@ import { isWalking } from '../store/escapeExit';
 import { STUDIO_GATE } from '../store/studioGate';
 import { StudioFeedback } from '../reorg/backMenu/StudioFeedback';
 import { FeedbackHead, FootRow, ReadyAsks } from '../reorg/backMenu/FeedbackHome';
+import { scriptFormOf } from '../store/scriptMetrics';
 import { AiMark } from './AiMark';
 import { asksWhereItWent } from '../store/recentlySaved';
 import { RecentlySaved } from './tutor/RecentlySaved';
@@ -86,6 +87,8 @@ import { takeStoryOpen } from '../reorg/story/storyStore';
 import { assembleTutorDelta, capSelection, assembleBible } from './tutor/assemble';
 import { FREE_WRITE_PRESETS, NO_DRAWS, DRAFT_ASKS } from './tutor/presets';
 import { liveQuery, registerLiveSite } from '../store/liveDom';
+
+const ScriptCheck = lazy(() => import('../reorg/ScriptCheck'));   // a script's own check: loaded where a script is open
 
 // THE LIVE PAGE, NEVER ITS MEASURING COPY (Fable, Nov 20; store/liveDom.ts): page breaks keep a hidden copy of the page column in <body>, so
 // the stage and the paper this panel measures against are always the live page's
@@ -560,7 +563,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       // (Wider windows, the zoom, Boards and the other surfaces keep their older measure.)
       const beside = pageKind === 'prose' && onePanelAt(window.innerWidth) && !liveQuery('.mode-pagecol[data-zoom="true"]');
       const tab = pageKind === 'board' ? (edgeHere(document.documentElement.getAttribute('data-theme')) ? 0 : TUTOR_TAB_PX) : menuLane(document.documentElement.getAttribute('data-theme'));   // the Edge's icons stand between the Page and the menu (store/pageEdge.ts)
-      if (beside || geoMargin >= DRAWER_MIN) {
+      // under 1100 with no room beside the page (DeskFrame's data-over) the menu lies over it at its open width, never squeezed
+      if (!stage.getAttribute('data-over')?.includes('r') && (beside || geoMargin >= DRAWER_MIN)) {
         const drawerW = beside ? Math.max(geoMargin, tab + DRAWER_MIN) : Math.min(geoMargin, tab + openW);
         setPanelWidthPx(beside ? Math.floor(drawerW - tab) : Math.round(drawerW - tab));   // beside the page, never a rounded pixel onto it
         setPanelOffsetPx(wideMenus ? Math.round(stageMargin - drawerW) : Math.max(0, Math.round(geoMargin - drawerW)));   // S2a: past the stage's edge the panel runs out of its container by a negative margin
@@ -1175,6 +1179,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   ) : null;
 
   // what the app reads by itself, with no AI: the three plain sections of the panel; on a Board in the Page's dress they stand under Checks
+  // a script's own check, with No AI on or off (reorg/ScriptCheck.tsx)
+  const scriptCheck = lensFrame && pageKind === 'screenplay' ? <Suspense fallback={null}><ScriptCheck entryId={entry.id} form={scriptFormOf(entry)} open={open} /></Suspense> : null;
   const lensSections = (<>
             <div className="wz-tutor-section">
               <div className="wz-tutor-h">{t('tutorLensConsistency')}</div>
@@ -1280,6 +1286,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               {lensFrame ? <div className="wz-fb-page">{marksCard}{trackCard}</div> : <>{marksCard}{trackCard}</>}
               {analyzeCard}
               {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head />}
+              {scriptCheck}
               {saidHere && <WhereSaidDoor entryId={entry.id} />}
               {/* a Board's own checks, where they stand with the AI on */}
               {pageKind === 'board' && (boardFrame ? <div className="wz-fb-foot"><FootRow id="checks" name={t('fbChecks')} sub="">{lensSections}</FootRow></div> : <div className="wz-tutor-sections">{lensSections}</div>)}
@@ -1457,6 +1464,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               <div className="wz-fb-foot">
                 <FootRow id="checks" name={t('fbChecks')} sub={lensFrame ? t('fbChecksSub') : ''}>
                   {lensFrame ? <>
+                  {scriptCheck}
                   {analyzeCard}
                   {saidHere && <WhereSaidDoor entryId={entry.id} />}
                   <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />

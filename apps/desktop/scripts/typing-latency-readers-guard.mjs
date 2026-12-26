@@ -16,6 +16,7 @@ const SRC = join(here, '..', 'src');
 // [file, a substring of the reading line, the surface, why it is not a save/sync/count/copy/export/Tutor read]
 const CLASSIFIED = [
   // READ ALOUD (TRUST; Fable, Dec 24): loaded at her press alone; what shows is read to her by a voice on her own computer. Never a save, a sync, a count, a copy, an export or a Tutor read
+  ['reorg/find/FindOrDo.tsx', '?.textContent?.trim() === t(x.word)', 'a view\'s button in the top row, its word (no rows of her Page)', 'stands: a Board\'s view is offered by its name only where the button says that name (its canvas is Cards, and Map where it holds a land); read while the box is open, never as she types on a Page'],
   ['reorg/panels/TitleWords.tsx', 'r.el.textContent !== r.text', 'a row of the list, its title (no rows of her Page)', 'writeTitles: a title is written only where what stands differs; the element is a list row\'s own, never her Page\'s editor'],
   ['reorg/readAloud/ReadRow.tsx', 'textContent?.length', 'the light on the sentence being read', 'pointIn: the lengths of text nodes, to put the reading light on her sentence; no words are kept'],
   ['reorg/readAloud/ReadRow.tsx', "+ (p.el.textContent ?? '')", 'a screenplay read aloud', 'scriptElements: its lines as they stand on the sheets, to be spoken; they stay in the row and are never saved'],
@@ -183,6 +184,7 @@ const HOST_CLASSIFIED = [
   ['store/draftDecoration.ts', 'const guardText = el.lastElementChild?.firstChild', 'Draft\'s end guard, not Free Write'],
   ['components/MarksBar.tsx', 'const nextRow = (r: Element)', 'the bar over a selection, in Draft: the next row, over a chunk\'s edge too; Free Write has no such bar'],
   ['reorg/character/CharacterScreen.tsx', 'family.children', 'a person\'s children, a list of Cards: not the page at all'],
+  ['store/inkPlace.ts', 'Array.from(host.children)', 'an off-screen copy of her Page, written from her stored words row by row (rowMarkupFor), not her editor: no chunk is in it (INK; Fable, Dec 25)'],
   ['reorg/TrackSigns.tsx', 'layer.current?.children', 'Track Changes\' own layer of signs, over the page and never in it; not in Free Write'],
   ['reorg/readAloud/ReadRow.tsx', "[...built.children] as HTMLElement[]", 'Read Aloud on a Section that builds itself ([data-built-list]): its rows, never the editor; not offered in Free Write'],
 ];

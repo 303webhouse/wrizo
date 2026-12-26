@@ -247,7 +247,9 @@ await withHarness(async (app) => {
     !framedMetadata.h1 && !framedMetadata.star && !framedMetadata.tags && !framedMetadata.autosaveNote,
     JSON.stringify(framedMetadata));
 
-  await app.emulateDpr(1, 900, 900); // below DESKFRAME_MIN_WIDTH (1100)
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> await app.emulateDpr(1, 900, 900); // below DESKFRAME_MIN_WIDTH (1100)
+  await app.emulateDpr(1, 600, 900); // below DESKFRAME_MIN_WIDTH (640)
   await sleep(200);
   // S3 legacy-metadata-PRESENT check [PARKED — FX14 S2]: this asserted the legacy
   // (<1100px) JournalEntry metadata cluster (h1/star/tags/.journal-autosave-note) is
@@ -318,7 +320,9 @@ await withHarness(async (app) => {
   await openPageCategory(app);
   const projectHome = await app.evalJs("document.querySelector('.wz-pageface-home-label')?.textContent");
   // ARCHIVED PARK (#13 step 14): archive/ab3.mjs.parked.md record 2
-  ok('S4/S2 [word-diet successor]: the Page category\'s Where-it-lives names the project by bare title ("Untitled" — not the Journal)', projectHome === 'Untitled', projectHome);
+  // SUCCESSOR (Fable, Dec 25, 6:12: a document she has not named goes by its first words, everywhere its name is shown). As it stood, verbatim:
+  //> ok('S4/S2 [word-diet successor]: the Page category\'s Where-it-lives names the project by bare title ("Untitled" — not the Journal)', projectHome === 'Untitled', projectHome);
+  ok('S4/S2 [successor]: the Page category\'s Where-it-lives names the project by bare title (its first words while she has not named it — not the Journal)', projectHome === 'AB3ORIGINPROJECT', projectHome);
 
   // B1 park sweep — the retired Journal LIST's own row-count read is
   // PARKED below (A4, quoted verbatim); this is its live successor,

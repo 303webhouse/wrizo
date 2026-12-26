@@ -1,6 +1,6 @@
 // FIND OR DO (TRUST; build brief, piece J, Dec 25; menu-review/7 Find or Do): one box in the middle, from the top row or Ctrl + K, everywhere but Free Write. In Your Work, then Things to Do: every tool
-// with where it lives (findTools.ts); picking one opens its home and lights it once. Nothing is saved.
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+// with where it lives (findTools.ts); picking one opens its home and lights it once. Her Projects, Pages, Sections, Boards and people are found by their names first (findNames.ts), then her words. Nothing is saved.
+import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
@@ -24,14 +24,19 @@ import { tagList } from '../../store/tagOps';
 import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { wantCard } from '../cardJump';
-import { FIND_TOOLS, type FindIcon, type FindTool } from './findTools';
+import { FIND_TOOLS, nearTool, type FindIcon, type FindTool } from './findTools';
 import { presetFinds } from './findPresets';
 import { newList, newNames, newTag } from '../newWindow/newList';
 import { rememberUsed } from '../doors/doorMemory';
 import { drawerOfEntry, worldHas, worldOn } from '../world/worldData';
 import type { LibraryItem } from '../doors/doorData';
 import { findInWork, type Found } from './findWork';
+import { findNamed, lately, namesOf, type Named, type NamedKind } from './findNames';
+import { ICON, useOneWords } from '../panels/onePages';
+import { projectOfEntry } from '../railData';
+import { openRoom, useRoomOn } from '../room/roomDoor';
 import { opensHere } from './findHere';
+import { pageHere } from '../../store/pageHere';
 import { noAiOn } from '../../store/noAi';
 import { NEW_LAND } from '../../nomad/newLand';
 import { alphaStore } from '../../store/alphaRecord';
@@ -94,7 +99,7 @@ function FindLight({ entryId, word, pos, done }: { entryId: string; word: string
   return null;
 }
 
-const PATHS: Record<FindIcon | 'card' | 'book', ReactNode> = {
+const PATHS: Record<FindIcon | 'book', ReactNode> = {
   export: <><path d="M12 4v11" /><path d="M7 11l5 4 5-4" /><path d="M5 20h14" /></>,
   lines: <><path d="M4 6h16" /><path d="M4 10h10" /><path d="M4 14h16" /><path d="M4 18h10" /></>,
   note: <path d="M5 5h14v10l-4 4H5z M15 19v-4h4" />,
@@ -112,11 +117,19 @@ const PATHS: Record<FindIcon | 'card' | 'book', ReactNode> = {
   voice: <><path d="M5 10v4h3l4 4V6L8 10z" /><path d="M16 9c1.5 1.5 1.5 4.5 0 6" /></>,
   board: <><path d="M4 5h6v6H4z" /><path d="M14 5h6v6h-6z" /><path d="M9 14h6v5H9z" /></>,
   page: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></>,
-  card: <><path d="M4 5h6v6H4z" /><path d="M14 5h6v6h-6z" /><path d="M9 14h6v5H9z" /></>,
+  card: <><path d="M4 6h16v12H4z" /><path d="M8 10h8M8 14h5" /></>,   // a Card's own mark (components/board/BoardEdge.tsx); three of them are a Board
+  line: <><path d="M6 18L18 6" /><circle cx="5" cy="19" r="1.5" /><circle cx="19" cy="5" r="1.5" /></>,
+  picture: <><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 3-3 4 4" /></>,
   book: <><path d="M12 6c-2-1.5-5-1.5-8 0v13c3-1.500 6-1.500 8 0" /><path d="M12 6c2-1.500 5-1.500 8 0v13c-3-1.500-6-1.500-8 0z" /></>,
 };
-const Icon = ({ of }: { of: FindIcon | 'card' | 'book' }) => (
+const Icon = ({ of }: { of: FindIcon | 'book' }) => (
   <svg className="wz-find-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{PATHS[of]}</svg>
+);
+
+const NAMED: Record<NamedKind, string> = { project: ICON.projects, page: ICON.pages, section: ICON.section, board: ICON.board, person: ICON.person };
+/** The mark her one list gives a thing of its kind. */
+const Kind = ({ of }: { of: NamedKind }) => (
+  <svg className="wz-find-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={NAMED[of]} /></svg>
 );
 
 /** A word with what she typed set strong in it. */
@@ -136,13 +149,14 @@ function openHome(tool: FindTool): void {
       const handle = side ? document.querySelector<HTMLElement>(`${side}[aria-expanded="false"]`) : null;
       if (handle) { handle.click(); window.setTimeout(next, 220); return; }
       const el = document.querySelector<HTMLElement>(sel);
-      if (el) { if (!['aria-pressed', 'aria-selected', 'aria-expanded'].some((a) => el.getAttribute(a) === 'true')) el.click(); steps.shift(); }
+      if (el) { if (!(el.hasAttribute('aria-haspopup') ? ['aria-expanded'] : ['aria-pressed', 'aria-selected', 'aria-expanded']).some((a) => el.getAttribute(a) === 'true')) el.click(); steps.shift(); }
       else if ((tries += 1) > 20) return;
       window.setTimeout(next, 120);
       return;
     }
     // not on this Page's menu as it stands (a story keeps five of its tools behind the eye at the foot): the eye is lit, and she opens it herself
-    const lit = light ? document.querySelector<HTMLElement>(light) ?? (tries > 8 ? document.querySelector<HTMLElement>('.wz-sliver-panel [data-eye][aria-pressed="false"]') : null) : null;
+    // (nor there at all, on this Page: its home is lit, never nothing)
+    const lit = light ? document.querySelector<HTMLElement>(light) ?? (tries > 8 ? document.querySelector<HTMLElement>('.wz-sliver-panel [data-eye][aria-pressed="false"]') : null) ?? (tries > 12 ? [...(way.press ?? [])].reverse().map((s) => document.querySelector<HTMLElement>(s)).find(Boolean) ?? null : null) : null;
     if (!lit) { if ((tries += 1) <= 30) window.setTimeout(next, 120); return; }
     const shut = lit.closest<HTMLElement>('[data-text-fold-body][hidden]');   // inside a shut fold: the fold opens first
     if (shut) { steps.push(`[data-text-fold="${shut.dataset.textFoldBody}"]`); next(); return; }
@@ -168,7 +182,9 @@ export function FindOrDo() {
   const quiet = useWriteQuiet();
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
-  const here = /^\/page\/([^/?]+)/.exec(useLocation().pathname)?.[1] ?? null;
+  const { pathname } = useLocation();
+  const here = pageHere(pathname);   // a Page made in this visit too (store/pageHere.ts)
+  const oneWords = useOneWords(), roomOn = useRoomOn();
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
   const theme = useTheme();
@@ -184,6 +200,7 @@ export function FindOrDo() {
       if (quiet) return;   // never in Free Write, Wire In or Sprint
       if (document.querySelector('.wz-splash')) return;   // the first run's drawing: a chord reaches the page untouched (Fable, Dec 7)
       if (ask === 'box') { e.preventDefault(); openFind(); return; }
+      const here = pageHere(pathname);   // asked at the key: the Page may have been born since this was drawn
       if (e.defaultPrevented || !here || !opensHere(FIND, getJournalEntry(here) ?? null) || workshopStands(here) || document.querySelector('.wz-delete-dialog, [aria-modal="true"]')) return;   // no Page here, Workshop's side in its place, or a window over it: the browser's own
       e.preventDefault();
       holdForField();
@@ -191,12 +208,19 @@ export function FindOrDo() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [quiet, here]);
+  }, [quiet, pathname]);
   useEffect(() => { if (open) { setQ(asked); setAt(0); asked = ''; } }, [open]);
 
   const word = q.trim().toLowerCase();
-  const work = useMemo(() => (open ? findInWork(q) : []), [open, q]);
   const at_ = here ? getJournalEntry(here) ?? null : null;
+  // what has a name is read once, as the box opens; the words are read as she types
+  const names_ = useMemo(() => (open ? namesOf(oneWords, here) : []), [open]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const [named, work] = useMemo((): [(Named & { at?: number; near?: number })[], Found[]] => {
+    if (!open) return [[], []];
+    if (q.trim().length < 2) return [lately(names_, here), []];
+    const byName = findNamed(roomOn ? names_ : names_.filter((n) => n.kind !== 'project'), findInWork(q), q, at_ ? projectOfEntry(at_) : null);
+    return [byName, findInWork(q, new Set(byName.flatMap((n) => (n.headed && n.entryId ? [n.entryId] : [])))).filter((f) => f.kind !== 'person')];
+  }, [open, q, names_, here, roomOn]);   // eslint-disable-line react-hooks/exhaustive-deps
   const world = open ? drawerOfEntry(at_) : null;
   const hasWorld = !!world && worldOn(theme) && worldHas(world, t);
   // every preset by its name, from New's own list (Fable, Dec 25, 7:49 am)
@@ -204,15 +228,15 @@ export function FindOrDo() {
   const presets = open ? presetFinds(library, word) : [];
   const names = presets.length ? newNames(library) : {};
   // a tool whose own name begins with what she typed stands before one that only knows the word ("rename": Rename Everywhere, then Tags)
-  const near = (x: FindTool): number => { const w = t(x.word).toLowerCase(); return w.startsWith(word) ? 0 : w.includes(word) ? 1 : x.everyday.some((e) => e.startsWith(word)) ? 2 : 3; };
+  const near = (x: FindTool): number | null => nearTool(t(x.word), x.everyday, word);
   // no press that does nothing: a row of another look, or a switch she is not shown, is not offered
-  const stands = (x: FindTool): boolean => (!x.looks || x.looks.includes(theme)) && !(x.land === 'old' && NEW_LAND) && (x.when !== 'alpha' || alphaStore.get().invited) && (x.when !== 'totals' || totalsOutStore.get().available);
+  const stands = (x: FindTool): boolean => (!x.looks || x.looks.includes(theme)) && !(x.land === 'old' && NEW_LAND) && (x.when !== 'alpha' || alphaStore.get().invited) && (x.when !== 'totals' || totalsOutStore.get().available)
+    && (!x.says || document.querySelector(x.says)?.textContent?.trim() === t(x.word)) && (x.needs !== 'board' || !!x.press || !x.light || !!document.querySelector(x.light));   // (a Map's edge and a Storyboard's hold fewer squares than a Board of Cards)
   const tools = !open ? [] : (word.length < 2 ? FIRST.map((id) => FIND_TOOLS.find((x) => x.id === id)!)
-    : FIND_TOOLS.filter((x) => t(x.word).toLowerCase().includes(word) || x.everyday.some((w) => w.includes(word))).sort((a, b) => near(a) - near(b))).filter((x) => opensHere(x, at_, hasWorld) && !(x.ai && noAiOn()) && stands(x)).slice(0, 6);
+    : FIND_TOOLS.flatMap((x) => { const n = near(x); return n === null ? [] : [{ x, n }]; }).sort((a, b) => a.n - b.n).filter(({ n }, _i, all) => n < 4 || all[0].n >= 4).map(({ x }) => x)).filter((x) => opensHere(x, at_, hasWorld) && !(x.ai && noAiOn()) && stands(x)).slice(0, 6);
   // a tag's own name finds the tag (the panel's Tags holds Rename and merge)
   const tagWord = word.replace(/^#/, '');
   const tags = open && tagWord.length >= 2 && notesIn(theme) && opensHere(FIND_TOOLS.find((x) => x.id === 'tags')!, at_) ? tagList().filter((x) => x.key.includes(tagWord)).slice(0, 3) : [];
-  const rows = work.length + tools.length + presets.length + tags.length;
   const light = found && here === found.entryId ? <FindLight key={`${found.entryId}-${found.pos}`} entryId={found.entryId} word={found.word} pos={found.pos} done={() => setFound(null)} /> : null;
   if (!open || quiet) return light;
 
@@ -223,6 +247,14 @@ export function FindOrDo() {
     if (f.boxId) wantCard(f.entryId, f.boxId);
     else if (f.pos != null) setFound({ entryId: f.entryId, word: q.trim(), pos: f.pos });
     if (f.entryId !== here) navigate(routeForEntry(e));
+  };
+  const goNamed = (n: Named): void => {
+    closeFind(true);
+    if (n.kind === 'project') { if (n.project) openRoom(n.project, pathname); return; }
+    const e = n.entryId ? getJournalEntry(n.entryId) : null;
+    if (!e) return;
+    if (n.boxId) wantCard(e.id, n.boxId);
+    if (e.id !== here) navigate(routeForEntry(e));
   };
   const goTool = (x: FindTool): void => {
     if (x.go === 'replace' || x.go === 'find') { if (!here) return; if (workshopStands(here)) makeRoom(here); thenSearch(here, x.go === 'replace'); return; }
@@ -251,14 +283,35 @@ export function FindOrDo() {
   const goTag = (tag: string): void => { closeFind(true); openSearch('bar'); showTags(); setTagQ(tag); };
   // as New's own press: it stands first under Recent next time
   const goPreset = (x: LibraryItem): void => { closeFind(true); rememberUsed({ kind: x.kind, id: x.id }); makePreset({ place: placeNow(), navigate, t }, x.kind, x.id); };
-  const presetAt = work.length + tools.length, tagAt = presetAt + presets.length;
-  const take = (i: number): void => { if (i < work.length) goWork(work[i]); else if (i < presetAt) goTool(tools[i - work.length]); else if (i < tagAt) goPreset(presets[i - presetAt]); else if (tags[i - tagAt]) goTag(tags[i - tagAt].tag); };
   const toolAt = (x: FindTool): number => (word.length < 2 ? -1 : t(x.word).toLowerCase().indexOf(word));
-  const row = (i: number, key: string, icon: ReactNode, label: ReactNode, where: string) => (
-    <li key={key} role="option" aria-selected={i === at} id={`wz-find-${i}`} className="wz-find-row" data-find-row={key} onMouseMove={() => setAt(i)} onClick={() => take(i)}>
-      {icon}<span className="wz-find-label">{label}</span><span className="wz-find-where">{where}</span>{i === at && <span className="wz-find-enter">{t('findEnter')}</span>}
+  interface Line { key: string; icon: ReactNode; label: ReactNode; where: string; go: () => void }
+  const kindOfPreset = (x: LibraryItem): FindIcon => (x.kind === 'deck' ? 'board' : x.kind === 'structure' ? 'check' : 'page');
+  const hers = { head: t(word.length < 2 ? 'reorgRecent' : 'findInWork'), lists: [[
+    ...named.map((n): Line => ({ key: n.key, icon: <Kind of={n.kind} />, label: <Marked text={n.name} at={n.at ?? -1} len={word.length} />, where: word.length < 2 ? `${n.where}, ${oneWords.when(n.changed)}` : n.where, go: () => goNamed(n) })),
+    ...work.map((f): Line => ({ key: f.key, icon: <Icon of={f.kind === 'page' ? 'book' : 'card'} />, label: <Marked text={f.text} at={f.at} len={f.len} />, where: f.where, go: () => goWork(f) })),
+  ]] };
+  const todo = { head: t('findToDo'), lists: [
+    tools.map((x): Line => ({ key: x.id, icon: <Icon of={x.icon} />, label: <Marked text={t(x.word)} at={toolAt(x)} len={word.length} />, where: x.home.map((h) => t(h)).join(', '), go: () => goTool(x) })),
+    presets.map((x): Line => { const tag = newTag(t, names, x); return { key: `preset-${x.kind}-${x.id}`, icon: <Icon of={kindOfPreset(x)} />, label: <Marked text={x.name} at={x.name.toLowerCase().indexOf(word)} len={word.length} />, where: tag ? `${t('nwNew')}, ${tag}` : t('nwNew'), go: () => goPreset(x) }; }),
+    tags.map((x): Line => ({ key: `tag-${x.key}`, icon: <Icon of="check" />, label: `#${x.tag.replace(/^#/, '')}`, where: t('reorgSearchTags'), go: () => goTag(x.tag) })),
+  ] };
+  // the first row is what Enter opens. Hers stand first, but where a tool goes by what she typed and nothing of hers has a word that begins so ("ink", in "think"), the tool does (Fable, Dec 26)
+  const begins = named.some((n) => (n.near ?? 0) < 3) || work.some((f) => f.at === 0 || !/[\p{L}\p{N}]/u.test(f.text[f.at - 1]!));
+  const groups = (!begins && word.length >= 2 && tools[0] && near(tools[0]) === 0 ? [todo, hers] : [hers, todo]).map((g) => ({ ...g, lists: g.lists.filter((l) => l.length) })).filter((g) => g.lists.length);
+  const lines = groups.flatMap((g) => g.lists.flat()), rows = lines.length;
+  const row = (l: Line): ReactNode => { const i = lines.indexOf(l); return (
+    <li key={l.key} role="option" aria-selected={i === at} id={`wz-find-${i}`} className="wz-find-row" data-find-row={l.key} onMouseMove={() => setAt(i)} onClick={() => l.go()}>
+      {l.icon}<span className="wz-find-label">{l.label}</span><span className="wz-find-where">{l.where}</span>{i === at && <span className="wz-find-enter">{t('findEnter')}</span>}
     </li>
-  );
+  ); };
+  /** The arrows walk every row, and the one she is on stays in sight (the first with its heading). */
+  const step = (by: 1 | -1): void => {
+    if (!rows) return;
+    const to = (at + by + rows) % rows;
+    setAt(to);
+    const el = document.getElementById(`wz-find-${to}`);
+    if (to === 0) el?.closest('.wz-find-body')?.scrollTo(0, 0); else el?.scrollIntoView({ block: 'nearest' });
+  };
 
   return createPortal(
     <div className="wz-find-scrim" data-find-scrim="" onMouseDown={(e) => { if (e.target === e.currentTarget) closeFind(); }}>
@@ -269,24 +322,20 @@ export function FindOrDo() {
             onChange={(e) => { setQ(e.target.value); setAt(0); }}
             onKeyDown={(e) => {
               if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFind(); }
-              else if (e.key === 'ArrowDown') { e.preventDefault(); setAt((n) => (rows ? (n + 1) % rows : 0)); }
-              else if (e.key === 'ArrowUp') { e.preventDefault(); setAt((n) => (rows ? (n - 1 + rows) % rows : 0)); }
-              else if (e.key === 'Enter') { e.preventDefault(); take(at); }
+              else if (e.key === 'ArrowDown') { e.preventDefault(); step(1); }
+              else if (e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+              else if (e.key === 'Enter') { e.preventDefault(); lines[at]?.go(); }
               else if (e.key === 'Tab') e.preventDefault();
             }} />
           <span className="wz-find-hint">{t('findHint')}</span>
         </label>
         <div className="wz-find-body">
-          {work.length > 0 && <>
-            <h3 className="wz-find-head">{t('findInWork')}</h3>
-            <ul role="listbox" id="wz-find-list">{work.map((f, i) => row(i, f.key, <Icon of={f.kind === 'person' ? 'people' : f.kind === 'page' ? 'book' : 'card'} />, <Marked text={f.text} at={f.at} len={f.len} />, f.where))}</ul>
-          </>}
-          {tools.length + presets.length > 0 && <>
-            <h3 className="wz-find-head">{t('findToDo')}</h3>
-            <ul role="listbox">{tools.map((x, i) => row(work.length + i, x.id, <Icon of={x.icon} />, <Marked text={t(x.word)} at={toolAt(x)} len={word.length} />, x.home.map((h) => t(h)).join(', ')))}</ul>
-          </>}
-          {presets.length > 0 && <ul role="listbox">{presets.map((x, i) => { const tag = newTag(t, names, x); return row(presetAt + i, `preset-${x.kind}-${x.id}`, <Icon of={x.kind === 'deck' ? 'board' : x.kind === 'structure' ? 'check' : 'page'} />, <Marked text={x.name} at={x.name.toLowerCase().indexOf(word)} len={word.length} />, tag ? `${t('nwNew')}, ${tag}` : t('nwNew')); })}</ul>}
-          {tags.length > 0 && <ul role="listbox">{tags.map((x, i) => row(tagAt + i, `tag-${x.key}`, <Icon of="check" />, `#${x.tag.replace(/^#/, '')}`, t('reorgSearchTags')))}</ul>}
+          {groups.map((g, n) => (
+            <Fragment key={g.head}>
+              <h3 className="wz-find-head">{g.head}</h3>
+              {g.lists.map((l, k) => <ul key={k} role="listbox" id={n + k ? undefined : 'wz-find-list'}>{l.map(row)}</ul>)}
+            </Fragment>
+          ))}
           {!rows && word.length >= 2 && <p className="wz-find-none">{t('findNone').replace('{q}', () => q.trim())}</p>}
         </div>
       </div>

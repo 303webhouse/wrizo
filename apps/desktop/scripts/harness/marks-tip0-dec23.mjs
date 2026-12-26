@@ -233,7 +233,9 @@ async function checks(over = {}, srcOver = {}) {
     // SUCCESSOR (Fable, Dec 24, the L118 join: Track Changes' kept copy is taken off beside the marks). The old line, verbatim:
     //> ok('C5 "Set as my default" never takes a Page\'s marks (its road names none: the strip is carryMarks.ts\'s withoutMarks, and the egress census keeps the roads clean)', /return withoutMarks\(dress as PageSettings\)/.test(files['store/pageDefaults.ts'] ?? '') && !/\bmarks\b/.test((files['store/pageDefaults.ts'] ?? '').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));
     ok('C5 "Set as my default" never takes a Page\'s marks (its road names none: the strip is carryMarks.ts\'s withoutMarks, and the egress census keeps the roads clean)', /return withoutTrack\(withoutMarks\(dress as PageSettings\)\)/.test(files['store/pageDefaults.ts'] ?? '') && !/\bmarks\b/.test((files['store/pageDefaults.ts'] ?? '').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));
-    ok('C6 a split-off Part never inherits its source\'s marks', /kind, marks, \.\.\.rest \}/.test(files['reorg/parts.ts'] ?? '') && /void marks;/.test(files['reorg/parts.ts'] ?? ''));
+    // PARKED - SUPERSEDED (Fable, Dec 26: `export` stands between them since the Export picks stay with the document), verbatim:
+    //> ok('C6 a split-off Part never inherits its source\'s marks', /kind, marks, \.\.\.rest \}/.test(files['reorg/parts.ts'] ?? '') && /void marks;/.test(files['reorg/parts.ts'] ?? ''));
+    ok('C6 a split-off Part never inherits its source\'s marks', /kind, marks, export: memory, \.\.\.rest \}/.test(files['reorg/parts.ts'] ?? '') && /void marks;/.test(files['reorg/parts.ts'] ?? '') && /void memory;/.test(files['reorg/parts.ts'] ?? ''));
     const parts = files['reorg/parts.ts'] ?? '';
     ok('C7 split, join and the two Undos each call the marks helpers', /splitSectionMarks\(text, marksOfSettings\(src\.pageSettings\), cutAt\.at\)/.test(parts) && /joinSectionMarks\(above, marksOfSettings\(aboveE\.pageSettings\)/.test(parts) && /marksPatch\(src\.pageSettings, joinSectionMarks\(t\.head/.test(parts) && /splitSectionMarks\(keep\.text \?\? '', marksOfSettings\(keep\.pageSettings\)/.test(parts), []);
     ok('C8 the type names the key', /marks\?: Stored\[\]/.test(files['types/page.ts'] ?? ''));
@@ -327,7 +329,9 @@ const MUTANTS = [
   // SUCCESSOR (Fable, Dec 24, the L118 join: Track Changes' kept copy is taken off beside the marks). The old line, verbatim:
   //> ['"Set as my default" takes the marks', {}, { 'store/pageDefaults.ts': mut('store/pageDefaults.ts', 'return withoutMarks(dress as PageSettings);', 'return dress as PageSettings;') }, /^C5\b/],
   ['"Set as my default" takes the marks', {}, { 'store/pageDefaults.ts': mut('store/pageDefaults.ts', 'return withoutTrack(withoutMarks(dress as PageSettings));', 'return withoutTrack(dress as PageSettings);') }, /^C5\b/],
-  ['a split-off Part inherits the marks', {}, { 'reorg/parts.ts': mut('reorg/parts.ts', 'kind, marks, ...rest }', 'kind, ...rest }') }, /^C6\b/],
+  // PARKED - SUPERSEDED (Fable, Dec 26: what the Export window remembers stays with the document too, so the line names it beside the marks), verbatim:
+  //> ['a split-off Part inherits the marks', {}, { 'reorg/parts.ts': mut('reorg/parts.ts', 'kind, marks, ...rest }', 'kind, ...rest }') }, /^C6\b/],
+  ['a split-off Part inherits the marks', {}, { 'reorg/parts.ts': mut('reorg/parts.ts', 'kind, marks, export: memory, ...rest }', 'kind, export: memory, ...rest }') }, /^C6\b/],
   ['a split leaves no stamp for the marks that went', { 'partMarks.ts': mut('store/partMarks.ts', 'return { left: gone.length ? [...left, ...gone] : left, right };', 'return { left, right };') }, null, /^P1\b|^P3\b/],
   ['an Undo of a join leaves `top~j` as it is (two marks on one word)', { 'partMarks.ts': mut('store/partMarks.ts', "export const unclash = (marks: readonly Stored[]): Stored[] => marks.map((m) => (/(~j)+$/.test(m.id) ? { ...m, id: m.id.replace(/(~j)+$/, '') } : m));", 'export const unclash = (marks: readonly Stored[]): Stored[] => [...marks];') }, null, /^P14\b/],
   ['a mark coming home is not made newer than its stamp', { 'partMarks.ts': mut('store/partMarks.ts', 'return st !== undefined && m.at <= st ? { ...m, at: new Date(Date.parse(st) + 1).toISOString() } : m;', 'return m;') }, null, /^P13\b/],

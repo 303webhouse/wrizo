@@ -49,8 +49,8 @@ let D, P, T, fonts;
 try {
   const marks = run(read('../../src/store/markRuns.ts'), {});
   T = run(read('../../src/reorg/publishingText.ts'), {});
-  D = run(read('../../src/store/proseDoc.ts'), { './markRuns': marks, '../reorg/publishingText': T, './fontRoster': { faceForSlug: (s) => ({ name: s }) } });
-  P = run(read('../../src/store/prosePdf.ts'), { './proseDoc': D, './pdfWriter': W });
+  D = run(read('../../src/store/proseDoc.ts'), { './inkMarks': run(read('../../src/store/inkMarks.ts'), {}), './markRuns': marks, '../reorg/publishingText': T, './fontRoster': { faceForSlug: (s) => ({ name: s }) } });
+  P = run(read('../../src/store/prosePdf.ts'), { './inkMarks': run(read('../../src/store/inkMarks.ts'), {}), './proseDoc': D, './pdfWriter': W });
   const face = async (name) => W.readWoff(new Uint8Array(fs.readFileSync(new URL(`../../node_modules/@fontsource/courier-prime/files/courier-prime-${name}.woff`, import.meta.url))));
   fonts = [];
   for (const style of ['400-normal', '700-normal', '400-italic', '700-italic']) for (const set of ['latin', 'latin-ext']) fonts.push(await face(`${set}-${style}`));

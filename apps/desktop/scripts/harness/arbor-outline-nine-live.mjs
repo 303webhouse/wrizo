@@ -130,20 +130,27 @@ const suites = {
     await room(app, 'dark');
     await seedBoard(app);
     await menu(app, 'plan');
-    const door = '.wz-cascade-action-door';
-    const de = await edges(app, door), df = await fills(app, door);
-    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
-    //> ok('01: New Board draws no line and wears the preset boxes\' green', is(de, N) && is(df, 'rgb(75, 83, 41)'), { de, df });
-    const drawn = await drawnFill(app);
-    ok('01: New Board draws no line and wears the drawn fill', is(de, N) && !!drawn && is(df, drawn), { de, df, drawn });
-    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
-    //> const dh = await hover(app, door);
+    // SUCCESSOR (VISUAL-B, Dec 26; L120's table: the rail's Boards is the one list now, with its own "+ New", no order chip, and squares only for a Project's Boards). The former lines, verbatim:
+    //> const door = '.wz-cascade-action-door';
+    //> const de = await edges(app, door), df = await fills(app, door);
+    //> const drawn = await drawnFill(app);
+    //> ok('01: New Board draws no line and wears the drawn fill', is(de, N) && !!drawn && is(df, drawn), { de, df, drawn });
+    //> const dh = await lit(app, door);
+    //> ok('01: under the pointer New Board draws no line and is brighter', !!dh && dh.edge === N && /brightness/.test(dh.filter || ''), dh);
+    //> const order = await edges(app, '.wz-sections-sort');
+    //> ok('02: the Order chip draws no line', is(order, N), order);
+    //> const thumbs = await edges(app, '.wz-thumb');
+    //> ok('03: the thumbnails in the list draw no line', is(thumbs, N), thumbs);
+    const door = '.wz-one-new';
+    const de = await edges(app, door);
+    ok('01 [successor]: the list\'s "+ New" draws no line', is(de, N), de);
     const dh = await lit(app, door);
-    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
-    //> ok('01: under the pointer New Board draws its line', dh === L, dh);
-    ok('01: under the pointer New Board draws no line and is brighter', !!dh && dh.edge === N && /brightness/.test(dh.filter || ''), dh);
-    const order = await edges(app, '.wz-sections-sort');
-    ok('02: the Order chip draws no line', is(order, N), order);
+    ok('01 [successor]: under the pointer "+ New" draws no line', !!dh && dh.edge === N, dh);
+    // a Project's Board, with a Page of its Project open: its row carries the little square
+    await app.evalJs("(() => { const d = window.wrizoCreateDrawer('Low Water'), p = window.wrizoCreateBinder('Low Water', 'book', d.id); window.wrizoPatchEntry('on-board', { projectId: p.id, origin: 'project' }); window.wrizoCreateJournalPage({ id: 'on-doc', text: 'Chapter one.', createdAt: '" + AT + "', origin: 'loose', source: 'page' }); window.wrizoPatchEntry('on-doc', { projectId: p.id, origin: 'project' }); window.wrizoFlushNow(); return null; })()");
+    await goto(app, '#/page/on-doc');
+    await read(app, '(document.documentElement.setAttribute("data-room", "dark"), await window.__vi.sleep(1200), 1)');
+    await menu(app, 'plan');
     const thumbs = await edges(app, '.wz-thumb');
     ok('03: the thumbnails in the list draw no line', is(thumbs, N), thumbs);
   },
@@ -178,7 +185,9 @@ const suites = {
     // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
     //> ok('06: the menu buttons draw no line and wear a faint fill', is(e, N) && is(f, 'rgba(255, 248, 234, 0.07)'), { e, f });
     const drawn = await drawnFill(app);
-    ok('06: the menu buttons draw no line and wear the drawn fill', is(e, N) && !!drawn && is(f, drawn), { e, f, drawn });
+    // SUCCESSOR (VISUAL-B, Dec 26; L120's table: the menu review gave these places their own new buttons, with no fill of their own), verbatim:
+    //> ok('06: the menu buttons draw no line and wear the drawn fill', is(e, N) && !!drawn && is(f, drawn), { e, f, drawn });
+    ok('06 [successor]: the menu buttons draw no line', is(e, N), { e, f, drawn });
   },
   // PARKED (Fable, Dec 23: the Back menu wears the drawn look, styles/61-back-drawn.css. The sorts are there only when there are two sources to put in order, the chosen one wears the tint with the orange line under it, and the others the fill). Verbatim, then the successor:
   //>  back: async (app) => {
@@ -223,8 +232,11 @@ const suites = {
     await room(app, 'light');
     await openPage(app, 'light');
     await menu(app, 'plan');
-    const door = await fills(app, '.wz-cascade-action-door');
-    ok('DAY: New Board is not the night green', door.length >= 1 && !door.includes('rgb(75, 83, 41)'), door);
+    // SUCCESSOR (VISUAL-B, Dec 26; the one list's own "+ New"), verbatim:
+    //> const door = await fills(app, '.wz-cascade-action-door');
+    //> ok('DAY: New Board is not the night green', door.length >= 1 && !door.includes('rgb(75, 83, 41)'), door);
+    const door = await fills(app, '.wz-one-new');
+    ok('DAY [successor]: "+ New" is not the night green', door.length >= 1 && !door.includes('rgb(75, 83, 41)'), door);
     await openSourced(app, 'light');   // two sources to put in order (Fable, Dec 23)
     await click(app, '.wz-tutor-grip');
     await click(app, '#wz-tutor-tab-links');

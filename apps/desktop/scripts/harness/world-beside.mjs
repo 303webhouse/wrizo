@@ -59,7 +59,9 @@ await withHarness(async (app) => {
   };
   const sources = async () => {
     if (!(await q("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await q("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); }
-    await q("document.getElementById('wz-tutor-tab-links')?.click(); null"); await sleep(700);
+    // SUCCESSOR (Fable, Dec 24: an open menu's own tab shuts it, so the Sources tab is pressed only where it is not the one open).
+    //> await q("document.getElementById('wz-tutor-tab-links')?.click(); null"); await sleep(700);
+    await q("(() => { const t = document.getElementById('wz-tutor-tab-links'); if (t && t.getAttribute('aria-selected') !== 'true') t.click(); return null; })()"); await sleep(700);
   };
   const side = () => q(`(() => { const a = document.querySelector('.wz-split-asset'); const t = a?.querySelector('[data-world]'); if (!t) return { aside: !!a, world: false }; const shown = [...t.querySelectorAll('[data-world-panel]')].filter((p) => p.getClientRects().length); return { aside: true, world: true, tier: t.dataset.tier, width: Math.round(t.clientWidth), panels: shown.map((p) => p.dataset.worldPanel), names: [...t.querySelectorAll('.wz-world-head [data-world-name], .wz-world-head [data-world-other]')].filter((e) => e.getClientRects().length).map((e) => e.textContent.replace(/\\d+/g, '').trim()), inside: shown.every((p) => { const r = p.getBoundingClientRect(), o = a.getBoundingClientRect(); return r.left >= o.left - 1 && r.right <= o.right + 1; }) }; })()`);
   const paper = () => q("(() => { const p = document.querySelector('.mode-page'); const r = p.getBoundingClientRect(); return { w: Math.round(r.width), top: Math.round(r.top), left: Math.round(r.left) }; })()");

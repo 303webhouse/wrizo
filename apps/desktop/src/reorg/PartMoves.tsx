@@ -18,7 +18,7 @@ import { REORG } from './flag';
 //     the paper's overlay slot (ModeStage's `readouts`, absolutely placed inside .mode-page), measured from the scroller's own layout box, so
 //     neither the paper, the column nor the editor moves (page primacy).
 //   PartFoot: the quiet line at a Part's foot, after her words in the same scroll: "< 1 · name", "end of Part 2", "Next · 3 · name >". Only in
-//     a Doc of more than one Part. It dissolves with the chrome while she writes.
+//     a Doc of more than one Part. It dissolves with the chrome while she writes. In Draft the last one says New Section where the next one's name would stand (Fable, Dec 26), and so does a story's only one.
 // A move is the app's ordinary way to open a page: save her typing first (the host's flush), then go. Neither control writes anything.
 // Both are memoized on the page's id and follow the store by a signature of what they draw (names and order, never the words), so her typing
 // never renders them: window.wrizoPartMovesRenders counts, only under the switch.
@@ -64,6 +64,7 @@ const partLabel = (p: PartRow): string => (p.name ? `${p.n}, ${p.name}` : String
 const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
 interface MovesProps { entry: JournalEntry; beforeLeave: () => void }
+interface FootProps extends MovesProps { /** begins the next Section (Draft alone; one stable function) */ onNew?: (() => void) | null; /** a story's one Section says it too: its chapters are Sections */ story?: boolean }
 
 function PartArrowsImpl({ entry, beforeLeave }: MovesProps) {
   const { t } = useDeskLexicon();
@@ -109,11 +110,12 @@ function PartArrowsImpl({ entry, beforeLeave }: MovesProps) {
 }
 export const PartArrows = memo(PartArrowsImpl, (a, b) => a.entry.id === b.entry.id);
 
-function PartFootImpl({ entry, beforeLeave }: MovesProps) {
+function PartFootImpl({ entry, beforeLeave, onNew = null, story = false }: FootProps) {
   const { t } = useDeskLexicon();
   const { parts, here } = useParts(entry);
   const go = useGo(beforeLeave);
-  if (parts.length < 2) return null;
+  const one = parts.length < 2;
+  if (one && !(onNew && story && parts[0]?.words)) return null;
   const prev = parts[here - 2];
   const next = parts[here];
   return (
@@ -123,13 +125,17 @@ function PartFootImpl({ entry, beforeLeave }: MovesProps) {
           <span aria-hidden="true">‹ </span>{prev.name || t('reorgUntitled')}
         </button>
       ) : <span />}
-      <span className="reorg-part-foot-end">{fill(t('reorgPartEnd'), { n: here })}</span>
+      {one ? <span /> : <span className="reorg-part-foot-end">{fill(t('reorgPartEnd'), { n: here })}</span>}
       {next ? (
         <button type="button" className="reorg-part-foot-go is-next" data-part-go={next.id} title={fill(t('reorgPartNextTo'), { part: partLabel(next) })} onClick={() => go(next.id)}>
           {next.name || t('reorgUntitled')}<span aria-hidden="true"> ›</span>
+        </button>
+      ) : onNew ? (
+        <button type="button" className="reorg-part-foot-go is-next" data-part-new="" title={t('reorgPartsNew')} onClick={onNew}>
+          {t('reorgPartsNew')}<span aria-hidden="true"> ›</span>
         </button>
       ) : <span />}
     </div>
   );
 }
-export const PartFoot = memo(PartFootImpl, (a, b) => a.entry.id === b.entry.id);
+export const PartFoot = memo(PartFootImpl, (a, b) => a.entry.id === b.entry.id && a.onNew === b.onNew && a.story === b.story);

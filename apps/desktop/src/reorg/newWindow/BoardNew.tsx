@@ -23,7 +23,9 @@ export function BoardNew({ board }: { board: BoardAsk }) {
   const [query, setQuery] = useState('');
   useEffect(() => {
     const was = document.activeElement as HTMLElement | null;
-    root.current?.querySelector<HTMLElement>('[data-new-search]')?.focus();
+    // back from a Preset's first question or from the Guide, the keyboard is where she left it; opened afresh, in the search
+    const left = board.back === 'help-me-choose' ? '[data-preset="help-me-choose"]' : board.back ? `[data-new-group] [data-deck-id="${board.back}"]` : null;
+    ((left ? root.current?.querySelector<HTMLElement>(left) : null) ?? root.current?.querySelector<HTMLElement>('[data-new-search]'))?.focus();
     return () => { if (was?.isConnected) was.focus?.(); };
   }, []);
 

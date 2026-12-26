@@ -6,6 +6,9 @@
 //   E3  the PDF gives back the pages it was written from: as many as the file holds, and the first one's words where the file puts them
 //   E4  "Set as my default" never carries the memory to other Pages
 //   E5  (Fable, Dec 22, 2:04 pm) an old Page with no settings of its own shows the plain ones; exporting it writes the memory and leaves it showing them, whatever her Default is
+//   E6  (Nick, Dec 26, 2:41 am: "keep the pages export settings saved") her picks and the author she typed stay with the document, every one of them, on a made Doc and on a loose Page; the same again writes nothing; put back, the key is gone and the rest stays
+//   E7  read key by key: a value that is not one of ours is not there, the good ones beside it are; an empty author is hers (she wants none); nothing of what goes out, a submission or a cover is kept
+//   E8  a loose Page that becomes a document of two Sections takes what was remembered along
 // Run: node scripts/harness/export-win-s0-unit.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -21,7 +24,7 @@ const run = (src, mods, extra) => {
   return module.exports;
 };
 const checks = [];
-const NAMES = ['E1', 'E2', 'E3', 'E4', 'E5'];
+const NAMES = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8'];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (v) => JSON.stringify(v);
 const clone = (v) => (v === undefined ? v : JSON.parse(J(v)));
@@ -64,8 +67,8 @@ const load = async (name, fn) => { try { await fn(); } catch (e) { lacking[name]
   const W = run(read('../../src/store/pdfWriter.ts'), {});
   const marks = run(read('../../src/store/markRuns.ts'), {});
   const T = run(read('../../src/reorg/publishingText.ts'), {});
-  const doc = run(read('../../src/store/proseDoc.ts'), { './markRuns': marks, '../reorg/publishingText': T, './fontRoster': { faceForSlug: (s) => ({ name: s }) } });
-  P = run(read('../../src/store/prosePdf.ts'), { './proseDoc': doc, './pdfWriter': W });
+  const doc = run(read('../../src/store/proseDoc.ts'), { './inkMarks': run(read('../../src/store/inkMarks.ts'), {}), './markRuns': marks, '../reorg/publishingText': T, './fontRoster': { faceForSlug: (s) => ({ name: s }) } });
+  P = run(read('../../src/store/prosePdf.ts'), { './inkMarks': run(read('../../src/store/inkMarks.ts'), {}), './proseDoc': doc, './pdfWriter': W });
   const face = async (name) => W.readWoff(new Uint8Array(fs.readFileSync(new URL(`../../node_modules/@fontsource/courier-prime/files/courier-prime-${name}.woff`, import.meta.url))));
   fonts = [];
   for (const style of ['400-normal', '700-normal', '400-italic', '700-italic']) for (const set of ['latin', 'latin-ext']) fonts.push(await face(`${set}-${style}`));
@@ -141,5 +144,34 @@ check('E5', 'memory', () => {
   const ps = rowOf('bare').pageSettings;
   S.userDefault = null;
   ok('E5', wrote && ps.margins === 'normal' && ps.lineSpacing === 1.6 && J(ps.export) === J({ last: 'docx' }), ps);
+});
+const ALL = { face: 'Lora', points: 11, align: 'justify', paras: 'indent', names: 'center', nameSize: 18, caps: true, third: true, fresh: false, breaks: 'hash',
+  setup: { margins: 'wide', lineSpacing: 1.4, pageNumbers: { on: true, placement: 'top-right' }, headers: { on: true, text: 'Keepers' }, footers: { on: false, text: '' }, stock: '55x85' } };
+check('E6', 'memory', () => {
+  seed();
+  const one = X.rememberExport('one', { picks: ALL, author: 'M. Oake' }), kept = clone(exportOf('doc')), two = X.exportMemoryOf('two'), n = S.writes.length;
+  const again = X.rememberExport('two', { picks: clone(ALL), author: 'M. Oake' }), quiet = S.writes.length === n;
+  const off = X.rememberExport('one', { picks: {} }), after = clone(exportOf('doc')), none = X.rememberExport('one', { picks: null });
+  const loose = X.rememberExport('loose', { picks: ALL }), ps = clone(rowOf('loose').pageSettings), back = X.rememberExport('loose', { picks: null });
+  ok('E6', one && J(kept.picks) === J(ALL) && kept.author === 'M. Oake' && kept.includePlan === true && J(two) === J({ picks: ALL, author: 'M. Oake' }) && !again && quiet && off && !('picks' in after) && after.author === 'M. Oake' && !none
+    && loose && J(ps.export.picks) === J(ALL) && ps.margins === 'wide' && ps.lineSpacing === 1.6 && back && !('picks' in rowOf('loose').pageSettings.export), { kept, two, again, after, none, ps });
+});
+check('E7', 'memory', () => {
+  seed();
+  const odd = { face: 7, points: 400, align: 'middle', paras: 'indent', names: null, nameSize: '12', caps: 1, third: true, fresh: 'yes', breaks: 'star', off: ['two'], cover: 'x', setup: { margins: 'huge', lineSpacing: 1.8, pageNumbers: { on: true }, headers: 'x', stock: 'a3' } };
+  S.projects[0].docSettings.export.picks = odd; S.projects[0].docSettings.export.author = '';
+  const m = X.exportMemoryOf('one');
+  S.projects[0].docSettings.export.picks = 'nothing'; const stray = X.exportMemoryOf('one');
+  const bad = [D.setDocSetting('one', { export: { picks: 'x' } }), D.setDocSetting('one', { export: { picks: [] } }), D.setDocSetting('one', { export: { author: 3 } })];
+  X.rememberExport('two', { picks: odd, author: 'n'.repeat(400) }); const w = exportOf('doc');
+  ok('E7', J(m) === J({ picks: { paras: 'indent', third: true, setup: { lineSpacing: 1.8 } }, author: '' }) && J(stray) === J({ author: '' }) && bad.every((b) => b === false) && J(w.picks) === J({ paras: 'indent', third: true, setup: { lineSpacing: 1.8 } }) && w.author.length === X.NAME_MAX, { m, stray, bad, w });
+});
+check('E8', 'memory', () => {
+  seed();
+  X.rememberExport('loose', { last: 'epub', name: 'Kept', comments: true, picks: { paras: 'indent' }, author: 'M. Oake' });
+  S.projects.push({ id: 'grown', title: 'z' }); rowOf('loose').projectId = 'grown';
+  const lost = X.exportMemoryOf('loose'); D.carryExport('loose'); const m = X.exportMemoryOf('loose');
+  D.carryExport('bare');
+  ok('E8', J(lost) === '{}' && J(m) === J({ last: 'epub', name: 'Kept', comments: true, picks: { paras: 'indent' }, author: 'M. Oake' }) && !S.projects.find((p) => p.id === 'auto-set-1').docSettings, { lost, m });
 });
 done();

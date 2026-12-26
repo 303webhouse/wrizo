@@ -55,7 +55,10 @@ await withHarness(async (app) => {
     await app.penStroke(surface === 'page' ? '.wz-ink-sheet' : '.wz-board-ink-sheet', (surface === 'page' ? [{ x: 0.3, y: 0.4 }, { x: 0.4, y: 0.45 }, { x: 0.5, y: 0.4 }] : [{ x: 0.6, y: 0.4 }, { x: 0.7, y: 0.45 }, { x: 0.8, y: 0.4 }]));
     await sleep(900);
     const r = await run(app, `return window.__vit.walk(${JSON.stringify(surface)});`);
-    ok(`S${n}: every INK tool is at least 44 x 44 on a touch screen ${tag}`, r.seen >= 20 && r.undo && r.small.length === 0, { seen: r.seen, undo: r.undo, small: r.small.slice(0, 12) });
+    // SUCCESSOR (Fable, Dec 25, one pair of Undo on a Page: while the INK tab stands, its own Undo is the pair and the one beside the Sheet is not drawn). As it stood, verbatim:
+    //> ok(`S${n}: every INK tool is at least 44 x 44 on a touch screen ${tag}`, r.seen >= 20 && r.undo && r.small.length === 0, { seen: r.seen, undo: r.undo, small: r.small.slice(0, 12) });
+    const undo = r.undo || await run(app, "const b = document.querySelector('.wz-ink-tab [data-turn=\"undo\"]'); if (!b) return false; const q = b.getBoundingClientRect(); return q.width >= 44 && q.height >= 44;");
+    ok(`S${n}: every INK tool is at least 44 x 44 on a touch screen ${tag}`, r.seen >= 20 && undo && r.small.length === 0, { seen: r.seen, undo, small: r.small.slice(0, 12) });
     ok(`R${n}: and every one can be reached, none cut off sideways, the drawer no taller than the sheet ${tag}`, r.unreached.length === 0 && r.wide.length === 0 && r.tall.length === 0, { unreached: r.unreached.slice(0, 8), wide: r.wide.slice(0, 4), tall: r.tall.slice(0, 4) });
     await touch(app, false);
   }

@@ -9,6 +9,7 @@
 // Run (repo root; needs a box turn):  node apps/desktop/scripts/harness/machina-intake.mjs      MI_FRAMES=<dir> saves frames
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { CLICK_PRESETS } from './presets-b/board-door.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
@@ -17,7 +18,9 @@ const FRAMES = process.env.MI_FRAMES || null;
 const frame = async (app, name) => { if (!FRAMES) return; mkdirSync(FRAMES, { recursive: true }); writeFileSync(join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
 
 // PRESETS-B, Dec 4: the Guide is a door of the Presets view and Machina's own words for it are gone; Fable, Dec 4, 5:05 and 6:26 pm. The former row was pressed as press(app, GUIDE); it is the Guide's door now.
-const GUIDE = '.wz-bp [data-door="guide"]';
+// SUPERSEDED (MOBILE-B, Dec 26, the Guide is New's "Not Sure?"). As it stood:
+//> const GUIDE = '.wz-bp [data-door="guide"]';
+const GUIDE = '[data-new-window] [data-preset="help-me-choose"]';
 // the Guide as she has it: the reorg on, so its count reads in the one set of words ("5 Cards")
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
@@ -50,9 +53,16 @@ const boot = async (app, { cast, page }) => {
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
   await app.evalJs(`window.wrizoTheme.set('machina'); window.wrizoCast && window.wrizoCast.set('${cast}'); window.wrizoThemePrefs && window.wrizoThemePrefs.set({ page: '${page}' })`);
   await sleep(500);
-  await app.evalJs("location.hash = '#/page/new?kind=board&deck=library'");
-  await app.waitFor("!!document.querySelector('.deck-wizard-dialog')", { label: 'the Forms panel', timeout: 12000 }).catch(() => {});
-  await sleep(1200);
+  // SUPERSEDED (MOBILE-B, Dec 26, the Board's Presets is opened by its own square). As it stood:
+  //> await app.evalJs("location.hash = '#/page/new?kind=board&deck=library'");
+  //> await app.waitFor("!!document.querySelector('.deck-wizard-dialog')", { label: 'the Forms panel', timeout: 12000 }).catch(() => {});
+  //> await sleep(1200);
+  await app.evalJs("location.hash = '#/page/new?kind=board'");
+  await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'a new Board', timeout: 12000 }).catch(() => {});
+  await sleep(900);
+  await app.evalJs(CLICK_PRESETS);
+  await app.waitFor("!!document.querySelector('[data-new-window][data-view=\"board\"]')", { label: "New's Board window", timeout: 12000 }).catch(() => {});
+  await sleep(900);
 };
 const press = (app, sel) => app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`);
 const option = (app, id) => press(app, `.help-intake [data-help-option="${id}"]`);
@@ -67,7 +77,9 @@ await withHarness(async (app) => {
       const label = `${cast}/${page}`;
       await boot(app, { cast, page });
       const before = await store(app);
-      const formsRect = await app.evalJs("(() => { const r = document.querySelector('.deck-wizard-dialog').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })()");
+      // SUPERSEDED (MOBILE-B, Dec 26, New's window is left for the Guide's dialog). As it stood:
+      //> const formsRect = await app.evalJs("(() => { const r = document.querySelector('.deck-wizard-dialog').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })()");
+      const formsRect = null;   // there is no list in this dialog now: the Guide's dialog is measured for itself, below
       await press(app, GUIDE); await sleep(450);
       const s0 = await state(app);
       // PARKED (PRESETS-B, Dec 4: the Guide is a door of the Presets view and Machina's own words for it are gone; Fable, Dec 4, 5:05 and 6:26 pm), verbatim:
@@ -100,8 +112,13 @@ await withHarness(async (app) => {
       // PARKED (PRESETS-B, Dec 4: the Guide is a door of the Presets view and Machina's own words for it are gone; Fable, Dec 4, 5:05 and 6:26 pm), verbatim:
       //>const swap = await app.evalJs("(() => { const d = document.querySelector('.deck-wizard-dialog'); const r = d ? d.getBoundingClientRect() : null; return { dialogs: document.querySelectorAll('.deck-wizard-dialog').length, backdrops: document.querySelectorAll('.help-backdrop').length, inside: !!(d && d.querySelector('.help-intake')), formsList: !!document.querySelector('.forms-body'), formsRows: document.querySelectorAll('.forms-row').length, rect: r && [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }; })()");
       const swap = await app.evalJs("(() => { const d = document.querySelector('.deck-wizard-dialog'); const r = d ? d.getBoundingClientRect() : null; return { dialogs: document.querySelectorAll('.deck-wizard-dialog').length, backdrops: document.querySelectorAll('.help-backdrop').length, inside: !!(d && d.querySelector('.help-intake')), formsList: !!document.querySelector('.wz-bp'), formsRows: document.querySelectorAll('.wz-bp [data-door]').length, rect: r && [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }; })()");
-      ok(`E1 [${label}]: Intake REPLACES the Forms content - it is INSIDE the one Forms dialog, no second layer (no help-backdrop), and the Forms list is gone while it shows`, swap.dialogs === 1 && swap.backdrops === 0 && swap.inside && !swap.formsList && swap.formsRows === 0, JSON.stringify(swap));
-      if (cast === 'cool' && page === 'dark') ok(`E2 [${label}]: the dialog stays where it was and as wide (left / top / width) - Intake only changes its height, to fit its own content (Forms is 640 tall; Intake is a short form)`, !!swap.rect && !!formsRect && swap.rect.slice(0, 3).join() === formsRect.slice(0, 3).join(), JSON.stringify({ forms: formsRect, intake: swap.rect }));
+      // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset (Fable, Dec 25, 7:49 am)). As it stood:
+      //> ok(`E1 [${label}]: Intake REPLACES the Forms content - it is INSIDE the one Forms dialog, no second layer (no help-backdrop), and the Forms list is gone while it shows`, swap.dialogs === 1 && swap.backdrops === 0 && swap.inside && !swap.formsList && swap.formsRows === 0, JSON.stringify(swap));
+      ok(`E1 [${label}] [board-every successor]: the Guide REPLACES New's window - one dialog, no second layer (no help-backdrop), and the list of Presets is gone while it shows`, swap.dialogs === 1 && swap.backdrops === 0 && swap.inside && !swap.formsList && swap.formsRows === 0 && (await app.evalJs("!document.querySelector('[data-new-window]')")), JSON.stringify(swap));
+      // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset (Fable, Dec 25, 7:49 am)). As it stood:
+      //> if (cast === 'cool' && page === 'dark') ok(`E2 [${label}]: the dialog stays where it was and as wide (left / top / width) - Intake only changes its height, to fit its own content (Forms is 640 tall; Intake is a short form)`, !!swap.rect && !!formsRect && swap.rect.slice(0, 3).join() === formsRect.slice(0, 3).join(), JSON.stringify({ forms: formsRect, intake: swap.rect }));
+      const room = await app.evalJs("(() => { const d = document.querySelector('.deck-wizard-dialog'); if (!d) return null; const r = d.getBoundingClientRect(), pad = parseFloat(getComputedStyle(d.parentElement).paddingLeft) || 0; return { mid: r.left + r.width / 2, want: pad + (innerWidth - pad) / 2 }; })()");
+      if (cast === 'cool' && page === 'dark') ok(`E2 [${label}] [board-every successor]: the Guide's dialog stands in the middle of the room beside the rail`, !!room && Math.abs(room.mid - room.want) <= 2, JSON.stringify(room));
       ok(`K1 [${label}]: no text is in the carrier colour at rest (fields state and result)`, !!m && !!mid && m.carrierText === 0 && mid.carrierText === 0, JSON.stringify({ result: m && m.carrierText, fields: mid && mid.carrierText, choice: m && m.choice }));
       ok(`M1 [${label}]: nothing transitions or animates (computed 0s)`, !!m && !!mid && m.maxMotion === 0 && mid.maxMotion === 0, JSON.stringify({ result: m && m.maxMotion, fields: mid && mid.maxMotion }));
       ok(`C1 [${label}]: names >= 7:1 (min ${m ? Math.min(m.minName, mid ? mid.minName : 99) : '?'}) and labels >= 4.5:1 (min ${m ? Math.min(m.minLabel, mid ? mid.minLabel : 99) : '?'}) - fields state + result, ${m ? m.names.length + m.labels.length : 0} + ${mid ? mid.names.length + mid.labels.length : 0} texts`,
@@ -118,20 +135,26 @@ await withHarness(async (app) => {
         const f2 = await app.evalJs("document.activeElement ? document.activeElement.dataset.helpOption : null");
         ok(`Y1 [${label}]: BACK re-opens BRIEFING with its first answer under focus (the third was just cleared), and ArrowDown / ArrowUp walk its answers (${f0} -> ${f1} -> ${f2})`, f0 === 'little' && f1 === 'shape' && f2 === 'little', `${f0} ${f1} ${f2}`);
         await key(app, 'Escape'); await sleep(400);
-        const esc = await app.evalJs("({ panel: !!document.querySelector('.help-panel'), forms: !!document.querySelector('.deck-wizard-dialog'), focus: document.activeElement ? (document.activeElement.dataset.preset || document.activeElement.className) : null })");
+        // SUPERSEDED (MOBILE-B, Dec 26, Escape goes back to New's window). As it stood:
+        //> const esc = await app.evalJs("({ panel: !!document.querySelector('.help-panel'), forms: !!document.querySelector('.deck-wizard-dialog'), focus: document.activeElement ? (document.activeElement.dataset.preset || document.activeElement.className) : null })");
+        const esc = await app.evalJs("({ panel: !!document.querySelector('.help-panel'), forms: !!document.querySelector('[data-new-window]'), focus: document.activeElement ? (document.activeElement.dataset.preset || document.activeElement.className) : null })");
         ok(`L2 [${label}]: Esc closes Intake (the Forms panel stays) and focus returns to the Intake row`, !esc.panel && esc.forms && esc.focus === 'help-me-choose', JSON.stringify(esc));
         // E3 (Oct 28): Back / ALL FORMS return to Forms - the list returns, Intake is gone, focus is on the Intake row
         await press(app, GUIDE); await sleep(450);
         await press(app, '.help-intake [data-help-to-forms]'); await sleep(400);
         // PARKED (PRESETS-B, Dec 4: the Guide is a door of the Presets view and Machina's own words for it are gone; Fable, Dec 4, 5:05 and 6:26 pm), verbatim:
         //>const bk = await app.evalJs("({ intake: !!document.querySelector('.help-intake'), forms: !!document.querySelector('.forms-body'), rows: document.querySelectorAll('.forms-row').length, focus: document.activeElement ? document.activeElement.dataset.preset : null })");
-        const bk = await app.evalJs("({ intake: !!document.querySelector('.help-intake'), forms: !!document.querySelector('.wz-bp'), rows: document.querySelectorAll('.wz-bp [data-door]').length, focus: document.activeElement ? document.activeElement.dataset.preset : null })");
+        // SUPERSEDED (MOBILE-B, Dec 26, Back goes to New's window). As it stood:
+        //> const bk = await app.evalJs("({ intake: !!document.querySelector('.help-intake'), forms: !!document.querySelector('.wz-bp'), rows: document.querySelectorAll('.wz-bp [data-door]').length, focus: document.activeElement ? document.activeElement.dataset.preset : null })");
+        const bk = await app.evalJs("({ intake: !!document.querySelector('.help-intake'), forms: !!document.querySelector('[data-new-window]'), rows: document.querySelectorAll('[data-new-window] [data-deck-id]').length, focus: document.activeElement ? (document.activeElement.dataset.preset || document.activeElement.className) : null })");
         ok(`E3 [${label}]: BACK on Intake returns to Forms - the list is back, Intake is gone, focus is on the Intake row`, !bk.intake && bk.forms && bk.rows > 0 && bk.focus === 'help-me-choose', JSON.stringify(bk));
         await press(app, GUIDE); await sleep(450);
         await press(app, '.help-intake [data-help-browse]'); await sleep(400);
         // PARKED (PRESETS-B, Dec 4: the Guide is a door of the Presets view and Machina's own words for it are gone; Fable, Dec 4, 5:05 and 6:26 pm), verbatim:
         //>const all = await app.evalJs("({ intake: !!document.querySelector('.help-intake'), forms: !!document.querySelector('.forms-body') })");
-        const all = await app.evalJs("({ intake: !!document.querySelector('.help-intake'), forms: !!document.querySelector('.wz-bp') })");
+        // SUPERSEDED (MOBILE-B, Dec 26, All Presets is New's window). As it stood:
+        //> const all = await app.evalJs("({ intake: !!document.querySelector('.help-intake'), forms: !!document.querySelector('.wz-bp') })");
+        const all = await app.evalJs("({ intake: !!document.querySelector('.help-intake'), forms: !!document.querySelector('[data-new-window]') })");
         ok(`E4 [${label}]: ALL FORMS → returns to Forms the same way`, !all.intake && all.forms, JSON.stringify(all));
         if (cast === 'cool') {
           // B1 - Create Agenda deals the pick, and Q3's landing is honoured: the shape -> the Walk

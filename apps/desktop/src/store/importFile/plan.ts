@@ -3,7 +3,7 @@
 //   - A Section begins at a Heading 1, at a line reading Chapter, Part, Prologue or Epilogue after a page break, or where the app's own marks say (a file Wrizo wrote).
 //   - "No word is lost and none is made": every line is checked back with the page's own reader, and a look it cannot write exactly is left plain rather than change a letter.
 import { makePicture, makeTable } from '../figures';
-import { KIND_LEVELS, numberToken, readEscapes, readMarks, type MarkRun, type NumberKind } from '../markRuns';
+import { KIND_LEVELS, numberToken, readEscapes, readMarks, isBreakLine, type MarkRun, type NumberKind } from '../markRuns';
 import { writeNotes, type Note as PageNote } from '../../reorg/footnotes';
 import { wordCount } from '../wordCount';
 import { Refusal, type Behind, type Block, type Bullet, type Para, type Picture, type ReadFile, type Run, type Table } from './types';
@@ -147,7 +147,7 @@ function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number,
     blocks.forEach((b, k) => {
       const m = b.mark;
       if (!m) { if (isPara(b) && b.heading === 1) { starts.set(k, { name: plain(b.runs), level: 0 }); dropped.add(k); } return; }
-      if (m.at === 'keep' || m.at === 'line') return;   // a Heading 1 she wrote inside a Section; her next line
+      if (m.at === 'keep' || m.at === 'line' || m.at === 'scene') return;   // a Heading 1 she wrote inside a Section; her next line; a break between scenes
       if (m.at === 'again' || m.at === 'notes') { dropped.add(k); return; }   // a paper's title said once more; the head of its notes' page
       if (m.at === 'title' && isPara(b)) { title = plain(b.runs); dropped.add(k); }
       else if (m.at === 'name' && isPara(b)) { starts.set(k, { name: plain(b.runs), level: clamp(m.level) }); dropped.add(k); }
@@ -275,6 +275,8 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
   for (const x of at) {
     const b = x.b;
     if (used.has(x.k)) continue;
+    // a break between scenes the app's own Word file marked (store/proseDoc.ts): her mark as typed, three stars where it was one line's room
+    if (b.kind === 'p' && b.mark?.at === 'scene') { inRun = false; const t = plain(b.runs); push(null, `>< ${isBreakLine(t) ? t : '* * *'}`); continue; }
     if (b.kind === 'table') {
       inRun = false;
       // a header row that is bold all through is the table's own look (the Page draws a header bold): it is not written as her marks

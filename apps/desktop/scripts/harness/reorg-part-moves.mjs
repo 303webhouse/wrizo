@@ -19,7 +19,7 @@
 //        A5  on Part 1 the upper arrow reads "No Part before this one" and is disabled; the lower opens Part 2
 // FOOT   F1  on Budget two the foot reads "< 1 · Budget one", "end of Part 2", "Next · 3 · Budget three >", after her words in the page's own
 //            scroll, and it dissolves with the chrome (mode-dissolve)
-//        F2  the foot's Next opens Budget three; there the foot has no Next
+//        F2  the foot's Next opens Budget three; there the foot has no Next (Dec 26: New Section stands there)
 //        F3  a one-Part Doc has no foot, and both its arrows are disabled
 // DROP   D1  the Part line ("Part 2 of 3") is a button that drops the Parts list: three rows in her order, Part 2 marked; Escape closes it
 //        D2  a row in the drop opens that Part
@@ -238,7 +238,9 @@ await withHarness(async (app) => {
   const went = await app.evalJs(press('[data-part-foot] [data-part-go="pm-g-3"]'));
   await arrived(app, 'pm-g-3');
   const f2 = await app.evalJs(FOOT);
-  ok('F2 the foot\'s Next opens Budget three; there the foot has no Next', went && /pm-g-3/.test(await app.evalJs('location.hash')) && !!f2 && f2.goes.length === 1 && f2.goes[0] === 'pm-g-2' && f2.kids[2] === '', { went, f2 });
+  //> ok('F2 the foot\'s Next opens Budget three; there the foot has no Next', went && /pm-g-3/.test(await app.evalJs('location.hash')) && !!f2 && f2.goes.length === 1 && f2.goes[0] === 'pm-g-2' && f2.kids[2] === '', { went, f2 });
+  // successor (Fable, Dec 26): on the last one New Section stands where the next one's name would (reorg/PartMoves.tsx)
+  ok('F2 the foot\'s Next opens Budget three; there the foot goes to no next one, and says New Section', went && /pm-g-3/.test(await app.evalJs('location.hash')) && !!f2 && f2.goes.length === 1 && f2.goes[0] === 'pm-g-2' && /^New Section/.test(f2.kids[2].trim()), { went, f2 });
 
   // ---- DROP ------------------------------------------------------------------------------------------------------------------------------
   await open(app, 'machina', true, 'pm-g-2');

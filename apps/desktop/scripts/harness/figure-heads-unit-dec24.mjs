@@ -23,9 +23,9 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 const marks = load('../../src/store/markRuns.ts');
 const T = load('../../src/reorg/publishingText.ts');
 const roster = { faceForSlug: (s) => ({ name: s }) };
-const doc = load('../../src/store/proseDoc.ts', { './markRuns': marks, '../reorg/publishingText': T, './fontRoster': roster });
+const doc = load('../../src/store/proseDoc.ts', { './inkMarks': load('../../src/store/inkMarks.ts', {}), './markRuns': marks, '../reorg/publishingText': T, './fontRoster': roster });
 const writer = load('../../src/store/pdfWriter.ts');
-const pdf = load('../../src/store/prosePdf.ts', { './proseDoc': doc, './pdfWriter': writer });
+const pdf = load('../../src/store/prosePdf.ts', { './inkMarks': load('../../src/store/inkMarks.ts', {}), './proseDoc': doc, './pdfWriter': writer });
 const figures = load('../../src/store/figures.ts');
 const captions = load('../../src/store/figureCaptions.ts');
 const charts = load('../../src/store/chartDraw.ts');

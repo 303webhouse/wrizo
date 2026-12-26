@@ -464,7 +464,9 @@ await withHarness(async (app) => {
   ok('K1: a right-click on a plain card opens the small menu AT the pointer with Delete only, and selects the card',
     // PARKED (TRUST, Dec 25; the one right-click, piece G: every menu says each line, Trash at the foot), the old line verbatim:
     //>JSON.stringify(m1) === JSON.stringify(['Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
-    JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
+    // PARKED, NOT DELETED (NOMAD, Dec 26; Fable, Dec 25, 11:45 pm: "Connect to a Card", over "Connect to a Page", where the Board holds another Card), the old list verbatim:
+    //> JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash'])
+    JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Card', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
   const canvas1 = await canvasRect(app);
   ok('K4: the menu is an overlay - the canvas rect is identical with it open (page primacy)', JSON.stringify(canvas0) === JSON.stringify(canvas1), JSON.stringify({ canvas0, canvas1 }));
   await app.key('Escape'); await sleep(200);

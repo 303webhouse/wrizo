@@ -41,42 +41,31 @@ try { await withHarness(async (app) => {
     await ev(`location.hash = '#/page/${id}'`);
     await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the page and the door', timeout: 20000 });
     await sleep(1500);
-    // the first press, then the word and Enter
-    await ev("document.querySelector('[data-top-search]').click()");
-    await app.waitFor("!!document.querySelector('[data-search-q]')", { label: 'the search field', timeout: 8000 }).catch(() => {});
-    await sleep(700);
-    await ev("(() => { const q = document.querySelector('[data-search-q]'); if (q) { q.focus(); q.select(); } return true; })()");
-    await app.typeKeys('toll');
-    await app.key('Enter');
-    await sleep(900);
-    const s1 = await ev(READ());
-    // click back into the page (a real press in the editor), type a letter
+    // SUCCESSOR (Fable, Dec 25, 11:45: the door is Find or Do, a window; what is kept of the old check: the door opens it, and opens it again after she has gone back to her Page). The old lines verbatim:
+    //> PARKED (Fable, Dec 25: on a Page the right menu stays while she types, so a click into the Page no longer shuts it; her own hand does), the old line verbatim:
+    //> ok(`SD0 [${cfg.name}] PREMISE: the first press opened the drawer on the search and found the word; a click into the page shuts the drawer and the search stays open`, s1.open === 'true' && s1.q === 'toll' && s2.open !== 'true' && s2.q === 'toll', JSON.stringify({ afterFirst: { open: s1.open, q: s1.q }, afterClick: { open: s2.open, q: s2.q } }));
+    //> ok(`SD0 [${cfg.name}] PREMISE: the first press opened the drawer on the search and found the word; a click into the page and a letter leave both as they are; the drawer's own tab shuts it and the search stays open`, s1.open === 'true' && s1.q === 'toll' && s2.open === 'true' && s2.q === 'toll' && s2b.open !== 'true' && s2b.q === 'toll', JSON.stringify({ afterFirst: { open: s1.open, q: s1.q }, afterClick: { open: s2.open, q: s2.q }, afterTab: { open: s2b.open, q: s2b.q } }));
+    //> ok(`SD1 [${cfg.name}] the door pressed again opens the Back drawer on her search: the drawer is open, the search field is on screen inside it and still reads what she searched`, s3.open === 'true' && s3.q === 'toll' && s3.qOnScreen === true, JSON.stringify(s3));
+    //> ok(`SD2 [${cfg.name}] and it is the SAME search: Replace's toggle is reachable (on screen, inside the drawer) and the field holds the focus`, s3.hasRep && s3.repOnScreen === true && s3.qFocused === true, JSON.stringify({ hasRep: s3.hasRep, repOnScreen: s3.repOnScreen, qFocused: s3.qFocused, active: s3.active }));
+    //> ok(`SD3 [${cfg.name}] Escape closes the search (no field left), and the door pressed after that opens a fresh search on the Back menu`, s4.q === null && s5.open === 'true' && s5.q !== null, JSON.stringify({ afterEsc: { open: s4.open, q: s4.q }, door: { open: s5.open, q: s5.q } }));
+    const WIN = "(() => { const w = document.querySelector('[data-find-or-do]'), q = w && w.querySelector('[data-find-q]'); return { open: !!w, q: q ? q.value : null, focused: !!q && document.activeElement === q }; })()";
+    const door = async () => { await ev("document.querySelector('[data-top-search]').click()"); await sleep(1000); return ev(WIN); };
+    const first = await door();
+    await app.typeKeys('toll'); await sleep(500);
+    const typed = await ev(WIN);
+    ok(`SD0 [${cfg.name}] the door opens Find or Do with the keyboard in its field, and what she types stands there`, first.open && first.focused && typed.q === 'toll', JSON.stringify({ first, typed }));
+    await app.key('Escape'); await sleep(700);
+    const shut = await ev(WIN);
     const pt = await ev("(() => { const ed = document.querySelector('.forward-only-editor'); const r = ed.getBoundingClientRect(); return { x: Math.round(r.left + 60), y: Math.round(r.top + 14) }; })()");
-    await app.mouseDown(pt.x, pt.y); await sleep(60); await app.mouseUp(pt.x, pt.y);
-    await sleep(500);
-    await app.typeKeys('z');
-    await sleep(900);
-    const s2 = await ev(READ());
-    // PARKED (Fable, Dec 25: on a Page the right menu stays while she types, so a click into the Page no longer shuts it; her own hand does), the old line verbatim:
-    // ok(`SD0 [${cfg.name}] PREMISE: the first press opened the drawer on the search and found the word; a click into the page shuts the drawer and the search stays open`, s1.open === 'true' && s1.q === 'toll' && s2.open !== 'true' && s2.q === 'toll', JSON.stringify({ afterFirst: { open: s1.open, q: s1.q }, afterClick: { open: s2.open, q: s2.q } }));
-    await app.mouseMove(pt.x + 40, pt.y + 200); await sleep(400);
-    await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(900);
-    const s2b = await ev(READ());
-    ok(`SD0 [${cfg.name}] PREMISE: the first press opened the drawer on the search and found the word; a click into the page and a letter leave both as they are; the drawer's own tab shuts it and the search stays open`, s1.open === 'true' && s1.q === 'toll' && s2.open === 'true' && s2.q === 'toll' && s2b.open !== 'true' && s2b.q === 'toll', JSON.stringify({ afterFirst: { open: s1.open, q: s1.q }, afterClick: { open: s2.open, q: s2.q }, afterTab: { open: s2b.open, q: s2b.q } }));
-    // the door again
-    await ev("document.querySelector('[data-top-search]').click()");
-    await sleep(1200);
-    const s3 = await ev(READ());
-    ok(`SD1 [${cfg.name}] the door pressed again opens the Back drawer on her search: the drawer is open, the search field is on screen inside it and still reads what she searched`, s3.open === 'true' && s3.q === 'toll' && s3.qOnScreen === true, JSON.stringify(s3));
-    ok(`SD2 [${cfg.name}] and it is the SAME search: Replace's toggle is reachable (on screen, inside the drawer) and the field holds the focus`, s3.hasRep && s3.repOnScreen === true && s3.qFocused === true, JSON.stringify({ hasRep: s3.hasRep, repOnScreen: s3.repOnScreen, qFocused: s3.qFocused, active: s3.active }));
-    // closing the search
-    await app.key('Escape');
-    await sleep(900);
-    const s4 = await ev(READ());
-    await ev("document.querySelector('[data-top-search]').click()");
-    await sleep(1000);
-    const s5 = await ev(READ());
-    ok(`SD3 [${cfg.name}] Escape closes the search (no field left), and the door pressed after that opens a fresh search on the Back menu`, s4.q === null && s5.open === 'true' && s5.q !== null, JSON.stringify({ afterEsc: { open: s4.open, q: s4.q }, door: { open: s5.open, q: s5.q } }));
+    await app.mouseDown(pt.x, pt.y); await sleep(60); await app.mouseUp(pt.x, pt.y); await sleep(500);
+    await app.typeKeys('z'); await sleep(900);
+    const second = await door();
+    ok(`SD1 [${cfg.name}] after Escape and a letter on her Page, the door pressed again opens it again, the keyboard in its field`, !shut.open && second.open && second.focused, JSON.stringify({ shut, second }));
+    await app.key('Escape'); await sleep(700);
+    await ev("(() => { window.__sdm = (e) => { if (e.target.closest && e.target.closest('[data-top-search]')) e.stopImmediatePropagation(); }; window.addEventListener('click', window.__sdm, true); return true; })()");
+    const deaf = await door();
+    ok(`SD1M [${cfg.name}] (mutant) a door whose press goes nowhere turns SD1's read red`, deaf.open === false, JSON.stringify(deaf));
+    await ev("(() => { window.removeEventListener('click', window.__sdm, true); return true; })()");
   }
 }); } catch (e) { console.log('HARNESS ERROR', e && e.stack || e); checks.push({ name: 'HARNESS', pass: false, detail: String(e && e.message || e) }); }
 

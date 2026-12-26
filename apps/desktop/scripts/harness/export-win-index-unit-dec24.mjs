@@ -52,7 +52,7 @@ try {
   const text = run('../../src/reorg/publishingText.ts');
   PT = text;
   B = run('../../src/store/bookIndex.ts');
-  M = run('../../src/store/proseDoc.ts', { './markRuns': runs, '../reorg/publishingText': text, './fontRoster': { faceForSlug: (s) => ({ name: s }) } });
+  M = run('../../src/store/proseDoc.ts', { './inkMarks': run('../../src/store/inkMarks.ts'), './markRuns': runs, '../reorg/publishingText': text, './fontRoster': { faceForSlug: (s) => ({ name: s }) } });
   CA = run('../../src/store/commentAnchors.ts', { './marks': marks, './markOps': ops, './markRuns': runs, './figures': figures, './citeMarks': cites, '../reorg/footnotes': notes, './proseDoc': M });
   W = run('../../src/store/wordIndex.ts', { './markRuns': runs, './proseDoc': M });
   const lexicon = { deskTerm: (k) => ({ idxPrintSee: 'See', idxPrintSeeAlso: 'See also' })[k] ?? k };
@@ -63,7 +63,7 @@ try {
     '../store/persistence': { generateId: () => 'x', getJournalEntries: () => [...pages.values()], getJournalEntry: (id) => pages.get(id), getProject: (id) => (id === 'doc' ? DOC : undefined), isAutoSet: () => false, saveProject: () => {} },
   });
   IW = run('../../src/reorg/indexWord.ts', { '../store/bookIndex': B, '../store/deskLexicon': lexicon, '../store/wordIndex': W, './indexActs': IA });
-  D = run('../../src/store/proseDocx.ts', { './zipStore': run('../../src/store/zipStore.ts'), './pageGeometry': run('../../src/store/pageGeometry.ts'), './proseDoc': M, './markRuns': runs, './wordIndex': W });
+  D = run('../../src/store/proseDocx.ts', { './inkMarks': run('../../src/store/inkMarks.ts'), './zipStore': run('../../src/store/zipStore.ts'), './pageGeometry': run('../../src/store/pageGeometry.ts'), './proseDoc': M, './markRuns': runs, './wordIndex': W });
 } catch (e) {
   for (const n of NAMES) ok(`${n}: the modules load`, false, String((e && e.stack) || e));
   done();

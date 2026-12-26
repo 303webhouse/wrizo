@@ -149,14 +149,24 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     //> ok(`W5b [${T}] [successor] its Guide door reads "Guide"`, guideWord === 'Guide', guideWord);
     //> ok(`W5c [${T}] a Preset's line counts its Cards and names no other thing`, facts.length === 1 && /\d/.test(facts[0]) && !/Agenda|Deck/i.test(facts[0]), facts);
     const pop = await press(q('[data-board-edge="preset"]'));
-    const popHead = await ev("[...document.querySelectorAll('.deck-wizard-eyebrow')].map((e) => e.textContent.trim())");
-    await press(q('.deck-wizard-dialog [data-door="story"]'));
-    const facts = await ev("[...document.querySelectorAll('.deck-wizard-dialog .wz-bp-makes')].map((e) => e.textContent.trim())");
+    // SUCCESSOR (TUTOR-B, Dec 26: a Board's Presets door opens New's own view (presets-b/board-every; Fable, Dec 25, 7:49 am)). As it stood:
+    //>const popHead = await ev("[...document.querySelectorAll('.deck-wizard-eyebrow')].map((e) => e.textContent.trim())");
+    //>await press(q('.deck-wizard-dialog [data-door="story"]'));
+    //>const facts = await ev("[...document.querySelectorAll('.deck-wizard-dialog .wz-bp-makes')].map((e) => e.textContent.trim())");
+    //>await shot('plan-popout');
+    //>ok(`W5a [${T}] a Board’s Presets window heads its list "Presets"`, pop && popHead.includes('Presets') && !popHead.includes('Forms'), { pop, popHead });
+    //>const guideWord = await words(q('.deck-wizard-dialog .wz-bp-guide .wz-door-word'));
+    //>ok(`W5b [${T}] [successor] its Guide door reads "Guide"`, guideWord === 'Guide', guideWord);
+    //>ok(`W5c [${T}] a Preset's line counts its Cards and names no other thing`, facts.length >= 1 && facts.every((x) => /Card/.test(x) && !/Agenda|Deck/i.test(x)), facts);
+    const popHead = await ev("[...document.querySelectorAll('[data-new-window] h2')].map((e) => e.textContent.trim())");
+    const facts = await ev("[...document.querySelectorAll('[data-new-window] [data-new-group=\"story\"] [data-deck-id]')].map((e) => e.getAttribute('title') || '')");
     await shot('plan-popout');
-    ok(`W5a [${T}] a Board’s Presets window heads its list "Presets"`, pop && popHead.includes('Presets') && !popHead.includes('Forms'), { pop, popHead });
-    const guideWord = await words(q('.deck-wizard-dialog .wz-bp-guide .wz-door-word'));
-    ok(`W5b [${T}] [successor] its Guide door reads "Guide"`, guideWord === 'Guide', guideWord);
-    ok(`W5c [${T}] a Preset's line counts its Cards and names no other thing`, facts.length >= 1 && facts.every((x) => /Card/.test(x) && !/Agenda|Deck/i.test(x)), facts);
+    ok(`W5a [successor] [${T}] a Board’s Presets view is headed "Every Preset"`, pop && popHead.includes('Every Preset') && !popHead.includes('Forms'), { pop, popHead });
+    const guideWord = await words(q('[data-new-window] [data-preset="help-me-choose"]'));
+    ok(`W5b [successor] [${T}] its Guide is offered as "Not Sure?"`, guideWord === 'Not Sure?', guideWord);
+    // (New's view counts nothing: a row's tip names the Cards it makes, "It Makes: …"). As it stood:
+    //>ok(`W5c [successor] [${T}] what a Preset makes counts its Cards and names no other thing`, facts.length >= 1 && facts.every((x) => /Card/.test(x) && !/Agenda|Deck/i.test(x)), facts);
+    ok(`W5c [successor 2] [${T}] a Preset says what it makes, by name, and says neither Deck nor Agenda`, facts.length >= 1 && facts.every((x) => /^It makes: \S/i.test(x) && !/\bDecks?\b|\bAgendas?\b/.test(x)), facts);
     await app.key('Escape'); await sleep(300); await app.key('Escape'); await sleep(300);
 
     // ---- the Guide, and the New search ----

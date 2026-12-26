@@ -269,7 +269,9 @@ function suite(src) {
   });
   t('FACE', () => {
     const p = src.panel;
-    const head = /data-guide-head=\{variant\}/.test(p) && /t\('guideHead'\)/.test(p) && /className="guide-marks"/.test(p) && /data-lit=/.test(p) && /guide-top-count/.test(p);
+    // SUCCESSOR (Fable, Dec 25, 11:09 am: the Guide is Not Sure? at its own head).
+    //> const head = /data-guide-head=\{variant\}/.test(p) && /t\('guideHead'\)/.test(p) && /className="guide-marks"/.test(p) && /data-lit=/.test(p) && /guide-top-count/.test(p);
+    const head = /data-guide-head=\{variant\}/.test(p) && /t\('nwNotSure'\)/.test(p) && /className="guide-marks"/.test(p) && /data-lit=/.test(p) && /guide-top-count/.test(p);
     const pictures = /<AnswerArt\b/.test(p) && /export function AnswerArt\(/.test(src.art) && /case 'poem'/.test(src.art) && /case 'essay'/.test(src.art);
     const keys = /variant === 'intake'[^\n]*\/\^\[1-9\]\$\//.test(p) && /aria-keyshortcuts/.test(p) && /guide-ans-code/.test(p);
     const plate = /t\('guideWithPlan'\)/.test(p) && /data-guide-plate-art/.test(p) && /<ShapeMark\b/.test(p) && /className="guide-or-head"/.test(p);

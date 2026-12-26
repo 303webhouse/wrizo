@@ -153,6 +153,8 @@ import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardFacts, CardKindPanel, CardFace, faceKind } from '../reorg/CardFields';
 import { WhereSaidOnCard } from '../reorg/WhereSaid';
+import { TimelineView } from '../reorg/timeline/TimelineView';
+import { holdsEvents as holdsEventCards, ofEvents, setWhenOfLine, withEventMoved, withNewEvent } from '../store/eventKind';
 import { LeftOpenRow } from '../reorg/LeftOpenRow';
 import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
@@ -172,6 +174,8 @@ import { useRailLinkDrag } from './board/useRailLinkDrag';
 import { useBoardGestures } from './board/useBoardGestures';
 import { useBoardKeys } from './board/useBoardKeys';
 import type { LastAction } from './board/geometry';
+import { useCardKeys, type LineHands } from './board/useCardKeys';
+import { LINKABLE } from './board/cardKeys';
 // FLUX3 S1 - the Schema Live view's two mount points (src/flux3/): the layer and readouts in the board frame, a node record on each card; both render only under ?flux3=1 in Flux
 import { FLUX3 } from '../flux3/flag';
 import { REORG } from '../reorg/flag';
@@ -319,7 +323,11 @@ export function BoardEditor({ id }: { id: string }) {
   const firstPlan = kinds && !!getFirstPlanPageId(id);
   const chipKind: NamedKind = firstPlan && namedKind === 'blank' ? 'plan' : namedKind;
   const [openedAsMap] = useState(() => kinds && namedKind === 'map');   // a Map opens as a drawing surface
-  const homeView = kinds ? openingViewOf({ boxes }) : homeViewOf({ boxes });
+  // A BOARD OF EVENTS OPENS ON ITS LINE (Fable, Dec 26; reorg/timeline/), told once as it opens: an ordinary Board given its first event does not turn under her hands
+  const timeHere = kinds && framed && boardKind === 'board' && holdsEventCards(boxes, t('eventKind'));
+  const [opensOnTime] = useState(() => timeHere && ofEvents(boxes, t('eventKind')) && !openedAsMap);
+  const homeOwn = kinds ? openingViewOf({ boxes }) : homeViewOf({ boxes });
+  const homeView = opensOnTime && (homeOwn === 'open' || boxes.some((b) => b.deckStep?.deck === 'timeline')) ? 'time' : homeOwn;
   const narrowBoard = !framed;
   const deckBoard = isDeck({ boxes });
   const [boardModeRaw, setBoardModeRaw] = useBoardMode(id, homeView);
@@ -333,7 +341,7 @@ export function BoardEditor({ id }: { id: string }) {
   const chartHere = tableHere && kindsOn(boxes).some((k) => k.id === 'person' || k.name.trim().toLowerCase() === 'person');
   // the Web (VISUAL-B, Dec 24): a Board of hers with two Cards or more; a Map draws its own
   const webHere = webOn(theme) && !isSystemBoard && !narrowBoard && boardKind === 'board' && namedKind !== 'map' && boxes.filter((b) => b.kind === 'text').length >= 2;
-  const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : [...viewsFor(boardKind, narrowBoard, deckBoard), ...(tableHere ? ['table' as const] : []), ...(chartHere ? ['chart' as const] : []), ...(webHere ? ['web' as const] : [])];
+  const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : [...viewsFor(boardKind, narrowBoard, deckBoard), ...(tableHere ? ['table' as const] : []), ...(chartHere ? ['chart' as const] : []), ...(webHere ? ['web' as const] : []), ...(timeHere ? ['time' as const] : [])];
   // VISUAL 1a.3: a Board reached by "Draw on a Board" opens on its canvas for this visit (her kept "shown as" is not written)
   const [inkArrival, setInkArrival] = useState(() => openedAsMap || boardInkWanted(id));
   const boardMode: BoardView = inkArrival && offeredViews.includes('open') ? 'open' : offeredViews.includes(boardModeRaw) ? boardModeRaw : offeredViews.includes(homeView) ? homeView : offeredViews[0];
@@ -360,11 +368,11 @@ export function BoardEditor({ id }: { id: string }) {
   const dimmed = filterHere && filterOpen && filtering(filter) ? new Set(filterAll.filter(b => !cardMatches(b, filter)).map(b => b.id)) : null;
   useEffect(() => { if (dimmed && selectedId && dimmed.has(selectedId)) setSelectedId(null); }, [filter, filterOpen]);   // eslint-disable-line react-hooks/exhaustive-deps -- a Card that dims loses its selection
   useEffect(() => { if (filterOnly) setSelectedId(null); }, [filterOnly]);
-  useEffect(() => { if (boardMode === 'table' || boardMode === 'chart' || boardMode === 'web') { setSelectedId(null); setSelectedConnectionId(null); } }, [boardMode, selectedId]);   // the Delete key has nothing to take while the Table shows
+  useEffect(() => { if (boardMode === 'table' || boardMode === 'chart' || boardMode === 'web' || boardMode === 'time') { setSelectedId(null); setSelectedConnectionId(null); } }, [boardMode, selectedId]);   // the Delete key has nothing to take while the Table shows
   // the Card that stands beside the chart goes when the chart does
   const [chartAt, setChartAt] = useState<Beside | null>(null);
   const wasChartRef = useRef(false);
-  useEffect(() => { if (wasChartRef.current && boardMode !== 'chart' && boardMode !== 'web') setPopupBoxId(null); wasChartRef.current = boardMode === 'chart' || boardMode === 'web'; }, [boardMode]);
+  useEffect(() => { const drawn = boardMode === 'chart' || boardMode === 'web' || boardMode === 'time'; if (wasChartRef.current && !drawn) setPopupBoxId(null); wasChartRef.current = drawn; }, [boardMode]);
   useEffect(() => { setFilterOnly(false); }, [filterCards.length]);   // a Card made or removed while gathered: back to the Board, where it can be seen
   const deleteHeldRef = useRef(false);   // the Delete key never takes a dimmed Card
   // VISUAL 1a.3 - DRAWING ON A BOARD. The ink is the Board row's own `strokes` (the field a page's ink already uses: no new field, no migration), normalised by the Board's width as its cards are.
@@ -383,7 +391,7 @@ export function BoardEditor({ id }: { id: string }) {
   const eventKinds = boardH ? new Set(['event', ...kindsOn(boxes).filter((k) => k.name.trim().toLowerCase() === 'event').map((k) => k.id)]) : null;
   const holdsEvents = !!eventKinds && boxes.some((b) => !!b.cardKind && eventKinds.has(b.cardKind) && !b.deletedAt);
   const holdsFamily = boardH && boxes.some((b) => !b.deletedAt && ['parent', 'parent2', 'partner'].some((f) => !!b.fields?.[f]));
-  const lineRef = useRef<{ wait: boolean; from?: (id: string) => void; done?: () => void }>({ wait: false });
+  const lineRef = useRef<LineHands>({ wait: false });
   const [lineWaits, setLineWaits] = useState(false);
   lineRef.current.done = () => setLineWaits(false);
   const pictureFile = useRef<HTMLInputElement>(null);
@@ -958,7 +966,23 @@ export function BoardEditor({ id }: { id: string }) {
   // adds ONE new way content can start, alongside a port and a pin).
   // FX4 S5 — "opens it straight into edit mode" now means the popup
   // (inline editing retired whole).
+  // THE TIMELINE'S THREE ACTS (reorg/timeline/TimelineView.tsx): each writes what a Board already holds. A new event opens with her caret in its When, as in the World room; a move and a When are one Undo each.
+  const [whenFirst, setWhenFirst] = useState<string | null>(null);
+  const addEvent = (after: string | null) => {
+    const card = generateId();
+    const next = withNewEvent(boxesRef.current, { after, id: card, say: t, now: new Date().toISOString() });
+    boxesRef.current = next;
+    setBoxes(next); setPopupBoxId(card); setWhenFirst(card);
+  };
+  useEffect(() => {
+    if (!whenFirst) return undefined;
+    const frame = requestAnimationFrame(() => { document.querySelector<HTMLElement>('[role="dialog"] [data-card-field="when"] :is(input, textarea)')?.focus(); setWhenFirst(null); });
+    return () => cancelAnimationFrame(frame);
+  }, [whenFirst]);
+  const moveEvent = (card: string, after: string | null) => { snapshot(boxesRef.current.map((b) => b.id), ['seq', 'laneId'], undefined, true); setBoxes((prev) => withEventMoved(prev, card, after)); };
+  const writeWhen = (cards: readonly string[], words: string) => { snapshot(cards, ['fields', 'cardKind'], undefined, true); setBoxes((prev) => setWhenOfLine(prev, cards, words, t, new Date().toISOString())); };
   const onAddCard = () => {
+    if (boardMode === 'time') { addEvent(walkOrder(boxesRef.current).at(-1)?.id ?? null); return; }   // on the line a new Card is what happens next
     // where she is looking, else under her Cards; a Timeline's order is where its events stand, so there it always goes last
     const free = boardMode === 'open' && !holdsEvents ? freeInView(boxesRef.current, boardStrokes, NEW_CARD_W, NEW_CARD_H) : null;
     const y = free ? free.y : maxBottom(boxesRef.current) + ADD_CARD_GAP;
@@ -1150,6 +1174,7 @@ export function BoardEditor({ id }: { id: string }) {
     // if it offers the Walk), and "a little" also opens the first step's "?" once. This is the writer's own "last shown as" (store/boardMode.ts), never the board's home view - nothing new is stored.
     const landing = landingRef.current;
     landingRef.current = null;
+    if (!landing && presetBorn && kinds && framed && dealtBoxes.some((b) => b.deckStep?.deck === 'timeline')) setBoardMode('time');   // a Timeline lands on its line, its questions along it
     if (landing) {
       if (landing.view === 'open') setBoardMode('open');
       else {
@@ -1206,6 +1231,9 @@ export function BoardEditor({ id }: { id: string }) {
 
   useBoardGestures({ framed, lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
 
+  const openCardRef = useRef(openCard); openCardRef.current = openCard;
+  const inCardsRef = useRef(false); inCardsRef.current = boardMode === 'open';
+  useCardKeys({ inCardsRef, choose: (cardId) => { setSelectedConnectionId(null); setSelectedId(cardId); }, allowedRef: createAllowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef: openCardRef });   // the arrows choose a Card, Enter opens it; Alt and the arrows move the chosen Card; a line's other end by keys
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
   // a Card pressed in Find is opened here, once the Board has its boxes (reorg/cardJump.ts); and at once when the find was pressed on the Board she is on
@@ -1455,11 +1483,15 @@ export function BoardEditor({ id }: { id: string }) {
     const items: ContextMenuItem[] = [];
     swatchReturn.current = document.activeElement as HTMLElement | null;
     if (!isSystemBoard) items.push({ label: t('rowActOpen'), onSelect: () => openCard(box) });
+    // the line comes out of this Card: a press on another joins them, or the arrows and Enter (board/useCardKeys.ts)
+    const joinCard: ContextMenuItem[] = createAllowedRef.current && LINKABLE.has(box.kind) && boxesRef.current.some((b) => b.id !== box.id && LINKABLE.has(b.kind)) ? [{ label: t('menuConnectTo'), group_: 'make', icon: 'connect', onSelect: () => lineRef.current.from?.(box.id) }] : [];
     if (!isSystemBoard && box.kind === 'text') items.push(
       { label: t('cardWriteThis'), group_: 'make', icon: 'edit', onSelect: () => { const now = boxesRef.current.find((b) => b.id === box.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); writeThis(now); } },
+      ...joinCard,
       { label: t('menuConnectPage'), group_: 'make', icon: 'connect', onSelect: () => { const el = canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${box.id}"]`); if (el) setPlaceFor({ box, el }); } },
       { ...colourPicks(t, isColourSlot(box.color) ? box.color : null, !box.color, (c) => colourCard(box.id, c)), word: t('reorgColour'), icon: 'swatch' },
     );
+    if (box.kind !== 'text') items.push(...joinCard);
     if (!isSystemBoard) items.push({ label: t('menuCopy'), group_: 'change', icon: 'copy', onSelect: () => copyCardHere(box.id) });
     if (sheetOf(box) && !isSystemBoard) items.push({ label: t('boardSheetOpen'), onSelect: () => setPopupBoxId(box.id) });
     if (box.groupId) items.push({ label: t('ctxUngroup'), onSelect: ungroup });
@@ -2150,8 +2182,17 @@ export function BoardEditor({ id }: { id: string }) {
           if (b && b.kind === 'text' && !(b.text ?? '').trim() && !b.cardKind && !b.fields) {
             setBoxes(prev => prev.filter(x => x.id !== closingId));
             setSelectedId(cur => (cur === closingId ? null : cur));
+            setPopupBoxId(null);
+            return;
           }
         }
+        setSelectedId(cur => cur ?? closingId);   // the Card she has closed is the chosen one, a new one too: the keys go on from it (the walk with no mouse)
+        requestAnimationFrame(() => requestAnimationFrame(() => {   // and it has the keyboard, not the square on the strip that made it; never taken from where she has pressed since
+          const on = document.activeElement, el = canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${CSS.escape(closingId)}"]`);
+          if (!el || popupBoxIdRef.current || (on && on !== document.body && !on.closest('[data-board-strip], .wz-edge-left'))) return;
+          if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+          el.focus({ preventScroll: true });
+        }));
         setPopupBoxId(null);
       }}
     />
@@ -2215,12 +2256,12 @@ export function BoardEditor({ id }: { id: string }) {
   const people = plansOn(theme) && !isSystemBoard ? PEOPLE_PRESET : undefined;
   const places = people ? PLACES_PRESET : undefined;
   // what New's window is told this Board can take, and what to do with a press (nothing is dealt there)
-  const openBoardNew = () => {
+  const openBoardNew = (back?: string) => {
     const visual = reorgFrontOn ? visualRowsFor(VISUAL_PRESETS, { sections: herPages(false).parts.length, missingSections: herPages(false).missing.length, scenes: herPages(true).parts.length, missingScenes: herPages(true).missing.length, plans: plansHere() }, t) : undefined;
     const takeUp = (deckId: string | null, help: boolean) => { setFromNew({ help }); setStartDeckId(deckId); setDeckWizardOpen(true); };
     const mineOk = plansOn(theme) && !isSystemBoard;
     askNew({ board: {
-      View: BoardNew, boardId: id, decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual,
+      back, View: BoardNew, boardId: id, decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual,
       kinds: [people, places, ...(people ? WORLD_PRESETS : [])].filter((r): r is KindsRow => !!r), ...(kinds ? KIND_PRESETS[namedKind] : {}),
       onPick: (deckId) => takeUp(deckId, false), onGuide: () => takeUp(null, true),
       ...(mineOk ? { mine: { count: myBoardCount, open: () => setMyBoardsOpen(true) } } : {}),
@@ -2238,7 +2279,7 @@ export function BoardEditor({ id }: { id: string }) {
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? visualRowsFor(VISUAL_PRESETS, deckWizardOpen ? { sections: herPages(false).parts.length, missingSections: herPages(false).missing.length, scenes: herPages(true).parts.length, missingScenes: herPages(true).missing.length, plans: plansHere() } : { sections: 0, missingSections: 0, scenes: 0, missingScenes: 0 }, t) : undefined} people={people} places={places} {...(people ? { world: WORLD_PRESETS } : {})} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); setFromNew(null); }} {...(fromNew ? { startHelp: fromNew.help, onLibrary: () => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); setFromNew(null); openBoardNew(); } } : {})} />
+        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? visualRowsFor(VISUAL_PRESETS, deckWizardOpen ? { sections: herPages(false).parts.length, missingSections: herPages(false).missing.length, scenes: herPages(true).parts.length, missingScenes: herPages(true).missing.length, plans: plansHere() } : { sections: 0, missingSections: 0, scenes: 0, missingScenes: 0 }, t) : undefined} people={people} places={places} {...(people ? { world: WORLD_PRESETS } : {})} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); setFromNew(null); }} {...(fromNew ? { startHelp: fromNew.help, onLibrary: () => { const pressed = fromNew.help ? 'help-me-choose' : startDeckId ?? undefined; landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); setFromNew(null); openBoardNew(pressed); } } : {})} />
       )}
     </>
   );
@@ -2306,12 +2347,12 @@ export function BoardEditor({ id }: { id: string }) {
       style={{ display: 'flex', alignItems: 'center', gap: 4 }}
     >
       {/* W1 - "Show as" replaces the three view tabs (components/ShowAs.tsx): icons first, the word on hover; a Board offers four views, a Book (the Journal) two. */}
-      {(!isSystemBoard || boardKind === 'book') && <ShowAs words={boardH ? { open: holdsLand ? 'map' : holdsEvents ? 'timeline' : undefined, family: holdsFamily, extra: (close) => <>
+      {(!isSystemBoard || boardKind === 'book') && <ShowAs words={boardH ? { open: holdsLand ? 'map' : undefined, family: holdsFamily, extra: (close) => <>
         <button type="button" className="show-as-btn" data-board-door="page" data-start={startsPages ? '' : undefined} onClick={() => { close(); travelToPage(); }}><span className="show-as-word">{startsPages ? t('boardPairWithPage') : t('boardPageDoor')}</span></button>
         {filterHere && <button type="button" className="show-as-btn" data-board-filter-door="" onClick={() => { close(); setFilterOpen(true); }}><span className="show-as-word">{t('boardViewFilter')}</span></button>}
         {/* a Plan Board in a book of a Project can be the whole Project's Plan: its door was the kind box beside the Board's name, which is gone (Fable, Dec 25) */}
         {(chipKind === 'series-plan' || (chipKind === 'plan' && hasMadeDoc(initialEntry.id) && !!projectOf(initialEntry.id))) && <button type="button" className="show-as-btn" data-board-series="" aria-pressed={chipKind === 'series-plan'} title={t('boardKindSeriesPlanLine')} onClick={() => { close(); pickKind(chipKind === 'series-plan' ? 'plan' : 'series-plan'); }}><span className="show-as-word">{t('boardKindSeriesPlan')}</span></button>}
-      </> } : undefined} kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} current={boardMode} onPick={setBoardMode} />}
+      </> } : undefined} kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} time={timeHere} current={boardMode} onPick={setBoardMode} />}
       {/* a Board that plays (PRESETS-B): only where it holds two or more Sheets */}
       {!isSystemBoard && <PlayBoard key={id} cards={boxes} selectedId={selectedId} name={() => boardName(getJournalEntry(id)?.text, t('reorgUntitled'))} />}
       {!boardH && <button
@@ -2427,6 +2468,13 @@ export function BoardEditor({ id }: { id: string }) {
     : boardMode === 'web' ? (
       <>
         <Suspense fallback={null}><WebView boxes={boxes} boardId={id} onOpen={(cardId) => { if (!boxesRef.current.some((x) => x.id === cardId)) return; setChartAt(null); setPopupBoxId(cardId); }} /></Suspense>
+        {cardBox}
+      </>
+    )
+    : boardMode === 'time' ? (
+      <>
+        <TimelineView boxes={boxes} boardId={id} whole={opensOnTime} lit={popupBoxId} dimmed={dimmed ?? undefined}
+          acts={{ open: (card) => { if (!boxesRef.current.some((x) => x.id === card)) return; setChartAt(null); setPopupBoxId(card); }, menu: (card, x, y) => openCardMenu(x, y, card), add: addEvent, move: moveEvent, when: writeWhen }} />
         {cardBox}
       </>
     )

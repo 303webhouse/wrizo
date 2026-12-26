@@ -129,3 +129,12 @@
 :root[data-nomad][data-theme='nomad'] .wz-marks-row[data-open='true'] .wz-marks-go::after{ content:''; position:absolute; right:10px; top:50%; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:var(--nomad-act, #FF9800); }
 :root[data-nomad][data-theme='nomad'] .wz-markbox, :root[data-nomad][data-theme='nomad'] .wz-markbox-words{ border-radius:0; }
 :root[data-nomad][data-theme='nomad'] .wz-markbox-words, :root[data-nomad][data-theme='nomad'] .wz-markbox-words:focus, :root[data-nomad][data-theme='nomad'] .wz-markbox-words:focus-visible{ outline:0; box-shadow:none; border:0; }
+
+/* HER MARKS ON A SCREENPLAY (Fable, Dec 25): drawn by the browser's highlight ranges (components/script/ScriptMarks.tsx), so no line is rebuilt. The same three grounds and lines as on a Page. */
+::highlight(wz-mk-1){ background-color:color-mix(in srgb, #5B8FD9 34%, transparent); text-decoration:underline solid #8DB6F0 2px; }
+::highlight(wz-mk-2){ background-color:color-mix(in srgb, #E0708F 34%, transparent); text-decoration:underline double #F08BAA 1px; }
+::highlight(wz-mk-3){ background-color:color-mix(in srgb, #B3A58A 34%, transparent); text-decoration:underline dotted #C4B598 2px; }
+/* on a light page they go by names of their own (ScriptMarks.tsx): a rule with the page's tone in front of it is worked out again for every element a key redraws */
+::highlight(wz-mk-1-day){ background-color:color-mix(in srgb, #A3C8F1 50%, transparent); text-decoration:underline solid #2B5FA8 2px; }
+::highlight(wz-mk-2-day){ background-color:color-mix(in srgb, #F1ACBF 50%, transparent); text-decoration:underline double #B0305A 1px; }
+::highlight(wz-mk-3-day){ background-color:color-mix(in srgb, #C1BCAD 50%, transparent); text-decoration:underline dotted #6B5E48 2px; }

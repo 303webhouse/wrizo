@@ -32,14 +32,14 @@ import {
 } from '../store/persistence';
 import { getJournalEntryIncludingDeleted, restoreEntry } from '../store/persistence/restore';
 import { ensureSet, reorderSections } from '../store/place';
-import { firstPlainLine } from '../store/entryText';
+import { firstWords } from '../store/entryText';
 import { wordCount } from '../store/wordCount';   // the ONE word counter (c13-10f: no private copy)
 import { readMarks, closeMark } from '../store/markRuns';
 import { liveBoxes } from '../store/boxTombstones';
 import { joinerOf, joinSectionMarks, marksOfSettings, splitSectionMarks, marksPatch, unclash, withMarks } from '../store/partMarks';   // her marks (Marks tip 0): the Section's own list rides a split and a join, and is never inherited
 import { joinTrack, readTrack, splitTrack, type Track } from '../store/track';
 import { joinWithNotes, splitWithNotes } from './footnotes';   // footnotes and endnotes are the last lines of a Part's text: a split and a join carry them (Nick ruled A, Nov 21)
-import { carryStyleGuide } from './docSettings';
+import { carryExport, carryStyleGuide } from './docSettings';
 
 // ---------------------------------------------------------------- the saved keys
 
@@ -106,13 +106,7 @@ export interface Part {
   carries: boolean;
 }
 
-const FIRST_WORDS = 6;
-export const firstWords = (text: string, n: number = FIRST_WORDS): string => {
-  const line = firstPlainLine(text);
-  if (!line) return '';
-  const w = [...line.matchAll(/\S+/g)];
-  return w.length > n ? `${line.slice(0, (w[n - 1].index ?? 0) + w[n - 1][0].length)}...` : line;
-};
+export { firstWords };
 export const cleanName = (name: string): string => name.replace(/\s+/g, ' ').trim().slice(0, PART_NAME_MAX);
 // SCRIPT batch 3, item 13: an unnamed screenplay Part reads its first slugline, in capitals ('' when it has none); any other Part, its first words
 export const firstSlug = (e: JournalEntry): string => cleanName(e.script?.scenes.find(s => s.heading?.t === 'scene' && s.heading.text.trim())?.heading.text ?? '').toUpperCase();
@@ -420,6 +414,7 @@ export function ensureDoc(partId: string): EnsureDocResult {
   const again = getJournalEntry(partId);
   if (again) saveJournalEntry({ ...again, projectId: doc.id });
   carryStyleGuide(partId);
+  carryExport(partId);
   return { ok: true, docId: doc.id, created: true };
 }
 
@@ -539,8 +534,8 @@ export type JoinResult = { ok: true; keepId: string; token: JoinToken } | { ok: 
 /** Settings a split-off Part inherits: the source's dress and size, never its per-Part facts (name, colour, template, limit, hidden plan cards). */
 function inheritedSettings(e: JournalEntry): PageSettings | undefined {
   if (!e.pageSettings) return undefined;
-  const { name, color, lengthLimit, template, hiddenPlanCards, kind, marks, ...rest } = e.pageSettings as PageSettings & PartKeys & Record<string, unknown>;
-  void name; void color; void lengthLimit; void template; void hiddenPlanCards; void kind; void marks;   // her marks are about the words above the cut: the tail is given its own (splitPart), never the source's list
+  const { name, color, lengthLimit, template, hiddenPlanCards, kind, marks, export: memory, ...rest } = e.pageSettings as PageSettings & PartKeys & Record<string, unknown>;
+  void name; void color; void lengthLimit; void template; void hiddenPlanCards; void kind; void marks; void memory;   // (what the Export window remembers is the document's) her marks are about the words above the cut: the tail is given its own (splitPart), never the source's list
   return rest as unknown as PageSettings;
 }
 

@@ -107,7 +107,9 @@ try {
         ok(`N1 [${theme} ${W}] on no row is the second line larger than the name`, pairs.length === 0, pairs.slice(0, 8));
         const names = flat('names'), rowSize = wide ? (arbor ? 16 : 15) : 13;
         ok(`N2 [${theme} ${W}] a row's name takes the row's size (${rowSize})`, names.length > 0 && names.every((v) => Math.abs(v - rowSize) <= 0.1), names);
-        if (arbor) { const big = f.flatMap((x) => x.small).filter(([, v]) => v > (wide ? 13 : 11) + 0.1); ok(`A [${theme} ${W}] Arbor's plain small words are ${wide ? 13 : 11}`, big.length === 0, [...new Set(big.map((b) => `${b[0]} ${b[1]}`))].slice(0, 8)); }
+        // SUCCESSOR (Fable, Dec 25, 12:31: "Newest" wears the capitals' size, so it is not one of the plain small words; it is 13 or under).
+        //> if (arbor) { const big = f.flatMap((x) => x.small).filter(([, v]) => v > (wide ? 13 : 11) + 0.1); ok(`A [${theme} ${W}] Arbor's plain small words are ${wide ? 13 : 11}`, big.length === 0, [...new Set(big.map((b) => `${b[0]} ${b[1]}`))].slice(0, 8)); }
+        if (arbor) { const big = f.flatMap((x) => x.small).filter(([w, v]) => v > (wide || /^Newest/.test(w) ? 13 : 11) + 0.1); ok(`A [${theme} ${W}] Arbor's plain small words are ${wide ? 13 : 11}`, big.length === 0, [...new Set(big.map((b) => `${b[0]} ${b[1]}`))].slice(0, 8)); }
         const doors = flat('door'), least = theme === 'flux' ? 13 : 14;
         //> ok(`D [${theme} ${W}] a door's name is no smaller than it was (${least})`, doors.length > 0 && doors.every((v) => v >= least - 0.1), doors);
         // PARKED (FIX, Dec 25; the menu review's piece E: the six door cards are gone with the old Pages pop-out, + New opens the one window): D above and H below have no subject.

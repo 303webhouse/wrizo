@@ -40,7 +40,11 @@ await withHarness(async (app) => {
   for (const t of THEMES) {
     await run(app, `window.wrizoTheme.set(${JSON.stringify(t)}); await new Promise((r) => setTimeout(r, 1500)); return null;`);
     const switched = await styleOf();
-    ok(`T1: ${t} reached by a switch from Arbor at 7:00 carries the same style on <html> as ${t} opened fresh`, switched === fresh[t], { switched: (switched || '').slice(0, 220), fresh: (fresh[t] || '').slice(0, 220) });
+    // SUCCESSOR (two readings a moment apart: Nomad's own light, --nomad-land-lit, follows the clock and may differ by a hair; everything else is the same to the letter).
+    //> ok(`T1: ${t} reached by a switch from Arbor at 7:00 carries the same style on <html> as ${t} opened fresh`, switched === fresh[t], { switched: (switched || '').slice(0, 220), fresh: (fresh[t] || '').slice(0, 220) });
+    const same = (a, b) => { const m = (s) => new Map((s || '').split('; ').filter(Boolean).map((d) => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()])); const x = m(a), y = m(b); return x.size === y.size && [...x].every(([k, v]) => y.has(k) && (v === y.get(k) || (k === '--nomad-land-lit' && Math.abs(parseFloat(v) - parseFloat(y.get(k))) <= 0.02))); };
+    ok(`T1: ${t} reached by a switch from Arbor at 7:00 carries the same style on <html> as ${t} opened fresh`, same(switched, fresh[t]), { switched: (switched || '').slice(0, 220), fresh: (fresh[t] || '').slice(0, 220) });
+    ok(`T1M (mutant) ${t}: one declaration more, as Arbor's dawn would leave, and T1's read goes red`, !same(switched + '; --wz-left-by-arbor: #000', fresh[t]), '');
     await run(app, "window.wrizoTheme.set('plateau'); await new Promise((r) => setTimeout(r, 1500)); return null;");
     const back = await styleOf();
     const d = await run(app, "return document.documentElement.getAttribute('data-arbor2-dayness');");

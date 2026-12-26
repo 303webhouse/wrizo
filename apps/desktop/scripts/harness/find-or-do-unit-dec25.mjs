@@ -22,7 +22,7 @@ const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console
 let ROWS = [];
 const stubs = { name: 'stubs', setup(b) {
   b.onResolve({ filter: /store\/persistence$/ }, () => ({ path: 'p', namespace: 's' }));
-  b.onLoad({ filter: /.*/, namespace: 's' }, () => ({ contents: 'export const getJournalEntries = () => globalThis.__rows; export const getProject = (id) => (id === "T" ? { id: "T", title: "The Ninth Boat" } : null); export const getSystemKind = (e) => e.system ?? null;', loader: 'js' }));
+  b.onLoad({ filter: /.*/, namespace: 's' }, () => ({ contents: 'export const getJournalEntries = () => globalThis.__rows; export const getProject = (id) => (id === "T" ? { id: "T", title: "The Ninth Boat" } : null); export const getSystemKind = (e) => e.system ?? null; export const isAutoSet = () => false; export const peekJournalEntries = () => globalThis.__rows;', loader: 'js' }));
 } };
 const load = async (entry) => {
   const r = await build({ plugins: [stubs], stdin: { contents: entry, resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', loader: { '.css': 'empty' } });

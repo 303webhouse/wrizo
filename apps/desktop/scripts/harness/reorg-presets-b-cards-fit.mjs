@@ -57,7 +57,9 @@ const deal = async (app, theme, deckId, optionId) => {
   // await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From a deck/i.test(x.textContent || '')); if (b) b.click(); return null; })()"); await sleep(600);
   //> await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From a Preset/i.test(x.textContent || '')); if (b) b.click(); return null; })()"); await sleep(600);
   await app.evalJs(CLICK_PRESETS); await sleep(600);
-  try { await app.waitFor("!!document.querySelector('.deck-wizard-dialog')", { label: 'the deck wizard', timeout: 8000 }); } catch { return false; }
+  // SUCCESSOR (TUTOR-B, Dec 26: the preset square opens New's own view). As it stood:
+  //> try { await app.waitFor("!!document.querySelector('.deck-wizard-dialog')", { label: 'the deck wizard', timeout: 8000 }); } catch { return false; }
+  try { await app.waitFor("!!document.querySelector('[data-new-window][data-view=\"board\"]')", { label: 'New view', timeout: 8000 }); } catch { return false; }
   await sleep(500);
   await app.evalJs(openDoorFor(deckId));   // PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open
   await app.evalJs(`document.querySelector('[data-deck-id="${deckId}"]')?.click(); null`); await sleep(500);

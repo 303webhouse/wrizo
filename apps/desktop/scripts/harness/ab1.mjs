@@ -272,8 +272,12 @@ await withHarness(async (app) => {
   //>ok('S6/finding-5 [hide-workshop successor]: the mode strip is present on the script surface too, same four strings (Workshop absent)',
   //>JSON.stringify(scriptStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']),
   //>JSON.stringify(scriptStripLabels));
-  ok('S6/finding-5 [revise successor]: the mode strip is present on the script surface too: Free Write, Draft and Publish; Revise is not drawn until it works there, and Workshop is absent',
-    JSON.stringify(scriptStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Publish']),
+  // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay, with her Marks), verbatim:
+  //> ok('S6/finding-5 [revise successor]: the mode strip is present on the script surface too: Free Write, Draft and Publish; Revise is not drawn until it works there, and Workshop is absent',
+  //> JSON.stringify(scriptStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Publish']),
+  //> JSON.stringify(scriptStripLabels));
+  ok('S6/finding-5 [revise returns]: the mode strip is present on the script surface too, its four: Free Write, Draft, Revise, Publish (Workshop absent)',
+    JSON.stringify(scriptStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']),
     JSON.stringify(scriptStripLabels));
   const scriptActiveTab = await app.evalJs("document.querySelector('.desk-mode-tab.active')?.textContent");
   ok('Script: Draft is the only live/active posture (script Free-write is AB2)', scriptActiveTab === 'Draft', String(scriptActiveTab));
@@ -284,7 +288,9 @@ await withHarness(async (app) => {
   //   ok('Script [hide-workshop successor]: Free Write/Revise are deferred (not silently live) and no Workshop tab exists at all', JSON.stringify(scriptDeferred) === JSON.stringify(['Free Write', 'Revise']) && !scriptStripLabels.includes('Workshop'), JSON.stringify(scriptDeferred));
   // PARKED (SUPERSEDED, Fable, Dec 25: the same). The original, verbatim:
   //>ok('Script [item 17a successor]: only Revise is deferred (not silently live), Free Write is live, and no Workshop tab exists at all', JSON.stringify(scriptDeferred) === JSON.stringify(['Revise']) && !scriptStripLabels.includes('Workshop'), JSON.stringify(scriptDeferred));
-  ok('Script [revise successor]: nothing on the strip is deferred, Free Write is live, and neither Revise nor Workshop is there at all', scriptDeferred.length === 0 && !scriptStripLabels.includes('Revise') && !scriptStripLabels.includes('Workshop'), JSON.stringify({ scriptDeferred, scriptStripLabels }));
+  // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay, with her Marks), verbatim:
+  //> ok('Script [revise successor]: nothing on the strip is deferred, Free Write is live, and neither Revise nor Workshop is there at all', scriptDeferred.length === 0 && !scriptStripLabels.includes('Revise') && !scriptStripLabels.includes('Workshop'), JSON.stringify({ scriptDeferred, scriptStripLabels }));
+  ok('Script [revise returns]: nothing on the strip is deferred, Free Write and Revise are live, and Workshop is not there', scriptDeferred.length === 0 && scriptStripLabels.includes('Revise') && !scriptStripLabels.includes('Workshop'), JSON.stringify({ scriptDeferred, scriptStripLabels }));
 
   // -- PAGE IS PRIMARY across pageTypes: the FRAME's own tracks (the strip,
   // formerly the toolrail) sit at the same structural position regardless
@@ -413,7 +419,9 @@ await withHarness(async (app) => {
   await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1')");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk before mobile fixture' });
-  await app.emulateDpr(1, 900, 700); // below DESKFRAME_MIN_WIDTH
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> await app.emulateDpr(1, 900, 700); // below DESKFRAME_MIN_WIDTH
+  await app.emulateDpr(1, 600, 700); // below DESKFRAME_MIN_WIDTH (640)
   await app.goto('/project/new');
   await app.waitFor("!!document.querySelector('[data-kind=\"book\"]')", { label: 'CreateProject picker (book), mobile' });
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
@@ -421,9 +429,15 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, mobile' });
   await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(200);
-  ok('below 1100px: DeskFrame does NOT mount (non-goal — mobile keeps current behavior)', await app.evalJs("!document.querySelector('.desk-frame')"));
-  ok('below 1100px: the legacy 3-tab ModeSwitcher renders instead of the 5-string strip', await app.evalJs("!!document.querySelector('.mode-tabs') && !document.querySelector('.desk-mode-strip')"));
-  ok('below 1100px: GlobalHeader renders its three controls inline, not collapsed', await app.evalJs("!document.querySelector('.gh-corner-glyph')"));
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> ok('below 1100px: DeskFrame does NOT mount (non-goal — mobile keeps current behavior)', await app.evalJs("!document.querySelector('.desk-frame')"));
+  ok('below 640px [one app successor]: DeskFrame does NOT mount (non-goal — mobile keeps current behavior)', await app.evalJs("!document.querySelector('.desk-frame')"));
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> ok('below 1100px: the legacy 3-tab ModeSwitcher renders instead of the 5-string strip', await app.evalJs("!!document.querySelector('.mode-tabs') && !document.querySelector('.desk-mode-strip')"));
+  ok('below 640px [one app successor]: the legacy 3-tab ModeSwitcher renders instead of the 5-string strip', await app.evalJs("!!document.querySelector('.mode-tabs') && !document.querySelector('.desk-mode-strip')"));
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> ok('below 1100px: GlobalHeader renders its three controls inline, not collapsed', await app.evalJs("!document.querySelector('.gh-corner-glyph')"));
+  ok('below 640px [one app successor]: GlobalHeader renders its three controls inline, not collapsed', await app.evalJs("!document.querySelector('.gh-corner-glyph')"));
 
   return checks;
 });
@@ -874,8 +888,11 @@ if (process.env.HARNESS_PARKED === '1') {
     // SUPERSEDED (Fable, Dec 25: Revise is not drawn on a script until it works there). The old two lines, verbatim:
     //>pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop: the same four on script; live successor: S6/finding-5 [hide-workshop successor]',
     //>JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']), JSON.stringify(parkObs.scriptStrip));
-    pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop, then Revise is not drawn on a script: three on script; live successor: S6/finding-5 [revise successor]',
-      JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Publish']), JSON.stringify(parkObs.scriptStrip));
+    // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay), verbatim:
+    //> pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop, then Revise is not drawn on a script: three on script; live successor: S6/finding-5 [revise successor]',
+    //> JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Publish']), JSON.stringify(parkObs.scriptStrip));
+    pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop, Revise back on a script: four on script; live successor: S6/finding-5 [revise returns]',
+      JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']), JSON.stringify(parkObs.scriptStrip));
     // SUPERSEDED by item 17a (Dec 2): Free Write is live on a screenplay, so only Revise remains deferred. The old two lines, verbatim:
     //   pok('PARKED (was "Script: Free Write/Revise/Workshop are deferred (not silently live)") - hide-workshop: Workshop is absent, so only Free Write/Revise remain deferred; live successor: Script [hide-workshop successor]',
     //     JSON.stringify(parkObs.scriptDeferred) === JSON.stringify(['Free Write', 'Revise']), JSON.stringify(parkObs.scriptDeferred));

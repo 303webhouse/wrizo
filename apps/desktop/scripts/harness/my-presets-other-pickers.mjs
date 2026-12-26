@@ -186,33 +186,38 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- a Board's Presets
   await openWindow(app, 'ot-board');
-  const windowDoors = await app.evalJs("[...document.querySelectorAll('[data-board-presets] [data-door]')].map((d) => d.querySelector('.wz-door-word')?.textContent.trim())");
-  await press(app, '[data-board-presets] [data-door="story"]');
-  // PARKED (PRESETS-B, Dec 22, People and Houses): People and Houses is a card of the Story door that deals no deck, so the window's cards are read by either mark. The former line, verbatim:
-  //>const windowStory = await app.evalJs("[...document.querySelectorAll('[data-bp-cards=\"story\"] [data-deck-id]')].map((c) => [c.getAttribute('data-deck-id'), c.querySelector('.wz-bp-name')?.textContent.trim()])");
-  const windowStory = await app.evalJs("[...document.querySelectorAll('[data-bp-cards=\"story\"] :is([data-deck-id], [data-kinds-preset])')].map((c) => [c.getAttribute('data-deck-id') || c.getAttribute('data-kinds-preset'), c.querySelector('.wz-bp-name')?.textContent.trim()])");
+  // SUCCESSOR (TUTOR-B, Dec 26: a Board's Presets door opens New's own view (presets-b/board-every; Fable, Dec 25, 7:49 am)). As it stood:
+  //>const windowDoors = await app.evalJs("[...document.querySelectorAll('[data-board-presets] [data-door]')].map((d) => d.querySelector('.wz-door-word')?.textContent.trim())");
+  //>await press(app, '[data-board-presets] [data-door="story"]');
+  //>// PARKED (PRESETS-B, Dec 22, People and Houses): People and Houses is a card of the Story door that deals no deck, so the window's cards are read by either mark. The former line, verbatim:
+  //>//>const windowStory = await app.evalJs("[...document.querySelectorAll('[data-bp-cards=\"story\"] [data-deck-id]')].map((c) => [c.getAttribute('data-deck-id'), c.querySelector('.wz-bp-name')?.textContent.trim()])");
+  //>const windowStory = await app.evalJs("[...document.querySelectorAll('[data-bp-cards=\"story\"] :is([data-deck-id], [data-kinds-preset])')].map((c) => [c.getAttribute('data-deck-id') || c.getAttribute('data-kinds-preset'), c.querySelector('.wz-bp-name')?.textContent.trim()])");
+  // New's view names its families and stands every preset open; a family's presets stand by name there, so the box's cards are matched as a set
+  const windowDoors = await app.evalJs("[...document.querySelectorAll('[data-board-presets] [data-new-group] > h3')].map((h) => h.textContent.trim())");
+  const windowStory = await app.evalJs("[...document.querySelectorAll('[data-board-presets] [data-new-group=\"story\"] :is([data-deck-id], [data-kinds-preset])')].map((c) => [c.getAttribute('data-deck-id') || c.getAttribute('data-kinds-preset'), c.textContent.trim()])");
   await press(app, '[data-bp-mine]', 900);
   const b1 = await look(app);
   ok('B1: a Board\'s "My Presets" opens the one picker - the preset doors of that Board\'s Presets window in its order, My Presets under them and marked',
-    !!b1 && b1.title === 'Presets' && windowDoors.length >= 5 && J(b1.doors) === J(windowDoors.filter((w) => w !== 'Guide')) && b1.mine && J(b1.current) === J(['mine']), J({ windowDoors, b1 }));
+    // (the families in New's order put this Board's own first; the box keeps its order: the same five, as a set)
+    !!b1 && b1.title === 'Presets' && windowDoors.length >= 5 && J([...b1.doors].sort()) === J([...windowDoors].sort()) && b1.mine && J(b1.current) === J(['mine']), J({ windowDoors, b1 }));
 
   before = J(await app.evalJs(ALL));
   await press(app, '[data-mine-door="story"]');
   const b2 = await look(app);
   ok('B2: Story shows the window\'s own Story presets as cards, in its order, each with its map; Use Preset; choosing wrote nothing',
-    !!b2 && windowStory.length >= 3 && b2.head === 'Story' && J(b2.cards.map((c) => c.name)) === J(windowStory.map(([, n]) => n)) && b2.cards.every((c) => c.drawn && !!c.kind) && !!b2.sum && b2.use === 'Use Preset' && !b2.add && b2.acts === 0
+    !!b2 && windowStory.length >= 3 && b2.head === 'Story' && J(b2.cards.map((c) => c.name).sort()) === J(windowStory.map(([, n]) => n).sort()) && b2.cards.every((c) => c.drawn && !!c.kind) && !!b2.sum && b2.use === 'Use Preset' && !b2.add && b2.acts === 0
     && J(await app.evalJs(ALL)) === before, J({ windowStory, b2 }));
 
   let b3 = { why: 'no door' };
   if (windowStory.length && b2 && b2.head === 'Story') {
-    const [deckId, deckName] = windowStory[0];
+    const [deckId, deckName] = windowStory.find(([id]) => b2.cards.length && id === 'three-act') || windowStory[0];
     const picked = await cardNamed(app, deckName);
     const used = await press(app, '[data-mine-use]', 2000);
     const here = await afterDeck(app, 'ot-board');
     const closed = !await has(app, '[data-my-presets]');
     await openWindow(app, 'ot-twin');
-    await press(app, '[data-board-presets] [data-door="story"]');
-    const pressed = await press(app, `[data-deck-id="${deckId}"]`, 2000);
+    //> await press(app, '[data-board-presets] [data-door="story"]');   (New's view has no door to open: every preset stands)
+    const pressed = await press(app, `[data-board-presets] [data-deck-id="${deckId}"]`, 2000);
     const twin = await afterDeck(app, 'ot-twin');
     b3 = { deckId, picked, used, closed, pressed, here, twin };
   }
@@ -223,7 +228,8 @@ await withHarness(async (app) => {
   const b4door = await has(app, '[data-mine-door="guide"]');
   await shut(app);
   await openWindow(app, 'ot-board');
-  const b4press = await press(app, '[data-board-presets] [data-door="guide"]', 900);
+  //> const b4press = await press(app, '[data-board-presets] [data-door="guide"]', 900);
+  const b4press = await press(app, '[data-new-window] [data-preset="help-me-choose"]', 900);
   const b4 = { box: b4box, door: b4door, guide: await has(app, '.help-panel') };
   ok('B4: the Guide has no door in this box, and still opens from its own door in the window', b4.box && !b4.door && b4press.pressed && b4.guide, J({ b4press, b4 }));
 

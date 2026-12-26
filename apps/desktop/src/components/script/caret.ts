@@ -61,19 +61,35 @@ export function onEdgeRow(node: HTMLElement, up: boolean): boolean {
   const c = caretRow(node), rows = rowsOf(node);
   return !rows.length || (up ? c.top - Math.min(...rows.map((q) => q.top)) : Math.max(...rows.map((q) => q.bottom)) - c.bottom) < c.height * 0.6;
 }
-/** The letter of that line nearest her column: on its first row going down, on its last going up. */
-export function letterInColumn(index: number, x: number, up: boolean): number | null {
-  const parts = [...document.querySelectorAll<HTMLElement>(`.script-sheet .script-el[data-doc-index="${index}"]`)], part = up ? parts[parts.length - 1] : parts[0], text = part?.firstChild;
+/** The letter nearest her column on one row of a line, or of the part of it a page holds. Read from the end when the row is near it. */
+function letterOnRow(part: HTMLElement | undefined, x: number, fromEnd: boolean, pick: (rows: DOMRect[]) => DOMRect | undefined): number | null {
+  const text = part?.firstChild;
   if (!(text instanceof Text) || !text.data) return null;
-  const rows = rowsOf(text), row = up ? rows[rows.length - 1] : rows[0], r = document.createRange(), n = text.data.length;
+  const row = pick(rowsOf(text)), r = document.createRange(), n = text.data.length;
   let best: number | null = null, far = Infinity;
   for (let k = 0; row && k < n; k += 1) {
-    const i = up ? n - 1 - k : k; r.setStart(text, i); r.setEnd(text, i + 1); const q = r.getBoundingClientRect();
+    const i = fromEnd ? n - 1 - k : k; r.setStart(text, i); r.setEnd(text, i + 1); const q = r.getBoundingClientRect();
     if (!q.width) continue;
-    if (Math.abs(q.top - row.top) > row.height * 0.5) break;   // past that row: the rest of a long speech is not read
+    if (Math.abs(q.top - row.top) > row.height * 0.5) { if (best !== null) break; continue; }   // past that row: the rest of a long speech is not read
     for (const [at, edge] of [[i, q.left], [i + 1, q.right]]) if (Math.abs(edge - x) < far) { far = Math.abs(edge - x); best = at; }
   }
   return best === null ? null : best + (Number(part!.dataset.charOffset) || 0);
+}
+/** The letter of that line nearest her column: on its first row going down, on its last going up. */
+export function letterInColumn(index: number, x: number, up: boolean): number | null {
+  const parts = [...document.querySelectorAll<HTMLElement>(`.script-sheet .script-el[data-doc-index="${index}"]`)];
+  return letterOnRow(up ? parts[parts.length - 1] : parts[0], x, up, (rows) => (up ? rows[rows.length - 1] : rows[0]));
+}
+/** PAGE DOWN AND PAGE UP (Fable, Dec 25, 11:45 pm: "Her caret goes with the view, a screenful at a time, as on a Page"). The view goes; this is the line, and the letter in her column, that stand where her caret stood on the screen; past the script's last row or its first, that end of it. */
+export function aScreenAway(node: HTMLElement, x: number, up: boolean): { index: number; at: number | 'start' | 'end' } | null {
+  const box = scrollBoxOf(node), lines = [...document.querySelectorAll<HTMLElement>('.script-sheet .script-el[data-doc-index]')];
+  if (!box || !lines.length) return null;
+  const view = box.getBoundingClientRect(), way = (up ? -0.875 : 0.875) * (Math.min(view.bottom, windowFoot()) - view.top), scale = paintScaleOf(box), was = box.scrollTop, stood = caretRow(node);
+  box.scrollTop += way / scale;
+  const y = stood.top + stood.height / 2 + way - (box.scrollTop - was) * scale, end = lines[up ? 0 : lines.length - 1]!, edge = end.getBoundingClientRect();
+  if (up ? y < edge.top : y > edge.bottom) return { index: Number(end.dataset.docIndex), at: up ? 'start' : 'end' };
+  const off = (q: DOMRect): number => Math.max(q.top - y, y - q.bottom, 0), line = lines.reduce((a, b) => (off(b.getBoundingClientRect()) < off(a.getBoundingClientRect()) ? b : a));
+  return { index: Number(line.dataset.docIndex), at: letterOnRow(line, x, false, (rows) => rows.reduce((a, b) => (off(b) < off(a) ? b : a), rows[0]!)) ?? 'start' };
 }
 
 // -- caret helpers: a live element here is always a single text node (or

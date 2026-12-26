@@ -1,3 +1,4 @@
+import { pageHere } from '../store/pageHere';
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { subscribePurgedElsewhere } from '../store/persistence';
@@ -11,8 +12,8 @@ export function PurgedElsewhereNotice() {
   const toast = useActionToast();
   const { t } = useDeskLexicon();
   useEffect(() => subscribePurgedElsewhere((ids) => {
-    const open = /^\/page\/([^/?#]+)/.exec(location.pathname);
-    if (!open || !ids.includes(decodeURIComponent(open[1]))) return;
+    const open = pageHere(location.pathname);
+    if (!open || !ids.includes(decodeURIComponent(open))) return;
     navigate('/');
     toast.show(t('purgedElsewhere'));
   }), [location.pathname, navigate, toast, t]);

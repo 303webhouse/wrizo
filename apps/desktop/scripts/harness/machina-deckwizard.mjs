@@ -57,7 +57,9 @@ ok('M5: nothing outside Machina changed - every added rule is scoped under [data
 // ---------------------------------------------------------------- PART 2 - the real wizard (a box turn)
 if (!process.env.BROWSERLESS_ONLY) {
   const { withHarness } = await import('../runtime-verify.mjs');
-  const { openDoorFor } = await import('./presets-b/board-door.mjs');
+  const { openDoorFor, CLICK_PRESETS } = await import('./presets-b/board-door.mjs');
+  // SUCCESSOR (MOBILE-B, Dec 26, board-every): New's window is what a writer has, so this half runs as she has it, with the reorg on (it ran with the switch off while it read the old picker)
+  Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default' });
   const FRAMES = process.env.MDW_FRAMES || null;
   const frame = async (app, name) => { if (!FRAMES) return; mkdirSync(FRAMES, { recursive: true }); writeFileSync(join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
   const SCAN = `(() => { const d = document.querySelector('.deck-wizard-dialog'); if (!d) return null;
@@ -96,9 +98,20 @@ if (!process.env.BROWSERLESS_ONLY) {
     for (const cast of ['cool', 'neutral']) {
       for (const page of ['dark', 'light']) {
         await boot(app, { cast, page });
-        await app.evalJs(openDoorFor('three-act'));   // PRESETS-B: the cards stand once a door is open
+        // SUPERSEDED (MOBILE-B, Dec 26, the Presets' names stand in New's window). As it stood:
+        //> await app.evalJs(openDoorFor('three-act'));   // PRESETS-B: the cards stand once a door is open
+        const WIN = '[data-new-window][data-view="board"]';
+        await app.evalJs("location.hash = '#/'"); await sleep(400);
+        await app.evalJs("location.hash = '#/page/new?kind=board'");
+        await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'a new Board', timeout: 12000 }).catch(() => {});
+        await sleep(900);
+        await app.evalJs(CLICK_PRESETS);
+        await app.waitFor(`!!document.querySelector('${WIN}')`, { label: "New's Board window", timeout: 12000 }).catch(() => {});
         await sleep(400);
-        const lib = await app.evalJs(SCAN);
+        // SUPERSEDED (MOBILE-B, Dec 26, New's window is the list now). As it stood:
+        //> const lib = await app.evalJs(SCAN);
+        const lib = await app.evalJs(SCAN.replace("document.querySelector('.deck-wizard-dialog')", "document.querySelector('[data-new-window]')").replace(/^(\s*)const NAMES = '/m, "$1const NAMES = '[data-deck-id] span, [data-visual-id] span, .wz-new-head h2, ").replace("d.querySelector('.deck-wizard-eyebrow')", "d.querySelector('.wz-new-head h2')").replace("d.querySelector('.wz-bp-name')", "d.querySelector('[data-deck-id] span')"));
+        const cards = await app.evalJs("document.querySelectorAll('[data-new-window] [data-deck-id]').length");
         const label = `${cast}/${page}`;
         ok(`W1 [${label}, library]: not the cream card - the dialog is the theme's CHROME surface (computed ${lib ? lib.bg.join(',') : '?'}), dark (luminance ${lib ? lib.lum : '?'})`, !!lib && lib.bg.join() === lib.chrome.join() && lib.lum < 0.1, JSON.stringify(lib && { bg: lib.bg, chrome: lib.chrome, lum: lib.lum }));
         ok(`W2 [${label}, library]: square, no shadow, a 1px hairline on every side`, !!lib && parseFloat(lib.radius) === 0 && lib.shadow === 'none' && lib.border === '1px solid' && lib.borderL === '1px', JSON.stringify(lib && { radius: lib.radius, shadow: lib.shadow, border: lib.border, borderL: lib.borderL }));
@@ -110,14 +123,22 @@ if (!process.env.BROWSERLESS_ONLY) {
         //>ok(`W3 [${label}, library - Forms successor]: Plex - the eyebrow in IBM Plex Mono, the deck names (.forms-name) in IBM Plex Sans`, !!lib && /IBM Plex Mono/.test(lib.eyebrowFont || '') && /IBM Plex Sans/.test(lib.formsFont || ''), JSON.stringify(lib && { eyebrow: lib.eyebrowFont, forms: lib.formsFont }));
         //>ok(`W4 [${label}, library - Forms successor]: names >= 7:1 (min ${lib ? lib.minName : '?'}) and labels >= 4.5:1 (min ${lib ? lib.minLabel : '?'}) - ${lib ? lib.names.length : 0} names and ${lib ? lib.labels.length : 0} labels measured`, !!lib && lib.names.length >= 12 && lib.labels.length >= 8 && lib.minName >= 7 && lib.minLabel >= 4.5, JSON.stringify(lib && { names: lib.names.slice(0, 2), labels: lib.labels }));
         //>ok(`W3/W4 [${label}, PARKED RECORD]: the library the originals read is gone under Machina - zero .deck-wizard-deck-row nodes (${lib ? lib.deckRows : '?'}), the Forms rows in their place (${lib ? lib.formsRows : '?'} >= 12)`, !!lib && lib.deckRows === 0 && lib.formsRows >= 12, JSON.stringify(lib && { deckRows: lib.deckRows, formsRows: lib.formsRows }));
-        ok(`W3 [${label}, library - PRESETS successor]: Plex - the eyebrow in IBM Plex Mono, the Preset names in IBM Plex Sans`, !!lib && /IBM Plex Mono/.test(lib.eyebrowFont || '') && /IBM Plex Sans/.test(lib.cardFont || ''), JSON.stringify(lib && { eyebrow: lib.eyebrowFont, card: lib.cardFont }));
-        ok(`W4 [${label}, library - PRESETS successor]: names >= 7:1 (min ${lib ? lib.minName : '?'}) and labels >= 4.5:1 (min ${lib ? lib.minLabel : '?'}) - ${lib ? lib.names.length : 0} names and ${lib ? lib.labels.length : 0} labels measured`, !!lib && lib.names.length >= 12 && lib.labels.length >= 8 && lib.minName >= 7 && lib.minLabel >= 4.5, JSON.stringify(lib && { names: lib.names.slice(0, 2), labels: lib.labels }));
-        ok(`W3/W4 [${label}, PARKED RECORD, doors]: neither the former rows nor the Forms rows are there (${lib ? lib.deckRows : '?'}, ${lib ? lib.formsRows : '?'}); the cards stand (${lib ? lib.cards : '?'} >= 10)`, !!lib && lib.deckRows === 0 && lib.formsRows === 0 && lib.cards >= 10, JSON.stringify(lib && { deckRows: lib.deckRows, formsRows: lib.formsRows, cards: lib.cards }));
+        // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset (Fable, Dec 25, 7:49 am)). As it stood:
+        //> ok(`W3 [${label}, library - PRESETS successor]: Plex - the eyebrow in IBM Plex Mono, the Preset names in IBM Plex Sans`, !!lib && /IBM Plex Mono/.test(lib.eyebrowFont || '') && /IBM Plex Sans/.test(lib.cardFont || ''), JSON.stringify(lib && { eyebrow: lib.eyebrowFont, card: lib.cardFont }));
+        ok(`W3 [${label}, library - board-every successor]: Plex - New's heading and the Preset names in IBM Plex Sans`, !!lib && /IBM Plex Sans/.test(lib.eyebrowFont || '') && /IBM Plex Sans/.test(lib.cardFont || ''), JSON.stringify(lib && { heading: lib.eyebrowFont, card: lib.cardFont }));
+        // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset (Fable, Dec 25, 7:49 am)). As it stood:
+        //> ok(`W4 [${label}, library - PRESETS successor]: names >= 7:1 (min ${lib ? lib.minName : '?'}) and labels >= 4.5:1 (min ${lib ? lib.minLabel : '?'}) - ${lib ? lib.names.length : 0} names and ${lib ? lib.labels.length : 0} labels measured`, !!lib && lib.names.length >= 12 && lib.labels.length >= 8 && lib.minName >= 7 && lib.minLabel >= 4.5, JSON.stringify(lib && { names: lib.names.slice(0, 2), labels: lib.labels }));
+        ok(`W4 [${label}, library - board-every successor]: names >= 7:1 (min ${lib ? lib.minName : '?'}) and labels >= 4.5:1 (min ${lib ? lib.minLabel : '?'}) - ${lib ? lib.names.length : 0} names and ${lib ? lib.labels.length : 0} labels measured`, !!lib && lib.names.length >= 12 && lib.labels.length >= 5 && lib.minName >= 7 && lib.minLabel >= 4.5, JSON.stringify(lib && { worstName: lib.names.slice().sort((a, b) => a.ratio - b.ratio)[0], worstLabel: lib.labels.slice().sort((a, b) => a.ratio - b.ratio)[0] }));
+        // SUPERSEDED (MOBILE-B, Dec 26, PRESETS-B's board-every: a Board's Presets is New's own Every Preset (Fable, Dec 25, 7:49 am)). As it stood:
+        //> ok(`W3/W4 [${label}, PARKED RECORD, doors]: neither the former rows nor the Forms rows are there (${lib ? lib.deckRows : '?'}, ${lib ? lib.formsRows : '?'}); the cards stand (${lib ? lib.cards : '?'} >= 10)`, !!lib && lib.deckRows === 0 && lib.formsRows === 0 && lib.cards >= 10, JSON.stringify(lib && { deckRows: lib.deckRows, formsRows: lib.formsRows, cards: lib.cards }));
+        ok(`W3/W4 [${label}, board-every record]: no door and no former row is there; the Presets stand in New's window (${cards} >= 10)`, !!lib && lib.deckRows === 0 && lib.formsRows === 0 && cards >= 10, JSON.stringify({ cards }));
         if (page === 'dark') await frame(app, `library-${cast}`);
         // a question step: the first deck row
         // PARKED (PRESETS-B, Dec 4: the Forms rows are cards behind doors; Fable, Dec 4, 5:05 pm), verbatim:
         //>await app.evalJs("document.querySelector('.forms-row[data-deck-id=\"three-act\"]')?.click()");
-        await app.evalJs("document.querySelector('[data-deck-id=\"three-act\"]')?.click()");
+        // SUPERSEDED (MOBILE-B, Dec 26, the Preset is pressed in New's window). As it stood:
+        //> await app.evalJs("document.querySelector('[data-deck-id=\"three-act\"]')?.click()");
+        await app.evalJs("document.querySelector('[data-new-window] [data-deck-id=\"three-act\"]')?.click()");
         await sleep(500);
         const qs = await app.evalJs(SCAN);
         // ORIGINAL (the click that opens the question step; parked verbatim): await app.evalJs("document.querySelector('.deck-wizard-deck-row[data-deck-id=\"three-act\"]')?.click()");

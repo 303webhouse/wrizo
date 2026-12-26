@@ -27,6 +27,7 @@ import { VISUAL_PRESETS } from '../decks/visual';
 import { later } from './later';
 import type { BoardDoor } from './BoardPresets';
 import { thumbKind } from '../store/boardKind';
+import { KindMark, listMarkOf } from '../reorg/boardKinds/kindParts';
 import { isPlanBoard, PlanFlag, planName } from './PlanFlag';
 import { RowPin } from '../reorg/panels/RowPin';
 import { useReorgPiece } from '../reorg/themeGate';
@@ -240,7 +241,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
         aria-current={e.id === currentId ? 'page' : undefined} onClick={() => open(e)}>
         {mode === 'boards' ? (
           <>
-            <span className="wz-thumb" data-thumb={thumbKind(e)} aria-hidden="true" />
+            <span className="wz-thumb" data-thumb={thumbKind(e)} aria-hidden="true">{inList && thumbKind(e) === 'board' && <KindMark kind={listMarkOf(liveBoxes(e.boxes))} size={20} />}</span>
             <span className="wz-thumb-text">
               <span className="wz-place-page-title">{isPlanBoard(e) && <PlanFlag />}{planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)}</span>
               {thumbKind(e) === 'deck' && <span className="wz-thumb-fact">{deckFactOf(e)}</span>}

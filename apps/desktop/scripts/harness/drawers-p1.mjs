@@ -380,6 +380,9 @@ function partH(sliver = sliverSrc, tutor = tutorSrc) {
     tutorShellB: /<SideDrawer side="right" idPrefix="wz-tutor" tabs=\{(?:rightTabs|\(arborRightTabs \?\? rightTabs\) as DrawerTabsConfig<string>)\}>/.test(tutor) && /<\/SideDrawer>/.test(tutor),
     // successor (INK, Nov 22, train I2): the reorg's Back menu (Arbor and Flux, the theme gate's back cell) leads the Tutor's chain: `back ? rightTabs : arborRightTabs`, then the plain tabs
     tutorShellC: /<SideDrawer side="right" idPrefix="wz-tutor" tabs=\{(?:rightTabs|\(arborRightTabs \?\? rightTabs\) as DrawerTabsConfig<string>|\(\(back \? rightTabs : arborRightTabs\) \?\? rightTabs\) as DrawerTabsConfig<string>)\}>/.test(tutor) && /<\/SideDrawer>/.test(tutor),
+    // the one drawer says when it is quiet (shut, or while she writes), and the Front menu's tabs may be the row of icons on the Page's edge
+    sliverShellD: /<SideDrawer quiet=\{\{[^}]*\}\} side="left" idPrefix="wz-sliver" tabs=\{\(edgeRow \?\? frontTabs \?\? arborTabs \?\? sideTabs\) as DrawerTabsConfig<string> \| undefined\}/.test(sliver) && /<\/SideDrawer>/.test(sliver),
+    tutorShellD: /<SideDrawer quiet=\{\{[^}]*\}\} side="right" idPrefix="wz-tutor" tabs=\{\(\(back \? rightTabs : arborRightTabs\) \?\? rightTabs\) as DrawerTabsConfig<string>\}/.test(tutor) && /<\/SideDrawer>/.test(tutor),
     noHandWrapper: !/<div className="wz-drawer-slide wz-drawer-slide--(left|right)">/.test(sliver + tutor),
     ungated: gated.filter((s) => !sliver.includes("allowed('" + s + "')")),
     tabLabels: /t\('inkModeText'\)/.test(sliver) && /t\('inkModeInk'\)/.test(sliver) && /label: t\('inkInstrument'\)/.test(sliver),
@@ -394,7 +397,9 @@ function partH(sliver = sliverSrc, tutor = tutorSrc) {
   // ok('(H1b [Arbor-tabs successor]) both hands render through <SideDrawer> (plain or Arbor tab config) - the S1 hand-written wrappers are gone', h.sliverShellB && h.tutorShellB && h.noHandWrapper, JSON.stringify(h));
   // PARKED (SUPERSEDED, INK Nov 22: the Tutor's tab chain gained the reorg's Back menu config). Original, verbatim:
   // ok('(H1c [Front-menu successor]) both hands render through <SideDrawer> (plain, Arbor or the reorg\'s Front menu tab config) - the S1 hand-written wrappers are gone', h.sliverShellC && h.tutorShellB && h.noHandWrapper, JSON.stringify(h));
-  ok('(H1d [Back-menu successor]) both hands render through <SideDrawer> (plain, Arbor, the reorg\'s Front menu tab config, or the reorg\'s Back menu tab config) - the S1 hand-written wrappers are gone', h.sliverShellC && h.tutorShellC && h.noHandWrapper, JSON.stringify(h));
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the same promise, by the source's present shape):
+  //> ok('(H1d [Back-menu successor]) both hands render through <SideDrawer> (plain, Arbor, the reorg\'s Front menu tab config, or the reorg\'s Back menu tab config) - the S1 hand-written wrappers are gone', h.sliverShellC && h.tutorShellC && h.noHandWrapper, JSON.stringify(h));
+  ok('(H1e [Edge successor]) both hands render through <SideDrawer> (the row of icons, the reorg\'s tabs, Arbor\'s or the plain) - the S1 hand-written wrappers are gone', h.sliverShellD && h.tutorShellD && h.noHandWrapper, JSON.stringify(h));
   ok('(H2) EVERY Sliver section asks the table first (ink, typeface, forwardLock, format, templates, pageKind, capture, boardTools) - the table is not decorative', h.ungated.length === 0, JSON.stringify(h.ungated));
   ok('(H3) the tab words are the theme\'s own lexicon terms (Text / Ink and the row\'s name), not literals', h.tabLabels, JSON.stringify(h));
 }
@@ -440,6 +445,8 @@ function partJ(act = actionsSrc, pa = pageActionsSrc, sliver = sliverSrc, c = cs
     focusKeep: /open === 'delete'\) keepRef\.current\?\.focus\(\)/.test(act),
     confirmWords: /t\('actionDeleteConfirm'\)/.test(act) && /t\('actionDeleteYes'\)/.test(act) && /t\('actionDeleteKeep'\)/.test(act),
     softOnly: /softDeleteEntry\(entry\.id\)/.test(del) && /flushNow\(\)/.test(del) && /navigate\(getResumeTarget\(\)\?\.route \?\? '\/', \{ replace: true \}\)/.test(del) && !/hardDelete|removeEntry|deleteEntry\(/.test(pa),
+    // and she stays in her room (store/pageTrashed.ts; Fable, Dec 25, 4:36 pm), else her resume target, else the front door
+    softOnlyB: /softDeleteEntry\(entry\.id\)/.test(del) && /flushNow\(\)/.test(del) && /const gone = afterTrash\(entry\.id\);/.test(del) && /navigate\(gone\?\.to \?\? getResumeTarget\(\)\?\.route \?\? '\/', \{ replace: true \}\)/.test(del) && !/hardDelete|removeEntry|deleteEntry\(/.test(pa),
     sliverBetween: tableOrder && /content\.kind === 'draft' && content\.actions && allowed\('actions'\)/.test(sliver),
     // ---- PARKED - SUPERSEDED by FLUX V2 (Fable's ruling Oct 21: brass is locked; a chosen / pressed state reads --choice, which is brass in Arbor): the pressed action's rule now says var(--choice).
     // Kept VERBATIM below and no longer run; the live successor follows.
@@ -462,7 +469,9 @@ function partJ(act = actionsSrc, pa = pageActionsSrc, sliver = sliverSrc, c = cs
   // ARCHIVED PARK (#13 step 14): archive/drawers-p1.mjs.parked.md record 6
   ok('(I3) [one-dialog successor]: DELETE ASKS FIRST, through the ONE standard dialog: the Delete icon calls requestDelete(...), the module\'s one onDelete call sits inside it, and no in-page confirm survives (Esc still cancels the Tags editor)',
     j.asksViaGate && j.escCancels, JSON.stringify(j));
-  ok('(I4) DELETE IS SOFT: softDeleteEntry (to the Trash) then flush, then the writer goes to their resume target or the front door - and no hard-delete call exists in the module', j.softOnly, JSON.stringify(j));
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the same promise, by the source's present shape):
+  //> ok('(I4) DELETE IS SOFT: softDeleteEntry (to the Trash) then flush, then the writer goes to their resume target or the front door - and no hard-delete call exists in the module', j.softOnly, JSON.stringify(j));
+  ok('(I4b) DELETE IS SOFT: softDeleteEntry (to the Trash) then flush, then the writer stays in her room, or goes to her resume target or the front door - and no hard-delete call exists in the module', j.softOnlyB, JSON.stringify(j));
   ok('(I5) the Actions section sits between Format and Templates in the Sliver and is gated by both the data and the table', j.sliverBetween, JSON.stringify(j));
   ok('(I6) a pressed/open action is a BRASS OUTLINE and nothing else (no fill)', j.pressedOutline, JSON.stringify(j));
   ok('(I7) THE INSTRUMENT MARK: a tiny pen on the arrow tab only in INK; it is quiet (no brass, 10px) and the tab keeps its 16 x 34 box', j.markInk && j.markQuiet && j.tabBoxSame, JSON.stringify(j));
@@ -510,6 +519,7 @@ function partM(tutor = tutorSrc, tabs = tabsSrc, note = noteSrc, c = css) {
     // SUPERSEDED (FIX, Dec 22: on a Board with the new Back the pane is not filtered, its third tab is gone). The original, verbatim:
     //bodyOnTutorTabC: /\{rightTab === 'tutor' && \(\n\s*<div className=\{studioStep \? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'\}>/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel(?: \/>\}| only=\{arbor2 \? \(arborBoard \? 'board' : 'grafts'\) : undefined\}| only=\{arbor2 && !back \? \(arborBoard \? 'board' : 'grafts'\) : undefined\})/.test(tutor) && (tutor.match(/<ConnectionsDrawerPanel\b/g) || []).length === 1,
     bodyOnTutorTabC: /\{rightTab === 'tutor' && \(\n\s*<div className=\{studioStep \? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'\}>/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel(?: \/>\}| only=\{arbor2 \? \(arborBoard \? 'board' : 'grafts'\) : undefined\}| only=\{arbor2 && !back \? \(arborBoard \? 'board' : 'grafts'\) : undefined\}| only=\{arbor2 && !back && !boardBack \? \(arborBoard \? 'board' : 'grafts'\) : undefined\})/.test(tutor) && (tutor.match(/<ConnectionsDrawerPanel\b/g) || []).length === 1,
+    bodyOnTutorTabD: /\{rightTab === 'tutor' && \(\n\s*<div className=\{?[^\n]*wz-tutor-body/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel only=/.test(tutor) && (tutor.match(/<ConnectionsDrawerPanel\b/g) || []).length === 1,
     noteOnlyWhenWords: /notes: linksNote \? \{ links: <DrawerNote label=\{t\('drawerLinksNoteLabel'\)\}>\{linksNote\}<\/DrawerNote> \} : undefined/.test(tutor),
     // SUPERSEDED (FIX, Dec 22: a Board's row says Notes, so the links tab's word is one name, `linksWord`; it is still the lexicon's on either side). Original, verbatim:
     //   tabWords: /label: t\('tutorTabTutor'\)/.test(tutor) && /label: t\('drawerLinks'\)/.test(tutor) && /label: t\('drawerRightTabsLabel'\)/.test(tutor),
@@ -563,7 +573,9 @@ function partM(tutor = tutorSrc, tabs = tabsSrc, note = noteSrc, c = css) {
   // ok('(K5) the Tutor opens on the TUTOR tab; its body renders ONLY there and the empty links pane only on the other; the tab words are lexicon terms', m.defaultTutor && m.bodyOnTutorTab && m.tabWords, JSON.stringify(m));
   // PARKED (SUPERSEDED, INK Nov 22: the links pane's only= is not given with the Back menu on). Original, verbatim:
   // ok('(K5b [Arbor-tabs successor]) the Tutor opens on the TUTOR tab; its body renders ONLY there and the links pane (one, with or without Arbor\'s only=) only on the other; the tab words are lexicon terms', m.defaultTutor && m.bodyOnTutorTabB && m.tabWords, JSON.stringify(m));
-  ok('(K5c [Back-menu successor]) the Tutor opens on the TUTOR tab; its body renders ONLY there and the links pane (one, with or without Arbor\'s only=) only on the other; the tab words are lexicon terms', m.defaultTutor && m.bodyOnTutorTabC && m.tabWords, JSON.stringify(m));
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the same promise, by the source's present shape):
+  //> ok('(K5c [Back-menu successor]) the Tutor opens on the TUTOR tab; its body renders ONLY there and the links pane (one, with or without Arbor\'s only=) only on the other; the tab words are lexicon terms', m.defaultTutor && m.bodyOnTutorTabC && m.tabWords, JSON.stringify(m));
+  ok('(K5d [Edge successor]) the Tutor opens on the TUTOR tab; its body renders ONLY there and the links pane (one) only on the other; the tab words are lexicon terms', m.defaultTutor && m.bodyOnTutorTabD && m.tabWords, JSON.stringify(m));
 
   // ARCHIVED PARK (#13 step 14): archive/drawers-p1.mjs.parked.md record 11
   // SUPERSEDED (FIX, Dec 22: the "?" speaks of the tab's own word, `linksWord`). Original, verbatim:
@@ -661,7 +673,9 @@ await mutant('the reduced-motion fade is no longer short (.3s)', async () => par
 await mutant('reduced motion keeps the slide', async () => partB(mutate(css, '.wz-drawer-slide, .wz-drawer-slide--left, .wz-drawer-slide--right{ transform:none; transition:none; }', '.wz-drawer-slide{ transition:none; }')),
   (b) => !/transform:none; transition:none/.test(b.reduceBlock));
 await mutant('the Tutor panel loses its inert ref', async () => partC(sliverSrc, mutate(tutorSrc, 'ref={(el) => setDrawerInert(el, !open)} aria-hidden={!open}', 'aria-hidden={!open}')), (c) => c.tutorInert === false);
-await mutant('the Sliver keeps a hand-written arrow', async () => partC(mutate(sliverSrc, "{drawerArrow('left', open)}", "{open ? '›' : '‹'}"), tutorSrc), (c) => c.sliverHandWritten === true && c.sliverArrow === false);
+// PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the same promise, by the source's present shape):
+//> await mutant('the Sliver keeps a hand-written arrow', async () => partC(mutate(sliverSrc, "{drawerArrow('left', open)}", "{open ? '›' : '‹'}"), tutorSrc), (c) => c.sliverHandWritten === true && c.sliverArrow === false);
+await mutant('the Sliver keeps a hand-written arrow', async () => partC(mutate(sliverSrc, "drawerArrow('left', open)}", "null}{open ? '›' : '‹'}"), tutorSrc), (c) => c.sliverHandWritten === true && c.sliverArrow === false);
 
 await mutant('Free Write grows a Format group', async () => partE(mutate(setText, "text: ['typeface', 'forwardLock', 'capture']", "text: ['typeface', 'format', 'forwardLock', 'capture']")), (e) => e.fwFormat === true);
 await mutant('INK loses its ink zone', async () => partE(mutate(setText, "ink: ['ink', 'forwardLock', 'capture'] }", "ink: ['forwardLock', 'capture'] }")), (e) => !e.fwInk.includes('ink'));
@@ -681,7 +695,9 @@ await mutant('the Sliver stops asking the table for the Typeface', async () => p
 // await mutant('the Tutor goes back to a hand-written wrapper', async () => partH(sliverSrc, mutate(tutorSrc, '<SideDrawer side="right" idPrefix="wz-tutor" tabs={rightTabs}>', '<div className="wz-drawer-slide wz-drawer-slide--right">')), (h) => h.noHandWrapper === false || h.tutorShell === false);
 // PARKED (SUPERSEDED, INK Nov 22: the Tutor's tabs expression now leads with the Back menu's). Original, verbatim:
 // await mutant('the Tutor goes back to a hand-written wrapper [Arbor-tabs successor]', async () => partH(sliverSrc, mutate(tutorSrc, '<SideDrawer side="right" idPrefix="wz-tutor" tabs={(arborRightTabs ?? rightTabs) as DrawerTabsConfig<string>}>', '<div className="wz-drawer-slide wz-drawer-slide--right">')), (h) => h.noHandWrapper === false || h.tutorShellB === false);
-await mutant('the Tutor goes back to a hand-written wrapper [Back-menu successor]', async () => partH(sliverSrc, mutate(tutorSrc, '<SideDrawer side="right" idPrefix="wz-tutor" tabs={((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>}>', '<div className="wz-drawer-slide wz-drawer-slide--right">')), (h) => h.noHandWrapper === false || h.tutorShellC === false);
+// PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the same promise, by the source's present shape):
+//> await mutant('the Tutor goes back to a hand-written wrapper [Back-menu successor]', async () => partH(sliverSrc, mutate(tutorSrc, '<SideDrawer side="right" idPrefix="wz-tutor" tabs={((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>}>', '<div className="wz-drawer-slide wz-drawer-slide--right">')), (h) => h.noHandWrapper === false || h.tutorShellC === false);
+await mutant('the Tutor goes back to a hand-written wrapper [Edge successor]', async () => partH(sliverSrc, mutate(tutorSrc, '<SideDrawer quiet={{ shut: !open, typing: isWriting, page: entry.id }} side="right"', '<div className="wz-drawer-slide wz-drawer-slide--right"')), (h) => h.noHandWrapper === false || h.tutorShellD === false);
 await mutant('the links pane renders on every tab [K5b can go red]', async () => partM(mutate(tutorSrc, "{rightTab === 'links' && <ConnectionsDrawerPanel only=", "{<ConnectionsDrawerPanel only=")), (m) => m.bodyOnTutorTabC === false);
 await mutant('PageEditor.tsx is changed outside the declared hunk', async () => ({ ok: diffConfined('@@ -10,0 +11 @@\n+  instrument: { value: instrument, onChange: setInstrument },\n@@ -500,0 +502 @@\n+  onChange(e);\n') }), (r) => r.ok === false);
 await mutant('PageEditor.tsx loses a line outside the declared hunk', async () => ({ ok: diffConfined('@@ -10 +10 @@\n-  const x = 1;\n+  instrument: { value: instrument, onChange: setInstrument },\n') }), (r) => r.ok === false);
@@ -697,7 +713,9 @@ await mutant('Header/Footer reads on when EITHER is on', async () => partI(mutat
 await mutant('the Delete button deletes at once (skips the gate) [one-dialog successor]', async () => partJ(mutate(actionsSrc, "onClick={() => requestDelete(() => actions.onDelete())}", "onClick={() => actions.onDelete()}")), (j) => j.asksViaGate === false);
 await mutant('Esc no longer cancels the confirm', async () => partJ(mutate(actionsSrc, "if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(null); }", "")), (j) => j.escCancels === false);
 await mutant('Delete hard-deletes', async () => partJ(actionsSrc, mutate(pageActionsSrc, 'softDeleteEntry(entry.id);', 'hardDelete(entry.id);')), (j) => j.softOnly === false);
-await mutant('Delete forgets to flush before leaving', async () => partJ(actionsSrc, mutate(pageActionsSrc, '      flushNow();\n      navigate(getResumeTarget()', '      navigate(getResumeTarget()')), (j) => j.softOnly === false);
+// PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the same promise, by the source's present shape):
+//> await mutant('Delete forgets to flush before leaving', async () => partJ(actionsSrc, mutate(pageActionsSrc, '      flushNow();\n      navigate(getResumeTarget()', '      navigate(getResumeTarget()')), (j) => j.softOnly === false);
+await mutant('Delete forgets to flush before leaving', async () => partJ(actionsSrc, mutate(pageActionsSrc, '      softDeleteEntry(entry.id);\n      flushNow();\n', '      softDeleteEntry(entry.id);\n')), (j) => j.softOnlyB === false);
 // ---- PARKED - SUPERSEDED by FLUX V2 (Fable's ruling Oct 21: brass is locked; a chosen / pressed state reads --choice, which is brass in Arbor): its mutation anchor is the --choice rule.
 // Kept VERBATIM below and no longer run; the live successor follows.
 //
@@ -745,7 +763,9 @@ await mutant('the right drawer gains a third tab', async () => partL(mutate(setT
 await mutant('the Tutor opens on the links tab', async () => partM(mutate(tutorSrc, "useState<RightTab>('tutor')", "useState<RightTab>('links')")), (m) => m.defaultTutor === false);
 // SUPERSEDED (Dec 16, CHAT 1 for TUTOR-B's Studio `966d56c04`, cleared by Fable 4:14 am: the Tutor's body keeps its place inside `rightTab === 'tutor'` and takes one more class while a Studio step is open, so its className is an expression). The original, verbatim:
 // await mutant('the Tutor body shows on both tabs', async () => partM(mutate(tutorSrc, "{rightTab === 'tutor' && (\n            <div className=\"wz-tutor-body\">", "{(\n            <div className=\"wz-tutor-body\">")), (m) => m.bodyOnTutorTab === false);
-await mutant('the Tutor body shows on both tabs', async () => partM(mutate(tutorSrc, "{rightTab === 'tutor' && (\n            <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>", "{(\n            <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>")), (m) => m.bodyOnTutorTab === false);
+// PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the same promise, by the source's present shape):
+//> await mutant('the Tutor body shows on both tabs', async () => partM(mutate(tutorSrc, "{rightTab === 'tutor' && (\n            <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>", "{(\n            <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>")), (m) => m.bodyOnTutorTab === false);
+await mutant('the Tutor body shows on both tabs', async () => partM(mutate(tutorSrc, "          {rightTab === 'tutor' && (\n", "          {(\n")), (m) => m.bodyOnTutorTabD === false);
 // SUPERSEDED (help-buttons): the ternary this anchored on is gone - the "?"
 // renders unconditionally now, so there is no longer a "theme has no
 // explainer" state to force. Kept verbatim, no longer run:

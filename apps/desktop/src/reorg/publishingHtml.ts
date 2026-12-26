@@ -1,4 +1,4 @@
-import { listNumbers, readEscapes, readLead, readMarks, closeMark, type MarkRun } from '../store/markRuns';
+import { listNumbers, readEscapes, readLead, readMarks, closeMark, breakMark, isBreakLine, type MarkRun } from '../store/markRuns';
 
 // THE PAGE'S WORDS AS WEB MARKUP, FOR A FILE AND THE CLIPBOARD (Fable, Nov 20, 1:27 pm: "Export > Web (HTML)" and "Copy as Formatted"). Pure: no store, no React.
 // The app's own on-screen markup (store/draftDecoration.ts) is built to be painted by the app's stylesheet (its marks are hidden by a class, its bold is a class), so it means nothing outside the
@@ -32,18 +32,19 @@ export function inlineHtml(rest: string): string {
   return out;
 }
 
-interface Block { kind: 'p' | 'h' | 'li' | 'ol'; key: string; quote: boolean; style: string; level: number; html: string; marker: string; /** a numbered item: the page's own count for it */ label?: string; depth?: number }
+interface Block { kind: 'p' | 'h' | 'li' | 'ol' | 'scene'; key: string; quote: boolean; style: string; level: number; html: string; marker: string; /** a numbered item: the page's own count for it */ label?: string; depth?: number }
 // the three more bullets, as the marker string a list item wears
 const GLYPH_MARKER: Readonly<Record<string, string>> = { 'bullet-dash': '"\u2013 "', 'bullet-arrow': '"\u2192 "', 'bullet-tick': '"\u2713 "' };
 
-/** The page's text as web markup, block by block. Empty text: an empty string. */
-export function markdownToHtml(text: string): string {
+/** The page's text as web markup, block by block. Empty text: an empty string. `scenes` (the files that go out): a break between scenes is a centred paragraph of its own, marked for her pick (publishingText.ts webScenes). */
+export function markdownToHtml(text: string, how: { scenes?: boolean } = {}): string {
   const blocks: Block[] = [];
   let gap = true;   // a blank line (or the start) ends the paragraph before it
   const all = text.split('\n');
   const counted = text.includes('#') ? listNumbers(all) : [];   // N-2: the page's own count, once, so the web page and the screen read the same number
   for (let at = 0; at < all.length; at++) {
     const line = all[at];
+    if (how.scenes && isBreakLine(line)) { blocks.push({ kind: 'scene', key: 'scene', quote: false, style: '', level: 0, html: escH(breakMark(line)), marker: '' }); gap = true; continue; }
     const lead = readLead(line, { lists: true });
     const rest = line.slice(lead.length).replace(/\r$/, '');
     if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
@@ -80,6 +81,7 @@ export function markdownToHtml(text: string): string {
     const b = blocks[i];
     let html: string;
     if (b.kind === 'h') html = `<h${b.level}${attr(b)}>${b.html}</h${b.level}>`;
+    else if (b.kind === 'scene') html = `<p class="wz-break" style="text-align:center;text-indent:0">${b.html}</p>`;   // (a reader's device may indent paragraphs by itself)
     else if (b.kind === 'li') {
       const items = [b];
       while (blocks[i + 1] && blocks[i + 1].kind === 'li' && blocks[i + 1].key === b.key) items.push(blocks[++i]);

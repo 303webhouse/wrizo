@@ -135,17 +135,25 @@ await withHarness(async (app) => {
   // ---- the Undo arrow stands off her words (the no-overlap rule) ----
   for (const [theme, stageName, width, height] of [['machina', 'draft', 1366, 768], ['plateau', 'revise', 1366, 768], ['flux', 'draft', 1366, 768], ['flux', 'draft', 1100, 700]]) {
     await boot(app, width, height);
+    // SUCCESSOR (VISUAL-B, Dec 26; Fable, Dec 25: one pair of Undo on a Page, the Ink tab's while it stands; the pair beside the Sheet is measured with the menu shut), verbatim:
+    //> await window.__vi.draw([{ x: 0.2, y: 0.6 }, { x: 0.5, y: 0.65 }]); await window.__vi.sleep(900); return window.__vi3.undoClear();`);
     const got = await run(app, `await window.__vi3.buildPage(${JSON.stringify(theme)}, 'The morning light came in low across the table, and she began to write while the kettle ticked. '.repeat(4)); await window.__vi.sleep(1500);
       if (${JSON.stringify(stageName)} === 'revise') { await window.__vi3.stage('revise'); await window.__vi.sleep(900); }
       await window.__vi.openDrawer(); await window.__vi3.tab('ink'); await window.__vi3.until(() => !!document.querySelector('.wz-ink-face')); await window.__vi.sleep(900);
-      await window.__vi.draw([{ x: 0.2, y: 0.6 }, { x: 0.5, y: 0.65 }]); await window.__vi.sleep(900); return window.__vi3.undoClear();`);
+      await window.__vi.draw([{ x: 0.2, y: 0.6 }, { x: 0.5, y: 0.65 }]); await window.__vi.sleep(900); const u = document.querySelector('.wz-ink-turn[data-turn="undo"]'), pair = document.querySelector('.wz-ink-sheet > .ink-undo'), sc = document.querySelector('.mode-scroll');
+      if (!u || !sc) return { pass: false, why: { tab: !!u, scroll: !!sc } };
+      u.scrollIntoView({ block: 'nearest' }); const r = u.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const got = { size: [Math.round(r.width), Math.round(r.height)], pressable: !u.disabled && !!hit && (hit === u || u.contains(hit)), beside: !!pair && getComputedStyle(pair).display !== 'none', sideways: sc.scrollWidth - sc.clientWidth };
+      return { pass: r.width > 0 && got.pressable && !got.beside && got.sideways <= 0, why: got };`);
     if (theme === 'machina') {
       const er = await run(app, "const b = document.querySelector('.wz-ink-eraser'), s = b && b.querySelector('svg'), r = s && s.getBoundingClientRect(); return { text: b && b.textContent.trim(), svg: !!s, icon: r ? [Math.round(r.width), Math.round(r.height)] : null, name: b && b.getAttribute('aria-label') };");
       // PARKED (INK, Dec 25: the Ink tab's icons are 20 px, as the Text menu's are). As it stood, verbatim:
       //> ok('E1: the eraser is a drawn icon like the brushes, never a typed character, and keeps its name', er.svg && er.text === '' && er.icon[0] === 16 && er.icon[1] === 16 && !!er.name, er);
       ok('E1 [successor, Dec 25]: the eraser is a drawn icon like the brushes, never a typed character, and keeps its name', er.svg && er.text === '' && er.icon[0] === 20 && er.icon[1] === 20 && !!er.name, er);
     }
-    ok(`U1: the Undo arrow stands in the page's margin, off her words, pressable, with no sideways scroll (${theme}, ${stageName === 'revise' ? 'EDIT' : 'BUILD'}, ${width})`, got.pass, got.why);
+    // SUCCESSOR (VISUAL-B, Dec 26; Fable, Dec 25: one pair of Undo on a Page: while the Ink tab stands the Undo is the tab's, and the pair beside the Sheet is not drawn), verbatim:
+    //> ok(`U1: the Undo arrow stands in the page's margin, off her words, pressable, with no sideways scroll (${theme}, ${stageName === 'revise' ? 'EDIT' : 'BUILD'}, ${width})`, got.pass, got.why);
+    ok(`U1 [successor]: the Undo stands in the Ink tab, pressable, with no second pair beside the Sheet and no sideways scroll (${theme}, ${stageName === 'revise' ? 'EDIT' : 'BUILD'}, ${width})`, got.pass, got.why);
   }
 
   for (const theme of ['machina', 'plateau', 'flux']) {
@@ -222,15 +230,31 @@ await withHarness(async (app) => {
   // ---- a Board whose entry is away for a render and then arrives (Chat 1, Nov 25: a hook sat below the Board's early return, and React stopped the whole page). The way a writer gets there: a Board just
   // made on /page/new (that surface keeps the Board mounted without a row), deleted for good on another device while she has it open; the pull arrives. ----
   await boot(app);
-  const made = await run(app, "location.hash = '#/page/new?kind=board'; await window.__vi.sleep(2500); [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'New Card').click(); await window.__vi.sleep(3000); const id = location.hash.replace('#/page/', ''); window.__late = window.__vi3.entry(id); return { id, born: !!window.__late };");
+  // SUCCESSOR (VISUAL-B, Dec 26; Fable, Dec 25, 9:44 pm: a Board opens with one blank Card standing on it, so there is no door to press; her first letter is the way in), verbatim:
+  //> const made = await run(app, "location.hash = '#/page/new?kind=board'; await window.__vi.sleep(2500); [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'New Card').click(); await window.__vi.sleep(3000); const id = location.hash.replace('#/page/', ''); window.__late = window.__vi3.entry(id); return { id, born: !!window.__late };");
+  await run(app, "location.hash = '#/page/new?kind=board'; await window.__vi.sleep(2500); return 1;");
+  await app.typeKeys('K'); await new Promise((r) => setTimeout(r, 900));   // a letter opens the blank Card that stands there, and the Board is born
+  const made = await run(app, "document.querySelector('.board-popup-done')?.click(); await window.__vi.sleep(3000); const id = location.hash.replace('#/page/', ''); window.__late = window.__vi3.entry(id); return { id, born: !!window.__late };");
   const onScreen = () => run(app, "return { app: document.getElementById('root').childElementCount, board: !!document.querySelector('.board-canvas') };");
   const later = (n) => `new Date(Date.parse(window.__late.updatedAt) + ${n}000).toISOString()`;
+  // SUCCESSOR (VISUAL-B, Dec 26; NOMAD, L123: deleted for good elsewhere now takes her Home, born this visit or not; sent to the Trash elsewhere still leaves the Board mounted without its row, which is what L1 and L2 read), verbatim:
+  //> await run(app, `window.wrizoApplyRemoteBoard({ ...window.__late, text: '', boxes: [], deletedAt: ${later(1)}, purgedAt: ${later(1)}, updatedAt: ${later(1)} }); await window.__vi.sleep(1800);`);
+  // SUCCESSOR (VISUAL-B, Dec 26, second: trashed elsewhere the Board stays drawn, so the entry only goes away when it is deleted for good, which now takes her Home), verbatim:
+  //> await run(app, `window.wrizoApplyRemoteBoard({ ...window.__late, text: '', boxes: [], deletedAt: ${later(1)}, updatedAt: ${later(1)} }); await window.__vi.sleep(1800);`);
   await run(app, `window.wrizoApplyRemoteBoard({ ...window.__late, text: '', boxes: [], deletedAt: ${later(1)}, purgedAt: ${later(1)}, updatedAt: ${later(1)} }); await window.__vi.sleep(1800);`);
   const away = await onScreen();
-  ok('L1: a Board deleted for good elsewhere while it is on screen draws nothing, and the app stays up', made.born && away.app > 0 && !away.board, { made, away });
+  // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
+  //> ok('L1: a Board deleted for good elsewhere while it is on screen draws nothing, and the app stays up', made.born && away.app > 0 && !away.board, { made, away });
+  //> ok('L1 [successor]: a Board sent to the Trash elsewhere while it is on screen draws nothing, and the app stays up', made.born && away.app > 0 && !away.board, { made, away });
+  const home = await run(app, 'return location.hash;');
+  ok('L1 [successor]: a Board deleted for good elsewhere while it is on screen takes her Home, and the app stays up', made.born && away.app > 0 && !away.board && home === '#/', { made, away, home });
   await run(app, `window.wrizoApplyRemoteBoard({ ...window.__late, updatedAt: ${later(2)} }); await window.__vi.sleep(1800);`);
+  // SUCCESSOR (VISUAL-B, Dec 26): she is Home when it arrives again, so she opens it, verbatim:
+  //> const entryBack = await onScreen();
+  //> ok('L2: when the entry arrives after that paint, the Board draws', entryBack.app > 0 && entryBack.board, entryBack);
+  await run(app, "location.hash = '#/page/" + made.id + "'; await window.__vi.sleep(2000); return 1;");
   const entryBack = await onScreen();
-  ok('L2: when the entry arrives after that paint, the Board draws', entryBack.app > 0 && entryBack.board, entryBack);
+  ok('L2 [successor]: when the entry arrives again and she opens it, the Board draws', entryBack.app > 0 && entryBack.board, entryBack);
 
   // ---- the Board, three themes ----
   for (const theme of ['machina', 'plateau', 'flux']) {
