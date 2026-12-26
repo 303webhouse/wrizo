@@ -45,7 +45,7 @@ await withHarness(async (app) => {
   /** A fresh paper Page, with a boat drawn `dy` below her last words. */
   const open = async (id, text = WORDS, dy = 50) => {
     await ev("location.hash = '#/'; null"); await sleep(500);
-    await ev(`(() => { const W = window, p = W.wrizoCreateProject('Salt Road ' + ${J(id)}); W.wrizoPatchProject(p.id, { docSettings: { menuType: 'paper' } });
+    await ev(`(() => { const W = window, p = W.wrizoCreateProject('Salt Road ' + ${J(id)}); W.wrizoPatchProject(p.id, { docSettings: { menuType: 'paper', middleTab: 'figures' } });
       W.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(text)}, projectId: p.id, origin: 'project', source: 'page', orderIndex: 0, createdAt: '2026-04-01T00:00:00.000Z' }); localStorage.setItem('wrizo-mode-page-' + ${J(id)}, 'drafting'); W.wrizoFlushNow(); return null; })()`);
     await ev(`location.hash = '#/page/${id}'; null`);
     await until(`!!document.querySelector('${ED} .wz-row') && !document.querySelector('.wz-splash')`, 'the page', 60000);
