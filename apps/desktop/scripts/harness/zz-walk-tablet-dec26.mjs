@@ -253,9 +253,9 @@ await step('T3 a look, and an account', async () => {
   log('   the form: ' + (await form()));
   log('   buttons of the form: ' + (await ev(`[...document.querySelectorAll('.wz-popout button, .wz-popout a, .wz-popout label')].map((e) => e.innerText.trim()).filter(Boolean).join(' | ')`)));
   const put = async (sel, value) => { if (!(await ev(`!!document.querySelector(${JSON.stringify(sel)})`))) return false; await press({ sel }, 400); await type(value); return true; };
-  await put('.wz-popout input[name=name]', 'Nell'); await kb(true); await shot('account-keys');
-  await put('.wz-popout input[name=email]', WHO.email); await put('.wz-popout input[name=password]', WHO.password);
-  await put('.wz-popout input[name=code], .wz-popout input[name=invite], .wz-popout input[name=inviteCode]', invite);
+  await put('.wz-popout input[placeholder="what should we call you?"]', 'Nell'); await kb(true); await shot('account-keys');
+  await put('.wz-popout input[name=email]', WHO.email); await put('.wz-popout input[name=new-password]', WHO.password);
+  await put('.wz-popout input[placeholder="invite code"]', invite);
   await kb(false);
   if (await ev(`!!document.querySelector('.wz-popout input[type=checkbox]')`)) await press({ sel: '.wz-popout input[type=checkbox]' }, 500);
   await see('account-filled');
