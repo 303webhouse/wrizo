@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { askMarks } from '../store/markEvents';
 import { termFromSelection } from '../store/bookIndex';
-import { Icon } from '../reorg/IndexWindow';
+import { Icon } from '../reorg/indexIcons';
 import { useOpenContextMenu } from '../store/contextMenu';
 
 const H = 36, GAP = 8;

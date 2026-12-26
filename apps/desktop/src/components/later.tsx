@@ -3,15 +3,14 @@
 // press a moment later opens at once and a writer whose connection drops still has every room; (3) a press on a part that is not here yet waits quietly, and if it cannot come there is one plain line and the
 // press can be made again, never a white screen; (4) a release that has moved on serves no old part: she is told the app was updated (the stale notice, which keeps her words). The Page she writes on never waits.
 
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { buildIsStale, getClientBuild } from '../store/clientBuild';
 import { markStaleClient } from '../store/staleClient';
 import { flushAll } from '../store/flushRegistry';
 import { flushForReload } from '../store/persistence';
-
-/** Every part that waits, with its place in the line: the most used is fetched first. */
-const waiting: { rank: number; come: () => Promise<void> }[] = [];
+import { missed, waiting } from '../store/laterCode';
 
 /** The server's own front page, and the entry file it names now. null: it could not be read. */
 async function served(): Promise<string | null> {
@@ -21,15 +20,19 @@ async function served(): Promise<string | null> {
   } catch { return null; }
 }
 
-/** A component in its own file, fetched when first asked for (or ahead of time, by comeByThemselves, lowest rank first). */
-export function later<P extends object>(rank: number, load: () => Promise<ComponentType<P>>): ComponentType<P> {
+// a part that could not come: is it that the release has moved on?
+missed.tell = async () => { if (buildIsStale(getClientBuild(), await served())) markStaleClient(); };
+
+/** A component in its own file, fetched when first asked for (or ahead of time, by comeByThemselves, lowest rank first). `shut`: the part is a window over her page, so where it could not come the plain line stands
+ *  over the page too, and is put away as the window would be. */
+export function later<P extends object>(rank: number, load: () => Promise<ComponentType<P>>, shut?: (props: P) => void): ComponentType<P> {
   let held: ComponentType<P> | null = null;
   let coming: Promise<void> | null = null;
   const come = (): Promise<void> => {
     if (held) return Promise.resolve();
     coming ??= load().then((part) => { held = part; }, async (e: unknown) => {
       coming = null;
-      if (buildIsStale(getClientBuild(), await served())) markStaleClient();
+      await missed.tell();
       throw e;
     });
     return coming;
@@ -55,7 +58,9 @@ export function later<P extends object>(rank: number, load: () => Promise<Compon
       return () => { live = false; };
     }, [tries]);
     if (held) { const Part = held; return <Part {...props} />; }
-    return missing ? <Missing again={() => setTries((n) => n + 1)} /> : null;
+    if (!missing) return null;
+    const again = () => setTries((n) => n + 1);
+    return shut ? <MissingOver again={again} shut={() => shut(props)} /> : <Missing again={again} />;
   };
 }
 
@@ -67,6 +72,19 @@ function Missing({ again }: { again: () => void }) {
       <button type="button" className="wz-btn wz-primary" data-later-again="" onClick={again}>{t('laterAgain')}</button>
     </div>
   );
+}
+
+function MissingOver({ again, shut }: { again: () => void; shut: () => void }) {
+  const away = useRef(shut);
+  away.current = shut;
+  useEffect(() => {
+    const was = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.querySelector<HTMLElement>('[data-later-again]')?.focus();
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); away.current(); };
+    window.addEventListener('keydown', key, true);
+    return () => { window.removeEventListener('keydown', key, true); if (was?.isConnected) was.focus({ preventScroll: true }); };
+  }, []);
+  return createPortal(<div className="wz-later-over" data-later-over="" onPointerDown={(e) => { if (e.target === e.currentTarget) shut(); }}><Missing again={again} /></div>, document.body);
 }
 
 let asked = false;

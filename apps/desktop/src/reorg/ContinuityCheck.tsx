@@ -20,22 +20,21 @@ import { editorPlainText } from '../store/lineRows';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { liveBoxes } from '../store/boxTombstones';
 import { markSubscribe } from '../store/markState';
-import { useNoAi } from '../store/noAi';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { getTutorDisclosureSeen } from '../store/tutorDisclosure';
 import { wordCount } from '../store/wordCount';
-import { ccNow, setCc, useCc, useCcOpen, type Asked } from './continuityState';
+import { ccNow, setCc, useCc, type Asked } from './continuityState';
 import { lightGreen, unlightGreen } from './greenLight';
 import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
 import { useProjectName } from './ReorgRail';
 import { openScriptPlace } from './search/openScript';
 import { startBoardTrip } from './split/fullTrip';
+import { Pairs } from './SaidDoors';
 import { SaidTile } from './SaidTile';
-import { docIdOf, saidKept, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
+import { saidKept, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
 import { carrySaid } from './whereSaidState';
-import { openFootAgain } from './backMenu/FeedbackHome';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 const AFTER_MS = 2000;
@@ -55,7 +54,6 @@ function readNow(entryId: string, untitled: string): Read | null {
 }
 
 const Arrow = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M13.5 8h-10M7 4.5L3.5 8 7 11.5" /></svg>);
-const Pairs = () => (<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 5h7v14H4zM13 5h7v14h-7z" /><path d="M6 9.5h3M6 13h3M15 9.5h3M15 13h3" /></svg>);
 const PageMark = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M4 2h5l3 3v9H4z" /><path d="M9 2v3h3" /></svg>);
 const CardMark = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M2 3.5h12v9H2zM4.5 6.5h7M4.5 9.5h4.5" /></svg>);
 
@@ -69,26 +67,7 @@ function toFoot(el: HTMLDivElement | null): void {
   el.style.setProperty('--cc-room', room);   // before she presses, what is sent, to whom and what is kept stand in this room together (62-where-said.css)
 }
 
-/** The door in Feedback, above Where Did I Say That?: drawn only where there is a road and AI is on. */
-export function ContinuityDoor({ entryId }: { entryId: string }) {
-  const { t } = useDeskLexicon();
-  const noAi = useNoAi();
-  if (noAi || !continuityRoad()) return null;
-  return (
-    <button type="button" className="wz-said-door" data-cc-door="" onMouseDown={holdFocus} onClick={() => { const e = getJournalEntry(entryId); if (e) { openFootAgain('checks'); setCc({ open: true, docId: docIdOf(e), why: null, keptOpen: false }); } }}>
-      <Pairs /><span>{t('ccName')}</span><span className="wz-said-chev" aria-hidden="true">›</span>
-    </button>
-  );
-}
-
-/** Feedback's own body, or the check in its place (it alone watches for the check opening). */
-export function CcSwitch({ entryId, on, children }: { entryId: string; on: boolean; children: ReactNode }) {
-  const open = useCcOpen();
-  const noAi = useNoAi();
-  return <>{on && open && !noAi && continuityRoad() ? <CheckView entryId={entryId} /> : children}</>;
-}
-
-function CheckView({ entryId }: { entryId: string }) {
+export function CheckView({ entryId }: { entryId: string }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const projectName = useProjectName();

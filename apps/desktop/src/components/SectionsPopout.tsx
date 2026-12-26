@@ -17,7 +17,6 @@ import { RowMenu } from '../reorg/panels/RowMenu';
 import { openExportWindow } from '../reorg/exportDoor';
 import { holdsSheets } from '../store/inkSheet';
 import { AddToSheet } from './AddToSheet';
-import { HelpMeChoose } from './HelpMeChoose';
 import type { HelpLanding } from '../decks/helpMeChoose';
 import { routeForEntry } from '../store/routeForEntry';
 import { firstLine } from '../store/entryText';
@@ -37,6 +36,7 @@ import { kindled } from '../store/guided';
 import type { JournalEntry } from '../types';
 
 // the presets' window comes when she asks for it (./later.tsx)
+const HelpMeChoose = later(12, () => import('./HelpMeChoose').then((m) => m.HelpMeChoose), (p) => p.onClose());
 const BoardPresets = later(2, () => import('./BoardPresets').then((m) => m.BoardPresets));
 
 // the Pages pop-out (and, in boards mode, the Boards tab): it never deletes (X moves to the Journal) and never writes an order except a deliberate reorder; the old list's hooks are kept; rows use no native drag [SectionsPopout §1]

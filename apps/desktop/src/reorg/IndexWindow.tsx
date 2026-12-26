@@ -8,25 +8,11 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, subscribe } from '../store/persistence';
 import { tabRound, useHeldFocus } from './exportShell';
 import { addFromCards, addWord, changeIndex, entryMentions, indexCards, indexDocOf, indexedSections, indexOf, indexView, pagesOfMentions, saveIndex, type IndexRow } from './indexActs';
-import { countWith } from '../store/prosePdf';
-import { tinosPdfFonts } from '../store/prosePdfFonts';
+import { Icon, type ICONS } from './indexIcons';
+import { useCountFace } from './countFace';
 
 type Act = 'rename' | 'join' | 'under' | 'see';
 
-const ICONS: Record<string, string> = {
-  add: 'M12 5v14M5 12h14',
-  card: 'M4 6h16v12H4zM8 10h8M8 14h5',
-  rename: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
-  join: 'M6 4v5c0 3 6 3 6 7v4M18 4v5c0 3-6 3-6 7',
-  under: 'M5 4v9h11M13 9l4 4-4 4',
-  see: 'M4 12h15M14 7l5 5-5 5',
-  out: 'M6 6l12 12M18 6L6 18',
-  go: 'M9 6l6 6-6 6',
-  back: 'M15 6l-6 6 6 6',
-  book: 'M6 4h11a1 1 0 011 1v15H7a2 2 0 01-2-2V5a1 1 0 011-1zM8 8h7M8 11h7',
-  done: 'M5 12l5 5 9-11',
-};
-export const Icon = ({ of }: { of: keyof typeof ICONS }) => <svg className="wz-index-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[of]} /></svg>;
 const Btn = ({ of, word, onClick, ...rest }: { of: keyof typeof ICONS; word: string; onClick: () => void } & Record<string, unknown>) => (
   <button type="button" className="wz-index-btn" onClick={onClick} {...rest}><Icon of={of} /><span>{word}</span></button>
 );
@@ -171,13 +157,6 @@ export function IndexWindow({ entryId, adding: startAdding = false, onClose }: {
         </footer>
       </div>
     </div>, document.body);
-}
-
-/** The pages her Index shows in the app are counted in the PDF's own face, Times' widths (store/prosePdf.ts markPages), read once. True once they are in, so the pages are worked out again. */
-export function useCountFace(): boolean {
-  const [ready, setReady] = useState(false);
-  useEffect(() => { let on = true; void tinosPdfFonts().then((f) => { countWith(f); if (on) setReady(true); }, () => undefined); return () => { on = false; }; }, []);
-  return ready;
 }
 
 /** One entry: each mention with its page, its Section and its line. A press goes there; a mention she drops stays dropped, with Undo. */

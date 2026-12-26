@@ -1,5 +1,5 @@
 // THE ONE WINDOW BEHIND EVERY + NEW (PRESETS-B; the menu review, piece F, "3 New"; Nick's yes, Dec 25, 12:41 am). Eight tiles: a press makes the thing at once; its small ▾ opens its presets (a Board's
-// its kinds); Every Preset searches them all; My Presets stands once she has one; Not Sure? is the Guide's three questions. Rule 5: New makes a thing. Mounted once, beside the routes (App.tsx).
+// its kinds); Every Preset searches them all; My Presets stands once she has one; Not Sure? is the Guide's three questions. Rule 5: New makes a thing. Mounted once, beside the routes (NewWindowHost.tsx).
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -21,12 +21,11 @@ import { useProjects } from '../panels/onePages';
 import { openInText } from '../pageStage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { getJournalEntry } from '../../store/persistence';
-import { closeNew, useNewAsk, type NewAsk } from './newAsk';
+import { closeNew, type NewAsk } from './newAsk';
 import { backTo, makeBlank, makeBoard, makePreset, makeScript, makeTyped, pageInAddress, placeNow, startPick, where, type Making } from './make';
 import { plansOn } from '../../store/plansGate';
 import { useTheme } from '../../store/theme';
 import { noteDoor } from '../../store/alphaRecord';
-import '../../styles/69-new-window.css';
 
 type Tile = 'blank' | 'story' | 'script' | 'poem' | 'paper' | 'work' | 'board' | 'unsure';
 const TILES: readonly { id: Tile; word: DeskTermId; line: DeskTermId; art: string; more?: true }[] = [
@@ -66,7 +65,7 @@ function fitList(el: HTMLUListElement | null): void {
   if (r.height > (up ? over : under)) el.style.maxHeight = `${Math.floor(up ? over : under)}px`;
 }
 
-function Window({ ask }: { ask: NewAsk }) {
+export function NewWindow({ ask }: { ask: NewAsk }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const root = useRef<HTMLDivElement>(null);
@@ -249,9 +248,4 @@ function Window({ ask }: { ask: NewAsk }) {
     </div>,
     document.body,
   );
-}
-
-export function NewWindowHost() {
-  const ask = useNewAsk();
-  return !ask ? null : ask.board ? <ask.board.View board={ask.board} /> : <Window ask={ask} />;
 }

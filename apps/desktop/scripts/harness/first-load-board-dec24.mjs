@@ -19,7 +19,9 @@ const q = (s) => JSON.stringify(s);
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 700)}`}`); };
 /** the most the first file may be, squeezed */
-const MOST = 1000 * 1024;
+// PARKED, NOT DELETED (Fable, Dec 26: L124 stood at 1009; the windows that only a press opens and the Word and PDF writers left it, late-parts-dec26.mjs, and the number came down to hold the ground). As it stood, verbatim:
+//> const MOST = 1000 * 1024;
+const MOST = 950 * 1024;
 const WORDS = 'The morning light came in low across the table.';
 
 try {

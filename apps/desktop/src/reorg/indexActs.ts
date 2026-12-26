@@ -6,7 +6,7 @@ import { kindsOn } from '../store/cardKinds';
 import { nameKey, namedCards } from '../store/cardNames';
 import { liveBoxes } from '../store/boxTombstones';
 import { generateId, getJournalEntries, getJournalEntry, getProject, isAutoSet, saveProject } from '../store/persistence';
-import { markPages } from '../store/prosePdf';
+import type { markPages } from '../store/prosePdf';
 import { worldBoardsOf } from '../store/worldRoomStore';
 import { deskTerm } from '../store/deskLexicon';
 import { wordCount } from '../store/wordCount';
@@ -111,7 +111,11 @@ export function changeIndex(docId: string, change: (i: BookIndex, at: string) =>
   if (next !== was) saveIndex(docId, next);   // a press that changed nothing writes nothing
 }
 
-/** The page each mention lands on, from the breaks the PDF is laid with (the same Page Setup, the same notes and figures). Undefined where a mention does not print. */
+// the PDF's own layout counts the pages: it comes in its own file (reorg/writers.ts), and until it is here no mention has a page (reorg/fileWriters.ts sets it; reorg/countFace.ts has what is on screen worked out again)
+let pageCounter: typeof markPages | null = null;
+export const countPagesWith = (count: typeof markPages): void => { pageCounter = count; };
+
+/** The page each mention lands on, from the breaks the PDF is laid with (the same Page Setup, the same notes and figures). Undefined where a mention does not print, or before the counter is here. */
 const MARK = 0xf0000;
 // her picks for the whole file (the Export window, reorg/docFormat.ts), from the Sections going out onto a fresh reading of them
 const PICKS = ['face', 'size', 'page', 'justify', 'firstLine', 'nameAt', 'ownPage', 'bare', 'picked', 'dress'] as const;
@@ -122,12 +126,14 @@ function asPicked(fresh: PubViewPart, out: PubViewPart | undefined): PubViewPart
   return part as unknown as PubViewPart;
 }
 export function pagesOfMentions(entryId: string, mentions: readonly Mention[], ids: readonly string[] | null = null, plan: PubPlan | null = null, as?: readonly PubViewPart[]): (number | undefined)[] {
+  const count = pageCounter;
+  if (!count) return mentions.map(() => undefined);
   const by = new Map<string, { at: number; n: number }[]>();
   mentions.forEach((m, n) => { const list = by.get(m.section) ?? []; list.push({ at: m.start, n }); by.set(m.section, list); });
   const doc = readPublication(entryId, undefined, (id, text) => [...(by.get(id) ?? [])].sort((a, b) => b.at - a.at || b.n - a.n)
     .reduce((s, m) => s.slice(0, m.at) + String.fromCodePoint(MARK + m.n) + s.slice(m.at), text));
   if (!doc) return mentions.map(() => undefined);
-  const pages = markPages(doc.title, as ? doc.parts.map((p) => asPicked(p, as.find((q) => q.id === p.id))) : doc.parts, ids, plan);
+  const pages = count(doc.title, as ? doc.parts.map((p) => asPicked(p, as.find((q) => q.id === p.id))) : doc.parts, ids, plan);
   return mentions.map((_m, n) => pages.get(n));
 }
 
