@@ -75,7 +75,7 @@ import { lineNumbersOn } from '../reorg/pageSetupScope';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
-import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
+import { markerAt, markersIn, readNotes, splitAboveNotes } from '../reorg/footnotes';
 import { noteBase, numberNotes, type NoteBase } from '../store/noteMarks';
 import { setCiteInsert } from '../store/citeInsert';
 import { CiteBox } from '../components/CiteBox';
@@ -365,7 +365,7 @@ function PageEditorView({ id }: { id: string }) {
     const el = editorRef.current;
     if (!el || !el.isConnected) return;
     el.focus({ preventScroll: true });
-    setCaretOffset(el, inkCaretRef.current ?? editorPlainText(el).length, { preventScroll: true });
+    setCaretOffset(el, inkCaretRef.current ?? splitAboveNotes(editorPlainText(el)).words.length, { preventScroll: true });
   };
   useStrayLetters(() => { if (instrument === 'text' && !publishing) penDownToPage(); });
   // the same way back for whoever covered the page and has left (the Guide walk): asked for by an event, nothing on the typing path

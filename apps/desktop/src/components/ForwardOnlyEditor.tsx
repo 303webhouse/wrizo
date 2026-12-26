@@ -940,9 +940,10 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       const el = hostRef.current;
       if (el) {
         if (marksId) { markLoad(marksId, initialText); setRowPaint(el, (start, len) => markPieces(marksId, start, len)); }
-        mountRows(el, initialText, initialText.length);
-        if (initialText.endsWith('\n')) placeCaret(el, initialText.length);
-        else { setPlainOffset(el, initialText.length, { preventScroll: true }); openCaret(el); }   // the page opens on a whole line: the browser's own caret scroll cut the first line of a page that only just overflows (store/caretInView.ts)
+        const parts = splitAboveNotes(initialText), here = parts.tail ? parts.words.length : initialText.length;   // she opens at the end of her words, above her note texts, never inside the last one
+        mountRows(el, initialText, here);
+        if (initialText.slice(0, here).endsWith('\n')) placeCaret(el, here);
+        else { setPlainOffset(el, here, { preventScroll: true }); openCaret(el); }   // the page opens on a whole line: the browser's own caret scroll cut the first line of a page that only just overflows (store/caretInView.ts)
       }
     }
     emit();

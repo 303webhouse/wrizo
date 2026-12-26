@@ -8,6 +8,8 @@
 //   U6  Draft: her own lines pasted into a note's line land above the notes
 //   U7  Free Write: what she writes at the tip, and her Enter, stand above the notes
 //   U8  Free Write: Backspace strikes her last letter, not the note's
+//   U9  Draft: a Page with notes opens at the end of her words, not inside the last note
+//   U10 Draft: and a letter typed with the keyboard on nothing goes there too
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
@@ -16,7 +18,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) }); };
-const EXPECTED = 8;
+const EXPECTED = 10;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = (app, code) => { return app.evalJs(code); };   // braced: the seam guard (item141) reads a helper from its own braces
 const NOTE = '[^1]: the note words';
@@ -55,6 +57,7 @@ await withHarness(async (app) => {
   const type = async (s) => { await app.typeKeys(s); await sleep(200); };
   const clip = (k, code, vk, cmd) => app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers: 2, commands: [cmd] })
     .then(() => app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk, modifiers: 2 }));
+  const asOpened = () => js(app, "(() => { const el = document.querySelector('.forward-only-editor'); el.focus({ preventScroll: true }); return true; })()");
 
   let id = await open(PAGE, 'drafting');
   await onRow('the note words');
@@ -94,6 +97,18 @@ await withHarness(async (app) => {
   await clip('v', 'KeyV', 86, 'paste'); await sleep(400);
   got = await stored(id);
   ok('U6: Draft: her own lines pasted into a note’s line land above the notes', !!got && got.endsWith(`\n\n${NOTE}`) && got.split('One line.').length === 3, { got, ...(await seen()) });
+
+  id = await open(PAGE, 'drafting');
+  await asOpened(); await sleep(200);
+  await type(' And on.');
+  got = await stored(id);
+  ok('U9: Draft: a Page with notes opens at the end of her words, not inside the last note', got === `Tide goes out.[^1] And on.\n\n${NOTE}`, { got, ...(await seen()) });
+
+  id = await open(PAGE, 'drafting');
+  await js(app, "document.activeElement && document.activeElement.blur(); getSelection().removeAllRanges(); null"); await sleep(300);
+  await type('X');
+  got = await stored(id);
+  ok('U10: Draft: and a letter typed with the keyboard on nothing goes there too', got === `Tide goes out.[^1]X\n\n${NOTE}`, { got, ...(await seen()) });
 
   id = await open(PAGE, 'journal');
   await js(app, "(() => { const el = document.querySelector('.forward-only-editor'); el.focus(); const s = getSelection(); s.selectAllChildren(el); s.collapseToEnd(); return true; })()"); await sleep(200);
