@@ -102,12 +102,12 @@ export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f:
   const gap = (f.tight ?? f.paper) ? 0 : PARA_GAP_PT * PT_PX;   // the file's room between paragraphs (a paper guide has none)
   if (f.picture) return [{ h: f.picture, n: 1, starts: [0], base: 0, hang: 0, ...(f.lead ? { lead: f.lead } : {}), ...(f.flowGap ? { before: gap } : {}) }];
   // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
-  // (a figure is one line, as tall as the file sets it: nothing of it hangs; a paragraph's gap stands above it, as after any paragraph, and none under it: store/pageFigures.ts)
+  // (a figure is one line, as tall as the file sets it: nothing of it hangs; a paragraph's gap stands above it and under it, as the files set it: store/pageFigures.ts)
   const fig = withFigures(withNotes(laid, notes), figs, f.H);
   const out = paragraphUnits(fig.laid.lines, fig.laid.units, gap, f.paper).map((u): LineUnit => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing), ...(f.keep ? { keep: true } : {}) }));
   if (fig.own.size) for (let i = 0; i < out.length; i += 1) {
     if (fig.own.has(out[i]!.base)) out[i] = { ...out[i]!, hang: 0, ...(i ? { before: gap } : {}) };
-    else if (i && fig.own.has(out[i - 1]!.base)) out[i] = { ...out[i]!, before: 0 };
+    else if (i && fig.own.has(out[i - 1]!.base)) out[i] = { ...out[i]!, before: gap };   // (and the room a paragraph leaves under it, as both files have it)
   }
   if (!out.length && f.named) return [{ h: 0, n: 1, starts: [0], base: 0, hang: 0, lead: f.lead }];
   if (out.length && (f.lead || f.flowGap)) out[0] = { ...out[0]!, lead: f.lead, ...(f.flowGap ? { before: gap } : {}) };
