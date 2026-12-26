@@ -75,6 +75,7 @@ await withHarness(async (app) => {
   await drag([[Math.round(three.left + 40), low], [Math.round(three.left + 90), low + 40], [Math.round(three.left + 140), low], [Math.round(three.left + 190), low + 40]]);
   await menuAt(app, 'left', 'text'); await sleep(600);
   const base = await state();
+  const baseShown = await ev("[...document.querySelectorAll('.forward-only-editor .wz-row')].map((r) => r.textContent).join('|')");
   if (base.tops.length !== 3) throw new Error(`three strokes wanted, ${base.tops.length} saved`);
 
   await caretAt('Maren', false); await sleep(200);
@@ -112,10 +113,12 @@ await withHarness(async (app) => {
   for (let i = 0; i < 90; i += 1) await app.key('Backspace');
   const s4 = await state();
   ok('MF6: words taken out above: still on their words', s4.rows.two < s3.rows.two - 10 && near(off(s4), off(base)), { was: off(base), now: off(s4), moved: s4.rows.two - s3.rows.two });
-  let s5 = s4;
-  for (let i = 0; i < 20 && s5.text !== base.text; i += 1) { await app.keyCombo('z'); s5 = await state(400); }
-  s5 = await state();
-  ok('MF7: Ctrl + Z back to where she began: every stroke exactly where it was', s5.text === base.text && s5.points === base.points, { text: s5.text.slice(0, 200), was: off(base), now: off(s5) });
+  // (her Undo goes back a word at a time: the words on the screen say when she is home, the saved ones being written only after a pause)
+  const shownNow = () => ev("[...document.querySelectorAll('.forward-only-editor .wz-row')].map((r) => r.textContent).join('|')");
+  let presses = 0;
+  for (; presses < 120 && (await shownNow()) !== baseShown; presses += 1) { await app.keyCombo('z'); await sleep(120); }
+  const s5 = await state();
+  ok('MF7: Ctrl + Z back to where she began: every stroke exactly where it was', s5.text === base.text && s5.points === base.points, { presses, text: s5.text.slice(0, 200), was: off(base), now: off(s5) });
 
   await ev(`(() => { const ed = document.querySelector('.forward-only-editor'), rows = [...ed.querySelectorAll('.wz-row')], a = rows.find((x) => x.textContent.startsWith('Maren')), b = rows.find((x) => x.textContent.startsWith('The harbour')); ed.focus(); const g = document.createRange(); g.setStart(a, 0); g.setEnd(b, 0); const s = getSelection(); s.removeAllRanges(); s.addRange(g); return true; })()`);
   await app.key('Delete');

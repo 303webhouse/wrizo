@@ -1,5 +1,5 @@
 // HER MARKS GO WITH HER WORDS (Fable's yes, Dec 26, 1:10). A mark that touches words belongs to those words and moves with the paragraph it lies on; one that touches none stays where she drew it.
-// Up and down only, by whole lines, never in size; a mark over two paragraphs goes with the upper one. Where her words stand is noted before they change (holdMarks) and settled after (followMarks).
+// Up and down only, as far as that line went (whole lines), never in size; a mark over two paragraphs goes with the upper one. Where her words stand is noted before they change (holdMarks) and settled after (followMarks).
 // Nothing new is saved: her strokes are moved. What a mark belongs to is worked out from what lies under it, and remembered only while the app is open:
 //   - one with no words under it when first seen is a drawing, and stays one (so words that run into it can't carry it off, and Undo puts everything back exactly);
 //   - one whose own words she takes out stays where it is, until those words are under it again (her Ctrl + Z).
@@ -105,8 +105,7 @@ export function followMarks(editor: HTMLElement, was: Holding, after: string): S
   const sheet = editor.closest<HTMLElement>('.wz-ink-sheet'), rows = editor.getElementsByClassName('wz-row') as HTMLCollectionOf<HTMLElement>;
   if (!was.marks.length || !sheet || before === after) return null;
   const frame = sheet.getBoundingClientRect(), W = frame.width;
-  const tall = (parseFloat(getComputedStyle(editor).lineHeight) || 0) * (editor.offsetWidth ? editor.getBoundingClientRect().width / editor.offsetWidth : 1) / (W || 1);
-  if (!W || tall <= 0) return null;
+  if (!W) return null;
   // where her words changed: what stands before it is where it was, what stands after it moved by the difference
   const most = Math.min(before.length, after.length);
   let p = 0;
@@ -124,8 +123,8 @@ export function followMarks(editor: HTMLElement, was: Holding, after: string): S
     else if (at > p || (at >= p && oldEnd >= at + h.len)) { h.of.forEach((k) => lost.set(was.strokes[k]!, before.slice(h.at, h.at + h.len))); continue; }   // her words under it were taken out
     const row = rows[lineOfOffset(after, at)];
     if (!row) continue;
-    const dy = Math.round(((row.getBoundingClientRect().top - frame.top) / W - h.top) / tall) * tall;
-    if (!dy) continue;
+    const dy = (row.getBoundingClientRect().top - frame.top) / W - h.top;   // as far as the line itself went, exactly: down and up again is where it began
+    if (Math.abs(dy) * W < 0.5) continue;
     next = translateGroup(next, h.of, 0, dy);
     went.set(h.of, dy);
   }
