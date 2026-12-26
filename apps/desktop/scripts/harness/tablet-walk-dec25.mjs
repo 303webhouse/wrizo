@@ -1,11 +1,13 @@
 // THE TABLET WALK (MOBILE-B; Fable, Dec 25, 6:12 pm): what the walk mends. W1-W3: a line that Find or Do and Search show is her words as the Page shows them, a bold word
 // without its asterisks (the walk made a word bold with a finger, looked for it, and read "did not **lift** till").
+// W4-W5: with Ink open a finger draws on the blank paper below her words, as it does over them. W6-W7: a Board open while the tablet is turned upright keeps its height, and
+// turned back it is its own size again and its Card still moves under a finger.
 // Run (from apps/desktop, after build:web): node scripts/harness/tablet-walk-dec25.mjs (a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const EXPECTED = 3;
+const EXPECTED = 7;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 500)}`}`); };
 
@@ -31,7 +33,7 @@ try {
     await sleep(1200);
 
     const typeIn = async (sel, word) => { await ev(`(() => { const i = document.querySelector('${sel}'); if (i) { i.focus(); i.select(); } return !!i; })()`); await app.cdp('Input.insertText', { text: word }); await sleep(700); };
-    const lines = (sel) => ev(`[...document.querySelectorAll('${sel}')].map((r) => ({ t: r.textContent.replace(/\\s+/g, ' ').trim(), m: r.querySelector('mark')?.textContent ?? null }))`);
+    const lines = (sel) => ev(`[...document.querySelectorAll('${sel}')].map((r) => ({ t: r.textContent.replace(/\\s+/g, ' ').trim(), m: r.querySelector('mark, b')?.textContent ?? null }))`);
     const asShown = (r, words) => r.t.includes(words) && !r.t.includes('*');
 
     await key('k', 'KeyK', 75, CTRL);
@@ -50,6 +52,49 @@ try {
     await typeIn('[data-search-menu] [data-search-q]', 'lift');
     const hits = await lines('[data-search-hit]');
     ok('W3 the Search menu shows the line so too', hits.length > 0 && asShown(hits[0], 'did not lift till') && hits[0].m === 'lift', hits);
+
+    // ---- with fingers, on a tablet on its side ----
+    await ev("document.querySelector('[data-search-back]')?.click(); true");
+    await app.emulateDpr(1, 1180, 820);
+    await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    const touch = (type, pts) => app.cdp('Input.dispatchTouchEvent', { type, touchPoints: pts });
+    const drag = async (from, to, hold = 80) => {
+      await touch('touchStart', [from]); await sleep(hold);
+      for (let i = 1; i <= 16; i += 1) { await touch('touchMove', [{ x: from.x + (to.x - from.x) * i / 16, y: from.y + (to.y - from.y) * i / 16 }]); await sleep(30); }
+      await sleep(120); await touch('touchEnd', []); await sleep(900);
+    };
+    const painted = () => ev("[...document.querySelectorAll('canvas')].reduce((sum, c) => { if (c.width < 2) return sum; const g = c.getContext('2d'); if (!g) return sum; const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n += 1; return sum + n; }, 0)");
+    await ev("location.hash = '#/page/s1'; null");
+    await soft("!!document.querySelector('.forward-only-editor')", 20000); await sleep(1500);
+    await ev("document.querySelector('.wz-sliver-grip')?.click(); true"); await sleep(700);
+    await ev("[...document.querySelectorAll('.wz-pgedge--left .wz-drawer-tab')].find((b) => /ink/i.test(b.id + ' ' + b.textContent))?.click(); true");
+    await soft("!!document.querySelector('.wz-ink-sheet canvas')", 6000); await sleep(1500);
+    const at = await ev(`(() => { const s = document.querySelector('.wz-ink-sheet'), e = document.querySelector('.forward-only-editor'); if (!s || !e) return null; const a = s.getBoundingClientRect(), b = e.getBoundingClientRect(); return { l: a.left, r: a.right, t: a.top, b: Math.min(a.bottom, innerHeight), words: b.bottom }; })()`);
+    const mid = at ? (at.l + at.r) / 2 : 590;
+    const p0 = await painted();
+    await drag({ x: mid - 100, y: at.words + 90 }, { x: mid + 100, y: at.words + 110 });
+    const p1 = await painted();
+    ok('W4 with Ink open a finger draws on the blank paper below her words', !!at && at.words + 140 < at.b && p1 > p0 + 40, { at, painted: [p0, p1] });
+    await drag({ x: mid - 100, y: at.words - 12 }, { x: mid + 100, y: at.words - 4 });
+    const p2 = await painted();
+    ok('W5 and over them, as before', p2 > p1 + 40, { painted: [p1, p2] });
+
+    const board = () => ev("(() => { const c = document.querySelector('.board-canvas'), w = c && c.closest('.board-canvas-wrap'), k = c && c.querySelector('.board-box'); if (!c || !w) return null; const a = c.getBoundingClientRect(), b = w.getBoundingClientRect(), d = k && k.getBoundingClientRect(); return { canvas: Math.round(a.width), wrap: [Math.round(b.width), Math.round(b.height)], card: d ? { x: Math.round(d.left), y: Math.round(d.top), w: Math.round(d.width), h: Math.round(d.height) } : null }; })()");
+    await ev("location.hash = '#/page/bd'; null");
+    await soft("!!document.querySelector('.board-canvas .board-box')", 20000); await sleep(2000);
+    const side = await board();
+    await app.emulateDpr(1, 820, 1180); await sleep(2500);
+    const up = await board();
+    ok('W6 turned upright, the Board keeps its height', !!up && up.wrap[1] >= 400 && up.canvas >= 600, { side, up });
+    await app.emulateDpr(1, 1180, 820); await sleep(2500);
+    const back = await board();
+    let moved = null;
+    if (back?.card) {
+      const from = { x: back.card.x + back.card.w / 2, y: back.card.y + back.card.h / 2 };
+      await drag(from, { x: from.x + 160, y: from.y + 120 }, 800);
+      moved = (await board())?.card;
+    }
+    ok('W7 turned back it is its own size again, and its Card moves under a held finger', !!back?.card && !!side?.card && Math.abs(back.card.w - side.card.w) <= 3 && !!moved && moved.x > back.card.x + 100 && moved.y > back.card.y + 80, { side: side?.card, back: back?.card, moved });
   });
 } catch (e) { console.log('ERROR ' + (e?.stack || e)); fails += 1; }
 console.log(`\nTABLET-WALK-DEC25 VERIFY: ${fails === 0 && count === EXPECTED ? 'PASS' : 'FAIL'} (${count - fails}/${EXPECTED})`);
