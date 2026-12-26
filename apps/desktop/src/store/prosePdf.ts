@@ -308,6 +308,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     if (carry.length) { page().notes = carry.splice(0, Math.max(1, Math.floor((geo.top - geo.pitch - geo.foot - NOTE_RULE) / NOTE_LEAD))); page().runOn = true; }
   };
   let before: Set | null = null;
+  const gaps: Array<{ p: Page; y: number; from: number; to: number }> = [];   // where her breaks as room alone stand
   for (let i = 0; i < sets.length; i += 1) {
     const s = sets[i], at = blocks[i].sec ?? 0, k = pitchOf(blocks[i], how.tall ?? 1), geo = k === 1 ? geos[at] : { ...geos[at], pitch: geos[at].pitch * k };
     if (at !== g) { g = at; if (page().runs.length || page().images || page().held) turn(); else { page().g = g; y = geo.top; } before = null; }
@@ -349,7 +350,9 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       if (k === 0 && s.mark) page().runs.push({ x: s.mark.x, y, text: s.mark.text, fonts: s.mark.fonts ?? [0, 1], ...(body !== 12 ? { size: body } : {}) });
       // a poem's line number, small, in the margin, ending 12 pt short of her words (Courier: 0.6 em a figure)
       if (line.verse) page().runs.push({ x: geo.left - 12 - String(line.verse).length * 5.4, y, text: String(line.verse), fonts: [0, 1], size: 9 });
+      const from = page().runs.length;
       draw(page(), line, x, y);
+      if (blocks[i].scene === 'space') gaps.push({ p: page(), y, from, to: page().runs.length });
       y -= step;
     };
     const t = s.table, face = s.face, sheet = s.sheet;
@@ -416,6 +419,12 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
   while (carry.length) turn();
   footnotes.forEach((_, i) => { if (!placed.has(i + 1)) carry.push(...noteLines(i + 1, geos[g])); });
   while (carry.length) turn();
+  // HER "SPACE" BETWEEN SCENES (Fable, Dec 26): the room alone, but where it falls at the head or the foot of a page its mark is drawn there, or no reader would see it
+  for (let n = gaps.length - 1; n >= 0; n -= 1) {
+    const g_ = gaps[n]!, others = g_.p.runs.filter((_r, k) => k < g_.from || k >= g_.to);
+    const above = others.some((r) => r.y > g_.y + 0.5) || !!g_.p.images?.some((m) => m.y > g_.y), below = others.some((r) => r.y < g_.y - 0.5) || !!g_.p.images?.some((m) => m.y + m.h <= g_.y + 9);
+    if (above && below) g_.p.runs.splice(g_.from, g_.to - g_.from);
+  }
   // the notes, then the head, the foot and the number, on every page, from its own setup; the number counts straight on across Sections
   pages.forEach((p, i) => {
     // (a printed book: page 1 is a right-hand page, so every second one is a left-hand one)

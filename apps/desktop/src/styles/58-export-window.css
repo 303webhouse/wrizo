@@ -100,6 +100,9 @@
 .wz-export-face.wz-export-paper span{ flex:1; text-align:left; }
 .wz-export-papers button{ display:flex; align-items:center; gap:8px; font-family:inherit; letter-spacing:inherit; }
 .wz-page-setup-row > .wz-export-note{ margin:0; }
+/* More (Fable, Dec 26): what most files never need, under one shut line that says what is picked there */
+.wz-export-face.wz-export-more{ align-self:flex-start; min-width:150px; }
+.wz-export-face.wz-export-more em{ flex:1; font-style:normal; text-align:left; opacity:.7; }
 .wz-export .wz-export-size{ width:56px; height:var(--sz-btn-h); box-sizing:border-box; padding:0 4px; text-align:center; background:none; border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:var(--sz-menu-row-words); }
 .wz-export-icon:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-export-format-foot{ margin-top:4px; }

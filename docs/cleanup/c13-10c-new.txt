@@ -4611,6 +4611,10 @@ formatA4=A4
 formatPaper5x8=5 × 8
 formatPaper55x85=5.5 × 8.5
 formatPaper6x9=6 × 9
+formatMore=More
+formatBreaks=Scene Breaks
+formatAsWritten=As Written
+formatBreakSpace=Space
 exportForPrint=For a printed book.
 exportPagesOf=Pages {n}–{o} of {m}
 # L123 (Dec 26): an e-book's cover and its author in the Export window

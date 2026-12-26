@@ -70,7 +70,7 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   const first = b.tabs && !b.num && !b.bullet ? b.tabs * 720 : 0;   // a bullet's tabs are its level (below), not a first line's push
   const p: string[] = [];
   if (style) p.push(`<w:pStyle w:val="${style}"/>`);
-  if (b.lead === 'next') p.push('<w:keepNext/>');
+  if (b.lead === 'next' || b.keepNext) p.push('<w:keepNext/>');
   if (b.lead) p.push('<w:keepLines/>');
   if (b.bullet) p.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.bullet}"/></w:numPr>`);
   if (b.num && real !== null) p.push(`<w:numPr><w:ilvl w:val="${b.num.level}"/><w:numId w:val="${real}"/></w:numPr>`);   // Word's own list: Word writes the number, at the level, in the face of the paragraph's mark
@@ -95,12 +95,14 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   const face = b.lines[0]?.[0];
   // a real list's number is written by Word in the paragraph mark's face: her font and size go there (the mark's properties come after the justification and before a section's break, as the schema says)
   const numbered = b.num && real !== null && (face?.font || face?.points != null) ? plainRun({ text: 'x', ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }).match(/<w:rPr>(.*?)<\/w:rPr>/)?.[1] ?? '' : '';
-  const own = (b.change ? markOf(b.change) : '') + numbered;
+  // her break as room alone: an empty paragraph, its one line as tall as her words there
+  const room_ = b.scene === 'space' && (face?.font || face?.points != null) ? plainRun({ text: 'x', ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }).match(/<w:rPr>(.*?)<\/w:rPr>/)?.[1] ?? '' : '';
+  const own = (b.change ? markOf(b.change) : '') + numbered + room_;
   if (own) p.push(`<w:rPr>${own}</w:rPr>`);
   if (sect) p.push(sect);
   const label = b.num && real === null ? run({ text: `${b.num.label}\t`, ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}), ...(b.change ? { change: b.change } : {}) }) : '';
   const page = b.toc?.page !== undefined ? `<w:r><w:tab/></w:r>${run({ ...(b.lines[0]?.[0] ?? {}), text: String(b.toc.page) })}` : '';
-  const runs = label + b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('') + page;
+  const runs = b.scene === 'space' ? '' : label + b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('') + page;
   return `<w:p>${p.length ? `<w:pPr>${p.join('')}</w:pPr>` : ''}${b.loose === 'before' ? indexLoose() : ''}${index && b.fieldStart ? indexOpen() : ''}${runs}${index && b.fieldEnd ? fieldChar('end') : ''}${b.loose === 'after' ? indexLoose() : ''}</w:p>`;
 }
 

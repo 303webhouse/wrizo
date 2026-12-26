@@ -5,6 +5,7 @@
 // The words are walked by the one walk Word and the PDF already read (store/proseDoc.ts); this file only arranges what comes back and writes it. Nothing is stored.
 // Loaded when she asks for it (reorg/publishing.ts). Pure but for the two writers' own parts.
 import { proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type LaidFigure, type PageSetup, type Seg } from './proseDoc';
+import { isBreakLine } from './markRuns';
 import type { Front, SubmissionFace } from './submissionFacts';
 
 /** The arranged manuscript: its blocks (the title page first), the running head without its number, and what the writers need to know. */
@@ -33,11 +34,10 @@ export function headTitle(title: string): string {
   return out.join(' ').replace(/[\s:;,.!?–—-]+$/, '');
 }
 
-// A LINE THAT IS ONLY A BREAK: what writers type between scenes. Each is printed as the standard's one mark.
-const BREAK = /^(?:#|\*{1,3}|\*(?:[ \t]*\*){2,}|-(?:[ \t]*-){2,}|~{1,3}|§|⁂|✦|•(?:[ \t]*•){2,})$/;
+// A LINE THAT IS ONLY A BREAK (store/markRuns.ts isBreakLine, the one reader): each is printed as the standard's one mark.
 /** Her words with every break line written as the one mark, in a paragraph of its own (before the marks are read, so "* * *" is never taken for emphasis or a list). */
 export function breaks(text: string): string {
-  return text.split('\n').map((line) => (BREAK.test(line.replace(/^\s*(?:>< ?)?/, '').trim()) ? '\n#\n' : line)).join('\n');
+  return text.split('\n').map((line) => (isBreakLine(line) ? '\n#\n' : line)).join('\n');
 }
 
 const plainRun = (l: Seg[]): Seg[] => l.filter((s) => !s.cm).map((s) => { const { font: _font, points: _points, ...rest } = s; return rest; });
@@ -70,7 +70,7 @@ const UNNAMED = /^(?:front matter|back matter|dedication|epigraph)$/i;
 export function manuscript(parts: readonly DocxPart[], ids: readonly string[] | null, front: Front): Manuscript | null {
   const names = new Map(parts.map((p) => [p.id, p.bare ? '' : p.name.trim()]));
   const own = parts.map((p): DocxPart => {
-    const { page: _page, face: _face, size: _size, wordIndex: _wordIndex, fresh: _fresh, lead: _lead, ...rest } = p;
+    const { page: _page, face: _face, size: _size, wordIndex: _wordIndex, fresh: _fresh, lead: _lead, breaks: _breaks, ...rest } = p;
     return { ...rest, name: '', md: breaks(p.md), ...(p.src === undefined ? {} : { src: breaks(p.src) }) };
   });
   const doc = proseDocWithNotes(null, own, ids, null, null);

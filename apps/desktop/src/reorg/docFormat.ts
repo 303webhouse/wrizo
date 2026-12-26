@@ -1,6 +1,7 @@
 // HOW THE WHOLE DOCUMENT IS SET IN ITS FILE (Nick, Dec 25, 10:12 pm: "the User should always have the ability in the Export window to format the entire merged document however they want"). What she picks in the Export window
 // (ExportFormat.tsx) is laid over every part alike just before the writers read it: her Pages are never touched, nothing is kept, and a key she has not picked leaves the file as it was, to the letter. What she picks wins over a style guide.
 import { getJournalEntry } from '../store/persistence';
+import { isBreakLine, type SceneAs } from '../store/markRuns';
 import type { DocPart } from '../store/pageMeasure';
 import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, paperOf, paperTwips } from '../store/pageGeometry';
 import { pdfCanSet } from '../store/pdfFaces';
@@ -16,6 +17,8 @@ export interface DocFormat {
   names?: 'left' | 'center' | 'none';
   /** each Section on a page of its own, or none; absent: as the document is (a book's chapters each begin one) */
   fresh?: boolean;
+  /** her breaks between scenes as three stars, a #, or one line's room; absent: as she typed them. Centred every way (store/markRuns.ts) */
+  breaks?: SceneAs;
   /** margins, line spacing, page numbers, header and footer, for this file alone (This Project has no Page Settings of its own) */
   setup?: Partial<PageSetup>;
 }
@@ -32,6 +35,9 @@ export function withFormat(f: DocFormat, patch: Partial<DocFormat>): DocFormat {
 
 // what keeps a form of its own: a script's lines, an in-world document's dress; and, for paragraphs and their edges, a verse's lines and the pages set apart (her Title Page, her heading block, her abstract, her lists)
 const isScript = (id: string): boolean => getJournalEntry(id)?.pageType === 'script';
+
+/** Has what goes out a break of hers between scenes? (The window's row for them stands only then; where the file takes a Section's words as they are, it has none to show.) */
+export const hasScenes = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && !isScript(p.id) && !p.plain && !p.contents && !p.titlePage && !p.blockHead && !(p as { poem?: boolean }).poem && (p.src ?? p.md).split('\n').some(isBreakLine));
 const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang);
 
 /** The document as she has set it, for every writer: the same parts with her picks laid over each (absent keys: the part as it is). */
@@ -48,6 +54,7 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
     if (Object.keys(picked).length) out.picked = picked;
     if (lines && f.align) out.justify = f.align === 'justify';
     if (lines && f.paras) out.firstLine = f.paras === 'indent';
+    if (!own && f.breaks) out.breaks = f.breaks;
     if (f.names === 'none') out.bare = true; else if (f.names) out.nameAt = f.names;
     // in a Project it is each Page that begins on fresh paper or runs on; a book among them keeps its chapters' own
     if (f.fresh !== undefined && !p.endsPage && (!project || p.opens)) { delete out.ownPage; if (f.fresh && (project || p.level <= depth)) out.ownPage = true; }

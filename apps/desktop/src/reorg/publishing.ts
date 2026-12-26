@@ -202,7 +202,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const index = made && set && isIndexSection(hers) ? set.id : null;
     const indexAs = (ids: readonly string[] | null, plan: PubPlan | null, numbers: boolean, as?: readonly PubViewPart[]): JournalEntry => ({ ...hers, text: indexWords(indexPrint(r.id, index!, { ids, plan, numbers, as })) });
     const builds = !chart && !family && !index && buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : index ? indexAs(null, null, false) : hers;
-    const fields = (made: JournalEntry) => { if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; };
+    const fields = (made: JournalEntry) => { if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src, { scenes: true }) }; };
     const carried = said && !builds && !index ? withComments(made0, said) : made0;
     // her Index's marks go in last, into a copy: her Comments are anchored on her own words first (the marks' places are counted without the Comments' ends, store/wordIndex.ts)
     const e = mark ? { ...carried, text: mark(r.id, carried.text ?? '') } : carried;
@@ -236,7 +236,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const files = exportPageFiles({ ...e, text: goes });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds || index ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
-    const web = prose ? markdownToHtml(files.src) : '';
+    const web = prose ? markdownToHtml(files.src, { scenes: menuTypeOf(e.id) !== 'poem' }) : '';   // (a poem keeps its own shape: its dividers as she set them)
     parts.push({
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
@@ -263,7 +263,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => {
         const made = withBuilt(hers, chosen, ids);
         if (!made.text) return null;
-        const cast = facedFor(ids), f = exportPageFiles(cast ? { ...made, text: cast.text } : made), held = markdownToHtml(f.src);
+        const cast = facedFor(ids), f = exportPageFiles(cast ? { ...made, text: cast.text } : made), held = markdownToHtml(f.src, { scenes: true });
         if (!cast) return { md: f.md, txt: f.txt, src: f.src, html: held, figures: undefined, webHeld: undefined };
         const put = (s: string, how: 'md' | 'txt' | 'html') => putFigures(s, cast.figures, how, inlineHtml);
         return { md: put(f.md, 'md'), txt: put(f.txt, 'txt'), src: f.src, html: put(held, 'html'), figures: cast.figures, webHeld: held };
@@ -342,7 +342,7 @@ function assetOut(a: { entryId: string; boxId?: string }, untitled: string, said
   const prose = s.src.pageType !== 'script' && s.src.pageType !== 'board' && (!s.src.pageSettings?.template || isStoryKind(s.src.pageSettings.template));
   const lifted = prose ? liftFigures(s.src.text ?? '', guideFor(s.src.id), { figure: 0, table: 0 }, figureWords()) : { text: s.src.text ?? '', ...NONE };
   const files = exportPageFiles(lifted.figures.length > 0 ? { ...s.src, text: lifted.text } : s.src);
-  const web = prose ? markdownToHtml(files.src) : '';
+  const web = prose ? markdownToHtml(files.src, { scenes: true }) : '';
   return { title: s.title, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { figures: lifted.figures, webHeld: web } : {}), ...(prose || isTitlePage(s.src) ? {} : { plain: true }) };
 }
 

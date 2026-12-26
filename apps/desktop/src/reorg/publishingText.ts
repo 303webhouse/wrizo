@@ -10,6 +10,8 @@
 //     heading in a file it would only repeat itself, so it has none.
 //   - A Part with no words and no name goes out as nothing.
 
+import type { SceneAs } from '../store/markRuns';
+
 export type PubFormat = 'md' | 'txt' | 'html';
 
 /** One note a Part carries (reorg/footnotes.ts), already written for each format; `endnote` notes go to the Doc's end, the rest to the Part's end. */
@@ -62,6 +64,8 @@ export interface PubPart {
   nameAt?: 'left' | 'center';
   /** which of the face, the size and the line spacing she picked there: a Page's own size goes to Word as before, never to the PDF or the web page */
   picked?: { face?: true; size?: true; lineSpacing?: true; ownPage?: true };
+  /** how she picked her breaks between scenes to be printed; absent: as she typed them, centred (store/markRuns.ts isBreakLine) */
+  breaks?: SceneAs;
   /** its `face` is an in-world document's dress (store/storyDocs.ts), not one she chose: the PDF keeps its own */
   dress?: true;
 }
@@ -186,7 +190,7 @@ export const coveredTitle = (chosen: readonly PubPart[]): boolean => !!chosen.fi
 
 // HER PICKS WHERE WORDS GO AS MARKUP: the Web Page and the e-book (Fable, Dec 25, 10:16 pm; reorg/docFormat.ts). Only what she picked in the window: a Page's own face and size never go there.
 type Picking = PubPart & { face?: string; size?: number; page?: { lineSpacing?: number }; ownPage?: true; poem?: true; plain?: boolean };
-export interface WebPicks { face?: string; size?: number; lineSpacing?: number; justify?: boolean; firstLine?: boolean; nameAt?: 'left' | 'center'; ownPage?: true }
+export interface WebPicks { face?: string; size?: number; lineSpacing?: number; justify?: boolean; firstLine?: boolean; nameAt?: 'left' | 'center'; ownPage?: true; breaks?: SceneAs }
 export function webPicks(chosen: readonly PubPart[]): WebPicks | null {
   const out: WebPicks = {};
   for (const p of chosen as readonly Picking[]) {
@@ -197,6 +201,7 @@ export function webPicks(chosen: readonly PubPart[]): WebPicks | null {
     if (p.justify !== undefined) out.justify = out.justify || p.justify;
     if (p.firstLine !== undefined) out.firstLine ??= p.firstLine;
     if (p.nameAt) out.nameAt ??= p.nameAt;
+    if (p.breaks) out.breaks ??= p.breaks;
   }
   return Object.keys(out).length ? out : null;
 }
@@ -213,9 +218,16 @@ export function webStack(face: string): string {
 /** Her face, size and line spacing as one style, set round all of it. A word processor's single line is about 1.15 of its size. */
 export const webLook = (w: WebPicks, size: (points: number) => string): string =>
   [w.face ? `font-family:${webStack(w.face)}` : '', w.size ? `font-size:${size(w.size)}` : '', w.lineSpacing ? `line-height:${Math.round(w.lineSpacing * 115) / 100}` : '', w.justify === false ? 'text-align:left' : ''].filter(Boolean).join(';');
+/** Her breaks between scenes as she picked them, where the writer of the words marked each (publishingHtml.ts, centred as she typed it): three stars, the #, or one line's room, kept off a screen's or a printed sheet's edge where its software will. */
+export function webScenes(html: string, as: SceneAs | undefined): string {
+  if (!as) return html;
+  const made = as === 'space' ? '<hr class="wz-break" style="border:0;background:none;margin:0;height:1.6em;break-before:avoid;break-after:avoid;page-break-before:avoid;page-break-after:avoid">' : `<p class="wz-break" style="text-align:center;text-indent:0">${as === 'hash' ? '#' : '* * *'}</p>`;
+  return html.replace(/<p class="wz-break" style="text-align:center;text-indent:0">[^<]*<\/p>/g, () => made);
+}
 /** A Section's paragraphs as she picked them: justified, first lines in or room between. Each of her lines is then a paragraph of its own, as in Word and the PDF; a quote and a list are never indented, and a line she
  *  set centred or right is left as it is. A heading block, a Title Page, a poem, a screenplay and a list of sources keep their own shape (the list is justified). */
-export function webParas(p: PubPart, html: string, w: WebPicks): string {
+export function webParas(p: PubPart, raw: string, w: WebPicks): string {
+  const html = webScenes(raw, w.breaks);
   const q = p as Picking, running = !(q.titlePage || q.blockHead || q.hang || q.poem || q.plain || q.contents);
   const first = running ? w.firstLine : undefined, just = !!w.justify && (running || !!q.hang);
   if (first === undefined && !just) return html;
@@ -234,7 +246,11 @@ export function webParas(p: PubPart, html: string, w: WebPicks): string {
   });
   // the last indented paragraph of a Section keeps its room before what follows
   const last = made.lastIndexOf('text-indent:.5in;margin:0');
-  return last < 0 ? made : `${made.slice(0, last)}text-indent:.5in;margin:0 0 1em${made.slice(last + 'text-indent:.5in;margin:0'.length)}`;
+  const roomed = last < 0 ? made : `${made.slice(0, last)}text-indent:.5in;margin:0 0 1em${made.slice(last + 'text-indent:.5in;margin:0'.length)}`;
+  if (!first || q.guide) return roomed;
+  // the first paragraph after her Section's name, a heading of hers or a break stands flush (as in Word and the PDF)
+  const named = p.name.trim() && !p.bare ? roomed.replace(/^(\s*<p style="[^"]*?)text-indent:\.5in/, '$1text-indent:0') : roomed;
+  return named.replace(/((?:<\/h[1-6]>|<p class="wz-break"[^>]*>[^<]*<\/p>|<hr class="wz-break"[^>]*>)\s*<p style="[^"]*?)text-indent:\.5in/g, '$1text-indent:0');
 }
 
 /** One file's text. `title` null: the Doc is one loose page, whose words are the whole document, so nothing is put above them. For html this is the fragment (wrapHtml makes the page).
@@ -272,7 +288,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
     blocks.push(head(attach.label, base));
     for (const a of attach.items) {
       blocks.push(head(a.title, base + 1));
-      const w = trimTail(format === 'md' ? a.md : format === 'html' ? a.html : a.txt);
+      const w = trimTail(format === 'md' ? a.md : format === 'html' ? webScenes(a.html, picks?.breaks) : a.txt);
       if (w) blocks.push(w);
     }
   }

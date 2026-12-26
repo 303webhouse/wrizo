@@ -3802,6 +3802,11 @@ export const CANONICAL_CHROME = {
   formatNamesProject: 'Page Names',
   formatFresh: 'Each Section Starts a New Page',
   formatFreshProject: 'Each Page Starts on Fresh Paper',
+  // the breaks between her scenes, under one shut line (Fable, Dec 26)
+  formatMore: 'More',
+  formatBreaks: 'Scene Breaks',
+  formatAsWritten: 'As Written',
+  formatBreakSpace: 'Space',
   // the file's paper (L123, Fable, Dec 25)
   formatPaper: 'Paper',
   formatLetter: 'Letter',
