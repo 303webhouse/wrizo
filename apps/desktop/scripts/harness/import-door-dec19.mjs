@@ -24,6 +24,8 @@ try {
       await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','${theme}'); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : ''} true`);
       await app.reload();
       await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoCreateBinder === 'function'", { label: 'seams', timeout: 20000 }).catch(() => {});
+      // her first Project stands before the seed, so she has two and is asked which (with one there is no question: Fable, Dec 25, on the walk)
+      await app.waitFor("/top-set-/.test(localStorage.getItem('writer-studio-projects') || '')", { label: 'her first Project', timeout: 30000 }).catch(() => {});
       await ev(`(() => { const d = window.wrizoCreateDrawer('Kingdom'); window.wrizoCreateBinder('Tidebreak', 'book', d.id); window.wrizoCreateJournalPage({ id: 'imp-a', text: ${JSON.stringify(TEXT)}, createdAt: new Date().toISOString(), origin: 'loose', source: 'page' }); localStorage.setItem('wrizo-mode-page-imp-a', 'drafting'); window.wrizoFlushNow(); return null; })()`);
       await app.reload();
       await ev(`location.hash = '#/page/imp-a'; true`);

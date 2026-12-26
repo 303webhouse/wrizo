@@ -1,4 +1,4 @@
-import { generateId, getJournalEntry, saveJournalEntry, setUnbornEntry, pinPageToBoard, pairBoardWithPage } from './persistence';
+import { generateId, getJournalEntry, peekJournalEntry, saveJournalEntry, setUnbornEntry, pinPageToBoard, pairBoardWithPage } from './persistence';
 import { graftTo } from './grafts';
 import { placeAtEnd } from '../reorg/parts';
 import { addDocAsset } from '../reorg/docSettings';
@@ -187,8 +187,11 @@ export function birth(
 ): JournalEntry {
   const now = new Date().toISOString();
   const entry = unbornEntry(id, d, now);
+  // what she set before her first word (a style guide, margins, page numbers) has made the row already: the word keeps her settings. The address still says its own three (lens, type, name)
+  const set = peekJournalEntry(id)?.pageSettings;
   const born: JournalEntry = {
     ...entry,
+    ...(set && entry.pageSettings ? { pageSettings: { ...set, template: d.template ?? undefined, ...(d.menu ? { menuType: d.menu } : {}), ...(d.partName ? { name: d.partName } : {}) } } : {}),
     ...(content.text != null ? { text: content.text } : {}),
     ...(content.boxes != null ? { boxes: content.boxes } : {}),
     ...(content.pageType != null ? { pageType: content.pageType } : {}),

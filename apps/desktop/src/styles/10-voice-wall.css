@@ -78,6 +78,7 @@
 .import-binder{ text-align:left; background:var(--ink-900); border:1px solid var(--ink-border); border-radius:var(--radius-md);
   padding:.75rem 1rem; cursor:pointer; font-family:var(--font-ui); font-size:.95rem; color:var(--text-hi); transition:border-color .2s; }
 .import-binder:hover{ border-color:var(--brass); }
+.import-binder-words{ display:block; margin-top:.2rem; color:var(--text-low); font-size:.85em; }
 .import-empty{ color:var(--text-low); font-size:.9rem; }
 
 

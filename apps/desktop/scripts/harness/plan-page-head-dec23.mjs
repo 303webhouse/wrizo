@@ -63,8 +63,9 @@ await withHarness(async (app) => {
   await press('[data-plan-presets]', 700);
   await ev("(() => { const b = [...document.querySelectorAll('[data-plan-presets-menu] button, .wz-back-plan-preset-list button, [role=\"menu\"] button')].find((x) => /three.?act/i.test(x.textContent)); if (b) b.setAttribute('data-ph-three', ''); return !!b; })()");
   await press('[data-ph-three]', 1500);
-  // a preset's parts arrive folded: open the first
-  await press('[data-plan-row][data-act] [data-plan-fold="closed"]', 700);
+  // SUPERSEDED (PRESETS-B, Dec 25: Fable, 5:31 pm, "a preset she has just pressed opens with its steps standing open"; no press is needed now). As it stood:
+  //> // a preset's parts arrive folded: open the first
+  //> await press('[data-plan-row][data-act] [data-plan-fold="closed"]', 700);
   // her own words on the first row under it, written on its card
   const worded = await ev(`(() => { const W = window; W.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const page = all.find((x) => x.id === ${J(pid)}); const board = page && all.find((x) => x.id === page.planBoardId); if (!board) return null;
     const card = board.boxes.find((b) => /^Opening/.test(b.text || '')); if (!card) return board.boxes.slice(0, 4).map((b) => b.text);
@@ -89,7 +90,8 @@ await withHarness(async (app) => {
   await ev(`location.hash = '#/page/${pid}'; null`);   // the new Section opened, with a Plan of its own: back to the first
   await sleep(1500);
   await planTab();
-  await press('[data-plan-row][data-act] [data-plan-fold="closed"]', 700);
+  // SUPERSEDED (PRESETS-B, Dec 25: Fable, 5:31 pm, "a preset she has just pressed opens with its steps standing open"; no press is needed now). As it stood:
+  //> await press('[data-plan-row][data-act] [data-plan-fold="closed"]', 700);
   const t2 = await tab();
   const linked = t2 ? t2.rows.filter((r) => r.linked).map((r) => r.name) : [];
   await frame('plan-page-linked-machina-1366');

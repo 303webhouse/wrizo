@@ -2,6 +2,7 @@ import type { JournalEntry, PageSettings } from '../types';
 import { wholePageSettings } from './wholePageSettings';
 import { softDeleteEntry, flushNow } from './persistence';
 import { getResumeTarget } from './resume';
+import { afterTrash, setPageTrashed } from './pageTrashed';
 
 // the left drawer's actions on a Draft page; every verb calls something that already exists, so the drawer stays presentational and PageEditor adds one call [pageActions §1]
 
@@ -43,7 +44,10 @@ export function buildPageActions({ entry, copy, addTag, removeTag, patchPageSett
     onDelete: () => {
       softDeleteEntry(entry.id);
       flushNow();
-      navigate(getResumeTarget()?.route ?? '/', { replace: true });
+      // she stays in her room, as when a list's Trash takes the Page she is on (store/pageTrashed.ts; Fable, Dec 25, 4:36 pm)
+      const gone = afterTrash(entry.id);
+      setPageTrashed(gone);
+      navigate(gone?.to ?? getResumeTarget()?.route ?? '/', { replace: true });
     },
   };
 }

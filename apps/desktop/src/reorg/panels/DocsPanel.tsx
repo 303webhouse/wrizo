@@ -6,7 +6,7 @@ import { firstLine } from '../../store/entryText';
 import { getJournalEntries, getJournalEntry, getSystemKind, isPairedPlanBoard } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
 import { GuidePanel } from '../GuidePanel';
-import { newGuideDoc } from '../presetGuideActs';
+import { newGuideDoc, writingPart } from '../presetGuideActs';
 import type { GuidePick } from '../presetGuide';
 import { openWalk } from '../walk/walkDoor';
 import { playPresetArrival } from '../PresetArrival';
@@ -146,7 +146,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     if (!pick.preset && !pick.structure) { go({}); return; }
     const b = base();
     if (!b) return;
-    const made = getJournalEntry(newGuideDoc(pick, b, t));
+    const made = getJournalEntry(writingPart(newGuideDoc(pick, b, t), pick.preset));
     if (!made) return;
     // a Doc picked from a door opens its first Part in Draft (Flux's Text), as the Guide's "Write this" does since #146: never in Free Write (Wire In)
     if (inText && made.pageType !== 'script') openInText(made.id);
@@ -170,7 +170,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     const b = base();
     if (!b) return;
     const id = makePageFromPreset(preset, b);
-    const made = id ? getJournalEntry(id) : undefined;
+    const made = id ? getJournalEntry(writingPart(id, null)) : undefined;
     if (!made) return;
     if (made.pageType !== 'script') openInText(made.id);
     const from = getJournalEntry(subject.entry.id);

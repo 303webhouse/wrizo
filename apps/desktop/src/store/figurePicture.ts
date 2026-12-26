@@ -6,6 +6,7 @@
 //   figureTaken       the figure taken out whole with the blank line that stood beside it (the trash)
 //   figureMoved       the figure moved above the paragraph before it, or below the one after it
 import { makePicture, readFigures, setFigureAttrs, snapOutOfFigure, type Figure } from './figures';
+import { noteStart } from '../reorg/footnotes';
 
 export interface Edit { text: string; caret: number }
 
@@ -32,7 +33,9 @@ export function pictureInsert(text: string, caret: number, id: string, w: number
 
 /** Any figure's block (a picture's line, a table's lines) put at `caret`: after the line she is on, in its place when that line is empty, never inside a figure, set off by blank lines; the caret on the line after it. */
 export function insertBlock(text: string, caret: number, line: string): Edit & { start: number } {
-  const c0 = Math.max(0, Math.min(caret, text.length));
+  // her notes stay at the end of the page (a note line is a note only there, reorg/footnotes.ts): asked for from among them, a figure goes above them
+  const lines = text.split('\n'), noted = noteStart(lines);
+  const c0 = Math.max(0, Math.min(caret, noted < lines.length ? lines.slice(0, noted).join('\n').length : text.length));
   const inside = readFigures(text).find((f) => c0 >= f.start && c0 <= f.end);   // on or in a figure: after the whole of it
   const c = inside ? inside.end : snapOutOfFigure(text, c0);
   const lineStart = text.lastIndexOf('\n', c - 1) + 1;

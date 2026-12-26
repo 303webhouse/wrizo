@@ -670,7 +670,7 @@ export function BoardEditor({ id }: { id: string }) {
   // in Nomad the Board runs to the window's edge, where her right menu's handle lies: room is left for it past the column
   const brushColumnPx = mapTool === 'draw' && namedKind === 'map' && boardMode === 'open' ? (window.innerWidth >= 1900 ? 321 : 194) + (theme === 'nomad' ? 52 : 0) : 0;
 
-  useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, unbornRef, boxesRef, pendingGraftsRef, unborn });
+  useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, unbornRef, boxesRef, pendingGraftsRef, unborn, freshEmptyIdsRef });
   useBoardTakes({ id, off: isSystemBoard, setBoxes, boxesRef, lastSavedRef });
 
   useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, boxes, activeResizeIdRef, measureEls, lastSavedRef, setBoxes, popupBoxId });
@@ -1491,10 +1491,10 @@ export function BoardEditor({ id }: { id: string }) {
     setSelectedId(box.id);
     setPopupBoxId(box.id);
   };
-  // piece H: a Board made this moment (New Board's own) opens with one Card in the middle and her cursor in it; a Map opens on its land instead, and an empty Card closed goes again. A Board not
-  // yet kept is left as it is: its first box keeps it, and nothing is kept before she does something
+  // piece H: a Board made this moment (New Board's own) opens with one Card in the middle and her cursor in it; a Map opens on its land instead, and an empty Card closed goes again. On a Board not
+  // yet kept that Card keeps nothing until she writes in it (board/useBoardSave.ts)
   bornCardRef.current = () => {
-    const justMade = !unborn && Date.now() - Date.parse(initialEntry.createdAt) < 6000;
+    const justMade = unborn ? !unborn.descriptor.deck : Date.now() - Date.parse(initialEntry.createdAt) < 6000;
     if (!boardH || !justMade || namedKind === 'map' || cameToDraw || deckWizardOpen || boxesRef.current.some((b) => b.kind !== 'board-meta' && b.kind !== 'connection') || !canvasRef.current) return;
     bornCardRef.current = null; bornDone.current = true;
     const r = canvasRef.current.getBoundingClientRect();

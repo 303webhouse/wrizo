@@ -75,7 +75,7 @@ function load(src) {
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const { S, api } = makeStore();
   const mods = {
-    '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/markRuns': MARKRUNS, '../store/track': TRACK, '../store/partMarks': PARTMARKS, '../store/scriptMetrics': SCRIPTMETRICS, './footnotes': FOOTNOTES, '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) },
+    '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/markRuns': MARKRUNS, '../store/track': TRACK, '../store/partMarks': PARTMARKS, '../store/scriptMetrics': SCRIPTMETRICS, './docSettings': { carryStyleGuide: () => {} }, './footnotes': FOOTNOTES, '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) },
     '../store/persistence': api, '../store/persistence/restore': api, '../store/place': api, '../store/entryText': api, '../store/pageDefaults': api, '../store/wordCount': { wordCount: (t) => { const s = String(t ?? '').trim(); return s ? s.split(/\s+/).length : 0; } },
   };
   const module = { exports: {} };

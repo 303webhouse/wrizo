@@ -29,6 +29,25 @@ const NL = String.fromCharCode(10);
 const splitTokens = (s: string): string[] => s.match(/\s+|\S+/g) ?? [];
 const offsets = (parts: string[]): number[] => { const o: number[] = []; let p = 0; for (const x of parts) { o.push(p); p += x.length; } return o; };
 
+/** What stands exactly once in `a` and once in `b`, in the same order in both: the longest such run of them, as [place in a, place in b]. */
+function anchorsOf(a: string[], b: string[]): (readonly [number, number])[] {
+  const once = (list: string[]): Map<string, number> => { const m = new Map<string, number>(); list.forEach((x, i) => m.set(x, m.has(x) ? -1 : i)); return m; };
+  const inA = once(a), inB = once(b);
+  const pairs: [number, number][] = [];
+  a.forEach((x, i) => { const j = inB.get(x); if (inA.get(x) === i && j !== undefined && j >= 0) pairs.push([i, j]); });
+  // the longest rising run of their places in b (each pile's top, and what stood under it)
+  const tops: number[] = [], under: number[] = new Array(pairs.length).fill(-1);
+  pairs.forEach(([, j], k) => {
+    let lo = 0, hi = tops.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (pairs[tops[mid]][1] < j) lo = mid + 1; else hi = mid; }
+    under[k] = lo ? tops[lo - 1] : -1;
+    tops[lo] = k;
+  });
+  const out: [number, number][] = [];
+  for (let k = tops.length ? tops[tops.length - 1] : -1; k >= 0; k = under[k]) out.unshift(pairs[k]);
+  return out;
+}
+
 /** The stretches where `other` differs from `base`: a common start and end are trimmed, the middle is aligned by its longest common subsequence. */
 function changes(base: string[], other: string[]): Range[] {
   let p = 0;
@@ -37,6 +56,18 @@ function changes(base: string[], other: string[]): Range[] {
   while (s < base.length - p && s < other.length - p && base[base.length - 1 - s] === other[other.length - 1 - s]) s += 1;
   const a = base.slice(p, base.length - s), b = other.slice(p, other.length - s);
   if (!a.length && !b.length) return [];
+  const long = a.length * b.length > LCS_LIMIT ? anchorsOf(a, b) : [];
+  if (long.length) {
+    // too long for the table: cut at what stands once in each, and every stretch between two such is aligned by itself (Fable, Dec 25). As one block, a page of a thousand paragraphs changed near its top in one window and near its end
+    // in the other was a single change of the whole page, and both whole versions were kept
+    const out: Range[] = [];
+    let x = 0, y = 0;
+    for (const [i, j] of [...long, [a.length, b.length] as const]) {
+      for (const h of changes(a.slice(x, i), b.slice(y, j))) out.push({ bs: p + x + h.bs, be: p + x + h.be, os: p + y + h.os, oe: p + y + h.oe });
+      x = i + 1; y = j + 1;
+    }
+    return out;
+  }
   if (!a.length || !b.length || a.length * b.length > LCS_LIMIT) return splitEqualRuns([{ bs: p, be: p + a.length, os: p, oe: p + b.length }], base, other);
   const n = a.length, m = b.length, w = m + 1;
   const t = new Uint32Array((n + 1) * w);
@@ -159,6 +190,20 @@ export function mergeText(base: string, mine: string, theirs: string): MergeResu
     return text.length;
   };
   return { text, merged: true, kept, mapCaret };
+}
+
+/** THEIR WORDS IN ONE OF HER OLDER STATES (store/undoRebase.ts). `base` became `theirs`; `mine` is another state of hers. Line by line first, then word by word in a line both changed, so each of their changes goes to its own place.
+ *  Only where both changed the very same words do both stand, hers first: never more than those words. */
+export function bothIn(base: string, mine: string, theirs: string): string {
+  const words = (b: string[], m: Piece, t: Piece): Piece => {
+    if (!b.length) return { lines: [...m.lines, ...t.lines], from: [] };   // each put lines at the same place
+    const beside = (_b: string[], x: Piece, y: Piece): Piece => {
+      const one = x.lines.join(''), two = y.lines.join('');
+      return { lines: [!one ? two : !two ? one : /\s$/.test(one) || /^\s/.test(two) ? one + two : `${one} ${two}`], from: [] };
+    };
+    return { lines: [diff3(splitTokens(b.join(NL)), splitTokens(m.lines.join(NL)), splitTokens(t.lines.join(NL)), beside).map((x) => x.lines.join('')).join('')], from: [] };
+  };
+  return diff3(base.split(NL), mine.split(NL), theirs.split(NL), words).flatMap((x) => x.lines).join(NL);
 }
 
 /** Where a caret at `offset` in `oldText` stands once the text has changed to `newText` (words added or removed elsewhere): just after the same character, found by aligning the two word by word. A caret inside a stretch that was rewritten goes to the end of what replaced it. */
