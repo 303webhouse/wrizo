@@ -1,6 +1,6 @@
 // THE WALK'S MENDS, FIX (one who never touches the mouse; Fable, Dec 25, 1:38).
 //   K1  in the list, a row's menu lives under the keyboard: Down, Down, Up and Tab move inside it, the menu and the list stand; Escape shuts the menu alone and the keyboard is back on the row's mark
-//   K2  after her first words on a new Page, one Escape puts the keyboard on the mode she is in (a Tab there moves on; before, it indented her words)
+//   K2  after her first words on a new Page, one Escape goes to Draft with the keyboard in her words; a second puts it on the mode she is in (before, it indented her words)
 // Machina, Nomad, Flux at 1366. Run: node scripts/harness/fix-walk-dec25.mjs   (the Actions harness, or a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -43,9 +43,15 @@ try {
       await sleep(1200);
       await js("document.querySelector('.forward-only-editor').focus(); null");
       await app.cdp('Input.insertText', { text: 'The boats came in. ' }); await sleep(1500);
+      // SUCCESSOR (Fable, Dec 25, 8:55: in Free Write Escape is the way to Draft and she writes on there; it no longer also sends the keyboard to the tab). As it stood, verbatim:
+      //> await app.key('Escape'); await sleep(1400);
+      //> const left = await js("(() => ({ onTab: !!document.activeElement?.matches?.('.desk-mode-tab.active'), words: document.querySelector('.forward-only-editor')?.textContent?.trim() ?? '' }))()");
+      //> ok(`K2 ${T} after her first words on a new Page, one Escape puts the keyboard on the mode she is in, and her words are as she wrote them`, left.onTab && left.words === 'The boats came in.', left);
       await app.key('Escape'); await sleep(1400);
+      const first = await js("(() => ({ inWords: !!document.activeElement?.matches?.('.forward-only-editor'), draft: Object.keys(localStorage).filter((k) => k.startsWith('wrizo-mode-page-')).map((k) => localStorage.getItem(k)).includes('drafting'), words: document.querySelector('.forward-only-editor')?.textContent?.trim() ?? '' }))()");
+      await app.key('Escape'); await sleep(900);
       const left = await js("(() => ({ onTab: !!document.activeElement?.matches?.('.desk-mode-tab.active'), words: document.querySelector('.forward-only-editor')?.textContent?.trim() ?? '' }))()");
-      ok(`K2 ${T} after her first words on a new Page, one Escape puts the keyboard on the mode she is in, and her words are as she wrote them`, left.onTab && left.words === 'The boats came in.', left);
+      ok(`K2 ${T} after her first words on a new Page, one Escape goes to Draft with the keyboard still in her words; a second puts it on the mode she is in; her words are as she wrote them`, first.inWords && first.draft && first.words === 'The boats came in.' && left.onTab && left.words === 'The boats came in.', { first, left });
     }
   });
 } catch (e) { count += 1; fails += 1; console.log('HARNESS ERROR ' + String((e && e.stack) || e).slice(0, 900)); }
