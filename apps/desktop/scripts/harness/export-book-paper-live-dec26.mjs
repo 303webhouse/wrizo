@@ -133,7 +133,7 @@ try {
     // ---- the four looks, at both sizes (Fable: "Look at it at 1366 and 2560 in four looks before you name it")
     await close();
     for (const room of ['machina', 'arbor', 'flux', 'nomad']) {
-      await ev(`window.wrizoTheme.set(${J(room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);
+      await ev(`window.wrizoTheme.set(${J(room === 'arbor' ? 'plateau' : room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);   // (Arbor's theme is 'plateau': 'arbor' set nothing)
       await open(); await sleep(900);
       await pick('6x9'); await until(`!!document.querySelector('${W} [data-export-spread]')`, 'a spread', 20000);
       await step(1); await sleep(600);

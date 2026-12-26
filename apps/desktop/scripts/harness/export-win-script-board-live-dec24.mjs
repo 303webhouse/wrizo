@@ -141,7 +141,7 @@ await withHarness(async (app) => {
   await until("document.querySelectorAll('[data-export-window] [data-export-sheet=\"pdf\"] image').length >= 5", 'on again', 30000);
   await app.emulateDpr(1, 1366, 768); await sleep(900);
   await frame('export-script-board-on-machina-1366');
-  for (const room of ['arbor', 'flux', 'nomad']) { await ev(`window.wrizoTheme.set(${J(room)}); null`); await sleep(1200); await frame(`export-script-board-on-${room}-1366`); }
+  for (const room of ['arbor', 'flux', 'nomad']) { await ev(`window.wrizoTheme.set(${J(room === 'arbor' ? 'plateau' : room)}); null`); await sleep(1200); await frame(`export-script-board-on-${room}-1366`); }
   await ev("window.wrizoTheme.set('machina'); window.machina2Clock?.('23:00'); null");
   await escape();
   const after = await rows();
