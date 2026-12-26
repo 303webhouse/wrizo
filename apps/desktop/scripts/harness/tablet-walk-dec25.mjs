@@ -80,15 +80,15 @@ try {
     const p2 = await painted();
     ok('W5 and over them, as before', p2 > p1 + 40, { painted: [p1, p2] });
 
-    await ev("[...document.querySelectorAll('.wz-sliver button')].find((b) => /^select/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()))?.click(); true");
+    await ev("document.querySelector('.wz-sliver-panel .wz-ink-select')?.click(); true");
     await sleep(1500);
     const y = at.words + 100;
     const loop = [{ x: mid - 140, y: y - 40 }, { x: mid + 140, y: y - 40 }, { x: mid + 140, y: y + 50 }, { x: mid - 140, y: y + 50 }, { x: mid - 140, y: y - 40 }];
     await touch('touchStart', [loop[0]]); await sleep(80);
     for (let i = 1; i < loop.length; i += 1) for (let k = 1; k <= 6; k += 1) { await touch('touchMove', [{ x: loop[i - 1].x + (loop[i].x - loop[i - 1].x) * k / 6, y: loop[i - 1].y + (loop[i].y - loop[i - 1].y) * k / 6 }]); await sleep(25); }
     await touch('touchEnd', []); await sleep(900);
-    const took = await ev("!!document.querySelector('.ink-sel-bar')");
-    ok('W8 with Select, a finger circling the stroke on the blank paper takes it', took === true, { took, y });
+    const took = await ev("({ on: document.querySelector('.wz-sliver-panel .wz-ink-select')?.getAttribute('aria-pressed'), n: Number(document.querySelector('.ink-sel-bar')?.dataset.count || 0) })");
+    ok('W8 with Select, a finger circling the stroke on the blank paper takes it', took.on === 'true' && took.n >= 1, { took, y });
 
     const board = () => ev("(() => { const c = document.querySelector('.board-canvas'), w = c && c.closest('.board-canvas-wrap'), k = c && c.querySelector('.board-box'); if (!c || !w) return null; const a = c.getBoundingClientRect(), b = w.getBoundingClientRect(), d = k && k.getBoundingClientRect(); return { canvas: Math.round(a.width), wrap: [Math.round(b.width), Math.round(b.height)], card: d ? { x: Math.round(d.left), y: Math.round(d.top), w: Math.round(d.width), h: Math.round(d.height) } : null }; })()");
     await ev("location.hash = '#/page/bd'; null");
