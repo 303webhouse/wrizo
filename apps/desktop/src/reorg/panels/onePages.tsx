@@ -97,13 +97,13 @@ export function useOneWords() {
   return { t, count, wordsStr, when, titleOf, docName, kindOfDoc, wordsOfDoc, metaOf, sorted, countLine };
 }
 
-export function Row({ icon, name, meta, right, tag, open, onPress, deep, current, entryId, docId, menu }: {
-  icon: Icon; name: string; meta?: string; right?: string; tag?: ReactNode; open?: boolean; onPress: () => void; deep?: boolean; current?: boolean; entryId?: string; docId?: string; menu?: ReactNode;
+export function Row({ icon, mark, name, meta, right, tag, open, onPress, deep, current, entryId, docId, menu }: {
+  icon: Icon; /** a Board's kind, in place of the one board glyph */ mark?: ReactNode; name: string; meta?: string; right?: string; tag?: ReactNode; open?: boolean; onPress: () => void; deep?: boolean; current?: boolean; entryId?: string; docId?: string; menu?: ReactNode;
 }) {
   return (
     <li className="wz-one-row wz-reorg-list-row" data-deep={deep ? '' : undefined} data-current={current ? '' : undefined} data-entry-id={entryId} data-doc-row={docId} aria-current={current ? 'page' : undefined}>
       <button type="button" className="wz-one-open wz-reorg-list-open" aria-expanded={open} onClick={onPress}>
-        <span className="wz-one-icon" data-icon={icon}><Mark d={ICON[icon]} /></span>
+        <span className="wz-one-icon" data-icon={icon}>{mark ?? <Mark d={ICON[icon]} />}</span>
         <span className="wz-one-text"><span className="wz-one-name">{tag}<span className="wz-reorg-list-title"><TitleWords text={name} /></span></span>{meta ? <span className="wz-one-meta wz-reorg-row-meta">{meta}</span> : null}</span>
         {right ? <span className="wz-one-right">{right}</span> : null}
         {open !== undefined ? <span className="wz-one-chev" aria-hidden="true">{open ? '⌄' : '›'}</span> : null}
