@@ -41,11 +41,15 @@ const SOURCES = [
   'Quill, Ada. “When the Tide Turns.” Journal of Coastal Trades, vol. 4, 1999, pp. 44–61.',
 ].join('\n');
 const PAPER = [['Heading Block', HEADING], ['Introduction', INTRO], ['The Tide Tables', BODY], ['Works Cited', SOURCES]];
-const REPORT_NAMES = ['Summary', 'Findings', 'Costs', 'Recommendations'];
+// what choosing MLA sets on each Page (reorg/docKinds.ts, SETUP.mla)
+const MLA = { margins: 'normal', lineSpacing: 2, size: 12, pageNumbers: { on: true, placement: 'top-right' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
+// the Report is the preset's own, made by New (reorg/docKinds.ts, 'report')
+const REPORT_NAMES = ['Executive Summary', 'Introduction', 'Findings', 'Recommendations', 'Appendix'];
 const SUMMARY = `${paras(3)}\n\n${table('Boats landed by berth', 6)}\n\n${paras(2)}`;
+const INTRODUCTION = paras(5);
 const FIND_PARAS = Array.from({ length: 14 }, para), FIND_AFTER = paras(3);
-const COSTS = `${paras(4)}\n\n${table('What each berth costs', 12)}\n\n${paras(3)}`;
 const RECS = `${paras(4)}\n\n- ${para()}\n- ${para()}\n- ${para()}\n\n${paras(4)}`;
+const APPENDIX = `${paras(4)}\n\n${table('What each berth costs', 12)}\n\n${paras(3)}`;
 
 // her words from a break to the end of that line of hers, and what kind of thing stands there
 const fold = (s) => s.replace(/\[\^[^\]]*\]/g, '').replace(/^\s*(?:##+|#\.|[-*•◦▪]|\d+[.)])\s*/, '').replace(/\s+/g, ' ').trim();
@@ -70,20 +74,31 @@ try {
     await ev("window.wrizoCreateJournalPage({ id: 'one', text: 'It was the first night.', createdAt: '2026-12-25T00:00:00.000Z', source: 'page', origin: 'loose' }); localStorage.setItem('wrizo-mode-page-one', 'drafting'); window.wrizoFlushNow(); history.replaceState(null, '', '/?reorg=1#/page/one'); null");
     await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.wz-reorg-rail')", { label: 'her desk', timeout: 45000 }); await sleep(2500);
 
-    // A: a Poetry Collection, made by New as a writer makes it
-    const before = new Set((await entries()).map((e) => e.id));
-    const made = [await press('[data-category="reorg-docs"]'), await press('.wz-one-new', 1200), await press('[data-new-more="poem"]', 700), await press('[data-new-list="poem"] [data-new-preset="poetry-collection"]', 2500)];
-    await ev("location.hash = '#/page/one'; null"); await sleep(1500);
-    const poemPages = (await entries()).filter((e) => !before.has(e.id));
-    const poemIds = Object.fromEntries(poemPages.map((e) => [e.name, e.id]));
+    // a document made by New, as a writer makes it: its Sections' ids by their names
+    const madeBy = async (steps) => {
+      const before = new Set((await entries()).map((e) => e.id));
+      const done = [];
+      for (const step of steps) done.push(await step());
+      await sleep(1000);
+      return { ok: done.every(Boolean), ids: Object.fromEntries((await entries()).filter((e) => !before.has(e.id)).map((e) => [e.name, e.id])) };
+    };
+    const docs = () => press('[data-category="reorg-docs"]'), fresh = () => press('.wz-one-new', 1200);
 
-    // B and C: a paper in MLA, and a Report
-    await ev(`(() => { const W = window; const make = (project, settings, pages) => { const p = W.wrizoCreateProject(project), pid = p.id ?? p; if (settings) W.wrizoPatchProject(pid, { docSettings: settings });
-        pages.forEach(([id, name, text, page], i) => { W.wrizoCreateJournalPage({ id, createdAt: '2026-04-01T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: pid, text, pageType: 'manuscript' });
-          W.wrizoPatchEntry(id, { orderIndex: i, pageSettings: { name, ...page } }); localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); }); };
-      ${J(Object.entries(POEMS).filter(([n]) => poemIds[n]).map(([n, text]) => [poemIds[n], text]))}.forEach(([id, text]) => { W.wrizoPatchEntry(id, { text }); localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); });
-      make('The Harbour Wall', { menuType: 'paper', styleGuide: 'mla' }, ${J(PAPER.map(([n, text], i) => [`mla-${i}`, n, text, {}]))});
-      make('Harbour Survey', null, ${J([['rp-0', 'Summary', SUMMARY], ['rp-1', 'Findings', FIND_PARAS.slice(0, 8).join('\n\n')], ['rp-2', 'Costs', COSTS], ['rp-3', 'Recommendations', RECS]].map(([id, n, text]) => [id, n, text, { size: 11, lineSpacing: 1.6 }]))});
+    // A: a Poetry Collection
+    const poems = await madeBy([docs, fresh, () => press('[data-new-more="poem"]', 700), () => press('[data-new-list="poem"] [data-new-preset="poetry-collection"]', 2500)]);
+    await ev("location.hash = '#/page/one'; null"); await sleep(1500);
+    // C: a Report, found by its name among every kind
+    const report = await madeBy([docs, fresh, () => press('[data-new-every]', 900), async () => { await ev("document.querySelector('[data-new-search]')?.focus(); null"); await app.typeKeys('Report'); await sleep(900); return true; }, () => press('[data-new-found] [data-new-preset="report"]', 2500)]);
+    await ev("location.hash = '#/page/one'; null"); await sleep(1500);
+    const poemIds = poems.ids, reportIds = report.ids;
+
+    // their words; and B, a paper in MLA, with what choosing MLA sets
+    const filled = [...Object.entries(POEMS).map(([n, text]) => [poemIds[n], text]), ...Object.entries({ 'Executive Summary': SUMMARY, Introduction: INTRODUCTION, Findings: FIND_PARAS.slice(0, 8).join('\n\n'), Recommendations: RECS, Appendix: APPENDIX }).map(([n, text]) => [reportIds[n], text])].filter(([id]) => id);
+    await ev(`(() => { const W = window;
+      ${J(filled)}.forEach(([id, text]) => { W.wrizoPatchEntry(id, { text }); localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); });
+      const p = W.wrizoCreateProject('The Harbour Wall'), pid = p.id ?? p; W.wrizoPatchProject(pid, { docSettings: { menuType: 'paper', styleGuide: 'mla' } });
+      ${J(PAPER.map(([n, text], i) => [`mla-${i}`, n, text]))}.forEach(([id, name, text], i) => { W.wrizoCreateJournalPage({ id, createdAt: '2026-04-01T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: pid, text, pageType: 'manuscript' });
+        W.wrizoPatchEntry(id, { orderIndex: i, pageSettings: { name, ...${J(MLA)} } }); localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); });
       return W.wrizoFlushNow(); })()`);
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoPatchEntry && !!window.wrizoFiles", { label: 'the three documents', timeout: 45000 });
     await ev(`window.__blobs = []; HTMLAnchorElement.prototype.click = function () {}; const real = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = real(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; null`);
@@ -167,7 +182,7 @@ try {
       await go(poemIds['Poem 1']);
       const { pdf, gotPdf, gotWord } = await filesOf('poems');
       const v = judge('poems', counts, POEMS, pdf, [...names, 'Title Page', 'Table of Contents', 'Contents']);
-      ok('TA1 a Poetry Collection: the count says the PDF\'s pages, and each of its breaks begins one', made.every(Boolean) && counts.length === names.length && gotPdf && gotWord && v.pass, { made, files: [gotPdf, gotWord], ...v.got });
+      ok('TA1 a Poetry Collection: the count says the PDF\'s pages, and each of its breaks begins one', poems.ok && counts.length === names.length && gotPdf && gotWord && v.pass, { made: [poems.ok, Object.keys(poemIds)], files: [gotPdf, gotWord], ...v.got });
     }
 
     // TA2
@@ -189,23 +204,24 @@ try {
       const fid = added && added.ok ? added.ref.replace(/^file:/, '') : '';
       const PICTURE = `![The harbour at dawn](file:${fid}){w=640 h=400 alt=A%20harbour%20at%20dawn}`;
       let findings = '', at = null, tried = [];
-      for (let n = 3; n <= FIND_PARAS.length && at === null; n += 1) {
+      const sid = reportIds['Executive Summary'], fnd = reportIds.Findings;
+      for (let n = 3; n <= FIND_PARAS.length && at === null && sid && fnd; n += 1) {
         const text = [...FIND_PARAS.slice(0, n), PICTURE, FIND_AFTER].join('\n\n');
-        await go('rp-0');
-        await ev(`window.wrizoPatchEntry('rp-1', { text: ${J(text)} }); window.wrizoFlushNow(); null`);
-        const c = await countOf('rp-1');
+        await go(sid);
+        await ev(`window.wrizoPatchEntry(${J(fnd)}, { text: ${J(text)} }); window.wrizoFlushNow(); null`);
+        const c = await countOf(fnd);
         const o = text.indexOf(PICTURE);
         tried.push([n, c?.total, (c?.breaks ?? []).includes(o)]);
         if (fid && (c?.breaks ?? []).includes(o)) { findings = text; at = o; }
       }
-      const texts = { Summary: SUMMARY, Findings: findings, Costs: COSTS, Recommendations: RECS };
+      const texts = { 'Executive Summary': SUMMARY, Introduction: INTRODUCTION, Findings: findings, Recommendations: RECS, Appendix: APPENDIX };
       const counts = [];
-      for (let i = 0; i < REPORT_NAMES.length; i += 1) counts.push({ name: REPORT_NAMES[i], c: await countOf(`rp-${i}`) });
-      await go('rp-1');
+      for (const n of REPORT_NAMES) if (reportIds[n]) counts.push({ name: n, c: await countOf(reportIds[n]) });
+      await go(fnd);
       const { pdf, gotPdf, gotWord } = await filesOf('report');
       const v = judge('report', counts, texts, pdf, REPORT_NAMES);
       const picture = v.on.find((s) => s.kind === 'picture');
-      ok('TA3 a Report with two tables and a picture at a page\'s foot: the same, and the picture heads the next page', at !== null && gotPdf && gotWord && v.pass && !!picture, { tried, files: [gotPdf, gotWord], picture: picture?.page ?? null, ...v.got });
+      ok('TA3 a Report with two tables and a picture at a page\'s foot: the same, and the picture heads the next page', report.ok && counts.length === REPORT_NAMES.length && at !== null && gotPdf && gotWord && v.pass && !!picture, { made: [report.ok, Object.keys(reportIds)], tried, files: [gotPdf, gotWord], picture: picture?.page ?? null, ...v.got });
     }
   });
 } catch (e) { ok('the run ended', false, String(e?.stack ?? e).slice(0, 500)); }
