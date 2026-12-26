@@ -21,8 +21,8 @@ try {
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); null");
     await app.reload();
     await until("typeof window.wrizoCreateJournalPage === 'function' && !document.querySelector('.wz-splash')", 'the seams', 30000);
-    const AT = '2026-05-01T00:00:00.000Z', card = (id, x, text) => ({ id, kind: 'text', x, y: 0.25, w: 0.22, h: 0.3, z: 1, text, updatedAt: AT });
-    await ev(`(() => { const W = window; W.wrizoTheme.set('machina'); W.wrizoCreateJournalPage({ id: 'cl-b', text: 'Lists', pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'loose', boxes: ${J([card('c1', 0.1, 'Things to pack\n- one'), card('c2', 0.4, 'Plain'), card('c3', 0.7, 'Order'), { ...card('c4', 0.1, 'First\n- one\n- two\n#. three\n> four\nLast'), y: 0.62 }])} }); W.wrizoFlushNow(); location.hash = '#/page/cl-b'; return true; })()`);
+    const AT = '2026-05-01T00:00:00.000Z', card = (id, x, text) => ({ id, kind: 'text', x, y: 0.25, w: 0.2, h: 0.3, z: 1, text, updatedAt: AT });
+    await ev(`(() => { const W = window; W.wrizoTheme.set('machina'); W.wrizoCreateJournalPage({ id: 'cl-b', text: 'Lists', pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'loose', boxes: ${J([card('c1', 0.02, 'Things to pack\n- one'), card('c2', 0.27, 'Plain'), card('c3', 0.52, 'Order'), card('c4', 0.77, 'First\n- one\n- two\n#. three\n> four\nLast')])} }); W.wrizoFlushNow(); location.hash = '#/page/cl-b'; return true; })()`);
     await until("document.querySelectorAll('[data-card-id], [data-box-id]').length >= 3", 'the Board'); await sleep(1200);
     const said = () => ev("(document.querySelector('.board-popup-editor')?.innerText ?? '').replace(/\\u200b/g, '')");
     const open = async (id) => {
