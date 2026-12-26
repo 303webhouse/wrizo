@@ -79,7 +79,7 @@ await withHarness(async (app) => {
 
   await caretAt('Maren', false); await sleep(200);
   const inkBefore = await inkNow();
-  await ev("window.__ink = null; window.addEventListener('input', () => requestAnimationFrame(() => { window.__ink = [...document.querySelectorAll('.wz-ink-sheet canvas')].map((c) => c.width > 1 ? c.toDataURL() : '').join('|'); }), { capture: true, once: true }); null");
+  await ev("window.__ink = null; window.addEventListener('keydown', () => requestAnimationFrame(() => { window.__ink = [...document.querySelectorAll('.wz-ink-sheet canvas')].map((c) => c.width > 1 ? c.toDataURL() : '').join('|'); }), { capture: true, once: true }); null");
   await app.key('Enter'); await sleep(600);
   const atFrame = await ev('window.__ink'), later = await inkNow();
   const s1 = await state();
