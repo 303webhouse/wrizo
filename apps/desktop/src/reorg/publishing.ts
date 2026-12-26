@@ -260,7 +260,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
         return { md: put(f.md, 'md'), txt: put(f.txt, 'txt'), src: f.src, html: put(held, 'html'), figures: cast.figures, webHeld: held };
       } } : {}),
       ...(index ? { index, builds: (_c: readonly string[], ids: readonly string[]) => fields(indexAs(ids, null, false)), indexPaged: (ids: readonly string[], plan: PubPlan | null) => fields(indexAs(ids, plan, true)) } : {}),
-      ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : story ? { face: STORY_FACE_NAME[story] } : {}),
+      ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : story ? { face: STORY_FACE_NAME[story], dress: true as const } : {}),
       ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
       ...pageKeys(e),
     });

@@ -55,6 +55,15 @@ export interface PubPart {
   hang?: boolean;
   /** those rows, once chosen: Word and the PDF set each with its page */
   toc?: readonly { id: string; name: string; level: number; bare?: boolean }[];
+  /** THE WHOLE DOCUMENT AS SHE FORMATS IT IN THE EXPORT WINDOW (Nick, Dec 25, 10:12 pm; reorg/docFormat.ts dresses every part alike). Absent: as before, to the letter */
+  justify?: true;
+  /** true: each of her paragraphs begins half an inch in, with no room between them; false: none does, with room between, even under a guide */
+  firstLine?: boolean;
+  nameAt?: 'left' | 'center';
+  /** which of the face, the size and the line spacing she picked there: a Page's own size goes to Word as before, never to the PDF or the web page */
+  picked?: { face?: true; size?: true; lineSpacing?: true };
+  /** its `face` is an in-world document's dress (store/storyDocs.ts), not one she chose: the PDF keeps its own */
+  dress?: true;
 }
 
 export interface PubText {
