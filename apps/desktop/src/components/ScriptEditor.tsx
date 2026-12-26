@@ -207,7 +207,8 @@ export function ScriptEditor({ id }: { id: string }) {
 
   // a stage play or a screenplay: one fact on the Page (store/scriptMetrics.ts), read as it stands: a stage preset gives it to the page she has open
   const form = useSyncExternalStore(subscribe, () => scriptFormOf((storedRowToken(id).row ?? initialEntry) as JournalEntry | undefined));
-  const commit = (list: ScriptEl[], i: number) => commitElement(list, i, form);
+  const cameTo = useRef<ScriptEl | null>(null);   // the open line as it stood when she came to it (store/scriptSmartText.ts: a (CONT'D) she takes out stays out)
+  const commit = (list: ScriptEl[], i: number) => commitElement(list, i, form, list[i]?.id === cameTo.current?.id ? cameTo.current : null);
   const elementsRef = useRef(elements);
   elementsRef.current = elements;
   const scenesRef = useRef<Scene[]>(initialDoc.scenes);
@@ -547,6 +548,8 @@ export function ScriptEditor({ id }: { id: string }) {
     after: (type) => enterAfter(type, form), numbered: (n) => TYPE_CYCLE[n - 1], undo: (back) => stepHistoryRef.current(back),
   });
   useEffect(() => { quietMount.current = false; }, [choosing.passage]);   // (a line drawn again because the keyboard went to a field took neither it nor the scroll)
+  const openId = elements[activeIndex]?.id;
+  useLayoutEffect(() => { cameTo.current = elements[activeIndex] ?? null; }, [openId]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!initialEntry) return null;
 
   // SCRIPT #1 — take the stored lines after a replace or its Undo (the page has already saved its typing). The live line is rewritten in place, the way an
