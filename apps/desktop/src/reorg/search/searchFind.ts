@@ -2,6 +2,7 @@ import type { Box, JournalEntry } from '../../types';
 import { citesIn } from '../../store/citeMarks';
 import { rowsOfCard } from '../../store/cardKinds';
 import { firstLine } from '../../store/entryText';
+import { stripLine } from '../../store/markRuns';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getDrawers, getJournalEntry } from '../../store/persistence';
 import { partsOfDoc } from '../partsSeam';
@@ -33,8 +34,18 @@ export function findAll(text: string, q: string): number[] {
   return out;
 }
 
+/** The lines one find stands in, as the Page shows them (no asterisks round a bold word), and where the find is in them (the tablet walk, Dec 25: a row said "did not **lift** till"). Far enough out on both
+ *  sides that an ellipsis still stands where her words go on. */
+export function asShown(text: string, at: number, len: number): { text: string; at: number; len: number } {
+  const from = text.lastIndexOf('\n', Math.max(0, at - 60)) + 1, end = text.indexOf('\n', at + len + 80);
+  const marked = [text.slice(from, at), text.slice(at, at + len), text.slice(at + len, end < 0 ? text.length : end)].join('\u0001');
+  const cut = marked.split('\n').map((l) => stripLine(l, { lists: true })).join('\n').split('\u0001');
+  return cut.length === 3 ? { text: cut.join(''), at: cut[0]!.length, len: cut[1]!.length } : { text, at, len };
+}
+
 /** A few words either side of one find (the prototype's snippet): [before, the word, after], with an ellipsis where the text goes on. */
-export function snippet(text: string, at: number, len: number): [string, string, string] {
+export function snippet(raw: string, rawAt: number, rawLen: number): [string, string, string] {
+  const { text, at, len } = asShown(raw, rawAt, rawLen);
   let from = Math.max(0, at - 22);
   let to = Math.min(text.length, at + len + 30);
   if (from > 0) { const sp = text.indexOf(' ', from); if (sp !== -1 && sp < at) from = sp + 1; }

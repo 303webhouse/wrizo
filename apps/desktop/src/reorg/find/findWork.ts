@@ -2,6 +2,7 @@
 import { getJournalEntries, getProject, getSystemKind } from '../../store/persistence';
 import { firstLine } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
+import { asShown } from '../search/searchFind';
 import type { Box, JournalEntry } from '../../types';
 
 export interface Found { key: string; kind: 'person' | 'page' | 'card'; text: string; at: number; len: number; where: string; entryId: string; boxId: string | null; /** a find on a Page: where in her words it stands */ pos?: number }
@@ -48,15 +49,15 @@ export function findInWork(raw: string): Found[] {
           const who = lines[0] ?? '', i = who.toLowerCase().indexOf(q);
           if (i >= 0 && people.length < EACH) people.push({ key: `${e.id}|${box.id}`, kind: 'person', text: who, at: i, len: q.length, where: lines[1] ?? firstLine(e.text ?? '').trim(), entryId: e.id, boxId: box.id });
         } else if (cards.length < EACH) {
-          const a = around(text, at, q.length);
-          cards.push({ key: `${e.id}|${box.id}`, kind: 'card', text: a.text, at: a.at, len: q.length, where: firstLine(e.text ?? '').trim(), entryId: e.id, boxId: box.id });
+          const s = asShown(text, at, q.length), a = around(s.text, s.at, s.len);
+          cards.push({ key: `${e.id}|${box.id}`, kind: 'card', text: a.text, at: a.at, len: s.len, where: firstLine(e.text ?? '').trim(), entryId: e.id, boxId: box.id });
         }
       }
     } else if (pages.length < EACH) {
       const text = e.text ?? '', at = text.toLowerCase().indexOf(q);
       if (at < 0) continue;
-      const a = around(text, at, q.length);
-      pages.push({ key: e.id, kind: 'page', text: a.text, at: a.at, len: q.length, where: inDoc(e), entryId: e.id, boxId: null, pos: at });
+      const s = asShown(text, at, q.length), a = around(s.text, s.at, s.len);
+      pages.push({ key: e.id, kind: 'page', text: a.text, at: a.at, len: s.len, where: inDoc(e), entryId: e.id, boxId: null, pos: at });
     }
   }
   return [...people, ...pages, ...cards];
