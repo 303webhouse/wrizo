@@ -50,8 +50,12 @@ await withHarness(async (app) => {
 
   await ev(`history.replaceState(null, '', '/?reorg=1&plans=1#/page/${timeline?.id}'); null`);
   await app.reload();
-  await soft("!!document.querySelector('.board-canvas [data-box-id]')", 15000);
+  // successor (Fable, Dec 26): a Board of events opens on its line (reorg/timeline/TimelineView.tsx); the question is asked there, and on the Card in Cards as before
+  await soft("!!document.querySelector('[data-timeline-event]')", 15000);
   await sleep(900);
+  const line = await ev("[...document.querySelectorAll('[data-timeline-event]')].map((e) => ({ asks: e.querySelector('.wz-tl-asks')?.textContent.trim() ?? '', words: e.querySelector('.wz-tl-words')?.textContent.trim() ?? '' }))");
+  await click('.show-as-btn[data-view="open"]', 900);
+  await soft("!!document.querySelector('.board-canvas [data-box-id]')", 15000);
   const face = await ev("(() => { const t = document.querySelector('.board-canvas .board-text[data-prompt]'); return t ? { prompt: t.getAttribute('data-prompt'), words: t.textContent.trim() } : null; })()");
 
   await boot();
@@ -59,7 +63,8 @@ await withHarness(async (app) => {
   const made = inquiry.flatMap((b) => cards(b));
   ok('E2: Investigation’s numbered Cards are empty with their gray questions; no Card of the new Project says "(1)"',
     made.length >= 6 && made.every((c) => !/\(\d+\)/.test(c.text)) && made.filter((c) => c.text === '' && !!c.prompt).length >= 6, { boards: inquiry.map((b) => [b.text, cards(b).map((c) => (c.text || `gray: ${c.prompt}`).slice(0, 40))]) });
-  ok('E3: on the Board the Card shows the gray question', face?.prompt === 'What happened here?' && face.words === '', face);
+  //> ok('E3: on the Board the Card shows the gray question', face?.prompt === 'What happened here?' && face.words === '', face);
+  ok('E3: on the Board the line and the Card both show the gray question', line.length === 1 && line[0].asks === 'What happened here?' && line[0].words === '' && face?.prompt === 'What happened here?' && face.words === '', { line, face });
 }, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);
 
 const passed = checks.filter((c) => c.pass).length;

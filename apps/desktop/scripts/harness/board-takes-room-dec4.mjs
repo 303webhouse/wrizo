@@ -179,9 +179,11 @@ await withHarness(async (app) => {
     // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has a strip on its left and two squares on its right, and no handle; board-frame-dec25 B1 to B3). The line as it stood:
     //> const wizard = await pressFound(item('/^From a /'));
     const wizard = await pressFound("document.querySelector('[data-board-edge=preset]')");
-    // the redesign's picker: a door first, then a Preset's card
-    const door = wizard && await pressFound("document.querySelector('[data-board-presets] [data-door=story]')");
-    const picked = door && await pressFound("document.querySelector('[data-board-presets] .wz-bp-card[data-deck-id=three-act]') || document.querySelector('[data-board-presets] .wz-bp-card[data-deck-id]')");
+    // SUCCESSOR (FIX, Dec 26, L122: PRESETS-B's board-every makes a Board's presets New's own window; a Preset is pressed there). As it stood, verbatim:
+    //> // the redesign's picker: a door first, then a Preset's card
+    //> const door = wizard && await pressFound("document.querySelector('[data-board-presets] [data-door=story]')");
+    //> const picked = door && await pressFound("document.querySelector('[data-board-presets] .wz-bp-card[data-deck-id=three-act]') || document.querySelector('[data-board-presets] .wz-bp-card[data-deck-id]')");
+    const picked = wizard && await pressFound("document.querySelector('[data-new-window] [data-deck-id=three-act]') || document.querySelector('[data-new-window] [data-deck-id]')");
     for (let i = 0; i < 10 && await ev("!!document.querySelector('.deck-wizard-backdrop')"); i += 1) {
       await pressFound("document.querySelector('.deck-wizard-deal:not([disabled]), .deck-wizard-continue:not([disabled])') || document.querySelector('.deck-wizard-option-btn')");
     }

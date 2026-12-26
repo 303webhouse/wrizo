@@ -4,7 +4,7 @@
 .wz-new-head{ display:flex; align-items:baseline; gap:22px; margin-bottom:28px; }
 .wz-new-head h2{ margin:0; font-family:var(--font-contentLabel); font-size:30px; font-weight:600; text-transform:none; letter-spacing:normal; }
 .wz-new-place{ position:relative; }
-.wz-new .wz-new-place > button{ background:none; border:0; padding:0; color:var(--text-mid); font:inherit; font-size:15px; cursor:pointer; }
+.wz-new .wz-new-place > button{ min-height:36px; background:none; border:0; padding:0; color:var(--text-mid); font:inherit; font-size:15px; cursor:pointer; }
 .wz-new .wz-new-every-btn{ display:inline-flex; align-items:center; gap:10px; margin-left:auto; height:40px; padding:0 16px; background:color-mix(in srgb, var(--text-hi) 7%, transparent); border:0; color:var(--text-hi); font:inherit; font-size:15px; cursor:pointer; }
 .wz-new .wz-new-x{ align-self:center; width:36px; height:36px; margin-left:auto; padding:0; background:none; border:0; color:var(--text-hi); font-size:22px; cursor:pointer; }
 .wz-new .wz-new-every-btn + .wz-new-x{ margin-left:0; }
@@ -20,7 +20,7 @@
 .wz-new .wz-new-more{ position:absolute; top:10px; right:10px; width:36px; height:36px; padding:0; background:none; border:0; border-radius:0; box-shadow:none; color:var(--text-mid); font-size:16px; cursor:pointer; }
 .wz-new .wz-new-more:hover, .wz-new .wz-new-more:focus-visible, .wz-new .wz-new-more[aria-expanded='true']{ color:var(--choice); }
 .wz-new-list{ position:absolute; z-index:2; top:48px; right:0; min-width:240px; max-height:320px; overflow:auto; margin:0; padding:6px 0; list-style:none; background:var(--chrome-surface); border:1px solid var(--ink-border-strong); box-shadow:0 10px 30px rgba(0,0,0,.35); }
-.wz-new-place .wz-new-list{ top:28px; left:0; right:auto; }
+.wz-new-place .wz-new-list{ top:36px; left:0; right:auto; }
 .wz-new-list[data-up]{ top:auto; bottom:calc(100% - 10px); }
 .wz-new .wz-new-list button, .wz-new .wz-new-found button{ display:block; width:100%; min-height:36px; padding:0 14px; background:none; border:0; border-radius:0; box-shadow:none; color:var(--text-hi); font:inherit; font-size:15px; text-align:left; text-transform:none; letter-spacing:normal; cursor:pointer; }
 .wz-new .wz-new-list button:is(:hover, :focus-visible), .wz-new .wz-new-found button:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 8%, transparent); outline:none; }
@@ -54,3 +54,4 @@
 }
 :root[data-nomad][data-theme='nomad'] .wz-new, :root[data-nomad][data-theme='nomad'] .wz-new-list{ border:0; }
 :root[data-nomad][data-theme='nomad'] .wz-new .wz-new-tile:focus-visible{ border-color:var(--choice); }
+.wz-new .wz-drawer-note-btn{ transition:none; }   /* nothing in New's lists moves, as nothing in the picker did (machina-forms M1) */

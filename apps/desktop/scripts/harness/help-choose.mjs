@@ -174,8 +174,11 @@ await withHarness(async (app) => {
   // PARKED (PRESETS-B, Dec 4: the full library is a search, the doors and cards; Fable, Dec 4, 5:05 pm), verbatim:
   //>const lib = await app.evalJs("({ dialog: !!document.querySelector('.deck-wizard-dialog'), rows: document.querySelectorAll('.deck-wizard-deck-row').length })");
   //>ok('B2: "Browse the shelves" opens the full library (the deck wizard on its list of decks)', lib.dialog && lib.rows >= 10, JSON.stringify(lib));
-  const lib = await app.evalJs("({ dialog: !!document.querySelector('.deck-wizard-dialog'), doors: document.querySelectorAll('.wz-bp [data-door]').length, search: !!document.querySelector('.wz-bp [data-bp-search]') })");
-  ok('B2 [PRESETS successor]: "All Presets" opens the full library (the deck wizard on its search and its doors)', lib.dialog && lib.doors >= 5 && lib.search, JSON.stringify(lib));
+  // SUCCESSOR (TUTOR-B, Dec 26: a Board's Presets door opens New's own view (presets-b/board-every; Fable, Dec 25, 7:49 am)). As it stood:
+  //>const lib = await app.evalJs("({ dialog: !!document.querySelector('.deck-wizard-dialog'), doors: document.querySelectorAll('.wz-bp [data-door]').length, search: !!document.querySelector('.wz-bp [data-bp-search]') })");
+  //>ok('B2 [PRESETS successor]: "All Presets" opens the full library (the deck wizard on its search and its doors)', lib.dialog && lib.doors >= 5 && lib.search, JSON.stringify(lib));
+  const lib = await app.evalJs("({ view: !!document.querySelector('[data-new-window][data-view=\"board\"]'), families: document.querySelectorAll('[data-new-window] [data-new-group]').length, search: !!document.querySelector('[data-new-window] [data-new-search]') })");
+  ok('B2 [New successor]: "All Presets" opens New\'s view of every preset (its families by name, and its search)', lib.view && lib.families >= 5 && lib.search, JSON.stringify(lib));
 
   // ---- L4 / L5: Q3's landing is honoured by the host (TOOLS #9). short story / events and pressure deals at once (no deck question), so each answer lands straight on the dealt board.
   const landAs = async (q3) => {

@@ -51,7 +51,9 @@ const pins = (text) => ({
   toggle: /if \(existing\) \{\n\s*setBoxes\(prev => prev\.filter\(x => x\.id !== existing\.id\)\);/.test(text) && /kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: maxZ \+ 1, connA: src, connB: tid/.test(text),
   cancelOnEmpty: /if \(connect\.moved\) \{ endConnect\(\); return; \}/.test(text),
   linesOnlyInMode: /if \(threadArmedFrom != null\) \{\n\s*const src = boxes\.find\(b => b\.id === threadArmedFrom\);/.test(text) && !/\{connections\.map\(conn => \{\n\s*const a = boxes\.find/.test(text),
-  sameBoard: /LINKABLE = new Set<string>\(\['text', 'ink', 'page-pin'\]\)/.test(text),
+  // PARKED, NOT DELETED (NOMAD, Dec 26): the kinds a line may join are named once, in components/board/cardKeys.ts, for the pointer and for the keys
+  //> sameBoard: /LINKABLE = new Set<string>\(\['text', 'ink', 'page-pin'\]\)/.test(text),
+  sameBoard: /import \{ LINKABLE \} from '\.\/cardKeys'/.test(text) && /LINKABLE: ReadonlySet<string> = new Set\(\['text', 'ink', 'page-pin'\]\)/.test(fs.readFileSync(path.join(SRC, 'components', 'board', 'cardKeys.ts'), 'utf8')),
   footersOn: /const footerOn = true;/.test(text),
 });
 {

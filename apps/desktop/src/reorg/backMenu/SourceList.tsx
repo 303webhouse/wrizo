@@ -13,6 +13,7 @@ import { pendingAssetsFocus, subscribeAssetsFocus, takeAssetsFocus, type AssetsF
 import { readOpenKinds, sourceCount, writeOpenKinds, type SourceEntry, type SourceKind, type SourceSection } from './sourceKinds';
 import { SourceIcon } from './sourceIcons';
 import { InkTip } from '../../components/ink/InkTip';
+import { besideFits } from '../split/splitStore';
 
 // THE SOURCES TAB'S LIST (drawn by ConnectionsDrawerPanel under the reorg's `back` prop; Nick's Nov 30 review, section 10): "Sources (n)", then a group per KIND (sourceKinds.ts), each with its own icon and count,
 // closed unless she opened it before (remembered on this device). It replaces the group per Section: a row connected to another Section of the Doc says that Section's name. It owns no state of her work and writes
@@ -157,7 +158,7 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
   // the row's one menu (Nick, Dec 1: its three dots, a right-click and the menu key open the same list). One flat list: open beside, a Section to send it to, a colour, remove.
   // The buttons on the row wake on hover or focus (28-menus-clean.css) and stay for the keyboard; the list is what the frame draws, flat until the host grows a submenu.
   const menuOf = (asset: GraftTarget, title: string, acts: OwnerActs, extra: { beside?: () => void; remove?: () => void; board?: () => void }): ContextMenuItem[] => [
-    ...(extra.beside ? [{ label: t('reorgSplitOpen'), disabled: !!besideNote, onSelect: extra.beside } as ContextMenuItem] : []),
+    ...(extra.beside && besideFits() ? [{ label: t('reorgSplitOpen'), disabled: !!besideNote, onSelect: extra.beside } as ContextMenuItem] : []),
     ...(extra.board ? [{ label: t('reorgAssetsOpenBoard'), onSelect: extra.board } as ContextMenuItem] : []),
     ...acts.parts.map((p) => ({ label: `${t('reorgToPart')} ${p.word}`, onSelect: () => acts.onToPart(asset, title, p.id) } as ContextMenuItem)),
     null,

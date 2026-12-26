@@ -15,11 +15,12 @@ import { saidKept, saidKind, saidPicture } from './whereSaidRead';
 import { summonSaid } from './whereSaidState';
 import { useTheme } from '../store/theme';
 import { fromCharacter, screenOn } from './character/door';
-import { openSplit, splitBlocked } from './split/splitStore';
+import { openSplit, besideFits, splitBlocked } from './split/splitStore';
 import { characterKey, locationKey } from '../store/scriptNames';
 import type { RenamePlace } from '../store/scriptRename';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { cardsNamed, type NamedCard } from '../store/cardNames';
+import { askRename, useAskedRename } from './scriptHost';
 import { namesView, nextPlace, type NamePlace, type NameRow, type NamesView } from './scriptNamesView';
 import type { ScriptEl } from '../types';
 
@@ -50,6 +51,9 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
   const [counted, setCounted] = useState<{ view: NamesView; cards: NamedCard[]; ms: number; n: number } | null>(null);
   const times = useRef(0);
   const [renaming, setRenaming] = useState<string | null>(null);
+  // Check This Script asks for a rename from Feedback (reorg/scriptHost.ts): the seldom name, with the other one offered as the new
+  const asked = useAskedRename();
+  useEffect(() => { if (asked && open) { setSaid(null); setRenaming(asked.name); } }, [asked, open]);   // eslint-disable-line react-hooks/exhaustive-deps
   const theme = useTheme();
   const [said, setSaid] = useState<string | null>(null);
   const count = useCallback(() => {
@@ -71,7 +75,7 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
 
   if (!counted) return <div className="wz-names" data-script-names="" data-counts={0} />;
   if (renaming) {
-    return <ScriptRename host={host} name={renaming} open={open} onClose={() => setRenaming(null)} onDone={(done: Renamed) => { keepRename(host.script(), done); setSaid(null); setRenaming(null); count(); }} />;
+    return <ScriptRename key={renaming} host={host} name={renaming} offered={asked?.name === renaming ? asked.to : undefined} open={open} onClose={() => { askRename(null); setRenaming(null); }} onDone={(done: Renamed) => { askRename(null); keepRename(host.script(), done); setSaid(null); setRenaming(null); count(); }} />;
   }
   const done = lastRename(host.script());
   const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
@@ -100,7 +104,7 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
   const face = (row: NameRow, speaks: boolean): CastFace => {
     const card = cardsNamed(row.name, cards)[0];
     const boards = card ? [{ id: card.board, name: '', boxes: liveBoxes(getJournalEntry(card.board)?.boxes) }] : [];
-    const beside = card && speaks && saidKind(boards, card.board, card.card.id) && screenOn('person', theme) && !splitBlocked(undefined);
+    const beside = card && speaks && saidKind(boards, card.board, card.card.id) && screenOn('person', theme) && !splitBlocked(undefined) && besideFits();
     const count = speaks ? row.speeches : row.scenes;
     return {
       key: row.name, name: row.name, count, here: row.places.filter((p) => p.section === section).length,

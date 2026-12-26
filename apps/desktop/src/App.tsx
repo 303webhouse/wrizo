@@ -629,6 +629,8 @@ export function App() {
         <Route path="/page/:id" element={<PageEditor />} />
         <Route path="/world/:id" element={<Suspense fallback={null}><WorldRoom /></Suspense>} />
         <Route path="/who/:board/:card" element={<Suspense fallback={null}><CharacterRoom /></Suspense>} />
+        {/* an address that is no place (an old bookmark, a letter typed wrong) opens the front door, not an empty room (Fable, Dec 26) */}
+        <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Boundary>
         </AppMain>

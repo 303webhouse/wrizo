@@ -233,8 +233,11 @@ await withHarness(async (app) => {
     cards: (JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').find(e => e.id === 'bg1-lane-board')?.boxes || []).filter(b => b.kind === 'text').length,
     popup: !!document.querySelector('.board-popup'),
   })`);
-  ok('S1: New Card in STORYBOARD adds a real card and the row goes — and no card popup is armed in a projection that cannot render one (the OPEN-only popup gate)',
-    afterCardInSb.row === false && afterCardInSb.cards === 1 && afterCardInSb.popup === false, JSON.stringify(afterCardInSb));
+  // SUCCESSOR (Fable, Dec 25, 11:09 am: a Card added from the Storyboard opens).
+  //> ok('S1: New Card in STORYBOARD adds a real card and the row goes — and no card popup is armed in a projection that cannot render one (the OPEN-only popup gate)',
+  ok('S1: New Card in STORYBOARD adds a real card and the row goes, and the new Card opens, as it does in Cards',
+    //> afterCardInSb.row === false && afterCardInSb.cards === 1 && afterCardInSb.popup === false, JSON.stringify(afterCardInSb));
+    afterCardInSb.row === false && afterCardInSb.cards === 1 && afterCardInSb.popup === true, JSON.stringify(afterCardInSb));
 
   // ==========================================================================
   // S1 — gone the instant there is furniture (OPEN), via a trusted door press.
@@ -254,8 +257,11 @@ await withHarness(async (app) => {
   // ==========================================================================
   await freshBoard(app, 'bg1-deck-board', [], LAPTOP_W, 900);
   await clickDoor(app, 'loadDeck');
-  ok('S1: Templates opens the deck library (DeckWizard) — on this explicit press, never ambiently',
-    (await app.evalJs("!!document.querySelector('.deck-wizard, .deck-wizard-backdrop')")) === true,
+  // SUCCESSOR (the Presets door opens New's own view since board-every, L122).
+  //> ok('S1: Templates opens the deck library (DeckWizard) — on this explicit press, never ambiently',
+  ok('S1: the Presets door opens the New window on a Board\'s presets, on this explicit press, never ambiently',
+    //> (await app.evalJs("!!document.querySelector('.deck-wizard, .deck-wizard-backdrop')")) === true,
+    (await app.evalJs("!!document.querySelector('[data-new-window] [data-board-presets]')")) === true,
     await app.evalJs("document.body.innerText.slice(0, 120)"));
 
   await freshBoard(app, 'bg1-connect-board', [], LAPTOP_W, 900);

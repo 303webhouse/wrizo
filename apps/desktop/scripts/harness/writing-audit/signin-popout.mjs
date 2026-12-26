@@ -14,6 +14,7 @@
 //   P13 the button is never brass at rest (Arbor cream; Flux and Machina the label colour); under the pointer: Arbor brass, Flux cyan with the brass bar, Machina a brass underline; the mutant (brass at rest) turns it red
 //   P14 focus starts in the first field when the panel opens, and a real Tab walk reaches the button with the same brass-on-focus look; the mutant (focus dropped) turns it red
 //   P16 MACHINA: every edge of the panel is on a whole pixel at 1366, 1920 and an odd 1367 (a half pixel read 2.5:1; Fable Nov 18, 4:35 pm); P16M the old build (417 px, left 50% and a translate) turns it red
+//   (Fable, Dec 26) P16 reads the pixels now: each side drawn as one column of the border's own colour (the box itself may end between two pixels, since the panel grows with the window)
 //   P17 MACHINA create-account face at 1366x768 (the live splash): top 8 px under the logo or lower, foot at or above 744, NOTHING scrolls, no sub-line; P17M the old build (42 px fields, the sub-line back) scrolls and turns it red
 //   (#128, Nov 24: P18 parked - its colours were read from scrollbar-color; P18-B reads them from the ::-webkit-scrollbar thumb and track)
 //   P18 MACHINA, a shorter window (1366x560): only the fields scroll; the button row is pinned at the foot (the button does not move when the fields scroll, is in the window, Create my account left and back right on one row), the scroll thumb reads >= 3:1; P18M the old build (the panel scrolls as one) turns it red
@@ -41,6 +42,28 @@
 //   the picture behind the panel is Arbor's own front layer (no ghost doors there); Flux's doors are shapes in the picture ([data-flux-door]). With the flag off every read is as it was.
 // One line per check: `POPOUT [tag] P1 PASS|FAIL ...` and `SIGNIN-POPOUT [tag] PASS|FAIL`. Run: on Actions via writing-audit.yml, script=signin-popout.mjs, configs theme/off/tone/1366 and theme/on/tone/1366.
 import { withHarness } from '../../runtime-verify.mjs';
+import zlib from 'node:zlib';
+// a small PNG reader: 8-bit, RGB or RGBA, not interlaced (what Page.captureScreenshot returns)
+function decode(buf) {
+  let p = 8, w = 0, h = 0, ct = 0; const idat = [];
+  while (p < buf.length) {
+    const len = buf.readUInt32BE(p), type = buf.toString('ascii', p + 4, p + 8), data = buf.subarray(p + 8, p + 8 + len);
+    if (type === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); ct = data[9]; }
+    else if (type === 'IDAT') idat.push(data);
+    p += 12 + len;
+  }
+  const bpp = ct === 6 ? 4 : 3; const raw = zlib.inflateSync(Buffer.concat(idat)); const stride = w * bpp; const out = Buffer.alloc(h * stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)]; const src = y * (stride + 1) + 1; const dst = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? out[dst + x - bpp] : 0, b = y > 0 ? out[dst - stride + x] : 0, c = x >= bpp && y > 0 ? out[dst - stride + x - bpp] : 0; let v = raw[src + x];
+      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1;
+      else if (f === 4) { const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      out[dst + x] = v & 255;
+    }
+  }
+  return { w, h, bpp, px: out };
+}
 import { makeDriver, sleep, THEMES } from './lib/driver.mjs';
 
 process.env.WS_ANON = '1';
@@ -270,17 +293,32 @@ await withHarness(async (app) => {
   }
   if (cfg.theme === 'machina') {
     // ---- P16: whole-pixel edges
-    const whole = (v) => Math.abs(v - Math.round(v)) < 0.02;
-    const EDGES = "(() => { const r = document.querySelector('.wz-popout').getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; })()";
-    const edgesOk = (g) => whole(g.l) && whole(g.r) && whole(g.t) && whole(g.b);
+    // SUCCESSOR (Fable, Dec 26, 12:09 am: the panel grows with the window, so its box can end between two pixels; what matters is the edge as drawn: one column of pixels at full strength, not two at half). The old lines verbatim:
+    //> const whole = (v) => Math.abs(v - Math.round(v)) < 0.02;
+    //> const EDGES = "(() => { const r = document.querySelector('.wz-popout').getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; })()";
+    //> const edgesOk = (g) => whole(g.l) && whole(g.r) && whole(g.t) && whole(g.b);
+    //> for (const [w, h] of [[1366, 768], [1920, 1080], [1367, 768]]) { await app.emulateDpr(1, w, h); await sleep(600); e16.push({ w, ...(await ev(EDGES)) }); }
+    //> check('P16', e16.every(edgesOk), JSON.stringify(e16));
+    // Read from a screenshot: on each side exactly one pixel of the border's own colour, with the panel's own ground next inside it.
+    const drawn = async () => {
+      const g = await ev("(() => { const p = document.querySelector('.wz-popout'), r = p.getBoundingClientRect(), c = getComputedStyle(p); return { l: r.left, r: r.right, t: r.top, b: r.bottom, bc: c.borderLeftColor, bg: c.backgroundColor, w: innerWidth }; })()");
+      const shot = await app.cdp('Page.captureScreenshot', { format: 'png' }); const img = decode(Buffer.from(shot.data, 'base64'));
+      const rgb = (t) => t.match(/\d+/g).slice(0, 3).map(Number), edge = rgb(g.bc), ground = rgb(g.bg), k = img.w / g.w;
+      const is = ([x, y], want) => { const o = (y * img.w + x) * img.bpp; return want.every((v, i) => Math.abs(img.px[o + i] - v) <= 4); };
+      const side = (at, inward, point) => { const full = Array.from({ length: 7 }, (_, i) => Math.floor(at * k) - 3 + i).filter((v) => is(point(v), edge)); return full.length === 1 && is(point(full[0] + inward), ground); };
+      const row = Math.round((g.t + g.b) / 2 * k), mid = Math.round((g.l + g.r) / 2 * k);
+      return { l: g.l, r: g.r, left: side(g.l, 1, (x) => [x, row]), right: side(g.r, -1, (x) => [x, row]), top: side(g.t, 1, (y) => [mid, y]), bottom: side(g.b, -1, (y) => [mid, y]) };
+    };
     const e16 = [];
-    for (const [w, h] of [[1366, 768], [1920, 1080], [1367, 768]]) { await app.emulateDpr(1, w, h); await sleep(600); e16.push({ w, ...(await ev(EDGES)) }); }
-    check('P16', e16.every(edgesOk), JSON.stringify(e16));
+    for (const [w, h] of [[1366, 768], [1920, 1080], [1367, 768]]) { await app.emulateDpr(1, w, h); await sleep(600); e16.push({ w, ...(await drawn()) }); }
+    check('P16', e16.every((g) => g.left && g.right && g.top && g.bottom), JSON.stringify(e16));
     await app.emulateDpr(1, 1366, 768); await sleep(500);
     await ev("(() => { const st = document.createElement('style'); st.id = 'mut-half'; st.textContent = '.wz-arrival .wz-screen.wz-popout{ width:417px !important; left:50% !important; transform:translateX(-50%) !important; }'; document.head.appendChild(st); return true; })()");
     await sleep(300);
-    const m16 = await ev(EDGES);
-    check('P16M', !whole(m16.l) && !edgesOk(m16), `the old build (417 px, left 50%, a translate; landed: left ${m16.l}): P16's read goes RED`);
+    //> const m16 = await ev(EDGES);
+    //> check('P16M', !whole(m16.l) && !edgesOk(m16), `the old build (417 px, left 50%, a translate; landed: left ${m16.l}): P16's read goes RED`);
+    const m16 = await drawn();
+    check('P16M', Math.abs(m16.l - Math.round(m16.l)) > 0.4 && !m16.left && !m16.right, `the old build (417 px, left 50%, a translate; landed: left ${m16.l}) draws each side as two half columns: P16's read goes RED`);
     await ev("document.getElementById('mut-half').remove(); true"); await sleep(200);
     // ---- P17: no scroll at 1366x768
     const FIT = "(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); const r = p.getBoundingClientRect(); const l = document.querySelector('.wz-hero .wz-logo').getBoundingClientRect(); const sub = p.querySelector('.wz-popout-subline'); return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, logoBottom: Math.round(l.bottom * 10) / 10, winH: innerHeight, scrollOver: sc.scrollHeight - sc.clientHeight, panelOver: p.scrollHeight - p.clientHeight, sub: sub ? getComputedStyle(sub).display : null }; })()";

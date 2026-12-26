@@ -58,9 +58,9 @@ export function familyOf(p: Place, cast: readonly PersonRow[]): Family | null {
 export interface Year { event: EventRow; name: string; when?: string }
 
 /** The events that name her, in her Timeline's order: by her name or Also Called in the event's words (the reading Where Did I Say That? uses), or by a line of the event that holds her Card. */
-export function yearsOf(p: Place, words: { event: string; when: string; timeline: string }): Year[] {
-  const board = worldBoards(p.boards, words.timeline, words.event).timeline.board;
-  const time = board ? p.boards.find((b) => b.id === board) : undefined;
+export function yearsOf(p: Place, words: { event: string; when: string; timeline: string }, /** another Timeline than the World's standing one (a Board's own line asks for itself) */ on?: WorldBoard): Year[] {
+  const board = on ? null : worldBoards(p.boards, words.timeline, words.event).timeline.board;
+  const time = on ?? (board ? p.boards.find((b) => b.id === board) : undefined);
   if (!time) return [];
   const found = cardForms(p.boards, p.board.id, p.card.id);
   const rows = timelineRows(time, p.boards, words);

@@ -318,7 +318,9 @@ await withHarness(async (app) => {
   await openPageCategory(app);
   const projectHome = await app.evalJs("document.querySelector('.wz-pageface-home-label')?.textContent");
   // ARCHIVED PARK (#13 step 14): archive/ab3.mjs.parked.md record 2
-  ok('S4/S2 [word-diet successor]: the Page category\'s Where-it-lives names the project by bare title ("Untitled" — not the Journal)', projectHome === 'Untitled', projectHome);
+  // SUCCESSOR (Fable, Dec 25, 6:12: a document she has not named goes by its first words, everywhere its name is shown). As it stood, verbatim:
+  //> ok('S4/S2 [word-diet successor]: the Page category\'s Where-it-lives names the project by bare title ("Untitled" — not the Journal)', projectHome === 'Untitled', projectHome);
+  ok('S4/S2 [successor]: the Page category\'s Where-it-lives names the project by bare title (its first words while she has not named it — not the Journal)', projectHome === 'AB3ORIGINPROJECT', projectHome);
 
   // B1 park sweep — the retired Journal LIST's own row-count read is
   // PARKED below (A4, quoted verbatim); this is its live successor,

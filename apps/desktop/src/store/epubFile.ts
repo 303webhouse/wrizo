@@ -2,6 +2,7 @@
 // What goes in each chapter is reorg/publishEpub.ts's; this file only lays the package around it. Pure: chapters in, bytes out (store/zipStore.ts).
 //   - `mimetype` is first and stored, as the format asks; the rest is stored too (the words are small, and the app carries no library to squeeze them).
 //   - The book's id is worked out from the Page's own, so a new export takes the old one's place on her reader. Nothing new is saved.
+//   - A cover she picks (Fable, Dec 26) is named every way a reader knows one: the picture marked `cover-image`, a cover page first, and the old `meta name="cover"`.
 //   - Margins, spacing, page numbers, headers and type are the reader's device's: the style sheet sets none of them,
 //     but for what she picks herself in the Export window (Dec 25): her face, size, spacing and paragraphs.
 import { zipStore, type ZipFile } from './zipStore';
@@ -15,6 +16,7 @@ export interface BookChapter {
   /** 0 to 2 */
   level: number;
 }
+export interface BookCover { data: Uint8Array; w: number; h: number }
 export interface Book {
   /** what the id is worked out from: the Page's (a made Doc's set) own id */
   seed: string;
@@ -23,6 +25,8 @@ export interface Book {
   author: string;
   chapters: readonly BookChapter[];
   images: readonly BookImage[];
+  /** a JPEG of hers for the shelf and the first screen */
+  cover?: BookCover;
   /** her picks for the whole document, where she made them (reorg/docFormat.ts): rules after the book's own, and the files of an open face she chose */
   css?: string;
   fonts?: readonly BookImage[];
@@ -64,6 +68,11 @@ const NS = 'xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org
 const document_ = (title: string, body: string): string =>
   `${XML}<!DOCTYPE html>\n<html ${NS} lang="en" xml:lang="en">\n<head>\n<meta charset="utf-8"/>\n<title>${esc(title)}</title>\n<link rel="stylesheet" type="text/css" href="style.css"/>\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
 
+const COVER_IMAGE = 'images/cover.jpg', COVER_PAGE = 'cover.xhtml';
+/** The first screen: her picture whole, as large as the screen lets it be (an SVG, which every reader scales; the manifest says so). */
+const coverPage = (title: string, c: BookCover): string =>
+  `${XML}<!DOCTYPE html>\n<html ${NS} lang="en" xml:lang="en">\n<head>\n<meta charset="utf-8"/>\n<title>${esc(title)}</title>\n<style type="text/css">html,body{margin:0;padding:0;height:100%}svg{display:block}</style>\n</head>\n<body epub:type="cover">\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="100%" height="100%" viewBox="0 0 ${c.w} ${c.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(title)}">\n<image width="${c.w}" height="${c.h}" xlink:href="${COVER_IMAGE}"/>\n</svg>\n</body>\n</html>\n`;
+
 interface Row { title: string; file: string; depth: number }
 
 /** The contents: the named chapters, each no more than one step under the one above it. With none named, the book's own name leads to its start (a contents may not be empty). */
@@ -104,11 +113,12 @@ export function epubFile(book: Book, at: Date = new Date()): Uint8Array {
     '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>',
     '<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>',
     '<item id="css" href="style.css" media-type="text/css"/>',
+    ...(book.cover ? [`<item id="cover-image" href="${COVER_IMAGE}" media-type="image/jpeg" properties="cover-image"/>`, `<item id="cover" href="${COVER_PAGE}" media-type="application/xhtml+xml" properties="svg"/>`] : []),
     ...book.chapters.map((_, i) => `<item id="s${i + 1}" href="${chapterFile(i)}" media-type="application/xhtml+xml"/>`),
     ...book.images.map((im, i) => `<item id="i${i + 1}" href="${esc(im.name)}" media-type="image/jpeg"/>`),
     ...(book.fonts ?? []).map((f, i) => `<item id="f${i + 1}" href="${esc(f.name)}" media-type="font/woff"/>`),
   ];
-  const opf = `${XML}<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="en">\n<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n<dc:identifier id="book-id">${id}</dc:identifier>\n<dc:title>${esc(title)}</dc:title>\n<dc:language>en</dc:language>\n${book.author.trim() ? `<dc:creator>${esc(xmlSafe(book.author).trim())}</dc:creator>\n` : ''}<meta property="dcterms:modified">${at.toISOString().replace(/\.\d+Z$/, 'Z')}</meta>\n</metadata>\n<manifest>\n${items.join('\n')}\n</manifest>\n<spine toc="ncx">\n${book.chapters.map((_, i) => `<itemref idref="s${i + 1}"/>`).join('\n')}\n</spine>\n</package>\n`;
+  const opf = `${XML}<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="en">\n<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n<dc:identifier id="book-id">${id}</dc:identifier>\n<dc:title>${esc(title)}</dc:title>\n<dc:language>en</dc:language>\n${book.author.trim() ? `<dc:creator>${esc(xmlSafe(book.author).trim())}</dc:creator>\n` : ''}<meta property="dcterms:modified">${at.toISOString().replace(/\.\d+Z$/, 'Z')}</meta>\n${book.cover ? '<meta name="cover" content="cover-image"/>\n' : ''}</metadata>\n<manifest>\n${items.join('\n')}\n</manifest>\n<spine toc="ncx">\n${book.cover ? '<itemref idref="cover"/>\n' : ''}${book.chapters.map((_, i) => `<itemref idref="s${i + 1}"/>`).join('\n')}\n</spine>\n</package>\n`;
   const nav = document_(title, `<nav epub:type="toc" id="toc">\n${navList(rows)}\n</nav>`);
   const ncx = `${XML}<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">\n<head>\n<meta name="dtb:uid" content="${id}"/>\n</head>\n<docTitle><text>${esc(title)}</text></docTitle>\n<navMap>\n${ncxPoints(rows)}\n</navMap>\n</ncx>\n`;
   const container = `${XML}<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">\n<rootfiles><rootfile full-path="EPUB/package.opf" media-type="application/oebps-package+xml"/></rootfiles>\n</container>\n`;
@@ -121,6 +131,7 @@ export function epubFile(book: Book, at: Date = new Date()): Uint8Array {
     file('EPUB/nav.xhtml', nav),
     file('EPUB/toc.ncx', ncx),
     file('EPUB/style.css', CSS + (book.css ?? '')),
+    ...(book.cover ? [file(`EPUB/${COVER_PAGE}`, coverPage(title, book.cover)), { name: `EPUB/${COVER_IMAGE}`, data: book.cover.data }] : []),
     ...book.chapters.map((c, i) => file(`EPUB/${chapterFile(i)}`, document_(c.toc.trim() || title, c.body))),
     ...[...book.images, ...(book.fonts ?? [])].map((f) => ({ name: `EPUB/${f.name}`, data: f.data })),
   ], at);

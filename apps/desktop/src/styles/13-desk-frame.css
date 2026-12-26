@@ -427,7 +427,7 @@
 .desk-frame-sliver-anchor--prose{ /* intentionally empty — see comment above */ }
 /* the screenplay anchors ride the page itself: half of 8.5in scaled by the column's own token, floored at the stage's half (the min(50%, ...) idiom --board uses) so a clamped page cannot push the anchor off the stage [desk-frame §18] */
 .desk-frame-sliver-anchor--screenplay{
-  --sliver-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2));
+  --sliver-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2 - var(--wz-script-shift, 0px)));
 }
 /* FX4 S3 — the board anchoring defect, diagnosed live (not guessed): AB4 S5's
    own comment claimed board needed no divergence here because "BoardEditor's
@@ -584,7 +584,7 @@
    that rule for the full SC-V1 derivation): the screenplay page is 8.5in
    wide, so the Tutor's grip rides half of that, not prose's half-measure. */
 .desk-frame-tutor-anchor--screenplay{
-  --tutor-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2));
+  --tutor-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2 + var(--wz-script-shift, 0px)));
 }
 /* TU2 S4 — the board variant, the exact mirror of `.desk-frame-sliver-
    anchor--board` (see that rule's own FX4 S3 comment for the full defect
@@ -619,7 +619,7 @@
    screenplay half-measure (mirroring the grip anchor's own --screenplay override above) —
    otherwise the new open-panel margin-clamp would mis-measure the screenplay margin and let
    the panel overrun. */
-.desk-frame-tutor-panel-anchor--screenplay{ --tutor-panel-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2)); }
+.desk-frame-tutor-panel-anchor--screenplay{ --tutor-panel-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2 + var(--wz-script-shift, 0px))); }
 /* TU2 S4 — the board variant's other half: this anchor governs the DOCKED
    panel's own margin clamp (`--tutor-panel-margin`, consumed by
    `.wz-tutor-panel[data-open='true'][data-docked='true']` below), not the

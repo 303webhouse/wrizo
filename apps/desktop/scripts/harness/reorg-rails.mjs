@@ -321,7 +321,10 @@ await withHarness(async (app) => {
     const ERASE = /<button (?=[^>]*data-no-erasing)[^>]*>(?:(?!<\/button>).)*<\/button>/g;
     const noErase = (k, h) => (k === 'settings' ? String(h).replace(ERASE, '') : h);
     const erases = (k) => k === 'settings' && (String(liveOf(k)).match(ERASE) ?? []).length !== 1;
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || erases(k) || named(k, lift(k, held(k, unroomed(noErase(k, noOffer(k, liveOf(k))))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
+    // SUCCESSOR (VISUAL-B, Dec 26; Fable, Dec 25, 2:51 am: an empty place shows the blank thing and one press, never a "yet"): Notes' reference is read without its "No notes yet." line, verbatim:
+    //> return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || erases(k) || named(k, lift(k, held(k, unroomed(noErase(k, noOffer(k, liveOf(k))))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
+    const quiet = (k, h) => (k === 'journal' ? String(h).replace('<div class="wz-cascade-empty">No notes yet.</div>', '') : h);
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || erases(k) || named(k, lift(k, held(k, unroomed(noErase(k, noOffer(k, liveOf(k))))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : quiet(k, wantOf(k))))))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);

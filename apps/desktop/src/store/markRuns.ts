@@ -99,6 +99,15 @@ const isSpace = (c: string | undefined): boolean => c === undefined || /\s/.test
 // a typed formatting character is stored with Markdown's escape (a backslash before it), so it never becomes markup and a .md export shows it literally; the backslash is a hidden mark; older text holds no escapes [markRuns §5]
 export const ESCAPABLE = new Set(['\\', '*', '_', '~', '^', '#', '-', '>', '[', ']']);
 
+// A SCENE BREAK: a line that is only the mark writers type between scenes. The one reader of it (store/submission.ts prints it as a manuscript's #; the Export window's walk and web writer set it as she picked, centred).
+const BREAK = /^(?:#|\*{1,3}|\*(?:[ \t]*\*){2,}|-(?:[ \t]*-){2,}|~{1,3}|§|⁂|✦|•(?:[ \t]*•){2,})$/;
+/** Her line's own characters, a centring marker before them left out. */
+export const breakMark = (line: string): string => line.replace(/^\s*(?:>< ?)?/, '').trim();
+/** Is this line of hers a break? */
+export const isBreakLine = (line: string): boolean => BREAK.test(breakMark(line));
+/** How she may have the breaks printed, where not as she typed them (the Export window). */
+export type SceneAs = 'stars' | 'hash' | 'space';
+
 /** The positions of the escape backslashes on one line (each escapes the character right after it). */
 export function readEscapes(line: string): number[] {
   const out: number[] = [];

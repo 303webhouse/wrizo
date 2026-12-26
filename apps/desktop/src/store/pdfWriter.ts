@@ -2,13 +2,15 @@
 // (7.2pt) wide, runs of text placed at points, and the fonts embedded whole. Text is written as glyph numbers, and each font carries the
 // map back to characters (ToUnicode), so the words can be selected, searched and read aloud. Pure but for the one inflate in readWoff.
 
+import type { Stock } from './proseDoc';
+
 /** One run of text: `x`, `y` are its baseline start in points from the page's bottom left. `size` is its point size (12 when absent; a character is 0.6 of it wide); `fonts` are the fonts it may be drawn from,
  *  by their place in the list (a bold run names the bold faces), every font when absent. */
 export interface PdfRun { x: number; y: number; text: string; size?: number; fonts?: readonly number[]; /** the face the window draws it in, where it is one of hers */ family?: string }
 /** A thin level line (an underline, a strike), from `x1` to `x2` at `y`. */
 export interface PdfRule { x1: number; x2: number; y: number }
 /** A JPEG set on a page: its lower left corner and size in points, and its own size in pixels. */
-export interface PdfImage { x: number; y: number; w: number; h: number; jpeg: Uint8Array; pw: number; ph: number }
+export interface PdfImage { x: number; y: number; w: number; h: number; jpeg: Uint8Array; pw: number; ph: number; /** her drawing: laid over what is under it, its white letting through */ over?: true }
 
 export interface PdfFont {
   /** the TrueType file as it is embedded */
@@ -142,8 +144,11 @@ export function missingGlyphs(fonts: PdfFont[], texts: string[]): string[] {
   return [...missing];
 }
 
+/** A PDF page's paper, in points (L123): US Letter, or A4 or a printed book's size where the Export window says so. */
+export const sheetOf = (stock?: Stock): { w: number; h: number } => (stock === 'a4' ? { w: 595.28, h: 841.89 } : stock === '5x8' ? { w: 360, h: 576 } : stock === '55x85' ? { w: 396, h: 612 } : stock === '6x9' ? { w: 432, h: 648 } : { w: 612, h: 792 });
+
 /** The file. Every character must be in one of the fonts (see missingGlyphs). */
-export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][] = [], images: PdfImage[][] = []): Uint8Array<ArrayBuffer> {
+export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][] = [], images: PdfImage[][] = [], /** every page's paper, in points */ box: { w: number; h: number } = sheetOf()): Uint8Array<ArrayBuffer> {
   const objects: Uint8Array[] = [];          // object n is objects[n - 1]
   const reserve = (): number => objects.push(new Uint8Array(0));
   const set = (n: number, body: string) => { objects[n - 1] = ascii(body); };
@@ -158,11 +163,12 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][]
   const used = fonts.map(() => new Map<number, number>());   // per font: glyph number to code point
 
   const placed: string[] = [];   // each page's own images, by name; a page with none says nothing of them
+  const mult = images.some((p) => p?.some((i) => i.over)) ? add('<< /Type /ExtGState /BM /Multiply >>') : 0;
   const contents = pages.map((runs, page) => {
     let ops = '';
     placed[page] = (images[page] ?? []).map((im, k) => {
       const at = addStream(im.jpeg, ` /Type /XObject /Subtype /Image /Width ${im.pw} /Height ${im.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`);
-      ops += `q ${im.w.toFixed(2)} 0 0 ${im.h.toFixed(2)} ${im.x.toFixed(2)} ${im.y.toFixed(2)} cm /Im${k + 1} Do Q\n`;
+      ops += `q ${im.over ? '/Mult gs ' : ''}${im.w.toFixed(2)} 0 0 ${im.h.toFixed(2)} ${im.x.toFixed(2)} ${im.y.toFixed(2)} cm /Im${k + 1} Do Q\n`;
       return `/Im${k + 1} ${at} 0 R`;
     }).join(' ');
     for (const run of runs) {
@@ -212,7 +218,7 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][]
     return `/F${i + 1} ${top} 0 R`;
   }).filter(Boolean).join(' ');
 
-  const kids = contents.map((c, page) => add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /Resources << /Font << ${resources} >>${placed[page] ? ` /XObject << ${placed[page]} >>` : ''} >> /Contents ${c} 0 R >>`));
+  const kids = contents.map((c, page) => add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${box.w} ${box.h}] /Resources << /Font << ${resources} >>${placed[page] ? ` /XObject << ${placed[page]} >>` : ''}${images[page]?.some((i) => i.over) ? ` /ExtGState << /Mult ${mult} 0 R >>` : ''} >> /Contents ${c} 0 R >>`));
   set(catalog, `<< /Type /Catalog /Pages ${tree} 0 R >>`);
   set(tree, `<< /Type /Pages /Count ${kids.length} /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] >>`);
 

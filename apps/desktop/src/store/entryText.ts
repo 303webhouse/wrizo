@@ -26,6 +26,14 @@ export function firstPlainLine(text: string): string | undefined {
   return undefined;
 }
 
+/** What stands for a name where she gave none: the first few words of her first line. */
+export const firstWords = (text: string, n = 6): string => {
+  const line = firstPlainLine(text);
+  if (!line) return '';
+  const w = [...line.matchAll(/\S+/g)];
+  return w.length > n ? `${line.slice(0, (w[n - 1].index ?? 0) + w[n - 1][0].length)}...` : line;
+};
+
 // the opening non-empty line: entries have no titles, so this derives a label [entryText §2]
 export function firstLine(text: string): string {
   return firstPlainLine(stripCites(text)) || 'Untitled';

@@ -272,8 +272,12 @@ await withHarness(async (app) => {
   //>ok('S6/finding-5 [hide-workshop successor]: the mode strip is present on the script surface too, same four strings (Workshop absent)',
   //>JSON.stringify(scriptStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']),
   //>JSON.stringify(scriptStripLabels));
-  ok('S6/finding-5 [revise successor]: the mode strip is present on the script surface too: Free Write, Draft and Publish; Revise is not drawn until it works there, and Workshop is absent',
-    JSON.stringify(scriptStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Publish']),
+  // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay, with her Marks), verbatim:
+  //> ok('S6/finding-5 [revise successor]: the mode strip is present on the script surface too: Free Write, Draft and Publish; Revise is not drawn until it works there, and Workshop is absent',
+  //> JSON.stringify(scriptStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Publish']),
+  //> JSON.stringify(scriptStripLabels));
+  ok('S6/finding-5 [revise returns]: the mode strip is present on the script surface too, its four: Free Write, Draft, Revise, Publish (Workshop absent)',
+    JSON.stringify(scriptStripLabels) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']),
     JSON.stringify(scriptStripLabels));
   const scriptActiveTab = await app.evalJs("document.querySelector('.desk-mode-tab.active')?.textContent");
   ok('Script: Draft is the only live/active posture (script Free-write is AB2)', scriptActiveTab === 'Draft', String(scriptActiveTab));
@@ -284,7 +288,9 @@ await withHarness(async (app) => {
   //   ok('Script [hide-workshop successor]: Free Write/Revise are deferred (not silently live) and no Workshop tab exists at all', JSON.stringify(scriptDeferred) === JSON.stringify(['Free Write', 'Revise']) && !scriptStripLabels.includes('Workshop'), JSON.stringify(scriptDeferred));
   // PARKED (SUPERSEDED, Fable, Dec 25: the same). The original, verbatim:
   //>ok('Script [item 17a successor]: only Revise is deferred (not silently live), Free Write is live, and no Workshop tab exists at all', JSON.stringify(scriptDeferred) === JSON.stringify(['Revise']) && !scriptStripLabels.includes('Workshop'), JSON.stringify(scriptDeferred));
-  ok('Script [revise successor]: nothing on the strip is deferred, Free Write is live, and neither Revise nor Workshop is there at all', scriptDeferred.length === 0 && !scriptStripLabels.includes('Revise') && !scriptStripLabels.includes('Workshop'), JSON.stringify({ scriptDeferred, scriptStripLabels }));
+  // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay, with her Marks), verbatim:
+  //> ok('Script [revise successor]: nothing on the strip is deferred, Free Write is live, and neither Revise nor Workshop is there at all', scriptDeferred.length === 0 && !scriptStripLabels.includes('Revise') && !scriptStripLabels.includes('Workshop'), JSON.stringify({ scriptDeferred, scriptStripLabels }));
+  ok('Script [revise returns]: nothing on the strip is deferred, Free Write and Revise are live, and Workshop is not there', scriptDeferred.length === 0 && scriptStripLabels.includes('Revise') && !scriptStripLabels.includes('Workshop'), JSON.stringify({ scriptDeferred, scriptStripLabels }));
 
   // -- PAGE IS PRIMARY across pageTypes: the FRAME's own tracks (the strip,
   // formerly the toolrail) sit at the same structural position regardless
@@ -874,8 +880,11 @@ if (process.env.HARNESS_PARKED === '1') {
     // SUPERSEDED (Fable, Dec 25: Revise is not drawn on a script until it works there). The old two lines, verbatim:
     //>pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop: the same four on script; live successor: S6/finding-5 [hide-workshop successor]',
     //>JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']), JSON.stringify(parkObs.scriptStrip));
-    pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop, then Revise is not drawn on a script: three on script; live successor: S6/finding-5 [revise successor]',
-      JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Publish']), JSON.stringify(parkObs.scriptStrip));
+    // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay), verbatim:
+    //> pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop, then Revise is not drawn on a script: three on script; live successor: S6/finding-5 [revise successor]',
+    //> JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Publish']), JSON.stringify(parkObs.scriptStrip));
+    pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop, Revise back on a script: four on script; live successor: S6/finding-5 [revise returns]',
+      JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']), JSON.stringify(parkObs.scriptStrip));
     // SUPERSEDED by item 17a (Dec 2): Free Write is live on a screenplay, so only Revise remains deferred. The old two lines, verbatim:
     //   pok('PARKED (was "Script: Free Write/Revise/Workshop are deferred (not silently live)") - hide-workshop: Workshop is absent, so only Free Write/Revise remain deferred; live successor: Script [hide-workshop successor]',
     //     JSON.stringify(parkObs.scriptDeferred) === JSON.stringify(['Free Write', 'Revise']), JSON.stringify(parkObs.scriptDeferred));

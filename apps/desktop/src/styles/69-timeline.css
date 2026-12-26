@@ -1,0 +1,102 @@
+/* THE TIMELINE OF A BOARD (Fable, Dec 26; reorg/timeline/TimelineView.tsx): the World room's own Timeline laid on its side, in each look's own hand: a ruled line and square marks in Machina, the peg strip and its red
+   pins in Arbor, the trace and its lit pads in Flux, a walk of marks in Nomad. --wt is 0 at a 1366 screen's width and 1 at a 2560's. A look names its own colors here and draws the line and the pin; the rest is one frame. */
+.wz-tl{ --tl-ink:var(--text-hi); --tl-quiet:var(--text-mid); --tl-paper:color-mix(in srgb, var(--text-hi) 5%, var(--ink-800)); --tl-paper-ink:var(--text-hi); --tl-paper-low:var(--text-mid); --tl-edge:transparent; --tl-on:var(--accent-rest);
+  --tl-face:var(--font-ui); --tl-stem:calc(58px + 18px * var(--wt, 0)); --tl-gap:calc(10px + 6px * var(--wt, 0)); position:relative; width:100%; min-width:0; color:var(--tl-ink); font-family:var(--tl-face); }
+.wz-tl-scroll{ position:absolute; inset:0; overflow-x:auto; overflow-y:hidden; }
+.wz-tl-run{ position:relative; height:100%; min-height:300px; }
+.wz-tl-line{ position:absolute; left:0; right:0; top:50%; height:1px; background:var(--tl-quiet); }
+.wz-tl-mark{ position:absolute; top:0; bottom:0; width:var(--tl-card); margin-left:calc(var(--tl-card) / -2); pointer-events:none; }
+.wz-tl-mark > *{ pointer-events:auto; }
+.wz-tl-pin{ position:absolute; left:50%; top:50%; width:9px; height:9px; margin:-4px 0 0 -4.5px; background:var(--tl-ink); pointer-events:none; }
+.wz-tl-mark[data-timeline-when=''] > .wz-tl-pin{ box-sizing:border-box; border:1.5px solid var(--tl-quiet); background:var(--ink-900); }
+/* the stem from the mark to its events */
+.wz-tl-mark::before{ content:''; position:absolute; left:50%; width:1px; height:calc(var(--tl-stem) - 8px); background:var(--tl-quiet); opacity:.6; }
+.wz-tl-mark[data-side='over']::before{ bottom:calc(50% + 8px); }
+.wz-tl-mark[data-side='under']::before{ top:calc(50% + 8px); }
+/* the events, away from the line on their side; more than two are names alone, and past the room they roll by themselves */
+.wz-tl-events{ position:absolute; left:0; right:0; display:flex; flex-direction:column; gap:var(--tl-gap); max-height:calc(50% - var(--tl-stem) - 6px); overflow-y:auto; }
+.wz-tl-mark[data-side='over'] > .wz-tl-events{ bottom:calc(50% + var(--tl-stem)); }
+.wz-tl-mark[data-side='under'] > .wz-tl-events{ top:calc(50% + var(--tl-stem)); }
+.wz-tl-event{ box-sizing:border-box; position:relative; display:block; flex:0 0 auto; width:100%; padding:calc(9px + 5px * var(--wt, 0)) calc(12px + 4px * var(--wt, 0)); border:1px solid var(--tl-edge); border-radius:0; background:var(--tl-paper); color:var(--tl-paper-ink); font:inherit; text-align:left; cursor:pointer; touch-action:pan-x; -webkit-user-select:none; user-select:none; }
+.wz-tl-event:hover{ border-color:var(--ink-border); }
+.wz-tl-event[data-lit]{ border-color:var(--tl-on); }
+.wz-tl-event[data-off]{ opacity:.3; }
+.wz-tl-event[data-held]{ z-index:5; cursor:grabbing; border-color:var(--orange, #FF9900); }
+.wz-tl[data-holding] .wz-tl-event{ cursor:grabbing; }
+.wz-tl[data-holding] .wz-tl-events{ overflow:visible; }   /* what she holds is not cut at its own column */
+.wz-tl-mark:has(> .wz-tl-events > [data-held]){ z-index:4; }
+.wz-tl-event:focus-visible, .wz-tl-when-words:focus-visible, .wz-tl-add:focus-visible, .wz-tl-first:focus-visible{ outline:2px solid var(--orange, #FF9900); outline-offset:1px; }
+.wz-tl-name{ display:block; font-weight:700; font-size:calc(14px + 4px * var(--wt, 0)); line-height:1.3; overflow-wrap:anywhere; }
+.wz-tl-words, .wz-tl-asks{ display:-webkit-box; margin-top:3px; font-family:var(--font-prose); font-size:calc(13px + 3.5px * var(--wt, 0)); line-height:1.42; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+.wz-tl-asks{ font-style:italic; color:var(--tl-paper-low); }
+/* under her words: who is in it, and her tags */
+.wz-tl-foot{ display:flex; align-items:flex-end; flex-wrap:wrap; gap:4px 10px; margin-top:calc(6px + 3px * var(--wt, 0)); }
+.wz-tl-cast{ display:flex; align-items:center; gap:3px; }
+.wz-tl-face{ flex:none; box-sizing:border-box; display:block; width:calc(28px + 14px * var(--wt, 0)); height:calc(28px + 14px * var(--wt, 0)); object-fit:cover; object-position:top; background:#F3ECDD; }   /* a kept person is drawn on paper wherever she stands */
+.wz-tl-initial{ display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, currentColor 14%, transparent); font-weight:600; font-size:calc(13px + 6px * var(--wt, 0)); }
+.wz-tl-cast > b{ font-weight:500; font-size:calc(12px + 2px * var(--wt, 0)); color:var(--tl-paper-low); }
+.wz-tl-tags{ display:flex; flex-wrap:wrap; gap:0 10px; margin-left:auto; font-size:calc(12px + 2px * var(--wt, 0)); color:var(--tl-paper-low); }
+.wz-tl-tags > i{ font-style:normal; }
+.wz-tl-events[data-many] :is(.wz-tl-words, .wz-tl-asks, .wz-tl-tags){ display:none; }
+.wz-tl-events[data-many] .wz-tl-event{ display:flex; align-items:center; gap:8px; padding-block:calc(6px + 3px * var(--wt, 0)); }
+.wz-tl-events[data-many] .wz-tl-name{ flex:1 1 auto; min-width:0; }
+.wz-tl-events[data-many] .wz-tl-foot{ flex:none; margin:0; }
+.wz-tl-events[data-many] .wz-tl-face{ width:calc(20px + 8px * var(--wt, 0)); height:calc(20px + 8px * var(--wt, 0)); font-size:11px; }
+/* her When, across the line from its events */
+.wz-tl-when-words{ position:absolute; left:50%; box-sizing:border-box; width:max-content; max-width:calc(2 * var(--tl-col) - 26px); max-height:calc(var(--tl-stem) - 6px); padding:2px 8px; border:0; border-radius:0; background:none; color:var(--tl-ink); font-family:inherit; font-size:calc(14px + 5px * var(--wt, 0)); font-weight:500; line-height:1.25; text-align:center; overflow:hidden; overflow-wrap:anywhere; translate:-50% 0; cursor:text; }
+.wz-tl-when-words > span{ display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+.wz-tl-mark[data-side='over'] > .wz-tl-when-words{ top:calc(50% + 11px); }
+.wz-tl-mark[data-side='under'] > .wz-tl-when-words{ bottom:calc(50% + 11px); }
+.wz-tl-mark[data-timeline-when=''] > .wz-tl-when-words{ color:var(--tl-quiet); font-weight:400; }
+.wz-tl-when-words:hover{ background:color-mix(in srgb, currentColor 9%, transparent); }
+input.wz-tl-when-words{ width:min(calc(2 * var(--tl-col) - 26px), 15em); background:var(--tl-paper); color:var(--tl-paper-ink); outline:2px solid var(--orange, #FF9900); }
+/* a + where an event can go in */
+.wz-tl-add{ position:absolute; top:50%; z-index:2; width:26px; height:26px; margin:-13px 0 0 -13px; padding:0; border:0; border-radius:0; background:none; color:var(--tl-ink); font-family:var(--font-ui); font-size:20px; font-weight:400; line-height:26px; text-align:center; cursor:pointer; opacity:0; }
+.wz-tl-add[data-end], .wz-tl-add:hover, .wz-tl-add:focus-visible{ opacity:1; }
+.wz-tl-add:is(:hover, :focus-visible, [data-end]){ background:var(--ink-900); }
+@media (hover:none) and (pointer:coarse){ .wz-tl-add{ opacity:1; width:44px; height:44px; margin:-22px 0 0 -22px; line-height:44px; } }
+.wz-tl[data-holding] .wz-tl-add{ visibility:hidden; }
+.wz-tl-drop{ position:absolute; top:calc(50% - var(--tl-stem)); height:calc(2 * var(--tl-stem)); width:3px; margin-left:-1.5px; background:var(--orange, #FF9900); pointer-events:none; }
+.wz-tl-first{ position:absolute; top:calc(50% + 22px); margin-left:-13px; padding:6px 10px; border:0; background:none; color:var(--tl-quiet); font:inherit; font-size:calc(15px + 4px * var(--wt, 0)); cursor:pointer; }
+
+/* MACHINA: a rule, ticked */
+:root[data-theme='machina'] .wz-tl{ --tl-face:var(--font-chromeLabel, monospace); }
+:root[data-theme='machina'] .wz-tl-line{ height:9px; margin-top:-4px; background:linear-gradient(var(--tl-quiet), var(--tl-quiet)) 0 4px / 100% 1px no-repeat, repeating-linear-gradient(90deg, color-mix(in srgb, var(--tl-quiet) 60%, transparent) 0 1px, transparent 1px 9px) 0 0 / auto 100%; }
+/* ARBOR: the peg strip, a red pin at each When */
+:root[data-arbor2][data-theme='plateau'] .wz-tl{ --tl-ink:var(--arbor-letter); --tl-quiet:var(--text-low); --tl-paper:var(--card-stock, #FBF6EA); --tl-paper-ink:#241A10; --tl-paper-low:var(--ink-on-card-meta, #6B5F4E); --tl-edge:var(--card-hairline, #D9CFB6); --tl-on:#A77F45; --tl-face:var(--font-chromeLabel, var(--font-ui)); --tl-peg:var(--ink-border-strong); --tl-hole:var(--ink-900); }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-tl{ --tl-peg:var(--arbor2-honey, #C9A46B); --tl-hole:#5A4020; }
+:root[data-arbor2][data-theme='plateau'] .wz-tl-line{ height:18px; margin-top:-9px; background:radial-gradient(circle, var(--tl-hole) 0 2.6px, transparent 3.2px) 0 0 / 18px 18px repeat-x, var(--tl-peg); box-shadow:0 1px 3px rgba(0,0,0,.25); }
+:root[data-arbor2][data-theme='plateau'] .wz-tl-pin{ width:15px; height:15px; margin:-8px 0 0 -7.5px; border-radius:50%; background:radial-gradient(circle at 36% 32%, #F0A08C 0, #A8392F 48%, #6E1F18 100%); box-shadow:1px 2px 3px rgba(0,0,0,.5); }
+:root[data-arbor2][data-theme='plateau'] .wz-tl-mark[data-timeline-when=''] > .wz-tl-pin{ width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border:0; background:var(--tl-hole); box-shadow:none; }
+:root[data-arbor2][data-theme='plateau'] .wz-tl-mark::before{ background:#8A3A2E; opacity:.55; }
+:root[data-arbor2][data-theme='plateau'] .wz-tl-event{ border-radius:3px; box-shadow:0 1px 2px rgba(0,0,0,.2); }
+:root[data-arbor2][data-theme='plateau'] .wz-tl-event:hover{ border-color:var(--tl-edge); box-shadow:0 2px 6px rgba(0,0,0,.3); }
+:root[data-arbor2][data-theme='plateau'] .wz-tl-event[data-lit]{ border-color:#A77F45; box-shadow:0 0 0 2px var(--brass, #C9A46B); }
+:root[data-arbor2][data-theme='plateau'] .wz-tl-when-words{ font-family:var(--font-prose); font-style:italic; font-size:calc(16px + 5px * var(--wt, 0)); }
+:root[data-arbor2][data-theme='plateau'] .wz-tl-mark[data-side='over'] > .wz-tl-when-words{ top:calc(50% + 14px); }
+:root[data-arbor2][data-theme='plateau'] .wz-tl-mark[data-side='under'] > .wz-tl-when-words{ bottom:calc(50% + 14px); }
+:root[data-arbor2][data-theme='plateau'] .wz-tl-add:is(:hover, :focus-visible, [data-end]){ border-radius:50%; background:var(--tl-paper); color:var(--tl-paper-ink); box-shadow:0 1px 3px rgba(0,0,0,.3); }
+/* FLUX: the trace, a lit pad at each When */
+:root[data-theme='flux'] .wz-tl{ --tl-quiet:var(--text-low); --tl-paper:var(--ink-800); --tl-paper-ink:var(--text-hi); --tl-paper-low:var(--text-mid); --tl-on:var(--flux-glow); --tl-face:'Rajdhani', var(--font-chromeLabel); }
+:root[data-theme='flux'][data-page='light'] .wz-tl{ --tl-paper:var(--paper); --tl-paper-ink:var(--ink-on-paper); --tl-paper-low:var(--ink-on-paper-low); }
+:root[data-theme='flux'] .wz-tl-line{ height:2px; margin-top:-1px; background:var(--flux-glow-deep); }
+:root[data-theme='flux'] .wz-tl-pin{ width:13px; height:13px; margin:-6.5px 0 0 -6.5px; border-radius:50%; background:#A9ECFF; box-shadow:0 0 10px rgba(var(--flux-glow-rgb), .9); }
+:root[data-theme='flux'] .wz-tl-mark[data-timeline-when=''] > .wz-tl-pin{ border:2px solid var(--text-low); background:var(--ink-900); box-shadow:none; }
+:root[data-theme='flux'] .wz-tl-mark::before{ background:var(--flux-glow-deep); opacity:1; }
+:root[data-theme='flux'] .wz-tl-name{ font-size:calc(16px + 5px * var(--wt, 0)); letter-spacing:.02em; }
+:root[data-theme='flux'] .wz-tl-when-words{ font-weight:600; font-size:calc(15px + 6px * var(--wt, 0)); letter-spacing:.04em; }
+:root[data-theme='flux'] .wz-tl-event:hover{ border-color:var(--ink-border-strong); }
+:root[data-theme='flux'] .wz-tl-event[data-lit]{ box-shadow:0 0 10px rgba(var(--flux-glow-rgb), .35); }
+/* NOMAD: a walk of marks from When to When, on the land */
+:root[data-nomad][data-theme='nomad'] .wz-tl{ --tl-ink:var(--nomad-ink); --tl-quiet:var(--nomad-muted); --tl-paper:var(--nomad-card, transparent); --tl-paper-ink:var(--nomad-ink); --tl-paper-low:var(--nomad-muted); --tl-on:var(--nomad-act); --tl-face:var(--font-ui); }
+:root[data-nomad][data-theme='nomad'] .wz-tl-line{ height:20px; margin-top:-10px; background:var(--nomad-ink); opacity:.62; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-3%200%2036%2020%22%3E%3Cpath%20d%3D%22M4.5%2013.6L11%2011.6M19.5%208.4L26%206.4%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") 0 0 / 36px 20px repeat-x; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-3%200%2036%2020%22%3E%3Cpath%20d%3D%22M4.5%2013.6L11%2011.6M19.5%208.4L26%206.4%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") 0 0 / 36px 20px repeat-x; }
+:root[data-nomad][data-theme='nomad'] .wz-tl-pin{ width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-tl-mark:not([data-timeline-when='']) > .wz-tl-pin{ box-shadow:0 0 0 6px color-mix(in srgb, var(--nomad-muted) 34%, transparent); }
+:root[data-nomad][data-theme='nomad'] .wz-tl-mark[data-timeline-when=''] > .wz-tl-pin{ border:1.5px solid var(--nomad-ink); background:none; }
+:root[data-nomad][data-theme='nomad'] .wz-tl-mark::before{ background:var(--nomad-ink); opacity:.5; }
+:root[data-nomad][data-theme='nomad'] .wz-tl-name{ font-weight:600; }
+:root[data-nomad][data-theme='nomad'] .wz-tl-event:hover{ border-color:transparent; background:var(--nomad-card-lit, var(--nomad-card)); }
+:root[data-nomad][data-theme='nomad'] .wz-tl-event[data-lit]{ border-color:transparent; background:var(--nomad-card-lit, var(--nomad-card)); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-tl-event:hover, .wz-tl-event[data-lit]) .wz-tl-name{ color:var(--nomad-act-word, var(--nomad-act)); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-tl-event, .wz-tl-when-words, .wz-tl-add, .wz-tl-first):focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
+:root[data-nomad][data-theme='nomad'] .wz-tl-add:is(:hover, :focus-visible, [data-end]){ background:var(--nomad-card-lit, var(--nomad-card)); }

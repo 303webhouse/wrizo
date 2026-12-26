@@ -232,7 +232,9 @@ async function suite(M, mk = () => load()) {
   // const LX2_ALLOW = ['progressDrawer', 'graftNoBoards'];
   // ---- PARKED - SUPERSEDED (Dec 25, L122: the Export window's one group that formats the whole file, Fable's patch; its words are one set in every theme, Nick Nov 30). The original line, verbatim:
   // const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound'];
-  const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack'];
+  // ---- PARKED - SUPERSEDED (Fable, Dec 26, L123: Keyboard Shortcuts names the key that begins a Section; one word in every theme, Nick Nov 30). The original line, verbatim:
+  // const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack'];
+  const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection'];
   const census2 = census.filter((id) => !LX2_ALLOW.includes(id));
   keep('LX2b', census2.length === 0 && LX2_ALLOW.every((id) => census.includes(id)),
     `${census2.length} still name an Arbor noun: ${census2.slice(0, 8).join(', ')}; allowed and still Arbor: ${LX2_ALLOW.filter((id) => census.includes(id)).join(', ') || 'none (stale allowance)'}`);

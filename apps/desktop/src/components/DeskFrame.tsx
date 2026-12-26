@@ -1,9 +1,9 @@
 import { settled } from '../store/settle';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
+import { fitScaleFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { NEW_LAND } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
-import { DRAWER_MIN, fadeLeftMs, useStandingHands } from '../store/menusDrawers';
+import { DRAWER_MIN, fadeLeftMs, tuckDrawers, useStandingHands } from '../store/menusDrawers';
 import { menuWidthFor, MENU_MIN } from '../store/sizeAt';
 import { edgeHere, menuLane, menuOverRail } from '../store/pageEdge';
 import { chromeK } from '../reorg/chromeScale';
@@ -66,7 +66,8 @@ import { useScriptYield } from '../store/scriptYield';
 // gear panels) because track WIDTHS never change, only content inside a
 // track re-flows. Extends the PAGE IS PRIMARY assertion pattern already
 // proven by w2.mjs's rect-invariance checks.
-export const DESKFRAME_MIN_WIDTH = 1100;
+// ONE APP AT EVERY WIDTH (Fable, Dec 26, 12:12 am): the desk stands from 640 px (it stood from 1100, and under that was the app of before the new menus). Under 640 nothing changes.
+export const DESKFRAME_MIN_WIDTH = 640;
 
 export function useDeskFrameViewport(): boolean {
   const [active, setActive] = useState(
@@ -223,14 +224,24 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const page = stage.querySelector<HTMLElement>('.mode-page');
       const col = page?.parentElement;
       const top = page && col ? col.getBoundingClientRect().top - s.top + page.offsetTop : 0;
-      const kRest = pageScaleFor(s.width, tall, top, window.innerWidth);
+      const narrow = window.innerWidth < NARROW_W;
+      const kWindow = pageScaleFor(s.width, tall, top, window.innerWidth);
       // the strip is fixed at the window's left and stands over the stage's edge: the zoomed page keeps clear of it (pageScale.ts ZOOM_CLEAR)
       const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       const inset = strip && strip.width > 0 ? strip.right - s.left : 0;
+      const railAt = strip && strip.width > 0 ? strip.right : 0;
+      const kRest = narrow ? narrowRestFor(kWindow, window.innerWidth, railAt, menuLane(document.documentElement.getAttribute('data-theme'))) : kWindow;
+      let over = false;   // under NARROW_W, no room that keeps her words readable: the menu lies over the Page (pageScale.ts narrowYieldFor)
       // #138: with a menu open the page yields from that side only (pageScale.ts pageYieldFor); the zoom hides the openers, so it never yields there
       let k = kRest, shift = 0, frontRoom: number | null = null;
       const small = onePanelAt(window.innerWidth);
       const zoomed = !!stage.querySelector('.mode-pagecol[data-zoom="true"]');
+      // under NARROW_W the Page rests to the right of the rail and the lane its icons stand in: at 683 the window's middle would set it under the rail
+      const edge = menuLane(document.documentElement.getAttribute('data-theme')), box = narrow && !zoomed ? col?.getBoundingClientRect() : null;
+      const restShift = box ? Math.max(0, Math.min(railAt + edge - (box.left + box.width / 2 - (PAGE_W_BASE * kRest) / 2), window.innerWidth - edge - (box.left + box.width / 2 + (PAGE_W_BASE * kRest) / 2))) : 0;
+      shift = restShift;
+      // a menu that lies over the Page stands as if the Page had made room for it: these are the edges it is placed by (the Page itself does not move)
+      let standL: number | null = null, standR: number | null = null;
       // #142: a pop-out from the rail takes its room from the page too. Its layers are the rail's own: the pop-out, and the second one some of them open beside it
       const rail = stage.querySelector<HTMLElement>(':scope > .desk-frame-cascade-anchor');
       const pop = rail?.querySelector<HTMLElement>(':scope > .wz-cascade-panel:not([data-visible="false"])') ?? null;
@@ -258,7 +269,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       }
       if (open && col) {
         const cr = col.getBoundingClientRect();
-        const centre = cr.left + cr.width / 2;
+        const centre = cr.left + cr.width / 2 + restShift;
         const ck = chromeK();
         const root = document.documentElement;
         // S2a: above 1600 with the redesign on, the menus use the desk beside the page out to the rail and out to the window's edge, not only the stage (which stops at 1720 wide: at 2560 it left a menu 288)
@@ -286,7 +297,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const backOpen = common || Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
         const pairW = !pair ? 0 : small ? 320 * ck : Math.max(MENU_MIN, Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, lane + backOpen) - lane : backOpen));
         // PARKED (before S2a): the limit above 1600 was DRAWER_MIN (200): const frontW = small ? ... : DRAWER_MIN;
-        const frontW = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
+        const frontWide = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
+        const frontW = narrow ? narrowFrontFor(frontWide, window.innerWidth, railRight, lane) : frontWide;   // under NARROW_W it gives a few px before the Page goes under 85 of 100
         const backW = small ? 320 * ck : pair ? MENU_MIN : DRAWER_MIN;
         let popLimit: number | null = null, opener = 0, oneFree = 0;   // the page's left opener, which the one list may not cover; oneFree: the list's least width where it never moves the page
         if (out && rail) {
@@ -300,25 +312,33 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           const popW = oneList ? Math.round(Math.max(360, Math.min(560, centre - (PAGE_W_BASE * kRest) / 2 - RAIL_GAP - opener - from))) : POPOUT_W;
           one = !!pop && !!second && most < POPOUT_W + POPOUT_SEAM + SECOND_LEAST;   // no room for both: the second takes the pop-out's place until it is closed
           beside = second && pop && !one ? POPOUT_W + POPOUT_SEAM : 0;
-          popLimit = oneFree ? null : from + (second ? beside + Math.min(SECOND_W, most - beside) : Math.min(popW, most)) + RAIL_GAP + opener;
+          popLimit = oneFree ? null : from + (second ? beside + Math.min(SECOND_W, narrow ? SECOND_W : most - beside) : Math.min(popW, narrow ? popW : most)) + RAIL_GAP + opener;   // under NARROW_W the pop-out is whole, or lies over the Page
         }
         const leftLimit = Math.max(tools ? railRight + frontW + lane : -Infinity, popLimit ?? -Infinity);
         const rightLimit = Math.min(tutor ? viewRight - backW - lane : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
-        const y = pageYieldFor(centre, kRest, leftLimit === -Infinity ? null : leftLimit, rightLimit === Infinity ? null : rightLimit);
-        k = y.k; shift = y.shift;
-        if (from != null && rail) {
+        const L = leftLimit === -Infinity ? null : leftLimit, R = rightLimit === Infinity ? null : rightLimit;
+        const y = narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt) : { ...pageYieldFor(centre, kRest, L, R), over: false };
+        k = y.k; shift = y.shift + restShift; over = y.over;
+        if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
+        if (over && tutor) standR = viewRight - backW - lane - (centre - restShift);
+        if (from != null && rail && !over) {
           const room = Math.max(oneFree, Math.floor(centre + shift - (PAGE_W_BASE * k) / 2 - RAIL_GAP - opener - from));
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }
-        if (tools && (small || pairW)) frontRoom = Math.floor(Math.min(pairW || Infinity, centre + shift - (PAGE_W_BASE * k) / 2 - railRight - lane));
+        if (tools && (small || pairW)) frontRoom = Math.floor(over ? frontW : Math.min(narrow ? frontW : pairW || Infinity, centre + shift - restShift - (PAGE_W_BASE * k) / 2 - railRight - lane));
       }
       rail?.toggleAttribute('data-one-layer', one);
+      if (over) { stage.setAttribute('data-over', [tools ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : ''].filter(Boolean).join(' ')); rail?.style.removeProperty('--wz-rail-room'); rail?.style.removeProperty('--wz-second-room'); }
+      else stage.removeAttribute('data-over');
       if (rail && from == null && rail.style.getPropertyValue('--wz-second-room')) { rail.style.removeProperty('--wz-rail-room'); rail.style.removeProperty('--wz-second-room'); }
       stage.style.setProperty('--wz-k', k.toFixed(4));
       stage.style.setProperty('--wz-page-shift', `${shift.toFixed(2)}px`);
       const half = (PAGE_W_BASE * k) / 2;
-      if (open) { stage.style.setProperty('--wz-page-half-l', `${(half - shift).toFixed(2)}px`); stage.style.setProperty('--wz-page-half-r', `${(half + shift).toFixed(2)}px`); }
+      // under NARROW_W a Page slid toward the rail takes its left margin under it (Fable, Dec 26): the icons that stand there would be under the rail too, so they are not drawn while it is so
+      const standing = narrow && !zoomed ? col?.getBoundingClientRect() : null;
+      stage.toggleAttribute('data-under-rail', !!standing && standing.left + standing.width / 2 + shift - half < railAt - 1);
+      if (open || restShift) { stage.style.setProperty('--wz-page-half-l', `${(standL ?? half - shift).toFixed(2)}px`); stage.style.setProperty('--wz-page-half-r', `${(standR ?? half + shift).toFixed(2)}px`); }
       else { stage.style.removeProperty('--wz-page-half-l'); stage.style.removeProperty('--wz-page-half-r'); }
       if (frontRoom != null) stage.style.setProperty('--wz-front-yield', `${frontRoom}px`); else stage.style.removeProperty('--wz-front-yield');
       const sides = open ? [tools && frontRoom != null ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : '', note ? 'b' : ''].filter(Boolean).join(' ') : '';
@@ -343,7 +363,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       stage.style.setProperty('--wz-page-foot', `${(sheet ? tall + reach - SHEET_BAR : top + pageLayoutHeightFor(tall, top, k) * k).toFixed(2)}px`);
       // a painted size change fires no observer: what measured the old edges (the drawers, the readouts) is told once
       gave.current = sides !== '';
-      const key = `${k.toFixed(4)} ${shift.toFixed(2)} ${sides}`;
+      const key = `${k.toFixed(4)} ${shift.toFixed(2)} ${sides}${over ? ' over' : ''}`;
       if (key === yielded.current) return false;
       yielded.current = key;
       return true;
@@ -366,7 +386,10 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     window.addEventListener('resize', apply);
     document.addEventListener('wz-zoom-changed', apply);
     document.addEventListener('wz-rail-popout', apply);   // #142
-    return () => { window.clearTimeout(fading); ro.disconnect(); beside.disconnect(); window.removeEventListener('resize', apply); document.removeEventListener('wz-zoom-changed', apply); document.removeEventListener('wz-rail-popout', apply); document.removeEventListener('keydown', onType, true); document.removeEventListener('pointermove', release, true); document.removeEventListener('pointerdown', release, true); };
+    // a menu that lies over the Page (under NARROW_W) goes when she presses her words
+    const away = (e: PointerEvent) => { if (stage.hasAttribute('data-over') && (e.target as Element | null)?.closest?.('.mode-page')) tuckDrawers(); };
+    document.addEventListener('pointerdown', away, true);
+    return () => { window.clearTimeout(fading); ro.disconnect(); beside.disconnect(); window.removeEventListener('resize', apply); document.removeEventListener('wz-zoom-changed', apply); document.removeEventListener('wz-rail-popout', apply); document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', onType, true); document.removeEventListener('pointermove', release, true); document.removeEventListener('pointerdown', release, true); };
   }, [pageKind, hands.tools, hands.tutor]);
   // ONE PAGE SIZE, A SCRIPT'S TOO (Fable, Dec 22; Nick, Dec 18, 12:07 pm). A screenplay's sheet is as wide as an ordinary Page at every window width: the same law (pageScaleFor) gives both. A prose Page is PAINTED
   // at that scale; a sheet takes it as a width, and its type is its width over 51 (13-desk-frame.css), so no line and no page break moves. Its yield to an open menu stays its own (store/scriptYield.ts, below,
@@ -379,7 +402,10 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const s = stage.getBoundingClientRect();
       const winW = window.innerWidth;
       // a window scrollbar is not a narrower window: if something above the frame ever makes the window scroll, her sheet keeps its width (a page never resizes while she types)
-      const w = Math.round(PAGE_W_BASE * pageScaleFor(s.width + Math.max(0, winW - root.clientWidth), s.height, 0, winW));
+      const atWindow = pageScaleFor(s.width + Math.max(0, winW - root.clientWidth), s.height, 0, winW);
+      const rail = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
+      // under NARROW_W the sheet is as narrow as a prose Page where the rail and it do not fit side by side
+      const w = Math.round(PAGE_W_BASE * (winW < NARROW_W ? narrowRestFor(atWindow, winW, rail && rail.width > 0 ? rail.right : 0, menuLane(root.getAttribute('data-theme'))) : atWindow));
       stage.style.setProperty('--wz-script-w', `${w}px`);
       const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
       // NOMAD N2's rule, as for a prose Page: a menu floating from the point she pressed stands over the sky and takes no room (and publishes no shared width)
@@ -399,6 +425,14 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     return () => { ro.disconnect(); window.removeEventListener('resize', apply); };
   }, [pageKind, hands.tools, hands.tutor]);
   useScriptYield(stageRef, rootRef, pageKind === 'screenplay', hands.tools, hands.tutor);   // a screenplay's page gives a menu its room (store/scriptYield.ts)
+  // a screenplay's menu that lies over the sheet (under NARROW_W) goes when she presses her words, as beside a prose Page
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (pageKind !== 'screenplay' || !stage) return;
+    const away = (e: PointerEvent) => { if (stage.hasAttribute('data-over') && (e.target as Element | null)?.closest?.('.script-el, .script-sheet')) tuckDrawers(); };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [pageKind]);
 
   return (
     <div ref={rootRef} className="desk-frame" data-writing={dissolved ? 'true' : 'false'}>

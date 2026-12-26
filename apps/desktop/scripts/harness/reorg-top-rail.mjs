@@ -209,6 +209,8 @@ await withHarness(async (app) => {
   }
 
   // ---- OFF ---------------------------------------------------------------------------------------------------------------------------
+  // the Revise tab of the reference, which stood deferred when it was captured, is live now
+  const reviseLive = (h) => (typeof h === 'string' ? h.replace(/<button(?:(?!<button)[\s\S])*?data-mode-key="revise"[\s\S]*?<\/button>/, (b) => b.replace('aria-disabled="true"', 'aria-disabled="false"').replace(' deferred', '')) : h);
   const noRevise = (h) => (typeof h === 'string' ? h.replace(/<button(?:(?!<button)[\s\S])*?data-mode-key="revise"[\s\S]*?<\/button>/, '') : h);
   const golden = fs.existsSync(GOLDEN_FILE) ? JSON.parse(fs.readFileSync(GOLDEN_FILE, 'utf8')) : null;
   const scriptRef = fs.existsSync(SCRIPT_REF_FILE) ? JSON.parse(fs.readFileSync(SCRIPT_REF_FILE, 'utf8')) : null;
@@ -229,8 +231,11 @@ await withHarness(async (app) => {
 //      const now = s === 'board' ? iconsNow(want) : want;
 // SUPERSEDED (Fable, Dec 25, from the menu review: Revise is not drawn on a script until it works there). The line as it stood, verbatim:
 //>const now = s === 'board' ? oneDoor(iconsNow(want)) : want;
-      const now = s === 'board' ? oneDoor(iconsNow(want)) : s === 'script' ? noRevise(want) : want;
-      if (s === 'script') ok(`O1d [${theme}.script]: the reference did carry the one tab taken out, and only that goes (the successor is not vacuous)`, !!want && !!now && want.includes('data-mode-key="revise"') && !now.includes('data-mode-key="revise"') && (want.match(/<button/g) || []).length - (now.match(/<button/g) || []).length === 1, String(now).slice(0, 300));
+      // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay, with her Marks), verbatim:
+      //> const now = s === 'board' ? oneDoor(iconsNow(want)) : s === 'script' ? noRevise(want) : want;
+      //> if (s === 'script') ok(`O1d [${theme}.script]: the reference did carry the one tab taken out, and only that goes (the successor is not vacuous)`, !!want && !!now && want.includes('data-mode-key="revise"') && !now.includes('data-mode-key="revise"') && (want.match(/<button/g) || []).length - (now.match(/<button/g) || []).length === 1, String(now).slice(0, 300));
+      const now = s === 'board' ? oneDoor(iconsNow(want)) : s === 'script' ? reviseLive(want) : want;
+      if (s === 'script') ok(`O1d [revise returns] [${theme}.script]: the reference carried the Revise tab deferred, and only its being live differs (the successor is not vacuous)`, !!want && !!now && want.includes('data-mode-key="revise"') && now !== want && now.includes('data-mode-key="revise"') && (want.match(/<button/g) || []).length === (now.match(/<button/g) || []).length, String(now).slice(0, 300));
       ok(`O1 [successor] [${theme}.${s}]: switch OFF - the header row is main's DOM exactly (the Board's view icons as they are now)`, !!now && h === now, h === now ? '' : `got ${String(h).slice(0, 300)}`);
       if (s === 'board') ok(`O1c [${theme}.board]: the golden's strip did carry the two things taken out (the successor is not vacuous)`, !!want && !!now && now !== want && !/class="show-as-btn[^>]*? title=/.test(now) && !/class="show-as"[^>]*? data-open=/.test(now) && (want.match(/ title="/g) || []).length - (now.match(/ title="/g) || []).length === (want.match(/class="show-as-btn/g) || []).length, now && now.slice(0, 300));
       if (s === 'script' && h !== want) console.log(`DIFF ${theme}.script ${Buffer.from(String(h), 'utf8').toString('base64')}`);
@@ -303,8 +308,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Fable, Dec 25, from the menu review: Revise is not drawn on a script until it works there): the original, verbatim:
   //>ok('T4 [successor 2] a screenplay: its names, and the stage buttons as its strip has them (Free Write and Draft the live writing stages, beside Workshop and Publish; Revise not live)',
   //>r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
-  ok('T4 [successor 3] a screenplay: its names, and the stage buttons as its strip has them (Free Write, Draft, Workshop, Publish; Revise is not drawn until it works there)',
-    r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 4 && !r.stages.some((x) => x.key === 'revise') && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
+  // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay, with her Marks), verbatim:
+  //> ok('T4 [successor 3] a screenplay: its names, and the stage buttons as its strip has them (Free Write, Draft, Workshop, Publish; Revise is not drawn until it works there)',
+  //> r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 4 && !r.stages.some((x) => x.key === 'revise') && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
+  ok('T4 [revise returns] a screenplay: its names, and the stage buttons as its strip has them (Free Write, Draft and Revise live, beside Workshop and Publish)',
+    r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,revise,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
 
   await open(app, 'machina', true, 'tr-g-b');
   r = await app.evalJs(READ_TOP);

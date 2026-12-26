@@ -40,16 +40,17 @@ export function NotesPanel({ navigate }: CascadeContext) {
   return (
     <div className="wz-cascade-panel-body">
       <button type="button" className="wz-cascade-action wz-notes-new" data-notes-new="" onClick={openNewNote}><NoteGlyph size={16} /><span>{t('notesNew')}</span></button>
-      <div className="wz-notes-search">
+      {/* no note yet: the one press stands alone; a box to search nothing, a zero and a head over nothing do not (Fable, Dec 26) */}
+      {(all.length > 0 || (tagsOn && tags.length > 0)) && <div className="wz-notes-search">
         <input type="text" data-notes-search="" autoComplete="off" value={q} aria-label={t('notesSearch')} placeholder={t('notesSearch')} onChange={(e) => setQ(e.target.value)} />
         {tagsOn && <span className="wz-notes-search-hint" data-notes-search-hint="" aria-hidden="true">#</span>}
-      </div>
-      {tagsOn && (
+      </div>}
+      {tagsOn && tags.length > 0 && (
         <button type="button" className="wz-cascade-action wz-notes-tags" data-notes-tags="" aria-expanded={tagsOpen} onClick={() => { setQ(''); setTagsOpen((v) => !v); }}>
           <span>{t('reorgSearchTags')}</span><span className="wz-notes-tags-count">{tags.length}</span><span aria-hidden="true">{tagsOpen ? '\u2304' : '\u203a'}</span>
         </button>
       )}
-      {!word && (
+      {!word && all.length > 0 && (
         <div className="wz-notes-newest">
           <span>{t('notesNewest')}</span>
           {fresh > 0 && <span className="wz-notes-new-count" data-notes-new-count="">{fill(t('notesNewCount'), fresh)}</span>}
@@ -82,9 +83,9 @@ export function NotesPanel({ navigate }: CascadeContext) {
           ))}
         </div>
       )}
-      <div className="wz-cascade-panel-footer">
+      {all.length > 0 && <div className="wz-cascade-panel-footer">
         <button type="button" className="wz-cascade-link" data-notes-open="" onClick={() => openNotesBoard(navigate)}>{t('notesOpen')}</button>
-      </div>
+      </div>}
     </div>
   );
 }

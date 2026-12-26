@@ -119,7 +119,7 @@ export function packDoc(title: string, boards: readonly PackBoard[], drawings: D
   for (const b of boards) {
     const { src, figures } = packSource(b, drawings[b.id] ?? null, figureWords(), bareLine);
     if (!src) continue;
-    const web = markdownToHtml(src);
+    const web = markdownToHtml(src, { scenes: true });
     const txt = putFigures(src.split('\n').map(bareLine).join('\n'), figures, 'txt', inlineHtml);
     parts.push({
       id: b.id, name: b.name, level: 0, md: putFigures(src, figures, 'md', inlineHtml), txt, src, html: putFigures(web, figures, 'html', inlineHtml), webHeld: web,

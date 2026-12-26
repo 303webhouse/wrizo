@@ -108,3 +108,37 @@ export function zoomFor(stageW: number, k: number, sideInset = 0, fitK = k): num
   const z = (fromZoom * from) / k;
   return Number.isFinite(z) && z > 1 ? z : 1;
 }
+
+// ONE APP AT EVERY WIDTH (Fable, Dec 26, 12:12 am): under NARROW_W the desk stands too. An open menu still never lies over her words, and the Page does not shrink to a stamp for it: it slides aside first, its
+// own margin going out past the window's edge, since a margin holds nothing; only then is it painted smaller, never under NARROW_FLOOR of its own size; where even that is too little, the menu lies over it.
+export const NARROW_W = 1100;
+export const NARROW_FLOOR = 0.85;
+export const RAIL_CLEAR = 12;   // desk kept between the rail and her words where the Page slides toward it (Fable, Dec 26, 1:40 am)
+
+/** At rest under NARROW_W: its own size, smaller only where the rail, the Page and the lane its icons stand in on each side do not fit side by side. */
+export function narrowRestFor(k: number, winW: number, railRight: number, lane: number): number {
+  const room = winW - Math.max(0, railRight) - 2 * lane;
+  return room > 0 ? Math.min(k, room / PAGE_W_BASE) : k;
+}
+
+/** Under NARROW_W the Front menu gives a few pixels before the Page goes under NARROW_FLOOR: as wide as it is, or as wide as leaves the Page 85 of 100 (never under NARROW_FRONT_MIN). Where even that is
+ *  not enough it keeps its width: it will lie over the Page, and lies there whole. */
+export const NARROW_FRONT_MIN = 272;
+export function narrowFrontFor(frontW: number, winW: number, railRight: number, lane: number): number {
+  const fit = Math.floor(winW - (PAGE_W_BASE - LETTER_IN_BASE) * NARROW_FLOOR - Math.max(0, railRight) - lane);
+  return fit >= NARROW_FRONT_MIN ? Math.min(frontW, fit) : frontW;
+}
+
+/** The same question as pageYieldFor, under NARROW_W. `over`: there is no room that keeps her words readable, so the Page stays as it rests and the menu lies over it. One menu at a time there. */
+export function narrowYieldFor(centre: number, k: number, leftLimit: number | null, rightLimit: number | null, winW: number, railRight: number): { k: number; shift: number; over: boolean } {
+  const rest = { k, shift: 0, over: false };
+  const half = (PAGE_W_BASE * k) / 2, words = PAGE_W_BASE - LETTER_IN_BASE;   // the Page less one margin: what has to stay in sight
+  const left = leftLimit != null && centre - half < leftLimit, right = rightLimit != null && centre + half > rightLimit;
+  if (!left && !right) return rest;
+  if (left && right) return { ...rest, over: true };
+  const yk = Math.min(k, left ? (winW - (leftLimit as number)) / words : ((rightLimit as number) - Math.max(0, railRight) - (railRight > 0 ? RAIL_CLEAR : 0)) / words);
+  if (yk < NARROW_FLOOR - 0.0005) return { ...rest, over: true };
+  const mid = left ? (leftLimit as number) + (PAGE_W_BASE * yk) / 2 : (rightLimit as number) - (PAGE_W_BASE * yk) / 2;
+  return { k: yk, shift: mid - centre, over: false };
+}
+

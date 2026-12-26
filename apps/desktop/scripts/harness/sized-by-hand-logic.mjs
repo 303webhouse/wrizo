@@ -139,7 +139,9 @@ const s5bRead = (cloneJson, t) => {
     same: isDeepStrictEqual(c, JSON.parse(JSON.stringify(S5B_RECORD))) && c.boxes[0].sizedByHand === true,
     fresh: c !== S5B_RECORD && c.boxes !== S5B_RECORD.boxes && c.boxes[0] !== S5B_RECORD.boxes[0],
     generic: !/\b(boxes|sizedByHand)\b/.test(t.clone),
-    wired: /import \{ cloneJson \} from '\.\/cloneJson';/.test(t.core) && /export function clone<T>\(value: T\): T \{\s*return cloneJson\(value\);\s*\}/.test(t.core) && /journalEntries: cache\.journalEntries\.filter\(r => dirty\.journalEntries\.has\(r\.id\)\)\.map\(clone\)/.test(t.core),
+    // SUCCESSOR (Dec 26, INK: a heavy drawing's copy shares its points, which are never changed once drawn; every key is still copied, boxes whole). As it stood, verbatim:
+    //> wired: /import \{ cloneJson \} from '\.\/cloneJson';/.test(t.core) && /export function clone<T>\(value: T\): T \{\s*return cloneJson\(value\);\s*\}/.test(t.core) && /journalEntries: cache\.journalEntries\.filter\(r => dirty\.journalEntries\.has\(r\.id\)\)\.map\(clone\)/.test(t.core),
+    wired: /import \{ cloneJson \} from '\.\/cloneJson';/.test(t.core) && /export function clone<T>\(value: T\): T \{[\s\S]{0,300}?return cloneJson\(value\);\s*const bare[\s\S]*?for \(const k of Object\.keys\(value as object\)\) bare\[k\] = /.test(t.core) && /journalEntries: cache\.journalEntries\.filter\(r => dirty\.journalEntries\.has\(r\.id\)\)\.map\(clone\)/.test(t.core),
     pushed: /items\.push\(\{ coll, rec, bytes:/.test(t.sync) && /\(out\[i\.coll\] \?\?= \[\]\)\.push\(i\.rec\)/.test(t.sync),
   };
 };
