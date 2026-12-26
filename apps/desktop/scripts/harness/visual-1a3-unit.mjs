@@ -39,7 +39,9 @@ function exportLaw(src) {
   const plain = E.pageBodyFormatted(board()), inked = E.pageBodyFormatted(board({ strokes: INK })), alone = E.pageBodyPlain(board({ boxes: [], strokes: INK })), none = E.pageBodyFormatted(board({ boxes: [], strokes: [] }));
   // SUPERSEDED (Fable, Dec 25, 9:44 pm: nothing of ours in her file), verbatim:
   //>  return { pass: plain === '## One card\n\nOne card' && inked.startsWith(plain) && /Ink/.test(inked) && /not exported as text/.test(inked) && /not exported as text/.test(alone) && !/No cards/.test(alone) && none === '(No cards on this board.)', detail: J({ plain, inked, alone, none }) };
-  return { pass: plain === '## One card\n\nOne card' && inked === plain && alone === '' && none === '(No cards on this board.)', detail: J({ plain, inked, alone, none }) };
+  // SUPERSEDED (Fable, Dec 25, 11:02 pm: "(No cards on this board.)" is ours too), verbatim:
+  //>  return { pass: plain === '## One card\n\nOne card' && inked === plain && alone === '' && none === '(No cards on this board.)', detail: J({ plain, inked, alone, none }) };
+  return { pass: plain === '## One card\n\nOne card' && inked === plain && alone === '' && none === '', detail: J({ plain, inked, alone, none }) };
 }
 function tableLaw(src, frontSrc = FRONT) {
   const m = load(src);
@@ -75,7 +77,8 @@ for (const [k, v] of Object.entries(real)) ok(k, v.pass, v.detail);
 
 const mutant = (key, src, from, to, law) => { const landed = src.includes(from); ok(`mutant ${key}`, landed && run(() => law(src.replace(from, to))).pass === false, landed ? 'did not turn red' : 'did not land'); };
 //>  mutant('EXPORT', EXPORT, 'if (entry.strokes && entry.strokes.length > 0) parts.push', 'if (false) parts.push', exportLaw);
-mutant('EXPORT', EXPORT, 'return drawn ? laneHeader :', 'return false ? laneHeader :', exportLaw);
+//>  mutant('EXPORT', EXPORT, 'return drawn ? laneHeader :', 'return false ? laneHeader :', exportLaw);
+mutant('EXPORT', EXPORT, 'if (parts.length === 0) return laneHeader;', "if (parts.length === 0) return laneHeader + '(No cards on this board.)';", exportLaw);
 mutant('TABLE', SET, "board: { text: ['boardTools'], ink: ['ink'] }", "board: { text: ['boardTools'], ink: [] }", tableLaw);
 mutant('TABS', ARBOR, "board: { format: ['boardTools'], ink: ['ink'] }", "board: { format: ['boardTools'] }", (s) => tabsLaw(FRONT, s));
 mutant('NAMES', panels[0][1], "e.pageType !== 'board' && ", '', (s) => namesLaw([[PANELS[0], s]]));

@@ -492,10 +492,13 @@ await withHarness(async (app) => {
   // S4/E1.1 — the inverted whitelist: a fabricated unknown-kind card exports
   // the named placeholder (never silently dropped), and it appears EXACTLY
   // ONCE — proving the by-name-skipped 'connection' card produced no placeholder.
-  ok('S4/E1.1 OFFLINE: a fabricated unknown-kind board card exports the named placeholder line — never silence — and it appears exactly once (the by-name-skipped "connection" card adds no placeholder)',
-    everythingText.includes('[A card of an unrecognized kind — not exported as text.]')
-      && (everythingText.match(/A card of an unrecognized kind/g) || []).length === 1,
-    JSON.stringify({ placeholderCount: (everythingText.match(/A card of an unrecognized kind/g) || []).length }));
+  // SUPERSEDED (Fable, Dec 25, 11:02 pm: the unknown card's line and the membership card's sentence are ours too; her words go, nothing of ours), verbatim:
+  //> ok('S4/E1.1 OFFLINE: a fabricated unknown-kind board card exports the named placeholder line — never silence — and it appears exactly once (the by-name-skipped "connection" card adds no placeholder)',
+  //> everythingText.includes('[A card of an unrecognized kind — not exported as text.]')
+  //> && (everythingText.match(/A card of an unrecognized kind/g) || []).length === 1,
+  //> JSON.stringify({ placeholderCount: (everythingText.match(/A card of an unrecognized kind/g) || []).length }));
+  ok('S4 [successor] OFFLINE: a fabricated unknown-kind board card sends her words and no line of ours, and the page-pin card says only which Page it pins',
+    everythingText.includes('a future card species') && !/unrecognized kind|membership card/.test(everythingText), '');
   ok('S3 OFFLINE: the Script page exports via the existing serializeScriptDoc rendering (uppercase slugline, the action line verbatim)',
     everythingText.includes('INT. CORPUS ROOM - DAY') && everythingText.includes('The writer leaves for vacation.'), '');
   ok('S3 OFFLINE: the system Board\'s own title ("Journal," the seeded systemKind text) never appears as its own exported page',
