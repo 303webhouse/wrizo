@@ -20,7 +20,7 @@ import { copyText } from '../store/clipboard';
 import { recordShadow } from '../store/voiceWall';
 import { partsOfDoc } from './parts';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
-import { publicationText, chosenParts, wrapHtml, noteMarker, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
+import { paperGuide, publicationText, chosenParts, wrapHtml, noteMarker, type PaperGuide, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
 import { attachKey, docAssetsOf, styleGuideOf, menuTypeOf } from './docSettings';
 import { lineNumbersOn } from './pageSetupScope';
 import { verseNumbers } from '../store/verse';
@@ -45,7 +45,7 @@ import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
 import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
 import { prosePdf, type PdfPage, type ProsePdf } from '../store/prosePdf';
-import { prosePdfFonts } from '../store/prosePdfFonts';
+import { prosePdfFonts, tinosPdfFonts } from '../store/prosePdfFonts';
 import { firstPlanOf } from '../store/planShowing';
 import { docCalled, unnamedDoc } from '../store/docName';
 
@@ -71,8 +71,6 @@ export interface PubViewPart extends PubPart {
   indexPaged?: (ids: readonly string[], plan: PubPlan | null) => ReturnType<NonNullable<PubPart['builds']>>;
   /** a Title Page's five fields, which the e-book sets as its title page (reorg/publishEpub.ts) */
   sheet?: TitleSheetFields;
-  /** it is a Title Page, in whatever layout (a manuscript sets its own: reorg/submissionOut.ts) */
-  titlePage?: true;
   /** Word only: her Index is written as Word's own (store/wordIndex.ts) */
   wordIndex?: boolean;
   /** Word only (D7): its characters go as they are (a screenplay, a board, a template that is not prose); the page's own face and size when she chose them */
@@ -83,6 +81,8 @@ export interface PubViewPart extends PubPart {
   poem?: true;
   /** a Section of a collection of poems: it begins a page in Word and the PDF, as in the count */
   ownPage?: true;
+  /** and what follows it begins another (with ownPage: her Title Page and her list of sources, each on pages of its own) */
+  endsPage?: true;
   verse?: readonly (number | null)[];
   /** Word and PDF (Nick, Dec 19: the export honours Page Setup): the five keys her Page Setup stored for this Section, those she has (store/proseDoc.ts reads a missing one as the app's default) */
   page?: Partial<PageSetup>;
@@ -110,6 +110,7 @@ const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'
 const GUIDES: Record<string, Guide> = { mla: 'MLA', apa: 'APA', chicago: 'Chicago', ap: 'AP' };
 const guideFor = (id: string): Guide => GUIDES[styleGuideOf(id) ?? ''] ?? 'None';
 const NONE: { figures: OutFigure[] } = { figures: [] };
+const PAPER: Partial<Record<string, PaperGuide>> = { mla: 'mla', apa: 'apa', chicago: 'chicago' };
 // The reading page keeps her characters (its page breaks are found in them): her note lines and each [^label] in her words are wrapped, so that the pages can set the notes where the file sets them
 // (reorg/publishPages.ts). With no pages laid they read as they always did.
 function viewOf(printed: string, draw: (text: string) => string, noted: boolean): string {
@@ -220,6 +221,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     if (map) holdMap(map);
     const tree = family ? treeFigure(hers, figureWords()) : null;
     const sheet = isTitlePage(e) ? parseTitlePage(e.text ?? '') : null;
+    const paper = PAPER[styleGuideOf(e.id) ?? ''], blockHead = paper === 'mla' && (isTitlePage(e) || (e.pageSettings?.name ?? '').trim().toLowerCase() === 'heading block');
     const lifted = faced ?? (map || tree ? { text: figureMarker(0), figures: [(map ?? tree)!] } : prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
     // an in-world document goes out wearing its dress as the marks every writer of files reads (store/storyDocs.ts)
     const goes = story ? storyMarks(story, lifted.text) : lifted.text;
@@ -230,18 +232,24 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     parts.push({
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
-      html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
+      html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : tpl === 'bibliography' ? files.src.split(/\n{2,}/).filter((p) => p.trim()).map((p) => `<p>${p.split('\n').map(inlineHtml).join('<br>\n')}</p>`).join('\n') : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
       ...(story ? { story } : {}),
       view: story ? storyView(story, goes, lifted.text, lifted.figures) : faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => { const numbered = !!(prose && menuTypeOf(e.id) === 'poem' && lineNumbersOn(e.id)); const draw = (x: string) => (numbered ? verseMarks(decorateMarkdownForCard(x, null), x) : decorateMarkdownForCard(x, null)); return lifted.figures.length === 0 ? draw(t) : putFigures(draw(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text), lifted.figures, 'html', inlineHtml); }, !!nb),
       empty: builds || index ? !e.text : !chart && !family && isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(chart || (family && !tree) ? { bare: true } : {}), ...(tree ? { pictured: true } : {}),
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
-      ...(tpl === 'bibliography' ? { hang: true } : {}),
+      ...(tpl === 'bibliography' ? { hang: true, ownPage: true as const, endsPage: true as const } : {}),
       // a Poem keeps its stanzas whole in Word and the PDF, and carries its line numbers there where she has them on (store/verse.ts)
       ...(prose && menuTypeOf(e.id) === 'poem' ? { poem: true as const, ...(lineNumbersOn(e.id) ? { verse: verseNumbers(files.src.replace(/\s+$/, '').replace(/^\u0003\d+\u0004$/gm, '')) } : {}) } : {}),
       ...(collection && menuTypeOf(e.id) === 'poem' ? { ownPage: true as const } : {}),
-      ...(isTitlePage(e) ? { titlePage: true as const } : {}),
+      // no name over a Title Page (Fable, Dec 25, 8:03 pm): the Word file carries it out of sight and gives it back (store/proseDocx.ts)
+      ...(isTitlePage(e) && !blockHead ? { titlePage: true as const, bare: true, ownPage: true as const, endsPage: true as const } : {}),
+      // MLA has no title page: her heading block (or the Title Page she made of it) stands unnamed at the top of page 1, and her words go on under it
+      ...(blockHead ? { blockHead: true as const, bare: true } : {}),
+      ...(paper ? { guide: paper } : {}),
+      // APA's abstract has a page of its own, and the text starts the next one
+      ...(paper === 'apa' && (e.pageSettings?.name ?? '').trim().toLowerCase() === 'abstract' ? { abstract: true as const, ownPage: true as const, endsPage: true as const } : {}),
       ...(sheet ? { sheet } : {}),
       cites: citedBy(hers.text ?? ''),
       ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => {
@@ -450,11 +458,14 @@ function withPages(parts: readonly PubViewPart[], plan: PubPlan | null): readonl
   return parts.map((p) => (p.indexPaged ? { ...p, builds: (_c: readonly string[], ids: readonly string[]) => p.indexPaged!(ids, plan) } : p));
 }
 
+/** The PDF's faces: the manuscript face, or Times' widths under a paper guide (MLA, APA, Chicago), read with that export alone. */
+const pdfFaces = (doc: PubDoc, ids: readonly string[] | null) => (paperGuide(doc.parts.filter((p) => ids === null || ids.includes(p.id))) ? tinosPdfFonts() : prosePdfFonts());
+
 /** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
 export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<'ok' | 'failed' | { missing: string[] }> {
   try {
     await withArt(doc, ids, attach);
-    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await prosePdfFonts(), plan, attach);
+    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach);
     if (!out) return 'failed';
     if ('missing' in out) return out;
     return triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
@@ -499,7 +510,7 @@ export async function publicationPages(doc: PubDoc, ids: readonly string[] | nul
 export async function publicationPrint(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<ProsePdf | null> {
   try {
     await withArt(doc, ids, attach);
-    return prosePdf(doc.title, withPages(doc.parts, plan), ids, await prosePdfFonts(), plan, attach);
+    return prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach);
   } catch {
     return null;
   }

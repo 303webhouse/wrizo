@@ -126,5 +126,5 @@ export function trackedDoc(was: DocWithNotes, now: DocWithNotes): DocWithNotes {
   }
   emit(B, done, B.length);
   if (line.length) close({ lines: [], ...(sec !== undefined ? { sec } : {}) }, line[line.length - 1]!.change);
-  return { blocks, footnotes, endnotes, pages: now.pages, tail: tail < 0 ? blocks.length : tail };
+  return { blocks, footnotes, endnotes, pages: now.pages, tail: tail < 0 ? blocks.length : tail, ...(now.ended ? { ended: true as const } : {}) };
 }

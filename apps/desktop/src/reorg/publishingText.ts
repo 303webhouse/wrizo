@@ -39,6 +39,14 @@ export interface PubPart {
   builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
   /** no heading is printed over it (her Map: the picture has its own title, as on her Page), so where its words are none, as in Markdown and plain text, nothing of it is written */
   bare?: boolean;
+  /** it is a Title Page, in whatever layout: it says its own title (coveredTitle), and a manuscript sets its own (reorg/submissionOut.ts) */
+  titlePage?: true;
+  /** the paper guide its Doc is under: Word and the PDF set it that way (paperGuide) */
+  guide?: PaperGuide;
+  /** MLA's heading block, her name and the rest at the top of page 1: never indented, and her title goes under it */
+  blockHead?: true;
+  /** APA's abstract: on a page of its own, its first line not indented */
+  abstract?: true;
   /** its words are a picture alone, under its name (her Family Tree): where words alone go, as in Markdown and plain text, nothing of it is written, its name either */
   pictured?: boolean;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
@@ -155,6 +163,18 @@ export function planBlock(plan: PubPlan, format: PubFormat): string {
   return rows.map((r) => `${'  '.repeat(r.depth)}${r.number} ${r.title}`).join('\n');
 }
 
+/** A TITLE PAGE SAYS ITS OWN TITLE (Fable, Dec 25, 8:03 pm: "no name is printed over a Title Page"): with one, written, first in what goes out, the Doc's name is not set over it either. */
+/** Trailing blank lines go; the last line stands as it is (the space in `>< `, an empty centred line, is its mark: without it the two characters print). */
+export const trimTail = (s: string): string => s.replace(/(?:\r?\n[ \t]*)+$/, '');
+/** MLA, APA and Chicago set a paper their own way (Nick, Nov 20; Fable, Dec 25, 8:03 pm). AP is news copy and goes out as everything else does. */
+export type PaperGuide = 'mla' | 'apa' | 'chicago';
+/** The one guide everything with words going out is under; null where there is none, or they differ. */
+export const paperGuide = (chosen: readonly PubPart[]): PaperGuide | null => {
+  const written = chosen.filter((p) => p.md.trim()), g = written[0]?.guide;
+  return g && written.every((p) => p.guide === g) ? g : null;
+};
+export const coveredTitle = (chosen: readonly PubPart[]): boolean => !!chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim()))?.titlePage;
+
 /** One file's text. `title` null: the Doc is one loose page, whose words are the whole document, so nothing is put above them. For html this is the fragment (wrapHtml makes the page).
  *  `plan`, when given with rows, goes after the title and before the first Part, under a heading of the Parts' own level; with no Part chosen nothing goes out, the Plan included.
  *  `attach`, when given with items, goes LAST (after the Parts and after the endnotes), under one heading of the Parts' own level and each asset under its own title one level down; the assets are attached to the Doc, they are not its body. */
@@ -164,7 +184,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   const blocks: string[] = [];
   const base = title === null ? 1 : 2;
   const head = (name: string, level: number): string => (format === 'md' ? `${'#'.repeat(level)} ${name}` : format === 'html' ? `<h${level}>${esc(name)}</h${level}>` : name);
-  if (title !== null) blocks.push(head(title, 1));
+  if (title !== null && !coveredTitle(chosen)) blocks.push(head(title, 1));
   if (plan && plan.rows.length > 0) blocks.push(head(plan.label, base), planBlock(plan, format));
   const counters = { fn: 0, en: 0 };
   const first = new Set<string>();
@@ -172,7 +192,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   for (const p of chosen) {
     if (p.pictured && format !== 'html') continue;
     const laid = layNotes(p, format, counters, first);
-    const body = laid.body.replace(/\s+$/, '');
+    const body = trimTail(laid.body);
     ends.push(...laid.end);
     const name = p.name.trim();
     if (!body && !name && laid.foot.length === 0) continue;
@@ -185,7 +205,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
     blocks.push(head(attach.label, base));
     for (const a of attach.items) {
       blocks.push(head(a.title, base + 1));
-      const w = (format === 'md' ? a.md : format === 'html' ? a.html : a.txt).replace(/\s+$/, '');
+      const w = trimTail(format === 'md' ? a.md : format === 'html' ? a.html : a.txt);
       if (w) blocks.push(w);
     }
   }
