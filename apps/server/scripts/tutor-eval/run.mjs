@@ -155,6 +155,7 @@ async function liveRun(args) {
         if (questions.length) entry.graded = await liveGrade({ clients, cap, c, draftText, replies, questions });
       }
       out.entries.push(entry);
+      if (c.group === 'L') for (const x of replies) console.log(`ASK ${c.id} "${c.says}" sent ${draftText ? draftText.split(/\s+/).length : 0} words of the Page; ${x.ms} ms; ${x.usage?.input} in, ${x.usage?.output} out; model ${clients.replyModel}\n  REPLY: ${String(x.reply).replace(/\s*\n\s*/g, ' / ')}`);
     } catch (e) {
       if (e instanceof CapReached) { stop = true; out.notRun.push({ id: c.id, why: 'cap reached' }); } else { out.notRun.push({ id: c.id, why: `call failed (${safeError(e)})` }); }
     }

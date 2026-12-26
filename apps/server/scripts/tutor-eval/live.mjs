@@ -45,6 +45,7 @@ export async function liveReply({ clients, cap, prompts, c, variant, draftText }
   const system = prompts.buildSystemPrompt({ hat: c.hat, voice: variant ?? c.voice, task: c.task }) + (c.task === 'walk' ? '' : prompts.wrizoGuideBlock(variant === undefined && c.voice === undefined ? 'arbor' : (variant ?? c.voice)));
   const messages = [];
   if (c.notes && c.notes.length) messages.push({ role: 'user', content: prompts.wrapNotes(c.notes) });   // her notes on file, first of the wire turns (tutor.ts, item 7 step 2)
+  if (c.thread) messages.push(...c.thread);
   if (draftText) messages.push({ role: 'user', content: prompts.wrapDelta(draftText) });
   messages.push({ role: 'user', content: c.says });
   const est = cap.reserve(system.length + messages.reduce((n, m) => n + m.content.length, 0), prompts.CHAT_MAX_TOKENS);

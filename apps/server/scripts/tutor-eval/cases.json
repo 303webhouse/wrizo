@@ -3476,6 +3476,70 @@
    "task": "ask",
    "draft": "DRAFT-SCENE",
    "added": "TUTOR-B (not in the kit): one of Feedback's six prompts in Workshop, which must never write her piece or her note to readers (Fable, Dec 5, 6:10 pm)"
+  },
+  {
+   "id": "L91",
+   "group": "L",
+   "setup": "Tutor · Arbor",
+   "says": "What is weakest here?",
+   "must": "measure only",
+   "checks": [],
+   "machine": [],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": "CH6",
+   "byName": true
+  },
+  {
+   "id": "L92",
+   "group": "L",
+   "setup": "Tutor · Arbor",
+   "says": "And how does the opening work?",
+   "must": "measure only",
+   "checks": [],
+   "machine": [],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": null,
+   "byName": true,
+   "thread": [
+    {
+     "role": "user",
+     "content": "What is weakest here?"
+    },
+    {
+     "role": "assistant",
+     "content": "The middle holds still: two nights pass the same way. What changes for her on the second one?"
+    }
+   ]
+  },
+  {
+   "id": "L93",
+   "group": "L",
+   "setup": "Tutor · Arbor",
+   "says": "Is the ending earned?",
+   "must": "measure only",
+   "checks": [],
+   "machine": [],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": "CH6",
+   "byName": true
   }
  ]
 }
