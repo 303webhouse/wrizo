@@ -342,6 +342,7 @@
   :root:root:root[data-top-tight][data-theme] .chrome-top.sprint-nav{ padding-left:16px; }
   :root:root:root:root[data-top-tight='2'][data-theme] .reorg-top .page-plan-door{ font-size:0; }
   :root:root:root:root[data-top-tight='2'][data-theme] .reorg-top .page-plan-door > span{ font-size:14px; }
+  :root:root:root:root[data-top-tight='2'][data-theme] .reorg-top{ gap:2px; }
   :root:root:root:root[data-top-tight='2'][data-theme] .reorg-top .desk-mode-strip{ gap:2px; }
   :root:root:root:root[data-top-tight='2'][data-theme] .reorg-top .desk-mode-strip > .desk-mode-tab{ padding-left:2px; padding-right:2px; letter-spacing:0; }
 }
