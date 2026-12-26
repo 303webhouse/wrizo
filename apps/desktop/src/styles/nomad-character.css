@@ -109,8 +109,6 @@
 :root[data-nomad][data-theme='nomad'] .wz-cf-face > button.wz-cf-full{ position:absolute; top:4px; right:4px; z-index:2; display:grid; place-items:center; width:26px; height:26px; padding:0; border:0; border-radius:50%; background:var(--chrome-surface); color:var(--nomad-ink); cursor:pointer; }
 :root[data-nomad][data-theme='nomad'] .wz-cf-face > button.wz-cf-full:is(:hover, :focus-visible){ color:var(--nomad-act-word); outline:1.5px solid var(--nomad-act); }
 :root[data-nomad][data-theme='nomad'] :is(.wz-world-host, .wz-split-world) .wz-world-person .wz-world-portrait{ cursor:zoom-in; }
-/* the land has the rail at its left edge, where the old look had none: the figure, the way back and the Cast begin beside it, as in the other looks (the way back lay under the rail and could not be pressed: NOMAD, Dec 26) */
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame .wz-who:not(.beside){ padding-left:calc(max(var(--strip-width), var(--sz-rail-w, 84px)) + 16px); }
 /* a middle window (1600 to 2199: a 1920 desk, a scaled 2560) */
 @media (min-width:1600px) and (max-width:2199px){
   :root[data-nomad][data-theme='nomad'] .wz-who{ --cast:214px; }

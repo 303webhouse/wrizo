@@ -1,5 +1,5 @@
 // THE CHARACTER SCREEN'S ROOM (VISUAL-B): the same frame as the World room (the rail, the top row), "Project / World / Name" across the top, and the screen under it. Back and Escape return her to where she was.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { DeskFrame, useDeskFrameViewport } from '../../components/DeskFrame';
 import { useCascade } from '../../components/Cascade';
@@ -13,7 +13,7 @@ import { useWorldTrip } from '../world/worldTrip';
 import { TopRail } from '../TopRail';
 import CharacterScreen from './CharacterScreen';
 import { placeOf } from './characterData';
-import { cameFrom, characterPath, fromCharacter, leaving, screenOn, turnBeside } from './door';
+import { cameFrom, characterPath, fromCharacter, screenOn, turnBeside } from './door';
 import { kindOf } from './kindData';
 import { closeSplit, openSplit } from '../split/splitStore';
 import { useRoomSearch } from '../search/RoomSearch';
@@ -42,7 +42,6 @@ function Room({ boardId, cardId }: { boardId: string; cardId: string }) {
   const cascade = useCascade({ subject: { kind: 'page', entry, homeLabel: firstLine(entry.text), memberships: [], onOpenPortToBoard: () => {}, onOpenPin: () => {} }, project, navigate });
   const roomSearch = useRoomSearch(entry);   // Search opens here too (reorg/search/RoomSearch.tsx)
   const name = boardName(place.card.text ?? '', '');
-  useEffect(() => () => leaving(boardId, cardId), [boardId, cardId]);
   const back = () => { turnBeside(fromCharacter(boardId, cardId)); navigate(cameFrom() ?? (place.drawerId ? `/world/${place.drawerId}` : `/page/${boardId}`)); };
   // Pages → : the Page she came to the World from, her caret where it was (the World room's own way back)
   const trip = useWorldTrip(), page = trip && trip.drawerId === place.drawerId ? getJournalEntry(trip.pageId) : null;
