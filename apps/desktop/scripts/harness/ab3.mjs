@@ -247,7 +247,9 @@ await withHarness(async (app) => {
     !framedMetadata.h1 && !framedMetadata.star && !framedMetadata.tags && !framedMetadata.autosaveNote,
     JSON.stringify(framedMetadata));
 
-  await app.emulateDpr(1, 900, 900); // below DESKFRAME_MIN_WIDTH (1100)
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> await app.emulateDpr(1, 900, 900); // below DESKFRAME_MIN_WIDTH (1100)
+  await app.emulateDpr(1, 600, 900); // below DESKFRAME_MIN_WIDTH (640)
   await sleep(200);
   // S3 legacy-metadata-PRESENT check [PARKED — FX14 S2]: this asserted the legacy
   // (<1100px) JournalEntry metadata cluster (h1/star/tags/.journal-autosave-note) is

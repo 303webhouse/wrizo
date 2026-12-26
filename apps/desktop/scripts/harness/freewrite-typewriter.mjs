@@ -133,7 +133,9 @@ try { await withHarness(async (app) => {
   }
 
   // ---- GONE in the gear: the gear is the unframed stage's, so it is read on a narrow screen (below the 1100px frame gate), in Free Write and in Draft; the power check needs the gear to be THERE
-  await app.emulateDpr(1, 1000, 800);
+  // SUPERSEDED (MOBILE-B, Dec 26, one app at every width: the desk stands from 640 px (Fable, Dec 26, 12:12 am), so the old narrow look is read below 640). As it stood:
+  //> await app.emulateDpr(1, 1000, 800);
+  await app.emulateDpr(1, 600, 800);
   for (const mode of ['journal', 'drafting']) {
     await openCase({ theme: 'plateau', tone: 'dark', mode, text: OLD_TEXT, pageKey: 'on', setting: true });
     const g = await ev(GEAR);
