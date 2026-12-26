@@ -237,10 +237,10 @@ await withHarness(async (app) => {
     const asked = await run(app, "return { question: !!document.querySelector('.deck-wizard-question'), window: !!document.querySelector('[data-new-window]') };");
     await press('.deck-wizard-back', 900);
     const back = await state();
-    const seen = await run(app, `const e = document.querySelector(${JSON.stringify(ROW)}); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight;`);
+    const seen = await run(app, `return [...document.querySelectorAll('${NEW} [data-deck-id="three-act"]')].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; });`);   // under Recent, or in its family
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
 //>    ok(`R1 [${tag}] Back from a question returns to the door she came from`, dressed && asked && same(back.open, ['story']) && back.cards >= 10, { asked, open: back.open, cards: back.cards });
-    ok(`R1 [New successor] [${tag}] Back from a question is this window again, the preset's row on screen`, dressed && asked.question && back.panel && same(back.families, FAMILIES) && seen === true, { asked, panel: back.panel, seen });
+    ok(`R1 [New successor] [${tag}] Back from a question is this window again, the preset on screen`, dressed && asked.question && back.panel && same(back.families, FAMILIES) && seen === true, { asked, panel: back.panel, seen });
     await key('Escape', 700);
     const shut = await run(app, `return !document.querySelector('${NEW}') && !document.querySelector('${PANEL}');`);
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
@@ -317,7 +317,8 @@ await withHarness(async (app) => {
   await press(ROW, 900);
   await press('.deck-wizard-option-btn', 1500);
   const made = (await rows()).filter((e) => !had.includes(e.id));
-  const dealtCards = made[0] ? (made[0].boxes || []).filter((x) => x.kind === 'text' && !x.deletedAt) : [];
+  // the Preset's own Cards: the blank one a new Board opens with is not the deal's (board-every-dec25 E10 is about it)
+  const dealtCards = made[0] ? (made[0].boxes || []).filter((x) => x.kind === 'text' && !x.deletedAt && (x.text || '').trim()) : [];
   const fields = made[0] ? Object.keys(made[0]).sort() : [];
   const keysAfter = await run(app, 'return Object.keys(localStorage).sort();');
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
