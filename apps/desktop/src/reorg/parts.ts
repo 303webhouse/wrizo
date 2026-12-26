@@ -127,9 +127,8 @@ const carriesMore = (e: JournalEntry): boolean =>
 
 /** The entries a Doc lists as Parts: its live, non-board entries (a system board and a page's plan face are never Parts), in the writer's order. */
 function entriesOfDoc(docId: string): JournalEntry[] {
-  return getJournalEntries()
-    .filter(e => e.projectId === docId && e.pageType !== 'board' && !getSystemKind(e) && !isPairedPlanBoard(e.id))
-    .sort(compareParts);
+  // the stored rows are looked at, and only this Doc's are copied (every record she had, a book and her Boards, was copied to list one document)
+  return partIdsOfDoc(docId).map((id) => getJournalEntry(id)).filter((e): e is JournalEntry => !!e);
 }
 
 /** The ids of the entries a Doc lists as Parts, in her order: the same list `entriesOfDoc` gives, from a look at the stored rows (nothing copied) for the reader that wants only who and in what order. */

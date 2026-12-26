@@ -9,7 +9,7 @@ export type TurnSound = 'on' | 'off';
 
 export const TURN_SOUND_DEFAULT: Record<ThemeId, TurnSound> = { plateau: 'on', flux: 'on', machina: 'off', nomad: 'off' };
 const KEY = 'wrizo-page-turn-sound';
-const THEMES: ThemeId[] = ['plateau', 'flux', 'machina'];
+const THEMES: ThemeId[] = ['plateau', 'flux', 'machina', 'nomad'];   // (Nomad was left out: its switch in Settings did nothing; Fable, Dec 26)
 
 // a raw localStorage read is untrusted: only a known theme with 'on' or 'off' is kept
 function sanitize(raw: unknown): Partial<Record<ThemeId, TurnSound>> {

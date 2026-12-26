@@ -30,6 +30,10 @@ export function goingIn(route: string, el?: Element | null): void {
   seed = r && r.width ? { l: r.left, t: r.top, w: r.width, h: r.height, turn: route.startsWith('/who/') } : null;
 }
 export const cameFrom = (): string | null => origin;
+// WHO SHE HAS JUST LEFT (NOMAD, Dec 26): back in the World, the list stands where that one is; it opened at its top, and twenty people on she had to look for them again. Good for the step back alone.
+let left: { board: string; card: string; at: number } | null = null;
+export function leaving(board: string, card: string): void { left = { board, card, at: Date.now() }; }
+export function takeLeft(board: string): string | null { const l = left; left = null; return l && l.board === board && Date.now() - l.at < 3000 ? l.card : null; }
 export const takeSeed = (): typeof seed => { const s = seed; seed = null; return s; };
 
 // FROM THE COLUMN BESIDE HER PAGE, AND BACK TO IT. She goes elsewhere from the column (a line, an event, its Full Screen): the column waits, in memory only, for that Page to open again, and stands there once. Any other

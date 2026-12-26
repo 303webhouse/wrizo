@@ -33,3 +33,7 @@
 :root:not(#_):not(#_) .wz-pgedge-head .reorg-dockind-menu :is(.reorg-dockind-group > button, .reorg-dockind-prow > button:first-child){ padding-left:12px; }
 /* Arbor's first-open notice ("The Rhizome is on") lay under the signature: while it stands it is the upper one */
 :root:not(#_)[data-theme='plateau'] .wz-mode-notice{ z-index:111; }
+
+/* A SECTION'S NAME HAS ITS ROOM (Fable, Dec 26: a list said "The Second ..." for "The Second Count"). While no Section wears a color the empty place for one is not kept, and a long name runs onto a second line before it is cut */
+.reorg-parts-list:not(:has(.reorg-parts-tag:is([data-colour], [data-colour-hex]))) .reorg-parts-tag:not(#_){ display:none; }
+.reorg-parts-list > li > .reorg-parts-row:not([data-new-section]) > .reorg-parts-name:not(#_#_#_){ flex:1 1 0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; margin-block:5px; line-height:1.3; white-space:normal; overflow-wrap:break-word; }

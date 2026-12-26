@@ -87,7 +87,9 @@ const LAWS = {
     const base = mods(src, false), on = mods(src, true);
     const baseIds = base.types.PROJECT_TYPES.map((t) => t.id);
     const registeredOnlyByGate = /if \(PLANS_GATE\) addProjectTypes\(\[TABLETOP\]\)/.test(src.gate) && /from '\.\.\/\.\.\/store\/plansGate'/.test(src.gate);
-    return [baseIds.length === 28 && !baseIds.includes('tabletop-campaign') && find(base, 'tabletop-campaign') === undefined && !!find(on, 'tabletop-campaign') && registeredOnlyByGate && find(on, 'worldbuilding')?.id === 'worldbuilding',
+    // (Fable, Dec 26: PRESETS-B's Term Paper is the twenty-ninth.) The line before, verbatim:
+    //>return [baseIds.length === 28 && !baseIds.includes('tabletop-campaign') && find(base, 'tabletop-campaign') === undefined && !!find(on, 'tabletop-campaign') && registeredOnlyByGate && find(on, 'worldbuilding')?.id === 'worldbuilding',
+    return [baseIds.length === 29 && !baseIds.includes('tabletop-campaign') && find(base, 'tabletop-campaign') === undefined && !!find(on, 'tabletop-campaign') && registeredOnlyByGate && find(on, 'worldbuilding')?.id === 'worldbuilding',
       J({ baseN: baseIds.length, off: find(base, 'tabletop-campaign'), on: !!find(on, 'tabletop-campaign'), gate: registeredOnlyByGate })];
   },
   NOTE: (src) => {
@@ -136,7 +138,8 @@ const LAWS = {
 };
 const LAW_LABEL = {
   TABLE: 'the type as the brief gives it: Tabletop Campaign, four Pages in order with their Sections, five Boards in order with their decks or starter Cards, Threads the Bible\'s Plan Board (Page 0, Board 3)',
-  GATE: 'the base table is still the 28 types (no tabletop in it), the type is unknown until the gate registers it, and the gate registers it only when the switch is on',
+  //>GATE: 'the base table is still the 28 types (no tabletop in it), the type is unknown until the gate registers it, and the gate registers it only when the switch is on',
+  GATE: 'the base table is the 29 types, the Term Paper with them (no tabletop in it), the type is unknown until the gate registers it, and the gate registers it only when the switch is on',
   NOTE: 'the Session Notes preset brings its search words (lower case, not its own name) and its "?" with it, only once the switch adds them',
   SESSION: 'the "Session Notes" preset is one Section, "Session 1", gives its Page the kind session-notes, is in the list only once the switch gate adds it, once, and no other preset sets a kind',
   GUIDE: 'with the type unknown the Game answer is not drawn (as today); with it known, Game lands on Tabletop Campaign',

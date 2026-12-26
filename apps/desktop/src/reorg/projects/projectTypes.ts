@@ -13,6 +13,8 @@ export interface ProjectPage {
   preset?: string;
   /** the appendix's Section names, for a piece that is not a Pages preset yet */
   sections?: readonly string[];
+  /** a Title Page ahead of the preset's Sections: a term paper's first page, where its style's own first page is made (Fable, Dec 26) */
+  titlePage?: true;
 }
 export interface ProjectBoard { name: GuideTermId; deck?: string; cards?: ProjectCards; kinds?: 'people' | 'places'; /** one Card of the deal alone, with this gray question */ one?: DeskTermId }
 /** The Plan cards: they hang from `page` (the bible's Page where there is one). `board`: the arriving Board that IS that Page's Plan Board; `structure`: a Plan loaded onto it. */
@@ -157,6 +159,11 @@ export const PROJECT_TYPES: readonly ProjectType[] = [
     pages: [{ preset: 'product-spec' }, { preset: 'press-release' }, { preset: 'faq' }],
     boards: [],
     room: { line: 'guideProjRoomPlLine', pages: ['guideProjRoomPlSpec', 'guideProjRoomPlPress', 'guideProjRoomPlFaq'], boards: [] } },
+  // THE TERM PAPER (PRESETS-B; Fable, Dec 26): under Research, "Term Paper" is a Class Essay's Sections behind a Title Page; the research paper with Methods and Results is "Research Study"
+  { id: 'term-paper', word: 'guideProjAnsPaper', why: 'guideProjWhyTermPaper',
+    pages: [{ name: 'guideProjAnsPaper', preset: 'class-essay', titlePage: true }],
+    boards: [{ name: 'guideProjBoardNarrow', deck: 'narrow-my-question' }],
+    room: { line: 'guideProjRoomPapLine', pages: ['guideProjRoomClsAssignment'], boards: ['guideProjRoomPapNarrow'] } },
 ];
 
 /** Types added behind a switch (projectTypesGate.ts). Empty until the gate adds them, so with the switch off the table above is the whole list. */

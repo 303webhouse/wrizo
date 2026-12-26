@@ -124,7 +124,9 @@ await withHarness(async (app) => {
     ok(`SETUP ${theme}: both Sections set alike come out on one page - her margins, number in the head, header and footer`,
       //> worn === theme && f.pressed && f.pdf && f.pages.length === 1 && !!head && head.size === 10 && head.y > 745 && !!foot && foot.size === 10 && foot.y < 40 && !!num && num.y > 735 && near(end(num), 612 - 49.248)
       worn === theme && f.pressed && f.pdf && f.pages.length === 1 && !!head && head.size === 10 && head.y > 745 && !!foot && foot.size === 10 && foot.y < 40 && !!num && num.y > 735 && near(endNum(num), 612 - 49.248)
-        && body.length >= 3 && body.every((r) => r.x >= 49.2 && end(r) <= 612 - 49.2 + 0.1) && body.some((r) => r.text.trim() === 'The ferry is late again.'),
+        // SUCCESSOR (Dec 26, EXPORT in L125: a document's name is set at 16 pt, her words at 12). As it stood, verbatim:
+        //> && body.length >= 3 && body.every((r) => r.x >= 49.2 && end(r) <= 612 - 49.2 + 0.1) && body.some((r) => r.text.trim() === 'The ferry is late again.'),
+        && body.length >= 2 && p.some((r) => r.size === 16 && r.text.trim() === 'The Long Day') &&  body.every((r) => r.x >= 49.2 && end(r) <= 612 - 49.2 + 0.1) && body.some((r) => r.text.trim() === 'The ferry is late again.'),
       { worn, pressed: f.pressed, pages: f.pages.length, head, foot, num, body: body.map((r) => [r.text.trim(), r.x, r.y]) });
   }
 

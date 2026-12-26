@@ -305,13 +305,13 @@ function PictureTools({ pic, onBack, onRef, recount }: { pic: PicRef; onBack: ()
         <input ref={another} type="file" accept="image/png,image/jpeg,image/webp" hidden data-figure-another-file="" onChange={chosen} />
       </div>
       <label className="wz-figs-label"><span>{t('figuresCaption')}</span>
-        <input ref={(e) => { boxes.current.caption = e; }} className="wz-figs-in" data-figure-caption-in="" type="text" value={vals.caption} onChange={(e) => type('caption', e.target.value)} />
+        <input data-curls="" ref={(e) => { boxes.current.caption = e; }} className="wz-figs-in" data-figure-caption-in="" type="text" value={vals.caption} onChange={(e) => type('caption', e.target.value)} />
       </label>
       <label className="wz-figs-label"><span>{t('figuresAlt')} <em>{t('figuresAltFor')}</em></span>
-        <textarea ref={(e) => { boxes.current.alt = e; }} className="wz-figs-in" data-figure-alt-in="" rows={2} value={vals.alt} placeholder={t('figuresAltHint')} onChange={(e) => type('alt', e.target.value)} />
+        <textarea data-curls="" ref={(e) => { boxes.current.alt = e; }} className="wz-figs-in" data-figure-alt-in="" rows={2} value={vals.alt} placeholder={t('figuresAltHint')} onChange={(e) => type('alt', e.target.value)} />
       </label>
       <label className="wz-figs-label"><span>{t('figuresNote')}</span>
-        <input ref={(e) => { boxes.current.note = e; }} className="wz-figs-in" data-figure-note-in="" type="text" value={vals.note} placeholder={t('figuresNoteHint')} onChange={(e) => type('note', e.target.value)} />
+        <input data-curls="" ref={(e) => { boxes.current.note = e; }} className="wz-figs-in" data-figure-note-in="" type="text" value={vals.note} placeholder={t('figuresNoteHint')} onChange={(e) => type('note', e.target.value)} />
       </label>
       <div className="wz-figs-label"><span>{t('figuresWidth')}</span>
         <div className="wz-figs-fits" role="group" aria-label={t('figuresWidth')}>
@@ -390,10 +390,10 @@ function TableTools({ nth, onBack, recount }: { nth: number; onBack: () => void;
         {ib(t('figuresDeleteCol'), LESS, () => col('delete'), 'data-figure-col-delete', cols <= 1)}
       </div>
       <label className="wz-figs-label"><span>{t('figuresCaption')}</span>
-        <input ref={(e) => { boxes.current.caption = e; }} className="wz-figs-in" data-figure-caption-in="" type="text" value={vals.caption} onChange={(e) => type('caption', e.target.value)} />
+        <input data-curls="" ref={(e) => { boxes.current.caption = e; }} className="wz-figs-in" data-figure-caption-in="" type="text" value={vals.caption} onChange={(e) => type('caption', e.target.value)} />
       </label>
       <label className="wz-figs-label"><span>{t('figuresNote')}</span>
-        <input ref={(e) => { boxes.current.note = e; }} className="wz-figs-in" data-figure-note-in="" type="text" value={vals.note} placeholder={t('figuresNoteTableHint')} onChange={(e) => type('note', e.target.value)} />
+        <input data-curls="" ref={(e) => { boxes.current.note = e; }} className="wz-figs-in" data-figure-note-in="" type="text" value={vals.note} placeholder={t('figuresNoteTableHint')} onChange={(e) => type('note', e.target.value)} />
       </label>
       <p className="wz-figs-hint">{t('figuresTableHint')}</p>
     </div>

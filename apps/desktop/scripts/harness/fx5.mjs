@@ -1231,7 +1231,9 @@ await withHarness(async (app) => {
 
   // Legacy (<1100px) chrome stays byte-identical — DeskFrame doesn't mount
   // at all below the floor, so none of S10's own CSS applies there.
-  await freshProsePage(app, 900, 900);
+  // PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+  //> await freshProsePage(app, 900, 900);
+  await freshProsePage(app, 600, 900);
   const legacyInfo = await app.evalJs(`({
     deskFrameGone: !document.querySelector('.desk-frame'),
     stripGone: !document.querySelector('.desk-frame-strip'),

@@ -45,7 +45,24 @@ const rows = (n: number): string => `${n} ${n === 1 ? 'row' : 'rows'}`;
 /** A Page with Track Changes on: its words as they stood when she turned it on or last accepted (store/track.ts). */
 export interface TrackedCopy { name: string; day: string; words: string }
 
-export function buildExportFiles({ everythingMd, server, tracked = [], at = new Date() }: { everythingMd: string; server: ServerExport | null; tracked?: TrackedCopy[]; at?: Date }): ZipFile[] {
+/** A copy she saved herself (Save a Copy): its Page, its name or none, the moment, and its Sections in order. */
+export interface DownloadCopy { page: string; name: string; at: string; parts: string[] }
+
+const whenSaved = (at: string): string => new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+// under each Page's name, oldest first
+function savedCopiesMd(copies: DownloadCopy[]): string {
+  const pages = [...new Set(copies.map((c) => c.page))];
+  const out = ['# Saved Copies', '', 'The copies you saved with Save a Copy. Everything.md holds your Pages as they are now.'];
+  for (const page of pages) {
+    out.push('', `## ${page}`);
+    for (const c of copies.filter((x) => x.page === page).sort((a, b) => a.at.localeCompare(b.at))) {
+      out.push('', `### ${c.name || whenSaved(c.at)}`, '', `Saved ${whenSaved(c.at)}`, '', c.parts.join('\n\n---\n\n'));
+    }
+  }
+  return `${out.join('\n')}\n`;
+}
+
+export function buildExportFiles({ everythingMd, server, tracked = [], copies = [], at = new Date() }: { everythingMd: string; server: ServerExport | null; tracked?: TrackedCopy[]; copies?: DownloadCopy[]; at?: Date }): ZipFile[] {
   const enc = new TextEncoder();
   const lines: string[] = [
     'Your Wrizo download',
@@ -66,6 +83,7 @@ export function buildExportFiles({ everythingMd, server, tracked = [], at = new 
     lines.push('', 'You were not signed in when this was made, so this holds only what is on this device.', 'Sign in and download again to get a complete copy, including your account and settings.');
   }
   if (tracked.length) lines.push('', 'Track Changes copies.md', '  For each Page with Track Changes on: its words as they stood when you turned it on, or last accepted.');
+  if (copies.length) lines.push('', 'Saved Copies.md', '  The copies you saved with Save a Copy, under each Page’s name.');
   lines.push('');
   const files: ZipFile[] = [
     { name: 'README.txt', data: enc.encode(lines.join('\n')) },
@@ -73,6 +91,7 @@ export function buildExportFiles({ everythingMd, server, tracked = [], at = new 
   ];
   // labelled, and in this download alone (Nick's yes, Dec 24): no other way out carries the kept copy
   if (tracked.length) files.push({ name: 'Track Changes copies.md', data: enc.encode(['# Track Changes copies', '', 'The words as they stood when you turned Track Changes on, or last accepted. Everything.md holds your Pages as they are now.', ...tracked.flatMap((c) => ['', `## ${c.name} (since ${c.day})`, '', c.words])].join('\n') + '\n') });
+  if (copies.length) files.push({ name: 'Saved Copies.md', data: enc.encode(savedCopiesMd(copies)) });
   if (server) {
     const copy = { format: server.format ?? 'wrizo-account-export', version: server.version ?? 1, exportedAt: server.exportedAt ?? at.toISOString(), tables: stripNever(server.tables) };
     files.push({ name: 'account-data.json', data: enc.encode(JSON.stringify(copy, null, 2)) });
