@@ -241,7 +241,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
         aria-current={e.id === currentId ? 'page' : undefined} onClick={() => open(e)}>
         {mode === 'boards' ? (
           <>
-            <span className="wz-thumb" data-thumb={thumbKind(e)} aria-hidden="true">{thumbKind(e) === 'board' && <KindMark kind={listMarkOf(e.boxes ?? [])} size={20} />}</span>
+            <span className="wz-thumb" data-thumb={thumbKind(e)} aria-hidden="true">{inList && thumbKind(e) === 'board' && <KindMark kind={listMarkOf(e.boxes ?? [])} size={20} />}</span>
             <span className="wz-thumb-text">
               <span className="wz-place-page-title">{isPlanBoard(e) && <PlanFlag />}{planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)}</span>
               {thumbKind(e) === 'deck' && <span className="wz-thumb-fact">{deckFactOf(e)}</span>}
