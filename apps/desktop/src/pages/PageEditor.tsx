@@ -255,6 +255,7 @@ function PageEditorView({ id }: { id: string }) {
   // is fetched when a page that uses it OPENS (here) or when the writer chooses it (the Type control).
   const pageFace = entry?.pageSettings?.face;
   const typeStyle = pageTypeStyle(pageFace, entry?.pageSettings?.size);
+  const pageLetters = { fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) };   // the letters of her page, for what is drawn on it before her first word
   useEffect(() => { void ensureFaceLoaded(pageFace?.name); }, [pageFace?.name]);
   const storyFace = isStoryKind(entry?.pageSettings?.template) ? STORY_FACE_NAME[entry!.pageSettings!.template as StoryKind] : undefined;
   useEffect(() => { void ensureFaceLoaded(storyFace); }, [storyFace]);
@@ -1379,6 +1380,7 @@ function PageEditorView({ id }: { id: string }) {
         <TemplateSheet
           key={`${id}-${layoutPick}`}
           layout={layoutPick}
+          type={pageLetters}
           text={text}
           onChange={onTextChange}
           onGone={() => { setModeSeed(textRef.current); setLayout(null); }}
@@ -1452,8 +1454,8 @@ function PageEditorView({ id }: { id: string }) {
       {/* A1: said to a screen reader, never drawn (1px, clipped) - so it cannot move or resize the page. AFTER the editor, never
           the sheet's first child, so no first-child rule can ever take it for the page. */}
       <span id={ESC_HINT_ID} className="wz-sr-only">{dt('pageEscHint')}</span>
-      {offered.length > 0 && <TitleTemplateButtons key={id} label="templGroup" offers={offered.map((o) => ({ id: o, word: guidesAsked && o !== 'custom' ? (o === 'mla' ? 'styleGuideMla' : o === 'chicago' ? 'styleGuideChicago' : 'styleGuideApa') : TEMPLATE_WORD(o) }))} onPick={(o) => pickTemplate(o as TemplateId)} onAway={() => putTemplatesAway(id)} />}
-      {offersRefs && <TitleTemplateButtons key={`${id}-refs`} label="refsTitle" offers={[{ id: 'import', word: 'refsTitle' }, { id: 'typing', word: 'refsTyping' }]} onPick={(o) => { if (o === 'import') setImporting(id); putTemplatesAway(id); }} onAway={() => putTemplatesAway(id)} />}
+      {offered.length > 0 && <TitleTemplateButtons key={id} label="templGroup" type={pageLetters} offers={offered.map((o) => ({ id: o, word: guidesAsked && o !== 'custom' ? (o === 'mla' ? 'styleGuideMla' : o === 'chicago' ? 'styleGuideChicago' : 'styleGuideApa') : TEMPLATE_WORD(o) }))} onPick={(o) => pickTemplate(o as TemplateId)} onAway={() => putTemplatesAway(id)} />}
+      {offersRefs && <TitleTemplateButtons key={`${id}-refs`} label="refsTitle" type={pageLetters} offers={[{ id: 'import', word: 'refsTitle' }, { id: 'typing', word: 'refsTyping' }]} onPick={(o) => { if (o === 'import') setImporting(id); putTemplatesAway(id); }} onAway={() => putTemplatesAway(id)} />}
       {/* after Fill This Space: what moved, with one Undo (MOBILE-B) */}
       <FillNotice entryId={id} />
       {/* HER MARKS (Marks tip 1): the small bar over selected words, a portal over the page, never in it; none of it while Publish lies over the Page */}
