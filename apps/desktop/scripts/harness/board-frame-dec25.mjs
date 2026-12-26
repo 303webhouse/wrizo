@@ -78,8 +78,13 @@ try {
         ok(`${tag} B6b [successor] another view has three squares at its left (Card, A Page, a Preset) and keeps the two at its right, no handle, and Bring In opens`, !!v.strip && J(side) === J(['card', 'page', 'preset']) && !!v.bring?.box && !!v.feedback?.box && v.left.x === null && v.menu.x === null && v2.menu.open && v2.menu.word === 'Bring In', { side, strip: v.strip, bring: v.bring, handles: [v.left.x, v.menu.x], open: v2.menu.open });
         if (theme === 'machina') {
           await ev("window.wrizoPrefs.set('noAi', { on: true }); null"); await ev("history.replaceState(null, '', '/?reorg=1#/page/bf-1'); null"); await app.reload(); await app.waitFor("!!document.querySelector('[data-box-id=\"boat\"]')", { label: 'the Board', timeout: 30000 }).catch(() => {}); await sleep(2200);
-          const n = await see(); await pressAt(n.bring?.box); const n2 = await see();
-          ok(`${tag} B7 with No AI on no Feedback square, and Bring In opens`, n.feedback === null && !!n.bring?.box && n2.menu.open, { feedback: n.feedback, open: n2.menu.open });
+          const n = await see(); await pressAt(n.feedback?.box);
+          await ev("document.querySelector('[data-fb-foot=\"checks\"] > button[aria-expanded=\"false\"]')?.click(); null"); await sleep(500);
+          const held = await ev("(() => { const p = document.querySelector('.wz-tutor-panel'); return { open: p?.getAttribute('data-open'), heads: [...(p?.querySelectorAll('.wz-tutor-h') || [])].map((h) => h.textContent.trim()), asks: p?.querySelectorAll('textarea, [data-ready-asks], [data-studio], [data-fb-foot=\"keeps\"]').length, ai: /\\bAI\\b|DeepSeek/.test(p?.innerText || '') }; })()");
+          await pressAt(n.bring?.box); const n2 = await see();
+          // PARKED, NOT DELETED (Fable, Dec 25, 9:44 pm: with No AI on a Board keeps its Feedback, with what needs no AI). It stood as
+          //> ok(`${tag} B7 with No AI on no Feedback square, and Bring In opens`, n.feedback === null && !!n.bring?.box && n2.menu.open, { feedback: n.feedback, open: n2.menu.open });
+          ok(`${tag} B7 [successor] with No AI on the Board keeps Feedback, holding its own checks and nothing of the AI's; Bring In opens`, !!n.feedback?.box && held.open === 'true' && held.heads.length >= 3 && held.asks === 0 && !held.ai && !!n.bring?.box && n2.menu.open, { feedback: n.feedback, held, open: n2.menu.open });
         }
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
     }
