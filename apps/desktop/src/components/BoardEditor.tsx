@@ -1209,7 +1209,8 @@ export function BoardEditor({ id }: { id: string }) {
   useBoardGestures({ framed, lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
 
   const openCardRef = useRef(openCard); openCardRef.current = openCard;
-  useCardKeys({ allowedRef: createAllowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef: openCardRef });   // Enter opens the chosen Card; Alt and the arrows move the chosen Card; a line's other end by keys
+  const inCardsRef = useRef(false); inCardsRef.current = boardMode === 'open';
+  useCardKeys({ inCardsRef, choose: (cardId) => { setSelectedConnectionId(null); setSelectedId(cardId); }, allowedRef: createAllowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef: openCardRef });   // the arrows choose a Card, Enter opens it; Alt and the arrows move the chosen Card; a line's other end by keys
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
   // a Card pressed in Find is opened here, once the Board has its boxes (reorg/cardJump.ts); and at once when the find was pressed on the Board she is on
@@ -1459,12 +1460,15 @@ export function BoardEditor({ id }: { id: string }) {
     const items: ContextMenuItem[] = [];
     swatchReturn.current = document.activeElement as HTMLElement | null;
     if (!isSystemBoard) items.push({ label: t('rowActOpen'), onSelect: () => openCard(box) });
+    // the line comes out of this Card: a press on another joins them, or the arrows and Enter (board/useCardKeys.ts)
+    const joinCard: ContextMenuItem[] = createAllowedRef.current && LINKABLE.has(box.kind) && boxesRef.current.some((b) => b.id !== box.id && LINKABLE.has(b.kind)) ? [{ label: t('menuConnectTo'), group_: 'make', icon: 'connect', onSelect: () => lineRef.current.from?.(box.id) }] : [];
     if (!isSystemBoard && box.kind === 'text') items.push(
       { label: t('cardWriteThis'), group_: 'make', icon: 'edit', onSelect: () => { const now = boxesRef.current.find((b) => b.id === box.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); writeThis(now); } },
+      ...joinCard,
       { label: t('menuConnectPage'), group_: 'make', icon: 'connect', onSelect: () => { const el = canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${box.id}"]`); if (el) setPlaceFor({ box, el }); } },
       { ...colourPicks(t, isColourSlot(box.color) ? box.color : null, !box.color, (c) => colourCard(box.id, c)), word: t('reorgColour'), icon: 'swatch' },
     );
-    if (createAllowedRef.current && LINKABLE.has(box.kind) && boxesRef.current.some((b) => b.id !== box.id && LINKABLE.has(b.kind))) items.push({ label: t('menuConnectTo'), group_: 'make', icon: 'connect', onSelect: () => lineRef.current.from?.(box.id) });   // the line comes out of this Card: a press on another joins them, or Tab and Enter (board/useCardKeys.ts)
+    if (box.kind !== 'text') items.push(...joinCard);
     if (!isSystemBoard) items.push({ label: t('menuCopy'), group_: 'change', icon: 'copy', onSelect: () => copyCardHere(box.id) });
     if (sheetOf(box) && !isSystemBoard) items.push({ label: t('boardSheetOpen'), onSelect: () => setPopupBoxId(box.id) });
     if (box.groupId) items.push({ label: t('ctxUngroup'), onSelect: ungroup });
@@ -2155,8 +2159,11 @@ export function BoardEditor({ id }: { id: string }) {
           if (b && b.kind === 'text' && !(b.text ?? '').trim() && !b.cardKind && !b.fields) {
             setBoxes(prev => prev.filter(x => x.id !== closingId));
             setSelectedId(cur => (cur === closingId ? null : cur));
+            setPopupBoxId(null);
+            return;
           }
         }
+        setSelectedId(cur => cur ?? closingId);   // the Card she has closed is the chosen one, a new one too: the keys go on from it (the walk with no mouse)
         setPopupBoxId(null);
       }}
     />
