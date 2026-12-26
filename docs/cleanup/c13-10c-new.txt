@@ -3100,7 +3100,9 @@ exportLeftEmpty=Left Out: No Words
 exportLeftProse=Left Out: Not a Script
 exportLeftTitle=Left Out: Not a Title Page
 exportScriptLayout=Script Layout
-exportScriptLayoutNote=Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed, So There Is Nothing To Set.
+# SUPERSEDED (L124, Dec 26: a screenplay's Scene Numbers can be set, so the note no longer says there is nothing to set), the old line verbatim:
+#   exportScriptLayoutNote=Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed, So There Is Nothing To Set.
+exportScriptLayoutNote=Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed.
 exportMakesPdfPage=A PDF of This Page
 exportMakesPdfScript=A PDF of the Whole Script
 exportMakesFountain=A Fountain Script, for Other Script Apps
@@ -4648,5 +4650,10 @@ formatSmallCaps=Small Capitals
 # L124 (Dec 26): a printed book's running heads in the Export window
 exportHeadLeft=Left Pages
 exportHeadRight=Right Pages
+# L124 (Dec 26): a screenplay's Scene Numbers in the Export window
+exportSceneNumbers=Scene Numbers
+exportNumbersOff=Off
+exportNumbersLeft=Left
+exportNumbersBoth=Both Sides
 # (Fable, Dec 26: her Export picks stay with the Page)
 formatKept=Kept for this Page's files. Your Pages stay as they are.
