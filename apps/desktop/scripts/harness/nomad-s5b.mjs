@@ -487,7 +487,9 @@ const C1 = (sheet, drawing) => {
   return !/#[0-9a-fA-F]{3,6}\b|rgba?\(| fill="(?!none|url|currentColor)| stroke="(?!none|url|currentColor)|stop-color="(?!var)/.test(drawing)
     && ['--ns-ground', '--ns-channel', '--ns-glyph', '--ns-mark', '--ns-door-hi', '--ns-press'].every((v) => night.includes(v) && day.includes(v)) && !ORANGE.test(press(night) + day) && orange > 0
     && r.filter((x) => ORANGE.test(press(x.body))).every((x) => x.sel.split(',').every((s) => /\.lit\b|\.stage\b|\.tag\b|\.spark\b|:active\b/.test(s)))
-    && r.every((x) => x.sel.split(',').every((s) => /wz-nomad-splash|data-splash-theme='nomad'|\[data-nomad\]\[data-theme='nomad'\]|\[data-nomad-room='light'\] \.nomad-front/.test(s) || /^\s*\.nomad-front/.test(s)));
+    // SUCCESSOR (Fable's patch 2 scopes its sign-in rules with :is(a, b): a list is split only on the commas outside brackets).
+    //> && r.every((x) => x.sel.split(',').every((s) => /wz-nomad-splash|data-splash-theme='nomad'|\[data-nomad\]\[data-theme='nomad'\]|\[data-nomad-room='light'\] \.nomad-front/.test(s) || /^\s*\.nomad-front/.test(s)));
+    && r.every((x) => x.sel.split(/,(?![^()]*\))/).every((s) => /wz-nomad-splash|data-splash-theme='nomad'|\[data-nomad\]\[data-theme='nomad'\]|\[data-nomad-room='light'\] \.nomad-front/.test(s) || /^\s*\.nomad-front/.test(s)));
 };
 ok('C1 no colour in the drawing; night and day from the stylesheet; orange only on the route, a lit stage, the tagline, the spark and a pressed door',
   typeof html === 'string' && html.startsWith('<svg') && C1(css, html) && /import\s+'\.\.\/styles\/nomad-splash\.css'/.test(braidSrc));
