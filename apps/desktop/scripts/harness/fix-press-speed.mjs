@@ -13,6 +13,22 @@ const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.fl
 const ONLY = (process.env.PRESS_ONLY || '').split(',').filter(Boolean);
 const RATES = (process.env.PRESS_RATES || '1,4').split(',').map(Number);
 const TURNS = Number(process.env.PRESS_TURNS || 3);
+// PRESS_PROFILE=1 (with an unminified build) names what each press spends its time in: by function, with all it calls, and alone
+const PROFILE = !!process.env.PRESS_PROFILE;
+function spent(profile) {
+  const byId = new Map(profile.nodes.map((n) => [n.id, n])), up = new Map();
+  for (const n of profile.nodes) for (const c of n.children || []) up.set(c, n.id);
+  const name = (n) => `${n.callFrame.functionName || '(anon)'} ${(n.callFrame.url || '').split('/').pop().slice(0, 14)}:${n.callFrame.lineNumber + 1}`;
+  const all = new Map(), own = new Map();
+  profile.samples.forEach((id, i) => {
+    const d = (profile.timeDeltas[i] || 0) / 1000, seen = new Set();
+    let n = byId.get(id);
+    if (n && !['(idle)', '(program)', '(root)'].includes(n.callFrame.functionName)) own.set(name(n), (own.get(name(n)) || 0) + d);
+    for (let x = id; x; x = up.get(x)) { const m = byId.get(x); if (!m || ['(idle)', '(program)', '(root)'].includes(m.callFrame.functionName)) continue; const k = name(m); if (!seen.has(k)) { seen.add(k); all.set(k, (all.get(k) || 0) + d); } }
+  });
+  const top = (m, n) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${Math.round(v)} ${k}`);
+  return { with: top(all, 45), alone: top(own, 14) };
+}
 
 // the fixture, made in the page through the app's own seams
 const SEED = `(() => {
@@ -114,8 +130,10 @@ try { await withHarness(async (app) => {
         await before();
         await app.injectHelpers();
         await app.cdp('Emulation.setCPUThrottlingRate', { rate });
+        if (PROFILE && turn === TURNS - 1) { await app.cdp('Profiler.enable'); await app.cdp('Profiler.setSamplingInterval', { interval: 100 }); await app.cdp('Profiler.start'); }
         const a = await counts();
         const ms = await ev(`window.__press(${go}, ${done})`);
+        if (PROFILE && turn === TURNS - 1) { const { profile } = await app.cdp('Profiler.stop'); const w = spent(profile); console.log(`  PROFILE ${name}\n    with what it calls:\n      ${w.with.join('\n      ')}\n    alone:\n      ${w.alone.join('\n      ')}`); }
         const b = await counts();
         times.push(ms);
         const d = (k) => (b[k] ?? 0) - (a[k] ?? 0);
