@@ -6,14 +6,12 @@ import { useMonotonicWordCount } from '../../components/FirstRunGate';
 // HB1 F1 — the gate's fixed instrument: 100 whitespace-delimited words.
 export const FIRST_RUN_WORD_TARGET = 100;
 
-export function useFirstRunGate({ framed, firstRunGateRequested, gateUnlocked, text, setGateUnlocked, onReached }: {
+export function useFirstRunGate({ framed, firstRunGateRequested, gateUnlocked, text, setGateUnlocked }: {
   framed: boolean;
   firstRunGateRequested: MutableRefObject<boolean>;
   gateUnlocked: boolean;
   text: string;
   setGateUnlocked: Dispatch<SetStateAction<boolean>>;
-  /** the hundredth word has just come: the host's own act (the Page goes over into Draft) */
-  onReached?: () => void;
 }) {
   const gateActive = framed && firstRunGateRequested.current && !gateUnlocked;
   const gateWords = useMonotonicWordCount(text, gateActive);
@@ -29,8 +27,7 @@ export function useFirstRunGate({ framed, firstRunGateRequested, gateUnlocked, t
     if (!gateReached) return;
     setFirstRunComplete(true);
     setGateUnlocked(true);
-    onReached?.();
-  }, [gateReached, setGateUnlocked]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gateReached, setGateUnlocked]);
 
   return { gateActive, gateWords, gateReached };
 }

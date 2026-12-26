@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { flushSync } from 'react-dom';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnLetter, pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -636,25 +635,7 @@ function PageEditorView({ id }: { id: string }) {
     };
   }, [mode, text]);
 
-  // AT THE HUNDREDTH WORD THE PAGE GOES OVER INTO DRAFT (Fable, Dec 25): her caret where it is, and no key stopped. After this task, so a key already waiting is typed on the Page she is on;
-  // then in one go (flushSync), so none falls between the two editors. A word being composed (a phone keyboard, dictation) is let finish first.
-  const composing = useRef(false);
-  useEffect(() => {
-    const on = () => { composing.current = true; }, off = () => { composing.current = false; };
-    window.addEventListener('compositionstart', on, true); window.addEventListener('compositionend', off, true);
-    return () => { window.removeEventListener('compositionstart', on, true); window.removeEventListener('compositionend', off, true); };
-  }, []);
-  const modeNow = useRef(mode);
-  modeNow.current = mode;
-  const toDraft = () => {
-    window.setTimeout(function go() {
-      if (composing.current) { window.addEventListener('compositionend', () => window.setTimeout(go, 0), { once: true }); return; }
-      if (modeNow.current !== 'journal') return;
-      caretToEndRef.current = true;
-      flushSync(() => switchModeRef.current('drafting'));
-    }, 0);
-  };
-  const { gateActive, gateWords, gateReached } = useFirstRunGate({ framed, firstRunGateRequested, gateUnlocked, text, setGateUnlocked, onReached: toDraft });
+  const { gateActive, gateWords, gateReached } = useFirstRunGate({ framed, firstRunGateRequested, gateUnlocked, text, setGateUnlocked });
   // THE FIRST-OPEN CHOOSER (flourish-v3 §4): on the first run, before the gate, while no theme has ever been chosen. Read from the door's own mark, so a narrow window (no gate) is asked too
   const [choosing, setChoosing] = useState(() => !!(location.state as { firstRunGate?: boolean } | null)?.firstRunGate && !themeChosen());
   const chooser = choosing ? <ThemeChooser onChosen={() => { setChoosing(false); window.setTimeout(() => document.querySelector<HTMLElement>('.forward-only-editor')?.focus(), 0); }} /> : null;
