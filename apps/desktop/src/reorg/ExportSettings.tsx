@@ -179,7 +179,7 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
             <>
               <div className="wz-export-row">
                 <span>{t('exportSources')}</span>
-                <span className="wz-export-attached">{fill(t('exportAttached'), { n: attached })}</span>
+                <span className="wz-export-attached">{attached > 0 && fill(t('exportAttached'), { n: attached })}</span>
                 <button type="button" className="wz-export-btn" data-export-choose="" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>{t('exportChoose')}</button>
               </div>
               {choosing && (attachables(entryId, '').length ? <ExportAttach pageId={entryId} /> : <p className="wz-export-note" data-export-nosources="">{t('exportNoSources')}</p>)}

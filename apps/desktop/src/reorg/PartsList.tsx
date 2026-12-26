@@ -109,8 +109,9 @@ function offersTemplates(p: { id: string; name: string }): boolean {
   return special === 'title' ? titleOffers(style).length > 0 : special === 'sources' && !!layoutStyleFor(style);
 }
 
-/** A Section's words, "93 words": in Nomad's small menu the number alone (nomad-walk.css), so its name has the room; said whole to a screen reader and under the pointer. */
+/** A Section's words, "93 words", and nothing where there are none (Fable, Dec 26: a list says no zeros): in Nomad's small menu the number alone (nomad-walk.css), so its name has the room; said whole to a screen reader and under the pointer. */
 function PartWords({ n, said }: { n: number; said: string }) {
+  if (n === 0) return <span className="reorg-parts-words" data-none="" />;
   const i = said.indexOf(String(n));
   return i !== 0 ? <span className="reorg-parts-words">{said}</span> : <span className="reorg-parts-words" aria-label={said} title={said}>{n}<span className="reorg-parts-words-w">{said.slice(String(n).length)}</span></span>;
 }
