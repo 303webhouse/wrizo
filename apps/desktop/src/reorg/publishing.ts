@@ -20,7 +20,7 @@ import { copyText } from '../store/clipboard';
 import { recordShadow } from '../store/voiceWall';
 import { partsOfDoc } from './parts';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
-import { paperGuide, publicationText, chosenParts, wrapHtml, noteMarker, type PaperGuide, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
+import { paperGuide, publicationText, chosenParts, wrapHtml, noteMarker, webPicks, type PaperGuide, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
 import { attachKey, docAssetsOf, styleGuideOf, menuTypeOf } from './docSettings';
 import { lineNumbersOn } from './pageSetupScope';
 import { verseNumbers } from '../store/verse';
@@ -44,7 +44,8 @@ import { anchorComments, commentCount } from '../store/commentAnchors';
 import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
 import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
-import { prosePdf, type PdfPage, type ProsePdf } from '../store/prosePdf';
+import { prosePdf, pdfFaceNames, type PdfPage, type ProsePdf } from '../store/prosePdf';
+import { pdfFace, faceFiles, travels, type PdfFace } from '../store/pdfFaces';
 import { prosePdfFonts, tinosPdfFonts } from '../store/prosePdfFonts';
 import { firstPlanOf } from '../store/planShowing';
 
@@ -67,7 +68,7 @@ export interface PubViewPart extends PubPart {
   empty: boolean;
   /** her Index (reorg/indexActs.ts): the Doc it reads, and its words with the pages as laid (the PDF's) */
   index?: string;
-  indexPaged?: (ids: readonly string[], plan: PubPlan | null) => ReturnType<NonNullable<PubPart['builds']>>;
+  indexPaged?: (ids: readonly string[], plan: PubPlan | null, as?: readonly PubViewPart[]) => ReturnType<NonNullable<PubPart['builds']>>;
   /** a Title Page's five fields, which the e-book sets as its title page (reorg/publishEpub.ts) */
   sheet?: TitleSheetFields;
   /** Word only: her Index is written as Word's own (store/wordIndex.ts) */
@@ -192,7 +193,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     // a Sources Section with nothing of hers in it goes out as the list it builds (store/builtSources.ts): read here from every Section, again from the chosen ones as a file is made
     // HER INDEX (store/bookIndex.ts): a Section that builds itself too. Here its entries stand with no page: the pages are a whole layout, worked out only where they are shown or go out
     const index = made && set && isIndexSection(hers) ? set.id : null;
-    const indexAs = (ids: readonly string[] | null, plan: PubPlan | null, numbers: boolean): JournalEntry => ({ ...hers, text: indexWords(indexPrint(r.id, index!, { ids, plan, numbers })) });
+    const indexAs = (ids: readonly string[] | null, plan: PubPlan | null, numbers: boolean, as?: readonly PubViewPart[]): JournalEntry => ({ ...hers, text: indexWords(indexPrint(r.id, index!, { ids, plan, numbers, as })) });
     const builds = !chart && !family && !index && buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : index ? indexAs(null, null, false) : hers;
     const fields = (made: JournalEntry) => { if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; };
     const carried = said && !builds && !index ? withComments(made0, said) : made0;
@@ -259,8 +260,8 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
         const put = (s: string, how: 'md' | 'txt' | 'html') => putFigures(s, cast.figures, how, inlineHtml);
         return { md: put(f.md, 'md'), txt: put(f.txt, 'txt'), src: f.src, html: put(held, 'html'), figures: cast.figures, webHeld: held };
       } } : {}),
-      ...(index ? { index, builds: (_c: readonly string[], ids: readonly string[]) => fields(indexAs(ids, null, false)), indexPaged: (ids: readonly string[], plan: PubPlan | null) => fields(indexAs(ids, plan, true)) } : {}),
-      ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : story ? { face: STORY_FACE_NAME[story] } : {}),
+      ...(index ? { index, builds: (_c: readonly string[], ids: readonly string[]) => fields(indexAs(ids, null, false)), indexPaged: (ids: readonly string[], plan: PubPlan | null, as?: readonly PubViewPart[]) => fields(indexAs(ids, plan, true, as)) } : {}),
+      ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : story ? { face: STORY_FACE_NAME[story], dress: true as const } : {}),
       ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
       ...pageKeys(e),
     });
@@ -454,17 +455,22 @@ function wordsOwnIndex(doc: PubDoc, ids: readonly string[] | null): { doc: PubDo
 
 // HER INDEX IN THE PDF carries the pages as laid; the web page and the two plain files carry the entries alone
 function withPages(parts: readonly PubViewPart[], plan: PubPlan | null): readonly PubViewPart[] {
-  return parts.map((p) => (p.indexPaged ? { ...p, builds: (_c: readonly string[], ids: readonly string[]) => p.indexPaged!(ids, plan) } : p));
+  return parts.map((p) => (p.indexPaged ? { ...p, builds: (_c: readonly string[], ids: readonly string[]) => p.indexPaged!(ids, plan, parts) } : p));
 }
 
 /** The PDF's faces: the manuscript face, or Times' widths under a paper guide (MLA, APA, Chicago), read with that export alone. */
 const pdfFaces = (doc: PubDoc, ids: readonly string[] | null) => (paperGuide(doc.parts.filter((p) => ids === null || ids.includes(p.id))) ? tinosPdfFonts() : prosePdfFonts());
+/** And her own (Fable, Dec 25): each face a Section or a stretch of words names, read with that export alone. */
+async function herFaces(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null): Promise<Map<string, PdfFace> | null> {
+  const names = pdfFaceNames(doc.title, doc.parts, ids, plan, attach);   // (her Index unpaged: its pages are a whole layout, and name no face)
+  return names.length ? new Map(await Promise.all(names.map(async (n): Promise<[string, PdfFace]> => [n, await pdfFace(n)]))) : null;
+}
 
 /** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
 export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<'ok' | 'failed' | { missing: string[] }> {
   try {
     await withArt(doc, ids, attach);
-    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach);
+    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach, await herFaces(doc, ids, plan, attach));
     if (!out) return 'failed';
     if ('missing' in out) return out;
     return triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
@@ -481,10 +487,20 @@ export function publicationFile(doc: PubDoc, format: PubFormat, ids: readonly st
   return { filename: `${base}.${format}`, content: format === 'html' ? withFigureStyle(wrapHtml(doc.name || base, text.content)) : text.content, count: text.count, mime: MIME[format] };
 }
 
+/** The Web Page as it is saved: her pictures in it, and the letters of a face she picked in the window (base64, so it reads the same on any computer). */
+export async function webPage(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<PubFile | null> {
+  await withArt(doc, ids, attach);
+  const f = publicationFile(doc, 'html', ids, plan, attach);
+  const face = webPicks(chosenParts(doc.parts, ids))?.face;
+  if (!f || !face || !travels(face)) return f;
+  const base64 = (bytes: Uint8Array): string => { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(s); };
+  const { css } = await faceFiles(face, (_i, bytes) => `data:font/woff;base64,${base64(bytes)}`);
+  return { ...f, content: (f.content as string).replace('</style>', () => `</style>\n<style>\n${css}\n</style>`) };
+}
+
 /** Hand the file to the browser's own download (the app's one mechanism). False when nothing was chosen or the download could not start. */
 export async function downloadPublication(doc: PubDoc, format: PubFormat, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<boolean> {
-  if (format === 'html') await withArt(doc, ids, attach);
-  const f = publicationFile(doc, format, ids, plan, attach);
+  const f = format === 'html' ? await webPage(doc, ids, plan, attach).catch(() => null) : publicationFile(doc, format, ids, plan, attach);
   // a name she typed in the Export window goes before the ending the file already has
   return !!f && triggerDownload(named ? named + f.filename.slice(f.filename.lastIndexOf('.')) : f.filename, f.content, f.mime);
 }
@@ -509,7 +525,7 @@ export async function publicationPages(doc: PubDoc, ids: readonly string[] | nul
 export async function publicationPrint(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<ProsePdf | null> {
   try {
     await withArt(doc, ids, attach);
-    return prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach);
+    return prosePdf(doc.title, withPages(doc.parts, plan), ids, await pdfFaces(doc, ids), plan, attach, await herFaces(doc, ids, plan, attach));
   } catch {
     return null;
   }

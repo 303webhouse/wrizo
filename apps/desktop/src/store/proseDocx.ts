@@ -91,7 +91,7 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   else if (left || first) p.push(`<w:ind${left ? ` w:left="${left}"` : ''}${first ? ` w:firstLine="${first}"` : ''}/>`);
   else if (b.indent) p.push('<w:ind w:firstLine="720"/>');
   if (b.align) p.push(`<w:jc w:val="${b.align}"/>`);
-  else if (b.cols) p.push('<w:jc w:val="both"/>');
+  else if (b.cols || b.justify) p.push('<w:jc w:val="both"/>');
   const face = b.lines[0]?.[0];
   // a real list's number is written by Word in the paragraph mark's face: her font and size go there (the mark's properties come after the justification and before a section's break, as the schema says)
   const numbered = b.num && real !== null && (face?.font || face?.points != null) ? plainRun({ text: 'x', ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }).match(/<w:rPr>(.*?)<\/w:rPr>/)?.[1] ?? '' : '';
@@ -179,7 +179,7 @@ export const noteStyles = (kind: 'footnote' | 'endnote', /** a paper guide's spa
 const commentsXml = (list: Array<[number, string]>): string => `${HEAD}<w:comments ${W}>${list.map(([k, note]) => `<w:comment w:id="${k}" w:author="" w:initials="">${note.replace(/\r/g, '').split('\n').map((line, i) => `<w:p><w:pPr><w:pStyle w:val="CommentText"/></w:pPr>${i ? '' : '<w:r><w:rPr><w:rStyle w:val="CommentReference"/></w:rPr><w:annotationRef/></w:r>'}${run({ text: line })}</w:p>`).join('')}</w:comment>`).join('')}</w:comments>`;
 const COMMENT_STYLES = '<w:style w:type="paragraph" w:styleId="CommentText"><w:name w:val="annotation text"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style><w:style w:type="character" w:styleId="CommentReference"><w:name w:val="annotation reference"/><w:rPr><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr></w:style>';
 
-const styles = (): string => `${HEAD}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="240" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${
+const styles = (face = 'Times New Roman', size = 12): string => `${HEAD}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${esc(face)}" w:hAnsi="${esc(face)}" w:cs="${esc(face)}"/><w:sz w:val="${Math.round(size * 2)}"/><w:szCs w:val="${Math.round(size * 2)}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="240" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${
   LEVELS.map(([n, sz, it]) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="${n - 1}"/></w:pPr><w:rPr><w:b/>${it ? '<w:i/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`).join('')
 }<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:ind w:left="720" w:right="720"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="0"/></w:pPr></w:style></w:styles>`;
 // the three more bullets (N-2) are in the file only when a line uses one: a Page with none is written exactly as it always was
@@ -352,7 +352,7 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     ['_rels/.rels', rels([['officeDocument', 'word/document.xml']])],
     ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ...feet.map((_, i): [string, string] => ['footer', `footer${i + 1}.xml`]), ...heads.map((_, i): [string, string] => ['header', `header${i + 1}.xml`]), ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`]), ...(said.length ? [['comments', 'comments.xml'] as [string, string]] : []), ...(index || cut >= 0 ? [['settings', 'settings.xml'] as [string, string]] : [])])],
     ['word/document.xml', documentXml(body, lastSect())],
-    ['word/styles.xml', styles().replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind, doc.paper)).join('')}${said.length ? COMMENT_STYLES : ''}${index ? INDEX_STYLES : ''}</w:styles>`)],
+    ['word/styles.xml', styles(doc.face, doc.size).replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind, doc.paper)).join('')}${said.length ? COMMENT_STYLES : ''}${index ? INDEX_STYLES : ''}</w:styles>`)],
     ['word/numbering.xml', numbering(doc.blocks.some((b) => (b.bullet ?? 0) > 3), [...lists.values()])],
     ...feet.map((x, i): [string, string] => [`word/footer${i + 1}.xml`, x]),
     ...heads.map((x, i): [string, string] => [`word/header${i + 1}.xml`, x]),

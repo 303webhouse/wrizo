@@ -155,6 +155,10 @@ try {
   // SUPERSEDED (EXPORT, Dec 25, 11:02 pm; Fable: "Under APA the page of notes after the References is headed 'Footnotes' (APA 7, 2.13)"). As it stood:
   // ok('NT3 APA: "Notes", bold, after References, in Word and on the last page of the PDF', aw2_.indexOf('Notes') > aw2_.indexOf('References') && /<w:pStyle w:val="Heading/.test(aHead) && !/<w:b w:val="0"\/>/.test(aHead) && !!run(aPages2[aPages2.length - 1], 'Notes') && !run(aPages2[aPages2.length - 1], 'References') && !/sectEnd/.test(partOfFile(aw2.bytes, 'word/settings.xml')), { aw2_, last: aPages2[aPages2.length - 1]?.runs.slice(0, 3) });
   ok('NT3b APA: "Footnotes", bold, after References, in Word and on the last page of the PDF', aw2_.indexOf('Footnotes') > aw2_.indexOf('References') && !aw2_.includes('Notes') && /<w:pStyle w:val="Heading/.test(aHead) && !/<w:b w:val="0"\/>/.test(aHead) && !!run(aPages2[aPages2.length - 1], 'Footnotes') && !run(aPages2[aPages2.length - 1], 'References') && !/sectEnd/.test(partOfFile(aw2.bytes, 'word/settings.xml')), { aw2_, last: aPages2[aPages2.length - 1]?.runs.slice(0, 3) });
+  // her face and size picked in the Export window (reorg/docFormat.ts gives every part both and says she picked them): the notes' own head wears them too
+  const picked = S.readPublication(an.ids[0]), worn = { ...picked, parts: picked.parts.map((x) => ({ ...x, face: 'Lora', size: 14, picked: { face: true, size: true } })) };
+  const w9 = word(worn), p9 = await print(worn), h9 = paraXml(w9.xml, 'Footnotes'), r9 = p9.length ? run(p9[p9.length - 1], 'Footnotes') : null;
+  ok('NT9 her picked face and size head the notes too, in Word and the PDF', /w:ascii="Lora"/.test(h9) && !/w:sz w:val="24"/.test(h9) && r9?.family === 'wz-pdf-lora' && r9?.size === 14, { word: h9.slice(0, 300), pdf: r9 });
 
   const FOOT = `${P1}[^1]\n${P2}[^2]\n${P3}[^e1]\n\n[^1]: Board minutes, 1881.\n[^2]: Another minute.\n[^e1]: ${LONG_NOTE}`;
   const cn = noted('chicago', 'Bibliography', FOOT);

@@ -4,7 +4,7 @@
 //   - Notes as an e-book's own: a press on the number opens the note (epub:type noteref and footnote). Endnotes stand at the book's end, as in her other files.
 //   - Her figures, pictures, Map and Family Tree as files of their own, with their Descriptions; a table stays a table; a portrait stands beside its person.
 //   - A Title Page is the title page. Nothing is invented: the title is the file's Name, and an author only where a Title Page going out names one.
-import { chosenParts, layNotes, planBlock, type PubAsset, type PubAttach, type PubPlan } from './publishingText';
+import { chosenParts, layNotes, planBlock, webLook, webParas, webPicks, type PubAsset, type PubAttach, type PubPlan } from './publishingText';
 import { inlineHtml } from './publishingHtml';
 import { readyArt } from '../store/figureArt';
 import { jpegUrl, type OutFigure } from '../store/figureOut';
@@ -12,6 +12,7 @@ import type { CaptionLine } from '../store/figureCaptions';
 import type { TitleSheetFields } from '../store/titlePage';
 import { chapterFile, epubFile, xmlSafe, type BookImage } from '../store/epubFile';
 import type { PubDoc, PubViewPart } from './publishing';
+import { faceFiles, travels } from '../store/pdfFaces';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 type Held = { figures?: readonly OutFigure[]; webHeld?: string };
@@ -73,6 +74,7 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
   const first = new Set<string>();
   const ends: string[] = [];
   let author = '', last = -1;
+  const picks = webPicks(parts), at = picks?.nameAt ? ` style="text-align:${picks.nameAt}"` : '';   // as she formats it (each Section is a file of its own: a page of its own already)
   for (const p of parts) {
     const name = p.name.trim(), level = Math.max(0, Math.min(2, p.level));
     if (p.sheet) {
@@ -81,13 +83,14 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
       if (page) { chapters.push({ id: p.id, html: page, toc: name, level }); last = chapters.length - 1; }
       continue;
     }
-    const head = name && !p.bare ? `<h${level + 1}>${esc(name)}</h${level + 1}>` : '';
+    const head = name && !p.bare ? `<h${level + 1}${at}>${esc(name)}</h${level + 1}>` : '';
     let body = '', foot = '';
     if (p.contents && p.toc) {
       body = `<ul class="contents">${p.toc.map((r) => `<li style="margin-left:${r.level * 1.5}em"><a data-toc="${esc(r.id)}">${esc(r.name)}</a></li>`).join('')}</ul>`;
     } else {
       const laid = layNotes({ ...p, html: p.figures && p.webHeld !== undefined ? p.webHeld : p.html }, 'html', counters, first);
-      body = put(laid.body.replace(/<a href="#(fn|en)-/g, '<a data-ep="noteref" href="#$1-'), p.figures).trim();
+      body = put(picks ? webParas(p, laid.body, picks) : laid.body, p.figures);
+      body = body.replace(/<a href="#(fn|en)-/g, '<a data-ep="noteref" href="#$1-').trim();
       foot = laid.foot.map(noteBlock).join('');
       ends.push(...laid.end);
     }
@@ -132,7 +135,16 @@ export async function epubBytes(doc: PubDoc, ids: readonly string[] | null, plan
   await readyArt([...parts, ...((attach?.items ?? []) as Held[])].flatMap((h) => h.figures ?? []));
   const laid = layBook(parts, plan, attach);
   if (laid.chapters.length === 0) return null;
-  return epubFile({ seed: doc.docId ?? doc.parts[0]?.id ?? '', title, author: laid.author, images: laid.images, chapters: laid.chapters.map((c) => ({ body: xhtmlOf(c.html), toc: c.toc, level: c.level })) });
+  // her face, size and line spacing are the book's style, the size beside the reader's own; an open face's letters go in the book
+  const picks = webPicks(parts), fonts: { name: string; data: Uint8Array }[] = [];
+  let css = picks ? webLook(picks, (points) => `${(points / 12).toFixed(3)}em`) : '';
+  if (css) css = `body{${css}}\n`;
+  if (picks?.face && travels(picks.face)) {
+    const got = await faceFiles(picks.face, (i) => `fonts/f${i + 1}.woff`);
+    got.files.forEach((data, i) => fonts.push({ name: `fonts/f${i + 1}.woff`, data }));
+    css = `${got.css}\n${css}`;
+  }
+  return epubFile({ css, fonts, seed: doc.docId ?? doc.parts[0]?.id ?? '', title, author: laid.author, images: laid.images, chapters: laid.chapters.map((c) => ({ body: xhtmlOf(c.html), toc: c.toc, level: c.level })) });
 }
 
 /** The file's first chapter, for the window: the same laying, her pictures in place, and no link that would leave the window. */
@@ -144,7 +156,9 @@ export async function epubOpening(doc: PubDoc, ids: readonly string[] | null, pl
     const first = laid.chapters[0];
     if (!first) continue;
     const pictures = new Map(laid.images.map((im) => [im.name, jpegUrl(im.data)]));
-    return first.html.replace(/src="(images\/\w+\.jpg)"/g, (_m, n: string) => `src="${pictures.get(n) ?? ''}"`).replace(/ href="[^"]*"/g, '');
+    const html = first.html.replace(/src="(images\/\w+\.jpg)"/g, (_m, n: string) => `src="${pictures.get(n) ?? ''}"`).replace(/ href="[^"]*"/g, '');
+    const picks = webPicks(one), look = picks ? webLook(picks, (points) => `${points}pt`) : '';
+    return look ? `<div style="${look}">${html}</div>` : html;
   }
   return '';
 }
