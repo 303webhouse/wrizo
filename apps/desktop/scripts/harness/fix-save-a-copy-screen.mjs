@@ -245,6 +245,8 @@ try { await withHarness(async (app) => {
   await ev("document.querySelector('[data-copy-row] [data-copy-open]').click(); true");
   await until("!!document.querySelector('.wz-copy [data-copy-text]')"); await sleep(1400);
   await shot('machina-figures-2560');
+  const drawn = await ev("(() => { const q = (root, s) => { const e = document.querySelector(root + ' ' + s); if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), d: getComputedStyle(e).display }; }; const own = (s) => q('.wz-copy-text', s), hers = (s) => q('.desk-frame-stage .forward-only-editor', s); return { row: [own('.md-fig-tr'), hers('.md-fig-tr')], art: [own('.md-fig-art'), hers('.md-fig-art')] }; })()");
+  ok('S14: the copy draws the table and the chart as her Page does', !!drawn.row[0] && drawn.row[0].h > 8 && drawn.row[0].d === drawn.row[1]?.d && !!drawn.art[0] && drawn.art[0].h > 20, J(drawn));
   await click('[data-copy-bring]'); await sleep(2600);
   const wholeText = await stored();
   ok('S14: a table, a footnote and a figure come back exactly, letter for letter', cutText !== null && cutText !== FIGS && wholeText === FIGS, J({ cut: cutText && cutText.length, whole: wholeText, want: FIGS }));

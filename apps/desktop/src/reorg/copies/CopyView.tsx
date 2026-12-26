@@ -33,6 +33,28 @@ const paint = (ranges: Range[]): void => {
   if (ranges.length) lit.set(document.documentElement.getAttribute('data-page') === 'dark' ? GONE_PALE : GONE, new Lit(...ranges));
 };
 
+// HER PAGE'S OWN TEXT RULES, ON THE COPY. Tables, charts, figures' numbers, verse numbers and a template's rows are all drawn by rules that stand under
+// .forward-only-editor. The copy is not an editor and must never be taken for one, so it wears the same rules under its own name, read from the app's sheets
+// (never written out a second time: a rule changed there is changed here).
+const EDITOR = '.forward-only-editor', OWN = '.wz-copy-text';
+const forText = (selector: string, body: string): boolean => new RegExp('\\.forward-only-editor(\\s+|\\[data-(template|verse))').test(selector) || (selector.includes(EDITOR) && body.includes('counter-reset'));
+let dressed = -1;
+function dressAsHerPage(): void {
+  if (dressed === document.styleSheets.length) return;
+  const out: string[] = [];
+  const walk = (rules: CSSRuleList, wrap: (css: string) => string): void => {
+    for (const rule of Array.from(rules)) {
+      if (rule instanceof CSSStyleRule) { if (forText(rule.selectorText, rule.style.cssText)) out.push(wrap(`${rule.selectorText.split(EDITOR).join(OWN)}{${rule.style.cssText}}`)); }
+      else if (rule instanceof CSSMediaRule) walk(rule.cssRules, (css) => wrap(`@media ${rule.media.mediaText}{${css}}`));
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets)) { try { walk(sheet.cssRules, (css) => css); } catch { /* a sheet of another origin holds none of these */ } }
+  let style = document.querySelector<HTMLStyleElement>('style[data-copy-dress]');
+  if (!style) { style = document.createElement('style'); style.setAttribute('data-copy-dress', ''); document.head.appendChild(style); }
+  style.textContent = out.join('\n');
+  dressed = document.styleSheets.length;
+}
+
 const sectionName = (s: JournalEntry, at: number): string => s.pageSettings?.name?.trim() || s.text.split('\n').map((l) => stripLine(l).trim()).find(Boolean)?.slice(0, 40) || String(at + 1);
 
 // SAME TYPE AS HER PAGE: the face, size and leading her editor is drawn in, at the size her eyes see it (the Page is painted larger by a transform)
@@ -56,6 +78,7 @@ function Prose({ section, stamp }: { section: JournalEntry; stamp: string }) {
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return undefined;
+    dressAsHerPage();
     mountRows(el, section.text, null);
     return () => { detachRows(el); el.textContent = ''; };
   }, [section.id, section.text]);

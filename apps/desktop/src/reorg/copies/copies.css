@@ -42,7 +42,6 @@
 .wz-copy-parts button[aria-pressed='true']{ border-bottom-color:var(--copy-mark); color:var(--text-hi); }
 .wz-copy-paper{ flex:1; min-height:0; overflow-y:auto; box-sizing:border-box; padding:clamp(18px, 3vw, 56px) clamp(18px, 3vw, 56px); background:var(--paper); color:var(--ink-on-paper); }
 .wz-copy-text{ white-space:pre-wrap; overflow-wrap:break-word; font-family:var(--font-prose); line-height:1.65; user-select:text; counter-reset:figN var(--fig0, 0) tblN var(--tbl0, 0); }
-.wz-copy-text .md-fig-raw{ font-size:0; opacity:0; white-space:normal; }
 /* a script reads as a script: the same standing of each line */
 .wz-copy-script{ font-family:var(--font-script, 'Courier Prime', 'Courier New', monospace); line-height:1.25; }
 .wz-copy-line{ margin:0 0 .8em; white-space:pre-wrap; }
