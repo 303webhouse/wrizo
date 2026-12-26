@@ -96,7 +96,7 @@ export function withFigures(laid: Laid, blocks: readonly FigBlock[], H: number):
   const lines = laid.lines.slice(), units: LineUnit[] = laid.units.slice();
   for (const b of blocks) {
     if (!b.h || b.h > H || !units[b.from]) continue;
-    lines[b.from] = '# figure';   // a paragraph of its own (store/pageBreaks.ts paragraphUnits)
+    lines[b.from] = '- figure';   // a paragraph of its own (store/pageBreaks.ts paragraphUnits), and never a heading: neither file keeps a figure with the paragraph after it
     units[b.from] = { ...units[b.from]!, h: b.h, n: 1, starts: [0] };
     own.add(units[b.from]!.base);
     for (let i = b.from + 1; i <= b.to && i < lines.length; i += 1) lines[i] = '';
