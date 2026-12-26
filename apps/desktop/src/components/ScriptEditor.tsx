@@ -18,7 +18,6 @@ import { setScriptHost } from '../reorg/scriptHost';
 import { underlineOnSheet } from '../reorg/ScriptRename';
 import { TYPE_CYCLE, cycleBackward, enterAfter, tabAfterWritten, tabOnBlank } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
-import { whoCouldSpeak } from '../store/scriptWhoStore';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
 import { copyText } from '../store/clipboard';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -408,12 +407,10 @@ export function ScriptEditor({ id }: { id: string }) {
 
   const activeEl = elements[activeIndex];
   // the whole script's names, in its order, for the two lines that offer them
-  // who else could speak: her Characters page and her World's people, read once for each name she begins (store/scriptWhoStore.ts)
-  const who = useMemo(() => { let names: string[] | null = null; return () => (names ??= whoCouldSpeak(id)); }, [id, activeEl?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const named = activeEl && (activeEl.t === 'scene' || activeEl.t === 'character') && (rest.earlier.length || rest.later.length) ? [...rest.earlier, ...elements, ...rest.later] : elements;
   // a play's heads and Blackout are its own words: no INT., no CUT TO:
   // on a name line the names are the OTHER lines': what she has typed is a whole name of hers only where another line has it
-  const ac = activeEl && !(form && (activeEl.t === 'scene' || activeEl.t === 'transition')) ? computeAutocomplete(activeEl.t, activeEl.text, activeEl.t === 'character' ? named.filter((e) => e !== activeEl) : named, who) : null;
+  const ac = activeEl && !(form && (activeEl.t === 'scene' || activeEl.t === 'transition')) ? computeAutocomplete(activeEl.t, activeEl.text, activeEl.t === 'character' ? named.filter((e) => e !== activeEl) : named) : null;
   const acSig = ac ? `${activeIndex}:${ac.kind}:${ac.query}` : null;
   const acVisible = !!ac && acSig !== acDismissed && !zoomed;   // Free Write offers no suggestions
 

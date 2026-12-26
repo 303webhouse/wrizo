@@ -63,7 +63,7 @@ function sceneAutocomplete(text: string, elements: ScriptEl[]): AutocompleteStat
   return null;
 }
 
-function characterAutocomplete(text: string, elements: ScriptEl[], others?: () => readonly string[]): AutocompleteState | null {
+function characterAutocomplete(text: string, elements: ScriptEl[]): AutocompleteState | null {
   const lastParen = text.lastIndexOf('(');
   if (lastParen >= 0) {
     const query = text.slice(lastParen + 1).replace(/\)$/, '').toUpperCase();
@@ -72,8 +72,7 @@ function characterAutocomplete(text: string, elements: ScriptEl[], others?: () =
   }
   const query = text.trim().toUpperCase();
   if (query.length < 2) return null; // two-letter threshold
-  // every line but the one she is on; after them who else could speak, each once (store/scriptWho.ts), asked for at the second letter only
-  const known = [...new Set([...knownCharacters(elements), ...uniqueUpper((others?.() ?? []).map((n) => n.split('(')[0]!))])];
+  const known = knownCharacters(elements);   // every line but the one she is on
   const longer = known.filter(n => n.startsWith(query) && n !== query);
   // SAM, where she has SAM and SAMANTHA: her own name leads, so Enter never hands her speech to the longer one
   return longer.length ? { kind: 'character', options: known.includes(query) ? [query, ...longer] : longer, query } : null;
@@ -86,10 +85,10 @@ function transitionAutocomplete(text: string): AutocompleteState | null {
   return opts.length ? { kind: 'transition', options: opts, query } : null;
 }
 
-export function computeAutocomplete(activeType: ScriptElType, text: string, elements: ScriptEl[], others?: () => readonly string[]): AutocompleteState | null {
+export function computeAutocomplete(activeType: ScriptElType, text: string, elements: ScriptEl[]): AutocompleteState | null {
   switch (activeType) {
     case 'scene': return sceneAutocomplete(text, elements);
-    case 'character': return characterAutocomplete(text, elements, others);
+    case 'character': return characterAutocomplete(text, elements);
     case 'transition': return transitionAutocomplete(text);
     default: return null;
   }
