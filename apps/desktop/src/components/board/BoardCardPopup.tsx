@@ -7,6 +7,8 @@ import { attachHiddenMarkEditing, hiddenMarkEditingFor } from '../../store/hidde
 import { placeCaret } from '../../store/hiddenMarksDom';
 import { revealCaret } from '../../store/caretInView';
 import { applyEmDash, findEmDashTrigger } from '../../store/emDash';
+import { curlTyped } from '../../store/curly';
+import { getCurly } from '../../store/curlyPref';
 import { classifyEditKind, createTextUndoStack, type EditKind, type TextUndoStack } from '../../store/textUndo';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../../store/voiceWall';
 import { bodyIsEmpty } from '../../store/guided';
@@ -165,6 +167,7 @@ export function BoardCardPopup({
     // that file's own comment for the full "why beforeinput, why the
     // guard" reasoning — not repeated here).
     let justTypedSpace = false;
+    let justTypedOne = false;   // one character of hers just typed: what a curly quote looks at
     let applyingEmDash = false;
     // FX6 S1 — the real, walkable undo/redo stack (store/textUndo.ts's own
     // header comment carries the full mechanism-choice + coalescing-
@@ -238,6 +241,16 @@ export function BoardCardPopup({
           return;
         }
       }
+      // CURLY QUOTES (Fable, Dec 26): the Page's own two steps, so one Ctrl+Z gives the straight mark back
+      const curled = justTypedOne && getCurly() && caret ? curlTyped(plain, caret - 1) : null;
+      justTypedOne = false;
+      if (curled) {
+        undoStack.record({ text: plain, caret }, 'boundary');
+        commit(curled);
+        undoStack.record({ text: curled, caret, own: true }, 'atomic');
+        redecorate(curled, caret);
+        return;
+      }
       undoStack.record({ text: plain, caret }, kind);
       redecorate(plain, caret);
     };
@@ -295,7 +308,7 @@ export function BoardCardPopup({
     const onMarkKey = (e: KeyboardEvent) => { marks.markKey(e); };
     // TYPED-LITERAL: a composition's committed text is typed text too - captured at its start, escaped at its end
     const onCompStart = () => { marks.reset(); marks.noteComposition(); composing = true; };
-    const onCompEnd = () => {
+    const onCompEnd = (e?: Event) => {
       composing = false;
       let { plain, caret } = readEditorPlainText(rawText(), getCaretOffset(el));
       const lit = marks.repairInput(plain);
@@ -305,6 +318,9 @@ export function BoardCardPopup({
       // early while `composing` is true).
       undoStack.record({ text: plain, caret }, 'atomic');
       commit(plain);
+      const said = (e as CompositionEvent | undefined)?.data ?? '';
+      const curled = getCurly() && caret && /["']$/.test(said) ? curlTyped(plain, caret - 1) : null;
+      if (curled) { commit(curled); undoStack.record({ text: curled, caret: caret!, own: true }, 'atomic'); redecorate(curled, caret); return; }
       redecorate(plain, caret);
     };
     const onBeforeInput = (e: InputEvent) => {
@@ -313,6 +329,7 @@ export function BoardCardPopup({
       // ForwardOnlyEditor.tsx's own onBeforeInputDraft: only a genuinely
       // just-typed space arms the em-dash trigger check in onInput.
       justTypedSpace = it === 'insertText' && e.data === ' ';
+      justTypedOne = it === 'insertText' && e.data?.length === 1;
       // FX6 S1 — classify the upcoming edit for the undo stack (store/
       // textUndo.ts's own classifyEditKind — shared with ForwardOnlyEditor.
       // tsx so the two surfaces can't drift).

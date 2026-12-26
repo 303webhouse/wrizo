@@ -5,6 +5,7 @@ import { setWritingSettings, useWritingSettings } from '../../store/writingSetti
 import { pageStageOf } from '../pageStage';
 import { setRailNames, useRailNames } from '../railNames';
 import { setSectionQuestions, useSectionQuestions } from '../sectionAskHere';
+import { setCurly, useCurly } from '../../store/curlyPref';
 import { SessionGroup } from '../session/SessionGroup';
 import { AppSwitch } from '../../components/settings/Seg';
 
@@ -31,6 +32,18 @@ export function SectionQuestionsRow() {
   return (
     <button type="button" className="wz-cascade-switch" role="switch" data-section-questions="" aria-checked={on ? 'true' : 'false'} onClick={() => setSectionQuestions(!on)}>
       <span>{t('sectionQuestions')}</span>
+      <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+    </button>
+  );
+}
+
+/** Straight quotes turn curly as she types (store/curly.ts; Fable, Dec 26: held for Nick's word). This browser's alone. */
+export function CurlyQuotesRow() {
+  const { t } = useDeskLexicon();
+  const on = useCurly();
+  return (
+    <button type="button" className="wz-cascade-switch" role="switch" data-curly-quotes="" aria-checked={on ? 'true' : 'false'} onClick={() => setCurly(!on)}>
+      <span>{t('settingsCurlyQuotes')}</span>
       <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
     </button>
   );
