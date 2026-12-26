@@ -248,8 +248,9 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const key = chainKey(chain);
       const whole = id ? docRun(id) : { title: null, parts: [] };
       const at = whole.parts.findIndex((p) => p.id === id);
-      // what goes out, and the Section she is in: one with nothing in it takes no page (reorg/footHome.ts)
-      const run = { title: whole.title, parts: footParts(whole.parts, at, whole.title !== null) };
+      // what goes out, and the Section she is in: one with nothing in it takes no page (reorg/footHome.ts). Her own is asked by the words on her screen: the store has them only two seconds later
+      const own = cleanText(ed);
+      const run = { title: whole.title, parts: footParts(whole.parts.map((p, i) => (i === at && !p.built ? { ...p, text: own } : p)), at, whole.title !== null) };
       const mine = run.parts[at];
       if (!mine) return;
       // the faces' files first: a line laid before its file arrives is laid in the fallback
@@ -260,7 +261,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         return;
       }
       // (a Section that builds itself is empty on the page she sees, and takes the lines of what it builds)
-      const texts = run.parts.map((p, i) => { if (i !== at) return p.text; const own = cleanText(ed); return p.built && !own.trim() ? p.text : own; });
+      const texts = run.parts.map((p, i) => (i !== at || (p.built && !own.trim()) ? p.text : own));
       const frames = framesOf(run.title, run.parts, texts);
       const dress = dressFor(mine);
       if (!page || page.key !== `${key}|${dressKey(dress)}`) { page?.destroy(); page = new LetterPage(chain, key, dress); }
