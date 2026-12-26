@@ -120,6 +120,9 @@ const LINE_CLASS: Record<string, string> = {
   'bullet-dash': 'md-bullet md-bullet-dash', 'bullet-arrow': 'md-bullet md-bullet-arrow', 'bullet-tick': 'md-bullet md-bullet-tick', number: 'md-number',
 };
 
+/** The mark her caret stands behind on a line with no words yet: not drawn, but as tall as her letters, or the caret itself has no height (styles/15-boards-connected.css; an empty bullet showed no caret at all. Fable, Dec 26). */
+const BARE = 'md-mark md-mark-hidden md-mark-bare';
+
 /** `label` is the counted number of a numbered line (store/markRuns.ts listNumbers), worked out by the caller from the lines above: this one line cannot know it. */
 export function decorateLineForCard(rawLine: string, caret: number | null, label: string | null = null): string {
   // STEP 3: the line's structure comes from the ONE reader (store/markRuns.ts readLead), with positions - so the caret-adjacent
@@ -130,6 +133,7 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
   let head = '';                     // what is emitted so far INSIDE the innermost open wrapper
   let heading: { text: string; start: number; end: number } | null = null;
   let tabRun = '';                   // consecutive tabs are ONE mark span, as they always were (item83f's E3 counts spans)
+  const wordless = rawLine.length === lead.length;   // a line with its setting and no words yet: the caret stands right behind the mark
   let levels = 0;                    // the tabs standing right before the next line wrapper: a list line's own level (Fable, Dec 22, 10:34 pm: the tab took a line to itself, the item stood at the margin)
   // the tabs standing before a list line's wrapper take the 2em step themselves (class md-tab-in), so the stylesheet needs no look at the neighbour on every key (Fable, Dec 23, 1:09 am)
   const flushTabs = (beforeList = false) => { if (tabRun) { head += `<span class="md-mark${beforeList ? ' md-tab-in' : ''}">${escHtml(tabRun)}</span>`; levels += tabRun.length; tabRun = ''; } };
@@ -146,8 +150,9 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
       // hand. Showing it when the caret touches the mark puts `-=` on the page.
       // The glyph stays. Pressing the same style again removes the list.
       const isBullet = t.kind !== 'align-center' && t.kind !== 'align-right' && t.kind !== 'block' && t.kind !== 'quote';   // a list's stored token (a bullet's, a number's) is never shown, whatever the caret does
-      const reveal = !isBullet && caret !== null && caret >= t.start && caret <= t.end && rawLine.length > lead.length;   // (a line she has set to the middle and not written on yet showed her a "><"; one Backspace still takes the setting off. Fable, Dec 26)
-      const markCls = reveal ? 'md-mark' : 'md-mark md-mark-hidden';
+      const here = caret !== null && caret >= t.start && caret <= t.end;
+      const reveal = !isBullet && here && !wordless;   // (a line she has set to the middle and not written on yet showed her a "><"; one Backspace still takes the setting off. Fable, Dec 26)
+      const markCls = reveal ? 'md-mark' : here && wordless && t.end === lead.length ? BARE : 'md-mark md-mark-hidden';
       // a list line one level in is a box of the width that is left after its tabs (store/draftDecoration.ts LIST_KINDS): the tab and the box share one line, wrapped lines return under the words
       const inner = levels > 0 && LIST_KINDS.has(t.kind);
       open += head + `<span class="md-line ${LINE_CLASS[t.kind]}${reveal ? ' md-revealed' : ''}${inner ? ' md-in' : ''}"${t.kind === 'number' && label ? ` data-n="${escHtml(label)}"` : ''}${inner ? ` style="--lv:${levels}"` : ''}><span class="${markCls}">${escHtml(t.text)}</span>`;
@@ -163,7 +168,7 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
   // The hash is a mark, same as an asterisk: it stays in the text and it
   // does not show. The heading's size is the `.md-h1` / `.md-h2` wrapper.
   // Pressing Heading on a heading line removes it, which is how the mark comes off.
-  const headCls = 'md-mark md-mark-hidden';
+  const headCls = heading && wordless && caret !== null && caret >= heading.start && caret <= heading.end ? BARE : 'md-mark md-mark-hidden';
   const body = heading
     ? `<span class="md-h${heading.text.length - 1}"><span class="${headCls}">${escHtml(heading.text)}</span>${inline}</span>`
     : inline;

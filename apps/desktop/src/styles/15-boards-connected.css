@@ -145,6 +145,11 @@
    ever EMITTED by decorateMarkdownForCard — Draft mode's own plain
    `.md-mark` rule above is completely untouched. */
 .md-mark-hidden{ font-size:0; opacity:0; }
+/* A LINE WITH ITS SETTING AND NO WORDS YET (Fable, Dec 26): the caret stands right behind the mark, and beside a mark of no height it has none itself: an empty bullet showed no caret until her first letter. The mark
+   keeps the height of her letters, is not drawn and takes no room: the caret stands where that letter will come. */
+.md-mark-hidden.md-mark-bare{ display:inline-block; font-size:inherit; opacity:1; white-space:pre; text-indent:0; -webkit-text-fill-color:transparent; transform:translateX(-100%); }
+.md-align-center .md-mark-bare{ transform:translateX(-50%); }
+.md-align-right .md-mark-bare{ transform:none; }
 .md-bold{ font-weight:700; }
 .md-italic{ font-style:italic; }
 /* ITEM 79 FAMILY — underline's own mark. The engine emitted no underline
