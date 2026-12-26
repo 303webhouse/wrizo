@@ -1576,26 +1576,12 @@ export function BoardEditor({ id }: { id: string }) {
     hand.ops.current.take(ids);
   };
   const openHandMenu = (x: number, y: number) => {
-    const ids = hand.ops.current.ids(), cards = boxesRef.current.filter((b) => ids.includes(b.id));
-    const head: ContextMenuItem = { label: t('boardHandCount').replace('{n}', String(ids.length)), group_: 'open', disabled: true, onSelect: () => {} };   // first, on the Trash too, where Restore is of the opening words
-    if (systemKind === 'trash') {
-      // each goes back, or goes for good, as one alone does; for good is asked once, with the number
-      const each = (card: (from: NonNullable<Box['trashedFrom']>) => void, page: (entryId: string) => void) => {
-        for (const b of cards) { if (b.trashedFrom) card(b.trashedFrom); else if (b.kind === 'page-pin' && b.entryId) page(b.entryId); }
-        hand.ops.current.clear(); flushNow();
-      };
-      openContextMenu(x, y, [head,
-        { label: t('boardRestore'), onSelect: () => each((from) => restoreDeletedBox(from.boardId, from.boxId), restoreTogether) },
-        null,
-        { label: t('ctxDeleteForGood'), onSelect: () => requestDelete(() => each((from) => purgeDeletedBox(from.boardId, from.boxId), purgeEntry), { title: t('boardHandPurgeAsk').replace('{n}', String(cards.length)), always: true }) },
-      ]);
-      return;
-    }
     if (isSystemBoard) return;
+    const ids = hand.ops.current.ids(), cards = boxesRef.current.filter((b) => ids.includes(b.id));
     const worded = cards.filter((b) => b.kind === 'text');
     const loose = cards.filter((b) => !b.groupId).length;
     const items: ContextMenuItem[] = [
-      head,
+      { label: t('boardHandCount').replace('{n}', String(ids.length)), disabled: true, onSelect: () => {} },
       ...(worded.length ? [{ ...colourPicks(t, colourWorn(worded), worded.every((b) => !b.color), (c) => colourCards(worded.map((b) => b.id), c)), word: t('reorgColour'), icon: 'swatch' as const }] : []),
       { label: t('menuCopy'), group_: 'change', icon: 'copy', onSelect: () => copyCards(ids) },
       ...(loose >= 2 ? [{ label: t('boardGroup'), group_: 'change' as const, onSelect: () => groupCards(ids) }] : cards.some((b) => b.groupId) ? [{ label: t('ctxUngroup'), group_: 'change' as const, onSelect: () => ungroupCards(ids) }] : []),
