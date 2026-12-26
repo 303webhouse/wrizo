@@ -1,6 +1,9 @@
 // A LIST'S MARKER IS NOT ONE OF HER WORDS (Fable, Dec 23, 3:16 am: "bullets, numbers and letters at the head of a line aren't counted, on the page and on the server in one tip, as Word and Google Docs do"). PURE and BROWSERLESS.
 //   M1  the page's counter (store/wordCount.ts) does not count a list's marker: the six bullets, the seven numbered kinds with a start or a carry, at any level, inside a quote; an empty item is no word
-//   M2  what is NOT a marker is still her words: a typed "1." or "-" (kept as typed), a heading's hashes, a quote's mark, "#tag", "-word", "#.x", a marker in the middle of a line (the counts are what they were)
+// SUPERSEDED (PRESETS-B, Dec 26: Fable, 3:11 pm: "Heading marks never count as words: yes, page and server in one tip, M2's line superseded"). As it stood:
+//> //   M2  what is NOT a marker is still her words: a typed "1." or "-" (kept as typed), a heading's hashes, a quote's mark, "#tag", "-word", "#.x", a marker in the middle of a line (the counts are what they were)
+//   M2  what is NOT a marker is still her words: a typed "1." or "-" (kept as typed), a quote's mark, "#tag", "-word", "#.x", a marker in the middle of a line (the counts are what they were)
+//   M6  a heading's hashes are not words (Fable, Dec 26), on the page or the server; hashes with no space after them, and seven of them, are still words
 //   M3  the server's counter (apps/server/src/wordCount.ts) gives the same number on every one of these lines, and over a few thousand lines made of the pieces a line may lead with (the two cannot drift apart)
 //   M4  the old counts are what they were for a page with no list (the footnote and font-mark rules stand: polish10-wordcount holds them)
 // Run: node scripts/harness/marker-words-unit-dec23.mjs   (from apps/desktop)
@@ -30,7 +33,9 @@ const bundle = async (mutate) => {
 const load = async (mutate) => { try { return await bundle(mutate); } catch (e) { return { error: String(e.message).split('\n')[0].slice(0, 200) }; } };
 
 const MARKED = [['- one two', 2], ['-+ a', 1], ['-= a b', 2], ['-_ a', 1], ['-} a', 1], ['-% a', 1], ['#. a b', 2], ['#) a', 1], ['#a. a', 1], ['#A.=5 a b', 2], ['#i.+ a', 1], ['#I. a', 1], ['#.. a b c', 3], ['\t\t- deep word', 2], ['\t#. a\n\t\t#a. b c', 3], ['- ', 0], ['#. ', 0], ['- a\n- b\n- c', 3], ['> - quoted bullet', 3], ['> #. one two', 3]];
-const NOT = [['1. one', 2], ['\\- not a bullet', 4], ['## Title here', 3], ['> a quote here', 4], ['#tag word', 2], ['-word more', 2], ['#.x a', 2], ['say - this', 3], ['say #. this', 3], ['plain words only here', 4], ['', 0], ['---', 1]];
+// SUPERSEDED (PRESETS-B, Dec 26: heading marks never count). As it stood, the line below also had: ['## Title here', 3]
+const NOT = [['1. one', 2], ['\\- not a bullet', 4], ['> a quote here', 4], ['#tag word', 2], ['-word more', 2], ['#.x a', 2], ['say - this', 3], ['say #. this', 3], ['plain words only here', 4], ['', 0], ['---', 1]];
+const HEADS = [['# It began on a Tuesday', 5], ['## Title here', 2], ['###### a b c', 3], ['# ', 0], ['## Methods\nIt began on a Tuesday', 6], ['####### seven hashes', 3], ['#tag word', 2], ['say # this', 3]];
 
 function checks(T) {
   const out = [];
@@ -38,7 +43,11 @@ function checks(T) {
   if (T.error) { ok('the code loads', false, T.error); return out; }
   const bad = (cases, who) => cases.filter(([t, want]) => T[who](t) !== want).map(([t, want]) => [t, want, T[who](t)]);
   ok('M1: the page does not count a list\'s marker (six bullets, the numbered kinds with a start or a carry, any level, inside a quote; an empty item is none)', bad(MARKED, 'page').length === 0, bad(MARKED, 'page'));
-  ok('M2: what is not a marker is still her words (a typed "1.", a heading\'s hashes, a quote\'s mark, "#tag", "-word", "#.x", a marker mid-line)', bad(NOT, 'page').length === 0, bad(NOT, 'page'));
+  // SUPERSEDED (PRESETS-B, Dec 26: heading marks never count). As it stood:
+  //> ok('M2: what is not a marker is still her words (a typed "1.", a heading\'s hashes, a quote\'s mark, "#tag", "-word", "#.x", a marker mid-line)', bad(NOT, 'page').length === 0, bad(NOT, 'page'));
+  ok('M2: what is not a marker is still her words (a typed "1.", a quote\'s mark, "#tag", "-word", "#.x", a marker mid-line)', bad(NOT, 'page').length === 0, bad(NOT, 'page'));
+  const heads = [...bad(HEADS, 'page').map((x) => ['page', ...x]), ...bad(HEADS, 'server').map((x) => ['server', ...x])];
+  ok('M6: a heading\'s hashes are not words, on the page or on the server (hashes with no space after them, and seven of them, still are)', heads.length === 0, heads);
   const diff = [...MARKED, ...NOT].filter(([t]) => T.page(t) !== T.server(t)).map(([t]) => [t, T.page(t), T.server(t)]);
   ok('M3: the server counts every one of these lines as the page does', diff.length === 0, diff);
   // a few thousand lines of the pieces a line may lead with
@@ -61,6 +70,8 @@ const MUTANTS = [
   ['the page counts the markers again', swap('page', "if (t.kind === 'number' || t.kind.startsWith('bullet')) {", "if (false) {"), /^M1|^M3/],
   ['the page takes the numbers out and leaves the bullets', swap('page', "if (t.kind === 'number' || t.kind.startsWith('bullet')) {", "if (t.kind === 'number') {"), /^M1|^M3/],
   ['the page takes the quote\'s mark out too', swap('page', "if (t.kind === 'number' || t.kind.startsWith('bullet')) {", "if (t.kind !== 'tab') {"), /^M2|^M3/],
+  ['the page counts a heading\'s hashes again', swap('page', "t.kind === 'heading'", "false"), /^M6|^M3/],
+  ['the server counts a heading\'s hashes again', swap('server', "if (h) { out += line.slice(at, i);", "if (false) { out += line.slice(at, i);"), /^M6|^M3/],
   ['the server counts the markers again', swap('server', "if (m[0][0] === '-' || m[0][0] === '#') {", "if (false) {"), /^M3/],
   ['the server takes the quote\'s mark out too', swap('server', "if (m[0][0] === '-' || m[0][0] === '#') {", "if (m[0][0] !== '\\t') {"), /^M3/],
   ['the server does not know the tick bullet', swap('server', "|-% |", "|"), /^M3/],
