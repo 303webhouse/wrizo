@@ -64,6 +64,17 @@ export const PRESET_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "tv-hour": ["drama pilot", "tv script", "teleplay", "episode"],
   "short-film": ["short", "short screenplay", "film script", "script"],
   "stage-play": ["play", "theater", "theatre", "drama"],
+  // the everyday ten (Dec 26)
+  "speech": ["talk", "remarks", "keynote", "address", "graduation speech", "commencement", "presentation"],
+  "toast": ["wedding speech", "wedding toast", "best man", "maid of honor", "birthday speech", "anniversary", "retirement speech"],
+  "eulogy": ["funeral", "funeral speech", "memorial", "tribute", "in memory of"],
+  "letter": ["dear", "complaint letter", "thank you letter", "resignation", "recommendation letter", "love letter"],
+  "recipe": ["cooking", "cookbook", "baking", "dish"],
+  "song": ["lyrics", "song lyrics", "songwriting", "hymn", "rap", "ballad"],
+  "resume": ["cv", "résumé", "curriculum vitae", "work history", "job application"],
+  "personal-statement": ["college essay", "application essay", "admissions essay", "statement of purpose", "scholarship essay"],
+  "book-review": ["book report", "review", "film review", "movie review"],
+  "fan-fiction": ["fanfic", "fanfiction", "fic", "alternate universe", "crossover"],
 };
 
 /** the structures the PLAN tab builds (reorg/backMenu/planPresets.ts), by id */

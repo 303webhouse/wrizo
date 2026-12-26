@@ -170,7 +170,9 @@ function suite(searchText) {
     //>keep('COVER', bad.length === 0 && built.preset.length === 54 && built.structure.length === 15 && built.deck.length === 22, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
     // SUPERSEDED (PRESETS-B, Dec 26: the stage play's words). As it stood:
     //> keep('COVER', bad.length === 0 && built.preset.length === 54 && built.structure.length === 15 && built.deck.length === 28, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
-    keep('COVER', bad.length === 0 && built.preset.length === 55 && built.structure.length === 15 && built.deck.length === 28, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
+    // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+    //> keep('COVER', bad.length === 0 && built.preset.length === 55 && built.structure.length === 15 && built.deck.length === 28, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
+    keep('COVER', bad.length === 0 && built.preset.length === 65 && built.structure.length === 15 && built.deck.length === 28, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
   }
   // WORDS
   {

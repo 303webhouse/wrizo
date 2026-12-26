@@ -125,7 +125,7 @@ export function quickPreset(names: readonly string[], kind: 'standard' | 'screen
 
 // ---------------------------------------------------------------- the presets (the draft's list, as approved)
 
-export type PresetGroup = 'academic' | 'business' | 'web' | 'creative' | 'stage' | 'screenplay';
+export type PresetGroup = 'academic' | 'business' | 'web' | 'creative' | 'stage' | 'screenplay' | 'everyday';
 export interface Preset {
   id: string;
   group: PresetGroup;
@@ -219,6 +219,20 @@ const SECOND_WAVE_PRESETS: readonly Preset[] = [
   std('press-release', 'business', 'Press Release', ['Headline', 'Dateline and Lead', 'Body', 'Quote', 'About', 'Contact']),
   std('faq', 'business', 'FAQ', ['Question 1', 'Question 2', 'Question 3', 'Question 4', 'Question 5']),
 ];
+// THE EVERYDAY TEN (PRESETS-B, Dec 26; Fable's brief "she asks for it by its everyday name", slice B; its load sheet copied by script): what an ordinary person asks for. Made as the second wave was made: Sections, a "?",
+// search words; their grey questions are in sectionAsks.ts.
+const EVERYDAY_PRESETS: readonly Preset[] = [
+  std('speech', 'everyday', 'Speech', ['Opening', 'The Point', 'The Story', 'The Ask', 'The Close']),
+  std('toast', 'everyday', 'Toast', ['Who You Are', 'The Story', 'The Wish']),
+  std('eulogy', 'everyday', 'Eulogy', ['Who They Were', 'A Story', 'What They Leave', 'Goodbye']),
+  std('letter', 'everyday', 'Letter', ['Letter']),
+  std('recipe', 'everyday', 'Recipe', ['About It', 'Ingredients', 'Steps', 'Tips']),
+  std('song', 'creative', 'Song', ['Verse 1', 'Chorus', 'Verse 2', 'Bridge']),
+  std('resume', 'business', 'Resume', ['Name and Contact', 'Experience', 'Education', 'Skills']),
+  std('personal-statement', 'academic', 'Personal Statement', ['Opening', 'What Happened', 'What It Changed', 'Why Here']),
+  std('book-review', 'web', 'Book Review', ['The Book', 'What It Tries to Do', 'Does It Work', 'Who It\'s For']),
+  std('fan-fiction', 'creative', 'Fan Fiction', ['Author\'s Note', 'Chapter 1', 'Chapter 2']),
+];
 // THE STAGE PLAYS (SCRIPT; Fable, Dec 24, the next-wave-2 brief, section 4): the way she makes a play. Their questions stand on a play's Structure tab (backMenu/planPresets.ts STAGE_PLANS).
 const play = (id: string, label: string, parts: readonly string[], scenes?: number): Preset => ({ id, group: 'stage', label, kind: 'screenplay', parts, play: { plain: ['Title Page', 'Characters', 'Setting'], ...(scenes ? { scenes } : {}) } });
 const STAGE_PRESETS: readonly Preset[] = [
@@ -226,7 +240,7 @@ const STAGE_PRESETS: readonly Preset[] = [
   play('one-act-play', 'One-Act Play', ['Title Page', 'Characters', 'Setting', 'The Play'], 3),
   play('ten-minute-play', 'Ten-Minute Play', ['Title Page', 'Characters', 'The Play']),
 ];
-export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS];
+export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS];
 
 /** SESSION NOTES (build step 3, slice S2): behind the Plan's switch, so it is not in the list above; reorg/story/storyGate.ts adds it. */
 export const SESSION_NOTES_PRESET: Preset = { ...std('session-notes', 'creative', 'Session Notes', ['Session 1']), docKind: 'session-notes' };

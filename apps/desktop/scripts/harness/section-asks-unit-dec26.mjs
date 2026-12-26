@@ -15,7 +15,9 @@ import { fileURLToPath } from 'node:url';
 const DESKTOP = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 8, ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 1500)}`}`); };
+// SUPERSEDED (PRESETS-B, Dec 26: A9 and A10 added). As it stood:
+//> const EXPECTED = 8, ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 1500)}`}`); };
+const EXPECTED = 10, ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 1500)}`}`); };
 
 // made of names another preset has, or that a writer gives her own book: nothing is said
 const UNKNOWN = ['memoir', 'poetry-collection', 'meeting-minutes', 'session-notes'];
@@ -31,7 +33,9 @@ try {
   const wrong = made.filter((m) => T.presetOfNames(m.names, typeOf(m.id)) !== (UNKNOWN.includes(m.id) ? null : m.id)).map((m) => `${m.id}/${m.style}: ${T.presetOfNames(m.names, typeOf(m.id))}`);
   ok(`A1 each of ${prose.length} presets is known for itself under every style guide, by its Sections' names`, prose.length > 45 && wrong.length === 0, wrong);
 
-  const bare = made.filter((m) => !UNKNOWN.includes(m.id) && m.id !== 'poem').flatMap((m) => m.names.filter((n) => !NONE.includes(n) && !T.askOf(m.names, typeOf(m.id), n)).map((n) => `${m.id}: ${n}`));
+  // SUPERSEDED (PRESETS-B, Dec 26: a Song asks nothing, as a Poem asks nothing: the poet's rule). As it stood:
+  //> const bare = made.filter((m) => !UNKNOWN.includes(m.id) && m.id !== 'poem').flatMap((m) => m.names.filter((n) => !NONE.includes(n) && !T.askOf(m.names, typeOf(m.id), n)).map((n) => `${m.id}: ${n}`));
+  const bare = made.filter((m) => !UNKNOWN.includes(m.id) && m.id !== 'poem' && m.id !== 'song').flatMap((m) => m.names.filter((n) => !NONE.includes(n) && !T.askOf(m.names, typeOf(m.id), n)).map((n) => `${m.id}: ${n}`));
   const said = made.flatMap((m) => m.names.filter((n) => NONE.includes(n) && T.askOf(m.names, typeOf(m.id), n)).map((n) => `${m.id}: ${n}`));
   ok('A2 every Section has its question, or is on the list of those with none on purpose', bare.length === 0 && said.length === 0, { bare: [...new Set(bare)], said });
 
@@ -65,6 +69,20 @@ try {
   const heads = made.filter((m) => m.names.includes('Headline')), missed = heads.filter((m) => !T.isHeadline(m.names, typeOf(m.id), 'Headline')).map((m) => `${m.id}/${m.style}`);
   const others = made.flatMap((m) => m.names.filter((n) => n !== 'Headline' && T.isHeadline(m.names, typeOf(m.id), n)).map((n) => `${m.id}: ${n}`));
   ok(`A8 the ${new Set(heads.map((m) => m.id)).size} presets with a Headline have one, and nothing else is a Headline`, new Set(heads.map((m) => m.id)).size >= 4 && missed.length === 0 && others.length === 0 && !T.isHeadline(['Headline'], null, 'Headline') && !T.isHeadline(['Headline', 'What I Saw', 'Thursday'], 'work', 'Headline'), { ids: [...new Set(heads.map((m) => m.id))], missed, others });
+  // THE EVERYDAY TEN (PRESETS-B, Dec 26; slice B): each is known as itself by its names, asks its own questions, and leaves out of a file the names the brief says are hers
+  const TEN = {"speech": {"parts": ["Opening", "The Point", "The Story", "The Ask", "The Close"], "hers": "all", "asks": {"Opening": "What will make the room look up?", "The Point": "What is the one thing they should remember tomorrow?", "The Story": "What happened, and to whom, that shows it?", "The Ask": "What do you want them to do when they leave?", "The Close": "What line do you want to end on?"}, "type": "blank"}, "toast": {"parts": ["Who You Are", "The Story", "The Wish"], "hers": "all", "asks": {"Who You Are": "How do you know them?", "The Story": "What is one story about them that only you can tell?", "The Wish": "What do you wish for them?"}, "type": "blank"}, "eulogy": {"parts": ["Who They Were", "A Story", "What They Leave", "Goodbye"], "hers": "all", "asks": {"Who They Were": "Who were they, to the people who knew them best?", "A Story": "What is one small thing they did that was entirely them?", "What They Leave": "What will you still do because of them?", "Goodbye": "What would you say to them now?"}, "type": "blank"}, "letter": {"parts": ["Letter"], "hers": "all", "asks": {"Letter": "Who is it to, and what should they know when they put it down?"}, "type": "blank"}, "recipe": {"parts": ["About It", "Ingredients", "Steps", "Tips"], "hers": "About It", "asks": {"About It": "Whose dish is it, and when do you make it?", "Ingredients": "What goes in, in the order you use it?", "Steps": "What does someone do first, and how do they know it worked?", "Tips": "What do you know about it that isn't in the steps?"}, "type": "blank"}, "song": {"parts": ["Verse 1", "Chorus", "Verse 2", "Bridge"], "hers": "none (a lyric sheet prints them)", "asks": {}, "type": "poem"}, "resume": {"parts": ["Name and Contact", "Experience", "Education", "Skills"], "hers": "Name and Contact", "asks": {"Name and Contact": "What is your name, and how can they reach you?", "Experience": "What did you do there that wouldn't have happened without you?", "Education": "What did you study, and where?", "Skills": "What can you do on your first day?"}, "type": "work"}, "personal-statement": {"parts": ["Opening", "What Happened", "What It Changed", "Why Here"], "hers": "all", "asks": {"Opening": "What moment would you start with if you had only one?", "What Happened": "What did you do, in the order it happened?", "What It Changed": "What do you do differently because of it?", "Why Here": "Why this place, and why now?"}, "type": "blank"}, "book-review": {"parts": ["The Book", "What It Tries to Do", "Does It Work", "Who It's For"], "hers": "all", "asks": {"The Book": "What is it about, without giving away the end?", "What It Tries to Do": "What is the writer trying to do?", "Does It Work": "Where does it work, where doesn't it, and which line shows it?", "Who It's For": "Who should read it, and who shouldn't?"}, "type": "article"}, "fan-fiction": {"parts": ["Author's Note", "Chapter 1", "Chapter 2"], "hers": "none", "asks": {"Author's Note": "What does a reader need to know before they start?", "Chapter": "What does this chapter do that the original never did?"}, "type": "story"}};
+  const off = Object.entries(TEN).flatMap(([id, w]) => {
+    const p = prose.find((x) => x.id === id); if (!p) return [`${id}: not there`];
+    const type = w.type === 'blank' ? null : w.type, run = (n) => n.replace(/ \d+$/, ''), low = (n) => n.toLowerCase();
+    const hers = w.hers === 'all' ? w.parts : w.hers.startsWith('none') ? [] : [w.hers];
+    const got = [JSON.stringify(T.presetParts(p, 'none')) === JSON.stringify(w.parts), T.presetOfNames(w.parts, type) === id,
+      w.parts.every((n) => (T.askOf(w.parts, type, n) ?? null) === (w.asks[n] ?? w.asks[run(n)] ?? null)),
+      JSON.stringify([...T.herNames(w.parts, type)].sort()) === JSON.stringify(hers.map(low).sort())];
+    return got.every(Boolean) ? [] : [`${id}: parts ${got[0]} known ${got[1]} asks ${got[2]} hers ${got[3]}`];
+  });
+  ok('A9 each of the everyday ten is known as itself, asks its own questions, and keeps her names out of the file', off.length === 0, off);
+  const novel = ['Author\u2019s Note'.replace('\u2019', "'"), 'Chapter 1', 'Chapter 2', 'Chapter 3'];
+  ok('A10 a book of hers with an Author\u2019s Note and more chapters than Fan Fiction makes is not taken for it', T.presetOfNames(novel, 'story') === null && !T.askOf(novel, 'story', 'Chapter 3'), { got: T.presetOfNames(novel, 'story') });
 } catch (e) { failed += 1; console.log('HARNESS ERROR', String(e?.stack || e).slice(0, 900)); }
 const pass = !failed && total === EXPECTED;
 console.log(`\nSECTION-ASKS-UNIT-DEC26 VERIFY: ${pass ? `PASS (${total} checks)` : `FAIL - ${failed}/${total} failed (of ${EXPECTED})`}`);
