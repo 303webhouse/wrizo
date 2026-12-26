@@ -14,7 +14,7 @@ import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
 import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
-import { exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
+import { pageBodyPlain, exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
 import { firstLine } from '../store/entryText';
 import { wordCount, wordsInFigures } from '../store/wordCount';
 import { decorateMarkdownForCard } from '../store/draftDecoration';
@@ -176,7 +176,7 @@ export function publicationFacts(entryId: string): BxPart[] {
     // her Index and a list that builds itself (her Sources, her world) store no words of their own: what they build is what goes out
     const built = !!e && (docId && isIndexSection(e) ? indexLines(indexOf(docId)).length > 0 : buildsItself(e) && !!withBuilt(e, cited).text);
     // her Map Section is its picture: never a Section with no words
-    return { id: r.id, n: r.n, heading: r.heading, empty: !e || (!fills && !built && !isMapSection(e) && !treeStands(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
+    return { id: r.id, n: r.n, heading: r.heading, empty: !e || (!fills && !built && !isMapSection(e) && !treeStands(e) && isEmptyPart(e, wordCount(pageBodyPlain(e)))) };
   });
 }
 

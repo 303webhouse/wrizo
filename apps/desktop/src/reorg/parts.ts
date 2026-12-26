@@ -22,7 +22,8 @@
 //     At any instant between the two writes every character of the original still lives in a stored row. A split followed by a join returns the same string, byte for byte.
 //   - A re-order, a level, a colour, a name and a limit never write a word: they write `orderIndex` and `pageSettings`, never `text`, `strokes`, `boxes` or `tutor`.
 //   - A join REFUSES a Part that carries ink, cards, links or a Tutor thread, with a reason, rather than dropping them silently.
-//   - "Make it its own Doc": the new set is written FIRST, then the Parts move into it.
+//   - "Make it its own Doc": the new set is written FIRST, then the Parts move into it.
+import { clone } from '../store/persistence/core';
 import { scriptFormOf } from '../store/scriptMetrics';
 import type { JournalEntry, PageSettings, PageTemplate, Scene, ScriptDoc } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
@@ -127,8 +128,10 @@ const carriesMore = (e: JournalEntry): boolean =>
 
 /** The entries a Doc lists as Parts: its live, non-board entries (a system board and a page's plan face are never Parts), in the writer's order. */
 function entriesOfDoc(docId: string): JournalEntry[] {
-  return getJournalEntries()
-    .filter(e => e.projectId === docId && e.pageType !== 'board' && !getSystemKind(e) && !isPairedPlanBoard(e.id))
+  // the stored rows are looked at, and only this Doc's are copied (every record she had, a book and her Boards, was copied to list one document)
+  return peekJournalEntries()
+    .filter(e => e.projectId === docId && e.pageType !== 'board' && !getSystemKind(e as JournalEntry) && !isPairedPlanBoard(e.id))
+    .map(e => clone(e as JournalEntry))
     .sort(compareParts);
 }
 
