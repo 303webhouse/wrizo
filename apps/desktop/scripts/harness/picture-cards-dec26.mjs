@@ -132,10 +132,16 @@ try {
     ok('K1: in Nomad the chosen picture Card stands in four corners, on the Board and beside, with no line at its foot', LOOK !== 'nomad' || (!!onBoard && onBoard.chosen === 'true' && onBoard.corners === 8 && !onBoard.foot && !!beside2 && beside2.corners === 8 && !beside2.foot), { onBoard, beside2 });
     ok('W1: Write This on a picture Card gives her Page with that Board beside it and the Card lit, and her words are kept', beside.open && beside.wide >= 300 && beside.lit && beside.seen && beside.picture && wrote, { beside, wrote });
 
-    // she shuts it, and reloads: it stays shut
+    // she shuts it and reloads before she has typed a word, while the page still holds how she came: it stays shut
+    await js(`location.hash = '#/page/${kept.id}'; null`); await until("document.querySelector('.board-canvas [data-box-id]')", 'the Board once more'); await sleep(2000);
+    await js(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')?.scrollIntoView({ block: 'center' }); null`); await sleep(500);
+    await tap(await spot(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')`), 2);
+    await until("document.querySelector('.board-popup [data-card-write]')", 'Write This again'); await sleep(500);
+    await tap(await spot("document.querySelector('.board-popup [data-card-write]')"));
+    await until("location.hash.startsWith('#/page/') && !!document.querySelector('[data-split-asset]')", 'the new Page with the Board beside'); await sleep(1500);
     await js("document.querySelector('[data-split-asset] [data-split-close]')?.click(); null"); await sleep(900);
     const shut = await js("!document.querySelector('[data-split-asset]')"); await app.cdp('Page.reload', {}); await sleep(3500);
-    const back = await js("({ page: !!location.hash.match(/#\\/page\\//) && !document.querySelector('.board-canvas-wrap'), split: !!document.querySelector('[data-split-asset]') })");
+    const back = await js("({ page: location.hash.startsWith('#/page/') && !document.querySelector('.board-canvas-wrap'), split: !!document.querySelector('[data-split-asset]') })");
     ok('W3: the Board beside is not brought back by a reload, once she has shut it', shut && back.page && !back.split, { shut, back });
 
     // Write This on a Card of words
