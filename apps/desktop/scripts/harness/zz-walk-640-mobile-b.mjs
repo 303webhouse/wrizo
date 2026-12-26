@@ -77,6 +77,20 @@ await withHarness(async (app) => {
         if (await press('[data-top-export], button[aria-label^="Export"]')) { await look(`${tag}-export`); await esc(); }
         await ev("location.hash = '#/page/s1'; null"); await sleep(900);
         if (await press('[data-top-search]')) { await look(`${tag}-find`); await esc(); }
+        // Free Write and Workshop (the first and fourth of the modes), a Board's two sides, and New
+        for (const [i, name] of [[0, 'freewrite'], [3, 'workshop']]) {
+          await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/s1'; null"); await sleep(1500);
+          if (await press('.desk-mode-tab', i)) { await sleep(600); await look(`${tag}-${name}`); await press('.desk-mode-tab', 1); }
+        }
+        await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/b1'; null"); await sleep(1500);
+        for (const [sel, name] of [['.wz-pgedge--right button', 'board-right'], ['[data-board-edge="preset"]', 'board-presets'], ['.wz-sliver-grip', 'board-left']]) {
+          if (await press(sel)) { await look(`${tag}-${name}`); await esc(); await esc(); }
+        }
+        await ev("location.hash = '#/page/s1'; null"); await sleep(1200);
+        if (await press('.desk-frame-strip button, .desk-frame-strip a', 1)) {
+          const at = await ev("(() => { const e = [...document.querySelectorAll('.wz-cascade-panel button')].find((x) => /New/.test(x.textContent || '')); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()");
+          if (at) { await tap(at[0], at[1]); await look(`${tag}-new`); await esc(); await esc(); }
+        }
       } catch (e) { log('   !! ' + String(e?.message || e).slice(0, 300)); }
     }
   }
