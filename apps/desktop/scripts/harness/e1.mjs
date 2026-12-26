@@ -365,8 +365,11 @@ await withHarness(async (app) => {
   await trustedClick(app, 'Current Pages (.md)'); // ITEM word-diet: publishDownloadPageMd
   const inkFiles = await waitForDownloads(inkDl, 1);
   const inkBytes = inkFiles.length ? read(inkDl, inkFiles[0]) : '';
-  ok('S3 OFFLINE: a page carrying hand-drawn ink alongside typed text exports the typed text PLUS a named placeholder line for the ink — never silently dropped',
-    inkBytes.includes('Ink Alongside Text') && inkBytes.includes('[Hand-drawn ink — not exported as text.]'), inkBytes);
+  // SUPERSEDED (Fable, Dec 25, 9:44 pm: a file of hers holds her words and nothing of ours; a drawing it cannot carry is left out with no sentence, and the Export window says so), verbatim:
+  //> ok('S3 OFFLINE: a page carrying hand-drawn ink alongside typed text exports the typed text PLUS a named placeholder line for the ink — never silently dropped',
+  //> inkBytes.includes('Ink Alongside Text') && inkBytes.includes('[Hand-drawn ink — not exported as text.]'), inkBytes);
+  ok('S3 OFFLINE [successor]: a page carrying hand-drawn ink alongside typed text exports her typed text and no sentence of ours',
+    inkBytes.includes('Ink Alongside Text') && !/Hand-drawn|not exported/.test(inkBytes), inkBytes);
 
   // Filename safety — Windows/macOS illegal characters stripped, no crash,
   // a non-empty safe name results.
@@ -481,8 +484,11 @@ await withHarness(async (app) => {
     liveDocCount === 5 && trashDocCount === 1, JSON.stringify({ liveDocCount, trashDocCount }));
   ok('S3 OFFLINE: the binder/journal/loose pages\' own bodies are present verbatim',
     everythingText.includes('Binder content.') && everythingText.includes('Journal content.') && everythingText.includes('Loose content.'), '');
-  ok('S3 OFFLINE: the Board exports honestly — its text card\'s own title+body, the ink card as a NAMED placeholder (never silently dropped), and the page-pin card as a named membership reference',
-    everythingText.includes('Board card body.') && everythingText.includes('[Hand-drawn ink — not exported as text.]') && everythingText.includes('Pinned: Journal Page'), '');
+  // SUPERSEDED (Fable, Dec 25, 9:44 pm: a file of hers holds her words and nothing of ours; a drawing it cannot carry is left out with no sentence, and the Export window says so), verbatim:
+  //> ok('S3 OFFLINE: the Board exports honestly — its text card\'s own title+body, the ink card as a NAMED placeholder (never silently dropped), and the page-pin card as a named membership reference',
+  //> everythingText.includes('Board card body.') && everythingText.includes('[Hand-drawn ink — not exported as text.]') && everythingText.includes('Pinned: Journal Page'), '');
+  ok('S3 OFFLINE [successor]: the Board exports her words and no sentence about the drawing: its text card’s title and body, and the page-pin card as a named membership reference',
+    everythingText.includes('Board card body.') && !/Hand-drawn/.test(everythingText) && !everythingText.includes('## Ink') && everythingText.includes('Pinned: Journal Page'), '');
   // S4/E1.1 — the inverted whitelist: a fabricated unknown-kind card exports
   // the named placeholder (never silently dropped), and it appears EXACTLY
   // ONCE — proving the by-name-skipped 'connection' card produced no placeholder.

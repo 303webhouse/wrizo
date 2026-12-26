@@ -30,6 +30,7 @@ import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
 import { ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
+import { ExportDrawingNote } from './ExportDrawingNote';
 
 const ExportWorldPack = lazy(() => import('./ExportWorldPack'));   // her world's side of the window: loaded when she asks for it
 const ExportProject = lazy(() => import('./ExportProject'));   // every Page of her Project as one file: loaded when she asks for it
@@ -342,6 +343,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
               </div>
             )}
             {asks && !submitting && !none && !before.blocked && <p className="wz-export-note" data-export-asks="">{t('exportIndexAsks')}</p>}
+            {!none && !before.blocked && <ExportDrawingNote ids={chosen.map((p) => p.id)} />}
             <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} world={world} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
             {!before.blocked && (
               <label className="wz-export-file">
