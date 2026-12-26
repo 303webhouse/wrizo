@@ -112,7 +112,8 @@ export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }:
   })();
   const peopleBoard = fromWorld.people, timeBoard = fromWorld.time, mapBoard = fromWorld.map, placeBoard = fromWorld.sites, wordBoard = fromWorld.words;
 
-  const onKey = (e: ReactKeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } };
+  // (shut, its button lets Esc go on to the menu it stands in: it took every Esc after the first, and she could not get back to her words by the keys. NOMAD, Dec 26)
+  const onKey = (e: ReactKeyboardEvent) => { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(true); } };
   const word = t('partsMore');
   return (
     <div className="reorg-dockind" data-door="more" data-up={up ? '' : undefined} ref={wrap} onKeyDown={onKey}>

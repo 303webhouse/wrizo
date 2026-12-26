@@ -7,6 +7,7 @@
 //   U6  cut and put back in the same place: the same lines, element for element, wherever it began and ended
 //   U7  put into the middle of a line, into an empty line, at a line's start
 //   U8  every line of it made one element; a line it only touches at its start is left alone
+//   U10 (NOMAD, Dec 26) whole lines cut and put into the middle of another line leave the rest of it the element it was; to its start and into an empty line, as before
 //   U9  MUTANT: with the ends unsorted, a passage chosen from below takes nothing out
 // Run: node scripts/harness/script-passage-unit-dec25.mjs   (from apps/desktop; needs no box turn)
 import { createRequire } from 'node:module';
@@ -65,6 +66,9 @@ try {
   const three = P.piecesOf(LINES, span(at(5, 0), at(7, 5))), mid = P.putIn(LINES, 1, 6, three, make), empty = P.putIn([{ id: 'e', t: 'action', text: '' }], 0, 0, three, make), one = P.putIn(LINES, 3, 6, [{ t: 'action', text: ' boats' }], make);
   ok('U7 put into the middle of a line, into an empty one, and one line\'s words into a line', J(said(mid.lines).slice(1, 4)) === J(['a|Water TOBIAS', 'p|(quiet)', 'd|Nine.on the floor.']) && mid.at === 3 && mid.offset === 5 && J(said(empty.lines)) === J(['c|TOBIAS', 'p|(quiet)', 'd|Nine.']) && said(one.lines)[3] === 'd|Eleven boats, she said.' && one.offset === 12, [said(mid.lines), said(empty.lines), said(one.lines)]);
 
+  const whole = P.piecesOf(LINES, span(at(1, 0), at(3, 0))), w10 = [P.putIn(LINES, 7, 2, whole, make), P.putIn(LINES, 4, 4, whole, make), P.putIn(LINES, 4, 0, whole, make), P.putIn([{ id: 'e', t: 'action', text: '' }], 0, 0, whole, make)].map((x) => said(x.lines));
+  ok('U10 whole lines put into the middle of a line leave the rest of it what it was', J(w10[0].slice(7)) === J(['d|NiWater on the floor.', 'c|MAREN', 'd|ne.']) && J(w10[1].slice(4, 7)) === J(['a|She Water on the floor.', 'c|MAREN', 'a|counts again.']) && J(w10[2].slice(4, 7)) === J(['a|Water on the floor.', 'c|MAREN', 'a|She counts again.']) && J(w10[3]) === J(['a|Water on the floor.', 'c|MAREN']), w10);
+
   const as = P.allAs(LINES, span(at(2, 3), at(4, 0)), 'action');
   ok('U8 every line of it made one element; a line it only touches at its start is left alone', J(said(as).slice(1, 6)) === J(['a|Water on the floor.', 'a|MAREN', 'a|Eleven, she said.', 'a|She counts again.', 'c|TOBIAS']) && as[4] === LINES[4] && as[1] === LINES[1], said(as));
 
@@ -75,6 +79,6 @@ try {
   failed += 1;
   console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
 }
-const EXPECTED = 9, pass = !failed && total === EXPECTED;
+const EXPECTED = 10, pass = !failed && total === EXPECTED;
 console.log(`\nSCRIPT-PASSAGE-UNIT-DEC25 VERIFY: ${pass ? `PASS (${total} checks)` : `FAIL - ${failed}/${total} failed (expected ${EXPECTED} checks)`}`);
 process.exitCode = pass ? 0 : 1;
