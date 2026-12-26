@@ -31,7 +31,7 @@ import { fromWorld } from './exportWorld';
 import { toWorldSection } from './worldDoor';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { BookPages, CoverSheet, ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, WordSpread, bookViews, pagesSaid, stays, wearPicked, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
+import { BookPages, CoverSheet, ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, WordSpread, bookViews, pagesSaid, stays, wearPicked, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate, heldUpright } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { ExportDrawingNote } from './ExportDrawingNote';
@@ -82,7 +82,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const [applyAll, setApplyAll] = useState(false);
   const [withHers, setWithHers] = useState(() => exportMemoryOf(entryId).comments === true);   // her Comments go with a Word file: off until she turns it on
   const [choosing, setChoosing] = useState(false);
-  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());   // folds she shut: this window's alone
+  const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set(heldUpright() ? ['whole', 'page', 'way'] : []));   // folds she shut: this window's alone
   const [panel, setPanel] = useState<Panel>(null);
   const [planList, setPlanList] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
