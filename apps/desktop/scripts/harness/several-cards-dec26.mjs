@@ -69,9 +69,10 @@ try {
       await press(await spot('a')); const one = await held();
       await press(await spot('b'), { shift: true }); const two = await held();
       await press(await spot('e'), { shift: true }); const tri = await held();
+      const depth = await ev("(() => { const z = (e) => Number(getComputedStyle(e).zIndex); const l = document.querySelector('[data-board-hand]'), g = document.querySelector('.wz-hand-box'); return { line: l ? z(l) : null, box: g ? z(g) : null, card: Math.max(...[...document.querySelectorAll('.board-canvas .board-box')].map(z)) }; })()");
       await press(await spot('e'), { shift: true }); const back = await held();
       await press(await spot('b'), { shift: true }); const last = await held();
-      ok(`${tag} H1 Shift and a press adds and lets go; the line counts them, no corner stands, and one alone is the chosen Card`, one.ring === 'a' && one.controls > 0 && one.line === '' && two.ring === 'ab' && two.line === '2 Cards' && two.controls === 0 && tri.ring === 'abe' && tri.line === '3 Cards' && back.ring === 'ab' && last.ring === 'a' && last.line === '' && last.controls > 0 && !tri.popup && tri.painted === 0, { one, two, tri, back, last });
+      ok(`${tag} H1 Shift and a press adds and lets go; the line counts them, no corner stands, and one alone is the chosen Card`, one.ring === 'a' && one.controls > 0 && one.line === '' && two.ring === 'ab' && two.line === '2 Cards' && two.controls === 0 && tri.ring === 'abe' && tri.line === '3 Cards' && back.ring === 'ab' && last.ring === 'a' && last.line === '' && last.controls > 0 && !tri.popup && tri.painted === 0 && depth.line > depth.card && depth.box > depth.line, { one, two, tri, back, last, depth });
 
       // H4 (the taking of one outside, the ground, Escape)
       await press(await spot('a')); await press(await spot('b'), { shift: true }); await press(await spot('f')); const out = await held();
@@ -99,9 +100,10 @@ try {
         const from = { x: Math.round((c.l + c.r) / 2), y: Math.round((c.b + f.t) / 2) }, end = { x: Math.round((b.l + b.r) / 2), y: Math.round((b.t + b.b) / 2) };
         const bare = await ev(`document.elementFromPoint(${from.x}, ${from.y})?.classList.contains('board-canvas') === true`);
         await drag(from, end, { shift: true, held: true }); const box = await ev("(() => { const g = document.querySelector('.wz-hand-box'); if (!g || g.style.display === 'none') return null; const r = g.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; })()");
+        const worn = await ev("(() => { const g = document.querySelector('.wz-hand-box'), p = document.createElement('i'); p.style.color = document.documentElement.getAttribute('data-theme') === 'nomad' ? 'var(--nomad-act)' : 'var(--choice)'; document.querySelector('.board-canvas').append(p); const same = getComputedStyle(p).color === getComputedStyle(g).borderTopColor, at = [getComputedStyle(p).color, getComputedStyle(g).borderTopColor]; p.remove(); return { same, at }; })()");
         await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: end.x, y: end.y, button: 'left', buttons: 0, modifiers: 8, clickCount: 1 }); await sleep(500);
         const got = await held(), gone = await ev("document.querySelector('.wz-hand-box')?.style.display === 'none'");
-        drawn.push({ name, ok: bare && !!box && Math.abs(box.r - from.x) <= 2 && Math.abs(box.l - end.x) <= 2 && Math.abs(box.b - from.y) <= 2 && Math.abs(box.t - end.y) <= 2 && got.ring === 'bc' && got.cards === 6 && gone, bare, ring: got.ring, box, from, end });
+        drawn.push({ name, worn, ok: worn.same && bare && !!box && Math.abs(box.r - from.x) <= 2 && Math.abs(box.l - end.x) <= 2 && Math.abs(box.b - from.y) <= 2 && Math.abs(box.t - end.y) <= 2 && got.ring === 'bc' && got.cards === 6 && gone, bare, ring: got.ring, box, from, end });
       }
       await ev("document.querySelector('[data-board-zoom-act=home]')?.click(); null"); await sleep(700);
       ok(`${tag} H2 a box drawn with Shift takes what it touches and nothing else, at the Board's own size, zoomed out and zoomed in`, drawn.every((d) => d.ok), drawn);
@@ -122,13 +124,15 @@ try {
 
       // H7 delete
       await open('sc-b'); await three(); await key('Delete', { wait: 700 });
-      const asked = await ev("({ title: document.querySelector('.wz-delete-title')?.textContent ?? '' })"); await press(await ev("(() => { const b = document.querySelector('.wz-delete-go'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()"), { wait: 800 });
+      const asked = await ev("({ title: document.querySelector('.wz-delete-title')?.textContent ?? '' })");
+      await key('Escape', { wait: 700 }); const kept3 = await held(), shut = await ev("!document.querySelector('.wz-delete-dialog')"); await key('Delete', { wait: 700 });
+      await press(await ev("(() => { const b = document.querySelector('.wz-delete-go'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()"), { wait: 800 });
       const after = await held(), left = (await stored()).map((b) => b.id).sort().join(''); await key('z', { ctrl: true, wait: 700 }); const again = (await stored()).map((b) => b.id).sort().join('');
       await open('sc-blank'); await three(); await key('Delete', { wait: 800 }); const quiet = await ev("!document.querySelector('.wz-delete-dialog')"), none = (await stored('sc-blank')).length;
-      ok(`${tag} H7 Delete asks once with the number where one holds words, takes all, and one Undo puts them back; with no words it does not ask`, asked.title === 'Send 3 Cards to Trash?' && left === 'def' && after.line === '' && again === 'abcdef' && quiet && none === 0, { asked, left, again, quiet, none, after });
+      ok(`${tag} H7 Delete asks once with the number where one holds words, takes all, and one Undo puts them back; with no words it does not ask`, asked.title === 'Send 3 Cards to the Trash?' && shut && kept3.ring === 'abc' && kept3.line === '3 Cards' && left === 'def' && after.line === '' && again === 'abcdef' && quiet && none === 0, { asked, shut, kept3, left, again, quiet, none, after });
 
       // H8 the list
-      await open('sc-b'); await three(); await press(await spot('b'), { button: 'right', wait: 600 }); const words = await listed();
+      await open('sc-b'); await three(); await press(await spot('b'), { button: 'right', wait: 600 }); const words = await listed(), rows = await ev("[...document.querySelectorAll('.wz-ctx-item, .wz-ctx-sep, .wz-ctx-picks')].map((e) => e.className)");
       const pick = await ev("(() => { const p = document.querySelectorAll('.wz-ctx-pick')[2]; if (!p) return null; const r = p.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()"); await press(pick, { wait: 600 });
       const painted = await stored(); await key('z', { ctrl: true, wait: 500 }); const bared = await stored();
       await three(); await press(await spot('b'), { button: 'right', wait: 600 }); await press(await item('/^Copy$/'), { wait: 700 }); const copied = await held(), c1 = await stored(); await key('z', { ctrl: true, wait: 600 }); const c2 = await stored();
@@ -136,7 +140,7 @@ try {
       await press(await ground()); await press(await spot('a')); const whole = await held(); await press(await spot('a'), { button: 'right', wait: 600 }); await press(await item('/^Ungroup$/'), { wait: 700 }); const g2 = await stored();
       const tinted = painted.filter((b) => b.color).map((b) => b.id).sort().join(''), ids = new Set(painted.filter((b) => b.color).map((b) => b.color)), gid = new Set(g1.filter((b) => 'abc'.includes(b.id)).map((b) => b.groupId));
       const fresh = c1.filter((b) => !'abcdef'.includes(b.id));
-      ok(`${tag} H8 the list for several: how many first and not a press, then Color, Copy, Group, Ungroup and Trash, each doing all of them`, !!words.length && words[0].w === '3 Cards' && words[0].off && words.some((w) => w.w === 'Copy') && words.some((w) => w.w === 'Group') && words.some((w) => w.w === 'Trash') && tinted === 'abc' && ids.size === 1 && bared.every((b) => !b.color) && fresh.length === 3 && copied.line === '3 Cards' && fresh.every((n) => { const s = c1.find((b) => b.text === n.text && 'abc'.includes(b.id)); return !!s && Math.abs(n.x - s.x - 0.02) < 0.001 && Math.abs(n.y - s.y - 0.02) < 0.001; }) && c2.length === 6 && gid.size === 1 && !!g1.find((b) => b.id === 'a').groupId && whole.ring === 'abc' && g2.filter((b) => b.groupId).length === 0, { words, tinted, fresh: fresh.length, copied, c2: c2.length, gid: [...gid], whole });
+      ok(`${tag} H8 the list for several: how many first and not a press, then Color, Copy, Group, Ungroup and Trash, each doing all of them`, !!words.length && words[0].w === '3 Cards' && words[0].off && /wz-ctx-sep/.test(rows[1] ?? '') && words.some((w) => w.w === 'Copy') && words.some((w) => w.w === 'Group') && words.some((w) => w.w === 'Trash') && tinted === 'abc' && ids.size === 1 && bared.every((b) => !b.color) && fresh.length === 3 && copied.line === '3 Cards' && fresh.every((n) => { const s = c1.find((b) => b.text === n.text && 'abc'.includes(b.id)); return !!s && Math.abs(n.x - s.x - 0.02) < 0.001 && Math.abs(n.y - s.y - 0.02) < 0.001; }) && c2.length === 6 && gid.size === 1 && !!g1.find((b) => b.id === 'a').groupId && whole.ring === 'abc' && g2.filter((b) => b.groupId).length === 0, { words, rows: rows.slice(0, 3), tinted, fresh: fresh.length, copied, c2: c2.length, gid: [...gid], whole });
 
       // H9 a group, and the box's own keys
       await open('sc-g'); await press(await spot('a')); await press(await spot('d'), { shift: true }); const grp = await held(); await press(await spot('e'), { shift: true }); const ungrp = await held();
