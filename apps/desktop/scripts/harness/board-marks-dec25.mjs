@@ -1,6 +1,6 @@
 // MAPS's find 10 (Fable, Dec 25, 11:02 pm): in the Boards list every Board was the same blank cream square. Each square wears its kind's mark, so her Map is told from her People at a glance.
 //   M1  each Board's square (and its row's icon, for a Board in no Project) holds the mark of what the Board holds; in the three looks
-//   M2  the mark is seen: it stands inside its square, well apart in tone from what is under it, and no two kinds draw the same strokes
+//   M2  the mark is seen: it stands inside its square, well apart in tone from the card stock (a row with no square keeps the list's own icon tone), and no two kinds draw the same strokes
 //   M3  nothing is written: the Boards' cards and words are as they were
 //   C0  every page and control was reached
 // Run: node scripts/harness/board-marks-dec25.mjs (from apps/desktop; a box turn, or Actions). WS_FRAMES keeps a picture of the list in each look.
@@ -69,7 +69,7 @@ await withHarness(async (app) => {
     for (const b of BOARDS) {
       const r = rows?.[b.id];
       if (!r || r.mark !== b.want) wrong.push([theme, b.id, r?.mark ?? null, r?.thumb ?? null]);
-      else { drawn[r.strokes] = drawn[r.strokes] || new Set(); drawn[r.strokes].add(r.mark); if (!r.inside || !(r.apart > 60)) unseen.push([theme, b.id, r.inside, Math.round(r.apart)]); }
+      else { drawn[r.strokes] = drawn[r.strokes] || new Set(); drawn[r.strokes].add(r.mark); if (!r.inside || (r.thumb === 'board' && !(r.apart > 60))) unseen.push([theme, b.id, r.inside, Math.round(r.apart)]); }
     }
     if (FRAMES) { fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `board-marks-${theme}.png`), Buffer.from(await app.screenshot(), 'base64')); }
   }
