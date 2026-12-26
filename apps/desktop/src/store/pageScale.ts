@@ -129,6 +129,9 @@ export function narrowFrontFor(frontW: number, winW: number, railRight: number, 
   return fit >= NARROW_FRONT_MIN ? Math.min(frontW, fit) : frontW;
 }
 
+// MENUS FROM THE FOOT (Fable, Dec 26, 1:18 pm): under FOOT_W a Front menu, a Back menu or a list of the rail's comes up from the foot, full width, at most half the screen; the Page gives it no room.
+export const FOOT_W = 900;
+
 /** The same question as pageYieldFor, under NARROW_W. `over`: there is no room that keeps her words readable, so the Page stays as it rests and the menu lies over it. One menu at a time there. */
 export function narrowYieldFor(centre: number, k: number, leftLimit: number | null, rightLimit: number | null, winW: number, railRight: number): { k: number; shift: number; over: boolean } {
   const rest = { k, shift: 0, over: false };

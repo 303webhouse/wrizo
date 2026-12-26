@@ -1,9 +1,10 @@
 import { settled } from '../store/settle';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { fitScaleFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
+import { FOOT_W, fitScaleFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { NEW_LAND } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, tuckDrawers, useStandingHands } from '../store/menusDrawers';
+import { keepCaretAbove } from '../store/footMenus';
 import { menuWidthFor, MENU_MIN } from '../store/sizeAt';
 import { edgeHere, menuLane, menuOverRail } from '../store/pageEdge';
 import { chromeK } from '../reorg/chromeScale';
@@ -254,7 +255,12 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       // beside something (a Board, the Workshop) both menus are out of sight (23-reorg-back.css) and take no room: an open one left the Page at the size it had given up, for a menu nobody sees (Fable, Dec 25)
       const alone = !stage.hasAttribute('data-split');
       const tools = alone && hands.tools && !floats('data-nomad-front-at'), tutor = alone && hands.tutor && !floats('data-nomad-back-at');
-      const open = !zoomed && (tools || tutor || out || !!note);
+      // under FOOT_W the menus come up from the foot (13-desk-frame.css): the Page gives them no room, and her caret line stays above them (store/footMenus.ts)
+      const footed = window.innerWidth < FOOT_W;
+      stage.toggleAttribute('data-foot', footed);
+      if (footed && !!pop && !!second) rail?.setAttribute('data-one-layer', 'true'); else if (footed) rail?.removeAttribute('data-one-layer');
+      if (footed) keepCaretAbove(stage, tools || tutor || out);
+      const open = !footed && !zoomed && (tools || tutor || out || !!note);
       let from: number | null = null, beside = 0, one = false;   // the pop-out's left edge; the width the pop-out keeps beside its second layer
       if (open || zoomed) held.current = false;
       else if (gave.current && performance.now() - typed.current < 400) held.current = true;
@@ -328,7 +334,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         }
         if (tools && (small || pairW)) frontRoom = Math.floor(over ? frontW : Math.min(narrow ? frontW : pairW || Infinity, centre + shift - restShift - (PAGE_W_BASE * k) / 2 - railRight - lane));
       }
-      rail?.toggleAttribute('data-one-layer', one);
+      if (!footed) rail?.toggleAttribute('data-one-layer', one);
       if (over) { stage.setAttribute('data-over', [tools ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : ''].filter(Boolean).join(' ')); rail?.style.removeProperty('--wz-rail-room'); rail?.style.removeProperty('--wz-second-room'); }
       else stage.removeAttribute('data-over');
       if (rail && from == null && rail.style.getPropertyValue('--wz-second-room')) { rail.style.removeProperty('--wz-rail-room'); rail.style.removeProperty('--wz-second-room'); }

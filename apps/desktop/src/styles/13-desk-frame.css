@@ -1168,3 +1168,13 @@ html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; 
 .wz-intake-shelfnote{ position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:60; display:flex; align-items:center; gap:12px; padding:8px 14px; border-radius:6px; background:var(--paper, #fff); color:var(--ink-on-paper, #222); box-shadow:0 2px 14px rgba(0,0,0,.28); font-size:14px; max-width:calc(100vw - 32px); }
 .wz-intake-shelfnote-open{ padding:0; border:0; background:none; color:inherit; font:inherit; font-weight:600; text-decoration:underline; cursor:pointer; }
 .wz-intake-shelfnote-x{ padding:0 2px; border:0; background:none; color:inherit; font:inherit; font-size:18px; line-height:1; cursor:pointer; opacity:.7; }
+
+/* MENUS FROM THE FOOT (Fable, Dec 26, 1:18 pm; store/pageScale.ts FOOT_W). On an upright tablet a Front menu, a Back menu or a list of the rail's comes up from the foot: full width, at most half the screen,
+   with its own scroll. DeskFrame marks the stage data-foot and gives them no room from the Page. */
+.desk-frame-stage[data-foot] :is(.wz-sliver-panel[data-open='true'], .wz-tutor-panel[data-open='true']),
+.desk-frame-stage[data-foot] > .desk-frame-cascade-anchor > :is(.wz-cascade-panel:not([data-visible='false']), .wz-cascade-survey){
+  position:fixed !important; left:0 !important; right:0 !important; top:auto !important; bottom:0 !important;
+  width:auto !important; max-width:none !important; height:auto !important; max-height:50vh !important;
+  overflow-y:auto !important; z-index:900; transform:none !important; translate:none !important;
+  box-shadow:0 -10px 30px rgba(0,0,0,.35);
+}
