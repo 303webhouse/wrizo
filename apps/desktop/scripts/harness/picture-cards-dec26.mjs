@@ -2,7 +2,7 @@
 //   N1  twenty-five pictures chosen at once: none refused, all in, none lying on another; she is told how many are in, ending "25 of 25"
 //   R1  a Storyboard of one lane stands in rows across the whole Board, read left to right; R2  with two lanes it is as it was
 //   O1  a picture Card opens on its picture, large, with a place to write under it, then Kind and Write This; her words stay with the Card
-//   W1  Write This on a picture Card: her Page, with that Board beside it and the Card lit; what she writes is kept
+//   W1  Write This on a picture Card: her Page, with that Board beside it (wide enough to see, 300 px or more) and the Card lit; what she writes is kept
 //   W2  Write This on a Card of words is as it was: no Board beside
 //   C0  every step was reached
 // A stand-in account and file store (copied from drop-pictures-dec4.mjs): pictures need one. Run from apps/desktop: node scripts/harness/picture-cards-dec26.mjs (dist-web built; a box turn, or Actions)
@@ -66,7 +66,8 @@ function serve() {
 
 const { server, url } = await serve();
 try {
-  await withHarness(async (app) => {
+  for (const LOOK of ['machina', 'nomad']) await withHarness(async (app) => {
+    console.log(`-- ${LOOK}`);
     const js = (e) => app.evalJs(e);
     const unreached = [];
     const until = async (expr, what, ms = 15000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await js(`!!(${expr})`)) return true; } catch { /* changing */ } await sleep(150); } unreached.push(what); return false; };
@@ -75,7 +76,7 @@ try {
     const board = () => js("(() => { window.wrizoFlushNow(); const b = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board' && !e.deletedAt).find((e) => e.boxes.some((x) => x.file)); return b ? { id: b.id, boxes: b.boxes.filter((x) => !x.deletedAt) } : null; })()");
     await app.emulateDpr(1, 1366, 768);
     await app.cdp('Page.navigate', { url: `${url}/#/` }); await sleep(1200);
-    await js("localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); null");
+    await js("localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', '" + LOOK + "'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-tour', 'done'); null");
     await app.cdp('Page.reload', {}); await sleep(1500);
     await until("!document.querySelector('.wz-splash')", 'the app');
     await js("location.hash = '#/page/new?kind=board'; null");
@@ -112,14 +113,15 @@ try {
 
     // Write This on a picture Card
     const card = kept.boxes.find((b) => b.file && b.text === 'The quay at night.');
+    await js(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')?.scrollIntoView({ block: 'center' }); null`); await sleep(600);
     await tap(await spot(`document.querySelector('.board-canvas [data-box-id="${card?.id}"]')`), 2);
     await until("document.querySelector('.board-popup [data-card-write]')", 'Write This'); await sleep(500);
     await tap(await spot("document.querySelector('.board-popup [data-card-write]')"));
     await until("location.hash.startsWith('#/page/') && !document.querySelector('.board-canvas-wrap')", 'the Page'); await sleep(3000);
     await app.typeKeys('Page one. She waits with the lantern.'); await sleep(2500);
-    const beside = await js(`(() => { const a = document.querySelector('[data-split-asset="${kept.id}"]'); const lit = a?.querySelector('[data-split-box="${card?.id}"][data-selected="true"]'); const r = lit?.getBoundingClientRect(); return { open: !!a, lit: !!lit, seen: !!r && r.top < window.innerHeight - 20 && r.bottom > 20, picture: !!lit?.querySelector('img') }; })()`);
+    const beside = await js(`(() => { const a = document.querySelector('[data-split-asset="${kept.id}"]'); const lit = a?.querySelector('[data-split-box="${card?.id}"][data-selected="true"]'); const r = lit?.getBoundingClientRect(); return { open: !!a, wide: a ? Math.round(a.getBoundingClientRect().width) : 0, lit: !!lit, seen: !!r && r.top < window.innerHeight - 20 && r.bottom > 20, picture: !!lit?.querySelector('img') }; })()`);
     const wrote = await js("(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').some((e) => e.pageType !== 'board' && !e.deletedAt && (e.text || '').includes('She waits with the lantern.')); })()");
-    ok('W1: Write This on a picture Card gives her Page with that Board beside it and the Card lit, and her words are kept', beside.open && beside.lit && beside.seen && beside.picture && wrote, { beside, wrote });
+    ok('W1: Write This on a picture Card gives her Page with that Board beside it and the Card lit, and her words are kept', beside.open && beside.wide >= 300 && beside.lit && beside.seen && beside.picture && wrote, { beside, wrote });
 
     // Write This on a Card of words
     await js(`location.hash = '#/page/${kept.id}'; null`);
@@ -136,6 +138,6 @@ try {
 } finally {
   server.close();
 }
-const pass = count === NAMES.length && fails === 0;
-console.log(pass ? `\nPICTURE-CARDS VERIFY: PASS (${count} checks)` : `\nPICTURE-CARDS VERIFY: FAIL - ${fails}/${count} failed${count === NAMES.length ? '' : ` (expected ${NAMES.length} checks)`}`);
+const pass = count === NAMES.length * 2 && fails === 0;
+console.log(pass ? `\nPICTURE-CARDS VERIFY: PASS (${count} checks)` : `\nPICTURE-CARDS VERIFY: FAIL - ${fails}/${count} failed${count === NAMES.length * 2 ? '' : ` (expected ${NAMES.length * 2} checks)`}`);
 process.exit(pass ? 0 : 1);
