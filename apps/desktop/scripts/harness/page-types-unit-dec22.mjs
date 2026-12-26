@@ -47,7 +47,9 @@ const EXPECT = {
   work: ['figures', [], ['citations'], 'business', 0],
   article: ['figures', ['indent', 'outdent', 'subscript', 'superscript'], [], 'journalism', 4],
 };
-const COUNTS = { blank: 3, poem: 2, script: 4, story: 11, paper: 9, work: 17, article: 9 };
+// SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+//> const COUNTS = { blank: 3, poem: 2, script: 4, story: 11, paper: 9, work: 17, article: 9 };
+const COUNTS = { blank: 9, poem: 3, script: 4, story: 12, paper: 9, work: 18, article: 10 };
 const ALL_BUILT = new Set(['ink', 'names-script', 'names-story', 'figures']);
 const facts = (over = {}) => ({ pageType: 'page', menuType: null, texts: [''], hasInk: false, ...over });
 const SEVEN = ['blank', 'story', 'script', 'poem', 'paper', 'work', 'article'];
@@ -67,8 +69,12 @@ async function checks(T, W) {
   // PARKED (Fable, Dec 24, the L119 join: SCRIPT's three plays are scripts, so 58 presets and seven of them Script). As they stood:
   //>ok('P1: all 55 presets (54 live and Session Notes) are sorted by id into the review\'s seven types, none missing and none extra', ids.length === 55 && missing.length === 0 && extra.length === 0, { error: T.error, missing, extra });
   //>ok('P1: the counts are the review\'s: As today (Blank) 3, Poem 2, Script 4, Story 11, Paper 9, Work 17, Article 9', Object.keys(counts).length === 7 && Object.entries(COUNTS).every(([k, v]) => counts[k] === v), counts);
-  ok('P1: all 58 presets (57 live and Session Notes) are sorted by id into the review\'s seven types, none missing and none extra', ids.length === 58 && missing.length === 0 && extra.length === 0, { error: T.error, missing, extra });
-  ok('P1: the counts are the review\'s: As today (Blank) 3, Poem 2, Script 7, Story 11, Paper 9, Work 17, Article 9', Object.keys(counts).length === 7 && Object.entries({ ...COUNTS, script: 7 }).every(([k, v]) => counts[k] === v), counts);
+  // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+  //> ok('P1: all 58 presets (57 live and Session Notes) are sorted by id into the review\'s seven types, none missing and none extra', ids.length === 58 && missing.length === 0 && extra.length === 0, { error: T.error, missing, extra });
+  ok('P1: all 68 presets (67 live and Session Notes) are sorted by id into the review\'s seven types, none missing and none extra', ids.length === 68 && missing.length === 0 && extra.length === 0, { error: T.error, missing, extra });
+  // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+  //> ok('P1: the counts are the review\'s: As today (Blank) 3, Poem 2, Script 7, Story 11, Paper 9, Work 17, Article 9', Object.keys(counts).length === 7 && Object.entries({ ...COUNTS, script: 7 }).every(([k, v]) => counts[k] === v), counts);
+  ok('P1: the counts are the review\'s: As today (Blank) 9, Poem 3, Script 7, Story 12, Paper 9, Work 18, Article 10', Object.keys(counts).length === 7 && Object.entries({ ...COUNTS, script: 7 }).every(([k, v]) => counts[k] === v), counts);
   ok('P1: the review\'s own named presets: Personal Essay, Lyric Essay and Collage Essay are Blank; Treatment, Series Bible and Podcast Episode are Story; Nonfiction Book is Paper; Nonfiction Book Proposal and How-To Guide are Work; Feature is Article',
     ['personal-essay', 'lyric-essay', 'collage-essay'].every((i) => tbl[i] === 'blank') && ['treatment', 'series-bible', 'podcast-episode', 'session-notes'].every((i) => tbl[i] === 'story') && tbl['nonfiction-book'] === 'paper' && tbl['nonfiction-book-proposal'] === 'work' && tbl['how-to-guide'] === 'work' && tbl.feature === 'article', tbl);
 

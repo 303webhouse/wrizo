@@ -59,7 +59,9 @@ function suite(src) {
     //>return { pass: q.id === 'quick' && q.kind === 'screenplay' && q.group === 'screenplay' && s.kind === 'standard' && J(q.parts) === J(['A', 'B']) && !listed && k.PRESETS.length === 38, detail: J({ n: k.PRESETS.length, listed }) };
     // PARKED (SCRIPT, Dec 24: three stage play presets join, in a group of their own). As it stood:
     //>return { pass: q.id === 'quick' && q.kind === 'screenplay' && q.group === 'screenplay' && s.kind === 'standard' && J(q.parts) === J(['A', 'B']) && !listed && k.PRESETS.length === 54, detail: J({ n: k.PRESETS.length, listed }) };
-    return { pass: q.id === 'quick' && q.kind === 'screenplay' && q.group === 'screenplay' && s.kind === 'standard' && J(q.parts) === J(['A', 'B']) && !listed && k.PRESETS.length === 57, detail: J({ n: k.PRESETS.length, listed }) };
+    // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+    //> return { pass: q.id === 'quick' && q.kind === 'screenplay' && q.group === 'screenplay' && s.kind === 'standard' && J(q.parts) === J(['A', 'B']) && !listed && k.PRESETS.length === 57, detail: J({ n: k.PRESETS.length, listed }) };
+    return { pass: q.id === 'quick' && q.kind === 'screenplay' && q.group === 'screenplay' && s.kind === 'standard' && J(q.parts) === J(['A', 'B']) && !listed && k.PRESETS.length === 67, detail: J({ n: k.PRESETS.length, listed }) };
   });
   t('ACT', () => {
     const a = noComments(src.acts);
@@ -104,7 +106,9 @@ const MUTANTS = [
   ['the list is not capped', 'PARSE', (s) => ({ ...s, kinds: sub(s.kinds, '.slice(0, QUICK_MAX)', '') })],
   // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
   //>['the quick preset is listed with the others', 'PRESET', (s) => ({ ...s, kinds: sub(s.kinds, 'export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS];', "export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, { id: 'quick', group: 'creative', label: 'Quick Preset', kind: 'standard', parts: [] }];") })],
-  ['the quick preset is listed with the others', 'PRESET', (s) => ({ ...s, kinds: sub(s.kinds, 'export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS];', "export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, { id: 'quick', group: 'creative', label: 'Quick Preset', kind: 'standard', parts: [] }];") })],
+  // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+  //> ['the quick preset is listed with the others', 'PRESET', (s) => ({ ...s, kinds: sub(s.kinds, 'export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS];', "export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, { id: 'quick', group: 'creative', label: 'Quick Preset', kind: 'standard', parts: [] }];") })],
+  ['the quick preset is listed with the others', 'PRESET', (s) => ({ ...s, kinds: sub(s.kinds, 'export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS];', "export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS, { id: 'quick', group: 'creative', label: 'Quick Preset', kind: 'standard', parts: [] }];") })],
   ['Quick Preset has its own way of adding Parts', 'ACT', (s) => ({ ...s, acts: sub(s.acts, 'return applyPresetOf(entryId, quickPreset(names, isScreenplay ? \'screenplay\' : \'standard\'));', 'return { ok: true, made: [], reused: null };') })],
   ['an empty list still makes the Doc', 'ACT', (s) => ({ ...s, acts: sub(s.acts, "  if (!names.length) return { ok: true, made: [], reused: null };\n  const doc = ensureDoc(entryId);\n  if (!doc.ok) return { ok: false, reason: 'no-doc' };\n  const isScreenplay", "  const doc = ensureDoc(entryId);\n  if (!names.length) return { ok: true, made: [], reused: null };\n  if (!doc.ok) return { ok: false, reason: 'no-doc' };\n  const isScreenplay") })],
   ['the typed list is remembered', 'ACT', (s) => ({ ...s, acts: sub(s.acts, "  const names = parseQuickNames(text);\n", "  const names = parseQuickNames(text);\n  localStorage.setItem('quick', text);\n") })],

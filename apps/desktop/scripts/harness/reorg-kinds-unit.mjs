@@ -94,7 +94,9 @@ function suite(src) {
       //>pass: J(groups) === J({ academic: 3, business: 4, web: 4, creative: 3, screenplay: 4 }) && K.LIVE_PRESETS.length === 18 && K.PRESETS.length === 38
       // PARKED (SCRIPT, Dec 24: three stage play presets join). As it stood:
       //>pass: J(groups) === J({ academic: 3, business: 4, web: 4, creative: 3, screenplay: 4 }) && K.LIVE_PRESETS.length === 18 && K.PRESETS.length === 54
-      pass: J(groups) === J({ academic: 3, business: 4, web: 4, creative: 3, screenplay: 4 }) && K.LIVE_PRESETS.length === 18 && K.PRESETS.length === 57
+      // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+      //> pass: J(groups) === J({ academic: 3, business: 4, web: 4, creative: 3, screenplay: 4 }) && K.LIVE_PRESETS.length === 18 && K.PRESETS.length === 57
+      pass: J(groups) === J({ academic: 3, business: 4, web: 4, creative: 3, screenplay: 4 }) && K.LIVE_PRESETS.length === 18 && K.PRESETS.length === 67
         && J(acad) === J(wantAcad) && J(acadMla) === J(['Heading Block', 'Introduction', 'Methods', 'Results', 'Discussion', 'Conclusion', 'Works Cited', 'Appendix'])
         && J(acadAp) === J(['Title Page', 'Abstract', 'Introduction', 'Methods', 'Results', 'Discussion', 'Conclusion', 'Appendix']) && acadNone[7] === 'Sources'
         && J(arg) === J(['Introduction', 'Background', 'Claim and Evidence 1', 'Claim and Evidence 2', 'Claim and Evidence 3', 'Counterargument', 'Rebuttal', 'Conclusion', 'Works Cited'])

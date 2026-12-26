@@ -90,7 +90,7 @@ function suite(src) {
     //>return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4 }) && orderOk, detail: J({ groups, orderOk }) };
     // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten: five in a group of their own, the other five in theirs). As it stood:
     //> return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4, stage: 3 }) && orderOk, detail: J({ groups, orderOk }) };
-    return { pass: J(groups) === J({ academic: 9, business: 16, web: 10, creative: 20, screenplay: 4, stage: 3, everyday: 5 }) && orderOk, detail: J({ groups, orderOk }) };
+    return { pass: J(groups) === J({ academic: 9, business: 16, web: 10, creative: 20, screenplay: 4, everyday: 5, stage: 3 }) && orderOk, detail: J({ groups, orderOk }) };
   });
   t('NOTES', () => {
     const N = load(src.notes, { '../store/lexicon/terms': {}, './backMenu/planPresets': {} }).PRESET_NOTES, W = words();
@@ -150,7 +150,9 @@ const MUT = [
   ['the Nonfiction Book writes its sources Section as a plain word', 'PRESETS', 'kinds', (t) => t.replace("'Conclusion', 'Notes', S]", () => "'Conclusion', 'Notes', 'Sources']")],
   ['the Poetry Collection spells Contents, not the live Table of Contents', 'PRESETS', 'kinds', (t) => t.replace("'Table of Contents', 'Poem 1'", () => "'Contents', 'Poem 1'")],
   ['the Press Release loses its Contact Section', 'PRESETS', 'kinds', (t) => t.replace(", 'About', 'Contact']", () => ", 'About']")],
-  ['a preset is put in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS]', () => '[...SECOND_WAVE_PRESETS, ...LIVE_PRESETS, ...FIRST_SLICE_PRESETS]')],
+  // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+  //> ['a preset is put in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS]', () => '[...SECOND_WAVE_PRESETS, ...LIVE_PRESETS, ...FIRST_SLICE_PRESETS]')],
+  ['a preset is put in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS]', () => '[...SECOND_WAVE_PRESETS, ...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...EVERYDAY_PRESETS]')],
   ['a "?" note line is changed', 'NOTES', 'chrome', (t) => t.replace('A reported finding, with its proof and the other side\'s answer.', () => 'A reported finding.')],
   ['the Poetry Collection loses the line it must say', 'NOTES', 'notes', (t) => t.replace(/(['"]poetry-collection['"]: \{[^}]*?), must: 'reorgKindNotePoetryCollectionMust'/, (m, a) => a)],
   ['a search word is changed', 'SEARCH', 'search', (t) => t.replace('"exposé"', () => '"expose"')],
