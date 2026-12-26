@@ -1,7 +1,7 @@
 // SAVE A COPY: THE TWO ACTS (the brief, section 3). Bring This Back puts one Section's words in her Page as they stood, as one step that Ctrl + Z takes back,
 // with their highlights and Comments. Make It a Page makes a Page of the whole copy. Neither touches the copy.
 import type { JournalEntry } from '../../types';
-import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getProject, patchJournalEntry, restoreEntry, saveJournalEntry } from '../../store/persistence';
+import { createProject, generateId, getJournalEntry, getJournalEntryIncludingDeleted, getProject, patchJournalEntry, restoreEntry, saveJournalEntry } from '../../store/persistence';
 import { clone } from '../../store/persistence/core';
 import { createSet } from '../../store/place';
 import { getSelectionOffsets } from '../../store/caretOffset';
@@ -12,7 +12,7 @@ import type { Stored } from '../../store/marks';
 import { docCalled } from '../../store/docName';
 import { PAGE_SETTINGS_FALLBACK } from '../../types/page';
 import { docOfPage } from '../pageActs';
-import { newTargetOf, projectOfEntry } from '../railData';
+import { NOTEBOOK, newTargetOf, projectOfEntry } from '../railData';
 
 const editorNow = (): HTMLElement | null => document.querySelector<HTMLElement>('.forward-only-editor');
 const marksOf = (e: JournalEntry | null | undefined): Stored[] => ((e?.pageSettings as { marks?: Stored[] } | undefined)?.marks ?? []);
@@ -92,15 +92,17 @@ export function pageTitle(pageId: string): string {
 export function makePageFrom(pageId: string, sections: JournalEntry[], name: string, untitled: string): string | null {
   const doc = docOfPage(pageId);
   if (!doc || !sections.length) return null;
+  // in the same Project; a set that stands in none keeps none. More than one Section makes a set of its own, under the name
   const drawer = projectOfEntry(doc.lead);
+  const inProject = !!drawer && drawer !== NOTEBOOK;
   let home: string | null = null;
-  if (drawer && sections.length > 1) home = createSet(drawer, name).id;
-  else if (drawer) { const to = newTargetOf(drawer, untitled); home = to && 'binderId' in to ? to.binderId : null; }
+  if (sections.length > 1) home = inProject ? createSet(drawer as string, name).id : createProject(name, 'creative').id;
+  else if (inProject) { const to = newTargetOf(drawer as string, untitled); home = to && 'binderId' in to ? to.binderId : null; }
   const start = Date.now();
   let first: string | null = null;
   sections.forEach((s, i) => {
     const now = new Date(start + i).toISOString();
-    const made: JournalEntry = { ...clone(s), id: generateId(), projectId: home, origin: home ? 'project' : 'loose', createdAt: now, updatedAt: now };
+    const made: JournalEntry = { ...clone(s), id: generateId(), projectId: home, origin: home ? 'project' : drawer === NOTEBOOK ? 'journal' : 'loose', createdAt: now, updatedAt: now };
     if (sections.length === 1) made.pageSettings = { ...PAGE_SETTINGS_FALLBACK, ...made.pageSettings, name } as JournalEntry['pageSettings'];
     saveJournalEntry(made);
     first ??= made.id;
