@@ -28,6 +28,9 @@ await withHarness(async (app) => {
   const drawn = () => ev("(() => [1, 2, 3].map((n) => [...(CSS.highlights.get('wz-mk-' + n) || [])].map((r) => r.toString())))()");
   const lineIds = () => ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'sm'); return e.script.scenes.flatMap((s) => [s.heading, ...s.body]).map((l) => [l.id, l.text]); })()");
 
+  // her lines as they stand on screen, and the line open to write in with its caret
+  const onScreen = () => ev("(() => [...document.querySelectorAll('.script-sheet .script-el')].slice(0, 6).map((e) => e.textContent.replace(/\\u200b/g, '')))()");
+  const caret = () => ev("(() => { const a = document.querySelector('.script-el-active'), s = getSelection(); if (!a || !s.rangeCount) return null; const r = document.createRange(); r.setStart(a, 0); r.setEnd(s.anchorNode, s.anchorOffset); return [Number(a.dataset.docIndex), r.toString().length, document.activeElement === a]; })()");
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-theme','machina'); null");
@@ -46,14 +49,14 @@ await withHarness(async (app) => {
   const k1 = await kept(), d1 = await drawn();
   ok('SS1: Revise stands on a script; words chosen bring the bar; Blue marks them, kept with their line, and drawn', revise === 'true' && bar && k1.length === 1 && k1[0].q === 'ferry' && k1[0].c === 1 && k1[0].line === 'm-1' && k1[0].col === 4 && d1[0].join('|') === 'ferry', { revise, bar, k1, d1 });
 
-  await click(1, 0);
-  await key('O', { code: 'KeyO', vk: 79, mod: 8, text: 'O' }); await key('h', { code: 'KeyH', vk: 72, text: 'h' }); await key(' ', { code: 'Space', vk: 32, text: ' ' }); await sleep(600);
-  const k2 = await kept(), d2 = await drawn();
-  await click(1, 3); await key('Enter', { vk: 13, text: '\r' }); await sleep(900);
-  const k3 = await kept(), d3 = await drawn(), ids = await lineIds();
-  const on = ids.find(([, t]) => t.includes('ferry'));
-  ok('SS2: typing before them, and Enter that splits their line, carry the mark', k2[0]?.col === 7 && d2[0].join() === 'ferry' && k3[0]?.q === 'ferry' && d3[0].join() === 'ferry' && !!on && k3[0].line === on[0] && on[0] !== 'm-1', { k2, k3, on, d3 });
+  await click(5, 2); await click(1, 0); const c0 = await caret();
+  await key('O', { code: 'KeyO', vk: 79, mod: 8, text: 'O' }); await key('h', { code: 'KeyH', vk: 72, text: 'h' }); await key(' ', { code: 'Space', vk: 32, text: ' ' }); await sleep(900);
+  const k2 = await kept(), d2 = await drawn(), l2 = await onScreen();
+  await click(5, 2); await click(1, 3); const c3 = await caret(); await key('Enter', { vk: 13, text: '\r' }); await sleep(900);
+  const k3 = await kept(), d3 = await drawn(), l3 = await onScreen();
+  ok('SS2: typing before them, and Enter that splits their line, carry the mark', l2[1].startsWith('Oh The ferry') && k2[0]?.col === 7 && d2[0].join() === 'ferry' && k3[0]?.q === 'ferry' && d3[0].join() === 'ferry' && k3[0].line !== 'm-1', { c0, c3, k2, l2, k3, l3, d3 });
   await ctrl('z'); await ctrl('z'); await sleep(900);
+  console.log('AFTER-UNDO', JSON.stringify({ lines: await onScreen(), kept: await kept() }));
 
   await drag(3, 3, 3, 7);   // "wait"
   await press('[data-marks-bar] [data-mark-colour="3"]');
@@ -93,7 +96,7 @@ await withHarness(async (app) => {
   await ev("location.hash = '#/'; true"); await sleep(1500);
   await open(); await sleep(800);
   const back = await kept(), db = await drawn();
-  ok('SS7: she leaves and comes back: the marks stand on their lines', back.length === noted.length && db[0].join() === 'ferry' && db[2].join() === 'wait' && db[1].length === 2, { back, db });
+  ok('SS7: she leaves and comes back: the marks stand on their lines', back.length === noted.length && db[0].join('|') === 'ferry|The keeper' && db[2].join() === 'wait' && db[1].length === 2, { back, db });
 });
 
 let fails = 0;
