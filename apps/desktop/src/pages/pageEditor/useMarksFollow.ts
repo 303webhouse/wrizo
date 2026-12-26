@@ -9,7 +9,9 @@ import type { Stroke } from '../../types';
 const BEFORE = ['keydown', 'pointerdown', 'beforeinput', 'paste', 'drop', 'cut'] as const;
 
 /** Returns what to call with her new words, before they are taken in. */
-export function useMarksFollow({ sheetRef, textRef, strokes, inkKey, keep }: {
+export function useMarksFollow({ on, sheetRef, textRef, strokes, inkKey, keep }: {
+  /** the Page is laid out as it was drawn on (a narrow screen re-wraps her words, and nothing there may move her ink) */
+  on: boolean;
   sheetRef: MutableRefObject<HTMLElement | null>;
   textRef: MutableRefObject<string>;
   strokes: Stroke[];
@@ -25,7 +27,7 @@ export function useMarksFollow({ sheetRef, textRef, strokes, inkKey, keep }: {
   const held = useRef<Holding | null>(null);
   const coming = useRef<string | null>(null);
   const page = () => sheetRef.current?.querySelector<HTMLElement>('.forward-only-editor') ?? null;
-  const drawn = strokes.length > 0;
+  const drawn = on && strokes.length > 0;
   useEffect(() => {
     if (!drawn) return;
     const hold = () => {
@@ -37,6 +39,7 @@ export function useMarksFollow({ sheetRef, textRef, strokes, inkKey, keep }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawn]);
   return (next: string) => {
+    if (!on) return;
     if (coming.current !== null) { coming.current = next; return; }   // two changes in one act of hers: settled once, on the last
     const was = held.current;
     if (!was || !was.marks.length || was.text !== textRef.current || was.strokes !== strokesRef.current) return;

@@ -799,7 +799,7 @@ function PageEditorView({ id }: { id: string }) {
   const lastTypedAtRef = useRef(0);   // when she last pressed a key in this editor: the page is not rebuilt under her fingers
   const { flush, onTextChange } = usePageAutosave({ unbornRef, id, textRef, lastSavedRef, setText, text, reconcileRef });
   // HER MARKS GO WITH HER WORDS (Fable's yes, Dec 26; pageEditor/useMarksFollow.ts): a mark on words moves with them, in the same frame, and is saved with them
-  const follow = useMarksFollow({ sheetRef: inkSheetRef, textRef, strokes, inkKey: id, keep: (moved) => { lastSavedRef.current = textRef.current; persistStrokes(moved); } });
+  const follow = useMarksFollow({ on: framed, sheetRef: inkSheetRef, textRef, strokes, inkKey: id, keep: (moved) => { lastSavedRef.current = textRef.current; persistStrokes(moved); } });
   const onWords = (next: string) => { follow(next); onTextChange(next); };
   // THE REORG - moving between Parts (reorg/PartMoves.tsx) saves her typing first, then goes: one stable function, so the memoized moves never
   // need this render's closure (they render on a move, never on a keystroke)
