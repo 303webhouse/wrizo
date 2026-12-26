@@ -13,7 +13,7 @@ import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './
 import { readLead } from './markRuns';
 import { keepLast, type LineUnit } from './pageBreaks';
 import { pageSetupOf, type PageSetup } from './proseDoc';
-import { WORD_FACE, WORD_POINTS, WORD_SINGLE, marginsOf, paperOf, wordSingle } from './pageGeometry';
+import { WORD_FACE, WORD_POINTS, WORD_SINGLE, headingPoints, marginsOf, paperOf, wordSingle } from './pageGeometry';
 import { rosterFace } from './fontRoster';
 import { LETTER_IN_BASE } from './pageScale';
 import { numberNotes } from './noteMarks';
@@ -117,7 +117,7 @@ export function unitOfRow(row: HTMLElement): LineUnit {
 // ---- the file's dress over the copy (page numbers S1): the screen keeps her page's look; the copy is set in the face, size and line the Word file will have, so its pages are the file's ----
 /** A point of the file in the copy's px (scale 1). */
 export const PT_PX = LETTER_IN_BASE / 72;
-export interface Dress { family: string; sizePx: number; lineHeight: number; widthPx: number; /** a paper guide's first line (MLA, APA, Chicago) */ indentPx?: number }
+export interface Dress { family: string; sizePx: number; lineHeight: number; widthPx: number; /** a paper guide's first line (MLA, APA, Chicago) */ indentPx?: number; /** her headings' sizes, by level */ headsPx?: readonly number[] }
 // the copy is laid this many times larger and its heights read back divided: at 11 px a browser rounds each letter's width, and a line wraps a word early; the file wraps by the face's own widths
 const FINE = 8;
 // a face the table does not know (one added from her computer) is read once, off her browser's own `line-height: normal`
@@ -144,9 +144,11 @@ export function dressOf(setup: PageSetup, face: string, points: number): Dress {
   const family = familyOf(face), m = marginsOf(setup);   // (a printed book's two sides differ)
   return { family, sizePx: points * PT_PX, lineHeight: setup.lineSpacing * singleOf(face, family), widthPx: (paperOf(setup).w - (m.inside + m.outside) / 20) * PT_PX };
 }
-export const dressKey = (d: Dress): string => `${d.family}|${d.sizePx}|${d.lineHeight}|${d.widthPx}${d.indentPx ? `|${d.indentPx}` : ''}`;
+export const dressKey = (d: Dress): string => `${d.family}|${d.sizePx}|${d.lineHeight}|${d.widthPx}${d.indentPx ? `|${d.indentPx}` : ''}${d.headsPx ? `|${d.headsPx.join()}` : ''}`;
 /** A Section's dress: a paper guide begins each of her plain lines half an inch in, as its file does (store/proseDoc.ts). */
-export const dressFor = (p: DocPart): Dress => ({ ...dressOf(oneSpaced(p) ? { ...p.setup, lineSpacing: 1 } : p.setup, p.face, p.points), ...(p.indent ? { indentPx: 36 * PT_PX } : {}) });
+export const dressFor = (p: DocPart): Dress => ({ ...dressOf(oneSpaced(p) ? { ...p.setup, lineSpacing: 1 } : p.setup, p.face, p.points), ...(p.indent ? { indentPx: 36 * PT_PX } : {}), headsPx: headsOfFile(p) });
+// her headings as the file sets them, whatever the screen gives them (her page's are larger): the file's own sizes, never under a size she picked in the window; under a paper guide, the words' size
+const headsOfFile = (p: DocPart): number[] => [1, 2, 3, 4, 5, 6].map((level) => (p.paper ? p.points : Math.max(headingPoints(level), p.picked ? p.points : 0)) * PT_PX);
 /** Chicago's list of sources is one-spaced where its text is double, a blank line between its entries (store/proseDoc.ts). */
 export const oneSpaced = (p: DocPart): boolean => p.paper === 'chicago' && !!p.hang;
 
@@ -195,6 +197,7 @@ export class LetterPage {
     // the file's own defaults where it says nothing: no kerning, no ligatures
     Object.assign(this.host.style, { position: 'relative', fontFamily: dress.family, fontSize: `${dress.sizePx * FINE}px`, lineHeight: String(dress.lineHeight), width: wide, minWidth: wide, maxWidth: wide,
       flex: 'none', padding: '0px', margin: '0px', boxSizing: 'border-box', fontKerning: 'none', fontVariantLigatures: 'none' });
+    (dress.headsPx ?? []).forEach((px, k) => this.host.style.setProperty(`--wz-h${k + 1}`, `${px * FINE}px`));
     document.body.appendChild(this.root);
   }
 
@@ -383,7 +386,7 @@ export function docSections(id: string): JournalEntry[] {
 }
 
 /** The Doc as the file takes it: its title over the first page (a set she made), and each Section's setup, face, size, name and depth. */
-export interface DocPart { /** as she set the whole document in the Export window (reorg/docFormat.ts): no room between paragraphs, or room even under a guide */ tight?: boolean; /** her name's size there, and whether it stands a third down the page it begins */ nameSize?: number; nameThird?: true; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection, a chapter of a book: it begins a page (store/builtSources.ts) */ ownPage?: boolean; /** and what follows it begins another: her Title Page, her list of sources (reorg/publishing.ts) */ endsPage?: boolean; /** no name is printed over it, the file's title among them */ titlePage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number }; /** MLA, APA or Chicago (store/proseDoc.ts): no room between paragraphs, headings at 12 pt, the titles as that guide has them */ paper?: 'mla' | 'apa' | 'chicago'; /** its plain lines begin half an inch in */ indent?: boolean; /** APA's abstract; MLA's heading block; a list of sources; a centred line near the head of the Doc's first words (no file title over them) */ abstract?: boolean; blockHead?: boolean; hang?: boolean; own?: boolean }
+export interface DocPart { /** a size she picked for the whole document in the window: her headings are never under it */ picked?: true; /** as she set the whole document in the Export window (reorg/docFormat.ts): no room between paragraphs, or room even under a guide */ tight?: boolean; /** her name's size there, and whether it stands a third down the page it begins */ nameSize?: number; nameThird?: true; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection, a chapter of a book: it begins a page (store/builtSources.ts) */ ownPage?: boolean; /** and what follows it begins another: her Title Page, her list of sources (reorg/publishing.ts) */ endsPage?: boolean; /** no name is printed over it, the file's title among them */ titlePage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number }; /** MLA, APA or Chicago (store/proseDoc.ts): no room between paragraphs, headings at 12 pt, the titles as that guide has them */ paper?: 'mla' | 'apa' | 'chicago'; /** its plain lines begin half an inch in */ indent?: boolean; /** APA's abstract; MLA's heading block; a list of sources; a centred line near the head of the Doc's first words (no file title over them) */ abstract?: boolean; blockHead?: boolean; hang?: boolean; own?: boolean }
 /** A paper guide over every Section with words (store/proseDoc.ts walk, which the files are made by): MLA's heading block has no page of its own, APA's abstract has one, and each plain line begins half an inch in. */
 function paperRun(entries: readonly JournalEntry[], parts: DocPart[]): void {
   const written = entries.map((x, i) => ({ x, i })).filter(({ i }) => parts[i]!.text.trim() !== '' || (!parts[i]!.bare && parts[i]!.name !== ''));

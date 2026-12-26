@@ -190,6 +190,13 @@
 .md-h5{ font-size:1.08em; font-weight:600; }
 .md-h6{ font-size:1.03em; font-weight:600; }
 .md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6{ text-transform:none; }
+/* the count's hidden copy sets her headings at the file's sizes (store/pageMeasure.ts); anywhere else they keep her page's */
+.wz-letter-measure .md-h1{ font-size:var(--wz-h1, 1.6em); }
+.wz-letter-measure .md-h2{ font-size:var(--wz-h2, 1.4em); }
+.wz-letter-measure .md-h3{ font-size:var(--wz-h3, 1.25em); }
+.wz-letter-measure .md-h4{ font-size:var(--wz-h4, 1.15em); }
+.wz-letter-measure .md-h5{ font-size:var(--wz-h5, 1.08em); }
+.wz-letter-measure .md-h6{ font-size:var(--wz-h6, 1.03em); }
 /* The floating +/- beside a selected heading: an overlay (position:fixed), so it moves nothing; placed by PageEditor where it covers no word. */
 .wz-heading-pop{ position:fixed; z-index:30; display:flex; gap:2px; padding:2px; background:var(--ink-900); border:1px solid var(--ink-border); border-radius:var(--radius-sm); }
 .wz-heading-pop-btn{ width:24px; height:20px; padding:0; font:600 13px/1 var(--font-ui); color:var(--text-mid); background:none; border:0; border-radius:var(--radius-sm); cursor:pointer; }
