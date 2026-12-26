@@ -19,6 +19,7 @@ import type { PubDoc } from './publishing';
 const LEAST = 6, MOST = 72, NAME_MOST = 36;
 const PAPERS: readonly (readonly [Stock, DeskTermId])[] = [['letter', 'formatLetter'], ['a4', 'formatA4'], ['5x8', 'formatPaper5x8'], ['55x85', 'formatPaper55x85'], ['6x9', 'formatPaper6x9']];
 /** A break as typed (no pick), or as three stars, a # or one line's room: the two marks are their own words. */
+const OPENINGS: readonly (readonly ['drop' | 'small' | undefined, DeskTermId])[] = [[undefined, 'formatPlain'], ['drop', 'formatDropCap'], ['small', 'formatSmallCaps']];
 const BREAKS: readonly (readonly [SceneAs | undefined, DeskTermId | '* * *' | '#'])[] = [[undefined, 'formatAsWritten'], ['stars', '* * *'], ['hash', '#'], ['space', 'formatBreakSpace']];
 const stackOf = (name: string): string | undefined => { const f = ROSTER.find((x) => x.name === name); return faceStack(f ? storedFaceFor(f) : deviceFace(name)); };
 
@@ -108,6 +109,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   const nameSize = (n: number) => pick({ nameSize: Math.max(words, Math.min(most, Math.round(n))) });
   const keepName = () => { const n = Number((typedName ?? '').trim()); if (typedName !== null && typedName.trim() && Number.isFinite(n) && n >= words && n <= most) nameSize(n); setTypedName(null); };
   const picked = [named && value.nameSize ? String(value.nameSize) : '', named && value.caps ? t('formatCaps') : '', named && drops && value.third ? t('formatThird') : '',
+    named && value.opening ? t(value.opening === 'drop' ? 'formatDropCap' : 'formatSmallCaps') : '',
     scenes && value.breaks ? markWord(BREAKS.find(([as]) => as === value.breaks)![1]) : ''].filter(Boolean).join(', ');   // what More says while shut
 
   return (
@@ -230,6 +232,12 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
                     <AppSwitch name="formatThird" label={t('formatThird')} labelClass="wz-page-setup-label" on={!!value.third} onPick={(on) => pick({ third: on || undefined })} />
                   </div>
                 )}
+                <div className="wz-page-setup-row" data-format-row="openings">
+                  <span className="wz-page-setup-label">{t('formatOpenings')}</span>
+                  <div className="wz-page-setup-seg wz-page-setup-seg--wrap" role="radiogroup" aria-label={t('formatOpenings')}>
+                    {OPENINGS.map(([as, word]) => <button key={word} type="button" role="radio" aria-checked={value.opening === as} className="wz-page-setup-chip" data-format-pick={as ?? 'plain'} onClick={() => pick({ opening: as })}>{t(word)}</button>)}
+                  </div>
+                </div>
               </>
             )}
             {scenes && (

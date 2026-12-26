@@ -3803,6 +3803,11 @@ export const CANONICAL_CHROME = {
   formatNamesProject: 'Page Names',
   formatCaps: 'Capitals',
   formatThird: 'A Third Down',
+  // how a chapter opens (L124, Fable, Dec 26)
+  formatOpenings: 'Chapter Openings',
+  formatPlain: 'Plain',
+  formatDropCap: 'Drop Cap',
+  formatSmallCaps: 'Small Capitals',
   formatFresh: 'Each Section Starts a New Page',
   formatFreshProject: 'Each Page Starts on Fresh Paper',
   // the breaks between her scenes, under one shut line (Fable, Dec 26)

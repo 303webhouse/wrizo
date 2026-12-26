@@ -1,4 +1,4 @@
-import { bookMargins, hersOf, isBook, noteMark, notesAt, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg } from './proseDoc';
+import { bookMargins, hersOf, isBook, noteMark, notesAt, proseDocWithNotes, smallFirst, splitCap, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg } from './proseDoc';
 import { CHAR_PT, measureText, missingGlyphs, sheetOf, writePdf, type PdfFont, type PdfImage, type PdfRule, type PdfRun } from './pdfWriter';
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 import type { PdfFace } from './pdfFaces';
@@ -61,7 +61,7 @@ const clean = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E
 // her Index's mark: one private code point from U+F0000 before a word of hers (markPages). It takes no room and is never drawn
 const MARK = /[\u{F0000}-\u{FFFFD}]/gu;
 /** One of her lines set into printed lines: words kept whole (a word of several looks stays one word), a longer-than-a-line word broken, a line's own breaks kept. */
-function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: number, base = body): Line[] {
+function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: number, base = body, notch?: { lines: number; width: number }): Line[] {
   const words: Array<{ space: Piece[]; word: Piece[] } | 'break'> = [];
   let space: Piece[] = [], word: Piece[] = [];
   const held: number[] = [];   // marks waiting for the next word
@@ -73,7 +73,7 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
     const like = s.note && !s.font ? prior ?? segs.find((q) => !q.note && !!q.text.trim()) : undefined;
     if (!s.note && s.text.trim()) prior = s;
     const grow = base === body && body > 12 ? body / 12 : 1;   // her bigger size: the raised and lowered marks grow with the words
-    const look = { size: up || s.sub ? SMALL * grow : base, dy: up ? 4 * grow : s.sub ? -2 * grow : 0, fonts: faceOf(like ? { ...s, font: like.font, dress: like.dress } : s, bold), underline: !!s.underline, strike: !!s.strike, ...(s.note ? { note: s.note } : {}) };
+    const look = { size: up || s.sub ? SMALL * grow : s.small ? base * 0.75 : base, dy: up ? 4 * grow : s.sub ? -2 * grow : 0, fonts: faceOf(like ? { ...s, font: like.font, dress: like.dress } : s, bold), underline: !!s.underline, strike: !!s.strike, ...(s.note ? { note: s.note } : {}) };
     for (const bit of clean(s.note ? noteMark(s.note) : s.text).replace(/\t/g, '     ').split(/(\n| +)/)) {
       if (!bit) continue;
       const marked = [...bit.matchAll(MARK)].map((m) => m[0].codePointAt(0)! - 0xf0000);
@@ -87,10 +87,10 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
   }
   close();
   const lines: Line[] = [];
-  let line: Line = { pieces: [], indent: indent + first };
+  let line: Line = { pieces: [], indent: indent + first + (notch && notch.lines > 0 ? notch.width : 0) };
   let used = 0;
   const free = () => room - (line.indent - indent) - used;
-  const next = () => { lines.push(line); line = { pieces: [], indent }; used = 0; };
+  const next = () => { lines.push(line); line = { pieces: [], indent: indent + (notch && lines.length < notch.lines ? notch.width : 0) }; used = 0; };
   for (const w of words) {
     if (w === 'break') { line.end = true; next(); continue; }
     const gap = w.space.reduce((n, p) => n + wide(p), 0), size = w.word.reduce((n, p) => n + wide(p), 0);
@@ -125,7 +125,7 @@ function spread(l: Line, room: number): Line {
   return spaces.size && left > 0 ? { ...l, pieces: l.pieces.map((p, i) => (spaces.has(i) ? { ...p, pad: left / spaces.size } : p)) } : l;
 }
 
-interface Set { lines: Line[]; heading: boolean; tight: boolean; ends?: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number; fonts?: readonly number[] }; left: number; room: number; table?: Table; face?: Face; /** her Map turned: a picture alone on its page */ sheet?: Face['image'] }
+interface Set { lines: Line[]; heading: boolean; tight: boolean; ends?: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number; fonts?: readonly number[] }; left: number; room: number; table?: Table; face?: Face; /** her Map turned: a picture alone on its page */ sheet?: Face['image']; /** her drop cap, at the left edge, its baseline the third line's */ cap?: { text: string; size: number; fonts: readonly number[] } }
 /** A person with their portrait: her words, set to the right of a picture `h` points tall (none: its place, empty). */
 interface Face { words: Line[]; h: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number } }
 /** How many lines a person takes: the taller of the words and the picture. */
@@ -206,7 +206,7 @@ function contentsRow(b: Block, g: Geo, room: number): Set {
   // every row is tight, so none stands apart from the one before it (paginate still gives the last one the paragraph's gap after it)
   return { lines, heading: false, tight: true, left: g.left + indent, room: room - indent };
 }
-function setBlock(b: Block, g: Geo, bold = true): Set {
+function setBlock(b: Block, g: Geo, bold = true, notch?: { lines: number; width: number }): Set {
   if (b.figure) return setFigure(b.figure, g);
   const left = g.left + (b.block ?? 0) * 36 + (b.quote ? 36 : 0) + (b.bullet ? 36 * (1 + (b.tabs ?? 0)) : 0) + (b.num ? 36 * (b.num.level + 1) : 0) + Math.round((b.depth ?? 0) * 3) * CHAR_PT;
   const right = g.right - (b.quote ? 36 : 0);
@@ -214,13 +214,32 @@ function setBlock(b: Block, g: Geo, bold = true): Set {
   const first = b.bullet ? 0 : (b.tabs ?? 0) * 36;   // a bullet's tabs are its level (its left, above), not a first line's push
   const dent = first || (b.indent ? 36 : 0);   // a paper's plain line begins half an inch in (MLA, APA, Chicago)
   const hang = b.hang ? 36 : 0;   // a list of sources: later lines half an inch in
-  const lines = b.lines.flatMap((hers, i) => { const segs = hers.some((s) => s.caps) ? hers.map((s) => (s.caps ? { ...s, text: s.text.toUpperCase() } : s)) : hers; const wrapped = wrap(segs, bold && !!b.heading && !b.light, hang ? -hang : i ? 0 : dent, hang, room - hang, b.size); const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
+  let set_ = 0;   // lines set so far: her drop cap narrows the first three
+  const lines = b.lines.flatMap((hers, i) => { const segs = hers.some((s) => s.caps) ? hers.map((s) => (s.caps ? { ...s, text: s.text.toUpperCase() } : s)) : hers; const wrapped = wrap(segs, bold && !!b.heading && !b.light, hang ? -hang : i ? 0 : dent, hang, room - hang, b.size, notch && { ...notch, lines: notch.lines - set_ }); set_ += wrapped.length; const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
   if (b.toc) return contentsRow(b, g, room);
   if (b.justify) lines.forEach((l, i) => { lines[i] = spread(l, room); });
   const set: Set = { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num || b.close), ends: b.ends, align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
   if (set.mark) set.mark.fonts = faceOf(b.lines[0]?.[0] ?? { text: '' }, false);
   if (measured && b.num && set.mark) set.mark.x = left - 7.2 - measured(b.num.label, body, set.mark.fonts);   // (a face whose letters differ in width: Times under a guide)
   return set;
+}
+
+/** Small capitals as this file can draw them: her small letters as capitals, three quarters tall. */
+const inSmallCaps = (segs: Seg[]): Seg[] => segs.flatMap((s) => (s.smallCaps ? s.text.split(/(\p{Ll}+)/u).filter(Boolean).map((t): Seg => (/^\p{Ll}/u.test(t) ? { ...s, text: t.toUpperCase(), small: true } : { ...s, text: t })) : [s]));
+/** Her chapter opening (store/proseDoc.ts): her first words in small capitals, or her first letter three lines deep with her lines set round it. A paragraph of fewer than three lines takes no drop cap. */
+function opened(b: Block, g: Geo, bold: boolean, tall: number): Set {
+  const { opening, ...plain } = b;
+  if (opening === 'small') return setBlock({ ...plain, lines: [inSmallCaps(smallFirst(b.lines[0]!)), ...b.lines.slice(1)] }, g, bold);
+  const split = splitCap(b.lines[0]!);
+  if (split) {
+    const fonts = faceOf(split.like, false), words = b.size ?? body, step = Math.max(g.pitch * pitchOf(b, tall), (b.size ?? 0) * 1.25);
+    // the letter's capitals stand from the first line's to the third line's foot
+    const size = (2 * step * 1000) / ((herSet?.fonts ?? paperFace)?.[fonts[0]!]?.capHeight || 660) + words;
+    const width = (measured ? measured(split.cap, size, fonts) : ([...split.cap].length * CHAR_PT * size) / 12) + words / 4;
+    const set = setBlock({ ...plain, indent: undefined, tabs: undefined, lines: [split.rest, ...b.lines.slice(1)] }, g, bold, { lines: 3, width });
+    if (set.lines.length >= 3) return { ...set, cap: { text: split.cap, size, fonts } };
+  }
+  return setBlock(plain, g, bold);
 }
 
 /** One setup's page, on its paper (H tall). The first baseline is H - M - 9 from the foot (783 - M on Letter), a line stays while its baseline is at or above the foot limit M; the head and the foot (her line wrapped to the measure, then the number where she put it) stand in the margin, `edge` from the paper's edge, and move the body in only when they are taller than the margin leaves room for. */
@@ -277,7 +296,7 @@ const PLAIN: { gap: number; bold: boolean; noteIndent?: number; /** (Chicago: a 
 /** The blocks set on pages. A blank 12 pt stands between paragraphs (none between the rows of one list), a heading never ends a page, and a Section whose setup differs from the one before starts a new page. */
 function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], starts?: Map<string, number>, how = PLAIN): Page[] {
   const geos = setups.map((s) => geometry(s, how.face));
-  const sets = blocks.map((b) => setBlock(b, geos[b.sec ?? 0], how.bold));
+  const sets = blocks.map((b) => (b.opening ? opened(b, geos[b.sec ?? 0]!, how.bold, how.tall ?? 1) : setBlock(b, geos[b.sec ?? 0], how.bold)));
   let g = blocks.length ? blocks[0].sec ?? 0 : 0;
   const pages: Page[] = [{ runs: [], rules: [], g, notes: [] }];
   let y = geos[g].top;
@@ -324,8 +343,8 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     if (s.heading || lead) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       const after = lead === 'self' ? undefined : sets[i + 1];
-      const keep = after?.table ? keepOf(after.table, geo) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : 1;
-      const held = after?.table || after?.face ? Math.max(0, keep - 1) * geo.pitch : 0;
+      const keep = after?.table ? keepOf(after.table, geo) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? 3 : 1;
+      const held = after?.table || after?.face || after?.cap ? Math.max(0, keep - 1) * geo.pitch : 0;
       const next = () => (after ? y - s.lines.length * step - how.gap - held : y - (s.lines.length - 1) * step);
       const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.face?.words ?? after?.lines ?? []).slice(0, keep)];
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
@@ -350,6 +369,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       }
       const width = line.pieces.reduce((n, p) => n + wide(p), 0);
       const x = s.left + line.indent + (s.align === 'center' ? Math.max(0, (s.room - line.indent - width) / 2) : s.align === 'right' ? Math.max(0, s.room - line.indent - width) : 0);
+      if (k === 0 && s.cap) page().runs.push({ x: s.left, y: y - 2 * step, text: s.cap.text, fonts: s.cap.fonts, size: s.cap.size });
       if (k === 0 && s.mark) page().runs.push({ x: s.mark.x, y, text: s.mark.text, fonts: s.mark.fonts ?? [0, 1], ...(body !== 12 ? { size: body } : {}) });
       // a poem's line number, small, in the margin, ending 12 pt short of her words (Courier: 0.6 em a figure)
       if (line.verse) page().runs.push({ x: geo.left - 12 - String(line.verse).length * 5.4, y, text: String(line.verse), fonts: [0, 1], size: 9 });
@@ -416,7 +436,11 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
         rule(y + geo.pitch - 3.5);
       }
       t.below.forEach(flow);
-    } else s.lines.forEach(put);
+    } else {
+      // her drop cap and the three lines beside it stand on one page
+      if (s.cap) while (y - 2 * step < floor(geo, count(bringing(s.lines.slice(0, 3), geo))) && y < geo.top) turn();
+      s.lines.forEach(put);
+    }
     // HER DRAWING WHERE IT STANDS (store/inkMarks.ts): by its paragraph, behind the words; a mark with no paragraph takes its own room after them
     for (const m of blocks[i].ink ?? []) {
       const room = geo.right - geo.left, at = began as { page: number; top: number } | null, drawn = { jpeg: m.jpeg, pw: m.pw, ph: m.ph, over: true as const };

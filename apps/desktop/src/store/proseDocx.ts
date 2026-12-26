@@ -1,9 +1,9 @@
 import { zipStore } from './zipStore';
-import { WORD_EDGE_TWIPS, WORD_MARGIN_TWIPS, marginsOf, paperTwips, wordsTwips } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
+import { WORD_CAP, WORD_EDGE_TWIPS, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, marginsOf, paperTwips, wordSingle, wordsTwips } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
 import type { PubAttach, PubPlan, PaperGuide } from '../reorg/publishingText';
 import { KIND_LEVELS, type NumberKind } from './markRuns';
 import { placeInk } from './inkMarks';
-import { bookMargins, hersOf, isBook, notesAt, XE_CHARS, XE_SPLIT, xeNumber, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg, type WordIndexPlan, type XeMark } from './proseDoc';
+import { bookMargins, hersOf, isBook, notesAt, shortForCap, smallFirst, splitCap, XE_CHARS, XE_SPLIT, xeNumber, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg, type WordIndexPlan, type XeMark } from './proseDoc';
 
 // WORD (.docx) FOR PROSE (D7; Fable accepted the plan Dec 2, 3:00 am: no package - a .docx is a zip of a few XML files, written here by hand and escaped, zipped by store/zipStore.ts; US Letter, her margins, line spacing, page numbers, header and foot
 // as her Page Setup says (Nick, Dec 19: the export honours them; a Section that differs from the one before starts a new page with its own), and nothing she did not write: no author, no comments unless she ticked hers (store/commentAnchors.ts), no tracked changes unless she asked to show hers (store/trackedDoc.ts), no date). Her footnotes and endnotes are Word's own notes (Fable, Dec 3, 3:18 am). Pure: no store, no React. What goes in the file, and in what order, is
@@ -56,6 +56,7 @@ function textRun(s: Seg, text: string): string {
   else if (s.light) p.push('<w:b w:val="0"/>');
   if (s.italic) p.push('<w:i/>');
   if (s.caps) p.push('<w:caps/>');
+  if (s.smallCaps) p.push('<w:smallCaps/>');
   if (s.strike) p.push('<w:strike/>');
   if (s.points != null) p.push(`<w:sz w:val="${Math.round(s.points * 2)}"/><w:szCs w:val="${Math.round(s.points * 2)}"/>`);
   if (s.underline) p.push('<w:u w:val="single"/>');
@@ -63,6 +64,25 @@ function textRun(s: Seg, text: string): string {
   else if (s.sub) p.push('<w:vertAlign w:val="subscript"/>');
   const body = text.split(/(\t|\n)/).map((x) => (x === '\t' ? '<w:tab/>' : x === '\n' ? '<w:br/>' : x ? `<w:t xml:space="preserve">${esc(x)}</w:t>` : '')).join('');
   return `<w:r>${p.length ? `<w:rPr>${p.join('')}</w:rPr>` : ''}${body}</w:r>`;
+}
+
+// HER CHAPTER OPENING (store/proseDoc.ts): her first words in small capitals, as Word draws its own; or Word's own drop cap, a framed paragraph of her letter before her paragraph. The frame is three of her lines;
+// the letter's capitals stand from the first line's to the third line's foot. Word has no lines to count here, so a paragraph that would not fill three of them is left as it is
+function openedIn(b: Block, line: number, room: number, face = WORD_FACE, points = WORD_POINTS): { cap: string; rest: Block } {
+  const { opening, ...plain } = b;
+  if (opening === 'small') return { cap: '', rest: { ...plain, lines: [smallFirst(b.lines[0]!), ...b.lines.slice(1)] } };
+  const split = splitCap(b.lines[0]!);
+  const size = split?.like.points ?? points, name = split?.like.font ?? face;
+  const about = room / 20 / (size * (name === 'Courier Prime' ? 0.6 : 0.46));   // her letters to a line, about
+  if (!split || (b.lines.length < 3 && shortForCap(b.lines.map((l) => l.map((x) => x.text).join('')).join(' '), about))) return { cap: '', rest: plain };
+  const pitch = (wordSingle(name) * size * line) / 240, tall = WORD_CAP[name] ?? WORD_CAP[WORD_FACE]!;
+  // (the frame's one exact line sets its letter on a baseline four fifths down it: from there it is lowered, or raised, to her third line's)
+  const low = Math.round((0.4 * pitch - tall.ascent * size) * 2);
+  const cap = textRun({ ...split.like, points: (2 * pitch) / tall.cap + size, sup: undefined, sub: undefined }, split.cap).replace('<w:sz ', `<w:position w:val="${low}"/><w:sz `);
+  return {
+    cap: `<w:p><w:pPr><w:keepNext/><w:framePr w:dropCap="drop" w:lines="3" w:wrap="around" w:vAnchor="text" w:hAnchor="text"/><w:spacing w:before="0" w:after="0" w:line="${Math.round(60 * pitch)}" w:lineRule="exact"/><w:textAlignment w:val="baseline"/><w:rPr>${cap.match(/<w:rPr>(.*?)<\/w:rPr>/)![1]}</w:rPr></w:pPr>${cap}</w:p>`,
+    rest: { ...plain, indent: undefined, tabs: undefined, lines: [split.rest, ...b.lines.slice(1)] },
+  };
 }
 
 export function para(b: Block, line: number, sect = '', real: number | null = null, room = 9360, quiet = false): string {
@@ -381,8 +401,9 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     // out of the name's when the name begins a page (seen in Word: 12 points high)
     const laid = b.third ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h / 3) - marginsOf(s).head - Math.round((b.size ?? 16) * 16)) } : doc.blocks[i + 1]?.third ? { ...b, close: true as const, ends: undefined } : b;
     if (!b.figure) {
-      const xml = para(laid, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet);
-      return b.ink ? inked(xml, b, line, room, images) : xml;
+      const open = laid.opening ? openedIn(laid, line, room, doc.face, doc.size) : null;
+      const xml = para(open?.rest ?? laid, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet);
+      return (open?.cap ?? '') + (b.ink ? inked(xml, b, line, room, images) : xml);
     }
     // a figure's own paragraphs are no lines of a poem
     const hush = (x: string): string => (numberedLines ? x.replace(/<w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext\/>)?(?:<w:keepLines\/>)?(?:<w:pageBreakBefore\/>)?)/g, '<w:pPr>$1<w:suppressLineNumbers/>').replace(/<w:p>(?!<w:pPr>)/g, '<w:p><w:pPr><w:suppressLineNumbers/></w:pPr>') : x);

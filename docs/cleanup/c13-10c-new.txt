@@ -4640,3 +4640,8 @@ exportPagesOf=Pages {n}–{o} of {m}
 exportCover=Cover
 exportCoverChoose=Choose a Picture
 exportAuthor=Author
+# L124 (Dec 26): Chapter Openings in the Export window
+formatOpenings=Chapter Openings
+formatPlain=Plain
+formatDropCap=Drop Cap
+formatSmallCaps=Small Capitals
