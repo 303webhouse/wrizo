@@ -7,6 +7,9 @@
 //   E5  "Not Sure?" opens the Guide; Esc comes back to this window, the next Esc shuts it
 //   E6  the search finds a drawn sheet by what it makes ("comic")
 //   E7  Save as Preset opens the save box
+//   E8  behind the Guide no empty box stands (Arbor, Flux)
+//   E9  [old look] the Boards pop-out's "All Presets" stands the list of presets
+//   E10 a Preset pressed on a Board just made takes the blank Card's place
 //   C0  every page and control was reached
 // Run: node apps/desktop/scripts/harness/board-every-dec25.mjs (a box turn, or Actions)
 import path from 'node:path';
@@ -15,7 +18,7 @@ if (process.env.HARNESS_PARKED === '1') { console.log('BOARD-EVERY-DEC25 PARKED:
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'C0'];
+const NAMES = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9', 'E10', 'C0'];
 const checks = [], unreached = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const card = (id, text, x, y) => ({ id, kind: 'text', x, y, w: 0.18, h: 0.1, z: 1, text, updatedAt: AT, sizedByHand: true });
@@ -92,6 +95,61 @@ await withHarness(async (app) => {
   await press(`${WIN} [data-bp-save]`, 'Save as Preset', 900);
   const saveBox = await ev("(() => ({ gone: !document.querySelector('[data-new-window]'), box: !!document.querySelector('[role=\"dialog\"] input') }))()");
   ok('E7 Save as Preset opens the save box', saveBox.gone && saveBox.box, saveBox);
+
+  // E8 (Dec 26): where the Guide is a layer of its own (Arbor, Flux) "Not Sure?" left an empty box standing behind it
+  const behind = [];
+  for (const theme of ['plateau', 'flux']) {
+    await ev(`(() => { window.wrizoTheme.set('${theme}'); return null; })()`);
+    await open(); await openWin();
+    await press(`${WIN} [data-preset="help-me-choose"]`, `Not Sure? in ${theme}`, 900);
+    behind.push(await ev("(() => { const d = document.querySelector('.deck-wizard-dialog'); const r = d?.getBoundingClientRect(); return { guide: !!document.querySelector('.help-panel'), box: d ? { inside: d.children.length, w: Math.round(r.width), h: Math.round(r.height) } : null }; })()"));
+    await esc(); await esc();
+  }
+  ok('E8 behind the Guide no empty box stands, in Arbor and in Flux', behind.length === 2 && behind.every((b) => b.guide && (!b.box || b.box.inside > 0)), behind);
+
+  // E9 (Dec 26): the old look's Boards pop-out. Its Guide's "All Presets" asks for the list itself (the address says deck=library), and New's window does not stand in for it there
+  await ev("localStorage.setItem('wrizo-theme', 'plateau'); history.replaceState(null, '', '/?reorg=0'); location.hash = '#/'; null");
+  await app.reload();
+  await soft("typeof window.wrizoCreateJournalPage === 'function'", 'the seams again', 30000);
+  await ev(`(() => { window.wrizoCreateJournalPage({ id: 'be-page', text: 'A first line to stand on.', createdAt: ${J(AT)}, origin: 'loose', source: 'page' }); window.wrizoFlushNow(); return null; })()`);
+  await ev("location.hash = '#/page/be-page'; null");
+  await soft("!!document.querySelector('.forward-only-editor')", 'the page', 15000);
+  await sleep(700);
+  await ev("document.documentElement.hasAttribute('data-wz-write') && document.querySelector('[data-mode-key=\"draft\"]')?.click(); null");
+  await sleep(700);
+  await ev("document.querySelector('.wz-strip [data-category=\"plan\"]')?.click(); null");
+  await soft("!!document.querySelector('.wz-sections[data-kind=\"boards\"]')", 'the old Boards pop-out');
+  await ev("document.querySelector('.wz-sections [data-preset=\"help-me-choose\"]')?.click(); null");
+  await soft("!!document.querySelector('[data-help-browse]')", 'the Guide from the pop-out');
+  await ev("document.querySelector('[data-help-browse]')?.click(); null");
+  await sleep(1600);
+  const list = await ev("(() => { const d = document.querySelector('.deck-wizard-dialog'); return { hash: location.hash, box: !!d, inside: d ? d.children.length : 0, search: !!d?.querySelector('[data-bp-search]'), doors: d ? d.querySelectorAll('.wz-bp [data-door]').length : 0 }; })()");
+  ok('E9 [old look] the Boards pop-out\'s "All Presets" stands the list of presets with its search, not an empty box', /deck=library/.test(list.hash) && list.search && list.doors >= 5, list);
+
+  // E10 (Dec 26): a Board just made opens with one blank Card standing on it. A Preset pressed there takes its place: no empty Card stays, and it starts where it does on a bare Board (the address's way)
+  await ev("localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); location.hash = '#/'; null");
+  await app.reload();
+  await soft("typeof window.wrizoCreateJournalPage === 'function'", 'the seams a third time', 30000);
+  const born = async (byAddress) => {
+    const stored = "JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board')";
+    await ev("location.hash = '#/'; null"); await sleep(600);
+    const had = await ev(`${stored}.map((e) => e.id)`);
+    await ev(`location.hash = ${J(byAddress ? '#/page/new?kind=board&deck=three-act' : '#/page/new?kind=board')}; null`);
+    if (!byAddress) {
+      await soft("!!document.querySelector('.board-canvas [data-box-id]')", 'the blank Card'); await sleep(700);
+      await openWin();
+      await press(`${WIN} [data-new-group] [data-deck-id="three-act"]`, 'Three-Act', 900);
+    }
+    await soft("!!document.querySelector('.deck-wizard-option-btn')", 'the question');
+    await press('.deck-wizard-option-btn', 'the first answer', 1500);
+    await sleep(2000); await ev('window.wrizoFlushNow(); null'); await sleep(200);
+    return ev(`${stored}.filter((e) => !${J(had)}.includes(e.id)).map((e) => (e.boxes || []).filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => ({ words: (b.text || '').trim().slice(0, 30), y: Math.round(b.y * 1000) / 1000 })))`);
+  };
+  const bare = await born(true), fresh = await born(false);
+  const top = (m) => Math.min(...(m[0] ?? []).map((c) => c.y));
+  ok('E10 a Preset pressed on a Board just made takes the blank Card\'s place: no empty Card stays, and it starts as high as on a bare Board',
+    bare.length === 1 && fresh.length === 1 && bare[0].length >= 6 && fresh[0].length === bare[0].length && fresh[0].every((c) => c.words) && Math.abs(top(fresh) - top(bare)) < 0.005,
+    { bare: [bare.length, bare[0]?.length, top(bare)], fresh: [fresh.length, fresh[0]?.length, top(fresh), fresh[0]?.filter((c) => !c.words)] });
 
   ok('C0 every page and control was reached', unreached.length === 0, unreached.slice(0, 8));
 }, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);

@@ -1,0 +1,19 @@
+parked 2: failure lines 27/27 | NOT CLEAN — tree=2f5593e2b bundle=index-B6iDJS2U.js/3042860b
+     FAIL b2-1.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"S6g: QuickSprint's own Save button reads \\\"Save to Binder\\\", never \\\"Save to project\\\"\") - generation 2, RETIRED
+     FAIL bg1.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; "name": "PARKED, generation 3 [#136 successor] (was generation 2: the board door keeps the olive value --accent-door (#4F5730) and rests at opac
+     FAIL tu5.mjs :: ROWS-SHADOW VERIFY: PASS (108 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"Geometry @1100px: grip-flush against the paper's right edge (with a seeded Bible present)\") — page-size: the paper is 
+parked 1: failure lines 27/27 | NOT CLEAN — tree=2f5593e2b bundle=index-B6iDJS2U.js/3042860b
+     FAIL reorg-arbor-rail-live.mjs :: PASS PARKED (was "A4 DRAWERS opened stands 12 px out in olive with cream words (4.5:1 or better), and its pop-out is edged 3 px in olive", read false) - SUPERSEDED: #129 (Fable, Nov 24, 11:29 am): 12 px out ran the cloth
+parked 6: success lines 27/27 | CLEAN — tree=2f5593e2b bundle=index-B6iDJS2U.js/3042860b
+parked 4: success lines 27/27 | CLEAN — tree=2f5593e2b bundle=index-B6iDJS2U.js/3042860b
+parked 3: success lines 28/28 | CLEAN — tree=2f5593e2b bundle=index-B6iDJS2U.js/3042860b
+parked 8: success lines 27/27 | CLEAN — tree=2f5593e2b bundle=index-B6iDJS2U.js/3042860b
+parked 9: failure lines 27/27 | NOT CLEAN — tree=2f5593e2b bundle=index-B6iDJS2U.js/3042860b
+     FAIL a11y-tutor-live-region.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; A11Y-TUTOR-LIVE-REGION PARKED: PASS (0 checks) — HARNESS_PARKED=1 armed; this file parks two A8 originals as quoted comments (the Phase 1 "first
+     FAIL arbor-pause-focus.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; ARBOR-PAUSE-FOCUS PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; ARBOR-PAUSE-FOCUS VERIFY: FAIL - 1/3 failed
+parked 7: failure lines 27/27 | NOT CLEAN — tree=2f5593e2b bundle=index-B6iDJS2U.js/3042860b
+     FAIL one-drawer.mjs :: PASS PARKED (was "(O1) opening the TUTOR while the Tools drawer is open closes the Tools drawer, through its own registered close path - at any width (no measuring is involved)") - SUPERSEDED by page-size (Fable, Oct 23)
+parked 10: success lines 26/26 | CLEAN — tree=2f5593e2b bundle=index-B6iDJS2U.js/3042860b
+parked 5: success lines 27/27 | CLEAN — tree=2f5593e2b bundle=index-B6iDJS2U.js/3042860b
+RED 7 parked:b2-1.mjs parked:bg1.mjs parked:tu5.mjs parked:reorg-arbor-rail-live.mjs parked:a11y-tutor-live-region.mjs parked:arbor-pause-focus.mjs parked:one-drawer.mjs
+UNFINISHED 0 

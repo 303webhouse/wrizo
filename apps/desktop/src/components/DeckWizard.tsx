@@ -172,10 +172,13 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
   const asksForPages = (d: DeckDefinition) => d.questions.some(q => q.kind === 'pages');
   const visibleDecks = decks.filter(d => !asksForPages(d) || (pagesFor ? pagesFor().length > 0 : false));
 
+  // sent from New's window the wizard has no list of its own, only a question or the Guide: where neither goes in the box (the Guide is a layer of its own in Arbor and Flux) no box stands
+  const boxed = !(step.kind === 'library' && onLibrary && !(oneLayer && helpOpen));
+
   // the backdrop is portalled to <body>: inside .desk-frame-stage (isolation:isolate) its z-index ranked only within the stage, and the rail painted over it [DeckWizard §1]
   return createPortal(
     <div className={step.kind === 'library' ? 'deck-wizard-backdrop deck-wizard-backdrop--presets' : 'deck-wizard-backdrop'} role="presentation" onClick={onClose}>
-      <div
+      {boxed && <div
         ref={dialogRef}
         className={step.kind === 'library' ? 'deck-wizard-dialog deck-wizard-dialog--presets' : 'deck-wizard-dialog'}
         role="dialog"
@@ -276,7 +279,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
             </>
           );
         })()}
-      </div>
+      </div>}
       {helpOpen && !oneLayer && <HelpMeChoose onBegin={(choice, landing) => beginChoice(choice, landing)} onBrowse={leaveHelp} onClose={leaveHelp} returnFocusTo={helpDoorRef.current} />}
     </div>,
     document.body,

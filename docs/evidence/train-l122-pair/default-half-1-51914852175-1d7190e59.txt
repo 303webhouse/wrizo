@@ -1,0 +1,55 @@
+default 4: failure lines 80/80 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     NOVERDICT board-scene-dec24-live.mjs :: (no verdict — see /home/runner/work/_temp/suite/board-scene-dec24-live.mjs.default.txt)
+     FAIL my-presets-other-pickers.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; MY-PRESETS-OTHER-PICKERS VERIFY: FAIL - 4/12 failed
+     FAIL nomad-walk-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (19 renders checked, shadow == DOM on every one) ;; NOMAD-WALK-DEC23 VERIFY: FAIL (1 of 5)
+     FAIL nomad-walk-l114-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-WALK-L114 VERIFY: FAIL (2 of 6)
+default 1: failure lines 82/82 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL plan-kinds.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; PLAN-KINDS VERIFY: FAIL (7/10)
+     FAIL reorg-flux-top-live.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; REORG-FLUX-TOP-LIVE VERIFY: FAIL - 6/26 failed
+     FAIL search-door-reopens.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; SEARCH-DOOR-REOPENS VERIFY: FAIL - 8/8 failed
+     FAIL wa-red-popout.mjs :: WA-RED-POPOUT: FAIL - 2 of 10 run(s) red: signin-popout.mjs machina light, signin-popout.mjs machina dark
+default 6: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL arbor-129-overlaps.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (36 renders checked, shadow == DOM on every one) ;; ARBOR-129-OVERLAPS VERIFY: FAIL - 25/77 fa
+     FAIL flux-dec2-search.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; FLUX-DEC2-SEARCH VERIFY: FAIL - 1/14 failed
+     FAIL my-presets-one-picker.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; MY-PRESETS-ONE-PICKER VERIFY: FAIL - 2/8 failed
+     FAIL reorg-flux-back-live.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; REORG-FLUX-BACK-LIVE VERIFY: FAIL - 6/16 failed
+     FAIL reorg-sprint-back.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; REORG-SPRINT-BACK VERIFY: FAIL - 1/12 failed
+     NOVERDICT size-plans-dec22.mjs :: (no verdict — see /home/runner/work/_temp/suite/size-plans-dec22.mjs.default.txt)
+     FAIL words-presets-dec4.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every 
+default 5: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL arbor-pause-focus.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; ARBOR-PAUSE-FOCUS VERIFY: FAIL - 1/3 failed
+     NOVERDICT fakeIndexedDB.mjs :: (no verdict — see /home/runner/work/_temp/suite/fakeIndexedDB.mjs.default.txt)
+     FAIL view-icons-dec4.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; VIEW-ICONS-DEC4 VERIFY: FAIL (21/30 checks)
+     NOVERDICT world-beside.mjs :: (no verdict — see /home/runner/work/_temp/suite/world-beside.mjs.default.txt)
+default 2: failure lines 82/82 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL notes-s3.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; NOTES-S3 VERIFY: FAIL - 1/21 failed
+     FAIL plan-several.mjs :: ROWS-SHADOW VERIFY: PASS (42 renders checked, shadow == DOM on every one) ;; PLAN-SEVERAL VERIFY: FAIL (14/15)
+     FAIL plans-flux-live.mjs :: ROWS-SHADOW VERIFY: PASS (22 renders checked, shadow == DOM on every one) ;; PLANS-FLUX-LIVE VERIFY: FAIL - 8/18 failed
+default 9: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL ai-history-dec2.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; AI-HISTORY VERIFY: FAIL - 21/24 failed
+     NOVERDICT flux-icons-dec4.mjs :: (no verdict — see /home/runner/work/_temp/suite/flux-icons-dec4.mjs.default.txt)
+     NOVERDICT machina-forms.mjs :: (no verdict — see /home/runner/work/_temp/suite/machina-forms.mjs.default.txt)
+default 3: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     NOVERDICT b3.mjs :: (no verdict — see /home/runner/work/_temp/suite/b3.mjs.default.txt)
+     FAIL marks-tip1-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (101 renders checked, shadow == DOM on every one) ;; MARKS-TIP1-LIVE-DEC23 VERIFY: FAIL - 4/19 failed
+     FAIL plans-arbor-live.mjs :: ROWS-SHADOW VERIFY: PASS (19 renders checked, shadow == DOM on every one) ;; PLANS-ARBOR-LIVE VERIFY: FAIL - 8/17 failed
+     FAIL reorg-backmenu.mjs :: ROWS-SHADOW VERIFY: PASS (45 renders checked, shadow == DOM on every one) ;; REORG-BACKMENU VERIFY: FAIL - 2/40 failed
+     FAIL reorg-flux-front-live.mjs :: ROWS-SHADOW VERIFY: PASS (16 renders checked, shadow == DOM on every one) ;; REORG-FLUX-FRONT-LIVE VERIFY: FAIL - 5/25 failed
+     FAIL size-s4b-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; SIZE-S4B-DEC22 VERIFY: FAIL - 1/62
+default 8: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL b2-1.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; B2-1 VERIFY: FAIL — 1/22 failed
+     NOVERDICT find-panel-door.mjs :: (no verdict — see /home/runner/work/_temp/suite/find-panel-door.mjs.default.txt)
+     NOVERDICT reorg-arbor-back-live.mjs :: (no verdict — see /home/runner/work/_temp/suite/reorg-arbor-back-live.mjs.default.txt)
+     FAIL reorg-rails.mjs :: ROWS-SHADOW VERIFY: PASS (47 renders checked, shadow == DOM on every one) ;; REORG-RAILS VERIFY: FAIL - 5/41 failed
+default 10: failure lines 79/79 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL guided-w3-part2.mjs :: GUIDED-W3 PART 2: FAIL - 2/41
+     FAIL reorg-arbor-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-RAIL-LIVE VERIFY: FAIL - 1/30 failed
+     FAIL script-pdf.mjs :: SCRIPT-PDF VERIFY: FAIL - 1/12 failed
+default 7: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL board-h-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; BOARD-H-DEC25 VERIFY: FAIL - 3/17 failed
+     FAIL board-preset-live.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; BOARD-PRESET-LIVE VERIFY: FAIL - 3/10 failed
+     FAIL s1.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; S1 VERIFY: FAIL — 1/86 failed
+     FAIL script-export-unit.mjs :: SCRIPT-EXPORT-UNIT VERIFY: FAIL - 7/7 failed
+     FAIL workshop-feedback-dec5.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; WORKSHOP-FEEDBACK VERIFY: FAIL - 9/10 failed
+RED 43 default:board-scene-dec24-live.mjs default:my-presets-other-pickers.mjs default:nomad-walk-dec23.mjs default:nomad-walk-l114-dec24.mjs default:plan-kinds.mjs default:reorg-flux-top-live.mjs default:search-door-reopens.mjs default:wa-red-popout.mjs default:arbor-129-overlaps.mjs default:flux-dec2-search.mjs default:my-presets-one-picker.mjs default:reorg-flux-back-live.mjs default:reorg-sprint-back.mjs default:size-plans-dec22.mjs default:words-presets-dec4.mjs default:arbor-pause-focus.mjs default:fakeIndexedDB.mjs default:view-icons-dec4.mjs default:world-beside.mjs default:notes-s3.mjs default:plan-several.mjs default:plans-flux-live.mjs default:ai-history-dec2.mjs default:flux-icons-dec4.mjs default:machina-forms.mjs default:b3.mjs default:marks-tip1-live-dec23.mjs default:plans-arbor-live.mjs default:reorg-backmenu.mjs default:reorg-flux-front-live.mjs default:size-s4b-dec22.mjs default:b2-1.mjs default:find-panel-door.mjs default:reorg-arbor-back-live.mjs default:reorg-rails.mjs default:guided-w3-part2.mjs default:reorg-arbor-rail-live.mjs default:script-pdf.mjs default:board-h-dec25.mjs default:board-preset-live.mjs default:s1.mjs default:script-export-unit.mjs default:workshop-feedback-dec5.mjs
+UNFINISHED 0 

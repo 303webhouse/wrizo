@@ -1,0 +1,55 @@
+default 5: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL arbor-back-tab-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR-BACK-TAB-DEC22 VERIFY: FAIL - 9/13
+     FAIL find-or-do-unit-dec25.mjs :: FIND-OR-DO-UNIT-DEC25 VERIFY: FAIL - 1/3 failed (of 14)
+     FAIL one-drawer.mjs :: ONE-DRAWER VERIFY: FAIL - 1/14
+     FAIL tu1.mjs :: ROWS-SHADOW VERIFY: PASS (64 renders checked, shadow == DOM on every one) ;; TU1 VERIFY: FAIL — 1/93 failed
+default 10: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL a11y-tutor-live-region.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; A11Y-TUTOR-LIVE-REGION VERIFY: FAIL — 2/14 failed
+     FAIL deck-keys-dec24-live.mjs :: DECK-KEYS-DEC24-LIVE VERIFY: FAIL - 5/5 failed (5 of 5 ran)
+     FAIL deckwizard-backdrop.mjs :: DECKWIZARD-BACKDROP VERIFY: FAIL - 6/8 failed
+     NOVERDICT machina-intake.mjs :: (no verdict — see /home/runner/work/_temp/suite/machina-intake.mjs.default.txt)
+     FAIL marks-tip2-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; MARKS-TIP2-LIVE-DEC23 VERIFY: FAIL - 3/13 failed
+     FAIL page-templates-r2.mjs :: ROWS-SHADOW VERIFY: PASS (73 renders checked, shadow == DOM on every one) ;; PAGE-TEMPLATES-R2 VERIFY: FAIL - 1/136 failed
+     NOVERDICT visual-1a3.mjs :: (no verdict — see /home/runner/work/_temp/suite/visual-1a3.mjs.default.txt)
+default 3: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL nomad-laptop-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-LAPTOP VERIFY: FAIL (1 of 8)
+default 2: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL ab3.mjs :: ROWS-SHADOW VERIFY: PASS (65 renders checked, shadow == DOM on every one) ;; AB3 VERIFY: FAIL — 1/25 failed
+     FAIL bg1.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; BG1 VERIFY: FAIL — 2/32 failed
+     FAIL board-presets-window-plans.mjs :: BOARD-PRESETS-WINDOW-PLANS VERIFY: FAIL - 6/6 failed
+     FAIL help-choose.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; HELP-CHOOSE VERIFY: FAIL - 1/29 failed
+     FAIL reorg-chrome-scale.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; REORG-CHROME-SCALE VERIFY: FAIL - 2/24 failed
+     FAIL reorg-guide-unit.mjs :: REORG-GUIDE-UNIT VERIFY: FAIL - 1/37 failed
+     FAIL tutor-icons-dec4.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; TUTOR-ICONS VERIFY: FAIL - 12/28 failed
+default 1: failure lines 82/82 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL drawers-p1.mjs :: DRAWERS-P1 VERIFY: FAIL — 7/103
+     FAIL plans-nomad-live.mjs :: ROWS-SHADOW VERIFY: PASS (30 renders checked, shadow == DOM on every one) ;; PLANS-NOMAD-LIVE VERIFY: FAIL - 8/47 failed (47 expected)
+     FAIL visual-1a-touch.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; VISUAL 1A TOUCH VERIFY: FAIL - 4/17 failed
+default 7: failure lines 80/80 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL board-takes-room-dec4.mjs :: BOARD-TAKES-ROOM-DEC4 VERIFY: FAIL (159/162 checks)
+     FAIL people-chart-live.mjs :: PEOPLE-CHART-LIVE VERIFY: FAIL - 1/13 failed (13 of 13 ran)
+default 8: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL arbor-outline-nine-live.mjs :: ROWS-SHADOW VERIFY: PASS (13 renders checked, shadow == DOM on every one) ;; ARBOR-OUTLINE-NINE-LIVE VERIFY: FAIL - 6/25 failed
+     FAIL board-presets.mjs :: BOARD-PRESETS VERIFY: FAIL (1/65)
+     FAIL flux-card-ink.mjs :: FLUX-CARD-INK VERIFY: FAIL - 3/27 failed
+     FAIL machina-deckwizard.mjs :: FAIL W3/W4 [cool/dark, PARKED RECORD, doors]: neither the former rows nor the Forms rows are there (0, 0); the cards stand (0 >= 10)  {"deckRows":0,"formsRows":0,"cards":0} ;; FAIL W3/W4 [cool/light, PARKED RECORD, doors
+     FAIL script-small-fixes.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SCRIPT-SMALL-FIXES VERIFY: FAIL - 4/15 failed
+     FAIL script-stage-unit-dec24.mjs :: SCRIPT-STAGE-UNIT-DEC24 VERIFY: FAIL - 1/10 failed
+     FAIL sized-by-hand-logic.mjs :: SIZED-BY-HAND-LOGIC VERIFY: FAIL - 1/24 failed
+default 6: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL visual-trace-over.mjs :: VISUAL-TRACE-OVER VERIFY: FAIL - 3/9 failed
+default 9: failure lines 81/81 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     NOVERDICT analyze-slice.mjs :: (no verdict — see /home/runner/work/_temp/suite/analyze-slice.mjs.default.txt)
+     FAIL arrows-dec24.mjs :: ARROWS-DEC24 VERIFY: FAIL - 2/12 failed
+     FAIL fx7.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; FX7 VERIFY (partial): FAIL — 1/43 failed
+     FAIL script-sheet-size-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (14 renders checked, shadow == DOM on every one) ;; SCRIPT-SHEET-SIZE-DEC22 VERIFY: FAIL - 2/39 failed
+default 4: failure lines 79/80 | NOT CLEAN — tree=1d7190e59 bundle=index-Che-8uC5.js/3095853b
+     FAIL board-presets-window-views.mjs :: BOARD-PRESETS-WINDOW-VIEWS VERIFY: FAIL - 26/35 failed
+     FAIL flux-live-successors.mjs :: ROWS-SHADOW VERIFY: PASS (72 renders checked, shadow == DOM on every one) ;; FLUX-LIVE-SUCCESSORS VERIFY: FAIL - 5/30 failed
+     FAIL menus-back-nov30.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; MENUS-BACK-NOV30 VERIFY: FAIL - 3/13 failed
+     FAIL nomad-land-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-LAND VERIFY: FAIL (1 of 6)
+     FAIL reorg-arbor-front-live.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-FRONT-LIVE VERIFY: FAIL - 2/9 failed
+     FAIL reorg-arbor-top-live.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-TOP-LIVE VERIFY: FAIL - 2/29 failed
+     FAIL visual-preset-rows.mjs :: VISUAL-PRESET-ROWS VERIFY: FAIL (1/20)
+RED 43 default:arbor-back-tab-dec22.mjs default:find-or-do-unit-dec25.mjs default:one-drawer.mjs default:tu1.mjs default:a11y-tutor-live-region.mjs default:deck-keys-dec24-live.mjs default:deckwizard-backdrop.mjs default:machina-intake.mjs default:marks-tip2-live-dec23.mjs default:page-templates-r2.mjs default:visual-1a3.mjs default:nomad-laptop-dec23.mjs default:ab3.mjs default:bg1.mjs default:board-presets-window-plans.mjs default:help-choose.mjs default:reorg-chrome-scale.mjs default:reorg-guide-unit.mjs default:tutor-icons-dec4.mjs default:drawers-p1.mjs default:plans-nomad-live.mjs default:visual-1a-touch.mjs default:board-takes-room-dec4.mjs default:people-chart-live.mjs default:arbor-outline-nine-live.mjs default:board-presets.mjs default:flux-card-ink.mjs default:machina-deckwizard.mjs default:script-small-fixes.mjs default:script-stage-unit-dec24.mjs default:sized-by-hand-logic.mjs default:visual-trace-over.mjs default:analyze-slice.mjs default:arrows-dec24.mjs default:fx7.mjs default:script-sheet-size-dec22.mjs default:board-presets-window-views.mjs default:flux-live-successors.mjs default:menus-back-nov30.mjs default:nomad-land-dec23.mjs default:reorg-arbor-front-live.mjs default:reorg-arbor-top-live.mjs default:visual-preset-rows.mjs
+UNFINISHED 0 
