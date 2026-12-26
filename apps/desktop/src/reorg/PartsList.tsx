@@ -323,6 +323,15 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foo
     // `partName: ''` is the door that files a Part at the END of the Doc when it is born (store/unbornPage.ts birth: placeAtEnd), never sorted among the others by creation time
     navigate(unbornHref({ binderId: into, structure: latest.pageType === 'script' ? 'screenplay' : null, partName: '' }));   // SCRIPT #5: a new Part follows the page she is on
   };
+  // AFTER SPLIT THE SECTION SHE IS ON IS IN SIGHT (Fable, Dec 26: it is the very moment she looks there): the list alone is moved, never her page
+  const showHere = () => window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+    const row = listRef.current?.querySelector<HTMLElement>('[data-part-row].is-here');
+    for (let e = row?.parentElement; row && e; e = e.parentElement) {
+      if (e.scrollHeight <= e.clientHeight + 4 || !/auto|scroll/.test(getComputedStyle(e).overflowY)) continue;
+      e.scrollTop += row.getBoundingClientRect().top - e.getBoundingClientRect().top - (e.clientHeight - row.offsetHeight) / 2;
+      break;
+    }
+  }));
   const split = () => {
     if (!host?.splitHere) return;
     const r = host.splitHere();
@@ -330,6 +339,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foo
     if (!r.ok) { say(t(('why' in r ? r.why : 'text') === 'caret' ? 'reorgPartsSplitCaret' : 'reorgPartsSplitNo')); return; }
     const moved = 'moved' in r ? r.moved : undefined;
     say(moved === undefined ? fill(t('reorgPartsSplitDone'), { n: here + 1 }) : fill(t('reorgDragMoved'), { part: moved || t('reorgUntitled') }), { kind: 'split', token: r.token });
+    showHere();
   };
   const run = (i: number): [number, number] => runOf(parts.map((p) => p.level), i);
   const move = (p: PartRow, by: -1 | 1) => {

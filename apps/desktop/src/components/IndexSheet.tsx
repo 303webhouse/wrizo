@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
 import { addFromCards, indexDocOf, indexPrint, indexWords, type PrintRun } from '../reorg/indexActs';
-import { Icon, IndexWindow } from '../reorg/IndexWindow';
+import { Icon, IndexWindow, useCountFace } from '../reorg/IndexWindow';
 import type { PubPlan } from '../reorg/publishingText';
 
 /** How long nothing must have been written before the pages are worked out again: that is the whole PDF laid out, and in Split Screen her typing is a write every two seconds. */
@@ -33,8 +33,8 @@ export function IndexRuns({ runs }: { runs: readonly PrintRun[] }) {
 
 /** In Publish: two columns, as the Wrizors drew it (H27), with the pages of what is going out. */
 export function IndexPublished({ entryId, docId, ids, plan, read }: { entryId: string; docId: string; ids: readonly string[]; plan: PubPlan | null; /** the Doc as Publish last read it */ read: unknown }) {
-  const key = ids.join(' ');
-  const runs = useMemo(() => indexPrint(entryId, docId, { ids, plan }), [entryId, docId, key, !!plan, read]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const key = ids.join(' '), counted = useCountFace();
+  const runs = useMemo(() => indexPrint(entryId, docId, { ids, plan }), [entryId, docId, key, !!plan, read, counted]);   // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="wz-index-published" data-index-published=""><IndexRuns runs={runs} /></div>;
 }
 
@@ -51,10 +51,11 @@ export function IndexSheet({ entryId, type, onEditYourself }: { entryId: string;
     return () => { window.clearTimeout(wait); off(); };
   }, [open]);
   const docId = indexDocOf(entryId)?.id ?? '';
+  const counted = useCountFace();
   const made = useMemo(() => {
     const t0 = performance.now(), runs = docId ? indexPrint(entryId, docId) : [];
     return { runs, ms: Math.round(performance.now() - t0) };
-  }, [entryId, docId, tick]);
+  }, [entryId, docId, tick, counted]);
   const close = () => { setOpen(null); setTick((n) => n + 1); };   // what she did in the window shows at once
   const fromCards = () => { const n = addFromCards(docId); setNone(!n); if (n) setOpen('list'); };
   return (

@@ -9,7 +9,7 @@
 //   N7  the Web Page: no Third Down there; its sheet and file carry the size and capitals
 //   N8  the E-Book: the same
 //   N9  Names: None: the names' rows leave with them; put back, they stand with what she picked
-//   N10 closed, to the Desk and back, no reload: More shut, saying nothing, Size as the file has it
+//   N10 closed, to the Desk and back, no reload: More shut, saying what she picked, its rows as she left them; "As My Pages Have It" says nothing, Size as the file has it
 //   N11 a Page with no name and no break: no More line
 //   N12 This Project: Page Names with the same three, and Capitals goes into its file
 // Run: node scripts/harness/export-chapter-names-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions)
@@ -143,7 +143,13 @@ try {
     const i = await rows();
     await moreOpen();
     const i2 = await rows();
-    ok('N10 closed, to the Desk and back, no reload: More shut and saying nothing, Size as the file has it', i.door?.open === 'false' && i.door?.said === '' && i2.size === '14' && i2.caps === 'false' && i2.third === 'false' && !i.foot, { i, i2 });
+    await press(`${W} [data-format-back]`, 1800);
+    await moreOpen();
+    const i3 = await rows();
+    // SUPERSEDED (EXPORT, Dec 26; Nick, 2:41 am: "keep the pages export settings saved"; kept with the document from L123), the old line verbatim:
+    //   ok('N10 closed, to the Desk and back, no reload: More shut and saying nothing, Size as the file has it', i.door?.open === 'false' && i.door?.said === '' && i2.size === '14' && i2.caps === 'false' && i2.third === 'false' && !i.foot, { i, i2 });
+    ok('N10 closed, to the Desk and back, no reload: More shut, saying what she picked, its rows as she left them; "As My Pages Have It" says nothing, Size as the file has it',
+      i.door?.open === 'false' && i.door?.said === '30, Capitals, A Third Down' && i2.size === '30' && i2.caps === 'true' && i2.third === 'true' && i.foot && i3.door?.said === '' && i3.size === '14' && i3.caps === 'false' && i3.third === 'false' && !i3.foot, { i, i2, i3 });
 
     await close();
     await visit('nb');
@@ -168,7 +174,7 @@ try {
     // ---- the four looks, at both sizes: More open with her picks, over the PDF way
     await close();
     for (const room of ['machina', 'arbor', 'flux', 'nomad']) {
-      await ev(`window.wrizoTheme.set(${J(room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);
+      await ev(`window.wrizoTheme.set(${J(room === 'arbor' ? 'plateau' : room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);   // (Arbor's theme is 'plateau': 'arbor' set nothing)
       await open(); await sleep(900);
       await moreOpen();
       await sw('caps'); await sw('third'); await turn('last');

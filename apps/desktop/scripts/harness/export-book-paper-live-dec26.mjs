@@ -7,7 +7,7 @@
 //   L4  the pictured words stand inside the wide inside edge: from .6 in on the left page, from .625 in on the right
 //   L5  Export PDF is 6 × 9 on every page; Print draws them and tells the printer 6 × 9
 //   L6  the Word way: the first page beside a blank one; Export Word writes 6 × 9 with facing pages
-//   L7  closed, to the Desk and back, no reload: Letter and one sheet again; 5 × 8 picked gives its spread
+//   L7  closed, to the Desk and back, no reload: her 6 × 9 is kept; "As My Pages Have It" gives Letter and one sheet; 5 × 8 picked gives its spread
 //   L8  This Project: the same list; 5.5 × 8.5 gives a spread and its files
 // Run: node scripts/harness/export-book-paper-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
@@ -112,10 +112,14 @@ try {
     await ev("location.hash = '#/'; null"); await sleep(2000);
     await ev("location.hash = '#/page/bk'; null"); await there(); await sleep(1500);
     await open(); await sleep(1500);
+    const r0 = await now();
+    await press(`${W} [data-format-back]`, 1800);
     const r1 = await now();
     await pick('5x8'); await until(`!!document.querySelector('${W} [data-export-spread]')`, 'a spread', 20000); await sleep(700);
     const r2 = await now();
-    ok('L7 to the Desk and back, no reload: Letter and one sheet again; 5 × 8 picked gives its spread', r1.stock === 'letter' && r1.line === null && r1.spread.length === 0 && r2.said === '5 × 8' && two(r2, '0 0 360 576') && r2.spread[0].blank, { r1, r2 });
+    // SUPERSEDED (EXPORT, Dec 26; Nick, 2:41 am: "keep the pages export settings saved"; kept with the document from L123), the old line verbatim:
+    //   ok('L7 to the Desk and back, no reload: Letter and one sheet again; 5 × 8 picked gives its spread', r1.stock === 'letter' && r1.line === null && r1.spread.length === 0 && r2.said === '5 × 8' && two(r2, '0 0 360 576') && r2.spread[0].blank, { r1, r2 });
+    ok('L7 to the Desk and back, no reload: her 6 × 9 is kept; "As My Pages Have It" gives Letter and one sheet; 5 × 8 picked gives its spread', r0.stock === '6x9' && two(r0, '0 0 432 648') && r1.stock === 'letter' && r1.line === null && r1.spread.length === 0 && r2.said === '5 × 8' && two(r2, '0 0 360 576') && r2.spread[0].blank, { r0, r1, r2 });
 
     await press(`${W} [data-export-scope-pick="project"]`, 1500);
     await until(`!!document.querySelector('${W} [data-export-way="pdf"]')`, 'its ways', 15000);
@@ -133,7 +137,7 @@ try {
     // ---- the four looks, at both sizes (Fable: "Look at it at 1366 and 2560 in four looks before you name it")
     await close();
     for (const room of ['machina', 'arbor', 'flux', 'nomad']) {
-      await ev(`window.wrizoTheme.set(${J(room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);
+      await ev(`window.wrizoTheme.set(${J(room === 'arbor' ? 'plateau' : room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);   // (Arbor's theme is 'plateau': 'arbor' set nothing)
       await open(); await sleep(900);
       await pick('6x9'); await until(`!!document.querySelector('${W} [data-export-spread]')`, 'a spread', 20000);
       await step(1); await sleep(600);

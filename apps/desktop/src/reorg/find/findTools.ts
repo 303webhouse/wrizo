@@ -3,7 +3,7 @@
 import type { DeskTermId } from '../../store/lexicon/terms';
 
 export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find' | 'card' | 'line' | 'picture';
-export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags';
+export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'script' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags';
 /** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names, a Page in a Project with a World, a Board of any kind (a Map too), a Page with a Style Guide (a paper or an article), a paper. */
 export type FindNeeds = 'page' | 'board' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out' | 'world' | 'styled' | 'paper';
 
@@ -19,6 +19,8 @@ export interface FindTool {
   press?: readonly string[];
   /** Lit once when the home stands open (else the last thing pressed). */
   light?: string;
+  /** Where the keyboard goes when that is not what is lit (Scenes: the scene she is in). */
+  keys?: string;
   /** The way when that tab does not stand on this Page: Page Settings' Middle Tab, where she puts it there. */
   elsewhere?: Pick<FindTool, 'press' | 'light'>;
   /** Gone with No AI on. */
@@ -124,7 +126,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   onText('symbols', 'reorgTextSymbols', '[data-text-fold="symbols"]', ['symbol', 'special character', 'special characters', 'accents', 'em dash', 'copyright sign']),
   tool('headers', 'pageSetupHeaders', ['inkLetterText', 'findPageSettings'], 'lines', ['header', 'running head', 'top of the page'], { press: SETUP, light: '[data-switch="headers"]', needs: 'prose' }),
   tool('footers', 'pageSetupFooters', ['inkLetterText', 'findPageSettings'], 'lines', ['footer', 'foot of the page'], { press: SETUP, light: '[data-switch="footers"]', needs: 'prose' }),
-  tool('scenes', 'scriptScenesCol', ['scriptElements'], 'stack', ['scene', 'scene list', 'section', 'act', 'reorder', 'rearrange', 'move a scene'], { press: [front('parts')], needs: 'script' }),
+  tool('scenes', 'scriptScenesCol', ['scriptElements'], 'stack', ['scene', 'scene list', 'section', 'act', 'reorder', 'rearrange', 'move a scene'], { press: [front('parts')], keys: '[data-scene-li][data-here] [data-scene]', needs: 'script' }),
   tool('newscene', 'scriptNewScene', ['scriptScenesCol'], 'stack', ['new scene', 'add a scene', 'next scene', 'start a scene'], { press: [front('parts')], light: '[data-scene-new]', needs: 'script' }),
   element('scene', 'scriptElScene', ['slugline', 'slug line', 'int', 'ext', 'heading']),
   element('action', 'scriptElAction', ['action', 'description', 'stage direction']),
@@ -161,17 +163,20 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('map', 'findMap', ['findNewBoard'], 'board', ['map', 'land', 'places', 'world', 'star chart', 'town', ...making('map')], { go: 'map' }),
   tool('page', 'findNewPage', ['findLeftRail'], 'page', ['start', 'write something', 'diary', 'journal entry', ...making('page', 'story')], { go: 'new' }),
   tool('board', 'findNewBoard', ['findLeftRail'], 'board', making('board'), { go: 'new' }),
+  // forty pages from the keyboard (NOMAD, Dec 26): "script" and "new script" found nothing, and "screenplay" found a Board only. It makes one at once, as New's own tile does
+  tool('script', 'findNewScript', ['findLeftRail'], 'page', ['screenplay', 'teleplay', ...making('script', 'screenplay')], { go: 'script' }),   // (a stage play is its own preset, with a play's page)
   // FABLE'S LIST (Dec 25, 2:23 am): each a thing a writer types
-  tool('track', 'trackChanges', ['inkLetterText'], 'check', ['track changes', 'revisions', 'redline', 'suggestions'], { press: ['[data-mode-key="revise"]', front('text')], light: '[data-track-switch]', needs: 'prose' }),
+  tool('track', 'trackChanges', ['inkLetterText'], 'check', ['track changes', 'revisions', 'redline', 'suggestions', 'edits', 'what did i change', 'what changed'], { press: ['[data-mode-key="revise"]', front('text')], light: '[data-track-switch]', needs: 'prose' }),
   tool('comment', 'marksComment', ['findFeedback'], 'note', ['comment', 'note in the margin', 'annotate'], { go: 'comment', needs: 'prose' }),
   tool('highlight', 'findHighlight', ['findFeedback'], 'pen', ['highlight', 'mark the words', 'color the words'], { press: [back('tutor')], light: '[data-mark-colour]', needs: 'prose' }),
+  tool('checkscript', 'scriptCheck', ['findFeedback'], 'check', ['check my script', 'script check', 'mistakes', 'errors', 'problems', 'proofread'], { press: [back('tutor'), '[data-fb-foot="checks"] .wz-fb-foot-head'], light: '[data-script-check-go]', needs: 'script' }),
   tool('tableread', 'tableRead', ['findFeedback'], 'voice', ['table read', 'read the script', 'voices', 'listen'], { press: [back('tutor')], light: '[data-read-aloud]', needs: 'script' }),
   tool('print', 'exportPrint', ['exportTitle'], 'export', ['print', 'printer', 'paper copy'], { go: 'export', needs: 'page' }),
   tool('import', 'reorgImportDraft', ['findNewPage'], 'page', ['import', 'open a file', 'bring in', 'word file', 'scrivener', 'final draft'], { go: 'import' }),
   tool('numbers', 'pageSetupNumbers', ['inkLetterText', 'findPageSettings'], 'lines', ['page numbers', 'numbering'], { press: SETUP, needs: 'prose' }),
   tool('spacing', 'pageSetupLineSpacing', ['inkLetterText', 'findPageSettings'], 'lines', ['line spacing', 'double space', 'double spaced', 'single spaced', 'one and a half', '1.5', 'leading'], { press: SETUP, needs: 'prose' }),
   tool('goal', 'findWordGoal', ['stripSettings', 'findSession'], 'check', ['word goal', 'goal', 'timer', 'word count', 'sprint', 'progress', 'stats', 'statistics', 'streak', 'how many words', 'pomodoro'], { press: [rail('settings'), '[data-session-fold]'], needs: 'page' }),   // (a Board has no Session)
-  tool('rename', 'scriptRename', ['reorgMiddleNames'], 'replace', ['rename', 'rename everywhere', 'change a name'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
+  tool('rename', 'scriptRename', ['reorgMiddleNames'], 'replace', ['rename', 'rename everywhere', 'change a name'], { press: [front('names')], light: '[data-cast-rename]', elsewhere: middle('names'), needs: 'names' }),
   tool('forge', 'castForge', ['reorgMiddleNames'], 'people', ['name forge', 'name ideas', 'make up a name', 'name generator', 'random name', 'dice'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
   tool('silhouettes', 'diceSil', ['reorgMiddleNames'], 'people', ['silhouettes', 'portrait', 'figure of a person'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
   tool('terrain', 'terrainDoor', ['findMap'], 'board', ['terrain', 'randomize', 'land', 'mountains', 'coast'], { light: '[data-map-tool="land"]', needs: 'map' }),
@@ -197,6 +202,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   flip('iconnames', 'settingsRailNames', ['names on icons', 'icon names', 'rail names', 'labels'], '[data-rail-names-switch]'),
   flip('turnsound', 'findTurnSound', ['page turn sound', 'page-turn', 'turning sound'], '.wz-cascade-turnsound'),
   flip('offernames', 'settingsOfferNames', ['offer to connect', 'name i type', 'connect a name'], '[data-offer-names]'),
+  flip('sectionquestions', 'sectionQuestions', ['questions', 'gray question', 'hint', 'hints'], '[data-section-questions]'),
   flip('noerase', 'settingsNoErasing', ['no erasing', 'erasing', 'forward only', 'backspace'], '[data-no-erasing]'),
   flip('askdelete', 'settingsAskBeforeDelete', ['ask before deleting', 'confirm delete', "don't ask me again"], '[data-ask-delete]'),
   flip('freeprompts', 'settingsFreePrompts', ['prompts', 'writing prompts', 'sprint prompts'], '[data-sprint-use]', { ai: true }),

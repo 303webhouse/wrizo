@@ -9,6 +9,10 @@ import { exportPageFiles, safeFilenameBase, dateStampFallback } from './pageExpo
 import { compareSections } from './place';
 import { getBinderPages, getJournalEntry, getProject, isAutoSet } from './persistence';
 import { docCalled } from './docName';
+import { numberScenes, type SceneSides } from './sceneNumbers';
+
+// each Section's scene numbers by element id, where she asked for them (Fable, Dec 26): a stage play has none
+type Numbers = readonly (ReadonlyMap<string, string> | undefined)[];
 
 // her line as both formats take it: newlines one way, capitals where the screen draws capitals
 const said = (el: ScriptEl, form?: ScriptForm): string => {
@@ -75,7 +79,7 @@ function fountainTitle(t: TitleSheetFields | null): string {
   return out.join('\n');
 }
 
-export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = [], names: (string | undefined)[] = []): string {
+export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = [], names: (string | undefined)[] = [], numbers: Numbers = []): string {
   const blocks: string[] = [];
   // where a Section has a name, each goes under Fountain's own section line, which never prints (a bare "#" for one with none), so they come back apart and named
   const named = names.some((n) => n?.trim());
@@ -90,7 +94,8 @@ export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | n
         continue;
       }
       speaking = el.t === 'character';
-      blocks.push(el.t === 'scene' ? heading(text)
+      const number = numbers[at]?.get(el.id);
+      blocks.push(el.t === 'scene' ? (number === undefined ? heading(text) : `${heading(text)} #${number}#`)
         : el.t === 'character' ? cue(text, spokenUnder(elements, el))
         : el.t === 'transition' ? transition(text)
         : el.t === 'action' ? action(text)
@@ -117,11 +122,14 @@ const xml = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\
 
 const paragraph = (attr: string, text: string): string => `    <Paragraph ${attr}>\n      <Text>${xml(text)}</Text>\n    </Paragraph>`;
 
-export function fdxText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = []): string {
+export function fdxText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = [], numbers: Numbers = []): string {
   // one paragraph per line: a line break inside an element starts another of the same type
   // a play's At Rise sits where a screenplay's Shot does: it goes out as the direction it is
   const kind = (el: ScriptEl, form?: ScriptForm): string => (form && el.t === 'shot' ? 'Action' : FDX_TYPE[el.t] ?? 'General');
-  const body = sections.flatMap((elements, at) => elements.flatMap((el) => said(el, forms[at]).split('\n').filter((l) => l.trim()).map((l) => paragraph(`Type="${kind(el, forms[at])}"`, l))));
+  const body = sections.flatMap((elements, at) => elements.flatMap((el) => {
+    const number = numbers[at]?.get(el.id);
+    return said(el, forms[at]).split('\n').filter((l) => l.trim()).map((l, i) => paragraph(`Type="${kind(el, forms[at])}"${number !== undefined && !i ? ` Number="${xml(number)}"` : ''}`, l));
+  }));
   const out = ['<?xml version="1.0" encoding="UTF-8" standalone="no" ?>', '<FinalDraft DocumentType="Script" Template="No" Version="1">', '  <Content>', ...body, '  </Content>'];
   if (title) {
     const centred = [title.title.toUpperCase(), title.author ? 'by' : '', title.author].filter(Boolean).map((l) => paragraph('Alignment="Center"', l));
@@ -140,7 +148,7 @@ export interface ScriptFile { filename: string; content: string; mime: string; t
  * The file for this screenplay page: the whole script (every screenplay Section in her order, an empty one adding nothing, the Title Page leading), or the page alone when it
  * belongs to no Project. The caller flushes the open page's typing first.
  */
-export function scriptFile(entryId: string, format: 'fountain' | 'fdx'): ScriptFile {
+export function scriptFile(entryId: string, format: 'fountain' | 'fdx', sides?: SceneSides): ScriptFile {
   const entry = getJournalEntry(entryId);
   if (!entry) throw new Error('no script');
   const project = entry.projectId ? getProject(entry.projectId) : null;
@@ -159,8 +167,16 @@ export function scriptFile(entryId: string, format: 'fountain' | 'fdx'): ScriptF
   } else {
     name = exportPageFiles(entry).base;
   }
-  const sections = parts.map(scriptElements), forms = parts.map(scriptFormOf);
+  const forms = parts.map(scriptFormOf), numbers: (ReadonlyMap<string, string> | undefined)[] = [];
+  let scenes = 0;
+  const sections = parts.map(scriptElements).map((elements, at) => {
+    if (!sides || forms[at]) return elements;
+    const n = numberScenes(elements, scenes);
+    scenes = n.count;
+    numbers[at] = n.numbers;
+    return n.elements;
+  });
   return format === 'fountain'
-    ? { filename: `${name}.fountain`, content: fountainText(sections, title, forms, parts.map((p) => p.pageSettings?.name)), mime: 'text/plain', titleUnread }
-    : { filename: `${name}.fdx`, content: fdxText(sections, title, forms), mime: 'application/xml', titleUnread };
+    ? { filename: `${name}.fountain`, content: fountainText(sections, title, forms, parts.map((p) => p.pageSettings?.name), numbers), mime: 'text/plain', titleUnread }
+    : { filename: `${name}.fdx`, content: fdxText(sections, title, forms, numbers), mime: 'application/xml', titleUnread };
 }

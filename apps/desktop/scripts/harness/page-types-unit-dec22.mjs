@@ -240,8 +240,10 @@ async function checks(T, W) {
   ok('P10: a tab that is not built is not given: a Paper that picks Names with only Ink built keeps today\'s (Ink), and a Poem that picks Figures with Figures not built keeps Ink; Names is the story\'s (names-story), so a script\'s Names alone does not build it',
     mid(chosen('paper', 'names'), inkAlone) === 'ink' && menus(chosen('paper', 'names'), inkAlone)?.swapped === false && mid(chosen('poem', 'figures'), inkAlone) === 'ink' && mid(chosen('paper', 'names'), new Set(['ink', 'names-script'])) === 'ink' && mid(chosen('paper', 'names'), new Set(['ink', 'names-story'])) === 'names',
     [mid(chosen('paper', 'names'), inkAlone), mid(chosen('paper', 'names'), new Set(['ink', 'names-script']))]);
-  ok('P10: a script, a Board and a Page with no type have no middle tab to swap, whatever is stored with them',
-    mid(facts({ pageType: 'script', middleTab: 'figures' })) === 'names' && mid(facts({ pageType: 'board', middleTab: 'figures', menuType: 'paper' })) === 'ink' && menus(facts({ middleTab: 'figures' }))?.type === null && mid(facts({ middleTab: 'figures' })) === 'ink' && menus(facts({ pageType: 'script', middleTab: 'figures' }))?.swapped === false,
+  ok('P10: a script and a Board have no middle tab to swap, whatever is stored with them; a Page with no type has (Fable, Dec 26), and is given no type or tool list by it',
+    // PARKED - SUPERSEDED (Fable, Dec 26: a Page with no type yet picks its middle tab too; a table was out of reach on every new Page), verbatim:
+    //> mid(facts({ pageType: 'script', middleTab: 'figures' })) === 'names' && mid(facts({ pageType: 'board', middleTab: 'figures', menuType: 'paper' })) === 'ink' && menus(facts({ middleTab: 'figures' }))?.type === null && mid(facts({ middleTab: 'figures' })) === 'ink' && menus(facts({ pageType: 'script', middleTab: 'figures' }))?.swapped === false,
+    mid(facts({ pageType: 'script', middleTab: 'figures' })) === 'names' && mid(facts({ pageType: 'board', middleTab: 'figures', menuType: 'paper' })) === 'ink' && menus(facts({ middleTab: 'figures' }))?.type === null && mid(facts({ middleTab: 'figures' })) === 'figures' && mid(facts({ middleTab: 'names' })) === 'names' && mid(facts({ middleTab: 'bogus' })) === 'ink' && menus(facts({ middleTab: 'figures' }))?.tools === null && menus(facts({ pageType: 'script', middleTab: 'figures' }))?.swapped === false,
     [mid(facts({ pageType: 'script', middleTab: 'figures' })), mid(facts({ middleTab: 'figures' }))]);
   const withInk = menus(chosen('story', 'figures', { hasInk: true }));
   // SUCCESSOR (Fable, Dec 23, 8:53 am: "she may pick Names on a Page with ink" - nothing is taken without her asking, and this is her asking). The former lines, verbatim:
@@ -261,8 +263,12 @@ async function checks(T, W) {
     keep('story', 'names') === null && keep('story', 'ink') === 'ink' && keep('paper', 'figures') === null && keep('paper', 'names') === 'names' && keep('story', 'bogus') === null && keep('script', 'ink') === null && keep(null, 'ink') === null && keep('blank', 'ink') === null && keep('blank', 'figures') === 'figures',
     [keep('story', 'names'), keep('story', 'ink'), keep('script', 'ink'), keep(null, 'ink')]);
   const offer = (t, b) => (typeof T.middleChoicesFor === 'function' ? T.middleChoicesFor(t, b) : null);
-  ok('P10: the menu at the head of Sections offers each BUILT tab on an ordinary Page (Ink always), and nothing on a script or an untyped Page',
-    J(offer('story', ALL_BUILT)) === J(['ink', 'names', 'figures']) && J(offer('story', inkAlone)) === J(['ink']) && J(offer('paper', new Set(['ink', 'figures']))) === J(['ink', 'figures']) && J(offer('script', ALL_BUILT)) === J([]) && J(offer(null, ALL_BUILT)) === J([]),
+  // PARKED - SUPERSEDED (Fable, Dec 26: a Page with no type yet picks its middle tab too; a table was out of reach on every new Page), verbatim:
+  //> ok('P10: the menu at the head of Sections offers each BUILT tab on an ordinary Page (Ink always), and nothing on a script or an untyped Page',
+  ok('P10: Page Settings offers each BUILT tab on an ordinary Page, typed or not (Ink always), and nothing on a script',
+    // PARKED - SUPERSEDED (Fable, Dec 26: a Page with no type yet picks its middle tab too; a table was out of reach on every new Page), verbatim:
+    //> J(offer('story', ALL_BUILT)) === J(['ink', 'names', 'figures']) && J(offer('story', inkAlone)) === J(['ink']) && J(offer('paper', new Set(['ink', 'figures']))) === J(['ink', 'figures']) && J(offer('script', ALL_BUILT)) === J([]) && J(offer(null, ALL_BUILT)) === J([]),
+    J(offer('story', ALL_BUILT)) === J(['ink', 'names', 'figures']) && J(offer('story', inkAlone)) === J(['ink']) && J(offer('paper', new Set(['ink', 'figures']))) === J(['ink', 'figures']) && J(offer('script', ALL_BUILT)) === J([]) && J(offer(null, ALL_BUILT)) === J(['ink', 'names', 'figures']) && keep(null, 'figures') === 'figures' && keep(null, 'bogus') === null,
     [offer('story', ALL_BUILT), offer('story', inkAlone), offer('script', ALL_BUILT)]);
   const fz = deepFreeze(facts({ menuType: 'paper', middleTab: 'names', texts: ['Her words.'] }));
   let threw2 = null; try { menus(fz); keep('paper', 'names'); } catch (e) { threw2 = String(e.message); }
@@ -314,7 +320,10 @@ MUTANTS.push(
   //>['the type\'s own tab is stored', swap('  if (choice === shown(RULES[type].tab)) return null;\n', ''), /^P10/],
   //>['a swap changes the hidden tools too', swap('hiddenTools, front, more, hiddenQuestions', 'hiddenTools: swapped ? [] : hiddenTools, front, more, hiddenQuestions'), /^P10/],
   ['a tab that is not built is given anyway', swap('const taken = picked !== null && built.has(keyOf(picked));', 'const taken = picked !== null;'), /^P10/],
-  ['a script reads the swap', swap("if (type && type !== 'script' && CHOSEN.includes(type) && CHOICES", "if (type && CHOICES"), /^P10/],
+  // PARKED - SUPERSEDED (Fable, Dec 26: a Page with no type picks one too, so the line asks for a type first), verbatim:
+  //> ['a script reads the swap', swap("if (type && type !== 'script' && CHOSEN.includes(type) && CHOICES", "if (type && CHOICES"), /^P10/],
+  ['a script reads the swap', swap("if (type ? type !== 'script' && CHOSEN.includes(type) && CHOICES", "if (type ? CHOICES"), /^P10/],
+  ['a Board reads the swap', swap(": facts.pageType !== 'board' && CHOICES.includes(tab)) return tab;", ": CHOICES.includes(tab)) return tab;"), /^P10/],
   ['ink on the Page outranks her pick again', swap('if (taken) middle = picked as MiddleTab;', "if (taken && !(keepInk && picked !== 'ink')) middle = picked as MiddleTab;"), /^P10/],
   ['the type\'s own tab is stored', swap('  if (choice === shown(RULES[type].tab) && !hasInk) return null;\n', ''), /^P10/],
   ['a swap changes the hidden tools too', swap('hiddenTools, front, more, hiddenQuestions', 'hiddenTools: taken ? [] : hiddenTools, front, more, hiddenQuestions'), /^P10/],

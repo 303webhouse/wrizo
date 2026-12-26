@@ -33,7 +33,7 @@ export function pageHasInk(entryId: string): boolean {
 export function middleOf(entryId: string): Middle {
   const entry = getJournalEntry(entryId);
   const type = entry ? menuTypeOf(entryId) : null;
-  if (!entry || !type || type === 'script') return 'ink';
+  if (!entry || type === 'script' || entry.pageType === 'board') return 'ink';
   const stored = (docSettingsOf(entryId) as { middleTab?: unknown }).middleTab ?? (entry.pageSettings as unknown as { middleTab?: unknown } | undefined)?.middleTab;
   const middle = menusFor({ pageType: entry.pageType, menuType: type, middleTab: typeof stored === 'string' ? stored : null, hasInk: pageHasInk(entryId) }).middle;
   return middle === 'names' || middle === 'figures' ? middle : 'ink';

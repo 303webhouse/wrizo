@@ -5,7 +5,7 @@
 //   GD2  MLA, PDF: the same, in the Times face, double spaced as Word sets it
 //   GD3  APA, Word and PDF: the Title Page as she filled it, the title bold over the first page of text, "Abstract" and "References" centred, the abstract not indented
 //   GD4  Chicago: no number on the Title Page, the numbers running on after it
-//   GD5  with no guide the files are as they were: Courier Prime, no indent, the file's title as a heading
+//   GD5  with no guide the files are as they were: the PDF in Times New Roman since Dec 26, no indent, the file's title as a heading
 //   GD6  her Word file comes back as the same Sections, her single new lines still single
 //   GD7  Header typed: it stands for the surname
 // Run: node scripts/harness/export-guides-dec25.mjs  (from apps/desktop; browserless: needs no box turn)
@@ -162,7 +162,9 @@ try {
   const pPub = S.readPublication(plain.ids[0]);
   const pw = word(pPub);
   const pPages = await print(pPub);
-  ok('GD5 with no guide the files are as they were', !pPages[0]?.family && !para(pw, P1)?.indent && !para(pw, P1)?.close && !!para(pw, 'Keeping the Light')?.heading, [pPages[0]?.family ?? 'courier', para(pw, P1), para(pw, 'Keeping the Light')]);
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"):
+  //> ok('GD5 with no guide the files are as they were', !pPages[0]?.family && !para(pw, P1)?.indent && !para(pw, P1)?.close && !!para(pw, 'Keeping the Light')?.heading, [pPages[0]?.family ?? 'courier', para(pw, P1), para(pw, 'Keeping the Light')]);
+  ok('GD5 with no guide the files are as they were, the PDF in Times New Roman', /Tinos/.test(pPages[0]?.family ?? '') && !para(pw, P1)?.indent && !para(pw, P1)?.close && !!para(pw, 'Keeping the Light')?.heading, [pPages[0]?.family ?? 'courier', para(pw, P1), para(pw, 'Keeping the Light')]);
 
   const read = await S.readDocx(new Uint8Array(w.bytes), { parse: parseXml });
   const into = S.createBinder('Where it comes back');

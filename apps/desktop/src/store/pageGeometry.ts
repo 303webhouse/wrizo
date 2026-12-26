@@ -28,6 +28,13 @@ export const WORD_SINGLE: Readonly<Record<string, number>> = {
   'Courier Prime': 1.123, 'Chakra Petch': 1.300,
 };
 export const wordSingle = (face: string | undefined, measured?: number): number => WORD_SINGLE[face ?? WORD_FACE] ?? measured ?? WORD_SINGLE[WORD_FACE]!;
+/** A face's capital height and its ascent over its em, off the same tables, for a drop cap in Word (Dec 26). */
+export const WORD_CAP: Readonly<Record<string, { cap: number; ascent: number }>> = {
+  'Times New Roman': { cap: 0.662, ascent: 0.891 }, Arial: { cap: 0.716, ascent: 0.905 },
+  'Crimson Pro': { cap: 0.573, ascent: 0.896 }, Lora: { cap: 0.7, ascent: 1.006 }, 'EB Garamond': { cap: 0.65, ascent: 1.007 }, 'Source Serif 4': { cap: 0.67, ascent: 1.036 },
+  Figtree: { cap: 0.7, ascent: 0.95 }, 'Source Sans 3': { cap: 0.66, ascent: 1.024 }, 'Titillium Web': { cap: 0.692, ascent: 1.133 }, 'Atkinson Hyperlegible': { cap: 0.668, ascent: 0.95 },
+  'Courier Prime': { cap: 0.58, ascent: 0.781 }, 'Chakra Petch': { cap: 0.7, ascent: 0.992 },
+};
 
 const pt = (twips: number): number => twips / 20;
 const oneLine = (points: number): number => points * WORD_SINGLE[WORD_FACE]!;   // the head and the foot carry no face of their own: the file's
@@ -44,7 +51,7 @@ export function pageBody(s: PageSetup, any: { head: boolean; foot: boolean } = {
   const number = (at: 'head' | 'foot') => s.pageNumbers.on && (at === 'head') === (s.pageNumbers.placement === 'top-right');
   const height = (at: 'head' | 'foot'): number => {
     const text = at === 'head' ? s.headers : s.footers;
-    let h = text.on && text.text ? oneLine(HEAD_POINTS) : 0;
+    let h = text.on && (at === 'head' ? headWords(s) : text.text) ? oneLine(HEAD_POINTS) : 0;
     // a foot that holds only a number keeps the paragraph's 12 pt below it (the file's first foot, written as it always was)
     if (number(at)) h += oneLine(NUMBER_POINTS) + (h || at === 'head' ? 0 : PARA_GAP_PT);
     if (!h && any[at]) h = oneLine(NUMBER_POINTS);
@@ -56,9 +63,11 @@ export function pageBody(s: PageSetup, any: { head: boolean; foot: boolean } = {
   return { top, bottom, body: paperOf(s).h - top - bottom };
 }
 
+/** The words at a setup's head: its one line, or a printed book's pair (either side of it). */
+const headWords = (s: PageSetup): string => (s.running ? s.running.left || s.running.right : s.headers.text);
 /** Whether a setup stands anything at the head or the foot of its pages. */
 export const standsAt = (s: PageSetup): { head: boolean; foot: boolean } => ({
-  head: !!(s.headers.on && s.headers.text) || (s.pageNumbers.on && s.pageNumbers.placement === 'top-right'),
+  head: !!(s.headers.on && headWords(s)) || (s.pageNumbers.on && s.pageNumbers.placement === 'top-right'),
   foot: !!(s.footers.on && s.footers.text) || (s.pageNumbers.on && s.pageNumbers.placement !== 'top-right'),
 });
 

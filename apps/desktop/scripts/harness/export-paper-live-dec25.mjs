@@ -5,7 +5,7 @@
 //   PL3 Export Word writes A4
 //   PL4 the PDF way keeps the pick: its pictured page is A4, and the file's pages are A4
 //   PL5 Print draws A4 pages and tells the printer A4
-//   PL6 the window closed, to the Desk and back, no reload: Letter again (nothing is kept), and the file is Letter
+//   PL6 the window closed, to the Desk and back, no reload: the A4 she picked is kept (Nick, Dec 26), and "As My Pages Have It" gives Letter again
 //   PL7 This Project (two Docs in one Project): the same row; A4 gives an A4 picture and A4 files
 //   PL8 to the Desk and back, no reload: This Project again, on Letter, and A4 works again (the window's part is loaded late)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_RAIL_GROWS: '1' });
@@ -86,7 +86,12 @@ try {
     await ev("location.hash = '#/page/paper'; null"); await there(); await sleep(1500);
     const again = await open('docx'); await sleep(1000);
     const p6 = await now('docx'), w6 = await file();
-    ok('PL6 closed, to the Desk and back, no reload: Letter again (nothing is kept), and the file is Letter', again && p6.on === 'letter' && Math.abs(p6.ratio - LETTER) < 0.012 && w6.includes('w:w="12240" w:h="15840"') && !w6.includes('11906'), { p6, w6 });
+    // SUPERSEDED (Nick, Dec 26, 2:41 am: her export picks are kept with the Page), the old line verbatim:
+    //   ok('PL6 closed, to the Desk and back, no reload: Letter again (nothing is kept), and the file is Letter', again && p6.on === 'letter' && Math.abs(p6.ratio - LETTER) < 0.012 && w6.includes('w:w="12240" w:h="15840"') && !w6.includes('11906'), { p6, w6 });
+    await press(W + ' [data-format-back]', 600);
+    await shaped('docx', LETTER);
+    const p6b = await now('docx'), w6b = await file();
+    ok('PL6 closed, to the Desk and back, no reload: the A4 she picked is kept, and the file is A4; "As My Pages Have It" gives Letter again', again && p6.on === 'a4' && a4Word(w6) && p6b.on === 'letter' && Math.abs(p6b.ratio - LETTER) < 0.012 && w6b.includes('w:w="12240" w:h="15840"') && !w6b.includes('11906'), { p6, w6, p6b, w6b });
     await close();
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The Keeper'); ['Nights', 'Mornings'].forEach((name, i) => { const b = W.wrizoCreateBinder(name, 'essay', d.id, 'academic'), id = 'pr' + i; W.wrizoCreateJournalPage({ id, text: ${J(TEXT)}, source: 'page', origin: 'project', createdAt: '2026-12-25T00:00:0' + (2 + i) + '.000Z' }); W.wrizoPatchEntry(id, { projectId: b.id, pageType: 'manuscript', orderIndex: 0 }); }); return W.wrizoFlushNow(); })()`);
     const inProject = async () => {

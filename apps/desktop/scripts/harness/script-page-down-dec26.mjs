@@ -3,6 +3,7 @@
 //   D2  her column comes back after a short line; the next letter lands where the caret is, and the view does not jump
 //   D3  Page Up the same number of times is where she began
 //   D4  Page Down to the end is the end of the last line; Page Up to the top is the start of the first
+//   D7  (NOMAD, Dec 26) at the end her last line stands well inside the view, and one Page Down more moves nothing
 //   D5  no word has changed; one Undo takes the letter back
 //   D6  Free Write: the writing stays on its line
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -30,7 +31,8 @@ try {
       const b0 = await at(); await app.typeKeys('x'); await sleep(400); const b1 = await at(); await key('z', { ctrl: true, wait: 400 }); const b2 = await at(); await key('PageUp'); await key('PageUp'); await key('PageUp'); const back = await at();
       ok(`${tag} D2 the next letter lands there, and the view does not jump`, b1?.i === b0?.i && b1.n === b0.n + 1 && Math.abs(b1.top - b0.top) <= 2, { b0, b1 });
       ok(`${tag} D3 Page Up as often is where she began`, !!back && Math.abs(back.i - p[0].i) <= 1 && back.top <= p[0].top + 4 && back.seen, { from: p[0], back });
-      for (let k = 0; k < 16; k += 1) await key('PageDown', { wait: 140 }); const end = await at(); for (let k = 0; k < 18; k += 1) await key('PageUp', { wait: 140 }); const top = await at();
+      for (let k = 0; k < 16; k += 1) await key('PageDown', { wait: 140 }); const end = await at(); const sits = () => ev("(() => { const a = document.querySelector('.script-el-active'); let p = a.parentElement; while (p && !/auto|scroll/.test(getComputedStyle(p).overflowY)) p = p.parentElement; const v = p.getBoundingClientRect(); return [Math.round((a.getBoundingClientRect().bottom - v.top) / v.height * 100), Math.round(p.scrollTop)]; })()"), s0 = await sits(); await key('PageDown', { wait: 400 }); const s1 = await sits();
+      ok(`${tag} D7 at the end her last line stands well inside the view, and one more Page Down moves nothing`, s0[0] >= 25 && s0[0] <= 98 && Math.abs(s1[1] - s0[1]) <= 2, { s0, s1 }); for (let k = 0; k < 18; k += 1) await key('PageUp', { wait: 140 }); const top = await at();
       ok(`${tag} D4 to the end is the end of the last line, to the top the start of the first`, end?.i === 119 && end.n === end.of && end.seen && top?.i === 0 && top.n === 0 && top.top <= 60, { end, top });
       ok(`${tag} D5 no word has changed, and one Undo took the letter back`, b2?.i === b0?.i && (await words()) === was, { b2 });
       await key('End', { ctrl: true }); await key('Escape', { wait: 900 }); await app.key('Tab', { shift: true }); await sleep(200); for (const [type, more] of [['keyDown', { text: '\r' }], ['keyUp', {}]]) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, ...more }); await sleep(1700); await ev("document.querySelector('.script-el-active')?.focus(); null"); await sleep(200); const f0 = await at(); await key('PageUp'); const f1 = await at();

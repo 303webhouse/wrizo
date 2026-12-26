@@ -1,5 +1,5 @@
 import type { JournalEntry } from '../types';
-import { specialOf } from '../reorg/docKinds';
+import { bookPageOf, specialOf } from '../reorg/docKinds';
 import { citesIn } from './citeMarks';
 import { guideOf, sourceCards } from './citePrinter';
 import { getJournalEntries, getProject, isAutoSet } from './persistence';
@@ -48,7 +48,8 @@ export interface ContentsRow { id: string; name: string; level: number }
 export function contentsRows(id: string, sections: ReadonlyArray<ContentsRow & { bare?: boolean; map?: unknown }>): ContentsRow[] {
   const at = sections.findIndex((s) => s.id === id);
   // (a Map Section with no land to draw puts nothing in the file, so it is not listed)
-  return at < 0 ? [] : sections.slice(at + 1).flatMap((s) => (s.name.trim() && !(s.bare && !s.map) ? [{ id: s.id, name: s.name.trim(), level: s.level }] : []));
+  // (a book's front pages are never listed; About the Author is, though no name is printed over it: Fable, Dec 26)
+  return at < 0 ? [] : sections.slice(at + 1).flatMap((s) => { const page = bookPageOf(s.name); return s.name.trim() && page !== 'copyright' && page !== 'dedication' && page !== 'epigraph' && !(s.bare && !s.map && page !== 'about') ? [{ id: s.id, name: s.name.trim(), level: s.level }] : []; });
 }
 
 /** The sources her words cite. */

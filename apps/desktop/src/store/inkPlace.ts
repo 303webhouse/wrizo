@@ -129,14 +129,17 @@ export async function inkMarks(id: string): Promise<InkMark[]> {
       const share = Math.min(c.box.y1, p.box.y1) - Math.max(c.box.y0, p.box.y0);
       if (share > best) { best = share; near = p; }
     }
-    if (near && best < -NEAR) near = null;
+    // IN ROOM OF ITS OWN (Fable, Dec 26): a mark that shares no height with any paragraph, with words above it, stands after the paragraph above; a file gives it its own room, so her next words stand under it
+    const above = best <= 0 ? [...(laid?.paras ?? [])].reverse().find((p) => p.box.y1 <= c.box.y0 + 0.012) : undefined;
+    if (above) near = above;
+    else if (near && best < -NEAR) near = null;
     const at = near?.box ?? column;
     const H = near ? Math.max(0.001, at.y1 - at.y0) : W;
     const w = (c.box.x1 - c.box.x0) / W, h = (c.box.y1 - c.box.y0) / H;
     out.push({
       by: near?.key ?? '', nth: near?.nth ?? 0,
       x: (c.box.x0 - at.x0) / W, y: near ? (c.box.y0 - at.y0) / H : 0, w, h,
-      ...(near && w >= 0.6 && h >= 0.8 ? { round: true as const } : {}),
+      ...(above ? { room: true as const } : near && w >= 0.6 && h >= 0.8 ? { round: true as const } : {}),
       ...(await picture(strokes, c.of, c.box, width)),
     });
   }

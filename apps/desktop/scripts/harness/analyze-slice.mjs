@@ -23,6 +23,7 @@
 // Run (from apps/desktop; dist-web built; needs a box turn):  node scripts/harness/analyze-slice.mjs
 import { withHarness } from '../runtime-verify.mjs';
 import { presser } from './visual-ink/press.mjs';
+import { menuAt, openFoot } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
@@ -84,8 +85,11 @@ await withHarness(async (app) => {
     await wait('!!window.wrizoPrefs', 15000);
     await app.evalJs(`window.wrizoPrefs.set('noAi', { on: ${noAi} })`);
     await sleep(900);
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    if (tab && (await app.evalJs(TABS)).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
+    // (menus of Dec 25: the lenses, the counts and Analyze stand under Checks at the menu's foot, her Facts and notes under What the AI Keeps; the menu opens at its tab)
+    //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    //> if (tab && (await app.evalJs(TABS)).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
+    if (tab && (await app.evalJs(TABS)).includes('tutor')) { await menuAt(app, 'right', 'tutor'); await sleep(400); await openFoot(app, ['checks']); }
+    else if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
     await sleep(400);
   };
   const caretAt = async (n) => app.evalJs(`(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); const node = w.nextNode(); if (!node) return; getSelection().collapse(node, Math.min(${n}, node.length)); })()`);
@@ -134,7 +138,9 @@ await withHarness(async (app) => {
   const fit = await app.evalJs(`(() => { const d = document.querySelector('[data-analyze]'); const sc = d.querySelector('.wz-an-scroll'); const tops = [...d.querySelectorAll('[data-an-go]')].map((b) => Math.round(b.getBoundingClientRect().top));
     const dock = document.querySelector('.wz-tutor-dock-btn')?.getBoundingClientRect(); const c = document.querySelector('[data-analyze-card]').getBoundingClientRect();
     return { tops, below: sc.scrollHeight - sc.clientHeight, dock: !!dock, over: !!dock && dock.left < c.right && dock.right > c.left && dock.top < c.bottom && dock.bottom > c.top }; })()`);
-  ok('S4: go to is one line, nothing under the fold, the card clear of the dock button', new Set(fit.tops).size === 1 && fit.below <= 0 && fit.dock && !fit.over, J(fit));
+  // PARKED (menus of Dec 25: the dock button is not drawn). As it stood:
+  //> ok('S4: go to is one line, nothing under the fold, the card clear of the dock button', new Set(fit.tops).size === 1 && fit.below <= 0 && fit.dock && !fit.over, J(fit));
+  ok('S4 [successor: no dock button since the menus stand at the edge] go to is one line, nothing under the fold, the card clear of the dock button', new Set(fit.tops).size === 1 && fit.below <= 0 && !fit.over, J(fit));
 
   await type('Does the middle sag?');
   await press('[data-an-send]', 600);
@@ -206,6 +212,7 @@ await withHarness(async (app) => {
     await sleep(700);
     await app.evalJs("document.querySelector('#wz-tutor-tab-tutor')?.click()");
     await sleep(500);
+    await openFoot(app, ['checks']);   // (Analyze and the lenses stand under Checks since the menus of Dec 25)
     others[theme] = await app.evalJs("(() => ({ theme: document.documentElement.getAttribute('data-theme'), lenses: document.querySelectorAll('.wz-lens').length, card: !!document.querySelector('[data-analyze-card]') }))()");
   }
   // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor has the Analyze My Project card now; Flux and Nomad wait for theirs). The former line, verbatim:

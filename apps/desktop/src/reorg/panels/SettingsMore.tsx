@@ -4,6 +4,7 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
 import { pageStageOf } from '../pageStage';
 import { setRailNames, useRailNames } from '../railNames';
+import { setSectionQuestions, useSectionQuestions } from '../sectionAskHere';
 import { SessionGroup } from '../session/SessionGroup';
 import { AppSwitch } from '../../components/settings/Seg';
 
@@ -18,6 +19,18 @@ export function RailNamesRow() {
     /* D8: the rail's names, on until she takes them off; saved with the account */
     <button type="button" className="wz-cascade-switch" role="switch" data-rail-names-switch aria-checked={named ? 'true' : 'false'} onClick={() => setRailNames(!named)}>
       <span>{t('settingsRailNames')}</span>
+      <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+    </button>
+  );
+}
+
+/** The questions a Preset's empty Sections ask (reorg/sectionAskHere.ts; Fable, Dec 26): beside the other thing the app offers her while she writes. This browser's alone. */
+export function SectionQuestionsRow() {
+  const { t } = useDeskLexicon();
+  const on = useSectionQuestions();
+  return (
+    <button type="button" className="wz-cascade-switch" role="switch" data-section-questions="" aria-checked={on ? 'true' : 'false'} onClick={() => setSectionQuestions(!on)}>
+      <span>{t('sectionQuestions')}</span>
       <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
     </button>
   );

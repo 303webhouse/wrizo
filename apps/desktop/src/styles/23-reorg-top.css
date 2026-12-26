@@ -274,6 +274,8 @@
 [data-theme='machina'] h2.reorg-pub-head{ font-size:1.2em; }
 [data-theme='machina'] h3.reorg-pub-head{ font-size:1.08em; }
 [data-theme='machina'] h4.reorg-pub-head{ font-size:1em; }
+/* a Section's name that no file prints, in every look (reorg/PublishView.tsx; Fable, Dec 26) */
+[data-theme] .reorg-pub .reorg-pub-part .reorg-pub-head[data-unprinted]{ font-size:.72em; font-weight:400; color:var(--ink-on-paper-low); }
 [data-theme='machina'] .reorg-pub-words{ white-space:pre-wrap; overflow-wrap:anywhere; }
 /* a figure on Publish's reading page and in the Export window's preview (Figures tip 7): set as a file sets it, in every theme's own ink */
 .reorg-pub-words figure.wz-fig, .wz-export-word figure.wz-fig{ white-space:normal; margin:14px 0; }

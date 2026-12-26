@@ -34,6 +34,10 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgLensLabel: 'Checks', myPresetLeftOther: 'Sources, Feedback and what the AI keeps',
   notesLimit: 'The AI has reached its limit for now. Try again later.', ccLimit: 'The AI has reached its limit for now. Try again later.',
   cardFieldDoc: 'Page',   // a field that links to a Page (G22a: "link · Page")
+  // A SECTION'S OWN MENU (the second-draft walk, Dec 26): one set of words in every look. Nomad read the plain table's "Move up", "Level in" and "Join to the one above",
+  // where Machina, Arbor and Flux said Move Up, Nest and Merge
+  reorgPartUp: 'Move Up', reorgPartDown: 'Move Down', reorgPartIn: 'Nest', reorgPartOut: 'Unnest', reorgPartJoin: 'Merge',
+  reorgPartsSplit: 'Split', reorgPartColourNone: 'No Color',   // (Fable, Dec 26: one word each, in every look)
   // Customize Nomad's "Menus on the Page" (NOMAD, round 2 D, Dec 21): the page she writes on, in every theme's table, though only Nomad shows the row
   themesMenusOnPage: 'Menus on the Page',
   themesMenusOnPageHint: 'the menus open from the page\'s edges; the stars and glints stop being doors',
@@ -251,7 +255,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   // the Export window (SCRIPT, Dec 23)
   exportWeb: { a: 'Web Page', f: 'Web Page', m: 'Web Page' },
   exportSectionsOf: { a: '{n} of {m} Sections', f: '{n} of {m} Sections', m: '{n} of {m} Sections' },
-  exportSubScenes: { a: 'A # Goes Between Sections. Their Names Stay Behind.', f: 'A # Goes Between Sections. Their Names Stay Behind.', m: 'A # Goes Between Sections. Their Names Stay Behind.' },
+  exportSubScenes: { a: 'A # goes between Sections. Their names stay behind.', f: 'A # goes between Sections. Their names stay behind.', m: 'A # goes between Sections. Their names stay behind.' },
   exportStop: { a: 'No Section Is Ticked To Go Out', f: 'No Section Is Ticked To Go Out', m: 'No Section Is Ticked To Go Out' },
   exportTickAll: { a: 'Tick Every Section', f: 'Tick Every Section', m: 'Tick Every Section' },
   exportGoHtml: { a: 'Export Web Page', f: 'Export Web Page', m: 'Export Web Page' },
