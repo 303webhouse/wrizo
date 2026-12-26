@@ -833,6 +833,10 @@ export function useBoardGestures({ handRef, handBoxRef, plainBox, lineRef, canva
       finish(false);
     };
 
+    // A FINGER'S DRAG IS HELD (Fable, Dec 26: in Nomad a tablet writer could not move a Card). Where a Card's words may scroll (Nomad keeps them so), the browser took the finger for that scroll and let the Card go.
+    // Once she has the Card the scroll is refused; before that a swipe scrolls as it did
+    const onTouchMove = (e: TouchEvent) => { if ((phase === 'dragging' || phase === 'resizing' || phase === 'turning') && e.cancelable) e.preventDefault(); };
+    canvas.addEventListener('touchmove', onTouchMove, { passive: false });
     connectEndRef.current = endConnect;
     document.addEventListener('contextmenu', onCtx, true);
     if (lineRef) lineRef.current.from = (from: string) => { const r = canvas.getBoundingClientRect(); enterConnect(from, false, new PointerEvent('pointerdown', { clientX: r.left + r.width / 2, clientY: r.top + 40, button: 0 })); };
@@ -859,6 +863,7 @@ export function useBoardGestures({ handRef, handBoxRef, plainBox, lineRef, canva
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onCancel);
+      canvas.removeEventListener('touchmove', onTouchMove);
       // FX11 S1 (FX8 review A1) — a viewport resize changes pageWidthPx, which
       // re-runs this effect: the old listeners are torn down here and fresh ones
       // (a new closure, phase='idle') re-attached. Without clearing the flag, a
