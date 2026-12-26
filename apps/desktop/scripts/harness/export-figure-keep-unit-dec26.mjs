@@ -1,8 +1,10 @@
 // THE COUNT KEEPS A FIGURE WHERE THE FILES DO (EXPORT, Dec 26). A picture or a table that fits at a page's foot stays there, whatever follows it: neither the Word file nor the PDF keeps a figure with the next
-// paragraph. 454fb2f1b made the count do so: a figure stands in the count as one line `# figure` (store/pageFigures.ts), which that tip's heading rule read as a heading of hers.
+// paragraph. 454fb2f1b made the count do so: a figure stands in the count as one line `# figure` (store/pageFigures.ts), which that tip's heading rule read as a heading of hers. And both files leave a
+// paragraph's room under a figure (7578bcc65 gave Word's its room), where the count left none.
 //   FK1  a figure that fits at a page's foot stays, and the page breaks in what follows it
 //   FK2  a figure that does not fit starts the next page, whole
 //   FK3  a heading of hers over a figure still goes with it
+//   FK4  a paragraph after a figure keeps the room a paragraph leaves
 // Run: node scripts/harness/export-figure-keep-unit-dec26.mjs  (from apps/desktop; browserless: needs no box turn)
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -14,11 +16,11 @@ const SRC = path.join(DESKTOP, 'src');
 
 let count = 0, fails = 0;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
-const done = () => { console.log(fails || count !== 3 ? `\nEXPORT-FIGURE-KEEP-UNIT-DEC26 VERIFY: FAIL - ${fails} failed of ${count} (3 expected)` : `\nEXPORT-FIGURE-KEEP-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== 3 ? 1 : 0); };
+const done = () => { console.log(fails || count !== 4 ? `\nEXPORT-FIGURE-KEEP-UNIT-DEC26 VERIFY: FAIL - ${fails} failed of ${count} (4 expected)` : `\nEXPORT-FIGURE-KEEP-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== 4 ? 1 : 0); };
 
 try {
   const res = await build({
-    stdin: { contents: "export { withFigures } from './store/pageFigures';\nexport { paragraphUnits, walkRun } from './store/pageBreaks';", resolveDir: SRC, loader: 'ts' },
+    stdin: { contents: "export { withFigures } from './store/pageFigures';\nexport { paragraphUnits, walkRun } from './store/pageBreaks';\nexport { framed } from './components/usePageBreaks';", resolveDir: SRC, loader: 'ts' },
     bundle: true, write: false, format: 'cjs', platform: 'node', logLevel: 'silent', loader: { '.css': 'empty' }, jsx: 'automatic',
     plugins: [{ name: 'files', setup(b) {
       b.onResolve({ filter: /\?worker/ }, (a) => ({ path: a.path, namespace: 'worker' })); b.onLoad({ filter: /.*/, namespace: 'worker' }, () => ({ contents: 'module.exports = class {};', loader: 'js' }));
@@ -34,7 +36,7 @@ try {
   Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 Chrome/128', onLine: true }, configurable: true, writable: true });
   const m = { exports: {} };
   new Function('require', 'module', 'exports', res.outputFiles[0].text)(require, m, m.exports);
-  const { withFigures, paragraphUnits, walkRun } = m.exports;
+  const { withFigures, paragraphUnits, walkRun, framed } = m.exports;
 
   // one row of the count's copy for each line of hers: a row of n screen lines, 20 high each; a blank one stands at one line and the walk gives it no room
   const laid = (rows) => {
@@ -62,6 +64,12 @@ try {
   {   // seven lines, her heading, the table: the heading does not stay alone at the foot
     const r = paged([['Her first words.', 7], [''], ['## The boats'], [''], ...TABLE], 4);
     ok('FK3 a heading of hers over a figure still goes with it', r.breaks[0] === at(r.l, 2), { breaks: r.breaks, heading: at(r.l, 2), figure: at(r.l, 4) });
+  }
+  {   // the Section framed as the count frames it (components/usePageBreaks.ts)
+    const l = laid([['Her first words.', 2], [''], ...TABLE, [''], ['What follows the table.', 2]]);
+    const out = framed(l, { H: 400, newPage: false, flowGap: false, lead: 0, spacing: 1 }, [{ from: 2, to: 6, h: 60 }]);
+    const after = out.find((u) => u.base === at(l, 8));
+    ok('FK4 a paragraph after a figure keeps the room a paragraph leaves', !!after && after.before > 0, { after, out });
   }
 } catch (e) {
   ok('crash', false, String(e && e.stack).slice(0, 600));
