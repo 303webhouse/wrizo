@@ -95,6 +95,14 @@
 .wz-export-faces button{ flex:none; min-height:var(--sz-menu-row-h); padding:0 14px; background:none; border:0; color:var(--text-hi); font-size:var(--sz-menu-row-words); text-align:left; cursor:pointer; }
 .wz-export-faces button:hover{ background:color-mix(in srgb, var(--text-hi) 7%, transparent); }
 .wz-export-faces button[aria-selected='true']{ box-shadow:inset 3px 0 0 var(--brass); }
+/* the paper's list (Fable, Dec 26): each size beside its own shape */
+.wz-export-face.wz-export-paper{ min-width:150px; }
+.wz-export-face.wz-export-paper span{ flex:1; text-align:left; }
+.wz-export-papers button{ display:flex; align-items:center; gap:8px; font-family:inherit; letter-spacing:inherit; }
+.wz-page-setup-row > .wz-export-note{ margin:0; }
+/* More (Fable, Dec 26): what most files never need, under one shut line that says what is picked there */
+.wz-export-face.wz-export-more{ align-self:flex-start; min-width:150px; }
+.wz-export-face.wz-export-more em{ flex:1; font-style:normal; text-align:left; opacity:.7; }
 .wz-export .wz-export-size{ width:56px; height:var(--sz-btn-h); box-sizing:border-box; padding:0 4px; text-align:center; background:none; border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:var(--sz-menu-row-words); }
 .wz-export-icon:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-export-format-foot{ margin-top:4px; }
@@ -148,6 +156,16 @@
 .wz-export-fdx p[data-type='Parenthetical']{ margin:0 25% 0 30%; }
 .wz-export-fdx p[data-type='Dialogue']{ margin:0 20% .7em 20%; }
 .wz-export-fdx p[data-type='Transition']{ text-align:right; }
+/* a printed book opens as it will (Fable, Dec 26): two pages side by side, the gutter a hair between them, as large as the picture's place lets both be */
+.wz-export-spread{ display:flex; justify-content:center; align-items:center; gap:2px; width:100%; min-width:0; container-type:size; }
+.wz-export-spread > .wz-export-sheet{ flex:none; height:auto; max-width:none; width:min(calc(50cqw - 1px), calc(100cqh * var(--wz-page))); }
+.wz-export-wordpage{ width:100%; height:100%; }
+/* an e-book's cover (Fable, Dec 26): the whole picture on the reader, nothing cut from it; its chip's picture beside its words, and the author typed across the row */
+.wz-export-sheet.wz-export-cover{ aspect-ratio:10 / 16; border-radius:18px; padding:0; display:flex; }
+.wz-export-cover img{ width:100%; height:100%; object-fit:contain; }
+.wz-export-choosepic{ display:inline-flex; align-items:center; gap:6px; }
+.wz-export-choosepic .wz-export-glyph{ width:14px; height:14px; }
+.wz-page-setup-text.wz-export-author{ flex:0 1 260px; }
 .wz-export-none{ display:flex; align-items:center; justify-content:center; padding:0 10%; text-align:center; background:#e6e6e3; color:#555; }
 .wz-export-pager{ display:flex; align-items:center; gap:14px; color:var(--text-mid); }
 .wz-export-before, .wz-export-said{ margin:0; min-height:18px; }

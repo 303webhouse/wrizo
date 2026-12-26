@@ -52,6 +52,7 @@ const ROADS = {
   'store/draftDecoration.ts': 'N-1: the editor draws the counted number (it needs the count per line where a bullet needs none)',
   'store/draftFormat.ts': 'N-1: the button, Tab and Enter (the marker is carried to the next line; Enter on an empty one ends the list; a bullet swaps its marker and keeps its level)',
   'store/hiddenMarks.ts': 'N-1: the caret never stops inside the marker (a lead token is hidden like a bullet\'s)',
+  'store/inkPlace.ts': 'N-0: her drawing is laid by the first words of a paragraph, so a line\'s lead, the number\'s marker too, is left out of that key (INK; Fable, Dec 25)',
   'store/shownWords.ts': 'N-1: her words as they show (the tag reader, tick lines, the Outline): the marker is not words',
   'store/writingGoal.ts': 'N-1: the goal\'s word count does not count the marker',
   'store/clipboardFormat.ts': 'N-1: copy, cut and paste carry the marker with the line (a paste of "1. a / 2. b" stays words)',

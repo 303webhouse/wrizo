@@ -3,8 +3,8 @@
 //   - Her marks, lists, quotes and verse as the web page writes them (publishingHtml.ts), then made well-formed by the browser's own reader.
 //   - Notes as an e-book's own: a press on the number opens the note (epub:type noteref and footnote). Endnotes stand at the book's end, as in her other files.
 //   - Her figures, pictures, Map and Family Tree as files of their own, with their Descriptions; a table stays a table; a portrait stands beside its person.
-//   - A Title Page is the title page. Nothing is invented: the title is the file's Name, and an author only where a Title Page going out names one.
-import { chosenParts, layNotes, planBlock, webLook, webParas, webPicks, type PubAsset, type PubAttach, type PubPlan } from './publishingText';
+//   - A Title Page is the title page. Nothing is invented: the title is the file's Name, and an author only where a Title Page going out names one, or what the window holds for it (her own words).
+import { chosenParts, layNotes, nameStyle, planBlock, webLook, webParas, webPicks, webScenes, type PubAsset, type PubAttach, type PubPlan } from './publishingText';
 import { inlineHtml } from './publishingHtml';
 import { readyArt } from '../store/figureArt';
 import { jpegUrl, type OutFigure } from '../store/figureOut';
@@ -12,6 +12,7 @@ import type { CaptionLine } from '../store/figureCaptions';
 import type { TitleSheetFields } from '../store/titlePage';
 import { chapterFile, epubFile, xmlSafe, type BookImage } from '../store/epubFile';
 import type { PubDoc, PubViewPart } from './publishing';
+import type { Cover } from './bookCover';
 import { faceFiles, travels } from '../store/pdfFaces';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -74,7 +75,7 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
   const first = new Set<string>();
   const ends: string[] = [];
   let author = '', last = -1;
-  const picks = webPicks(parts), at = picks?.nameAt ? ` style="text-align:${picks.nameAt}"` : '';   // as she formats it (each Section is a file of its own: a page of its own already)
+  const picks = webPicks(parts), at = nameStyle(picks);   // as she formats it (each Section is a file of its own: a page of its own already)
   for (const p of parts) {
     const name = p.name.trim(), level = Math.max(0, Math.min(2, p.level));
     if (p.sheet) {
@@ -89,7 +90,7 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
       body = `<ul class="contents">${p.toc.map((r) => `<li style="margin-left:${r.level * 1.5}em"><a data-toc="${esc(r.id)}">${esc(r.name)}</a></li>`).join('')}</ul>`;
     } else {
       const laid = layNotes({ ...p, html: p.figures && p.webHeld !== undefined ? p.webHeld : p.html }, 'html', counters, first);
-      body = put(picks ? webParas(p, laid.body, picks) : laid.body, p.figures);
+      body = put(picks ? webParas(p, laid.body, picks) : laid.body, p.figures);   // (her breaks as she picked them are among her paragraphs' picks)
       body = body.replace(/<a href="#(fn|en)-/g, '<a data-ep="noteref" href="#$1-').trim();
       foot = laid.foot.map(noteBlock).join('');
       ends.push(...laid.end);
@@ -103,7 +104,7 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
   if (endAt >= 0) chapters[endAt]!.html += `<section class="ends" data-ep="endnotes">${ends.map(noteBlock).join('')}</section>`;
   if (attach && attach.items.length > 0) {
     const items = attach.items as ReadonlyArray<PubAsset & Held>;
-    chapters.push({ id: '', toc: attach.label, level: 0, html: `<h1>${esc(attach.label)}</h1>${items.map((a) => `<h2>${esc(a.title)}</h2>${put(a.figures && a.webHeld !== undefined ? a.webHeld : a.html, a.figures)}`).join('')}` });
+    chapters.push({ id: '', toc: attach.label, level: 0, html: `<h1>${esc(attach.label)}</h1>${items.map((a) => `<h2>${esc(a.title)}</h2>${put(webScenes(a.figures && a.webHeld !== undefined ? a.webHeld : a.html, picks?.breaks), a.figures)}`).join('')}` });
   }
   // a note her words never point to (its line stands at the Section's end, its number nowhere) has no place to go back to: that arrow is left out, for a link to nothing makes the book a faulty one
   const marked = new Set(chapters.flatMap((c) => Array.from(c.html.matchAll(/ id="((?:fn|en)ref-\w+)"/g), (m) => m[1]!)));
@@ -128,8 +129,8 @@ function xhtmlOf(html: string): string {
   return new XMLSerializer().serializeToString(d.body).replace(/^<body[^>]*>/, '').replace(/<\/body>$/, '');
 }
 
-/** The e-book of the Sections chosen (`ids` null: every Section), under `title`. Null: nothing to put in it. */
-export async function epubBytes(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, title: string): Promise<Uint8Array | null> {
+/** The e-book of the Sections chosen (`ids` null: every Section), under `title`, with her cover and the author she left in the window. Null: nothing to put in it. */
+export async function epubBytes(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, title: string, hers: { cover?: Cover | null; author?: string } = {}): Promise<Uint8Array | null> {
   const parts = chosenParts(doc.parts, ids) as PubViewPart[];
   if (parts.length === 0) return null;
   await readyArt([...parts, ...((attach?.items ?? []) as Held[])].flatMap((h) => h.figures ?? []));
@@ -144,7 +145,8 @@ export async function epubBytes(doc: PubDoc, ids: readonly string[] | null, plan
     got.files.forEach((data, i) => fonts.push({ name: `fonts/f${i + 1}.woff`, data }));
     css = `${got.css}\n${css}`;
   }
-  return epubFile({ css, fonts, seed: doc.docId ?? doc.parts[0]?.id ?? '', title, author: laid.author, images: laid.images, chapters: laid.chapters.map((c) => ({ body: xhtmlOf(c.html), toc: c.toc, level: c.level })) });
+  const cover = hers.cover ? { data: hers.cover.jpeg, w: hers.cover.pw, h: hers.cover.ph } : undefined;
+  return epubFile({ css, fonts, cover, seed: doc.docId ?? doc.parts[0]?.id ?? '', title, author: hers.author ?? laid.author, images: laid.images, chapters: laid.chapters.map((c) => ({ body: xhtmlOf(c.html), toc: c.toc, level: c.level })) });
 }
 
 /** The file's first chapter, for the window: the same laying, her pictures in place, and no link that would leave the window. */

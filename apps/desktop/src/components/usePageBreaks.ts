@@ -15,7 +15,7 @@
 import { useEffect, type RefObject } from 'react';
 import { pageAt, wouldTurn, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
 import { LAID_KEPT, LetterPage, forgetLaid, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressFor, oneSpaced, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
-import { PARA_GAP_PT, WORD_FACE, WORD_MARGIN_TWIPS, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
+import { PARA_GAP_PT, WORD_FACE, headingPoints, marginsOf, pageBody, paperOf, standsAt, wordsTwips } from '../store/pageGeometry';
 import { LETTER_IN_BASE } from '../store/pageScale';
 import { mapShape } from '../store/figureOut';
 import { treeShare } from '../store/worldTreeOut';
@@ -54,16 +54,25 @@ export function fillsOf(texts: readonly string[], at: number, breaks: readonly n
   return out;
 }
 
+// a name at the size she picked for the file may take more lines than one across her words (reorg/docFormat.ts): measured, bold as the file sets it
+let pen: CanvasRenderingContext2D | null = null;
+const namePitch = (p: DocPart, points: number, paper: boolean): number => {
+  pen ??= document.createElement('canvas').getContext('2d');
+  if (pen) pen.font = `700 ${points * PT_PX}px ${familyOf(p.face)}`;
+  const lines = pen ? Math.max(1, Math.ceil(pen.measureText(p.name).width / ((wordsTwips(p.setup) / 20) * PT_PX))) : 1;
+  return (points * dressOf(p.setup, p.face, points).lineHeight * lines + (paper ? 0 : PARA_GAP_PT)) * PT_PX;
+};
+
 /** Whether the file takes this Section at all: words, or a name of its own, her Map's picture, or her Title Page (empty, it is still its page). */
 export const holds = (p: DocPart, text: string): boolean => !!p.map || !!p.tree || !!p.titlePage || text.trim() !== '' || (!p.bare && p.name !== '');
 // her Map's picture as the file sets it (store/figureOut.ts, store/proseDocx.ts): across her words' width; turned, the whole page
 const pictureH = (setup: PageSetup, turned: boolean, H: number): number => {
-  const wide = 8.5 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
+  const m = marginsOf(setup), wide = paperOf(setup).w / 72 - (m.inside + m.outside) / 1440;
   return turned ? H : Math.min(H, wide * mapShape(wide) * LETTER_IN_BASE);
 };
 // her Family Tree as the file sets it (store/worldTreeOut.ts): its own size, never wider than her words
 const treeH = (setup: PageSetup, tree: { w: number; h: number }, H: number): number => {
-  const wide = 8.5 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
+  const m = marginsOf(setup), wide = paperOf(setup).w / 72 - (m.inside + m.outside) / 1440;
   return Math.min(H, wide * treeShare(tree, setup.margins) * (tree.h / tree.w) * LETTER_IN_BASE);
 };
 export function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
@@ -80,7 +89,9 @@ export function framesOf(title: string | null, parts: readonly DocPart[], texts:
     const flowGap = prev !== null && !newPage;
     let lead = 0;
     if (title !== null && prev === null && !(p.titlePage && texts[i]!.trim()) && !p.own) lead += paper ? over(p.setup, WORD_FACE) : headingPitch(1, WORD_FACE, p.setup);
-    if (p.name && !p.bare) lead += paper ? over(p.setup, p.face) : headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
+    if (p.name && !p.bare) lead += p.nameSize ? namePitch(p, p.nameSize, !!paper) : paper ? over(p.setup, p.face) : headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
+    // her name a third down the page it begins (the first page's title with it), as the files set it
+    if (p.nameThird && holds(p, texts[i]!) && !p.titlePage && (prev === null ? title !== null || (!!p.name && !p.bare) : !!p.name && !p.bare && (!!p.ownPage || alone))) lead += Math.max(0, (paperOf(p.setup).h / 3 - pageBody(p.setup, any).top) * PT_PX);
     if (again && holds(p, texts[i]!) && !p.titlePage && !p.abstract && !p.hang) { again = false; lead += over(p.setup, p.face); }
     if (holds(p, texts[i]!)) { prev = p.setup; alone = turned || !!p.endsPage; }
     const H = pageBody(p.setup, any).body * PT_PX, apart = oneSpaced(p) ? over({ ...p.setup, lineSpacing: 1 }, p.face) : 0;

@@ -87,8 +87,12 @@ const run = async () => {
   // successor: the same file, summed with those bookmarks taken out
   const marked = unzip(OLD.proseDocx('Control', CONTROL, null));
   const unmarked = sum(Object.keys(marked).sort().map((k) => `${k}\n${marked[k].replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')}`).join('\n'));
-  ok('C1', unmarked === 'aff7389f2e1c803c3a5c1bebdc258c222ce092ba1bf959e13d26665e9e24e69e', { unmarked });
-  ok('C2', pdfNow === 'd3063979c11580878bcbad3aeb00f037d8c1f19a3cf0cad8becc2f42fea9d6de', { pdfNow });
+  // SUPERSEDED (EXPORT, Dec 26; Fable, 12:14 am: a break between scenes is centred whatever she wrote). The control has a * * * line, now centred: the one difference in its Word parts (a jc center). The line as it stood:
+  //> ok('C1', unmarked === 'aff7389f2e1c803c3a5c1bebdc258c222ce092ba1bf959e13d26665e9e24e69e', { unmarked });
+  ok('C1', unmarked === 'cc9991d36cdd271ca51dc9335355d40a5f3138f3317944040013248c50e1a291', { unmarked });
+  // SUPERSEDED (EXPORT, Dec 26, the same): in its PDF the * * * moves from the left margin to the centre, nothing else. The line as it stood:
+  //> ok('C2', pdfNow === 'd3063979c11580878bcbad3aeb00f037d8c1f19a3cf0cad8becc2f42fea9d6de', { pdfNow });
+  ok('C2', pdfNow === '906ff4e833d300eaa05700b122892fe114d06120819d45ff24d19354385f3e96', { pdfNow });
 
   let N;
   try { N = await bundle("export * from './store/submission'; export * from './store/submissionFacts'; export { submissionDocx, submissionPdf } from './store/submissionFiles'; export { tinosPdfFonts } from './store/prosePdfFonts';"); }

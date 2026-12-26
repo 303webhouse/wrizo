@@ -33,10 +33,10 @@ const T = load('../../src/reorg/publishingText.ts');
 const geometry = load('../../src/store/pageGeometry.ts');
 const zip = load('../../src/store/zipStore.ts');
 const roster = { faceForSlug: (s) => ({ name: s }) };
-const doc = load('../../src/store/proseDoc.ts', { './markRuns': marks, '../reorg/publishingText': T, './fontRoster': roster });
-const word = load('../../src/store/proseDocx.ts', { './zipStore': zip, './pageGeometry': geometry, './markRuns': marks, './proseDoc': doc });
+const doc = load('../../src/store/proseDoc.ts', { './inkMarks': load('../../src/store/inkMarks.ts', {}), './markRuns': marks, '../reorg/publishingText': T, './fontRoster': roster });
+const word = load('../../src/store/proseDocx.ts', { './inkMarks': load('../../src/store/inkMarks.ts', {}), './zipStore': zip, './pageGeometry': geometry, './markRuns': marks, './proseDoc': doc });
 const writer = load('../../src/store/pdfWriter.ts');
-const pdf = load('../../src/store/prosePdf.ts', { './proseDoc': doc, './pdfWriter': writer });
+const pdf = load('../../src/store/prosePdf.ts', { './inkMarks': load('../../src/store/inkMarks.ts', {}), './proseDoc': doc, './pdfWriter': writer });
 
 const CHARS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '—–…•’‘“”−↩';
 const font = (seed) => ({ sfnt: Uint8Array.from({ length: 64 }, (_, i) => (i * seed) & 255), glyphs: new Map([...CHARS].map((c, i) => [c.codePointAt(0), i + 3])), bbox: [-10, -200, 600, 800], ascent: 800, descent: -200, capHeight: 600, italicAngle: 0, flags: 32, stemV: 80, name: 'F' + seed });
