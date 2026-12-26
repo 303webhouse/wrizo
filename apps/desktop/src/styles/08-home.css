@@ -209,9 +209,6 @@
 
 /* THE PHONE'S FRONT (Fable, Dec 6, 4:55 am): behind ?intake=1, under 600 px, a device with no account sees the phone's line and Sign In in place of the doors (components/Arrival.tsx). Words: a sentence she must read. */
 .wz-phonefront{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding:0 20px; text-align:center; z-index:5; }
-/* it covers the screen, and takes a finger only on what it holds: "Full Screen" in the corner lay under it and could not be pressed (Fable, Dec 26) */
-.wz-phonefront{ pointer-events:none; }
-.wz-phonefront > *{ pointer-events:auto; }
 .wz-phonefront-brand{ font-family:var(--font-ui); font-size:28px; letter-spacing:.24em; text-indent:.24em; color:var(--text-hi); }
 .wz-phonefront-signin{ min-width:168px; min-height:48px; padding:0 28px; border:1px solid currentColor; border-radius:8px; background:none; color:var(--text-hi); font-family:var(--font-ui); font-size:16px; cursor:pointer; }
 .wz-phonefront-signin:focus-visible{ outline:2px solid currentColor; outline-offset:3px; }

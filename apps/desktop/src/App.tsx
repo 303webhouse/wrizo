@@ -62,6 +62,7 @@ import { startSync, stopSync, syncForSignOut, clearLastSyncAt, getRejectedRecord
 import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/files';
 import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted, useRailMoreSlot, useRailMoreZig } from './store/deskFrameActive';
+import { usePhoneFrontUp } from './store/phoneFrontUp';
 import { openShortcuts } from './store/shortcuts';
 import { useDeskLexicon } from './store/deskLexicon';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
@@ -186,7 +187,8 @@ type AuthState = 'loading' | 'anon' | 'authed';
 function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: boolean }) {
   const signingOut = useSigningOut();
   // the first screen's drawing covers this corner: what she cannot see or press takes no keyboard either (the walk with no mouse; Fable, Dec 25, 3:54)
-  const underDrawing = useLocation().pathname === '/';
+  const phoneFrontUp = usePhoneFrontUp();   // a phone's front covers no corner: she sees it, so it takes her finger
+  const underDrawing = useLocation().pathname === '/' && !phoneFrontUp;
   const { isWriting } = useWritingSession();
   // AB1 S4 — "top-bar orphans collapse to one corner glyph + gear." While a
   // DeskFrame is mounted (store/deskFrameActive.ts), these three previously
