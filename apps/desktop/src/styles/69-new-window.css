@@ -21,6 +21,7 @@
 .wz-new .wz-new-more:hover, .wz-new .wz-new-more:focus-visible, .wz-new .wz-new-more[aria-expanded='true']{ color:var(--choice); }
 .wz-new-list{ position:absolute; z-index:2; top:48px; right:0; min-width:240px; max-height:320px; overflow:auto; margin:0; padding:6px 0; list-style:none; background:var(--chrome-surface); border:1px solid var(--ink-border-strong); box-shadow:0 10px 30px rgba(0,0,0,.35); }
 .wz-new-place .wz-new-list{ top:28px; left:0; right:auto; }
+.wz-new-list[data-up]{ top:auto; bottom:calc(100% - 10px); }
 .wz-new .wz-new-list button, .wz-new .wz-new-found button{ display:block; width:100%; min-height:36px; padding:0 14px; background:none; border:0; border-radius:0; box-shadow:none; color:var(--text-hi); font:inherit; font-size:15px; text-align:left; text-transform:none; letter-spacing:normal; cursor:pointer; }
 .wz-new .wz-new-list button:is(:hover, :focus-visible), .wz-new .wz-new-found button:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 8%, transparent); outline:none; }
 .wz-new .wz-new-list button[aria-pressed='true']{ color:var(--choice); }
