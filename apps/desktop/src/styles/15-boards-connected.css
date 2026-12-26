@@ -318,3 +318,13 @@
   :root:root[data-theme] .reorg-top-right :is(.reorg-top-notes, .reorg-top-search){ margin-left:0; margin-right:0; }
 }
 
+/* THE ICONS STAND OUTSIDE THE PAGE, FLUSH, under 1100 as from 1100 up (Nick, Dec 25: "flush against the pages edge, not overlapping it"; Fable, Dec 26, 1:40 am): the older allowance that let a narrow margin's tab
+   overlap the paper by its padding goes, for there is room: the Page rests with the icons' lane each side */
+@media (max-width:1099px){
+  :is(.desk-frame-stage--prose, .desk-frame-stage--screenplay) .desk-frame-sliver-anchor{ --sliver-overflow:0px; }
+  :is(.desk-frame-stage--prose, .desk-frame-stage--screenplay) .desk-frame-tutor-anchor{ --tutor-overflow:0px; }
+  /* Arbor's mark before the chosen mode stands inside that tab's own room, never against the word beside it */
+  :root:root:root:root[data-arbor2][data-theme='plateau'] .reorg-top .desk-mode-strip > .desk-mode-tab[aria-selected='true']{ padding-left:18px; }
+  :root:root[data-arbor2][data-theme='plateau'] .reorg-top .desk-mode-tab[aria-selected='true']::before{ left:7px; }
+}
+

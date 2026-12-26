@@ -14,12 +14,15 @@ const PROBE = `(() => {
   const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 1 && getComputedStyle(e).visibility !== 'hidden' ? { l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width) } : null; };
   const words = document.querySelector('.forward-only-editor') || document.querySelector('.desk-frame-scroll-cap > .mode-pagecol');
   const rail = box('.desk-frame-strip');
-  let seen = 0, covered = 0, off = 0, under = 0, by = '';
-  if (words) { const walk = document.createTreeWalker(words, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode())) { if (!n.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); for (const b of r.getClientRects()) { if (b.width < 8 || b.top < 0 || b.bottom > innerHeight) continue; for (const x of [b.left + 2, b.left + b.width / 2, b.right - 2]) { seen += 1; if (x < 0 || x > innerWidth) { off += 1; continue; } if (rail && x < rail.r - 0.5) under += 1; const h = document.elementFromPoint(x, b.top + b.height / 2); if (!h || !(words === h || words.contains(h))) { covered += 1; by = by || String(h && (h.getAttribute('class') || h.tagName)).slice(0, 50); } } } } }
+  let seen = 0, covered = 0, off = 0, under = 0, by = '', first = 1e6;
+  if (words) { const walk = document.createTreeWalker(words, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode())) { if (!n.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); for (const b of r.getClientRects()) { if (b.width < 8 || b.top < 0 || b.bottom > innerHeight) continue; for (const x of [b.left + 2, b.left + b.width / 2, b.right - 2]) { seen += 1; first = Math.min(first, x - 2); if (x < 0 || x > innerWidth) { off += 1; continue; } if (rail && x < rail.r - 0.5) under += 1; const h = document.elementFromPoint(x, b.top + b.height / 2); if (!h || !(words === h || words.contains(h))) { covered += 1; by = by || String(h && (h.getAttribute('class') || h.tagName)).slice(0, 50); } } } } }
   const stage = document.querySelector('.desk-frame-stage');
   const inside = [...document.querySelectorAll('.reorg-top .desk-mode-tab, .reorg-top-right button, .reorg-top-notes, .reorg-top-search')].filter((e) => e.getBoundingClientRect().width > 1);
   const name = document.querySelector('.reorg-top-names [data-top-name="doc"], .reorg-top-names [data-top-name="part"], .reorg-top-names [data-top-name="board"]');
-  return { desk: !!document.querySelector('.desk-frame'), seen, covered, off, under, by, sideways: document.documentElement.scrollWidth - innerWidth, k: Number(stage && stage.style.getPropertyValue('--wz-k')) || 0, over: stage && stage.getAttribute('data-over'),
+  // the icons at rest stand outside the Page, flush: none of them reaches in over its paper
+  const paper = box('.mode-page') || box('.script-sheet');
+  const inside_ = paper ? ['.wz-sliver-grip', '.wz-tutor-grip'].map((q) => box(q)).filter((b) => b && b.l < paper.r - 1 && b.r > paper.l + 1).length : 0;
+  return { gap: rail && first < 1e6 ? Math.round(first - rail.r) : null, tabsIn: inside_, desk: !!document.querySelector('.desk-frame'), seen, covered, off, under, by, sideways: document.documentElement.scrollWidth - innerWidth, k: Number(stage && stage.style.getPropertyValue('--wz-k')) || 0, over: stage && stage.getAttribute('data-over'),
     front: box('.wz-sliver[data-open="true"] .wz-sliver-panel'), back: box('.wz-tutor-panel[data-open="true"]'), pop: box('.wz-cascade-panel:not([data-visible="false"])'),
     top: { controls: inside.length, outside: inside.filter((e) => { const r = e.getBoundingClientRect(); return r.left < -0.5 || r.right > innerWidth + 0.5; }).length, name: name ? Math.round(name.getBoundingClientRect().width) : 0 }, win: innerWidth };
 })()`;
@@ -63,7 +66,7 @@ try {
     for (const [n, w, h] of [[1, 1000, 700], [2, 960, 1040], [3, 820, 900], [4, 683, 700]]) {
       await open(w, h);
       const p = await read();
-      ok(`A${n} at ${w} the desk stands, every part of her lines is in sight and clear of the rail, and the top row is whole with her Page's name`, clear(p) && p.top.controls >= 8 && p.top.outside === 0 && p.top.name >= 40, p);
+      ok(`A${n} at ${w} the desk stands, every part of her lines is in sight and clear of the rail, its icons outside her Page, and the top row is whole with her Page's name`, clear(p) && p.tabsIn === 0 && p.top.controls >= 8 && p.top.outside === 0 && p.top.name >= 40, p);
     }
 
     await open(960, 1040); let p = await front();
@@ -76,7 +79,7 @@ try {
     ok('F3 at 683 it lies over the Page, whole, and goes when she presses her words', whole && !after.front && clear(after), { p, after });
 
     await shut(); await open(960, 1040); p = await back();
-    ok('B1 at 960 the Back menu stands whole beside her words', clear(p) && !!p.back && p.back.w >= 300 && p.back.r <= p.win + 1 && p.k >= 0.849 && !p.over, p);
+    ok('B1 at 960 the Back menu stands whole beside her words, with 12 px between the rail and them', clear(p) && p.gap >= 11 && !!p.back && p.back.w >= 300 && p.back.r <= p.win + 1 && p.k >= 0.849 && !p.over, p);
     await shut(); await open(683, 700); p = await back();
     const wholeB = !!p.back && p.back.w >= 300 && p.back.r <= p.win + 1 && /r/.test(p.over || '');
     await onWords(); const afterB = await read();

@@ -113,6 +113,7 @@ export function zoomFor(stageW: number, k: number, sideInset = 0, fitK = k): num
 // own margin going out past the window's edge, since a margin holds nothing; only then is it painted smaller, never under NARROW_FLOOR of its own size; where even that is too little, the menu lies over it.
 export const NARROW_W = 1100;
 export const NARROW_FLOOR = 0.85;
+export const RAIL_CLEAR = 12;   // desk kept between the rail and her words where the Page slides toward it (Fable, Dec 26, 1:40 am)
 
 /** At rest under NARROW_W: its own size, smaller only where the rail, the Page and the lane its icons stand in on each side do not fit side by side. */
 export function narrowRestFor(k: number, winW: number, railRight: number, lane: number): number {
@@ -127,7 +128,7 @@ export function narrowYieldFor(centre: number, k: number, leftLimit: number | nu
   const left = leftLimit != null && centre - half < leftLimit, right = rightLimit != null && centre + half > rightLimit;
   if (!left && !right) return rest;
   if (left && right) return { ...rest, over: true };
-  const yk = Math.min(k, left ? (winW - (leftLimit as number)) / words : ((rightLimit as number) - Math.max(0, railRight)) / words);
+  const yk = Math.min(k, left ? (winW - (leftLimit as number)) / words : ((rightLimit as number) - Math.max(0, railRight) - (railRight > 0 ? RAIL_CLEAR : 0)) / words);
   if (yk < NARROW_FLOOR - 0.0005) return { ...rest, over: true };
   const mid = left ? (leftLimit as number) + (PAGE_W_BASE * yk) / 2 : (rightLimit as number) - (PAGE_W_BASE * yk) / 2;
   return { k: yk, shift: mid - centre, over: false };
