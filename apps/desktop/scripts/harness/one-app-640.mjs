@@ -72,7 +72,7 @@ try {
     await open(960, 1040); let p = await front();
     ok('F1 at 960 the Front menu stands whole beside her words, and the Page is its own size', clear(p) && !!p.front && p.front.w >= 240 && p.front.l >= -2 && p.k > 0.995 && !p.over, p);
     await shut(); await open(820, 900); p = await front();
-    ok('F2 at 820 it stands whole beside her words, the Page a little smaller and never under 85', clear(p) && !!p.front && p.front.w >= 240 && p.front.l >= -2 && p.k >= 0.849 && p.k < 0.999 && !p.over, p);
+    ok('F2 at 820 it stands whole beside her words, the Page a little smaller and never under 85', clear(p) && !!p.front && p.front.w >= 240 && p.front.l >= -2 && p.k >= 0.849 && p.k < 0.999 && !p.over && p.front.w >= 300, p);
     await shut(); await open(683, 700); p = await front();
     const whole = !!p.front && p.front.w >= 240 && p.front.l >= -2 && p.front.r <= p.win + 1 && /l/.test(p.over || '');
     await onWords(); const after = await read();
@@ -86,7 +86,7 @@ try {
     ok('B2 at 683 it lies over the Page, whole, and goes when she presses her words', wholeB && !afterB.back && clear(afterB), { p, after: afterB });
 
     await shut(); await open(683, 700);
-    await press('.desk-frame-strip [aria-label*="roject" i], .desk-frame-strip [title*="roject" i]'); await sleep(900); p = await read();
+    await ev("(() => { [...document.querySelectorAll('.desk-frame-strip button, .desk-frame-strip a')].find((e) => /project/i.test((e.getAttribute('aria-label') || '') + ' ' + (e.textContent || '') + ' ' + (e.getAttribute('title') || '')))?.click(); return null; })()"); await sleep(1400); p = await read();
     ok('P1 at 683 the Projects list opens whole, not squeezed beside the Page', !!p.pop && p.pop.w >= 340 && p.pop.r <= p.win + 1, p);
 
     await open(960, 1040, '#/page/sc1'); p = await front();

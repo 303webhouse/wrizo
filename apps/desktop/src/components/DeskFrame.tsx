@@ -1,6 +1,6 @@
 import { settled } from '../store/settle';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { fitScaleFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
+import { fitScaleFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { NEW_LAND } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, tuckDrawers, useStandingHands } from '../store/menusDrawers';
@@ -297,7 +297,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const backOpen = common || Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
         const pairW = !pair ? 0 : small ? 320 * ck : Math.max(MENU_MIN, Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, lane + backOpen) - lane : backOpen));
         // PARKED (before S2a): the limit above 1600 was DRAWER_MIN (200): const frontW = small ? ... : DRAWER_MIN;
-        const frontW = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
+        const frontWide = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
+        const frontW = narrow ? narrowFrontFor(frontWide, window.innerWidth, railRight, lane) : frontWide;   // under NARROW_W it gives a few px before the Page goes under 85 of 100
         const backW = small ? 320 * ck : pair ? MENU_MIN : DRAWER_MIN;
         let popLimit: number | null = null, opener = 0, oneFree = 0;   // the page's left opener, which the one list may not cover; oneFree: the list's least width where it never moves the page
         if (out && rail) {
@@ -325,7 +326,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }
-        if (tools && (small || pairW)) frontRoom = Math.floor(over ? frontW : Math.min(pairW || Infinity, centre + shift - restShift - (PAGE_W_BASE * k) / 2 - railRight - lane));
+        if (tools && (small || pairW)) frontRoom = Math.floor(over ? frontW : Math.min(narrow ? frontW : pairW || Infinity, centre + shift - restShift - (PAGE_W_BASE * k) / 2 - railRight - lane));
       }
       rail?.toggleAttribute('data-one-layer', one);
       if (over) { stage.setAttribute('data-over', [tools ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : ''].filter(Boolean).join(' ')); rail?.style.removeProperty('--wz-rail-room'); rail?.style.removeProperty('--wz-second-room'); }
@@ -403,6 +404,10 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       // under NARROW_W the sheet is as narrow as a prose Page where the rail and it do not fit side by side
       const w = Math.round(PAGE_W_BASE * (winW < NARROW_W ? narrowRestFor(atWindow, winW, rail && rail.width > 0 ? rail.right : 0, menuLane(root.getAttribute('data-theme'))) : atWindow));
       stage.style.setProperty('--wz-script-w', `${w}px`);
+      // under NARROW_W it rests right of the rail and the lane its icons stand in (13-desk-frame.css draws the shift, and its anchors count it)
+      const lane = menuLane(root.getAttribute('data-theme')), mid = s.left + s.width / 2;
+      const shift = winW < NARROW_W && rail && rail.width > 0 ? Math.max(0, Math.min(rail.right + lane - (mid - w / 2), winW - lane - (mid + w / 2))) : 0;
+      if (shift > 0.5) stage.style.setProperty('--wz-script-shift', `${shift.toFixed(2)}px`); else stage.style.removeProperty('--wz-script-shift');
       const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
       // NOMAD N2's rule, as for a prose Page: a menu floating from the point she pressed stands over the sky and takes no room (and publishes no shared width)
       const floats = (a: string): boolean => root.getAttribute('data-theme') === 'nomad' && root.hasAttribute(a);
