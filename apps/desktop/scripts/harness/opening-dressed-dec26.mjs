@@ -54,6 +54,7 @@ try {
     const read = {};
     for (const [name, look, want, room] of [['machina 10', 'machina', 10, null], ['machina 22', 'machina', 22, null], ['nomad 6', 'nomad', 6, null], ['machina 6', 'machina', 6, null], ['nomad 22, Day picked', 'nomad', 22, 'light'], ['machina 10, Night picked', 'machina', 10, 'dark']]) {
       await app.cdp('Emulation.setTimezoneOverride', { timezoneId: zone(want) }); const o = await open(look, room); read[name] = [o?.ground?.hex, o?.splash?.veil];
+      await soft('window.__od.lift !== null', 'the colour lifted', 6000); await sleep(900);   // (the app still starting may write its own picks over the next seed)
     }
     await app.cdp('Emulation.setTimezoneOverride', { timezoneId: '' });
     const is = (n, hex) => read[n]?.[0] === hex && read[n][1] === hex;
