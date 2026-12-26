@@ -44,7 +44,7 @@ await withHarness(async (app) => {
   };
   const stored = () => ev(`(() => { const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const live = all.filter((e) => !e.deletedAt && e.source === 'page' && e.pageType !== 'board'); const e = live.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]; return e ? { id: e.id, text: e.text, strokes: (e.strokes || []).length, pages: live.length } : null; })()`);
   const caretAtEnd = () => ev(`(() => { const ed = document.querySelector('${ED}'); if (!ed) return false; ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()`);
-  const clickEnd = async () => { const p = await ev(`(() => { const rows = [...document.querySelectorAll('${ED} .wz-row')].filter((x) => x.textContent.replace(/\\u200b/g, '').trim()); const last = rows.at(-1); if (!last) return null; last.scrollIntoView({ block: 'center' }); const rg = document.createRange(); rg.selectNodeContents(last); const b = [...rg.getClientRects()].at(-1); return b ? { x: Math.round(b.right - 1), y: Math.round(b.top + b.height / 2) } : null; })()`); await tapAt(p, 300); await app.key('End'); return !!p; };
+  const clickEnd = async () => { await caretAtEnd(); await sleep(150); return ev(`(() => { const a = document.activeElement; return !!a && a.matches('${ED}'); })()`); };
   const setFiles = async (selector, files) => { const doc = await app.cdp('DOM.getDocument', { depth: 0 }); const node = await app.cdp('DOM.querySelector', { nodeId: doc.root.nodeId, selector }); if (!node.nodeId) return false; await app.cdp('DOM.setFileInputFiles', { nodeId: node.nodeId, files }); return true; };
   const mouse = (type, x, y) => app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse' });
   const drag = async (pts) => { await mouse('mousePressed', pts[0][0], pts[0][1]); for (const p of pts.slice(1)) { await mouse('mouseMoved', p[0], p[1]); await sleep(16); } await mouse('mouseReleased', pts.at(-1)[0], pts.at(-1)[1]); await sleep(350); };
@@ -59,6 +59,7 @@ await withHarness(async (app) => {
     await app.reload();
     await until("typeof window.wrizoTheme === 'object' && !document.querySelector('.wz-splash') && document.body.innerText.trim().length > 3", 'the first screen', 45000);
     await sleep(1500);
+    await ev("if (!window.__off) { window.__off = 1; const real = window.fetch.bind(window); window.fetch = (u, o) => (String(u && u.url ? u.url : u).includes('/api/file') ? Promise.reject(new TypeError('offline')) : real(u, o)); } null");
 
     await step(1, 'empty', 'an empty account opens', async () => ev("(() => ({ hash: location.hash, theme: document.documentElement.getAttribute('data-theme'), buttons: [...document.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().width).map((b) => (b.getAttribute('aria-label') || b.textContent).trim()).slice(0, 14) }))()"));
 
@@ -160,6 +161,10 @@ await withHarness(async (app) => {
     });
 
     await step(11, 'chart', 'a Chart from Figures', async () => {
+      // as she would: the table just made, its tools still up, she presses Chart
+      const fromTable = await press('[data-figure-make="chart"]', 1500);
+      const gotFromTable = await ev("({ inputs: document.querySelectorAll('[data-chart-name]').length, tableTools: !!document.querySelector('[data-figure-tools=table]'), focus: (document.activeElement?.className ?? '') + ' ' + Object.keys(document.activeElement?.dataset ?? {}).join() })");
+      console.log('CHART-FROM-TABLE', room, JSON.stringify({ fromTable, gotFromTable }));
       await press('[data-figure-back]', 700);
       await clickEnd(); await app.key('Enter');
       await menuAt(app, 'left', 'figures');
