@@ -234,6 +234,22 @@ try { await withHarness(async (app) => {
   ok('S13: a deleted Section comes back with the copy\'s words as a Section of the Page, and the one in the Trash is left as it was', again.hash.includes('/page/') && !again.hash.includes('/page/bell') && !again.hash.includes('/page/low') && again.text === TWO && trashed.deleted && trashed.text === 'Changed, then deleted.', J({ again, trashed }));
   await click('[data-copy-close]'); await sleep(700);
 
+  // S14: a Page with a table, a footnote and a figure comes back exactly (Fable's brief, red-first 2)
+  const FIGS = 'The cargo of the spring.[^1]\n\n```figure:table Cargo landed\n{note=Counted%20by%20hand}\n| Port | Tons |\n| --- | --- |\n| Hull | 12 |\n| Leith | 140 |\n```\n\n```figure:chart bars Pay\n1850 | 410\n1860 | 520\n```\n\nAfter the figures, one more line.\n\n[^1]: From the harbour book.';
+  await ev(`window.wrizoCreateJournalPage({ id: 'figs', text: ${J(FIGS)}, origin: 'loose' }); true`);
+  const stored = () => ev("(async () => { window.wrizoFlushNow(); await new Promise((r) => setTimeout(r, 300)); const db = await new Promise((r) => { const o = indexedDB.open('wrizo-store-v1'); o.onsuccess = () => r(o.result); }); const e = await new Promise((r) => { const q = db.transaction('journalEntries').objectStore('journalEntries').get('figs'); q.onsuccess = () => r(q.result); }); db.close(); return e?.text ?? null; })()");
+  await open('figs', 2560, 1250);
+  await textMenu(); await fold(); await setName('with figures'); await keys('Enter', 'Enter', 13); await sleep(300);
+  await select('After the figures, one more line.'); await keys('Delete', 'Delete', 46); await sleep(2600);
+  const cutText = await stored();
+  await ev("document.querySelector('[data-copy-row] [data-copy-open]').click(); true");
+  await until("!!document.querySelector('.wz-copy [data-copy-text]')"); await sleep(1400);
+  await shot('machina-figures-2560');
+  await click('[data-copy-bring]'); await sleep(2600);
+  const wholeText = await stored();
+  ok('S14: a table, a footnote and a figure come back exactly, letter for letter', cutText !== null && cutText !== FIGS && wholeText === FIGS, J({ cut: cutText && cutText.length, whole: wholeText, want: FIGS }));
+  await click('[data-copy-close]'); await sleep(700);
+
   // frames: each look, by day and by night, 2560 x 1250 with the copy open; Arbor at 1366
   const stand = async (w, h) => {
     await open('low', w, h);
