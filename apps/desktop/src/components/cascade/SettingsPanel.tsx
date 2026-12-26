@@ -37,7 +37,7 @@ import { ShortcutsFold } from '../settings/ShortcutsFold';
 // rebuilt. Explicitly distinct from the sliver-foot gear (page/writing
 // customization, FX3's own addition) — this category never touches it.
 // ---------------------------------------------------------------------------
-export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFunction; /** the new rail's own rows (the rail's names; Page defaults and the Session), where a theme has it */ more?: { names: ReactNode; questions: ReactNode; folds: ReactNode } }) {
+export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFunction; /** the new rail's own rows (the rail's names; Page defaults and the Session), where a theme has it */ more?: { names: ReactNode; questions: ReactNode; quotes: ReactNode; folds: ReactNode } }) {
   const { t } = useDeskLexicon();
   const authed = !!getCurrentUser();
   const signingOut = useSigningOut();
@@ -305,7 +305,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
     return (
       <div className="wz-cascade-panel-body wz-set">
         <h4 className="wz-set-head">{t('settingsHeadWriting')}</h4>
-        {fadeRow}{more.names}{soundRow}{offerRow}{more.questions}{eraseRow}{askRow}
+        {fadeRow}{more.names}{soundRow}{offerRow}{more.questions}{more.quotes}{eraseRow}{askRow}
         <h4 className="wz-set-head">{t('settingsHeadAi')}</h4>
         {noAiRows}{dictateRow}
         <h4 className="wz-set-head">{t('settingsHeadPages')}</h4>

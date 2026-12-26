@@ -16,6 +16,8 @@ import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
 import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
+import { curlTyped } from '../store/curly';
+import { getCurly } from '../store/curlyPref';
 import { classifyEditKind, createTextUndoStack, keepUndoStack, registerUndoStack, takeCarriedUndoStack, takeKeptUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
 import { showPageTop, openCaret, revealCaret } from '../store/caretInView';
@@ -298,6 +300,15 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   formatRef.current = formatSelected;
 
   // what the writer types, pastes or composes is literal: its formatting characters are escaped (escapeTyped); the rail's own insertion is a tool and calls handleInput directly [ForwardOnlyEditor §1]
+  // CURLY QUOTES IN FREE WRITE (Fable, Dec 26): the character about to go in, curled; where it mends an opening mark ('90s, 'em) that mark is changed only inside the word she is still on
+  const curlFree = (data: string): string => {
+    if (data !== '"' && data !== "'" && !wordRef.current.includes('‘')) return data;
+    const now = derivedText(contentRef.current) + wordRef.current, next = curlTyped(now + data, now.length);
+    if (!next) return data;
+    const from = now.length - wordRef.current.length;
+    if (next.slice(0, from) === now.slice(0, from)) wordRef.current = next.slice(from, now.length);
+    return next.slice(now.length);
+  };
   const handleTyped = (data: string) => {
     if (!/[\\*_~#\->[\]]/.test(data)) { handleInput(data); return; }
     const now = derivedText(contentRef.current) + wordRef.current;
@@ -395,6 +406,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // didn't just type (e.g. deleting forward text that had been un-
       // corrected earlier via Undo).
       let justTypedSpace = false;
+      let justTypedOne = false;   // one character of hers just typed (not pasted, not composed): what a curly quote looks at
       // Reentrancy guard: applyEmDash's own execCommand fires a SECOND,
       // synchronous native 'input' event on `el` (confirmed — Chromium
       // dispatches input synchronously inside execCommand) — without this,
@@ -525,7 +537,18 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
           redecorate(started.text, started.start);
           return;
         }
-        const head = asHeadline(plain, caret);
+        // CURLY QUOTES (Fable, Dec 26): as the em dash is done, her straight mark closes as its own step and the curly one records on top, so one Ctrl+Z gives the straight one back, and it stays
+        const curled = justTypedOne && getCurly() && caret ? curlTyped(plain, caret - 1) : null;
+        justTypedOne = false;
+        const head = asHeadline(curled ?? plain, caret);
+        if (curled) {
+          undoStack.record({ text: plain, caret }, 'boundary');
+          onChangeRef.current(curled);
+          undoStack.record({ text: curled, caret, own: true }, 'atomic');
+          if (head) { onChangeRef.current(head.text); undoStack.record({ ...head, own: true }, 'atomic'); redecorate(head.text, head.caret); return; }
+          redecorate(curled, caret);
+          return;
+        }
         if (head) { undoStack.record({ text: plain, caret }, 'boundary'); onChangeRef.current(head.text); undoStack.record({ ...head, own: true }, 'atomic'); redecorate(head.text, head.caret); return; }
         undoStack.record({ text: plain, caret }, kind);
         redecorate(plain, caret);
@@ -575,6 +598,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         // type a space": captured here, at beforeinput, before the DOM
         // mutates, so a delete/paste/IME-commit can never masquerade as one.
         justTypedSpace = it === 'insertText' && e.data === ' ';
+        justTypedOne = it === 'insertText' && e.data?.length === 1;
         // TYPING-LATENCY: the lines this native edit can touch, captured before the DOM mutates (the input handler reads only those rows)
         noteNativeEdit(el);
         // FX6 S1 — classify the upcoming edit for the undo stack, the SAME
@@ -708,7 +732,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       const onVerticalRunEnd = () => { clearVerticalGoal(el); };
       // TYPED-LITERAL: a composition's committed text is typed text too - captured at its start, escaped at its end
       const onCompStartDraft = () => { noteNativeEdit(el); marks.reset(); marks.noteComposition(); composingDraft = true; };
-      const onCompEndDraft = () => {
+      const onCompEndDraft = (e?: Event) => {
         composingDraft = false;
         let { plain, caret } = readNative();
         const lit = marks.repairInput(plain);
@@ -717,9 +741,12 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         // per-candidate-update recording happens above — onInput returns
         // early while composingDraft is true, so the stack's own `current`
         // stays exactly where it was before composition began).
-        const head = asHeadline(plain, caret);
+        const said = (e as CompositionEvent | undefined)?.data ?? '';
+        const curled = getCurly() && caret && /["']$/.test(said) ? curlTyped(plain, caret - 1) : null;
+        const head = asHeadline(curled ?? plain, caret);
         undoStack.record({ text: plain, caret }, 'atomic');
         onChangeRef.current(plain);
+        if (curled) { onChangeRef.current(curled); undoStack.record({ text: curled, caret: caret!, own: true }, 'atomic'); if (!head) { redecorate(curled, caret); return; } }
         if (head) { onChangeRef.current(head.text); undoStack.record({ ...head, own: true }, 'atomic'); redecorate(head.text, head.caret); return; }
         redecorate(plain, caret);
       };
@@ -885,7 +912,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       }
       if (it.startsWith('insert')) {
         const data = e.data ?? ((it === 'insertParagraph' || it === 'insertLineBreak') ? '\n' : '');
-        if (data) handleTyped(data);
+        if (data) handleTyped(it === 'insertText' && data.length === 1 && getCurly() ? curlFree(data) : data);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {

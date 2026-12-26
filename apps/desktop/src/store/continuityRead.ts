@@ -5,6 +5,7 @@ import { isKept } from './keptPerson';
 import { namedCards, nameKey } from './cardNames';
 import { plainLines } from './entryText';
 import { forEgress } from './forEgress';
+import { unCurl } from './curly';
 import { findNames } from './storyNames';
 import type { BibleBoard } from './storyBible';
 
@@ -127,13 +128,13 @@ const kindOf = (k: unknown): Kind | null => (typeof k === 'string' && (KINDS as 
 const usable = (line: unknown): line is string => typeof line === 'string' && line.length >= MIN_LINE && !line.includes('\n') && /\p{L}/u.test(line);
 
 function onPage(line: string, page: readonly { id: string; text: string }[]): Place | null {
-  for (const s of page) { const at = s.text.indexOf(line); if (at >= 0) return { in: 'page', section: s.id, at, end: at + line.length, line }; }
+  for (const s of page) { const at = unCurl(s.text).indexOf(unCurl(line)); if (at >= 0) return { in: 'page', section: s.id, at, end: at + line.length, line }; }
   // a line with a cite went out as it prints: it is known by what her own line went out as, and stands in the answer as she wrote it
-  for (const s of page) for (const own of s.text.split('\n')) if (own.includes('[@') && forEgress(own).includes(line)) { const at = s.text.indexOf(own); return { in: 'page', section: s.id, at, end: at + own.length, line: own }; }
+  for (const s of page) for (const own of s.text.split('\n')) if (own.includes('[@') && unCurl(forEgress(own)).includes(unCurl(line))) { const at = s.text.indexOf(own); return { in: 'page', section: s.id, at, end: at + own.length, line: own }; }
   return null;
 }
 function inCard(line: string, plan: ReadPlan): Place | null {
-  for (const i of plan.items) { const at = i.text.indexOf(line); if (at >= 0) return { in: 'card', board: i.board, card: i.card, at, end: at + line.length, line }; }
+  for (const i of plan.items) { const at = unCurl(i.text).indexOf(unCurl(line)); if (at >= 0) return { in: 'card', board: i.board, card: i.card, at, end: at + line.length, line }; }
   return null;
 }
 /** which place, whatever else has moved: the Section or the Card, and her letters */
@@ -179,7 +180,7 @@ export function stillFound(pairs: readonly Pair[], plan: ReadPlan, page: readonl
   return pairs.flatMap((pair) => {
     const places = pair.places.map((p): Place | null => {
       const text = p.in === 'page' ? page.find((s) => s.id === p.section)?.text : plan.items.find((i) => i.board === p.board && i.card === p.card)?.text;
-      const at = text?.indexOf(p.line) ?? -1;
+      const at = text === undefined ? -1 : unCurl(text).indexOf(unCurl(p.line));
       return at < 0 ? null : { ...p, at, end: at + p.line.length };
     });
     return places.every(Boolean) ? [{ kind: pair.kind, places: places as Place[] }] : [];
@@ -218,6 +219,7 @@ export function joinKept(a: readonly Kept[], b: readonly Kept[]): Kept[] {
 }
 /** The pairs to show: those she has not cleared. */
 export function notCleared(pairs: readonly Pair[], kept: readonly Kept[]): Pair[] {
-  const away = new Set(kept.filter((k) => k.cleared).map((k) => k.key));
-  return pairs.filter((p) => !away.has(pairKey(p)));
+  // (a mark that only curled since she pressed Both Right is the same line)
+  const away = new Set(kept.filter((k) => k.cleared).map((k) => unCurl(k.key)));
+  return pairs.filter((p) => !away.has(unCurl(pairKey(p))));
 }

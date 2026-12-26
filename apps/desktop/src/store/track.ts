@@ -6,6 +6,7 @@
 //   A SPLIT cuts the copy where the words are cut; a JOIN joins it. A SAVED DEFAULT carries none. It goes to no AI, no reader, no export and no count.
 
 import { closeMark, readEscapes, readLead, readMarks } from './markRuns';
+import { unCurl } from './curly';
 
 export interface Track { /** the day she turned it on or last accepted, YYYY-MM-DD */ at?: string; /** her words as they stood; absent: she turned it off */ words?: string }
 /** One change. `text`: what was taken out (or, added, what came in); `now`: what stands there instead. `from`/`to`: in her words; `keptFrom`/`keptTo`: in the kept copy. */
@@ -228,7 +229,7 @@ let last: { kept: string; now: string; changes: Change[] } | null = null;
 export function changesOf(kept: string, now: string): Change[] {
   if (last && last.kept === kept && last.now === now) return last.changes;
   const K = bare(kept), N = bare(now);
-  const changes = spans(K.text, N.text).map((h): Change => {
+  const changes = spans(unCurl(K.text), unCurl(N.text)).map((h): Change => {
     // whole lines on both sides, or whole lines and the place between two: only then does either take its line's own mark in (one side taking a whole line where the other held a part of one said words twice)
     const kw = wholeLines(K.text, h.a0, h.a1), nw = wholeLines(N.text, h.b0, h.b1), whole = (kw && (nw || betweenLines(N.text, h.b0, h.b1))) || (nw && betweenLines(K.text, h.a0, h.a1));
     const [keptFrom, keptTo] = inSource(K, h.a0, h.a1, whole), [from, to] = inSource(N, h.b0, h.b1, whole);
@@ -257,7 +258,7 @@ function keptAt(kept: string, now: string, at: number): number {
   const K = bare(kept), N = bare(now);
   const found = N.at.findIndex((x) => x >= at), p = found < 0 ? N.text.length : found;
   let shift = 0, place = -1;
-  for (const h of spans(K.text, N.text)) {
+  for (const h of spans(unCurl(K.text), unCurl(N.text))) {
     if (h.b0 >= p) break;
     if (h.b1 > p) { place = h.a0; break; }
     shift = h.a1 - h.b1;

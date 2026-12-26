@@ -32,6 +32,9 @@ function leftAsTyped(text: string, at: number): boolean {
   return token.includes('://') || /^www\./i.test(token) || token.includes('@') || /^#[^#\s]/.test(token);
 }
 
+/** A text with every curled mark read as the straight one: what compares her words must not see a change where only a mark curled. The same length, so every place stays. */
+export const unCurl = (s: string): string => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+
 const put = (text: string, at: number, mark: string): string => text.slice(0, at) + mark + text.slice(at + 1);
 
 /**
