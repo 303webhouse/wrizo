@@ -185,6 +185,15 @@ try {
   const jPages = await print(S.readPublication(junior.ids[0]));
   ok('GD7b her surname is the last name on the line, past Jr.', !!run(jPages[0], 'Reyes 1'), jPages[0]?.runs.slice(-3).map((r) => r.text));
 
+  // GD10: a Page or Doc with no name of its own (title null) under MLA with a heading block: her words go out, with no title and no "null"
+  S.saveJournalEntry({ id: 'alone', text: BLOCK + '\n\n' + P1, pageType: 'page', origin: 'loose', source: 'page', createdAt: '2026-12-25T00:00:00.000Z', updatedAt: '2026-12-25T00:00:00.000Z', pageSettings: { name: 'Heading Block' } });
+  S.applyStyleGuide('alone', 'mla');
+  const nPub = S.readPublication('alone');
+  let nWord = null, nPdf = null, nErr = null;
+  try { nWord = word(nPub); nPdf = await print(nPub); } catch (e) { nErr = String(e).slice(0, 200); }
+  const nText = nPdf ? nPdf.flatMap((p) => p.runs.map((r) => r.text)).join(' ') : '';
+  ok('GD10 an unnamed MLA Page with a heading block goes out: her words, no title, no "null"', !nErr && nPub.title === null && nText.includes('Lighthouse') && !nText.includes('null') && !nWord.xml.includes('>null<'), { nErr, title: nPub.title, nText: nText.slice(0, 200) });
+
   // GD8: a list of sources typed a line each: every entry hangs by itself in Word (one paragraph each), and comes back a line each
   const TWO = 'Bell, Ada. *The Keeper at Night*. Harbor Press, 1998.\nNorth, Ruth. *Lamps and Ledgers*. Coastal Press, 2003.';
   const listed = make('mla', [{ name: 'Introduction', text: P1 }, { name: 'Works Cited', text: TWO, template: 'bibliography' }]);
