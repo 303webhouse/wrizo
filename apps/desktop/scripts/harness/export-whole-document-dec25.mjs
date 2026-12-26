@@ -19,6 +19,13 @@
 //   PD6  PDF, first lines in, or room between (even under MLA)
 //   PD7  PDF, names centred; no names and each Section on its own page
 //   PD8  PDF, her Index: its page numbers are the pages of the file as she formats it
+//   WW1  Web page, nothing picked: as before (a Page's own face and size never go)
+//   WW2  Web page, her face, size and line spacing, around all of it; the face's letters travel in the file
+//   WW3  Web page, justified with first lines in: each of her lines its own paragraph; a quote justified, never indented
+//   WW4  Web page, room between: no first line in, room between her lines
+//   WW5  Web page, Section names centred; no names where bare; a page of its own each when printed
+//   EB1  E-book: nothing picked, its style and words as before
+//   EB2  E-book, her picks: the face's files in the book, size and spacing relative, the paragraphs as on the web page
 // Run: node scripts/harness/export-whole-document-dec25.mjs  (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,7 +46,8 @@ try {
     stdin: {
       contents: [
         "export * from './store/persistence';",
-        "export { readPublication, publicationPrint } from './reorg/publishing';",
+        "export { readPublication, publicationPrint, publicationFile, webPage } from './reorg/publishing';",
+        "export { epubBytes } from './reorg/publishEpub';",
         "export { proseDocx } from './store/proseDocx';",
         "export { trackedDoc } from './store/trackedDoc';",
         "export { readDocx } from './store/importFile/docx';",
@@ -70,6 +78,8 @@ try {
   globalThis.document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {}, querySelectorAll: () => [], querySelector: () => null, documentElement: { getAttribute: () => null } };
   globalThis.location = { protocol: 'https:', origin: 'https://app.test', href: 'https://app.test/#/', search: '' };
   Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 Chrome/128', onLine: true }, configurable: true, writable: true });
+  globalThis.DOMParser = class { parseFromString(x) { return { body: { src: x.replace(/^<!DOCTYPE html><body>/, ''), querySelectorAll: () => [] } }; } };
+  globalThis.XMLSerializer = class { serializeToString(b) { return `<body>${b.src}</body>`; } };
   globalThis.fetch = async (file) => ({ ok: true, arrayBuffer: async () => { const b = fs.readFileSync(file); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); } });
   const m = { exports: {} };
   new Function('require', 'module', 'exports', res.outputFiles[0].text)(require, m, m.exports);
@@ -97,10 +107,10 @@ try {
   const plain = () => make(null, [{ name: 'Introduction', text: BODY }, { name: 'Keepers', text: `${P2}\n${P1}` }]);
   const mla = () => make('mla', [{ name: 'Heading Block', text: BLOCK }, { name: 'Introduction', text: BODY }, { name: 'Works Cited', text: LIST, template: 'bibliography' }]);
   const apa = () => make('apa', [{ name: 'Introduction', text: `${P1}\n${P2}` }]);
-  // what reorg/docFormat.ts formatted(doc, format) hands the writers: every part alike, `picked` saying which of face, size and line spacing she chose
+  // what reorg/docFormat.ts formatted(doc, format) hands the writers: every part alike, `picked` saying which of face, size, line spacing and new pages she chose
   const dressed = (pub, f) => ({ ...pub, parts: pub.parts.map((p) => ({ ...p, ...f,
     ...(f.page ? { page: { ...p.page, ...f.page } } : {}),
-    ...(f.face || f.size || f.page?.lineSpacing ? { picked: { ...(f.face ? { face: true } : {}), ...(f.size ? { size: true } : {}), ...(f.page?.lineSpacing ? { lineSpacing: true } : {}) } } : {}),
+    ...(f.face || f.size || f.page?.lineSpacing || f.ownPage ? { picked: { ...(f.face ? { face: true } : {}), ...(f.size ? { size: true } : {}), ...(f.page?.lineSpacing ? { lineSpacing: true } : {}), ...(f.ownPage ? { ownPage: true } : {}) } } : {}),
   })) });
 
   const partOf = (bytes, want) => {
@@ -245,6 +255,36 @@ try {
   };
   const i0 = await pagesSaid({}), i8 = await pagesSaid({ size: 24 });
   ok('PD8 PDF, her Index: its page numbers are those of the file as she formats it', i0.at === i0.said && i8.at === i8.said && i8.at > i0.at, [i0, i8]);
+  // ---- the Web Page
+  const QUOTE = 'First of the lines, long enough to fill a line of its own on a page and so to be justified.\nSecond of the lines.\n\n> A quoted line of hers.\n\nAfter it.';
+  const webDoc = make(null, [{ name: 'Introduction', text: QUOTE, settings: { face: { name: 'EB Garamond', generic: 'serif', source: 'bundled' } } }, { name: 'Keepers', text: P2 }]);
+  const webBody = (format) => S.publicationFile(dressed(S.readPublication(webDoc.ids[0]), format), 'html', null).content;
+  const bodyOf = (s) => s.slice(s.indexOf('<body>'));
+  const plainWeb = bodyOf(S.publicationFile(S.readPublication(webDoc.ids[0]), 'html', null).content);
+  const h1x = bodyOf(webBody({}));
+  ok('WW1 Web page, nothing picked: as before (her Page\'s face and born size never go)', h1x === plainWeb && !/font-family|font-size|text-align:justify|text-indent:\.5in|<div/.test(h1x), h1x.slice(0, 600));
+  const h2x = await S.webPage(dressed(S.readPublication(webDoc.ids[0]), { face: 'Lora', size: 14, page: { lineSpacing: 2 } }), null);
+  ok('WW2 Web page, her face, size and line spacing around all of it, and Lora\'s letters in the file', /<body>\n<div style="font-family:'Lora', 'Lora Variable', serif;font-size:14pt;line-height:2.3">/.test(h2x?.content ?? '') && /@font-face\{font-family:'Lora';font-weight:400;font-style:normal;src:url\(data:font\/woff;base64,d09GR/.test(h2x.content) && (h2x.content.match(/@font-face/g) ?? []).length === 8, (h2x?.content ?? '').slice(0, 300));
+  const h3x = bodyOf(webBody({ justify: true, firstLine: true }));
+  const indented = (t) => new RegExp(`<p style="text-align:justify;text-indent:\\.5in;margin:0">${t}`).test(h3x);
+  ok('WW3 Web page, justified with first lines in: each of her lines its own paragraph; the quote justified, not indented; the last keeps its room', indented('First of the lines') && /<p style="text-align:justify;text-indent:\.5in;margin:0">Second of the lines\.<\/p>/.test(h3x) && /<blockquote><p style="text-align:justify">A quoted line/.test(h3x.replace(/\n/g, '')) && /<p style="text-align:justify;text-indent:\.5in;margin:0 0 1em">After it\./.test(h3x) && !/<br>/.test(h3x) && !/<h[1-6][^>]*justify/.test(h3x), h3x.slice(0, 900));
+  const h4x = bodyOf(webBody({ firstLine: false }));
+  ok('WW4 Web page, room between: no first line in, room between her lines', /<p style="text-indent:0;margin:0 0 1em">First of the lines/.test(h4x) && /<p style="text-indent:0;margin:0 0 1em">Second of the lines/.test(h4x) && !/text-indent:\.5in/.test(h4x), h4x.slice(0, 500));
+  const h5x = bodyOf(webBody({ nameAt: 'center' }));
+  const h5y = bodyOf(webBody({ bare: true, ownPage: true }));
+  const collected = S.readPublication(webDoc.ids[0]);
+  const h5z = bodyOf(S.publicationFile({ ...collected, parts:collected.parts.map((p) => ({ ...p, ownPage: true })) }, 'html', null).content);
+  const breaks = /break-before:page/g;
+  ok('WW5 Web page, names centred; bare: none; each Section on its own page when printed, only where she picked it', /<h2 style="text-align:center">Introduction<\/h2>/.test(h5x) && !/break-before/.test(h5x) && !/<h2/.test(h5y) && (h5y.match(breaks) ?? []).length === 1 && h5y.indexOf('break-before:page') > h5y.indexOf('After it') && h5y.indexOf('break-before:page') < h5y.indexOf('The record') && !/break-before/.test(h5z), [h5x.slice(0, 200), h5y.slice(0, 900), h5z.slice(0, 200)]);
+
+  // ---- the E-Book
+  const bookOf = async (format) => S.epubBytes(dressed(S.readPublication(webDoc.ids[0]), format), null, null, null, 'Keeping the Light');
+  const inBook = (b, name) => partOf(b, name);
+  const eb0 = await bookOf({}), ebp = await S.epubBytes(S.readPublication(webDoc.ids[0]), null, null, null, 'Keeping the Light');
+  ok('EB1 E-book, nothing picked: its style and words as before', inBook(eb0, 'EPUB/style.css') === inBook(ebp, 'EPUB/style.css') && inBook(eb0, 'EPUB/s001.xhtml') === inBook(ebp, 'EPUB/s001.xhtml') && !/font-family/.test(inBook(eb0, 'EPUB/style.css') ?? '') && !inBook(eb0, 'EPUB/fonts/f1.woff'), inBook(eb0, 'EPUB/style.css'));
+  const eb2 = await bookOf({ face: 'Lora', size: 14, page: { lineSpacing: 2 }, firstLine: true, nameAt: 'center' });
+  const ebCss = inBook(eb2, 'EPUB/style.css') ?? '', ebS1 = inBook(eb2, 'EPUB/s001.xhtml') ?? '', ebOpf = inBook(eb2, 'EPUB/package.opf') ?? '';
+  ok('EB2 E-book, her picks: the face\'s files in the book and its manifest, size and spacing relative, the paragraphs as on the web page', /body\{font-family:'Lora', 'Lora Variable', serif;font-size:1\.167em;line-height:2\.3\}/.test(ebCss) && /@font-face\{font-family:'Lora';font-weight:400;font-style:normal;src:url\(fonts\/f1\.woff\)/.test(ebCss) && /href="fonts\/f8\.woff" media-type="font\/woff"/.test(ebOpf) && !!inBook(eb2, 'EPUB/fonts/f1.woff') && /<h1 style="text-align:center">Introduction<\/h1>/.test(ebS1) && /<p style="text-indent:\.5in;margin:0">First of the lines/.test(ebS1), [ebCss.slice(0, 500), ebS1.slice(0, 600)]);
   done();
 } catch (e) {
   ok('the check ran to its end', false, String((e && e.stack) || e));

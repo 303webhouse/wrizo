@@ -22,9 +22,25 @@ export interface PdfFace {
   css: string;
 }
 
-const filesOf = async (name: string): Promise<readonly string[]> => (name === 'Times New Roman' ? TINOS_FILES : name === 'Courier Prime' ? COURIER_FILES : (await import('./pdfFaceFiles')).default[name]!);
+/** A face's eight woff files. */
+export const filesOf = async (name: string): Promise<readonly string[]> => (name === 'Times New Roman' ? TINOS_FILES : name === 'Courier Prime' ? COURIER_FILES : (await import('./pdfFaceFiles')).default[name]!);
 // (Latin Extended first and plain Latin second: the later rule is asked first, as reorg/printPages.tsx has it)
 const rules = (family: string, files: readonly string[]): string => files.map((_, i) => { const face = i >> 1; return `@font-face{font-family:'${family}';font-weight:${face % 2 ? 700 : 400};font-style:${face > 1 ? 'italic' : 'normal'};src:url("${files[i ^ 1]}") format("woff")}`; }).join('\n');
+
+const bytesOf = async (url: string): Promise<Uint8Array> => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`font ${res.status}`);
+  return new Uint8Array(await res.arrayBuffer());
+};
+/** A face whose letters travel inside a Web Page or an e-book: the open faces. Times New Roman and Arial are on a reader's computer, and a face from her own computer cannot be sent. */
+export const travels = (name: string): boolean => pdfCanSet(name) && name !== 'Times New Roman' && name !== 'Arial';
+/** Its eight files and their rules, for a file that carries its letters: `src` names each file's place in that file. */
+export async function faceFiles(name: string, src: (i: number, bytes: Uint8Array) => string): Promise<{ css: string; files: Uint8Array[] }> {
+  const files = await Promise.all((await filesOf(name)).map(bytesOf));
+  // (Latin Extended first and plain Latin second: the later rule is asked first)
+  const css = files.map((_, i) => { const k = i ^ 1, face = k >> 1; return `@font-face{font-family:'${name}';font-weight:${face % 2 ? 700 : 400};font-style:${face > 1 ? 'italic' : 'normal'};src:url(${src(k, files[k]!)}) format("woff")}`; }).join('\n');
+  return { css, files };
+}
 
 const held = new Map<string, Promise<PdfFace>>();
 /** The face for `name`, or Tinos for a face a PDF cannot hold. */
@@ -34,11 +50,7 @@ export function pdfFace(name: string): Promise<PdfFace> {
   if (!face) {
     face = (async (): Promise<PdfFace> => {
       const files = await filesOf(at), family = `wz-pdf-${fontSlug(at)}`;
-      const fonts = await Promise.all(files.map(async (url) => {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`font ${res.status}`);
-        return readWoff(new Uint8Array(await res.arrayBuffer()), EMBEDDED[at]);
-      }));
+      const fonts = await Promise.all(files.map(async (url) => readWoff(await bytesOf(url), EMBEDDED[at])));
       return { name: at, fonts, family, css: rules(family, files) };
     })();
     held.set(at, face);

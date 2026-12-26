@@ -1,5 +1,6 @@
 // WHAT THE TWO EXPORT WINDOWS SHARE (a prose Page's, ExportWindow.tsx; a screenplay's, ExportScript.tsx): her focus and caret, Tab going round, It Makes at rest,
 // the head, a way's card, one laid PDF sheet, and "Rename the Page to This".
+import { ensureFaceLoaded } from '../store/fontRoster';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, getDrawer, getJournalEntry, getProject, saveProject } from '../store/persistence';
@@ -12,6 +13,12 @@ import { FINAL } from '../nomad/glyphs';
 import type { PdfPage } from '../store/prosePdf';
 
 export const MAKES_ID = 'wz-export-makes';
+
+/** Her picked face's letters for the Word, Web Page and e-book pictures (the PDF's picture declares its own): the picture's markup says which. */
+export function wearPicked(html: string): void {
+  const worn = /<div style="font-family:'([^']+)'/.exec(html);
+  if (worn) void ensureFaceLoaded(worn[1]);
+}
 
 /** A .fdx's own paragraphs, each set as its type, from the file's XML (its first sheetful). */
 export function FdxSheet({ content }: { content: string }) {

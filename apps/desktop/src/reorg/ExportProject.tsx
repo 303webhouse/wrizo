@@ -10,7 +10,7 @@ import ExportProjectScripts from './ExportProjectScripts';
 import { fileNameBase } from './exportMemory';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, useRestPlate } from './exportShell';
+import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, wearPicked, useRestPlate } from './exportShell';
 import { PrintWith } from './printPages';
 import { WAYS } from './ExportWindow';
 import type { PdfPage } from '../store/prosePdf';
@@ -74,7 +74,8 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props
     const end = web ? text.indexOf('</p>', SHEETFUL) : -1;
     return web ? (end < 0 ? text : text.slice(0, end + 4)) : text.slice(0, SHEETFUL);
   }, [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { fillPictures(winRef.current); }, [opens]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { fillPictures(winRef.current); wearPicked(opens); }, [opens]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { wearPicked(book); }, [book]);
 
   if (!read || !doc) return null;
   const own = read.doc.name.trim() || t('reorgUntitled');

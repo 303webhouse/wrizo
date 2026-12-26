@@ -20,7 +20,7 @@ import { copyText } from '../store/clipboard';
 import { recordShadow } from '../store/voiceWall';
 import { partsOfDoc } from './parts';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
-import { paperGuide, publicationText, chosenParts, wrapHtml, noteMarker, type PaperGuide, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
+import { paperGuide, publicationText, chosenParts, wrapHtml, noteMarker, webPicks, type PaperGuide, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
 import { attachKey, docAssetsOf, styleGuideOf, menuTypeOf } from './docSettings';
 import { lineNumbersOn } from './pageSetupScope';
 import { verseNumbers } from '../store/verse';
@@ -45,7 +45,7 @@ import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
 import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
 import { prosePdf, pdfFaceNames, type PdfPage, type ProsePdf } from '../store/prosePdf';
-import { pdfFace, type PdfFace } from '../store/pdfFaces';
+import { pdfFace, faceFiles, travels, type PdfFace } from '../store/pdfFaces';
 import { prosePdfFonts, tinosPdfFonts } from '../store/prosePdfFonts';
 import { firstPlanOf } from '../store/planShowing';
 
@@ -487,10 +487,20 @@ export function publicationFile(doc: PubDoc, format: PubFormat, ids: readonly st
   return { filename: `${base}.${format}`, content: format === 'html' ? withFigureStyle(wrapHtml(doc.name || base, text.content)) : text.content, count: text.count, mime: MIME[format] };
 }
 
+/** The Web Page as it is saved: her pictures in it, and the letters of a face she picked in the window (base64, so it reads the same on any computer). */
+export async function webPage(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<PubFile | null> {
+  await withArt(doc, ids, attach);
+  const f = publicationFile(doc, 'html', ids, plan, attach);
+  const face = webPicks(chosenParts(doc.parts, ids))?.face;
+  if (!f || !face || !travels(face)) return f;
+  const base64 = (bytes: Uint8Array): string => { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(s); };
+  const { css } = await faceFiles(face, (_i, bytes) => `data:font/woff;base64,${base64(bytes)}`);
+  return { ...f, content: (f.content as string).replace('</style>', () => `</style>\n<style>\n${css}\n</style>`) };
+}
+
 /** Hand the file to the browser's own download (the app's one mechanism). False when nothing was chosen or the download could not start. */
 export async function downloadPublication(doc: PubDoc, format: PubFormat, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<boolean> {
-  if (format === 'html') await withArt(doc, ids, attach);
-  const f = publicationFile(doc, format, ids, plan, attach);
+  const f = format === 'html' ? await webPage(doc, ids, plan, attach).catch(() => null) : publicationFile(doc, format, ids, plan, attach);
   // a name she typed in the Export window goes before the ending the file already has
   return !!f && triggerDownload(named ? named + f.filename.slice(f.filename.lastIndexOf('.')) : f.filename, f.content, f.mime);
 }
