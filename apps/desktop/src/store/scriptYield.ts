@@ -9,7 +9,7 @@ import { settled } from './settle';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reorgFor } from '../reorg/flag';
 import { chromeK } from '../reorg/chromeScale';
-import { NARROW_FLOOR, NARROW_W, onePanelAt, RAIL_CLEAR, YIELD_FLOOR } from './pageScale';
+import { NARROW_FLOOR, narrowFrontFor, NARROW_W, onePanelAt, RAIL_CLEAR, YIELD_FLOOR } from './pageScale';
 import { edgeHere, menuLane, menuOverRail } from './pageEdge';
 import { DRAWER_MIN, fadeLeftMs } from './menusDrawers';
 
@@ -91,14 +91,15 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         const beyond = s.right - c.right;
         // above 1600 both menus take one width, DeskFrame's --wz-menu-common (the sheet is an ordinary Page's width, Fable, Dec 22); where it has published none, the rule that stood
         const common = small ? 0 : parseFloat(document.documentElement.style.getPropertyValue('--wz-menu-common')) || 0;
-        const want = small ? 320 * k : common || Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, lane + back) - lane : back);
+        // under NARROW_W the Front menu gives a few px first, as beside a prose Page
+        const want = narrow && side === 'l' ? narrowFrontFor(320 * k, window.innerWidth, rail, lane) : small ? 320 * k : common || Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, lane + back) - lane : back);
         // a screenplay yields by its own rule, giving its width. Under NARROW_W it slides first, its margin going past the window's edge, gives no further than 85 of 100, and past that the menu lies over it
         const most = Math.floor(width * (1 - (narrow ? NARROW_FLOOR : YIELD_FLOOR)));
         if (side === 'r') {
           // the right menu ends at the stage's edge, as beside a prose Page: components/Tutor.tsx measures the room this leaves it
           const need = Math.ceil(right + lane + want - s.right);
-          // (a script's left margin is an inch and a half: her words stay RAIL_CLEAR right of the rail)
-          const back = narrow && strip ? Math.min(Math.max(0, need), Math.max(0, Math.floor(left + (1.5 * width) / 8.5 - strip.right - RAIL_CLEAR))) : 0;
+          // (a script's left margin is an inch and a half of its own width, which the give narrows too: her words stay RAIL_CLEAR right of the rail)
+          const back = narrow && strip ? Math.min(Math.max(0, need), Math.max(0, Math.floor((left + (1.5 * (width - need)) / 8.5 - strip.right - RAIL_CLEAR) / (1 - 1.5 / 8.5)))) : 0;
           over = narrow && need - back > most;
           slide = over ? 0 : -back;
           give = over ? 0 : Math.max(0, Math.min(need - back, most));
@@ -106,7 +107,8 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
           other = mid - (left + slide);
         } else {
           const need = Math.ceil(rail + want + lane - left);
-          const aside = narrow ? Math.min(Math.max(0, need), Math.max(0, Math.floor(document.documentElement.clientWidth + width / 8.5 - right))) : 0;
+          // (its right margin is an inch of its own width, which the give narrows too: her words stay inside the window)
+          const aside = narrow ? Math.min(Math.max(0, need), Math.max(0, Math.floor((document.documentElement.clientWidth - right + (width - need) / 8.5) / (1 - 1 / 8.5)))) : 0;
           over = narrow && need - aside > most;
           slide = over ? 0 : aside;
           if (small && !over) give = Math.max(0, Math.min(need - slide, most));
