@@ -16,7 +16,7 @@ const live = new WeakMap<HTMLElement, { x: number; owned: boolean; reset: boolea
 /** A click, a lost focus or any key that is not Up or Down ends the run: the next vertical key reads the column afresh. */
 export function clearVerticalGoal(el: HTMLElement): void { live.delete(el); }
 
-const BOXED = '.md-line, .md-mark-bare, .md-mark-pair, .md-mark-ahead, .md-mark-apart';
+const BOXED = '.md-line, .md-mark-tall, .md-mark-ahead';
 const MODIFIER_ONLY = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'NumLock', 'ScrollLock', 'AltGraph']);
 
 const lineRects = (node: Node): DOMRect[] => {

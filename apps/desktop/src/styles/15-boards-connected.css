@@ -145,18 +145,11 @@
    ever EMITTED by decorateMarkdownForCard — Draft mode's own plain
    `.md-mark` rule above is completely untouched. */
 .md-mark-hidden{ font-size:0; opacity:0; }
-/* A LINE WITH ITS SETTING AND NO WORDS YET (Fable, Dec 26): the caret stands right behind the mark, and beside a mark of no height it has none itself: an empty bullet showed no caret until her first letter. The mark
-   keeps the height of her letters, is not drawn and takes no room: the caret stands where that letter will come. */
-/* the same mark with words behind it, her caret between the two: a box of its own with nothing in it, so the caret is measured by her first letter */
-.md-mark-hidden.md-mark-apart{ display:inline-block; line-height:0; }
-.md-mark-hidden.md-mark-bare{ display:inline-block; font-size:inherit; opacity:1; white-space:pre; text-indent:0; -webkit-text-fill-color:transparent; transform:translateX(-100%); }
-.md-align-center .md-mark-bare{ transform:translateX(-50%); }
-.md-align-right .md-mark-bare{ transform:none; }
-/* the same between the two marks of a style she has just pressed: as tall as her letters and no width. Its letters run out to the left of it (rtl), so the caret behind them is where her next letter comes */
-.md-mark-hidden.md-mark-pair{ display:inline-block; width:0; font-size:inherit; opacity:1; white-space:pre; text-indent:0; direction:rtl; -webkit-text-fill-color:transparent; }
-.md-mark-pair > span{ direction:ltr; unicode-bidi:isolate; }
-/* and in front of a mark that begins a line: its letters run out to the right, so the caret before them is at the line's own start */
-.md-mark-hidden.md-mark-ahead{ display:inline-block; width:0; font-size:inherit; opacity:1; white-space:pre; text-indent:0; -webkit-text-fill-color:transparent; }
+/* A MARK HER CARET STANDS BESIDE (Fable, Dec 26). The browser takes the caret's height from the mark next to it, and these have none: on an empty bullet or heading, at the start of a list item, or with bold just
+   pressed, there was no caret at all until her next letter. There the mark keeps the height of her letters, is not drawn and takes no room. The caret behind it (tall): its letters end where her next one comes. The
+   caret in front of it, where a line begins with one (ahead): they run out to the right from there. */
+.md-mark-hidden:is(.md-mark-tall, .md-mark-ahead){ display:inline-block; width:0; font-size:inherit; opacity:1; white-space:pre; text-indent:0; pointer-events:none; -webkit-text-fill-color:transparent; }
+.md-mark-tall > span{ display:inline-block; transform:translateX(-100%); }
 .md-bold{ font-weight:700; }
 .md-italic{ font-style:italic; }
 /* ITEM 79 FAMILY — underline's own mark. The engine emitted no underline
