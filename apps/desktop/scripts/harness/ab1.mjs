@@ -880,8 +880,11 @@ if (process.env.HARNESS_PARKED === '1') {
     // SUPERSEDED (Fable, Dec 25: Revise is not drawn on a script until it works there). The old two lines, verbatim:
     //>pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop: the same four on script; live successor: S6/finding-5 [hide-workshop successor]',
     //>JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']), JSON.stringify(parkObs.scriptStrip));
-    pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop, then Revise is not drawn on a script: three on script; live successor: S6/finding-5 [revise successor]',
-      JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Publish']), JSON.stringify(parkObs.scriptStrip));
+    // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay), verbatim:
+    //> pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop, then Revise is not drawn on a script: three on script; live successor: S6/finding-5 [revise successor]',
+    //> JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Publish']), JSON.stringify(parkObs.scriptStrip));
+    pok('PARKED (was "S6/finding-5: the mode strip is present on the script surface too, same five strings") - hide-workshop, Revise back on a script: four on script; live successor: S6/finding-5 [revise returns]',
+      JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']), JSON.stringify(parkObs.scriptStrip));
     // SUPERSEDED by item 17a (Dec 2): Free Write is live on a screenplay, so only Revise remains deferred. The old two lines, verbatim:
     //   pok('PARKED (was "Script: Free Write/Revise/Workshop are deferred (not silently live)") - hide-workshop: Workshop is absent, so only Free Write/Revise remain deferred; live successor: Script [hide-workshop successor]',
     //     JSON.stringify(parkObs.scriptDeferred) === JSON.stringify(['Free Write', 'Revise']), JSON.stringify(parkObs.scriptDeferred));

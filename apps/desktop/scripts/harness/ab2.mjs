@@ -1288,8 +1288,11 @@ if (process.env.HARNESS_PARKED === '1') {
       `${JSON.stringify(stripRectBeforeNow)} -> ${JSON.stringify(stripRectAfterNow)}`);
 
     // hide-workshop (Oct 23) - record frozen; re-verifies the NEW truth from the default leg's observation (parkObs).
-    pok('PARKED (was "S7: the strip\'s DOM textContent stays the ratified title case for every tab (deskLexicon untouched)", five strings) - hide-workshop: Workshop is hidden until built, four strings; since L119 a script has no Revise either, three (Fable, Dec 25; the four-string line is kept above its successor in the live leg); live successor: S7 [no Revise on a script, successor]',
-      JSON.stringify(parkObs.allStrip) === JSON.stringify(['Free Write', 'Draft', 'Publish']), JSON.stringify(parkObs.allStrip));
+    // SUPERSEDED (Fable, Dec 25, 11:45 pm: Revise is on for a screenplay), verbatim:
+    //> pok('PARKED (was "S7: the strip\'s DOM textContent stays the ratified title case for every tab (deskLexicon untouched)", five strings) - hide-workshop: Workshop is hidden until built, four strings; since L119 a script has no Revise either, three (Fable, Dec 25; the four-string line is kept above its successor in the live leg); live successor: S7 [no Revise on a script, successor]',
+    //> JSON.stringify(parkObs.allStrip) === JSON.stringify(['Free Write', 'Draft', 'Publish']), JSON.stringify(parkObs.allStrip));
+    pok('PARKED (was "S7: the strip\'s DOM textContent stays the ratified title case for every tab (deskLexicon untouched)", five strings) - hide-workshop: four strings, Revise back on a script; live successor: S7 [revise returns]',
+      JSON.stringify(parkObs.allStrip) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']), JSON.stringify(parkObs.allStrip));
 
     return parkedChecks;
   });
