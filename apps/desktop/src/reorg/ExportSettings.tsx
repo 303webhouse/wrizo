@@ -59,7 +59,7 @@ interface Props {
   sub: SubmissionUi;
   /** the whole document as she has set it for this file (reorg/docFormat.ts); this window's alone */
   read: PubDoc; format: DocFormat; onFormat: (next: DocFormat) => void;
-  /** her book's cover and author (reorg/bookCover.ts), this window's alone */
+  /** her book's cover and author (reorg/bookCover.ts), held by the window and kept with the document */
   book: BookPicks;
 }
 

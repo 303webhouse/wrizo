@@ -1,5 +1,5 @@
 // HER BOOK'S COVER AND ITS AUTHOR (EXPORT; Fable, Dec 26: "her JPEG or PNG ... made smaller where it is larger than a store takes (2560 on its long side)"; Author "filled from a Title Page Section when one names her, or from
-// what she typed for a Submission in this sitting, and hers to type over"). The Export window holds both while it is open, for This Page and This Project alike; nothing of either is kept, and no Page is touched.
+// what she typed for a Submission in this sitting, and hers to type over"). The Export window holds both, for This Page and This Project alike, and keeps them with the document (keptCover.ts, exportMemory.ts); no Page is touched.
 //   - The picture is redrawn as a JPEG: every reader takes one, and what a camera wrote beside it (where it was taken too) never goes out with her book.
 import type { PubViewPart } from './publishing';
 

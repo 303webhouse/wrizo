@@ -36,6 +36,7 @@ import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { ExportDrawingNote } from './ExportDrawingNote';
 import { authorOf, type BookPicks, type Cover } from './bookCover';
+import { keepCover, keptCover } from './keptCover';
 import { jpegUrl } from '../store/figureOut';
 import { withInk } from './publishInk';
 
@@ -93,8 +94,11 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   // As a Submission: off each time the window opens, and her name and address are for this file alone, never kept
   const [submit, setSubmit] = useState(false);
   const [sheets, setSheets] = useState<PdfPage[] | null>(null);
-  // HER BOOK'S COVER AND AUTHOR (Fable, Dec 26; reorg/bookCover.ts): the picture is this window's while it is open, This Page's and This Project's alike; the author she types stays with the Page
+  // HER BOOK'S COVER AND AUTHOR (Fable, Dec 26; reorg/bookCover.ts): This Page's and This Project's alike, and kept with the document: the author she types, and the picture as her Pages' own are (reorg/keptCover.ts)
   const [cover, setCover] = useState<Cover | null>(null);
+  const coverTurn = useRef(0);   // her picks of a cover: the kept one, read back late, never stands over a newer pick
+  useEffect(() => { void keptCover(entryId).then((c) => { if (c && coverTurn.current === 0) setCover(c); }); }, [entryId]);
+  const takeCover = (c: Cover | null) => { const turn = ++coverTurn.current; setCover(c); void keepCover(entryId, c, () => coverTurn.current === turn); };
   // both are written a moment after the last pick, and as the window shuts or the app is left
   const picks = useRef({ format, authorSaid }); picks.current = { format, authorSaid };
   const keepPicks = useRef(() => { keepExport(entryId, { picks: picks.current.format, author: picks.current.authorSaid }); });
@@ -316,7 +320,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); void run(way); }
   };
   const first = chosen[0] ?? doc.parts[0];
-  const bookPicks: BookPicks = { cover, pickCover: (c) => { setCover(c); setAt(0); setSaid(null); }, said: authorSaid, say: (v) => { setAuthorSaid(v); setSaid(null); }, submitted: mine.name };
+  const bookPicks: BookPicks = { cover, pickCover: (c) => { takeCover(c); setAt(0); setSaid(null); }, said: authorSaid, say: (v) => { setAuthorSaid(v); setSaid(null); }, submitted: mine.name };
   const coverShows = way === 'epub' && !!cover && !none && !hollow;   // the e-book's first screen, and its beginning behind it
   const scope = worldProject || project ? (
     <ScopeSwitch world={inWorld} noWorld={!worldProject} onPick={(w) => { setInWorld(w); setInProject(false); setPanel(null); unrest(); }}
