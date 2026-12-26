@@ -15,6 +15,7 @@ export function opensHere(x: FindTool, e: JournalEntry | null, world = false): b
   const on = e.pageType === 'board' ? (namedKindOf(e) === 'map' ? 'map' : 'board') : e.pageType === 'script' ? 'script' : 'prose';
   if (x.needs === 'world') return world && (on === 'prose' || on === 'script');
   if (x.needs === 'menu') return true;   // a Page or a Board: each has its right menu
+  if (x.needs === 'board') return on === 'board' || on === 'map';
   if (x.needs === 'out') return on === 'prose' || on === 'script' || holdsSheets(e);   // a Board goes out only where it holds a Sheet
   return x.needs === 'page' || x.needs === 'names' ? on === 'prose' || on === 'script' : x.needs === on;
 }

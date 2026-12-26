@@ -112,7 +112,7 @@
 @media (max-width:1599px){ :root:not(#_):not(#_) [data-edge='board']{ --wz-board-ink:320px; } }
 
 /* A CARD'S WINDOW: what opens its letters stands at the head, beside the × */
-:root:not(#_):not(#_) .board-popup-strip .board-popup-dock-grip{ position:static; transform:none; width:32px; height:32px; margin-left:auto; padding:0; border:0; border-radius:0; background:none; color:var(--ink-on-card); opacity:.72; font:700 15px/1 var(--font-contentLabel); }   /* the window's own ink: a Card is paper in every look */
+:root:not(#_):not(#_) .board-popup-strip .board-popup-dock-grip{ position:static; transform:none; width:36px; height:36px; margin-left:auto; padding:0; border:0; border-radius:0; background:none; color:var(--ink-on-card); opacity:.72; font:700 15px/1 var(--font-contentLabel); }   /* the window's own ink: a Card is paper in every look */
 :root:not(#_):not(#_) .board-popup-strip .board-popup-dock-grip:is(:hover, :focus-visible, [aria-expanded='true']){ color:var(--ink-on-card); opacity:1; }
 
 /* MACHINA */

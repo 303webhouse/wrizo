@@ -2,10 +2,10 @@
 // A new tool is named here, or it cannot be found (a check will hold that). Nothing is saved.
 import type { DeskTermId } from '../../store/lexicon/terms';
 
-export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find';
+export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find' | 'card' | 'line' | 'picture';
 export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags';
-/** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names, a Page in a Project with a World. */
-export type FindNeeds = 'page' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out' | 'world';
+/** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names, a Page in a Project with a World, a Board of any kind (a Map too). */
+export type FindNeeds = 'page' | 'board' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out' | 'world';
 
 export interface FindTool {
   id: string;
@@ -26,12 +26,28 @@ export interface FindTool {
   /** A row of Themes stands only in the looks that have it; `old` only with Nomad as it was. */
   looks?: readonly string[];
   land?: 'old';
+  /** Offered only where the button here says this tool's own word (a Board's canvas is "Cards", and "Map" where it holds a land). */
+  says?: string;
   /** A Settings switch only some accounts are shown: an invited Alpha writer's, or once the server says the totals switch is there. */
   when?: 'alpha' | 'totals';
   /** The door a `go` stands for, so the list can be held against the app's doors (find-or-do-unit-dec25 F2). */
   door?: string;
   go?: FindGo;
   needs?: FindNeeds;
+}
+
+const flat = (s: string): string => ` ${s.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+/** HOW NEAR A TOOL IS TO WHAT SHE TYPED (Fable, Dec 26): 0 its name begins so, 1 its name holds it, 1.5 it is an everyday word for it, 2 one begins so, 3 one holds it; from 4, what she typed holds its name or one of its words whole ("dark mode", "how do I
+ *  print this"), the longer the nearer. A line of more than six words is one of hers she is looking for, not an ask. Null: not this one. `word` in lower case. */
+export function nearTool(name: string, everyday: readonly string[], word: string): number | null {
+  const n = name.toLowerCase();
+  if (n.includes(word)) return n.startsWith(word) ? 0 : 1;
+  if (everyday.includes(word)) return 1.5;
+  if (everyday.some((e) => e.includes(word))) return everyday.some((e) => e.startsWith(word)) ? 2 : 3;
+  const said = flat(word);
+  if (/^ (?:\S+ ){7}/.test(said)) return null;
+  const held = Math.max(0, ...[n, ...everyday].map(flat).map((e, i) => (e.length > 3 && said.includes(e) ? e.length + (i ? 0 : 0.5) : 0)));   // its own name a little before a word for it
+  return held ? 4 + 1 / held : null;
 }
 
 const rail = (id: string): string => `[data-reorg-rail] [data-category="${id}"]`;
@@ -48,11 +64,40 @@ const tool = (id: string, word: DeskTermId, home: readonly DeskTermId[], icon: F
 const flip = (id: string, word: DeskTermId, everyday: readonly string[], light: string, more: Partial<FindTool> = {}): FindTool => tool(id, word, ['stripSettings'], 'gear', everyday, { press: SETTING, light, ...more });
 const row = (id: string, word: DeskTermId, looks: readonly string[], everyday: readonly string[], light = `[data-tc-row="${id}"]`, more: Partial<FindTool> = {}): FindTool => tool(`look-${id}`, word, ['stripChangeTheme'], 'look', everyday, { press: LOOK_ROW, light, looks, ...more });
 
+// a Board's own (Fable, Dec 26): what stands on its edge, lit for her to press, and its views, turned to at once (the ones not in the row are under More)
+const edge = (id: string): string => `[data-board-edge="${id}"]`;
+const onEdge = (id: string, word: DeskTermId, icon: FindIcon, everyday: readonly string[]): FindTool => tool(`board-${id}`, word, ['boardEdgeTools'], icon, everyday, { light: edge(id), needs: 'board' });
+const view = (id: string, word: DeskTermId, icon: FindIcon, everyday: readonly string[], under = false): FindTool => tool(`view-${id}`, word, under ? ['findTopRow', 'boardViewMore'] : ['findTopRow'], icon, everyday,
+  { press: under ? ['[data-board-more]', `.wz-view-menu [data-view="${id}"]`] : [`.wz-view-words > [data-view="${id}"]`], ...(under ? { light: '[data-board-more]' } : { says: `.wz-view-words > [data-view="${id}"]` }), needs: 'board' });
+
+// what stands in the Text menu itself, lit there for her to press
+const onText = (id: string, word: DeskTermId, light: string, everyday: readonly string[]): FindTool => tool(id, word, ['inkLetterText'], 'look', everyday, { press: [front('text')], light, needs: 'prose' });
+// a screenplay's own (Fable, Dec 26): its front tabs are Elements, Names and Scenes, its back ones Structure and Story Bible, and each kind of line is lit in Elements
+const element = (type: string, word: DeskTermId, everyday: readonly string[]): FindTool => tool(`el-${type}`, word, ['scriptElements'], 'lines', everyday, { press: [front('text')], light: `[data-script-element="${type}"]`, needs: 'script' });
+// the five modes of a Page, turned to at once
+const mode = (key: string, word: DeskTermId, icon: FindIcon, everyday: readonly string[]): FindTool => tool(`mode-${key}`, word, ['findTopRow'], icon, everyday, { press: [`[data-mode-key="${key}"]`], needs: 'page' });
+
 // what New holds, asked for as she would ask (Fable, Dec 25, 3:54 pm): "new board", "add a map", "make a story"
 const making = (...things: string[]): string[] => things.flatMap((x) => ['new', 'add a', 'add', 'make a', 'make', 'start a', 'start'].map((v) => `${v} ${x}`));
 
 export const FIND_TOOLS: readonly FindTool[] = [
-  tool('export', 'exportTitle', ['findTopRow'], 'export', ['download', 'word', 'pdf', 'save as', 'send', 'print', 'docx'], { go: 'export', needs: 'out' }),
+  mode('freewrite', 'modeFreeWrite', 'pen', ['free write', 'freewrite', 'sprint', 'typewriter', 'just write', 'stuck', 'writers block', 'block', 'unblock', 'inspire', 'inspiration', 'prompt']),
+  mode('draft', 'modeDraft', 'pen', ['draft', 'write', 'compose']),
+  mode('revise', 'modeRevise', 'check', ['revise', 'edit', 'proofread', 'track changes']),
+  mode('workshop', 'modeWorkshop', 'people', ['workshop', 'readers', 'critique partners', 'share']),
+  mode('publish', 'modePublish', 'export', ['publish', 'finish', 'submit']),
+  onEdge('card', 'boardEdgeCard', 'card', ['card', 'new card', 'add a card']),
+  onEdge('line', 'boardEdgeLine', 'line', ['line', 'arrow', 'connect', 'join two cards']),
+  onEdge('draw', 'boardEdgeDraw', 'pen', ['draw', 'drawing', 'pen', 'ink', 'sketch']),
+  onEdge('picture', 'boardEdgePicture', 'picture', ['picture', 'image', 'photo']),
+  onEdge('page', 'boardEdgePage', 'page', ['a page', 'page on the board', 'bring a page']),
+  onEdge('preset', 'boardEdgePreset', 'stack', ['preset', 'template', 'deal cards']),
+  tool('board-bring', 'boardEdgeBring', ['boardEdgeAbout'], 'note', ['bring in', 'source', 'sources', 'research', 'connect page', 'connect a page'], { press: [edge('bring')], needs: 'board' }),
+  view('open', 'boardViewCards', 'board', ['cards', 'corkboard', 'pinboard']),
+  view('storyboard', 'boardViewStoryboard', 'board', ['storyboard', 'columns', 'side by side']),
+  view('outline', 'boardViewOutline', 'lines', ['plan', 'outline', 'list'], true),
+  view('walk', 'boardViewWalk', 'page', ['walk', 'one card at a time', 'present', 'slideshow'], true),
+  tool('export', 'exportTitle', ['findTopRow'], 'export', ['download', 'word', 'pdf', 'save as', 'send', 'print', 'docx', 'epub', 'kindle', 'ebook', 'e-book', 'web page', 'html', 'markdown', 'submission', 'manuscript format', 'book cover', 'book size', 'fdx', 'fountain', 'final draft file'], { go: 'export', needs: 'out' }),
   tool('margins', 'findMargins', ['inkLetterText', 'findPageSettings'], 'lines', ['margin', 'page size', 'paper', 'indent the page'], { press: SETUP, needs: 'prose' }),
   tool('footnote', 'reorgNoteFootnote', ['inkLetterText'], 'note', ['footnote', 'endnote', 'note at the bottom', 'cite'], { press: [front('text')], light: '[data-note-pick="footnote"]', needs: 'prose' }),
   // the search panel itself: the finds lit in her Page one after another, This Page, the Project or Everything; and its Tags (Nothing is lost: the top row used to open it)
@@ -60,27 +105,55 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('tags', 'reorgSearchTags', ['reorgSearch'], 'check', ['tags', 'tag', 'rename a tag', 'merge tags'], { go: 'tags', needs: 'menu' }),
   tool('replace', 'findReplace', ['reorgSearch'], 'replace', ['replace', 'change every', 'rename'], { go: 'replace', needs: 'menu' }),
   tool('themes', 'stripChangeTheme', ['findLeftRail'], 'look', ['dark', 'night', 'light', 'color', 'look', 'theme', 'background', 'font of the app', 'arbor', 'machina', 'flux'], { press: [rail('theme')] }),
-  tool('settings', 'stripSettings', ['findLeftRail'], 'gear', ['settings', 'preferences', 'spelling', 'sound', 'account'], { press: [rail('settings')] }),
-  tool('shortcuts', 'keysTitle', ['stripSettings'], 'keys', ['keyboard', 'keys', 'shortcut', 'hotkey'], { go: 'shortcuts' }),
-  tool('names', 'reorgMiddleNames', ['inkLetterText'], 'people', ['character', 'person', 'people', 'cast', 'who'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
-  tool('sections', 'sectionsHeading', ['inkLetterText'], 'stack', ['chapter', 'section', 'scene', 'part', 'contents', 'outline of the book'], { press: [front('parts')], needs: 'page' }),
-  tool('ink', 'railInk', ['inkLetterText'], 'pen', ['draw', 'drawing', 'pen', 'handwriting', 'sketch'], { press: [front('ink')], elsewhere: middle('ink'), needs: 'page' }),
-  tool('plan', 'reorgBackPlan', ['reorgBackPlan'], 'check', ['plan', 'outline', 'beat', 'structure', 'checklist'], { press: [back('plan')], needs: 'page' }),
-  tool('listen', 'readAloud', ['findFeedback'], 'voice', ['listen', 'read to me', 'voice', 'speak', 'hear'], { press: [back('tutor')], light: '[data-read-aloud]', needs: 'prose' }),
+  tool('settings', 'stripSettings', ['findLeftRail'], 'gear', ['settings', 'preferences', 'spelling', 'sound', 'account', 'spell check', 'grammar'], { press: [rail('settings')] }),
+  tool('shortcuts', 'keysTitle', ['stripSettings'], 'keys', ['keyboard', 'keys', 'shortcut', 'hotkey', 'help', 'how to', 'undo', 'redo', 'copy', 'paste', 'zoom'], { go: 'shortcuts' }),
+  tool('newsection', 'reorgPartsNew', ['sectionsHeading'], 'stack', ['new chapter', 'new section', 'new scene', 'next chapter', 'page break', 'start a chapter', 'add a chapter'], { press: [front('parts')], light: '[data-parts-new]', needs: 'prose' }),
+  tool('titlepage', 'reorgSpecialTitle', ['sectionsHeading'], 'page', ['title page', 'title', 'byline'], { press: SECTIONS_MORE, light: '[data-special-pick="title"]', needs: 'page' }),
+  onText('heading', 'draftHeading', '[data-para-pick="h1"]', ['heading', 'headline', 'subtitle', 'chapter title']),
+  onText('bold', 'keysBold', '.wz-sliver-panel [data-tip^="Bold"]', ['bold', 'strong']),
+  onText('italic', 'keysItalic', '.wz-sliver-panel [data-tip^="Italic"]', ['italic', 'italics', 'emphasis']),
+  onText('underline', 'keysUnderline', '.wz-sliver-panel [data-tip^="Underline"]', ['underline']),
+  onText('center', 'draftAlignCenter', '[data-format-glyph="align-center"]', ['center', 'centre', 'align', 'alignment', 'align right']),
+  onText('quote', 'reorgAaQuote', '[data-format-glyph="quote"]', ['quote', 'block quote', 'quotation', 'epigraph']),
+  onText('scenebreak', 'reorgSceneBreak', '[data-scene-break]', ['scene break', 'asterisks', 'divider']),
+  onText('bullets', 'draftListBullets', '[data-lists-kind="bullets"]', ['bullets', 'bullet list', 'bullet points', 'list']),
+  onText('numbered', 'draftListNumbers', '[data-lists-kind="numbers"]', ['numbered list', 'numbered', 'numbers']),
+  onText('strike', 'stylingStrike', '.wz-sliver-panel [data-tip="Strikethrough"]', ['strikethrough', 'cross out']),
+  onText('endnote', 'reorgNoteEndnote', '[data-note-pick="endnote"]', ['endnote']),
+  onText('cite', 'citeDo', '[data-text-cite]', ['cite', 'citation', 'quote a source']),
+  onText('symbols', 'reorgTextSymbols', '[data-text-fold="symbols"]', ['symbol', 'special character', 'em dash', 'copyright sign']),
+  tool('headers', 'pageSetupHeaders', ['inkLetterText', 'findPageSettings'], 'lines', ['header', 'running head', 'top of the page'], { press: SETUP, light: '[data-switch="headers"]', needs: 'prose' }),
+  tool('footers', 'pageSetupFooters', ['inkLetterText', 'findPageSettings'], 'lines', ['footer', 'foot of the page'], { press: SETUP, light: '[data-switch="footers"]', needs: 'prose' }),
+  tool('scenes', 'scriptScenesCol', ['scriptElements'], 'stack', ['scene', 'scene list', 'section', 'act', 'reorder', 'rearrange', 'move a scene'], { press: [front('parts')], needs: 'script' }),
+  tool('newscene', 'scriptNewScene', ['scriptScenesCol'], 'stack', ['new scene', 'add a scene', 'next scene', 'start a scene'], { press: [front('parts')], light: '[data-scene-new]', needs: 'script' }),
+  element('scene', 'scriptElScene', ['slugline', 'slug line', 'int', 'ext', 'heading']),
+  element('action', 'scriptElAction', ['action', 'description', 'stage direction']),
+  element('character', 'scriptElCharacter', ['cue', 'character name', 'who speaks']),
+  element('paren', 'scriptElParen', ['parenthetical', 'wryly', 'how they say it']),
+  element('dialogue', 'scriptElDialogue', ['dialogue', 'dialog', 'speech', 'line of dialogue']),
+  element('transition', 'scriptElTransition', ['transition', 'cut to', 'fade out', 'dissolve']),
+  element('shot', 'scriptElShot', ['shot', 'camera', 'close up', 'angle on']),
+  tool('structure', 'scriptStructure', ['scriptStructure'], 'check', ['structure', 'plan', 'outline', 'beat', 'plot', 'synopsis', 'logline', 'checklist'], { press: [back('plan')], needs: 'script' }),
+  tool('bible', 'guideProjPageStoryBible', ['guideProjPageStoryBible'], 'note', ['story bible', 'facts', 'research', 'source', 'sources', 'link', 'split screen', 'beside', 'side by side', 'compare'], { press: [back('links')], needs: 'script' }),
+  tool('names', 'reorgMiddleNames', ['inkLetterText'], 'people', ['character', 'person', 'people', 'cast', 'who', 'location', 'villain', 'hero'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
+  tool('sections', 'sectionsHeading', ['inkLetterText'], 'stack', ['chapter', 'section', 'scene', 'part', 'contents', 'outline of the book', 'split', 'merge', 'reorder', 'rearrange', 'move a chapter'], { press: [front('parts')], needs: 'prose' }),
+  tool('ink', 'railInk', ['inkLetterText'], 'pen', ['draw', 'drawing', 'pen', 'handwriting', 'sketch'], { press: [front('ink')], elsewhere: middle('ink'), needs: 'prose' }),   // (a screenplay has no drawing: Nick, Dec 22)
+  tool('plan', 'reorgBackPlan', ['reorgBackPlan'], 'check', ['plan', 'outline', 'beat', 'structure', 'checklist', 'synopsis', 'logline', 'plot'], { press: [back('plan')], needs: 'prose' }),
+  tool('listen', 'readAloud', ['findFeedback'], 'voice', ['listen', 'read to me', 'voice', 'speak', 'hear', 'out loud'], { press: [back('tutor')], light: '[data-read-aloud]', needs: 'prose' }),
   tool('projects', 'findProjects', ['findLeftRail'], 'stack', ['project', 'projects', 'drawer', 'folder', 'series', 'book'], { press: [rail('reorg-projects')] }),
-  tool('pages', 'findPages', ['findLeftRail'], 'page', ['pages', 'documents', 'docs', 'recent', 'my writing'], { press: [rail('reorg-docs')] }),
+  tool('pages', 'findPages', ['findLeftRail'], 'page', ['pages', 'documents', 'docs', 'recent', 'my writing', 'move a page', 'duplicate', 'copy this page'], { press: [rail('reorg-docs')] }),
   tool('boards', 'stripPlan', ['findLeftRail'], 'board', ['boards', 'cards', 'corkboard', 'index cards'], { press: [rail('plan')] }),
   tool('unfiled', 'reorgUnfiled', ['findLeftRail'], 'shelf', ['unfiled', 'loose pages', 'no project'], { press: [rail('reorg-unfiled')] }),
   tool('figures', 'reorgMiddleFigures', ['inkLetterText'], 'board', ['figure', 'table', 'chart', 'picture', 'image'], { press: [front('figures')], elsewhere: middle('figures'), needs: 'prose' }),
-  tool('gathered', 'findPageNotes', ['drawerPlaceNotes'], 'note', ['source', 'sources', 'research', 'citation', 'link', 'story bible', 'assets', 'split', 'beside', 'side by side'], { press: [back('links')], needs: 'menu' }),
-  tool('feedback', 'findFeedback', ['findFeedback'], 'check', ['feedback', 'ai', 'ask', 'critique', 'review', 'comments', 'continuity'], { press: [back('tutor')], needs: 'menu' }),
+  tool('gathered', 'findPageNotes', ['drawerPlaceNotes'], 'note', ['source', 'sources', 'research', 'citation', 'link', 'story bible', 'assets', 'split screen', 'beside', 'side by side', 'compare'], { press: [back('links')], needs: 'prose' }),
+  tool('feedback', 'findFeedback', ['findFeedback'], 'check', ['feedback', 'ai', 'ask', 'critique', 'review', 'comments', 'continuity', 'reader', 'facts', 'slow', 'missing', 'file it', 'from my notes', 'interview'], { press: [back('tutor')], elsewhere: { press: ['[data-board-edge="feedback"]'] }, needs: 'menu' }),   // (a Board has it on its edge)
   tool('notes', 'drawerPlaceNotes', ['findLeftRail'], 'note', ['note', 'idea', 'jot', 'scrap'], { go: 'notes', door: rail('journal') }),
   tool('trash', 'drawerPlaceTrash', ['findLeftRail'], 'trash', ['deleted', 'delete', 'bin', 'recover', 'restore', 'get back', 'undo delete'], { go: 'trash', door: rail('trash') }),
   tool('shelf', 'drawerPlaceShelf', ['findLeftRail'], 'shelf', ['archive', 'put away', 'later'], { go: 'shelf' }),
   // THE WORDS THAT FOUND NOTHING (Fable, Dec 25, 7:49 am)
   tool('typeface', 'typeFace', ['inkLetterText'], 'look', ['font', 'typeface', 'serif', 'lettering'], { press: [front('text')], light: '[data-font-line] .wz-type-face, .wz-sliver-type .wz-type-face', needs: 'prose' }),
   tool('size', 'typeSizeWord', ['inkLetterText'], 'look', ['font size', 'text size', 'type size', 'bigger', 'smaller', 'larger'], { press: [front('text')], light: '[data-font-line] .wz-type-num, .wz-sliver-type .wz-type-num', needs: 'prose' }),
-  tool('worldbeside', 'findWorldBeside', ['drawerPlaceNotes'], 'board', ['split', 'beside', 'side by side', 'your world', 'world beside'], { press: [back('links')], light: '[data-world-beside]', needs: 'world' }),
+  tool('worldbeside', 'findWorldBeside', ['drawerPlaceNotes'], 'board', ['split screen', 'beside', 'side by side', 'your world', 'world beside'], { press: [back('links')], light: '[data-world-beside]', needs: 'world' }),
   tool('starchart', 'terrainKindStars', ['findMap'], 'board', ['star chart', 'stars', 'constellation', 'sky'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="stars"]'], needs: 'map' }),
   tool('town', 'terrainKindTown', ['findMap'], 'board', ['town', 'city', 'streets', 'village'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="town"]'], needs: 'map' }),
   tool('family', 'findFamilyTree', ['findNewBoard'], 'board', ['family', 'family tree', 'genealogy', 'ancestors', 'relations', ...making('family', 'family tree')], { go: 'family' }),
@@ -97,25 +170,25 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('import', 'reorgImportDraft', ['findNewPage'], 'page', ['import', 'open a file', 'bring in', 'word file', 'scrivener', 'final draft'], { go: 'import' }),
   tool('numbers', 'pageSetupNumbers', ['inkLetterText', 'findPageSettings'], 'lines', ['page numbers', 'numbering'], { press: SETUP, needs: 'prose' }),
   tool('spacing', 'pageSetupLineSpacing', ['inkLetterText', 'findPageSettings'], 'lines', ['line spacing', 'double space', 'leading'], { press: SETUP, needs: 'prose' }),
-  tool('goal', 'findWordGoal', ['stripSettings', 'findSession'], 'check', ['word goal', 'goal', 'timer', 'word count', 'sprint', 'progress'], { press: [rail('settings'), '[data-session-fold]'] }),
+  tool('goal', 'findWordGoal', ['stripSettings', 'findSession'], 'check', ['word goal', 'goal', 'timer', 'word count', 'sprint', 'progress', 'stats', 'statistics', 'streak', 'how many words'], { press: [rail('settings'), '[data-session-fold]'], needs: 'page' }),   // (a Board has no Session)
   tool('rename', 'scriptRename', ['reorgMiddleNames'], 'replace', ['rename', 'rename everywhere', 'change a name'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
-  tool('forge', 'castForge', ['reorgMiddleNames'], 'people', ['name forge', 'name ideas', 'make up a name'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
+  tool('forge', 'castForge', ['reorgMiddleNames'], 'people', ['name forge', 'name ideas', 'make up a name', 'name generator', 'random name', 'dice'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
   tool('silhouettes', 'diceSil', ['reorgMiddleNames'], 'people', ['silhouettes', 'portrait', 'figure of a person'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
   tool('terrain', 'terrainDoor', ['findMap'], 'board', ['terrain', 'randomize', 'land', 'mountains', 'coast'], { light: '[data-map-tool="land"]', needs: 'map' }),
-  tool('dictate', 'dictate', ['findPageFoot'], 'voice', ['dictate', 'speak', 'voice typing', 'talk to type'], { light: '.wz-dictate', needs: 'page' }),
-  tool('analyze', 'analyzeName', ['findFeedback'], 'check', ['analyze', 'analyse', 'my project', 'report'], { press: [back('tutor'), '.wz-fb-foot-head'], light: '[data-analyze-card]', needs: 'menu' }),
+  tool('dictate', 'dictate', ['findPageFoot'], 'voice', ['dictate', 'speak', 'voice typing', 'talk to type', 'dictation', 'microphone'], { light: '.wz-dictate', needs: 'page' }),
+  tool('analyze', 'analyzeName', ['findFeedback'], 'check', ['analyze', 'analyse', 'my project', 'report'], { press: [back('tutor'), '.wz-fb-foot-head'], light: '[data-analyze-card]', needs: 'page' }),   // (a Board's Checks have it not)
   tool('said', 'whereSaid', ['reorgMiddleNames'], 'find', ['where did i say', 'who said', 'mentions'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
   tool('continuity', 'ccName', ['findFeedback'], 'check', ['continuity', 'consistency', 'contradiction'], { press: [back('tutor'), '.wz-fb-foot-head'], light: '[data-cc-door]', needs: 'prose', ai: true }),
   tool('index', 'idxTitle', ['sectionsHeading'], 'stack', ['index', 'build index', 'back of the book'], { press: SECTIONS_MORE, light: '[data-special-pick="index"]', needs: 'prose' }),
   tool('contents', 'findContents', ['sectionsHeading'], 'stack', ['contents', 'table of contents', 'toc'], { press: SECTIONS_MORE, light: '[data-special-pick="toc"]', needs: 'prose' }),
   tool('bibliography', 'reorgSpecialBibliography', ['sectionsHeading'], 'stack', ['bibliography', 'works cited', 'references'], { press: SECTIONS_MORE, light: '[data-special-pick="sources"]', needs: 'prose' }),
-  tool('phone', 'findShowPhone', ['findOnPhone'], 'page', ['phone', 'show on my phone', 'hand over', 'mobile'], { go: 'say' }),
-  tool('download', 'settingsDownloadAll', ['stripSettings'], 'export', ['download everything', 'backup', 'export all', 'my data'], { press: [rail('settings'), '[data-account-fold]'], light: '[data-download-everything]' }),
+  tool('phone', 'findShowPhone', ['findOnPhone'], 'page', ['phone', 'show on my phone', 'hand over', 'mobile', 'tablet', 'ipad'], { go: 'say' }),
+  tool('download', 'settingsDownloadAll', ['stripSettings'], 'export', ['download everything', 'backup', 'export all', 'my data', 'autosave', 'sync', 'save everything'], { press: [rail('settings'), '[data-account-fold]'], light: '[data-download-everything]' }),
   tool('noai', 'settingsNoAi', ['stripSettings'], 'gear', ['no ai', 'turn off ai', 'private'], { press: [rail('settings')], light: '[data-no-ai]' }),
   tool('full', 'reorgSplitFull', ['findTopRow'], 'look', ['full screen', 'fullscreen', 'maximize'], { go: 'full' }),
-  tool('minimal', 'sessionQuiet', ['stripChangeTheme'], 'look', ['minimal', 'quiet', 'hide everything', 'distraction free'], { press: [rail('theme')], light: '[aria-labelledby="wz-tc-df"]' }),
+  tool('minimal', 'sessionQuiet', ['stripChangeTheme'], 'look', ['minimal', 'quiet', 'hide everything', 'distraction free', 'focus', 'zen', 'hide the menus'], { press: [rail('theme')], light: '[aria-labelledby="wz-tc-df"]' }),
   tool('privacy', 'findPrivacy', ['stripSettings'], 'gear', ['privacy', 'what you keep', 'terms'], { go: 'privacy' }),
-  tool('signout', 'cascadeSettingsSignOut', ['stripSettings'], 'gear', ['sign out', 'log out', 'account'], { press: [rail('settings'), '[data-account-fold]'] }),
+  tool('signout', 'cascadeSettingsSignOut', ['stripSettings'], 'gear', ['sign out', 'log out', 'account', 'email', 'password', 'delete account'], { press: [rail('settings'), '[data-account-fold]'] }),
   // EVERY SWITCH IN SETTINGS (Fable, Dec 25, 9:09 am: "type 'names on icons' and nothing comes")
   flip('fademenus', 'settingsFadeMenus', ['fade the menus', 'fade menus', 'menus fade'], '[data-fade-menus]'),
   flip('iconnames', 'settingsRailNames', ['names on icons', 'icon names', 'rail names', 'labels'], '[data-rail-names-switch]'),

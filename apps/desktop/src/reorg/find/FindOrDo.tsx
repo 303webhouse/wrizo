@@ -24,7 +24,7 @@ import { tagList } from '../../store/tagOps';
 import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { wantCard } from '../cardJump';
-import { FIND_TOOLS, type FindIcon, type FindTool } from './findTools';
+import { FIND_TOOLS, nearTool, type FindIcon, type FindTool } from './findTools';
 import { presetFinds } from './findPresets';
 import { newList, newNames, newTag } from '../newWindow/newList';
 import { rememberUsed } from '../doors/doorMemory';
@@ -98,7 +98,7 @@ function FindLight({ entryId, word, pos, done }: { entryId: string; word: string
   return null;
 }
 
-const PATHS: Record<FindIcon | 'card' | 'book', ReactNode> = {
+const PATHS: Record<FindIcon | 'book', ReactNode> = {
   export: <><path d="M12 4v11" /><path d="M7 11l5 4 5-4" /><path d="M5 20h14" /></>,
   lines: <><path d="M4 6h16" /><path d="M4 10h10" /><path d="M4 14h16" /><path d="M4 18h10" /></>,
   note: <path d="M5 5h14v10l-4 4H5z M15 19v-4h4" />,
@@ -117,9 +117,11 @@ const PATHS: Record<FindIcon | 'card' | 'book', ReactNode> = {
   board: <><path d="M4 5h6v6H4z" /><path d="M14 5h6v6h-6z" /><path d="M9 14h6v5H9z" /></>,
   page: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></>,
   card: <><path d="M4 6h16v12H4z" /><path d="M8 10h8M8 14h5" /></>,   // a Card's own mark (components/board/BoardEdge.tsx); three of them are a Board
+  line: <><path d="M6 18L18 6" /><circle cx="5" cy="19" r="1.5" /><circle cx="19" cy="5" r="1.5" /></>,
+  picture: <><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 3-3 4 4" /></>,
   book: <><path d="M12 6c-2-1.5-5-1.5-8 0v13c3-1.500 6-1.500 8 0" /><path d="M12 6c2-1.500 5-1.500 8 0v13c-3-1.500-6-1.500-8 0z" /></>,
 };
-const Icon = ({ of }: { of: FindIcon | 'card' | 'book' }) => (
+const Icon = ({ of }: { of: FindIcon | 'book' }) => (
   <svg className="wz-find-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{PATHS[of]}</svg>
 );
 
@@ -146,13 +148,14 @@ function openHome(tool: FindTool): void {
       const handle = side ? document.querySelector<HTMLElement>(`${side}[aria-expanded="false"]`) : null;
       if (handle) { handle.click(); window.setTimeout(next, 220); return; }
       const el = document.querySelector<HTMLElement>(sel);
-      if (el) { if (!['aria-pressed', 'aria-selected', 'aria-expanded'].some((a) => el.getAttribute(a) === 'true')) el.click(); steps.shift(); }
+      if (el) { if (!(el.hasAttribute('aria-haspopup') ? ['aria-expanded'] : ['aria-pressed', 'aria-selected', 'aria-expanded']).some((a) => el.getAttribute(a) === 'true')) el.click(); steps.shift(); }
       else if ((tries += 1) > 20) return;
       window.setTimeout(next, 120);
       return;
     }
     // not on this Page's menu as it stands (a story keeps five of its tools behind the eye at the foot): the eye is lit, and she opens it herself
-    const lit = light ? document.querySelector<HTMLElement>(light) ?? (tries > 8 ? document.querySelector<HTMLElement>('.wz-sliver-panel [data-eye][aria-pressed="false"]') : null) : null;
+    // (nor there at all, on this Page: its home is lit, never nothing)
+    const lit = light ? document.querySelector<HTMLElement>(light) ?? (tries > 8 ? document.querySelector<HTMLElement>('.wz-sliver-panel [data-eye][aria-pressed="false"]') : null) ?? (tries > 12 ? [...(way.press ?? [])].reverse().map((s) => document.querySelector<HTMLElement>(s)).find(Boolean) ?? null : null) : null;
     if (!lit) { if ((tries += 1) <= 30) window.setTimeout(next, 120); return; }
     const shut = lit.closest<HTMLElement>('[data-text-fold-body][hidden]');   // inside a shut fold: the fold opens first
     if (shut) { steps.push(`[data-text-fold="${shut.dataset.textFoldBody}"]`); next(); return; }
@@ -223,11 +226,12 @@ export function FindOrDo() {
   const presets = open ? presetFinds(library, word) : [];
   const names = presets.length ? newNames(library) : {};
   // a tool whose own name begins with what she typed stands before one that only knows the word ("rename": Rename Everywhere, then Tags)
-  const near = (x: FindTool): number => { const w = t(x.word).toLowerCase(); return w.startsWith(word) ? 0 : w.includes(word) ? 1 : x.everyday.some((e) => e.startsWith(word)) ? 2 : 3; };
+  const near = (x: FindTool): number | null => nearTool(t(x.word), x.everyday, word);
   // no press that does nothing: a row of another look, or a switch she is not shown, is not offered
-  const stands = (x: FindTool): boolean => (!x.looks || x.looks.includes(theme)) && !(x.land === 'old' && NEW_LAND) && (x.when !== 'alpha' || alphaStore.get().invited) && (x.when !== 'totals' || totalsOutStore.get().available);
+  const stands = (x: FindTool): boolean => (!x.looks || x.looks.includes(theme)) && !(x.land === 'old' && NEW_LAND) && (x.when !== 'alpha' || alphaStore.get().invited) && (x.when !== 'totals' || totalsOutStore.get().available)
+    && (!x.says || document.querySelector(x.says)?.textContent?.trim() === t(x.word)) && (x.needs !== 'board' || !!x.press || !x.light || !!document.querySelector(x.light));   // (a Map's edge and a Storyboard's hold fewer squares than a Board of Cards)
   const tools = !open ? [] : (word.length < 2 ? FIRST.map((id) => FIND_TOOLS.find((x) => x.id === id)!)
-    : FIND_TOOLS.filter((x) => t(x.word).toLowerCase().includes(word) || x.everyday.some((w) => w.includes(word))).sort((a, b) => near(a) - near(b))).filter((x) => opensHere(x, at_, hasWorld) && !(x.ai && noAiOn()) && stands(x)).slice(0, 6);
+    : FIND_TOOLS.flatMap((x) => { const n = near(x); return n === null ? [] : [{ x, n }]; }).sort((a, b) => a.n - b.n).filter(({ n }, _i, all) => n < 4 || all[0].n >= 4).map(({ x }) => x)).filter((x) => opensHere(x, at_, hasWorld) && !(x.ai && noAiOn()) && stands(x)).slice(0, 6);
   // a tag's own name finds the tag (the panel's Tags holds Rename and merge)
   const tagWord = word.replace(/^#/, '');
   const tags = open && tagWord.length >= 2 && notesIn(theme) && opensHere(FIND_TOOLS.find((x) => x.id === 'tags')!, at_) ? tagList().filter((x) => x.key.includes(tagWord)).slice(0, 3) : [];

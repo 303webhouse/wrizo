@@ -40,6 +40,7 @@ const deepFreeze = (o) => { if (o && typeof o === 'object') { Object.values(o).f
 
 // THE CENSUS: every file of src that reads a line's lead (readLead / stripLine) or names a list marker, and the slice that moves it. A file not named here turns the census red.
 const ROADS = {
+  'reorg/find/findTools.ts': 'not a marker road: Find or Do names the Text menu\'s two list buttons to light them for her (Fable, Dec 26); it reads no line and draws no marker',
   // (MOBILE-B, Dec 25: the tablet walk.) A line Find or Do and Search show is shown as the Page shows it, so a bold word stands without its asterisks
   'store/asShown.ts': 'not a marker road: a found line shows as plain reading (stripLine); it writes no number and draws no marker',
   // (TRUST, Dec 24: Track Changes.) It compares her words without their lead, shows a stretch and a Page's name plain, and writes no number and draws no marker
