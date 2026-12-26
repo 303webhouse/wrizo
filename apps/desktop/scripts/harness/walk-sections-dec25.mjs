@@ -22,7 +22,9 @@ await withHarness(async (app) => {
     await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait);
     return true;
   };
-  const pages = () => ev("(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType !== 'board' && !e.deletedAt).map((e) => ({ text: (e.text || '').trim(), projectId: e.projectId ?? null })); })()");
+  const pages = () => ev("(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType !== 'board' && !e.deletedAt).map((e) => ({ text: (e.text || '').trim(), projectId: e.projectId ?? null, name: e.pageSettings?.name ?? null })); })()");
+  // where the keyboard is, and whether she can see it
+  const held = () => ev("(() => { const a = document.activeElement; if (!a) return null; const r = a.getBoundingClientRect(); return { what: a.tagName + '.' + String(a.className).slice(0, 40), value: a.value ?? null, seen: r.width > 0 && r.right > 0 && r.left < innerWidth && getComputedStyle(a).visibility !== 'hidden' && !a.closest('[inert]'), drop: !!a.closest('[data-top-parts-drop]') }; })()");
   const shown = () => ev("[...document.querySelectorAll('.forward-only-editor')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.textContent).join('|')");
   const write = async (words) => { await app.mouseMove(700, 420); await sleep(200); await ev("document.querySelector('.forward-only-editor')?.focus(); null"); await app.typeKeys(words); await sleep(1800); };
   const next = async () => { await app.mouseMove(40, 300); await sleep(700); await press('[data-top-part-count]', 'the Section count', 900); const last = await ev("(() => { const d = document.querySelector('[data-top-parts-drop]'); if (!d) return null; const b = [...d.querySelectorAll('button')].filter((e) => e.getBoundingClientRect().height > 0); return { last: b.at(-1)?.textContent.replace(/\\s+/g, ' ').trim() ?? null, foot: !!b.at(-1)?.hasAttribute('data-parts-new') }; })()"); await press('[data-top-parts-drop] .reorg-parts-newfoot', 'New Section under the crumb', 1600); return last; };
@@ -39,11 +41,15 @@ await withHarness(async (app) => {
   const first = await next();
   const blank = await shown();
   ok('N1 the list under the Section count ends with New Section', !!first && first.foot && /new (section|part)/i.test(first.last), first);
-  await write('Chapter two begins.');
+  console.log('HELD after New Section ' + J(await held()));
+  await app.typeKeys('Chapter two begins.'); await sleep(1800);   // as she would: no press first
+  console.log('HELD after typing ' + J(await held()));
   const two = await pages();
   ok('N2 a blank Section of the same work stands, her words are its own, and the first keeps its own', !blank.includes('Chapter one') && two.length === 2 && two.some((p) => p.text === 'Chapter one begins.') && two.some((p) => p.text === 'Chapter two begins.') && two.every((p) => !!p.projectId && p.projectId === two[0].projectId), { blank, two });
   await next();
+  console.log('HELD after the second New Section ' + J(await held()));
   await write('Chapter three begins.');
+  console.log('HELD after pressing the page and typing ' + J(await held()));
   const three = await pages();
   ok('N3 and again from the second: a third', three.length === 3 && ['one', 'two', 'three'].every((n) => three.some((p) => p.text === `Chapter ${n} begins.`)) && new Set(three.map((p) => p.projectId)).size === 1, three);
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
