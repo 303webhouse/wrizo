@@ -34,10 +34,10 @@ try {
         "export { readDocx } from './store/importFile/docx';",
         "export { planImport } from './store/importFile/plan';",
         "export { makeFile } from './store/importFile/make';",
-        "export { framesOf } from './components/usePageBreaks';",
+        "export { framesOf, framed } from './components/usePageBreaks';",
         "export { paginate } from './store/pageBreaks';",
         "export * as notes from './store/pageNotes';",
-        "export { docRun } from './store/pageMeasure';",
+        "export { docRun, dressFor } from './store/pageMeasure';",
         "export { applyStyleGuide } from './reorg/docKindActs';",
         "export { paragraphUnits } from './store/pageBreaks';",
         "export { layoutText } from './store/titleTemplates';",
@@ -210,6 +210,27 @@ try {
 
   const lhtml = S.readPublication(listed.ids[0]).parts[1].html;
   ok('GD8c and so is the web page (EPUB, HTML): the title italic, an entry to a paragraph', /<(em|i)>The Keeper at Night<\/\1>/.test(lhtml) && (lhtml.match(/<p>/g) ?? []).length === 2, lhtml);
+
+  // GD11: Chicago's Bibliography is one-spaced, a blank line between its entries (Turabian), where her text is double; MLA's and APA's lists stay double
+  const LONG = 'Bell, Ada. *The Keeper at Night: A Long Account of the Lighthouse Service on the Northern Coast from 1840 to 1900*. Harbor Press, 1998.\nNorth, Ruth. *Lamps and Ledgers*. Coastal Press, 2003.';
+  const listOf = (guide, name) => make(guide, [{ name: 'Introduction', text: P1 }, { name, text: LONG, template: 'bibliography' }]);
+  const chL = listOf('chicago', 'Bibliography'), mlL = listOf('mla', 'Works Cited');
+  for (const d of [chL, mlL]) S.saveJournalEntry({ ...S.getJournalEntry(d.ids[1]), text: LONG });
+  const chW = word(S.readPublication(chL.ids[0])), mlW = word(S.readPublication(mlL.ids[0]));
+  const paraXml = (xml, has) => (xml.match(/<w:p>.*?<\/w:p>|<w:p\s.*?<\/w:p>/gs) ?? []).find((p) => p.replace(/<[^>]+>/g, '').includes(has)) ?? '';
+  const spacingOf = (xml) => (/<w:spacing [^>]*\/>/.exec(xml) ?? [''])[0];
+  const [c1, c2, cText, m1] = [paraXml(chW.xml, 'Bell, Ada'), paraXml(chW.xml, 'North, Ruth'), paraXml(chW.xml, 'Lighthouse'), paraXml(mlW.xml, 'Bell, Ada')].map(spacingOf);
+  ok('GD11 Chicago Word: each entry one-spaced with a line above it; her text double; MLA\'s list double', [c1, c2].every((x) => /w:line="240"/.test(x) && /w:before="276"/.test(x) && /w:after="0"/.test(x)) && /w:line="480"/.test(cText) && /w:line="480"/.test(m1) && !/w:before=/.test(m1), { c1, c2, cText, m1 });
+  const chPages = await print(S.readPublication(chL.ids[0]));
+  const listPage = chPages[chPages.length - 1];
+  const yOf = (page, has) => page.runs.find((r) => r.text.includes(has))?.y;
+  const ys = [...new Set((listPage?.runs ?? []).filter((r) => r.y <= yOf(listPage, 'Bibliography') && r.y > 100).map((r) => Math.round(r.y * 10) / 10))].sort((a, b) => b - a);
+  const gaps = ys.slice(1).map((y, i) => Math.round((ys[i] - y) * 10) / 10);
+  ok('GD11b Chicago PDF: two blank lines under "Bibliography", a wrapped entry\'s lines one-spaced, a blank line before the next entry', JSON.stringify(gaps) === JSON.stringify([41.4, 13.8, 27.6]), { ys, gaps });
+  const chRun = S.docRun(chL.ids[0]), chFrames = S.framesOf(chRun.title, chRun.parts, chRun.parts.map((p) => p.text));
+  const units = S.framed({ lines: ['a', 'b'], units: [{ h: 18, n: 1, starts: [0], base: 0 }, { h: 18, n: 1, starts: [0], base: 2 }] }, chFrames[1]);
+  const listDress = S.dressFor(chRun.parts[1]), textDress = S.dressFor(chRun.parts[0]);
+  ok('GD11c the count: the list is measured one-spaced, with a blank line above each entry', listDress.lineHeight * 2 === textDress.lineHeight && units.length === 2 && units.every((u) => u.before > 17 && u.before < 20 && !u.hang), { listDress, textDress, units });
 
   // GD9: the count at the Page's foot follows the file (store/pageMeasure.ts, components/usePageBreaks.ts)
   const aRun = S.docRun(a.ids[0]), texts = aRun.parts.map((p) => p.text), frames = S.framesOf(aRun.title, aRun.parts, texts);
