@@ -125,9 +125,12 @@ export function askOf(names: readonly string[], type: PageType | null, name: str
   return hit ? asks[hit]! : null;
 }
 
+/** A Poetry Collection's own "Poem 1" to "Poem 5", and a "Poem": never the title of a poem (Fable, Dec 26, 11:52 am). Known by the name alone, since hers stand among them as soon as she has written two. */
+export const POEM_N = /^poem(?: \d+)?$/i;
 /** The names (in lower case) this Page's files leave out until she asks for them: a preset's working names, as it made them. */
 export function herNames(names: readonly string[], type: PageType | null): ReadonlySet<string> {
   const id = presetOfNames(names, type), which = id ? HER_NAMES[id] : undefined, p = which ? presets().find((x) => x.id === id) : undefined;
+  if (type === 'poem' && (!which || !p)) return new Set(names.map(low).filter((n) => POEM_N.test(n)));
   if (!which || !p) return new Set();
   const few = which === 'all' ? null : new Set(which.map(low));
   return new Set(names.map(low).filter((n) => n && !matter(n) && (few ? few.has(run(n)) : p.runs.has(run(n)))));

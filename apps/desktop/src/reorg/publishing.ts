@@ -15,7 +15,7 @@ import { rowBooks } from '../store/seriesPlan';
 import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
-import { firstLine } from '../store/entryText';
+import { firstLine, poemLine } from '../store/entryText';
 import { wordCount, wordsInFigures } from '../store/wordCount';
 import { decorateMarkdownForCard } from '../store/draftDecoration';
 import { triggerDownload } from '../store/download';
@@ -26,7 +26,7 @@ import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { paperGuide, publicationText, chosenParts, wrapHtml, noteMarker, webPicks, type PaperGuide, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
 import { attachKey, docAssetsOf, styleGuideOf, menuTypeOf } from './docSettings';
 import { lineNumbersOn } from './pageSetupScope';
-import { verseNumbers } from '../store/verse';
+import { turnOf, verseNumbers } from '../store/verse';
 import { planRows, titleOfText } from './backMenu/planOps';
 import { docOfPage, partOfRow } from './backMenu/planPart';
 import { liveBoxes } from '../store/boxTombstones';
@@ -143,6 +143,11 @@ function verseMarks(html: string, text: string): string {
   const nums = verseNumbers(text.replace(/^\u0003\d+\u0004$/gm, ''));
   return html.split('\n').map((l, i) => (nums[i] ? `<i class="wz-verse" data-n="${nums[i]}" aria-hidden="true"></i>${l}` : l)).join('\n');
 }
+// and each of her lines in a box of its own, hung as her Page hangs it (store/verse.ts turnOf); the characters are what they were, one for one
+function verseTurns(html: string, text: string): string {
+  const hers = text.split('\n');
+  return html.split('\n').map((l, i) => { const n = turnOf(hers[i] ?? ''); return n === null ? l : `<span class="wz-turn"${n ? ` data-turn="${Math.min(n, 9)}"` : ''}>${l}</span>`; }).join('\n');
+}
 const figureWords = (): FigureWords => ({ picture: deskTerm('figOutPicture'), missing: deskTerm('figOutMissing') });
 
 // a Title Page is the page's own dialect (centred lines), so Word reads it as prose does
@@ -169,7 +174,7 @@ export function publicationFacts(entryId: string): BxPart[] {
   const { docId, rows } = publicationList(entryId);
   const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
   // a Contents that fills itself has its rows to send: it is not a Section with no words
-  const named = rows.map((r) => ({ id: r.id, name: getJournalEntry(r.id)?.pageSettings?.name?.trim() ?? '', level: r.level }));
+  const named = rows.map((r) => { const e = getJournalEntry(r.id); return { id: r.id, name: e?.pageSettings?.name?.trim() ?? '', level: r.level, ...(e && menuTypeOf(r.id) === 'poem' ? { poem: true, text: e.text ?? '' } : {}) }; });
   return rows.map((r) => {
     const e = getJournalEntry(r.id);
     const fills = !!e && buildsContents(e) && contentsRows(r.id, named).length > 0;
@@ -240,20 +245,20 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const files = exportPageFiles({ ...e, text: goes });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds || index ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
-    const web = prose ? markdownToHtml(files.src, { scenes: menuTypeOf(e.id) !== 'poem' }) : '';   // (a poem keeps its own shape: its dividers as she set them)
+    const web = prose ? markdownToHtml(files.src, { scenes: menuTypeOf(e.id) !== 'poem', verse: menuTypeOf(e.id) === 'poem' }) : '';   // (a poem keeps its own shape: its dividers as she set them)
     parts.push({
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : tpl === 'bibliography' ? files.src.split(/\n{2,}/).filter((p) => p.trim()).map((p) => `<p>${p.split('\n').map(inlineHtml).join('<br>\n')}</p>`).join('\n') : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
       ...(story ? { story } : {}),
-      view: story ? storyView(story, goes, lifted.text, lifted.figures) : faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => { const numbered = !!(prose && menuTypeOf(e.id) === 'poem' && lineNumbersOn(e.id)); const draw = (x: string) => (numbered ? verseMarks(decorateMarkdownForCard(x, null), x) : decorateMarkdownForCard(x, null)); return lifted.figures.length === 0 ? draw(t) : putFigures(draw(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text), lifted.figures, 'html', inlineHtml); }, !!nb),
+      view: story ? storyView(story, goes, lifted.text, lifted.figures) : faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => { const numbered = !!(prose && menuTypeOf(e.id) === 'poem' && lineNumbersOn(e.id)); const poem = prose && menuTypeOf(e.id) === 'poem', plain = (x: string) => (poem ? verseTurns(decorateMarkdownForCard(x, null), x) : decorateMarkdownForCard(x, null)), draw = (x: string) => (numbered ? verseMarks(plain(x), x) : plain(x)); return lifted.figures.length === 0 ? draw(t) : putFigures(draw(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text), lifted.figures, 'html', inlineHtml); }, !!nb),
       empty: builds || index ? !e.text : !chart && !family && isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(chart || (family && !tree) ? { bare: true } : {}), ...(tree ? { pictured: true } : {}),
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       ...(tpl === 'bibliography' ? { hang: true, ownPage: true as const, endsPage: true as const } : {}),
       // a Poem keeps its stanzas whole in Word and the PDF, and carries its line numbers there where she has them on (store/verse.ts)
-      ...(prose && menuTypeOf(e.id) === 'poem' ? { poem: true as const, ...(lineNumbersOn(e.id) ? { verse: verseNumbers(files.src.replace(/\s+$/, '').replace(/^\u0003\d+\u0004$/gm, '')) } : {}) } : {}),
+      ...(prose && menuTypeOf(e.id) === 'poem' ? { poem: true as const, ...(r.name.trim() && !working.has(r.name.trim().toLowerCase()) ? {} : { listed: poemLine(e.text ?? '') }), ...(lineNumbersOn(e.id) ? { verse: verseNumbers(files.src.replace(/\s+$/, '').replace(/^\u0003\d+\u0004$/gm, '')) } : {}) } : {}),
       ...((collection && menuTypeOf(e.id) === 'poem') || (book !== null && r.level <= book) ? { ownPage: true as const } : {}),
       // no name over a Title Page (Fable, Dec 25, 8:03 pm): the Word file carries it out of sight and gives it back (store/proseDocx.ts)
       ...(isTitlePage(e) && !blockHead ? { titlePage: true as const, bare: true, ownPage: true as const, endsPage: true as const } : {}),
@@ -282,7 +287,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     });
   });
   // a Contents on the reading page: a row for each named Section after it; its pages are set with the rest (reorg/publishPages.ts)
-  const named = parts.map((p) => ({ id: p.id, name: p.name, level: p.level }));
+  const named = parts.map((p) => ({ id: p.id, name: (p.unsaid && p.poem ? '' : p.name.trim()) || p.listed || '', level: p.level }));
   for (const p of parts) {
     if (!p.contents) continue;
     const toc = contentsRows(p.id, named);

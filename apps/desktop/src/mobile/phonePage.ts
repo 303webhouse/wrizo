@@ -20,7 +20,8 @@ import { exportPageFiles } from '../store/pageExport';
 import { isPictureField } from '../store/peoplePickers';
 import { isKept, keptOf } from '../store/keptPerson';
 import { getJournalEntry } from '../store/persistence';
-import { styleGuideOf } from '../reorg/docSettings';
+import { menuTypeOf, styleGuideOf } from '../reorg/docSettings';
+import { POEM_N } from '../reorg/sectionAsks';
 import { readNotes, writeMarkers } from '../reorg/footnotes';
 import { inlineHtml, markdownToHtml, plainToHtml } from '../reorg/publishingHtml';
 import { noteMarker, publicationText } from '../reorg/publishingText';
@@ -41,7 +42,7 @@ function contents(e: Parameters<typeof partsOfDoc>[0], after: readonly string[])
   const sections = [e.id, ...after].map((id) => {
     const x = getJournalEntry(id), map = !!x && buildsOf(x)?.kind === 'map' && buildsWorld(x);
     const empty = !!x && isTreeSection(x) && !treeStands(x);   // a Family Tree with nobody in it puts nothing on a page either
-    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : empty ? { bare: true } : {}) };
+    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, ...(x && menuTypeOf(id) === 'poem' ? { poem: true, text: x.text ?? '', ...(POEM_N.test(x.pageSettings?.name?.trim() ?? '') ? { unsaid: true, bare: true } : {}) } : {}), ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : empty ? { bare: true } : {}) };
   });
   const rows = contentsRows(e.id, sections);
   return rows.length ? `<ol class="mc-toc">${rows.map((r) => `<li style="margin-left:${r.level * 16}px">${esc(r.name)}</li>`).join('')}</ol>` : '';
@@ -72,7 +73,7 @@ export function phonePage(id: string, before: readonly string[], after: readonly
   const notes = nb ? nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: stripLine(n.text, { lists: true }), html: inlineHtml(n.text) })) : [];
   const body = nb && nb.notes.length > 0 ? writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) : out;
   const lifted = liftFigures(body, GUIDES[styleGuideOf(e.id) ?? ''] ?? 'None', countedBefore(before), { picture: deskTerm('figOutPicture'), missing: deskTerm('figOutMissing') });
-  const html = putFigures(markdownToHtml(exportPageFiles({ ...e, text: lifted.text }).src), lifted.figures, 'html', inlineHtml);
+  const html = putFigures(markdownToHtml(exportPageFiles({ ...e, text: lifted.text }).src, menuTypeOf(e.id) === 'poem' ? { verse: true } : {}), lifted.figures, 'html', inlineHtml);
   // a note's number is not a link here: the companion's addresses are its own, and a press on "#fn-1" would leave the Page
   return publicationText(null, [{ id: e.id, name: '', level: 0, md: '', txt: '', html, notes }], 'html', null).content
     .replace(/ <a href="#(?:fn|en)ref-[^"]*">\u21a9<\/a>/g, '').replace(/<a href="#(?:fn|en)-[^"]*">([^<]*)<\/a>/g, '$1');
