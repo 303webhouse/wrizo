@@ -1,6 +1,7 @@
 // TAB DOES NOT DROP HER INTO THE START OF THE PAGE FROM A DOCKED CARD (TUTOR-B's term-paper walk; Fable, Dec 26, 8:45 am: "every box of every docked Card, Tab past the last one and Shift + Tab before the first,
 // and not one letter of hers moves"). For a Source's, a person's, a place's and a rule's Card beside her Page:
-//   1  Tab past its last control keeps the keyboard in the menu, and none of her words move: nothing typed lands before or inside them (what she types with a button in hand goes on at her caret, as anywhere)
+//   1  [successor, Dec 26] Tab past its last control leaves the menu; on her Page her caret stands where it stood
+//>  1  Tab past its last control keeps the keyboard in the menu, and none of her words move: nothing typed lands before or inside them (what she types with a button in hand goes on at her caret, as anywhere)
 //   2  Shift + Tab before its first does the same
 // Each Card is docked beside the Page, the Source's with its own boxes (SourceDock), the others as a reader.
 // Run (from apps/desktop; dist-web built; needs a box turn):  node scripts/harness/source-tab-stays-dec26.mjs
@@ -26,6 +27,24 @@ await withHarness(async (app) => {
   const at = () => ev("(() => { const a = document.activeElement; return { onPage: !!a?.closest('.forward-only-editor'), inMenu: !!a?.closest('.wz-tutor-panel'), cls: String(a?.className).slice(0, 30), label: a?.getAttribute('aria-label') || '' }; })()");
   const controls = "[...document.querySelectorAll('.wz-tutor-panel :is(button, a[href], input, select, textarea, [tabindex])')].filter((x) => x.tabIndex >= 0 && !x.disabled && x.getClientRects().length > 0)";
   const text = () => ev("document.querySelector('.forward-only-editor')?.innerText.trim()");
+  // her caret, put where she would put it: a real press after "A flood wall"
+  const AT = 'A flood wall'.length, IN_PLACE = WORDS.slice(0, AT) + 'zz' + WORDS.slice(AT);
+  const press = async (x, y) => { await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); await sleep(300); };
+  const standAt = async () => {
+    await ev(`window.wrizoPatchEntry('st-p', { text: ${JSON.stringify(WORDS)} })`);
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the Page again', timeout: 30000 }).catch(() => {});
+    await sleep(1500);
+    const p = await ev(`(() => { const el = document.querySelector('.forward-only-editor'); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let left = ${AT}, n; while ((n = w.nextNode())) { if (left <= n.data.length) { const r = document.createRange(); r.setStart(n, left); r.setEnd(n, left); const b = r.getBoundingClientRect(); return { x: b.left + 0.5, y: b.top + b.height / 2 }; } left -= n.data.length; } return null; })()`);
+    if (p) await press(p.x, p.y);
+  };
+  const tab = async (back) => {
+    if (!back) { await app.key('Tab'); return; }
+    await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+    await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+  };
+  // Tab until the keyboard is on her Page: how many presses it took, 0 if it never came
+  const tabHome = async (back) => { for (let i = 1; i <= 90; i += 1) { await tab(back); await sleep(60); if ((await at()).onPage) { await sleep(300); return i; } } return 0; };
   for (const [kind, whose] of CARDS) {
     const dock = OPEN(kind) === 'dock' ? `localStorage.setItem('wrizo-link-dock', JSON.stringify({ 'st-p': { entryId: 'st-b', boxId: 'c-${kind}' } })); ` : "localStorage.removeItem('wrizo-link-dock'); ";
     await ev(`${dock}window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-st-p', 'draft'); history.replaceState(null, '', '/?reorg=1&arbor2=0#/page/st-p')`);
@@ -39,21 +58,49 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.wz-link-dock')", { label: `${kind} docked`, timeout: 20000 }).catch(() => {});
     await sleep(1200);
     const n = await ev(`${controls}.length`);
+    // PARKED (Fable, Dec 26, 9:08 am: "wherever Tab brings the keyboard to her Page... her caret should stand where it last stood... With that in place Tab may leave the docked Card again, and lands her back in her sentence"):
+    //>const n = await ev(`${controls}.length`);
+    //>for (const [back, dir] of [[false, 'Tab past its last control'], [true, 'Shift + Tab before its first']]) {
+    //>  await ev(`(() => { const all = ${controls}; all[${back ? 0 : 'all.length - 1'}]?.focus(); })()`);
+    //>  const from = await at();
+    //>  if (back) await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+    //>  if (back) await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+    //>  else await app.key('Tab');
+    //>  await sleep(400);
+    //>  const to = await at();
+    //>  for (const c of 'zz') await app.typeKeys(c);
+    //>  await sleep(500);
+    //>  const now = await text();
+    //>  const unmoved = String(now).startsWith(WORDS);
+    //>  ok(`${whose} Card: ${dir} stays in the menu, and not a letter of hers moves`, n > 0 && from.inMenu && to.inMenu && !to.onPage && unmoved, { text: unmoved ? 'her words first' : String(now).slice(0, 80), n, onPage: to.onPage, inMenu: to.inMenu, boxes: await ev("document.querySelectorAll('.wz-link-dock input, .wz-link-dock select').length") });
+    //>}
     for (const [back, dir] of [[false, 'Tab past its last control'], [true, 'Shift + Tab before its first']]) {
+      await standAt();
       await ev(`(() => { const all = ${controls}; all[${back ? 0 : 'all.length - 1'}]?.focus(); })()`);
       const from = await at();
-      if (back) await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
-      if (back) await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
-      else await app.key('Tab');
-      await sleep(400);
-      const to = await at();
+      const tabs = await tabHome(back);
       for (const c of 'zz') await app.typeKeys(c);
       await sleep(500);
       const now = await text();
-      const unmoved = String(now).startsWith(WORDS);
-      ok(`${whose} Card: ${dir} stays in the menu, and not a letter of hers moves`, n > 0 && from.inMenu && to.inMenu && !to.onPage && unmoved, { text: unmoved ? 'her words first' : String(now).slice(0, 80), n, onPage: to.onPage, inMenu: to.inMenu, boxes: await ev("document.querySelectorAll('.wz-link-dock input, .wz-link-dock select').length") });
+      ok(`${whose} Card [successor]: ${dir} leaves it, and on her Page she stands in her sentence where she was`, n > 0 && from.inMenu && tabs > 0 && now === IN_PLACE, { tabs, now: String(now).slice(0, 90) });
     }
   }
+  // A SCRIPT: Tab from a menu brings her back to the line she was in, where she stood in it
+  await ev(`(() => { window.wrizoCreateJournalPage({ id: 'st-s', text: '', pageType: 'script', script: [{ id: 'l1', type: 'action', text: 'The river rises.' }, { id: 'l2', type: 'action', text: 'Nobody sleeps tonight.' }, { id: 'l3', type: 'action', text: 'Morning comes.' }], createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow?.(); localStorage.removeItem('wrizo-link-dock'); history.replaceState(null, '', '/?reorg=1&arbor2=0#/page/st-s'); })()`);
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.script-sequence [contenteditable]') && !document.querySelector('.wz-splash')", { label: 'the script', timeout: 30000 }).catch(() => {});
+  await sleep(1500);
+  const spot = await ev(`(() => { const line = [...document.querySelectorAll('.script-sequence [contenteditable]')].find((x) => x.textContent.includes('Nobody sleeps')); if (!line) return null; const n = document.createTreeWalker(line, NodeFilter.SHOW_TEXT).nextNode(); const r = document.createRange(); r.setStart(n, 6); r.setEnd(n, 6); const b = r.getBoundingClientRect(); return { x: b.left + 0.5, y: b.top + b.height / 2 }; })()`);
+  if (spot) await press(spot.x, spot.y);
+  await ev("document.querySelector('[data-reorg-rail] button')?.focus()");
+  const onScript = () => ev("!!document.activeElement?.closest('.script-sequence [contenteditable]')");
+  let came = 0;
+  for (let i = 1; i <= 90 && !came; i += 1) { await tab(false); await sleep(60); if (await onScript()) came = i; }
+  await sleep(300);
+  for (const c of 'zz') await app.typeKeys(c);
+  await sleep(500);
+  const lines = await ev("[...document.querySelectorAll('.script-sequence [contenteditable]')].map((x) => x.textContent)");
+  ok('A script: Tab from a menu brings her back to her line, where she stood in it', !!spot && came > 0 && lines.includes('Nobodyzz sleeps tonight.'), { came, lines });
 });
 
 const failed = checks.filter((c) => !c.pass).length;

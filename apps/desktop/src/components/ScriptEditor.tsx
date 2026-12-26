@@ -1,3 +1,4 @@
+import { useTabPlace } from '../store/tabPlace';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getBinderPages, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet, getOrCreatePlanBoard } from '../store/persistence';
@@ -132,6 +133,7 @@ export function ScriptEditor({ id }: { id: string }) {
   // the screenplay surface does not run the typewriter (useTypewriterFade is not called here); the scroll cap is the containment fix and stays [ScriptEditor §5]
   const scrollCapRef = useRef<HTMLDivElement>(null);
   const fluxPaperRef = useRef<HTMLDivElement>(null);   // Flux's frame and foot are measured against her sheets (flux3/FluxScriptFoot.tsx)
+  useTabPlace(fluxPaperRef);   // Tab brings her back to her line, where she stood in it (Fable, Dec 26)
   // FREE WRITE ON A SCREENPLAY (item 17a; Fable, Dec 1, 12:32 pm): the Free Write tab zooms the page and the open line writes forward - Backspace strikes, struck words stay on screen and out of the script.
   // Session state only: nothing of it is saved, and a page opens in Draft.
   const [mode, setMode] = useState<EditorMode>('drafting');
