@@ -158,7 +158,7 @@ await withHarness(async (app) => {
   await press(`${W} [data-export-scope-pick="project"]`, 900);
   await until("!!document.querySelector('[data-export-project] [data-export-page]')", 'her Pages', 10000);
   await sleep(900);
-  const pagesNow = () => ev("[...document.querySelectorAll('[data-export-project] [data-export-page]')].map((li) => ({ name: li.querySelector('.wz-export-rowname')?.textContent.trim(), on: li.querySelector('input').checked, shut: li.querySelector('input').disabled, end: li.querySelector('.wz-export-left')?.textContent.trim() ?? null }))");
+  const pagesNow = () => ev("[...document.querySelectorAll('[data-export-project] [data-export-page]')].map((li) => ({ name: li.querySelector('.wz-export-rowname')?.textContent.trim(), on: li.querySelector('input').checked, shut: li.querySelector('input').disabled, end: li.querySelector('.wz-export-left')?.textContent.trim() ?? null, count: li.querySelector('.wz-export-board-count')?.textContent.trim() ?? null }))");
   const p6 = await pagesNow(), h6 = await textOf(`${W} [data-export-sum]`), t6 = await copyText();
   await frame('EH-6-this-project-machina-2560');
   const ideas = await ev(`(() => { const li = [...document.querySelectorAll('[data-export-project] [data-export-page]')].find((x) => x.querySelector('.wz-export-rowname')?.textContent.trim() === 'Ideas'); return li?.getAttribute('data-export-page') ?? null; })()`);
@@ -166,7 +166,7 @@ await withHarness(async (app) => {
   const p6b = await pagesNow(), t6b = await copyText();
   const pg = (list, x) => list.find((p) => p.name === x);
   ok('EH6 This Project: a Page with nothing stands unticked and says so, a Page\'s Sections with nothing stay home, and ticked the Page\'s name goes',
-    p6.length === 3 && !!pg(p6, 'Ideas') && !pg(p6, 'Ideas').on && !pg(p6, 'Ideas').shut && pg(p6, 'Ideas').end === 'No Words' && !!pg(p6, 'Tide Report')?.on && !!pg(p6, 'Low Tide')?.on
+    p6.length === 3 && !!pg(p6, 'Ideas') && !pg(p6, 'Ideas').on && !pg(p6, 'Ideas').shut && pg(p6, 'Ideas').end === 'No Words' && !!pg(p6, 'Tide Report')?.on && !!pg(p6, 'Low Tide')?.on && pg(p6, 'Tide Report').count === '6 Sections'
     && /^2 Pages · [\d,]+ Words$/.test(h6 || '') && line(t6, 'Chapter One') && line(t6, 'Low Tide') && !/Findings|Works Cited|Title Page|Ideas/.test(t6) && !!pg(p6b, 'Ideas')?.on && line(t6b, 'Ideas') && !/Findings|Works Cited/.test(t6b),
     { p6, h6, t6: t6.slice(0, 600), t6b: t6b.slice(-300) });
   await closeWindow();

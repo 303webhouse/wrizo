@@ -72,7 +72,8 @@ export function readProject(drawerId: string): { doc: PubDoc; pages: ProjectPage
     // a Page of one Section named as the Page is: that Section's heading is the Page's
     const lone = !!d.set && one.parts.length === 1 && one.parts[0].name.trim() === name.trim();
     // her Index is made per Page and its page numbers are that Page's own, so in a book of Pages it goes out as its entries alone
-    const mine: PubViewPart[] = one.parts.filter((p) => empty || !none.has(p.id)).map((p) => {
+    const going = one.parts.filter((p) => empty || !none.has(p.id));
+    const mine: PubViewPart[] = going.map((p) => {
       const { index: _index, indexPaged: _paged, ...rest } = p;
       return { ...rest, level: d.set && !lone ? Math.min(2, rest.level + 1) : rest.level };
     });
@@ -81,7 +82,7 @@ export function readProject(drawerId: string): { doc: PubDoc; pages: ProjectPage
     else if (!d.set && mine[0] && !mine[0].name && name) mine[0] = { ...mine[0], name: headline(name), heading: headline(name) };
     // each Page of the Project begins on fresh paper (Fable, Dec 25): they are pieces of their own, put into one file; the window can let them run on (reorg/docFormat.ts)
     if (mine[0]) mine[0] = { ...mine[0], opens: true, ownPage: true };
-    pages.push({ key, name, ids: mine.map((p) => p.id), sections: one.parts.length, words: one.parts.reduce((n, p) => n + p.words, 0), script, ...(empty ? { empty } : {}) });
+    pages.push({ key, name, ids: mine.map((p) => p.id), sections: going.length, words: one.parts.reduce((n, p) => n + p.words, 0), script, ...(empty ? { empty } : {}) });
     parts.push(...mine);
   }
   parts.forEach((p, i) => { p.n = i + 1; });
