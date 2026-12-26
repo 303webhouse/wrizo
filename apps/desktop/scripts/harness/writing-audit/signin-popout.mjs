@@ -41,6 +41,27 @@
 //   the picture behind the panel is Arbor's own front layer (no ghost doors there); Flux's doors are shapes in the picture ([data-flux-door]). With the flag off every read is as it was.
 // One line per check: `POPOUT [tag] P1 PASS|FAIL ...` and `SIGNIN-POPOUT [tag] PASS|FAIL`. Run: on Actions via writing-audit.yml, script=signin-popout.mjs, configs theme/off/tone/1366 and theme/on/tone/1366.
 import { withHarness } from '../../runtime-verify.mjs';
+import zlib from 'node:zlib';
+function decode(buf) {
+  let p = 8, w = 0, h = 0, ct = 0; const idat = [];
+  while (p < buf.length) {
+    const len = buf.readUInt32BE(p), type = buf.toString('ascii', p + 4, p + 8), data = buf.subarray(p + 8, p + 8 + len);
+    if (type === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); ct = data[9]; }
+    else if (type === 'IDAT') idat.push(data);
+    p += 12 + len;
+  }
+  const bpp = ct === 6 ? 4 : 3; const raw = zlib.inflateSync(Buffer.concat(idat)); const stride = w * bpp; const out = Buffer.alloc(h * stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)]; const src = y * (stride + 1) + 1; const dst = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? out[dst + x - bpp] : 0, b = y > 0 ? out[dst - stride + x] : 0, c = x >= bpp && y > 0 ? out[dst - stride + x - bpp] : 0; let v = raw[src + x];
+      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1;
+      else if (f === 4) { const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      out[dst + x] = v & 255;
+    }
+  }
+  return { w, h, bpp, px: out };
+}
 import { makeDriver, sleep, THEMES } from './lib/driver.mjs';
 
 process.env.WS_ANON = '1';
@@ -273,13 +294,24 @@ await withHarness(async (app) => {
     const whole = (v) => Math.abs(v - Math.round(v)) < 0.02;
     const EDGES = "(() => { const r = document.querySelector('.wz-popout').getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; })()";
     const edgesOk = (g) => whole(g.l) && whole(g.r) && whole(g.t) && whole(g.b);
+    const paint = async (label) => {
+      const g = await ev("(() => { const p = document.querySelector('.wz-popout'), r = p.getBoundingClientRect(), c = getComputedStyle(p); return { l: r.left, r: r.right, t: r.top, b: r.bottom, bw: c.borderLeftWidth, bc: c.borderLeftColor, bg: c.backgroundColor, zoom: c.zoom, w: innerWidth }; })()");
+      const shot = await app.cdp('Page.captureScreenshot', { format: 'png' }); const img = decode(Buffer.from(shot.data, 'base64'));
+      const at = (x, y) => { const o = (y * img.w + x) * img.bpp; return img.px[o] + ',' + img.px[o + 1] + ',' + img.px[o + 2]; };
+      const k = img.w / g.w, row = Math.round((g.t + g.b) / 2 * k), top = Math.round((g.t + 14) * k), mid = Math.round((g.l + g.r) / 2 * k);
+      const across = (v, y) => Array.from({ length: 7 }, (_, i) => (Math.floor(v * k) - 3 + i) + ':' + at(Math.floor(v * k) - 3 + i, y)).join(' | ');
+      const down = (v) => Array.from({ length: 7 }, (_, i) => (Math.floor(v * k) - 3 + i) + ':' + at(mid, Math.floor(v * k) - 3 + i)).join(' | ');
+      console.log('PROBE16 ' + TAG + ' ' + label + ' ' + JSON.stringify(g) + ' img ' + img.w);
+      for (const [n, t] of [['left', across(g.l, row)], ['leftTop', across(g.l, top)], ['right', across(g.r, row)], ['rightTop', across(g.r, top)], ['top', down(g.t)], ['bottom', down(g.b)]]) console.log('PROBE16 ' + TAG + ' ' + label + ' ' + n + ' ' + t);
+    };
     const e16 = [];
-    for (const [w, h] of [[1366, 768], [1920, 1080], [1367, 768]]) { await app.emulateDpr(1, w, h); await sleep(600); e16.push({ w, ...(await ev(EDGES)) }); }
+    for (const [w, h] of [[1366, 768], [1920, 1080], [1367, 768]]) { await app.emulateDpr(1, w, h); await sleep(600); e16.push({ w, ...(await ev(EDGES)) }); await paint('at' + w); }
     check('P16', e16.every(edgesOk), JSON.stringify(e16));
     await app.emulateDpr(1, 1366, 768); await sleep(500);
     await ev("(() => { const st = document.createElement('style'); st.id = 'mut-half'; st.textContent = '.wz-arrival .wz-screen.wz-popout{ width:417px !important; left:50% !important; transform:translateX(-50%) !important; }'; document.head.appendChild(st); return true; })()");
     await sleep(300);
     const m16 = await ev(EDGES);
+    await paint('oldbuild');
     check('P16M', !whole(m16.l) && !edgesOk(m16), `the old build (417 px, left 50%, a translate; landed: left ${m16.l}): P16's read goes RED`);
     await ev("document.getElementById('mut-half').remove(); true"); await sleep(200);
     // ---- P17: no scroll at 1366x768

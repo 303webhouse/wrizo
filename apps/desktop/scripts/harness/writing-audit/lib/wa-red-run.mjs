@@ -47,6 +47,7 @@ export async function runReds({ name, steps }) {
       runs += 1;
       const r = await runChild(s.script, theme, s.tone || 'light', s.flag || 'off');
       const ok = r.code === 0;
+      for (const l of r.text.split(/\r?\n/).filter((l) => l.startsWith('PROBE'))) console.log(l);   // PROBE
       const on = s.flag === 'on' ? ' flag-on' : '';
       console.log(`  ${s.script}${theme ? ' ' + theme : ''}${s.tone ? ' ' + s.tone : ''}${on}: ${ok ? 'green' : r.timedOut ? 'TIMED OUT' : 'RED (exit ' + r.code + ')'} in ${r.secs}s`);
       if (!ok) {
