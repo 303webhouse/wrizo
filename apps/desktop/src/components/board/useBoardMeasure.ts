@@ -1,9 +1,12 @@
 import { useState, useEffect, useRef, type MutableRefObject } from 'react';
 import { type BoardView } from '../../store/boardKind';
 
-export function useBoardMeasure({ wrapRef, boardMode }: {
+// `framed` (the desk frame stands, 1100 px and wider) is asked for by every effect here: crossing it draws the Board anew, and a tablet turned upright left these watching the old box, so the Board stood
+// 160 px tall and its Cards came back tiny (the tablet walk, Dec 25).
+export function useBoardMeasure({ wrapRef, boardMode, framed }: {
   wrapRef: MutableRefObject<HTMLDivElement | null>;
   boardMode: BoardView;
+  framed: boolean;
 }) {
   // Measure the WRAP's own natural available width (unchanged mechanism) —
   // this feeds pageWidthPx only when the writer has never dragged the
@@ -30,7 +33,7 @@ export function useBoardMeasure({ wrapRef, boardMode }: {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [boardMode === 'open']);   // W1: the wrap exists only while the board is shown Open - a board that mounts in the Walk (a Deck) or was shown another way must measure when Open arrives (it came back 700 px wide and never re-measured)
+  }, [boardMode === 'open', framed]);   // W1: the wrap exists only while the board is shown Open - a board that mounts in the Walk (a Deck) or was shown another way must measure when Open arrives (it came back 700 px wide and never re-measured)
   // FX13 S2 (the board fits the room) — the WRAP's height is the DeskFrame
   // stage's ACTUAL available height, not a magic viewport ratio. The old
   // `maxHeight: 78vh` was the width-only-geometry law showing through: a fixed
@@ -49,7 +52,7 @@ export function useBoardMeasure({ wrapRef, boardMode }: {
     const el = wrapRef.current;
     if (!el) return;
     const stage = el.closest('.desk-frame-stage');
-    if (!stage) { setAvailHeightPx(null); return; }
+    if (!stage) { lastAvailRef.current = null; setAvailHeightPx(null); return; }
     let raf = 0;
     const apply = () => {
       raf = 0;
@@ -76,6 +79,6 @@ export function useBoardMeasure({ wrapRef, boardMode }: {
     window.addEventListener('resize', schedule);
     document.addEventListener('wz-board-moved', schedule);   // the Board was placed again (useBoardBox.ts), as when she changes theme
     return () => { if (raf) cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('wz-board-moved', schedule); window.removeEventListener('resize', schedule); };
-  }, [boardMode === 'open']);   // W1: as the width measure above - re-attach when the wrap (re)mounts
+  }, [boardMode === 'open', framed]);   // W1: as the width measure above - re-attach when the wrap (re)mounts
   return { containerWidthPx, widthMeasured, availHeightPx };
 }
