@@ -3,6 +3,7 @@
 //   HOME   in a Doc of two or more Sections, those with nothing in them stay home until she ticks them; a Doc of one Section always goes
 //   HEAD   a Section with nothing of its own that stands over a written one (a level deeper) goes, as its heading; over only empty ones it stays home; a bare one (a Title Page prints no name) stays home
 //   COUNT  Before You Export counts every Section with no words, ticked or not, in the Doc's order; none while nothing at all is ticked
+//   SHEET  a book's Title Page stays in where the first written Section after it is one of its book pages (copyright, dedication, epigraph); else, with nothing on it, it stays home
 // Run: node scripts/harness/export-empty-home-unit-dec26.mjs (from apps/desktop; browserless)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -47,22 +48,29 @@ function suite(src) {
     R.COUNT = { pass: !!ticked && ticked.count === 2 && !!out && out.count === 2 && J(out.partIds) === J(['p2', 'p3']) && !!outBoth && outBoth.count === 2 && nothing === null && solo.length === 1 && solo[0].count === 1,
       detail: J({ ticked, out, outBoth, nothing, solo }) };
   }
+  {
+    const T = S('title', true, 0, true), B = (id, empty = false) => ({ ...S(id, empty), matter: true });
+    const book = home([T, B('copy'), S('ch')]), past = home([T, B('copy', true), B('ded'), S('ch')]), plain = home([T, S('ch'), B('about')]), later = home([T, B('copy', true), S('ch')]);
+    R.SHEET = { pass: J(book) === J([]) && J(past) === J(['copy']) && J(plain) === J(['title']) && J(later) === J(['title', 'copy']), detail: J({ book, past, plain, later }) };
+  }
   return R;
 }
 
 let base = null, baseErr = null;
 try { base = suite(SRC); } catch (e) { baseErr = e; }
-for (const k of ['HOME', 'HEAD', 'COUNT']) ok(`${k} on the real beforeExportRules.ts`, !!base && base[k] && base[k].pass, base ? base[k].detail : 'beforeExportRules.ts: ' + (baseErr ? String(baseErr.message).slice(0, 160) : 'missing'));
+for (const k of ['HOME', 'HEAD', 'COUNT', 'SHEET']) ok(`${k} on the real beforeExportRules.ts`, !!base && base[k] && base[k].pass, base ? base[k].detail : 'beforeExportRules.ts: ' + (baseErr ? String(baseErr.message).slice(0, 160) : 'missing'));
 
 // the mutants: [name, the check it must turn red, the rewrite]
 const MUT = [
   ['a Doc of one Section keeps it home', 'HOME', (t) => t.replace('if (parts.length < 2) return [];', () => '')],
   ['nothing stays home', 'HOME', (t) => t.replace('if (parts.length < 2) return [];', () => 'return [];')],
-  ['a heading over written Sections stays home too', 'HEAD', (t) => t.replace('!p.empty || (!p.bare && written)', () => '!p.empty')],
-  ['a Title Page is kept as a heading', 'HEAD', (t) => t.replace('!p.empty || (!p.bare && written)', () => '!p.empty || written')],
+  ['a heading over written Sections stays home too', 'HEAD', (t) => t.replace('!p.empty || sheet || (!p.bare && written)', () => '!p.empty || sheet')],
+  ['a Title Page is kept as a heading', 'HEAD', (t) => t.replace('!p.empty || sheet || (!p.bare && written)', () => '!p.empty || sheet || written')],
   ['the Sections under it are not looked through', 'HEAD', (t) => t.replace('(parts[j]!.level ?? 0) > (p.level ?? 0)', () => 'j === i + 1 && (parts[j]!.level ?? 0) > (p.level ?? 0)')],
   ['only the Sections ticked in are counted', 'COUNT', (t) => t.replace('const empties = blocks.length > 0 ? [] : parts.filter', () => 'const empties = going.filter')],
   ['a count stands while nothing is ticked', 'COUNT', (t) => t.replace('const empties = blocks.length > 0 ? [] : parts.filter', () => 'const empties = parts.filter')],
+  ['a book keeps no sheet for its title', 'SHEET', (t) => t.replace('!p.empty || sheet ||', () => '!p.empty ||')],
+  ['any book page later on keeps the sheet', 'SHEET', (t) => t.replace('!!parts.slice(i + 1).find((q) => !q.empty)?.matter', () => 'parts.slice(i + 1).some((q) => !!q.matter)')],
 ];
 for (const [name, key, fn] of MUT) {
   const after = SRC ? fn(SRC) : SRC;
