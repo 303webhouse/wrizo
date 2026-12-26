@@ -1,6 +1,6 @@
 // SHE ASKS FOR IT BY ITS EVERYDAY NAME, LIVE (PRESETS-B; Fable, Dec 26, 7:54 am: brief-ask-for-it-dec26.md, slice A). Ctrl + K, typed in; the whole table is ask-for-it-dec26-unit.mjs.
 //   A1  on the Shelf "homework" gives Class Essay, "book" Novel, "research paper" Academic Research, "webcomic" the Scroll Strip
-//   A2  on the Shelf "mla" gives "Class Essay in MLA" first; its press makes the paper: it opens on its Heading Block, MLA its guide, double spaced, the number at the top right of page one (seen in Revise)
+//   A2  on the Shelf "mla" gives "Class Essay in MLA" first; its press makes the paper: it opens on its Heading Block as MLA's first page, MLA its guide, set double spaced, the number at the top right of page one (seen in Revise)
 //   A3  on that paper "style guide" opens the Style Guide with MLA, the one it has, lit for her to press
 //   A4  on it "double spaced" gives Line Spacing first and "times new roman" the Typeface
 //   A5  on it "abstract" lights Abstract among the Sections' special parts
@@ -56,11 +56,16 @@ await withHarness(async (app) => {
   await until("!!document.querySelector('.forward-only-editor') && /#\\/page\\//.test(location.hash)", 10000);
   await sleep(1200);
   const made = await ev("(() => { window.wrizoFlushNow(); const id = /#\\/page\\/([^?/]+)/.exec(location.hash)?.[1]; const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const e = all.find((x) => x.id === id) || {}; const s = e.pageSettings || {}; const set = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((p) => p.id === e.projectId); const ed = document.querySelector('.forward-only-editor'), head = ed?.parentElement?.querySelector('.wz-page-end[data-end=\"head\"]'); const cs = ed ? getComputedStyle(ed) : null; return { id: id ?? null, guide: set?.docSettings?.styleGuide ?? s.styleGuide ?? null, sp: s.lineSpacing ?? null, num: s.pageNumbers ? [s.pageNumbers.on, s.pageNumbers.placement] : null, head: head ? { number: head.getAttribute('data-b'), right: head.hasAttribute('data-right') } : null, lines: cs ? Math.round((parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)) * 10) / 10 : null, name: s.name ?? null, parts: all.filter((x) => x.projectId && x.projectId === e.projectId && !x.deletedAt).map((x) => x.pageSettings?.name ?? null) }; })()");
+  // MLA's first page stands as the style's own lines to fill (store/titleTemplates.ts; TUTOR-B): read them while she is still in Draft
+  const first = await ev("(() => { const s = document.querySelector('.wz-template-sheet'); return s ? { layout: s.getAttribute('data-layout'), fields: [...s.querySelectorAll('[data-field]')].map((f) => f.getAttribute('data-field')).join() } : null; })()");
   await ev("document.querySelector('[data-mode-key=\"revise\"]')?.click(); null"); await sleep(1500);
   made.head = await ev("(() => { const h = document.querySelector('.forward-only-editor')?.parentElement?.querySelector('.wz-page-end[data-end=\"head\"]'); return h ? { number: h.getAttribute('data-b'), right: h.hasAttribute('data-right') } : null; })()");
   await ev("document.querySelector('[data-mode-key=\"draft\"]')?.click(); null"); await sleep(1200);
-  ok('A2 "mla" gives "Class Essay in MLA" first; its press makes the paper: its Heading Block open, MLA its guide, double spaced, the number at the top right of page one',
-    mla[0]?.[0] === 'paper-mla' && mla[0]?.[1] === 'Class Essay in MLA' && pressed && made.guide === 'mla' && made.sp === 2 && JSON.stringify(made.num) === JSON.stringify([true, 'top-right']) && made.head?.number === '1' && made.head.right && made.lines >= 1.8 && made.name === 'Heading Block' && made.parts.length === 7 && made.parts.includes('Works Cited'), { mla: mla.slice(0, 3), pressed, made });
+  // SUPERSEDED (PRESETS-B, Dec 26: a paper's first page is its style's (Fable, 10:28): on MLA's Heading Block the style's own lines stand to fill, so the writing box whose line height this read is not what is shown). As it stood:
+  //> ok('A2 "mla" gives "Class Essay in MLA" first; its press makes the paper: its Heading Block open, MLA its guide, double spaced, the number at the top right of page one',
+  //> mla[0]?.[0] === 'paper-mla' && mla[0]?.[1] === 'Class Essay in MLA' && pressed && made.guide === 'mla' && made.sp === 2 && JSON.stringify(made.num) === JSON.stringify([true, 'top-right']) && made.head?.number === '1' && made.head.right && made.lines >= 1.8 && made.name === 'Heading Block' && made.parts.length === 7 && made.parts.includes('Works Cited'), { mla: mla.slice(0, 3), pressed, made });
+  ok('A2 "mla" gives "Class Essay in MLA" first; its press makes the paper: its Heading Block open as MLA’s first page, its name, teacher, class and day to fill, MLA its guide, set double spaced, the number at the top right of page one',
+    mla[0]?.[0] === 'paper-mla' && mla[0]?.[1] === 'Class Essay in MLA' && pressed && made.guide === 'mla' && made.sp === 2 && JSON.stringify(made.num) === JSON.stringify([true, 'top-right']) && made.head?.number === '1' && made.head.right && first?.layout === 'mla' && first.fields === 'name,instructor,course,date' && made.name === 'Heading Block' && made.parts.length === 7 && made.parts.includes('Works Cited'), { mla: mla.slice(0, 3), pressed, made, first });
 
   const style = await box('style guide');
   await press('styleguide', 900);
