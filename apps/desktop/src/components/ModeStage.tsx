@@ -541,7 +541,7 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
           {!framed && (
           /* PHASE 1 (S5 follow-up) - the narrow-screen format bar follows the drawer's FORMAT rule: while the typewriter is actually RUNNING here (typewriterOn: Draft/Free Write and the
               setting) every format button is disabled and greyed, with the same lexicon tooltip. Revise runs no typewriter, so its bar stays usable. */
-          <div className="mode-bar mode-dissolve" role="toolbar" aria-label={rail.tools === 'pen' ? 'Pen' : 'Format'}
+          <div className="mode-bar mode-dissolve" data-locked={rail.tools === 'format' && typewriterOn ? '' : undefined} role="toolbar" aria-label={rail.tools === 'pen' ? 'Pen' : 'Format'}
             title={rail.tools === 'format' && typewriterOn ? deskT('formatLockedByTypewriter') : undefined}>
             {rail.tools === 'pen' ? (
               <>

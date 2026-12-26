@@ -557,3 +557,16 @@ body:has(.walk)::after{ z-index:-1; }
 .board-outline-body{ flex:1 1 120px; min-width:0; color:var(--text-low); font-family:var(--font-contentLabel); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .board-outline-ctl{ display:flex; gap:2px; flex:0 0 auto; }
 
+/* A PHONE'S WRITING ROW (Fable, Dec 26, 7:13 am, from the walk of a new writer): her words begin straight under it. The row stands in one line (it wrapped to 212 px, and faded while she wrote it still held its
+   room: half a screen empty above her Page with the keys up); the gap under it goes; and the format bar is not drawn while the typewriter holds it off */
+@media (max-width:639px){
+  .page:not(.board-page) > .sprint-nav{ flex-wrap:nowrap; gap:6px; padding-top:4px; padding-bottom:4px; min-height:0; overflow-x:auto; }
+  .page:not(.board-page) > .sprint-nav .sprint-crumb{ flex:1 1 0; min-width:48px; flex-wrap:nowrap; overflow:hidden; }
+  .page:not(.board-page) > .sprint-nav .sprint-crumb :is(.crumb-item, .crumb-sep){ display:none; }
+  .page:not(.board-page) > .sprint-nav :is(.mode-tabs, .sprint-actions){ flex:0 0 auto; flex-wrap:nowrap; gap:4px; }
+  .page:not(.board-page) > .sprint-nav .mode-tab__sub, .page:not(.board-page) > .sprint-nav .mode-tab.deferred, .page:not(.board-page) > .sprint-nav .mode-tab-sep{ display:none; }
+  .page:not(.board-page) > .sprint-nav .mode-tab{ padding:6px 7px; min-height:36px; white-space:nowrap; }
+  .page:not(.board-page) > .sprint-nav + div:empty{ display:none; }
+  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar[data-locked]{ display:none; }
+}
+
