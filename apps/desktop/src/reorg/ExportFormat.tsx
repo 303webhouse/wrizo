@@ -74,7 +74,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   const web = way === 'html' || way === 'epub', pdf = way === 'pdf';
   const now = formatNow(doc, ids, way), lacks = value.face ? ((pdf || web) && !pdfCanSet(value.face) ? value.face : undefined) : now.lacks;
   const pick = (patch: Partial<DocFormat>) => onChange(withFormat(value, patch));
-  const face = value.face ? (lacks && pdf ? WORD_FACE : value.face) : now.face, points = value.points ?? now.points;
+  const face = value.face ? (lacks && pdf ? WORD_FACE : value.face) : now.face, points = value.points ?? (pdf && value.face === 'Courier Prime' ? WORD_POINTS : now.points);   // (Courier picked keeps its 12 in the PDF)
   const names = [...ROSTER.map((f) => f.name), ...(pdf || web ? [] : installed)];
   // each name is drawn in its own letters once the list is asked for, and hers stands in view
   useEffect(() => {

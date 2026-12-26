@@ -418,7 +418,7 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     const apart = !!prev && !prev.sheet && !(prev.art && !prev.below.length) && !b.close && !b.fresh && !b.third && !b.before && !chapter(i);
     const laid = apart && !b.figure && !b.opening ? { ...set, before: 240 } : set;
     if (!b.figure) {
-      const open = laid.opening ? openedIn(laid, line, room, doc.face, doc.size) : null;
+      const open = laid.opening ? openedIn(laid, line, room, doc.face, doc.size ?? doc.normal) : null;
       const xml = para(open?.rest ?? laid, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet);
       return (open?.cap ?? '') + (b.ink ? inked(xml, b, line, room, images) : xml);
     }
@@ -455,7 +455,7 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     ['_rels/.rels', rels([['officeDocument', 'word/document.xml']])],
     ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ...feet.map((_, i): [string, string] => ['footer', `footer${i + 1}.xml`]), ...heads.map((_, i): [string, string] => ['header', `header${i + 1}.xml`]), ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`]), ...(said.length ? [['comments', 'comments.xml'] as [string, string]] : []), ...(index || cut >= 0 || book ? [['settings', 'settings.xml'] as [string, string]] : [])])],
     ['word/document.xml', documentXml(body, lastSect())],
-    ['word/styles.xml', styles(doc.face, doc.size).replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind, doc.paper)).join('')}${said.length ? COMMENT_STYLES : ''}${index ? INDEX_STYLES : ''}</w:styles>`)],
+    ['word/styles.xml', styles(doc.face, doc.size ?? doc.normal).replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind, doc.paper)).join('')}${said.length ? COMMENT_STYLES : ''}${index ? INDEX_STYLES : ''}</w:styles>`)],
     ['word/numbering.xml', numbering(doc.blocks.some((b) => (b.bullet ?? 0) > 3), [...lists.values()])],
     ...feet.map((x, i): [string, string] => [`word/footer${i + 1}.xml`, x]),
     ...heads.map((x, i): [string, string] => [`word/header${i + 1}.xml`, x]),

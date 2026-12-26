@@ -81,8 +81,11 @@ try {
 
   const d = await S.publicationPrint(set(pub, book()), null);
   const heads = d.pages.map(head), k = keepersAt(d);
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:52 am: "the PDF takes her Page's own size and Word's heading sizes"): at her Page's 11 points five pages hold what six held:
+  //> ok('RH1 PDF 6 x 9: her Author on the left-hand pages, the document\'s name on the right, the Page\'s own text on neither',
+  //>   d.pages.length >= 6 && heads.every((h, i) => i === 0 || i === k || h === (i % 2 ? AUTHOR : TITLE)) && !heads.some((h) => h.includes('OWN')), { n: d.pages.length, k, heads });
   ok('RH1 PDF 6 x 9: her Author on the left-hand pages, the document\'s name on the right, the Page\'s own text on neither',
-    d.pages.length >= 6 && heads.every((h, i) => i === 0 || i === k || h === (i % 2 ? AUTHOR : TITLE)) && !heads.some((h) => h.includes('OWN')), { n: d.pages.length, k, heads });
+    d.pages.length >= 5 && heads.includes(AUTHOR) && heads.includes(TITLE) && heads.every((h, i) => i === 0 || i === k || h === (i % 2 ? AUTHOR : TITLE)) && !heads.some((h) => h.includes('OWN')), { n: d.pages.length, k, heads });
   ok('RH2 the first page and a chapter\'s first page wear none', k > 1 && heads[0] === '' && heads[k] === '', { k, heads });
 
   const typed = await S.publicationPrint(set(pub, book({ heads: { left: 'On the Sea', right: 'A. L.' } })), null);
