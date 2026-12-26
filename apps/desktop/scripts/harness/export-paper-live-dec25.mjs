@@ -42,9 +42,9 @@ try {
       //> return until(`!!document.querySelector('${W} [data-format-row="paper"] [data-format-pick="a4"]') && !!document.querySelector('${W} [data-export-sheet="${way}"]')`, `the Paper row and the ${way} sheet`, 15000);
       return until(`!!document.querySelector('${W} [data-format-paper]') && !!document.querySelector('${W} [data-export-sheet="${way}"]')`, `the Paper row and the ${way} sheet`, 15000);
     };
+    // (the same: the door says what is picked. The old line, out here: inside the page script its own backtick would end the script)
+    //> return { on: row?.querySelector('[aria-checked="true"]')?.getAttribute('data-format-pick') ?? null, ratio: r && r.width ? +(r.height / r.width).toFixed(3) : null, box: s?.getAttribute('viewBox') ?? null }; })()`);
     const now = (way) => ev(`(() => { const row = document.querySelector('${W} [data-format-row="paper"]'), s = document.querySelector('${W} [data-export-sheet="${way}"]'), r = s?.getBoundingClientRect();
-      // (the same: the door says what is picked)
-      //> return { on: row?.querySelector('[aria-checked="true"]')?.getAttribute('data-format-pick') ?? null, ratio: r && r.width ? +(r.height / r.width).toFixed(3) : null, box: s?.getAttribute('viewBox') ?? null }; })()`);
       return { on: row?.querySelector('[data-format-paper]')?.getAttribute('data-stock') ?? null, ratio: r && r.width ? +(r.height / r.width).toFixed(3) : null, box: s?.getAttribute('viewBox') ?? null }; })()`);
     const shaped = (way, ratio) => until(`(() => { const r = document.querySelector('${W} [data-export-sheet="${way}"]')?.getBoundingClientRect(); return !!r && r.width > 0 && Math.abs(r.height / r.width - ${ratio}) < 0.012; })()`, `the ${way} sheet's shape`, 15000);
     const file = async () => {
