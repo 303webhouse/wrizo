@@ -26,7 +26,7 @@ export function selectionEnds(el: HTMLElement): { anchor: number; focus: number;
   return { anchor: Math.min(a, max), focus: Math.min(f, max), collapsed: sel.isCollapsed };
 }
 
-const inHidden = (n: Node) => !!(n.parentElement && n.parentElement.closest('.md-mark-hidden'));
+const inHidden = (n: Node) => !!(n.parentElement && n.parentElement.closest('.md-mark-hidden') && !n.parentElement.closest('.md-mark-bare, .md-mark-pair, .md-mark-ahead'));   // (those three keep the height of her letters, for the caret beside them: store/draftDecoration.ts)
 const inGuard = (n: Node) => !!(n.parentElement && n.parentElement.closest('.md-eof-guard'));
 
 /** The text-node position for a plain offset, preferring one outside a hidden mark. */

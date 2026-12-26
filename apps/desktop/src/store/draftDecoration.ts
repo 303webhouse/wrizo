@@ -124,6 +124,8 @@ const LINE_CLASS: Record<string, string> = {
 
 /** The mark her caret stands behind on a line with no words yet: not drawn, but as tall as her letters, or the caret itself has no height (styles/15-boards-connected.css; an empty bullet showed no caret at all. Fable, Dec 26). */
 const BARE = 'md-mark md-mark-hidden md-mark-bare';
+/** The same mark where words follow it and her caret stands in front of them (Home in a list, a click at a heading's start): the browser measured the caret by the mark, which has no height. Set apart, it leaves the caret to her first letter. */
+const APART = 'md-mark md-mark-hidden md-mark-apart';
 
 /** `label` is the counted number of a numbered line (store/markRuns.ts listNumbers), worked out by the caller from the lines above: this one line cannot know it. */
 export function decorateLineForCard(rawLine: string, caret: number | null, label: string | null = null): string {
@@ -154,7 +156,7 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
       const isBullet = t.kind !== 'align-center' && t.kind !== 'align-right' && t.kind !== 'block' && t.kind !== 'quote';   // a list's stored token (a bullet's, a number's) is never shown, whatever the caret does
       const here = caret !== null && caret >= t.start && caret <= t.end;
       const reveal = !isBullet && here && !wordless;   // (a line she has set to the middle and not written on yet showed her a "><"; one Backspace still takes the setting off. Fable, Dec 26)
-      const markCls = reveal ? 'md-mark' : here && wordless && t.end === lead.length ? BARE : 'md-mark md-mark-hidden';
+      const markCls = reveal ? 'md-mark' : t.end !== lead.length || !here ? 'md-mark md-mark-hidden' : wordless ? BARE : caret === t.end ? APART : 'md-mark md-mark-hidden';
       // a list line one level in is a box of the width that is left after its tabs (store/draftDecoration.ts LIST_KINDS): the tab and the box share one line, wrapped lines return under the words
       const inner = levels > 0 && LIST_KINDS.has(t.kind);
       open += head + `<span class="md-line ${LINE_CLASS[t.kind]}${reveal ? ' md-revealed' : ''}${inner ? ' md-in' : ''}"${t.kind === 'number' && label ? ` data-n="${escHtml(label)}"` : ''}${inner ? ` style="--lv:${levels}"` : ''}><span class="${markCls}">${escHtml(t.text)}</span>`;
@@ -170,7 +172,7 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
   // The hash is a mark, same as an asterisk: it stays in the text and it
   // does not show. The heading's size is the `.md-h1` / `.md-h2` wrapper.
   // Pressing Heading on a heading line removes it, which is how the mark comes off.
-  const headCls = heading && wordless && caret !== null && caret >= heading.start && caret <= heading.end ? BARE : 'md-mark md-mark-hidden';
+  const headCls = !heading || caret === null || caret < heading.start || caret > heading.end ? 'md-mark md-mark-hidden' : wordless ? BARE : caret === heading.end ? APART : 'md-mark md-mark-hidden';
   const body = heading
     ? `<span class="md-h${heading.text.length - 1}"><span class="${headCls}">${escHtml(heading.text)}</span>${inline}</span>`
     : inline;

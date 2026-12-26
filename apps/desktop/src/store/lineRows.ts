@@ -636,7 +636,7 @@ function offsetBeforeTop(R: Rows, top: Node): number | null {
   return i >= 0 ? R.starts[i] + R.lines[i].length : null;
 }
 
-const inHidden = (n: Node) => !!(n.parentElement && n.parentElement.closest('.md-mark-hidden'));
+const inHidden = (n: Node) => !!(n.parentElement && n.parentElement.closest('.md-mark-hidden') && !n.parentElement.closest('.md-mark-bare, .md-mark-pair, .md-mark-ahead'));   // (those three keep the height of her letters, for the caret beside them: store/draftDecoration.ts)
 
 /** The DOM position for plain offset `target`: inside its row, preferring a visible text position (a caret drawn inside a collapsed
  *  mark is zero-height), then the separator before the row (a line start), then a hidden one. Past the end of a page that ends in a
