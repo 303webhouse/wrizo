@@ -38,7 +38,9 @@ const word = (src, key) => { const m = new RegExp("\\n  " + key + ": '((?:[^'\\\
 
 const WAVE = ['worldbuilding', 'research', 'research-paper', 'thesis', 'blog', 'newsletter', 'class-assignments', 'serial', 'book-series', 'art-collection', 'novel', 'memoir', 'screenplay', 'grant'];
 const SECOND = ["investigation", "column", "course-i-teach", "tv-series", "show", "poetry-collection", "story-collection", "essay-collection", "nonfiction-book", "business-proposal", "book-proposal", "job-search", "work-project", "product-launch"];   // PRESETS-B, the second wave (Dec 1): read by reorg-wave2-types-unit.mjs
-const ALL_TYPES = WAVE.concat(SECOND);
+// SUPERSEDED (PRESETS-B, Dec 26: Fable, Dec 26, 10:28 and 11:25: Research, "Paper" makes a Term Paper, and the one with Methods and Results stands beside it as a Research Study). As it stood:
+//> const ALL_TYPES = WAVE.concat(SECOND);
+const ALL_TYPES = WAVE.concat(SECOND, ['term-paper']);
 // [Pages as name(preset|sections), Boards as name(deck|cards)]
 const ARRIVES = {
   worldbuilding: [['World Bible(The World|Rules|Peoples and Factions|Places|History|Open Questions)'], ['Worldbuilding(worldbuilding)', 'Character Study(character-study)', 'Timeline(timeline)']],
@@ -56,6 +58,8 @@ const ARRIVES = {
   screenplay: [['Feature(screenplay-feature)'], ['Fifteen Beats', 'Character Study(character-study)']],
   grant: [['Grant Application(grant-application)'], ['Grant(grant)', "Funder's Guidelines"]],
 };
+// THE TERM PAPER (PRESETS-B, Dec 26): a Class Essay's Sections behind a Title Page, where a paper's style makes its own first page
+ARRIVES['term-paper'] = [['Term Paper(class-essay)'], ['Narrow My Question(narrow-my-question)']];
 const shapeOf = (src, m, t) => [
   t.pages.map((p) => { const name = p.name ? word(src, p.name) : (m.kinds.PRESETS.find((x) => x.id === p.preset) || {}).label; const with_ = p.preset || (p.sections || []).join('|'); return with_ ? `${name}(${with_})` : name; }),
   t.boards.map((b) => { const name = word(src, b.name); const with_ = b.deck || b.cards; return with_ ? `${name}(${with_})` : name; }),
@@ -65,7 +69,9 @@ const LAWS = {
   // PARKED (PRESETS-B, Dec 1, the second wave: the 14 Project types the sixteen presets and six decks unlock; Fable, Dec 1 8:52 pm). The original, verbatim:
   //>WAVE: (src) => { const m = mods(src); const ids = m.types.PROJECT_TYPES.map((t) => t.id); const big = m.types.PROJECT_TYPES.filter((t) => t.pages.length > 3 || t.boards.length > 3).map((t) => t.id); return [J(ids) === J(WAVE) && big.length === 0, J({ ids, big })]; },
   WAVE: (src) => { const m = mods(src); const ids = m.types.PROJECT_TYPES.map((t) => t.id); const big = m.types.PROJECT_TYPES.filter((t) => t.pages.length > 3 || t.boards.length > 3).map((t) => t.id); return [J(ids) === J(ALL_TYPES) && big.length === 0, J({ ids, big })]; },
-  ARRIVES: (src) => { const m = mods(src); const wrong = WAVE.filter((id) => { const t = m.types.PROJECT_TYPES.find((x) => x.id === id); return !t || J(shapeOf(src, m, t)) !== J(ARRIVES[id]); }); return [wrong.length === 0, J(wrong.map((id) => { const t = m.types.PROJECT_TYPES.find((x) => x.id === id); return [id, t ? shapeOf(src, m, t) : null]; }).slice(0, 3))]; },
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, Dec 26, 10:28 and 11:25: Research, "Paper" makes a Term Paper, and the one with Methods and Results stands beside it as a Research Study). As it stood:
+  //> ARRIVES: (src) => { const m = mods(src); const wrong = WAVE.filter((id) => { const t = m.types.PROJECT_TYPES.find((x) => x.id === id); return !t || J(shapeOf(src, m, t)) !== J(ARRIVES[id]); }); return [wrong.length === 0, J(wrong.map((id) => { const t = m.types.PROJECT_TYPES.find((x) => x.id === id); return [id, t ? shapeOf(src, m, t) : null]; }).slice(0, 3))]; },
+  ARRIVES: (src) => { const m = mods(src); const wrong = WAVE.concat(['term-paper']).filter((id) => { const t = m.types.PROJECT_TYPES.find((x) => x.id === id); return !t || J(shapeOf(src, m, t)) !== J(ARRIVES[id]); }); return [wrong.length === 0, J(wrong.map((id) => { const t = m.types.PROJECT_TYPES.find((x) => x.id === id); return [id, t ? shapeOf(src, m, t) : null]; }).slice(0, 3))]; },
   PIECES: (src) => {
     const m = mods(src); const bad = [];
     for (const t of m.types.PROJECT_TYPES) {
@@ -89,10 +95,14 @@ const LAWS = {
     const lost = all.filter((p) => !ALL_TYPES.includes(p.landing.project) || (p.landing.altProject && !ALL_TYPES.includes(p.landing.altProject)));
     const of = (path) => { const hit = all.find((p) => p.path.join('/') === path); return hit ? [hit.landing.project, hit.landing.altProject || null] : null; };
     const want = {
-      worldbuilding: ['worldbuilding', 'novel'], 'research/paper': ['research-paper', 'research'], 'research/thesis': ['thesis', 'research'], 'research/gathering': ['research', null],
+      // SUPERSEDED (PRESETS-B, Dec 26: Fable, Dec 26, 10:28 and 11:25: Research, "Paper" makes a Term Paper, and the one with Methods and Results stands beside it as a Research Study). As it stood:
+      //> worldbuilding: ['worldbuilding', 'novel'], 'research/paper': ['research-paper', 'research'], 'research/thesis': ['thesis', 'research'], 'research/gathering': ['research', null],
+      worldbuilding: ['worldbuilding', 'novel'], 'research/paper': ['term-paper', 'research'], 'research/study': ['research-paper', 'research'], 'research/thesis': ['thesis', 'research'], 'research/gathering': ['research', null],
       // PARKED (PRESETS-B, Dec 1, the second wave: the 14 Project types the sixteen presets and six decks unlock; Fable, Dec 1 8:52 pm). The original, verbatim:
       //>'column-blog/blog': ['blog', null], 'column-blog/newsletter': ['newsletter', 'blog'], class: ['class-assignments', 'research-paper'], 'serial/web': ['serial', null], 'serial/books': ['book-series', 'serial'],
-      'column-blog/blog': ['blog', null], 'column-blog/newsletter': ['newsletter', 'blog'], 'class/taking': ['class-assignments', 'research-paper'], 'serial/web': ['serial', null], 'serial/books': ['book-series', 'serial'],
+      // SUPERSEDED (PRESETS-B, Dec 26: Fable, Dec 26, 10:28 and 11:25: Research, "Paper" makes a Term Paper, and the one with Methods and Results stands beside it as a Research Study). As it stood:
+      //> 'column-blog/blog': ['blog', null], 'column-blog/newsletter': ['newsletter', 'blog'], 'class/taking': ['class-assignments', 'research-paper'], 'serial/web': ['serial', null], 'serial/books': ['book-series', 'serial'],
+      'column-blog/blog': ['blog', null], 'column-blog/newsletter': ['newsletter', 'blog'], 'class/taking': ['class-assignments', 'term-paper'], 'serial/web': ['serial', null], 'serial/books': ['book-series', 'serial'],
       // PARKED (PRESETS-B, Dec 1, the second wave: the 14 Project types the sixteen presets and six decks unlock; Fable, Dec 1 8:52 pm). The original, verbatim:
       //>collection: ['art-collection', null], 'book/memoir': ['memoir', null], screenplay: ['screenplay', null], grant: ['grant', null],
       'collection/art': ['art-collection', null], 'book/memoir': ['memoir', 'book-proposal'], screenplay: ['screenplay', 'tv-series'], 'grant/grant': ['grant', null],

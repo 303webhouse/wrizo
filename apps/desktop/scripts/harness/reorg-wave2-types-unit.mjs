@@ -65,7 +65,9 @@ const LAWS = {
     const lost = all.filter((p) => !ids.has(p.landing.project) || (p.landing.altProject && !ids.has(p.landing.altProject)));
     const of = (path) => { const hit = all.find((p) => p.path.join('/') === path); return hit ? [hit.landing.project, hit.landing.altProject || null] : null; };
     const want = {
-      'research/reporting': ['investigation', 'research'], 'column-blog/column': ['column', 'blog'], 'class/teaching': ['course-i-teach', 'research-paper'],
+      // SUPERSEDED (PRESETS-B, Dec 26: Fable, Dec 26, 10:28 and 11:25: Research, "Paper" makes a Term Paper, and the one with Methods and Results stands beside it as a Research Study). As it stood:
+      //> 'research/reporting': ['investigation', 'research'], 'column-blog/column': ['column', 'blog'], 'class/teaching': ['course-i-teach', 'research-paper'],
+      'research/reporting': ['investigation', 'research'], 'column-blog/column': ['column', 'blog'], 'class/teaching': ['course-i-teach', 'term-paper'],
       'serial/show': ['show', 'serial'], 'serial/tv/half': ['tv-series', 'serial'], 'serial/tv/hour': ['tv-series', 'serial'],
       'collection/poems': ['poetry-collection', null], 'collection/stories': ['story-collection', null], 'collection/essays': ['essay-collection', null],
       'book/nonfiction': ['nonfiction-book', 'book-proposal'],
@@ -106,7 +108,9 @@ const MUTANTS = [
   ['a type uses a preset the app does not have', 'PIECES', (s) => ({ ...s, types: sub(s.types, "preset: 'press-release'", "preset: 'zine'") })],
   ['a type uses a deck the app does not have', 'PIECES', (s) => ({ ...s, types: sub(s.types, "deck: 'stakeholder-map'", "deck: 'stakeholder-web'") })],
   ['the Picture Book answer is drawn with no type behind it', 'PATHS', (s) => ({ ...s, types: sub(s.types, "export const projectType", "PROJECT_TYPES.push({ id: 'picture-book', word: 'guideProjNovel', why: 'guideProjWhyNovel', pages: [], boards: [] });\nexport const projectType") })],
-  ['Course I Teach lands on the wrong alternative', 'PATHS', (s) => ({ ...s, guide: sub(s.guide, "answers(CLASS, 'research-paper')", "answers(CLASS, 'blog')") })],
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, Dec 26, 10:28 and 11:25: Research, "Paper" makes a Term Paper, and the one with Methods and Results stands beside it as a Research Study). As it stood:
+  //> ['Course I Teach lands on the wrong alternative', 'PATHS', (s) => ({ ...s, guide: sub(s.guide, "answers(CLASS, 'research-paper')", "answers(CLASS, 'blog')") })],
+  ['Course I Teach lands on the wrong alternative', 'PATHS', (s) => ({ ...s, guide: sub(s.guide, "answers(CLASS, 'term-paper')", "answers(CLASS, 'blog')") })],
   ['TV Series skips question 3', 'TV', (s) => ({ ...s, guide: sub(s.guide, ", ans('hour', 'guideProjAnsHour', land('tv-series', 'serial', null, 'tv-hour'))", '') })],
   ['the pilot has no second option', 'TV', (s) => ({ ...s, types: sub(s.types, "options: ['tv-half-hour', 'tv-hour']", "options: ['tv-half-hour']") })],
   ['a type asks for a field of its own', 'PLAIN', (s) => ({ ...s, types: sub(s.types, "  { id: 'show', word:", "  { saved: 'x', id: 'show', word:") })],
