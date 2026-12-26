@@ -42,9 +42,10 @@ try {
       await js("document.querySelector('[data-parts-split]')?.click(); null"); await sleep(2000);
       const seen = await js("(() => { const row = document.querySelector('[data-part-row].is-here'); if (!row) return { row: false }; const r = row.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { row: true, top: Math.round(r.top), seen: !!hit && (row === hit || row.contains(hit)), name: row.textContent.replace(/\\\\s+/g, ' ').trim().slice(0, 30), count: document.querySelectorAll('[data-part-row]').length }; })()");
       ok(`S1 [${theme}] after Split the Section she is on is in sight`, seen.row && seen.seen && seen.count === 25, seen);
-      await js("(() => { const r = [...document.querySelectorAll('[data-part-more]')][4]; r?.scrollIntoView({ block: 'center' }); r?.click(); })(); null"); await sleep(900);
-      const none = await js("[...document.querySelectorAll('[aria-label], [title]')].map((e) => e.getAttribute('aria-label') || e.title).filter((x) => /^no colou?r$/i.test((x || '').trim()))");
-      ok(`W1 [${theme}] the menu says "Split" and "No Color"`, words === 'Split' && none.length > 0 && none.every((x) => x === 'No Color'), { words, none });
+      // a row's own menu, opened from the list as it now stands
+      await js("(() => { const r = document.querySelector('[data-part-row].is-here'); const m = r && document.querySelector('[data-part-more=\"' + r.dataset.partRow + '\"]'); m?.scrollIntoView({ block: 'center' }); m?.click(); })(); null"); await sleep(1200);
+      const none = await js("(() => ({ menu: !!document.querySelector('.wz-ctx'), label: document.querySelector('[data-ctx-pick=\"none\"]')?.getAttribute('aria-label') ?? null }))()");
+      ok(`W1 [${theme}] the menu says "Split" and "No Color"`, words === 'Split' && none.label === 'No Color', { words, none });
       await key('Escape', 'Escape', 27); await sleep(500);
     }
     // Find or Do leads there from Draft
