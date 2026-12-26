@@ -560,7 +560,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       // (Wider windows, the zoom, Boards and the other surfaces keep their older measure.)
       const beside = pageKind === 'prose' && onePanelAt(window.innerWidth) && !liveQuery('.mode-pagecol[data-zoom="true"]');
       const tab = pageKind === 'board' ? (edgeHere(document.documentElement.getAttribute('data-theme')) ? 0 : TUTOR_TAB_PX) : menuLane(document.documentElement.getAttribute('data-theme'));   // the Edge's icons stand between the Page and the menu (store/pageEdge.ts)
-      if (beside || geoMargin >= DRAWER_MIN) {
+      // under 1100 with no room beside the page (DeskFrame's data-over) the menu lies over it at its open width, never squeezed
+      if (!stage.getAttribute('data-over')?.includes('r') && (beside || geoMargin >= DRAWER_MIN)) {
         const drawerW = beside ? Math.max(geoMargin, tab + DRAWER_MIN) : Math.min(geoMargin, tab + openW);
         setPanelWidthPx(beside ? Math.floor(drawerW - tab) : Math.round(drawerW - tab));   // beside the page, never a rounded pixel onto it
         setPanelOffsetPx(wideMenus ? Math.round(stageMargin - drawerW) : Math.max(0, Math.round(geoMargin - drawerW)));   // S2a: past the stage's edge the panel runs out of its container by a negative margin
