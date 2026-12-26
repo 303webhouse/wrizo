@@ -14,12 +14,14 @@ import { Seg } from './ModeStage';
 import { PageToneRow } from './settings/rows';
 import { isArbor2 } from '../arbor2/flag';
 import { ArborThemeRoomRow } from '../arbor2/themeRoom';
-import { ThemeCustomize } from './settings/ThemeCustomize';
+import { later } from './later';
 import { isMachina2 } from '../machina2/flag';
 import { MachinaThemeRoomRow } from '../machina2/themeRoom';
 import { NOMAD_GATE } from '../store/nomadGate';
 import { NomadThemeRoomRow } from '../nomad/themeRoom';
 import { tileTone as nomadTileTone } from '../nomad/room';
+
+const ThemeCustomize = later(6, () => import('./settings/ThemeCustomize').then((m) => m.ThemeCustomize));   // under the five tiles
 
 // the theme picker's body (flourish-spec.md §3): five tiles, two across, in narrative order - the three built themes, each in its own current look whatever theme is in use, then Nomad and Volant, grey and shut [ThemePicker §1]
 interface ThemeCardDef {

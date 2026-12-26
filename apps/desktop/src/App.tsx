@@ -55,7 +55,7 @@ import { createStartAsk } from './store/startAsk';
 import { IntakeShelfNote } from './components/IntakeShelfNote';
 import { NewBoardHost } from './reorg/boardKinds/NewBoardDialog';
 import { closeNewBoard } from './reorg/boardKinds/newBoardAsk';
-import { NewWindowHost } from './reorg/newWindow/NewWindow';
+import { NewWindowHost } from './reorg/newWindow/NewWindowHost';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
 import { startSync, stopSync, syncForSignOut, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
