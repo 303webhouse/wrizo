@@ -40,6 +40,7 @@
 /* it stands beside the zoom bar and wears that bar's dress: Machina's mono, Nomad's round quiet; Flux has no bar there, so it takes the corner */
 [data-theme='machina'] .wz-board-hand{ background:var(--chrome-surface, var(--paper)); font-family:var(--font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
 [data-theme='flux'] .wz-board-hand{ left:10px; color:var(--ink-on-paper, var(--text-hi)); }
+:root[data-arbor2][data-theme='plateau'] .wz-board-hand{ color:var(--ink-on-paper, var(--text-hi)); }   /* as Arbor's own zoom figure reads */
 :root[data-nomad][data-theme='nomad'] .wz-hand-box{ border-color:var(--nomad-act); }   /* what the ring wears there */
 :root[data-nomad][data-theme='nomad'] .wz-board-hand{ left:calc(140px + 8px * var(--wz-t, 0)); bottom:26px; height:28px; border:0; border-radius:999px; background:color-mix(in srgb, var(--nomad-ground) 80%, transparent); color:var(--nomad-ink); }
 /* the empty board's starters: a thin square outline at about 40%, lifted to full by hover and focus, fading on the first press (--faded); the board row only; the outline takes currentColor [beginnings §4]
