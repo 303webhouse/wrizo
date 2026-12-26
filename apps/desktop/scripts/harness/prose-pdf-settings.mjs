@@ -116,6 +116,7 @@ await withHarness(async (app) => {
     const p = f.pages[0] || [];
     const head = p.find((r) => r.text === 'Running head'), foot = p.find((r) => r.text === 'Draft for Nick'), num = p.find((r) => r.text === '1');
     const body = p.filter((r) => r.size === 12 && !/^\d+$/.test(r.text));
+    console.log("PROBE " + theme + " " + JSON.stringify(p.map((r) => [r.text, r.size, Math.round(r.y), r.font])));
     ok(`SETUP ${theme}: both Sections set alike come out on one page - her margins, number in the head, header and footer`,
       worn === theme && f.pressed && f.pdf && f.pages.length === 1 && !!head && head.size === 10 && head.y > 745 && !!foot && foot.size === 10 && foot.y < 40 && !!num && num.y > 735 && near(end(num), 612 - 49.248)
         && body.length >= 3 && body.every((r) => r.x >= 49.2 && end(r) <= 612 - 49.2 + 0.1) && body.some((r) => r.text.trim() === 'The ferry is late again.'),
