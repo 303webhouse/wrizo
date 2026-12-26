@@ -52,9 +52,13 @@ export function contdCue(cueText: string): string {
 // Auto (CONT'D): committing a character element whose name (sans extension)
 // matches the most recent PRIOR character element, with at least one action
 // element between them, gains " (CONT'D)" — unless it's already present.
-export function applyAutoContd(elements: ScriptEl[], activeIndex: number, text: string): string {
+// WHAT SHE TAKES OUT BY HAND STAYS OUT (Fable, Dec 26, 9:28 am; NOMAD's play: it was written back each time she left the line). `was` is the line as it stood when she came to it: a cue whose name is the one it had is left alone, with the bracket gone or
+// with nothing changed at all. A cue she types, or gives another name, gains it as before.
+const bareCue = (s: string): string => s.replace(/\s*\(CONT['’]D\)\s*$/i, '').trim().toUpperCase();
+export function applyAutoContd(elements: ScriptEl[], activeIndex: number, text: string, was?: { t: ScriptElType; text: string } | null): string {
   const el = elements[activeIndex];
   if (!el || el.t !== 'character') return text;
+  if (was?.t === 'character' && was.text.trim() && bareCue(was.text) === bareCue(text)) return text;
   if (/\(CONT'D\)\s*$/i.test(text)) return text;
   const currentName = text.split('(')[0].trim().toUpperCase();
   if (!currentName) return text;
