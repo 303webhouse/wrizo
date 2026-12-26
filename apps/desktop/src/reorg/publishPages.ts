@@ -141,7 +141,8 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
       clear();
       // the notes, numbered as they go out: footnotes 1, 2, 3 in the order they are cited across the chosen Sections, endnotes i, ii, iii (store/proseDoc.ts numbered)
       let fn = 0, en = 0;
-      const numbered = noted.map((s) => new Map<PageNote, string>((s?.notes ?? []).map((n) => [n, n.end ? roman(++en) : String(++fn)])));
+      const arabic = list.some((p) => p.paper) && !noted.some((s) => s?.notes.some((n) => !n.end));   // (a paper guide numbers 1, 2: store/proseDoc.ts)
+      const numbered = noted.map((s) => new Map<PageNote, string>((s?.notes ?? []).map((n) => [n, n.end && !arabic ? roman(++en) : String(n.end ? ++en : ++fn)])));
       if (noted.some(Boolean)) {
         root.classList.add('wz-pub-noted');
         list.forEach((p, i) => sectionOf(p.id)?.querySelectorAll<HTMLElement>('sup.wz-pub-ref').forEach((ref) => {

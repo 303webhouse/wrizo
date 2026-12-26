@@ -111,7 +111,7 @@ export function wouldTurn(units: LineUnit[], at: number, more: number, H: number
 }
 
 /** One Section of a Doc as the file sets it: its lines, its page's text height, and whether its setup differs from the one before (the file then starts a new page; Sections that print alike flow on). */
-export interface RunPart { units: LineUnit[]; H: number; newPage: boolean; /** the room of the rule above a page's footnotes */ sep?: number; /** one picture (her Map): never split, it starts the next page when this one has no room for it */ whole?: boolean }
+export interface RunPart { units: LineUnit[]; H: number; newPage: boolean; /** the room of the rule above a page's footnotes */ sep?: number; /** no Section of hers (a guide's "Notes" page): it takes its pages, and is left out of what `paginate` returns */ extra?: true; /** one picture (her Map): never split, it starts the next page when this one has no room for it */ whole?: boolean }
 export interface PartPages {
   /** Its own breaks, as offsets in its text. */
   breaks: number[];
@@ -144,7 +144,7 @@ export function paginate(parts: readonly RunPart[]): { parts: PartPages[]; total
     page += r.breaks.length; used = r.used;
     return at;
   });
-  return { parts: out, total: page + 1 };
+  return { parts: out.filter((_, i) => !parts[i]!.extra), total: page + 1 };
 }
 
 /** Keep `value` under `key` as the newest, and only the `cap` newest keys. */

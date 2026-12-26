@@ -32,7 +32,7 @@ import { figureLabel, offerFor } from '../store/fillSpace';
 import { fillThisSpace } from '../store/fillSpaceAct';
 import { readFigures } from '../store/figures';
 import { deskTerm } from '../store/deskLexicon';
-import { addEnds, endUnits, noteRule, sectionNotes, withNotes, type SectionNotes } from '../store/pageNotes';
+import { noteRule, sectionNotes, withEnds, withNotes, type SectionNotes } from '../store/pageNotes';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
@@ -275,17 +275,15 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         }
         const figs = run.parts.map((p, i) => figureBlocks(id, texts[i]!, dressOf(p.setup, p.face, p.points)));
         openFigs = figs[at]!;
-        const notes = run.parts.map((p, i) => (holds(p, texts[i]!) ? sectionNotes(p.id, texts[i]!, p.setup, p.face, !!p.paper) : null));
+        const notes = run.parts.map((p, i) => (holds(p, texts[i]!) ? sectionNotes(p.id, texts[i]!, p.setup, p.face, p.paper, p.points) : null));
         openNotes = notes[at]!; openRule = openNotes ? noteRule(mine.setup, mine.face) : 0;
         const parts: RunPart[] = run.parts.map((p, i) => {
           const f = frames[i]!;
           const its = i === at ? laid : closed.get(i);
           return { units: its ? framed(its, f, figs[i], notes[i]) : [], H: f.H, newPage: f.newPage, ...(f.picture ? { whole: true } : {}), ...(notes[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
         });
-        // the endnotes follow the Doc's last words
-        const last = parts.map((x) => x.units.length > 0).lastIndexOf(true);
-        if (last >= 0) addEnds(parts, last, endUnits(notes, texts[last]!.length), !!run.parts[last]!.endsPage);
-        const paged = paginate(parts);
+        // the endnotes follow the Doc's last words (under a paper guide they have a page of their own: `parts` stays hers, a Section each)
+        const paged = paginate(withEnds(run.parts, parts, notes, texts));
         const own = paged.parts[at]!;
         breaks = own.breaks; before = own.before; total = paged.total; used0 = own.used0; openFrame = frames[at]!;
         { const d = dressOf(mine.setup, mine.face, mine.points); openFills = fillsOf(texts, at, own.breaks, own.left, parts[at]!.units, d.sizePx * d.lineHeight); }
