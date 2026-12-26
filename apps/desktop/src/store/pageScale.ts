@@ -129,16 +129,28 @@ export function narrowFrontFor(frontW: number, winW: number, railRight: number, 
   return fit >= NARROW_FRONT_MIN ? Math.min(frontW, fit) : frontW;
 }
 
+// HER LETTERS ON AN UPRIGHT TABLET (Fable, Dec 26, 1:18 pm): under FOLD_W, in Free Write and Draft, the sheet's side margins fold away to FOLD_PAD. Her column keeps its true width, so every line and page
+// breaks as it will print, and the sheet is painted as wide as the room between the rail and the icons' lanes allows, her 12 px type never past FOLD_TYPE_MOST.
+export const FOLD_W = 900;
+export const FOLD_PAD = 14;              // page px a side: the scrollbar's 10 and a breath
+export const FOLD_TYPE_MOST = 16 / 12;   // of the laid type
+/** The folded sheet's width in page px, for a margin choice in page inches (1 normal, .684 narrow, 1.526 wide). */
+export const foldWidthFor = (marginIn: number): number => PAGE_W_BASE - 2 * (marginIn > 0 ? marginIn : 1) * LETTER_IN_BASE + 2 * FOLD_PAD;
+export function foldScaleFor(width: number, winW: number, railRight: number, lane: number): number {
+  const room = winW - Math.max(0, railRight) - 2 * lane;
+  return room > 0 && width > 0 ? Math.min(FOLD_TYPE_MOST, room / width) : 1;
+}
+
 /** The same question as pageYieldFor, under NARROW_W. `over`: there is no room that keeps her words readable, so the Page stays as it rests and the menu lies over it. One menu at a time there. */
-export function narrowYieldFor(centre: number, k: number, leftLimit: number | null, rightLimit: number | null, winW: number, railRight: number): { k: number; shift: number; over: boolean } {
+export function narrowYieldFor(centre: number, k: number, leftLimit: number | null, rightLimit: number | null, winW: number, railRight: number, width = PAGE_W_BASE): { k: number; shift: number; over: boolean } {
   const rest = { k, shift: 0, over: false };
-  const half = (PAGE_W_BASE * k) / 2, words = PAGE_W_BASE - LETTER_IN_BASE;   // the Page less one margin: what has to stay in sight
+  const half = (width * k) / 2, words = width - (width < PAGE_W_BASE ? 2 * FOLD_PAD : LETTER_IN_BASE);   // the Page less one margin: what has to stay in sight
   const left = leftLimit != null && centre - half < leftLimit, right = rightLimit != null && centre + half > rightLimit;
   if (!left && !right) return rest;
   if (left && right) return { ...rest, over: true };
   const yk = Math.min(k, left ? (winW - (leftLimit as number)) / words : ((rightLimit as number) - Math.max(0, railRight) - (railRight > 0 ? RAIL_CLEAR : 0)) / words);
   if (yk < NARROW_FLOOR - 0.0005) return { ...rest, over: true };
-  const mid = left ? (leftLimit as number) + (PAGE_W_BASE * yk) / 2 : (rightLimit as number) - (PAGE_W_BASE * yk) / 2;
+  const mid = left ? (leftLimit as number) + (width * yk) / 2 : (rightLimit as number) - (width * yk) / 2;
   return { k: yk, shift: mid - centre, over: false };
 }
 
