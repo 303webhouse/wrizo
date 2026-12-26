@@ -255,7 +255,9 @@ await withHarness(async (app) => {
   await app.mouseMove(700, 500); await sleep(400);
   // PARKED (Nick, Dec 4: nothing grows under a pointer on the Board's view icons; the view's name comes out in the small pop-up. Fable, 7:42 pm). The line, verbatim:
   //  ok('T13 resting the pointer on the canvas views shows each view\'s word, and the bar keeps its height and one row', !!sa && Array.isArray(words) && words.length >= 3 && words.every(([title, w]) => !!title && w === title) && !!cv1 && !!cv0 && Math.abs(cv1.bar.h - cv0.bar.h) <= 0.5 && oneRow(cv1), { words, bar0: cv0 && cv0.bar, bar1: cv1 && cv1.bar, oneRow: oneRow(cv1) });
-  ok('T13 [successor] resting the pointer on the canvas views opens no word beside them (each is named for a screen reader), and the bar keeps its height and one row', !!sa && Array.isArray(words) && words.length >= 3 && words.every(([name, w]) => !!name && w === null) && !!cv1 && !!cv0 && Math.abs(cv1.bar.h - cv0.bar.h) <= 0.5 && oneRow(cv1), { words, bar0: cv0 && cv0.bar, bar1: cv1 && cv1.bar, oneRow: oneRow(cv1) });
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
+  //> ok('T13 [successor] resting the pointer on the canvas views opens no word beside them (each is named for a screen reader), and the bar keeps its height and one row', !!sa && Array.isArray(words) && words.length >= 3 && words.every(([name, w]) => !!name && w === null) && !!cv1 && !!cv0 && Math.abs(cv1.bar.h - cv0.bar.h) <= 0.5 && oneRow(cv1), { words, bar0: cv0 && cv0.bar, bar1: cv1 && cv1.bar, oneRow: oneRow(cv1) });
+  ok('T13 [successor] the canvas views are their own words: resting the pointer opens nothing beside them, and the bar keeps its height and one row', !!sa && Array.isArray(words) && words.length >= 3 && words.every(([, w]) => !!w) && !(await app.evalJs("!!document.querySelector('[data-view-tip]')")) && !!cv1 && !!cv0 && Math.abs(cv1.bar.h - cv0.bar.h) <= 0.5 && oneRow(cv1), { words, bar0: cv0 && cv0.bar, bar1: cv1 && cv1.bar, oneRow: oneRow(cv1) });
 
   // ---- T14, T15: the canvas views at rest, and a hovered one ----
   await visit(app, `/?reorg=1${DOOR}&arbor2room=day`, 'at-c');
@@ -279,9 +281,13 @@ await withHarness(async (app) => {
   ok('MUT-T14-B the same reading at today\'s painted colour (3.46) turns T14\'s test red', restPaint.length >= 2 && t14(restPaint) !== t14(today14) && !t14(today14), today14.map((p) => [p.view, p.r]));
   const other = (restViews || [])[1] || (restViews || [])[0];
   if (other) { await app.mouseMove(other.x + Math.round(other.w / 2), other.y + Math.round(other.h / 2)); await sleep(400); }
-  const hov = await app.evalJs("(() => { const all = [...document.querySelectorAll('.reorg-top .show-as .show-as-btn')]; const ch = all.find((b) => b.getAttribute('aria-pressed') === 'true'); const h = all.find((b) => b.matches(':hover') && b !== ch); return ch && h ? { chosen: getComputedStyle(ch).color, hovered: getComputedStyle(h).color, view: h.getAttribute('data-view') } : null; })()");
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table: the chosen view is marked by a line under its word), verbatim:
+  //> const hov = await app.evalJs("(() => { const all = [...document.querySelectorAll('.reorg-top .show-as .show-as-btn')]; const ch = all.find((b) => b.getAttribute('aria-pressed') === 'true'); const h = all.find((b) => b.matches(':hover') && b !== ch); return ch && h ? { chosen: getComputedStyle(ch).color, hovered: getComputedStyle(h).color, view: h.getAttribute('data-view') } : null; })()");
+  const hov = await app.evalJs("(() => { const all = [...document.querySelectorAll('.reorg-top .show-as .show-as-btn')]; const ch = all.find((b) => b.getAttribute('aria-pressed') === 'true'); const h = all.find((b) => b.matches(':hover') && b !== ch); return ch && h ? { chosen: getComputedStyle(ch).borderBottomColor, hovered: getComputedStyle(h).borderBottomColor, view: h.getAttribute('data-view') } : null; })()");
   await app.mouseMove(700, 500); await sleep(300);
-  ok('T15 a hovered view is not drawn in the chosen view\'s colour (brass is her choice), and the chosen one keeps it', !!hov && hov.hovered !== hov.chosen, hov);
+  // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
+  //> ok('T15 a hovered view is not drawn in the chosen view\'s colour (brass is her choice), and the chosen one keeps it', !!hov && hov.hovered !== hov.chosen, hov);
+  ok('T15 [successor] the chosen view has its line under the word, and a hovered one has none', !!hov && !/rgba\(.*, 0\)$|transparent/.test(hov.chosen) && /rgba\(.*, 0\)$|transparent/.test(hov.hovered), hov);
 
   // ---- S1, S2: the stage strip's cloths ----
   const STAGE_CLOTH = { freewrite: 'rgb(168, 57, 47)', draft: 'rgb(86, 99, 46)', revise: 'rgb(127, 160, 188)', publish: 'rgb(86, 99, 46)' };

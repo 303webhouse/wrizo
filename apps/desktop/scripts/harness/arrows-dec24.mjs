@@ -82,7 +82,9 @@ await withHarness(async (app) => {
   if (!(await soft("document.querySelectorAll('.wz-arrow').length >= 1", 'an arrow', 6000))) { for (const name of NAMES) ok(`${name} no arrow is drawn on this build`, false, await ev('location.hash')); return; }
   const a1 = { drawn: await drawnIds(), plain: await ev("document.querySelectorAll('line.board-connection-line').length"), heads: await ev("document.querySelectorAll('.wz-arrow-head').length"),
     said: await ev("['gate', 'offer'].map((id) => (document.querySelector('[data-box-id=\"' + id + '\"]')?.textContent.match(/attached to/g) || []).length)") };
-  ok('A1 a line with a head or a word is drawn all the time, and is not said again under its Cards; a plain one is as before', J(a1.drawn) === J(['c1', 'c2', 'c3', 'c5']) && a1.plain === 0 && a1.heads === 4 && J(a1.said) === J([0, 1]), a1);
+  // SUCCESSOR (VISUAL-B, Dec 26; L120's table: piece H draws a plain line too, thin and always in sight), verbatim:
+  //> ok('A1 a line with a head or a word is drawn all the time, and is not said again under its Cards; a plain one is as before', J(a1.drawn) === J(['c1', 'c2', 'c3', 'c5']) && a1.plain === 0 && a1.heads === 4 && J(a1.said) === J([0, 1]), a1);
+  ok('A1 [successor] every line is drawn all the time, a plain one too (piece H), and none is said again under its Cards', J(a1.drawn) === J(['c1', 'c2', 'c3', 'c4', 'c5']) && a1.plain === 0 && a1.heads === 4 && J(a1.said) === J([0, 0]), a1);
   const geo = (id, from, to) => ev(`(() => { const svg = document.querySelector('.board-connections').getBoundingClientRect(), box = (i) => { const r = document.querySelector('[data-box-id="' + i + '"]').getBoundingClientRect(); return { x: r.left - svg.left, y: r.top - svg.top, w: r.width, h: r.height }; };
     const g = document.querySelector('.wz-arrow[data-connection-id="${id}"]'), pts = [...g.querySelector('.wz-arrow-hit').getAttribute('d').matchAll(/[ML]([\\d.-]+) ([\\d.-]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
     const a = box(${J(from)}), b = box(${J(to)}), first = pts[0], last = pts[pts.length - 1];
@@ -174,12 +176,17 @@ await withHarness(async (app) => {
   ok('A11 releasing on a Card joined by an arrow takes the arrow, and Undo brings it back with its word', cut === 'gone' && mended.arrow === 'b' && mended.word === 'Push', { cut, mended });
 
   const contrast = async () => {
-    const m = await ev(`(() => { const w = document.querySelector('.wz-arrow[data-connection-id="c1"] .wz-arrow-word'), l = document.querySelector('.wz-arrow-line'), r = w.getBoundingClientRect(), rgb = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
+    // SUCCESSOR (VISUAL-B, Dec 26; the measure reads a color() ink and its alpha: Nomad's line was read as near black), verbatim:
+    //> const m = await ev(`(() => { const w = document.querySelector('.wz-arrow[data-connection-id="c1"] .wz-arrow-word'), l = document.querySelector('.wz-arrow-line'), r = w.getBoundingClientRect(), rgb = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
+    const m = await ev(`(() => { const w = document.querySelector('.wz-arrow[data-connection-id="c1"] .wz-arrow-word'), l = document.querySelector('.wz-arrow-line'), r = w.getBoundingClientRect(), rgb = (c) => { const n = c.match(/[\\d.]+/g).map(Number), v = c.startsWith('color(') ? n.slice(0, 3).map((x) => x * 255) : n.slice(0, 3); return v.concat(n.length > 3 ? n[3] : 1); };
       return { x: Math.round(r.right) + 14, y: Math.round(r.top) + 2, h: Math.round(r.height) - 4, fill: rgb(getComputedStyle(w).fill), stroke: rgb(getComputedStyle(l).stroke), n: document.querySelectorAll('.wz-arrow').length }; })()`);
     const shot = pixels(await app.screenshot()), seen = new Map();
     for (let x = m.x; x < m.x + 30; x += 1) for (let y = m.y; y < m.y + m.h; y += 1) { const k = shot.at(x, y).join(','); seen.set(k, (seen.get(k) ?? 0) + 1); }
     const ground = [...seen].sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number);
-    return { ground, word: ratio(m.fill, ground), line: ratio(m.stroke, ground), n: m.n };
+    // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
+    //> return { ground, word: ratio(m.fill, ground), line: ratio(m.stroke, ground), n: m.n };
+    const over = (c) => c.slice(0, 3).map((v, i) => v * (c[3] ?? 1) + ground[i] * (1 - (c[3] ?? 1)));
+    return { ground, word: ratio(over(m.fill), ground), line: ratio(over(m.stroke), ground), n: m.n };
   };
   const looks = [];
   for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
@@ -190,7 +197,9 @@ await withHarness(async (app) => {
       await frame(`arrows-${theme}-${w}`);
     }
   }
-  ok('A10 every look, 2560 and 1366: the word at 4.5 to 1, the line at 3 to 1', looks.length === 8 && looks.every((l) => l.n === 4 && l.word >= 4.5 && l.line >= 3), looks);
+  // SUCCESSOR (VISUAL-B, Dec 26; piece H: where the plain line is drawn as an arrow's line too, five stand), verbatim:
+  //> ok('A10 every look, 2560 and 1366: the word at 4.5 to 1, the line at 3 to 1', looks.length === 8 && looks.every((l) => l.n === 4 && l.word >= 4.5 && l.line >= 3), looks);
+  ok('A10 every look, 2560 and 1366: the word at 4.5 to 1, the line at 3 to 1', looks.length === 8 && looks.every((l) => (l.n === 4 || l.n === 5) && l.word >= 4.5 && l.line >= 3), looks);
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 

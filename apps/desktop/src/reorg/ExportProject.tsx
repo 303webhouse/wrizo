@@ -10,7 +10,7 @@ import ExportProjectScripts from './ExportProjectScripts';
 import { fileNameBase } from './exportMemory';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { BookPages, CoverSheet, ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, WordSpread, bookViews, pagesSaid, wearPicked, useRestPlate } from './exportShell';
+import { BookPages, CoverSheet, ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, WordSpread, bookViews, pagesSaid, stays, wearPicked, useRestPlate } from './exportShell';
 import { isBook } from '../store/proseDoc';
 import { paperOf } from '../store/pageGeometry';
 import { authorOf, type BookPicks, type Cover } from './bookCover';
@@ -71,7 +71,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
     let live = true;
     if (way !== 'pdf' || !doc || none) { setPages(null); return undefined; }
     // (a word typed in the Header, or a slider drawn along, lays the pages once she pauses)
-    const later = window.setTimeout(() => { void publicationPages(doc, ids, null, null, bookPicks.cover).then((p) => { if (live) { shownOnce.current = true; setPages(Array.isArray(p) ? p : null); setAt((n) => Math.min(n, Math.max(0, (p?.length ?? 1) - 1))); } }); }, shownOnce.current ? 200 : 0);
+    const later = window.setTimeout(() => { void publicationPages(doc, ids, null, null, bookPicks.cover).then((p) => { if (live) { shownOnce.current = true; const next = Array.isArray(p) ? p : null; setPages(next); setAt((n) => stays(n, next, isBook(format.setup?.stock))); } }); }, shownOnce.current ? 200 : 0);
     return () => { live = false; window.clearTimeout(later); };
   }, [way, doc, offKey, bookPicks.cover]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
