@@ -502,6 +502,41 @@ export function ScriptEditor({ id }: { id: string }) {
   // since FX14; it is left alone and recorded rather than touched.)
   const column = useRef<number | null>(null);   // her column, kept through a run of Up and Down
   const placeIn = useRef<{ id: string; text: string; at: number } | null>(null);   // her place going into Free Write (switchMode); a hook, so above this return
+  // (above the return, as every hook here must be: a render that found no entry would run fewer of them and React would throw)
+  // A PASSAGE OF THE SCRIPT, and the arrows from line to line (Fable, Dec 25; components/script/usePassage.ts)
+  const linesNow = (): ScriptEl[] => {
+    const node = activeElRef.current, list = elementsRef.current, text = node ? openLineText(node) : null;
+    return text === null || !list[activeIndex] || list[activeIndex].text === text ? list : list.map((el, i) => (i === activeIndex ? { ...el, text } : el));
+  };
+  const choosing = usePassage({
+    on: !zoomed && !showPublish && !exporting && workshop === 'off', root: fluxPaperRef, lines: linesNow,
+    open: () => {
+      const node = activeElRef.current, s = window.getSelection();
+      if (!node || !s?.anchorNode || !s.focusNode || !node.contains(s.anchorNode) || !node.contains(s.focusNode)) return null;
+      const within = (n: Node, at: number) => { const r = document.createRange(); r.setStart(node, 0); r.setEnd(n, at); return r.toString().length; };
+      return { i: activeIndex, anchor: within(s.anchorNode, s.anchorOffset), focus: within(s.focusNode, s.focusOffset) };
+    },
+    act: (left, from) => {
+      noteKeyCaret(historyRef.current, from.id, from.offset);   // Undo brings her back to where she was choosing
+      noteFirstKeystroke();
+      lastTypedAtRef.current = Date.now();
+      liveCaret.current = null; quietMount.current = false;
+      elementsRef.current = left.lines;
+      setElements(left.lines);
+      moveActive(left.at, left.offset);
+    },
+    put: (i, offset) => { const list = linesNow(); liveCaret.current = null; quietMount.current = false; setElements(activeElRef.current ? commit(list, activeIndex) : list); moveActive(i, offset); },
+    leave: () => { const el = elementsRef.current[activeIndex]; if (el && activeElRef.current) noteKeyCaret(historyRef.current, el.id, getCaretOffset(activeElRef.current)); const list = commit(linesNow(), activeIndex); if (list !== elementsRef.current) { elementsRef.current = list; setElements(list); } },
+    rest: (at) => {
+      const list = elementsRef.current, i = list.findIndex((el) => el.id === at.id);
+      quietMount.current = true;
+      if (i < 0) return;
+      setActiveIndex(i); setCaretHint(at.offset);
+      liveCaret.current = { key: `${at.id}:${seedNonce}`, offset: at.offset };   // where her next letter goes, if it comes from nowhere else
+    },
+    after: (type) => enterAfter(type, form), numbered: (n) => TYPE_CYCLE[n - 1], undo: (back) => stepHistoryRef.current(back),
+  });
+  useEffect(() => { quietMount.current = false; }, [choosing.passage]);   // (a line drawn again because the keyboard went to a field took neither it nor the scroll)
   if (!initialEntry) return null;
 
   // SCRIPT #1 — take the stored lines after a replace or its Undo (the page has already saved its typing). The live line is rewritten in place, the way an
@@ -603,40 +638,6 @@ export function ScriptEditor({ id }: { id: string }) {
     retype(nextType);
   };
 
-  // A PASSAGE OF THE SCRIPT, and the arrows from line to line (Fable, Dec 25; components/script/usePassage.ts)
-  const linesNow = (): ScriptEl[] => {
-    const node = activeElRef.current, list = elementsRef.current, text = node ? openLineText(node) : null;
-    return text === null || !list[activeIndex] || list[activeIndex].text === text ? list : list.map((el, i) => (i === activeIndex ? { ...el, text } : el));
-  };
-  const choosing = usePassage({
-    on: !zoomed && !showPublish && !exporting && workshop === 'off', root: fluxPaperRef, lines: linesNow,
-    open: () => {
-      const node = activeElRef.current, s = window.getSelection();
-      if (!node || !s?.anchorNode || !s.focusNode || !node.contains(s.anchorNode) || !node.contains(s.focusNode)) return null;
-      const within = (n: Node, at: number) => { const r = document.createRange(); r.setStart(node, 0); r.setEnd(n, at); return r.toString().length; };
-      return { i: activeIndex, anchor: within(s.anchorNode, s.anchorOffset), focus: within(s.focusNode, s.focusOffset) };
-    },
-    act: (left, from) => {
-      noteKeyCaret(historyRef.current, from.id, from.offset);   // Undo brings her back to where she was choosing
-      noteFirstKeystroke();
-      lastTypedAtRef.current = Date.now();
-      liveCaret.current = null; quietMount.current = false;
-      elementsRef.current = left.lines;
-      setElements(left.lines);
-      moveActive(left.at, left.offset);
-    },
-    put: (i, offset) => { const list = linesNow(); liveCaret.current = null; quietMount.current = false; setElements(activeElRef.current ? commit(list, activeIndex) : list); moveActive(i, offset); },
-    leave: () => { const el = elementsRef.current[activeIndex]; if (el && activeElRef.current) noteKeyCaret(historyRef.current, el.id, getCaretOffset(activeElRef.current)); const list = commit(linesNow(), activeIndex); if (list !== elementsRef.current) { elementsRef.current = list; setElements(list); } },
-    rest: (at) => {
-      const list = elementsRef.current, i = list.findIndex((el) => el.id === at.id);
-      quietMount.current = true;
-      if (i < 0) return;
-      setActiveIndex(i); setCaretHint(at.offset);
-      liveCaret.current = { key: `${at.id}:${seedNonce}`, offset: at.offset };   // where her next letter goes, if it comes from nowhere else
-    },
-    after: (type) => enterAfter(type, form), numbered: (n) => TYPE_CYCLE[n - 1], undo: (back) => stepHistoryRef.current(back),
-  });
-  useEffect(() => { quietMount.current = false; }, [choosing.passage]);   // (a line drawn again because the keyboard went to a field took neither it nor the scroll)
 
   const handleInput = (text: string) => {
     noteFirstKeystroke();
