@@ -536,8 +536,11 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'legacy loose entry mounted on THE Page' });
     await sleep(300);
     const legacyGeom = await readGeometry(app);
-    ok('Legacy (<1100px): no DeskFrame ever mounts, and the gutter stays at its own untouched default (data-desk-frame-active="false", padding-left:64px) -- S1\'s fix never engages below the gate',
-      !legacyGeom.hasDeskFrame && legacyGeom.deskFrameActive === 'false' && legacyGeom.mainPaddingLeft === '64px', JSON.stringify(legacyGeom));
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640, where the rail stands at the foot and the page has no left gutter). As it stood:
+    //> ok('Legacy (<1100px): no DeskFrame ever mounts, and the gutter stays at its own untouched default (data-desk-frame-active="false", padding-left:64px) -- S1\'s fix never engages below the gate',
+    //> !legacyGeom.hasDeskFrame && legacyGeom.deskFrameActive === 'false' && legacyGeom.mainPaddingLeft === '64px', JSON.stringify(legacyGeom));
+    ok('Below 640 [one app successor]: no DeskFrame ever mounts, and the gutter stays at its own untouched default (data-desk-frame-active="false", padding-left:0px: under 640 the rail stands at the foot) -- S1\'s fix never engages below the gate',
+      !legacyGeom.hasDeskFrame && legacyGeom.deskFrameActive === 'false' && legacyGeom.mainPaddingLeft === '0px', JSON.stringify(legacyGeom));
 
     // PREMISE BROADENED, CHECK STILL PASSES [FX14 S2] — this once proved the
     // pageType-SPECIFIC (typed-only) redirect guard below the gate. FX14 makes
