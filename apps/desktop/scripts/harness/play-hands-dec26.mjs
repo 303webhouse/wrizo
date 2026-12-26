@@ -4,12 +4,14 @@
 //   P3  typed: after a speech one Tab is a direction, and one more a blackout; after a direction one Tab is the next name
 //   P4  typed: under a setting one Tab is At Rise
 //   P5  the Title Page: Enter in the title goes on to the author, and neither runs into the other
+//   P7  a scene moved to the end of an act stands after its last words, before the blank heading a blackout leaves, in a play and in a screenplay; into an act with a blank heading alone it takes its place, as before
+//   P8  a play's Title Page opens on its title with no layouts over it, Tab goes on to the author; a Title Page of prose still offers its layouts
 //   P6  control: in a screenplay Tab on a blank name is a transition, as before
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const DESKTOP = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), EXPECTED = 10;
+const DESKTOP = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), EXPECTED = 14;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 900)}`}`); };
 const T = { s: 'scene', a: 'action', c: 'character', d: 'dialogue', b: 'transition', r: 'shot' }, els = (...r) => r.map((x, i) => ({ id: `e${i}`, t: T[x[0]], text: x.slice(2) }));
@@ -25,6 +27,9 @@ try {
   const S = await load("export { scriptSheets } from './store/scriptPdf';"), heads = (rows, form) => S.scriptSheets(els(...rows), form).flat().map((l) => l.text).filter((x) => /^SCENE \d/.test(x));
   const p1 = { ends: heads([...PLAY, 's The wall.', 'c TOBIAS', 'd No.', 'b BLACKOUT.', 's '], 'stage'), blank: heads([...PLAY, 's ', 'c TOBIAS', 'd No.'], 'stage'), screen: J(S.scriptSheets(els('s INT. KITCHEN - DAY', 'a Water.', 's ')).flat().map((l) => l.text)) === J(['INT. KITCHEN - DAY', 'Water.']) };
   ok('P1 the play\'s PDF ends at her last words, and a scene with a blank setting keeps its number', J(p1.ends) === J(['SCENE 1', 'SCENE 2']) && J(p1.blank) === J(['SCENE 1', 'SCENE 2']) && p1.screen, p1);
+  const M = await load("export { movedScene } from './store/scriptScenes';"), docOf = (...scenes) => ({ v: 1, scenes: scenes.map(([id, head, ...body]) => ({ id, heading: { id, t: 'scene', text: head }, body: body.map((t, i) => ({ id: `${id}-${i}`, t: 'action', text: t })) })) }), names = (d) => d?.scenes.map((s) => s.heading.text) ?? null;
+  const A = docOf(['a1', 'Kitchen', 'x'], ['a2', 'Tower', 'x'], ['a3', '']), B = docOf(['b1', 'Wall', 'x'], ['b2', 'Road', 'x']), into = M.movedScene(B, A, 'b1', null), same = M.movedScene(A, null, 'a1', null), alone = M.movedScene(B, docOf(['c1', '']), 'b1', null), still = M.movedScene(A, null, 'a2', null);
+  ok('P7 a scene moved to the end of an act stands after its last words', J(names(into?.to)) === J(['Kitchen', 'Tower', 'Wall', '']) && J(names(same?.from)) === J(['Tower', 'Kitchen', '']) && J(names(alone?.to)) === J(['Wall']) && still === null, { into: names(into?.to), same: names(same?.from), alone: names(alone?.to), still: names(still?.from) });
 } catch (e) { ok('P1 and P2 the rules were read', false, String(e?.stack || e).slice(0, 400)); }
 try {
   const { withHarness } = await import('../runtime-verify.mjs');
@@ -41,9 +46,11 @@ try {
       ok(`${tag} P3 after a speech one Tab is a direction and one more a blackout; after a direction one Tab is the next name`, J(a) === J(['character', 'action', 'action', 'character', 'action', 'transition', 'scene']), a);
       await app.typeKeys('The harbor wall.'); await enter(); const b = [await kind()]; await tab(); b.push(await kind()); await tab(); b.push(await kind()); ok(`${tag} P4 under a setting one Tab is At Rise, and the next a name`, J(b) === J(['action', 'shot', 'character']), b);
       await script(`sc-${theme}`, false, ['s INT. KITCHEN - DAY', 'a Water.', 'c MAREN', 'd No.']); await enter(); const c = [await kind()]; await tab(); c.push(await kind()); await tab(); c.push(await kind()); ok(`${tag} P6 control: a screenplay's Tab is as it was`, J(c) === J(['action', 'character', 'transition']), c);
-      await ev("location.hash = '#/'; null"); await sleep(900); await box('stage play'); await soft("!!document.querySelector('.script-sheet')"); await box('title page'); await soft("!!document.querySelector('[data-field=title]')"); await sleep(600); await ev("document.querySelector('[data-field=title]').focus(); null"); await app.typeKeys('The Net'); await enter(); await app.typeKeys('Ida Holm'); await sleep(400); const f = await ev("[document.querySelector('[data-field=title]')?.value, document.querySelector('[data-field=author]')?.value, document.activeElement?.dataset?.field]");
+      await ev("location.hash = '#/'; null"); await sleep(900); await box('stage play'); await soft("!!document.querySelector('.script-sheet')"); await box('title page'); await soft("!!document.querySelector('[data-field=title]')"); await sleep(600); const t0 = await ev("[document.activeElement?.dataset?.field ?? null, document.querySelectorAll('[data-template-pick]').length]"); await tab(); const t1 = await ev("document.activeElement?.dataset?.field ?? null"); await ev("document.querySelector('[data-field=title]').focus(); null"); await app.typeKeys('The Net'); await enter(); await app.typeKeys('Ida Holm'); await sleep(400); const f = await ev("[document.querySelector('[data-field=title]')?.value, document.querySelector('[data-field=author]')?.value, document.activeElement?.dataset?.field]");
       ok(`${tag} P5 Enter in the title goes on to the author`, J(f) === J(['The Net', 'Ida Holm', 'author']), f);
+      ok(`${tag} P8 a play's Title Page opens on its title with no layouts over it, and Tab goes on to the author`, t0[0] === 'title' && t0[1] === 0 && t1 === 'author', { t0, t1 });
     }
+    await ev("location.hash = '#/'; null"); await sleep(900); await box('linked stories'); await sleep(900); await box('title page'); await soft("!!document.querySelector('[data-template-pick]')"); await sleep(500); const p = await ev("[document.querySelectorAll('[data-template-pick]').length, location.hash]"); ok('P8 control: a Title Page of prose still offers its layouts', p[0] >= 3, p);
   });
 } catch (e) { ok('the run ended', false, String(e?.stack || e).slice(0, 300)); }
 console.log(`PLAY-HANDS-DEC26 VERIFY: ${fails || count !== EXPECTED ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}, ${EXPECTED} expected`);
