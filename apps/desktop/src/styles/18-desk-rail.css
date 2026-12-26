@@ -574,3 +574,13 @@ body:has(.walk)::after{ z-index:-1; }
   .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar[data-pen]{ position:absolute; top:0; left:0; right:0; z-index:3; height:30px; min-height:0; padding:0 10px; background:none; border:0; }
   .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar[data-pen] .mode-swatch{ width:18px; height:18px; }
 }
+
+/* THE PHONE'S FOOT AND BAR (Fable, Dec 26, 9:08 am, for L126). The hand tools' square stood over the Format bar's last two signs and "… more" (it does nothing yet) ran off the edge: the bar ends before the
+   square, its label and "… more" are not drawn, its signs stand closer. In Free Write the bottom bar fades while she writes and takes no finger: her Page takes its 57 px, so the count stands at the window's foot */
+@media (max-width:639px){
+  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar:not([data-pen]){ gap:2px; padding-left:6px; padding-right:44px; }
+  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar:not([data-pen]) :is(.mode-tlabel, .mode-tmore){ display:none; }
+  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar:not([data-pen]) .mode-tbtn{ min-width:28px; padding:0 4px; }
+  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar:not([data-pen]) .mode-tdiv{ margin:0 2px; }
+  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar[data-pen] ~ .mode-page{ height:min(calc(60vh + 57px), 640px); }
+}
