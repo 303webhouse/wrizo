@@ -1,3 +1,4 @@
+import { bookPageOf } from './docKinds';
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
 import type { DocPart } from '../store/pageMeasure';
@@ -257,6 +258,8 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       // MLA has no title page: her heading block (or the Title Page she made of it) stands unnamed at the top of page 1, and her words go on under it
       ...(blockHead ? { blockHead: true as const, bare: true } : {}),
       ...(paper ? { guide: paper } : {}),
+      // A BOOK'S PAGES, on a story (Fable, Dec 26): a page of its own, no name over it
+      ...(((matter) => (matter ? { matter, bare: true as const, ownPage: true as const, endsPage: true as const } : {}))(prose && menuTypeOf(e.id) === 'story' ? bookPageOf(e.pageSettings?.name ?? '') : null)),
       // APA's abstract has a page of its own, and the text starts the next one
       ...(paper === 'apa' && (e.pageSettings?.name ?? '').trim().toLowerCase() === 'abstract' ? { abstract: true as const, ownPage: true as const, endsPage: true as const } : {}),
       ...(sheet ? { sheet } : {}),

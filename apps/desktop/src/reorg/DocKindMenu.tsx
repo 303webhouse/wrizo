@@ -48,6 +48,8 @@ const STORY_NAME: Record<StoryKind, 'storyLetter' | 'storyNewspaper' | 'storyLog
 /** A New row the caller lends the list (a script's New Act). */
 export interface DocMenuExtra { key: string; label: string; attrs: Record<string, string>; run: () => void }
 const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'sources', 'appendix', 'index'];
+// a story is offered a book's pages, in a book's order (Fable, Dec 26)
+const BOOK_SPECIALS: readonly SpecialKind[] = ['title', 'copyright', 'dedication', 'epigraph', 'toc', 'ack', 'about', 'sources', 'appendix', 'index'];
 const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay', 'stage'];
 /** her Page's own family first, as in the Plan's list: a story's opened on Academic (Fable, Dec 25) */
 const LEAD_GROUP: Readonly<Record<string, PresetGroup>> = { paper: 'academic', work: 'business', article: 'web' };
@@ -123,7 +125,7 @@ export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }:
           <div className="reorg-dockind-item">
                 <div className="reorg-dockind-sub" data-doc-sub="special">
                   {extra?.map((x) => <button key={x.key} type="button" {...x.attrs} onClick={() => act(x.run)}>{x.label}</button>)}
-                  {SPECIALS.filter((k) => (!screenplay || k === 'title') && !without?.includes(k) && specialName(k, guide) !== null).map((k) => (
+                  {(menuTypeOf(entry.id) === 'story' ? BOOK_SPECIALS : SPECIALS).filter((k) => (!screenplay || k === 'title') && !without?.includes(k) && specialName(k, guide) !== null).map((k) => (
                     <button key={k} type="button" data-special-pick={k} onClick={() => act(() => { addSpecialPart(entry.id, k); })}>{specialName(k, guide)}</button>
                   ))}
                   {/* IN THE STORY (PRESETS-B, Dec 24): Sections that look like things out of the story, each a small picture of its page and its name */}
