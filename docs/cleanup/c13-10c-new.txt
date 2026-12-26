@@ -4687,3 +4687,6 @@ bookLineEpigraph=Whose words open the book?
 bookLineAbout=Who are you, in a paragraph?
 # (Fable, Dec 26: Nick's tagline of Nov 2 on Machina's front door and on the plain one)
 authTagline=For humans who write.
+# (PRESETS-B, Dec 26: Find or Do's Abstract, and a paper in her style; Fable's brief "ask for it")
+findAbstract=Abstract
+findPaperIn={preset} in {guide}

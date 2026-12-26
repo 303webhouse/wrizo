@@ -22,7 +22,7 @@ export function startGuide(entryId: string, p: GuidePick, t: (k: DeskTermId) => 
   const structure = p.structure ? PLAN_PRESETS.find((x) => x.id === p.structure) : undefined;
   if (p.structure && !structure) return { ok: false, reason: 'unknown-structure' };
   if (p.preset) {
-    const got = applyPreset(entryId, p.preset);
+    const got = applyPreset(entryId, p.preset, p.style ?? undefined);   // (MLA's own list, with its Heading Block, is chosen as it is made; Fable, Dec 26, 8:08 am)
     if (!got.ok) return { ok: false, reason: (got as { reason: string }).reason === 'wrong-kind' ? 'wrong-kind' : 'no-doc' };
   }
   if (p.style) applyStyleGuide(entryId, p.style);

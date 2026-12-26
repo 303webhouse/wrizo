@@ -1,0 +1,56 @@
+default 2: failure lines 82/82 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     NOVERDICT analyze-slice.mjs :: (no verdict — see /home/runner/work/_temp/suite/analyze-slice.mjs.default.txt)
+     FAIL plan-several.mjs :: ROWS-SHADOW VERIFY: PASS (42 renders checked, shadow == DOM on every one) ;; PLAN-SEVERAL VERIFY: FAIL (14/15)
+default 8: failure lines 83/83 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL ab1.mjs :: ROWS-SHADOW VERIFY: PASS (37 renders checked, shadow == DOM on every one) ;; AB1 VERIFY: FAIL — 3/29 failed
+     FAIL intake-centre.mjs :: INTAKE-CENTRE VERIFY: FAIL - 2/6 failed
+     FAIL marks-tip2-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; MARKS-TIP2-LIVE-DEC23 VERIFY: FAIL - 3/13 failed
+     FAIL plans-arbor-live.mjs :: ROWS-SHADOW VERIFY: PASS (19 renders checked, shadow == DOM on every one) ;; PLANS-ARBOR-LIVE VERIFY: FAIL - 8/17 failed
+     FAIL plans-nomad-live.mjs :: ROWS-SHADOW VERIFY: PASS (30 renders checked, shadow == DOM on every one) ;; PLANS-NOMAD-LIVE VERIFY: FAIL - 8/47 failed (47 expected)
+     NOVERDICT reorg-kind-acts-unit.mjs :: (no verdict — see /home/runner/work/_temp/suite/reorg-kind-acts-unit.mjs.default.txt)
+default 9: failure lines 83/83 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL ai-history-dec2.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; AI-HISTORY VERIFY: FAIL - 21/24 failed
+     NOVERDICT e1.mjs :: (no verdict — see /home/runner/work/_temp/suite/e1.mjs.default.txt)
+     NOVERDICT logout-flush-walk.mjs :: (no verdict — see /home/runner/work/_temp/suite/logout-flush-walk.mjs.default.txt)
+     FAIL people-chart-live.mjs :: PEOPLE-CHART-LIVE VERIFY: FAIL - 1/13 failed (13 of 13 ran)
+     NOVERDICT s1.mjs :: (no verdict — see /home/runner/work/_temp/suite/s1.mjs.default.txt)
+     FAIL tutor-icons-dec4.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; TUTOR-ICONS VERIFY: FAIL - 12/28 failed
+default 1: failure lines 82/82 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     NOVERDICT b2.mjs :: (no verdict — see /home/runner/work/_temp/suite/b2.mjs.default.txt)
+     FAIL board-presets.mjs :: BOARD-PRESETS VERIFY: FAIL (1/65)
+     FAIL default-trap-dec22.mjs :: DEFAULT-TRAP-DEC22 VERIFY: FAIL - 1/3 failed
+     FAIL fx10.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; FX10 VERIFY: FAIL — 1/120 failed
+     FAIL fx7.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; FX7 VERIFY (partial): FAIL — 1/43 failed
+     FAIL help-choose-census.mjs :: HELP-CHOOSE-CENSUS VERIFY: FAIL - 3/67 failed
+     FAIL keys-walk-2-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; KEYS-WALK-2-DEC25 VERIFY: FAIL - 22 of 26
+     NOVERDICT m2.mjs :: (no verdict — see /home/runner/work/_temp/suite/m2.mjs.default.txt)
+default 5: failure lines 83/83 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL fx5.mjs :: ROWS-SHADOW VERIFY: PASS (143 renders checked, shadow == DOM on every one) ;; FX5 VERIFY: FAIL — 1/57 failed
+     FAIL sc1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SC1 VERIFY: FAIL — 2/71 failed
+     NOVERDICT th2.mjs :: (no verdict — see /home/runner/work/_temp/suite/th2.mjs.default.txt)
+     FAIL visual-1a3.mjs :: ROWS-SHADOW VERIFY: PASS (75 renders checked, shadow == DOM on every one) ;; VISUAL 1A3 VERIFY: FAIL - 1/70 failed
+default 4: failure lines 82/82 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL cd4.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; CD4 VERIFY: FAIL — 1/27 failed
+     NOVERDICT reorg-parts-unit.mjs :: (no verdict — see /home/runner/work/_temp/suite/reorg-parts-unit.mjs.default.txt)
+     FAIL walk-menus-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WALK-MENUS-DEC23 VERIFY: FAIL (1 of 9)
+default 7: failure lines 83/83 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL cd1.mjs :: ROWS-SHADOW VERIFY: PASS (38 renders checked, shadow == DOM on every one) ;; CD1 VERIFY: FAIL — 1/25 failed
+     FAIL sc2.mjs :: SC2 VERIFY: FAIL — 1/72 failed
+     FAIL words-presets-dec4.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every 
+default 10: failure lines 83/83 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL export-scene-breaks-live-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; EXPORT-SCENE-BREAKS-LIVE-DEC26 VERIFY: FAIL - 8 of 9
+     FAIL reorg-arbor-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-RAIL-LIVE VERIFY: FAIL - 1/30 failed
+     FAIL w1.mjs :: ROWS-SHADOW VERIFY: PASS (1148 renders checked, shadow == DOM on every one) ;; W1 VERIFY: FAIL — 3/5 failed
+default 3: failure lines 82/82 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL export-paper-live-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; EXPORT-PAPER-LIVE-DEC25 VERIFY: FAIL - 7 of 8
+     FAIL fx17.mjs :: FX17 VERIFY: FAIL — 1/18 failed
+     FAIL revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REVSPELL VERIFY: FAIL — 2/12 failed
+     FAIL workshop-feedback-dec5.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; WORKSHOP-FEEDBACK VERIFY: FAIL - 9/10 failed
+default 6: failure lines 82/82 | NOT CLEAN — tree=1a8c4780c bundle=index-sUuc0wQt.js/3144546b
+     FAIL export-book-paper-live-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; EXPORT-BOOK-PAPER-LIVE-DEC26 VERIFY: FAIL - 8 of 9
+     FAIL notes-s1.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; NOTES-S1 VERIFY: FAIL - 1/27 failed
+     FAIL presets-l121-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PRESETS-L121 VERIFY: FAIL - 1/5 failed
+     FAIL return-caret-loop.mjs :: RETURN-CARET-LOOP VERIFY: FAIL - 1/1 failed
+     FAIL th-machina.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; TH-MACHINA VERIFY: FAIL - 2/43 failed
+RED 44 default:analyze-slice.mjs default:plan-several.mjs default:ab1.mjs default:intake-centre.mjs default:marks-tip2-live-dec23.mjs default:plans-arbor-live.mjs default:plans-nomad-live.mjs default:reorg-kind-acts-unit.mjs default:ai-history-dec2.mjs default:e1.mjs default:logout-flush-walk.mjs default:people-chart-live.mjs default:s1.mjs default:tutor-icons-dec4.mjs default:b2.mjs default:board-presets.mjs default:default-trap-dec22.mjs default:fx10.mjs default:fx7.mjs default:help-choose-census.mjs default:keys-walk-2-dec25.mjs default:m2.mjs default:fx5.mjs default:sc1.mjs default:th2.mjs default:visual-1a3.mjs default:cd4.mjs default:reorg-parts-unit.mjs default:walk-menus-dec23.mjs default:cd1.mjs default:sc2.mjs default:words-presets-dec4.mjs default:export-scene-breaks-live-dec26.mjs default:reorg-arbor-rail-live.mjs default:w1.mjs default:export-paper-live-dec25.mjs default:fx17.mjs default:revspell.mjs default:workshop-feedback-dec5.mjs default:export-book-paper-live-dec26.mjs default:notes-s1.mjs default:presets-l121-dec25.mjs default:return-caret-loop.mjs default:th-machina.mjs
+UNFINISHED 0 
