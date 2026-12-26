@@ -2,7 +2,7 @@
 // (ExportFormat.tsx) is laid over every part alike just before the writers read it: her Pages are never touched, nothing is kept, and a key she has not picked leaves the file as it was, to the letter. What she picks wins over a style guide.
 import { getJournalEntry } from '../store/persistence';
 import type { DocPart } from '../store/pageMeasure';
-import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS } from '../store/pageGeometry';
+import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, paperOf, paperTwips } from '../store/pageGeometry';
 import { pdfCanSet } from '../store/pdfFaces';
 import { pageSetupOf, type PageSetup } from '../store/proseDoc';
 import type { PubDoc, PubViewPart } from './publishing';
@@ -76,10 +76,10 @@ export const sheetHtml = (html: string): string => html.replace(/font-size:([\d.
 /** What the window's own sheet of the Word file wears of it (58-export-window.css). */
 export const sheetAs = (f: DocFormat): Record<string, string> => ({ ...(f.align ? { 'data-set-align': f.align } : {}), ...(f.paras ? { 'data-set-paras': f.paras } : {}), ...(f.names ? { 'data-set-names': f.names } : {}) });
 
-/** ... and what the Page's own settings give it: her margins, her spacing, her size, at the sheet's scale (a Letter page 612 points wide, 12 points as 9 px). */
-export function sheetStyle(p: { page?: Partial<PageSetup>; size?: number }): { padding: string; lineHeight: number; fontSize: string } {
-  const s = pageSetupOf(p.page);
-  return { padding: `${((WORD_MARGIN_TWIPS[s.margins] / 12240) * 100).toFixed(2)}%`, lineHeight: s.lineSpacing, fontSize: `${((p.size ?? WORD_POINTS) * 0.75).toFixed(2)}px` };
+/** ... and what the Page's own settings give it: her margins, her spacing, her size, at the sheet's scale (a Letter page 612 points wide, 12 points as 9 px), and A4's shape where she picked A4. */
+export function sheetStyle(p: { page?: Partial<PageSetup>; size?: number }): { padding: string; lineHeight: number; fontSize: string; aspectRatio?: string } {
+  const s = pageSetupOf(p.page), sheet = paperOf(s);
+  return { ...(s.stock === 'a4' ? { aspectRatio: `${sheet.w} / ${sheet.h}` } : {}), padding: `${((WORD_MARGIN_TWIPS[s.margins] / paperTwips(s).w) * 100).toFixed(2)}%`, lineHeight: s.lineSpacing, fontSize: `${((p.size ?? WORD_POINTS) * 0.75).toFixed(2)}px` };
 }
 
 const one = <T,>(all: readonly T[]): T | null => (all.length && all.every((x) => x === all[0]) ? all[0]! : null);

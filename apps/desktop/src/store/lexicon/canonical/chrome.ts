@@ -3802,6 +3802,10 @@ export const CANONICAL_CHROME = {
   formatNamesProject: 'Page Names',
   formatFresh: 'Each Section Starts a New Page',
   formatFreshProject: 'Each Page Starts on Fresh Paper',
+  // the file's paper (L123, Fable, Dec 25)
+  formatPaper: 'Paper',
+  formatLetter: 'Letter',
+  formatA4: 'A4',
   formatNote: 'For this file. Your Pages stay as they are.',
   formatStandIn: "A PDF can't hold {face}. Times New Roman stands in.",
   formatOnlyHere: '{face} is on your computer only. A reader without it sees another font.',

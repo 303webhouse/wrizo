@@ -21,6 +21,8 @@ export interface PageSetup {
   footers: { on: boolean; text: string };
   /** what stands before the page number: MLA's surname (never stored; the walk below) */
   lead?: string;
+  /** the file's paper where the Export window says A4 (L123; never stored on a Page); absent: US Letter */
+  stock?: 'letter' | 'a4';
 }
 export const PAGE_DEFAULT: PageSetup = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
 const PLACES = ['bottom-center', 'bottom-right', 'top-right'] as const;
@@ -31,7 +33,7 @@ export function pageSetupOf(p?: Partial<PageSetup> | null): PageSetup {
   const num = !!p?.pageNumbers?.on;
   const place = PLACES.find((x) => x === p?.pageNumbers?.placement) ?? 'bottom-center';
   const line = (x?: { on?: boolean; text?: string }) => (x?.on ? { on: true, text: String(x.text ?? '').replace(/\s+/g, ' ').trim() } : { on: false, text: '' });
-  return { margins, lineSpacing: ls, pageNumbers: { on: num, placement: num ? place : 'bottom-center' }, headers: line(p?.headers), footers: line(p?.footers) };
+  return { margins, lineSpacing: ls, pageNumbers: { on: num, placement: num ? place : 'bottom-center' }, headers: line(p?.headers), footers: line(p?.footers), ...(p?.stock === 'a4' ? { stock: 'a4' as const } : {}) };
 }
 export const sameSetup = (a: PageSetup, b: PageSetup): boolean => JSON.stringify(a) === JSON.stringify(b);
 

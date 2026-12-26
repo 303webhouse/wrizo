@@ -1,5 +1,5 @@
 import { zipStore } from './zipStore';
-import { WORD_EDGE_TWIPS, WORD_MARGIN_TWIPS } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
+import { WORD_EDGE_TWIPS, WORD_MARGIN_TWIPS, paperTwips } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
 import type { PubAttach, PubPlan, PaperGuide } from '../reorg/publishingText';
 import { KIND_LEVELS, type NumberKind } from './markRuns';
 import { notesAt, XE_CHARS, XE_SPLIT, xeNumber, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg, type WordIndexPlan, type XeMark } from './proseDoc';
@@ -127,7 +127,8 @@ export function figureXml(f: NonNullable<Block['figure']>, line: number, room: n
   if (f.art && f.sheet) {
     // her Map turned: alone on its page (the break before it here, the break after it where the next block is written), on its side, as tall as the text block takes
     images.push(f.art.jpeg);
-    return `<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/>${mark()}</w:pPr>${shown(`<w:r>${drawingOf(images.length, Math.round(f.sheet.w * 914400), Math.round(f.sheet.h * 914400), f.art.alt)}</w:r>`)}</w:p>`;
+    const k = Math.min(1, room / (f.sheet.w * 1440));   // (worked out on Letter: A4's words are narrower)
+    return `<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/>${mark()}</w:pPr>${shown(`<w:r>${drawingOf(images.length, Math.round(f.sheet.w * k * 914400), Math.round(f.sheet.h * k * 914400), f.art.alt)}</w:r>`)}</w:p>`;
   }
   if (f.art) {
     // the image stands in its own paragraph, as wide as she set it, never taller than the page; its Description is what a screen reader is told
@@ -247,7 +248,7 @@ function edge(kind: 'head' | 'foot', s: PageSetup): string | null {
   const tag = kind === 'head' ? 'hdr' : 'ftr';
   return `${HEAD}<w:${tag} ${W}>${ps.join('')}</w:${tag}>`;
 }
-const sectPr = (s: PageSetup, refs: string, endnotes: boolean, how: { flows?: boolean; lines?: boolean; cols?: number; arabic?: boolean; held?: boolean } = {}): string => `<w:sectPr>${refs}${endnotes ? `<w:endnotePr><w:numFmt w:val="${how.arabic ? 'decimal' : 'lowerRoman'}"/></w:endnotePr>` : ''}${how.flows ? '<w:type w:val="continuous"/>' : ''}<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="${WORD_MARGIN_TWIPS[s.margins]}" w:right="${WORD_MARGIN_TWIPS[s.margins]}" w:bottom="${WORD_MARGIN_TWIPS[s.margins]}" w:left="${WORD_MARGIN_TWIPS[s.margins]}" w:header="${WORD_EDGE_TWIPS}" w:footer="${WORD_EDGE_TWIPS}" w:gutter="0"/>${how.lines ? '<w:lnNumType w:countBy="5" w:distance="240" w:restart="newSection"/>' : ''}${how.cols ? `<w:cols w:num="${how.cols}" w:space="360" w:sep="1"/>` : ''}${how.held ? '<w:noEndnote/>' : ''}</w:sectPr>`;
+const sectPr = (s: PageSetup, refs: string, endnotes: boolean, how: { flows?: boolean; lines?: boolean; cols?: number; arabic?: boolean; held?: boolean } = {}): string => `<w:sectPr>${refs}${endnotes ? `<w:endnotePr><w:numFmt w:val="${how.arabic ? 'decimal' : 'lowerRoman'}"/></w:endnotePr>` : ''}${how.flows ? '<w:type w:val="continuous"/>' : ''}<w:pgSz w:w="${paperTwips(s).w}" w:h="${paperTwips(s).h}"/><w:pgMar w:top="${WORD_MARGIN_TWIPS[s.margins]}" w:right="${WORD_MARGIN_TWIPS[s.margins]}" w:bottom="${WORD_MARGIN_TWIPS[s.margins]}" w:left="${WORD_MARGIN_TWIPS[s.margins]}" w:header="${WORD_EDGE_TWIPS}" w:footer="${WORD_EDGE_TWIPS}" w:gutter="0"/>${how.lines ? '<w:lnNumType w:countBy="5" w:distance="240" w:restart="newSection"/>' : ''}${how.cols ? `<w:cols w:num="${how.cols}" w:space="360" w:sep="1"/>` : ''}${how.held ? '<w:noEndnote/>' : ''}</w:sectPr>`;
 export const documentXml = (body: string, last: string): string => `${HEAD}<w:document ${W}><w:body>${body}${last}</w:body></w:document>`;
 export const WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
 export const TYPES = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${WORD}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WORD}.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${WORD}.numbering+xml"/></Types>`;
@@ -319,10 +320,11 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
   const written = (b: Block, i: number): string => {
     const s = doc.pages[b.sec ?? 0], line = Math.round(s.lineSpacing * 240), sect = breaks.get(i);
     const quiet = numberedLines && (!b.verse || !!b.heading);
-    if (!b.figure) return para(b, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, 12240 - 2 * WORD_MARGIN_TWIPS[s.margins], quiet);
+    const room = paperTwips(s).w - 2 * WORD_MARGIN_TWIPS[s.margins];   // her words' width, in twips
+    if (!b.figure) return para(b, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet);
     // a figure's own paragraphs are no lines of a poem
     const hush = (x: string): string => (numberedLines ? x.replace(/<w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext\/>)?(?:<w:keepLines\/>)?(?:<w:pageBreakBefore\/>)?)/g, '<w:pPr>$1<w:suppressLineNumbers/>').replace(/<w:p>(?!<w:pPr>)/g, '<w:p><w:pPr><w:suppressLineNumbers/></w:pPr>') : x);
-    const xml = hush(figureXml(b.figure, line, 12240 - 2 * WORD_MARGIN_TWIPS[s.margins], images, b.change)), next = doc.blocks[i + 1];
+    const xml = hush(figureXml(b.figure, line, room, images, b.change)), next = doc.blocks[i + 1];
     // a section's break lives in a paragraph's properties; and Word wants a paragraph after a table that ends the document or stands against another table
     // (a page that stands alone carries the break itself: one more paragraph under it would be a page of its own)
     if (sect && b.figure.sheet) return xml.replace('</w:pPr>', () => `${sect}</w:pPr>`);

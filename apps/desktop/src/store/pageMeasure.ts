@@ -13,7 +13,7 @@ import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './
 import { readLead } from './markRuns';
 import { keepLast, type LineUnit } from './pageBreaks';
 import { pageSetupOf, type PageSetup } from './proseDoc';
-import { PAPER_PT, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, WORD_SINGLE, wordSingle } from './pageGeometry';
+import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, WORD_SINGLE, paperOf, wordSingle } from './pageGeometry';
 import { rosterFace } from './fontRoster';
 import { LETTER_IN_BASE } from './pageScale';
 import { numberNotes } from './noteMarks';
@@ -142,7 +142,7 @@ export const familyOf = (face: string): string => rosterFace(face)?.stack ?? `'$
 /** How the file sets one Section: its face, size and line. */
 export function dressOf(setup: PageSetup, face: string, points: number): Dress {
   const family = familyOf(face);
-  return { family, sizePx: points * PT_PX, lineHeight: setup.lineSpacing * singleOf(face, family), widthPx: (PAPER_PT.w - 2 * WORD_MARGIN_TWIPS[setup.margins] / 20) * PT_PX };
+  return { family, sizePx: points * PT_PX, lineHeight: setup.lineSpacing * singleOf(face, family), widthPx: (paperOf(setup).w - 2 * WORD_MARGIN_TWIPS[setup.margins] / 20) * PT_PX };
 }
 export const dressKey = (d: Dress): string => `${d.family}|${d.sizePx}|${d.lineHeight}|${d.widthPx}${d.indentPx ? `|${d.indentPx}` : ''}`;
 /** A Section's dress: a paper guide begins each of her plain lines half an inch in, as its file does (store/proseDoc.ts). */

@@ -4,6 +4,10 @@
 import type { PageSetup } from './proseDoc';
 
 export const PAPER_PT = { w: 612, h: 792 } as const;
+/** The paper of a file (L123, Fable, Dec 25: Letter, or A4 where the Export window says so): in points, and in twips as Word's `w:pgSz` writes it. */
+export const A4_PT = { w: 595.28, h: 841.89 } as const;
+export const paperOf = (s?: { stock?: 'letter' | 'a4' }): { w: number; h: number } => (s?.stock === 'a4' ? A4_PT : PAPER_PT);
+export const paperTwips = (s?: { stock?: 'letter' | 'a4' }): { w: number; h: number } => (s?.stock === 'a4' ? { w: 11906, h: 16838 } : { w: 12240, h: 15840 });
 /** The file's margins and the head's and foot's distance from the paper's edge, in twips (a twentieth of a point) - as `w:pgMar` writes them. */
 export const WORD_MARGIN_TWIPS: Record<PageSetup['margins'], number> = { normal: 1440, narrow: 985, wide: 2197 };
 export const WORD_EDGE_TWIPS = 720;
@@ -43,7 +47,7 @@ export function pageBody(s: PageSetup, any: { head: boolean; foot: boolean } = {
   const head = height('head'), foot = height('foot');
   const top = head ? Math.max(margin, edge + head) : margin;
   const bottom = foot ? Math.max(margin, edge + foot) : margin;
-  return { top, bottom, body: PAPER_PT.h - top - bottom };
+  return { top, bottom, body: paperOf(s).h - top - bottom };
 }
 
 /** Whether a setup stands anything at the head or the foot of its pages. */

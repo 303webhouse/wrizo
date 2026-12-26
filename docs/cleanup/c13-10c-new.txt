@@ -4604,3 +4604,7 @@ formatStandIn=A PDF can't hold {face}. Times New Roman stands in.
 formatOnlyHere={face} is on your computer only. A reader without it sees another font.
 formatReaders=Your Reader's Own
 formatBack=As My Pages Have It
+# L123 (Dec 25): the file's paper in the Export window
+formatPaper=Paper
+formatLetter=Letter
+formatA4=A4

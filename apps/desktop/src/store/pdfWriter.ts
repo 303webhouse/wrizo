@@ -142,8 +142,11 @@ export function missingGlyphs(fonts: PdfFont[], texts: string[]): string[] {
   return [...missing];
 }
 
+/** A PDF page's paper, in points (L123): US Letter, or A4 where the Export window says so. */
+export const sheetOf = (stock?: 'letter' | 'a4'): { w: number; h: number } => (stock === 'a4' ? { w: 595.28, h: 841.89 } : { w: 612, h: 792 });
+
 /** The file. Every character must be in one of the fonts (see missingGlyphs). */
-export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][] = [], images: PdfImage[][] = []): Uint8Array<ArrayBuffer> {
+export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][] = [], images: PdfImage[][] = [], /** every page's paper, in points */ box: { w: number; h: number } = sheetOf()): Uint8Array<ArrayBuffer> {
   const objects: Uint8Array[] = [];          // object n is objects[n - 1]
   const reserve = (): number => objects.push(new Uint8Array(0));
   const set = (n: number, body: string) => { objects[n - 1] = ascii(body); };
@@ -212,7 +215,7 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][]
     return `/F${i + 1} ${top} 0 R`;
   }).filter(Boolean).join(' ');
 
-  const kids = contents.map((c, page) => add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /Resources << /Font << ${resources} >>${placed[page] ? ` /XObject << ${placed[page]} >>` : ''} >> /Contents ${c} 0 R >>`));
+  const kids = contents.map((c, page) => add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${box.w} ${box.h}] /Resources << /Font << ${resources} >>${placed[page] ? ` /XObject << ${placed[page]} >>` : ''} >> /Contents ${c} 0 R >>`));
   set(catalog, `<< /Type /Catalog /Pages ${tree} 0 R >>`);
   set(tree, `<< /Type /Pages /Count ${kids.length} /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] >>`);
 

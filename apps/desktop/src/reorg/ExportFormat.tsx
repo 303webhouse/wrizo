@@ -1,5 +1,5 @@
 // THE WHOLE DOCUMENT, SET AS SHE WANTS IT (Nick, Dec 25, 10:12 pm). One group in the Export window, in this Page's and in This Project's: the font and its size, both edges or one, first lines, the Sections' names, a new page for each. It
-// is laid over the whole file (reorg/docFormat.ts) and nothing of it is written to a Page or kept. A row shows what the document has until she picks; one press puts all of it back.
+// is laid over the whole file (reorg/docFormat.ts) and nothing of it is written to a Page or kept. A row shows what the document has until she picks; one press puts all of it back. The paper (Letter or A4) is one of them, in Word and the PDF.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { ROSTER, deviceFace, ensureFaceLoaded, faceStack, storedFaceFor } from '../store/fontRoster';
@@ -93,6 +93,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false }
             <AppSwitch name="formatFresh" label={t(project ? 'formatFreshProject' : 'formatFresh')} labelClass="wz-page-setup-label" on={fresh} onPick={(on) => pick({ fresh: on })} />
           </div>
         )}
+        {!web && seg('formatPaper', 'paper', [['letter', 'formatLetter', paper.stock !== 'a4', () => lay({ stock: 'letter' })], ['a4', 'formatA4', paper.stock === 'a4', () => lay({ stock: 'a4' })]])}
         {project && !web && (
           <>
             {seg('pageSetupMargins', 'margins', (['normal', 'narrow', 'wide'] as const).map((m) => [m, m === 'normal' ? 'pageSetupMarginsNormal' : m === 'narrow' ? 'pageSetupMarginsNarrow' : 'pageSetupMarginsWide', paper.margins === m, () => lay({ margins: m })] as const))}

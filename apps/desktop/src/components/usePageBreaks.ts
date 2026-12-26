@@ -15,7 +15,7 @@
 import { useEffect, type RefObject } from 'react';
 import { pageAt, wouldTurn, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
 import { LAID_KEPT, LetterPage, forgetLaid, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressFor, oneSpaced, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
-import { PARA_GAP_PT, WORD_FACE, WORD_MARGIN_TWIPS, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
+import { PARA_GAP_PT, WORD_FACE, WORD_MARGIN_TWIPS, headingPoints, pageBody, paperOf, standsAt } from '../store/pageGeometry';
 import { LETTER_IN_BASE } from '../store/pageScale';
 import { mapShape } from '../store/figureOut';
 import { treeShare } from '../store/worldTreeOut';
@@ -58,12 +58,12 @@ export function fillsOf(texts: readonly string[], at: number, breaks: readonly n
 export const holds = (p: DocPart, text: string): boolean => !!p.map || !!p.tree || !!p.titlePage || text.trim() !== '' || (!p.bare && p.name !== '');
 // her Map's picture as the file sets it (store/figureOut.ts, store/proseDocx.ts): across her words' width; turned, the whole page
 const pictureH = (setup: PageSetup, turned: boolean, H: number): number => {
-  const wide = 8.5 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
+  const wide = paperOf(setup).w / 72 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
   return turned ? H : Math.min(H, wide * mapShape(wide) * LETTER_IN_BASE);
 };
 // her Family Tree as the file sets it (store/worldTreeOut.ts): its own size, never wider than her words
 const treeH = (setup: PageSetup, tree: { w: number; h: number }, H: number): number => {
-  const wide = 8.5 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
+  const wide = paperOf(setup).w / 72 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
   return Math.min(H, wide * treeShare(tree, setup.margins) * (tree.h / tree.w) * LETTER_IN_BASE);
 };
 export function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {

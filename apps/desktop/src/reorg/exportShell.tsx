@@ -155,17 +155,18 @@ export function ExportCard({ kind, n, ext, on, described, name, line, quick, onP
   );
 }
 
-/** One laid page as the PDF holds it: each run at its own place on a 612 x 792 sheet. `print`: the same page for the printer (reorg/printPages.tsx), plain white under no room's colours. */
+/** One laid page as the PDF holds it: each run at its own place on its sheet (612 x 792, or its own paper's box). `print`: the same page for the printer (reorg/printPages.tsx), plain white under no room's colours. */
 export function PdfSheet({ page, print }: { page: PdfPage; print?: boolean }) {
+  const box = page.box ?? { w: 612, h: 792 };
   return (
-    <svg className={print ? 'wz-print-sheet' : 'wz-export-sheet'} data-export-sheet={print ? undefined : 'pdf'} data-print-sheet={print ? '' : undefined} viewBox="0 0 612 792" role="img" aria-hidden="true">
-      <rect width="612" height="792" fill={print ? '#fff' : '#fbfbf8'} />
+    <svg className={print ? 'wz-print-sheet' : 'wz-export-sheet'} data-export-sheet={print ? undefined : 'pdf'} data-print-sheet={print ? '' : undefined} viewBox={`0 0 ${box.w} ${box.h}`} role="img" aria-hidden="true" style={page.box && !print ? { aspectRatio: `${box.w} / ${box.h}` } : undefined}>
+      <rect width={box.w} height={box.h} fill={print ? '#fff' : '#fbfbf8'} />
       {/* her faces in this file, declared from the same files it holds (store/pdfFaces.ts) */}
       {page.faces && <style>{page.faces}</style>}
       {/* a run's first font says its face, two to a face and eight to a family (store/prosePdf.ts): plain, bold, italic, both */}
-      {page.runs.map((r, i) => { const face = Math.floor(((r.fonts?.[0] ?? 0) % 8) / 2), family = r.family ?? page.family; return <text key={i} x={r.x} y={792 - r.y} fontSize={r.size ?? 12} fontWeight={face % 2 ? 700 : 400} fontStyle={face > 1 ? 'italic' : 'normal'} style={family ? { fontFamily: family, fontKerning: 'none' } : undefined} xmlSpace="preserve">{r.text}</text>; })}
-      {page.images?.map((im, i) => <image key={`i${i}`} x={im.x} y={792 - im.y - im.h} width={im.w} height={im.h} href={jpegUrl(im.jpeg)} />)}
-      {page.rules.map((r, i) => <line key={`r${i}`} x1={r.x1} x2={r.x2} y1={792 - r.y} y2={792 - r.y} />)}
+      {page.runs.map((r, i) => { const face = Math.floor(((r.fonts?.[0] ?? 0) % 8) / 2), family = r.family ?? page.family; return <text key={i} x={r.x} y={box.h - r.y} fontSize={r.size ?? 12} fontWeight={face % 2 ? 700 : 400} fontStyle={face > 1 ? 'italic' : 'normal'} style={family ? { fontFamily: family, fontKerning: 'none' } : undefined} xmlSpace="preserve">{r.text}</text>; })}
+      {page.images?.map((im, i) => <image key={`i${i}`} x={im.x} y={box.h - im.y - im.h} width={im.w} height={im.h} href={jpegUrl(im.jpeg)} />)}
+      {page.rules.map((r, i) => <line key={`r${i}`} x1={r.x1} x2={r.x2} y1={box.h - r.y} y2={box.h - r.y} />)}
     </svg>
   );
 }

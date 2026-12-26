@@ -15,10 +15,10 @@ const faceRules = (family: string, files: readonly string[]): string => files.ma
   const face = i >> 1;
   return `@font-face{ font-family:'${family}'; font-weight:${face % 2 ? 700 : 400}; font-style:${face > 1 ? 'italic' : 'normal'}; src:url("${files[i ^ 1]}") format("woff") }`;
 }).join('\n');
-/** All the frame knows: the paper, black on white, and the faces. */
-const paper = (): string => `@page{ size:letter; margin:0 }
+/** All the frame knows: the paper (US Letter, or A4 where the pages are A4: L123), black on white, and the faces. */
+export const printRules = (box?: { w: number; h: number }): string => `@page{ size:${box ? 'A4' : 'letter'}; margin:0 }
 html, body{ margin:0; padding:0; background:#fff }
-svg{ display:block; width:8.5in; height:10.99in; break-after:page }
+svg{ display:block; width:${box ? '210mm' : '8.5in'}; height:${box ? '296.9mm' : '10.99in'}; break-after:page }
 svg:last-child{ break-after:auto }
 text{ font-family:'wz-print-courier', monospace; fill:#000; font-variant-ligatures:none }
 line{ stroke:#000; stroke-width:.7 }
@@ -26,7 +26,7 @@ ${faceRules('wz-print-courier', COURIER_FILES)}
 ${faceRules('Tinos', TINOS_FILES)}`;
 
 /** An empty frame off the screen, a sheet of paper wide. */
-function blankFrame(): HTMLIFrameElement {
+function blankFrame(box?: { w: number; h: number }): HTMLIFrameElement {
   const frame = document.createElement('iframe');
   frame.setAttribute('data-print-frame', '');
   frame.setAttribute('aria-hidden', 'true');
@@ -35,7 +35,7 @@ function blankFrame(): HTMLIFrameElement {
   document.body.appendChild(frame);
   const doc = frame.contentDocument!;
   doc.open();
-  doc.write(`<!doctype html><html><head><style>${paper()}</style></head><body></body></html>`);
+  doc.write(`<!doctype html><html><head><style>${printRules(box)}</style></head><body></body></html>`);
   doc.close();
   return frame;
 }
@@ -57,7 +57,7 @@ async function had(doc: Document, pages: readonly PdfPage[]): Promise<void> {
 let lastPrint: (() => void) | null = null;
 export async function printSheets(pages: readonly PdfPage[]): Promise<void> {
   lastPrint?.();   // a frame the computer never said it had done with
-  const frame = blankFrame();
+  const frame = blankFrame(pages[0]?.box);
   const root = createRoot(frame.contentDocument!.body);
   flushSync(() => root.render(<>{pages.map((p, i) => <PdfSheet key={i} page={p} print />)}</>));
   const win = frame.contentWindow!;
@@ -94,7 +94,7 @@ export function PrintWith({ pages, disabled, children }: { pages: (() => Promise
   const go = () => {
     if (!pages || busy.current) return;
     busy.current = true;
-    void pages().then((p) => { if (p?.length && !shut.current) setJob({ pages: p, frame: blankFrame() }); else busy.current = false; }, () => { busy.current = false; });
+    void pages().then((p) => { if (p?.length && !shut.current) setJob({ pages: p, frame: blankFrame(p[0]?.box) }); else busy.current = false; }, () => { busy.current = false; });
   };
   return (
     <div className={pages ? 'wz-export-gorow' : 'wz-export-goone'}>
