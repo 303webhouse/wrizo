@@ -31,7 +31,7 @@ try {
     },
     bundle: true, write: false, format: 'cjs', platform: 'node', logLevel: 'silent', loader: { '.css': 'empty' },
     plugins: [{ name: 'files', setup(b) {
-      b.onResolve({ filter: /\/countDoc$/ }, () => ({ path: 'count', namespace: 'count' })); b.onLoad({ filter: /.*/, namespace: 'count' }, () => ({ loader: 'js', contents: 'export const countDoc = async () => null;' }));
+      b.onResolve({ filter: /\/countDoc$/ }, () => ({ path: 'count', namespace: 'count' })); b.onLoad({ filter: /.*/, namespace: 'count' }, () => ({ loader: 'js', contents: 'export const countDoc = async () => null; export const startPages = () => new Map();' }));
       b.onResolve({ filter: /\?worker/ }, (a) => ({ path: a.path, namespace: 'worker' })); b.onLoad({ filter: /.*/, namespace: 'worker' }, () => ({ contents: 'module.exports = class {};', loader: 'js' }));
       b.onResolve({ filter: /\?url$/ }, (a) => ({ path: a.path, namespace: 'url' })); b.onLoad({ filter: /.*/, namespace: 'url' }, (a) => ({ contents: `module.exports = ${JSON.stringify(fontFile(a.path))};`, loader: 'js' }));
       b.onResolve({ filter: /^@fontsource.*\.css$/ }, (a) => ({ path: a.path, namespace: 'css' })); b.onLoad({ filter: /.*/, namespace: 'css' }, () => ({ contents: '', loader: 'js' }));
