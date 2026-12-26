@@ -5,6 +5,7 @@ import type { JournalEntry, Stroke } from '../types';
 import { getJournalEntry } from './persistence';
 import { brushesFor, renderStroke, setLetterLook } from './ink';
 import { rowMarkupFor } from './lineRows';
+import { readFigures } from './figures';
 import { TOP, liveChain } from './pageMeasure';
 import { readLead } from './markRuns';
 import { noteStart } from '../reorg/footnotes';
@@ -15,7 +16,7 @@ const SHARP = 1600;      // picture pixels across the whole width of her page
 const NEAR = 0.06;       // a mark this close to a paragraph lies by it (in widths of her page: about three lines)
 
 interface Box { x0: number; y0: number; x1: number; y1: number }
-interface Para { key: string; nth: number; box: Box }
+interface Para { key: string; nth: number; box: Box; /** a figure's block: the how-many-th of her Page's */ fig?: number }
 
 const boxOf = (s: Stroke, pad: number): Box | null => {
   if (!s.points.length) return null;
@@ -78,6 +79,7 @@ function paragraphs(text: string): { paras: Para[]; column: Box; width: number }
     const at = (r: DOMRect): Box => ({ x0: (r.left - sheet.left) / W, y0: (r.top - sheet.top) / W, x1: (r.right - sheet.left) / W, y1: (r.bottom - sheet.top) / W });
     const column = at(host.getBoundingClientRect());
     const paras: Para[] = [], seen = new Map<string, number>();
+    const figures = new Map(readFigures(text).map((f, k) => [text.slice(0, f.start).split('\n').length - 1, k]));
     for (let i = 0; i < Math.min(end, rows.length); i += 1) {
       if (!lines[i].trim()) continue;
       let j = i;
@@ -86,7 +88,7 @@ function paragraphs(text: string): { paras: Para[]; column: Box; width: number }
       const nth = seen.get(key) ?? 0;
       seen.set(key, nth + 1);
       const a = at(rows[i].getBoundingClientRect()), b = at(rows[j].getBoundingClientRect());
-      if (key) paras.push({ key, nth, box: { x0: column.x0, y0: a.y0, x1: column.x1, y1: b.y1 } });
+      if (key) paras.push({ key, nth, box: { x0: column.x0, y0: a.y0, x1: column.x1, y1: b.y1 }, ...(figures.has(i) ? { fig: figures.get(i) } : {}) });
       i = j;
     }
     return { paras, column, width: W };
@@ -137,7 +139,8 @@ export async function inkMarks(id: string): Promise<InkMark[]> {
     const H = near ? Math.max(0.001, at.y1 - at.y0) : W;
     const w = (c.box.x1 - c.box.x0) / W, h = (c.box.y1 - c.box.y0) / H;
     out.push({
-      by: near?.key ?? '', nth: near?.nth ?? 0,
+      // (under a figure: the file knows it by its place among the figures)
+      by: above?.fig !== undefined ? '#fig' : near?.key ?? '', nth: above?.fig ?? near?.nth ?? 0,
       x: (c.box.x0 - at.x0) / W, y: near ? (c.box.y0 - at.y0) / H : 0, w, h,
       ...(above ? { room: true as const } : near && w >= 0.6 && h >= 0.8 ? { round: true as const } : {}),
       ...(await picture(strokes, c.of, c.box, width)),
