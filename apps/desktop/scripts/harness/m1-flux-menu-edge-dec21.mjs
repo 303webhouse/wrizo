@@ -62,8 +62,11 @@ try {
         ok(`E1 [${label}] the Front menu's side facing the page draws no line`, edge.every((n) => n < 20), { edgeCols: edge, frontRight: r });
         const foot = rowsOf(await grab(r, b - 6, gap, 6));                    // the gap, rows b-6 .. b-1
         const far = colsOf(await grab(R.front.l - 1, mid - 20, 4, 40)), footMid = rowsOf(await grab(R.front.l + 100, b - 6, 60, 6));
-        ok(`E2 [${label}] the Front menu's foot runs on to the page's edge, on the foot's own row`, gap >= 8 && Math.max(...foot) >= gap - 2 && at(foot) === at(footMid), { footRows: foot, footMid, gap, pageLeft: R.page.l, frontRight: r });
-        ok(`E3 [${label}] the Front menu's far side and foot still stand`, Math.max(...far) >= 36 && Math.max(...footMid) >= 55, { far, footMid });
+        // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+        //> ok(`E2 [${label}] the Front menu's foot runs on to the page's edge, on the foot's own row`, gap >= 8 && Math.max(...foot) >= gap - 2 && at(foot) === at(footMid), { footRows: foot, footMid, gap, pageLeft: R.page.l, frontRight: r });
+        // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+        //> ok(`E3 [${label}] the Front menu's far side and foot still stand`, Math.max(...far) >= 36 && Math.max(...footMid) >= 55, { far, footMid });
+        ok(`E3 [successor] [${label}] the Front menu draws no outline at its far side or its foot`, Math.max(...far) < 20 && Math.max(...footMid) < 20 && Math.max(...foot) < 40, { far, footMid });
       }
       if (back && R.back && R.page) {
         const mid = Math.round((R.back.t + R.back.b) / 2), b = R.back.b, l = R.back.l, gap = l - R.page.r;
@@ -71,8 +74,11 @@ try {
         ok(`E1 [${label}] the Back menu's side facing the page draws no line`, edge.every((n) => n < 20), { edgeCols: edge, backLeft: l });
         const foot = rowsOf(await grab(R.page.r, b - 6, gap, 6));
         const far = colsOf(await grab(R.back.r - 3, mid - 20, 4, 40)), footMid = rowsOf(await grab(l + 100, b - 6, 60, 6));
-        ok(`E2 [${label}] the Back menu's foot runs on to the page's edge, on the foot's own row`, gap >= 8 && Math.max(...foot) >= gap - 2 && at(foot) === at(footMid), { footRows: foot, footMid, gap, pageRight: R.page.r, backLeft: l });
-        ok(`E3 [${label}] the Back menu's far side and foot still stand`, Math.max(...far) >= 36 && Math.max(...footMid) >= 55, { far, footMid });
+        // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+        //> ok(`E2 [${label}] the Back menu's foot runs on to the page's edge, on the foot's own row`, gap >= 8 && Math.max(...foot) >= gap - 2 && at(foot) === at(footMid), { footRows: foot, footMid, gap, pageRight: R.page.r, backLeft: l });
+        // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+        //> ok(`E3 [${label}] the Back menu's far side and foot still stand`, Math.max(...far) >= 36 && Math.max(...footMid) >= 55, { far, footMid });
+        ok(`E3 [successor] [${label}] the Back menu draws no outline at its far side or its foot`, Math.max(...far) < 20 && Math.max(...footMid) < 20 && Math.max(...foot) < 40, { far, footMid });
       }
     }
   });

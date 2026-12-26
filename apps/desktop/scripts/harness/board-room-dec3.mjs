@@ -15,11 +15,15 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
+// PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+//> const g = document.querySelector('.wz-tutor-grip'), b = document.querySelector('.board-canvas-wrap'), rail = document.querySelector('.desk-frame-strip');
+// PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+//> open: g?.getAttribute('aria-expanded') === 'true', board: b ? round(b.getBoundingClientRect()) : null }; })()`;
 const PROBE = `(() => { const round = (r) => [r.left, r.top, r.right, r.bottom].map((n) => Math.round(n));
-  const g = document.querySelector('.wz-tutor-grip'), b = document.querySelector('.board-canvas-wrap'), rail = document.querySelector('.desk-frame-strip');
+  const g = document.querySelector('[data-board-edge=bring]'), b = document.querySelector('.board-canvas-wrap'), rail = document.querySelector('.desk-frame-strip');
   const gr = g?.getBoundingClientRect(); const at = gr ? document.elementFromPoint(gr.left + gr.width / 2, gr.top + gr.height / 2) : null;
   return { vw: document.documentElement.clientWidth, rail: rail ? Math.round(rail.getBoundingClientRect().right) : 0, grip: gr ? round(gr) : null, hit: !!at && (at === g || g.contains(at)),
-    open: g?.getAttribute('aria-expanded') === 'true', board: b ? round(b.getBoundingClientRect()) : null }; })()`;
+    open: g?.getAttribute('aria-pressed') === 'true', board: b ? round(b.getBoundingClientRect()) : null }; })()`;
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -38,13 +42,19 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
     await ev("location.hash = '#/page/br-1'");
-    await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-tutor-grip')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+    // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+    //> await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-tutor-grip')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+    await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('[data-board-edge=bring]')", { label: 'the Board', timeout: 20000 }).catch(() => {});
     await sleep(2000);
     const rest = await ev(PROBE);
     const g = rest.grip, b = rest.board;
     if (w === 2560) {
-      ok(`R1 ${at}: the Back's tab can be seen and hit, at least 20 px inside the window's edge`, !!g && rest.hit && rest.vw - g[2] >= 20, rest);
-      ok(`R2 ${at}: the tab stands outside the Board`, !!g && !!b && g[0] >= b[2] - 1, rest);
+      // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+      //> ok(`R1 ${at}: the Back's tab can be seen and hit, at least 20 px inside the window's edge`, !!g && rest.hit && rest.vw - g[2] >= 20, rest);
+      ok(`R1 [successor] ${at}: the Back's square can be seen and hit, at least 20 px inside the window's edge`, !!g && rest.hit && rest.vw - g[2] >= 20, rest);
+      // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+      //> ok(`R2 ${at}: the tab stands outside the Board`, !!g && !!b && g[0] >= b[2] - 1, rest);
+      ok(`R2 [successor] ${at}: the square stands on the Board's right edge, inside it`, !!g && !!b && g[2] <= b[2] + 1 && b[2] - g[2] <= 24, rest);
       let open = null;
       if (g && rest.hit) {
         const x = (g[0] + g[2]) / 2, y = (g[1] + g[3]) / 2;
@@ -54,8 +64,12 @@ await withHarness(async (app) => {
       }
       // SUPERSEDED (Fable, Dec 3, 11:19 pm: Machina's Board at 2560): Machina's Board no longer narrows for the Back beside it, so no theme is excused. The original line, verbatim:
       // ok(`R3 ${at}: a real press on the tab opens the Back menu and the Board keeps its place`, !!open && open.open && open.board?.[0] === b?.[0] && (theme === 'machina' || J(open.board) === J(b)), { rest, open });
-      ok(`R3 [successor] ${at}: a real press on the tab opens the Back menu and the Board keeps its whole rect`, !!open && open.open && J(open.board) === J(b), { rest, open });
-      if (open?.open) await ev("(() => { document.querySelector('.wz-tutor-grip').click(); return true; })()");   // tidy only; nothing is read from this press
+      // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+      //> ok(`R3 [successor] ${at}: a real press on the tab opens the Back menu and the Board keeps its whole rect`, !!open && open.open && J(open.board) === J(b), { rest, open });
+      ok(`R3 [successor] ${at}: a real press on the square opens the Back menu and the Board keeps its whole rect`, !!open && open.open && J(open.board) === J(b), { rest, open });
+      // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+      //> if (open?.open) await ev("(() => { document.querySelector('.wz-tutor-grip').click(); return true; })()");   // tidy only; nothing is read from this press
+      if (open?.open) await ev("(() => { document.querySelector('[data-board-edge=bring]').click(); return true; })()");   // tidy only; nothing is read from this press
       await sleep(400);
     }
     if (theme === 'flux') ok(`R4 ${at}: the Board reaches within 24 px of the rail and ends 32 to 48 px from the window's edge`, !!b && b[0] - rest.rail <= 24 && b[0] >= rest.rail && rest.vw - b[2] >= 32 && rest.vw - b[2] <= 48, rest);
