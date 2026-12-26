@@ -1,5 +1,6 @@
 // THE COMIC WALK (Fable, Dec 26, 3:44 am: walk 4). Two of her stops, mended: a second ten pictures landed exactly on the first and hid them, and the Storyboard showed every picture Card as "Untitled".
 //   P1  ten pictures picked, then ten more, on a Board made this moment: twenty picture Cards, none lying on another, and the blank first Card has given its place
+//   L1  then the Line square and two pictures: the line joins those two, and nothing is joined to a Card that is not there (the blank first Card stayed chosen after it had gone)
 //   S1  the Storyboard shows each picture Card by its picture, and says "Untitled" for none
 //   C0  every step was reached
 // A stand-in account and file store (copied from drop-pictures-dec4.mjs): pictures need one. Run from apps/desktop: node scripts/harness/comic-walk-dec26.mjs (dist-web built; a box turn, or Actions)
@@ -15,7 +16,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist-web');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0, count = 0;
-const NAMES = ['P1', 'S1', 'C0'];
+const NAMES = ['P1', 'L1', 'S1', 'C0'];
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${JSON.stringify(got).slice(0, 700)}`}`); };
 
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
@@ -94,6 +95,12 @@ try {
     await until("document.querySelectorAll('.board-canvas img.board-photo').length >= 20", 'the second ten', 20000); await sleep(3000);
     const laid = await js(`(() => { const all = [...document.querySelectorAll('.board-canvas [data-box-id]')].map((e) => e.getBoundingClientRect()); let over = 0; for (let i = 0; i < all.length; i += 1) for (let j = i + 1; j < all.length; j += 1) { const a = all[i], b = all[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) over += 1; } return { cards: all.length, pictures: document.querySelectorAll('.board-canvas img.board-photo').length, over }; })()`);
     ok('P1: ten pictures and then ten more lie each in its own place, twenty Cards and no blank one, none on another', laid.cards === 20 && laid.pictures === 20 && laid.over === 0, laid);
+    const spot = (q) => js(`(() => { const e = ${q}; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 140), id: e.getAttribute('data-box-id') }; })()`);
+    const tap = async (p) => { if (!p) { unreached.push('a press'); return; } await app.mouseMove(p.x, p.y); await sleep(100); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(700); };
+    const one = await spot("document.querySelectorAll('.board-canvas [data-box-id]')[0]"), two = await spot("document.querySelectorAll('.board-canvas [data-box-id]')[1]");
+    await tap(await spot("document.querySelector('[data-board-edge=line]')")); await tap(one); await tap(two); await sleep(2800);
+    const joined = await js("(() => { window.wrizoFlushNow(); const b = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board' && !e.deletedAt).find((e) => e.boxes.some((x) => x.file)); if (!b) return null; const here = new Set(b.boxes.filter((x) => x.kind !== 'connection' && !x.deletedAt).map((x) => x.id)); return b.boxes.filter((x) => x.kind === 'connection' && !x.deletedAt && x.connA).map((x) => ({ a: x.connA, b: x.connB, lost: !here.has(x.connA) || !here.has(x.connB) })); })()");
+    ok('L1: the Line square and two pictures join those two, and nothing is joined to a Card that is not there', !!one && !!two && !!joined && joined.length === 1 && !joined[0].lost && [joined[0].a, joined[0].b].sort().join() === [one.id, two.id].sort().join(), { joined, one: one && one.id, two: two && two.id });
     await js("document.querySelector('.wz-view-words:not(.wz-view-menu) [data-view=\"storyboard\"]')?.click(); null");
     await until("document.querySelector('[data-sb-card]')", 'the Storyboard'); await sleep(1500);
     const sb = await js(`(() => { const rows = [...document.querySelectorAll('[data-sb-card]')]; return { rows: rows.length, shown: rows.filter((r) => { const i = r.querySelector('img.board-sb-photo'); return !!i && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().height > 20; }).length, untitled: rows.filter((r) => /Untitled/.test(r.textContent)).length }; })()`);
