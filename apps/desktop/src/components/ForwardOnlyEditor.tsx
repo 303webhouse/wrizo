@@ -1253,6 +1253,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         data-template={lens ?? undefined}
         {...Object.fromEntries(Object.entries(asks ?? {}).map(([place, q]) => [`data-q-${place}`, q]))}
         data-verse-numbers={verse ? 'on' : undefined}
+        data-verse-turn={poem ? '' : undefined}
         autoCapitalize={poem ? 'off' : undefined}
         contentEditable={!shut}
         suppressContentEditableWarning

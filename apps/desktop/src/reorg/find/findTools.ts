@@ -78,7 +78,8 @@ const onText = (id: string, word: DeskTermId, light: string, everyday: readonly 
 // a screenplay's own (Fable, Dec 26): its front tabs are Elements, Names and Scenes, its back ones Structure and Story Bible, and each kind of line is lit in Elements
 const element = (type: string, word: DeskTermId, everyday: readonly string[]): FindTool => tool(`el-${type}`, word, ['scriptElements'], 'lines', everyday, { press: [front('text')], light: `[data-script-element="${type}"]`, needs: 'script' });
 // the five modes of a Page, turned to at once
-const mode = (key: string, word: DeskTermId, icon: FindIcon, everyday: readonly string[]): FindTool => tool(`mode-${key}`, word, ['findTopRow'], icon, everyday, { press: [`[data-mode-key="${key}"]`], needs: 'page' });
+const WRITES: ReadonlySet<string> = new Set(['draft', 'freewrite', 'revise']);
+const mode = (key: string, word: DeskTermId, icon: FindIcon, everyday: readonly string[]): FindTool => tool(`mode-${key}`, word, ['findTopRow'], icon, everyday, { press: [`[data-mode-key="${key}"]`], needs: 'page', ...(WRITES.has(key) ? { keys: '.mode-pagecol .forward-only-editor, .script-el-active' } : {}) });   // (a mode she writes in: the keyboard goes to her words. From Publish it stayed on the tab, and Esc did not take it off: NOMAD, Dec 26)
 
 // what New holds, asked for as she would ask (Fable, Dec 25, 3:54 pm): "new board", "add a map", "make a story"
 const making = (...things: string[]): string[] => things.flatMap((x) => ['new', 'add a', 'add', 'make a', 'make', 'start a', 'start'].map((v) => `${v} ${x}`));
@@ -139,7 +140,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('structure', 'scriptStructure', ['scriptStructure'], 'check', ['structure', 'plan', 'outline', 'beat', 'plot', 'synopsis', 'logline', 'checklist'], { press: [back('plan')], needs: 'script' }),
   tool('bible', 'guideProjPageStoryBible', ['guideProjPageStoryBible'], 'note', ['story bible', 'facts', 'research', 'source', 'sources', 'link', 'split screen', 'beside', 'side by side', 'compare'], { press: [back('links')], needs: 'script' }),
   tool('names', 'reorgMiddleNames', ['inkLetterText'], 'people', ['character', 'person', 'people', 'cast', 'who', 'location', 'villain', 'hero'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
-  tool('sections', 'sectionsHeading', ['inkLetterText'], 'stack', ['chapter', 'section', 'scene', 'part', 'contents', 'outline of the book', 'split', 'merge', 'reorder', 'rearrange', 'move a chapter'], { press: [front('parts')], needs: 'prose' }),
+  tool('sections', 'sectionsHeading', ['inkLetterText'], 'stack', ['chapter', 'section', 'scene', 'part', 'contents', 'outline of the book', 'split', 'merge', 'reorder', 'rearrange', 'move a chapter'], { press: [front('parts')], keys: '[data-part-row][aria-current="true"]', needs: 'prose' }),   // (the keyboard on her own row, as Scenes has it: Alt and an arrow moves it, Shift + F10 is its menu)
   tool('ink', 'railInk', ['inkLetterText'], 'pen', ['draw', 'drawing', 'pen', 'handwriting', 'sketch'], { press: [front('ink')], elsewhere: middle('ink'), needs: 'prose' }),   // (a screenplay has no drawing: Nick, Dec 22)
   tool('plan', 'reorgBackPlan', ['reorgBackPlan'], 'check', ['plan', 'outline', 'beat', 'structure', 'checklist', 'synopsis', 'logline', 'plot'], { press: [back('plan')], needs: 'prose' }),
   tool('listen', 'readAloud', ['findFeedback'], 'voice', ['listen', 'read to me', 'voice', 'speak', 'hear', 'out loud'], { press: [back('tutor')], light: '[data-read-aloud]', needs: 'prose' }),

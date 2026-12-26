@@ -230,8 +230,13 @@ function walk(el: Element, style: Style, ctx: Ctx): void {
     if (tag === 'li' && ctx.lists.length) ctx.item = item(c, ctx);
     const word = tag === 'p' ? wordItem(c, ctx, own) : null;
     if (word) ctx.item = word;
+    // A STANZA OF VERSE AS THE APP'S OWN PAGE SETS IT (reorg/publishingHtml.ts): each of her lines is a paragraph hung three ems, two ems farther in for a step, and one that goes on from the line before has no room over it
+    const hung = tag === 'p' && css['text-indent'] === '-3em' && /^[\d.]+em$/.test(css['margin-left'] ?? ''), steps = hung ? Math.round((parseFloat(css['margin-left']!) - 3) / 2) : 0, at = ctx.blocks.length;
+    if (steps > 0) add(ctx, '\t'.repeat(steps), style);
     walk(c, h ? style : looks(c, style, css), ctx);   // a heading's own weight is the Page's to give
     flush(ctx);
+    const over = hung && css['margin-top'] === '0' ? ctx.blocks[at - 1] : undefined, mine = ctx.blocks[at];
+    if (over?.kind === 'p' && mine?.kind === 'p' && !over.heading && !over.item && !over.align && !mine.breakBefore) { over.runs.push({ t: '\n' }, ...mine.runs); ctx.blocks.splice(at, 1); }   // lines of one paragraph again
     if (tag === 'ul' || tag === 'ol') ctx.lists.pop();
     if (tag === 'blockquote') ctx.quote -= 1;
     if (tag === 'pre') ctx.pre -= 1;

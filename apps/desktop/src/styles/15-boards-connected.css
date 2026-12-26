@@ -232,6 +232,13 @@
 /* THE VERSE PAGE (store/verse.ts; store/lineRows.ts applyVerseLens): every fifth line's number in the page's margin, ending 12px short of her words, quieter than any word of hers. Drawn from an attribute,
    so it is in no text: never selected, copied or counted, and nothing on the page moves. */
 .forward-only-editor[data-verse-numbers] .wz-row[data-verse]{ position:relative; }
+/* A LONG LINE OF VERSE TURNS OVER half an inch farther in than it began (Fable, Dec 26, 11:52 am; store/verse.ts turnOf), so the rest of it is never read as a line of hers. A stepped line keeps its place: its tabs
+   stand in a box as wide as they are, since a tab's own stop would be reckoned from the hung edge. Publish draws the same (.wz-turn) */
+.forward-only-editor[data-verse-turn] .wz-row:not([data-turn='no']), .reorg-pub-words .wz-turn{ --turn:calc(var(--verse-turn, 3em) + var(--in, 0) * 2em); padding-left:var(--turn); text-indent:calc(-1 * var(--turn)); }
+.reorg-pub-words .wz-turn{ display:inline-block; width:100%; box-sizing:border-box; vertical-align:top; tab-size:2em; }
+:is(.wz-row, .wz-turn)[data-turn='1']{ --in:1; } :is(.wz-row, .wz-turn)[data-turn='2']{ --in:2; } :is(.wz-row, .wz-turn)[data-turn='3']{ --in:3; } :is(.wz-row, .wz-turn)[data-turn='4']{ --in:4; } :is(.wz-row, .wz-turn)[data-turn='5']{ --in:5; }
+:is(.wz-row, .wz-turn)[data-turn='6']{ --in:6; } :is(.wz-row, .wz-turn)[data-turn='7']{ --in:7; } :is(.wz-row, .wz-turn)[data-turn='8']{ --in:8; } :is(.wz-row, .wz-turn)[data-turn='9']{ --in:9; }
+:is(.forward-only-editor[data-verse-turn] .wz-row, .reorg-pub-words .wz-turn)[data-turn]:not([data-turn='no']) > .md-mark:first-child{ display:inline-block; width:calc(var(--in) * 2em); text-indent:0; }
 .forward-only-editor[data-verse-numbers] .wz-row[data-verse]::before{ content:attr(data-verse); position:absolute; right:calc(100% + 12px); top:0; }
 .reorg-pub-words{ position:relative; }
 .reorg-pub-words .wz-verse{ position:absolute; left:0; transform:translateX(calc(-100% - 12px)); font-style:normal; }

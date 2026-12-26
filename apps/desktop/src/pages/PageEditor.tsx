@@ -53,10 +53,11 @@ import { outlineNextRowPrefix, outlineShift } from '../store/outlineText';
 import { isTitlePageText } from '../store/titlePage';
 import { TitlePageSheet } from '../components/TitlePageSheet';
 import { TEMPLATE_WORD, TemplateSheet, TitleTemplateButtons } from '../components/TitleTemplates';
-import { BuiltList } from '../components/BuiltList';
+import { BuiltContents, BuiltList } from '../components/BuiltList';
 import { ImportReferences, type RefItem } from '../components/ImportReferences';
 import { requestDelete } from '../store/deleteGate';
-import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
+import { buildsContents, buildsItself, citedInDoc, contentsRows, sourceList } from '../store/builtSources';
+import { docRun } from '../store/pageMeasure';
 import { buildsOf, buildsWorld, castEntries, worldText, worldTimeline } from '../store/worldSections';
 import { CastBody } from '../components/CastBody';
 import { MapBody } from '../components/MapBody';
@@ -475,6 +476,8 @@ function PageEditorView({ id }: { id: string }) {
   // THE QUESTION AN EMPTY SECTION OF A PRESET SHOWS (reorg/sectionAskHere.ts; Fable, Dec 26): the app's, gone at her first letter, never kept, counted or in a file. None in Free Write or Publish, and none where she turned them off
   const asking = useSectionQuestions();
   const wordless = !text.replace(/^\s*#{1,3}\s*$/, '').trim();   // (a heading she has emptied keeps its marker, and holds no word)
+  // her Table of Contents, with nothing of hers in it: what it will say, in Draft and Revise (components/BuiltList.tsx)
+  const contentsHere = reorgTop && mode !== 'journal' && !publishing && buildsContents({ ...entry, text }) ? contentsRows(id, docRun(id).parts) : [];
   const ask = asking && reorgTop && !unborn && !!realEntry && !bookPage && mode !== 'journal' && !publishing && wordless && !entry.strokes?.length ? askHere(id) : null;
   // (her first words in a preset's Headline are set as one: components/ForwardOnlyEditor.tsx)
   const headline = reorgTop && !unborn && !!realEntry && (mode === 'drafting' || mode === 'revise') && wordless && headlineHere(id);
@@ -1336,6 +1339,7 @@ function PageEditorView({ id }: { id: string }) {
     >
       {ask && !layoutPick && !titleSheet && !built && !indexOn && <div id={SECTION_ASK_ID} className="wz-book-line" data-section-ask="" aria-hidden="true"
         style={{ fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}>{headline ? <span className="md-h1">{ask}</span> : ask}</div>}
+      {contentsHere.length > 0 && <BuiltContents rows={contentsHere} t={dt} type={{ fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }} />}
       {bookPage && !text.trim() && <div className="wz-book-line" data-book-line="" aria-hidden="true">{dt(BOOK_LINE[bookPage]).replace('{year}', String(new Date().getFullYear()))}</div>}
       {layoutPick ? (
         <TemplateSheet
@@ -1406,6 +1410,7 @@ function PageEditorView({ id }: { id: string }) {
           // scales with --paper-scale so the editor's type grows with the paper (the measure is the constant, not the pixel width); it reaches the contenteditable by inheritance (ForwardOnlyEditor spreads this style on its outer wrap). A page's default is 12 real points in page units (index.css --wz-pt). [PageEditor §14]
           // a letter in a hand is set larger than type (Fable, Dec 24)
           fontSize: typeStyle.fontSize ?? `calc(${storyKind === 'letter' ? 14 : PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings),
+          ...(poem ? { ['--verse-turn' as string]: `calc(36em / ${entry?.pageSettings?.size ?? PAGE_SIZE_DEFAULT})` } : {}),   // half an inch, in her own size: the count's page is laid at another scale
         }}
       />
       )}
