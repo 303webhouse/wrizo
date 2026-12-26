@@ -36,7 +36,7 @@ try {
         "export { readDocx } from './store/importFile/docx';",
         "export { planImport } from './store/importFile/plan';",
         "export { makeFile } from './store/importFile/make';",
-        "export { framesOf } from './components/usePageBreaks';",
+        "export { framesOf, framed } from './components/usePageBreaks';",
         "export { paginate } from './store/pageBreaks';",
         "export * as notes from './store/pageNotes';",
         "export { docRun } from './store/pageMeasure';",
@@ -175,6 +175,10 @@ try {
   const bareRun = S.docRun(bare.ids[0]), bareTexts = bareRun.parts.map((p) => p.text);
   const bareFrames = S.framesOf(bareRun.title, bareRun.parts, bareTexts);
   ok('CV10c the count: it is a page', S.holds(bareRun.parts[0], '') && JSON.stringify(bareFrames.map((f) => f.newPage)) === JSON.stringify([false, true]), { holds: S.holds(bareRun.parts[0], ''), newPage: bareFrames.map((f) => f.newPage) });
+  // (the walk of pages gives a page only to a part with a line: the empty sheet has one of no height)
+  const oneRow = (t) => ({ lines: [t], units: [{ h: 20, n: 1, starts: [0], base: 0 }] });
+  const walked = S.paginate(bareRun.parts.map((p, i) => ({ units: S.framed(oneRow(bareTexts[i] ? 'words' : ''), bareFrames[i]), H: bareFrames[i].H, newPage: bareFrames[i].newPage })));
+  ok('CV10e the count walks two pages: her Section starts on the second', walked.total === 2 && walked.parts[1].before === 1, { total: walked.total, before: walked.parts.map((p) => p.before) });
   const bareBack = await (async () => { const read = await S.readDocx(new Uint8Array(S.proseDocx(barePub.title, barePub.parts, null)), { parse: parseXml }); const into = S.createBinder('Where it comes back'); const got = await S.makeFile(S.planImport(read, 'some-other-name.docx'), into.id, 'manuscript', async () => {}); return got.entryIds.map((id) => S.getJournalEntry(id)); })();
   ok('CV10d and it comes back: an empty Title Page, then the Section', JSON.stringify(bareBack.map((e) => [e.pageSettings?.name, e.pageSettings?.template ?? null, e.text])) === JSON.stringify([['Title Page', 'title', ''], ['Why Keepers Stayed', null, BODY]]), bareBack.map((e) => [e.pageSettings?.name, e.pageSettings?.template ?? null, e.text.slice(0, 40)]));
   const run = S.docRun(ids[0]);
