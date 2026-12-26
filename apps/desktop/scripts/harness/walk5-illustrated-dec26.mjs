@@ -28,8 +28,8 @@ await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const until = (cond, label, timeout = 15000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
   const at = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width && r.height ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
-  const press = async (sel, wait = 600) => { const p = await at(sel); if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
-  const tapAt = async (p, wait = 600) => { if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
+  const press = async (sel, wait = 600) => { const p = await at(sel); if (!p) return false; await app.mouseMove(p.x - 6, p.y - 6); await app.mouseMove(p.x, p.y); await sleep(500); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
+  const tapAt = async (p, wait = 600) => { if (!p) return false; await app.mouseMove(p.x - 6, p.y - 6); await app.mouseMove(p.x, p.y); await sleep(500); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
   /** A shown button by its word or name, inside `root`. */
   const named = (root, re) => ev(`(() => { const re = new RegExp(${J(re)}, 'i'); const all = [...document.querySelectorAll(${J(root)} + ' button, ' + ${J(root)} + ' [role=button], ' + ${J(root)} + ' a')];
     const e = all.find((b) => { const r = b.getBoundingClientRect(); return r.width && r.height && getComputedStyle(b).visibility !== 'hidden' && (re.test((b.getAttribute('aria-label') || '').trim()) || re.test(b.textContent.trim())); });
@@ -42,6 +42,7 @@ await withHarness(async (app) => {
     try { say(n, what, await run()); } catch (e) { broke += 1; say(n, `${what} BROKE`, String(e && e.message ? e.message : e).slice(0, 400)); }
     await frame(n, name).catch(() => {});
   };
+  const menu = async (side, tab) => { await app.mouseMove(side === 'left' ? 140 : 1220, 420); await sleep(500); return menuAt(app, side, tab); };
   const stored = () => ev(`(() => { const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const live = all.filter((e) => !e.deletedAt && e.source === 'page' && e.pageType !== 'board'); const e = live.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]; return e ? { id: e.id, text: e.text, strokes: (e.strokes || []).length, pages: live.length } : null; })()`);
   const caretAtEnd = () => ev(`(() => { const ed = document.querySelector('${ED}'); if (!ed) return false; ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()`);
   const clickEnd = async () => { await caretAtEnd(); await sleep(150); return ev(`(() => { const a = document.activeElement; return !!a && a.matches('${ED}'); })()`); };
@@ -88,7 +89,7 @@ await withHarness(async (app) => {
 
     let box = null;
     await step(5, 'drawn', 'the Ink tab, and a boat drawn under the words', async () => {
-      const open = await menuAt(app, 'left', 'ink');
+      const open = await menu('left', 'ink');
       await sleep(900);
       box = await ev(`(() => { const e = document.querySelector('${ED}'), rows = [...e.querySelectorAll('.wz-row')].filter((x) => x.textContent.trim()), last = rows.at(-1); const a = e.getBoundingClientRect(), l = last.getBoundingClientRect(); return { x: Math.round(a.left + 60), y: Math.round(l.bottom + 50), panel: Math.round(document.querySelector('.wz-sliver-panel')?.getBoundingClientRect().right ?? 0) }; })()`);
       const x = Math.max(box.x, box.panel + 40), y = box.y;
@@ -111,7 +112,7 @@ await withHarness(async (app) => {
     });
 
     await step(7, 'wrote-on', 'back to the Text menu, and she writes under it', async () => {
-      const open = await menuAt(app, 'left', 'text');
+      const open = await menu('left', 'text');
       const clicked = await clickEnd();
       await app.typeKeys('\nBy noon the harbour master had a list of his own.\n');
       await sleep(2600);
@@ -121,7 +122,7 @@ await withHarness(async (app) => {
 
     await step(8, 'find-table', 'she asks Find for a table', async () => {
       await clickEnd(); await app.key('Enter');
-      await menuAt(app, 'left', 'text');
+      await menu('left', 'text');
       const tabs = await ev("[...document.querySelectorAll('[id^=wz-sliver-tab-]')].map((t) => t.id.replace('wz-sliver-tab-', ''))");
       await app.keyCombo('k'); await until("!!document.querySelector('[data-find-q]')", 'Find', 5000);
       await app.cdp('Input.insertText', { text: 'table' }); await sleep(600);
@@ -133,7 +134,7 @@ await withHarness(async (app) => {
     });
 
     await step(9, 'page-setup', 'Page Setup: the Page is a Story, and its middle tab Figures', async () => {
-      await menuAt(app, 'left', 'text');
+      await menu('left', 'text');
       if (!(await ev("!!document.querySelector('[data-page-type]')"))) await press('[data-text-fold="pagesetup"]', 900);
       const chose = await ev("(() => { const s = document.querySelector('[data-page-type]'); if (!s) return null; const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, 'story'); s.dispatchEvent(new Event('change', { bubbles: true })); return s.value; })()");
       await sleep(900);
@@ -144,7 +145,7 @@ await withHarness(async (app) => {
 
     await step(10, 'table', 'a Table from Figures, filled in', async () => {
       await clickEnd(); await app.key('Enter');
-      const open = await menuAt(app, 'left', 'figures');
+      const open = await menu('left', 'figures');
       await until("!!document.querySelector('[data-figures] [data-figure-make=table]')", 'the makes');
       const made = await press('[data-figure-make="table"]', 1500);
       // the first cell takes the keys if the app gives them to her; else she presses it
@@ -167,7 +168,7 @@ await withHarness(async (app) => {
       console.log('CHART-FROM-TABLE', room, JSON.stringify({ fromTable, gotFromTable }));
       await press('[data-figure-back]', 700);
       await clickEnd(); await app.key('Enter');
-      await menuAt(app, 'left', 'figures');
+      await menu('left', 'figures');
       const made = await press('[data-figure-make="chart"]', 1500);
       const names = await ev("document.querySelectorAll('[data-chart-name]').length");
       const first = await press('[data-chart-row="0"] [data-chart-name]', 300);
@@ -185,7 +186,7 @@ await withHarness(async (app) => {
       const file = path.join(DIR, 'harbour.png'); fs.writeFileSync(file, Buffer.from(made, 'base64'));
       await press('[data-figure-back]', 700);
       await clickEnd(); await app.key('Enter');
-      await menuAt(app, 'left', 'figures');
+      await menu('left', 'figures');
       const set = await setFiles('[data-figure-file]', [file]);
       await until(`document.querySelector('${ED}').textContent.includes('file:')`, 'the picture line');
       await sleep(900);
@@ -198,7 +199,7 @@ await withHarness(async (app) => {
 
     await step(13, 'refs', 'her sentences point at them', async () => {
       await press('[data-figure-back]', 700);
-      await menuAt(app, 'left', 'text');
+      await menu('left', 'text');
       await clickEnd(); await app.key('Enter');
       await app.typeKeys('\nWhat was aboard is in Table 1. The two counts stand side by side in Figure 1, and Figure 2 is the harbour that morning.\n');
       await sleep(2800);
@@ -207,7 +208,7 @@ await withHarness(async (app) => {
     });
 
     await step(14, 'moved', 'she moves the picture up, and is told what her sentences still say', async () => {
-      await menuAt(app, 'left', 'figures');
+      await menu('left', 'figures');
       await until("document.querySelectorAll('[data-figure-row]').length >= 3", 'three rows');
       const before = await ev("[...document.querySelectorAll('[data-figure-row]')].map((r) => r.getAttribute('data-figure-row') + ' ' + r.getAttribute('data-figure-kind'))");
       const opened = await press('[data-figure-kind="picture"] [data-figure-open]', 900);
