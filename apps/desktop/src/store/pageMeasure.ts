@@ -6,7 +6,7 @@
 // nothing in it reads the window, so a resize or the Typewriter zoom never moves a break. It is hidden, inert and aria-hidden; nothing in it
 // is ever stored [pageMeasure §1]
 // PAGE NUMBERS S1: over that chain the copy wears the FILE's face, size and line (dressOf), so its pages are the Word file's; the chain still gives it the page's width, margins and row styles [pageMeasure §1c]
-import { buildsContents, buildsItself, contentsRows, withBuilt } from './builtSources';
+import { buildsContents, buildsItself, contentsRows, isCollection, withBuilt } from './builtSources';
 import type { JournalEntry } from '../types';
 import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
@@ -367,17 +367,18 @@ export function docSections(id: string): JournalEntry[] {
 }
 
 /** The Doc as the file takes it: its title over the first page (a set she made), and each Section's setup, face, size, name and depth. */
-export interface DocPart { /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number } }
+export interface DocPart { /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection: it begins a page (store/builtSources.ts isCollection) */ ownPage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number } }
 export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   const entries = docSections(id);
   const e = entries.find((x) => x.id === id);
   const set = e?.projectId ? getProject(e.projectId) : null;
+  const collection = isCollection(entries);
   const parts: DocPart[] = entries.map((x) => ({
     // a Section that builds itself takes the pages its list takes (store/builtSources.ts)
     id: x.id, text: withBuilt(x).text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
     points: x.pageSettings?.size ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
     ...(buildsItself(x) || buildsContents(x) ? { built: true } : {}),
-    ...(menuTypeOf(x.id) === 'poem' ? { poem: true } : {}),
+    ...(menuTypeOf(x.id) === 'poem' ? { poem: true, ...(collection ? { ownPage: true } : {}) } : {}),
     ...(isMapSection(x) ? { bare: true, ...((m) => (m ? { map: m } : {}))(mapStands(x)) } : {}),
     // her Family Tree under its name; with nobody in it, nothing, its name either
     ...(isTreeSection(x) ? ((t) => (t ? { tree: t } : { bare: true }))(treeStands(x)) : {}),

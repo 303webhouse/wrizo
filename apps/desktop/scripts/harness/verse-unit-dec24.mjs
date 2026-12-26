@@ -3,6 +3,8 @@
 //   V2  a page keeps a stanza whole: one that does not fit at a page's foot starts the next, unless it is longer than a page
 //   V3  Word: its own line numbering, every fifth, restarting with each poem; a heading takes none; a stanza keeps its lines together; with numbers off, none of it
 //   V4  the PDF: the numbers stand in the left margin, beside the fifth and tenth lines, and nothing of hers moves
+//   V6  every poem of a collection begins a page (Fable, Dec 25, 4:36 and 5:31 pm): the count, the Word file and the PDF each give it a page of its own, the first under the title; a story's Sections and a single poem's parts flow on
+//   V7  that Word file comes back in as the same Sections, with the same words
 //   V5  the page's walk and the count go red when their rule is taken out (the mutants)
 // Run: node scripts/harness/verse-unit-dec24.mjs   (from apps/desktop; needs no box turn)
 import { createRequire } from 'node:module';
@@ -61,6 +63,27 @@ try {
   const extra = a.filter(margin), rest = a.filter((r) => !margin(r));
   const level = extra.every((n) => a.some((r) => !margin(r) && r.y === n.y && r.x >= 72));
   ok('V4 the PDF numbers the fifth and tenth lines of each poem in the left margin, level with their lines, and nothing of hers moves', b.length > 0 && JSON.stringify(extra.map((r) => r.text)) === '["5","10","5"]' && level && JSON.stringify(rest) === JSON.stringify(b), JSON.stringify({ extra, a: a.length, b: b.length }));
+
+  // V6, V7: three poems and a last Section, with a title; the same four as a story's
+  const four = (poem) => ['Low Water', 'The Bell', 'What It Keeps', 'Notes'].map((name, i) => { const md = STANZA(`p${i}`, 4); return { id: `s${i}`, name, level: 0, md, src: md, txt: md, html: '', ...(poem ? { poem: true, ...(poem === 'parts' ? {} : { ownPage: true }) } : {}) }; });
+  const setup = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
+  const P = await load("export { framed, framesOf } from './components/usePageBreaks'; export { paginate } from './store/pageBreaks';");
+  const newPages = (poem) => { const parts = four(poem).map((x) => ({ ...x, text: x.md, setup, face: 'Courier Prime', points: 12 })); return P.framesOf('Eleven Lamps', parts, parts.map((x) => x.text)).map((f) => f.newPage); };
+  const docx = (poem) => V.proseDocx('Eleven Lamps', four(poem), null), breaksIn = (s) => count(s, /<w:pageBreakBefore\/>/g), pagesOf = (poem) => V.prosePdf('Eleven Lamps', four(poem), null, fonts).pages.map((p) => p.runs.map((r) => r.text).join(' '));
+  const poemPages = pagesOf(true), storyPages = pagesOf(false), poemXml = xmlOf(docx(true));
+  ok('V6 every poem begins a page in the count, in Word and in the PDF, the first under the title', JSON.stringify(newPages(true)) === '[false,true,true,true]' && breaksIn(poemXml) === 3 && ['The Bell', 'What It Keeps', 'Notes'].every((w) => paraWith(poemXml, w).includes('<w:pageBreakBefore/>')) && !paraWith(poemXml, 'Low Water').includes('pageBreakBefore') && poemPages.length === 4 && /Eleven Lamps/.test(poemPages[0]) && /Low Water/.test(poemPages[0]) && /The Bell/.test(poemPages[1]) && /Notes/.test(poemPages[3]), JSON.stringify([newPages(true), breaksIn(poemXml), poemPages.map((p) => p.slice(0, 40))]));
+  ok("V6b a story's Sections still flow on: no break of ours in the count, in Word or in the PDF", JSON.stringify(newPages(false)) === '[false,false,false,false]' && breaksIn(xmlOf(docx(false))) === 0 && storyPages.length < 4, JSON.stringify([newPages(false), breaksIn(xmlOf(docx(false))), storyPages.length]));
+  ok('V6d a single poem in parts runs on, in the count, in Word and in the PDF', JSON.stringify(newPages('parts')) === '[false,false,false,false]' && breaksIn(xmlOf(docx('parts'))) === 0 && pagesOf('parts').length < 4, JSON.stringify([newPages('parts'), breaksIn(xmlOf(docx('parts'))), pagesOf('parts').length]));
+  const B = await load("export { isCollection } from './store/builtSources';"), sec = (name, text = '', template = null) => ({ id: name, text, pageSettings: { name, ...(template ? { template } : {}) } });
+  ok("V6e a Table of Contents says it is a collection, one that fills itself or hers; I, II, III does not, nor a Title Page", B.isCollection([sec('Title Page'), sec('Table of Contents'), sec('Low Water')]) && B.isCollection([sec('Table of Contents', 'Low Water, 3'), sec('Low Water')]) && !B.isCollection([sec('I'), sec('II'), sec('III')]) && !B.isCollection([sec('Title Page', '', 'title'), sec('I'), undefined]), '');
+  // a collection as New makes it: a title page, five poems with no words yet; the file prints each name on a page, so the count has five more
+  const bareRun = (poem) => { const parts = ['Title Page', 'Poem 1', 'Poem 2'].map((name, i) => ({ id: `e${i}`, name, level: 0, text: '', setup, face: 'Courier Prime', points: 12, ...(poem ? { poem: true, ownPage: true } : {}) })); const f = P.framesOf('Eleven Lamps', parts, parts.map(() => '')); return P.paginate(f.map((x) => ({ units: P.framed({ lines: [''], units: [] }, x), H: x.H, newPage: x.newPage }))).total; };
+  const blank = (poem) => V.prosePdf('Eleven Lamps', ['Title Page', 'Poem 1', 'Poem 2'].map((name, i) => ({ id: `e${i}`, name, level: 0, md: '', src: '', txt: '', html: '', ...(poem ? { poem: true, ownPage: true } : {}) })), null, fonts).pages.length;
+  ok('V6c poems with a name and no words yet: the count has as many pages as the file, three; a story of the same is one', bareRun(true) === 3 && blank(true) === 3 && bareRun(false) === 1 && blank(false) === 1, JSON.stringify([bareRun(true), blank(true), bareRun(false), blank(false)]));
+  const { parseXml } = await import('../mini-xml.mjs');
+  const I = await load("export { readDocx } from './store/importFile/docx'; export { planImport } from './store/importFile/plan';");
+  const back = I.planImport(await I.readDocx(docx(true), { parse: parseXml }), 'Eleven Lamps.docx');
+  ok('V7 the Word file comes back as the same four Sections, with the same words', JSON.stringify(back.sections.map((x) => x.name)) === JSON.stringify(four(true).map((x) => x.name)) && back.sections.every((x, i) => (x.text ?? '').replace(/\s+/g, ' ').trim() === four(true)[i].md.replace(/\s+/g, ' ').trim()), JSON.stringify(back.sections.map((x) => [x.name, String(x.text).slice(0, 60)])));
 
   const noKeep = await load("export { walkRun } from './store/pageBreaks';", { file: /pageBreaks\.ts$/, find: 'if (u.keep && j === 0', to: 'if (false && j === 0' });
   const allLines = await load("export * from './store/verse';", { file: /store[\\/]verse\.ts$/, find: "line.trim() === '' || HEADING.test(line) || ", to: '' });
