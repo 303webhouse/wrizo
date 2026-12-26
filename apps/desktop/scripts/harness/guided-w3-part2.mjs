@@ -44,10 +44,13 @@ await withHarness(async (app) => {
     await waitSoft("!!document.querySelector('.board-canvas')", { label: 'board' });
     await sleep(700);
   };
+  const NEWVIEW = "!!document.querySelector('[data-new-window][data-view=\"board\"]')";
   // the deal, through the empty board's own Presets door and the wizard (the writer's path)
   const dealThreeAct = async () => {
     const door = await click(".wz-beginnings[data-beginnings=board] .wz-beginning[data-beginning='loadDeck']");
-    const wiz = await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'wizard', timeout: 5000 });
+    // SUCCESSOR (TUTOR-B, Dec 26: the door opens New's own view, and the wizard comes only for the preset's question). As it stood:
+    //> const wiz = await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'wizard', timeout: 5000 });
+    const wiz = await waitSoft(NEWVIEW, { label: 'New view', timeout: 5000 });
     await q(openDoorFor('three-act'));   // PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open
     await q("document.querySelector('[data-deck-id=\"three-act\"]')?.click()"); await sleep(400);
     await q("document.querySelector('[data-option-id=\"novel\"]')?.click()"); await sleep(900);
@@ -156,7 +159,7 @@ await withHarness(async (app) => {
       const T = (theme === 'plateau' ? 'Arbor' : 'Flux') + ' ' + deckId;
       await fresh(theme, 'dark');
       await click(".wz-beginnings[data-beginnings=board] .wz-beginning[data-beginning='loadDeck']");
-      await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'wizard (long)', timeout: 5000 });
+      await waitSoft(NEWVIEW, { label: 'New view (long)', timeout: 5000 });
       await q(openDoorFor(deckId));
       await q("document.querySelector('[data-deck-id=\"" + deckId + "\"]')?.click()"); await sleep(400);
       await q("document.querySelector('[data-option-id=\"" + optionId + "\"]')?.click()"); await sleep(1100);
@@ -174,7 +177,7 @@ await withHarness(async (app) => {
   await q(`(() => { for (const [id, text] of ${JSON.stringify(seedPages)}) window.wrizoCreateJournalPage({ id, text, projectId: window.__gw3Project, origin: 'project', source: 'page' }); window.wrizoFlushNow(); })()`);
   await q("location.hash = '#/page/gw3-board'"); await sleep(900);
   await click(".wz-beginnings[data-beginnings=board] .wz-beginning[data-beginning='loadDeck']");
-  await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'wizard (pages)', timeout: 5000 });
+  await waitSoft(NEWVIEW, { label: 'New view (pages)', timeout: 5000 });
   await q(openDoorFor('from-my-pages'));
   const inLibrary = await q("!!document.querySelector('[data-deck-id=\"from-my-pages\"]')");
   ok('From my pages is offered in the board door\'s library (this project has pages to pick from)', inLibrary, String(inLibrary));
