@@ -132,8 +132,8 @@ export function narrowFrontFor(frontW: number, winW: number, railRight: number, 
 // HER LETTERS ON AN UPRIGHT TABLET (Fable, Dec 26, 1:18 pm): under FOLD_W, in Free Write and Draft, the sheet's side margins fold away to FOLD_PAD. Her column keeps its true width, so every line and page
 // breaks as it will print, and the sheet is painted as wide as the room between the rail and the icons' lanes allows, her 12 px type never past FOLD_TYPE_MOST.
 export const FOLD_W = 900;
-export const FOLD_PAD = 14;              // page px a side: the scrollbar's 10 and a breath
-export const FOLD_TYPE_MOST = 16 / 12;   // of the laid type
+export const FOLD_PAD = 8;               // page px a side
+export const FOLD_TYPE_MOST = 16 / 11;   // of the laid type, about 11 px in Machina: never past 16 painted
 /** The folded sheet's width in page px, for a margin choice in page inches (1 normal, .684 narrow, 1.526 wide). */
 export const foldWidthFor = (marginIn: number): number => PAGE_W_BASE - 2 * (marginIn > 0 ? marginIn : 1) * LETTER_IN_BASE + 2 * FOLD_PAD;
 export function foldScaleFor(width: number, winW: number, railRight: number, lane: number): number {

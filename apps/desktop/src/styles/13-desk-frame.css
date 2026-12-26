@@ -259,9 +259,9 @@
   padding:calc(var(--wz-letter-in) * .85) var(--wz-page-pad-x);
   transform:translateX(var(--wz-page-shift, 0px)) scale(var(--wz-k, 1)); transform-origin:50% 0;   /* #138: the shift is the side a menu took */
 }
-/* HER LETTERS ON AN UPRIGHT TABLET (Fable, Dec 26, 1:18 pm; store/pageScale.ts FOLD_W): the side margins fold to 14 page px. DeskFrame writes the folded width as --wz-page-w, so the column is the same
+/* HER LETTERS ON AN UPRIGHT TABLET (Fable, Dec 26, 1:18 pm; store/pageScale.ts FOLD_W): the side margins fold to 8 page px. DeskFrame writes the folded width as --wz-page-w, so the column is the same
    column (her lines break as they will print) and the anchors read the sheet as it is painted. */
-.desk-frame-stage--prose[data-folded] .mode-page{ --wz-page-pad-x: 14px; }
+.desk-frame-stage--prose[data-folded] .mode-page{ --wz-page-pad-x: 8px; }
 /* PAGE-SIZE - a scrollbar arriving or leaving (Typewriter's start offset makes the content taller) narrowed the text column and REFLOWED lines on
    main (red run 143: Arbor 3840, 34 -> 35 lines). The gutter is reserved always, so no scrollbar can ever move a line break. */
 /* #143: `stable` alone reserves nothing where the bar is drawn by ::-webkit-scrollbar, so a page that stopped scrolling (one a menu made taller) gained 8 px and

@@ -236,7 +236,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       const inset = strip && strip.width > 0 ? strip.right - s.left : 0;
       const railAt = strip && strip.width > 0 ? strip.right : 0;
-      const themeLane = menuLane(document.documentElement.getAttribute('data-theme'));
+      // Free Write draws no icons beside her Page: folded, it needs no lanes for them, only a breath
+      const themeLane = folded && mode === 'journal' ? 8 : menuLane(document.documentElement.getAttribute('data-theme'));
       const kRest = folded ? foldScaleFor(width, window.innerWidth, railAt, themeLane) : narrow ? narrowRestFor(kWindow, window.innerWidth, railAt, themeLane) : kWindow;
       let over = false;   // under NARROW_W, no room that keeps her words readable: the menu lies over the Page (pageScale.ts narrowYieldFor)
       // #138: with a menu open the page yields from that side only (pageScale.ts pageYieldFor); the zoom hides the openers, so it never yields there
@@ -244,7 +245,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const small = onePanelAt(window.innerWidth);
       const zoomed = !!stage.querySelector('.mode-pagecol[data-zoom="true"]');
       // under NARROW_W the Page rests to the right of the rail and the lane its icons stand in: at 683 the window's middle would set it under the rail
-      const edge = menuLane(document.documentElement.getAttribute('data-theme')), box = narrow && !zoomed ? col?.getBoundingClientRect() : null;
+      const edge = folded ? themeLane : menuLane(document.documentElement.getAttribute('data-theme')), box = narrow && !zoomed ? col?.getBoundingClientRect() : null;
       const restShift = box ? Math.max(0, Math.min(railAt + edge - (box.left + box.width / 2 - (width * kRest) / 2), window.innerWidth - edge - (box.left + box.width / 2 + (width * kRest) / 2))) : 0;
       shift = restShift;
       // a menu that lies over the Page stands as if the Page had made room for it: these are the edges it is placed by (the Page itself does not move)

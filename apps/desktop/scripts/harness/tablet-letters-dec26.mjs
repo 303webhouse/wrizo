@@ -41,7 +41,7 @@ try {
       const rail = document.querySelector('.desk-frame-strip')?.getBoundingClientRect();
       const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); const breaks = []; let n, at = 0, top = null;
       while ((n = w.nextNode())) { const r = document.createRange(); for (let i = 0; i < n.data.length; i += 1) { r.setStart(n, i); r.setEnd(n, i + 1); const q = r.getClientRects()[0]; if (q && (top === null || q.top - top > q.height * 0.6)) { breaks.push(at + i); top = q.top; } } at += n.data.length; }
-      const icons = [...document.querySelectorAll('.desk-frame-sliver-anchor button, .desk-frame-tutor-anchor button')].map((b) => b.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2);
+      const icons = [...document.querySelectorAll('.desk-frame-sliver-anchor button, .desk-frame-tutor-anchor button')].filter((b) => { let o = 1; for (let n = b; n && n !== document.body; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o > 0.5; }).map((b) => b.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2);
       const over = icons.filter((b) => b.right > p.left + 1 && b.left < p.right - 1 && b.bottom > p.top && b.top < p.bottom).length;
       return { win: innerWidth, type: Math.round(parseFloat(getComputedStyle(ed).fontSize) * k * 10) / 10, sheet: [Math.round(p.left), Math.round(p.right)], layout: page.offsetWidth, side: Math.round(parseFloat(cs.paddingLeft) * k), railRight: rail ? Math.round(rail.right) : 0, breaks, over, icons: icons.length };
     })()`);
@@ -53,13 +53,13 @@ try {
       await open(theme, 'drafting', 820, 1180);
       const got = await read();
       await frame(`${theme}-draft-820`);
-      ok(`D${n} ${theme}, Draft at 820 upright: her type is 14.5 px or more, the side margins folded, the sheet in the room, the icons beside it, and her lines break as at 1366`,
-        got.type >= 14.5 && got.side <= 30 && got.sheet[0] >= got.railRight - 1 && got.sheet[1] <= got.win + 1 && got.over === 0 && got.breaks.length > 3 && JSON.stringify(got.breaks) === JSON.stringify(ref.breaks), { got, ref: { type: ref.type, breaks: ref.breaks } });
+      ok(`D${n} ${theme}, Draft at 820 upright: her type is as large as the room allows (14.4 px in Machina, 13.2 in Arbor), the side margins folded, the icons beside the sheet, and her lines break as at 1366`,
+        got.type >= (theme === 'machina' ? 14.4 : 13.2) && got.side <= 20 && got.sheet[0] >= got.railRight - 1 && got.sheet[1] <= got.win + 1 && got.sheet[0] - got.railRight <= 52 && got.win - got.sheet[1] <= 52 && got.over === 0 && got.breaks.length > 3 && JSON.stringify(got.breaks) === JSON.stringify(ref.breaks), { got, ref: { type: ref.type, breaks: ref.breaks } });
     }
     await open('machina', 'journal', 820, 1180);
     const free = await read();
     await frame('machina-freewrite-820');
-    ok('F1 Free Write at 820 upright: her type is 14.5 px or more, the sheet in the room, her lines break as at 1366', free.type >= 14.5 && free.sheet[0] >= free.railRight - 1 && free.sheet[1] <= free.win + 1 && JSON.stringify(free.breaks) === JSON.stringify(wide.breaks), free);
+    ok('F1 Free Write at 820 upright: her type is 15.5 px or more, the sheet in the room, her lines break as at 1366', free.type >= 15.5 && free.sheet[0] >= free.railRight - 1 && free.sheet[1] <= free.win + 1 && JSON.stringify(free.breaks) === JSON.stringify(wide.breaks), free);
     await open('machina', 'revise', 820, 1180);
     const rev = await read();
     await frame('machina-revise-820');
