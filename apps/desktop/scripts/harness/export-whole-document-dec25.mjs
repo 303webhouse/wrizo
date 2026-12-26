@@ -12,6 +12,7 @@
 //   WD8  Word: a formatted file comes back as the same Sections and the same words
 //   WD9  Word with her changes shown: her face, size and guide stay
 //   WD10 Word: a Contents takes its pages from the one count, laid as she set the file; both windows hand that over
+//   WD11 with her changes shown and her paragraphs indented, a line she did not change is not marked: the window sets the words as kept as it sets hers
 //   PD1  PDF, nothing picked: Courier Prime at 12 as before (a Page's born size does not move it)
 //   PD2  PDF, her face: picked, or set on each Page (two faces in one file), with its own letters embedded and drawn on screen; a letter's dress face stays out of it
 //   PD3  PDF, a face from her own computer: Tinos stands in; the window can ask which faces a PDF can hold
@@ -197,6 +198,14 @@ try {
   const source = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
   const hands = ['reorg/ExportWindow.tsx', 'reorg/ExportProject.tsx'].map((f) => /downloadWord\([^\n]*formattedRun\(parts, format,/.test(source(f)));
   ok('WD10 Word: her Contents is counted as she set the file, and both windows hand that over', globalThis.wzCounted?.shape === asSet && hands.every(Boolean), { handed: typeof globalThis.wzCounted?.shape, hands });
+
+  // her words as Track Changes kept them, with her paragraphs indented: set the same way as hers, only what she changed is marked
+  const keptWords = { ...pub, parts: pub.parts.map((q) => ({ ...q, md: q.md.replace(P3.slice(0, 20), ''), src: (q.src ?? q.md).replace(P3.slice(0, 20), '') })) };
+  const gone = (was) => partOf(S.proseDocx(pub.title, dressed(pub, { firstLine: true }).parts, null, null, null, [], undefined, null, { parts: was, merge: S.trackedDoc }), 'word/document.xml').match(/<w:del [\s\S]*?<\/w:del>/g) ?? [];
+  const lineBreaks = (marks) => marks.filter((m) => /<w:br\/>/.test(m)).length;
+  const loose = gone(keptWords.parts), set11 = gone(dressed(keptWords, { firstLine: true }).parts);
+  const win = fs.readFileSync(path.join(SRC, 'reorg/ExportWindow.tsx'), 'utf8'), reads = win.match(/^.*keptDoc\(entryId,.*$/gm) ?? [];
+  ok('WD11 with her changes shown and her paragraphs indented, a line she did not change is not marked, and the window sets the words as kept as it sets hers', lineBreaks(loose) > 0 && lineBreaks(set11) === 0 && set11.length > 0 && reads.length === 2 && reads.every((l) => /formatted\(/.test(l)), { premise: lineBreaks(loose), set: lineBreaks(set11), shown: set11.length, reads: reads.map((l) => l.trim().slice(0, 90)) });
 
   // ---- the PDF
   const fontsOf = async (family) => Promise.all(['latin-400-normal', 'latin-ext-400-normal'].map(async (s) => S.readWoff(new Uint8Array(fs.readFileSync(path.join(DESKTOP, 'node_modules/@fontsource', family, 'files', `${family}-${s}.woff`))), family === 'courier-prime' ? undefined : 'x')));
