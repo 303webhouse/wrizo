@@ -2,7 +2,7 @@
 // it may not name, invent, describe or decide, and only a question ever comes back. This is the app's own reading of a reply, pure: what passes What's Missing? (studioDrops.ts: one sentence ending in "?", no offer,
 // no name that is not in what was sent, no word that is neither hers nor on the fixed list), and two things more: each line opens with a plain question word, and none holds "or" (a choice offered is an invention).
 // Nothing here reaches a screen or a model: the road is built separately and stays shut until Nick has read its sentence.
-import { forms, isCleanQuestion, newNames, questionLines, saysHeOrShe, strangeWords, stripBullet } from './studioDrops';
+import { forms, isCleanQuestion, newNames, questionLines, saysHeOrShe, straight, strangeWords, stripBullet } from './studioDrops';
 import { FUNCTION_WORDS, GENERAL_WORDS } from './studioWords';
 
 export { strangeWords };   // the measure counts them: the fixed list is widened only by a ruling
@@ -12,7 +12,7 @@ const CHOICE = /\bor\b/i;
 export const QUESTIONS_MOST = 5;
 export const INTERVIEW_WORDS = 25;
 
-const wordsIn = (s: string): string[] => s.toLowerCase().match(/[a-z][a-z'’-]*/g) ?? [];
+const wordsIn = (s: string): string[] => straight(s).toLowerCase().match(/[a-z][a-z'-]*/g) ?? [];
 
 // INTERVIEW DOES NOT SEND AGAIN A LINE SHE HAS BEEN ASKED ABOUT (the first measure, Dec 24: with the line still there it asked about it again in 14 of 15 presses; told not to, it was thrown out instead). A sentence of
 // the Card, or a field, has been asked about when an asked question holds one of its words, her Card's name and the little words aside. Where nothing would be left, the whole Card goes.
