@@ -67,7 +67,9 @@ try {
     for (let k = 0; k < 40 && !(await ev("!!document.querySelector('[data-reorg-pub] .wz-pub-ends')")); k += 1) await sleep(250);
     await sleep(1500);
     const view = await ev(`(() => { const v = document.querySelector('[data-reorg-pub]'); if (!v) return null; const ends = v.querySelector('.wz-pub-ends'), cited = v.querySelector('[data-pub-part="cited"]'); return { head: ends ? ends.getAttribute('data-head') : null, cited: !!cited, before: !!(ends && cited && !cited.contains(ends) && (ends.compareDocumentPosition(cited) & Node.DOCUMENT_POSITION_FOLLOWING)) }; })()`);
-    ok('GL6 in the reading view the notes stand under "Notes" before her Works Cited; the foot said 3 pages', f4?.[1] === 3 && opened && view?.before === true && view.head === 'Notes', { f4, opened, view });
+    // SUPERSEDED (EXPORT, Dec 25): the Works Cited Section adds a page to the two of words and the one of Notes, so the foot says 4, never 3; this line never passed.
+    // ok('GL6 in the reading view the notes stand under "Notes" before her Works Cited; the foot said 3 pages', f4?.[1] === 3 && opened && view?.before === true && view.head === 'Notes', { f4, opened, view });
+    ok('GL6b in the reading view the notes stand under "Notes" before her Works Cited; the foot said 4 pages (two of words, the notes, the list)', f4?.[1] === 4 && opened && view?.before === true && view.head === 'Notes', { f4, opened, view });
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
 console.log(`EXPORT-GUIDES-LIVE-DEC25 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
