@@ -164,7 +164,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('page', 'findNewPage', ['findLeftRail'], 'page', ['start', 'write something', ...making('page', 'story')], { go: 'new' }),
   tool('board', 'findNewBoard', ['findLeftRail'], 'board', making('board'), { go: 'new' }),
   // forty pages from the keyboard (NOMAD, Dec 26): "script" and "new script" found nothing, and "screenplay" found a Board only. It makes one at once, as New's own tile does
-  tool('script', 'findNewScript', ['findLeftRail'], 'page', ['screenplay', 'teleplay', 'stage play', ...making('script', 'screenplay')], { go: 'script' }),
+  tool('script', 'findNewScript', ['findLeftRail'], 'page', ['screenplay', 'teleplay', ...making('script', 'screenplay')], { go: 'script' }),   // (a stage play is its own preset, with a play's page)
   // FABLE'S LIST (Dec 25, 2:23 am): each a thing a writer types
   tool('track', 'trackChanges', ['inkLetterText'], 'check', ['track changes', 'revisions', 'redline', 'suggestions', 'edits', 'what did i change', 'what changed'], { press: ['[data-mode-key="revise"]', front('text')], light: '[data-track-switch]', needs: 'prose' }),
   tool('comment', 'marksComment', ['findFeedback'], 'note', ['comment', 'note in the margin', 'annotate'], { go: 'comment', needs: 'prose' }),
