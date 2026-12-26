@@ -294,6 +294,12 @@ export function nativeRange(text: string, s: number, e: number): { s: number; e:
   return { s, e };
 }
 
+/** Where what she types over a chosen stretch ends. Lines taken whole keep the break behind them: a triple click takes her paragraph with its break, and the paragraph under it came up onto her new words (Fable, Dec 26). */
+export function overLines(text: string, s: number, e: number, ins: string): number {
+  if (e <= s || !ins || ins.endsWith('\n') || text[e - 1] !== '\n') return e;
+  return s <= lineAt(text, s).leadEnd ? e - 1 : e;
+}
+
 /** Rule 3, Backspace at a collapsed caret. */
 function backspaceAtCore(text: string, p0: number): EditResult | null {
   const p = snapCaret(text, p0);

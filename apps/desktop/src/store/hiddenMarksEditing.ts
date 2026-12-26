@@ -15,7 +15,7 @@
 // two formats - the plain characters for other apps, Wrizo's own markup beside them (store/clipboardFormat.ts) - and a cut then deletes
 // through replaceRange, the same rule a native cut's input rebuild applied (it has to: once the clipboard is written, the browser deletes
 // nothing).
-import { backspaceAt, closersAt, deleteAt, enterAt, escapeTyped, nativeRange, reabsorb, replaceRange, snapCaret, snapCaretAfterClick, stepLeft, stepRight, wordBackspaceAt, wordDeleteAt, type EditResult } from './hiddenMarks';
+import { backspaceAt, closersAt, deleteAt, enterAt, escapeTyped, nativeRange, overLines, reabsorb, replaceRange, snapCaret, snapCaretAfterClick, stepLeft, stepRight, wordBackspaceAt, wordDeleteAt, type EditResult } from './hiddenMarks';
 import { extendSelection, placeCaret, selectionEnds } from './hiddenMarksDom';
 import { revealCaret } from './caretInView';
 import { boxedHere, caretX, stepLine } from './lineSteps';
@@ -129,7 +129,7 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     const maxS = Math.min(T.length - Math.max(P, before.end), after.length - P);
     while (S < maxS && T[T.length - 1 - S] === after[after.length - 1 - S]) S++;
     const ins = after.slice(P, after.length - S);
-    let span = nativeRange(T, P, T.length - S);
+    let span = nativeRange(T, P, before.end > before.start ? overLines(T, P, T.length - S, ins) : T.length - S);
     if (span.s === span.e && ins === '') return null;
     // a note's mark is one thing to an edit too (a phone's Backspace comes this way, with no key): cut into, it goes whole; a note line's lead is left standing
     if (reorgFor(getTheme())) {
