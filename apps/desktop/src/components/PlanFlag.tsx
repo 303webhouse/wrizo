@@ -1,5 +1,4 @@
 import { useDeskLexicon } from '../store/deskLexicon';
-import { docCalled, unnamedDoc } from '../store/docName';
 import { firstLine } from '../store/entryText';
 import { getJournalEntry, getPairedPageId, getProject, isAutoSet, peekJournalEntries } from '../store/persistence';
 import { compareSections } from '../store/place';
@@ -13,11 +12,8 @@ export function pageCalled(page: JournalEntry): string {
   const set = page.projectId ? getProject(page.projectId) : null;
   const others = set && !isAutoSet(set) ? peekJournalEntries().filter((e) => e.projectId === set.id && !e.deletedAt && e.pageType !== 'board' && e.id !== page.id) : [];
   const leads = !!set && !isAutoSet(set) && !others.some((e) => compareSections(e, page) < 0);
-  const short = (words: string): string => (words.length > 44 ? `${words.slice(0, 44).replace(/\s+\S*$/, '')}…` : words);
-  // a whole of several Sections goes by the document's one name (store/docName.ts: hers, else the first words of the first Section that has any)
-  if (set && leads && others.length) return unnamedDoc(set.title) ? short(docCalled(set)) : set.title.trim();
-  const whole = set && leads && !unnamedDoc(set.title) ? set.title.trim() : '';
-  return whole || page.pageSettings?.name?.trim() || short(firstLine(page.text)) || 'Untitled';
+  const whole = leads ? set.title.trim() : '', words = firstLine(page.text), cut = words.length > 44 ? `${words.slice(0, 44).replace(/\s+\S*$/, '')}…` : words;
+  return (whole !== 'Untitled' ? whole : '') || (leads && others.length ? '' : page.pageSettings?.name?.trim()) || cut || 'Untitled';
 }
 /** An untitled Plan Board goes by its Page's name (the rail's own rule since PW1). Any other entry has no name from here (null). */
 export function planName(e: JournalEntry, suffix: string): string | null {
