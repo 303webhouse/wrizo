@@ -33,6 +33,7 @@ import { ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, wearPicked, ha
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { ExportDrawingNote } from './ExportDrawingNote';
+import { withInk } from './publishInk';
 
 const ExportWorldPack = lazy(() => import('./ExportWorldPack'));   // her world's side of the window: loaded when she asks for it
 const ExportProject = lazy(() => import('./ExportProject'));   // every Page of her Project as one file: loaded when she asks for it
@@ -144,15 +145,26 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     return () => { live = false; window.clearTimeout(later); };
   }, [way, read, format, offKey, none]);   // eslint-disable-line react-hooks/exhaustive-deps
 
+  // HER DRAWING IN THE PICTURES OF WORD, THE WEB PAGE AND THE E-BOOK (Fable, Dec 25, 11:45): her work with each mark as a picture after its paragraph, measured and drawn once the way is chosen
+  const [drawnOn, setDrawnOn] = useState<{ from: PubDoc; made: PubDoc } | null>(null);
+  useEffect(() => {
+    let live = true;
+    if (!doc || none || submitting || (way !== 'docx' && way !== 'html' && way !== 'epub')) return undefined;
+    void withInk(doc, ids, true).then((made) => { if (live && made !== doc) setDrawnOn({ from: doc, made }); }, () => {});
+    return () => { live = false; };
+  }, [way, doc, offKey, submitting, none]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const seen = drawnOn && drawnOn.from === doc && !submitting ? drawnOn.made : doc;
+
   // the e-book's beginning is its own first chapter, laid by the writer of the file (loaded when she chooses it)
   useEffect(() => {
     let live = true;
     if (way !== 'epub' || !doc || none) { setBook(''); return undefined; }
     const off2 = pickOff(entryId);
-    void import('./publishEpub').then((m) => m.epubOpening(doc, doc.parts.length > 1 ? doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id) : null, planNow()))
+    const shown_ = seen ?? doc;
+    void import('./publishEpub').then((m) => m.epubOpening(shown_, shown_.parts.length > 1 ? shown_.parts.filter((p) => !off2.has(p.id)).map((p) => p.id) : null, planNow()))
       .then((html) => { if (live) setBook(html); }, () => { if (live) setBook(''); });
     return () => { live = false; };
-  }, [way, doc, offKey, plan, none]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [way, seen, offKey, plan, none]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // the other four ways show the file's own beginning, by the writer the file is made by (Word takes the web page's words, laid the same): its title, the Plan if it goes, the first Section under its name. Cut after a sheetful, so a long Section draws no more than that.
   const opens = useMemo(() => {
@@ -160,13 +172,13 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     const off2 = pickOff(entryId);
     // its first Section as the whole file makes it: a list that builds itself lists what goes out with it, so it is built here from all of that, never from itself alone (which lists nothing, and showed a blank page)
     const web = way === 'docx' || way === 'html';
-    const all = chosenParts(doc.parts, doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id));
+    const all = chosenParts((seen ?? doc).parts, (seen ?? doc).parts.filter((p) => !off2.has(p.id)).map((p) => p.id));
     // (her Map and her Family Tree write nothing where words alone go: the beginning shown there is the first Section that does)
     const one = (web ? all : all.filter((p) => !p.pictured && !(p.bare && !p[way === 'txt' ? 'txt' : 'md'].trim()))).slice(0, 1).map((p) => ({ ...p, builds: undefined }));
     const text = publicationText(doc.title, one, web ? 'html' : way, null, planNow()).content;
     const end = web ? text.indexOf('</p>', SHEETFUL) : -1;
     return web ? (end < 0 ? text : text.slice(0, end + 4)) : text.slice(0, SHEETFUL);
-  }, [way, doc, offKey, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [way, doc, seen, offKey, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { fillPictures(ref.current); wearPicked(opens); }, [opens]);   // the pictures in the beginning shown
   useEffect(() => { wearPicked(book); }, [book]);

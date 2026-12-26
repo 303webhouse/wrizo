@@ -7,6 +7,7 @@
 //   DP5  Web page: each after its paragraph
 //   DP6  E-Book: the same, each a file of its own
 //   DP7  Markdown and Plain Text hold words only, and only there does the window say the drawing stays
+//   DP8  the window's pictures of Word, the web page and the E-Book show the three, as the PDF's does (Fable, Dec 25, 11:45)
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -17,7 +18,7 @@ const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }); };
-const EXPECTED = 7;
+const EXPECTED = 8;
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const SEA = 'The ferry had not run since the spring tides, and the keeper of the landing wrote each day in a book that nobody else was meant to read.';
 const OPEN = ['First', 'Second', 'Third', 'Fourth'];
@@ -70,10 +71,16 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('[data-export-window] [data-export-way=\"docx\"]')", { label: 'the window', timeout: 20000 });
   await sleep(900);
   const line = () => ev("document.querySelectorAll('[data-export-window] [data-export-drawn]').length");
-  const lines = {};
+  const lines = {}, shown = {};
   const file = async (way) => {
     if (!(await press(`[data-export-way="${way}"] .wz-export-pick`, 2000))) return null;
     lines[way] = await line();
+    if (way === 'docx' || way === 'html' || way === 'epub') {
+      const sel = `[data-export-window] [data-export-sheet="${way}"] img[alt="Her drawing"]`;
+      await app.waitFor(`document.querySelectorAll('${sel}').length === 3`, { label: way + ' picture', timeout: 8000 }).catch(() => {});
+      shown[way] = await ev(`document.querySelectorAll('${sel}').length`);
+      await frame(`inplace-3-${way}-window`);
+    }
     const before = await ev('window.__blobs.length');
     await press('[data-export-go]', 3500);
     await app.waitFor(`window.__blobs.length > ${before}`, { label: way + ' file', timeout: 30000 }).catch(() => {});
@@ -115,6 +122,7 @@ await withHarness(async (app) => {
   const chapters = Object.entries(e).filter(([k]) => /\.x?html$/.test(k)).map(([, v]) => v.toString('utf8')).join(' ');
   ok('DP6: the E-Book: the same, each a file of its own', Object.keys(e).filter((k) => /images\/.*\.jpg$/.test(k)).length === 3 && J(after(chapters)) === J(['Second', 'Third', 'Fourth']), { files: Object.keys(e), after: after(chapters) });
   const md = (await file('md'))?.toString('utf8') ?? '', txt = (await file('txt'))?.toString('utf8') ?? '';
+  ok('DP8: the window’s pictures of Word, the web page and the E-Book show the three', shown.docx === 3 && shown.html === 3 && shown.epub === 3, { shown });
   ok('DP7: Markdown and Plain Text hold words only, and only there does the window say the drawing stays', md.includes('Fourth of them') && !/data:image|!\[|Hand-drawn/.test(md + txt) && lines.md === 1 && lines.txt === 1 && lines.docx === 0 && lines.pdf === 0 && lines.html === 0 && lines.epub === 0, { lines });
 });
 
