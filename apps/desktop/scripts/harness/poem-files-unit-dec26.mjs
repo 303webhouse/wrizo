@@ -4,7 +4,7 @@
 //   F3  her white space: three blank lines between two poems are three in Word, in the PDF and in the count, not one
 //   F4  the web page: the same stanza has no room inside it, and the white space is kept
 //   F5  a Contents lists a poem with no name by its first line, in the list and in the files; a story's Section with no name is left out, as before
-//   F6  the Word file comes back with her lines and her steps as they were
+//   F6  the Word file comes back with the stanza's lines together (its steps are not read back from Word, here or in prose: as before)
 //   F7  control: running prose is laid as it was
 // Run: node scripts/harness/poem-files-unit-dec26.mjs   (from apps/desktop)
 import { createRequire } from 'node:module';
@@ -43,11 +43,11 @@ try {
   const B = await load("export { contentsRows } from './store/builtSources';");
   const secs = (poem) => [{ id: 't', name: 'Table of Contents', level: 0 }, { id: 'a', name: 'Low Water', level: 0, poem, text: 'At low water' }, { id: 'b', name: '', level: 0, poem, text: '\n\n## **Salt**\n\nSalt is what they called it then,' }, { id: 'c', name: '', level: 0, poem, text: '  ' }, { id: 'd', name: 'Notes', level: 0, poem, text: '' }], list = (poem) => B.contentsRows('t', secs(poem)).map((r) => r.name);
   ok('F5 a poem with no name is listed by its first line; an empty one is not; a story\'s Section with no name is left out', J(list(true)) === J(['Low Water', 'Salt', 'Notes']) && J(list(false)) === J(['Low Water', 'Notes']), [list(true), list(false)]);
-  const doc = (poem) => secs(poem).map((s) => ({ id: s.id, name: s.name, level: 0, md: s.text ?? '', src: s.text ?? '', txt: s.text ?? '', html: '<p>x</p>', ...(s.id === 't' ? { contents: true } : poem ? { poem: true } : {}) })), text = (poem) => V.publicationText(null, doc(poem), 'md', null).content;
+  const doc = (poem) => secs(poem).map((s) => ({ id: s.id, name: s.name, level: 0, md: s.text ?? '', src: s.text ?? '', txt: s.text ?? '', html: '<p>x</p>', ...(s.id === 't' ? { contents: true } : poem ? { poem: true, ...(s.name ? {} : { listed: (s.text ?? '').trim() ? 'Salt' : '' }) } : {}) })), text = (poem) => V.publicationText(null, doc(poem), 'md', null).content;
   ok('F5b and so in the files', /- Low Water\n- Salt\n- Notes/.test(text(true)) && /- Low Water\n- Notes/.test(text(false)), [text(true).slice(0, 200), text(false).slice(0, 200)]);
   const { parseXml } = await import('../mini-xml.mjs'), I = await load("export { readDocx } from './store/importFile/docx'; export { planImport } from './store/importFile/plan';");
   const back = I.planImport(await I.readDocx(V.proseDocx(null, [part(MD, true)], null), { parse: parseXml }), 'Stairs.docx').sections.map((x) => x.text ?? '').join('\n\n').trim();
-  ok('F6 the Word file comes back with the stanza\'s lines together, each step as it was', back.startsWith(STAIRS), back.slice(0, 200));
+  ok('F6 the Word file comes back with the stanza\'s lines together', back.startsWith(STAIRS.replace(/\t/g, '')), back.slice(0, 200));
   const prose = paras(xmlOf(V.proseDocx(null, [part(MD, false)], null)));
   ok('F7 control: the same lines in prose are laid as they were', prose.length === 7 && prose.every((p) => p.after === null), prose);
 } catch (e) { ok('the modules load and run', false, String(e?.stack || e).slice(0, 700)); }

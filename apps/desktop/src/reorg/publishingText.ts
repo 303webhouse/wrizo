@@ -11,7 +11,6 @@
 //   - A Part with no words and no name goes out as nothing.
 
 import type { SceneAs } from '../store/markRuns';
-import { poemLine } from '../store/entryText';
 
 export type PubFormat = 'md' | 'txt' | 'html';
 
@@ -58,6 +57,8 @@ export interface PubPart {
   pictured?: boolean;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
   contents?: boolean;
+  /** a poem with no name: what a Contents lists it by, its first line (store/entryText.ts poemLine) */
+  listed?: string;
   /** a list of sources (its template is the bibliography): each entry hangs, as on her Page */
   hang?: boolean;
   /** those rows, once chosen: Word and the PDF set each with its page */
@@ -157,7 +158,7 @@ function withLists(picked: PubPart[]): PubPart[] {
   return made.flatMap((p, i) => {
     if (!p.contents) return [p];
     // (a Map with no land to draw puts nothing in the file, so it is not listed)
-    const toc = made.slice(i + 1).map((x) => { const q = x as PubPart & { poem?: true }; return q.poem && !x.name.trim() ? { ...x, name: poemLine(x.src ?? x.md) } : x; }).filter((x) => x.name.trim() && !(x.bare && !x.html.trim()) && (!x.matter || x.matter === 'about')).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...((x.bare && x.matter !== 'about') || x.pictured ? { bare: true } : {}) }));
+    const toc = made.slice(i + 1).map((x) => (x.name.trim() || !x.listed ? x : { ...x, name: x.listed })).filter((x) => x.name.trim() && !(x.bare && !x.html.trim()) && (!x.matter || x.matter === 'about')).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...((x.bare && x.matter !== 'about') || x.pictured ? { bare: true } : {}) }));
     return toc.length ? [{ ...p, toc, ...contentsWords(toc) }] : [];
   });
 }
