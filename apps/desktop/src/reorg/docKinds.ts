@@ -1,5 +1,4 @@
 import type { StyleGuide } from '../types';
-import { presetLabels } from '../store/presetLabels';
 
 // THE DOC'S KIND MENU, ITS PURE HALF (Fable, Nov 20, 4:15 pm: "NICK APPROVED the Doc presets as drafted (claude/wrizors/kind-menu-presets-draft.md): Style Guide (None / MLA / APA / Chicago / AP: Page Setup and the sources Part's name),
 // the presets (empty, named Parts; in a Doc with words they go after hers, nothing of hers moves), Special Parts in their right places, Page Setup moved in"). No store, no React: the words of the draft as data and the rules as functions,
@@ -226,7 +225,6 @@ const STAGE_PRESETS: readonly Preset[] = [
   play('ten-minute-play', 'Ten-Minute Play', ['Title Page', 'Characters', 'The Play']),
 ];
 export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS];
-presetLabels(PRESETS.map((p) => p.label));   // (a Page still called by one has no name of hers yet: store/docName.ts)
 
 /** SESSION NOTES (build step 3, slice S2): behind the Plan's switch, so it is not in the list above; reorg/story/storyGate.ts adds it. */
 export const SESSION_NOTES_PRESET: Preset = { ...std('session-notes', 'creative', 'Session Notes', ['Session 1']), docKind: 'session-notes' };
