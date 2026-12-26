@@ -2,6 +2,7 @@
 //   M1  each Board's square (and its row's icon, for a Board in no Project) holds the mark of what the Board holds; in the three looks
 //   M2  the mark is seen: it stands inside its square, well apart in tone from the card stock (a row with no square keeps the list's own icon tone), and no two kinds draw the same strokes
 //   M3  nothing is written: the Boards' cards and words are as they were
+//   M4  Nomad draws none of our marks (Fable, Dec 25, 11:45 pm: only the signs Nick drew): the rows stand, with no mark of ours in them
 //   C0  every page and control was reached
 // Run: node scripts/harness/board-marks-dec25.mjs (from apps/desktop; a box turn, or Actions). WS_FRAMES keeps a picture of the list in each look.
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), AT = '2026-04-01T00:00:00.000Z';
 const FRAMES = process.env.WS_FRAMES || '';
-const NAMES = ['M1', 'M2', 'M3', 'C0'];
+const NAMES = ['M1', 'M2', 'M3', 'M4', 'C0'];
 let fails = 0, count = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const card = (id, text, extra = {}) => ({ id, kind: 'text', text, x: 0.1, y: 0.1, w: 0.18, h: 0.1, z: 1, updatedAt: AT, ...extra });
@@ -76,6 +77,14 @@ await withHarness(async (app) => {
   ok('M1 each square holds the mark of what its Board holds, in the three looks', wrong.length === 0, wrong);
   const shared = Object.values(drawn).filter((s) => s.size > 1).map((s) => [...s]);
   ok('M2 each mark stands inside its square, seen against what is under it, and no two kinds draw the same strokes', wrong.length === 0 && unseen.length === 0 && shared.length === 0, { unseen, shared, wrong: wrong.length });
+  await ev("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); localStorage.setItem('wrizo-theme', 'nomad'); history.replaceState(null, '', '/?reorg=1#/page/bm-page'); null");
+  await app.reload(); await app.waitFor("!document.querySelector('.wz-splash')", { label: 'Nomad', timeout: 30000 }).catch(() => {}); await sleep(3000);
+  await ev("document.querySelector('[data-reorg-rail] [data-category=\"plan\"]')?.click(); null"); await sleep(1500);
+  await ev("[...document.querySelectorAll('.wz-one-folds .wz-one-open[aria-expanded=\"false\"]')].forEach((b) => b.click()); null"); await sleep(900);
+  const nomad = await ev("({ theme: document.documentElement.getAttribute('data-theme'), rows: document.querySelectorAll('[data-entry-id^=\"bm-\"]').length, ours: [...document.querySelectorAll('[data-entry-id^=\"bm-\"] .wz-kind-mark')].filter((m) => getComputedStyle(m).display !== 'none' && m.getBoundingClientRect().width > 0).length })");
+  if (FRAMES) fs.writeFileSync(path.join(FRAMES, 'board-marks-nomad.png'), Buffer.from(await app.screenshot(), 'base64'));
+  if (nomad.theme !== 'nomad' || nomad.rows < 10) unreached.push('nomad: ' + J(nomad));
+  ok('M4 Nomad draws none of our marks in the list: the rows stand, with no mark of ours', nomad.theme === 'nomad' && nomad.rows >= 10 && nomad.ours === 0, nomad);
   const after = await stored();
   ok('M3 the Boards keep their cards and words: nothing is written', J(after) === J(before), { before: before.length, after: after.length });
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
