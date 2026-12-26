@@ -41,6 +41,8 @@ try { await withHarness(async (app) => {
   const words = () => ev("document.querySelector('.forward-only-editor')?.textContent ?? null");
   const select = (piece) => ev(`(() => { const el = document.querySelector('.forward-only-editor'); el.focus(); const all = el.textContent, at = all.indexOf(${J(piece)}); if (at < 0) return false; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n, seen = 0, a = null, b = null; while ((n = w.nextNode())) { const to = seen + n.length; if (!a && at < to) a = [n, at - seen]; if (at + ${piece.length} <= to) { b = [n, at + ${piece.length} - seen]; break; } seen = to; } const r = document.createRange(); r.setStart(...a); r.setEnd(...b); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()`);
   const grey = () => ev("(() => { const h = CSS.highlights.get('wz-copy-gone') || CSS.highlights.get('wz-copy-gone-pale'); return h ? [...h].map((r) => r.toString()).join('|') : ''; })()");
+  // how much of the copy she sees: every fade over it, and whose it is
+  const seen = () => ev("(() => { let e = document.querySelector('.wz-copy-paper'), all = 1; const by = []; while (e && e.nodeType === 1) { const o = parseFloat(getComputedStyle(e).opacity), f = getComputedStyle(e).filter; if (o < 1 || f !== 'none') by.push(String(e.className).slice(0, 80) + ' ' + o + ' ' + f); all *= o; e = e.parentElement; } return { all: Math.round(all * 100) / 100, by }; })()");
   const rects = () => ev("(() => { const b = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), w: Math.round(r.width) }; }; return { page: b('.desk-frame-stage .mode-page'), copy: b('.wz-copy'), front: !!document.querySelector('.wz-sliver-grip[aria-expanded=\"true\"]'), back: !!document.querySelector('.wz-tutor-grip[aria-expanded=\"true\"]') }; })()");
   // the Text menu, opened as Find or Do and a right-click open it (pressing its lit tab again would shut it)
   const textMenu = async () => { await ev("window.wrizoOpenMenuAt('text')"); await until("!!document.querySelector('.wz-sliver[data-open=\"true\"] [data-copies]')"); await sleep(500); };
@@ -102,6 +104,9 @@ try { await withHarness(async (app) => {
   await app.typeKeys(' Then nothing.');
   await sleep(400);
   ok('S4: she writes on, and the copy stands', !!(await rects()).copy && (await words()).includes('Then nothing.'));
+  await sleep(1600);
+  const lit1 = await seen();
+  ok('S4: and it stands as bright as before while she writes (it is there to be read)', lit1.all >= 0.99 && !lit1.by.length, J(lit1));
 
   const before = await words();
   await click('[data-copy-bring]');
@@ -194,6 +199,9 @@ try { await withHarness(async (app) => {
   const sc = await ev("({ lines: [...document.querySelectorAll('.wz-copy-line')].map((l) => [l.dataset.el, l.textContent, l.hasAttribute('data-gone')]) })");
   ok('S11: the copy reads as a script, and the line she changed is marked', typed.includes('Twelve.') && sc.lines.length === 4 && sc.lines[2][0] === 'character' && sc.lines[3][1] === 'Eleven.' && sc.lines[3][2] === true && sc.lines[1][2] === false, J({ typed, sc }));
   await shot('machina-script-2560');
+  const lit2 = await seen();
+  ok('S11: the script\'s copy is as bright while she writes', lit2.all >= 0.99 && !lit2.by.length, J(lit2));
+  ok('S11: its count is of the script\'s words', /\\b[1-9]\\d* words/.test(await ev("document.querySelector('.wz-copy-meta').textContent")), await ev("document.querySelector('.wz-copy-meta').textContent"));
   await click('[data-copy-bring]'); await sleep(900);
   const scriptBack = await lines();
   await ev("(() => { const e = [...document.querySelectorAll('.script-el, .script-el-active')].find((x) => x.textContent === 'Eleven.'); e?.click(); return true; })()"); await sleep(300);

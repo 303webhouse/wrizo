@@ -6,7 +6,7 @@ import { flushNow, generateId, getJournalEntryIncludingDeleted, getProject } fro
 import { COPY_PREFIX, copyRows, copyText, heldSets, putCopyRow, type CopyHead, type CopyRow } from './persistence/copies';
 import { docCalled } from './docName';
 import { wordCount } from './wordCount';
-import { pageBodyFormatted } from './pageExport';
+import { pageBodyBare, pageBodyFormatted } from './pageExport';
 import { stripLine } from './markRuns';
 import { docOfPage, keptOf } from '../reorg/pageActs';
 import type { DownloadCopy } from './accountExportFiles';
@@ -46,7 +46,7 @@ export function saveCopy(pageId: string, name = ''): string | null {
   const doc = docOfPage(pageId);
   if (!doc) return null;
   const sections = doc.parts.map(sectionAsSaved);
-  const head: CopyHead = { copy: 1, set: doc.set?.id ?? null, page: pageId, name: name.trim().slice(0, 120), at: new Date().toISOString(), words: sections.reduce((n, s) => n + wordCount(s.text ?? ''), 0) };
+  const head: CopyHead = { copy: 1, set: doc.set?.id ?? null, page: pageId, name: name.trim().slice(0, 120), at: new Date().toISOString(), words: sections.reduce((n, s) => n + wordCount(s.pageType === 'script' ? pageBodyBare(s) : s.text ?? ''), 0) };
   const id = COPY_PREFIX + generateId();
   putCopyRow(id, `${JSON.stringify(head)}\n${JSON.stringify(sections)}`);
   flushNow();
