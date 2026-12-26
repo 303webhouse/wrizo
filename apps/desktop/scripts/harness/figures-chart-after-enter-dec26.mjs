@@ -1,4 +1,5 @@
 // CHART AFTER SHE HAS TYPED ON (INK; walk 5, Dec 26: the press did nothing once she had pressed Enter below a table). A paper Page, the Figures tab, real presses.
+// (Its first run pressed the instant the pointer arrived and hit the faded menu's frame: the script's fault, not the app's.)
 //   CE1  Chart pressed on a Page as it opens: its boxes come up
 //   CE2  she closes it, puts her caret at the end, presses Enter, and presses Chart: its boxes come up
 //   CE3  she types a line, and presses Chart: its boxes come up
@@ -13,7 +14,8 @@ const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const until = (cond, label, timeout = 30000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
-  const press = async (sel, wait = 1200) => { const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`); if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
+  const press = async (sel, wait = 1200) => { const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`); if (!p) return false; await app.mouseMove(p.x - 6, p.y - 6); await app.mouseMove(p.x, p.y); await sleep(700);   // (the menu is faded while she types: her pointer wakes it before she presses, as a hand does)
+  await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
