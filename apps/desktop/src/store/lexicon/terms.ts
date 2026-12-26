@@ -742,7 +742,7 @@ export type DeskTermId =
   // KEYBOARD SHORTCUTS (wave four)
   | 'keysTitle' | 'keysGroupWriting' | 'keysGroupMoving' | 'keysGroupBoards' | 'keysGroupWindows' | 'keysBold' | 'keysItalic' | 'keysUnderline'
   | 'keysStrike' | 'keysUndo' | 'keysRedo' | 'keysWordDelete' | 'keysIndent' | 'keysOutdent' | 'keysIndentParagraph' | 'keysSelectionMenu'
-  | 'keysScriptKind' | 'keysScriptNext' | 'keysScriptBack' | 'keysOfferName' | 'keysNewNote' | 'keysKeepNote' | 'keysQuickAdd' | 'keysLeave'
+  | 'keysScriptKind' | 'keysScriptNext' | 'keysScriptBack' | 'keysOfferName' | 'keysNewNote' | 'keysNewSection' | 'keysKeepNote' | 'keysQuickAdd' | 'keysLeave'
   | 'keysRowMove' | 'keysRowNest' | 'keysRowHandle' | 'keysStep' | 'keysFindNext' | 'keysFindBack' | 'keysNameCard' | 'keysLeavePage'
   | 'keysZoomIn' | 'keysZoomOut' | 'keysZoomTrue' | 'keysOpenCard' | 'keysCardMenu' | 'keysDeleteChosen' | 'keysLetGo' | 'keysPen'
   | 'keysEraser' | 'keysSelect' | 'keysTurn' | 'keysTurnFar' | 'keysSplitZoom' | 'keysFindOrDo' | 'keysAtNotFreeWrite' | 'keysFrontMenu' | 'keysBackMenu' | 'keysExport'

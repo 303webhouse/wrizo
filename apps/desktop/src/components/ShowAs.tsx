@@ -12,7 +12,7 @@ import { setStackView } from '../flux3/stackView';
 // icons moved them): the view's name comes out in the rail's small pop-up under its icon, while a pointer or the keyboard's focus rests on it. Flux's Stack too.
 
 const WORD: Record<BoardView, DeskTermId> = {
-  open: 'boardModeOpen', storyboard: 'boardModeStoryboard', outline: 'boardModeOutline', walk: 'boardModeWalk', flip: 'boardModeFlip', thumbnails: 'boardModeThumbs', table: 'boardModeTable', chart: 'viewLineage', web: 'boardModeWeb',
+  open: 'boardModeOpen', storyboard: 'boardModeStoryboard', outline: 'boardModeOutline', walk: 'boardModeWalk', flip: 'boardModeFlip', thumbnails: 'boardModeThumbs', table: 'boardModeTable', chart: 'viewLineage', web: 'boardModeWeb', time: 'boardViewTimeline',
 };
 
 const PATH: Record<BoardView, string> = {
@@ -27,6 +27,7 @@ const PATH: Record<BoardView, string> = {
   chart: 'M9 2a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM4 12a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM14 12a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM8 5.7L5 12.3M10 5.7l3 6.6M6 14h6',
   // one dot in the middle and three about it, joined (the Web; the dots are filled below)
   web: 'M9 9.5L4 4.5M9 9.5L14.5 6M9 9.5L7.5 15M14.5 6L15 12.5M15 12.5L7.5 15',
+  time: 'M2 9h14M5 9V5M9 9v4M13 9V5M3.5 3h3v2h-3zM7.5 13h3v2h-3zM11.5 3h3v2h-3z',
 };
 
 const WEB_DOTS = [[9, 9.5, 2], [4, 4.5, 1.4], [14.5, 6, 1.4], [15, 12.5, 1.2], [7.5, 15, 1.4]].map(([x, y, r]) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`).join('');
@@ -37,8 +38,8 @@ export function ViewIcon({ view }: { view: BoardView }) {
   );
 }
 
-export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick, words }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; web?: boolean; current: BoardView; onPick: (view: BoardView) => void;
-  /** the views as words, the daily ones in the row and the rest under More (the menu build brief, piece H); `extra` stands at the foot of More: the Board's own doors and its kind */ words?: { extra?: (close: () => void) => ReactNode; /** the word the Board's own canvas takes where it holds a land or events */ open?: 'map' | 'timeline'; /** it holds a family: its chart stands in the row */ family?: boolean } }) {
+export function ShowAs({ kind, deck, narrow, table, chart, web, time, current, onPick, words }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; web?: boolean; /** it holds events: her Timeline is a view of its own */ time?: boolean; current: BoardView; onPick: (view: BoardView) => void;
+  /** the views as words, the daily ones in the row and the rest under More (the menu build brief, piece H); `extra` stands at the foot of More: the Board's own doors and its kind */ words?: { extra?: (close: () => void) => ReactNode; /** the word the Board's own canvas takes where it holds a land */ open?: 'map'; /** it holds a family: its chart stands in the row */ family?: boolean } }) {
   const { t } = useDeskLexicon();
   // a drawing only (the button carries its name for a screen reader), laid over the room: it takes no press and moves nothing. Portalled to <body> so no strip can cut it.
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
@@ -49,7 +50,7 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick,
     setTip({ text, left: Math.round(r.left + r.width / 2), top: Math.round(r.bottom + 6) });
   };
   const hideTip = () => setTip(null);
-  const views: BoardView[] = [...viewsFor(kind, narrow, deck), ...(table ? ['table' as const] : []), ...(chart ? ['chart' as const] : []), ...(web ? ['web' as const] : [])];
+  const views: BoardView[] = [...viewsFor(kind, narrow, deck), ...(table ? ['table' as const] : []), ...(chart ? ['chart' as const] : []), ...(web ? ['web' as const] : []), ...(time ? ['time' as const] : [])];
   // More's list hangs from the body (the top row's own layer is under the Board): where it stands is read from its button when it opens
   const [more, setMore] = useState<{ left: number; top: number } | null>(null);
   const moreBtn = useRef<HTMLButtonElement>(null), moreMenu = useRef<HTMLDivElement>(null), byKey = useRef(false);   // opened by the keyboard, the list takes it (the walk with no mouse, Dec 25)
@@ -66,11 +67,11 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick,
     return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('keydown', key, true); };
   }, [more]);
   if (words) {
-    // a word stands only when the Board holds something for it (Fable, Dec 25, 1:58 am): a land or events name its canvas, a family its chart, and they stand first
+    // a word stands only when the Board holds something for it (Fable, Dec 25, 1:58 am): a land names its canvas, events their line (Dec 26), a family its chart, and they stand first
     const named = words.open ? 'open' : null, family = words.family && views.includes('chart') ? 'chart' : null;
-    const front = [named, family, named ? null : 'open', 'storyboard'].filter((v): v is BoardView => !!v && views.includes(v as BoardView)), rest = views.filter((v) => !front.includes(v));
+    const front = [named, named ? null : time ? 'time' : null, family, named ? null : 'open', 'storyboard'].filter((v): v is BoardView => !!v && views.includes(v as BoardView)), rest = views.filter((v) => !front.includes(v));
     // one set of words in every look (Fable, Dec 25, 4:00 am): a look's own name for a view is not used here
-    const said = (v: BoardView) => t(v === 'open' ? (words.open === 'map' ? 'boardViewMap' : words.open === 'timeline' ? 'boardViewTimeline' : 'boardViewCards') : v === 'chart' ? 'boardViewFamily'
+    const said = (v: BoardView) => t(v === 'open' ? (words.open === 'map' ? 'boardViewMap' : 'boardViewCards') : v === 'time' ? 'boardViewTimeline' : v === 'chart' ? 'boardViewFamily'
       : v === 'storyboard' ? 'boardViewStoryboard' : v === 'outline' ? 'boardViewOutline' : v === 'walk' ? 'boardViewWalk' : v === 'table' ? 'boardViewTable' : v === 'web' ? 'boardViewWeb' : WORD[v]);
     const one = (v: BoardView) => (
       <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={(e) => { if (e.detail === 0 && moreMenu.current?.contains(e.currentTarget)) moreBtn.current?.focus(); setMore(null); setStackView({ on: false }); onPick(v); }}><span className="show-as-word">{said(v)}</span></button>

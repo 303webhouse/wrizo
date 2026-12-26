@@ -242,6 +242,7 @@ export const CANONICAL_SETTINGS = {
   keysScriptBack: 'Kind of line before',
   keysOfferName: 'Connect the offered name',
   keysNewNote: 'New Note',
+  keysNewSection: 'New Section from your caret',
   keysKeepNote: 'Keep the Note',
   keysQuickAdd: 'Add the names',
   keysLeave: 'Leave',

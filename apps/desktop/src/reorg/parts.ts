@@ -32,7 +32,7 @@ import {
 } from '../store/persistence';
 import { getJournalEntryIncludingDeleted, restoreEntry } from '../store/persistence/restore';
 import { ensureSet, reorderSections } from '../store/place';
-import { firstPlainLine } from '../store/entryText';
+import { firstWords } from '../store/entryText';
 import { wordCount } from '../store/wordCount';   // the ONE word counter (c13-10f: no private copy)
 import { readMarks, closeMark } from '../store/markRuns';
 import { liveBoxes } from '../store/boxTombstones';
@@ -106,13 +106,7 @@ export interface Part {
   carries: boolean;
 }
 
-const FIRST_WORDS = 6;
-export const firstWords = (text: string, n: number = FIRST_WORDS): string => {
-  const line = firstPlainLine(text);
-  if (!line) return '';
-  const w = [...line.matchAll(/\S+/g)];
-  return w.length > n ? `${line.slice(0, (w[n - 1].index ?? 0) + w[n - 1][0].length)}...` : line;
-};
+export { firstWords };
 export const cleanName = (name: string): string => name.replace(/\s+/g, ' ').trim().slice(0, PART_NAME_MAX);
 // SCRIPT batch 3, item 13: an unnamed screenplay Part reads its first slugline, in capitals ('' when it has none); any other Part, its first words
 export const firstSlug = (e: JournalEntry): string => cleanName(e.script?.scenes.find(s => s.heading?.t === 'scene' && s.heading.text.trim())?.heading.text ?? '').toUpperCase();

@@ -43,9 +43,10 @@ export const num = (n: number): string => n.toLocaleString('en-US');
 export const newest = (a: JournalEntry, b: JournalEntry): number => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id);
 
 /** Her Projects, each by the name its lists show (the first one is My Project, whatever its drawer is stored as). */
+export const projectsNow = (t: (id: DeskTermId) => string): RailProject[] => railProjects('').map((p) => (p.drawer && isDefaultRoot(p.drawer) ? { ...p, name: t('placeRootName') } : p));
 export function useProjects(): RailProject[] {
   const { t } = useDeskLexicon();
-  return railProjects('').map((p) => (p.drawer && isDefaultRoot(p.drawer) ? { ...p, name: t('placeRootName') } : p));
+  return projectsNow(t);
 }
 
 /** The words the list says of a row: one set in every look. */
@@ -70,8 +71,9 @@ export function useOneWords() {
   const kindOfDoc = (d: RailDoc): string => (d.parts[0].pageType === 'script' ? 'script' : menuTypeOf(d.parts[0].id) ?? '');
   const wordsOfDoc = (d: RailDoc): number => d.parts.reduce((n, p) => n + wordsInTotal(p), 0);
   const changedOf = (d: RailDoc): string => d.parts.map((p) => p.updatedAt).sort().pop() as string;
+  const kindWord = (d: RailDoc): string => { const k = KIND_WORD[kindOfDoc(d)]; return t(k ?? 'olPage'); };
   const metaOf = (d: RailDoc): string => {
-    const kind = kindOfDoc(d), word = KIND_WORD[kind] ? t(KIND_WORD[kind]) : t('olPage');
+    const kind = kindOfDoc(d), word = kindWord(d);
     if (kind === 'script') {
       const scenes = d.parts.reduce((n, p) => n + sectionScenes(p.id).length, 0);
       return scenes ? `${word}, ${count(scenes, 'olSceneOne', 'olSceneMany')}, ${when(changedOf(d))}` : word;
@@ -94,7 +96,7 @@ export function useOneWords() {
     if (one === 'script') return count(docs.length, 'olScriptOne', 'olScriptMany');
     return count(docs.length, 'olPageOne', 'olPageMany');
   };
-  return { t, count, wordsStr, when, titleOf, docName, kindOfDoc, wordsOfDoc, metaOf, sorted, countLine };
+  return { t, count, wordsStr, when, titleOf, docName, kindOfDoc, kindWord, wordsOfDoc, metaOf, sorted, countLine };
 }
 
 export function Row({ icon, name, meta, right, tag, open, onPress, deep, current, entryId, docId, menu }: {

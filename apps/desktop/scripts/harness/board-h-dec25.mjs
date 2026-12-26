@@ -54,7 +54,7 @@ await withHarness(async (app) => {
   const press = async (sel, label) => { const c = await centre(sel); if (!c) { unreached.push(label ?? sel); return false; } await at(c.x, c.y); return true; };
   const right = async (x, y) => { await app.mouseMove(x, y); for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1, pointerType: 'mouse' }); await sleep(450); };
   const twice = async (x, y) => { await app.mouseMove(x, y); for (let i = 1; i <= 2; i += 1) { for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: i, pointerType: 'mouse' }); await sleep(80); } await sleep(900); };
-  const open = async (id) => { await ev("location.hash = '#/'; null"); await sleep(500); await ev(`location.hash = '#/page/${id}'; null`); /* from the desk, so nothing of the last Board stays open */ await soft(`!!document.querySelector('.board-canvas [data-box-id]') && location.hash === '#/page/${id}'`, `the Board ${id}`); await sleep(1300); };
+  const open = async (id) => { await ev("location.hash = '#/'; null"); await sleep(500); await ev(`location.hash = '#/page/${id}'; null`); /* from the desk, so nothing of the last Board stays open */ await soft(`!!document.querySelector('.board-canvas [data-box-id], [data-timeline-event]') && location.hash === '#/page/${id}'`, `the Board ${id}`); await sleep(1300); };
   const stored = async (id) => { await sleep(2400); await ev('window.wrizoFlushNow(); null'); await sleep(100); return ev(`window.wrizoStoredBoxes(${J(id)}).filter((b) => !b.deletedAt)`); };
   const words = () => ev("[...document.querySelectorAll('.wz-view-words:not(.wz-view-menu) > .show-as-btn')].map((b) => b.textContent.trim())");
   const esc = async () => { await app.key('Escape'); await sleep(300); };
@@ -166,7 +166,9 @@ await withHarness(async (app) => {
   await open('bh-map'); const mp = await words();
   const mapEdges = await ev("({ strip: !!document.querySelector('[data-board-strip]'), bring: !!document.querySelector('[data-board-edge=\"bring\"]') })");
   await frame('board-h-map');
-  ok('H3 Family, Timeline and Map stand first where the Board holds them; a Map keeps its own strip and our right edge', fam[0] === 'Family' && evs[0] === 'Timeline' && !evs.includes('Cards') && mp[0] === 'Map' && !mp.includes('Cards') && !mapEdges.strip && mapEdges.bring, { fam, evs, mp, mapEdges });
+  // SUPERSEDED (Fable, Dec 26: a Board's Timeline is a view of its own, her events along a line, so its canvas is Cards again; reorg/timeline/), verbatim:
+  //> ok('H3 Family, Timeline and Map stand first where the Board holds them; a Map keeps its own strip and our right edge', fam[0] === 'Family' && evs[0] === 'Timeline' && !evs.includes('Cards') && mp[0] === 'Map' && !mp.includes('Cards') && !mapEdges.strip && mapEdges.bring, { fam, evs, mp, mapEdges });
+  ok('H3 [successor] Family, Timeline and Map stand first where the Board holds them, and beside the line her Cards; a Map keeps its own strip and our right edge', fam[0] === 'Family' && evs[0] === 'Timeline' && evs[1] === 'Cards' && mp[0] === 'Map' && !mp.includes('Cards') && !mapEdges.strip && mapEdges.bring, { fam, evs, mp, mapEdges });
 
   // H10 a new Board
   await ev(`window.wrizoCreateJournalPage({ id: 'bh-new', text: 'New One', pageType: 'board', source: 'page', origin: 'loose', createdAt: new Date().toISOString(), boxes: [] }); window.wrizoFlushNow(); location.hash = '#/page/bh-new'; null`);

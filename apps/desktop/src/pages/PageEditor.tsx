@@ -19,7 +19,7 @@ import { StoryButton } from '../reorg/story/StoryViews';
 import { PublishView } from '../reorg/PublishView';
 import { BoardExportDoor, ExportWindowDoor, useExportDoor } from '../reorg/exportDoor';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
-import { joinPart, setPartTemplate, splitPart } from '../reorg/parts';
+import { ensureDoc, joinPart, setPartTemplate, splitPart, undoSplit, type SplitToken } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
 import { firstLine } from '../store/entryText';
 import { ForwardOnlyEditor, type EditorMode } from '../components/ForwardOnlyEditor';
@@ -74,7 +74,7 @@ import { specialOf } from '../reorg/docKinds';
 import { styleGuideOf, menuTypeOf } from '../reorg/docSettings';
 import { lineNumbersOn } from '../reorg/pageSetupScope';
 import { useWayBack } from '../components/useWayBack';
-import { takePartFocus } from '../reorg/partFocus';
+import { takePartFocus, wantPartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
 import { markerAt, markersIn, readNotes, splitAboveNotes } from '../reorg/footnotes';
 import { noteBase, numberNotes, type NoteBase } from '../store/noteMarks';
@@ -86,7 +86,7 @@ import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { readFigures } from '../store/figures';
 import { rememberOnce } from '../store/figureBaseline';
-import { sectionNameWanted } from '../reorg/menuCarry';
+import { movingToSection, NEW_SECTION, sectionNameWanted } from '../reorg/menuCarry';
 import { SHOW_SECTIONS } from '../reorg/worldDoor';
 import { BackBox } from '../reorg/BackBox';
 import { backPath } from '../reorg/world/worldTrip';
@@ -98,7 +98,7 @@ import { projectMilestones } from '../store/milestones';
 import { copyText } from '../store/clipboard';
 import { buildPageActions } from '../store/pageActions';
 import { later } from '../components/later';
-import { getSystemKind } from '../store/persistence';
+import { getSystemKind, purgeEntry } from '../store/persistence';
 import { ScriptEditor } from '../components/ScriptEditor';
 import { useLexicon } from '../store/themeLexicon';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -159,7 +159,9 @@ import { useExternalPageText } from './pageEditor/useExternalPageText';
 import { announceKeptBoth, noteMerge } from '../store/mergeNotice';
 import { mapCaretThrough, mergeText } from '../store/textMerge';
 import { throughArrival } from '../store/undoRebase';
-import { stepOwnAct } from '../store/ownAct';
+import { noteOwnAct, stepOwnAct } from '../store/ownAct';
+import { forgetPlace } from '../store/herPlaces';
+import { routeForEntry } from '../store/routeForEntry';
 import { CARET_HOME, CARET_PLACED } from '../store/caretPlaced';
 import { useStrayLetters } from '../store/strayLetters';
 import { lightPressed } from '../reorg/search/searchLight';
@@ -173,6 +175,10 @@ import { askMarks } from '../store/markEvents';
 import { readClipboardText } from '../store/clipboard';
 import { notePasteBlocked, shadowAllows } from '../store/voiceWall';
 import { docCalled } from '../store/docName';
+
+// the address's own state, never stored: on a new Section she made from the end of another, which one; on the Section she comes back to by Ctrl + Z, the one whose words come home (`homing`: what the cut was)
+const SECTION_AFTER = 'wrizo-section-after', SECTION_HOME = 'wrizo-section-home';
+let homing: SplitToken | null = null;
 
 /** W5 - the glow for a page born from a step: a STABLE ref callback (one function for the module), so a re-render never re-fires it; celebrateReturnChip itself is once-per-element. */
 const glowStepChip = (el: HTMLElement | null): void => { if (el) celebrateReturnChip(el); };
@@ -791,11 +797,11 @@ function PageEditorView({ id }: { id: string }) {
   // THE REORG - the Parts tab's "Split here" (Fable, Nov 19 9:20 pm; INK's splitPart): her words are saved first, then the Part is cut at her
   // caret (the editor's own plain offsets, the coordinates its text is stored in). The tail is a new Part directly below; this page keeps the head,
   // which the editor adopts through #76's own path (nothing unsaved here, so the stored head is shown). No caret in the page: nothing is cut.
-  const splitRef = useRef<NonNullable<PartsHost['splitHere']>>(() => ({ ok: false, why: 'text' }));
-  splitRef.current = () => {
+  const splitRef = useRef<(/** where to cut; absent: her caret */ at?: number) => ReturnType<NonNullable<PartsHost['splitHere']>>>(() => ({ ok: false, why: 'text' }));
+  splitRef.current = (at?: number) => {
     if (unbornRef.current) return { ok: false, why: 'text' };
     const ed = editorRef.current;
-    const sel = ed && ed.isConnected ? getSelectionOffsets(ed) : null;
+    const sel = at !== undefined ? { start: at } : ed && ed.isConnected ? getSelectionOffsets(ed) : null;
     if (!sel) return { ok: false, why: 'caret' };
     flush(); flushNow();
     const r = splitPart(id, sel.start, textRef.current);
@@ -806,6 +812,53 @@ function PageEditorView({ id }: { id: string }) {
     flushNow();
     return { ok: true, token: r.token };
   };
+  // THE NEXT SECTION, FROM HER CARET (Fable, Dec 26; Nick, Dec 25: "is there a reason a writer can't just make every chapter a new section?"). Ctrl + Enter (Word's own key for a new page), the right-click's "New
+  // Section From Here" and New Section at the foot of the last Section are one act, in Draft. At the end of the last Section it is the Sections list's New Section: nothing is kept until she writes in it. Anywhere
+  // else the words below her caret go with it (`end`: none do). She lands on it, her caret at its start; Ctrl + Z there brings her back and puts the words together again. A Section that begins at her caret already is left alone.
+  const sectionRef = useRef<(end?: boolean) => void>(() => {});
+  sectionRef.current = (end = false) => {
+    if (unbornRef.current || mode !== 'drafting') return;
+    const ed = editorRef.current, sel = !end && ed && ed.isConnected ? getSelectionOffsets(ed) : null;
+    const whole = textRef.current;
+    let from = end ? whole.length : sel?.start;
+    const now = getJournalEntry(id);
+    while (from !== undefined && whole[from] === '\n') from += 1;   // pressed at the end of a line: the next Section begins with its words, not with an empty line
+    if (from === undefined || !now || now.pageType === 'script' || !whole.slice(0, from).trim()) return;
+    const doc = partsOfDoc(now);
+    if (!whole.slice(from).trim() && doc.here === doc.parts.length) {
+      leaveRef.current();
+      const r = ensureDoc(id);
+      if (!r.ok) return;
+      flushNow();
+      movingToSection(NEW_SECTION);
+      navigate(unbornHref({ binderId: r.docId, structure: null, partName: '' }), { state: { [SECTION_AFTER]: id } });
+      return;
+    }
+    const r = splitRef.current(from);
+    if (!r.ok) return;
+    const { token } = r;
+    reconcileRef.current();   // this page takes its own half now, under her hand: nothing of the other is left in it to be saved back
+    const back = routeForEntry(getJournalEntry(id)!);
+    // (taken back, she is on the first of the two before the second goes, as a join does it: a page whose Section is gone sends her to the front door)
+    noteOwnAct({ before: { [id]: token.whole }, after: { [id]: token.head, [token.tailId]: token.tail }, redo: () => false,
+      undo: () => { if (getJournalEntry(id)?.text !== token.head || getJournalEntry(token.tailId)?.text !== token.tail) return false; homing = token; navigate(back, { replace: true, state: { [SECTION_HOME]: token.tailId } }); return true; } });
+    forgetPlace(token.tailId);
+    wantPartFocus(token.tailId);
+    navigate(routeForEntry(getJournalEntry(token.tailId)!));
+  };
+  const [newSection] = useState(() => () => sectionRef.current(true));
+  const sectionAfter = useRef<unknown>(null);   // a new Section made from the end of another: which one (in the address's own state, never stored)
+  sectionAfter.current = (location.state as Record<string, unknown> | null)?.[SECTION_AFTER];
+  useEffect(() => {
+    if (mode !== 'drafting' || !reorgTop) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.isComposing || !(e.target as Element | null)?.closest?.('.forward-only-editor')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (!e.repeat) sectionRef.current();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [mode, reorgTop]);
   const [partsHost] = useState<PartsHost>(() => ({ flush: () => leaveRef.current(), splitHere: () => splitRef.current() }));
 
   // #76 PART 1 - another window saved this page and this one has nothing unsaved: show the saved words now. The editor mounts again on them (keyed on `remount`), and a writer who was in it keeps focus and her caret (clamped to the new text).
@@ -856,6 +909,9 @@ function PageEditorView({ id }: { id: string }) {
   reconcileRef.current = reconcile;
   // Ctrl + Z right after a Replace or a Rename (store/ownAct.ts): what she typed is saved first, the act goes back everywhere, and this page takes its words from the record now, under her hand
   const ownStep = useCallback((way: 'undo' | 'redo'): boolean => {
+    // a new Section with nothing in it yet: back to the end of the one it came from
+    const source = unbornRef.current && way === 'undo' && typeof sectionAfter.current === 'string' ? getJournalEntry(sectionAfter.current) : null;
+    if (source) { navigate(routeForEntry(source), { replace: true }); return true; }
     if (unbornRef.current || !stepOwnAct(id, () => { leaveRef.current(); return textRef.current; }, way)) return false;
     reconcileRef.current();
     return true;
@@ -872,6 +928,17 @@ function PageEditorView({ id }: { id: string }) {
     flushNow();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joinFrom]);
+  const homeFrom = (location.state as Record<string, unknown> | null)?.[SECTION_HOME];
+  useEffect(() => {
+    if (typeof homeFrom !== 'string') return;
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    const token = homing;
+    homing = null;
+    if (token?.tailId !== homeFrom || token.sourceId !== id || !undoSplit(token)) return;
+    purgeEntry(token.tailId);   // its words are all back here: nothing of it is left for the Trash
+    flushNow();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeFrom]);
   // the notes of the Sections before this one, so the numbers drawn here run on (store/noteMarks.ts): read again when the store changes, not on a keystroke of hers
   const [notesBefore, setNotesBefore] = useState<NoteBase>({ fn: 0, en: 0 });
   // how many figures and tables the Sections above this one hold: the page's own numbers (store/figureNumbers.ts: an attribute on each caption) start after them; worked out, never saved
@@ -1346,7 +1413,7 @@ function PageEditorView({ id }: { id: string }) {
       {sourcesHere && !built && mode === 'drafting' && !publishing && text.trim() !== '' && citedInDoc(entry).length > 0 && (
         <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); writeSection(''); }, { title: dt('refsBuildAsk'), always: true, noDontAsk: true, word: 'replace' })}>{dt('refsBuildsItself')}</button></div>
       )}
-      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} />}
+      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} onNew={mode === 'drafting' ? newSection : null} story={menuTypeOf(id) === 'story'} />}
       {warm.rect && (
         <div
           aria-hidden="true"
@@ -1628,7 +1695,7 @@ function PageEditorView({ id }: { id: string }) {
       { label: dt('menuOpenName').replace('{name}', () => who.name), group_: 'open', icon: 'person', onSelect: () => { wantCard(who.boardId, who.boxId); navigate(`/page/${who.boardId}`); } },
       { label: dt('menuEveryLine'), group_: 'open', icon: 'find', hint: String(runSearch(here, who.name, 'project').total || ''), onSelect: () => { openSearch('bar'); setSearchReach('project'); setSearchQ(who.name); } },
     ] : [];
-    const section: ContextMenuItem[] = mode === 'drafting' && here && here.pageType !== 'script' ? [{ label: dt('menuSectionFromHere'), group_: 'make', icon: 'section', onSelect: () => { again(); splitRef.current(); } }] : [];
+    const section: ContextMenuItem[] = mode === 'drafting' && here && here.pageType !== 'script' ? [{ label: dt('menuSectionFromHere'), group_: 'make', icon: 'section', onSelect: () => { again(); sectionRef.current(); } }] : [];
     openContextMenu(x ?? at.left, y ?? at.bottom, [
       { bar: true, group: dt('stylingHeading'), picks: [
         { id: 'cut', label: dt('menuCut'), mark: <MenuIcon name="cut" />, onSelect: () => { again(); document.execCommand('cut'); } },
