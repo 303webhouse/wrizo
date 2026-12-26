@@ -97,7 +97,9 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   // HER BOOK'S COVER AND AUTHOR (Fable, Dec 26; reorg/bookCover.ts): This Page's and This Project's alike, and kept with the document: the author she types, and the picture as her Pages' own are (reorg/keptCover.ts)
   const [cover, setCover] = useState<Cover | null>(null);
   const coverTurn = useRef(0);   // her picks of a cover: the kept one, read back late, never stands over a newer pick
-  useEffect(() => { void keptCover(entryId).then((c) => { if (c && coverTurn.current === 0) setCover(c); }); }, [entryId]);
+  const coverComing = useRef<Promise<Cover | null> | null>(null);
+  useEffect(() => { void (coverComing.current = keptCover(entryId)).then((c) => { if (c && coverTurn.current === 0) setCover(c); }); }, [entryId]);
+  const coverNow = async () => cover ?? (coverTurn.current === 0 ? coverComing.current : null);   // a file asked for before the kept one is back waits for it
   const takeCover = (c: Cover | null) => { const turn = ++coverTurn.current; setCover(c); void keepCover(entryId, c, () => coverTurn.current === turn); };
   // both are written a moment after the last pick, and as the window shuts or the app is left
   const picks = useRef({ format, authorSaid }); picks.current = { format, authorSaid };
@@ -254,8 +256,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
       const read3 = showing && changes.any ? keptDoc(entryId, hersIn ?? out) : null, was = read3 && formatted(read3, headed);
       done = await downloadWord(hersIn ?? out, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was, (parts) => formattedRun(parts, headed, read?.book ?? 0));
     }
-    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named, cover); done = typeof r === 'string' ? r === 'ok' : r; }
-    else if (w === 'epub') done = await downloadEpub(out, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'), { cover, author: authorSaid ?? authorOf(chosen, mine.name) });   // the book's title is the file's Name
+    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named, await coverNow()); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'epub') done = await downloadEpub(out, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'), { cover: await coverNow(), author: authorSaid ?? authorOf(chosen, mine.name) });   // the book's title is the file's Name
     else done = await downloadPublication(out, w, ids, planNow(), attachNow(), named);
     if (typeof done === 'object') { setSaid(t('publishPdfMissing').replace('{letters}', () => (done as { missing: string[] }).missing.slice(0, 12).join(' '))); return; }
     if (done) rememberExport(entryId, { last: w }, own);
@@ -264,7 +266,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   // Print: the PDF way's own pages (the manuscript's, where it is on), built as the download builds them
   const printed = async (): Promise<PdfPage[] | null> => {
     setSaid(null);
-    const r = submit && manu?.offered ? await submissionPrint(read!, ids, manu, { ...mine, typed }) : await publicationPrint(doc, ids, planNow(), attachNow(), cover);
+    const r = submit && manu?.offered ? await submissionPrint(read!, ids, manu, { ...mine, typed }) : await publicationPrint(doc, ids, planNow(), attachNow(), await coverNow());
     if (r && 'pages' in r) return r.pages;
     const missing = r && 'missing' in r ? r.missing : null;
     setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));
@@ -320,7 +322,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); void run(way); }
   };
   const first = chosen[0] ?? doc.parts[0];
-  const bookPicks: BookPicks = { cover, pickCover: (c) => { takeCover(c); setAt(0); setSaid(null); }, said: authorSaid, say: (v) => { setAuthorSaid(v); setSaid(null); }, submitted: mine.name };
+  const bookPicks: BookPicks = { cover, now: coverNow, pickCover: (c) => { takeCover(c); setAt(0); setSaid(null); }, said: authorSaid, say: (v) => { setAuthorSaid(v); setSaid(null); }, submitted: mine.name };
   const coverShows = way === 'epub' && !!cover && !none && !hollow;   // the e-book's first screen, and its beginning behind it
   const scope = worldProject || project ? (
     <ScopeSwitch world={inWorld} noWorld={!worldProject} onPick={(w) => { setInWorld(w); setInProject(false); setPanel(null); unrest(); }}

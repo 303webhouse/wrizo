@@ -58,6 +58,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
   const [local, setLocal] = useState<{ cover: Cover | null; said: string | null }>({ cover: null, said: null });
   const bookPicks: BookPicks = held ?? { cover: local.cover, pickCover: (cover) => setLocal((v) => ({ ...v, cover })), said: local.said, say: (said) => setLocal((v) => ({ ...v, said })), submitted: '' };
   const coverUrl = useMemo(() => (bookPicks.cover ? jpegUrl(bookPicks.cover.jpeg) : ''), [bookPicks.cover]);
+  const coverNow = async () => (bookPicks.now ? bookPicks.now() : bookPicks.cover);
 
   // the whole document as she sets it for this file, for Word and the PDF (reorg/docFormat.ts): this window's alone
   const [format, setFormat] = useState<DocFormat>({});
@@ -115,15 +116,15 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
     const named = fileNameBase(typed, own, own), out = setFor(w)!;
     let done: boolean | { missing: string[] };
     if (w === 'docx') done = await downloadWord(out, ids, null, null, named, null, (parts) => formattedRun(parts, picks, read?.doc.book ?? 0));
-    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named, bookPicks.cover); done = typeof r === 'string' ? r === 'ok' : r; }
-    else if (w === 'epub') done = await downloadEpub(out, ids, null, null, named, typed || own, { cover: bookPicks.cover, author });
+    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named, await coverNow()); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'epub') done = await downloadEpub(out, ids, null, null, named, typed || own, { cover: await coverNow(), author });
     else done = await downloadPublication(out, w, ids, null, null, named);
     if (typeof done === 'object') { const m = done.missing; setSaid(t('publishPdfMissing').replace('{letters}', () => m.slice(0, 12).join(' '))); return; }
     setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
   };
   const printed = async (): Promise<PdfPage[] | null> => {
     setSaid(null);
-    const r = await publicationPrint(doc, ids, null, null, bookPicks.cover);
+    const r = await publicationPrint(doc, ids, null, null, await coverNow());
     if (r && 'pages' in r) return r.pages;
     const missing = r && 'missing' in r ? r.missing : null;
     setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));

@@ -7,6 +7,8 @@ export interface Cover { jpeg: Uint8Array; pw: number; ph: number }
 /** What the window holds of her book's two facts, and what This Project needs of This Page's. */
 export interface BookPicks {
   cover: Cover | null; pickCover: (c: Cover | null) => void;
+  /** the cover a file takes now: asked for before the kept one is back, it waits for it */
+  now?: () => Promise<Cover | null>;
   /** what she typed for the author; null: she has typed nothing, and it is filled */
   said: string | null; say: (v: string) => void;
   /** the name she typed for a Submission, this sitting */
