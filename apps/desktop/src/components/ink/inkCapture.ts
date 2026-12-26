@@ -368,11 +368,16 @@ export function attachCapture(h: CaptureHost): () => void {
   // it — which a window listener would otherwise not guarantee.
   const opts = { passive: false, capture: true } as const;
   sheet.addEventListener('pointerdown', onDown, opts);
+  // A FINGER THAT DRAWS DOES NOT ALSO SCROLL (the tablet walk, Dec 25): below her words a finger's stroke was taken for a scroll and cancelled, so nothing stayed. touch-action is read before anyone knows
+  // who is touching; the touchstart comes after the pointerdown that began the stroke, and holds it. A link or a button under the finger keeps its tap, and a finger after a pen still scrolls
+  const holdDraw = (e: TouchEvent) => { if (drawingRef.current && e.cancelable && !(e.target as Element).closest('button, a, input, [role="button"]')) e.preventDefault(); };
+  sheet.addEventListener('touchstart', holdDraw, { passive: false });
   // INK REACHES THE PAPER'S EDGE (Nov 30): a press in the paper's margins is outside the sheet, so it is heard on the paper
   const paper = paperOf(sheet);
   const onPaperDown = (e: PointerEvent) => { if (inMargin(sheet, e)) onDown(e); };
   const onPaperHover = (e: PointerEvent) => { if (inMargin(sheet, e)) onHover(e); };
   paper?.addEventListener('pointerdown', onPaperDown, opts);
+  paper?.addEventListener('touchstart', holdDraw, { passive: false });
   window.addEventListener('pointermove', onMove, opts);
   window.addEventListener('pointerup', onUp, opts);
   window.addEventListener('pointercancel', onCancel, opts);
@@ -387,6 +392,8 @@ export function attachCapture(h: CaptureHost): () => void {
     paper?.removeEventListener('pointerleave', onLeave);
     onLeave();
     sheet.removeEventListener('pointerdown', onDown, opts);
+    sheet.removeEventListener('touchstart', holdDraw);
+    paper?.removeEventListener('touchstart', holdDraw);
     paper?.removeEventListener('pointerdown', onPaperDown, opts);
     window.removeEventListener('pointermove', onMove, opts);
     window.removeEventListener('pointerup', onUp, opts);

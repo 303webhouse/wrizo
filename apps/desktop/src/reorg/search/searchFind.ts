@@ -2,6 +2,7 @@ import type { Box, JournalEntry } from '../../types';
 import { citesIn } from '../../store/citeMarks';
 import { rowsOfCard } from '../../store/cardKinds';
 import { firstLine } from '../../store/entryText';
+import { asShown } from '../../store/asShown';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getDrawers, getJournalEntry } from '../../store/persistence';
 import { partsOfDoc } from '../partsSeam';
@@ -34,7 +35,8 @@ export function findAll(text: string, q: string): number[] {
 }
 
 /** A few words either side of one find (the prototype's snippet): [before, the word, after], with an ellipsis where the text goes on. */
-export function snippet(text: string, at: number, len: number): [string, string, string] {
+export function snippet(raw: string, rawAt: number, rawLen: number): [string, string, string] {
+  const { text, at, len } = asShown(raw, rawAt, rawLen);
   let from = Math.max(0, at - 22);
   let to = Math.min(text.length, at + len + 30);
   if (from > 0) { const sp = text.indexOf(' ', from); if (sp !== -1 && sp < at) from = sp + 1; }

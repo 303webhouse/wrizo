@@ -56,9 +56,10 @@ function namesRight(): number {
 
 // areaRef is the Board's area, which stands in every view. The Open view's canvas does not: a Board shown another way first was never placed, and picking Open left the Front's grip under the rail (Dec 9).
 // narrows: only the Open view's canvas gives the drawers room. In the Walk, and the other views, a drawer lies over the Board and nothing under it moves (PAGE IS PRIMARY).
-export function useBoardBox({ areaRef, narrows }: {
+export function useBoardBox({ areaRef, narrows, framed }: {
   areaRef: MutableRefObject<HTMLDivElement | null>;
   narrows: boolean;
+  framed: boolean;   // crossing the desk frame's width draws the area anew (useBoardMeasure.ts)
 }) {
   // drawers never cover a board's cards: the board area narrows to the room beside the open drawers while the canvas keeps its natural width (the board scrolls); the CSS reads --board-l / --board-r [BoardEditor §28]
   const hands = useStandingHands();
@@ -137,6 +138,6 @@ export function useBoardBox({ areaRef, narrows }: {
     }
     window.addEventListener('resize', apply);
     return () => { ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', apply); stage.removeAttribute('data-board-window'); stage.removeAttribute('data-board-lanes'); document.documentElement.removeAttribute('data-nomad-board'); };
-  }, [hands.tools, hands.tutor, inward, asWindow, asLanes, land, railNames, narrows]);
+  }, [hands.tools, hands.tutor, inward, asWindow, asLanes, land, railNames, narrows, framed]);
   return { boardBox };
 }
