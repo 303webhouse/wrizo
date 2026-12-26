@@ -4,7 +4,8 @@
 //   K3  the rank's edges: four letters for a word begun, two letters nothing, "a", "an", "the", "my" let go, ties in the list's own order; K3b at most four rows
 //   K4  "mla", "apa", "chicago" offer one paper each: Class Essay in MLA, Academic Research in APA and in Chicago, on any Page and on none
 //   K5  Style Guide and Abstract stand on a paper, and nowhere else; K5b the guide she named is the one lit
-//   K6  the tools' new words find them
+//   K6  the tools' new words find them ("justify" is Export's: Fable, 8:08 am)
+//   K7  a Class Essay in MLA has its Heading Block (Fable, 8:08 am)
 // Run: node scripts/harness/ask-for-it-dec26-unit.mjs (from apps/desktop; needs no box turn)
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -15,7 +16,7 @@ const DESKTOP = join(here, '..', '..');
 const SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 8;
+const EXPECTED = 9;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 900)}`}`); };
 
 // the store is not asked anything here: whatever the list reaches for answers empty
@@ -29,7 +30,7 @@ const load = async (entry) => {
 };
 
 try {
-  const M = await load("export { newList } from './reorg/newWindow/newList'; export { presetFinds } from './reorg/find/findPresets'; export { FIND_TOOLS, nearTool } from './reorg/find/findTools'; export { opensHere } from './reorg/find/findHere'; export { CANONICAL_CHROME } from './store/lexicon/canonical/chrome'; export { CANONICAL_DECKS } from './store/lexicon/canonical/decks'; export { CANONICAL_SETTINGS } from './store/lexicon/canonical/settings'; export { ONE_WORD_ROWS } from './store/lexicon/overrides/oneWords';");
+  const M = await load("export { newList } from './reorg/newWindow/newList'; export { presetFinds } from './reorg/find/findPresets'; export { FIND_TOOLS, nearTool } from './reorg/find/findTools'; export { opensHere } from './reorg/find/findHere'; export { CANONICAL_CHROME } from './store/lexicon/canonical/chrome'; export { CANONICAL_DECKS } from './store/lexicon/canonical/decks'; export { CANONICAL_SETTINGS } from './store/lexicon/canonical/settings'; export { ONE_WORD_ROWS } from './store/lexicon/overrides/oneWords'; export { PRESETS, presetParts } from './reorg/docKinds';");
   const P = await load("export * from './reorg/find/findPapers';").catch(() => ({}));
   const words = { ...M.CANONICAL_CHROME, ...M.CANONICAL_DECKS, ...M.CANONICAL_SETTINGS };
   for (const [k, v] of Object.entries(M.ONE_WORD_ROWS)) if (typeof v === 'string') words[k] = v;
@@ -89,10 +90,16 @@ try {
   check('K6 the tools\' new words find them', [
     ['double spaced', 'essay', 'tool:spacing'], ['single spaced', 'essay', 'tool:spacing'], ['one and a half', 'essay', 'tool:spacing'], ['1.5', 'essay', 'tool:spacing'],
     ['times new roman', 'essay', 'tool:typeface'], ['times', 'essay', 'tool:typeface'], ['arial', 'essay', 'tool:typeface'], ['courier', 'essay', 'tool:typeface'], ['garamond', 'essay', 'tool:typeface'], ['serif', 'essay', 'tool:typeface'],
-    ['justify', 'essay', 'has:tool:center'], ['justified', 'essay', 'has:tool:center'], ['right align', 'essay', 'tool:center'], ['left align', 'essay', 'tool:center'],
+    // SUPERSEDED (PRESETS-B, Dec 26, 8:08 am: Fable, "my own table was wrong in one row": justified text is in the Export window). As it stood:
+    //> ['justify', 'essay', 'has:tool:center'], ['justified', 'essay', 'has:tool:center'], ['right align', 'essay', 'tool:center'], ['left align', 'essay', 'tool:center'],
+    ['justify', 'essay', 'tool:export'], ['justified', 'essay', 'tool:export'], ['justified text', 'essay', 'tool:export'], ['right align', 'essay', 'tool:center'], ['left align', 'essay', 'tool:center'],
     ['photo', 'essay', 'tool:figures'], ['photograph', 'essay', 'tool:figures'], ['photograph', 'board', 'tool:board-picture'], ['special characters', 'essay', 'tool:symbols'], ['accents', 'essay', 'tool:symbols'],
     ['brainstorm', 'essay', 'tool:mode-freewrite'], ['morning pages', 'essay', 'tool:mode-freewrite'], ['pomodoro', 'essay', 'tool:goal'], ['diary', 'shelf', 'tool:page'], ['journal entry', 'shelf', 'tool:page'],
   ]);
+
+  const essay = M.PRESETS.find((p) => p.id === 'class-essay');
+  const lists = { mla: M.presetParts(essay, 'mla'), none: M.presetParts(essay, 'none') };
+  ok('K7 a Class Essay in MLA has a Heading Block, then its five, then the sources; without MLA it is as it was', JSON.stringify(lists.mla) === JSON.stringify(['Heading Block', 'Introduction', 'Body 1', 'Body 2', 'Body 3', 'Conclusion', 'Works Cited']) && JSON.stringify(lists.none) === JSON.stringify(['Introduction', 'Body 1', 'Body 2', 'Body 3', 'Conclusion', 'Sources']), lists);
 } catch (e) {
   failed += 1;
   console.log(`FAIL  the check itself stopped  ${String(e && e.stack || e).slice(0, 700)}`);
