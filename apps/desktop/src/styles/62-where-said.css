@@ -100,7 +100,6 @@
 .wz-cc-btn{ position:static; display:inline-flex; align-items:center; gap:6px; min-height:calc(28px + 8px * var(--wz-t, 0)); padding:0 10px; background:var(--said-fill); border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); cursor:pointer; }
 .wz-cc-btn:hover, .wz-cc-btn:focus-visible{ background:var(--said-lit); outline:none; }
 .wz-cc-go{ background:var(--brass, #d98b2b); color:#1B1E21; font-weight:600; }
-.wz-cc-go .wz-ai-mark{ color:inherit; }   /* the two letters are part of what the button says: in the menu's quiet gray they could not be read on it (NOMAD, Dec 26) */
 .wz-cc-go:hover, .wz-cc-go:focus-visible{ background:var(--brass, #d98b2b); outline:1px solid var(--text-hi); }
 .wz-cc-strip{ position:static; display:flex; align-items:center; gap:10px; width:100%; padding:6px 8px 6px 6px; box-sizing:border-box; background:var(--said-fill); border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); text-align:left; cursor:pointer; }
 .wz-cc-strip.wz-cc-page{ background:var(--paper, #fbfbfa); color:var(--ink-on-paper, #1B1E21); }

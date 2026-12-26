@@ -547,7 +547,6 @@ export const CANONICAL_CHROME = {
   findTimeline: 'Timeline',
   findMap: 'Map',
   findNewPage: 'New Page',
-  findNewScript: 'New Script',
   findProjects: 'Projects',
   findPages: 'Pages',
   findPageNotes: 'Notes for This Page',

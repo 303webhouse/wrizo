@@ -189,7 +189,6 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-sliver-panel :is(.wz-ink-size-value, .wz-ink-recent-item, .wz-ink-studio, .wz-ink-row, .wz-ink-colour, .wz-ink-custom-open, .wz-ink-door, .wz-ink-note, .wz-ink-fail, .wz-ink-export){ font-size:max(13px, var(--sz-menu-row-words, 13px)); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-tutor-panel :is(.wz-plan-empty-line, .wz-plan-empty-btn, .wz-marks-eye){ font-size:max(13px, var(--sz-menu-label, 13px)); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-ai-mark{ font-size:13px; letter-spacing:0; opacity:1; color:var(--nomad-muted); }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-go .wz-ai-mark{ color:inherit; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-pgedge-head[data-bare]::before{ background:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist .wz-one-find input{ background:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel[data-category]:not(:has(> .wz-onelist)) > .wz-cascade-panel-head{ padding-left:14px; }

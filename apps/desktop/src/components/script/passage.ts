@@ -95,10 +95,9 @@ export function brokenAt(lines: readonly ScriptEl[], { from, to }: Span, after: 
   return { lines: [...lines.slice(0, from.i), { ...lines[from.i]!, text: head }, below, ...lines.slice(to.i + 1)], at: from.i + 1, offset: 0 };
 }
 
-/** `whole`: on the first of whole lines, chosen from the start of one to the start of another. */
-export interface Piece { t: ScriptElType; text: string; whole?: true }
+export interface Piece { t: ScriptElType; text: string }
 /** The lines of a passage, each with its element. */
-export const piecesOf = (lines: readonly ScriptEl[], { from, to }: Span): Piece[] => lines.slice(from.i, to.i + 1).map((l, k, all) => ({ t: l.t, text: l.text.slice(k === 0 ? from.offset : 0, k === all.length - 1 ? to.offset : undefined), ...(k === 0 && to.i > from.i && from.offset === 0 && to.offset === 0 ? { whole: true as const } : {}) }));
+export const piecesOf = (lines: readonly ScriptEl[], { from, to }: Span): Piece[] => lines.slice(from.i, to.i + 1).map((l, k, all) => ({ t: l.t, text: l.text.slice(k === 0 ? from.offset : 0, k === all.length - 1 ? to.offset : undefined) }));
 /** As plain words, for anywhere else: a script's own way of writing its lines down. */
 export function plainOf(pieces: readonly Piece[]): string {
   if (pieces.length === 1) return pieces[0]!.text;
@@ -113,8 +112,7 @@ export function putIn(lines: readonly ScriptEl[], at: number, offset: number, pi
   const last = pieces[n - 1]!, first = { ...line, ...(head.trim() ? {} : { t: pieces[0]!.t }), text: head + pieces[0]!.text };
   const middle = pieces.slice(1, -1).map((p) => make(p.t, p.text));
   // copied to the start of a line, the passage ends in nothing: what stood here goes on as it was; put into the middle of a line, it goes on as the line the passage ended at (so what was cut and put back is what it was)
-  // (whole lines are never part of the line they are put into: the rest of a speech stays a speech, where it became the name of the one who speaks next. NOMAD, Dec 26)
-  const end = last.text === '' && tail.trim() ? make(head.trim() && !pieces[0]!.whole ? last.t : line.t, tail) : last.text === '' && !tail.trim() ? null : make(last.t, last.text + tail);
+  const end = last.text === '' && tail.trim() ? make(head.trim() ? last.t : line.t, tail) : last.text === '' && !tail.trim() ? null : make(last.t, last.text + tail);
   const next = [...lines.slice(0, at), first, ...middle, ...(end ? [end] : []), ...lines.slice(at + 1)];
   return end ? { lines: next, at: at + 1 + middle.length, offset: last.text.length } : { lines: next, at: at + middle.length, offset: (middle[middle.length - 1] ?? first).text.length };
 }

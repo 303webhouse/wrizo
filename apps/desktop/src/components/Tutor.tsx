@@ -512,7 +512,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
         const inDrawer = !!target?.closest?.('.wz-tutor-zone');
         if (getLinkDock(entry.id)) setLinkDock(entry.id, null);   // Esc leaves a docked reader with the dock [Tutor §19]
         setOpen(false); setDocked(false);
-        if (inDrawer) (document.querySelector<HTMLElement>('.forward-only-editor, .script-el-active') ?? document.querySelector<HTMLElement>(".wz-edge-right [aria-pressed='true']") ?? document.querySelector<HTMLElement>('.wz-tutor-grip'))?.focus({ preventScroll: true });
+        if (inDrawer) (document.querySelector<HTMLElement>('.forward-only-editor') ?? document.querySelector<HTMLElement>(".wz-edge-right [aria-pressed='true']") ?? document.querySelector<HTMLElement>('.wz-tutor-grip'))?.focus({ preventScroll: true });
         return;
       }
       if (target?.closest?.('.wz-tutor-zone')) return;
