@@ -101,6 +101,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   useEffect(() => { void (coverComing.current = keptCover(entryId)).then((c) => { if (c && coverTurn.current === 0) setCover(c); }); }, [entryId]);
   const coverNow = async () => cover ?? (coverTurn.current === 0 ? coverComing.current : null);   // a file asked for before the kept one is back waits for it
   const takeCover = (c: Cover | null) => { const turn = ++coverTurn.current; setCover(c); void keepCover(entryId, c, () => coverTurn.current === turn); };
+  // This Project shows This Page's cover until she picks there; what she picks or takes off there goes with the window and is never kept with the Page (Fable, Dec 26, 4:03 am)
+  const [projectCover, setProjectCover] = useState<Cover | null | undefined>(undefined);
   // both are written a moment after the last pick, and as the window shuts or the app is left
   const picks = useRef({ format, authorSaid }); picks.current = { format, authorSaid };
   const keepPicks = useRef(() => { keepExport(entryId, { picks: picks.current.format, author: picks.current.authorSaid }); });
@@ -323,8 +325,9 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   };
   const first = chosen[0] ?? doc.parts[0];
   const bookPicks: BookPicks = { cover, now: coverNow, pickCover: (c) => { takeCover(c); setAt(0); setSaid(null); }, said: authorSaid, say: (v) => { setAuthorSaid(v); setSaid(null); }, submitted: mine.name };
+  const projectPicks: BookPicks = { ...bookPicks, pickCover: setProjectCover, ...(projectCover === undefined ? {} : { cover: projectCover, now: undefined }) };
   const coverShows = way === 'epub' && !!cover && !none && !hollow;   // the e-book's first screen, and its beginning behind it
-  const scope = worldProject || project ? (
+  const scope =worldProject || project ? (
     <ScopeSwitch world={inWorld} noWorld={!worldProject} onPick={(w) => { setInWorld(w); setInProject(false); setPanel(null); unrest(); }}
       project={project ? { on: inProject, pick: () => { setInProject(true); setInWorld(false); setPanel(null); unrest(); } } : undefined} />
   ) : undefined;
@@ -333,7 +336,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     return createPortal(
       <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
         <div ref={ref} className="wz-export" data-export-window="" data-scope="project" role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
-          <Suspense fallback={null}><ExportProject drawerId={project} way0={way} keysRef={projectKeys} winRef={ref} scope={scope} onClose={onClose} book={bookPicks} /></Suspense>
+          <Suspense fallback={null}><ExportProject drawerId={project} way0={way} keysRef={projectKeys} winRef={ref} scope={scope} onClose={onClose} book={projectPicks} /></Suspense>
         </div>
       </div>,
       document.body,
