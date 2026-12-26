@@ -153,17 +153,21 @@ await withHarness(async (app) => {
   ok('F8 the Table\'s rows are 40 at 2560 and 30 at 1366, name and kind on one line in the middle', rowsAt(2560, 40) && rowsAt(1366, 30), { big: got['rows 2560'], small: got['rows 1366'] });
   const an = (w, want) => !!got[`an ${w}`] && Math.abs(got[`an ${w}`].w - want) <= 2 && got[`an ${w}`].hint <= got[`an ${w}`].room;
   ok('F9 Analyze\'s window is 870 at 2560 and 694 at 1366, its hint not cut', an(2560, 870) && an(1366, 694), { big: got['an 2560'], small: got['an 1366'] });
-  const plate = async (width) => {
-    await shot('board-presets', width, 'dark');
-    const at = await ev("(() => { const c = document.querySelector('.deck-wizard-dialog [data-deck-id=\"three-act\"]'); if (!c) return null; const r = c.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
-    await app.mouseMove(4, 4);
-    await sleep(500);
-    if (at) await app.mouseMove(at.x, at.y);
-    await sleep(1100);
-    return ev("(() => { const p = document.querySelector('.wz-bp-plate'); if (!p) return null; return { w: Math.round(p.getBoundingClientRect().width), words: [...p.querySelectorAll('.wz-plate-part-name')].map((e) => parseFloat(getComputedStyle(e).fontSize)), label: parseFloat(getComputedStyle(p.querySelector('.wz-plate-label') || p).fontSize) }; })()");
-  };
-  const big = await plate(2560), small = await plate(1366);
-  ok('F11 the "It Makes" list beside a rested card grows with its window: 15 px words in a 300 px list at 2560, 240 at 1366', !!big && !!small && Math.abs(big.w - 300) <= 2 && big.words.length >= 3 && big.words.every((x) => x >= 15) && big.label >= 13 && Math.abs(small.w - 240) <= 2 && small.words.every((x) => x >= 11), { big, small });
+  // SUCCESSOR (PRESETS-B's board-every, Fable, Dec 25, 7:49 am: a Board's presets are New's own view; no card is rested on and no list stands beside it, what a preset makes is said by its name itself). The old lines verbatim:
+  //> const plate = async (width) => {
+  //> await shot('board-presets', width, 'dark');
+  //> const at = await ev("(() => { const c = document.querySelector('.deck-wizard-dialog [data-deck-id=\"three-act\"]'); if (!c) return null; const r = c.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+  //> await app.mouseMove(4, 4);
+  //> await sleep(500);
+  //> if (at) await app.mouseMove(at.x, at.y);
+  //> await sleep(1100);
+  //> return ev("(() => { const p = document.querySelector('.wz-bp-plate'); if (!p) return null; return { w: Math.round(p.getBoundingClientRect().width), words: [...p.querySelectorAll('.wz-plate-part-name')].map((e) => parseFloat(getComputedStyle(e).fontSize)), label: parseFloat(getComputedStyle(p.querySelector('.wz-plate-label') || p).fontSize) }; })()");
+  //> };
+  //> const big = await plate(2560), small = await plate(1366);
+  //> ok('F11 the "It Makes" list beside a rested card grows with its window: 15 px words in a 300 px list at 2560, 240 at 1366', !!big && !!small && Math.abs(big.w - 300) <= 2 && big.words.length >= 3 && big.words.every((x) => x >= 15) && big.label >= 13 && Math.abs(small.w - 240) <= 2 && small.words.every((x) => x >= 11), { big, small });
+  await shot('board-presets', 2560, 'dark');
+  const tip = await ev("document.querySelector('[data-new-window] [data-deck-id=\"three-act\"]')?.getAttribute('title') ?? null");
+  ok('F11 what a preset makes is said by its name in New\'s view: "It Makes", then its three parts', !!tip && /^It Makes: /.test(tip) && tip.split(' · ').length >= 3, { tip });
   await fresh(2560, 'plateau');
   await screens.room(app, { tone: 'dark', width: 2560, theme: 'plateau' });
   await sleep(500);
