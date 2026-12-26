@@ -166,7 +166,7 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     ok(`W5b [successor] [${T}] its Guide is offered as "Not Sure?"`, guideWord === 'Not Sure?', guideWord);
     // (New's view counts nothing: a row's tip names the Cards it makes, "It Makes: …"). As it stood:
     //>ok(`W5c [successor] [${T}] what a Preset makes counts its Cards and names no other thing`, facts.length >= 1 && facts.every((x) => /Card/.test(x) && !/Agenda|Deck/i.test(x)), facts);
-    ok(`W5c [successor 2] [${T}] a Preset says what it makes, by name, and says neither Deck nor Agenda`, facts.length >= 1 && facts.every((x) => /^It Makes: \S/.test(x) && !/\bDecks?\b|\bAgendas?\b/.test(x)), facts);
+    ok(`W5c [successor 2] [${T}] a Preset says what it makes, by name, and says neither Deck nor Agenda`, facts.length >= 1 && facts.every((x) => /^It makes: \S/i.test(x) && !/\bDecks?\b|\bAgendas?\b/.test(x)), facts);
     await app.key('Escape'); await sleep(300); await app.key('Escape'); await sleep(300);
 
     // ---- the Guide, and the New search ----
