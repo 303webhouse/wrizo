@@ -81,8 +81,8 @@ try {
     await app.emulateDpr(1, 1366, 768); await sleep(900); await frame('heads-spread-1366'); await app.emulateDpr(1, 2560, 1250); await sleep(700);
 
     // typed over, Enter
-    await ev(`(() => { const i = document.querySelector('${W} [data-export-setup] input[data-export-head="left"]'); i.scrollIntoView({ block: 'center' }); i.focus(); i.select(); return null; })()`);
-    await app.cdp('Input.insertText', { text: 'On the Sea' });
+    const there2 = await ev(`(() => { const i = document.querySelector('${W} [data-export-setup] input[data-export-head="left"]'); if (!i) return false; i.scrollIntoView({ block: 'center' }); i.focus(); i.select(); return true; })()`);
+    if (there2) await app.cdp('Input.insertText', { text: 'On the Sea' });
     for (const t of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type: t, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     await sleep(1500); await toView(2);
     const typed = await heads(), still = await ev(`!!document.querySelector('${W}')`), kept = await stored(), after = await fields('[data-export-setup]');
@@ -123,7 +123,7 @@ try {
     // ---- the four looks, at both sizes
     await close();
     for (const room of ['machina', 'arbor', 'flux', 'nomad']) {
-      await ev(`window.wrizoTheme.set(${J(room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);
+      await ev(`window.wrizoTheme.set(${J(room === 'arbor' ? 'plateau' : room)}); window.machina2Clock?.('23:00'); null`); await sleep(1500);   // (Arbor's theme is 'plateau': 'arbor' set nothing)
       await open(); await sleep(900);
       await pick('6x9'); await until(`!!document.querySelector('${W} [data-export-spread]')`, 'a spread', 20000);
       await toView(2);
