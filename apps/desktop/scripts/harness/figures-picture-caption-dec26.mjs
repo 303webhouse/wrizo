@@ -15,7 +15,8 @@ const DIR = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'pi
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const until = (cond, label, timeout = 30000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
-  const press = async (sel, wait = 1200) => { const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`); if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
+  const press = async (sel, wait = 1200) => { const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`); if (!p) return false; await app.mouseMove(p.x - 6, p.y - 6); await app.mouseMove(p.x, p.y); await sleep(700);   // (the menu is faded while she types: her pointer wakes it before she presses, as a hand does)
+  await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
   const setFiles = async (selector, files) => { const doc = await app.cdp('DOM.getDocument', { depth: 0 }); const node = await app.cdp('DOM.querySelector', { nodeId: doc.root.nodeId, selector }); if (!node.nodeId) return false; await app.cdp('DOM.setFileInputFiles', { nodeId: node.nodeId, files }); return true; };
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
