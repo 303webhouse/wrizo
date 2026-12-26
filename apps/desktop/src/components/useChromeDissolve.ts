@@ -253,10 +253,23 @@ export function useChromeDissolve({
 //>       leaveTimer = setTimeout(() => { leaveTimer = null; clearDwell(); }, LEAVE_GRACE_MS);
 //>     };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { clearDwell(); resurface(true); } };
+    // A FADED THING TAKES NO FINGER (Fable, Dec 26, 1:18 pm). A finger has no hover to wake the bars first, so a touch that lands on something she cannot see (the handles keep their place while they fade) only
+    // wakes them: the press goes no further, and the click that follows it is swallowed. A mouse is as it was.
+    const unseen = (t: Element): boolean => { let o = 1; for (let n: Element | null = t; n && n !== document.body; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o < 0.5; };
+    const swallow = (e: Event) => { e.preventDefault(); e.stopPropagation(); };
+    let spent: ReturnType<typeof setTimeout> | null = null;
     const onDown = (e: PointerEvent) => {
       if (!(dissolvedRef.current || slow.current)) return;
       const t = e.target as Element | null;
-      if (!t || !t.closest || !t.closest(editorSelector)) { clearDwell(); resurface(true); } // deliberate tap off the text
+      if (!t || !t.closest || !t.closest(editorSelector)) {   // deliberate tap off the text
+        if (e.pointerType === 'touch' && t && unseen(t)) {
+          swallow(e);
+          window.addEventListener('click', swallow, { capture: true, once: true });
+          if (spent) clearTimeout(spent);
+          spent = setTimeout(() => { window.removeEventListener('click', swallow, true); }, 700);
+        }
+        clearDwell(); resurface(true);
+      }
     };
     // keyboard focus outside the text restores the chrome, as a pointer reaching it does [useChromeDissolve §3]
     const onFocusIn = (e: FocusEvent) => {
