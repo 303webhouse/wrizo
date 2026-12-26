@@ -100,7 +100,7 @@ try { await withHarness(async (app) => {
   const sz = await sizes();
   ok('S15: its head is in the menus' + "'" + ' sizes: the name two over its second line, the Sections at the menus' + "'" + ' words, one line under the name', sz.name === sz.words + 2 && sz.part === sz.words && sz.words <= 16 && sz.oneLine, J(sz));
   ok('S2: the fold says how many there are', (await ev("document.querySelector('[data-text-fold=copies] .reorg-foot-quiet')?.textContent")) === '2');
-  const x = await ev("(() => { const g = document.querySelector('.wz-tutor-grip'), c = document.querySelector('[data-copy-close]'); if (!c) return null; const r = c.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { onTop: c.contains(top), grip: g ? getComputedStyle(g).visibility : 'none', lit: [...document.querySelectorAll('.wz-edge-right [aria-pressed=\"true\"], .wz-edge-right [aria-selected=\"true\"]')].length }; })()");
+  const x = await ev("(() => { const g = document.querySelector('.wz-tutor-grip'), c = document.querySelector('[data-copy-close]'); if (!c) return null; const r = c.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { onTop: c.contains(top), grip: g ? getComputedStyle(g).visibility : 'none', lit: [...document.querySelectorAll('.wz-pgedge--right [aria-pressed=\"true\"], .wz-pgedge--right [aria-selected=\"true\"]')].length }; })()");
   ok('S3: its Close is the one × there, and no Back menu icon is lit', !!x && x.onTop && x.grip !== 'visible' && x.lit === 0, J(x));
 
   await ev("document.querySelector('.forward-only-editor').focus(); true");
@@ -265,7 +265,7 @@ try { await withHarness(async (app) => {
     await open('low', w, h);
     await openNamed(); await sleep(1200);
     const r = await rects();
-    const edge = await ev("(() => { const g = document.querySelector('.wz-tutor-grip'); return { right: Math.round(document.documentElement.clientWidth - document.querySelector('.wz-copy').getBoundingClientRect().right), grip: g ? getComputedStyle(g).visibility : 'none', lit: document.querySelectorAll('.wz-edge-right [aria-pressed=\\'true\\'], .wz-edge-right [aria-selected=\\'true\\']').length }; })()");
+    const edge = await ev("(() => { const g = document.querySelector('.wz-tutor-grip'); return { right: Math.round(document.documentElement.clientWidth - document.querySelector('.wz-copy').getBoundingClientRect().right), grip: g ? getComputedStyle(g).visibility : 'none', lit: document.querySelectorAll('.wz-pgedge--right [aria-pressed=\\'true\\'], .wz-pgedge--right [aria-selected=\\'true\\']').length }; })()");
     await shot(name);
     ok(`${name}: the copy stands, one × on it, no icon lit, her Page uncovered`, !!r.copy && r.page.r <= r.copy.l + 1 && edge.grip !== 'visible' && edge.lit === 0, J({ r, edge }));
     return { r, edge };
@@ -273,10 +273,11 @@ try { await withHarness(async (app) => {
   await ev("window.wrizoPatchEntry('low', { text: " + J(ONE.replace(P3 + '\n\n', '')) + " }); true");
   const wide = await three('plateau', 'light', 1920, 970, 'plateau-1920x970');
   ok('S16: at 1920 the copy has about 560, and keeps a margin at the window' + "'" + 's edge', wide.r.copy.w >= 540 && wide.edge.right >= 24 && !wide.r.front, J(wide));
-  const pressed = await ev("(() => { const b = document.querySelector('.wz-edge-right button'); if (!b) return false; b.click(); return true; })()");
+  // (there are icons to be lit: the check above is not of an empty set)
+  const pressed = await ev("(() => { const b = document.querySelectorAll('.wz-pgedge--right button'); if (b.length < 2) return false; b[b.length - 1].click(); return b.length; })()");
   await sleep(900);
   const after = await rects();
-  ok('S17: a press on a Back icon leaves the copy and opens that menu', pressed && !after.copy && after.back, J({ pressed, after }));
+  ok('S17: a press on a Back icon leaves the copy and opens that menu', pressed >= 2 && !after.copy && after.back, J({ pressed, after }));
   await three('machina', 'light', 1366, 625, 'machina-1366x625');
   await click('[data-copy-close]'); await sleep(700);
   await three('nomad', 'dark', 2560, 1250, 'nomad-night-2560');
