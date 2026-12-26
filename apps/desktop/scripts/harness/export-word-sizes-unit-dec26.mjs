@@ -87,7 +87,7 @@ try {
     for (const r of p.runs) { if (r.y < 60) continue; const k = r.y.toFixed(2); if (!rows.has(k)) rows.set(k, []); rows.get(k).push(r); }
     return [...rows.values()].map((rs) => { const by = [...rs].sort((a, b) => a.x - b.x); return { y: by[0].y, size: Math.max(...by.map((r) => r.size ?? 12)), text: by.map((r) => r.text).join('') }; }).sort((a, b) => b.y - a.y);
   });
-  const lines = pages.flatMap((p, pg) => p.map((l, i) => ({ ...l, pg, i })));
+  const lines = pages.flatMap((p, pg) => p.map((l, i) => Object.assign(l, { pg, i })));   // (the same objects as the pages')
   const HEADS = ['Harbour Report', ...NAMES, 'The boats', 'The weather'];
   const isHead = (l) => HEADS.includes(l.text.trim());
   const body = lines.filter((l) => !isHead(l)), heads = lines.filter(isHead);
