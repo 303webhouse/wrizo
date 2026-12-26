@@ -420,7 +420,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     // HER DRAWING WHERE IT STANDS (store/inkMarks.ts): by its paragraph, behind the words; a mark with no paragraph takes its own room after them
     for (const m of blocks[i].ink ?? []) {
       const room = geo.right - geo.left, at = began as { page: number; top: number } | null, drawn = { jpeg: m.jpeg, pw: m.pw, ph: m.ph, over: true as const };
-      if (m.by && at) {
+      if (m.by && !m.room && at) {
         const p = placeInk(m, room, Math.max(step, (s.lines.length - 1) * step + 12));
         const w = Math.min(p.w, geo.across - 36), h = (p.h * w) / p.w;   // (inside her own paper, 18 pt from its edges)
         (pages[at.page].images ??= []).push({ x: Math.min(Math.max(geo.left + p.x, 18), geo.across - 18 - w), y: Math.min(Math.max(at.top - p.y - h, 18), geo.tall - 18 - h), w, h, ...drawn });

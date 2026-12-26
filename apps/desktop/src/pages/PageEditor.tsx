@@ -1370,6 +1370,7 @@ function PageEditorView({ id }: { id: string }) {
         onChange={onTextChange}
         onFormatKey={mode === 'drafting' ? applyRailFormat : undefined}
         onOwnStep={ownStep}
+        inkStrokes={mode === 'drafting' || mode === 'revise' ? () => getJournalEntry(id)?.strokes : undefined}
         lens={lensActive}
         asks={storyAsks}
         verse={verseOn}

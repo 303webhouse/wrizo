@@ -126,7 +126,7 @@ function inked(xml: string, b: Block, line: number, room: number, images: Uint8A
   for (const m of b.ink ?? []) {
     images.push(m.jpeg);
     const k = images.length;
-    if (m.by) {
+    if (m.by && !m.room) {
       const p = placeInk(m, roomPt, tall), cx = Math.round(p.w * EMU), cy = Math.round(p.h * EMU);
       const anchor = drawingOf(k, cx, cy, DRAWING)
         .replace(/<wp:inline ([^>]*?)distT="0" distB="0" distL="0" distR="0">/, (_x, ns: string) => `<wp:anchor ${ns}distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${k}" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column"><wp:posOffset>${Math.round(p.x * EMU)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>${Math.round(p.y * EMU)}</wp:posOffset></wp:positionV>`)
