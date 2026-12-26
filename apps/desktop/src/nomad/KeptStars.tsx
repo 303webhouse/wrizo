@@ -10,6 +10,7 @@ import { figureAt, strips } from './constellation';
 import { NEW_LAND } from './newLand';
 import { useDistractionFree, useFlourishChosen } from '../store/flourish';
 import { useWriteQuiet } from '../flux3/jackIn';
+import { useTheme } from '../store/theme';
 
 // HER KEPT STARS, POINTED AT (S4d; sky spec §0b: "hovering any star of a finished figure faintly redraws its lines while she hovers, with the Part's name"). The stars themselves are the sky's, behind her
 // words; these are 24 px targets over the ones standing in a margin, drawn with the doors and under them (a door keeps its own press). While she is on one (pointer or keyboard), the sky redraws that
@@ -59,9 +60,9 @@ export function KeptStars({ snap, w, h, left, right }: { snap: Snapshot | null; 
 
 /** On the new land (nomad/newLand.ts) no star is a door, but the stars of what she has finished can still be pointed at. They stand where the sky was last painted (nomad/duneRoom.ts says when), under every menu. */
 export function KeptOnLand() {
-  const snap = useProgress(), df = useDistractionFree(), chosen = useFlourishChosen('nomad'), quiet = useWriteQuiet(), [, again] = useState(0);
+  const snap = useProgress(), df = useDistractionFree(), chosen = useFlourishChosen('nomad'), quiet = useWriteQuiet(), [, again] = useState(0), here = useTheme() === 'nomad';
   useEffect(() => { const on = () => again((n) => n + 1); document.addEventListener('wz-nomad-laid', on); return () => document.removeEventListener('wz-nomad-laid', on); }, []);
-  const w = window.innerWidth, h = window.innerHeight, two = !df && !quiet && chosen && snap?.kept.length ? strips(w) : null;
+  const w = window.innerWidth, h = window.innerHeight, two = here && !df && !quiet && chosen && snap?.kept.length ? strips(w) : null;   // in another look there is no sky to point at, and unstyled targets made the window taller
   if (!two) return null;
   return <div className="nomad-doors" data-kept-only="true"><KeptStars snap={snap} w={w} h={h} left={[two[0].from, two[0].to]} right={[two[1].from, two[1].to]} /></div>;
 }
