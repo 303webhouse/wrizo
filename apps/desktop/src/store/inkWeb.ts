@@ -8,7 +8,8 @@ const words = (html: string): string => inkKey(html.replace(/<sup[\s\S]*?<\/sup>
 const same = (k: string, by: string) => !!k && (k === by || (Math.min(k.length, by.length) >= 8 && (k.startsWith(by) || by.startsWith(k))));
 
 export function inkInWeb(html: string, figures: readonly OutFigure[], marks: readonly InkMark[]): { html: string; figures: OutFigure[] } {
-  const found = Array.from(html.matchAll(BLOCKS), (m) => ({ tag: m[1], key: words(m[2]), end: m.index! + m[0].length }));
+  // (a figure stands here as a held place in the markup: known by its place among them, as a drawing under it is)
+  const found = Array.from(html.matchAll(BLOCKS), (m) => ({ tag: m[1], key: /^\s*\u0003\d+\u0004\s*$/.test(m[2]) ? '#fig' : words(m[2]), end: m.index! + m[0].length }));
   const out = figures.slice(), put = new Map<number, string>();
   for (const m of marks) {
     let n = 0, at = html.length;

@@ -15,7 +15,7 @@ export function placeInk(m: InkMark, room: number, tall: number): { x: number; y
 
 /** Lays a Section's marks on its blocks: each on the paragraph that begins with its words (the `nth` of those), the rest after the last. */
 export function layInk<B extends { lines: ReadonlyArray<ReadonlyArray<{ text: string; sup?: boolean }>>; figure?: unknown; ink?: InkMark[] }>(blocks: B[], marks: readonly InkMark[]): void {
-  const keys = blocks.map((b) => (b.figure ? '' : inkKey((b.lines[0] ?? []).filter((s) => !s.sup).map((s) => s.text).join(''))));
+  const keys = blocks.map((b) => (b.figure ? '#fig' : inkKey((b.lines[0] ?? []).filter((s) => !s.sup).map((s) => s.text).join(''))));   // (a figure is known by its place among them)
   const same = (k: string, by: string) => !!k && (k === by || (Math.min(k.length, by.length) >= 8 && (k.startsWith(by) || by.startsWith(k))));
   for (const m of marks) {
     let at = -1, n = 0;

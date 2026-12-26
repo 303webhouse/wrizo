@@ -41,7 +41,7 @@ import { placePictures } from '../store/figurePlace';
 import { fileUrl } from '../store/files';
 import './chartElement';   // <wz-chart>, a chart drawn on the page
 import { penField } from '../store/penHold';
-import { breaksUnderDrawing } from '../store/inkRoom';
+import { breaksUnderDrawing, figureUnderDrawing } from '../store/inkRoom';
 import type { Stroke } from '../types';
 
 setFigureFileResolver(fileUrl);   // a picture's row draws from the file store (store/figureFiles.ts)
@@ -767,8 +767,9 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         const ends = rowsSelectionEnds(el);
         if (ends) lastCaret = ends.focus;
         const now = plainNow();
-        const r = make(now, Math.min(lastCaret ?? now.length, now.length));
-        if (!r || r.text === now) return false;
+        const made = make(now, Math.min(lastCaret ?? now.length, now.length));
+        if (!made || made.text === now) return false;
+        const r = figureUnderDrawing(el, inkStrokesRef.current?.() ?? [], now, made);   // a figure made at the end of her words goes under her drawing
         undoStack.record({ text: r.text, caret: r.caret }, kind);
         onChangeRef.current(r.text);
         mk?.afterInput();
