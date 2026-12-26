@@ -1,6 +1,6 @@
 // SHE ASKS FOR IT BY ITS EVERYDAY NAME, LIVE (PRESETS-B; Fable, Dec 26, 7:54 am: brief-ask-for-it-dec26.md, slice A). Ctrl + K, typed in; the whole table is ask-for-it-dec26-unit.mjs.
 //   A1  on the Shelf "homework" gives Class Essay, "book" Novel, "research paper" Academic Research, "webcomic" the Scroll Strip
-//   A2  on the Shelf "mla" gives "Class Essay in MLA" first; its press makes the paper: it opens on its Heading Block, MLA its guide, double spaced, the number at the top right of page one
+//   A2  on the Shelf "mla" gives "Class Essay in MLA" first; its press makes the paper: it opens on its Heading Block, MLA its guide, double spaced, the number at the top right of page one (seen in Revise)
 //   A3  on that paper "style guide" opens the Style Guide with MLA, the one it has, lit for her to press
 //   A4  on it "double spaced" gives Line Spacing first and "times new roman" the Typeface
 //   A5  on it "abstract" lights Abstract among the Sections' special parts
@@ -20,7 +20,7 @@ await withHarness(async (app) => {
   const box = async (word) => {
     await shut();
     await key('k', 'KeyK', 75, 2);
-    if (!(await until("!!document.querySelector('[data-find-q]')", 5000))) return [];
+    if (!(await until("!!document.querySelector('[data-find-q]')", 5000))) return [['not opened', await ev("(() => { const a = document.activeElement; return a ? a.tagName + ' ' + (a.getAttribute('class') || '') + ' ' + [...a.attributes].map((x) => x.name).filter((n) => n.startsWith('data-')).join(' ') : 'nothing'; })()")]];
     await app.cdp('Input.insertText', { text: word });
     await sleep(700);
     return ev("[...document.querySelectorAll('[data-find-row]')].map((r) => [r.getAttribute('data-find-row'), r.querySelector('.wz-find-label')?.textContent ?? ''])");
@@ -55,6 +55,9 @@ await withHarness(async (app) => {
   await until("!!document.querySelector('.forward-only-editor') && /#\\/page\\//.test(location.hash)", 10000);
   await sleep(1200);
   const made = await ev("(() => { window.wrizoFlushNow(); const id = /#\\/page\\/([^?/]+)/.exec(location.hash)?.[1]; const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const e = all.find((x) => x.id === id) || {}; const s = e.pageSettings || {}; const set = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((p) => p.id === e.projectId); const ed = document.querySelector('.forward-only-editor'), head = ed?.parentElement?.querySelector('.wz-page-end[data-end=\"head\"]'); const cs = ed ? getComputedStyle(ed) : null; return { id: id ?? null, guide: set?.docSettings?.styleGuide ?? s.styleGuide ?? null, sp: s.lineSpacing ?? null, num: s.pageNumbers ? [s.pageNumbers.on, s.pageNumbers.placement] : null, head: head ? { number: head.getAttribute('data-b'), right: head.hasAttribute('data-right') } : null, lines: cs ? Math.round((parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)) * 10) / 10 : null, name: s.name ?? null, parts: all.filter((x) => x.projectId && x.projectId === e.projectId && !x.deletedAt).map((x) => x.pageSettings?.name ?? null) }; })()");
+  await ev("document.querySelector('[data-mode-key=\"revise\"]')?.click(); null"); await sleep(1500);
+  made.head = await ev("(() => { const h = document.querySelector('.forward-only-editor')?.parentElement?.querySelector('.wz-page-end[data-end=\"head\"]'); return h ? { number: h.getAttribute('data-b'), right: h.hasAttribute('data-right') } : null; })()");
+  await ev("document.querySelector('[data-mode-key=\"draft\"]')?.click(); null"); await sleep(1200);
   ok('A2 "mla" gives "Class Essay in MLA" first; its press makes the paper: its Heading Block open, MLA its guide, double spaced, the number at the top right of page one',
     mla[0]?.[0] === 'paper-mla' && mla[0]?.[1] === 'Class Essay in MLA' && pressed && made.guide === 'mla' && made.sp === 2 && JSON.stringify(made.num) === JSON.stringify([true, 'top-right']) && made.head?.number === '1' && made.head.right && made.lines >= 1.8 && made.name === 'Heading Block' && made.parts.length === 7 && made.parts.includes('Works Cited'), { mla: mla.slice(0, 3), pressed, made });
 
