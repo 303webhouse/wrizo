@@ -29,6 +29,11 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'seams', timeout: 30000 });
     await ev(`(() => { window.wrizoCreateJournalPage({ id: 's1', text: ${JSON.stringify(LINES.join('\n'))}, createdAt: new Date().toISOString(), origin: 'loose', source: 'page', pageType: 'manuscript' }); localStorage.setItem('wrizo-mode-page-s1', 'drafting'); window.wrizoFlushNow(); return null; })()`);
+    // the top row at the narrowest, in this look: every control inside the window, and the Page's name there
+    await app.emulateDpr(1, 683, 700);
+    await ev("location.hash = '#/'; null"); await sleep(600); await ev("location.hash = '#/page/s1'; null"); await sleep(2200);
+    console.log(`TOP ${theme} 683 ` + JSON.stringify(await ev(`(() => { const c = [...document.querySelectorAll('.reorg-top .desk-mode-tab, .reorg-top-right button, .reorg-top-notes, .reorg-top-search')].filter((e) => e.getBoundingClientRect().width > 1); const n = document.querySelector('.reorg-top-names [data-top-name="doc"], .reorg-top-names [data-top-name="part"]'); return { controls: c.length, out: c.filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5 || e.getBoundingClientRect().left < -0.5).map((e) => String(e.getAttribute('class')).slice(0, 30) + ' ' + Math.round(e.getBoundingClientRect().right)), name: n ? Math.round(n.getBoundingClientRect().width) : 0 }; })()`)));
+    await shot(`${theme}-683-0-top`);
     for (const [w, h] of [[960, 1200], [820, 1180]]) {
       await app.emulateDpr(1, w, h);
       await ev("location.hash = '#/'; null"); await sleep(600);
