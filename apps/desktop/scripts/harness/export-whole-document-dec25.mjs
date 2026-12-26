@@ -13,7 +13,7 @@
 //   WD9  Word with her changes shown: her face, size and guide stay
 //   WD10 Word: a Contents takes its pages from the one count, laid as she set the file; both windows hand that over
 //   WD11 with her changes shown and her paragraphs indented, a line she did not change is not marked: the window sets the words as kept as it sets hers
-//   PD1  PDF, nothing picked: Courier Prime at 12 as before (a Page's born size does not move it)
+//   PD1  PDF, nothing picked: Times New Roman's widths at 12, as Word (a Page's born size does not move it); PD1b Word's lines; PD10 Courier picked: as it was
 //   PD2  PDF, her face: picked, or set on each Page (two faces in one file), with its own letters embedded and drawn on screen; a letter's dress face stays out of it
 //   PD3  PDF, a face from her own computer: Tinos stands in; the window can ask which faces a PDF can hold
 //   PD4  PDF, her size: words, names, notes' numbers and the page number
@@ -229,7 +229,13 @@ try {
 
   const d0 = await printed(pub);
   const own0 = runsOf(d0).filter((r) => r.family);
-  ok('PD1 PDF, nothing picked: Courier Prime at 12 as before (a Page born at 11 does not move it); only the word she set in Arial draws in its own', !d0.pages[0].family && runsOf(d0).every((r) => r.size <= 12) && runsOf(d0).some((r) => r.size === 12) && embedded(d0, 'CourierPrime') && !embedded(d0, 'Tinos') && own0.length === 1 && own0[0].text === 'own' && own0[0].family === 'wz-pdf-arial' && embedded(d0, 'Arimo'), own0.map((r) => [r.text, r.family]));
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"), the line as it stood:
+  //> ok('PD1 PDF, nothing picked: Courier Prime at 12 as before (a Page born at 11 does not move it); only the word she set in Arial draws in its own', !d0.pages[0].family && runsOf(d0).every((r) => r.size <= 12) && runsOf(d0).some((r) => r.size === 12) && embedded(d0, 'CourierPrime') && !embedded(d0, 'Tinos') && own0.length === 1 && own0[0].text === 'own' && own0[0].family === 'wz-pdf-arial' && embedded(d0, 'Arimo'), own0.map((r) => [r.text, r.family]));
+  ok('PD1 PDF, nothing picked: Times New Roman\'s widths at 12, as Word (a Page born at 11 does not move it); only the word she set in Arial draws in its own', /Tinos/.test(d0.pages[0].family ?? '') && runsOf(d0).every((r) => r.size <= 12) && runsOf(d0).some((r) => r.size === 12) && embedded(d0, 'Tinos') && !embedded(d0, 'CourierPrime') && own0.length === 1 && own0[0].text === 'own' && own0[0].family === 'wz-pdf-arial' && embedded(d0, 'Arimo'), [d0.pages[0].family, own0.map((r) => [r.text, r.family])]);
+  const l0 = linesOf(d0, TINOS), at0 = l0.findIndex((l) => l.text.startsWith('Lighthouse')), pitch0 = at0 >= 0 && l0[at0 + 1] ? l0[at0].y - l0[at0 + 1].y : 0;
+  ok('PD1b its lines stand at Word\'s single line in Times (13.8 pt at 12, times her spacing), a line holding more than Courier\'s 65 letters', [13.8, 20.7, 27.6].some((v) => Math.abs(pitch0 - v) < 0.05) && l0[at0].text.length > 70, [pitch0, l0[at0]?.text]);
+  const dC = await printed(dressed(pub, { face: 'Courier Prime' })), lC = linesOf(dC), atC = lC.findIndex((l) => l.text.startsWith('Lighthouse'));
+  ok('PD10 Courier Prime picked for the whole file: set and counted as it was, 12 pt lines of at most 65 letters, and no Times', embedded(dC, 'CourierPrime') && !embedded(dC, 'Tinos') && atC >= 0 && [12, 18, 24].some((v) => Math.abs(lC[atC].y - lC[atC + 1].y - v) < 0.05) && lC.every((l) => l.text.length <= 66), [lC[atC]?.text, lC[atC] && lC[atC + 1] && lC[atC].y - lC[atC + 1].y]);
 
   const d2 = await printed(dressed(pub, { face: 'Lora' }));
   ok('PD2 PDF, her face picked: its own letters embedded, drawn on screen in the same ones', !!d2 && !d2.missing && embedded(d2, 'Lora') && !embedded(d2, 'CourierPrime') && runsOf(d2).every((r) => /wz-pdf-lora/.test(r.family ?? '')) && /@font-face\{font-family:'wz-pdf-lora'/.test(d2.pages[0].faces ?? '') && /lora-latin-400-normal/.test(d2.pages[0].faces ?? ''), d2?.missing ?? runsOf(d2).slice(0, 4).map((r) => [r.text.slice(0, 16), r.family]));
@@ -240,7 +246,9 @@ try {
   const letter = make(null, [{ name: 'A Letter', text: '12 May\nDear Ada,\nThe light is lit.\nYours,\nBell', template: 'letter' }]);
   const lPub = S.readPublication(letter.ids[0]);
   const d2c = await printed(lPub);
-  ok('PD2c PDF, a letter\'s own dress face stays out of it (Word wears it, as before)', lPub.parts[0].face === 'EB Garamond' && !embedded(d2c, 'EBGaramond') && embedded(d2c, 'CourierPrime') && /w:ascii="EB Garamond"/.test(partOf(S.proseDocx(lPub.title, lPub.parts, null), 'word/document.xml')), [lPub.parts[0].face, lPub.parts[0].dress]);
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"), the line as it stood:
+  //> ok('PD2c PDF, a letter\'s own dress face stays out of it (Word wears it, as before)', lPub.parts[0].face === 'EB Garamond' && !embedded(d2c, 'EBGaramond') && embedded(d2c, 'CourierPrime') && /w:ascii="EB Garamond"/.test(partOf(S.proseDocx(lPub.title, lPub.parts, null), 'word/document.xml')), [lPub.parts[0].face, lPub.parts[0].dress]);
+  ok('PD2c PDF, a letter\'s own dress face stays out of it (Word wears it, as before)', lPub.parts[0].face === 'EB Garamond' && !embedded(d2c, 'EBGaramond') && embedded(d2c, 'Tinos') && !embedded(d2c, 'CourierPrime') && /w:ascii="EB Garamond"/.test(partOf(S.proseDocx(lPub.title, lPub.parts, null), 'word/document.xml')), [lPub.parts[0].face, lPub.parts[0].dress]);
 
   const own = make(null, [{ name: 'One', text: P1, settings: { face: { name: 'Comic Sans MS', generic: 'serif', source: 'device' } } }]);
   const d3 = await printed(S.readPublication(own.ids[0]));
@@ -252,7 +260,9 @@ try {
   const sizes = runsOf(d4).filter((r) => !/^\d+$/.test(r.text.trim()) && r.size >= 12);
   ok('PD4 PDF, her size: words and names at 14, the notes keep theirs', sizes.length > 6 && sizes.every((r) => r.size === 14) && runsOf(d4).some((r) => r.size === 10) && at(d4, 'Introduction')?.size === 14, sizes.filter((r) => r.size !== 14).map((r) => [r.text.slice(0, 20), r.size]));
 
-  for (const [label, face, fonts] of [['Courier', undefined, COURIER], ['Arial', 'Arial', ARIMO]]) {
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"), the line as it stood:
+  //> for (const [label, face, fonts] of [['Courier', undefined, COURIER], ['Arial', 'Arial', ARIMO]]) {
+  for (const [label, face, fonts] of [['Times', undefined, TINOS], ['Arial', 'Arial', ARIMO]]) {
     const dj = await printed(dressed(pub, { justify: true, ...(face ? { face } : {}) }));
     const ls = linesOf(dj, fonts);
     const from = ls.findIndex((l) => l.text.startsWith('Lighthouse')), to = ls.findIndex((l, i) => i >= from && l.text.trimEnd().endsWith('there.'));
@@ -280,7 +290,9 @@ try {
   ok('PD6b PDF under MLA, room between: no first line in, and more room between her paragraphs than between their lines', !!g6b.x && !!g6b.y && Math.abs(g6b.x.x - 72) < 0.5 && Math.abs(g6b.y.x - 72) < 0.5 && g6b.step > g6b.pitch + 8, [g6b.x?.x, g6b.y?.x, g6b.pitch, g6b.step]);
 
   const d7 = await printed(dressed(pub, { nameAt: 'center' }));
-  const name = linesOf(d7).find((l) => l.text === 'Introduction');
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"), the line as it stood:
+  //> const name = linesOf(d7).find((l) => l.text === 'Introduction');
+  const name = linesOf(d7, TINOS).find((l) => l.text === 'Introduction');
   ok('PD7 PDF, Section names centred', !!name && Math.abs((name.x + name.right) / 2 - 306) < 1, [name?.x, name?.right]);
   const d7b = await printed(dressed(pub, { bare: true, ownPage: true }));
   ok('PD7b PDF, no names and each Section on its own page', d7b.pages.length === 2 && !runsOf(d7b).some((r) => r.text === 'Introduction' || r.text === 'Keepers') && d7b.pages[1].runs[0]?.text.startsWith('The record'), d7b.pages.map((pg) => pg.runs.slice(0, 2).map((r) => r.text.slice(0, 20))));
