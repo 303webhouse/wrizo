@@ -83,7 +83,6 @@ import { getLinkDock, setLinkDock, useLinkDock } from '../store/linkDock';
 import { LinkDockReader } from './LinkDockReader';   // its own line: one-drawer.mjs O6 reads the line above verbatim
 import { CopyView } from '../reorg/copies/CopyView';
 import { closeCopy, COPY_FOLDS_FRONT_UNDER, copyWidthFor, useCopyBeside } from '../store/copyBeside';
-import { savedCopiesOf } from '../store/savedCopies';
 import { TUTOR_STAGE_EVENT } from '../store/tutorStage';
 import { pendingAssetsFocus, subscribeAssetsFocus, takeAssetsFocus } from '../reorg/backMenu/assetsFocus';
 import { takeStoryOpen } from '../reorg/story/storyStore';
@@ -332,8 +331,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // SAVE A COPY (Fable, Dec 26): a saved copy of this Page stands here, docked, so typing does not put it away. Under 1700 the Front menu folds away while it
   // stands. What she had open comes back when it closes; the menu shut by any other road takes the copy with it.
   const copyAsked = useCopyBeside();
-  const copyHere = !!copyAsked && pageKind !== 'board' && savedCopiesOf(entry.id).some((c) => c.id === copyAsked.copy);
+  const copyHere = !!copyAsked && pageKind !== 'board' && copyAsked.pages.includes(entry.id);
   const copyWas = useRef<{ back: boolean; front: boolean } | null>(null);
+  useEffect(() => { if (copyAsked && !copyAsked.pages.includes(entry.id)) closeCopy(); }, [entry.id]);   // eslint-disable-line react-hooks/exhaustive-deps -- another Page's copy does not follow her
   useEffect(() => {
     if (copyHere && !copyWas.current) {
       const front = window.innerWidth < COPY_FOLDS_FRONT_UNDER && !!document.querySelector('.wz-sliver-grip[aria-expanded="true"]');
@@ -350,7 +350,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const stoodOpen = useRef(false);
   useEffect(() => { if (stoodOpen.current && !open && copyWas.current) { copyWas.current = null; setDocked(false); closeCopy(); } stoodOpen.current = open && copyHere; }, [open, copyHere]);
   // closed by its own button or Escape: her place in her words comes back
-  const leaveCopy = () => { closeCopy(); window.setTimeout(() => document.querySelector<HTMLElement>('.forward-only-editor, .script-el-active')?.focus({ preventScroll: true }), 30); };
+  const leaveNow = () => { closeCopy(); window.setTimeout(() => document.querySelector<HTMLElement>('.forward-only-editor, .script-el-active')?.focus({ preventScroll: true }), 30); };
+  const leave = useRef(leaveNow); leave.current = leaveNow;
+  const leaveCopy = useRef(() => leave.current()).current;   // one function for good: the copy's view is memoised
 
   // a linked card or page docked beside this page (this device's slot), carried by the Tutor's dock; a dock found on mount docks again [Tutor §13]
   const linkDock = useLinkDock(pageKind === 'board' ? null : entry.id);

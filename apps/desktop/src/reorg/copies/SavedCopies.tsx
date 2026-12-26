@@ -1,12 +1,13 @@
 // THE SAVED COPIES FOLD (the brief, section 2): in the Text menu, under Track Changes, closed as it comes. A name if she likes, Save a Copy, and her copies,
 // newest first. A press opens one beside her Page; the bin on a row deletes it, with Undo until her next act.
-import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { memo, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { DrawerNote } from '../../components/DrawerNote';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { subscribe } from '../../store/persistence';
 import { deleteCopy, saveCopy, savedCopiesOf, undoDeleteCopy } from '../../store/savedCopies';
 import { closeCopy, openCopy, useCopyBeside } from '../../store/copyBeside';
 import { openMenuAt } from '../../store/menusDrawers';
+import { docOfPage } from '../pageActs';
 import { dayOf, momentOf, timeOf, wordsOf } from './copyWords';
 import './copies.css';
 
@@ -26,7 +27,8 @@ export function askCopies(tries = 0): void {
   }, 150);
 }
 
-export function SavedCopies({ entryId }: { entryId: string }) {
+// (memoised: her keys redraw the menu, never this; it reads her copies when the store says something changed)
+export const SavedCopies = memo(function SavedCopies({ entryId }: { entryId: string }) {
   const { t } = useDeskLexicon();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -88,7 +90,7 @@ export function SavedCopies({ entryId }: { entryId: string }) {
           <ul className="wz-copies-list">
             {copies.map((c) => (
               <li key={c.id} data-copy-row={c.id} data-lit={lit === c.id ? '' : undefined} data-open={beside?.copy === c.id ? '' : undefined}>
-                <button type="button" className="wz-copies-row" data-copy-open="" onMouseDown={hold} onClick={() => openCopy(c.id, entryId)}>
+                <button type="button" className="wz-copies-row" data-copy-open="" onMouseDown={hold} onClick={() => openCopy(c.id, entryId, docOfPage(entryId)?.parts.map((p) => p.id) ?? [entryId])}>
                   <span className="wz-copies-title">{c.name || dayOf(c.at)}</span>
                   <span className="wz-copies-meta">{c.name ? momentOf(t, c.at) : timeOf(c.at)} · {wordsOf(t, c.words)}</span>
                 </button>
@@ -102,4 +104,4 @@ export function SavedCopies({ entryId }: { entryId: string }) {
       </div>
     </div>
   );
-}
+});

@@ -53,7 +53,7 @@ export function saveCopy(pageId: string, name = ''): string | null {
   return id;
 }
 
-const sectionsIn = (text: string): JournalEntry[] => {
+export const sectionsIn = (text: string): JournalEntry[] => {
   try { const list = JSON.parse(text.slice(text.indexOf('\n') + 1)) as JournalEntry[]; return Array.isArray(list) ? list : []; } catch { return []; }
 };
 

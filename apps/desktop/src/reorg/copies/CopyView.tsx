@@ -1,11 +1,12 @@
 // A SAVED COPY BESIDE HER PAGE (the brief, section 3; Fable, Dec 26). It stands in the Back menu's place, on the same paper and in the same type as her Page,
 // and is read, not written in: she can select and copy. Words that are no longer in her Page stand grey with a line under them. Its head brings a Section
 // back, makes the whole copy a Page, or closes it.
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { getJournalEntry, subscribe } from '../../store/persistence';
-import { copySections, savedCopiesOf } from '../../store/savedCopies';
+import { sectionsIn } from '../../store/savedCopies';
+import { copyText, headOf } from '../../store/persistence/copies';
 import { bringAfterGoing, brought, closeCopy, readSection, type CopyBeside } from '../../store/copyBeside';
 import { detachRows, editorPlainText, mountRows } from '../../store/lineRows';
 import { rangeFromPlainOffsets } from '../../store/caretOffset';
@@ -80,7 +81,8 @@ function Script({ section }: { section: JournalEntry }) {
   );
 }
 
-export function CopyView({ entryId, beside, onClose }: { entryId: string; beside: CopyBeside; /** her place in her words comes back */ onClose: () => void }) {
+// (memoised, and it reads the copy once: her keys redraw the Back menu, never this)
+export const CopyView = memo(function CopyView({ entryId, beside, onClose }: { entryId: string; beside: CopyBeside; /** her place in her words comes back */ onClose: () => void }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const [said, setSaid] = useState<{ text: string; open?: string; undo?: () => void } | null>(null);
@@ -93,9 +95,9 @@ export function CopyView({ entryId, beside, onClose }: { entryId: string; beside
     const off = subscribe(later);
     return () => { window.clearTimeout(h); document.removeEventListener('input', later, true); window.removeEventListener('wz-track-refresh', later); off(); };
   }, []);
-  const copy = useSyncExternalStore(subscribe, () => savedCopiesOf(entryId).find((c) => c.id === beside.copy)?.name ?? null) === null ? null : savedCopiesOf(entryId).find((c) => c.id === beside.copy) ?? null;
-  const sections = copy ? copySections(copy.id) : [];
-  const doc = docOfPage(entryId);
+  const row = useSyncExternalStore(subscribe, () => copyText(beside.copy));
+  const copy = useMemo(() => (row ? headOf(row) : null), [row]);
+  const sections = useMemo(() => (row ? sectionsIn(row) : []), [row]);
   const section = sections.find((s) => s.id === beside.section) ?? sections.find((s) => s.id === entryId) ?? sections[0];
   useEffect(() => { if (!copy) closeCopy(); }, [copy]);
 
@@ -120,7 +122,7 @@ export function CopyView({ entryId, beside, onClose }: { entryId: string; beside
   const bring = (): void => {
     setSaid(null);
     if (section.id === entryId) { if (section.script) writeScript(entryId, section); else writeWords(entryId, section); return; }
-    if (doc?.parts.some((p) => p.id === section.id)) { bringAfterGoing(section.id); goTo(section.id); return; }
+    if (docOfPage(entryId)?.parts.some((p) => p.id === section.id)) { bringAfterGoing(section.id); goTo(section.id); return; }
     const made = bringSection(entryId, section);
     if (made) { readSection(made); goTo(made); }
   };
@@ -131,7 +133,7 @@ export function CopyView({ entryId, beside, onClose }: { entryId: string; beside
   };
 
   return (
-    <div className="wz-copy" data-copy-view={copy.id} onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordCopy(sel); }}
+    <div className="wz-copy" data-copy-view={beside.copy} onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordCopy(sel); }}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } }}>
       <div className="wz-copy-head">
         <div className="wz-copy-of">
@@ -164,4 +166,4 @@ export function CopyView({ entryId, beside, onClose }: { entryId: string; beside
       </div>
     </div>
   );
-}
+});
