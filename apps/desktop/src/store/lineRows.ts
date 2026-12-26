@@ -7,7 +7,7 @@ import { outlineNumbers, outlineRows } from './outlineText';
 import { joinCuts, moveSeams, placeSeams, SEAM } from './seams';
 import { paintRow, type Piece } from './markDraw';
 import { figureBoundsAt, figureLineAt, figureRowHtml, figureSnap } from './figureDraw';
-import { verseNumbers } from './verse';
+import { turnOf, verseNumbers } from './verse';
 import { applyFigureFiles } from './figureFiles';
 
 export interface Rows {
@@ -32,6 +32,7 @@ export interface Rows {
   lensDrawn: boolean;
   /** THE VERSE PAGE: line numbers are on some rows (so numbers switched off are cleared). */
   verseDrawn?: boolean;
+  turnDrawn?: boolean;
   storyDrawn?: boolean;
   /** N-1: some row carries a counted number (so a page that stopped being a list knows to look once more). */
   /** the rows that wore a counted number the last time it was drawn: the next draw visits these and the rows that have a number now, and no other (N-1, Fable's 9:10 pm 5) */
@@ -278,7 +279,7 @@ const lineHtml = (lines: string[], i: number, local: number | null, R?: Rows) =>
 // no content-visibility here: a skipped row carries no text for innerText, Ctrl+End left the caret off screen, and the way-back restored scroll over estimated rows [lineRows §2]
 const rowSpan = (html: string) => `<span class="wz-row">${html}</span>`;
 /** PAGE BREAKS: the markup row `i` of `lines` carries with no caret, so the hidden letter page (store/pageMeasure.ts) lays out the very rows the editor draws. */
-export function rowMarkupFor(lines: string[], i: number): string { return rowSpan(lineHtml(lines, i, null)); }
+export function rowMarkupFor(lines: string[], i: number): string { const t = turnMark(lines[i] ?? ''); return t ? `<span class="wz-row" data-turn="${t}">${lineHtml(lines, i, null)}</span>` : rowSpan(lineHtml(lines, i, null)); }
 
 const localCaret = (R: Rows, i: number, caret: number | null) => {
   if (caret === null) return null;
@@ -321,6 +322,7 @@ export function mountRows(el: HTMLElement, text: string, caret: number | null): 
   ROWS.set(el, R);
   applyOutlineLens(R);
   applyVerseLens(R);
+  applyTurnLens(R);
   applyStoryLens(R);
   applyListNumbers(R);
   placeSeams(el, R.rows, R.starts);
@@ -368,6 +370,23 @@ export function applyVerseLens(R: Rows): void {
   R.verseDrawn = true;
 }
 
+/** A LONG LINE OF VERSE TURNS OVER half an inch in (store/verse.ts turnOf; the poem's own page alone, `data-verse-turn`): the row of a stepped line says how many steps, and a row that is no line of verse says "no";
+ *  a plain line says nothing, and the stylesheet hangs it. An attribute on the row, touched only where it differs, for the Outline lens's own reasons. */
+const turnMark = (line: string): string => { const n = turnOf(line); return n === null ? (line.trim() ? 'no' : '') : n ? String(Math.min(n, 9)) : ''; };
+export function applyTurnLens(R: Rows): void {
+  if (R.el.dataset.verseTurn === undefined) {
+    if (R.turnDrawn) { for (const row of R.rows) if (row) delete row.dataset.turn; R.turnDrawn = false; }
+    return;
+  }
+  R.rows.forEach((row, i) => {
+    if (!row) return;
+    const want = turnMark(R.lines[i] ?? '');
+    if ((row.dataset.turn ?? '') === want) return;
+    if (want) row.dataset.turn = want; else delete row.dataset.turn;
+  });
+  R.turnDrawn = true;
+}
+
 /** AN IN-WORLD DOCUMENT (PRESETS-B; store/storyDocs.ts): while the editor carries data-template="letter" or "newspaper", every row wears its place in the document as an attribute, dressed by
  *  styles/68-story-docs.css, and the places still empty are asked under her words from the host's data-q-* (never in her text). Nothing on any other page; an attribute is touched only where it differs. */
 export function applyStoryLens(R: Rows): void {
@@ -409,7 +428,7 @@ export function applyListNumbers(R: Rows): void {
 }
 
 /** The host switched a page's template under a mounted editor (the picker): draw or clear the lens now, without waiting for the next write. */
-export function refreshLens(el: HTMLElement): void { const R = ROWS.get(el); if (R) { applyOutlineLens(R); applyVerseLens(R); applyStoryLens(R); } }
+export function refreshLens(el: HTMLElement): void { const R = ROWS.get(el); if (R) { applyOutlineLens(R); applyVerseLens(R); applyTurnLens(R); applyStoryLens(R); } }
 
 export function detachRows(el: HTMLElement): void { const R = ROWS.get(el); if (R && R.tidy !== null) window.clearTimeout(R.tidy); ROWS.delete(el); }
 
@@ -522,6 +541,7 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
   }
   applyFigureFiles(el, touched);   // the pictures the words just written name (store/figureFiles.ts)
   applyVerseLens(R);
+  applyTurnLens(R);
   applyStoryLens(R);
   R.revealLine = at;
   applyOutlineLens(R);

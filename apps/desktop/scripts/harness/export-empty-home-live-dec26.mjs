@@ -11,6 +11,7 @@
 //   EH7  one Section alone goes as it did: no ticks, and its file is made
 //   EH9  in a Doc with no name the empty Title Page has nothing to print: it stays home
 //   EH10 the count at her page's foot is the files' (Fable, Dec 26, 12:17 pm): as many pages as Export says as it opens, and one more while she stands in an empty Section
+//   EH11 her Contents on its own page in Draft (NOMAD's list) says what Publish says: no Section with nothing in it
 //   EH12 her first words under an empty heading give the heading its page at once, before the store has them (it saves two seconds after her pause)
 //   EH0  every page opened and every control was reached
 // Run: node scripts/harness/export-empty-home-live-dec26.mjs (from apps/desktop, after pnpm build:web)
@@ -23,7 +24,7 @@ const { menuAt } = await import('../menu-at.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['EH1', 'EH8', 'EH2', 'EH3', 'EH4', 'EH5', 'EH6', 'EH7', 'EH9', 'EH10', 'EH12', 'EH0'];
+const NAMES = ['EH1', 'EH8', 'EH2', 'EH3', 'EH4', 'EH5', 'EH6', 'EH7', 'EH9', 'EH10', 'EH11', 'EH12', 'EH0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -206,6 +207,16 @@ await withHarness(async (app) => {
   await closeWindow();
   const f2 = await standing('findings');
   ok("EH10 the count at her page's foot is as many pages as Export says, and one more while she stands in an empty Section", !!f1 && !!f2 && inWindow > 1 && f1[1] === inWindow && f2[1] === inWindow + 1, { f1, inWindow, f2 });
+
+  // ---- EH11, her list on the Contents page in Draft ----
+  ids = await open('toc'); await until("!!document.querySelector('.wz-pagecount')", 'the count', 15000);
+  await press('.desk-mode-tab[data-mode-key="draft"]', 2500);
+  await until("!!document.querySelector('[data-built-contents] .wz-toc-line')", 'her list on the page', 15000); await sleep(2000);
+  const listed = await ev("[...document.querySelectorAll('[data-built-contents] .wz-toc-line')].map((e) => [e.textContent.trim(), +(e.dataset.p ?? 0)])");
+  await frame('EH-11-contents-draft-machina-2560');
+  await press('.desk-mode-tab[data-mode-key="publish"]', 3500); await until("!!document.querySelector('.reorg-pub-scroll .wz-toc-row')", 'the Contents in Publish', 15000); await sleep(1500);
+  const published = await ev("[...document.querySelectorAll('.reorg-pub-scroll .wz-toc-row')].filter((e) => !e.hasAttribute('data-off')).map((e) => [e.textContent.trim(), +(e.getAttribute('data-p') ?? 0)])");
+  ok('EH11 her Contents on its page in Draft lists what Publish lists, names and pages, and no Section with nothing in it', listed.length >= 3 && J(listed) === J(published) && !listed.some(([name]) => name === 'Findings'), { listed, published });
 
   // ---- EH12, her first words under an empty heading ----
   ids = await open('summary'); await ev(`window.wrizoPatchEntry(${J(ids.chapter)}, { text: '' }); location.hash = '#/page/${ids.chapter}'; null`);

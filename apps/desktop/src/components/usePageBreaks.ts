@@ -105,7 +105,7 @@ export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f:
   // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
   // (a figure is one line, as tall as the file sets it: nothing of it hangs; a paragraph's gap stands above it and under it, as the files set it: store/pageFigures.ts)
   const fig = withFigures(withNotes(laid, notes), figs, f.H);
-  const out = paragraphUnits(fig.laid.lines, fig.laid.units, gap, f.paper).map((u): LineUnit => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing), ...(f.keep ? { keep: true } : {}) }));
+  const out = paragraphUnits(fig.laid.lines, fig.laid.units, gap, f.paper, f.keep).map((u): LineUnit => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing), ...(f.keep ? { keep: true } : {}) }));
   if (fig.own.size) for (let i = 0; i < out.length; i += 1) {
     if (fig.own.has(out[i]!.base)) out[i] = { ...out[i]!, hang: 0, ...(i ? { before: gap } : {}) };
     else if (i && fig.own.has(out[i - 1]!.base)) out[i] = { ...out[i]!, before: gap };   // (and the room a paragraph leaves under it, as both files have it)
@@ -154,6 +154,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     let pauseT = 0, sliceT = 0, selT = 0, marksT = 0, raf = 0, afterT = 0;
     let breaks: number[] = [];
     let before = 0, total = 1, head = false;
+    let starts: Record<string, number> | undefined;   // where each Section starts, on a Contents that fills itself
     let openFrame: Frame = { H: 0, newPage: false, flowGap: false, lead: 0, spacing: 1 }, used0 = 0;
     let openFigs: readonly FigBlock[] = [];   // the open Section's figures, by line
     let openNotes: SectionNotes | null = null, openRule = 0;   // and its notes, with the room of the rule above a page's footnotes
@@ -230,7 +231,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const caret = cleanCaret(ed);
       const pageInSection = pageAt(breaks, caret ?? 0);
       const docPage = before + pageInSection;
-      setPageBreaks({ id, breaks, before, total, page: docPage, sectionHead: head });
+      setPageBreaks({ id, breaks, before, total, page: docPage, sectionHead: head, ...(starts ? { starts } : {}) });
       ring(docPage);
       drawSeams(ed);
       drawEnds(ed);
@@ -300,6 +301,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         // the endnotes follow the Doc's last words (under a paper guide they have a page of their own: `parts` stays hers, a Section each)
         const paged = paginate(withEnds(run.parts, parts, notes, texts));
         const own = paged.parts[at]!;
+        starts = mine.built ? Object.fromEntries(run.parts.flatMap((p, i) => (parts[i]!.units.length ? [[p.id, paged.parts[i]!.before + 1]] : []))) : undefined;
         breaks = own.breaks; before = own.before; total = paged.total; used0 = own.used0; openFrame = frames[at]!;
         { const d = dressOf(mine.setup, mine.face, mine.points); openFills = fillsOf(texts, at, own.breaks, own.left, parts[at]!.units, d.sizePx * d.lineHeight); }
         const written = (x: RunPart) => x.units.length > 0;

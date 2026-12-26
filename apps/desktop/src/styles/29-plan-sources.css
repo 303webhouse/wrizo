@@ -73,6 +73,16 @@
 .wz-built[data-built-world] .wz-row{ padding-left:0; text-indent:0; margin-bottom:.1em; }
 .wz-built[data-built-world] .wz-row:not(.wz-built-left){ margin-bottom:.35em; }
 .wz-built-gap{ height:.8em; }
+/* her Table of Contents in Draft: what it builds, in gray behind her caret, till her first word (components/BuiltList.tsx BuiltContents). A line of dots and the page, as the files set it */
+.wz-built-contents{ pointer-events:none; color:var(--ink-on-paper-low, #525A62); }
+/* the page is as long as the list, and her editor lies over the whole of it, so a press anywhere is hers; the way to the next Section, under the list, stands over her editor. (Said here and not on the editor, whose
+   own style names the count's copy) */
+.wz-built-contents ~ .forward-only-editor-wrap{ position:absolute !important; inset:0; }
+.wz-built-contents ~ .reorg-part-foot{ position:relative; z-index:1; }
+.wz-toc-line{ display:flex; align-items:baseline; gap:.5em; box-sizing:border-box; padding-left:calc(var(--toc-level, 0) * 1.5em); white-space:nowrap; }
+.wz-toc-line > span{ overflow:hidden; text-overflow:ellipsis; }
+.wz-toc-line[data-p]::before{ content:''; order:1; flex:1 1 1em; border-bottom:2px dotted currentColor; opacity:.35; }
+.wz-toc-line[data-p]::after{ content:attr(data-p); order:2; }
 /* portraits (components/CastBody.tsx; picture 04): the picture beside the name, its place empty where there is none */
 .wz-cast-entry{ display:flex; align-items:center; gap:1.2em; margin:0 0 1em; white-space:normal; }
 .wz-cast-picture{ flex:0 0 4.5em; height:6em; }
