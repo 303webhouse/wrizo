@@ -187,7 +187,7 @@ export class LetterPage {
         el.classList.add('wz-letter-measure');
         el.setAttribute('aria-hidden', 'true');
         el.setAttribute('inert', '');
-        Object.assign(el.style, { position: 'fixed', left: '-30000px', top: '0px', width: '1400px', height: '900px', visibility: 'hidden', pointerEvents: 'none', overflow: 'hidden' });
+        Object.assign(el.style, { position: 'fixed', left: '-30000px', top: '0px', width: '1400px', height: '900px', visibility: 'hidden', pointerEvents: 'none', overflow: 'hidden', contentVisibility: 'hidden' });   // (out of every restyle of the window until it is measured: it is her whole Page over again; Fable, Dec 26)
         el.style.setProperty('--wz-k', '1');
         el.style.setProperty('--wz-zoom', '1');
       }

@@ -9,8 +9,10 @@ import type { DocStyle } from '../reorg/docKinds';
 
 export type TemplateId = 'manuscript' | 'book' | 'report' | 'custom' | 'apa-student' | 'apa-pro' | 'chicago' | 'mla';
 
-/** The buttons a style guide offers on an empty Title Page; none where the guide has no title page of its own (AP). */
-export function titleOffers(style: DocStyle): readonly TemplateId[] {
+/** The buttons a style guide offers on an empty Title Page; none where the guide has no title page of its own (AP). A PAPER with no guide chosen is offered the guides themselves, MLA first (her default; Nick,
+ *  Dec 2), and a press sets the guide and gives that guide's first page (Fable, Dec 26, the term-paper walk). */
+export function titleOffers(style: DocStyle, paper = false): readonly TemplateId[] {
+  if (paper && style === 'none') return ['mla', 'apa-student', 'chicago', 'custom'];
   if (style === 'apa') return ['apa-student', 'apa-pro'];
   if (style === 'chicago') return ['chicago'];
   if (style === 'mla') return ['mla'];

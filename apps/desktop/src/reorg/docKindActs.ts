@@ -130,11 +130,12 @@ export type PresetResult = { ok: true; made: string[]; reused: string | null } |
  * PRESET: its Parts are added to the Doc, empty and named, and the style guide's Page Setup is set on them. In an empty Doc they BECOME the Doc (its one empty Part is the first); in a Doc with words they go AFTER hers,
  * and nothing of hers moves or changes. A screenplay preset is for a Screenplay Doc and a standard one for any other; the other way round is refused.
  */
-export function applyPreset(entryId: string, presetId: string): PresetResult {
+/** `asked`: the style she is about to set (the Guide's Start, a paper asked for by its style): a preset with a list of its own under it makes that list. */
+export function applyPreset(entryId: string, presetId: string, asked?: DocStyle): PresetResult {
   const preset = PRESETS.find(p => p.id === presetId);
   if (!getJournalEntry(entryId)) return { ok: false, reason: 'unknown' };
   if (!preset) return { ok: false, reason: 'unknown-preset' };
-  return applyPresetOf(entryId, preset);
+  return applyPresetOf(entryId, preset, asked);
 }
 
 /**
@@ -192,7 +193,7 @@ export function applyQuickPreset(entryId: string, text: string): PresetResult {
   return applyPresetOf(entryId, quickPreset(names, isScreenplay ? 'screenplay' : 'standard'));
 }
 
-function applyPresetOf(entryId: string, preset: Preset): PresetResult {
+function applyPresetOf(entryId: string, preset: Preset, asked?: DocStyle): PresetResult {
   const e = getJournalEntry(entryId);
   if (!e) return { ok: false, reason: 'unknown' };
   const doc = ensureDoc(entryId);
@@ -200,7 +201,7 @@ function applyPresetOf(entryId: string, preset: Preset): PresetResult {
   const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script';
   if ((preset.kind === 'screenplay') !== isScreenplay) return { ok: false, reason: 'wrong-kind' };
   if (preset.play) return applyPlay(doc.docId, preset);
-  const style = styleOf(entryId);
+  const style = asked ?? styleOf(entryId);
   const hadWords = partsOfDoc(doc.docId).some(p => p.words > 0);   // read before the preset adds its own: it adds none
   const plan = planPreset(preset, style, partsOfDoc(doc.docId).map(p => ({ id: p.id, name: p.named ? p.name : '', words: p.words, template: p.template })));
   const setup = preset.kind === 'standard' ? pageSetupFor(style) : null;

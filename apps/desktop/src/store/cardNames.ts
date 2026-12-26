@@ -13,7 +13,7 @@ import { firstPlainLine } from './entryText';
 
 /** One name as it is compared. */
 export const nameKey = (s: string): string =>
-  s.normalize('NFC').toLowerCase().normalize('NFC').replace(/[‘’ʼ′]/g, "'").replace(/\s+/g, ' ').trim().replace(/^the (?=.)/, '');
+  s.normalize('NFC').toLowerCase().normalize('NFC').replace(/[‘’ʼ′]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim().replace(/^the (?=.)/, '');
 
 /** A Card with its names as written: `name` is its first line, `also` each name in Also Called. `board` says which Board it is on. */
 export interface NamedCard { board: string; card: Box; name: string; also: string[] }
