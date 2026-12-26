@@ -55,7 +55,7 @@ export const xeNumber = (c: string): number => (c.codePointAt(0) ?? 0) - XE_BASE
 const CM_SPLIT = /([\u000E\u0010][\uE000-\uF8FF])/;
 
 /** A stretch of one look (`cm`: one end of a Comment, with no words of its own). `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
-export interface Seg { cm?: CommentEnd; text: string; /** not bold, under a style that would be (MLA's "Works Cited") */ light?: true; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; /** `font` is an in-world document's dress, not a face she chose (the PDF keeps its own) */ dress?: true; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number }; /** her changes shown (Word only, store/trackedDoc.ts): added, or taken out */ change?: 'ins' | 'del' }
+export interface Seg { cm?: CommentEnd; text: string; /** not bold, under a style that would be (MLA's "Works Cited") */ light?: true; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; /** `font` is an in-world document's dress, not a face she chose (the PDF keeps its own) */ dress?: true; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number; /** an endnote printed 1, 2 (a paper guide, with no footnotes) */ arabic?: true }; /** her changes shown (Word only, store/trackedDoc.ts): added, or taken out */ change?: 'ins' | 'del' }
 type NoteKind = 'footnote' | 'endnote';
 /** One end of one of her Comments: a stretch with no words of its own. */
 export interface CommentEnd { k: number; end: boolean }
@@ -74,6 +74,8 @@ export interface Block {
   close?: true;
   /** a blank line above it (Chicago's list of sources, one-spaced: `single` below) */
   blank?: true;
+  /** her list of sources begins here: under a guide the page of her endnotes stands before it */
+  notesBefore?: true;
   /** its first line half an inch in (MLA, APA, Chicago); `light`: a heading that is not bold */
   indent?: true;
   light?: true;
@@ -258,34 +260,41 @@ function literal(text: string, face: Face): Block[] {
 // footnotes 1, 2, 3 in the order they are cited across the chosen Sections, endnotes i, ii, iii (reorg/publishingText.ts layNotes' own rule)
 const roman = (n: number): string => { const T: Array<[number, string]> = [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]; let r = ''; let k = n; for (const [v, s] of T) while (k >= v) { r += s; k -= v; } return r; };
 /** How a real note's reference prints: footnotes 1, 2, 3, endnotes i, ii, iii. */
-export const noteMark = (n: NonNullable<Seg['note']>): string => (n.kind === 'endnote' ? roman(n.id) : String(n.id));
+export const noteMark = (n: NonNullable<Seg['note']>): string => (n.kind === 'endnote' && !n.arabic ? roman(n.id) : String(n.id));
 /** A note as its citations read it: its number as printed, and (where notes are real) the reference its first citation becomes. */
 interface Cite { k: string; ref?: { kind: NoteKind; id: number }; used?: boolean }
-function numbered(p: DocxPart, counters: { fn: number; en: number }, real: boolean): { labels: Map<string, Cite>; foot: Array<{ k: string; note: PubNote }>; end: Array<{ k: string; note: PubNote }>; loose: PubNote[] } {
+function numbered(p: DocxPart, counters: { fn: number; en: number }, real: boolean, arabic = false): { labels: Map<string, Cite>; foot: Array<{ k: string; note: PubNote }>; end: Array<{ k: string; note: PubNote }>; loose: PubNote[] } {
   const notes = p.notes ?? [];
   const nums = new Map<string, { n: number; k: string; note: PubNote }>();
   const loose: PubNote[] = [];
   const give = (note: PubNote) => {
     if (nums.has(note.label)) return;
     const n = note.endnote ? ++counters.en : ++counters.fn;
-    nums.set(note.label, { n, k: note.endnote ? roman(n) : String(n), note });
+    nums.set(note.label, { n, k: note.endnote && !arabic ? roman(n) : String(n), note });
   };
   for (const m of p.md.matchAll(/\u0001([\w-]+)\u0002/g)) { const note = notes.find((x) => x.label === m[1]); if (note) give(note); }
   // a real note needs a citation to hang from, and Word numbers it by where that stands: a note cited nowhere takes no number and goes out as a paragraph
   for (const note of notes) { if (!real) give(note); else if (!nums.has(note.label)) loose.push(note); }
   const all = [...nums.values()].sort((a, b) => a.n - b.n);
-  const cite = (x: { n: number; k: string; note: PubNote }): Cite => (real ? { k: x.k, ref: { kind: x.note.endnote ? 'endnote' : 'footnote', id: x.n } } : { k: x.k });
+  const cite = (x: { n: number; k: string; note: PubNote }): Cite => (real ? { k: x.k, ref: { kind: x.note.endnote ? 'endnote' : 'footnote', id: x.n, ...(arabic && x.note.endnote ? { arabic: true as const } : {}) } } : { k: x.k });
   return { labels: new Map([...nums.entries()].map(([l, x]) => [l, cite(x)])), foot: all.filter((x) => !x.note.endnote), end: all.filter((x) => x.note.endnote), loose };
 }
 
 const noteBlock = (k: string, note: PubNote, face: Face): Block => ({ lines: [[seg(k, face, { sup: true }), seg(' ', face), ...inline(note.md, face, new Map())]] });
 
 /** The document with its notes kept apart, as Word keeps them: `footnotes[i]` and `endnotes[i]` are the words of note i + 1, and the citing stretch in `blocks` carries that number. */
-export interface DocWithNotes { /** the paper guide it is set by (MLA, APA, Chicago) */ paper?: PaperGuide; /** the face and the size she picked for the whole document */ face?: string; size?: number; blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][]; /** the page setups of the document, in order: a new one wherever a Section differs from the one before; the title and the Plan are the first's, the notes and the attachments the last's */ pages: PageSetup[]; /** the first block after her Sections (what she attached starts there) */ tail: number; /** the last Section stands on pages of its own, so what follows it begins another */ ended?: true }
+export interface DocWithNotes { /** the paper guide it is set by (MLA, APA, Chicago) */ paper?: PaperGuide; /** under a guide, the head of her endnotes' page */ notesHead?: Block; /** her endnotes are printed 1, 2 */ arabic?: true; /** the face and the size she picked for the whole document */ face?: string; size?: number; blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][]; /** the page setups of the document, in order: a new one wherever a Section differs from the one before; the title and the Plan are the first's, the notes and the attachments the last's */ pages: PageSetup[]; /** the first block after her Sections (what she attached starts there) */ tail: number; /** the last Section stands on pages of its own, so what follows it begins another */ ended?: true }
 
 /** The document for the Sections chosen (`ids` null: every one), in the Page's own order, its notes laid as paragraphs (the PDF). Nothing chosen: null. The arguments are Publish's own. */
 export function proseDoc(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Block[] | null {
   return walk(title, parts, ids, plan, attach, false)?.blocks ?? null;
+}
+
+/** Where the page of her endnotes goes among the blocks, and its head (a paper guide): before her list of sources, else after her last words. */
+export function notesAt(doc: DocWithNotes): { at: number; head: Block } | null {
+  if (!doc.notesHead || !doc.endnotes.length) return null;
+  const list = doc.blocks.findIndex((b) => b.notesBefore), at = list < 0 ? doc.tail : list, sec = doc.blocks[at - 1]?.sec;
+  return { at, head: { ...doc.notesHead, ...(sec !== undefined ? { sec } : {}) } };
 }
 
 /** The same document with her footnotes and endnotes as real notes (Word and the PDF): `pages[b.sec ?? 0]` is the setup of block `b`. */
@@ -406,6 +415,9 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     for (const r of plan.rows) body.push({ list: true, ...(r.depth ? { depth: r.depth } : {}), lines: [[seg(`${r.number} ${r.title}`, {})]] });
   }
   const counters = { fn: 0, en: 0 };
+  // the guides number notes 1, 2, 3; endnotes keep i, ii only where she has footnotes too, so the two cannot be taken for each other
+  const arabic = !!paper && !chosen.some((p) => (p.notes ?? []).some((n) => !n.endnote));
+  let listed_ = false;
   const pages: PageSetup[] = [];
   // MLA's name before the number: her Header where she typed one, else the last word of her heading block's first line. No number on Chicago's Title Page
   const typed = chosen.map((p) => pageSetupOf(p.page).headers).find((h) => h.on && h.text)?.text;
@@ -424,7 +436,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   for (const p of chosen) {
     const face: Face = { font: p.face, points: p.size, ...(p.dress ? { dress: true as const } : {}) };
     const fontOnly: Face = { font: p.face, ...(p.dress ? { dress: true as const } : {}) };
-    const n = numbered(p, counters, real);
+    const n = numbered(p, counters, real, arabic);
     const running = !(p.titlePage || p.blockHead || p.hang || p.plain || p.poem || p.toc);   // her running words
     let under_: Block[] = [];   // MLA's: her words under the title, after her heading block
     // her Contents: a row a Section, the face of the page it stands on, its page set where the file knows it
@@ -505,6 +517,8 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
     if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh || ((p.ownPage || ended) && before === group) || (p.endsPage && before === -1 && !!plan?.rows.length) ? { fresh: true } : {}) };
     if (body.length > from) { before = group; ended = !!p.endsPage; }
+    // MLA and Chicago set the notes before the list of sources; APA after it
+    if (paper && paper !== 'apa' && p.hang && !listed_ && body.length > from) { body[from] = { ...body[from]!, notesBefore: true }; listed_ = true; }
   }
   const tail = body.length;
   body.push(...ends);
@@ -522,5 +536,9 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   // the title and the Plan go with the first Section's setup, the notes and the attachments with the last's; one setup throughout carries no mark at all
   const last = pages.length - 1;
   body.forEach((b, i) => { if (pages.length === 1) delete b.sec; else if (b.sec === undefined) { b.sec = i >= tail ? last : 0; } });
-  return { blocks: body, footnotes, endnotes, pages, tail, ...(ended ? { ended: true as const } : {}), ...(paper ? { paper } : {}), ...(hers.face ? { face: hers.face } : {}), ...(hers.size ? { size: hers.size } : {}) };
+  // THE NOTES' PAGE UNDER A GUIDE: "Notes" at its head, centred as the list's own name is; APA's is "Footnotes", bold (APA 7, 2.13)
+  const bare = paper === 'apa' ? {} : { light: true as const };
+  const notesHead: Block | null = paper && real && endnotes.length ? { heading: base, lines: [[seg(paper === 'apa' ? 'Footnotes' : 'Notes', { font: first?.face, points: 12 }, bare)]], ...bare, align: 'center', lead: 'next', fresh: true, close: true, mark: 'Notes' } : null;
+  if (notesHead && (hers.face || hers.size)) restyle([notesHead], [], hers.face, hers.size, true);   // her picks head the notes too
+  return { blocks: body, footnotes, endnotes, pages, tail, ...(ended ? { ended: true as const } : {}), ...(paper ? { paper } : {}), ...(notesHead ? { notesHead } : {}), ...(arabic && endnotes.length ? { arabic: true as const } : {}), ...(hers.face ? { face: hers.face } : {}), ...(hers.size ? { size: hers.size } : {}) };
 }
