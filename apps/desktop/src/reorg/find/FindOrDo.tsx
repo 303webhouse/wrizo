@@ -164,8 +164,10 @@ function openHome(tool: FindTool): void {
     lit.classList.add('wz-lit-once');
     // THE KEYBOARD GOES WHERE THE LIGHT GOES (NOMAD's forty pages, Dec 26): it was nowhere, so what the box had opened could be used by the mouse alone, and Esc did not bring her back. Her caret was put back in her words first (goTool), so Esc finds it there
     window.setTimeout(() => { if (lit.isConnected) lit.scrollIntoView({ block: 'nearest' }); }, 320);   // (once the menu has come in: a row at its foot was lit where she could not see it)
-    const own = tool.keys ? document.querySelector<HTMLElement>(tool.keys) : null;
-    if (own) own.focus(); else (lit.matches(TAKES_KEYS) ? lit : lit.querySelector<HTMLElement>(TAKES_KEYS))?.focus({ preventScroll: true });
+    (lit.matches(TAKES_KEYS) ? lit : lit.querySelector<HTMLElement>(TAKES_KEYS))?.focus({ preventScroll: true });
+    // (a long script's scenes are drawn a moment after the menu: her own is waited for, unless she has gone on)
+    const stood = document.activeElement, hers = (left: number): void => { const own = document.querySelector<HTMLElement>(tool.keys!); if (document.activeElement !== stood) return; if (own) own.focus(); else if (left > 0) window.setTimeout(() => hers(left - 1), 120); };
+    if (tool.keys) hers(20);
     window.setTimeout(() => lit.classList.remove('wz-lit-once'), 1800);
   };
   window.setTimeout(next, 60);

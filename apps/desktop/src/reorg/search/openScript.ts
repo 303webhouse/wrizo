@@ -13,6 +13,12 @@ export function registerOpenScript(id: string, host: OpenScript): () => void {
 export const flushOpenScript = (id: string): void => { open.get(id)?.flush(); };
 export const flushOpenScripts = (): void => { open.forEach((host) => host.flush()); };
 export const adoptOpenScript = (id: string): void => { open.get(id)?.adopt(); };
+/** Escape out of a menu (Sliver.tsx, Tutor.tsx): her caret is in the open script again where it stood, the page left as it is. A field in the menu had taken it, and it came back to the start of her line (NOMAD, Dec 26). False: no script is open. */
+export function backToScript(): boolean {
+  if (!document.querySelector('.script-el-active')) return false;
+  for (const host of open.values()) { const at = host.place?.(); if (at && host.rest) { host.rest({ ...at, scroll: -1 }); return true; } }
+  return false;
+}
 
 // SCRIPT batch 3, item 18: where she is on a screenplay, kept across the trip to a Board's full screen (../split/fullTrip.ts): her line, the caret in it, and how far the
 // page is scrolled. A prose page keeps its own through its way back.
