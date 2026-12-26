@@ -33,6 +33,7 @@ import { fillThisSpace } from '../store/fillSpaceAct';
 import { readFigures } from '../store/figures';
 import { deskTerm } from '../store/deskLexicon';
 import { noteRule, sectionNotes, withEnds, withNotes, type SectionNotes } from '../store/pageNotes';
+import { footParts } from '../reorg/footHome';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
@@ -245,8 +246,10 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const chain = liveChain(ed);
       if (!chain) return;
       const key = chainKey(chain);
-      const run = id ? docRun(id) : { title: null, parts: [] };
-      const at = run.parts.findIndex((p) => p.id === id);
+      const whole = id ? docRun(id) : { title: null, parts: [] };
+      const at = whole.parts.findIndex((p) => p.id === id);
+      // what goes out, and the Section she is in: one with nothing in it takes no page (reorg/footHome.ts)
+      const run = { title: whole.title, parts: footParts(whole.parts, at, whole.title !== null) };
       const mine = run.parts[at];
       if (!mine) return;
       // the faces' files first: a line laid before its file arrives is laid in the fallback
