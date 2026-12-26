@@ -236,6 +236,10 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-outline-text{ font-size:calc(14px + 3px * var(--wz-t, 0)); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-outline-body{ font-size:calc(13px + 3px * var(--wz-t, 0)); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-lane-title{ letter-spacing:0; text-transform:none; }
+/* SEARCH'S MARK ON HER PAGE (Fable, Dec 26, 3:11 pm: "lit as chosen words are, a thin line under the one she is on"): it was Machina's block with a thick bar. Both rules bare with plain colors, as every highlight's
+   (reorg/search/searchLight.ts); the colors are those of ::selection, --brass and --on-brass */
+::highlight(wz-search-ember){ background-color:#FF9800; color:#1C1610; }
+::highlight(wz-search-cur-ember){ background-color:#FF9800; color:#1C1610; text-decoration:underline 2px #1C1610; }
 /* FIND AND REPLACE on the land (Fable, Dec 25): the found word in the color of what is chosen, never the browser's yellow; each field on one thin line */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search mark{ background:none; color:var(--nomad-act); font-weight:600; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search .reorg-search-field{ border-bottom:1px solid color-mix(in srgb, currentColor 45%, transparent); }
