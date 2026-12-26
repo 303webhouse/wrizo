@@ -550,6 +550,18 @@ export function ScriptEditor({ id }: { id: string }) {
   useEffect(() => { quietMount.current = false; }, [choosing.passage]);   // (a line drawn again because the keyboard went to a field took neither it nor the scroll)
   const openId = elements[activeIndex]?.id;
   useLayoutEffect(() => { cameTo.current = elements[activeIndex] ?? null; }, [openId]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // Bring This Back from a saved copy (reorg/copies/copyActs.ts). The hook stands here, above the gate; what it does is written below, with the page's own acts
+  const copyScriptRef = useRef<(scenes: Parameters<typeof flattenScenes>[0]) => void>(() => {});
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ id: string; script: { scenes: Parameters<typeof flattenScenes>[0] } }>).detail;
+      if (d?.id !== id) return;
+      e.preventDefault();
+      copyScriptRef.current(d.script.scenes);
+    };
+    window.addEventListener('wz-copy-script', on);
+    return () => window.removeEventListener('wz-copy-script', on);
+  }, [id]);
   if (!initialEntry) return null;
 
   // SCRIPT #1 — take the stored lines after a replace or its Undo (the page has already saved its typing). The live line is rewritten in place, the way an
@@ -623,6 +635,16 @@ export function ScriptEditor({ id }: { id: string }) {
     if (!node || !el) return;
     if (!node.contains(window.getSelection()?.anchorNode ?? null)) return;   // a key let up before the new line holds the caret says nothing about it
     liveCaret.current = { key: `${el.id}:${seedNonce}`, offset: getCaretOffset(node) };
+  };
+
+  // SAVE A COPY (Bring This Back): a copy's lines come in as one step of this page's own Undo, and save as her typing does
+  copyScriptRef.current = (scenes) => {
+    const next = flattenScenes(scenes);
+    scenesRef.current = scenes;
+    liveCaret.current = null;
+    elementsRef.current = next;
+    setElements(next);
+    moveActive(Math.max(0, Math.min(activeIndex, next.length - 1)), 0);
   };
 
   // SCRIPT #4 — one step back or forward: the lines, the line the caret was in, and where in it

@@ -73,7 +73,7 @@ import { SearchMenu } from '../reorg/search/SearchMenu';
 import { SearchField } from '../reorg/search/SearchField';
 import { closeSearch, noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/searchStore';
 import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
-import { DRAWER_MIN, fadeLeftMs, menusOpenInward } from '../store/menusDrawers';
+import { DRAWER_MIN, fadeLeftMs, menusOpenInward, closeDrawer, openDrawerNow } from '../store/menusDrawers';
 import { edgeHere, menusAway, lastMenu, menuLane, noteLastMenu, noteOpenTab, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge, HeadTool } from '../reorg/edge/PageEdge';
@@ -81,6 +81,8 @@ import { onePanelAt } from '../store/pageScale';
 import { menuWidthFor } from '../store/sizeAt';
 import { getLinkDock, setLinkDock, useLinkDock } from '../store/linkDock';
 import { LinkDockReader } from './LinkDockReader';   // its own line: one-drawer.mjs O6 reads the line above verbatim
+import { CopyView } from '../reorg/copies/CopyView';
+import { closeCopy, COPY_FOLDS_FRONT_UNDER, COPY_MARGIN, copyWidthFor, useCopyBeside } from '../store/copyBeside';
 import { TUTOR_STAGE_EVENT } from '../store/tutorStage';
 import { pendingAssetsFocus, subscribeAssetsFocus, takeAssetsFocus } from '../reorg/backMenu/assetsFocus';
 import { takeStoryOpen } from '../reorg/story/storyStore';
@@ -326,6 +328,32 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const [panelWidthPx, setPanelWidthPx] = useState(null);
   // how far the open panel stands in from the stage's edge, so its left edge meets its tab on the page's edge (the Tools drawer's mirror) [Tutor §12]
   const [panelOffsetPx, setPanelOffsetPx] = useState(0);
+  // SAVE A COPY (Fable, Dec 26): a saved copy of this Page stands here, docked, so typing does not put it away. Under 1700 the Front menu folds away while it
+  // stands. What she had open comes back when it closes; the menu shut by any other road takes the copy with it.
+  const copyAsked = useCopyBeside();
+  const copyHere = !!copyAsked && pageKind !== 'board' && copyAsked.pages.includes(entry.id);
+  const copyWas = useRef<{ back: boolean; front: boolean } | null>(null);
+  useEffect(() => { if (copyAsked && !copyAsked.pages.includes(entry.id)) closeCopy(); }, [entry.id]);   // eslint-disable-line react-hooks/exhaustive-deps -- another Page's copy does not follow her
+  useEffect(() => {
+    if (copyHere && !copyWas.current) {
+      const front = window.innerWidth < COPY_FOLDS_FRONT_UNDER && !!document.querySelector('.wz-sliver-grip[aria-expanded="true"]');
+      copyWas.current = { back: open && !docked, front };
+      if (front) closeDrawer('tools');
+      setOpen(true); setDocked(true);
+    } else if (!copyHere && copyWas.current) {
+      const was = copyWas.current;
+      copyWas.current = null;
+      setDocked(false); setOpen(was.back);
+      if (was.front) window.setTimeout(() => openDrawerNow('tools'), 0);
+    }
+  }, [copyHere]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const stoodOpen = useRef(false);
+  useEffect(() => { if (stoodOpen.current && !open && copyWas.current) { copyWas.current = null; setDocked(false); closeCopy(); } stoodOpen.current = open && copyHere; }, [open, copyHere]);
+  // closed by its own button or Escape: her place in her words comes back
+  const leaveNow = () => { closeCopy(); window.setTimeout(() => document.querySelector<HTMLElement>('.forward-only-editor, .script-el-active')?.focus({ preventScroll: true }), 30); };
+  const leave = useRef(leaveNow); leave.current = leaveNow;
+  const leaveCopy = useRef(() => leave.current()).current;   // one function for good: the copy's view is memoised
+
   // a linked card or page docked beside this page (this device's slot), carried by the Tutor's dock; a dock found on mount docks again [Tutor §13]
   const linkDock = useLinkDock(pageKind === 'board' ? null : entry.id);
   useEffect(() => {
@@ -507,6 +535,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       // a key held for another (Ctrl, before Ctrl + ]) is not typing, and Ctrl + ] shuts this menu itself, below: on a Board, where typing puts the menu away, it shut here and that key opened it again (NOMAD, Dec 25)
       if (e.key === 'Control' || e.key === 'Meta' || e.key === 'Alt' || e.key === 'Shift' || ((e.ctrlKey || e.metaKey) && e.key === ']') || isWalking(e)) return;
       const target = e.target as HTMLElement | null;
+      if (e.key === 'Escape' && !e.defaultPrevented && copyHere) { leaveCopy(); return; }
       // Esc closes the drawer from inside it too, unless a control already handled it; focus returns to the PAGE's editor (her caret where it was) when it was in the drawer, the tab when the page has no editor [Tutor §18, bug-list #49]
       if (e.key === 'Escape' && !e.defaultPrevented) {
         const inDrawer = !!target?.closest?.('.wz-tutor-zone') || document.activeElement === document.body;   // (or nowhere: as in Sliver.tsx)
@@ -523,7 +552,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, docked, showDisclosure, stays]);
+  }, [open, docked, showDisclosure, stays, copyHere]);
 
   // occupy the margin at min(margin, open-w) where a usable panel fits, else overlay at open-w; the paper rect is stable open or closed, so one read plus a resize listener suffices [Tutor §20]
   useLayoutEffect(() => {
@@ -552,7 +581,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       // S2a (the size tables): above 1600, with the redesign on, the open width is the table's menu width (store/pageScale.ts menuWidthFor); PARKED (before S2a): the clamp(320, 34vw, 460) below
       // S2a, equal menus (Fable, Dec 19, 7:01 pm): DeskFrame publishes the one width both menus take (--wz-menu-common), the narrower of the table's and the room each side of the page; where it has not, the table's. PARKED (S2a as first built): the openW below without the published width.
       const published = parseFloat(document.documentElement.style.getPropertyValue('--wz-menu-common'));
-      const openW = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) ? (published > 0 ? published : menuWidthFor(window.innerWidth)) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck)); // --tutor-panel-open-w
+      const openW = copyHere ? copyWidthFor(window.innerWidth) : reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) ? (published > 0 ? published : menuWidthFor(window.innerWidth)) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck)); // --tutor-panel-open-w
       const over = pageKind === 'board' ? parseFloat((stage as HTMLElement).style.getPropertyValue('--board-over')) || 0 : 0;   // a Board's Back may run past the stage into the window (board/useBoardBox.ts)
       // S2a: above 1600 with the redesign on, the room beside the page runs to the window's edge, not only to the stage's (the stage stops at 1720 wide)
       const wideMenus = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) && (pageKind === 'prose' || pageKind === 'screenplay');   // a script's sheet is an ordinary Page's width now (Fable, Dec 22), so its menus stand as a prose Page's do
@@ -565,7 +594,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       const tab = pageKind === 'board' ? (edgeHere(document.documentElement.getAttribute('data-theme')) ? 0 : TUTOR_TAB_PX) : menuLane(document.documentElement.getAttribute('data-theme'));   // the Edge's icons stand between the Page and the menu (store/pageEdge.ts)
       // under 1100 with no room beside the page (DeskFrame's data-over) the menu lies over it at its open width, never squeezed
       if (!stage.getAttribute('data-over')?.includes('r') && (beside || geoMargin >= DRAWER_MIN)) {
-        const drawerW = beside ? Math.max(geoMargin, tab + DRAWER_MIN) : Math.min(geoMargin, tab + openW);
+        const drawerW = beside ? Math.max(geoMargin, tab + DRAWER_MIN) : Math.min(geoMargin - (copyHere && wideMenus ? COPY_MARGIN : 0), tab + openW);
         setPanelWidthPx(beside ? Math.floor(drawerW - tab) : Math.round(drawerW - tab));   // beside the page, never a rounded pixel onto it
         setPanelOffsetPx(wideMenus ? Math.round(stageMargin - drawerW) : Math.max(0, Math.round(geoMargin - drawerW)));   // S2a: past the stage's edge the panel runs out of its container by a negative margin
       } else {
@@ -580,7 +609,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     window.addEventListener('wz-chrome-scale', measure);     // §3b item 4: the chrome scale arrived or changed
     window.addEventListener('wz-menu-common', measure);      // S2a: DeskFrame published a new width for both menus
     return () => { window.removeEventListener('wz-menu-common', measure); window.removeEventListener('resize', measure); document.removeEventListener('wz-zoom-changed', measure); document.removeEventListener('wz-board-moved', measure); window.removeEventListener('wz-chrome-scale', measure); };
-  }, [open, docked, pageKind, linkDock]);
+  }, [open, docked, pageKind, linkDock, copyHere]);
 
   // on a writing surface the tab never moves (the CSS formula places it); the board narrows beside the drawer too, so this effect is inert, kept as the record of the move [Tutor §24]
   useEffect(() => {
@@ -618,6 +647,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
 
   // the disclosure modal no longer opens (its text sits behind a "?" by the Ask box); showDisclosure stays declared and is never set, so the guards that read it are dormant [Tutor §25]
   const handleGripClick = () => {
+    if (copyHere) { leaveCopy(); return; }
     if (docked) { if (linkDock) setLinkDock(entry.id, null); setDocked(false); return; } // reopening the grip while docked restores the panel; a docked reader is left with it [Tutor §26]
     if (searching && open) { closeSearch(); return; }
     // THE EDGE: opened for the first time on this Page, it opens on the menu last used on this side, Plan to begin with (store/pageEdge.ts)
@@ -1104,6 +1134,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const named = useRailNames();
   const edgeVars = edge || boardFrame ? { '--wz-edge-w': `${square.w}px`, '--wz-edge-h': `${square.h}px`, ...(panelWidthPx != null ? { '--wz-back-w': `${panelWidthPx}px` } : {}) } as CSSProperties : undefined;
   const edgePress = (id: string) => {
+    // while a saved copy stands no icon is lit, and a press on one leaves the copy for that menu
+    if (copyHere) { if (copyWas.current) copyWas.current.back = true; closeCopy(); setDocked(false); setRightTab(id as RightTab | 'plan' | 'export'); setOpen(true); return; }
     if (searching) { searchSeen.current = false; closeSearch(); setRightTab(id as RightTab | 'plan' | 'export'); setOpen(true); return; }   // Search lies over the menu: a press on an icon leaves it for that tab
     if (open && !docked && rightTab === id) { setOpen(false); return; }
     setRightTab(id as RightTab | 'plan' | 'export');
@@ -1235,7 +1267,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       {/* THE REORG'S SPLIT SCREEN (behind ?reorg=1; a prose page, and a screenplay since batch 3 item 18): an asset opened beside the page from the Assets tab; renders nothing until one is */}
       {back && splitOn && <SplitHost pageId={entry.id} />}
       <div className={`desk-frame-tutor-anchor desk-frame-tutor-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined} data-edge={edge ? '' : boardFrame ? 'board' : undefined} data-edge-tab={edge || boardFrame ? rightTab : undefined} style={edge || boardFrame ? edgeVars : gripLeftPx != null ? { left: `${gripLeftPx}px`, right: 'auto' } : undefined}>
-        {edge && <PageEdge side="right" items={rightTabs.items as DrawerTabItem<string>[]} value={rightTab} label={rightTabs.label} idPrefix="wz-tutor" open={open} named={named} onChange={(id) => setRightTab(id as RightTab | 'plan' | 'export')} onPress={edgePress} />}
+        {edge && <PageEdge side="right" items={rightTabs.items as DrawerTabItem<string>[]} value={copyHere ? '' : rightTab} label={rightTabs.label} idPrefix="wz-tutor" open={open} named={named} onChange={(id) => setRightTab(id as RightTab | 'plan' | 'export')} onPress={edgePress} />}
         <button
           type="button"
           className="wz-tutor-grip"
@@ -1261,7 +1293,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {/* PHASE 1 - the sliding layer: the panel above is the clip and the scroller; <SideDrawer> is what slides in from behind the tab.
               No tab row yet (S3 adds TUTOR | the theme's links word). */}
           {/* while a linked card or page stands docked, the docked panel is its reader [Tutor §34] */}
-          {linkDock && docked ? <LinkDockReader dock={linkDock} onClose={closeLinkDock} /> : searching ? (
+          {copyHere && copyAsked && docked ? <CopyView entryId={entry.id} beside={copyAsked} onClose={leaveCopy} /> : linkDock && docked ? <LinkDockReader dock={linkDock} onClose={closeLinkDock} /> : searching ? (
             <SearchMenu entry={entry} open={open} backWord={search.wasOpen ? ((l) => (typeof l === 'string' ? l : null))(rightTabs.items.find((i) => i.id === rightTab)?.label) : null} />
           ) : (
           <SideDrawer quiet={{ shut: !open, typing: isWriting, page: entry.id }} side="right" idPrefix="wz-tutor" tabs={((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>} edge={edge ? {} : boardFrame ? { word: rightTab === RIGHT_TABS[0] ? t('boardEdgeFeedback') : t('boardEdgeBring') } : undefined}>
