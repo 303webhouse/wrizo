@@ -14,6 +14,7 @@ process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
 const { openFoot } = await import('../menu-at.mjs');
+const __fails = []; const __say = console.log.bind(console); console.log = (...a) => { const s = a.join(' '); if (/^\s*FAIL PROBE/.test(s)) __fails.push(s.trim().slice(0, 900)); __say(...a); }; process.on('exit', () => { if (__fails.length) process.stdout.write('\nDIAG VERIFY: ' + [...new Set(__fails)].slice(0, 4).join(' || ').slice(0, 3600) + '\n'); });
 
 const VARIANTS = [['plateau', 'Arbor night', 'night'], ['plateau', 'Arbor day', 'day'], ['flux', 'Flux', null], ['machina', 'Machina', 'night']];
 const checks = [];
@@ -53,6 +54,7 @@ const hover = async (app, sel) => {
   const at = await spot(app, sel);
   if (!at) { unreached.push(sel + ': not there'); return null; }
   const why = await app.evalJs(`(() => { const e = document.querySelector(${J(sel)}); const hit = document.elementFromPoint(${at.x}, ${at.y}); return hit && (e === hit || e.contains(hit)) ? '' : 'covered by ' + (hit ? hit.className : 'nothing'); })()`);
+  if (why) { console.log('FAIL PROBE add ' + await app.evalJs(`JSON.stringify((() => { const e = document.querySelector(${J(sel)}); const r = (x) => { const b = x.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width)]; }; const c = getComputedStyle(e), row = e.parentElement; const b = e.getBoundingClientRect(); return { btn: r(e), row: r(row), kids: [...row.children].map(r), pos: c.position, ml: c.marginLeft, tf: c.transform, rowCls: row.className, stack: document.elementsFromPoint(b.left + b.width / 2, b.top + b.height / 2).slice(0, 6).map((x) => String(x.className).slice(0, 24)), panelLeft: Math.round(document.querySelector('.wz-tutor-panel').getBoundingClientRect().left), scrollL: [...document.querySelectorAll('.wz-tutor-panel *')].filter((x) => x.scrollLeft).map((x) => [String(x.className).slice(0, 20), x.scrollLeft]).slice(0, 3) }; })())`)); }
   if (why) { unreached.push(sel + ': ' + why); return null; }
   await app.mouseMove(at.x - 1, at.y);
   await app.mouseMove(at.x, at.y);
