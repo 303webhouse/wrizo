@@ -42,12 +42,13 @@ await withHarness(async (app) => {
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
   // ten in a Project, as MAPS met them (squares); two in no Project (rows in their fold)
   await ev(`(() => { const W = window, p = W.wrizoCreateProject('Low Water');
-    for (const b of ${J(BOARDS.map(({ want, loose, ...b }, i) => ({ ...b, loose: !!BOARDS[i].loose })))}) { const { loose, ...own } = b; W.wrizoCreateJournalPage({ ...own, pageType: 'board', source: 'page', origin: 'loose', createdAt: ${J(AT)} }); if (!loose) W.wrizoSetPageHome(own.id, p.id); }
-    W.wrizoCreateJournalPage({ id: 'bm-page', text: 'Chapter one', source: 'page', origin: 'loose', createdAt: ${J(AT)} }); W.wrizoSetPageHome('bm-page', p.id); W.wrizoFlushNow(); return true; })()`);
+    for (const b of ${J(BOARDS.map(({ want, loose, ...b }, i) => ({ ...b, loose: !!BOARDS[i].loose })))}) { const { loose, ...own } = b; W.wrizoCreateJournalPage({ ...own, pageType: 'board', source: 'page', origin: 'loose', createdAt: ${J(AT)} }); if (!loose) W.wrizoPatchEntry(own.id, { projectId: p.id, origin: 'project' }); }
+    W.wrizoCreateJournalPage({ id: 'bm-page', text: 'Chapter one', source: 'page', origin: 'loose', createdAt: ${J(AT)} }); W.wrizoPatchEntry('bm-page', { projectId: p.id, origin: 'project' }); W.wrizoFlushNow(); return true; })()`);
   await app.reload();
   await app.waitFor("!document.querySelector('.wz-splash') && !!window.wrizoTheme && typeof window.wrizoFlushNow === 'function'", { label: 'the app', timeout: 30000 });
   const stored = () => ev(`(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.id.startsWith('bm-') && e.pageType === 'board').map((e) => [e.id, e.text, e.boxes.map((b) => [b.id, b.text ?? ''])]).sort(); })()`);
   const before = await stored();
+  console.log('SEEDED in the project: ' + J(await ev("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.id.startsWith('bm-') && e.projectId).length")));
   const wrong = [], unseen = [], drawn = {};
   for (const theme of ['machina', 'plateau', 'flux']) {
     await ev("location.hash = '#/'; null"); await sleep(400);
@@ -62,7 +63,7 @@ await withHarness(async (app) => {
       if (!m) return [id, { thumb: sq.getAttribute('data-thumb'), mark: null }];
       const a = sq.getBoundingClientRect(), b = m.getBoundingClientRect();
       const lum = (c) => { const n = (c.match(/[\\d.]+/g) || []).map(Number); return 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]; };
-      let ground = 'rgb(128,128,128)'; for (let x = sq; x; x = x.parentElement) { const bg = getComputedStyle(x).backgroundColor; if (bg && !/rgba\\(.*, 0\\)$/.test(bg) && bg !== 'transparent') { ground = bg; break; } }
+      let ground = 'rgb(128,128,128)'; for (let x = sq; x; x = x.parentElement) { const bg = getComputedStyle(x).backgroundColor, n = (bg.match(/[\\d.]+/g) || []).map(Number); if (bg !== 'transparent' && n.length >= 3 && (n.length < 4 || n[3] > 0.5)) { ground = bg; break; } }
       return [id, { thumb: sq.getAttribute('data-thumb'), mark: m.getAttribute('data-mark'), strokes: m.innerHTML, inside: b.width > 8 && b.left >= a.left - 0.5 && b.right <= a.right + 0.5 && b.top >= a.top - 0.5 && b.bottom <= a.bottom + 0.5, apart: Math.abs(lum(ground) - lum(getComputedStyle(m).color)) }]; }))`);
     if (wears !== theme || !rows || Object.values(rows).some((r) => !r)) unreached.push(`${theme}: ${J({ wears, missing: Object.entries(rows ?? {}).filter(([, r]) => !r).map(([k]) => k) })}`);
     for (const b of BOARDS) {
