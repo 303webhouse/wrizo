@@ -42,10 +42,13 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false }
   const shut = () => { setFaces(false); door.current?.focus({ preventScroll: true }); };
   const onList = (e: KeyboardEvent) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); return; }
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const letter = e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey;
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End' && !letter) return;
     e.preventDefault(); e.stopPropagation();
     const rows = [...(list.current?.querySelectorAll<HTMLElement>('button') ?? [])], at = rows.indexOf(document.activeElement as HTMLElement);
-    rows[Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]?.focus();
+    // a letter goes to the next name that begins with it: with her computer's own fonts in the list there are hundreds
+    if (letter) { [...rows.slice(at + 1), ...rows.slice(0, at + 1)].find((r) => (r.textContent ?? '').toLowerCase().startsWith(e.key.toLowerCase()))?.focus(); return; }
+    rows[e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]?.focus();
   };
   const size = (n: number) => pick({ points: Math.max(LEAST, Math.min(MOST, Math.round(n * 2) / 2)) });
   const keepTyped = () => { const n = Number((typed ?? '').trim().replace(',', '.')); if (typed !== null && typed.trim() && Number.isFinite(n) && n >= LEAST && n <= MOST) size(n); setTyped(null); };
