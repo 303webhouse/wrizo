@@ -2,6 +2,7 @@
 //   N1  the list under "Section 1 of 1" ends with New Section
 //   N2  pressed, a blank Section of the same work stands; her words are its own, and the first keeps its own
 //   N3  and again from the second: a third
+//   N4  the left menu opened afterwards takes her keyboard into no name field
 //   C0  every page and control was reached
 // Run: node scripts/harness/walk-sections-dec25.mjs (from apps/desktop; a box turn, or Actions)
 Object.assign(process.env, { WS_REORG: '1', WS_MACHINA2: 'default', WS_ARBOR2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -9,7 +10,7 @@ if (process.env.HARNESS_PARKED === '1') { console.log('WALK-SECTIONS PARKED: PAS
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['N1', 'N2', 'N3', 'C0'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'C0'];
 let fails = 0, count = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 700)}`}`); };
 
@@ -52,6 +53,11 @@ await withHarness(async (app) => {
   console.log('HELD after pressing the page and typing ' + J(await held()));
   const three = await pages();
   ok('N3 and again from the second: a third', three.length === 3 && ['one', 'two', 'three'].every((n) => three.some((p) => p.text === `Chapter ${n} begins.`)) && new Set(three.map((p) => p.projectId)).size === 1, three);
+  for (let i = 0; i < 5; i += 1) { await app.mouseMove(40 + i * 8, 300 + i * 3); await sleep(80); } await sleep(900);
+  await press('.wz-sliver-grip', 'the left menu', 1800);
+  await ev("document.querySelector('#wz-sliver-tab-parts')?.click(); null"); await sleep(1800);
+  const later = await held();
+  ok('N4 the left menu opened afterwards takes her keyboard into no name field', !!later && !/reorg-parts-name-input/.test(later.what), later);
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 
