@@ -76,7 +76,7 @@ export function markdownToHtml(text: string, how: { scenes?: boolean; /** a poem
     else {
       const near = !!how.verse && !gap && kind === 'p' && prev?.kind === 'p' && !quote && !prev.quote, room = how.verse && gap && white > 1 && prev ? `margin-top:${1 + (white - 1) * 1.5}em` : '';
       if (near) prev!.style = [prev!.style, 'margin-bottom:0'].filter(Boolean).join(';');
-      blocks.push({ kind, key, quote, style: [hung ? `margin-left:${tabs * 2 + 3}em;text-indent:-3em` : style, near ? 'margin-top:0' : room].filter(Boolean).join(';'), level, html, marker, ...(kind === 'ol' && mine ? { label: mine.label, depth: mine.level } : {}) });
+      blocks.push({ kind, key, quote, style: [hung ? `margin-left:${Math.min(tabs, 9) * 2 + 3}em;text-indent:-3em` : style, near ? 'margin-top:0' : room].filter(Boolean).join(';'), level, html, marker, ...(kind === 'ol' && mine ? { label: mine.label, depth: mine.level } : {}) });
     }
     gap = false; white = 0;
   }
