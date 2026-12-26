@@ -52,7 +52,7 @@ const ROADS = {
   'store/lineRows.ts': 'N-1: a row\'s counted number is found from the lines above it (numberLabelAt) and set after every write (applyListNumbers)',
   'store/draftDecoration.ts': 'N-1: the editor draws the counted number (it needs the count per line where a bullet needs none)',
   'store/draftFormat.ts': 'N-1: the button, Tab and Enter (the marker is carried to the next line; Enter on an empty one ends the list; a bullet swaps its marker and keeps its level)',
-  'store/rowsVertical.ts': 'no reader of a lead: it asks whether a row holds the box a list, a quote or a centered line is drawn in (.md-line), which the browser\'s Up and Down cannot come out of',
+  'store/rowsVertical.ts': 'not a marker road: it asks whether a row holds the box a list, a quote or a centered line is drawn in (.md-line), which the browser\'s Up and Down cannot come out of',
   'store/hiddenMarks.ts': 'N-1: the caret never stops inside the marker (a lead token is hidden like a bullet\'s)',
   'store/inkPlace.ts': 'N-0: her drawing is laid by the first words of a paragraph, so a line\'s lead, the number\'s marker too, is left out of that key (INK; Fable, Dec 25)',
   'store/shownWords.ts': 'N-1: her words as they show (the tag reader, tick lines, the Outline): the marker is not words',
