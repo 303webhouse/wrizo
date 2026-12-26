@@ -24,6 +24,7 @@ import { compositionDraft, planHost, runElementHtml, styleRun, writeWord, type C
 import { chunkedHtml, sealChunks } from './freeWriteChunks';
 import { rowsVerticalKey, clearVerticalGoal } from '../store/rowsVertical';
 import { CARET_PLACED } from '../store/caretPlaced';
+import { useTabPlace } from '../store/tabPlace';
 import { escapeTyped } from '../store/hiddenMarks';
 import { copyPayload, pasteEdit, putOnClipboard, readEnvelope, WRIZO_MIME } from '../store/clipboardFormat';
 import { readEscapes } from '../store/markRuns';
@@ -194,6 +195,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const [, force] = useReducer((n: number) => n + 1, 0);
 
   const hostRef = useRef<HTMLDivElement | null>(null);
+  useTabPlace(hostRef);   // Tab brings her back to her sentence, not to the start (Fable, Dec 26)
   // THE NOTES' NUMBERS (store/noteMarks.ts): filled in after every draw (a row redrawn or the whole page), before the screen paints; a page with no marks costs one look
   const noteBaseRef = useRef<NoteBase>({ fn: 0, en: 0 });
   noteBaseRef.current = noteBase ?? { fn: 0, en: 0 };
