@@ -12,7 +12,7 @@
 // Every press is a trusted pointer event on a control shown to be reached first. Seeding goes through the app's seams.
 // Run (the Actions harness):  node apps/desktop/scripts/harness/plans-arbor-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
-const { menuAt } = await import('../menu-at.mjs');
+const { menuAt, openFoot } = await import('../menu-at.mjs');
 // SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
 // and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
 import { newMine, newMineDoor, newHasMine, shutNew, seedPreset } from './one-list/doors.mjs';
@@ -62,7 +62,9 @@ const back = async (app, tab) => {
   // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
   //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-tutor-grip', 900);
   //> return press(app, `#wz-tutor-tab-${tab}`, 900);
-  return { pressed: await menuAt(app, 'right', tab) };
+  const pressed = await menuAt(app, 'right', tab);
+  if (tab === 'tutor') await openFoot(app, ['checks']);   // (Analyze stands under Checks since the menus of Dec 25)
+  return { pressed };
 };
 //> const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
 const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-onelist], [data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
@@ -115,7 +117,9 @@ await withHarness(async (app) => {
     ok(`ANALYZE Feedback has the Analyze My Project card with its edge, and it opens the drawer over the Page${tag}`, worn === here && !!anCard && anCard.edge >= 1 && !!anOpen.pressed && !!drawer && drawer.position === 'fixed' && drawer.solid, { worn, fb, anCard, anOpen, drawer });
 
     worn = await open(app, 'bd-1', { room });
-    const view = (await app.evalJs("!!document.querySelector('[data-card-table]')")) ? { pressed: true } : await press(app, '.show-as [data-board-mode-tab="table"]', 1100);
+    // (the Table stands under More on the Board's bar, Dec 25)
+    //> const view = (await app.evalJs("!!document.querySelector('[data-card-table]')")) ? { pressed: true } : await press(app, '.show-as [data-board-mode-tab="table"]', 1100);
+    const view = (await app.evalJs("!!document.querySelector('[data-card-table]')")) ? { pressed: true } : await (async () => { if (!(await app.evalJs("!!document.querySelector('.show-as [data-board-mode-tab=\"table\"]')"))) await press(app, '[data-board-more]', 700); return press(app, '[data-board-mode-tab="table"]', 1100); })();
     const table = await look(app, '.board-table'), ui2 = await uiFace(app);
     ok(`TABLE a Board with kinds of Card has the Table view, in Arbor's face${tag}`, worn === here && !!view.pressed && !!table && table.display === 'flex' && table.face === ui2, { worn, view, table, ui: ui2 });
     const rowOpen = await press(app, '[data-table-row="odren"] .wz-ct-name', 1300);
@@ -161,6 +165,7 @@ await withHarness(async (app) => {
     //> await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan')");
     await menuAt(app, 'right', 'plan');
     const h = await planHead(app);
+    const basics = await app.evalJs("!!document.querySelector('[data-plan-empty-basics] [data-plan-empty-line]') && !!document.querySelector('[data-plan-empty-preset]') && !!document.querySelector('[data-plan-empty-sections]')");
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
     //>await docs(app);
     //> await tap("document.querySelector('[data-new-doors]') ? null : document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')");
@@ -177,7 +182,9 @@ await withHarness(async (app) => {
     // PARKED (at L105's merge, Fable's table of Dec 23: NOMAD's line stands, Flux and Nomad both having Plans). PRESETS-B's successor of Dec 22, verbatim:
     //> const has = id === 'flux';
     //> ok(`OTHERS ${name} [successor], even asked for: ${has ? 'Plans stands, the empty Plan says it has none yet and My Presets is there' : 'no three doors on an empty Plan, no My Presets'}`, worn === `${id}|-` && (has ? h === 'This Page has no Plan yet.' && m : h === null && !m), { worn, h, m });
-    ok(`OTHERS ${name} [successor]: it has Plans too (Dec 22): the three doors on an empty Plan, and My Presets`, worn === `${id}|-` && !!h && m, { worn, h, m });
+    // PARKED (the empty Plan reads "A Plan is what you mean to write…" with From a Preset and From My Sections now). As it stood:
+    //> ok(`OTHERS ${name} [successor]: it has Plans too (Dec 22): the three doors on an empty Plan, and My Presets`, worn === `${id}|-` && !!h && m, { worn, h, m });
+    ok(`OTHERS ${name} [successor 2]: it has Plans too: the empty Plan says what a Plan is and offers its two starts, and My Presets`, worn === `${id}|-` && h === null && basics && m, { worn, h, basics, m });
   }
   return checks;
 });

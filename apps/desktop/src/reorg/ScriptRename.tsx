@@ -82,7 +82,7 @@ export function ScriptRename({ host, name, offered, open, onClose, onDone }: { h
   const [to, setTo] = useState(offered ?? '');
   const [sections, setSections] = useState(() => host.sections());
   const [picked, setPicked] = useState<Record<string, boolean>>({});
-  const field = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLInputElement>(null), goBtn = useRef<HTMLButtonElement>(null);
   useEffect(() => { field.current?.focus({ preventScroll: true }); }, []);
   // her script read again two seconds after she stops, never on a key (the Names tab's own rule)
   useEffect(() => {
@@ -106,6 +106,8 @@ export function ScriptRename({ host, name, offered, open, onClose, onDone }: { h
     const done = renameEverywhere(places.map((p) => ({ ...p, ticked: ticked(p) })), name, typed, places.length);
     if (done) onDone(done);
   };
+  // Enter in the box is Rename (NOMAD, Dec 26: it did nothing, and the button stood past every place's own tick). Where the new name is someone's already, the first Enter only goes to the button: two become one there
+  const onEnter = (e: KeyboardEvent) => { if (e.key !== 'Enter' || e.nativeEvent.isComposing || !differs || !n) return; e.preventDefault(); if (stands) goBtn.current?.focus(); else go(); };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } };
 
   return (
@@ -119,7 +121,7 @@ export function ScriptRename({ host, name, offered, open, onClose, onDone }: { h
       <div className="wz-rn-names">
         <input className="wz-rn-old" data-rename-old="" readOnly tabIndex={-1} value={name} aria-label={t('scriptRenameOld')} />
         <span aria-hidden="true" className="wz-rn-arrow">→</span>
-        <input ref={field} className="wz-rn-new" data-rename-new="" value={to} aria-label={t('scriptRenameNew')} autoComplete="off" onChange={(e) => setTo(e.target.value)} />
+        <input ref={field} className="wz-rn-new" data-rename-new="" value={to} aria-label={t('scriptRenameNew')} autoComplete="off" onChange={(e) => setTo(e.target.value)} onKeyDown={onEnter} />
       </div>
       {stands && <p className="wz-rn-stands" data-rename-stands="">{fill(t('scriptRenameStands'), { name: typed.toLocaleUpperCase() })}</p>}
       <p className="wz-rn-count" data-rename-count="">{fill(t(places.length === 1 ? 'scriptRenamePlaceOne' : 'scriptRenamePlaces'), { n: places.length, m: n })}</p>
@@ -136,7 +138,7 @@ export function ScriptRename({ host, name, offered, open, onClose, onDone }: { h
       </ul>
       <div className="wz-rn-foot">
         <div className="wz-rn-acts">
-          {differs && n > 0 && <button type="button" className="wz-rn-go" data-rename-go="" onClick={go}>{fill(t('scriptRenameGo'), { n })}</button>}
+          {differs && n > 0 && <button type="button" ref={goBtn} className="wz-rn-go" data-rename-go="" onClick={go}>{fill(t('scriptRenameGo'), { n })}</button>}
           <button type="button" className="wz-rn-cancel" data-rename-cancel="" onClick={onClose}>{t('scriptRenameCancel')}</button>
         </div>
         <p className="wz-rn-note">{t('scriptRenameNothing')}</p>

@@ -1,0 +1,7 @@
+﻿L121 - train-l121-1 029a4e6c1c267a955f7c41c9b3793dcd62ce3c9e (tree 07a214bf7) = l121-joined at the sha Fable cleared
+utc 2026-12-26 07:13:25
+HEAD = origin/train-l121-1; origin/main 36bcae032 (merge-tree clean, b23518b1b); tracked tree clean. Live 9e57690d8 is contained.
+diff vs live outside the web app (apps/server, packages, lock, package files, .github, railway.json): none. No new env name, database statement or workflow file.
+local web bundle index-Bt7-Lw9x.js (= the hosted bundle for this sha, run 51913121364); server build exit 0; smoke before 6/6
+checks on this commit: browserless 51913124051 green; 51913121364 (new-from-world-dec25, nomad-more-menu-dec25) 2 of 2 green
+full pair on 2f5593e2b (this commit less two walk mends with their own checks): 51896968528, 51901365323, parked 51896979664, 0 unfinished; every red in reports\l121-reds.md. Fable: L121 IS CLEARED (Dec 26, 12:03 am). Shipped on the standing yes. CHAT 1 holds the PC's turn. No roll-back below 59adf1c9b (storage).

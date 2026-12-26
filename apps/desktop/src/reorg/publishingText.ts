@@ -41,6 +41,8 @@ export interface PubPart {
   builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
   /** no heading is printed over it (her Map: the picture has its own title, as on her Page), so where its words are none, as in Markdown and plain text, nothing of it is written */
   bare?: boolean;
+  /** a preset's working name (reorg/sectionAsks.ts herNames): out of the file until she picks where the names stand */
+  unsaid?: true;
   /** it is a Title Page, in whatever layout: it says its own title (coveredTitle), and a manuscript sets its own (reorg/submissionOut.ts) */
   titlePage?: true;
   /** the paper guide its Doc is under: Word and the PDF set it that way (paperGuide) */
@@ -49,6 +51,8 @@ export interface PubPart {
   blockHead?: true;
   /** APA's abstract: on a page of its own, its first line not indented */
   abstract?: true;
+  /** a page of a book, laid as a book lays it (reorg/docKinds.ts bookPageOf; a story's alone) */
+  matter?: BookPage;
   /** its words are a picture alone, under its name (her Family Tree): where words alone go, as in Markdown and plain text, nothing of it is written, its name either */
   pictured?: boolean;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
@@ -152,7 +156,7 @@ function withLists(picked: PubPart[]): PubPart[] {
   return made.flatMap((p, i) => {
     if (!p.contents) return [p];
     // (a Map with no land to draw puts nothing in the file, so it is not listed)
-    const toc = made.slice(i + 1).filter((x) => x.name.trim() && !(x.bare && !x.html.trim())).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...(x.bare || x.pictured ? { bare: true } : {}) }));
+    const toc = made.slice(i + 1).filter((x) => x.name.trim() && !(x.bare && !x.html.trim()) && (!x.matter || x.matter === 'about')).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...((x.bare && x.matter !== 'about') || x.pictured ? { bare: true } : {}) }));
     return toc.length ? [{ ...p, toc, ...contentsWords(toc) }] : [];
   });
 }
@@ -385,3 +389,4 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   const text = blocks.join(format === 'html' ? '\n' : '\n\n') + '\n', look = picks ? webLook(picks, (points) => `${points}pt`) : '';
   return { content: look ? `<div style="${look}">\n${text}</div>\n` : text, count: chosen.length };
 }
+import type { BookPage } from './docKinds';

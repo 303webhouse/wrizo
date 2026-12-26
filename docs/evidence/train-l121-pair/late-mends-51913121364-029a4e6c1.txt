@@ -1,0 +1,4 @@
+Run 51913121364, default leg, on 029a4e6c1, bundle index-Bt7-Lw9x.js/3043031b
+[01/2] OK new-from-world-dec25.mjs (4 checks)
+[02/2] OK nomad-more-menu-dec25.mjs (2 checks)
+SUITE RESULT: CLEAN. Browserless checks on the same commit: 51913124051 success.

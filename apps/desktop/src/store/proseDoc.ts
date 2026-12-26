@@ -4,6 +4,7 @@ export { shortForCap, smallFirst, splitCap } from '../reorg/publishingText';   /
 import { faceForSlug } from './fontRoster';
 import type { OutFigure } from './figureOut';
 import { layInk, type InkMark } from './inkMarks';
+import type { BookPage } from '../reorg/docKinds';
 
 // HER PROSE AS A DOCUMENT (D7): the one walk Word and the PDF both read (store/proseDocx.ts writes XML from it, store/prosePdf.ts sets it on pages), laid out as the other formats lay it
 // (reorg/publishingText.ts): title, the Plan if she ticked it, each ticked Section under the name she gave it, its notes, then what she attached. Both files set a footnote at the foot of the page that cites it.
@@ -23,6 +24,8 @@ export interface PageSetup {
   footers: { on: boolean; text: string };
   /** what stands before the page number: MLA's surname (never stored; the walk below) */
   lead?: string;
+  /** her words stand at the foot of the page (a book's copyright page) */
+  foot?: true;
   /** a printed book's pair: the head of her left-hand pages and of her right-hand ones (reorg/docFormat.ts; never stored on a Page). The one header text is not used then. */
   running?: { left: string; right: string };
   /** the file's paper where the Export window says another than US Letter (L123; never stored on a Page) */
@@ -299,6 +302,22 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
   });
 }
 
+// A BOOK'S PAGES (Fable, Dec 26): copyright small; dedication centred a third of the way down, in italics; epigraph a third down, set in from both sides, its last line to the right; About the Author plain
+const THIRD = { third: true as const };   // a third of the way down her page, whatever its paper (store/prosePdf.ts and store/proseDocx.ts take it from the page's height)
+function bookPage(words: Block[], kind: BookPage): Block[] {
+  const all = words.map((b): Block => { const out = { ...b }; delete out.indent; return out; });
+  const lines = (b: Block, look: Partial<Seg>): Seg[][] => b.lines.map((l) => l.map((s) => ({ ...s, ...look })));
+  if (!all.length || kind === 'about') return kind === 'about' ? words : all;
+  if (kind === 'copyright') return all.map((b) => ({ ...b, single: true as const, lines: lines(b, { points: 9 }) }));
+  if (kind === 'dedication') return all.map((b, i) => ({ ...b, align: 'center' as const, lines: lines(b, { italic: true }), ...(i ? {} : THIRD) }));
+  const set = all.map((b): Block => ({ ...b, quote: true }));
+  const last = set[set.length - 1];
+  if (last.lines.length > 1) set.splice(set.length - 1, 1, { ...last, lines: last.lines.slice(0, -1) }, { ...last, lines: last.lines.slice(-1), align: 'right' });
+  else if (set.length > 1) set[set.length - 1] = { ...last, align: 'right' };
+  Object.assign(set[0], THIRD);
+  return set;
+}
+
 // text that is not prose: its characters exactly as they are, a blank line between paragraphs
 function literal(text: string, face: Face): Block[] {
   const t = text.replace(/\r/g, '').replace(/\s+$/, '');
@@ -493,7 +512,9 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     if (paper === 'chicago' && p.titlePage) return { ...s, pageNumbers: { on: false, placement: 'bottom-center' } };
     return surname && s.pageNumbers.on && s.pageNumbers.placement === 'top-right' ? { ...s, headers: { on: false, text: '' }, lead: surname } : s;
   };
-  const open = (p: DocxPart): number => { const s = setupOf(p); if (!pages.length || !sameSetup(pages[pages.length - 1], s)) pages.push(s); return pages.length - 1; };
+  // a book's own pages carry no running head and no number (they are counted all the same); the copyright stands at the foot
+  const bare_ = (s: PageSetup, p: DocxPart): PageSetup => (p.matter ? { ...s, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, ...(p.matter === 'copyright' ? { foot: true as const } : {}) } : s);
+  const open = (p: DocxPart): number => { const s = bare_(setupOf(p), p); if (!pages.length || !sameSetup(pages[pages.length - 1], s)) pages.push(s); return pages.length - 1; };
   const ends: Block[] = [];
   const footnotes: Seg[][] = [], endnotes: Seg[][] = [];
   // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25), as the count at the Page's foot has it (components/usePageBreaks.ts framesOf); the first Section stays under the title. A Section with a setup of its own begins one already
@@ -535,6 +556,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       foot = n.foot.map((x) => noteBlock(x.k, x.note, face));
       ends.push(...n.end.map((x) => noteBlock(x.k, x.note, face)));
     }
+    if (p.matter) words = bookPage(words, p.matter);
     // HER DRAWING (store/inkMarks.ts): each mark on the paragraph it lies by; a Section of a drawing alone takes an empty paragraph to hang it on
     if (p.ink?.length) { if (!words.length) words = [{ lines: [[]] }]; layInk(words, p.ink); }
     const name = p.bare || (own && p === first) ? '' : p.name.trim();

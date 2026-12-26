@@ -235,14 +235,15 @@ async function suite(M, mk = () => load()) {
   // ---- PARKED - SUPERSEDED (Fable, Dec 26, L123: Keyboard Shortcuts names the key that begins a Section; one word in every theme, Nick Nov 30). The original line, verbatim:
   // const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack'];
   // const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection'];
-  // ---- PARKED - SUPERSEDED (EXPORT, Dec 26, L124: a printed book's two running heads are set for its left-hand and right-hand pages, the paper's pages; one word in every theme, Nick Nov 30). The original line, verbatim:
-  // // (Fable, Dec 26: the pager under a PDF's picture says "Pages 2-3 of 5")
-  // const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection', 'exportPagesOf'];
-  // (the pager under a PDF's picture says "Pages 2-3 of 5"; a printed book's running heads say "Left Pages" and "Right Pages")
-  const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection', 'exportPagesOf', 'exportHeadLeft', 'exportHeadRight'];
-  const census2 = census.filter((id) => !LX2_ALLOW.includes(id));
-  keep('LX2b', census2.length === 0 && LX2_ALLOW.every((id) => census.includes(id)),
-    `${census2.length} still name an Arbor noun: ${census2.slice(0, 8).join(', ')}; allowed and still Arbor: ${LX2_ALLOW.filter((id) => census.includes(id)).join(', ') || 'none (stale allowance)'}`);
+  // (Fable, Dec 26: the pager under a PDF's picture says "Pages 2-3 of 5")
+  // ---- PARKED - SUPERSEDED (Fable, Dec 26, L124: since Nick's one set of words of Nov 30 every new word that says Page, Section or Board asked for a name in the list below, so the list grew with each release and guarded nothing). The original lines, verbatim:
+  //> const LX2_ALLOW = ['progressDrawer', 'graftNoBoards', 'findTurnSound', 'formatMixed', 'formatNames', 'formatNamesProject', 'formatFresh', 'formatFreshProject', 'formatNote', 'formatBack', 'keysNewSection', 'exportPagesOf'];
+  //> const census2 = census.filter((id) => !LX2_ALLOW.includes(id));
+  //> keep('LX2b', census2.length === 0 && LX2_ALLOW.every((id) => census.includes(id)),
+  //>   `${census2.length} still name an Arbor noun: ${census2.slice(0, 8).join(', ')}; allowed and still Arbor: ${LX2_ALLOW.filter((id) => census.includes(id)).join(', ') || 'none (stale allowance)'}`);
+  // successor: an Arbor noun is right in Flux where every theme says the same word, and wrong where Flux has a row of its own that says it
+  const own2 = census.filter((id) => FLUX(id) !== M.deskTerm(id, 'plateau'));
+  keep('LX2c', own2.length === 0, `${own2.length} of Flux's own words name an Arbor noun: ${own2.slice(0, 8).join(', ') || 'none'}`);
   // ---- PARKED - SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the noun forms read the same in every theme): the original, verbatim, no longer runs; its successor follows.
   // keep('LX3', M.formsFor('flux', 'plan').one === 'Circuit' && M.formsFor('flux', 'plan').many === 'Circuits' && M.formsFor('flux', 'freewrite').one === 'Wire In' && M.formsFor('flux', 'publish').one === 'Uplink', JSON.stringify(M.formsFor('flux', 'plan')));
   keep('LX3b', M.formsFor('flux', 'plan').one === 'Plan' && M.formsFor('flux', 'plan').many === 'Plans' && M.formsFor('flux', 'freewrite').one === 'Free write' && M.formsFor('flux', 'publish').one === 'Publish', JSON.stringify(M.formsFor('flux', 'plan')));
@@ -460,9 +461,12 @@ const SRC_MUT = [
   // { name: 'the Flux word for Settings is lost', file: 'store/deskLexicon.ts', find: /stripSettings: 'Config',/, to: "stripSettings: 'Settings',", red: ['LX1', 'LX2'] },
   // ---- PARKED - SUPERSEDED by #13 step 11: LX1 is parked, so this mutant's red set moves to the successor LX1b. Kept VERBATIM and no longer run:
   // { name: 'the Flux word for Settings is lost [10e successor]', file: 'store/deskLexicon.ts', find: /stripSettings: 'Config',/, to: "stripSettings: 'Settings',", red: ['LX1', 'LX2b'] },
-  { name: 'the Flux word for Settings is lost [step 11 successor]', file: 'store/deskLexicon.ts', find: /stripSettings: 'Config',/, to: "stripSettings: 'Settings',", red: ['LX1b', 'LX2b'] },
+  // ---- PARKED - SUPERSEDED (Fable, Dec 26, L124: LX2b is parked; the one set of words in every theme is no fault, so only the table LX1b reads can miss it). Verbatim:
+  //>{ name: 'the Flux word for Settings is lost [step 11 successor]', file: 'store/deskLexicon.ts', find: /stripSettings: 'Config',/, to: "stripSettings: 'Settings',", red: ['LX1b', 'LX2b'] },
+  { name: 'the Flux word for Settings is lost [Dec 26 successor]', file: 'store/deskLexicon.ts', find: /stripSettings: 'Config',/, to: "stripSettings: 'Settings',", red: ['LX1b'] },
   // 10e: the allowance is EXACTLY progressDrawer - the same Arbor noun on any other key still turns LX2b red
-  { name: 'another key says Drawer under Flux (only progressDrawer is allowed)', file: 'store/deskLexicon.ts', find: /stripSettings: 'Config',/, to: "stripSettings: 'Drawer',", red: ['LX2b'] },
+  //>{ name: 'another key says Drawer under Flux (only progressDrawer is allowed)', file: 'store/deskLexicon.ts', find: /stripSettings: 'Config',/, to: "stripSettings: 'Drawer',", red: ['LX2b'] },
+  { name: "a row of Flux's own says Drawer [Dec 26 successor]", file: 'store/deskLexicon.ts', find: /stripSettings: 'Config',/, to: "stripSettings: 'Drawer',", red: ['LX2c'] },
   // ---- PARKED - SUPERSEDED by #13 step 11: LX1 is parked, so these two mutants' red sets move to the successor LX1b. Kept VERBATIM and no longer run:
   // { name: 'the Clock word is lost', file: 'store/deskLexicon.ts', find: /timerLabel: 'Clock',/, to: '', red: ['LX1'] },
   // { name: 'the Flux Draft tab falls back to Draft', file: 'store/deskLexicon.ts', find: /modeDraft: 'Text',/, to: '', red: ['LX1', 'LX6'] },
@@ -472,7 +476,8 @@ const SRC_MUT = [
   { name: 'Delete turns into Purge', file: 'store/deskLexicon.ts', find: /actionCopy: 'Clone doc text',/, to: "actionCopy: 'Clone doc text', actionDelete: 'Purge doc',", red: ['LX6'] },
   // ---- PARKED - SUPERSEDED by #13 step 10e (Fable, Nov 5): LX2 is parked, so this mutant's red set moves to the successor LX2b. Kept VERBATIM and no longer run:
   // { name: 'a big-projects string falls back to Arbor', file: 'store/deskLexicon.ts', find: /sectionsEmptyBoards: 'No circuits here yet\.',/, to: '', red: ['LX2'] },
-  { name: 'a big-projects string falls back to Arbor [10e successor]', file: 'store/deskLexicon.ts', find: /sectionsEmptyBoards: 'No circuits here yet\.',/, to: '', red: ['LX2b'] },
+  // ---- PARKED (Fable, Dec 26, L124: a Flux word that gives way to the one set of words is Nick's rule since Nov 30, not a fault; no successor). Verbatim:
+  //>{ name: 'a big-projects string falls back to Arbor [10e successor]', file: 'store/deskLexicon.ts', find: /sectionsEmptyBoards: 'No circuits here yet\.',/, to: '', red: ['LX2b'] },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------

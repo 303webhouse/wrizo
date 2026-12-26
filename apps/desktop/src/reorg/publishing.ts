@@ -1,3 +1,6 @@
+import { bookPageOf } from './docKinds';
+import { herNames } from './sectionAsks';
+import type { PageType } from './pageTypes';
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
 import type { DocPart } from '../store/pageMeasure';
@@ -191,6 +194,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
   const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
   const sections = rows.map((r) => getJournalEntry(r.id)), collection = isCollection(sections), book = bookDepth(sections, menuTypeOf(entryId));
   const counters: FigureCounters = { figure: 0, table: 0 };   // numbered through the whole piece, as on her screen
+  const working = herNames(rows.map((r) => r.name), menuTypeOf(entryId) as PageType | null);   // a preset's working names (a letter's "Why Me"): no heading in a file until she picks where names stand
   rows.forEach((r, i) => {
     const hers = getJournalEntry(r.id);
     if (!hers) return;
@@ -256,7 +260,10 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       ...(isTitlePage(e) && !blockHead ? { titlePage: true as const, bare: true, ownPage: true as const, endsPage: true as const } : {}),
       // MLA has no title page: her heading block (or the Title Page she made of it) stands unnamed at the top of page 1, and her words go on under it
       ...(blockHead ? { blockHead: true as const, bare: true } : {}),
+      ...(working.has(r.name.trim().toLowerCase()) ? { unsaid: true as const, bare: true } : {}),
       ...(paper ? { guide: paper } : {}),
+      // A BOOK'S PAGES, on a story (Fable, Dec 26): a page of its own, no name over it
+      ...(((matter) => (matter ? { matter, bare: true as const, ownPage: true as const, endsPage: true as const } : {}))(prose && menuTypeOf(e.id) === 'story' ? bookPageOf(e.pageSettings?.name ?? '') : null)),
       // APA's abstract has a page of its own, and the text starts the next one
       ...(paper === 'apa' && (e.pageSettings?.name ?? '').trim().toLowerCase() === 'abstract' ? { abstract: true as const, ownPage: true as const, endsPage: true as const } : {}),
       ...(sheet ? { sheet } : {}),

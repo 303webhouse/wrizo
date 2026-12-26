@@ -12,6 +12,7 @@
 //   OFF   ?plans=0: no three doors on an empty Plan, no My Presets
 // Run (the Actions harness):  node apps/desktop/scripts/harness/plans-nomad-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt, openFoot } from '../menu-at.mjs';
 
 process.env.WS_PLACE = '1';
 const SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'];
@@ -51,7 +52,8 @@ async function open(app, id, room, { plans = null } = {}) {
 }
 // a door in the rail or a tab in the Back menu: Nomad keeps both folded, so it is asked for as the app's own handlers hear it
 const ask = async (app, sel, wait = 1000) => { const hit = await app.evalJs(`(() => { const e = document.querySelector(${q(sel)}); if (!e) return false; e.click(); return true; })()`); await sleep(wait); return hit; };
-const back = async (app, tab) => { if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await ask(app, '.wz-tutor-grip', 900); return ask(app, `#wz-tutor-tab-${tab}`, 900); };
+//> const back = async (app, tab) => { if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await ask(app, '.wz-tutor-grip', 900); return ask(app, `#wz-tutor-tab-${tab}`, 900); };
+const back = async (app, tab) => { const pressed = await menuAt(app, 'right', tab); if (tab === 'tutor') await openFoot(app, ['checks']); return pressed; };   // (menus of Dec 25: the menu at its tab; Analyze under Checks)
 const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await ask(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
 
 // what a screen wears, everything drawn inside `roots`

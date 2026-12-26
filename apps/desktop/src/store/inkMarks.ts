@@ -1,6 +1,6 @@
 // HER DRAWING'S MARKS AS A FILE'S WRITERS TAKE THEM (store/inkPlace.ts makes them; Fable, Dec 25). Pure: no store, no DOM. A mark is a picture of her strokes, the paragraph it lies by
 // (`by`, the first of its words; '' follows the words), and where it stood against that paragraph: `x` and `w` in widths of her words, `y` and `h` in heights of the paragraph, downward.
-export interface InkMark { by: string; nth: number; x: number; y: number; w: number; h: number; /** it goes round her paragraph: stretched to the paragraph's new shape */ round?: true; jpeg: Uint8Array; pw: number; ph: number }
+export interface InkMark { by: string; nth: number; x: number; y: number; w: number; h: number; /** it goes round her paragraph: stretched to the paragraph's new shape */ round?: true; /** it stands in room of its own, touching no words: a file gives it that room, after the paragraph above it */ room?: true; jpeg: Uint8Array; pw: number; ph: number }
 
 /** How a paragraph is known again in a file's blocks: the first of its words, letters and figures only. */
 export const inkKey = (words: string): string => words.replace(/\[\^?@?[^\]\n]*\]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 24);

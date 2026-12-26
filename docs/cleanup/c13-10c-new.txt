@@ -4505,6 +4505,7 @@ findFamilyTree=Family Tree
 findTimeline=Timeline
 findMap=Map
 findNewPage=New Page
+findNewScript=New Script
 findProjects=Projects
 findPages=Pages
 findPageNotes=Notes for This Page
@@ -4677,3 +4678,12 @@ exportNumbersLeft=Left
 exportNumbersBoth=Both Sides
 # (Fable, Dec 26: her Export picks stay with the Page)
 formatKept=Kept for this Page's files. Your Pages stay as they are.
+# (Fable, Dec 26: a question in an empty Section of a preset, and its one switch)
+sectionQuestions=Questions in Empty Sections
+# L124 (INK, Dec 26): a book's own pages, and the line each shows while it is empty
+bookLineCopyright=© {year}, your name
+bookLineDedication=Who is it for?
+bookLineEpigraph=Whose words open the book?
+bookLineAbout=Who are you, in a paragraph?
+# (Fable, Dec 26: Nick's tagline of Nov 2 on Machina's front door and on the plain one)
+authTagline=For humans who write.

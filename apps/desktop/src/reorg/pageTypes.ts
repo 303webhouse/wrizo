@@ -163,21 +163,22 @@ export function typeOf(facts: PageFacts): PageType | null {
 /** The tab she picked, when it is a real one, on an ordinary Page. The type's own is kept only where ink would otherwise hold the middle (middleTabToKeep), and is a pick like any other. */
 function chosenTab(facts: PageFacts, type: PageType | null): MiddleChoice | null {
   const tab = facts.middleTab as MiddleChoice;
-  if (type && type !== 'script' && CHOSEN.includes(type) && CHOICES.includes(tab)) return tab;
+  if (type ? type !== 'script' && CHOSEN.includes(type) && CHOICES.includes(tab) : facts.pageType !== 'board' && CHOICES.includes(tab)) return tab;   // (a Page with no type picks one too: Fable, Dec 26)
   return null;
 }
 
 /** What to keep when she picks a tab: null (absent) when it is no tab, a Page that has no ordinary type, or the type's own on a Page with no ink. On a Page with ink her pick of the type's own is kept too, or the ink would take the middle back. */
 export function middleTabToKeep(type: PageType | null, choice: unknown, hasInk = false): MiddleChoice | null {
-  if (!type || type === 'script' || !CHOSEN.includes(type)) return null;
+  if (type && (type === 'script' || !CHOSEN.includes(type))) return null;
   if (!CHOICES.includes(choice as MiddleChoice)) return null;
+  if (!type) return choice === 'ink' ? null : (choice as MiddleChoice);   // a Page with no type has Ink for its own
   if (choice === shown(RULES[type].tab) && !hasInk) return null;
   return choice as MiddleChoice;
 }
 
-/** The tabs the menu at the head of Sections offers on an ordinary Page: Ink always, and each tab that is built. Nothing on a script or an untyped Page. */
+/** The tabs Page Settings offers on an ordinary Page: Ink always, and each tab that is built. Nothing on a script. A Page with no type yet is offered them too (Fable, Dec 26: a table or a picture was out of reach on every new Page). */
 export function middleChoicesFor(type: PageType | null, built: ReadonlySet<TabKey> = BUILT_TODAY): MiddleChoice[] {
-  if (!type || type === 'script' || !CHOSEN.includes(type)) return [];
+  if (type && (type === 'script' || !CHOSEN.includes(type))) return [];
   return CHOICES.filter((c) => c === 'ink' || built.has(keyOf(c)));
 }
 
@@ -212,7 +213,8 @@ const READ = new WeakMap<readonly string[], ReadonlySet<HideRow>>();
 /** The menus of a Page. `built` is the tabs that exist yet: a middle tab that is not built leaves today's where it is, so nobody loses a tab and finds an empty space. */
 export function menusFor(facts: PageFacts, built: ReadonlySet<TabKey> = BUILT_TODAY, rules: Readonly<Record<PageType, Rule>> = RULES): PageMenus {
   const type = typeOf(facts);
-  if (!type) return { type: null, middle: 'ink', hiddenTools: [], front: null, more: null, hiddenQuestions: [], planShelf: null, keptTools: [], keptInk: false, eye: { text: 0, feedback: 0 }, tools: null, swapped: false, frontGroups: null, headingLook: 'box', words: null };
+  const bare = type ? null : chosenTab(facts, null), stands = bare !== null && bare !== 'ink' && built.has(keyOf(bare));
+  if (!type) return { type: null, middle: stands ? shown(keyOf(bare)) : 'ink', hiddenTools: [], front: null, more: null, hiddenQuestions: [], planShelf: null, keptTools: [], keptInk: false, eye: { text: 0, feedback: 0 }, tools: null, swapped: stands, frontGroups: null, headingLook: 'box', words: null };
   const rule = rules[type];
   const used = usedRows(facts.texts ?? []);
   const keepInk = facts.hasInk === true;

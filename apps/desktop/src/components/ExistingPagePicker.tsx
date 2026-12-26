@@ -24,9 +24,10 @@ function itemTitle(e: JournalEntry): string {
   return firstLine(e.text).slice(0, 60);   // plain text, through the one reader [ExistingPagePicker §1]
 }
 
-export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, onNew, byName }: { boardId: string; onClose: () => void; beforePick?: () => void; onPlaced?: (board: JournalEntry | null, pageId: string) => void;
+export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, onNew, byName, word }: { boardId: string; onClose: () => void; beforePick?: () => void; onPlaced?: (board: JournalEntry | null, pageId: string) => void;
   /** a new Page, made and placed in one act: the first row (Fable, Dec 25: the old Front menu's New Page had no door on a Board any more) */ onNew?: () => void;
-  /** her Pages by their names, one row a Page as the one list has them (the menu build, piece H); else every page and Board by its first line, as before */ byName?: boolean }) {
+  /** her Pages by their names, one row a Page as the one list has them (the menu build, piece H); else every page and Board by its first line, as before */ byName?: boolean;
+  /** the word of the door she pressed: it heads the window */ word?: 'beginConnectPage' | 'boardEdgePage' }) {
   const { t: lex } = useLexicon();
   const { t } = useDeskLexicon();
   const theme = useTheme();
@@ -76,7 +77,7 @@ export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, onN
   // "existing Pages", no article; the product noun is capitalized [ExistingPagePicker §2]
   // with the one set of words on, the heading is the act's own word from that set ("Place Pages", the buttons that open this sheet); otherwise as it was
   // on a Board that has the squares, the window is called by the word she pressed (Fable, Dec 25)
-  const head = byName ? t('boardEdgePage') : oneWordsFor(theme) ? t('beginConnectPage') : `Add existing ${lex('page')}`;
+  const head = byName ? t(word ?? 'boardEdgePage') : oneWordsFor(theme) ? t('beginConnectPage') : `Add existing ${lex('page')}`;
   return (
     <div className={byName ? 'board-sheet wz-place-window' : 'board-sheet'} role="dialog" aria-label={head} ref={root} {...(byName ? { 'data-place-page': '', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } } : {})}>
       <div className="board-sheet-inner">

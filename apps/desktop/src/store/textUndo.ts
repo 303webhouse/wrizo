@@ -93,6 +93,8 @@ export interface TextSnapshot {
   caret: number | null;
   /** MARKS TIP 0: set only on what `undo()` / `redo()` hand back, and only when the step they walked over was one mark act: put THAT mark to this state (store/markActs.ts). The text is the same as before the step. */
   mark?: MarkStep;
+  /** The app's own setting of what she had just typed (a dash out of two hyphens, a list out of "1. ", a headline out of her first letter). Undone, her caret goes back to where she was typing, and not to where the change was: she goes on after her own words. */
+  own?: true;
 }
 /** What the stack holds inside: a state, and the mark act (if any) that led to it. Never leaves this file (`peek` and the steps hand back a TextSnapshot). */
 type Held = TextSnapshot & { act?: MarkAct };
@@ -201,8 +203,8 @@ export function createTextUndoStack(initial: TextSnapshot): TextUndoStack {
       const was = current;
       const prev = past.pop()!;
       // a step over ONE mark act leaves the words where they are (the caret too); a step over words finds its caret in the change, as it always did
-      const caret = was.act && was.text === prev.text ? prev.caret : caretInChange(was.text, prev);
-      current = { text: prev.text, caret, ...(prev.act ? { act: prev.act } : {}) };
+      const caret = (was.act && was.text === prev.text) || (was.own && prev.caret !== null) ? prev.caret : caretInChange(was.text, prev);
+      current = { text: prev.text, caret, ...(prev.act ? { act: prev.act } : {}), ...(prev.own ? { own: true } : {}) };
       pendingBoundary = true;
       lastKind = null;
       return was.act ? { text: current.text, caret, mark: stepFor(was.act, 'undo') } : { text: current.text, caret };
@@ -212,8 +214,8 @@ export function createTextUndoStack(initial: TextSnapshot): TextUndoStack {
       past.push(current);
       const was = current;
       const next = future.pop()!;
-      const caret = next.act && next.text === was.text ? was.caret : caretInChange(was.text, next);
-      current = { text: next.text, caret, ...(next.act ? { act: next.act } : {}) };
+      const caret = next.act && next.text === was.text ? was.caret : next.own && next.caret !== null ? next.caret : caretInChange(was.text, next);
+      current = { text: next.text, caret, ...(next.act ? { act: next.act } : {}), ...(next.own ? { own: true } : {}) };
       pendingBoundary = true;
       lastKind = null;
       return next.act ? { text: current.text, caret, mark: stepFor(next.act, 'redo') } : { text: current.text, caret };

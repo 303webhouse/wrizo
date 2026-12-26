@@ -233,7 +233,7 @@ export function BoardCardPopup({
           // ORIGINAL caret shifted left by (hyphen count - 1) is always
           // correct, computed directly rather than trusted from the DOM.
           const afterCaret = caret - (trigger.end - trigger.start) + 1;
-          undoStack.record({ text: after.plain, caret: afterCaret }, 'atomic');
+          undoStack.record({ text: after.plain, caret: afterCaret, own: true }, 'atomic');
           redecorate(after.plain, afterCaret);
           return;
         }

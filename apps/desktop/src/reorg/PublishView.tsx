@@ -84,7 +84,8 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
   const head = (p: PubViewPart) => {
     if (!many && !p.name) return null;
     const label = many ? `${p.n}. ${p.heading}` : p.name;
-    return p.level === 0 ? <h2 className="reorg-pub-head">{label}</h2> : p.level === 1 ? <h3 className="reorg-pub-head">{label}</h3> : <h4 className="reorg-pub-head">{label}</h4>;
+    const Tag = p.level === 0 ? 'h2' : p.level === 1 ? 'h3' : 'h4';
+    return <Tag className="reorg-pub-head" data-unprinted={p.bare && !p.pictured ? '' : undefined}>{label}</Tag>;   // a name no file prints (a Title Page's, a letter's "Why Me") is the app's word here: small and quiet
   };
   const back = <button type="button" className="reorg-pub-btn" data-pub-back onClick={onClose}>{t('reorgPubBack')}</button>;
   return (

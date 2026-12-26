@@ -47,7 +47,9 @@ export function useCardKeys({ inCardsRef, choose, allowedRef, popupBoxIdRef, sel
       if (box && (e.key === 'Delete' || e.key === 'Backspace')) gone.current = box;
       // THE ARROWS CHOOSE (Fable, Dec 26, 1:05 am): from the chosen Card to the nearest one that way; with none chosen, the one at the top left. Nothing is moved, nothing written
       if (way && !e.altKey && !e.shiftKey) {
-        if ((e.target as Element | null)?.closest?.(THEIR_ARROWS)) return;
+        // only where the keyboard is on the Board itself (a Card, its ground, what it stands in) or nowhere: a list hung from the body, More's or one still to come, moves by the same arrows, and they carried her off it to a Card (NOMAD, Dec 26)
+        const on = e.target as Element | null, canvas = canvasRef.current;
+        if (on?.closest?.(THEIR_ARROWS) || (on && canvas && on instanceof Node && !on.contains(canvas) && !canvas.contains(on))) return;
         const cards = boxesRef.current.filter((b) => b.kind !== 'connection' && b.kind !== 'board-meta' && ((el) => !!el && el.dataset.filteredOut !== 'true')(cardEl(b.id)));
         const left = gone.current && !cards.some((b) => b.id === gone.current!.id) ? gone.current : null, from = box ?? left;
         const next = (from ? cardThatWay(cards, from, way) : null) ?? (box ? null : inReadingOrder(cards)[0] ?? null);

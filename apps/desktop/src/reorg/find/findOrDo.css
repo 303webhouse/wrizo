@@ -18,3 +18,6 @@
 /* the home she picked, lit once */
 .wz-lit-once{ animation:wz-lit 1.8s ease-out 1; }
 @keyframes wz-lit{ 0%,55%{ outline:3px solid var(--accent-rest); outline-offset:2px; box-shadow:0 0 18px var(--accent-rest); } 100%{ outline:3px solid transparent; outline-offset:2px; box-shadow:none; } }
+/* a row that reaches its list's own edge: the ring is drawn inside it, or its right side is cut off (Title Page; NOMAD, Dec 26) */
+.reorg-dockind-menu .wz-lit-once{ animation-name:wz-lit-in; }
+@keyframes wz-lit-in{ 0%,55%{ outline:3px solid var(--accent-rest); outline-offset:-3px; } 100%{ outline:3px solid transparent; outline-offset:-3px; } }

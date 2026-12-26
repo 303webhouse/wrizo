@@ -1,3 +1,4 @@
+import { backToScript } from '../reorg/search/openScript';
 import { oldNomad } from '../nomad/newLand';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useWritingSession } from './WritingSession';
@@ -315,10 +316,11 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
     const onEsc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       const root = rootRef.current;
-      const inDrawer = !!root && !!document.activeElement && root.contains(document.activeElement);
+      // (nowhere counts as here: what she had pressed is gone, a renamed name's box or a row, and Esc must still give her words back. NOMAD, Dec 26)
+      const inDrawer = !!root && !!document.activeElement && (document.activeElement === document.body || root.contains(document.activeElement));
       markByHand();
       setOpen(false);
-      if (inDrawer) (document.querySelector<HTMLElement>('.forward-only-editor') ?? boardStrip()?.querySelector<HTMLElement>('[data-board-edge="draw"], [data-map-tool="pen"]') ?? root?.querySelector<HTMLElement>('.wz-sliver-grip'))?.focus({ preventScroll: true });
+      if (inDrawer && !backToScript()) (document.querySelector<HTMLElement>('.forward-only-editor') ?? boardStrip()?.querySelector<HTMLElement>('[data-board-edge="draw"], [data-map-tool="pen"]') ?? root?.querySelector<HTMLElement>('.wz-sliver-grip'))?.focus({ preventScroll: true });
     };
     document.addEventListener('keydown', onEsc);
     return () => document.removeEventListener('keydown', onEsc);
