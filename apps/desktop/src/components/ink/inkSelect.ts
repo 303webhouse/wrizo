@@ -247,10 +247,6 @@ export function attachSelect(h: SelectHost): SelectApi {
   const paper = paperOf(sheet);
   const onPaperDown = (e: PointerEvent) => { if (inMargin(sheet, e)) onDown(e); };
   paper?.addEventListener('pointerdown', onPaperDown, opts);
-  // as a stroke (inkCapture.ts): a finger that is circling or moving ink does not also scroll
-  const holdDraw = (e: TouchEvent) => { if (gesture && e.cancelable && !(e.target as Element).closest('button, a, input, [role="button"]')) e.preventDefault(); };
-  sheet.addEventListener('touchstart', holdDraw, { passive: false });
-  paper?.addEventListener('touchstart', holdDraw, { passive: false });
   window.addEventListener('pointermove', onMove, opts);
   window.addEventListener('pointerup', onUp, opts);
   window.addEventListener('pointercancel', onCancel, opts);
@@ -280,8 +276,6 @@ export function attachSelect(h: SelectHost): SelectApi {
     detach: () => {
       sheet.removeEventListener('pointerdown', onDown, opts);
       paper?.removeEventListener('pointerdown', onPaperDown, opts);
-      sheet.removeEventListener('touchstart', holdDraw);
-      paper?.removeEventListener('touchstart', holdDraw);
       window.removeEventListener('pointermove', onMove, opts);
       window.removeEventListener('pointerup', onUp, opts);
       window.removeEventListener('pointercancel', onCancel, opts);
