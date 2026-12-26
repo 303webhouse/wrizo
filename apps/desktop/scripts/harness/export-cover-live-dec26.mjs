@@ -4,7 +4,7 @@
 //   L3  the author typed over; Export writes the picture as the cover, the cover page first, the old meta beside it, the typed author; nothing a camera wrote goes with it
 //   L4  This Project: the same cover and author stand there, and its e-book carries them
 //   L5  a file that is no picture: she is told, and the cover she had stays
-//   L6  None takes it off; closed, to the Desk and back, no reload: no cover, her Title Page's author again, and nothing typed is kept
+//   L6  None takes it off; closed, to the Desk and back, no reload: no cover, and the Author she typed is kept with the Page (Nick, Dec 26)
 // Run: node scripts/harness/export-cover-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions). The .epub it writes is kept beside the frames for a reader's own checker.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -145,7 +145,9 @@ try {
     await ev("location.hash = '#/page/one'; null"); await there(); await sleep(1500);
     const again = await open(); await sleep(1000);
     const p7 = await now(), kept = await ev("Object.keys(localStorage).filter((k) => (localStorage.getItem(k) || '').includes('Zed Quill'))");
-    ok('L6 None takes it off; closed, to the Desk and back, no reload: no cover, her Title Page\'s author, nothing typed kept', p6.pick === 'cover-none' && p6.natural === null && !b6.cover && b6.size === null && again && p7.pick === 'cover-none' && p7.author === 'Ada Marsh' && p7.natural === null && kept.length === 0, { p6, b6, p7, kept });
+    // SUPERSEDED (Nick, Dec 26, 2:41 am: her export picks and the Author are kept with the Page), the old line verbatim:
+    //   ok('L6 None takes it off; closed, to the Desk and back, no reload: no cover, her Title Page\'s author, nothing typed kept', p6.pick === 'cover-none' && p6.natural === null && !b6.cover && b6.size === null && again && p7.pick === 'cover-none' && p7.author === 'Ada Marsh' && p7.natural === null && kept.length === 0, { p6, b6, p7, kept });
+    ok('L6 None takes it off; closed, to the Desk and back, no reload: no cover, and the Author she typed is kept with the Page', p6.pick === 'cover-none' && p6.natural === null && !b6.cover && b6.size === null && again && p7.pick === 'cover-none' && p7.author === 'Zed Quill' && p7.natural === null && kept.length > 0, { p6, b6, p7, kept });
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
 console.log(`EXPORT-COVER-LIVE-DEC26 VERIFY: ${fails || count !== 6 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
