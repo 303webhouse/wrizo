@@ -8,7 +8,7 @@ export interface PdfRun { x: number; y: number; text: string; size?: number; fon
 /** A thin level line (an underline, a strike), from `x1` to `x2` at `y`. */
 export interface PdfRule { x1: number; x2: number; y: number }
 /** A JPEG set on a page: its lower left corner and size in points, and its own size in pixels. */
-export interface PdfImage { x: number; y: number; w: number; h: number; jpeg: Uint8Array; pw: number; ph: number }
+export interface PdfImage { x: number; y: number; w: number; h: number; jpeg: Uint8Array; pw: number; ph: number; /** her drawing: laid over what is under it, its white letting through */ over?: true }
 
 export interface PdfFont {
   /** the TrueType file as it is embedded */
@@ -155,11 +155,12 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][]
   const used = fonts.map(() => new Map<number, number>());   // per font: glyph number to code point
 
   const placed: string[] = [];   // each page's own images, by name; a page with none says nothing of them
+  const mult = images.some((p) => p?.some((i) => i.over)) ? add('<< /Type /ExtGState /BM /Multiply >>') : 0;
   const contents = pages.map((runs, page) => {
     let ops = '';
     placed[page] = (images[page] ?? []).map((im, k) => {
       const at = addStream(im.jpeg, ` /Type /XObject /Subtype /Image /Width ${im.pw} /Height ${im.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`);
-      ops += `q ${im.w.toFixed(2)} 0 0 ${im.h.toFixed(2)} ${im.x.toFixed(2)} ${im.y.toFixed(2)} cm /Im${k + 1} Do Q\n`;
+      ops += `q ${im.over ? '/Mult gs ' : ''}${im.w.toFixed(2)} 0 0 ${im.h.toFixed(2)} ${im.x.toFixed(2)} ${im.y.toFixed(2)} cm /Im${k + 1} Do Q\n`;
       return `/Im${k + 1} ${at} 0 R`;
     }).join(' ');
     for (const run of runs) {
@@ -208,7 +209,7 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][]
     return `/F${i + 1} ${top} 0 R`;
   }).filter(Boolean).join(' ');
 
-  const kids = contents.map((c, page) => add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /Resources << /Font << ${resources} >>${placed[page] ? ` /XObject << ${placed[page]} >>` : ''} >> /Contents ${c} 0 R >>`));
+  const kids = contents.map((c, page) => add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /Resources << /Font << ${resources} >>${placed[page] ? ` /XObject << ${placed[page]} >>` : ''}${images[page]?.some((i) => i.over) ? ` /ExtGState << /Mult ${mult} 0 R >>` : ''} >> /Contents ${c} 0 R >>`));
   set(catalog, `<< /Type /Catalog /Pages ${tree} 0 R >>`);
   set(tree, `<< /Type /Pages /Count ${kids.length} /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] >>`);
 

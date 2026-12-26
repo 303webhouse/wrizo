@@ -343,7 +343,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
               </div>
             )}
             {asks && !submitting && !none && !before.blocked && <p className="wz-export-note" data-export-asks="">{t('exportIndexAsks')}</p>}
-            {!none && !before.blocked && <ExportDrawingNote ids={chosen.map((p) => p.id)} />}
+            {!none && !before.blocked && (way === 'md' || way === 'txt' || submitting) && <ExportDrawingNote ids={chosen.map((p) => p.id)} />}
             <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} world={world} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
             {!before.blocked && (
               <label className="wz-export-file">
