@@ -20,11 +20,12 @@ const BOXED = '.md-line, .md-mark-tall, .md-mark-ahead';
 const MODIFIER_ONLY = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'NumLock', 'ScrollLock', 'AltGraph']);
 
 const lineRects = (node: Node): DOMRect[] => {
-  const r = document.createRange();
-  r.selectNodeContents(node);
+  // the letters' own boxes, never the box a list or a quote is drawn in: that one is as tall as all its lines, and a bullet that turns over was taken for one line (Fable, Dec 26)
+  const r = document.createRange(), all: DOMRect[] = [], words = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  for (let n = words.nextNode(); n; n = words.nextNode()) { if (n.parentElement?.closest('.md-mark-hidden')) continue; r.selectNodeContents(n); all.push(...r.getClientRects()); }
   // a page's seam (store/seams.ts) is a box with no line of text in it: it is not a line the caret can stand on
   const seams = node instanceof Element ? [...node.getElementsByClassName(SEAM)].map((e) => e.getBoundingClientRect()) : [];
-  return [...r.getClientRects()].filter((q) => q.height > 0 && q.width >= 0 && !seams.some((z) => q.top >= z.top - 1 && q.bottom <= z.bottom + 1));
+  return all.filter((q) => q.height > 0 && q.width >= 0 && !seams.some((z) => q.top >= z.top - 1 && q.bottom <= z.bottom + 1));
 };
 
 /** A row's rectangles grouped into its visual lines (one entry per line: where it starts, its top and its middle), top to bottom. */
