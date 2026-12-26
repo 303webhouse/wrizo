@@ -856,7 +856,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     <div className="flux3-prompt-card" data-flux3-prompt-card="" role="status" aria-live="polite" aria-busy={sprintBusy ? 'true' : undefined}>
       <div className="flux3-prompt-body">
         {agreeAsked && !getTutorDisclosureSeen()
-          ? <TutorAgree asked onAgree={() => setCard(false)} />
+          // a prompt sends nothing of her page, and the card says so above the notice, whose words are its own (Fable, Dec 25, 9:44 pm)
+          ? <><p data-prompt-travels="" style={{ marginBottom: 8 }}>{t('reorgSprintTravels')}</p><TutorAgree asked onAgree={() => setCard(false)} /></>
           : <p data-prompt-text="">{refillNote === 'writingPrompt' ? t('tutorFreeWriteRefill') : cardText ?? '\u2026'}</p>}
         {consultantOn && <MadeByAi />}
       </div>
