@@ -63,5 +63,5 @@ try {
   const prose = paras(xmlOf(V.proseDocx(null, [part(MD, false)], null)));
   ok('F7 control: the same lines in prose are laid as they were', prose.length === 7 && prose.every((p) => p.after === null), prose);
 } catch (e) { ok('the modules load and run', false, String(e?.stack || e).slice(0, 700)); }
-console.log(`POEM-FILES-UNIT-DEC26 VERIFY: ${failed || total !== EXPECTED + 1 ? 'FAIL' : 'PASS'} - ${total - failed} of ${total}, ${EXPECTED + 1} expected`);
-process.exit(failed || total !== EXPECTED + 1 ? 1 : 0);
+console.log(`POEM-FILES-UNIT-DEC26 VERIFY: ${failed || total !== EXPECTED ? 'FAIL' : 'PASS'} - ${total - failed} of ${total}, ${EXPECTED} expected`);
+process.exit(failed || total !== EXPECTED ? 1 : 0);
