@@ -4695,6 +4695,9 @@ copyClose=Close
 copyMade=“{name}” is a Page now.
 copyOpen=Open
 copySectionsLabel=Sections of this copy
+# (PRESETS-B, Dec 26: Find or Do's Abstract, and a paper in her style; Fable's brief "ask for it")
+findAbstract=Abstract
+findPaperIn={preset} in {guide}
 # (Fable, Dec 26: a question in an empty Section of a preset, and its one switch)
 sectionQuestions=Questions in Empty Sections
 # L124 (INK, Dec 26): a book's own pages, and the line each shows while it is empty

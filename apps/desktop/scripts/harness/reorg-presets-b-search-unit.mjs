@@ -25,23 +25,35 @@ function load(src) {
 
 // THE SHEET, as data: kind, the app's id, the sheet's name, whether the sheet marks it (gated), its words.
 const SHEET = [
-  {"kind":"preset","id":"short-story","name":"Short Story","gated":false,"words":["story","short fiction","fiction","tale"]},
-  {"kind":"preset","id":"novel","name":"Novel","gated":false,"words":["book","fiction","manuscript","chapters"]},
+  // SUPERSEDED (PRESETS-B, Dec 26: her everyday words; Fable, 7:54 am, brief "ask for it", slice A 2). As it stood:
+  //> {"kind":"preset","id":"short-story","name":"Short Story","gated":false,"words":["story","short fiction","fiction","tale"]},
+  {"kind":"preset","id":"short-story","name":"Short Story","gated":false,"words":["story","short fiction","fiction","tale","write a story"]},
+  // SUPERSEDED (PRESETS-B, Dec 26: her everyday words; Fable, 7:54 am, brief "ask for it", slice A 2). As it stood:
+  //> {"kind":"preset","id":"novel","name":"Novel","gated":false,"words":["book","fiction","manuscript","chapters"]},
+  {"kind":"preset","id":"novel","name":"Novel","gated":false,"words":["book","fiction","manuscript","chapters","my book","write a book","long story"]},
   {"kind":"preset","id":"personal-essay","name":"Personal Essay","gated":false,"words":["essay","creative nonfiction","personal narrative","first person"]},
   {"kind":"preset","id":"poem","name":"Poem","gated":false,"words":["poetry","verse","lyric"]},
-  {"kind":"preset","id":"memoir","name":"Memoir","gated":false,"words":["life story","autobiography","my story","family history"]},
+  // SUPERSEDED (PRESETS-B, Dec 26: her everyday words; Fable, 7:54 am, brief "ask for it", slice A 2). As it stood:
+  //> {"kind":"preset","id":"memoir","name":"Memoir","gated":false,"words":["life story","autobiography","my story","family history"]},
+  {"kind":"preset","id":"memoir","name":"Memoir","gated":false,"words":["life story","autobiography","my story","family history","my life"]},
   {"kind":"preset","id":"flash-fiction","name":"Flash Fiction","gated":false,"words":["microfiction","very short story","short short","sudden fiction"]},
   {"kind":"preset","id":"novella","name":"Novella","gated":false,"words":["short novel","long story","novelette"]},
   {"kind":"preset","id":"lyric-essay","name":"Lyric Essay","gated":false,"words":["poetic essay","experimental essay","creative nonfiction","fragments"]},
   {"kind":"preset","id":"collage-essay","name":"Collage Essay","gated":false,"words":["fragments","segmented essay","mosaic essay","experimental essay"]},
   {"kind":"preset","id":"treatment","name":"Treatment","gated":false,"words":["film treatment","story outline","pitch document","prose outline"]},
-  {"kind":"preset","id":"how-to-guide","name":"How-To Guide","gated":false,"words":["instructions","tutorial","manual","step by step","how to"]},
+  // SUPERSEDED (PRESETS-B, Dec 26: her everyday words; Fable, 7:54 am, brief "ask for it", slice A 2). As it stood:
+  //> {"kind":"preset","id":"how-to-guide","name":"How-To Guide","gated":false,"words":["instructions","tutorial","manual","step by step","how to"]},
+  {"kind":"preset","id":"how-to-guide","name":"How-To Guide","gated":false,"words":["instructions","tutorial","manual","step by step","how to","guide","instructions for"]},
   {"kind":"preset","id":"braided-essay","name":"Braided Essay","gated":true,"words":["braid","woven essay","threads","strands"]},
   {"kind":"preset","id":"zuihitsu","name":"Zuihitsu","gated":true,"words":["following the brush","pillow book","miscellany","lists","fragments"]},
-  {"kind":"preset","id":"academic-research","name":"Academic Research","gated":false,"words":["research paper","imrad","scientific paper","study","paper"]},
+  // SUPERSEDED (PRESETS-B, Dec 26: her everyday words; Fable, 7:54 am, brief "ask for it", slice A 2). As it stood:
+  //> {"kind":"preset","id":"academic-research","name":"Academic Research","gated":false,"words":["research paper","imrad","scientific paper","study","paper"]},
+  {"kind":"preset","id":"academic-research","name":"Academic Research","gated":false,"words":["research paper","imrad","scientific paper","study","paper","term paper","essay for class","college paper","science paper","journal article"]},
   {"kind":"preset","id":"argumentative-essay","name":"Argumentative Essay","gated":false,"words":["argument","persuasive essay","position paper","essay"]},
   {"kind":"preset","id":"literature-review","name":"Literature Review","gated":false,"words":["lit review","review of the literature","sources","synthesis"]},
-  {"kind":"preset","id":"class-essay","name":"Class Essay","gated":false,"words":["school essay","five paragraph essay","homework","assignment","essay"]},
+  // SUPERSEDED (PRESETS-B, Dec 26: her everyday words; Fable, 7:54 am, brief "ask for it", slice A 2). As it stood:
+  //> {"kind":"preset","id":"class-essay","name":"Class Essay","gated":false,"words":["school essay","five paragraph essay","homework","assignment","essay"]},
+  {"kind":"preset","id":"class-essay","name":"Class Essay","gated":false,"words":["school essay","five paragraph essay","homework","assignment","essay","term paper","high school essay","english paper","five paragraphs"]},
   {"kind":"preset","id":"thesis-or-dissertation","name":"Thesis or Dissertation","gated":false,"words":["phd","doctorate","masters","capstone"]},
   {"kind":"preset","id":"lab-report","name":"Lab Report","gated":false,"words":["experiment","science report","lab write-up","practical"]},
   {"kind":"preset","id":"research-proposal","name":"Research Proposal","gated":false,"words":["prospectus","research plan","study plan","proposal"]},
@@ -54,17 +66,23 @@ const SHEET = [
   {"kind":"preset","id":"decision-memo","name":"Decision Memo","gated":false,"words":["decision","options","recommendation","briefing note"]},
   {"kind":"preset","id":"product-spec","name":"Product Spec","gated":false,"words":["spec","requirements","prd","product requirements","feature spec"]},
   {"kind":"preset","id":"status-update","name":"Status Update","gated":false,"words":["update","progress report","weekly update","where things stand"]},
-  {"kind":"preset","id":"blog-post","name":"Blog Post","gated":false,"words":["blog","post","article","web article"]},
+  // SUPERSEDED (PRESETS-B, Dec 26: her everyday words; Fable, 7:54 am, brief "ask for it", slice A 2). As it stood:
+  //> {"kind":"preset","id":"blog-post","name":"Blog Post","gated":false,"words":["blog","post","article","web article"]},
+  {"kind":"preset","id":"blog-post","name":"Blog Post","gated":false,"words":["blog","post","article","web article","website post","web page text","essay for the web"]},
   {"kind":"preset","id":"newsletter","name":"Newsletter","gated":false,"words":["email newsletter","issue","mailing list"]},
   {"kind":"preset","id":"news-story","name":"News Story","gated":false,"words":["news","article","news article","reporting"]},
   {"kind":"preset","id":"feature","name":"Feature","gated":false,"words":["feature story","article","longform","magazine piece"]},
   {"kind":"preset","id":"op-ed","name":"Op-Ed","gated":false,"words":["opinion","opinion piece","editorial","commentary"]},
   {"kind":"preset","id":"profile","name":"Profile","gated":false,"words":["portrait","interview piece","person"]},
   {"kind":"preset","id":"explainer","name":"Explainer","gated":false,"words":["explain","how it works","background","questions and answers"]},
-  {"kind":"preset","id":"screenplay-feature","name":"Feature","gated":false,"words":["screenplay","film script","movie","script"]},
+  // SUPERSEDED (PRESETS-B, Dec 26: her everyday words; Fable, 7:54 am, brief "ask for it", slice A 2). As it stood:
+  //> {"kind":"preset","id":"screenplay-feature","name":"Feature","gated":false,"words":["screenplay","film script","movie","script"]},
+  {"kind":"preset","id":"screenplay-feature","name":"Feature","gated":false,"words":["screenplay","film script","movie","script","film","write a movie"]},
   {"kind":"preset","id":"tv-half-hour","name":"TV Half-Hour","gated":false,"words":["sitcom","comedy pilot","tv script","teleplay","episode"]},
   {"kind":"preset","id":"tv-hour","name":"TV Hour","gated":false,"words":["drama pilot","tv script","teleplay","episode"]},
   {"kind":"preset","id":"short-film","name":"Short Film","gated":false,"words":["short","short screenplay","film script","script"]},
+  // the stage play, which had no words till she asked for "play" (Fable, Dec 26, 7:54 am)
+  {"kind":"preset","id":"stage-play","name":"Stage Play","gated":false,"words":["play","theater","theatre","drama"]},
   {"kind":"preset","id":"game-design-document","name":"Game Design Document","gated":true,"words":["gdd","game design","design doc","game doc"]},
   {"kind":"structure","id":"three","name":"Three-Act","gated":false,"words":["three act structure","three acts","beginning middle end","plot"]},
   {"kind":"structure","id":"hero","name":"The Hero's Journey","gated":false,"words":["hero's journey","monomyth","quest","call to adventure"]},
@@ -133,7 +151,9 @@ function suite(searchText) {
   let M;
   try { M = load(searchText); } catch (e) { for (const k of ['COVER', 'WORDS', 'RULES', 'NAMES']) keep(k, false, 'searchWords.ts does not load: ' + String(e.message).slice(0, 120)); return r; }
   const kinds = SOURCES.docKinds(), plan = SOURCES.plan();
-  const built = { preset: presetIds(kinds), structure: structIds(plan).map((x) => x[0]), deck: deckIds() };
+  // SUPERSEDED (PRESETS-B, Dec 26: the stage play has words now; the two short plays are found by their names and have none). As it stood:
+  //> const built = { preset: presetIds(kinds), structure: structIds(plan).map((x) => x[0]), deck: deckIds() };
+  const built = { preset: [...presetIds(kinds), 'stage-play'], structure: structIds(plan).map((x) => x[0]), deck: deckIds() };
   const table = { preset: M.PRESET_SEARCH || {}, structure: M.STRUCTURE_SEARCH || {}, deck: M.DECK_SEARCH || {} };
   const sheetBuilt = (k) => SHEET.filter((x) => x.kind === k && !GATED.includes(x.id));
 
@@ -148,7 +168,9 @@ function suite(searchText) {
     //>keep('COVER', bad.length === 0 && built.preset.length === 38 && built.structure.length === 15 && built.deck.length === 22, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
     // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:
     //>keep('COVER', bad.length === 0 && built.preset.length === 54 && built.structure.length === 15 && built.deck.length === 22, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
-    keep('COVER', bad.length === 0 && built.preset.length === 54 && built.structure.length === 15 && built.deck.length === 28, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
+    // SUPERSEDED (PRESETS-B, Dec 26: the stage play's words). As it stood:
+    //> keep('COVER', bad.length === 0 && built.preset.length === 54 && built.structure.length === 15 && built.deck.length === 28, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
+    keep('COVER', bad.length === 0 && built.preset.length === 55 && built.structure.length === 15 && built.deck.length === 28, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
   }
   // WORDS
   {
@@ -161,7 +183,9 @@ function suite(searchText) {
       } else if (!same(table[x.kind][x.id], x.words)) bad.push(x.kind + ' ' + x.id);
     }
     const read = typeof M.searchWordsOf === 'function' && same(M.searchWordsOf('preset', 'poem'), SHEET.find((x) => x.id === 'poem').words) && same(M.searchWordsOf('deck', 'memory-map'), SHEET.find((x) => x.id === 'memory-map').words) && same(M.searchWordsOf('preset', 'zuihitsu'), []) && same(M.searchWordsOf('deck', 'nope'), []);
-    keep('WORDS', bad.length === 0 && SHEET.length === 79 && read, bad.slice(0, 4).join(' | ') + (read ? '' : ' (reader)'));
+    // SUPERSEDED (PRESETS-B, Dec 26: one row more, the stage play). As it stood:
+    //> keep('WORDS', bad.length === 0 && SHEET.length === 79 && read, bad.slice(0, 4).join(' | ') + (read ? '' : ' (reader)'));
+    keep('WORDS', bad.length === 0 && SHEET.length === 80 && read, bad.slice(0, 4).join(' | ') + (read ? '' : ' (reader)'));
   }
   // RULES
   {
