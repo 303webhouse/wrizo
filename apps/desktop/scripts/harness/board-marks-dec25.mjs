@@ -40,8 +40,8 @@ await withHarness(async (app) => {
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); null");
   await app.reload();
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
-  // ten in a Project, as MAPS met them (squares); two in no Project (rows in their fold)
-  await ev(`(() => { const W = window, p = W.wrizoCreateProject('Low Water');
+  // ten in a Project (the app's Drawer and its Binder), as MAPS met them (squares); two in no Project (rows in their fold)
+  await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('Low Water'), p = W.wrizoCreateBinder('Low Water', 'book', d.id);
     for (const b of ${J(BOARDS.map(({ want, loose, ...b }, i) => ({ ...b, loose: !!BOARDS[i].loose })))}) { const { loose, ...own } = b; W.wrizoCreateJournalPage({ ...own, pageType: 'board', source: 'page', origin: 'loose', createdAt: ${J(AT)} }); if (!loose) W.wrizoPatchEntry(own.id, { projectId: p.id, origin: 'project' }); }
     W.wrizoCreateJournalPage({ id: 'bm-page', text: 'Chapter one', source: 'page', origin: 'loose', createdAt: ${J(AT)} }); W.wrizoPatchEntry('bm-page', { projectId: p.id, origin: 'project' }); W.wrizoFlushNow(); return true; })()`);
   await app.reload();
