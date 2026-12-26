@@ -2,7 +2,6 @@ import type { DocAsset, DocSettings, JournalEntry, Project, StyleGuide } from '.
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getJournalEntry, getProject, isAutoSet, peekJournalEntry, peekProject, saveJournalEntry, saveProject } from '../store/persistence';
 import { REORG } from './flag';
-import { fileIdOf } from '../store/filesCore';
 import { typeOf as typeFromFacts } from './pageTypes';
 
 // A DOC'S OWN SETTINGS (Fable, Nov 20; Nick ruled: "build the Doc-wide settings column"). A setting that belongs to the whole Doc (its style guide, how it goes out) lives in the Doc's OWN record, the projects
@@ -160,8 +159,8 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
   // her picks and the author she typed (Nick, Dec 26; exportMemory.ts reads and checks them key by key)
   if ('export' in patch && patch.export && patch.export.picks !== undefined && patch.export.picks !== null && (typeof patch.export.picks !== 'object' || Array.isArray(patch.export.picks))) return false;
   if ('export' in patch && patch.export && patch.export.author !== undefined && patch.export.author !== null && typeof patch.export.author !== 'string') return false;
-  // her book's cover is a stored picture's name, or null (reorg/keptCover.ts)
-  if ('export' in patch && patch.export && patch.export.cover !== undefined && patch.export.cover !== null && !(typeof patch.export.cover === 'string' && fileIdOf(patch.export.cover))) return false;
+  // her book's cover is a stored picture's name (as store/filesCore.ts fileIdOf reads one), or null: reorg/keptCover.ts
+  if ('export' in patch && patch.export && patch.export.cover !== undefined && patch.export.cover !== null && !(typeof patch.export.cover === 'string' && /^file:[\w-]{8,64}$/.test(patch.export.cover))) return false;
   if ('colourScheme' in patch && !isColourScheme(patch.colourScheme)) return false;
   if ('walk' in patch && patch.walk !== null && !isWalkPlace(patch.walk)) return false;
   if (TYPE_KEYS.some((k) => k in patch && !isTypeValue(k, patch[k]))) return false;

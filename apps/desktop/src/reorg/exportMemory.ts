@@ -12,9 +12,10 @@ import { wholePageSettings } from '../store/wholePageSettings';
 import { safeFilenameBase } from '../store/pageExport';
 import type { Stock } from '../store/proseDoc';
 import type { DocFormat } from './docFormat';
-import { fileIdOf } from '../store/filesCore';
-import { SCENE_SIDES } from '../store/sceneNumbers';
 import { docSettingsOf, hasMadeDoc, setDocSetting } from './docSettings';
+
+// a stored picture's name (as store/filesCore.ts fileIdOf reads one; read here so that checks standing these modules in by name need nothing new)
+const isFileRef = (v: unknown): v is string => typeof v === 'string' && /^file:[\w-]{8,64}$/.test(v);
 
 export const WAYS_OUT = ['docx', 'pdf', 'html', 'epub', 'md', 'txt', 'pdf-page', 'pdf-script', 'fountain', 'fdx'] as const;
 export type WayOut = (typeof WAYS_OUT)[number];
@@ -47,7 +48,7 @@ export function keptPicks(v: unknown): DocFormat {
     ...(typeof o.face === 'string' && o.face.trim() && o.face.length <= NAME_MAX ? { face: o.face } : {}), ...(size(o.points) ? { points: o.points } : {}),
     ...(oneOf(o.align, ['left', 'justify'] as const) ? { align: o.align } : {}), ...(oneOf(o.paras, ['space', 'indent'] as const) ? { paras: o.paras } : {}), ...(oneOf(o.names, ['left', 'center', 'none'] as const) ? { names: o.names } : {}),
     ...(size(o.nameSize) ? { nameSize: o.nameSize } : {}), ...(o.caps === true ? { caps: true } : {}), ...(o.third === true ? { third: true } : {}), ...(oneOf(o.opening, ['drop', 'small'] as const) ? { opening: o.opening } : {}), ...(typeof o.fresh === 'boolean' ? { fresh: o.fresh } : {}),
-    ...(oneOf(o.breaks, ['stars', 'hash', 'space'] as const) ? { breaks: o.breaks } : {}), ...(keptHeads(o.heads) ? { heads: keptHeads(o.heads) } : {}), ...(oneOf(o.sceneNumbers, SCENE_SIDES) ? { sceneNumbers: o.sceneNumbers } : {}), ...(Object.keys(setup).length ? { setup } : {}),
+    ...(oneOf(o.breaks, ['stars', 'hash', 'space'] as const) ? { breaks: o.breaks } : {}), ...(keptHeads(o.heads) ? { heads: keptHeads(o.heads) } : {}), ...(oneOf(o.sceneNumbers, ['left', 'both'] as const) ? { sceneNumbers: o.sceneNumbers } : {}), ...(Object.keys(setup).length ? { setup } : {}),
   };
 }
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);   // (both read by keptPicks: one order of keys)
@@ -61,7 +62,7 @@ const readable = (v: unknown): ExportMemory => {
   const o = (v && typeof v === 'object' ? v : {}) as { last?: unknown; name?: unknown; comments?: unknown; picks?: unknown; author?: unknown; cover?: unknown }, picks = keptPicks(o.picks);
   return { ...(isWayOut(o.last) ? { last: o.last } : {}), ...(typeof o.name === 'string' && o.name.trim() ? { name: o.name } : {}), ...(o.comments === true ? { comments: true as const } : {}),
     ...(Object.keys(picks).length ? { picks } : {}), ...(typeof o.author === 'string' ? { author: o.author.slice(0, NAME_MAX) } : {}),
-    ...(typeof o.cover === 'string' && fileIdOf(o.cover) ? { cover: o.cover } : {}) };
+    ...(isFileRef(o.cover) ? { cover: o.cover } : {}) };
 };
 
 /** What this Page (its Doc, or itself when loose) remembers about going out. Empty when nothing was ever chosen. */
@@ -80,7 +81,7 @@ export function rememberExport(entryId: string, patch: { last?: WayOut; name?: s
   const e = getJournalEntry(entryId);
   if (!e) return false;
   if (patch.last !== undefined && !isWayOut(patch.last)) return false;
-  if (typeof patch.cover === 'string' && !fileIdOf(patch.cover)) return false;
+  if (typeof patch.cover === 'string' && !isFileRef(patch.cover)) return false;
   const typed = patch.name === undefined || patch.name === null ? patch.name : patch.name.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
   const name = typed === '' || (typed && typed === pageName.trim()) ? null : typed;
   const now = exportMemoryOf(entryId);
