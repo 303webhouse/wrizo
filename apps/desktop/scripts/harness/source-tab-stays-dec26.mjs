@@ -6,7 +6,7 @@
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
-const ok = (name, pass, detail = '') => { checks.push({ name: name.slice(0, 60), pass: !!pass, detail: JSON.stringify(detail).slice(0, 200) }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 400)}]`}`); };
+const ok = (name, pass, detail = '') => { checks.push({ name: name.slice(0, 30), pass: !!pass, detail: JSON.stringify(detail).slice(0, 200) }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 400)}]`}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const WORDS = 'A flood wall is a promise that outlives the people who made it.';
 const CARDS = [['source', "a Source's"], ['person', "a person's"], ['place', "a place's"], ['rule', "a rule's"]];
@@ -40,7 +40,7 @@ await withHarness(async (app) => {
       for (const c of 'zz') await app.typeKeys(c);
       await sleep(500);
       const now = await text();
-      ok(`${whose} Card: ${dir} stays in the menu, and not a letter of hers moves`, n > 0 && from.inMenu && to.inMenu && !to.onPage && now === WORDS, { n, from, to, text: now });
+      ok(`${whose} Card: ${dir} stays in the menu, and not a letter of hers moves`, n > 0 && from.inMenu && to.inMenu && !to.onPage && now === WORDS, { text: now === WORDS ? 'same' : String(now).slice(0, 80), n, onPage: to.onPage, inMenu: to.inMenu, boxes: await ev("document.querySelectorAll('.wz-link-dock input, .wz-link-dock select').length") });
     }
   }
 });
