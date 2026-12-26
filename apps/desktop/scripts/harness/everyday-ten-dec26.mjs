@@ -70,8 +70,9 @@ await withHarness(async (app) => {
     await toShelf();
     eulogy[theme] = { first: await ask('eulogy', 'eulogy'), at: await here() };
     await type('He mended every fence on our street.');
-    eulogy[theme].typed = (await here()).text;
     eulogy[theme].file = await toWord();
+    await sleep(1500);   // (the store takes her words a moment after the last key; the Export window has read them already)
+    eulogy[theme].typed = (await here()).text;
 
     await toShelf();
     song[theme] = { first: await ask('song', 'song'), at: await here() };
