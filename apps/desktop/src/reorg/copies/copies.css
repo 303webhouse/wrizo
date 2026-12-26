@@ -24,7 +24,7 @@
 .wz-copies .wz-copies-bin{ flex:none; display:grid; place-items:center; width:30px; height:30px; margin-right:4px; padding:0; border:0; background:none; color:var(--text-mid); cursor:pointer; opacity:0; }
 .wz-copies-list li:hover .wz-copies-bin, .wz-copies-list li:focus-within .wz-copies-bin{ opacity:1; }
 .wz-copies-bin:hover, .wz-copies-bin:focus-visible{ color:var(--text-hi); }
-@media (hover:none){ .wz-copies .wz-copies-bin{ opacity:1; } }
+@media (hover:none) and (pointer:coarse){ .wz-copies .wz-copies-bin{ opacity:1; } }
 .wz-copies button:focus-visible, .wz-copies input:focus-visible{ outline:1px solid var(--copy-mark); outline-offset:-1px; }
 
 /* the copy, in the Back menu's place; its own Close stands where the menu's would */
