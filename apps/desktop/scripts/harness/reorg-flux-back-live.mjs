@@ -21,6 +21,7 @@
 //   FB6  Wire In: Spine and Inputs are locked and say "Wired in: the Operator sends prompts only." in Flux's words; only the Operator can be used
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-flux-back-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 process.env.WS_PLACE = '1';
 const checks = [];
@@ -34,7 +35,9 @@ const PAGE = "(() => ['.mode-pagecol', '.mode-page', '.forward-only-editor'].map
 const PS = "{ margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }";
 const card = (id, text, seq, y) => ({ id, kind: 'text', x: 0.05, y, w: 0.3, h: 0.1, z: seq + 1, text, seq });
 const link = (id, boxId, toEntry) => ({ id, aEntryId: 'fb-own', aBoxId: boxId, bEntryId: toEntry, createdAt: '2026-04-01T00:00:00.000Z', updatedAt: '2026-04-01T00:00:00.000Z' });
-const TABS = "(() => { const row = document.querySelector('.wz-tutor-panel .wz-drawer-tabs'); if (!row) return null; return [...row.querySelectorAll('.wz-drawer-tab')].map((b) => ({ id: b.id.replace('wz-tutor-tab-', ''), text: (b.textContent || '').trim(), on: b.getAttribute('data-on') === 'true', locked: b.getAttribute('data-locked') === 'true' })); })()";
+// PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the menus' tabs are square icons on the Page's edge since L120 (reorg/edge/PageEdge.tsx), and a menu's word is its head):
+//> const TABS = "(() => { const row = document.querySelector('.wz-tutor-panel .wz-drawer-tabs'); if (!row) return null; return [...row.querySelectorAll('.wz-drawer-tab')].map((b) => ({ id: b.id.replace('wz-tutor-tab-', ''), text: (b.textContent || '').trim(), on: b.getAttribute('data-on') === 'true', locked: b.getAttribute('data-locked') === 'true' })); })()";
+const TABS = "[...document.querySelectorAll('[id^=wz-tutor-tab-]')].map((b) => ({ id: b.id.replace('wz-tutor-tab-', ''), text: (b.textContent || '').trim(), on: b.getAttribute('aria-selected') === 'true', locked: b.getAttribute('data-locked') === 'true' }))";
 const CS = (sel, props, pseudo) => `(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; const c = getComputedStyle(e${pseudo ? ', ' + q(pseudo) : ''}); return ${q(props)}.reduce((o, p) => { o[p] = c.getPropertyValue(p); return o; }, {}); })()`;
 
 async function seed(app) {
@@ -72,7 +75,9 @@ async function open(app, id, { w = 1366, lift = 'flux.back', flux3 = true, reorg
   worn.push(['flux', await app.evalJs("document.documentElement.getAttribute('data-theme')")]);
 }
 const drawer = async (app) => { if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); } };
-const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click(); null`); await sleep(500); };
+// PARKED, NOT DELETED (NOMAD, Dec 26: a press on the open menu's own icon shuts it):
+//> const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click(); null`); await sleep(500); };
+const tab = async (app, id) => { await menuAt(app, 'right', id); await sleep(400); };
 
 await withHarness(async (app) => {
   await seed(app);
@@ -91,8 +96,11 @@ await withHarness(async (app) => {
   // PARKED 2026-12-17 (TRUST, Notes slice 3: the Back menu middle tab is Notes; Fable, Dec 17, 1:51 pm). The check as it stood, verbatim; live successor below:
   //> ok('FB1 [successor 2] the tab row reads PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
   //>   Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
-  ok('FB1 [successor 3] the tab row reads PLAN, NOTES, FEEDBACK, in that order, and the drawer opens on NOTES',
-    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,NOTES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the menus' tabs are square icons on the Page's edge since L120 (reorg/edge/PageEdge.tsx), and a menu's word is its head):
+  //> ok('FB1 [successor 3] the tab row reads PLAN, NOTES, FEEDBACK, in that order, and the drawer opens on NOTES',
+  //> Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,NOTES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  ok('FB1 [successor 4] the icons are PLAN, NOTES, FEEDBACK, in that order, and the right side opens on PLAN the first time (Fable, Dec 25, 2:59 am)',
+    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,NOTES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'true,false,false', tabs);
 
   await tab(app, 'plan');
   const door = await app.evalJs(CS('.reorg-search-door', ['background-color', 'border-top-color', 'border-top-width', 'border-top-style']));
@@ -105,8 +113,11 @@ await withHarness(async (app) => {
   //   !!door && door['background-color'] === 'rgb(2, 12, 16)' && door['border-top-color'] === 'rgb(95, 143, 149)' && door['border-top-width'] === '1px' && door['border-top-style'] === 'solid'
   //   && !!field && fieldFocused === true && field['border-top-color'] === 'rgb(0, 194, 255)' && !!bar && bar.width === '3px' && bar.height === '24px' && bar['background-color'] !== 'rgba(0, 0, 0, 0)' && bar['background-color'] !== 'rgb(0, 194, 255)', { door, field, bar, fieldFocused });
   const drawn = await app.evalJs("(() => { const f = document.querySelector('.reorg-search-field'); if (!f) return null; const probe = document.createElement('i'); probe.style.background = 'var(--drawn-fill)'; f.appendChild(probe); const want = getComputedStyle(probe).backgroundColor; probe.remove(); const c = getComputedStyle(f), b = getComputedStyle(f, '::before'); return { want, fill: c.backgroundColor, line: c.borderTopColor, under: c.boxShadow, bar: b.content }; })()");
-  ok('FB2-S [successor] the search door is a fill with no line round it; opened, the field she is in has the one orange line under it, and no bar at its left',
-    !!door && !!drawn && fieldFocused === true && door['background-color'] === drawn.want && /, 0\)$/.test(door['border-top-color']) && drawn.fill === drawn.want && /, 0\)$/.test(drawn.line) && /inset/.test(drawn.under) && /-2px/.test(drawn.under) && (drawn.bar === 'none' || drawn.bar === 'normal'), { door, drawn, fieldFocused });
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: Search has one place, the top row (and Ctrl + F), since the menu build; its field's dress is flux-dec2-search's):
+  //> ok('FB2-S [successor] the search door is a fill with no line round it; opened, the field she is in has the one orange line under it, and no bar at its left',
+  //> !!door && !!drawn && fieldFocused === true && door['background-color'] === drawn.want && /, 0\)$/.test(door['border-top-color']) && drawn.fill === drawn.want && /, 0\)$/.test(drawn.line) && /inset/.test(drawn.under) && /-2px/.test(drawn.under) && (drawn.bar === 'none' || drawn.bar === 'normal'), { door, drawn, fieldFocused });
+  const top2 = await app.evalJs("[...document.querySelectorAll('.reorg-top-search')].some((e) => e.getBoundingClientRect().width > 0)");
+  ok('FB2-T [successor 2] no search door heads the Back menu; Search stands in the top row', !door && top2 === true, { door, top2 });
   await app.evalJs(press('[data-search-back]')); await sleep(400);
 
   await tab(app, 'links');
@@ -174,7 +185,10 @@ await withHarness(async (app) => {
   // ok('FB17 [successor] SOURCES carries the one shared "?" on its add row, in the one set of words, and opening it does not move the page', !!inputsNote && inputsNote.oneRow && inputsNote.n === 1 && inputsNote.label === 'What is Sources?' && /Sources join pages, nodes and boards\./.test(noteWords || '') && rectOpen === rectBefore, { inputsNote, noteWords, rectBefore, rectOpen });
   // SUPERSEDED (FIX, Dec 22; Fable's yes: the tab is Notes, and its "?" says what it gathers). The original, verbatim:
   // ok('FB17 [successor 2] SOURCES carries the one shared "?" on its add row, in the one set of words, and opening it does not move the page', !!inputsNote && inputsNote.oneRow && inputsNote.n === 1 && inputsNote.label === 'What is Sources?' && /Sources join pages, cards and boards\./.test(noteWords || '') && rectOpen === rectBefore, { inputsNote, noteWords, rectBefore, rectOpen });
-  ok('FB17 [successor 3] NOTES carries the one shared "?" on its add row, in the one set of words, and opening it does not move the page', !!inputsNote && inputsNote.oneRow && inputsNote.n === 1 && inputsNote.label === 'What is Notes?' && /What you have gathered: notes, sources, and the Pages and Boards joined to this one\./.test(noteWords || '') && rectOpen === rectBefore, { inputsNote, noteWords, rectBefore, rectOpen });
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: by Nick's menu drawing a menu has its word at its head and no "?" of its own):
+  //> ok('FB17 [successor 3] NOTES carries the one shared "?" on its add row, in the one set of words, and opening it does not move the page', !!inputsNote && inputsNote.oneRow && inputsNote.n === 1 && inputsNote.label === 'What is Notes?' && /What you have gathered: notes, sources, and the Pages and Boards joined to this one\./.test(noteWords || '') && rectOpen === rectBefore, { inputsNote, noteWords, rectBefore, rectOpen });
+  const head17 = await app.evalJs("(() => { const p = document.querySelector('.wz-tutor-panel'); return { word: p.querySelector('.wz-pgedge-word')?.textContent.trim() ?? null, helps: p.querySelectorAll('.wz-help').length }; })()");
+  ok('FB17 [successor 4] NOTES says its name once, at its head, with no "?" in it, and the page does not move', head17.word === 'Notes' && head17.helps === 0 && rectOpen === rectBefore, { head17, rectBefore, rectOpen });
   // PARKED 2026-12-18 (TRUST, Notes slice 3 small tip; Fable, Dec 17, 5:25 pm item 3: the old "+ Source…" row above the Sources head is gone; the one "?" stands beside the head's +). The line as it stood, verbatim; live successor below:
   //> await app.evalJs("(() => { const b = document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help'); if (b) b.style.display = 'none'; const c = b && b.cloneNode(true); if (b) b.remove(); window.__fb17 = c; return true; })()");
   await app.evalJs("(() => { const b = document.querySelector('.wz-tutor-panel [data-back-assets] .wz-help'); if (b) b.style.display = 'none'; const c = b && b.cloneNode(true); if (b) b.remove(); window.__fb17 = c; return true; })()");
@@ -190,9 +204,12 @@ await withHarness(async (app) => {
   //   Array.isArray(rows) && rows.length >= 3 && rows.every((x) => x.w >= 90 && !x.cut) && !!tabBar && tabBar.width === '3px' && tabBar.height === '24px' && tabBar['background-color'] === 'rgb(255, 152, 0)', { rows, tabBar });
   const tabSide = await app.evalJs(CS('#wz-tutor-tab-links', ['border-left-color', 'border-left-width', 'border-top-color']));
   const tabBlock = await app.evalJs(CS('#wz-tutor-tab-links', ['content'], '::before'));
-  ok('FB8-2 [successor] the row names keep their room (none cut: each label at least 90 px and not clipped) and the open tab turns its left side orange, with no brass block',
-    Array.isArray(rows) && rows.length >= 3 && rows.every((x) => x.w >= 90 && !x.cut) && !!tabSide && tabSide['border-left-color'] === 'rgb(255, 152, 0)' && parseFloat(tabSide['border-left-width']) >= 2 && tabSide['border-top-color'] !== 'rgb(255, 152, 0)'
-    && !!tabBlock && /^(none|normal)$/.test(tabBlock.content), { rows, tabSide, tabBlock, tabBar });
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the menus' tabs are square icons on the Page's edge since L120 (reorg/edge/PageEdge.tsx), and a menu's word is its head):
+  //> ok('FB8-2 [successor] the row names keep their room (none cut: each label at least 90 px and not clipped) and the open tab turns its left side orange, with no brass block',
+  //> Array.isArray(rows) && rows.length >= 3 && rows.every((x) => x.w >= 90 && !x.cut) && !!tabSide && tabSide['border-left-color'] === 'rgb(255, 152, 0)' && parseFloat(tabSide['border-left-width']) >= 2 && tabSide['border-top-color'] !== 'rgb(255, 152, 0)'
+  //> && !!tabBlock && /^(none|normal)$/.test(tabBlock.content), { rows, tabSide, tabBlock, tabBar });
+  ok('FB8-3 [successor 2] the row names keep their room (none cut: each label at least 90 px and not clipped) and the open menu\'s icon stands on the choice cyan, with no brass block',
+    Array.isArray(rows) && rows.length >= 3 && rows.every((x) => x.w >= 90 && !x.cut) && (await app.evalJs("getComputedStyle(document.getElementById('wz-tutor-tab-links')).backgroundColor")) === 'rgb(0, 194, 255)' && !!tabBlock && /^(none|normal)$/.test(tabBlock.content), { rows, tabSide, tabBlock, tabBar });
 
   // FB9 (REAL 2 and 3, and REAL 1's Uplink half): Uplink keeps the bar's one row and the page's rectangle; the view is dressed (node-dress buttons, cyan ticks), has no box of its own, and lies exactly over the page
   await open(app, 'fb-1', { lift: 'flux.back,flux.top,flux.uplink' });
@@ -218,7 +235,7 @@ await withHarness(async (app) => {
 
   await open(app, 'fb-1', { lift: '' });
   await drawer(app);
-  const off =await app.evalJs("(() => { const row = document.querySelector('.wz-tutor-panel .wz-drawer-tabs'); return { tabs: row ? [...row.querySelectorAll('.wz-drawer-tab')].map((b) => b.id) : null, reorg: !!document.querySelector('.reorg-search-door, [data-back-export], .wz-back-assets'), gate: window.wrizoReorgGate ? 'seam' : 'none' }; })()");
+  const off =await app.evalJs("(() => { const row = [...document.querySelectorAll('[id^=wz-tutor-tab-]')]; /* the icons (NOMAD, Dec 26) */ return { tabs: row.length ? row.map((b) => b.id) : null, reorg: !!document.querySelector('.wz-back-plan, [data-back-assets], [data-fb-foot]'), gate: window.wrizoReorgGate ? 'seam' : 'none' }; })()");
   // SUPERSEDED (Nov 23, Fable 8:20 am, the Flux live join: all six Flux cells are on, Flux is on by default, and FLUX3 is on unless ?flux3=0). The original, verbatim:
   // ok('FB5 piece OFF without the door: in Flux the drawer is today\'s (no Spine tab, no reorg markup)', !!off && Array.isArray(off.tabs) && !off.tabs.includes('wz-tutor-tab-plan') && off.reorg === false, off);
   ok('FB5 [successor] with no door the Back menu stands in Flux (flux.back is on in the table): the Spine tab and the reorg markup are on the page', !!off && Array.isArray(off.tabs) && off.tabs.includes('wz-tutor-tab-plan') && off.reorg === true, off);
@@ -231,7 +248,9 @@ await withHarness(async (app) => {
   // ok('FB14 the Operator\u2019s fields are in field dress (#020C10, a 1 px #5F8F95 edge) with #7EB4C4 hints', !!fields && fieldOk(fields.ask) && fieldOk(fields.bible), fields);
   const want14 = await app.evalJs("(() => { const e = document.querySelector('.wz-tutor-convo-input')?.parentElement; if (!e) return null; const probe = document.createElement('i'); probe.style.background = 'var(--drawn-fill)'; probe.style.color = 'var(--drawn-quiet)'; e.appendChild(probe); const c = getComputedStyle(probe), r = { bg: c.backgroundColor, hint: c.color }; probe.remove(); return r; })()");
   const field14 = (x) => !!x && !!want14 && x.bg === want14.bg && /, 0\)$/.test(x.edge) && x.hint === want14.hint;
-  ok('FB14-S [successor] the Operator\u2019s two fields are fills with no line round them, and their hints are the quiet ink', !!fields && field14(fields.ask) && field14(fields.bible), { fields, want14 });
+  // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: her Facts are no longer written in Feedback, so one field stands there):
+  //> ok('FB14-S [successor] the Operator\u2019s two fields are fills with no line round them, and their hints are the quiet ink', !!fields && field14(fields.ask) && field14(fields.bible), { fields, want14 });
+  ok('FB14-T [successor 2] the one field of Feedback is a fill with no line round it, and its hint is the quiet ink', !!fields && field14(fields.ask) && !fields.bible, { fields, want14 });
 
   // SUPERSEDED (#147, Nick, Nov 27: "Wire In should not have any menus available"; Fable's order: no menu tabs and no way to open either menu). FB6, FB11, FB12, FB13, FB15, FB16 and MUT-FB16 read the Back menu
   // IN Wire In, which no longer has one. The originals, verbatim:

@@ -36,6 +36,7 @@ process.env.WS_REORG = '1';
 process.env.WS_FLUX3 = 'default';
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 // the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
 async function appSwitch(app, sel, on) {
   const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
@@ -195,6 +196,7 @@ await withHarness(async (app) => {
     await soft("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'", 4000);
     await sleep(500);
     const TAB = "(() => { const on = document.querySelector('.wz-sliver-panel [role=tab][aria-selected=true]'); return { on: on && on.id, focused: document.activeElement === on }; })()";
+    const ICONS = "(() => ({ on: document.querySelector('[id^=wz-sliver-tab-][aria-selected=true]')?.id.replace('wz-sliver-tab-', '') ?? null, at: document.activeElement?.id?.replace('wz-sliver-tab-', '') ?? null }))()", walk = [];   // the keyboard among the icons: where it stands, and which menu is open
     const opened = await ev(PAGE_RECT);
     await ev("document.getElementById('wz-sliver-tab-text')?.focus(); null");
     const a = await ev(TAB);
@@ -217,14 +219,21 @@ await withHarness(async (app) => {
     const at = (s, id) => !!s && s.on === 'wz-sliver-tab-' + id;
     // SUPERSEDED (Nov 30, nov30-review-plan.md section 3: the Front menu is as wide as the Back, so at 1600 and narrower opening it takes more room from the page's side than before). `before` is read ahead of the menu opening; the tabs are read against the page as it stands with the menu open. The original, verbatim:
     // ok('SL-TABS-KEYS the Front menu\'s tabs (TEXT, INK, PARTS) move by the arrow keys, one at a time, report their state and take the focus, and the page keeps its rect', at(a, 'text') && at(b, 'ink') && b.focused && at(b2, 'parts') && b2.focused && at(b3, 'ink') && b3.focused && at(c, 'text') && c.focused && before === after, { a, b, b2, b3, c, before, after });
-    ok('SL-TABS-KEYS [successor] the Front menu\'s tabs (TEXT, INK, PARTS) move by the arrow keys, one at a time, report their state and take the focus, and the page keeps the rect it has with the menu open', at(a, 'text') && at(b, 'ink') && b.focused && at(b2, 'parts') && b2.focused && at(b3, 'ink') && b3.focused && at(c, 'text') && c.focused && opened === after, { a, b, b2, b3, c, before, opened, after });
+    // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the menus' tabs are square icons on the Page's edge since L120 (reorg/edge/PageEdge.tsx), and a menu's word is its head; an arrow moves along them and Enter opens (page-edge-dec25 E6)):
+    //> ok('SL-TABS-KEYS [successor] the Front menu\'s tabs (TEXT, INK, PARTS) move by the arrow keys, one at a time, report their state and take the focus, and the page keeps the rect it has with the menu open', at(a, 'text') && at(b, 'ink') && b.focused && at(b2, 'parts') && b2.focused && at(b3, 'ink') && b3.focused && at(c, 'text') && c.focused && opened === after, { a, b, b2, b3, c, before, opened, after });
+    await ev("document.getElementById('wz-sliver-tab-text')?.focus(); null"); walk.push(await ev(ICONS)); await key('ArrowRight', 'ArrowRight', 39); walk.push(await ev(ICONS)); await key('ArrowRight', 'ArrowRight', 39); walk.push(await ev(ICONS)); await key('ArrowLeft', 'ArrowLeft', 37); walk.push(await ev(ICONS)); const still = await ev(PAGE_RECT);
+    ok('SL-TABS-KEYS [successor 2] the arrows go along the Front menu\'s icons (Text, Ink, Sections) one at a time and choose none in passing; the page keeps the rect it has with the menu open', walk.map((w) => w.at).join() === 'text,ink,parts,ink' && walk.every((w) => w.on === 'text') && still === opened, { walk, opened, still });
     await ev("document.querySelector('.wz-sliver-grip')?.click(); null");
   });
   await section(['SL-VIEWS', 'MUT-SL-VIEWS'], async () => {
     await open('sl-b', { ready: "!!document.querySelector('.board-canvas .board-box')" });
-    const WANT = ['LIVE', 'SEQUENCE', 'SPINE', 'TRACE', 'STACK'];
+    //> const WANT = ['LIVE', 'SEQUENCE', 'SPINE', 'TRACE', 'STACK'];
+    const WANT = ['CARDS', 'STORYBOARD', 'MORE'];
     const v = await ev(VIEWS);
-    ok('SL-VIEWS a Circuit offers its views in order: LIVE, SEQUENCE, SPINE, TRACE, STACK', JSON.stringify(v) === JSON.stringify(WANT), v);
+    // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: one set of words for a Board's views in every look (Fable, Dec 25, 4:00 am), the rarer ones under More):
+    //> ok('SL-VIEWS a Circuit offers its views in order: LIVE, SEQUENCE, SPINE, TRACE, STACK', JSON.stringify(v) === JSON.stringify(WANT), v);
+    await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(400); const under = await ev("[...document.querySelectorAll('[data-board-more-menu] .show-as-btn')].map((b) => (b.textContent || '').trim().toUpperCase())"); await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(300);
+    ok('SL-VIEWS [successor] a Board offers its views as words: CARDS, STORYBOARD, MORE; and under More PLAN, WALK and Flux\'s own STACK, in that order', JSON.stringify(v) === JSON.stringify(WANT) && JSON.stringify(under.filter((x) => /^(PLAN|WALK|STACK)$/.test(x))) === JSON.stringify(['PLAN', 'WALK', 'STACK']), { v, under });
     await ev("(() => { const a = document.querySelector('.show-as .show-as-btn'); a.parentElement.appendChild(a); return true; })()");
     const m = await ev(VIEWS);
     ok('MUT-SL-VIEWS the first view moved to the end: the read goes red (the mutant LANDED)', JSON.stringify(m) !== JSON.stringify(WANT) && m.length === WANT.length, m);
@@ -297,7 +306,11 @@ await withHarness(async (app) => {
     await typeAndStore('sl-2', ' typed while docked');
     await sleep(1400);
     const o = await ev("(() => { const a = document.querySelector('.wz-tutor-panel'); if (!a) return null; let o = 1; for (let n = a; n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity); return { o, docked: a.getAttribute('data-docked'), writing: document.documentElement.getAttribute('data-wz-writing') }; })()");
-    ok('SL-DOCK the docked Operator stays drawn while she types', docked && !!o && o.o === 1 && o.docked === 'true' && o.writing === 'true', { docked, o });
+    // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: a menu is not docked any more: it stands open beside the Page and fades while she writes, as everything round her words does):
+    //> ok('SL-DOCK the docked Operator stays drawn while she types', docked && !!o && o.o === 1 && o.docked === 'true' && o.writing === 'true', { docked, o });
+    const dockBtn = await ev("document.querySelectorAll('.wz-tutor-dock-btn').length"), stood = await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open')"); await app.mouseMove(900, 300); await sleep(120); await app.mouseMove(960, 360); await sleep(1100);
+    const again = await ev("(() => { let o = 1; for (let n = document.querySelector('.wz-tutor-panel'); n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity); return o; })()");
+    ok('SL-DOCK [successor] no dock button: Feedback goes with the rest while she types, still open, and is there again when the pointer moves', dockBtn === 0 && !!o && o.o < 0.05 && o.writing === 'true' && stood === 'true' && again > 0.95, { dockBtn, o, stood, again });
   });
   // ---- HOW IT LOOKS AND READS ------------------------------------------------------------------------------------------------------------
   await section(['SL-ORANGE2', 'MUT-SL-ORANGE', 'SL-TARGETS'], async () => {
@@ -357,7 +370,10 @@ await withHarness(async (app) => {
     await soft("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'", 4000);
     await sleep(500);
     const openColour = await ev("(() => { const g = document.querySelector('.wz-sliver-grip'); return g ? getComputedStyle(g).color : null; })()");
-    ok('SL-GRIP an open drawer\'s tab is the choice cyan, never brass, and differs from the closed tab', openColour === 'rgb(0, 194, 255)' && closed !== openColour, { closed, openColour });
+    // PARKED, NOT DELETED (NOMAD, Dec 26, the known reds: the menus' tabs are square icons on the Page's edge since L120 (reorg/edge/PageEdge.tsx), and a menu's word is its head; the handle is the menu's × while it is open):
+    //> ok('SL-GRIP an open drawer\'s tab is the choice cyan, never brass, and differs from the closed tab', openColour === 'rgb(0, 194, 255)' && closed !== openColour, { closed, openColour });
+    const cloth = await ev("['text', 'parts'].map((k) => getComputedStyle(document.getElementById('wz-sliver-tab-' + k)).backgroundColor)");
+    ok('SL-GRIP [successor] the open menu\'s icon stands on the choice cyan, the others on nothing of their own, and none on brass', cloth[0] === 'rgb(0, 194, 255)' && /, 0\)$/.test(cloth[1]), { closed, openColour, cloth });
     // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone; it draws no Commands section, its acts are icons under the folds). The lines as they stood, verbatim:
     //>    const order = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body > .wz-sliver-section')].map((s) => [...s.classList].find((c) => /^wz-sliver-(type|actions|templates|page-kind)$/.test(c)) || (s.querySelector('.wz-sliver-fieldset, .wz-sliver-format--letters') ? 'format' : 'other')).filter((x) => x !== 'other')");
     //>    ok('SL-ORDER MARKUP\'s sections run Typeface, Format, Commands, with no Presets or kind row among them', JSON.stringify(order) === JSON.stringify(['wz-sliver-type', 'format', 'wz-sliver-actions']), order);
