@@ -3,7 +3,7 @@
 import type { DeskTermId } from '../../store/lexicon/terms';
 
 export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find' | 'card' | 'line' | 'picture';
-export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags';
+export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags' | 'copies';
 /** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names, a Page in a Project with a World, a Board of any kind (a Map too). */
 export type FindNeeds = 'page' | 'board' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out' | 'world';
 
@@ -99,6 +99,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   view('walk', 'boardViewWalk', 'page', ['walk', 'one card at a time', 'present', 'slideshow'], true),
   tool('export', 'exportTitle', ['findTopRow'], 'export', ['download', 'word', 'pdf', 'save as', 'send', 'print', 'docx', 'epub', 'kindle', 'ebook', 'e-book', 'web page', 'html', 'markdown', 'submission', 'manuscript format', 'book cover', 'book size', 'fdx', 'fountain', 'final draft file'], { go: 'export', needs: 'out' }),
   tool('margins', 'findMargins', ['inkLetterText', 'findPageSettings'], 'lines', ['margin', 'page size', 'paper', 'indent the page'], { press: SETUP, needs: 'prose' }),
+  tool('saved-copies', 'savedCopies', ['inkLetterText'], 'lines', ['version', 'versions', 'snapshot', 'back up', 'backup', 'save as', 'save a copy', 'keep this draft', 'old draft', 'history', 'restore', 'go back'], { go: 'copies', needs: 'page' }),
   tool('footnote', 'reorgNoteFootnote', ['inkLetterText'], 'note', ['footnote', 'endnote', 'note at the bottom', 'cite'], { press: [front('text')], light: '[data-note-pick="footnote"]', needs: 'prose' }),
   // the search panel itself: the finds lit in her Page one after another, This Page, the Project or Everything; and its Tags (Nothing is lost: the top row used to open it)
   tool('find', 'findInPage', ['reorgSearch'], 'find', ['find', 'search this page', 'find a word', 'step through'], { go: 'find', needs: 'menu' }),

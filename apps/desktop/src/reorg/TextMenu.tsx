@@ -22,6 +22,7 @@ import { StyleSection } from './StyleSection';
 import { GUIDE_WORD } from './HeldRows';
 import { useStyleHold } from './styleHold';
 import { TrackSwitch } from './TrackChanges';
+import { SavedCopies } from './copies/SavedCopies';
 import { EyeFoot, EyeMark, type TypedMenus } from './TypedTextTab';
 import { TextLines, type Mark, type TextMenuFormat } from './TextLines';
 
@@ -90,6 +91,8 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
 
       <div className="reorg-tm-foot" data-text-foot="">
         {mode === 'revise' && <TrackSwitch key={entry.id} entryId={entry.id} open={open} />}
+        {/* SAVE A COPY (Nick, Dec 26): under Track Changes, and in Draft where it would be */}
+        <SavedCopies key={`copies-${entry.id}`} entryId={entry.id} />
         {styled && (
           <FootFold k="styleguide" label={guide === 'none' ? t('reorgDocStyleGuide') : t(GUIDE_WORD[guide])}><StyleSection entryId={entry.id} flush={flush} /></FootFold>
         )}

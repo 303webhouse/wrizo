@@ -42,6 +42,7 @@ import { NEW_LAND } from '../../nomad/newLand';
 import { alphaStore } from '../../store/alphaRecord';
 import { totalsOutStore } from '../../store/totalsOut';
 import './findOrDo.css';
+import { askCopies } from '../copies/SavedCopies';
 
 let shown = false;
 const subs = new Set<() => void>();
@@ -262,6 +263,7 @@ export function FindOrDo() {
     closeFind(x.go !== 'export' && x.go !== 'shortcuts');
     if (x.go === 'export') { if (here) openExportWindow(here); return; }
     if (x.go === 'tags') { openSearch('bar'); showTags(); return; }
+    if (x.go === 'copies') { if (here) askCopies(); return; }
     if (x.go === 'notes') { navigate('/journal'); return; }
     if (x.go === 'trash') { navigate('/trash'); return; }
     if (x.go === 'shelf') { navigate('/shelf-board'); return; }

@@ -617,6 +617,23 @@ export function ScriptEditor({ id }: { id: string }) {
     liveCaret.current = { key: `${el.id}:${seedNonce}`, offset: getCaretOffset(node) };
   };
 
+  // SAVE A COPY (Bring This Back, reorg/copies/copyActs.ts): a copy's lines come in as one step of this page's own Undo, and save as her typing does
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ id: string; script: { scenes: Parameters<typeof flattenScenes>[0] } }>).detail;
+      if (d?.id !== id) return;
+      e.preventDefault();
+      const next = flattenScenes(d.script.scenes);
+      scenesRef.current = d.script.scenes;
+      liveCaret.current = null;
+      elementsRef.current = next;
+      setElements(next);
+      moveActive(Math.max(0, Math.min(activeIndex, next.length - 1)), 0);
+    };
+    window.addEventListener('wz-copy-script', on);
+    return () => window.removeEventListener('wz-copy-script', on);
+  });
+
   // SCRIPT #4 — one step back or forward: the lines, the line the caret was in, and where in it
   stepHistoryRef.current = (back) => {
     const h = historyRef.current;

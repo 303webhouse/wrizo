@@ -4,6 +4,7 @@ import { fitScaleFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, o
 import { NEW_LAND } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, tuckDrawers, useStandingHands } from '../store/menusDrawers';
+import { copyWidthFor, useCopyBeside } from '../store/copyBeside';
 import { menuWidthFor, MENU_MIN } from '../store/sizeAt';
 import { edgeHere, menuLane, menuOverRail } from '../store/pageEdge';
 import { chromeK } from '../reorg/chromeScale';
@@ -201,6 +202,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
   // the prose page's scale from the window and its stage, never a panel (store/pageScale.ts): it lays out at scale 1 and is painted at k by a transform, so line breaks never move; measured on resize in a layout effect, never a container query [DeskFrame §3]
   const stageRef = useRef<HTMLDivElement>(null);
   const hands = useStandingHands();   // #138: an open Front or Back menu takes its room from the page, never from over it
+  const copyStands = !!useCopyBeside();   // a saved copy stands in the Back menu's place and asks its own width (store/copyBeside.ts)
   const yielded = useRef('');
   // a menu that closes because she typed (the Back menu's vanishing law) must not resize the page under her keys: the size holds until the pointer moves or a menu opens
   const held = useRef(false);
@@ -299,7 +301,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         // PARKED (before S2a): the limit above 1600 was DRAWER_MIN (200): const frontW = small ? ... : DRAWER_MIN;
         const frontWide = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
         const frontW = narrow ? narrowFrontFor(frontWide, window.innerWidth, railRight, lane) : frontWide;   // under NARROW_W it gives a few px before the Page goes under 85 of 100
-        const backW = small ? 320 * ck : pair ? MENU_MIN : DRAWER_MIN;
+        const backW = small ? (copyStands ? copyWidthFor(window.innerWidth) : 320 * ck) : pair ? MENU_MIN : DRAWER_MIN;
         let popLimit: number | null = null, opener = 0, oneFree = 0;   // the page's left opener, which the one list may not cover; oneFree: the list's least width where it never moves the page
         if (out && rail) {
           from = rail.getBoundingClientRect().left;

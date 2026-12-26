@@ -62,6 +62,7 @@ import { SymbolPicker, TextFold } from '../reorg/TextFolds';
 import { PageSetupFolds } from '../reorg/PageSetupFolds';
 import { StyleSection } from '../reorg/StyleSection';
 import { TrackSwitch } from '../reorg/TrackChanges';
+import { SavedCopies } from '../reorg/copies/SavedCopies';
 import { TextMenu } from '../reorg/TextMenu';
 import { EyeFoot, TypedTools, useTypedMenus, type TypedMenus } from '../reorg/TypedTextTab';
 // PARKED (POLISH, Dec 18): import { PageSetupZone } from './cascade/PagePanel';   (the foot icon's pop-up, see V2PageSetup below)
@@ -883,6 +884,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
 
       {elementsTab && content.kind === 'draft' && content.script && (<>
         <ScriptElements current={content.script.current} onPick={content.script.onPick} form={content.script.form} />
+        {frontEntry && <SavedCopies key={`copies-${frontEntry.id}`} entryId={frontEntry.id} />}
         {/* Tags fold under the eight, and no other act of a Page's (the Wrizors' picture menus-r2-01: "No More") */}
         {!scriptFoot && <div className="wz-sliver-section reorg-v2-tags"><TextFold k="tags" on label={t('actionTags')}><TagsArea actions={content.script} /></TextFold></div>}
       </>)}
@@ -904,6 +906,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
 
       {/* TRACK CHANGES (TRUST, Dec 24; reorg/TrackChanges.tsx): on a Page of words, in Draft and Revise; off until she turns it on, for that Page */}
       {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && (content.structure === 'screenplay' || !!content.script)) && frontEntry.pageType !== 'script' && frontEntry.pageType !== 'board' && <TrackSwitch key={frontEntry.id} entryId={frontEntry.id} open={menuOpen} />}
+      {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && (content.structure === 'screenplay' || !!content.script)) && frontEntry.pageType !== 'script' && frontEntry.pageType !== 'board' && <SavedCopies key={`copies-${frontEntry.id}`} entryId={frontEntry.id} />}
 
       {content.kind === 'freewrite' && content.forwardLock && allowed('forwardLock') && (
         <div className="wz-sliver-section">

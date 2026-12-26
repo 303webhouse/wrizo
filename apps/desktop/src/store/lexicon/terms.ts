@@ -1286,6 +1286,8 @@ export type DeskTermId =
   // Read Aloud and Table Read, in Feedback (reorg/ReadAloudMark.tsx)
   | 'readAloud' | 'tableRead' | 'readNoVoices' | 'readBack' | 'readPause' | 'readGoOn' | 'readForward' | 'readSlower' | 'readFaster' | 'readVoice' | 'readNarrator' | 'readClose'
   // Track Changes (reorg/TrackChanges.tsx)
+  // SAVE A COPY (Nick, Dec 26; reorg/copies/)
+  | 'savedCopies' | 'copyNameHint' | 'copySave' | 'copyHelpLabel' | 'copyHelp' | 'copyToday' | 'copySavedOn' | 'copyWordOne' | 'copyWordMany' | 'copyDelete' | 'copyDeleted' | 'copyUndo' | 'copyBringBack' | 'copyMakePage' | 'copyClose' | 'copyMade' | 'copyOpen' | 'copySectionsLabel'
   | 'trackChanges' | 'trackSince' | 'trackTakenOut' | 'trackAdded' | 'trackAccept' | 'trackGiveBack' | 'trackTakeOut' | 'trackAcceptAll' | 'trackAcceptAllAsk' | 'trackNone' | 'trackOffAsk' | 'trackTurnOff' | 'trackKeep' | 'trackTooBig' | 'trackAcceptOne' | 'trackAcceptMany' | 'trackPutBack' | 'trackBoxClose' | 'trackChangesOne' | 'trackChangesMany' | 'trackGiveBackAll' | 'trackTakeOutAll' | 'trackNow' | 'trackShowAll'
   // Where Did I Say That?, in Feedback (reorg/WhereSaid.tsx)
   | 'whereSaid' | 'whereSaidProject' | 'whereSaidBack' | 'whereSaidFind' | 'whereSaidHere' | 'whereSaidLines' | 'whereSaidMore' | 'whereSaidOne' | 'whereSaidMany' | 'whereSaidOnOne' | 'whereSaidOnMany'
