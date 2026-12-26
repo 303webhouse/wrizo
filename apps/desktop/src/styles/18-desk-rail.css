@@ -557,16 +557,20 @@ body:has(.walk)::after{ z-index:-1; }
 .board-outline-body{ flex:1 1 120px; min-width:0; color:var(--text-low); font-family:var(--font-contentLabel); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .board-outline-ctl{ display:flex; gap:2px; flex:0 0 auto; }
 
-/* A PHONE'S WRITING ROW (Fable, Dec 26, 7:13 am, from the walk of a new writer): her words begin straight under it. The row stands in one line (it wrapped to 212 px, and faded while she wrote it still held its
-   room: half a screen empty above her Page with the keys up); the gap under it goes; and the format bar is not drawn while the typewriter holds it off */
+/* A PHONE'S WRITING ROW (Fable, Dec 26, 7:13 and 8:08 am): her words begin straight under it. Two short lines, her Page's name with the row's own buttons and then the modes; her name ends in "…" and keeps ten
+   letters at least; nothing stands off the screen (in one line, at 390 wide, Copy text and the Plan door did). The WRIZO mark steps aside for her name, as it does on a crowded desk row. Free Write's pen inks
+   lie on the paper's top margin and take no room (they recede while she writes: in the column they held 42 px of nothing) */
 @media (max-width:639px){
-  .page:not(.board-page) > .sprint-nav{ flex-wrap:nowrap; gap:6px; padding-top:4px; padding-bottom:4px; min-height:0; overflow-x:auto; }
-  .page:not(.board-page) > .sprint-nav .sprint-crumb{ flex:1 1 0; min-width:48px; flex-wrap:nowrap; overflow:hidden; }
+  .page:not(.board-page) > .sprint-nav{ flex-wrap:wrap; column-gap:6px; row-gap:4px; min-height:0; }
+  :root:root:root:root .page:not(.board-page) > .chrome-top.sprint-nav{ padding-top:4px; padding-bottom:4px; padding-left:12px; }
+  .page:not(.board-page) > .sprint-nav .sprint-crumb{ order:0; flex:1 1 0; min-width:8em; flex-wrap:nowrap; overflow:hidden; }
   .page:not(.board-page) > .sprint-nav .sprint-crumb :is(.crumb-item, .crumb-sep){ display:none; }
-  .page:not(.board-page) > .sprint-nav :is(.mode-tabs, .sprint-actions){ flex:0 0 auto; flex-wrap:nowrap; gap:4px; }
+  .page:not(.board-page) > .sprint-nav .sprint-actions{ order:1; flex:0 1 auto; justify-content:flex-end; gap:4px; }
+  .page:not(.board-page) > .sprint-nav .mode-tabs{ order:2; flex:1 1 100%; }
   .page:not(.board-page) > .sprint-nav .mode-tab__sub, .page:not(.board-page) > .sprint-nav .mode-tab.deferred, .page:not(.board-page) > .sprint-nav .mode-tab-sep{ display:none; }
   .page:not(.board-page) > .sprint-nav .mode-tab{ padding:6px 7px; min-height:36px; white-space:nowrap; }
   .page:not(.board-page) > .sprint-nav + div:empty{ display:none; }
-  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar[data-locked]{ display:none; }
+  :root:root[data-machina2] .machina2-nameplate{ visibility:hidden; }
+  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar[data-pen]{ position:absolute; top:0; left:0; right:0; z-index:3; height:30px; min-height:0; padding:0 10px; background:none; border:0; }
+  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar[data-pen] .mode-swatch{ width:18px; height:18px; }
 }
-
