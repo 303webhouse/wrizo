@@ -55,8 +55,8 @@
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-body{ gap:calc(8px + 4px * var(--wt, 0)); }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-row{ padding:calc(9px + 4px * var(--wt, 0)) calc(11px + 5px * var(--wt, 0)); background:var(--nomad-card); }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-row:is(:hover, [aria-pressed='true'], :focus-visible){ background:var(--nomad-card-lit); }
-/* (by day a dune's shade can lie under a Card opened in the World and under a storyboard's New Lane: "6 Lines" read 4.0 to 1, a field's name 4.3, New Lane 3.6. The full ink there) */
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] :is(.wz-said-oncard .wz-said-chev, .wz-pc-beside .wz-cf-row dt, .board-add-lane){ color:var(--nomad-ink); }
+/* (by day "6 Lines" on a Card opened in the World read 4.0 to 1 where a dune's shade lay under it: the full ink there) */
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .wz-world .wz-said-num{ color:var(--nomad-ink); }
 /* (the Timeline's first line keeps the room its small ring stands in: the row's own padding had taken it, and the ring lay on the first letter) */
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-row.wz-world-first[data-world-first='timeline']{ padding-left:calc(30px + 14px * var(--wt, 0)); }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-row > .wz-world-tags{ right:calc(11px + 5px * var(--wt, 0)); top:calc(9px + 4px * var(--wt, 0)); }
