@@ -197,7 +197,9 @@ await withHarness(async (app) => {
       await frame(`arrows-${theme}-${w}`);
     }
   }
-  ok('A10 every look, 2560 and 1366: the word at 4.5 to 1, the line at 3 to 1', looks.length === 8 && looks.every((l) => l.n === 4 && l.word >= 4.5 && l.line >= 3), looks);
+  // SUCCESSOR (VISUAL-B, Dec 26; piece H: where the plain line is drawn as an arrow's line too, five stand), verbatim:
+  //> ok('A10 every look, 2560 and 1366: the word at 4.5 to 1, the line at 3 to 1', looks.length === 8 && looks.every((l) => l.n === 4 && l.word >= 4.5 && l.line >= 3), looks);
+  ok('A10 every look, 2560 and 1366: the word at 4.5 to 1, the line at 3 to 1', looks.length === 8 && looks.every((l) => (l.n === 4 || l.n === 5) && l.word >= 4.5 && l.line >= 3), looks);
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 

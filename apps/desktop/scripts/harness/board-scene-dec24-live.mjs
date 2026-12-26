@@ -71,7 +71,10 @@ await withHarness(async (app) => {
   const icons = await ev("[...document.querySelectorAll('.wz-sliver [data-scene-board]')].map((b) => [b.getAttribute('data-scene-board'), b.getAttribute('aria-label'), b.getAttribute('title'), !!b.querySelector('svg')])");
   ok('S1: each scene’s row has its Board This Scene icon, named for a screen reader', there && J(icons) === J([['s1', 'Board This Scene: INT. LIGHTHOUSE - NIGHT', 'Board This Scene', true], ['s2', 'Board This Scene: EXT. HARBOUR - DAWN', 'Board This Scene', true]]), icons);
 
+  // SUCCESSOR (VISUAL-B, Dec 26), verbatim:
+  //> await press('.wz-sliver [data-scene="s1"]', 500);
   await press('.wz-sliver [data-scene="s1"]', 500);
+  for (let i = 0; i < 6; i += 1) { await app.mouseMove(16 + i * 6, 360 + i * 4); await sleep(90); } await sleep(600);   // the menu shuts on the jump to the scene, and rests faded
   await scenesTab();
   await press('.wz-sliver [data-scene-board="s1"]', 700);
   const w1 = await win();

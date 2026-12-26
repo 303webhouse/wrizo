@@ -107,11 +107,11 @@ await withHarness(async (app) => {
   // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More): the Stack and the Spine are pressed under More, verbatim:
   //> await click(rest[4].cx, rest[4].cy);
   const at = (sel) => ev(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, on: b.getAttribute('aria-pressed') === 'true' }; })()`);
-  const viaMore = async (sel) => { const m = await at('[data-board-more]'); if (m) await click(m.x, m.y); await sleep(500); const b = await at(sel); if (b) await click(b.x, b.y); await sleep(900); return b; };
+  const viaMore = async (sel) => { const m = await at('.reorg-top [data-board-more]'); if (m) await click(m.x, m.y); await sleep(500); const b = await at(sel); if (b) await click(b.x, b.y); await sleep(900); return b; };
   await viaMore('[data-flux3-stack-tab]');
   // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
   //> const stacked = await ev(READ(VIEW));
-  const m1 = await at('[data-board-more]'); await click(m1.x, m1.y); await sleep(500); const stacked = await at('[data-flux3-stack-tab]'); await click(m1.x, m1.y); await sleep(300);
+  const m1 = await at('.reorg-top [data-board-more]'); await click(m1.x, m1.y); await sleep(500); console.log('MORE ' + JSON.stringify(await ev("[...document.querySelectorAll('[data-board-more-menu] button')].map((b) => [b.getAttribute('data-view'), b.getAttribute('aria-label'), b.textContent.trim(), b.hasAttribute('data-flux3-stack-tab')])"))); const stacked = await at('[data-flux3-stack-tab]'); await click(m1.x, m1.y); await sleep(300);
   // SUCCESSOR (VISUAL-B, Dec 26; L120's table and piece H: a Board's views are words in the top row, the rest under More), verbatim:
   //> await click(rest[2].cx, rest[2].cy);
   await viaMore('[data-board-more-menu] [data-view="outline"]');
