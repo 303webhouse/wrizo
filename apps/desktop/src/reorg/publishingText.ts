@@ -62,6 +62,10 @@ export interface PubPart {
   /** true: each of her paragraphs begins half an inch in, with no room between them; false: none does, with room between, even under a guide */
   firstLine?: boolean;
   nameAt?: 'left' | 'center';
+  /** her Section names as she picked them there: their size in points (never under her words'), in capitals (her letters kept: the Contents and an e-book's list read them as typed), and a third down the page one begins */
+  nameSize?: number;
+  nameCaps?: true;
+  nameThird?: true;
   /** which of the face, the size and the line spacing she picked there: a Page's own size goes to Word as before, never to the PDF or the web page */
   picked?: { face?: true; size?: true; lineSpacing?: true; ownPage?: true };
   /** how she picked her breaks between scenes to be printed; absent: as she typed them, centred (store/markRuns.ts isBreakLine) */
@@ -190,7 +194,7 @@ export const coveredTitle = (chosen: readonly PubPart[]): boolean => !!chosen.fi
 
 // HER PICKS WHERE WORDS GO AS MARKUP: the Web Page and the e-book (Fable, Dec 25, 10:16 pm; reorg/docFormat.ts). Only what she picked in the window: a Page's own face and size never go there.
 type Picking = PubPart & { face?: string; size?: number; page?: { lineSpacing?: number }; ownPage?: true; poem?: true; plain?: boolean };
-export interface WebPicks { face?: string; size?: number; lineSpacing?: number; justify?: boolean; firstLine?: boolean; nameAt?: 'left' | 'center'; ownPage?: true; breaks?: SceneAs }
+export interface WebPicks { face?: string; size?: number; lineSpacing?: number; justify?: boolean; firstLine?: boolean; nameAt?: 'left' | 'center'; nameSize?: number; nameCaps?: true; ownPage?: true; breaks?: SceneAs }
 export function webPicks(chosen: readonly PubPart[]): WebPicks | null {
   const out: WebPicks = {};
   for (const p of chosen as readonly Picking[]) {
@@ -201,10 +205,17 @@ export function webPicks(chosen: readonly PubPart[]): WebPicks | null {
     if (p.justify !== undefined) out.justify = out.justify || p.justify;
     if (p.firstLine !== undefined) out.firstLine ??= p.firstLine;
     if (p.nameAt) out.nameAt ??= p.nameAt;
+    if (p.nameSize) out.nameSize ??= p.nameSize;
+    if (p.nameCaps) out.nameCaps = true;
     if (p.breaks) out.breaks ??= p.breaks;
   }
   return Object.keys(out).length ? out : null;
 }
+/** A Section's name in a web page or an e-book, as she picked it (a screen has no page to drop it down). */
+export const nameStyle = (w: WebPicks | null): string => {
+  const own = [w?.nameAt ? `text-align:${w.nameAt}` : '', w?.nameSize ? `font-size:${w.nameSize}pt` : '', w?.nameCaps ? 'text-transform:uppercase' : ''].filter(Boolean).join(';');
+  return own ? ` style="${own}"` : '';
+};
 const SANS = ['Figtree', 'Source Sans 3', 'Titillium Web', 'Atkinson Hyperlegible', 'Chakra Petch'];
 /** A face's names as CSS tries them: hers, then the app's own copy of it (its variable cut), then a face of its kind. */
 export function webStack(face: string): string {
@@ -279,7 +290,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
     if (!body && !name && laid.foot.length === 0) continue;
     if (picks?.ownPage && begun) blocks.push('<div style="break-before:page"></div>');   // (printed, each Section begins a page)
     begun = true;
-    if (name && !p.bare) { const h = head(name, base + Math.max(0, Math.min(2, p.level))); blocks.push(picks?.nameAt ? h.replace('>', () => ` style="text-align:${picks.nameAt}">`) : h); }
+    if (name && !p.bare) { blocks.push(head(name, base + Math.max(0, Math.min(2, p.level))).replace('>', () => `${nameStyle(picks)}>`)); }
     if (shown) blocks.push(shown);
     if (laid.foot.length > 0) blocks.push(laid.foot.join('\n'));
   }

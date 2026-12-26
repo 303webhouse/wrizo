@@ -3800,6 +3800,8 @@ export const CANONICAL_CHROME = {
   formatIndent: 'Indented',
   formatNames: 'Section Names',
   formatNamesProject: 'Page Names',
+  formatCaps: 'Capitals',
+  formatThird: 'A Third Down',
   formatFresh: 'Each Section Starts a New Page',
   formatFreshProject: 'Each Page Starts on Fresh Paper',
   // the breaks between her scenes, under one shut line (Fable, Dec 26)

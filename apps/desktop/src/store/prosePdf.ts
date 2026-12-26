@@ -213,7 +213,7 @@ function setBlock(b: Block, g: Geo, bold = true): Set {
   const first = b.bullet ? 0 : (b.tabs ?? 0) * 36;   // a bullet's tabs are its level (its left, above), not a first line's push
   const dent = first || (b.indent ? 36 : 0);   // a paper's plain line begins half an inch in (MLA, APA, Chicago)
   const hang = b.hang ? 36 : 0;   // a list of sources: later lines half an inch in
-  const lines = b.lines.flatMap((segs, i) => { const wrapped = wrap(segs, bold && !!b.heading && !b.light, hang ? -hang : i ? 0 : dent, hang, room - hang, b.size); const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
+  const lines = b.lines.flatMap((hers, i) => { const segs = hers.some((s) => s.caps) ? hers.map((s) => (s.caps ? { ...s, text: s.text.toUpperCase() } : s)) : hers; const wrapped = wrap(segs, bold && !!b.heading && !b.light, hang ? -hang : i ? 0 : dent, hang, room - hang, b.size); const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
   if (b.toc) return contentsRow(b, g, room);
   if (b.justify) lines.forEach((l, i) => { lines[i] = spread(l, room); });
   const set: Set = { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num || b.close), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
@@ -318,6 +318,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     const lead = blocks[i].lead, step = blocks[i].step ?? (blocks[i].single ? one : Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25));
     if (before && !(before.tight && s.tight && !blocks[i - 1].toc?.last) && y < geo.top) y -= blocks[i - 1]?.open ? GAP : how.gap;
     if (blocks[i].drop) y -= blocks[i].drop!;
+    if (blocks[i].third && !page().runs.length && !page().images) y = Math.min(y, (geo.tall * 2) / 3);   // her name a third down the page it begins
     if (blocks[i].blank && y < geo.top) y -= one;
     if (s.heading || lead) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page

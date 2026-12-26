@@ -3,7 +3,7 @@
 import { getJournalEntry } from '../store/persistence';
 import { isBreakLine, type SceneAs } from '../store/markRuns';
 import type { DocPart } from '../store/pageMeasure';
-import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, paperOf, paperTwips } from '../store/pageGeometry';
+import { WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, headingPoints, paperOf, paperTwips } from '../store/pageGeometry';
 import { pdfCanSet } from '../store/pdfFaces';
 import { bookMargins, hersOf, isBook, pageSetupOf, type PageSetup } from '../store/proseDoc';
 import type { PubDoc, PubViewPart } from './publishing';
@@ -15,6 +15,10 @@ export interface DocFormat {
   /** room between paragraphs and no indent, or each first line half an inch in and no room */
   paras?: 'space' | 'indent';
   names?: 'left' | 'center' | 'none';
+  /** her Section names: their size in points (never under her words'), in capitals (her letters kept), and a third down where one begins a page (Word and the PDF) */
+  nameSize?: number;
+  caps?: boolean;
+  third?: boolean;
   /** each Section on a page of its own, or none; absent: as the document is (a book's chapters each begin one) */
   fresh?: boolean;
   /** her breaks between scenes as three stars, a #, or one line's room; absent: as she typed them. Centred every way (store/markRuns.ts) */
@@ -38,6 +42,8 @@ const isScript = (id: string): boolean => getJournalEntry(id)?.pageType === 'scr
 
 /** Has what goes out a break of hers between scenes? (The window's row for them stands only then; where the file takes a Section's words as they are, it has none to show.) */
 export const hasScenes = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && !isScript(p.id) && !p.plain && !p.contents && !p.titlePage && !p.blockHead && !(p as { poem?: boolean }).poem && (p.src ?? p.md).split('\n').some(isBreakLine));
+/** Has what goes out a Section's name printed over it? (The window's rows for the names stand only then.) */
+export const hasNames = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && !p.bare && !p.titlePage && !!p.name.trim());
 const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang);
 
 /** The document as she has set it, for every writer: the same parts with her picks laid over each (absent keys: the part as it is). */
@@ -56,6 +62,9 @@ export function formatted(doc: PubDoc, f: DocFormat | null | undefined): PubDoc 
     if (lines && f.paras) out.firstLine = f.paras === 'indent';
     if (!own && f.breaks) out.breaks = f.breaks;
     if (f.names === 'none') out.bare = true; else if (f.names) out.nameAt = f.names;
+    if (f.nameSize) out.nameSize = f.nameSize;
+    if (f.caps) out.nameCaps = true;
+    if (f.third) out.nameThird = true;
     // in a Project it is each Page that begins on fresh paper or runs on; a book among them keeps its chapters' own
     if (f.fresh !== undefined && !p.endsPage && (!project || p.opens)) { delete out.ownPage; if (f.fresh && (project || p.level <= depth)) out.ownPage = true; }
     return out;
@@ -72,6 +81,8 @@ export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | un
     if (!own) { if (f.face) out.face = f.face; if (f.points) out.points = f.points; }
     if (!own && !verseOrSet(p) && f.paras) { if (f.paras === 'indent') { out.indent = true; out.tight = true; } else { delete out.indent; out.tight = false; } }
     if (f.names === 'none') out.bare = true;
+    if (f.nameSize) out.nameSize = f.nameSize;
+    if (f.third) out.nameThird = true;
     if (f.fresh !== undefined && !p.endsPage) { delete out.ownPage; if (f.fresh && p.level <= depth) out.ownPage = true; }
     return out;
   });
@@ -96,13 +107,16 @@ export function sheetStyle(p: { page?: Partial<PageSetup>; size?: number }, page
 const one = <T,>(all: readonly T[]): T | null => (all.length && all.every((x) => x === all[0]) ? all[0]! : null);
 /** What her document wears before she picks anything, for the window's rows: null where her Sections differ. A PDF has a face of its own where neither she nor her guide has one, is set at 12 whatever a Page's size, leaves an
  *  in-world document's dress on the Page, and cannot hold a face from her own computer: `lacks` is the first of those. A web page is in Georgia; an e-book is as its reader's device has it: null. */
-export function formatNow(doc: PubDoc, ids: readonly string[] | null, way: Way): { face: string | null; points: number | null; lacks?: string; fresh: boolean; indent: boolean; setup: PageSetup } {
+export function formatNow(doc: PubDoc, ids: readonly string[] | null, way: Way): { face: string | null; points: number | null; lacks?: string; fresh: boolean; indent: boolean; setup: PageSetup; name: number | null } {
   const pdf = way === 'pdf';
   const going = doc.parts.filter((p) => !ids || ids.includes(p.id)), prose = going.filter((p) => !p.story && !isScript(p.id)), said = prose.filter((p) => p.words > 0), hers = said.length ? said : prose;
   const plain = pdf && !paperGuide(going) ? 'Courier Prime' : WORD_FACE, faceOf = (p: PubViewPart): string => (pdf && p.dress ? plain : p.face ?? plain), lacks = pdf ? hers.map(faceOf).find((n) => !pdfCanSet(n)) : undefined;
-  if (way === 'html' || way === 'epub') return { face: way === 'html' ? 'Georgia' : null, points: null, fresh: false, indent: false, setup: pageSetupOf((hers[0] ?? going[0])?.page) };
+  if (way === 'html' || way === 'epub') return { face: way === 'html' ? 'Georgia' : null, points: null, fresh: false, indent: false, setup: pageSetupOf((hers[0] ?? going[0])?.page), name: null };
+  // her Section names as the file has them until she picks: the first one's own heading size (12 points under a paper guide)
+  const first = going.find((p) => !p.bare && !p.titlePage && p.name.trim());
+  const name = !first ? null : paperGuide(going) ? 12 : (pdf && (first as { headSize?: number }).headSize) || headingPoints((doc.title === null ? 1 : 2) + Math.max(0, Math.min(2, first.level)));
   return {
     face: one(hers.map((p) => (pdf && !pdfCanSet(faceOf(p)) ? WORD_FACE : faceOf(p)))), points: pdf ? WORD_POINTS : one(hers.map((p) => p.size ?? WORD_POINTS)), ...(lacks ? { lacks } : {}),
-    fresh: going.some((p) => p.ownPage && !p.endsPage && (!going.some((x) => x.opens) || p.opens)), indent: going.some((p) => !!p.guide), setup: pageSetupOf((hers[0] ?? going[0])?.page),
+    fresh: going.some((p) => p.ownPage && !p.endsPage && (!going.some((x) => x.opens) || p.opens)), indent: going.some((p) => !!p.guide), setup: pageSetupOf((hers[0] ?? going[0])?.page), name,
   };
 }

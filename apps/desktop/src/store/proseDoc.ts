@@ -74,7 +74,7 @@ export const xeNumber = (c: string): number => (c.codePointAt(0) ?? 0) - XE_BASE
 const CM_SPLIT = /([\u000E\u0010][\uE000-\uF8FF])/;
 
 /** A stretch of one look (`cm`: one end of a Comment, with no words of its own). `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
-export interface Seg { cm?: CommentEnd; text: string; /** not bold, under a style that would be (MLA's "Works Cited") */ light?: true; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; /** `font` is an in-world document's dress, not a face she chose (the PDF keeps its own) */ dress?: true; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number; /** an endnote printed 1, 2 (a paper guide, with no footnotes) */ arabic?: true }; /** her changes shown (Word only, store/trackedDoc.ts): added, or taken out */ change?: 'ins' | 'del' }
+export interface Seg { cm?: CommentEnd; text: string; /** not bold, under a style that would be (MLA's "Works Cited") */ light?: true; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; /** `font` is an in-world document's dress, not a face she chose (the PDF keeps its own) */ dress?: true; points?: number; /** drawn in capitals, her letters kept */ caps?: true; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number; /** an endnote printed 1, 2 (a paper guide, with no footnotes) */ arabic?: true }; /** her changes shown (Word only, store/trackedDoc.ts): added, or taken out */ change?: 'ins' | 'del' }
 type NoteKind = 'footnote' | 'endnote';
 /** One end of one of her Comments: a stretch with no words of its own. */
 export interface CommentEnd { k: number; end: boolean }
@@ -145,6 +145,9 @@ export interface Block {
   loose?: 'after' | 'before';
   /** AS A SUBMISSION (store/submission.ts): where it stands on its page (the title in the middle, a chapter a third down, one blank line above), and a block set single */
   place?: 'title' | 'chapter' | 'gap';
+  /** her name stands a third down the page it begins (picked in the Export window); Word's room above it, in twips, is worked out from her paper (store/proseDocx.ts) */
+  third?: true;
+  before?: number;
   single?: true;
   /** the widest its lines may run, in points (the PDF), and Word's own spacing and right tab, as the manuscript's writer set them */
   room?: number;
@@ -441,6 +444,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const head = (name: string, level: number, font?: string, size?: number, dress?: true): Block => ({ heading: Math.min(6, level), lines: [[seg(name, { font, dress })]], ...(size ? { size } : {}) });
   // HER WHOLE-DOCUMENT PICKS (every Section is dressed alike; what has no Section of its own takes them from the first that carries them)
   const dressed = chosen.find((p) => p.picked), shaped = chosen.find((p) => p.firstLine !== undefined || p.justify), breaks = chosen.find((p) => p.breaks)?.breaks;
+  const heads = chosen.find((p) => p.nameSize || p.nameCaps || p.nameThird);
   const hers = { face: dressed?.picked?.face ? dressed.face : undefined, size: dressed?.picked?.size ? dressed.size : undefined };
   const big = chosen.reduce((m, p) => Math.max(m, p.headSize ?? 0), 0);
   const paper = paperGuide(chosen);
@@ -578,6 +582,16 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   if (!pages.length) pages.push(setupOf(chosen[0]));
   if (paper) for (const b of body) if (!b.open) b.close = true;
   if (hers.face || hers.size) restyle(body, [...footnotes, ...endnotes], hers.face, hers.size, !!paper);
+  // HER SECTION NAMES AS SHE PICKED THEM: a size (never under her words'), capitals (her letters kept: they are drawn so, not rewritten), and a third down the page one begins (the first page's title with it)
+  if (heads) body.forEach((b, i) => {
+    const named = !!b.mark?.startsWith('Name');
+    if (named && (heads.nameSize || heads.nameCaps)) {
+      const points = heads.nameSize ? Math.max(heads.nameSize, hers.size ?? 0) : 0;
+      if (points) b.size = points;
+      for (const s of b.lines.flat()) if (!s.note && !s.cm) { if (points) s.points = points; if (heads.nameCaps) s.caps = true; }
+    }
+    if (heads.nameThird && ((named && b.fresh) || (i === 0 && (named || b.mark === 'Title')))) b.third = true;
+  });
   // the title and the Plan go with the first Section's setup, the notes and the attachments with the last's; one setup throughout carries no mark at all
   const last = pages.length - 1;
   body.forEach((b, i) => { if (pages.length === 1) delete b.sec; else if (b.sec === undefined) { b.sec = i >= tail ? last : 0; } });

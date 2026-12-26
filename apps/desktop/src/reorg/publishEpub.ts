@@ -4,7 +4,7 @@
 //   - Notes as an e-book's own: a press on the number opens the note (epub:type noteref and footnote). Endnotes stand at the book's end, as in her other files.
 //   - Her figures, pictures, Map and Family Tree as files of their own, with their Descriptions; a table stays a table; a portrait stands beside its person.
 //   - A Title Page is the title page. Nothing is invented: the title is the file's Name, and an author only where a Title Page going out names one, or what the window holds for it (her own words).
-import { chosenParts, layNotes, planBlock, webLook, webParas, webPicks, webScenes, type PubAsset, type PubAttach, type PubPlan } from './publishingText';
+import { chosenParts, layNotes, nameStyle, planBlock, webLook, webParas, webPicks, webScenes, type PubAsset, type PubAttach, type PubPlan } from './publishingText';
 import { inlineHtml } from './publishingHtml';
 import { readyArt } from '../store/figureArt';
 import { jpegUrl, type OutFigure } from '../store/figureOut';
@@ -75,7 +75,7 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
   const first = new Set<string>();
   const ends: string[] = [];
   let author = '', last = -1;
-  const picks = webPicks(parts), at = picks?.nameAt ? ` style="text-align:${picks.nameAt}"` : '';   // as she formats it (each Section is a file of its own: a page of its own already)
+  const picks = webPicks(parts), at = nameStyle(picks);   // as she formats it (each Section is a file of its own: a page of its own already)
   for (const p of parts) {
     const name = p.name.trim(), level = Math.max(0, Math.min(2, p.level));
     if (p.sheet) {
