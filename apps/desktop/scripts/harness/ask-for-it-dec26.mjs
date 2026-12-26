@@ -34,9 +34,13 @@ await withHarness(async (app) => {
   await app.reload();
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!localStorage.getItem('wz.owner')", { label: 'the seams', timeout: 30000 });
   await ev(`(() => { const W = window; W.wrizoCreateJournalPage({ id: 'af-1', text: 'The water had been in the kitchen.', origin: 'journal', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' }); W.wrizoFlushNow(); window.wrizoTheme.set('machina'); return null; })()`);
-  await ev("location.hash = '#/shelf-board'; null"); await app.reload();
+  // a reload on a Page, then to the Shelf by its address: a reload there stands at the front door
+  await ev("location.hash = '#/page/af-1'; null"); await app.reload();
   await ev("window.machina2Clock?.('23:00'); null");
-  await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('[data-reorg-rail]')", { label: 'the shelf', timeout: 30000 });
+  await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 30000 });
+  await sleep(900);
+  await ev("location.hash = '#/shelf-board'; null");
+  await app.waitFor("!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-reorg-rail]')", { label: 'the shelf', timeout: 30000 });
   await sleep(900);
 
   const got = {};
