@@ -24,8 +24,16 @@ let mark = 0;
 const para = () => `Q${String((mark += 1)).padStart(3, '0')} ${Array.from({ length: 16 + rnd(70) }, () => WORDS[rnd(WORDS.length)]).join(' ')}.`;
 const paras = (n) => Array.from({ length: n }, para).join('\n\n');
 const NAMES = ['Executive Summary', 'Introduction', 'Findings', 'Recommendations', 'Appendix'];
-const TEXTS = [paras(4), paras(8), `${paras(4)}\n\n## The boats\n\n${paras(5)}\n\n## The weather\n\n${paras(4)}`, paras(9), paras(7)];
-const fold = (s) => s.replace(/^##+\s*/, '').replace(/\s+/g, ' ').trim();
+// SUPERSEDED (Fable, Dec 26, 7:54 am: one such file with lists goes through the three counts): a list before a paragraph, one before a heading, one at a Section's end and one at the document's
+// const TEXTS = [paras(4), paras(8), `${paras(4)}\n\n## The boats\n\n${paras(5)}\n\n## The weather\n\n${paras(4)}`, paras(9), paras(7)];
+// const fold = (s) => s.replace(/^##+\s*/, '').replace(/\s+/g, ' ').trim();
+const list = (n, mark_) => Array.from({ length: n }, () => `${mark_} ${para()}`).join('\n');
+const TEXTS = [`${paras(3)}\n\n${list(3, '-')}\n\n${paras(1)}`, `${paras(4)}\n\n${list(4, '#.')}\n\n## The tides\n\n${paras(3)}`, `${paras(4)}\n\n## The boats\n\n${paras(3)}\n\n${list(2, '-')}\n\n## The weather\n\n${paras(4)}`, paras(9), `${paras(5)}\n\n${list(3, '-')}`];
+// (a list's mark is drawn beside its words in the PDF and typed before them in her text)
+const fold = (s) => s.replace(/^\s*(?:##+|#\.|[-*\u2022\u25E6\u25AA]|\d+[.)])\s*/, '').replace(/\s+/g, ' ').trim();
+// her words from a break to the end of that line of hers, and whether a page of the PDF begins with them (a heading is the whole of a short line)
+const fromBreak = (text, o) => fold(text.slice(o).split('\n')[0]);
+const begins = (shown, words) => (words.length <= 16 ? shown === words : shown.startsWith(words.slice(0, 16)));
 
 try {
   await withHarness(async (app) => {
@@ -59,7 +67,7 @@ try {
     }
     const total = counts[0]?.total;
     ok('WL1 the count under each Section\'s Page says one number', Number.isInteger(total) && total >= 6 && counts.every((c) => c.total === total), counts.map((c) => c.total));
-    const starts = counts.flatMap((c, i) => c.breaks.map((o) => ({ section: i, at: o, words: fold(TEXTS[i].slice(o, o + 60)) })));
+    const starts = counts.flatMap((c, i) => c.breaks.map((o) => ({ section: i, at: o, words: fromBreak(TEXTS[i], o) })));
     await frame('word-sizes-page-2560');
 
     // the PDF, turned page by page in the window
@@ -85,7 +93,7 @@ try {
     ok('WL2 the PDF has that many pages', pdf.length === total, { pdf: pdf.length, app: total, pagers: pdf.slice(-2).map((p) => p.pager) });
     // each page's first line of her words (a Section's name over it is the file's, not hers)
     const firsts = pdf.slice(1).map((p) => fold(p.lines.find((l) => !NAMES.includes(l.trim())) ?? ''));
-    const differ = starts.map((s, k) => ({ page: k + 2, app: s.words.slice(0, 24), pdf: (firsts[k] ?? '').slice(0, 40) })).filter((d, k) => !(firsts[k] ?? '').startsWith(starts[k].words.slice(0, 16)));
+    const differ = starts.map((s, k) => ({ page: k + 2, app: s.words.slice(0, 24), pdf: (firsts[k] ?? '').slice(0, 40) })).filter((d, k) => !begins(firsts[k] ?? '', starts[k].words));
     ok('WL3 each PDF page begins with the words the count under her Page breaks at', starts.length === total - 1 && firsts.length === total - 1 && differ.length === 0, { breaks: starts.length, pages: firsts.length, differ: differ.slice(0, 4) });
     await press(`${W} [data-export-way="docx"] .wz-export-pick`, 900);
     const wordSize = await ev(`document.querySelector('${W} #wz-export-size')?.value ?? null`);
@@ -102,11 +110,11 @@ try {
       fs.writeFileSync(path.join(FRAMES, 'word-sizes-report-counts.txt'), [`the count under her Page: ${total}`, `the PDF's pages: ${pdf.length}`, ...starts.map((s, k) => `page ${k + 2} begins: ${s.words.slice(0, 40)}`)].join('\n'));
     }
 
-    // a Page of thirty-six short headings, a line under each: a heading a little taller in one count than the other parts the two within a page
+    // a Page of thirty-six short headings, a line under each, her words at 18: the file's headings stay at 14, the page's own are 1.4 em, and counting by those parts the two within a page
     const HEADED = Array.from({ length: 36 }, (_, i) => `## Watch ${i + 1}\n\nLow water, boat ${i + 1}.`).join('\n\n');
     await ev(`(() => { const Wn = window; const p = Wn.wrizoCreateProject('Tide Watches'); const pid = p.id ?? p;
       Wn.wrizoCreateJournalPage({ id: 'tw', createdAt: '2026-04-02T00:00:00.000Z', origin: 'project', source: 'page', projectId: pid, text: ${J(HEADED)}, pageType: 'manuscript' });
-      Wn.wrizoPatchEntry('tw', { orderIndex: 0, pageSettings: { name: 'Watches', size: 11, lineSpacing: 1.6 } }); localStorage.setItem('wrizo-mode-page-tw', 'drafting');
+      Wn.wrizoPatchEntry('tw', { orderIndex: 0, pageSettings: { name: 'Watches', size: 18, lineSpacing: 1.6 } }); localStorage.setItem('wrizo-mode-page-tw', 'drafting');
       return Wn.wrizoFlushNow(); })()`);
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the watches', timeout: 45000 });
     await go('tw'); await until("!!window.wrizoPageBreaks && window.wrizoPageBreaks().id === 'tw'", 'the count of tw', 60000);
@@ -123,8 +131,8 @@ try {
       await press(`${W} [data-export-pager] button:last-of-type`, 500);
     }
     await frame('word-sizes-headings-2560');
-    const began = (watch?.breaks ?? []).map((o) => fold(HEADED.slice(o, o + 40))), shown = tide.slice(1).map((p) => fold(p.lines.find((l) => l.trim() !== 'Watches') ?? ''));
-    const apart = began.map((w, k) => ({ page: k + 2, app: w.slice(0, 20), pdf: (shown[k] ?? '').slice(0, 30) })).filter((d, k) => !(shown[k] ?? '').startsWith(began[k].slice(0, 12)));
+    const began = (watch?.breaks ?? []).map((o) => fromBreak(HEADED, o)), shown = tide.slice(1).map((p) => fold(p.lines.find((l) => l.trim() !== 'Watches') ?? ''));
+    const apart = began.map((w, k) => ({ page: k + 2, app: w.slice(0, 20), pdf: (shown[k] ?? '').slice(0, 30) })).filter((d, k) => !begins(shown[k] ?? '', began[k]));
     ok('WL5 a page of many headings breaks at the same words in the count and the PDF', watch?.total >= 3 && tide.length === watch.total && began.length === watch.total - 1 && apart.length === 0, { app: watch?.total, pdf: tide.length, apart: apart.slice(0, 4) });
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
