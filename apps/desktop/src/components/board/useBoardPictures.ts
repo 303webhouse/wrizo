@@ -48,9 +48,9 @@ export async function photoFrom(file: File | null, make: (ref: string, h: number
 
 // HER OWN PICKS LIE THREE ACROSS ON FREE LAND (the comic walk, Dec 26: a second ten landed exactly on the first and hid them)
 const freeSpot = (there: Box[], h: number, from: number): { x: number; y: number } => {
-  for (let y = from; y < BOARD_MAX_Y - BOARD_BREATHING_ROOM - h; y += 0.02) for (const x of [0.02, 0.35, 0.68])
-    if (!there.some((b) => b.kind !== 'connection' && b.kind !== 'board-meta' && x < b.x + b.w + 0.01 && b.x < x + PICTURE_W + 0.01 && y < b.y + b.h + 0.01 && b.y < y + h + 0.01)) return { x, y };
-  return { x: 0.02, y: from };
+  for (let y = from; y < BOARD_MAX_Y - BOARD_BREATHING_ROOM - h; y += 0.02) for (const x of [0.052, 0.356, 0.66])   // clear of the tool squares at the Board's left
+    if (!there.some((b) => b.kind !== 'connection' && b.kind !== 'board-meta' && x < b.x + b.w + 0.002 && b.x < x + PICTURE_W + 0.002 && y < b.y + b.h + 0.01 && b.y < y + h + 0.01)) return { x, y };
+  return { x: 0.052, y: from };
 };
 
 /** Something that stands over the Board: a Card's pop-up, a Sheet, a menu or a dialog that is drawn. */
