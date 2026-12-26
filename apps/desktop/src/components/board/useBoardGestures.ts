@@ -9,7 +9,7 @@ import { drawnShape, drawnTurn, handlePoint, keptOnBoard, lowestEdge, pointOn, r
 import { type BoardView } from '../../store/boardKind';
 import { stopWaiting } from '../../store/studioFind';
 
-export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef }: {
+export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef, framed }: {
   canvasRef: MutableRefObject<HTMLDivElement | null>;
   previewLineRef: MutableRefObject<SVGLineElement | null>;
   armTipRef: MutableRefObject<SVGCircleElement | null>;
@@ -44,6 +44,7 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
   connectEndRef: MutableRefObject<(() => void) | null>;
   boardMode: BoardView;
   tracedRef: MutableRefObject<readonly string[]>;   // TRACE OVER: the picture Cards held still
+  framed: boolean;   // crossing the desk frame's width draws the canvas anew: listen on the new one (useBoardMeasure.ts)
 }) {
   // -- delegated pointer handling: select / move / resize / thread-drag -----
   useEffect(() => {
@@ -785,5 +786,5 @@ export function useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef
       canvas.querySelectorAll('.nomad-held-place').forEach((n) => n.remove());   // Nomad's held place and lift, if a drag was cut off by the re-attach
       canvas.querySelectorAll('[data-lifted]').forEach((n) => n.removeAttribute('data-lifted'));
     };
-  }, [pageWidthPx, boardMode === 'open']);   // a Deck mounts in the Walk (no canvas: this effect bails at `if (!canvas) return`); re-attach when Open arrives, as the wrap effects above (walk-open-select.mjs)
+  }, [pageWidthPx, boardMode === 'open', framed]);   // a Deck mounts in the Walk (no canvas: this effect bails at `if (!canvas) return`); re-attach when Open arrives, as the wrap effects above (walk-open-select.mjs)
 }

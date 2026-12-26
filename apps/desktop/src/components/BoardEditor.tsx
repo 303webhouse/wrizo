@@ -663,7 +663,7 @@ export function BoardEditor({ id }: { id: string }) {
   };
   const cascade = useCascade({ subject: pageFaceSubject, project, navigate });
 
-  const { containerWidthPx, widthMeasured, availHeightPx } = useBoardMeasure({ wrapRef, boardMode });
+  const { containerWidthPx, widthMeasured, availHeightPx } = useBoardMeasure({ wrapRef, boardMode, framed });
   // FX4 S4 — the effective page width every normalized box coordinate
   // converts against: the persisted override once the writer has dragged
   // the canvas wider/narrower, else the wrap's own natural (auto-fit)
@@ -671,7 +671,7 @@ export function BoardEditor({ id }: { id: string }) {
   const pageWidthPx = canvasOverrideW != null ? Math.max(canvasOverrideW, CANVAS_MIN_W) : containerWidthPx;
 
   const areaRef = useRef<HTMLDivElement | null>(null);
-  const { boardBox } = useBoardBox({ areaRef, narrows: boardMode === 'open' });
+  const { boardBox } = useBoardBox({ areaRef, narrows: boardMode === 'open', framed });
   // the brushes' column stands beside the map and covers none of it: the Board's area gives it the room, as it does a drawer (two pictures of 85 or 145, their gap and its own padding)
   // in Nomad the Board runs to the window's edge, where her right menu's handle lies: room is left for it past the column
   const brushColumnPx = mapTool === 'draw' && namedKind === 'map' && boardMode === 'open' ? (window.innerWidth >= 1900 ? 321 : 194) + (theme === 'nomad' ? 52 : 0) : 0;
@@ -1202,7 +1202,7 @@ export function BoardEditor({ id }: { id: string }) {
     else if (box.kind === 'page-pin') travelToPin(box);
   };
 
-  useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
+  useBoardGestures({ framed, lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
 
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
