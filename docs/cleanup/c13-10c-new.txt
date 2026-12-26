@@ -4707,3 +4707,8 @@ pageActOwnPages=Each as Its Own Page
 pageActTogether=Together as One New Page, a Section Each
 pageActAsSections=As Sections of {name}
 pageActPageName=Name of the Page
+# (Fable, Dec 26: several Cards at once, brief-several-cards)
+boardHandCount={n} Cards
+boardHandDeleted={n} Cards deleted
+boardHandTrashAsk=Send {n} Cards to the Trash?
+boardGroup=Group

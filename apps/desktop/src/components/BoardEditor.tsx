@@ -65,6 +65,7 @@ import { backPath } from '../reorg/world/worldTrip';
 import { BackBox } from '../reorg/BackBox';
 import { useBoardPictures } from './board/useBoardPictures';
 import { isPictureCard, useTraceOver } from './board/useTraceOver';
+import { useBoardHand } from './board/useBoardHand';
 import type { PageFaceSubject } from './PageFace';
 import { DeskFrame, useDeskFrameViewport } from './DeskFrame';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
@@ -177,7 +178,7 @@ import { useBoardGestures } from './board/useBoardGestures';
 import { useBoardKeys } from './board/useBoardKeys';
 import type { LastAction } from './board/geometry';
 import { useCardKeys, type LineHands } from './board/useCardKeys';
-import { LINKABLE } from './board/cardKeys';
+import { LINKABLE, movedBy } from './board/cardKeys';
 // FLUX3 S1 - the Schema Live view's two mount points (src/flux3/): the layer and readouts in the board frame, a node record on each card; both render only under ?flux3=1 in Flux
 import { FLUX3 } from '../flux3/flag';
 import { REORG } from '../reorg/flag';
@@ -550,7 +551,7 @@ export function BoardEditor({ id }: { id: string }) {
   const [linkTick, setLinkTick] = useState(0);
   const undoRef = useRef<() => void>(() => {});
   // the right-click menus are built from this render's state; the pointer effect (a []-ish effect) reaches them through this ref
-  const ctxActionsRef = useRef<{ card: (x: number, y: number, boxId: string) => void; board: (x: number, y: number) => void }>({ card: () => {}, board: () => {} });
+  const ctxActionsRef = useRef<{ card: (x: number, y: number, boxId: string) => void; board: (x: number, y: number) => void; hand: (x: number, y: number) => void }>({ card: () => {}, board: () => {}, hand: () => {} });
   selectedIdRef.current = selectedId;
   const popupBoxIdRef = useRef(popupBoxId);
   const { traced, tracedRef, toggleTrace } = useTraceOver(id);
@@ -604,6 +605,9 @@ export function BoardEditor({ id }: { id: string }) {
   const canvasResizeStartRef = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
+  // SEVERAL CARDS IN HER HAND (board/useBoardHand.ts): the thin box drawn over the ground, and what she holds
+  const handBoxRef = useRef<HTMLDivElement | null>(null);
+  const hand = useBoardHand({ boxesRef, setBoxes, selectedId, selectedIdRef, setSelectedId, canvasRef, tracedRef, popupBoxIdRef, removeRef: removeSelectedRef, lastActionRef, setCanUndo });
   const wrapRef = useRef<HTMLDivElement | null>(null);
 
   const project: Project | null = initialEntry?.projectId ? getProject(initialEntry.projectId) : null;
@@ -840,7 +844,8 @@ export function BoardEditor({ id }: { id: string }) {
 
   const selectedBox = boxes.find(b => b.id === selectedId) ?? null;
   const selectedGroup = selectedBox ? groupMembers(boxes, selectedBox.groupId) : [];
-  const selectedIds = new Set(selectedGroup.length > 0 ? selectedGroup.map(b => b.id) : selectedBox ? [selectedBox.id] : []);
+  const selectedIds = new Set(hand.hand.length ? hand.hand : selectedGroup.length > 0 ? selectedGroup.map(b => b.id) : selectedBox ? [selectedBox.id] : []);
+  hand.around(boardMode === 'open' && inkNow !== 'ink' && !filterOnly, dimmed);
   deleteHeldRef.current = !!dimmed && [...selectedIds].some(i => dimmed.has(i));
   const canResize = !!selectedBox && !selectedBox.groupId;
   // NOMAD N3: her own Cards turn, one at a time; not a group, a held picture or a system Board's derived Cards, and not while she is drawing
@@ -855,7 +860,7 @@ export function BoardEditor({ id }: { id: string }) {
 
   // a removed card takes its hairlines in one undo snapshot; inert on a system board (its cards are derived); a deleted card is a tombstone (deletedAt), saved first so a fresh card is in storage to stamp [BoardEditor §31]
   const removeSelected = () => {
-    if (!selectedBox) return;
+    if (!selectedIds.size) return;
     if (isSystemBoard) return;
     const idsToRemove = selectedIds;
     snapshot(boxesRef.current.filter(b => idsToRemove.has(b.id) || (b.kind === 'connection' && (idsToRemove.has(b.connA ?? '') || idsToRemove.has(b.connB ?? '')))).map(b => b.id), 'gone');
@@ -868,12 +873,18 @@ export function BoardEditor({ id }: { id: string }) {
     }));
     lastSavedRef.current = boxesRef.current;
     setSelectedId(null);
-    actionToast.show(`${t('toastCardDeleted')}  ·  Ctrl+Z`);
+    actionToast.show(`${hand.hand.length ? t('boardHandDeleted').replace('{n}', String(idsToRemove.size)) : t('toastCardDeleted')}  ·  Ctrl+Z`);
   };
 
   // every way to delete a card - the menu's Delete, the Delete / Backspace key - goes through ONE gate (store/deleteGate.ts): "Send to Trash?" unless the writer has turned asking off
   // (a system board's cards are derived, so a Delete there is the same quiet no-op as ever - it must not even ask)
-  removeSelectedRef.current = () => { if (isSystemBoard) return; requestDelete(removeSelected); };
+  removeSelectedRef.current = () => {
+    if (isSystemBoard) return;
+    if (hand.hand.length < 2) { requestDelete(removeSelected); return; }
+    // several are asked for once, and only where one of them holds words; the ask says how many
+    if (boxesRef.current.some((b) => selectedIds.has(b.id) && !!b.text?.trim())) requestDelete(removeSelected, { title: t('boardHandTrashAsk').replace('{n}', String(selectedIds.size)) });
+    else removeSelected();
+  };
   removeConnectionRef.current = (connId: string) => removeConnection(connId);
   // BIG PROJECTS STEP 3: the Grafts picker's same-board pick (and its Undo) makes the SAME connection box the corner gesture makes
   addConnectionRef.current = (a: string, b: string, had?: Pick<Box, 'arrow' | 'word'>) => {
@@ -1239,11 +1250,11 @@ export function BoardEditor({ id }: { id: string }) {
     else if (box.kind === 'page-pin') travelToPin(box);
   };
 
-  useBoardGestures({ framed, lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
+  useBoardGestures({ handRef: hand.ops, handBoxRef, plainBox: systemKind === 'shelf' || systemKind === 'trash', framed, lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
 
   const openCardRef = useRef(openCard); openCardRef.current = openCard;
   const inCardsRef = useRef(false); inCardsRef.current = boardMode === 'open';
-  useCardKeys({ inCardsRef, choose: (cardId) => { setSelectedConnectionId(null); setSelectedId(cardId); }, allowedRef: createAllowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef: openCardRef });   // the arrows choose a Card, Enter opens it; Alt and the arrows move the chosen Card; a line's other end by keys
+  useCardKeys({ heldRef: hand.ops, inCardsRef, choose: (cardId) => { setSelectedConnectionId(null); setSelectedId(cardId); }, allowedRef: createAllowedRef, popupBoxIdRef, selectedIdRef, threadArmedFromRef, boxesRef, setBoxes, lineRef, lastActionRef, setCanUndo, canvasRef, openRef: openCardRef });   // the arrows choose a Card, Enter opens it; Alt and the arrows move the chosen Card; a line's other end by keys
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
   // a Card pressed in Find is opened here, once the Board has its boxes (reorg/cardJump.ts); and at once when the find was pressed on the Board she is on
@@ -1529,10 +1540,54 @@ export function BoardEditor({ id }: { id: string }) {
     openContextMenu(x, y, items);
   };
   // a Card's color, as a slot, through the Board's own state (reorg/assetColour.ts writes the same field from elsewhere): one Undo takes it back
-  const colourCard = (boxId: string, c: ColourSlot | null) => {
+  const colourCard = (boxId: string, c: ColourSlot | null) => colourCards([boxId], c);
+  const colourCards = (ids: readonly string[], c: ColourSlot | null) => {
     const now = new Date().toISOString();
-    snapshot([boxId], ['color'], undefined, true);
-    setBoxes((prev) => prev.map((b) => { if (b.id !== boxId) return b; const { color: _old, ...rest } = b; void _old; return c ? { ...rest, color: c, updatedAt: now } : { ...rest, updatedAt: now }; }));
+    snapshot(ids, ['color'], undefined, true);
+    setBoxes((prev) => prev.map((b) => { if (!ids.includes(b.id)) return b; const { color: _old, ...rest } = b; void _old; return c ? { ...rest, color: c, updatedAt: now } : { ...rest, updatedAt: now }; }));
+  };
+  // SEVERAL (board/useBoardHand.ts): the list on one of them. Its first line says how many and is not a press.
+  const colourWorn = (cards: Box[]): ColourSlot | null => (cards.every((b) => b.color === cards[0]?.color) && isColourSlot(cards[0]?.color) ? (cards[0].color as ColourSlot) : null);
+  const putBoxes = (next: Box[]) => { boxesRef.current = next; setBoxes(next); };
+  const copyCards = (ids: readonly string[]) => {
+    const before = boxesRef.current, now = new Date().toISOString(), groups = new Map<string, string>(), top = before.reduce((m, x) => Math.max(m, x.z), 0);
+    const copies = before.filter((b) => ids.includes(b.id)).sort((a, b) => a.z - b.z).map((b, i) => {
+      const copy: Box = { ...structuredClone(b), id: generateId(), z: top + 1 + i, updatedAt: now };
+      if (b.groupId) { if (!groups.has(b.groupId)) groups.set(b.groupId, generateId()); copy.groupId = groups.get(b.groupId); }
+      return copy;
+    });
+    const made = new Set(copies.map((b) => b.id));
+    putBoxes(movedBy([...before, ...copies], made, 0.02, 0.02));   // all a little down and along, their places to each other kept
+    lastActionRef.current = { before, ids: [...made], fields: [], land: (cur) => cur.filter((b) => !made.has(b.id)) };
+    setCanUndo(true);
+    hand.ops.current.take([...made]);
+  };
+  const groupCards = (ids: readonly string[]) => {
+    const gid = generateId(), now = new Date().toISOString();
+    snapshot(ids, ['groupId'], undefined, true);
+    putBoxes(boxesRef.current.map((b) => (ids.includes(b.id) ? { ...b, groupId: gid, updatedAt: now } : b)));
+    hand.ops.current.take(ids);
+  };
+  const ungroupCards = (ids: readonly string[]) => {
+    const now = new Date().toISOString();
+    snapshot(ids, ['groupId'], undefined, true);
+    putBoxes(boxesRef.current.map((b) => { if (!ids.includes(b.id) || !b.groupId) return b; const { groupId: _g, ...rest } = b; void _g; return { ...rest, updatedAt: now }; }));
+    hand.ops.current.take(ids);
+  };
+  const openHandMenu = (x: number, y: number) => {
+    if (isSystemBoard) return;
+    const ids = hand.ops.current.ids(), cards = boxesRef.current.filter((b) => ids.includes(b.id));
+    const worded = cards.filter((b) => b.kind === 'text');
+    const loose = cards.filter((b) => !b.groupId).length;
+    const items: ContextMenuItem[] = [
+      { label: t('boardHandCount').replace('{n}', String(ids.length)), group_: 'open', disabled: true, onSelect: () => {} },
+      ...(worded.length ? [{ ...colourPicks(t, colourWorn(worded), worded.every((b) => !b.color), (c) => colourCards(worded.map((b) => b.id), c)), word: t('reorgColour'), icon: 'swatch' as const }] : []),
+      { label: t('menuCopy'), group_: 'change', icon: 'copy', onSelect: () => copyCards(ids) },
+      ...(loose >= 2 ? [{ label: t('boardGroup'), group_: 'change' as const, onSelect: () => groupCards(ids) }] : cards.some((b) => b.groupId) ? [{ label: t('ctxUngroup'), group_: 'change' as const, onSelect: () => ungroupCards(ids) }] : []),
+      null,
+      { label: t('ctxDelete'), onSelect: () => removeSelectedRef.current() },
+    ];
+    openContextMenu(x, y, items);
   };
   // Copy: the same Card again, a little down and along; it takes no line and no group with it
   const copyCardHere = (boxId: string) => {
@@ -1600,7 +1655,7 @@ export function BoardEditor({ id }: { id: string }) {
     ];
     openContextMenu(x, y, items);
   };
-  ctxActionsRef.current = { card: openCardMenu, board: openBoardMenu };
+  ctxActionsRef.current = { card: openCardMenu, board: openBoardMenu, hand: openHandMenu };
 
   const boxCx = (b: Box) => (b.x + b.w / 2) * pageWidthPx;
   const boxCy = (b: Box) => (b.y + b.h / 2) * pageWidthPx;
@@ -1746,6 +1801,7 @@ export function BoardEditor({ id }: { id: string }) {
             setPinDisplayed(id, entryId, true, { x: at.x, y: at.y });
           }}
           onDoubleClick={(e) => {
+            if (e.shiftKey) return;   // Shift and two presses take and let go; they open nothing
             // e.target is the canvas (it captured the pointer on the first press), so a fresh hit-test at the event's point finds the card that was double-clicked [BoardEditor §50]
             const hitEl = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
             // a double-click on the resize corner opens nothing (it enters connection mode), and one within 100ms of a resize or move is that gesture's own click, never a request to edit [BoardEditor §51]
@@ -1843,6 +1899,7 @@ export function BoardEditor({ id }: { id: string }) {
           {sorted.length === 0 && boardStrokes.length === 0 && !isSystemBoard && (tryLand ?? mapLand.held) === '' && !terrainOpen && mapTool !== 'draw' && <BeginningsRow surface="board" doors={namedKind === 'map' && boardMode === 'open' ? beginningDoors.filter((d) => d.key === 'terrain' || d.key === 'draw') : beginningDoors} faded={startersFaded} />}
           {/* BOARD CLICK-TO-CREATE - the ghost outline of the card being made; moved imperatively (no render per pointermove), never takes the pointer */}
           {!isSystemBoard && <div ref={ghostRef} className="board-create-ghost" aria-hidden="true" style={{ display: 'none' }} />}
+          <div ref={handBoxRef} className="wz-hand-box" aria-hidden="true" style={{ display: 'none', zIndex: sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3 }} />
           {sorted.length === 0 && systemKind === 'shelf' && <div className="board-canvas-empty" aria-hidden="true">{t('shelfBoardEmpty')}</div>}
           {sorted.length === 0 && systemKind === 'trash' && <div className="board-canvas-empty" data-trash-empty="">{t('trashBoardEmpty')}</div>}
           {sorted.map(box => {
@@ -2066,6 +2123,7 @@ export function BoardEditor({ id }: { id: string }) {
       />
       {FLUX3 && !isSystemBoard && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
+      {hand.hand.length > 1 && <span className="wz-board-hand" data-board-hand={hand.hand.length} role="status" style={{ zIndex: sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2 }}>{t('boardHandCount').replace('{n}', String(hand.hand.length))}</span>}
       {!isSystemBoard && <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />}
       {/* past the Board's own outer limit: her Project, then every Project (MOBILE-B; fetched at the first step) */}
       <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard} />
