@@ -36,6 +36,7 @@ import { ICON, useOneWords } from '../panels/onePages';
 import { projectOfEntry } from '../railData';
 import { openRoom, useRoomOn } from '../room/roomDoor';
 import { opensHere } from './findHere';
+import { pageHere } from '../../store/pageHere';
 import { noAiOn } from '../../store/noAi';
 import { NEW_LAND } from '../../nomad/newLand';
 import { alphaStore } from '../../store/alphaRecord';
@@ -182,7 +183,7 @@ export function FindOrDo() {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const here = /^\/page\/([^/?]+)/.exec(pathname)?.[1] ?? null;
+  const here = pageHere(pathname);   // a Page made in this visit too (store/pageHere.ts)
   const oneWords = useOneWords(), roomOn = useRoomOn();
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
@@ -199,6 +200,7 @@ export function FindOrDo() {
       if (quiet) return;   // never in Free Write, Wire In or Sprint
       if (document.querySelector('.wz-splash')) return;   // the first run's drawing: a chord reaches the page untouched (Fable, Dec 7)
       if (ask === 'box') { e.preventDefault(); openFind(); return; }
+      const here = pageHere(pathname);   // asked at the key: the Page may have been born since this was drawn
       if (e.defaultPrevented || !here || !opensHere(FIND, getJournalEntry(here) ?? null) || workshopStands(here) || document.querySelector('.wz-delete-dialog, [aria-modal="true"]')) return;   // no Page here, Workshop's side in its place, or a window over it: the browser's own
       e.preventDefault();
       holdForField();
@@ -206,7 +208,7 @@ export function FindOrDo() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [quiet, here]);
+  }, [quiet, pathname]);
   useEffect(() => { if (open) { setQ(asked); setAt(0); asked = ''; } }, [open]);
 
   const word = q.trim().toLowerCase();
