@@ -30,12 +30,12 @@ export function noteBase(texts: readonly string[], markersOf: (text: string) => 
 }
 
 /** Numbers every mark drawn under `root` (one Section), in the order the marks in the words stand; a note line takes its mark's number; a mark with no note line keeps its own label. Says the count so far, for the next Section. */
-export function numberNotes(root: HTMLElement, base: NoteBase): NoteBase {
+export function numberNotes(root: HTMLElement, base: NoteBase, elsewhere: readonly string[] = []): NoteBase {
   // a Chicago cite is a note too (citeMarks.ts): it takes the next number where it stands
   const marks = Array.from(root.querySelectorAll<HTMLElement>('.md-fn, .md-cite[data-kind="note"]'));
   if (!marks.length) return base;
   const number = new Map<string, string>();
-  const noted = new Set(marks.filter((m) => m.classList.contains('md-fn-def')).map((m) => m.dataset.fn));
+  const noted = new Set<string | undefined>(marks.filter((m) => m.classList.contains('md-fn-def')).map((m) => m.dataset.fn).concat(elsewhere));   // `elsewhere`: notes held off the screen (Free Write)
   let fn = base.fn, en = base.en;
   for (const m of marks) {
     if (m.classList.contains('md-cite')) {

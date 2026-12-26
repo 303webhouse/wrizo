@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useLayoutEffect, useMemo, useReducer, useRef, us
 import { createPortal } from 'react-dom';
 import type { Run } from '../types';
 import { append, derivedText, eraseTail, isBoundary, seedContent, strikeStep } from '../store/forwardOnly';
-import { lineAboveNotes, splitAboveNotes } from '../reorg/footnotes';
+import { lineAboveNotes, readNotes, splitAboveNotes } from '../reorg/footnotes';
 import { markSelection } from '../store/wireInFormat';
 import { WIRE_FORMAT_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
@@ -173,7 +173,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   // Refs are the truth read by the input handlers (no stale closures); state
   // mirrors them for rendering. force() re-renders on a model change.
   // WRITING AT THE TIP (Free Write) GOES ABOVE HER NOTE TEXTS (Fable, Dec 25, 8:03): they are held apart while she writes and are said after her words, as they were
-  const [held] = useState(() => (freeEdit ? { words: initialText, tail: '' } : splitAboveNotes(initialText)));
+  const [held] = useState(() => { const h = freeEdit ? { words: initialText, tail: '' } : splitAboveNotes(initialText); return { ...h, noted: readNotes(h.tail).notes.map((x) => x.label) }; });
   const contentRef = useRef<Run[]>(seedContent(held.words));
   const wordRef = useRef('');
   const nudgeRef = useRef<string | null>(null);
@@ -193,16 +193,16 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     const node = hostRef.current;
     if (!node) return;
     printCites(node);
-    numberNotes(node, noteBaseRef.current);
+    numberNotes(node, noteBaseRef.current, held.noted);
     // only a change that brought or took a mark is counted again: a typed line without one costs a look at what changed, not at the page
     const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.classList.contains('md-cite') || n.querySelector('.md-fn, .md-cite') !== null);
     // a page with no mark and no cite on it does no work here (a live list answers that without walking what changed)
     const marks = node.getElementsByClassName('md-fn'), cites = node.getElementsByClassName('md-cite');
-    const seen = new MutationObserver((changes) => { if ((marks.length || cites.length) && changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) { printCites(node); numberNotes(node, noteBaseRef.current); } });
+    const seen = new MutationObserver((changes) => { if ((marks.length || cites.length) && changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) { printCites(node); numberNotes(node, noteBaseRef.current, held.noted); } });
     seen.observe(node, { childList: true, subtree: true });
     return () => seen.disconnect();
   }, []);
-  useLayoutEffect(() => { if (hostRef.current) numberNotes(hostRef.current, noteBaseRef.current); }, [noteBase?.fn, noteBase?.en]);
+  useLayoutEffect(() => { if (hostRef.current) numberNotes(hostRef.current, noteBaseRef.current, held.noted); }, [noteBase?.fn, noteBase?.en]);
   // THE FIGURES' NUMBERS (store/figureNumbers.ts, Fable's 9:42 pm order): an attribute on each caption, set after the page's words are set and after a row that holds a figure is drawn again; a page with no figure does no work here
   const figBaseRef = useRef<FigureBase>({ f: 0, t: 0 });
   figBaseRef.current = figBase ?? { f: 0, t: 0 };

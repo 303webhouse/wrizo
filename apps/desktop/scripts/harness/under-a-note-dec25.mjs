@@ -39,9 +39,10 @@ await withHarness(async (app) => {
     await sleep(1500);
     return id;
   };
+  // a Page saves itself two seconds after she stops: read after that
   // what stood on screen, for a check that fails
   const seen = () => js(app, "(() => { const el = document.querySelector('.forward-only-editor'), a = document.activeElement; return { dom: (el && el.textContent || '').slice(-60), active: a ? (a.className || a.tagName).toString().slice(0, 40) : null, over: !!document.querySelector('.wz-splash, [role=dialog]') }; })()");
-  const stored = async (id) => { await sleep(500); return js(app, `(() => { window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === '${id}') || {}).text; })()`); };
+  const stored = async (id) => { await sleep(2600); return js(app, `(() => { window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === '${id}') || {}).text; })()`); };
   // press on the drawn row that holds these words (near its left end), then stand at its end
   const onRow = async (has) => {
     const at = await js(app, `(() => { const el = document.querySelector('.forward-only-editor'); const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t; while ((t = walk.nextNode())) { if (t.textContent.includes(${JSON.stringify(has)})) { const r = document.createRange(); r.selectNodeContents(t); const b = r.getClientRects()[0]; return b ? { x: b.left + 12, y: b.top + b.height / 2 } : null; } } return null; })()`);
