@@ -48,7 +48,7 @@ const PRESS = `window.__press = (go, done) => new Promise((res) => {
 window.__words = () => document.querySelector('.desk-frame-stage .forward-only-editor')?.textContent || '';
 window.__click = window.__click || undefined;
 window.__tap = (sel) => { const e = document.querySelector(sel); if (!e) throw new Error('nothing to press: ' + sel); e.click(); };
-window.__row = (name) => [...document.querySelectorAll('.wz-cascade-panel .wz-one-open')].find((e) => (e.textContent || '').includes(name));
+window.__row = (name) => [...document.querySelectorAll('.wz-onelist button, .wz-cascade-panel button')].find((e) => (e.textContent || '').includes(name) && e.getBoundingClientRect().height > 0);
 window.__key = (key, code, mods) => window.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true, ...mods }));
 true`;
 
