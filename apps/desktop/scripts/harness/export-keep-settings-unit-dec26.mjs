@@ -25,7 +25,7 @@ const J = (v) => JSON.stringify(v);
 
 let count = 0, fails = 0;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${J(detail).slice(0, 900)}]`}`); };
-const done = () => { console.log(fails || count !== 12 ? `\nEXPORT-KEEP-SETTINGS-UNIT-DEC26 VERIFY: FAIL - ${fails} failed of ${count} (12 expected)` : `\nEXPORT-KEEP-SETTINGS-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== 12 ? 1 : 0); };
+const done = () => { console.log(fails || count !== 13 ? `\nEXPORT-KEEP-SETTINGS-UNIT-DEC26 VERIFY: FAIL - ${fails} failed of ${count} (13 expected)` : `\nEXPORT-KEEP-SETTINGS-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== 13 ? 1 : 0); };
 const sorted = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 const same = (a, b) => J(sorted(a)) === J(sorted(b));   // (the order of the keys is nobody's business)
 
@@ -98,6 +98,10 @@ try {
   S.setDocSetting(d.ids[0], { styleGuide: 'mla', export: { last: 'docx' } });
   const project = () => S.getProject(d.doc.id);
   keep(d.ids[1], { picks: PICKS });
+  const o = loose('Opening.'), odd = loose('Odd.', { export: { picks: { opening: 'tall', caps: true } } });
+  keep(o, { picks: { opening: 'drop', caps: true } });
+  ok('KS13 (L124) her Chapter Openings are kept with the rest; a value that is not one of ours is not there', same(kept(o)?.picks, { opening: 'drop', caps: true }) && same(kept(odd)?.picks, { caps: true }), { kept: kept(o), odd: kept(odd) });
+
   ok('KS7 a document she made: kept in its own settings, nothing on its Sections, the rest of its settings kept', same(project().docSettings?.export?.picks, PICKS) && project().docSettings?.styleGuide === 'mla' && project().docSettings?.export?.last === 'docx' && d.ids.every((id) => raw(id) === undefined) && same(kept(d.ids[0])?.picks, PICKS), { doc: project().docSettings, raws: d.ids.map(raw) });
 
   ok('KS8 a second Page and a second document are untouched', J(entry(other)) === wasOther && !S.getProject(d2.doc.id).docSettings && same(kept(d2.ids[0]), { picks: {}, author: null }), { other: entry(other), d2: S.getProject(d2.doc.id).docSettings });
