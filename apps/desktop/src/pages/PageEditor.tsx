@@ -1141,6 +1141,9 @@ function PageEditorView({ id }: { id: string }) {
     if (!b) return;
     wantCard(b.boardId, b.boxId);
     openSplit(id, { entryId: b.boardId });
+    // used once: the browser keeps a page's own state through a reload, and the Board came back after she had shut it (Fable, Dec 26)
+    const { besideBoard: _used, ...rest } = location.state as Record<string, unknown>; void _used;
+    navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, { replace: true, state: rest });
   }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps -- once, as she arrives
   // PW1 S4(ii) — THE CHIP NAMES THE SURFACE ACTUALLY LEFT. `fromBoardTitle`
   // has been carried on this very state object since BoardEditor's own travel
