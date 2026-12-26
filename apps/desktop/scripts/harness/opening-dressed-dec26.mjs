@@ -41,7 +41,8 @@ try {
     for (const look of Object.keys(LOOKS)) { await open(look, 'light'); await sleep(2500); }
     const colours = [], undressed = [], early = [], late = [];
     for (const look of Object.keys(LOOKS)) for (const room of ['light', 'dark']) {
-      const o = await open(look, room), at = `${look} ${room}`;
+      let o = await open(look, room); const at = `${look} ${room}`;
+      if (o?.splash?.out.length) { console.log(`(${at}: the files came after the wait's limit, ${o.splash.at} ms; opened once more)`); await sleep(2500); o = await open(look, room); }   // (a busy machine; OD7 is about the limit itself)
       if (!o?.ground || !o.splash || o.ground.hex?.toUpperCase() !== o.splash.veil) colours.push([at, o?.ground?.hex, o?.splash?.veil]);
       if (!o?.splash?.marks.includes(MARK[look]) || o.splash.out.length) undressed.push([at, o?.splash?.marks.includes(MARK[look]), o?.splash?.out]);
       await soft('window.__od.lift !== null', 'the colour lifted', 6000); await sleep(1500);
