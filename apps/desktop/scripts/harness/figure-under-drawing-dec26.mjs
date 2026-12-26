@@ -35,7 +35,7 @@ await withHarness(async (app) => {
   const press = async (sel, wait = 1200) => { const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`); if (!p) return false; await app.mouseMove(p.x - 6, p.y - 6); await app.mouseMove(p.x, p.y); await sleep(600); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
   const setFiles = async (selector, files) => { const doc = await app.cdp('DOM.getDocument', { depth: 0 }); const node = await app.cdp('DOM.querySelector', { nodeId: doc.root.nodeId, selector }); if (!node.nodeId) return false; await app.cdp('DOM.setFileInputFiles', { nodeId: node.nodeId, files }); return true; };
   const ED = '.forward-only-editor';
-  const stored = (id) => ev(`(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(id)})?.text ?? ''; })()`);
+  const stored = async (id) => { await sleep(2600); return ev(`(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(id)})?.text ?? ''; })()`); };
   const caretAt = (row, end) => ev(`(() => { const ed = document.querySelector('${ED}'); ed.focus(); const s = getSelection(), r = document.createRange(); if (${end}) { r.selectNodeContents(ed); r.collapse(false); } else { const one = ed.querySelectorAll('.wz-row')[${row}], w = document.createTreeWalker(one, NodeFilter.SHOW_TEXT), n = w.nextNode(); r.setStart(n, 8); r.collapse(true); } s.removeAllRanges(); s.addRange(r); return true; })()`);
   const geo = (id) => ev(`(() => { const ed = document.querySelector('${ED}'), sheet = ed.closest('.wz-ink-sheet').getBoundingClientRect(), rows = [...ed.querySelectorAll('.wz-row')];
     const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)});
@@ -112,8 +112,8 @@ await withHarness(async (app) => {
   ok('FU5: in Word the drawing stands between her words and the table, behind neither', at.words > 0 && at.ink > at.words && at.table > at.ink && !at.behind, at);
   await ev("document.querySelector('[data-export-close]')?.click(); null"); await sleep(600);
 
-  await open('fu-under', `${WORDS}\n\n\`\`\`figure:table Cargo\n| Port | Tons |\n| --- | --- |\n| Hull | 12 |\n\`\`\``);
-  await caretAt(0, true); await app.key('Enter'); await sleep(300); await make.chart(); await sleep(1200);
+  await open('fu-under', `${WORDS}\n\n\`\`\`figure:table Cargo\n| Port | Tons |\n| --- | --- |\n| Hull | 12 |\n\`\`\`\n\n`);
+  await caretAt(0, true); await make.chart(); await sleep(1200);
   xml = await word();
   const web = (await fileOf('html')).toString('utf8');
   const w = { table: xml.indexOf('<w:tbl>'), ink: xml.indexOf('<wp:inline '), chart: xml.indexOf('<wp:inline ', xml.indexOf('<wp:inline ') + 5), drawings: (xml.match(/<wp:inline /g) ?? []).length };
