@@ -16,7 +16,7 @@ import { movingToSection } from '../reorg/menuCarry';
 import type { NamesHost } from '../reorg/ScriptNamesTab';
 import { setScriptHost } from '../reorg/scriptHost';
 import { underlineOnSheet } from '../reorg/ScriptRename';
-import { TAB_MAP, TYPE_CYCLE, cycleBackward, enterAfter, tabAfterWritten } from '../store/scriptKeys';
+import { TYPE_CYCLE, cycleBackward, enterAfter, tabAfterWritten, tabOnBlank } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
 import { copyText } from '../store/clipboard';
@@ -241,6 +241,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const restRef = useRef<(place: ScriptPlace) => void>(() => {});
   const moveRef = useRef<(at: number, hint: CaretHint) => void>(() => {});
   const zoomedRef = useRef(false);
+  const tabbed = useRef<string | null>(null);   // the blank line Tab has turned already (store/scriptKeys.ts tabOnBlank)
   const sentRef = useRef(false);   // the app put her somewhere in it itself (a find, a scene, Back): that is where she wants to be
   useEffect(() => {
     const line = takeJump(id), was = lineOn(id);
@@ -353,7 +354,11 @@ export function ScriptEditor({ id }: { id: string }) {
   const headings = (list: readonly ScriptEl[]) => list.reduce((n, el) => n + (el.t === 'scene' && el.text.trim() ? 1 : 0), 0);
   const scenesBefore = headings(rest.earlier), scenesHere = headings(elements);
   const scenesInAll = scenesBefore + scenesHere + headings(rest.later);
-  const sceneAt = scenesInAll ? { n: Math.max(1, scenesBefore + headings(elements.slice(0, activeIndex + 1))), of: scenesInAll } : undefined;
+  // (a play's scenes are numbered within their act, as the page numbers them: "Act Two · Scene 1 of 4" over SCENE 1. NOMAD, Dec 26)
+  const inAct = (list: readonly ScriptEl[]) => list.reduce((n, el) => n + (el.t === 'scene' ? 1 : 0), 0), last = elements[elements.length - 1], waits = last?.t === 'scene' && !last.text.trim() ? 1 : 0;   // the heading that waits after a blackout is no scene yet
+  const actN = Math.max(1, inAct(elements.slice(0, activeIndex + 1)));
+  const sceneAt = form ? (scenesHere ? { n: actN, of: Math.max(actN, inAct(elements) - waits) } : undefined)
+    : scenesInAll ? { n: Math.max(1, scenesBefore + headings(elements.slice(0, activeIndex + 1))), of: scenesInAll } : undefined;
 
   // THE SCENES TAB (menus-r2 02): it marks the scene her caret is in, and its New Scene opens one at this Section's end
   let sceneHere: string | null = null;
@@ -717,6 +722,7 @@ export function ScriptEditor({ id }: { id: string }) {
     if (e.key === 'Enter') {
       e.preventDefault();
       if (text.trim().length === 0) {
+        tabbed.current = null;
         retype(enterAfter(activeEl.t, form));
         return;
       }
@@ -739,7 +745,8 @@ export function ScriptEditor({ id }: { id: string }) {
     if (e.key === 'Tab' && !e.shiftKey) {
       e.preventDefault();
       if (text.trim().length === 0) {
-        retype(TAB_MAP[activeEl.t]);
+        retype(tabOnBlank(activeEl.t, form, tabbed.current === activeEl.id, elements[activeIndex - 1]?.t));
+        tabbed.current = activeEl.id;
         return;
       }
       // SCRIPT #2: a written line stays as it is, wherever the caret is in it; the next element opens below it

@@ -46,6 +46,7 @@ import { useTheme } from '../store/theme';
 import { adoptOpenScript, goOpenScript, wantJump } from './search/openScript';
 import { openedScenes, rememberScenes } from './sceneFold';
 import { moveScene, sectionScenes, undoSceneMove, type SceneMove } from '../store/scriptScenes';
+import { scriptFormOf } from '../store/scriptMetrics';
 import { scenePages } from '../store/scriptWhole';
 import { useSceneHere } from '../store/scriptHere';
 import { assetDragFromDoc, assetTitle, connectAssetToPart, isAssetDrag, readAssetDrag } from './assetConnect';
@@ -532,7 +533,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foo
   // A SCREENPLAY'S SCENES TAB (the Wrizors' menus-r2 02; Fable, Dec 23): the head counts scenes, each Section reads as an act with its count, every scene has its number through the whole script
   const scriptList = !!stage && latest.pageType === 'script';
   const numbers = new Map<string, number>();
-  for (const p of parts) for (const r of scenes.get(p.id) ?? []) numbers.set(r.id, numbers.size + 1);
+  // (a play's are numbered within their act, as its page says SCENE 1. NOMAD, Dec 26)
+  for (const p of parts) { const from = scriptFormOf(getJournalEntry(p.id)) === 'stage' ? numbers.size : 0; for (const r of scenes.get(p.id) ?? []) numbers.set(r.id, numbers.size + 1 - from); }
   const scenesWords = (n: number) => (n ? fill(t(n === 1 ? 'storyBibleScene' : 'storyBibleScenes'), { n }) : t('scriptNoScenes'));
   // her Title Page's door at the tab's foot, only while the script has none (Fable, Dec 23): the same act Special Sections does
   const scripts = parts.filter((p) => p.kind === 'script');
