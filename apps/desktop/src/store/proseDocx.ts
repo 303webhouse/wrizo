@@ -162,14 +162,14 @@ function inked(xml: string, b: Block, line: number, room: number, images: Uint8A
 }
 
 // ---- a figure (Figures tip 7a): its caption as paragraphs, a real table whose column names repeat over a page break, and its note
-export function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, images: Uint8Array[], change?: 'ins' | 'del', /** a printed book's text block, its height in twips */ high = 0): string {
+export function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, images: Uint8Array[], change?: 'ins' | 'del', /** a printed book's text block, its height in twips */ high = 0, /** it stands after a table or a note under one, and keeps a paragraph's room above */ apart = false): string {
   // a figure added or taken out: every paragraph's mark, every stretch, every picture and every row says so
   const mark = (): string => (change ? `<w:rPr>${markOf(change)}</w:rPr>` : '');
   const shown = (xml: string): string => (change ? tracked(change, xml) : xml);
   const rowPr = (rest: string): string => `<w:trPr><w:cantSplit/>${rest}${change ? markOf(change) : ''}</w:trPr>`;
-  const p = (segs: Seg[], keep: boolean, right = false) => `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}<w:spacing w:after="0" w:line="${line}" w:lineRule="auto"/>${right ? '<w:jc w:val="right"/>' : ''}${mark()}</w:pPr>${segs.map((s) => run(change ? { ...s, change } : s)).join('')}</w:p>`;
+  const p = (segs: Seg[], keep: boolean, right = false, top = false) => `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}<w:spacing${top ? ' w:before="240"' : ''} w:after="0" w:line="${line}" w:lineRule="auto"/>${right ? '<w:jc w:val="right"/>' : ''}${mark()}</w:pPr>${segs.map((s) => run(change ? { ...s, change } : s)).join('')}</w:p>`;
   const n = Math.max(f.head.length, ...f.rows.map((r) => r.length), 0);
-  const above = f.above.map((l) => p(l, true)).join(''), below = f.below.map((l) => p(l, false)).join('');
+  const above = f.above.map((l, i) => p(l, true, false, apart && i === 0)).join(''), below = f.below.map((l) => p(l, false)).join('');
   if (f.beside) {
     // a person and their portrait: one row that does not split, the picture 0.75 x 1 inch in its own cell (empty where there is none), the words beside it, no lines round either
     const PIC = 1296;   // twips: the picture's cell, 0.9 inch
@@ -191,7 +191,7 @@ export function figureXml(f: NonNullable<Block['figure']>, line: number, room: n
     if (cy > tallest) { cx = Math.round((cx * tallest) / cy); cy = tallest; }
     images.push(f.art.jpeg);
     const drawing = drawingOf(images.length, cx, cy, f.art.alt.replace(XE_CHARS, ''));
-    return `${above}<w:p><w:pPr>${f.below.length ? '<w:keepNext/>' : ''}<w:spacing${f.below.length ? ' w:after="0"' : ''} w:line="240" w:lineRule="auto"/>${f.art.center ? '<w:jc w:val="center"/>' : ''}${mark()}</w:pPr>${shown(`<w:r>${drawing}</w:r>`)}</w:p>${below}`;
+    return `${above}<w:p><w:pPr>${f.below.length ? '<w:keepNext/>' : ''}<w:spacing${apart && !above ? ' w:before="240"' : ''}${f.below.length ? ' w:after="0"' : ''} w:line="240" w:lineRule="auto"/>${f.art.center ? '<w:jc w:val="center"/>' : ''}${mark()}</w:pPr>${shown(`<w:r>${drawing}</w:r>`)}</w:p>${below}`;
   }
   if (!n) return above + below;
   const long = (segs?: Seg[]) => (segs ?? []).reduce((a, s) => a + [...s.text.replace(XE_CHARS, '')].length, 0);
@@ -236,7 +236,7 @@ const COMMENT_STYLES = '<w:style w:type="paragraph" w:styleId="CommentText"><w:n
 
 const styles = (face = 'Times New Roman', size = 12): string => `${HEAD}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${esc(face)}" w:hAnsi="${esc(face)}" w:cs="${esc(face)}"/><w:sz w:val="${Math.round(size * 2)}"/><w:szCs w:val="${Math.round(size * 2)}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="240" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${
   LEVELS.map(([n, sz, it]) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="${n - 1}"/></w:pPr><w:rPr><w:b/>${it ? '<w:i/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`).join('')
-}<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:ind w:left="720" w:right="720"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="0"/></w:pPr></w:style></w:styles>`;
+}<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:ind w:left="720" w:right="720"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:contextualSpacing/></w:pPr></w:style></w:styles>`;
 // the three more bullets (N-2) are in the file only when a line uses one: a Page with none is written exactly as it always was
 // REAL WORD LISTS (Fable, Dec 23, 1:45 am: "real Word lists, half an inch a level"). A run of numbered lines is one Word list: one `w:num` for it (its own start, so a carry-on is the page's own count and a second list never runs on from the first), one abstract list for its kind with the
 // levels' own formats (1 a i, I A 1, 1 1.1 1.1.1, the closing dot or paren), each level half an inch (720) in. The page's count is the truth: the planner counts the run the way Word will, from its first line, and compares every label with the page's; a run Word would write
@@ -412,7 +412,11 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     const room = wordsTwips(s), high = s.book ? paperTwips(s).h - s.book.head - s.book.foot : 0;   // her words' width, in twips; a printed book's text block
     // a name a third down: the room above it to a third of her paper, less the top margin and the height of its own letters. The paragraph before it leaves no room after itself: Word takes that room
     // out of the name's when the name begins a page (seen in Word: 12 points high)
-    const laid = b.third ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h / 3) - marginsOf(s).head - Math.round((b.size ?? 16) * 16)) } : doc.blocks[i + 1]?.third ? { ...b, close: true as const, ends: undefined } : b;
+    const set = b.third ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h / 3) - marginsOf(s).head - Math.round((b.size ?? 16) * 16)) } : doc.blocks[i + 1]?.third ? { ...b, close: true as const, ends: undefined } : b;
+    // what stands after a table, or after the note or caption under one, keeps the room a paragraph leaves (Fable, Dec 26, 4:08 am); none where paragraphs stand close, or at the head of a page
+    const prev = doc.blocks[i - 1]?.figure;
+    const apart = !!prev && !prev.sheet && !(prev.art && !prev.below.length) && !b.close && !b.fresh && !b.third && !b.before && !chapter(i);
+    const laid = apart && !b.figure && !b.opening ? { ...set, before: 240 } : set;
     if (!b.figure) {
       const open = laid.opening ? openedIn(laid, line, room, doc.face, doc.size) : null;
       const xml = para(open?.rest ?? laid, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet);
@@ -420,7 +424,7 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     }
     // a figure's own paragraphs are no lines of a poem
     const hush = (x: string): string => (numberedLines ? x.replace(/<w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext\/>)?(?:<w:keepLines\/>)?(?:<w:pageBreakBefore\/>)?)/g, '<w:pPr>$1<w:suppressLineNumbers/>').replace(/<w:p>(?!<w:pPr>)/g, '<w:p><w:pPr><w:suppressLineNumbers/></w:pPr>') : x);
-    const xml = hush(figureXml(b.figure, line, room, images, b.change, high)), next = doc.blocks[i + 1];
+    const xml = hush(figureXml(b.figure, line, room, images, b.change, high, apart)), next = doc.blocks[i + 1];
     // a section's break lives in a paragraph's properties; and Word wants a paragraph after a table that ends the document or stands against another table
     // (a page that stands alone carries the break itself: one more paragraph under it would be a page of its own)
     if (sect && b.figure.sheet) return xml.replace('</w:pPr>', () => `${sect}</w:pPr>`);
