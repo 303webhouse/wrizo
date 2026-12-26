@@ -25,7 +25,9 @@ const AT = '2026-04-01T00:00:00.000Z';
 const META = { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', canvasW: 1600, canvasH: 1000, updatedAt: AT };
 const card = (id, text, x) => ({ id, kind: 'text', x, y: 0.08, w: 0.2, h: 0.14, z: 1, text, updatedAt: AT });
 const BOXES = [card('a', 'Ser Odren', 0.04), card('b', 'Ilse Varro', 0.28), card('h', 'Oake', 0.52), META];
-const PANEL = '.deck-wizard-dialog';
+// SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+//> const PANEL = '.deck-wizard-dialog';
+const PANEL = '[data-new-window][data-view="board"]';
 const PEOPLE = `${PANEL} [data-kinds-preset="people-and-houses"]`;
 // PARKED (PRESETS-B, Dec 22: Also Called is the Person's first field now). The former line, verbatim:
 //>const PERSON_ROWS = ['Parent', 'Other Parent', 'Partner', 'House', 'Born', 'Bio'];
@@ -77,8 +79,12 @@ await withHarness(async (app) => {
     const panel = await soft(`!!document.querySelector('${PANEL}')`, 8000);
     return { before, pressed, panel, after: await toolsOpen() };
   };
-  const storyDoor = async () => { if ((await ev(`document.querySelector('${PANEL} [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await press(`${PANEL} [data-door="story"]`, 700); };
-  const offered = () => ev(`(() => { const c = document.querySelector('${PEOPLE}'); if (!c) return null; const t = (s) => (c.querySelector(s)?.textContent || '').trim(); return { name: t('.wz-bp-name'), line: t('.wz-bp-line'), makes: t('.wz-bp-makes'), map: c.querySelector('.wz-bp-map')?.childElementCount || 0 }; })()`);
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+  //> const storyDoor = async () => { if ((await ev(`document.querySelector('${PANEL} [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await press(`${PANEL} [data-door="story"]`, 700); };
+  const storyDoor = async () => {};
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+  //> const offered = () => ev(`(() => { const c = document.querySelector('${PEOPLE}'); if (!c) return null; const t = (s) => (c.querySelector(s)?.textContent || '').trim(); return { name: t('.wz-bp-name'), line: t('.wz-bp-line'), makes: t('.wz-bp-makes'), map: c.querySelector('.wz-bp-map')?.childElementCount || 0 }; })()`);
+  const offered = () => ev(`(() => { const c = document.querySelector('${PEOPLE}'); if (!c) return null; return { name: c.textContent.trim(), makes: c.title }; })()`);
   // the Board saves 2 s after the last change (AUTOSAVE_MS): the store is read after it
   const saved = async () => { await sleep(2600); return ev(`(() => { window.wrizoFlushNow && window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'pp-board') || {}).boxes || []; })()`); };
   const kinds = (boxes) => boxes.filter((b) => b.cardKindDef).map((b) => `${b.cardKindDef.id}:${b.cardKindDef.name}:${b.cardKindDef.fields.length}`).sort();
@@ -111,7 +117,9 @@ await withHarness(async (app) => {
         // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first). As it stood:
         //> worn.theme === 'machina' && worn.room === (room === 'day' ? 'light' : 'dark') && worn.w === size[0] && o.before && o.pressed && o.panel && !o.after
         worn.theme === 'machina' && worn.room === (room === 'day' ? 'light' : 'dark') && worn.w === size[0] && (o.before || o.edge) && o.pressed && o.panel && !o.after
-        && !!c && c.name === 'People and Houses' && c.line === 'A Person Card and a House Card, linked into a family.' && c.makes === 'Adds two kinds of Card' && c.map === 5
+        // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+        //> && !!c && c.name === 'People and Houses' && c.line === 'A Person Card and a House Card, linked into a family.' && c.makes === 'Adds two kinds of Card' && c.map === 5
+        && !!c && c.name === 'People and Houses' && c.makes === 'Adds two kinds of Card'
         // PARKED (PRESETS-B, Dec 22: a Person has eight fields with Also Called). The former line, verbatim:
         //>&& did.shut && did.line === 'Person and House are ready: open a Card and choose its Kind.' && J(kinds(boxes)) === J(['house:House:3', 'person:Person:7']) && boxes.filter((b) => b.kind === 'text').length === 3 && (await cardsShown()) === was,
         && did.shut && did.line === 'Person and House are ready: open a Card and choose its Kind.' && J(kinds(boxes)) === J(['house:House:3', 'person:Person:8']) && boxes.filter((b) => b.kind === 'text').length === 3 && (await cardsShown()) === was,
@@ -155,8 +163,12 @@ await withHarness(async (app) => {
       await press(`${PANEL} input[type=search]`, 200);
       await app.cdp('Input.insertText', { text: 'family' });
       await sleep(600);
-      const found = await ev(`({ people: !!document.querySelector('${PEOPLE}'), line: (document.querySelector('${PANEL} .wz-more-count')?.textContent || '').trim(), cards: document.querySelectorAll('${PANEL} .wz-bp-card').length })`);
-      ok('C4: searching "family" finds it, and the count includes it', found.people && found.line.startsWith(String(found.cards)), found);
+      // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+      //> const found = await ev(`({ people: !!document.querySelector('${PEOPLE}'), line: (document.querySelector('${PANEL} .wz-more-count')?.textContent || '').trim(), cards: document.querySelectorAll('${PANEL} .wz-bp-card').length })`);
+      const found = await ev(`({ people: !!document.querySelector('${PEOPLE}'), cards: document.querySelectorAll('${PANEL} [data-new-found] li button').length })`);
+      // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+      //> ok('C4: searching "family" finds it, and the count includes it', found.people && found.line.startsWith(String(found.cards)), found);
+      ok('C4: searching "family" finds it', found.people && found.cards >= 1, found);
       await app.cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     }
   }
@@ -167,7 +179,9 @@ await withHarness(async (app) => {
     const worn = await boot(theme, { asSheGets: true });
     const o = await openPresets();
     await storyDoor();
-    const n = await ev(`({ cards: document.querySelectorAll('${PANEL} .wz-bp-card').length, people: !!document.querySelector('${PANEL} [data-kinds-preset]') })`);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+    //> const n = await ev(`({ cards: document.querySelectorAll('${PANEL} .wz-bp-card').length, people: !!document.querySelector('${PANEL} [data-kinds-preset]') })`);
+    const n = await ev(`({ cards: document.querySelectorAll('${PANEL} [data-deck-id]').length, people: !!document.querySelector('${PANEL} [data-kinds-preset]') })`);
     // PARKED (PRESETS-B, Dec 22: Flux and Arbor have Plans now, so People and Houses stands there too; this holds once Plans' dresses and B1 are on one tree). The former line, verbatim:
     //>ok(`O [${theme}] the Board's menu closes under Presets, and there is no People and Houses`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && !n.people, { worn: worn.theme, o, n });
     // PARKED (PRESETS-B, Dec 22: Nomad has Plans now). The former line, verbatim:
