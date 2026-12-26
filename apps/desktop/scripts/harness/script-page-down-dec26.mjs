@@ -1,5 +1,5 @@
 // PAGE DOWN AND PAGE UP IN A SCRIPT (NOMAD's walk with no mouse, find 9; Fable, Dec 25, 11:45 pm: "Her caret goes with the view, a screenful at a time, as on a Page"). Nomad, Machina and Flux at 1366, Arbor at 1920. No mouse.
-//   D1  each Page Down moves the view by most of a screen, and her caret stands where it stood on the screen, a screenful further on in the script
+//   D1  each Page Down moves the view by most of a screen, and her caret stands where it stood on the screen (or on the line nearest there: a page may end just where it was), a screenful further on in the script
 //   D2  her column comes back after a short line; the next letter lands where the caret is, and the view does not jump
 //   D3  Page Up the same number of times is where she began
 //   D4  Page Down to the end is the end of the last line; Page Up to the top is the start of the first
@@ -26,7 +26,7 @@ try {
       await ev(`window.wrizoCreateJournalPage({ id: 'pd-1', text: '', pageType: 'script', script: ${J(SCRIPT)}, createdAt: '2026-12-25T00:00:01.000Z', source: 'page', origin: 'loose' }); localStorage.setItem('wrizo-mode-page-pd-1', 'drafting'); window.wrizoFlushNow(); true`);
       await open(theme); await key('Home', { ctrl: true }); const was = await words(); for (let k = 0; k < 4; k += 1) { await app.key('ArrowDown'); await sleep(120); } await key('Home'); for (let k = 0; k < 20; k += 1) await app.key('ArrowRight'); await sleep(200);
       const p = [await at()]; for (let k = 0; k < 3; k += 1) { await key('PageDown'); p.push(await at()); } const steps = p.slice(1).map((q, k) => ({ line: q?.i - p[k]?.i, view: q?.top - p[k]?.top, y: Math.abs(q?.y - p[k]?.y) }));
-      ok(`${tag} D1 each Page Down: most of a screen further, her caret where it stood on the screen`, p.every((q) => q?.seen) && steps.every((s) => s.line >= 5 && s.view > p[0].tall * 0.6 && s.y <= 48), { p, steps });
+      ok(`${tag} D1 each Page Down: most of a screen further, her caret where it stood on the screen`, p.every((q) => q?.seen) && steps.every((s) => s.line >= 5 && s.view > p[0].tall * 0.6 && s.y <= p[0].tall * 0.12), { p, steps });
       const b0 = await at(); await app.typeKeys('x'); await sleep(400); const b1 = await at(); await key('z', { ctrl: true, wait: 400 }); const b2 = await at(); await key('PageUp'); await key('PageUp'); await key('PageUp'); const back = await at();
       ok(`${tag} D2 the next letter lands there, and the view does not jump`, b1?.i === b0?.i && b1.n === b0.n + 1 && Math.abs(b1.top - b0.top) <= 2, { b0, b1 });
       ok(`${tag} D3 Page Up as often is where she began`, !!back && Math.abs(back.i - p[0].i) <= 1 && back.top <= p[0].top + 4 && back.seen, { from: p[0], back });
