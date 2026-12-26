@@ -18,7 +18,7 @@
 //   PD3  PDF, a face from her own computer: Tinos stands in; the window can ask which faces a PDF can hold
 //   PD4  PDF, her size: words, names, notes' numbers and the page number
 //   PD5  PDF, justified: every full line of a paragraph ends at the right margin, its last line does not
-//   PD6  PDF, first lines in, or room between (even under MLA)
+//   PD6  PDF, first lines in, or room between (even under MLA); PD6c/d: no room above a Section's last paragraph, and room still between Sections
 //   PD7  PDF, names centred; no names and each Section on its own page
 //   PD8  PDF, her Index: its page numbers are the pages of the file as she formats it
 //   PD9  PDF, a bigger size: the raised note numbers grow with the words, the notes at the foot keep theirs; a font on a few words of a note travels
@@ -261,6 +261,16 @@ try {
   // SUPERSEDED (EXPORT, Dec 26, the same): the line as it stood:
   //> ok('PD6 PDF, first lines in: each paragraph half an inch in, no room between', !!g6.x && !!g6.y && Math.abs(g6.x.x - 108) < 0.5 && Math.abs(g6.y.x - 108) < 0.5 && Math.abs(g6.step - g6.pitch) < 0.5, [g6.x?.x, g6.y?.x, g6.pitch, g6.step]);
   ok('PD6 PDF, first lines in: the first after a name flush, the next half an inch in, no room between', !!g6.x && !!g6.y && Math.abs(g6.x.x - 72) < 0.5 && Math.abs(g6.y.x - 108) < 0.5 && Math.abs(g6.step - g6.pitch) < 0.5, [g6.x?.x, g6.y?.x, g6.pitch, g6.step]);
+  // (the second Section's two paragraphs: its last is kept close as the rest are, and what comes after it keeps its room, with its name printed or not)
+  const lastOf = (out) => {
+    const ls = linesOf(out), pitch = ls[1] && ls[2] ? ls.find((l, i) => l.text.startsWith('Lighthouse') && ls[i + 1]) : null, k = ls.findIndex((l) => l.text.startsWith('Keepers'));
+    const step = (i) => ls[i - 1].y - ls[i].y, from = ls.findIndex((l) => l.text.startsWith('Lighthouse')), line = from >= 0 ? ls[from].y - ls[from + 1].y : 0;
+    const second = k >= 0 ? k + 1 : ls.map((l) => l.text.startsWith('The record')).lastIndexOf(true), last = ls.findIndex((l, i) => i > second && l.text.startsWith('Lighthouse'));
+    return { line, last: last > 0 ? step(last) : 0, between: second > 0 ? step(second) : 0, has: !!pitch && second > 0 && last > 0 };
+  };
+  const l6 = lastOf(d6), l6n = lastOf(await printed(dressed(pub, { firstLine: true, bare: true })));
+  ok('PD6c PDF, first lines in: no room above a Section\'s last paragraph either', l6.has && Math.abs(l6.last - l6.line) < 0.5, l6);
+  ok('PD6d PDF, first lines in, no names: a Section\'s last paragraph still keeps its room before the next', l6n.has && l6n.between > l6n.line + 6 && Math.abs(l6n.last - l6n.line) < 0.5, l6n);
   const d6b = await printed(dressed(S.readPublication(mla().ids[0]), { firstLine: false }));
   const g6b = gapOf(linesOf(d6b, TINOS), 'Lighthouse', 'The record');
   ok('PD6b PDF under MLA, room between: no first line in, and more room between her paragraphs than between their lines', !!g6b.x && !!g6b.y && Math.abs(g6b.x.x - 72) < 0.5 && Math.abs(g6b.y.x - 72) < 0.5 && g6b.step > g6b.pitch + 8, [g6b.x?.x, g6b.y?.x, g6b.pitch, g6b.step]);

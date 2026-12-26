@@ -85,8 +85,8 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   if (b.spacing) p.push(b.spacing);
   else if (b.single) p.push(`<w:spacing${b.blank ? ' w:before="276"' : ''} w:after="0" w:line="240" w:lineRule="auto"/>`);
   else if (b.toc && !b.toc.last) p.push(`<w:spacing w:after="0"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
-  else if (b.before) p.push(`<w:spacing w:before="${b.before}"${b.close ? ' w:after="0"' : ''}${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
-  else if (b.close || line !== 240) p.push(`<w:spacing${b.close ? ' w:after="0"' : ''}${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
+  else if (b.before) p.push(`<w:spacing w:before="${b.before}"${b.close && !b.ends ? ' w:after="0"' : ''}${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
+  else if ((b.close && !b.ends) || line !== 240) p.push(`<w:spacing${b.close && !b.ends ? ' w:after="0"' : ''}${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
   if (b.toc?.level) p.push(`<w:ind w:left="${b.toc.level * 360}"/>`);
   if (b.num) p.push(`<w:ind w:left="${left}" w:hanging="540"/>`);
   else if (b.bullet && (b.tabs || b.block)) p.push(`<w:ind w:left="${(b.tabs ?? 0) * 720 + (b.block ?? 0) * 720 + 720}" w:hanging="360"/>`);   // a bullet half an inch (720) in for each level, its mark hung with it
@@ -379,7 +379,7 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     const room = wordsTwips(s), high = s.book ? paperTwips(s).h - s.book.head - s.book.foot : 0;   // her words' width, in twips; a printed book's text block
     // a name a third down: the room above it to a third of her paper, less the top margin and the height of its own letters. The paragraph before it leaves no room after itself: Word takes that room
     // out of the name's when the name begins a page (seen in Word: 12 points high)
-    const laid = b.third ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h / 3) - marginsOf(s).head - Math.round((b.size ?? 16) * 16)) } : doc.blocks[i + 1]?.third ? { ...b, close: true as const } : b;
+    const laid = b.third ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h / 3) - marginsOf(s).head - Math.round((b.size ?? 16) * 16)) } : doc.blocks[i + 1]?.third ? { ...b, close: true as const, ends: undefined } : b;
     if (!b.figure) {
       const xml = para(laid, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet);
       return b.ink ? inked(xml, b, line, room, images) : xml;

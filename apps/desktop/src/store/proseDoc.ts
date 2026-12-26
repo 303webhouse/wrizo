@@ -92,6 +92,8 @@ export interface Block {
   rule?: 'double' | 'single';
   /** no room after it: a Title Page's lines stand where she put them */
   close?: true;
+  /** a Section's last paragraph, set close as the rest are: what comes after it keeps its room */
+  ends?: true;
   /** a blank line above it (Chicago's list of sources, one-spaced: `single` below) */
   blank?: true;
   /** her list of sources begins here: under a guide the page of her endnotes stands before it */
@@ -503,8 +505,8 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       // her picks: how a paragraph begins goes to her running words; justifying goes to her list of sources too
       const theirs = new Set(under_);
       words = words.flatMap((w) => (running || theirs.has(w) ? paragraph(w, p.firstLine, !!p.justify) : p.hang ? paragraph(w, undefined, !!p.justify) : [w]));
-      // a Section's last paragraph keeps its room before what comes next
-      if (p.firstLine) { const end = words[words.length - 1]; if (end?.indent) delete end.close; }
+      // a Section's last paragraph keeps its room before what comes next (marked, not unset: the PDF would open room above it)
+      if (p.firstLine) { const end = words[words.length - 1]; if (end?.indent) end.ends = true; }
     }
     if (paper) for (const w of words) if (w.heading) w.lines = w.lines.map((l) => l.map((s) => ({ ...s, points: 12 })));
     let foot: Block[];
@@ -585,7 +587,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   }
   if (ended && !real && body.length > tail) body[tail] = { ...body[tail]!, fresh: true };   // (the writers of real notes set this themselves: their endnotes are not in `body`)
   if (!pages.length) pages.push(setupOf(chosen[0]));
-  if (paper) for (const b of body) if (!b.open) b.close = true;
+  if (paper) for (const b of body) if (!b.open) { b.close = true; delete b.ends; }
   if (hers.face || hers.size) restyle(body, [...footnotes, ...endnotes], hers.face, hers.size, !!paper);
   // HER SECTION NAMES AS SHE PICKED THEM: a size (never under her words'), capitals (her letters kept: they are drawn so, not rewritten), and a third down the page one begins (the first page's title with it)
   if (heads) body.forEach((b, i) => {
