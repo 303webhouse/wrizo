@@ -479,6 +479,7 @@ body:has(.walk)::after{ z-index:-1; }
 .wz-thumb[data-thumb='board']{ width:44px; height:30px; background:var(--card-stock); border:1px solid var(--card-hairline); border-radius:0; }
 /* each Board's square wears its kind's mark (MAPS's find 10): in the card's own ink, since the square is card stock in every look */
 .wz-thumb[data-thumb='board'] > .wz-kind-mark{ position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); color:var(--ink-on-card, #2B2014); }
+[data-theme='nomad'] .wz-thumb[data-thumb='board'] > .wz-kind-mark{ display:none; }   /* Nomad has only the signs Nick drew (Fable, Dec 25, 11:45 pm) */
 /* the pop-out is the room's dark ground: the thumbnails' olive edge is the on-dark olive (the --accent-door token is the on-paper one, 2.4:1 here). A Deck is a short stack of THREE sheets: two flat, hard-edged
    offset shadows behind the top sheet (no blur - a stack, not a drop shadow); pseudo-elements at a negative z-index painted over the sheet, so they could not draw it. */
 [data-theme='plateau'] .wz-thumb{ --accent-door:var(--accent-door-on-dark); }
