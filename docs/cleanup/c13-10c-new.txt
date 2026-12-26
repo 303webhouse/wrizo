@@ -4774,3 +4774,4 @@ doorFamEveryday=Everyday
 nwEveryday=Everyday
 # (PRESETS-B, Dec 26: Research's Term Paper; Fable, 10:28 and 11:25. "Paper", "Research Paper" and its line above read the new words)
 guideProjWhyTermPaper=A term paper, from its title page to its conclusion, with your question beside it.
+exportNoWords=No Words

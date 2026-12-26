@@ -9,7 +9,7 @@ import { attachedOf, includePlanOf } from './docSettings';
 import { exportMemoryOf, keptOf } from './exportMemory';
 import { printSheets } from './printPages';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff } from './publishPick';
-import { publicationAttach, publicationPlan, publicationPrint, readPublication } from './publishing';
+import { homeOf, publicationAttach, publicationPlan, publicationPrint, readPublication } from './publishing';
 
 async function scriptPages(entryId: string): Promise<PdfPage[] | null> {
   const last = exportMemoryOf(entryId).last;
@@ -24,7 +24,7 @@ async function prosePages(entryId: string): Promise<PdfPage[] | null> {
   const doc = readPublication(entryId);
   if (!doc) return null;
   const mine = !picking(entryId);
-  if (mine) openPick(entryId, includePlanOf(entryId), attachedOf(entryId));
+  if (mine) openPick(entryId, includePlanOf(entryId), attachedOf(entryId), homeOf(entryId));
   try {
     const off = pickOff(entryId);
     const ids = doc.parts.length > 1 ? doc.parts.filter((p) => !off.has(p.id)).map((p) => p.id) : null;

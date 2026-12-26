@@ -2,7 +2,8 @@
 // there, was thrown to the top of the next sheet and left a blank one behind it). In the app: book-pages-dec26.mjs BK4; here, the PDF writer alone, its two-paragraph case too.
 //   CF1  a copyright of one line is alone on its sheet, within a line of the bottom margin
 //   CF2  a copyright of two paragraphs stands there whole, its last line within a line of the bottom margin
-//   CF3  no sheet of either file is without a word
+//   CF3  no sheet of any file is without a word
+//   CF4  three short lines, a blank one between the second and the third (Fable, Dec 26, 11:55 am: the usual copyright page): all on one sheet, the last within a line of the bottom margin
 // Run: node scripts/harness/export-copyright-foot-unit-dec26.mjs  (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +16,7 @@ const SRC = path.join(DESKTOP, 'src');
 
 let count = 0, fails = 0;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 900)}]`}`); };
-const done = () => { const all = count === 3; console.log(fails || !all ? `\nEXPORT-COPYRIGHT-FOOT-UNIT-DEC26 VERIFY: FAIL - ${fails}/${count} failed` : `\nEXPORT-COPYRIGHT-FOOT-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || !all ? 1 : 0); };
+const done = () => { const all = count === 4; console.log(fails || !all ? `\nEXPORT-COPYRIGHT-FOOT-UNIT-DEC26 VERIFY: FAIL - ${fails}/${count} failed` : `\nEXPORT-COPYRIGHT-FOOT-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || !all ? 1 : 0); };
 
 const fontFile = (spec) => path.join(DESKTOP, 'node_modules', spec.replace(/\?url$/, ''));
 try {
@@ -74,7 +75,13 @@ try {
   ok('CF2 a copyright of two paragraphs stands there whole, its last line within a line of the bottom margin', a.length === 1 && b.length === 1 && a[0].pg === b[0].pg && atFoot(b[0].y) && a[0].y > b[0].y && a[0].y <= b[0].y + 40,
     { a, b, sheets: two.map((p) => p.map((r) => [r.text.slice(0, 20), Math.round(r.y)])) });
 
-  ok('CF3 no sheet of either file is without a word', one.every((p) => p.length > 0) && two.every((p) => p.length > 0), { one: one.map((p) => p.length), two: two.map((p) => p.length) });
+  const three = await made('Copyright 2026, N. Author\nFirst edition\n\nAll rights reserved.');
+  const d = at(three, 'Copyright 2026'), e = at(three, 'First edition'), f = at(three, 'All rights');
+  ok('CF4 three short lines with a blank one between: all on one sheet, in order, the last within a line of the bottom margin',
+    d.length === 1 && e.length === 1 && f.length === 1 && d[0].pg === e[0].pg && e[0].pg === f[0].pg && atFoot(f[0].y) && d[0].y > e[0].y && e[0].y > f[0].y && d[0].y <= f[0].y + 60,
+    { d, e, f, sheets: three.map((p) => p.map((r) => [r.text.slice(0, 20), Math.round(r.y)])) });
+
+  ok('CF3 no sheet of any file is without a word', [one, two, three].every((file) => file.every((p) => p.length > 0)), { one: one.map((p) => p.length), two: two.map((p) => p.length), three: three.map((p) => p.length) });
 } catch (e) {
   ok('the writer ran', false, String(e?.stack ?? e).slice(0, 700));
 }
