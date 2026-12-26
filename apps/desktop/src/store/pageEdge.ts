@@ -56,3 +56,6 @@ export function useEdgeSquare(): { w: number; h: number } {
   const [w, h] = key.split('x').map(Number);
   return { w, h };
 }
+
+/** Beside something (a Board, the Workshop) a Page's two menus are out of sight (styles/23-reorg-back.css): their keys do nothing there, or they would open one nobody sees (Fable, Dec 25). */
+export const menusAway = (): boolean => !!document.querySelector('.desk-frame-stage[data-split]');

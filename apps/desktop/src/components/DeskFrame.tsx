@@ -1,3 +1,4 @@
+import { settled } from '../store/settle';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { NEW_LAND } from '../nomad/newLand';
@@ -208,7 +209,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     const stage = stageRef.current;
     if (pageKind !== 'prose' || !stage) return;
     let fading = 0;
-    const apply = () => {
+    const look = (): boolean => {
       const s = stage.getBoundingClientRect();
       // the running sheet's stage reaches the window's foot, over the frame's own bottom padding; the page's scale is still read from the stage as it was
       const sheet = stage.hasAttribute('data-sheet');
@@ -239,19 +240,21 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const note = zoomed ? null : stage.querySelector<HTMLElement>('[data-flux3-port-box], [data-flux3-plus-box]');
       // NOMAD N2: a Front or Back menu floating from the point she pressed (nomad/keys.ts sets data-nomad-front-at / data-nomad-back-at, Nomad worn only) stands over the sky and takes no room from the page
       const floats = (a: string): boolean => document.documentElement.getAttribute('data-theme') === 'nomad' && document.documentElement.hasAttribute(a);
-      const tools = hands.tools && !floats('data-nomad-front-at'), tutor = hands.tutor && !floats('data-nomad-back-at');
+      // beside something (a Board, the Workshop) both menus are out of sight (23-reorg-back.css) and take no room: an open one left the Page at the size it had given up, for a menu nobody sees (Fable, Dec 25)
+      const alone = !stage.hasAttribute('data-split');
+      const tools = alone && hands.tools && !floats('data-nomad-front-at'), tutor = alone && hands.tutor && !floats('data-nomad-back-at');
       const open = !zoomed && (tools || tutor || out || !!note);
       let from: number | null = null, beside = 0, one = false;   // the pop-out's left edge; the width the pop-out keeps beside its second layer
       if (open || zoomed) held.current = false;
       else if (gave.current && performance.now() - typed.current < 400) held.current = true;
-      if (held.current) return;
+      if (held.current) return false;
       // THE FRONT MENU IS AS WIDE AS THE BACK (Nick, Nov 30; nov30-review-plan.md section 3), with the redesign on
       const pair = reorgFor(document.documentElement.getAttribute('data-theme'));
       // #144: the page comes back only once the closing menu has gone: never ahead of its fade, so it is never drawn under a menu still seen
       window.clearTimeout(fading);
       if (!open && !zoomed && gave.current) {
         const left = Math.max(fadeLeftMs('.wz-sliver-panel'), fadeLeftMs('.wz-tutor-panel'));
-        if (left > 0) { fading = window.setTimeout(apply, left + 20); return; }
+        if (left > 0) { fading = window.setTimeout(apply, left + 20); return false; }
       }
       if (open && col) {
         const cr = col.getBoundingClientRect();
@@ -341,11 +344,16 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       // a painted size change fires no observer: what measured the old edges (the drawers, the readouts) is told once
       gave.current = sides !== '';
       const key = `${k.toFixed(4)} ${shift.toFixed(2)} ${sides}`;
-      if (key !== yielded.current) { yielded.current = key; document.dispatchEvent(new Event('wz-board-moved')); window.dispatchEvent(new Event('resize')); }
+      if (key === yielded.current) return false;
+      yielded.current = key;
+      return true;
     };
+    const apply = settled(look, () => { document.dispatchEvent(new Event('wz-board-moved')); window.dispatchEvent(new Event('resize')); });
     apply();
     const ro = new ResizeObserver(apply);
     ro.observe(stage);
+    const beside = new MutationObserver(apply);   // something came to stand beside the Page, or went
+    beside.observe(stage, { attributes: true, attributeFilter: ['data-split'] });
     const host = stage.closest('.desk-frame-host');   // what stands above the stage can settle late and move it without resizing it: the running sheet's reach is read again
     if (host) ro.observe(host);
     const onType = (e: KeyboardEvent) => { if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') typed.current = performance.now(); };
@@ -357,7 +365,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     window.addEventListener('resize', apply);
     document.addEventListener('wz-zoom-changed', apply);
     document.addEventListener('wz-rail-popout', apply);   // #142
-    return () => { window.clearTimeout(fading); ro.disconnect(); window.removeEventListener('resize', apply); document.removeEventListener('wz-zoom-changed', apply); document.removeEventListener('wz-rail-popout', apply); document.removeEventListener('keydown', onType, true); document.removeEventListener('pointermove', release, true); document.removeEventListener('pointerdown', release, true); };
+    return () => { window.clearTimeout(fading); ro.disconnect(); beside.disconnect(); window.removeEventListener('resize', apply); document.removeEventListener('wz-zoom-changed', apply); document.removeEventListener('wz-rail-popout', apply); document.removeEventListener('keydown', onType, true); document.removeEventListener('pointermove', release, true); document.removeEventListener('pointerdown', release, true); };
   }, [pageKind, hands.tools, hands.tutor]);
   // ONE PAGE SIZE, A SCRIPT'S TOO (Fable, Dec 22; Nick, Dec 18, 12:07 pm). A screenplay's sheet is as wide as an ordinary Page at every window width: the same law (pageScaleFor) gives both. A prose Page is PAINTED
   // at that scale; a sheet takes it as a width, and its type is its width over 51 (13-desk-frame.css), so no line and no page break moves. Its yield to an open menu stays its own (store/scriptYield.ts, below,

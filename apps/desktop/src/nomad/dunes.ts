@@ -5,14 +5,14 @@
 //   DAY    the land under her words, its clear pan as wide as her Page (three widths), the hour a warmth laid over it.
 //   HER WRITING CHANGES IT: her words bring out stars by night and leave one row of marks by day. It never ends, it slows. All of it is read from her word count; nothing is kept.
 import DUNES from './dunes.json';
-import LINE from './line.json';
-import { LAND_SET } from './newLand';
 
-const LAND = LAND_SET === 'line' ? LINE : DUNES;
+const LAND = DUNES;
 
 export type RGB = [number, number, number];
 export interface Calm { x0: number; y0: number; x1: number; y1: number; keep: number }   // a place stars stay clear of; keep: how much of a star is left there (0 none)
-interface DayPic { w: number; h: number; walk: number[]; marks: number[][] }
+interface DayPic { w: number; h: number }
+/** Her walk over one width of the day's land (nomad/walk/<w>.json; its picture is public/brand/nomad/land/walk-<w>.webp): where that picture lies on the land's, and each mark, near to far: x, y, half along, half across, and how it lies. */
+export interface Way { box: number[]; marks: number[][] }
 interface NightPic { w: number; h: number; top: number }
 
 const lin1 = (c: number): number => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
@@ -23,7 +23,7 @@ const mix = (a: number[], b: number[], t: number): number[] => a.map((v, i) => v
 
 // ---------------------------------------------------------------- how much of it her words have brought
 export const starsFor = (words: number): number => Math.floor(1000 * (1 - Math.exp(-Math.max(0, words) / 100000)));
-export const marksFor = (words: number, all: number): number => Math.floor(all * (1 - Math.exp(-Math.max(0, words) / 17500)));
+export const marksFor = (words: number, all: number): number => Math.floor(all * (1 - Math.exp(-Math.max(0, words) / 12000)));
 
 // ---------------------------------------------------------------- the hour
 // the glow on the horizon: a tight band, a low one over it and a wide one, each its color and its strength (NOMAD's table, Dec 25). Dusk is bright in the tight band alone, which lies lower than her
@@ -60,8 +60,8 @@ export const nightPic = (w: number): NightPic => (LAND.night as NightPic[])[w >=
 export interface Lie { k: number; x: number; y: number }
 /** It covers the window: by day hung from the top (the horizon high), by night stood on the foot (the horizon low). */
 export function lie(pic: { w: number; h: number }, W: number, H: number, from: 'top' | 'foot'): Lie { const k = Math.max(W / pic.w, H / pic.h); return { k, x: (W - pic.w * k) / 2, y: from === 'top' ? 0 : H - pic.h * k }; }
-const HOR = LAND_SET === 'line' ? 0.925 : 0.905;   // where the horizon stands in the night picture
-const SUN = LAND_SET === 'line' ? 0.585 : 0.55;   // and where along it the light is
+const HOR = 0.905;   // where the horizon stands in the night picture
+const SUN = 0.55;   // and where along it the light is
 export const nightHorizon = (W: number, H: number): number => { const p = nightPic(W), l = lie(p, W, H, 'foot'); return (l.y + HOR * p.h * l.k) / H; };
 
 // ---------------------------------------------------------------- the night sky, in linear light
@@ -114,7 +114,7 @@ export function hers(seed: number, k: number): Star[] {
 }
 const WHITE: RGB = [1, 0.95, 0.89], WARMC: RGB = [1, 0.8, 0.62], COOL: RGB = [0.8, 0.89, 1];
 /** One star, added to what is there. `dpr`: the canvas's pixels to one of the window's. */
-export function drawStar(ctx: CanvasRenderingContext2D, scratch: CanvasRenderingContext2D, s: Star, W: number, H: number, horizon: number, dpr: number, keep: (x: number, y: number) => number): boolean {
+export function drawStar(ctx: CanvasRenderingContext2D, scratch: CanvasRenderingContext2D, s: Star, W: number, H: number, horizon: number, dpr: number, keep: (x: number, y: number) => number, glow = 1): boolean {
   const x = s.x * W, y = s.y * horizon * H;
   const up = Math.min(1, Math.max(0, (horizon * H - y) / (horizon * H)));
   const f = s.f * (1 - Math.exp(-up / 0.13)) ** 1.5;   // paler and fewer toward the glow
@@ -125,7 +125,7 @@ export function drawStar(ctx: CanvasRenderingContext2D, scratch: CanvasRendering
   const sg = (0.62 + 0.36 * Math.sqrt(Math.min(1, f * 1.6))) * dpr, a = Math.min(f * k * 1.55, 1.6), halo = f > 0.22;
   const R = Math.ceil(halo ? 26 * dpr : 4 * sg) + 1, D = R * 2 + 1;
   const im = scratch.createImageData(D, D), d = im.data, T = tone();
-  const h1 = 0.024 * Math.min(1.2, f) * k, h2 = 0.0045 * Math.min(1.2, f) * k, q1 = 2 * (3.4 * dpr) ** 2, q2 = 2 * (8 * dpr) ** 2, q0 = 2 * sg * sg;
+  const h1 = 0.024 * Math.min(1.2, f) * k * glow, h2 = 0.0045 * Math.min(1.2, f) * k * glow, q1 = 2 * (3.4 * dpr) ** 2, q2 = 2 * (8 * dpr) ** 2, q0 = 2 * sg * sg;
   for (let j = 0, o = 0; j < D; j += 1) for (let i = 0; i < D; i += 1, o += 4) {
     const r2 = (i - R) ** 2 + (j - R) ** 2; let v = a * Math.exp(-r2 / q0); if (halo) v += h1 * Math.exp(-r2 / q1) + h2 * Math.exp(-r2 / q2);
     for (let n = 0; n < 3; n += 1) d[o + n] = T[Math.min(STEPS, (Math.sqrt(Math.min(1, v * c[n])) * STEPS) | 0)];

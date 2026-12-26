@@ -5,6 +5,7 @@
 // Her scroll is held: the line she is on (or the top line in view) keeps its height, and an untouched view comes back exactly when the menu closes.
 // THE RIGHT MENU TOO, ON A LAPTOP (Fable, Dec 25, 11:09 am: "as it already gives the left"). At 1600 and narrower, with the right menu open, the column narrows from its RIGHT edge (its left edge,
 // top and every line break unmoved) and the menu is 320, or what YIELD_FLOOR leaves; wider, nothing changes. One menu stands at a time there (store/menusDrawers.ts).
+import { settled } from './settle';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reorgFor } from '../reorg/flag';
 import { chromeK } from '../reorg/chromeScale';
@@ -43,10 +44,10 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
     const stage = stageRef.current;
     if (!screenplay || !stage) return;
     let fading = 0, last = '';
-    const apply = () => {
+    const look = (): boolean => {
       const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
       const cap = col?.parentElement;
-      if (!col || !cap) return;
+      if (!col || !cap) return false;
       const zoomed = col.dataset.zoom === 'true';
       // NOMAD N2's rule, as for a prose Page (DeskFrame): a menu of his floating from the point she pressed takes no room
       const floats = (a: string): boolean => document.documentElement.getAttribute('data-theme') === 'nomad' && document.documentElement.hasAttribute(a);
@@ -54,16 +55,16 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
       // the right menu takes room on a laptop alone: wider, it has its own beside the sheet
       const back = !front && backOpen && onePanelAt(window.innerWidth) && !floats('data-nomad-back-at');
       const side: Side = front ? 'l' : back ? 'r' : given.current.side;
-      const open = (front || back) && !zoomed && !!reorgFor(document.documentElement.getAttribute('data-theme'));
+      const open = (front || back) && !zoomed && !stage.hasAttribute('data-split') && !!reorgFor(document.documentElement.getAttribute('data-theme'));   // beside something both menus are out of sight, as for a prose Page
       const gave = stage.hasAttribute('data-yield');
       // as a prose page: a menu that closes because she typed does not resize the page under her keys, and the page comes back only once the menu has gone
       if (open || zoomed) held.current = false;
       else if (gave && given.current.px > 0 && performance.now() - typed.current < 400) held.current = true;
-      if (held.current) return;
+      if (held.current) return false;
       window.clearTimeout(fading);
       if (!open && !zoomed && gave) {
         const left = fadeLeftMs(given.current.side === 'r' ? '.wz-tutor-panel' : '.wz-sliver-panel');
-        if (left > 0) { fading = window.setTimeout(apply, left + 20); return; }
+        if (left > 0) { fading = window.setTimeout(apply, left + 20); return false; }
       }
       let give = 0, room = 0, half = 0;
       if (open) {
@@ -122,11 +123,16 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
       }
       // a size change here fires no observer on the stage: what measured the old edges is told once
       const key = `${open} ${side} ${give} ${room}`;
-      if (key !== last && (open || gave)) { last = key; document.dispatchEvent(new Event('wz-caret-moved')); document.dispatchEvent(new Event('wz-board-moved')); window.dispatchEvent(new Event('resize')); }
+      if (key === last || !(open || gave)) return false;
+      last = key;
+      return true;
     };
+    const apply = settled(look, () => { document.dispatchEvent(new Event('wz-caret-moved')); document.dispatchEvent(new Event('wz-board-moved')); window.dispatchEvent(new Event('resize')); });
     apply();
     const ro = new ResizeObserver(apply);
     ro.observe(stage);
+    const beside = new MutationObserver(apply);
+    beside.observe(stage, { attributes: true, attributeFilter: ['data-split'] });
     const onType = (e: KeyboardEvent) => { if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') typed.current = performance.now(); };
     const release = () => { typed.current = 0; if (!held.current) return; held.current = false; apply(); };
     document.addEventListener('keydown', onType, true);
@@ -135,7 +141,7 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
     window.addEventListener('resize', apply);
     document.addEventListener('wz-zoom-changed', apply);
     return () => {
-      window.clearTimeout(fading); ro.disconnect();
+      window.clearTimeout(fading); ro.disconnect(); beside.disconnect();
       document.removeEventListener('keydown', onType, true); document.removeEventListener('pointermove', release, true); document.removeEventListener('pointerdown', release, true);
       window.removeEventListener('resize', apply); document.removeEventListener('wz-zoom-changed', apply);
     };

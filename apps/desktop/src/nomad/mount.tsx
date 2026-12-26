@@ -20,6 +20,7 @@ import { landSvg } from './land';
 import { initRoom, readRoom } from './room';
 import { isNomad } from './flag';
 import { DoorsLayer } from './DoorsLayer';
+import { KeptOnLand } from './KeptStars';
 import { HereSign } from './HereSign';
 import { initKeys } from './keys';
 import { LAND_ATTR, NEW_LAND } from './newLand';
@@ -80,7 +81,7 @@ setInterval(tick, 30000);
 const doorsHost = document.createElement('div');
 doorsHost.id = 'nomad-doors';
 document.body.appendChild(doorsHost);
-ReactDOM.createRoot(doorsHost).render(<><DoorsLayer />{NEW_LAND ? null : <HereSign />}</>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
+ReactDOM.createRoot(doorsHost).render(<><DoorsLayer />{NEW_LAND ? <KeptOnLand /> : <HereSign />}</>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
 if (!NEW_LAND) initKeys();   // drawn again, its menus open where every look's do, and answer the same keys (Sliver.tsx, Tutor.tsx)
 initTabTip();   // the glyph tabs name themselves in a pop-up (nomad/tabTip.ts)
 // a Page opening lets the horizon catch up, in reduced motion and in Distraction Free (an act of departure, not writing)
