@@ -417,11 +417,14 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
     const persSrc = src('store/persistence/core.ts');
     // PARKED (Fable, Dec 24: the line also notes a row the small store would not hold, store/saveHerWords.ts). Was, verbatim:
     //   const anchor = 'for (const [r, json] of puts) { journalPut(name, r, token); known.set(r.id, json); }';
-    const anchor = 'for (const [r, json] of puts) { if (journalPut(name, r, token)) onlyInMemory.delete(`${name}:${r.id}`); else onlyInMemory.add(`${name}:${r.id}`); known.set(r.id, json); }';
+    // PARKED (FIX, Dec 26: a saved copy's row is told by its time and length, so what the window knows of a row is its `form`, not its serialisation). Was, verbatim:
+    //> const anchor = 'for (const [r, json] of puts) { if (journalPut(name, r, token)) onlyInMemory.delete(`${name}:${r.id}`); else onlyInMemory.add(`${name}:${r.id}`); known.set(r.id, json); }';
+    const anchor = 'for (const [r, , form] of puts) { if (journalPut(name, r, token)) onlyInMemory.delete(`${name}:${r.id}`); else onlyInMemory.add(`${name}:${r.id}`); known.set(r.id, form); }';
     if (!persSrc.includes(anchor)) { ok('FALSIFICATION M2: the mutation LANDED', false, 'anchor text not found'); return; }
     resetFakeIndexedDB(); installFakeEnv();
     const P = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser'], {
-      'store/persistence/core.ts': swap(anchor, 'for (const [r, json] of puts) { known.set(r.id, json); }'),
+    //>  (the swap as it stood, verbatim) 'store/persistence/core.ts': swap(anchor, 'for (const [r, json] of puts) { known.set(r.id, json); }'),
+      'store/persistence/core.ts': swap(anchor, 'for (const [r, , form] of puts) { known.set(r.id, form); }'),
     });
     await P.storageReady;
     globalThis.window.wrizoCreateJournalPage(PAGE('m2'));
