@@ -1,5 +1,5 @@
 import { dropSyncBase, getSyncBase, noteCursor, noteStamp, setBoardBase, setSyncBase, storedStamps, type Stamps } from './persistence/syncBase';
-import { getDirtyRecords, markClean, applyRemoteRecords, markAllJournalEntriesDirty, getJournalEntries, getSystemKind, applyAcknowledgedPurged, type DirtyRecords } from './persistence';
+import { getDirtyRecords, hasDirtyRecords, markClean, applyRemoteRecords, markAllJournalEntriesDirty, getJournalEntries, getSystemKind, applyAcknowledgedPurged, type DirtyRecords } from './persistence';
 import { getClientBuild, buildIsStale } from './clientBuild';
 import { isStaleClient, markStaleClient } from './staleClient';
 import { apiSync, SyncHttpError, type SyncResponse } from './api';
@@ -502,7 +502,10 @@ function onOnline(): void {
   void syncOnce();
 }
 function onVisible(): void {
-  if (document.visibilityState === 'visible') void syncOnce();
+  if (document.visibilityState === 'visible') { void syncOnce(); return; }
+  // WHAT SHE WROTE GOES WHEN SHE LEAVES (TRUST's second walk, Dec 25: a laptop shut mid-sentence kept the words, and a hidden window never sends). A moment later, so every editor has put its own words away
+  // first; only when something is unsent.
+  setTimeout(() => { if (hasDirtyRecords()) void syncOnce(); }, 0);
 }
 
 // Start syncing after login. Immediately does a full pull (lastSyncAt: null),
