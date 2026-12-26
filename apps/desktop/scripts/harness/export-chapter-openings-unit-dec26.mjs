@@ -197,6 +197,9 @@ try {
   const bare = S.formatted(story.pub(), { opening: 'drop', names: 'none', fresh: true });
   const h3 = S.publicationFile(bare, 'html', null).content;
   ok('CO13 with no names printed nothing opens so, in Word, the PDF or the Web Page', !/framePr/.test(word(bare).xml) && sizes(await S.publicationPrint(bare, null)).every((s) => s <= 12) && !/wz-drop/.test(h3), { cap: word(bare).paras.filter((p) => p.cap).map((p) => p.text) });
+  // (Fable, Dec 26, 3:44 am: the opening asks the part, not the pick: a name kept out of the file, as a preset's working name will be, takes no opening)
+  const some = story.pub(), fq = S.formatted({ ...some, parts: some.parts.map((p) => (p.name === 'The Fog' ? { ...p, bare: true } : p)) }, { opening: 'drop', fresh: true });
+  ok('CO15 a Section with no name printed takes no opening; the others keep theirs', fq.parts.find((p) => p.name === 'The Fog')?.opening === undefined && fq.parts.find((p) => p.name === 'The Lamp')?.opening === 'drop', fq.parts.map((p) => [p.name, !!p.bare, p.opening]));
 } catch (e) {
   ok('the check ran to its end', false, String(e?.stack ?? e).slice(0, 900));
 }

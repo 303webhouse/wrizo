@@ -327,7 +327,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const bookPicks: BookPicks = { cover, now: coverNow, pickCover: (c) => { takeCover(c); setAt(0); setSaid(null); }, said: authorSaid, say: (v) => { setAuthorSaid(v); setSaid(null); }, submitted: mine.name };
   const projectPicks: BookPicks = { ...bookPicks, pickCover: setProjectCover, ...(projectCover === undefined ? {} : { cover: projectCover, now: undefined }) };
   const coverShows = way === 'epub' && !!cover && !none && !hollow;   // the e-book's first screen, and its beginning behind it
-  const scope =worldProject || project ? (
+  const scope = worldProject || project ? (
     <ScopeSwitch world={inWorld} noWorld={!worldProject} onPick={(w) => { setInWorld(w); setInProject(false); setPanel(null); unrest(); }}
       project={project ? { on: inProject, pick: () => { setInProject(true); setInWorld(false); setPanel(null); unrest(); } } : undefined} />
   ) : undefined;

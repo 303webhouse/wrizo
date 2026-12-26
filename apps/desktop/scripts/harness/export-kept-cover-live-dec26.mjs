@@ -37,6 +37,8 @@ try {
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
     const rows = [['tp', 'Title Page', 'Ada Marsh\n14 Quay Street\n\n>< Keeping the Light\n>< by\n>< Ada Marsh', { template: 'title' }], ['c1', 'Chapter 1', TEXT(1), {}], ['c2', 'Chapter 2', TEXT(2), {}]];
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The Keeper'), p = W.wrizoCreateBinder(${J(DOC)}, 'essay', d.id, 'academic');
+      const q = W.wrizoCreateBinder('Harbor Notes', 'essay', d.id, 'academic');   // a second Document: This Project is offered only where there is one
+      W.wrizoCreateJournalPage({ id: 'h1', text: 'Ropes and tides.', createdAt: '2026-12-26T00:00:09.000Z', origin: 'project', source: 'page', projectId: q.id, orderIndex: 0, pageType: 'manuscript' });
       ${J(rows)}.forEach(([id, name, text, extra], i) => { W.wrizoCreateJournalPage({ id, text, createdAt: '2026-12-26T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: p.id, orderIndex: i, pageType: 'manuscript' }); const e = W.wrizoPatchEntry(id, {}); W.wrizoPatchEntry(id, { pageSettings: { ...(e.pageSettings || {}), name, ...extra } }); });
       return W.wrizoFlushNow(); })()`);
     await ev("window.wrizoTheme.set('machina'); window.machina2Clock?.('23:00'); null");
@@ -53,7 +55,7 @@ try {
     };
     const close = async () => { for (const t of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type: t, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await until(`!document.querySelector('${W}')`, 'closed', 5000); };
     const state = () => ev(`(() => { const r = document.querySelector('${W} [data-format-row="cover"]'); const img = document.querySelector('${W} [data-export-sheet="cover"] img');
-      return { chosen: r?.querySelector('[aria-checked="true"]')?.getAttribute('data-format-pick') ?? null, first: !!img && img.naturalWidth > 0, size: img ? [img.naturalWidth, img.naturalHeight] : null }; })()`);
+      return { scope: document.querySelector('${W}')?.getAttribute('data-scope') ?? null, chosen: r?.querySelector('[aria-checked="true"]')?.getAttribute('data-format-pick') ?? null, first: !!img && img.naturalWidth > 0, size: img ? [img.naturalWidth, img.naturalHeight] : null }; })()`);
     const settled = async () => { await until(`!!document.querySelector('${W} [data-export-sheet="cover"] img')?.naturalWidth`, 'the cover drawn', 8000); return state(); };
     const kept = () => ev(`JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((p) => p.title === ${J(DOC)})?.docSettings?.export?.cover ?? null`);
 
@@ -110,7 +112,7 @@ try {
     await hers();
     const returned = await state();
     ok('CL5 This Project shows This Page\'s cover until she picks there; hers there is not kept with the Page, and each window shows its own', project.first && J(project.size) === J(picked.size) && mine.first && J(mine.size) === J([1000, 1500]) && held === ref
-      && page.first && J(page.size) === J(picked.size) && returned.first && J(returned.size) === J([1000, 1500]), { project, mine, keptSame: held === ref, page, returned });
+      && project.scope === 'project' && mine.scope === 'project' && page.scope !== 'project' && returned.scope === 'project' && page.first && J(page.size) === J(picked.size) && returned.first && J(returned.size) === J([1000, 1500]), { project, mine, keptSame: held === ref, page, returned });
 
     await close(); await open();
     await press(`${W} [data-format-row="cover"] [data-format-pick="cover-none"]`, 1500);
