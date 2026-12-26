@@ -10,6 +10,7 @@
 //   WS6  no line's own height hangs below the bottom margin (the multiple's extra may, as in Word and LibreOffice)
 //   WS7  the window's Size row says 11 for the PDF, as for Word, and the Section names 14
 //   WS8  the Word file holds her words at 11 and its heading styles at 16 and 14
+//   WS9  lines typed one under another stand at 11 in Word too: the file's own size is 11, so no line break, paragraph mark or blank line of hers stands taller (Word makes a line as tall as the largest thing on it)
 // Run: node scripts/harness/export-word-sizes-unit-dec26.mjs  (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +23,7 @@ const SRC = path.join(DESKTOP, 'src');
 
 let count = 0, fails = 0;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 900)}]`}`); };
-const done = () => { const all = count === 8; console.log(fails || !all ? `\nEXPORT-WORD-SIZES-UNIT-DEC26 VERIFY: FAIL - ${fails}/${count} failed` : `\nEXPORT-WORD-SIZES-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || !all ? 1 : 0); };
+const done = () => { const all = count === 9; console.log(fails || !all ? `\nEXPORT-WORD-SIZES-UNIT-DEC26 VERIFY: FAIL - ${fails}/${count} failed` : `\nEXPORT-WORD-SIZES-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || !all ? 1 : 0); };
 
 const fontFile = (spec) => path.join(DESKTOP, 'node_modules', spec.replace(/\?url$/, ''));
 const near = (a, b, by = 0.05) => Math.abs(a - b) <= by;
@@ -133,5 +134,14 @@ try {
   const bytes = S.proseDocx(pub.title, pub.parts, null), xml = partOf(bytes, 'word/document.xml'), styles = partOf(bytes, 'word/styles.xml');
   const runs = [...xml.matchAll(/<w:r><w:rPr>(.*?)<\/w:rPr><w:t[^>]*>(Q\d{3})/g)].map((x) => x[1]);
   ok('WS8 the Word file holds her words at 11 and its heading styles at 16 and 14', runs.length === mark && runs.every((r) => r.includes('<w:sz w:val="22"/>')) && /w:styleId="Heading1">.*?<w:sz w:val="32"\/>/.test(styles) && /w:styleId="Heading2">.*?<w:sz w:val="28"\/>/.test(styles), { runs: runs.length, of: mark, first: runs[0] });
+
+  const typed = S.createBinder('Field Notes');
+  const note = S.createBinderPage(typed.id, 'manuscript');
+  const t = S.getJournalEntry(note.id);
+  S.saveJournalEntry({ ...t, text: 'First line of a note.\nSecond line, typed under it.\nThird.\n\nA paragraph on its own.', pageSettings: { ...t.pageSettings, size: 11, lineSpacing: 1.6 } });
+  const own = S.readPublication(note.id), x = partOf(S.proseDocx(own.title, own.parts, null), 'word/document.xml');
+  const ps = [...x.matchAll(/<w:p>.*?<\/w:p>/g)].map((m) => m[0]).filter((p) => /note|own/.test(p));
+  const base = /<w:rPrDefault><w:rPr>.*?<w:sz w:val="(\d+)"\/>/.exec(partOf(S.proseDocx(own.title, own.parts, null), 'word/styles.xml'))?.[1];
+  ok('WS9 typed lines: the file\'s own size is 11, so no line break or paragraph mark of hers stands taller', ps.length === 2 && base === '22' && ps.every((p) => !p.includes('<w:sz w:val="24"/>')), { base, paragraphs: ps });
 } catch (e) { ok('the run ended', false, String(e?.stack ?? e).slice(0, 700)); }
 done();
