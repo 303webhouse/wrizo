@@ -109,8 +109,9 @@ function offersTemplates(p: { id: string; name: string }): boolean {
   return special === 'title' ? titleOffers(style).length > 0 : special === 'sources' && !!layoutStyleFor(style);
 }
 
-/** A Section's words, "93 words": in Nomad's small menu the number alone (nomad-walk.css), so its name has the room; said whole to a screen reader and under the pointer. */
-function PartWords({ n, said }: { n: number; said: string }) {
+/** A Section's words, "93 words", or "Not begun", as the rail's list says it (Fable, Dec 26: a list says no zeros): in Nomad's small menu the number alone (nomad-walk.css), so its name has the room; said whole to a screen reader and under the pointer. */
+function PartWords({ n, said, none = '' }: { n: number; said: string; none?: string }) {
+  if (n === 0) return <span className="reorg-parts-words" data-none=""><span className="reorg-parts-words-w">{none}</span></span>;
   const i = said.indexOf(String(n));
   return i !== 0 ? <span className="reorg-parts-words">{said}</span> : <span className="reorg-parts-words" aria-label={said} title={said}>{n}<span className="reorg-parts-words-w">{said.slice(String(n).length)}</span></span>;
 }
@@ -648,7 +649,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foo
                   data-here-bar={scheme === 'default' ? 'brass' : undefined}>
                   <span className="reorg-parts-num">{p.n}</span>
                   <span className="reorg-parts-tag" aria-hidden="true"></span>
-                  <input ref={nameRef} type="text" className="reorg-parts-name reorg-parts-name-input" data-section-name="" maxLength={120} autoComplete="off"
+                  <input data-curls="page" ref={nameRef} type="text" className="reorg-parts-name reorg-parts-name-input" data-section-name="" maxLength={120} autoComplete="off"
                     value={draftName ?? p.name} placeholder={t('reorgUntitled')} aria-label={fill(t('reorgTopRename'), { name: t('reorgUntitled') })}
                     onChange={(e) => setDraftName(e.target.value)} onBlur={(e) => settleName(e.target.value, false)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settleName(e.currentTarget.value, true); } }} />
@@ -671,7 +672,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foo
                 {scriptList
                   ? <span className="reorg-parts-words" data-n={p.kind === 'script' ? scenes.get(p.id)?.length ?? 0 : undefined} title={p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : undefined}>{p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : ''}</span>
                   : buildsWorld(getJournalEntry(p.id) ?? {}) ? <span className="reorg-parts-words reorg-parts-builds" data-builds="">{t('refsBuildsItself')}</span>   // a Section from her world has no words of hers to count
-                  : <PartWords n={p.words} said={fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })} />}
+                  : <PartWords n={p.words} said={fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })} none={t('olNotBegun')} />}
               </button>
               )}
               {dropWords(p) && <span className="reorg-parts-droplabel" data-drop-label="" aria-hidden="true">{dropWords(p)}</span>}

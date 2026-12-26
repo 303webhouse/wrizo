@@ -11,6 +11,7 @@ const INSET = 12;   // the "..." sits this far inside the bar's right edge
 
 export function mountChrome(root: HTMLElement): void {
   let last = '';
+  let dotsH = 30;
   const update = () => {
     const bar = [...document.querySelectorAll<HTMLElement>('.chrome-top.sprint-nav')].find((b) => b.getBoundingClientRect().height > 0);
     if (!bar) {
@@ -23,7 +24,8 @@ export function mountChrome(root: HTMLElement): void {
     const laid = Math.round((r.top + lifted) * 10) / 10;
     const lift = document.querySelector('[data-corner-inline]') ? 0 : Math.max(0, laid);
     const glyph = document.querySelector<HTMLElement>('.gh-corner-glyph');
-    const gh = glyph ? glyph.getBoundingClientRect().height || 30 : 30;
+    const gh = (glyph ? glyph.getBoundingClientRect().height : 0) || dotsH;   // as last measured: between two Sections it is not there, and a guess restyled the window twice
+    dotsH = gh;
     const top = Math.max(0, (r.height - gh) / 2);
     const right = Math.max(0, innerWidth - r.right + INSET);
     const bottom = Math.round((r.height + Math.max(0, laid - lift)) * 10) / 10;

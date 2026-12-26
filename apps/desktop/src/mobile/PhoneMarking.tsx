@@ -104,7 +104,7 @@ export function PhoneMarking({ t, id, words, page }: { t: T; id: string; /** her
             <div className="mc-sheet-top"><span className="mc-label">{t('marksComment')}</span><button type="button" className="mc-ib" data-mc-markshut="" aria-label={t('mobileClose')} onClick={() => setWriting(null)}><Icon name="x" /></button></div>
             <div className="mc-sheet-scroll">
               <p className={`mc-mk-words wz-mk wz-mk-${colour}`}>{writing.words}</p>
-              <textarea className="mc-text" data-mc-note="" rows={4} maxLength={NOTE_CAP} autoFocus aria-label={t('marksBoxLabel')} value={note} onChange={(e) => setNoteText(e.target.value)} />
+              <textarea className="mc-text" data-mc-note="" data-curls="" rows={4} maxLength={NOTE_CAP} autoFocus aria-label={t('marksBoxLabel')} value={note} onChange={(e) => setNoteText(e.target.value)} />
               <div className="mc-swatches"><Swatches t={t} on={colour} pick={setColour} /></div>
             </div>
             <button type="button" className="mc-btn mc-solid" data-mc-markdone="" disabled={!note.trim()} onClick={() => { const p = writing, said = note; setWriting(null); make(p, colour, said); }}>{t('mobileDone')}</button>
@@ -117,7 +117,7 @@ export function PhoneMarking({ t, id, words, page }: { t: T; id: string; /** her
             <div className="mc-sheet-top"><span className="mc-label">{t('marksComment')}</span><button type="button" className="mc-ib" data-mc-markshut="" aria-label={t('mobileClose')} onClick={shut}><Icon name="x" /></button></div>
             <div className="mc-sheet-scroll">
               <p className={`mc-mk-words wz-mk wz-mk-${hers.c}`}>{shown(hers.q, 0, hers.q.length) || hers.q}</p>
-              <textarea className="mc-text" data-mc-note="" rows={4} maxLength={Math.max(NOTE_CAP, hers.note?.length ?? 0)} aria-label={t('marksBoxLabel')} value={note} onChange={(e) => setNoteText(e.target.value)} />
+              <textarea className="mc-text" data-mc-note="" data-curls="" rows={4} maxLength={Math.max(NOTE_CAP, hers.note?.length ?? 0)} aria-label={t('marksBoxLabel')} value={note} onChange={(e) => setNoteText(e.target.value)} />
               <div className="mc-swatches"><Swatches t={t} on={hers.c} pick={(c) => void change(id, (text, marks) => { const r = recolour(text, marks, open, c, now()); return r.act ? r.marks : null; })} /></div>
               <button type="button" className="mc-btn" data-mc-bin="" onClick={() => { const mine = open; setOpen(null); void change(id, (text, marks) => { const r = bin(text, marks, mine, now()); return r.act ? r.marks : null; }); }}>{t('marksBin')}</button>
             </div>

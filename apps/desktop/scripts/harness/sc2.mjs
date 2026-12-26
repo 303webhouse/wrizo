@@ -156,7 +156,8 @@ const PAGE_H = 11 * 96;    // 1056
 const ASPECT = 8.5 / 11;
 // SCRIPT, Dec 22: an ordinary Page's painted width at the windows this file uses (store/pageScale.ts: 62 percent of the stage at 1600 and under, a straight line to 1112 at 2560; under the frame's 1100 the
 // legacy prose column's 64vw). The sheet is held to these, its height to 11/8.5 of its width and its type to its width over 51. script-sheet-size-dec22.mjs holds the sheet to the prose page itself.
-const ORDINARY = { 1000: 640, 1100: 641, 1280: 746, 2200: 1048, 2560: 1112 };
+// (MOBILE-B, Dec 26) 600: the narrow column's sheet beside its scrollbar, the legacy leg now; 1000 stands as it did for any leg that names it
+const ORDINARY = { 600: 558, 1000: 640, 1100: 641, 1280: 746, 2200: 1048, 2560: 1112 };
 
 // THE FIXTURES ARE PINNED BY ELEMENT COUNT, NOT PAGE COUNT (Fable, 2026-07-25).
 // A controlled experiment holds its INPUT constant, and page count is an OUTPUT
@@ -903,7 +904,9 @@ await withHarness(async (app) => {
     ['1280 (the laptop reference)', LAPTOP_W, 'plateau'],
     ['2200 (wide)', 2200, 'plateau'],
     ['1280 · Flux', LAPTOP_W, 'flux'],
-    ['1000 (legacy, below the framed gate)', 1000, 'plateau'],
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26, one app at every width, Fable 12:12 am: the narrow look lives below 640 now). As it stood:
+    //> ['1000 (legacy, below the framed gate)', 1000, 'plateau'],
+    ['600 (legacy, below the framed gate)', 600, 'plateau'],
   ]) {
     await seedScript(app, 's2b-leg', 'INT. THE SAME ROOM - DAY', actionBody(BIG_ELS - 1), { width, theme });
     const leg = await app.evalJs(SEQ);

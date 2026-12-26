@@ -73,6 +73,8 @@ function noLandingIndex(body) {
   // THE RAIL THAT GROWS (MOBILE-B, Dec 25): a new writer's rail holds only the places with something in them. A file that does not ask keeps the whole rail it was
   // written against (window.__wrizoRailFull, read by src/reorg/railGrows.ts) unless WS_RAIL_GROWS=1 (scripts/harness/rail-grows-dec25.mjs).
   if (process.env.WS_RAIL_GROWS !== '1') flags += 'window.__wrizoRailFull=true;';
+  // CURLY QUOTES (Nick's yes, Dec 26): a file that does not ask keeps her marks as it types them (window.__wrizoStraightPin, read by src/store/curly.ts) unless WS_CURLY=1.
+  if (process.env.WS_CURLY !== '1') flags += 'window.__wrizoStraightPin=true;';
   // PIECE O (MOBILE-B, Dec 25): Settings keeps the account behind one row, closed. A file that does not ask finds it open, as the rows were written against
   // (window.__wrizoAccountOpen, read by components/cascade/SettingsPanel.tsx) unless WS_ACCOUNT_FOLD=1.
   if (process.env.WS_ACCOUNT_FOLD !== '1') flags += 'window.__wrizoAccountOpen=true;';

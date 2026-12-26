@@ -93,6 +93,8 @@ const CENSUS = {
   'store/importFile/make.ts': [1, 'a NEW Section made from a file she opened: bornPageSettings(), with its name and level; a new Page has no marks to drop'],
   'store/importFile/script/make.ts': [2, 'a NEW Title Page or script Section made from a screenplay file she opened: bornPageSettings(), with its name; a new Page has no marks to drop'],
   'store/importFile/scrivMake.ts': [2, 'a NEW Section or Page made from her Scrivener project: bornPageSettings(), with its name, level and the marks its own comments make; a new Page has no marks to drop'],
+  'reorg/copies/copyActs.ts': [2, 'a saved copy put back: the first spreads the Page\'s settings and sets the marks the copy holds, live ones only; the second names a NEW Page made from a copy over the settings it was born with (FIX, Save a Copy)'],
+  'store/savedCopies.ts': [1, 'the copy being kept, not a Page: her settings, marks and all, without what Track Changes keeps (Fable, Dec 26, 6:28 am)'],
 };
 function scanWriters(files) {
   const out = {};

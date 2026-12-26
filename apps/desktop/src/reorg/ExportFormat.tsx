@@ -38,7 +38,7 @@ function HeadField({ side, value, set }: { side: 'left' | 'right'; value: string
   return (
     <div className="wz-page-setup-row" data-format-row={`head-${side}`}>
       <label className="wz-page-setup-label" htmlFor={`wz-export-head-${side}`}>{t(side === 'left' ? 'exportHeadLeft' : 'exportHeadRight')}</label>
-      <input id={`wz-export-head-${side}`} type="text" autoComplete="off" spellCheck={false} className="wz-page-setup-text wz-export-author" data-export-head={side} value={typed ?? value}
+      <input data-curls="" id={`wz-export-head-${side}`} type="text" autoComplete="off" spellCheck={false} className="wz-page-setup-text wz-export-author" data-export-head={side} value={typed ?? value}
         onChange={(e) => { waiting.current = e.target.value; setTyped(e.target.value); window.clearTimeout(timer.current); timer.current = window.setTimeout(take, 500); }}
         onBlur={take} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); take(); } }} />
     </div>
@@ -155,7 +155,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
         {author && (
           <div className="wz-page-setup-row" data-format-row="author">
             <label className="wz-page-setup-label" htmlFor="wz-export-author">{t('exportAuthor')}</label>
-            <input id="wz-export-author" type="text" autoComplete="off" spellCheck={false} className="wz-page-setup-text wz-export-author" data-export-author="" value={author.value} onChange={(e) => author.set(e.target.value)} />
+            <input data-curls="" id="wz-export-author" type="text" autoComplete="off" spellCheck={false} className="wz-page-setup-text wz-export-author" data-export-author="" value={author.value} onChange={(e) => author.set(e.target.value)} />
           </div>
         )}
         <div className="wz-page-setup-row" data-format-row="face">

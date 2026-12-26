@@ -73,7 +73,7 @@ export function PhoneAppend({ t, id, name, onLeave }: { t: (term: DeskTermId) =>
       </header>
       {!kept && <p className="mc-dim mc-unkept" role="alert">{t('mobileNotKept')}</p>}
       {before.length > 0 && <div className="mc-before" data-mc-before="">{before.map((l, i) => <p key={i}>{l}</p>)}</div>}
-      <textarea className="mc-pad" data-mc-append="" aria-label={t('mobileWriteOn')} autoFocus value={text} onChange={(e) => type(e.target.value)} />
+      <textarea className="mc-pad" data-mc-append="" data-curls="" aria-label={t('mobileWriteOn')} autoFocus value={text} onChange={(e) => type(e.target.value)} />
     </div>
   );
 }

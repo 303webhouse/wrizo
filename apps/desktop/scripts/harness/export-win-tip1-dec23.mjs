@@ -42,6 +42,8 @@ await withHarness(async (app) => {
   const unreached = []; const shut = [];
   const at = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
   const press = async (sel, wait = 500) => { const p = await at(sel); if (!p) { unreached.push(sel); return false; } await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
+  // every ticked box is pressed, and no other (a Section with nothing in it opens unticked)
+  const untickAll = async (ids) => { for (const id of ids) if (await ev(`!!document.querySelector('[data-export-part="${id}"] input:checked')`)) await press(`[data-export-part="${id}"] input`, 400); };
   const hover = async (sel, wait = 800) => { const p = await at(sel); if (!p) { unreached.push(sel); return false; } await app.mouseMove(p.x, p.y); await sleep(wait); return true; };
   const stroke = async (name, code, vk, text) => { for (const t of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type: t, key: name, code, windowsVirtualKeyCode: vk, ...(t === 'keyDown' && text ? { text } : {}) }); await sleep(500); };
   const escape = () => stroke('Escape', 'Escape', 27);
@@ -189,7 +191,9 @@ await withHarness(async (app) => {
   const f1 = await fold();
   await press('[data-export-fold="out"]', 400);
   const f2 = await fold();
-  ok('TP7 the fold shuts and opens, and says how many Sections go out', !!f0 && f0.count === '3 of 3 Sections' && f1.open === 'false' && f1.rows === 0 && f2.open === 'true' && f2.rows === 3, { f0, f1, f2 });
+  // SUPERSEDED (Fable, Dec 26, 10:28: a Section with nothing in it stays home until she ticks it; the third here has no words), the old line verbatim:
+  //> ok('TP7 the fold shuts and opens, and says how many Sections go out', !!f0 && f0.count === '3 of 3 Sections' && f1.open === 'false' && f1.rows === 0 && f2.open === 'true' && f2.rows === 3, { f0, f1, f2 });
+  ok('TP7 the fold shuts and opens, and says how many Sections go out', !!f0 && f0.count === '2 of 3 Sections' && f1.open === 'false' && f1.rows === 0 && f2.open === 'true' && f2.rows === 3, { f0, f1, f2 });
 
   // ---- TP8, moving a Section ----
   const [s1, s2, s3] = ids;
@@ -247,7 +251,9 @@ await withHarness(async (app) => {
   // ---- TP11, stopped ----
   ids = await open();
   await openWindow();
-  for (const id of ids) await press(`[data-export-part="${id}"] input`, 400);
+  // SUPERSEDED (the same order: the empty Section opens unticked, so pressing every box would tick it), the old line verbatim:
+  //> for (const id of ids) await press(`[data-export-part="${id}"] input`, 400);
+  await untickAll(ids);
   const st = () => ev("({ empty: document.querySelector('[data-export-sheet]')?.getAttribute('data-export-sheet') ?? null, words: document.querySelector('[data-export-sheet=\"none\"]')?.textContent.trim() ?? null, box: document.querySelector('[data-export-before].is-stopped')?.textContent.trim() ?? null, name: !!document.querySelector('[data-export-name]'), go: !!document.querySelector('[data-export-go]'), fix: document.querySelector('[data-export-tickall]')?.textContent.trim() ?? null, pager: !!document.querySelector('[data-export-pager]') })");
   await frame('export-stopped-machina-2560');
   const s11 = await st();
@@ -353,7 +359,7 @@ await withHarness(async (app) => {
   //   !!g17 && g17.gap >= 8 && g17.tops.length === 5 && Math.abs(g17.tops[0] - g17.tops[1]) <= 1 && Math.abs(g17.tops[2] - g17.tops[3]) <= 1 && g17.hovered !== g17.rest, g17);
   ok('TP17 at 1366 a section head stands clear of the row above, a row\'s two card names stand on one line, and a card under the pointer fills',
     !!g17 && g17.gap >= 8 && g17.tops.length === 6 && Math.abs(g17.tops[0] - g17.tops[1]) <= 1 && Math.abs(g17.tops[2] - g17.tops[3]) <= 1 && Math.abs(g17.tops[4] - g17.tops[5]) <= 1 && g17.hovered !== g17.rest, g17);
-  for (const id of ids) await press(`[data-export-part="${id}"] input`, 400);
+  await untickAll(ids);
   await frame('export-stopped-machina-1366');
 
   ok('TP0 every page opened and every control was reached', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 10), shut });

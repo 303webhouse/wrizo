@@ -10,6 +10,7 @@ import { marksOfSettings, marksPatch } from '../../store/partMarks';   // her ma
 import { afterReplace, restoreAfterReplace } from '../../store/markOps';
 import { noteOwnAct, noteTakenBack, type OwnAct } from '../../store/ownAct';
 import { sameWord } from '../../store/plainQuotes';
+import { curlAll } from '../../store/curly';
 
 // FIND AND REPLACE INSIDE THE CURRENT DOC (reorg plan draft 2, section 3 item 4; the prototype's replaceHits). Only the words of the Doc she is in
 // are ever replaced (the menu passes this Doc's finds and nothing else); across a Project is a later bet. Each press is one step to undo. A find
@@ -45,6 +46,33 @@ function currentFinds(list: Hit[], text: string, q: string): number[] {
   if (list.length === was.length) return now;
   if (was.length !== now.length) return [];
   return list.map((h) => now[was.indexOf(h.at)]).filter((at): at is number => at !== undefined);
+}
+
+/** CURL THIS PAGE'S QUOTES (Fable, Dec 26, 11:58): every straight mark of these Sections (her prose alone: not a script, not a Board) turns by the rules she types by, in one step her Page's Ctrl + Z takes
+ *  back. Her marks and highlights stay with their words. Gives back how many turned. Never by itself. */
+export function curlQuotes(ids: readonly string[]): number {
+  const step: ReplaceStep = { before: {}, after: {}, scripts: {}, told: {} };
+  let n = 0;
+  for (const id of ids) {
+    const e = getJournalEntry(id);
+    if (!e || e.pageType === 'script' || e.pageType === 'board') continue;
+    const was = e.text ?? '', told = curlAll(was).reverse();
+    if (!told.length) continue;
+    let text = '', from = 0;   // joined once: a Section of ten thousand marks must not stand still
+    for (let i = told.length - 1; i >= 0; i -= 1) { const x = told[i]!; text += was.slice(from, x.start) + x.added; from = x.start + 1; }
+    text += was.slice(from);
+    const held = marksOfSettings(e.pageSettings);
+    const moved = held.length ? afterReplace(was, held, told, new Date().toISOString()) : null;
+    patchJournalEntry(id, text, moved ? marksPatch(e.pageSettings, moved.marks) : {});
+    if (moved) (step.held ??= {})[id] = held;
+    step.before[id] = was; step.after[id] = text; step.told[id] = told;
+    n += told.length;
+  }
+  if (!n) return 0;
+  flushNow();
+  step.act = { before: step.before, after: step.after, undo: () => takeBack(step), redo: () => doAgain(step) };
+  noteOwnAct(step.act);
+  return n;
 }
 
 /** Replace these finds (all of this Doc's, or one) with `put`. Returns what to say, or null when nothing was replaced. */

@@ -27,7 +27,8 @@ rows.push(script('one', 0, 'INT. KITCHEN - DAY\n\nShe waits by the window.'), sc
 const counted = [];
 const count = (t) => { const s = String(t ?? '').trim(); return s ? s.split(/\s+/).length : 0; };
 const api = {
-  getJournalEntries: () => rows.map((r) => ({ ...r })), getJournalEntry: (id) => { const r = rows.find((x) => x.id === id); return r ? { ...r } : null; },
+  //> (FIX, Dec 26: a Doc's Sections are found by a look that copies nothing, so the stand-in answers that look too. As it stood:) getJournalEntries: () => rows.map((r) => ({ ...r })), getJournalEntry: (id) => { const r = rows.find((x) => x.id === id); return r ? { ...r } : null; },
+  getJournalEntries: () => rows.map((r) => ({ ...r })), peekJournalEntries: () => rows, getJournalEntry: (id) => { const r = rows.find((x) => x.id === id); return r ? { ...r } : null; },
   getProject: (id) => ({ id, title: 'The Doc' }), getSystemKind: () => null, isPairedPlanBoard: () => false, isAutoSet: () => false,
   firstPlainLine: (t) => String(t).split('\n')[0],
 };

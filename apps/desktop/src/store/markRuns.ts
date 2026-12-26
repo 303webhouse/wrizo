@@ -108,9 +108,14 @@ export const isBreakLine = (line: string): boolean => BREAK.test(breakMark(line)
 /** How she may have the breaks printed, where not as she typed them (the Export window). */
 export type SceneAs = 'stars' | 'hash' | 'space';
 
+// A LINE WITH NONE OF THE MARKS' OWN CHARACTERS HOLDS NO MARK, and is told so at once (a book is thousands of such lines, and Publish and Export read every
+// one): a run needs one of * _ ~ ^ [ and an escape needs a backslash. What each reader answers is what it answered before (fix-press-marks-unit.mjs).
+const MAY_MARK = /[*_~^[]/;
+
 /** The positions of the escape backslashes on one line (each escapes the character right after it). */
 export function readEscapes(line: string): number[] {
   const out: number[] = [];
+  if (line.indexOf('\\') < 0) return out;
   for (let i = 0; i < line.length; i++) {
     if (line[i] === '\\' && i + 1 < line.length && ESCAPABLE.has(line[i + 1])) { out.push(i); i++; }
   }
@@ -152,6 +157,7 @@ function tokenize(line: string): Tok[] {
 
 /** Every run of every kind on one line, non-crossing, ordered by where it opens (outer before inner). */
 export function readMarks(line: string): MarkRun[] {
+  if (!MAY_MARK.test(line)) return [];
   const toks = tokenize(line);
   const found: MarkRun[] = [];
 
@@ -348,6 +354,7 @@ export function listNumbers(lines: readonly string[]): (ListNumber | null)[] {
 
 /** `text` with the markers of `runs` taken out (positions from readMarks on that same text): what the page SHOWS, as plain text. */
 export function removeMarkers(text: string, runs: MarkRun[], escapes: number[] = []): string {
+  if (runs.length === 0 && escapes.length === 0) return text;
   const cut = new Set<number>(escapes);
   for (const r of runs) {
     for (let k = 0; k < r.mark.length; k++) cut.add(r.open + k);
