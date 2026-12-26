@@ -16,7 +16,9 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 //> const GROUPS = [['turnSound', 'fade', 'railNames'], ['askDelete', 'noAi'], ['defaults', 'session'], ['fullScreen', 'download'], ['privacy', 'terms'], ['signOut'], ['delete']];
 // SUPERSEDED (MOBILE-B, Dec 25: piece O, the rail's foot: one row, one switch, no box; three headings and Your Account). The line as it stood, verbatim:
 //> const GROUPS = [['turnSound', 'fade', 'offerNames', 'railNames'], ['askDelete', 'noAi'], ['defaults', 'session'], ['fullScreen', 'download'], ['privacy', 'terms'], ['signOut'], ['delete']];
-const GROUPS = [['fade', 'railNames', 'turnSound', 'offerNames', 'noErasing', 'askDelete'], ['noAi'], ['defaults', 'session', 'fullScreen'], ['download', 'privacy', 'terms', 'signOut', 'delete']];
+// SUCCESSOR (Dec 26, Fable l124-fable-1: Writing gained one switch, the Section Questions). As it stood, verbatim:
+//> const GROUPS = [['fade', 'railNames', 'turnSound', 'offerNames', 'noErasing', 'askDelete'], ['noAi'], ['defaults', 'session', 'fullScreen'], ['download', 'privacy', 'terms', 'signOut', 'delete']];
+const GROUPS = [['fade', 'railNames', 'turnSound', 'offerNames', 'sectionQuestions', 'noErasing', 'askDelete'], ['noAi'], ['defaults', 'session', 'fullScreen'], ['download', 'privacy', 'terms', 'signOut', 'delete']];
 
 const READ = `(() => {
   const nums = (c) => { const m = (c.match(/-?[\\d.]+(e-?\\d+)?/g) || []).map(Number); return /^color\\(srgb/.test(c) ? [m[0] * 255, m[1] * 255, m[2] * 255, m[3] ?? 1] : [m[0] || 0, m[1] || 0, m[2] || 0, m[3] ?? 1]; };
@@ -28,7 +30,9 @@ const READ = `(() => {
   //> const named = (e) => e.matches('[data-turn-sound-option], .wz-cascade-turnsound .wz-cascade-switch, [data-switch="turnSound"]') ? 'turnSound' : e.matches('[data-fade-menus]') ? 'fade' : e.matches('[data-rail-names-switch]') ? 'railNames' : e.matches('[data-no-ai]') ? 'noAi'
   const named = (e) => e.matches('[data-turn-sound-option], .wz-cascade-turnsound .wz-cascade-switch, [data-switch="turnSound"]') ? 'turnSound' : e.matches('[data-fade-menus]') ? 'fade' : e.matches('[data-rail-names-switch]') ? 'railNames' : e.matches('[data-no-ai]') ? 'noAi' : e.matches('[data-offer-names]') ? 'offerNames'
     : e.matches('[data-defaults-fold]') ? 'defaults' : e.matches('.wz-reorg-session-fold') ? 'session' : e.matches('.wz-fullscreen-toggle') ? 'fullScreen' : e.matches('[data-download-everything]') ? 'download' : e.matches('a[href="#/privacy"]') ? 'privacy' : e.matches('a[href="#/terms"]') ? 'terms'
-    : e.matches('[data-delete-open]') ? 'delete' : e.matches('button.wz-cascade-action:not([data-cast-option]):not([data-support-copy])') && /sign out|log out/i.test(e.textContent || '') ? 'signOut' : e.matches('[data-no-erasing]') ? 'noErasing' : e.matches('.wz-cascade-switch[role="switch"]:not([data-share-doors]):not([data-totals-out])') ? 'askDelete' : null;
+    // SUCCESSOR (Dec 26: the Section Questions switch is not the ask before a delete). As it stood, verbatim:
+    //> : e.matches('[data-delete-open]') ? 'delete' : e.matches('button.wz-cascade-action:not([data-cast-option]):not([data-support-copy])') && /sign out|log out/i.test(e.textContent || '') ? 'signOut' : e.matches('[data-no-erasing]') ? 'noErasing' : e.matches('.wz-cascade-switch[role="switch"]:not([data-share-doors]):not([data-totals-out])') ? 'askDelete' : null;
+    : e.matches('[data-delete-open]') ? 'delete' : e.matches('button.wz-cascade-action:not([data-cast-option]):not([data-support-copy])') && /sign out|log out/i.test(e.textContent || '') ? 'signOut' : e.matches('[data-no-erasing]') ? 'noErasing' : e.matches('[data-section-questions]') ? 'sectionQuestions' : e.matches('.wz-cascade-switch[role="switch"]:not([data-share-doors]):not([data-totals-out])') ? 'askDelete' : null;
   const groups = [[]], seen = new Set();
   for (const e of body.querySelectorAll('*')) { if (e.matches('.wz-settings-gap, .wz-set-head, .wz-set-foot')) { if (groups[groups.length - 1].length) groups.push([]); continue; } const n = shown(e) ? named(e) : null; if (n && !seen.has(n)) { seen.add(n); groups[groups.length - 1].push(n); } }
   const column = body.getBoundingClientRect().width - parseFloat(getComputedStyle(body).paddingLeft) - parseFloat(getComputedStyle(body).paddingRight);
