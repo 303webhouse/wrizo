@@ -16,7 +16,7 @@ import { movingToSection } from '../reorg/menuCarry';
 import type { NamesHost } from '../reorg/ScriptNamesTab';
 import { setScriptHost } from '../reorg/scriptHost';
 import { underlineOnSheet } from '../reorg/ScriptRename';
-import { TAB_MAP, TYPE_CYCLE, cycleBackward, enterAfter, tabAfterWritten } from '../store/scriptKeys';
+import { TYPE_CYCLE, cycleBackward, enterAfter, tabAfterWritten, tabOnBlank } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
 import { copyText } from '../store/clipboard';
@@ -241,6 +241,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const restRef = useRef<(place: ScriptPlace) => void>(() => {});
   const moveRef = useRef<(at: number, hint: CaretHint) => void>(() => {});
   const zoomedRef = useRef(false);
+  const tabbed = useRef<string | null>(null);   // the blank line Tab has turned already (store/scriptKeys.ts tabOnBlank)
   const sentRef = useRef(false);   // the app put her somewhere in it itself (a find, a scene, Back): that is where she wants to be
   useEffect(() => {
     const line = takeJump(id), was = lineOn(id);
@@ -717,6 +718,7 @@ export function ScriptEditor({ id }: { id: string }) {
     if (e.key === 'Enter') {
       e.preventDefault();
       if (text.trim().length === 0) {
+        tabbed.current = null;
         retype(enterAfter(activeEl.t, form));
         return;
       }
@@ -739,7 +741,8 @@ export function ScriptEditor({ id }: { id: string }) {
     if (e.key === 'Tab' && !e.shiftKey) {
       e.preventDefault();
       if (text.trim().length === 0) {
-        retype(TAB_MAP[activeEl.t]);
+        retype(tabOnBlank(activeEl.t, form, tabbed.current === activeEl.id, elements[activeIndex - 1]?.t));
+        tabbed.current = activeEl.id;
         return;
       }
       // SCRIPT #2: a written line stays as it is, wherever the caret is in it; the next element opens below it
