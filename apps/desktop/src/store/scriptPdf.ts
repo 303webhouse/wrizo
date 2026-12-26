@@ -30,7 +30,7 @@ const COLUMNS = WIDTH_CH.action;                 // 60 characters: the text's wh
 const NUMBER_ROW = -3;                           // 0.5in under the paper's top edge
 // a scene's number (Fable, Dec 26) stands beside its heading's first line: at the left 0.7in in from the paper's edge, at the right just past the words' measure
 const NUMBER_LEFT = -8, NUMBER_RIGHT = COLUMNS + 2;
-type Marks = { numbers: ReadonlyMap<string, string>; sides: SceneSides };
+type Numbering = { numbers: ReadonlyMap<string, string>; sides: SceneSides };
 const TITLE_ROW = 18;                            // the title, about a third of the way down
 
 // what the screen draws of a line, as one column per character: composed accents, invisible format marks dropped, any blank a plain space
@@ -82,7 +82,7 @@ function frameRows(sectionId: string, elements: ScriptEl[], frames: ReadonlyMap<
 /** A sheet as it is laid: its lines, and the rows of frames with the line each row starts on. */
 interface Sheet { lines: SheetLine[]; rows: { row: number; set: FrameRow }[] }
 
-function laidSheets(elements: ScriptEl[], form?: ScriptForm, after: ReadonlyMap<string, FrameRow[]> = new Map(), marks?: Marks): Sheet[] {
+function laidSheets(elements: ScriptEl[], form?: ScriptForm, after: ReadonlyMap<string, FrameRow[]> = new Map(), numbering?: Numbering): Sheet[] {
   const byId = new Map(elements.map((e) => [e.id, e]));
   const sceneNo = new Map(elements.filter((e) => e.t === 'scene').map((e, i) => [e.id, i + 1]));
   const rowOf = new Map([...after.values()].flat().map((r) => [r.id, r]));
@@ -108,10 +108,10 @@ function laidSheets(elements: ScriptEl[], form?: ScriptForm, after: ReadonlyMap<
       if (head) { const n = sceneNo.get(el.id) ?? 1; out.push({ row, col: 0, text: sceneHead(n), scene: n }); }
       const all = wrapToLines(el.text, widthChFor(el.t, form));
       setLines(out, p.continues || p.continuedFrom ? all.slice(p.lineOffset, p.lineOffset + p.lines) : all, el.t, row + head, form);
-      const number = marks?.numbers.get(el.id);
-      if (marks && number !== undefined && !p.continuedFrom) {
+      const number = numbering?.numbers.get(el.id);
+      if (numbering && number !== undefined && !p.continuedFrom) {
         out.push({ row: row + head, col: NUMBER_LEFT, text: number });
-        if (marks.sides === 'both') out.push({ row: row + head, col: NUMBER_RIGHT, text: number });
+        if (numbering.sides === 'both') out.push({ row: row + head, col: NUMBER_RIGHT, text: number });
       }
       row += p.lines;
       if (p.more) { setLines(out, [MORE_MARK], 'character', row, form); row += 1; }
@@ -175,11 +175,11 @@ function frontSheets(name: string, text: string): SheetLine[][] {
 
 // the whole file's sheets: the title page and a play's front matter unnumbered, then the Parts' sheets, numbered as the screen numbers them: `before` counts the script's sheets ahead of the
 // first of these, and page one alone prints no number
-function numbered(title: SheetLine[], front: SheetLine[][], parts: { id: string; elements: ScriptEl[]; form?: ScriptForm; act: number; marks?: Marks }[], before: number, frames?: ReadonlyMap<string, PdfFrame[]>): Sheet[] {
+function numbered(title: SheetLine[], front: SheetLine[][], parts: { id: string; elements: ScriptEl[]; form?: ScriptForm; act: number; numbering?: Numbering }[], before: number, frames?: ReadonlyMap<string, PdfFrame[]>): Sheet[] {
   // a play's page reads act, scene, page (I-2-14), from its first; each act starts a new sheet, as each Section does
   const all = parts.flatMap((part) => {
     let scene = 1;
-    return laidSheets(part.elements, part.form, frameRows(part.id, part.elements, frames), part.marks).map((sheet) => {
+    return laidSheets(part.elements, part.form, frameRows(part.id, part.elements, frames), part.numbering).map((sheet) => {
       const heads = sheet.lines.filter((l) => l.scene !== undefined);
       const first = sheet.lines[0];
       // the scene the sheet opens in: frames at its top belong to the scene before the head under them
@@ -270,7 +270,7 @@ export async function scriptPdf(entryId: string, scope: 'page' | 'script', frame
     if (!sides || base.form) return base;
     const n = numberScenes(base.elements, scenes);
     scenes = n.count;
-    return { ...base, elements: n.elements, marks: { numbers: n.numbers, sides } };
+    return { ...base, elements: n.elements, numbering: { numbers: n.numbers, sides } };
   });
   const sheets = numbered(title, front.map((f) => f.lines), going, rest?.before ?? 0, frames);
   const faces = await loadFonts(parts.some((x) => scriptFormOf(x) === 'stage'));

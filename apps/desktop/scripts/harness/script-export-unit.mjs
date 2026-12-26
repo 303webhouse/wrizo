@@ -48,6 +48,8 @@ try {
   X = run(src, {
     './titlePage': run(read('../../src/store/titlePage.ts')),
     './scriptMetrics': run(read('../../src/store/scriptMetrics.ts'), { '../types': {} }),
+    // (Dec 26, scene numbers: the writer counts them with store/sceneNumbers.ts, run here as it is)
+    './sceneNumbers': run(read('../../src/store/sceneNumbers.ts'), { '../types': {} }),
     './scriptWhole': {
       scriptElements: (e) => (e.script ? e.script.scenes.flatMap((s) => [s.heading, ...s.body]) : []),
       hasScriptWords: (e) => !!e.script && e.script.scenes.some((s) => [s.heading, ...s.body].some((el) => el.text.trim())),
