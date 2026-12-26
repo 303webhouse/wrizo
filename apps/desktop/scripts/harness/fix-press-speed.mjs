@@ -80,6 +80,8 @@ try { await withHarness(async (app) => {
   };
   const pages = async () => { await ev("if (!document.querySelector('.wz-cascade-panel:not([data-visible=\"false\"]) .wz-one-open')) window.__tap('[data-reorg-rail] [data-category=\"reorg-docs\"]'); true"); await stand("!!document.querySelector('.wz-cascade-panel .wz-one-open')"); await settle(); };
 
+  const boards = async () => { await ev("if (!document.querySelector('.wz-cascade-panel .wz-onelist[data-onelist=boards] .wz-one-open')) window.__tap('[data-reorg-rail] [data-category=\"plan\"]'); true"); await stand("!!document.querySelector('.wz-cascade-panel .wz-one-open')"); await settle(); };
+
   // [name, how she stands before, the press, what she waits for]
   const PRESSES = [
     ['next Section (the foot link)', () => home(), "() => window.__tap('[data-part-foot] [data-part-go=\"ch02\"]')", "() => window.__words().startsWith('# Chapter 2')"],
@@ -89,7 +91,8 @@ try { await withHarness(async (app) => {
     ['open Feedback', () => home(), "() => window.wrizoOpenMenuAt('feedback')", "() => document.querySelector('.wz-tutor-panel[data-open=\"true\"] .wz-tutor-body')"],
     ['open Pages (the list)', () => home(), "() => window.__tap('[data-reorg-rail] [data-category=\"reorg-docs\"]')", "() => document.querySelector('.wz-cascade-panel:not([data-visible=\"false\"]) .wz-one-open')"],
     ['another Page from Pages', async () => { await home(); await pages(); }, "() => window.__row('Harbour notes').click()", "() => window.__words().startsWith('Harbour notes')"],
-    ['a Board from Pages (30 things)', async () => { await home(); await pages(); }, "() => { (window.__row('Wall 3') || window.__row('The Walls')).click(); }", "() => document.querySelectorAll('.desk-frame-stage .board-box').length >= 24"],
+    ['open Boards (the list)', () => home(), "() => window.__tap('[data-reorg-rail] [data-category=\"plan\"]')", "() => document.querySelector('.wz-cascade-panel:not([data-visible=\"false\"]) .wz-one-open')"],
+    ['a Board from Boards (24 Cards)', async () => { await home(); await boards(); }, "() => window.__row('Wall 3').click()", "() => document.querySelectorAll('.desk-frame-stage .board-box').length >= 24"],
     ['back from the Board', async () => { await home(); await ev("location.hash = '#/page/wall3'; true"); await stand("document.querySelectorAll('.board-box').length >= 24"); await settle(); }, "() => history.back()", "() => window.__words().startsWith('# Chapter 1') && !document.querySelector('.board-box')"],
     ['Draft to Revise', () => home(), "() => window.__tap('[data-mode-key=\"revise\"]')", "() => document.querySelector('[data-mode-key=\"revise\"][aria-selected=\"true\"]') && window.__words().startsWith('# Chapter 1')"],
     ['Revise to Publish', async () => { await home(); await ev("window.__tap('[data-mode-key=\"revise\"]'); true"); await settle(); }, "() => window.__tap('[data-mode-key=\"publish\"]')", "() => document.querySelector('[data-mode-key=\"publish\"][aria-selected=\"true\"]')"],
