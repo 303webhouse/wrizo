@@ -12,7 +12,7 @@ import { deskTerm } from '../store/deskLexicon';
 import { wordCount } from '../store/wordCount';
 import type { Project } from '../types';
 import { partsOfDoc } from './parts';
-import { readPublication } from './publishing';
+import { readPublication, type PubViewPart } from './publishing';
 import type { PubPlan } from './publishingText';
 import { docCalled } from '../store/docName';
 
@@ -113,13 +113,21 @@ export function changeIndex(docId: string, change: (i: BookIndex, at: string) =>
 
 /** The page each mention lands on, from the breaks the PDF is laid with (the same Page Setup, the same notes and figures). Undefined where a mention does not print. */
 const MARK = 0xf0000;
-export function pagesOfMentions(entryId: string, mentions: readonly Mention[], ids: readonly string[] | null = null, plan: PubPlan | null = null): (number | undefined)[] {
+// her picks for the whole file (the Export window, reorg/docFormat.ts), from the Sections going out onto a fresh reading of them
+const PICKS = ['face', 'size', 'page', 'justify', 'firstLine', 'nameAt', 'ownPage', 'bare', 'picked', 'dress'] as const;
+function asPicked(fresh: PubViewPart, out: PubViewPart | undefined): PubViewPart {
+  if (!out) return fresh;
+  const part: Record<string, unknown> = { ...fresh };
+  for (const k of PICKS) { if (out[k] === undefined) delete part[k]; else part[k] = out[k]; }
+  return part as unknown as PubViewPart;
+}
+export function pagesOfMentions(entryId: string, mentions: readonly Mention[], ids: readonly string[] | null = null, plan: PubPlan | null = null, as?: readonly PubViewPart[]): (number | undefined)[] {
   const by = new Map<string, { at: number; n: number }[]>();
   mentions.forEach((m, n) => { const list = by.get(m.section) ?? []; list.push({ at: m.start, n }); by.set(m.section, list); });
   const doc = readPublication(entryId, undefined, (id, text) => [...(by.get(id) ?? [])].sort((a, b) => b.at - a.at || b.n - a.n)
     .reduce((s, m) => s.slice(0, m.at) + String.fromCodePoint(MARK + m.n) + s.slice(m.at), text));
   if (!doc) return mentions.map(() => undefined);
-  const pages = markPages(doc.title, doc.parts, ids, plan);
+  const pages = markPages(doc.title, as ? doc.parts.map((p) => asPicked(p, as.find((q) => q.id === p.id))) : doc.parts, ids, plan);
   return mentions.map((_m, n) => pages.get(n));
 }
 
@@ -130,8 +138,8 @@ export { emptyIndex };
  *  (and only an entry with a "see" needs its mentions looked for, to say "See" or "See also"). */
 export interface PrintRow { id: string; term: string; depth: 0 | 1; pages: string; see: string[]; seeOnly: boolean }
 export interface PrintRun { letter: string; rows: PrintRow[] }
-export function indexPrint(entryId: string, docId: string, opts: { ids?: readonly string[] | null; plan?: PubPlan | null; numbers?: boolean } = {}): PrintRun[] {
-  const { ids = null, plan = null, numbers = true } = opts;
+export function indexPrint(entryId: string, docId: string, opts: { ids?: readonly string[] | null; plan?: PubPlan | null; numbers?: boolean; /** how she formats the file going out: the pages are counted in it */ as?: readonly PubViewPart[] } = {}): PrintRun[] {
+  const { ids = null, plan = null, numbers = true, as } = opts;
   const index = indexOf(docId), lines = indexLines(index);
   if (!lines.length) return [];
   const sections = indexedSections(docId).filter((s) => !ids || ids.includes(s.id)), cards = indexCards(docId);
@@ -141,7 +149,7 @@ export function indexPrint(entryId: string, docId: string, opts: { ids?: readonl
     const { all, dropped } = entryMentions(index.entries[l.id], sections, cards);
     return all.filter((m) => !dropped.has(m.key));
   });
-  const pages = numbers && per.some((list) => list.length) ? pagesOfMentions(entryId, per.flat(), ids, plan) : [];
+  const pages = numbers && per.some((list) => list.length) ? pagesOfMentions(entryId, per.flat(), ids, plan, as) : [];
   const groups: PrintRun[] = [];
   let k = 0;
   lines.forEach((l, i) => {

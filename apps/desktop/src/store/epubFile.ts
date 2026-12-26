@@ -2,7 +2,8 @@
 // What goes in each chapter is reorg/publishEpub.ts's; this file only lays the package around it. Pure: chapters in, bytes out (store/zipStore.ts).
 //   - `mimetype` is first and stored, as the format asks; the rest is stored too (the words are small, and the app carries no library to squeeze them).
 //   - The book's id is worked out from the Page's own, so a new export takes the old one's place on her reader. Nothing new is saved.
-//   - Margins, spacing, page numbers, headers and type are the reader's device's: the style sheet sets none of them.
+//   - Margins, spacing, page numbers, headers and type are the reader's device's: the style sheet sets none of them,
+//     but for what she picks herself in the Export window (Dec 25): her face, size, spacing and paragraphs.
 import { zipStore, type ZipFile } from './zipStore';
 
 export interface BookImage { name: string; data: Uint8Array }
@@ -22,6 +23,9 @@ export interface Book {
   author: string;
   chapters: readonly BookChapter[];
   images: readonly BookImage[];
+  /** her picks for the whole document, where she made them (reorg/docFormat.ts): rules after the book's own, and the files of an open face she chose */
+  css?: string;
+  fonts?: readonly BookImage[];
 }
 
 export const chapterFile = (i: number): string => `s${String(i + 1).padStart(3, '0')}.xhtml`;
@@ -102,6 +106,7 @@ export function epubFile(book: Book, at: Date = new Date()): Uint8Array {
     '<item id="css" href="style.css" media-type="text/css"/>',
     ...book.chapters.map((_, i) => `<item id="s${i + 1}" href="${chapterFile(i)}" media-type="application/xhtml+xml"/>`),
     ...book.images.map((im, i) => `<item id="i${i + 1}" href="${esc(im.name)}" media-type="image/jpeg"/>`),
+    ...(book.fonts ?? []).map((f, i) => `<item id="f${i + 1}" href="${esc(f.name)}" media-type="font/woff"/>`),
   ];
   const opf = `${XML}<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="en">\n<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n<dc:identifier id="book-id">${id}</dc:identifier>\n<dc:title>${esc(title)}</dc:title>\n<dc:language>en</dc:language>\n${book.author.trim() ? `<dc:creator>${esc(xmlSafe(book.author).trim())}</dc:creator>\n` : ''}<meta property="dcterms:modified">${at.toISOString().replace(/\.\d+Z$/, 'Z')}</meta>\n</metadata>\n<manifest>\n${items.join('\n')}\n</manifest>\n<spine toc="ncx">\n${book.chapters.map((_, i) => `<itemref idref="s${i + 1}"/>`).join('\n')}\n</spine>\n</package>\n`;
   const nav = document_(title, `<nav epub:type="toc" id="toc">\n${navList(rows)}\n</nav>`);
@@ -115,8 +120,8 @@ export function epubFile(book: Book, at: Date = new Date()): Uint8Array {
     file('EPUB/package.opf', opf),
     file('EPUB/nav.xhtml', nav),
     file('EPUB/toc.ncx', ncx),
-    file('EPUB/style.css', CSS),
+    file('EPUB/style.css', CSS + (book.css ?? '')),
     ...book.chapters.map((c, i) => file(`EPUB/${chapterFile(i)}`, document_(c.toc.trim() || title, c.body))),
-    ...book.images.map((im) => ({ name: `EPUB/${im.name}`, data: im.data })),
+    ...[...book.images, ...(book.fonts ?? [])].map((f) => ({ name: `EPUB/${f.name}`, data: f.data })),
   ], at);
 }

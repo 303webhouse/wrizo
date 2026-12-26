@@ -27,7 +27,7 @@ import { fromWorld } from './exportWorld';
 import { toWorldSection } from './worldDoor';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
+import { ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, wearPicked, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { ExportDrawingNote } from './ExportDrawingNote';
@@ -153,7 +153,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     return web ? (end < 0 ? text : text.slice(0, end + 4)) : text.slice(0, SHEETFUL);
   }, [way, doc, offKey, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { fillPictures(ref.current); }, [opens]);   // the pictures in the beginning shown
+  useEffect(() => { fillPictures(ref.current); wearPicked(opens); }, [opens]);   // the pictures in the beginning shown
+  useEffect(() => { wearPicked(book); }, [book]);
 
   // the manuscript's pages, set again when what goes out or what she told the window changes: at once the first time, then when her typing in the window pauses
   useEffect(() => {

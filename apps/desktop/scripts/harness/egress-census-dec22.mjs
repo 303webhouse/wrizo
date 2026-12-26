@@ -43,7 +43,9 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // Neither reads a Page, its settings or an entry, and neither sends anything.)
 // (PRESETS-B, Dec 24: components/animatic/record.ts, the Board that plays. At her press it records the stage into a video she downloads (store/download.ts); the stage holds her drawings and, painted by
 // components/animatic/paint.ts, her Cards' words. It reads no Page, no pageSettings and no entry, and sends nothing: blind by this list's rule, as store/figureArt.ts is.)
+// (EXPORT, Dec 25, her face in the PDF: store/pdfFaces.ts fetches the chosen face's own font files from the app itself, as store/prosePdfFonts.ts does its two. It reads no Page, no settings and no entry, and sends nothing.)
 const BLIND = [
+  'store/pdfFaces.ts',
   'mobile/PhoneShare.tsx',
   'store/importFile/picture.ts',
   'store/importFile/zipRead.ts',
