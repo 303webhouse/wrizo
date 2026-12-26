@@ -51,7 +51,7 @@ import type { PdfPage, ProsePdf } from '../store/prosePdf';
 import type { PdfFace } from '../store/pdfFaces';
 import { writers } from './writers';   // the Word and PDF writers, in their own file
 import { firstPlanOf } from '../store/planShowing';
-import { docCalled, unnamedDoc } from '../store/docName';
+import { docCalled, docTitle } from '../store/docName';
 import type { Cover } from './bookCover';
 import { withInk } from './publishInk';
 
@@ -290,7 +290,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     p.empty = false;
     p.view = `<span class="wz-toc">${toc.map((r) => `<span class="wz-toc-row" data-toc="${esc(r.id)}" style="--toc-level:${r.level}">${esc(r.name)}</span>`).join('\n')}</span>`;
   }
-  const title = made && set && !unnamedDoc(set.title) ? set.title : null;
+  const title = made && set ? docTitle(set) : null;
   return { docId: made && set ? set.id : null, title, name: (made && set ? docCalled(set) : parts[0]?.heading) ?? '', parts, ...(book !== null ? { book } : {}), ...(said ? { comments: said } : {}) };
 }
 
