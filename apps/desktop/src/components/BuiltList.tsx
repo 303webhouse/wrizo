@@ -12,7 +12,8 @@ export function BuiltContents({ rows, t, type }: { rows: readonly ContentsRow[];
     <div className="wz-built wz-built-contents" data-built-contents="" style={type}>
       <div className="wz-built-head" data-built-head=""><span>{t('refsBuildsItself')}</span></div>
       <div role="list">
-        {rows.map((r) => <div key={r.id} role="listitem" className="wz-toc-line" data-p={starts?.[r.id]} style={{ ['--toc-level' as string]: r.level }}><span>{r.name}</span></div>)}
+        {/* (a Section that puts nothing in her files is on no page, and is not listed: an empty Sources with nothing cited) */}
+        {rows.filter((r) => !starts || starts[r.id] !== undefined).map((r) => <div key={r.id} role="listitem" className="wz-toc-line" data-p={starts?.[r.id]} style={{ ['--toc-level' as string]: r.level }}><span>{r.name}</span></div>)}
       </div>
     </div>
   );
