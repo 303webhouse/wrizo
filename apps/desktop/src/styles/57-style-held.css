@@ -35,7 +35,8 @@
    step lighter than the menu it opens over. The list wears data-drawn for the drawn sheet's two sizes. */
 :root[data-theme]:not(#_) .reorg-dockind-menu :is(.reorg-dockind-sub > button, .reorg-dockind-group > button, .reorg-dockind-prow > button:first-child){ min-height:var(--drawn-h); padding-top:0; padding-bottom:0; font-size:var(--drawn-words); }
 :root[data-theme]:not(#_) .reorg-parts-tools + .reorg-parts-structure > .reorg-parts-structure-btn{ border-top:0; }
-:root[data-theme='nomad']:not(#_) .reorg-dockind-menu{ background:var(--drawn-fill); }
+/* opaque, or the Sections it opens over print through it: the dunes make --drawn-fill a 7% tint, so the step lighter is laid on the sheet's own ground (MAPS, the walk, Dec 25) */
+:root[data-theme='nomad']:not(#_) .reorg-dockind-menu{ background:linear-gradient(var(--drawn-fill), var(--drawn-fill)), var(--drawn-ground); }
 /* Section Settings says which Section: its name after the word, quieter, one line (Fable, Dec 22, 9:19 pm) */
 .reorg-text-fold-after{ flex:1 1 auto; min-width:0; margin-left:8px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-mid); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); text-transform:none; letter-spacing:0; }   /* at the row's size: 12 at 2560 was under the floor */
 /* Page Settings' rows at the drawn size in Nomad too (they read 12.5 beside the held rows' 15.5) */
