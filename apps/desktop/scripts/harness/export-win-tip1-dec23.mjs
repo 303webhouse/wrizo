@@ -177,7 +177,9 @@ await withHarness(async (app) => {
   const b6 = await ev("!!document.querySelector('[data-export-section-panel]')");
   await escape();
   const e6 = { card: await ev("!!document.querySelector('[data-export-section-panel]')"), window: await isOpen() };
-  ok('TP6 the PDF says its font in a row, with no "?"; Escape closes a Section\'s settings and not the window', a6.font === 'Courier Prime' && !a6.ask && !a6.card && b6 && !e6.card && e6.window, { a6, b6, e6 });
+  // SUPERSEDED (EXPORT, Dec 26; Fable, Dec 26, 4:08 am: "the PDF's plain face is Times New Roman, as the Word file's is"):
+  //> ok('TP6 the PDF says its font in a row, with no "?"; Escape closes a Section\'s settings and not the window', a6.font === 'Courier Prime' && !a6.ask && !a6.card && b6 && !e6.card && e6.window, { a6, b6, e6 });
+  ok('TP6 the PDF says its font in a row, with no "?"; Escape closes a Section\'s settings and not the window', a6.font === 'Times New Roman' && !a6.ask && !a6.card && b6 && !e6.card && e6.window, { a6, b6, e6 });
 
   // ---- TP7, a fold ----
   await choose('docx');
