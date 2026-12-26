@@ -105,7 +105,7 @@ try {
     const feet = [];
     for (const to of [0, 0.5, 1]) { feet.push(await ev(foot(to))); await sleep(350); }
     await frame('upright-page-820-end');
-    ok('U4 the Export button stands at the foot, in sight and pressable, at the top, the middle and the end', feet.every((f) => f && f.hit && f.b <= f.vh && f.t > f.vh * 0.75 && f.h >= 44), feet);
+    ok('U4 the Export button stands at the foot, in sight and pressable, at the top, the middle and the end', feet.every((f) => f && f.hit && f.b <= f.vh && f.vh - f.b <= 40 && f.h >= 44), feet);
 
     await press(`${W} [data-export-scope-pick="project"]`, 1800);
     await ev(`(() => { const c = document.querySelector('${W} .wz-export-cols'); if (c) c.scrollTop = 0; return null; })()`); await sleep(400);
@@ -115,7 +115,7 @@ try {
     for (const to of [0, 1]) { pfeet.push(await ev(foot(to))); await sleep(350); }
     await frame('upright-project-820-end');
     ok('U5 This Project: one column, its list open and Whole Document shut, its button at the foot', !!pj && !pj.wide.length && pj.cards.length === 6 && pj.folds.out?.open === true && pj.folds.whole?.open === false
-      && pj.picture && pj.picture.t > pj.folds.whole.b && pfeet.every((f) => f && f.hit && f.b <= f.vh && f.t > f.vh * 0.75), pj && { wide: pj.wide, folds: pj.folds, picture: pj.picture, pfeet });
+      && pj.picture && pj.picture.t > pj.folds.whole.b && pfeet.every((f) => f && f.hit && f.b <= f.vh && f.vh - f.b <= 40), pj && { wide: pj.wide, folds: pj.folds, picture: pj.picture, pfeet });
 
     await open(390, 844, true);
     const phone = await ev(LOOK);
@@ -135,7 +135,7 @@ try {
       await frame(`upright-${name}-820-top`);
       const f = await ev(foot(0));
       rooms[name] = { theme: await ev("document.documentElement.getAttribute('data-theme')"), wide: at?.wide, cards: at?.cards.map((c) => [c.w, c.h, c.cut, c.overlap, c.hit]), foot: f,
-        good: !!at && !at.wide.length && at.cards.length === 6 && at.cards.every((c) => !c.cut && !c.overlap && c.hit !== false && c.h >= 44) && !!f && f.hit && f.b <= f.vh && f.t > f.vh * 0.75 };
+        good: !!at && !at.wide.length && at.cards.length === 6 && at.cards.every((c) => !c.cut && !c.overlap && c.hit !== false && c.h >= 44) && !!f && f.hit && f.b <= f.vh && f.vh - f.b <= 40 };
     }
     ok('U8 in Arbor, Nomad and Flux: nothing wider than the window, the rows whole, the button at the foot', Object.values(rooms).every((r) => r.good), rooms);
 
@@ -148,20 +148,22 @@ try {
     await frame('upright-screenplay-820-top');
     const sfeet = [];
     for (const to of [0, 1]) { sfeet.push(await ev(foot(to))); await sleep(350); }
-    ok('U9 a screenplay: one column, its rows whole, Screenplay shut, the button at the foot', !!sc && !sc.wide.length && sc.cards.length >= 3 && sc.cards.every((c) => !c.cut && !c.overlap && c.h >= 44) && sc.folds.out?.open === true && sc.folds.layout?.open === false
-      && sfeet.every((f) => f && f.hit && f.b <= f.vh && f.t > f.vh * 0.75), sc && { wide: sc.wide, folds: sc.folds, cards: sc.cards.map((c) => [c.w, c.h, c.cut, c.overlap]), sfeet });
+    ok('U9 a screenplay: one column, its rows whole, Screenplay shut, the button at the foot', !!sc && !sc.wide.length && sc.cards.length >= 3 && sc.cards.every((c) => !c.cut && !c.overlap && c.h >= 44 && c.h <= 84) && sc.folds.out?.open === true && sc.folds.layout?.open === false
+      && sfeet.every((f) => f && f.hit && f.b <= f.vh && f.vh - f.b <= 40), sc && { wide: sc.wide, folds: sc.folds, cards: sc.cards.map((c) => [c.w, c.h, c.cut, c.overlap]), sfeet });
 
     await shut(); await finger(false); await app.emulateDpr(1, 1180, 820);
     await ev("location.hash = '#/page/b1'; null");
     await until("location.hash.includes('/page/b1') && !!document.querySelector('.board-box') && !document.querySelector('.wz-splash')", 'the Board', 30000);
     await sleep(2000);
     const up10 = await open(820, 1180, true);
+    const drawn = up10 && await until(`!!document.querySelector('${W} [data-export-sheet="pdf"] image')`, 'the drawing', 30000);
+    await sleep(600);
     const bd = await ev(LOOK);
     await frame('upright-board-820-top');
     const bfeet = [];
     if (up10) for (const to of [0, 1]) { bfeet.push(await ev(foot(to))); await sleep(350); }
-    ok('U10 a Board: one column, its rows whole, the button at the foot', up10 && !!bd && !bd.wide.length && bd.cards.length >= 3 && bd.cards.every((c) => !c.cut && !c.overlap && c.h >= 44)
-      && bfeet.length === 2 && bfeet.every((f) => f && f.hit && f.b <= f.vh && f.t > f.vh * 0.75), { up10, wide: bd?.wide, cards: bd?.cards.map((c) => [c.w, c.h, c.cut, c.overlap]), bfeet });
+    ok('U10 a Board: one column, its rows whole, the button at the foot', up10 && drawn && !!bd && !bd.wide.length && bd.cards.length >= 3 && bd.cards.every((c) => !c.cut && !c.overlap && c.h >= 44)
+      && bfeet.length === 2 && bfeet.every((f) => f && f.hit && f.b <= f.vh && f.vh - f.b <= 40), { up10, drawn, wide: bd?.wide, cards: bd?.cards.map((c) => [c.w, c.h, c.cut, c.overlap]), bfeet });
     await finger(false);
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
