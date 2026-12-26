@@ -69,7 +69,9 @@ const CENSUS = {
   'pages/PageEditor.tsx': ['replace' /* her words in a Characters or Timeline Section, replaced by the one that builds itself (TRUST, Dec 24) */, 'replace' /* her words in a References Section, likewise (Dec 23) */],
   // PARKED (TRUST, Dec 25; Delete Board left the right-click, Fable 2:51 am, and its dead code went with it), the old line verbatim:
   //>'components/BoardEditor.tsx': ['trash' /* a card (menu Delete, Delete key) */, 'delete' /* one card out of the Trash */, 'delete' /* one Page out of the Trash */, 'delete' /* Empty Trash */, 'trash' /* Delete Board */],
-  'components/BoardEditor.tsx': ['trash' /* a card (menu Delete, Delete key) */, 'delete' /* one card out of the Trash */, 'delete' /* one Page out of the Trash */, 'delete' /* Empty Trash */],
+  // PARKED (VISUAL-B, Dec 26; several Cards: one ask more on a Board, and Fable's patch 2 gives the Trash Board one for several). As it stood:
+  //>'components/BoardEditor.tsx': ['trash' /* a card (menu Delete, Delete key) */, 'delete' /* one card out of the Trash */, 'delete' /* one Page out of the Trash */, 'delete' /* Empty Trash */],
+  'components/BoardEditor.tsx': ['trash' /* a card (menu Delete, Delete key) */, 'trash' /* several Cards in her hand, where one holds words */, 'delete' /* one card out of the Trash */, 'delete' /* one Page out of the Trash */, 'delete' /* several out of the Trash */, 'delete' /* Empty Trash */],
   'components/cascade/PlanPanel.tsx': ['trash' /* a Board row */],
   'components/ConnectionsDrawerPanel.tsx': ['remove' /* remove a link or graft */, 'remove' /* remove a doc asset */],
   'components/DrawerActions.tsx': ['trash' /* a Page, from the Actions row and the Text tab */],
