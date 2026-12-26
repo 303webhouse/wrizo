@@ -16,12 +16,16 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
+// PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+//> const g = document.querySelector('.wz-tutor-grip'), b = document.querySelector('.board-canvas-wrap'), p = document.querySelector('.wz-tutor-panel'), s = document.querySelector('.desk-frame-stage');
+// PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+//> open: g?.getAttribute('aria-expanded') === 'true' }; })()`;
 const PROBE = `(() => { const round = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((n) => Math.round(n)); };
-  const g = document.querySelector('.wz-tutor-grip'), b = document.querySelector('.board-canvas-wrap'), p = document.querySelector('.wz-tutor-panel'), s = document.querySelector('.desk-frame-stage');
+  const g = document.querySelector('[data-board-edge=bring]'), b = document.querySelector('.board-canvas-wrap'), p = document.querySelector('.wz-tutor-panel'), s = document.querySelector('.desk-frame-stage');
   const pr = p?.getBoundingClientRect(); let missed = 0;
   if (pr) for (const fx of [0, 0.5, 1]) for (const fy of [0, 0.5, 1]) { const x = pr.left + 6 + fx * (pr.width - 12), y = pr.top + 6 + fy * (Math.min(pr.bottom, innerHeight) - pr.top - 12); const at = document.elementFromPoint(x, y); if (!at || !p.contains(at)) missed += 1; }
   return { theme: document.documentElement.getAttribute('data-theme'), vw: document.documentElement.clientWidth, stage: round(s), grip: round(g), board: round(b), panel: round(p), missed,
-    open: g?.getAttribute('aria-expanded') === 'true' }; })()`;
+    open: g?.getAttribute('aria-pressed') === 'true' }; })()`;
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -40,7 +44,9 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
     await ev("location.hash = '#/page/mb-1'");
-    await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-tutor-grip')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+    // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+    //> await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-tutor-grip')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+    await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('[data-board-edge=bring]')", { label: 'the Board', timeout: 20000 }).catch(() => {});
     await sleep(2000);
     const rest = await ev(PROBE);
     if (rest.open) { await press(rest.grip); return ev(PROBE); }
@@ -49,7 +55,9 @@ await withHarness(async (app) => {
   const outside = (s) => !!s.panel && !!s.board && s.panel[0] >= s.board[2] - 1;
   const inside = (s) => !!s.panel && s.panel[2] <= s.vw;
   // (Nick, Dec 4) the open Back lies over the Board's right side: it ends on the Board's outer edge and starts inside it
-  const over = (s) => !!s.panel && !!s.board && Math.abs(s.panel[2] - s.board[2]) <= 2 && s.panel[0] > s.board[0] && s.panel[0] < s.board[2];
+  // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+  //> const over = (s) => !!s.panel && !!s.board && Math.abs(s.panel[2] - s.board[2]) <= 2 && s.panel[0] > s.board[0] && s.panel[0] < s.board[2];
+  const over = (s) => !!s.panel && !!s.board && !!s.grip && s.panel[2] <= s.grip[0] + 1 && s.grip[0] - s.panel[2] <= 12 && s.panel[0] > s.board[0] && s.panel[0] < s.board[2];
 
   for (const [w, h] of [[2560, 1440], [1920, 1080], [1366, 768]]) {
     const at = `[Machina ${w}]`;
@@ -60,7 +68,9 @@ await withHarness(async (app) => {
     const open = await ev(PROBE);
     console.log(`INFO  ${at} rest ${J(rest)}`);
     console.log(`INFO  ${at} open ${J(open)}`);
-    ok(`${at} a real press on the tab opens the Back`, open.open, { rest, open });
+    // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+    //> ok(`${at} a real press on the tab opens the Back`, open.open, { rest, open });
+    ok(`${at} a real press on the square opens the Back`, open.open, { rest, open });
     if (w === 2560) {
       ok(`M1 ${at}: the Board's rect is exactly what it was`, J(open.board) === J(rest.board), { rest: rest.board, open: open.board });
       // PARKED (Nick, Dec 4: a Board takes the room in Machina and Arbor too, each menu lying over it, as Flux's has since #139; plan cleared by Fable, 8:32 pm). The line, verbatim:
@@ -71,7 +81,9 @@ await withHarness(async (app) => {
     if (w === 1920) {
       // PARKED (Nick, Dec 4: a Board takes the room in Machina and Arbor too, each menu lying over it, as Flux's has since #139; plan cleared by Fable, 8:32 pm). The line, verbatim:
       //  ok(`M5 ${at}: the Back runs out to within 24 px of the window's edge, outside the Board`, outside(open) && inside(open) && open.vw - open.panel[2] <= 24, open);
-      ok(`M5 ${at} [successor]: the Back ends on the Board's outer edge, within 48 px of the window's edge`, over(open) && inside(open) && open.vw - open.panel[2] <= 48, open);
+      // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+      //> ok(`M5 ${at} [successor]: the Back ends on the Board's outer edge, within 48 px of the window's edge`, over(open) && inside(open) && open.vw - open.panel[2] <= 48, open);
+      ok(`M5 ${at} [successor]: the Back ends at its squares, within 110 px of the window's edge`, over(open) && inside(open) && open.vw - open.panel[2] <= 110, open);
       ok(`M3 ${at}: all of the Back takes the pointer`, !!open.panel && open.missed === 0, open);
     }
     // PARKED (Nick, Dec 4: a Board takes the room in Machina and Arbor too, each menu lying over it, as Flux's has since #139; plan cleared by Fable, 8:32 pm). The line, verbatim:
@@ -91,7 +103,9 @@ await withHarness(async (app) => {
   console.log(`INFO  [Machina 2560 to 1920, open] ${J(narrowed)}`);
   // PARKED (Nick, Dec 4: a Board takes the room in Machina and Arbor too, each menu lying over it, as Flux's has since #139; plan cleared by Fable, 8:32 pm). The line, verbatim:
   //  ok('M6: made narrower with the Back open, the Back stays inside the window and outside the Board', narrowed.open && outside(narrowed) && inside(narrowed) && narrowed.vw === 1920, narrowed);
-  ok('M6 [successor]: made narrower with the Back open, the Back stays inside the window, on the Board\'s outer edge', narrowed.open && over(narrowed) && inside(narrowed) && narrowed.vw === 1920, narrowed);
+  // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+  //> ok('M6 [successor]: made narrower with the Back open, the Back stays inside the window, on the Board\'s outer edge', narrowed.open && over(narrowed) && inside(narrowed) && narrowed.vw === 1920, narrowed);
+  ok('M6 [successor]: made narrower with the Back open, the Back stays inside the window, at its squares', narrowed.open && over(narrowed) && inside(narrowed) && narrowed.vw === 1920, narrowed);
 });
 
 let bad = 0;
