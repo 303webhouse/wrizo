@@ -2,7 +2,7 @@
 //   F1  "script", "new script", "screenplay": New Script stands first in What You Can Do
 //   F2  Enter there, and she is in a new script, her caret in its first line; what she types is in it
 //   F3  on a script "check this script" opens Feedback with its button lit and nothing changed in her words
-//   F5  "stage play", "play" and "one-act play" find the play's own preset first, never a screenplay
+//   F5  "stage play" and "one-act play" find the play's own preset first, never a screenplay ("play" alone still finds New Script first, by "screenplay": L125)
 //   F4  control: "new page" still finds New Page first, "new board" New Board, and on a Page of prose the script's check is not offered
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -18,9 +18,9 @@ try {
     await app.emulateDpr(1, 1366, 768);
     for (const theme of ['machina', 'nomad']) {
       const tag = `[${theme}]`; await app.goto('/'); await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-nomad','1'); localStorage.setItem('wrizo-nomad-tour-seen','1'); localStorage.setItem('wrizo-theme','${theme}'); null`); await app.reload(); await soft("!document.querySelector('.wz-splash')", 25000); await sleep(1800);
-      const o = {}; for (const q of ['script', 'new script', 'screenplay', 'new page', 'new board', 'stage play', 'play', 'one-act play']) { o[q] = await ask(q); await esc(); }
+      const o = {}; for (const q of ['script', 'new script', 'screenplay', 'new page', 'new board', 'stage play', 'one-act play']) { o[q] = await ask(q); await esc(); }
       ok(`${tag} F1 "script", "new script" and "screenplay" find New Script first`, ['script', 'new script', 'screenplay'].every((q) => /^New Script/.test(o[q][0] ?? '')), o);
-      ok(`${tag} F5 "stage play", "play" and "one-act play" find a play first`, /^Stage Play/.test(o['stage play'][0] ?? '') && /Play/.test(o.play[0] ?? '') && !/^New Script/.test(o.play[0] ?? '') && /^One-Act Play/.test(o['one-act play'][0] ?? ''), { a: o['stage play'], b: o.play, c: o['one-act play'] });
+      ok(`${tag} F5 "stage play" and "one-act play" find a play first`, /^Stage Play/.test(o['stage play'][0] ?? '') && /^One-Act Play/.test(o['one-act play'][0] ?? ''), { a: o['stage play'], c: o['one-act play'] });
       ok(`${tag} F4 control: "new page" and "new board" find their own first`, /^New Page/.test(o['new page'][0] ?? '') && /^New Board/.test(o['new board'][0] ?? ''), o);
       await ask('new script'); await app.key('Enter'); await soft("!!document.querySelector('.script-el-active')"); await sleep(1500); const at = await ev("document.activeElement === document.querySelector('.script-el-active')"); await app.typeKeys('int. bell tower - night\nThe bell rang once.'); await sleep(1200); const w = await words();
       ok(`${tag} F2 Enter opens a new script with her caret in it, and her words are there`, at && /^INT\. BELL TOWER - NIGHT\|The bell rang once\.$/i.test(w), { at, w });
