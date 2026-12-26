@@ -12,7 +12,7 @@ mkdirSync(OUT, { recursive: true });
 const LOG = path.join(OUT, `walk-${(process.env.W640_LOOKS || 'machina').slice(0, 4)}.txt`);
 const log = (s) => { console.log(s); appendFileSync(LOG, s + '\n'); };
 const LOOKS = (process.env.W640_LOOKS || 'machina,plateau').split(',');
-const WIDTHS = [[1000, 700], [960, 1040], [820, 900], [683, 700]];
+const WIDTHS = process.env.W640_WIDTHS ? process.env.W640_WIDTHS.split(',').map((x) => x.split('x').map(Number)) : [[1000, 700], [960, 1040], [820, 900], [683, 700]];
 
 const PROBE = `(() => {
   const R = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 1 && getComputedStyle(e).visibility !== 'hidden' ? [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] : null; };
