@@ -1,9 +1,8 @@
-import { bookMargins, hersOf, isBook, noteMark, notesAt, proseDocWithNotes, smallFirst, splitCap, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg } from './proseDoc';
+import { HEADING_POINTS, bookMargins, hersOf, isBook, noteMark, notesAt, proseDocWithNotes, smallFirst, splitCap, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg } from './proseDoc';
 import { CHAR_PT, measureText, missingGlyphs, sheetOf, writePdf, type PdfFont, type PdfImage, type PdfRule, type PdfRun } from './pdfWriter';
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 import type { PdfFace } from './pdfFaces';
 import { placeInk } from './inkMarks';
-import { headingPoints } from './pageGeometry';
 
 // THE PROSE PDF (D7). Its plain face is Times New Roman, as the Word file's is (Fable, Dec 26, 4:08 am; Tinos, which has its widths), measured, at Word's single line (13.8 pt at 12). Courier Prime, the face ruled Dec 2,
 // is fixed-pitch, so a line there is a count of characters (one inch is 65 a line, 0.684 is 71, 1.526 is 54): it is what she picks under Font or for a Submission. US Letter, her margins, her line spacing (times her number; a blank 12 pt between paragraphs), her page number, header and foot
@@ -23,7 +22,7 @@ let body = 12;   // the size of her words in this file: 12, or the one she picke
 // break their lines and pages at the same words. Courier picked for the whole file, a guide's paper and a manuscript are set at one size, as before
 let sized = false;
 const firstOf = (b: Block): Seg | undefined => b.lines[0]?.[0] ?? b.figure?.head[0]?.[0] ?? b.figure?.rows[0]?.[0]?.[0] ?? b.figure?.beside?.[0]?.[0] ?? b.figure?.above[0]?.[0];
-const wordsOf = (b: Block): number => (sized ? firstOf(b)?.points ?? (b.heading ? headingPoints(b.heading) : b.size ?? body) : b.size ?? body);
+const wordsOf = (b: Block): number => (sized ? firstOf(b)?.points ?? (b.heading ? HEADING_POINTS[b.heading - 1] ?? 12 : b.size ?? body) : b.size ?? body);
 const famOf = (s: Seg): number => (herSet && s.font && !s.dress ? herSet.families.get(s.font) ?? 0 : 0);
 function gather(base: readonly PdfFont[], hers: ReadonlyMap<string, PdfFace>): HerSet {
   const faces = [...new Set(hers.values())];

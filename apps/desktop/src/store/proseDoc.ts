@@ -428,7 +428,7 @@ function flushFirst(words: Block[], named: boolean): void {
 }
 
 /** The heading styles of the Word file, in points (store/proseDocx.ts LEVELS). */
-const HEADING_POINTS = [16, 14, 13, 12, 12, 12];
+export const HEADING_POINTS = [16, 14, 13, 12, 12, 12];
 /** HER FACE AND SIZE, PICKED, GO TO EVERY STRETCH: the title, the Plan, the names, the words, the tables, the notes (at the notes' own size) and what she attached; a font or a size she set on a stretch of
  *  words goes with the rest, and a heading is no smaller than its words */
 function restyle(blocks: readonly Block[], notes: readonly Seg[][], face: string | undefined, size: number | undefined, paper: boolean): void {
