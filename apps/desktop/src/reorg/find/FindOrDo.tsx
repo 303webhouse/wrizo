@@ -28,7 +28,10 @@ import { FIND_TOOLS, nearTool, type FindIcon, type FindTool } from './findTools'
 import { presetFinds } from './findPresets';
 import { guideAsked, PAPER_IN, paperAsked, type PaperStyle } from './findPapers';
 import { typeOfPage } from '../styleHold';
-import { styleGuideOf } from '../docSettings';
+import { menuTypeOf, setDocSetting, styleGuideOf } from '../docSettings';
+import { middleOf, pageHasInk } from '../middleTab';
+import { middleTabToKeep, type PageType } from '../pageTypes';
+import { flushAll } from '../../store/flushRegistry';
 import { GUIDE_WORD } from '../HeldRows';
 import { newList, newNames, newTag } from '../newWindow/newList';
 import { rememberUsed } from '../doors/doorMemory';
@@ -128,6 +131,7 @@ const PATHS: Record<FindIcon | 'book', ReactNode> = {
   page: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></>,
   card: <><path d="M4 6h16v12H4z" /><path d="M8 10h8M8 14h5" /></>,   // a Card's own mark (components/board/BoardEdge.tsx); three of them are a Board
   line: <><path d="M6 18L18 6" /><circle cx="5" cy="19" r="1.5" /><circle cx="19" cy="5" r="1.5" /></>,
+  graph: <><path d="M4 20h16" /><path d="M7 17v-5" /><path d="M12 17V7" /><path d="M17 17v-8" /></>,
   picture: <><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 3-3 4 4" /></>,
   book: <><path d="M12 6c-2-1.5-5-1.5-8 0v13c3-1.500 6-1.500 8 0" /><path d="M12 6c2-1.500 5-1.500 8 0v13c-3-1.500-6-1.500-8 0z" /></>,
 };
@@ -182,6 +186,23 @@ function openHome(tool: FindTool): void {
   window.setTimeout(next, 60);
 }
 
+/** "Chart", one press (Fable, Dec 26): Figures takes the middle of her menu (her pick, as Page Settings makes it), Draft where she was in Free Write, and an empty chart opens where her caret was with the keyboard in its first box. */
+function newChart(page: string): void {
+  flushAll();   // her words are written before her setting is
+  if (middleOf(page) !== 'figures') setDocSetting(page, { middleTab: middleTabToKeep(menuTypeOf(page) as PageType | null, 'figures', pageHasInk(page)) });
+  let tries = 0;
+  const next = (): void => {
+    const make = document.querySelector<HTMLElement>('[data-figure-make="chart"]');
+    if (make) { make.click(); return; }
+    const shut = document.querySelector<HTMLElement>('.wz-sliver-grip[aria-expanded="false"]'), tab = document.querySelector<HTMLElement>('#wz-sliver-tab-figures');
+    if (shut) shut.click();
+    else if (tab) { if (!['aria-pressed', 'aria-selected', 'aria-expanded'].some((a) => tab.getAttribute(a) === 'true')) tab.click(); }
+    else if (tries === 3) document.querySelector<HTMLElement>('[data-mode-key="draft"]')?.click();   // Free Write has no Figures
+    if ((tries += 1) < 30) window.setTimeout(next, shut ? 220 : 120);
+  };
+  window.setTimeout(next, 60);
+}
+
 /** Search, on this Page (also where the panel stood open on All), with Replace open or as it was. */
 const searchHere = (page: string, replace: boolean): void => { askBeside(page); openSearch('bar'); setSearchReach('doc'); if (replace && !getSearch().replaceOpen) toggleReplace(); };
 /** Every place that holds it, in Search: what this box shows is the first few. */
@@ -192,7 +213,7 @@ const thenSearch = (page: string, replace: boolean): void => { closeFind(); wind
 const workshopStands = (page: string): boolean => !getSplit(page) && document.querySelector<HTMLElement>('.desk-frame-stage')?.dataset.split === 'true';
 /** Her two menus are hidden while something stands beside her Page: a tool that lives in one of them was pressed, and nothing showed. What stands beside goes (from Workshop she goes to Draft), and the tool is there. */
 const makeRoom = (page: string): void => { if (getSplit(page)) closeSplit(); else if (workshopStands(page)) document.querySelector<HTMLElement>('[data-mode-key="draft"]')?.click(); };
-const inMenus = (x: FindTool): boolean => x.go === 'tags' || x.go === 'comment' || (x.press ?? []).some((s) => /wz-(sliver|tutor)/.test(s));
+const inMenus = (x: FindTool): boolean => x.go === 'tags' || x.go === 'comment' || x.go === 'chart' || (x.press ?? []).some((s) => /wz-(sliver|tutor)/.test(s));
 const FIND = FIND_TOOLS.find((x) => x.id === 'find')!;
 
 export function FindOrDo() {
@@ -279,8 +300,9 @@ export function FindOrDo() {
   const goTool = (x: FindTool): void => {
     if (x.go === 'replace' || x.go === 'find') { if (!here) return; if (workshopStands(here)) makeRoom(here); thenSearch(here, x.go === 'replace'); return; }
     if (here && inMenus(x)) makeRoom(here);
-    closeFind(x.go ? x.go !== 'export' && x.go !== 'shortcuts' : !here);   // (a tool of a menu: her caret is back in her words before the menu has the keyboard)
+    closeFind(x.go && x.go !== 'chart' ? x.go !== 'export' && x.go !== 'shortcuts' : !here);   // (a tool of a menu: her caret is back in her words before the menu has the keyboard)
     if (x.go === 'export') { if (here) openExportWindow(here); return; }
+    if (x.go === 'chart') { if (here) newChart(here); return; }
     if (x.go === 'tags') { openSearch('bar'); showTags(); return; }
     if (x.go === 'copies') { if (here) askCopies(); return; }
     if (x.go === 'notes') { navigate('/journal'); return; }
