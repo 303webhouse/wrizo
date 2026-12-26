@@ -95,7 +95,9 @@ const EXACT = {
   tutorBibleTitle: 'The canon',
   // PARKED (Dec 25, menu mend: the "?" names her notes on file), verbatim:
   // tutorDisclosureBodyV4: "Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your canon. A counsel that reads more names it on its button, and sends only that, only when pressed.",
-  tutorDisclosureBodyV4: "Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your canon, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.",
+  // PARKED (Dec 25, 10:16 pm: Fable's plain sentence, from the walk), verbatim:
+  // tutorDisclosureBodyV4: "Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your canon, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.",
+  tutorDisclosureBodyV4: "Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your canon, and your notes on file.",
   tutorBibleEmpty: 'No canon yet.',
   tutorBibleAddPlaceholder: 'Add a fact\u2026',
   tutorFreeWritePrompt: 'Writing prompt',
