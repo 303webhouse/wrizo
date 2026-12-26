@@ -261,10 +261,14 @@ export class LetterPage {
     this.units[i] = null;
     this.dent(i);
   }
-  /** A plain line's first screen line half an inch in (a paper guide); a marked one (heading, list, quote, its own tab) as its row draws it. */
+  /** A plain line's first screen line half an inch in (a paper guide); a marked one (heading, list, quote, its own tab) as its row draws it. Her heading's row stands at the heading's own size: at her
+   *  words' size the row itself kept a smaller heading a line of hers tall, which no file does (an 18 pt Page's headings are the file's 14 pt: the count said 6 pages where the PDF had 5) */
   private dent(i: number): void {
-    const line = this.lines[i] ?? '';
-    if (this.indent && this.rows[i]) this.rows[i]!.style.textIndent = line.trim() && !readLead(line, { lists: true }).tokens.length ? `${this.indent}px` : '';
+    const line = this.lines[i] ?? '', row = this.rows[i];
+    if (!row) return;
+    const heading = line.includes('#') ? row.querySelector('.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6') : null;
+    if (heading) row.style.fontSize = `var(--wz-h${heading.className.slice(-1)})`;
+    if (this.indent) row.style.textIndent = line.trim() && !readLead(line, { lists: true }).tokens.length ? `${this.indent}px` : '';
   }
 
   /** Measure up to `budget` rows still unmeasured; true when every row has its unit. */
