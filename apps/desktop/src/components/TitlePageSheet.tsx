@@ -15,7 +15,7 @@ export function TitlePageSheet({
   autoFocus?: boolean;
   /** the layouts' buttons stand over the middle of the sheet (components/TitleTemplates.tsx): its own middle lines wait until they are gone */
   offered?: boolean;
-  /** the empty word line's hint, in gray: the whole Page's words, about (null: a script or a paper, which has no word line) */
+  /** the empty word line's hint, in gray: the whole Page's words, about (null: a script, or a paper that is no book, which has no word line) */
   wordsHint: () => string | null;
 }) {
   const parsed = parseTitlePage(text);
@@ -42,7 +42,7 @@ export function TitlePageSheet({
     el.style.marginTop = `${-Math.max(0, Math.min(extra, room))}px`;
   });
   // THE WORD LINE (Fable, Dec 26, 10:06 am): its hint is the length of what she wrote, not of this Title Page; read once as she comes to it, since her other Sections are not written from here.
-  // A script and a paper have none; words she typed there stay and are drawn, and the line is not taken from under her hand when she clears it.
+  // A script has none, nor a paper that is no book; words she typed there stay and are drawn, and the line is not taken from under her hand when she clears it.
   // PARKED, NOT DELETED (it counted the Title Page's own words):
   //> // C2: the word line's hint is the page's own count, the one its footer shows (an empty line used to offer "About 0 words" whatever the page held)
   //> const counted = wordCount(text);

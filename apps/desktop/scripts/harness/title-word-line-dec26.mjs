@@ -6,10 +6,11 @@
 //   W4  she writes on in a chapter and comes back: the hint has grown
 //   W5  a story under a hundred words says its own count
 //   W7  a paper's Title Page has no word line, by its type or by its style guide (Fable, 10:28 am: "papers too")
+//   W8  a book keeps its line, though its type is a paper's and it has a guide: Nonfiction Book's Sections (Fable, 10:34 am)
 //   W6  nothing is written: the Title Page's own words are what they were
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, T = '2026-04-01T00:00:00.000Z', EXPECTED = 28;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, T = '2026-04-01T00:00:00.000Z', EXPECTED = 32;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 700)}`}`); };
 const sheet = (words, title) => `Ada Marsh\n14 Quay Street\n>> ${words}\n\n>< ${title}\n>< by\n>< Ada Marsh`, PS = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
@@ -29,6 +30,7 @@ try {
         set('The Late Ferry', [['tw-story', ${J(sheet('', 'The Late Ferry'))}, { template: 'title' }], ['tw-ch1', ${J(words(2140))}, { name: 'Chapter 1' }], ['tw-ch2', ${J(words(2145))}, { name: 'Chapter 2' }], ['tw-src', ${J(words(400))}, { name: 'Works Cited', template: 'bibliography' }]]);
         set('A Short One', [['tw-small', ${J(sheet('', 'A Short One'))}, { template: 'title' }], ['tw-only', ${J(words(42))}, { name: 'Chapter 1' }]]);
         for (const [n, kept] of [['type', { menuType: 'paper' }], ['guide', { styleGuide: 'mla' }]]) W.wrizoPatchProject(set('A Paper ' + n, [['tw-paper-' + n, ${J(sheet('', 'Harbor Law'))}, { template: 'title' }], ['tw-body-' + n, ${J(words(300))}, { name: 'Introduction' }]]), { docSettings: kept });
+        W.wrizoPatchProject(set('Harbors', [['tw-book', ${J(sheet('', 'Harbors'))}, { template: 'title' }], ['tw-intro', ${J(words(700))}, { name: 'Introduction' }], ['tw-bk1', ${J(words(900))}, { name: 'Chapter 1' }], ['tw-bk2', ${J(words(810))}, { name: 'Chapter 2' }], ['tw-bksrc', ${J(words(300))}, { name: 'Bibliography', template: 'bibliography' }]]), { docSettings: { menuType: 'paper', styleGuide: 'chicago' } });
         W.wrizoFlushNow(); return true; })()`);
       const SHEET = "!!document.querySelector('.wz-title-sheet')", EDITOR = "!!document.querySelector('.forward-only-editor')";
       await go('tw-play', SHEET); const w1 = await read(); ok(`${tag} W1 a play's Title Page has no word line, and the rest of it is there`, w1.sheet && w1.words === null && w1.rest, w1);
@@ -40,6 +42,7 @@ try {
       await app.typeKeys(' the end of it'); await sleep(2600); await go('tw-story', SHEET); const w4 = await read(), n = (((await textOf('tw-ch1')) ?? '') + ' ' + ((await textOf('tw-ch2')) ?? '')).split(/\s+/).filter(Boolean).length; ok(`${tag} W4 she writes on in a chapter and the hint has grown`, n > 4310 && w4.words?.hint === `About ${(Math.round(n / 100) * 100).toLocaleString('en-US')} words`, { n, hint: w4.words?.hint });
       await sleep(2300); const after = await textOf('tw-story'); ok(`${tag} W6 nothing is written: the Title Page is what it was`, before !== null && before === after, { before, after });
       const w7 = []; for (const n of ['type', 'guide']) { await go(`tw-paper-${n}`, SHEET); w7.push(await read()); } ok(`${tag} W7 a paper's Title Page has no word line, by its type or by its guide`, w7.every((x) => x.sheet && x.words === null && x.rest), w7);
+      await go('tw-book', SHEET); const w8 = await read(); ok(`${tag} W8 a nonfiction book keeps its line, its chapters counted and not its sources`, w8.words?.hint === 'About 2,400 words' && w8.words.seen, w8);
       await go('tw-small', SHEET); const w5 = await read(); ok(`${tag} W5 a story under a hundred words says its own count`, w5.words?.hint === '42 words', w5);
     }
   });
