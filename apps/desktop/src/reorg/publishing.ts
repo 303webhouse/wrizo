@@ -51,7 +51,7 @@ import type { PdfPage, ProsePdf } from '../store/prosePdf';
 import type { PdfFace } from '../store/pdfFaces';
 import { writers } from './writers';   // the Word and PDF writers, in their own file
 import { firstPlanOf } from '../store/planShowing';
-import { docCalled, docTitle } from '../store/docName';
+import { docCalled, docTitle, unnamedDoc } from '../store/docName';
 import type { Cover } from './bookCover';
 import { withInk } from './publishInk';
 
