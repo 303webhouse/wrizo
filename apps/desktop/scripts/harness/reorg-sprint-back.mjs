@@ -130,6 +130,7 @@ await withHarness(async (app) => {
   await click(app, 'links'); await sleep(350);
   const linksSel = (await app.evalJs(TABS) || []).find((t) => t.selected === 'true');
   await click(app, 'tutor'); await sleep(350);
+  await openFoot(app);
   const bb = await app.evalJs(BODY);
   // SUPERSEDED (the FEEDBACK lens frame, Fable, Nov 20, 11:15 pm: in BUILD the Back menu's FEEDBACK is the lens frame plus Ask Your Own, replacing the four asks and the three computed sections). The original, verbatim:
   // ok('S10 in BUILD (Draft) nothing is locked: the three tabs press, and Feedback is today\'s Tutor (the composer, the lenses, the Draft asks)',

@@ -165,6 +165,7 @@ await withHarness(async (app) => {
     //> await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan')");
     await menuAt(app, 'right', 'plan');
     const h = await planHead(app);
+    const basics = await app.evalJs("!!document.querySelector('[data-plan-empty-basics] [data-plan-empty-line]') && !!document.querySelector('[data-plan-empty-preset]') && !!document.querySelector('[data-plan-empty-sections]')");
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
     //>await docs(app);
     //> await tap("document.querySelector('[data-new-doors]') ? null : document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')");
@@ -181,7 +182,9 @@ await withHarness(async (app) => {
     // PARKED (at L105's merge, Fable's table of Dec 23: NOMAD's line stands, Flux and Nomad both having Plans). PRESETS-B's successor of Dec 22, verbatim:
     //> const has = id === 'flux';
     //> ok(`OTHERS ${name} [successor], even asked for: ${has ? 'Plans stands, the empty Plan says it has none yet and My Presets is there' : 'no three doors on an empty Plan, no My Presets'}`, worn === `${id}|-` && (has ? h === 'This Page has no Plan yet.' && m : h === null && !m), { worn, h, m });
-    ok(`OTHERS ${name} [successor]: it has Plans too (Dec 22): the three doors on an empty Plan, and My Presets`, worn === `${id}|-` && !!h && m, { worn, h, m });
+    // PARKED (the empty Plan reads "A Plan is what you mean to write…" with From a Preset and From My Sections now). As it stood:
+    //> ok(`OTHERS ${name} [successor]: it has Plans too (Dec 22): the three doors on an empty Plan, and My Presets`, worn === `${id}|-` && !!h && m, { worn, h, m });
+    ok(`OTHERS ${name} [successor 2]: it has Plans too: the empty Plan says what a Plan is and offers its two starts, and My Presets`, worn === `${id}|-` && h === null && basics && m, { worn, h, basics, m });
   }
   return checks;
 });

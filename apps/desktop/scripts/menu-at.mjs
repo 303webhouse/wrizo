@@ -27,5 +27,6 @@ export async function openFoot(app, ids = ['checks', 'keeps'], wait = 500) {
     const at = await app.evalJs(`(() => { const b = document.querySelector('[data-fb-foot="${id}"] > button[aria-expanded="false"]'); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
     if (!at) continue;
     await app.mouseMove(at.x, at.y); await sleep(30); await app.mouseDown(at.x, at.y); await sleep(20); await app.mouseUp(at.x, at.y); await sleep(wait);
+    if (await app.evalJs(`document.querySelector('[data-fb-foot="${id}"] > button')?.getAttribute('aria-expanded') === 'false'`)) { await app.evalJs(`document.querySelector('[data-fb-foot="${id}"] > button')?.click(); null`); await sleep(wait); }
   }
 }
