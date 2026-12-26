@@ -7,7 +7,7 @@
 //   H4  typed over, Enter: the window stays, the pictured left page follows; the Page's own header text is as it was
 //   H5  Export Word writes the two heads, for Word's left and right pages
 //   H6  This Project: Headers on there, the same pair, with the Project's name on the right
-//   H7  closed, to the Desk and back, no reload: Letter and the one field again; 5 x 8 gives the pair, filled afresh
+//   H7  closed, to the Desk and back, no reload: This Page's picks are kept, her typed head with them; "As My Pages Have It" gives Letter and the one field, and 5 x 8 then gives the pair filled afresh
 // Run: node scripts/harness/export-running-heads-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -114,9 +114,11 @@ try {
     await visit();
     await open(); await sleep(1500);
     const again = await fields('[data-export-setup]');
+    await press(`${W} [data-format-back]`, 1500);
+    const back = await fields('[data-export-setup]');
     await pick('5x8'); await until(`!!document.querySelector('${W} [data-export-spread]')`, 'a spread', 20000); await sleep(900);
     const five = await fields('[data-export-setup]');
-    ok('H7 to the Desk and back, no reload: Letter and the one field again; 5 × 8 gives the pair, filled afresh', again && again.one[0] === 'OWN HEAD' && again.pair.length === 0 && five && five.one.length === 0 && J(five.pair.map((p) => p[2])) === J([AUTHOR, DOC]), { again, five });
+    ok('H7 to the Desk and back, no reload: her picks and her typed head are kept; "As My Pages Have It" gives the one field, then 5 × 8 the pair filled afresh', again && again.one.length === 0 && J(again.pair.map((p) => p[2])) === J(['On the Sea', DOC]) && back && back.one[0] === 'OWN HEAD' && back.pair.length === 0 && five && five.one.length === 0 && J(five.pair.map((p) => p[2])) === J([AUTHOR, DOC]), { again, back, five });
 
     // ---- the four looks, at both sizes
     await close();
