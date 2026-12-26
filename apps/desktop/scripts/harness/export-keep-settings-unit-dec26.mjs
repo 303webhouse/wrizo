@@ -8,7 +8,7 @@
 //   KS6  a key a newer app kept is carried
 //   KS7  a document she made: docSettings.export, nothing on its Sections, its other settings kept
 //   KS8  a second Page and a second document are untouched
-//   KS9  the Author: kept as typed; emptied, the key goes
+//   KS9  the Author: kept as typed, on a Page and a document; emptied, kept empty (her next book has none either)
 //   KS10 a loose Page made into a document (Split Here): the picks are the document's; the new Section carries none
 //   KS11 copied to another Project: the picks and the Author go too, for a document and for a loose Page
 //   KS12 "Make Default" never carries them
@@ -26,7 +26,8 @@ const J = (v) => JSON.stringify(v);
 let count = 0, fails = 0;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${J(detail).slice(0, 900)}]`}`); };
 const done = () => { console.log(fails || count !== 12 ? `\nEXPORT-KEEP-SETTINGS-UNIT-DEC26 VERIFY: FAIL - ${fails} failed of ${count} (12 expected)` : `\nEXPORT-KEEP-SETTINGS-UNIT-DEC26 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== 12 ? 1 : 0); };
-const same = (a, b) => J(a) === J(b);
+const sorted = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
+const same = (a, b) => J(sorted(a)) === J(sorted(b));   // (the order of the keys is nobody's business)
 
 try {
   const res = await build({
@@ -105,7 +106,7 @@ try {
   const typed = raw(a)?.author;
   keep(a, { author: '' });
   keep(d.ids[0], { author: 'Nan Odile' });
-  ok('KS9 the Author: kept as typed, on a Page and a document; emptied, the key goes', typed === 'Nan Odile' && !('author' in (raw(a) ?? { author: 1 })) && same(raw(a)?.picks, PICKS) && project().docSettings?.export?.author === 'Nan Odile' && kept(d.ids[1])?.author === 'Nan Odile', { typed, raw: raw(a), doc: project().docSettings });
+  ok('KS9 the Author: kept as typed, on a Page and a document; emptied, kept empty (her next book has none either)', typed === 'Nan Odile' && raw(a)?.author === '' && kept(a)?.author === '' && same(raw(a)?.picks, PICKS) && project().docSettings?.export?.author === 'Nan Odile' && kept(d.ids[1])?.author === 'Nan Odile', { typed, raw: raw(a), doc: project().docSettings });
 
   const grow = loose('Above the cut.\n\nBelow the cut.');
   keep(grow, { picks: PICKS, author: 'Nan Odile' });
