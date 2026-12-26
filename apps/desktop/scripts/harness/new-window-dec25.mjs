@@ -9,6 +9,7 @@
 //   N8  Not Sure?: the Guide stands alone, and the point in the middle of each answer belongs to that answer, step after step (Fable, 6:02 am)
 //   N9  the Guide's Close comes back to New, and Escape shuts New
 //   N10 after Every Preset, and after Not Sure?, the first Esc goes back to the tiles and the second shuts the window (Fable, 6:50 am)
+//   N11 "graphic novel" typed into Every Preset gives Comic Pages, and its press makes a Board that asks how many pages (Fable, Dec 26, 6:28 am)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
@@ -108,10 +109,18 @@ await withHarness(async (app) => {
     esc.push({ way, first, shut: !(await ev("!!document.querySelector('[data-new-window]')")) });
   }
   ok('N10 after Every Preset, and after Not Sure?, the first Esc goes back to the tiles and the second shuts the window', esc.every((e) => e.first && e.shut), esc);
+  await openNew(); await press('[data-new-every]');
+  await ev("(() => { const i = document.querySelector('[data-new-search]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'graphic novel'); i.dispatchEvent(new Event('input', { bubbles: true })); return null; })()"); await sleep(600);
+  const hits = await ev("[...document.querySelectorAll('[data-new-window] [data-new-preset] span')].map((e) => e.textContent)");
+  await press('[data-new-window] [data-new-preset="visual-comic"]', 2500);
+  const asked = await ev("({ q: document.querySelector('.deck-wizard-question')?.textContent.trim() ?? null, options: document.querySelectorAll('.deck-wizard-option-btn').length, shut: !document.querySelector('[data-new-window]') })");
+  ok('N11 "graphic novel" typed into Every Preset gives Comic Pages, and its press makes a Board that asks how many pages', hits.includes('Comic Pages') && asked.q === 'How many pages?' && asked.options >= 3 && asked.shut, { hits, asked });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 700)}]`}`);
 const passed = checks.filter((c) => c.pass).length;
-const all = checks.length === 10 && passed === checks.length;
+// SUPERSEDED (PRESETS-B, Dec 26: N11 added). As it stood:
+//> const all = checks.length === 10 && passed === checks.length;
+const all = checks.length === 11 && passed === checks.length;
 console.log(all ? `NEW-WINDOW-DEC25 VERIFY: PASS (${checks.length} checks)` : `NEW-WINDOW-DEC25 VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
 process.exit(all ? 0 : 1);
