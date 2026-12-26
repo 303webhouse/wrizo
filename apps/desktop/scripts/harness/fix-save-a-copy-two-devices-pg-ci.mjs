@@ -54,7 +54,7 @@ if (!(await fetch(`${ORIGIN}/auth/register`, { method: 'POST', headers: { 'conte
 const holds = async (word) => (await db.query("select (select count(*) from drafts where strpos(text, $1) > 0)::int + (select count(*) from journal_entries where strpos(coalesce(text,''), $1) > 0)::int as n", [word])).rows[0].n;
 const born = Date.now();
 const clock = () => `${Math.round((Date.now() - born) / 1000)}s`;
-const until = async (test, ms = 45000) => { const at = Date.now(); let got = false; for (let t = 0; t < ms && !got; t += 300) { got = !!(await test()); if (!got) await sleep(300); } if (!got) got = !!(await test()); say(`    waited ${Math.round((Date.now() - at) / 100) / 10}s, ${got ? 'got' : 'NOT got'} (at ${clock()})`); return got; };
+const until = async (test, ms = 45000) => { const at = Date.now(); let got = false; while (!got && Date.now() - at < ms) { got = !!(await test()); if (!got) await sleep(300); } if (!got) got = !!(await test()); say(`    waited ${Math.round((Date.now() - at) / 100) / 10}s, ${got ? 'got' : 'NOT got'} (at ${clock()})`); return got; };
 const seen = { a: false, b: false };
 // one visit of a device: its own kept profile, signed in; `body`; then time for the small store to reach the disk before the browser is closed
 async function visit(device, label, body) {
