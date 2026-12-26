@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useLayoutEffect, useMemo, useReducer, useRef, us
 import { createPortal } from 'react-dom';
 import type { Run } from '../types';
 import { append, derivedText, eraseTail, isBoundary, seedContent, strikeStep } from '../store/forwardOnly';
+import { lineAboveNotes, splitAboveNotes } from '../reorg/footnotes';
 import { markSelection } from '../store/wireInFormat';
 import { WIRE_FORMAT_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
@@ -171,7 +172,9 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   // content (committed runs) + word (uncommitted active word) are the model.
   // Refs are the truth read by the input handlers (no stale closures); state
   // mirrors them for rendering. force() re-renders on a model change.
-  const contentRef = useRef<Run[]>(seedContent(initialText));
+  // WRITING AT THE TIP (Free Write) GOES ABOVE HER NOTE TEXTS (Fable, Dec 25, 8:03): they are held apart while she writes and are said after her words, as they were
+  const [held] = useState(() => (freeEdit ? { words: initialText, tail: '' } : splitAboveNotes(initialText)));
+  const contentRef = useRef<Run[]>(seedContent(held.words));
   const wordRef = useRef('');
   const nudgeRef = useRef<string | null>(null);
   const bsRef = useRef(0);        // consecutive backspaces since the last forward key
@@ -231,7 +234,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const gateRef = useRef(gate);
   gateRef.current = gate;
 
-  const emit = () => onChangeRef.current(derivedText(contentRef.current) + wordRef.current);
+  const emit = () => onChangeRef.current(derivedText(contentRef.current) + wordRef.current + held.tail);
   const changed = () => { force(); emit(); };
 
   // Any forward keystroke resets the backspace runway and clears the nudge.
@@ -606,9 +609,25 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         if (r.end !== r.start) setSelectionOffsets(el, r.start, r.end);
         return true;
       };
+      // HER WORDS NEVER GO UNDER THE NOTE TEXTS (Fable, Dec 25, 8:03; reorg/footnotes.ts): Enter on a note's line, or a letter on an empty line under the notes, opens her line above them
+      const aboveNotes = (under: boolean): boolean => {
+        const o = getSelectionOffsets(el);
+        if (!o || composingDraft || applyingEmDash) return false;
+        const text = plainNow(), r = lineAboveNotes(text, Math.min(o.start, o.end, text.length), under);
+        if (!r) return false;
+        marks.reset();
+        undoStack.record({ text: r.text, caret: r.caret }, 'boundary');
+        onChangeRef.current(r.text);
+        redecorate(r.text, r.caret);
+        return true;
+      };
       const onKeyDownDraft = (e: KeyboardEvent) => {
         // the lens's own keys (Tab, Shift+Tab, Enter) come first and once; a handled key is the lens's and nothing after it sees it (otherwise one Enter is done twice) [ForwardOnlyEditor §2]
         if (onLensKeyRef.current?.(e)) { e.stopImmediatePropagation(); return; }
+        if (!e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (e.key === 'Enter' && aboveNotes(false)) { e.preventDefault(); e.stopImmediatePropagation(); onForwardRef.current?.(); return; }
+          if (e.key.length === 1) aboveNotes(true);   // the letter itself is left to the browser, at the caret set here
+        }
         if (onListKeyDraft(e)) { e.stopImmediatePropagation(); return; }
         // ITEM 211 — a raw newline inside a styled run would leave each line one unpaired, visible mark, so the text is computed
         // (store/hiddenMarks.ts enterAt): the run closes before the newline and opens again after it. Recorded as a 'boundary' step
@@ -637,7 +656,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       };
       const blockPaste = (e: Event) => {
         // IN-APP-COPY-FORMAT: own ink passes the wall; Wrizo's own markup is then pasted when its envelope can be trusted
-        if (shadowAllows(extractIncomingText(e))) { if (e.type === 'paste') { mk?.noteInput('insertFromPaste'); marks.paste(e as ClipboardEvent); } return; }
+        if (shadowAllows(extractIncomingText(e))) { if (e.type === 'paste') { if (extractIncomingText(e).includes('\n')) aboveNotes(false); mk?.noteInput('insertFromPaste'); marks.paste(e as ClipboardEvent); } return; }   // lines pasted into a note go above the notes
         e.preventDefault(); notePasteBlocked();
       };
       // REVEAL-ON-CLICK — the page surface had NO caret-move reveal at all:
