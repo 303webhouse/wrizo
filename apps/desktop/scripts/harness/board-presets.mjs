@@ -237,10 +237,10 @@ await withHarness(async (app) => {
     const asked = await run(app, "return { question: !!document.querySelector('.deck-wizard-question'), window: !!document.querySelector('[data-new-window]') };");
     await press('.deck-wizard-back', 900);
     const back = await state();
-    const seen = await run(app, `const e = document.querySelector(${JSON.stringify(ROW)}); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight;`);
+    const seen = await run(app, `return [...document.querySelectorAll('${NEW} [data-deck-id="three-act"]')].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; });`);   // under Recent, or in its family
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
 //>    ok(`R1 [${tag}] Back from a question returns to the door she came from`, dressed && asked && same(back.open, ['story']) && back.cards >= 10, { asked, open: back.open, cards: back.cards });
-    ok(`R1 [New successor] [${tag}] Back from a question is this window again, the preset's row on screen`, dressed && asked.question && back.panel && same(back.families, FAMILIES) && seen === true, { asked, panel: back.panel, seen });
+    ok(`R1 [New successor] [${tag}] Back from a question is this window again, the preset on screen`, dressed && asked.question && back.panel && same(back.families, FAMILIES) && seen === true, { asked, panel: back.panel, seen });
     await key('Escape', 700);
     const shut = await run(app, `return !document.querySelector('${NEW}') && !document.querySelector('${PANEL}');`);
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
@@ -322,8 +322,8 @@ await withHarness(async (app) => {
   const keysAfter = await run(app, 'return Object.keys(localStorage).sort();');
 // SUPERSEDED (PRESETS-B, Dec 26). As it stood:
 //>  ok('S1 Three-Act deals its Cards as before and nothing new is saved', made.length === 1 && dealtCards.length >= 6 && dealtCards.length <= 9 && same(keysAfter.filter((k) => !keysBefore.includes(k)).filter((k) => /preset|door|picker/i.test(k)), []),
-  ok('S1 [New successor] Three-Act pressed in New\'s view deals its Cards as before and nothing new is saved', made.length === 1 && dealtCards.length >= 6 && dealtCards.length <= 9 && same(keysAfter.filter((k) => !keysBefore.includes(k)).filter((k) => /preset|door|picker/i.test(k)), []),
-    { made: made.length, cards: dealtCards.length, fields, newKeys: keysAfter.filter((k) => !keysBefore.includes(k)) });
+  ok('S1 [New successor] Three-Act pressed in New\'s view deals its Cards as before, no empty one among them, and nothing new is saved', made.length === 1 && dealtCards.length >= 6 && dealtCards.length <= 9 && dealtCards.every((x) => (x.text || '').trim()) && same(keysAfter.filter((k) => !keysBefore.includes(k)).filter((k) => /preset|door|picker/i.test(k)), []),
+    { made: made.length, cards: dealtCards.length, empty: dealtCards.filter((x) => !(x.text || '').trim()).length, fields, newKeys: keysAfter.filter((k) => !keysBefore.includes(k)) });
 
   // ---- N1: the new-project door (the old picker still) ----
   const door = (id) => `${PANEL} [data-door="${id}"]`;
