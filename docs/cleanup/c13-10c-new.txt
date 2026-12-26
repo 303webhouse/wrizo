@@ -4788,3 +4788,16 @@ projTrashAskOne=Send “{name}” and its {what} to the Trash?
 projTrashAskOne@flux=Send “{name}” and its {what} to the Trash?
 restoreAllOf=Restore All of {name}
 restoreAllOf@flux=Restore All of {name}
+# (TUTOR-B, Dec 26: under an answer, what was read)
+tutorReadNothingNew=It read only your question: nothing on the Page is new.
+tutorReadNothingNew@flux=It read only your question: nothing on the Page is new.
+tutorReadWhole=It read this whole Page.
+tutorReadWhole@flux=It read this whole Page.
+tutorReadNew=It read the {n} words written since it last read.
+tutorReadNew@flux=It read the {n} words written since it last read.
+tutorReadNewOne=It read the 1 word written since it last read.
+tutorReadNewOne@flux=It read the 1 word written since it last read.
+tutorReadChosen=It read the words you chose.
+tutorReadChosen@flux=It read the words you chose.
+tutorReadChosenAndNew=It read the words you chose, and what is new on the Page.
+tutorReadChosenAndNew@flux=It read the words you chose, and what is new on the Page.

@@ -353,7 +353,7 @@ export type DeskTermId =
   // own copy of that same honesty travels in the delta block's plain-data
   // header text instead — that one is not writer-facing chrome and so
   // does NOT route through this lexicon, per the brief's own distinction).
-  | 'tutorDeltaTruncated'
+  | 'tutorDeltaTruncated' | 'tutorReadNothingNew' | 'tutorReadWhole' | 'tutorReadNew' | 'tutorReadNewOne' | 'tutorReadChosen' | 'tutorReadChosenAndNew'
   // TU2 S5 — the session meter's own foot-of-panel line (Tutor.tsx, one
   // quiet line after each model reply, fading ~4s — see that file's own
   // header comment). 'tutorMeterTurnCost'/'tutorMeterSessionTotal' are the
