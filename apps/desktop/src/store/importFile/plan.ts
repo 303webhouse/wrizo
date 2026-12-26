@@ -10,7 +10,7 @@ import { Refusal, type Behind, type Block, type Bullet, type Para, type Picture,
 
 export interface PlanPicture { data: Uint8Array; type: string; w: number; h: number; caption: string; note: string; alt: string }
 /** `text` holds a line `\u0001n\u0001` where `pictures[n]` goes (store/importFile/make.ts writes the picture's line there once the file is kept). */
-export interface PlanSection { name: string | null; level: 0 | 1 | 2; text: string; words: number; pictures: PlanPicture[] }
+export interface PlanSection { name: string | null; level: 0 | 1 | 2; text: string; words: number; pictures: PlanPicture[]; /** her Title Page, as the app's own file says */ titlePage?: true }
 /** `words`: every word that comes in, Section names included; a Section's own `words` is what its Page will count. */
 export interface ImportPlan { fileName: string; title: string | null; sections: PlanSection[]; words: number; tables: number; pictures: number; notes: number; behind: Behind; tracked: boolean }
 
@@ -100,14 +100,14 @@ export function markLine(runs: readonly Run[], label: (note: string) => string |
   return right ? line : written(bits.map((b) => ({ ...b, looks: [] })));
 }
 
-/** A paragraph's runs, cut at its soft breaks. */
-function lines(runs: readonly Run[]): Run[][] {
+/** A paragraph's runs, cut at its soft breaks. `sheet`: a Title Page's, where a blank line is one of her lines. */
+function lines(runs: readonly Run[], sheet = false): Run[][] {
   const out: Run[][] = [[]];
   for (const r of runs) {
     if (r.note !== undefined) { out[out.length - 1].push(r); continue; }
     r.t.split('\n').forEach((t, k) => { if (k) out.push([]); if (t) out[out.length - 1].push({ ...r, t }); });
   }
-  return out.filter((l) => l.some((r) => r.note !== undefined || r.t.trim() !== ''));
+  return sheet ? out : out.filter((l) => l.some((r) => r.note !== undefined || r.t.trim() !== ''));
 }
 /** The same runs with their soft breaks as spaces (a heading, a list line, a cell). */
 const oneLine = (runs: readonly Run[]): Run[] => runs.map((r) => (r.t.includes('\n') ? { ...r, t: r.t.replace(/\s*\n\s*/g, ' ') } : r));
@@ -137,7 +137,7 @@ function uncaption(under: readonly Run[], alt: string): { caption: Run[]; note: 
 }
 
 // ---- where the Sections begin -----------------------------------------------------------------------------------------------------------------------------------------
-interface Start { name: string | null; level: 0 | 1 | 2 }
+interface Start { name: string | null; level: 0 | 1 | 2; titlePage?: true }
 function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number, Start>; dropped: Set<number> } {
   const blocks = read.blocks;
   const starts = new Map<number, Start>(), dropped = new Set<number>();
@@ -147,10 +147,14 @@ function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number,
     blocks.forEach((b, k) => {
       const m = b.mark;
       if (!m) { if (isPara(b) && b.heading === 1) { starts.set(k, { name: plain(b.runs), level: 0 }); dropped.add(k); } return; }
-      if (m.at === 'keep') return;   // a Heading 1 she wrote inside a Section
+      if (m.at === 'keep' || m.at === 'line') return;   // a Heading 1 she wrote inside a Section; her next line
+      if (m.at === 'again') { dropped.add(k); return; }   // a paper's title said once more
       if (m.at === 'title' && isPara(b)) { title = plain(b.runs); dropped.add(k); }
       else if (m.at === 'name' && isPara(b)) { starts.set(k, { name: plain(b.runs), level: clamp(m.level) }); dropped.add(k); }
-      else starts.set(k, { name: null, level: clamp(m.level) });
+      else {
+        if (m.saidTitle) title = m.saidTitle;   // the file's title, not printed over her Title Page
+        starts.set(k, { name: m.said ?? null, level: clamp(m.level), ...(m.cover ? { titlePage: true as const } : {}) });
+      }
     });
     return { title, starts, dropped };
   }
@@ -228,7 +232,7 @@ function kindAt(kind: NumberKind, level: number): NumberKind {
   return (['decimal-dot', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman'] as const).find((k) => KIND_LEVELS[k][level % KIND_LEVELS[k].length] === want) ?? kind;
 }
 interface Made { text: string; pictures: PlanPicture[]; tables: number; notes: number }
-function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures: boolean, used: Set<number>, ours: boolean): Made {
+function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures: boolean, used: Set<number>, ours: boolean, sheet = false): Made {
   // `open`: the lists of a run of list lines that are still open, the outermost first. A list nested under another, even one the file counts as another list (the app's Word writer makes one of each mark), is the same run of lines
   const chunks: Array<{ list: string | null; lines: string[]; open?: Array<{ list: string; depth: number }> }> = [];
   const pictures: PlanPicture[] = [], notes: PageNote[] = [], labels = new Map<string, string>();
@@ -324,10 +328,14 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
     inRun = false;
     const lead = `${b.align === 'center' ? '>< ' : b.align === 'right' ? '>> ' : ''}${'>| '.repeat(b.block ?? 0)}${b.quote ? '> ' : ''}`;
     const heading = b.heading ? `${'#'.repeat(b.heading)} ` : b.role === 'title' ? '# ' : '';
-    const own = heading ? lines(oneLine(b.runs)) : lines(b.runs);
-    if (own.length) push(null, own.map((x2) => `${lead}${heading}${markLine(x2, label)}`).join('\n'));
+    const own = heading ? lines(oneLine(b.runs)) : lines(b.runs, sheet);
+    if (!own.length) continue;
+    // her next line of the same paragraph (a paper guide sets each line by itself)
+    const made = own.map((x2) => `${lead}${heading}${markLine(x2, label)}`).join('\n'), last = chunks[chunks.length - 1];
+    if (b.mark?.at === 'line' && last && !last.list && last.lines.length) last.lines.push(made);
+    else push(null, made);
   }
-  const body = chunks.filter((c) => c.lines.length).map((c) => c.lines.join('\n')).join('\n\n');
+  const body = chunks.filter((c) => c.lines.length).map((c) => c.lines.join('\n')).join(sheet ? '\n' : '\n\n');   // (a Title Page's paragraphs stand line on line)
   return { text: writeNotes(body, notes), pictures, tables, notes: notes.length };
 }
 /** One document's blocks as the page writes them, all of them one Section (a Scrivener project's: store/importFile/scriv.ts). */
@@ -346,10 +354,10 @@ export function planImport(file: ReadFile, fileName: string, opts: { keepPicture
   const mine = file.blocks.some((b) => b.mark);   // a Word file Wrizo wrote
   const read: ReadFile = { ...file, blocks: ours.blocks };
   const { title, starts, dropped } = sectionsOf(read);
-  const groups: Array<{ name: string | null; level: 0 | 1 | 2; at: Array<{ b: Block; k: number }> }> = [{ name: null, level: 0, at: [] }];
+  const groups: Array<Start & { at: Array<{ b: Block; k: number }> }> = [{ name: null, level: 0, at: [] }];
   read.blocks.forEach((b, k) => {
     const s = starts.get(k);
-    if (s) groups.push({ name: s.name, level: s.level, at: [] });
+    if (s) groups.push({ ...s, at: [] });
     if (!dropped.has(k) && !ours.taken.has(k)) groups[groups.length - 1].at.push({ b, k });
     // a note cited in a chapter's heading stands at the head of its Section: no note is lost
     else if (s && isPara(b) && b.runs.some((r) => r.note !== undefined)) groups[groups.length - 1].at.push({ b: { kind: 'p', runs: b.runs.filter((r) => r.note !== undefined) }, k: -1 - k });
@@ -358,11 +366,11 @@ export function planImport(file: ReadFile, fileName: string, opts: { keepPicture
   const used = new Set<number>();
   let tables = 0, pictures = 0, notes = 0, gone = 0;
   for (const g of groups) {
-    const made = textOf(read, g.at, keep, used, mine);
+    const made = textOf(read, g.at, keep, used, mine, !!g.titlePage);
     if (!keep) gone += g.at.filter((x) => x.b.kind === 'picture' && x.b.data).length;
     if (!g.name && !made.text.trim()) continue;
     tables += made.tables; pictures += made.pictures.length; notes += made.notes;
-    sections.push({ name: g.name, level: g.level, text: made.text, words: counted(made.text, made.pictures), pictures: made.pictures });
+    sections.push({ name: g.name, level: g.level, text: made.text, words: counted(made.text, made.pictures), pictures: made.pictures, ...(g.titlePage ? { titlePage: true as const } : {}) });
   }
   const inPages = sections.reduce((n, s) => n + s.words, 0);
   if (!inPages && !pictures && !tables) throw new Refusal('importNoWords');

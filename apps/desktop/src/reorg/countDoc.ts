@@ -2,12 +2,12 @@
 // draws its pages from it; a Contents takes each Section's page from it (Publish and the Word file; the PDF sets its own face and reads its own pages).
 import { framed, framesOf, holds } from '../components/usePageBreaks';
 import { pageAt, paginate, type PartPages, type RunPart } from '../store/pageBreaks';
-import { LetterPage, chainKey, docRun, dressKey, dressOf, familyOf, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
+import { LetterPage, chainKey, docRun, dressFor, dressKey, dressOf, familyOf, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
 import { WORD_FACE } from '../store/pageGeometry';
 import { ensureFaceLoaded } from '../store/fontRoster';
 import { readFigures, type Figure } from '../store/figures';
 import { figureBlocks } from '../store/pageFigures';
-import { endUnits, noteRule, sectionNotes, type SectionNotes } from '../store/pageNotes';
+import { addEnds, endUnits, noteRule, sectionNotes, type SectionNotes } from '../store/pageNotes';
 import { buildsContents, contentsRows } from '../store/builtSources';
 import { getJournalEntry } from '../store/persistence';
 
@@ -36,7 +36,7 @@ export async function countDoc(entryId: string, ids: readonly string[], stale: (
   for (let i = 0; i < list.length; i += 1) {
     const p = list[i]!;
     if (!holds(p, texts[i]!)) { laid.push(null); continue; }
-    const dress = dressOf(p.setup, p.face, p.points), k = `${key}|${dressKey(dress)}\u0000${texts[i]}`;
+    const dress = dressFor(p), k = `${key}|${dressKey(dress)}\u0000${texts[i]}`;
     let got = kept.get(k);
     if (!got) {
       const page = new LetterPage(chain, key, dress);
@@ -52,14 +52,14 @@ export async function countDoc(entryId: string, ids: readonly string[], stale: (
     await later(); if (stale()) return null;
   }
   const figures = texts.map((t) => readFigures(t));
-  const noted = list.map((p, i) => (holds(p, texts[i]!) ? sectionNotes(p.id, texts[i]!, p.setup, p.face) : null));
+  const noted = list.map((p, i) => (holds(p, texts[i]!) ? sectionNotes(p.id, texts[i]!, p.setup, p.face, !!p.paper) : null));
   // a figure is as tall as the file sets it, and whole (store/pageFigures.ts), and a footnote takes its page's foot (store/pageNotes.ts): the same measures as Revise's
   const parts: RunPart[] = list.map((p, i) => {
     const its = laid[i], f = frames[i]!;
     return { units: its ? framed(its, f, figureBlocks(entryId, texts[i]!, dressOf(p.setup, p.face, p.points)), noted[i]) : [], H: f.H, newPage: f.newPage, ...(f.picture ? { whole: true } : {}), ...(noted[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
   });
   const tail = parts.map((x) => x.units.length > 0).lastIndexOf(true);
-  if (tail >= 0) parts[tail] = { ...parts[tail]!, units: [...parts[tail]!.units, ...endUnits(noted, texts[tail]!.length)] };
+  if (tail >= 0) addEnds(parts, tail, endUnits(noted, texts[tail]!.length), !!list[tail]!.endsPage);
   return { list, texts, figures, noted, parts, paged: paginate(parts) };
 }
 

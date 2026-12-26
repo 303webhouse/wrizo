@@ -10,6 +10,7 @@ import { buildsContents, buildsItself, contentsRows, isCollection, withBuilt } f
 import type { JournalEntry } from '../types';
 import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
+import { readLead } from './markRuns';
 import { keepLast, type LineUnit } from './pageBreaks';
 import { pageSetupOf, type PageSetup } from './proseDoc';
 import { PAPER_PT, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, WORD_SINGLE, wordSingle } from './pageGeometry';
@@ -22,7 +23,7 @@ import { getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSe
 import { compareSections } from './place';
 import { isMapSection, mapStands } from './worldMapOut';
 import { isTreeSection, treeStands } from './worldTreeOut';
-import { menuTypeOf } from '../reorg/docSettings';
+import { menuTypeOf, styleGuideOf } from '../reorg/docSettings';
 
 interface Level { tag: string; cls: string; style: string; data: Record<string, string> }
 
@@ -115,7 +116,7 @@ export function unitOfRow(row: HTMLElement): LineUnit {
 // ---- the file's dress over the copy (page numbers S1): the screen keeps her page's look; the copy is set in the face, size and line the Word file will have, so its pages are the file's ----
 /** A point of the file in the copy's px (scale 1). */
 export const PT_PX = LETTER_IN_BASE / 72;
-export interface Dress { family: string; sizePx: number; lineHeight: number; widthPx: number }
+export interface Dress { family: string; sizePx: number; lineHeight: number; widthPx: number; /** a paper guide's first line (MLA, APA, Chicago) */ indentPx?: number }
 // the copy is laid this many times larger and its heights read back divided: at 11 px a browser rounds each letter's width, and a line wraps a word early; the file wraps by the face's own widths
 const FINE = 8;
 // a face the table does not know (one added from her computer) is read once, off her browser's own `line-height: normal`
@@ -142,7 +143,11 @@ export function dressOf(setup: PageSetup, face: string, points: number): Dress {
   const family = familyOf(face);
   return { family, sizePx: points * PT_PX, lineHeight: setup.lineSpacing * singleOf(face, family), widthPx: (PAPER_PT.w - 2 * WORD_MARGIN_TWIPS[setup.margins] / 20) * PT_PX };
 }
-export const dressKey = (d: Dress): string => `${d.family}|${d.sizePx}|${d.lineHeight}|${d.widthPx}`;
+export const dressKey = (d: Dress): string => `${d.family}|${d.sizePx}|${d.lineHeight}|${d.widthPx}${d.indentPx ? `|${d.indentPx}` : ''}`;
+/** A Section's dress: a paper guide begins each of her plain lines half an inch in, as its file does (store/proseDoc.ts). */
+export const dressFor = (p: DocPart): Dress => ({ ...dressOf(oneSpaced(p) ? { ...p.setup, lineSpacing: 1 } : p.setup, p.face, p.points), ...(p.indent ? { indentPx: 36 * PT_PX } : {}) });
+/** Chicago's list of sources is one-spaced where its text is double, a blank line between its entries (store/proseDoc.ts). */
+export const oneSpaced = (p: DocPart): boolean => p.paper === 'chicago' && !!p.hang;
 
 const fineUnit = (row: HTMLElement): LineUnit => { const u = unitOfRow(row); return { ...u, h: u.h / FINE }; };
 
@@ -158,8 +163,10 @@ export class LetterPage {
   private rows: HTMLElement[] = [];
   private lines: string[] = [];
   private units: (LineUnit | null)[] = [];
+  private readonly indent: number;
 
   constructor(chain: Level[], key: string, dress: Dress) {
+    this.indent = (dress.indentPx ?? 0) * FINE;
     this.chain = key;
     this.key = `${key}|${dressKey(dress)}`;
     this.least = Math.max(1, Math.floor(dress.widthPx / (dress.sizePx * 1.2)));
@@ -202,6 +209,7 @@ export class LetterPage {
       this.rows = Array.from(this.host.children).filter((c) => c.classList.contains('wz-row')) as HTMLElement[];
       this.units = lines.map(() => null);
       this.lines = lines.slice();
+      this.rows.forEach((_, i) => this.dent(i));
       this.number();
       return;
     }
@@ -226,6 +234,7 @@ export class LetterPage {
     this.rows.splice(a, bo - a + 1, ...fresh);
     this.units.splice(a, bo - a + 1, ...fresh.map(() => null));
     this.lines = lines.slice();
+    for (let i = a; i < a + fresh.length; i += 1) this.dent(i);
     // a last row's markup depends on its being last (the end guard): when the count changes, the row that was last and the row now last are redrawn
     if (old.length !== lines.length) for (const i of new Set([old.length - 1, lines.length - 1])) if (i >= 0 && i < lines.length) this.redraw(i);
     this.number();
@@ -243,6 +252,12 @@ export class LetterPage {
     this.rows[i].replaceWith(fresh);
     this.rows[i] = fresh;
     this.units[i] = null;
+    this.dent(i);
+  }
+  /** A plain line's first screen line half an inch in (a paper guide); a marked one (heading, list, quote, its own tab) as its row draws it. */
+  private dent(i: number): void {
+    const line = this.lines[i] ?? '';
+    if (this.indent && this.rows[i]) this.rows[i]!.style.textIndent = line.trim() && !readLead(line, { lists: true }).tokens.length ? `${this.indent}px` : '';
   }
 
   /** Measure up to `budget` rows still unmeasured; true when every row has its unit. */
@@ -367,7 +382,25 @@ export function docSections(id: string): JournalEntry[] {
 }
 
 /** The Doc as the file takes it: its title over the first page (a set she made), and each Section's setup, face, size, name and depth. */
-export interface DocPart { /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection: it begins a page (store/builtSources.ts isCollection) */ ownPage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number } }
+export interface DocPart { /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection: it begins a page (store/builtSources.ts isCollection) */ ownPage?: boolean; /** and what follows it begins another: her Title Page, her list of sources (reorg/publishing.ts) */ endsPage?: boolean; /** no name is printed over it, the file's title among them */ titlePage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number }; /** MLA, APA or Chicago (store/proseDoc.ts): no room between paragraphs, headings at 12 pt, the titles as that guide has them */ paper?: 'mla' | 'apa' | 'chicago'; /** its plain lines begin half an inch in */ indent?: boolean; /** APA's abstract; MLA's heading block; a list of sources; a centred line near the head of the Doc's first words (no file title over them) */ abstract?: boolean; blockHead?: boolean; hang?: boolean; own?: boolean }
+/** A paper guide over every Section with words (store/proseDoc.ts walk, which the files are made by): MLA's heading block has no page of its own, APA's abstract has one, and each plain line begins half an inch in. */
+function paperRun(entries: readonly JournalEntry[], parts: DocPart[]): void {
+  const written = entries.map((x, i) => ({ x, i })).filter(({ i }) => parts[i]!.text.trim() !== '' || (!parts[i]!.bare && parts[i]!.name !== ''));
+  const guides = written.filter(({ i }) => parts[i]!.text.trim() !== '').map(({ x }) => styleGuideOf(x.id));
+  const paper = guides[0] === 'mla' || guides[0] === 'apa' || guides[0] === 'chicago' ? guides[0] : null;
+  if (!paper || !guides.every((g) => g === paper)) return;
+  entries.forEach((x, i) => {
+    const p = parts[i]!, name = p.name.toLowerCase();
+    const blockHead = paper === 'mla' && (!!p.titlePage || name === 'heading block'), abstract = paper === 'apa' && name === 'abstract';
+    const indent = !(p.titlePage || blockHead || abstract || p.poem || x.pageType === 'script' || x.pageType === 'board' || x.pageSettings?.template || buildsContents(x));
+    parts[i] = { ...p, paper, ...(indent ? { indent: true } : {}), ...(x.pageSettings?.template === 'bibliography' ? { hang: true } : {}),
+      ...(blockHead ? { blockHead: true, bare: true, titlePage: false, ownPage: false, endsPage: false } : {}), ...(abstract ? { abstract: true, ownPage: true, endsPage: true } : {}) };
+  });
+  // she set page 1 herself: a centred line near the head of her first words, so no file title stands over them, nor that Section's name
+  const first = written[0];
+  if (first && !parts[first.i]!.titlePage && parts[first.i]!.text.split('\n').filter((l) => l.slice(readLead(l, { lists: true }).length).trim()).slice(0, 6).some((l) => readLead(l, { lists: true }).tokens.some((t) => t.kind === 'align-center'))) parts[first.i] = { ...parts[first.i]!, own: true, bare: true };
+}
+
 export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   const entries = docSections(id);
   const e = entries.find((x) => x.id === id);
@@ -379,10 +412,14 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
     points: x.pageSettings?.size ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
     ...(buildsItself(x) || buildsContents(x) ? { built: true } : {}),
     ...(menuTypeOf(x.id) === 'poem' ? { poem: true, ...(collection ? { ownPage: true } : {}) } : {}),
+    // her list of sources and her Title Page stand on pages of their own, and no name is printed over a Title Page (reorg/publishing.ts)
+    ...(x.pageSettings?.template === 'bibliography' ? { ownPage: true, endsPage: true } : {}),
+    ...(x.pageSettings?.template === 'title' && x.pageType !== 'script' && x.pageType !== 'board' ? { titlePage: true, bare: true, ownPage: true, endsPage: true } : {}),
     ...(isMapSection(x) ? { bare: true, ...((m) => (m ? { map: m } : {}))(mapStands(x)) } : {}),
     // her Family Tree under its name; with nobody in it, nothing, its name either
     ...(isTreeSection(x) ? ((t) => (t ? { tree: t } : { bare: true }))(treeStands(x)) : {}),
   }));
+  paperRun(entries, parts);
   // a Contents takes the lines of the names after it
   entries.forEach((x, i) => { if (buildsContents(x)) parts[i] = { ...parts[i]!, text: contentsRows(x.id, parts).map((r) => r.name).join('\n') }; });
   return { title: set && !isAutoSet(set) && entries.every((x) => x.projectId === set.id) ? set.title : null, parts };
