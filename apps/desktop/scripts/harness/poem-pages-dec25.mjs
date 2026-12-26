@@ -52,7 +52,9 @@ try {
     if (g) { await app.mouseMove(g.x + 20, g.y); await sleep(150); await app.mouseMove(g.x, g.y); await sleep(150); await app.mouseDown(g.x, g.y); for (let k = 1; k <= 12; k += 1) { await app.mouseMove(g.x + 1, g.y + (g.to - g.y) * k / 12); await sleep(35); } await app.mouseUp(g.x + 1, g.to); await sleep(3000); }
     const moved = (await contents() ?? []).slice(0, 2);
     await press('.desk-mode-tab[data-mode-key="draft"]', 2500); const f3 = await foot();
-    ok('E4 Poem 2 moved first: the Contents says 3 for it and 4 for Poem 1, and its own foot says 3 of 9', !!g && J(moved) === J([['Poem 2', 3], ['Poem 1', 4]]) && J(f3) === '[3,9]', { g, moved, f3 });
+    // SUPERSEDED (Fable, Dec 26, 12:17 pm: the foot counts what goes out. Publish has every Section ticked here, so its Contents is as it was). The old line verbatim:
+    //> ok('E4 Poem 2 moved first: the Contents says 3 for it and 4 for Poem 1, and its own foot says 3 of 9', !!g && J(moved) === J([['Poem 2', 3], ['Poem 1', 4]]) && J(f3) === '[3,9]', { g, moved, f3 });
+    ok('E4 Poem 2 moved first: the Contents says 3 for it and 4 for Poem 1, and its own foot, which counts what goes out, says 2 of 3', !!g && J(moved) === J([['Poem 2', 3], ['Poem 1', 4]]) && J(f3) === '[2,3]', { g, moved, f3 });
     // E5: one poem in two parts
     const five = [await press('[data-category="reorg-docs"]'), await press('.wz-one-new', 1200), await press('[data-new-more="poem"]', 700), await press('[data-new-list="poem"] [data-new-preset="poem"]', 2200)]; await write(['At low water the road comes up', 'white as a held breath.']); await menuAt(app, 'left', 'parts');
     five.push(await press("[...document.querySelectorAll('.wz-sliver-panel button')].filter((e) => /New Section/.test((e.getAttribute('aria-label') || '') + ' ' + (e.title || '') + ' ' + e.textContent))", 1800)); await write(['It keeps the hour and the hand', 'that would not let it swing.']); await menuAt(app, 'left', 'parts'); const two = await ev("document.querySelectorAll('[data-reorg-parts] [data-part-row]').length"), f5 = await foot();
