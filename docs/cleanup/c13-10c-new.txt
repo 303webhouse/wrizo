@@ -4579,3 +4579,7 @@ trashBoardEmpty=What you delete waits here.
 findInPage=Find in This Page
 keysFindOrDo=Find or Do
 keysAtNotFreeWrite=Everywhere but {freewrite}
+findWorldBeside=Your World Beside
+findTurnSound=Page-Turn Sound
+# SUPERSEDED (Fable, Dec 25, 4:36: a File no more; the word her menus use), the old line: exportProjectZip=One File Each, Together In One .zip
+exportProjectZip=Each Page On Its Own, Together In One .zip

@@ -157,8 +157,11 @@ export function projectOfEntry(e: JournalEntry): string | null {
  *  They stay listed among the Boards (Fable, Nov 30 6:12 pm; the one list had left them out, Dec 25); the Shelf does not take them. */
 export function plansOfPages(): Map<string | null, JournalEntry[]> {
   const out = new Map<string | null, JournalEntry[]>();
+  const live = new Set(getDrawers().map((d) => d.id));
   for (const e of getJournalEntries()) {
-    if (!isBoard(e) || !inProjectList(e) || (e.projectId != null && getProject(e.projectId))) continue;
+    // one filed in a Project's set is that Project's own list's; in no set, or in a set with no Project, it is listed from here
+    const set = e.projectId != null ? getProject(e.projectId) : null;
+    if (!isBoard(e) || !inProjectList(e) || (set && set.drawerId && live.has(set.drawerId))) continue;
     const page = getJournalEntry(getPairedPageId(e.id) ?? '');
     if (!page) continue;
     const at = projectOfEntry(page), id = at === NOTEBOOK ? null : at;

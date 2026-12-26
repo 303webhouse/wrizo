@@ -7,6 +7,7 @@ import { PlanPanel } from '../../components/cascade/PlanPanel';
 import { AddToSheet } from '../../components/AddToSheet';
 import { useTheme } from '../../store/theme';
 import { getDeletedEntries, getJournalEntries, getJournalEntry, getSystemKind, subscribe } from '../../store/persistence';
+import { restoreTogether } from '../../store/persistence/restore';
 import { wordsInTotal } from '../../store/wordsInTotal';
 import { holdsSheets } from '../../store/inkSheet';
 import type { ContextMenuItem } from '../../store/contextMenu';
@@ -74,6 +75,18 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   // an act in a row's menu (Trash, Move, a pin, a colour) shows at once
   useEffect(() => subscribe(() => bump((n) => n + 1)), []);
   useEffect(() => { setBoxFor(null); setSaved(null); }, [at]);
+  // ESCAPE, FROM WHEREVER THE KEYBOARD IS (Fable, Dec 25, 10:59): a box open inside the list goes first, then the words in Find; with neither, the list's own Escape shuts it (components/Cascade.tsx). A menu takes its own
+  // before this is asked, and a box over the whole window is that box's
+  useEffect(() => {
+    if (!boxFor && !saving && !q) return undefined;
+    const esc = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('.wz-delete-dialog, [aria-modal="true"]')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (boxFor || saving) { setBoxFor(null); setSaving(null); } else setQ('');
+    };
+    document.addEventListener('keydown', esc, true);
+    return () => document.removeEventListener('keydown', esc, true);
+  }, [boxFor, saving, q]);
 
   const projects = useProjects();
   const project = projects.find((p) => p.id === here);
@@ -138,7 +151,18 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
       <Row key={f.key} icon="person" name={f.text} meta={f.where} onPress={() => { const e = getJournalEntry(f.entryId); if (!e) return; if (f.boxId) wantCard(f.entryId, f.boxId); go(e); }} />));
     return rows;
   };
+  // Down goes from Find into what it found, Up from the first back to Find, Enter opens the one she is on, as in Find or Do (Fable, Dec 25, 4:36)
+  const onFoundKey = (ev: KeyboardEvent<HTMLUListElement>) => {
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+    const rows = [...ev.currentTarget.querySelectorAll<HTMLButtonElement>('.wz-one-open')];
+    const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0) return;
+    ev.preventDefault();
+    if (ev.key === 'ArrowUp' && at === 0) ev.currentTarget.closest('.wz-onelist')?.querySelector<HTMLInputElement>('[data-one-find]')?.focus();
+    else rows[Math.min(rows.length - 1, Math.max(0, at + (ev.key === 'ArrowDown' ? 1 : -1)))]?.focus();
+  };
   const onFindKey = (ev: KeyboardEvent<HTMLInputElement>) => {
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); ev.currentTarget.closest('.wz-onelist')?.querySelector<HTMLButtonElement>('.wz-one-found .wz-one-open')?.focus(); return; }
     if (ev.key === 'Enter') { ev.preventDefault(); (ev.currentTarget.closest('.wz-onelist')?.querySelector('.wz-one-found .wz-one-open') as HTMLButtonElement | null)?.click(); }
     else if (ev.key === 'Escape' && q) { ev.preventDefault(); ev.stopPropagation(); ev.nativeEvent.stopImmediatePropagation(); setQ(''); }
   };
@@ -165,7 +189,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
       {boxed ? <div className="wz-one-box"><BoxSettings key={boxed.id} id={boxed.id} name={boxed.name} startOpen onClose={() => setBoxFor(null)} /></div> : null}
       {saved ? <p className="wz-save-project-done" role="status" data-project-saved="">{fill(t('myPresetSaved'), { name: saved })}</p> : null}
       {word ? (
-        <ul className="wz-one-rows wz-one-found" data-one-found="">
+        <ul className="wz-one-rows wz-one-found" data-one-found="" onKeyDown={onFoundKey}>
           {results()}
           <li className="wz-one-row"><button type="button" className="wz-one-open wz-one-words" data-look-words="" onClick={() => openFind(q.trim())}><span className="wz-one-name">{t('olLookWords')}</span><span className="wz-one-chev" aria-hidden="true">›</span></button></li>
         </ul>
@@ -199,7 +223,8 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
           <ul className="wz-one-rows">
             {trashed.map((e) => (
               <Row key={e.id} icon={e.pageType === 'board' ? 'board' : 'pages'} name={w.titleOf(e)} meta={fill(t('olInTrash'), { when: w.when(e.deletedAt ?? e.updatedAt) })} onPress={toTrash}
-                menu={<MoreMenu id={e.id} name={w.titleOf(e)} items={() => [{ label: t('cascadeTrashOpen'), onSelect: toTrash }]} />} />
+                // (Fable, Dec 25, 4:36: "Put It Back" in the row's menu, for the mouse as much as for the keys - it is where anyone would look; a Page the bin took whole comes back whole)
+                menu={<MoreMenu id={e.id} name={w.titleOf(e)} items={() => [{ label: t('reorgPartPutBack'), onSelect: () => { restoreTogether(e.id); bump((n) => n + 1); } }, { label: t('cascadeTrashOpen'), onSelect: toTrash }]} />} />
             ))}
           </ul>
         </div>

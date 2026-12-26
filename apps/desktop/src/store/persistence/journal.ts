@@ -20,6 +20,9 @@ export function saveJournalEntry(entry: JournalEntry): void {
   const stored = cache.journalEntries.find((e) => e.id === next.id);
   if (stored?.pageSettings?.nomadSky || stored?.pageSettings?.own || stored?.pageSettings?.ownGone || stored?.pageSettings?.marks || stored?.pageSettings?.builds || stored?.pageSettings?.track) { const sky = carryPageSettings(next, stored); if (sky) next.pageSettings = sky; }
   upsert('journalEntries', cache.journalEntries, next);
+  // her Page's Board goes where the Page goes (filed, moved, grown into a Doc), if it stood where the Page stood
+  const own = stored?.planBoardId && (stored.projectId ?? null) !== (next.projectId ?? null) ? cache.journalEntries.find((e) => e.id === stored.planBoardId && !e.deletedAt) : undefined;
+  if (own && (own.projectId ?? null) === (stored?.projectId ?? null)) saveJournalEntry({ ...clone(own), projectId: next.projectId ?? null });
   // F1 — resume stamping: a binder Page edit bumps its parent project's resume
   // pointer. ONE seam catches PageEditor autosave, legacy filed-page edits via
   // JournalEntry, and filing via setPageHome. Loose pages (no projectId) skip.

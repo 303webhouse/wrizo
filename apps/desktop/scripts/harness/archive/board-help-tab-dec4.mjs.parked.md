@@ -1,3 +1,9 @@
+# Parked whole: board-help-tab-dec4.mjs (NOMAD, Dec 25, 2026)
+
+RETIRED, NOT DELETED. Every line of it asked where the "?" stood on the tab row of a Board's Back menu. By Nick's menu drawing, live with L120, that menu has no tab row and no "?": two squares on the Board's right, Bring In and Feedback, are its tabs.
+What holds now is `board-frame-dec25.mjs` B3 ("no tab row, no "?" and no dot at the head") and `fix-board-notes-dec22.mjs` B1 and B2 [successor]. The file as it stood, VERBATIM:
+
+```js
 // THE "?" STANDS OUTSIDE THE SOURCES TAB ON A BOARD (FIX's Machina sweep, Dec 4, finding 2: "the '?' lies inside the right end of the 'Sources' tab's box";
 // Fable 4:03 am: POLISH's, a small one).
 //
@@ -111,3 +117,4 @@ const EXPECTED = 10;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nBOARD-HELP-TAB-DEC4 VERIFY: PASS (${checks.length} checks)` : `\nBOARD-HELP-TAB-DEC4 VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
+```

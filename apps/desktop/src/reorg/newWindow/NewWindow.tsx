@@ -4,19 +4,20 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboa
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
-import { DECKS } from '../../decks/library';
 import { VISUAL_PRESETS } from '../../decks/visual';
 import { PRESETS, presetParts } from '../docKinds';
-import { DOOR_LISTS, libraryItems, searchLibrary, type FamilyId } from '../doors/doorData';
+import { DOOR_LISTS, searchLibrary, type FamilyId } from '../doors/doorData';
+import { newList, newNames, newTag } from './newList';
 import { useMyPresets } from '../backMenu/myPresets';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
+import { writingPart } from '../presetGuideActs';
 import { makeBoardFromPreset, useMyBoardPresets } from '../backMenu/myBoardPresets';
 import { PresetPicker } from '../backMenu/PresetPicker';
 import { recentUsed, rememberUsed } from '../doors/doorMemory';
 import { PresetNoteButton } from '../PresetNote';
 import { PRESET_NOTES } from '../presetNotes';
 import { GuidePanel } from '../GuidePanel';
-import { railProjects } from '../railData';
+import { useProjects } from '../panels/onePages';
 import { openInText } from '../pageStage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { getJournalEntry } from '../../store/persistence';
@@ -54,6 +55,17 @@ const groupOf = (x: { kind: string; family: FamilyId | null }): Group => (x.kind
 const fill = (s: string, vals: Record<string, string>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => vals[k] ?? m);
 const Art = ({ d, size = 30 }: { d: string; size?: number }) => <svg viewBox="0 0 28 28" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={d} /></svg>;
 
+// a tile's list opens upward where there is no room under it, and never runs past the window (VISUAL-B's walk, Dec 25: the Board's kinds were cut at the window's foot)
+function fitList(el: HTMLUListElement | null): void {
+  const win = el?.closest('.wz-new'), cell = el?.parentElement;
+  if (!el || !win || !cell) return;
+  el.removeAttribute('data-up'); el.style.maxHeight = '';
+  const w = win.getBoundingClientRect(), r = el.getBoundingClientRect(), under = w.bottom - r.top - 8, over = cell.getBoundingClientRect().top + 10 - w.top - 8;
+  const up = r.bottom > w.bottom - 8 && over > under;
+  el.toggleAttribute('data-up', up);
+  if (r.height > (up ? over : under)) el.style.maxHeight = `${Math.floor(up ? over : under)}px`;
+}
+
 function Window({ ask }: { ask: NewAsk }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
@@ -68,17 +80,17 @@ function Window({ ask }: { ask: NewAsk }) {
   const mineCount = mine.length + myBoards.length;
   // My Presets goes with the Plans switch (a device that asked for ?plans=0 has neither, as at the old doors)
   const mineOn = plansOn(useTheme());
-  const projects = useMemo(() => railProjects(''), []);
+  const projects = useProjects();   // by the names her lists show: "Goes in" offered "Top Drawer" for what every list calls My Project (the walk, Dec 25)
   const placeName = place === null ? t('nwOnItsOwn') : projects.find((p) => p.id === place)?.name ?? t('reorgUntitled');
   // the Board column holds the Visual presets too, as the old Boards list did (Fable, Dec 25, 5:01 am): a press makes the Board from it; what each makes is searched with its name, so "comic" finds Thumbnail Sheet, Manga Five and Scroll Strip as well
-  const items = useMemo(() => [...libraryItems(t, DECKS), ...VISUAL_PRESETS.map((v) => ({ kind: 'deck' as const, id: v.id, name: t(v.nameTerm), family: null, words: [v.makesTerm, v.note.line].map((k) => t(k).toLowerCase()) }))], [t]);
+  const items = useMemo(() => newList(t), [t]);   // reorg/newWindow/newList.ts: Find or Do offers these too
   // nothing typed: by family, by name inside each. Typed: one flat list, nearest first
   const found = useMemo(() => (query.trim() ? searchLibrary(items, query) : []), [items, query]);
   const groups = useMemo(() => (query.trim() ? [] : GROUPS.filter((g) => !only || g.id === only)
     .map((g) => ({ g, rows: items.filter((x) => groupOf(x) === g.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((x) => x.rows.length)), [items, query, only]);
   // two of a name are not the same thing: the Board one says Board and the Plan one Plan, and then the Page one says Page (Fable, Dec 25, 1:15 am); of two presets for a Page, the screen's says Script
-  const names = useMemo(() => items.reduce<Record<string, number>>((n, x) => ({ ...n, [x.name]: (n[x.name] ?? 0) + 1 }), {}), [items]);
-  const tagOf = (x: (typeof items)[number]): string => (x.kind === 'deck' ? t('nwBoard') : x.kind === 'structure' ? t('nwPlan') : (names[x.name] ?? 0) < 2 ? '' : PRESETS.find((p) => p.id === x.id)?.kind === 'screenplay' ? t('doorScript') : t('nwPage'));
+  const names = useMemo(() => newNames(items), [items]);
+  const tagOf = (x: (typeof items)[number]): string => newTag(t, names, x);
   const making: Making = { place, navigate, t };
   // a preset, a Plan or a Board from the lists: it stands first under Recent next time (the door list's own memory), and a preset keeps its "?" beside it
   const pick = (kind: (typeof items)[number]['kind'], id: string) => made(() => { rememberUsed({ kind, id }); makePreset(making, kind, id); });
@@ -178,7 +190,7 @@ function Window({ ask }: { ask: NewAsk }) {
                   onClick={() => { if (open !== tile.id) count(tile.id); setOpen((o) => (o === tile.id ? null : tile.id)); }}>▾</button>
               )}
               {open === tile.id && (
-                <ul className="wz-new-list" data-new-list={tile.id}>
+                <ul className="wz-new-list" data-new-list={tile.id} ref={fitList}>
                   {tile.id === 'board'
                     ? BOARD_KINDS.map((k) => <li key={k.id}><button type="button" data-new-kind={k.id} onClick={() => made(() => makeBoard(making, k.id === 'cards' ? 'cards' : k.id))}>{t(k.word)}</button></li>)
                     : listOf(tile.id).map((id) => <li key={id}><button type="button" data-new-preset={id} title={makesOf(id)} onClick={() => pick('preset', id)}>{nameOf(id)}</button>{noteOf(id, nameOf(id))}</li>)}
@@ -210,7 +222,7 @@ function Window({ ask }: { ask: NewAsk }) {
     return (
       <PresetPicker title="myPresetNewPage" action="myPresetMakePage" boards="beside" bring={bring} onClose={() => { setBring(false); setView('tiles'); }}
         onMakeBoard={(preset) => made(() => { const at = where(making), back = backTo(); if (at) navigate(routeForEntry(makeBoardFromPreset(preset, at)), back); })}
-        onUse={(preset) => made(() => { const at = where(making), back = backTo(), id = at ? makePageFromPreset(preset, at) : null, page = id ? getJournalEntry(id) : undefined; if (!page) return; if (page.pageType !== 'script') openInText(page.id); navigate(routeForEntry(page), back); })}
+        onUse={(preset) => made(() => { const at = where(making), back = backTo(), id = at ? makePageFromPreset(preset, at) : null, page = id ? getJournalEntry(writingPart(id, null)) : undefined; if (!page) return; if (page.pageType !== 'script') openInText(page.id); navigate(routeForEntry(page), back); })}
         onDoor={(door) => { if (door === 'guide') setView('guide'); else if (door === 'blank') made(() => makeBlank(making)); else setView('tiles'); }} onMakeBuiltIn={(id) => made(() => makePreset(making, 'preset', id))} />
     );
   }

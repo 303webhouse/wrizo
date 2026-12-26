@@ -91,7 +91,9 @@ try { await withHarness(async (app) => {
     await snap(`board-columns-${tone}-${w}`);
     ok(`EDGE [${tone} ${w}] the first column is whole at the left: nothing lies over its edge`, !!c && c.under.every(Boolean) && c.grips === 0, c && { left: c.left, under: c.under, grips: c.grips });
     ok(`ADD [${tone} ${w}] "+ Cards" has a drawn edge and a control's height`, !!c && !!c.add && c.add.border >= 1 && c.add.edge >= 1.3 && c.add.h >= 26 && c.add.ink >= 4.5, c && c.add);
-    ok(`UNDO [${tone} ${w}] "Undo" is dressed as the control beside it`, !!c && !!c.undo && c.undo.border >= 1 && c.undo.edge >= 1.3 && !!c.pair && c.undo.h === c.pair.h && c.undo.edgeColor === c.pair.edgeColor, c && { undo: c.undo, pair: c.pair });
+    // PARKED, NOT DELETED (NOMAD, Dec 25; a Board's way to its Pages is a row of More now, not a button beside Undo: VISUAL-B's piece H). The line as it stood:
+    //> ok(`UNDO [${tone} ${w}] "Undo" is dressed as the control beside it`, !!c && !!c.undo && c.undo.border >= 1 && c.undo.edge >= 1.3 && !!c.pair && c.undo.h === c.pair.h && c.undo.edgeColor === c.pair.edgeColor, c && { undo: c.undo, pair: c.pair });
+    ok(`UNDO [successor] [${tone} ${w}] "Undo" has an edge that is seen, and the row's height`, !!c && !!c.undo && c.undo.border >= 1 && c.undo.edge >= 1.3 && c.undo.h === 28, c && { undo: c.undo });
     ok(`ARROWS [${tone} ${w}] the up and down arrows can be seen`, !!c && c.arrows.length >= 4 && c.arrows.every((a) => a.ink >= 4.5 && a.border >= 1 && a.edge >= 1.3 && a.w >= 22 && a.h >= 22), c && c.arrows.slice(0, 2));
   }
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnLetter, pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -102,6 +102,7 @@ import { ScriptEditor } from '../components/ScriptEditor';
 import { useLexicon } from '../store/themeLexicon';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { useActionToast } from '../components/ActionToast';
+import { GoneHere } from '../components/PageTrashedLine';
 import { exportPageFiles, exportBinderDocument, exportEverythingDocument } from '../store/pageExport';
 import { triggerDownload } from '../store/download';
 import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
@@ -133,7 +134,7 @@ import { BLOCK_TOKEN, MARK_OF, type MarkKind } from '../store/markRuns';
 const MARK_KIND: Record<string, MarkKind> = Object.fromEntries(Object.entries(MARK_OF).map(([k, m]) => [m, k as MarkKind]));
 import { decorateEditorFor, decorateMarkdownForCard, readEditorPlainText } from '../store/draftDecoration';
 import { editorPlainText, writeRows } from '../store/lineRows';
-import { LEAVE_JACK_EVENT } from '../flux3/jackIn';
+import { LEAVE_JACK_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { carryUndoStack, getRegisteredUndoStack } from '../store/textUndo';
 import { proseTextToScriptDoc, isProseEmpty } from '../store/structureConvert';
 import { serializeScriptDoc } from '../store/scriptText';
@@ -151,12 +152,15 @@ import { celebrateReturnChip } from '../store/deckRewards';
 import { wordCount } from '../store/wordCount';
 import { useFirstRunGate, FIRST_RUN_WORD_TARGET } from './pageEditor/useFirstRunGate';
 import { usePageTypewriter } from './pageEditor/usePageTypewriter';
+import { useHerPlace } from './pageEditor/useHerPlace';
 import { usePageAutosave } from './pageEditor/usePageAutosave';
 import { useExternalPageText } from './pageEditor/useExternalPageText';
 import { announceKeptBoth, noteMerge } from '../store/mergeNotice';
 import { mapCaretThrough, mergeText } from '../store/textMerge';
 import { throughArrival } from '../store/undoRebase';
+import { stepOwnAct } from '../store/ownAct';
 import { CARET_HOME, CARET_PLACED } from '../store/caretPlaced';
+import { useStrayLetters } from '../store/strayLetters';
 import { lightPressed } from '../reorg/search/searchLight';
 import { personNamed } from '../components/menu/personNamed';
 import { MenuIcon } from '../components/menu/MenuIcon';
@@ -305,6 +309,9 @@ function PageEditorView({ id }: { id: string }) {
   const initialText = entry?.text ?? '';
   const [text, setText] = useState(initialText);
   const [modeSeed, setModeSeed] = useState(initialText);
+  // THE NEXT EDITOR IS MADE FROM HER WORDS AS THEY STAND WHEN IT IS MADE, not as they stood when the change of mode was asked for (Fable, Dec 25). On a busy machine a letter typed between the two went into the old editor, and was gone with it: Escape out of Free Write, and on she writes
+  const [seededFor, setSeededFor] = useState(mode);
+  if (seededFor !== mode) { setSeededFor(mode); setModeSeed(text); }
   // #76 part 1: bumped when words another window saved are adopted; the editor is keyed on it, so it mounts again on the new text
   const [remount, setRemount] = useState(0);
   const caretAfterAdopt = useRef<{ start: number; end: number; focused: boolean } | null>(null);
@@ -360,6 +367,7 @@ function PageEditorView({ id }: { id: string }) {
     el.focus({ preventScroll: true });
     setCaretOffset(el, inkCaretRef.current ?? editorPlainText(el).length, { preventScroll: true });
   };
+  useStrayLetters(() => { if (instrument === 'text' && !publishing) penDownToPage(); });
   // the same way back for whoever covered the page and has left (the Guide walk): asked for by an event, nothing on the typing path
   useEffect(() => {
     const home = (e: Event) => { if (!editorRef.current?.isConnected) return; e.preventDefault(); penDownToPage(); };
@@ -673,10 +681,11 @@ function PageEditorView({ id }: { id: string }) {
     applyCaret: offset => { if (editorRef.current) { setCaretOffset(editorRef.current, offset); editorRef.current.dispatchEvent(new Event(CARET_PLACED)); } },
   });
 
+  const herPlace = useHerPlace({ mode, editorRef, textRef, scrollEl: () => surfaceRef.current?.querySelector<HTMLElement>('.mode-scroll') ?? null });
   const switchMode = (next: EditorMode) => {
     if (next === mode) return;
-    setModeSeed(textRef.current); // carry the current clean text into the new mode
-    setMode(next);
+    herPlace.note();
+    setMode(next);   // her words go with it where the new editor is made (`seededFor`)
     localStorage.setItem(modeKey, next);
   };
 
@@ -712,6 +721,7 @@ function PageEditorView({ id }: { id: string }) {
   }, []);
   useEffect(() => {
     if (mode !== 'drafting' || !caretToEndRef.current) return undefined;
+    if (herPlace.back.current) { caretToEndRef.current = false; return undefined; }   // nothing was written in Free Write: she is where she was
     let raf = 0;
     let tries = 0;
     const place = () => {
@@ -820,6 +830,12 @@ function PageEditorView({ id }: { id: string }) {
     return true;
   };
   reconcileRef.current = reconcile;
+  // Ctrl + Z right after a Replace or a Rename (store/ownAct.ts): what she typed is saved first, the act goes back everywhere, and this page takes its words from the record now, under her hand
+  const ownStep = useCallback((way: 'undo' | 'redo'): boolean => {
+    if (unbornRef.current || !stepOwnAct(id, () => { leaveRef.current(); return textRef.current; }, way)) return false;
+    reconcileRef.current();
+    return true;
+  }, [id]);
   useExternalPageText({ id, unbornRef, lastTypedAtRef, reconcileRef });
   // THE REORG - a join of the Part she was on arrives here, on the Part above, as route state (reorg/PartsList.tsx): it runs once this page has
   // mounted, when the page it deletes is gone (so that page's not-found guard never fires), and after the subscription above, so this page
@@ -957,6 +973,7 @@ function PageEditorView({ id }: { id: string }) {
     const onKeyDown = (e: KeyboardEvent) => {
       // A1 (accessibility audit): Tab indents here, so Esc is the way OUT - to the current mode tab, after any open popup has
       // closed on its own Esc (store/escapeExit.ts). Every mode, the same key.
+      if (getWriteQuiet() && e.key === 'Escape') return;   // in Free Write Esc is the way back to Draft (flux3/useLeaveKeys.ts), and she writes on there: on a busy machine this one's timer sent the keyboard to the tab
       if (escapeFromEditor(e, el)) return;
       if (outlineKeysRef.current && !typewriterForPage(id, textRef.current.trim().length === 0)) return;   // PAGE TEMPLATES: the Outline's own Tab (onLensKey) acts instead; typewriter-scope: THIS page's own value, never the shared mirror
       const step = chord.keydown(e);
@@ -1170,7 +1187,7 @@ function PageEditorView({ id }: { id: string }) {
     window.addEventListener('wz-track-write', on);
     return () => window.removeEventListener('wz-track-write', on);
   }, [id]);
-  if (!realEntry) return <Navigate to="/" replace />;
+  if (!realEntry) return <GoneHere id={id} />;
 
   // The template picker (Sliver, Templates; Draft and later strips, never Free Write): Blank, Screenplay, Outline, Title Page, Bibliography. The host owns the act: an EMPTY page (no words, no ink) takes the choice in place; a page WITH words or ink never moves, and the choice opens a NEW page in the same home, whose chip reads "Opened as a new page · Back". Pressing the current choice changes nothing. A template is a lens set through patchPageSettings, as `kind` is; on an unborn page it rides the address. [PageEditor §13]
   // an in-world document is none of the picker's rows (store/storyDocs.ts)
@@ -1241,6 +1258,7 @@ function PageEditorView({ id }: { id: string }) {
           key={`${id}-title`}
           text={text}
           autoFocus={offered.length === 0 && initialText.trim() === ''}
+          offered={offered.length > 0}
           onChange={onTextChange}
           onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
           onFocus={() => setFocused(true)}
@@ -1260,6 +1278,7 @@ function PageEditorView({ id }: { id: string }) {
         autoFocus={initialText.trim() === '' && !nameFirst}
         onChange={onTextChange}
         onFormatKey={mode === 'drafting' ? applyRailFormat : undefined}
+        onOwnStep={ownStep}
         lens={lensActive}
         asks={storyAsks}
         verse={verseOn}
@@ -2133,7 +2152,7 @@ export function PageEditor() {
   //
   // Reachable in production: another device deletes a page this one has open,
   // and the tombstone arrives on a sync pull. Reproduced, and red pre-fix.
-  if (!entry) return <Navigate to="/" replace />;
+  if (!entry) return <GoneHere id={id} />;
   return <PageEditorView key={id} id={id} />;
 }
 
@@ -2151,7 +2170,7 @@ export function UnbornPage() {
         // above. On this route `row` is normally the unborn slot, so null here
         // is genuinely exceptional; unmounting is still the right answer, and
         // it keeps both dispatchers honest about the same rule.
-        if (!row) return <Navigate to="/" replace />;
+        if (!row) return <GoneHere id={id} />;
         return <PageEditorView key={id} id={id} />;
       }}
     </UnbornProvider>

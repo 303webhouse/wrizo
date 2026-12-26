@@ -10,7 +10,7 @@
 //   Ledger   a Doc: pr-1 (a Part, no board), pr-2 (a Part): the prompt's retirement through "-> Part"
 //   PR1  the Presets control lists the three presets by name (the draft's words); the list opens and closes
 //   PR2  Stasis Theory on an empty Plan: the board is born then; seven rows, in the draft's order, every heading and every prompt verbatim; the card's text is the heading only and the prompt is stored beside it, not in it
-//   PR3  the Hero's Journey: fifteen rows; three Acts at the top level, each holding its steps one level in (5, 4, 3), every heading and prompt verbatim; the Acts start folded closed (three rows show) and unfold on a press
+//   PR3  the Hero's Journey: fifteen rows; three Acts at the top level, each holding its steps one level in (5, 4, 3), every heading and prompt verbatim; the Acts stand open (PRESETS-B, Dec 25) and fold on a press
 //   PR4  Three-Act Structure: twelve rows; three Acts holding 3, 4 and 2 beats; headings and prompts verbatim
 //   PR5  a preset onto a Plan that has rows APPENDS: Alpha is untouched (same id, text and seq) and the preset follows it
 //   PR6  a preset row is an ordinary row: renamed, it keeps its prompt and changes only its title
@@ -150,7 +150,9 @@ await withHarness(async (app) => {
     //>    closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid" && shut === false, { closed, names, shut });
     // PARKED (Fable, Dec 24, L117: the six genre sets of PRESETS-B close the list after Mystery). As it stood:
     //>closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery" && shut === false, { closed, names, shut });
-    closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery|Romance|Fantasy|Science Fiction|Thriller|Horror|Historical" && shut === false, { closed, names, shut });
+    // SUPERSEDED (PRESETS-B, Dec 25: a list of Plan presets opens on the Page's own kind (Fable's plan-presets-order patch); a Page of no kind leads with the story ones). As it stood:
+    //> closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery|Romance|Fantasy|Science Fiction|Thriller|Horror|Historical" && shut === false, { closed, names, shut });
+    closed.btn && !closed.list && names.join('|') === "The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Scene–Sequel|Fifteen Beats|Stasis Theory|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery|Romance|Fantasy|Science Fiction|Thriller|Horror|Historical" && shut === false, { closed, names, shut });
 
   // ---- PR2 ----
   const boardBefore = await planBoard(app, 'pr-e');
@@ -188,15 +190,20 @@ await withHarness(async (app) => {
   const toggles = await app.evalJs("[...document.querySelectorAll('[data-plan-fold]')].map((b) => [b.getAttribute('data-plan-fold'), b.getAttribute('aria-expanded')])");
   await click(app, `[data-plan-row="${rowsH[0].id}"] [data-plan-fold]`); await sleep(400);
   const openOne = await app.evalJs(ROWS);
-  ok("PR3 the Hero's Journey: fifteen rows, three Acts holding 5, 4 and 3 steps, headings and prompts verbatim; the Acts start folded closed (3 rows show) and Act One unfolds on a press (8 show)",
-    ch.length === 15 && cardShape(ch) === shape(HERO) && kids(ch, 'Act One: Departure') === 5 && kids(ch, 'Act Two: Initiation') === 4 && kids(ch, 'Act Three: Return') === 3 && closedRows === 3 && toggles.length === 3 && toggles.every((t) => t[0] === 'closed' && t[1] === 'false') && openOne.length === 8 && rowShape(openOne.slice(1, 6)) === shape(HERO.slice(1, 6)),
-    { n: ch.length, closedRows, toggles, openOne: openOne.length });
+  // SUPERSEDED (PRESETS-B, Dec 25: Fable, 5:31 pm, a preset she has just pressed stands with its steps open; a press folds an Act). As it stood:
+  //> ok("PR3 the Hero's Journey: fifteen rows, three Acts holding 5, 4 and 3 steps, headings and prompts verbatim; the Acts start folded closed (3 rows show) and Act One unfolds on a press (8 show)",
+  //> ch.length === 15 && cardShape(ch) === shape(HERO) && kids(ch, 'Act One: Departure') === 5 && kids(ch, 'Act Two: Initiation') === 4 && kids(ch, 'Act Three: Return') === 3 && closedRows === 3 && toggles.length === 3 && toggles.every((t) => t[0] === 'closed' && t[1] === 'false') && openOne.length === 8 && rowShape(openOne.slice(1, 6)) === shape(HERO.slice(1, 6)),
+  //> { n: ch.length, closedRows, toggles, openOne: openOne.length });
+  ok("PR3 the Hero's Journey: fifteen rows, three Acts holding 5, 4 and 3 steps, headings and prompts verbatim; the Acts stand open (15 rows show) and Act One folds on a press (10 show)",
+    ch.length === 15 && cardShape(ch) === shape(HERO) && kids(ch, 'Act One: Departure') === 5 && kids(ch, 'Act Two: Initiation') === 4 && kids(ch, 'Act Three: Return') === 3 && closedRows === 15 && toggles.length === 3 && toggles.every((t) => t[0] === 'open' && t[1] === 'true') && openOne.length === 10 && rowShape(rowsH.slice(1, 6)) === shape(HERO.slice(1, 6)),
+    { n: ch.length, shown: closedRows, toggles, folded: openOne.length });
 
   // ---- PR4 ----
   await load(app, 'pr-t', 'three');
   const bt = await planBoard(app, 'pr-t');
   const ct = cardsOf(bt.entry);
-  for (const id of ct.filter((c) => !c.parentId).map((c) => c.id)) await click(app, `[data-plan-row="${id}"] [data-plan-fold="closed"]`);
+  // SUPERSEDED (PRESETS-B, Dec 25: the Acts arrive open, so there is nothing to unfold). As it stood:
+  //> for (const id of ct.filter((c) => !c.parentId).map((c) => c.id)) await click(app, `[data-plan-row="${id}"] [data-plan-fold="closed"]`);
   await sleep(400);
   const rowsT = await app.evalJs(ROWS);
   ok('PR4 Three-Act Structure: twelve rows, three Acts holding 3, 4 and 2 beats; headings and prompts verbatim (all unfolded: 12 show)',

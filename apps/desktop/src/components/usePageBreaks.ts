@@ -14,7 +14,7 @@
 // and foot leave; a blank line is the file's paragraph gap; the file's headings stand over their Sections; Sections that print alike flow on, one that differs starts a new page [usePageBreaks §2]
 import { useEffect, type RefObject } from 'react';
 import { pageAt, wouldTurn, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
-import { LAID_KEPT, LetterPage, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
+import { LAID_KEPT, LetterPage, forgetLaid, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
 import { PARA_GAP_PT, WORD_FACE, WORD_MARGIN_TWIPS, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
 import { LETTER_IN_BASE } from '../store/pageScale';
 import { mapShape } from '../store/figureOut';
@@ -38,7 +38,7 @@ const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
 
 // ---- what the file lays around one Section's lines ----
-interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number; /** a Poem: its stanzas are kept whole */ keep?: boolean }
+interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number; /** a Poem: its stanzas are kept whole */ keep?: boolean; /** a poem of a collection with a name and no words yet: the file prints its name on a page of its own, so the count has that page */ named?: boolean }
 const headingPitch = (level: number, face: string, setup: PageSetup): number => (headingPoints(level) * dressOf(setup, face, headingPoints(level)).lineHeight + PARA_GAP_PT) * PT_PX;
 /** FILL THIS SPACE (figures-build-brief-dec23.md F2): where a break of Section `at` stands before a figure that left three lines or more of room behind it, and paragraphs after the figure could fill it. By the break's offset. */
 export function fillsOf(texts: readonly string[], at: number, breaks: readonly number[], left: readonly number[], units: readonly LineUnit[], pitch: number): Map<number, NonNullable<Seam['fill']>> {
@@ -72,14 +72,15 @@ export function framesOf(title: string | null, parts: readonly DocPart[], texts:
   let prev: PageSetup | null = null, alone = false;   // alone: the picture before stands on a page of its own
   return parts.map((p, i) => {
     const turned = !!p.map?.turned;
-    const newPage = prev !== null && (alone || turned || !sameSetup(prev, p.setup));
+    // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25, 4:36 and 5:31 pm), no switch; the Word file and the PDF have the same rule (store/proseDoc.ts). The parts of a single Poem run on
+    const newPage = prev !== null && (alone || turned || !!p.ownPage || !sameSetup(prev, p.setup));
     const flowGap = prev !== null && !newPage;
     let lead = 0;
     if (title !== null && prev === null) lead += headingPitch(1, WORD_FACE, p.setup);
     if (p.name && !p.bare) lead += headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
     if (holds(p, texts[i]!)) { prev = p.setup; alone = turned; }
     const H = pageBody(p.setup, any).body * PT_PX;
-    return { H, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing), ...(p.poem ? { keep: true } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
+    return { H, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing), ...(p.poem ? { keep: true, ...(p.ownPage && p.name && !p.bare ? { named: true } : {}) } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
   });
 }
 export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame, figs: readonly FigBlock[] = [], notes: SectionNotes | null = null): LineUnit[] {
@@ -92,6 +93,7 @@ export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f:
     if (fig.own.has(out[i]!.base)) out[i] = { ...out[i]!, hang: 0, ...(i ? { before: PARA_GAP_PT * PT_PX } : {}) };
     else if (i && fig.own.has(out[i - 1]!.base)) out[i] = { ...out[i]!, before: 0 };
   }
+  if (!out.length && f.named) return [{ h: 0, n: 1, starts: [0], base: 0, hang: 0, lead: f.lead }];
   if (out.length && (f.lead || f.flowGap)) out[0] = { ...out[0]!, lead: f.lead, ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) };
   return out;
 }
@@ -321,6 +323,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const now = was.trim() ? page.laid() : null;
       if (now && !wouldTurn(framed(now, openFrame, openFigs, openNotes), at, lines + 2, openFrame.H, used0, openRule)) { clear = { at, lines }; return; }
       clear.at = -1;
+      if (line.length > 6000) return;   // one paragraph of a thousand words and more: every line of it would be read again at each key (125 ms, at ten thousand words). Its page turns at her pause
       if (!page.remeasure(i, line)) return;
       const laid = page.laid();
       if (laid) ring(before + pageAt(walkRun(framed(laid, openFrame, openFigs, openNotes), openFrame.H, used0, openRule).breaks, caret));
@@ -378,6 +381,20 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     mo.observe(scroll, { childList: true, subtree: true, characterData: true });
     const ro = new ResizeObserver(onResize);
     ro.observe(scroll);
+    // a face that arrives after the breaks were measured (a cold start: they fell letters off until the Page was opened again; Fable, Dec 25): everything kept is forgotten and the walk runs again
+    let faceT = 0;
+    // only for a face her Page wears (Fable, 12:34): the typeface list loads eleven at once, and a long draft is not walked again for those
+    const names = (s: string): string[] => s.split(',').map((x) => x.trim().replace(/^["']|["']$/g, '').toLowerCase()).filter((x) => x && !['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui'].includes(x) && !x.startsWith('var('));
+    const onFace = (e: Event) => {
+      const hers = new Set<string>();
+      if (page) for (const n of names(page.family)) hers.add(n);
+      for (const p of id ? docRun(id).parts : []) for (const n of names(familyOf(p.face))) hers.add(n);
+      const landed = (e as FontFaceSetLoadEvent).fontfaces;
+      if (landed && !landed.some((f) => names(f.family).some((n) => hers.has(n)))) return;
+      clearTimeout(faceT);
+      faceT = window.setTimeout(() => { if (dead) return; forgetLaid(); page?.destroy(); page = null; clear.at = -1; settle(); }, PAUSE_MS);
+    };
+    document.fonts?.addEventListener('loadingdone', onFace);
     // a head, a foot or a number moves no line on screen, so no observer above sees it: the Page's dress says when its settings change
     const unsubscribe = subscribePageDress(onChange);
     // the chain's own attributes (the zoom, the dress on the page, the face and size on the editor), never the attributes inside the text
@@ -425,6 +442,8 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       scroll.removeEventListener('compositionend', onCompose, true);
       scroll.removeEventListener('scroll', onScroll);
       clearTimeout(scrollT);
+      document.fonts?.removeEventListener('loadingdone', onFace);
+      clearTimeout(faceT);
       document.removeEventListener('selectionchange', onSel);
       cancelAnimationFrame(firstRaf); clearTimeout(first); clearTimeout(pauseT); clearTimeout(sliceT); clearTimeout(selT); clearTimeout(marksT); cancelAnimationFrame(raf); clearTimeout(afterT);
       clearMarks(editor());

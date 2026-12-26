@@ -70,10 +70,12 @@ import { TopRail, useReorgTop } from '../reorg/TopRail';
 import { useReorgPiece } from '../reorg/themeGate';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, splitScript } from '../reorg/parts';
-import { registerOpenScript, takeJump, goOpenScript, openScriptPlace, wantJump, type ScriptPlace } from '../reorg/search/openScript';
+import { stepOwnAct } from '../store/ownAct';
+import { registerOpenScript, flushOpenScript, takeJump, goOpenScript, openScriptPlace, wantJump, type ScriptPlace } from '../reorg/search/openScript';
 import { mapCaretThrough } from '../store/textMerge';
 import { wordCount } from '../store/wordCount';
 import { getCaretOffset, getSelectionEndOffset, restNearTop, setCaretOffset } from './script/caret';
+import { useStrayLetters } from '../store/strayLetters';
 import { ActiveScriptElement, AutocompletePopover, type CaretHint, ScriptFurniture, StaticScriptElement, commitElement, openLineText, partStart, textOfPart } from './script/elements';
 import { createHistory, linesKey, noteChange, noteKeyCaret, stepBack, stepForward, type ScriptHistory } from './script/history';
 import { storedRowToken } from '../store/persistence/entries';
@@ -133,6 +135,9 @@ export function ScriptEditor({ id }: { id: string }) {
   useZoomEntry(zoomed, scrollCapRef, '.script-el-active');
   // Wire In's way out (an Esc tap, F9, the circled X: flux3/jackIn.ts leaveJackedIn) asks the page to go back to Draft on the same script, as a prose page does
   const leaveRef = useRef<() => void>(() => {});
+  // a letter typed with the keyboard on a button goes to her open line, her caret where she left it (store/strayLetters.ts)
+  const homeRef = useRef<() => void>(() => {});
+  useStrayLetters(() => homeRef.current());
   useEffect(() => {
     if (!zoomed) return undefined;
     const onLeave = () => leaveRef.current();
@@ -371,7 +376,8 @@ export function ScriptEditor({ id }: { id: string }) {
   // the whole script's names, in its order, for the two lines that offer them
   const named = activeEl && (activeEl.t === 'scene' || activeEl.t === 'character') && (rest.earlier.length || rest.later.length) ? [...rest.earlier, ...elements, ...rest.later] : elements;
   // a play's heads and Blackout are its own words: no INT., no CUT TO:
-  const ac = activeEl && !(form && (activeEl.t === 'scene' || activeEl.t === 'transition')) ? computeAutocomplete(activeEl.t, activeEl.text, named) : null;
+  // on a name line the names are the OTHER lines': what she has typed is a whole name of hers only where another line has it
+  const ac = activeEl && !(form && (activeEl.t === 'scene' || activeEl.t === 'transition')) ? computeAutocomplete(activeEl.t, activeEl.text, activeEl.t === 'character' ? named.filter((e) => e !== activeEl) : named) : null;
   const acSig = ac ? `${activeIndex}:${ac.kind}:${ac.query}` : null;
   const acVisible = !!ac && acSig !== acDismissed && !zoomed;   // Free Write offers no suggestions
 
@@ -605,17 +611,22 @@ export function ScriptEditor({ id }: { id: string }) {
     const letter = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.nativeEvent.isComposing && (letter === 'z' || letter === 'y')) {
       e.preventDefault();
+      // right after a Replace or a Rename the act goes back whole (store/ownAct.ts); this page's own history was begun again by it, and reaches no further
+      if (stepOwnAct(id, () => { flushOpenScript(id); return getJournalEntry(id)?.text ?? ''; }, letter === 'z' && !e.shiftKey ? 'undo' : 'redo')) return;
       stepHistoryRef.current(letter === 'z' && !e.shiftKey);
       return;
     }
     if (acVisible && ac) {
       if (e.key === 'ArrowDown') { e.preventDefault(); setAcIndex(i => (i + 1) % ac.options.length); return; }
       if (e.key === 'ArrowUp') { e.preventDefault(); setAcIndex(i => (i - 1 + ac.options.length) % ac.options.length); return; }
-      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); acceptAutocomplete(); return; }
+      if (e.key === 'Tab') { e.preventDefault(); acceptAutocomplete(); return; }   // Tab takes it and stays
+      // Enter takes it and goes on, as on a finished line (below). After INT. or a place more of the heading is still to come, so she stays on it.
+      if (e.key === 'Enter') { e.preventDefault(); acceptAutocomplete(); if (ac.kind === 'slugline' || ac.kind === 'location') return; }
       if (e.key === 'Escape') { e.preventDefault(); setAcDismissed(acSig); return; }
     }
     // A1 (accessibility audit): this surface takes Tab too (it cycles the element type), so it gets the page's exit - Esc moves
     // focus to the current mode tab, after the autocomplete above or any other open popup has closed first (store/escapeExit.ts).
+    if (zoomed && e.key === 'Escape') return;   // in Free Write Esc is the way back to Draft, and she writes on there (as in pages/PageEditor.tsx)
     if (escapeFromEditor(e.nativeEvent, e.currentTarget)) return;
     // Free Write never goes back: Backspace and Delete do not join or remove a line, and ArrowUp does not leave it for the one above
     if (zoomed && (e.key === 'Backspace' || e.key === 'Delete' || e.key === 'ArrowUp')) { e.preventDefault(); return; }
@@ -746,7 +757,7 @@ export function ScriptEditor({ id }: { id: string }) {
       placeIn.current = el && node && at !== null ? { id: el.id, text: openLineText(node), at } : null;
     } else if (el && node) {
       const was = placeIn.current, text = openLineText(node);
-      setCaretHint(was && was.id === el.id && was.text === text ? was.at : text.length);
+      setCaretHint(was && was.id === el.id && was.text === text ? was.at : 'end');   // (the end as it is when the line is drawn: a letter typed in between stands before it)
       setSeedNonce((n) => n + 1);   // a new edit session: the offset noted in Free Write is not spent on it
     }
     liveCaret.current = null;
@@ -754,6 +765,10 @@ export function ScriptEditor({ id }: { id: string }) {
     setMode(next);
   };
   leaveRef.current = () => switchMode('drafting');
+  homeRef.current = () => {
+    const node = activeElRef.current, noted = liveCaret.current?.key === `${elements[activeIndex]?.id}:${seedNonce}` ? liveCaret.current.offset : null;
+    if (node && !showPublish) { node.focus({ preventScroll: true }); setCaretOffset(node, noted ?? openLineText(node).length); }
+  };
 
   const activateAt = (index: number, clientX: number, clientY: number, part?: Element) => {
     if (index === activeIndex) return;
@@ -804,6 +819,7 @@ export function ScriptEditor({ id }: { id: string }) {
     const at = elementsRef.current.findIndex((el) => el.id === place.line);
     const scroll = () => { if (scrollCapRef.current) scrollCapRef.current.scrollTop = place.scroll; };
     if (at >= 0) { quietMount.current = false; moveActive(at, place.offset); }
+    if (place.scroll < 0) return;   // the page is left where it stands (reorg/search/searchBack.ts)
     requestAnimationFrame(scroll);
     window.setTimeout(scroll, 200);                  // the line's own mount can nudge the page: her scroll is set again after it
   };

@@ -223,7 +223,10 @@ await withHarness(async (app) => {
   ok('two letters offers the known character BOB', nameOpts.includes('BOB'), JSON.stringify(nameOpts));
   await app.evalJs("__key('ArrowDown')"); // exercise arrow-navigation even with one option
   await sleep(30);
-  await app.evalJs("__key('Enter')"); // accept
+  // SUPERSEDED (EXPORT, Dec 25; Fable: "Enter takes what is offered and goes on as Enter does on a finished line"). As it stood:
+  //> await app.evalJs("__key('Enter')"); // accept
+  // Enter would now leave the name line, which the steps below stay on, so they take with Tab. Enter's going on is export-script-enter-dec25.mjs E1, E3 and E4.
+  await app.evalJs("__key('Tab')"); // accept
   await sleep(60);
   ok('accepting the character completion lands the full name', (await app.evalJs('__activeText()')) === 'BOB', await app.evalJs('__activeText()'));
   await app.typeKeys('(');
@@ -258,7 +261,9 @@ await withHarness(async (app) => {
   await sleep(80);
   const todOptsD = await app.evalJs('__acOptions()');
   ok('narrowing to "d" leaves exactly DAY', JSON.stringify(todOptsD) === JSON.stringify(['DAY']), JSON.stringify(todOptsD));
-  await app.evalJs("__key('Enter')"); // accept DAY (still the SAME Enter-press family — consumed by the popover)
+  // SUPERSEDED (EXPORT, Dec 25). As it stood:
+  //> await app.evalJs("__key('Enter')"); // accept DAY (still the SAME Enter-press family — consumed by the popover)
+  await app.evalJs("__key('Tab')"); // accept DAY and stay; Enter on a time of day now finishes the heading (export-script-enter-dec25.mjs E4)
   await sleep(60);
   ok('the full chain lands "int. KITCHEN - DAY" (raw, pre-commit case)', (await app.evalJs('__activeText()')) === 'int. KITCHEN - DAY', await app.evalJs('__activeText()'));
   await app.evalJs("__key('Enter')"); // a SECOND Enter — no popover left open — commits the scene heading

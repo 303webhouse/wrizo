@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { getJournalEntryIncludingDeleted, getTombstonedBox } from '../../store/persistence';
 import { boardDrawerLine } from '../../store/pageHome';
-import { darkSheetInk, inkColor, onBrushes, renderStroke } from '../../store/ink';
+import { darkSheetInk, inkColor, onBrushes, renderStroke, strokeWidth } from '../../store/ink';
 import { SHEET_PX, sheetOf } from '../../store/inkSheet';
 import { decorateMarkdownForCard } from '../../store/draftDecoration';
 import { useLexicon } from '../../store/themeLexicon';
@@ -85,6 +85,25 @@ export function BoardInkBox({ box, pageWidthPx }: { box: Box; pageWidthPx: numbe
   return <canvas ref={ref} aria-hidden="true" className={sheetOf(box) ? 'board-ink-canvas board-sheet-canvas' : 'board-ink-canvas'} style={{ width: '100%', height: '100%', display: 'block' }} />;
 }
 
+/** A pin whose Page is a drawing and no words says which drawing: the drawing itself, made small (MOBILE-B's walk, 8: two cards both read "A sketch") */
+function SketchThumb({ strokes, at }: { strokes: Stroke[]; /** the Page's last change: her Page is handed out as a fresh copy at every drawing of the Board, so the picture hangs on this */ at: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current, ctx = canvas?.getContext('2d');
+    // gone through in a loop: a drawing has more points than Math.min takes at once (Fable, Dec 25, 3:29)
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const s of strokes) if (!s.eraser) for (const p of s.points) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+    if (!canvas || !ctx || x1 < x0 || !canvas.clientWidth || !canvas.clientHeight) return undefined;
+    const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1, sheet = 760;
+    const k = Math.min((w - 6) / (Math.max(x1 - x0, 0.05) * sheet), (h - 6) / (Math.max(y1 - y0, 0.05) * sheet), 1);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    const paint = () => { ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (3 - x0 * sheet * k), dpr * (3 - y0 * sheet * k)); ctx.clearRect(x0 * sheet - 3 / k, y0 * sheet - 3 / k, w / k, h / k); for (const s of strokes) renderStroke(ctx, s, sheet, inkColor(), s.eraser ? strokeWidth(s) : Math.max(strokeWidth(s), 1.2 / k), darkSheetInk(canvas)); };
+    paint();
+    return onBrushes(paint);
+  }, [at]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return <canvas ref={ref} aria-hidden="true" className="board-pin-sketch" data-sketch-thumb="" />;
+}
+
 // a page-pin reads its entry LIVE each render, deleted-inclusive so a Trash card shows its real title (travel stays live-only); a board-card's drawer line comes from store/pageHome.ts [BoardEditor §5]
 
 export function BoardPinBox({ box }: { box: Box }) {
@@ -127,6 +146,7 @@ export function BoardPinBox({ box }: { box: Box }) {
       <div className="board-pin-badge">{lex('board')} pin</div>
       <div className="board-pin-title">{title}</div>
       {excerpt && <div className="board-pin-excerpt">{excerpt}</div>}
+      {!rawTitle && !excerpt && hasInk && <SketchThumb strokes={entry.strokes ?? []} at={entry.updatedAt} />}
     </div>
   );
 }

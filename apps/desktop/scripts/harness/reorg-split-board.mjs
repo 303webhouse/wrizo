@@ -53,7 +53,9 @@ const sameEditor = "!!(document.querySelector('.forward-only-editor') || {}).__s
 const near = (a, b, tol = 1.5) => Math.abs(a - b) <= tol;
 const lexWord = (key) => { for (const f of ['store/lexicon/overrides/machinaReorg.ts', 'store/lexicon/overrides/machina.ts', 'store/lexicon/canonical/chrome.ts']) {
   const p = path.join(SRC, f); if (!fs.existsSync(p)) continue; const m = new RegExp(`\\b${key}: '([^']+)'`).exec(fs.readFileSync(p, 'utf8')); if (m) return m[1]; } return null; };
-const VIEW_WORDS = ['boardModeOpen', 'boardModeStoryboard', 'boardModeOutline'].map(lexWord);
+// SUPERSEDED (Dec 25: beside a Page the views are called by the words the Board's own row uses), verbatim:
+//> const VIEW_WORDS = ['boardModeOpen', 'boardModeStoryboard', 'boardModeOutline'].map(lexWord);
+const VIEW_WORDS = ['Cards', 'Storyboard', 'Plan'];
 async function settle(app) { await sleep(300); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow(); null'); await sleep(400); }
 
 async function seed(app) {

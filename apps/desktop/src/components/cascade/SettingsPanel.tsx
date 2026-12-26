@@ -167,7 +167,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const askRow = (
     <>
       {/* BOARD CONTEXT MENU: the one setting for every delete - ticking "Don't ask me again" in the dialog turns it off; this turns it back on (per device) */}
-      <button type="button" className="wz-cascade-switch" role="switch" aria-checked={askBeforeDelete ? 'true' : 'false'} onClick={() => setAskBeforeDelete(!askBeforeDelete)}>
+      <button type="button" className="wz-cascade-switch" role="switch" data-ask-delete aria-checked={askBeforeDelete ? 'true' : 'false'} onClick={() => setAskBeforeDelete(!askBeforeDelete)}>
         <span>{t('settingsAskBeforeDelete')}</span>
         <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
       </button>
@@ -293,6 +293,14 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   // THE RAIL'S SETTINGS (piece O; the build brief, Dec 25): Writing, AI, Pages, and under the panel's one line Your Account, which holds what concerns the
   // account and not the writing. An explaining line stands only under No AI, Leave me out of the totals and Send this to Wrizo; the others are tips.
   const accountShown = account || (typeof window !== 'undefined' && !!(window as unknown as { __wrizoAccountOpen?: boolean }).__wrizoAccountOpen);
+  // she opens it at the panel's foot: the panel alone is scrolled until what it holds is seen (the walk, Dec 25: on a short window only the arrow turned). Never scrollIntoView: that may move the window's own layout.
+  const accountRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const held = account ? accountRef.current : null;
+    let box = held?.parentElement ?? null;
+    while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+    if (held && box) box.scrollTop += Math.max(0, held.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom);
+  }, [account]);
   if (more) {
     return (
       <div className="wz-cascade-panel-body wz-set">
@@ -305,7 +313,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
         <div className="wz-set-foot">
           <button type="button" className="wz-set-door" data-account-fold aria-expanded={accountShown} onClick={() => setAccount((o) => !o)}>{t('settingsYourAccount')}</button>
           {accountShown && (
-            <div className="wz-set-account" data-account="">
+            <div className="wz-set-account" data-account="" ref={accountRef}>
               {downloadRow}{totalsRows}{supportRows}{staffRow}{shareRows}{presetsNote}{syncRow}{legalRow}{signOutRow}{deleteRow}
             </div>
           )}

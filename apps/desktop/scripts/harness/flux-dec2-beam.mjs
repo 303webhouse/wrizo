@@ -89,11 +89,15 @@ try { await withHarness(async (app) => {
       const foot = Math.round(g.b - g.bb - 1);
       const footLit = await lit(b64, [[inward, foot]], g.glow);
       got[side] = { line, foot: footLit[0] ? foot : null, stub: Math.round(side === 'front' ? g.tabLeft - sideX : sideX + 1 - g.tabRight) };
-      ok(`ONE [${w} ${side}] the outline's top is one line, one pixel deep`, g.hand && stub.reduce((a, b) => a + b, 0) === 1, { hand: g.hand, rows: stub, line, x: inward, g });
+      // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+      //> ok(`ONE [${w} ${side}] the outline's top is one line, one pixel deep`, g.hand && stub.reduce((a, b) => a + b, 0) === 1, { hand: g.hand, rows: stub, line, x: inward, g });
+      ok(`ONE [successor] [${w} ${side}] no line of an outline is drawn at the menu's top`, g.hand && stub.every((v) => v === 0), { hand: g.hand, rows: stub, line, x: inward, g });
       ok(`CORNER [${w} ${side}] the top line stops at the far side line`, g.hand && over.every((v) => v === 0), { rows: over, x: beyond, line });
     }
     const f = got.front, b = got.back;
-    ok(`MIRROR [${w}] the Back's top and foot stand at the Front's heights, and its stub is as long`, !!f && !!b && f.line === b.line && f.foot !== null && f.foot === b.foot && Math.abs(f.stub - b.stub) <= 1, got);
+    // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: the menus have no outline and no folder tabs; a side's icons stand at the Page's edge, page-edge-dec25 E1 to E4). The line as it stood:
+    //> ok(`MIRROR [${w}] the Back's top and foot stand at the Front's heights, and its stub is as long`, !!f && !!b && f.line === b.line && f.foot !== null && f.foot === b.foot && Math.abs(f.stub - b.stub) <= 1, got);
+    ok(`MIRROR [successor] [${w}] the Back stands at the Front's height`, !!f && !!b && f.line === b.line && f.foot === b.foot, got);
   }
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }
 

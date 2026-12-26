@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { requestLogout } from '../store/logoutRequest';
 import { clearLogoutBlock, getLogoutBlock, logoutWords, rejectedLine, subscribeLogoutBlock } from '../store/logoutGuard';
+import { countDirtyRecords } from '../store/persistence';
+import { subscribeSyncStatus } from '../store/sync';
+import { waitingFilesAfterSending } from '../store/files';
 
 // LOGOUT SAFETY — shown when a sign-out was refused because writing has not reached the account. An OVERLAY beside
 // the routes (like the guest claim sheet): the page stays mounted and keeps its place. "Stay signed in" is the
@@ -21,6 +24,24 @@ export function LogoutBlockedSheet() {
   const visible = block !== null;
 
   useEffect(() => subscribeLogoutBlock(() => { setBlock(getLogoutBlock()); setConfirming(false); }), []);
+
+  // THE QUESTION GOES WHEN IT HAS NO SUBJECT (TRUST; Fable, Dec 25, 4:36 pm): once what was unsaved has reached the account, what she pressed is done and she is signed out. The sign-out asks all over again,
+  // so whatever is unsaved by then is counted as before. No new word.
+  useEffect(() => {
+    if (!block || block.count === 0) return undefined;
+    let over = false;
+    const look = () => {
+      if (over || countDirtyRecords() > 0) return;
+      void waitingFilesAfterSending().then((waiting) => {
+        if (over || waiting > 0 || countDirtyRecords() > 0) return;
+        over = true;
+        clearLogoutBlock();
+        requestLogout();
+      });
+    };
+    const off = subscribeSyncStatus(look);
+    return () => { over = true; off(); };
+  }, [block]);
 
   useEffect(() => {
     if (!visible) return;

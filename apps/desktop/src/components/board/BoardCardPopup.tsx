@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getSelectionOffsets, getCaretOffset, setCaretOffset, setSelectionOffsets } from '../../store/caretOffset';
-import { applyFormat, formatShortcutAction, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../../store/draftFormat';
+import { applyFormat, formatShortcutAction, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, marksAt, lineLeadAt, FORMAT_MARK, type FormatAction } from '../../store/draftFormat';
 import { decorateEditorFor, decorateMarkdownForCard, readEditorPlainText, revealAtCaret } from '../../store/draftDecoration';
 import { attachHiddenMarkEditing, hiddenMarkEditingFor } from '../../store/hiddenMarksEditing';
 import { placeCaret } from '../../store/hiddenMarksDom';
@@ -15,6 +15,10 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { cardTypeStyle } from '../../store/fontRoster';
 import { SIZE_DEFAULT } from '../../store/fontSize';
 import { TypeControl } from '../TypeControl';
+import { TextLines } from '../../reorg/TextLines';
+import { FormatMark } from '../FormatMark';
+import { InkTip } from '../ink/InkTip';
+import { firstPlainLine } from '../../store/entryText';
 import type { StoredFace } from '../../types';
 import { useTagPicker, type TagCardRef } from './TagPicker';
 import { tickEnter } from '../../store/tickLines';
@@ -71,6 +75,29 @@ export function BoardCardPopup({
   const { t: dt } = useDeskLexicon();
   // the styling dock starts closed (the Sliver's useState(false) at card scale); declared with the hooks, above any early return [BoardEditor §11]
   const [dockOpen, setDockOpen] = useState(false);
+  // THE TEXT MENU'S TWO LINES BESIDE THE CARD (EXPORT; Fable, Dec 25, 4:11 am), where the new menus are; Nomad keeps its box until it has its pictures. What her line and her caret wear is read only while the box is open.
+  const textLines = edgeHere(worn) && worn !== 'nomad';
+  const dockRef = useRef<HTMLDivElement>(null);
+  const [lit, setLit] = useState<{ bold: boolean; italic: boolean; underline: boolean; heading: number | null; quote: boolean }>({ bold: false, italic: false, underline: false, heading: null, quote: false });
+  const readLit = () => {
+    const el = elRef.current;
+    const sel = window.getSelection();
+    if (!el || !sel || !sel.anchorNode || !el.contains(sel.anchorNode)) return;
+    const at = getCaretOffset(el);
+    if (at === null) return;
+    const m = marksAt(textRef.current, at), lead = lineLeadAt(textRef.current, at);
+    const next = { bold: m.bold, italic: m.italic, underline: m.underline, heading: lead.level, quote: lead.quote };
+    const held = hiddenMarkEditingFor(el)?.pendingMark();   // an empty italic is held, not stored; a style pressed off at its run's end waits the same way (as PageEditor lights them)
+    if (held && held.at === at) for (const k of ['bold', 'italic', 'underline'] as const) if (held.mark === FORMAT_MARK[k]) next[k] = !held.exit;
+    setLit(prev => (prev.bold === next.bold && prev.italic === next.italic && prev.underline === next.underline && prev.heading === next.heading && prev.quote === next.quote ? prev : next));
+  };
+  useEffect(() => {
+    if (!dockOpen || !textLines) return undefined;
+    readLit();
+    document.addEventListener('selectionchange', readLit);
+    return () => document.removeEventListener('selectionchange', readLit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dockOpen, textLines]);
   // FONT-SPAN: whether words are highlighted in the card, and their face - the dock's Typeface scopes and brass read it; declared with the hooks [BoardEditor §12]
   const [fontSel, setFontSel] = useState<{ has: boolean; face: string | null | 'mixed'; size: number | null | 'mixed' }>({ has: false, face: null, size: null });   // and its size [BoardEditor §13]
   useEffect(() => {
@@ -516,6 +543,7 @@ export function BoardCardPopup({
       {tagList}
     </>);
   }
+  const cardScope = { has: fontSel.has, face: fontSel.face, wholeLabel: dt('typeScopeWholeCard'), onPickSelection: applyBoardFont, size: fontSel.size, onSizeSelection: applyBoardSize, holdSelection: holdSizeSelection, releaseSelection: () => { heldSelRef.current = null; } };
   const inHead = edgeHere(worn);
   const dockGrip = (
     <button
@@ -563,7 +591,18 @@ export function BoardCardPopup({
             next click is about to style. */}
         {/* THE LITTLE HANDLE LEAVES THE CARD'S SIDE (Fable, Dec 25, 4:00 am): in Machina, Arbor and Flux the same button stands at the window's head beside its ×, marked Aa, and opens the same tools. Nomad keeps it on the side */}
         {!inHead && dockGrip}
-        {dockOpen && (
+        {dockOpen && textLines && (
+        <div ref={dockRef} className="board-popup-dock" data-drawn="" data-text-lines="" onMouseDown={e => { if (!(e.target instanceof Element && e.target.closest('input'))) e.preventDefault(); }}>
+          <InkTip root={dockRef} />
+          <TextLines face={fontFace} mark={kind => <FormatMark kind={kind} />}
+            format={{ onFormat: a => { applyBoardFormat(a); readLit(); }, boldOn: lit.bold, italicOn: lit.italic, underlineOn: lit.underline, headingLevel: lit.heading, quoteOn: lit.quote }} />
+          {/* her face and its size, the menu's own line: the pick follows her highlight, else the whole Card */}
+          <div className="reorg-tm-font" data-font-line="">
+            <TypeControl form="small" face={fontFace} size={fontSize ?? SIZE_DEFAULT} onPickFace={pickWholeCardFace} onSize={pickWholeCardSize} scopeIcons line={{ sample: () => firstPlainLine(textRef.current) ?? '' }} scope={cardScope} />
+          </div>
+        </div>
+        )}
+        {dockOpen && !textLines && (
         <div className="board-popup-dock" onMouseDown={e => { if (!(e.target instanceof Element && e.target.closest('input'))) e.preventDefault(); }}>   {/* TOOLS #14-r2: a press on the size box must reach it (it was swallowed here, so the box could never take focus); every other press keeps the card's caret */}
           <div className="board-popup-dock-h">{dt('stylingHeading')}</div>
           <button type="button" className="mode-tbtn board-popup-tool" title={dt('stylingBold')} onClick={() => applyBoardFormat('bold')}><b>B</b></button>
@@ -572,7 +611,7 @@ export function BoardCardPopup({
           {/* ITEM 207 - the card's face and size: the smallest form (-/+, no number, no heading). FONT-SPAN: the face is chosen through
               the two scopes - Selection / Whole card - over the roster as a list (the approved mockup's card scene). */}
           <TypeControl form="small" face={fontFace} size={fontSize ?? SIZE_DEFAULT} onPickFace={pickWholeCardFace} onSize={pickWholeCardSize}
-            scope={{ has: fontSel.has, face: fontSel.face, wholeLabel: dt('typeScopeWholeCard'), onPickSelection: applyBoardFont, size: fontSel.size, onSizeSelection: applyBoardSize, holdSelection: holdSizeSelection, releaseSelection: () => { heldSelRef.current = null; } }} />
+            scope={cardScope} />
         </div>
         )}
         <div className="board-popup-strip">

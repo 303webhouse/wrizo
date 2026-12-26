@@ -17,6 +17,7 @@ import path from 'node:path';
 
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -147,8 +148,10 @@ await withHarness(async (app) => {
   const door = () => ev("(() => { const g = document.querySelector('.wz-sliver-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-sliver-grip' : '.nomad-door[data-side=\"left\"]'; })()");
   const elementWords = async () => {
     await app.mouseMove(1000, 600); await sleep(300);
-    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
-    if (await ev("document.querySelector('#wz-sliver-tab-text')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-sliver-tab-text', 600);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge (scripts/menu-at.mjs opens a menu at its tab as a hand does)). As it stood:
+    //> if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
+    //> if (await ev("document.querySelector('#wz-sliver-tab-text')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-sliver-tab-text', 600);
+    await menuAt(app, 'left', 'text', 600);
     return ev("[...document.querySelectorAll('[data-script-element] .wz-element-name')].map((e) => e.textContent.trim())");
   };
   const caretAtEndOf = async (i) => {
@@ -186,9 +189,13 @@ await withHarness(async (app) => {
   await frame('stage-elements-machina-2560');
 
   // ---- L5: the PDF of the whole play
-  const openSheet = async () => { if (!(await ev("!!document.querySelector('.sprint-modal')"))) await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]'); return until("!!document.querySelector('.sprint-modal [data-script-export]')", 'the Publish sheet'); };
+  // SUPERSEDED (PRESETS-B, Dec 25: a screenplay’s Publish opens the Export window itself (piece L); the small sheet between is gone where the window is). As it stood:
+  //> const openSheet = async () => { if (!(await ev("!!document.querySelector('.sprint-modal')"))) await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]'); return until("!!document.querySelector('.sprint-modal [data-script-export]')", 'the Publish sheet'); };
+  const openSheet = async () => { if (!(await ev("!!document.querySelector('[data-export-window]')"))) await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]'); return until("!!document.querySelector('[data-export-window]')", 'the Export window'); };
   await open({ at: 'a1' });
-  await openSheet(); await press('[data-script-export]', 900);
+  // SUPERSEDED (PRESETS-B, Dec 25: a screenplay’s Publish opens the Export window itself (piece L); the small sheet between is gone where the window is). As it stood:
+  //> await openSheet(); await press('[data-script-export]', 900);
+  await openSheet(); await sleep(400);
   await until("!!document.querySelector('[data-export-window]')", 'the Export window', 10000);
   await press('[data-export-way="pdf-script"] .wz-export-pick', 700);
   await frame('stage-export-machina-2560');
@@ -256,24 +263,35 @@ await withHarness(async (app) => {
       .map((e) => [e.pageSettings?.name ?? '', e.pageType === 'script' ? 'script' : 'page', e.pageSettings?.template ?? null, e.pageSettings?.scriptForm ?? null, (e.script?.scenes || []).length, e.id === ${J(id)}]); })()`);
   const presetsOpen = async () => {
     await app.mouseMove(1000, 600); await sleep(300);
-    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
-    if (await ev("document.querySelector('#wz-sliver-tab-parts')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-sliver-tab-parts', 600);
-    await press('.wz-sliver [data-doc-kind]', 600);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge (scripts/menu-at.mjs opens a menu at its tab as a hand does)). As it stood:
+    //> if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
+    //> if (await ev("document.querySelector('#wz-sliver-tab-parts')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-sliver-tab-parts', 600);
+    await menuAt(app, 'left', 'parts', 600);
+    // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+    //> await press('.wz-sliver [data-doc-kind]', 600);
+    await press('.wz-sliver [data-doc-menu-item="special"]', 500);
+    await press('[data-doc-menu] [data-doc-kind]', 600);
   };
   const plain = (name, template = null) => [name, 'page', template, null, 0, false];
   const ahead = [plain('Title Page', 'title'), plain('Characters'), plain('Setting')];
   const ids8 = await open({ at: 'blank' });
   await presetsOpen();
-  const groups = await ev("[...document.querySelectorAll('.wz-sliver [data-preset-group]')].map((g) => [g.dataset.presetGroup, [...g.querySelectorAll('[data-preset-pick]')].map((b) => b.textContent.trim())])");
+  // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+  //> const groups = await ev("[...document.querySelectorAll('.wz-sliver [data-preset-group]')].map((g) => [g.dataset.presetGroup, [...g.querySelectorAll('[data-preset-pick]')].map((b) => b.textContent.trim())])");
+  const groups = await ev("[...document.querySelectorAll('[data-doc-menu] [data-preset-group]')].map((g) => [g.dataset.presetGroup, [...g.querySelectorAll('[data-preset-pick]')].map((b) => b.textContent.trim())])");
   await frame('stage-presets-menu-machina-2560');
-  await press('.wz-sliver [data-preset-pick="stage-play"]', 2500);
+  // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+  //> await press('.wz-sliver [data-preset-pick="stage-play"]', 2500);
+  await press('[data-doc-menu] [data-preset-pick="stage-play"]', 2500);
   const stageDoc = await docOf(ids8.blank);
   const headStage = await furniture();
   const wordsStage = await elementWords();
   await frame('stage-preset-machina-2560');
   const ids1 = await open({ at: 'one' });
   await presetsOpen();
-  await press('.wz-sliver [data-preset-pick="one-act-play"]', 3500);
+  // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+  //> await press('.wz-sliver [data-preset-pick="one-act-play"]', 3500);
+  await press('[data-doc-menu] [data-preset-pick="one-act-play"]', 3500);
   const oneDoc = await docOf(ids1.one);
   const headOne = await furniture();
   await caretAtEndOf(0);
@@ -292,15 +310,22 @@ await withHarness(async (app) => {
   const doorRight = () => ev("(() => { const g = document.querySelector('.wz-tutor-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-tutor-grip' : '.nomad-door[data-side=\"right\"]'; })()");
   const structures = async () => {
     await app.mouseMove(1000, 600); await sleep(300);
-    if (await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) await press(await doorRight(), 900);
-    await press('#wz-tutor-tab-plan', 900);
-    await press('[data-back-plan] [data-plan-presets]', 700);
-    return ev("[...document.querySelectorAll('[data-back-plan] [data-plan-preset]')].map((b) => b.dataset.planPreset)");
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge (scripts/menu-at.mjs opens a menu at its tab as a hand does); the Plan’s Presets stands in the menu’s head). As it stood:
+    //> if (await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) await press(await doorRight(), 900);
+    //> await press('#wz-tutor-tab-plan', 900);
+    //> await press('[data-back-plan] [data-plan-presets]', 700);
+    await menuAt(app, 'right', 'plan', 900);
+    await press('.wz-tutor-panel [data-plan-presets]', 700);
+    // SUPERSEDED (PRESETS-B, Dec 25: the list opens with the Presets mark, in the menu’s head). As it stood:
+    //> return ev("[...document.querySelectorAll('[data-back-plan] [data-plan-preset]')].map((b) => b.dataset.planPreset)");
+    return ev("[...document.querySelectorAll('.wz-tutor-panel [data-plan-preset]')].map((b) => b.dataset.planPreset)");
   };
   await open({ at: 'a1' });
   const onPlay = await structures();
   await frame('stage-structures-list-machina-2560');
-  await press('[data-back-plan] [data-plan-preset="tenminute"]', 1800);
+  // SUPERSEDED (PRESETS-B, Dec 25: the list hangs from the menu’s head now). As it stood:
+  //> await press('[data-back-plan] [data-plan-preset="tenminute"]', 1800);
+  await press('.wz-tutor-panel [data-plan-preset="tenminute"]', 1800);
   const planText = await ev("(document.querySelector('[data-back-plan]')?.innerText || '').replace(/\\s+/g, ' ')");
   await frame('stage-structure-machina-2560');
   await open({ at: 'solo' });

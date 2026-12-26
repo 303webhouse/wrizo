@@ -154,6 +154,7 @@ import { WhereSaidOnCard } from '../reorg/WhereSaid';
 import { LeftOpenRow } from '../reorg/LeftOpenRow';
 import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
+import { planName } from './PlanFlag';
 const BOARD_H_LOOKS: readonly string[] = ['machina', 'plateau', 'flux'];
 
 export { BoardCardPopup } from './board/BoardCardPopup';
@@ -668,7 +669,7 @@ export function BoardEditor({ id }: { id: string }) {
   // in Nomad the Board runs to the window's edge, where her right menu's handle lies: room is left for it past the column
   const brushColumnPx = mapTool === 'draw' && namedKind === 'map' && boardMode === 'open' ? (window.innerWidth >= 1900 ? 321 : 194) + (theme === 'nomad' ? 52 : 0) : 0;
 
-  useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, unbornRef, boxesRef, pendingGraftsRef, unborn });
+  useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, unbornRef, boxesRef, pendingGraftsRef, unborn, freshEmptyIdsRef });
   useBoardTakes({ id, off: isSystemBoard, setBoxes, boxesRef, lastSavedRef });
 
   useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, boxes, activeResizeIdRef, measureEls, lastSavedRef, setBoxes, popupBoxId });
@@ -976,6 +977,8 @@ export function BoardEditor({ id }: { id: string }) {
   // New page card: a real loose page, pinned here in one act; the pin is APPENDED to this component's live boxes (never replaced by the store's copy), so the unmount save neither erases it nor drops unsaved cards [BoardEditor §33]
   const onAddPageCard = () => {
     const page = createLooseHomePage();
+    // made from a Board of a Project, it is that Project's (Fable, Dec 25, 10:55)
+    if (project) saveJournalEntry({ ...page, projectId: project.id, origin: 'project' });
     // PW1 S3 — BOARD-SIDE: the writer pressed a door ON THIS CANVAS asking for
     // a card here, so the card appears here. Arrangement they authored.
     const updated = pinPageToBoard(page.id, id, { display: true });
@@ -1327,7 +1330,8 @@ export function BoardEditor({ id }: { id: string }) {
   const backTo = project ? `/project/${project.id}` : systemKind ? '/' : '/journal';
   // ITEM 133 — one derivation (store/entryText.ts's boardName), not this file's
   // own third reading of the same field.
-  const title = boardName(initialEntry.text, 'Untitled');
+  // a Page's own Board with no name of its own is called by its Page's, as every list calls it
+  const title = planName(initialEntry, t('cascadePlanOwnSuffix')) ?? boardName(initialEntry.text, 'Untitled');
   // ITEM 133 — commit through the EXISTING store path. `patchJournalEntry`
   // takes the current text and the changes, so the rename is an ordinary edit
   // of an ordinary field; nothing here is a naming-specific pipe.
@@ -1427,7 +1431,8 @@ export function BoardEditor({ id }: { id: string }) {
     if (!isSystemBoard) items.push({ label: t('menuCopy'), group_: 'change', icon: 'copy', onSelect: () => copyCardHere(box.id) });
     if (sheetOf(box) && !isSystemBoard) items.push({ label: t('boardSheetOpen'), onSelect: () => setPopupBoxId(box.id) });
     if (box.groupId) items.push({ label: t('ctxUngroup'), onSelect: ungroup });
-    if (isPictureCard(box) && !isSystemBoard) items.push({ label: t(traced.includes(box.id) ? 'boardTraceStop' : 'boardTraceOver'), onSelect: () => toggleTrace(box.id) });
+    // Trace Over puts the pen in her hand, since tracing is drawing, and says itself with the pencil like every line here (the walk, Dec 25)
+    if (isPictureCard(box) && !isSystemBoard) items.push({ label: t(traced.includes(box.id) ? 'boardTraceStop' : 'boardTraceOver'), icon: 'edit', onSelect: () => { const starts = !traced.includes(box.id); toggleTrace(box.id); if (starts && canInk) { setSelectedId(null); takePen(); } } });
     if (isPictureCard(box) && !isSystemBoard && box.file) { const ref = box.file; items.push({ label: t('inkPictureMake'), onSelect: () => { void fileUrl(ref).then((url) => setSwatchPicture(url ? { url } : { failed: true }), () => setSwatchPicture({ failed: true })); } }); }
     if (box.kind === 'text' && box.sourceEntryId) items.push({ label: t('boardEditCopy'), onSelect: () => setPopupBoxId(box.id) });
     // W5 - the writer's finished-mark, on a Deck's text cards: "Mark lit" / "Unmark" (Flux [LOCK] / [UNLOCK]) - the same door as the Walk's, last of the card's own acts
@@ -1485,10 +1490,10 @@ export function BoardEditor({ id }: { id: string }) {
     setSelectedId(box.id);
     setPopupBoxId(box.id);
   };
-  // piece H: a Board made this moment (New Board's own) opens with one Card in the middle and her cursor in it; a Map opens on its land instead, and an empty Card closed goes again. A Board not
-  // yet kept is left as it is: its first box keeps it, and nothing is kept before she does something
+  // piece H: a Board made this moment (New Board's own) opens with one Card in the middle and her cursor in it; a Map opens on its land instead, and an empty Card closed goes again. On a Board not
+  // yet kept that Card keeps nothing until she writes in it (board/useBoardSave.ts)
   bornCardRef.current = () => {
-    const justMade = !unborn && Date.now() - Date.parse(initialEntry.createdAt) < 6000;
+    const justMade = unborn ? !unborn.descriptor.deck : Date.now() - Date.parse(initialEntry.createdAt) < 6000;
     if (!boardH || !justMade || namedKind === 'map' || cameToDraw || deckWizardOpen || boxesRef.current.some((b) => b.kind !== 'board-meta' && b.kind !== 'connection') || !canvasRef.current) return;
     bornCardRef.current = null; bornDone.current = true;
     const r = canvasRef.current.getBoundingClientRect();

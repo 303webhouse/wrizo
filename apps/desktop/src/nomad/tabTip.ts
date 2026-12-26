@@ -18,8 +18,9 @@ function show(item: HTMLElement): void {
   hide();
   // only where the word is really not drawn: a tab that shows its word needs no pop-up
   if (!isNomad() || parseFloat(getComputedStyle(item).fontSize) !== 0) return;
+  const under = getComputedStyle(item, '::after').content;   // the mode she is in has its word under its glyph already (styles/nomad-desk.css): said once (Fable, Dec 25)
   const text = wordOf(item);
-  if (!text) return;
+  if (!text || (under.length > 2 && under !== 'none' && under !== 'normal')) return;
   const el = document.createElement('span');
   el.className = 'wz-rail-tip';
   el.setAttribute('data-nomad-tip', '');

@@ -7,6 +7,7 @@
 //   the old ground is not drawn: the horizon's bar, the ember pool, the ridge and the galaxy's band (nomad/land.ts), the path by day (DoorsLayer.tsx), the crosshair stars and the footprints (SkyLayer.tsx, KeptStars.tsx). What
 //   she has finished is still counted and kept (nomad/progress.ts, nomad/keep.ts); it is only not drawn, until the new stars and the new walk are.
 //   at her goal the figure, by day the line along her walk, lights once in orange and fades (nomad/goalMoment.tsx).
+// Three quieter lands were drawn for him to compare (his 6:02 am); he keeps this one (Nick, Dec 25, 6:33 pm: "Let's stick with the original design").
 // ?land=1 in the address turns it on for a look and for the checks, ?land=0 the old Nomad back, whatever ON says. nomad-no-paper-dec25.mjs
 export const LAND_ATTR = 'data-nomad-land';
 const ON = true;   // for everyone from L121 (Fable, Dec 25, 7:19 am; Nick, 5:59 am: "Yes on Nomad")

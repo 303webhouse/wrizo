@@ -36,6 +36,7 @@ process.env.WS_FLUX3 = 'default';
 process.env.WS_REORG = '1';
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -135,20 +136,36 @@ async function visit(app, id, w, h, ready) {
   await sleep(1500);
 }
 
+// PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Page's icons stand at its edge and a Board's squares on it, so a menu is opened at a named tab; scripts/menu-at.mjs). As it stood:
+//> async function readDrawer(app, view, name, R) {
+//>   const d = DRAWERS[name];
+//>   R.reached[`${view} ${name} open`] = await setDrawer(app, d, true);
+//>   const tabs = await app.evalJs(`[...document.querySelectorAll(${q(d.tabs)})].filter((t) => t.getBoundingClientRect().width > 0).map((t) => (t.textContent || '').replace(/\\s+/g, ' ').trim())`);
+//>   R.shape[`${view}-${name}`] = await app.evalJs(SHAPE);
+//>   for (const label of tabs) {
+//>     R.reached[`${view} ${name} tab ${label}`] = await press(app, d.tabs, label);
+//>     await app.mouseMove(2, 2);
+//>     const r = await app.evalJs(READ(`${view}:${name}:${label}`));
+//>     R.zoomless += r.zoomless; R.items.push(...r.out.filter((x) => x.reg === name || x.reg === 'other'));
+//>   }
+//>   if (tabs.length) await press(app, d.tabs, tabs[0]);
+//>   if (!tabs.length) { const r = await app.evalJs(READ(`${view}:${name}:-`)); R.zoomless += r.zoomless; R.items.push(...r.out.filter((x) => x.reg === name)); }
+//>   R.reached[`${view} ${name} closed`] = await setDrawer(app, d, false);
+// [successor] each menu at each of its tabs, by the icon at the Page's edge or the Board's square; the lit one, pressed again, shuts it
+const TABS = { page: { front: ['text', 'ink', 'parts'], back: ['plan', 'links', 'tutor'] }, board: { front: ['draw'], back: ['bring', 'feedback'] } };
 async function readDrawer(app, view, name, R) {
-  const d = DRAWERS[name];
-  R.reached[`${view} ${name} open`] = await setDrawer(app, d, true);
-  const tabs = await app.evalJs(`[...document.querySelectorAll(${q(d.tabs)})].filter((t) => t.getBoundingClientRect().width > 0).map((t) => (t.textContent || '').replace(/\\s+/g, ' ').trim())`);
-  R.shape[`${view}-${name}`] = await app.evalJs(SHAPE);
-  for (const label of tabs) {
-    R.reached[`${view} ${name} tab ${label}`] = await press(app, d.tabs, label);
-    await app.mouseMove(2, 2);
-    const r = await app.evalJs(READ(`${view}:${name}:${label}`));
+  const d = DRAWERS[name], way = (tab) => (view === 'board' ? `[data-board-edge=${tab}]` : `#wz-${name === 'front' ? 'sliver' : 'tutor'}-tab-${tab}`);
+  let last = null;
+  for (const tab of TABS[view][name]) {
+    R.reached[`${view} ${name} tab ${tab}`] = view === 'board' ? await press(app, way(tab)) && await app.evalJs(OPEN(d.root)) : await menuAt(app, name === 'front' ? 'left' : 'right', tab);
+    last = tab; await app.mouseMove(2, 2); await sleep(500);
+    if (!R.shape[`${view}-${name}`]) R.shape[`${view}-${name}`] = await app.evalJs(SHAPE);
+    const r = await app.evalJs(READ(`${view}:${name}:${tab}`));
     R.zoomless += r.zoomless; R.items.push(...r.out.filter((x) => x.reg === name || x.reg === 'other'));
   }
-  if (tabs.length) await press(app, d.tabs, tabs[0]);
-  if (!tabs.length) { const r = await app.evalJs(READ(`${view}:${name}:-`)); R.zoomless += r.zoomless; R.items.push(...r.out.filter((x) => x.reg === name)); }
-  R.reached[`${view} ${name} closed`] = await setDrawer(app, d, false);
+  await press(app, way(last));
+  await app.waitFor(`!(${OPEN(d.root)})`, { label: `${d.root} closed`, timeout: 5000 }).catch(() => {});
+  R.reached[`${view} ${name} closed`] = !(await app.evalJs(OPEN(d.root)));
 }
 
 const read = {};

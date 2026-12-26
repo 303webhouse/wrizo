@@ -539,6 +539,8 @@ export const CANONICAL_CHROME = {
   findReplace: 'Find and Replace',
   findNewBoard: 'New Board',
   findFamilyTree: 'Family Tree',
+  findWorldBeside: 'Your World Beside',
+  findTurnSound: 'Page-Turn Sound',
   findTimeline: 'Timeline',
   findMap: 'Map',
   findNewPage: 'New Page',
@@ -3931,6 +3933,7 @@ export const CANONICAL_CHROME = {
   exportProjectSections: '{n} Sections',
   exportProjectScript: 'A Screenplay: Export It From Its Own Page',
   exportProjectSettings: 'Each Page Keeps Its Own Page Settings',
+  exportProjectZip: 'Each Page On Its Own, Together In One .zip',   // Fable, Dec 25, 4:36: no "File" (Machina has none); the word her menus use is Page
   exportTickAllPages: 'Tick Every Page',
   topNoteWord: 'Note',
   exportTopTip: 'Download Word or PDF',

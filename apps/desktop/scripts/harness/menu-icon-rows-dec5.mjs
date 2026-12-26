@@ -136,13 +136,21 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const ids = await ev("[...document.querySelectorAll('.wz-sliver [data-part-li]')].map((l) => l.getAttribute('data-part-li'))");
     const first = ids[0];
     const more = await press(`.wz-sliver [data-part-more="${first}"]`);
-    const acts = await line(`[data-part-menu="${first}"] .reorg-part-move`);
-    const merge = await ev(`(() => { const m = document.querySelector('[data-part-menu="${first}"] [data-part-act="join"]'); const a = document.querySelector('[data-part-menu="${first}"] .reorg-part-move'); return m && a ? { words: m.textContent.trim(), under: m.getBoundingClientRect().top >= a.getBoundingClientRect().bottom - 1 } : null; })()`);
-    ok(`S1 [${theme}] the moves are one line of named icons, and Merge stays a word under them`, more && acts.length >= 2 && oneLine(acts) && acts.every((b) => b.words === '') && !!merge && !!merge.words && merge.under, { ids, more, acts, merge });
+    // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word), the old line verbatim:
+    //>const acts = await line(`[data-part-menu="${first}"] .reorg-part-move`);
+    const acts = await ev(`[...document.querySelectorAll('[data-part-menu="${first}"] .wz-ctx-item')].filter((b) => /^(up|down|in|out)$/.test(b.getAttribute('data-part-act') || '')).map((b) => ({ act: b.getAttribute('data-part-act'), words: b.textContent.trim(), drawn: b.querySelector('svg')?.innerHTML ?? '' }))`);
+    // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word), the old line verbatim:
+    //>const merge = await ev(`(() => { const m = document.querySelector('[data-part-menu="${first}"] [data-part-act="join"]'); const a = document.querySelector('[data-part-menu="${first}"] .reorg-part-move'); return m && a ? { words: m.textContent.trim(), under: m.getBoundingClientRect().top >= a.getBoundingClientRect().bottom - 1 } : null; })()`);
+    const merge = await ev(`(() => { const m = document.querySelector('[data-part-menu="${first}"] [data-part-act="join"]'); return m ? { words: m.textContent.trim(), sign: !!m.querySelector('svg') } : null; })()`);
+    // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word), the old line verbatim:
+    //>ok(`S1 [${theme}] the moves are one line of named icons, and Merge stays a word under them`, more && acts.length >= 2 && oneLine(acts) && acts.every((b) => b.words === '') && !!merge && !!merge.words && merge.under, { ids, more, acts, merge });
+    ok(`S1 [${theme}] each move is a line with its sign and its word, and Merge among them`, more && acts.length >= 2 && acts.every((b) => !!b.words && !!b.drawn) && !!merge && !!merge.words && merge.sign, { ids, more, acts, merge });
     const col = await ev(`(() => { const o = document.querySelector('[data-part-menu="${first}"] [data-part-act="colour"]'); const s = document.querySelector('[data-part-menu="${first}"] [data-part-colour="f"]'); if (!o || !s) return null; const a = o.getBoundingClientRect(), b = s.getBoundingClientRect(); return { name: o.getAttribute('aria-label'), words: o.textContent.trim(), beside: Math.abs(a.top - b.top) < 8 && a.left > b.left }; })()`);
     ok(`S2 [${theme}] "Colour..." is the last on the swatches' line, drawn, and named`, !!col && !!col.name && col.words === '+' && col.beside, col);
     const marks = await ev(`[...document.querySelectorAll('[data-part-menu="${first}"] .reorg-part-move svg')].map((v) => ({ way: v.getAttribute('data-move-mark'), strokes: (v.querySelector('path')?.getAttribute('d').match(/M/g) || []).length, line: getComputedStyle(v).strokeWidth }))`);
-    ok(`M1 [${theme}] up and down are arrows; in and out are the indent and outdent marks`, marks.map((m) => m.way).join() === 'up,down,in,out' && marks[0].strokes === 2 && marks[1].strokes === 2 && marks[2].strokes > 4 && marks[3].strokes > 4, marks);
+    // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word), the old line verbatim:
+    //>ok(`M1 [${theme}] up and down are arrows; in and out are the indent and outdent marks`, marks.map((m) => m.way).join() === 'up,down,in,out' && marks[0].strokes === 2 && marks[1].strokes === 2 && marks[2].strokes > 4 && marks[3].strokes > 4, marks);
+    ok(`M1 [${theme}] up, down, in and out wear four drawings of their own`, acts.map((a) => a.act).join() === 'up,down,in,out' && new Set(acts.map((a) => a.drawn)).size === 4, acts);
     const h2 = await ev(`(() => [...document.querySelectorAll('[data-part-menu="${first}"] .reorg-part-swatch')].map((b) => getComputedStyle(b).boxShadow))()`);
     ok(`H1 [${theme}] every swatch wears a hairline in the menu's text colour, in the rail's menu and the Section's`, !!h1 && h1.n === 7 && h1.all && h2.length === 7 && h2.every((g) => g.includes(h1.want) && g.includes('0px 0px 0px 1px')), { h1, h2: h2.slice(0, 2) });
     await rest(`[data-part-menu="${first}"] [data-part-act="down"]`);
@@ -150,7 +158,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     await shot('section-menu');
     const down = await press(`[data-part-menu="${first}"] [data-part-act="down"]`, 1200);
     const after = await ev("[...document.querySelectorAll('.wz-sliver [data-part-li]')].map((l) => l.getAttribute('data-part-li'))");
-    ok(`S3 [${theme}] the icon names itself on hover, and pressing Move down moves the Section`, !!t3 && !!t3.text && down && ids.length > 1 && after.indexOf(first) === 1, { t3, down, ids, after });
+    // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word), the old line verbatim:
+    //>ok(`S3 [${theme}] the icon names itself on hover, and pressing Move down moves the Section`, !!t3 && !!t3.text && down && ids.length > 1 && after.indexOf(first) === 1, { t3, down, ids, after });
+    ok(`S3 [${theme}] pressing Move down moves the Section`, down && ids.length > 1 && after.indexOf(first) === 1, { down, ids, after });
 
     // ---- the Structure fold
     const ORDER = "[...document.querySelectorAll('.wz-sliver [data-part-li]')].map((l) => l.getAttribute('data-part-li'))";

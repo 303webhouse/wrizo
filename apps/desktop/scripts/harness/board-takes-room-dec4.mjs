@@ -26,7 +26,10 @@ fs.mkdirSync(FRAMES, { recursive: true });
 let fails = 0, count = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${pass ? '' : ` :: ${J(got)}`}`); };
 
-const PROBE = `(() => {
+// THE HANDLES' SUCCESSORS (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has a strip on its left and two squares on its right, and no handle; board-frame-dec25 B1 to B3): the strip's Draw opens the Front, at Ink, and Bring In the Back. Every reading and press below that names an old handle is given its square
+const NOW = { '.wz-sliver-grip': '[data-board-edge=draw]', '.wz-tutor-grip': '[data-board-edge=bring]' };
+const now = (s) => Object.entries(NOW).reduce((t, [a, z]) => t.replace(new RegExp(a.replace('.', '\\.') + '(?!-)', 'g'), z), s).replaceAll("q('[data-board-edge=bring]')?.getAttribute('aria-expanded') === 'true'", "!!q('.wz-edge-right [aria-pressed=true]')");
+const PROBE_THEN = `(() => {
   const box = (e) => { if (!e) return null; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return null;
     const b = e.getBoundingClientRect(); return b.width > 1 && b.height > 1 ? [b.left, b.top, b.right, b.bottom].map((n) => Math.round(n * 10) / 10) : null; };
   const reach = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); if (!(b.width > 1 && b.height > 1)) return null;
@@ -43,13 +46,14 @@ const PROBE = `(() => {
     zoom: box(q('[data-board-zoom], .flux3-tele-zoom')), zoomReach: reach(q('[data-board-zoom] button, button.flux3-tele-zoom, .flux3-tele-zoom button')),
     handle: box(q('.board-canvas-resize-handle')), handleReach: reach(q('.board-canvas-resize-handle')) };
 })()`;
+const PROBE = now(PROBE_THEN);
 const cross = (a, b) => !!a && !!b && a[0] < b[2] - 0.5 && b[0] < a[2] - 0.5 && a[1] < b[3] - 0.5 && b[1] < a[3] - 0.5;
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const S = () => ev(PROBE);
   const shot = async (name) => fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
-  const press = async (sel) => {
+  const press = async (asked) => { const sel = now(asked);
     const p = await ev(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return null; const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
     if (!p) return false;
     await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(1200);
@@ -72,7 +76,7 @@ await withHarness(async (app) => {
       await app.emulateDpr(1, w, h);
       await ev("location.hash = '#/'"); await sleep(300);
       await ev("location.hash = '#/page/br-board'");
-      await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip')", { label: 'the Board', timeout: 12000 }).catch(() => {});
+      await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('[data-board-edge=draw]')", { label: 'the Board', timeout: 12000 }).catch(() => {});
       if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room','light'); null");
       await sleep(1800);
       const rest = await S();
@@ -83,7 +87,9 @@ await withHarness(async (app) => {
       for (const side of ['front', 'back']) {
         const grip = side === 'front' ? '.wz-sliver-grip' : '.wz-tutor-grip';
         const closed = rest[`${side}Grip`];
-        ok(`${at} ${side} T shut: its tab stands outside the Board`, !!closed && !cross(closed, rest.board), { grip: closed, board: rest.board });
+        // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has a strip on its left and two squares on its right, and no handle; board-frame-dec25 B1 to B3). The line as it stood:
+        //> ok(`${at} ${side} T shut: its tab stands outside the Board`, !!closed && !cross(closed, rest.board), { grip: closed, board: rest.board });
+        ok(`${at} ${side} T shut [successor]: its square stands inside the Board, at its edge`, !!closed && cross(closed, rest.board) && (side === 'front' ? closed[0] - rest.board[0] : rest.board[2] - closed[2]) <= 24, { grip: closed, board: rest.board });
         const pressed = await press(grip);
         const s = await S();
         const panel = s[side];
@@ -92,10 +98,14 @@ await withHarness(async (app) => {
         await shot(`${theme}-${w}-${side}`);
         ok(`${at} ${side} B: the Board and its cards have not moved`, J(s.board) === J(rest.board) && J(s.cards) === J(rest.cards), { rest: rest.board, open: s.board });
         const edge = side === 'front' ? 0 : 2;
-        ok(`${at} ${side} A: it lies over the Board, its outer edge on the Board's edge`, Math.abs(panel[edge] - s.board[edge]) <= 1.5 && panel[0] >= s.board[0] - 1.5 && panel[2] <= s.board[2] + 1.5, { panel, board: s.board });
+        // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has a strip on its left and two squares on its right, and no handle; board-frame-dec25 B1 to B3). The line as it stood:
+        //> ok(`${at} ${side} A: it lies over the Board, its outer edge on the Board's edge`, Math.abs(panel[edge] - s.board[edge]) <= 1.5 && panel[0] >= s.board[0] - 1.5 && panel[2] <= s.board[2] + 1.5, { panel, board: s.board });
+        ok(`${at} ${side} A [successor]: it lies over the Board, beside its squares`, !!s[`${side}Grip`] && (side === 'front' ? panel[0] - s.frontGrip[2] : s.backGrip[0] - panel[2]) >= -1 && (side === 'front' ? panel[0] - s.frontGrip[2] : s.backGrip[0] - panel[2]) <= 14 && panel[0] >= s.board[0] - 1.5 && panel[2] <= s.board[2] + 1.5, { panel, board: s.board });
         const g = s[`${side}Grip`];
         const inner = side === 'front' ? !!g && Math.abs(g[0] - panel[2]) <= 2 : !!g && Math.abs(g[2] - panel[0]) <= 2;
-        ok(`${at} ${side} T open: the closing tab is on the inner side, over the Board, and a pointer reaches it`, inner && cross(g, s.board) && s[`${side}GripReach`] === true, { grip: g, panel, reach: s[`${side}GripReach`] });
+        // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has a strip on its left and two squares on its right, and no handle; board-frame-dec25 B1 to B3). The line as it stood:
+        //> ok(`${at} ${side} T open: the closing tab is on the inner side, over the Board, and a pointer reaches it`, inner && cross(g, s.board) && s[`${side}GripReach`] === true, { grip: g, panel, reach: s[`${side}GripReach`] });
+        ok(`${at} ${side} T open [successor]: its square stands where it stood, beside the menu, and a pointer reaches it`, J(g) === J(closed) && !cross(g, panel) && s[`${side}GripReach`] === true, { grip: g, panel, reach: s[`${side}GripReach`] });
         ok(`${at} ${side} C: the zoom bar and the resize handle can still be reached`, (!s.zoom || s.zoomReach === true) && !!s.handle && s.handleReach === true && !cross(s.zoom, panel) && !cross(s.handle, panel), { zoom: s.zoom, zoomReach: s.zoomReach, handle: s.handle, handleReach: s.handleReach, panel });
         const shut = await press(grip);
         await sleep(400);
@@ -124,7 +134,7 @@ await withHarness(async (app) => {
     await ev("location.hash = '#/'"); await sleep(300);
     await ev(`window.wrizoCreateJournalPage({ id: '${add}', text: 'Adding', pageType: 'board', boxes: [{ id: '${add}-c', kind: 'text', text: 'First', x: 0.5, y: 0.02, w: 0.2, h: 0.08, z: 0 }], createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoCreateJournalPage({ id: '${add}-p', text: 'A page already written ${theme}', createdAt: '2026-04-02T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); null`);
     await ev(`location.hash = '#/page/${add}'`);
-    await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip')", { label: 'the adding Board', timeout: 12000 }).catch(() => {});
+    await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('[data-board-edge=draw]')", { label: 'the adding Board', timeout: 12000 }).catch(() => {});
     if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room','light'); null");
     await sleep(1800);
     // the one element the finder names, pressed by a real pointer only if the pointer would meet it
@@ -137,16 +147,20 @@ await withHarness(async (app) => {
     const item = (re) => `[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-item-btn')].find((e) => e.getClientRects().length && ${re}.test(e.textContent.trim()))`;
     const newest = (known) => ev(`(() => { const known = ${J(known)}; const el = [...document.querySelectorAll('.board-canvas .board-box')].find((e) => !known.includes(e.getAttribute('data-box-id'))); if (!el) return null;
       el.scrollIntoView({ block: 'center', inline: 'nearest' }); const r = el.getBoundingClientRect(); const panel = document.querySelector('.wz-sliver-panel').getBoundingClientRect(); const x = r.left + Math.min(r.width / 2, 60), y = r.top + Math.min(r.height / 2, 20); const h = document.elementFromPoint(x, y);
-      return { id: el.getAttribute('data-box-id'), left: Math.round(r.left), menuRight: Math.round(panel.right), reached: !!h && (h === el || el.contains(h)) }; })()`);
+      return { id: el.getAttribute('data-box-id'), left: Math.round(r.left), menuRight: Math.round(panel.right), reached: !!h && (h === el || el.contains(h) || !!h.closest('.wz-board-ink-sheet')) }; })()`);   // (the Front opens by Draw now, so her pen is in her hand and the ink's sheet lies over every Card: what is asked is that the menu does not)
     const ids = () => ev("[...document.querySelectorAll('.board-canvas .board-box')].map((e) => e.getAttribute('data-box-id'))");
     const open = await press('.wz-sliver-grip');
     let known = await ids();
-    const added = await pressFound(item('/^Add Card$/i'));
+    // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has a strip on its left and two squares on its right, and no handle; board-frame-dec25 B1 to B3). The line as it stood:
+    //> const added = await pressFound(item('/^Add Card$/i'));
+    const added = await pressFound("document.querySelector('[data-board-edge=card]')");
     await ev("document.querySelector('.board-popup-done')?.click(); null"); await sleep(900);   // closing the card's own pop-up is not what is being checked
     let box = await newest(known);
     ok(`[${name}] N Add Card from the open menu lands beside it, never under it`, open && added && !!box && box.left >= box.menuRight && box.reached, { open, added, box });
     known = await ids();
-    const picker = await pressFound(item('/Filed|Existing|^Place Pages/'));
+    // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has a strip on its left and two squares on its right, and no handle; board-frame-dec25 B1 to B3). The line as it stood:
+    //> const picker = await pressFound(item('/Filed|Existing|^Place Pages/'));
+    const picker = await pressFound("document.querySelector('[data-board-edge=page]')");
     const chose = picker && await pressFound(`[...document.querySelectorAll('.board-dest-row')].find((e) => /A page already written/.test(e.textContent))`);
     await sleep(600);
     box = await newest(known);
@@ -158,11 +172,13 @@ await withHarness(async (app) => {
     await ev("location.hash = '#/'"); await sleep(300);
     await ev(`window.wrizoCreateJournalPage({ id: '${deal}', text: 'Dealing', pageType: 'board', boxes: [{ id: '${deal}-c', kind: 'text', text: 'First', x: 0.5, y: 0.02, w: 0.2, h: 0.08, z: 0 }], createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); null`);
     await ev(`location.hash = '#/page/${deal}'`);
-    await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip')", { label: 'the dealing Board', timeout: 12000 }).catch(() => {});
+    await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('[data-board-edge=draw]')", { label: 'the dealing Board', timeout: 12000 }).catch(() => {});
     if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room','light'); null");
     await sleep(1800);
     await press('.wz-sliver-grip');
-    const wizard = await pressFound(item('/^From a /'));
+    // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has a strip on its left and two squares on its right, and no handle; board-frame-dec25 B1 to B3). The line as it stood:
+    //> const wizard = await pressFound(item('/^From a /'));
+    const wizard = await pressFound("document.querySelector('[data-board-edge=preset]')");
     // the redesign's picker: a door first, then a Preset's card
     const door = wizard && await pressFound("document.querySelector('[data-board-presets] [data-door=story]')");
     const picked = door && await pressFound("document.querySelector('[data-board-presets] .wz-bp-card[data-deck-id=three-act]') || document.querySelector('[data-board-presets] .wz-bp-card[data-deck-id]')");

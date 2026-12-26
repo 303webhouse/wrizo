@@ -6,7 +6,7 @@ import { flushAll } from '../../store/flushRegistry';
 import { routeForEntry } from '../../store/routeForEntry';
 import { firstLine } from '../../store/entryText';
 import { PRESETS, presetParts } from '../docKinds';
-import { newGuideDoc } from '../presetGuideActs';
+import { newGuideDoc, writingPart } from '../presetGuideActs';
 import type { GuidePick } from '../presetGuide';
 import { presetMark, structureMark } from '../doors/shapeMarks';
 import { playPresetArrival } from '../PresetArrival';
@@ -23,7 +23,10 @@ export type Typed = 'story' | 'poem' | 'paper' | 'work';
 export const pageInAddress = (): string | null => /#\/page\/([^?/]+)/.exec(window.location.hash)?.[1] ?? null;
 /** The Project she is in now, or null (on its own). */
 export function placeNow(): string | null {
-  const id = pageInAddress(), e = id ? getJournalEntry(id) : undefined;
+  // her World and a person's own screen have no page in the address: the address names the world's Project, or the person's Board (MAPS, the walk, Dec 25)
+  const world = /#\/world\/([^?/]+)/.exec(window.location.hash)?.[1];
+  if (world) return world;
+  const id = /#\/who\/([^?/]+)/.exec(window.location.hash)?.[1] ?? pageInAddress(), e = id ? getJournalEntry(id) : undefined;
   const at = e ? projectOfEntry(e) : null;
   return at === NOTEBOOK ? null : at;
 }
@@ -79,7 +82,7 @@ export function startPick(m: Making, pick: GuidePick, guided: boolean): void {
   flushAll();
   if (!pick.preset && !pick.structure) { m.navigate(unbornHref(at)); return; }
   const back = backTo();
-  const made = getJournalEntry(newGuideDoc(pick, at, m.t));
+  const made = getJournalEntry(writingPart(newGuideDoc(pick, at, m.t), pick.preset));
   if (!made) return;
   if (made.pageType !== 'script') openInText(made.id);
   m.navigate(routeForEntry(made), back);

@@ -3,10 +3,14 @@
 // Run (from apps/desktop, after build:web): node scripts/harness/find-or-do-live-dec25.mjs (a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'find-or-do');
+fs.mkdirSync(FRAMES, { recursive: true });
+const WIDTHS = [[1366, 768], [1920, 970], [2560, 1300]];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['machina', 'machina'], ['plateau', 'arbor'], ['flux', 'flux']];
-const EXPECTED = THEMES.length * 11;
+const EXPECTED = THEMES.length * 17;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 500)}`}`); };
 
@@ -107,6 +111,83 @@ try {
       await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(1200);
       const boxes = await ev("({ open: !!document.querySelector('.wz-tutor-panel[data-open=\"true\"]'), field: !!document.querySelector('.wz-tutor-panel [data-search-field]') })");
       ok(`[${name}] K8 the Back menu, open, holds no search field of its own`, boxes.open && !boxes.field, boxes);
+
+      // THE WORDS THAT FOUND NOTHING (Fable, Dec 25, 7:49 am)
+      await ev(`(() => { const now = new Date().toISOString(); const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Chapters', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
+        const meta = { id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: now };
+        window.wrizoCreateJournalPage({ id: 'wm', pageType: 'board', text: 'Map', boxes: [meta, { id: 'v', kind: 'text', x: 0.4, y: 0.2, w: 0.14, h: 0.08, z: 1, text: 'Varn' }], projectId: set.id, createdAt: now, origin: 'project', source: 'page' });
+        window.wrizoCreateJournalPage({ id: 'wp', text: 'The road out of Varn.', pageType: 'manuscript', projectId: set.id, createdAt: now, origin: 'project', source: 'page' });
+        localStorage.setItem('wrizo-mode-page-wp', 'drafting'); window.wrizoFlushNow(); return null; })()`);
+      await ev("location.hash = '#/page/wp'; null");
+      await soft("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')", 20000); await sleep(1500);
+      const press = (id) => ev(`(() => { const r = document.querySelector('[data-find-row^="${id}"]'); if (r) r.click(); return !!r; })()`);
+      await key('k', 'KeyK', 75, CTRL); await box();
+      await type('font');
+      const fonts = await rows();
+      await press('typeface');
+      const face = await soft("!!document.querySelector('.wz-type-face.wz-lit-once')", 6000);
+      ok(`[${name}] K12 "font" finds Typeface and Size, and Typeface opens the Text menu and lights the face`, fonts.some((r) => /^Typeface/.test(r)) && fonts.some((r) => /^Size/.test(r)) && face, { fonts, face });
+      await sleep(2000);
+      await key('k', 'KeyK', 75, CTRL); await box();
+      await type('beside');
+      const stand = await rows();
+      await press('worldbeside');
+      const world = await soft("!!document.querySelector('[data-world-beside].wz-lit-once')", 6000);
+      ok(`[${name}] K13 in a Project with a World, "beside" finds Your World Beside, and lights it in Notes`, stand.some((r) => /^Your World Beside/.test(r)) && world, { stand, world });
+      await sleep(2000);
+      await ev("location.hash = '#/page/wm'; null");
+      await soft("!!document.querySelector('[data-map-tool=land]')", 20000); await sleep(1200);
+      await key('k', 'KeyK', 75, CTRL); await box();
+      await type('star chart');
+      const stars = await rows();
+      await key('Enter', 'Enter', 13);
+      const tray = await soft("document.querySelector('[data-terrain-kind=stars]')?.getAttribute('aria-pressed') === 'true'", 9000);
+      ok(`[${name}] K14 on a Map, "star chart" opens its Land on the Star Chart`, /^Star Chart/.test(stars[0] ?? '') && tray, { stars, tray });
+      await ev("location.hash = '#/page/s1'; null");
+      await soft("!!document.querySelector('.forward-only-editor')", 20000); await sleep(1200);
+      const had = await ev("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').length");
+      await key('k', 'KeyK', 75, CTRL); await box();
+      await type('novel');
+      const novels = await rows();
+      await press('preset-preset-novel');
+      await soft("!!document.querySelector('.forward-only-editor') && !location.hash.includes('/page/s1')", 15000); await sleep(1500);
+      await ev('window.wrizoFlushNow(); null');
+      const made = await ev("({ hash: location.hash, n: JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').length })");
+      ok(`[${name}] K15 "novel" finds the preset and a press makes one, as New does`, novels.some((r) => /^Novel/.test(r)) && made.n > had && !made.hash.includes('/page/s1') && (await gone()), { novels, had, made });
+      await ev("location.hash = '#/page/s1'; null");
+      await soft("!!document.querySelector('.forward-only-editor')", 20000); await sleep(1000);
+
+      // EVERY SWITCH AND ROW BY NAME (Fable, Dec 25, 9:09 am)
+      await key('k', 'KeyK', 75, CTRL); await box();
+      await type('names on icons');
+      const icons = await rows();
+      await key('Enter', 'Enter', 13);
+      const lamp = await soft("!!document.querySelector('[data-rail-names-switch].wz-lit-once')", 6000);
+      ok(`[${name}] K16 "names on icons" finds its switch, opens Settings and lights it`, icons.some((r) => /^Names on Icons/i.test(r)) && lamp, { icons, lamp });
+      await sleep(2000);
+      await ev("location.hash = '#/page/s1'; null");
+      await soft("!!document.querySelector('.forward-only-editor')", 20000); await sleep(1000);
+      const [rowWord, rowSel] = { machina: ['run strip', '[data-tc-row="runStrip"]'], arbor: ['leaves', '[data-tc-row="leaves"]'], flux: ['glitch', '[data-tc-row="glitch"]'] }[name];
+      await key('k', 'KeyK', 75, CTRL); await box();
+      await type(rowWord);
+      const look = await rows();
+      await key('Enter', 'Enter', 13);
+      const rowLit = await soft(`!!document.querySelector('${rowSel}.wz-lit-once')`, 9000);
+      ok(`[${name}] K17 "${rowWord}" finds that row of Themes, opens it and lights it`, look.length > 0 && rowLit, { look, rowLit });
+      await sleep(2000);
+      await ev("location.hash = '#/page/s1'; null");
+      await soft("!!document.querySelector('.forward-only-editor')", 20000); await sleep(1000);
+
+      // the frames she is shown (no verdict of their own): the box with tools, and with a preset, at three widths
+      for (const [w, h] of WIDTHS) {
+        await app.emulateDpr(1, w, h); await sleep(600);
+        for (const [tag, word] of [['tools', 'name'], ['preset', 'novel']]) {
+          await key('k', 'KeyK', 75, CTRL); await box(); await type(word);
+          fs.writeFileSync(path.join(FRAMES, `${name}-${tag}-${w}.png`), Buffer.from(await app.screenshot(), 'base64'));
+          await key('Escape', 'Escape', 27); await gone(); await sleep(300);
+        }
+      }
+      await app.emulateDpr(1, 1920, 970); await sleep(600);
 
       await ev("localStorage.setItem('wrizo-mode-page-s1', 'journal'); null");
       await app.reload();

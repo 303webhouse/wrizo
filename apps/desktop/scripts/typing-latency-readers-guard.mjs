@@ -89,7 +89,10 @@ const CLASSIFIED = [
   // ['components/ScriptEditor.tsx', 'const domText = activeElRef.current?.textContent;', 'the screenplay', 'a script element (no rows)'],
   ['components/script/elements.tsx', "node.childNodes.forEach((c) => { if (!isStruck(c)) out += c.textContent ?? ''; });", 'the screenplay', 'the open line\'s words outside a struck run (no rows): every reader of the line - the input, Enter, Tab, a click away - takes this and never the whole node, so struck letters are never saved, counted or copied'],
   // EXPORT, the screenplay's Export window (Dec 23): the .fdx preview reads the writer's own XML
-  ['reorg/ExportScript.tsx', "p.querySelector('Text')?.textContent ?? ''", 'the .fdx preview (parsed XML)',
+  // MOVED (EXPORT, Dec 25): FdxSheet stands in the two windows' shared shell now, for This Project's .fdx preview too. As it stood:
+  //> ['reorg/ExportScript.tsx', "p.querySelector('Text')?.textContent ?? ''", 'the .fdx preview (parsed XML)',
+  //>   "FdxSheet: a paragraph's words in the .fdx STRING scriptFile made, parsed by DOMParser to set the preview; never the page, a row or the editor, never saved, counted, copied or sent"],
+  ['reorg/exportShell.tsx', "p.querySelector('Text')?.textContent ?? ''", 'the .fdx preview (parsed XML)',
     "FdxSheet: a paragraph's words in the .fdx STRING scriptFile made, parsed by DOMParser to set the preview; never the page, a row or the editor, never saved, counted, copied or sent"],
   // EXPORT, Import a Draft opens a file (Dec 24): the Word reader walks the XML of the file she opened, parsed by DOMParser
   ['store/importFile/docx.ts', "f.instr += c.textContent ?? ''", 'the imported file (parsed XML)', "a field's code in her Word file, to tell a link or a page number from her words; the XML of the file, never the page, a row or the editor"],

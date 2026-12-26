@@ -14,6 +14,7 @@
 //   H13 in Flux, a view chosen in the row leaves the Stack
 //   H14 sent from a Page to draw, the Board comes with the pen and no Card over it
 //   H15 in the Storyboard and the Outline a Card and a Preset are still added: those squares stand beside the view, clear of the rail and of her Cards
+//   H16 with the pen in hand and a stroke drawn, the ink's Undo lies under nothing
 //   C0  every page and control was reached
 // Run: node scripts/harness/board-h-dec25.mjs (from apps/desktop; a box turn, or Actions)
 import fs from 'node:fs';
@@ -30,7 +31,7 @@ const L = await import('data:text/javascript;base64,' + Buffer.from(made.outputF
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15', 'C0'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15', 'H16', 'C0'];
 const checks = [], unreached = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -215,12 +216,19 @@ await withHarness(async (app) => {
     // SUCCESSOR (POLISH, Dec 25: a Card added from the Storyboard opens to be written in, so it is put away before the next square).
     await esc(); await sleep(500);
     const now = (await stored('bh-plain')).filter((b) => b.kind === 'text').length;
+    await esc();   // a Card added here opens to be written in (Fable, Dec 25, 11:09): shut it before the next press
     await press('[data-board-edge="preset"]', `Preset in the ${view}`); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", `the presets in the ${view}`); await esc();
     await frame(`board-h-${view}-strip`);
     await press('.wz-view-words:not(.wz-view-menu) [data-view="open"]', 'back to Cards'); await sleep(600);   // the view is remembered: the next Board opens on its canvas again
     beside.push({ view, had, now, wizard, ...seat });
   }
   ok('H15 in the Storyboard and the Outline a Card and a Preset are still added, from squares clear of the rail and of her Cards', beside.length === 2 && beside.every((b) => J(b.ids) === J(['card', 'page', 'preset']) && b.now === b.had + 1 && b.wizard && b.reached && b.clearOfRail && b.clearOfCards && b.cards > 0), beside);
+  await open('bh-plain'); await press('[data-board-edge="draw"]', 'the pen'); await sleep(900);
+  const ground = await ev("(() => { const r = document.querySelector('.board-canvas-wrap').getBoundingClientRect(); return { x: r.left + r.width * 0.45, y: r.top + r.height * 0.75 }; })()");
+  await app.mouseMove(ground.x, ground.y); await app.mouseDown(ground.x, ground.y); for (let i = 1; i <= 8; i += 1) { await app.mouseMove(ground.x + 20 * i, ground.y + 4 * i); await sleep(30); } await app.mouseUp(ground.x + 160, ground.y + 32); await sleep(900);
+  const undo = await ev("(() => { const e = document.querySelector('.wz-board-ink-sheet > .ink-undo'); if (!e) return null; const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { clear: !!h && (h === e || e.contains(h)), over: h ? String(h.className).slice(0, 40) : null, r: [Math.round(r.left), Math.round(r.top), Math.round(r.width)] }; })()");
+  ok('H16 with the pen in hand and a stroke drawn, the ink\'s Undo lies under nothing', !!undo && undo.clear, undo);
+  await frame('board-h-ink');
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 

@@ -1,17 +1,26 @@
 import { useDeskLexicon } from '../store/deskLexicon';
 import { firstLine } from '../store/entryText';
-import { getJournalEntry, getPairedPageId } from '../store/persistence';
+import { getJournalEntry, getPairedPageId, getProject, isAutoSet, peekJournalEntries } from '../store/persistence';
+import { compareSections } from '../store/place';
 import type { JournalEntry } from '../types';
 
 // A BOARD PAIRED WITH A PAGE, IN A LIST (Fable, Nov 30 6:12 pm; the Wrizors' Rail · Boards frame): a small flag says it is that Page's Plan Board. Read from the pairing itself; nothing is saved for it.
 export const isPlanBoard = (e: JournalEntry): boolean => e.pageType === 'board' && getPairedPageId(e.id) != null;
 
-/** An untitled Plan Board goes by its Page's name (the rail's own rule since PW1); any other entry has no name from here (null). */
+/** What her lists call a Page: where it is the first of a whole's Sections, the whole's own name, else its first words (a novel's Plan is the novel's, never "Front Matter"'s); else the name she gave it, else its first words, cut at a whole word. */
+export function pageCalled(page: JournalEntry): string {
+  const set = page.projectId ? getProject(page.projectId) : null;
+  const others = set && !isAutoSet(set) ? peekJournalEntries().filter((e) => e.projectId === set.id && !e.deletedAt && e.pageType !== 'board' && e.id !== page.id) : [];
+  const leads = !!set && !isAutoSet(set) && !others.some((e) => compareSections(e, page) < 0);
+  const whole = leads ? set.title.trim() : '', words = firstLine(page.text), cut = words.length > 44 ? `${words.slice(0, 44).replace(/\s+\S*$/, '')}…` : words;
+  return (whole !== 'Untitled' ? whole : '') || (leads && others.length ? '' : page.pageSettings?.name?.trim()) || cut || 'Untitled';
+}
+/** An untitled Plan Board goes by its Page's name (the rail's own rule since PW1). Any other entry has no name from here (null). */
 export function planName(e: JournalEntry, suffix: string): string | null {
   if (e.pageType !== 'board' || e.text.trim()) return null;
   const pageId = getPairedPageId(e.id);
   const page = pageId ? getJournalEntry(pageId) : null;
-  return page ? `${firstLine(page.text).slice(0, 60) || 'Untitled'} ${suffix}` : null;
+  return page ? `${pageCalled(page)} ${suffix}` : null;
 }
 
 export function PlanFlag() {

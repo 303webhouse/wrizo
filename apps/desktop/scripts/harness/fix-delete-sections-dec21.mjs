@@ -119,7 +119,10 @@ await withHarness(async (app) => {
       await structOpen(); await new Promise((r) => setTimeout(r, 300));
       const st = await structTrash();
       await shot('1-row-menu-and-structure');
-      ok(`D0 [${tag}] Trash is an icon in the row menu and in Structure: no word on it, a name on hover and to a screen reader`, !!mt && !!st && mt.text === '' && st.text === '' && /^Trash/.test(mt.label || '') && /^Trash/.test(st.label || '') && !!mt.tip && !!st.tip && !mt.disabled && mt.aria == null, { mt, st });
+      // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word), the old line verbatim:
+      //>ok(`D0 [${tag}] Trash is an icon in the row menu and in Structure: no word on it, a name on hover and to a screen reader`, !!mt && !!st && mt.text === '' && st.text === '' && /^Trash/.test(mt.label || '') && /^Trash/.test(st.label || '') && !!mt.tip && !!st.tip && !mt.disabled && mt.aria == null, { mt, st });
+      const foot = await ev("(() => { const a = [...document.querySelectorAll('.wz-ctx .wz-ctx-item')]; const l = a[a.length - 1]; return l ? { word: l.textContent.trim(), trash: l.hasAttribute('data-part-trash'), sign: !!l.querySelector('svg') } : null; })()");
+      ok(`D0 [${tag}] Trash is the row menu's last line, its sign and its word; in Structure an icon with its name`, !!mt && !!st && mt.text === 'Trash' && !!foot && foot.trash && foot.sign && !mt.disabled && mt.aria == null && st.text === '' && /^Trash/.test(st.label || '') && !!st.tip, { mt, st, foot });
 
       // D1 a Section she is not on
       const rectBefore = await rect(); await ev(`window.__edTag = document.querySelector(${J(ED)}); null`);
@@ -178,7 +181,9 @@ await withHarness(async (app) => {
       await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'ContextMenu', code: 'ContextMenu', windowsVirtualKeyCode: 93 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ContextMenu', code: 'ContextMenu', windowsVirtualKeyCode: 93 });
       await new Promise((r) => setTimeout(r, 500));
       const k6 = await menuTrash(id('echo'));
-      ok(`D6 [${tag}] the menu key opens the row's menu with the same Trash act`, !!k6 && k6.text === '', k6);
+      // PARKED (TRUST, Dec 25; Fable, 8:17 am: the row's menu says Trash in a word), the old line verbatim:
+      //>ok(`D6 [${tag}] the menu key opens the row's menu with the same Trash act`, !!k6 && k6.text === '', k6);
+      ok(`D6 [${tag}] the menu key opens the row's menu with the same Trash act`, !!k6 && k6.text === 'Trash' && !k6.disabled && k6.aria == null, k6);
     }
   }
 

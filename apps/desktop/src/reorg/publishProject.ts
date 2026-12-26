@@ -1,8 +1,11 @@
 // THIS PROJECT AS ONE FILE (Fable, Dec 25, the way out: "Export gains This Project"): every Page of her Project, in her list's own order (reorg/railData.ts), read by the reader a Page's
 // file is read by (readPublication) and laid end to end for the same writers, which are not changed. A Page with Sections of its own stands under its name; a screenplay Page is left
 // out and said so, for its files are its own window's. Reads the store and writes nothing.
+// A PROJECT OF SCREENPLAYS ALONE (Fable, Dec 25) goes out one file each, together in one .zip (reorg/ExportProjectScripts.tsx): `readScripts` lists them for it.
 import { getDrawer, getJournalEntry } from '../store/persistence';
 import { firstLine } from '../store/entryText';
+import { wordCount } from '../store/wordCount';
+import { hasScriptWords, scriptElements, scriptSections } from '../store/scriptWhole';
 import { readPublication, type PubDoc, type PubViewPart } from './publishing';
 import { listOf, NOTEBOOK, projectOfEntry, type RailDoc } from './railData';
 
@@ -23,6 +26,31 @@ const headline = (s: string): string => (s.length <= 60 ? s : `${s.slice(0, 60).
 
 // a Page's name over its Sections, as the file's own heading: a part with a name and no words
 const heading = (key: string, name: string): PubViewPart => ({ id: `page:${key}`, name, heading: name, level: 0, n: 0, words: 0, view: '', empty: false, md: '', txt: '', src: '', html: '' });
+
+/** One screenplay of a Project that holds only screenplays. `id`: a Page of it, which its writers take. `made`: a Doc of Parts, sent as its whole script; else a Page alone. */
+export interface ProjectScript { key: string; name: string; id: string; made: boolean; sections: number; words: number; empty: boolean }
+
+/** Her Project's screenplays, in her list's own order, where it holds nothing else that is a Page (Boards are no Page of her list); null otherwise. */
+export function readScripts(drawerId: string): { title: string; list: ProjectScript[] } | null {
+  const drawer = getDrawer(drawerId);
+  if (!drawer || drawer.deletedAt) return null;
+  const docs = listOf(drawerId).docs.filter((d) => d.parts[0]);
+  if (!docs.length || !docs.every(isScreenplay)) return null;
+  const list = docs.map((d): ProjectScript => {
+    const lead = d.parts[0];
+    const scripts = d.set ? scriptSections(d.set.id) : [lead];
+    const words = scripts.reduce((n, s) => n + scriptElements(s).reduce((k, el) => k + wordCount(el.text), 0), 0);
+    const name = d.set ? d.set.title : (lead.pageSettings?.name ?? '').trim() || firstLine(lead.text ?? '').trim();
+    return { key: d.set?.id ?? lead.id, name, id: (scripts[0] ?? lead).id, made: !!d.set, sections: scripts.length, words, empty: !scripts.some(hasScriptWords) };
+  });
+  return { title: drawer.name, list };
+}
+
+/** This Page's Project, where "This Project" would give her screenplays one file each. */
+export function projectOfScripts(entryId: string): string | null {
+  const id = projectWithPages(entryId);
+  return id && readScripts(id) ? id : null;
+}
 
 export function readProject(drawerId: string): { doc: PubDoc; pages: ProjectPage[] } | null {
   const drawer = getDrawer(drawerId);

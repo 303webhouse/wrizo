@@ -1,6 +1,6 @@
 // WHAT THE TWO EXPORT WINDOWS SHARE (a prose Page's, ExportWindow.tsx; a screenplay's, ExportScript.tsx): her focus and caret, Tab going round, It Makes at rest,
 // the head, a way's card, one laid PDF sheet, and "Rename the Page to This".
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, getDrawer, getJournalEntry, getProject, saveProject } from '../store/persistence';
 import { partsOfDoc, renamePart } from './partsSeam';
@@ -12,6 +12,15 @@ import { FINAL } from '../nomad/glyphs';
 import type { PdfPage } from '../store/prosePdf';
 
 export const MAKES_ID = 'wz-export-makes';
+
+/** A .fdx's own paragraphs, each set as its type, from the file's XML (its first sheetful). */
+export function FdxSheet({ content }: { content: string }) {
+  const lines = useMemo(() => {
+    const d = new DOMParser().parseFromString(content, 'application/xml');
+    return Array.from(d.querySelectorAll('FinalDraft > Content > Paragraph')).slice(0, 80).map((p) => [p.getAttribute('Type') ?? 'General', p.querySelector('Text')?.textContent ?? '']);
+  }, [content]);
+  return <div className="wz-export-sheet wz-export-word wz-export-fdx" data-export-sheet="fdx">{lines.map(([type, text], i) => <p key={i} data-type={type}>{text}</p>)}</div>;
+}
 const REST_MS = 350;     // It Makes waits this long for the pointer to rest
 
 /** The window takes the focus as it opens and gives it back as it goes: to what had it, with her caret when it stood there (Ctrl + Shift + E comes from the middle of a sentence). */

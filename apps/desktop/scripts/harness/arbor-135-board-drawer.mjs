@@ -58,7 +58,9 @@ await withHarness(async (app) => {
     await sleep(1500);
     const rest = await app.evalJs(PROBE);
     ok(`${at} (premise): Arbor's look, a Board with its zoom row, the drawer closed`, rest.arbor && !rest.open && !!rest.zoom && rest.controls >= 3, rest);
-    ok(`${at} G: closed, the drawer's tab stands on the Board's left edge, and the closed drawer takes no press from the Board`, !!rest.grip && !!rest.board && Math.abs(rest.grip[2] - rest.board[0]) <= 2 && rest.dead.length === 0, { grip: rest.grip, board: rest.board, dead: rest.dead });
+    // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board has no handle; two squares on its right, Bring In and Feedback, open and shut the Back; board-frame-dec25 B1, B3). The line as it stood:
+    //> ok(`${at} G: closed, the drawer's tab stands on the Board's left edge, and the closed drawer takes no press from the Board`, !!rest.grip && !!rest.board && Math.abs(rest.grip[2] - rest.board[0]) <= 2 && rest.dead.length === 0, { grip: rest.grip, board: rest.board, dead: rest.dead });
+    ok(`${at} G [successor]: closed, no handle stands on the Board, and the closed drawer takes no press from it`, rest.grip === null && !!rest.board && rest.dead.length === 0, { grip: rest.grip, board: rest.board, dead: rest.dead });
     await app.evalJs("document.querySelector('.wz-sliver-grip').click()");
     await sleep(1200);
     const s = await app.evalJs(PROBE);

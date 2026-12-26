@@ -166,7 +166,7 @@ export function StoryboardProjection({ boxes, setBoxes, labelFor, readOnly, begi
         ))}
       </div>
       {!readOnly && (
-        <button type="button" className="btn-quiet board-add-lane" onClick={addLane}>+ {t('boardLaneDefault')}</button>
+        <button type="button" className="btn-quiet board-add-lane" onClick={addLane}>+ {t('beginNewLane')}</button>
       )}
     </div>
   );
@@ -181,6 +181,8 @@ function OutlineRow({ node, laneId, boxes, setBoxes, labelFor, onEditText, depth
   path: number[];      // this row's place in the tree (zero-based indices): its Outline number
   numbered?: boolean;  // a Deck's Outline shows 1 / 5.1 numbers in place of bullets
 } & Pick<ProjectionProps, 'sceneWord' | 'onAddScenes' | 'rowHint' | 'dimmed'>) {
+  // the Card's words as they stood when she came into the row: every write is read from these, so what she types is never laid over its own last writing
+  const stood = useRef<string | null>(null);
   const map = byId(boxes);
   const b = map.get(node.boxId);
   if (!b) return null;
@@ -198,6 +200,12 @@ function OutlineRow({ node, laneId, boxes, setBoxes, labelFor, onEditText, depth
   const indent = () => {
     if (index <= 0) return;
     setBoxes((prev) => withParent(prev, node.boxId, siblings[index - 1]));
+  };
+  const write = (typed: string) => {
+    if (readOnly) return;
+    const from = stood.current ?? b.text ?? '';
+    const next = outlineTitleEdit(from, editShownLine(splitOutlineText(from).title, typed)) ?? from;
+    if (next !== (b.text ?? '')) onEditText(node.boxId, next);
   };
   const outdent = () => {
     const parent = b.parentId;
@@ -219,7 +227,9 @@ function OutlineRow({ node, laneId, boxes, setBoxes, labelFor, onEditText, depth
             defaultValue={title}
             readOnly={readOnly}
             style={rowBody.trim() ? { flex: '0 1 auto', width: `${Math.max(4, title.length + 2)}ch`, maxWidth: '60%' } : undefined}
-            onBlur={(e) => { if (readOnly) return; const next = outlineTitleEdit(b.text, editShownLine(rowTitle, e.target.value)); if (next !== null) onEditText(node.boxId, next); }}
+            onFocus={() => { stood.current = b.text ?? ''; }}
+            onChange={(e) => write(e.target.value)}   // saved as she types, as a Card's words are (Fable, Dec 25): the browser's Back in the middle of a row loses nothing
+            onBlur={(e) => { write(e.target.value); stood.current = null; }}
           />
           {rowBody.trim() && <span className="board-outline-body" title={body}>{body.replace(/\s*\n\s*/g, ' ')}</span>}
         </>

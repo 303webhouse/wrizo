@@ -23,12 +23,14 @@ import { ExportBefore } from './ExportBefore';
 import { ExportMakes } from './ExportMakes';
 import { ExportSectionList } from './ExportSectionList';
 import { CopyIcon, DownIcon, FramesIcon, TickIcon, type ScriptKind } from './exportArt';
-import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
+import { ExportCard, ExportFold, ExportHead, FdxSheet, MAKES_ID, PdfSheet, ScopeSwitch, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
+import { projectOfScripts } from './publishProject';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 import type { BxResult } from './beforeExportRules';
 import type { JournalEntry } from '../types';
 const ExportWorldPack = lazy(() => import('./ExportWorldPack'));
+const ExportProject = lazy(() => import('./ExportProject'));   // her Project's screenplays, one file each: loaded when she asks for it
 
 type Way = ScriptKind;
 const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskTermId }[] = [
@@ -48,15 +50,6 @@ const fill = (s: string, vals: Record<string, string | number>): string => s.rep
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
 const isPdf = (w: Way): w is 'pdf-page' | 'pdf-script' => w === 'pdf-page' || w === 'pdf-script';
-
-/** A .fdx's own paragraphs, each set as its type, from the file's XML (its first sheetful). */
-function FdxSheet({ content }: { content: string }) {
-  const lines = useMemo(() => {
-    const d = new DOMParser().parseFromString(content, 'application/xml');
-    return Array.from(d.querySelectorAll('FinalDraft > Content > Paragraph')).slice(0, 80).map((p) => [p.getAttribute('Type') ?? 'General', p.querySelector('Text')?.textContent ?? '']);
-  }, [content]);
-  return <div className="wz-export-sheet wz-export-word wz-export-fdx" data-export-sheet="fdx">{lines.map(([type, text], i) => <p key={i} data-type={type}>{text}</p>)}</div>;
-}
 
 export function ExportScript({ entryId, onClose, fromPublish }: { entryId: string; onClose: () => void; fromPublish?: boolean }) {
   const { t } = useDeskLexicon();
@@ -95,6 +88,10 @@ export function ExportScript({ entryId, onClose, fromPublish }: { entryId: strin
   const [inWorld, setInWorld] = useState(false);
   const worldProject = useMemo(() => hasWorldFor(entryId, { timeline: t('guideProjBoardTimeline'), untitled: t('reorgUntitled'), event: t('eventKind') }), [entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
   const worldKeys = useRef<((key: string, tag: string) => boolean) | null>(null);
+  // This Project, where her Project holds screenplays alone: one file each, together in one .zip (Fable, Dec 25)
+  const scriptsProject = useMemo(() => projectOfScripts(entryId), [entryId]);
+  const [inProject, setInProject] = useState(false);
+  const projectKeys = useRef<((key: string, tag: string) => boolean) | null>(null);
   useHeldFocus(ref, entryId);
   const { rest, plate, restOn, unrest } = useRestPlate(ref, way);
 
@@ -225,12 +222,26 @@ export function ExportScript({ entryId, onClose, fromPublish }: { entryId: strin
     if (e.key === 'Tab') { tabRound(e, ref.current); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (inWorld) { if (worldKeys.current?.(e.key, tag)) e.preventDefault(); return; }
+    if (inProject) { if (projectKeys.current?.(e.key, tag)) e.preventDefault(); return; }
     const n = Number(e.key);
     if (/^[1-4]$/.test(e.key) && n <= ways.length) { e.preventDefault(); choose(ways[n - 1].id); }
     else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); void run(way); }
   };
 
-  const scope = worldProject ? <ScopeSwitch world={inWorld} onPick={(w) => { setInWorld(w); unrest(); }} /> : undefined;
+  const scope = worldProject || scriptsProject ? (
+    <ScopeSwitch world={inWorld} noWorld={!worldProject} onPick={(w) => { setInWorld(w); setInProject(false); unrest(); }}
+      project={scriptsProject ? { on: inProject, pick: () => { setInProject(true); setInWorld(false); unrest(); } } : undefined} />
+  ) : undefined;
+  if (inProject && scriptsProject) {
+    return createPortal(
+      <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
+        <div ref={ref} className="wz-export" data-export-window="" data-scope="project" role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
+          <Suspense fallback={null}><ExportProject drawerId={scriptsProject} way0="pdf" keysRef={projectKeys} winRef={ref} scope={scope} onClose={onClose} /></Suspense>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
   if (inWorld && worldProject) {
     return createPortal(
       <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>

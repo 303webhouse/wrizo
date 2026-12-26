@@ -86,7 +86,9 @@ const CENSUS = {
   'store/persistence/syncApply.ts': [5, 'the four places two devices meet: each writes what carryPageSettings returned; the fifth (mergePageRest, FIX) takes the account\'s settings one at a time where she changed none here, and the carry then unites the marks of both'],
   // SUPERSEDED (PRESETS-B, Dec 25: a Story, Poem, Paper or Work tile now leaves its type on the unborn Page (Fable, Dec 25, 2:23 am)). As it stood:
   //> 'store/unbornPage.ts': [3, 'a page that is not born yet: no marks'],
-  'store/unbornPage.ts': [4, 'a page that is not born yet: no marks; the fourth writes a New tile\'s type over what is there, nothing dropped'],
+  // SUPERSEDED (EXPORT, Dec 25: what she set before her first word made the row already, and birth() keeps it (a style guide or margins were lost at the first letter)). As it stood:
+  //> 'store/unbornPage.ts': [4, 'a page that is not born yet: no marks; the fourth writes a New tile\'s type over what is there, nothing dropped'],
+  'store/unbornPage.ts': [5, 'a page that is not born yet: no marks; the fourth writes a New tile\'s type over what is there, nothing dropped; the fifth, at birth, spreads the settings her row already has (marks and all) and sets the address\'s own lens, type and name'],
   // (EXPORT, Dec 24: Import a Draft opens a file)
   'store/importFile/make.ts': [1, 'a NEW Section made from a file she opened: bornPageSettings(), with its name and level; a new Page has no marks to drop'],
   'store/importFile/script/make.ts': [2, 'a NEW Title Page or script Section made from a screenplay file she opened: bornPageSettings(), with its name; a new Page has no marks to drop'],

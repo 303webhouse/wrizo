@@ -3,6 +3,9 @@
 // sheet takes every measure from its column's width (09-board-card.css), so its column narrows from the left and nothing re-wraps. The menu's width is the prose
 // law's own: at 1600 and narrower the Back's 320, the page giving what it needs and never under YIELD_FLOOR; wider, the page stays and the menu takes the room.
 // Her scroll is held: the line she is on (or the top line in view) keeps its height, and an untouched view comes back exactly when the menu closes.
+// THE RIGHT MENU TOO, ON A LAPTOP (Fable, Dec 25, 11:09 am: "as it already gives the left"). At 1600 and narrower, with the right menu open, the column narrows from its RIGHT edge (its left edge,
+// top and every line break unmoved) and the menu is 320, or what YIELD_FLOOR leaves; wider, nothing changes. One menu stands at a time there (store/menusDrawers.ts).
+import { settled } from './settle';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reorgFor } from '../reorg/flag';
 import { chromeK } from '../reorg/chromeScale';
@@ -10,8 +13,12 @@ import { onePanelAt, YIELD_FLOOR } from './pageScale';
 import { edgeHere, menuLane, menuOverRail } from './pageEdge';
 import { DRAWER_MIN, fadeLeftMs } from './menusDrawers';
 
-export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef: RefObject<HTMLElement | null>, screenplay: boolean, toolsOpen: boolean): void {
-  const given = useRef(0);   // px taken from the page's left edge
+// what the page's own style reads (styles/32-front-menu.css)
+const VARS = ['--wz-script-give', '--wz-script-half-l', '--wz-script-half-r', '--wz-front-yield'];
+type Side = 'l' | 'r';
+
+export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef: RefObject<HTMLElement | null>, screenplay: boolean, toolsOpen: boolean, backOpen: boolean): void {
+  const given = useRef<{ px: number; side: Side }>({ px: 0, side: 'l' });   // px taken from the page, and from which edge
   const place = useRef<{ rest: number; held: number } | null>(null);   // her scroll before the page gave, and what holding her line made of it
   const typed = useRef(0);
   const held = useRef(false);
@@ -19,46 +26,51 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
   // scroll it will restore on leaving. Without this it would save the narrowed page's scroll and give it to the full one.
   useLayoutEffect(() => {
     const stage = stageRef.current;
-    if (!screenplay || !stage || !given.current) return;
+    if (!screenplay || !stage || !given.current.px) return;
     const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
     const cap = col?.parentElement;
     if (!col || !cap || col.dataset.zoom !== 'true') return;
     const untouched = !!place.current && Math.abs(cap.scrollTop - place.current.held) <= 1;
     const narrow = col.offsetWidth;
-    for (const v of ['--wz-script-give', '--wz-script-half-l', '--wz-front-yield']) stage.style.removeProperty(v);
+    for (const v of VARS) stage.style.removeProperty(v);
     stage.removeAttribute('data-yield');
     menuOverRail(stage, rootRef.current, false);
     // every measure of the sheet follows its width, so a scroll she moved herself scales with it
-    cap.scrollTop = untouched && place.current ? place.current.rest : narrow > 0 ? cap.scrollTop * ((narrow + given.current) / narrow) : cap.scrollTop;
-    given.current = 0;
+    cap.scrollTop = untouched && place.current ? place.current.rest : narrow > 0 ? cap.scrollTop * ((narrow + given.current.px) / narrow) : cap.scrollTop;
+    given.current = { px: 0, side: 'l' };
     place.current = null;
   });
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!screenplay || !stage) return;
     let fading = 0, last = '';
-    const apply = () => {
+    const look = (): boolean => {
       const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
       const cap = col?.parentElement;
-      if (!col || !cap) return;
+      if (!col || !cap) return false;
       const zoomed = col.dataset.zoom === 'true';
-      // NOMAD N2's rule, as for a prose Page (DeskFrame): his Front menu floating from the point she pressed takes no room
-      const floats = document.documentElement.getAttribute('data-theme') === 'nomad' && document.documentElement.hasAttribute('data-nomad-front-at');
-      const open = toolsOpen && !floats && !zoomed && !!reorgFor(document.documentElement.getAttribute('data-theme'));
+      // NOMAD N2's rule, as for a prose Page (DeskFrame): a menu of his floating from the point she pressed takes no room
+      const floats = (a: string): boolean => document.documentElement.getAttribute('data-theme') === 'nomad' && document.documentElement.hasAttribute(a);
+      const front = toolsOpen && !floats('data-nomad-front-at');
+      // the right menu takes room on a laptop alone: wider, it has its own beside the sheet
+      const back = !front && backOpen && onePanelAt(window.innerWidth) && !floats('data-nomad-back-at');
+      const side: Side = front ? 'l' : back ? 'r' : given.current.side;
+      const open = (front || back) && !zoomed && !stage.hasAttribute('data-split') && !!reorgFor(document.documentElement.getAttribute('data-theme'));   // beside something both menus are out of sight, as for a prose Page
       const gave = stage.hasAttribute('data-yield');
       // as a prose page: a menu that closes because she typed does not resize the page under her keys, and the page comes back only once the menu has gone
       if (open || zoomed) held.current = false;
-      else if (gave && given.current > 0 && performance.now() - typed.current < 400) held.current = true;
-      if (held.current) return;
+      else if (gave && given.current.px > 0 && performance.now() - typed.current < 400) held.current = true;
+      if (held.current) return false;
       window.clearTimeout(fading);
       if (!open && !zoomed && gave) {
-        const left = fadeLeftMs('.wz-sliver-panel');
-        if (left > 0) { fading = window.setTimeout(apply, left + 20); return; }
+        const left = fadeLeftMs(given.current.side === 'r' ? '.wz-tutor-panel' : '.wz-sliver-panel');
+        if (left > 0) { fading = window.setTimeout(apply, left + 20); return false; }
       }
       let give = 0, room = 0, half = 0;
       if (open) {
         const s = stage.getBoundingClientRect(), c = col.getBoundingClientRect();
-        const left = c.left - given.current, width = c.right - left;   // the page as it stands with no menu
+        // the page as it stands with no menu
+        const left = c.left - (given.current.side === 'l' ? given.current.px : 0), right = c.right + (given.current.side === 'r' ? given.current.px : 0), width = right - left;
         const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
         const small = onePanelAt(window.innerWidth);
         // above 1600 the menu runs out to the rail, past the stage's edge, as a prose Page's does (DeskFrame's railRight; Fable, Dec 22, 2:04 pm: from the stage's edge it opened at 288 where a Page's opens at 540)
@@ -70,24 +82,28 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         // above 1600 both menus take one width, DeskFrame's --wz-menu-common (the sheet is an ordinary Page's width, Fable, Dec 22); where it has published none, the rule that stood
         const common = small ? 0 : parseFloat(document.documentElement.style.getPropertyValue('--wz-menu-common')) || 0;
         const want = small ? 320 * k : common || Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, lane + back) - lane : back);
-        if (small) give = Math.max(0, Math.min(Math.ceil(rail + want + lane - left), Math.floor(width * (1 - YIELD_FLOOR))));
-        room = Math.floor(Math.min(want, left + give - rail - lane));
-        half = s.left + s.width / 2 - (left + give);
+        if (side === 'r') {
+          // the right menu ends at the stage's edge, as beside a prose Page: components/Tutor.tsx measures the room this leaves it
+          give = Math.max(0, Math.min(Math.ceil(right + lane + want - s.right), Math.floor(width * (1 - YIELD_FLOOR))));
+          half = right - give - (s.left + s.width / 2);
+        } else {
+          if (small) give = Math.max(0, Math.min(Math.ceil(rail + want + lane - left), Math.floor(width * (1 - YIELD_FLOOR))));
+          room = Math.floor(Math.min(want, left + give - rail - lane));
+          half = s.left + s.width / 2 - (left + give);
+        }
       }
       const set = () => {
-        if (open) {
+        for (const v of VARS) stage.style.removeProperty(v);
+        if (!open) stage.removeAttribute('data-yield');
+        else {
           stage.style.setProperty('--wz-script-give', `${give}px`);
-          stage.style.setProperty('--wz-script-half-l', `${half.toFixed(2)}px`);
-          stage.style.setProperty('--wz-front-yield', `${room}px`);
-          stage.setAttribute('data-yield', 'l');
-          menuOverRail(stage, rootRef.current, onePanelAt(window.innerWidth) && edgeHere(document.documentElement.getAttribute('data-theme')));
-        } else {
-          for (const v of ['--wz-script-give', '--wz-script-half-l', '--wz-front-yield']) stage.style.removeProperty(v);
-          stage.removeAttribute('data-yield');
-          menuOverRail(stage, rootRef.current, false);
+          stage.style.setProperty(side === 'l' ? '--wz-script-half-l' : '--wz-script-half-r', `${half.toFixed(2)}px`);
+          if (side === 'l') stage.style.setProperty('--wz-front-yield', `${room}px`);
+          stage.setAttribute('data-yield', side);
         }
+        menuOverRail(stage, rootRef.current, open && side === 'l' && onePanelAt(window.innerWidth) && edgeHere(document.documentElement.getAttribute('data-theme')));
       };
-      if (give === given.current) set();
+      if (give === given.current.px && (give === 0 || side === given.current.side)) set();
       else {
         const before = cap.scrollTop;
         const view = cap.getBoundingClientRect();
@@ -96,9 +112,9 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         const line = active && inView(active) ? active : Array.from(cap.querySelectorAll('.script-el')).find(inView);
         const at = line ? line.getBoundingClientRect().top - view.top : 0;
         const untouched = !!place.current && Math.abs(before - place.current.held) <= 1;
-        const had = given.current;
+        const had = given.current.px;
         set();
-        given.current = give;
+        given.current = { px: give, side };
         if (give === 0 && untouched && place.current) cap.scrollTop = place.current.rest;
         else if (line && before > 0) cap.scrollTop += line.getBoundingClientRect().top - cap.getBoundingClientRect().top - at;
         if (give === 0) place.current = null;
@@ -106,12 +122,17 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         else place.current = untouched && place.current ? { rest: place.current.rest, held: cap.scrollTop } : null;
       }
       // a size change here fires no observer on the stage: what measured the old edges is told once
-      const key = `${open} ${give} ${room}`;
-      if (key !== last && (open || gave)) { last = key; document.dispatchEvent(new Event('wz-caret-moved')); document.dispatchEvent(new Event('wz-board-moved')); window.dispatchEvent(new Event('resize')); }
+      const key = `${open} ${side} ${give} ${room}`;
+      if (key === last || !(open || gave)) return false;
+      last = key;
+      return true;
     };
+    const apply = settled(look, () => { document.dispatchEvent(new Event('wz-caret-moved')); document.dispatchEvent(new Event('wz-board-moved')); window.dispatchEvent(new Event('resize')); });
     apply();
     const ro = new ResizeObserver(apply);
     ro.observe(stage);
+    const beside = new MutationObserver(apply);
+    beside.observe(stage, { attributes: true, attributeFilter: ['data-split'] });
     const onType = (e: KeyboardEvent) => { if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') typed.current = performance.now(); };
     const release = () => { typed.current = 0; if (!held.current) return; held.current = false; apply(); };
     document.addEventListener('keydown', onType, true);
@@ -120,9 +141,9 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
     window.addEventListener('resize', apply);
     document.addEventListener('wz-zoom-changed', apply);
     return () => {
-      window.clearTimeout(fading); ro.disconnect();
+      window.clearTimeout(fading); ro.disconnect(); beside.disconnect();
       document.removeEventListener('keydown', onType, true); document.removeEventListener('pointermove', release, true); document.removeEventListener('pointerdown', release, true);
       window.removeEventListener('resize', apply); document.removeEventListener('wz-zoom-changed', apply);
     };
-  }, [screenplay, toolsOpen]);
+  }, [screenplay, toolsOpen, backOpen]);
 }

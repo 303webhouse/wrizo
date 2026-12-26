@@ -15,7 +15,7 @@ const DESKTOP = join(here, '..', '..');
 const SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 8;
+const EXPECTED = 14;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 500)}`}`); };
 
 // the store is a stand-in holding the rows handed to it
@@ -31,8 +31,10 @@ const load = async (entry) => {
 const read = (p) => readFileSync(join(SRC, p), 'utf8').replace(/\r\n/g, '\n');
 
 try {
-  const T = await load("export * from './reorg/find/findTools'; export { CANONICAL_CHROME } from './store/lexicon/canonical/chrome'; export { CANONICAL_SETTINGS } from './store/lexicon/canonical/settings'; export { CANONICAL_DECKS } from './store/lexicon/canonical/decks';");
+  const T = await load("export * from './reorg/find/findTools'; export { CANONICAL_CHROME } from './store/lexicon/canonical/chrome'; export { CANONICAL_SETTINGS } from './store/lexicon/canonical/settings'; export { CANONICAL_DECKS } from './store/lexicon/canonical/decks'; export { ONE_WORD_ROWS } from './store/lexicon/overrides/oneWords';");
   const words = { ...T.CANONICAL_CHROME, ...T.CANONICAL_DECKS, ...T.CANONICAL_SETTINGS };
+  // the one set of words lies over the canonical ones on her screen ("Names on Icons")
+  for (const [k, v] of Object.entries(T.ONE_WORD_ROWS)) if (typeof v === 'string') words[k] = v;
   const tools = T.FIND_TOOLS;
   const bad = tools.filter((x) => !words[x.word] || !x.home.length || x.home.some((h) => !words[h]) || !x.everyday.length).map((x) => x.id);
   ok('F1 every tool has its own id, its word and its home in the lexicon, and everyday words', bad.length === 0 && new Set(tools.map((x) => x.id)).size === tools.length, bad);
@@ -89,6 +91,48 @@ try {
   const K = await load("export { SHORTCUTS } from './store/shortcuts'; export { CANONICAL_SETTINGS } from './store/lexicon/canonical/settings';");
   const row = K.SHORTCUTS.find((r) => r.keys.includes('Mod+K'));
   ok('F8 Ctrl + K stands in Keyboard Shortcuts, with words for what it does and where', !!row && !!K.CANONICAL_SETTINGS[row.name] && !!K.CANONICAL_SETTINGS[row.where], row ?? null);
+  // THE WORDS THAT FOUND NOTHING (Fable, Dec 25, 7:49 am): each finds something from a Page; and every preset is offered by its own name, from New's own list
+  // New's list reaches further into the store than a stand-in can name, so those two modules answer any name here (nothing of theirs is called but the two below)
+  const anyName = { name: 'loose', setup(b) {
+    b.onResolve({ filter: /store\/(persistence|deskLexicon)$/ }, (a) => ({ path: /persistence$/.test(a.path) ? 'p' : 'd', namespace: 'l' }));
+    b.onLoad({ filter: /.*/, namespace: 'l' }, (a) => ({ contents: a.path === 'd' ? 'module.exports = { deskTerm: (k) => k, useDeskLexicon: () => ({}) };' : 'module.exports = { getJournalEntries: () => [], getJournalEntry: () => null, getProject: () => null, getSystemKind: () => null };', loader: 'js' }));
+  } };
+  const P = await build({ plugins: [anyName], stdin: { contents: "export { newList } from './reorg/newWindow/newList'; export { presetFinds } from './reorg/find/findPresets';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', loader: { '.css': 'empty' } })
+    .then((r) => import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64')))
+    .catch((e) => { console.log('NEW\'S LIST did not load:', String((e && e.message) || e).slice(0, 700)); return null; });
+  const say = (k) => words[k] ?? k;
+  const items = P ? P.newList(say) : [];
+  const named = (q) => (P ? P.presetFinds(items, q).map((x) => x.name) : []);
+  const hits = (q, e, world) => tools.filter((x) => (words[x.word] ?? '').toLowerCase().includes(q) || x.everyday.some((w) => w.includes(q))).filter((x) => H.opensHere(x, e, world)).map((x) => x.id);
+  const map = { id: 'm', pageType: 'board', text: 'Map', boxes: [{ id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map' }] };
+  const has = (list, ...ids) => ids.every((id) => list.includes(id));
+  const silent = [
+    ['font', has(hits('font', page), 'typeface', 'size')], ['split', has(hits('split', page), 'gathered')], ['beside', has(hits('beside', page), 'gathered')], ['beside a World', has(hits('beside', page, true), 'worldbeside')],
+    ['star chart', has(hits('star chart', page), 'map')], ['star chart on a Map', hits('star chart', map)[0] === 'starchart'], ['town on a Map', hits('town', map)[0] === 'town'], ['no Star Chart off a Map', !hits('star chart', page).includes('starchart')],
+    ['no World row without a World', !hits('beside', page).includes('worldbeside')], ['stage', named('stage').includes('Stage Play')], ['comic', named('comic').includes('Comic Pages')], ['novel', named('novel')[0] === 'Novel'], ['two letters', named('no').length === 0],
+  ].filter(([, fine]) => !fine).map(([q]) => q);
+  ok('F9 font, split, beside, star chart, stage, comic and novel each find something, and only what opens from there', silent.length === 0, silent);
+  const unfound = items.filter((x) => x.name.length >= 3 && !P.presetFinds(items, x.name.toLowerCase()).some((y) => y.kind === x.kind && y.id === x.id)).map((x) => `${x.kind}:${x.name}`);
+  ok(`F10 every preset in New's list is found by its own name (${items.length})`, items.length > 60 && unfound.length === 0, { n: items.length, unfound });
+  // EVERY SWITCH AND ROW BY NAME (Fable, Dec 25, 9:09 am): each switch in Settings and each row in Themes is a tool, read from the panels' own source
+  const themeSrc = read('components/settings/ThemeCustomize.tsx');
+  const rowsOf = (fn) => { const a = themeSrc.indexOf(`function ${fn}(`); const b = themeSrc.indexOf('\nfunction ', a + 10); const body = themeSrc.slice(a, b < 0 ? themeSrc.indexOf('export function ThemeCustomize') : b);
+    return [...body.matchAll(/<(?:Switch|CustomRow) id="(\w+)"|data-tc-row="(\w+)"/g)].map((m) => `[data-tc-row="${m[1] ?? m[2]}"]`).concat([...body.matchAll(/<ColourRow theme="\w+" k="(\w+)"/g)].map((m) => `[data-tc-colour="${m[1]}"]`)); };
+  const rows = [['ArborRows', 'plateau'], ['FluxRows', 'flux'], ['MachinaRows', 'machina'], ['NomadRows', 'nomad']].flatMap(([fn, theme]) => rowsOf(fn).map((sel) => [theme, sel]));
+  const unrowed = rows.filter(([theme, sel]) => !tools.some((x) => x.light === sel && (x.looks ?? []).includes(theme))).map(([theme, sel]) => `${theme} ${sel}`);
+  const stray = tools.filter((x) => x.looks).flatMap((x) => x.looks.filter((theme) => !rows.some(([t2, sel]) => t2 === theme && sel === x.light)).map((theme) => `${x.id}:${theme}`));
+  ok(`F11 every row in Themes is a tool, offered in the look that has it (${rows.length})`, rows.length > 25 && unrowed.length === 0 && stray.length === 0, { unrowed, stray });
+  const switched = ['components/cascade/SettingsPanel.tsx', 'reorg/panels/SettingsMore.tsx', 'components/FreePromptsSwitch.tsx'].flatMap((p) => [...read(p).matchAll(/role="switch"[\s\S]{0,800}?<span>\{t\('(\w+)'\)\}/g)].map((m) => m[1])).concat(['reorgProgressBars', 'findTurnSound']);
+  const unswitched = switched.filter((term) => !tools.some((x) => x.word === term));
+  const byName = tools.filter((x) => (words[x.word] ?? '').toLowerCase().includes('names on icons') || x.everyday.some((w) => w.includes('names on icons'))).map((x) => x.id);
+  ok(`F12 every switch in Settings is a tool, and "names on icons" finds one (${switched.length})`, switched.length >= 10 && unswitched.length === 0 && byName.length === 1, { unswitched, byName });
+  // a menu is called by its name (Feedback, Plan, Notes), never by its side (Fable)
+  const sided = tools.filter((x) => x.home.some((h) => /\b(right|left) menu\b/i.test(words[h] ?? ''))).map((x) => x.id);
+  ok('F13 no tool says it lives in a "Right menu" or a "Left menu"', sided.length === 0, sided);
+  // WHAT NEW HOLDS, ASKED AS A WRITER ASKS FOR IT (Fable, Dec 25, 3:54 pm): a first new, add, make or start is let go before looking
+  const unmade = [['new board', 'board'], ['new page', 'page'], ['add a map', 'map'], ['make a story', 'page'], ['new timeline', 'timeline'], ['start a family tree', 'family']].filter(([q, id]) => !hits(q, page).includes(id)).map(([q]) => q);
+  const byVerb = { novel: named('make a novel')[0], comic: named('new comic').includes('Comic Pages'), stage: named('add a stage play').includes('Stage Play'), bare: named('novel')[0] };
+  ok('F14 "new board", "new page", "add a map", "make a story" find what New holds, and a preset asked for with a verb is found', unmade.length === 0 && byVerb.novel === 'Novel' && byVerb.bare === 'Novel' && byVerb.comic && byVerb.stage, { unmade, byVerb });
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); failed += 1; }
 console.log(failed === 0 && total === EXPECTED ? `\nFIND-OR-DO-UNIT-DEC25 VERIFY: PASS (${total} checks)` : `\nFIND-OR-DO-UNIT-DEC25 VERIFY: FAIL - ${failed}/${total} failed (of ${EXPECTED})`);
 process.exitCode = failed === 0 && total === EXPECTED ? 0 : 1;

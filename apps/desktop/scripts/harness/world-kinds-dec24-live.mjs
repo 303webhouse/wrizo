@@ -12,6 +12,7 @@
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/world-kinds-dec24-live.mjs
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { openBoardPresets } = await import('./presets-b/board-door.mjs');
 const fs = await import('node:fs'); const path = await import('node:path'); const FRAMES = process.env.WR_FRAMES;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -70,9 +71,11 @@ await withHarness(async (app) => {
     await sleep(800);
   };
   const openPresets = async () => {
-    if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
-    const found = await ev("(() => { document.querySelectorAll('[data-pp-door]').forEach((e) => e.removeAttribute('data-pp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || x.getAttribute('aria-label') || '')); if (b) b.setAttribute('data-pp-door', ''); return !!b; })()");
-    if (found) await press('[data-pp-door]', 900);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first). As it stood:
+    //> if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
+    //> const found = await ev("(() => { document.querySelectorAll('[data-pp-door]').forEach((e) => e.removeAttribute('data-pp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || x.getAttribute('aria-label') || '')); if (b) b.setAttribute('data-pp-door', ''); return !!b; })()");
+    //> if (found) await press('[data-pp-door]', 900);
+    await openBoardPresets(app, press);
     await soft(`!!document.querySelector('${PANEL}')`, 8000);
     if ((await ev(`document.querySelector('${PANEL} [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await press(`${PANEL} [data-door="story"]`, 700);
   };

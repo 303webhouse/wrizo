@@ -174,8 +174,8 @@
   white-space:pre-wrap; color:var(--ink-on-card);
 }
 /* ITEM 207 - the card's Type control inside the styling dock: a column, no wider than the dock needs. */
-.board-popup-dock .wz-type{ flex-direction:column; align-items:stretch; width:9.5rem; }
-.board-popup-dock .wz-type-size{ justify-content:center; }
+.board-popup-dock:not([data-text-lines]) .wz-type{ flex-direction:column; align-items:stretch; width:9.5rem; }
+.board-popup-dock:not([data-text-lines]) .wz-type-size{ justify-content:center; }
 /* the close X sits at the strip's right end, the card's top-right corner, in the card's own ink (it sits on the cream stock, not the page); the editor's bottom padding takes the room a foot used to give [board-card §6] */
 .board-popup-editor{ padding-bottom:18px; }
 .board-popup-close{
@@ -212,6 +212,9 @@
 }
 .action-toast[data-shown="true"]{ opacity:1; }
 @media (prefers-reduced-motion:reduce){ .action-toast{ transition:none; } }
+/* the one line she can press: the Page she was on is in the Trash (components/PageTrashedLine.tsx) */
+.action-toast.wz-page-trashed{ display:flex; align-items:center; gap:14px; pointer-events:auto; }
+.action-toast.wz-page-trashed button{ flex:none; background:none; border:1px solid var(--ink-border-strong); border-radius:0; color:var(--text-hi); font:inherit; padding:4px 12px; cursor:pointer; }
 
 /* S1 — the Screenplay Room. Anti-Canva in its purest form: no styling
    toolbar, ever; format is semantic (element type drives width/indent/case),
@@ -438,6 +441,11 @@
 .wz-arrival .wz-popout .wz-error{ font-size:.82rem; text-align:left; }
 .wz-arrival .wz-popout .wz-popout-links{ flex-direction:column; align-items:center; gap:.45rem; margin-top:.2rem; }
 .wz-arrival .wz-popout .wz-link{ font-size:.82rem; }
+/* HER THUMB (TRUST; Fable, Dec 25, 3:16 pm: 16 px is too small): under 600 px every link button of the box is a row 44 px tall ("← back", Forgot, New here); the box grows, nothing else moves. */
+@media (max-width:599.98px){
+  .wz-arrival .wz-popout .wz-popout-links{ gap:0; }
+  .wz-arrival .wz-popout button.wz-link{ min-height:44px; min-width:44px; }
+}
 /* the 18+ tick on the create-account face (nothing about it is stored) */
 .wz-arrival .wz-popout .wz-adult{ display:flex; align-items:center; gap:.55rem; font-family:var(--wz-ui); font-size:.82rem; color:var(--wz-ink); cursor:pointer; }
 /* the box (spec draft 4 §1): 16 px square, 1 px in the theme's field-edge colour; the mark is her act, so brass (the room is dark in every theme here; Machina's light room, whose mark is ink, does not exist on the live arrival). Space ticks it (a real checkbox); the whole row is the press area (the label). */
@@ -492,6 +500,8 @@
 :root[data-theme='machina'][data-machina2-room='light'] .wz-arrival .wz-popout[data-popout] .wz-popout-scroll{ --wz-sb-thumb:var(--text-low); --wz-sb-track:var(--chrome-surface); }
 /* the panel never runs off the window: a short window scrolls it inside, 24 px clear above and below. (Before D3, Dec 6, Machina's create face was pinned 24 px above the window's foot, grew upward and stopped 8 px under the logo: spec draft 4 §5, Nov 18, 2:00 pm.) */
 .wz-arrival .wz-screen.wz-popout{ max-height:calc(100% - 48px); overflow-y:auto; }
+/* the way in is drawn for Nick's screen too: at 1366 as it was, a third larger at 2560 (Fable, Dec 25; --wz-t, store/sizeT.ts) */
+.wz-arrival .wz-screen.wz-popout{ zoom:calc(1 + .35 * var(--wz-t, 0)); }
 /* (D3, Dec 6: Machina's create-account face no longer grows UP from a foot pinned 24 px above the window's foot: it sits in the middle, as every face does) */
 /* the scroll area (the fields and the tick) is the only thing that scrolls; the other themes leave it transparent to layout (display:contents) */
 .wz-popout-scroll{ display:flex; flex-direction:column; gap:.7rem; flex:0 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; padding:0 6px; margin:0 -6px; --wz-sb-thumb:#9C8A6E; --wz-sb-track:#241811; }

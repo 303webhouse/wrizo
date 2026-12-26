@@ -1,5 +1,5 @@
 import { oldNomad } from '../nomad/newLand';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { DrawerTabs, type DrawerTabItem } from './DrawerTabs';
 import { useFolderTabsHost } from '../arbor2/folderTabs';
@@ -38,9 +38,16 @@ interface Props<T extends string> {
   foot?: ReactNode;
   /** THE EDGE (reorg/edge/PageEdge.tsx): the tab row stands on the Page's edge, so the menu keeps only its head: its word (none for `bare`: the tab's own first thing is the head) and the × */
   edge?: { bare?: boolean; /** its word, where the row does not say it (a Board's Bring In) */ word?: ReactNode };
+  /** Shut, and she is typing on the same Page: what stands inside is not drawn again. */
+  quiet?: { shut: boolean; typing: boolean; page?: string };
 }
 
-export function SideDrawer<T extends string>({ side, idPrefix, tabs, children, foot, edge }: Props<T>) {
+export function SideDrawer<T extends string>({ side, idPrefix, tabs, edge, quiet, ...inside }: Props<T>) {
+  // A SHUT MENU STANDS STILL WHILE SHE TYPES (Fable, Dec 25). Its inside was drawn again at every key, unseen: a third of what a key cost in a book of sixty Sections. The last one drawn is handed back, and React passes it by;
+  // the moment the menu opens, or the bars are back, it is drawn as things stand then. The first drawing after it shuts is always made: what stands inside is told that it is shut, and counts again when it is opened
+  const drawn = useRef({ inside, shut: false, page: quiet?.page });
+  if (!quiet?.shut || !quiet.typing || !drawn.current.shut || drawn.current.page !== quiet.page) drawn.current = { inside, shut: !!quiet?.shut, page: quiet?.page };
+  const { children, foot } = drawn.current.inside;
   const hasTabs = !!tabs && tabs.items.length > 1;
   const theme = useTheme();
   const flux = theme === 'flux';

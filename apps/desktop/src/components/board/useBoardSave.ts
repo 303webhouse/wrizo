@@ -6,7 +6,7 @@ import { graftTo } from '../../store/grafts';
 import { registerFlush } from '../../store/flushRegistry';
 import { type UnbornHandle } from '../UnbornSurface';
 
-export function useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, unbornRef, boxesRef, pendingGraftsRef, unborn }: {
+export function useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, unbornRef, boxesRef, pendingGraftsRef, unborn, freshEmptyIdsRef }: {
   systemKind: SystemBoardKind;
   id: string;
   setBoxes: Dispatch<SetStateAction<Box[]>>;
@@ -16,6 +16,7 @@ export function useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, un
   boxesRef: MutableRefObject<Box[]>;
   pendingGraftsRef: MutableRefObject<{ boxId: string; entryId: string }[]>;
   unborn: UnbornHandle;
+  /** the Cards a gesture or New Board made that are still to be written in */ freshEmptyIdsRef: MutableRefObject<Set<string>>;
 }) {
   // B1 S2 — the reconcile. Runs once on mount (a system Board may have
   // qualifying pages the writer hasn't visited it since) and again on every
@@ -56,7 +57,9 @@ export function useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, un
   useEffect(() => {
     if (boxes === lastSavedRef.current) return;
     if (unbornRef.current) {
-      if (boxes.length === 0) return; // still nothing in the room
+      // still nothing of hers in the room: what was there when it opened, and at most a Card she has not written in (the one a new Board opens with)
+      const hers = boxes.filter((b) => !(b.kind === 'text' && freshEmptyIdsRef.current.has(b.id) && !(b.text ?? '').trim()));
+      if (boxes.length === 0 || (hers.length === lastSavedRef.current.length && hers.every((b, i) => b === lastSavedRef.current[i]))) return;
       lastSavedRef.current = boxes;
       unbornRef.current.birthWith({ boxes });
       return;

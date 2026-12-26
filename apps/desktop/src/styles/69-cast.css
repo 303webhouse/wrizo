@@ -18,10 +18,12 @@
 :root[data-theme='plateau'] .wz-cast-here:not([data-blank]){ background:#9A3529; color:#F4ECDD; }
 :root[data-theme='flux'] .wz-cast-here{ background:color-mix(in srgb, var(--accent-rest, var(--text-hi)) 16%, transparent); }
 .wz-cast-here ul{ display:flex; flex-wrap:wrap; gap:20px 34px; padding-right:88px; }
-.wz-cast-here .wz-cast-one{ display:flex; flex-direction:column; align-items:flex-start; width:132px; }
+/* as wide as its picture, or as its longest word: a long name never runs into the next one, and is never broken (a screenwriter's walk, Dec 25: HARBORMASTER) */
+.wz-cast-here .wz-cast-one{ display:flex; flex-direction:column; align-items:flex-start; width:min-content; min-width:132px; max-width:100%; }
+.wz-cast-here .wz-cast-lines{ white-space:nowrap; }
 .wz-cast-face{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:0; padding:0; background:none; border:0; border-radius:0; text-align:left; }
 .wz-cast-here .wz-cast-pic{ width:132px; height:176px; }
-.wz-cast-here .wz-cast-name{ font-size:calc(var(--sz-menu-row-words) + 2px); font-weight:700; line-height:1.25; }
+.wz-cast-here .wz-cast-name{ font-size:calc(var(--sz-menu-row-words) + 2px); font-weight:700; line-height:1.25; max-width:100%; overflow-wrap:break-word; }
 .wz-cast-pic{ display:flex; align-items:flex-end; justify-content:center; overflow:hidden; background:#F4F0E4; }
 .wz-cast-pic img, .wz-cast-pic .wz-kept{ width:100%; height:100%; object-fit:cover; }
 .wz-cast-plain{ width:70%; height:82%; fill:#8C887E; }
@@ -77,7 +79,8 @@ button.wz-cast-lines:hover{ text-decoration-color:currentColor; }
 @media (max-width:1599px){
   .wz-cast-here{ padding-top:52px; }
   .wz-cast-here ul{ gap:16px 12px; padding-right:0; }
-  .wz-cast-here .wz-cast-one, .wz-cast-here .wz-cast-pic, .wz-cast-blank{ width:104px; }
+  .wz-cast-here .wz-cast-one{ min-width:104px; }
+  .wz-cast-here .wz-cast-pic, .wz-cast-blank{ width:104px; }
   .wz-cast-here .wz-cast-pic, .wz-cast-blank{ height:139px; }
 }
 

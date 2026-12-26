@@ -9,6 +9,8 @@
 @media (min-width:1601px){
   :root .wz-cascade-panel[data-category]:has(> .wz-onelist):not([data-visible='false']),
   :root .desk-frame-stage--prose > .desk-frame-cascade-anchor > .wz-cascade-panel[data-category]:has(> .wz-onelist):not([data-visible='false']){ min-width:min(320px, 86vw); }
+  /* a Board has no room to measure: its list is as wide as beside a Page, 560 at 2560 (PRESETS-B's walk, 9) */
+  :root .desk-frame-stage--board > .desk-frame-cascade-anchor > .wz-cascade-panel[data-category]:has(> .wz-onelist):not([data-visible='false']){ width:clamp(360px, calc(50vw - 480px), 560px); max-width:clamp(360px, calc(50vw - 480px), 560px); }
 }
 /* the head is the × alone, at the top right, at the size and place it has in Settings, with a 36 px press: no line, no stub (Fable, 4:05 am) */
 :root:root:root:root .wz-cascade-panel[data-category]:has(> .wz-onelist) > .wz-cascade-panel-head{ position:absolute; top:4px; right:4px; z-index:4; margin:0; padding:0; border:0; background:none; }

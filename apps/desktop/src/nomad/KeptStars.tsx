@@ -5,7 +5,11 @@ import { askLookUp, setShownKept } from './lookUp';
 import { figureOf, keptDone, place, useRoom } from './SkyLayer';
 import { seedParts } from './progressMath';
 import { keptName, nameSpot, starTargets, type Lanes, type Target } from './keptTargets';
-import type { Snapshot } from './progress';
+import { useProgress, type Snapshot } from './progress';
+import { figureAt, strips } from './constellation';
+import { NEW_LAND } from './newLand';
+import { useDistractionFree, useFlourishChosen } from '../store/flourish';
+import { useWriteQuiet } from '../flux3/jackIn';
 
 // HER KEPT STARS, POINTED AT (S4d; sky spec §0b: "hovering any star of a finished figure faintly redraws its lines while she hovers, with the Part's name"). The stars themselves are the sky's, behind her
 // words; these are 24 px targets over the ones standing in a margin, drawn with the doors and under them (a door keeps its own press). While she is on one (pointer or keyboard), the sky redraws that
@@ -18,7 +22,7 @@ export function KeptStars({ snap, w, h, left, right }: { snap: Snapshot | null; 
   const [on, setOn] = useState<{ seed: string; side: Target['side'] } | null>(null);
   const kept = snap && room === 'dark' ? snap.kept : [];
   const lanes: Lanes = { left, right, top: 72, bottom: h - 72 };
-  const targets = starTargets(kept.map((g) => { const done = keptDone(g); return { seed: done.seed, pts: place(figureOf(done), done.seed, { w, h }) }; }), lanes, MOST);
+  const targets = starTargets(kept.map((g) => { const done = keptDone(g); return { seed: done.seed, pts: NEW_LAND ? figureAt(figureOf(done), done.seed, w, h) ?? [] : place(figureOf(done), done.seed, { w, h }) }; }), lanes, MOST);
   const here = on ? targets.filter((x) => x.seed === on.seed && x.side === on.side) : [];
 
   // the sky is told which figure she is on, and told when she is on none (also when these go: another theme, a quiet mode)
@@ -51,4 +55,13 @@ export function KeptStars({ snap, w, h, left, right }: { snap: Snapshot | null; 
       )}
     </>
   );
+}
+
+/** On the new land (nomad/newLand.ts) no star is a door, but the stars of what she has finished can still be pointed at. They stand where the sky was last painted (nomad/duneRoom.ts says when), under every menu. */
+export function KeptOnLand() {
+  const snap = useProgress(), df = useDistractionFree(), chosen = useFlourishChosen('nomad'), quiet = useWriteQuiet(), [, again] = useState(0);
+  useEffect(() => { const on = () => again((n) => n + 1); document.addEventListener('wz-nomad-laid', on); return () => document.removeEventListener('wz-nomad-laid', on); }, []);
+  const w = window.innerWidth, h = window.innerHeight, two = !df && !quiet && chosen && snap?.kept.length ? strips(w) : null;
+  if (!two) return null;
+  return <div className="nomad-doors" data-kept-only="true"><KeptStars snap={snap} w={w} h={h} left={[two[0].from, two[0].to]} right={[two[1].from, two[1].to]} /></div>;
 }

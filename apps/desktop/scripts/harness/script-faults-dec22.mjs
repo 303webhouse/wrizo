@@ -76,8 +76,9 @@ await withHarness(async (app) => {
     const plainHead = await head();
     // PARKED (EXPORT, Dec 25: the Text menu draws no Page Kind chips in the new frame (menu-review brief, piece B: Type in Page Settings is the one place); Nomad keeps them). As it stood, verbatim:
     //   if (hasKind) ok(`KIND ${theme}: Page Kind offers Normal and Research, and no Screenplay`, wornPlain === theme && plain.on && same(plain.kinds, ['normal', 'research']) && same(plain.checked, ['normal']), { worn: wornPlain, plain });
-    if (hasKind && theme === 'nomad') ok(`KIND ${theme}: Page Kind offers Normal and Research, and no Screenplay`, wornPlain === theme && plain.on && same(plain.kinds, ['normal', 'research']) && same(plain.checked, ['normal']), { worn: wornPlain, plain });
-    if (hasKind && theme !== 'nomad') ok(`KIND ${theme} [successor]: the Text menu draws no Page Kind chips, and no Screenplay`, wornPlain === theme && plain.on && plain.page === 1 && plain.kinds.length === 0, { worn: wornPlain, plain });
+    // PARKED, NOT DELETED (NOMAD, Dec 25: Nomad has the Text menu every look has; Fable, 12:53 pm). It stood as
+    //> if (hasKind && theme === 'nomad') ok(`KIND ${theme}: Page Kind offers Normal and Research, and no Screenplay`, wornPlain === theme && plain.on && same(plain.kinds, ['normal', 'research']) && same(plain.checked, ['normal']), { worn: wornPlain, plain });
+    if (hasKind) ok(`KIND ${theme} [successor]: the Text menu draws no Page Kind chips, and no Screenplay`, wornPlain === theme && plain.on && plain.page === 1 && plain.kinds.length === 0, { worn: wornPlain, plain });
     ok(`PROSE ${theme} (control): an ordinary Section draws Page Settings and Section Settings`, wornPlain === theme && plain.on && plain.page === 1 && plain.section === 1, { worn: wornPlain, plain });
 
     const wornLabel = await open(theme, 'sf-label');
@@ -86,8 +87,9 @@ await withHarness(async (app) => {
       const stored = await kindOf('sf-label');
       // PARKED (EXPORT, Dec 25: the same: no chips to read in the new frame's Text menu; Nomad keeps them). As it stood, verbatim:
       //   ok(`LABEL ${theme}: an ordinary Page already labelled Screenplay reads Normal, and the saved value is as it was`, wornLabel === theme && labelled.on && same(labelled.checked, ['normal']) && stored === 'screenplay', { worn: wornLabel, labelled, stored });
-      if (theme === 'nomad') ok(`LABEL ${theme}: an ordinary Page already labelled Screenplay reads Normal, and the saved value is as it was`, wornLabel === theme && labelled.on && same(labelled.checked, ['normal']) && stored === 'screenplay', { worn: wornLabel, labelled, stored });
-      else ok(`LABEL ${theme} [successor]: an ordinary Page already labelled Screenplay shows no Page Kind to read, and the saved value is as it was`, wornLabel === theme && labelled.on && labelled.page === 1 && labelled.kinds.length === 0 && stored === 'screenplay', { worn: wornLabel, labelled, stored });
+      // PARKED, NOT DELETED (NOMAD, Dec 25: Nomad has the Text menu every look has; Fable, 12:53 pm). It stood as
+      //> if (theme === 'nomad') ok(`LABEL ${theme}: an ordinary Page already labelled Screenplay reads Normal, and the saved value is as it was`, wornLabel === theme && labelled.on && same(labelled.checked, ['normal']) && stored === 'screenplay', { worn: wornLabel, labelled, stored });
+      ok(`LABEL ${theme} [successor]: an ordinary Page already labelled Screenplay shows no Page Kind to read, and the saved value is as it was`, wornLabel === theme && labelled.on && labelled.page === 1 && labelled.kinds.length === 0 && stored === 'screenplay', { worn: wornLabel, labelled, stored });
     }
     const labelHead = await head();
     const labelGroups = await openPresets();

@@ -71,6 +71,7 @@ import { showLogoutBlock, clearLogoutBlock, attemptSignOut, getSigningOut, setSi
 import { useSigningOut } from './store/useSigningOut';
 import { saveHerWords } from './store/saveHerWords';
 import { LogoutBlockedSheet } from './components/LogoutBlockedSheet';
+import { PageTrashedLine } from './components/PageTrashedLine';
 import { StaleClientBanner } from './components/StaleClientBanner';
 import { isSignedOutHere, markSignedOutHere, markSessionEnded, liftSessionEndedLock, saveThroughLock, clearSignedOutHere, SIGNED_OUT_KEY } from './store/signedOutHere';
 import { clearLastPlace } from './store/lastPlace';
@@ -183,6 +184,8 @@ type AuthState = 'loading' | 'anon' | 'authed';
 // bring it back together with the sprint chrome — one frame settling, not two.
 function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: boolean }) {
   const signingOut = useSigningOut();
+  // the first screen's drawing covers this corner: what she cannot see or press takes no keyboard either (the walk with no mouse; Fable, Dec 25, 3:54)
+  const underDrawing = useLocation().pathname === '/';
   const { isWriting } = useWritingSession();
   // AB1 S4 — "top-bar orphans collapse to one corner glyph + gear." While a
   // DeskFrame is mounted (store/deskFrameActive.ts), these three previously
@@ -267,6 +270,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
       data-flux-corner={deskFrameActive && theme === 'flux' ? 'true' : undefined}
       // the words stand in the corner themselves (no desk frame, so no "..."): Arbor and Machina then leave their top bar below them (arbor2/chrome.ts, machina2/chrome.ts)
       data-corner-inline={deskFrameActive ? undefined : 'true'}
+      {...(underDrawing ? { inert: '' } : {})}
       style={{
         position: 'fixed', top: 0, right: 0, zIndex: 50,
         display: 'flex', alignItems: 'center', gap: '0.75rem',
@@ -576,6 +580,8 @@ export function App() {
         <PlaceBootstrap authState={authState} />
         {/* LOGOUT SAFETY — an overlay beside the routes, never inside one: it cannot unmount the page. */}
         <CoveredPop part="logout" close={clearLogoutBlock}><LogoutBlockedSheet /></CoveredPop>
+        {/* TRUST: the line after the Page she was on went to the Trash, with Put It Back. It lies over the page and moves nothing. */}
+        <PageTrashedLine />
         {/* TRUST piece D: the one question about words written signed out. An overlay beside the routes, as the sheet above: it moves and unmounts nothing. */}
         <CoveredPop part="kept"><KeptWordsAsk user={authState === 'authed' ? getCurrentUser()?.id ?? null : null} />{INTAKE_GATE && <IntakeShelfNote />}</CoveredPop>
         {/* NEW BOARD (step 4 S1, behind ?plans=1): the one dialog its doors ask for */}

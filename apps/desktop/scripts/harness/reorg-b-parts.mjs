@@ -267,7 +267,9 @@ await withHarness(async (app) => {
     //>JSON.stringify(groups) === JSON.stringify([['academic', 7], ['business', 9], ['web', 7], ['creative', 11]]) && order5.length === 10 && order5.slice(0, 6).map((o) => o[0]).join() === order.map((o) => o[0]).join()
     // PARKED (PRESETS-B, Dec 16: Plans is on in Machina for everyone, so "Session Notes" is in the creative group). The former line, verbatim:
     //>JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 18]]) && order5.length === 10 && order5.slice(0, 6).map((o) => o[0]).join() === order.map((o) => o[0]).join()
-    JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 19]]) && order5.length === 10 && order5.slice(0, 6).map((o) => o[0]).join() === order.map((o) => o[0]).join()
+    // SUPERSEDED (PRESETS-B, Dec 25: the groups are listed by the Page's own family first (Fable's sections-presets-order patch); a story's creative group leads). As it stood:
+    //> JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 19]]) && order5.length === 10 && order5.slice(0, 6).map((o) => o[0]).join() === order.map((o) => o[0]).join()
+    JSON.stringify(groups) === JSON.stringify([['creative', 19], ['academic', 8], ['business', 15], ['web', 9]]) && order5.length === 10 && order5.slice(0, 6).map((o) => o[0]).join() === order.map((o) => o[0]).join()
       && order5.slice(6).map((o) => o[1]).join('|') === 'Header|Purpose|Discussion|Action Needed' && Object.keys(t5a).every((id) => t5b[id] === t5a[id]) && ps5.length === 4 && ps5.every((p) => p[0] === 2 && p[1] === 12 && p[2] === '') && /wb-1/.test(await app.evalJs('location.hash')), { groups, order5, ps5 });
 
   // ---- STRUCTURE -------------------------------------------------------------------------------------------------------------------------

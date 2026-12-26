@@ -12,7 +12,8 @@ import { figureByName, type Figure } from './figures';
 import { goalSeed, seedParts } from './progressMath';
 import { clearDocSky, undoDocSky, type Taken } from './keep';
 import { readAgain } from './progress';
-import { herWords } from './duneRoom';
+import { herFigures, herWords } from './duneRoom';
+import { between, bright, figureAt, settled, type FigAsk, type Pt } from './constellation';
 import { NEW_LAND } from './newLand';
 import { GoalMoment } from './goalMoment';
 
@@ -58,7 +59,7 @@ export function place(f: Figure, seed: string, s: Size): [number, number][] {
 }
 
 /** A finished goal as it is drawn: its seed places it, its name is its figure. */
-interface Done { seed: string; figure: string }
+interface Done { seed: string; figure: string; again?: true }
 export const keptDone = (g: { seed: string; figure?: unknown }): Done => ({ seed: g.seed, figure: typeof g.figure === 'string' ? g.figure : 'abstract' });
 export const figureOf = (d: Done): Figure => figureByName(d.figure, seedParts(d.seed).pageId);
 
@@ -183,7 +184,7 @@ export function SkyLayer() {
     reveal(MOMENT_MS);
     // taken down and drawn again a moment later, so its one animation runs from the start
     replay.current = window.setTimeout(() => {
-      setMoment(pick);
+      setMoment({ ...pick, again: true });
       replay.current = window.setTimeout(() => setMoment(null), MOMENT_MS);
     }, 30);
   }), [lastSeed, lastFigure, keptNow]);
@@ -209,9 +210,55 @@ export function SkyLayer() {
   const docId = snap?.docId ?? '', docWords = snap?.docWords ?? 0, shows = !df && chosen;
   useEffect(() => { if (NEW_LAND) herWords(docId, docWords, shows); }, [docId, docWords, shows]);
 
+  // HER CONSTELLATION THERE (nomad/constellation.ts): by night the stars of the figure she is on, one more for each ninth of her goal, and as ordinary stars those of every one she has finished. While a goal is lighting its nine all shine
+  const night = NEW_LAND && shows && room === 'dark' && !!snap;
+  const live = snap ? goalSeed(snap.pageId, snap.state.number, snap.goalKey) : '', nine = snap?.figure.stars.length ?? 0;
+  const lighting = moment && !moment.again ? moment : null;   // the goal itself, not one she asked to see again
+  const lit = night && !lighting ? lightOrder(live, nine).slice(0, litCount({ frac: snap!.state.frac, words: snap!.state.wordsInFigure })) : [];
+  const litKey = `${live}:${lit.join()}`, keptKey = snap?.kept.map((g) => g.seed).join(';') ?? '';
+  useEffect(() => {
+    if (!NEW_LAND) return;
+    const out = new Map<string, FigAsk>();
+    const add = (d: Done, i: number, how: typeof bright) => { const f = figureOf(d); out.set(`${how === bright ? '*' : ''}${d.seed}#${i}`, { seed: d.seed, i, how, at: () => figureAt(f, d.seed, window.innerWidth, window.innerHeight) }); };
+    if (night && snap) {
+      for (const g of snap.kept.map(keptDone)) if (g.seed !== lighting?.seed) figureOf(g).stars.forEach((_, i) => add(g, i, settled));
+      if (lighting) figureOf(lighting).stars.forEach((_, i) => add(lighting, i, bright));
+      for (const i of lit) add({ seed: live, figure: snap.figure.name }, i, bright);
+    }
+    herFigures(out);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [night, litKey, keptKey, lighting?.seed, snap?.figure.name]);
+  // a star comes out: it blooms once, where it stands
+  const [bloom, setBloom] = useState<{ key: string; at: Pt[] } | null>(null);
+  const had = useRef<{ live: string; lit: number[] }>({ live: '', lit: [] });
+  useEffect(() => {
+    const was = had.current; had.current = { live, lit };
+    if (!night || !snap || was.live !== live) return;
+    const fresh = lit.filter((i) => !was.lit.includes(i)), at = fresh.length ? figureAt(snap.figure, live, window.innerWidth, window.innerHeight) : null;
+    if (at) setBloom({ key: litKey, at: fresh.map((i) => at[i]!) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [night, litKey]);
+
   if (df || !chosen) return null;
-  // the land drawn again has its own stars and its own walk (nomad/newLand.ts); what she has finished is still counted and kept, above. Only the goal itself is drawn here, once
-  if (NEW_LAND) return moment ? <GoalMoment key={moment.seed} figure={figureOf(moment)} seed={moment.seed} w={s.w} h={s.h} room={room} /> : null;
+  if (NEW_LAND) {
+    const asked = night && shown && shown !== moment?.seed ? snap!.kept.find((g) => g.seed === shown) : undefined;
+    const seen = asked ? { f: figureOf(keptDone(asked)), at: figureAt(figureOf(keptDone(asked)), asked.seed, s.w, s.h) } : null;
+    return (
+      <>
+        {night && (bloom || seen?.at) && (
+          <svg className="nomad-figs" width={s.w} height={s.h} viewBox={`0 0 ${s.w} ${s.h}`} aria-hidden="true" focusable="false">
+            <defs><radialGradient id="nomad-fig-glow"><stop offset="0" stopColor="#FFF3E2" stopOpacity=".9" /><stop offset=".16" stopColor="#FFE3C4" stopOpacity=".34" /><stop offset="1" stopColor="#FFD9B4" stopOpacity="0" /></radialGradient></defs>
+            {bloom?.at.map(([x, y], i) => <circle key={`${bloom.key}:${i}`} className="nomad-bloom" style={{ transformOrigin: `${x}px ${y}px` }} cx={x} cy={y} r={22} fill="url(#nomad-fig-glow)" />)}
+            {seen?.at && <g key={asked!.seed} className="nomad-shown" data-shown={asked!.seed}>
+              {seen.f.edges.map(([a, b], i) => { const [x1, y1, x2, y2] = between(seen.at![a]!, seen.at![b]!); return <line key={i} className="nomad-shown-line" x1={x1} y1={y1} x2={x2} y2={y2} />; })}
+              {seen.at.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={10} fill="url(#nomad-fig-glow)" />)}
+            </g>}
+          </svg>
+        )}
+        {moment && <GoalMoment key={moment.seed} figure={figureOf(moment)} seed={moment.seed} w={s.w} h={s.h} room={room} />}
+      </>
+    );
+  }
   if (!snap) return null;
   return (
     <svg className="nomad-sky" width={s.w} height={s.h} viewBox={`0 0 ${s.w} ${s.h}`} aria-hidden="true" focusable="false" data-goal={snap.state.number} data-words={snap.words} data-figure={snap.figure.name} data-kept={snap.kept.length}>

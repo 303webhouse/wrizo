@@ -40,7 +40,9 @@ await withHarness(async (app) => {
   const tab = () => ev(`(() => { const p = document.querySelector('[data-back-plan]'); if (!p) return null; const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; const txt = (s) => p.querySelector(s)?.textContent.trim() ?? null;
     // SUPERSEDED (PRESETS-B, Dec 25: the Plan's small tools stand in the menu's head beside the × (Fable, Dec 25, 4:19 am)). As it stood:
     //> return { theme: document.documentElement.getAttribute('data-theme'), headName: txt('[data-plan-head] [data-plan-board-name]'), head: ['[data-plan-full]', '[data-plan-split]', '[data-plan-walk]', '[data-plan-new]', '[data-plan-presets]'].map((s) => !!p.querySelector('[data-plan-head] ' + s)), presets: p.querySelectorAll('[data-plan-presets]').length, card: !!p.querySelector('.wz-plan-board'),
-    return { theme: document.documentElement.getAttribute('data-theme'), headName: txt('[data-plan-head] [data-plan-board-name]'), head: ['[data-plan-full]', '[data-plan-split]', '[data-plan-walk]', '[data-plan-new]', '[data-plan-presets]'].map((s) => !!document.querySelector('.wz-tutor-panel ' + s)), presets: document.querySelectorAll('.wz-tutor-panel [data-plan-presets]').length, card: !!p.querySelector('.wz-plan-board'),
+    // SUPERSEDED (PRESETS-B, Dec 25: Nomad has no head beside the × yet and keeps the tools in the Plan itself (HeadTool)). As it stood:
+    //> return { theme: document.documentElement.getAttribute('data-theme'), headName: txt('[data-plan-head] [data-plan-board-name]'), head: ['[data-plan-full]', '[data-plan-split]', '[data-plan-walk]', '[data-plan-new]', '[data-plan-presets]'].map((s) => !!document.querySelector('.wz-tutor-panel ' + s)), presets: document.querySelectorAll('.wz-tutor-panel [data-plan-presets]').length, card: !!p.querySelector('.wz-plan-board'),
+    return { theme: document.documentElement.getAttribute('data-theme'), headName: txt('[data-plan-head] [data-plan-board-name]'), head: ['[data-plan-full]', '[data-plan-split]', '[data-plan-walk]', '[data-plan-new]', '[data-plan-presets]'].map((s) => !!(document.querySelector('.wz-tutor-panel ' + s) || p.querySelector(s))), presets: document.querySelectorAll('[data-plan-presets]').length, card: !!p.querySelector('.wz-plan-board'),
       nosec: p.querySelectorAll('[data-plan-nosec]').length, saysNo: /no section/i.test(p.innerText),
       rows: [...p.querySelectorAll('[data-plan-row]')].filter(seen).map((li) => { const w = li.querySelector('.wz-back-plan-hint'), n = li.querySelector('.wz-back-plan-num'), name = li.querySelector('[data-plan-name]'); const cs = w && getComputedStyle(w);
         return { act: li.hasAttribute('data-act'), name: name?.value ?? name?.textContent, num: seen(n) ? n.textContent : '', fold: seen(li.querySelector('[data-plan-fold]')), linked: seen(li.querySelector('[data-plan-linked]')), words: w ? { text: w.textContent, hint: w.hasAttribute('data-plan-hint'), lines: Math.round(w.clientHeight / parseFloat(cs.lineHeight)), cut: w.scrollHeight > w.clientHeight + 1, face: cs.fontFamily } : null }; }) }; })()`);
@@ -61,8 +63,9 @@ await withHarness(async (app) => {
   await press('[data-plan-presets]', 700);
   await ev("(() => { const b = [...document.querySelectorAll('[data-plan-presets-menu] button, .wz-back-plan-preset-list button, [role=\"menu\"] button')].find((x) => /three.?act/i.test(x.textContent)); if (b) b.setAttribute('data-ph-three', ''); return !!b; })()");
   await press('[data-ph-three]', 1500);
-  // a preset's parts arrive folded: open the first
-  await press('[data-plan-row][data-act] [data-plan-fold="closed"]', 700);
+  // SUPERSEDED (PRESETS-B, Dec 25: Fable, 5:31 pm, "a preset she has just pressed opens with its steps standing open"; no press is needed now). As it stood:
+  //> // a preset's parts arrive folded: open the first
+  //> await press('[data-plan-row][data-act] [data-plan-fold="closed"]', 700);
   // her own words on the first row under it, written on its card
   const worded = await ev(`(() => { const W = window; W.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const page = all.find((x) => x.id === ${J(pid)}); const board = page && all.find((x) => x.id === page.planBoardId); if (!board) return null;
     const card = board.boxes.find((b) => /^Opening/.test(b.text || '')); if (!card) return board.boxes.slice(0, 4).map((b) => b.text);
@@ -87,7 +90,8 @@ await withHarness(async (app) => {
   await ev(`location.hash = '#/page/${pid}'; null`);   // the new Section opened, with a Plan of its own: back to the first
   await sleep(1500);
   await planTab();
-  await press('[data-plan-row][data-act] [data-plan-fold="closed"]', 700);
+  // SUPERSEDED (PRESETS-B, Dec 25: Fable, 5:31 pm, "a preset she has just pressed opens with its steps standing open"; no press is needed now). As it stood:
+  //> await press('[data-plan-row][data-act] [data-plan-fold="closed"]', 700);
   const t2 = await tab();
   const linked = t2 ? t2.rows.filter((r) => r.linked).map((r) => r.name) : [];
   await frame('plan-page-linked-machina-1366');

@@ -1,12 +1,13 @@
 import { oldNomad } from '../nomad/newLand';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useWritingSession } from './WritingSession';
 import { useWriteQuiet } from '../flux3/jackIn';
 import { setFlourishOff, setThemeTracker, themeTrackerOn, useFlourish } from '../store/flourish';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useTheme, type ThemeId } from '../store/theme';
 import { TypeControl, type TypeControlProps } from './TypeControl';
 import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
-import { boardStrip, edgeHere, lastMenu, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
+import { boardStrip, edgeHere, menusAway, lastMenu, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge } from '../reorg/edge/PageEdge';
 import { useWritingSettings, setWritingSettings } from '../store/writingSettings';
@@ -71,6 +72,7 @@ import { SHOW_SECTIONS } from '../reorg/worldDoor';
 import { FrontBar } from '../reorg/FrontBar';
 import { InkTip } from './ink/InkTip';
 import { FindIcon } from './DrawerIcons';
+import { FormatMark } from './FormatMark';
 
 // the rosters and their lexicon keys in one place each, in order: Normal (preselected), Screenplay, Research; MLA (default), APA, Chicago, AP [Sliver §1]
 // SCRIPT (Fable, Dec 22: "the false Screenplay"): the Screenplay chip is gone. On an ordinary Page it saved a label and changed nothing; a screenplay is made as New Page, then Script. Was: ['normal', 'screenplay', 'research']
@@ -242,6 +244,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // B4: her own move to another Section rebuilds the page view, so this menu is born as the last one stood (reorg/menuCarry.ts)
   const [carried] = useState(() => (front?.entry ? frontCarry(front.entry.id) : null));
   const [open, setOpen] = useState(!!startOpen || !!carried);
+  const { isWriting } = useWritingSession();
   // born open from the last Section, it stands still (no slide, no handle gliding into place) until she shuts it
   const [still, setStill] = useState(!!carried);
   useEffect(() => { if (!open) setStill(false); }, [open]);
@@ -327,7 +330,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
       // Ctrl + [ in every look (Fable, Dec 25: piece A), as Ctrl + / ; in Nomad nomad/keys.ts answers it, from the point it opens at
       if (e.key !== '/' && !(e.key === '[' && !e.altKey && !e.shiftKey && edgeHere(sliverTheme))) return;
       e.preventDefault();
-      if (wired) return;   // #147: nothing in Wire In
+      if (wired || menusAway()) return;   // #147: nothing in Wire In
       // on a Board the front tools are its strip: the key puts her on its first square (Fable, Dec 25, 4:00 am), and shuts the Ink menu if it stands open
       const first = !open && content.kind === 'board' && edgeHere(sliverTheme) ? boardStrip()?.querySelector<HTMLElement>('button') : null;
       if (first) { first.focus(); return; }
@@ -518,7 +521,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         style={sheetHeight && boardInk?.value === 'ink' ? { maxHeight: sheetHeight } : undefined}>
         {/* PHASE 1 - the sliding layer: the panel above is the clip and the scroller; <SideDrawer> is what slides in from behind the tab,
             with the TEXT | INK tab row when this surface has an instrument. The goal foot and the instruments row ride every tab. */}
-        <SideDrawer side="left" idPrefix="wz-sliver" tabs={(edgeRow ?? frontTabs ?? arborTabs ?? sideTabs) as DrawerTabsConfig<string> | undefined} edge={edge ? { bare: edgeRow?.value === 'names' } : boardFrame ? {} : undefined} foot={content.kind === 'board' || textMenu ? undefined : (<>
+        <SideDrawer quiet={{ shut: !open, typing: isWriting, page: front?.entry?.id }} side="left" idPrefix="wz-sliver" tabs={(edgeRow ?? frontTabs ?? arborTabs ?? sideTabs) as DrawerTabsConfig<string> | undefined} edge={edge ? { bare: edgeRow?.value === 'names' } : boardFrame ? {} : undefined} foot={content.kind === 'board' || textMenu ? undefined : (<>
         {/* A BOARD HAS NO PROGRESS TRACKING (Nick, Dec 4): no goal foot, no switch, no menu, on either tab; the foot is empty there, and nothing saved changes */}
         {/* THE REORG: the session (the goal, what it counts, the timer, progress) is DOCS' last group (reorg/panels/DocsPanel.tsx; Fable, Nov 20),
             so the Front menu's foot no longer carries it: no goal foot, no Progress switch, no Progress block; the Typewriter's block stays */}
@@ -650,37 +653,6 @@ function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTer
 //     </>
 //   );
 // }
-
-function FormatMark({ kind }: { kind: 'outdent' | 'indent' | 'left' | 'center' | 'right' | 'quote' }) {
-  const svg = {
-    width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': true as const,
-    fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const,
-    className: 'wz-format-mark',
-  };
-  if (kind === 'left' || kind === 'center' || kind === 'right') {
-    const lengths = [12, 8, 11, 6];
-    const ys = [2.5, 6, 9.5, 13];
-    const span = 12;
-    const origin = 2;
-    return (
-      <svg {...svg}>
-        {lengths.map((len, i) => {
-          const x = kind === 'left' ? origin : kind === 'right' ? origin + span - len : origin + (span - len) / 2;
-          return <path key={ys[i]} d={`M${x} ${ys[i]}h${len}`} />;
-        })}
-      </svg>
-    );
-  }
-  // a block quote: the bar down its side and the lines it holds (the bare quote character read as a stray dot, A10)
-  if (kind === 'quote') return <svg {...svg}><path d="M2.5 2.5v11M6 4.5h8M6 8h8M6 11.5h5" /></svg>;
-  const arrow = kind === 'indent' ? 'M1.5 3.2H9.2M7.2 1.3 9.8 3.2 7.2 5.1' : 'M14.5 3.2H6.8M8.8 1.3 6.2 3.2 8.8 5.1';
-  return (
-    <svg {...svg}>
-      <path d={arrow} />
-      <path d="M4 8h10M4 11h10M4 14h7" />
-    </svg>
-  );
-}
 
 /** A list, not a lone dot. The mark at the left of the lines is the style. */
 function BulletMark({ kind }: { kind: 'disc' | 'circle' | 'square' }) {
