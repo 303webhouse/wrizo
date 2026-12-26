@@ -89,6 +89,15 @@ function fillingView(w: HTMLElement, wide: number, all: Box[], strokes: readonly
   return { s: z, x: wide * z > s ? clamp(s / 2 - mid * z, s - wide * z, 0) : (s - wide * z) / 2, y: Math.max(0, (h - sheet * z) / 2) };
 }
 
+// AND IN A LOW WINDOW EVERY PLACE STANDS IN SIGHT (NOMAD; Fable, Dec 26, 9:21 am: the World on an ordinary laptop). At its whole width two places of five stood under the Map's edge at 1366 x 625, and nothing said so.
+// The Map opens as much smaller as they need, her ink with them, never under half its width's size; it stands in the middle. Null where all of it is in sight.
+function wholeView(w: HTMLElement, wide: number, all: Box[], strokes: readonly { points: readonly { y: number }[] }[]): { s: number; x: number; y: number } | null {
+  const s = w.clientWidth, h = w.clientHeight, whole = Math.min(1, s / wide), foot = Math.max(0, ...all.filter((b) => DRAWN.has(b.kind)).map((b) => (b.y + b.h) * wide), ...strokes.flatMap((st) => st.points.map((p) => p.y * wide)));
+  if (h <= 0 || foot * whole <= h) return null;
+  const z = clampScale(Math.max(whole / 2, h / (foot + 12)));
+  return { s: z, x: (s - wide * z) / 2, y: 0 };
+}
+
 type Gesture =
   | { kind: 'pan'; id: number; x0: number; y0: number; px: number; py: number; moved: boolean }
   | { kind: 'move'; id: number; x0: number; y0: number; ids: string[]; moved: boolean }
@@ -277,7 +286,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       if (s > 0 && !openedRef.current) {
         openedRef.current = true;
         // the World's map opens showing its whole width: a Map is read at a glance, and a narrower cell would cut its right-hand places off (VISUAL-B's walk, Dec 24)
-        const full = fills ? fillingView(w, wide, storedLive(), getJournalEntry(id)?.strokes ?? []) : null;
+        const ink = getJournalEntry(id)?.strokes ?? [], full = fills ? fillingView(w, wide, storedLive(), ink) ?? wholeView(w, wide, storedLive(), ink) : null;
         if (full) setCam(full);
         else if (wide > s && mapOnly) setCam({ s: clampScale(s / wide), x: 0, y: 0 });
         else if (wide > s) {   // it does not all show: where her first Card, the left-hand one of the top row, is not in view from the Board's own corner, it opens on that Card
