@@ -248,8 +248,8 @@ a:focus-visible,
 /* A BOOK'S OWN PAGES (Fable, Dec 26; a story's Copyright, Dedication, Epigraph and About the Author): laid on the Page as a book lays them.
    How far down is measured by her window's height (the page she sees is the window less its bars): a percent of the width put Dedication past the middle and the copyright under the fold. */
 .wz-ink-sheet[data-book-page]{ --book-page:calc(100vh - 150px); }
-.wz-ink-sheet[data-book-page='dedication'], .wz-ink-sheet[data-book-page='epigraph']{ --book-drop:calc(var(--book-page) / 3 - 75px); }
-.wz-ink-sheet[data-book-page='copyright']{ --book-drop:calc(var(--book-page) - 245px); }   /* room under it for the foot of the Section */
+.wz-ink-sheet[data-book-page='dedication'], .wz-ink-sheet[data-book-page='epigraph']{ --book-drop:calc(var(--book-page) / 3 - 135px); }
+.wz-ink-sheet[data-book-page='copyright']{ --book-drop:calc(var(--book-page) - 340px); }   /* room under it for the foot of the Section: the way to the next one stays in sight */
 .wz-ink-sheet[data-book-page='copyright'] .forward-only-editor{ font-size:.75em !important; padding-top:var(--book-drop) !important; }
 .wz-ink-sheet[data-book-page='dedication'] .forward-only-editor{ text-align:center !important; font-style:italic; padding-top:var(--book-drop) !important; }
 .wz-ink-sheet[data-book-page='epigraph'] .forward-only-editor{ padding:var(--book-drop) 12% 0 !important; }

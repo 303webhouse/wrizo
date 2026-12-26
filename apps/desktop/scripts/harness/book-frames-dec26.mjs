@@ -37,6 +37,7 @@ await withHarness(async (app) => {
         await sleep(2200);
         const seen = await ev("(() => ({ theme: document.documentElement.getAttribute('data-theme'), tone: document.documentElement.getAttribute('data-page'), book: document.querySelector('.wz-ink-sheet')?.getAttribute('data-book-page') }))()");
         console.log('FRAME', theme, tone, key, J(seen));
+        if (tone === 'light') console.log('GEO', theme, key, J(await ev("(() => { const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; const sheet = document.querySelector('.wz-ink-sheet'); return { page: R(document.querySelector('.mode-page')), sheet: R(sheet), ed: R(sheet?.querySelector('.forward-only-editor')), row: R(sheet?.querySelector('.forward-only-editor .wz-row')), onward: R([...sheet?.querySelectorAll('button, a') ?? []].pop()), tall: innerHeight }; })()")));
         if (FRAMES) { const s = await app.cdp('Page.captureScreenshot', { format: 'png' }); fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `book-${key}-${theme === 'plateau' ? 'arbor' : theme}-${tone === 'light' ? 'day' : 'night'}.png`), Buffer.from(s.data ?? s.result?.data, 'base64')); shot += 1; }
       }
     }
