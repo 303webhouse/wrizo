@@ -23,7 +23,8 @@ const serialAnswers = (): GuideAnswer[] => SERIAL.flatMap((row) => {
   return tv ? [ans(row.id, row.word, tv)] : [];
 });
 
-const RESEARCH: readonly Row[] = [row('paper', 'guideProjAnsPaper', 'research-paper'), row('thesis', 'guideProjThesis', 'thesis'), row('reporting', 'guideProjAnsReporting', 'investigation'), row('gathering', 'guideProjAnsGathering', 'research')];
+// "Paper" is a term paper; the one with Methods and Results stands beside it under its own name (Fable, Dec 26)
+const RESEARCH: readonly Row[] = [row('paper', 'guideProjAnsPaper', 'term-paper'), row('study', 'guideProjResearchPaper', 'research-paper'), row('thesis', 'guideProjThesis', 'thesis'), row('reporting', 'guideProjAnsReporting', 'investigation'), row('gathering', 'guideProjAnsGathering', 'research')];
 const COLUMN_BLOG: readonly Row[] = [row('blog', 'guideProjBlog', 'blog'), row('column', 'guideProjAnsColumn', 'column'), row('newsletter', 'guideProjNewsletter', 'newsletter')];
 const CLASS: readonly Row[] = [row('taking', 'guideProjAnsTaking', 'class-assignments'), row('teaching', 'guideProjAnsTeaching', 'course-i-teach')];
 const SERIAL: readonly Row[] = [row('web', 'guideProjAnsWebSerial', 'serial'), row('books', 'guideProjBookSeries', 'book-series'), row('tv', 'guideProjAnsTvSeries', 'tv-series'), row('show', 'guideProjAnsShow', 'show')];
@@ -48,7 +49,7 @@ export function projectTree(live: GuideLive = LIVE): GuideQuestion {
       ...first('worldbuilding', 'guideProjWorldbuilding', has('worldbuilding') ? land('worldbuilding', 'novel') : null),
       ...first('research', 'guideProjResearch', ask('project-research', 'guideProjQForWhat', answers(RESEARCH, 'research'))),
       ...first('column-blog', 'guideProjAnsColumnBlog', ask('project-column', 'guideProjQWhich', answers(COLUMN_BLOG, 'blog'))),
-      ...first('class', 'guideProjClass', ask('project-class', 'guideProjQTaking', answers(CLASS, 'research-paper'))),
+      ...first('class', 'guideProjClass', ask('project-class', 'guideProjQTaking', answers(CLASS, 'term-paper'))),
       ...first('serial', 'guideProjSerial', ask('project-serial', 'guideProjQKind', serialAnswers())),
       ...first('collection', 'guideProjAnsCollection', ask('project-collection', 'guideProjQOfWhat', answers(COLLECTION, null))),
     ],

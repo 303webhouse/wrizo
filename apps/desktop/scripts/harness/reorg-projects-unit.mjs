@@ -113,7 +113,9 @@ const LAWS = {
     const hidden = all.filter((p) => p.path.some((id) => ['picture', 'video', 'tabletop', 'game'].includes(id))).map((p) => p.path.join('/'));
     // PARKED (PRESETS-B, Dec 1, the second wave: the 14 Project types the sixteen presets and six decks unlock; Fable, Dec 1 8:52 pm). The original, verbatim:
     //>return [lost.length === 0 && wrong.length === 0 && hidden.length === 0 && all.length === 17, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, hidden })];
-    return [lost.length === 0 && wrong.length === 0 && hidden.length === 0 && all.length === 32, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, hidden })];
+    // SUPERSEDED (PRESETS-B, Dec 26: Research has a Term Paper and a Research Study now: one type more, one path more; Fable, Dec 26). As it stood:
+    //> return [lost.length === 0 && wrong.length === 0 && hidden.length === 0 && all.length === 32, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, hidden })];
+    return [lost.length === 0 && wrong.length === 0 && hidden.length === 0 && all.length === 33, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, hidden })];
   },
   PLAN: (src) => {
     const m = mods(src); const T = (id) => m.types.PROJECT_TYPES.find((x) => x.id === id);

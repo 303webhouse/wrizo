@@ -48,7 +48,9 @@ const LAWS = {
     const m = mods(src); const all = m.types.PROJECT_TYPES; const ids = all.map((t) => t.id);
     const big = all.filter((t) => t.pages.length > 3 || t.boards.length > 3).map((t) => t.id);
     const wrong = SECOND.filter(([id, name, why, pages, boards]) => { const t = all.find((x) => x.id === id); return !t || J(shapeOf(src, m, t)) !== J([pages, boards]) || word(src, t.word) !== name || word(src, t.why) !== why || !!t.plan || !!t.opens; }).map(([id]) => id);
-    return [J(ids.slice(0, 14)) === J(FIRST14) && J(ids.slice(14)) === J(SECOND.map((x) => x[0])) && big.length === 0 && wrong.length === 0, J({ n: ids.length, big, wrong })];
+    // SUPERSEDED (PRESETS-B, Dec 26: Research has a Term Paper and a Research Study now: one type more, one path more; Fable, Dec 26). As it stood:
+    //> return [J(ids.slice(0, 14)) === J(FIRST14) && J(ids.slice(14)) === J(SECOND.map((x) => x[0])) && big.length === 0 && wrong.length === 0, J({ n: ids.length, big, wrong })];
+    return [J(ids.slice(0, 14)) === J(FIRST14) && J(ids.slice(14)) === J(SECOND.map((x) => x[0]).concat('term-paper')) && big.length === 0 && wrong.length === 0, J({ n: ids.length, big, wrong })];
   },
   PIECES: (src) => {
     const m = mods(src); const bad = [];
@@ -76,7 +78,9 @@ const LAWS = {
     };
     const wrong = Object.entries(want).filter(([path, w]) => J(of(path)) !== J(w)).map(([path]) => [path, of(path)]);
     const still = all.filter((p) => p.path.some((id) => HIDDEN_STILL.includes(id)) || p.path[0] === 'game').map((p) => p.path.join('/'));
-    return [lost.length === 0 && wrong.length === 0 && still.length === 0 && all.length === 32, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, still })];
+    // SUPERSEDED (PRESETS-B, Dec 26: Research has a Term Paper and a Research Study now: one type more, one path more; Fable, Dec 26). As it stood:
+    //> return [lost.length === 0 && wrong.length === 0 && still.length === 0 && all.length === 32, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, still })];
+    return [lost.length === 0 && wrong.length === 0 && still.length === 0 && all.length === 33, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, still })];
   },
   TV: (src) => {
     const m = mods(src); const tree = m.guide.projectTree(); const T = m.types.PROJECT_TYPES.find((x) => x.id === 'tv-series');
