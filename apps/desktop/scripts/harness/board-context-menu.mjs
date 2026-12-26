@@ -385,8 +385,11 @@ const scrivBypass = (raw) => {
   ok('S3: a PAGE\'s delete asks through the ONE standard dialog (Fable, Oct 16): the Actions Delete icon calls requestDelete(() => actions.onDelete()), the in-page "Send this page to Trash?" confirm is gone, and what runs after the dialog is unchanged - softDeleteEntry, flush, leave (still soft)', s3.viaGate && s3.noInPageConfirm && s3.oneCall && s3.pageActionsPlain, JSON.stringify(s3));
   const sMut = da.replace('onClick={() => requestDelete(() => actions.onDelete())}', 'onClick={() => actions.onDelete()}');
   ok('S3 (mutant): a Page delete that skips the gate turns the pin RED (the mutation landed)', sMut !== da && !/onClick=\{\(\) => requestDelete\(\(\) => actions\.onDelete\(\)\)\}/.test(sMut), '');
-  ok('S2: the Delete / Backspace key goes through the gate (removeSelectedRef -> requestDelete), a system board never asks, and the dialog + the menu are mounted ONCE in App',
-    /removeSelectedRef\.current = \(\) => \{ if \(isSystemBoard\) return; requestDelete\(removeSelected\); \};/.test(be) && /<ContextMenuHost \/>/.test(app) && /<DeleteDialog \/>/.test(app) && (app.match(/<DeleteDialog \/>/g) || []).length === 1, '');
+  // SUPERSEDED (Fable, Dec 26: several Cards in her hand are asked for once, with their number, and only where one of them holds words; one alone goes through the gate as it did), verbatim:
+  //> ok('S2: the Delete / Backspace key goes through the gate (removeSelectedRef -> requestDelete), a system board never asks, and the dialog + the menu are mounted ONCE in App',
+  //> /removeSelectedRef\.current = \(\) => \{ if \(isSystemBoard\) return; requestDelete\(removeSelected\); \};/.test(be) && /<ContextMenuHost \/>/.test(app) && /<DeleteDialog \/>/.test(app) && (app.match(/<DeleteDialog \/>/g) || []).length === 1, '');
+  ok('S2: the Delete / Backspace key goes through the gate (removeSelectedRef -> requestDelete), a system board never asks, several are asked for once with their number where one holds words, and the dialog + the menu are mounted ONCE in App',
+    /removeSelectedRef\.current = \(\) => \{\s*if \(isSystemBoard\) return;\s*if \(hand\.hand\.length < 2\) \{ requestDelete\(removeSelected\); return; \}/.test(be) && /if \(boxesRef\.current\.some\(\(b\) => selectedIds\.has\(b\.id\) && !!b\.text\?\.trim\(\)\)\) requestDelete\(removeSelected, \{ title: t\('boardHandTrashAsk'\)/.test(be) && /<ContextMenuHost \/>/.test(app) && /<DeleteDialog \/>/.test(app) && (app.match(/<DeleteDialog \/>/g) || []).length === 1, '');
 }
 
 // ---- the box half -----------------------------------------------------------------------------------------------------------------------------------------------------------------------

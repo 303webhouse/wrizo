@@ -4711,4 +4711,5 @@ pageActPageName=Name of the Page
 boardHandCount={n} Cards
 boardHandDeleted={n} Cards deleted
 boardHandTrashAsk=Send {n} Cards to the Trash?
+boardHandPurgeAsk=Delete {n} Cards for good?
 boardGroup=Group

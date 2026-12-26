@@ -1575,12 +1575,20 @@ export function BoardEditor({ id }: { id: string }) {
     hand.ops.current.take(ids);
   };
   const openHandMenu = (x: number, y: number) => {
-    if (isSystemBoard) return;
     const ids = hand.ops.current.ids(), cards = boxesRef.current.filter((b) => ids.includes(b.id));
+    const count: ContextMenuItem = { label: t('boardHandCount').replace('{n}', String(ids.length)), group_: 'open', disabled: true, onSelect: () => {} };   // (it heads the list, with a line under it)
+    if (systemKind === 'shelf') { openContextMenu(x, y, [count, ...shelfLines.several(cards.flatMap((b) => (b.entryId ? [b.entryId] : [])))]); return; }
+    if (systemKind === 'trash') {
+      const each = (card: (from: NonNullable<Box['trashedFrom']>) => void, page: (entryId: string) => void) => (): void => { for (const b of cards) { if (b.trashedFrom) card(b.trashedFrom); else if (b.entryId) page(b.entryId); } hand.ops.current.clear(); flushNow(); };
+      openContextMenu(x, y, [count, { label: t('boardRestore'), onSelect: each((f) => restoreDeletedBox(f.boardId, f.boxId), restoreTogether) }, null,
+        { label: t('ctxDeleteForGood'), onSelect: () => requestDelete(each((f) => purgeDeletedBox(f.boardId, f.boxId), (entryId) => { purgeEntry(entryId); }), { title: t('boardHandPurgeAsk').replace('{n}', String(ids.length)), always: true }) }]);
+      return;
+    }
+    if (isSystemBoard) return;
     const worded = cards.filter((b) => b.kind === 'text');
     const loose = cards.filter((b) => !b.groupId).length;
     const items: ContextMenuItem[] = [
-      { label: t('boardHandCount').replace('{n}', String(ids.length)), group_: 'open', disabled: true, onSelect: () => {} },
+      count,
       ...(worded.length ? [{ ...colourPicks(t, colourWorn(worded), worded.every((b) => !b.color), (c) => colourCards(worded.map((b) => b.id), c)), word: t('reorgColour'), icon: 'swatch' as const }] : []),
       { label: t('menuCopy'), group_: 'change', icon: 'copy', onSelect: () => copyCards(ids) },
       ...(loose >= 2 ? [{ label: t('boardGroup'), group_: 'change' as const, onSelect: () => groupCards(ids) }] : cards.some((b) => b.groupId) ? [{ label: t('ctxUngroup'), group_: 'change' as const, onSelect: () => ungroupCards(ids) }] : []),
