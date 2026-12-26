@@ -128,7 +128,9 @@ await withHarness(async (app) => {
     await press(`[data-export-section="${ids[1]}"]`, 700);
     await read('section', (s) => s.section);
     ids = await open(theme);
-    for (const id of ids) await press(`[data-export-part="${id}"] input`, 400);
+    // SUPERSEDED (Fable, Dec 26, 10:28: a Section with nothing in it opens unticked, so pressing every box would tick it): every ticked box is pressed, and no other. The old line verbatim:
+    //> for (const id of ids) await press(`[data-export-part="${id}"] input`, 400);
+    for (const id of ids) if (await app.evalJs(`!!document.querySelector('[data-export-part="${id}"] input:checked')`)) await press(`[data-export-part="${id}"] input`, 400);
     await read('stopped', (s) => s.stopped);
     console.log(`${key} ${name}: ${J(bad)}`);
     ok(`${key} ${name}: at 1366 × 768 the window holds every state`, bad.length === 0, bad.slice(0, 12));

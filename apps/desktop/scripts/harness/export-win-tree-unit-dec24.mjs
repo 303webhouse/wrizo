@@ -32,7 +32,8 @@ try {
   const names = Array.from(fs.readFileSync(path.join(DESKTOP, 'src/store/persistence.ts'), 'utf8').matchAll(/export (?:(?:async )?(?:function|const|let) (\w+)|\{([^}]*)\})/g), (m) => (m[1] ? [m[1]] : m[2].split(',').map((n) => n.trim()).filter((n) => n && !n.startsWith('type ')))).flat();
   const persistence = [`const api = { ${names.map((n) => `${n}: () => null`).join(', ')} };`,
     'const rows = () => globalThis.__rows, doc = { id: "doc", title: "Salt Road", type: "book" };',
-    'Object.assign(api, { getJournalEntry: (id) => rows()[id] ?? null, getProject: (id) => (id === "doc" ? doc : null), getJournalEntries: () => Object.values(rows()), getDeletedEntries: () => [], getDrawers: () => [], getProjects: () => [doc], isAutoSet: () => false, getSystemKind: () => undefined, inJournalView: () => false, belongsOnShelf: () => false });',
+  //> (FIX, Dec 26: a Doc's Sections are found by a look that copies nothing, so the stand-in answers that look too. As it stood:) 'Object.assign(api, { getJournalEntry: (id) => rows()[id] ?? null, getProject: (id) => (id === "doc" ? doc : null), getJournalEntries: () => Object.values(rows()), getDeletedEntries: () => [], getDrawers: () => [], getProjects: () => [doc], isAutoSet: () => false, getSystemKind: () => undefined, inJournalView: () => false, belongsOnShelf: () => false });',
+    'Object.assign(api, { getJournalEntry: (id) => rows()[id] ?? null, getProject: (id) => (id === "doc" ? doc : null), getJournalEntries: () => Object.values(rows()), peekJournalEntries: () => Object.values(rows()), getDeletedEntries: () => [], getDrawers: () => [], getProjects: () => [doc], isAutoSet: () => false, getSystemKind: () => undefined, inJournalView: () => false, belongsOnShelf: () => false });',
     'module.exports = api;'].join('\n');
   const res = await build({
     stdin: {

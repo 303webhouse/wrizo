@@ -61,4 +61,15 @@ export const PRESET_NOTES: Record<string, PresetNote> = {
   'project-brief': { line: 'reorgKindNoteProjectBriefLine', does: 'reorgKindNoteProjectBriefDoes', eg: 'reorgKindNoteProjectBriefEg' },
   'press-release': { line: 'reorgKindNotePressReleaseLine', does: 'reorgKindNotePressReleaseDoes', eg: 'reorgKindNotePressReleaseEg', must: 'reorgKindNotePressReleaseMust' },
   faq: { line: 'reorgKindNoteFaqLine', does: 'reorgKindNoteFaqDoes', eg: 'reorgKindNoteFaqEg' },
+  // THE EVERYDAY TEN (Dec 26; slice B)
+  speech: { line: 'reorgKindNoteSpeechLine', does: 'reorgKindNoteSpeechDoes', eg: 'reorgKindNoteSpeechEg' },
+  toast: { line: 'reorgKindNoteToastLine', does: 'reorgKindNoteToastDoes', eg: 'reorgKindNoteToastEg' },
+  eulogy: { line: 'reorgKindNoteEulogyLine', does: 'reorgKindNoteEulogyDoes', eg: 'reorgKindNoteEulogyEg' },
+  letter: { line: 'reorgKindNoteLetterLine', does: 'reorgKindNoteLetterDoes', eg: 'reorgKindNoteLetterEg' },
+  recipe: { line: 'reorgKindNoteRecipeLine', does: 'reorgKindNoteRecipeDoes', eg: 'reorgKindNoteRecipeEg' },
+  song: { line: 'reorgKindNoteSongLine', does: 'reorgKindNoteSongDoes' },
+  resume: { line: 'reorgKindNoteResumeLine', does: 'reorgKindNoteResumeDoes', eg: 'reorgKindNoteResumeEg', must: 'reorgKindNoteResumeMust' },
+  'personal-statement': { line: 'reorgKindNotePersonalStatementLine', does: 'reorgKindNotePersonalStatementDoes', eg: 'reorgKindNotePersonalStatementEg', must: 'reorgKindNotePersonalStatementMust' },
+  'book-review': { line: 'reorgKindNoteBookReviewLine', does: 'reorgKindNoteBookReviewDoes', eg: 'reorgKindNoteBookReviewEg' },
+  'fan-fiction': { line: 'reorgKindNoteFanFictionLine', does: 'reorgKindNoteFanFictionDoes', eg: 'reorgKindNoteFanFictionEg', must: 'reorgKindNoteFanFictionMust' },
 };

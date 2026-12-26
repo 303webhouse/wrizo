@@ -116,7 +116,7 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
       </div>
       {adding === kind && (
         <div className="wz-sb-form">
-          <input className="wz-sb-input" autoFocus aria-label={addWord} placeholder={t('storyBibleName')} value={draft} maxLength={60} onChange={(e) => setDraft(e.target.value)} onKeyDown={boxKey} onPaste={wall} onDrop={wall} />
+          <input data-curls="" className="wz-sb-input" autoFocus aria-label={addWord} placeholder={t('storyBibleName')} value={draft} maxLength={60} onChange={(e) => setDraft(e.target.value)} onKeyDown={boxKey} onPaste={wall} onDrop={wall} />
         </div>
       )}
       {rows.length > 0 && list(rows)}

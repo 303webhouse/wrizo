@@ -7,6 +7,8 @@ import { addPageLink, getLinkPeersOfCard, getPageLinksOf, getPageLinksTo, remove
 import { getJournalEntry, patchJournalEntry } from './entries';
 import { createDrawer, getDrawer, renameDrawer, setProjectDrawer } from './drawers';
 import { applyRemoteRecords } from './syncApply';
+import { purgeEntry } from './purge';
+import { restoreEntry } from './restore';
 import { setSyncBase } from './syncBase';
 import { breakPart, type Part } from '../faultSwitch';
 
@@ -36,6 +38,8 @@ if (typeof window !== 'undefined') {
   // Flush on demand — the escape hatch for a fixture that writes through some
   // other product path and needs it landed before a reload.
   seams.wrizoFlushNow = () => flushNow();
+  seams.wrizoRestoreEntry = (id: string) => durable(restoreEntry(id));   // back from the Trash
+  seams.wrizoPurgeEntry = (id: string) => durable(purgeEntry(id));   // delete for good, as the Trash does
   seams.wrizoBreak = (part: Part | null) => breakPart(part);   // tests only: one part throws while it draws (components/Boundary.tsx)
 
   // BOARD CONTEXT MENU - the tombstone acts and their reads, for a fixture that must stash / restore / purge a card or read what is stored, through the product's own functions (never raw storage).
