@@ -7,8 +7,7 @@ import { attachHiddenMarkEditing, hiddenMarkEditingFor } from '../../store/hidde
 import { placeCaret } from '../../store/hiddenMarksDom';
 import { revealCaret } from '../../store/caretInView';
 import { applyEmDash, findEmDashTrigger } from '../../store/emDash';
-import { curlTyped } from '../../store/curly';
-import { getCurly } from '../../store/curlyPref';
+import { curls, curlTyped } from '../../store/curly';
 import { classifyEditKind, createTextUndoStack, type EditKind, type TextUndoStack } from '../../store/textUndo';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../../store/voiceWall';
 import { bodyIsEmpty } from '../../store/guided';
@@ -242,7 +241,7 @@ export function BoardCardPopup({
         }
       }
       // CURLY QUOTES (Fable, Dec 26): the Page's own two steps, so one Ctrl+Z gives the straight mark back
-      const curled = justTypedOne && getCurly() && caret ? curlTyped(plain, caret - 1) : null;
+      const curled = justTypedOne && curls() && caret ? curlTyped(plain, caret - 1) : null;
       justTypedOne = false;
       if (curled) {
         undoStack.record({ text: plain, caret }, 'boundary');
@@ -319,7 +318,7 @@ export function BoardCardPopup({
       undoStack.record({ text: plain, caret }, 'atomic');
       commit(plain);
       const said = (e as CompositionEvent | undefined)?.data ?? '';
-      const curled = getCurly() && caret && /["']$/.test(said) ? curlTyped(plain, caret - 1) : null;
+      const curled = curls() && caret && /["']$/.test(said) ? curlTyped(plain, caret - 1) : null;
       if (curled) { commit(curled); undoStack.record({ text: curled, caret: caret!, own: true }, 'atomic'); redecorate(curled, caret); return; }
       redecorate(plain, caret);
     };

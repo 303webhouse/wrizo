@@ -60,12 +60,14 @@ import { showingKept } from './store/showingMark';
 import { isNomad } from './nomad/flag';
 // STORAGE STEP 2: nothing of the app starts, and nothing is drawn, before the device's copy is in the cache (store/persistence/core.ts). The first boot after the move never shows an empty app.
 import { onStoreSlow, storageReady } from './store/persistence/core';
+import { installCurlyFields } from './store/curlyFields';
 import { storeAnswered, storeUnreadable } from './storeUnreadable';
 
 const start = (): void => {
   installFileSeams();
   if (FLUX3) void import('./flux3/boot');
   installDropGuard();
+  installCurlyFields();
 
   // TH1 — apply the theme + preference attributes to <html> before the first
   // render so there is never a themeless/wrong-voice flash.

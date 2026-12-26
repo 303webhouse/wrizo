@@ -1,7 +1,10 @@
-// CURLY QUOTES AS SHE TYPES (Fable, Dec 26, 9:21; BUILT AND WAITING FOR NICK'S YES). Pure: what the character just typed turns curly, and nothing else of hers. No store, no DOM.
+// CURLY QUOTES AS SHE TYPES (Fable, Dec 26; Nick's yes, 11:56 am, with no switch: one Ctrl+Z gives the straight mark back). Pure: what the character just typed turns curly, and nothing else of hers.
 //   A double or single quote opens at the start of a line, after a space, an opening bracket, a dash or another opening quote; else it closes. Marks of format are looked past.
 //   An apostrophe is ’: in don't (it closes anyway), before a digit ('90s) and in 'em, 'tis, 'twas, 'til, 'cause, 'n' (mended when the next character tells).
 //   In code, in a web or mail address and in a tag the mark stays as typed.
+
+// TEST-ONLY PIN: window.__wrizoStraightPin (scripts/runtime-verify.mjs, unless WS_CURLY=1) keeps her marks as typed for every check written before quotes curled.
+export const curls = (): boolean => !(typeof window !== 'undefined' && (window as unknown as { __wrizoStraightPin?: boolean }).__wrizoStraightPin === true);
 
 const OPENERS = /[\s([{<\-–—“‘«]/;
 const WORDLIKE = /[\p{L}\p{N}’‘']/u;

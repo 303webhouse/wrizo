@@ -230,7 +230,7 @@ function OutlineRow({ node, laneId, boxes, setBoxes, labelFor, onEditText, depth
         : <span className="board-outline-bullet" aria-hidden="true">•</span>}
       {editable ? (
         <>
-          <input
+          <input data-curls=""
             className="board-outline-text"
             data-outline-input={node.boxId}
             defaultValue={title}

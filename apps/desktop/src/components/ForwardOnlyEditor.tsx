@@ -16,8 +16,7 @@ import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
 import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
-import { curlTyped } from '../store/curly';
-import { getCurly } from '../store/curlyPref';
+import { curls, curlTyped } from '../store/curly';
 import { classifyEditKind, createTextUndoStack, keepUndoStack, registerUndoStack, takeCarriedUndoStack, takeKeptUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
 import { showPageTop, openCaret, revealCaret } from '../store/caretInView';
@@ -538,7 +537,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
           return;
         }
         // CURLY QUOTES (Fable, Dec 26): as the em dash is done, her straight mark closes as its own step and the curly one records on top, so one Ctrl+Z gives the straight one back, and it stays
-        const curled = justTypedOne && getCurly() && caret ? curlTyped(plain, caret - 1) : null;
+        const curled = justTypedOne && curls() && caret ? curlTyped(plain, caret - 1) : null;
         justTypedOne = false;
         const head = asHeadline(curled ?? plain, caret);
         if (curled) {
@@ -742,7 +741,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         // early while composingDraft is true, so the stack's own `current`
         // stays exactly where it was before composition began).
         const said = (e as CompositionEvent | undefined)?.data ?? '';
-        const curled = getCurly() && caret && /["']$/.test(said) ? curlTyped(plain, caret - 1) : null;
+        const curled = curls() && caret && /["']$/.test(said) ? curlTyped(plain, caret - 1) : null;
         const head = asHeadline(curled ?? plain, caret);
         undoStack.record({ text: plain, caret }, 'atomic');
         onChangeRef.current(plain);
@@ -913,7 +912,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       }
       if (it.startsWith('insert')) {
         const data = e.data ?? ((it === 'insertParagraph' || it === 'insertLineBreak') ? '\n' : '');
-        if (data) handleTyped(it === 'insertText' && data.length === 1 && getCurly() ? curlFree(data) : data);
+        if (data) handleTyped(it === 'insertText' && data.length === 1 && curls() ? curlFree(data) : data);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {

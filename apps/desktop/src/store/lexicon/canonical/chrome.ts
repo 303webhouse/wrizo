@@ -2330,7 +2330,6 @@ export const CANONICAL_CHROME = {
   backBoxBoard: 'the board',
   settingsFadeMenus: 'Fade the menus while I type',
   settingsOfferNames: 'Offer to connect a name I type',
-  settingsCurlyQuotes: 'Curly Quotes',
   // PIECE O: the rail's Settings (MOBILE-B, Dec 25)
   settingsHeadWriting: 'Writing',
   settingsHeadAi: 'AI',
