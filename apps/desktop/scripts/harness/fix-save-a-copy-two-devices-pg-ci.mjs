@@ -110,10 +110,8 @@ await visit('b', 'C4-b', async (app, js) => {
   await until(async () => (await listOn(js)).length === 1 && (await js(`window.wrizoCopies.sections(window.wrizoCopies.list(${J(PAGE)})[0].id).length`)) === 1);
   await sleep(4000);
   await offline(app, true);
-  say('  B before the offline save: ' + await held(js));
   await js(`window.wrizoCopies.save(${J(PAGE)}, 'made with no network'); null`);
   await sleep(1500);
-  say('  B after the offline save: ' + await held(js));
 });
 await visit('a', 'C4-a', async (app, js) => {
   await sleep(4000);
@@ -122,16 +120,12 @@ await visit('a', 'C4-a', async (app, js) => {
   ok('C4 A deletes the Page for good: the server holds no word of its copy', await until(async () => (await holds('zyzzyva')) === 0), J(await holds('zyzzyva')));
 });
 await visit('b', 'C4-back', async (app, js) => {
-  say('  B at the door: ' + await held(js));
-  say('  server at the door: ' + await serverRows());
-  await push(js);
-  await sleep(6000);
-  await push(js);
-  const clean = await until(async () => (await holds('zyzzyva')) === 0 && (await holds('mimsy')) === 0);
-  const onB = await js(`(async () => { const db = await new Promise((r) => { const o = indexedDB.open('wrizo-store-v1'); o.onsuccess = () => r(o.result); }); const rows = await new Promise((r) => { const q = db.transaction('drafts').objectStore('drafts').getAll(); q.onsuccess = () => r(q.result); }); db.close(); return rows.filter((x) => x.id.startsWith('copy-')).map((x) => x.text.length); })()`);
-  say('  B at the end: ' + await held(js));
-  say('  server at the end: ' + await serverRows());
-  ok('C4 B comes back with the copy it made offline: it is emptied too, on the server and on B', clean && onB.every((n) => n === 0), J([clean, onB, await holds('mimsy'), await holds('zyzzyva')]));
+  // both ends, and only once B's offline copy has ARRIVED: a server with no word of it is also a server it never reached
+  const onServer = async () => (await db.query('select id, text from drafts')).rows.filter((r) => r.id.startsWith('copy-'));
+  const onB = async () => JSON.parse(await held(js)).rows.map((r) => r[1]);
+  let server3 = [], mine = [];
+  const clean = await until(async () => { await push(js); await sleep(1500); server3 = await onServer(); mine = await onB(); return server3.length === 3 && server3.every((r) => r.text === '') && mine.length === 3 && mine.every((t) => t === ''); }, 90000);
+  ok('C4 B comes back with the copy it made offline: it arrives, and is emptied, on the server and on B', clean && (await holds('mimsy')) === 0 && (await holds('zyzzyva')) === 0, J([server3.map((r) => r.text.length), mine.map((t) => t.length)]));
 });
 server.kill('SIGKILL');
 await db.end();
