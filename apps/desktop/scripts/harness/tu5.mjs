@@ -102,8 +102,13 @@ const rawEntry = async (app, id) =>
 const rawProject = async (app, id) =>
   app.evalJs(`JSON.parse(localStorage.getItem('writer-studio-projects')||'[]').find(p => p.id === ${JSON.stringify(id)}) ?? null`);
 
+// SUCCESSOR (Fable, Dec 25, 11:02 pm: press the grip only where the drawer is shut): pressed on an open drawer it shut it, the Bible's field could not take the keyboard, and her letters went to her Page, as they should. The old lines verbatim:
+//> const openTutor = async (app) => {
+//>   await app.evalJs("document.querySelector('.wz-tutor-grip').click()");
+//>   await sleep(300);
+//> };
 const openTutor = async (app) => {
-  await app.evalJs("document.querySelector('.wz-tutor-grip').click()");
+  await app.evalJs("if (document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true') document.querySelector('.wz-tutor-grip').click()");
   await sleep(300);
 };
 
