@@ -68,8 +68,12 @@ async function visit(device, label, body) {
       const early = [];
       await app.cdp('Network.enable');
       app.tap((method, p) => { if (method === 'Network.responseReceived' && /\/(auth|api)\//.test(p.response.url)) early.push(p.response.url.replace(/^https?:\/\/[^/]+/, '').split('?')[0] + ' ' + p.response.status); if (method === 'Network.loadingFailed') early.push('failed ' + p.errorText); if (method === 'Runtime.exceptionThrown') early.push(String(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text).slice(0, 200)); });
-      const res = await js(`fetch('/auth/login', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: ${J(email)}, password: ${J(PASS)} }) }).then(async (r) => { await r.text(); return r.status; })`);
-      if (res !== 200) throw new Error('could not sign in: ' + res);
+      // a device that is still signed in is not signed in again: the server renews the cookie on every answer, so an answer to a request sent before a second
+      // sign-in can arrive after it and put the old, ended cookie back (seen on Actions: login 200, then /auth/me 401, and that visit never synced)
+      if (await js(`fetch('/auth/me', { credentials: 'include' }).then(async (r) => { await r.text(); return r.status; })`) !== 200) {
+        const res = await js(`fetch('/auth/login', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: ${J(email)}, password: ${J(PASS)} }) }).then(async (r) => { await r.text(); return r.status; })`);
+        if (res !== 200) throw new Error('could not sign in: ' + res);
+      }
       await app.reload();
       await app.waitFor("!document.querySelector('.wz-arrival') || !!document.querySelector('.wz-arrival-open')", { label: 'signed in', timeout: 30000 }).catch(() => {});
       await sleep(2000);
