@@ -42,7 +42,7 @@ const SCAN = (sel) => `(() => { const d = document.querySelector(${JSON.stringif
   const motion = [...d.querySelectorAll('*'), d].map((el) => { const s = getComputedStyle(el); return Math.max(...s.transitionDuration.split(',').map((x) => parseFloat(x) || 0), ...s.animationDuration.split(',').map((x) => parseFloat(x) || 0)); });
   return { box: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], vw: innerWidth, vh: innerHeight, radius: cs.borderRadius, shadow: cs.boxShadow, border: cs.borderTopWidth + ' ' + cs.borderLeftWidth, flow: cs.overflowY,
     names: rows.filter((x) => x.kind === 'name'), labels: rows.filter((x) => x.kind === 'label'), carrierText: rows.filter((x) => x.carrier).length,
-    minName: rows.filter((x) => x.kind === 'name').reduce((m, x) => Math.min(m, x.ratio), 99), minLabel: rows.filter((x) => x.kind === 'label').reduce((m, x) => Math.min(m, x.ratio), 99), maxMotion: Math.max(...motion), choice }; })()`;
+    minName: rows.filter((x) => x.kind === 'name').reduce((m, x) => Math.min(m, x.ratio), 99), minLabel: rows.filter((x) => x.kind === 'label').reduce((m, x) => Math.min(m, x.ratio), 99), maxMotion: Math.max(...motion), movers: [...d.querySelectorAll('*'), d].filter((el, i) => motion[i] > 0).map((el) => el.tagName + '.' + String(el.className && el.className.baseVal === undefined ? el.className : '').slice(0, 40)).slice(0, 4), choice }; })()`;
 
 const boot = async (app, { cast, page, theme = 'machina' }) => {
   await app.emulateDpr(1, 1366, 768);
@@ -77,7 +77,7 @@ await withHarness(async (app) => {
       ok(`O2 [${label}]: every deck once`, ids.length === new Set(ids).size && DECKS.every((d) => ids.includes(d)), JSON.stringify({ n: ids.length, missing: DECKS.filter((d) => !ids.includes(d)) }));
       ok(`R1 [${label}]: a Preset is its name in Plex Sans and says what it makes in its pop-up`, rows.length >= DECKS.length && rows.every((r) => r.said.length > 3 && /IBM Plex Sans/.test(r.face)), JSON.stringify(rows.filter((r) => !(r.said.length > 3 && /IBM Plex Sans/.test(r.face))).slice(0, 3)));
       ok(`K1 [${label}]: no text is in the carrier colour at rest`, !!m && m.carrierText === 0, JSON.stringify({ carrierText: m && m.carrierText, choice: m && m.choice }));
-      ok(`M1 [${label}]: nothing in the window transitions or animates (computed 0s)`, !!m && m.maxMotion === 0, String(m && m.maxMotion));
+      ok(`M1 [${label}]: nothing in the window transitions or animates (computed 0s)`, !!m && m.maxMotion === 0, JSON.stringify(m && { s: m.maxMotion, movers: m.movers }));
       ok(`C1 [${label}]: names >= 7:1 (min ${m ? m.minName : '?'}) and labels >= 4.5:1 (min ${m ? m.minLabel : '?'}) - ${m ? m.names.length : 0} names and ${m ? m.labels.length : 0} labels measured`, !!m && m.names.length >= 12 && m.labels.length >= 5 && m.minName >= 7 && m.minLabel >= 4.5, JSON.stringify(m && { worstName: m.names.slice().sort((a, b) => a.ratio - b.ratio)[0], worstLabel: m.labels.slice().sort((a, b) => a.ratio - b.ratio)[0] }));
       if (page === 'dark') await frame(app, `presets-${cast}`);
       const ROW = `${WIN} [data-new-group] [data-deck-id="story-circle"]`;
