@@ -229,24 +229,6 @@ await step('T2 pick a look, write the hundred words', async () => {
   log('   mode: ' + JSON.stringify(await ev(`({ theme: document.documentElement.getAttribute('data-theme'), at: location.hash, sliver: !!document.querySelector('.wz-sliver-grip'), tutor: !!document.querySelector('.wz-tutor-grip') })`)));
 });
 
-await step('T4 choose a line and make it bold', async () => {
-  const at = await wordAt('lift');
-  log('   the page: ' + (await ev('location.hash')));
-  if (!at) { log('   the word "lift" is nowhere on screen'); return; }
-  await holdAt(at.x, at.y);
-  log('   after a long press: ' + (await selection()));
-  await shot('long-press'); await names('after a long press');
-  await tapAt(size.w / 2, size.h - 60);
-  await doubleAt(at.x, at.y);
-  log('   after a double tap: ' + (await selection()));
-  await shot('double-tap'); await names('after a double tap');
-  let pressed = await press({ sel: '.mc-markbar button[data-mark="bold"], [data-markbar] button[data-mark="bold"], button[aria-label^="Bold"]' }, 900);
-  if (!pressed) pressed = await press({ text: 'Bold' }, 900);
-  log('   bold in the page now: ' + JSON.stringify(await ev(`[...document.querySelectorAll('[contenteditable] strong, [contenteditable] b, [contenteditable] [data-mark="bold"], .wz-mark-bold, [data-bold]')].map((e) => e.textContent).slice(0, 5)`)));
-  await shot('after-bold');
-});
-
-const tabs = async (side) => ev(`[...document.querySelectorAll('.wz-pgedge--${side} .wz-drawer-tab')].map((e, i) => ({ i, name: (e.getAttribute('aria-label') || e.innerText || '').trim().replace(/\\s+/g, ' '), id: e.id }))`);
 const handle = { left: '.wz-sliver-grip', right: '.wz-tutor-grip' };
 const openSide = async (side) => {
   await press({ sel: handle[side] }, 900);
@@ -254,148 +236,94 @@ const openSide = async (side) => {
   if (open !== 'true') { await press({ sel: handle[side] }, 900); open = await ev(`document.querySelector('.wz-pgedge--${side}')?.getAttribute('data-open')`); }
   return open === 'true';
 };
-const walkSide = async (side) => {
-  await shot(`${side}-rest`);
-  await press({ sel: handle[side] }, 900);
-  await shot(`${side}-first-tap`);
-  log('   after one tap: ' + JSON.stringify(await ev(`(() => { const e = document.querySelector('.wz-pgedge--${side}'); return e ? { out: e.getAttribute('data-out'), open: e.getAttribute('data-open') } : null; })()`)));
-  const list = await tabs(side);
-  log(`   ${side} tabs: ${JSON.stringify(list.map((t) => t.name))}`);
-  for (const t of list) {
-    if (!(await ev(`document.querySelector('.wz-pgedge--${side}')?.getAttribute('data-out') === 'true'`))) await press({ sel: handle[side] }, 900);
-    await press({ sel: `.wz-pgedge--${side} .wz-drawer-tab`, nth: t.i }, 1600);
-    await shot(`${side}-${t.name.replace(/[^a-z0-9]+/gi, '') || t.i}`);
-    await names(`${side} ${t.name}`);
-  }
-  if (await ev(`document.querySelector('.wz-pgedge--${side}')?.getAttribute('data-open') === 'true'`)) await press({ sel: handle[side] }, 900);
-  await shot(`${side}-shut`);
-};
 const isOpen = async (side) => (await ev(`!!document.querySelector('.wz-pgedge--${side}[data-open="true"]')`)) === true;
 const shutSides = async () => { for (const s of ['left', 'right']) if (await isOpen(s)) await press({ sel: handle[s] }, 700); };
-const pageMiddle = async () => ev(`(() => { const e = document.querySelector('.forward-only-editor'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.min(r.top + r.height * 0.45, innerHeight - 120) }; })()`);
-const rows = () => ev(`[...document.querySelectorAll('.wz-grip-row, [data-part-row]')].filter((e) => !e.parentElement.closest('.wz-grip-row, [data-part-row]') && e.getBoundingClientRect().height > 4).map((e) => { const r = e.getBoundingClientRect(); return { t: e.innerText.trim().replace(/\\s+/g, ' ').slice(0, 30), x: r.left, y: r.top, w: r.width, h: r.height }; })`);
-let pageHash = '';
-const boxes = () => ev(`[...document.querySelectorAll('.board-box')].map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), t: e.innerText.trim().replace(/\\s+/g, ' ').slice(0, 24) }; })`);
-const onBoard = async () => ev(`!!document.querySelector('.board-canvas')`);
-// how much is painted on the canvases (a drawing is pixels), and where the drawing surface and the paper end
-const painted = () => ev(`[...document.querySelectorAll('canvas')].reduce((sum, c) => { if (c.width < 2) return sum; const g = c.getContext('2d'); if (!g) return sum; const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n += 1; return sum + n; }, 0)`);
-const surfaces = () => ev(`(() => { const R = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; }; const ed = document.querySelector('.forward-only-editor'); const c = [...document.querySelectorAll('canvas')].find((x) => !x.classList.contains('wz-ink-margins') && x.parentElement && x.parentElement.contains(ed)); const sheet = c ? c.parentElement : null; const sc = ed && ed.closest('.mode-scroll'); return { sheet: R(sheet), paper: R(ed && ed.closest('.mode-page')), editor: R(ed), scroller: sc ? { rect: R(sc), h: sc.scrollHeight, seen: sc.clientHeight, at: Math.round(sc.scrollTop) } : null, touchAction: sheet ? [sheet, ed].map((e) => getComputedStyle(e).touchAction) : null }; })()`);
-const line = async (label, from, to) => {
-  const before = await painted(), was = await ev('location.hash');
-  const under = await ev(`(() => { const h = document.elementFromPoint(${from.x}, ${from.y}); return h ? h.tagName + '.' + String(h.getAttribute('class') || '').split(' ')[0] : null; })()`);
-  await drag(from, to, { steps: 18, step: 25 });
-  await sleep(900);
-  const after = await painted(), now = await ev('location.hash');
-  log(`   ${label} from ${Math.round(from.x)},${Math.round(from.y)} (on ${under}): ${after > before + 40 ? 'DRAWN' : 'nothing drawn'}; painted ${before} to ${after}${was !== now ? '; THE PAGE CHANGED to ' + now : ''}`);
-  if (was !== now) { await ev(`location.hash = ${JSON.stringify(was)}`); await sleep(2000); }
+const scroll = () => ev(`(() => { const e = document.querySelector('.forward-only-editor'); const s = e && e.closest('.mode-scroll'); if (!s) return null; const r = e.getBoundingClientRect(), sr = s.getBoundingClientRect(); return { top: Math.round(s.scrollTop), h: s.scrollHeight, seen: s.clientHeight, ed: [Math.round(r.left), Math.round(r.right)], sc: [Math.round(sr.left), Math.round(sr.right)], ta: getComputedStyle(e).touchAction }; })()`);
+const toTop = () => ev(`(() => { const e = document.querySelector('.forward-only-editor'); const s = e && e.closest('.mode-scroll'); if (s) s.scrollTop = 0; })()`);
+const swipe = async (label, x) => {
+  await toTop(); await sleep(600);
+  const b = await scroll();
+  await drag({ x, y: 620 }, { x, y: 260 }, { steps: 14, step: 20, hold: 20 });
+  const a = await scroll();
+  log(`   ${label} (x ${Math.round(x)}): scrolled from ${b.top} to ${a.top} of ${a.h - a.seen}`);
 };
-await step('T10 a drawing with a finger', async () => {
+let pageHash = '';
+await step('S1 a long page, a finger scrolling', async () => {
+  const m = await ev(`(() => { const r = document.querySelector('.forward-only-editor').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 8 }; })()`);
+  await tapAt(m.x, Math.min(m.y, 600), 900);
+  for (let i = 0; i < 40; i += 1) { await type('And another line of the night watch, counted and written down.'); await enter(); }
+  await sleep(2500);
   pageHash = await ev('location.hash');
-  await openSide('left'); await press({ text: 'Ink' }, 1500);
-  log('   surfaces: ' + JSON.stringify(await surfaces()));
-  const s = await surfaces();
-  if (!s || !s.sheet || !s.paper) return;
-  const [sl, st, sr, sb] = s.sheet, [pl, , pr, pb] = s.paper;
-  const mid = (sl + sr) / 2;
-  await line('over her words', { x: mid - 100, y: st + 40 }, { x: mid + 100, y: st + 60 });
-  await line('just under the drawing sheet', { x: mid - 100, y: Math.min(sb + 25, pb - 60) }, { x: mid + 100, y: Math.min(sb + 40, pb - 45) });
-  await line('low on the paper', { x: mid - 100, y: pb - 90 }, { x: mid + 100, y: pb - 70 });
-  if (sr + 20 < pr) await line('in the right margin', { x: sr + 12, y: st + 80 }, { x: sr + 22, y: st + 200 });
-  await shot('finger-lines');
-  log('   surfaces after: ' + JSON.stringify(await surfaces()));
-});
-
-await step('T10b a long page, a finger drawing downward', async () => {
-  await press({ sel: handle.left }, 700);
-  const m = await pageMiddle();
-  await tapAt(m.x, m.y + 60, 900);
-  for (let i = 0; i < 34; i += 1) { await type('And another line of the night watch, counted and written down.'); await enter(); }
-  await sleep(1500);
-  await openSide('left'); await press({ text: 'Ink' }, 1500);
-  const s = await surfaces();
-  log('   surfaces: ' + JSON.stringify(s));
-  const [sl, , sr] = s.sheet, mid = (sl + sr) / 2;
-  await line('downward, on a long page', { x: mid - 60, y: 300 }, { x: mid - 20, y: 520 });
-  await line('upward, on a long page', { x: mid + 40, y: 520 }, { x: mid + 80, y: 300 });
-  log('   surfaces after: ' + JSON.stringify(await surfaces()));
-  await shot('long-page-lines');
-});
-
-let boardHash = '';
-await step('T8 a Board with ten Cards', async () => {
-  await turn(1180, 820);
+  await tapAt(30, size.h / 2, 1200);
   await shutSides();
+  const g = await scroll();
+  log('   the page: ' + JSON.stringify(g));
+  await swipe('a swipe up over her words', (g.ed[0] + g.ed[1]) / 2);
+  await swipe('a swipe up in the left margin', (g.sc[0] + g.ed[0]) / 2);
+  await shot('after-swipes');
+});
+
+const cards = () => ev(`[...document.querySelectorAll('.board-box')].map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), t: e.innerText.trim().replace(/[\\s⋯]+/g, ' ').trim().slice(0, 20) }; })`);
+const canvasBox = () => ev(`(() => { const e = document.querySelector('.board-canvas'); if (!e) return null; const r = e.getBoundingClientRect(); const w = e.closest('.board-canvas-wrap'); const q = w && w.getBoundingClientRect(); return { canvas: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], wrap: q ? [Math.round(q.width), Math.round(q.height)] : null }; })()`);
+const links = () => ev(`document.querySelectorAll('.board-connection-hit').length`);
+let boardHash = '';
+await step('S3 a Board: three Cards, joined', async () => {
   await press({ text: 'Pages' }, 1500);
   await press({ text: '+ New' }, 1800);
   await press({ text: 'Board Cards, a map' }, 2500);
-  await shot('after-board-tile'); await names('after the Board tile');
-  if (!(await onBoard())) await press({ text: 'Blank Board' }, 2500) || await press({ text: 'Board' }, 2500);
-  await shot('board-empty'); await names('on the empty Board');
-  if (!(await onBoard())) { log('   no Board came'); return; }
-  boardHash = await ev('location.hash');
-  log('   board strip: ' + JSON.stringify(await ev(`[...document.querySelectorAll('[data-board-strip] button')].map((e) => e.getAttribute('aria-label') || e.innerText)`)));
-  for (let i = 0; i < 10; i += 1) {
-    const x = 330 + (i % 4) * 190, y = 230 + Math.floor(i / 4) * 170;
-    const n0 = (await boxes()).length;
-    let how = 'a single tap';
-    await tapAt(x, y, 900);
-    if ((await boxes()).length === n0) { how = 'a double tap'; await doubleAt(x, y); }
-    if ((await boxes()).length === n0) { how = 'the New Card button'; await press({ text: 'New Card' }, 900) || await press({ sel: '[data-board-strip] button[aria-label*="Card" i]' }, 900); }
-    if (i < 2) log(`   Card ${i + 1}: ${(await boxes()).length > n0 ? 'made by ' + how : 'not made'}`);
-    await type('Card ' + (i + 1));
-    await tapAt(size.w - 50, size.h - 30, 600);
-    if (i === 0 || i === 9) await shot('card-' + (i + 1));
-  }
-  const all = await boxes();
-  log(`   Cards now: ${all.length} ${JSON.stringify(all.map((b) => b.t))}`);
-  await names('on the Board');
-  if (all.length < 3) return;
-  const c = all[0];
-  await drag({ x: c.x + c.w / 2, y: c.y + c.h / 2 }, { x: c.x + c.w / 2 + 30, y: c.y + c.h / 2 + 250 }, { hold: 800 });
-  const moved = (await boxes()).find((b) => b.t === c.t);
-  log(`   hold and drag the first Card: ${c.x},${c.y} to ${moved?.x},${moved?.y}`);
-  await shot('card-held-and-dragged');
-  const c2 = (await boxes()).find((b) => b.t === all[1].t);
-  await drag({ x: c2.x + c2.w / 2, y: c2.y + c2.h / 2 }, { x: c2.x + c2.w / 2 + 50, y: c2.y + c2.h / 2 + 200 }, { hold: 60 });
-  const moved2 = (await boxes()).find((b) => b.t === c2.t);
-  log(`   drag the second Card at once: ${c2.x},${c2.y} to ${moved2?.x},${moved2?.y}`);
-  const c3 = (await boxes()).find((b) => b.t === all[2].t);
-  await tapAt(c3.x + c3.w / 2, c3.y + c3.h - 8, 1200);
-  await shot('card-tapped'); await names('with a Card tapped');
-  const knobs = await ev(`[...document.querySelectorAll('[class*="knob"], [class*="connect"], [class*="thread"], .board-box [class*="handle"], .board-box [class*="link"]')].filter((e) => e.getBoundingClientRect().width > 2 && getComputedStyle(e).visibility !== 'hidden').slice(0, 8).map((e) => { const r = e.getBoundingClientRect(); return { c: String(e.getAttribute('class')).slice(0, 40), x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height), op: getComputedStyle(e).opacity }; })`);
-  log('   handles: ' + JSON.stringify(knobs));
-  const arrows = () => ev(`document.querySelectorAll('.board-connection-hit').length`);
-  const k = (knobs || []).find((x) => /knob|connect|thread/i.test(x.c));
-  if (k) {
-    const c4 = (await boxes()).find((b) => b.t === all[3].t);
-    await drag({ x: k.x, y: k.y }, { x: c4.x + c4.w / 2, y: c4.y + c4.h / 2 }, { hold: 120, steps: 22 });
-    log('   arrows after dragging from a handle to another Card: ' + (await arrows()));
-    await shot('cards-joined');
-  }
-});
-
-await step('T11 Find or Do, then Tags', async () => {
-  await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(1800);
+  if (!(await ev(`!!document.querySelector('.board-canvas')`))) { log('   no Board came'); return; }
   await shutSides();
-  await press({ text: 'Search' }, 1500);
-  await shot('find-empty');
-  await press({ text: 'Tags' }, 2000);
-  await shot('search-panel'); await names('the Search panel');
-  const field = await ev(`(() => { const e = [...document.querySelectorAll('input')].find((i) => i.getBoundingClientRect().width > 40); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 }; })()`);
-  if (field) { await tapAt(field.x, field.y, 600); await type('lift'); await sleep(1500); await shot('search-panel-lift'); log('   rows: ' + JSON.stringify(await ev(`[...document.querySelectorAll('[class*="search"] li, [class*="search-row"]')].map((e) => e.innerText.replace(/\\s+/g, ' ').slice(0, 90)).slice(0, 4)`))); }
+  const at = [[380, 260], [720, 260], [380, 520]];
+  for (let i = 0; i < 3; i += 1) {
+    await tapAt(at[i][0], at[i][1], 900);
+    if ((await cards()).length === i) await tapAt(at[i][0], at[i][1], 900);
+    await type('Card ' + (i + 1));
+    await tapAt(1000, 650, 900);
+  }
+  boardHash = await ev('location.hash');
+  let c = await cards();
+  log('   Cards: ' + JSON.stringify(c.map((x) => [x.t, x.x, x.y])));
+  await shot('three-cards');
+  const mid = (x) => ({ x: x.x + x.w / 2, y: x.y + x.h / 2 });
+  const one = c.find((x) => x.t === 'Card 1'), two = c.find((x) => x.t === 'Card 2'), three = c.find((x) => x.t === 'Card 3');
+  if (!one || !two || !three) return;
+  await press({ text: 'Line' }, 900);
+  await shot('line-tool'); await names('with the Line tool');
+  await tapAt(mid(one).x, mid(one).y, 900);
+  await tapAt(mid(two).x, mid(two).y, 1200);
+  log('   joined by the Line tool: ' + (await links()) + ' line(s)');
+  await shot('joined-by-line');
+  await tapAt(1000, 650, 900);
+  c = await cards();
+  const t3 = c.find((x) => x.t === 'Card 3');
+  await drag(mid(t3), { x: mid(t3).x + 300, y: mid(t3).y + 20 }, { hold: 800 });
+  const moved = (await cards()).find((x) => x.t === 'Card 3');
+  log(`   hold and drag Card 3: ${t3.x},${t3.y} to ${moved?.x},${moved?.y}`);
+  await shot('card-3-moved');
 });
 
-await step('T14 Arbor, the left menu', async () => {
-  await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(1800);
+const upright = async (label) => {
+  await turn(820, 1180); await sleep(1500);
+  log(`   ${label}, the Board after turning: ` + JSON.stringify(await canvasBox()));
+  await shot(label + '-turned');
+  await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(1500);
+  await ev(`location.hash = ${JSON.stringify(boardHash)}`); await sleep(2500);
+  log(`   ${label}, the Board opened upright: ` + JSON.stringify(await canvasBox()));
+  await shot(label + '-opened');
+  await turn(1180, 820); await sleep(1500);
+};
+await step('S4 the Board upright', async () => {
+  if (!boardHash) return;
+  await upright('machina');
+  await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(1500);
   await shutSides();
   await press({ text: 'Themes' }, 1500);
   await press({ text: 'Arbor' }, 3500);
   await press({ text: 'Close' }, 1500);
-  log('   theme: ' + (await ev(`document.documentElement.getAttribute('data-theme')`)));
-  await ev(`location.hash = ${JSON.stringify(pageHash)}`); await sleep(2500);
-  await shot('arbor-page');
-  await walkSide('left');
-  if (boardHash) { await ev(`location.hash = ${JSON.stringify(boardHash)}`); await sleep(2500); await shot('arbor-board'); await turn(820, 1180); await sleep(1200); await shot('upright-board-with-cards'); await names('the Board upright'); }
+  await ev(`location.hash = ${JSON.stringify(boardHash)}`); await sleep(2500);
+  log('   theme: ' + (await ev(`document.documentElement.getAttribute('data-theme')`)) + ', the Board on its side: ' + JSON.stringify(await canvasBox()));
+  await shot('arbor-board');
+  await upright('arbor');
 });
 
 await step('end', async () => { await shot('end'); });
