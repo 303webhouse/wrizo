@@ -63,7 +63,7 @@ await withHarness(async (app) => {
   ok('V2 the pointer on a word moves nothing and opens no pop-up', all.every(([, s]) => !s.moved.length), all.map(([t, s]) => [t, s.before.h, s.moved]));
   // SUPERSEDED (Dec 25, Fable 5:31 pm: the words were brought up to 4.5 to 1 and are one ink now; the view she is in is the one with the line under it), verbatim:
   //> ok('V3 the view she is in is marked, and in Machina and Arbor no other word, at rest or under the pointer, takes its colour', all.every(([t, s]) => { const on = s.row.find((w) => w.on === 'true'), off = s.row.find((w) => w.on !== 'true' && w.view); return !!on && on.view === 'open' && !!off && (t === 'flux' || (on.ink !== off.ink && s.hovered.every((h) => h.ink !== on.ink))); }), all.map(([t, s]) => [t, s.row.map((w) => [w.word, w.on, w.ink]), s.hovered]));
-  const lined = (w) => !!w.line && w.line !== 'transparent' && !/, 0\)$/.test(w.line);
+  const lined = (w) => !!w.line && w.line !== 'transparent' && !/^rgba\(.*, 0\)$/.test(w.line);
   ok('V3 [successor] the view she is in has the line under it, and no other word has one', all.every(([, s]) => { const under = s.row.filter(lined); return under.length === 1 && under[0].view === 'open' && under[0].on === 'true'; }), all.map(([t, s]) => [t, s.row.map((w) => [w.word, w.on, w.line])]));
 
   await ev("window.wrizoTheme.set('flux'); localStorage.setItem('wrizo-notes', '1'); null"); await sleep(900);
