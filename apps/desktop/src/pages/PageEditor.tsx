@@ -70,6 +70,8 @@ import { TimelineBody } from '../components/TimelineBody';
 import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
 import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
+import { applyStyleGuide } from '../reorg/docKindActs';
+import { renamePart } from '../reorg/parts';
 import { putTemplatesAway, subscribeTemplates, takeAsk, templatesPutAway, templatesVersion } from '../reorg/templateAsk';
 import { bookPageOf, specialOf, type BookPage } from '../reorg/docKinds';
 import { styleGuideOf, menuTypeOf } from '../reorg/docSettings';
@@ -738,6 +740,19 @@ function PageEditorView({ id }: { id: string }) {
   const [layout, setLayout] = useState<{ id: string; pick: LayoutId } | null>(null);
   const [importing, setImporting] = useState<string | null>(null);   // Import References' sheet, over this Section
   useEffect(() => { setLayout(null); setImporting(null); }, [mode, id]);
+  // A PAPER'S FIRST PAGE IS ITS STYLE'S (Fable, Dec 26, 10:28): while her Title Page is empty and a guide is chosen, by its button or from the Style menu, that guide's page stands there to fill. A Section
+  // with a word of hers in it is never touched; MLA's is called Heading Block, as its preset has it.
+  const paperStyle = menuTypeOf(id) === 'paper' ? styleGuideOf(id) : null;
+  useEffect(() => {
+    if (mode !== 'drafting' || !paperStyle || textRef.current !== '' || templatesPutAway(id)) return;
+    const pick: LayoutId | null = paperStyle === 'mla' ? 'mla' : paperStyle === 'apa' ? 'apa-student' : paperStyle === 'chicago' ? 'chicago' : null;
+    const e = getJournalEntry(id), named = e?.pageSettings?.name ?? '';
+    if (!pick || !e || specialOf({ id, name: named, template: e.pageSettings?.template ?? null }) !== 'title') return;
+    const want = pick === 'mla' ? 'Heading Block' : 'Title Page';
+    if (/^(title page|heading block)$/i.test(named.trim()) && named !== want) renamePart(id, want);
+    if (e.pageSettings?.template === 'title') setPartTemplate(id, null);
+    setLayout({ id, pick });
+  }, [mode, id, paperStyle]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (takeAsk(id)) switchModeRef.current('drafting'); }, [id, templatesTick]);   // "Show Templates" from a Section's row: the buttons are a Draft thing
   // Free Write, however she gets there, is outside Workshop
   useEffect(() => { if (mode === 'journal') setWorkshop('off'); }, [mode]);
@@ -1425,7 +1440,7 @@ function PageEditorView({ id }: { id: string }) {
       {/* A1: said to a screen reader, never drawn (1px, clipped) - so it cannot move or resize the page. AFTER the editor, never
           the sheet's first child, so no first-child rule can ever take it for the page. */}
       <span id={ESC_HINT_ID} className="wz-sr-only">{dt('pageEscHint')}</span>
-      {offered.length > 0 && <TitleTemplateButtons key={id} label="templGroup" offers={offered.map((o) => ({ id: o, word: TEMPLATE_WORD(o) }))} onPick={(o) => pickTemplate(o as TemplateId)} onAway={() => putTemplatesAway(id)} />}
+      {offered.length > 0 && <TitleTemplateButtons key={id} label="templGroup" offers={offered.map((o) => ({ id: o, word: guidesAsked && o !== 'custom' ? (o === 'mla' ? 'styleGuideMla' : o === 'chicago' ? 'styleGuideChicago' : 'styleGuideApa') : TEMPLATE_WORD(o) }))} onPick={(o) => pickTemplate(o as TemplateId)} onAway={() => putTemplatesAway(id)} />}
       {offersRefs && <TitleTemplateButtons key={`${id}-refs`} label="refsTitle" offers={[{ id: 'import', word: 'refsTitle' }, { id: 'typing', word: 'refsTyping' }]} onPick={(o) => { if (o === 'import') setImporting(id); putTemplatesAway(id); }} onAway={() => putTemplatesAway(id)} />}
       {/* after Fill This Space: what moved, with one Undo (MOBILE-B) */}
       <FillNotice entryId={id} />
@@ -1591,7 +1606,9 @@ function PageEditorView({ id }: { id: string }) {
     if (parts.some((p) => p.kind === 'script') || (paper && bookDepth(parts.map((p) => getJournalEntry(p.id)), type) === null)) return null;
     return aboutWords(parts.reduce((n, p) => { const s = p.id === id ? 'title' : specialOf({ id: p.id, name: p.named ? p.name : '', template: getJournalEntry(p.id)?.pageSettings?.template ?? null }); return s === 'title' || s === 'sources' ? n : n + p.words; }, 0));
   };
-  const offered = specialHere === 'title' && !ofScript ? titleOffers(styleGuideOf(id) ?? 'none') : [];
+  // a paper with no guide yet is offered the guides by their own names
+  const guidesAsked = specialHere === 'title' && !ofScript && menuTypeOf(id) === 'paper' && !styleGuideOf(id);
+  const offered = specialHere === 'title' && !ofScript ? titleOffers(styleGuideOf(id) ?? 'none', menuTypeOf(id) === 'paper') : [];
   // the sources Section's two (item 4), where its style keeps a list (AP has none)
   const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
   const offersRefs = specialHere === 'sources' && !!refStyle && !built;   // not over a list that builds itself: its own head holds Import References
@@ -1613,6 +1630,8 @@ function PageEditorView({ id }: { id: string }) {
     setImporting(null);
   };
   const pickTemplate = (pick: TemplateId) => {
+    // her guide, pressed: the Style Guide is set as its menu sets it, and the effect above lays that guide's first page
+    if (guidesAsked && pick !== 'custom') { applyStyleGuide(id, pick === 'apa-student' ? 'apa' : (pick as 'mla' | 'chicago')); return; }
     // Custom is the plain page: the Section lets go of the five-field sheet (the template key it already has, cleared)
     if (pick === 'custom') { if (entry.pageSettings?.template === 'title') setPartTemplate(id, null); setModeSeed(textRef.current); }
     else if (pick === 'manuscript') { if (entry.pageSettings?.template !== 'title') setPartTemplate(id, 'title'); }
