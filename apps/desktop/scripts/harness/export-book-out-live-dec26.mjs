@@ -1,6 +1,11 @@
 // A BOOK SENT OUT IN FULL, BY THIS PROJECT (Fable, Dec 26, for L127: "three Pages of chapters, a map, a Copyright, one Word file, one PDF, one e-book. What a printer or a reader would send back").
 // A Project of four Pages: its front matter (a Title Page, Copyright, a Dedication, a Table of Contents, a Map) and three Pages of chapters. It is sent out by the window's own arrows, at Letter and
 // at 6 x 9, and as an e-book with a cover and her name. The files are written beside the run's pictures, to be read as a printer and a reader would read them.
+//   BO1  the five files are written
+//   BO2  no page, paragraph or file of a Page's own name ("Front Matter"): Copyright stands on the back of the Title Page
+//   BO3  the title stands about 40% down its page, as her Title Page is drawn: PDF and Word, and the e-book lowers it too
+//   BO4  Word's Contents gives each line its page, the page the PDF's Contents gives it
+//   BO5  with Page Numbers off a Contents that gives pages is said beside the switch; turned on, the line goes and the chapter carries its number, the front pages none
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -47,6 +52,46 @@ const BOXES = [
   { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', land: { held: land.hold(land.roll('coast', 9)), at: '2026-04-01T00:00:00.000Z' } },
   place('varn', 'Varn', 0.62, 0.3, 1), place('tern', 'Tern Light', 0.75, 0.22, 2), place('calder', 'Calder', 0.45, 0.18, 3),
 ];
+
+/** A stored zip's files, by name, as bytes. */
+function unzip(b) {
+  const out = {};
+  for (let at = 0; at + 30 <= b.length && b.readUInt32LE(at) === 0x04034b50;) {
+    const size = b.readUInt32LE(at + 18), n = b.readUInt16LE(at + 26), x = b.readUInt16LE(at + 28);
+    out[b.slice(at + 30, at + 30 + n).toString()] = b.slice(at + 30 + n + x, at + 30 + n + x + size);
+    at += 30 + n + x + size;
+  }
+  return out;
+}
+/** Each page of the app's own PDF (store/pdfWriter.ts: uncompressed, one Td and Tj a run): its height and its lines from the top, as words. */
+function pdfPages(b) {
+  const s = b.toString('latin1'), objs = new Map();
+  for (const m of s.matchAll(/(\d+) 0 obj\n/g)) {
+    const at = m.index + m[0].length, h = s.slice(at, at + 4000).match(/^<<([\s\S]*?)>>\nstream\n/);
+    if (h) objs.set(Number(m[1]), { d: h[1], st: b.subarray(at + h[0].length, at + h[0].length + Number(h[1].match(/\/Length (\d+)/)[1])) });
+    else objs.set(Number(m[1]), { d: s.slice(at, s.indexOf('\nendobj', at)) });
+  }
+  const of = (d, key) => objs.get(Number(d.match(new RegExp(`/${key} (\\d+) 0 R`))[1]));
+  const tree = [...objs.values()].find((o) => /\/Type \/Pages\b/.test(o.d));
+  const kids = [...tree.d.match(/\/Kids \[([^\]]*)\]/)[1].matchAll(/(\d+) 0 R/g)].map((m) => objs.get(Number(m[1])));
+  const maps = new Map();
+  const mapOf = (n) => { if (!maps.has(n)) maps.set(n, new Map([...of(objs.get(n).d, 'ToUnicode').st.toString('latin1').matchAll(/<([0-9A-Fa-f]{4})> <([0-9A-Fa-f]+)>/g)].map((p) => [p[1].toUpperCase(), String.fromCharCode(...p[2].match(/.{4}/g).map((h) => parseInt(h, 16)))]))); return maps.get(n); };
+  return kids.map((page) => {
+    const fonts = new Map([...(page.d.match(/\/Font << ([\s\S]*?) >>/)?.[1] ?? '').matchAll(/\/F(\d+) (\d+) 0 R/g)].map((m) => [m[1], Number(m[2])]));
+    const rows = new Map();
+    for (const m of of(page.d, 'Contents').st.toString('latin1').matchAll(/BT \/F(\d+) [\d.]+ Tf (-?[\d.]+) (-?[\d.]+) Td <([0-9A-Fa-f]*)> Tj ET/g)) {
+      const map = mapOf(fonts.get(m[1])), y = Number(m[3]);
+      if (!rows.has(y)) rows.set(y, []);
+      rows.get(y).push([Number(m[2]), (m[4].match(/.{4}/g) ?? []).map((g) => map.get(g.toUpperCase()) ?? '?').join('')]);
+    }
+    return { h: Number(page.d.match(/\/MediaBox \[0 0 [\d.]+ ([\d.]+)\]/)[1]), lines: [...rows].sort((a, c) => c[0] - a[0]).map(([y, r]) => ({ y, text: r.sort((a, c) => a[0] - c[0]).map((x) => x[1]).join('') })) };
+  });
+}
+/** The PDF's Contents: each line's name and page. */
+const pdfContents = (pages) => Object.fromEntries((pages.find((p) => p.lines.some((l) => l.text === 'Table of Contents'))?.lines ?? []).map((l) => l.text.match(/^(.*?)\s*\.{3,}\s*(\d+)$/)).filter(Boolean).map((m) => [m[1].trim(), Number(m[2])]));
+/** Word's paragraphs, each with its words, its space above (twips) and whether its section ends there. */
+const paragraphs = (xml) => Array.from(xml.matchAll(/<w:p>([\s\S]*?)<\/w:p>/g), (m) => ({ words: Array.from(m[1].matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g), (t) => t[1]), before: Number(m[1].match(/<w:spacing [^>]*w:before="(\d+)"/)?.[1] ?? 0), ends: m[1].includes('<w:sectPr') }));
+const wordContents = (ps) => Object.fromEntries(ps.filter((p) => p.words.length === 2 && /^\d+$/.test(p.words[1])).map((p) => [p.words[0], Number(p.words[1])]));
 
 const save = (name, buf) => { if (!FRAMES) return; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, name), buf); };
 
@@ -95,8 +140,9 @@ try {
       await press(`${W} [data-export-go]`, 400);
       if (!(await until(`window.__blobs.some((b) => b.size > 2000 && b.type.includes(${J(type)}))`, `${name} written`, 60000))) return 0;
       const got = await ev(`(async () => { const a = new Uint8Array(await window.__blobs.filter((b) => b.type.includes(${J(type)})).pop().arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode(...a.subarray(i, i + 0x8000)); return btoa(s); })()`);
-      const buf = Buffer.from(got || '', 'base64'); save(name, buf); return buf.length;
+      const buf = Buffer.from(got || '', 'base64'); save(name, buf); files[name] = buf; return buf.length;
     };
+    const files = {};
     const pick = async (s) => { await press(`${W} [data-format-paper]`, 600); await press(`${W} [data-format-papers] [data-format-pick="${s}"]`, 1500); };
 
     const made = {};
@@ -119,6 +165,39 @@ try {
     made.epub = await out('epub', 'epub', 'book.epub');
     console.log(`WHAT THE WINDOW SAID: ${J(made)}`);
     ok('BO1 the five files are written by This Project: PDF and Word at Letter and at 6 x 9, and an e-book with a cover', made.letterPdf > 2000 && made.letterDocx > 2000 && made.pdf69 > 2000 && made.docx69 > 2000 && made.epub > 2000, made);
+    const pdfs = { letter: pdfPages(files['book-letter.pdf']), six: pdfPages(files['book-6x9.pdf']) };
+    const docs = { letter: unzip(files['book-letter.docx']), six: unzip(files['book-6x9.docx']) };
+    const paras = { letter: paragraphs(docs.letter['word/document.xml'].toString('utf8')), six: paragraphs(docs.six['word/document.xml'].toString('utf8')) };
+    const epub = Object.fromEntries(Object.entries(unzip(files['book.epub'])).map(([k, v]) => [k, v.toString('utf8')]));
+    const own = {
+      pdf: Object.values(pdfs).flatMap((pages) => pages.map((p) => p.lines.map((l) => l.text).join('|')).filter((t) => t === 'Front Matter')),
+      second: Object.values(pdfs).map((pages) => pages[1]?.lines[0]?.text ?? null),
+      word: Object.values(paras).flatMap((ps) => ps.filter((p) => p.words.join('') === 'Front Matter')).length,
+      epub: Object.entries(epub).filter(([k, v]) => k.endsWith('.xhtml') && v.includes('>Front Matter<')).map(([k]) => k),
+    };
+    ok('BO2 no page, paragraph or e-book file of a Page\'s own name, and Copyright on the back of the Title Page', !own.pdf.length && own.second.every((t) => t?.startsWith('Copyright')) && own.word === 0 && !own.epub.length, own);
+    const down = (pages) => { const p = pages[0], l = p.lines.find((x) => x.text === TITLE); return l ? Math.round(1000 * (p.h - l.y) / p.h) / 10 : null; };
+    const wordDown = (ps, doc) => { const at = ps.findIndex((p) => p.words.includes(TITLE)); const sz = doc['word/document.xml'].toString('utf8').match(/<w:pgSz [^>]*w:h="(\d+)"/); const top = doc['word/document.xml'].toString('utf8').match(/<w:pgMar [^>]*w:top="(\d+)"/); return at < 0 || !sz || !top ? null : Math.round(1000 * (Number(top[1]) + ps[at].before + at * 440) / Number(sz[1])) / 10; };
+    const low = { pdfLetter: down(pdfs.letter), pdfSix: down(pdfs.six), wordLetter: wordDown(paras.letter, docs.letter), wordSix: wordDown(paras.six, docs.six), epub: /h1\.tp-mid\{[^}]*margin-top:\d+%/.test(epub['EPUB/style.css'] ?? '') };
+    const about = (v) => v !== null && v > 34 && v < 46;
+    ok('BO3 the title stands about 40% down its page in the PDF and Word, at both papers, and the e-book lowers it', about(low.pdfLetter) && about(low.pdfSix) && about(low.wordLetter) && about(low.wordSix) && low.epub, low);
+    const toc = { pdfLetter: pdfContents(pdfs.letter), wordLetter: wordContents(paras.letter), pdfSix: pdfContents(pdfs.six), wordSix: wordContents(paras.six) };
+    const same = (a, b) => ['Map', 'Chapter One', 'Chapter Two', 'Chapter Three'].every((k) => Number.isInteger(a[k]) && a[k] === b[k]);
+    ok('BO4 Word\'s Contents gives every line its page, the PDF\'s own, at Letter and at 6 x 9', same(toc.pdfLetter, toc.wordLetter) && same(toc.pdfSix, toc.wordSix), toc);
+
+    await way('pdf'); await sleep(1500);
+    const line = () => ev(`document.querySelector('${W} [data-format-contents]')?.textContent ?? null`);
+    const off = await line();
+    await press(`${W} [data-switch="formatNumbers"]`, 1500);
+    await sleep(1500);
+    const on = await line();
+    await frame('out-window-numbers-on');
+    await out('pdf', 'pdf', 'book-6x9-numbered.pdf');
+    const num = files['book-6x9-numbered.pdf'] ? pdfPages(files['book-6x9-numbered.pdf']) : [];
+    const folio = (p) => p?.lines.filter((l) => /^\d+$/.test(l.text)).map((l) => l.text) ?? [];
+    const one = pdfContents(num)['Chapter One'];
+    const seen = { off, on, one, chapter: folio(num[(one ?? 0) - 1]), front: num.slice(0, 3).flatMap(folio) };
+    ok('BO5 numbers off: the line says the Contents gives pages; on: the line goes, the chapter carries its number and the front pages none', !!off && on === null && !!one && J(seen.chapter) === J([String(one)]) && !seen.front.length, seen);
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
-console.log(`EXPORT-BOOK-OUT-LIVE-DEC26 VERIFY: ${fails || count !== 1 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+console.log(`EXPORT-BOOK-OUT-LIVE-DEC26 VERIFY: ${fails || count !== 5 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
