@@ -65,7 +65,9 @@ const panelOpenTag = tutorSrc.match(/<div className="wz-tutor-panel" aria-hidden
 // ARCHIVED PARK (#13 step 14): archive/a11y-tutor-live-region.mjs.parked.md record 1
 const panelTagStart = tutorSrc.indexOf('<div className="wz-tutor-panel"');
 const panelTagLine = panelTagStart < 0 ? '' : tutorSrc.slice(panelTagStart, tutorSrc.indexOf('\n', panelTagStart));
-const sdStart = tutorSrc.indexOf('<SideDrawer side="right"');
+// SUCCESSOR (Fable, Dec 26: known reds to zero; judged the check's Dec 25, 10:16 pm): the tag now begins <SideDrawer quiet=.
+//> const sdStart = tutorSrc.indexOf('<SideDrawer side="right"');
+const sdStart = tutorSrc.search(/<SideDrawer (?:quiet=\{\{[^\n]*?\}\} )?side="right"/);
 const liveStart = tutorSrc.indexOf('<div className="wz-sr-only" role="status"');
 const bodyCond = tutorSrc.indexOf("{rightTab === 'tutor' && (");
 // ---- PARKED 2026-11-10 (SUPERSEDED - ARBOR's flag-only drawer tabs, r5 Oct 31: the <SideDrawer> tag now reads `tabs={(arborRightTabs ?? rightTabs) as DrawerTabsConfig<string>}>`,
@@ -80,13 +82,16 @@ const a8b = (src) => {
   //> const pTag = src.indexOf('<div className="wz-tutor-panel"');
   const pTag = src.search(/<div className=(?:"wz-tutor-panel"|\{[^}\n]*'wz-tutor-panel'\})/);
   const pLine = pTag < 0 ? '' : src.slice(pTag, src.indexOf('\n', pTag));
-  const sd = src.indexOf('<SideDrawer side="right"');
+  //> const sd = src.indexOf('<SideDrawer side="right"');
+  const sd = src.search(/<SideDrawer (?:quiet=\{\{[^\n]*?\}\} )?side="right"/);
   const sdEndM = sd < 0 ? null : /[^\n]*?>\r?\n/.exec(src.slice(sd));
   const sdEnd = sdEndM ? sd + sdEndM[0].length : -1;
   const live = src.indexOf('<div className="wz-sr-only" role="status"');
   const body = src.indexOf("{rightTab === 'tutor' && (");
   const between = sdEnd < 0 || live < 0 ? 'x' : src.slice(sdEnd, live);
-  return { ok: pTag >= 0 && pLine.includes('aria-hidden={!open}') && pTag < sd && sd < sdEnd && sdEnd <= live && live < body && /^\s*(\{\/\*[\s\S]*?\*\/\}\s*)?$/.test(between), pTag, sd, sdEnd, live, body };
+  // SUCCESSOR: the Back menu's search field (one line, every tab) may stand above the live region, as nothing conditional on the open tab may.
+  //> return { ok: pTag >= 0 && pLine.includes('aria-hidden={!open}') && pTag < sd && sd < sdEnd && sdEnd <= live && live < body && /^\s*(\{\/\*[\s\S]*?\*\/\}\s*)?$/.test(between), pTag, sd, sdEnd, live, body };
+  return { ok: pTag >= 0 && pLine.includes('aria-hidden={!open}') && pTag < sd && sd < sdEnd && sdEnd <= live && live < body && /^\s*(?:\{\/\*(?:(?!\*\/)[\s\S])*\*\/\}\s*|\{back && <SearchField [^\n]*\/>\}\s*)*$/.test(between), pTag, sd, sdEnd, live, body };
 };
 const a8 = a8b(tutorSrc);
 ok('A8 successor [Arbor tabs]: the live region is still INSIDE the aria-hidden .wz-tutor-panel - the first thing inside its <SideDrawer> (the tag ending at the \'>\' that closes its line), ahead of the tab bodies and OUTSIDE the rightTab conditional',

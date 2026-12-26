@@ -110,8 +110,16 @@ await withHarness(async (app) => {
   const scope = await app.evalJs("(() => { const b = document.querySelector('.reorg-search-scopes > button[aria-pressed=\"true\"]'); if (!b) return null; const s = getComputedStyle(b); return { left: s.borderLeftColor, w: parseFloat(s.borderLeftWidth) || 0, pad: parseFloat(s.paddingLeft) || 0, shadow: s.boxShadow }; })()");
   ok('S4 the chosen scope\'s orange line is its own left border, with room before the word, not a loose tick', !!scope && scope.left === 'rgb(255, 152, 0)' && scope.w >= 2 && scope.pad >= 5 && scope.shadow === 'none', scope);
 
-  const head = await app.evalJs("['.reorg-search-back', '.reorg-search-title'].map((q) => { const e = document.querySelector(q); if (!e) return null; const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.letterSpacing, s.textTransform, s.fontWeight].join(' | '); })");
-  ok('S5 "Close" and the title are set in one style', Array.isArray(head) && !!head[0] && head[0] === head[1], head);
+  // SUCCESSOR (Fable, Dec 25, 11:45: the menu draws no "‹ Close"; the title stands alone).
+  //> const head = await app.evalJs("['.reorg-search-back', '.reorg-search-title'].map((q) => { const e = document.querySelector(q); if (!e) return null; const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.letterSpacing, s.textTransform, s.fontWeight].join(' | '); })");
+  const HEAD = "(() => { const drawn = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }; return { close: drawn('.reorg-search-back'), title: drawn('.reorg-search-title') }; })()";
+  const head = await app.evalJs(HEAD);
+  //> ok('S5 "Close" and the title are set in one style', Array.isArray(head) && !!head[0] && head[0] === head[1], head);
+  ok('S5 the title stands alone at the head: it is drawn, and no "‹ Close" beside it', head.title === true && head.close === false, head);
+  await app.evalJs("(() => { const s = document.createElement('style'); s.id = 's5m'; s.textContent = '.reorg-search-back{display:inline-block !important; visibility:visible !important}'; document.head.appendChild(s); return true; })()");
+  const headM = await app.evalJs(HEAD);
+  ok('S5M (mutant) a drawn "‹ Close" turns the read of S5 red', headM.close === true, headM);
+  await app.evalJs("document.getElementById('s5m').remove(); true");
 
   for (const [id, theme, name] of [['A', 'plateau', 'Arbor'], ['M', 'machina', 'Machina']]) {
     for (const [n, tone] of [[1, 'light'], [3, 'dark']]) {
