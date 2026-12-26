@@ -87,7 +87,9 @@ const LAWS = {
     const base = mods(src, false), on = mods(src, true);
     const baseIds = base.types.PROJECT_TYPES.map((t) => t.id);
     const registeredOnlyByGate = /if \(PLANS_GATE\) addProjectTypes\(\[TABLETOP\]\)/.test(src.gate) && /from '\.\.\/\.\.\/store\/plansGate'/.test(src.gate);
-    return [baseIds.length === 28 && !baseIds.includes('tabletop-campaign') && find(base, 'tabletop-campaign') === undefined && !!find(on, 'tabletop-campaign') && registeredOnlyByGate && find(on, 'worldbuilding')?.id === 'worldbuilding',
+    // SUPERSEDED (PRESETS-B, Dec 26: the Term Paper is the twenty-ninth type; Fable, 12:58 pm). As it stood:
+    //> return [baseIds.length === 28 && !baseIds.includes('tabletop-campaign') && find(base, 'tabletop-campaign') === undefined && !!find(on, 'tabletop-campaign') && registeredOnlyByGate && find(on, 'worldbuilding')?.id === 'worldbuilding',
+    return [baseIds.length === 29 && !baseIds.includes('tabletop-campaign') && find(base, 'tabletop-campaign') === undefined && !!find(on, 'tabletop-campaign') && registeredOnlyByGate && find(on, 'worldbuilding')?.id === 'worldbuilding',
       J({ baseN: baseIds.length, off: find(base, 'tabletop-campaign'), on: !!find(on, 'tabletop-campaign'), gate: registeredOnlyByGate })];
   },
   NOTE: (src) => {
