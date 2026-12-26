@@ -229,6 +229,7 @@ await withHarness(async (app) => {
   ok('the preset deal births the new board with one card per picked page, in the order picked', born.length === 2 && born[0].text === 'Second horn\n' && born[1].text === 'Mara at the window\n', JSON.stringify(born.map((b) => b.text)));
   // the preset-born board is a DECK: the deal lands in the Walk, and the first card of the Walk is the first card dealt - the Inputs tab reads the card the Walk is on (train #9, item 3: "read the Walk")
   await waitSoft("!!document.querySelector('.walk-card')", { label: 'the Walk after the preset deal', timeout: 6000 }); await sleep(700);
+  console.log('PROBE ' + JSON.stringify({ born: born.map((b) => [b.id, b.text]), walk: await q("(() => { const w = document.querySelector('.walk-card'); return w ? { id: w.getAttribute('data-box-id'), text: (w.innerText || '').slice(0, 80), head: (document.querySelector('.walk-head, [class*=walk-count], [class*=walk-pos]')?.innerText || '').slice(0, 80), all: document.querySelectorAll('.walk-card').length } : null; })()") }));
   ok('the preset-born board lands in the Walk on the first dealt card', (await q("document.querySelector('.walk-card')?.getAttribute('data-box-id')")) === born[0].id, 'walk card id');
   // ...then the writer shows it as Open (the device-local "last shown as") and the page reloads onto the canvas: the Inputs tab reads the card SELECTED on the canvas, which is where the graft shows (train #9, item 3).
   await q("window.wrizoFlushNow()");
