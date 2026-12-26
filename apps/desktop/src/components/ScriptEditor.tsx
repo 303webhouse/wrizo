@@ -75,7 +75,7 @@ import { stepOwnAct } from '../store/ownAct';
 import { registerOpenScript, flushOpenScript, takeJump, goOpenScript, openScriptPlace, wantJump, type ScriptPlace } from '../reorg/search/openScript';
 import { mapCaretThrough } from '../store/textMerge';
 import { wordCount } from '../store/wordCount';
-import { getCaretOffset, getSelectionEndOffset, restNearTop, setCaretOffset } from './script/caret';
+import { caretColumn, getCaretOffset, getSelectionEndOffset, letterInColumn, onEdgeRow, restNearTop, setCaretOffset } from './script/caret';
 import { useStrayLetters } from '../store/strayLetters';
 import { keepLine, lineOn } from '../store/herPlaces';
 import { ActiveScriptElement, AutocompletePopover, type CaretHint, ScriptFurniture, StaticScriptElement, commitElement, openLineText, partStart, textOfPart } from './script/elements';
@@ -499,6 +499,7 @@ export function ScriptEditor({ id }: { id: string }) {
   // reported one would have moved the crash rather than removed it. (The census
   // found one other, `JournalEntryView`, on a surface that has been unrouted
   // since FX14; it is left alone and recorded rather than touched.)
+  const column = useRef<number | null>(null);   // her column, kept through a run of Up and Down
   const placeIn = useRef<{ id: string; text: string; at: number } | null>(null);   // her place going into Free Write (switchMode); a hook, so above this return
   if (!initialEntry) return null;
 
@@ -628,6 +629,7 @@ export function ScriptEditor({ id }: { id: string }) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') column.current = null;   // any other key ends the run
     // SCRIPT #4 — Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z. AltGr reads as Ctrl+Alt on Windows and is a letter, not a command.
     const letter = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.nativeEvent.isComposing && (letter === 'z' || letter === 'y')) {
@@ -751,6 +753,21 @@ export function ScriptEditor({ id }: { id: string }) {
       moveActive(activeIndex, blank ? 'start' : text.length);
       return;
     }
+    // One press takes her over a line's edge, in her column, as on a Page; Left and Right cross it too; Ctrl + Home and Ctrl + End (Command and the arrows on a Mac) are the script's two ends. The walk with no mouse, Dec 25
+    const up = e.key === 'ArrowUp', down = e.key === 'ArrowDown', plain = !e.ctrlKey && !e.metaKey && !e.altKey, last = elements.length - 1;
+    if (node && !zoomed && collapsed && !e.shiftKey && !e.nativeEvent.isComposing) {
+      const ends = (e.ctrlKey && (e.key === 'Home' || e.key === 'End')) || (e.metaKey && (up || down)), first = up || e.key === 'Home';
+      if (plain && (up || down)) column.current ??= caretColumn(node);
+      const to = ends ? (first ? 0 : last) : plain && (up || down) && onEdgeRow(node, up) ? activeIndex + (up ? -1 : 1)
+        : !e.metaKey && !e.altKey && e.key === 'ArrowLeft' && offset === 0 ? activeIndex - 1 : !e.metaKey && !e.altKey && e.key === 'ArrowRight' && offset >= text.length ? activeIndex + 1 : activeIndex;
+      if (to !== activeIndex && to >= 0 && to <= last) {
+        e.preventDefault();
+        const hint: CaretHint = ends ? (first ? 'start' : 'end') : e.key === 'ArrowLeft' ? 'end' : e.key === 'ArrowRight' ? 'start' : letterInColumn(to, column.current!, up) ?? (up ? 'end' : 'start');
+        setElements(prev => commit(prev.map((el, i) => (i === activeIndex ? { ...el, text } : el)), activeIndex));
+        moveActive(to, hint);
+        return;
+      }
+    }
     if (e.key === 'ArrowUp' && collapsed && offset === 0 && activeIndex > 0) {
       e.preventDefault();
       setElements(prev => commit(prev.map((el, i) => (i === activeIndex ? { ...el, text } : el)), activeIndex));
@@ -860,6 +877,7 @@ export function ScriptEditor({ id }: { id: string }) {
     moveActive(last, 'end');
   };
   const onSequenceClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    column.current = null;
     if (zoomed) return;   // Free Write goes forward: a press elsewhere on the page does not take the writing back
     const target = (e.target as HTMLElement | null)?.closest?.('.script-el[data-doc-index]');
     if (!target) {
