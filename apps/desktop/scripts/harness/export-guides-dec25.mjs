@@ -1,0 +1,185 @@
+// MLA, APA AND CHICAGO TO THE LETTER (EXPORT; Fable, Dec 25, 8:03 pm, on Nick's ruling of Nov 20: "MLA: her last name and the page number at top right; the heading block at the top of page 1; title centred;
+// no title page. APA: the page number at top right on every page; a Title Page. Chicago: the page number at top right; a Title Page"; "the title is centred and not bold in MLA; a first line stands half an inch
+// in; MLA's header is her surname and the number"; "with a guide chosen the PDF is set in a serif near Times, 12 pt ... without a guide it stays as ruled Dec 2").
+//   GD1  MLA, Word: the heading block first and unnamed, her title under it centred and not bold, each paragraph half an inch in with no space after, "Works Cited" centred, "Student" and the number at top right
+//   GD2  MLA, PDF: the same, in the Times face, double spaced as Word sets it
+//   GD3  APA, Word and PDF: the Title Page as she filled it, the title bold over the first page of text, "Abstract" and "References" centred, the abstract not indented
+//   GD4  Chicago: no number on the Title Page, the numbers running on after it
+//   GD5  with no guide the files are as they were: Courier Prime, no indent, the file's title as a heading
+//   GD6  her Word file comes back as the same Sections, her single new lines still single
+//   GD7  Header typed: it stands for the surname
+// Run: node scripts/harness/export-guides-dec25.mjs  (from apps/desktop; browserless: needs no box turn)
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url)), DESKTOP = path.resolve(here, '..', '..'), require = createRequire(path.join(DESKTOP, 'package.json'));
+const { build } = createRequire(require.resolve('vite'))('esbuild');
+const SRC = path.join(DESKTOP, 'src');
+
+let count = 0, fails = 0;
+const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 700)}]`}`); };
+const done = () => { console.log(fails ? `\nEXPORT-GUIDES-DEC25 VERIFY: FAIL - ${fails}/${count} failed` : `\nEXPORT-GUIDES-DEC25 VERIFY: PASS (${count} checks)`); process.exit(fails ? 1 : 0); };
+
+const fontFile = (spec) => path.join(DESKTOP, 'node_modules', spec.replace(/\?url$/, ''));
+try {
+  const res = await build({
+    stdin: {
+      contents: [
+        "export * from './store/persistence';",
+        "export { readPublication, publicationPrint } from './reorg/publishing';",
+        "export { publicationText } from './reorg/publishingText';",
+        "export { proseDocx } from './store/proseDocx';",
+        "export { readDocx } from './store/importFile/docx';",
+        "export { planImport } from './store/importFile/plan';",
+        "export { makeFile } from './store/importFile/make';",
+        "export { framesOf } from './components/usePageBreaks';",
+        "export { paginate } from './store/pageBreaks';",
+        "export * as notes from './store/pageNotes';",
+        "export { docRun } from './store/pageMeasure';",
+        "export { applyStyleGuide } from './reorg/docKindActs';",
+        "export { layoutText } from './store/titleTemplates';",
+        "export { holds } from './components/usePageBreaks';",
+      ].join('\n'),
+      resolveDir: SRC, loader: 'ts',
+    },
+    bundle: true, write: false, format: 'cjs', platform: 'node', logLevel: 'silent', loader: { '.css': 'empty' },
+    plugins: [{ name: 'files', setup(b) {
+      b.onResolve({ filter: /\?worker/ }, (a) => ({ path: a.path, namespace: 'worker' })); b.onLoad({ filter: /.*/, namespace: 'worker' }, () => ({ contents: 'module.exports = class {};', loader: 'js' }));
+      b.onResolve({ filter: /\?url$/ }, (a) => ({ path: a.path, namespace: 'url' })); b.onLoad({ filter: /.*/, namespace: 'url' }, (a) => ({ contents: `module.exports = ${JSON.stringify(fontFile(a.path))};`, loader: 'js' }));
+      b.onResolve({ filter: /^@fontsource.*\.css$/ }, (a) => ({ path: a.path, namespace: 'css' })); b.onLoad({ filter: /.*/, namespace: 'css' }, () => ({ contents: '', loader: 'js' }));
+    } }],
+  });
+
+  const map = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, removeItem: (k) => { map.delete(k); }, clear: () => map.clear(),
+    key: (i) => [...map.keys()][i] ?? null, get length() { return map.size; },
+  };
+  globalThis.window = { addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, setTimeout, clearTimeout };
+  globalThis.document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {}, querySelectorAll: () => [], querySelector: () => null, documentElement: { getAttribute: () => null } };
+  globalThis.location = { protocol: 'https:', origin: 'https://app.test', href: 'https://app.test/#/', search: '' };
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 Chrome/128', onLine: true }, configurable: true, writable: true });
+  globalThis.fetch = async (file) => ({ ok: true, arrayBuffer: async () => { const b = fs.readFileSync(file); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); } });
+  const m = { exports: {} };
+  new Function('require', 'module', 'exports', res.outputFiles[0].text)(require, m, m.exports);
+  const S = m.exports;
+  const { parseXml } = await import('../mini-xml.mjs');
+
+  const BLOCK = ['Ada Student', 'Professor Reyes', 'HIST 210', '25 December 2026'].join('\n');
+  const P1 = 'Lighthouse keepers in the nineteenth century were paid badly and watched closely, yet many of them stayed for decades at their posts.';
+  const P2 = 'The record shows that the work gave a household, a fuel allowance, and a standing in the town that wages alone did not.';
+  const P3 = 'Few left of their own accord.';
+  const LIST = 'Bell, Ada. *The Keeper at Night*. Harbor Press, 1998.';
+  const make = (guide, sections, title = 'Keeping the Light') => {
+    const doc = S.createBinder(title);
+    const ids = sections.map((s, i) => {
+      const page = S.createBinderPage(doc.id, 'manuscript');
+      const e = S.getJournalEntry(page.id);
+      S.saveJournalEntry({ ...e, text: s.text, orderIndex: i, pageSettings: { ...e.pageSettings, name: s.name, ...(s.template ? { template: s.template } : {}), ...(s.settings ?? {}) } });
+      return page.id;
+    });
+    if (guide) S.applyStyleGuide(ids[0], guide);
+    return { doc, ids };
+  };
+  const mla = (extra = {}) => make('mla', [
+    { name: 'Heading Block', text: BLOCK, ...extra },
+    { name: 'Introduction', text: `${P1}\n${P2}\n\n${P3}`, ...extra },
+    { name: 'Works Cited', text: LIST, template: 'bibliography', ...extra },
+  ]);
+  const apa = () => make('apa', [
+    { name: 'Title Page', text: S.layoutText('apa-student', { title: 'Keeping the Light', author: 'Ada Student', affiliation: 'Harbor College', date: 'December 25, 2026' }), template: 'title' },
+    { name: 'Abstract', text: P2 },
+    { name: 'Introduction', text: P1 },
+    { name: 'References', text: LIST, template: 'bibliography' },
+  ]);
+  const chicago = () => make('chicago', [
+    { name: 'Title Page', text: S.layoutText('chicago', { title: 'Keeping the Light', name: 'Ada Student', course: 'HIST 210' }), template: 'title' },
+    { name: 'Introduction', text: P1 },
+    { name: 'Bibliography', text: LIST, template: 'bibliography' },
+  ]);
+
+  const partOf = (bytes, want) => {
+    const b = Buffer.from(bytes);
+    for (let at = 0; at + 30 < b.length && b.readUInt32LE(at) === 0x04034b50;) {
+      const size = b.readUInt32LE(at + 18), name = b.readUInt16LE(at + 26), extra = b.readUInt16LE(at + 28), from = at + 30 + name + extra;
+      if (b.toString('utf8', at + 30, at + 30 + name) === want) return b.toString('utf8', from, from + size);
+      at = from + size;
+    }
+    return '';
+  };
+  const parasOf = (xml) => (xml.match(/<w:p>.*?<\/w:p>|<w:p\s.*?<\/w:p>|<w:p\/>/gs) ?? []).map((p) => ({
+    text: p.replace(/<w:br\/>/g, '\n').replace(/<[^>]+>/g, ''), center: /<w:jc w:val="center"\/>/.test(p), bold: /<w:b\/>/.test(p) || (/<w:pStyle w:val="Heading/.test(p) && !/<w:b w:val="0"\/>/.test(p)), heading: /<w:pStyle w:val="Heading/.test(p),
+    indent: /<w:ind [^>]*w:firstLine="720"/.test(p), close: /<w:spacing [^>]*w:after="0"/.test(p), hang: /<w:ind [^>]*w:hanging="720"/.test(p), breaks: /<w:pageBreakBefore\/>/.test(p),
+  }));
+  const word = (pub) => { const bytes = S.proseDocx(pub.title, pub.parts, null); const xml = partOf(bytes, 'word/document.xml'); const heads = [...Buffer.from(bytes).toString('latin1').matchAll(/word\/header\d+\.xml/g)].length; return { bytes, paras: parasOf(xml), heads: [1, 2, 3].map((n) => partOf(bytes, `word/header${n}.xml`)).filter(Boolean), xml }; };
+  const para = (w, text) => w.paras.find((p) => p.text.trim() === text) ?? w.paras.find((p) => p.text.includes(text));
+  const at = (w, text) => w.paras.findIndex((p) => p.text.includes(text));
+  const print = async (pub) => (await S.publicationPrint(pub, null))?.pages ?? [];
+  const run = (page, text) => page?.runs.find((r) => r.text.includes(text));
+  const TOP_Y = 711, WIDE = 27.6;   // the first line of a one-inch margin, and Word's double line in Times at 12 pt
+
+  const ml = mla();
+  const mPub = S.readPublication(ml.ids[0]);
+  const w = word(mPub);
+  ok('GD1 MLA Word: the heading block is first, with no "Heading Block" over it, and her title stands under it', !w.paras.some((p) => p.text.trim() === 'Heading Block') && at(w, 'Ada Student') >= 0 && at(w, 'Ada Student') < at(w, 'Keeping the Light') && at(w, 'Keeping the Light') < at(w, 'Lighthouse'), w.paras.slice(0, 6).map((p) => p.text));
+  const t = para(w, 'Keeping the Light');
+  ok('GD1b MLA Word: the title centred and not bold, not a heading', !!t && t.center && !t.bold && !t.heading, t);
+  const body = [P1, P2, P3].map((x) => para(w, x));
+  ok('GD1c MLA Word: each paragraph starts half an inch in, with no space after it; the heading block does not', body.every((p) => p && p.indent && p.close) && !para(w, 'Ada Student')?.indent && !para(w, 'Professor Reyes')?.indent, body.concat([para(w, 'Ada Student')]));
+  const cited = para(w, 'Works Cited');
+  ok('GD1d MLA Word: "Works Cited" centred and not bold, its entries hung and not indented', !!cited && cited.center && !cited.bold && !!para(w, 'Keeper at Night')?.hang && !para(w, 'Keeper at Night')?.indent, [cited, para(w, 'Keeper at Night')]);
+  ok('GD1e MLA Word: "Student" and the page number, at the top right', w.heads.some((h) => /<w:jc w:val="right"\/>.*>Student <\/w:t>.*PAGE/s.test(h)), w.heads);
+
+  const pages = await print(mPub);
+  const p1 = pages[0];
+  ok('GD2 MLA PDF: in the Times face', !!p1 && /Tinos|Times/.test(p1.family ?? ''), p1?.family);
+  ok('GD2b MLA PDF: the header "Student 1" at the top right, on every page', !!run(p1, 'Student 1') && run(p1, 'Student 1').y > TOP_Y && run(p1, 'Student 1').x > 420 && pages.every((pg, i) => !!run(pg, `Student ${i + 1}`)), pages.map((pg) => pg.runs.slice(-2).map((r) => `${Math.round(r.x)},${Math.round(r.y)} ${r.text}`)));
+  const nameRun = run(p1, 'Ada Student'), titleRun = run(p1, 'Keeping the Light'), first = run(p1, 'Lighthouse'), second = run(p1, 'keepers') ;
+  const lines = p1?.runs.filter((r) => r.x === 72 || Math.abs(r.x - 108) < 0.5) ?? [];
+  ok('GD2c MLA PDF: the heading block at the top, the title centred under it, double spaced', !!nameRun && !!titleRun && Math.abs(nameRun.y - TOP_Y) < 1 && Math.abs(nameRun.x - 72) < 0.5 && titleRun.y < nameRun.y - 3 * WIDE && titleRun.x > 200 && titleRun.fonts[0] === 0, [nameRun, titleRun]);
+  ok('GD2d MLA PDF: a first line half an inch in, the next line at the margin', !!first && Math.abs(first.x - 108) < 0.5 && lines.some((r) => Math.abs(r.x - 72) < 0.5 && r.y === first.y - WIDE), lines.map((r) => `${Math.round(r.x)},${Math.round(r.y)} ${r.text.slice(0, 20)}`));
+
+  const a = apa();
+  const aPub = S.readPublication(a.ids[0]);
+  const aw = word(aPub);
+  const aTitle = aw.paras.flatMap((p) => p.text.split('\n').map((line) => ({ ...p, line }))).filter((p) => p.line.trim() === 'Keeping the Light');   // (a Title Page's lines share a paragraph)
+  ok('GD3 APA Word: her Title Page as she filled it, then the title again, bold and centred, over the first page of text', aTitle.length === 2 && aTitle.every((p) => p.center && p.bold) && aTitle[1].breaks && at(aw, 'Abstract') > at(aw, 'December 25'), aTitle);
+  ok('GD3b APA Word: "Abstract" and "References" centred and bold; the abstract not indented, the text indented', !!para(aw, 'Abstract')?.center && !!para(aw, 'References')?.center && para(aw, 'References')?.bold && !para(aw, P2)?.indent && !!para(aw, P1)?.indent, [para(aw, 'Abstract'), para(aw, 'References'), para(aw, P2), para(aw, P1)]);
+  const aPages = await print(aPub);
+  ok('GD3c APA PDF: in Times; page 1 her Title Page numbered 1; page 2 opens with the title, then "Abstract"', /Tinos|Times/.test(aPages[0]?.family ?? '') && !!run(aPages[0], 'Ada Student') && !!aPages[0]?.runs.some((r) => r.text === '1') && !!run(aPages[1], 'Keeping the Light') && Math.abs(run(aPages[1], 'Keeping the Light').y - TOP_Y) < 1 && run(aPages[1], 'Abstract').y < TOP_Y, aPages.map((pg) => pg.runs.slice(0, 3).map((r) => `${Math.round(r.y)} ${r.text.slice(0, 20)}`)));
+
+  const c = chicago();
+  const cPub = S.readPublication(c.ids[0]);
+  const cPages = await print(cPub);
+  ok('GD4 Chicago PDF: no number on the Title Page, and the first page of text is 2', !cPages[0]?.runs.some((r) => r.text === '1') && !!cPages[1]?.runs.some((r) => r.text === '2'), cPages.map((pg) => pg.runs.slice(-2).map((r) => r.text)));
+  const cw = word(cPub);
+  ok('GD4b Chicago Word: the same: the Title Page\'s own head is empty', cw.heads.some((h) => !/PAGE/.test(h)) && cw.heads.some((h) => /PAGE/.test(h)), cw.heads);
+
+  const plain = make(null, [{ name: 'Introduction', text: `${P1}\n\n${P3}` }]);
+  const pPub = S.readPublication(plain.ids[0]);
+  const pw = word(pPub);
+  const pPages = await print(pPub);
+  ok('GD5 with no guide the files are as they were', !pPages[0]?.family && !para(pw, P1)?.indent && !para(pw, P1)?.close && !!para(pw, 'Keeping the Light')?.heading, [pPages[0]?.family ?? 'courier', para(pw, P1), para(pw, 'Keeping the Light')]);
+
+  const read = await S.readDocx(new Uint8Array(w.bytes), { parse: parseXml });
+  const into = S.createBinder('Where it comes back');
+  const plan = S.planImport(read, 'some-other-name.docx');
+  const got = await S.makeFile(plan, into.id, 'manuscript', async () => {});
+  const back = got.entryIds.map((id) => S.getJournalEntry(id));
+  ok('GD6 her Word file comes back as the same three Sections and the file\'s title', JSON.stringify(back.map((e) => e.pageSettings?.name ?? null)) === JSON.stringify(['Heading Block', 'Introduction', 'Works Cited']) && plan.title === 'Keeping the Light', { names: back.map((e) => e.pageSettings?.name), title: plan.title });
+  ok('GD6b her heading block and her new lines as she had them', back[0]?.text === BLOCK && back[1]?.text === `${P1}\n${P2}\n\n${P3}`, [back[0]?.text, back[1]?.text]);
+
+  const typed = mla({ settings: { headers: { on: true, text: 'Student-Reyes' } } });
+  S.applyStyleGuide(typed.ids[0], 'mla');
+  for (const id of typed.ids) { const e = S.getJournalEntry(id); S.saveJournalEntry({ ...e, pageSettings: { ...e.pageSettings, headers: { on: true, text: 'Student-Reyes' } } }); }
+  const typedPub = S.readPublication(typed.ids[0]);
+  const tPages = await print(typedPub);
+  ok('GD7 a Header she typed stands for the surname', !!run(tPages[0], 'Student-Reyes 1') && !run(tPages[0], 'Student 1'), tPages[0]?.runs.slice(-3).map((r) => r.text));
+
+  done();
+} catch (err) {
+  ok('the run', false, String(err && err.stack || err).slice(0, 900));
+  done();
+}
