@@ -124,20 +124,21 @@ await withHarness(async (app) => {
   await press('[data-new-further="board"]');
   const only = await ev("({ groups: [...document.querySelectorAll('[data-new-window] [data-new-group]')].map((g) => g.getAttribute('data-new-group')), names: [...document.querySelectorAll('[data-new-window] [data-new-preset] span')].map((e) => e.textContent), search: !!document.querySelector('[data-new-search]') })");
   ok('N12 Board\'s list ends in "More…", onto the Board presets alone', tail.length === 7 && tail[6] === 'More…' && JSON.stringify(only.groups) === JSON.stringify(['board']) && only.names.includes('Comic Pages') && only.search, { tail, groups: only.groups, names: only.names.slice(0, 8) });
+  await press('[data-new-close]');
 
   // every button of what stands in New: scrolled to inside its own box, then the point in its middle must be its own
-  const unreached = () => ev("[...document.querySelectorAll('[data-new-window] button')].filter((b) => b.getClientRects().length).filter((b) => { b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return !(y >= 0 && y <= innerHeight && x >= 0 && x <= innerWidth && h && (h === b || b.contains(h))); }).map((b) => b.textContent.trim() || b.getAttribute('aria-label'))");
+  const unreached = (sel = '[data-new-window] button') => ev("[...document.querySelectorAll('" + sel + "')].filter((b) => b.getClientRects().length).filter((b) => { b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return !(y >= 0 && y <= innerHeight && x >= 0 && x <= innerWidth && h && (h === b || b.contains(h))); }).map((b) => b.textContent.trim() || b.getAttribute('aria-label'))");
   const small = [];
   for (const [w, h] of [[1366, 625], [1280, 590]]) {
     await app.emulateDpr(1, 2560, 1250); await openNew(); await app.emulateDpr(1, w, h); await sleep(700);
     const tiles = await unreached();
     await ev("document.querySelector('[data-new-window]').scrollTop = 0; null");
     const opened2 = await press('[data-new-more="board"]');
-    const list = await unreached();
+    const list = await unreached('[data-new-list="board"] button');
     const more = await press('[data-new-further="board"]');
     const listed = await unreached();
     small.push({ size: `${w}x${h}`, tiles, opened: opened2, list, more, listed: listed.slice(0, 6) });
-    await app.key('Escape'); await sleep(400); await app.key('Escape'); await sleep(600);
+    await press('[data-new-close]');
   }
   ok('N13 at 1366 x 625 and 1280 x 590 every button of New can be reached, the Board list\'s "More…" too', small.every((s) => s.opened && s.more && !s.tiles.length && !s.list.length && !s.listed.length), small);
   await app.emulateDpr(1, 2560, 1250); await sleep(500);
