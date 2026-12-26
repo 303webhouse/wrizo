@@ -39,6 +39,7 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.wz-link-dock')", { label: `${kind} docked`, timeout: 20000 }).catch(() => {});
     await sleep(1200);
     const n = await ev(`${controls}.length`);
+    if (kind === 'source') console.log('PROBE VERIFY: ' + await ev(`JSON.stringify({ c: ${controls}.map((x) => x.tagName + '.' + String(x.className).slice(0, 24)), dock: (document.querySelector('.wz-link-dock')?.className || null), html: (document.querySelector('.wz-link-dock')?.innerHTML || document.querySelector('.wz-tutor-panel')?.innerHTML || '').replace(/<svg.*?<\\/svg>/g, '').slice(0, 500) })`));
     for (const [back, dir] of [[false, 'Tab past its last control'], [true, 'Shift + Tab before its first']]) {
       await ev(`(() => { const all = ${controls}; all[${back ? 0 : 'all.length - 1'}]?.focus(); })()`);
       const from = await at();
