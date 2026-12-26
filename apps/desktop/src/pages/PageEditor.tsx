@@ -58,6 +58,7 @@ import { ImportReferences, type RefItem } from '../components/ImportReferences';
 import { requestDelete } from '../store/deleteGate';
 import { buildsContents, buildsItself, citedInDoc, contentsRows, sourceList } from '../store/builtSources';
 import { docRun } from '../store/pageMeasure';
+import { footParts } from '../reorg/footHome';
 import { buildsOf, buildsWorld, castEntries, worldText, worldTimeline } from '../store/worldSections';
 import { CastBody } from '../components/CastBody';
 import { MapBody } from '../components/MapBody';
@@ -477,7 +478,7 @@ function PageEditorView({ id }: { id: string }) {
   const asking = useSectionQuestions();
   const wordless = !text.replace(/^\s*#{1,3}\s*$/, '').trim();   // (a heading she has emptied keeps its marker, and holds no word)
   // her Table of Contents, with nothing of hers in it: what it will say, in Draft and Revise (components/BuiltList.tsx)
-  const contentsHere = reorgTop && mode !== 'journal' && !publishing && buildsContents({ ...entry, text }) ? contentsRows(id, docRun(id).parts) : [];
+  const contentsHere = reorgTop && mode !== 'journal' && !publishing && buildsContents({ ...entry, text }) ? (() => { const run = docRun(id); return contentsRows(id, footParts(run.parts, run.parts.findIndex((p) => p.id === id), run.title !== null)); })() : [];   // (the Sections the count has: reorg/footHome.ts)
   const ask = asking && reorgTop && !unborn && !!realEntry && !bookPage && mode !== 'journal' && !publishing && wordless && !entry.strokes?.length ? askHere(id) : null;
   // (her first words in a preset's Headline are set as one: components/ForwardOnlyEditor.tsx)
   const headline = reorgTop && !unborn && !!realEntry && (mode === 'drafting' || mode === 'revise') && wordless && headlineHere(id);
