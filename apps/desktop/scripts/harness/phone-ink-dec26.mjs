@@ -15,7 +15,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-phone-ink');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 700)}]`}`); };
-const WANT = 7;
+const WANT = 8;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])) };
@@ -122,6 +122,16 @@ try {
     await openAt('/m/?anew#/sketch');
     const icon = await js("({ hash: location.hash, value: document.querySelector('[data-note-text]')?.value ?? null, lit: !!document.querySelector('[data-draw-row]'), typing: document.activeElement === document.querySelector('[data-note-text]') })");
     ok('I7 the icon\'s Drawing opens a blank Note with Draw lit and no keyboard', icon.hash === '#/note' && icon.value === '' && icon.lit && !icon.typing, icon);
+
+    // "3 to 1 for every sign" (the brief, 10): each ink's dot is ringed so it can be seen on the row it stands on, by night and by day
+    const rings = {};
+    for (const scheme of ['dark', 'light']) {
+      await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+      await openAt('/m/?anew#/sketch');
+      rings[scheme] = await js("(() => { const n = (c) => (c.match(/[\\d.]+/g) || []).map(Number); const lum = (c) => { const [r, g, b] = c.slice(0, 3).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; return [...document.querySelectorAll('[data-draw-row] [data-ink]')].map((b) => { const dot = b.querySelector('.mc-dot'); let at = b, bg = [0, 0, 0, 0]; while (at && !(bg.length === 3 || bg[3] > 0.5)) { bg = n(getComputedStyle(at).backgroundColor); at = at.parentElement; } const a = lum(n(getComputedStyle(dot).borderTopColor)), z = lum(bg); return Math.round(((Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05)) * 10) / 10; }); })()");
+    }
+    await app.cdp('Emulation.setEmulatedMedia', { features: [] });
+    ok('I8 each ink\'s dot can be seen on the row, by night and by day: its ring is 3 to 1 or better', ['dark', 'light'].every((s) => rings[s]?.length === 3 && rings[s].every((v) => v >= 3)), rings);
 
     async function frameShot(name) { writeFileSync(path.join(FRAMES, `${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64')); }
   });
