@@ -39,8 +39,19 @@ const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
 
 // ---- what the file lays around one Section's lines ----
-interface Frame { /** MLA, APA or Chicago: no room between paragraphs */ paper?: true; /** her own word on that, for this file (reorg/docFormat.ts) */ tight?: boolean; /** Chicago's list: the blank line above each entry */ apart?: number; H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number; /** a Poem: its stanzas are kept whole */ keep?: boolean; /** a poem of a collection with a name and no words yet, or a Title Page not filled yet: the file gives it a page, so the count has that page */ named?: boolean }
+interface Frame { /** MLA, APA or Chicago: no room between paragraphs */ paper?: true; /** her own word on that, for this file (reorg/docFormat.ts) */ tight?: boolean; /** Chicago's list: the blank line above each entry */ apart?: number; H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number; /** a Poem: its stanzas are kept whole */ keep?: boolean; /** her heads' room in this Section (absent: a paper guide, a poem and a Title Page keep their own): their sizes by level, a single line's share of a size, her name's size where it is printed as a head, and whether a title or a name that is no head stands straight over her words */ heads?: { px: readonly number[]; single: number; name?: number; under?: true }; /** a poem of a collection with a name and no words yet, or a Title Page not filled yet: the file gives it a page, so the count has that page */ named?: boolean }
 const headingPitch = (level: number, face: string, setup: PageSetup): number => (headingPoints(level) * dressOf(setup, face, headingPoints(level)).lineHeight + PARA_GAP_PT) * PT_PX;
+// A HEAD (Fable, Dec 27; store/proseDocx.ts headTwips and store/prosePdf.ts, the same): over a name or a heading of hers one and a half times its size, under it half, its own lines single; a heading straight under
+// a head takes none of its own, and a page's top keeps none of the room over it
+function headRoom(out: LineUnit[], heads: NonNullable<Frame['heads']>, gap: number): void {
+  for (let i = 0; i < out.length; i += 1) {
+    const u = out[i]!, above = i ? out[i - 1]!.head : undefined;
+    if (u.head) {
+      const px = heads.px[u.head - 1]!;
+      out[i] = { ...u, h: Math.max(1, u.n) * px * heads.single, hang: 0, ...(i ? { before: above ? heads.px[above - 1]! / 2 : Math.max(gap, px * 1.5) } : {}) };
+    } else if (above) out[i] = { ...u, before: heads.px[above - 1]! / 2 };
+  }
+}
 /** FILL THIS SPACE (figures-build-brief-dec23.md F2): where a break of Section `at` stands before a figure that left three lines or more of room behind it, and paragraphs after the figure could fill it. By the break's offset. */
 export function fillsOf(texts: readonly string[], at: number, breaks: readonly number[], left: readonly number[], units: readonly LineUnit[], pitch: number): Map<number, NonNullable<Seam['fill']>> {
   const out = new Map<number, NonNullable<Seam['fill']>>();
@@ -62,6 +73,17 @@ const namePitch = (p: DocPart, points: number, paper: boolean): number => {
   if (pen) pen.font = `700 ${points * PT_PX}px ${familyOf(p.face)}`;
   const lines = pen ? Math.max(1, Math.ceil(pen.measureText(p.name).width / ((wordsTwips(p.setup) / 20) * PT_PX))) : 1;
   return (points * dressOf(p.setup, p.face, points).lineHeight * lines + (paper ? 0 : PARA_GAP_PT)) * PT_PX;
+};
+const singleIn = (p: DocPart, points: number): number => dressOf({ ...p.setup, lineSpacing: 1 }, p.face, points).lineHeight;
+// her name set as a head: its lines single, half its size under it (the room over it is the first unit's)
+const headName = (p: DocPart, points: number): number => {
+  let lines = 1;
+  if (p.nameSize) {   // (a size she picked may wrap it: measured, as namePitch does)
+    pen ??= document.createElement('canvas').getContext('2d');
+    if (pen) pen.font = `700 ${points * PT_PX}px ${familyOf(p.face)}`;
+    if (pen) lines = Math.max(1, Math.ceil(pen.measureText(p.name).width / ((wordsTwips(p.setup) / 20) * PT_PX)));
+  }
+  return points * (singleIn(p, points) * lines + 0.5) * PT_PX;
 };
 
 /** Whether the file takes this Section at all: words, or a name of its own, her Map's picture, or her Title Page (empty, it is still its page). */
@@ -90,14 +112,19 @@ export function framesOf(title: string | null, sections: readonly DocPart[], tex
     const newPage = prev !== null && (alone || turned || !!p.ownPage || !sameSetup(prev, p.setup));
     const flowGap = prev !== null && !newPage;
     let lead = 0;
-    if (title !== null && prev === null && !(p.titlePage && texts[i]!.trim()) && !p.own) lead += paper ? over(p.setup, WORD_FACE) : headingPitch(1, WORD_FACE, p.setup);
-    if (p.name && !p.bare) lead += p.nameSize ? namePitch(p, p.nameSize, !!paper) : paper ? over(p.setup, p.face) : headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
+    const titled = title !== null && prev === null && !(p.titlePage && texts[i]!.trim()) && !p.own;
+    if (titled) lead += paper ? over(p.setup, WORD_FACE) : headingPitch(1, WORD_FACE, p.setup);
     // her name a third down the page it begins (the first page's title with it), as the files set it
-    if (p.nameThird && holds(p, texts[i]!) && !p.titlePage && (prev === null ? title !== null || (!!p.name && !p.bare) : !!p.name && !p.bare && (!!p.ownPage || alone))) lead += Math.max(0, (paperOf(p.setup).h / 3 - pageBody(p.setup, any).top) * PT_PX);
+    const third = p.nameThird && holds(p, texts[i]!) && !p.titlePage && (prev === null ? title !== null || (!!p.name && !p.bare) : !!p.name && !p.bare && (!!p.ownPage || alone));
+    const roomed = !(paper || p.poem || p.titlePage), named = !p.name || p.bare ? 0 : p.nameSize || headingPoints((title !== null ? 2 : 1) + p.level);
+    const asHead = roomed && !third && named ? named * PT_PX : 0;
+    if (named) lead += asHead ? headName(p, named) : p.nameSize ? namePitch(p, p.nameSize, !!paper) : paper ? over(p.setup, p.face) : headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
+    if (asHead && titled) lead += Math.max(0, asHead * 1.5 - PARA_GAP_PT * PT_PX);   // (the title's own room after it is within the title's pitch: the file takes the larger of the two)
+    if (third) lead += Math.max(0, (paperOf(p.setup).h / 3 - pageBody(p.setup, any).top) * PT_PX);
     if (again && holds(p, texts[i]!) && !p.titlePage && !p.abstract && !p.hang) { again = false; lead += over(p.setup, p.face); }
     if (holds(p, texts[i]!)) { prev = p.setup; alone = turned || !!p.endsPage; }
     const H = pageBody(p.setup, any).body * PT_PX, apart = oneSpaced(p) ? over({ ...p.setup, lineSpacing: 1 }, p.face) : 0;
-    return { H, newPage, flowGap, lead, spacing: apart ? 1 : Math.max(1, p.setup.lineSpacing), ...(apart ? { apart } : {}), ...(paper ? { paper: true as const } : {}), ...(p.tight !== undefined ? { tight: p.tight } : {}), ...(p.titlePage ? { named: true } : {}), ...(p.poem ? { keep: true } : {}), ...(p.ownPage && p.name && !p.bare && !p.built && !p.hang ? { named: true } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
+    return { H, newPage, flowGap, lead, spacing: apart ? 1 : Math.max(1, p.setup.lineSpacing), ...(apart ? { apart } : {}), ...(paper ? { paper: true as const } : {}), ...(p.tight !== undefined ? { tight: p.tight } : {}), ...(p.titlePage ? { named: true } : {}), ...(p.poem ? { keep: true } : {}), ...(p.ownPage && p.name && !p.bare && !p.built && !p.hang ? { named: true } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}), ...(roomed ? { heads: { px: dressFor(p).headsPx!, single: singleIn(p, p.points), ...(asHead ? { name: asHead } : titled || named ? { under: true as const } : {}) } } : {}) };
   });
 }
 export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame, figs: readonly FigBlock[] = [], notes: SectionNotes | null = null): LineUnit[] {
@@ -111,8 +138,14 @@ export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f:
     if (fig.own.has(out[i]!.base)) out[i] = { ...out[i]!, hang: 0, ...(i ? { before: gap } : {}) };
     else if (i && fig.own.has(out[i - 1]!.base)) out[i] = { ...out[i]!, before: gap };   // (and the room a paragraph leaves under it, as both files have it)
   }
+  if (f.heads) headRoom(out, f.heads, gap);
   if (!out.length && f.named) return [{ h: 0, n: 1, starts: [0], base: 0, hang: 0, lead: f.lead }];
-  if (out.length && (f.lead || f.flowGap)) out[0] = { ...out[0]!, lead: f.lead, ...(f.flowGap ? { before: gap } : {}) };
+  if (out.length && (f.lead || f.flowGap)) {
+    // what stands at this Section's top, where it is a head: her name, or her heading with none printed over it
+    const h = f.heads, first = out[0]!, top = h ? h.name ?? (first.head ? h.px[first.head - 1]! : 0) : 0;
+    const more = h?.under && first.head ? Math.max(0, h.px[first.head - 1]! * 1.5 - PARA_GAP_PT * PT_PX) : 0;
+    out[0] = { ...first, lead: f.lead + more, ...(f.flowGap ? { before: Math.max(gap, top * 1.5) } : {}) };
+  }
   if (f.apart) out.forEach((u, i) => { out[i] = i ? { ...u, before: f.apart } : { ...u, lead: f.lead ? f.lead + f.apart! : 0 }; });   // (under her list's name, at a page's top too)
   return out;
 }

@@ -144,6 +144,9 @@ export interface Block {
   verse?: (number | null)[];
   /** a heading's size in the PDF, in points, where it is not the text's own */
   size?: number;
+  /** A SECTION'S NAME OR A HEADING OF HERS SET AS A HEAD (Fable, Dec 27): the room over it one and a half times its size and under it half, single-spaced, none at the head of a sheet, and none of its own
+   *  straight under another head (a name keeps its own). A paper guide, a poem, a Title Page and an in-world document keep their own books' rules, and so does a submission (store/submission.ts) */
+  headRoom?: true;
   /** the first block of this Section (the PDF reads its page) */
   section?: string;
   /** where the Word file marks her Sections, so it comes back as the same ones (store/importFile/docx.ts): 'Title', 'Name0'..'Name2' on a Section's name, 'Start0'..'Start2' on an unnamed Section's first block */
@@ -524,7 +527,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const titled = (): Block => (paper ? { align: 'center', lead: 'next', mark: 'Title', lines: [[seg(title!, {}, paper === 'apa' ? { bold: true } : {})]] } : { ...head(title!, 1, undefined, big ? big + 3 : undefined), ...(chosen.some((p) => p.nameAt === 'center') ? { align: 'center' as const } : {}), mark: 'Title' });   // (over centred names the title is centred too)
   if (title !== null && !covered && !under) body.push(titled());
   if (plan && plan.rows.length > 0) {
-    body.push(head(plan.label, base));
+    body.push({ ...head(plan.label, base), ...(paper ? {} : { headRoom: true as const }) });
     for (const r of plan.rows) body.push({ list: true, ...(r.depth ? { depth: r.depth } : {}), lines: [[seg(`${r.number} ${r.title}`, {})]] });
   }
   const counters = { fn: 0, en: 0 };
@@ -624,6 +627,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       b.lead = after && !after.heading && !opens(after) ? 'next' : 'self';
     });
     const deep = Math.max(0, Math.min(2, p.level));
+    const keeps = !!(paper || p.poem || p.titlePage || p.story);   // its heads keep their own books' rules
     if (name) {
       const named = head(name, base + deep, p.face, paper ? undefined : p.headSize, p.dress);
       if (paper) {
@@ -633,7 +637,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
         if (p.hang || (paper === 'apa' && (deep === 0 || p.abstract))) named.align = 'center';
       }
       if (p.nameAt) { if (p.nameAt === 'center') named.align = 'center'; else delete named.align; }
-      body.push({ ...named, mark: `Name${deep}` });
+      body.push({ ...named, mark: `Name${deep}`, ...(keeps ? {} : { headRoom: true as const }) });
     }
     if (p.wordIndex && words.length > 0) {
       // Word lays its two columns under a break of its own: a mark of hers in the field's own first paragraph leaves a blank line over the first letter (seen in Word), so it goes in the paragraph above
@@ -642,7 +646,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       words[0].fieldStart = true; words[words.length - 1].fieldEnd = true;
     }
     // a Heading 1 of her own, inside the words, is marked too: a reader would take an unmarked one for a new chapter added in Word
-    body.push(...words.map((w) => (w.heading === 1 ? { ...w, mark: 'Keep' } : w)), ...foot);
+    body.push(...words.map((w) => (w.heading ? { ...w, ...(w.heading === 1 ? { mark: 'Keep' } : {}), ...(keeps ? {} : { headRoom: true as const }) } : w)), ...foot);
     if (!name && body.length > from) body[from] = { ...body[from]!, mark: `${p.titlePage ? 'Cover' : 'Start'}${deep}`, ...(p.name.trim() ? { said: p.name.trim() } : {}), ...(covered && p === first ? { saidTitle: title! } : {}) };
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
     if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh || ((p.ownPage || ended) && before === group) || (p.endsPage && before === -1 && !!plan?.rows.length) ? { fresh: true } : {}) };
@@ -653,12 +657,13 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const tail = body.length;
   body.push(...ends);
   if (attach && attach.items.length > 0) {
-    body.push(head(attach.label, base));
+    const roomed = (w: Block): Block => (w.heading && !paper ? { ...w, headRoom: true } : w);
+    body.push(roomed(head(attach.label, base)));
     for (const a of attach.items as DocxAsset[]) {
-      body.push(head(a.title, base + 1));
+      body.push(roomed(head(a.title, base + 1)));
       const made = a.plain ? literal(a.txt, {}) : prose(trimTail(a.src ?? a.md), {}, new Map(), a.figures, { breaks }).flatMap((w) => paragraph(w, shaped?.firstLine, !!shaped?.justify));
       if (shaped?.firstLine && !paper) flushFirst(made, true);
-      body.push(...made);
+      body.push(...made.map(roomed));
     }
   }
   if (ended && !real && body.length > tail) body[tail] = { ...body[tail]!, fresh: true };   // (the writers of real notes set this themselves: their endnotes are not in `body`)
@@ -673,7 +678,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       if (points) b.size = points;
       for (const s of b.lines.flat()) if (!s.note && !s.cm) { if (points) s.points = points; if (heads.nameCaps) s.caps = true; }
     }
-    if (heads.nameThird && ((named && b.fresh) || (i === 0 && (named || b.mark === 'Title')))) b.third = true;
+    if (heads.nameThird && ((named && b.fresh) || (i === 0 && (named || b.mark === 'Title')))) { b.third = true; delete b.headRoom; }   // (a name a third down has its own room)
   });
   // HER CHAPTER OPENINGS: where a name above begins a page (the file's first name among them, under its title or alone), or the title does and there is no name under it
   body.forEach((b, i) => {

@@ -24,6 +24,8 @@ export interface LineUnit {
   keep?: boolean;
   /** A HEADING of hers (the file's heading styles keep with the next paragraph): never left at a page's foot without the first two lines of what follows it. */
   next?: boolean;
+  /** Its level (1 to 6): the room about it goes by its own size (components/usePageBreaks.ts headRoom). */
+  head?: number;
   /** The room the footnotes cited on each of its lines take at that page's foot (store/pageNotes.ts); absent: none. */
   notes?: number[];
 }
@@ -104,7 +106,7 @@ export function paragraphUnits(lines: readonly string[], units: readonly LineUni
       for (const s of u.starts) cur.starts.push(u.base - cur.base + s);
       return;
     }
-    cur = { h: u.h, n: Math.max(1, u.n), starts: [...u.starts], base: u.base, ...(blank && out.length ? { before: gap + room } : {}), ...(u.notes ? { notes: [...u.notes] } : {}), ...(HEADING_LINE.test(line) ? { next: true } : {}) };
+    cur = { h: u.h, n: Math.max(1, u.n), starts: [...u.starts], base: u.base, ...(blank && out.length ? { before: gap + room } : {}), ...(u.notes ? { notes: [...u.notes] } : {}), ...(HEADING_LINE.test(line) ? { next: true, head: /#+/.exec(line)![0].length } : {}) };
     out.push(cur);
     blank = false; room = 0; joins = !own;
   });

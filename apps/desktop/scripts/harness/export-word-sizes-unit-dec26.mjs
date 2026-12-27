@@ -109,7 +109,9 @@ try {
     if (l.para && next.para === l.para) same.push(l.y - next.y);
     if (isHead(l) && l.size === 14 && next.para) under.push(l.y - next.y);
   });
-  ok('WS3 lines stand 20.24 apart in her words, and 25.76 under a heading (then the paragraph\'s 12)', same.length > 60 && same.every((d) => near(d, 20.24)) && under.length >= 3 && under.every((d) => near(d, 25.76 + 12)), { same: [...new Set(same.map((d) => d.toFixed(2)))], under: under.map((d) => d.toFixed(2)) });
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:45 am: above a Section's name one and a half times what is under it: under a 14 pt heading its own single line and 7 pt, her spacing not multiplied into it). The line as it stood:
+  //> ok('WS3 lines stand 20.24 apart in her words, and 25.76 under a heading (then the paragraph\'s 12)', same.length > 60 && same.every((d) => near(d, 20.24)) && under.length >= 3 && under.every((d) => near(d, 25.76 + 12)), { same: [...new Set(same.map((d) => d.toFixed(2)))], under: under.map((d) => d.toFixed(2)) });
+  ok('WS3 lines stand 20.24 apart in her words, and under a heading its single 16.1 and 7', same.length > 60 && same.every((d) => near(d, 20.24)) && under.length >= 3 && under.every((d) => near(d, 16.1 + 7)), { same: [...new Set(same.map((d) => d.toFixed(2)))], under: under.map((d) => d.toFixed(2)) });
 
   const byPara = new Map();
   for (const l of body) if (l.para) { if (!byPara.has(l.para)) byPara.set(l.para, []); byPara.get(l.para).push(l.pg); }

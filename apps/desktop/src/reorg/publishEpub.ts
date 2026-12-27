@@ -4,7 +4,7 @@
 //   - Notes as an e-book's own: a press on the number opens the note (epub:type noteref and footnote). Endnotes stand at the book's end, as in her other files.
 //   - Her figures, pictures, Map and Family Tree as files of their own, with their Descriptions; a table stays a table; a portrait stands beside its person.
 //   - A Title Page is the title page. Nothing is invented: the title is the file's Name, and an author only where a Title Page going out names one, or what the window holds for it (her own words).
-import { DROP_CSS, chosenParts, layNotes, nameStyle, openingHtml, planBlock, webLook, webParas, webPicks, webScenes, type PubAsset, type PubAttach, type PubPlan } from './publishingText';
+import { DROP_CSS, HEAD_CSS, chosenParts, headsIn, headsOwn, layNotes, nameStyle, openingHtml, planBlock, webLook, webParas, webPicks, webScenes, type PubAsset, type PubAttach, type PubPlan } from './publishingText';
 import { inlineHtml } from './publishingHtml';
 import { readyArt } from '../store/figureArt';
 import { jpegUrl, type OutFigure } from '../store/figureOut';
@@ -84,7 +84,8 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
       if (page) { chapters.push({ id: p.id, html: page, toc: name, level }); last = chapters.length - 1; }
       continue;
     }
-    const head = name && !p.bare ? `<h${level + 1}${at}>${esc(name)}</h${level + 1}>` : '';
+    const own = headsOwn(p);
+    const head = name && !p.bare ? `<h${level + 1}${at}${own ? ' data-own-rules=""' : ''}>${esc(name)}</h${level + 1}>` : '';
     let body = '', foot = '';
     if (p.contents && p.toc) {
       body = `<ul class="contents">${p.toc.map((r) => `<li style="margin-left:${r.level * 1.5}em"><a data-toc="${esc(r.id)}">${esc(r.name)}</a></li>`).join('')}</ul>`;
@@ -96,6 +97,7 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
       foot = laid.foot.map(noteBlock).join('');
       ends.push(...laid.end);
     }
+    body = headsIn(body, !!head, own);   // (her headings as the style reads them: publishingText.ts)
     // a book's own page is laid as a book lays it (the style below; a reader's device may refuse it without harm)
     if (p.matter && body) body = `<div class="book-${p.matter}">${body}</div>`;
     if (!head && !body && !foot) continue;
@@ -108,7 +110,7 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
   if (endAt >= 0) chapters[endAt]!.html += `<section class="ends" data-ep="endnotes">${ends.map(noteBlock).join('')}</section>`;
   if (attach && attach.items.length > 0) {
     const items = attach.items as ReadonlyArray<PubAsset & Held>;
-    chapters.push({ id: '', toc: attach.label, level: 0, html: `<h1>${esc(attach.label)}</h1>${items.map((a) => `<h2>${esc(a.title)}</h2>${put(webScenes(a.figures && a.webHeld !== undefined ? a.webHeld : a.html, picks?.breaks), a.figures)}`).join('')}` });
+    chapters.push({ id: '', toc: attach.label, level: 0, html: headsIn(`<h1>${esc(attach.label)}</h1>${items.map((a) => `<h2>${esc(a.title)}</h2>${put(webScenes(a.figures && a.webHeld !== undefined ? a.webHeld : a.html, picks?.breaks), a.figures)}`).join('')}`, false, false) });
   }
   // a note her words never point to (its line stands at the Section's end, its number nowhere) has no place to go back to: that arrow is left out, for a link to nothing makes the book a faulty one
   const marked = new Set(chapters.flatMap((c) => Array.from(c.html.matchAll(/ id="((?:fn|en)ref-\w+)"/g), (m) => m[1]!)));
@@ -152,7 +154,7 @@ export async function epubBytes(doc: PubDoc, ids: readonly string[] | null, plan
   if (parts.some((p) => p.matter)) css = `${BOOK_PAGES}${css}`;
   if (laid.chapters.some((c) => c.html.includes('<p class="wz-drop"'))) css += DROP_CSS;
   const cover = hers.cover ? { data: hers.cover.jpeg, w: hers.cover.pw, h: hers.cover.ph } : undefined;
-  return epubFile({ css, fonts, cover, seed: doc.docId ?? doc.parts[0]?.id ?? '', title, author: hers.author ?? laid.author, images: laid.images, chapters: laid.chapters.map((c) => ({ body: xhtmlOf(c.html), toc: c.toc, level: c.level })) });
+  return epubFile({ css, heads: HEAD_CSS, fonts, cover, seed: doc.docId ?? doc.parts[0]?.id ?? '', title, author: hers.author ?? laid.author, images: laid.images, chapters: laid.chapters.map((c) => ({ body: xhtmlOf(c.html), toc: c.toc, level: c.level })) });
 }
 
 const BOOK_PAGES = '.book-copyright{font-size:.75em;margin-top:60%}.book-dedication{text-align:center;font-style:italic;margin-top:30%}.book-epigraph{margin:30% 12% 0}.book-epigraph p:last-child{text-align:right}.book-copyright p,.book-dedication p,.book-epigraph p{text-indent:0}\n';

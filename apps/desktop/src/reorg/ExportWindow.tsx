@@ -10,7 +10,7 @@ import { subscribe } from '../store/persistence';
 import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { getWriteQuiet } from '../flux3/jackIn';
 import { fillPictures } from '../store/figureArt';
-import { chosenParts, publicationText } from './publishingText';
+import { chosenParts, paperGuide, publicationText } from './publishingText';
 import { homeOf, readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationPrint, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, wordWillAsk, downloadProsePdf, downloadEpub, downloadPublication, copyPublication, commentsOf, type PubDoc } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
@@ -396,7 +396,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
                   {view ? <BookPages sides={view} /> : shown?.[at] && <PdfSheet page={shown[at]} />}
                   {asBook && way === 'docx' && first && <WordSpread box={paperOf({ stock: format.setup?.stock })} data-export-marked={marked ? '' : undefined} {...sheetAs(format)} style={{ ...sheetStyle(first, laid), fontFamily: first.face ? `'${first.face}', serif` : "'Times New Roman', Times, serif" }} html={sheetHtml(marked || opens, 1)} />}
                   {!submitting && !asBook && (way === 'docx' || way === 'html') && first && (
-                    <div className="wz-export-sheet wz-export-word" data-export-sheet={way} data-export-marked={marked ? '' : undefined} {...(way === 'docx' ? sheetAs(format) : {})} style={{ ...(way === 'docx' ? sheetStyle(first) : {}), fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : first.face ? `'${first.face}', serif` : "'Times New Roman', Times, serif" }}
+                    <div className="wz-export-sheet wz-export-word" data-export-sheet={way} data-export-marked={marked ? '' : undefined} data-paper={way === 'docx' && paperGuide(chosen) ? '' : undefined} {...(way === 'docx' ? sheetAs(format) : {})} style={{ ...(way === 'docx' ? sheetStyle(first) : {}), fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : first.face ? `'${first.face}', serif` : "'Times New Roman', Times, serif" }}
                       dangerouslySetInnerHTML={{ __html: sheetHtml(marked || opens) }} />
                   )}
                   {coverShows && at === 0 && <CoverSheet url={coverUrl} />}
