@@ -232,6 +232,13 @@ export function CoverSheet({ url }: { url: string }) {
   return <div className="wz-export-sheet wz-export-word wz-export-cover" data-export-sheet="cover"><img src={url} alt="" /></div>;
 }
 
+/** The name renameToTyped writes, as it stands: what a name field left empty gives back. */
+export function nameOf(entryId: string): string {
+  const e = getJournalEntry(entryId);
+  if (!e) return '';
+  const set = partsOfDoc(e).doc.set;
+  return set ? getProject(set.id)?.title ?? '' : e.pageSettings?.name ?? '';
+}
 /** "Rename the Page to This": the one place a typed file name becomes the Page's own (a made Doc's set title; a lone Page's own name). False: no such Page. */
 export function renameToTyped(entryId: string, typed: string): boolean {
   flushNow();

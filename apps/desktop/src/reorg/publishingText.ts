@@ -45,6 +45,14 @@ export interface PubPart {
   unsaid?: true;
   /** it is a Title Page, in whatever layout: it says its own title (coveredTitle), and a manuscript sets its own (reorg/submissionOut.ts) */
   titlePage?: true;
+  /** a Headline or Title Section, or a Resume's first: its first line goes out as the file's title (reorg/headline.ts) */
+  headline?: true;
+  /** the Title row of the window (reorg/docFormat.ts): where the title stands, its size in points, and the author to say under it */
+  titleAt?: 'left' | 'center' | 'none';
+  titleSize?: number;
+  byline?: string;
+  /** a lone Page: its name is its title, and the by-line stands under it */
+  lone?: true;
   /** the paper guide its Doc is under: Word and the PDF set it that way (paperGuide) */
   guide?: PaperGuide;
   /** MLA's heading block, her name and the rest at the top of page 1: never indented, and her title goes under it */
@@ -152,6 +160,8 @@ export function headsIn(body: string, named: boolean, own: boolean): string {
 }
 export const headsOwn = (p: PubPart): boolean => { const q = p as PubPart & { poem?: true; blockHead?: boolean }; return !!(q.poem || q.story || q.titlePage || q.blockHead); };
 
+/** A heading wearing `css` over whatever style it has of its own (one `style`, so an e-book's page stays sound). */
+export const headStyled = (h: string, css: string): string => (css ? h.replace(/^<h([1-6])([^>]*)>/, (_m, n: string, a: string) => (/style="/.test(a) ? `<h${n}${a.replace(/style="([^"]*)"/, (_s, v: string) => `style="${v};${css}"`)}>` : `<h${n}${a} style="${css}">`)) : h);
 /** The web page for a fragment: whole (doctype, charset, title), one plain readable style, nothing from the app. */
 export function wrapHtml(title: string, body: string): string {
   return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>body{max-width:40em;margin:2.5em auto;padding:0 1.25em;font:1.1rem/1.65 Georgia,'Times New Roman',serif;color:#1b1d1f;background:#fff}p{margin:0 0 1em}${HEAD_CSS}div[style="break-before:page"]+*{margin-top:0}${body.includes('<p class="wz-drop"') ? DROP_CSS : ''}</style>\n</head>\n<body>\n${body}</body>\n</html>\n`;
@@ -175,7 +185,7 @@ function withLists(picked: PubPart[]): PubPart[] {
   return made.flatMap((p, i) => {
     if (!p.contents) return [p];
     // (a Map with no land to draw puts nothing in the file, so it is not listed)
-    const toc = made.slice(i + 1).map((x) => (x.listed && (!x.name.trim() || (x.unsaid && x.bare)) ? { ...x, name: x.listed, bare: undefined } : x)).filter((x) => x.name.trim() && !(x.bare && !x.html.trim()) && (!x.matter || x.matter === 'about')).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...((x.bare && x.matter !== 'about') || x.pictured ? { bare: true } : {}) }));
+    const toc = made.slice(i + 1).map((x) => (x.listed && (!x.name.trim() || ((x.unsaid || x.headline) && x.bare)) ? { ...x, name: x.listed, bare: undefined } : x)).filter((x) => x.name.trim() && !(x.bare && !x.html.trim()) && (!x.matter || x.matter === 'about')).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...((x.bare && x.matter !== 'about') || x.pictured ? { bare: true } : {}) }));
     return toc.length ? [{ ...p, toc, ...contentsWords(toc) }] : [];
   });
 }
@@ -228,7 +238,7 @@ export const paperGuide = (chosen: readonly PubPart[]): PaperGuide | null => {
   return g && written.every((p) => p.guide === g) ? g : null;
 };
 /** the Front Matter she has written says the title as a Title Page does (Fable, Dec 27, 4:21 am: it stood twice on the first sheet of a novel) */
-export const coveredTitle = (chosen: readonly PubPart[]): boolean => { const first = chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim())); return !!first && (!!first.titlePage || (!!first.md.trim() && first.name.trim().toLowerCase() === 'front matter')); };
+export const coveredTitle = (chosen: readonly PubPart[]): boolean => { if (chosen.some((p) => p.headline && p.md.trim()) && !chosen.some((p) => (p as { opens?: boolean }).opens)) return true; /* (her headline says it; a book of Pages keeps its own title) */ const first = chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim())); return !!first && (!!first.titlePage || (!!first.md.trim() && first.name.trim().toLowerCase() === 'front matter')); };
 
 // HER CHAPTER OPENINGS (Fable, Dec 26; L124): the first paragraph after a name that begins a page, as a Drop Cap or Small Capitals. What goes into each, read once for every writer
 /** A drop cap is the letter her paragraph opens with, any quotation mark before it going down with it; null where it opens with anything else. */
@@ -387,7 +397,13 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   let begun = false, ended = false, headed = false;   // headed: a page began with a name and no words under it (a Page's name in a Project): the next name begins that page too
   let ran: PubPart['apart'];   // (the words last printed were a Section that stands apart, and what of hers stands at their foot)
   const planned = !!plan && plan.rows.length > 0;
-  if (title !== null && !coveredTitle(chosen)) blocks.push(picks?.nameAt === 'center' ? head(title, 1).replace('>', () => ' style="text-align:center">') : head(title, 1));   // (over centred names the title is centred too)
+  // HER TITLE ROW (Fable, Dec 27, 4:05): at the left, centred or none, its size and "by <her author>" under it (a web page's alone: Markdown and plain text have no look to set)
+  const set = chosen.find((p) => p.titleAt || p.titleSize || p.byline);
+  const titleAt = set?.titleAt === 'center' || (!set?.titleAt && picks?.nameAt === 'center') ? 'center' : undefined;   // (over centred names the title is centred too)
+  const titleCss = format === 'html' ? [titleAt ? 'text-align:center' : '', set?.titleSize ? `font-size:${set.titleSize}pt` : ''].filter(Boolean).join(';') : '';
+  const styled = (h: string): string => headStyled(h, titleCss);
+  const by = (centre: boolean): string => `<p class="wz-byline" style="text-indent:0;margin:0 0 1em${centre ? ';text-align:center' : ''}">by ${esc(set!.byline!)}</p>`;
+  if (title !== null && !coveredTitle(chosen) && set?.titleAt !== 'none') { blocks.push(styled(head(title, 1))); if (set?.byline && format === 'html') blocks.push(by(!!titleAt)); }
   if (plan && plan.rows.length > 0) blocks.push(head(plan.label, base), planBlock(plan, format));
   const counters = { fn: 0, en: 0 };
   const first = new Set<string>();
@@ -409,11 +425,14 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
     // a break between Sections that would run into each other: the web page's as her typed breaks are set, plain text's and Markdown's an empty line (a Markdown reader shows one only where it is written)
     const stands = !!p.apart && !!ran && printed && !titled && !ran.foot && !p.apart.top && !ended && !picks?.ownPage && !q.ownPage && !q.fresh;
     if (stands && shown) shown = format === 'html' ? `${webScenes('<p class="wz-break" style="text-align:center;text-indent:0">*</p>', picks?.breaks ?? 'space')}\n${shown}` : format === 'md' ? `&nbsp;\n\n${shown}` : `\n${shown}`;
+    // HER HEADLINE GOES OUT AS THE TITLE: its first line at the title's size and side, the by-line under it
+    if (p.headline && format === 'html' && shown) shown = shown.replace(/<h1[^>]*>[\s\S]*?<\/h1>/, (h) => `${styled(h)}${set?.byline ? by(!!titleAt) : ''}`);
     if (printed || titled) ran = printed ? p.apart : undefined;
     ended = !!q.endsPage;
     if (picks?.ownPage && begun) blocks.push('<div style="break-before:page"></div>');   // (printed, each Section begins a page)
     begun = true;
     if (name && !p.bare) { blocks.push(head(name, base + Math.max(0, Math.min(2, p.level))).replace('>', () => `${nameStyle(picks)}>`).replace(/>/, () => (format === 'html' && headsOwn(p) ? ' data-own-rules="">' : '>'))); }
+    if (p.lone && set?.byline && format === 'html' && name && !p.bare) blocks.push(by(picks?.nameAt === 'center'));   // (a lone Page's name is its title)
     if (shown) blocks.push(format === 'html' ? headsIn(shown, !!name && !p.bare, headsOwn(p)) : shown);
     if (laid.foot.length > 0) blocks.push(laid.foot.join('\n'));
   }

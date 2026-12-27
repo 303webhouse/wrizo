@@ -107,16 +107,19 @@ export function framesOf(title: string | null, sections: readonly DocPart[], tex
   // a paper guide: its titles and headings are lines of 12 pt, and APA says her title once more over the first page of text (store/proseDoc.ts)
   const paper = parts.find((p) => p.paper)?.paper, over = (setup: PageSetup, face: string): number => 12 * dressOf(setup, face, 12).lineHeight * PT_PX;
   let again = paper === 'apa' && !!parts.find((p, i) => holds(p, texts[i]!))?.titlePage;
+  const headline = parts.some((p, i) => p.headline && texts[i]!.trim() !== '');   // her Headline is the title (publishingText.ts coveredTitle)
   return parts.map((p, i) => {
     const turned = !!p.map?.turned;
     // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25, 4:36 and 5:31 pm), and every chapter of a book (Nick, 9:47 pm), no switch; the Word file and the PDF have the same rule (store/proseDoc.ts). The parts of a single Poem, a short story and an essay run on
     const newPage = prev !== null && (alone || turned || !!p.ownPage || !sameSetup(prev, p.setup));
     const flowGap = prev !== null && !newPage;
     let lead = 0;
-    const titled = title !== null && prev === null && !((p.titlePage || p.name.trim().toLowerCase() === 'front matter') && texts[i]!.trim()) && !p.own;   // (publishingText.ts coveredTitle)
-    if (titled) lead += paper ? over(p.setup, WORD_FACE) : headingPitch(1, WORD_FACE, p.setup);
+    const titled = title !== null && prev === null && p.titleAt !== 'none' && !headline && !((p.titlePage || p.name.trim().toLowerCase() === 'front matter') && texts[i]!.trim()) && !p.own;   // (publishingText.ts coveredTitle)
+    if (titled) lead += p.titleSize ? (p.titleSize * singleIn(p, p.titleSize) * Math.max(1, p.setup.lineSpacing) + (paper ? 0 : PARA_GAP_PT)) * PT_PX : paper ? over(p.setup, WORD_FACE) : headingPitch(1, WORD_FACE, p.setup);
+    // the by-line under it, and under her Headline or a lone Page's name: a line of her words
+    if (p.byline && (titled || (p.headline && texts[i]!.trim()) || (p.lone && !p.bare && !!p.name))) lead += (p.points * singleIn(p, p.points) * Math.max(1, p.setup.lineSpacing) + (paper ? 0 : PARA_GAP_PT)) * PT_PX;
     // her name a third down the page it begins (the first page's title with it), as the files set it
-    const third = p.nameThird && holds(p, texts[i]!) && !p.titlePage && (prev === null ? title !== null || (!!p.name && !p.bare) : !!p.name && !p.bare && (!!p.ownPage || alone));
+    const third = p.nameThird && holds(p, texts[i]!) && !p.titlePage && (prev === null ? titled || (!!p.name && !p.bare) : !!p.name && !p.bare && (!!p.ownPage || alone));
     const roomed = !(paper || p.poem || p.titlePage), named = !p.name || p.bare ? 0 : p.nameSize || headingPoints((title !== null ? 2 : 1) + p.level);
     const asHead = roomed && !third && named ? named * PT_PX : 0;
     if (named) lead += asHead ? headName(p, named) : p.nameSize ? namePitch(p, p.nameSize, !!paper) : paper ? over(p.setup, p.face) : headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);

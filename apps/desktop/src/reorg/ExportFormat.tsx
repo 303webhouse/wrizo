@@ -1,21 +1,24 @@
 // THE WHOLE DOCUMENT, SET AS SHE WANTS IT (Nick, Dec 25, 10:12 pm). One group in the Export window, in this Page's and in This Project's: the font and its size, both edges or one, first lines, the Sections' names, a new page for each. It
 // is laid over the whole file (reorg/docFormat.ts) and nothing of it is written on a Page; This Page's picks are kept with it (reorg/exportMemory.ts), This Project's go with the window. A row shows what the document has until she picks; one press puts all of it back. The paper is one of them, in Word and the PDF:
 // a list, Letter, A4 and a printed book's three sizes (Fable, Dec 26). Under one shut line, More, what most files never need: her Sections' names (their size, capitals, a third down their page) and how the breaks between her scenes are printed, where she has any; the line says what is picked there.
-// An e-book's cover and its author (Fable, Dec 26; reorg/bookCover.ts) stand first in the group: the book's own, not its setting, so the press that puts the setting back leaves them.
+// Her Title row stands first (Fable, Dec 27, 4:05; reorg/titleFacts.ts): at the left, centred or none, or the Page's name where it has none; its size and a by-line under More.
+// An e-book's cover and its author (Fable, Dec 26; reorg/bookCover.ts) stand next: the book's own, not its setting, so the press that puts the setting back leaves them.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { ROSTER, deviceFace, ensureFaceLoaded, faceStack, storedFaceFor } from '../store/fontRoster';
 import { useInstalledFonts } from '../store/installedFonts';
-import { WORD_FACE, WORD_POINTS, paperOf } from '../store/pageGeometry';
+import { WORD_FACE, WORD_POINTS, headingPoints, paperOf } from '../store/pageGeometry';
 import { pdfCanSet } from '../store/pdfFaces';
 import { isBook, type PageSetup, type Stock } from '../store/proseDoc';
 import { readCover, type Cover } from './bookCover';
 import { PaperIcon, PictureIcon } from './exportArt';
 import { AppSwitch } from '../components/settings/Seg';
-import { formatNow, hasNames, hasScenes, isFormatted, oneWorkingName, verseAlone, withFormat, type DocFormat, type Way } from './docFormat';
+import { formatNow, hasNames, hasScenes, isFormatted, isLone, oneWorkingName, verseAlone, withFormat, type DocFormat, type Way } from './docFormat';
 import type { SceneAs } from '../store/markRuns';
 import type { PubDoc } from './publishing';
-import { chosenParts } from './publishingText';
+import { chosenParts, paperGuide } from './publishingText';
+import { titleKind } from './titleFacts';
+import { nameOf, renameToTyped } from './exportShell';
 
 const LEAST = 6, MOST = 72, NAME_MOST = 36;
 const PAPERS: readonly (readonly [Stock, DeskTermId])[] = [['letter', 'formatLetter'], ['a4', 'formatA4'], ['5x8', 'formatPaper5x8'], ['55x85', 'formatPaper55x85'], ['6x9', 'formatPaper6x9']];
@@ -46,7 +49,40 @@ function HeadField({ side, value, set }: { side: 'left' | 'right'; value: string
   );
 }
 
-export function ExportFormat({ doc, ids, value, onChange, way, project = false, cover, author, heads }: {
+/** "Name This Page": what she types there names the Page, as naming it anywhere does, and the title stands in the preview as she types. Emptied, the name it had comes back. */
+export function NameField({ entryId, onNamed, onNaming }: { entryId: string; onNamed: () => void; onNaming: (on: boolean) => void }) {
+  const { t } = useDeskLexicon();
+  const [typed, setTyped] = useState('');
+  const timer = useRef<number | undefined>(undefined), before = useRef<string | null>(null), waiting = useRef<string | null>(null), latest = useRef(() => {});
+  latest.current = () => {
+    window.clearTimeout(timer.current);
+    const v = waiting.current;
+    if (v === null) return;
+    waiting.current = null;
+    if (renameToTyped(entryId, v.trim() || (before.current ?? ''))) onNamed();
+  };
+  useEffect(() => () => latest.current(), []);
+  return (
+    <div className="wz-page-setup-row" data-format-row="title">
+      <label className="wz-page-setup-label" htmlFor="wz-export-title-name">{t('formatTitleRow')}</label>
+      <input data-curls="" id="wz-export-title-name" type="text" autoComplete="off" className="wz-page-setup-text wz-export-author" data-export-title-name="" placeholder={t('formatNamePage')} value={typed}
+        onFocus={() => { before.current ??= nameOf(entryId); onNaming(true); }}
+        onChange={(e) => { setTyped(e.target.value); waiting.current = e.target.value; window.clearTimeout(timer.current); timer.current = window.setTimeout(() => latest.current(), 300); }}
+        onBlur={() => { latest.current(); onNaming(false); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); e.currentTarget.blur(); } }} />
+    </div>
+  );
+}
+
+export interface TitleUi {
+  /** the Page a name typed in the row names; absent: This Project's, which has its name */
+  entryId?: string;
+  /** who wrote it, for the by-line, where this way has no Author field of its own above */
+  author?: { value: string; set: (v: string) => void };
+  /** a name was written: the window reads the Page again */
+  onNamed: () => void;
+}
+
+export function ExportFormat({ doc, ids, value, onChange, way, project = false, cover, author, heads, title }: {
   /** as read, before her picks; the parts going out (null: all) */
   doc: PubDoc; ids: readonly string[] | null; value: DocFormat; onChange: (next: DocFormat) => void;
   /** a PDF, a web page and an e-book have a plain face of their own, and only the faces that can travel in them are listed; a web page and an e-book have no pages to begin */
@@ -59,6 +95,8 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   author?: { value: string; set: (v: string) => void };
   /** a printed book's two running heads, which stand where the one Header field did (This Project's rows; a Page's are under its Page Settings) */
   heads?: Heads;
+  /** her Title row */
+  title?: TitleUi;
 }) {
   const { t } = useDeskLexicon();
   const [faces, setFaces] = useState(false);
@@ -70,6 +108,8 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   const paperList = useRef<HTMLDivElement>(null), paperDoor = useRef<HTMLButtonElement>(null);
   const [more, setMore] = useState(false);
   const [typedName, setTypedName] = useState<string | null>(null);
+  const [typedTitle, setTypedTitle] = useState<string | null>(null);
+  const [naming, setNaming] = useState(false);   // the Title field stays while she is in it, though the Page has its name by then
   const moreRows = useRef<HTMLDivElement>(null);
   const installed = useInstalledFonts();
   const web = way === 'html' || way === 'epub', pdf = way === 'pdf';
@@ -109,6 +149,14 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
     if (letter) { [...rows.slice(at + 1), ...rows.slice(0, at + 1)].find((r) => (r.textContent ?? '').toLowerCase().startsWith(e.key.toLowerCase()))?.focus(); return; }
     rows[e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]?.focus();
   };
+  // HER TITLE ROW (reorg/titleFacts.ts): what heads the file. A Title Page or a heading of her own says it, and the row stands aside; nothing does, and it holds the Page's name instead
+  const kind = title ? titleKind(doc, ids) : null, lone = isLone(doc), guide = !!paperGuide(chosenParts(doc.parts, ids));
+  // (an e-book's pages have no file title over them: its row stands where a heading of the file's is the title)
+  const titled = !!kind && kind !== 'covered' && kind !== 'headed' && (kind !== 'unnamed' || !!title?.entryId) && (way !== 'epub' || kind !== 'doc');
+  const titleAt = value.titleAt ?? (lone && value.names ? value.names : value.names === 'center' || (guide && !lone) ? 'center' : 'left');
+  const titlePts = value.titleSize ?? (guide ? 12 : headingPoints(1));
+  const titleSize = (n: number) => pick({ titleSize: Math.max(LEAST, Math.min(MOST, Math.round(n))) });
+  const keepTitle = () => { const n = Number((typedTitle ?? '').trim()); if (typedTitle !== null && typedTitle.trim() && Number.isFinite(n) && n >= LEAST && n <= MOST) titleSize(n); setTypedTitle(null); };
   const size = (n: number) => pick({ points: Math.max(LEAST, Math.min(MOST, Math.round(n * 2) / 2)) });
   const keepTyped = () => { const n = Number((typed ?? '').trim().replace(',', '.')); if (typed !== null && typed.trim() && Number.isFinite(n) && n >= LEAST && n <= MOST) size(n); setTyped(null); };
   const seg = (label: DeskTermId, name: string, rows: readonly (readonly [string, DeskTermId, boolean, () => void])[]) => (
@@ -136,11 +184,15 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   const keepName = () => { const n = Number((typedName ?? '').trim()); if (typedName !== null && typedName.trim() && Number.isFinite(n) && n >= words && n <= most) nameSize(n); setTypedName(null); };
   const picked = [named && value.nameSize ? String(value.nameSize) : '', named && value.caps ? t('formatCaps') : '', named && drops && value.third ? t('formatThird') : '',
     named && value.opening ? t(value.opening === 'drop' ? 'formatDropCap' : 'formatSmallCaps') : '',
-    scenes && value.breaks ? markWord(BREAKS.find(([as]) => as === value.breaks)![1]) : ''].filter(Boolean).join(', ');   // what More says while shut
+    scenes && value.breaks ? markWord(BREAKS.find(([as]) => as === value.breaks)![1]) : '',
+    titled && value.titleSize ? String(value.titleSize) : '', titled && value.byline ? t('formatUnderTitle') : ''].filter(Boolean).join(', ');   // what More says while shut
 
   return (
     <div className="wz-export-setup" data-export-format="">
       <div className="wz-page-setup">
+        {(titled || naming) && (title?.entryId && (kind === 'unnamed' || naming) ? (
+          <NameField entryId={title.entryId} onNamed={title.onNamed} onNaming={setNaming} />
+        ) : seg('formatTitleRow', 'title', ([['title-left', 'formatLeft', titleAt === 'left', () => pick({ titleAt: 'left' })], ['title-center', 'formatCenter', titleAt === 'center', () => pick({ titleAt: 'center' })], ['title-none', 'formatNone', titleAt === 'none', () => pick({ titleAt: 'none' })]] as const).filter(([id]) => kind !== 'headline' || id !== 'title-none')))}
         {cover && (
           <div className="wz-page-setup-row" data-format-row="cover">
             <span className="wz-page-setup-label">{t('exportCover')}</span>
@@ -183,7 +235,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
         </div>
         {lined && seg('formatAlign', 'align', [['left', 'formatLeft', align === 'left', () => pick({ align: 'left' })], ['justify', 'formatJustified', align === 'justify', () => pick({ align: 'justify' })]])}
         {lined && seg('formatParas', 'paras', [['space', 'formatSpace', !indent, () => pick({ paras: 'space' })], ['indent', 'formatIndent', indent, () => pick({ paras: 'indent' })]])}
-        {placed && seg(project ? 'formatNamesProject' : 'formatNames', 'names', [['left', 'formatLeft', at === 'left', () => pick({ names: 'left' })], ['center', 'formatCenter', at === 'center', () => pick({ names: 'center' })], ['none', 'formatNone', at === 'none', () => pick({ names: 'none' })]])}
+        {placed && !(lone && titled) && seg(project ? 'formatNamesProject' : 'formatNames', 'names', [['left', 'formatLeft', at === 'left', () => pick({ names: 'left' })], ['center', 'formatCenter', at === 'center', () => pick({ names: 'center' })], ['none', 'formatNone', at === 'none', () => pick({ names: 'none' })]])}
         {!web && (
           <div className="wz-page-setup-row" data-format-row="fresh">
             <AppSwitch name="formatFresh" label={t(project ? 'formatFreshProject' : 'formatFresh')} labelClass="wz-page-setup-label" on={fresh} onPick={(on) => pick({ fresh: on })} />
@@ -235,23 +287,44 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
             ))}
           </>
         )}
-        {(scenes || named) && (
+        {(scenes || named || titled) && (
           <button type="button" className="wz-export-btn wz-export-face wz-export-more" data-format-more="" aria-expanded={more} onClick={() => setMore((v) => !v)}>
             <span>{t('formatMore')}</span>{picked && <em data-format-more-said="">{picked}</em>}<i aria-hidden="true">{more ? '▴' : '▾'}</i>
           </button>
         )}
-        {(scenes || named) && more && (
+        {(scenes || named || titled) && more && (
           <div ref={moreRows} data-format-more-rows="">
+            {titled && (
+              <>
+                <div className="wz-page-setup-row" data-format-row="title-head"><span className="wz-page-setup-label">{t('formatTitleRow')}</span></div>
+                <div className="wz-page-setup-row" data-format-row="title-size">
+                  <label className="wz-page-setup-label" htmlFor="wz-export-title-size">{t('formatSize')}</label>
+                  <button type="button" className="wz-export-icon" data-format-title-size="down" aria-label={t('formatSmaller')} title={t('formatSmaller')} disabled={titlePts <= LEAST} onClick={() => titleSize(titlePts - 1)}>−</button>
+                  <input id="wz-export-title-size" type="text" inputMode="numeric" autoComplete="off" className="wz-export-size" value={typedTitle ?? String(titlePts)}
+                    onChange={(e) => setTypedTitle(e.target.value)} onBlur={keepTitle} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); keepTitle(); } }} />
+                  <button type="button" className="wz-export-icon" data-format-title-size="up" aria-label={t('formatLarger')} title={t('formatLarger')} disabled={titlePts >= MOST} onClick={() => titleSize(titlePts + 1)}>+</button>
+                </div>
+                {title?.author && (
+                  <div className="wz-page-setup-row" data-format-row="author">
+                    <label className="wz-page-setup-label" htmlFor="wz-export-author">{t('exportAuthor')}</label>
+                    <input data-curls="" id="wz-export-author" type="text" autoComplete="off" spellCheck={false} className="wz-page-setup-text wz-export-author" data-export-author="" value={title.author.value} onChange={(e) => title.author!.set(e.target.value)} />
+                  </div>
+                )}
+                <div className="wz-page-setup-row" data-format-row="byline">
+                  <AppSwitch name="formatUnderTitle" label={t('formatUnderTitle')} labelClass="wz-page-setup-label" on={!!value.byline} onPick={(on) => pick({ byline: on || undefined })} />
+                </div>
+              </>
+            )}
             {named && (
               <>
-                <div className="wz-page-setup-row" data-format-row="names-head"><span className="wz-page-setup-label">{t(project ? 'formatNamesProject' : 'formatNames')}</span></div>
-                <div className="wz-page-setup-row" data-format-row="name-size">
+                {!(lone && titled) && <div className="wz-page-setup-row" data-format-row="names-head"><span className="wz-page-setup-label">{t(project ? 'formatNamesProject' : 'formatNames')}</span></div>}
+                {!(lone && titled) && <div className="wz-page-setup-row" data-format-row="name-size">
                   <label className="wz-page-setup-label" htmlFor="wz-export-name-size">{t('formatSize')}</label>
                   <button type="button" className="wz-export-icon" data-format-name-size="down" aria-label={t('formatSmaller')} title={t('formatSmaller')} disabled={nameFrom <= words} onClick={() => nameSize(nameFrom - 1)}>−</button>
                   <input id="wz-export-name-size" type="text" inputMode="numeric" autoComplete="off" className="wz-export-size" value={typedName ?? (nameShown === null ? '' : String(nameShown))} placeholder={nameShown === null ? '–' : undefined}
                     onChange={(e) => setTypedName(e.target.value)} onBlur={keepName} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); keepName(); } }} />
                   <button type="button" className="wz-export-icon" data-format-name-size="up" aria-label={t('formatLarger')} title={t('formatLarger')} disabled={nameFrom >= most} onClick={() => nameSize(nameFrom + 1)}>+</button>
-                </div>
+                </div>}
                 <div className="wz-page-setup-row" data-format-row="caps">
                   <AppSwitch name="formatCaps" label={t('formatCaps')} labelClass="wz-page-setup-label" on={!!value.caps} onPick={(on) => pick({ caps: on || undefined })} />
                 </div>

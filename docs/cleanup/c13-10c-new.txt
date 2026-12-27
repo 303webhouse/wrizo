@@ -5192,3 +5192,7 @@ exportBxStay=Stay Behind: a Manuscript Has Its Own Title Page
 exportBxAnd=and
 exportBxStaysOut=Stays Behind in a Manuscript
 exportBxStayOut=Stay Behind in a Manuscript
+formatTitleRow=Title
+formatNamePage=Name This Page
+formatUnderTitle=Under the Title
+exportBxNoTitle=This Page Has No Title
