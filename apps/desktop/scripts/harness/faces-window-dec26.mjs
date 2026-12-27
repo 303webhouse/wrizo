@@ -12,6 +12,7 @@
 //   FW11 the hair is sorted under small words
 //   FW12 the worlds stand in one order in the walk and over the clothes, the open one first (Fable, Dec 26, 10:31 pm)
 //   FW13 in the whole figure, the Hats and Hair pictures are head and shoulders, not the figure to the knee
+//   FW14 the chips, the lights and the pictures take each look's own shape: square in Machina, Flux and Nomad, Arbor's small round (Fable, Dec 26, 10:54 pm)
 // Run: node scripts/harness/faces-window-dec26.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +26,7 @@ const built = await esbuild.build({ stdin: { contents: "export * from './studio/
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 13;
+const checks = [], EXPECTED = 14;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const SEED = 0.4321;   // the window's first throw, held still so the check knows who walks in
 
@@ -169,6 +170,21 @@ await withHarness(async (app) => {
   const hair = await ev("[...document.querySelectorAll('[data-faces-sort]')].map((x) => x.getAttribute('data-faces-sort'))");
   ok('FW11: the hair is sorted under small words', hair.length >= 4 && hair.includes('Short') && hair.includes('Long'), hair);
   await app.key('Escape'); await sleep(400);
+
+  const shapes = [];
+  for (const [look, want] of [['machina', '0px'], ['flux', '0px'], ['nomad', '0px'], ['plateau', '4px']]) {
+    await app.emulateDpr(1, 1366, 768);
+    await open(look);
+    await openFaces();
+    const of = (list) => ev(`(() => ${J(list)}.map((s) => { const e = document.querySelector(s); return [s, e ? getComputedStyle(e).borderTopLeftRadius : null]; }))()`);
+    const walking = await of(['[data-faces-world]', '.wz-faces-seg', '[data-faces-light]', '[data-faces-person]']);
+    await pressAt('[data-faces-person="1"]'); await sleep(900);
+    const one = await of(['[data-faces-part]', '.wz-faces-hint', '[data-faces-big]', '.wz-faces-pic']);
+    shapes.push({ look, want, got: [...walking, ...one] });
+    await frame(`shape-${look}-1366`);
+    await app.key('Escape'); await sleep(400);
+  }
+  ok('FW14: the chips, the lights and the pictures take each look\'s own shape', shapes.every((s) => s.got.every(([, r]) => r === s.want)), shapes.map((s) => ({ look: s.look, off: s.got.filter(([, r]) => r !== s.want) })));
 
   for (const [look, w, h] of [['flux', 1366, 768], ['plateau', 1920, 1080], ['nomad', 390, 844]]) {
     if (!FRAMES) break;
