@@ -2,7 +2,7 @@
 // in all four looks"; agreed with NOMAD, who asks that its place be held so no name moves). Machina 1366 x 768, Nomad by night and by day, then a tablet.
 //   Q1  at rest no row of New's lists shows its "?"; the row she points at does, and only that one; no name moves
 //   Q2  the row she reaches with the keys shows it too
-//   Q3  pressed, its words open and it stands while she reads them
+//   Q3  pressed, its words open and it stands while they are open
 //   Q4  Every Preset's rows the same
 //   Q5  on a tablet, where nothing hovers, every "?" stands
 // Run:  node apps/desktop/scripts/harness/preset-mark-dec27.mjs   (on the runner; a box turn on this machine)
@@ -69,11 +69,10 @@ try {
       if (row2) await app.mouseMove(row2.x, row2.y);
       await sleep(300);
       await press(nth('[data-new-list="work"]', 2, '.reorg-preset-note button'), 600);
-      const pop = await centre(nth('[data-new-list="work"]', 2, '.reorg-preset-note .wz-drawer-note-pop'));
-      if (pop) await app.mouseMove(pop.x, pop.y);
-      await sleep(400);
+      await away();   // her pointer goes elsewhere: the words are still open, so the "?" still stands
+      const pop = await ev("({ open: !!document.querySelector('.wz-new .wz-drawer-note-pop'), said: document.querySelectorAll('[data-new-list=\"work\"] [aria-expanded=\"true\"]').length })");
       const open = await rows('[data-new-list="work"]');
-      ok(`${tag} Q3 pressed, its words open and it stands while she reads them`, !!pop && open[2]?.o === '1', { pop, open });
+      ok(`${tag} Q3 pressed, its words open and it stands while they are open`, pop.open === true && pop.said === 1 && open[2]?.o === '1', { pop, open });
       await ev('document.activeElement?.blur(); null');
       await app.key('Escape'); await sleep(300);
       if (!(await ev("!!document.querySelector('[data-new-window]')"))) await openNew();

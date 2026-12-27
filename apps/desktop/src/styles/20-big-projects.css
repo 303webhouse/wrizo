@@ -51,12 +51,11 @@
 .wz-visual-row .reorg-preset-note{ flex:none; }
 
 /* A PRESET'S "?" COMES WHEN IT IS WANTED (PRESETS-B; Fable, Dec 27, 1:53 am, the sheet of taste 5B, all four looks): on the row she points at, or reaches with the keys, and while its words are open.
-   Its place is held, so no name moves (NOMAD). Where nothing hovers, a tablet, every "?" stands as before. */
-@media (hover: hover){
-  :is(.wz-new li, [data-preset-row], .wz-bp-item--noted) > .reorg-preset-note{ opacity:0; }
-  :is(.wz-new li, [data-preset-row], .wz-bp-item--noted):is(:hover, :focus-within) > .reorg-preset-note,
-  :is(.wz-new li, [data-preset-row], .wz-bp-item--noted) > .reorg-preset-note:has([aria-expanded='true']){ opacity:1; }
-}
+   Its place is held, so no name moves (NOMAD). On a tablet, where nothing hovers, every "?" stands as before (the app's own touch rule, last). */
+:is(.wz-new li, [data-preset-row], .wz-bp-item--noted) > .reorg-preset-note{ opacity:0; }
+:is(.wz-new li, [data-preset-row], .wz-bp-item--noted):is(:hover, :focus-within) > .reorg-preset-note,
+:is(.wz-new li, [data-preset-row], .wz-bp-item--noted) > .reorg-preset-note:has([aria-expanded='true']){ opacity:1; }
+@media (hover:none) and (pointer:coarse){ :is(.wz-new li, [data-preset-row], .wz-bp-item--noted) > .reorg-preset-note{ opacity:1; } }
 /* on the picker's card the "?" takes the card's own ink */
 .deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn:not([aria-expanded='true']), .wz-bp--tab .wz-bp-item .wz-drawer-note-btn:not([aria-expanded='true']){ color:inherit; border-color:currentColor; }
 .deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn, .wz-bp--tab .wz-bp-item .wz-drawer-note-btn{ transition:none; }   /* nothing in the picker moves (machina-forms M1) */
