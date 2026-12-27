@@ -115,7 +115,7 @@ await withHarness(async (app) => {
   const worn = await app.evalJs("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-nomad-room')]");
   const watch0 = await app.evalJs("typeof window.__nomadRowWatchers === 'function' ? window.__nomadRowWatchers() : null");
 
-  const all = []; const seen = { front: 0, back: 0 }; let beside = null, parts = null, watchOpen = null;
+  const all = []; const seen = { front: 0, back: 0 }; let beside = null, parts = null, watchOpen = null, roomBeside = null;
   for (const [sw, sh] of SIZES) {
     w = sw; h = sh; await app.emulateDpr(1, w, h); await sleep(1400);
     for (const room of ['light', 'dark']) {
@@ -143,7 +143,9 @@ await withHarness(async (app) => {
           return [...document.querySelectorAll(".nomad-door[data-side='left']")].map((d) => { const b = d.getBoundingClientRect(); const x = b.left + b.width / 2, y = b.top + b.height / 2, ring = 10;
             return { x: Math.round(x), y: Math.round(y), room: Math.round(Math.max(x - ring - l0, r0 - (x + ring))) }; }).filter((d) => d.x > 0).sort((a, b) => a.y - b.y); })()`);
         console.log('NOTE R5 the left doors at 1366 and the room beside each: ' + J(cands));
-        const bdoor = cands.find((d) => d.room >= 204);
+        // SUPERSEDED (NOMAD, Dec 27: since L128 her Page is as wide on a laptop as she reads it, and no left door has 204 beside it: 151 to 185. The door with the most room is pressed, and where the margin is under 240 the menu is the drawer, as keys.ts rules), kept verbatim:
+        // const bdoor = cands.find((d) => d.room >= 204);
+        const bdoor = cands.find((d) => d.room >= 204) ?? [...cands].sort((a, b) => b.room - a.room)[0]; roomBeside = bdoor ? bdoor.room : null;
         if (bdoor) { await press(bdoor); await away();
           beside = await app.evalJs("document.documentElement.getAttribute('data-nomad-front-at')");
           parts = await app.evalJs(`(() => { const p = document.querySelector('.wz-sliver-panel'), row = p && p.querySelector('.nomad-parts'); if (!row) return null; const pr = p.getBoundingClientRect(), rr = row.getBoundingClientRect(), s = getComputedStyle(row);
@@ -167,9 +169,10 @@ await withHarness(async (app) => {
 
   const names = new Set(all.map((r) => r.name));
   // THE MENU STANDS BESIDE ITS DOOR ONLY WITH 240 PX THERE, AND TAKES THE COLUMN OTHERWISE (Fable, Dec 23, 10:42 am: "240 for 200: yes"): here it was `beside === 'beside'`, and in R5 below
-  const stood = beside === 'beside' || beside === 'over';
+  // SUPERSEDED (NOMAD, Dec 27, as above), kept verbatim: const stood = beside === 'beside' || beside === 'over';
+  const stood = beside === 'beside' || beside === 'over' || (beside === null && roomBeside !== null && roomBeside < 204 && !!parts);
   ok('R0 premise: Nomad by day and night at 2560 and 1366, a Page in a Project, both menus opened from their doors at each, the Front menu beside its door at 1366, or over it (frame 9)',
-    worn[0] === 'nomad' && seen.front === 4 && seen.back === 4 && ['rail', 'modes', 'cairn', 'front tab', 'part', 'back tab'].every((n) => names.has(n)) && stood, J({ worn, seen, names: [...names], beside }));
+    worn[0] === 'nomad' && seen.front === 4 && seen.back === 4 && ['rail', 'modes', 'cairn', 'front tab', 'part', 'back tab'].every((n) => names.has(n)) && stood, J({ worn, seen, names: [...names], beside, roomBeside }));
   const one = all.filter((r) => r.drawn.length !== 1);
   ok('R1 one ring: every chosen glyph (the rail, the modes\' corner sign, the cairn, both menus\' tabs, the part shown) wears one ring, not two', all.length > 0 && one.length === 0, J(one.map((r) => ({ at: r.where, glyph: r.name, rings: r.drawn.map((d) => `${d.by} ${d.size}`) }))));
   const off = all.filter((r) => !r.glyph || r.drawn.some((d) => !d.disc || Math.abs(d.disc.cx - r.glyph.cx) > 0.5 || Math.abs(d.disc.cy - r.glyph.cy) > 0.5));

@@ -37,14 +37,14 @@
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.import-binder, .wz-export-btn:not([aria-checked='true']), .wz-export-icon, .wz-notes-here-row, .wz-ppl-back, .wz-ppl-keep):is(:hover, :focus-visible){ border-color:transparent; background-color:var(--nomad-tone-over); }
 
 /* ---------- 4. a head is written as everything else is: no small capitals, no wide letters ---------- */
-:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-export-title, .wz-export-title b, .wz-export h3, .wz-export h3 span, .wz-export-sum, .wz-export-before, .wz-export-file > span:first-child, .wz-export-head b, .wz-export-keys, .wz-export-lab, .wz-export-bx-head, .wz-export-steps, .wz-faces-head b, .wz-note-to, .wz-notes-newest, .wz-cf-setup, .wz-ink-group, .board-popup-dock-h, .help-kicker, .help-stepof, .help-esc, .eyebrow, .wz-dice-tag, .board-start-here-hint){ text-transform:none; letter-spacing:0; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-export-title, .wz-export-title b, .wz-export h3, .wz-export h3 span, .wz-export-sum, .wz-export-before, .wz-export-file > span:first-child, .wz-export-head b, .wz-export-keys, .wz-export-lab, .wz-export-bx-head, .wz-export-steps, .wz-faces-head b, .wz-note-to, .wz-notes-newest, .wz-cf-setup, .wz-cf-head, .wz-ink-group, .board-popup-dock-h, .help-kicker, .help-stepof, .help-esc, .eyebrow, .wz-dice-tag, .board-start-here-hint){ text-transform:none; letter-spacing:0; }
 
 /* ---------- 5. no word under 13 ---------- */
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-ink-group, .board-popup-dock-h, .help-kicker, .help-stepof, .help-esc, .help-row-hint, .import-kind-hint, .import-eyebrow, .wz-notes-here-when, .wz-note-from-name, .board-start-here-hint, .wz-note-tag, .wz-ai-mark, .wz-noteshome-when, .wz-tagview-group-by, .wz-tagview-back, .wz-tagview-on, .wz-note-to, .wz-notes-newest, .wz-cf-setup, .wz-notes-row-when), :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-dock .wz-type-scope, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-top-parts-drop :is(.reorg-parts-words, .reorg-parts-words-w){ font-size:13px; }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-tagview, .wz-noteshome) .wz-tag{ font-size:13px; }
 /* these grow with the window and stood under 13 on a laptop */
 @media (max-width:1699px){
-  :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-dictate-mic, .wz-dictate-hearing, .nomad-shape-strip > button, .wz-tagview-count, .wz-noteshome-reach > button, .wz-noteshome-from, .wz-folder b, .wz-folder p){ font-size:13px; }
+  :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-dictate-mic, .wz-dictate-hearing, .nomad-shape-strip > button, .wz-tagview-count, .wz-noteshome-reach > button, .wz-noteshome-from, .wz-folder b, .wz-folder p, .wz-export-btn, .wz-export-file i, .wz-export :is(.wz-page-setup-chip, .wz-page-setup-value)){ font-size:13px; }
 }
 
 /* ---------- 6. Faces: the window and its pictures square, what she presses a pale square, the chosen one in the orange ---------- */
