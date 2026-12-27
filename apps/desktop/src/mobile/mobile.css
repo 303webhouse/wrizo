@@ -650,3 +650,8 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-nomad] .mc-shell button.mc-lastpage { position: relative; background: none; border: 0; }
 :root[data-nomad] button.mc-lastpage::before, :root[data-nomad] button.mc-lastpage::after { content: ''; position: absolute; top: 0; width: 11px; height: 11px; border-top: 1.4px solid var(--mc-line2); }
 :root[data-nomad] button.mc-lastpage::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-nomad] button.mc-lastpage::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
+/* SEARCH (the brief, 5): her own lines, the word marked, where it stands under each */
+.mc-shell .mc-hits button.mc-hit { display: block; width: 100%; padding: 12px 0; text-align: left; border: 0; border-bottom: 1px solid var(--mc-line); background: none; color: var(--mc-tx); }
+.mc-hit-line { display: block; font-family: var(--mc-prose); font-size: 19px; line-height: 27px; overflow-wrap: anywhere; }
+.mc-hit-line mark { background: color-mix(in srgb, var(--ph-act, #ff9800) 34%, transparent); color: inherit; border-radius: 2px; }
+.mc-hit-where { display: block; margin-top: 4px; font: 14px var(--mc-ui); color: var(--mc-dim); }

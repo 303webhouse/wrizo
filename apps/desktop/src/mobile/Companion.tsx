@@ -34,6 +34,7 @@ import { useBackCloses } from './backCloses';
 import { PhoneNote } from './PhoneNote';
 import { Peek } from './peeks';
 import { PhonePages } from './PhonePages';
+import { PhoneHits } from './PhoneHits';
 import { useSwipe, type SwipeTo } from './swipe';
 import { getNotePages, isNotePageId } from './notePages';
 import { openItems, PhoneOpen, type OpenItem } from './PhoneOpen';
@@ -584,7 +585,11 @@ function Find({ t, words, q, anew }: { t: T; words: Words; q: string; /** the ne
     <>
       <Head t={t} title={anew ? t('mobileSearch') : `${t('mobileFind')}: ${q}`}>{anew && <FindBox t={t} was={q} focus={!q} />}</Head>
       <div className="mc-body">
-        <ul className="mc-list">{hits.map((h) => <Row key={h.key} name={h.label} kind={[t(kinds[h.kind]), h.where].filter(Boolean).join(' · ')} onClick={() => go(...h.to)} />)}</ul>
+        {/* on the new phone her own line leads, the word marked, and where it stands under it (a note that is a Page is a note here too) */}
+        {anew ? <PhoneHits q={q} hits={hits.map((h) => {
+          const note = h.kind === 'doc' && isNotePageId(h.to[h.to.length - 1]!), doc = h.kind === 'doc' && !note;
+          return { key: h.key, line: (doc || note) && h.where ? h.where : h.label, where: [doc ? h.label : '', t(kinds[note ? 'note' : h.kind]), doc || note ? '' : h.where].filter(Boolean).join(' \u00b7 '), open: () => go(...h.to) };
+        })} /> : <ul className="mc-list">{hits.map((h) => <Row key={h.key} name={h.label} kind={[t(kinds[h.kind]), h.where].filter(Boolean).join(' · ')} onClick={() => go(...h.to)} />)}</ul>}
         {hits.length === 0 && !(anew && !q) && <p className="mc-dim">{t('mobileNoResults')}</p>}
       </div>
     </>
