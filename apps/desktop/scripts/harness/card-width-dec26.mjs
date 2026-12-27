@@ -15,7 +15,7 @@ const card = (id, text, x, y, w, more = {}) => ({ id, kind: 'text', text, x, y, 
 // ids as the app makes them begin with the time: the second here is the later one, though it stands first in the list
 const OLD = 'mb000000aaaaaaaa', NEW = 'mc000000bbbbbbbb', PIC = 'md000000cccccccc', TALK = 'me000000dddddddd';
 const FULL = [card(NEW, 'The later one', 0.04, 0.02, 0.25), card(OLD, 'The older one', 0.34, 0.02, 0.35), card(PIC, '', 0.72, 0.02, 0.22, { file: 'file:none' }), card(TALK, 'A saved talk', 0.04, 0.16, 0.45, { talk: true })];
-const THIN = [card(NEW, 'A thin one', 0.04, 0.02, 0.12)];
+const THIN = [card(NEW, 'A thin one', 0.04, 0.02, 0.15)];   // as narrow as a Card can be pulled (board/geometry.ts MIN_TEXT_W)
 const SEEDED = J([OLD, NEW, PIC, TALK]);
 // the Card just made: the one that was not seeded
 const made = (attr) => `(() => { const seeded = new Set(${SEEDED}); const e = [...document.querySelectorAll('[${attr}]')].filter((x) => x.offsetWidth && !seeded.has(x.getAttribute('${attr}'))).pop(); return e ? e.offsetWidth : null; })()`;
@@ -72,10 +72,10 @@ try {
       const sp = await ev(EMPTY('[data-split-board-canvas]', 0.5, 0.75)); pressed = !!sp; if (sp) { await app.doubleClick(sp.x, sp.y); await sleep(1100); }   // beside a Page a Card is made by a double press
       got = await ev(made('data-split-box')); want = await ev(`document.querySelector('[data-split-asset] [data-split-box="${NEW}"]')?.offsetWidth`);
       ok(`${tag} W5 beside a Page the same`, pressed && near(got, want), { got, want, pressed });
-      await board(THIN);
+      await board(THIN, 1100, 768);   // a narrow window, where the narrowest Card is under 240 px
       await press(await ev(EMPTY('.board-canvas', 0.55, 0.6)));
       got = await ev(made('data-box-id')); W = await ev(BOARD_W);
-      ok(`${tag} W6 after a Card narrower than 240 px the new one is 240 px`, near(got, 240), { got, W });
+      ok(`${tag} W6 after a Card narrower than 240 px the new one is 240 px`, near(got, 240) && W * 0.15 < 236, { got, W });
     }
   });
 } catch (e) { ok('the run ended', false, String(e && e.stack || e).slice(0, 500)); }
