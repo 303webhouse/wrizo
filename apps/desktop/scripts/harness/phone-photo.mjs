@@ -229,14 +229,18 @@ try {
     await press('[data-change]');
     ok('place', place.preview && !place.sendOff && place.to === 'Mobile' && place.seen && !journal && !place.sketch, { ...place, journal });
     const had = mobileBoards().length;
-    await press('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await press('[data-send]');
+    await press('[data-sheet-back]');
     for (let i = 0; i < 60 && mobilePhotos().length === 0; i += 1) await sleep(300);
     await sleep(800);
     await goto('#/desk');
     await press('.mc-plus');
     await choose(pictures.png);
     await until(preview, 'the second preview', 8000);
-    await press('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await press('[data-send]');
+    await press('[data-sheet-back]');
     for (let i = 0; i < 60 && mobilePhotos().length < 2; i += 1) await sleep(300);
     await sleep(800);
     const home = mobileBoards();
@@ -250,7 +254,9 @@ try {
     await press('[data-place="b-wall"]');
     await app.setText('The ferry at dawn', '#mc-note');
     await shot('2-sheet-ready');
-    await press('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await press('[data-send]');
+    await press('[data-sheet-back]');
     for (let i = 0; i < 60 && photoCards('b-wall').length === 0; i += 1) await sleep(300);
     await sleep(800);
     const [first] = photoCards('b-wall');
@@ -264,7 +270,9 @@ try {
     await press('[data-add-card]');
     await choose(pictures.png);
     const ready = await until(preview, 'the PNG preview', 8000);
-    await press('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await press('[data-send]');
+    await press('[data-sheet-back]');
     for (let i = 0; i < 60 && photoCards('b-other').length === 0; i += 1) await sleep(300);
     const [alone] = photoCards('b-other');
     const png = alone ? A.files.get(alone.file.slice(5)) : null;
@@ -277,7 +285,9 @@ try {
     await choose(pictures.bad);
     const told = await js("(() => ({ alert: [...document.querySelectorAll('.mc-sheet [role=\"alert\"]')].map((e) => e.textContent.trim()).join(' '), preview: !!document.querySelector('img[data-photo-preview]'), sendOff: !!document.querySelector('[data-send]')?.disabled }))()");
     await shot('3-sheet-cannot-draw');
-    ok('bad', told.alert.includes('not sent') && !told.preview && told.sendOff && A.files.size === before && (await queued()).length === 0, told);
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it): there is no Send to stand disabled. As it stood:
+    //> ok('bad', told.alert.includes('not sent') && !told.preview && told.sendOff && A.files.size === before && (await queued()).length === 0, told);
+    ok('bad', told.alert.includes('not sent') && !told.preview && !(await js("!!document.querySelector('.mc-sheet [data-send]')")) && A.files.size === before && (await queued()).length === 0, told);
     await press('[data-sheet-back]');
 
     // ---- her storage is full ------------------------------------------------------------------------------------------------------------------------------
@@ -286,7 +296,9 @@ try {
     await press('[data-add-card]');
     await choose(pictures.jpg);
     await until(preview, 'the preview with no room', 8000);
-    await press('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await press('[data-send]');
+    await press('[data-sheet-back]');
     await until("document.querySelector('.mc-sheet [role=\"alert\"]')", 'the line about room', 10000);
     const room = await js("[...document.querySelectorAll('.mc-sheet [role=\"alert\"]')].map((e) => e.textContent.trim()).join(' ')");
     await shot('3b-sheet-storage-full');
@@ -300,7 +312,9 @@ try {
     A.offline = true;
     await choose(pictures.jpg);
     await until(preview, 'the preview with no signal', 8000);
-    await press('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await press('[data-send]');
+    await press('[data-sheet-back]');
     const marked = await until("[...document.querySelectorAll('[data-waiting] .mc-note-text')].some((e) => e.textContent === 'Photo')", 'the waiting photo', 10000);
     const held = await queued();
     const nothing = A.files.size === before && photoCards('b-wall').length === 1;
@@ -329,7 +343,9 @@ try {
     await choose(pictures.png);
     await until(preview, 'the preview before closing', 8000);
     await app.setText('Kept through closing', '#mc-note');
-    await press('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await press('[data-send]');
+    await press('[data-sheet-back]');
     for (let i = 0; i < 40 && A.held.length === 0; i += 1) await sleep(200);
     await sleep(800);
     const going = A.held.length;
@@ -350,7 +366,9 @@ try {
     A.offline = true;
     await choose(pictures.png);
     await until(preview, 'the preview', 8000);
-    await press('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await press('[data-send]');
+    await press('[data-sheet-back]');
     await sleep(800);
     const pagesBefore = rows('journalEntries').length;
     const mobileBefore = mobilePhotos().length;
