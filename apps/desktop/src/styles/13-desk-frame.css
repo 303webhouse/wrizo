@@ -42,6 +42,8 @@
    scrollIntoView on a tall drawer's lower controls scrolled the host and moved
    the paper. A clipped box cannot be scrolled at all. */
 .desk-frame-host{ max-width:none; margin:0; padding:2.5rem var(--frame-host-pad-x) 3rem var(--frame-host-pad-x); background:var(--desk-ground); overflow:clip; }
+/* A SHORT WINDOW AT A MIDDLE SIZE GIVES HER WORDS 28 px OF THE DESK ABOVE THE PAGE (Fable, Dec 26, 5:54 pm): the bar and the Page both stand that much higher */
+@media (min-width:1100px) and (max-width:1600px) and (max-height:699px){ .desk-frame-host{ padding-top:calc(2.5rem - 28px); } }
 .desk-frame{ position:relative; }
 /* FX5 S10 — the strip no longer occupies a grid TRACK (it's position:
    absolute now, see .desk-frame-strip below) — the template holds only
@@ -430,6 +432,8 @@
    (DeskFrame.tsx always applies one of these modifier classes alongside the
    base class). */
 .desk-frame-sliver-anchor--prose{ /* intentionally empty — see comment above */ }
+/* AT A MIDDLE SIZE HER LEFT ICONS STAND FLUSH AGAINST THE PAGE, NEVER ON IT (Fable, Dec 26: "the tabs stand flush against the Page's edge at rest"): the sheet is wider there, and the anchor's 160 px floor dipped them into its margin */
+@media (min-width:1100px) and (max-width:1600px){ .desk-frame-sliver-anchor--prose{ --sliver-overflow:0px; } }
 /* the screenplay anchors ride the page itself: half of 8.5in scaled by the column's own token, floored at the stage's half (the min(50%, ...) idiom --board uses) so a clamped page cannot push the anchor off the stage [desk-frame §18] */
 .desk-frame-sliver-anchor--screenplay{
   --sliver-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2 - var(--wz-script-shift, 0px)));
@@ -574,6 +578,11 @@
    at once. Closed, `open` is false and the inline override is absent, so
    this formula is exactly as unchanged as the comment above describes. */
 .desk-frame-tutor-anchor--prose{ /* intentionally empty — mirrors the sliver anchor's own hook */ }
+/* (the right side's icons the same; and with the Page's margin under the rail the left side's are not drawn, as under 1100) */
+@media (min-width:1100px) and (max-width:1600px){
+  .desk-frame-tutor-anchor--prose{ --tutor-overflow:0px; }
+  .desk-frame-stage--prose[data-under-rail] .desk-frame-sliver-anchor{ visibility:hidden; }
+}
 /* a pop-out on the page never extends past the page surface: the page's drawers end at its foot (--wz-page-foot, written by DeskFrame) and scroll inside; where the page runs past the stage (the zoom), at the stage's foot [desk-frame §21] */
 .desk-frame-stage--prose .desk-frame-sliver-anchor,
 .desk-frame-stage--prose .desk-frame-tutor-anchor,
