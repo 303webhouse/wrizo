@@ -532,16 +532,16 @@ function Library({ t, words, tab, anew }: { t: T; words: Words; tab: Tab; anew: 
   const tabs: Array<[Tab, DeskTermId]> = [['projects', 'mobileProjects'], ['docs', 'mobileDocs'], ['unfiled', 'mobileUnfiled']];
   return (
     <>
-      <Head t={t} title={t(anew ? 'mobilePages' : 'mobileLibrary')} back={false}>
+      <Head t={t} title={t('mobileLibrary')} back={false}>
         <FindBox t={t} />
         <div className="mc-seg mc-thirds" role="tablist">
           {tabs.map(([id, word]) => <button key={id} role="tab" type="button" aria-selected={tab === id} className="mc-tab" data-tab={id} onClick={() => turn('library', id)}>{t(word)}</button>)}
         </div>
       </Head>
       <div className="mc-body">
-        {tab === 'docs' && <DocsList t={t} rows={anew ? docLines(words.untitled).filter((d) => !isNotePageId(d.id)) : docLines(words.untitled)} />}
+        {tab === 'docs' && <DocsList t={t} rows={docLines(words.untitled)} />}
         {tab === 'projects' && <Rows rows={projectLines(words.notebook, words.root)} to={toProject} kind={(id) => projectSays(t, id)} />}
-        {tab === 'unfiled' && <Contents t={t} {...(anew ? { ...unfiledLines(words.untitled), docs: unfiledLines(words.untitled).docs.filter((d) => !isNotePageId(d.id)) } : unfiledLines(words.untitled))} />}
+        {tab === 'unfiled' && <Contents t={t} {...unfiledLines(words.untitled)} />}
       </div>
     </>
   );
