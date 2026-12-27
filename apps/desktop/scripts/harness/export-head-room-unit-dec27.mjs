@@ -156,7 +156,7 @@ try {
 
   // ---- a name near the foot of a sheet
   const near_ = [];
-  for (let n = 18; n <= 34; n += 1) {
+  for (let n = 12; n <= 30; n += 1) {
     const d = make(`Fill ${n}`, [['First', Array.from({ length: n }, (_v, k) => `Line ${k + 1}.`).join('\n\n')], ['Last Name', `${LONG}\n\n${LONG}`]]);
     const pages = await sheets(S.formatted(d.pub(), { nameSize: 12 }));
     const at = pages.findIndex((rows) => rows.some((r) => r.text === 'Last Name'));
