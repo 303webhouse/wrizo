@@ -234,6 +234,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   row('tabs', 'themesTabs', ['plateau'], ['tab colors'], '[data-tc-colour="tabs"]'),
   row('glow', 'themesGlow', ['flux'], ['glow'], '[data-tc-colour="glow"]'),
   row('sky', 'themesSky', ['nomad'], ['stars', 'stars and walk']),
+  row('transition', 'themesTransition', ['nomad'], ['transition', 'sunset', 'sunrise']),
   row('menusOnPage', 'themesMenusOnPage', ['nomad'], ['menus on the page'], undefined, { land: 'old' }),
   row('menusLaidOut', 'themesMenusLaidOut', ['nomad'], ['menus laid out'], undefined, { land: 'old' }),
   row('horizon', 'themesHorizon', ['nomad'], ['horizon', 'clock'], undefined, { land: 'old' }),
