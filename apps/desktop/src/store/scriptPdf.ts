@@ -16,15 +16,15 @@ import { PAGE_LINES, WIDTH_CH, widthChFor, indentChFor, alignFor, upperFor, ital
 import { contdCue, MORE_MARK } from './scriptSmartText';
 import { parseTitlePage, type TitleSheetFields } from './titlePage';
 import { numberScenes, type SceneSides } from './sceneNumbers';
-import { CHAR_PT, missingGlyphs, readWoff, writePdf, type PdfFont, type PdfImage, type PdfRun } from './pdfWriter';
+import { CHAR_PT, missingGlyphs, readWoff, writePdf, type PdfFont, type PdfImage, type PdfRule, type PdfRun } from './pdfWriter';
 import { exportPageFiles, safeFilenameBase, dateStampFallback } from './pageExport';
 import { compareSections } from './place';
-import { hasScriptWords, restOfScript, runsOn, scriptElements, scriptSections, toLast } from './scriptWhole';
+import { actLedger, actLines, actSaid, hasScriptWords, restOfScript, runsOn, saysActs, scriptElements, scriptSections, toLast } from './scriptWhole';
 import { getBinderPages, getJournalEntry, getProject, isAutoSet } from './persistence';
 import { docCalled } from './docName';
 
 /** One printed line. Row 0 is the first line under the top margin (the page number sits above it, at row -3); column 0 is the left margin. */
-export interface SheetLine { row: number; col: number; text: string; /** a play's scene head: its number */ scene?: number; /** a play's direction */ italic?: boolean }
+export interface SheetLine { row: number; col: number; text: string; /** a play's scene head: its number */ scene?: number; /** a play's direction */ italic?: boolean; /** a television act's head and foot */ underline?: boolean }
 
 const COLUMNS = WIDTH_CH.action;                 // 60 characters: the text's whole measure
 const NUMBER_ROW = -3;                           // 0.5in under the paper's top edge
@@ -83,7 +83,7 @@ function frameRows(sectionId: string, elements: ScriptEl[], frames: ReadonlyMap<
 interface Sheet { lines: SheetLine[]; rows: { row: number; set: FrameRow }[]; at?: number }
 
 /** A film's running script (store/scriptWhole.ts): its lines as the screen counts them, and, for one Section's file, which of them are hers. */
-interface Run { ledger: LedgerEntry[]; mine?: ReadonlySet<string> }
+interface Run { ledger: LedgerEntry[]; mine?: ReadonlySet<string>; /** what an act's counted lines say */ said?: ReadonlyMap<string, string> }
 
 /** The blank lines after her last words are the line she would write next, not the play: an act that ends on a blackout printed "SCENE 5" over nothing (NOMAD, Dec 26). A blank setting with a scene under it stays: "SCENE 2" alone is a scene. */
 function toLastWords(elements: ScriptEl[]): ScriptEl[] { let n = elements.length; while (n > 0 && !elements[n - 1]!.text.trim()) n -= 1; return n === elements.length ? elements : elements.slice(0, n); }
@@ -104,6 +104,8 @@ function laidSheets(given: ScriptEl[], form?: ScriptForm, after: ReadonlyMap<str
     for (const p of page.placed) {
       const set = rowOf.get(p.entry.id);
       if (set) { row += p.spaceBefore; rows.push({ row, set }); row += p.lines; continue; }
+      const words = running?.said?.get(p.entry.id);
+      if (words !== undefined) { row += p.spaceBefore; out.push({ row, col: Math.max(0, Math.floor((COLUMNS - words.length) / 2)), text: drawn(words), underline: true }); row += p.lines; continue; }
       const el = byId.get(p.entry.id);
       if (!el) continue;
       row += p.spaceBefore;
@@ -212,8 +214,9 @@ function numbered(title: SheetLine[], front: SheetLine[][], parts: Laid[], befor
 const ITALIC = [4, 5] as const;
 const toRun = (l: SheetLine): PdfRun => ({ x: 108 + l.col * CHAR_PT, y: 792 - 72 - l.row * 12 - 9, text: l.text, ...(l.italic ? { fonts: ITALIC } : {}) });
 // a sheet as the file takes it: its words, then each frame with its line under it
-function toPage(sheet: Sheet): { runs: PdfRun[]; images: PdfImage[] } {
+function toPage(sheet: Sheet): { runs: PdfRun[]; images: PdfImage[]; rules: PdfRule[] } {
   const runs = sheet.lines.map(toRun), images: PdfImage[] = [];
+  const rules = runs.flatMap((r, i): PdfRule[] => (sheet.lines[i]!.underline ? [{ x1: r.x, x2: r.x + r.text.length * CHAR_PT, y: r.y - 1.6 }] : []));
   for (const { row, set } of sheet.rows) {
     const top = 792 - 72 - row * 12;
     set.frames.forEach(({ f, caption }, i) => {
@@ -222,7 +225,7 @@ function toPage(sheet: Sheet): { runs: PdfRun[]; images: PdfImage[] } {
       caption.forEach((text, j) => runs.push({ x, y: top - set.h - 4 - j * CAPTION_LINE - 7, text, size: CAPTION }));
     });
   }
-  return { runs, images };
+  return { runs, images, rules };
 }
 
 const loaded = new Map<string, Promise<PdfFont>>();
@@ -259,9 +262,15 @@ function asOne(going: Laid[], only: string | null, frames?: ReadonlyMap<string, 
   };
 }
 
+// a television act with its name at its head and END OF it at its foot (store/scriptWhole.ts), counted as the screen counts them
+function withActs(part: Laid): Laid {
+  const elements = toLast(part.elements), act = actLines(getJournalEntry(part.id)?.pageSettings?.name, elements);
+  return act ? { ...part, elements, running: { ledger: actLedger(part.id, lineLedger(elements), act), said: actSaid(part.id, act) } } : part;
+}
+
 /** The file to save, or the characters that stop it (`missing`): one or the other. */
 export type ScriptPdf =
-  | { filename: string; bytes: Uint8Array<ArrayBuffer>; titleUnread: boolean; pages: PdfRun[][]; images: PdfImage[][]; titled: boolean; /** the sheets ahead of page one, each by its name (null: the Title Page) */ lead: (string | null)[] }
+  | { filename: string; bytes: Uint8Array<ArrayBuffer>; titleUnread: boolean; pages: PdfRun[][]; images: PdfImage[][]; rules: PdfRule[][]; titled: boolean; /** the sheets ahead of page one, each by its name (null: the Title Page) */ lead: (string | null)[] }
   | { missing: string[] };
 
 /**
@@ -303,12 +312,13 @@ export async function scriptPdf(entryId: string, scope: 'page' | 'script', frame
     return { ...base, elements: n.elements, numbering: { numbers: n.numbers, sides } };
   });
   const film = project && !isAutoSet(project) && runsOn(scriptSections(project.id));
-  const sheets = numbered(title, front.map((f) => f.lines), film ? [asOne(going, scope === 'page' ? entryId : null, frames)] : going, film ? 0 : rest?.before ?? 0, frames);
+  const acted = !film && !!project && !isAutoSet(project) && saysActs(scriptSections(project.id));
+  const sheets = numbered(title, front.map((f) => f.lines), film ? [asOne(going, scope === 'page' ? entryId : null, frames)] : acted ? going.map(withActs) : going, film ? 0 : rest?.before ?? 0, frames);
   const faces = await loadFonts(parts.some((x) => scriptFormOf(x) === 'stage'));
   const laid = (sheets.length ? sheets : [{ lines: [], rows: [] }]).map(toPage);
   const missing = missingGlyphs(faces, laid.flatMap((p) => p.runs.map((r) => r.text)));
   if (missing.length) return { missing };
   // the sheets as laid, for the Export window's preview (EXPORT, Dec 23): what the file holds, and nothing of it changes
-  const pages = laid.map((p) => p.runs), images = laid.map((p) => p.images);
-  return { filename: `${name}.pdf`, bytes: writePdf(pages, faces, [], images), titleUnread, pages, images, titled: title.length > 0, lead: [...(title.length ? [null] : []), ...front.map((f) => f.name)] };
+  const pages = laid.map((p) => p.runs), images = laid.map((p) => p.images), rules = laid.map((p) => p.rules);
+  return { filename: `${name}.pdf`, bytes: writePdf(pages, faces, rules, images), titleUnread, pages, images, rules, titled: title.length > 0, lead: [...(title.length ? [null] : []), ...front.map((f) => f.name)] };
 }

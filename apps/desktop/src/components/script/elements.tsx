@@ -8,7 +8,7 @@ import { notePasteBlocked, shadowAllows, extractIncomingText } from '../../store
 import { ESC_HINT_ID } from '../../store/escapeExit';
 import type { Run, ScriptEl } from '../../types';
 import { forwardBackspace, forwardSeed, forwardText, forwardType } from '../../store/scriptForward';
-import { PLAINTEXT_MODE, elementStyle, elementStyleStatic, furnitureStyle, ghostFor, headStyle } from './styles';
+import { PLAINTEXT_MODE, actStyle, elementStyle, elementStyleStatic, furnitureStyle, ghostFor, headStyle } from './styles';
 import { keepCaretVisible, setCaretOffset } from './caret';
 import { compositionDraft } from '../freeWriteHost';
 import { penField } from '../../store/penHold';
@@ -361,7 +361,9 @@ export function textOfPart(el: ScriptEl, p: Placed, form?: ScriptForm): string {
 
 // SCRIPT batch 2, item 2 — the page furniture of a speech broken across a page: (MORE), or the cue with (CONT'D). Not the writer's text: it
 // carries no doc index (so no click lands in it and no reader of the lines counts it), it cannot be typed in, and it is never stored.
-export const ScriptFurniture = memo(function ScriptFurniture({ kind, text, form }: { kind: 'more' | 'contd' | 'scene'; text: string; form?: ScriptForm }) {
+export const ScriptFurniture = memo(function ScriptFurniture({ kind, text, form }: { kind: 'more' | 'contd' | 'scene' | 'act' | 'act-foot'; text: string; form?: ScriptForm }) {
+  // a television act's name and its END OF: hers to read, never to type in
+  if (kind === 'act' || kind === 'act-foot') return <div className="script-furniture" data-furniture="act" style={actStyle(kind === 'act-foot')}>{text}</div>;
   return <div className="script-furniture" data-furniture={kind} aria-hidden={kind === 'scene' ? undefined : 'true'} style={kind === 'scene' && form ? headStyle(form) : furnitureStyle(form)}>{text}</div>;
 });
 
