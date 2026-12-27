@@ -107,7 +107,9 @@ try {
     for (const theme of LOOKS) for (const [w, h] of [[1366, 625], [1280, 590]]) {
       await begin(theme, w, h);
       const g = await ev("(() => { const bar = document.querySelector('.chrome-top.sprint-nav').getBoundingClientRect(), host = document.querySelector('.desk-frame-host'), stage = document.querySelector('.desk-frame-stage').getBoundingClientRect(), page = document.querySelector('.desk-frame-stage .mode-page').getBoundingClientRect(); return { bar: Math.round(bar.bottom), host: Math.round(host.getBoundingClientRect().top), pad: getComputedStyle(host).paddingTop, stage: Math.round(stage.top), page: Math.round(page.top), tall: Math.round(page.height), k: getComputedStyle(document.querySelector('.desk-frame-stage')).getPropertyValue('--wz-k') }; })()");
-      ok(`[${theme} ${w} x ${h}] M7 no band of desk stands above the Page`, g.page - g.bar <= 30, g);
+      const why = await ev("(() => { const out = []; for (let e = document.querySelector('.desk-frame-stage .mode-page'); e && e !== document.documentElement; e = e.parentElement) { const r = e.getBoundingClientRect(), c = getComputedStyle(e); out.push(String(e.className).split(' ')[0].slice(0, 22) + ' ' + Math.round(r.top) + ' m' + c.marginTop + ' p' + c.paddingTop + (c.position === 'static' ? '' : ' ' + c.position.slice(0, 3))); } const bar = document.querySelector('.chrome-top.sprint-nav'); out.push('bar ' + Math.round(bar.getBoundingClientRect().top) + '-' + Math.round(bar.getBoundingClientRect().bottom) + ' ' + getComputedStyle(bar).position); return out; })()");
+      console.log(`  M7 ${theme} ${w}x${h} gap ${g.page - g.bar} ${J(why)}`);
+      ok(`[${theme} ${w} x ${h}] M7 no band of desk stands above the Page`, g.page - g.bar <= 6, g);
       await shot(`middle-${theme}-${w}x${h}-short`);
     }
 
