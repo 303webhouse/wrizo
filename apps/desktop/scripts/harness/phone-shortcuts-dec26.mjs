@@ -13,7 +13,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 400)}]`}`); };
-const WANT = 6;
+const WANT = 7;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -42,6 +42,9 @@ try {
   const root = manifest('manifest.webmanifest'), phone = manifest('m/manifest.webmanifest');
   const mono = [root, phone].map((m) => m?.icons?.find((i) => i.purpose === 'monochrome')?.src ?? null);
   ok('M1 both manifests name a one-color icon, and it is there', mono.every((s) => s && existsSync(path.join(DIST, s))), { mono });
+  // every icon the two manifests name is there, at the size it says (a PNG's width and height stand in its first chunk)
+  const wrong = [root, phone].flatMap((m) => m?.icons ?? []).filter((i) => { const f = path.join(DIST, i.src); if (!existsSync(f)) return true; const b = readFileSync(f); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}` !== i.sizes; });
+  ok('M3 every icon the manifests name is there, at the size it says', wrong.length === 0, wrong);
   const four = phone?.shortcuts ?? [];
   ok('M2 a long press offers New Note, Photo, Drawing and Pages, each inside the phone\'s scope', four.map((s) => s.name).join() === 'New Note,Photo,Drawing,Pages' && four.every((s) => s.url.startsWith(phone.scope) && s.icons?.length), four);
   await withHarness(async (app) => {

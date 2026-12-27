@@ -436,8 +436,12 @@ const CSS_MUT = [
   // SUPERSEDED (Dec 1, the glow is one variable), kept verbatim:
   // { name: 'a board card goes back to cream stock [item-12 successor]', edit: (c) => c.replace('--card-stock:#0E1E31; --card-hairline:rgba(0, 194, 255, .55);', '--card-stock:#FBF6EA; --card-hairline:rgba(0, 194, 255, .55);'), red: ['BD1b'] },
   { name: 'a board card goes back to cream stock [item-12 successor]', edit: (c) => c.replace('--card-stock:#0E1E31; --card-hairline:rgba(var(--flux-glow-rgb), .55);', '--card-stock:#FBF6EA; --card-hairline:rgba(var(--flux-glow-rgb), .55);'), red: ['BD1b'] },
-  { name: 'a Flux card first line gets its capitals back', edit: (c) => c.replace("[data-theme='flux'] .board-text::first-line{ color:var(--text-accent); }", "[data-theme='flux'] .board-text::first-line{ color:var(--text-accent); text-transform:uppercase; }"), red: ['BD1b'] },
-  { name: 'a Flux card first line loses its cyan', edit: (c) => c.replace("[data-theme='flux'] .board-text::first-line{ color:var(--text-accent); }", "[data-theme='flux'] .board-text::first-line{ }"), red: ['BD1b'] },
+  // PARKED (VISUAL-B, Dec 26; Fable: a Card's head is HER first line, where more stands under it (store/cardHead.ts), never the screen's; a lone line is no head). As it stood:
+  //> { name: 'a Flux card first line gets its capitals back', edit: (c) => c.replace("[data-theme='flux'] .board-text::first-line{ color:var(--text-accent); }", "[data-theme='flux'] .board-text::first-line{ color:var(--text-accent); text-transform:uppercase; }"), red: ['BD1b'] },
+  { name: 'a Flux card first line gets its capitals back', edit: (c) => c.replace("[data-theme='flux'] .board-text .wz-head{ color:var(--text-accent); }", "[data-theme='flux'] .board-text .wz-head{ color:var(--text-accent); text-transform:uppercase; }"), red: ['BD1b'] },
+  // PARKED (VISUAL-B, Dec 26; Fable: a Card's head is HER first line, where more stands under it (store/cardHead.ts), never the screen's; a lone line is no head). As it stood:
+  //> { name: 'a Flux card first line loses its cyan', edit: (c) => c.replace("[data-theme='flux'] .board-text::first-line{ color:var(--text-accent); }", "[data-theme='flux'] .board-text::first-line{ }"), red: ['BD1b'] },
+  { name: 'a Flux card first line loses its cyan', edit: (c) => c.replace("[data-theme='flux'] .board-text .wz-head{ color:var(--text-accent); }", "[data-theme='flux'] .board-text .wz-head{ }"), red: ['BD1b'] },
   { name: 'the acquire loses its still state under reduced motion', edit: (c) => c.replace(/@media \(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.flux-brackets[^}]*\}\s*\}?/, ''), red: ['RC2'] },
 ];
 const SRC_MUT = [
@@ -580,7 +584,9 @@ function cssChecks(css) {
   const nodeTok = rules(css).find((x) => x.sel === "[data-theme='flux'] :is(.board-canvas, .wz-tagview-card)");
   const nodeStock = nodeTok && /--card-stock:\s*(#[0-9a-f]{6})/i.exec(nodeTok.body);
   const nodeInk = nodeTok && /--ink-on-card:\s*(#[0-9a-f]{6})/i.exec(nodeTok.body);
-  const firstLine = rules(css).find((x) => x.sel === "[data-theme='flux'] .board-text::first-line");
+  // PARKED (VISUAL-B, Dec 26; Fable: a Card's head is HER first line, where more stands under it (store/cardHead.ts), never the screen's; a lone line is no head). As it stood:
+  //> const firstLine = rules(css).find((x) => x.sel === "[data-theme='flux'] .board-text::first-line");
+  const firstLine = rules(css).find((x) => x.sel === "[data-theme='flux'] .board-text .wz-head");
   // ---- PARKED - SUPERSEDED by polish #10 item 12 (INK, Nick accepted it via Fable, Oct 29): a Flux card marks its first line by COLOUR ONLY - the capitals + letter-spacing + chrome font made the line wider, it wrapped, and the auto-grow made the Flux card taller than the Arbor one. BD1 is kept VERBATIM below and no longer run; successor BD1b.
   //
   // keep('BD1', !!nodeStock && lum(hex(nodeStock[1])) < 0.05 && !!nodeInk && ratio(hex(nodeInk[1]), hex(nodeStock[1])) >= 7 && /--card-hairline:\s*rgba\(0,\s*194,\s*255/.test(nodeTok.body)

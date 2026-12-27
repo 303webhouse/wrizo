@@ -1036,15 +1036,16 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     // (never an empty string) unless the chip whose own words name it was the
     // press that staged this ask. `pageText` is not passed and never becomes a
     // key: it stays a render prop, per the lock record's own wire precision.
-    const args = { history, delta: delta ?? undefined, bible: bible ?? undefined, selection: selection ?? undefined, formal: formal ?? undefined, read };
+    const args = { history, delta: delta ?? undefined, bible: bible ?? undefined, selection: selection ?? undefined, formal: formal ?? undefined };
     // ITEM word-diet — the EXACT request just assembled, kept for "Try
     // again" (tutorConversationError's own new button): a retry replays
     // this SAME call rather than re-reading armedSelection/re-assembling
     // the delta against `lastRead`, both of which the lines above already
     // consumed/advanced past — re-deriving them on retry would silently
     // send a DIFFERENT, smaller request than the one that actually failed.
-    lastSendArgsRef.current = args;
-    await attemptSend(args);
+    // (`read` is for the line under the answer alone: it is never sent)
+    lastSendArgsRef.current = { ...args, read };
+    await attemptSend({ ...args, read });
   };
 
   const attemptSend = async (args: { history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string; read: ReadSaid | null }) => {

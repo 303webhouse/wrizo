@@ -124,9 +124,7 @@ await withHarness(async (app) => {
 
     // ---- T2 the words
     const words = await ev("({ head: document.querySelector('.wz-tiles-head')?.innerText, foot: document.querySelector('.wz-tiles-foot')?.innerText })");
-    ok('T2 the heading and the line under the row are the app\'s words', norm(words.head) === "Pick where you’ll write." && norm(words.foot) === 'Wrizo rewards writing. More themes open as you keep going.', words);
-    // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
-    //> ok('T2 the heading and the line under the row are the app\'s words', norm(words.head) === "Pick where you'll write." && norm(words.foot) === 'Wrizo rewards writing. More themes open as you keep going.', words);
+    ok('T2 the heading and the line under the row are the app\'s words', norm(words.head) === "Pick where you'll write." && norm(words.foot) === 'Wrizo rewards writing. More themes open as you keep going.', words);
     const r2 = await tilesRead();
     ok('T2b Arbor and Machina are buttons named "Start in <name>", read "Start in <name> >"; Machina wears "Just unlocked", Arbor none', ['plateau', 'machina'].every((id) => { const t = one(r2, id); const w = TILES.find((x) => x.id === id); return t.tag === 'BUTTON' && t.open === 'true' && t.disabled !== 'true' && norm(t.name) === `Start in ${w.name}` && norm(t.label) === w.rest; }) && one(r2, 'machina').tagText === 'Just unlocked' && one(r2, 'plateau').tagText === null, r2.slice(0, 2));
     ok('T2c Flux, Nomad and Fugue are greyed and do nothing (aria-disabled), read their names at rest, Fugue none, and a screen reader hears their count (Fugue\'s name stays secret)', ['flux', 'nomad', 'volant'].every((id) => { const t = one(r2, id), w = TILES.find((x) => x.id === id); return t.open === 'false' && t.disabled === 'true' && norm(t.label) === w.rest && /words/.test(t.name || '') && (id !== 'volant' || !/fugue/i.test(t.name || '')); }) && one(r2, 'flux').filter.includes('grayscale') && one(r2, 'plateau').filter === 'none', r2.slice(2));

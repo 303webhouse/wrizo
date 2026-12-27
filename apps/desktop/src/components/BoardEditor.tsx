@@ -977,19 +977,14 @@ export function BoardEditor({ id }: { id: string }) {
   // adds ONE new way content can start, alongside a port and a pin).
   // FX4 S5 — "opens it straight into edit mode" now means the popup
   // (inline editing retired whole).
-  // THE TIMELINE'S THREE ACTS (reorg/timeline/TimelineView.tsx): each writes what a Board already holds. A new event opens with her caret in its When, as in the World room; a move and a When are one Undo each.
-  const [whenFirst, setWhenFirst] = useState<string | null>(null);
+  // THE TIMELINE'S THREE ACTS (reorg/timeline/TimelineView.tsx): each writes what a Board already holds. A new event opens with her caret in its WORDS, as every other Card does (Fable, Dec 26); Tab
+  // takes her on to its When (board/BoardCardPopup.tsx). A move and a When are one Undo each.
   const addEvent = (after: string | null) => {
     const card = generateId();
     const next = withNewEvent(boxesRef.current, { after, id: card, say: t, now: new Date().toISOString() });
     boxesRef.current = next;
-    setBoxes(next); setPopupBoxId(card); setWhenFirst(card);
+    setBoxes(next); setPopupBoxId(card);
   };
-  useEffect(() => {
-    if (!whenFirst) return undefined;
-    const frame = requestAnimationFrame(() => { document.querySelector<HTMLElement>('[role="dialog"] [data-card-field="when"] :is(input, textarea)')?.focus(); setWhenFirst(null); });
-    return () => cancelAnimationFrame(frame);
-  }, [whenFirst]);
   const moveEvent = (card: string, after: string | null) => { snapshot(boxesRef.current.map((b) => b.id), ['seq', 'laneId'], undefined, true); setBoxes((prev) => withEventMoved(prev, card, after)); };
   const writeWhen = (cards: readonly string[], words: string) => { snapshot(cards, ['fields', 'cardKind'], undefined, true); setBoxes((prev) => setWhenOfLine(prev, cards, words, t, new Date().toISOString())); };
   const onAddCard = () => {
@@ -1983,6 +1978,7 @@ export function BoardEditor({ id }: { id: string }) {
                 <BoardTextBox
                   boxId={box.id}
                   initialText={box.text ?? ''}
+                  named={namedKind === 'map' || (!!box.cardKind && !!faceKind(boxes, box))}   // on a Map every Card of words is a place
                   textMarks={box.textMarks}
                   file={box.file}
                   measureRef={measureRef}

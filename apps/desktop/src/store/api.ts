@@ -228,7 +228,7 @@ export async function apiTutorChat(
   // lock record's own wire precision (§10): it stays a render prop.
   selection?: string,
 ): Promise<TutorChatResult> {
-  const wait = AbortSignal.timeout((window as unknown as { __wrizoAskWaitMs?: number }).__wrizoAskWaitMs ?? ASK_WAIT_MS);   // (a check sets its own, so it need not sit the minute and a half)
+  const wait = AbortSignal.timeout((globalThis as { __wrizoAskWaitMs?: number }).__wrizoAskWaitMs ?? ASK_WAIT_MS);   // (a check sets its own, so it need not sit the minute and a half)
   try {
     // the Tutor reads the WORDS: at this one wire call, style-span marks (and a span half cut off at an edge) and the page's typed-literal escapes are taken out; chat lines are the writer's own and are not unescaped [api §1]
     const orphans = (t: string) => t.replace(/\]\{\.(?:font|size)-[^}\n]{0,80}\}/g, '').replace(/(^|[^\\])\[/g, '$1');

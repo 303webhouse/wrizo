@@ -40,7 +40,9 @@ try {
     const marked = await face('m-marked');
     ok('C1 with no bold: her words show and no backslash does', !!plain && plain.seen === SHOWN, plain && plain.seen);
     ok('C2 with a bold word and an italic line: they read exactly the same', !!marked && marked.seen === SHOWN, marked && marked.seen);
-    ok('C3 the bold word is bold and the first line italic, across the hidden backslash', !!marked && marked.heavy === 'bold' && marked.slant === '#idea for the end', marked && { heavy: marked.heavy, slant: marked.slant });
+    // PARKED (VISUAL-B, Dec 26; Fable: a Card's first line, with more under it, is its head, at 600: so it is among the heavy words with her bold one). As it stood:
+    //> ok('C3 the bold word is bold and the first line italic, across the hidden backslash', !!marked && marked.heavy === 'bold' && marked.slant === '#idea for the end', marked && { heavy: marked.heavy, slant: marked.slant });
+    ok('C3 the bold word is bold and the first line italic, across the hidden backslash', !!marked && marked.heavy === '#idea for the endbold' && marked.slant === '#idea for the end', marked && { heavy: marked.heavy, slant: marked.slant });
     const stored = await ev("window.wrizoFlushNow(); ((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'm-board') || {}).boxes || []).find((b) => b.id === 'm-marked')?.text ?? null");
     ok('C4 her stored text is untouched and all of it is in the face', stored === WORDS && !!marked && marked.all === WORDS, { stored, all: marked && marked.all });
   });

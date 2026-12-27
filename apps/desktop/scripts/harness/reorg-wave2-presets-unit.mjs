@@ -52,6 +52,7 @@ Object.assign(FAMILY_OF, {"speech": "everyday", "toast": "everyday", "eulogy": "
 const SRC = {
   kinds: rd('reorg/docKinds.ts'), notes: rd('reorg/presetNotes.ts'), search: rd('reorg/searchWords.ts'), doors: rd('reorg/doors/doorData.ts'),
   chrome: rd('store/lexicon/canonical/chrome.ts'), decks: rd('store/lexicon/canonical/decks.ts'),
+  plain: rd('store/plainQuotes.ts'),
 };
 const pascal = (id) => id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 
@@ -120,7 +121,9 @@ function suite(src) {
     return { pass: bad.length === 0, detail: J(bad.slice(0, 3)) };
   });
   t('FAMILY', () => {
-    const D = load(src.doors, { '../docKinds': load(src.kinds), '../backMenu/planPresets': { PLAN_PRESETS: [] }, '../searchWords': load(src.search), '../../store/lexicon/terms': {} });
+    const D = load(src.doors, { '../docKinds': load(src.kinds), '../backMenu/planPresets': { PLAN_PRESETS: [] }, '../searchWords': load(src.search), '../../store/lexicon/terms': {}, '../../store/plainQuotes': load(src.plain) });
+    // SUPERSEDED (PRESETS-B, Dec 26: the Library reads a name with its apostrophes left out, through store/plainQuotes). As it stood:
+    //> const D = load(src.doors, { '../docKinds': load(src.kinds), '../backMenu/planPresets': { PLAN_PRESETS: [] }, '../searchWords': load(src.search), '../../store/lexicon/terms': {} });
     const bad = SHEET.filter((n) => D.familyOf('preset', n.id) !== FAMILY_OF[n.id]).map((n) => [n.id, D.familyOf('preset', n.id)]);
     return { pass: bad.length === 0, detail: J(bad.slice(0, 4)) };
   });
