@@ -3,6 +3,7 @@
 //   so-1     the Page, with its Plan Board so-own (Alpha, Beta)
 //   so-x     a board linked whole to so-1; so-y a board holding a card linked to so-1 ("Y linked") and one that is not; so-z linked to nothing
 //   so-doc   an imported document linked to so-1; so-ln another of her Pages linked to so-1
+//   (Fable, Dec 27, 12:59 am: only what is a Source stands under Documents. so-doc is research she brought in; so-ln is now a chapter she brought in, which is a Page: S1 reads both)
 //   so-bare  a Page with nothing
 //   P1  the Plan's top row is two icons only, full screen and split screen
 //   P2  the Plan Board heads the Plan: the flag, its name, "Plan board · 2 cards"; no other board's cards are in the Plan
@@ -52,7 +53,8 @@ async function seed(app) {
     mk('so-ln', 'Another of her pages', {});
     mk('so-1', 'The first page', {});
     mk('so-bare', 'A bare page', {});
-    W.wrizoPatchEntry('so-doc', { importedAt: '2026-04-02T00:00:00.000Z' });
+    W.wrizoPatchEntry('so-doc', { importedAt: '2026-04-02T00:00:00.000Z', pageType: 'research' });
+    W.wrizoPatchEntry('so-ln', { importedAt: '2026-04-02T00:00:00.000Z', pageType: 'manuscript' });
     W.wrizoPatchEntry('so-1', { planBoardId: 'so-own' });
     W.wrizoAddPageLink('so-1', { bEntryId: 'so-x' });
     W.wrizoAddPageLink('so-1', { bEntryId: 'so-y', bBoxId: 'y1' });
