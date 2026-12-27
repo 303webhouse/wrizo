@@ -1,0 +1,93 @@
+// THE MIDDLE SIZES, A SMALL LAPTOP (FIX; Fable, Dec 26, 5:17 pm; fable-orders/middle-sizes/brief.md; BEFORE Nick's word: it lives on waits/ only). From 1,100 to
+// 1,600 wide it is the desktop app, her letters at 16 points, and a menu or a list never makes them smaller: it lies over the desk and the Page's empty margin;
+// where that is too little the sheet slides aside, whole; only where even that is too little is it painted smaller.
+//   M1  at rest her 12 pt paints as 16 px
+//   M2  with each Front menu, each Back menu and each list of the rail her letters keep that size
+//   M3  no menu and no tab covers a letter of hers
+//   M4  shut again, the Page stands where it stood
+//   M5  at 1601 and wider and at 900 and narrower not one pixel changes (the numbers recorded from the start: L127's join with the tablet tips and small-laptop)
+// Widths 1366, 1440, 1536, 1280; looks machina, plateau (Arbor), flux, nomad. MIDDLE_WIDTHS and MIDDLE_LOOKS narrow it for a quick run.
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1', WS_ACCOUNT_FOLD: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
+const checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 900))); };
+const HEIGHT = { 1280: 720, 1366: 768, 1440: 900, 1536: 864 };
+const WIDTHS = (process.env.MIDDLE_WIDTHS || '1366,1440,1536,1280').split(',').map(Number);
+const LOOKS = (process.env.MIDDLE_LOOKS || 'machina,plateau,flux,nomad').split(',');
+const FRONT = ['text', 'sections', 'names', 'ink', 'figures'], BACK = ['plan', 'notes', 'feedback', 'export'];
+const LISTS = ['reorg-projects', 'reorg-docs', 'plan', 'reorg-unfiled', 'trash', 'journal', 'theme', 'settings'];
+const WORDS = 'Maren Oake stood on the third stair and counted what floated: two chairs, the bread board, one of the good spoons, a hat that was not theirs. She counted them again, because the number was wrong.';
+const TEXT = Array.from({ length: 14 }, () => WORDS).join('\n\n');
+
+// her letters as painted, the sheet, and every menu or tab that stands over one of her letters
+const LOOK = `(() => {
+  const ed = document.querySelector('.desk-frame-stage .mode-page .forward-only-editor'), row = ed?.querySelector('.wz-row'), page = ed?.closest('.mode-page');
+  if (!row) return null;
+  const k = ed.getBoundingClientRect().width / ed.offsetWidth, p = page.getBoundingClientRect();
+  const letters = [];
+  for (const r of ed.querySelectorAll('.wz-row')) { const g = document.createRange(); g.selectNodeContents(r); for (const b of g.getClientRects()) if (b.width > 2 && b.bottom > 0 && b.top < innerHeight) letters.push(b); }
+  const seen = (e) => { const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || Number(s.opacity) === 0) return null; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? r : null; };
+  const over = [];
+  for (const sel of ['.wz-sliver-panel[data-open="true"]', '.wz-tutor-panel[data-open="true"]', '.wz-cascade-panel:not([data-visible="false"])', '.wz-cascade-survey', '.wz-sliver-grip', '.wz-tutor-grip', '.wz-pgedge button']) {
+    for (const e of document.querySelectorAll(sel)) {
+      const r = seen(e); if (!r) continue;
+      const hit = letters.filter((l) => l.left < r.right - 1 && l.right > r.left + 1 && l.top < r.bottom - 1 && l.bottom > r.top + 1);
+      if (hit.length) over.push(sel.replace(/[.\\[].*?(?=$)/, (m) => m.slice(0, 24)) + ' ' + Math.round(r.left) + '-' + Math.round(r.right) + ' over ' + hit.length + ' (words ' + Math.round(Math.min(...hit.map((l) => l.left))) + '-' + Math.round(Math.max(...hit.map((l) => l.right))) + ')');
+    }
+  }
+  return { px: Math.round(parseFloat(getComputedStyle(row).fontSize) * k * 100) / 100, page: [Math.round(p.left), Math.round(p.top), Math.round(p.width)], over,
+    open: !!document.querySelector('.wz-sliver-panel[data-open="true"], .wz-tutor-panel[data-open="true"], .wz-cascade-panel:not([data-visible="false"])') };
+})()`;
+const SHUT = "(() => { for (const s of ['.wz-sliver-grip[aria-expanded=\"true\"]', '.wz-tutor-grip[aria-expanded=\"true\"]']) document.querySelector(s)?.click(); document.querySelector('[data-reorg-rail] [data-category][aria-pressed=\"true\"]')?.click(); })(); true";
+
+try {
+  await withHarness(async (app) => {
+    const ev = (js) => app.evalJs(js);
+    const begin = async (theme, w, h) => {
+      await app.emulateDpr(1, w, h); await app.goto('/');
+      await ev(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of [['wrizo-first-run-complete','1'],['wrizo-splash-hold','0'],['wrizo-tutor-disclosure-seen','1'],['wrizo-tutor-disclosure-seen-version','5'],['wrizo-theme','${theme}']]) localStorage.setItem(k, v); true`);
+      await app.reload();
+      await app.waitFor('!!window.wrizoCreateDrawer', { timeout: 30000, label: 'up' });
+      await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('The Ninth Boat', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
+        for (const [i, id] of ['m1', 'm2'].entries()) { window.wrizoCreateJournalPage({ id, origin: 'project', createdAt: '2026-04-01T00:00:0' + i + '.000Z', text: ${J(TEXT)} }); window.wrizoPatchEntry(id, { projectId: set.id, pageSettings: { name: 'Chapter ' + (i + 1) } }); }
+        window.wrizoFlushNow(); return true; })()`);
+      await ev("localStorage.setItem('wrizo-mode-page-m1', 'drafting'); location.hash = '#/page/m1'; true");
+      await app.waitFor("!!document.querySelector('.desk-frame-stage .mode-page .forward-only-editor .wz-row')", { timeout: 30000, label: 'her Page' });
+      await sleep(1500);
+      await ev(SHUT); await sleep(900);
+    };
+    for (const theme of LOOKS) for (const w of WIDTHS) {
+      const at = `[${theme} ${w}]`; await begin(theme, w, HEIGHT[w]);
+      const rest = await ev(LOOK), open = {};
+      ok(`${at} M1 at rest her 12 pt paints as 16 px`, !!rest && Math.abs(rest.px - 16) <= 0.05, rest);
+      for (const tab of FRONT.concat(BACK)) {
+        const there = await ev(`!!window.wrizoOpenMenuAt(${J(tab)})`); if (!there) continue;
+        await sleep(800); const s = await ev(LOOK); if (s?.open) open[tab] = s;
+        await ev(SHUT); await sleep(700);
+      }
+      for (const c of LISTS) {
+        const there = await ev(`(() => { const b = document.querySelector('[data-reorg-rail] [data-category="${c}"]'); if (!b) return false; b.click(); return true; })()`); if (!there) continue;
+        await sleep(800); const s = await ev(LOOK); if (s?.open) open['list ' + c] = s;
+        await ev(SHUT); await sleep(700);
+      }
+      const many = Object.keys(open).length;
+      const small = Object.fromEntries(Object.entries(open).filter(([, s]) => !rest || Math.abs(s.px - rest.px) > 0.05).map(([n, s]) => [n, s.px]));
+      ok(`${at} M2 her letters keep their size under every menu and list (${many} opened)`, many >= 10 && Object.keys(small).length === 0, { rest: rest?.px, small, many });
+      const covered = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.over.length).map(([n, s]) => [n, s.over]));
+      ok(`${at} M3 no menu and no tab covers a letter`, Object.keys(covered).length === 0, covered);
+      const back = await ev(LOOK);
+      ok(`${at} M4 shut again, the Page stands where it stood`, !!back && !!rest && J(back.page) === J(rest.page) && back.px === rest.px, { rest: rest?.page, back: back?.page });
+    }
+    // M5: what stands outside the middle sizes is what it was
+    const KEPT = JSON.parse(process.env.MIDDLE_KEPT || 'null') || {};
+    for (const [w, h] of [[1920, 970], [1601, 900], [900, 700]]) {
+      await begin('machina', w, h); const rest = await ev(LOOK); await ev("window.wrizoOpenMenuAt('text'); true"); await sleep(900); const menu = await ev(LOOK);
+      const got = { rest: [rest.px, ...rest.page], menu: [menu.px, ...menu.page] };
+      console.log(`  KEPT ${w}: ${J(got)}`);
+      ok(`[${w}] M5 not one pixel changes`, J(got) === J(KEPT[w]), { got, was: KEPT[w] });
+    }
+  });
+} catch (e) { ok('the run ended by itself', false, String(e?.stack || e).slice(0, 500)); }
+const fails = checks.filter((x) => !x).length;
+console.log(`\nFIX-MIDDLE-SIZES-DEC26 VERIFY: ${fails ? 'FAIL' : 'PASS'} (${checks.length - fails}/${checks.length})`);
+process.exit(fails ? 1 : 0);
