@@ -439,7 +439,11 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 /* Arbor: the desktop's diamond rail, growing out of the fourth button */
 :root[data-dress='plateau'] .mc-fx { width: calc(var(--f) * 1.4142); height: calc(var(--f) * 1.4142); }
 :root[data-dress='plateau'] .mc-fx::before { content: ''; position: absolute; left: 50%; top: 50%; width: var(--f); height: var(--f); transform: translate(-50%, -50%) rotate(45deg); background: var(--ph-bf); border: 1px solid var(--ph-bs); z-index: -1; }
-:root[data-dress='plateau'] .mc-lit > .mc-fx::before { background: var(--ph-bl); border: 2px solid var(--ph-ble); }
+/* whatever is open is a green outline with nothing behind it, as on the desk (Fable, Dec 26, 7:13 pm, from Nick's line) */
+:root[data-dress='plateau'] { --ph-open: #a8bc62; }
+@media (prefers-color-scheme: light) { :root[data-dress='plateau'] { --ph-open: #4e6120; } }
+:root[data-dress='plateau'] .mc-lit > .mc-fx { color: var(--ph-open); }
+:root[data-dress='plateau'] .mc-lit > .mc-fx::before { background: transparent; border: 2px solid var(--ph-open); }
 :root[data-dress='plateau'] .mc-row4 .mc-b4 { width: 86px; }
 :root[data-dress='plateau'] .mc-b4 .mc-wd { font-size: 16.5px; margin-top: 1px; }
 :root[data-dress='plateau'] .mc-list4 { left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 137px); height: 0; }
