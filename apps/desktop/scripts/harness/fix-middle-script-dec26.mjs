@@ -4,6 +4,7 @@
 //   S2  with the Front menu, the Back menu and a list of the rail open, the sheet keeps that width
 //   S3  and no menu and no icon covers a letter of hers
 //   S4  shut again, the sheet stands where it stood
+//   S6  with something beside it the sheet keeps its narrower size (the other half is a half), and takes the Page's again when the half goes
 //   S5  at 1601 and wider and at 900 and narrower not one pixel changes (recorded on the start, L128's head 0aa80e0c1)
 // 1366 x 768, 1280 x 590, and a tablet on its side, 1180 x 820 under a finger; machina, plateau (Arbor), flux, nomad. MIDDLE_LOOKS narrows it for a quick run.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1', WS_ACCOUNT_FOLD: '1' });
@@ -55,6 +56,7 @@ try {
       await ev(`(() => { const W = window;
         W.wrizoCreateJournalPage({ id: 'ms-prose', text: 'The ferry is late again, and nobody on the quay will say why.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' });
         W.wrizoCreateJournalPage({ id: 'ms-script', text: '', createdAt: '2026-04-01T00:00:01.000Z', source: 'page', origin: 'loose', pageType: 'script', script: ${J(SCRIPT)} });
+        W.wrizoCreateJournalPage({ id: 'ms-board', text: 'People', pageType: 'board', createdAt: '2026-04-01T00:00:02.000Z', source: 'page', origin: 'loose', boxes: [] });
         W.wrizoFlushNow(); return true; })()`);
       await ev("localStorage.setItem('wrizo-mode-page-ms-prose', 'drafting'); location.hash = '#/page/ms-prose'; true");
       await app.waitFor("!!document.querySelector('.desk-frame-stage .mode-page .forward-only-editor')", { timeout: 30000, label: 'her Page' });
@@ -89,6 +91,18 @@ try {
       const back = await ev(LOOK);
       ok(`${at} S4 shut again, the sheet stands where it stood`, !!back && !!rest && J(back.sheet) === J(rest.sheet), { rest: rest?.sheet, back: back?.sheet });
     }
+    // S6: with something standing beside her script the two share the window as they do live (Fable, Dec 26, 11:39 pm): the sheet keeps its narrower size, and takes the Page's again when the half goes
+    for (const theme of LOOKS) {
+      await begin(theme, 1366, 768, false);
+      const alone = (await ev(LOOK)).sheet;
+      const opened = await ev("(() => { if (!window.wrizoSplit) return false; window.wrizoSplit.open('ms-script', { entryId: 'ms-board' }); return true; })()"); await sleep(1800);
+      const beside = await ev("(() => { const s = document.querySelector('.desk-frame-stage .script-sheet')?.getBoundingClientRect(), h = document.querySelector('[data-split-board], [data-split-asset], .wz-split-asset')?.getBoundingClientRect(); return { sheet: s ? Math.round(s.width) : 0, half: h ? Math.round(h.width) : 0, split: document.querySelector('.desk-frame-stage')?.getAttribute('data-split') }; })()");
+      await shot(`script-${theme}-1366-beside`);
+      await ev("window.wrizoSplit.close(); true"); await sleep(1800);
+      const after = (await ev(LOOK)).sheet;
+      ok(`[${theme} 1366] S6 beside something the script keeps the narrower size and the other half is a half, and alone again it is the Page's`, opened && beside.split === 'true' && beside.sheet >= 780 && beside.sheet <= 800 && beside.half >= 380 && Math.abs(after[2] - alone[2]) <= 1, { alone, beside, after });
+    }
+
     // S5: what stands outside the middle sizes is what it was
     // (recorded on the start, 955f96094, on a runner)
     const KEPT = { 1920: { rest: [461, 108, 999], menu: [461, 108, 999] }, 1601: { rest: [329, 108, 943], menu: [329, 108, 943] }, 900: { rest: [140, 108, 620], menu: [356, 108, 616] } };
