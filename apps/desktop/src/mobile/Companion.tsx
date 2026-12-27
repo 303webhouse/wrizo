@@ -145,7 +145,7 @@ export function Companion(): ReactNode {
     window.addEventListener('hashchange', open);
     return () => window.removeEventListener('hashchange', open);
   }, []);
-  useEffect(() => { if (photoFirst && route.at === 'note') document.querySelector<HTMLElement>('[data-row-photo]')?.focus(); }, [photoFirst, noteSeq, route.at]);
+  useEffect(() => { if (photoFirst && route.at === 'note') document.querySelector<HTMLElement>('[data-row-photo]')?.focus(); }, [photoFirst, noteSeq, route.at, !who]);   // (the row stands once the app knows who she is)
   // a photo the account would not take after she had left its note: said on the screen she is on, until she puts it away
   const [lost, setLost] = useState<DeskTermId | null>(null);
   const [waiting, setWaiting] = useState<WaitingNote[]>([]);

@@ -135,7 +135,7 @@ try {
     const names = () => js("[...document.querySelectorAll('[data-row4] button')].map((b) => b.getAttribute('aria-label')).join()");
     await tap('[data-row4] [data-row-draw]', 900);
     const pad = await js("({ hash: location.hash, canvas: !!document.querySelector('canvas') })");
-    await js("(() => { history.back(); return null; })()"); await sleep(900);
+    if (pad.hash === '#/sketch') { await js("(() => { history.back(); return null; })()"); await sleep(900); }
     await type('No room for a drawing.'); await sleep(300);
     const withWords = await names();
     ok('N8 Draw stands on a blank Note and opens the pad; with words on the Note it is not drawn', pad.hash === '#/sketch' && pad.canvas && withWords === 'Photo,Menu', { pad, withWords });
@@ -164,7 +164,7 @@ try {
     const cam = await js("({ hash: location.hash, value: document.querySelector('[data-note-text]')?.value ?? null, sheet: !!document.querySelector('.mc-sheet'), onPhoto: document.activeElement === document.querySelector('[data-row-photo]') })");
     ok('N10 the icon\'s New Note opens a blank Note and Photo opens one with the camera\'s button held, neither over the old sheet', icon.hash === '#/note' && icon.value === '' && !icon.sheet && cam.hash === '#/note' && cam.value === '' && !cam.sheet && cam.onPhoto && found('Held for the icon').length === 1, { icon, cam });
   });
-} finally { server.close(); }
+} catch (e) { console.log(`FAIL  the walk stopped: ${e.message}`); } finally { server.close(); }
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
 console.log(`\nPHONE-NOTE VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed` : `PASS (${checks.length} checks)`}`);
