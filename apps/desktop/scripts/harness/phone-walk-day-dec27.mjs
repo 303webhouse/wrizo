@@ -131,6 +131,7 @@ try {
       A.off = false;
       await go('/m/#/notes'); await sleep(6000);
       await frame('phone-notes');
+      const whole = await js("(() => { const c = [...document.querySelectorAll('.mc-noteswall button.mc-card')].find((e) => /Eleven aboard/.test(e.textContent)), w = c?.querySelector('.mc-card-body'); return !!w && w.getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom + 1; })()");
       const up = rows().find((e) => e.pageType === 'note' && (e.text || '').includes('Eleven aboard'));
       await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
       await size(1366, 844, false);
@@ -144,7 +145,7 @@ try {
       await js(`location.hash = '#/page/${up?.id}'; null`); await until("document.querySelector('.forward-only-editor .md-fig-picture')", 60000); await sleep(2500);
       const laid = await js("(() => { const p = document.querySelector('.forward-only-editor .md-fig-picture'), ed = document.querySelector('.forward-only-editor'); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const i = n.data.indexOf('Eleven'); if (i >= 0) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 6); return { gap: Math.round(r.getBoundingClientRect().top - p.getBoundingClientRect().bottom), line: Math.round(parseFloat(getComputedStyle(ed).lineHeight)) }; } } return null; })()");
       await frame('desk-page');
-      ok(`D2 [${name}] the signal back, it goes up once, and stands in the desk's Notes with its words, picture and drawing`, !!up && up.strokes?.length > 0 && A.files.size > 0 && !!atDesk && /Eleven aboard/.test(atDesk.words) && atDesk.picture && atDesk.drawing && !!laid && laid.gap <= laid.line, { up: !!up, strokes: up?.strokes?.length, files: A.files.size, atDesk, laid });
+      ok(`D2 [${name}] the signal back, it goes up once, and stands in the desk's Notes with its words, picture and drawing`, !!up && up.strokes?.length > 0 && A.files.size > 0 && !!atDesk && /Eleven aboard/.test(atDesk.words) && atDesk.picture && atDesk.drawing && !!laid && laid.gap <= laid.line && whole, { whole, up: !!up, strokes: up?.strokes?.length, files: A.files.size, atDesk, laid });
       // a Page: read, one line written at its end, listened to
       await size(width, 844, true);
       await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true });

@@ -92,11 +92,13 @@ export function Sketch({ t, place, onLeave }: { t: (term: DeskTermId) => string;
 }
 
 /** A page's drawing, to read: as wide as the phone's page, as tall as it was drawn. */
-export function Drawing({ strokes, label, inks }: { strokes: Stroke[]; label: string; /** in a list: keep her teal and red */ inks?: boolean }): ReactNode {
+export function Drawing({ strokes, label, inks, crop }: { strokes: Stroke[]; label: string; /** in a list: keep her teal and red */ inks?: boolean; /** a small sheet: her marks alone, without the blank above them */ crop?: boolean }): ReactNode {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
-    let low = 0, high = 0;
+    let low = crop ? Number.MAX_VALUE : 0, high = 0;
     for (const s of strokes) { if (s.eraser) continue; for (const p of s.points) { if (p.y < low) low = p.y; if (p.y > high) high = p.y; } }
+    if (low === Number.MAX_VALUE) low = 0;
+    else if (crop) low -= 0.02;   // room for the nib
     return watch(canvas.current, () => {
       const c = canvas.current;
       if (!c) return;
@@ -104,6 +106,6 @@ export function Drawing({ strokes, label, inks }: { strokes: Stroke[]; label: st
       if (c.style.height !== tall) c.style.height = tall;
       paint(c, strokes, -low, inks);
     });
-  }, [strokes, inks]);
+  }, [strokes, inks, crop]);
   return <canvas ref={canvas} className="mc-drawing" data-drawing role="img" aria-label={label} />;
 }

@@ -517,7 +517,7 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
       {notes.map((n) => (
         <li key={n.id} className="mc-note" data-waiting={n.id}>
           <span className="mc-note-text">{!n.text && n.strokes ? t('mobileSketch') : !n.text && n.file ? t('mobilePhoto') : n.text.length > 90 ? n.text.slice(0, 90) + '…' : n.text}</span>
-          {!!n.strokes?.length && document.documentElement.hasAttribute('data-anew') && <span className="mc-waiting-ink"><Drawing strokes={n.strokes} label={t('mobileSketch')} inks /></span>}
+          {!!n.strokes?.length && document.documentElement.hasAttribute('data-anew') && <span className="mc-waiting-ink"><Drawing strokes={n.strokes} label={t('mobileSketch')} inks crop /></span>}
           <span className="mc-mark"><Icon name="waiting" size={14} stroke={2} />{t('mobileWaiting')}</span>
         </li>
       ))}
@@ -543,7 +543,8 @@ function Notes({ t, words, waiting, onNew, onOpen }: { t: T; words: Words; waiti
           {(onOpen ? [...mine.map((n) => ({ key: n.id, id: n.id, at: n.madeAt, words: n.text, file: n.file, strokes: n.strokes, edge: undefined, waits: true, to: ['notes'] as Parameters<typeof go> })), ...notes.map((n) => ({ ...n, waits: false }))].sort((a, b) => b.at.localeCompare(a.at)) : notes.map((n) => ({ ...n, waits: false }))).map((n) => (
             <li key={n.key}>
               <button type="button" className="mc-card" style={n.edge} data-note={n.id} data-waiting={n.waits ? n.id : undefined} title={n.waits ? t('mobileWaiting') : undefined} onClick={() => (onOpen ? onOpen(n.id) : go(...n.to))}>
-                {n.file && <CardPhoto t={t} file={n.file} />}{n.strokes && (onOpen || !n.words) && <Drawing strokes={n.strokes} label={t('mobileSketch')} inks />}{(n.words || (!n.file && !n.strokes)) && <CardWords text={n.words || words.untitled} />}
+                {/* her picture, her words, then her marks, as they lie on the note: the words are never pushed off the sheet by the blank above a mark */}
+                {n.file && <CardPhoto t={t} file={n.file} />}{(n.words || (!n.file && !n.strokes)) && <CardWords text={n.words || words.untitled} />}{n.strokes && (onOpen || !n.words) && <Drawing strokes={n.strokes} label={t('mobileSketch')} inks crop />}
                 {!onOpen && <span className="mc-where" data-note-day>{when(t, n.at)}</span>}
                 {n.waits && <span className="mc-clock"><Icon name="waiting" size={14} stroke={2} /><span className="mc-sr">{t('mobileWaiting')}</span></span>}
               </button>
