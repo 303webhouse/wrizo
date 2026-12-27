@@ -91,7 +91,7 @@ try {
     const type = w.type === 'blank' ? null : w.type, run = (n) => n.replace(/ \d+$/, ''), low = (n) => n.toLowerCase();
     // SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
     //> const hers = w.hers === 'all' ? w.parts : w.hers.startsWith('none') ? [] : [w.hers];
-    const hers = w.hers === 'all' ? w.parts : w.hers.startsWith('none') ? [] : [w.hers].flat();
+    const hers = Array.isArray(w.hers) ? w.hers : w.hers === 'all' ? w.parts : w.hers.startsWith('none') ? [] : [w.hers];
     const got = [JSON.stringify(T.presetParts(p, 'none')) === JSON.stringify(w.parts), T.presetOfNames(w.parts, type) === id,
       w.parts.every((n) => (T.askOf(w.parts, type, n) ?? null) === (w.asks[n] ?? w.asks[run(n)] ?? null)),
       JSON.stringify([...T.herNames(w.parts, type)].sort()) === JSON.stringify(hers.map(low).sort())];
