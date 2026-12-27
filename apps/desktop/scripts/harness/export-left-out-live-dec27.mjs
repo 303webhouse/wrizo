@@ -1,8 +1,8 @@
 // EXPORT: NO FILE WITHOUT HER WORDS, IN THE WINDOW (Fable, Dec 27, 4:49 am: "if a ticked Section with words gave none to the file, the window says so in Before You Export, by its name, and does not write the file
 // quietly"). A novel with a Dedication, sent As a Submission: a manuscript sets no Dedication, so her ticked words would be missing from it.
 //   LO1  as a plain Word file it has all her words: written at the first press, and nothing is said
-//   LO2  As a Submission: nothing is written at the first press; Before You Export names the Dedication; the press reads "Export Anyway"
-//   LO3  the second press writes it, with the chapters' words in it
+//   LO2  As a Submission: written at the first press, and Before You Export says quietly that the Dedication stays behind (Fable, Dec 27, 5:43: the manuscript's own rule is no loss)
+//   LO3  that file has the chapters' words in it, and not the Dedication's
 //   LO4  the Dedication unticked: nothing is said, and it is written at the first press
 //   LO5  This Project's window writes her whole book at the first press, nothing said
 // Run: node scripts/harness/export-left-out-live-dec27.mjs (from apps/desktop, after pnpm build:web)
@@ -69,10 +69,15 @@ try {
     const plain = await out(20000), one = await look();
     ok('LO1 as a plain Word file it has all her words: written at the first press, nothing said', !!plain && [DED, ONE, TWO].every((s) => wordsOf(plain).includes(s)) && one?.left === null, { one, has: plain && [DED, ONE, TWO].map((s) => wordsOf(plain).includes(s)) });
     await press(`${W} [data-switch="exportSubmission"]`, 1500);
-    const held = await out(6000), two = await look();
-    ok('LO2 As a Submission: nothing written at the first press; Before You Export names the Dedication; the press reads "Export Anyway"', !held && /Dedication/.test(two?.left ?? '') && !/Chapter/.test(two?.left ?? '') && /Export Anyway/.test(two?.go ?? ''), { written: !!held, two });
-    const anyway = await out(20000);
-    ok('LO3 the second press writes it, with the chapters\' words in it', !!anyway && [ONE, TWO].every((s) => wordsOf(anyway).includes(s)) && !wordsOf(anyway).includes(DED), { written: !!anyway, has: anyway && [ONE, TWO, DED].map((s) => wordsOf(anyway).includes(s)) });
+    // SUPERSEDED (EXPORT, Dec 27; Fable, 5:43: "a Section left out by the manuscript's own rule is not `held`; say it in the quiet line instead"). As they stood, verbatim:
+    //   const held = await out(6000), two = await look();
+    //   ok('LO2 As a Submission: nothing written at the first press; Before You Export names the Dedication; the press reads "Export Anyway"', !held && /Dedication/.test(two?.left ?? '') && !/Chapter/.test(two?.left ?? '') && /Export Anyway/.test(two?.go ?? ''), { written: !!held, two });
+    //   const anyway = await out(20000);
+    //   ok('LO3 the second press writes it, with the chapters\' words in it', !!anyway && [ONE, TWO].every((s) => wordsOf(anyway).includes(s)) && !wordsOf(anyway).includes(DED), { written: !!anyway, has: anyway && [ONE, TWO, DED].map((s) => wordsOf(anyway).includes(s)) });
+    const quiet = () => ev(`document.querySelector('${W} [data-bx-line="behind"]')?.textContent ?? null`);
+    const anyway = await out(20000), two = await look(), said = await quiet();
+    ok('LO2 As a Submission: written at the first press, and Before You Export says quietly that the Dedication stays behind', !!anyway && two?.left === null && /Dedication/.test(said ?? '') && /Behind: a Manuscript Has Its Own Title Page/.test(said ?? '') && !/Chapter/.test(said ?? '') && !/Anyway/.test(two?.go ?? ''), { written: !!anyway, two, said });
+    ok('LO3 that file has the chapters\' words in it, and not the Dedication\'s', !!anyway && [ONE, TWO].every((s) => wordsOf(anyway).includes(s)) && !wordsOf(anyway).includes(DED), { has: anyway && [ONE, TWO, DED].map((s) => wordsOf(anyway).includes(s)) });
     await press(`${W} [data-export-part="n-ded"] input`, 1200);
     const three = await look(), without = await out(20000);
     ok('LO4 the Dedication unticked: nothing is said, and it is written at the first press', !!without && three?.left === null && !/Anyway/.test(three?.go ?? '') && !wordsOf(without).includes(DED), { three, written: !!without });

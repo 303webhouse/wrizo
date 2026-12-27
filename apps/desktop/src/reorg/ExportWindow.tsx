@@ -21,7 +21,7 @@ import { dresses, formatted, formattedRun, headName, isFormatted, sheetAs, sheet
 import { isBook } from '../store/proseDoc';
 import { paperOf } from '../store/pageGeometry';
 import { countDoc } from './countDoc';
-import { downloadSubmission, submissionFacts, submissionParts, submissionPrint, submissionSheets } from './submissionOut';
+import { downloadSubmission, frontMatter, staysBehind, submissionFacts, submissionParts, submissionPrint, submissionSheets } from './submissionOut';
 import { PrintWith } from './printPages';
 import { changesFacts, changesPreview, keptDoc } from './changesOut';
 import type { SubmissionFace } from '../store/submissionFacts';
@@ -239,7 +239,10 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   const before = beforeExport(facts, off, attached.size, unattached);
   const words = chosen.reduce((n, p) => n + p.words, 0);
   // NO FILE WITHOUT HER WORDS (reorg/leftOut.ts): the ticked Sections with words are held against what a way out is about to write. Anything that changes the file asks again
-  const heldNow = () => heldOf(chosen, t('reorgUntitled'));
+  // (a submission's own rule is no loss: what it leaves behind is said quietly, and only what it takes is held to account)
+  const heldNow = () => heldOf(submitting ? chosen.filter((p) => !staysBehind(p)) : chosen, t('reorgUntitled'));
+  const behind = submitting ? heldOf(chosen.filter(staysBehind), t('reorgUntitled')) : [];
+  const behindFront = behind.every((h) => chosen.some((p) => p.id === h.id && frontMatter(p)));   // (its own title page is the reason for front matter alone)
   const writing = (w: Way) => [w, offKey, attachKey, submit, withHers, showing, !!plan, JSON.stringify(format)].join('|');
   const held = gate.told(writing(way));
   const own = doc.name.trim();
@@ -436,7 +439,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
             )}
             {asks && !submitting && !none && !before.blocked && <p className="wz-export-note" data-export-asks="">{t('exportIndexAsks')}</p>}
             {!none && !before.blocked && (way === 'md' || way === 'txt' || submitting) && <ExportDrawingNote ids={chosen.map((p) => p.id)} />}
-            <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} world={world} left={held} onLeft={many ? onPart : undefined} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
+            <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} world={world} left={held} behind={behind} behindFront={behindFront} onLeft={many ? onPart : undefined} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
             {!before.blocked && (
               <label className="wz-export-file">
                 <span>{t('exportName')}</span>
