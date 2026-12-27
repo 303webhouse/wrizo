@@ -26,6 +26,7 @@ export function SaveAsPreset({ pageId, onSaved, onClose }: { pageId: string; onS
   useEffect(() => {
     const was = document.activeElement as HTMLElement | null;
     field.current?.focus();
+    field.current?.select();
     const key = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
       if (e.key !== 'Tab' || !root.current) return;
@@ -78,7 +79,7 @@ export function SaveAsPreset({ pageId, onSaved, onClose }: { pageId: string; onS
   // the side panel closes itself on a key typed outside it (Tutor.tsx, on the document), and this box is outside it: its keys stop here, so the panel and its Undo line are still there after Save
   return createPortal(
     <div className="wz-pfs-scrim" data-save-preset-scrim="" onKeyDown={(e) => e.stopPropagation()} onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={root} tabIndex={-1} className="wz-pfs wz-sap" role="dialog" aria-modal="true" aria-label={t('myPresetSave')} data-save-preset="">
+      <div ref={root} tabIndex={-1} className="wz-pfs wz-sap wz-win wz-win-lg" role="dialog" aria-modal="true" aria-label={t('myPresetSave')} data-save-preset="">
         <div className="wz-pfs-head">
           <SaveGlyph />
           <span className="wz-pfs-title">{t('myPresetSave')}</span>
@@ -113,8 +114,7 @@ export function SaveAsPreset({ pageId, onSaved, onClose }: { pageId: string; onS
         </div>
         <div className="wz-pfs-foot">
           <span className="wz-pfs-footnote" data-sap-foot="" {...(full ? { role: 'alert' } : {})}>{t(full ? 'myPresetFull' : 'myPresetFoot')}</span>
-          <button type="button" className="wz-pfs-btn" data-save-preset-cancel="" onClick={onClose}>{t('planSecCancel')}</button>
-          <button type="button" className="wz-pfs-btn wz-pfs-make" data-save-preset-save="" disabled={!name.trim()} onClick={save}>{t('myPresetSaveBtn')}</button>
+          <button type="button" className="wz-pfs-btn wz-pfs-make wz-win-go" data-save-preset-save="" disabled={!name.trim()} onClick={save}>{t('myPresetSaveBtn')}</button>
         </div>
         <InkTip root={root} />
       </div>

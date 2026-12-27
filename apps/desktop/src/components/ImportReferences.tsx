@@ -27,6 +27,7 @@ export function ImportReferences({ style, onAdd, onClose }: { style: LayoutStyle
   const [refused, setRefused] = useState(false);   // too large: nothing of it is listed or written
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { if (read) box.current?.focus({ preventScroll: true }); }, [read]);
   // the size is asked BEFORE anything is read, the count before anything is listed (store/references.ts)
   const take = (text: string) => {
     if (text.length > LIMIT_BYTES) { setRefused(true); return; }
@@ -38,19 +39,19 @@ export function ImportReferences({ style, onAdd, onClose }: { style: LayoutStyle
   // in the body, so no scaled or scrolled box around the page holds it
   return createPortal(
     <div className="wz-refs-veil" data-refs="">
-      <div ref={box} tabIndex={-1} className="wz-refs" role="dialog" aria-modal="true" aria-label={t('refsTitle')} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); onClose(); } }}>
-        <div className="wz-refs-head">{t('refsTitle')}</div>
+      <div ref={box} tabIndex={-1} className="wz-refs wz-win" role="dialog" aria-modal="true" aria-label={t('refsTitle')} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); onClose(); } if (e.key === 'Enter' && e.target === box.current && chosen.length) { e.preventDefault(); onAdd(chosen); } }}>
+        <div className="wz-refs-head wz-win-head">{t('refsTitle')}</div>
         {!read && (
           <>
             {refused && <p className="wz-refs-note" data-refs-refused="" role="alert">{t('refsTooBig')}</p>}
-            <label className="wz-refs-file">
-              <span>{t('refsPick')}</span>
+            <label className="wz-win-file">
+              <span className="wz-win-pick">{t('winChooseFile')}</span><span className="wz-win-at">{t('winFileKinds')}</span>
               <input type="file" accept=".bib,.ris,.txt" data-refs-file="" onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; if (f.size > LIMIT_BYTES) { setRefused(true); return; } void f.text().then(take); }} />
             </label>
             <textarea className="wz-refs-paste" data-refs-paste="" rows={6} aria-label={t('refsPaste')} placeholder={t('refsPaste')} value={pasted} onChange={(e) => setPasted(e.target.value)} />
-            <div className="wz-refs-acts">
-              <button type="button" data-refs-read="" disabled={!pasted.trim()} onClick={() => take(pasted)}>{t('refsRead')}</button>
-              <button type="button" data-refs-cancel="" onClick={onClose}>{t('refsCancel')}</button>
+            <div className="wz-refs-acts wz-win-foot">
+              <button type="button" className="wz-win-cancel" data-refs-cancel="" onClick={onClose}>{t('refsCancel')}</button>
+              <button type="button" className="wz-win-go" data-refs-read="" disabled={!pasted.trim()} onClick={() => take(pasted)}>{t('refsRead')}</button>
             </div>
           </>
         )}
@@ -70,9 +71,9 @@ export function ImportReferences({ style, onAdd, onClose }: { style: LayoutStyle
                 </li>
               ))}
             </ul>
-            <div className="wz-refs-acts">
-              <button type="button" data-refs-add="" disabled={!chosen.length} onClick={() => onAdd(chosen)}>{t('refsAdd').replace('{n}', String(chosen.length))}</button>
-              <button type="button" data-refs-cancel="" onClick={onClose}>{t('refsCancel')}</button>
+            <div className="wz-refs-acts wz-win-foot">
+              <button type="button" className="wz-win-cancel" data-refs-cancel="" onClick={onClose}>{t('refsCancel')}</button>
+              <button type="button" className="wz-win-go" data-refs-add="" disabled={!chosen.length} onClick={() => onAdd(chosen)}>{t('refsAdd').replace('{n}', String(chosen.length))}</button>
             </div>
           </>
         )}

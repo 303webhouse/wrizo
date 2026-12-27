@@ -28,6 +28,7 @@ export function SaveBoardPreset({ boxes, onSaved, onClose }: { boxes: Box[]; onS
   useEffect(() => {
     const was = document.activeElement as HTMLElement | null;
     field.current?.focus();
+    field.current?.select();
     const key = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
       if (e.key !== 'Tab' || !root.current) return;
@@ -80,7 +81,7 @@ export function SaveBoardPreset({ boxes, onSaved, onClose }: { boxes: Box[]; onS
   return createPortal(
     <div className="wz-pfs-scrim" data-save-preset-scrim="" onKeyDown={(e) => e.stopPropagation()} onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}
       onDoubleClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
-      <div ref={root} tabIndex={-1} className="wz-pfs wz-sap" role="dialog" aria-modal="true" aria-label={t('myPresetSave')} data-save-preset="" data-save-board-preset="">
+      <div ref={root} tabIndex={-1} className="wz-pfs wz-sap wz-win wz-win-lg" role="dialog" aria-modal="true" aria-label={t('myPresetSave')} data-save-preset="" data-save-board-preset="">
         <div className="wz-pfs-head">
           <SaveGlyph />
           <span className="wz-pfs-title">{t('myPresetSave')}</span>
@@ -119,8 +120,7 @@ export function SaveBoardPreset({ boxes, onSaved, onClose }: { boxes: Box[]; onS
         </div>
         <div className="wz-pfs-foot">
           <span className="wz-pfs-footnote" data-sap-foot="" {...(full ? { role: 'alert' } : {})}>{t(full ? 'myPresetFull' : 'myPresetFoot')}</span>
-          <button type="button" className="wz-pfs-btn" data-save-preset-cancel="" onClick={onClose}>{t('planSecCancel')}</button>
-          <button type="button" className="wz-pfs-btn wz-pfs-make" data-save-preset-save="" disabled={!name.trim()} onClick={save}>{t('myPresetSaveBtn')}</button>
+          <button type="button" className="wz-pfs-btn wz-pfs-make wz-win-go" data-save-preset-save="" disabled={!name.trim()} onClick={save}>{t('myPresetSaveBtn')}</button>
         </div>
         <InkTip root={root} />
       </div>

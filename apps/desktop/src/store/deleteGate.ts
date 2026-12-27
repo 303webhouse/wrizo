@@ -25,7 +25,7 @@ export function useAskBeforeDelete(): boolean {
 
 // ---- the pending request the dialog host renders ----
 export type ConfirmWord = 'trash' | 'delete' | 'remove' | 'replace';
-export interface PendingDelete { run: () => void; title?: string; noDontAsk?: boolean; word: ConfirmWord }
+export interface PendingDelete { run: () => void; title?: string; note?: string; noDontAsk?: boolean; word: ConfirmWord }
 
 /** What the dialog's press says (Fable, Dec 22): an ask that is `always` is a permanent act (emptying the Trash, one thing out of it, removing a link): "Delete". Every other ask sends to the Trash, where it can be put back: "Trash". */
 // A permanent ask with no "Don't ask me again" (`noDontAsk`) is the removal of a link or graft ("Remove ...?"): its press says Remove, the question's own verb (Fable, Dec 22, 12:05 pm).
@@ -35,10 +35,10 @@ const pendingListeners = new Set<() => void>();
 const notifyPending = () => pendingListeners.forEach(l => l());
 
 /** The gate. Runs `run` now when the writer has turned asking off; otherwise opens the dialog and runs it on Delete. `title` overrides the dialog's question (a permanent delete asks a different one). */
-export function requestDelete(run: () => void, opts?: { title?: string; always?: boolean; noDontAsk?: boolean; word?: ConfirmWord }): void {
+export function requestDelete(run: () => void, opts?: { title?: string; note?: string; always?: boolean; noDontAsk?: boolean; word?: ConfirmWord }): void {
   if (!opts?.always && !currentAsk()) { run(); return; }
   // an ask that is `always` keeps asking whatever the setting says, so it offers no "Don't ask me again": ticked there, the box turned off every OTHER ask and this one came back (Fable, Dec 26)
-  pending = { run, title: opts?.title, noDontAsk: opts?.noDontAsk || opts?.always, word: confirmWordOf(opts), ...(opts?.word ? { word: opts.word } : null) };   // `word`: what the act is, where it is none of the three (Replace)
+  pending = { run, title: opts?.title, note: opts?.note, noDontAsk: opts?.noDontAsk || opts?.always, word: confirmWordOf(opts), ...(opts?.word ? { word: opts.word } : null) };   // `word`: what the act is, where it is none of the three (Replace)
   notifyPending();
 }
 
