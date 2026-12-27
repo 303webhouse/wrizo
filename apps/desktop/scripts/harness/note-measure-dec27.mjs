@@ -194,6 +194,9 @@ try {
     await app.cdp('Page.navigate', { url: `${url}/` }); await sleep(1200);
     await js(`localStorage.clear(); sessionStorage.clear(); ${flags} null`);
     await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200);
+    // her Notes' own page is on this machine before she is sent to it (else the desk opens what it has)
+    await app.cdp('Page.navigate', { url: `${url}/` }); await sleep(800);
+    await until("(localStorage.getItem('writer-studio-journal-entries') || '').includes('m-inks') && (localStorage.getItem('writer-studio-journal-entries') || '').includes('np-notes')", 40000);
     await app.cdp('Page.navigate', { url: `${url}/#/page/np-notes` }); await sleep(2000);
     await until("document.querySelector('[data-notes-home]')", 60000); await sleep(800);
     await js("(() => { const b = document.querySelector('[data-notes-reach=\"all\"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return null; })()");
