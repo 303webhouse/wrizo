@@ -52,16 +52,23 @@ export const boxOf = (p: Placed, name: number, ring: number): Box => ({ left: p.
 /** The name alone. */
 export const wordOf = (p: Placed, name: number, ring: number): Box => ({ left: p.hand === 'left' ? p.x - ring / 2 - NAME_GAP - name : p.x + ring / 2 + NAME_GAP, top: p.y - 10, right: p.hand === 'left' ? p.x - ring / 2 - NAME_GAP : p.x + ring / 2 + NAME_GAP + name, bottom: p.y + 10 });
 
-/** THE ARC. Round the sign where it stands; near an edge it turns; where no turn holds it whole and clear of `off` (her words, the rail, the top row) the sign itself moves aside while the arc is open, and in a margin too narrow
- *  for an arc the signs stand in two columns. Null: this window has no room for them at all (never at 1100 wide and more). */
-export function arcFor(c: At, signs: readonly Sign[], w: number, h: number, off: readonly Box[]): Arc | null {
+/** Whether the signs may stand so: whole in the window, over nothing in `off`, each apart from the others. */
+const goodFor = (signs: readonly Sign[], w: number, h: number, off: readonly Box[]) => {
   const width = new Map(signs.map((s) => [`${s.side} ${s.id}`, s.name]));
-  const good = (at: At, placed: Placed[], ring: number): boolean => {
+  return (at: At, placed: readonly Placed[], ring: number): boolean => {
     const nameOf = (p: Placed): number => width.get(`${p.side} ${p.id}`) ?? 0, names = placed.map((p) => wordOf(p, nameOf(p), ring)), far = (a: At, b: At): number => Math.hypot(a.x - b.x, a.y - b.y);
     if (![around(at, RING / 2), ...placed.map((p) => boxOf(p, nameOf(p), ring))].every((b) => b.left >= AIR && b.top >= AIR && b.right <= w - AIR && b.bottom <= h - AIR && !off.some((o) => meets(b, o)))) return false;
     // rings are held apart as circles, a name as its own line of words: a sign's ring may stand over another's name's end, never on it
     return placed.every((p, i) => far(p, at) >= (RING + ring) / 2 + 2 && !meets(names[i], around(at, RING / 2)) && placed.every((q, j) => j === i || ((j < i || far(p, q) >= ring + 3) && !meets(names[i], around(q, ring / 2 - 2)) && (j < i || !meets(names[i], names[j])))));
   };
+};
+/** An arc that stands may go on standing: the same signs, and still over nothing. */
+export const holds = (a: Arc, signs: readonly Sign[], w: number, h: number, off: readonly Box[]): boolean => a.signs.length === signs.length && signs.every((s) => a.signs.some((p) => p.id === s.id && p.side === s.side)) && goodFor(signs, w, h, off)(a.at, a.signs, a.ring);
+
+/** THE ARC. Round the sign where it stands; near an edge it turns; where no turn holds it whole and clear of `off` (her words, the rail, the top row) the sign itself moves aside while the arc is open, and in a margin too narrow
+ *  for an arc the signs stand in two columns. Null: this window has no room for them at all (never at 1100 wide and more). */
+export function arcFor(c: At, signs: readonly Sign[], w: number, h: number, off: readonly Box[]): Arc | null {
+  const good = goodFor(signs, w, h, off);
   // the brief's 104 holds five signs a side; a Board has six, and each one more asks for a ring 24 wider
   const most = Math.max(...(['left', 'right'] as const).map((side) => signs.filter((s) => s.side === side).length)), more = Math.max(0, most - 5) * 24;
   const SIZES: [number, number][] = [[104 + more, 48], [88 + more, 44]];

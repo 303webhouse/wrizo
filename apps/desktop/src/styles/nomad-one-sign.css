@@ -6,6 +6,8 @@
 .nomad-one[data-away]{ display:none; }
 .nomad-one-sign, .nomad-one-of{ font-size:inherit; position:fixed; z-index:54; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0; border:1.5px solid currentColor; border-radius:50%; background:none; color:var(--nomad-ink); translate:-50% -50%; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .nomad-one-sign{ width:60px; height:60px; touch-action:none; }
+/* faded while she writes, it takes a press again as soon as her hand has moved, as a menu's handle does: it came back over seven tenths of a second, and a hand that went straight to it pressed the Page behind it */
+:root:not([data-wz-writing='true']) :is(.nomad-one-sign, .nomad-one-of){ pointer-events:auto; }
 .nomad-one-sign > svg{ display:block; pointer-events:none; }
 .nomad-one[data-arc] .nomad-one-sign{ background:color-mix(in srgb, var(--nomad-ink) 22%, transparent); }
 .nomad-one-sign[data-on='true']{ color:var(--nomad-act); }

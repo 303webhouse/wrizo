@@ -11,7 +11,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { backToScript } from '../reorg/search/openScript';
 import { closeDrawer } from '../store/menusDrawers';
 import { useEdgeRows } from '../store/pageEdge';
-import { arcFor, around, CLEAR, inside, meets, nearestFree, PULL, RING, startAt, type Arc, type At, type Box, type Sign } from './signPlace';
+import { arcFor, around, CLEAR, holds, inside, meets, nearestFree, PULL, RING, startAt, type Arc, type At, type Box, type Sign } from './signPlace';
 
 const KEY = 'wrizo-nomad-sign';
 const readKept = (): At | null => { try { const v = JSON.parse(localStorage.getItem('wrizo-nomad-sign') ?? 'null') as At | null; return v && Number.isFinite(v.x) && Number.isFinite(v.y) ? { x: Math.min(1, Math.max(0, v.x)), y: Math.min(1, Math.max(0, v.y)) } : null; } catch { return null; } };
@@ -58,6 +58,7 @@ export default function OneSign() {
   const [arc, setArc] = useState<Arc | null>(null);
   const [away, setAway] = useState(false);
   const button = useRef<HTMLButtonElement>(null), host = useRef<HTMLDivElement>(null);
+  const stood = useRef<Arc | null>(null);   // the arc as it was last laid
   const pull = useRef<{ id: number; from: At; at: At; far: boolean } | null>(null), dragged = useRef(false), byKey = useRef(false), had = useRef(false);
 
   const board = rows.some((r) => r.board), opened = rows.filter((r) => r.open), open = opened.map((r) => `${r.side} ${r.value}`).join(' | ');
@@ -67,16 +68,18 @@ export default function OneSign() {
   now.current = { items, ring };
 
   /** Where the sign stands, and the signs round it while they are out: asked again whenever the window, the Page or a menu has moved, never while she writes (it is out of sight then). */
-  const settle = useCallback(() => {
+  // `stay`: something open grew or shrank under them. Then they move only if they must: a Plan's row is a little taller under her pointer, and as she left it for the sign the sign went thirty pixels aside under her press (NOMAD, Dec 26)
+  const settle = useCallback((stay = false) => {
     if (pull.current) return;
     const w = window.innerWidth, h = window.innerHeight, kept = readKept(), want = kept ? inside({ x: kept.x * w, y: kept.y * h }, w, h) : startAt(w, h, wordsBox()), off = inTheWay(true);
     const next = nearestFree(want, RING / 2, w, h, off);
     setAt((was) => (was && Math.abs(was.x - next.x) < 1 && Math.abs(was.y - next.y) < 1 ? was : next));
     const font = `500 ${namePx()}px ${getComputedStyle(document.body).getPropertyValue('--font-ui') || 'sans-serif'}`;
     // and off the names of the constellations she keeps lit, where there is room for that (nomad/sky/NewSky.tsx)
-    const names = [...document.querySelectorAll('.nomad-lines:is([data-kind="lit"], [data-kind="shown"]) text')].map(seen).filter((b): b is Box => !!b), signs = now.current.items.map((i): Sign => ({ id: i.id, side: i.row.side, name: widthOf(i.word, font) }));
-    const out = now.current.ring ? arcFor(next, signs, w, h, [...off, ...names]) ?? arcFor(next, signs, w, h, off) : null;
-    setArc((was) => (same(was, out) ? was : out));
+    const names = [...document.querySelectorAll('.nomad-lines:is([data-kind="lit"], [data-kind="shown"]) text')].map(seen).filter((b): b is Box => !!b), clear = [...off, ...names];
+    const signs = now.current.items.map((i): Sign => ({ id: i.id, side: i.row.side, name: widthOf(i.word, font) })), was0 = stay ? stood.current : null;
+    const out = !now.current.ring ? null : was0 && holds(was0, signs, w, h, off) ? was0 : arcFor(next, signs, w, h, clear) ?? arcFor(next, signs, w, h, off);
+    stood.current = out; setArc((was) => (same(was, out) ? was : out));
     setAway(!!document.querySelector('.desk-frame-stage[data-split], .mode-pagecol[data-zoom="true"]'));
   }, []);
 
@@ -92,7 +95,7 @@ export default function OneSign() {
     had.current = !!open;
   }, [open]);   // eslint-disable-line react-hooks/exhaustive-deps
   // the menus and the Page take a third of a second to come to rest
-  useLayoutEffect(() => { settle(); const later = [120, 340, 700].map((ms) => window.setTimeout(settle, ms)); return () => later.forEach((n) => window.clearTimeout(n)); }, [settle, open, ring, row]);
+  useLayoutEffect(() => { settle(); const later = [120, 340, 700].map((ms) => window.setTimeout(() => settle(), ms)); return () => later.forEach((n) => window.clearTimeout(n)); }, [settle, open, ring, row]);
   useEffect(() => {
     let soon = 0, later = 0;
     const calm = (): void => { if (document.documentElement.getAttribute('data-wz-writing') !== 'true') settle(); };
@@ -109,7 +112,7 @@ export default function OneSign() {
   useEffect(() => {
     if (!open) return undefined;
     let soon = 0;
-    const look = (): void => { window.clearTimeout(soon); soon = window.setTimeout(() => { if (document.documentElement.getAttribute('data-wz-writing') !== 'true') settle(); }, 40); };
+    const look = (): void => { window.clearTimeout(soon); soon = window.setTimeout(() => { if (document.documentElement.getAttribute('data-wz-writing') !== 'true') settle(true); }, 40); };
     const grew = new ResizeObserver(look), dropped = new MutationObserver(look);
     document.querySelectorAll(PANES).forEach((e) => { grew.observe(e); dropped.observe(e, { childList: true, subtree: true }); });
     return () => { window.clearTimeout(soon); grew.disconnect(); dropped.disconnect(); };
