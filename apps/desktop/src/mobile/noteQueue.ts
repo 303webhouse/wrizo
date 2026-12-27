@@ -22,10 +22,11 @@ export interface WaitingNote {
   keeps?: true;          // the sheet's note (Fable, Dec 26: it keeps itself): the same id however often it goes up
   over?: string;         // the words it went up with before: these replace them (addNote.ts)
   asPage?: true;         // the new phone's Note: with ink or a picture it is a Page of type 'note' (addNote.ts)
-  wide?: number;         // the photo's width in its own dots, for the Page's picture line
+  line?: string;         // the Page's line for the photo (phonePage.notePictureLine), made where the picture was taken
+  overLine?: string;     // the line it went up with before
 }
 
-export interface NotePhoto { file: string; tall: number; wide?: number }
+export interface NotePhoto { file: string; tall: number; line?: string }
 
 /** The part of the browser's Storage the queue uses (so a check can hand it a stand-in). */
 export interface QueueStorage {
@@ -81,9 +82,9 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   };
 
   /** She writes a note: it gets its id now and is kept at once (so a dropped signal or a reload cannot lose it). A blank note is not a note. */
-  function make(text: string, to: NoteTarget, strokes?: Stroke[], photo?: NotePhoto, kept?: { id?: string; over?: string; asPage?: boolean }): WaitingNote | null {
+  function make(text: string, to: NoteTarget, strokes?: Stroke[], photo?: NotePhoto, kept?: { id?: string; over?: string; overLine?: string; asPage?: boolean }): WaitingNote | null {
     if (blank(text, strokes) && !photo) return null;
-    const note: WaitingNote = { id: kept?.id ?? makeNoteId(), text, ...(strokes?.length ? { strokes } : {}), ...(photo ? { file: photo.file, tall: photo.tall, ...(photo.wide ? { wide: photo.wide } : {}) } : {}), ...(kept?.asPage ? { asPage: true as const } : {}), to, madeAt: new Date().toISOString(), account, ...(kept ? { keeps: true as const } : {}), ...(kept?.over !== undefined ? { over: kept.over } : {}) };
+    const note: WaitingNote = { id: kept?.id ?? makeNoteId(), text, ...(strokes?.length ? { strokes } : {}), ...(photo ? { file: photo.file, tall: photo.tall, ...(photo.line ? { line: photo.line } : {}) } : {}), ...(kept?.asPage ? { asPage: true as const } : {}), ...(kept?.overLine ? { overLine: kept.overLine } : {}), to, madeAt: new Date().toISOString(), account, ...(kept ? { keeps: true as const } : {}), ...(kept?.over !== undefined ? { over: kept.over } : {}) };
     write(read().concat([note]));
     return note;
   }
@@ -97,7 +98,7 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
     if (!notes.some((n) => n.id === id)) return false;
     const changed = (n: WaitingNote): WaitingNote => {
       const next: WaitingNote = { ...n, text, ...(strokes ? { strokes } : {}), ...(to ? { to } : {}) };
-      if (photo) { next.file = photo.file; next.tall = photo.tall; if (photo.wide) next.wide = photo.wide; } else if (photo === null) { delete next.file; delete next.tall; delete next.wide; }
+      if (photo) { next.file = photo.file; next.tall = photo.tall; if (photo.line) next.line = photo.line; } else if (photo === null) { delete next.file; delete next.tall; delete next.line; }
       return next;
     };
     write(notes.flatMap((n) => { if (n.id !== id) return [n]; const next = changed(n); return blank(text, strokes) && !next.file ? [] : [next]; }));

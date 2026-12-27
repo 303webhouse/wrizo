@@ -7,7 +7,6 @@
 // On a Board nothing else is touched: the new Card goes below the lowest live one, with its own updatedAt (the per-box merge key).
 import type { Box, JournalEntry, Stroke } from '../types';
 import { getJournalEntries, getJournalEntry, getJournalEntryIncludingDeleted, getSystemKind, saveJournalEntry } from '../store/persistence';
-import { makePicture, readFigures, stripFigures } from '../store/figures';
 import { bornPageSettings } from '../store/pageDefaults';
 import { liveBoxes, purgeMarker } from '../store/boxTombstones';
 import { lowestEdge } from '../store/cardShape';
@@ -15,7 +14,7 @@ import type { NoteTarget } from './noteQueue';
 import { homeForPhoto } from './mobileBoard';
 import { addNote as keepNote } from '../store/notes';
 
-export interface NoteToAdd { id: string; text: string; strokes?: Stroke[]; file?: string; tall?: number; wide?: number; madeAt: string; to: NoteTarget; over?: string; asPage?: true }
+export interface NoteToAdd { id: string; text: string; strokes?: Stroke[]; file?: string; tall?: number; line?: string; madeAt: string; to: NoteTarget; over?: string; overLine?: string; asPage?: true }
 export type AddResult = 'added' | 'already' | 'no-place';
 
 const CARD_X = 0.05;
@@ -39,30 +38,18 @@ function drawingPage(note: NoteToAdd): JournalEntry {
   return { id: note.id, text: note.text, ...(note.strokes?.length ? { strokes: note.strokes } : {}), projectId: null, source: 'page', origin: 'loose', pageSettings: bornPageSettings(), createdAt: note.madeAt, updatedAt: note.madeAt };
 }
 
-// THE NEW PHONE'S NOTE WITH INK OR A PICTURE IS A PAGE OF TYPE 'note' (the phone brief, 3; Fable, Dec 26, 9:52 pm): nothing is new but the pageType. Her words and her picture stand in the Page's words (a picture
-// line of its own, store/figures.ts), her ink in its strokes, as on every other Page. A Board she picked takes a picture as a Card, as before. The old phone's sheet is not this and goes as it did.
-const becomesPage = (note: NoteToAdd): boolean => !!note.asPage && (!!note.file || !!note.strokes?.length);
-const PICTURE_WIDE = 1200;
-function pictureLine(note: NoteToAdd): string | null {
-  if (!note.file) return null;
-  const w = note.wide ?? PICTURE_WIDE;
-  return makePicture(note.file.replace(/^file:/, ''), w, Math.max(1, Math.round(w * (note.tall ?? 0.75))), '');
-}
-const picturesIn = (text: string): string[] => readFigures(text).filter((f) => f.kind === 'picture').map((f) => text.slice(f.start, f.end));
-const pageText = (words: string, pictures: string[]): string => [words.trim() ? words : '', ...pictures].filter(Boolean).join('\n\n');
-
-function notePage(note: NoteToAdd): JournalEntry {
-  const line = pictureLine(note);
-  return { id: note.id, pageType: 'note', text: pageText(note.text, line ? [line] : []), ...(note.strokes?.length ? { strokes: note.strokes } : {}), projectId: null, source: 'page', origin: 'loose', pageSettings: bornPageSettings(), createdAt: note.madeAt, updatedAt: note.madeAt };
-}
+// THE NEW PHONE'S NOTE WITH INK OR A PICTURE IS A PAGE OF TYPE 'note' (the phone brief, 3; Fable, Dec 26, 9:52 pm): nothing is new but the pageType. Her words and her picture stand in the Page's words (the
+// picture's own line, made where the picture was taken: phonePage.notePictureLine), her ink in its strokes, as on every other Page. A Board she picked takes a picture as a Card, as before. The old phone's
+// sheet is not this and goes as it did.
+const becomesPage = (note: NoteToAdd): boolean => !!note.asPage && (!!note.line || !!note.strokes?.length);   // (with no line for her picture it stays a Card, which names the file itself)
+const pageText = (words: string, line?: string): string => [words.trim() ? words : '', line ?? ''].filter(Boolean).join('\n\n');
+const notePage = (note: NoteToAdd): JournalEntry => ({ ...drawingPage({ ...note, text: pageText(note.text, note.line) }), pageType: 'note' });
 
 /** The words of a note Page written on again from the phone: hers there replaced by hers now, with the picture; what was changed at the computer stays, and the phone's new words and picture go after it. */
 function pageAfter(now: string, note: NoteToAdd): string {
-  const has = picturesIn(now), line = pictureLine(note);
-  const want = line && !now.includes(`(${note.file})`) ? has.concat(line) : has;
-  if (now === pageText(note.over ?? '', has) || now === pageText(note.text, has)) return pageText(note.text, want);
-  const words = stripFigures(now).trim() === note.text.trim() ? now : merged(now, note);
-  return line && !words.includes(`(${note.file})`) ? `${words}\n\n${line}` : words;
+  if (now === pageText(note.over ?? '', note.overLine) || now === pageText(note.text, note.line)) return pageText(note.text, note.line ?? note.overLine);
+  const words = merged(now, note);
+  return note.line && note.file && !words.includes(`(${note.file})`) ? `${words}\n\n${note.line}` : words;
 }
 
 /** The words a note written on again should hold: hers over what she sent before; where the desk changed it meanwhile, the desk's with her new words after them. */
@@ -78,17 +65,18 @@ function merged(now: string, note: NoteToAdd): string {
 function changeNote(note: NoteToAdd): Delivery {
   const at = boardHolding(note.id);
   const board = at ? getJournalEntry(at) : null;
-  const box = board ? liveBoxes(board.boxes ?? []).find((b) => b.id === note.id) : null;
+  const rows: Box[] = board?.boxes ?? [];   // as stored, so that what was deleted in place is carried
+  const box = board ? liveBoxes(rows).find((b) => b.id === note.id) : null;
   const now = new Date().toISOString();
   // a Card in Notes that now has a picture or ink becomes the note's Page, where the computer has not written on it since (else the Card stays and takes the picture, so nothing of either is lost)
   if (at && board && box && becomesPage(note) && note.to.kind !== 'board' && getSystemKind(board) === 'notes' && box.text === note.over) {
     saveJournalEntry(notePage(note));
-    saveJournalEntry({ ...board, boxes: (board.boxes ?? []).map((b) => (b.id === note.id ? purgeMarker(b, now) : b)) });
+    saveJournalEntry({ ...board, boxes: rows.map((b) => (b.id === note.id ? purgeMarker(b, now) : b)) });
     return { result: 'added', entryId: note.id, rerouted: false };
   }
   if (at && board && box) {
     const text = merged(box.text ?? '', note);
-    if (text !== box.text || (note.file && box.file !== note.file)) saveJournalEntry({ ...board, boxes: (board.boxes ?? []).map((b) => (b.id === note.id ? { ...b, text, ...(note.file ? { file: note.file } : {}), updatedAt: now } : b)) });
+    if (text !== box.text || (note.file && box.file !== note.file)) saveJournalEntry({ ...board, boxes: rows.map((b) => (b.id === note.id ? { ...b, text, ...(note.file ? { file: note.file } : {}), updatedAt: now } : b)) });
     return { result: 'added', entryId: at, rerouted: false };
   }
   const page = getJournalEntry(note.id);

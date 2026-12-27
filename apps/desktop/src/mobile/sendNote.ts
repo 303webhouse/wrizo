@@ -146,8 +146,8 @@ export function openPage() {
 export function keptNote(opts: { asPage?: boolean } = {}) {
   const as = opts.asPage ? { asPage: true } : {};   // the new phone's Note: a Page once it has ink or a picture (addNote.ts)
   let id: string | null = null;
-  let queued: { sig: string; text: string } | null = null;   // as last put on the queue
-  let up: { sig: string; text: string } | null = null;       // as it last went up
+  let queued: { sig: string; text: string; line?: string } | null = null;   // as last put on the queue
+  let up: { sig: string; text: string; line?: string } | null = null;       // as it last went up
   let photo: NotePhoto | undefined;
   let last: { text: string; to: NoteTarget } = { text: '', to: { kind: 'unfiled' } };
   let free: (() => void) | null = null;
@@ -162,10 +162,10 @@ export function keptNote(opts: { asPage?: boolean } = {}) {
     if (!q) return empty;
     try {
       if (id && queued && !q.has(id)) { up = queued; queued = null; }   // it went up meanwhile
-      const now = { sig: sig(text, to), text };
+      const now = { sig: sig(text, to), text, line: photo?.line };
       if (empty) { if (id && queued) { q.drop(id); release(); queued = null; if (!up) id = null; } return true; }
       if (id && queued) { hold(id); q.rewrite(id, text, undefined, to, photo ?? null); queued = now; return true; }
-      if (id && up) { if (now.sig === up.sig) return true; q.make(text, to, undefined, photo, { id, over: up.text, ...as }); queued = now; hold(id); return true; }
+      if (id && up) { if (now.sig === up.sig) return true; q.make(text, to, undefined, photo, { id, over: up.text, overLine: up.line, ...as }); queued = now; hold(id); return true; }
       const note = q.make(text, to, undefined, photo, { ...as });
       if (!note) return false;
       id = note.id; queued = now; hold(note.id);
@@ -175,12 +175,12 @@ export function keptNote(opts: { asPage?: boolean } = {}) {
   return {
     keep,
     /** Her photo: on the queue as soon as the file store holds it. */
-    async picture(blob: Blob, name: string, tall: number, wide?: number): Promise<FileRefusal | 'not-kept' | null> {
+    async picture(blob: Blob, name: string, tall: number, lineFor?: (file: string) => string | undefined): Promise<FileRefusal | 'not-kept' | null> {
       picturing += 1;
       try {
-        const added = await addFile(blob, name, (file) => { photo = { file, tall, wide }; keep(last.text, last.to); });
+        const added = await addFile(blob, name, (file) => { photo = { file, tall, line: lineFor?.(file) }; keep(last.text, last.to); });
         if ('why' in added) { photo = undefined; keep(last.text, last.to); return added.why; }
-        if (!photo || photo.file !== added.ref) { photo = { file: added.ref, tall, wide }; return keep(last.text, last.to) ? null : 'not-kept'; }
+        if (!photo || photo.file !== added.ref) { photo = { file: added.ref, tall, line: lineFor?.(added.ref) }; return keep(last.text, last.to) ? null : 'not-kept'; }
         return null;
       } finally {
         picturing -= 1;

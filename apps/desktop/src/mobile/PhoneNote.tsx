@@ -9,6 +9,7 @@ import { getJournalEntry } from '../store/persistence';
 import { fileUrl } from '../store/files';
 import { Icon } from './icons';
 import { findMobileBoard } from './mobileBoard';
+import { notePictureLine } from './phonePage';
 import { NOTE_KEY_PREFIX, type NotePhoto, type NoteTarget } from './noteQueue';
 import { PHOTO_NAME, redrawPhoto } from './photo';
 import { keptNote } from './sendNote';
@@ -85,7 +86,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, onBlank, qui
       if (!drawn) { setSays('mobilePhotoUnreadable'); return; }
       const url = URL.createObjectURL(drawn.blob);
       setSays(null); setPicture(url);
-      const refused = await keeping.current!.picture(drawn.blob, PHOTO_NAME, drawn.height / drawn.width, drawn.width);
+      const refused = await keeping.current!.picture(drawn.blob, PHOTO_NAME, drawn.height / drawn.width, (file) => notePictureLine(file, drawn.width, drawn.height));
       if (!refused) { remember(); return; }
       const why: DeskTermId = refused === 'not-kept' ? 'mobileNotKept' : refused === 'full' ? 'mobilePhotoFull' : refused === 'unreadable' ? 'mobilePhotoUnreadable' : 'mobilePhotoFailed';
       if (gone.current) { onLost(why); return; }
