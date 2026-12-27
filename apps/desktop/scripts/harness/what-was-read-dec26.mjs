@@ -8,7 +8,7 @@ import { withHarness } from '../runtime-verify.mjs';
 import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
-const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 600)}`}`); };
+const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + JSON.stringify(detail).slice(0, 600))); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SENTENCE = 'Ilse counted the sandbags twice and found one missing before the water rose again.';
 const LONG = Array.from({ length: 400 }, (_, i) => `${SENTENCE} (${i + 1})`).join(' ');
@@ -19,7 +19,7 @@ try {
   const api = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'store', 'api.ts'), 'utf8');
   ok('W0 she is given her question back after ninety seconds', /const ASK_WAIT_MS = 90_000;/.test(api));
   await withHarness(async (app) => {
-    const ev = (js) => app.evalJs(js);
+    const ev = (js) => { return app.evalJs(js); };   // (its own braces: item141 reads a helper from its first brace)
     await app.emulateDpr(1, 1366, 768);
     await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','8'); null");
