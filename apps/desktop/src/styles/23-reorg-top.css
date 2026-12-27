@@ -254,6 +254,7 @@
 [data-theme='machina'] :is(.reorg-replace-acts > button, .reorg-replace-one, .reorg-replace-said > button){ padding:0; border:0; background:none; font-family:var(--font-ui); font-size:12px; color:var(--accent-rest); cursor:pointer; }
 [data-theme='machina'] :is(.reorg-replace-acts > button, .reorg-replace-one)[disabled]{ color:var(--text-mid); opacity:var(--off-mark); cursor:default; }
 [data-theme='machina'] .reorg-replace-said{ padding:0 12px 8px; font-size:12px; color:var(--text-mid); }
+[data-theme='machina'] .reorg-replace-said > button{ text-decoration:underline; text-underline-offset:3px; }
 [data-theme='machina'] .reorg-search-row{ display:flex; align-items:flex-start; }
 [data-theme='machina'] .reorg-search-row > .reorg-search-hit{ flex:1; min-width:0; }
 [data-theme='machina'] .reorg-replace-one{ flex:none; padding:5px 12px 5px 6px; }
