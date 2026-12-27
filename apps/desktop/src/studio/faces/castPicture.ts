@@ -14,24 +14,42 @@ const PAPER = '#f5f1e8', INK = '#26221d';
 const MOST_K = 2, MOST_SIDE = 8000, MOST_AREA = 4e7;
 
 /** a name on one line, or on two where it is wider than its place: split where the longer line is shortest */
-function linesOf(c: CanvasRenderingContext2D, name: string, room: number): string[] {
-  let best = [name], long = c.measureText(name).width;
+export function linesOf(wideOf: (words: string) => number, name: string, room: number): string[] {
+  let best = [name], long = wideOf(name);
   if (long <= room) return best;
   const words = name.split(/\s+/);
   for (let i = 1; i < words.length; i++) {
-    const two = [words.slice(0, i).join(' '), words.slice(i).join(' ')], w = Math.max(...two.map((l) => c.measureText(l).width));
+    const two = [words.slice(0, i).join(' '), words.slice(i).join(' ')], w = Math.max(...two.map(wideOf));
     if (w < long) { long = w; best = two; }
   }
   return best;
 }
 
-export function castPicture(people: readonly Standing[], ask: PictureAsk): HTMLCanvasElement {
-  const boxes = people.map((p) => figurePlaces(p.who, { x: 0, y: 0, k: 1, hand: ask.hand }).whole);   // [left, top, width, height] around their feet
+/** at ease: arms down, where no stance is kept (the kit's own fallback hooks every thumb in the belt, six alike in a row) */
+export const atEase = (who: Who): Who => ({ pose: 'standing', ...who });
+/** where everybody stands, in the kit's units: one row on one floor, each in a place as wide as their own drawing; `feet` = where each stands across it, `rooms` = how wide their name may be */
+export function castLayout(people: readonly Standing[], hand: Hand, names: boolean) {
+  const boxes = people.map((p) => figurePlaces(atEase(p.who), { x: 0, y: 0, k: 1, hand }).whole);   // [left, top, width, height] around their feet
   const slots = boxes.map((b) => Math.max(SLOT_LEAST, b[2]));
   const wide = SIDE * 2 + slots.reduce((a, s) => a + s, 0) + GAP * Math.max(0, people.length - 1);
   const floor = TOP + Math.max(...boxes.map((b) => -b[1]));
-  const named = ask.names && people.some((p) => p.name);
+  const named = names && people.some((p) => p.name);
   const tall = floor + UNDER + (named ? LINE * 2 + 10 : 20);
+  let left = SIDE;
+  const feet: number[] = [], rooms: number[] = [];
+  slots.forEach((slot, i) => {
+    const b = boxes[i]!, at = left + slot / 2 - (b[0] + b[2] / 2);
+    feet.push(at);
+    rooms.push(2 * Math.max(60, Math.min(at - (left - GAP / 2), left + slot + GAP / 2 - at)));   // never into the next one's place
+    left += slot + GAP;
+  });
+  return { wide, tall, floor, named, feet, rooms };
+}
+/** the picture's measures, for a drawing of the same row made another way */
+export const ROW = { under: UNDER, name: NAME, line: LINE, paper: PAPER, ink: INK };
+
+export function castPicture(people: readonly Standing[], ask: PictureAsk): HTMLCanvasElement {
+  const { wide, tall, floor, named, feet, rooms } = castLayout(people, ask.hand, ask.names);
   const k = Math.min(MOST_K, MOST_SIDE / wide, MOST_SIDE / tall, Math.sqrt(MOST_AREA / (wide * tall)));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(wide * k);
@@ -44,23 +62,20 @@ export function castPicture(people: readonly Standing[], ask: PictureAsk): HTMLC
     c.fillRect(0, 0, canvas.width, canvas.height);
     if (paper) its!.paintGround?.(c, 0, 0, canvas.width, named ? Math.round((floor + UNDER - 8) * k) : canvas.height, paper);
   }
-  let left = SIDE;
   people.forEach((p, i) => {
-    const b = boxes[i]!, slot = slots[i]!, feet = left + slot / 2 - (b[0] + b[2] / 2);
-    drawFigure(c, p.who, { x: feet * k, y: floor * k, k, light: 'day', hand: ask.hand });
-    if (named && p.name) {
-      // under their feet, and never into the next one's place
-      const room = 2 * Math.max(60, Math.min(feet - (left - GAP / 2), left + slot + GAP / 2 - feet)) * k;
-      let size = NAME * k;
-      c.font = `600 ${size}px ${ask.font}`;
-      const lines = linesOf(c, p.name, room), longest = Math.max(...lines.map((l) => c.measureText(l).width));
-      if (longest > room) { size *= room / longest; c.font = `600 ${size}px ${ask.font}`; }
-      c.fillStyle = INK;
-      c.textAlign = 'center';
-      c.textBaseline = 'top';
-      lines.forEach((l, n) => c.fillText(l, feet * k, (floor + UNDER + n * LINE) * k));
-    }
-    left += slot + GAP;
+    const at = feet[i]!;
+    drawFigure(c, atEase(p.who), { x: at * k, y: floor * k, k, light: 'day', hand: ask.hand });
+    if (!named || !p.name) return;
+    // under their feet
+    const room = rooms[i]! * k, wideOf = (words: string) => c.measureText(words).width;
+    let size = NAME * k;
+    c.font = `600 ${size}px ${ask.font}`;
+    const lines = linesOf(wideOf, p.name, room), longest = Math.max(...lines.map(wideOf));
+    if (longest > room) { size *= room / longest; c.font = `600 ${size}px ${ask.font}`; }
+    c.fillStyle = INK;
+    c.textAlign = 'center';
+    c.textBaseline = 'top';
+    lines.forEach((l, n) => c.fillText(l, at * k, (floor + UNDER + n * LINE) * k));
   });
   return canvas;
 }
