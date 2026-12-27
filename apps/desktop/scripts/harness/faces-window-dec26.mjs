@@ -26,7 +26,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, '..', '..'), SRC = path.join(ROOT, 'src');
 const esbuild = createRequire(createRequire(path.join(ROOT, 'package.json')).resolve('vite'))('esbuild');
-const built = await esbuild.build({ stdin: { contents: "export * from './studio/faces/walk'; export { places, settle, offers } from './people/cast.js'; export { figurePlaces } from './people/figure.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+const built = await esbuild.build({ stdin: { contents: "export * from './studio/faces/walk'; export { places, settle, offers } from './people/cast.js'; export { figurePlaces } from './people/figure.js'; export { WORLDS } from './people/cast.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -158,7 +158,9 @@ await withHarness(async (app) => {
   ok('FW10: the whole figure: its words, a long list under its sorts with a name to each, and a choice redraws them', stand.length >= 8 && stand.every((x) => x.n > 50) && ['top', 'bottom', 'shoes', 'held'].every((p) => whole.parts.includes(p)) && whole.sorts.length >= 3 && whole.picks >= 5 && whole.names && whole.whole && was2.h !== now2.h, { stand: stand.length, whole, was2, now2 });
   const sortsNow = await ev("[...document.querySelectorAll('[data-faces-sort]')].map((x) => x.getAttribute('data-faces-sort'))");
   const worlds = F.worlds().slice(1);
-  ok('FW12: the worlds stand in one order in the walk and over the clothes, the open one first', sortsNow.length >= 4 && J(sortsNow) === J(['', ...worlds].filter((w) => sortsNow.includes(w))) && J(F.worlds()) === J(['any', 'today', 'noir', 'road', 'west', 'space'].filter((w) => F.worlds().includes(w))), { sortsNow, walk: F.worlds() });
+  // SUPERSEDED (Fable, Dec 27, 2:43 am: the worlds come from the kit's WORLDS, The Court among them, so no list here names them). The former line, verbatim:
+  //> ok('FW12: the worlds stand in one order in the walk and over the clothes, the open one first', sortsNow.length >= 4 && J(sortsNow) === J(['', ...worlds].filter((w) => sortsNow.includes(w))) && J(F.worlds()) === J(['any', 'today', 'noir', 'road', 'west', 'space'].filter((w) => F.worlds().includes(w))), { sortsNow, walk: F.worlds() });
+  ok('FW12: the worlds stand in one order in the walk and over the clothes, the open one first', sortsNow.length >= 4 && J(sortsNow) === J(['', ...worlds].filter((w) => sortsNow.includes(w))) && J(F.worlds()) === J(['any', ...Object.keys(F.WORLDS)]) && F.worlds().join(' ').startsWith('any today noir road west space'), { sortsNow, walk: F.worlds() });
   const cutOf = async (part) => {
     await pressAt(`[data-faces-part="${part}"]`); await sleep(900);
     const box = await ev("(() => { const c = document.querySelector('[data-faces-pick] .wz-faces-pic'); return c ? [c.clientWidth, c.clientHeight] : null; })()");

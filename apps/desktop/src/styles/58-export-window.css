@@ -128,6 +128,10 @@
 .wz-export-sheet{ height:100%; max-width:100%; aspect-ratio:612 / 792; box-shadow:0 2px 14px rgba(0,0,0,.35); }
 /* a comic page or a piece of the strip, as it will be in the file (PRESETS-B) */
 .wz-export-comic{ max-height:100%; max-width:100%; object-fit:contain; align-self:center; background:#fff; box-shadow:0 2px 14px rgba(0,0,0,.35); }
+/* The Cast, Together (INK): the picture as it will be; on clear ground, over the usual squares */
+.wz-export-cast{ min-width:0; min-height:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+.wz-export-cast > canvas{ max-width:100%; max-height:100%; object-fit:contain; box-shadow:0 2px 14px rgba(0,0,0,.35); }
+.wz-export-cast[data-export-cast-picture='clear'] > canvas{ background:repeating-conic-gradient(#d9d9d9 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
 /* five ways on a Board of comic pages: on a low screen the cards stand shorter, as This Page's do */
 @media (max-height:900px){ .wz-export-cards--board .wz-export-card{ height:140px; } }
 .wz-export-sheet text{ font-family:'Courier Prime', monospace; fill:#161616; }

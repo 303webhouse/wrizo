@@ -80,7 +80,13 @@
    "swimcap",
    "shaved",
    "receding",
-   "monk"
+   "monk",
+   "knotpin",
+   "boundlow",
+   "chonmage",
+   "doubleloops",
+   "greatknot",
+   "daenggi"
   ],
   "KIT.hairInk": [
    "black",
@@ -273,7 +279,9 @@
    "patrolcoat",
    "furstole",
    "furcoat",
-   "dressinggown"
+   "dressinggown",
+   "haori",
+   "durumagi"
   ],
   "KIT.top": [
    "jumper",
@@ -356,7 +364,38 @@
    "teadress",
    "swingdress",
    "biasgown",
-   "waitress"
+   "waitress",
+   "silkkimono",
+   "wavekimono",
+   "furisode",
+   "pinefurisode",
+   "kinagashi",
+   "kosode",
+   "whitekosode",
+   "lamellar",
+   "bluelamellar",
+   "scholar",
+   "ruqun",
+   "stripedruqun",
+   "hanbok",
+   "jadehanbok",
+   "yukata",
+   "waveyukata",
+   "noragi",
+   "shinobi",
+   "koromo",
+   "saffronrobe",
+   "jiaoling",
+   "winejiaoling",
+   "lamellarcoat",
+   "wanderer",
+   "redwanderer",
+   "qipao",
+   "blackqipao",
+   "changshan",
+   "blackchangshan",
+   "jeogori",
+   "gugunbok"
   ],
   "KIT.extras": [
    "glasses",
@@ -418,12 +457,26 @@
    "halfmask",
    "plague",
    "antlers",
-   "tusks"
+   "tusks",
+   "conehat",
+   "gat",
+   "wingcap",
+   "eboshi",
+   "kabuto",
+   "plumehelm",
+   "browband",
+   "facescarf"
   ],
   "KIT.mood": [
    "null",
    "laugh",
-   "afraid"
+   "afraid",
+   "sad",
+   "angry",
+   "surprised",
+   "crying",
+   "sly",
+   "proud"
   ],
   "WEAR.coat": [
    "null",
@@ -476,7 +529,9 @@
    "patrolcoat",
    "furstole",
    "furcoat",
-   "dressinggown"
+   "dressinggown",
+   "haori",
+   "durumagi"
   ],
   "WEAR.top": [
    "jumper",
@@ -559,7 +614,38 @@
    "teadress",
    "swingdress",
    "biasgown",
-   "waitress"
+   "waitress",
+   "silkkimono",
+   "wavekimono",
+   "furisode",
+   "pinefurisode",
+   "kinagashi",
+   "kosode",
+   "whitekosode",
+   "lamellar",
+   "bluelamellar",
+   "scholar",
+   "ruqun",
+   "stripedruqun",
+   "hanbok",
+   "jadehanbok",
+   "yukata",
+   "waveyukata",
+   "noragi",
+   "shinobi",
+   "koromo",
+   "saffronrobe",
+   "jiaoling",
+   "winejiaoling",
+   "lamellarcoat",
+   "wanderer",
+   "redwanderer",
+   "qipao",
+   "blackqipao",
+   "changshan",
+   "blackchangshan",
+   "jeogori",
+   "gugunbok"
   ],
   "WEAR.bottom": [
    "trousers",
@@ -588,7 +674,13 @@
    "flightpants",
    "panelskirt",
    "pinstriped",
-   "widetrousers"
+   "widetrousers",
+   "hakama",
+   "darkhakama",
+   "momohiki",
+   "baji",
+   "widepants",
+   "boundlegs"
   ],
   "WEAR.shoes": [
    "dark",
@@ -617,7 +709,13 @@
    "deckboots",
    "spats",
    "twotone",
-   "tstrap"
+   "tstrap",
+   "geta",
+   "zori",
+   "waraji",
+   "warajibare",
+   "clothboots",
+   "clothshoes"
   ],
   "WEAR.held": [
    "null",
@@ -689,7 +787,21 @@
    "saxophone",
    "trumpet",
    "typewriter",
-   "rotaryphone"
+   "rotaryphone",
+   "teabowl",
+   "teatray",
+   "paintedfan",
+   "shutfan",
+   "oilumbrella",
+   "paperlantern",
+   "inkbrush",
+   "handscroll",
+   "letterbranch",
+   "jian",
+   "arrow",
+   "longbow",
+   "shamisen",
+   "longflute"
   ],
   "WEAR.pose": [
    "standing",
@@ -707,7 +819,8 @@
    "kneeling",
    "crosslegged",
    "dancing",
-   "weary"
+   "weary",
+   "heels"
   ],
   "WEAR.extras": [
    "hand",
@@ -739,7 +852,13 @@
    "stockings",
    "whitestockings",
    "carnation",
-   "badge"
+   "badge",
+   "daisho",
+   "lowtable",
+   "cushion",
+   "teaset",
+   "silksash",
+   "lowobi"
   ],
   "WEAR.posture": [
    "upright",
@@ -751,7 +870,9 @@
    "null",
    "wheelchair",
    "wicker",
-   "power"
+   "power",
+   "roundchair",
+   "campstool"
   ]
  }
 }

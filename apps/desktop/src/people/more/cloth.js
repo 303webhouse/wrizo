@@ -3,7 +3,7 @@
 import {mix,K,R,S,T,P,W,BRASS,parse,lumps,drape,TOPS as FACES} from '../pieces.js';
 import {CUT,arm,TOPS,BOTTOMS,STEEL,LEATHER,DARK,SAND,OXBLOOD} from '../wear.js';
 export {mix,K,R,S,T,P,W,BRASS,parse,lumps,CUT,STEEL,LEATHER,DARK,SAND,OXBLOOD};
-export const {len,fmt,lerp,limb,ride,cloth,flesh,local,HANDS,hand,feet,sheet,leg,lap,skirtSeat,tail,rolled,trousersSeat,legs,crotch,bars,rail,BARE,SKINLEG}=CUT;
+export const {len,fmt,lerp,limb,ride,cloth,flesh,local,HANDS,hand,feet,sheet,leg,lap,skirtSeat,tail,rolled,trousersSeat,legs,crotch,bars,rail,BARE,SKINLEG,own,gone,turned}=CUT;
 /** cloth by its colour. Every one is mixed from the six inks, so each light has its own */
 export const C={
   heather:mix(P,[T,.34],[K,.30]), ash:mix(P,[K,.20]), stone:mix(P,[S,.35],[K,.16]), slate:mix(T,[K,.34],[P,.12]), sea:mix(T,[P,.18]), mint:mix(P,[T,.28]), sky:mix(W,[T,.36]), denim:mix(T,[K,.42],[P,.06]), wash:mix(T,[K,.22],[P,.10]), navy:mix(K,[T,.30]), ink:mix(K,[T,.14]), coal:mix(K,[P,.12]), char:mix(K,[P,.24]),
@@ -58,6 +58,7 @@ function walk(st,step){
 }
 /** fur: an outline of tufts that fall downward, and a few hairs inside. hairs: x,y and where they lie */
 export function fur(p,s,ink,{size=11,tall=6,seed=2,w=4,hairs=[],o=14,lit}={}){
+  if(p.pelt) return p.pelt(s,ink,{size,tall,seed});               // a hand may have a fur of its own
   const E=[]; walk(s,size).forEach((at,i)=>{ const h=tall*(.65+.7*Math.abs(Math.sin(i*2.4+seed))), a=at(0), b=at(.34), c=at(.62); E.push([a[0],a[1],NaN,true],[b[0]+b[2]*h*.62,b[1]+b[3]*h*.62+h*.1,NaN,false],[c[0]+c[2]*h,c[1]+c[3]*h+h*.45,NaN,true]); });
   p.flat(E,ink); p.clip(E); p.rim(E,o); p.rim(E,o*.36,K); p.e(); p.ink(E,0,E.length,w,{lo:.5,ta:0,tb:0}); for(const [x,y,u=2,v=9] of hairs){ p.b([[x,y,.4],[x+u*.4,y+v*.5,2.2],[x+u,y+v,.4]]); if(lit) p.b([[x+5,y-3,.4],[x+5+u*.4,y-3+v*.4,1.5],[x+5+u,y-3+v*.8,.4]],lit,1,.3); }
 }
@@ -75,6 +76,7 @@ export const wide=({ink,r=[18,18,18,17,14],open=16,drop=18,square=false,end=.93,
   const head=L.at(from,1), out=[], A=L.at(z,1), B=g(z,1), m=[(A[0]+B[0])/2,(A[1]+B[1])/2], u=L.end, bow=square?1:7*k; if(o.stage==='hand') return o.palm();
   for(const t of [from,...T1]) out.push([...L.at(t,1),NaN,!!from&&t===from]); out.push([...A,NaN,true]); if(!square) out.push([m[0]+u[0]*bow,m[1]+u[1]*bow,NaN,false]); out.push([...B,NaN,true]); const n0=out.length;
   for(const t of [...T1].reverse()) if(!square||t<.3||t>.8){ if(!square||t<.3) out.push([...g(t,E(t)),NaN,false]); } if(square){ const a=L.at(.42,-1), c=g(.42,1), t=.2+.8*h; out[n0-1][0]+=u[0]*15*k*(1-h); out[n0-1][1]+=u[1]*15*k*(1-h); out.splice(n0,0,[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,NaN,h>.5]); } out.push([...g(Math.max(from,.02),0),NaN,!!from]); if(!from){ const [x,y]=J[0], a=J[1], d=Math.hypot(a[0]-x,a[1]-y)||1; out.push([x-(a[0]-x)/d*r[0]*k*.82,y-(a[1]-y)/d*r[0]*k*.82,NaN,false]); }
+  if(!from){ out.A=out.slice(0,n0-1); out.B=out.slice(n0-1,out.length-1).reverse(); }      // the two sides from the shoulder to the wrist, for a hand whose sleeves grow out of the shoulder
   if(!o.hidden&&o.stage!=='sleeve'){ const I=[[...L.at(z-.09,1),NaN,true],[A[0]+u[0]*3*k,A[1]+u[1]*3*k,NaN,false],[m[0]+u[0]*(bow+6*k),m[1]+u[1]*(bow+6*k),NaN,false],[B[0]+u[0]*2*k,B[1]+u[1]*2*k,NaN,true],[...g(z-.12,E(z-.12)),NaN,true]]; if(!square){ q.flat(I,lining||mix(ink,[K,.55]),false); q.ink(I,0,4,3,{lo:.6,ta:0,tb:0}); } o.palm(); }
   q.flat(out,ink); q.clip(out); if(print) print(q,L,b); q.rim(out,r[1]*k*1.05); if(dark) q.rim(out,r[1]*k*dark,K); if(folds) for(const f of ride(L,square?"8,60,.8 18,-10,4 30,-70,1":"8,70,.8 20,10,4.2 36,-50,1|44,60,.8 60,-20,4.4 84,-120,1.4|58,80,.6 74,20,3.4 92,-40,1")) q.b(f,lit?lit:K,lit?.6:1,1); if(trim){ const N=[A,m.map((v,i)=>v+u[i]*bow*.86),B].map(a=>[a[0]-u[0]*5*k,a[1]-u[1]*5*k,6*k]); q.b(N,K,1,.3); q.b(N,trim,.6,.3); } q.e(); q.ink(out,0,out.length,4.8,{lo:.46,ta:0,tb:0});
 }});
@@ -90,7 +92,7 @@ const nape=(p,ink)=>{ const s="-97,124 -74,110 -20,102 40,104 92,118 108,134 116
 const onBust=(x,y)=>{ const Y=(y+448)*Z, t=Math.max(0,Math.min(1,(Y-150)/244)), X0=(x-12)*Z*(1-.29*t**.7), u=Math.exp(-(((X0-88)/52)**2+((Y-165)/40)**2)), v=Math.exp(-(((X0+106)/60)**2+((Y-165)/44)**2)); return [X0+17*u+6*v,Y-19*u-34*v]; };
 function bench(p,sk){                                            // a pen that thinks it draws a figure and draws a bust
   const q=Object.create(p), z=Z*FLAT; q.k=p.k*z; q.lw=p.lw*1.72; q.ws=1.2; q.w=(x,y)=>{ const [X,V]=onBust(x,y), a=p.w?p.w(X,V):[X,V]; return [a[0]/z,a[1]/z]; };
-  const A=J=>({S:J[0],E:J[1],T:J[2],hidden:true,a:0}), f={arm:1.03,hand:.96,hs:1,leg:.96,weight:0,kid:0,seat:false,held:null,iron:false,stub:null,large:true,arms:{near:A(near),far:A(far),behind:true}}; return {p:q,q,c:q,sk,f,feet:[]};
+  const A=J=>({S:J[0],E:J[1],T:J[2],hidden:true,a:0}), f={arm:1.03,hand:.96,hs:1,leg:.96,weight:0,kid:0,seat:false,held:null,iron:false,stub:null,large:true,left:!!sk.left,arms:{near:A(near),far:A(far),behind:true}}; return {p:q,q,c:q,sk,f,feet:[]};
 }
 /** the second layer a garment needs at this size: dots, the black seam of the near sleeve, folds at the armpit (the lead's drape, inside our own outline) */
 function shade(p,S){

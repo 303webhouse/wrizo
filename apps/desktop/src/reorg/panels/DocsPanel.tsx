@@ -13,7 +13,7 @@ import { playPresetArrival } from '../PresetArrival';
 import { presetMark, structureMark } from '../doors/shapeMarks';
 import { PRESETS, presetParts } from '../docKinds';
 import { openExportWindow } from '../exportDoor';
-import { holdsSheets } from '../../store/inkSheet';
+import { goesOut } from '../../store/boardGoesOut';
 import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
 import { wordCount } from '../../store/wordCount';
 import { wordsInTotal } from '../../store/wordsInTotal';
@@ -107,7 +107,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
   const theme = useTheme();
   const reorgUplink = useReorgPiece('uplink');   // the theme has the reorg's Publish, so it has the Export window
   // a Board that holds Sheets goes out as This Board (reorg/ExportBoard.tsx); it has no other acts here
-  const thisBoard = reorgUplink && thisSaved && !thisSaved.deletedAt && !getSystemKind(thisSaved) && thisSaved.pageType === 'board' && holdsSheets(thisSaved) ? { id: thisSaved.id, title: titleOf(thisSaved, t) } : null;
+  const thisBoard = reorgUplink && thisSaved && !thisSaved.deletedAt && !getSystemKind(thisSaved) && thisSaved.pageType === 'board' && goesOut(thisSaved) ? { id: thisSaved.id, title: titleOf(thisSaved, t) } : null;
   const flux = theme === 'flux';
   // MY PRESETS (step 2 P2): under ?plans=1 in Machina only
   const minePossible = plansOn(theme);

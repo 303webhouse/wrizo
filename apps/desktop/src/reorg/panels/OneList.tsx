@@ -12,7 +12,7 @@ import { setsOfDrawer } from '../../store/place';
 import { ProjectNameField } from './ProjectNameField';
 import { restoreTogether } from '../../store/persistence/restore';
 import { wordsInTotal } from '../../store/wordsInTotal';
-import { holdsSheets } from '../../store/inkSheet';
+import { goesOut } from '../../store/boardGoesOut';
 import type { ContextMenuItem } from '../../store/contextMenu';
 import type { JournalEntry } from '../../types';
 import { isPlanBoard, PlanFlag } from '../../components/PlanFlag';
@@ -111,7 +111,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
     const first = parts.find((e) => e.pageType !== 'script') ?? parts[0];
     return first ? [{ label: t('exportTitle'), onSelect: () => exportProject(first.id) }] : [];
   };
-  const exportLine = (e: JournalEntry): ContextMenuItem[] => (canExport && (e.pageType !== 'board' || holdsSheets(e)) ? [{ label: t('exportTitle'), onSelect: () => openExportWindow(e.id) }] : []);
+  const exportLine = (e: JournalEntry): ContextMenuItem[] => (canExport && (e.pageType !== 'board' || goesOut(e)) ? [{ label: t('exportTitle'), onSelect: () => openExportWindow(e.id) }] : []);
   const boardsOf = (id: string): JournalEntry[] => { const l = listOf(id); return [...l.docs.flatMap((d) => d.boards), ...l.boards.map((b) => b.board), ...(plans.get(id) ?? [])].sort(newest); };
   // what is in no Project is a Page too: Move and Copy To stand in its ⋯ as for any other (a Board has neither)
   const entryMenu = (e: JournalEntry, name: string) => <RowMenu entry={e} name={name} open={() => go(e)} acts={{ here }} loose={projectOfEntry(e) === null} extra={() => exportLine(e)} />;

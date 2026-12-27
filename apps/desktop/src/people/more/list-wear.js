@@ -11,4 +11,6 @@ import * as west2 from './wear-west-2.js';
 import * as space from './wear-space.js';
 import * as space2 from './wear-space-2.js';
 import * as noir from './wear-noir.js';
-export default [today,today2,road,road2,held,held2,poses,west,west2,space,space2,noir];
+import * as court from './wear-court.js';      // The Court: Japan, China, Korea
+import * as court2 from './wear-court-2.js';
+export default [today,today2,road,road2,held,held2,poses,west,west2,space,space2,noir,court,court2];
