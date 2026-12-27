@@ -134,6 +134,10 @@ try {
       const side = await ev(AT_CARET), up = await turn(820, 1180), upright = (await ev(LOOK))?.wide ?? ['no page']; await shot(`middle-${theme}-820-turned`); const again = await turn(1180, 820); await shot(`middle-${theme}-1180-turned-back`);
       console.log(`  TURN ${theme} ${J({ side, up, again })}`);
       ok(`[${theme}] M9 turning the tablet keeps her Page, her line and her letters`, !!side && !!up && !!again && side.row >= 0 && up.hash === side.hash && again.hash === side.hash && up.row === side.row && again.row === side.row && up.seen && again.seen && up.px >= 14.5 && Math.abs(again.px - side.px) <= 0.05, { side, up, again });
+      // what sticks out of the Page's scroller, turned and then opened upright afresh
+      const STICKS = "(() => { const sc = document.querySelector('.desk-frame-stage .mode-scroll'); if (!sc) return null; const k = sc.getBoundingClientRect().width / sc.offsetWidth, edge = sc.getBoundingClientRect().left + sc.clientLeft + sc.clientWidth * k; return { w: sc.scrollWidth + '/' + sc.clientWidth, out: [...sc.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > edge + 1).slice(0, 6).map((e) => String(e.className).split(' ')[0] + ' ' + e.offsetWidth + ' +' + Math.round((e.getBoundingClientRect().right - edge) / k)) }; })()";
+      await turn(820, 1180); const turned = await ev(STICKS); await begin(theme, 820, 1180, true); const fresh = await ev(STICKS);
+      console.log(`  STICKS ${theme} turned ${J(turned)} fresh ${J(fresh)}`);
       ok(`[${theme}] M10 turned upright, nothing has to be dragged sideways`, upright.length === 0, upright);
     }
 
