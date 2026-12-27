@@ -81,8 +81,8 @@ try {
     await app.keyCombo('Escape'); await open('f2');
     const inks = [];
     for (const theme of ['machina', 'plateau', 'flux', 'nomad']) for (const room of ['light', 'dark']) {
-      await ev(`window.wrizoTheme.set('${theme}'); document.documentElement.setAttribute('data-room', '${room}'); true`); await sleep(1100);
-      inks.push(await ev(`(() => { const rgb = (c) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return c.startsWith('color(') ? n.slice(0, 3) : n.slice(0, 3).map((v) => v / 255); };
+      await ev(`window.wrizoTheme.set('${theme}'); document.documentElement.setAttribute('data-room', '${room}'); window.wrizoThemePrefs.set({ page: '${room}' }); true`); await sleep(1100);
+      inks.push(await ev(`(() => { const rgb = (c) => { const n = (c.match(/[0-9.]+/g) ?? []).map(Number); return c.startsWith('color(') ? n.slice(0, 3) : n.slice(0, 3).map((v) => v / 255); };
         const lum = (c) => rgb(c).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
         const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round(10 * (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) / 10; };
         const sheet = document.querySelector('.script-sheet'), above = sheet.querySelector('.wz-script-above'), own = sheet.querySelector('.script-el[data-doc-index]');
@@ -93,7 +93,7 @@ try {
     }
     console.log('inks ' + JSON.stringify(inks));
     ok('F6 the lines above hers read at 3.5 to 1 or better and quieter than hers, in four looks, day and night', inks.every((x) => !x.none && x.seen === '1' && x.above >= 3.5 && x.hers >= x.above * 1.25), inks);
-    await ev("window.wrizoTheme.set('machina'); document.documentElement.removeAttribute('data-room'); true"); await sleep(800);
+    await ev("window.wrizoThemePrefs.set({ page: 'light' }); window.wrizoTheme.set('machina'); document.documentElement.removeAttribute('data-room'); true"); await sleep(800);
 
     // T1: television keeps a sheet for each act
     await open('t1'); const t1 = await page();
