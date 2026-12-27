@@ -9,6 +9,7 @@
 //   NW5  a Section whose words are in no file is named, by its name, for every kind of file, and a Dedication in a submission
 //   NW6  the walk walked: every preset, and its files
 //   NW7  no false alarm where a file draws a list's numbers or letters, or a note's mark, for itself
+//   NW8  a manuscript's own word count counts what goes, not what it leaves behind (Fable, Dec 27, 5:50: 43 where 30 go)
 // Run: node scripts/harness/export-no-file-without-words-unit-dec27.mjs   (from apps/desktop; browserless)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +21,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const SRC = path.join(DESKTOP, 'src');
 
 let count = 0, fails = 0;
-const EXPECTED = 7;
+const EXPECTED = 8;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 1200)}]`}`); };
 const done = () => { console.log(fails || count !== EXPECTED ? `\nEXPORT-NO-FILE-WITHOUT-WORDS-UNIT-DEC27 VERIFY: FAIL - ${fails} failed of ${count} (${EXPECTED} expected)` : `\nEXPORT-NO-FILE-WITHOUT-WORDS-UNIT-DEC27 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== EXPECTED ? 1 : 0); };
 const fontFile = (spec) => path.join(DESKTOP, 'node_modules', spec.replace(/\?url$/, ''));
@@ -204,6 +205,9 @@ try {
   const dedicated = sub ? (G.leftOut?.(heldOf({ parts: npub.parts.filter((p) => !behind(p)) }), sub) ?? []).map((h) => h.name) : null;
   const stayed = heldOf({ parts: npub.parts.filter(behind) }).map((h) => h.name);
   ok('NW5 a Section whose words are in no file is named, for every kind of file; a submission holds none of what its own rule leaves behind, and says it', kinds.length >= 9 && kinds.every(([, n]) => n === 'The Ghost') && JSON.stringify(dedicated) === '[]' && JSON.stringify(stayed) === JSON.stringify(['Front Matter', 'Dedication']), { kinds: kinds.filter(([, n]) => n !== 'The Ghost'), count: kinds.length, dedicated, stayed });
+  // (Fable, Dec 27: her Front Matter's words stood in the manuscript's count though they stay behind)
+  const counted = S.submissionFacts(nm.first, npub, null).words, taken = S.submissionParts(npub, null).reduce((n, x) => n + x.words, 0), every = npub.parts.reduce((n, x) => n + x.words, 0);
+  ok('NW8 the manuscript\'s own word count counts what goes: not the Front Matter or the Dedication it leaves behind', counted === taken && taken > 0 && taken < every, { counted, taken, every });
   const lists = S.createBinder('Lists');
   [['Numbers', '1. Milk\n2. Eggs\n3. Bread'], ['Letters', 'a) Oats\nb) Rye\nc) Flax'], ['Note', 'The light came.[^1]\n\n[^1]: Old.'], ['Boxes', '[ ] Rope\n[x] Oars']].forEach(([name, text], i) => {
     const page = S.createBinderPage(lists.id, 'manuscript'), e = S.getJournalEntry(page.id);

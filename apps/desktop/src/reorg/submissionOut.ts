@@ -19,7 +19,7 @@ export interface Ask { face: SubmissionFace; name: string; contact: string; type
 export function submissionFacts(entryId: string, doc: PubDoc, ids: readonly string[] | null): Facts {
   const e = getJournalEntry(entryId);
   const set = doc.docId ? getProject(doc.docId) : null;
-  return factsOf({ pageType: e?.pageType, menuType: menuTypeOf(entryId), style: styleGuideOf(entryId), set: set ? { kind: set.kind, title: set.title } : null, parts: doc.parts, ids });
+  return factsOf({ pageType: e?.pageType, menuType: menuTypeOf(entryId), style: styleGuideOf(entryId), set: set ? { kind: set.kind, title: set.title } : null, parts: doc.parts.map((p) => ({ ...p, goes: goesAsWords(p) })), ids });
 }
 
 // her Title Page is set by the manuscript itself; a Contents, an Index and a picture alone (her Map, her Family Tree) are not a manuscript's pages; a screenplay or a Board is not prose

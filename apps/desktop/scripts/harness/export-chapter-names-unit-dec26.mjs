@@ -97,7 +97,7 @@ try {
     const bytes = S.proseDocx(pub.title, pub.parts, null), parts = partsOf(bytes), xml = parts['word/document.xml'];
     const paras = [...xml.matchAll(/(<w:p>.*?<\/w:p>|<w:p\/>)/gs)].map(([, p]) => ({
       text: p.replace(/<w:br\/>/g, '\n').replace(/<w:tab\/>/g, '\t').replace(/<[^>]+>/g, ''), heading: Number(/<w:pStyle w:val="Heading(\d)"/.exec(p)?.[1] ?? 0),
-      sizes: [...new Set([...p.matchAll(/<w:sz w:val="(\d+)"/g)].map((x) => Number(x[1])))], caps: /<w:caps\/>/.test(p), before: Number(/<w:spacing [^>]*w:before="(\d+)"/.exec(p)?.[1] ?? 0), noAfter: /<w:spacing [^>]*w:after="0"/.test(p), toc: /w:leader="dot"/.test(p),
+      sizes: [...new Set([...p.matchAll(/<w:sz w:val="(\d+)"/g)].map((x) => Number(x[1])))], caps: /<w:caps\/>/.test(p), before: Number(/<w:spacing [^>]*w:before="(\d+)"/.exec(p)?.[1] ?? 0), noAfter: /<w:spacing [^>]*w:after="0"/.test(p), page: /<w:pageBreakBefore\/>/.test(p), toc: /w:leader="dot"/.test(p),
     }));
     return { bytes, paras };
   };
@@ -107,9 +107,9 @@ try {
   const said = (w) => rows(w).map((p) => p.text.split('\t')[0]);
 
   const w0 = word(story.pub());
-  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:45 am: above a Section's name one and a half times what is under it: 21 pt over a 14 pt name, the first one under the title too). The line as it stood:
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:45 am: above a Section's name one and a half times what is under it: 21 pt over a 14 pt name, the first one under the title too; her Sections begin pages here, and a name at the head of a page has nothing over it). The line as it stood:
   //> ok('CN1 Word, nothing picked: each name the heading\'s own, no size of hers, no capitals, nothing above it', named(w0).length === 4 && named(w0).every((p) => !p.caps && !p.sizes.length && !p.before) && JSON.stringify(said(w0)) === JSON.stringify(NAMES), w0.paras);
-  ok('CN1 Word, nothing picked: each name the heading\'s own, no size of hers, no capitals, a head\'s room over it (21 pt)', named(w0).length === 4 && named(w0).every((p) => !p.caps && !p.sizes.length && p.before === 420) && JSON.stringify(said(w0)) === JSON.stringify(NAMES), w0.paras);
+  ok('CN1 Word, nothing picked: each name the heading\'s own, no size of hers, no capitals, a head\'s room over it (21 pt), none over one that begins a page', named(w0).length === 4 && named(w0)[0].before === 420 && named(w0).every((p) => !p.caps && !p.sizes.length && p.before === (p.page ? 0 : 420)) && JSON.stringify(said(w0)) === JSON.stringify(NAMES), w0.paras);
 
   const w1 = word(S.formatted(story.pub(), { nameSize: 30 }));
   ok('CN2 Word, a size: every name at 30 points; her words, the Contents\' rows and the title as they were', named(w1).length === 4 && named(w1).every((p) => JSON.stringify(p.sizes) === '[60]') && JSON.stringify(rest(w1)) === JSON.stringify(rest(w0)), { named: named(w1), before: rest(w0).map((p) => p.sizes), after: rest(w1).map((p) => p.sizes) });
