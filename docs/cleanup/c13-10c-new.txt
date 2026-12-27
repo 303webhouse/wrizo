@@ -5013,6 +5013,8 @@ restoreAllOf@flux=Restore All of {name}
 # (TUTOR-B, Dec 26: under an answer, what was read)
 tutorReadNothingNew=It read only your question: nothing on the Page is new.
 tutorReadNothingNew@flux=It read only your question: nothing on the Page is new.
+tutorReadNothingNew=Nothing on this Page is new since it last read.
+tutorReadNothingNew@flux=Nothing on this Page is new since it last read.
 tutorReadWhole=It read this whole Page.
 tutorReadWhole@flux=It read this whole Page.
 tutorReadNew=It read the {n} words written since it last read.

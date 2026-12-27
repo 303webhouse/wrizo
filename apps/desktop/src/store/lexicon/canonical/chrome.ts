@@ -2519,7 +2519,7 @@ export const CANONICAL_CHROME = {
   // ITEM word-diet.
   // under an answer, what was read (Fable, Dec 26: a second question sent none of the Page and nothing said so); {n} is a count of words
   tutorDeltaTruncated: 'It read the last {n} words of this Page.',
-  tutorReadNothingNew: 'It read only your question: nothing on the Page is new.',
+  tutorReadNothingNew: 'Nothing on this Page is new since it last read.',   // (Fable, Dec 26, 5:00: the talk so far goes with every question too)
   tutorReadWhole: 'It read this whole Page.',
   tutorReadNew: 'It read the {n} words written since it last read.',
   tutorReadNewOne: 'It read the 1 word written since it last read.',

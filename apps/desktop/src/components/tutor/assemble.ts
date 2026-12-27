@@ -59,12 +59,12 @@ export function assembleTutorDelta(pageText: string, lastRead: { at: string; cha
 
 // WHAT IT READ, said under the answer (Fable, Dec 26, 4:40 pm). `first` is a Page it has not read before; `chose`, an ask that carries words she picked.
 export interface ReadSaid { word: 'tutorDeltaTruncated' | 'tutorReadNothingNew' | 'tutorReadWhole' | 'tutorReadNew' | 'tutorReadNewOne' | 'tutorReadChosen' | 'tutorReadChosenAndNew'; n?: number }
-export function whatWasRead(d: TutorDelta, first: boolean, chose: boolean): ReadSaid {
+export function whatWasRead(d: TutorDelta, first: boolean, chose: boolean): ReadSaid | null {
   const body = d.delta == null ? '' : d.truncated ? d.delta.slice(d.delta.indexOf('\n') + 1) : d.delta;
   const n = wordCount(body);   // the app's one count of words
   if (chose) return { word: n ? 'tutorReadChosenAndNew' : 'tutorReadChosen' };
   if (d.truncated) return { word: 'tutorDeltaTruncated', n: n >= 1000 ? Math.round(n / 100) * 100 : n };
-  if (!n) return { word: 'tutorReadNothingNew' };
+  if (!n) return first ? null : { word: 'tutorReadNothingNew' };   // (a Page with no words yet: nothing was read, and nothing was read before)
   if (first) return { word: 'tutorReadWhole' };
   return { word: n === 1 ? 'tutorReadNewOne' : 'tutorReadNew', n };
 }
