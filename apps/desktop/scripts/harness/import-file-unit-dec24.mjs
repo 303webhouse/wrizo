@@ -326,8 +326,11 @@ await check('D15', async () => {
   //> const g = await webPage('g.html', new TextEncoder().encode(google)), gv = against(g, { sections: [{ name: null, lines: ['The Tide Table'] }, { name: 'Chapter One', lines: ['The boats came one by one.', 'a lamp', 'its key', 'Bring the lamp.'] }, { name: 'Epilogue', lines: ['The end.'] }] });
   const g = await webPage('g.html', new TextEncoder().encode(google)), gv = against(g, { sections: [{ name: 'Title Page', titlePage: true, lines: ['The Tide Table'] }, { name: 'Chapter One', lines: ['The boats came one by one.', 'a lamp', 'its key', 'Bring the lamp.'] }, { name: 'Epilogue', lines: ['The end.'] }] });
   const gText = g.sections.map((s) => s.text).join('\n');
+  // SUPERSEDED (Fable, Dec 27: her Title Page comes in as she typed it, centred lines, not a heading). As it stood:
+  //> const gOk = gv.wrong.length === 0 && J(notesOf(gv)) === J({ footnotes: ['He says so himself.'], endnotes: [] }) && gv.looks.italic.includes('one by one') && gv.looks.bold.includes('The Tide Table')
+  //>   && gv.bullets === 2 && gv.numbered[0] === 3 && /\n\t-\+? its key/.test(gText) && /^(># |>< # |# >< )/.test(g.sections[0].text) && sorted(behindOf(g)) === sorted({ comments: 1 });
   const gOk = gv.wrong.length === 0 && J(notesOf(gv)) === J({ footnotes: ['He says so himself.'], endnotes: [] }) && gv.looks.italic.includes('one by one') && gv.looks.bold.includes('The Tide Table')
-    && gv.bullets === 2 && gv.numbered[0] === 3 && /\n\t-\+? its key/.test(gText) && /^(># |>< # |# >< )/.test(g.sections[0].text) && sorted(behindOf(g)) === sorted({ comments: 1 });
+    && gv.bullets === 2 && gv.numbered[0] === 3 && /\n\t-\+? its key/.test(gText) && /^>< /.test(g.sections[0].text) && !/(^|\n)(>< )?# /.test(g.sections[0].text) && sorted(behindOf(g)) === sorted({ comments: 1 });
   const w = await webPage('w.html', new Uint8Array(Buffer.from(word, 'latin1'))), wv = against(w, { sections: [{ name: 'Chapter One', lines: ['Café by the water.', 'a lamp', 'its key'] }, { name: 'Chapter Two', lines: ['They always came.'] }] });
   const wOk = wv.wrong.length === 0 && J(notesOf(wv)) === J({ footnotes: ['It is.'], endnotes: [] }) && wv.bullets === 2 && w.tracked === true && J(behindOf(w)) === '{}';
   const a = await webPage('a.html', new TextEncoder().encode(asks)), av = against(a, { sections: [{ name: null, lines: ['Words stay.'] }] });

@@ -509,12 +509,15 @@ function cssChecks(css) {
   // keep('TK2', T('choice') === '#00C2FF' && T('brass') === null && /--choice:\s*var\(--brass\);/.test(css) && /--brass:\s*#ff9800;/.test(css) && T('orange') === 'var(--brass)', `Flux --choice = ${T('choice')}, Flux overrides --brass: ${T('brass') !== null}, --orange = ${T('orange')}`);
   keep('TK2', T('choice') === 'var(--flux-glow)' && T('flux-glow') === '#00C2FF' && T('brass') === null && /--choice:\s*var\(--brass\);/.test(css) && /--brass:\s*#ff9800;/.test(css) && T('orange') === 'var(--brass)', `Flux --choice = ${T('choice')} (glow ${T('flux-glow')}), Flux overrides --brass: ${T('brass') !== null}, --orange = ${T('orange')}`);
   // SEL - the selection selectors point at --choice (never at the locked brass): a chosen / pressed / selected state is cyan under Flux, the same brass in Arbor
-  // SUPERSEDED (EXPORT, Dec 27: the old Import screen and its kinds are gone; the Import window's chosen place stands for it). As it stood:
+  // SUPERSEDED (EXPORT, Dec 27: the old Import screen and its kinds are gone; the Import window's chosen place stands for it, read by SEL2 below). As it stood:
   //> const SEL = ['.mode-seg button.on', ".wz-template-row[aria-pressed='true']", '.board-box[data-selected="true"]', '.wz-cascade-action.active', ".wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track{", ".wz-sliver-mode-btn[aria-pressed='true']", '.import-kind.sel{', '.hb1-territory-offered.chosen', ".wz-action-btn[aria-pressed='true']", ".wz-switcher-item[aria-current='true']"];
-  const SEL = ['.mode-seg button.on', ".wz-template-row[aria-pressed='true']", '.board-box[data-selected="true"]', '.wz-cascade-action.active', ".wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track{", ".wz-sliver-mode-btn[aria-pressed='true']", ".wz-importwin-places button[aria-pressed='true']{", '.hb1-territory-offered.chosen', ".wz-action-btn[aria-pressed='true']", ".wz-switcher-item[aria-current='true']"];
+  const SEL = ['.mode-seg button.on', ".wz-template-row[aria-pressed='true']", '.board-box[data-selected="true"]', '.wz-cascade-action.active', ".wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track{", ".wz-sliver-mode-btn[aria-pressed='true']", '.hb1-territory-offered.chosen', ".wz-action-btn[aria-pressed='true']", ".wz-switcher-item[aria-current='true']"];
   const usesBrass = (body) => /var\(--brass(?![-\w])/.test(body);
   const selMissing = SEL.filter((f) => { const rs = rules(css).filter((x) => x.sel.includes(f.replace(/\{$/, ''))); return !rs.length || !rs.some((x) => /var\(--choice/.test(x.body)) || rs.some((x) => usesBrass(x.body)); });
   keep('SEL1', selMissing.length === 0, `still on brass (or missing): ${selMissing.join(' | ')}`);
+  // the Import window's sheet is loaded with the window, not with the app (nothing of it loads until she opens it), so it is read by name
+  const chosen = rules(readSrc('styles/75-import-window.css')).filter((x) => x.sel.includes(".wz-importwin-places button[aria-pressed='true']"));
+  keep('SEL2', chosen.length > 0 && chosen.some((x) => /var\(--choice/.test(x.body)) && !chosen.some((x) => usesBrass(x.body)), `the Import window's chosen place: ${chosen.map((x) => x.body.trim()).join(' | ') || 'no rule'}`);
   // ---- PARKED - SUPERSEDED by the hue-212 pass (Nick picked option B, Fable Oct 23): the dark page is now #0C1826.
   // Kept VERBATIM below and no longer run; the live successor follows.
   //
