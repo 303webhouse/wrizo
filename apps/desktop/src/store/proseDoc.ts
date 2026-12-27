@@ -550,7 +550,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const ends: Block[] = [];
   const footnotes: Seg[][] = [], endnotes: Seg[][] = [];
   // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25), as the count at the Page's foot has it (components/usePageBreaks.ts framesOf); the first Section stays under the title. A Section with a setup of its own begins one already
-  let before = -1, ended = false, again = paper === 'apa' && title !== null && coveredTitle(chosen);
+  let before = -1, ended = false, again = paper === 'apa' && title !== null && coveredTitle(chosen) && chosen.some((p) => !!p.titlePage);
   for (const p of chosen) {
     const face: Face = { font: p.face, points: p.size, ...(p.dress ? { dress: true as const } : {}) };
     const fontOnly: Face = { font: p.face, ...(p.dress ? { dress: true as const } : {}) };

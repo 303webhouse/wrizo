@@ -212,7 +212,8 @@ export const paperGuide = (chosen: readonly PubPart[]): PaperGuide | null => {
   const written = chosen.filter((p) => p.md.trim()), g = written[0]?.guide;
   return g && written.every((p) => p.guide === g) ? g : null;
 };
-export const coveredTitle = (chosen: readonly PubPart[]): boolean => !!chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim()))?.titlePage;
+/** the Front Matter she has written says the title as a Title Page does (Fable, Dec 27, 4:21 am: it stood twice on the first sheet of a novel) */
+export const coveredTitle = (chosen: readonly PubPart[]): boolean => { const first = chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim())); return !!first && (!!first.titlePage || (!!first.md.trim() && first.name.trim().toLowerCase() === 'front matter')); };
 
 // HER CHAPTER OPENINGS (Fable, Dec 26; L124): the first paragraph after a name that begins a page, as a Drop Cap or Small Capitals. What goes into each, read once for every writer
 /** A drop cap is the letter her paragraph opens with, any quotation mark before it going down with it; null where it opens with anything else. */
