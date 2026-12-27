@@ -34,6 +34,16 @@ export const BOARD_BREATHING_ROOM = 0.08;
 export const ADD_CARD_GAP = 0.08;
 export const NEW_CARD_W = 0.4;
 export const NEW_CARD_H = 0.08;
+// A NEW CARD IS AS WIDE AS THE LAST ONE MADE ON THAT BOARD (Fable, Dec 26, 3:11): a fifth of the Board where there is none, and never under 240 px. A picture's Card and a saved talk's are not
+// asked: their width is the picture's or the talk's. store's generateId() begins with the time (base 36), so the greatest is the last made; an id of another make counts as older, the last listed winning.
+export const NEW_CARD_SHARE = 0.2;
+export const NEW_CARD_MIN_PX = 240;
+const madeAt = (id: string): number => (/^[0-9a-z]{16,}$/.test(id) ? parseInt(id.slice(0, 8), 36) : 0);
+export function newCardW(boxes: Box[], pageWidthPx: number): number {
+  let w = NEW_CARD_SHARE, at = -1;
+  for (const b of boxes) if (b.kind === 'text' && !b.file && !b.talk && !b.deletedAt && !b.purgedAt && madeAt(b.id) >= at) { w = b.w; at = madeAt(b.id); }
+  return Math.min(1, Math.max(w, NEW_CARD_MIN_PX / Math.max(pageWidthPx, 1)));
+}
 
 export function groupMembers(boxes: Box[], groupId: string | undefined): Box[] {
   if (!groupId) return [];

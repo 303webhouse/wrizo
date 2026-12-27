@@ -72,7 +72,9 @@ await withHarness(async (app) => {
 
   for (const t of THEMES) {
     const off = await openIn(t, false);
-    if (t.id === 'plateau') ok(`${t.name} (premise): without it the day room draws its shadows and something moves`, off.shadows > 0 && off.count > 0, { shadows: off.shadows, moving: off.moving });
+    // SUCCESSOR (Dec 26: what moved at that instant was a fade, and it is over sooner now; the premise is the shadows she would see). As it stood, verbatim:
+    //> if (t.id === 'plateau') ok(`${t.name} (premise): without it the day room draws its shadows and something moves`, off.shadows > 0 && off.count > 0, { shadows: off.shadows, moving: off.moving });
+    if (t.id === 'plateau') ok(`${t.name} (premise): without it the day room draws its shadows`, off.shadows > 0, { shadows: off.shadows, moving: off.moving });
     const on = await openIn(t, true);
     ok(`${t.name} (premise): the app reads Distraction Free`, on.marked, on);
     ok(`${t.name} P: the page stands where it stood, with the same words`, J(on.page) === J(off.page) && on.words === off.words, { page: [off.page, on.page] });

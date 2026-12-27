@@ -220,7 +220,9 @@ const codeMut = (name, file, from, to, key) => {
   ok(name, RM[key] && RM[key].pass === false, J({ turnedRed: key }));
 };
 codeMut('MC1 (mutant) a new server wrapper nobody listed: S2 turns red (LANDED)', 'server', 'content: wrapNotes(noteLines)', 'content: wrapTitles(noteLines)', 'S2');
-codeMut('MC2 (mutant) a new key in the chat request: S2 turns red (LANDED)', 'api', 'theme: tutorThemeName(),\n    });', 'theme: tutorThemeName(),\n      titles: [],\n    });', 'S2');
+// SUPERSEDED (TUTOR-B, Dec 26: the ask gives up after ninety seconds, so the call carries its signal after the body). As it stood:
+//> codeMut('MC2 (mutant) a new key in the chat request: S2 turns red (LANDED)', 'api', 'theme: tutorThemeName(),\n    });', 'theme: tutorThemeName(),\n      titles: [],\n    });', 'S2');
+codeMut('MC2 (mutant) a new key in the chat request: S2 turns red (LANDED)', 'api', 'theme: tutorThemeName(),\n    }, wait);', 'theme: tutorThemeName(),\n      titles: [],\n    }, wait);', 'S2');
 {
   const line = 'Settings has a No AI switch, and with it on none of this is sent.';
   ok('M-no-ai (mutant) the No AI line dropped from the notice: S6 turns red (LANDED)', privacy.includes(line) && suite(CODE, privacy.split(line).join(''), terms).R.S6.pass === false, privacy.includes(line) ? '' : 'words not in the notice');

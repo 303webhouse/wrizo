@@ -33,6 +33,15 @@ export function inkMeet(h: InkHistory, strokes: Stroke[]): void {
   if (mark === h.now) return;
   h.undo.length = 0; h.redo.length = 0; h.now = mark;
 }
+/** Her marks went with her words (store/inkFollow.ts): the same strokes in new places. The steps keep them there, so her Undo of the drawing is not lost to a line she wrote above it. */
+export function inkMoved(key: string, before: Stroke[], after: Stroke[]): void {
+  const h = kept.get(key);
+  if (!h || h.now !== inkMark(before)) return;
+  const to = new Map<Stroke, Stroke>();
+  before.forEach((s, i) => { const now = after[i]; if (now && now !== s) to.set(s, now); });
+  const carry = (list: Stroke[]) => list.map((s) => to.get(s) ?? s);
+  h.undo = h.undo.map(carry); h.redo = h.redo.map(carry); h.now = inkMark(after);
+}
 /** A new act of hers: `before` is what Undo returns to, and what was undone is gone. */
 export function inkStep(h: InkHistory, before: Stroke[], after: Stroke[]): void {
   h.undo.push(before);

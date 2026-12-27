@@ -3,7 +3,7 @@ import { isArrow } from './Arrows';
 import { type Box } from '../../types';
 import { getBoardScale } from '../../flux3/boardZoom';
 import { getJournalEntryIncludingDeleted, livePinFor, isCardLinkedToEntry, generateId, toggleEntryLink, pinAspectFor } from '../../store/persistence';
-import { MOUSE_DRAG_THRESHOLD, NEW_CARD_W, NEW_CARD_H, MIN_TEXT_W, MIN_TEXT_H, BOARD_MAX_Y, BOARD_BREATHING_ROOM, naturalPx, MEASURE_TOLERANCE_PX, groupMembers, resizedAsDrawn, LONG_PRESS_MS, TOUCH_CANCEL_THRESHOLD, MIN_INK_W, MIN_PIN_W, MIN_PIN_H, type LastAction } from './geometry';
+import { MOUSE_DRAG_THRESHOLD, NEW_CARD_H, newCardW, MIN_TEXT_W, MIN_TEXT_H, BOARD_MAX_Y, BOARD_BREATHING_ROOM, naturalPx, MEASURE_TOLERANCE_PX, groupMembers, resizedAsDrawn, LONG_PRESS_MS, TOUCH_CANCEL_THRESHOLD, MIN_INK_W, MIN_PIN_W, MIN_PIN_H, type LastAction } from './geometry';
 import { CARD_H } from '../../decks/layout';
 import { drawnShape, drawnTurn, handlePoint, keptOnBoard, lowestEdge, pointOn, rightPoint, roomOf, straighten, withCardTurn, type Point } from '../../store/cardShape';
 import { type BoardView } from '../../store/boardKind';
@@ -352,7 +352,7 @@ export function useBoardGestures({ handRef, handBoxRef, plainBox, lineRef, canva
       const ox = ((createOrigin as { x: number; y: number }).x - cr.left) / W;
       const oy = ((createOrigin as { x: number; y: number }).y - cr.top) / W;
       let x: number, y: number, w: number, h: number;
-      if (!createDragged) { x = ox; y = oy; w = NEW_CARD_W; h = NEW_CARD_H; }
+      if (!createDragged) { x = ox; y = oy; w = newCardW(boxesRef.current, pageWidthPx); h = NEW_CARD_H; }
       else {
         const px = (clientX - cr.left) / W, py = (clientY - cr.top) / W;
         x = Math.min(ox, px); y = Math.min(oy, py); w = Math.abs(px - ox); h = Math.abs(py - oy);

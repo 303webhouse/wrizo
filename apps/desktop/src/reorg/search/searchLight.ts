@@ -15,10 +15,12 @@ export const canLight = (): boolean => registry() !== null;
 
 // 'none': a theme that declares no colours for the search; its names have no rule, so nothing is painted (as before, when the colours were unset)
 // 'hers': Flux in a glow she picked (store/themeColours.ts). A rule in the sheet can only be plain, so it holds the default glow; the pair for hers is written below when it is first lit
-const LOOKS = ['brass', 'bronze', 'glow', 'deep', 'olive', 'honey', 'hers', 'none'] as const;
+// 'ember': Nomad, day and night (Fable, Dec 26, 3:11 pm): the found word is lit as chosen words are, with a thin line under the one she is on; its two rules stand in styles/nomad-desk.css
+const LOOKS = ['brass', 'bronze', 'glow', 'deep', 'olive', 'honey', 'ember', 'hers', 'none'] as const;
 type Look = (typeof LOOKS)[number];
 function lookOf(root: HTMLElement): Look {
   const theme = root.getAttribute('data-theme'), page = root.getAttribute('data-page');
+  if (theme === 'nomad' && root.hasAttribute('data-nomad-land')) return 'ember';
   if (theme === 'machina' || (theme === 'nomad' && root.hasAttribute('data-nomad'))) return page === 'light' ? 'bronze' : 'brass';
   if (theme === 'flux' && root.hasAttribute('data-flux3')) return root.hasAttribute('data-tc-glow') ? 'hers' : page === 'light' ? 'deep' : 'glow';
   if (theme === 'plateau' && root.hasAttribute('data-arbor2')) return page === 'dark' ? 'honey' : 'olive';
@@ -52,7 +54,7 @@ function paint(): void {
     const cur = pressed?.range ?? found?.cur;
     if (cur) r.reg.set(`wz-search-cur-${look}`, new r.Lit(cur));
     // her theme or her page's tone may change while something is lit
-    if (!watch) { watch = new MutationObserver(paint); watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-page', 'data-arbor2', 'data-flux3', 'data-nomad', 'data-tc-glow'] }); unglow = subscribeGlow(paint); }
+    if (!watch) { watch = new MutationObserver(paint); watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-page', 'data-arbor2', 'data-flux3', 'data-nomad', 'data-nomad-land', 'data-tc-glow'] }); unglow = subscribeGlow(paint); }
   } else { watch?.disconnect(); watch = null; unglow?.(); unglow = null; }
 }
 const drop = (): void => { if (pressed) window.clearTimeout(pressed.timer); pressed = null; };

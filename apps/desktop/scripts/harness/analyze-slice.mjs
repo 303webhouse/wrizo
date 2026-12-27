@@ -132,7 +132,9 @@ await withHarness(async (app) => {
   await level('structure');
   const s = await app.evalJs(DRAWER);
   ok('S1: the four counts are the Project\'s own', !!s && s.head === 'Structure · Plan against Sections' && J(s.counts) === J([['rows', '4', 'rows in the Plan showing'], ['parts', '3', 'Sections, 2 with words'], ['bare', '2', 'Plan rows with no Section'], ['stray', '1', 'Section with no Plan row']]), J(s));
-  ok('S2: the two questions', !!s && s.qhead === "Wrizo's questions" && J(s.questions) === J(['Two rows in the Plan have no Section yet. Which of them does the book need next?', 'One Section is on no Plan row. Does the Plan need it, or does the book?']), J(s));
+  ok('S2: the two questions', !!s && s.qhead === "Wrizo’s questions" && J(s.questions) === J(['Two rows in the Plan have no Section yet. Which of them does the book need next?', 'One Section is on no Plan row. Does the Plan need it, or does the book?']), J(s));
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> ok('S2: the two questions', !!s && s.qhead === "Wrizo's questions" && J(s.questions) === J(['Two rows in the Plan have no Section yet. Which of them does the book need next?', 'One Section is on no Plan row. Does the Plan need it, or does the book?']), J(s));
   ok('S3: go to the first bare row, the first stray Section, or the Plan', !!s && J(s.go) === J(['Act Two, where the bargain is struck at last', 'What the Warden Said', 'Open Plan']), J(s));
 
   const fit = await app.evalJs(`(() => { const d = document.querySelector('[data-analyze]'); const sc = d.querySelector('.wz-an-scroll'); const tops = [...d.querySelectorAll('[data-an-go]')].map((b) => Math.round(b.getBoundingClientRect().top));
@@ -177,7 +179,9 @@ await withHarness(async (app) => {
   await openDrawer();
   await level('structure');
   const n1 = await app.evalJs(DRAWER);
-  ok('N1: No AI - the card stays; Copy My Question and the circle line; no composer, no lens', !!nCard && nDoors.composer === 0 && nDoors.lenses === 0 && !!n1 && n1.qhead === "Wrizo's questions · AI is off" && n1.button === 'Copy My Question' && n1.says === 'Your circle opens in Workshop later.', J({ nDoors, n1 }));
+  ok('N1: No AI - the card stays; Copy My Question and the circle line; no composer, no lens', !!nCard && nDoors.composer === 0 && nDoors.lenses === 0 && !!n1 && n1.qhead === "Wrizo’s questions · AI is off" && n1.button === 'Copy My Question' && n1.says === 'Your circle opens in Workshop later.', J({ nDoors, n1 }));
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> ok('N1: No AI - the card stays; Copy My Question and the circle line; no composer, no lens', !!nCard && nDoors.composer === 0 && nDoors.lenses === 0 && !!n1 && n1.qhead === "Wrizo's questions · AI is off" && n1.button === 'Copy My Question' && n1.says === 'Your circle opens in Workshop later.', J({ nDoors, n1 }));
   await type('Is the bargain too early?');
   await press('[data-an-send]', 600);
   const n2 = { copied: await app.evalJs('window.__wzLastCopy ?? null'), sent: await app.evalJs('window.__asks.length'), drawer: await app.evalJs(DRAWER) };

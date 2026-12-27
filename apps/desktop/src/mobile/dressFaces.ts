@@ -13,8 +13,11 @@ export const DRESS_FACES: DressFaces = {
     import('@fontsource/chakra-petch/600.css'),
     import('@fontsource/rajdhani/500.css'),
     import('@fontsource/rajdhani/600.css'),
-    import('@fontsource/titillium-web/400.css'),
-    import('@fontsource/titillium-web/400-italic.css'),
-    import('@fontsource/titillium-web/700.css'),
+    import('@fontsource-variable/crimson-pro/wght.css'),
+    import('@fontsource-variable/crimson-pro/wght-italic.css'),
+  ]),
+  nomad: () => Promise.all([
+    import('@fontsource-variable/figtree/wght.css'),
+    import('@fontsource-variable/figtree/wght-italic.css'),
   ]),
 };

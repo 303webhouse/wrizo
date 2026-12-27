@@ -11,7 +11,7 @@ import type { BookPage } from '../reorg/docKinds';
 // Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
 
 /** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
-export type DocxPart = PubPart & { /** her drawing's marks, made when a file is (store/inkPlace.ts) */ ink?: readonly InkMark[]; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: true; /** a Section of a collection of poems: it begins a page */ ownPage?: true; /** and what follows it begins another (her Title Page, her list of sources) */ endsPage?: true; /** she has line numbers on there: the number beside each line of `src` (store/verse.ts, counted by the caller: this file imports nothing for it) */ verse?: readonly (number | null)[]; plain?: boolean; face?: string; size?: number; /** her Index, to be written as Word's own (store/wordIndex.ts) */ wordIndex?: boolean; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
+export type DocxPart = PubPart & { /** her drawing's marks, made when a file is (store/inkPlace.ts) */ ink?: readonly InkMark[]; /** her Title Page's fields, where it is the plain sheet (reorg/publishing.ts) */ sheet?: unknown; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: true; /** a Section of a collection of poems: it begins a page */ ownPage?: true; /** and what follows it begins another (her Title Page, her list of sources) */ endsPage?: true; /** she has line numbers on there: the number beside each line of `src` (store/verse.ts, counted by the caller: this file imports nothing for it) */ verse?: readonly (number | null)[]; plain?: boolean; face?: string; size?: number; /** her Index, to be written as Word's own (store/wordIndex.ts) */ wordIndex?: boolean; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
 export type DocxAsset = PubAsset & { plain?: boolean; figures?: readonly OutFigure[] };
 
 // PAGE SETUP IN THE EXPORT (Nick, Dec 19, 12:54 pm: "the export must honour Page Setup"; Fable, 1:32 pm: literal). The five keys the panel writes, read as the panel shows them: her line spacing as it stands, a page number only when the switch is on.
@@ -167,6 +167,8 @@ export interface Block {
   place?: 'title' | 'chapter' | 'gap';
   /** her name stands a third down the page it begins (picked in the Export window); Word's room above it, in twips, is worked out from her paper (store/proseDocx.ts) */
   third?: true;
+  /** her plain Title Page's title: it stands 40% down its page, as her screen draws it (styles/15-boards-connected.css .wz-ts-mid). The number of her lines above it on the sheet */
+  sheetMid?: number;
   /** her chapter opening, on the first paragraph after a name that begins a page: its letter three lines deep, or its first words in small capitals */
   opening?: 'drop' | 'small';
   /** ... asked for here, until the name above it is known to begin a page */
@@ -406,11 +408,12 @@ function dressNewspaper(words: Block[]): void {
 /** A line's words, past its marks for where it stands. */
 const past = (line: string): string => line.slice(readLead(line, { lists: true }).length);
 const isCentred = (line: string): boolean => readLead(line, { lists: true }).tokens.some((t) => t.kind === 'align-center') && !!past(line).trim();
-const written = (p: DocxPart): string[] => (p.src ?? p.md).split('\n').filter((l) => past(l).trim());
+type Headed = { md: string; src?: string; name: string; bare?: boolean; titlePage?: boolean; blockHead?: boolean };   // (a file's part, or a Section as her screen lays it)
+const written = (p: Headed): string[] => (p.src ?? p.md).split('\n').filter((l) => past(l).trim());
 /** A line as she reads it, its spaces single. */
 const saidLine = (line: string): string => inline(past(line), {}, new Map()).map((s) => s.text).join('').replace(/\s+/g, ' ').trim();
 /** She set page 1 herself: a centred line near its head (the file's title is then not printed over it). */
-const setsPageOne = (p: DocxPart): boolean => !p.titlePage && written(p).slice(0, 6).some(isCentred);
+const setsPageOne = (p: Headed): boolean => !p.titlePage && written(p).slice(0, 6).some(isCentred);
 const AFTER_NAME = /[\s,]+(jr|sr|ii|iii|iv|phd)$/i;
 /** The last name on a line: past what may follow it (Jr., III), the last run of letters. */
 const surnameOf = (line: string): string => {
@@ -419,6 +422,14 @@ const surnameOf = (line: string): string => {
   while (AFTER_NAME.test(name)) name = tidy(name.replace(AFTER_NAME, ''));
   return /\S*$/.exec(name)![0].replace(/[,;.:]+$/, '');
 };
+/** MLA's name before the page number: her Header where she typed one, else the last word of her heading block's first line (the files and her Page in Revise read it here). */
+export function mlaName(parts: readonly Headed[], headers: readonly PageSetup['headers'][]): string {
+  const typed = headers.find((h) => h.on && h.text)?.text;
+  if (typed) return typed;
+  const first = parts.find((p) => p.md.trim() || (!p.bare && p.name.trim()));
+  const blockOf = parts.find((p) => p.blockHead) ?? (first && setsPageOne(first) && !isCentred(written(first)[0] ?? '') ? first : undefined);
+  return surnameOf((blockOf?.src ?? blockOf?.md ?? '').replace(/^(?:[ \t]*\r?\n)+/, '').split('\n')[0] ?? '');
+}
 /** MLA's heading block is her first four lines, or what stands before her first empty one: her title goes under it, the rest of her words after. */
 const splitHead = (text: string): [string, string] => {
   const all = text.replace(/^(?:[ \t]*\r?\n)+/, '').split('\n');
@@ -522,16 +533,16 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   let listed_ = false;
   const pages: PageSetup[] = [];
   // MLA's name before the number: her Header where she typed one, else the last word of her heading block's first line. No number on Chicago's Title Page
-  const typed = chosen.map((p) => pageSetupOf(p.page).headers).find((h) => h.on && h.text)?.text;
-  const blockOf = chosen.find((p) => p.blockHead) ?? (own && first && !isCentred(written(first)[0] ?? '') ? first : undefined);
-  const surname = paper === 'mla' ? typed || surnameOf((blockOf?.src ?? blockOf?.md ?? '').replace(/^(?:[ \t]*\r?\n)+/, '').split('\n')[0] ?? '') : '';
+  const surname = paper === 'mla' ? mlaName(chosen, chosen.map((p) => pageSetupOf(p.page).headers)) : '';
   const setupOf = (p: DocxPart): PageSetup => {
     const s = pageSetupOf(p.page);
     if (paper === 'chicago' && p.titlePage) return { ...s, pageNumbers: { on: false, placement: 'bottom-center' } };
     return surname && s.pageNumbers.on && s.pageNumbers.placement === 'top-right' ? { ...s, headers: { on: false, text: '' }, lead: surname } : s;
   };
-  // a book's own pages carry no running head and no number (they are counted all the same); the copyright stands at the foot
-  const bare_ = (s: PageSetup, p: DocxPart): PageSetup => (p.matter ? { ...s, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, ...(p.matter === 'copyright' ? { foot: true as const } : {}) } : s);
+  // a book's own pages carry no running head and no number (they are counted all the same); the copyright stands at the foot. Her Title Page is one of them in a book (one with such pages, or on a
+  // book's paper); under a guide it is the guide's to say
+  const booked = chosen.some((p) => !!p.matter);
+  const bare_ = (s: PageSetup, p: DocxPart): PageSetup => (p.matter || (p.titlePage && !paper && (booked || isBook(s.stock))) ? { ...s, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, ...(p.matter === 'copyright' ? { foot: true as const } : {}) } : s);
   const open = (p: DocxPart): number => { const s = bare_(setupOf(p), p); if (!pages.length || !sameSetup(pages[pages.length - 1], s)) pages.push(s); return pages.length - 1; };
   const ends: Block[] = [];
   const footnotes: Seg[][] = [], endnotes: Seg[][] = [];
@@ -547,6 +558,8 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     let words: Block[] = p.toc
       ? p.toc.map((r, k) => ({ lines: [[seg(r.name, face)]], toc: { id: r.id, level: r.level, ...(starts?.has(r.id) ? { page: starts.get(r.id) } : {}), ...(k === p.toc!.length - 1 ? { last: true } : {}) } }))
       : p.hang && p.plain ? listed(p.src ?? p.md, face, n.labels) : p.plain ? literal(p.txt, face) : prose(p.blockHead ? noEmptyEnd(p.src ?? p.md) : trimTail(p.src ?? p.md), face, n.labels, p.figures, { poem: !!p.poem, numbers: p.verse, sheet: !!p.titlePage || !!p.blockHead, breaks });
+    // (a layout she chose for her Title Page places itself with its own blank lines, and is no plain sheet: nothing of it is moved)
+    if (p.titlePage && p.sheet) { let above = 0; for (const w of words) { if (w.align === 'center' && w.lines.some((l) => l.some((s) => s.text.trim()))) { w.sheetMid = above; break; } above += w.lines.length; } }
     // MLA's title under her heading block: her first lines, the title, then the rest of her words (unless her block holds the title itself)
     if (p === under) {
       const [top, rest] = splitHead(noEmptyEnd(p.src ?? p.md));

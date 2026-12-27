@@ -84,10 +84,13 @@ for (const [look, file, selector] of LOOKS) {
   }
 }
 ok('H5 a pair of names for each theme and page tone, each plain colour the theme\'s own declared one', wrong.length === 0, J(wrong.slice(0, 6)));
+// H7: Nomad's pair (Fable, Dec 26: "lit as chosen words are, a thin line under the one she is on"): the two rows of nomad-reorg-port.css above are Machina's colours as the port prints them, worn only in the old Nomad now
+const ember = ['wz-search-ember', 'wz-search-cur-ember'].map((n) => all.filter((x) => x.selector === `::highlight(${n})`)), said = (r, re) => plain(re.exec(r[0]?.body ?? '')?.[1]);
+ok('H7 Nomad has a pair of its own: one ground and one ink for both, a line of 2 px under the one she is on and none under the others', ember.every((r) => r.length === 1 && said(r, /background-color:\s*([^;]+)/) === '#ff9800' && said(r, /(?:^|;)\s*color:\s*([^;]+)/) === '#1c1610') && !/text-decoration/.test(ember[0][0]?.body ?? 'text-decoration') && /text-decoration:\s*underline 2px #1C1610/.test(ember[1][0]?.body ?? '') && /'data-nomad-land'\)\) return 'ember'/.test(fs.readFileSync(path.join(SRC, 'reorg/search/searchLight.ts'), 'utf8')), J(ember.map((r) => r.map((x) => x.body))));
 const lighters = ['reorg/search/searchMarks.ts', 'pages/PageEditor.tsx', 'reorg/FiguresTab.tsx', 'reorg/StoryNamesTab.tsx'];
 const own = lighters.filter((f) => { const t = fs.readFileSync(path.join(SRC, f), 'utf8'); return /'wz-search[a-z-]*'/.test(t) || !/from '[./]*(?:reorg\/)?(?:search\/)?searchLight'/.test(t); });
 ok('H6 Search, a pressed note, a name and a figure light through reorg/search/searchLight.ts, with no highlight name of their own', own.length === 0, J(own));
 
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 6 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 7 ? 0 : 1);
 console.log(`\nHIGHLIGHT-RULES-UNIT VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed` : `PASS (${checks.length} checks)`}`);
 process.exit(failed ? 1 : 0);
