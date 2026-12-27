@@ -412,6 +412,10 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
                 <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt(1)}>›</button>
               </div>
             )}
+            {/* Word's picture is its first page: said so, or a hurried writer thinks the rest is lost (Fable, Dec 26). With the Plan or an asset added no count is known: "Page 1" alone */}
+            {way === 'docx' && !submitting && !none && !!first && count !== 1 && (
+              <div className="wz-export-pager" data-export-first-page=""><span>{count > 1 ? fill(t('exportPageOf'), { n: 1, m: count }) : fill(t('exportComicPage'), { n: 1 })}</span></div>
+            )}
             {shown && !none && !hollow && (
               <div className="wz-export-pager" data-export-pager="">
                 <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt((n) => Math.max(0, n - 1))}>‹</button>
