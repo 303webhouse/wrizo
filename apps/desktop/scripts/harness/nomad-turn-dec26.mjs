@@ -3,7 +3,7 @@
 //   T1  as the app comes it is off: a goal moves nothing
 //   T2  on, from day and from night: four steps, each another light, and at the fifth the room is the other one, with the count begun again
 //   T3  at every step, by day and by night, her own words read at 4.5 to 1 or better against what lies behind them, from the Page's top to 84 percent of the window
-//   T4  and so does every other word on the screen: the rail, the names, the foot
+//   T4  and so does every other word on the screen: the rail, the names, the foot (her own lowest lines, under 84 percent, thin out over the land at every hour: they are T3's)
 //   T5  a goal she writes her way to moves the light one step, once what the goal brought has shown itself, and never while she types
 //   T6  a letter while the old light goes: nothing is painted for it, and it is in her Page at once. A letter while day and night cross: the crossing gives way, and she sees what she writes
 //   T7  her own pick ends it: Light, Dark, and Automatic also when it stood on Automatic already
@@ -37,7 +37,7 @@ try {
           const steps = [], tints = [await ev(TINT)], reads = [], low = []; let veils = 0;
           for (let n = 0; n < 5; n += 1) {
             if (n) { await ev('window.wrizoNomadTurn(); null'); if (await until("!!document.querySelector('.nomad-land-was')", 6000)) veils += 1; await settled(n); tints.push(await ev(TINT)); }
-            steps.push(await ev(LOOK)); reads.push({ step: n, ...(await ev(INK)) }); const w = await readWords(app); low.push([n, Array.isArray(w) ? w.length : 0, under(w).slice(0, 5).map((q) => [q.word, q.cls, q.x, q.y, q.most])]); await k.shot(`turn-${W}x${H}-${from}-${n}`);
+            steps.push(await ev(LOOK)); reads.push({ step: n, ...(await ev(INK)) }); const w = await readWords(app); low.push([n, Array.isArray(w) ? w.length : 0, under(w).filter((q) => !(/wz-row/.test(q.cls) && q.y + 30 > H * 0.84)).slice(0, 5).map((q) => [q.word, q.cls, q.x, q.y, q.most])]); await k.shot(`turn-${W}x${H}-${from}-${n}`);
           }
           await ev('window.wrizoNomadTurn(); null'); await until(`document.documentElement.getAttribute('data-nomad-room') === '${to}'`, 12000); await settled(0); const fifth = await ev(LOOK); await k.shot(`turn-${W}x${H}-${from}-5`); await ev('window.wrizoNomadTurn(); null'); await settled(1); const on = await ev(LOOK);
           const jumps = tints.slice(1).map((t, i) => Math.round(apart(t, tints[i]) * 10) / 10);

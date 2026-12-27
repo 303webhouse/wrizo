@@ -64,7 +64,7 @@ try {
         await ev(REMOTE(null, 0)); await k.go('dark'); const unpressed = await until(SHOWN, 3000), a = (await k.kept())[0]?.lit; await ev(REMOTE(false, 90000)); await k.go('dark'); await sleep(600); const pressed = await ev(SHOWN), b = (await k.kept())[0]?.lit;
         ok(`${tag} S7 her other computer: a copy never pressed does not put it out, a later press there does`, unpressed === 'lit' && a === true && pressed === null && b === false, { unpressed, a, pressed, b });
 
-        await k.write(say(120, PLAIN)); await until(`Number(document.querySelector('.nomad-heaven')?.dataset.out ?? 0) > 12`); await sleep(500); const shut = await ev(HEAVEN), stood = await menuAt(app, 'left', 'text'); await sleep(2200); const open = await ev(HEAVEN), box = await ev("(() => { const r = document.querySelector('.mode-page').getBoundingClientRect(); return [r.left + r.width * 0.05 + 2, r.right - r.width * 0.05 - 2, r.top]; })()"); await k.shot(`sky-${W}x${H}-6-menu`);
+        await k.write(say(120, PLAIN)); await until(`Number(document.querySelector('.nomad-heaven')?.dataset.out ?? 0) > 12`); await sleep(500); const shut = await ev(HEAVEN); await k.wake(); const stood = await menuAt(app, 'left', 'text'); await sleep(2200); const open = await ev(HEAVEN), box = await ev("(() => { const r = document.querySelector('.mode-page').getBoundingClientRect(); return [r.left + r.width * 0.05 + 2, r.right - r.width * 0.05 - 2, r.top]; })()"); await k.shot(`sky-${W}x${H}-6-menu`);
         const under = open.stars.filter(([x, y]) => x > box[0] && x < box[1] && y > box[2]); ok(`${tag} S9 a side menu moves no star, and those her words now lie on are put out`, stood && shut.out > 12 && J(shut.stars.map((s) => s.slice(0, 2))) === J(open.stars.map((s) => s.slice(0, 2))) && under.every((s) => s[2]), { stood, out: [shut.out, open.out], under: under.length, lit: under.filter((s) => !s[2]).length });
 
         await k.go('dark'); await k.press(star[0], star[1]); await k.away(); await k.toEnd(); await ev(METER); await k.letters('and then it was the same ', 70); const calm = await ev('window.__ms.splice(0)'); await sleep(2600);
@@ -74,7 +74,7 @@ try {
         console.log(`READ ${tag} from the key to the second frame: ${Math.round(middle(calm))} ms with a kept outline, ${Math.round(middle(busy))} ms with the goal's own; stars at the goal ${own.length}, others ${late.stars.length - seen}`);
 
         await k.start(W, H, { text: say(720, HARBOR) }); await k.go('dark'); await k.away(); await k.write(say(40, HARBOR)); const shows = await until("!!document.querySelector('.nomad-lines[data-kind=\"goal\"]')"); await sleep(900); await ev("location.hash = '#/page/nk2'; true"); await sleep(8500); const other = await ev(HEAVEN), ghosts = await ev("document.querySelectorAll('.nomad-s-gone, .nomad-s-stays').length");
-        ok(`${tag} S13 another Page opened in that moment has its own stars, and nothing of the constellation`, shows === true && other?.goal === 2 && other.out > 15 && other.lines === 0 && ghosts === 0, { shows, other: other && { ...other, stars: other.stars.length }, ghosts });
+        ok(`${tag} S13 another Page opened in that moment has its own stars, and nothing of the constellation`, shows === true && other?.goal === 2 && other.out > other.of * 0.3 && other.lines === 0 && ghosts === 0, { shows, other: other && { ...other, stars: other.stars.length }, ghosts });
 
         await k.start(W, H, { text: say(700, HARBOR), off: true }); await k.go('dark'); await sleep(1500); const none = await ev("({ sky: document.querySelectorAll('.nomad-heaven, .nomad-lines').length, doors: document.querySelectorAll('.nomad-sky-star').length, hers: Number(document.querySelector('.nomad-land-back').dataset.hers) })");
         ok(`${tag} S11 turned off in Themes: no star of hers, nothing to press`, none.sky === 0 && none.doors === 0 && none.hers === 0, none);
@@ -83,7 +83,7 @@ try {
     // S12: fourteen lines about the harbor, ten about candles, and then short ones. The count begins at her twenty-fifth line: the candles are the last thing she wrote of
     try {
       const text = [...Array.from({ length: 14 }, () => 'the harbor and the boat'), ...Array.from({ length: 10 }, () => 'candle candle candle candle'), 'and'].join('\n'); await k.start(1366, 768, { text, goal: { n: 24, unit: 'lines' } }); await k.go('dark'); const was = await until(HEAVEN);
-      await k.away(); await k.toEnd(); await app.typeKeys('\nand'.repeat(17)); await sleep(3600); const grown = await ev(HEAVEN); await k.go('dark'); const now = await until(HEAVEN);
+      await k.away(); await k.toEnd(); await app.typeKeys('\nand'.repeat(17)); await until(`Number(document.querySelector('.nomad-heaven')?.dataset.out ?? 0) > ${(was?.out ?? 0) + 3}`, 12000); await sleep(400); const grown = await ev(HEAVEN); await k.go('dark'); const now = await until(HEAVEN);
       ok('[1366 x 768] S12 a goal counted in lines: after a reload it is the same constellation', was?.figure === 'candle' && was.goal === 1 && grown?.goal === 1 && grown.out > was.out && grown.figure === 'candle' && now?.figure === 'candle', { was: [was?.figure, was?.goal, was?.out], grown: [grown?.figure, grown?.goal, grown?.out], now: [now?.figure, now?.goal, now?.out] });
     } catch (e) { ok('[1366 x 768] S12 ran to its end', false, String(e).slice(0, 300)); }
   });
