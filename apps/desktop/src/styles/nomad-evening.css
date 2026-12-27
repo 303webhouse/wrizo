@@ -41,6 +41,11 @@
 
 /* ---------- 5. no word under 13 ---------- */
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-ink-group, .board-popup-dock-h, .help-kicker, .help-stepof, .help-esc, .help-row-hint, .import-kind-hint, .import-eyebrow, .wz-notes-here-when, .wz-note-from-name, .board-start-here-hint, .wz-note-tag, .wz-ai-mark, .wz-noteshome-when, .wz-tagview-group-by, .wz-tagview-back, .wz-tagview-on, .wz-note-to, .wz-notes-newest, .wz-cf-setup, .wz-notes-row-when), :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-dock .wz-type-scope, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-top-parts-drop :is(.reorg-parts-words, .reorg-parts-words-w){ font-size:13px; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-tagview, .wz-noteshome) .wz-tag{ font-size:13px; }
+/* these grow with the window and stood under 13 on a laptop */
+@media (max-width:1699px){
+  :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-dictate-mic, .wz-dictate-hearing, .nomad-shape-strip > button, .wz-tagview-count, .wz-noteshome-reach > button, .wz-noteshome-from, .wz-folder b, .wz-folder p){ font-size:13px; }
+}
 
 /* ---------- 6. Faces: the window and its pictures square, what she presses a pale square, the chosen one in the orange ---------- */
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-faces :is(.wz-faces-face, .wz-faces-seg, .wz-faces-seg button, .wz-faces-chip, .wz-faces-light), :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-faces .wz-faces-face::after{ border-radius:0; }
