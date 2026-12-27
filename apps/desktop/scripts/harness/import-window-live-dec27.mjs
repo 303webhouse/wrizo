@@ -68,8 +68,8 @@ await withHarness(async (app) => {
     const foot = [...w.querySelectorAll('[data-import-way]')].every((c) => { const b = c.getBoundingClientRect(); return b.bottom <= r.bottom + 0.5 && b.width > 0; });
     const named = [...w.querySelectorAll('[data-import-way] .wz-export-name')].every((e) => e.textContent.trim().length > 1);
     return { w: Math.round(r.width), h: Math.round(r.height), ways: w.querySelectorAll('[data-import-way]').length, named, foot, open: inside('[data-import-open]'), paste: inside('[data-import-paste-go]'), go: inside('[data-file-go]'), sheet: inside('.wz-importwin-sheet'), field: inside('.import-textarea') }; })()`);
-  // the two words of the head, measured where their letters stand
-  const line = () => ev(`(() => { const box = (s) => { const e = document.querySelector('[data-import-window] ' + s); if (!e || !e.firstChild) return null; const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) }; }; return { head: box('.wz-export-title'), place: box('[data-import-place] b') }; })()`);
+  // the two words of the head, each measured at its baseline (they are of two sizes: the label and the name, as Export's head)
+  const line = () => ev(`(() => { const foot = (q) => { const e = document.querySelector('[data-import-window] ' + q); if (!e) return null; const m = document.createElement('i'); m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; e.appendChild(m); const y = m.getBoundingClientRect().bottom; m.remove(); return Math.round(y * 10) / 10; }; return { head: foot('.wz-export-title'), place: foot('[data-import-place] b') }; })()`);
   const columns = () => ev(`(() => { const c = document.querySelector('[data-import-window] .wz-importwin-plan'); if (!c) return null; const k = [...c.children].map((e) => Math.round(e.getBoundingClientRect().width)); const s = c.querySelector('.wz-importwin-sheet'); return { cols: k, sheet: s ? Math.round(s.getBoundingClientRect().width) : 0 }; })()`);
   const planned = () => until("!!document.querySelector('[data-file-go]')", 'the plan', 30000);
 
@@ -119,7 +119,7 @@ await withHarness(async (app) => {
     }
   }
   ok('W4 the four looks at four sizes: both states inside the window', seen.length === 16 && seen.every((s) => s.first?.open && s.first.foot && s.first.field && s.first.named && s.second?.go && s.second.sheet), seen.filter((s) => !(s.first?.open && s.first.foot && s.first.field && s.first.named && s.second?.go && s.second.sheet)).map((s) => ({ tag: s.tag, h: s.h, first: s.first, second: s.second })));
-  ok('W7 "Import" and "Into <Project>" stand on one line, in every look', seen.every((s) => s.head?.head && s.head.place && Math.abs(s.head.head.bottom - s.head.place.bottom) <= 3 && Math.abs(s.head.head.top - s.head.place.top) <= 6), seen.map((s) => ({ tag: s.tag, h: s.h, head: s.head })));
+  ok('W7 "Import" and "Into <Project>" stand on one line, in every look', seen.every((s) => typeof s.head?.head === 'number' && typeof s.head.place === 'number' && Math.abs(s.head.head - s.head.place) <= 1.5), seen.map((s) => ({ tag: s.tag, h: s.h, head: s.head })));
 
   // words pasted, and the folder of notes in this window
   await app.emulateDpr(1, 2560, 1250);

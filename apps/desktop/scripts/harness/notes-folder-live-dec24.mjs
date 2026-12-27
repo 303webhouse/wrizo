@@ -11,6 +11,7 @@
 //   N10 what was made is a Project in her Projects list, with each note that is a Page as a Doc of it, and it is where she is
 //   N11 the window's words are its own size: the title, the sentence and the rows large at 2560, as before at 1366
 //   N12 ==x== in a note that becomes a Page is a highlight on it, the signs taken out (Fable, Dec 27, 12:34 am)
+//   (Fable, Dec 27, 12:16 am: Import is one window. New's two lines became one "Import", and the folder of notes stands in that window's frame, over her page: N1, N8 and N11 have successors.)
 //   N0  every page and control was reached
 // Run: node scripts/harness/notes-folder-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -78,7 +79,10 @@ await withHarness(async (app) => {
     await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
     if (await until("!!document.querySelector('[data-onelist] [data-new=window]')", 'the list', 5000)) {
       await press('[data-onelist] [data-new="window"]', 700);
-      await press('[data-new-window] [data-new-import-notes]', 700);
+      // SUPERSEDED (Fable, Dec 27: New's one "Import" line, then the folder of notes' way in the window). As it stood:
+      //> await press('[data-new-window] [data-new-import-notes]', 700);
+      await press('[data-new-window] [data-new-import]', 900);
+      await press('[data-import-way="notes"] button', 700);
     } else {
       await press('[data-reorg-rail] [data-category="reorg-projects"]');
       if (!(await until("!!document.querySelector('[data-import-notes]')", 'the row', 8000))) unreached.push('row');
@@ -94,17 +98,27 @@ await withHarness(async (app) => {
   //> await press('[data-reorg-rail] [data-category="reorg-projects"]');
   //> const beside = await ev(`(() => { const d = document.querySelector('[data-import-draft]'), n = document.querySelector('[data-import-notes]'); return { d: !!d, n: n ? n.textContent.replace(/\\s+/g, ' ').trim() : null, after: !!(d && n && (d.compareDocumentPosition(n) & 4)) }; })()`);
   //> await press('[data-import-notes]');
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: New's two lines are one "Import"; the folder of notes stands in the Import window, over her page). As it stood:
+//> await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
+//> await press('[data-onelist] [data-new="window"]', 700);
+//> const beside = await ev(`(() => { const d = document.querySelector('[data-new-window] [data-new-import]'), n = document.querySelector('[data-new-window] [data-new-import-notes]'); return { d: !!d, n: n ? n.textContent.replace(/\\s+/g, ' ').trim() : null, after: !!(d && n && (d.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)) }; })()`);
+//> await press('[data-new-window] [data-new-import-notes]', 700);
+//> await until("!!document.querySelector('[data-folder-import]')", 'the window', 10000);
+//> const opened = await ev(`({ hash: location.hash, framed: !!document.querySelector('[data-import-frame]'), rail: !!document.querySelector('[data-reorg-rail]'), choose: !!document.querySelector('[data-folder-choose]') })`);
+//> ok('N1 the row stands beside Import a Draft and opens the window under today\'s rail', beside.d && /Import a Folder of Notes$/.test(beside.n ?? '') && beside.after && opened.hash === '#/import-notes' && opened.framed && opened.rail && opened.choose, { beside, opened });
   await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
   await press('[data-onelist] [data-new="window"]', 700);
-  const beside = await ev(`(() => { const d = document.querySelector('[data-new-window] [data-new-import]'), n = document.querySelector('[data-new-window] [data-new-import-notes]'); return { d: !!d, n: n ? n.textContent.replace(/\\s+/g, ' ').trim() : null, after: !!(d && n && (d.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)) }; })()`);
-  await press('[data-new-window] [data-new-import-notes]', 700);
-  await until("!!document.querySelector('[data-folder-import]')", 'the window', 10000);
-  const opened = await ev(`({ hash: location.hash, framed: !!document.querySelector('[data-import-frame]'), rail: !!document.querySelector('[data-reorg-rail]'), choose: !!document.querySelector('[data-folder-choose]') })`);
-  ok('N1 the row stands beside Import a Draft and opens the window under today\'s rail', beside.d && /Import a Folder of Notes$/.test(beside.n ?? '') && beside.after && opened.hash === '#/import-notes' && opened.framed && opened.rail && opened.choose, { beside, opened });
+  const beside = await ev("({ one: !!document.querySelector('[data-new-window] [data-new-import]'), two: !!document.querySelector('[data-new-window] [data-new-import-notes]') })");
+  await press('[data-new-window] [data-new-import]', 900);
+  await press('[data-import-way="notes"] button', 700);
+  await until("!!document.querySelector('[data-folder-import] [data-folder-choose]')", 'the window', 10000);
+  const opened = await ev(`({ hash: location.hash, page: !!document.querySelector('.forward-only-editor'), inWindow: !!document.querySelector('[data-import-window] [data-folder-import]'), choose: !!document.querySelector('[data-folder-choose]') })`);
+  ok('N1 [one window] New\'s one Import line, then the folder of notes\' way, opens it in the Import window over her page, which stays under it', beside.one && !beside.two && opened.inWindow && opened.choose && opened.hash === '#/page/here' && opened.page, { beside, opened });
   await frame('notes-choose-machina-2560');
   // N11: the window's words are its own size at 2560 (Fable, Dec 24, 7:31 am)
   const size = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); return e ? Math.round(parseFloat(getComputedStyle(e).fontSize) * 10) / 10 : 0; })()`);
-  const big = { title: await size('[data-folder-import] .wz-export-head b'), sentence: await size('[data-folder-import] .wz-folder-middle p') };
+  // (the head is the Import window's; the panel wears that window's letters)
+  const big = { window: await size('[data-import-window] .wz-export'), sentence: await size('[data-folder-import] .wz-folder-middle p') };
   let small = null;
   // with no window there is nothing further to ask: every row after says so
   if (!opened.choose) { for (const name of NAMES.slice(1, -1)) ok(`${name} the window`, false, 'no window'); ok('N0 every page and control was reached', false, unreached); return report(); }
@@ -209,13 +223,18 @@ await withHarness(async (app) => {
     await give(path.join(base, 'Vellmar'));
     await until("!!document.querySelector('[data-folder-go]')", 'the plan', 15000);
     await sleep(500);
-    const fit = await ev(`(() => { const win = document.querySelector('[data-folder-import] .wz-folder'); if (!win) return { on: document.documentElement.dataset.theme, window: false, hash: location.hash }; const w = win.getBoundingClientRect(); const inside = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= w.bottom + 0.5 && r.right <= w.right + 0.5 && r.bottom <= innerHeight; }; return { on: document.documentElement.dataset.theme, go: inside('[data-folder-go]'), cancel: inside('[data-folder-cancel]'), says: inside('[data-folder-says]'), w: [Math.round(w.width), Math.round(w.height)] }; })()`);
+    // SUPERSEDED (Fable, Dec 27: the window is the Import window, the folder of notes inside it): the line read '[data-folder-import] .wz-folder'
+    const fit = await ev(`(() => { const win = document.querySelector('[data-import-window] .wz-export'); if (!win) return { on: document.documentElement.dataset.theme, window: false, hash: location.hash }; const w = win.getBoundingClientRect(); const inside = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= w.bottom + 0.5 && r.right <= w.right + 0.5 && r.bottom <= innerHeight; }; return { on: document.documentElement.dataset.theme, go: inside('[data-folder-go]'), cancel: inside('[data-folder-cancel]'), says: inside('[data-folder-says]'), w: [Math.round(w.width), Math.round(w.height)] }; })()`);
     feet.push({ theme, ...fit });
-    if (theme === 'machina') small = { title: await size('[data-folder-import] .wz-export-head b'), row: await size('[data-folder-makes] em'), sub: await size('[data-folder-makes] small') };
+    // SUPERSEDED (Fable, Dec 27: one window; its head is the Import window's). As it stood:
+    //> if (theme === 'machina') small = { title: await size('[data-folder-import] .wz-export-head b'), row: await size('[data-folder-makes] em'), sub: await size('[data-folder-makes] small') };
+    if (theme === 'machina') small = { window: await size('[data-import-window] .wz-export'), row: await size('[data-folder-makes] em'), sub: await size('[data-folder-makes] small') };
     await frame(`notes-plan-${theme}-1366`);
   }
   ok('N8 at 1366 x 768 the whole foot is on screen, in every theme', feet.every((f) => f.on === f.theme && f.go && f.cancel && f.says), feet);
-  ok('N11 the window\'s words are its own size: large at 2560, as before at 1366', big.title >= 30 && big.sentence >= 20 && big.row >= 17 && big.sub >= 14.5 && !!small && small.title === 19 && small.row === 12 && small.sub === 11, { big, small });
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: "the same ground, letters and buttons as Export's": the folder of notes wears the Import window's letters). As it stood:
+  //> ok('N11 the window\'s words are its own size: large at 2560, as before at 1366', big.title >= 30 && big.sentence >= 20 && big.row >= 17 && big.sub >= 14.5 && !!small && small.title === 19 && small.row === 12 && small.sub === 11, { big, small });
+  ok('N11 [one window] the folder of notes wears the Import window\'s letters, larger at 2560 than at 1366', big.sentence >= 20 && big.row === big.window && big.row >= 15 && big.sub >= 13 && !!small && small.row === small.window && small.row === 12 && small.sub === 11, { big, small });
   // PARKED (EXPORT, Dec 24; Fable, 5:32 pm: since her work moved into the browser's large store, the small one says nothing about the room, and filling it no longer fills the device). As it stood:
   //> // the device all but full: 2.4 million letters of another's, at two bytes a letter, past nine tenths of 5 MB
   //> await ev("localStorage.setItem('zz-filler', 'x'.repeat(2400000)); null");
