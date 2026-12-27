@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getSelectionOffsets, getCaretOffset, setCaretOffset, setSelectionOffsets } from '../../store/caretOffset';
 import { applyFormat, formatShortcutAction, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, marksAt, lineLeadAt, FORMAT_MARK, type FormatAction } from '../../store/draftFormat';
@@ -447,12 +447,15 @@ export function BoardCardPopup({
   // ITS PLACE IS WORKED OUT ONCE, AS IT OPENS (Fable, Dec 26; her #73 stands: it grows downward and its top never moves while she writes): in the middle if it fits, never less than 24 px from the window's
   // top. Once more on the next frame, for a row that arrives just after the box (Where Did I Say That?). After that only its foot moves, and the ground scrolls what does not fit.
   const backRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
+  const placeCard = () => {
     const back = backRef.current, card = dialogRef.current;
-    if (inline || beside || !back || !card) return undefined;
-    const place = () => { back.style.paddingTop = `${Math.max(24, Math.round((window.innerHeight - card.offsetHeight) / 2))}px`; };
-    place();
-    const frame = requestAnimationFrame(place);
+    if (!inline && !beside && back && card) back.style.paddingTop = `${Math.max(24, Math.round((window.innerHeight - card.offsetHeight) / 2))}px`;
+  };
+  // before the first paint, so the Card never moves under a second press; again when her words are in it, and on the next frame for a row that arrives just after
+  useLayoutEffect(placeCard, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    placeCard();
+    const frame = requestAnimationFrame(placeCard);
     return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
