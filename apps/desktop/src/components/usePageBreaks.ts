@@ -103,6 +103,7 @@ export function framesOf(title: string | null, sections: readonly DocPart[], tex
   let any = { head: false, foot: false };
   parts.forEach((p, i) => { if (holds(p, texts[i]!)) { const s = standsAt(p.setup); any = { head: any.head || s.head, foot: any.foot || s.foot }; } });
   let prev: PageSetup | null = null, alone = false;   // alone: what stands before (a picture, her Title Page, her list of sources) has its page to itself
+  let ran: DocPart['apart'];   // the words last counted were a Section that stands apart (store/proseDoc.ts)
   // a paper guide: its titles and headings are lines of 12 pt, and APA says her title once more over the first page of text (store/proseDoc.ts)
   const paper = parts.find((p) => p.paper)?.paper, over = (setup: PageSetup, face: string): number => 12 * dressOf(setup, face, 12).lineHeight * PT_PX;
   let again = paper === 'apa' && !!parts.find((p, i) => holds(p, texts[i]!))?.titlePage;
@@ -121,8 +122,10 @@ export function framesOf(title: string | null, sections: readonly DocPart[], tex
     if (named) lead += asHead ? headName(p, named) : p.nameSize ? namePitch(p, p.nameSize, !!paper) : paper ? over(p.setup, p.face) : headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
     if (asHead && titled) lead += Math.max(0, asHead * 1.5 - PARA_GAP_PT * PT_PX);   // (the title's own room after it is within the title's pitch: the file takes the larger of the two)
     if (third) lead += Math.max(0, (paperOf(p.setup).h / 3 - pageBody(p.setup, any).top) * PT_PX);
+    // between Sections that run into each other the files have a break of their own: a line of her words and a paragraph's room
+    if (p.apart && ran && !newPage && !named && !ran.foot && !p.apart.top && texts[i]!.trim()) lead += ((p.points ?? 12) * dressOf(p.setup, p.face, p.points).lineHeight + (paper ? 0 : PARA_GAP_PT)) * PT_PX;
     if (again && holds(p, texts[i]!) && !p.titlePage && !p.abstract && !p.hang) { again = false; lead += over(p.setup, p.face); }
-    if (holds(p, texts[i]!)) { prev = p.setup; alone = turned || !!p.endsPage; }
+    if (holds(p, texts[i]!)) { prev = p.setup; alone = turned || !!p.endsPage; ran = texts[i]!.trim() ? p.apart : undefined; }
     const H = pageBody(p.setup, any).body * PT_PX, apart = oneSpaced(p) ? over({ ...p.setup, lineSpacing: 1 }, p.face) : 0;
     return { H, newPage, flowGap, lead, spacing: apart ? 1 : Math.max(1, p.setup.lineSpacing), ...(apart ? { apart } : {}), ...(paper ? { paper: true as const } : {}), ...(p.tight !== undefined ? { tight: p.tight } : {}), ...(p.titlePage ? { named: true } : {}), ...(p.poem ? { keep: true } : {}), ...(p.ownPage && p.name && !p.bare && !p.built && !p.hang ? { named: true } : {}), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}), ...(roomed ? { heads: { px: dressFor(p).headsPx!, single: singleIn(p, p.points), ...(asHead ? { name: asHead } : titled || named ? { under: true as const } : {}) } } : {}) };
   });

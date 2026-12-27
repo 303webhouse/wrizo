@@ -73,7 +73,7 @@ const UNNAMED = /^(?:front matter|back matter|dedication|epigraph)$/i;
 export function manuscript(parts: readonly DocxPart[], ids: readonly string[] | null, front: Front): Manuscript | null {
   const names = new Map(parts.map((p) => [p.id, p.bare ? '' : p.name.trim()]));
   const own = parts.map((p): DocxPart => {
-    const { page: _page, face: _face, size: _size, wordIndex: _wordIndex, fresh: _fresh, lead: _lead, breaks: _breaks, ...rest } = p;
+    const { page: _page, face: _face, size: _size, wordIndex: _wordIndex, fresh: _fresh, lead: _lead, breaks: _breaks, apart: _apart, ...rest } = p;   // (a manuscript puts its own # between Sections)
     return { ...rest, name: '', md: breaks(p.md), ...(p.src === undefined ? {} : { src: breaks(p.src) }) };
   });
   const doc = proseDocWithNotes(null, own, ids, null, null);

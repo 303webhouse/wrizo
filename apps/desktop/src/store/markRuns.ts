@@ -105,6 +105,8 @@ const BREAK = /^(?:#|\*{1,3}|\*(?:[ \t]*\*){2,}|-(?:[ \t]*-){2,}|~{1,3}|§|⁂|�
 export const breakMark = (line: string): string => line.replace(/^\s*(?:>< ?)?/, '').trim();
 /** Is this line of hers a break? */
 export const isBreakLine = (line: string): boolean => BREAK.test(breakMark(line));
+/** Does a break of hers stand at the top or at the foot of these words (blank lines aside)? */
+export const breakEnds = (text: string): { top: boolean; foot: boolean } => { const all = text.split('\n').filter((l) => l.trim()); return { top: !!all.length && isBreakLine(all[0]!), foot: !!all.length && isBreakLine(all[all.length - 1]!) }; };
 /** How she may have the breaks printed, where not as she typed them (the Export window). */
 export type SceneAs = 'stars' | 'hash' | 'space';
 

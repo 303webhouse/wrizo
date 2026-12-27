@@ -1,5 +1,5 @@
 import { bookPageOf } from './docKinds';
-import { herNames, takesHerTitle } from './sectionAsks';
+import { breaksBetween, herNames, takesHerTitle } from './sectionAsks';
 import type { PageType } from './pageTypes';
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
@@ -41,7 +41,7 @@ import { isMapSection, mapFigure } from '../store/worldMapOut';
 import { isTreeSection, treeFigure, treeStands } from '../store/worldTreeOut';
 import { deskTerm } from '../store/deskLexicon';
 import type { Guide } from '../store/figureCaptions';
-import { stripLine } from '../store/markRuns';
+import { breakEnds, stripLine } from '../store/markRuns';
 import { parseTitlePage, type TitleSheetFields } from '../store/titlePage';
 import { anchorComments, commentCount } from '../store/commentAnchors';
 import { REORG, reorgFor } from './flag';
@@ -206,6 +206,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
   const sections = rows.map((r) => getJournalEntry(r.id)), collection = isCollection(sections), book = bookDepth(sections, menuTypeOf(entryId));
   const counters: FigureCounters = { figure: 0, table: 0 };   // numbered through the whole piece, as on her screen
   const working = herNames(rows.map((r) => r.name), menuTypeOf(entryId) as PageType | null);   // a preset's working names (a letter's "Why Me"): no heading in a file until she picks where names stand
+  const broken = breaksBetween(rows.map((r) => r.name), menuTypeOf(entryId) as PageType | null);   // (a Short Story's Parts, a Lyric or Collage Essay's Sections: the files set them apart)
   rows.forEach((r, i) => {
     const hers = getJournalEntry(r.id);
     if (!hers) return;
@@ -276,6 +277,8 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       // MLA has no title page: her heading block (or the Title Page she made of it) stands unnamed at the top of page 1, and her words go on under it
       ...(blockHead ? { blockHead: true as const, bare: true } : {}),
       ...(working.has(r.name.trim().toLowerCase()) ? { unsaid: true as const, bare: true } : {}),
+      // her own words in a Section whose break is the form (publishingText.ts apart): not a Title Page, a built list, a picture or a book's own page
+      ...(broken && prose && !builds && !index && !chart && !family && !isTitlePage(e) && tpl !== 'bibliography' && !(menuTypeOf(e.id) === 'story' && bookPageOf(e.pageSettings?.name ?? '')) ? { apart: breakEnds(files.src) } : {}),
       ...(paper ? { guide: paper } : {}),
       // A BOOK'S PAGES, on a story (Fable, Dec 26): a page of its own, no name over it
       ...(((matter) => (matter ? { matter, bare: true as const, ownPage: true as const, endsPage: true as const } : {}))(prose && menuTypeOf(e.id) === 'story' ? bookPageOf(e.pageSettings?.name ?? '') : null)),

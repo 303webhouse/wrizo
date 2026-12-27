@@ -76,6 +76,9 @@ export interface PubPart {
   picked?: { face?: true; size?: true; lineSpacing?: true; ownPage?: true };
   /** how she picked her breaks between scenes to be printed; absent: as she typed them, centred (store/markRuns.ts isBreakLine) */
   breaks?: SceneAs;
+  /** A SECTION WHOSE BREAK IS THE FORM (a Short Story's Part, a Lyric or Collage Essay's Section: Fable, Dec 27, 4:21): where it follows one like it and no name parts them, a break stands between: the mark she picked,
+   *  or one empty line. `top` and `foot`: a break line of her own already stands there, and hers is enough. */
+  apart?: { top: boolean; foot: boolean };
   /** how she picked her chapter openings, on a Section whose first paragraph may open so (reorg/docFormat.ts) */
   opening?: 'drop' | 'small';
   /** its `face` is an in-world document's dress (store/storyDocs.ts), not one she chose: the PDF keeps its own */
@@ -382,6 +385,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   const head = (name: string, level: number): string => (format === 'md' ? `${'#'.repeat(level)} ${name}` : format === 'html' ? `<h${level}>${esc(name)}</h${level}>` : name);
   const picks = format === 'html' ? webPicks(chosen) : null;
   let begun = false, ended = false, headed = false;   // headed: a page began with a name and no words under it (a Page's name in a Project): the next name begins that page too
+  let ran: PubPart['apart'];   // (the words last printed were a Section that stands apart, and what of hers stands at their foot)
   const planned = !!plan && plan.rows.length > 0;
   if (title !== null && !coveredTitle(chosen)) blocks.push(picks?.nameAt === 'center' ? head(title, 1).replace('>', () => ' style="text-align:center">') : head(title, 1));   // (over centred names the title is centred too)
   if (plan && plan.rows.length > 0) blocks.push(head(plan.label, base), planBlock(plan, format));
@@ -401,6 +405,11 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
     const titled = !!name && !p.bare, begins = titled && ((!begun && !planned) || ended || !!q.ownPage || !!q.fresh || headed);
     if (format === 'html' && q.opening && (titled ? begins : !begun && !planned && title !== null && !coveredTitle(chosen))) shown = openingHtml(shown, q.opening);
     headed = begins && !shown && laid.foot.length === 0;
+    const printed = !!shown || laid.foot.length > 0;
+    // a break between Sections that would run into each other: the web page's as her typed breaks are set, plain text's and Markdown's an empty line (a Markdown reader shows one only where it is written)
+    const stands = !!p.apart && !!ran && printed && !titled && !ran.foot && !p.apart.top && !ended && !picks?.ownPage && !q.ownPage && !q.fresh;
+    if (stands && shown) shown = format === 'html' ? `${webScenes('<p class="wz-break" style="text-align:center;text-indent:0">*</p>', picks?.breaks ?? 'space')}\n${shown}` : format === 'md' ? `&nbsp;\n\n${shown}` : `\n${shown}`;
+    if (printed || titled) ran = printed ? p.apart : undefined;
     ended = !!q.endsPage;
     if (picks?.ownPage && begun) blocks.push('<div style="break-before:page"></div>');   // (printed, each Section begins a page)
     begun = true;

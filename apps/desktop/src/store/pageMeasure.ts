@@ -8,13 +8,13 @@
 // PAGE NUMBERS S1: over that chain the copy wears the FILE's face, size and line (dressOf), so its pages are the Word file's; the chain still gives it the page's width, margins and row styles [pageMeasure §1c]
 import { bookDepth, buildsContents, buildsItself, contentsRows, isCollection, withBuilt } from './builtSources';
 import { bookPageOf } from '../reorg/docKinds';
-import { herNames, takesHerTitle } from '../reorg/sectionAsks';
+import { breaksBetween, herNames, takesHerTitle } from '../reorg/sectionAsks';
 import { firstLine } from './entryText';
 import type { PageType } from '../reorg/pageTypes';
 import type { JournalEntry } from '../types';
 import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
-import { readLead } from './markRuns';
+import { breakEnds, readLead } from './markRuns';
 import { keepLast, type LineUnit } from './pageBreaks';
 import { mlaName, pageSetupOf, type PageSetup } from './proseDoc';
 import { WORD_FACE, WORD_POINTS, WORD_SINGLE, headingPoints, marginsOf, paperOf, wordSingle } from './pageGeometry';
@@ -404,7 +404,7 @@ export function docSections(id: string): JournalEntry[] {
 }
 
 /** The Doc as the file takes it: its title over the first page (a set she made), and each Section's setup, face, size, name and depth. */
-export interface DocPart { /** under MLA, her name before the page number (headed) */ mlaName?: string; /** a preset's working name: out of the file until she picks where the names stand (reorg/sectionAsks.ts) */ unsaid?: true; /** what a contents calls it, where its name is not said */ listed?: string; /** a size she picked for the whole document in the window: her headings are never under it */ picked?: true; /** as she set the whole document in the Export window (reorg/docFormat.ts): no room between paragraphs, or room even under a guide */ tight?: boolean; /** her name's size there, and whether it stands a third down the page it begins */ nameSize?: number; nameThird?: true; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection, a chapter of a book: it begins a page (store/builtSources.ts) */ ownPage?: boolean; /** and what follows it begins another: her Title Page, her list of sources (reorg/publishing.ts) */ endsPage?: boolean; /** no name is printed over it, the file's title among them */ titlePage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number }; /** MLA, APA or Chicago (store/proseDoc.ts): no room between paragraphs, headings at 12 pt, the titles as that guide has them */ paper?: 'mla' | 'apa' | 'chicago'; /** its plain lines begin half an inch in */ indent?: boolean; /** APA's abstract; MLA's heading block; a list of sources; a centred line near the head of the Doc's first words (no file title over them) */ abstract?: boolean; blockHead?: boolean; hang?: boolean; own?: boolean }
+export interface DocPart { /** a Section whose break is the form: the file sets it apart from one like it before it (reorg/publishingText.ts) */ apart?: { top: boolean; foot: boolean }; /** under MLA, her name before the page number (headed) */ mlaName?: string; /** a preset's working name: out of the file until she picks where the names stand (reorg/sectionAsks.ts) */ unsaid?: true; /** what a contents calls it, where its name is not said */ listed?: string; /** a size she picked for the whole document in the window: her headings are never under it */ picked?: true; /** as she set the whole document in the Export window (reorg/docFormat.ts): no room between paragraphs, or room even under a guide */ tight?: boolean; /** her name's size there, and whether it stands a third down the page it begins */ nameSize?: number; nameThird?: true; /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: boolean; /** a poem of a collection, a chapter of a book: it begins a page (store/builtSources.ts) */ ownPage?: boolean; /** and what follows it begins another: her Title Page, her list of sources (reorg/publishing.ts) */ endsPage?: boolean; /** no name is printed over it, the file's title among them */ titlePage?: boolean; id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean; /** no heading is printed over it (her Map: the picture has its own title) */ bare?: boolean; /** her Map's picture, where there is land to draw: one picture, turned alone on its page (store/worldMapOut.ts) */ map?: { turned: boolean }; /** her Family Tree's drawing, its own size (store/worldTreeOut.ts) */ tree?: { w: number; h: number }; /** MLA, APA or Chicago (store/proseDoc.ts): no room between paragraphs, headings at 12 pt, the titles as that guide has them */ paper?: 'mla' | 'apa' | 'chicago'; /** its plain lines begin half an inch in */ indent?: boolean; /** APA's abstract; MLA's heading block; a list of sources; a centred line near the head of the Doc's first words (no file title over them) */ abstract?: boolean; blockHead?: boolean; hang?: boolean; own?: boolean }
 /** A paper guide over every Section with words (store/proseDoc.ts walk, which the files are made by): MLA's heading block has no page of its own, APA's abstract has one, and each plain line begins half an inch in. */
 function paperRun(entries: readonly JournalEntry[], parts: DocPart[]): void {
   const written = entries.map((x, i) => ({ x, i })).filter(({ i }) => parts[i]!.text.trim() !== '' || (!parts[i]!.bare && parts[i]!.name !== ''));
@@ -432,6 +432,7 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   const e = entries.find((x) => x.id === id);
   const set = e?.projectId ? getProject(e.projectId) : null;
   const collection = isCollection(entries), book = bookDepth(entries, menuTypeOf(id)), working = herNames(entries.map((x) => x.pageSettings?.name ?? ''), menuTypeOf(id) as PageType | null);
+  const broken = breaksBetween(entries.map((x) => x.pageSettings?.name ?? ''), menuTypeOf(id) as PageType | null);
   const parts: DocPart[] = entries.map((x) => ({
     // a Section that builds itself takes the pages its list takes (store/builtSources.ts)
     id: x.id, text: withBuilt(x).text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
@@ -445,6 +446,7 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
     // a book's own pages, on a story: each on a page of its own, no name over it (reorg/publishing.ts)
     ...(menuTypeOf(x.id) === 'story' && bookPageOf(x.pageSettings?.name ?? '') ? { bare: true, ownPage: true, endsPage: true } : {}),
     ...(working.has((x.pageSettings?.name ?? '').trim().toLowerCase()) ? { unsaid: true as const, bare: true } : {}),   // a preset's working name prints nowhere until she asks (reorg/publishing.ts)
+    ...(broken && x.pageType !== 'script' && x.pageType !== 'board' && !x.pageSettings?.template && !buildsItself(x) && !buildsContents(x) && !(menuTypeOf(x.id) === 'story' && bookPageOf(x.pageSettings?.name ?? '')) ? { apart: breakEnds(x.text ?? '') } : {}),
     ...((x.text ?? '').trim() && takesHerTitle(entries.map((o) => o.pageSettings?.name ?? ''), menuTypeOf(id) as PageType | null, x.pageSettings?.name ?? '') ? { listed: firstLine(x.text ?? '') } : {}),   // (the contents call it by her title)
     ...(isMapSection(x) ? { bare: true, ...((m) => (m ? { map: m } : {}))(mapStands(x)) } : {}),
     // her Family Tree under its name; with nobody in it, nothing, its name either

@@ -551,6 +551,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const footnotes: Seg[][] = [], endnotes: Seg[][] = [];
   // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25), as the count at the Page's foot has it (components/usePageBreaks.ts framesOf); the first Section stays under the title. A Section with a setup of its own begins one already
   let before = -1, ended = false, again = paper === 'apa' && title !== null && coveredTitle(chosen) && chosen.some((p) => !!p.titlePage);
+  let ran: DocxPart['apart'];   // (the words last printed were a Section that stands apart, and what of hers stands at their foot)
   for (const p of chosen) {
     const face: Face = { font: p.face, points: p.size, ...(p.dress ? { dress: true as const } : {}) };
     const fontOnly: Face = { font: p.face, ...(p.dress ? { dress: true as const } : {}) };
@@ -618,6 +619,16 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
         ended = false; before = group;
       }
     }
+    // SECTIONS THAT RUN INTO EACH OTHER (Fable, Dec 27, 4:21): no name to part them and no new page, so a break stands between: the mark she picked, or one empty line (at a page's head or foot its mark is
+    // drawn, as a break of hers is). It is a paragraph of the file's own, and her Word file comes back without it (store/importFile)
+    const printed = words.some((w) => !unprinted(w)) || foot.length > 0, turns = !!p.fresh || ((!!p.ownPage || ended) && before === group);
+    if (p.apart && ran && printed && !name && !turns && !ran.foot && !p.apart.top) {
+      const room = breaks !== 'hash' && breaks !== 'stars', last = body[body.length - 1];
+      if (last) last.keepNext = true;
+      body.push({ align: 'center', scene: room ? 'space' : 'mark', mark: 'Between', sec: group, keepNext: true, ...(p.firstLine ? { close: true as const } : {}), lines: [[seg(breaks === 'hash' ? '#' : '* * *', face)]] });
+      if (p.firstLine && !paper) flushFirst(words, true);
+    }
+    if (printed || name) ran = printed ? p.apart : undefined;
     const from = body.length;
     if (p.lead) words.forEach((b, i) => {
       // a Card's name opens its block in bold; a person with a portrait is one figure already
