@@ -58,21 +58,33 @@ const NEW_PRESETS = [{"id":"poem","group":"creative","label":"Poem","parts":["Po
   {"id":"lyric-essay","group":"creative","label":"Lyric Essay","parts":["Section 1","Section 2","Section 3","Section 4","Section 5"]},
   {"id":"collage-essay","group":"creative","label":"Collage Essay","parts":["Fragment 1","Fragment 2","Fragment 3","Fragment 4","Fragment 5","Fragment 6","Fragment 7"]},
   {"id":"treatment","group":"creative","label":"Treatment","parts":["Logline","The World","Characters","Act One","Act Two","Act Three","Tone"]},
-  {"id":"how-to-guide","group":"creative","label":"How-To Guide","parts":["What You'll Be Able to Do","What You Need","Steps","If It Goes Wrong","What Next"]},
+  // SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
+  //> {"id":"how-to-guide","group":"creative","label":"How-To Guide","parts":["What You'll Be Able to Do","What You Need","Steps","If It Goes Wrong","What Next"]},
+  {"id":"how-to-guide","group":"creative","label":"How-To Guide","parts":["What You’ll Be Able to Do","What You Need","Steps","If It Goes Wrong","What Next"]},
   {"id":"class-essay","group":"academic","label":"Class Essay","parts":["Introduction","Body 1","Body 2","Body 3","Conclusion","{sources}"]},
   // SUPERSEDED (PRESETS-B, Dec 26: Fable, 10:16 pm: every dissertation has a Table of Contents, after its Abstract). As it stood:
   //> {"id":"thesis-or-dissertation","group":"academic","label":"Thesis or Dissertation","parts":["Title Page","Abstract","Chapter 1","Chapter 2","Chapter 3","Chapter 4","Chapter 5","{sources}"]},
   {"id":"thesis-or-dissertation","group":"academic","label":"Thesis or Dissertation","parts":["Title Page","Abstract","Table of Contents","Chapter 1","Chapter 2","Chapter 3","Chapter 4","Chapter 5","{sources}"]},
   {"id":"lab-report","group":"academic","label":"Lab Report","parts":["Title Page","Aim","Method","Results","Discussion","{sources}"]},
   {"id":"research-proposal","group":"academic","label":"Research Proposal","parts":["Title Page","The Question","Background","Method","Timeline","What It Will Add","{sources}"]},
-  {"id":"grant-application","group":"business","label":"Grant Application","parts":["Summary","Need","Goals and Outcomes","Activities","Evaluation","Budget Narrative","About the Organization"]},
+  // SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
+  //> {"id":"grant-application","group":"business","label":"Grant Application","parts":["Summary","Need","Goals and Outcomes","Activities","Evaluation","Budget Narrative","About the Organization"]},
+  {"id":"grant-application","group":"business","label":"Grant Application","parts":["The Request","Summary","Need","Goals and Outcomes","Activities","Evaluation","Budget Narrative","About the Organization"]},
   {"id":"one-pager","group":"business","label":"One-Pager","parts":["The Point","Why It Matters","The Evidence","The Ask"]},
-  {"id":"decision-memo","group":"business","label":"Decision Memo","parts":["Decision Needed","Options","Trade-Offs","Recommendation","What Happens Next"]},
-  {"id":"product-spec","group":"business","label":"Product Spec","parts":["The Problem","Who It's For","What We'll Build","What We Won't","How We'll Know It Worked","Open Questions"]},
+  // SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
+  //> {"id":"decision-memo","group":"business","label":"Decision Memo","parts":["Decision Needed","Options","Trade-Offs","Recommendation","What Happens Next"]},
+  {"id":"decision-memo","group":"business","label":"Decision Memo","parts":["Header","Decision Needed","Options","Trade-Offs","Recommendation","What Happens Next"]},
+  // SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
+  //> {"id":"product-spec","group":"business","label":"Product Spec","parts":["The Problem","Who It's For","What We'll Build","What We Won't","How We'll Know It Worked","Open Questions"]},
+  {"id":"product-spec","group":"business","label":"Product Spec","parts":["The Problem","Who It’s For","What We’ll Build","What We Won’t","How We’ll Know It Worked","Open Questions"]},
   {"id":"status-update","group":"business","label":"Status Update","parts":["Done","Next","Blocked","Decisions Needed"]},
   {"id":"op-ed","group":"web","label":"Op-Ed","parts":["The Claim","Why Now","The Evidence","The Other Side","What Should Happen"]},
-  {"id":"profile","group":"web","label":"Profile","parts":["The Scene","Who They Are","Why Now","The Complication","Where It Leaves Them"]},
-  {"id":"explainer","group":"web","label":"Explainer","parts":["The Question","The Short Answer","How It Works","What's Disputed","What Happens Next"]}];
+  // SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
+  //> {"id":"profile","group":"web","label":"Profile","parts":["The Scene","Who They Are","Why Now","The Complication","Where It Leaves Them"]},
+  {"id":"profile","group":"web","label":"Profile","parts":["Headline","The Scene","Who They Are","Why Now","The Complication","Where It Leaves Them"]},
+  // SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
+  //> {"id":"explainer","group":"web","label":"Explainer","parts":["The Question","The Short Answer","How It Works","What's Disputed","What Happens Next"]}];
+  {"id":"explainer","group":"web","label":"Explainer","parts":["Headline","The Question","The Short Answer","How It Works","What’s Disputed","What Happens Next"]}];
 const GATED = /kish|zuihitsu|braid|game.?design|heroine|landay/i;
 
 const SRC = { plan: rd('reorg/backMenu/planPresets.ts'), kinds: rd('reorg/docKinds.ts'), chrome: rd('store/lexicon/canonical/chrome.ts'), decks: rd('store/lexicon/canonical/decks.ts') };
