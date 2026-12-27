@@ -22,7 +22,7 @@ import { openExportWindow } from './exportDoor';
 import { useRailNames } from './railNames';
 import { holdsSheets } from '../store/inkSheet';
 import { useReorgPiece } from './themeGate';
-import { openFind } from './find/FindOrDo';
+import { openFind } from './find/findDoor';
 import { NARROW_W } from '../store/pageScale';
 import { docCalled } from '../store/docName';
 

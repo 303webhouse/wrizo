@@ -13,7 +13,6 @@ import { FLUX3 } from './flux3/flag';
 import { FluxAppMark } from './flux3/fluxMark';
 import { Arrival } from './components/Arrival';
 import { DrawersPage } from './pages/Drawers';
-import { LegalPage } from './pages/LegalPage';
 import { AlphaCard } from './components/AlphaCard';
 import { NoticeLine } from './components/NoticeLine';
 import { isLegalRoute } from './store/legalRoutes';
@@ -23,13 +22,10 @@ import { JournalMoved } from './components/notes/JournalMoved';
 import { getOrCreateNotesBoard } from './store/notes';
 import { comeByThemselves, later } from './components/later';
 import { NOTES_GATE } from './store/notesGate';
-import { CreateProject } from './pages/CreateProject';
 import { LegacyProjectRedirect } from './components/LegacyProjectRedirect';
-import { Spread } from './pages/Spread';
 // FX14 S2 — JournalEntry no longer routed (the /journal/:id redirect below replaces
 // it); the component + behavior-parity are J7's, so the file is left in place, unimported.
 import { PageEditor, UnbornPage } from './pages/PageEditor';
-import { ImportDraft } from './pages/ImportDraft';
 import { VoiceWallWhisper } from './components/VoiceWallWhisper';
 import { ThemeEffectsLayer } from './components/ThemeEffectsLayer';
 import { Splash } from './components/Splash';
@@ -94,10 +90,15 @@ const WorldRoom = lazy(() => import('./reorg/world/WorldRoom'));
 const CharacterRoom = lazy(() => import('./reorg/character/CharacterRoom'));   // one person at full size (VISUAL-B)
 const ImportNotes = lazy(() => import('./pages/ImportNotes'));
 const TagView = later(6, () => import('./reorg/tags/TagView').then((m) => m.TagView));
+// four rooms that only a press opens (Fable, Dec 26: the first file had passed its 950 KB): each in a file of its own, there by itself once the app is quiet
+const CreateProject = later(14, () => import('./pages/CreateProject').then((m) => m.CreateProject));
+const Spread = later(15, () => import('./pages/Spread').then((m) => m.Spread));
+const ImportDraft = later(16, () => import('./pages/ImportDraft').then((m) => m.ImportDraft));
+const LegalPage = later(17, () => import('./pages/LegalPage').then((m) => m.LegalPage));
 import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
 import { useSizeT } from './store/sizeT';
-import { FindOrDo } from './reorg/find/FindOrDo';
+import { FindHost } from './reorg/find/FindHost';
 import { SaveKey } from './components/SaveKey';
 import './reorg/presetLabelsHere';
 
@@ -566,7 +567,7 @@ export function App() {
         {/* BOARD CONTEXT MENU: the one small menu and the one "Send to Trash?" dialog, mounted once - every surface asks for them through store/contextMenu.ts and store/deleteGate.ts */}
         <CoveredPop part="ctx" close={closeContextMenu}><ContextMenuHost /></CoveredPop>
         <CoveredPop part="delete" close={() => { resolveDelete(false); cancelPageAct(); }}><DeleteDialog /><PageActDialog /></CoveredPop>
-      <FindOrDo />
+      <FindHost />
       <SaveKey />
         {/* HELP BUTTONS: the one shared "?" sentence overlay, mounted once - every HelpButton asks for it through store/help.ts. An overlay beside the routes, never inside one: it cannot move or resize the page. */}
         <CoveredPop part="help" close={closeHelp}><HelpPop /></CoveredPop>
