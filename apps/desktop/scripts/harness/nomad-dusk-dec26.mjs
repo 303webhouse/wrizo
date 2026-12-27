@@ -5,7 +5,10 @@
 //   D0  (premise) the app's clock said seven, and the night was laid
 // Run (from apps/desktop): node scripts/harness/nomad-dusk-dec26.mjs (a box turn, or Actions)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });
+import fs from 'node:fs';
+import path from 'node:path';
 const { withHarness } = await import('../runtime-verify.mjs');
+const FRAMES = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : null; if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
 const { at, rooms } = await import('../frames/nomad-land-frames.mjs');
 const { readWords, under } = await import('../word-meter.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, EXPECTED = 55;
@@ -23,6 +26,7 @@ try {
         let got = {};
         try {
           await at(app, hash, tone); if (press) { await app.evalJs(`document.querySelector('${press}')?.click(); null`); await sleep(1700); } await app.evalJs("(() => { const b = document.querySelector('[data-notes-reach=\"all\"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return true; })()"); await app.mouseMove(Math.round(W / 2), 6); await sleep(900);
+          if (FRAMES && /Workshop|New Project/.test(name)) fs.writeFileSync(path.join(FRAMES, `dusk-${W}x${H}-${tone}-${press ? 'workshop' : 'new-project'}.png`), Buffer.from(await app.screenshot(), 'base64'));
           const w = await readWords(app), look = await app.evalJs("({ hour: new Date().getHours(), laid: document.documentElement.getAttribute('data-nomad-laid'), land: document.documentElement.hasAttribute('data-nomad-land') })"), read = Array.isArray(w);
           seen.push(look.hour === (tone === 'dark' ? 19 : 18) && look.laid === (tone === 'dark' ? 'night' : 'day') && look.land); got = { words: read ? w.length : w, low: read ? under(w).slice(0, 8).map((q) => [q.word, q.cls, q.x, q.y, q.most]) : null, look };
         } catch (e) { got = { threw: String(e).slice(0, 200) }; }
