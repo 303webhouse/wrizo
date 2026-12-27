@@ -680,7 +680,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-shell .mc-sheet button.mc-secline[aria-current='true'] { font-weight: 600; background: var(--mc-room); }
 .mc-secgap { width: 100%; border: 0; border-top: 1px solid var(--mc-line); margin: 4px 0; }
 :root[data-anew] .mc-body.mc-reading { padding: 0; }
-:root[data-anew] .mc-shell .mc-reading .mc-page { background: transparent; color: var(--mc-tx); border: 0; border-radius: 0; padding: 0 24px 24px; font-size: clamp(21px, var(--mc-hers), 23px); line-height: 1.55;
+:root[data-anew] .mc-shell .mc-reading .mc-page { background: transparent; color: var(--mc-tx); border: 0; border-radius: 0; padding: 0 24px 24px; font-size: calc(clamp(21px, var(--mc-hers), 23px) * var(--mc-letters, 1)); line-height: 1.55;
   --mc-pageink: var(--mc-tx); --mc-pagedim: var(--mc-dim); --mc-pageline: var(--mc-line); }
 :root[data-anew] .mc-reading [data-mc-aloud] { display: none; }   /* Listen is in the row */
 :root[data-anew] .mc-body.mc-boardcards { padding: 0 16px 16px; }
@@ -705,8 +705,8 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-anew] .mc-shell .mc-shelfrow { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
 /* AGAINST THE APPROVED SHEET (Fable, Dec 27, 5:56 am): her new words stand on the room in its own ink, never a white field; her Page's name keeps to one line beside Done; a Board's Cards are the look's own
    sheets, dark by night (a color of hers keeps its edge); the reading row is one line at every width. */
-:root[data-anew] .mc-shell .mc-write textarea.mc-pad { background: transparent; color: var(--mc-tx); caret-color: var(--ph-act, var(--mc-tx)); padding: 8px 24px calc(22px + env(safe-area-inset-bottom)); font-size: clamp(21px, var(--mc-hers), 23px); line-height: 1.55; }
-:root[data-anew] .mc-shell .mc-write .mc-before { padding: 0 24px; font-family: var(--mc-prose); font-size: clamp(21px, var(--mc-hers), 23px); line-height: 1.55; }
+:root[data-anew] .mc-shell .mc-write textarea.mc-pad { background: transparent; color: var(--mc-tx); caret-color: var(--ph-act, var(--mc-tx)); padding: 8px 24px calc(22px + env(safe-area-inset-bottom)); font-size: calc(clamp(21px, var(--mc-hers), 23px) * var(--mc-letters, 1)); line-height: 1.55; }
+:root[data-anew] .mc-shell .mc-write .mc-before { padding: 0 24px; font-family: var(--mc-prose); font-size: calc(clamp(21px, var(--mc-hers), 23px) * var(--mc-letters, 1)); line-height: 1.55; }
 :root[data-anew] .mc-shell .mc-write .mc-head .mc-h { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; font-size: 28px; font-weight: 500; line-height: 1.2; }
 :root[data-anew] .mc-shell .mc-boardcards button.mc-card { background: var(--mc-surf); color: var(--mc-tx); border: 1px solid var(--mc-line); }
 :root[data-anew] .mc-shell .mc-boardcards button.mc-card[style*='border-top-color'] { border-top-width: 4px; }
@@ -716,3 +716,11 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-anew][data-nomad] .mc-boardcards button.mc-card::before, :root[data-anew][data-nomad] .mc-boardcards button.mc-card::after { content: ''; position: absolute; top: 0; width: 11px; height: 11px; border-top: 1.4px solid var(--mc-line2); }
 :root[data-anew][data-nomad] .mc-boardcards button.mc-card::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-anew][data-nomad] .mc-boardcards button.mc-card::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
 :root[data-anew] .mc-shell .mc-reading .mc-aloud-row { flex-wrap: nowrap; gap: 0; margin: 0 -24px 8px; }
+/* LETTER SIZE (letters.ts): her words on Pages, Cards, results and the last Page's lines; never a note, whose measure holds her marks */
+:root[data-letters='small'] { --mc-letters: .88; } :root[data-letters='large'] { --mc-letters: 1.2; }
+:root[data-anew] .mc-shell .mc-wall .mc-card-body, :root[data-anew] .mc-shell .mc-card-open .mc-card-body { font-size: calc(15px * var(--mc-letters, 1)); }
+:root[data-anew] .mc-shell .mc-hit-line, :root[data-anew] .mc-shell .mc-lp-line { font-size: calc(19px * var(--mc-letters, 1)); }
+.ph-letters { display: inline-flex; gap: 6px; }
+.mc-shell .ph-letters button { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1.5px solid var(--mc-line); border-radius: 4px; background: none; color: var(--mc-tx); font-family: var(--mc-prose); }
+.mc-shell .ph-letters button[aria-pressed='true'] { border-color: var(--mc-brass); }
+.ph-letters button:nth-child(1) span { font-size: 14px; } .ph-letters button:nth-child(2) span { font-size: 18px; } .ph-letters button:nth-child(3) span { font-size: 24px; }
