@@ -24,7 +24,7 @@ import { ExportBefore } from './ExportBefore';
 import { ExportMakes } from './ExportMakes';
 import { ExportSectionList } from './ExportSectionList';
 import { CopyIcon, DownIcon, FramesIcon, TickIcon, type ScriptKind } from './exportArt';
-import { ExportCard, ExportFold, ExportHead, FdxSheet, MAKES_ID, PdfSheet, ScopeSwitch, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
+import { ExportCard, ExportFold, ExportHead, FdxSheet, MAKES_ID, PdfSheet, ScopeSwitch, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate, heldUpright } from './exportShell';
 import { projectOfScripts } from './publishProject';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
@@ -76,7 +76,7 @@ export function ExportScript({ entryId, onClose, fromPublish }: { entryId: strin
     return ways.find((w) => w.id === last)?.id ?? (script.made ? 'pdf-script' : 'pdf-page');
   });
   const [name, setName] = useState(() => exportMemoryOf(entryId).name ?? '');
-  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
+  const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set(heldUpright() ? ['layout'] : []));
   const [said, setSaid] = useState<string | null>(null);
   const [built, setBuilt] = useState<Built | null>(null);
   const [at, setAt] = useState(0);
