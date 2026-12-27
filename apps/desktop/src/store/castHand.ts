@@ -6,7 +6,7 @@ import type { Hand } from '../people/cast';
 import { keepDocCastHand } from '../reorg/docSettings';
 import { liveBoxes } from './boxTombstones';
 import { ANIME_OPEN, HAND_KEPT } from './facesGate';
-import { generateId, getJournalEntry, isAutoSet, peekJournalEntry, peekProject, saveJournalEntry, subscribe } from './persistence';
+import { generateId, getJournalEntry, isAutoSet, peekJournalEntry, peekProject, saveBoardBoxes, subscribe } from './persistence';
 
 export const HANDS_OPEN: readonly Hand[] = ['novel', 'lino', ...(ANIME_OPEN ? ['anime' as const] : [])];
 const isHand = (v: unknown): v is Hand => v === 'novel' || v === 'lino' || v === 'anime';
@@ -29,7 +29,7 @@ export const useCastHand = (id: string | null | undefined): Hand => useSyncExter
 export function withCastHand(boxes: Box[], hand: Hand): Box[] {
   const at = new Date().toISOString(), meta = boxes.find((b) => b.kind === 'board-meta' && !b.deletedAt);
   if (meta) return boxes.map((b) => (b !== meta ? b : hand === 'novel' ? (({ castHand: _was, ...rest }) => ({ ...rest, updatedAt: at }))(b) : { ...b, castHand: hand, updatedAt: at }));
-  return hand === 'novel' ? boxes : [...boxes, { id: generateId(), kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, castHand: hand, updatedAt: at } as Box];
+  return hand === 'novel' ? boxes : boxes.concat({ id: generateId(), kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, castHand: hand, updatedAt: at } as Box);
 }
 
 /** whether there is somewhere to keep it: a Project of hers, or a Board */
@@ -40,5 +40,5 @@ export function keepCastHand(id: string, hand: Hand, write?: (change: (boxes: Bo
   if (!HAND_KEPT || keepDocCastHand(id, hand === 'novel' ? null : hand)) return;
   if (write) { write((boxes) => withCastHand(boxes, hand)); return; }
   const e = getJournalEntry(id);
-  if (e && e.pageType === 'board') saveJournalEntry({ ...e, boxes: withCastHand((e.boxes ?? []) as Box[], hand) });
+  if (e && e.pageType === 'board') saveBoardBoxes(id, withCastHand(liveBoxes(e.boxes as Box[] | undefined), hand));   // (the Board's own save keeps what she threw away)
 }
