@@ -3,6 +3,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { kindsOn, rowsOfCard } from '../store/cardKinds';
 import { isPictureField } from '../store/peoplePickers';
 import { faceOf, isKept, keptOf } from '../store/keptPerson';
+import { namesAPerson } from '../store/keptNew';
 import { sizeAt } from '../store/sizeAt';
 import { useFileUrl } from '../store/useFileUrl';
 import { faceKind } from './CardFields';
@@ -17,7 +18,8 @@ export function boardFaces(boxes: readonly Box[], boardId: string): Map<string, 
   for (const card of live) {
     // only a Card with something in a picture field is looked at further: this is read again as she drags, over every Card of the Board
     if (card.kind !== 'text' || !card.cardKind || !Object.entries(card.fields ?? {}).some(([id, v]) => isPictureField(id) && v && typeof v === 'object')) continue;
-    const kind = faceKind(live, card);
+    // a kind she called Character is a Person (Fable, Dec 27): the face she kept on one shows on its Card too
+    const kind = faceKind(live, card) ?? (namesAPerson(kindsOn(live).find((k) => k.id === card.cardKind)?.name ?? '') ? 'person' : null);
     if (kind !== 'person' && kind !== 'house') continue;
     const value = rowsOfCard(live, card).find((r) => isPictureField(r.id))?.value;
     if (!value || typeof value !== 'object') continue;
