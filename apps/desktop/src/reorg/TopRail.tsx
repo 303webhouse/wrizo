@@ -106,6 +106,7 @@ function useCrumbFit(): [RefObject<HTMLElement>, number] {
   const [fit, setFit] = useState(0);
   const run = useRef<(boxChanged?: boolean) => void>(() => {});
   const fitted = useRef('');
+  const later = useRef(0);   // a fit asked while she writes: done once her letter is drawn
   run.current = (boxChanged) => {
     const nav = ref.current;
     if (!nav || (nav.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement)) return;
@@ -114,6 +115,8 @@ function useCrumbFit(): [RefObject<HTMLElement>, number] {
     const at = document.documentElement;
     const reads = [nav.textContent, nav.getElementsByTagName('*').length, window.innerWidth, ...['data-theme', 'data-page', 'data-arbor2-room', 'data-machina2-room', 'data-nomad-room'].map((k) => at.getAttribute(k) ?? ''), at.style.getPropertyValue('--wz-t')].join('\u0001');
     if (!boxChanged && reads === fitted.current) return;
+    // NEVER ON A KEY (Fable, Dec 27): at her first key the Page is born and its name appears here; the reading (up to three layouts) waits until her letter is on the screen
+    if (!boxChanged && at.getAttribute('data-wz-writing') === 'true') { cancelAnimationFrame(later.current); later.current = requestAnimationFrame(() => window.setTimeout(() => run.current(true), 0)); return; }
     fitted.current = reads;
     const crumbs = (): number => {
       let pick = 2;
