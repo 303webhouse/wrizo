@@ -14,7 +14,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-frame');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
-const WANT = 15;
+const WANT = 19;
 const OFF = { on: false };   // the signal gone: nothing goes up
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
@@ -190,6 +190,32 @@ try {
     const waiting = await js("[...document.querySelectorAll('[data-open-tile] .mc-tk')].map((e) => e.textContent.trim()).filter((x) => /Waiting/.test(x))");
     OFF.on = false;
     ok('F15 where Waiting stands the day is left out, so it keeps to one line', waiting.length >= 1 && waiting.every((x) => x === 'Note · Waiting'), waiting);
+    // against the approved sheet: by night nothing is a white box in a dark room; at 360 the reading row is one line; her Page's name keeps to one line beside Done
+    await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+    await app.cdp('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 1, mobile: true });
+    const bright = (sel) => js(`(() => { let e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const lum = (v) => 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; while (e) { const m = (getComputedStyle(e).backgroundColor.match(/[\\d.]+/g) || []).map(Number); if (m.length === 3 || m[3] > 0.5) return lum(m); e = e.parentElement; } return lum((getComputedStyle(document.body).backgroundColor.match(/[\\d.]+/g) || [0, 0, 0]).map(Number)); })()`);
+    const fields = [], sheets = [];
+    for (const dress of ['machina', 'plateau', 'flux']) {
+      await open('#/append/p-count', "document.querySelector('[data-mc-append]')");
+      await js(`document.documentElement.setAttribute('data-dress', '${dress}'); null`); await sleep(500);
+      fields.push({ dress, lum: await bright('[data-mc-append]') });
+      await open('#/board/b-people', "document.querySelector('.mc-boardcards [data-card]')");
+      await js(`document.documentElement.setAttribute('data-dress', '${dress}'); null`); await sleep(500);
+      sheets.push({ dress, lum: await bright('.mc-boardcards [data-card]') });
+    }
+    await shot('board-by-night');
+    ok('F16 by night the field she writes in is the room, not a white box', fields.every((x) => x.lum !== null && x.lum < 60), fields);
+    ok('F17 by night a Board\'s Cards are dark sheets', sheets.every((x) => x.lum !== null && x.lum < 70), sheets);
+    await open('#/append/p-count', "document.querySelector('[data-mc-append]')");
+    const name = await js("(() => { const h = document.querySelector('.mc-write .mc-h'), s = getComputedStyle(h); return { lines: Math.round(h.getBoundingClientRect().height / parseFloat(s.lineHeight)), size: parseFloat(s.fontSize), cut: s.textOverflow }; })()");
+    await shot('edit');
+    ok('F18 in Edit her Page\'s name is one line at the size it has on the Page, cut at its end', name.lines === 1 && name.size === 28 && name.cut === 'ellipsis', name);
+    await open('#/doc/p-count/read', "document.querySelector('[data-row-listen]')");
+    await press('[data-row-listen]', 1000);
+    const tops = await js("[...document.querySelectorAll('.mc-aloud-row > *')].map((e) => { const r = e.getBoundingClientRect(); return { mid: Math.round(r.top + r.height / 2), w: Math.round(r.width), right: Math.round(r.right) }; })");
+    await shot('reading-360');
+    ok('F19 at 360 the reading row is one line, each mark whole on the screen', tops.length === 7 && new Set(tops.map((x) => x.mid)).size === 1 && tops.every((x) => x.right <= 360) && tops.filter((x) => x.w >= 48).length >= 6, tops);
+    await app.cdp('Emulation.setEmulatedMedia', { features: [] });
   });
 } catch (e) { console.log(`FAIL  the walk stopped: ${e.message}`); } finally { server.close(); }
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
