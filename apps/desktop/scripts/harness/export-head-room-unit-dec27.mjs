@@ -151,7 +151,7 @@ try {
   const m12 = NAMES.map((n) => measure(p12, n, pitchIn(p12), 12 * TIMES)), m14 = NAMES.map((n) => measure(p14, n, pitchIn(p14), 14 * TIMES)), m2 = NAMES.map((n) => measure(p2, n, pitchIn(p2), 12 * TIMES));
   // Summary stands under the file's title, whose own line is taller than hers: its room above is read in Word (HR1). Findings' room under is to her first heading, which takes none of its own
   const fits = (m, k, above, under) => !!m && near(m.under, under) && (k === 0 || near(m.above, above));
-  ok('HR5 PDF: about 18 above and 6 below a 12 pt name, single and double-spaced alike; 21 and 7 at 14', m12.every((x, k) => fits(x, k, 18, 6)) && m14.every((x, k) => fits(x, k, 21, 7)) && m2.every((x, k) => fits(x, k, 18, 6)) && pitchIn(p2) > 1.9 * pitchIn(p12),
+  ok('HR5 PDF: about 18 above and 6 below a 12 pt name, single and double-spaced alike; 21 and 7 at 14', m12.every((x, k) => fits(x, k, 18, 6)) && m14.every((x, k) => fits(x, k, 21, 7)) && m2.every((x, k) => fits(x, k, 18, 6)) && near(pitchIn(p2), 11 * 1.15 * 2),
     { at12: m12.map((x) => x && [x.above, x.under]), at14: m14.map((x) => x && [x.above, x.under]), double: m2.map((x) => x && [x.above, x.under]), pitch: [pitchIn(p12), pitchIn(p2)] });
   const inner = measure(p12, 'Results', pitchIn(p12), 14 * TIMES), pp = await sheets(S.formatted(report.pub(), { nameSize: 12, fresh: true }));
   const top = pp[0]?.[0]?.y, headTops = ['Findings', 'Next Steps'].map((n) => pp.map((rows) => rows.findIndex((r) => r.text === n) === 0 ? rows[0].y : null).find((y) => y !== null));
@@ -185,8 +185,8 @@ try {
   const verse = make('Verses', [['Low Water', `${LONG}\n\nThe second stanza of it.`, { menuType: 'poem' }], ['High Water', 'One line.', { menuType: 'poem' }]]);
   const wv = word(verse.pub()), pv = await sheets(verse.pub()), hv = S.publicationFile(verse.pub(), 'html', null).content, ev = partsOf(await S.epubBytes(verse.pub(), null, null, null, 'Verses'));
   const lw = measure(pv, 'High Water', NaN, 14 * TIMES);
-  ok('HR10 a poem\'s name keeps its own room: no room of a head\'s in Word; in the PDF a blank line under it as before; marked its own in the Web Page and the e-book',
-    ['Low Water', 'High Water'].every((n) => wv.room(n).before === null && wv.room(n).after === null) && !!lw && near(lw.under, 12, 1.5) && (hv.match(/<h2 data-own-rules="">/g) ?? []).length === 2 && Object.entries(ev).filter(([k]) => k.endsWith('.xhtml')).map(([, v]) => v).join('').split('data-own-rules=""').length === 3,
+  ok('HR10 a poem\'s name keeps its own room: no room of a head\'s in Word; in the PDF the line and the room under it as before; marked its own in the Web Page and the e-book',
+    ['Low Water', 'High Water'].every((n) => wv.room(n).before === null && wv.room(n).after === null) && !!lw && near(lw.under, 14 * 1.15 * 1.6 + 12 - 14 * 1.15, 0.5) && (hv.match(/<h2 data-own-rules="">/g) ?? []).length === 2 && Object.entries(ev).filter(([k]) => k.endsWith('.xhtml')).map(([, v]) => v).join('').split('data-own-rules=""').length === 3,
     { word: ['Low Water', 'High Water'].map((n) => wv.room(n)), pdfUnder: lw && lw.under, html: (hv.match(/<h2[^>]*>/g) ?? []) });
   const paper = make('Paper', [['Introduction', LONG, { styleGuide: 'mla' }], ['Method', 'By hand.', { styleGuide: 'mla' }]]);
   const wm = word(paper.pub());

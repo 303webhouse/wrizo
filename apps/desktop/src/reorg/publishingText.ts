@@ -10,7 +10,6 @@
 //     heading in a file it would only repeat itself, so it has none.
 //   - A Part with no words and no name goes out as nothing.
 
-import { HEAD_CSS } from '../store/headCss';
 import type { SceneAs } from '../store/markRuns';
 
 export type PubFormat = 'md' | 'txt' | 'html';
@@ -136,7 +135,12 @@ export function layNotes(p: PubPart, format: PubFormat, counters: { fn: number; 
   return { body, foot, end };
 }
 
-// A HEAD'S ROOM (Fable, Dec 27; store/headCss.ts has the rule the files carry)
+// A HEAD'S ROOM IN THE WEB PAGE AND THE E-BOOK (Fable, Dec 27): over a name or a heading of hers one and a half times its size, under it half, none over the first, its own lines single. Marks the writers put
+// (headsIn below): data-own-rules, a poem's, a Title Page's and an in-world document's headings, which keep their own; data-sub, one straight under its name or under another heading
+// (the rule stands here and not in a module of its own: this file imports nothing at run time)
+const EACH = [1, 2, 3, 4, 5, 6].map((n) => `h${n}`);
+export const HEAD_CSS = `h1,h2,h3,h4,h5,h6{line-height:1.25}${EACH.map((h) => `${h}:not([data-own-rules])`).join(',')}{margin:1.5em 0 .5em;break-after:avoid;page-break-after:avoid}`
+  + `${EACH.map((h) => `${h}:first-child`).join(',')}{margin-top:0}${EACH.map((h) => `${h}[data-sub]`).join(',')}{margin-top:0}`;
 /** A Section's headings as that style reads them: a poem's, a Title Page's and an in-world document's keep their own (`own`); one straight under its name or under another heading takes no room over it */
 export function headsIn(body: string, named: boolean, own: boolean): string {
   if (own) return body.replace(/<h([1-6])(?=[\s>])/g, '<h$1 data-own-rules=""');
