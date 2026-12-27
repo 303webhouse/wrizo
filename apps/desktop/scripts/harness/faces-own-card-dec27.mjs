@@ -28,12 +28,14 @@ await withHarness(async (app) => {
   const stored = () => ev("(() => { const b = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'own')?.boxes ?? []).filter((x) => !x.deletedAt); return { cards: b.filter((x) => x.kind === 'text').length, isolde: b.find((x) => x.id === 'isolde')?.fields?.portrait ?? null, moss: b.find((x) => x.id === 'moss')?.fields?.portrait ?? null, field: b.find((x) => x.cardKindDef?.id === 'mine')?.cardKindDef.fields.find((f) => f.id === 'portrait') ?? null }; })()");
   const flush = async () => { await sleep(2600); await ev('window.wrizoFlushNow?.(); null'); await sleep(300); };
   // she presses the Card once (it is chosen), then asks for Faces from Find
+  let listed = null;
   const facesFor = async (id) => {
     const at = await ev(`(() => { const e = document.querySelector('[data-box-id="${id}"]'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + 8]; })()`);
     if (!at) return false;
     await press(at[0], at[1]);
     await app.keyCombo('k'); if (!(await until("!!document.querySelector('[data-find-q]')", 'Find', 8000))) return false;
     await app.cdp('Input.insertText', { text: 'faces' }); await sleep(600);
+    listed = await ev("({ rows: [...document.querySelectorAll('[data-find-row]')].slice(0, 4).map((x) => x.getAttribute('data-find-row')), q: document.querySelector('[data-find-q]')?.value ?? null, lit: document.activeElement?.tagName + ' ' + (document.activeElement?.className || '') })");
     await app.key('Enter');
     const up = await until("!!document.querySelector('[data-faces-window] [data-faces-person]')", 'the window', 20000);
     await sleep(900);
@@ -74,7 +76,7 @@ await withHarness(async (app) => {
   const up = await facesFor('hull');
   const third = await says();
   const stands = await ev("(() => { const w = document.querySelector('[data-faces-window]'); return { window: !!w, view: w?.getAttribute('data-view') ?? null, walked: document.querySelectorAll('[data-faces-person]').length, deck: document.querySelector('.wz-faces-walkbox')?.getAttribute('data-faces-deck') ?? null, find: !!document.querySelector('[data-find-q]'), card: !!document.querySelector('.board-popup-backdrop') }; })()");
-  ok('OW4: a House is not a Person: its press is still Keep as a New Person', third?.at === 'new', { third, up, stands });
+  ok('OW4: a House is not a Person: its press is still Keep as a New Person', third?.at === 'new', { third, up, stands, listed });
 });
 const fails = checks.filter((c) => !c).length + (checks.length === EXPECTED ? 0 : 1);
 console.log(fails ? `\nFACES-OWN-CARD VERIFY: FAIL - ${fails}/${EXPECTED} failed` : `\nFACES-OWN-CARD VERIFY: PASS (${checks.length} checks)`);
