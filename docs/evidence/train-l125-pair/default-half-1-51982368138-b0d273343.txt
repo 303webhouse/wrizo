@@ -1,0 +1,30 @@
+default 8: failure lines 85/85 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     FAIL fx17.mjs :: FX17 VERIFY: FAIL — 1/18 failed
+     FAIL presets-l121-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PRESETS-L121 VERIFY: FAIL - 1/5 failed
+     FAIL w1.mjs :: ROWS-SHADOW VERIFY: PASS (1148 renders checked, shadow == DOM on every one) ;; W1 VERIFY: FAIL — 3/5 failed
+default 1: failure lines 86/86 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     FAIL intake-centre.mjs :: INTAKE-CENTRE VERIFY: FAIL - 2/6 failed
+     NOVERDICT s1.mjs :: (no verdict — see /home/runner/work/_temp/suite/s1.mjs.default.txt)
+default 3: failure lines 85/85 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     NOVERDICT e1.mjs :: (no verdict — see /home/runner/work/_temp/suite/e1.mjs.default.txt)
+default 10: success lines 84/84 | CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+default 2: failure lines 86/86 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     FAIL fx10.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; FX10 VERIFY: FAIL — 1/120 failed
+default 9: failure lines 85/85 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     NOVERDICT logout-flush-walk.mjs :: (no verdict — see /home/runner/work/_temp/suite/logout-flush-walk.mjs.default.txt)
+default 4: failure lines 84/84 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     FAIL fx5.mjs :: ROWS-SHADOW VERIFY: PASS (143 renders checked, shadow == DOM on every one) ;; FX5 VERIFY: FAIL — 1/57 failed
+     FAIL fx7.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; FX7 VERIFY (partial): FAIL — 1/43 failed
+     NOVERDICT m2.mjs :: (no verdict — see /home/runner/work/_temp/suite/m2.mjs.default.txt)
+     FAIL vw1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; VW1 VERIFY: FAIL — 1/14 failed
+default 7: failure lines 85/85 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     NOVERDICT b2.mjs :: (no verdict — see /home/runner/work/_temp/suite/b2.mjs.default.txt)
+     FAIL book-pages-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (171 renders checked, shadow == DOM on every one) ;; BOOK-PAGES-DEC26 VERIFY: FAIL - 1/8 failed
+     FAIL export-win-tip1-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; EXPORT-WIN-TIP1 VERIFY: FAIL - 1/18 failed
+     NOVERDICT th2.mjs :: (no verdict — see /home/runner/work/_temp/suite/th2.mjs.default.txt)
+default 6: failure lines 84/84 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     FAIL cd4.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; CD4 VERIFY: FAIL — 1/27 failed
+     FAIL sc2.mjs :: SC2 VERIFY: FAIL — 1/72 failed
+default 5: success lines 85/85 | CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+RED 18 default:fx17.mjs default:presets-l121-dec25.mjs default:w1.mjs default:intake-centre.mjs default:s1.mjs default:e1.mjs default:fx10.mjs default:logout-flush-walk.mjs default:fx5.mjs default:fx7.mjs default:m2.mjs default:vw1.mjs default:b2.mjs default:book-pages-dec26.mjs default:export-win-tip1-dec23.mjs default:th2.mjs default:cd4.mjs default:sc2.mjs
+UNFINISHED 0 
