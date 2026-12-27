@@ -5,10 +5,11 @@
 //   PK3  Page Down at the end goes to the last line; Page Up as often comes back to the first
 //   PK4  Shift + Page Down takes what lies between
 //   PK5  the same in a list, and on a long page whose rows stand in chunks
+//   PK6  in Free Write, Ctrl + End from the top: her last line is in the window before she types a letter (components/useTypewriterFade.ts)
 // Run: node scripts/harness/page-keys-dec26.mjs (from apps/desktop, after the web build)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
-const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), EXPECTED = 5;
+const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), EXPECTED = 6;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${got === undefined ? '' : `  ${J(got)?.slice(0, 900)}`}`); };
 const SAID = 'The water had been in the kitchen before it was in the street, and nobody said so out loud until the ninth day of it.';
@@ -25,9 +26,9 @@ try {
     await app.reload();
     await until("typeof window.wrizoCreateJournalPage === 'function' && !document.querySelector('.wz-splash')", 'the seams', 30000);
     let n = 0;
-    const page = async (text, chunk = null) => {
+    const page = async (text, chunk = null, mode = 'drafting') => {
       const id = `pk-${n += 1}`;
-      await ev(`(() => { const W = window; W.__wzChunk = ${J(chunk)}; W.wrizoTheme.set('machina'); W.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(text)}, source: 'page', origin: 'loose', createdAt: '2026-04-01T00:00:00.000Z' }); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); W.wrizoFlushNow(); location.hash = '#/page/${id}'; return true; })()`);
+      await ev(`(() => { const W = window; W.__wzChunk = ${J(chunk)}; W.wrizoTheme.set('machina'); W.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(text)}, source: 'page', origin: 'loose', createdAt: '2026-04-01T00:00:00.000Z' }); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); W.wrizoFlushNow(); location.hash = '#/page/${id}'; return true; })()`);
       await until(`(document.querySelector('.forward-only-editor')?.textContent ?? '').startsWith(${J(text.slice(0, 10))})`, id); await sleep(1100);
       await ev("document.querySelector('.forward-only-editor').focus(); null"); await press('Home', 36, 2); await sleep(200);
     };
@@ -48,6 +49,9 @@ try {
     ok('PK4 Shift + Page Down takes what lies between', chosen[1].chosen > 300 && chosen[2].chosen > chosen[1].chosen + 300, chosen.map((a) => [a?.line, a?.chosen]));
     await page(LIST); const list = await turns(3, 'PageDown', 34); await page(LIST, { at: 20, size: 8 }); const long = await turns(3, 'PageDown', 34);
     ok('PK5 the same in a list, and on a long page whose rows stand in chunks', along(list) && along(long), { list: list.map((a) => [a?.line, a?.y]), long: long.map((a) => [a?.line, a?.y]) });
+    await page(PROSE, null, 'journal'); await press('PageDown', 34); await press('Home', 36, 2); await press('End', 35, 2); await sleep(500);
+    const end = await ev("(() => { const e = document.querySelector('.forward-only-editor'), s = getSelection(); if (!s.rangeCount || !e.contains(s.focusNode)) return null; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, last = null; while ((n = w.nextNode())) if (n.data.replace(/\\u200b/g, '').trim()) last = n; const g = document.createRange(); g.setStart(last, last.data.length - 1); g.setEnd(last, last.data.length); const r = g.getBoundingClientRect(), box = e.closest('.mode-page').parentElement.getBoundingClientRect(); return { top: Math.round(r.top), foot: Math.round(r.bottom), h: innerHeight, at: s.focusNode === last || last.parentElement.contains(s.focusNode) || s.focusNode.contains(last), caption: last.data.slice(-20) }; })()");
+    ok('PK6 in Free Write, Ctrl + End shows her last line before she types', !!end && end.top > 40 && end.foot < end.h - 20, end);
   });
 } catch (e) { ok('the run ended', false, String(e?.stack || e).slice(0, 300)); }
 console.log(`PAGE-KEYS-DEC26 VERIFY: ${fails || count !== EXPECTED ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}, ${EXPECTED} expected`);

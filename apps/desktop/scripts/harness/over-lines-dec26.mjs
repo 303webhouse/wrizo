@@ -1,13 +1,14 @@
-// TYPING OVER A WHOLE PARAGRAPH (Fable, Dec 26). A triple click takes her paragraph with the break behind it, and what she typed over it took the break too: the paragraph under it came up onto her new words. Lines taken whole keep their break
-// when words come in their place (store/hiddenMarks.ts overLines); Delete still takes the paragraph and its line.
+// TYPING OVER A WHOLE PARAGRAPH (Fable, Dec 26). A triple click takes her paragraph with the break behind it, and what she typed over it took the break too: the paragraph under it came up onto her new words. Whole lines chosen keep their line,
+// and what kind of line it is, when words come in their place; taken away, they go whole and the next line keeps its own bullet or heading (store/hiddenMarks.ts chosenRange, linesLandAt).
 //   OL1  triple click and type: the paragraphs around it stay their own     OL2  with empty lines between them
-//   OL3  a bullet, and a heading: they stay a bullet and a heading          OL4  pasted words the same
+//   OL3  a bullet, and a heading: they stay a bullet and a heading          OL4  words copied in the app and pasted over it the same
 //   OL5  (control) triple click and Delete: the line goes whole             OL6  (control) part of a line chosen and typed over
-//   OL7  one Ctrl + Z brings the paragraph back
+//   OL7  one Ctrl + Z brings the paragraph back                             OL8  a paragraph taken away over a heading: the heading stays one
+//   OL9  a paragraph cut and pasted in front of another stands in front of it, on a line of its own
 // Run: node scripts/harness/over-lines-dec26.mjs (from apps/desktop, after the web build)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
-const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), EXPECTED = 7;
+const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), EXPECTED = 9;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${got === undefined ? '' : `  ${J(got)?.slice(0, 700)}`}`); };
 const P3 = 'One line here\nTwo line here\nThree line here';
@@ -43,13 +44,18 @@ try {
     ok('OL2 with empty lines between them the same', two === 'One line here\n\nWhole\n\nThree', { two });
     await page('- one\n- two\n# Head\nWords'); await press('two', 3); await app.typeKeys('Whole'); await press('Head', 3); await app.typeKeys('New'); const kinds = await said();
     ok('OL3 a bullet stays a bullet and a heading a heading', kinds === '- one\n- Whole\n# New\nWords', { kinds });
-    await page(P3); await press('Two', 3);
-    await ev("(() => { const d = new DataTransfer(); d.setData('text/plain', 'Pasted words'); document.querySelector('.forward-only-editor').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); return true; })()"); const pasted = await said();
-    ok('OL4 pasted words the same', pasted === 'One line here\nPasted words\nThree line here', { pasted });
+    // the browser's own Copy, Cut and Paste, as the keys give them
+    const edit = async (what) => { const [key, vk] = { copy: ['c', 67], cut: ['x', 88], paste: ['v', 86] }[what]; await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key, code: `Key${key.toUpperCase()}`, windowsVirtualKeyCode: vk, modifiers: 2, commands: [what] }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code: `Key${key.toUpperCase()}`, windowsVirtualKeyCode: vk, modifiers: 2 }); await sleep(250); };
+    await page('Pasted words\nOne line here\nTwo line here\nThree line here'); await press('Pasted', 1); await app.key('Home'); await app.key('End', { shift: true }); await edit('copy'); await press('Two', 3); await edit('paste'); const pasted = await said();
+    ok('OL4 words copied in the app and pasted over it the same', pasted === 'Pasted words\nOne line here\nPasted words\nThree line here', { pasted });
     await page(P3); await press('Two', 3); await app.key('Delete'); const gone = await said();
     ok('OL5 (control) triple click and Delete: the line goes whole', gone === 'One line here\nThree line here', { gone });
     await page(P3); await press('Two', 2); await app.typeKeys('2nd'); const part = await said();
     ok('OL6 (control) a word chosen and typed over', part === 'One line here\n2nd line here\nThree line here', { part });
+    await page('One line here\nTwo line here\n# Head\nWords'); await press('Two', 3); await app.key('Backspace'); await sleep(200); const over = await ev("(() => { const e = document.querySelector('.forward-only-editor'); return [...e.children].filter((r) => r.matches('.wz-row')).map((r) => { const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n, big = 0; while ((n = w.nextNode())) if (/[a-z]/i.test(n.data)) big = Math.max(big, parseFloat(getComputedStyle(n.parentElement).fontSize)); return [r.textContent.replace(/\\u200b/g, ''), big]; }); })()");
+    ok('OL8 a paragraph taken away over a heading: the heading stays one', over.length === 3 && over[1][0].includes('Head') && over[1][1] > over[0][1] && over[2][1] === over[0][1], { over });
+    await page(P3); await press('Two', 3); await edit('cut'); await press('One', 1); await app.key('Home'); await edit('paste'); const moved = await said();
+    ok('OL9 a paragraph cut and pasted in front of another stands on a line of its own', moved === 'Two line here\nOne line here\nThree line here', { moved });
   });
 } catch (e) { ok('the run ended', false, String(e?.stack || e).slice(0, 300)); }
 console.log(`OVER-LINES-DEC26 VERIFY: ${fails || count !== EXPECTED ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}, ${EXPECTED} expected`);
