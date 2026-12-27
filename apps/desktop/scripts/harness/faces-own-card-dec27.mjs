@@ -33,9 +33,13 @@ await withHarness(async (app) => {
     const at = await ev(`(() => { const e = document.querySelector('[data-box-id="${id}"]'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + 8]; })()`);
     if (!at) return false;
     await press(at[0], at[1]);
+    const had = await ev("({ open: !!document.querySelector('[data-find-q]'), window: !!document.querySelector('[data-faces-window]') })");
     await app.keyCombo('k'); if (!(await until("!!document.querySelector('[data-find-q]')", 'Find', 8000))) return false;
+    const atOnce = await ev("document.querySelector('[data-find-q]').value"); await sleep(500);
+    const settled = await ev("document.querySelector('[data-find-q]').value");
     await app.cdp('Input.insertText', { text: 'faces' }); await sleep(600);
     listed = await ev("({ rows: [...document.querySelectorAll('[data-find-row]')].slice(0, 4).map((x) => x.getAttribute('data-find-row')), q: document.querySelector('[data-find-q]')?.value ?? null, lit: document.activeElement?.tagName + ' ' + (document.activeElement?.className || '') })");
+    Object.assign(listed, { had, atOnce, settled });
     await app.key('Enter');
     const up = await until("!!document.querySelector('[data-faces-window] [data-faces-person]')", 'the window', 20000);
     await sleep(900);
