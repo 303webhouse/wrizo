@@ -105,4 +105,6 @@
 /* the pencil that says her changes are kept: his land's ink, not the desk's blue gray */
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-track-on{ color:var(--nomad-muted); }
 /* on a laptop these had stayed at 11 and 12: no word under 13 */
-:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-cast h4, .wz-cast .wz-cast-name, .wz-cast .wz-cast-lines, .reorg-top-back, .wz-an-card-line, .wz-interview-line, .wz-pagecount){ font-size:max(13px, var(--sz-floor, 13px)); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-cast h4, .wz-cast .wz-cast-name, .wz-cast .wz-cast-lines, .reorg-top-back, .wz-an-card-line, .wz-interview-line){ font-size:max(13px, var(--sz-floor, 13px)); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.mode-pmeta, .wz-quiet-count, .wz-pagecount-alone, .wz-pagecount-alone-inline){ font-size:13px; }   /* the words and the page beside them are one line: one size, given to the line */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-pagecount{ font-size:inherit; }

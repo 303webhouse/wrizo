@@ -3,6 +3,7 @@
 //   M2  "Check" is no slab and has the orange line; what is only said has no ground
 //   M3  a Comment's number stands in the margin beside its line, past her words and inside the Page (with no paper to measure, the column was taken for the sheet and the number was never drawn: components/MarkNumbers.tsx sheetOf); the kind of a pair stands under it, on the same edge
 //   M4  the pencil that says her changes are kept stands inside the Page's top left corner and touches no word of hers
+//   M6  the count at her Page's foot is one line in one size
 //   M5  pressed, the number opens the Comment's box, and the box stays on the Page
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ const { at } = await import('../frames/nomad-land-frames.mjs');
 const { menuAt } = await import('../menu-at.mjs');
 const { RULES } = await import('../nomad-rules.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, FRAMES = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : null; if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
-let count = 0, fails = 0; const EXPECTED = 24, ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 1000)}`}`); };
+let count = 0, fails = 0; const EXPECTED = 26, ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 1000)}`}`); };
 const KIN = 'Her younger brother Jory was late, as usual.', NAME = 'Dob had brought them down from the Ford and wanted paying.', def = (id, name, fields = []) => ({ id: `kind-${id}`, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, cardKindDef: { id, name, fields } }), card = (id, text, x, extra) => ({ id, kind: 'text', x, y: 0.05, w: 0.2, h: 0.1, z: 1, text, ...extra });
 const PEOPLE = [def('person', 'Person', [{ id: 'born', name: 'Born', type: 'text' }]), card('jory', 'Jory Oake\nHer brother.', 0.05, { cardKind: 'person', fields: { born: 'Ledger 389' } }), card('maren', 'Maren Oake\nKeeps the harbor.', 0.3, { cardKind: 'person', fields: { born: 'Ledger 391' } })];
 const ANSWER = { ok: true, raw: { pairs: [{ kind: 'Kin', lines: [KIN, 'Born: Ledger 389', 'Born: Ledger 391'] }, { kind: 'Name', lines: [NAME, 'Keeps the harbor.'] }], note: 'MORE' } };
@@ -54,6 +55,8 @@ try {
       if (await ev("!!document.querySelector('[data-said-more][aria-expanded=false]')")) await press('[data-said-more]', 700);   // the Page says "Jory": the Card "Jory Oake" stands in the group below, shut
       const who = await press('[data-said="list"] [data-said-row="Jory Oake"]', 1100); await held('one name, and every line', who, '[data-said="card"]');
       await app.emulateDpr(1, 1366, 768); await at(app, '#/page/mg-seven', tone); await sleep(900); const low = await ev(MARGIN); await shot('a-laptop');
+      const foot = await ev("[...document.querySelectorAll('.desk-frame-instrument *')].filter((e) => e.getClientRects().length && [...e.childNodes].some((n) => n.nodeType === 3 && /[a-z0-9]/i.test(n.data))).map((e) => [e.textContent.trim().slice(0, 20), Math.round(parseFloat(getComputedStyle(e).fontSize) * 10) / 10])");
+      ok(`${tag} M6 on a laptop the words and the page beside them are of one size, 13 or more`, foot.length >= 2 && foot.every((f) => f[1] === foot[0][1] && f[1] >= 13), foot);
       ok(`${tag} M3 M4 on a laptop too: the number past her words, the pencil before them`, !!low.number && low.number.left >= low.col && low.number.right <= low.page.right && !!low.sign && !low.hit && low.sign.left >= low.page.left && low.sign.right <= low.line.left, low);
     }
   });
