@@ -581,7 +581,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-draw .mc-mk-nomad { display: none; } :root[data-nomad] .mc-draw .mc-mk-line { display: none; } :root[data-nomad] .mc-draw .mc-mk-nomad { display: block; }
 .mc-shell .mc-draw > button[aria-pressed='true'] { box-shadow: inset 0 -3px 0 var(--ph-ble, var(--mc-brass)); }
 .mc-shell .mc-draw > button:disabled { opacity: .45; }
-.mc-dot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--ph-bs, var(--mc-line2)); }
+.mc-dot { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ph-bi, var(--mc-tx)); }   /* ringed, so a dark ink is seen on a dark row */
 .mc-dot-walnut { background: var(--ink-walnut); } .mc-dot-oxblood { background: var(--ink-oxblood); } .mc-dot-sea { background: var(--ink-sea); }
 :root[data-dress='machina']:not([data-nomad]) .mc-draw { left: 8px; right: 8px; gap: 0; padding: 0; background: var(--ph-bf); border: 1px solid var(--ph-bs); border-radius: 4px; }
 :root[data-dress='machina']:not([data-nomad]) .mc-shell .mc-draw > button { background: none; }
