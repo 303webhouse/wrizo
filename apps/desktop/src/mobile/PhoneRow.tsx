@@ -12,10 +12,11 @@ export { ANEW_ON, anewOn } from './anew';
 export type RowButton = { key: string; word: string; mark: MarkName; onPress: () => void; data?: Record<string, string>; className?: string; /** done in her very press (a phone opens its picker only so) */ now?: boolean };
 type MenuRow = { key: string; word: DeskTermId; mark: MarkName; onPress?: () => void; opens?: 'new' | 'open'; gap?: boolean };
 
-export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages, onSearch, onThemes, onSettings, minimal, onMinimal }: {
+export function PhoneRow({ t, buttons, recent, onNote, onPage, onBoard, onNotes, onPages, onSearch, onShow, onShare, onThemes, onSettings, minimal, onMinimal }: {
   t: (term: DeskTermId) => string; buttons: RowButton[];
   /** what Open lays out above the list; `leave` shuts the Menu and goes */ recent: (leave: (act: () => void) => void) => ReactNode;
-  onNote: () => void; onPage: () => void; onNotes: () => void; onPages: () => void; onSearch: () => void;
+  onNote: () => void; onPage: () => void; onBoard: () => void; onNotes: () => void; onPages: () => void; onSearch: () => void;
+  /** on a Page: handing the phone over (it is not for every minute, so it stands here) */ onShow?: () => void; /** a picture of the Page or Board, shared as before */ onShare?: () => void;
   /** Themes, Settings and Minimal View (VISUAL-B; PhoneThemes.tsx, PhoneSettings.tsx) */ onThemes: () => void; onSettings: () => void; minimal: boolean; onMinimal: () => void;
 }): ReactNode {
   const [sub, setSub] = useState<'list' | 'new' | 'open' | null>(null);
@@ -35,6 +36,8 @@ export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages,
     { key: 'notes', word: 'drawerPlaceNotes', mark: 'notes', onPress: onNotes, gap: true },
     { key: 'pages', word: 'mobilePages', mark: 'pages', onPress: onPages },
     { key: 'search', word: 'mobileSearch', mark: 'find', onPress: onSearch },
+    ...(onShow ? [{ key: 'show', word: 'mobileShow' as const, mark: 'show' as const, onPress: onShow, gap: true }] : []),
+    ...(onShare ? [{ key: 'share', word: 'mobileShare' as const, mark: 'share' as const, onPress: onShare, gap: !onShow }] : []),
     { key: 'themes', word: 'stripChangeTheme', mark: 'themes', onPress: onThemes, gap: true },
     { key: 'settings', word: 'stripSettings', mark: 'settings', onPress: onSettings },
     { key: 'minimal', word: 'mobileMinimalView', mark: 'min', onPress: onMinimal },
@@ -43,6 +46,7 @@ export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages,
   const news: MenuRow[] = [
     { key: 'note', word: 'mobileNote', mark: 'notes', onPress: onNote },
     { key: 'page', word: 'mobilePage', mark: 'pages', onPress: onPage },
+    { key: 'board', word: 'mobileBoard', mark: 'board', onPress: onBoard },
     { key: 'new', word: 'mobileNew', mark: 'plus', onPress: () => setSub('list'), gap: true },
   ];
   const rows = sub === 'new' ? news : sub === 'open' ? list.filter((r) => r.key === 'open') : list;
