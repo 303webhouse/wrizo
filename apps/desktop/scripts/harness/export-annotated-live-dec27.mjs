@@ -34,7 +34,7 @@ try {
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The River'), b = W.wrizoCreateBinder('Towns After the Flood', 'essay', d.id, 'academic');
       ${J([0, 1, 2, 3, 4, 5])}.forEach((i) => { W.wrizoCreateJournalPage({ id: 's' + i, createdAt: '2026-12-27T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: b.id, orderIndex: i, pageType: 'manuscript', text: ${J([1, 2, 3, 4, 5, 6].map((n) => `${CITE(n)}\n\n${NOTE}`))}[i] }); W.wrizoPatchEntry('s' + i, { pageSettings: { name: 'Source ' + (i + 1) } }); });
-      W.wrizoPatchProject(b.id, { docSettings: { styleGuide: 'mla' } }); return W.wrizoFlushNow(); })()`);
+      W.wrizoDocSettings.set('s0', { styleGuide: 'mla' }); return W.wrizoFlushNow(); })()`);
     await ev(`location.hash = '#/page/s0'; null`);
     await until("location.hash.includes('/page/s0') && !!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 'the page', 45000);
     await sleep(1500);
@@ -45,7 +45,7 @@ try {
     await until(`!!document.querySelector('${W} [data-export-sheet="pdf"] text')`, 'the PDF pages', 30000);
     await sleep(1000);
     // the sheet's lines, top down, each by its leftmost x
-    const lines = await ev(`(() => { const t = [...document.querySelectorAll('${W} [data-export-sheet="pdf"] text')], by = new Map(); for (const e of t) { const y = Math.round(Number(e.getAttribute('y'))), x = Number(e.getAttribute('x')); const o = by.get(y) ?? { y, x: Infinity, s: '' }; o.x = Math.min(o.x, x); o.s += e.textContent + ' '; by.set(y, o); } return [...by.values()].sort((a, b) => a.y - b.y).map((o) => [Math.round(o.x), o.s.slice(0, 40)]); })()`);
+    const lines = await ev(`(() => { const t = [...document.querySelectorAll('${W} [data-export-sheet="pdf"] text')], by = new Map(); for (const e of t) { const y = Math.round(Number(e.getAttribute('y'))), x = Number(e.getAttribute('x')); const o = by.get(y) ?? { y, x: Infinity, s: '' }; o.x = Math.min(o.x, x); o.s += e.textContent + ' '; by.set(y, o); } return [...by.values()].sort((a, b) => a.y - b.y).map((o) => [Math.round(o.x), o.s.replace(/\\s+/g, ' ').slice(0, 40)]); })()`);
     const at = (w) => lines.findIndex((l) => l[1].includes(w));
     const c = at('Ortega1'), n = at('This study'), x0 = lines[c]?.[0];
     const pdfCount = await pages();
