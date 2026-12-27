@@ -5,9 +5,12 @@
 import { stripLine } from './markRuns';
 import { stripCites } from './citeMarks';
 
+// a picture's own line is not a word of hers: a Page that begins with one is named by her first words, never by its code (a note with a photograph made a Page; Fable, Dec 27)
+const PICTURE_LINE = /^\s*!\[[^\n\]]*\]\(file:[^)\s]+\)(?:\{[^\n}]*\})?\s*$/;
+
 // titles and excerpts are plain text: every derivation reads a line through the one reader (markRuns stripLine); a line that is only markup is skipped [entryText §1]
 export function plainLines(text: string): string[] {
-  return text.split('\n').map(l => stripLine(l.trimStart(), { lists: true }).trim()).filter(Boolean);
+  return text.split('\n').filter(l => !PICTURE_LINE.test(l)).map(l => stripLine(l.trimStart(), { lists: true }).trim()).filter(Boolean);
 }
 
 // nor is a footnote's mark: "[^1]" stood in the top bar, the Sections list and Publish's heading of a Section with no name of its own (Fable, Dec 24). A note's own line keeps its lead
@@ -18,7 +21,8 @@ export function firstPlainLine(text: string): string | undefined {
   for (let from = 0; from <= text.length;) {
     const nl = text.indexOf('\n', from);
     // a cite is not a word of hers: a name drawn from her first line never shows its code (the Sections list, the page's foot)
-    const line = stripLine(stripCites(nl < 0 ? text.slice(from) : text.slice(from, nl)).replace(NOTE_MARK, '').trimStart(), { lists: true }).trim();
+    const raw = nl < 0 ? text.slice(from) : text.slice(from, nl);
+    const line = PICTURE_LINE.test(raw) ? '' : stripLine(stripCites(raw).replace(NOTE_MARK, '').trimStart(), { lists: true }).trim();
     if (line) return line;
     if (nl < 0) break;
     from = nl + 1;
