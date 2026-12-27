@@ -14,6 +14,7 @@ import { inkKey, type InkMark } from './inkMarks';
 const INK = '#1A1206';   // her pen when she names no ink (styles/01-tokens.css --ink-stroke)
 const SHARP = 1600;      // picture pixels across the whole width of her page
 const NEAR = 0.06;       // a mark this close to a paragraph lies by it (in widths of her page: about three lines)
+const BREATH = 0.008;    // the white kept round a mark's own ink (about five px)
 
 interface Box { x0: number; y0: number; x1: number; y1: number }
 interface Para { key: string; nth: number; box: Box; /** a figure's block: the how-many-th of her Page's */ fig?: number }
@@ -32,7 +33,7 @@ function clusters(strokes: readonly Stroke[]): { box: Box; of: Set<number> }[] {
   let out: { box: Box; of: Set<number> }[] = [];
   strokes.forEach((s, i) => {
     if (s.eraser) return;
-    const b = boxOf(s, 0.008);
+    const b = boxOf(s, BREATH);
     if (!b) return;
     let one = { box: b, of: new Set([i]) };
     for (let grew = true; grew;) {
@@ -132,7 +133,8 @@ export async function inkMarks(id: string): Promise<InkMark[]> {
       if (share > best) { best = share; near = p; }
     }
     // IN ROOM OF ITS OWN (Fable, Dec 26): a mark that shares no height with any paragraph, with words above it, stands after the paragraph above; a file gives it its own room, so her next words stand under it
-    const above = best <= 0 ? [...(laid?.paras ?? [])].reverse().find((p) => p.box.y1 <= c.box.y0 + 0.012) : undefined;
+    // (its breath is not its ink: a boat whose breath alone reached the next line stood behind her words in Word; Fable, Dec 27. A thin mark, a line under her words, keeps its place by them)
+    const above = best <= (c.box.y1 - c.box.y0 > 4 * BREATH ? BREATH : 0) ? [...(laid?.paras ?? [])].reverse().find((p) => p.box.y1 <= c.box.y0 + 0.012) : undefined;
     if (above) near = above;
     else if (near && best < -NEAR) near = null;
     const at = near?.box ?? column;
