@@ -310,7 +310,7 @@ export function Companion(): ReactNode {
   const rowAll: RowButton[] = [
     openBoard ? { key: 'card', word: t('mobileNewCard'), mark: 'plus', onPress: () => setAdding(openBoard), data: { 'data-add-card': '' } }
       : { key: 'note', word: t('mobileNewNote'), mark: 'plus', onPress: newNote, data: { 'data-new-note': '' } },
-    { key: 'photo', word: t('mobilePhoto'), mark: 'cam', onPress: () => rowPick.current?.click(), data: { 'data-row-photo': '' } },
+    { key: 'photo', word: t('mobilePhoto'), mark: 'cam', onPress: () => rowPick.current?.click(), data: { 'data-row-photo': '' }, now: true },
   ];
   // on the Note: Photo, and while it is blank, Draw (today's pad: ink on the Note's own sheet is not built, and a button that cannot work here is not drawn)
   const draw: RowButton = { key: 'draw', word: t('mobileDraw'), mark: 'nib', onPress: () => go('sketch'), data: { 'data-row-draw': '' } };
