@@ -8,8 +8,8 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe, flushNow, getBinderPages, getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { compareSections } from '../store/place';
 import { parseTitlePage } from '../store/titlePage';
-import { hasScriptWords, scriptElements } from '../store/scriptWhole';
-import { playFront, scriptPdf, scriptSheets } from '../store/scriptPdf';
+import { hasScriptWords, runsOn, scriptPageCount } from '../store/scriptWhole';
+import { playFront, scriptPdf } from '../store/scriptPdf';
 import { scriptFile } from '../store/scriptExport';
 import { plainScriptWords, serializeScriptDoc } from '../store/scriptText';
 import { copyText } from '../store/clipboard';
@@ -143,7 +143,8 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { e
     // the screenplay Sections with no words, which the whole script leaves out (Before You Export counts them)
     const empties = shown.filter((p) => { const s = entryOf(p.id); return s?.pageType === 'script' && !hasScriptWords(s); }).map((p) => p.id);
     // for the two text files, the script's pages as the screen numbers them (a PDF counts its own sheets)
-    const screen = isPdf(way) ? 0 : going.reduce((n, p) => { const s = entryOf(p.id); return s?.pageType === 'script' ? n + scriptSheets(scriptElements(s), scriptFormOf(s)).length : n; }, 0);
+    const scripts = (ids: readonly { id: string }[]) => ids.flatMap((p) => { const s = entryOf(p.id); return s?.pageType === 'script' ? [s] : []; });
+    const screen = isPdf(way) ? 0 : scriptPageCount(scripts(going), runsOn(scripts(parts)));   // (a film's Sections run on: store/scriptWhole.ts)
     return { shown, left, going, empties, screen };
   }, [doc, script, way, entryId]);
 
