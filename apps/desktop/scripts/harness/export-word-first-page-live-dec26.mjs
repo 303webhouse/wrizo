@@ -4,6 +4,7 @@
 //   F2  the PDF way still turns its own pages, the Markdown way says nothing of pages
 //   F3  This Project's Word picture says "Page 1"
 //   F4  a Page of one page: nothing under its picture
+//   F5  the line is on screen in small windows too
 // Run: node scripts/harness/export-word-first-page-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,7 +56,15 @@ try {
     await frame('word-first-page-2560');
     const pages = Number(((/([\d,]+) Pages/.exec(w1?.head ?? '') ?? [])[1] ?? '0').replace(/,/g, ''));
     ok('F1 a long Page, the Word way: "Page 1 of N" under the picture, N as the head counts', opened && pages >= 2 && w1.first === `Page 1 of ${pages}` && w1.pager === null, w1);
-    await app.emulateDpr(1, 1366, 768); await sleep(900); await frame('word-first-page-1366'); await app.emulateDpr(1, 2560, 1250); await sleep(700);
+    // small windows: the line is on screen, inside the Export window (Fable: "small means 1366 x 625 and 1280 x 590 too")
+    const seen = [];
+    for (const [wd, ht] of [[1366, 768], [1366, 625], [1280, 590]]) {
+      await app.emulateDpr(1, wd, ht); await sleep(900); await frame(`word-first-page-${wd}x${ht}`);
+      seen.push(await ev(`(() => { const e = document.querySelector('${W} [data-export-first-page]'); if (!e) return null; const r = e.getBoundingClientRect(), w = document.querySelector('${W}').getBoundingClientRect();
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { size: '${wd}x${ht}', inside: r.top >= w.top - 1 && r.bottom <= Math.min(w.bottom, innerHeight) + 1, seen: !!at && (e === at || e.contains(at)) }; })()`));
+    }
+    await app.emulateDpr(1, 2560, 1250); await sleep(700);
+    ok('F5 at 1366 x 768, 1366 x 625 and 1280 x 590 the line stands on screen', seen.length === 3 && seen.every((s) => s && s.inside && s.seen), seen);
 
     await open('pdf'); await until(`/^Page 1 of/.test(document.querySelector('${W} [data-export-pager] span')?.textContent ?? '')`, 'the PDF pages', 30000);
     const w2 = await now();
@@ -79,5 +88,5 @@ try {
     ok('F4 a Page of one page: nothing under its picture', /^1 Page\b/.test(w5.head) && w5.first === null, w5);
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
-console.log(`EXPORT-WORD-FIRST-PAGE-LIVE-DEC26 VERIFY: ${fails || count !== 4 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
-process.exitCode = fails || count !== 4 ? 1 : 0;
+console.log(`EXPORT-WORD-FIRST-PAGE-LIVE-DEC26 VERIFY: ${fails || count !== 5 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+process.exitCode = fails || count !== 5 ? 1 : 0;
