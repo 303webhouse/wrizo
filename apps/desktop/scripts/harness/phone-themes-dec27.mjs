@@ -74,10 +74,11 @@ try {
 
     for (const look of ['machina', 'plateau', 'flux', 'nomad']) for (const [w, h] of [[360, 780], [412, 892]]) {
       await size(w, h); await fresh(look); await menu(); await tap('[data-menu-row="themes"]', 900);
-      const seen = await js("(() => ({ tiles: [...document.querySelectorAll('[data-ph-tile]')].map((e) => { const r = e.getBoundingClientRect(); return { id: e.dataset.phTile, on: e.getAttribute('aria-pressed'), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), l: Math.round(r.left), rt: Math.round(r.right) }; }), min: !!document.querySelector('[data-ph-row=\"minimal\"]'), rows: [...document.querySelectorAll('[data-phone-themes] [data-ph-row]')].map((e) => e.dataset.phRow).join(), vw: innerWidth }))()");
+      const seen = await js("(() => ({ tiles: [...document.querySelectorAll('[data-ph-tile]')].map((e) => { const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return { id: e.dataset.phTile, on: e.getAttribute('aria-pressed'), ground: c.backgroundImage !== 'none' || c.backgroundColor !== 'rgba(0, 0, 0, 0)', ring: c.borderTopStyle !== 'none' && parseFloat(c.borderTopWidth) >= 2 && c.borderTopColor !== 'rgba(0, 0, 0, 0)', w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), l: Math.round(r.left), rt: Math.round(r.right) }; }), min: !!document.querySelector('[data-ph-row=\"minimal\"]'), rows: [...document.querySelectorAll('[data-phone-themes] [data-ph-row]')].map((e) => e.dataset.phRow).join(), vw: innerWidth }))()");
       await frame(`${look}-${w}-themes`);
+      await menu(); await tap('[data-menu-row="settings"]', 700); await frame(`${look}-${w}-settings`);
       const two = seen.tiles.length === 4 && seen.tiles[0].top === seen.tiles[1].top && seen.tiles[2].top === seen.tiles[3].top && seen.tiles[2].top > seen.tiles[0].top;
-      ok(`T1 [${look} ${w}] four tiles two by two, hers marked, Minimal View under them, no Page row`, two && seen.tiles.every((t) => t.w >= 48 && t.h >= 48 && t.l >= 0 && t.rt <= seen.vw && t.on === String(t.id === look)) && seen.rows === 'minimal', seen);
+      ok(`T1 [${look} ${w}] four tiles two by two, hers marked, Minimal View under them, no Page row`, two && seen.tiles.every((t) => t.w >= 48 && t.h >= 48 && t.l >= 0 && t.rt <= seen.vw && t.on === String(t.id === look) && t.ground && t.ring === (t.id === look)) && seen.tiles[1].rt - seen.tiles[0].l >= Math.min(seen.vw, 560) - 60 && seen.rows === 'minimal', seen);
     }
 
     const rooms = {};
@@ -111,9 +112,9 @@ try {
     const held = await dress();
     ok('T2 picking one wears it, opens a blank Note and plays its opening, and holds after a reload though the desk says another', playing.hash.startsWith('#/note') && playing.look === 'flux' && playing.shown && playing.words === '' && after.look === null && after.caret === '' && worn === 'flux' && held === 'flux', { playing, after, worn, held });
 
-    for (const look of ['plateau', 'machina', 'nomad']) {
-      await fresh('machina'); await menu(); await tap('[data-menu-row="themes"]', 900); await tap(`[data-ph-tile="${look}"]`, 200);
-      await frame(`${look}-opening`);
+    for (const look of ['plateau', 'machina', 'flux', 'nomad']) for (const [w, h] of [[360, 780], [412, 892]]) {
+      await size(w, h); await fresh(look === 'machina' ? 'plateau' : 'machina'); await menu(); await tap('[data-menu-row="themes"]', 900); await tap(`[data-ph-tile="${look}"]`, 420);
+      await frame(`${look}-${w}-opening`);
     }
     await fresh('machina'); await menu(); await tap('[data-menu-row="themes"]', 900); await tap('[data-ph-tile="nomad"]', 120);
     const before = await js("document.querySelector('.ph-open')?.dataset.look ?? null");
