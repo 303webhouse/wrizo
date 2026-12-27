@@ -16,7 +16,9 @@ const FINISH = 190;     // ms
 const EDGE = 20;        // the phone's own Back
 const AFTER_PEN = 700;  // ms: a hand that rests while she writes with a pen is not a swipe
 const MOVES = '#mc-main > :not(.mc-note-screen), #mc-main > .mc-note-screen > :not(.mc-draw)';
-const NOT_FROM = '.mc-row4, .mc-list4, .mc-head, .mc-top, .mc-draw, .mc-open, .mc-fog, ul, ol, button, input, select, a, [role="dialog"], [role="menu"]';
+const NOT_FROM = '.mc-row4, .mc-list4, .mc-head, .mc-top, .mc-draw, .mc-open, .mc-fog, ul:not(.mc-wall), ol, input, select, a, [role="dialog"], [role="menu"]';
+// a button stops a pull, save one inside her Page or her Board (Fable, Dec 27: a short Page is mostly its Write at the End): a tap stays a tap, and a pull is no tap
+const HELD = (at: HTMLElement): boolean => !!at.closest(NOT_FROM) || (!!at.closest('button') && !at.closest('#mc-main .mc-reading, #mc-main .mc-boardroom'));
 
 type Pull = { x: number; y: number; fingers: number; top: boolean; end: boolean; axis: '' | 'x' | 'y'; sign: 1 | -1; d: number; to: SwipeTo | null };
 
@@ -56,7 +58,7 @@ export function useSwipe(on: boolean, drawing: boolean, target: SwipeTarget): Re
       rest();
       setShown(null);
       if (Date.now() - pen < AFTER_PEN || n > 2 || (now.current.drawing ? n !== 2 : n !== 1)) return;
-      if (at.closest(NOT_FROM) || [...e.touches].some((f) => f.clientX < EDGE || f.clientX > window.innerWidth - EDGE)) return;
+      if (HELD(at) || [...e.touches].some((f) => f.clientX < EDGE || f.clientX > window.innerWidth - EDGE)) return;
       if (document.querySelector('[data-open-panel], .mc-list4, [role="dialog"]')) return;   // something lies over the screen
       const page = document.documentElement;
       pull.current = { ...mid(e), fingers: n, top: window.scrollY <= 1, end: window.innerHeight + window.scrollY >= page.scrollHeight - 2, axis: '', sign: 1, d: 0, to: null };

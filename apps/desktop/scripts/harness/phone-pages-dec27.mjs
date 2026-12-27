@@ -14,7 +14,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-pages');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
-const WANT = 5;
+const WANT = 6;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])) };
@@ -86,6 +86,14 @@ try {
     await js("document.querySelector('[data-last-page]').click(); null"); await sleep(1200);
     const page = await js('location.hash');
     ok('PG4 a press opens the thing', board.startsWith('#/board/b-people') && page.startsWith('#/doc/p-count'), { board, page });
+    // (today's phone, TUTOR-B's walk: Pages pressed on a later Section put her on the first with no list and no way back) the new phone gives the list, and Back gives her Section
+    await js("location.hash = '#/doc/p-count/read/p-tide'; null"); await sleep(1200);
+    await js("document.querySelector('[data-row4] [data-menu]').click(); null"); await sleep(600);
+    await js("document.querySelector('[data-menu-row=\"pages\"]').click(); null"); await sleep(1500);
+    const listed = await js("({ at: location.hash, list: !!document.querySelector('[data-last-page]') })");
+    await js('history.back(); null'); await sleep(1500);
+    const returned = await js('location.hash');
+    ok('PG6 Menu > Pages from a Section is the list, and the phone\'s Back is that Section again', listed.list && listed.at.startsWith('#/library') && returned.startsWith('#/doc/p-count/read/p-tide'), { listed, returned });
   });
 } catch (e) { console.log(`FAIL  the walk stopped: ${e.message}`); } finally { server.close(); }
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
