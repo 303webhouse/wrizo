@@ -10,7 +10,7 @@ export const FRAME_W = 408, FRAME_H = 430, EYE_X = 246, EYE_Y = 202, K = 0.78;
 /** a bust that fills its box: their own hair or hat (`top`, how far above the eye line their ink reaches, at k = 1, upward negative) stands a breath under the edge, the frame's bottom stays at the box's (Fable, Dec 26, 11:36 pm) */
 export function fillFrame(w: number, h: number, top: number): Frame {
   const whole = Math.min(w / FRAME_W, h / FRAME_H), below = FRAME_H - EYE_Y;
-  const s = Math.max(whole * 0.8, Math.min(whole * 1.2, (h * 0.92) / (below - top * K)));
+  const s = Math.max(whole * 0.75, Math.min(whole * 1.2, (h * 0.92) / (below - top * K)));   // (The Drawing Room's tall hats need the further step back)
   return { x: w / 2 + (EYE_X - FRAME_W / 2) * s, y: h - below * s, k: K * s };
 }
 /** the face alone, hairline to chin with the ear, at k = 1 around the eye line: left, top, right, bottom */

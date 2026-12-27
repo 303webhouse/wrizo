@@ -26,9 +26,12 @@ const before = [...worldsNow()];
 //> F.WEAR.top.push({ id: 'x-one', name: 'One', world: 'court' }, { id: 'x-two', name: 'Two', world: 'court' });
 //> const after = [...worldsNow()];
 //> ok('TL3: the worlds are the kit\'s own: one a row names is offered, after those that were', !before.includes('court') && after.includes('court') && JSON.stringify(after.filter((w) => w !== 'court')) === JSON.stringify(before), { before, after });
-F.WORLDS.drawing = 'The Drawing Room';
+// SUPERSEDED (the kit has a world called drawing now). The former lines, verbatim:
+//> F.WORLDS.drawing = 'The Drawing Room';
+//> ok('TL3: the worlds are the kit\'s own: one the kit names is offered, after those that were', !before.includes('drawing') && after.includes('drawing') && JSON.stringify(after.filter((w) => w !== 'drawing')) === JSON.stringify(before), { before, after });
+F.WORLDS['x-later'] = 'A Later World';
 const after = [...worldsNow()];
-ok('TL3: the worlds are the kit\'s own: one the kit names is offered, after those that were', !before.includes('drawing') && after.includes('drawing') && JSON.stringify(after.filter((w) => w !== 'drawing')) === JSON.stringify(before), { before, after });
+ok('TL3: the worlds are the kit\'s own: one the kit names is offered, after those that were', !before.includes('x-later') && after.includes('x-later') && JSON.stringify(after.filter((w) => w !== 'x-later')) === JSON.stringify(before), { before, after });
 const coated = { ...F.someone(4321, {}), mood: null, coat: 'trench', top: 'jumper', bottom: 'jeans' };
 const under = ['top', 'bottom'].flatMap((id) => F.choicesFor(coated, F.WHOLE_PARTS.find((p) => p.id === id)).filter((c) => c.shows.coat !== null || c.who.coat !== 'trench').map((c) => `${id}:${c.key}`));
 ok('TL4: Clothes, and Trousers and Skirts, are pictured without the coat over them, and a pick keeps it; Shoes are pictured with it', under.length === 0 && F.choicesFor(coated, F.WHOLE_PARTS.find((p) => p.id === 'shoes')).some((c) => c.shows.coat === 'trench'), under.slice(0, 6));

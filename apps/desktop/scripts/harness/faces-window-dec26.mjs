@@ -159,6 +159,8 @@ await withHarness(async (app) => {
   const sortsNow = await ev("[...document.querySelectorAll('[data-faces-sort]')].map((x) => x.getAttribute('data-faces-sort'))");
   const worlds = F.worlds().slice(1);
   // SUPERSEDED (Fable, Dec 27, 2:43 am: the worlds come from the kit's WORLDS, The Court among them, so no list here names them). The former line, verbatim:
+  // SUPERSEDED (Fable, Dec 27, 4:28 and 4:31 am: eight worlds; Today is one world, so 'everywhere' is no word of its own). The former line, verbatim:
+  //> //> ok('FW12: the worlds stand in one order in the walk and over the clothes, the open one first', sortsNow.length >= 4 && J(sortsNow) === J(['', ...worlds].filter((w) => sortsNow.includes(w))) && J(F.worlds()) === J(['any', 'today', 'noir', 'road', 'west', 'space'].filter((w) => F.worlds().includes(w))), { sortsNow, walk: F.worlds() });
   //> ok('FW12: the worlds stand in one order in the walk and over the clothes, the open one first', sortsNow.length >= 4 && J(sortsNow) === J(['', ...worlds].filter((w) => sortsNow.includes(w))) && J(F.worlds()) === J(['any', 'today', 'noir', 'road', 'west', 'space'].filter((w) => F.worlds().includes(w))), { sortsNow, walk: F.worlds() });
   ok('FW12: the worlds stand in one order in the walk and over the clothes, the open one first', sortsNow.length >= 4 && J(sortsNow) === J(['', ...worlds].filter((w) => sortsNow.includes(w))) && J(F.worlds()) === J(['any', ...Object.keys(F.WORLDS)]) && F.worlds().join(' ').startsWith('any today noir road west space'), { sortsNow, walk: F.worlds() });
   const cutOf = async (part) => {

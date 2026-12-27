@@ -11,7 +11,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, '..', '..'), SRC = path.join(ROOT, 'src');
 const esbuild = createRequire(createRequire(path.join(ROOT, 'package.json')).resolve('vite'))('esbuild');
-const built = await esbuild.build({ stdin: { contents: "import './people/cast.js'; export * from './studio/faces/walk'; export { faceValue } from './store/keptPerson'; export { LIFE } from './people/more/deal-everywhere.js'; export { OUTFITS } from './people/figure.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+const built = await esbuild.build({ stdin: { contents: "import './people/cast.js'; export * from './studio/faces/walk'; export { faceValue } from './store/keptPerson'; export { dress } from './people/figure.js'; export { roll } from './people/core.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -38,27 +38,33 @@ await withHarness(async (app) => {
   await ev(`window.wrizoCreateJournalPage(${J({ id: 'pc', pageType: 'board', text: 'People', boxes, createdAt: T, origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); null`);
   await ev('performance.clearResourceTimings(); null');
   await ev("location.hash = '#/page/pc'; null");
-  const shown = await until("!!document.querySelector('[data-box-id=\"haru\"] [data-bc-face=\"person\"] img')", 'the face on the Card', 30000);
+  const shown = await until("!!document.querySelector('[data-box-id=\"haru\"] [data-bc-face=\"person\"] svg[data-face] image')", 'the face on the Card', 30000);
   await sleep(1500);
   const first = await fetched();
   ok('PC1: a Board with one person of The Court: their face shows, and of the worlds\' files only The Court\'s was fetched', shown && J([...new Set(first)]) === J(['world-court']), { shown, first });
   await frame('board-machina-1366');
 
   await ev("Math.random = () => 0.4321; null");
-  await app.keyCombo('k'); await until("!!document.querySelector('[data-find-q]')", 'Find', 8000);
-  await app.cdp('Input.insertText', { text: 'faces' }); await sleep(600); await app.key('Enter');
+  // she presses the Card once, then asks Find
+  const at = await ev("(() => { const r = document.querySelector('[data-box-id=\"haru\"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()");
+  for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', clickCount: 1 });
+  await sleep(500);
+  await app.keyCombo('k'); const findUp = await until("!!document.querySelector('[data-find-q]')", 'Find', 8000);
+  await app.cdp('Input.insertText', { text: 'faces' }); await sleep(900);
+  const listed = await ev("[...document.querySelectorAll('[data-find-row]')].slice(0, 3).map((x) => x.getAttribute('data-find-row'))");
+  await app.key('Enter');
   const walked = await until("!!document.querySelector('[data-faces-window] [data-faces-person]')", 'the window', 30000);
   await sleep(1200);
   const all = [...new Set(await fetched())].sort();
   const chips = await ev("[...document.querySelectorAll('[data-faces-world]')].map((x) => x.textContent)");
-  ok('PC2: the window brings the rest and walks them in; The Drawing Room is offered, and there is no word Everywhere', walked && all.length >= 7 && chips.includes('The Drawing Room') && !chips.some((c) => /everywhere/i.test(c)), { all, chips });
+  ok('PC2: the window brings the rest and walks them in; The Drawing Room is offered, and there is no word Everywhere', walked && listed[0] === 'faces' && all.length >= 7 && chips.includes('The Drawing Room') && !chips.some((c) => /everywhere/i.test(c)), { all, chips, findUp, listed });
   await frame('walk-machina-1366');
 
-  // which world dealt each throw, by the seed's own place
-  const lived = new Set(F.LIFE.flatMap((q) => q[3].split(' '))), first_ = new Set(F.OUTFITS.today.flatMap((o) => [o.top]));
-  const thirds = Array.from({ length: 90 }, (_, seed) => ({ seed, top: F.someone(seed, { age: 0.4 }, 'today').top }));
-  const old = thirds.filter((t) => t.seed % 3 === 0), rest = thirds.filter((t) => t.seed % 3 !== 0);
-  ok('PC3: Today is one world: every third throw is dealt from the first Today, the others from everywhere', F.worlds().includes('today') && !F.worlds().includes('everywhere') && old.every((t) => first_.has(t.top)) && rest.filter((t) => lived.has(t.top)).length >= 50 && rest.some((t) => !first_.has(t.top)), { old: old.filter((t) => !first_.has(t.top)).slice(0, 4), rest: rest.filter((t) => lived.has(t.top)).length });
+  // the clothes of each throw are the deal of the world its place in the line gives
+  const dealt = (seed, world) => F.dress(seed, world, { age: F.roll(seed, { world }).age }).top;
+  const off = Array.from({ length: 90 }, (_, seed) => seed).filter((seed) => F.someone(seed, {}, 'today').top !== dealt(seed, seed % 3 === 0 ? 'today' : 'everywhere'));
+  const differ = Array.from({ length: 90 }, (_, seed) => seed).filter((seed) => seed % 3 !== 0 && dealt(seed, 'today') !== dealt(seed, 'everywhere')).length;
+  ok('PC3: Today is one world: every third throw is dealt from the first Today, the others from everywhere', F.worlds().includes('today') && !F.worlds().includes('everywhere') && off.length === 0 && differ >= 30, { off: off.slice(0, 6), differ });
 });
 const fails = checks.filter((c) => !c).length + (checks.length === EXPECTED ? 0 : 1);
 console.log(fails ? `\nFACES-PIECES VERIFY: FAIL - ${fails}/${EXPECTED} failed` : `\nFACES-PIECES VERIFY: PASS (${checks.length} checks)`);
