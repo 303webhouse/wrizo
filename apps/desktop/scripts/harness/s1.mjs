@@ -315,14 +315,18 @@ await withHarness(async (app) => {
   const whisperShown = await app.evalJs("!!document.querySelector('.vw-whisper')");
   ok('DoD7: the Voice Wall whisper shows after the blocked paste', whisperShown === true);
 
-  // SUCCESSOR (TRUST, Dec 26: the desk stands from 640 px since L124, so the narrow layout this asks for lives under 640, and "Copy script text" is its button; the desk has Publish in its place)
+  // SUCCESSOR (TRUST, Dec 26: the desk stands from 640 px since L124, so "Copy script text", its button, lives under 640. The script is loaded afresh at that width: pasted lines are taken by the sheets that were there when the editor came up, so both are asked on one load)
   await app.emulateDpr(1, 620, 900); await sleep(900);
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.script-el')", { label: 'the script, narrow' });
+  await sleep(900);
+  await app.evalJs(HELPERS);
+  await app.evalJs("(() => { const all = document.querySelectorAll('.script-el'); all[all.length - 1].click(); return true; })()");
+  await sleep(150);
   await app.click('Copy script text');
   await sleep(80);
   const lastCopy = await app.evalJs('window.__wzLastCopy');
-  //> ok('DoD7: "Copy script text" emits a non-empty derived serialization', typeof lastCopy === 'string' && lastCopy.includes('INT. KITCHEN - DAY') && lastCopy.includes("BOB (CONT'D)"), lastCopy);
   ok('DoD7: "Copy script text" emits a non-empty derived serialization', typeof lastCopy === 'string' && lastCopy.includes('INT. KITCHEN - DAY') && lastCopy.includes("BOB (CONT'D)"), lastCopy);
-  await app.cdp('Emulation.clearDeviceMetricsOverride', {}); await sleep(900);
   // SUCCESSOR (Dec 26, Fable's script-passage patch: lines pasted into the open line come in as lines, so the app takes that paste itself). As it stood, verbatim:
   //> const ownAllowed = await app.evalJs('__pasteText(window.__wzLastCopy)');
   //> ok('DoD7: a paste matching the own-ink shadow is allowed (preventDefault NOT called)', ownAllowed === false, ownAllowed);
@@ -331,6 +335,7 @@ await withHarness(async (app) => {
   await sleep(500);
   const linesAfter = await app.evalJs("document.querySelectorAll('.script-el').length");
   ok('DoD7 [successor]: a paste matching the own-ink shadow is taken in, its lines arriving as lines', ownTaken === true && linesAfter > linesBefore, { ownTaken, linesBefore, linesAfter });
+  await app.cdp('Emulation.clearDeviceMetricsOverride', {}); await sleep(900);
 
   // -- DoD 8: the pen points, never types, never inks. ------------------------
   const penGuard = await app.evalJs(`
