@@ -11,6 +11,10 @@
 
 /* ---------- by day the shade of a dune can lie under any word: what stands on the land itself is in full ink there, not in the quiet one (2.6 to 1 on the shade) ---------- */
 :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .desk-frame-instrument, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .desk-frame-instrument span, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .board-zoom > button, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .wz-reorg-rail .wz-strip-item[data-world-door] .wz-strip-label, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .desk-rail .desk-rail-label{ color:var(--nomad-ink); }
+/* (late in the day the two words at the top of the old pages stood at 4.49: NOMAD, Dec 26) */
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .wz-fullscreen-toggle:not(.wz-cascade-panel *), :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .wz-fullscreen-toggle:not(.wz-cascade-panel *) ~ button{ color:var(--nomad-ink) !important; }
+/* A PAGE BESIDE SOMETHING, BY DAY: it stands farther left there, over the shade of a dune, which lay behind her words (4.3 to 1 late in the day). A soft light under the column, with no edge to see */
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .desk-frame-stage[data-split='true'] .mode-pagecol{ background:radial-gradient(58% 64% at 50% 56%, rgba(255, 241, 219, .44) 0 62%, rgba(255, 241, 219, 0) 100%) no-repeat !important; }
 /* the act's orange as a WORD by day is the darker one (nomad-v1.css, --nomad-act-word) */
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .dz-new, :root[data-nomad][data-nomad-land][data-theme='nomad'] .dz-more{ color:var(--nomad-act-word); }
 
