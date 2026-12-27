@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
-import { flushNow, getJournalEntry, getProject, getSystemKind, restoreDeletedBox, restoreEntry, softDeleteEntry, stashDeletedBoxes, subscribe } from '../../store/persistence';
+import { flushNow, getJournalEntry, getProject, getSystemKind, restoreDeletedBox, restoreEntry, saveJournalEntry, softDeleteEntry, stashDeletedBoxes, subscribe } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getNotes, type Note } from '../../store/notes';
 import { getNotePages, type PageNote } from '../../store/notePages';
@@ -212,6 +212,14 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
 
   const openPage = (page: JournalEntry) => { flushNow(); navigate(routeForEntry(page)); };
   const openSheet = (id: string) => { const page = getJournalEntry(id); if (page) openPage(page); };
+  // she says it is a Page now: only the type goes, so it stands among her Pages; Undo gives it back
+  const makePage = (id: string) => {
+    const page = getJournalEntry(id);
+    if (!page) return;
+    saveJournalEntry({ ...page, pageType: undefined });
+    flushNow();
+    finish({ n: 1, undo: () => { const now = getJournalEntry(id); if (!now) return false; saveJournalEntry({ ...now, pageType: 'note' }); flushNow(); return true; } }, 'copyMade', 'copyMade', { name: named(sheets.find((s) => s.id === id)?.words) });
+  };
   // a note that is a Page goes to the Trash as a Page does, and comes back by Undo
   const trashSheet = (id: string) => requestDelete(() => {
     softDeleteEntry(id);
@@ -291,7 +299,7 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
       </div>
       <div className={view === 'list' ? 'wz-tagview-grid wz-noteshome-list' : 'wz-tagview-grid'}>
         {(total === 0 || blank) && <BlankNote key="blank" at={blank} onMade={(at) => { setBlank(at); setTick((n) => n + 1); }} onLeave={() => { setBlank(null); setTick((n) => n + 1); }} />}
-        {items.slice(0, limit).filter((x) => !x.card || !blank || keyOf(atOf(x.card)) !== keyOf(blank)).map((x) => (x.card ? face(x.card) : <PageFace key={x.page!.id} note={x.page!} when={when(x.page!.at, t('notesYesterday'))} onOpen={openSheet} onTrash={trashSheet} label={t('ctxDelete')} />))}
+        {items.slice(0, limit).filter((x) => !x.card || !blank || keyOf(atOf(x.card)) !== keyOf(blank)).map((x) => (x.card ? face(x.card) : <PageFace key={x.page!.id} note={x.page!} when={when(x.page!.at, t('notesYesterday'))} onOpen={openSheet} onTrash={trashSheet} onMake={makePage} label={t('ctxDelete')} makes={t('copyMakePage')} />))}
       </div>
       {limit < total && <div ref={setEnd} className="wz-tagview-more" aria-hidden="true" />}
 

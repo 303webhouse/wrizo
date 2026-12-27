@@ -1377,6 +1377,7 @@ function PageEditorView({ id }: { id: string }) {
       ref={el => { warmWrapRef.current = el; inkSheetRef.current = el; }}
       className="wz-ink-sheet"
       data-book-page={bookPage ?? undefined}
+      data-note-sheet={entry?.pageType === 'note' && !entry.projectId && strokes.length > 0 ? '' : undefined}
       style={{ position: 'relative', width: '100%', minHeight: '100%' }}
     >
       {ask && !layoutPick && !titleSheet && !built && !indexOn && <div id={SECTION_ASK_ID} className="wz-book-line" data-section-ask="" aria-hidden="true"

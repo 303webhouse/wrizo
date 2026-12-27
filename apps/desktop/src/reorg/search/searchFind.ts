@@ -7,7 +7,7 @@ import { asShown } from '../../store/asShown';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getDrawers, getJournalEntry } from '../../store/persistence';
 import { partsOfDoc } from '../partsSeam';
-import { listOf, NOTEBOOK, projectOfEntry, unfiledDocs, unfiledMembers, type RailDoc } from '../railData';
+import { listOf, NOTEBOOK, projectOfEntry, noteDocs, unfiledDocs, unfiledMembers, type RailDoc } from '../railData';
 import { docCalled } from '../../store/docName';
 import { readFor } from '../../store/plainQuotes';
 
@@ -96,7 +96,7 @@ function projectGroups(docs: RailDoc[], boards: JournalEntry[], q: string, hereD
 
 function unfiledList(): { docs: RailDoc[]; boards: JournalEntry[] } {
   const members = unfiledMembers().filter((e) => !e.deletedAt && !e.purgedAt);
-  return { docs: unfiledDocs(), boards: members.filter((e) => e.pageType === 'board') };
+  return { docs: [...unfiledDocs(), ...noteDocs()], boards: members.filter((e) => e.pageType === 'board') };
 }
 
 /** What a search finds from the page she is on. Below MIN_LETTERS it finds nothing (q is ''). */

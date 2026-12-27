@@ -6,14 +6,14 @@ import { inkColor, renderThumbnail } from '../../store/ink';
 import type { PageNote } from '../../store/notePages';
 import { useFileUrl } from '../../store/useFileUrl';
 
-export function PageFace({ note, when, onOpen, onTrash, label }: { note: PageNote; when: string; onOpen: (id: string) => void; onTrash: (id: string) => void; /** the right button's word */ label: string }): ReactNode {
+export function PageFace({ note, when, onOpen, onTrash, onMake, label, makes }: { note: PageNote; when: string; onOpen: (id: string) => void; onTrash: (id: string) => void; onMake: (id: string) => void; /** the right button's words */ label: string; makes: string }): ReactNode {
   const picture = useFileUrl(note.file);
   const drawing = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => { if (drawing.current && note.strokes?.length) renderThumbnail(drawing.current, note.strokes, 120, getComputedStyle(drawing.current).color || inkColor()); }, [note.strokes]);
   return (
     <div className="wz-tagview-card wz-noteshome-note wz-noteshome-page" data-note-page={note.id} role="button" tabIndex={0}
       onClick={() => onOpen(note.id)}
-      onContextMenu={(e) => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, [{ label, onSelect: () => onTrash(note.id) }]); }}
+      onContextMenu={(e) => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, [...(note.strokes ? [] : [{ label: makes, onSelect: () => onMake(note.id) }]), { label, onSelect: () => onTrash(note.id) }]); }}   // (a note with a drawing is not offered "Make It a Page": as a Page her words would wrap again and her marks would lose theirs)
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(note.id); }

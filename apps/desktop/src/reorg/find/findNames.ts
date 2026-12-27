@@ -7,11 +7,12 @@ import { readFor } from '../../store/plainQuotes';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getJournalEntries, getSystemKind } from '../../store/persistence';
 import { allDocRows, projectOfEntry, type RailDoc } from '../railData';
+import { getNotePages } from '../../store/notePages';
 import { partsOfDoc } from '../parts';
 import { projectsNow, type useOneWords } from '../panels/onePages';
 import type { Found } from './findWork';
 
-export type NamedKind = 'project' | 'page' | 'section' | 'board' | 'person';
+export type NamedKind = 'project' | 'page' | 'note' | 'section' | 'board' | 'person';
 export interface Named {
   key: string; kind: NamedKind; name: string; where: string; entryId: string | null; boxId?: string | null; /** the Project it is in, or is */ project: string | null; changed: string;
   /** what stands for its name is the opening of its words (no name of its own, and not a title either): those words find it, its name does not */
@@ -47,6 +48,8 @@ export function namesOf(w: ReturnType<typeof useOneWords>, here: string | null):
       out.push({ key: `section-${s.id}`, kind: 'section', name: s.name, where: name, entryId: s.id, project, changed: e.updatedAt, ...(s.named || head ? {} : { byWords: true as const }), ...(head ? { headed: true as const } : {}), ...(holds(e) ? { lately: true as const } : {}) });
     }
   }
+  // a note that is a Page is found by its words, as a note (store/notePages.ts)
+  for (const p of getNotePages()) out.push({ key: `note-${p.id}`, kind: 'note', name: firstLine(p.words).trim() || t('reorgUntitled'), where: said(t('mobileNote')), entryId: p.id, project: null, changed: p.at });
   for (const e of getJournalEntries()) {
     if (e.pageType !== 'board' || e.deletedAt || e.purgedAt || getSystemKind(e)) continue;
     const project = projectOfEntry(e);
@@ -55,7 +58,7 @@ export function namesOf(w: ReturnType<typeof useOneWords>, here: string | null):
   return out;
 }
 
-const ORDER: Record<NamedKind, number> = { page: 0, person: 1, section: 2, board: 3, project: 4 };
+const ORDER: Record<NamedKind, number> = { page: 0, note: 1, person: 2, section: 3, board: 4, project: 5 };
 /** Her things and her people that go by what she typed, the nearest name first; of two as near, what is in the Project she is in, then the kind, then what changed last. */
 export function findNamed(all: readonly Named[], people: readonly Found[], raw: string, here: string | null): NamedRow[] {
   const read = readFor(raw), word = read(raw.trim());

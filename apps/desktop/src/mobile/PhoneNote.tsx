@@ -24,7 +24,7 @@ const TEN = 10 * 60 * 1000;
 type Was = { id: string; to: NoteTarget; at: number };   // where she was, for ten minutes: the Note's id and its place; the rest is read where it is held
 type Found = { id: string; text: string; to: NoteTarget; photo?: NotePhoto; strokes?: Stroke[] };
 type Tool = StrokeInk | 'eraser';
-const INKS: Array<[StrokeInk, DeskTermId]> = [['walnut', 'inkWalnut'], ['oxblood', 'inkOxblood'], ['sea', 'inkSea']];
+const INKS: Array<[StrokeInk, DeskTermId]> = [['walnut', 'inkWalnut'], ['sea', 'inkSea'], ['oxblood', 'inkOxblood']];   // dark, teal, red: the drawing's order
 const EDGE = 20;   // the outer edge of both sides is the phone's own Back
 
 const read = (key: string | null): Was | null => {
@@ -125,13 +125,14 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   const two = useRef(false);
   const lit = useRef(drawing);
   lit.current = drawing;
+  const top = (): number => (sheet.current ? parseFloat(getComputedStyle(sheet.current).paddingTop) || 0 : 0);
   // a canvas the size of the sheet; returns its pen, or null where there is nothing to draw on
   const fit = (c: HTMLCanvasElement | null, w: number, h: number): CanvasRenderingContext2D | null => {
     const k = window.devicePixelRatio || 1;
     if (!c || !w || !h) return null;
     if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); c.style.height = `${h}px`; }
     const ctx = c.getContext('2d');
-    ctx?.setTransform(k, 0, 0, k, 0, 0);
+    ctx?.setTransform(k, 0, 0, k, 0, k * top());   // her lines are measured from where her words start, as a Page's are (InkStratum's inkOriginY)
     return ctx;
   };
   /** Her finished lines. A line added is drawn on the others; anything else (Undo, a new size) draws them all again. */
@@ -144,7 +145,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
     if (more && lines.length === was.lines.length) return;
     const ctx = fit(c, w, h);
     if (!ctx) return;
-    if (!more) ctx.clearRect(0, 0, w, h);
+    if (!more) ctx.clearRect(0, -top(), w, h);
     const ink = getComputedStyle(c).color;
     for (const stroke of more ? lines.slice(was.lines.length) : lines) renderStroke(ctx, stroke, w, ink);
     drawn.current = { lines, w, h };
@@ -196,7 +197,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   };
   const point = (e: { clientX: number; clientY: number; pressure: number }) => {
     const r = sheet.current!.getBoundingClientRect(), p = Math.round((e.pressure || 0.5) * 100) / 100;
-    return { x: four((e.clientX - r.left) / r.width), y: four((e.clientY - r.top) / r.width), ...(p === 0.5 ? {} : { p }) };
+    return { x: four((e.clientX - r.left) / r.width), y: four((e.clientY - r.top - top()) / r.width), ...(p === 0.5 ? {} : { p }) };
   };
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
@@ -276,7 +277,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   const choose = (to: NoteTarget) => { setPlace(to); if (choosing) shutPlaces(); };
   // the sheet is at least as tall as her lowest line
   const low = strokes.reduce((m, s) => (s.eraser ? m : s.points.reduce((n, p) => Math.max(n, p.y), m)), 0);
-  const tall = low ? Math.round(low * (sheet.current?.clientWidth || window.innerWidth) + 80) : undefined;
+  const tall = low ? Math.round(low * (sheet.current?.clientWidth || window.innerWidth) + 80 + top()) : undefined;
 
   return (
     <div className={drawing && !penned ? 'mc-note-screen mc-lit-note' : 'mc-note-screen'}>
@@ -285,7 +286,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
         {!gonUp && desk && deskPlaces && deskPlaces.kind !== 'none' && (
           <button type="button" className="mc-note-kept mc-note-desk" data-note-desk onClick={() => (deskPlaces.kind === 'one' ? choose({ kind: 'board', id: deskPlaces.board.id }) : setChoosing(true))}><Icon name="desk" size={16} /><span>{desk.name}</span></button>
         )}
-        {something && <button type="button" className="mc-ib mc-note-plus" data-note-plus aria-label={t('mobileNewNote')} title={t('mobileNewNote')} onClick={onFresh}><Icon name="plus" /></button>}
+        {something && <button type="button" className="mc-note-plus" data-note-plus aria-label={t('mobileNewNote')} title={t('mobileNewNote')} onClick={onFresh}><i className="mc-beam" aria-hidden="true" /><span className="mc-fx"><RowMark name="plus" /></span></button>}
       </div>
       <div className="mc-sheet4" ref={sheet} style={tall ? { minHeight: tall } : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onPointerOver={(e) => { if (e.pointerType === 'pen' && sheet.current) sheet.current.style.touchAction = 'none'; }} onPointerLeave={(e) => { if (e.pointerType === 'pen' && sheet.current) sheet.current.style.touchAction = ''; }}
@@ -309,11 +310,12 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
       {/* while she draws the row is this one (the brief, 1): Draw lit, three inks, the eraser, Undo, the keyboard */}
       {drawing && (
         <nav className="mc-draw" data-draw-row aria-label={t('mobileDraw')}>
-          <button type="button" data-draw-stop aria-pressed="true" aria-label={t('mobileDraw')} title={t('mobileDraw')} onClick={() => onDrawing(false)}><RowMark name="nib" /></button>
+          <i className="mc-beam" aria-hidden="true" />
+          <button type="button" className="mc-lit" data-draw-stop aria-pressed="true" aria-label={t('mobileDraw')} title={t('mobileDraw')} onClick={() => onDrawing(false)}><span className="mc-fx"><RowMark name="nib" /></span></button>
           {INKS.map(([ink, word]) => <button key={ink} type="button" data-ink={ink} aria-pressed={tool === ink} aria-label={t(word)} title={t(word)} onClick={() => setTool(ink)}><span className={`mc-dot mc-dot-${ink}`} /></button>)}
-          <button type="button" data-eraser aria-pressed={tool === 'eraser'} aria-label={t('inkEraser')} title={t('inkEraser')} onClick={() => setTool('eraser')}><RowMark name="erase" /></button>
-          <button type="button" data-undo aria-label={t('mobileUndo')} title={t('mobileUndo')} disabled={!strokes.length} onClick={() => commit(now.current.strokes.slice(0, -1))}><RowMark name="undo" /></button>
-          <button type="button" data-type aria-label={t('mobileKeyboard')} title={t('mobileKeyboard')} onClick={() => { onDrawing(false); window.setTimeout(() => words.current?.focus(), 0); }}><RowMark name="type" /></button>
+          <button type="button" className={tool === 'eraser' ? 'mc-lit' : undefined} data-eraser aria-pressed={tool === 'eraser'} aria-label={t('inkEraser')} title={t('inkEraser')} onClick={() => setTool('eraser')}><span className="mc-fx"><RowMark name="erase" /></span></button>
+          <button type="button" data-undo aria-label={t('mobileUndo')} title={t('mobileUndo')} disabled={!strokes.length} onClick={() => commit(now.current.strokes.slice(0, -1))}><span className="mc-fx"><RowMark name="undo" /></span></button>
+          <button type="button" data-type aria-label={t('mobileKeyboard')} title={t('mobileKeyboard')} onClick={() => { onDrawing(false); window.setTimeout(() => words.current?.focus(), 0); }}><span className="mc-fx"><RowMark name="type" /></span></button>
         </nav>
       )}
     </div>

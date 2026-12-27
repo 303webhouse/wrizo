@@ -451,6 +451,7 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
       {notes.map((n) => (
         <li key={n.id} className="mc-note" data-waiting={n.id}>
           <span className="mc-note-text">{!n.text && n.strokes ? t('mobileSketch') : !n.text && n.file ? t('mobilePhoto') : n.text.length > 90 ? n.text.slice(0, 90) + '…' : n.text}</span>
+          {!!n.strokes?.length && document.documentElement.hasAttribute('data-anew') && <span className="mc-waiting-ink"><Drawing strokes={n.strokes} label={t('mobileSketch')} /></span>}
           <span className="mc-mark"><Icon name="waiting" size={14} stroke={2} />{t('mobileWaiting')}</span>
         </li>
       ))}
@@ -464,7 +465,7 @@ function Notes({ t, words, waiting, onNew }: { t: T; words: Words; waiting: Wait
   const stillWaiting = new Set(mine.map((n) => n.id));
   // her notes: the Cards, and on the new phone the ones that are Pages (ink or a picture; ./notePages.ts), newest first. A note still waiting is shown once, with its mark
   const cards = getNotes().filter((n) => !stillWaiting.has(n.box.id)).map(({ boardId, box }) => ({ key: boardId + box.id, id: box.id, at: box.madeAt ?? box.updatedAt ?? '', words: box.text ?? '', file: box.file, strokes: undefined as Stroke[] | undefined, to: ['card', boardId, box.id] as Parameters<typeof go>, edge: cardEdge(boardId, box.id) }));
-  const pages = document.documentElement.hasAttribute('data-anew') ? getNotePages().filter((p) => !stillWaiting.has(p.id)).map((p) => ({ key: p.id, id: p.id, at: p.at, words: p.words, file: p.file, strokes: p.strokes, to: ['doc', p.id, 'read'] as Parameters<typeof go>, edge: undefined as { borderTopColor: string } | undefined })) : [];
+  const pages = getNotePages().filter((p) => !stillWaiting.has(p.id)).map((p) => ({ key: p.id, id: p.id, at: p.at, words: p.words, file: p.file, strokes: p.strokes, to: ['doc', p.id, 'read'] as Parameters<typeof go>, edge: undefined as { borderTopColor: string } | undefined }));
   const notes = [...cards, ...pages].sort((a, b) => b.at.localeCompare(a.at));
   return (
     <>

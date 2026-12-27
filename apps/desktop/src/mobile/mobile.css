@@ -494,17 +494,24 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 
 /* ===== THE NOTE, WHERE THE APP OPENS (Fable's phone brief, 3): her words on the room, no box, nothing to press but where it is kept and the plus ===== */
 .mc-note-screen { flex: 1; display: flex; flex-direction: column; min-height: calc(100dvh - 150px - env(safe-area-inset-bottom)); }
-.mc-note-top { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: calc(env(safe-area-inset-top) + 6px) 10px 4px 14px; }
+.mc-note-top { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: calc(env(safe-area-inset-top) + 6px) 14px 4px 24px; }
 .mc-shell button.mc-note-kept { display: flex; align-items: center; gap: 5px; min-height: 48px; min-width: 0; font: 15px var(--mc-ui); color: var(--mc-dim); }
 .mc-shell button.mc-note-kept span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mc-shell button.mc-note-kept:disabled { cursor: default; }
 .mc-note-kept:not(.mc-note-desk) svg { transform: rotate(90deg); }   /* it opens downwards, as drawn */
-.mc-shell button.mc-note-plus { margin-left: auto; }
-.mc-note-photo { position: relative; padding: 0 18px; min-height: 56px; }
+.mc-shell button.mc-note-plus { position: relative; display: grid; place-items: center; margin-left: auto; min-width: 48px; min-height: 48px; padding: 0; border: 0; background: none; }
+.mc-note-plus .mc-beam { display: none; }
+:root .mc-note-plus .mc-fx { --f: 40px; } :root .mc-note-plus .mc-fx svg { width: 22px; height: 22px; }
+:root[data-dress='plateau'] .mc-note-plus .mc-fx { --f: 32px; }
+:root[data-dress='machina']:not([data-nomad]) .mc-note-plus .mc-fx { background: var(--ph-bf); border: 1px solid var(--ph-bs); border-radius: 3px; }
+:root[data-dress='flux'] .mc-note-plus .mc-fx { background: var(--ph-bf); border: 1.3px solid var(--ph-bs); }
+:root[data-dress='flux'] .mc-note-plus .mc-beam { display: block; position: absolute; left: -6px; right: -6px; top: 50%; height: 2px; margin-top: -1px; background: #9debff; box-shadow: 0 0 5px 1px #00c2ff; pointer-events: none; }
+:root[data-nomad] .mc-note-plus .mc-fx { --f: 42px; }
+.mc-note-photo { position: relative; padding: 0 calc(100vw * 0.061538); min-height: 56px; }
 .mc-shell button.mc-note-unshot { position: absolute; top: 4px; right: 18px; background: var(--mc-surf); border: 1px solid var(--mc-line2); border-radius: 50%; }
-.mc-note-photo img { display: block; max-width: 100%; max-height: 40vh; margin: 4px auto 0; }
-.mc-note-says { padding: 0 18px; font: 15px var(--mc-ui); }
-.mc-shell textarea.mc-note-words { flex: 1; width: 100%; min-height: 40vh; resize: none; border: 0; border-radius: 0; outline: none; background: none; padding: 8px 18px 16px; color: var(--mc-tx); font-family: var(--mc-prose); font-size: var(--mc-hers); line-height: 1.6; }
+.mc-note-photo img { display: block; width: 100%; height: auto; margin: 0; }
+.mc-note-says { padding: 0 24px; font: 15px var(--mc-ui); }
+.mc-shell textarea.mc-note-words { flex: 1; width: 100%; min-height: 40vh; resize: none; border: 0; border-radius: 0; outline: none; background: none; padding: 0 calc(100vw * 0.061538) 16px; color: var(--mc-tx); font-family: var(--mc-prose); font-size: calc(100vw * 0.051584); line-height: 1.6; }
 .mc-note-places { position: fixed; inset: 0; z-index: 8; overflow: auto; padding: calc(env(safe-area-inset-top) + 66px) 14px 24px; background: var(--mc-room); }
 .mc-note-places ul { list-style: none; margin: 0; padding: 0; }
 .mc-shell .mc-note-places button { display: block; width: 100%; min-height: 52px; padding: 0 10px; font: 18px var(--mc-ui); color: var(--mc-tx); border-bottom: 1px solid var(--mc-line); }
@@ -565,7 +572,8 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-nomad][data-anew] .mc-shell button.mc-blank::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-nomad][data-anew] .mc-shell button.mc-blank::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
 
 /* HER INK ON THE NOTE (the brief, 1, 3 and 4): one sheet of words and lines; while Draw is lit a finger draws and the sheet does not scroll under it; the drawing row stands in the row's place. */
-.mc-sheet4 { position: relative; flex: 1; display: flex; flex-direction: column; touch-action: pan-y; }
+/* ONE MEASURE (Fable, Dec 26, 11:54 pm): 17 em of her letters between margins of 24 px at 390, all of it following the width, so a note and its drawing are the same sheet on every phone and at the computer */
+.mc-sheet4 { position: relative; flex: 1; display: flex; flex-direction: column; touch-action: pan-y; padding-top: calc(100vw * 0.020513); }
 .mc-lit-note .mc-sheet4 { touch-action: none; }
 .mc-sheet4 .mc-note-words { overflow: hidden; }
 .mc-note-ink { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; color: var(--ink-walnut); }   /* two: her finished lines, and the one she is drawing above them */
@@ -575,16 +583,34 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-nomad][data-anew] { --ink-walnut: #f0e9d6; }
 @media (prefers-color-scheme: light) { :root[data-nomad][data-anew] { --ink-walnut: #1f2415; } }
 .mc-drawing-on .mc-row4, .mc-drawing-on .mc-list4, .mc-drawing-on .mc-fog { visibility: hidden; }
-.mc-draw { position: fixed; z-index: 7; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 18px); display: flex; justify-content: center; align-items: center; gap: 1px; padding: 0 4px; }
-.mc-shell .mc-draw > button { flex: 0 1 56px; min-width: 48px; height: 56px; display: grid; place-items: center; padding: 0; border: 0; background: var(--ph-bf, var(--mc-surf)); color: var(--ph-bi, var(--mc-tx)); }
-.mc-shell .mc-draw > button svg { width: 24px; height: 24px; }
-.mc-draw .mc-mk-nomad { display: none; } :root[data-nomad] .mc-draw .mc-mk-line { display: none; } :root[data-nomad] .mc-draw .mc-mk-nomad { display: block; }
-.mc-shell .mc-draw > button[aria-pressed='true'] { box-shadow: inset 0 -3px 0 var(--ph-ble, var(--mc-brass)); }
+/* THE DRAWING ROW IS EACH LOOK'S OWN ROW (Fable, Dec 26, 11:51 pm; the mock-up's strip): Machina one bar, Arbor angled squares, Flux boxes on the beam, Nomad his circles with the inks as plain discs */
+:root { --ph-act: #ff9800; } @media (prefers-color-scheme: light) { :root { --ph-act: #b85c06; } } :root[data-dress='flux'] { --ph-act: #ff9800; }
+.mc-draw { position: fixed; z-index: 7; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 26px); height: 74px; display: flex; align-items: center; justify-content: space-around; padding: 0 10px; }
+.mc-shell .mc-draw > button { position: relative; z-index: 1; display: grid; place-items: center; min-width: 48px; min-height: 52px; padding: 0; border: 0; background: none; color: var(--ph-bi, var(--mc-tx)); }
 .mc-shell .mc-draw > button:disabled { opacity: .45; }
-.mc-dot { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ph-bi, var(--mc-tx)); }   /* ringed, so a dark ink is seen on a dark row */
+.mc-draw .mc-beam { display: none; }
+:root .mc-draw .mc-fx { --f: 44px; } :root .mc-draw .mc-fx svg { width: 24px; height: 24px; }
+.mc-dot { display: block; width: 26px; height: 26px; }
 .mc-dot-walnut { background: var(--ink-walnut); } .mc-dot-oxblood { background: var(--ink-oxblood); } .mc-dot-sea { background: var(--ink-sea); }
-:root[data-dress='machina']:not([data-nomad]) .mc-draw { left: 8px; right: 8px; gap: 0; padding: 0; background: var(--ph-bf); border: 1px solid var(--ph-bs); border-radius: 4px; }
-:root[data-dress='machina']:not([data-nomad]) .mc-shell .mc-draw > button { background: none; }
+.mc-shell .mc-draw > button[aria-pressed='true'] .mc-dot { outline: 2.5px solid var(--ph-act); outline-offset: 4px; }
+/* Arbor: angled squares, not a bar; Draw and the eraser in the lighter green while chosen; the inks small angled squares with nothing behind them */
+:root[data-dress='plateau'] .mc-draw { padding: 0 2px; } :root[data-dress='plateau'] .mc-draw .mc-fx { --f: min(36px, 9.8vw); }   /* (seven across at 360) */
+:root[data-dress='plateau'] .mc-draw .mc-lit > .mc-fx { color: var(--ph-bi); } :root[data-dress='plateau'] .mc-draw .mc-lit > .mc-fx::before { background: var(--ph-bl); border: 2px solid var(--ph-ble); }
+:root[data-dress='plateau'] .mc-draw .mc-dot { width: 24px; height: 24px; transform: rotate(45deg); }
+/* Machina: one bar; the inks small squares with round corners; the lit Draw with its orange line on top */
+:root[data-dress='machina']:not([data-nomad]) .mc-draw { left: 10px; right: 10px; height: 62px; bottom: calc(env(safe-area-inset-bottom) + 22px); gap: 0; padding: 0; background: var(--ph-bf); border: 1px solid var(--ph-bs); border-radius: 4px; }
+:root[data-dress='machina']:not([data-nomad]) .mc-shell .mc-draw > button { flex: 1; min-width: 0; height: 100%; }
 :root[data-dress='machina']:not([data-nomad]) .mc-shell .mc-draw > button + button { border-left: 1px solid var(--ph-bs); }
-:root[data-dress='flux'] .mc-shell .mc-draw > button { border: 1.3px solid var(--ph-bs); }
-:root[data-nomad] .mc-shell .mc-draw > button { flex-basis: 48px; height: 48px; border: 1.7px solid var(--ph-bs); border-radius: 50%; background: transparent; }
+:root[data-dress='machina']:not([data-nomad]) .mc-shell .mc-draw > button.mc-lit { box-shadow: inset 0 2.5px 0 var(--ph-ble); }
+:root[data-dress='machina']:not([data-nomad]) .mc-draw .mc-dot { width: 22px; height: 22px; border-radius: 3px; border: 1px solid #8a939b; }
+/* Flux: boxes on the one beam, edge to edge; the inks full squares in their boxes, the chosen box orange, Draw glowing */
+:root[data-dress='flux'] .mc-draw { padding: 0 6px; }
+:root[data-dress='flux'] .mc-draw .mc-beam { display: block; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #9debff; box-shadow: 0 0 5px 1px #00c2ff, 0 0 16px 3px rgba(0, 174, 239, .75); pointer-events: none; }
+:root[data-dress='flux'] .mc-shell .mc-draw > button { width: 48px; min-height: 48px; height: 48px; background: var(--ph-bf); border: 1.3px solid var(--ph-bs); }
+:root[data-dress='flux'] .mc-shell .mc-draw > button.mc-lit { background: var(--ph-bl); border-color: var(--ph-ble); box-shadow: 0 0 12px rgba(0, 194, 255, .55); }
+:root[data-dress='flux'] .mc-shell .mc-draw > button[data-ink][aria-pressed='true'] { border-color: var(--ph-act); box-shadow: 0 0 0 1px var(--ph-act); }
+:root[data-dress='flux'] .mc-shell .mc-draw > button[data-ink][aria-pressed='true'] .mc-dot { outline-offset: 2px; }
+/* Nomad: his signs in circles, the inks plain discs with no circle round them, the chosen one in an orange ring with a breath between; Draw softly filled */
+:root[data-nomad] .mc-draw .mc-fx { --f: 44px; } :root[data-nomad] .mc-draw .mc-lit > .mc-fx { background: var(--ph-bl); }
+:root[data-nomad] .mc-draw .mc-dot { border-radius: 50%; }
+.mc-waiting-ink { display: block; width: 96px; } .mc-waiting-ink canvas.mc-drawing { color: var(--mc-tx); }   /* a note still waiting shows its drawing small */
