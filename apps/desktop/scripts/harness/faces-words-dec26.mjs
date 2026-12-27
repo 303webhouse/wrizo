@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, '..', '..'), SRC = path.join(ROOT, 'src');
 const esbuild = createRequire(createRequire(path.join(ROOT, 'package.json')).resolve('vite'))('esbuild');
-const built = await esbuild.build({ stdin: { contents: "import './people/cast.js'; export * from './studio/faces/cardHints'; export { walkNear, someone } from './studio/faces/walk'; export { KIT } from './people/cast.js'; export { RACK } from './people/more/deal-court.js'; export { RACK as DRAWING } from './people/more/deal-drawing.js'; export { LIFE } from './people/more/deal-everywhere.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+const built = await esbuild.build({ stdin: { contents: "import './people/cast.js'; export * from './studio/faces/cardHints'; export { walkNear, someone } from './studio/faces/walk'; export { KIT } from './people/cast.js'; export { RACK } from './people/more/deal-court.js'; export { RACK as DRAWING } from './people/more/deal-drawing.js'; export { LIFE } from './people/more/deal-everywhere.js'; export { WEAR } from './people/figure.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const J = (x) => JSON.stringify(x, Object.keys(x ?? {}).sort());
 const checks = [], EXPECTED = 5;
@@ -85,7 +85,11 @@ const deals = (g, id, s) => { const r = rows(g, id); return !r || typeof r === '
 // L131 (Fable, Dec 27, 4:31 am): The Drawing Room and Today from everywhere deal by racks of their own too, of the same shape (who for, the tops). The former line, verbatim:
 //> const racked = new Set(F.RACK.flatMap((q) => q[3].split(' ')));
 const RACKS = [...F.RACK, ...F.DRAWING, ...F.LIFE], racked = new Set(RACKS.flatMap((q) => q[3].split(' ')));
-const theirs = (w, sex) => (racked.has(w.top) ? RACKS.some((q) => q[1].includes(sex) && q[3].split(' ').includes(w.top)) : ['head', 'hair', 'brows', 'eyes', 'nose', 'mouth', 'beard'].every((g) => deals(g, w[g] ?? null, sex)));
+// SUPERSEDED (Today from everywhere and the newer worlds: a rack speaks only for the clothes of its own world). The former line, verbatim:
+//> const theirs = (w, sex) => (racked.has(w.top) ? RACKS.some((q) => q[1].includes(sex) && q[3].split(' ').includes(w.top)) : ['head', 'hair', 'brows', 'eyes', 'nose', 'mouth', 'beard'].every((g) => deals(g, w[g] ?? null, sex)));
+// (a rack speaks for the clothes of its own world: a tie dealt from the first Today or Noir is lettered by the kit like the face)
+const rackOf = (top) => { const row = [...F.WEAR.top, ...F.KIT.top].find((o) => o.id === top); return row?.world === 'court' ? F.RACK : row?.world === 'drawing' ? F.DRAWING : row?.rule === 'everywhere' ? F.LIFE : null; };
+const theirs = (w, sex) => { const kind = [...F.WEAR.top, ...F.KIT.top].find((o) => o.id === w.top)?.kind; if (kind) return kind.includes(sex); const rack = rackOf(w.top); return rack ? rack.some((q) => q[1].includes(sex) && q[3].split(' ').includes(w.top)) : ['head', 'hair', 'brows', 'eyes', 'nose', 'mouth', 'beard'].every((g) => deals(g, w[g] ?? null, sex)); };
 const thrown = ['w', 'm'].flatMap((sex) => ['any', 'court'].flatMap((world) => [1, 500, 90000].flatMap((seed) => F.walkNear(seed, { sex }, {}, 12, world).map((w) => ({ sex, world, seed, w })))));
 // and many from The Court alone: the clothes are dealt by whom the seed makes, and about one throw in two hundred fell to the other sex's rack
 const many = ['w', 'm'].flatMap((sex) => Array.from({ length: 1500 }, (_, i) => ({ sex, world: 'court', seed: i + 1, w: F.someone(i + 1, {}, 'court', sex) })));

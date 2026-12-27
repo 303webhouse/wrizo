@@ -66,7 +66,9 @@ await withHarness(async (app) => {
   await frame('people-machina-1366');
   await pressAt('[data-faces-pick="wolf"]', 1200);
   const wolf = await parts(), names = Object.fromEntries(wolf);
-  ok('PP2: Wolf: the words are theirs (Fur Color, Fur), and what a wolf has not is not offered', names.hairInk === 'Fur Color' && names.fur === 'Fur' && !['hair', 'nose', 'mouth', 'ear', 'brows', 'beard'].some((p) => p in names), names);
+  // SUPERSEDED (Fable, Dec 27, 5:43 am: a beast's fur color is a field of its own, and it has no Hair Color). The former line, verbatim:
+  //> ok('PP2: Wolf: the words are theirs (Fur Color, Fur), and what a wolf has not is not offered', names.hairInk === 'Fur Color' && names.fur === 'Fur' && !['hair', 'nose', 'mouth', 'ear', 'brows', 'beard'].some((p) => p in names), names);
+  ok('PP2: Wolf: the words are theirs (Fur Color, Fur), and what a wolf has not is not offered', names.furInk === 'Fur Color' && names.fur === 'Fur' && !['hairInk', 'hair', 'nose', 'mouth', 'ear', 'brows', 'beard'].some((p) => p in names), names);
   await frame('wolf-machina-1366');
   await pressAt('[data-faces-part="people"]', 900);
   await pressAt('[data-faces-pick="null"]', 1200);

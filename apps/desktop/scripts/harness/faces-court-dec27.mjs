@@ -51,7 +51,9 @@ await withHarness(async (app) => {
   const chips = await ev("[...document.querySelectorAll('[data-faces-world]')].map((x) => x.textContent)");
   // SUPERSEDED (Fable, Dec 27, 4:28 and 4:31 am: eight worlds; Today is one world, so 'everywhere' is no word of its own). The former line, verbatim:
   //> ok('CT1: the walk offers the kit\'s six worlds by the kit\'s names, after Anyone', J(chips) === J(['Anyone', 'Today', 'Noir', 'The Road', 'The West', 'Space', 'The Court']), chips);
-  ok('CT1: the walk offers the kit\'s worlds by the kit\'s names, after Anyone', J(chips) === J(['Anyone', 'Today', 'Noir', 'The Road', 'The West', 'Space', 'The Court', 'The Drawing Room']), chips);
+  // SUPERSEDED (Fable, Dec 27, 5:43 am: Yesterday, the ninth world). The former line, verbatim:
+  //> ok('CT1: the walk offers the kit\'s worlds by the kit\'s names, after Anyone', J(chips) === J(['Anyone', 'Today', 'Noir', 'The Road', 'The West', 'Space', 'The Court', 'The Drawing Room']), chips);
+  ok('CT1: the walk offers the kit\'s worlds by the kit\'s names, after Anyone', J(chips) === J(['Anyone', 'Today', 'Noir', 'The Road', 'The West', 'Space', 'The Court', 'The Drawing Room', 'Yesterday']), chips);
 
   await pressAt('[data-faces-world="court"]'); await sleep(1500);
   await frame('walk-1366');
