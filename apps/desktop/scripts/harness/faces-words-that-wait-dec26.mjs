@@ -39,8 +39,9 @@ await withHarness(async (app) => {
   await until("!document.querySelector('.wz-splash')", 'splash gone');
   await ev("window.wrizoTheme.set('machina'); null"); await sleep(400);
   const project = await ev("(() => { const p = window.wrizoCreateProject('Bees'); return typeof p === 'string' ? p : p.id; })()");
-  await ev(`window.wrizoCreateJournalPage(${J({ id: 'board-cast', pageType: 'board', text: 'People', boxes, createdAt: T, origin: 'project', source: 'page' })}); window.wrizoPatchEntry('board-cast', { projectId: ${J(project)} }); window.wrizoFlushNow(); null`);
+  await ev(`window.wrizoCreateJournalPage(${J({ id: 'board-cast', pageType: 'board', text: 'People', boxes, createdAt: T, origin: 'project', source: 'page' })}); window.wrizoPatchEntry('board-cast', ${J({ projectId: project })}); window.wrizoFlushNow(); null`);
   await ev(`window.wrizoCreateJournalPage(${J({ id: 'board-loose', pageType: 'board', text: 'Others', boxes, createdAt: T, origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); null`);
+  await ev(`window.wrizoCreateJournalPage(${J({ id: 'page-prose', text: 'Ada came in.', source: 'page', origin: 'loose', createdAt: T })}); localStorage.setItem('wrizo-mode-page-page-prose', 'drafting'); window.wrizoFlushNow(); null`);
   await sleep(500);
   const kept = () => ev(`(() => { window.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'), ps = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]'); const meta = (id) => (all.find((x) => x.id === id)?.boxes ?? []).find((b) => b.kind === 'board-meta' && !b.deletedAt)?.castHand ?? null; const b = (id) => (all.find((x) => x.id === id)?.boxes ?? []).find((x) => x.id === 'ilse')?.fields?.portrait ?? null; return { project: ps.find((p) => p.id === ${J(project)})?.docSettings?.castHand ?? null, board: meta('board-cast'), loose: meta('board-loose'), face: b('board-cast') }; })()`);
   const board = async (id) => { await ev("location.hash = '#/'; null"); await sleep(300); await ev(`location.hash = '#/page/${id}'; null`); await until("!!document.querySelector('[data-box-id=\"ilse\"]')", 'the Board'); await sleep(900); };
@@ -88,6 +89,7 @@ await withHarness(async (app) => {
   await press('[data-dice-mark]', 900);
   const mark = await ev("!!document.querySelector('[data-dice-tool=\"people\"]')");
   await press('[data-dice-mark]', 700);
+  await ev("location.hash = '#/page/page-prose'; null"); await until("!!document.querySelector('.forward-only-editor')", 'a Page of prose', 30000); await sleep(1200);   // (the Silhouettes' row is offered on a Page with Names)
   await app.keyCombo('k'); await until("!!document.querySelector('[data-find-q]')", 'Find', 8000);
   await app.cdp('Input.insertText', { text: 'silhouettes' }); await sleep(600);
   const found = await ev("[...document.querySelectorAll('[data-find-row]')].map((r) => r.getAttribute('data-find-row'))");
