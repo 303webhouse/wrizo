@@ -283,7 +283,7 @@ export class LetterPage {
     const heading = line.includes('#') ? row.querySelector('.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6') : null;
     if (heading) row.style.fontSize = `var(--wz-h${heading.className.slice(-1)})`;
     if (this.note) {   // (a source: her citation, the Section's first plain line, hangs half an inch; her note stands set in under it, as the files have it)
-      const plain = !!line.trim() && !readLead(line, { lists: true }).tokens.length, first = plain && !this.lines.slice(0, i).some((l) => l.trim()), hung = 36 * PT_PX * FINE;
+      const isPlain = (l: string): boolean => !!l.trim() && !readLead(l, { lists: true }).tokens.length, plain = isPlain(line), first = plain && this.lines.findIndex(isPlain) === i, hung = 36 * PT_PX * FINE;
       row.style.paddingLeft = plain ? `${first ? hung : this.note}px` : '';
       row.style.textIndent = first ? `-${hung}px` : '';
       return;
