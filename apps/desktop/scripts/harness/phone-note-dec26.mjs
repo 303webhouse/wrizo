@@ -1,6 +1,7 @@
 // THE NOTE, WHERE THE APP OPENS (MOBILE-B; Fable's phone brief, Dec 26, section 3; Nick said yes at 6:50 pm): blank, the cursor on the first line; no Send, no title, no box; kept as she types and sent when
 // she leaves it; back within ten minutes, the same Note; "Kept in Notes" says where it goes; a small plus starts a fresh one once this one has something. Behind the old screens until the phone is whole
-// (?anew). On the built phone at /m/ (390 x 844) against a stand-in account that keeps what it is sent. Draw and Record are not built, so the row on the Note is Photo and Menu.
+// (?anew). On the built phone at /m/ (390 x 844) against a stand-in account that keeps what it is sent. Record is not built. Draw, on a blank Note, opens today's pad (ink on the Note's own sheet is not built), so
+// the row is Draw, Photo and Menu there and Photo and Menu once it has words. Left standing ten minutes it comes back blank, and the home-screen's New Note and Photo open this Note, never the old sheet.
 // Run:  node apps/desktop/scripts/harness/phone-note-dec26.mjs   (after build:web; on a runner, or a box turn on this machine)
 import http from 'node:http';
 import { existsSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -15,7 +16,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-phone-note');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 500)}]`}`); };
-const WANT = 7;
+const WANT = 10;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])) };
@@ -78,7 +79,7 @@ try {
     await openAt('/m/?anew');
     await frame('blank');
     const blank = await js("({ hash: location.hash, value: document.querySelector('[data-note-text]')?.value, focused: document.activeElement === document.querySelector('[data-note-text]'), title: !!document.querySelector('#mc-title'), send: !!document.querySelector('[data-send]'), row: [...document.querySelectorAll('[data-row4] button')].map((b) => b.getAttribute('aria-label')).join(), size: getComputedStyle(document.querySelector('[data-note-text]') ?? document.body).fontSize, plus: !!document.querySelector('[data-note-plus]'), kept: document.querySelector('[data-note-kept]')?.textContent.trim() })");
-    ok('N1 the app opens on a blank Note: the cursor on the first line, her letters, "Kept in Notes", no title, no Send, no plus yet; the row is Photo and Menu', blank.hash === '#/note' && blank.value === '' && blank.focused && !blank.title && !blank.send && !blank.plus && blank.row === 'Photo,Menu' && blank.size === '19px' && blank.kept === 'Kept in Notes', blank);
+    ok('N1 the app opens on a blank Note: the cursor on the first line, her letters, "Kept in Notes", no title, no Send, no plus yet; the row is Draw, Photo and Menu', blank.hash === '#/note' && blank.value === '' && blank.focused && !blank.title && !blank.send && !blank.plus && blank.row === 'Draw,Photo,Menu' && blank.size === '19px' && blank.kept === 'Kept in Notes', blank);
 
     await type('The ferryman counts heads twice.'); await sleep(900);
     const q = await queued(), up0 = found('counts heads twice').length;
@@ -129,6 +130,39 @@ try {
     await toNotes();
     const withShot = await seenOn('how Hesper writes');
     ok('N7 Photo puts her picture on the Note she is on; it says where a picture goes, and one Card holds both', shot.shown && shot.kept === 'Kept in Mobile' && withShot.length === 1 && !!withShot[0].file, { shot, withShot });
+    await openAt('/m/?anew');
+    await tap('[data-note-plus]', 700);
+    const names = () => js("[...document.querySelectorAll('[data-row4] button')].map((b) => b.getAttribute('aria-label')).join()");
+    await tap('[data-row4] [data-row-draw]', 900);
+    const pad = await js("({ hash: location.hash, canvas: !!document.querySelector('canvas') })");
+    await js("(() => { history.back(); return null; })()"); await sleep(900);
+    await type('No room for a drawing.'); await sleep(300);
+    const withWords = await names();
+    ok('N8 Draw stands on a blank Note and opens the pad; with words on the Note it is not drawn', pad.hash === '#/sketch' && pad.canvas && withWords === 'Photo,Menu', { pad, withWords });
+
+    // left standing: the app put away and brought back, at once and then eleven minutes on (the check says what the page is, and what time it is; it writes nothing of hers)
+    const away = async (minutes) => {
+      await js("(() => { if (!window.__vis) { window.__vis = 'visible'; Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => window.__vis }); } window.__vis = 'hidden'; document.dispatchEvent(new Event('visibilitychange')); return null; })()");
+      await sleep(400);
+      if (minutes) await js(`(() => { const was = Date.now.bind(Date); Date.now = () => was() + ${minutes} * 60 * 1000; return null; })()`);
+      await js("(() => { window.__vis = 'visible'; document.dispatchEvent(new Event('visibilitychange')); return null; })()");
+      await sleep(900);
+    };
+    await away(0);
+    const soon = await words();
+    await away(11);
+    const later = await words();
+    const sentOnce = await seenOn('No room for a drawing');
+    ok('N9 left standing: back at once the Note is as she left it; after ten minutes it is blank, and the old one is hers', soon === 'No room for a drawing.' && later === '' && sentOnce.length === 1, { soon, later, sentOnce });
+
+    await openAt('/m/?anew');
+    await tap('[data-note-plus]', 700);
+    await type('Held for the icon.'); await sleep(700);
+    await openAt('/m/?anew#/new');
+    const icon = await js("({ hash: location.hash, value: document.querySelector('[data-note-text]')?.value ?? null, sheet: !!document.querySelector('.mc-sheet') })");
+    await openAt('/m/?anew#/new/photo');
+    const cam = await js("({ hash: location.hash, value: document.querySelector('[data-note-text]')?.value ?? null, sheet: !!document.querySelector('.mc-sheet'), onPhoto: document.activeElement === document.querySelector('[data-row-photo]') })");
+    ok('N10 the icon\'s New Note opens a blank Note and Photo opens one with the camera\'s button held, neither over the old sheet', icon.hash === '#/note' && icon.value === '' && !icon.sheet && cam.hash === '#/note' && cam.value === '' && !cam.sheet && cam.onPhoto && found('Held for the icon').length === 1, { icon, cam });
   });
 } finally { server.close(); }
 
