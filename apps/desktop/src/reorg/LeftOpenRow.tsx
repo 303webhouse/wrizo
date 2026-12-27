@@ -5,7 +5,7 @@ import { askLeftOpen, putAway, useAsking } from '../store/leftOpenAsking';
 import { askSilhouettes } from '../studio/people/askTray';
 import { askFaces } from '../studio/faces/askFaces';
 import { cardSaid } from '../studio/faces/cardSaid';
-import { FACES_GATE } from '../store/facesGate';
+import { FACES_DOORS, SIL_DOORS } from '../store/facesGate';
 import { STUDIO_GATE } from '../store/studioGate';
 import type { Box } from '../types';
 
@@ -25,10 +25,16 @@ export function LeftOpenRow({ boxes, card }: { boxes: Box[]; card: Box }) {
         <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M2 2.500h12v11H2z" /><path d="M6.200 6.300a1.800 1.800 0 1 1 2.500 1.650c-.5.250-.700.600-.700 1.150" /><path d="M8 11.200v.100" /></svg><span>{nothing ? t('leftNothing') : t('leftOpen')}</span>
         {asking && <span className="wz-said-chev wz-left-built">{t('worldBuiltIn')}</span>}
       </button>
-      {/* the second row (section 4): Faces (INK; Fable, Dec 26), where Silhouettes' tray stood, with this Card still open; only a Person is drawn */}
-      {open.kind === 'person' && STUDIO_GATE && (
-        <button type="button" className="wz-said-door" {...(FACES_GATE ? { 'data-faces-row': '' } : { 'data-silhouettes-row': '' })} onClick={FACES_GATE ? () => askFaces({ card: cardSaid(boxes, card) }) : askSilhouettes}>
-          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5 7h6l1 5h-2v3H6v-3H4z" fill="currentColor" /></svg><span>{t(FACES_GATE ? 'facesDoor' : 'diceSil')}</span>
+      {/* the second row (section 4): the tray's fifth tool, with this Card still open; only a Person is dressed */}
+      {open.kind === 'person' && STUDIO_GATE && SIL_DOORS && (
+        <button type="button" className="wz-said-door" data-silhouettes-row="" onClick={askSilhouettes}>
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5 7h6l1 5h-2v3H6v-3H4z" fill="currentColor" /></svg><span>{t('diceSil')}</span>
+        </button>
+      )}
+      {/* Faces' own row (INK; Fable, Dec 26), with this Card still open (store/facesGate.ts says which of the two stand) */}
+      {open.kind === 'person' && STUDIO_GATE && FACES_DOORS && (
+        <button type="button" className="wz-said-door" data-faces-row="" onClick={() => askFaces({ card: cardSaid(boxes, card) })}>
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3" /><path d="M5.7 6.7h.1M10.2 6.7h.1M5.500 10c.7.9 1.500 1.300 2.500 1.300s1.800-.4 2.500-1.300" /></svg><span>{t('facesDoor')}</span>
         </button>
       )}
     </div>

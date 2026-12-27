@@ -98,7 +98,7 @@ await withHarness(async (app) => {
 
   await board();
   await press('[data-dice-mark]', 900);
-  await press('[data-dice-tool="people"]', 900); await windowUp(); await sleep(900);
+  await press('[data-dice-tool="faces"]', 900); await windowUp(); await sleep(900);
   await press('[data-faces-person="0"]', 900);
   const label = await ev("document.querySelector('[data-faces-keep]')?.getAttribute('data-faces-keep') ?? null");
   await press('[data-faces-keep="new"]', 900); await flush();

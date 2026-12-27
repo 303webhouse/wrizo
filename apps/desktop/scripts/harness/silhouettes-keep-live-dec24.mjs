@@ -54,7 +54,7 @@ async function run(app, width, height) {
 
   await app.emulateDpr(1, width, height);
   await app.goto('/');
-  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-faces','0'); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null`);
+  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null`);
   await app.reload();
   await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
   await ev(`(() => { const at = '2026-04-01T00:00:00.000Z';

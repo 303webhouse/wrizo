@@ -41,7 +41,7 @@ import { characterPath, fromCharacter, goingIn, screenOn, stageOf, takeSeed, wai
 import { useTheme } from '../../store/theme';
 import { askFaces } from '../../studio/faces/askFaces';
 import { cardSaid } from '../../studio/faces/cardSaid';
-import { FACES_GATE } from '../../store/facesGate';
+import { FACES_DOORS, SIL_DOORS } from '../../store/facesGate';
 
 const PersonFollow = lazy(() => import('../../studio/map/follow/PersonFollow'));
 const PeopleTray = lazy(() => import('../../studio/people/PeopleTray').catch(() => ({ default: (_: { t: (k: DeskTermId) => string; active: boolean; onShut: () => void }): null => null })));
@@ -50,6 +50,7 @@ const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncom
 const typing = (t: EventTarget | null): boolean => !!(t as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"]');
 
 const BackMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>;
+const FaceMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8.6 10h.1M15.3 10h.1M8.4 15c1 1.2 2.2 1.800 3.6 1.800s2.6-.6 3.6-1.800" /></svg>;
 const SilMark = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6" r="3" /><path d="M8.6 11h6.8l1.4 5h-2.2l-.6 5h-4l-.6-5H7.2z" /></svg>;
 const PicMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" /><path d="m4 16 5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.2" /></svg>;
 
@@ -276,9 +277,9 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         {!beside && <button type="button" className="wz-who-tool wz-who-back" data-who-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onClick={onBack}><BackMark /></button>}
         <span className="wz-who-tools">
           {me && !beside && place?.drawerId && <Suspense fallback={null}><PersonFollow drawerId={place.drawerId} boardId={boardId} cardId={cardId} /></Suspense>}
-          {portraitRow && me && !FACES_GATE && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
-          {/* FACES (INK; Fable, Dec 26): where the Silhouettes mark stood */}
-          {portraitRow && me && FACES_GATE && <button type="button" className="wz-who-tool" data-who-faces="" aria-label={t('facesDoor')} title={t('facesDoor')} onClick={() => { setPick(false); flushRef.current(); askFaces({ keep: () => keepRef.current, card: card ? cardSaid(liveBoxes(getJournalEntry(boardId)?.boxes ?? []), card) : undefined }); }}><SilMark /></button>}
+          {portraitRow && me && SIL_DOORS && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
+          {/* FACES (INK; Fable, Dec 26): its own mark (store/facesGate.ts says which of the two stand) */}
+          {portraitRow && me && FACES_DOORS && <button type="button" className="wz-who-tool" data-who-faces="" aria-label={t('facesDoor')} title={t('facesDoor')} onClick={() => { setPick(false); flushRef.current(); askFaces({ keep: () => keepRef.current, card: card ? cardSaid(liveBoxes(getJournalEntry(boardId)?.boxes ?? []), card) : undefined }); }}><FaceMark /></button>}
           {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setPick((v) => !v); }}><PicMark /></button>}
         </span>
         {pick && portraitRow && (

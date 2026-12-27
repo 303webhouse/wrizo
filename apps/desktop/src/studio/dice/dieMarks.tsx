@@ -11,6 +11,10 @@ export const DoorMark = () => (
 export const PeopleMark = () => (
   <Mark><circle cx="12" cy="6" r="2.6" /><path d="M8 21l1.2-8.4h5.6L16 21M9.2 12.6C9.4 10.6 10.4 9.6 12 9.6s2.6 1 2.8 3" /></Mark>
 );
+/** Faces: a face, beside the Silhouettes' standing figure */
+export const FaceMark = () => (
+  <Mark><circle cx="12" cy="12" r="9" /><path d="M8.6 10h.1M15.3 10h.1M8.4 15c1 1.2 2.2 1.800 3.6 1.800s2.6-.6 3.6-1.800" /></Mark>
+);
 export const NamesMark = () => (
   <Mark><path d="M2.6 19L7.8 5.6 13 19M4.6 14.2h6.4M15.6 9.4a3.6 3.6 0 0 1 0 5.2M18.2 6.8a7.2 7.2 0 0 1 0 10.4" /></Mark>
 );

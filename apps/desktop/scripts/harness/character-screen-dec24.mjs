@@ -90,7 +90,7 @@ await withHarness(async (app) => {
   let drawer = null;
   const boot = async (w, h) => {
     await app.emulateDpr(1, w, h); await app.goto('/');
-    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-faces','0'); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); null");
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); null");
     await app.reload();
     await soft("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoFiles && !!window.wrizoThemePrefs", 'the seams', 30000);
     // no file server answers here: her picture stays on the device, as it does when she has no connection (TRUST's line, characters-portraits-dec24-live)

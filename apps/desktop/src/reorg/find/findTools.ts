@@ -1,6 +1,7 @@
 // THE ONE LIST OF EVERY TOOL (TRUST; build brief, piece J, Dec 25): Find or Do offers these and nothing else, each with the word it goes by, where it lives, the everyday words for it, and what opening it does.
 // A new tool is named here, or it cannot be found (a check will hold that). Nothing is saved.
 import type { DeskTermId } from '../../store/lexicon/terms';
+import { FACES_DOORS, SIL_DOORS } from '../../store/facesGate';
 
 export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find' | 'card' | 'line' | 'picture' | 'graph';
 export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'script' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags' | 'copies' | 'curl' | 'chart' | 'faces';
@@ -184,9 +185,9 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('goal', 'findWordGoal', ['stripSettings', 'findSession'], 'check', ['word goal', 'goal', 'timer', 'word count', 'sprint', 'progress', 'stats', 'statistics', 'streak', 'how many words', 'pomodoro'], { press: [rail('settings'), '[data-session-fold]'], needs: 'page' }),   // (a Board has no Session)
   tool('rename', 'scriptRename', ['reorgMiddleNames'], 'replace', ['rename', 'rename everywhere', 'change a name'], { press: [front('names')], light: '[data-cast-rename]', elsewhere: middle('names'), needs: 'names' }),
   tool('forge', 'castForge', ['reorgMiddleNames'], 'people', ['name forge', 'name ideas', 'make up a name', 'name generator', 'random name', 'dice'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
-  // FACES (INK; on waits/faces): it stands where Silhouettes stood, under her word for it too, and opens its window from anywhere. As it stood, verbatim:
-  //> tool('silhouettes', 'diceSil', ['reorgMiddleNames'], 'people', ['silhouettes', 'portrait', 'figure of a person'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
-  tool('silhouettes', 'facesDoor', ['reorgMiddleNames'], 'people', ['faces', 'face', 'silhouettes', 'portrait', 'figure of a person'], { go: 'faces' }),
+  ...(SIL_DOORS ? [tool('silhouettes', 'diceSil', ['reorgMiddleNames'], 'people', ['silhouettes', 'portrait', 'figure of a person'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' })] : []),
+  // FACES (INK; Fable, Dec 26): its own row, which opens its window from anywhere (store/facesGate.ts says which of the two stand)
+  ...(FACES_DOORS ? [tool('faces', 'facesDoor', ['reorgMiddleNames'], 'people', ['faces', 'face', 'portrait', 'figure of a person', ...(SIL_DOORS ? [] : ['silhouettes'])], { go: 'faces' })] : []),
   tool('terrain', 'terrainDoor', ['findMap'], 'board', ['terrain', 'randomize', 'land', 'mountains', 'coast'], { light: '[data-map-tool="land"]', needs: 'map' }),
   tool('dictate', 'dictate', ['findPageFoot'], 'voice', ['dictate', 'speak', 'voice typing', 'talk to type', 'dictation', 'microphone'], { light: '.wz-dictate', needs: 'page' }),
   tool('analyze', 'analyzeName', ['findFeedback'], 'check', ['analyze', 'analyse', 'my project', 'report'], { press: [back('tutor'), '.wz-fb-foot-head'], light: '[data-analyze-card]', needs: 'page' }),   // (a Board's Checks have it not)
