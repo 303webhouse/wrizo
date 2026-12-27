@@ -1,0 +1,38 @@
+// THE GOAL COMES WITHOUT A BLINK (NOMAD, Dec 27; found in L129's pair: nomad-land G3 read eleven stars, then none; sky/NewSky.tsx, sky/walk/NewWalk.tsx). At a goal the next map, or the next walk, was drawn first, and only then was it known that the goal had its moment: for a frame, and for
+// longer on a slow machine, her stars were gone and the next ones stood there; by day her footprints were wiped, the next walk was begun, and her own was laid again from nothing. One goal is crossed here, from 215 words to about 290 of 250.
+//   B1  by night: the first thing that changes in the sky at the goal is that the counted stars rest (0), never the next map's; when the constellation has gone, the next stars come
+//   B2  by day: from her last letter until the line runs over her walk, the walk she sees is not wiped once; then the line comes, and after it the next walk
+//   B3  nothing of either while she types
+Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1' });
+import fs from 'node:fs';
+import path from 'node:path';
+const { withHarness } = await import('../runtime-verify.mjs');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, FRAMES = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : null; if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
+let count = 0, fails = 0; const EXPECTED = 6, ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 900)}`}`); };
+const say = (n) => Array.from({ length: n }, (_, i) => (i % 9 ? 'salt' : 'harbor') + (i % 60 === 59 ? '.\n\n' : '')).join(' ').replace(/\n\n /g, '\n\n').trim();
+// what changes, as it changes: the sky's count of stars, and every time the walk's canvas is laid out anew (its width set)
+const WATCH = `(() => { window.__calm = { outs: [], wipes: 0, atLine: null, typed: null }; const C = window.__calm, sky = document.querySelector('.nomad-heaven'), walk = document.querySelector('.nomad-prints'); if (sky) { let was = sky.getAttribute('data-out'); C.outs.push(Number(was)); new MutationObserver(() => { const v = document.querySelector('.nomad-heaven')?.getAttribute('data-out') ?? null; if (v !== was) { was = v; C.outs.push(v === null ? null : Number(v)); } }).observe(sky, { attributes: true, attributeFilter: ['data-out'] }); }
+  if (walk) new MutationObserver((l) => { C.wipes += l.filter((m) => m.attributeName === 'width').length; }).observe(walk, { attributes: true, attributeFilter: ['width'] }); new MutationObserver(() => { if (C.atLine === null && document.querySelector('.nomad-trace')) C.atLine = C.wipes; }).observe(document.body, { childList: true, subtree: true }); return { sky: !!sky, walk: !!walk, marks: Number(walk?.dataset.marks ?? 0) }; })()`;
+try {
+  await withHarness(async (app) => {
+    const ev = (js) => app.evalJs(js);
+    for (const [W, H] of [[2560, 1250], [1366, 768]]) for (const room of ['dark', 'light']) {
+      const tag = `[${W}, ${room === 'dark' ? 'night' : 'day'}]`;
+      try {
+        await app.emulateDpr(1, W, H); await app.goto('/'); await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-nomad','1'); localStorage.setItem('wrizo-nomad-doors-named','1'); localStorage.setItem('wrizo-theme','nomad'); null");
+        await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 }); await ev(`(() => { window.wrizoCreateJournalPage({ id: 'gc-p', text: ${J(say(215))}, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose', shelved: true }); window.wrizoFlushNow(); localStorage.setItem('wrizo-mode-page-gc-p', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/gc-p'); return true; })()`);
+        await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'her Page', timeout: 25000 }); await sleep(1800); await ev(`document.documentElement.setAttribute('data-room', '${room}'); null`); await app.waitFor(`document.documentElement.getAttribute('data-nomad-laid') === '${room === 'dark' ? 'night' : 'day'}'`, { label: 'the land', timeout: 30000 }).catch(() => {});
+        await app.waitFor(room === 'dark' ? "Number(document.querySelector('.nomad-heaven')?.dataset.out ?? 0) > 0" : "(() => { const c = document.querySelector('.nomad-prints'); return !!c && Number(c.dataset.marks ?? 0) > 0; })()", { label: 'what stands before the goal', timeout: 20000 }); await sleep(4000);
+        await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return true; })()"); const there = await ev(WATCH), stood = await ev('({ outs: [...window.__calm.outs], wipes: window.__calm.wipes })');
+        await app.cdp('Input.insertText', { text: ' ' + say(58) }); await sleep(120); for (let i = 0; i < 60; i += 1) { const ch = 'the lamp turned '[i % 16]; await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); await sleep(35); } const typing = await ev('({ outs: [...window.__calm.outs], wipes: window.__calm.wipes })');
+        if (room === 'dark') { await app.waitFor("!!document.querySelector('.nomad-lines[data-kind=\"goal\"]')", { label: 'the constellation', timeout: 20000 }).catch(() => {}); const lines = await ev("!!document.querySelector('.nomad-lines[data-kind=\"goal\"]')"); await app.waitFor("!document.querySelector('.nomad-lines[data-kind=\"goal\"]') && Number(document.querySelector('.nomad-heaven')?.dataset.out ?? 0) > 0", { label: 'the next stars', timeout: 20000 }).catch(() => {}); await sleep(300); const outs = await ev('window.__calm.outs');
+          ok(`${tag} B1 at the goal her counted stars rest before anything of the next map shows, and the next come after the constellation`, there.sky && lines && outs.length === 3 && outs[0] > 0 && outs[1] === 0 && outs[2] > 0, { there, lines, outs }); }
+        else { await app.waitFor("!!document.querySelector('.nomad-trace')", { label: 'the line over her walk', timeout: 30000 }).catch(() => {}); if (FRAMES) fs.writeFileSync(path.join(FRAMES, `calm-${W}-line.png`), Buffer.from(await app.screenshot(), 'base64')); const at = await ev('({ atLine: window.__calm.atLine, line: !!document.querySelector(".nomad-trace") })'); await app.waitFor("!document.querySelector('.nomad-trace')", { label: 'the line gone', timeout: 20000 }).catch(() => {}); await sleep(2500); const after = await ev("({ wipes: window.__calm.wipes, marks: Number(document.querySelector('.nomad-prints')?.dataset.marks ?? 0) })");
+          ok(`${tag} B2 her walk is not wiped once before the line runs over it; the next walk comes after`, there.walk && there.marks > 0 && at.line && at.atLine === 0 && after.wipes >= 1 && after.marks > 0, { there, at, after }); }
+        if (W === 2560) ok(`${tag} B3 nothing of it while she types`, J(stood) === J(typing), { stood, typing });
+      } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
+    }
+  });
+} catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
+console.log(`NOMAD-GOAL-CALM-DEC27 VERIFY: ${fails || count !== EXPECTED ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}, ${EXPECTED} expected`);
+process.exitCode = fails || count !== EXPECTED ? 1 : 0;
