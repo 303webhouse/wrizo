@@ -189,7 +189,8 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
               </label>
               {/* R4 (POLISH's audit, Nov 22): the button she presses turns disabled once no finds are left, and a row's Replace goes with its hit; a focused element that disappears or is disabled drops the focus to the body, so her next keys went nowhere. The focus goes back to the Replace field (it stays mounted) */}
               <div className="reorg-replace-acts">
-                <button type="button" data-replace-all disabled={!found.here.length || !s.repl} onClick={() => { doReplace(found.here); keepReplaceFocus(); }}>{fill(t('reorgReplaceAll'), { n: found.here.length })}</button>
+                {/* (Fable, Dec 27: a press that would do nothing is not there; nothing counts to zero) */}
+                {found.here.length > 0 && <button type="button" data-replace-all disabled={!s.repl} onClick={() => { doReplace(found.here); keepReplaceFocus(); }}>{fill(t('reorgReplaceAll'), { n: found.here.length })}</button>}
                 {s.canUndo && <button type="button" data-replace-undo onClick={() => doUndoReplace()}>{t('reorgReplaceUndo')}</button>}
               </div>
             </div>

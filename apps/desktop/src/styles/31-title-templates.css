@@ -23,6 +23,10 @@
 /* IMPORT REFERENCES (components/ImportReferences.tsx): a sheet over the window, so the page under it neither moves nor changes size. */
 .wz-refs-veil{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, #000 38%, transparent); z-index:60; }
 .wz-refs{ width:min(38em, 92vw); max-height:82vh; overflow:auto; display:flex; flex-direction:column; gap:.8em; padding:1.2em 1.4em; background:var(--paper, #f6f1e6); color:var(--ink-on-paper); border:1px solid color-mix(in srgb, var(--ink-on-paper) 25%, transparent); border-radius:8px; font-size:14px; outline:none; }
+/* no ring on a window: the keyboard's ring is for what she can press (Fable, Dec 27) */
+.wz-refs[tabindex]:focus, .wz-refs[tabindex]:focus-visible{ outline:none; }
+/* the found name, marked as the list beside it marks it; each look's own mark is named with that list's */
+.wz-rn-else mark{ background:color-mix(in srgb, var(--accent-rest, #C9A46B) 45%, transparent); color:inherit; }
 .wz-refs-head{ font-weight:600; }
 .wz-refs-file{ display:flex; gap:.8em; align-items:center; flex-wrap:wrap; }
 .wz-refs-file input[type='text']{ font:inherit; color:inherit; background:transparent; border:1px solid color-mix(in srgb, var(--ink-on-paper) 30%, transparent); border-radius:4px; padding:.25em .5em; }
