@@ -30,7 +30,7 @@ let tell: ((said: ReplaceSaid) => void) | null = null;
 export const tellReplaceStep = (fn: (said: ReplaceSaid) => void): void => { tell = fn; };
 
 /** the replacement for one find: an all-caps find of two letters or more is replaced in all caps (MARA to DELIA; Fable, Nov 22); otherwise a capital first letter is kept when what she typed starts in lower case */
-function keepCapital(found: string, put: string): string {
+export function keepCapital(found: string, put: string): string {
   const letters = found.replace(/\P{L}/gu, '');
   if ([...letters].length >= 2 && letters === letters.toUpperCase() && letters !== letters.toLowerCase()) return put.toUpperCase();
   const first = found.charAt(0);

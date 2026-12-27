@@ -2053,6 +2053,9 @@ export const CANONICAL_CHROME = {
   curledNone: 'No straight quotes on this Page.',
   reorgReplacedOne: 'Replaced one: “{q}” is now “{with}”.',
   reorgReplacedMany: 'Replaced {n} in this Doc: “{q}” is now “{with}”.',
+  // what Replace leaves on her Cards and in her notes (Fable, Dec 27)
+  reorgReplaceMoreOne: '1 more on Cards and in Notes.',
+  reorgReplaceMore: '{n} more on Cards and in Notes.',
   reorgReplaceUndone: 'Undone.',
   reorgReplaceUndoNo: 'Not undone: the words have changed since.',
   // the Tags tab of the search (T3, reorg/search/TagList.tsx)

@@ -5024,3 +5024,8 @@ tutorReadChosen@flux=It read the words you chose.
 tutorReadChosenAndNew=It read the words you chose, and what is new on the Page.
 tutorReadChosenAndNew@flux=It read the words you chose, and what is new on the Page.
 whoPlaceAbout=What is it like?
+# (TUTOR-B, Dec 27: what Replace leaves is said)
+reorgReplaceMoreOne=1 more on Cards and in Notes.
+reorgReplaceMoreOne@flux=1 more on Cards and in Notes.
+reorgReplaceMore={n} more on Cards and in Notes.
+reorgReplaceMore@flux={n} more on Cards and in Notes.
