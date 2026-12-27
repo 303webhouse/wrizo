@@ -171,7 +171,8 @@ const CARRIED = ['ear', 'horns', 'tusks', 'fins', 'fur'] as const;   // what a p
 export function choicesFor(who: Who, p: PartDef, held: Who = {}): Choice[] {
   if (p.id === 'weight') return WEIGHTS.map(({ value, word }) => { const w = { ...copy(who), weight: value }, on = Math.abs((who.weight ?? 0) - value) < 0.26; return { key: word, name: word, who: w, on, set: { weight: value }, shows: on ? who : w }; });
   // a tile shows what it is about (Fable, Dec 27, 3:13 am): the clothes and what goes below them are pictured without a coat over them, which the large one keeps
-  const bare = (w: Who): Who => (p.id === 'top' || p.id === 'bottom' ? { ...w, coat: null } : w);
+  // (and with empty hands in Clothes and Coats: a teapot stood in front of every obi; Fable, Dec 27, 3:45 am)
+  const bare = (w: Who): Who => (p.id === 'top' ? { ...w, coat: null, held: null } : p.id === 'bottom' ? { ...w, coat: null } : p.id === 'coat' ? { ...w, held: null } : w);
   return rowsFor(who, p).map((x) => {
     const w = copy(who), v = x.value !== undefined ? x.value : x.id;
     if (EXTRA_PART(p)) {
