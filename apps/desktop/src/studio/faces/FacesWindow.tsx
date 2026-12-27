@@ -31,7 +31,7 @@ const WORLD_WORD: Record<string, DeskTermId> = { any: 'facesAnyone', today: 'fac
 /** a sort's word: a world or "little or none" is the app's word; any other is the kit's own */
 const SORT_WORD: Record<string, DeskTermId> = { ...WORLD_WORD, None: 'facesLittle' };
 /** a world the app has no word for yet is called by the kit's id */
-const own = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+const byId = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 const LIGHTS: ReadonlyArray<[Light, DeskTermId, string]> = [
   ['day', 'facesDay', '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/>'],
   ['moon', 'facesMoon', '<path d="M19.5 14.3A8 8 0 1 1 9.7 4.5a6.4 6.4 0 0 0 9.8 9.8z"/>'],
@@ -200,7 +200,7 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
             <div className="wz-faces-ask">
               <p>{t('facesWho')}<small>{t(Object.keys(chosen).length ? 'facesHeld' : 'facesWhoSub')}</small></p>
               <span className="wz-faces-worlds" role="group" aria-label={t('facesWorld')}>
-                {worlds().map((w) => <button key={w} type="button" className="wz-faces-chip" data-faces-world={w} aria-pressed={world === w} onClick={() => { setWorld(w); setSeed((s) => s + 1); }}>{WORLD_WORD[w] ? t(WORLD_WORD[w]!) : own(w)}</button>)}
+                {worlds().map((w) => <button key={w} type="button" className="wz-faces-chip" data-faces-world={w} aria-pressed={world === w} onClick={() => { setWorld(w); setSeed((s) => s + 1); }}>{WORLD_WORD[w] ? t(WORLD_WORD[w]!) : byId(w)}</button>)}
                 {Object.keys(chosen).length > 0 && <button type="button" className="wz-faces-chip" data-faces-over="" onClick={startOver}>{t('facesStartOver')}</button>}
               </span>
             </div>
@@ -234,7 +234,7 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
               </div>
               {sorted && now && (
                 <div className="wz-faces-sorts" role="group" aria-label={t(PART_WORD[now.id])}>
-                  {kinds.map((k) => <button key={k || 'anywhere'} type="button" className="wz-faces-chip" data-faces-sort={k} aria-pressed={open === k} onClick={() => setSorts((s) => ({ ...s, [now.id]: k }))}>{k === '' ? t('facesAnywhere') : SORT_WORD[k] ? t(SORT_WORD[k]!) : own(k)}</button>)}
+                  {kinds.map((k) => <button key={k || 'anywhere'} type="button" className="wz-faces-chip" data-faces-sort={k} aria-pressed={open === k} onClick={() => setSorts((s) => ({ ...s, [now.id]: k }))}>{k === '' ? t('facesAnywhere') : SORT_WORD[k] ? t(SORT_WORD[k]!) : byId(k)}</button>)}
                 </div>
               )}
               {now && (
