@@ -16,7 +16,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-phone-row');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 500)}]`}`); };
-const WANT = 16;
+const WANT = 18;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -158,6 +158,30 @@ try {
     ok('R15 an empty place is the blank thing and one press, with no "Nothing here yet": Notes to a blank Note, Pages to a new Page, Open to a new Note', !bare.notes.words && bare.notes.blank === 'New Note' && bare.notes.then === '#/note:' && !bare.pages.words && bare.pages.blank === 'New Page' && bare.pages.then.startsWith('#/write') && !bare.open.words && bare.open.blank === 'New Note', bare);
     await openAt('/m/#/notes');
     ok('R16 without ?anew the old screens say what they said', await js("/Nothing here yet/.test(document.querySelector('.mc-main')?.textContent || '') && !document.querySelector('[data-blank]')"));
+    // THE PHONE'S OWN BACK (Fable, Dec 26, 10:49 pm): what lies over her page closes first and her page stays
+    const at = () => js("({ hash: location.hash, over: !!document.querySelector('[data-menu-row], [data-open-panel], [data-fog], .mc-note-places') })");
+    const back = async () => { await js('(() => { history.back(); return null; })()'); await sleep(700); };
+    // (each in its own try: where Back walks out of the app, as it did before the mend, the check says so and goes on to its verdict)
+    try {
+      await openAt('/m/?anew#/notes');
+      for (let i = 0; i < 6; i += 1) { await goto('#/desk'); await goto('#/notes'); }   // steps enough inside the app, so that a Back that walks too far fails here and does not leave it
+      await goto('#/library/docs');
+      const walk = [];
+      await tap('[data-row4] [data-menu]'); await back(); walk.push(await at());
+      await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="open"]'); await back(); walk.push(await at());
+      await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="new"]'); await back(); walk.push(await at());
+      await tap('[data-row4] [data-menu]'); await tap('[data-row4] [data-menu]');   // shut by a press: it leaves no step behind
+      await back(); walk.push(await at());
+      await goto('#/library/docs');
+      await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="notes"]', 700); walk.push(await at()); await back(); walk.push(await at());
+      ok('R17 the phone\'s Back closes the Menu, Open and New and leaves her page, every time; shut or used, the Menu leaves no dead step behind', walk.slice(0, 3).every((w) => w.hash.startsWith('#/library') && !w.over) && walk[3].hash.startsWith('#/notes') && walk[4].hash.startsWith('#/notes') && walk[5].hash.startsWith('#/library') && !walk[5].over, walk);
+    } catch (e) { ok('R17 the phone\'s Back closes the Menu, Open and New and leaves her page', false, e.message); }
+    try {
+      await openAt('/m/?anew');
+      await goto('#/notes'); await goto('#/note');   // (a step inside the app behind the Note)
+      await tap('[data-note-kept]'); const chooser = await at(); await back(); const after = await at();
+      ok('R18 Back closes "Kept in" too, and the Note stays', chooser.over && !after.over && after.hash === '#/note', { chooser, after });
+    } catch (e) { ok('R18 Back closes "Kept in" too, and the Note stays', false, e.message); }
     await openAt('/m/?anew#/desk');
     await goto('#/write');
     ok('R8 on a page she is writing there is no row', !(await js("!!document.querySelector('[data-row4]')")));
