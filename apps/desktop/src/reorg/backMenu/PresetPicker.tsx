@@ -18,6 +18,7 @@ import { DECKS } from '../../decks/library';
 import { PRESETS, presetParts } from '../docKinds';
 import { DOOR_FAMILY, DOOR_LISTS, isListed, libraryItems, type ListedDoor } from '../doors/doorData';
 import type { BuiltInCard, BuiltInDoor } from './builtInDoors';
+import { nameRead } from '../../store/plainQuotes';
 
 // a preset's own window and the presets for Notes open on a press
 const PresetEditor = later(11, () => import('./PresetEditor').then((m) => m.PresetEditor), (p) => p.onClose());
@@ -143,8 +144,8 @@ export function PresetPicker({ bring, title, action, onUse, onDoor, onMakeBuiltI
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const q = query.trim().toLowerCase();
-  const shown = q ? all.filter((x) => nameOf(x).toLowerCase().includes(q)) : all;
+  const q = nameRead(query.trim());
+  const shown = q ? all.filter((x) => nameRead(nameOf(x)).includes(q)) : all;
   const count = (n: number, one: DeskTermId, many: DeskTermId): string => (n === 1 ? t(one) : t(many).replace('{n}', String(n)));
   // a New Page door's presets: its own five in the rail's order, then the rest of its family
   const pageCards = (d: ListedDoor): BuiltInCard[] => [...DOOR_LISTS[d], ...libraryItems(t, DECKS).filter((x) => x.kind === 'preset' && x.family === DOOR_FAMILY[d] && !(DOOR_LISTS[d] as readonly string[]).includes(x.id)).map((x) => x.id)]
@@ -160,7 +161,7 @@ export function PresetPicker({ bring, title, action, onUse, onDoor, onMakeBuiltI
     ? { id: d, word: t(word), path, cards: () => pageCards(d), use: onMakeBuiltIn }
     : { id: d, word: t(word), path, go: () => onDoor(d) })));
   const door = column?.find((d) => d.id === doorId && d.cards) ?? null;
-  const builtIns = (door?.cards?.() ?? []).filter((x) => !q || x.name.toLowerCase().includes(q));
+  const builtIns = (door?.cards?.() ?? []).filter((x) => !q || nameRead(x.name).includes(q));
   const builtIn = builtIns.find((x) => x.id === pickedBuiltIn) ?? builtIns[0] ?? null;
   const goTo = (next: string | null): void => {
     if (onDoor && next && next !== doorId && isListed(next as PickerDoor)) noteDoor(`new:${next as ListedDoor}`);

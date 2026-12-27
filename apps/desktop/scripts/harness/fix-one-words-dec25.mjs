@@ -7,7 +7,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 600)}`}`); };
-const TRACKER = "Use the Theme's Progress Tracker";
+const TRACKER = "Use the Theme’s Progress Tracker";
+// SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+//> const TRACKER = "Use the Theme's Progress Tracker";
 try {
   await withHarness(async (app) => {
     const js = (e) => app.evalJs(e);

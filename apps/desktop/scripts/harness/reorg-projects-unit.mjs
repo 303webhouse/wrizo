@@ -56,7 +56,9 @@ const ARRIVES = {
   novel: [['Novel(novel)'], ['Character Study(character-study)']],
   memoir: [['Memoir(memoir)'], ['Timeline(timeline)', 'Memory Map(memory-map)']],
   screenplay: [['Feature(screenplay-feature)'], ['Fifteen Beats', 'Character Study(character-study)']],
-  grant: [['Grant Application(grant-application)'], ['Grant(grant)', "Funder's Guidelines"]],
+  grant: [['Grant Application(grant-application)'], ['Grant(grant)', "Funder’s Guidelines"]],
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> grant: [['Grant Application(grant-application)'], ['Grant(grant)', "Funder's Guidelines"]],
 };
 // THE TERM PAPER (PRESETS-B, Dec 26): a Class Essay's Sections behind a Title Page, where a paper's style makes its own first page
 ARRIVES['term-paper'] = [['Term Paper(class-essay)'], ['Narrow My Question(narrow-my-question)']];

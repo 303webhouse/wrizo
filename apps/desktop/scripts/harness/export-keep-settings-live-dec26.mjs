@@ -70,7 +70,9 @@ try {
     const before = await entry('loose'), otherWas = J(await entry('other'));
     const up = await open();
     const r1 = await rows();
-    ok('S1 premise: a Page that never chose opens as the Page has it, and the line says her picks are kept', up && !r1.back && r1.paper === 'letter' && r1.note === "Kept for this Page's files. Your Pages stay as they are." && !before.pageSettings?.export?.picks, { up, r1, before: before.pageSettings });
+    ok('S1 premise: a Page that never chose opens as the Page has it, and the line says her picks are kept', up && !r1.back && r1.paper === 'letter' && r1.note === "Kept for this Page’s files. Your Pages stay as they are." && !before.pageSettings?.export?.picks, { up, r1, before: before.pageSettings });
+    // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+    //> ok('S1 premise: a Page that never chose opens as the Page has it, and the line says her picks are kept', up && !r1.back && r1.paper === 'letter' && r1.note === "Kept for this Page's files. Your Pages stay as they are." && !before.pageSettings?.export?.picks, { up, r1, before: before.pageSettings });
 
     await press(`${W} [data-format-face]`, 700); await press(`${W} [data-format-faces] [data-format-pick="Lora"]`, 600);
     await press(`${W} [data-format-paper]`, 600); await press(`${W} [data-format-papers] [data-format-pick="a4"]`, 600);
