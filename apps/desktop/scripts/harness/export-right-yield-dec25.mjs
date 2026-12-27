@@ -48,7 +48,7 @@ const MEASURE = `(() => {
   const lines = [...document.querySelectorAll('.script-el[data-doc-index]')].map((e) => Math.round(e.getBoundingClientRect().height / px));
   const sel = getSelection(); const el = sel && sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement).closest('.script-el[data-doc-index]');
   const cr = cap ? cap.getBoundingClientRect() : null; const er = el ? el.getBoundingClientRect() : null;
-  return { vw: innerWidth, open: !!panel && panel.getAttribute('data-open') === 'true', front: !!document.querySelector('.wz-sliver[data-open="true"]'), col: R(col), cap: R(cap), sheet: R(sheet), panel: R(panel), x: R(x), icons: R(icons), one: one.length ? one.map((q) => [q.left, q.top, q.right, q.bottom].map(Math.round)) : null,
+  return { vw: innerWidth, open: !!panel && panel.getAttribute('data-open') === 'true', front: !!document.querySelector('.wz-sliver[data-open="true"]'), col: R(col), cap: R(cap), sheet: R(sheet), panel: R(panel), x: R(x), icons: R(icons), slide: R(document.querySelector('.wz-tutor-panel[data-open="true"] .wz-drawer-slide')), one: one.length ? one.map((q) => [q.left, q.top, q.right, q.bottom].map(Math.round)) : null,
     scroll: cap ? Math.round(cap.scrollTop) : null, px: Math.round(px * 100) / 100, lines: lines.join(''), n: lines.length, caret: el ? el.dataset.docIndex + ':' + sel.anchorOffset : null, caretTop: er && cr ? Math.round(er.top - cr.top) : null,
     seen: !!(er && cr && er.top >= cr.top - 1 && er.bottom <= cr.bottom + 1) };
 })()`;
@@ -122,7 +122,7 @@ try { await withHarness(async (app) => {
     if (!ready) { ok(`${tag}: the page is scrolled, holds a caret, and the right menu opens`, false, J({ opened, shut: { col: shut.col, scroll: shut.scroll, caret: shut.caret }, open: open.open })); continue; }
     const wide = open.panel[2] - open.panel[0];
     if (small) {
-      ok(`RY1 [${tag}]: the menu is at least 320 wide, whole in the window, and lies on no part of the sheet or of the sheet's icons`, wide >= 318 && open.panel[2] <= open.vw + 1 && open.panel[0] >= open.col[2] - 1 && (open.one ? open.one.every((q) => q[2] <= open.panel[0] || q[0] >= open.panel[2] || q[3] <= open.panel[1] || q[1] >= open.panel[3]) : !!open.icons && open.icons[0] >= open.col[2] - 2), J({ panel: open.panel, col: open.col, icons: open.icons, one: open.one, wide }));
+      ok(`RY1 [${tag}]: the menu is at least 320 wide, whole in the window, and lies on no part of the sheet or of the sheet's icons`, wide >= 318 && open.panel[2] <= open.vw + 1 && open.panel[0] >= open.col[2] - 1 && (open.one ? open.one.every((q) => !open.slide || q[2] <= open.slide[0] || q[0] >= open.slide[2] || q[3] <= open.slide[1] || q[1] >= open.slide[3]) : !!open.icons && open.icons[0] >= open.col[2] - 2), J({ panel: open.panel, col: open.col, icons: open.icons, one: open.one, slide: open.slide, wide }));
       ok(`RY2 [${tag}]: the left edge and top do not move, and the right edge gives the room`, Math.abs(open.col[0] - shut.col[0]) <= 1 && Math.abs(open.cap[1] - shut.cap[1]) <= 1 && open.col[2] <= shut.col[2] - (w === 1366 ? 20 : 0), J({ shut: [shut.col, shut.cap], open: [open.col, open.cap] }));
     } else {
       ok(`RY6 [${tag}]: the page does not move, and the menu is whole beside it`, J(open.col) === J(shut.col) && open.panel[0] >= open.col[2] - 1 && open.panel[2] <= open.vw + 1 && wide >= 300, J({ shut: shut.col, open: open.col, panel: open.panel }));

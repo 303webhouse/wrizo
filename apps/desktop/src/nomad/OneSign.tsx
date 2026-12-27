@@ -28,11 +28,13 @@ function wordsBox(): Box | null {
 }
 /** The open menus, as she sees them. */
 const PANES = '.wz-sliver[data-open="true"] .wz-drawer-slide, .wz-tutor-panel[data-open="true"] :is(.wz-drawer-slide, .reorg-search)';
+/** What drops out of a menu's head past its foot: the Plan's presets, a Section's presets. */
+const DROPS = ':is(.wz-sliver[data-open="true"], .wz-tutor-panel[data-open="true"]) :is(.wz-back-plan-preset-list, .reorg-dockind-menu)';
 const wide = (b: Box, by: number): Box => ({ left: b.left - by, top: b.top - by, right: b.right + by, bottom: b.bottom + by });
 /** What it never lies over: her words, the rail, the top row; and, `menus`, whatever is open: the pane she sees, not the box it stands in, which runs to the Page's foot (the sign stepped aside for nothing). */
 function inTheWay(menus: boolean): Box[] {
   const words = wordsBox(), all: (Box | null)[] = [words && wide(words, CLEAR), seen(document.querySelector('.desk-frame-strip')), seen(document.querySelector('.reorg-top'))];
-  if (menus) for (const q of [PANES, '.wz-cascade-panel:not([data-visible="false"])', '.wz-cascade-survey']) all.push(...[...document.querySelectorAll(q)].map(seen));
+  if (menus) for (const q of [PANES, DROPS, '.wz-cascade-panel:not([data-visible="false"])', '.wz-cascade-survey']) all.push(...[...document.querySelectorAll(q)].map(seen));
   return all.filter((b): b is Box => !!b);
 }
 
@@ -87,22 +89,25 @@ export default function OneSign() {
   // the menus and the Page take a third of a second to come to rest
   useLayoutEffect(() => { settle(); const later = [120, 340, 700].map((ms) => window.setTimeout(settle, ms)); return () => later.forEach((n) => window.clearTimeout(n)); }, [settle, open, ring, row]);
   useEffect(() => {
-    let soon = 0;
-    const again = (): void => { if (!soon) soon = window.setTimeout(() => { soon = 0; if (document.documentElement.getAttribute('data-wz-writing') !== 'true') settle(); }, 30); };
+    let soon = 0, later = 0;
+    const calm = (): void => { if (document.documentElement.getAttribute('data-wz-writing') !== 'true') settle(); };
+    // (and once more when the Page has come to rest: in a window made smaller the sign was laid beside words that had not moved yet)
+    const again = (): void => { if (!soon) soon = window.setTimeout(() => { soon = 0; calm(); }, 30); window.clearTimeout(later); later = window.setTimeout(calm, 450); };
     const stage = host.current?.closest('.desk-frame')?.querySelector('.desk-frame-stage');
     const beside = new MutationObserver(again);
     if (stage) beside.observe(stage, { attributes: true, attributeFilter: ['data-split', 'data-yield'] });
     window.addEventListener('resize', again); document.addEventListener('wz-board-moved', again); document.addEventListener('wz-rail-popout', again);
-    return () => { window.clearTimeout(soon); beside.disconnect(); window.removeEventListener('resize', again); document.removeEventListener('wz-board-moved', again); document.removeEventListener('wz-rail-popout', again); };
+    return () => { window.clearTimeout(soon); window.clearTimeout(later); beside.disconnect(); window.removeEventListener('resize', again); document.removeEventListener('wz-board-moved', again); document.removeEventListener('wz-rail-popout', again); };
   }, [settle]);
 
   // a menu grows and shrinks while it stands (a Plan filled from a preset, a list unfolded): the signs step off it again. Asked of the panes themselves, and not while she writes
   useEffect(() => {
     if (!open) return undefined;
     let soon = 0;
-    const grew = new ResizeObserver(() => { window.clearTimeout(soon); soon = window.setTimeout(() => { if (document.documentElement.getAttribute('data-wz-writing') !== 'true') settle(); }, 40); });
-    document.querySelectorAll(PANES).forEach((e) => grew.observe(e));
-    return () => { window.clearTimeout(soon); grew.disconnect(); };
+    const look = (): void => { window.clearTimeout(soon); soon = window.setTimeout(() => { if (document.documentElement.getAttribute('data-wz-writing') !== 'true') settle(); }, 40); };
+    const grew = new ResizeObserver(look), dropped = new MutationObserver(look);
+    document.querySelectorAll(PANES).forEach((e) => { grew.observe(e); dropped.observe(e, { childList: true, subtree: true }); });
+    return () => { window.clearTimeout(soon); grew.disconnect(); dropped.disconnect(); };
   }, [open, settle]);
 
   const shut = (): void => { for (const r of opened) { if (r.board && r.side === 'left') r.press(r.value); else closeDrawer(r.side === 'left' ? 'tools' : 'tutor'); } setRing(false); if (byKey.current) button.current?.focus({ preventScroll: true }); };

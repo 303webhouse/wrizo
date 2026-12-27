@@ -3,11 +3,12 @@
 :root[data-nomad-one-on] :is([data-edge]:not([data-edge='board'])) > :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']{ display:none !important; }
 :root[data-nomad-one-on] :is(.wz-edge-left[data-board-strip], .wz-edge-right){ display:none; }
 .nomad-one[data-away]{ display:none; }
-.nomad-one-sign, .nomad-one-of{ font-size:inherit; position:fixed; z-index:70; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0; border:1.5px solid currentColor; border-radius:50%; background:none; color:var(--nomad-ink); translate:-50% -50%; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.nomad-one-sign, .nomad-one-of{ font-size:inherit; position:fixed; z-index:54; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0; border:1.5px solid currentColor; border-radius:50%; background:none; color:var(--nomad-ink); translate:-50% -50%; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .nomad-one-sign{ width:60px; height:60px; touch-action:none; }
 .nomad-one-sign > svg{ display:block; pointer-events:none; }
 .nomad-one[data-arc] .nomad-one-sign{ background:color-mix(in srgb, var(--nomad-ink) 22%, transparent); }
 .nomad-one-sign[data-on='true']{ color:var(--nomad-act); }
+/* (54: a step under the menus, 13-desk-frame.css 55 and 56, so that what drops out of one lies over the signs and takes the press) */
 /* an open menu's own sign, as its tab was */
 .nomad-one-of[data-on], .nomad-one-of[data-on] > span{ color:var(--nomad-act); }
 :root[data-nomad-room='light'] .nomad-one-of[data-on] > span{ color:var(--nomad-act-word); }
