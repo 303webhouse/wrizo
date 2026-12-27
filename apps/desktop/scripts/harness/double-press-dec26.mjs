@@ -30,7 +30,14 @@ try {
       for (const [name, sel, before] of things) {
         await page(); if (before) await before(); let p = await ev(MID(sel)); if (!p) { bad.push([name, 'not there']); continue; }
         await once(p); await sleep(1000); const one = await ev(STATE);
-        await page(); if (before) await before(); p = await ev(MID(sel)); await once(p); await sleep(130); await once(p); await sleep(1000); const two = await ev(STATE);
+        // two presses that a busy machine let come more than 0.4 s apart are no double click: taken again
+        let two = null;
+        for (let i = 0; i < 5; i += 1) {
+          await page(); if (before) await before(); p = await ev(MID(sel));
+          await ev("window.__dd = []; addEventListener('mousedown', (e) => window.__dd.push(e.timeStamp), true); null");
+          await once(p); await sleep(90); await once(p); await sleep(1000); two = await ev(STATE);
+          const at = await ev('window.__dd'); if (at.length === 2 && at[1] - at[0] < 400) break;
+        }
         if (J(one) !== J(two)) bad.push([name, one, two]);
       }
       ok(`${tag} DD1 two presses leave what one press leaves, on each of six things`, bad.length === 0, bad);
