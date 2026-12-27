@@ -94,7 +94,9 @@ try {
     await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="new"]');
     const news = await js("[...document.querySelectorAll('[data-menu-row]')].map((e) => e.dataset.menuRow).join()");
     await tap('[data-menu-row="note"]'); await sleep(300);
-    const note = await js("!!document.querySelector('#mc-note')");
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; the phone brief, 3): New > Note opens the Note's own screen, not the old sheet. As it stood:
+    //> const note = await js("!!document.querySelector('#mc-note')");
+    const note = await js("!!document.querySelector('[data-note-text]')");
     ok('R6 a row takes her there and shuts the menu; New swaps the list for Note and Page, with New beneath; Note opens one', atNotes.hash.startsWith('#/notes') && atNotes.shut && news === 'note,page,new' && note, { atNotes, news, note });
     await openAt('/m/?anew#/desk');
     await js("window.__picked = 0; const was = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') { window.__picked += 1; return; } return was.call(this); }; null");

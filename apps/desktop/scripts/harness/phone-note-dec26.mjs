@@ -101,9 +101,11 @@ try {
     ok('N4 the plus, there once the Note has something, starts a blank one; the other stays kept', plus && fresh === '', { plus, fresh });
 
     await type('Eleven aboard, he says.'); await sleep(700); await toNotes(); await seenOn('Eleven aboard');
-    await js("(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('wrizo.mobile.note.')) { const v = JSON.parse(localStorage.getItem(k)); v.at -= 11 * 60 * 1000; localStorage.setItem(k, JSON.stringify(v)); } return null; })()");
+    // eleven minutes on: the clock the app reads is put ahead for the next opening (nothing of hers is written by the check)
+    const clock = await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'const was = Date.now.bind(Date); Date.now = () => was() + 11 * 60 * 1000;' });
     await openAt('/m/?anew');
     const late = await words();
+    await app.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: clock.identifier });
     ok('N5 after ten minutes it opens blank, the old one in Notes', late === '', { late });
 
     await type('Low water at four.'); await sleep(500);

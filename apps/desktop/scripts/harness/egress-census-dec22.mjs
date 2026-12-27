@@ -69,6 +69,8 @@ const SEEING = {
   'reorg/worldPackFiles.ts': 'THE WORLD PACK: her World\'s Boards as a file, at her press in the Export window, handed to the browser\'s own download. store/worldPack.ts and store/worldFolder.ts say what goes: her Cards\' words and fields, never a comment, a tag, a Card of the Tutor\'s words or a kept person\'s parts',
   'mobile/Companion.tsx': 'the phone\'s capture: a note she writes on the phone, sent to her own account (a note, not a Page\'s words to anyone else)',
   'mobile/sendNote.ts': 'sends a captured note to her own account',
+  // (MOBILE-B, Dec 26: the phone's Note, where the app opens)
+  'mobile/PhoneNote.tsx': 'THE PHONE\'S NOTE: her picture shown on her own screen from an object URL, and a Board\'s name read for "Kept in". This file sends nothing: the note goes by mobile/sendNote.ts, to her own account',
   'reorg/publishing.ts': 'THE EXPORT AND PUBLISH ROAD (also a words road, E4, and a settings road, E5)',
   'store/api.ts': 'her own account\'s sync transport: all her data, to her account, by design; the AI\'s request is built from pageText and the selection alone (E2)',
   'store/pdfWriter.ts': 'writes a PDF file at her act, from the text its caller passes (the roads of E4 are its callers)',
