@@ -54,7 +54,9 @@ try {
       ok(`${tag} SS3 in the Trash "3 Cards" heads Restore and Delete for Good`, J(bin) === J([['3 Cards', true], ['Restore', false], ['Delete for Good', false]]), bin);
 
       await press(await line('Delete for Good'), { wait: 500 }); const last = await ask(); await esc(); const still = [await hand(), (await cards()).length];
-      ok(`${tag} SS4 Delete for Good asks with the number, offers no "Don't ask me again", and Escape keeps her hand`, last?.title === 'Delete 3 Cards for good?' && last.tick === false && J(still) === J(['3', 4]), { last, still });
+      // SUPERSEDED (TUTOR-B; Fable, Dec 27, 5:14 am, the small windows: an ask that is for good says what goes, by kind). As it stood:
+      //> ok(`${tag} SS4 Delete for Good asks with the number, offers no "Don't ask me again", and Escape keeps her hand`, last?.title === 'Delete 3 Cards for good?' && last.tick === false && J(still) === J(['3', 4]), { last, still });
+      ok(`${tag} SS4 Delete for Good asks with the number, offers no "Don't ask me again", and Escape keeps her hand`, last?.title === 'Delete 3 Pages for good?' && last.tick === false && J(still) === J(['3', 4]), { last, still });
 
       await press(await find(three[0]), { right: true }); await press(await line('Restore'), { wait: 1600 }); const bin2 = (await cards()).map((c) => c.said); await sleep(1500);
       await board('#/shelf-board'); const home = (await cards()).map((c) => c.said);

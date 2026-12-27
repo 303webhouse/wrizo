@@ -26,8 +26,10 @@ export function RenameElsewhere({ entry, from, to, onDone, onClose }: { entry: J
       <div ref={box} tabIndex={-1} className="wz-refs wz-win" role="dialog" aria-modal="true" aria-label={t('scriptRename')}
         onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); onClose(); } if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); go(); } }}>
         <div className="wz-refs-head wz-win-head">{t('scriptRename')}</div>
-        <label className="wz-refs-file"><span>{t('scriptRenameOld')}</span><input type="text" data-rename-else-old="" value={was} maxLength={60} onChange={(e) => setWas(e.target.value)} /></label>
-        <label className="wz-refs-file"><span>{t('scriptRenameNew')}</span><input type="text" data-rename-else-new="" value={now} maxLength={60} onChange={(e) => setNow(e.target.value)} /></label>
+        <div className="wz-win-pairs">
+          <label className="wz-refs-file"><span>{t('scriptRenameOld')}</span><input type="text" data-rename-else-old="" value={was} maxLength={60} onChange={(e) => setWas(e.target.value)} /></label>
+          <label className="wz-refs-file"><span>{t('scriptRenameNew')}</span><input type="text" data-rename-else-new="" value={now} maxLength={60} onChange={(e) => setNow(e.target.value)} /></label>
+        </div>
         <ul className="wz-refs-list wz-rn-else">
           {places.map((p) => {
             const words = [p.title, p.text].filter(Boolean).join(' · '), at = findAll(words, was.trim())[0] ?? 0, [before, hit, after] = snippet(words, at, was.trim().length);

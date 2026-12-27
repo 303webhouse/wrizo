@@ -38,7 +38,10 @@ await withHarness(async (app) => {
     const inner = d.querySelector('.board-sheet-inner').getBoundingClientRect();
     const held = document.activeElement, hs = held ? getComputedStyle(held) : null;
     return { head: title.textContent.trim(), first: rows[0]?.hasAttribute('data-place-new') ?? false, holds: held === rows[0], n: rows.length,
-      faces: [title, ...words].every((e) => getComputedStyle(e).fontFamily === face), face,
+      // SUPERSEDED (TUTOR-B; Fable, Dec 27, 5:14 am, the small windows: the head's letter is the Export window's, the rows' the menus'). As it stood:
+      //> faces: [title, ...words].every((e) => getComputedStyle(e).fontFamily === face), face,
+      faces: words.every((e) => getComputedStyle(e).fontFamily === face), face, newLast: rows[rows.length - 1]?.hasAttribute('data-place-new') ?? false,
+      titled: (() => { const p = document.createElement('i'); p.style.fontFamily = document.documentElement.getAttribute('data-theme') === 'plateau' ? 'var(--font-contentLabel)' : 'var(--font-chromeLabel)'; d.appendChild(p); const f = getComputedStyle(p).fontFamily; p.remove(); return getComputedStyle(title).fontFamily === f; })(),
       titleLeft: left(title), lefts: words.map(left),
       mark: hs ? { outline: hs.outlineStyle, shadow: hs.boxShadow, under: hs.borderBottomWidth, ground: hs.backgroundColor } : null,
       whole: inner.left >= 0 && inner.top >= 0 && inner.right <= innerWidth && inner.bottom <= innerHeight,
@@ -74,8 +77,12 @@ await withHarness(async (app) => {
   }
   const say = (f) => seen.map((s) => [s.theme, s.w, s.at ? f(s) : null]);
   const all = (f) => seen.length === 9 && seen.every((s) => { try { return !!f(s); } catch { return false; } });
-  ok('W1 the window is headed "A Page", and + New Page is its first row and holds the keyboard', all((s) => s.at.head === 'A Page' && s.at.first && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
-  ok('W2 its title and every row are written in the menus\' face', all((s) => s.at.faces), say((s) => s.at.face));
+  // SUPERSEDED (TUTOR-B; Fable, Dec 27, 5:14 am, the small windows: its head is "Add a Page", and in a list the new one comes last with its plus). As it stood:
+  //> ok('W1 the window is headed "A Page", and + New Page is its first row and holds the keyboard', all((s) => s.at.head === 'A Page' && s.at.first && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
+  ok('W1 the window is headed "Add a Page", + New Page is its last row, and the first Page holds the keyboard', all((s) => s.at.head === 'Add a Page' && s.at.newLast && s.at.holds && s.at.n >= 5), say((s) => [s.at.head, s.at.first, s.at.holds, s.at.n]));
+  // SUPERSEDED (TUTOR-B; Fable, Dec 27, 5:14 am, the small windows: a window's head is in the Export window's letter, its rows in the menus'). As it stood:
+  //> ok('W2 its title and every row are written in the menus\' face', all((s) => s.at.faces), say((s) => s.at.face));
+  ok('W2 its title is written in the windows\' letter and every row in the menus\' face', all((s) => s.at.titled && s.at.faces), say((s) => s.at.face));
   ok('W3 every row\'s words start where the title starts', all((s) => s.at.lefts.every((x) => Math.abs(x - s.at.titleLeft) <= 1)), say((s) => [s.at.titleLeft, s.at.lefts]));
   ok('W4 the row that holds the keyboard is marked as in a menu: its ground lifts, no line under it', all((s) => [s.second.mark].every((m) => m && m.outline === 'none' && m.shadow === 'none' && m.under === '0px' && !/, 0\)$/.test(m.ground) && m.ground !== 'transparent')), say((s) => [s.at.mark, s.second.mark]));
   ok('W5 the window stands whole at every size, its rows seen and reached', all((s) => s.at.whole && s.at.reached), say((s) => [s.at.whole, s.at.reached]));
