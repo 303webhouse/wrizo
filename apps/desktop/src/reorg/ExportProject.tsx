@@ -17,7 +17,7 @@ import { authorOf, type BookPicks, type Cover } from './bookCover';
 import { jpegUrl } from '../store/figureOut';
 import { PrintWith } from './printPages';
 import { ExportBefore, useLeftOut } from './ExportBefore';
-import type { Held } from './leftOut';
+import { heldOf } from './leftOut';
 import { WAYS } from './ExportWindow';
 import type { PdfPage } from '../store/prosePdf';
 import { ExportDrawingNote } from './ExportDrawingNote';
@@ -118,7 +118,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
   const views = asBook && way === 'pdf' && pages?.length ? bookViews(pages) : null, view = views?.[Math.min(at, views.length - 1)], steps = views?.length ?? pages?.length ?? 0;
   const firstWords = doc.parts.find((p) => p.words > 0) ?? {};
   // NO FILE WITHOUT HER WORDS (reorg/leftOut.ts): each ticked Page's Sections with words are held against what a way out is about to write
-  const heldNow = (): Held[] => { const of = new Map(going.flatMap((g) => g.ids.map((id) => [id, g.name] as const))); return read.doc.parts.filter((p) => p.words > 0 && of.has(p.id)).map((p) => ({ id: p.id, name: p.heading || of.get(p.id) || t('reorgUntitled'), text: p.txt })); };
+  const heldNow = () => { const of = new Map(going.flatMap((g) => g.ids.map((id) => [id, g.name] as const))); return heldOf(read.doc.parts.filter((p) => of.has(p.id)).map((p) => ({ ...p, heading: p.heading || of.get(p.id)! })), t('reorgUntitled')); };
   const writing = (w: ProseKind) => [w, offKey, JSON.stringify(format)].join('|');
   const held = gate.told(writing(way));
   const toSection = (id: string) => { const key = going.find((g) => g.ids.includes(id))?.key; setShut(false); requestAnimationFrame(() => requestAnimationFrame(() => winRef.current?.querySelector<HTMLElement>(`[data-export-page="${key}"] input`)?.focus())); };

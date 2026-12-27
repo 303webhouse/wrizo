@@ -26,7 +26,7 @@ import { PrintWith } from './printPages';
 import { changesFacts, changesPreview, keptDoc } from './changesOut';
 import type { SubmissionFace } from '../store/submissionFacts';
 import { ExportBefore, useLeftOut } from './ExportBefore';
-import type { Held } from './leftOut';
+import { heldOf } from './leftOut';
 import { projectWithPages } from './publishProject';
 import { fromWorld } from './exportWorld';
 import { toWorldSection } from './worldDoor';
@@ -239,7 +239,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   const before = beforeExport(facts, off, attached.size, unattached);
   const words = chosen.reduce((n, p) => n + p.words, 0);
   // NO FILE WITHOUT HER WORDS (reorg/leftOut.ts): the ticked Sections with words are held against what a way out is about to write. Anything that changes the file asks again
-  const heldNow = (): Held[] => chosen.filter((p) => p.words > 0).map((p) => ({ id: p.id, name: p.heading || t('reorgUntitled'), text: p.txt }));
+  const heldNow = () => heldOf(chosen, t('reorgUntitled'));
   const writing = (w: Way) => [w, offKey, attachKey, submit, withHers, showing, !!plan, JSON.stringify(format)].join('|');
   const held = gate.told(writing(way));
   const own = doc.name.trim();
