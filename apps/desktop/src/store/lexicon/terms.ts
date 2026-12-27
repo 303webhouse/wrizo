@@ -1222,7 +1222,7 @@ export type DeskTermId =
   | 'mobileSend'
   | 'mobileNote'
   | 'mobileMobile'
-  | 'mobileMenu' | 'mobileNewNote' | 'mobileNew' | 'mobileOpen' | 'mobilePages' | 'mobileSearch' | 'mobilePage' | 'mobileNewCard' | 'mobileKeptIn' | 'mobileDraw' | 'mobileMostRecent' | 'mobileKeyboard'
+  | 'mobileMenu' | 'mobileMinimalView' | 'mobileAccount' | 'mobilePhotos' | 'mobilePhotosSmaller' | 'mobileLogOutHeld' | 'mobileLogOutHeldOne' | 'mobileNewNote' | 'mobileNew' | 'mobileOpen' | 'mobilePages' | 'mobileSearch' | 'mobilePage' | 'mobileNewCard' | 'mobileKeptIn' | 'mobileDraw' | 'mobileMostRecent' | 'mobileKeyboard'
   | 'mobileWaiting'
   | 'mobileShowAs'
   | 'mobileWall'

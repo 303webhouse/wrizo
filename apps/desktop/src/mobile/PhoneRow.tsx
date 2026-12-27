@@ -12,10 +12,11 @@ export { ANEW_ON, anewOn } from './anew';
 export type RowButton = { key: string; word: string; mark: MarkName; onPress: () => void; data?: Record<string, string>; className?: string; /** done in her very press (a phone opens its picker only so) */ now?: boolean };
 type MenuRow = { key: string; word: DeskTermId; mark: MarkName; onPress?: () => void; opens?: 'new' | 'open'; gap?: boolean };
 
-export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages, onSearch }: {
+export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages, onSearch, onThemes, onSettings, minimal, onMinimal }: {
   t: (term: DeskTermId) => string; buttons: RowButton[];
   /** what Open lays out above the list; `leave` shuts the Menu and goes */ recent: (leave: (act: () => void) => void) => ReactNode;
   onNote: () => void; onPage: () => void; onNotes: () => void; onPages: () => void; onSearch: () => void;
+  /** Themes, Settings and Minimal View (VISUAL-B; PhoneThemes.tsx, PhoneSettings.tsx) */ onThemes: () => void; onSettings: () => void; minimal: boolean; onMinimal: () => void;
 }): ReactNode {
   const [sub, setSub] = useState<'list' | 'new' | 'open' | null>(null);
   // the phone's own Back closes the Menu, Open and New before it moves her anywhere (./backCloses.ts)
@@ -34,6 +35,9 @@ export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages,
     { key: 'notes', word: 'drawerPlaceNotes', mark: 'notes', onPress: onNotes, gap: true },
     { key: 'pages', word: 'mobilePages', mark: 'pages', onPress: onPages },
     { key: 'search', word: 'mobileSearch', mark: 'find', onPress: onSearch },
+    { key: 'themes', word: 'stripChangeTheme', mark: 'themes', onPress: onThemes, gap: true },
+    { key: 'settings', word: 'stripSettings', mark: 'settings', onPress: onSettings },
+    { key: 'minimal', word: 'mobileMinimalView', mark: 'min', onPress: onMinimal },
   ];
   // New keeps its own row, lit, nearest the thumb; what it opens stands above it
   const news: MenuRow[] = [
@@ -54,8 +58,8 @@ export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages,
       {sub && (
         <div className="mc-list4" role="menu" aria-label={t('mobileMenu')} onKeyDown={(e) => { if (e.key === 'Escape') shut(); }}>
           {rows.map((r, i) => (
-            <button key={r.key} type="button" role="menuitem" data-menu-row={r.key} data-side={step[i]! % 2 ? 'near' : 'far'} style={{ ['--step' as string]: step[i] }}
-              className={`mc-li4${r.gap ? ' mc-gap' : ''}${sub === r.key ? ' mc-lit' : ''}`}
+            <button key={r.key} type="button" role={r.key === 'minimal' ? 'menuitemcheckbox' : 'menuitem'} aria-checked={r.key === 'minimal' ? minimal : undefined} data-menu-row={r.key} data-side={step[i]! % 2 ? 'near' : 'far'} style={{ ['--step' as string]: step[i] }}
+              className={`mc-li4${r.gap ? ' mc-gap' : ''}${sub === r.key || (r.key === 'minimal' && minimal) ? ' mc-lit' : ''}`}
               onClick={() => { if (sub === r.key) setSub('list'); else if (r.opens) setSub(r.opens); else go(r.onPress!); }}>
               <span className="mc-fx"><RowMark name={r.mark} /></span><span className="mc-nm">{t(r.word)}</span>
             </button>
