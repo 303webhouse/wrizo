@@ -98,7 +98,9 @@ await withHarness(async (app) => {
     // PARKED 2026-12-17 (INK, Notes slice 2: /journal is the Notes home in the redesign, a list of notes with no canvas). The line as it stood, verbatim; live successor below:
     //>    ['JOURNAL', '#/journal', '.board-canvas', '.board-canvas', ['link', 'file']],
     ['JOURNAL', '#/journal', '[data-notes-home]', '[data-notes-home]', ['link', 'file']],
-    ['IMPORT', importAt, 'textarea', 'textarea', ['file']],
+    // SUPERSEDED (EXPORT, Dec 27: Import is a window over the place she is in, so the first field on the screen may be that place's, under it; the field meant is the window's own). As it stood:
+    //> ['IMPORT', importAt, 'textarea', 'textarea', ['file']],
+    ['IMPORT', importAt, '[data-import-window] .import-textarea', '[data-import-window] .import-textarea', ['file']],
   ];
   const KINDS = { link, file, address };
   for (const [name, hash, ready, sel, kinds] of SCREENS) {

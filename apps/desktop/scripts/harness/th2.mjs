@@ -483,7 +483,7 @@ await withHarness(async (app) => {
   await app.goto('/import?flux3=0');
   await app.waitFor("!!document.querySelector('[data-import-window]')", { label: 'the Import window under Flux' });
   const importHeading = await app.evalJs("document.querySelector('[data-import-window] .wz-export-title')?.textContent");
-  ok('check 2 (R3) [successor]: under Flux the old #/import opens the Import window, headed Import; the heading that asked "Which cartridge?" went with the old screen', importHeading === 'Import' && !(await app.evalJs("!!document.querySelector('.import-title')")), String(importHeading));
+  ok('check 2 (R3) [successor]: under Flux the old #/import opens the Import window, headed Import // Input as Export\'s is headed Export // Output; the heading that asked "Which cartridge?" went with the old screen', importHeading === 'Import // Input' && !(await app.evalJs("!!document.querySelector('.import-title')")), String(importHeading));
   await app.evalJs("document.querySelector('[data-import-window] [data-file-close]')?.click()");
 
   // -- Firewall chip + block caret (Slice 5) ----------------------------------
