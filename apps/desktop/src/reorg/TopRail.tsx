@@ -498,8 +498,7 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
   const [navRef, fit] = useCrumbFit();
   const latest = getJournalEntry(entry.id) ?? entry;
   const docs = boardDocs(latest);
-  const ownPlace = !!getSystemKind(latest);   // Notes, the Trash and the Shelf serve no Doc: no "no page yet", nothing to connect
-  const noProject = getSystemKind(latest) === 'shelf' || getSystemKind(latest) === 'trash';   // and the Shelf and the Trash are in no Project: each says its own name alone (Fable, Dec 26)
+  const ownPlace = !!getSystemKind(latest);   // Notes, the Trash and the Shelf serve no Doc and are in no Project: each says its own name alone, with no "no page yet" and nothing to connect (Fable, Dec 26)
   const place = !docs.length ? t('reorgTopPlaceNoDoc') : docs.length === 1 ? fill(t('reorgTopPlaceOne'), { name: docs[0].name || t('reorgUntitled') }) : fill(t('reorgTopPlaceMany'), { n: docs.length });
   // BACK (§3b item 3, split/fullTrip.ts): this Board opened from Full Screen beside a page; Back returns to that page, which puts its split, scroll and
   // caret back. Reached any other way, the Board shows no Back.
@@ -508,8 +507,8 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
     <div className="reorg-top" data-reorg-top="board">
       {tripPage && <button type="button" className="reorg-top-back" data-top-back="" onClick={goBack}>{t('reorgFullBack')}</button>}
       <nav ref={navRef} data-fit={fit} className="reorg-top-names" aria-label={t('reorgTopWhere')}>
-        {!noProject && <ProjectName entry={latest} />}
-        {!noProject && <Sep glyph={own ? '▸' : undefined} />}
+        {!ownPlace && <ProjectName entry={latest} />}
+        {!ownPlace && <Sep glyph={own ? '▸' : undefined} />}
         <span className="reorg-top-name reorg-top-board" data-top-name="board" data-editable="true">{boardName}</span>
         {boardChip}
         {!ownPlace && <Sep glyph={own ? '//' : undefined} />}
