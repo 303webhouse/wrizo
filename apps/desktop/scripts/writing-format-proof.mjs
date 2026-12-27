@@ -144,7 +144,9 @@ function run(mod) {
   check('READER: two runs that would CROSS cannot both stand - the later-opening one stays literal', kinds('**a *b** c*'), ['bold@0-6']);
   check('READER: an empty pair is a run (what Bold inserts at a bare caret)', kinds('****'), ['bold@0-2']);
   check('READER: single underscores and a lone `__` are text', [kinds('the file_name and snake_case'), kinds('an __unclosed run')], [[], []]);
-  const visible = (html) => html.replace(/<span class="md-mark md-mark-hidden">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '');
+  // SUCCESSOR (Dec 26, Fable 3:11: a hidden mark beside her caret keeps the height of her letters, md-mark-tall or md-mark-ahead beside md-mark-hidden). As it stood, verbatim:
+  //> const visible = (html) => html.replace(/<span class="md-mark md-mark-hidden">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '');
+  const visible = (html) => html.replace(/<span class="md-mark md-mark-hidden[^"]*">(?:<span>[\s\S]*?<\/span>|[^<]*)<\/span>/g, '').replace(/<[^>]+>/g, '');
   const chars = (html) => html.replace(/<[^>]+>/g, '');
   const D = (t) => decorateMarkdownForCard(t, null);
   check('DECORATOR: "2 * 3 * 4" shows its stars (no italic, nothing collapsed)', [visible(D('2 * 3 * 4')), D('2 * 3 * 4').includes('md-italic')], ['2 * 3 * 4', false]);
