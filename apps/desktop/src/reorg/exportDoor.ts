@@ -64,7 +64,7 @@ export function useExportDoor(entryId: string, on: boolean, open: () => void, sa
   }, [entryId, on]);
 }
 
-type WindowProps = { entryId: string; onClose: () => void; /** opened by a screenplay's Publish (Fable, Dec 25): the window says first that nothing is posted */ fromPublish?: boolean; /** opened from a Project's own ⋯ (Fable, Dec 26): on This Project */ thisProject?: boolean };
+type WindowProps = { entryId: string; onClose: () => void; /** opened by a screenplay's Publish (Fable, Dec 25): the window says first that nothing is posted */ fromPublish?: boolean; /** opened from a Project's own ⋯ (Fable, Dec 26): on This Project */ thisProject?: boolean; /** opened from a Section of a play that is not a script: the script's window, without This Page */ fromProse?: boolean };
 
 // The windows come in their own files, by themselves once the app is quiet (Fable, Dec 26: until now they were asked for at her first press, so with no connection that press did nothing at all)
 const shut = (p: WindowProps) => p.onClose();
@@ -85,7 +85,7 @@ const windowFor = (entryId: string): { id: string; kind: string | undefined } =>
 export function ExportWindowDoor(props: WindowProps) {
   // (from a Project's own menu the window opens on This Project, which takes a play among her other Pages as before)
   const [{ id, kind }] = useState(() => (props.thisProject ? { id: props.entryId, kind: getJournalEntry(props.entryId)?.pageType } : windowFor(props.entryId)));
-  return createElement(kind === 'script' ? ScriptWindow : kind === 'board' ? BoardWindow : PageWindow, { ...props, entryId: id });
+  return createElement(kind === 'script' ? ScriptWindow : kind === 'board' ? BoardWindow : PageWindow, { ...props, entryId: id, fromProse: id !== props.entryId });
 }
 
 /** A Project's ⋯, Export (Fable, Dec 26): the window on This Project, from whatever she is on; `entryId` is a Page of that Project. */

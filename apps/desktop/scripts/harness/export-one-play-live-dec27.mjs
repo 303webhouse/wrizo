@@ -1,6 +1,6 @@
 // EXPORT: ONE PLAY, ONE KIND OF FILE (Fable, Dec 27, 5:43 and 6:00 am: "if any Section of a Page is a script, its Export window is the script's, whichever Section is open").
 //   OP1  a Page of a notes Section and a scene: on the notes Section the window is the script's (PDF of the script, Fountain, Final Draft; no Word)
-//   OP2  on the scene it is the same window
+//   OP2  on the scene it is the same window, with PDF of This Page besides (from the notes Section that would be another Section's file)
 //   OP3  a Page of prose Sections only keeps the Page's window (Word, no Final Draft)
 // Red without it: OP1. Run: node scripts/harness/export-one-play-live-dec27.mjs (from apps/desktop, after pnpm build:web)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -43,7 +43,9 @@ try {
     const a = await open('np', '.forward-only-editor');
     ok('OP1 a notes Section of a play: the window is the script\'s', a.up && a.ways.includes('pdf-script') && a.ways.includes('fountain') && a.ways.includes('fdx') && !a.ways.includes('docx'), a);
     const b = await open('sc', '.script-sheet .script-el');
-    ok('OP2 the scene: the same window', b.up && J(b.ways) === J(a.ways), { a, b });
+    // SUPERSEDED (Dec 27, 6:15): from a prose Section "PDF · This Page" would be a file of the scene, which she is not on, so it is not offered there
+    //> ok('OP2 the scene: the same window', b.up && J(b.ways) === J(a.ways), { a, b });
+    ok('OP2 the scene: the same window, with PDF of This Page besides', b.up && J(b.ways.filter((w) => w !== 'pdf-page')) === J(a.ways) && b.ways.includes('pdf-page') && !a.ways.includes('pdf-page'), { a, b });
     const c = await open('pa', '.forward-only-editor');
     ok('OP3 a Page of prose only keeps the Page\'s window', c.up && c.ways.includes('docx') && !c.ways.includes('fdx'), c);
   });
