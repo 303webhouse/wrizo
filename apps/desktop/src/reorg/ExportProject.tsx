@@ -10,7 +10,7 @@ import ExportProjectScripts from './ExportProjectScripts';
 import { fileNameBase } from './exportMemory';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { BookPages, CoverSheet, ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, WordSpread, bookViews, pagesSaid, stays, wearPicked, useRestPlate } from './exportShell';
+import { BookPages, CoverSheet, ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, WordSpread, bookViews, pagesSaid, stays, wearPicked, useRestPlate, heldUpright } from './exportShell';
 import { isBook } from '../store/proseDoc';
 import { paperOf } from '../store/pageGeometry';
 import { authorOf, type BookPicks, type Cover } from './bookCover';
@@ -46,7 +46,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
   const [way, setWay] = useState<ProseKind>(way0);
   const [name, setName] = useState('');
   const [shut, setShut] = useState(false);
-  const [wholeShut, setWholeShut] = useState(false);
+  const [wholeShut, setWholeShut] = useState(heldUpright);
   const [said, setSaid] = useState<string | null>(null);
   const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
   const [pages, setPages] = useState<PdfPage[] | null>(null);
