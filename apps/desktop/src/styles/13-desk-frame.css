@@ -42,6 +42,8 @@
    scrollIntoView on a tall drawer's lower controls scrolled the host and moved
    the paper. A clipped box cannot be scrolled at all. */
 .desk-frame-host{ max-width:none; margin:0; padding:2.5rem var(--frame-host-pad-x) 3rem var(--frame-host-pad-x); background:var(--desk-ground); overflow:clip; }
+/* A SHORT WINDOW AT A MIDDLE SIZE GIVES HER WORDS 28 px OF THE DESK ABOVE THE PAGE (Fable, Dec 26, 5:54 pm): the bar and the Page both stand that much higher */
+@media (min-width:1100px) and (max-width:1600px) and (max-height:699px){ .desk-frame-host{ padding-top:calc(2.5rem - 28px); } }
 .desk-frame{ position:relative; }
 /* FX5 S10 — the strip no longer occupies a grid TRACK (it's position:
    absolute now, see .desk-frame-strip below) — the template holds only

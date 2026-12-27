@@ -5,7 +5,7 @@
 //   M2  with each Front menu, each Back menu and each list of the rail her letters keep that size
 //   M3  no menu and no tab covers a letter of hers
 //   M4  shut again, the Page stands where it stood
-//   M7  in a window under 700 px high no band of desk stands above the Page
+//   M7  in a window under 700 px high the Page stands 28 px higher than it did
 //   M6  an open menu's icons stand beside it: on neither the menu nor outside the window
 //   M5  at 1601 and wider and at 900 and narrower not one pixel changes (the numbers recorded from the start: L127's join with the tablet tips and small-laptop)
 //   (and on a tablet on its side, 1180 x 820 under a finger)
@@ -109,7 +109,8 @@ try {
       const g = await ev("(() => { const bar = document.querySelector('.chrome-top.sprint-nav').getBoundingClientRect(), host = document.querySelector('.desk-frame-host'), stage = document.querySelector('.desk-frame-stage').getBoundingClientRect(), page = document.querySelector('.desk-frame-stage .mode-page').getBoundingClientRect(); return { bar: Math.round(bar.bottom), host: Math.round(host.getBoundingClientRect().top), pad: getComputedStyle(host).paddingTop, stage: Math.round(stage.top), page: Math.round(page.top), tall: Math.round(page.height), k: getComputedStyle(document.querySelector('.desk-frame-stage')).getPropertyValue('--wz-k') }; })()");
       const why = await ev("(() => { const out = []; for (let e = document.querySelector('.desk-frame-stage .mode-page'); e && e !== document.documentElement; e = e.parentElement) { const r = e.getBoundingClientRect(), c = getComputedStyle(e); out.push(String(e.className).split(' ')[0].slice(0, 22) + ' ' + Math.round(r.top) + ' m' + c.marginTop + ' p' + c.paddingTop + (c.position === 'static' ? '' : ' ' + c.position.slice(0, 3))); } const bar = document.querySelector('.chrome-top.sprint-nav'); out.push('bar ' + Math.round(bar.getBoundingClientRect().top) + '-' + Math.round(bar.getBoundingClientRect().bottom) + ' ' + getComputedStyle(bar).position); return out; })()");
       console.log(`  M7 ${theme} ${w}x${h} gap ${g.page - g.bar} ${J(why)}`);
-      ok(`[${theme} ${w} x ${h}] M7 no band of desk stands above the Page`, g.page - g.bar <= 6, g);
+      // (her Page's top as it stood, on 802c020eb: machina 108, Arbor 107, Flux 108, Nomad 114)
+      ok(`[${theme} ${w} x ${h}] M7 28 px of the desk above the Page are hers`, g.page <= { machina: 80, plateau: 79, flux: 80, nomad: 86 }[theme] + 1, g);
       await shot(`middle-${theme}-${w}x${h}-short`);
     }
 
