@@ -11,7 +11,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { firstPlainLine } from '../store/entryText';
 import { kindedCards } from '../store/storyBible';
 import { peopleChart } from '../store/peopleChart';
-import { isKept } from '../store/keptPerson';
+import { faceOf, keptOf } from '../store/keptPerson';
 import { isPictureField } from '../store/peoplePickers';
 import { cardForms, linesOf, mentionsOf, type Line } from '../store/mentions';
 import { saidScope } from '../reorg/whereSaidRead';
@@ -45,13 +45,15 @@ function spotOf(boardId: string, boxes: Box[], card: Box, name: string): { live:
   return null;
 }
 
-// The drawing is fetched once, quietly, when the phone first holds a kept person, so it is there with no signal (public/m/sw.js keeps a built file the first time it passes).
-let fetched = false;
+// A drawing is fetched once, quietly, when the phone first holds a kept person or a kept face, so it is there with no signal (public/m/sw.js keeps a built file the first time it passes). Each only
+// where a kept value has one: the Silhouettes' for a person, the Faces' for a face.
+const fetched = { person: false, face: false };
 export function keepTheDrawing(): void {
-  if (fetched || !navigator.serviceWorker) return;
-  if (!getJournalEntries().some((e) => e.pageType === 'board' && liveBoxes(e.boxes).some((b) => Object.values(b.fields ?? {}).some(isKept)))) return;
-  fetched = true;
-  void navigator.serviceWorker.ready.then(() => Promise.all([import('../studio/people/draw'), import('../studio/people/kept')])).catch(() => { fetched = false; });
+  if (!navigator.serviceWorker || (fetched.person && fetched.face)) return;
+  const kept = getJournalEntries().flatMap((e) => (e.pageType === 'board' ? liveBoxes(e.boxes).flatMap((b) => Object.values(b.fields ?? {})) : []));
+  const take = (which: 'person' | 'face', load: () => Promise<unknown>) => { fetched[which] = true; void navigator.serviceWorker.ready.then(load).catch(() => { fetched[which] = false; }); };
+  if (!fetched.person && kept.some((v) => keptOf(v))) take('person', () => Promise.all([import('../studio/people/draw'), import('../studio/people/kept')]));
+  if (!fetched.face && kept.some((v) => faceOf(v))) take('face', () => import('../studio/faces/faceBitmap'));
 }
 
 const FAMILY_FIELDS = new Set(['parent', 'parent2', 'partner', 'house']);

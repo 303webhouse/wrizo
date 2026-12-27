@@ -16,7 +16,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-swipe');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
-const WANT = 12;
+const WANT = 13;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])) };
@@ -114,11 +114,17 @@ try {
     const page = await where();
     await shot('page');
     await downward();
-    ok('S5 up is her last Page, and down on it comes back to the same Note', page.startsWith('#/doc/p-last') && (await where()) === '#/note' && (await words()) === 'Newest: the ', { page, then: await where(), words: await words() });
+    ok('S5 up is her last Page, and down on it (begun on its Write at the End) comes back to the same Note', page.startsWith('#/doc/p-last') && (await where()) === '#/note' && (await words()) === 'Newest: the ', { page, then: await where(), words: await words() });
     await downward();
     const board = await where();
     await upward();
     ok('S6 down is her last Board, and up on it comes back', board.startsWith('#/board/b-last') && (await where()) === '#/note', { board, then: await where() });
+
+    await openNote();
+    await upward();
+    const button = await js("(() => { const b = [...document.querySelectorAll('.mc-reading button')].find((e) => /Write at the End/.test(e.textContent)); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()");
+    if (button) { await app.cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touches([button]) }); await app.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(900); }
+    ok('S12 a tap on a button of her Page is still a tap', !!button && (await where()).startsWith('#/append/p-last'), { button, at: await where() });
 
     await openNote();
     const stood = await words();
