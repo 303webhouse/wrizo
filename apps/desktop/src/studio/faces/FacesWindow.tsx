@@ -12,7 +12,7 @@ import type { DiceUndo } from '../dice/host';
 import { draw, INNER, places, type Hand, type Light, type Who } from '../../people/cast';
 import { drawFigure, figurePlaces } from '../../people/figure';
 import { holdUndo } from './keptUndo';
-import { choicesFor, frameOf, howMany, isChosen, partsFor, say, walkIn, walkNear, wholeAt, WORLDS, years, type Choice, type Look, type Part, type PartDef, type World } from './walk';
+import { choicesFor, frameOf, howMany, isChosen, partsFor, say, sortOrder, walkIn, walkNear, wholeAt, WORLDS, years, type Choice, type Cut, type Look, type Part, type PartDef, type World } from './walk';
 import { paintSoon } from './paintQueue';
 import { hintsOf } from './cardHints';
 import type { FacesAsk } from './askFaces';
@@ -35,7 +35,7 @@ const LIGHTS: ReadonlyArray<[Light, DeskTermId, string]> = [
 ];
 const stop = (e: SyntheticEvent) => e.stopPropagation();   // a window over the app: no press of hers reaches the Board or the Page under it
 
-interface Drawn { who: Who; light: Light; hand: Hand; zoom?: number | null; whole?: boolean; cut?: readonly [number, number] | null; now?: boolean }
+interface Drawn { who: Who; light: Light; hand: Hand; zoom?: number | null; whole?: boolean; cut?: Cut | null; now?: boolean }
 /** one person on a canvas that keeps its box; drawn again when they, the light or the box changes. `now`: the large one is drawn at once; the many wait their turn (paintQueue.ts) */
 function Face({ who, light, hand, zoom = null, whole = false, cut = null, now = false }: Drawn) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -136,10 +136,10 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
   const now: PartDef | undefined = list.find((p) => p.id === parts[look]) ?? list[0];
   const all: Choice[] = who && now ? choicesFor(who, now) : [];
   // a long list stands under its sorts (Short, Long, Tied ...; the worlds of the clothes): the one that holds what they wear is open
-  const kinds = [...new Set(all.map((c) => c.sort ?? '').filter(Boolean))];
-  const sorted = kinds.length > 1 && all.length > 14;
-  if (sorted && all.some((c) => !c.sort)) kinds.push('');
-  const wornSort = all.find((c) => c.on)?.sort ?? kinds[0];
+  const own = [...new Set(all.map((c) => c.sort ?? '').filter(Boolean))];
+  const sorted = own.length > 1 && all.length > 14;
+  const kinds = sortOrder(sorted && all.some((c) => !c.sort) ? [...own, ''] : own);
+  const wornSort = all.find((c) => c.on)?.sort ?? (all.some((c) => c.on) ? '' : kinds[0]);
   const open = now && sorts[now.id] !== undefined && kinds.includes(sorts[now.id]!) ? sorts[now.id]! : wornSort;
   const choices = sorted ? all.filter((c) => (c.sort ?? '') === open) : all;
   const on = Math.max(0, choices.findIndex((c) => c.on));

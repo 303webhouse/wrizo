@@ -14,12 +14,14 @@ export function frameOf(w: number, h: number, zoom: number | null = null): { x: 
   const over = w / (FRAME_W * s);
   return { x: w / 2 + (EYE_X - FRAME_W / 2) * s, y: EYE_Y * s + Math.max(0, h - FRAME_H * s) * (over > 1 ? 0.5 : 1), k: K * s };
 }
-/** where a whole person stands in a box w by h. Everybody on one scale, so that a child is small; `cut`: only this stretch of them, from the crown (0) to the sole (1) */
-export function wholeAt(who: Who, w: number, h: number, cut: readonly [number, number] | null, hand: Hand = 'novel'): { x: number; y: number; k: number } {
+/** a stretch of a figure to show, from the crown (0) to the sole (1); a third number cuts close: how much of their height the picture's width takes, the crown held at the top (a hat, the hair) */
+export type Cut = readonly [number, number, number?];
+/** where a whole person stands in a box w by h. Everybody on one scale, so that a child is small; `cut`: only that stretch of them */
+export function wholeAt(who: Who, w: number, h: number, cut: Cut | null, hand: Hand = 'novel'): { x: number; y: number; k: number } {
   const q = figurePlaces(who, { x: 0, y: 0, k: 1, hand }).whole;
   if (!cut) { const m = w * 0.03, k = Math.min(h / 815, w / 330, (w - 2 * m) / q[2], (h * 0.95) / -q[1]); return { x: Math.max(m - q[0] * k, Math.min(w * 0.5, w - m - (q[0] + q[2]) * k)), y: h * 0.965, k }; }
-  const tall = Math.max(120, -q[1]), [a, b] = cut, k = Math.min(h / ((b - a) * tall), w / (tall * 0.5));
-  return { x: w * 0.5, y: h * 0.5 + (1 - (a + b) / 2) * tall * k, k };
+  const tall = Math.max(120, -q[1]), [a, b, wide] = cut, k = Math.min(h / ((b - a) * tall), w / (tall * (wide ?? 0.5)));
+  return { x: w * 0.5, y: wide ? (1 - a) * tall * k : h * 0.5 + (1 - (a + b) / 2) * tall * k, k };
 }
 
 export type Look = 'face' | 'whole';
@@ -40,9 +42,15 @@ export function howMany(w: number, h: number, look: Look = 'face', gap = 12): { 
 
 export type World = 'any' | 'today' | 'noir' | 'road' | 'west' | 'space';
 const ALL: readonly Exclude<World, 'any'>[] = ['today', 'noir', 'road', 'west', 'space'];
-/** the worlds the kit has clothes for */
+/** the worlds the kit has clothes for, in the one order they stand in everywhere, the open one first (Fable, Dec 26, 10:31 pm) */
 export const WORLDS: readonly World[] = ['any', ...ALL.filter((w) => [...WEAR.top, ...WEAR.coat].filter((r) => r.world === w).length > 1)];
 const CHOSEN_ONLY = ['convict', 'rags'];   // chosen, never dealt (Fable's line of Dec 26; the kit says so itself by morning)
+
+/** a list's sorts in the order she reads them: clothes sorted by world stand as the walk's worlds do, the open one ("Anywhere", '') first; any other sort keeps the kit's order */
+export function sortOrder(kinds: readonly string[]): string[] {
+  const order: readonly string[] = ['', ...ALL];
+  return kinds.every((k) => order.includes(k)) ? order.filter((k) => kinds.includes(k)) : [...kinds];
+}
 
 export type Sex = 'w' | 'm';
 const SEXED = ['head', 'hair', 'brows', 'eyes', 'nose', 'mouth', 'beard'] as const;
@@ -80,7 +88,7 @@ export function walkNear(seed: number, said: Who & { sex?: Sex }, held: Who, n: 
 
 export type Part = 'hair' | 'hairInk' | 'head' | 'eyes' | 'iris' | 'brows' | 'nose' | 'mouth' | 'beard' | 'skin' | 'weight' | 'mood' | 'ear' | 'hats' | 'glasses' | 'jewels' | 'marks' | 'more' | 'top' | 'coat' | 'bottom' | 'shoes' | 'held' | 'worn' | 'pose' | 'posture' | 'chair';
 /** what she can change, in the order a reader notices. `spot` = where a press on the picture finds it; `close` = how far its small pictures are cut to the head; `cut` = the stretch of a figure they show; `sorts` = which extras */
-export interface PartDef { id: Part; spot?: Spot | 'head' | 'bottom' | 'shoes' | 'held' | 'chair'; close?: number | null; cut?: readonly [number, number]; sorts?: readonly string[] }
+export interface PartDef { id: Part; spot?: Spot | 'head' | 'bottom' | 'shoes' | 'held' | 'chair'; close?: number | null; cut?: Cut; sorts?: readonly string[] }
 export const FACE_PARTS: readonly PartDef[] = [
   { id: 'hair', spot: 'hair' }, { id: 'hairInk' }, { id: 'head', close: 1.12 }, { id: 'eyes', spot: 'eyes', close: 1.42 }, { id: 'iris', close: 1.55 }, { id: 'brows', spot: 'brows', close: 1.42 }, { id: 'nose', spot: 'nose', close: 1.42 },
   { id: 'mouth', spot: 'mouth', close: 1.42 }, { id: 'beard', spot: 'beard', close: 1.2 }, { id: 'skin', spot: 'skin', close: 1.15 }, { id: 'weight', close: 1.15 }, { id: 'mood', close: 1.3 }, { id: 'ear', spot: 'ear', close: 1.3 },
@@ -89,7 +97,7 @@ export const FACE_PARTS: readonly PartDef[] = [
 ];
 const EVERY_WHOLE: readonly PartDef[] = [
   { id: 'top', spot: 'top', cut: [0.1, 0.66] }, { id: 'coat', spot: 'coat', cut: [0.1, 0.8] }, { id: 'bottom', spot: 'bottom', cut: [0.42, 1.02] }, { id: 'shoes', spot: 'shoes', cut: [0.7, 1.02] }, { id: 'held', spot: 'held', cut: [0.16, 0.86] },
-  { id: 'worn' }, { id: 'pose' }, { id: 'posture' }, { id: 'chair' }, { id: 'hats', sorts: ['Hats'], spot: 'head', cut: [-0.03, 0.3] }, { id: 'hair', cut: [-0.03, 0.3] }, { id: 'weight' }, { id: 'skin', cut: [-0.03, 0.42] },
+  { id: 'worn' }, { id: 'pose' }, { id: 'posture' }, { id: 'chair' }, { id: 'hats', sorts: ['Hats'], spot: 'head', cut: [-0.03, 0.3, 0.3] }, { id: 'hair', cut: [-0.03, 0.3, 0.3] }, { id: 'weight' }, { id: 'skin', cut: [-0.03, 0.42] },
 ];
 /** the whole figure's words; how they stand or sit only while it is kept (store/keptPerson.ts STANCE_KEPT) */
 export const WHOLE_PARTS: readonly PartDef[] = EVERY_WHOLE.filter((p) => STANCE_KEPT || !(STANCE as readonly string[]).includes(p.id));
