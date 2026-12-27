@@ -3417,6 +3417,7 @@ export const CANONICAL_CHROME = {
   mobileSearch: 'Search',
   mobilePage: 'Page',
   mobileNewCard: 'New Card',
+  mobileKeptIn: 'Kept in {name}',
   mobileWaiting: 'Waiting',
   mobileShowAs: 'Show As',
   mobileWall: 'Wall',

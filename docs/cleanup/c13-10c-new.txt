@@ -4789,3 +4789,4 @@ mobilePages=Pages
 mobileSearch=Search
 mobilePage=Page
 mobileNewCard=New Card
+mobileKeptIn=Kept in {name}

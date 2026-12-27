@@ -491,3 +491,19 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-nomad] .mc-li4 .mc-fx { --f: 46px; margin-right: 9px; }
 :root[data-nomad] .mc-li4 .mc-nm { font-size: 18px; }
 :root[data-nomad] .mc-shell button.mc-li4.mc-gap { margin-top: 12px; }
+
+/* ===== THE NOTE, WHERE THE APP OPENS (Fable's phone brief, 3): her words on the room, no box, nothing to press but where it is kept and the plus ===== */
+.mc-note-screen { flex: 1; display: flex; flex-direction: column; min-height: calc(100dvh - 150px - env(safe-area-inset-bottom)); }
+.mc-note-top { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: calc(env(safe-area-inset-top) + 6px) 10px 4px 14px; }
+.mc-shell button.mc-note-kept { display: flex; align-items: center; gap: 5px; min-height: 48px; min-width: 0; font: 15px var(--mc-ui); color: var(--mc-dim); }
+.mc-shell button.mc-note-kept span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-shell button.mc-note-kept:disabled { cursor: default; }
+.mc-shell button.mc-note-plus { margin-left: auto; }
+.mc-note-photo { padding: 0 18px; }
+.mc-note-photo img { display: block; max-width: 100%; max-height: 40vh; margin: 4px auto 0; }
+.mc-note-says { padding: 0 18px; font: 15px var(--mc-ui); }
+.mc-shell textarea.mc-note-words { flex: 1; width: 100%; min-height: 40vh; resize: none; border: 0; border-radius: 0; outline: none; background: none; padding: 8px 18px 16px; color: var(--mc-tx); font-family: var(--mc-prose); font-size: var(--mc-hers); line-height: 1.6; }
+.mc-note-places { position: fixed; inset: 0; z-index: 8; overflow: auto; padding: calc(env(safe-area-inset-top) + 66px) 14px 24px; background: var(--ph-fog); }
+.mc-note-places ul { list-style: none; margin: 0; padding: 0; }
+.mc-shell .mc-note-places button { display: block; width: 100%; min-height: 52px; padding: 0 10px; font: 18px var(--mc-ui); color: var(--ph-tx); border-bottom: 1px solid var(--mc-line); }
+.mc-shell .mc-note-places button[aria-pressed='true'] { text-decoration: underline; text-underline-offset: 5px; }

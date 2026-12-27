@@ -1219,7 +1219,7 @@ export type DeskTermId =
   | 'mobileSend'
   | 'mobileNote'
   | 'mobileMobile'
-  | 'mobileMenu' | 'mobileNewNote' | 'mobileNew' | 'mobileOpen' | 'mobilePages' | 'mobileSearch' | 'mobilePage' | 'mobileNewCard'
+  | 'mobileMenu' | 'mobileNewNote' | 'mobileNew' | 'mobileOpen' | 'mobilePages' | 'mobileSearch' | 'mobilePage' | 'mobileNewCard' | 'mobileKeptIn'
   | 'mobileWaiting'
   | 'mobileShowAs'
   | 'mobileWall'

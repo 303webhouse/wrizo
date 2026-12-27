@@ -187,6 +187,14 @@ export function keptNote() {
       }
     },
     noPicture(): void { photo = undefined; keep(last.text, last.to); },
+    /** Back to the note she was on (the phone's Note, within ten minutes): the same id, whether it still waits or has gone up. */
+    resume(was: string, text: string, to: NoteTarget, file?: NotePhoto): void {
+      id = was; photo = file; last = { text, to };
+      const at = { sig: sig(text, to), text };
+      if (queueForSignedIn()?.has(was)) queued = at; else up = at;
+    },
+    /** Its id once it has one, the picture on it, and whether it has already gone up. */
+    at(): { id: string; photo?: NotePhoto; gone: boolean } | null { return id ? { id, photo, gone: !!up && !queueForSignedIn()?.has(id) } : null; },
     /** She left the note, or the app was put away: it goes up. The next change holds it again. */
     leave(): void { if (picturing) { wantsGo = true; return; } release(); void sendWaiting(); },
   };

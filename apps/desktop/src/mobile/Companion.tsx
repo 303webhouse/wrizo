@@ -29,6 +29,7 @@ import { endShowing, handOverOn, showing, startShowing, type Showing } from './h
 import { DESK_MIN_WIDTH } from './wide';
 import { useTwoPanes } from './panes';
 import { PhoneRow, anewOn, type RowButton } from './PhoneRow';
+import { PhoneNote } from './PhoneNote';
 import { dropShared, sharedNote, takeShared } from '../store/shareHold';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
@@ -63,6 +64,7 @@ type Route =
   | { at: 'show'; id: string }
   | { at: 'notes' }
   | { at: 'write' }
+  | { at: 'note' }
   | { at: 'append'; id: string }
   | { at: 'sketch' };
 
@@ -71,6 +73,7 @@ function parse(hash: string): Route {
   const p = hash.replace(/^#\/?/, '').split('/').map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
   if (p[0] === 'notes') return { at: 'notes' };
   if (p[0] === 'write') return { at: 'write' };
+  if (p[0] === 'note' && anewOn()) return { at: 'note' };
   if (p[0] === 'append' && p[1] && writeOn()) return { at: 'append', id: p[1] };
   if (p[0] === 'sketch') return { at: 'sketch' };
   if (p[0] === 'library') return { at: 'library', tab: p[1] === 'projects' || p[1] === 'unfiled' ? p[1] : 'docs' };
@@ -119,7 +122,10 @@ export function Companion(): ReactNode {
   const [rev, bump] = useReducer((n: number) => n + 1, 0);
   useEffect(() => { keepTheDrawing(); }, [rev]);
   const [who, setWho] = useState<Who | null>(null);
-  const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
+  // the new phone opens on its Note (PhoneNote.tsx): an address with no screen named is that
+  const [route, setRoute] = useState<Route>(() => { if (anewOn() && !window.location.hash) window.history.replaceState(null, '', '#/note'); return parse(window.location.hash); });
+  const [noteSeq, setNoteSeq] = useState(0);
+  const wantsFresh = useRef(false);   // New, until the blank Note it asks for has stood up: coming Back to a Note takes up the one she was on
   const [sheet, setSheet] = useState(false);
   // the row's Photo asks the phone for the picture at once, from her press; the note opens with it
   const rowPick = useRef<HTMLInputElement | null>(null);
@@ -247,10 +253,12 @@ export function Companion(): ReactNode {
   const openBoard = route.at === 'board' && onBoard && onBoard.pageType === 'board' && !onBoard.purgedAt ? onBoard.id : null;
 
   const bare = route.at === 'write' || route.at === 'sketch' || route.at === 'append';   // her page and nothing else: no bottom bar
+  const newNote = () => { wantsFresh.current = true; setRowShot(null); setNoteSeq((n) => n + 1); go('note'); };
   const leavePage = () => { if (window.history.length > 1) window.history.back(); else go('desk'); };
   const screen = (r: Route): ReactNode => (
     <>
         {r.at === 'write' && <Write t={t} onLeave={leavePage} />}
+        {r.at === 'note' && <PhoneNote key={noteSeq} t={t} untitled={words.untitled} notesName={words.notebook} fresh={wantsFresh.current} onStood={() => { wantsFresh.current = false; }} shot={rowShot} onShot={() => setRowShot(null)} onFresh={newNote} onLost={setLost} />}
         {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={getJournalEntry(r.id)?.pageSettings?.name?.trim() || nameOnDoc(r.id, words.untitled)} onLeave={leavePage} />}
         {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
@@ -283,11 +291,12 @@ export function Companion(): ReactNode {
   // ONE ROW, FOUR BUTTONS on the phone (./PhoneRow.tsx): what she can do here, then Menu. Behind the old bar until the new phone is whole; on a tablet the old bar stands until its own drawing.
   const anew = anewOn() && !panes;
   const rowed = anew && !bare;
-  const rowButtons: RowButton[] = [
+  const rowAll: RowButton[] = [
     openBoard ? { key: 'card', word: t('mobileNewCard'), mark: 'plus', onPress: () => setAdding(openBoard), data: { 'data-add-card': '' } }
-      : { key: 'note', word: t('mobileNewNote'), mark: 'plus', onPress: () => setSheet(true), data: { 'data-new-note': '' } },
+      : { key: 'note', word: t('mobileNewNote'), mark: 'plus', onPress: newNote, data: { 'data-new-note': '' } },
     { key: 'photo', word: t('mobilePhoto'), mark: 'cam', onPress: () => rowPick.current?.click(), data: { 'data-row-photo': '' } },
   ];
+  const rowButtons = route.at === 'note' ? rowAll.filter((b) => b.key === 'photo') : rowAll;
   return (
     <div className={panes ? 'mc-shell mc-two' : rowed ? 'mc-shell mc-has-row' : 'mc-shell'}>
       {/* the same two places either way, so a tablet turned keeps what she has open (and what she is writing) standing; on a phone the first is empty and the second is no box at all */}
@@ -302,8 +311,8 @@ export function Companion(): ReactNode {
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>}
-      {rowed && <PhoneRow t={t} buttons={rowButtons} onNote={() => setSheet(true)} onPage={() => go('write')} onOpen={() => go('desk')} onNotes={() => go('notes')} onPages={() => go('library', 'docs')} onSearch={() => go('find')} />}
-      {rowed && <input ref={rowPick} type="file" accept="image/*" data-row-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setRowShot(file); if (openBoard) setAdding(openBoard); else setSheet(true); }} />}
+      {rowed && <PhoneRow t={t} buttons={rowButtons} onNote={newNote} onPage={() => go('write')} onOpen={() => go('desk')} onNotes={() => go('notes')} onPages={() => go('library', 'docs')} onSearch={() => go('find')} />}
+      {rowed && <input ref={rowPick} type="file" accept="image/*" data-row-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setRowShot(file); if (route.at === 'note') return; if (openBoard) setAdding(openBoard); else setSheet(true); }} />}
       {lost && !(sheet || adding || toDesk || shared) && <p className="mc-lost" role="alert" data-mc-lost><span>{t(lost)}</span><button type="button" className="mc-ib" aria-label={t('mobileClose')} onClick={() => setLost(null)}><Icon name="x" /></button></p>}
       {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} onLost={setLost} given={shared ?? undefined} photoFirst={photoFirst} first={rowShot ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setRowShot(null); setPhotoFirst(false); setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
     </div>
