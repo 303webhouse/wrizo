@@ -23,11 +23,11 @@ export interface ScrivMade { drawerId: string; newDrawer: boolean; setIds: strin
 /** The names the Boards are given. */
 export interface ScrivNames { notes: string; research: string }
 
-/** The Project the new Page goes into: the one the Page she chose at the door is in; else a new one named for her project. */
-export function destination(projectId: string, name: string): { drawer: Drawer | null; name: string } {
-  const at = getProject(projectId)?.drawerId;
-  const drawer = at ? getDrawer(at) : null;
-  return { drawer, name: drawer ? drawer.name : freeName(name, getDrawers().map((d) => d.name)) };
+/** The Project the new Pages go into: the one the Doc she chose is in, or the Project the window's line names; else (on its own) a new one named for her project. */
+export function destination(into: string, name: string): { drawer: Drawer | null; name: string } {
+  const at = getProject(into)?.drawerId ?? into;
+  const drawer = (at && getDrawer(at)) || null;
+  return { drawer: drawer && !drawer.deletedAt ? drawer : null, name: drawer && !drawer.deletedAt ? drawer.name : freeName(name, getDrawers().map((d) => d.name)) };
 }
 
 /** Whether it fits in the room left on this device (store/importRoom.ts). */

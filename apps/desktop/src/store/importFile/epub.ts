@@ -142,7 +142,7 @@ export async function readEpub(bytes: Uint8Array, opts: { parse?: ParseXml; pars
     if (mark) n = Number(mark[1]); else parts[n]?.push(b);
   }
   const behind = got.behind;
-  behind.pictures += covers;
+  if (covers) behind.cover = true;
   if (book.contents || lists) behind.contents += 1;
   return { ...got, blocks: chapters(parts, book), behind, chaptersAlone: false, ...(book.title ? { title: book.title } : {}) };
 }

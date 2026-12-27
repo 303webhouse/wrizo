@@ -98,7 +98,9 @@ await withHarness(async (app) => {
     // PARKED 2026-12-17 (INK, Notes slice 2: /journal is the Notes home in the redesign, a list of notes with no canvas). The line as it stood, verbatim; live successor below:
     //>    ['JOURNAL', '#/journal', '.board-canvas', '.board-canvas', ['link', 'file']],
     ['JOURNAL', '#/journal', '[data-notes-home]', '[data-notes-home]', ['link', 'file']],
-    ['IMPORT', importAt, 'textarea', 'textarea', ['file']],
+    // SUPERSEDED (EXPORT, Dec 27: Import is a window over the place she is in, so the first field on the screen may be that place's, under it; the field meant is the window's own). As it stood:
+    //> ['IMPORT', importAt, 'textarea', 'textarea', ['file']],
+    ['IMPORT', importAt, '[data-import-window] .import-textarea', '[data-import-window] .import-textarea', ['file']],
   ];
   const KINDS = { link, file, address };
   for (const [name, hash, ready, sel, kinds] of SCREENS) {
@@ -136,6 +138,8 @@ await withHarness(async (app) => {
   await sleep(900);
   const landed = await app.evalJs("({ value: document.querySelector('textarea')?.value ?? null, mark: window.__stayMark ?? null })");
   ok('LAND words dropped into the Import field still land there', field.reached && field.inField && landed.mark === 'here' && String(landed.value).includes('the river at the second stair'), { field, landed });
+  // (EXPORT, Dec 27: Import is one window over the place she is in, so it is closed before going on)
+  await app.evalJs("document.querySelector('[data-import-window] [data-file-close]')?.click(); null");
 
   await at(app, '#/page/dp-1', '.forward-only-editor');
   const words = await spot(app, '.forward-only-editor');

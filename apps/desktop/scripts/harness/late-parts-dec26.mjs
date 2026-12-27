@@ -19,7 +19,9 @@ let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${got === undefined ? '' : `  ${J(got)?.slice(0, 900)}`}`); };
 /** what waits: a mark of its own, and the file that holds it */
 const PARTS = { 'New': 'data-new-tile', 'Where Did I Say That?': 'data-said-more', 'the Continuity Check': 'data-cc-total', 'Build Index': 'data-index-mentions', 'a preset\'s window': 'data-pe-lands-head', 'Save as a Preset': 'data-sap-board',
-  'the Walk': 'data-walk-title', 'the color rows': 'data-tc-quieted', 'Find or Do': 'data-find-scrim', 'New Project\'s own page': 'cp-eyebrow', 'the Journal\'s spread': 'spread-port', 'Import': 'data-import-frame', 'the legal pages': 'data-legal',
+  // SUPERSEDED (EXPORT, Dec 27: Import is the Export window's sister; its screen's frame is gone). As it stood:
+  //> 'the Walk': 'data-walk-title', 'the color rows': 'data-tc-quieted', 'Find or Do': 'data-find-scrim', 'New Project\'s own page': 'cp-eyebrow', 'the Journal\'s spread': 'spread-port', 'Import': 'data-import-frame', 'the legal pages': 'data-legal',
+  'the Walk': 'data-walk-title', 'the color rows': 'data-tc-quieted', 'Find or Do': 'data-find-scrim', 'New Project\'s own page': 'cp-eyebrow', 'the Journal\'s spread': 'spread-port', 'Import': 'data-import-window', 'the legal pages': 'data-legal',
   'the Word and PDF writers': 'pdfFaceNames:()' };
 
 try {

@@ -90,7 +90,9 @@ const CENSUS = {
   //> 'store/unbornPage.ts': [4, 'a page that is not born yet: no marks; the fourth writes a New tile\'s type over what is there, nothing dropped'],
   'store/unbornPage.ts': [5, 'a page that is not born yet: no marks; the fourth writes a New tile\'s type over what is there, nothing dropped; the fifth, at birth, spreads the settings her row already has (marks and all) and sets the address\'s own lens, type and name'],
   // (EXPORT, Dec 24: Import a Draft opens a file)
-  'store/importFile/make.ts': [1, 'a NEW Section made from a file she opened: bornPageSettings(), with its name and level; a new Page has no marks to drop'],
+  // SUPERSEDED (EXPORT, Dec 27: words she pasted with no Project to go into are made a Page there too). As it stood:
+  //> 'store/importFile/make.ts': [1, 'a NEW Section made from a file she opened: bornPageSettings(), with its name and level; a new Page has no marks to drop'],
+  'store/importFile/make.ts': [2, 'a NEW Section made from a file she opened: bornPageSettings(), with its name and level; the second, words she pasted with no Project, a NEW Page of its own: bornPageSettings(); a new Page has no marks to drop'],
   'store/importFile/script/make.ts': [2, 'a NEW Title Page or script Section made from a screenplay file she opened: bornPageSettings(), with its name; a new Page has no marks to drop'],
   'store/importFile/scrivMake.ts': [2, 'a NEW Section or Page made from her Scrivener project: bornPageSettings(), with its name, level and the marks its own comments make; a new Page has no marks to drop'],
   'reorg/copies/copyActs.ts': [2, 'a saved copy put back: the first spreads the Page\'s settings and sets the marks the copy holds, live ones only; the second names a NEW Page made from a copy over the settings it was born with (FIX, Save a Copy)'],

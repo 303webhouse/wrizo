@@ -7,6 +7,7 @@
 //   N6  a link that finds nothing is listed and her words keep it; a picture set in a note is not a missing note
 //   N7  a heading that only says the note's own name is not said twice
 //   N8  2,000 notes are planned in well under a second
+//   N9  ==x== in a Page's words is a highlight, the signs taken out; code, addresses, %%x%% and a row of === stay as written (Fable, Dec 27, 12:34 am)
 // Run: node scripts/harness/notes-folder-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +18,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9'];
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 
@@ -79,6 +80,8 @@ try {
   const big = N.planNotes('Big', many);
   const ms = Date.now() - t0;
   ok('N8 2,000 notes are planned in under a second', ms < 1000 && big.notes.length === 2000 && big.boards.length === 20 && big.links.length > 3000 && big.dangling.length === 0 && N.planBytes(big) > 1_000_000, [ms, big.boards.length, big.links.length, big.dangling.length, N.planBytes(big)]);
+  const hl = N.takeHighlights ? N.takeHighlights('A ==tide== and ==two words== `==code==` https://x.test/a?q==b== %%aside%%\n=====\nlast ==one==') : null;
+  ok('N9 ==x== is a highlight; code, addresses, %%x%% and a row of === stay', !!hl && hl.text === 'A tide and two words `==code==` https://x.test/a?q==b== %%aside%%\n=====\nlast one' && J(hl.spans.map(([a, b]) => hl.text.slice(a, b))) === J(['tide', 'two words', 'one']) && N.takeHighlights('==a== ==b==', 1).text === 'a ==b==', hl);
 } catch (e) {
   ok('the planner loads', false, String(e && e.stack || e));
 }

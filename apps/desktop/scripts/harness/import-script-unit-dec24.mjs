@@ -371,7 +371,10 @@ await check('M1', async () => {
   const scene = pages[1].script.scenes[0];
   await FM.undoFile(made);
   const left = P.getBinderPages(made.projectId).length, gone = !P.getProjects().some((p) => p.id === made.projectId);
-  ok('M1', doc.kind === 'screenplay' && doc.drawerId === drawer.id && doc.title === 'THE FERRY' && made.newProject && same(shape, want) && openFirst && same(ticks, [1, 2]) && scene.heading.text === 'INT. FERRY - DAY' && pages[1].text.startsWith('INT. FERRY - DAY\n\nThe deck is empty.') && left === 0 && gone,
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:10 am: a title typed all in capitals is offered as a title has its capitals). As it stood:
+  //> ok('M1', doc.kind === 'screenplay' && doc.drawerId === drawer.id && doc.title === 'THE FERRY' && made.newProject && same(shape, want) && openFirst && same(ticks, [1, 2]) && scene.heading.text === 'INT. FERRY - DAY' && pages[1].text.startsWith('INT. FERRY - DAY\n\nThe deck is empty.') && left === 0 && gone,
+  //>   { kind: doc.kind, title: doc.title, shape, openFirst, ticks, left, gone });
+  ok('M1', doc.kind === 'screenplay' && doc.drawerId === drawer.id && doc.title === 'The Ferry' && made.newProject && same(shape, want) && openFirst && same(ticks, [1, 2]) && scene.heading.text === 'INT. FERRY - DAY' && pages[1].text.startsWith('INT. FERRY - DAY\n\nThe deck is empty.') && left === 0 && gone,
     { kind: doc.kind, title: doc.title, shape, openFirst, ticks, left, gone });
 });
 

@@ -122,6 +122,7 @@ await withHarness(async (app) => {
     if (!(await until("!!document.querySelector('[data-folder-done]')", 'brought back', 30000))) { unreached.push('done'); return null; }
     await sleep(500);
     await frame('world-back-done-machina-1366');
+    await ev("document.querySelector('[data-import-window] [data-file-close]')?.click(); true");   // (EXPORT, Dec 27: the import stands in a window over her page, so it is closed before going on)
     await ev("location.hash = '#/'; null");
     await sleep(600);
     return { rows, title };

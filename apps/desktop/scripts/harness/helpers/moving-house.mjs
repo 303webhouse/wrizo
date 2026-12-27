@@ -85,6 +85,13 @@ export function word() {
   ].join(''));
 }
 
+/** A typed novel whose front, before CHAPTER ONE, is as given: [words, { center, style }] a line, [null] a page break. */
+export function front(lines) {
+  const hers = ([s, o = {}]) => (s === null ? pageBreak() : p(s ? r(s) : '', `${o.style ? style(o.style) : ''}${o.center ? '<w:jc w:val="center"/>' : ''}`));
+  const head = (s) => p(r(s), '<w:jc w:val="center"/><w:ind w:firstLine="0"/>');
+  return docx([...lines.map(hers), head('CHAPTER ONE'), p(r(WORDS.one)), pageBreak(), head('CHAPTER TWO'), p(r(WORDS.two))].join(''));
+}
+
 /** No heading styles at all: chapter heads centered or in capitals, some after a page break, one pushed there with Enter, one only a number. */
 export function plain() {
   const centered = (s, rPr = '') => p(r(s, rPr), '<w:jc w:val="center"/><w:ind w:firstLine="0"/>');
