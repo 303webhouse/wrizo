@@ -15,6 +15,7 @@ import { SIGNS, SIGNS_ATTR } from './signs';
 import { initTabTip } from './tabTip';
 import { SkyLayer } from './SkyLayer';
 import { NewSky } from './sky/NewSky';
+import { NewWalk } from './sky/walk/NewWalk';
 import { SkyHands } from './sky/SkyHands';
 import { initLand } from './duneRoom';
 // CalmPatch (./CalmPatch) is not mounted since the page became a sheet (Fable, Dec 17, 10:32 pm, item 3g): the sheet hides what lies behind her words; the file stays
@@ -50,7 +51,7 @@ const skyHost = document.createElement('div');
 skyHost.id = 'nomad-sky';
 skyHost.setAttribute('aria-hidden', 'true');
 document.body.appendChild(skyHost);
-ReactDOM.createRoot(skyHost).render(NEW_LAND ? <NewSky /> : <SkyLayer />);   // the calm patch is not mounted: the page is a sheet (item 3g)
+ReactDOM.createRoot(skyHost).render(NEW_LAND ? <><NewSky /><NewWalk /></> : <SkyLayer />);   // the calm patch is not mounted: the page is a sheet (item 3g)
 initCalm();
 // S3c: the page's scrollbar shows only while she scrolls, hovers on it or drags it (Nick's Nov 4 rule; the app's one reveal, which stands still while she writes). styles/nomad-v1.css paints it.
 mountScrollReveal();

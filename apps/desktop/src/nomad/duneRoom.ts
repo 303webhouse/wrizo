@@ -128,6 +128,9 @@ function more(): void {
   tell();
 }
 
+/** The day's sand as it lies now, for what is pressed into it (sky/walk/NewWalk.tsx); null by night, and until it is laid. */
+export const sandNow = (): { ink: CanvasRenderingContext2D; W: number; H: number; dpr: number; minute: number } | null => (back && laid?.room === 'day' ? { ink: pen(back), W: laid.W, H: laid.H, dpr: laid.dpr, minute: laid.minute } : null);
+
 export function initLand(host: HTMLElement): void {
   back = canvas(1, 1); back.className = 'nomad-land-back'; host.appendChild(back);
   void lay();

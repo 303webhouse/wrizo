@@ -24,6 +24,8 @@ export interface Snapshot { pageId: string; words: number; state: GoalState; goa
 let changedAt = 0;
 let pending = false;
 let listening = false;
+/** How long since her words last changed: the app's "she is writing" mark stays until her mouse moves, and this does not. */
+export const sinceSheWrote = (): number => Date.now() - changedAt;
 // her Page as it was last read: its words, and (a Board) the stored list of its Cards, which is a new list at every write of them. Compared, never read.
 let seen: { id: string; text: string; cards: unknown } | null = null;
 function wrote(): boolean {
