@@ -2,7 +2,7 @@
 // disk and chosen through the screens' own inputs: Import a Draft for the drafts, scripts, e-books and the Scrivener project, Import a Folder of Notes for the notes. For each:
 // how long until the screen shows what it would make, and every line it says. Then the Word novel is made, and her first two chapters are looked at on the Page.
 // Checks: M1 to M14 each file is offered (not refused) with her chapters; M15 a long novel of each kind is read soon; M16 the made Page shows her breaks and her verse, and no
-// backslash; M17 nothing is asked of another host. Frames of the screens go with the run. Run: node scripts/harness/import-moving-house-live-dec26.mjs (from apps/desktop,
+// backslash; M17 nothing is asked of another host; M18 where the screen says a blank line comes in as three stars, the three stand on one line. Frames of the screens go with the run. Run: node scripts/harness/import-moving-house-live-dec26.mjs (from apps/desktop,
 // after pnpm build:web).
 import fs from 'node:fs';
 import os from 'node:os';
@@ -20,7 +20,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(HERE, '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17'];
+const NAMES = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18'];
 const checks = new Map();
 const ok = (name, pass, detail = '') => { checks.set(name, !!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : '  :: ' + (typeof detail === 'string' ? detail : J(detail)).slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -104,6 +104,7 @@ await withHarness(async (app) => {
   const door = async () => { await ev("location.hash = '#/'; null"); await sleep(300); await ev(`location.hash = '#/project/${project}/import'; null`); await until("!!document.querySelector('[data-import-open]')", 'the screen', 15000); await sleep(400); };
 
   let made = null;
+  const stars = [];   // (M18: where the three stars of the screen's sentence begin and end)
   for (const [id, label, file, want] of FILES) {
     await door();
     const t0 = Date.now();
@@ -113,6 +114,8 @@ await withHarness(async (app) => {
     await sleep(500);
     const plan = up ? await texts(label === 'scriv' ? '[data-import-scriv]' : '[data-import-file]') : null;
     console.log(`## ${label} ${ms}ms ${J(plan)}`);
+    const at = up ? await ev("(() => { const t = document.querySelector('[data-file-spaced]')?.firstChild; if (!t) return null; const s = t.textContent, top = (i) => { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); return Math.round(r.getBoundingClientRect().top); }; return [top(s.indexOf('*')), top(s.lastIndexOf('*'))]; })()") : null;
+    if (at) stars.push([label, ...at]);
     await frame(`house-${label}-2560`);
     const chapters = !want || (plan && want.every((n) => plan.sections.includes(n)));
     ok(id, up && plan && !plan.refused && plan.go && chapters, { ms, plan });
@@ -174,6 +177,7 @@ await withHarness(async (app) => {
   const asked = await ev('window.__asked');
   const own = await ev('location.origin');
   ok('M17', asked.every((u) => u.startsWith('/') || u.startsWith(own) || u.startsWith('data:') || u.startsWith('blob:')), asked.filter((u) => !u.startsWith('/') && !u.startsWith(own)).slice(0, 8));
+  ok('M18', stars.length > 0 && stars.every(([, first, last]) => first === last), stars);
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;
