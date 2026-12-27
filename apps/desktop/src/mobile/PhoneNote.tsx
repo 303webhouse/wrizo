@@ -53,16 +53,17 @@ function held(was: Was): Found | null {
 const four = (v: number): number => Math.round(v * 10000) / 10000;
 const NEAR = 1 / 3;   // of a pixel: a point nearer than this to the last is not kept
 
-export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawing, onDrawing, shot, onShot, onFresh, onLost }: {
+export function PhoneNote({ t, untitled, notesName, fresh, start, who, onStood, quiet, drawing, onDrawing, shot, onShot, onFresh, onLost }: {
   t: (term: DeskTermId) => string; untitled: string; notesName: string;
   /** she asked for a new one: the last is not taken up again */ fresh: boolean; onStood: () => void;
+  /** the Note a pull brought, by its own id (./swipe.tsx); and where the screen says which Note stands on it */ start?: string | null; who?: { current: (() => { id: string | null; has: boolean }) | null };
   /** no keyboard: she came for the camera, or to draw */ quiet: boolean;
   /** the row's Draw is lit */ drawing: boolean; onDrawing: (on: boolean) => void;
   shot: File | null; onShot: () => void; onFresh: () => void; onLost: (why: DeskTermId) => void;
 }): ReactNode {
   const account = getCurrentUser()?.id;
   const key = account ? NOTE_KEY_PREFIX + account : null;
-  const was = useMemo(() => { const at = fresh ? null : read(key); return at ? held(at) : null; }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- as she found it, once
+  const was = useMemo(() => { const at = start ? { id: start, to: { kind: 'unfiled' } as NoteTarget, at: Date.now() } : fresh ? null : read(key); return at ? held(at) : null; }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- as she found it, once
   const keeping = useRef<ReturnType<typeof keptNote> | null>(null);
   if (!keeping.current) { keeping.current = keptNote({ asPage: true }); if (was) keeping.current.resume(was.id, was.text, was.to, was.photo, was.strokes); }
   const [text, setText] = useState(was?.text ?? '');
@@ -93,6 +94,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   useEffect(() => { if (!keeping.current!.keep(text, place)) setSays('mobileNotKept'); remember(); }, [text, placeKey]);   // eslint-disable-line react-hooks/exhaustive-deps -- the place by its value
   useEffect(() => {
     onStood();
+    if (who) who.current = () => ({ id: keeping.current!.at()?.id ?? null, has: now.current.something });
     gone.current = false;
     const left = () => { remember(); keeping.current!.leave(); };
     // put away and brought back: within ten minutes it is as she left it; after that, a blank one (the old one has gone up and is in Notes)
@@ -293,7 +295,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
         onContextMenu={(e) => { if (lit.current || penDown.current) e.preventDefault(); }}>
         {picture && <div className="mc-note-photo"><img data-note-photo src={picture} alt={t('mobilePhoto')} /><button type="button" className="mc-ib mc-note-unshot" data-photo-remove aria-label={t('mobileRemovePhoto')} title={t('mobileRemovePhoto')} onClick={() => { keeping.current!.noPicture(); setPicture(null); }}><Icon name="x" /></button></div>}
         {says && <p role="alert" className="mc-note-says">{t(says)}</p>}
-        <textarea ref={words} data-note-text data-curls="" className="mc-note-words" autoFocus={!quiet && !drawing} readOnly={drawing} aria-label={t('mobileNoteLabel')} value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea ref={words} data-note-text data-curls="" className="mc-note-words" autoFocus={!quiet && !drawing && !start} readOnly={drawing} aria-label={t('mobileNoteLabel')} value={text} onChange={(e) => setText(e.target.value)} />
         <canvas ref={canvas} className="mc-note-ink" aria-hidden="true" />
         <canvas ref={alive} className="mc-note-ink mc-note-alive" aria-hidden="true" />
       </div>

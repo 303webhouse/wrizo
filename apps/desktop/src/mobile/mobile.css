@@ -614,3 +614,15 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-nomad] .mc-draw .mc-fx { --f: 44px; } :root[data-nomad] .mc-draw .mc-lit > .mc-fx { background: var(--ph-bl); }
 :root[data-nomad] .mc-draw .mc-dot { border-radius: 50%; }
 .mc-waiting-ink { display: block; width: 96px; } .mc-waiting-ink canvas.mc-drawing { color: var(--mc-tx); }   /* a note still waiting shows its drawing small */
+/* A LONG PULL (swipe.tsx; the brief, 4): the next surface comes over the page on her finger, under the row. The phone's own pull-to-refresh and history swipe are left off the new phone. */
+:root[data-anew], :root[data-anew] body { overscroll-behavior: none; }
+:root[data-anew] .mc-shell { touch-action: pan-y; }
+.mc-peek { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; background: var(--mc-room); padding-top: env(safe-area-inset-top); }
+.mc-peek-note { position: relative; margin-top: 58px; padding-top: calc(100vw * 0.020513); }
+.mc-peek-note p { margin: 0; padding: 0 calc(100vw * 0.061538); white-space: pre-wrap; overflow-wrap: break-word; font-family: var(--mc-prose); font-size: calc(100vw * 0.051584); line-height: 1.6; }
+.mc-peek-ink { position: absolute; left: 0; right: 0; top: calc(100vw * 0.020513); }
+.mc-peek-caret { display: block; width: 2px; height: 1.3em; margin: 0 calc(100vw * 0.061538); background: var(--ph-act, var(--mc-tx)); font-size: calc(100vw * 0.051584); }
+.mc-peek-sheet { padding: 58px 24px 0; font-family: var(--mc-prose); font-size: var(--mc-hers); line-height: 1.5; }
+.mc-peek-sheet h2 { margin: 0 0 12px; font-size: 22px; font-weight: 600; }
+.mc-peek-sheet p { margin: 0; white-space: pre-wrap; }
+.mc-peek-sheet .mc-pcs { height: 56vh; }
