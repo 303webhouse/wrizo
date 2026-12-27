@@ -14,6 +14,8 @@ const shapes = (w, k) => {
 };
 const MAP = [[0x00d7, 1], [0x2304, 2], [0x25b4, 4], [0x25b8, 3], [0x25be, 2], [0x2715, 5]];   // × ⌄ ▴ ▸ ▾ ✕
 const u16 = (v) => [(v >> 8) & 255, v & 255], u32 = (v) => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255], pad = (b) => { while (b.length % 4) b.push(0); return b; };
+// how tall and how deep the face says it is: less than any letter it stands beside, so that a sign never makes its line taller (in Arbor it did, by a pixel, and all of Export under it moved)
+const TALL = 700, DEEP = 100;
 function face(GLYPHS, NAME) {
   const box = (g) => { const p = g.c.flat(); return p.length ? [Math.min(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[0])), Math.max(...p.map((v) => v[1]))] : [0, 0, 0, 0]; };
   const glyf = [], loca = [0];
@@ -23,10 +25,10 @@ function face(GLYPHS, NAME) {
   const sub = [...u16(4), ...u16(16 + n * 8), ...u16(0), ...u16(n * 2), ...u16(pow * 2), ...u16(Math.log2(pow)), ...u16((n - pow) * 2), ...segs.flatMap((s) => u16(s[1])), 0, 0, ...segs.flatMap((s) => u16(s[0])), ...segs.flatMap((s) => u16(s[2])), ...segs.flatMap(() => [0, 0])];
   const words = [[1, NAME], [2, 'Regular'], [3, `Wrizo: ${NAME}`], [4, NAME], [5, 'Version 1.0'], [6, NAME.replace(/ /g, '')]], text = words.map(([, w]) => [...w].flatMap((c) => u16(c.charCodeAt(0)))); let at = 0;
   const T = {
-    'OS/2': [...u16(4), ...u16(620), ...u16(400), ...u16(5), ...u16(0), ...u16(650), ...u16(600), ...u16(0), ...u16(75), ...u16(650), ...u16(600), ...u16(0), ...u16(350), ...u16(50), ...u16(300), ...u16(0), ...Array(10).fill(0), ...Array(16).fill(0), ...[...'WRZO'].map((c) => c.charCodeAt(0)), ...u16(0x40), ...u16(0x00d7), ...u16(0x2715), ...u16(950), ...u16(-250 & 0xffff), ...u16(0), ...u16(950), ...u16(250), ...u32(1), ...u32(0), ...u16(500), ...u16(700), ...u16(0), ...u16(32), ...u16(1)],
+    'OS/2': [...u16(4), ...u16(620), ...u16(400), ...u16(5), ...u16(0), ...u16(650), ...u16(600), ...u16(0), ...u16(75), ...u16(650), ...u16(600), ...u16(0), ...u16(350), ...u16(50), ...u16(300), ...u16(0), ...Array(10).fill(0), ...Array(16).fill(0), ...[...'WRZO'].map((c) => c.charCodeAt(0)), ...u16(0x40), ...u16(0x00d7), ...u16(0x2715), ...u16(TALL), ...u16(-DEEP & 0xffff), ...u16(0), ...u16(TALL), ...u16(DEEP), ...u32(1), ...u32(0), ...u16(500), ...u16(700), ...u16(0), ...u16(32), ...u16(1)],
     cmap: [...u16(0), ...u16(2), ...u16(0), ...u16(3), ...u32(20), ...u16(3), ...u16(1), ...u32(20), ...sub],
     glyf, head: [...u16(1), ...u16(0), ...u32(0x10000), ...u32(0), ...u32(0x5f0f3cf5), ...u16(3), ...u16(1000), ...Array(16).fill(0), ...all.flatMap(u16), ...u16(0), ...u16(8), ...u16(2), ...u16(1), ...u16(0)],
-    hhea: [...u16(1), ...u16(0), ...u16(950), ...u16(-250 & 0xffff), ...u16(0), ...u16(most), ...u16(0), ...u16(0), ...u16(all[2]), ...u16(1), ...Array(12).fill(0), ...u16(0), ...u16(GLYPHS.length)],
+    hhea: [...u16(1), ...u16(0), ...u16(TALL), ...u16(-DEEP & 0xffff), ...u16(0), ...u16(most), ...u16(0), ...u16(0), ...u16(all[2]), ...u16(1), ...Array(12).fill(0), ...u16(0), ...u16(GLYPHS.length)],
     hmtx: GLYPHS.flatMap((g) => [...u16(g.w), ...u16(box(g)[0])]), loca: loca.flatMap(u32),
     maxp: [...u32(0x10000), ...u16(GLYPHS.length), ...u16(Math.max(...GLYPHS.map((g) => g.c.flat().length))), ...u16(2), ...u16(0), ...u16(0), ...u16(2), ...Array(16).fill(0)],
     name: [...u16(0), ...u16(words.length), ...u16(6 + words.length * 12), ...words.flatMap(([id], i) => { const r = [...u16(3), ...u16(1), ...u16(0x409), ...u16(id), ...u16(text[i].length), ...u16(at)]; at += text[i].length; return r; }), ...text.flat()],
