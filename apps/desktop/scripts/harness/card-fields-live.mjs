@@ -77,6 +77,8 @@ await withHarness(async (app) => {
   ok('O1: switch off: today\'s box, though the Board holds a kind and the Card a value', !!off && off.cls === 'board-popup' && off.eyebrow === 'Card' && !off.facts && off.panel === null, J(off));
   await open(app, 'cf-off', { theme: 'plateau' });   // Arbor
   await openCard(app, 'a');
+  // SUCCESSOR (VISUAL-B, Dec 26; Fable: a kind's set-up stands behind a press now): "Fields" under the last field opens the list; pressed only where it is shut.
+  await app.evalJs(`(() => { document.querySelector('.board-popup [data-kind-setup] button[aria-expanded="false"]')?.click(); return null; })()`); await sleep(900);
   const arbor = await screen(app);
   // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor opens a Card with its fields). The former line, verbatim:
   //>ok('O2: Arbor with the switch on: today\'s box', !!arbor && arbor.cls === 'board-popup' && !arbor.facts && arbor.panel === null && (await app.evalJs('document.documentElement.getAttribute("data-theme")')) !== 'machina', J(arbor));
