@@ -552,6 +552,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 /* his heads stand on the room: no dark bar of another look's */
 :root[data-nomad][data-anew] .mc-head { --mc-surf: inherit; --mc-line: inherit; --mc-line2: inherit; --mc-tx: inherit; --mc-dim: inherit; --mc-label: inherit; --mc-solid: inherit; --mc-solidtx: inherit; --mc-focus: inherit; --mc-ring: inherit; background: var(--mc-room); color: var(--mc-tx); }
 .mc-dune { display: none; }
+:root[data-nomad][data-anew] .mc-body.mc-boardroom, :root[data-nomad][data-anew] .mc-page { background: transparent; }   /* no paper: one sky behind her lists and her Pages */
 :root[data-nomad][data-anew] .mc-under { background: none; }
 :root[data-nomad][data-anew] .mc-dune { display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: calc(env(safe-area-inset-bottom) + 126px); }
 :root[data-nomad][data-anew] .mc-under::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 60px); height: 150px; background: radial-gradient(70% 100% at 62% 100%, rgba(196, 86, 42, .62), rgba(150, 52, 30, .26) 50%, transparent 78%); }
