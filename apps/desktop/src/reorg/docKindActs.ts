@@ -8,6 +8,8 @@ import { serializeScriptDoc } from '../store/scriptText';
 import { ensureDoc, markPlayPart, newPart, partsOfDoc, renamePart, setPartTemplate } from './parts';
 import { dropOwnStyleGuide, setDocSetting, menuTypeOf, styleGuideOf } from './docSettings';
 import { buildsOf } from '../store/worldSections';
+import { keptOf, rememberExport } from './exportMemory';
+import type { DocFormat } from './docFormat';
 import {
   BORN_GUIDE, PRESETS, followStyle, pageSetupFor, parseQuickNames, placeSpecial, planPreset, presetParts, quickPreset, specialName, specialOf, specialTemplate,
   type DocStyle, type PageSetupPatch, type Preset, type SpecialKind,
@@ -31,6 +33,12 @@ function patchSetup(entryId: string, setup: PageSetupPatch): boolean {
 }
 
 const styleOf = (entryId: string): DocStyle => styleGuideOf(entryId) ?? 'none';
+// read from paper: these are born with To Read Aloud on (Fable, Dec 27, 4:05). Her ordinary pick, which she turns off in the Export window; nothing says which preset it was
+const READ_ALOUD: ReadonlySet<string> = new Set(['speech', 'toast', 'eulogy', 'sermon', 'wedding-vows']);
+function bornAloud(entryId: string): void {
+  const picks: DocFormat & { aloud?: boolean } = { ...keptOf(entryId).picks };
+  if (picks.aloud === undefined) rememberExport(entryId, { picks: Object.assign(picks, { aloud: true }) });
+}
 
 export type StyleResult = { ok: true; setUp: number; renamed: number } | { ok: false; reason: 'unknown' };
 /**
@@ -252,5 +260,6 @@ function applyPresetOf(entryId: string, preset: Preset, asked?: DocStyle): Prese
   const type = typeOfPreset(preset.id);
   if (type && (!hadWords || !menuTypeOf(entryId))) setDocSetting(entryId, { menuType: type });
   if (born) setDocSetting(entryId, { styleGuide: born });
+  if (!hadWords && READ_ALOUD.has(preset.id)) bornAloud(entryId);
   return { ok: true, made, reused: plan.reuse };
 }
