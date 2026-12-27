@@ -42,6 +42,20 @@ export function docCalled(set: Pick<Project, 'id' | 'title'>): string {
   return lead ? firstLine(lead.text).slice(0, 240) : own || 'Untitled';
 }
 
+/** Words she headed with `#`: a title she typed. */
+const headed = (text: string): boolean => /^(?:>< ?)?#{1,6} /.test((text ?? '').split('\n').find((l) => l.trim())?.trim() ?? '');
+
+/** Whether a lone Page's name is only borrowed from her first line: she named it nothing, typed it no title and headed it with none. A file is then named shorter (entryText.ts borrowedName). */
+export const pageNameBorrowed = (e: Pick<JournalEntry, 'text' | 'pageType' | 'pageSettings'>): boolean =>
+  !e.pageSettings?.name?.trim() && e.pageType !== 'script' && e.pageType !== 'board' && !titleTyped(e) && !headed(e.text);
+
+/** The same of a document: `docCalled` took its first words. */
+export function docNameBorrowed(set: Pick<Project, 'id' | 'title'>): boolean {
+  if (!unnamedDoc(set.title)) return false;
+  const { first, lead } = sectionsOf(set.id);
+  return !titleTyped(first) && !!lead && pageNameBorrowed(lead);
+}
+
 /** What a file is headed by: the name she gave the document, or the title she typed on its first page. A preset's word is neither, so it heads nothing. */
 export function docTitle(set: Pick<Project, 'id' | 'title'>): string | null {
   if (!unnamedDoc(set.title) && !isPresetLabel(set.title)) return set.title;
