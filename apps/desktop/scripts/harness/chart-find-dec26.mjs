@@ -49,7 +49,7 @@ await withHarness(async (app) => {
   await open('We counted them.', 'freewrite');
   await find(); await app.key('Enter'); await sleep(3000);
   const fw = await where();
-  await app.typeKeys('Monday');
+  await app.typeKeys('Monday'); await app.key('Tab'); await app.typeKeys('12');   // a row is written when it has its number too
   const fwText = await saved();
   ok('CF4: from Free Write it lands the same way, in Draft', fw.boxes && /1$/.test(fw.focus ?? '') && !!fwText && fwText.includes('```figure:chart') && fwText.includes('Monday') && fwText.startsWith('We counted them.'), { fw, fwText });
 
