@@ -52,7 +52,7 @@ import { menuTypeOf } from '../reorg/docSettings';
 import { tabWordFor } from '../reorg/pageTypes';
 import { ScriptNamesTab, type NamesHost } from '../reorg/ScriptNamesTab';
 import { StoryNamesTab } from '../reorg/StoryNamesTab';
-import { FiguresTab } from '../reorg/FiguresTab';
+import { later } from './later';
 import { useMiddleTab } from '../reorg/middleTab';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { isJournalPage } from '../reorg/railData';
@@ -75,6 +75,9 @@ import { FrontBar } from '../reorg/FrontBar';
 import { InkTip } from './ink/InkTip';
 import { FindIcon } from './DrawerIcons';
 import { FormatMark } from './FormatMark';
+
+// (only a press shows it: it waits in a file of its own, fetched by itself once the app is quiet; late-parts-dec26.mjs)
+const FiguresTab = later(11, () => import('../reorg/FiguresTab').then((m) => m.FiguresTab));
 
 // the rosters and their lexicon keys in one place each, in order: Normal (preselected), Screenplay, Research; MLA (default), APA, Chicago, AP [Sliver §1]
 // SCRIPT (Fable, Dec 22: "the false Screenplay"): the Screenplay chip is gone. On an ordinary Page it saved a label and changed nothing; a screenplay is made as New Page, then Script. Was: ['normal', 'screenplay', 'research']

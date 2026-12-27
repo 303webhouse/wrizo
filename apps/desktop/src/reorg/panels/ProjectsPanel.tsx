@@ -13,7 +13,7 @@ import { BoxSettings } from './BoxSettings';
 import { MoreMenu } from './MoreMenu';
 import type { ContextMenuItem } from '../../store/contextMenu';
 import { PinMark as PinIcon } from '../pinIcons';
-import { GuidePanel } from '../GuidePanel';
+import { later } from '../../components/later';
 import { startEmptyProject, startProject, type ProjectStart } from '../projects/projectGuideActs';
 import { readTicksNow } from '../doors/doorMemory';
 import { getJournalEntry } from '../../store/persistence';
@@ -23,10 +23,13 @@ import { holdArrival, openRoom, useRoomOn } from '../room/roomDoor';
 import { roomSize } from '../room/roomData';
 import { InkTip } from '../../components/ink/InkTip';
 import { plansOn } from '../../store/plansGate';
-import { PresetPicker } from '../backMenu/PresetPicker';
 import { projectDoors } from '../backMenu/builtInDoors';
 import { SaveProjectPreset } from '../backMenu/saveProjectPresetLater';
 import { makeProjectFromPreset, useMyProjectPresets } from '../backMenu/myProjectPresets';
+
+// (only a press shows it: it waits in a file of its own, fetched by itself once the app is quiet; late-parts-dec26.mjs)
+const GuidePanel = later(9, () => import('../GuidePanel').then((m) => m.GuidePanel), (p) => p.onClose());
+const PresetPicker = later(7, () => import('../backMenu/PresetPicker').then((m) => m.PresetPicker), (p) => p.onClose());
 
 // PROJECTS (frame R4): All projects with a count; + New project; her pinned Projects (in the order she pinned them), then the rest (in her
 // order), the Notebook LAST (the hidden Journal, a place of its own, its pin off: Nov 11, Q2). Each row: the box, the name, its Docs by the
