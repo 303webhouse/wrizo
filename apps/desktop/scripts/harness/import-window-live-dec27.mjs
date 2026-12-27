@@ -20,7 +20,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W0'];
+const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${name}${c.pass ? '' : '  :: ' + (typeof detail === 'string' ? detail : J(detail)).slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -131,6 +131,31 @@ await withHarness(async (app) => {
   const pasted = await ev("({ go: document.querySelector('[data-import-paste-go]')?.className ?? null, open: document.querySelector('[data-import-open]')?.className ?? null, quiet: document.querySelector('[data-import-zone]')?.hasAttribute('data-quiet') })");
   await frame('import-window-5-machina-2560-pasted');
   ok('W6 words pasted: Make the Page is the dark button by the field, and the drop place is quiet', /wz-export-go/.test(pasted.go ?? '') && /wz-export-btn/.test(pasted.open ?? '') && !/wz-export-go/.test(pasted.open ?? '') && pasted.quiet === true, pasted);
+  // W10 (Fable, Dec 27: the new Page's name is a field; it starts as the title on her Title Page, else as the file's name)
+  const DRAFT = path.join(TMP, 'Draft 3 FINAL (2).docx');
+  fs.writeFileSync(DRAFT, H.plain());
+  await boot('machina');
+  await openDoor();
+  await give(DRAFT);
+  if (!(await until("!!document.querySelector('[data-import-window] [data-file-go]')", 'the draft read', 45000))) unreached.push('the draft');
+  const nameAt = () => ev("(() => { const i = document.querySelector('[data-import-window] [data-import-name]'), w = document.querySelector('[data-import-window] [data-file-where]'); return { value: i?.value ?? null, wide: i ? Math.round(i.getBoundingClientRect().width) : 0, where: w?.textContent ?? null, open: !!document.querySelector('[data-import-window]') }; })()");
+  const asFile = await nameAt();
+  await press('[data-import-window] [data-import-name]', 300);
+  await ev("document.querySelector('[data-import-window] [data-import-name]')?.select(); null");
+  await app.cdp('Input.insertText', { text: 'Not this one' });
+  await app.key('Escape');
+  await sleep(400);
+  const left = await nameAt();
+  await press('[data-import-window] [data-import-name]', 300);
+  await ev("document.querySelector('[data-import-window] [data-import-name]')?.select(); null");
+  await app.cdp('Input.insertText', { text: 'Salt, the Book' });
+  await sleep(300);
+  await frame('import-window-7-machina-2560-named');
+  await press('[data-import-window] [data-file-go]', 600);
+  await until("!!document.querySelector('[data-import-window] [data-file-done]')", 'made', 45000);
+  const books = await ev("(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').filter((p) => !p.deletedAt).map((p) => p.title); })()");
+  ok('W10 [one window] the new Page\u2019s name is a field: it starts as the title on her Title Page, Escape gives that back without closing, and what she types is its name', asFile.value === 'THE SALT ROAD' && /^A new Page: /.test(asFile.where ?? '') && asFile.wide > 200 && left.open && left.value === 'THE SALT ROAD' && books.includes('Salt, the Book') && !books.includes('Draft 3 FINAL (2)') && !books.includes('Not this one'), { asFile, left, books });
+
   await boot('machina');
   await openDoor();
   const size = () => ev("(() => { const e = document.querySelector('[data-import-window] .wz-export'); if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })()");

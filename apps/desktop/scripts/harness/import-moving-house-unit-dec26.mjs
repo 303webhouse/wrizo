@@ -29,7 +29,7 @@ const ts = require('typescript');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15', 'H16'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15', 'H16', 'H17'];
 const checks = new Map();
 const ok = (name, wrong) => { const pass = !wrong.length; checks.set(name, pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ` | ${wrong.join(' · ')}`)); };
 const check = async (name, run) => { try { ok(name, (await run()).filter(Boolean)); } catch (e) { ok(name, [String((e && e.why) || (e && e.stack) || e).slice(0, 600)]); } };
@@ -151,6 +151,22 @@ await check('H15', async () => {
   ];
 });
 await check('H16', async () => { const p = await read('epubCover', 'The Salt Road.epub', H.epub()); return [p.behind.cover === true ? null : 'the cover is not said to stay behind', p.behind.pictures === 0 ? null : `${p.behind.pictures} pictures said to stay behind`]; });
+await check('H17', async () => {
+  // (Fable, Dec 27: the new Page's name starts as the title on her Title Page, else as the file's name; capitals that only say the file's name keep the file's letters)
+  const T = 'The Salt Road', by = `by ${H.AUTHOR}`, mid = { center: true };
+  const page = (rows) => H.front([...rows, [null]]);
+  const called = async (file, rows) => (await read('name ' + file, file, page(rows))).title;
+  const got = [
+    await called('Draft 3 FINAL (2).docx', [[T, mid], [by, mid]]),
+    await called('Draft.docx', [[by, mid], [T, mid]]),
+    await called('Draft.docx', [['Harbor Books', mid], [T, { style: 'Title' }], [by, mid]]),
+    await called('The Salt Road.docx', [[T.toUpperCase(), mid], [by, mid]]),
+    await called('Draft.docx', [[T.toUpperCase(), mid], [by, mid]]),
+    await called('Draft 3 FINAL (2).docx', [[T, mid], ['Second draft', {}]]),
+  ];
+  const want = [T, T, T, T, T.toUpperCase(), 'Draft 3 FINAL (2)'];
+  return [J(got) === J(want) ? null : `names ${J(got)}`];
+});
 
 const passed = NAMES.filter((n) => checks.get(n)).length;
 // (Fable, Dec 25: the shape the suite reads, scripts/verdict-shapes.mjs)
