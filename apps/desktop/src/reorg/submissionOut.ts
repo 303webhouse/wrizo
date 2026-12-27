@@ -22,7 +22,8 @@ export function submissionFacts(entryId: string, doc: PubDoc, ids: readonly stri
 }
 
 // her Title Page is set by the manuscript itself; a Contents, an Index and a picture alone (her Map, her Family Tree) are not a manuscript's pages; a screenplay or a Board is not prose
-const goesAsWords = (p: PubViewPart): boolean => !p.plain && !p.titlePage && !p.contents && !p.index && !p.bare && !p.pictured;
+// (a Section whose NAME stays hers is bare too, and its words go: the manuscript runs them on as scenes. Without this a Personal Essay went out empty: Dec 27)
+const goesAsWords = (p: PubViewPart): boolean => !p.plain && !p.titlePage && !p.contents && !p.index && (!p.bare || (!!p.unsaid && !p.matter)) && !p.pictured;
 /** The Sections that would go as words, of those ticked. */
 export const submissionParts = (doc: PubDoc, ids: readonly string[] | null): PubViewPart[] => (chosenParts(doc.parts, ids) as PubViewPart[]).filter(goesAsWords);
 

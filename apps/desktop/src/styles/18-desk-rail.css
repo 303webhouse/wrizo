@@ -563,7 +563,8 @@ body:has(.walk)::after{ z-index:-1; }
 @media (max-width:639px){
   .page:not(.board-page) > .sprint-nav{ flex-wrap:wrap; column-gap:6px; row-gap:4px; min-height:0; }
   :root:root:root:root .page:not(.board-page) > .chrome-top.sprint-nav{ padding-top:4px; padding-bottom:4px; padding-left:12px; }
-  .page:not(.board-page) > .sprint-nav .sprint-crumb{ order:0; flex:1 1 0; min-width:8em; flex-wrap:nowrap; overflow:hidden; }
+  .page:not(.board-page) > .sprint-nav .sprint-crumb{ order:0; flex:1 1 0; min-width:6em; flex-wrap:nowrap; overflow:hidden; }
+  :root:root:root:root .page:not(.board-page) > .sprint-nav .sprint-actions .btn-quiet{ padding-left:6px; padding-right:6px; }   /* Dec 27: in a serif the two buttons and 8em of her name did not fit one line; the third line pushed the count off a short phone */
   .page:not(.board-page) > .sprint-nav .sprint-crumb :is(.crumb-item, .crumb-sep){ display:none; }
   .page:not(.board-page) > .sprint-nav .sprint-actions{ order:1; flex:0 1 auto; justify-content:flex-end; gap:4px; }
   .page:not(.board-page) > .sprint-nav .mode-tabs{ order:2; flex:1 1 100%; }
@@ -582,5 +583,5 @@ body:has(.walk)::after{ z-index:-1; }
   .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar:not([data-pen]) :is(.mode-tlabel, .mode-tmore){ display:none; }
   .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar:not([data-pen]) .mode-tbtn{ min-width:28px; padding:0 4px; }
   .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar:not([data-pen]) .mode-tdiv{ margin:0 2px; }
-  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar[data-pen] ~ .mode-page{ height:min(calc(60vh + 57px), 640px); }
+  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar[data-pen] ~ .mode-page{ height:min(calc(100dvh - 170px), 640px); }   /* the window less the two-line writing row above (123) and the count below (41), with a little over */
 }

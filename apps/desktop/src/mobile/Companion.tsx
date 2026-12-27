@@ -504,7 +504,7 @@ function Notes({ t, words, waiting, onNew, onOpen }: { t: T; words: Words; waiti
       {/* on the new phone her notes are a wall of small sheets on the room's own ground, two across, newest first: a drawing looks like the drawing, a photo like the photo (the brief, 5) */}
       <div className={onOpen ? 'mc-body' : 'mc-body mc-boardroom'}>
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
-        <ul className={onOpen ? 'mc-list mc-notes mc-wall' : 'mc-list mc-notes'}>
+        <ul className={onOpen ? 'mc-list mc-notes mc-noteswall' : 'mc-list mc-notes'}>
           {notes.map((n) => (
             <li key={n.key}>
               <button type="button" className="mc-card" style={n.edge} data-note={n.id} onClick={() => (onOpen ? onOpen(n.id) : go(...n.to))}>

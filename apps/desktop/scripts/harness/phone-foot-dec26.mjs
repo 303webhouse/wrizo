@@ -52,7 +52,7 @@ try {
     })()`);
     for (const [n, theme] of [[1, 'machina'], [2, 'plateau']]) {
       const got = [];
-      for (const [w, h] of [[390, 544], [360, 640]]) {
+      for (const [w, h] of [[390, 544], [360, 640], [360, 544]]) {   // Dec 27: the narrow phone with its keyboard up, where the top row wrapped first
         await open(theme, 'journal', w, h);
         await ev("document.querySelector('.forward-only-editor')?.focus(); null");
         const before = await foot();

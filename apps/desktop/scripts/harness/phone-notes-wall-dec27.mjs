@@ -78,7 +78,7 @@ try {
     ok('W1 her notes are a wall of small sheets, two across, newest first, and no Page among them', wall.map((s) => s.id).join() === 'w-new,w-long,w-draw,w-old' && cols.length === 2 && wall.every((s) => s.w < 195) && wall[0].y <= wall[1].y + 1, wall);
     const drawn = await js("(() => { const e = document.querySelector('[data-note=\"w-draw\"] canvas'); return e && e.getBoundingClientRect().height > 10 && e.width > 10; })()");
     ok('W2 a drawing looks like the drawing', !!drawn, drawn);
-    const floor = async () => js("(() => { let e = document.querySelector('.mc-wall'); while (e) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c.match(/[\\d.]+/g).slice(0, 3).map(Number); e = e.parentElement; } return null; })()");
+    const floor = async () => js("(() => { let e = document.querySelector('.mc-noteswall'); while (e) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c.match(/[\\d.]+/g).slice(0, 3).map(Number); e = e.parentElement; } return null; })()");
     const night = await floor();
     await open('machina', false);
     const day = await floor();
