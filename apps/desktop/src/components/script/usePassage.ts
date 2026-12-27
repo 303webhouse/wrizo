@@ -63,6 +63,10 @@ export function usePassage(host: PassageHost): {
   const drop = () => { live.current = null; setPassage(null); };
   const show = (el: HTMLElement) => el.scrollIntoView({ block: 'nearest' });
 
+  // the sheets are drawn anew when the window crosses 640 px (another layout): what listens on them is put on the ones that stand now
+  const [sheets, setSheets] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => { setSheets(h.current.root.current); });
+
   // what is chosen is drawn by the browser: set again whenever the lines are drawn anew
   useLayoutEffect(() => {
     if (!passage) return;
@@ -86,7 +90,7 @@ export function usePassage(host: PassageHost): {
 
   // the mouse: a press drawn into another line; Shift and a press
   useEffect(() => {
-    const root = h.current.root.current;
+    const root = sheets;
     if (!host.on || !root) return undefined;
     let from: Place | null = null, x0 = 0;
     const down = (e: MouseEvent) => {
@@ -129,7 +133,7 @@ export function usePassage(host: PassageHost): {
     window.addEventListener('mousemove', move);
     window.addEventListener('mouseup', up);
     return () => { root.removeEventListener('mousedown', down, true); window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
-  }, [host.on]);
+  }, [host.on, sheets]);
 
   useEffect(() => { if (!host.on && live.current) drop(); }, [host.on]);
 
@@ -259,7 +263,7 @@ export function usePassage(host: PassageHost): {
 
   // lines pasted into the open line come in as lines, with the elements they had
   useEffect(() => {
-    const root = h.current.root.current;
+    const root = sheets;
     if (!host.on || !root) return undefined;
     const paste = (e: ClipboardEvent) => {
       if (live.current || e.defaultPrevented) return;
@@ -271,7 +275,7 @@ export function usePassage(host: PassageHost): {
     };
     root.addEventListener('paste', paste, true);
     return () => root.removeEventListener('paste', paste, true);
-  }, [host.on]);
+  }, [host.on, sheets]);
 
   return {
     passage, live, key, drop, retype,

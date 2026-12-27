@@ -59,7 +59,7 @@ function Panel() {
             {([['clock', 'Automatic'], ['light', 'Day'], ['dark', 'Night']] as const).map(([c, text]) => <button key={c} type="button" className="machina2-bar-opt" data-room-opt={c} aria-pressed={room.choice === c} onClick={() => setRoom(c)}>{text}</button>)}
             <button type="button" className="machina2-bar-help" aria-label="What Automatic means" aria-expanded={help} onClick={() => setHelp((h) => !h)}>?</button>
           </div>
-          {help && <p className="machina2-bar-help-line">Automatic follows the clock: Day from 07:00 to 19:00, Night after. It changes only while you aren't typing.</p>}
+          {help && <p className="machina2-bar-help-line">Automatic follows the clock: Day from 07:00 to 19:00, Night after. It changes only while you aren’t typing.</p>}
           <div className="machina2-bar-row" role="group" aria-label="Page">
             <span className="machina2-bar-label">Page</span>
             {(['light', 'dark'] as const).map((p) => <button key={p} type="button" className="machina2-bar-opt" aria-pressed={prefs.page === p} onClick={() => setThemePrefs({ page: p })}>{p === 'light' ? 'Light' : 'Dark'}</button>)}

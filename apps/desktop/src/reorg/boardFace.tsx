@@ -2,7 +2,7 @@ import type { Box } from '../types';
 import { liveBoxes } from '../store/boxTombstones';
 import { kindsOn, rowsOfCard } from '../store/cardKinds';
 import { isPictureField } from '../store/peoplePickers';
-import { isKept, keptOf } from '../store/keptPerson';
+import { faceOf, isKept, keptOf } from '../store/keptPerson';
 import { sizeAt } from '../store/sizeAt';
 import { useFileUrl } from '../store/useFileUrl';
 import { faceKind } from './CardFields';
@@ -21,7 +21,7 @@ export function boardFaces(boxes: readonly Box[], boardId: string): Map<string, 
     if (kind !== 'person' && kind !== 'house') continue;
     const value = rowsOfCard(live, card).find((r) => isPictureField(r.id))?.value;
     if (!value || typeof value !== 'object') continue;
-    if (isKept(value)) { if (kind === 'person' && keptOf(value)) out.set(card.id, { kind, kept: value }); continue; }
+    if (isKept(value)) { if (kind === 'person' && (keptOf(value) || faceOf(value))) out.set(card.id, { kind, kept: value }); continue; }
     const file = value.e === boardId ? live.find((x) => x.id === value.b)?.file : undefined;
     if (file) out.set(card.id, { kind, file });
   }

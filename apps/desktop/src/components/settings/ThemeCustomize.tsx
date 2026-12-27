@@ -13,6 +13,7 @@ import type { ThemeId } from '../../store/theme';
 // Nomad's two small bridges: neither imports anything but React, so the other themes load nothing more of Nomad's
 import { calmMode, setCalmMode, type CalmMode } from '../../nomad/calm';
 import { NEW_LAND } from '../../nomad/newLand';
+import { turnBack } from '../../nomad/turn';
 import { askClearSky, askLookUp, askUndoClear, useCanUndoClear, useFinishedGoals, useSkyKept } from '../../nomad/lookUp';
 
 // THE THEMES PANEL BELOW ITS THEMES (Nick's Nov 30 review §7; themes-panel-v1.png and nov30-frames §3): DISTRACTION FREE, shared by every theme, with a box that
@@ -177,11 +178,25 @@ function NomadRows({ t, quiet }: { t: T; quiet: boolean }) {
   const kept = useSkyKept();
   const canUndo = useCanUndoClear();
   const clearEach = useSyncExternalStore(subscribePrefs, () => customValue('nomad', 'clearEachGoal') === 'on');   // off unless she picks it
+  const transition = useSyncExternalStore(subscribePrefs, () => customValue('nomad', 'transition') === 'on');   // Nick, Dec 26: off until she turns it on (nomad/turn.ts)
   const pickCalm = (next: CalmMode) => { setCalmMode(next); setCalm(next); };
   const laidOut = useMenusLaidOut();   // round 2, D's second switch: off unless she picks it
   const onPage = useMenusOnPage();   // round 2, D: off unless she picks it (on from the start on a touch-only screen); where her menus open is not a flourish, so Distraction Free leaves it alone
   // drawn again, its doors and menus are every look's and the old horizon is not drawn (nomad/newLand.ts): what is left to choose is whether her words bring out the stars and the walk
-  if (NEW_LAND) return <Switch id="sky" off={quiet} name={t('themesSky')} hint={t('themesSkyHint')} on={sky} onPick={(v) => setFlourishOff('nomad', !v)} />;
+  if (NEW_LAND) return (
+    <>
+      <Switch id="sky" off={quiet} name={t('themesSky')} hint={t('themesSkyHint')} on={sky} onPick={(v) => setFlourishOff('nomad', !v)} />
+      <Switch id="transition" off={quiet || !sky} name={t('themesTransition')} hint={t('themesTransitionHint')} on={transition} onPick={(v) => { setCustomValue('nomad', 'transition', v ? 'on' : undefined); if (!v) turnBack(); }} />
+      {(kept > 0 || canUndo) && (
+        <div className="wz-tc-row" data-tc-row="clear">
+          <span className="wz-tc-label"><span className="wz-tc-name">{t('themesClearSky')}</span><span className="wz-tc-hint">{t('themesClearSkyHint')}</span></span>
+          <span className="wz-tc-seg">{!kept && canUndo
+            ? <button type="button" data-pick="undo" disabled={quiet} onClick={() => askUndoClear()}>{t('themesClearSkyUndo')}</button>
+            : <button type="button" data-pick="clear" disabled={quiet} onClick={() => askClearSky()}>{t('themesClearSkyDo')}</button>}</span>
+        </div>
+      )}
+    </>
+  );
   return (
     <>
       <Switch id="menusOnPage" name={t('themesMenusOnPage')} hint={t('themesMenusOnPageHint')} on={onPage} onPick={(v) => setMenusOnPage(v)} />

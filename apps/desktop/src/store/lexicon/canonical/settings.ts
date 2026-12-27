@@ -41,8 +41,13 @@ export const CANONICAL_SETTINGS = {
   themesLastGoal: 'Last finished goal',
   themesLastGoalHint: 'see its lines again',
   themesLookUp: 'Look up',
+  nomadSkyStar: 'Constellation: {name}, {n} of {of}',   // for a screen reader: the star she is on (nomad/sky/SkyHands.tsx)
+  themesTransition: 'Transition',   // (Nick's word, Dec 26)
+  themesTransitionHint: 'five goals turn day to night, or back',
   themesClearEach: 'Clear the sky at each goal',
   themesClearEachHint: 'every goal starts a clean sky',
+  // Nomad's one floating sign (nomad/OneSign.tsx): what a screen reader calls it, and the signs round it
+  nomadOneSign: 'Menus',
   themesMenusOnPage: 'Menus on the Page',
   themesMenusOnPageHint: 'the menus open from the page’s edges; the stars and glints stop being doors',
   themesMenusLaidOut: 'Menus Laid Out as in Arbor and Machina',

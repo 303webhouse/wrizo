@@ -16,7 +16,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${got === undefined ? '' : `  ${J(got)?.slice(0, 1300)}`}`); };
-const LOOKS = { machina: ["500 13px 'IBM Plex Mono'", "400 13px 'IBM Plex Sans'", "400 16px 'Source Sans 3 Variable'"], plateau: ["500 13px 'Alegreya Sans'", "400 16px 'EB Garamond Variable'"], flux: ["600 13px 'Rajdhani'", "500 13px 'Chakra Petch'"], nomad: ["400 16px 'Figtree Variable'"] };
+// PARKED (VISUAL-B, Dec 26; Nick's yes, 6:52 pm: Arbor in its own serif, and an open door a green outline with nothing behind it). As it stood:
+//> const LOOKS = { machina: ["500 13px 'IBM Plex Mono'", "400 13px 'IBM Plex Sans'", "400 16px 'Source Sans 3 Variable'"], plateau: ["500 13px 'Alegreya Sans'", "400 16px 'EB Garamond Variable'"], flux: ["600 13px 'Rajdhani'", "500 13px 'Chakra Petch'"], nomad: ["400 16px 'Figtree Variable'"] };
+const LOOKS = { machina: ["500 13px 'IBM Plex Mono'", "400 13px 'IBM Plex Sans'", "400 16px 'Source Sans 3 Variable'"], plateau: ["400 13px 'Arbor Garamond'", "400 16px 'EB Garamond Variable'"], flux: ["600 13px 'Rajdhani'", "500 13px 'Chakra Petch'"], nomad: ["400 16px 'Figtree Variable'"] };
 const MARK = { machina: 'data-machina2', plateau: 'data-arbor2', flux: 'data-flux3', nomad: 'data-nomad' };
 const RECORDER = `(() => { const R = window.__od = { ground: null, splash: null, lift: null, after: [], faces: ${J(LOOKS)} }; const now = () => Math.round(performance.now());
   const look = () => { const g = document.getElementById('wz-ground'), r = document.documentElement, s = document.querySelector('.wz-splash');

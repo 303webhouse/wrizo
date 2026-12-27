@@ -1,0 +1,2 @@
+// face-hidden.js: written by tools/hidden.py, not by hand
+export const HIDDEN={"ear": ["waves", "set", "straight", "bob", "scarf", "curtains", "sideswept", "layered", "verylong", "bigcurls", "greatafro", "locs", "wavybangs", "wet", "wild", "sidebraid", "chignon", "halfup", "veil", "kerchief", "loosescarf", "swimcap"], "lobe": ["waves", "straight", "bob", "scarf", "sideswept", "layered", "verylong", "bigcurls", "greatafro", "locs", "wavybangs", "wet", "wild", "sidebraid", "halfup", "veil", "kerchief", "loosescarf", "swimcap"]};

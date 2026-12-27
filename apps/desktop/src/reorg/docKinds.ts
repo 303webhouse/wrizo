@@ -174,7 +174,7 @@ const FIRST_SLICE_PRESETS: readonly Preset[] = [
   // under MLA it has a place for her name, her teacher, her class and the day, as Academic Research has (Fable, Dec 26, 8:08 am)
   std('class-essay', 'academic', 'Class Essay', ['Introduction', 'Body 1', 'Body 2', 'Body 3', 'Conclusion', S],
     { mla: ['Heading Block', 'Introduction', 'Body 1', 'Body 2', 'Body 3', 'Conclusion', S] }),
-  std('thesis-or-dissertation', 'academic', 'Thesis or Dissertation', ['Title Page', 'Abstract', 'Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', S]),
+  std('thesis-or-dissertation', 'academic', 'Thesis or Dissertation', ['Title Page', 'Abstract', 'Table of Contents', 'Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', S]),
   std('lab-report', 'academic', 'Lab Report', ['Title Page', 'Aim', 'Method', 'Results', 'Discussion', S]),
   std('research-proposal', 'academic', 'Research Proposal', ['Title Page', 'The Question', 'Background', 'Method', 'Timeline', 'What It Will Add', S]),
   // Business

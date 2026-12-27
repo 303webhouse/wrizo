@@ -155,8 +155,14 @@ ok('R4b off the flag the size input stands bare in its row (the wrapper and its 
 // ok('R4 Alegreya Sans comes from this origin (two @font-face blocks, /fonts/arbor2/, woff2), never a font CDN', (css.match(/@font-face/g) || []).length === 2
 //   && /url\('\/fonts\/arbor2\/alegreya-sans-latin-400-normal\.woff2'\)/.test(css) && !/googleapis|gstatic|jsdelivr|unpkg/.test(css), '');
 // SUCCESSOR R4b: four blocks - 400 and 500, latin and latin-ext - every one from /fonts/arbor2/ as woff2, never a font CDN; the 500 files exist.
-ok('R4b Alegreya Sans comes from this origin (four @font-face blocks: 400 and 500, latin and latin-ext; /fonts/arbor2/, woff2), never a font CDN', (css.match(/@font-face/g) || []).length === 4
+// PARKED (VISUAL-B, Dec 26; Nick's yes, 6:52 pm: Arbor in its own serif, and an open door a green outline with nothing behind it). As it stood:
+//> ok('R4b Alegreya Sans comes from this origin (four @font-face blocks: 400 and 500, latin and latin-ext; /fonts/arbor2/, woff2), never a font CDN', (css.match(/@font-face/g) || []).length === 4
+//>   && ['400', '500'].every((w) => ['latin', 'latin-ext'].every((r) => css.includes(`url('/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2')`) && fs.existsSync(new URL(`../../public/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2`, import.meta.url))))
+//>   && !/googleapis|gstatic|jsdelivr|unpkg/.test(css), '');
+// SUCCESSOR R4b: the chrome is EB Garamond, the page's own file from the package, drawn 8% larger as "Arbor Garamond" (four blocks); Alegreya Sans stays for key names (its four). Never a font CDN.
+ok('R4b Alegreya Sans (key names) comes from this origin, four blocks; Arbor Garamond is EB Garamond from the package, four blocks at 108%; never a font CDN', (css.match(/@font-face/g) || []).length === 8
   && ['400', '500'].every((w) => ['latin', 'latin-ext'].every((r) => css.includes(`url('/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2')`) && fs.existsSync(new URL(`../../public/fonts/arbor2/alegreya-sans-${r}-${w}-normal.woff2`, import.meta.url))))
+  && ['latin-wght-normal', 'latin-ext-wght-normal', 'latin-wght-italic', 'latin-ext-wght-italic'].every((f) => css.includes(`url('@fontsource-variable/eb-garamond/files/eb-garamond-${f}.woff2')`)) && (css.match(/size-adjust:108%/g) || []).length === 4
   && !/googleapis|gstatic|jsdelivr|unpkg/.test(css), '');
 const woff = fs.readFileSync(new URL('../../public/fonts/arbor2/alegreya-sans-latin-400-normal.woff2', import.meta.url));
 ok('R4 the bundled face is a real woff2 with its licence beside it', woff.slice(0, 4).toString('latin1') === 'wOF2'

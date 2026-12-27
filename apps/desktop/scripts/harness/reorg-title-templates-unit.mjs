@@ -3,7 +3,8 @@
 //   OFFERS    None offers Manuscript, Book Title, Report Cover, Custom; APA Student and Professional; Chicago one; MLA one; AP none
 //   TEXT      each layout writes its own aligned text from her fields; an all-empty sheet writes nothing
 //   PLAIN     no layout's text is ever taken for the five-field Manuscript sheet, whichever of its fields she has filled (nothing new is saved, so they reopen as plain aligned text)
-//   HERS      the text holds only what she typed and the dialect's own marks: no placeholder, no sample word; "Author Note" is written only when she writes a note
+//   HERS      the text holds only what she typed and the dialect's own marks: no placeholder, no sample word; "Author Note" is written only when she writes a note, a dissertation's "submitted to" only with her university
+//   THESIS    a paper with an Abstract and a Table of Contents or a chapter is a thesis or a dissertation, and no other paper is (nothing is saved to know it)
 //   WORDS     the buttons' and fields' words are in the lexicon
 // VERIFY: the verdict line at the foot (REORG-TITLE-TEMPLATES-UNIT VERIFY).
 // Run: node scripts/harness/reorg-title-templates-unit.mjs   (from apps/desktop)
@@ -23,7 +24,7 @@ function load(src, stubs = {}) {
 }
 const SRC = { tpl: rd('store/titleTemplates.ts'), title: rd('store/titlePage.ts'), chrome: rd('store/lexicon/canonical/chrome.ts') };
 
-const FULL = { title: 'The Late Ferry', subtitle: 'A Crossing', author: 'Ada Marsh', name: 'Ada Marsh', affiliation: 'Quay College', course: 'Writing 2', instructor: 'Dr. Vale', date: 'May 3', organization: 'Quay Press', note: 'Thanks to the crew.' };
+const FULL = { title: 'The Late Ferry', subtitle: 'A Crossing', author: 'Ada Marsh', name: 'Ada Marsh', affiliation: 'Quay College', course: 'Writing 2', instructor: 'Dr. Vale', date: 'May 3', university: 'Quay University', degree: 'Doctor of Philosophy', advisor: 'Dr. Vale', organization: 'Quay Press', note: 'Thanks to the crew.' };
 const C = '>< ';
 const E = ['', '', ''];
 // what each layout writes from FULL, line by line
@@ -34,13 +35,18 @@ const WANT = {
   'apa-pro': [...E, C + '**The Late Ferry**', C, C + 'Ada Marsh', C + 'Quay College', ...E, C + '**Author Note**', 'Thanks to the crew.'],
   chicago: [...E, ...E, '', C + 'The Late Ferry', C + 'A Crossing', ...E, ...E, '', C + 'Ada Marsh', C + 'Writing 2', C + 'May 3'],
   mla: ['Ada Marsh', 'Dr. Vale', 'Writing 2', 'May 3', C + 'The Late Ferry', C],
+  // a dissertation's own (Fable, Dec 26, 10:16 pm), in the usual order
+  dissertation: [...E, C + 'The Late Ferry', C + 'A Crossing', ...E, C + 'A dissertation submitted to Quay University', C + 'Doctor of Philosophy', ...E, C + 'Ada Marsh', C + 'Dr. Vale', ...E, C + 'May 3'],
 };
 
 const LAWS = {
   OFFERS: (src) => {
     const T = load(src.tpl);
     const got = ['none', 'apa', 'chicago', 'mla', 'ap'].map((s) => T.titleOffers(s).join(','));
-    return [J(got) === J(['manuscript,book,report,custom', 'apa-student,apa-pro', 'chicago', 'mla', '']), J(got)];
+    // a thesis or dissertation is offered its own page first, under any guide that has a title page
+    const thesis = ['none', 'apa', 'chicago', 'mla', 'ap'].map((s) => T.titleOffers(s, true, true).join(',')), paper = T.titleOffers('none', true).join(',');
+    return [J(got) === J(['manuscript,book,report,custom', 'apa-student,apa-pro', 'chicago', 'mla', '']) && paper === 'mla,apa-student,chicago,custom'
+      && J(thesis) === J(['dissertation,mla,apa-student,chicago,custom', 'dissertation,apa-student,apa-pro', 'dissertation,chicago', 'dissertation,mla', '']), J({ got, paper, thesis })];
   },
   TEXT: (src) => {
     const T = load(src.tpl);
@@ -63,16 +69,25 @@ const LAWS = {
     for (const [id, fields] of Object.entries(T.LAYOUT_FIELDS)) {
       let text = T.layoutText(id, Object.fromEntries(fields.map((k) => [k, 'q' + k + 'q'])));
       if (id === 'apa-pro') text = text.replace('**Author Note**', '');
+      if (id === 'dissertation') text = text.replace('A dissertation submitted to ', '');
       const left = fields.reduce((t, k) => t.split('q' + k + 'q').join(''), text).replace(/[><*\s]/g, '');
       if (left) bad.push([id, left]);
     }
     const noNote = T.layoutText('apa-pro', { ...FULL, note: '' });
-    return [bad.length === 0 && !/Author Note/.test(noNote), J({ bad, noNote: /Author Note/.test(noNote) })];
+    const noSchool = T.layoutText('dissertation', { ...FULL, university: '' });
+    return [bad.length === 0 && !/Author Note/.test(noNote) && !!noSchool && !/submitted/.test(noSchool), J({ bad, noNote: /Author Note/.test(noNote), noSchool })];
+  },
+  THESIS: (src) => {
+    const T = load(src.tpl);
+    const yes = [['Title Page', 'Abstract', 'Table of Contents', 'Chapter 1'], ['Title Page', 'Abstract', 'Chapter 1'], ['Title Page', 'Abstract', 'Table of Contents', 'The Tides']];
+    const no = [['Title Page', 'Abstract', 'Introduction', 'Methods'], ['Front Matter', 'Chapter 1'], ['Title Page', 'Aim', 'Method'], ['Title Page', 'Table of Contents', 'Poem 1']];
+    const bad = [...yes.filter((n) => !T.isThesisLike(n)), ...no.filter((n) => T.isThesisLike(n))];
+    return [bad.length === 0, J(bad)];
   },
   WORDS: (src) => {
     const want = { templGroup: 'Title Templates', templManuscript: 'Manuscript', templBookTitle: 'Book Title', templReportCover: 'Report Cover', templCustom: 'Custom', templApaStudent: 'APA Student', templApaPro: 'APA Professional',
       templChicago: 'Chicago Style', templMla: 'MLA Heading and Title', templShow: 'Show Templates', templFTitle: 'Title', templFSubtitle: 'Subtitle', templFAuthor: 'Author', templFName: 'Your Name', templFAffiliation: 'School or Organization',
-      templFCourse: 'Course', templFInstructor: 'Instructor', templFDate: 'Date', templFOrganization: 'Organization', templFNote: 'Author Note' };
+      templFCourse: 'Course', templFInstructor: 'Instructor', templFDate: 'Date', templFOrganization: 'Organization', templFNote: 'Author Note', templDissertation: 'Dissertation', templFUniversity: 'University', templFDegree: 'Degree', templFAdvisor: 'Advisor or Committee' };
     const bad = Object.entries(want).filter(([k, w]) => !src.chrome.includes(`\n  ${k}: '${w}',`)).map(([k]) => k);
     return [bad.length === 0, J(bad)];
   },
@@ -87,6 +102,9 @@ const MUTANTS = [
   ['MLA drops the empty centred line, so it reads as a Manuscript contact block', 'PLAIN', (s) => ({ ...s, tpl: sub(s.tpl, "centred(f('title')), centred('')].join('\\n');", "centred(f('title'))].join('\\n');") })],
   ['Book Title writes the Manuscript sheet\'s "by"', 'PLAIN', (s) => ({ ...s, tpl: sub(s.tpl, "centred(f('title')), centred(f('author'))].join('\\n');", "centred(f('title')), centred('by'), centred(f('author'))].join('\\n');") })],
   ['a placeholder word reaches her page', 'HERS', (s) => ({ ...s, tpl: sub(s.tpl, "centred(f('subtitle'))", "centred(f('subtitle') || 'Subtitle')") && sub(s.tpl, "centred(f('subtitle'))", "centred('Subtitle ' + f('subtitle'))") })],
+  ['a thesis is offered no page of its own', 'OFFERS', (s) => ({ ...s, tpl: sub(s.tpl, "['dissertation', ...offers]", 'offers') })],
+  ['the school\'s line stands with no school', 'HERS', (s) => ({ ...s, tpl: sub(s.tpl, "centred(f('university') ? `A dissertation submitted to ${f('university')}` : '')", "centred(`A dissertation submitted to ${f('university')}`)") })],
+  ['a research paper is taken for a thesis', 'THESIS', (s) => ({ ...s, tpl: sub(s.tpl, 'return has(/^abstract$/i) && ', 'return has(/^abstract$/i) || ') })],
   ['a button\'s word is changed', 'WORDS', (s) => ({ ...s, chrome: sub(s.chrome, "templBookTitle: 'Book Title',", "templBookTitle: 'Book',") })],
 ];
 

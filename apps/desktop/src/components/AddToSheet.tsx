@@ -67,18 +67,18 @@ export function AddToSheet({ sourceIds, onClose, onDone }: { sourceIds: string[]
 
   const doAppendChapter = (chapter: JournalEntry) => {
     appendToChapter(sourceIds, chapter.id);
-    onDone(`Copied — appended to "${pageTitle(chapter)}". The originals stay where they were.`, 'COPIES');
+    onDone(`Copied — appended to “${pageTitle(chapter)}”. The originals stay where they were.`, 'COPIES');
   };
 
   const doAttachPlan = (binderId: string, beatId: string, beatName: string) => {
     attachToPlanBeat(sourceIds, binderId, beatId);
     // "these Pages": the product noun is capitalized, with no number before it [AddToSheet §3]
-    onDone(`Linked — marked routed to "${beatName}"; these ${lexMany('page')} stay where they were.`, 'LINKS');
+    onDone(`Linked — marked routed to “${beatName}”; these ${lexMany('page')} stay where they were.`, 'LINKS');
   };
 
   const doBoardAppend = (boardId: string, title: string, includeInk: boolean) => {
     appendToBoard(sourceIds, boardId, includeInk);
-    onDone(`Copied — added to the "${title}" ${lex('board')}. The originals stay where they were.`, 'COPIES');
+    onDone(`Copied — added to the “${title}” ${lex('board')}. The originals stay where they were.`, 'COPIES');
   };
 
   const clickBoard = (b: JournalEntry) => {

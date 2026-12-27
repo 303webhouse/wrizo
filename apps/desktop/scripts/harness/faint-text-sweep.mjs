@@ -152,7 +152,9 @@ await withHarness(async (app) => {
   // own successor check, not duplicated here).
   for (const [theme, page] of TONES) {
     const T = `[${theme}/${page}]`;
-    await freshPage(app, theme, page, { width: 800, id: `fts-p3-${theme}-${page}` });
+    // SUCCESSOR (TRUST, Dec 26: the desk stands from 640 px since L124, so the narrow layout this asks for lives under 640). As it stood, verbatim:
+    //> await freshPage(app, theme, page, { width: 800, id: `fts-p3-${theme}-${page}` });
+    await freshPage(app, theme, page, { width: 620, id: `fts-p3-${theme}-${page}` });
     // the same premise as P1's, here too: P3 read Flux light's word-count in Wire In (dark) and passed while measuring the dark tone, so this check cannot be vacuous again
     const now3 = await app.evalJs("(() => ({ theme: document.documentElement.getAttribute('data-theme') || 'plateau', page: document.documentElement.getAttribute('data-page') || 'light' }))()");
     ok(`${T} (premise) the page is in theme=${theme} page=${page} (P3's own read)`, now3.theme === theme && now3.page === page, JSON.stringify(now3));

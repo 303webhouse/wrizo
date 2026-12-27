@@ -4,6 +4,8 @@
 //   LV2  from the Storyboard view, the Board's PDF: each lettering is the size it was from Cards
 //   LV3  from the Storyboard view, the comic book file: the same
 //   LV4  every page and control was reached
+//   LV5  from the Storyboard view each lettering is within a tenth of its size from Cards (the Board is narrower than the window)
+//   LV6  the same on a Board whose canvas she widened
 // Run: node scripts/harness/export-lettering-view-live-dec26.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +15,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['LV0', 'LV1', 'LV2', 'LV3', 'LV4'];
+const NAMES = ['LV0', 'LV1', 'LV2', 'LV3', 'LV4', 'LV5', 'LV6'];
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  ${J(detail).slice(0, 900)}`}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -95,12 +97,15 @@ try {
     const sizes = async (pages) => ({ boom: await tall(pages[0], LAID.boom, at(0)), crash: await tall(pages[1], LAID.crash, at(1)) });
     const near = (a, b) => b > 0 && Math.abs(a - b) / b <= 0.25;
     const shares = (v) => ({ boom: Number(v.boom.toFixed(4)), crash: Number(v.crash.toFixed(4)) });
+    const close = (a, b) => ['boom', 'crash'].every((k) => b[k] > 0 && Math.abs(a[k] - b[k]) / b[k] <= 0.1);
+    const widthOf = (sel) => ev(`document.querySelector(${J(sel)})?.clientWidth ?? 0`);
 
     await app.emulateDpr(1, 2560, 1250);
     await ev("location.hash = '#/'; null"); await sleep(400);
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await fresh();
-    await ev(`(() => { const W = window; W.wrizoCreateJournalPage({ id: 'comic', pageType: 'board', text: 'Issue One', origin: 'loose', source: 'page', createdAt: '2026-12-26T00:00:01.000Z', boxes: ${J(BOARD)} }); W.wrizoFlushNow(); return true; })()`);
+    await ev(`(() => { const W = window; W.wrizoCreateJournalPage({ id: 'comic', pageType: 'board', text: 'Issue One', origin: 'loose', source: 'page', createdAt: '2026-12-26T00:00:01.000Z', boxes: ${J(BOARD)} });
+      W.wrizoCreateJournalPage({ id: 'wide', pageType: 'board', text: 'Issue Two', origin: 'loose', source: 'page', createdAt: '2026-12-26T00:00:02.000Z', boxes: ${J([{ ...BOARD[0], canvasW: 3200, canvasH: 2400 }, ...BOARD.slice(1)])} }); W.wrizoFlushNow(); return true; })()`);
     await ev("window.wrizoTheme.set('machina'); window.machina2Clock?.('23:00'); null");
     await fresh();
 
@@ -109,15 +114,26 @@ try {
     await sleep(2000);
     await ev(`window.__blobs = []; HTMLAnchorElement.prototype.click = function () {}; if (!window.__kept) { window.__kept = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = window.__kept(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; } null`);
     const cards = await both('cards');
+    const wrapInCards = await widthOf('.board-canvas-wrap');
     await press('.wz-view-words:not(.wz-view-menu) [data-view="storyboard"]', 1500);
     const faces = await ev("!!document.querySelector('.board-box[data-box-id=\"boom\"] .board-text')");
     const story = await both('storyboard');
+    const areaInStoryboard = await widthOf('.board-area');
 
     ok('LV0 premise: from each view, two page pictures in the PDF and two in the comic book file', [cards.pdf, cards.cbz, story.pdf, story.cbz].every((v) => v.length === 2), { cards: [cards.pdf.length, cards.cbz.length], story: [story.pdf.length, story.cbz.length] });
     const a = await sizes(cards.pdf), b = await sizes(cards.cbz), c = await sizes(story.pdf), d = await sizes(story.cbz);
     ok("LV1 from the Board's Cards, a Card set larger goes out larger", [a, b].every((v) => v.boom > 0 && v.crash / v.boom > 1.25 && v.crash / v.boom < 1.7), { pdf: shares(a), cbz: shares(b) });
     ok("LV2 from the Storyboard view, the Board's PDF: each lettering is the size it was from Cards", near(c.boom, a.boom) && near(c.crash, a.crash), { cards: shares(a), storyboard: shares(c), facesInStoryboardView: faces });
     ok('LV3 from the Storyboard view, the comic book file: the same', near(d.boom, b.boom) && near(d.crash, b.crash), { cards: shares(b), storyboard: shares(d) });
+    ok('LV5 from the Storyboard view each lettering is within a tenth of its size from Cards', close(c, a) && close(d, b), { cards: shares(a), storyboard: shares(c), comic: shares(d), wrapInCards, areaInStoryboard });
+    await ev("location.hash = '#/page/wide'; null");
+    if (!(await until("location.hash.includes('/page/wide') && !!document.querySelector('.board-box[data-box-id=\"boom\"] .board-text') && !document.querySelector('.wz-splash')", 'the widened Board and its Cards', 60000))) unreached.push('the widened Board');
+    await sleep(2000);
+    const wideCards = await both('wide-cards');
+    await press('.wz-view-words:not(.wz-view-menu) [data-view="storyboard"]', 1500);
+    const wideStory = await both('wide-storyboard');
+    const e = await sizes(wideCards.pdf), f = await sizes(wideStory.pdf), g = await sizes(wideCards.cbz), h = await sizes(wideStory.cbz);
+    ok('LV6 the same on a Board whose canvas she widened', close(f, e) && close(h, g), { cards: shares(e), storyboard: shares(f), comicCards: shares(g), comic: shares(h) });
     ok('LV4 every page and control was reached', unreached.length === 0, unreached);
   });
 } catch (e) {

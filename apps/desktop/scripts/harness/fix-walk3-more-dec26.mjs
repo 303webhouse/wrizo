@@ -5,6 +5,7 @@
 // Machina, Nomad, Arbor. Run: node scripts/harness/fix-walk3-more-dec26.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { oldSign } = await import('../menu-at.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 let count = 0, fails = 0;
@@ -29,8 +30,8 @@ try {
       await app.reload();
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: theme, timeout: 30000 });
       await sleep(1500);
-      await js("(() => { if (!document.querySelector('.wz-sliver[data-open=\"true\"]')) document.querySelector('.wz-sliver-grip')?.click(); })(); null"); await sleep(900);
-      await js("(() => { const t = [...document.querySelectorAll('button[data-on]')].find((b) => b.getBoundingClientRect().width && /^Sections/.test((b.getAttribute('aria-label') || b.title || b.textContent || '').trim())); t?.click(); })(); null"); await sleep(1200);
+      if ((await oldSign(app, '#wz-sliver-tab-parts')) === null) await js("(() => { if (!document.querySelector('.wz-sliver[data-open=\"true\"]')) document.querySelector('.wz-sliver-grip')?.click(); })(); null"); await sleep(900);   // NOMAD, Dec 26: in Nomad by the one floating sign, at Sections at once
+      await js("(() => { const t = [...document.querySelectorAll('button[data-on]')].find((b) => !b.hasAttribute('data-sign-of') && b.getBoundingClientRect().width && /^Sections/.test((b.getAttribute('aria-label') || b.title || b.textContent || '').trim())); t?.click(); })(); null"); await sleep(1200);
       // her caret before the second line of this Section
       await js("(() => { const ed = document.querySelector('.forward-only-editor'); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) { const i = t.textContent.indexOf('And it goes on'); if (i >= 0) { ed.focus(); const r = document.createRange(); r.setStart(t, i); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.dispatchEvent(new Event('selectionchange')); return true; } } return false; })(); null");
       await sleep(500);

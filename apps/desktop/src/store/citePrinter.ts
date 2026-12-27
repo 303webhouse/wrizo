@@ -48,7 +48,7 @@ function wordsOf(card: Box | undefined, say: (k: DeskTermId) => string, ask: Cit
   return citeOf(r, ask).replace(/\*/g, '');
 }
 
-const keyOf = (card: Box | undefined): string => (card ? sortKey(referenceOf(card.fields)) : '');
+const keyOf = (card: Box | undefined): string => (card ? sortKey(referenceOf(card.fields), 'apa') : '');   // (cites in one bracket are put in order in APA alone)
 
 /** A Page's words as they leave: each cite as its guide prints it, or in Chicago as a note after hers. The stored words are not touched. */
 export function citesOut(text: string, pageId: string): string {

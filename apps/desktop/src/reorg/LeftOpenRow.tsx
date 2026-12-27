@@ -3,6 +3,9 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { leftOpen } from '../store/leftOpen';
 import { askLeftOpen, putAway, useAsking } from '../store/leftOpenAsking';
 import { askSilhouettes } from '../studio/people/askTray';
+import { askFaces } from '../studio/faces/askFaces';
+import { cardSaid } from '../studio/faces/cardSaid';
+import { FACES_DOORS, SIL_DOORS } from '../store/facesGate';
 import { STUDIO_GATE } from '../store/studioGate';
 import type { Box } from '../types';
 
@@ -24,9 +27,20 @@ export function LeftOpenRow({ boxes, card }: { boxes: Box[]; card: Box }) {
       </button>
       {/* the second row (section 4): the tray's fifth tool, with this Card still open; only a Person is dressed */}
       {open.kind === 'person' && STUDIO_GATE && (
-        <button type="button" className="wz-said-door" data-silhouettes-row="" onClick={askSilhouettes}>
-          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5 7h6l1 5h-2v3H6v-3H4z" fill="currentColor" /></svg><span>{t('diceSil')}</span>
-        </button>
+        // their two sets side by side in one line, so the opened Card is no taller for having both (it must not reach the tray under it)
+        <span className="wz-said-two">
+          {SIL_DOORS && (
+          <button type="button" className="wz-said-door" data-silhouettes-row="" onClick={askSilhouettes}>
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5 7h6l1 5h-2v3H6v-3H4z" fill="currentColor" /></svg><span>{t('diceSil')}</span>
+          </button>
+          )}
+          {/* Faces' own (INK; Fable, Dec 26), with this Card still open (store/facesGate.ts says which of the two stand) */}
+          {FACES_DOORS && (
+          <button type="button" className="wz-said-door" data-faces-row="" onClick={() => askFaces({ card: cardSaid(boxes, card) })}>
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3" /><path d="M5.7 6.7h.1M10.2 6.7h.1M5.500 10c.7.9 1.500 1.300 2.500 1.300s1.800-.4 2.500-1.300" /></svg><span>{t('facesDoor')}</span>
+          </button>
+          )}
+        </span>
       )}
     </div>
   );

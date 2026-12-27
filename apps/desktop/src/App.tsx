@@ -52,6 +52,7 @@ import { IntakeShelfNote } from './components/IntakeShelfNote';
 import { NewBoardHost } from './reorg/boardKinds/NewBoardDialog';
 import { closeNewBoard } from './reorg/boardKinds/newBoardAsk';
 import { NewWindowHost } from './reorg/newWindow/NewWindowHost';
+import { FacesHost } from './studio/faces/FacesHost';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
 import { startSync, stopSync, syncForSignOut, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
@@ -597,6 +598,8 @@ export function App() {
         {PLANS_GATE && <CoveredPop part="newboard" close={closeNewBoard}><NewBoardHost /></CoveredPop>}
         {/* THE ONE WINDOW BEHIND EVERY + NEW (PRESETS-B; the menu review, piece F) */}
         <NewWindowHost />
+        {/* FACES: the one window its doors ask for (INK; studio/faces/) */}
+        <FacesHost />
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
         <CoveredPop part="stale"><StaleClientBanner /></CoveredPop>
         <AppMain>

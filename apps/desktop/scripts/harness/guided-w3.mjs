@@ -442,7 +442,9 @@ const MUT = [
   { name: 'kindled ignores the writer\'s text', file: 'store/guided.ts', find: 'if (hasWriterText(box)) return true;', to: '', red: ['BX3'] },
   { name: 'a step loses its "?" sentence', file: 'decks/content.ts', find: /"e": "The hook is the first image or line that makes a reader need the next one\."/, to: '"e": ""', red: ['DC2', 'DC3'] },
   { name: 'a question drifts from the doc', file: 'decks/content.ts', find: 'What is the first thing that makes this world feel off?', to: 'What is the first thing that feels off?', red: ['DC2'] },
-  { name: 'a question becomes two', file: 'decks/content.ts', find: 'What happens that the ordinary world can\'t absorb?', to: 'What happens? Why can\'t the world absorb it?', red: ['DC2', 'DC3'] },
+  { name: 'a question becomes two', file: 'decks/content.ts', find: 'What happens that the ordinary world can’t absorb?', to: 'What happens? Why can’t the world absorb it?', red: ['DC2', 'DC3'] },
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: the words outside the lexicon are curly too). As it stood:
+  //> { name: 'a question becomes two', file: 'decks/content.ts', find: 'What happens that the ordinary world can\'t absorb?', to: 'What happens? Why can\'t the world absorb it?', red: ['DC2', 'DC3'] },
   { name: 'Worldbuilding ignores the genre', file: 'decks/library/worldbuilding.ts', find: "deskTerm('deckWorldbuildingRulesTitle'), genre)", to: "deskTerm('deckWorldbuildingRulesTitle'))", red: ['DC5'] },
   { name: 'Feature Story loses the Nut Graf variant', file: 'decks/library/featureStory.ts', find: "deskTerm('deckFeatureStoryNutGrafTitle'), kind)", to: "deskTerm('deckFeatureStoryNutGrafTitle'))", red: ['DC5'] },
   { name: 'the Novel answer stops softening step 8', file: 'decks/library/featureScreenplay.ts', find: "const variant = form === 'novel' ? 'novel' : 'screen';", to: "const variant = 'screen';", red: ['DC5'] },

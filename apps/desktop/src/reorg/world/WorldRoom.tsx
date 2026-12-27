@@ -34,6 +34,7 @@ import { kindsOn } from '../../store/cardKinds';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { DiceDoor } from '../../studio/dice/DiceDoor';
 import { worldDiceHost } from './worldDice';
+import { useFacesKeeper } from '../../studio/faces/askFaces';
 import { LeftOpenRow } from '../LeftOpenRow';
 import { KeptFigure } from '../KeptFigure';
 import { WhereSaidOnCard } from '../WhereSaid';
@@ -351,6 +352,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   // the dice at the Map's foot: a press that changes the open Card makes its editor again, on what it now says
   const [stamp, setStamp] = useState(0);
   const dice = worldDiceHost({ drawerId, mapBoard: mapBoard?.id ?? null, peopleBoard: peopleBoard?.id ?? null, show: (board, card) => press('people', board, card), open: open && !open.draft && open.board && openBox ? { board: open.board, box: openBox } : null, t, wrote: () => { held.current = null; setStamp((n) => n + 1); } });
+  useFacesKeeper(dice.keep);   // Faces, asked for from Find in her World, keeps here
 
   // the pressed tag stands by the Map's name; where the Map is not shown, by the name that is
   const chipIn: Side = tier === 'narrow' && shown !== 'map' ? side : 'map';

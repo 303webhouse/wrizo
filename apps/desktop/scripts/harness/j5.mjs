@@ -479,7 +479,9 @@ await withHarness(async (app) => {
   const toastAppend = await app.evalJs("document.querySelector('.action-toast')?.textContent ?? null");
   // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
   //> ok('chapter-append toast carries the exact COPIES language', toastAppend === 'Copied — appended to "Chapter start.". The originals stay in the Journal.', toastAppend);
-  ok('chapter-append toast carries the exact COPIES language [Notes successor]', toastAppend === 'Copied — appended to "Chapter start.". The originals stay where they were.', toastAppend);
+  ok('chapter-append toast carries the exact COPIES language [Notes successor]', toastAppend === 'Copied — appended to “Chapter start.”. The originals stay where they were.', toastAppend);
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: the words outside the lexicon are curly too). As it stood:
+  //> ok('chapter-append toast carries the exact COPIES language [Notes successor]', toastAppend === 'Copied — appended to "Chapter start.". The originals stay where they were.', toastAppend);
   entries = await app.localJSON('writer-studio-journal-entries');
   const chapterAfter = entries.find((e) => e.id === chapter.id);
   ok('text lands at the end, blank-line separated', chapterAfter.text === 'Chapter start.\n\nDelta has both.', chapterAfter.text);
@@ -584,7 +586,9 @@ await withHarness(async (app) => {
   // ARCHIVED PARK (#13 step 14): archive/j5.mjs.parked.md record 3
   // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
   //> ok('plan-link toast carries the exact LINKS language [word-diet successor]', toastLink === 'Linked — marked routed to "Setup"; these Pages stay in the Journal.', toastLink);
-  ok('plan-link toast carries the exact LINKS language [Notes successor]', toastLink === 'Linked — marked routed to "Setup"; these Pages stay where they were.', toastLink);
+  ok('plan-link toast carries the exact LINKS language [Notes successor]', toastLink === 'Linked — marked routed to “Setup”; these Pages stay where they were.', toastLink);
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: the words outside the lexicon are curly too). As it stood:
+  //> ok('plan-link toast carries the exact LINKS language [Notes successor]', toastLink === 'Linked — marked routed to "Setup"; these Pages stay where they were.', toastLink);
   entries = await app.localJSON('writer-studio-journal-entries');
   const eAfter = entries.find((e) => e.id === E.id);
   ok('beatId + routedProjectIds set; nothing moved (projectId still null)', eAfter.beatId === 'setup' && eAfter.routedProjectIds?.includes(standaloneBinder.id) && eAfter.projectId == null, JSON.stringify({ beatId: eAfter.beatId, routed: eAfter.routedProjectIds, projectId: eAfter.projectId }));
@@ -662,7 +666,9 @@ await withHarness(async (app) => {
   const toastBoard = await app.evalJs("document.querySelector('.action-toast')?.textContent ?? null");
   // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
   //> ok('board-append toast carries the exact COPIES language', toastBoard === 'Copied — added to the "Seed Board" Board. The originals stay in the Journal.', toastBoard);
-  ok('board-append toast carries the exact COPIES language [Notes successor]', toastBoard === 'Copied — added to the "Seed Board" Board. The originals stay where they were.', toastBoard);
+  ok('board-append toast carries the exact COPIES language [Notes successor]', toastBoard === 'Copied — added to the “Seed Board” Board. The originals stay where they were.', toastBoard);
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: the words outside the lexicon are curly too). As it stood:
+  //> ok('board-append toast carries the exact COPIES language [Notes successor]', toastBoard === 'Copied — added to the "Seed Board" Board. The originals stay where they were.', toastBoard);
   entries = await app.localJSON('writer-studio-journal-entries');
   const boardAfter = entries.find((e) => e.id === boardId);
   const seedBox = boardAfter.boxes.find((b) => b.id === 'seed-box');

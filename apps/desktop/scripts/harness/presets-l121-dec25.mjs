@@ -67,10 +67,15 @@ await withHarness(async (app) => {
   await press('[data-reorg-rail] [data-category="journal"]', 900);
   await soft("!!document.querySelector('.wz-cascade-panel[data-category=\"journal\"]')", 'the Notes panel');
   const quiet = await ev("[...document.querySelectorAll('.wz-cascade-panel[data-category=\"journal\"] .wz-cascade-empty')].map((e) => e.textContent.trim())");
+  // SUCCESSOR (TRUST, Dec 26: with no note yet the Notes pop-out is New Note alone, no search box and no Open Notes (Fable, Dec 26); the search is asked once she has one)
+  const boxed = await ev("!!document.querySelector('.wz-cascade-panel[data-category=\"journal\"] input')");
+  await ev("window.wrizoNotes.add('Salt on his coat.'); null"); await sleep(500);
   const typed = await ev("(() => { const i = document.querySelector('.wz-cascade-panel[data-category=\"journal\"] input[type=search], .wz-cascade-panel[data-category=\"journal\"] input'); if (!i) return false; i.focus(); return true; })()");
   if (typed) { await app.cdp('Input.insertText', { text: 'zzz' }); await sleep(700); }
   const none = await ev("[...document.querySelectorAll('.wz-cascade-panel[data-category=\"journal\"] .wz-cascade-empty')].map((e) => e.textContent.trim())");
-  ok('P4 the Notes panel with no note says nothing; a search that finds nothing still says so', quiet.length === 0 && typed && none.length === 1 && !/yet/i.test(none[0]), { quiet, typed, none });
+  // SUCCESSOR (TRUST, Dec 26: with no note yet the Notes pop-out is New Note alone, no search box and no Open Notes (Fable, Dec 26)). As it stood, verbatim:
+  //> ok('P4 the Notes panel with no note says nothing; a search that finds nothing still says so', quiet.length === 0 && typed && none.length === 1 && !/yet/i.test(none[0]), { quiet, typed, none });
+  ok('P4 the Notes panel with no note says nothing; a search that finds nothing still says so', quiet.length === 0 && !boxed && typed && none.length === 1 && !/yet/i.test(none[0]), { quiet, typed, none });
 
   ok('C0 every page and control was reached', unreached.length === 0, unreached.slice(0, 8));
 }, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);

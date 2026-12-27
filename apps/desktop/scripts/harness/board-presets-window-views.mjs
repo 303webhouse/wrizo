@@ -12,6 +12,7 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { oldSign } = await import('../menu-at.mjs');
 const { presser } = await import('./visual-ink/press.mjs');
 
 const checks = [];
@@ -65,7 +66,7 @@ await withHarness(async (app) => {
   // "From a Preset" in Tools: marked, then pressed like any control
   const fromTools = async () => {
     // SUCCESSOR (POLISH, Dec 25: From a Preset is a square at the window's side now, in every view; what stood in the Front menu's Tools is kept below, for a tree without the squares).
-    if (await app.evalJs("!!document.querySelector('[data-board-edge=preset]')")) { await press('[data-board-edge=preset]', 900); return true; }
+    if (await app.evalJs("!!document.querySelector('[data-board-edge=preset]')")) { if ((await oldSign(app, '[data-board-edge=preset]')) === null) await press('[data-board-edge=preset]', 900); return true; }
     // PARKED, NOT DELETED (NOMAD, Dec 23: in Nomad a Board is the window and its menus open from a point of light; a side with no clear place keeps its handle). The former, verbatim:
     //>if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 600);
     const from = await app.evalJs("[...document.querySelectorAll('.wz-sliver-grip')].some((e) => e.getBoundingClientRect().width > 0) ? '.wz-sliver-grip' : \".nomad-door[data-side='left']\"");

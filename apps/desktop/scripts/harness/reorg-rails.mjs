@@ -136,7 +136,8 @@ const gaveRail = (rest, now) => {
   const parts = (s) => String(s || '').split('|').map((r) => r.trim().split(',').map(Number)), a = parts(rest), b = parts(now), near = (x, y) => Math.abs(x - y) <= 0.5;
   if (!rest || !now || a.length !== b.length) return false;
   const [p, P] = a.length === 1 ? [a[0], b[0]] : [a[1], b[1]];
-  const paper = near(p[1], P[1]) && near(p[3], P[3]) && near(p[0] + p[2], P[0] + P[2]) && P[0] >= p[0] - 0.5;
+  //> (FIX, Dec 26, Nick's yes (middle-sizes/brief.md): at a middle size the Page slides from the rail's side whole, keeping its width. As it stood:) const paper = near(p[1], P[1]) && near(p[3], P[3]) && near(p[0] + p[2], P[0] + P[2]) && P[0] >= p[0] - 0.5;
+  const paper = near(p[1], P[1]) && near(p[3], P[3]) && (near(p[0] + p[2], P[0] + P[2]) || near(p[2], P[2])) && P[0] >= p[0] - 0.5;
   if (a.length === 1) return paper;
   const e = a[2], E = b[2];
   return paper && a[0].join() === b[0].join() && E[0] >= P[0] - 0.5 && E[0] + E[2] <= P[0] + P[2] + 0.5 && Math.abs(E[2] / e[2] - P[2] / p[2]) <= 0.005;

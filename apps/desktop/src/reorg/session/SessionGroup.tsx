@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { OPEN_SESSION, takeSessionAsk } from '../../store/sessionDoor';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
-import { DEFAULT_GOAL_LINES, setWritingGoal, useSavedWritingGoal, type GoalUnit } from '../../store/writingGoal';
+import { DEFAULT_GOAL_LINES, goalFrom, leastGoal, setWritingGoal, useSavedWritingGoal, type GoalUnit } from '../../store/writingGoal';
 import type { PageStage } from '../pageStage';
 import { setFlourishOff, setScreenTears, setThemeTracker, themeTrackerOn, useDistractionFree, useFlourish, useScreenTears } from '../../store/flourish';
 import { useTheme } from '../../store/theme';
@@ -79,9 +79,10 @@ export function SessionGroup({ stage }: { stage: PageStage }) {
     return () => window.removeEventListener(OPEN_SESSION, show);
   }, []);
   const [unit, setUnit] = useState<GoalUnit>(() => goal?.unit ?? 'lines');
-  const [draft, setDraft] = useState(() => String(goal?.n ?? DEFAULT_GOAL_LINES));
+  const [draft, setDraft] = useState(() => String(Math.max(goal?.n ?? DEFAULT_GOAL_LINES, leastGoal(theme, unit))));
+  const [raised, setRaised] = useState(false);   // she asked for less than this theme's least (Nomad's page of words): the row says why the number moved
   // the goal's number is written as the goal box in the foot wrote it: a whole number above nothing, else the goal is cleared
-  const commit = (u: GoalUnit = unit) => { const n = Number(draft); setWritingGoal(Number.isFinite(n) && n > 0 ? { n: Math.round(n), unit: u } : null); };
+  const commit = (u: GoalUnit = unit) => { const g = goalFrom(draft, u, theme); setWritingGoal(g); if (!g) return; setRaised(g.n > Math.round(Number(draft))); setDraft(String(g.n)); };
   // what it counts changes the stored goal only when there is one (a unit alone is not a goal)
   const pickUnit = (u: GoalUnit) => { setUnit(u); if (goal != null) commit(u); };
   return (
@@ -93,12 +94,15 @@ export function SessionGroup({ stage }: { stage: PageStage }) {
       {open && quiet && <p className="wz-session-quiet-hint" role="status">{t('sessionQuietOn')}</p>}
       {open && SESSION_ROWS[stage].map((row) => {
         if (row === 'goal') return (
-          <label key={row} className="wz-reorg-default" data-session-row="goal" data-session-quieted={quiet ? 'true' : undefined}>
+          <Fragment key={row}>
+          <label className="wz-reorg-default" data-session-row="goal" data-session-quieted={quiet ? 'true' : undefined}>
             <span className="wz-reorg-default-label">{t('reorgSessionGoal')}</span>
-            <input type="number" min={1} className="wz-reorg-session-goal" value={draft} aria-label={t('reorgSessionGoal')} disabled={quiet}
+            <input type="number" min={leastGoal(theme, unit)} className="wz-reorg-session-goal" value={draft} aria-label={t('reorgSessionGoal')} disabled={quiet}
               onChange={(e) => setDraft(e.target.value)} onBlur={() => commit()}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />
           </label>
+          {raised && <p className="wz-session-quiet-hint" role="status" data-goal-least>{t('goalLeast').replace('{n}', () => draft).replace('{unit}', () => t(unit === 'words' ? 'goalUnitWords' : 'goalUnitLines'))}</p>}
+          </Fragment>
         );
         if (row === 'counts') return (
           <div key={row} className="wz-reorg-default" data-session-row="counts" data-session-quieted={quiet ? 'true' : undefined}>

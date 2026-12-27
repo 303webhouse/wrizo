@@ -1,0 +1,8 @@
+﻿L126 - train-l126-1 325a62c6b1df9829f146d33121ec9d320e729b32 (tree 5ce7c9a04) = trust/l126-checks2 at the sha Fable cleared
+utc 2026-12-27 00:59:15
+HEAD = origin/train-l126-1; origin/main 701eec6ac (merge-tree clean); tracked tree clean. Live c8f27f1a5 is contained.
+diff vs live outside the web app: four server files (continuityDrops.ts, notesPresetDrops.ts, questionDrops.ts, studioDrops.ts); no packages, lock file, package.json, .github or railway.json change. No new env name, no database statement.
+way back to L125 rehearsed on this PC (way-back.txt): L126's server and then L125's on one throwaway database: L125 changes nothing in it, keeps the session L126 opened, reads the Page L126 saved and saves it again, sign-in smoke 6/6 on both.
+fresh install (frozen lockfile); nomad-reorg-css gate: no content change; local web bundle index-oBdCc3IQ.js 3022244 bytes (= the hosted bundle for this sha, run 52033070482); server build exit 0; smoke before 6/6
+browserless checks on this commit: 52034066370 success. L126's pair on the join (app 1cf13d7b0; the four commits on top change checks alone): half 1, half 2, the parked leg, the head's small run and the last six alone (reports\TRUST.md), read by Fable.
+Fable: L126 IS CLEARED (Dec 26, 5:50 pm). Shipped on the standing yes. CHAT 1 held the PC's turn for the builds and the rehearsal. No roll-back below storage 59adf1c9b, only forward.

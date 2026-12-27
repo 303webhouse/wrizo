@@ -54,6 +54,7 @@ import { subscribeTheme } from './store/theme';
 
 // AN OUTSIDE DROP NEVER LEAVES WRIZO (store/dropGuard.ts): a link or a file dropped where nothing takes it is refused, never opened
 import { installDropGuard } from './store/dropGuard';
+import { hearSecondPress } from './store/secondPress';
 // NOMAD'S ROOM (src/nomad/mount.tsx; Fable's build brief, Dec 1): loaded only on a device that asked for Nomad (?nomad=1, store/nomadGate.ts), at boot when Nomad is the theme or the first time she switches to it.
 // On every other device this chunk is never fetched and nothing of Nomad runs.
 import { NOMAD_GATE } from './store/nomadGate';
@@ -79,7 +80,8 @@ const dress = (): Promise<void> => {
 
 const start = async (dressed: Promise<void>): Promise<void> => {
   installFileSeams();
-  installDropGuard();
+  hearSecondPress();
+installDropGuard();
   installCurlyFields();
   const look: Promise<unknown>[] = [dressed];
   if (FLUX3) look.push(import('./flux3/boot'));

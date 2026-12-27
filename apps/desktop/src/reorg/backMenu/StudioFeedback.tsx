@@ -38,13 +38,13 @@ const COPY = {
   // FILE IT (Nick's yes, Dec 24): "File It" is the button's name everywhere. The words before it, parked: find: 'Find Places', go: 'Find',
   // travels: '... when you press Find. ...', nothingFound: 'No places found in those Pages.'
   find: 'File It',
-  missing: "What's Missing?",
+  missing: "What’s Missing?",
   pick: 'Read Which Pages?',
   cancel: 'Cancel',
   go: 'File It',
   goMissing: 'Ask',
   travels: 'The Pages you tick go to DeepSeek, a company in China, when you press File It. Only the Cards you add are kept.',   // TRUST's two lines, as Nick read them with sentence 12 (Dec 15): they name the maker, so they change when it does
-  travelsMissing: "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.",
+  travelsMissing: "These Pages and this Board’s Cards go to DeepSeek, a company in China, when you press What’s Missing? Only the Cards you add are kept.",
   words: 'words',
   none: 'No Pages here have words yet.',
   noTick: 'Tick a Page to read.',
@@ -77,13 +77,13 @@ const COPY = {
   off: 'This is not turned on yet.',
   back: 'Back',
   // THE TWO OF THE THREE ASKERS THAT STAND ON A BOARD (Dec 24; the third, Interview, is on an opened Person Card: InterviewOnCard.tsx). Placeholders, as the rest of this table.
-  who: "Who's Missing?",
+  who: "Who’s Missing?",
   reader: 'What Will a Reader Ask?',
   stretch: 'Which Stretch?',
   rulesHere: 'The Rules on This Board',
   from: 'From',
   to: 'To',
-  travelsWho: "The Person Cards on this Board, with their fields, and the Pages you tick go to DeepSeek, a company in China, when you press Who's Missing? Nothing is kept.",
+  travelsWho: "The Person Cards on this Board, with their fields, and the Pages you tick go to DeepSeek, a company in China, when you press Who’s Missing? Nothing is kept.",
   travelsReader: 'The Rule Cards on this Board, with their fields, go to DeepSeek, a company in China, when you press What Will a Reader Ask? Nothing is kept.',
   travelsStretch: 'The events in this stretch go to DeepSeek, a company in China, when you press What Will a Reader Ask? Nothing is kept.',
   noneAsked: 'No question this time.',
@@ -399,7 +399,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
       {view.s === 'missing' && (
         <div className="wz-studio-step" data-studio-step="missing">
           <button type="button" className="wz-studio-over wz-studio-back" onClick={() => setView({ s: 'idle' })}>{COPY[view.ask]}</button>
-          <div className="wz-studio-line">{view.questions.length > 0 && <strong>{view.questions.length} {view.questions.length === 1 ? 'question' : 'questions'}. </strong>}Read: this Board's {view.cards} {view.cards === 1 ? 'Card' : 'Cards'}{view.read.length ? ` · ${view.read.join(' · ')}` : ''}</div>
+          <div className="wz-studio-line">{view.questions.length > 0 && <strong>{view.questions.length} {view.questions.length === 1 ? 'question' : 'questions'}. </strong>}Read: this Board’s {view.cards} {view.cards === 1 ? 'Card' : 'Cards'}{view.read.length ? ` · ${view.read.join(' · ')}` : ''}</div>
           {view.questions.length === 0 && <div className="wz-studio-line" data-studio-empty="" role="status">{view.ask === 'missing' ? COPY.noQuestions : COPY.noneAsked}</div>}
           <ul className="wz-studio-questions">
             {view.questions.map((q) => (

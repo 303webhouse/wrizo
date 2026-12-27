@@ -97,6 +97,9 @@ Explaining a concept may run to 200. Plain words. No lists longer than five.`;
 const BASE_READ = `SAY WHAT WAS READ
 End with one line naming what was read: "Read: Part 2, Part 3."`;
 export const BASE = [BASE_CORE, BASE_LENGTH, BASE_READ].join('\n\n');
+// ON A TYPED ASK THE APP SAYS WHAT WAS READ, NOT THE MODEL (Fable, Dec 26, 6:54 pm: with nothing of the Page sent, its own "Read:" line named "the middle of the piece, as quoted in your question"). So an ask is told
+// neither to write that line nor to count around it. The Guide's walk keeps it: the app says nothing there, and its task names the form. The server still takes the line out of what the checks read, if one comes.
+export const BASE_ASK = [BASE_CORE, BASE_LENGTH.replace(', counting every line but the "Read:" line', '')].join('\n\n');
 
 const HAT_TUTOR = `HAT · TUTOR · v0.2
 Purpose: she is learning. The aim is a better writer, not only a better draft.
@@ -233,27 +236,27 @@ export const WALK_STEP_FORMS: ReadonlyMap<string, readonly [string, string]> = n
   ['approach to the inmost cave', ['the Approach to the Inmost Cave', 'Approaches to the Inmost Cave']],
   ['road back', ['the Road Back', 'examples of the Road Back']],
   ['return with the elixir', ['the Return with the Elixir', 'Returns with the Elixir']],
-  ['you', ['the "You" step', '"You" steps']],
-  ['go', ['the "Go" step', '"Go" steps']],
+  ['you', ['the “You” step', '“You” steps']],
+  ['go', ['the “Go” step', '“Go” steps']],
   ['return or fall', ['the Return or Fall', 'examples of the Return or Fall']],
   ['catastrophe or resolution', ['the Catastrophe or Resolution', 'Catastrophes or Resolutions']],
   ['theme stated', ['the Theme Stated beat', 'Theme Stated beats']],
   ['break into two', ['the Break into Two', 'Breaks into Two']],
   ['break into three', ['the Break into Three', 'Breaks into Three']],
-  ['bad guys close in', ['the "Bad Guys Close In" beat', '"Bad Guys Close In" beats']],
+  ['bad guys close in', ['the “Bad Guys Close In” beat', '“Bad Guys Close In” beats']],
   ['all is lost', ['the All Is Lost moment', 'All Is Lost moments']],
   ['dark night of the soul', ['the Dark Night of the Soul', 'Dark Nights of the Soul']],
-  ["where they're right", ['"Where They\'re Right"', '"Where They\'re Right" parts']],
-  ['establish the territory', ['the "Establish the Territory" move', '"Establish the Territory" moves']],
-  ['establish the niche', ['the "Establish the Niche" move', '"Establish the Niche" moves']],
-  ['occupy the niche', ['the "Occupy the Niche" move', '"Occupy the Niche" moves']],
-  ['most important', ['the "Most Important" part', '"Most Important" parts']],
-  ['next', ['the "Next" part', '"Next" parts']],
+  ["where they're right", ['“Where They’re Right”', '“Where They’re Right” parts']],
+  ['establish the territory', ['the “Establish the Territory” move', '“Establish the Territory” moves']],
+  ['establish the niche', ['the “Establish the Niche” move', '“Establish the Niche” moves']],
+  ['occupy the niche', ['the “Occupy the Niche” move', '“Occupy the Niche” moves']],
+  ['most important', ['the “Most Important” part', '“Most Important” parts']],
+  ['next', ['the “Next” part', '“Next” parts']],
   ['support 1', ['Support 1', 'supporting points']],
   ['support 2', ['Support 2', 'supporting points']],
   ['support 3', ['Support 3', 'supporting points']],
-  ['their view', ['"Their View"', '"Their View" parts']],
-  ['your view', ['"Your View"', '"Your View" parts']],
+  ['their view', ['“Their View”', '“Their View” parts']],
+  ['your view', ['“Your View”', '“Your View” parts']],
 ]);
 const stepForm = (name: string): readonly [string, string] | undefined => WALK_STEP_FORMS.get(bareStep(name).toLowerCase().replace(/’/g, "'"));
 export interface WalkQuestionInput { step: string; structure: string; kind: WalkKind; next?: string; previous?: string }
@@ -306,7 +309,7 @@ export function buildSystemPrompt(choice: PromptChoice = {}): string {
   const hat = choice.hat ?? CHAT_PROMPT_DEFAULT.hat;
   const voice = choice.voice === null ? null : (choice.voice ?? CHAT_PROMPT_DEFAULT.voice);
   const task = choice.task ?? CHAT_PROMPT_DEFAULT.task;
-  return [BASE, HATS[hat], ...(voice === null ? [] : [VOICES[voice]]), TASKS[task], CONTEXT].join('\n\n');
+  return [task === 'walk' ? BASE : BASE_ASK, HATS[hat], ...(voice === null ? [] : [VOICES[voice]]), TASKS[task], CONTEXT].join('\n\n');
 }
 
 // The voice for the theme the client names with an ask: one of three, from a FIXED list, exact match. Anything else (absent, wrong type, an unknown word, a different case) is null: no voice block, the neutral BASE.

@@ -74,6 +74,14 @@ export function applyEmDash(el: HTMLElement, start: number, end: number): { appl
   return { applied };
 }
 
+/** The words after the swap, and how many characters more than the hyphens went. At a line's start her first hyphen is kept with a `\` before it, since a typed "-" there is no list yet (store/hiddenMarks.ts); the long dash
+ * needs none, and the sign stood on her page (Fable, Dec 26: "\—and she went"). An even run of them is her own typed backslashes and stays. */
+export function bareDash(text: string, start: number): { text: string; cut: 0 | 1 } {
+  let n = 0;
+  while (text[start - 1 - n] === '\\') n += 1;
+  return n % 2 ? { text: text.slice(0, start - 1) + text.slice(start), cut: 1 } : { text, cut: 0 };
+}
+
 // FX5 S7 root cause (still true, still why store/textUndo.ts exists at
 // all): found live, not assumed — neither execCommand('undo') nor a
 // genuinely trusted Ctrl/Cmd+Z keystroke ends up undo-able on either
