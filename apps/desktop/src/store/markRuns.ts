@@ -288,7 +288,7 @@ export function readLead(line: string, opts: { headings?: boolean; numbers?: boo
   return { tokens, length: i };
 }
 
-/** A LIST'S MARKER IS NOT ONE OF HER WORDS (Fable, Dec 23, 3:16 am: "bullets, numbers and letters at the head of a line aren't counted, on the page and on the server in one tip, as Word and Google Docs do"). NOR IS A HEADING'S MARK (Fable, Dec 26: "Heading marks never count as words"): a Headline counted one word she never wrote. `text` with the bullets, the numbered markers, the headings' hashes, quotes' marks, alignment marks and blocks' marks at the head of its lines taken out. So are a quote's mark and a centered line's (Fable, Dec 26, 4:40 pm), a right-aligned line's and a block's (7:13 pm). The server states the same grammar (apps/server/src/wordCount.ts; marker-words-unit-dec23 holds the two equal). */
+/** A LIST'S MARKER IS NOT ONE OF HER WORDS (Fable, Dec 23, 3:16 am: "bullets, numbers and letters at the head of a line aren't counted, on the page and on the server in one tip, as Word and Google Docs do"). NOR IS A HEADING'S MARK (Fable, Dec 26: "Heading marks never count as words"): a Headline counted one word she never wrote. `text` with the bullets, the numbered markers, the headings' hashes, quotes' marks and centered lines' marks at the head of its lines taken out. So are a quote's mark and a centered line's (Fable, Dec 26, 4:40 pm); a right-aligned line's and a block's are as they were. The server states the same grammar (apps/server/src/wordCount.ts; marker-words-unit-dec23 holds the two equal). */
 export function withoutListMarkers(text: string): string {
   if (!/(?:^|\n)[\t>#-]/.test(text)) return text;   // one look over the page: with no such line there is nothing to take out, and the page is not cut into lines on every key (Fable, Dec 23)
   return text.split('\n').map((line) => {
@@ -296,8 +296,8 @@ export function withoutListMarkers(text: string): string {
     let out = '', at = 0;
     for (const t of readLead(line, { lists: true }).tokens) {
       if (t.kind === 'number' || t.kind.startsWith('bullet')) { out += line.slice(at, t.start); at = t.end; }
-      // nor is a heading's mark, a quote's, an alignment's or a block's (Fable, Dec 26): she sees none of them
-      else if (t.kind === 'heading' || t.kind === 'quote' || t.kind === 'align-center' || t.kind === 'align-right' || t.kind === 'block') { out += line.slice(at, t.start); at = t.end; }
+      // nor is a heading's mark, a quote's or a centered line's (Fable, Dec 26): she sees none of them
+      else if (t.kind === 'heading' || t.kind === 'quote' || t.kind === 'align-center') { out += line.slice(at, t.start); at = t.end; }
     }
     return at === 0 ? line : out + line.slice(at);
   }).join('\n');
