@@ -39,7 +39,9 @@ await withHarness(async (app) => {
     for (const n of [1, 0]) { await ev(`(() => { const t = [...document.querySelectorAll('.wz-sliver-panel [role="tab"]')].filter((e) => e.getBoundingClientRect().width > 0)[${n}]; if (t) t.click(); return true; })()`); await sleep(700); }
     later.push({ id, gone, was: m, m: await ev(MENU) });
   }
-  await app.emulateDpr(1, 2560, 1250); await goto('mw-a'); await door(); await sleep(1300); const big = await ev(MENU);
+  // SUCCESSOR (the same ruling: the same wait before the wide window's reading). As it stood, verbatim:
+  //> await app.emulateDpr(1, 2560, 1250); await goto('mw-a'); await door(); await sleep(1300); const big = await ev(MENU);
+  await app.emulateDpr(1, 2560, 1250); await goto('mw-a'); await sleep(600); await door(); await sleep(1300); const big = await ev(MENU);
   const wide = (q) => !!q.m && q.m.w >= LEAST;
   ok('M1 with the rail folded, 240 wide or more on every Page', shut.length === 8 && shut.every((q) => q.rail === false && q.x > 0 && wide(q)), J(shut.map((q) => [q.id, q.rail, q.x, q.m])));
   ok('M2 with the rail standing open, the same', stood.length === 8 && stood.every((q) => q.rail === true && wide(q)), J(stood.map((q) => [q.id, q.rail, q.x, q.m])));
