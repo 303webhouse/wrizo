@@ -133,6 +133,9 @@ try {
     await press('[data-export-window] [data-export-way="pdf"] .wz-export-pick');
     ok('PS0 premise: This Board\'s PDF offers "To a Sheet" 6 · 4 · 2 with 6 chosen; Word offers none', offered === '6' && row === '6 4 2' && inWord === 0, { offered, row, inWord });
     await frame('board-per-sheet-window-2560');
+    await app.emulateDpr(1, 1366, 768); await sleep(900);
+    await frame('board-per-sheet-window-1366');
+    await app.emulateDpr(1, 2560, 1250); await sleep(900);
 
     const sixBytes = await out('pdf', 'application/pdf'), six = pdf(sixBytes);
     keep('board-six.pdf', sixBytes);
