@@ -33,7 +33,7 @@ import { Reader, ShowPicker } from './ShowScreens';
 import { endShowing, handOverOn, showing, startShowing, type Showing } from './handOver';
 import { DESK_MIN_WIDTH } from './wide';
 import { TWO, useTwoPanes } from './panes';
-import { PhoneRow, anewOn, type RowButton } from './PhoneRow';
+import { PhoneRow, anewHere, anewOn, type RowButton } from './PhoneRow';
 import { Blank } from './Blank';
 import { useBackCloses } from './backCloses';
 import { PhoneNote } from './PhoneNote';
@@ -142,7 +142,7 @@ export function Companion(): ReactNode {
   useEffect(() => { keepTheDrawing(); }, [rev]);
   const [who, setWho] = useState<Who | null>(null);
   // the new phone opens on its Note (PhoneNote.tsx): an address with no screen named is that
-  const [route, setRoute] = useState<Route>(() => { if (anewOn() && !window.location.hash) window.history.replaceState(null, '', '#/note'); return parse(window.location.hash); });
+  const [route, setRoute] = useState<Route>(() => { if (anewHere() && !window.location.hash) window.history.replaceState(null, '', '#/note'); return parse(window.location.hash); });
   const [noteSeq, setNoteSeq] = useState(0);
   const [boardSeq, setBoardSeq] = useState(0);                  // New > Board: a fresh one each time
   const [madeBoard, setMadeBoard] = useState<string | null>(null);   // the new Board once something is on it
@@ -327,7 +327,7 @@ export function Companion(): ReactNode {
   const openBoard = route.at === 'board' && onBoard && onBoard.pageType === 'board' && !onBoard.purgedAt ? onBoard.id : null;
 
   const bare = route.at === 'write' || route.at === 'sketch' || route.at === 'append';   // her page and nothing else: no bottom bar
-  const leavePage = () => { if (window.history.length > 1) window.history.back(); else go(anewOn() ? 'note' : 'desk'); };
+  const leavePage = () => { if (window.history.length > 1) window.history.back(); else go(anewHere() ? 'note' : 'desk'); };
   const screen = (r: Route): ReactNode => (
     <>
         {r.at === 'write' && <Write t={t} onLeave={leavePage} />}
@@ -419,7 +419,7 @@ function Head({ t, title, sub, back = true, act, children }: { t: T; title: stri
   return (
     <header className="mc-head">
       <div className="mc-top">
-        {back && <button type="button" className="mc-back mc-ib" aria-label={t('mobileBack')} onClick={() => (window.history.length > 1 ? window.history.back() : go(anewOn() ? 'note' : 'desk'))}><Icon name="back" /></button>}
+        {back && <button type="button" className="mc-back mc-ib" aria-label={t('mobileBack')} onClick={() => (window.history.length > 1 ? window.history.back() : go(anewHere() ? 'note' : 'desk'))}><Icon name="back" /></button>}
         <div className="mc-ttl"><h1 className="mc-h">{title}</h1>{sub && <span className="mc-sub">{sub}</span>}</div>
         {act}
       </div>

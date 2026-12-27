@@ -7,7 +7,7 @@ import { NomadDunes } from './NomadDunes';
 import { useBackCloses } from './backCloses';
 import { RowMark, type MarkName } from './rowMarks';
 
-export { ANEW_ON, anewOn } from './anew';
+export { ANEW_ON, anewHere, anewOn } from './anew';
 
 export type RowButton = { key: string; word: string; mark: MarkName; onPress: () => void; data?: Record<string, string>; className?: string; /** done in her very press (a phone opens its picker only so) */ now?: boolean };
 type MenuRow = { key: string; word: DeskTermId; mark: MarkName; onPress?: () => void; opens?: 'new' | 'open'; gap?: boolean };

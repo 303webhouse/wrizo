@@ -75,7 +75,7 @@ try {
     ok('R3 the names stand under the signs, except in Nomad, where a long press says them', Object.entries(seen).every(([k, r]) => r && (k.startsWith('nomad') ? r.words.every((x) => !x) : r.words.every(Boolean))) && (await js("[...document.querySelectorAll('[data-row4] button')].every((b) => b.title)")), Object.fromEntries(Object.entries(seen).map(([k, r]) => [k, r?.words])));
 
     ok('R9 the buttons of the row wear one shape: none stands out with a ground of another', Object.values(dress).every((d) => d && d[0] === 1 && d[1] === 1), dress);
-    await openAt('/m/#/desk');
+    await openAt('/m/?anew=0#/desk');
     ok('R10 without ?anew the old screens stand, with their own bar', await js("!!document.querySelector('.mc-bar .mc-plus') && !document.querySelector('[data-row4]')"));
 
     theme = 'plateau'; await size(390, 844); await openAt('/m/?anew#/desk');
@@ -160,7 +160,7 @@ try {
     await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="open"]', 700);
     bare.open = await js("({ words: /Nothing here|\\byet\\b/.test(document.querySelector('[data-open-panel]')?.textContent || ''), blank: document.querySelector('[data-open-panel] [data-blank]')?.getAttribute('aria-label') ?? null })");
     ok('R15 an empty place is the blank thing and one press, with no "Nothing here yet": Notes to a blank Note, Pages to a new Page, Open to a new Note', !bare.notes.words && bare.notes.blank === 'New Note' && bare.notes.then === '#/note:' && !bare.pages.words && bare.pages.blank === 'New Page' && bare.pages.then.startsWith('#/write') && !bare.open.words && bare.open.blank === 'New Note', bare);
-    await openAt('/m/#/notes');
+    await openAt('/m/?anew=0#/notes');
     ok('R16 without ?anew the old screens say what they said', await js("/Nothing here yet/.test(document.querySelector('.mc-main')?.textContent || '') && !document.querySelector('[data-blank]')"));
     // THE PHONE'S OWN BACK (Fable, Dec 26, 10:49 pm): what lies over her page closes first and her page stays
     const at = () => js("({ hash: location.hash, over: !!document.querySelector('[data-menu-row], [data-open-panel], [data-fog], .mc-note-places') })");
