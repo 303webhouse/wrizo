@@ -97,7 +97,8 @@ try { await withHarness(async (app) => {
       let text = body.base64Encoded ? Buffer.from(body.body, 'base64').toString('utf8') : body.body;
       if (mutant) {
         const [re, to, kind] = MUTANTS[mutant];
-        const isCss = /\.css(\?|$)/.test(p.request.url); if (isCss && /index-/.test(p.request.url)) console.log("PROBE rail " + JSON.stringify((text.match(/[^{}]{0,40}data-flux3-jacked[^{}]{0,200}desk-rail[^{}]{0,80}\{/g)||[]).map((x) => x.slice(-230))));
+        const isCss = /\.css(\?|$)/.test(p.request.url); if (isCss && /index-/.test(p.request.url)) console.log("PROBE all " + JSON.stringify([...new Set((text.match(/data-flux3-jacked\][^{}]{0,70}/g)||[]))].filter((x) => /desk-rail|chrome-handle|desk-frame/.test(x))));
+        if (isCss && /index-/.test(p.request.url)) console.log("PROBE rail " + JSON.stringify((text.match(/[^{}]{0,40}data-flux3-jacked[^{}]{0,200}desk-rail[^{}]{0,80}\{/g)||[]).map((x) => x.slice(-230))));
         if (isCss) console.log("PROBE css " + p.request.url.split("/").pop() + " " + text.length + " jacked=" + (text.match(/data-flux3-jacked/g)||[]).length + " rail=" + JSON.stringify((text.match(/.{0,60}data-flux3-jacked\] ?:is\(.{0,40}/)||[""])[0]));
         if ((kind === 'css') === isCss) { const n = countOf(re, text); landed[mutant] = (landed[mutant] || 0) + n; if (n === 1) text = text.replace(re, to); else if (n > 1) { re.lastIndex = 0; let m; const cx = []; while ((m = re.exec(text)) && cx.length < 8) cx.push(text.slice(Math.max(0, m.index - 70), m.index + 70)); re.lastIndex = 0; console.log('MUTANT-ANCHOR ' + mutant + ' matched ' + n + ' places: ' + JSON.stringify(cx)); } }
       }
