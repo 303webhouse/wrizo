@@ -340,7 +340,7 @@ export function Companion(): ReactNode {
         {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} anew={anew} onNew={newNote} />}
         {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} onNew={newNote} onOpen={anewOn() && !two ? (id) => { bringNote(id); go('note'); } : undefined} />}
-        {r.at === 'library' && <Library t={t} words={words} tab={r.tab} anew={anew} />}
+        {r.at === 'library' && <Library t={t} words={words} tab={r.tab} anew={anew} rail={rail} />}
         {r.at === 'project' && <ProjectScreen t={t} words={words} id={r.id} />}
         {r.at === 'find' && <Find key={r.q} t={t} words={words} q={r.q} anew={anew} />}
         {r.at === 'doc' && <Doc key={r.id} t={t} words={words} route={r} anew={anewOn() && !two} />}
@@ -557,12 +557,12 @@ function Notes({ t, words, waiting, onNew, onOpen }: { t: T; words: Words; waiti
 }
 
 // ---- Library: Find, then Projects · Pages · Shelf, in the desk rail's order (Nick, Dec 4) ----
-function Library({ t, words, tab, anew }: { t: T; words: Words; tab: Tab; anew: boolean }): ReactNode {
+function Library({ t, words, tab, anew, rail }: { t: T; words: Words; tab: Tab; anew: boolean; rail?: unknown }): ReactNode {
   // on the new phone: one screen, Pages (./PhonePages.tsx)
   if (anew) return (
     <>
       <Head t={t} title={t('mobilePages')} back={false} />
-      <PhonePages t={t} words={words} onDoc={(id) => go(...toDoc(id))} onBoard={(id) => go(...toBoard(id))} onProject={(id) => go(...toProject(id))} empty={<Nothing t={t} make={() => go('write')} what="findNewPage" />} />
+      <PhonePages t={t} words={words} rail={rail} onDoc={(id) => go(...toDoc(id))} onBoard={(id) => go(...toBoard(id))} onProject={(id) => go(...toProject(id))} empty={<Nothing t={t} make={() => go('write')} what="findNewPage" />} />
     </>
   );
   const tabs: Array<[Tab, DeskTermId]> = [['projects', 'mobileProjects'], ['docs', 'mobileDocs'], ['unfiled', 'mobileUnfiled']];
