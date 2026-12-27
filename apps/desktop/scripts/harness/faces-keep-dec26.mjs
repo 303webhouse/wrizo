@@ -5,14 +5,21 @@
 //   FK4  kept again, then the app read again: the same face, drawn on the Card and on the Board
 //   FK5  the Character screen draws them, and its mark opens Faces
 //   FK6  from the tray's mark, no Card open: Keep as a New Person makes their Card; the window stays with Kept and Undo, and Undo takes the Card away
+//   FK7  a Board of two hundred people with faces opens in the time one without takes (a half more and 400 ms at most), and the faces come after
 // Run: node scripts/harness/faces-keep-dec26.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const esbuild = createRequire(createRequire(path.join(ROOT, 'package.json')).resolve('vite'))('esbuild');
+const built = await esbuild.build({ stdin: { contents: "export { faceValue } from './store/keptPerson'; export { roll } from './studio/faces/cast.js';", resolveDir: path.join(ROOT, 'src'), loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 6;
+const checks = [], EXPECTED = 7;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const T = '2026-04-01T00:00:00.000Z';
 const NAMES = ['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'mood', 'extras', 'age', 'weight', 'v'];
@@ -101,6 +108,21 @@ await withHarness(async (app) => {
   await press('[data-faces-undo]', 900); await flush();
   const gone = (await stored()).others.filter((x) => x.portrait?.face);
   ok('FK6: no Card open: Keep as a New Person makes their Card; the window stays, and Undo takes it away', label === 'new' && made.length === 1 && stays.up && stays.kept && gone.length === 0, { label, made: made.length, stays, gone: gone.length });
+
+  // two hundred people: the clock with faces and without, the same Board otherwise
+  const many = (id, faces) => ({ id, pageType: 'board', text: id, createdAt: T, origin: 'loose', source: 'page', boxes: [def('person', 'Person', [{ id: 'portrait', name: 'Portrait', type: 'link' }]),
+    ...Array.from({ length: 200 }, (_, i) => ({ id: id + '-' + i, kind: 'text', x: 0.01 + (i % 4) * 0.245, y: 0.02 + Math.floor(i / 4) * 0.11, w: 0.22, h: 0.09, z: 1, updatedAt: T, text: 'Person ' + i, cardKind: 'person', ...(faces ? { fields: { portrait: F.faceValue(F.roll(i * 7 + 3)) } } : {}) }))] });
+  await ev("location.hash = '#/'; null"); await sleep(400);
+  await ev(`window.wrizoCreateJournalPage(${J(many('board-plain', false))}); window.wrizoCreateJournalPage(${J(many('board-many', true))}); window.wrizoFlushNow(); null`);
+  await sleep(600);
+  const clock = async (id) => { await ev("location.hash = '#/'; null"); await sleep(1500); return ev(`new Promise((res) => { const t0 = performance.now(); location.hash = '#/page/${id}'; const tick = () => { if (document.querySelectorAll('[data-box-id^="${id}-"]').length >= 200) requestAnimationFrame(() => res(Math.round(performance.now() - t0))); else if (performance.now() - t0 > 20000) res(20000); else requestAnimationFrame(tick); }; tick(); })`); };
+  await clock('board-plain'); await clock('board-many');   // once each first, so neither pays for code that loads only once
+  const plain = [await clock('board-plain'), await clock('board-plain'), await clock('board-plain')].sort((a, b) => a - b)[1];
+  const withFaces = [await clock('board-many'), await clock('board-many'), await clock('board-many')].sort((a, b) => a - b)[1];
+  const came = await until("document.querySelectorAll('[data-box-id^=\"board-many-\"] [data-face] image').length >= 150", 'the faces', 30000);
+  const count = await ev("document.querySelectorAll('[data-box-id^=\"board-many-\"] [data-face] image').length");
+  console.log(`      clock: 200 without ${plain} ms, with faces ${withFaces} ms; drawn ${count}`);
+  ok('FK7: two hundred people with faces open in the time without takes, and the faces come after', plain < 20000 && withFaces <= plain * 1.5 + 400 && came, { plain, withFaces, count });
 }, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);
 const fails = checks.filter((c) => !c).length + (checks.length === EXPECTED ? 0 : 1);
 console.log(fails ? `\nFACES-KEEP VERIFY: FAIL - ${fails}/${EXPECTED} failed` : `\nFACES-KEEP VERIFY: PASS (${checks.length} checks)`);
