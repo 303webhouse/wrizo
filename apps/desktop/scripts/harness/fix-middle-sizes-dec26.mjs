@@ -1,4 +1,4 @@
-// THE MIDDLE SIZES, A SMALL LAPTOP (FIX; Fable, Dec 26, 5:17 pm; fable-orders/middle-sizes/brief.md; BEFORE Nick's word: it lives on waits/ only). From 1,100 to
+// THE MIDDLE SIZES: a small laptop, a tablet on its side (FIX; fable-orders/middle-sizes/brief.md, numbers 1, 2 and 6; Nick's yes, Dec 26 6:52 pm; number 4 still waits). From 1,100 to
 // 1,600 wide it is the desktop app, her letters at 16 points, and a menu or a list never makes them smaller: it lies over the desk and the Page's empty margin;
 // where that is too little the sheet slides aside, whole; only where even that is too little is it painted smaller.
 //   M1  at rest her 12 pt paints as 16 px
