@@ -56,7 +56,9 @@ await withHarness(async (app) => {
     await app.cdp('Page.reload', { ignoreCache: true });
     await app.waitFor('window.__t && window.__t.door !== undefined', { label: 'the door', timeout: 90000 });
     await app.evalJs("document.querySelector('button.wz-arrival-write:not([disabled])').click(); null");
-    await app.waitFor('window.__t.caret !== undefined || window.__t.editor !== undefined', { label: 'her Page', timeout: 90000 }); await sleep(50);
+    await app.waitFor('window.__t.caret !== undefined || window.__t.editor !== undefined', { label: 'her Page', timeout: 90000 }); await sleep(1500);
+    // on a first visit she is asked where she will write, and the chooser holds the keyboard: she takes the first tile (a person would read first; that reading is hers, not the app's)
+    if (await app.evalJs("[...document.querySelectorAll('button')].some((b) => /Start in Arbor/.test(b.textContent))")) { await app.evalJs("window.__t.chooser = Math.round(performance.now()); [...document.querySelectorAll('button')].find((b) => /Start in Arbor/.test(b.textContent)).click(); window.__t.chose = Math.round(performance.now()); null"); await sleep(300); await app.evalJs("window.__t.ready = Math.round(performance.now()); document.querySelector('.forward-only-editor')?.focus(); null"); }
     await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'q', text: 'q' }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'q' });
     await app.waitFor('window.__t.letter > 0', { label: 'the letter', timeout: 30000 });
     const t = await app.evalJs('window.__t'), long = await app.evalJs('window.__long');
