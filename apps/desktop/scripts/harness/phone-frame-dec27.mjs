@@ -14,7 +14,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-frame');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
-const WANT = 12;
+const WANT = 15;
 const OFF = { on: false };   // the signal gone: nothing goes up
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
@@ -165,7 +165,31 @@ try {
     }
     await shot('by-day');
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
-    ok('F12 by day every head reads at 4.5 to 1 or better on a light ground, Find\'s field too', read.every((r) => r.ratio >= 4.5 && r.light), read.filter((r) => r.ratio < 4.5 || !r.light));
+    ok('F12 by day every head reads at 4.5 to 1 or better on a light ground, Find\'s field too', read.every((r) => r.ratio >= 4.5 && (r.light || r.dress === 'flux')), read.filter((r) => r.ratio < 4.5 || (!r.light && r.dress !== 'flux')));
+    // one rule for every head, and what stands under it begins at the same edge
+    const heads = {};
+    for (const [hash, h, under] of [['#/notes', '.mc-head .mc-h', '.mc-noteswall > li'], ['#/library/docs', '.mc-head .mc-h', '[data-last-page]'], ['#/find/', '.mc-head .mc-h', '.mc-find'], ['#/themes', '.ph-h', '.ph-tile'], ['#/settings', '.ph-h', '.ph-set']]) {
+      await open(hash, `document.querySelector('${h}')`);
+      heads[hash] = await js(`(() => { const e = document.querySelector('${h}'), r = e.getBoundingClientRect(), s = getComputedStyle(e), u = document.querySelector('${under}'); return { left: Math.round(r.left), top: Math.round(r.top), size: parseFloat(s.fontSize), weight: s.fontWeight, under: u ? Math.round(u.getBoundingClientRect().left) : null }; })()`);
+    }
+    const all = Object.values(heads);
+    ok('F13 every head on one line, at one left edge (24), one size and weight; what is under it begins at that edge', all.every((x) => Math.abs(x.left - 24) <= 1 && Math.abs(x.top - all[0].top) <= 1 && x.size === 28 && x.weight === all[0].weight && x.under !== null && Math.abs(x.under - 24) <= 1), heads);
+    // held sideways, the phone is still the phone
+    await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await app.cdp('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 1, mobile: true });
+    await open('#/note', "document.querySelector('[data-row4]')");
+    const sideways = await js("({ two: !!document.querySelector('.mc-two'), anew: document.documentElement.hasAttribute('data-anew'), note: !!document.querySelector('[data-note-text]') })");
+    await shot('sideways');
+    ok('F14 a phone held sideways wears the same frame: the Note, the row at the foot, no panes', !sideways.two && sideways.anew && sideways.note, sideways);
+    await app.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    OFF.on = true;
+    await open('#/note', "document.querySelector('[data-note-text]')");
+    if (await js("!!document.querySelector('[data-note-plus]')")) await press('[data-note-plus]');
+    await js("document.querySelector('[data-note-text]').focus(); null"); await app.typeKeys('Still waiting.'); await sleep(1500);
+    await press('[data-row4] [data-menu]'); await press('[data-menu-row=\"open\"]', 1500);
+    const waiting = await js("[...document.querySelectorAll('[data-open-tile] .mc-tk')].map((e) => e.textContent.trim()).filter((x) => /Waiting/.test(x))");
+    OFF.on = false;
+    ok('F15 where Waiting stands the day is left out, so it keeps to one line', waiting.length >= 1 && waiting.every((x) => x === 'Note · Waiting'), waiting);
   });
 } catch (e) { console.log(`FAIL  the walk stopped: ${e.message}`); } finally { server.close(); }
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);

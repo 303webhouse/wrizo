@@ -251,6 +251,13 @@ export function PhoneNote({ t, untitled, notesName, fresh, start, who, onStood, 
     commit([...now.current.strokes, l.stroke]);
   };
 
+  // HER MARKS STAY ON THEIR WORDS: a picture comes in above her words, so what she drew below its place goes down with them, and back up when the picture goes
+  const photoHeight = (): number => { const img = sheet.current?.querySelector<HTMLElement>('[data-note-photo]'), w = sheet.current?.clientWidth; return img && w ? four(img.getBoundingClientRect().height / w) : 0; };
+  const moveInk = (from: number, to: number) => {
+    const had = now.current.strokes;
+    if (!had.length || from === to) return;
+    commit(had.map((s) => (s.points.every((p) => p.y >= from - 0.005) ? { ...s, points: s.points.map((p) => ({ ...p, y: four(p.y + to - from) })) } : s)));
+  };
   const took = useRef<File | null>(null);
   useEffect(() => {
     if (!shot || took.current === shot) return;
@@ -260,12 +267,14 @@ export function PhoneNote({ t, untitled, notesName, fresh, start, who, onStood, 
       onShot();
       if (!drawn) { setSays('mobilePhotoUnreadable'); return; }
       const url = URL.createObjectURL(drawn.blob);
+      const was = photoHeight(), tallNow = four((1 - 48 / 390) * (drawn.height / drawn.width));   // the picture's height, in sheet widths (it stands between the sheet's margins)
+      moveInk(was, tallNow);
       setSays(null); setPicture(url);
       const refused = await keeping.current!.picture(drawn.blob, PHOTO_NAME, drawn.height / drawn.width, (file) => notePictureLine(file, drawn.width, drawn.height));
       if (!refused) { remember(); return; }
       const why: DeskTermId = refused === 'not-kept' ? 'mobileNotKept' : refused === 'full' ? 'mobilePhotoFull' : refused === 'unreadable' ? 'mobilePhotoUnreadable' : 'mobilePhotoFailed';
       if (gone.current) { onLost(why); return; }
-      if (refused !== 'not-kept') setPicture(null);
+      if (refused !== 'not-kept') { setPicture(null); moveInk(tallNow, 0); }
       setSays(why);
     })();
   }, [shot]);   // eslint-disable-line react-hooks/exhaustive-deps -- each picture once
@@ -293,7 +302,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, start, who, onStood, 
       <div className="mc-sheet4" ref={sheet} style={tall ? { minHeight: tall } : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onPointerOver={(e) => { if (e.pointerType === 'pen' && sheet.current) sheet.current.style.touchAction = 'none'; }} onPointerLeave={(e) => { if (e.pointerType === 'pen' && sheet.current) sheet.current.style.touchAction = ''; }}
         onContextMenu={(e) => { if (lit.current || penDown.current) e.preventDefault(); }}>
-        {picture && <div className="mc-note-photo"><img data-note-photo src={picture} alt={t('mobilePhoto')} /><button type="button" className="mc-ib mc-note-unshot" data-photo-remove aria-label={t('mobileRemovePhoto')} title={t('mobileRemovePhoto')} onClick={() => { keeping.current!.noPicture(); setPicture(null); }}><Icon name="x" /></button></div>}
+        {picture && <div className="mc-note-photo"><img data-note-photo src={picture} alt={t('mobilePhoto')} /><button type="button" className="mc-ib mc-note-unshot" data-photo-remove aria-label={t('mobileRemovePhoto')} title={t('mobileRemovePhoto')} onClick={() => { const h = photoHeight(); keeping.current!.noPicture(); setPicture(null); moveInk(h, 0); }}><Icon name="x" /></button></div>}
         {says && <p role="alert" className="mc-note-says">{t(says)}</p>}
         <textarea ref={words} data-note-text data-curls="" className="mc-note-words" autoFocus={!quiet && !drawing && !start} readOnly={drawing} aria-label={t('mobileNoteLabel')} value={text} onChange={(e) => setText(e.target.value)} />
         <canvas ref={canvas} className="mc-note-ink" aria-hidden="true" />

@@ -691,3 +691,15 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 /* a new Board's one Card, ready to type */
 .mc-shell textarea.mc-newcard { width: 100%; min-height: 120px; resize: none; padding: 12px; background: var(--mc-cardbg); color: var(--mc-cardink); border: 1px solid var(--mc-cardline, var(--mc-line)); border-radius: 3px; font: 17px/1.45 var(--mc-prose); }
 .mc-on-desk { display: block; margin-top: 2px; font: 12px var(--mc-ui); color: var(--mc-dim); }
+/* the new frame: the row of small marks takes no room from her name (its old pull upward would lay the words on it); while she listens the reading row is on the room, not on a paper */
+:root[data-anew] .mc-shell .mc-reading .mc-aloud, :root[data-anew] .mc-shell .mc-boardcards .mc-aloud { margin: 0; }
+:root[data-anew] .mc-shell .mc-reading .mc-aloud-row { background: var(--mc-room); border-bottom-color: var(--mc-line); }
+/* ONE RULE FOR EVERY HEAD (Fable, Dec 27, 5:05 am): Notes, Pages, Search, Themes and Settings stand on one line, at one left edge (24), in one size and weight; what is under them begins at that edge too */
+:root[data-anew] .mc-shell .mc-head:not(.mc-line1):not(:has(.mc-back)) .mc-top { min-height: 0; align-items: flex-start; padding: 22px 24px 18px; }
+:root[data-anew] .mc-shell .mc-head:not(.mc-line1):not(:has(.mc-back)) .mc-ttl { padding: 0; }
+:root[data-anew] .mc-shell .mc-head:not(.mc-line1):not(:has(.mc-back)) .mc-h, :root[data-anew] .mc-shell .ph-place .ph-h { margin: 0; font-size: 28px; font-weight: 500; line-height: 1.2; }
+:root[data-anew] .mc-shell .ph-place { padding: calc(env(safe-area-inset-top) + 22px) 24px 24px; }
+:root[data-anew] .mc-shell .ph-place .ph-h { margin-bottom: 18px; }
+:root[data-anew] .mc-shell .mc-head .mc-find { margin: 0 24px 12px; }
+:root[data-anew] .mc-shell .mc-body:not(.mc-reading):not(.mc-boardcards) { padding-left: 24px; padding-right: 24px; }
+:root[data-anew] .mc-shell .mc-shelfrow { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }

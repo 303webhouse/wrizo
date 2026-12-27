@@ -135,11 +135,16 @@ try {
       await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
       await size(1366, 844, false);
       await go('/'); await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
+      await go('/'); await until("(localStorage.getItem('writer-studio-journal-entries') || '').includes('Eleven aboard') && (localStorage.getItem('writer-studio-journal-entries') || '').includes('np-notes')", 60000);
       await go('/#/page/np-notes'); await until("document.querySelector('[data-notes-home]')", 60000); await sleep(1500);
       await js("(() => { const b = document.querySelector('[data-notes-reach=\"all\"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return null; })()"); await sleep(1500);
       const atDesk = await js("(() => { const e = document.querySelector('[data-note-page]'); return e && { words: e.textContent.slice(0, 40), picture: !!e.querySelector('img'), drawing: !!e.querySelector('canvas') }; })()");
       await frame('desk');
-      ok(`D2 [${name}] the signal back, it goes up once, and stands in the desk's Notes with its words, picture and drawing`, !!up && up.strokes?.length > 0 && A.files.size > 0 && !!atDesk && /Eleven aboard/.test(atDesk.words) && atDesk.picture && atDesk.drawing, { up: !!up, strokes: up?.strokes?.length, files: A.files.size, atDesk });
+      // and on its Page at the desk her marks lie where she made them: the words follow her picture with nothing between
+      await js(`location.hash = '#/page/${up?.id}'; null`); await until("document.querySelector('.forward-only-editor .md-fig-picture')", 60000); await sleep(2500);
+      const laid = await js("(() => { const p = document.querySelector('.forward-only-editor .md-fig-picture'), ed = document.querySelector('.forward-only-editor'); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const i = n.data.indexOf('Eleven'); if (i >= 0) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 6); return { gap: Math.round(r.getBoundingClientRect().top - p.getBoundingClientRect().bottom), line: Math.round(parseFloat(getComputedStyle(ed).lineHeight)) }; } } return null; })()");
+      await frame('desk-page');
+      ok(`D2 [${name}] the signal back, it goes up once, and stands in the desk's Notes with its words, picture and drawing`, !!up && up.strokes?.length > 0 && A.files.size > 0 && !!atDesk && /Eleven aboard/.test(atDesk.words) && atDesk.picture && atDesk.drawing && !!laid && laid.gap <= laid.line, { up: !!up, strokes: up?.strokes?.length, files: A.files.size, atDesk, laid });
       // a Page: read, one line written at its end, listened to
       await size(width, 844, true);
       await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
@@ -168,7 +173,7 @@ try {
     }
     // one sheet: a row to each walk
     const cell = 200;
-    const html = `<body style="margin:0;background:#777;font:13px system-ui">${sheet.map((w) => `<div style="display:flex;gap:6px;align-items:flex-start;padding:6px"><b style="width:64px">${w.name}</b>${w.strip.map((f) => `<figure style="margin:0;width:${f.label === 'desk' ? cell * 2 : cell}px"><img style="width:100%" src="data:image/png;base64,${f.data}"><figcaption>${f.label}</figcaption></figure>`).join('')}</div>`).join('')}</body>`;
+    const html = `<body style="margin:0;background:#777;font:13px system-ui">${sheet.map((w) => `<div style="display:flex;gap:6px;align-items:flex-start;padding:6px"><b style="width:64px">${w.name}</b>${w.strip.map((f) => `<figure style="margin:0;width:${f.label.startsWith('desk') ? cell * 2 : cell}px"><img style="width:100%" src="data:image/png;base64,${f.data}"><figcaption>${f.label}</figcaption></figure>`).join('')}</div>`).join('')}</body>`;
     await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
     await size(3300, 2000, false);

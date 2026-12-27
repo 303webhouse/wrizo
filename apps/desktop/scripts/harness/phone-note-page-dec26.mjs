@@ -101,7 +101,9 @@ try {
     await openAt('/m/?anew#/library/docs');
     const pages = await js("document.querySelector('.mc-body')?.textContent || ''");
     const hesper = listed.filter((n) => /how Hesper/.test(n.words));
-    ok('K4 it stands among her Notes with its picture, is a Note in Open, and is not listed among her Pages', hesper.length === 1 && hesper[0].picture && listed.filter((n) => /Eleven aboard/.test(n.words)).length === 1 && tiles.filter((x) => /how Hesper/.test(x.name || '')).length === 1 && tiles.find((x) => /how Hesper/.test(x.name || '')).kind === 'Note' && !/Hesper|Eleven aboard/.test(pages), { listed, tiles, pages: pages.slice(0, 200) });
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 27; Fable, 3:10 am: under a note in Open stands its kind and when). As it stood:
+    //> ok('K4 it stands among her Notes with its picture, is a Note in Open, and is not listed among her Pages', hesper.length === 1 && hesper[0].picture && listed.filter((n) => /Eleven aboard/.test(n.words)).length === 1 && tiles.filter((x) => /how Hesper/.test(x.name || '')).length === 1 && tiles.find((x) => /how Hesper/.test(x.name || '')).kind === 'Note' && !/Hesper|Eleven aboard/.test(pages), { listed, tiles, pages: pages.slice(0, 200) });
+    ok('K4 it stands among her Notes with its picture, is a Note in Open, and is not listed among her Pages', hesper.length === 1 && hesper[0].picture && listed.filter((n) => /Eleven aboard/.test(n.words)).length === 1 && tiles.filter((x) => /how Hesper/.test(x.name || '')).length === 1 && tiles.find((x) => /how Hesper/.test(x.name || '')).kind.startsWith('Note') && !/Hesper|Eleven aboard/.test(pages), { listed, tiles, pages: pages.slice(0, 200) });
 
     await fresh();
     await type('The tide print.'); await sleep(400);

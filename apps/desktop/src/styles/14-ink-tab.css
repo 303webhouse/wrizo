@@ -257,3 +257,4 @@
 .wz-ink-sheet[data-note-sheet]{ width:calc(19.386 * var(--note-letters)) !important; max-width:100%; margin-inline:auto; }
 .mode-pagecol:not([data-zoom='true']) .wz-ink-sheet[data-note-sheet]{ padding-top:calc(0.3976 * var(--note-letters)) !important; }   /* (the zoom keeps its own: ink is measured from where the words start) */
 .wz-ink-sheet[data-note-sheet] .forward-only-editor{ padding:0 1.1929em !important; font-size:var(--note-letters) !important; line-height:1.6 !important; }
+.wz-ink-sheet[data-note-sheet] .md-fig-pcap[data-t=""]{ display:none; }   /* her picture on a note has no number under it, so her words stand where they stood on the phone and her marks on them */

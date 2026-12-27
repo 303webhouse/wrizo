@@ -106,7 +106,7 @@ export function PhoneOpen({ t, items, when, onPick, onNew }: {
           <span className="mc-pcs"><Sheet item={item} t={t} /></span>
           {item.kind !== 'note' && <span className="mc-tt">{item.name || when(item.at)}</span>}
           {/* a note has no name of its own, and its words are on the sheet: under it, its kind and when */}
-          <span className="mc-tk"><RowMark name={MARK[item.kind]} />{t(KIND[item.kind])}{item.kind === 'note' && i > 0 ? ` · ${when(item.at)}` : ''}{item.waiting ? ` · ${t('mobileWaiting')}` : ''}</span>
+          <span className="mc-tk"><RowMark name={MARK[item.kind]} />{t(KIND[item.kind])}{item.kind === 'note' && i > 0 && !item.waiting ? ` · ${when(item.at)}` : ''}{item.waiting ? ` · ${t('mobileWaiting')}` : ''}</span>
         </button>
       ))}
     </div>
