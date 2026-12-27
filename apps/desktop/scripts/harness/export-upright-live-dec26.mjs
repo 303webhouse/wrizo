@@ -172,7 +172,7 @@ try {
     await until("location.hash.includes('/page/c1') && !!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 'the page again', 30000);
     await sleep(2000);
     const SIZES = `(() => { const w = document.querySelector('${W}'); if (!w) return null;
-      const q = ['.wz-page-setup-chip', '.wz-cascade-switch', '.wz-export-size', '.wz-export-icon', 'input[type=range]', '.wz-export-parts label'].map((s) => '.wz-export-how ' + s).join(', ');
+      const q = ['.wz-page-setup-chip', '.wz-cascade-switch', '.wz-export-size', '.wz-export-icon', 'input[type=range]', '.wz-export-parts label', '.wz-page-setup-apply', '.reorg-attach-row'].map((s) => '.wz-export-how ' + s).join(', ');
       return { coarse: matchMedia('(pointer: coarse)').matches, all: [...w.querySelectorAll(q)].filter((e) => e.getBoundingClientRect().height).map((e) => [e.getAttribute('data-format-pick') || e.getAttribute('data-switch') || e.className.split(' ')[0] || e.type, Math.round(e.getBoundingClientRect().height)]) }; })()`;
     const sizes = async (touch) => {
       if (!(await open(820, 1180, touch))) return null;
