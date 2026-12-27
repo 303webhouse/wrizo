@@ -554,6 +554,8 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     return notecardExcerpt(b.text ?? '').title || t('boardThreadUntitled');
   };
   const scaleMark = String(Math.round(cam.s * 1000) / 1000);
+  // a Map drawn small: a place's name is never under 11 px on her screen, and under half size its second line is out (Fable, Dec 26, 3:43 pm; styles/60-board-cards.css). On a drawn land the signs keep their own size (PlaceSign)
+  const names = (mapOnly || kindOf(cur) === 'map') && cam.s < 1 ? (cam.s < 0.5 ? 'far' : 'near') : undefined;
   const panMark = `${Math.round(cam.x) || 0},${Math.round(cam.y) || 0}`;
   const popupBox = popupId ? drawn.find((b) => b.id === popupId) ?? null : null;
 
@@ -581,8 +583,8 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
           <span ref={keysRef} tabIndex={-1} data-split-keys="" style={{ position: 'absolute', outline: 'none' }} />
           {drawn.length === 0&& ownInk.length === 0 && !mapOnly && !land?.held && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
           {W > 0 && (
-            <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
-              style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
+            <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes="" data-names={names}
+              style={{ ...(names ? { '--wz-name-least': `${(11 / cam.s).toFixed(2)}px` } as object : {}), width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
               {land?.held ? <Suspense fallback={null}><MapLand held={land.held} cover={(land as { cover?: string }).cover} width={W} view={land.view} look={tryLook ?? land.look} trying={tryLook !== null} title={boardName(cur.text ?? '', '')} keep={drawn.filter((b) => b.kind === 'text' || b.kind === 'page-pin')} /></Suspense> : null}
               {drawn.map((box) => {
                 const place = onLand?.get(box.id), sign = place?.sign;
