@@ -3870,6 +3870,7 @@ export const CANONICAL_CHROME = {
   exportCover: 'Cover',
   exportCoverChoose: 'Choose a Picture',
   exportCoverFirst: 'Cover First',   // (L127: a tick beside the picked cover, for the PDF)
+  exportPerSheet: 'To a Sheet',   // (L128: six, four or two to a sheet, for the PDF to pin up)
   exportAuthor: 'Author',
   // a printed book's two running heads (L124, Fable, Dec 26)
   exportHeadLeft: 'Left Pages',

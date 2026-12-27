@@ -4784,3 +4784,5 @@ curlQuotes=Curl This Page’s Quotes
 curledOne=Curled 1 quote.
 curledMany=Curled {n} quotes.
 curledNone=No straight quotes on this Page.
+# L128 (Dec 26): how many to a sheet, on a Board's PDF
+exportPerSheet=To a Sheet
