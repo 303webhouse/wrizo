@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { VISUAL_PRESETS } from '../../decks/visual';
-import { PRESETS, presetParts } from '../docKinds';
+import { bornParts, PRESETS } from '../docKinds';
 import { DOOR_LISTS, familyOf, type FamilyId } from '../doors/doorData';
 import { newSearch, newList, newNames, newTag } from './newList';
 import { useMyPresets } from '../backMenu/myPresets';
@@ -98,7 +98,7 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
   // a preset, a Plan or a Board from the lists: it stands first under Recent next time (the door list's own memory), and a preset keeps its "?" beside it
   const pick = (kind: (typeof items)[number]['kind'], id: string) => made(() => { rememberUsed({ kind, id }); makePreset(making, kind, id); });
   // the Sections a preset makes, as a tip on the pointer (the old door list showed them on a plate)
-  const makesOf = (id: string): string | undefined => { const p = PRESETS.find((x) => x.id === id); return p ? `${t('doorItMakes')}: ${presetParts(p, 'none').join(' · ')}` : undefined; };
+  const makesOf = (id: string): string | undefined => { const p = PRESETS.find((x) => x.id === id); return p ? `${t('doorItMakes')}: ${bornParts(p).join(' · ')}` : undefined; };
   const noteOf = (id: string, name: string) => { const note = PRESET_NOTES[id]; return note ? <PresetNoteButton id={id} name={name} note={note} /> : null; };
   // under a family's heading only a Plan needs saying; in the flat list, where two of a name stand side by side, each says what it is
   const row = (x: (typeof items)[number], key: string, tag: string) => (

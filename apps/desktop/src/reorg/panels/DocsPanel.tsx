@@ -11,7 +11,7 @@ import type { GuidePick } from '../presetGuide';
 import { openWalk } from '../walk/walkDoor';
 import { playPresetArrival } from '../PresetArrival';
 import { presetMark, structureMark } from '../doors/shapeMarks';
-import { PRESETS, presetParts } from '../docKinds';
+import { bornParts, PRESETS, presetParts } from '../docKinds';
 import { openExportWindow } from '../exportDoor';
 import { goesOut } from '../../store/boardGoesOut';
 import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
@@ -160,7 +160,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     // the second after she presses (part 2, B4): the mark and its Parts, once, over the page that is already there; not under the walk, which has its own screen
     const mark = structureMark(pick.structure) ?? presetMark(pick.preset);
     const preset = PRESETS.find((x) => x.id === pick.preset);
-    if (!guided && mark) playPresetArrival({ pageId: made.id, mark, parts: preset ? presetParts(preset, pick.style ?? 'none') : [] });
+    if (!guided && mark) playPresetArrival({ pageId: made.id, mark, parts: preset ? (pick.style ? presetParts(preset, pick.style) : bornParts(preset)) : [] });
     if (guided) openWalk(made.id);
   };
   // THE DOOR CARDS (PRESETS-B, item 8; reorg/doors/NewDoors.tsx) are NEW DOC now. Every act is one that was already here: Blank and New Board are today's unborn page and board, a preset or a structure is the Guide's own Start with that one pick, a deck is today's deck board.
