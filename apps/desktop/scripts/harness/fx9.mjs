@@ -44,7 +44,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const FLOOR_W = 1100; // DESKFRAME_MIN_WIDTH — mandatory floor
 const LAPTOP_W = 1280;
 const WIDE_W = 2200;
-const LEGACY_W = 900;
+// SUCCESSOR (TRUST, Dec 26: the desk stands from 640 px since L124, so the narrow layout this asks for lives under 640). As it stood, verbatim:
+//> const LEGACY_W = 900;
+const LEGACY_W = 620;
 
 const freshDesk = async (app, width = 1400, height = 900) => {
   await app.goto('/');
@@ -369,7 +371,9 @@ await withHarness(async (app) => {
   //> await sleep(250);
   //> const recentAfterReload = await app.evalJs("(document.querySelector('.wz-cascade-panel .wz-fold') || {dataset: {}}).dataset.collapsed");
   //> ok('S2 [big-projects-1a successor]: and survives a FULL reload', recentAfterReload === 'true', String(recentAfterReload));
-  const notesFold = await app.evalJs("({ notes: !!document.querySelector('.wz-cascade-panel [data-notes-open]'), fold: !!document.querySelector('.wz-cascade-panel .wz-fold') })");
+  // SUCCESSOR (TRUST, Dec 26: with no note yet the Notes pop-out is New Note alone, no Open Notes (Fable, Dec 26), so it is known by its New Note). As it stood, verbatim:
+  //> const notesFold = await app.evalJs("({ notes: !!document.querySelector('.wz-cascade-panel [data-notes-open]'), fold: !!document.querySelector('.wz-cascade-panel .wz-fold') })");
+  const notesFold = await app.evalJs("({ notes: !!document.querySelector('.wz-cascade-panel [data-notes-new]'), fold: !!document.querySelector('.wz-cascade-panel .wz-fold') })");
   ok('S1 [Notes successor]: the pop-out in the Journal\'s place is Notes, which lists her newest notes flat: it has no Recent fold to collapse', notesFold.notes === true && notesFold.fold === false, JSON.stringify(notesFold));
   const foldSrc = (await import('node:fs')).readFileSync(new URL('../../src/store/sectionFold.ts', import.meta.url), 'utf8');
   ok('S2 [big-projects-1a successor]: the count rule is unchanged - six or fewer items open expanded, seven or more collapsed (FOLD_DEFAULT_THRESHOLD = 6, collapsed when itemCount > threshold); the Drawers Loose group that exercised it live is retired, so the rule is pinned at its source',

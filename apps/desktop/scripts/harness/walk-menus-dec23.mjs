@@ -46,6 +46,8 @@ if (PARKED) {
       await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 }); await soft("!document.querySelector('.wz-splash')", 20000);
       await ev(`document.documentElement.setAttribute('data-room', ${J(tone)}); null`);
       await ev(`(() => { const W = window, p = W.wrizoCreateProject('Tidebreak'); W.wrizoCreateJournalPage(${J({ id: 'mn-1', text: 'The guild met on Tuesdays.', createdAt: AT, source: 'page', origin: 'project', pageType: 'chapter' }).slice(0, -1)}, projectId: p.id }); W.wrizoCreateJournalPage(${J({ id: 'mn-2', text: TITLE + '.\n\nShe went down to look.', createdAt: AT, source: 'page', origin: 'loose' })}); W.wrizoCreateJournalPage(${J({ id: 'mn-3', text: 'Harbour.', createdAt: AT, source: 'page', origin: 'loose' })}); W.wrizoCreateJournalPage(${J({ id: 'mn-4', text: LONG, createdAt: AT, source: 'page', origin: 'loose' })}); W.wrizoFlushNow(); return true; })()`);
+      // SUCCESSOR (TRUST, Dec 26: the Notes pop-out has a field only once she has a note (Fable, Dec 26), and R5 reads that field)
+      await ev("window.wrizoNotes.add('Ring the guild on Tuesday.'); null");
       await sleep(400);
       await ev("history.replaceState(null, '', '/?reorg=1#/page/mn-1'); null");
       await app.reload();

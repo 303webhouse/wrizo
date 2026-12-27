@@ -100,6 +100,8 @@ await withHarness(async (app) => {
   // is DeskRail's own root marker, present on the Board exactly as it was
   // on the old list (a global nav element, unaffected by which room is
   // currently open).
+  // SUCCESSOR (TRUST, Dec 26: the desk stands from 640 px since L124, so the narrow layout this asks for lives under 640; the desk has no DeskRail, whose labels the rail checks below read)
+  await app.emulateDpr(1, 620, 900); await sleep(600);
   await app.goto('/journal');
   await app.waitFor("!!document.querySelector('.desk-rail')", { label: 'DeskRail mounted (canonical route resolves)' });
   // Rail order is [Catch, Journal, Shelf, Drawers, Library] with no way-back

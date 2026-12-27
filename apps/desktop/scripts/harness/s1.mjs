@@ -311,10 +311,14 @@ await withHarness(async (app) => {
   const whisperShown = await app.evalJs("!!document.querySelector('.vw-whisper')");
   ok('DoD7: the Voice Wall whisper shows after the blocked paste', whisperShown === true);
 
+  // SUCCESSOR (TRUST, Dec 26: the desk stands from 640 px since L124, so the narrow layout this asks for lives under 640, and "Copy script text" is its button; the desk has Publish in its place)
+  await app.emulateDpr(1, 620, 900); await sleep(900);
   await app.click('Copy script text');
   await sleep(80);
   const lastCopy = await app.evalJs('window.__wzLastCopy');
+  //> ok('DoD7: "Copy script text" emits a non-empty derived serialization', typeof lastCopy === 'string' && lastCopy.includes('INT. KITCHEN - DAY') && lastCopy.includes("BOB (CONT'D)"), lastCopy);
   ok('DoD7: "Copy script text" emits a non-empty derived serialization', typeof lastCopy === 'string' && lastCopy.includes('INT. KITCHEN - DAY') && lastCopy.includes("BOB (CONT'D)"), lastCopy);
+  await app.cdp('Emulation.clearDeviceMetricsOverride', {}); await sleep(900);
   // SUCCESSOR (Dec 26, Fable's script-passage patch: lines pasted into the open line come in as lines, so the app takes that paste itself). As it stood, verbatim:
   //> const ownAllowed = await app.evalJs('__pasteText(window.__wzLastCopy)');
   //> ok('DoD7: a paste matching the own-ink shadow is allowed (preventDefault NOT called)', ownAllowed === false, ownAllowed);

@@ -276,7 +276,9 @@ await withHarness(async (app) => {
   //> ok('S2 [context-menu successor]: a Shelf card offers "Pin to a Board…" in its right-click menu (the existing PinToBoardSheet - nothing new invented), and no Delete (a derived card)', shelfMenuLabels.includes('Pin to a Board…') && !shelfMenuLabels.includes('Delete'), JSON.stringify(shelfMenuLabels));
   ok('S2 [context-menu successor]: a Shelf card offers "Pin to a Board…" in its right-click menu (the existing PinToBoardSheet - nothing new invented), and no Trash and no Delete for Good (a derived card)', shelfMenuLabels.includes('Pin to a Board…') && !shelfMenuLabels.includes('Trash') && !shelfMenuLabels.includes('Delete for Good'), JSON.stringify(shelfMenuLabels));
   await ctxPick(app, 'Pin to a Board…');
-  await app.waitFor("!!document.querySelector('.board-sheet')", { label: 'Pin sheet open (Shelf)' });
+  // SUCCESSOR (TRUST, Dec 26: Pin to a Board opens the Page acts' own list now: every Board in one list, one press pins). As it stood, verbatim:
+  //> await app.waitFor("!!document.querySelector('.board-sheet')", { label: 'Pin sheet open (Shelf)' });
+  await app.waitFor("!!document.querySelector('[data-page-act-dialog]')", { label: 'Pin sheet open (Shelf)' });
   // ---------------------------------------------------------------------------
   // FIXTURE RACE, CLOSED (found by the item 112-A lane, 2026-09-05; harness-only,
   // and NOT that lane's file — recorded in its offer as a correction made outside
@@ -312,8 +314,10 @@ await withHarness(async (app) => {
     ok(`S2 (fixture): the "${label}" destination row rendered and was clicked — asserted rather than optional-chained, so a missing row fails HERE and names itself instead of silently producing an empty pin below`,
       clicked === true, JSON.stringify({ appeared, clicked }));
   };
-  await clickDestRow('S2 Project');
-  await clickDestRow('S2 Board');
+  //> await clickDestRow('S2 Project');
+  //> await clickDestRow('S2 Board');
+  const picked = await app.evalJs(`(() => { const b = document.querySelector('[data-page-act-pick="b2-s2-board"]'); if (!b) return null; const at = b.querySelector('.wz-pageact-at')?.textContent ?? ''; b.click(); return at; })()`);
+  ok('S2 (fixture, successor): the Board is in the list with its Project\'s name beside it, and one press on it pins', picked === 'S2 Project', JSON.stringify(picked));
   // The pin's own write, waited for rather than slept at. Quiet on timeout so the
   // ruled assertion below stays the one that reports the verdict.
   await waitQuietly(
@@ -381,7 +385,9 @@ await withHarness(async (app) => {
   ok('S1: the Places panel is genuinely ABSENT on the Shelf Board\'s own Page face (Move/Copy\'s own inherited guard, now one layer up)', placesAbsentOnShelf === true, String(placesAbsentOnShelf));
   await app.evalJs("document.querySelector('.wz-pageface-verb-pin').click()");
   await sleep(250);
-  const pinOpenedOnShelf = await app.evalJs("!!document.querySelector('.board-sheet')");
+  // SUCCESSOR (TRUST, Dec 26: Pin to a Board opens the Page acts' own list now: every Board in one list, one press pins). As it stood, verbatim:
+  //> const pinOpenedOnShelf = await app.evalJs("!!document.querySelector('.board-sheet')");
+  const pinOpenedOnShelf = await app.evalJs("!!document.querySelector('.board-sheet, [data-page-act-dialog]')");
   ok('S1: Pin is inert on the Shelf Board\'s own Page face — clicking "Pin to a Board…" opens nothing (Port is untouched: it only ever copies text elsewhere)',
     pinOpenedOnShelf === false, String(pinOpenedOnShelf));
 
@@ -412,12 +418,19 @@ await withHarness(async (app) => {
   await openPageCategory(app);
   await app.waitFor("!!document.querySelector('.wz-pageface-verb-pin')", { label: 'Page face (pin-leaf probe)' });
   await app.evalJs("document.querySelector('.wz-pageface-verb-pin').click()");
-  await app.waitFor("!!document.querySelector('.board-sheet')", { label: 'Pin sheet open (leaf probe)' });
-  await app.evalJs("document.querySelector('.board-dest-row')?.click()");
+  // SUCCESSOR (TRUST, Dec 26: Pin to a Board opens the Page acts' own list now: every Board in one list, one press pins). As it stood, verbatim:
+  //> await app.waitFor("!!document.querySelector('.board-sheet')", { label: 'Pin sheet open (leaf probe)' });
+  await app.waitFor("!!document.querySelector('[data-page-act-dialog]')", { label: 'Pin sheet open (leaf probe)' });
+  // SUCCESSOR (TRUST, Dec 26: Pin to a Board opens the Page acts' own list now: every Board in one list, one press pins, so there is no row to open first). As it stood, verbatim:
+  //> await app.evalJs("document.querySelector('.board-dest-row')?.click()");
   await sleep(200);
-  const pinLeafRowsShelf = await app.evalJs("[...document.querySelectorAll('.board-dest-row, .dz-rowtitle')].map(el => el.textContent.trim())");
+  // SUCCESSOR (TRUST, Dec 26: Pin to a Board opens the Page acts' own list now: every Board in one list, one press pins). As it stood, verbatim:
+  //> const pinLeafRowsShelf = await app.evalJs("[...document.querySelectorAll('.board-dest-row, .dz-rowtitle')].map(el => el.textContent.trim())");
+  const pinLeafRowsShelf = await app.evalJs("[...document.querySelectorAll('[data-page-act-pick]')].map(el => el.textContent.trim())");
   ok('S1: the Pin sheet\'s own board leaves NEVER list the Shelf Board as a destination', !pinLeafRowsShelf.some((t) => t.includes('Shelf')), JSON.stringify(pinLeafRowsShelf));
-  await app.evalJs("document.querySelector('.btn-quiet')?.click()");
+  // SUCCESSOR (TRUST, Dec 26: Pin to a Board opens the Page acts' own list now: every Board in one list, one press pins). As it stood, verbatim:
+  //> await app.evalJs("document.querySelector('.btn-quiet')?.click()");
+  await app.evalJs("document.querySelector('[data-page-act-cancel]')?.click()");
 
   // Excluded from resume.
   await freshDesk(app, LAPTOP_W, 900);

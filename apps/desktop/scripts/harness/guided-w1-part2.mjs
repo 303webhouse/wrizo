@@ -363,7 +363,9 @@ await withHarness(async (app) => {
   });
   await guard('S small screens', async () => {
   // S - small screens (frame 07): below the DeskFrame width a Deck's only view is the Walk
-  await fresh('plateau', 'dark', 900); await seed();
+  // SUCCESSOR (TRUST, Dec 26: the desk stands from 640 px since L124, so the narrow layout this asks for lives under 640). As it stood, verbatim:
+  //> await fresh('plateau', 'dark', 900); await seed();
+  await fresh('plateau', 'dark', 620); await seed();
   await open('w1-deck', '.walk');
   const small = await q("({ walk: !!document.querySelector('.walk-card'), views: document.querySelectorAll('.show-as-btn').length, peek: !!document.querySelector('.walk-peek'), stacked: (() => { const d = document.querySelector('.walk-doors'); return d ? getComputedStyle(d).flexDirection : null; })() })");
   ok('below the DeskFrame width a Deck is only ever the Walk: one card, the doors stacked, the next card peeking, no view choice', small.walk && small.views <= 1 && small.peek && small.stacked === 'column', JSON.stringify(small));
