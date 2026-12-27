@@ -230,8 +230,11 @@ await withHarness(async (app) => {
   // await app.evalJs(press('[data-pub-export="md"]')); await sleep(200);
   await app.evalJs(outOf('md')); await sleep(200);
   const e4f = await app.evalJs('window.__pbBlobs');
-  ok('E4 a loose page: no title, no number, no ticks; its words are the whole file',
-    !!e4 && e4.title === '' && e4.parts.length === 1 && e4.parts[0].head === '' && !e4.parts[0].tick && e4f.length === 1 && e4f[0].text === 'A loose page, alone.\n' && e4f[0].name === 'A loose page, alone.md', { e4, e4f });
+  // SUPERSEDED (EXPORT, Dec 26; Fable, 10:49 pm: a file named by borrowing her first line ends at its first comma, stop or fifth word). As it stood:
+  //> ok('E4 a loose page: no title, no number, no ticks; its words are the whole file',
+  //>   !!e4 && e4.title === '' && e4.parts.length === 1 && e4.parts[0].head === '' && !e4.parts[0].tick && e4f.length === 1 && e4f[0].text === 'A loose page, alone.\n' && e4f[0].name === 'A loose page, alone.md', { e4, e4f });
+  ok('E4 a loose page: no title, no number, no ticks; its words are the whole file, named by its first words to the comma',
+    !!e4 && e4.title === '' && e4.parts.length === 1 && e4.parts[0].head === '' && !e4.parts[0].tick && e4f.length === 1 && e4f[0].text === 'A loose page, alone.\n' && e4f[0].name === 'A loose page.md', { e4, e4f });
 
   // a missing node or a thrown page eval ends the FINALIZE checks with one honest failure, never a crash that hides every verdict above it
   try {
