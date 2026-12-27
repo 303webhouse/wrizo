@@ -5,7 +5,7 @@ import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystem
 import { liveBoxes } from '../../store/boxTombstones';
 import { withCardText } from '../../store/textMarks';
 import { tickedLine, toggleTick, untick, type Ticked } from '../../store/tickLines';
-import { homeViewOf, kindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
+import { homeViewOf, kindOf, namedKindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
 import { useBoardKinds } from '../boardKinds/useBoardKinds';
 import { takeCard } from '../cardJump';
 import { cardTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
@@ -555,7 +555,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   };
   const scaleMark = String(Math.round(cam.s * 1000) / 1000);
   // a Map drawn small: a place's name is never under 11 px on her screen, and under half size its second line is out (Fable, Dec 26, 3:43 pm; styles/60-board-cards.css). On a drawn land the signs keep their own size (PlaceSign)
-  const names = (mapOnly || kindOf(cur) === 'map') && cam.s < 1 ? (cam.s < 0.5 ? 'far' : 'near') : undefined;
+  const names = (mapOnly || namedKindOf(cur) === 'map') && cam.s < 1 ? (cam.s < 0.5 ? 'far' : 'near') : undefined;
   const panMark = `${Math.round(cam.x) || 0},${Math.round(cam.y) || 0}`;
   const popupBox = popupId ? drawn.find((b) => b.id === popupId) ?? null : null;
 
