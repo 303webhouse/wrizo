@@ -115,7 +115,7 @@ const Icon = ({ of }: { of: FindIcon | 'book' }) => (
   <svg className="wz-find-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{PATHS[of]}</svg>
 );
 
-const NAMED: Record<NamedKind, string> = { project: ICON.projects, page: ICON.pages, section: ICON.section, board: ICON.board, person: ICON.person };
+const NAMED: Record<NamedKind, string> = { project: ICON.projects, page: ICON.pages, note: 'M4 4h16v10l-6 6H4zM14 20v-6h6M8 9h8M8 13h3', section: ICON.section, board: ICON.board, person: ICON.person };
 /** The mark her one list gives a thing of its kind. */
 const Kind = ({ of }: { of: NamedKind }) => (
   <svg className="wz-find-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={NAMED[of]} /></svg>
