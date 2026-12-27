@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 const F = { fill: 'currentColor', stroke: 'none' } as const;
 const LINE = {
   plus: <path d="M12 4.5v15M4.5 12h15" />,
+  nib: <><path d="M19.6 3.6L9.4 11.2l-2.2 5.6 5.6-2.2 7.6-10.2z" /><path d="M7.2 16.8l4.4-4.4" /><path d="M4 20.2c2.6.6 4.4-.2 6-.2 1.8 0 2.2.8 4.2.6 1.6-.2 2.6-.8 4-.8" /></>,
   cam: <><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
   menu: <path d="M4.6 7h14.8M4.6 12h14.8M4.6 17h14.8" />,
   notes: <><path d="M4.8 4.8h14.4v9.4l-5 5H4.8z" /><path d="M19.2 14.2h-5v5" /><path d="M8.2 9h7.6M8.2 12.6h3.8" /></>,
@@ -13,6 +14,7 @@ const LINE = {
   open: <><path d="M4 18.6V6.4h5.4l2 2.4H20v9.8z" /><path d="M4 11.4h16" /></>,
 };
 const NOMAD: Record<keyof typeof LINE, ReactNode> = {
+  nib: <path d="M12 4.5L17.5 12L12 19.5L6.5 12Z" {...F} />,
   plus: <><circle cx="12" cy="4.5" r="2.25" {...F} /><circle cx="12" cy="19.5" r="2.25" {...F} /><circle cx="4.5" cy="12" r="2.25" {...F} /><circle cx="19.5" cy="12" r="2.25" {...F} /><circle cx="12" cy="12" r="2.75" {...F} /></>,
   cam: <><rect x="3.75" y="3.75" width="16.5" height="16.5" /><path d="M3.75 14.75L20.25 14.75" /><circle cx="8.75" cy="9.5" r="2.25" {...F} /></>,
   menu: <><path d="M9.5 5.5H21.5M9.5 12H21.5M9.5 18.5H21.5" /><circle cx="4.5" cy="5.5" r="2.25" {...F} /><circle cx="4.5" cy="12" r="2.25" {...F} /><circle cx="4.5" cy="18.5" r="2.25" {...F} /></>,

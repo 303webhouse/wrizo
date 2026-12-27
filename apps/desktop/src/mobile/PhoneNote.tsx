@@ -1,6 +1,7 @@
 // THE NOTE, WHERE THE APP OPENS (MOBILE-B; Fable's phone brief, Dec 26, section 3). Blank, the cursor on the first line: no Send, no title, no box. It keeps itself (sendNote.keptNote) and goes up when she
 // leaves it or puts the app away. Back within ten minutes she finds the same Note; after that, a blank one, and the old one is in Notes. "Kept in Notes" says where it goes and, pressed, where else it can.
-// A small plus starts a fresh one once this one has something on it. A picture from the row lands on the Note she is on. Drawing and recording are not built yet.
+// A small plus starts a fresh one once this one has something on it. A picture from the row lands on the Note she is on. On a blank Note the row's Draw opens today's pad; ink on
+// this sheet, and recording, are not built yet.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { getCurrentUser } from '../store/currentUser';
@@ -23,9 +24,10 @@ const read = (key: string | null): Was | null => {
   } catch { return null; }
 };
 
-export function PhoneNote({ t, untitled, notesName, fresh, onStood, shot, onShot, onFresh, onLost }: {
+export function PhoneNote({ t, untitled, notesName, fresh, onStood, onBlank, quiet, shot, onShot, onFresh, onLost }: {
   t: (term: DeskTermId) => string; untitled: string; notesName: string;
   /** she asked for a new one: the last is not taken up again */ fresh: boolean; onStood: () => void;
+  onBlank: (blank: boolean) => void; /** no keyboard: she came for the camera */ quiet: boolean;
   shot: File | null; onShot: () => void; onFresh: () => void; onLost: (why: DeskTermId) => void;
 }): ReactNode {
   const account = getCurrentUser()?.id;
@@ -40,8 +42,9 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, shot, onShot
   const [says, setSays] = useState<DeskTermId | null>(null);
   const [choosing, setChoosing] = useState(false);
   const something = !!text.trim() || !!picture;
-  const now = useRef({ text, place });
-  now.current = { text, place };
+  const now = useRef({ text, place, something });
+  now.current = { text, place, something };
+  useEffect(() => onBlank(!something), [something]);   // eslint-disable-line react-hooks/exhaustive-deps -- the row's Draw stands on a blank Note only
   const gone = useRef(false);
 
   // where she was, for ten minutes: the Note's own id, its words and its place, on this phone only and only under her account (it goes at sign-out with what waits)
@@ -60,7 +63,13 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, shot, onShot
     onStood();
     gone.current = false;
     const left = () => { remember(); keeping.current!.leave(); };
-    const putAway = () => { if (document.visibilityState === 'hidden') left(); };
+    // put away and brought back: within ten minutes it is as she left it; after that, a blank one (the old one has gone up and is in Notes)
+    let away = 0;
+    const putAway = () => {
+      if (document.visibilityState === 'hidden') { away = Date.now(); left(); return; }
+      if (away && Date.now() - away >= TEN && now.current.something) onFresh();
+      away = 0;
+    };
     document.addEventListener('visibilitychange', putAway);
     window.addEventListener('pagehide', left);
     return () => { gone.current = true; document.removeEventListener('visibilitychange', putAway); window.removeEventListener('pagehide', left); left(); };
@@ -104,7 +113,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, shot, onShot
       </div>
       {picture && <div className="mc-note-photo"><img data-note-photo src={picture} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => { keeping.current!.noPicture(); setPicture(null); }}>{t('mobileRemovePhoto')}</button></div>}
       {says && <p role="alert" className="mc-note-says">{t(says)}</p>}
-      <textarea data-note-text data-curls="" className="mc-note-words" autoFocus aria-label={t('mobileNoteLabel')} value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea data-note-text data-curls="" className="mc-note-words" autoFocus={!quiet} aria-label={t('mobileNoteLabel')} value={text} onChange={(e) => setText(e.target.value)} />
       {choosing && (
         <div className="mc-note-places" role="dialog" aria-label={t('mobileSendTo')} onClick={(e) => { if (e.target === e.currentTarget) setChoosing(false); }} onKeyDown={(e) => { if (e.key === 'Escape') setChoosing(false); }}>
           <ul>

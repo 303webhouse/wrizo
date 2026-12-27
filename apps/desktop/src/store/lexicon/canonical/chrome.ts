@@ -3430,6 +3430,7 @@ export const CANONICAL_CHROME = {
   mobilePage: 'Page',
   mobileNewCard: 'New Card',
   mobileKeptIn: 'Kept in {name}',
+  mobileDraw: 'Draw',
   mobileWaiting: 'Waiting',
   mobileShowAs: 'Show As',
   mobileWall: 'Wall',
