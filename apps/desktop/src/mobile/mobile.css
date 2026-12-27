@@ -728,7 +728,15 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-anew] .mc-shell .mc-boardcards button.mc-card.mc-facecard { padding: 0; gap: 0; max-height: none; min-height: 0; overflow: hidden; }
 .mc-face { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; }
 .mc-face > svg, .mc-face > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.mc-face > svg { background: #F7F3E8; fill: #14171A; }
+/* by night the face is lit by the moon and the paper behind it is dim; a silhouette, which is drawn in black, keeps a paper it can be read on */
+.mc-face > svg { background: #2B3A55; fill: #14171A; }
+.mc-face > svg:not([data-face]) { background: #8D93A0; }
+@media (prefers-color-scheme: light) { .mc-face > svg, .mc-face > svg:not([data-face]) { background: #F7F3E8; } }
+:root[data-anew] .mc-shell .mc-person-card:has(.mc-person-figure .mc-face) { padding: 0; overflow: hidden; }
+.mc-person-card [data-mc-person] > .mc-person-figure:has(.mc-face) { display: block; margin: 0; }
+.mc-person-card [data-mc-person]:has(.mc-face) > :not(.mc-person-figure) { margin-left: 16px; margin-right: 16px; }
+.mc-person-card [data-mc-person]:has(.mc-face) > :not(.mc-person-figure):first-of-type { margin-top: 14px; }
+.mc-person-card [data-mc-person]:has(.mc-face) > :not(.mc-person-figure):last-child { margin-bottom: 16px; }
 .mc-face > .mc-kept { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font: 28px var(--mc-prose); }
 .mc-face-name { display: block; padding: 8px 10px 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 15px var(--mc-prose); }
 .mc-faces { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; height: 100%; box-sizing: border-box; align-content: start; }

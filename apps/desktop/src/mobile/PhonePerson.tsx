@@ -22,6 +22,7 @@ import { PRINTS_OTHERWISE, shown } from './phoneMarks';
 import { PhoneLand } from './PhoneLand';
 import { wantLine } from './wantLine';
 import { scrolledTo, scrollPageTo } from './panes';
+import { Face, pictureOf } from './faces';
 
 type T = (term: DeskTermId) => string;
 
@@ -123,6 +124,7 @@ export function PhonePerson({ t, kind, boardId, boxes, card, untitled, photo, op
 
   const facts = cardFacts(boxes, card, untitled);
   const portrait = facts.find((f) => isPictureField(f.id));
+  const face = kind === 'person' && document.documentElement.hasAttribute('data-anew') ? pictureOf(boxes, card) : null;
   const kin = kind === 'person' ? kinOf(boardId, boxes, card.id) : [];
   const tied = new Set(kin.map((k) => k.id));
   // a tie the Family part names is not said twice; one it cannot name stays a fact
@@ -133,9 +135,10 @@ export function PhonePerson({ t, kind, boardId, boxes, card, untitled, photo, op
   const initial = <span className="mc-kept" aria-hidden="true">{[...firstPlainLine(name)][0]?.toUpperCase() ?? ''}</span>;
   return (
     <div className="mc-person" data-mc-person="">
+      {/* on the new phone her picture fills the Card's width, square, from its top, as on the wall (Fable, Dec 27, 7:05 am) */}
       {(card.file || portrait) && (
         <div className="mc-person-figure">
-          {portrait?.kept !== undefined ? <KeptFigure value={card.fields?.[portrait.id]} of={boardId} fallback={initial} /> : photo(portrait?.file ?? card.file ?? '')}
+          {face ? <Face picture={face} card={card} of={boardId} /> : portrait?.kept !== undefined ? <KeptFigure value={card.fields?.[portrait.id]} of={boardId} fallback={initial} /> : photo(portrait?.file ?? card.file ?? '')}
         </div>
       )}
       {spot && <PhoneLand t={t} boxes={spot.live} only={spot.id} />}

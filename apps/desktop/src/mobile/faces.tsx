@@ -1,7 +1,7 @@
 // HER PEOPLE'S FACES ON A BOARD (MOBILE-B; Fable, Dec 27, 6:47 am: "A Board of people shows ten names and no faces"). The picture a person's Card holds (a kept Face, a Silhouette, or a photo) stands on
 // the wall, head and shoulders, filling the Card from its top with the name on one line under it; and in Open and in Pages a Board of people shows its first four faces, two by two. A Card with no
 // picture stays as it is. The drawing is fetched only when a kept one is on the screen (reorg/KeptFigure.tsx); nothing is saved.
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Box } from '../types';
 import { isPictureField } from '../store/peoplePickers';
 import { useFileUrl } from '../store/useFileUrl';
@@ -25,11 +25,24 @@ function Photo({ file, fallback }: { file: string; fallback: ReactNode }): React
   return src ? <img src={src} alt="" /> : <>{fallback}</>;
 }
 
+// BY NIGHT A FACE IS LIT BY THE KIT'S MOON (Fable, Dec 27, 7:05 am: "the paper behind a face is the brightest thing in the room"). No other light is kept with a face today. The look is dark unless the phone asks for light (mobile.css).
+const DAY = '(prefers-color-scheme: light)';
+function useDark(): boolean {
+  const [dark, set] = useState(() => !window.matchMedia(DAY).matches);
+  useEffect(() => {
+    const asked = window.matchMedia(DAY), turn = () => set(!asked.matches);
+    asked.addEventListener?.('change', turn);
+    return () => asked.removeEventListener?.('change', turn);
+  }, []);
+  return dark;
+}
+
 export function Face({ picture, card, of }: { picture: Picture; card: Box; /** the Board, for how its cast is drawn */ of: string }): ReactNode {
+  const light = useDark() ? 'moon' : 'day';
   const initial = <span className="mc-kept" aria-hidden="true">{[...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? ''}</span>;
   return (
     <span className="mc-face" data-face-of={card.id}>
-      {'field' in picture ? <KeptFigure value={card.fields?.[picture.field]} of={of} head fallback={initial} /> : <Photo file={picture.file} fallback={initial} />}
+      {'field' in picture ? <KeptFigure value={card.fields?.[picture.field]} of={of} head light={light} fallback={initial} /> : <Photo file={picture.file} fallback={initial} />}
     </span>
   );
 }
