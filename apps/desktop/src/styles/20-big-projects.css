@@ -56,3 +56,5 @@
 :root[data-arbor2][data-theme='plateau'] .deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn, :root[data-arbor2][data-theme='plateau'] .wz-bp--tab .wz-bp-item .wz-drawer-note-btn{ color:#FFF8EA; border-color:currentColor; }
 .wz-visual-row .wz-visual-name, .wz-visual-row .wz-visual-makes{ display:block; }
 
+/* a Section waiting for her title (a FAQ, a story, an essay): its count, in gray (Fable, Dec 27, 4:05) */
+.reorg-parts-list .reorg-parts-name[data-counted]:not(#_){ color:var(--text-mid); }

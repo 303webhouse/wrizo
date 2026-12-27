@@ -101,6 +101,8 @@ export const HER_NAMES: Readonly<Record<string, 'all' | readonly string[]>> = {
   'blog-post': 'all', newsletter: 'all', 'news-story': 'all', feature: 'all', 'op-ed': 'all', profile: 'all', investigation: 'all', column: 'all',
   novel: ['Front Matter'], 'flash-fiction': 'all', poem: 'all', 'personal-essay': 'all', 'lyric-essay': 'all', 'collage-essay': 'all',
   // the everyday ten
+  // names that are only numbers are ours to count with, not hers to show (Fable, Dec 27, 4:21); "Chapter 1", "Part One" and "Verse 2" print as they are
+  'short-story': ['Part'], 'podcast-episode': ['Segment'], 'linked-stories': ['Story'], 'memoir-in-essays': ['Essay'],
   speech: 'all', toast: 'all', eulogy: 'all', letter: 'all', recipe: ['About It', 'Yield and Time'], resume: ['Name and Contact'], 'personal-statement': 'all', 'book-review': 'all',
   // the seven we lacked: a business plan's names are its headings
   obituary: 'all', monologue: 'all', sermon: 'all', 'picture-book': 'all', 'wedding-vows': 'all', 'annotated-bibliography': 'all',
@@ -116,7 +118,7 @@ const matter = (name: string): boolean => { const kind = specialOf({ id: '', nam
 /** Nor does a book's plain Chapter, Part, Section or Story. */
 const PLAIN: ReadonlySet<string> = new Set(['chapter', 'part', 'section', 'story', 'poem', 'part one', 'part two', 'part three']);
 /** The presets made of plain names alone are known only while the Page holds nothing else: all of them, or (these two) a run of any length. */
-const RUNS: ReadonlySet<string> = new Set(['lyric-essay', 'linked-stories']);
+const RUNS: ReadonlySet<string> = new Set(['lyric-essay', 'linked-stories', 'short-story']);
 // Fan Fiction is known only while the Page holds no more Sections than it made: a novel of hers with an Author's Note and its chapters is not to be asked what they do that "the original" never did
 const AS_MADE: ReadonlySet<string> = new Set(['fan-fiction']);
 
@@ -165,6 +167,14 @@ export function herNames(names: readonly string[], type: PageType | null): Reado
   return new Set(names.map(low).filter((n) => n && !matter(n) && (few ? few.has(run(n)) : p.runs.has(run(n)))));
 }
 
-/** Is this Section the Headline its preset made (a Blog Post, a News Story, a Feature, a Press Release)? Her first words in it are set as one. */
-/** A Headline, or a FAQ's question typed into its Section: her first words there are set as its heading (Fable, Dec 27, 4:05). */
-export const isHeadline = (names: readonly string[], type: PageType | null, name: string): boolean => (low(name) === 'headline' || (run(name) === 'question' && / \d+$/.test(low(name)) && presetOfNames(names, type) === 'faq')) && herNames(names, type).has(low(name));
+/** A count of ours that takes HER title (a FAQ's "Question 1", Linked Stories' "Story 1", a Memoir in Essays' "Essay 1"): what she types first is its heading, and the list, the contents and the files call it by it (Fable, Dec 27, 4:05 and 4:21). */
+const TITLED: Readonly<Record<string, string>> = { faq: 'question', 'linked-stories': 'story', 'memoir-in-essays': 'essay' };
+export const takesHerTitle = (names: readonly string[], type: PageType | null, name: string): boolean => / \d+$/.test(low(name)) && TITLED[presetOfNames(names, type) ?? ''] === run(name);
+
+/** Are this Page's Sections ones whose breaks are the form (a Short Story's Parts, a Lyric or Collage Essay)? Their names stay hers, so a file sets them apart instead (Fable, Dec 27, 4:21; the export reads this). */
+const BROKEN: ReadonlySet<string> = new Set(['short-story', 'lyric-essay', 'collage-essay']);
+export const breaksBetween = (names: readonly string[], type: PageType | null): boolean => BROKEN.has(presetOfNames(names, type) ?? '');
+
+/** Are her first words in this Section set as its heading? A Headline, a Resume's first Section (her name), and every Section that takes her title. */
+export const isHeadline = (names: readonly string[], type: PageType | null, name: string): boolean => herNames(names, type).has(low(name))
+  && (low(name) === 'headline' || takesHerTitle(names, type, name) || (low(name) === 'name and contact' && presetOfNames(names, type) === 'resume'));
