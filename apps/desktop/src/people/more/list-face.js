@@ -10,4 +10,5 @@ import * as hats2 from './face-hats2.js';
 import * as worn from './face-worn.js';
 import * as marks from './face-marks.js';
 import * as beards from './face-beards.js';
-export default [heads,skin,eyes,noses,mouths,moods,hats,hats2,worn,marks,beards];
+import * as cut from './lino-own.js';      // what the linocut draws in its own way
+export default [heads,skin,eyes,noses,mouths,moods,hats,hats2,worn,marks,beards,cut];

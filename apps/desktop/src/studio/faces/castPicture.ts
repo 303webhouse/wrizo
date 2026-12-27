@@ -3,6 +3,8 @@
 // so they stand at ease). Asked for only when she picks its card (reorg/ExportBoard.tsx): the drawing is the kit's, and large.
 import { INNER, type Hand, type Who } from '../../people/cast';
 import { drawFigure, figurePlaces } from '../../people/figure';
+import { ensureFaceLoaded } from '../../store/fontRoster';
+import { atEase } from './walk';
 
 export interface Standing { who: Who; name: string }
 export interface PictureAsk { hand: Hand; names: boolean; paper: boolean; /** the words' face */ font: string }
@@ -25,8 +27,6 @@ export function linesOf(wideOf: (words: string) => number, name: string, room: n
   return best;
 }
 
-/** at ease: arms down, where no stance is kept (the kit's own fallback hooks every thumb in the belt, six alike in a row) */
-export const atEase = (who: Who): Who => ({ pose: 'standing', ...who });
 /** where everybody stands, in the kit's units: one row on one floor, each in a place as wide as their own drawing; `feet` = where each stands across it, `rooms` = how wide their name may be */
 export function castLayout(people: readonly Standing[], hand: Hand, names: boolean) {
   const boxes = people.map((p) => figurePlaces(atEase(p.who), { x: 0, y: 0, k: 1, hand }).whole);   // [left, top, width, height] around their feet
@@ -80,5 +80,11 @@ export function castPicture(people: readonly Standing[], ask: PictureAsk): HTMLC
   return canvas;
 }
 
+/** the file's names are in one face the app carries (Fable, Dec 27, 3:02 am), so that the picture is the same on every computer; on screen they are in the look's own */
+export const fileFace = async (): Promise<string> => {
+  await ensureFaceLoaded('Source Sans 3');
+  await document.fonts.load('600 34px "Source Sans 3 Variable"').catch(() => []);
+  return '"Source Sans 3 Variable", "Source Sans 3", sans-serif';
+};
 /** the picture's file */
 export const pngOf = (canvas: HTMLCanvasElement): Promise<Uint8Array<ArrayBuffer>> => new Promise((done, fail) => canvas.toBlob((b) => (b ? void b.arrayBuffer().then((a) => done(new Uint8Array(a)), fail) : fail(new Error('no picture'))), 'image/png'));

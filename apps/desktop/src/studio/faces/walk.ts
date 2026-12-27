@@ -35,9 +35,11 @@ export function frameOf(w: number, h: number, zoom: number | null = null): Frame
 }
 /** a stretch of a figure to show, from the crown (0) to the sole (1); a third number cuts close: how much of their height the picture's width takes, the crown held at the top (a hat, the hair) */
 export type Cut = readonly [number, number, number?];
+/** at ease, arms down, wherever nothing else is kept (Fable, Dec 27, 3:02 am): the kit's own fallback hooks every thumb in the belt */
+export const atEase = (who: Who): Who => ({ pose: 'standing', ...who });
 /** where a whole person stands in a box w by h. Everybody on one scale, so that a child is small; `cut`: only that stretch of them */
 export function wholeAt(who: Who, w: number, h: number, cut: Cut | null, hand: Hand = 'novel'): { x: number; y: number; k: number } {
-  const q = figurePlaces(who, { x: 0, y: 0, k: 1, hand }).whole;
+  const q = figurePlaces(atEase(who), { x: 0, y: 0, k: 1, hand }).whole;
   if (!cut) { const m = w * 0.03, k = Math.min(h / 815, w / 330, (w - 2 * m) / q[2], (h * 0.95) / -q[1]); return { x: Math.max(m - q[0] * k, Math.min(w * 0.5, w - m - (q[0] + q[2]) * k)), y: h * 0.965, k }; }
   const tall = Math.max(120, -q[1]), [a, b, wide] = cut, k = Math.min(h / ((b - a) * tall), w / (tall * (wide ?? 0.5)));
   return { x: w * 0.5, y: wide ? (1 - a) * tall * k : h * 0.5 + (1 - (a + b) / 2) * tall * k, k };

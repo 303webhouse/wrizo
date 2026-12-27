@@ -247,6 +247,7 @@ function layers(w,k,only,seed,hand){
   const hd=handOf(hand), by=by_(hd);
   const S0=build(w), S=hd.shape?keep(BENDS,'~'+hd.name+S0.key,()=>hd.shape(S0,w),400):S0, colour=!!hd.colour;      // a hand may give every head its own measure; colour: black hair is a colour like any other
   const out=[], small=k<.5, sd=seed?'#'+seed:'', skin=B.SKINS[w.skin], ink=B.HAIR_INKS[w.hairInk], bink=B.HAIR_INKS[w.browInk], sk={...SKT,full:!!skin.full,deep:!!skin.deep}, h={...HT,black:!colour&&!!ink.black&&!w.fade}, bh={...BHT,black:!colour&&!!bink.black&&!(w.fade&&NATURAL[w.browInk])}, K_='|'+k+sd+(hd.name==='novel'?'':'|'+hd.name);
+  const yo=hd.name==='novel'?'':r2(Math.max(w.young||0,w.kid||0))+(w.old>.35?'o':'');      // how young: a hand with a shade of its own asks
   const nod=w.nod?(f=>bow(w.nod,f,Math.max(S.now[10][1],S.now[11][1],S.now[12][1],S.now[13][1])+6)):null;                          // own: a piece of the body, which stays when the head bows
   const put=(id,name,args,warp,wk,f,own)=>{ out.push({id,ops:keep(MEMO,name+'|'+args+'|'+wk+(nod&&!own?'^'+w.nod:'')+K_,()=>{ const ops=[], g=warp&&warp(), p=new hd.Pen(k,nod&&!own?nod(g):g,hash(name+sd),ops); p.piece=name; f(p,ops); if(p.done) p.done(ops); return ops; },MOST)}); };
   const bendTo=(home,o)=>()=>keep(BENDS,home+'>'+S.key+(o?'#':''),()=>bend(home,o?S.frame:S.now)||0,400)||null, outer=name=>!!S.frame&&(name.startsWith('hair.')||name.startsWith('two.')||!!Hat&&name.startsWith(Hat.n+'/'));      // hair and hats follow the skull, not the eyes
@@ -267,7 +268,7 @@ function layers(w,k,only,seed,hand){
   if(only==='chest'){ now('chest'); return end(); }
   if(only!=='head'){
     if(!only){ if(C) fit('coat-back','coat.'+w.coat+'/back','',C,p=>by(C,p,'back',sk)); if(!C) fit('coat-back','top.'+w.top+'/back','',B.TOPS[w.top],p=>by(B.TOPS[w.top],p,'back',sk)); const tid=C&&!w.top?C.under:w.top, Sh=B.TOPS[tid]; if(Sh&&Sh.bare) fit('chest','top.'+tid+'/skin',sk.full?'full':'',Sh,p=>by(Sh,p,'skin',sk)); else if(!C||C.open||w.top&&w.top!==C.under) fit('chest','chest',sk.full?'full':'',B.CHEST,p=>by(B.CHEST,p,sk)); }
-    const low=i=>nod?nod()(...S.now[i])[1]:S.now[i][1], up=r2(clamp(161-(low(11)+low(12))/2,-24,52)); put('neck','neck',r2(w.thin)+','+up,w.kid?()=>(x,y)=>[x+(y>110?0:Math.min(6,(110-y)/12))*w.kid,y-8*w.kid*Math.max(0,Math.min(1,(y-60)/80))]:null,'n'+r2(w.kid),p=>by(B.NECK,p,sk,w.thin,up),true);      // hangs from the nape and stands on the shoulders: never bent with the jaw
+    const low=i=>nod?nod()(...S.now[i])[1]:S.now[i][1], up=r2(clamp(161-(low(11)+low(12))/2,-24,52)); put('neck','neck',r2(w.thin)+','+up+(yo?','+yo:''),w.kid?()=>(x,y)=>[x+(y>110?0:Math.min(6,(110-y)/12))*w.kid,y-8*w.kid*Math.max(0,Math.min(1,(y-60)/80))]:null,'n'+r2(w.kid),p=>by(B.NECK,p,sk,w.thin,up,w),true);      // hangs from the nape and stands on the shoulders: never bent with the jaw
     if(w.cords) fit('neck-cords','cords',w.cords,B.CORDS,p=>{ p.lw*=w.cords; by(B.CORDS,p,sk); });
     { const j=r2((1-.55*w.kid)*Math.max(w.weight>.35?ramp(w.weight,.2,1):0,traits(w.head).jowl?clamp(traits(w.head).jowl+.5*w.weight,0,1):0)); if(w.way==='new'&&j>.05) fit('jowl','jowl',j,B.JOWL,p=>by(B.JOWL,p,sk,j)); }
     now('neck');
@@ -279,8 +280,8 @@ function layers(w,k,only,seed,hand){
   fit('head','head.'+w.head,'',HD,p=>by(B.FACEFLAT,p,sk,shape));
   fit('light','planes',sk.full?'full':'',B.PLANES,p=>by(B.PLANES,p,sk));
   now('ground');
-  const sh=B.SHADES[w.shade]; fit('shade','shade.'+w.shade,'',sh,p=>by(sh,p,sk));
-  { const t=r2(Math.max(w.weight<-.35?ramp(-w.weight,.2,1):0,traits(w.head).hollow&&!w.kid?clamp(traits(w.head).hollow-.7*w.weight,0,1):0)); if(w.way==='new'&&t>.05&&w.kid<.35) fit('hollow','hollow',t,B.HOLLOW,p=>by(B.HOLLOW,p,sk,t)); }
+  const sh=B.SHADES[w.shade]; fit('shade','shade.'+w.shade,yo,sh,p=>by(sh,p,sk,w));
+  { const t=r2(Math.max(w.weight<-.35?ramp(-w.weight,.2,1):0,traits(w.head).hollow&&!w.kid?clamp(traits(w.head).hollow-.7*w.weight,0,1):0)); if(w.way==='new'&&t>.05&&w.kid<.35) fit('hollow','hollow',t+(yo?','+yo:''),B.HOLLOW,p=>by(B.HOLLOW,p,sk,t,w)); }
   fit('hair-shadow',hn+'/shadow',ha,H,p=>by(H,p,sk,h,'shadow',{gray:w.gray}));
   now('skin'); now('shadow');
   if(Bd) grows('beard-skin',bn+'/skin','',Bd,p=>by(Bd,p,sk,h,'skin'));

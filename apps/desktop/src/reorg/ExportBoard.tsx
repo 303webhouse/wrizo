@@ -116,15 +116,15 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   const pictures = comic && shown?.way === comic ? shown.pictures : null;
   // the cast's picture: drawn when she picks it, and again when she changes what it shows; the drawing itself is had only then
   const together = way === 'cast';
-  const picture = useRef<Promise<HTMLCanvasElement> | null>(null), stands = useRef<HTMLDivElement>(null);
+  const stands = useRef<HTMLDivElement>(null);
   const [drawnCast, setDrawnCast] = useState<HTMLCanvasElement | null>(null);
   useEffect(() => {
     if (!together) return undefined;
     let live = true;
     const font = ref.current ? getComputedStyle(ref.current).fontFamily : 'sans-serif';
     setDrawnCast(null);
-    picture.current = import('../studio/faces/castPicture').then((m) => m.castPicture(cast, { hand: castHandOf(entryId), names: showNames, paper, font }));
-    picture.current.then((c) => { if (live) setDrawnCast(c); }, () => { if (live) setSaid(t('publishDownloadFailed')); });
+    void import('../studio/faces/castPicture').then((m) => m.castPicture(cast, { hand: castHandOf(entryId), names: showNames, paper, font }))
+      .then((c) => { if (live) setDrawnCast(c); }, () => { if (live) setSaid(t('publishDownloadFailed')); });
     return () => { live = false; };
   }, [together, cast, showNames, paper, entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -142,8 +142,9 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
       const named = name.trim() ? fileNameBase(name.trim(), own, name.trim()) : own;
       if (w === 'cast') {
         setSaid(t('exportDrawingCast'));
-        const [m, canvas] = await Promise.all([import('../studio/faces/castPicture'), picture.current!]);
-        const png = await m.pngOf(canvas);
+        const m = await import('../studio/faces/castPicture');
+        // drawn anew for the file: its names in the one face the app carries
+        const png = await m.pngOf(m.castPicture(cast, { hand: castHandOf(entryId), names: showNames, paper, font: await m.fileFace() }));
         if (shut.current) return;
         setSaid(t(triggerDownload(`${named}.png`, png, 'image/png') ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
         return;

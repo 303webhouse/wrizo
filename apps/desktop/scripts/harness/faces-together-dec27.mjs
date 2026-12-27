@@ -1,7 +1,7 @@
 // THE CAST, TOGETHER (INK; Fable, Dec 27, 2:43 am): everybody kept on a Board, in one row, in that cast's look, each with their name under their feet; on paper or on clear ground; a PNG from its Export window.
 //   CA1 a Board that keeps Faces and holds no Sheet answers Export with one way, The Cast, Together; it says how many, and how many have no Face and stay out
 //   CA2 the preview is the picture: wider than tall, somebody in each sixth of it; the names stand in the Board's order
-//   CA3 the press gives a PNG of that picture under the Board's name
+//   CA3 the press gives a PNG of that picture under the Board's name, its names in the face the app carries (Source Sans 3)
 //   CA4 the tick takes the names off (the picture is shorter) and puts them back
 //   CA5 on clear ground the corner is clear; on paper it is not
 //   CA6 a cast drawn as Linocut is pictured as Linocut
@@ -65,11 +65,14 @@ await withHarness(async (app) => {
   const paper = await read();
   await frame('window-machina-1366');
   ok('CA2: the preview is the picture, wider than tall with somebody in each sixth of it; the names stand in the Board\'s order', !!paper && paper.w > paper.h * 1.6 && paper.sixths.every((n) => n > 40) && J(head.rows) === J(SIX.map((s) => s[0])), { paper, rows: head.rows });
+  await ev("window.__written = []; const write = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (words, ...at) { window.__written.push([words, this.font]); return write.call(this, words, ...at); }; null");
   await press('[data-export-window] [data-export-go]', 2500);
   const file = await ev("(async () => { const b = window.__blobs.find((x) => x.type === 'image/png'); if (!b) return null; const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return { b64: btoa(s), name: window.__names.at(-1) ?? null, said: document.querySelector('[data-export-said]')?.textContent ?? '' }; })()");
   const png = file ? Buffer.from(file.b64, 'base64') : null;
   if (png) keep('cast-together-graphic-novel.png', png);
-  ok('CA3: the press gives a PNG of that picture, under the Board\'s name', !!png && png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === paper.w && png.readUInt32BE(20) === paper.h && file.name === 'People.png', { name: file?.name, said: file?.said, size: png ? [png.readUInt32BE(16), png.readUInt32BE(20)] : null });
+  const written = await ev("({ fonts: window.__written.map(([, f]) => f), words: window.__written.map(([w]) => w).join(' '), had: document.fonts.check('600 34px \"Source Sans 3 Variable\"') })");
+  ok('CA3: the press gives a PNG of that picture, under the Board\'s name', !!png && png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === paper.w && png.readUInt32BE(20) === paper.h && file.name === 'People.png'
+    && written.had && written.fonts.length >= 6 && written.fonts.every((f) => f.includes('Source Sans 3')) && ['Ada', 'Moss', 'Haru'].every((n) => written.words.includes(n)), { name: file?.name, said: file?.said, size: png ? [png.readUInt32BE(16), png.readUInt32BE(20)] : null, written: written && { had: written.had, font: written.fonts[0], n: written.fonts.length } });
 
   await press('[data-export-window] [data-export-cast] [role="switch"]', 1500); await pictured();
   const bare = await read();

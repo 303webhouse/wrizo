@@ -13,7 +13,7 @@ import { draw, INNER, places, WORLDS, type Hand, type Light, type Who } from '..
 import { canKeepHand, castHandOf, HANDS_OPEN, keepCastHand } from '../../store/castHand';
 import { drawFigure, figurePlaces } from '../../people/figure';
 import { holdUndo } from './keptUndo';
-import { choicesFor, faceBox, fillFrame, frameOf, howMany, isChosen, nearFrame, partsFor, say, sortOrder, walkIn, walkNear, wholeAt, worlds, years, type Choice, type Cut, type FaceBox, type Frame, type Look, type Part, type PartDef, type World } from './walk';
+import { atEase, choicesFor, faceBox, fillFrame, frameOf, howMany, isChosen, nearFrame, partsFor, say, sortOrder, walkIn, walkNear, wholeAt, worlds, years, type Choice, type Cut, type FaceBox, type Frame, type Look, type Part, type PartDef, type World } from './walk';
 import { topOf } from './topOf';
 import { paintSoon } from './paintQueue';
 import { hintsOf } from './cardHints';
@@ -65,7 +65,7 @@ function Face({ who, light, hand, zoom = null, whole = false, cut = null, now = 
         const its = INNER.handOf(hand), paper = its.paper?.(who, { light });
         if (paper) its.paintGround?.(c, 0, 0, w, h, paper);
       }
-      if (whole) { drawFigure(c, who, { ...wholeAt(who, w, h, cut, hand), light, hand }); return; }
+      if (whole) { const stood = atEase(who); drawFigure(c, stood, { ...wholeAt(stood, w, h, cut, hand), light, hand }); cv.parentElement?.setAttribute('data-faces-stance', String(stood.pose)); return; }
       // where they stand, in the box's own px (a press on the large one is read against it)
       // a hand that paints the whole person itself has its own page and its own near pictures (the pen and ink to come)
       const its = hand === 'novel' ? null : INNER.handOf(hand);
@@ -174,7 +174,7 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
   const startOver = () => { setChosen({}); setSeed((s) => s + 1); };
   const take = (w: Who) => { setWho(w); window.setTimeout(() => big.current?.focus({ preventScroll: true }), 0); };
   const choose = (p: Part) => { setParts((x) => ({ ...x, [look]: p })); setHint(false); };
-  const placesOn = (w: Who, width: number, height: number, stands: string | null) => (look === 'whole' ? figurePlaces(w, { ...wholeAt(w, width, height, null, hand), hand }) : places(w, { ...(stands ? (JSON.parse(stands) as Frame) : frameOf(width, height)), hand }));
+  const placesOn = (w: Who, width: number, height: number, stands: string | null) => (look === 'whole' ? figurePlaces(atEase(w), { ...wholeAt(w, width, height, null, hand), hand }) : places(w, { ...(stands ? (JSON.parse(stands) as Frame) : frameOf(width, height)), hand }));
   const pressFace = (e: MouseEvent<HTMLButtonElement>) => {
     if (!who || e.detail === 0) return;   // a key's press: the words are her way
     const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, spots = placesOn(who, r.width, r.height, e.currentTarget.getAttribute('data-faces-frame')) as Record<string, number[] | undefined>;

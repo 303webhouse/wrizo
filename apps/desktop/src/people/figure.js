@@ -65,6 +65,7 @@ function arms(f){
   }
   if(C&&C.hides&&f.pose==='folded'&&!H&&!f.seat){ hang(); A.cross=false; A.behind=true; }      // folded arms do not show under a poncho
   own(H); if(A.cape&&H&&(H.at==='up'||H.at==='down')) A.near.show=true;                       // a thing held may set the arms itself
+  { const T_=!f.seat&&!C&&D.TOPS[f.top]; if(T_&&T_.arms) T_.arms(f,A,tools); }                 // a gown may say where the idle hand lies: on the drapery of a bustle, not beside it
   A.over=!A.cape&&(A.cross||A.front||f.seat&&!!H||H&&(H.at==='up'||H.both)||f.pose==='holding'&&!H);
   f.arms=A;
 }
