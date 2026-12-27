@@ -1,6 +1,6 @@
 import { settled } from '../store/settle';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { FOLD_W, foldScaleFor, foldWidthFor, fitScaleFor, marginYieldFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
+import { FOLD_W, foldScaleFor, foldWidthFor, fitScaleFor, marginYieldFor, middleAt, middleRestFor, middleYieldFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { NEW_LAND } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, tuckDrawers, useStandingHands } from '../store/menusDrawers';
@@ -233,7 +233,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const width = folded ? foldWidthFor(parseFloat(getComputedStyle(page as HTMLElement).getPropertyValue('--wz-page-margin-in')) || 1) : PAGE_W_BASE;
       stage.toggleAttribute('data-folded', folded);
       if (folded) stage.style.setProperty('--wz-page-w', `${width.toFixed(2)}px`); else stage.style.removeProperty('--wz-page-w');
-      const kWindow = pageScaleFor(s.width, tall, top, window.innerWidth);
+      const kWindow = middleRestFor(pageScaleFor(s.width, tall, top, window.innerWidth), s.width, window.innerWidth);   // a middle size: 16 px letters (pageScale.ts middleRestFor)
       // the strip is fixed at the window's left and stands over the stage's edge: the zoomed page keeps clear of it (pageScale.ts ZOOM_CLEAR)
       const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       const inset = strip && strip.width > 0 ? strip.right - s.left : 0;
@@ -332,10 +332,12 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const rightLimit = Math.min(tutor ? viewRight - backW - lane : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
         const L = leftLimit === -Infinity ? null : leftLimit, R = rightLimit === Infinity ? null : rightLimit;
         // NOMAD ON A SMALL LAPTOP (Fable, Dec 26, 3:43 pm; the first try, the other looks wait for the middle-size drawing): a list alone lies over the desk and the Page's margin, and her words keep their size (pageScale.ts)
-        const lies = root.hasAttribute('data-nomad-land') && small && !narrow && alone && from != null && !second && !tools && !tutor && !note && listW > 0;
+        // (at a middle size every look's list lies so: the drawing is made; a Front or Back menu lies over the margin too, pageScale.ts middleYieldFor)
+        const middle = middleAt(window.innerWidth) && !zoomed;
+        const lies = (middle || (root.hasAttribute('data-nomad-land') && small && !narrow)) && alone && from != null && !second && !tools && !tutor && !note && listW > 0;
         const hers = lies ? stage.querySelector<HTMLElement>('.mode-page .forward-only-editor')?.getBoundingClientRect() : null, sheetNow = lies ? page?.getBoundingClientRect() : null;
         const margin = hers && sheetNow && sheetNow.width > 0 ? Math.max(0, Math.min(0.3, (hers.left - sheetNow.left) / sheetNow.width)) : 0;
-        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : { ...pageYieldFor(centre, kRest, L, R), over: false };
+        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, parseFloat(page ? getComputedStyle(page).getPropertyValue('--wz-page-margin-in') : '') || 1, window.innerWidth, railRight) : { ...pageYieldFor(centre, kRest, L, R), over: false };
         k = y.k; shift = y.shift + restShift; over = y.over;
         if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
         if (over && tutor) standR = viewRight - backW - lane - (centre - restShift);
@@ -344,7 +346,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }
-        if (tools && (small || pairW)) frontRoom = Math.floor(over ? frontW : Math.min(narrow ? frontW : pairW || Infinity, centre + shift - restShift - (width * k) / 2 - railRight - lane));
+        if (tools && (small || pairW)) frontRoom = Math.floor(over || middle ? frontW : Math.min(narrow ? frontW : pairW || Infinity, centre + shift - restShift - (width * k) / 2 - railRight - lane));
       }
       rail?.toggleAttribute('data-one-layer', one);
       if (over) { stage.setAttribute('data-over', [tools ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : ''].filter(Boolean).join(' ')); rail?.style.removeProperty('--wz-rail-room'); rail?.style.removeProperty('--wz-second-room'); }
