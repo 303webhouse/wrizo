@@ -434,6 +434,11 @@ export function BoardCardPopup({
     if (inline) return;   // W1: the Walk owns Esc and focus; there is no dialog to trap or close
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+      // AN EVENT'S WHEN IS THE NEXT PLACE AFTER ITS WORDS (Fable, Dec 26): Tab from the words goes to it, past Kind; Shift+Tab goes back. A Tab the words took themselves (a list's level) is theirs.
+      if (e.key === 'Tab' && !e.shiftKey && !e.defaultPrevented && document.activeElement === elRef.current) {
+        const when = dialogRef.current?.querySelector<HTMLElement>('[data-card-field="when"] :is(input, textarea)');
+        if (when) { e.preventDefault(); when.focus(); return; }
+      }
       if (e.key !== 'Tab' || beside) return;
       const dialogEl = dialogRef.current;
       if (!dialogEl) return;
