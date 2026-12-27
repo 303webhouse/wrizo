@@ -42,10 +42,10 @@ export function renameDrawer(id: string, name: string): void {
   saveDrawer(drawer);
 }
 
-export function softDeleteDrawer(id: string): void {
+export function softDeleteDrawer(id: string, at: string = new Date().toISOString()): void {   // `at`: one moment for a whole Project (projectTrash.ts)
   const drawer = getDrawer(id);
   if (!drawer) return;
-  drawer.deletedAt = new Date().toISOString();
+  drawer.deletedAt = at;
   saveDrawer(drawer);
   // The drawer's projects fall back to "Unsorted" automatically — DrawersTree
   // treats a project whose drawerId points at a missing/deleted drawer as

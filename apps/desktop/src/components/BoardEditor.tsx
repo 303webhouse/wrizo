@@ -16,7 +16,7 @@ import { boardName, fullBoardName, plainLines } from '../store/entryText';
 import {
   getJournalEntry, saveBoardBoxes, flushNow, getDrawer, getProject,
   patchJournalEntry, getBoardsConnecting, generateId, createLooseHomePage, pinPageToBoard,
-  getSystemKind, reconcileSystemBoard, restoreTogether, getJournalEntryIncludingDeleted, subscribe,
+  getSystemKind, reconcileSystemBoard, restoreTogether, getJournalEntryIncludingDeleted, subscribe, projectGoneWith, restoreWholeProject,
   stashDeletedBoxes, restoreDeletedBox, purgeDeletedBox, getTombstonedBox,
   purgeEntry, emptyTrash, getDeletedEntries, getTrashedCards,
   getPairedPageId,
@@ -1523,6 +1523,9 @@ export function BoardEditor({ id }: { id: string }) {
     // W5 - the writer's finished-mark, on a Deck's text cards: "Mark lit" / "Unmark" (Flux [LOCK] / [UNLOCK]) - the same door as the Walk's, last of the card's own acts
     if (deckBoard && box.kind === 'text' && !isSystemBoard) items.push({ label: isLit(box) ? t('walkUnlit') : t('walkLit'), onSelect: () => toggleLit(box) });
     if (systemKind === 'trash' && box.kind === 'page-pin' && box.entryId) items.push({ label: t('boardRestore'), onSelect: () => restoreSelected(box.entryId!) });
+    // a Card whose Project went with it can bring back everything that went at that moment (Fable, Dec 26)
+    const went = systemKind === 'trash' && box.kind === 'page-pin' && box.entryId ? projectGoneWith(box.entryId) : null;
+    if (went) items.push({ label: t('restoreAllOf').replace('{name}', () => went.name), group_: 'open', icon: 'restore', onSelect: () => { restoreWholeProject(went.id); setSelectedId(null); flushNow(); } });
     if (systemKind === 'trash' && box.trashedFrom) {
       const from = box.trashedFrom;
       items.push({ label: t('boardRestore'), onSelect: () => { restoreDeletedBox(from.boardId, from.boxId); setSelectedId(null); flushNow(); actionToast.show(t('toastCardRestored')); } });
