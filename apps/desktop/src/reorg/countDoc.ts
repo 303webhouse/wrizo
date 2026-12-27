@@ -2,7 +2,7 @@
 // draws its pages from it; a Contents takes each Section's page from it (Publish and the Word file; the PDF sets its own face and reads its own pages).
 import { framed, framesOf, holds } from '../components/usePageBreaks';
 import { pageAt, paginate, type PartPages, type RunPart } from '../store/pageBreaks';
-import { LetterPage, chainKey, docRun, dressFor, dressKey, dressOf, familyOf, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
+import { LetterPage, STAND, chainKey, docRun, dressFor, dressKey, dressOf, familyOf, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
 import { WORD_FACE, WORD_MARGIN_TWIPS } from '../store/pageGeometry';
 import { bookMargins, hersOf, isBook } from '../store/proseDoc';
 import { ensureFaceLoaded } from '../store/fontRoster';
@@ -18,12 +18,12 @@ const kept = new Map<string, Laid>();   // Sections as last laid, by chain, dres
 
 export interface DocCount { list: DocPart[]; texts: string[]; figures: Figure[][]; noted: (SectionNotes | null)[]; parts: RunPart[]; paged: { parts: PartPages[]; total: number } }
 
-/** Count the Sections `ids` of `entryId`'s Doc, in that order. Null: nothing to lay with (no editor up), a Section that is gone, or `stale` said stop.
+/** Count the Sections `ids` of `entryId`'s Doc, in that order. Null: no Section asked for, a Section that is gone, or `stale` said stop. With no writing surface up they are laid in its stand-in.
  *  A printed book (Fable, Dec 26): its inside edge goes by the count itself, so it is counted again while that asks for a wider one. */
 export async function countDoc(entryId: string, ids: readonly string[], stale: () => boolean = () => false, /** as she set the whole document in the Export window (reorg/docFormat.ts) */ shape: (parts: DocPart[]) => DocPart[] = (x) => x, /** This Project (reorg/publishing.ts acrossDocs): the file's Sections out of their own Docs, already shaped, where no one Doc holds them all */ across?: { title: string | null; parts: DocPart[] }): Promise<DocCount | null> {
   const ed = document.querySelector<HTMLElement>('.forward-only-editor');
-  const chain = ed && liveChain(ed);
-  if (!chain || !ids.length) return null;
+  const chain = (ed && liveChain(ed)) || STAND;
+  if (!ids.length) return null;
   const sections = across ?? docRun(entryId);
   const asSet = across ? across.parts : shape(ids.map((id) => sections.parts.find((s) => s.id === id)).filter((s): s is DocPart => !!s));
   if (asSet.length !== ids.length) return null;
