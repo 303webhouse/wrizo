@@ -40,8 +40,11 @@ function readable(ink: string, paper: string): string {
 /** What a Sheet's drawing is made from: the Sheet and what lies over it. */
 export type Drawable = Pick<Frame, 'shape' | 'sheet' | 'over'>;
 
+/** The Board's width where its Cards are not on screen to be measured: the area every view of it fills; away from any Board, the window's. */
+const boardWide = (): number => document.querySelector<HTMLElement>('.board-area')?.clientWidth || window.innerWidth;
+
 /** How they look in a file: white paper and dark ink whatever the theme, as the Board's other files are; each Card keeps its own face and size from the Board. */
-export function printLooks(pages: readonly Drawable[], wide: number = window.innerWidth): Looks {
+export function printLooks(pages: readonly Drawable[], wide: number = boardWide()): Looks {
   const looks = readLooks(pages, '', wide);
   const cards = new Map([...looks.cards].map(([id, c]) => [id, { ...c, bg: '#ffffff', ink: PAPER_INK, edge: '#777777', edgeW: 1, radius: 0 }]));
   return { paper: '#ffffff', ink: PAPER_INK, dark: null, family: looks.family, cards };

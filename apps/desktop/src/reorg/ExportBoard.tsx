@@ -43,6 +43,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   // what stands on the Board now, a drawing still waiting to be saved with it (read once: the window covers the Board)
   const entry = useMemo(() => { flushAll(); flushNow(); return getJournalEntry(entryId); }, [entryId]);
   const { sheets, left } = useMemo(() => sheetsToPrint(liveBoxes(entry?.boxes ?? [])), [entry]);
+  const widened = liveBoxes(entry?.boxes ?? []).find((b) => b.kind === 'board-meta')?.canvasW;   // a canvas she widened; else the Board is as wide as its area
   // a Page's own Board with no name of its own goes by its Page's, as the lists and the Board's crumb call it (the walk, Dec 25: her comic left as "Untitled")
   const title = (entry && planName(entry, t('cascadePlanOwnSuffix'))) || boardName(entry?.text, t('reorgUntitled'));
   const ref = useRef<HTMLDivElement>(null);
@@ -62,10 +63,10 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   useEffect(() => {
     let live = true;
     shut.current = false;
-    making.current = drawSheets(sheets);
+    making.current = drawSheets(sheets, widened);
     void making.current.then((d) => { if (live) setDrawn(d); });
     return () => { live = false; shut.current = true; };
-  }, [sheets]);
+  }, [sheets, widened]);
 
   const pages = useMemo(() => (drawn ? pdfPagesOf(sheetPages(title, sheets), drawn) : null), [title, sheets, drawn]);
   const own = fileNameBase('', title, t('reorgUntitled'));
@@ -77,7 +78,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   const kept = useRef(new Map<'cbz' | 'strip', Promise<ComicPicture[]>>());
   const picturesOf = (w: 'cbz' | 'strip'): Promise<ComicPicture[]> => {
     let made = kept.current.get(w);
-    if (!made) { made = w === 'cbz' ? comicPictures(comics) : stripPictures(comics); kept.current.set(w, made); }
+    if (!made) { made = w === 'cbz' ? comicPictures(comics, widened) : stripPictures(comics, widened); kept.current.set(w, made); }
     return made;
   };
   const [shown, setShown] = useState<{ way: 'cbz' | 'strip'; pictures: ComicPicture[] } | null>(null);
@@ -105,7 +106,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
       let d = drawn;
       if (!d) {
         setSaid(t('exportDrawingSheets'));
-        d = await (making.current ?? drawSheets(sheets));
+        d = await (making.current ?? drawSheets(sheets, widened));
         if (shut.current) return;
       }
       let done = false;
@@ -127,7 +128,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
       let d = drawn;
       if (!d) {
         setSaid(t('exportDrawingSheets'));
-        d = await (making.current ?? drawSheets(sheets));
+        d = await (making.current ?? drawSheets(sheets, widened));
         if (shut.current) return null;
         setSaid(null);
       }
