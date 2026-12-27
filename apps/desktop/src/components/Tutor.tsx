@@ -77,7 +77,7 @@ import { DRAWER_MIN, fadeLeftMs, menusOpenInward, closeDrawer, openDrawerNow } f
 import { edgeHere, menusAway, lastMenu, menuLane, noteLastMenu, noteOpenTab, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge, HeadTool } from '../reorg/edge/PageEdge';
-import { onePanelAt } from '../store/pageScale';
+import { middleAt, onePanelAt } from '../store/pageScale';
 import { menuWidthFor } from '../store/sizeAt';
 import { getLinkDock, setLinkDock, useLinkDock } from '../store/linkDock';
 import { LinkDockReader } from './LinkDockReader';   // its own line: one-drawer.mjs O6 reads the line above verbatim
@@ -593,7 +593,12 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       const beside = pageKind === 'prose' && onePanelAt(window.innerWidth) && !liveQuery('.mode-pagecol[data-zoom="true"]');
       const tab = pageKind === 'board' ? (edgeHere(document.documentElement.getAttribute('data-theme')) ? 0 : TUTOR_TAB_PX) : menuLane(document.documentElement.getAttribute('data-theme'));   // the Edge's icons stand between the Page and the menu (store/pageEdge.ts)
       // under 1100 with no room beside the page (DeskFrame's data-over) the menu lies over it at its open width, never squeezed
-      if (!stage.getAttribute('data-over')?.includes('r') && (beside || geoMargin >= DRAWER_MIN)) {
+      // at a middle size it keeps its own narrow width and lies over the Page's margin: DeskFrame slides the sheet so her words stand clear of it (pageScale.ts middleYieldFor)
+      if (beside && middleAt(window.innerWidth)) {
+        const w = Math.round(320 * ck);
+        setPanelWidthPx(w);
+        setPanelOffsetPx(Math.max(0, Math.round(geoMargin - tab - w)));
+      } else if (!stage.getAttribute('data-over')?.includes('r') && (beside || geoMargin >= DRAWER_MIN)) {
         const drawerW = beside ? Math.max(geoMargin, tab + DRAWER_MIN) : Math.min(geoMargin - (copyHere && wideMenus ? COPY_MARGIN : 0), tab + openW);
         setPanelWidthPx(beside ? Math.floor(drawerW - tab) : Math.round(drawerW - tab));   // beside the page, never a rounded pixel onto it
         setPanelOffsetPx(wideMenus ? Math.round(stageMargin - drawerW) : Math.max(0, Math.round(geoMargin - drawerW)));   // S2a: past the stage's edge the panel runs out of its container by a negative margin
