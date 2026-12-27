@@ -92,8 +92,12 @@ await withHarness(async (app) => {
   const boardOf = (name) => entries.find((e) => e.pageType === 'board' && (e.text || '').split('\n')[0] === name) || { id: 'none' };
   const PAGE_NAMES = ['Campaign Bible', 'Session Notes', 'House Rules', 'Player Handout'];
   const BOARD_NAMES = ['World', 'People', 'Places', 'Threads', 'Session Prep'];
-  const PAGE_LINES = ["The world in brief, the tone, the lines you won't cross", 'One Section per session, dated', "Your table's rulings, kept in one place", 'What the players know, ready to print'];
-  const BOARD_LINES = ['Cultures, history, gods, from the World decks', 'Player characters, the cast you run, factions', 'Towns, roads, dungeons', 'Open plots, promises made, clocks ticking', "Tonight's scenes, encounters, secrets"];
+  const PAGE_LINES = ["The world in brief, the tone, the lines you won’t cross", 'One Section per session, dated', "Your table’s rulings, kept in one place", 'What the players know, ready to print'];
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> const PAGE_LINES = ["The world in brief, the tone, the lines you won't cross", 'One Section per session, dated', "Your table's rulings, kept in one place", 'What the players know, ready to print'];
+  const BOARD_LINES = ['Cultures, history, gods, from the World decks', 'Player characters, the cast you run, factions', 'Towns, roads, dungeons', 'Open plots, promises made, clocks ticking', "Tonight’s scenes, encounters, secrets"];
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> const BOARD_LINES = ['Cultures, history, gods, from the World decks', 'Player characters, the cast you run, factions', 'Towns, roads, dungeons', 'Open plots, promises made, clocks ticking', "Tonight's scenes, encounters, secrets"];
   // PARKED (VISUAL-B, Dec 9, 3:14 pm, Fable: Session to Story and the room now ride one tip, so C11's foot line joins the arrival). The original, verbatim:
   //>ok('ARRIVE the Tabletop Campaign arrives with the room up: name, the type\'s line with "new", Pages · 4 and Boards · 5 in order with their tags and lines, the foot line; no Lay Out button, no Session to Story',
   //>steps.every((x) => x.pressed) && !!a && a.id === drawer.id && a.name === 'Tabletop Campaign' && a.line === 'Tabletop Campaign · new · for game masters, campaigns and one-shots'

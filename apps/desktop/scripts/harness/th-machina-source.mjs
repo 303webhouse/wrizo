@@ -313,7 +313,9 @@ ok('M11: applyAttribute calls ensureThemeFonts - the faces follow every theme sw
 ok('M12: the Consultant chips read the mockup\'s wording under Machina ("What is load-bearing — and what could go?" / "Where does the line slip?")',
   D('tutorDraftAskLoadBearing') === 'What is load-bearing — and what could go?' && D('tutorDraftAskThreadSlip') === 'Where does the line slip?', JSON.stringify([D('tutorDraftAskLoadBearing'), D('tutorDraftAskThreadSlip')]));
 ok('M12: ...and Arbor\'s own chips are untouched (the override is Machina\'s alone)',
-  L.deskLexicon.deskTerm('tutorDraftAskThreadSlip', 'plateau') === 'Where does the thread slip?' && L.deskLexicon.deskTerm('tutorDraftAskLoadBearing', 'plateau') === "What's load-bearing here — and what could go?", '');
+  L.deskLexicon.deskTerm('tutorDraftAskThreadSlip', 'plateau') === 'Where does the thread slip?' && L.deskLexicon.deskTerm('tutorDraftAskLoadBearing', 'plateau') === "What’s load-bearing here — and what could go?", '');
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> L.deskLexicon.deskTerm('tutorDraftAskThreadSlip', 'plateau') === 'Where does the thread slip?' && L.deskLexicon.deskTerm('tutorDraftAskLoadBearing', 'plateau') === "What's load-bearing here — and what could go?", '');
 // M13 - no splash loading lines (ruling 6): EMPTY strings (not a missing key, which would fall back to Arbor's garden lines), and Splash.tsx draws nothing for an empty line
 const loadKeys = ['splashLoading1', 'splashLoading2', 'splashLoading3', 'splashLoading4'];
 ok('M13: every splash loading line is the EMPTY string under Machina - present, not absent (an absent key would fall back to Arbor\'s "Turning the soil...")', loadKeys.every((k) => D(k) === '' && new RegExp(`^    ${k}: '',`, 'm').test(mBlock)), JSON.stringify(loadKeys.map(D)));

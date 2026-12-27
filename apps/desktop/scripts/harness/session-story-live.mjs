@@ -29,7 +29,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const J = (v) => JSON.stringify(v);
 
-const QUESTIONS = ['Whose eyes is this chapter in?', 'What did the table decide that a reader must feel as a choice?', 'What happens off the dice?', "What does the reader know that the characters don't?", 'Where does the chapter end?'];
+const QUESTIONS = ['Whose eyes is this chapter in?', 'What did the table decide that a reader must feel as a choice?', 'What happens off the dice?', "What does the reader know that the characters don’t?", 'Where does the chapter end?'];
+// SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+//> const QUESTIONS = ['Whose eyes is this chapter in?', 'What did the table decide that a reader must feel as a choice?', 'What happens off the dice?', "What does the reader know that the characters don't?", 'Where does the chapter end?'];
 const HINTS = ['One of the party, someone they met, or someone watching?', 'Name the decision, and what it cost.', 'What did no one roll for that the chapter still needs?', '', 'Where the session ended, or earlier?'];
 const SESSION = 'Session 7 · The Bridge at Kell';
 const CHAPTER = 'Chapter 7 · The Bridge at Kell';
