@@ -102,7 +102,9 @@ try {
           await away(W, H);
         }
 
-        ok(`${tag} E14 every icon's mark reads on its own ground, open or not; "Aa" in the look's own letters`, marks.length === 6 && marks.every((x) => x[2] >= 4.5) && /Plex Sans|Alegreya Sans|Chakra/.test(marks.find((x) => x[3])?.[3] ?? ''), marks);
+        // PARKED (VISUAL-B, Dec 26; Nick's yes, 6:52 pm: Arbor in its own serif, and an open door a green outline with nothing behind it). As it stood:
+        //> ok(`${tag} E14 every icon's mark reads on its own ground, open or not; "Aa" in the look's own letters`, marks.length === 6 && marks.every((x) => x[2] >= 4.5) && /Plex Sans|Alegreya Sans|Chakra/.test(marks.find((x) => x[3])?.[3] ?? ''), marks);
+        ok(`${tag} E14 every icon's mark reads on its own ground, open or not; "Aa" in the look's own letters`, marks.length === 6 && marks.every((x) => x[2] >= 4.5) && /Plex Sans|Arbor Garamond|Chakra/.test(marks.find((x) => x[3])?.[3] ?? ''), marks);
         await open('pe-2', '.forward-only-editor'); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(1100); const fresh = await see(); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(700);
         await ev("window.wrizoOpenMenuAt?.('notes'); null"); await sleep(900); await ev("document.querySelector('.wz-tutor-grip').click(); location.hash = '#/page/pe-1'; null"); await sleep(2500); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(1100); const next = await see(); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(700);
         const onId = (v) => v.R.tabs.find((x) => x.on)?.id;
