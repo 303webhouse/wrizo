@@ -3,6 +3,7 @@
 import { SHEET_PX } from '../../store/inkSheet';
 import { darkSheetInk, inkColor, renderStroke, setLetterLook } from '../../store/ink';
 import { cardTurnOf } from '../../store/cardShape';
+import { cardSizes } from '../../store/boardCardSize';
 import { fileUrl } from '../../store/files';
 import { cardTypeStyle } from '../../store/fontRoster';
 import { bareWords } from '../../store/boardSheets';
@@ -62,19 +63,20 @@ export function readLooks(frames: readonly Drawable[], theme: string, wide = 100
   // light ink only on dark paper (a look may hand a Sheet its sky's light ink while the paper stays light)
   const dark = lightness(paper) <= 0.18 ? darkSheetInk(sheetFace ?? document.querySelector('.board-canvas')) ?? NOTE_INK : null;
   const looks: Looks = { paper, ink: readable(inkColor(), paper), dark, family, cards: new Map() };
+  const table = cardSizes(document.documentElement.getAttribute('data-theme') ?? '', wide);   // what the Board would set on a Card, at this width
   for (const b of frames.flatMap((f) => f.over)) {
     const el = on(b.id, '.board-text');
     const css = el ? getComputedStyle(el) : null;
     const own = css ? undefined : cardTypeStyle(b.fontFace, b.fontSize);   // a Card not on screen: the face and size she gave it still hold
-    const size = css ? parseFloat(css.fontSize) || 15 : 15 * Number(own?.['--card-type-k'] ?? 1);
+    const size = css ? parseFloat(css.fontSize) || 15 : table.words * Number(own?.['--card-type-k'] ?? 1);
     const bg = css && !clear(css.backgroundColor) ? css.backgroundColor : '';   // a Card drawn without paper stays so
     looks.cards.set(b.id, {
       bg,
       ink: readable(css?.color || token('--ink-on-paper', PAPER_INK), bg || looks.paper),
       family: css?.fontFamily || own?.fontFamily || family,
       size, weight: css?.fontWeight || '400', style: css?.fontStyle || 'normal',
-      line: css ? parseFloat(css.lineHeight) || size * 1.45 : size * 1.6,
-      pad: css ? parseFloat(css.paddingLeft) || 8 : 8,
+      line: css ? parseFloat(css.lineHeight) || size * 1.45 : size * table.lead,
+      pad: css ? parseFloat(css.paddingLeft) || 8 : b.file ? 8 : table.padX,   // (a photo Card keeps its own narrow sides)
       edge: css && parseFloat(css.borderTopWidth) ? css.borderTopColor : '', edgeW: css ? parseFloat(css.borderTopWidth) || 0 : 0,
       radius: css ? parseFloat(css.borderTopLeftRadius) || 0 : 0,
       w: el?.offsetWidth || b.w * wide,   // the Board's width, where its Cards are not on screen to be measured
