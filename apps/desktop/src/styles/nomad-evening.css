@@ -1,0 +1,42 @@
+/* AN EVENING IN NOMAD (NOMAD, Dec 27; Fable, Dec 26, 11:18 pm: "does this belong to the desert, or is it another theme's furniture in Nomad's colors?"). What the redraw of Dec 25 (fable-orders/nomad-redraw/build-brief.md, Nick's yes of 5:59 am) says of every menu and window, held
+   to the pieces it had not reached: "One pane ... square corners, no outline, one hairline before the rare rows"; "Small pale squares only under what she types in or presses"; "No word under 13"; orange where something is chosen. The capsules below are the look before it (nomad-walk.css, Dec 23). His glyphs keep
+   their circles, a switch its shape. Only on the land drawn again. The last sheet but none of its order matters: it asks louder. nomad-evening-dec27.mjs */
+
+/* ---------- 1. a list that drops out of the Plan has a ground (its names stood on the words behind it) ---------- */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-pgedge-head .wz-back-plan-preset-list{ background:var(--chrome-surface); }
+
+/* ---------- 2. what she presses is a small pale square, where it was a capsule ---------- */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-delete-btn, .reorg-pub-btn, .walk-door, .wz-kind-chip, .reorg-top-connect, .reorg-top .board-door, .board-pair, .wz-pc-mode, .wz-sections-sort, .wz-tagview-bar > button, .action-toast button),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .chrome-top .sprint-actions > .btn-quiet:not(.board-pair, .wz-back-to-board),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel :is(.wz-cascade-action, .wz-fullscreen-toggle, .mode-seg button, .wz-tc-seg button),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-note-line > button, .wz-note-keep, .wz-name-offer-done button, .wz-dictate-mic, .wz-dictate-hearing, .wz-dictate-ask button, .wz-index-btn, .wz-read select, .wz-ink-three-set, .wz-said-connect),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-dice-tray :is(.wz-dice-go, [data-dice-undo]),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-pfs-btn, .wz-newboard-btn, .wz-an-solid, .wz-an-prev, .wz-an-go button, .wz-plan-empty-btn, .wz-sap-make, .wz-psap-make, .wz-mine-act, .wz-mine-new, .wz-story-btn, .wz-story-from, .wz-story-make, .wz-story-cancel, .wz-room-close, .wz-ct-add, .wz-ct-chip, .wz-pe-chip, .wz-plan-switch-btn, .wz-plan-switch-plus),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-type-addgo, .wz-type-addlookup, .reorg-dockind-btn, .reorg-parts-tool),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-split-asset .wz-split-board-zoom > button,
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-back-plan-presets .wz-back-plan-btn,
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-tagview-back, .wz-tagview-group-by),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-seam-fill, .wz-pub-fill) [data-fill-press],
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-track-act, .wz-track-ask button, .wz-tbox-acts button),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-import-file .wz-import-open, .wz-folder .wz-file-kinds .wz-export-btn, .import-draft .btn-brass, .wz-import-scriv),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-shape-strip, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-shape-strip > button,
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door,
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-beginnings[data-beginnings='board'] .wz-beginning,
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is([data-terrain-more], [data-terrain-keep], [data-draw-random]),
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-zoom, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-zoom > button[data-board-zoom-act='home'],
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-who h2 em,
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-noteshome .wz-noteshome-reach > button, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-noteshome .wz-tagview-bar > button,
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-tag, .wz-keys kbd, .wz-reorg-pin-more){ border-radius:0 !important; }
+
+/* ---------- 3. a fill is its own edge: no line round a window, a menu, a field or a button ---------- */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-view-menu, .gh-corner-menu, .board-popup-dock, .wz-cf-face-pick, .help-panel, .wz-export, .board-sheet-inner, .hb1-gate-instruction, .import-binder, .wz-new-search, .wz-export-btn, .wz-export-file, .wz-export-bx, .wz-export-makes, .wz-export-icon, .wz-export-size, .wz-notes-here-row, .wz-ppl-back, .wz-ppl-keep){ border-color:transparent; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-dock :is(.wz-type-scope:not([aria-pressed='true'], [aria-checked='true']), .wz-type-face, .wz-type-num){ border-color:transparent; }
+/* and what had the line alone gets the pale square */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-export-icon, .wz-export-size, .wz-notes-here-row, .wz-ppl-back, .wz-ppl-keep), :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-dock :is(.wz-type-face, .wz-type-num){ background-color:var(--nomad-tone); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.import-binder, .wz-export-btn:not([aria-checked='true']), .wz-export-icon, .wz-notes-here-row, .wz-ppl-back, .wz-ppl-keep):is(:hover, :focus-visible){ border-color:transparent; background-color:var(--nomad-tone-over); }
+
+/* ---------- 4. a head is written as everything else is: no small capitals, no wide letters ---------- */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-export-title, .wz-export-title b, .wz-export h3, .wz-export h3 span, .wz-export-sum, .wz-export-before, .wz-export-file > span:first-child, .wz-folder b, .wz-ink-group, .board-popup-dock-h, .help-kicker, .help-stepof, .help-esc, .eyebrow, .wz-dice-tag, .board-start-here-hint){ text-transform:none; letter-spacing:0; }
+
+/* ---------- 5. no word under 13 ---------- */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-ink-group, .board-popup-dock-h, .help-kicker, .help-stepof, .help-esc, .help-row-hint, .import-kind-hint, .import-eyebrow, .wz-notes-here-when, .wz-note-from-name, .board-start-here-hint), :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-dock .wz-type-scope, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-top-parts-drop :is(.reorg-parts-words, .reorg-parts-words-w){ font-size:13px; }
