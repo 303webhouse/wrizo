@@ -42,7 +42,7 @@ function drawingPage(note: NoteToAdd): JournalEntry {
 // picture's own line, made where the picture was taken: phonePage.notePictureLine), her ink in its strokes, as on every other Page. A Board she picked takes a picture as a Card, as before. The old phone's
 // sheet is not this and goes as it did.
 const becomesPage = (note: NoteToAdd): boolean => !!note.asPage && (!!note.line || !!note.strokes?.length);   // (with no line for her picture it stays a Card, which names the file itself)
-const pageText = (words: string, line?: string): string => [line ?? '', words.trim() ? words : ''].filter(Boolean).join('\n\n');   // her picture above her words, as on the phone, so her ink lies where she drew it
+const pageText = (words: string, line?: string): string => [line ?? '', words.trim() ? words : ''].filter(Boolean).join('\n');   // her picture above her words with nothing between, as on the phone, so her ink lies where she drew it
 const notePage = (note: NoteToAdd): JournalEntry => ({ ...drawingPage({ ...note, text: pageText(note.text, note.line) }), pageType: 'note' });
 
 /** The drawing of a note Page drawn on again from the phone: hers there replaced by hers now; where the computer changed it, both stay. */
@@ -57,7 +57,7 @@ function inkAfter(now: Stroke[], note: NoteToAdd): Stroke[] {
 function pageAfter(now: string, note: NoteToAdd): string {
   if (now === pageText(note.over ?? '', note.overLine) || now === pageText(note.text, note.line)) return pageText(note.text, note.line ?? note.overLine);
   const words = merged(now, note);
-  return note.line && note.file && !words.includes(`(${note.file})`) ? `${note.line}\n\n${words}` : words;
+  return note.line && note.file && !words.includes(`(${note.file})`) ? `${note.line}\n${words}` : words;
 }
 
 /** The words a note written on again should hold: hers over what she sent before; where the desk changed it meanwhile, the desk's with her new words after them. */

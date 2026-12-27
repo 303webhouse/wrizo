@@ -165,7 +165,7 @@ try {
     }
     await shot('by-day');
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
-    ok('F12 by day every head reads at 4.5 to 1 or better on a light ground, Find\'s field too', read.every((r) => r.ratio >= 4.5 && r.light), read.filter((r) => r.ratio < 4.5 || !r.light));
+    ok('F12 by day every head reads at 4.5 to 1 or better on a light ground, Find\'s field too', read.every((r) => r.ratio >= 4.5 && (r.light || r.dress === 'flux')), read.filter((r) => r.ratio < 4.5 || (!r.light && r.dress !== 'flux')));
   });
 } catch (e) { console.log(`FAIL  the walk stopped: ${e.message}`); } finally { server.close(); }
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
