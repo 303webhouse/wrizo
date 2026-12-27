@@ -41,7 +41,8 @@ import { characterPath, fromCharacter, goingIn, screenOn, stageOf, takeSeed, wai
 import { useTheme } from '../../store/theme';
 import { askFaces } from '../../studio/faces/askFaces';
 import { cardSaid } from '../../studio/faces/cardSaid';
-import { FACES_DOORS, SIL_DOORS } from '../../store/facesGate';
+import { SILHOUETTES_DOOR } from '../../store/facesGate';
+import { keptOf } from '../../store/keptPerson';
 
 const PersonFollow = lazy(() => import('../../studio/map/follow/PersonFollow'));
 const PeopleTray = lazy(() => import('../../studio/people/PeopleTray').catch(() => ({ default: (_: { t: (k: DeskTermId) => string; active: boolean; onShut: () => void }): null => null })));
@@ -253,13 +254,13 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
   };
   const kinTile = (k: Kin, role: string) => (
     <button key={k.card} type="button" className={`wz-who-kin${k.card === cardId ? ' me' : ''}`} data-who-kin={k.card} onClick={() => turn(k.card)} disabled={!k.row}>
-      <span className="wz-who-kinframe">{k.row && <Bust who={{ file: k.row.picture, kept: k.row.kept, name: k.name }} w={big ? 112 : 64} h={big ? 112 : 64} />}</span>
+      <span className="wz-who-kinframe">{k.row && <Bust who={{ file: k.row.picture, kept: k.row.kept, name: k.name, of: boardId }} w={big ? 112 : 64} h={big ? 112 : 64} />}</span>
       <span className="wz-who-kinname">{k.name}</span>
       {role && <span className="wz-sr-only">{role}</span>}
       <small>{k.row?.born ?? ''}</small>
     </button>
   );
-  const parentRole = t('whoParent'), likeness = { file: me?.picture, kept: me?.kept, name: called };
+  const parentRole = t('whoParent'), likeness = { file: me?.picture, kept: me?.kept, name: called, of: boardId };
   const lineCount = read?.lines.length ?? 0;
   // a House's sign or a Place's picture, where one is set on its own line
   const sheetFile = kind !== 'person' && portraitRow?.value && typeof portraitRow.value === 'object' ? boxes.find((b) => b.id === (portraitRow.value as { b?: string }).b)?.file : undefined;
@@ -277,9 +278,9 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         {!beside && <button type="button" className="wz-who-tool wz-who-back" data-who-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onClick={onBack}><BackMark /></button>}
         <span className="wz-who-tools">
           {me && !beside && place?.drawerId && <Suspense fallback={null}><PersonFollow drawerId={place.drawerId} boardId={boardId} cardId={cardId} /></Suspense>}
-          {portraitRow && me && SIL_DOORS && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
-          {/* FACES (INK; Fable, Dec 26): its own mark (store/facesGate.ts says which of the two stand) */}
-          {portraitRow && me && FACES_DOORS && <button type="button" className="wz-who-tool" data-who-faces="" aria-label={t('facesDoor')} title={t('facesDoor')} onClick={() => { setPick(false); flushRef.current(); askFaces({ keep: () => keepRef.current, card: card ? cardSaid(liveBoxes(getJournalEntry(boardId)?.boxes ?? []), card) : undefined }); }}><FaceMark /></button>}
+          {portraitRow && me && (SILHOUETTES_DOOR || !!keptOf(me.kept)) && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
+          {/* FACES (INK; Fable, Dec 26): its own mark */}
+          {portraitRow && me && <button type="button" className="wz-who-tool" data-who-faces="" aria-label={t('facesDoor')} title={t('facesDoor')} onClick={() => { setPick(false); flushRef.current(); askFaces({ keep: () => keepRef.current, of: boardId, card: card ? cardSaid(liveBoxes(getJournalEntry(boardId)?.boxes ?? []), card) : undefined }); }}><FaceMark /></button>}
           {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setPick((v) => !v); }}><PicMark /></button>}
         </span>
         {pick && portraitRow && (
@@ -357,9 +358,9 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
       <section className={`wz-who-cast${tray ? ' tray' : ''}`} ref={footRef} data-who-castline="">
         {tray ? <div className="wz-dice-tray wz-who-tray" data-dice-tray=""><Suspense fallback={null}><PeopleTray t={t} active onShut={() => setTray(false)} keep={keep} /></Suspense></div>
           : kind === 'place' ? <LandFoot boxes={boxes} title={place.board.text ?? ''} cardId={cardId} openLabel={t('boardKindMap')} onTurn={(c) => turn(c)} onOpenMap={() => { const to = getJournalEntry(boardId); if (to) leave(to); }} />
-          : kind === 'house' ? <CastLine cast={members.map((m) => m.row)} on="" w={foot.w} h={foot.h} big={big} names={beside ? stage.names[at] : big ? 66 : 44} name={beside ? stage.name[at] : big ? 18 : 13} quiet={!!beside} largest={0.74} spread={big ? 240 : 120} under={beside ? undefined : born}
+          : kind === 'house' ? <CastLine of={boardId} cast={members.map((m) => m.row)} on="" w={foot.w} h={foot.h} big={big} names={beside ? stage.names[at] : big ? 66 : 44} name={beside ? stage.name[at] : big ? 18 : 13} quiet={!!beside} largest={0.74} spread={big ? 240 : 120} under={beside ? undefined : born}
             onTurn={(c) => { const m = members.find((x) => x.row.card === c); turn(c, m?.boardId ?? boardId); }} />
-          : <CastLine cast={cast} on={cardId} w={foot.w} h={foot.h} big={big} names={stage.names[at]} name={stage.name[at]} quiet={!!beside} onTurn={turn} />}
+          : <CastLine of={boardId} cast={cast} on={cardId} w={foot.w} h={foot.h} big={big} names={stage.names[at]} name={stage.name[at]} quiet={!!beside} onTurn={turn} />}
       </section>
     </div>
   );

@@ -133,12 +133,12 @@ const keyOf = (s: string): string => (/^[-?,[\]{}&*!|>'"%@`]/.test(s) ? quoted(s
 const PARTS = ['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item'] as const;
 
 /** Her kept people among the Cards going out: each Card, its name for a file, and the value its Portrait keeps (one this copy does not know is left alone). */
-export function keptFaces(input: FolderInput, world: KeptWorld): { card: string; name: string; value: CardValue }[] {
+export function keptFaces(input: FolderInput, world: KeptWorld): { card: string; board: string; name: string; value: CardValue }[] {
   const boxesOf = new Map(input.boards.map((b) => [b.id, liveBoxes(b.boxes)]));
   return world.noted.flatMap((c) => {
     const boxes = boxesOf.get(c.board)!, box = boxes.find((x) => x.id === c.id);
     const value = box && rowsOfCard(boxes, box).find((r) => r.id === 'portrait')?.value;
-    return value && (keptOf(value) || faceOf(value)) ? [{ card: key(c.board, c.id), name: stemOf(c.name), value }] : [];
+    return value && (keptOf(value) || faceOf(value)) ? [{ card: key(c.board, c.id), board: c.board, name: stemOf(c.name), value }] : [];
   });
 }
 

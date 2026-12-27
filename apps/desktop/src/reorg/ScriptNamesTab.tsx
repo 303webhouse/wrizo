@@ -115,7 +115,7 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
         card && count ? { label: t('whereSaid'), onSelect: () => { window.setTimeout(() => summonSaid({ board: card.board, card: card.card.id }), 0); }, group_: 'open' as const, icon: 'find' as const } : null,
         { label: t('scriptRename'), onSelect: () => { window.setTimeout(() => { setSaid(null); setRenaming(row.name); }, 0); }, group_: 'change' as const, icon: 'edit' as const },
       ],
-      picture: card ? saidPicture(boards, card.board, card.card.id) : undefined, kept: card ? saidKept(boards, card.board, card.card.id) : undefined,
+      picture: card ? saidPicture(boards, card.board, card.card.id) : undefined, kept: card ? saidKept(boards, card.board, card.card.id) : undefined, of: card?.board,
       onPress: beside ? () => { flushNow(); openSplit(section, { entryId: fromCharacter(card.board, card.card.id) }); } : () => go(row),
       onCount: card && count ? () => summonSaid({ board: card.board, card: card.card.id }) : undefined,
       marks: <>

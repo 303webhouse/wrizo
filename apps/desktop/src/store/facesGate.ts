@@ -1,7 +1,8 @@
-// WHICH OF THE TWO SETS THE DOORS OPEN (INK; Fable, Dec 26, 8:12 pm: Nick ruled on Dec 24 that the Silhouettes stay, so which one stands at the doors is his to say, and he is asked). Until he answers, BOTH stand:
-// each door to the Silhouettes stays as it was and Faces has its own beside it (the tray's mark, the Card's row, the Character screen's mark, Find). His answer is the one line below: 'both', 'faces' (Faces stands
-// where the Silhouettes stood) or 'silhouettes' (no door to Faces). A face already kept is drawn whatever it says.
-export type Doors = 'both' | 'faces' | 'silhouettes';
-export const DOORS = 'both' as Doors;
-export const FACES_DOORS: boolean = DOORS !== 'silhouettes';
-export const SIL_DOORS: boolean = DOORS !== 'faces';
+// WHAT WAITS FOR NICK'S WORD ABOUT PEOPLE (INK; Fable, Dec 26, 10:44 pm: "built behind one word, so that Nick's yes is the only thing missing"). Each is one word.
+// The Silhouettes' door (asked: does it leave the menus when Faces is live?). false takes the row out of the Card, the tray, the Character screen and Find. Whoever keeps one keeps it, sees it, and still opens the
+// Silhouettes from its own picture (the Card's Portrait). Faces has its own door beside it either way (Dec 26, 8:12 pm: both stand until he says).
+export const SILHOUETTES_DOOR: boolean = true;
+// The hand of a cast (asked): how a Project's people are drawn, one word kept with the Project (a Board outside one keeps it itself). false: no row of hands in the window, nothing kept, everybody is Graphic Novel.
+export const HAND_KEPT: boolean = false;
+// The third hand, pen and ink ('anime' in the kit; he has not said yes to it): its door stays shut until he does.
+export const ANIME_OPEN: boolean = false;

@@ -5,6 +5,7 @@ import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFileUrl } from '../../store/useFileUrl';
 import { faceOf, isKept } from '../../store/keptPerson';
 import { useFaceUrl } from '../../studio/faces/useFaceUrl';
+import { useCastHand } from '../../store/castHand';
 import type { PersonRow } from '../../store/worldRoom';
 import { GROUND, MID, nobodyBox, nobodyDrawing, useEngine, type Engine } from './figures';
 
@@ -14,9 +15,9 @@ const FACE = { w: 408, h: 430 };   // a face she kept: head and shoulders, stand
 const LARGEST = 0.42, LOWEST_TOP = 430;
 
 // drawn once for each person: a letter typed above costs the Cast nothing
-const Stand = memo(function Stand({ row, under, x, width, mid, engine, on, names, name, s, big, onTurn }: { under?: string; row: PersonRow; x: number; width: number; mid: number; engine: Engine | null; on: boolean; names: number; name: number; s: number; big: boolean; onTurn: (card: string) => void }) {
+const Stand = memo(function Stand({ of, row, under, x, width, mid, engine, on, names, name, s, big, onTurn }: { of?: string; under?: string; row: PersonRow; x: number; width: number; mid: number; engine: Engine | null; on: boolean; names: number; name: number; s: number; big: boolean; onTurn: (card: string) => void }) {
   const url = useFileUrl(row.picture);
-  const face = row.picture ? null : faceOf(row.kept), faceSrc = useFaceUrl(face, 'bust');
+  const hand = useCastHand(of), face = row.picture ? null : faceOf(row.kept), faceSrc = useFaceUrl(face, 'bust', hand);
   const p = engine && !row.picture && !face && isKept(row.kept) ? engine.personOfKept(row.kept) : null;
   const room = p && engine ? engine.roomBox(p) : null;
   const drawing = useMemo(() => (p && engine ? { __html: engine.svg(p, `cast-${row.card.replace(/[^a-zA-Z0-9]/g, '')}`) } : null), [engine, row.kept, row.picture, row.card]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -35,7 +36,7 @@ const Stand = memo(function Stand({ row, under, x, width, mid, engine, on, names
   );
 });
 
-export default function CastLine({ cast, on, w, h, big, names, name, quiet = false, largest = LARGEST, spread, under, onTurn }: { cast: PersonRow[]; on: string; w: number; h: number; big: boolean; names: number; name: number; /** a name shows only under the one she is on or points at */ quiet?: boolean; /** a House's people stand larger, and further apart where there is room */ largest?: number; spread?: number; /** a line under each name (a House's: when they were born) */ under?: (card: string) => string; onTurn: (card: string) => void }) {
+export default function CastLine({ of, cast, on, w, h, big, names, name, quiet = false, largest = LARGEST, spread, under, onTurn }: { /** their Board: how its cast is drawn */ of?: string; cast: PersonRow[]; on: string; w: number; h: number; big: boolean; names: number; name: number; /** a name shows only under the one she is on or points at */ quiet?: boolean; /** a House's people stand larger, and further apart where there is room */ largest?: number; spread?: number; /** a line under each name (a House's: when they were born) */ under?: (card: string) => string; onTurn: (card: string) => void }) {
   const engine = useEngine(cast.some((r) => !r.picture));
   const kept = (row: PersonRow) => (engine && !row.picture && !faceOf(row.kept) && isKept(row.kept) ? engine.personOfKept(row.kept) : null);
   // as large as the tallest of them allows
@@ -77,7 +78,7 @@ export default function CastLine({ cast, on, w, h, big, names, name, quiet = fal
     <div className="wz-who-castscroll" ref={scroller}>
       <svg width={wide} height={h} viewBox={`${x0} ${GROUND - (h - names - 8) / s} ${vw} ${h / s}`} preserveAspectRatio="xMidYMax meet">
         <line x1={x0} x2={x0 + vw} y1={GROUND} y2={GROUND} className="wz-who-ground" strokeWidth={1.4 / s} />
-        {at.list.map((a) => <Stand key={a.row.card} under={under?.(a.row.card)} row={a.row} x={a.x} width={a.width} mid={a.mid} engine={engine} on={a.row.card === on} names={names} name={name} s={s} big={big} onTurn={turn} />)}
+        {at.list.map((a) => <Stand key={a.row.card} of={of} under={under?.(a.row.card)} row={a.row} x={a.x} width={a.width} mid={a.mid} engine={engine} on={a.row.card === on} names={names} name={name} s={s} big={big} onTurn={turn} />)}
       </svg>
     </div>
   );

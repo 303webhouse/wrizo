@@ -5110,6 +5110,10 @@ facesEven=Even
 facesStout=Heavy
 facesVeryStout=Very Heavy
 facesKeptSaid=Kept. Ctrl + Z takes it back.
+facesHand=How They Are Drawn
+facesNovel=Graphic Novel
+facesLino=Linocut
+facesAnime=Anime
 # (PRESETS-B, Dec 26: a dissertation's own title page; Fable, 10:16 pm)
 templDissertation=Dissertation
 templFUniversity=University

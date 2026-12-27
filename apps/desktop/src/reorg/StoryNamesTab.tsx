@@ -148,7 +148,7 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
   ];
   const face = (row: StoryRow, kind: 'person' | 'place'): CastFace => ({
     menu: rowMenu(row),
-    key: `${row.board} ${row.card}`, name: row.name, here: linesHere(row), count: row.mentions,
+    key: `${row.board} ${row.card}`, of: row.board, name: row.name, here: linesHere(row), count: row.mentions,
     picture: saidPicture(counted.boards, row.board, row.card), kept: saidKept(counted.boards, row.board, row.card),
     onPress: () => beside(row, kind),
     onCount: row.mentions ? () => summonSaid({ board: row.board, card: row.card }) : undefined,
