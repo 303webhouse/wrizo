@@ -34,6 +34,7 @@ import { useBackCloses } from './backCloses';
 import { PhoneNote } from './PhoneNote';
 import { Peek } from './peeks';
 import { PhonePages } from './PhonePages';
+import { PhoneHits } from './PhoneHits';
 import { useSwipe, type SwipeTo } from './swipe';
 import { getNotePages, isNotePageId } from './notePages';
 import { openItems, PhoneOpen, type OpenItem } from './PhoneOpen';
@@ -251,7 +252,7 @@ export function Companion(): ReactNode {
   const brought = useRef<string | null>(null);      // the Note a pull asks the screen to stand up
   const pulled = useRef<string | null>(null);       // the Page or Board she reached by a pull: it goes back by one
   const leftNote = useRef<OpenItem | null>(null);   // the Note she pulled away from, for its look as it comes back
-  const peek = (item: OpenItem | null) => <Peek item={item} t={t} />;
+  const peek = (item: OpenItem | null) => <Peek item={item} t={t} kept={t('mobileKeptIn').replace('{name}', words.notebook)} />;
   // stand that Note up where she writes (from a pull, or from her Notes)
   const bringNote = (id: string) => { brought.current = id; wantsFresh.current = false; setRowShot(null); setPhotoFirst(false); setDrawing(false); setNoteSeq((k) => k + 1); };
   const pull = useSwipe(anewOn() && !two, drawing && route.at === 'note', (axis, sign): SwipeTo | null => {
@@ -531,16 +532,16 @@ function Library({ t, words, tab, anew }: { t: T; words: Words; tab: Tab; anew: 
   const tabs: Array<[Tab, DeskTermId]> = [['projects', 'mobileProjects'], ['docs', 'mobileDocs'], ['unfiled', 'mobileUnfiled']];
   return (
     <>
-      <Head t={t} title={t(anew ? 'mobilePages' : 'mobileLibrary')} back={false}>
+      <Head t={t} title={t('mobileLibrary')} back={false}>
         <FindBox t={t} />
         <div className="mc-seg mc-thirds" role="tablist">
           {tabs.map(([id, word]) => <button key={id} role="tab" type="button" aria-selected={tab === id} className="mc-tab" data-tab={id} onClick={() => turn('library', id)}>{t(word)}</button>)}
         </div>
       </Head>
       <div className="mc-body">
-        {tab === 'docs' && <DocsList t={t} rows={anew ? docLines(words.untitled).filter((d) => !isNotePageId(d.id)) : docLines(words.untitled)} />}
+        {tab === 'docs' && <DocsList t={t} rows={docLines(words.untitled)} />}
         {tab === 'projects' && <Rows rows={projectLines(words.notebook, words.root)} to={toProject} kind={(id) => projectSays(t, id)} />}
-        {tab === 'unfiled' && <Contents t={t} {...(anew ? { ...unfiledLines(words.untitled), docs: unfiledLines(words.untitled).docs.filter((d) => !isNotePageId(d.id)) } : unfiledLines(words.untitled))} />}
+        {tab === 'unfiled' && <Contents t={t} {...unfiledLines(words.untitled)} />}
       </div>
     </>
   );
@@ -584,7 +585,11 @@ function Find({ t, words, q, anew }: { t: T; words: Words; q: string; /** the ne
     <>
       <Head t={t} title={anew ? t('mobileSearch') : `${t('mobileFind')}: ${q}`}>{anew && <FindBox t={t} was={q} focus={!q} />}</Head>
       <div className="mc-body">
-        <ul className="mc-list">{hits.map((h) => <Row key={h.key} name={h.label} kind={[t(kinds[h.kind]), h.where].filter(Boolean).join(' · ')} onClick={() => go(...h.to)} />)}</ul>
+        {/* on the new phone her own line leads, the word marked, and where it stands under it (a note that is a Page is a note here too) */}
+        {anew ? <PhoneHits q={q} hits={hits.map((h) => {
+          const note = h.kind === 'doc' && isNotePageId(h.to[h.to.length - 1]!), doc = h.kind === 'doc' && !note;
+          return { key: h.key, line: (doc || note) && h.where ? h.where : h.label, where: [doc ? h.label : '', t(kinds[note ? 'note' : h.kind]), doc || note ? '' : h.where].filter(Boolean).join(' \u00b7 '), open: () => go(...h.to) };
+        })} /> : <ul className="mc-list">{hits.map((h) => <Row key={h.key} name={h.label} kind={[t(kinds[h.kind]), h.where].filter(Boolean).join(' · ')} onClick={() => go(...h.to)} />)}</ul>}
         {hits.length === 0 && !(anew && !q) && <p className="mc-dim">{t('mobileNoResults')}</p>}
       </div>
     </>

@@ -2,6 +2,8 @@
 // down to her last Board; on that Page down comes back, on that Board up. Half the screen across, three tenths of it up or down; the next surface follows her finger; let go early and it slides back.
 // Up and down only from the end of what scrolls. Never from the row, the top line, the keyboard's row or a list; the outer 20 px of both sides are the phone's own Back. While Draw is lit one finger
 // draws and two move. A pen never moves anything.
+// THE ROOM STANDS STILL (Fable, Dec 27, 12:45 am): the sheet she leaves and the sheet that comes move together, as two on one strip, neither with a ground of its own. The room is everything outside
+// #mc-main (the body's color, its fixed layers: the sky and the sand); what moves is #mc-main's own, and never the drawing row, which stays where her thumb is.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 export interface SwipeTo { peek: ReactNode; go: () => void }
@@ -13,6 +15,7 @@ const UPDOWN = 0.3;     // of its height
 const FINISH = 190;     // ms
 const EDGE = 20;        // the phone's own Back
 const AFTER_PEN = 700;  // ms: a hand that rests while she writes with a pen is not a swipe
+const MOVES = '#mc-main > :not(.mc-note-screen), #mc-main > .mc-note-screen > :not(.mc-draw)';
 const NOT_FROM = '.mc-row4, .mc-list4, .mc-head, .mc-top, .mc-draw, .mc-open, .mc-fog, ul, ol, button, input, select, a, [role="dialog"], [role="menu"]';
 
 type Pull = { x: number; y: number; fingers: number; top: boolean; end: boolean; axis: '' | 'x' | 'y'; sign: 1 | -1; d: number; to: SwipeTo | null };
@@ -24,15 +27,24 @@ export function useSwipe(on: boolean, drawing: boolean, target: SwipeTarget): Re
   const now = useRef({ drawing, target });
   now.current = { drawing, target };
   const span = (axis: 'x' | 'y'): number => (axis === 'x' ? window.innerWidth : window.innerHeight);
+  const moving = useRef<HTMLElement[]>([]);
+  const shift = (axis: 'x' | 'y', by: number): string => `translate${axis === 'x' ? 'X' : 'Y'}(${by}px)`;
   const place = () => {
     const p = pull.current, el = layer.current;
-    if (p?.axis && el) el.style.transform = `translate${p.axis === 'x' ? 'X' : 'Y'}(${p.d - p.sign * span(p.axis)}px)`;
+    if (!p?.axis) return;
+    if (el) el.style.transform = shift(p.axis, p.d - p.sign * span(p.axis));
+    for (const m of moving.current) m.style.transform = shift(p.axis, p.d);
+  };
+  const rest = () => {
+    for (const m of moving.current) { m.style.transform = ''; m.style.transition = ''; }
+    moving.current = [];
+    document.documentElement.classList.remove('mc-pulling');
   };
   useLayoutEffect(place);
   useEffect(() => {
     if (!on) return;
     let pen = 0, busy = false;
-    const penned = (e: PointerEvent) => { if (e.pointerType === 'pen') { pen = Date.now(); pull.current = null; setShown(null); } };
+    const penned = (e: PointerEvent) => { if (e.pointerType === 'pen') { pen = Date.now(); if (busy) return; pull.current = null; rest(); setShown(null); } };
     const mid = (e: TouchEvent) => {
       const all = [...e.touches];
       return { x: all.reduce((a, f) => a + f.clientX, 0) / all.length, y: all.reduce((a, f) => a + f.clientY, 0) / all.length };
@@ -41,6 +53,7 @@ export function useSwipe(on: boolean, drawing: boolean, target: SwipeTarget): Re
       if (busy) return;
       const n = e.touches.length, at = e.target as HTMLElement;
       pull.current = null;
+      rest();
       setShown(null);
       if (Date.now() - pen < AFTER_PEN || n > 2 || (now.current.drawing ? n !== 2 : n !== 1)) return;
       if (at.closest(NOT_FROM) || [...e.touches].some((f) => f.clientX < EDGE || f.clientX > window.innerWidth - EDGE)) return;
@@ -61,6 +74,8 @@ export function useSwipe(on: boolean, drawing: boolean, target: SwipeTarget): Re
         const to = axis === 'y' && (typing || !(sign > 0 ? p.top : p.end)) ? null : now.current.target(axis, sign);
         if (!to) { pull.current = null; return; }
         p.axis = axis; p.sign = sign; p.to = to;
+        moving.current = [...document.querySelectorAll<HTMLElement>(MOVES)];
+        document.documentElement.classList.add('mc-pulling');
         setShown({ axis, sign, peek: to.peek });
       }
       const d = p.axis === 'x' ? dx : dy;
@@ -76,13 +91,13 @@ export function useSwipe(on: boolean, drawing: boolean, target: SwipeTarget): Re
       const el = layer.current, yes = e.type !== 'touchcancel' && Math.abs(p.d) >= (p.axis === 'x' ? ACROSS : UPDOWN) * span(p.axis);
       const ms = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : FINISH;
       busy = true;
-      if (el) {
-        el.style.transition = `transform ${ms}ms ease-out`;
-        el.style.transform = yes ? 'none' : `translate${p.axis === 'x' ? 'X' : 'Y'}(${-p.sign * span(p.axis)}px)`;
-      }
+      const slide = (m: HTMLElement, to: string) => { m.style.transition = `transform ${ms}ms ease-out`; m.style.transform = to; };
+      if (el) slide(el, yes ? 'none' : shift(p.axis, -p.sign * span(p.axis)));
+      for (const m of moving.current) slide(m, yes ? shift(p.axis, p.sign * span(p.axis)) : 'none');
       window.setTimeout(() => {
         if (yes) { (document.activeElement as HTMLElement | null)?.blur?.(); p.to!.go(); window.scrollTo(0, 0); }
-        window.requestAnimationFrame(() => window.requestAnimationFrame(() => { setShown(null); busy = false; }));
+        else rest();
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => { rest(); setShown(null); busy = false; }));
       }, ms);
     };
     document.addEventListener('pointerdown', penned, true);
@@ -99,6 +114,7 @@ export function useSwipe(on: boolean, drawing: boolean, target: SwipeTarget): Re
       document.removeEventListener('touchend', up);
       document.removeEventListener('touchcancel', up);
       pull.current = null;
+      rest();
       setShown(null);
     };
   }, [on]);   // eslint-disable-line react-hooks/exhaustive-deps -- the rest is read through refs
