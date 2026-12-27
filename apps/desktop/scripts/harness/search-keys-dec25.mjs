@@ -106,6 +106,7 @@ try {
       await ev("location.hash = '#/shelf-board'; true"); await sleep(1500);
       await ev("location.hash = '#/import'; true"); await sleep(1200);
       const none = await chord('f');
+      await ev("document.querySelector('[data-import-window] [data-file-close]')?.click(); true");   // (EXPORT, Dec 27: #/import is now the Import window over the Shelf, so it is closed before going on)
       if (theme === 'machina') {
         await go('sk-story', "!!document.querySelector('.forward-only-editor')");
         await ev("document.getElementById('wz-sliver-tab-names')?.click(); true"); await soft("!!document.querySelector('.wz-sliver-panel .wz-cast-face')", 6000); await sleep(300);
