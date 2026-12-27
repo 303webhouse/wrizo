@@ -8,7 +8,7 @@ import { indentChFor, roman, sceneHead, scriptFormOf } from '../store/scriptMetr
 import { lineLedger } from '../store/scriptLedger';
 import { paginate, type Page } from '../store/scriptPaginate';
 import { setSceneHere } from '../store/scriptHere';
-import { restOfScript, scriptElements, scriptSections } from '../store/scriptWhole';
+import { restOfScript, runningPages, scriptElements, scriptSections, type RunPage } from '../store/scriptWhole';
 import { namedCards } from '../store/cardNames';
 import { unCurl } from '../store/curly';
 import { routeForEntry } from '../store/routeForEntry';
@@ -21,6 +21,7 @@ import { TYPE_CYCLE, cycleBackward, enterAfter, tabAfterWritten, tabOnBlank } fr
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
 import { whoCouldSpeak } from '../store/scriptWhoStore';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
+import { elementStyle } from './script/styles';
 import { copyText } from '../store/clipboard';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
@@ -338,12 +339,6 @@ export function ScriptEditor({ id }: { id: string }) {
   // memoization — that one is React.memo on the element components, and the
   // seam for it is the frozen style objects and the delegated activation
   // handler, both already in place above.)
-  const pages: Page[] = useMemo(() => {
-    const projected = paginate(lineLedger(elements, form));
-    // A screenplay is never nought pages: an empty document is one blank sheet.
-    return projected.length ? projected : [{ index: 0, placed: [], linesUsed: 0 }];
-  }, [elements, form]);
-
   // SCRIPT batch 3, item 13: this Page's other screenplay Sections, which its page numbers and suggestions count in. Read when the store changes, never on a key;
   // the state moves only when another Section did, so her own saves redraw nothing.
   const [rest, setRest] = useState(() => restOfScript(id));
@@ -352,6 +347,17 @@ export function ScriptEditor({ id }: { id: string }) {
     take();
     return subscribe(take);
   }, [id]);
+
+  // A FILM RUNS ON (Fable, Dec 27; store/scriptWhole.ts): her sheets are the running script's that hold a line of hers, and the count is the whole script's
+  const run = useMemo(() => (rest.running ? runningPages(rest.running, lineLedger(elements, form), elements) : null), [rest, elements, form]);
+  const pages: RunPage[] = useMemo(() => {
+    if (run) return run.pages;
+    const projected = paginate(lineLedger(elements, form));
+    // A screenplay is never nought pages: an empty document is one blank sheet.
+    return projected.length ? projected : [{ index: 0, placed: [], linesUsed: 0 }];
+  }, [run, elements, form]);
+  const before = run ? run.before : rest.before;
+  const leadById = useMemo(() => new Map((rest.running?.leadEls ?? []).map((e) => [e.id, e])), [rest]);
 
   // THE TOP BAR'S SCENE (Fable, Dec 23): the scene her caret is in, counted through the whole script; a blank heading is not yet a scene. The lines above the first are its opening.
   const headings = (list: readonly ScriptEl[]) => list.reduce((n, el) => n + (el.t === 'scene' && el.text.trim() ? 1 : 0), 0);
@@ -1272,7 +1278,18 @@ export function ScriptEditor({ id }: { id: string }) {
         <div className="script-sheet" data-page-index={page.index} style={{ position: 'relative' }} key={page.index}
           data-holds-whole={page.placed.some((p) => p.continues && !p.continuedFrom && docIndexById.get(p.entry.id) === activeIndex) ? 'true' : undefined}>
           {/* the page number lives on the page artifact only (top margin, from the script's page two, "2.", counted across its Sections), never a total anywhere; it is chrome outside the 54-line block, so it costs no counted line [ScriptEditor §13] */}
-          {(form || rest.before + page.index > 0) && <div className="script-page-number">{form ? playPage(page) : `${rest.before + page.index + 1}.`}</div>}
+          {(form || before + page.index > 0) && <div className="script-page-number">{form ? playPage(page) : `${before + page.index + 1}.`}</div>}
+          {page.above?.map((p) => {
+            // the Sections before hers on this sheet of a film: quiet, not hers to type in here
+            const el = leadById.get(p.entry.id);
+            return el && (
+              <Fragment key={`above:${el.id}:${p.lineOffset}`}>
+                {p.contd && <ScriptFurniture kind="contd" text={contdCue(leadById.get(p.entry.speech ?? '')?.text ?? '')} />}
+                <div className="wz-script-above" data-type={el.t} aria-hidden="true" style={elementStyle(el.t)}>{textOfPart(el, p)}</div>
+                {p.more && <ScriptFurniture kind="more" text={MORE_MARK} />}
+              </Fragment>
+            );
+          })}
           {page.placed.map((p) => {
             const i = docIndexById.get(p.entry.id);
             const el = i === undefined ? undefined : elements[i];
@@ -1414,8 +1431,8 @@ export function ScriptEditor({ id }: { id: string }) {
           tutor={<Tutor entry={initialEntry} project={project} pageText={goalText} pageKind="screenplay" mode={zoomed ? 'journal' : mode === 'revise' ? 'revise' : 'drafting'} selectionText={scriptSelection} workshop={workshop !== 'off'} />}
           goalGlow={<GoalGlow text={goalText} />}
           dissolved={scriptDissolve.dissolved}
-          rhizome={((at: { page: number; total: number }) => (FLUX3 && barTheme === 'flux' ? <FluxScriptFoot entryId={id} paperRef={fluxPaperRef} {...at} /> : <ScriptFoot {...at} />))({ total: rest.before + pages.length + rest.after,
-            page: rest.before + Math.max(0, pages.findIndex((s) => s.placed.some((p) => docIndexById.get(p.entry.id) === activeIndex))) + 1 })}
+          rhizome={((at: { page: number; total: number }) => (FLUX3 && barTheme === 'flux' ? <FluxScriptFoot entryId={id} paperRef={fluxPaperRef} {...at} /> : <ScriptFoot {...at} />))({ total: run ? run.total : rest.before + pages.length + rest.after,
+            page: before + Math.max(0, pages.findIndex((s) => s.placed.some((p) => docIndexById.get(p.entry.id) === activeIndex))) + 1 })}
         >
           <div ref={scrollCapRef} className="desk-frame-scroll-cap" data-typewriter={zoomed ? 'true' : 'false'}>
             <div className="mode-pagecol" data-zoom={zoomed ? 'true' : undefined}>{scriptSheet}</div>

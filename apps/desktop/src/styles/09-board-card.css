@@ -264,12 +264,14 @@
    grid the paginator will read in SC2). */
 /* the line unit, and the rules that keep the render wrapping as store/scriptLedger.ts counts (sc2.mjs compares the two): --script-line is one line box, so N blank lines render as N line-heights; overflow-wrap:anywhere breaks an over-long word at the measure; hyphens:none, because a hyphenating browser would break every count [board-card §10] */
 .script-sheet{ --script-line:1em; }
-.script-el{
+.script-el, .wz-script-above{
   white-space:pre-wrap;      /* trailing spaces hang; internal runs are preserved */
   overflow-wrap:anywhere;
   hyphens:none; -webkit-hyphens:none;
   min-height:1em;            /* an empty element is exactly one line */
 }
+/* a film runs on: the lines of the Sections before hers on a sheet they share stand quietly, in their own places (components/ScriptEditor.tsx) */
+.wz-script-above{ opacity:.35; user-select:none; cursor:default; }
 /* the first element of a page contributes no space above it: here at document start, and the paginator applies the same rule at every page top (store/scriptLedger.ts reports intrinsic spacing, so it stays position-independent); it also keeps the sheet from being pushed down by a first child's margin [board-card §11] */
 /* SC2 S4 — THE SELECTOR FOLLOWS THE DOM SHAPE, and this is the case the S2b
    handoff flagged to VERIFY rather than assume. The page number is the sheet's

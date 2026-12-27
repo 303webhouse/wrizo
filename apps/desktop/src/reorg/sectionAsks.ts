@@ -118,18 +118,32 @@ const RUNS: ReadonlySet<string> = new Set(['lyric-essay', 'linked-stories']);
 const AS_MADE: ReadonlySet<string> = new Set(['fan-fiction']);
 
 interface Known { id: string; type: PageType | undefined; full: ReadonlySet<string>; runs: ReadonlySet<string>; telling: ReadonlySet<string> }
-let known: Known[] | null = null;
-const presets = (): Known[] => (known ??= PRESETS.filter((p) => p.kind === 'standard' && (SECTION_ASKS[p.id] || HER_NAMES[p.id])).map((p) => {
+const knownOf = (p: (typeof PRESETS)[number]): Known => {
   const names = [...new Set([...p.parts, ...Object.values(p.variants ?? {}).flat()])].filter((n) => !matter(n));
   return { id: p.id, type: PRESET_TYPE[p.id], full: new Set(names.map(low)), runs: new Set(names.map(run)), telling: new Set(names.map(run).filter((n) => !PLAIN.has(n))) };
-}));
+};
+let known: Known[] | null = null;
+const presets = (): Known[] => (known ??= PRESETS.filter((p) => p.kind === 'standard' && (SECTION_ASKS[p.id] || HER_NAMES[p.id])).map(knownOf));
 
 /** The preset whose Sections these are, by their names; null when too few are left to tell, or two fit alike. `type` is the Page's own (null: none chosen yet). */
 export function presetOfNames(names: readonly string[], type: PageType | null): string | null {
+  return fitOf(names, type, presets());
+}
+
+// the screen's kinds: television's acts and a film's share words ("Act One"), so they are told apart by the same fit
+const FILMS: ReadonlySet<string> = new Set(['screenplay-feature', 'short-film']), EPISODES: ReadonlySet<string> = new Set(['tv-half-hour', 'tv-hour']);
+let screen: Known[] | null = null;
+/** Are these a film's Sections, by their names? A film's script runs on, with no new sheet at a Section (Fable, Dec 27); television keeps a sheet at each act. Too few to tell, or two that fit alike: no. */
+export function isFilmByNames(names: readonly string[]): boolean {
+  const id = fitOf(names, null, (screen ??= PRESETS.filter((p) => FILMS.has(p.id) || EPISODES.has(p.id)).map(knownOf)));
+  return !!id && FILMS.has(id);
+}
+
+function fitOf(names: readonly string[], type: PageType | null, among: readonly Known[]): string | null {
   const hers = names.filter((n) => n.trim() && !matter(n)).map(low);
   if (!hers.length) return null;
   const fits: { id: string; hit: number; part: number }[] = [];
-  for (const p of presets()) {
+  for (const p of among) {
     if (type && type !== 'blank' && p.type !== type && p.type !== 'blank') continue;
     if (AS_MADE.has(p.id) && hers.length > p.full.size) continue;
     const inside = hers.filter((n) => p.runs.has(run(n))).length;
