@@ -2,7 +2,7 @@
 // line should 'connect the dots' the way it does for the constellations and then everything, including the prints, should fade away." 2560 x 1250, 1366 x 768, 1366 x 625.
 //   E1  marks come as she writes, at her pause and none under her fingers; after a reload the same walk stands as far as she had gone
 //   E2  each is pressed into the sand: something is drawn there, and more of it as she goes on
-//   E3  at the goal, after fifty words in one breath, the rest of the walk is made and a brass line runs along all of it, and stands whole for a moment
+//   E3  at the goal, with fifty marks still to make, the rest of the walk is made and a brass line runs along all of it, and stands whole for a moment
 //   E4  then everything goes, the line and the marks, by fading; the sand is bare, and another walk begins
 //   E5  she writes on at her goal: no mark is pressed under her fingers, and the line still comes when she rests
 //   E6  a walk nearly done lies under her words, and they read as well as before: 4.5 to 1 or better
@@ -32,19 +32,19 @@ try {
         ok(`${tag} E1 marks come at her pause, none under her fingers, and the same walk stands after a reload`, first?.marks > 10 && typed.length === 15 && typed.every((v) => v === first.marks) && mid.marks > first.marks + 60 && mid.walk === first.walk && back?.walk === mid.walk && back.marks === mid.marks && mid.of > 150, { first, typed: typed.filter((v) => v !== first?.marks).length, mid, back });
         ok(`${tag} E2 each is pressed into the sand, and there is more of it as she goes on`, ink1 > 150 && ink2 > ink1 * 1.2, { ink1, ink2 });
 
-        await k.away(); await k.write(say(58, PLAIN)); await until(`Number(document.querySelector('.nomad-prints').dataset.marks) > ${mid?.marks ?? 0} + 40`, 14000); await sleep(1500); const nearly = await ev(PRINTS), read = await ev(INK); await k.shot(`steps-${W}x${H}-2-nearly`);
+        await k.away(); await k.write(say(80, PLAIN)); await until(`Number(document.querySelector('.nomad-prints').dataset.marks) > ${mid?.marks ?? 0} + 40`, 14000); await sleep(1500); const nearly = await ev(PRINTS), read = await ev(INK); await k.shot(`steps-${W}x${H}-2-nearly`);
         ok(`${tag} E6 with the walk nearly done her words read at 4.5 to 1 or better`, nearly.marks > nearly.of * 0.75 && read?.worst >= 4.5, { nearly, read });
 
-        await k.write(say(56, PLAIN)); const t0 = Date.now(), seen = await follow(k), last = seen[seen.length - 1], whole = seen.filter((s) => s.whole)[0]; const ms = stands(seen);
+        await k.write(say(30, PLAIN)); const t0 = Date.now(), seen = await follow(k), last = seen[seen.length - 1], whole = seen.filter((s) => s.whole)[0]; const ms = stands(seen);
         console.log(`READ ${tag} left to press ${nearly.of - nearly.marks} of ${nearly.of}; the line began ${seen[0] ? seen[0].t - t0 : 'never'} ms after her last word, was whole ${whole ? whole.t - seen[0].t : 'never'} ms later and stood whole ${ms} ms; it left at ${last?.op}, the marks at ${last?.prints}`);
         ok(`${tag} E3 at the goal a brass line runs along the whole walk and stands a moment`, seen.length > 5 && seen[0].marks === seen[0].of && seen[0].paths >= 1 && seen[0].brass === 'rgb(196, 118, 27)' && ms >= 700, { seen: seen.length, first: seen[0], ms });
         await sleep(700); const bare = await ev(PRESSED), next = await ev(PRINTS); await sleep(2500); const then = await ev(PRINTS);
         ok(`${tag} E4 then all of it fades, the sand is bare, and another walk begins`, !!last && last.op < 0.2 && last.prints < 0.2 && bare < ink1 && then.walk !== nearly.walk && then.marks < 30, { left: last && [last.op, last.prints], bare, next, then });
 
         // E5: she comes to her goal and writes on
-        await k.start(W, H, { text: say(700, PLAIN) }); await k.go('light'); await until("Number(document.querySelector('.nomad-prints')?.dataset.marks ?? 0) > 200"); await sleep(1500); const was = await ev(PRINTS); await k.away(); await k.write(say(56, PLAIN)); await until(`Number(document.querySelector('.nomad-prints').dataset.marks) > ${was.marks}`, 9000, 30);
+        await k.start(W, H, { text: say(722, PLAIN) }); await k.go('light'); await until("Number(document.querySelector('.nomad-prints')?.dataset.marks ?? 0) > 200"); await sleep(1500); const was = await ev(PRINTS); await k.away(); await k.write(say(34, PLAIN)); await until(`Number(document.querySelector('.nomad-prints').dataset.marks) > ${was.marks}`, 9000, 30);
         const on = await k.letters('and then it was the same as it had been for them and then it was the same as it had been for them and so on', 60, "[Number(document.querySelector('.nomad-prints').dataset.marks), document.querySelector('.nomad-trace') ? 1 : 0].join()"); await k.shot(`steps-${W}x${H}-3-writing`); const later = await follow(k);
-        ok(`${tag} E5 she writes on at her goal: nothing is pressed under her fingers, and the line comes when she rests`, was.marks > 200 && on.length > 90 && on.slice(3).every((v) => v === on[2]) && later.length > 5 && stands(later) >= 700, { was, on: [on[0], on[2], on[on.length - 1]], line: later.length, stood: stands(later) });
+        ok(`${tag} E5 she writes on at her goal: nothing is pressed under her fingers, and the line comes when she rests`, was.marks > 200 && on.length > 90 && on.slice(3).every((v) => v === on[2]) && Number(on[2].split(',')[0]) < was.of && later.length > 5 && stands(later) >= 700, { was, on: [on[0], on[2], on[on.length - 1]], line: later.length, stood: stands(later) });
 
         await k.start(W, H, { text: say(720, PLAIN) }); await k.go('light'); await until("Number(document.querySelector('.nomad-prints')?.dataset.marks ?? 0) > 200"); await sleep(800); await k.away(); await k.write(say(40, PLAIN)); const ran = await until("!!document.querySelector('.nomad-trace')", 9000); await sleep(500); await ev("location.hash = '#/page/nk2'; true"); await sleep(8500); const other = await ev(PRINTS), line = await ev("document.querySelectorAll('.nomad-trace').length");
         ok(`${tag} E8 another Page opened in that moment has its own walk and no line`, ran === true && line === 0 && other?.marks > 90 && other.marks < other.of * 0.6, { ran, line, other });

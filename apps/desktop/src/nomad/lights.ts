@@ -28,5 +28,9 @@ export const DAWN: readonly (NightLight | null)[] = [
   night('#121830', '#26213E', '#482E4B', [['#FFA56A', 1.1], ['#D06A50', 0.44], ['#54304A', 0.34]], [0.028, 0.085, 0.3], [1.1, 1.75, 3.3], [10, 10, 21], 0.35),
   night('#19233F', '#2E2E4C', '#4C3850', [['#FFD690', 1.4], ['#EE9C58', 0.46], ['#5E3E4A', 0.34]], [0.024, 0.072, 0.28], [1.3, 2.05, 3.8], [16, 14, 25], 0.16),
 ];
+// HER LOWEST LINES. In the last two steps the light on the horizon climbed into them: 4.3 to 1 at the lowest place her words are read (84 percent of the window), and 3.0 in a low window, whose horizon stands nearer to them (NOMAD, Dec 26; nomad-turn-dec26.mjs T3). So the two bands
+// next to the horizon reach less far up there, by as much as is needed and no more: 4.7 or better at every size read, the horizon as bright as it was, and a large window as good as unchanged. The number is how far above her lowest line the horizon must stand for the whole reach.
+const REACH = [0, 0, 0, 0.057, 0.071], LOWEST = 0.84;
+export function heldDown(l: NightLight, step: number, horizon: number): NightLight { const r = REACH[step] ?? 0, k = r ? Math.max(0.4, Math.min(1, (horizon - LOWEST) / r)) : 1; return k === 1 ? l : { ...l, up: [l.up[0] * k, l.up[1] * k, l.up[2]] }; }
 /** By day, how much of the hour's own warmth is still laid over the light: each step brings its own. */
 export const HOUR = [1, 0.6, 0.3, 0.1, 0];

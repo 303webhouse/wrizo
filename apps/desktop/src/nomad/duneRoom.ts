@@ -3,7 +3,7 @@
 import { always, dayPic, drawStar, glowAt, hueOf, keeper, lie, litAt, nightHorizon, nightPic, skyRows, warmAt, type Calm } from './dunes';
 import { HUES, type Sky } from './sky/map';
 import { SIGNS } from './sky/ground';
-import { DAWN, HOUR } from './lights';
+import { DAWN, heldDown, HOUR } from './lights';
 import { onTurn, stepNow, transitionOn, turnsBy } from './turn';
 import { sinceALetter } from '../store/lastKey';
 import { prefersReducedMotion } from '../store/ambianceDial';
@@ -69,7 +69,7 @@ function herOnes(c: CanvasRenderingContext2D, scratch: CanvasRenderingContext2D,
 }
 
 async function layNight(mine: number, W: number, H: number, dpr: number, minute: number, step: number): Promise<Done | null> {
-  const to = canvas(W * dpr, H * dpr), c = pen(to), horizon = nightHorizon(W, H), dawn = DAWN[step] ?? null, glow = dawn?.glow ?? glowAt(minute), rows = 48;
+  const to = canvas(W * dpr, H * dpr), c = pen(to), horizon = nightHorizon(W, H), dawn = DAWN[step] ? heldDown(DAWN[step]!, step, horizon) : null, glow = dawn?.glow ?? glowAt(minute), rows = 48;
   const im = c.createImageData(to.width, rows);
   for (let y = 0; y < to.height; y += rows) {
     const end = Math.min(to.height, y + rows);
