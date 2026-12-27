@@ -75,7 +75,7 @@ const isScript = (id: string): boolean => getJournalEntry(id)?.pageType === 'scr
 export const hasScenes = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.filter((p) => (!ids || ids.includes(p.id)) && !!p.apart && !!p.md.trim()).length > 1 || doc.parts.some((p) => (!ids || ids.includes(p.id)) && !isScript(p.id) && !p.plain && !p.contents && !p.titlePage && !p.blockHead && !(p as { poem?: boolean }).poem && (p.src ?? p.md).split('\n').some(isBreakLine));
 /** Has what goes out a Section's name printed over it? (The window's rows for the names stand only then.) */
 export const hasNames = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && (!p.bare || p.unsaid) && !p.titlePage && !!p.name.trim());
-const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang);
+const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean; annot?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang || p.annot);
 /** Do Align and Paragraphs reach this Section? Verse, a script, a list and the special Sections keep their own shape. */
 const takesLines = (p: PubViewPart): boolean => !(p.story || isScript(p.id) || verseOrSet(p as { poem?: boolean }) || p.contents || p.plain || p.index);
 /** Is nothing but verse going out? Align and Paragraphs do nothing to verse, so their rows do not stand (Fable, Dec 26, 5:05 am). */
@@ -165,7 +165,7 @@ export function formattedRun(parts: readonly DocPart[], f: DocFormat | null | un
 }
 
 /** Her picks written into the web page's and the e-book's own words, at the sheet's scale (12 points as 9 px, an inch as 54). */
-export const sheetHtml = (html: string, /** px to a point */ unit = 0.75): string => html.replace(/font-size:([\d.]+)pt/g, (_m, n: string) => `font-size:${(Number(n) * unit).toFixed(2)}px`).replace(/text-indent:\.5in/g, `text-indent:${36 * unit}px`);
+export const sheetHtml = (html: string, /** px to a point */ unit = 0.75): string => html.replace(/font-size:([\d.]+)pt/g, (_m, n: string) => `font-size:${(Number(n) * unit).toFixed(2)}px`).replace(/(text-indent|margin-left):(-?)(\.5|1)in/g, (_m, prop: string, sign: string, n: string) => `${prop}:${sign}${(n === '1' ? 72 : 36) * unit}px`);
 
 /** What the window's own sheet of the Word file wears of it (58-export-window.css). */
 export const sheetAs = (f: DocFormat): Record<string, string> => ({ ...(f.align ? { 'data-set-align': f.align } : {}), ...(f.paras ? { 'data-set-paras': f.paras } : {}), ...(f.names ? { 'data-set-names': f.names } : {}) });

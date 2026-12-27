@@ -575,7 +575,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     const face: Face = { font: p.face, points: p.size, ...(p.dress ? { dress: true as const } : {}) };
     const fontOnly: Face = { font: p.face, ...(p.dress ? { dress: true as const } : {}) };
     const n = numbered(p, counters, real, arabic);
-    const running = !(p.titlePage || p.blockHead || p.hang || p.plain || p.poem || p.toc);   // her running words
+    const running = !(p.titlePage || p.blockHead || p.hang || p.annot || p.plain || p.poem || p.toc);   // her running words
     let under_: Block[] = [];   // MLA's: her words under the title, after her heading block
     // her Contents: a row a Section, the face of the page it stands on, its page set where the file knows it
     let words: Block[] = p.toc
@@ -591,11 +591,13 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     }
     if (p.hang) for (const w of words) if (!(w.heading || w.figure || w.quote || w.bullet || w.num || w.list)) w.hang = true;
     const dent = !!paper && running && !p.abstract;
-    if (dent || p.hang) words = words.flatMap((w) => byLine(w, dent));
+    if (dent || p.hang || p.annot) words = words.flatMap((w) => byLine(w, dent));
+    // AN ANNOTATED BIBLIOGRAPHY'S SOURCE (reorg/sectionAsks.ts): the citation hangs; her note stands set in under it, an inch from the margin under MLA, level with the hanging lines otherwise
+    if (p.annot) { let cited = false; for (const w of words) if (!(w.heading || w.figure || w.quote || w.bullet || w.num || w.list || w.align) && w.lines.some((l) => l.some((s) => s.text.trim()))) { if (cited) w.block = (w.block ?? 0) + (paper === 'mla' ? 2 : 1); else { w.hang = true; cited = true; } } }
     if (p.firstLine !== undefined || p.justify) {
       // her picks: how a paragraph begins goes to her running words; justifying goes to her list of sources too
       const theirs = new Set(under_);
-      words = words.flatMap((w) => (running || theirs.has(w) ? paragraph(w, p.firstLine, !!p.justify) : p.hang ? paragraph(w, undefined, !!p.justify) : [w]));
+      words = words.flatMap((w) => (running || theirs.has(w) ? paragraph(w, p.firstLine, !!p.justify) : p.hang || p.annot ? paragraph(w, undefined, !!p.justify) : [w]));
       // a Section's last paragraph keeps its room before what comes next (marked, not unset: the PDF would open room above it)
       if (p.firstLine) { const end = words[words.length - 1]; if (end?.indent) end.ends = true; }
     }
