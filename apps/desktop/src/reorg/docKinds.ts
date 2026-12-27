@@ -147,8 +147,10 @@ const scr = (id: string, label: string, parts: readonly string[]): Preset => ({ 
 export const LIVE_PRESETS: readonly Preset[] = [
   std('academic-research', 'academic', 'Academic Research', ['Title Page', 'Abstract', 'Introduction', 'Methods', 'Results', 'Discussion', 'Conclusion', S, 'Appendix'],
     { mla: ['Heading Block', 'Introduction', 'Methods', 'Results', 'Discussion', 'Conclusion', S, 'Appendix'] }),
-  std('argumentative-essay', 'academic', 'Argumentative Essay', ['Introduction', 'Background', 'Claim and Evidence 1', 'Claim and Evidence 2', 'Claim and Evidence 3', 'Counterargument', 'Rebuttal', 'Conclusion', S]),
-  std('literature-review', 'academic', 'Literature Review', ['Introduction', 'Theme 1', 'Theme 2', 'Theme 3', 'Gaps', 'Conclusion', S]),
+  std('argumentative-essay', 'academic', 'Argumentative Essay', ['Introduction', 'Background', 'Claim and Evidence 1', 'Claim and Evidence 2', 'Claim and Evidence 3', 'Counterargument', 'Rebuttal', 'Conclusion', S],
+    { mla: ['Heading Block', 'Introduction', 'Background', 'Claim and Evidence 1', 'Claim and Evidence 2', 'Claim and Evidence 3', 'Counterargument', 'Rebuttal', 'Conclusion', S] }),
+  std('literature-review', 'academic', 'Literature Review', ['Introduction', 'Theme 1', 'Theme 2', 'Theme 3', 'Gaps', 'Conclusion', S],
+    { apa: ['Title Page', 'Introduction', 'Theme 1', 'Theme 2', 'Theme 3', 'Gaps', 'Conclusion', S] }),
   std('memo', 'business', 'Memo', ['Header', 'Purpose', 'Discussion', 'Action Needed']),
   std('report', 'business', 'Report', ['Executive Summary', 'Introduction', 'Findings', 'Recommendations', 'Appendix']),
   std('proposal', 'business', 'Proposal', ['Summary', 'The Problem', 'The Approach', 'Timeline', 'Budget', 'Team', 'Next Steps']),
@@ -241,7 +243,8 @@ const LACKED_PRESETS: readonly Preset[] = [
   std('sermon', 'everyday', 'Sermon', ['The Reading', 'The Way In', 'What It Meant', 'What It Asks of Us', 'To Carry Home']),
   std('picture-book', 'creative', 'Picture Book', ['Opening Spreads', 'The Want', 'Three Tries', 'The Turn', 'The Last Page']),
   std('wedding-vows', 'everyday', 'Wedding Vows', ['How It Began', 'What I Love in You', 'My Promises']),
-  std('annotated-bibliography', 'academic', 'Annotated Bibliography', ['Source 1', 'Source 2', 'Source 3', 'Source 4', 'Source 5']),
+  std('annotated-bibliography', 'academic', 'Annotated Bibliography', ['Source 1', 'Source 2', 'Source 3', 'Source 4', 'Source 5'],
+    { mla: ['Heading Block', 'Source 1', 'Source 2', 'Source 3', 'Source 4', 'Source 5'] }),
 ];
 // THE STAGE PLAYS (SCRIPT; Fable, Dec 24, the next-wave-2 brief, section 4): the way she makes a play. Their questions stand on a play's Structure tab (backMenu/planPresets.ts STAGE_PLANS).
 const play = (id: string, label: string, parts: readonly string[], scenes?: number): Preset => ({ id, group: 'stage', label, kind: 'screenplay', parts, play: { plain: ['Title Page', 'Characters', 'Setting'], ...(scenes ? { scenes } : {}) } });
@@ -264,6 +267,13 @@ export function addPresets(more: readonly Preset[]): void {
 addPresets(STAGE_PRESETS);
 
 /** The names of a preset's Parts under a style guide: the sources Part wears the style's word, and AP (which has none) leaves it out. */
+/** A PAPER IS BORN WITH ITS GUIDE (Fable, Dec 27, 5:30; Nick ruled it for Research in November): the style its teacher expects, saved on her Page as any guide she picks, and changed where she changes it. Nothing about the preset is kept. */
+export const BORN_GUIDE: Readonly<Record<string, StyleGuide>> = {
+  'class-essay': 'mla', 'argumentative-essay': 'mla', 'annotated-bibliography': 'mla', 'academic-research': 'apa', 'literature-review': 'apa', 'lab-report': 'apa', 'research-proposal': 'apa', 'thesis-or-dissertation': 'chicago',
+};
+/** The Sections a preset makes on a Page with no guide of its own yet. */
+export const bornParts = (preset: Preset): string[] => presetParts(preset, BORN_GUIDE[preset.id] ?? 'none');
+
 export function presetParts(preset: Preset, style: DocStyle): string[] {
   const list = preset.variants?.[style] ?? preset.parts;
   const word = sourcesName(style);

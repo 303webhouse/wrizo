@@ -15,7 +15,7 @@ import { triggerDownload } from '../../store/download';
 import type { Brought } from './presetFile';
 import { noteDoor } from '../../store/alphaRecord';
 import { DECKS } from '../../decks/library';
-import { PRESETS, presetParts } from '../docKinds';
+import { bornParts, PRESETS } from '../docKinds';
 import { DOOR_FAMILY, DOOR_LISTS, isListed, libraryItems, type ListedDoor } from '../doors/doorData';
 import type { BuiltInCard, BuiltInDoor } from './builtInDoors';
 import { nameRead } from '../../store/plainQuotes';
@@ -150,7 +150,7 @@ export function PresetPicker({ bring, title, action, onUse, onDoor, onMakeBuiltI
   // a New Page door's presets: its own five in the rail's order, then the rest of its family
   const pageCards = (d: ListedDoor): BuiltInCard[] => [...DOOR_LISTS[d], ...libraryItems(t, DECKS).filter((x) => x.kind === 'preset' && x.family === DOOR_FAMILY[d] && !(DOOR_LISTS[d] as readonly string[]).includes(x.id)).map((x) => x.id)]
     .flatMap((id) => PRESETS.filter((x) => x.id === id)).map((x) => {
-      const parts = presetParts(x, 'none');
+      const parts = bornParts(x);
       return {
         id: x.id, name: x.label, kind: count(parts.length, 'myPresetCardSectionOne', 'myPresetCardSections'),
         sum: t('myPresetSum').replace('{name}', () => x.label).replace('{facts}', () => count(parts.length, 'myPresetSectionOne', 'myPresetSections')),
