@@ -446,7 +446,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const winW = window.innerWidth;
       // a window scrollbar is not a narrower window: if something above the frame ever makes the window scroll, her sheet keeps its width (a page never resizes while she types)
       const sheetStage = s.width + Math.max(0, winW - root.clientWidth);
-      const atWindow = middleRestFor(pageScaleFor(sheetStage, s.height, 0, winW), sheetStage, winW);   // a middle size: the Page's size, a script's too (Fable, Dec 26, 11:20 pm)
+      // a middle size: the Page's size, a script's too (Fable, Dec 26, 11:20 pm); with something beside it the two share the window as before (11:39 pm)
+      const atScale = pageScaleFor(sheetStage, s.height, 0, winW), atWindow = stage.hasAttribute('data-split') ? atScale : middleRestFor(atScale, sheetStage, winW);
       const rail = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       // under NARROW_W the sheet is as narrow as a prose Page where the rail and it do not fit side by side
       const w = Math.round(PAGE_W_BASE * (winW < NARROW_W ? narrowRestFor(atWindow, winW, rail && rail.width > 0 ? rail.right : 0, menuLane(root.getAttribute('data-theme'))) : atWindow));
@@ -466,7 +467,9 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     const ro = new ResizeObserver(apply);
     ro.observe(stage);
     window.addEventListener('resize', apply);
-    return () => { ro.disconnect(); window.removeEventListener('resize', apply); };
+    const beside = new MutationObserver(apply);   // something came to stand beside the script, or went
+    beside.observe(stage, { attributes: true, attributeFilter: ['data-split'] });
+    return () => { ro.disconnect(); beside.disconnect(); window.removeEventListener('resize', apply); };
   }, [pageKind, hands.tools, hands.tutor]);
   useScriptYield(stageRef, rootRef, pageKind === 'screenplay', hands.tools, hands.tutor);   // a screenplay's page gives a menu its room (store/scriptYield.ts)
   // a screenplay's menu that lies over the sheet (under NARROW_W) goes when she presses her words, as beside a prose Page
