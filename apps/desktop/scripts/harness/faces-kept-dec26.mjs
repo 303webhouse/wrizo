@@ -21,7 +21,9 @@ for (let s = 0; s < 600; s++) {
   throws.push(F.someone(s * 13 + 1, held));
 }
 const stored = (w) => JSON.parse(JSON.stringify(F.faceValue(w)));
-const other = throws.filter((w) => F.toSVG(F.faceOf(stored(w))) !== F.toSVG(w) || F.figureToSVG(F.faceOf(stored(w))) !== F.figureToSVG(w));
+// the drawing's clip and dot names carry a mark of the list it was handed, in the list's own order: the lines are compared with those marks taken off
+const lines = (svg) => svg.replace(/\b(dots|c\d+|f\d+)-[a-z0-9]+/g, '$1');
+const other = throws.filter((w) => lines(F.toSVG(F.faceOf(stored(w)))) !== lines(F.toSVG(w)) || lines(F.figureToSVG(F.faceOf(stored(w)))) !== lines(F.figureToSVG(w)));
 ok('KF1: a kept face, and the whole figure, are drawn as the ones she saw (600 throws)', other.length === 0, { n: other.length, first: other[0], kept: other[0] && stored(other[0]).face });
 const NAMES = ['v', ...F.FACE_PARTS, 'extras', 'age', 'weight'];
 const junk = stored({ ...throws[0], seed: 41, light: 'noir', hand: 'lino', picture: 'data:...', height: 0.9, world: 'noir' });
