@@ -5,6 +5,7 @@
 //   F3  the Export window says 3 pages, its first sheet holds both Sections' words, and the PDF has 3 sheets
 //   F4  this Section alone (PDF of the page): its sheets and numbers are her Page's, and none of the other Section's words
 //   F5  the Scenes tab's page is the running one
+//   F6  the lines above hers read at 3.5 to 1 or better, quieter than hers, in four looks, day and night
 //   T1  television (Teaser, Act One, Act Two, Act Three) keeps a sheet for each: 4, nothing above her lines
 // Red on 31773e9f2. Run: node scripts/harness/fix-film-runs-dec27.mjs (from apps/desktop; Actions or a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -26,7 +27,7 @@ try {
     const ev = (js) => app.evalJs(js), soft = async (e, t = 15000) => { try { await app.waitFor(e, { label: e.slice(0, 60), timeout: t }); return true; } catch { return false; } };
     const shot = async (name) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
     await app.emulateDpr(1, 1366, 900); await app.goto('/');
-    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','0'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','9'); localStorage.setItem('wrizo-theme','machina'); history.replaceState(null, '', '/?reorg=1#/'); true");
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','0'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','9'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-nomad','1'); localStorage.setItem('wrizo-nomad-doors-named','1'); history.replaceState(null, '', '/?reorg=1#/'); true");
     await app.reload();
     await soft("typeof window.wrizoCreateJournalPage === 'function' && !document.querySelector('.wz-splash')", 30000);
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The Salt Road');
@@ -56,7 +57,7 @@ try {
     const window_ = () => ev(`(() => { const d = document.querySelector('[data-export-window]'), s = d?.querySelector('[data-export-sheet="pdf"]'); return { way: d?.getAttribute('data-way') ?? null, says: d?.textContent ?? '', sheet: s ? [...s.querySelectorAll('text')].map((t) => t.textContent).join(' | ') : '' }; })()`);
     const up = await openWindow(); await sleep(600);
     const w = await window_(); await shot('film-export-window');
-    ok('F3a the Export window says 3 pages, and its first sheet holds both Sections\' words', up && /\b3 pages\b/.test(w.says) && w.sheet.includes('ALPHA') && w.sheet.includes('BRAVO'), { up, way: w.way, says: w.says.slice(0, 300), sheet: w.sheet.slice(0, 300) });
+    ok('F3a the Export window says 3 pages, and its first sheet holds both Sections\' words', up && /\b3 pages\b/i.test(w.says) && w.sheet.includes('ALPHA') && w.sheet.includes('BRAVO'), { up, way: w.way, says: w.says.slice(0, 300), sheet: w.sheet.slice(0, 300) });
     await ev("window.__blobs.length = 0; document.querySelector('[data-export-quick=\"pdf-script\"]')?.click(); true");
     await soft("window.__blobs.some((x) => x.type.startsWith('application/pdf'))", 40000);
     const sheets = await ev("(async () => { const x = window.__blobs.filter((q) => q.type.startsWith('application/pdf')).pop(); if (!x) return -1; return (new TextDecoder('latin1').decode(await x.arrayBuffer()).match(/\\/Type \\/Page\\b(?!s)/g) ?? []).length; })()");
@@ -65,7 +66,7 @@ try {
     // F4: this Section alone
     await ev("document.querySelector('[data-export-way=\"pdf-page\"] .wz-export-pick')?.click(); true"); await sleep(1800);
     const one = await window_();
-    ok('F4 the PDF of this Section alone: two sheets, as her Page has, and none of the first Section\'s words', one.way === 'pdf-page' && /\b2 pages\b/.test(one.says) && one.sheet.includes('BRAVO') && !one.sheet.includes('ALPHA'), { way: one.way, says: one.says.slice(0, 300), sheet: one.sheet.slice(0, 300) });
+    ok('F4 the PDF of this Section alone: two sheets, as her Page has, and none of the first Section\'s words', one.way === 'pdf-page' && /\b2 pages\b/i.test(one.says) && one.sheet.includes('BRAVO') && !one.sheet.includes('ALPHA'), { way: one.way, says: one.says.slice(0, 300), sheet: one.sheet.slice(0, 300) });
     await app.keyCombo('Escape'); await sleep(700);
 
     // F5: the Scenes tab's pages, in her Front menu
@@ -76,6 +77,24 @@ try {
     await shot('film-scenes-tab');
     ok('F5 the Scenes tab counts the running pages: the last scene stands on page 3', Array.isArray(at) && at[at.length - 1].replace(/\D/g, '') === '3', at);
 
+    // F6: the lines above hers are quiet and still read, in four looks, day and night
+    await app.keyCombo('Escape'); await open('f2');
+    const inks = [];
+    for (const theme of ['machina', 'plateau', 'flux', 'nomad']) for (const room of ['light', 'dark']) {
+      await ev(`window.wrizoTheme.set('${theme}'); document.documentElement.setAttribute('data-room', '${room}'); true`); await sleep(1100);
+      inks.push(await ev(`(() => { const rgb = (c) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return c.startsWith('color(') ? n.slice(0, 3) : n.slice(0, 3).map((v) => v / 255); };
+        const lum = (c) => rgb(c).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round(10 * (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) / 10; };
+        const sheet = document.querySelector('.script-sheet'), above = sheet.querySelector('.wz-script-above'), own = sheet.querySelector('.script-el[data-doc-index]');
+        if (!above || !own) return { look: '${theme} ${room}', none: true };
+        const paper = getComputedStyle(sheet).backgroundColor;
+        return { look: '${theme} ${room}', above: ratio(getComputedStyle(above).color, paper), hers: ratio(getComputedStyle(own).color, paper), seen: getComputedStyle(above).opacity }; })()`));
+      await shot(`film-above-${theme}-${room}`);
+    }
+    console.log('inks ' + JSON.stringify(inks));
+    ok('F6 the lines above hers read at 3.5 to 1 or better and quieter than hers, in four looks, day and night', inks.every((x) => !x.none && x.seen === '1' && x.above >= 3.5 && x.hers >= x.above * 1.25), inks);
+    await ev("window.wrizoTheme.set('machina'); document.documentElement.removeAttribute('data-room'); true"); await sleep(800);
+
     // T1: television keeps a sheet for each act
     await open('t1'); const t1 = await page();
     await open('t2'); const t2 = await page();
@@ -83,5 +102,5 @@ try {
   });
 } catch (e) { ok('the run ended by itself', false, String(e?.stack || e).slice(0, 500)); }
 const fails = checks.filter((x) => !x).length;
-console.log(`\nFIX-FILM-RUNS-DEC27 VERIFY: ${fails || checks.length < 7 ? 'FAIL' : 'PASS'} (${checks.length - fails}/${checks.length})`);
-process.exit(fails || checks.length < 7 ? 1 : 0);
+console.log(`\nFIX-FILM-RUNS-DEC27 VERIFY: ${fails || checks.length < 8 ? 'FAIL' : 'PASS'} (${checks.length - fails}/${checks.length})`);
+process.exit(fails || checks.length < 8 ? 1 : 0);

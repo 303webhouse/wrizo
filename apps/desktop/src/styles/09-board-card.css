@@ -271,7 +271,8 @@
   min-height:1em;            /* an empty element is exactly one line */
 }
 /* a film runs on: the lines of the Sections before hers on a sheet they share stand quietly, in their own places (components/ScriptEditor.tsx) */
-.wz-script-above{ opacity:.35; user-select:none; cursor:default; }
+/* quiet, and still read: the sheet's own ink most of the way to its paper, so it holds in every look, day and night (Fable, Dec 27: .35 of her ink was about 2 to 1) */
+.wz-script-above{ color:color-mix(in srgb, var(--ink-on-paper) 62%, var(--paper)); user-select:none; cursor:default; }
 /* the first element of a page contributes no space above it: here at document start, and the paginator applies the same rule at every page top (store/scriptLedger.ts reports intrinsic spacing, so it stays position-independent); it also keeps the sheet from being pushed down by a first child's margin [board-card §11] */
 /* SC2 S4 — THE SELECTOR FOLLOWS THE DOM SHAPE, and this is the case the S2b
    handoff flagged to VERIFY rather than assume. The page number is the sheet's
