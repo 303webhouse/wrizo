@@ -112,7 +112,7 @@ export function framesOf(title: string | null, sections: readonly DocPart[], tex
     const newPage = prev !== null && (alone || turned || !!p.ownPage || !sameSetup(prev, p.setup));
     const flowGap = prev !== null && !newPage;
     let lead = 0;
-    const titled = title !== null && prev === null && !(p.titlePage && texts[i]!.trim()) && !p.own;
+    const titled = title !== null && prev === null && !((p.titlePage || p.name.trim().toLowerCase() === 'front matter') && texts[i]!.trim()) && !p.own;   // (publishingText.ts coveredTitle)
     if (titled) lead += paper ? over(p.setup, WORD_FACE) : headingPitch(1, WORD_FACE, p.setup);
     // her name a third down the page it begins (the first page's title with it), as the files set it
     const third = p.nameThird && holds(p, texts[i]!) && !p.titlePage && (prev === null ? title !== null || (!!p.name && !p.bare) : !!p.name && !p.bare && (!!p.ownPage || alone));
