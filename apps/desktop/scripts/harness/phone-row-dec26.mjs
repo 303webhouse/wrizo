@@ -78,7 +78,8 @@ try {
     await goto('#/desk');
     await tap('[data-row4] [data-menu]');
     const open = await js("({ rows: [...document.querySelectorAll('[data-menu-row]')].map((e) => e.dataset.menuRow), fog: !!document.querySelector('[data-fog]'), expanded: document.querySelector('[data-row4] [data-menu]')?.getAttribute('aria-expanded'), inside: [...document.querySelectorAll('[data-menu-row]')].every((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.right <= innerWidth + 0.5 && r.height >= 40; }) })");
-    await tap('[data-fog]');
+    for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: 24, y: 70, button: 'left', clickCount: 1 });   // her faded page, clear of the list
+    await sleep(350);
     const shut = await js("!document.querySelector('[data-menu-row]') && !document.querySelector('[data-fog]')");
     ok('R5 Menu: New, Open, Notes, Pages, Search rise out of it over her faded words; a press on them shuts it', open.rows.join() === 'new,open,notes,pages,search' && open.fog && open.expanded === 'true' && open.inside && shut, { open, shut });
     await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="notes"]');

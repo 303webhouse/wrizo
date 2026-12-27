@@ -1,0 +1,65 @@
+// ONE ROW, FOUR BUTTONS, AND THE LIST THE FOURTH OPENS (MOBILE-B; Fable's phone brief, Dec 26, sections 1 and 2; Nick 4:18 and 4:26 pm). The same row at the foot of every screen: what she can do here,
+// then Menu. A button that cannot work here yet is not drawn, and the row stays centred. The shapes and colours are the mock-up's (phone-note: foot.css, foot.js), worn by mobile.css from the look on <html>:
+// Arbor's angled squares, Machina's one bar, Flux's boxes on a beam, Nomad's signs in circles with no word (a long press says the name).
+import { useState, type ReactNode } from 'react';
+import type { DeskTermId } from '../store/lexicon/terms';
+import { RowMark, type MarkName } from './rowMarks';
+
+export type RowButton = { key: string; word: string; mark: MarkName; onPress: () => void; data?: Record<string, string>; className?: string };
+type MenuRow = { key: string; word: DeskTermId; mark: MarkName; onPress?: () => void; opens?: 'new'; gap?: boolean };
+
+export function PhoneRow({ t, buttons, onNote, onPage, onOpen, onNotes, onPages, onSearch }: {
+  t: (term: DeskTermId) => string; buttons: RowButton[];
+  onNote: () => void; onPage: () => void; onOpen: () => void; onNotes: () => void; onPages: () => void; onSearch: () => void;
+}): ReactNode {
+  const [sub, setSub] = useState<'list' | 'new' | null>(null);
+  const shut = () => setSub(null);
+  const go = (act: () => void) => { shut(); act(); };
+  const list: MenuRow[] = [
+    { key: 'new', word: 'mobileNew', mark: 'plus', opens: 'new' },
+    { key: 'open', word: 'mobileOpen', mark: 'open', onPress: onOpen },
+    { key: 'notes', word: 'drawerPlaceNotes', mark: 'notes', onPress: onNotes, gap: true },
+    { key: 'pages', word: 'mobilePages', mark: 'pages', onPress: onPages },
+    { key: 'search', word: 'mobileSearch', mark: 'find', onPress: onSearch },
+  ];
+  // New keeps its own row, lit, nearest the thumb; what it opens stands above it
+  const news: MenuRow[] = [
+    { key: 'note', word: 'mobileNote', mark: 'notes', onPress: onNote },
+    { key: 'page', word: 'mobilePage', mark: 'pages', onPress: onPage },
+    { key: 'new', word: 'mobileNew', mark: 'plus', onPress: () => setSub('list'), gap: true },
+  ];
+  const rows = sub === 'new' ? news : list;
+  const n = rows.length;
+  let lift = 0;
+  const step = rows.map(() => 0);   // Arbor: a ladder of squares sharing their edges, one step for each row and one more at each gap
+  for (let i = n - 1; i >= 0; i -= 1) { step[i] = n - 1 - i + lift; if (rows[i]!.gap) lift += 1; }
+  return (
+    <>
+      <div className="mc-under" aria-hidden="true" />
+      {sub && <div className="mc-fog" data-fog onClick={shut} />}
+      {sub && (
+        <div className="mc-list4" role="menu" aria-label={t('mobileMenu')} onKeyDown={(e) => { if (e.key === 'Escape') shut(); }}>
+          {rows.map((r, i) => (
+            <button key={r.key} type="button" role="menuitem" data-menu-row={r.key} data-side={step[i]! % 2 ? 'near' : 'far'} style={{ ['--step' as string]: step[i] }}
+              className={`mc-li4${r.gap ? ' mc-gap' : ''}${sub === 'new' && r.key === 'new' ? ' mc-lit' : ''}`}
+              onClick={() => { if (r.opens) setSub(r.opens); else if (sub === 'new' && r.key === 'new') setSub('list'); else go(r.onPress!); }}>
+              <span className="mc-fx"><RowMark name={r.mark} /></span><span className="mc-nm">{t(r.word)}</span>
+            </button>
+          ))}
+          <i className="mc-beam" aria-hidden="true" />
+        </div>
+      )}
+      <nav className="mc-row4" aria-label="Wrizo" data-row4>
+        <i className="mc-beam" aria-hidden="true" />
+        {buttons.map((b) => (
+          <button key={b.key} type="button" className={`mc-b4 ${b.className ?? ''}`} aria-label={b.word} title={b.word} {...b.data} onClick={() => { shut(); b.onPress(); }}>
+            <span className="mc-fx"><RowMark name={b.mark} /></span><span className="mc-wd">{b.word}</span>
+          </button>
+        ))}
+        <button type="button" className={`mc-b4${sub ? ' mc-lit' : ''}`} data-menu aria-haspopup="menu" aria-expanded={!!sub} aria-label={t('mobileMenu')} title={t('mobileMenu')} onClick={() => setSub(sub ? null : 'list')}>
+          <span className="mc-fx"><RowMark name="menu" /></span><span className="mc-wd">{t('mobileMenu')}</span>
+        </button>
+      </nav>
+    </>
+  );
+}

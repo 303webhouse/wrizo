@@ -1,0 +1,33 @@
+// THE ROW'S SIGNS (MOBILE-B; from the phone mock-up, foot.js). Each is drawn twice, and mobile.css shows the one the look wears: a thin line sign (Arbor, Machina, Flux), and Nomad's own signs, the desktop's,
+// in the same hand. Decoration only: the button carries the name.
+import type { ReactNode } from 'react';
+
+const F = { fill: 'currentColor', stroke: 'none' } as const;
+const LINE = {
+  plus: <path d="M12 4.5v15M4.5 12h15" />,
+  cam: <><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
+  menu: <path d="M4.6 7h14.8M4.6 12h14.8M4.6 17h14.8" />,
+  notes: <><path d="M4.8 4.8h14.4v9.4l-5 5H4.8z" /><path d="M19.2 14.2h-5v5" /><path d="M8.2 9h7.6M8.2 12.6h3.8" /></>,
+  pages: <><path d="M6.6 3.8h7.2l4 4v12.4H6.6z" /><path d="M13.8 3.8v4h4" /><path d="M9.6 12.2h5M9.6 15.6h5" /></>,
+  find: <><circle cx="11" cy="11" r="6" /><path d="M16 16l4.5 4.5" /></>,
+  open: <><path d="M4 18.6V6.4h5.4l2 2.4H20v9.8z" /><path d="M4 11.4h16" /></>,
+};
+const NOMAD: Record<keyof typeof LINE, ReactNode> = {
+  plus: <><circle cx="12" cy="4.5" r="2.25" {...F} /><circle cx="12" cy="19.5" r="2.25" {...F} /><circle cx="4.5" cy="12" r="2.25" {...F} /><circle cx="19.5" cy="12" r="2.25" {...F} /><circle cx="12" cy="12" r="2.75" {...F} /></>,
+  cam: <><rect x="3.75" y="3.75" width="16.5" height="16.5" /><path d="M3.75 14.75L20.25 14.75" /><circle cx="8.75" cy="9.5" r="2.25" {...F} /></>,
+  menu: <><path d="M9.5 5.5H21.5M9.5 12H21.5M9.5 18.5H21.5" /><circle cx="4.5" cy="5.5" r="2.25" {...F} /><circle cx="4.5" cy="12" r="2.25" {...F} /><circle cx="4.5" cy="18.5" r="2.25" {...F} /></>,
+  notes: <><path d="M5 4L5 20M9.67 4L9.67 20M14.33 4L14.33 20M19 4L19 20M2 17L22 7" /></>,
+  pages: <><rect x="9" y="3.75" width="6" height="6" /><rect x="3.75" y="14.25" width="6" height="6" /><rect x="14.25" y="14.25" width="6" height="6" /></>,
+  find: <><circle cx="12" cy="12" r="8" strokeDasharray="2.8 1.4" /><circle cx="12" cy="12" r="2.75" {...F} /></>,
+  open: <><path d="M8 4L4 4L4 20L8 20M16 4L20 4L20 20L16 20" /><circle cx="12" cy="12" r="2.75" {...F} /></>,
+};
+export type MarkName = keyof typeof LINE;
+
+export function RowMark({ name }: { name: MarkName }): ReactNode {
+  return (
+    <>
+      <svg className="mc-mk-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.55} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{LINE[name]}</svg>
+      <svg className="mc-mk-nomad" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true" focusable="false">{NOMAD[name]}</svg>
+    </>
+  );
+}
