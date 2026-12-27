@@ -10,7 +10,7 @@ import { subscribe } from '../store/persistence';
 import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { getWriteQuiet } from '../flux3/jackIn';
 import { fillPictures } from '../store/figureArt';
-import { chosenParts, paperGuide, publicationText } from './publishingText';
+import { chosenParts, paperGuide, publicationText, sheetful } from './publishingText';
 import { homeOf, readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationPrint, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, wordWillAsk, downloadProsePdf, downloadEpub, downloadPublication, copyPublication, commentsOf, type PubDoc } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
@@ -195,16 +195,16 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
     return () => { live = false; };
   }, [way, seen, offKey, plan, none]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the other four ways show the file's own beginning, by the writer the file is made by (Word takes the web page's words, laid the same): its title, the Plan if it goes, the first Section under its name. Cut after a sheetful, so a long Section draws no more than that.
+  // the other four ways show the file's own beginning, by the writer the file is made by (Word takes the web page's words, laid the same): its title, the Plan if it goes, her ticked Sections from the first until the sheet is full (publishingText.ts sheetful). Cut after a sheetful, so a long Section draws no more than that.
   const opens = useMemo(() => {
     if (!doc || way === 'pdf' || way === 'epub') return '';
     const off2 = pickOff(entryId);
-    // its first Section as the whole file makes it: a list that builds itself lists what goes out with it, so it is built here from all of that, never from itself alone (which lists nothing, and showed a blank page)
+    // as the whole file makes them: a list that builds itself lists what goes out with it, so it is built here from all of that, never from the few on the sheet (which lists nothing of the rest)
     const web = way === 'docx' || way === 'html';
     const all = chosenParts((seen ?? doc).parts, (seen ?? doc).parts.filter((p) => !off2.has(p.id)).map((p) => p.id));
-    // (her Map and her Family Tree write nothing where words alone go: the beginning shown there is the first Section that does)
-    const one = (web ? all : all.filter((p) => !p.pictured && !(p.bare && !p[way === 'txt' ? 'txt' : 'md'].trim()))).slice(0, 1).map((p) => ({ ...p, builds: undefined }));
-    const text = publicationText(doc.title, one, web ? 'html' : way, null, planNow()).content;
+    // (her Map and her Family Tree write nothing where words alone go: the beginning shown there is of the Sections that do)
+    const few = sheetful(web ? all : all.filter((p) => !p.pictured && !(p.bare && !p[way === 'txt' ? 'txt' : 'md'].trim())), web ? 'html' : way, SHEETFUL);
+    const text = publicationText(doc.title, few, web ? 'html' : way, null, planNow()).content;
     if (!web) return text.slice(0, SHEETFUL);
     // a picture's own letters are not words on the sheet: the cut is measured without them, or one drawing ends the sheetful
     const held: string[] = [], light = text.replace(/data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+/g, (u) => `wz-held:${held.push(u) - 1};`);

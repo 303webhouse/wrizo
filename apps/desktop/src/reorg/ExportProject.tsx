@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { fillPictures } from '../store/figureArt';
-import { chosenParts, paperGuide, publicationText } from './publishingText';
+import { chosenParts, paperGuide, publicationText, sheetful } from './publishingText';
 import { copyPublication, downloadEpub, downloadProsePdf, downloadPublication, downloadWord, publicationPages, publicationPrint } from './publishing';
 import { readProject, readScripts } from './publishProject';
 import ExportProjectScripts from './ExportProjectScripts';
@@ -87,14 +87,13 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
     void import('./publishEpub').then((m) => m.epubOpening(doc, ids, null)).then((html) => { if (live) setBook(html); }, () => { if (live) setBook(''); });
     return () => { live = false; };
   }, [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
-  // the other four ways show the file's own beginning, by the writer the file is made by: its title, the first Page's name and its first words
+  // the other four ways show the file's own beginning, by the writer the file is made by: its title, then her ticked Sections from the first until the sheet is full (publishingText.ts sheetful)
   const opens = useMemo(() => {
     if (!doc || none || way === 'pdf' || way === 'epub') return '';
     const web = way === 'docx' || way === 'html';
     const all = chosenParts(doc.parts, ids);
-    const first = all.findIndex((p) => (p[way === 'txt' ? 'txt' : way === 'md' ? 'md' : 'html'] ?? '').trim() !== '');
-    const some = all.slice(0, Math.max(1, first + 1)).map((p) => ({ ...p, builds: undefined }));
-    const text = publicationText(doc.title, some, web ? 'html' : way, null).content;
+    const few = sheetful(all, way === 'txt' ? 'txt' : way === 'md' ? 'md' : 'html', SHEETFUL);
+    const text = publicationText(doc.title, few, web ? 'html' : way, null).content;
     const end = web ? text.indexOf('</p>', SHEETFUL) : -1;
     return web ? (end < 0 ? text : text.slice(0, end + 4)) : text.slice(0, SHEETFUL);
   }, [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
