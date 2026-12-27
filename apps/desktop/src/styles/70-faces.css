@@ -1,0 +1,64 @@
+/* THE FACES WINDOW (INK; studio/faces/FacesWindow.tsx; Fable's cast\brief.md, section 3). Over the app, in the frame of the Export window: each look's own surfaces and inks. The ground behind the faces is the
+   look's own paper. Its CSS comes with the window's own file and never before. */
+.wz-faces-over{ position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); }
+.wz-faces{ position:relative; box-sizing:border-box; width:min(1600px, calc(100vw - 76px)); height:min(980px, calc(100vh - 68px)); display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-hi); border:1px solid var(--ink-border); box-shadow:0 30px 80px rgba(0,0,0,.45); font-size:var(--sz-menu-row-words); }
+.wz-faces:focus, .wz-faces:focus-visible{ outline:none; }
+:root[data-arbor2][data-theme='plateau'] .wz-faces{ border-radius:8px; }
+:root[data-theme='nomad'] .wz-faces{ border-radius:0; }
+:root[data-flux3][data-theme='flux'] .wz-faces{ border-color:color-mix(in srgb, var(--flux-glow) 55%, var(--chrome-surface)); text-transform:uppercase; letter-spacing:.04em; }
+:root[data-flux3][data-theme='flux'] .wz-faces button{ text-transform:uppercase; letter-spacing:inherit; }
+.wz-faces button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+.wz-faces button:focus-visible, .wz-faces input:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+.wz-faces-head{ flex:none; display:flex; align-items:center; gap:14px; height:64px; padding:0 28px; border-bottom:1px solid var(--ink-border); }
+.wz-faces-head b{ font-size:var(--sz-menu-label); letter-spacing:.12em; text-transform:uppercase; }
+.wz-faces .wz-faces-x{ margin-left:auto; width:var(--sz-btn-h); height:var(--sz-btn-h); font-size:18px; }
+.wz-faces-btn{ display:inline-flex; align-items:center; justify-content:center; height:var(--sz-btn-h); }
+.wz-faces .wz-faces-btn{ padding:0 18px; border:1px solid var(--ink-border); white-space:nowrap; }
+/* they walk in */
+.wz-faces-walk{ flex:1; min-height:0; display:flex; flex-direction:column; padding:14px 28px 18px; }
+.wz-faces-ask{ flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.wz-faces-ask p{ margin:0 0 12px; font-size:calc(var(--sz-menu-row-words) + 5px); }
+.wz-faces-ask small{ display:block; margin-top:2px; font-size:var(--sz-menu-row-words); color:var(--text-mid); }
+.wz-faces-walkbox{ flex:1; min-height:0; }
+.wz-faces-nine{ display:grid; gap:12px; height:100%; }
+.wz-faces .wz-faces-face{ position:relative; display:block; width:100%; height:100%; min-width:0; min-height:0; background:var(--paper); overflow:hidden; border-radius:3px; }
+.wz-faces-face > canvas, .wz-faces-stage > canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.wz-faces-face::after{ content:""; position:absolute; inset:0; border:3px solid transparent; border-radius:3px; pointer-events:none; }
+.wz-faces-face[aria-pressed='true']::after{ border-color:var(--brass); }
+.wz-faces-face:focus-visible::after{ border-color:var(--brass); }
+/* one stands */
+.wz-faces-one{ flex:1; min-height:0; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:0 26px; padding:16px 28px; }
+.wz-faces .wz-faces-stage{ position:relative; align-self:start; height:100%; max-width:46vw; aspect-ratio:408 / 430; background:var(--paper); overflow:hidden; border-radius:4px; cursor:pointer; }
+.wz-faces-hint{ position:absolute; left:14px; top:12px; font-size:var(--sz-menu-row-words); color:var(--text-hi); background:var(--chrome-surface); border:1px solid var(--ink-border); padding:6px 11px; border-radius:16px; }
+.wz-faces-spot{ position:absolute; border:2px solid var(--brass); border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; animation:wz-faces-spot .5s ease-out; }
+@keyframes wz-faces-spot{ from{ transform:translate(-50%,-50%) scale(1.35); } }
+@media (prefers-reduced-motion:reduce){ .wz-faces-spot{ animation:none; } }
+.wz-faces-side{ display:flex; flex-direction:column; min-height:0; min-width:0; }
+.wz-faces-parts{ flex:none; display:flex; flex-wrap:wrap; gap:6px; padding-bottom:14px; }
+.wz-faces .wz-faces-chip{ position:relative; height:var(--sz-btn-h); padding:0 14px; border:1px solid var(--ink-border); border-radius:999px; white-space:nowrap; }
+.wz-faces .wz-faces-chip[aria-pressed='true']{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
+.wz-faces-chip[data-held]::before{ content:""; position:absolute; right:6px; top:5px; width:5px; height:5px; border-radius:50%; background:var(--brass); }
+.wz-faces-picks{ flex:1; min-height:0; overflow:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; align-content:start; padding:3px; }
+.wz-faces .wz-faces-picks .wz-faces-face{ height:auto; aspect-ratio:408 / 430; }
+/* the foot: age, the four lights, Roll, Keep */
+.wz-faces-foot{ flex:none; display:flex; align-items:center; gap:18px; border-top:1px solid var(--ink-border); padding:12px 28px; }
+.wz-faces-age{ display:flex; align-items:center; gap:11px; width:min(420px, 30vw); }
+.wz-faces-age input{ flex:1; min-width:60px; accent-color:var(--brass); }
+.wz-faces-age output{ min-width:2.4em; font-variant-numeric:tabular-nums; }
+.wz-faces-lights{ display:flex; gap:6px; }
+.wz-faces .wz-faces-light{ width:42px; height:var(--sz-btn-h); border:1px solid var(--ink-border); border-radius:999px; display:grid; place-items:center; }
+.wz-faces .wz-faces-light[aria-pressed='true']{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
+.wz-faces-rest{ flex:1; }
+/* a narrow or upright screen: the whole of it; he stands on top, the words scroll in a row */
+@media (max-width:899px){
+  .wz-faces{ width:100vw; height:100vh; height:100dvh; border:0; border-radius:0; }
+  .wz-faces-head{ height:52px; padding:0 14px; }
+  .wz-faces-walk{ padding:10px 12px; }
+  .wz-faces-one{ display:flex; flex-direction:column; padding:0; }
+  .wz-faces .wz-faces-stage{ flex:none; align-self:center; height:44%; max-width:100%; border-radius:0; }
+  .wz-faces-parts{ flex-wrap:nowrap; overflow-x:auto; padding:10px 12px; scrollbar-width:none; }
+  .wz-faces-side{ flex:1; }
+  .wz-faces-picks{ grid-template-columns:repeat(4, minmax(0, 1fr)); gap:7px; padding:3px 12px 10px; }
+  .wz-faces-foot{ flex-wrap:wrap; gap:10px; padding:10px 14px; }
+  .wz-faces-age{ width:100%; }
+}

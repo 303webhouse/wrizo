@@ -3,7 +3,7 @@
 import type { DeskTermId } from '../../store/lexicon/terms';
 
 export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find' | 'card' | 'line' | 'picture' | 'graph';
-export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'script' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags' | 'copies' | 'curl' | 'chart';
+export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'script' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags' | 'copies' | 'curl' | 'chart' | 'faces';
 /** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names, a Page in a Project with a World, a Board of any kind (a Map too), a Page with a Style Guide (a paper or an article), a paper. */
 export type FindNeeds = 'page' | 'board' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out' | 'world' | 'styled' | 'paper';
 
@@ -184,7 +184,9 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('goal', 'findWordGoal', ['stripSettings', 'findSession'], 'check', ['word goal', 'goal', 'timer', 'word count', 'sprint', 'progress', 'stats', 'statistics', 'streak', 'how many words', 'pomodoro'], { press: [rail('settings'), '[data-session-fold]'], needs: 'page' }),   // (a Board has no Session)
   tool('rename', 'scriptRename', ['reorgMiddleNames'], 'replace', ['rename', 'rename everywhere', 'change a name'], { press: [front('names')], light: '[data-cast-rename]', elsewhere: middle('names'), needs: 'names' }),
   tool('forge', 'castForge', ['reorgMiddleNames'], 'people', ['name forge', 'name ideas', 'make up a name', 'name generator', 'random name', 'dice'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
-  tool('silhouettes', 'diceSil', ['reorgMiddleNames'], 'people', ['silhouettes', 'portrait', 'figure of a person'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
+  // FACES (INK; on waits/faces): it stands where Silhouettes stood, under her word for it too, and opens its window from anywhere. As it stood, verbatim:
+  //> tool('silhouettes', 'diceSil', ['reorgMiddleNames'], 'people', ['silhouettes', 'portrait', 'figure of a person'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
+  tool('silhouettes', 'facesDoor', ['reorgMiddleNames'], 'people', ['faces', 'face', 'silhouettes', 'portrait', 'figure of a person'], { go: 'faces' }),
   tool('terrain', 'terrainDoor', ['findMap'], 'board', ['terrain', 'randomize', 'land', 'mountains', 'coast'], { light: '[data-map-tool="land"]', needs: 'map' }),
   tool('dictate', 'dictate', ['findPageFoot'], 'voice', ['dictate', 'speak', 'voice typing', 'talk to type', 'dictation', 'microphone'], { light: '.wz-dictate', needs: 'page' }),
   tool('analyze', 'analyzeName', ['findFeedback'], 'check', ['analyze', 'analyse', 'my project', 'report'], { press: [back('tutor'), '.wz-fb-foot-head'], light: '[data-analyze-card]', needs: 'page' }),   // (a Board's Checks have it not)
