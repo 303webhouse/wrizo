@@ -1321,7 +1321,7 @@ export function BoardEditor({ id }: { id: string }) {
   // no brushes over a star chart or a town (MAPS), however it came back
   useEffect(() => { if (mapTool === 'draw' && sceneKind(mapLand.held)) takeMapTool(null); }, [mapTool, mapLand.held]);
   const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); }, showCard: (boxId) => { setSelectedId(boxId); if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(boxId); } });
-  useFacesKeeper(isSystemBoard ? undefined : diceHost.keep);   // Faces, asked for from Find on this Board, keeps here
+  useFacesKeeper(isSystemBoard ? undefined : diceHost.keep, id, setBoxes);   // Faces, asked for from Find on this Board, keeps here
 
   // a Person's Portrait and a House's mark at the left of their Cards (reorg/boardFace.tsx): read once for the Board's Cards as they stand, never at a drag's every frame
   const faces = useMemo(() => boardFaces(boxes, id), [boxes, id]);
