@@ -1,7 +1,7 @@
 // THE TIMELINE OF A BOARD, ON ITS LINE (Fable, Dec 26; reorg/timeline/TimelineView.tsx). A Board's "Timeline" showed her events as loose Cards and no When. It is a view of its own now, and a Board of events opens on it.
 //   T1  every look, both sizes: Timeline stands first and is on; every event stands on the line in the Board's own order with her When at its mark; neighbours with one When share a mark, one with none has a hollow mark
 //   T2  ...and nothing lies over another thing, nothing is cut: the events, the Whens, the marks, the +
-//   T3  a + between two marks: a new event there, the caret in its When; what she types stands at its mark. The Card's square: a new one at the end
+//   T3  a + between two marks: a new event there, the caret in its words, Tab to its When; what she types stands at its mark. The Card's square: a new one at the end
 //   T4  a drag along the line moves an event in the Board's order and leaves its When; one Undo puts it back; Escape under a drag moves nothing
 //   T5  a When pressed and typed is written on every event at that mark; one Undo
 //   T6  by the keyboard: the arrows along the events, Alt and an arrow moves one, Enter opens its Card, Escape comes back to it
@@ -63,9 +63,12 @@ try {
 
     await boot('machina', 1920, 970); await open('ev');
     if (!(await ev("!!document.querySelector('[data-timeline]')"))) { for (const t of ['T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T11', 'T12']) ok(`${t} there is no line`, false); return; }
-    await press('[data-timeline-add="1"]', 1000); const at3 = await ev("({ field: !!document.activeElement?.closest?.('[data-card-field=\"when\"]'), order: " + ORDER + " })"); await app.typeKeys('Ledger 380'); await sleep(300); await key('Escape'); await sleep(500); const w3 = await ev(WHENS), n3 = await ev(ORDER);
+    await press('[data-timeline-add="1"]', 1000); const at3 = await ev("({ field: !!document.activeElement?.closest?.('.board-popup-editor'), order: " + ORDER + " })"); await app.key('Tab'); await sleep(400); at3.tab = await ev("!!document.activeElement?.closest?.('[data-card-field=\"when\"]')"); await app.typeKeys('Ledger 380'); await sleep(300); await key('Escape'); await sleep(500); const w3 = await ev(WHENS), n3 = await ev(ORDER);
     await press('[data-board-edge="card"]', 900); const o3 = await ev(ORDER); await key('Escape'); await sleep(400);
-    ok('T3 a + puts a new event there with the caret in its When, and what she types stands at its mark; the Card square puts one at the end', at3.field && n3.split(' ').length === 7 && n3.split(' ')[0] === 'abbey' && n3.split(' ')[2] === 'flood' && w3.startsWith('Ledger 371 | Ledger 380 | Ledger 398') && o3.split(' ').length === 8 && o3.startsWith(n3), { at3, w3, n3, o3 });
+    // PARKED (VISUAL-B, Dec 26; Fable: a new event opens with her caret in its words, as every Card does; Tab takes her to its When). As it stood, the two lines:
+    //> await press('[data-timeline-add="1"]', 1000); const at3 = await ev("({ field: !!document.activeElement?.closest?.('[data-card-field=\"when\"]'), order: " + ORDER + " })"); await app.typeKeys('Ledger 380'); await sleep(300); await key('Escape'); await sleep(500); const w3 = await ev(WHENS), n3 = await ev(ORDER);
+    //> ok('T3 a + puts a new event there with the caret in its When, and what she types stands at its mark; the Card square puts one at the end', at3.field && n3.split(' ').length === 7 && n3.split(' ')[0] === 'abbey' && n3.split(' ')[2] === 'flood' && w3.startsWith('Ledger 371 | Ledger 380 | Ledger 398') && o3.split(' ').length === 8 && o3.startsWith(n3), { at3, w3, n3, o3 });
+    ok('T3 a + puts a new event there with the caret in its words, Tab takes her to its When, and what she types stands at its mark; the Card square puts one at the end', at3.field && at3.tab && n3.split(' ').length === 7 && n3.split(' ')[0] === 'abbey' && n3.split(' ')[2] === 'flood' && w3.startsWith('Ledger 371 | Ledger 380 | Ledger 398') && o3.split(' ').length === 8 && o3.startsWith(n3), { at3, w3, n3, o3 });
 
     await boot('machina', 1920, 970); await open('ev'); const o0 = await ev(ORDER), h0 = await ev(WHENS);
     await drag('home', '[data-timeline-add="1"]'); const o4 = await ev(ORDER), h4 = await ev(WHENS); await key('z', { ctrl: true }); const back4 = await ev(ORDER); await drag('missing', '[data-timeline-add="1"]', 'Escape'); const esc4 = await ev(ORDER), dlg4 = await ev("!!document.querySelector('[role=\"dialog\"]')");

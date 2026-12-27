@@ -475,7 +475,9 @@ await withHarness(async (app) => {
   // the dialog's own focusable elements.
   const focusTrapProof = await app.evalJs(`(() => {
     const dialog = document.querySelector('.board-popup');
-    const focusable = [...dialog.querySelectorAll('button:not(:disabled), [contenteditable="true"]')];
+    // PARKED (VISUAL-B, Dec 26; Fable: an opened Card says her own words first, so Kind's list now stands after the words and is the last thing Tab reaches). As it stood:
+    //> const focusable = [...dialog.querySelectorAll('button:not(:disabled), [contenteditable="true"]')];
+    const focusable = [...dialog.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), [contenteditable="true"]')];   // the popup's own list (BoardCardPopup.tsx)
     const first = focusable[0], last = focusable[focusable.length - 1];
     last.focus();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));

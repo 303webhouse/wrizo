@@ -32,6 +32,10 @@
 .board-storyboard .board-lanes--one > .board-lane{ flex:1 1 auto; max-width:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px; align-items:stretch; }
 .board-storyboard .board-lanes--one > .board-lane > .board-lane-title{ grid-column:1 / -1; margin:0; }
 .board-storyboard .board-lanes--one .board-sb-card{ margin:0; align-content:space-between; }
+/* A CARD HAS A HEAD (Fable, Dec 26): her first line, where more stands under it, at 600; a person's and a place's name the same (store/cardHead.ts wraps it: the line is hers, never where the screen turns it) */
+.wz-head{ font-weight:600; }
+:root:root .wz-tl-event > .wz-tl-name:not([data-head]){ font-weight:400; }   /* on the Timeline a lone line is no head */
+:root:root .wz-tl-event > .wz-tl-name[data-head]{ font-weight:600; }
 .board-storyboard .board-sb-card-label{ --sb-words:round(nearest, calc(13px + 4px * var(--wz-t, 0)), .5px); font-family:var(--font-prose); font-weight:400; letter-spacing:0; font-size:var(--sb-words); line-height:1.45; max-height:calc(8 * 1.45em); white-space:pre-line; text-overflow:clip; overflow:hidden; overflow-wrap:anywhere; }
 :root[data-theme='plateau'] .board-storyboard .board-sb-card-label{ --sb-words:round(nearest, calc(13px + 5px * var(--wz-t, 0)), .5px); }
 :root .wz-split-board-list .board-storyboard .board-sb-card-label{ --sb-words:round(nearest, calc(13px + 2px * var(--wz-t, 0)), .5px); }

@@ -54,12 +54,17 @@ try { await withHarness(async (app) => {
   if (!(await press('[data-world-first="timeline"]', 1500))) await press('[data-world-add="timeline"]', 1500);
   const where = await ev("(() => { const w = document.querySelector('[role=dialog] .board-popup-editor'), f = document.querySelector('[role=dialog] [data-card-field=when] input'); if (!w) return null; const r = w.getBoundingClientRect(), after = getComputedStyle(w, '::after').content; return { prompt: w.getAttribute('data-prompt'), empty: w.hasAttribute('data-body-empty'), after, h: Math.round(r.height), when: !!f && document.activeElement === f }; })()");
   ok('E1 a new event shows where its words go', !!where && !!where.prompt && where.empty && where.h > 20 && /What happened here\?/.test(where.after), J(where));
+  // PARKED (VISUAL-B, Dec 26; Fable: her caret opens in the words; Tab takes her on to its When). As it stood:
+  //> await type('Ledger 371'); await app.key('Enter'); await sleep(400); await type('The Glass Abbey is founded');
+  await type('The Glass Abbey');
+  await app.key('Tab');
+  await sleep(300);
   await type('Ledger 371');
   await app.key('Enter');
   await sleep(400);
-  await type('The Glass Abbey is founded');
+  await type(' is founded');
   const got = await ev("(() => { const w = document.querySelector('[role=dialog] .board-popup-editor'), f = document.querySelector('[role=dialog] [data-card-field=when] input'); return { when: f && f.value, words: w && w.textContent }; })()");
-  ok('E2 Enter in When takes her to the words', !!got && got.when === 'Ledger 371' && got.words === 'The Glass Abbey is founded', J(got));
+  ok('E2 Tab goes on to When, and Enter in When takes her back to the words', !!got && got.when === 'Ledger 371' && got.words === 'The Glass Abbey is founded', J(got));
   await app.key('Escape'); await sleep(900);
 
   // N: a name from the dice, on the Map

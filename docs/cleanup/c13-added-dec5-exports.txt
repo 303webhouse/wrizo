@@ -13,3 +13,7 @@ peekProject
 restoreTogether
 # TRUST board-stays (Dec 25): a Plan thrown away from inside it is paired again by Put It Back
 unpairedFrom
+# TUTOR-B, a Project's own list (Fable, Dec 26): a whole Project to the Trash at one moment, what went with it, and all of it back
+trashWholeProject
+projectGoneWith
+restoreWholeProject

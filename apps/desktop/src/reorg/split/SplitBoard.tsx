@@ -8,12 +8,13 @@ import { tickedLine, toggleTick, untick, type Ticked } from '../../store/tickLin
 import { homeViewOf, kindOf, namedKindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
 import { useBoardKinds } from '../boardKinds/useBoardKinds';
 import { takeCard } from '../cardJump';
+import { faceKind } from '../CardFields';
 import { cardTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
 import { greyToShow, promptToShow } from '../../store/guided';
 import { registerFlush } from '../../store/flushRegistry';
 import { requestDelete } from '../../store/deleteGate';
 import {
-  BOARD_MAX_Y, MEASURE_TOLERANCE_PX, MIN_TEXT_H, MIN_TEXT_W, MOUSE_DRAG_THRESHOLD, NEW_CARD_H, NEW_CARD_W, groupMembers, naturalPx, notecardExcerpt, resizedAsDrawn,
+  BOARD_MAX_Y, MEASURE_TOLERANCE_PX, MIN_TEXT_H, MIN_TEXT_W, MOUSE_DRAG_THRESHOLD, NEW_CARD_H, newCardW, groupMembers, naturalPx, notecardExcerpt, resizedAsDrawn,
 } from '../../components/board/geometry';
 import { BoardInkBox, BoardOwnInk, BoardPinBox, BoardTextBox } from '../../components/board/BoardBoxes';
 import { BoardCardPopup } from '../../components/board/BoardCardPopup';
@@ -441,10 +442,10 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     const c = canvasRef.current;
     if (!c || W <= 0) return;
     const r = c.getBoundingClientRect(), s = camRef.current.s;
-    const all = storedLive();
+    const all = storedLive(), nw = newCardW(all, W);
     const box: Box = {
-      id: generateId(), kind: 'text', text: '', w: NEW_CARD_W, h: NEW_CARD_H, z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1,
-      x: clamp((e.clientX - r.left) / (W * s), 0, 1 - NEW_CARD_W), y: clamp((e.clientY - r.top) / (W * s), 0, BOARD_MAX_Y - NEW_CARD_H),
+      id: generateId(), kind: 'text', text: '', w: nw, h: NEW_CARD_H, z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1,
+      x: clamp((e.clientX - r.left) / (W * s), 0, 1 - nw), y: clamp((e.clientY - r.top) / (W * s), 0, BOARD_MAX_Y - NEW_CARD_H),
     };
     freshRef.current = box;
     setFresh(box);
@@ -603,7 +604,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
                   {look.shape && <CardLines shape={look.shape} w={box.w * W} h={box.h * W} />}
                   {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={W} />
                     : box.kind === 'page-pin' ? <BoardPinBox box={box} />
-                    : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
+                    : <BoardTextBox boxId={box.id} named={namedKindOf(cur) === 'map' || (!!box.cardKind && !!faceKind(liveBoxes(cur.boxes ?? []), box))} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
                         typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)}
                         onTick={editable && !box.sourceEntryId ? (line) => tickCard(box.id, line) : undefined} onTag={openTag} />}
                   {editable && selected === box.id && box.kind === 'text' && !box.groupId && !(fresh && fresh.id === box.id) && <div className="wz-split-handle" data-split-resize="" aria-hidden="true" />}

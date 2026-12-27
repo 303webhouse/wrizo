@@ -9,8 +9,9 @@
 //   5 any preset with a word that begins with what she typed, from four letters on
 // A name counts from three letters; a word typed whole from two ("cv").
 import type { LibraryItem } from '../doors/doorData';
+import { nameRead } from '../../store/plainQuotes';
 
-const flat = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const flat = (s: string): string => nameRead(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 // "make a story" looks for "story", "my resume" for "resume": a first new, add, make or start is let go before looking, and an a, an, the or my. What she typed is looked for too.
 const bare = (q: string): string => q.replace(/^((new|add|make|start) )?((a|an|the|my) )?/, '');
 export function presetFinds(items: readonly LibraryItem[], word: string, most = 4): LibraryItem[] {

@@ -35,7 +35,9 @@ const q = (s) => JSON.stringify(s);
 // THE DRAFT, VERBATIM (plan-presets-draft.md, Nov 20): [depth, heading, prompt or null]
 const STASIS = [
   [0, 'The Question at Issue', 'What exactly are you and your readers disagreeing about?'],
-  [0, 'Fact', "Did it happen, or does it exist? What's the evidence?"],
+  [0, 'Fact', "Did it happen, or does it exist? What’s the evidence?"],
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> [0, 'Fact', "Did it happen, or does it exist? What's the evidence?"],
   [0, 'Definition', 'What is it, exactly? What should we call it?'],
   [0, 'Quality', 'Is it good or bad, serious or minor, right or wrong? By what standard?'],
   [0, 'Policy', 'What should be done about it, and by whom?'],
@@ -44,11 +46,15 @@ const STASIS = [
 ];
 const HERO = [
   [0, 'Act One: Departure', null],
-  [1, 'The Ordinary World', "Who is she before anything happens, and what's missing?"],
+  [1, 'The Ordinary World', "Who is she before anything happens, and what’s missing?"],
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> [1, 'The Ordinary World', "Who is she before anything happens, and what's missing?"],
   [1, 'The Call to Adventure', 'What disturbs that world?'],
   [1, 'Refusal of the Call', 'Why does she hesitate?'],
   [1, 'Meeting the Mentor', 'Who or what prepares her?'],
-  [1, 'Crossing the Threshold', "What does she commit to that she can't take back?"],
+  [1, 'Crossing the Threshold', "What does she commit to that she can’t take back?"],
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> [1, 'Crossing the Threshold', "What does she commit to that she can't take back?"],
   [0, 'Act Two: Initiation', null],
   [1, 'Tests, Allies and Enemies', 'Who does she meet, and what are the new rules?'],
   [1, 'Approach to the Inmost Cave', 'What is she closing in on, and what does she fear there?'],
@@ -152,7 +158,9 @@ await withHarness(async (app) => {
     //>closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery" && shut === false, { closed, names, shut });
     // SUPERSEDED (PRESETS-B, Dec 25: a list of Plan presets opens on the Page's own kind (Fable's plan-presets-order patch); a Page of no kind leads with the story ones). As it stood:
     //> closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery|Romance|Fantasy|Science Fiction|Thriller|Horror|Historical" && shut === false, { closed, names, shut });
-    closed.btn && !closed.list && names.join('|') === "The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Scene–Sequel|Fifteen Beats|Stasis Theory|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery|Romance|Fantasy|Science Fiction|Thriller|Horror|Historical" && shut === false, { closed, names, shut });
+    closed.btn && !closed.list && names.join('|') === "The Hero’s Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag’s Pyramid|Scene–Sequel|Fifteen Beats|Stasis Theory|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery|Romance|Fantasy|Science Fiction|Thriller|Horror|Historical" && shut === false, { closed, names, shut });
+    // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+    //> closed.btn && !closed.list && names.join('|') === "The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Scene–Sequel|Fifteen Beats|Stasis Theory|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery|Romance|Fantasy|Science Fiction|Thriller|Horror|Historical" && shut === false, { closed, names, shut });
 
   // ---- PR2 ----
   const boardBefore = await planBoard(app, 'pr-e');

@@ -12,7 +12,8 @@ const PAD = 12;   // px of the sheet left between the line and its edge, so the 
 const LAND_FOOT = 0.84;
 export const windowFoot = (): number => window.innerHeight * (document.documentElement.hasAttribute('data-nomad-land') && document.documentElement.getAttribute('data-theme') === 'nomad' ? LAND_FOOT : 1);
 
-function scrollerOf(el: HTMLElement): HTMLElement | null {
+/** What scrolls her page, where it is taller than its sheet. */
+export function scrollerOf(el: HTMLElement): HTMLElement | null {
   for (let p: HTMLElement | null = el.parentElement; p && p !== document.body; p = p.parentElement) {
     const oy = getComputedStyle(p).overflowY;
     if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && p.scrollHeight > p.clientHeight + 1) return p;

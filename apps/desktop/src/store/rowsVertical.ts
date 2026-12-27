@@ -1,6 +1,7 @@
 import { holdsRows, rowsFor } from './lineRows';
 import { SEAM } from './seams';
-import { revealCaret } from './caretInView';
+import { revealCaret, scrollerOf, windowFoot } from './caretInView';
+import { paintScaleOf } from './paintScale';
 
 // THE PAGE'S ROWS AND THE VERTICAL KEYS (#65, #62). The page's rows (store/lineRows.ts) are inline-blocks, and the browser's Up and Down do not cross them the way they cross lines of one block:
 //   #65 - ArrowUp INTO A WRAPPED PARAGRAPH. The browser enters an inline-block from below at its FIRST line: Up from a short paragraph into a wrapped one above landed on that paragraph's top line and skipped its lower lines (the probe: block or inline
@@ -246,5 +247,46 @@ export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
     return true;
   } catch {
     return false;   // a caret that cannot be placed here stays the browser's: never an error into the writer's key
+  }
+}
+
+/** PAGE DOWN AND PAGE UP (Fable, Dec 26). On a page with empty lines between its paragraphs the browser turned the view and left her caret behind in the first empty row, so what she typed next went in there, far above what she was
+ *  reading. The page turns by two lines less than what shows of it and her caret comes along: at the same height on the screen, in the column of the run; at the page's end or top, to the last line or the first. Shift takes what lies between. */
+export function rowsPageKey(el: HTMLElement, e: KeyboardEvent): boolean {
+  try {
+    if ((e.key !== 'PageDown' && e.key !== 'PageUp') || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return false;
+    const R = rowsFor(el), sel = window.getSelection();
+    if (!R || !R.rows.length || R.rows.some((r) => !r) || !sel || !sel.rangeCount) return false;
+    const w = whereIs(el, R.rows as HTMLElement[], sel), box = w && caretBox(w);
+    if (!w || !box) return false;
+    const g = live.get(el) ?? { x: box.left, owned: true, reset: false };
+    const dir = e.key === 'PageUp' ? -1 : 1, scroller = scrollerOf(el), frame = scroller?.getBoundingClientRect();
+    const top = Math.max(frame?.top ?? 0, 0), foot = Math.min(frame?.bottom ?? window.innerHeight, windowFoot());
+    const step = Math.max(box.height, foot - top - box.height * 2);
+    let y = Math.min(Math.max(box.top + box.height / 2, top + box.height), foot - box.height), turned = 0;   // (a caret she has scrolled away from comes back at the edge nearest to it)
+    if (scroller) {
+      const from = scroller.scrollTop, k = paintScaleOf(scroller);
+      scroller.scrollBy({ top: (dir * step) / k, behavior: 'instant' as ScrollBehavior });
+      turned = Math.abs(scroller.scrollTop - from) * k;
+    }
+    if (turned < step - 1) y += dir * (step - turned);   // the page has no more to turn: her caret goes the rest of the way
+    const rows = R.rows as HTMLElement[];
+    let lo = 0, hi = rows.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (rows[mid].getBoundingClientRect().top <= y) lo = mid; else hi = mid - 1; }
+    const row = rows[lo], lines = distinctLines(lineRects(row));
+    let target: { node: Node; offset: number } | null = lines.length ? null : { node: row, offset: 0 };
+    if (lines.length) {
+      const line = lines.reduce((m, l) => (Math.abs(l.mid - y) < Math.abs(m.mid - y) ? l : m), lines[0]), x = Math.max(g.x, line.left + 1.5);
+      const p = pointToCaret(x, line.mid);
+      target = p && row.contains(p.node) ? p : letterNear(row, x, line.mid);
+    }
+    if (!target) return false;
+    live.set(el, { ...g, owned: true });
+    if (e.shiftKey) sel.extend(target.node, target.offset); else sel.collapse(target.node, target.offset);
+    e.preventDefault();
+    if (!e.shiftKey) revealCaret(el);
+    return true;
+  } catch {
+    return false;
   }
 }

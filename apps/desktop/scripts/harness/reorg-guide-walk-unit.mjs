@@ -242,7 +242,9 @@ function suite(src) {
       guideStartGuided: ['Start Guided', 'Start Guided', 'START GUIDED'], guideStartWriting: ['Start Writing', 'Start Writing', 'Start Writing'],   // [successor]
       // SUPERSEDED (Fable, Nov 28, 5:54 pm: Nick's Title Case, no-article rule reaches the walk's heads and buttons). The original, verbatim:
       // guideWalkFormatHead: ['Format · Your Note on This Step', 'Format · your note on this step', "MARKUP · THIS STEP'S NOTE"],
-      guideWalkFormatHead: ['Format · Your Note on This Step', 'Format · Your Note on This Step', "MARKUP · THIS STEP'S NOTE"],
+      guideWalkFormatHead: ['Format · Your Note on This Step', 'Format · Your Note on This Step', "MARKUP · THIS STEP’S NOTE"],
+      // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+      //> guideWalkFormatHead: ['Format · Your Note on This Step', 'Format · Your Note on This Step', "MARKUP · THIS STEP'S NOTE"],
       guideWalkWriteFirst: ['Write First Part →', 'Write First Section →', 'Write First Track →'], guideWalkEndHead: ['End of Walk', null, null], guideWalkAddAfter: ['Add Step After', null, null], guideWalkDrop: ['Drop This Step', null, null], guideWalkAddEnd: ['+ Add Step at End', null, null],   // [successor]
     };
     const bad = Object.entries(TABLE).flatMap(([k, [m, ar, fl]]) => { const got = [word(canon, k), word(a, k), word(f, k)]; return J(got) === J([m, ar, fl]) ? [] : [[k, got]]; });
