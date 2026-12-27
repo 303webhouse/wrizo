@@ -269,9 +269,12 @@ await withHarness(async (app) => {
   // ok('SC1 S1 (was "S2: the script paper\'s rect matches the prose paper\'s width band"): the script paper is a TRUE US Letter page — 8.5in wide — and no longer tracks prose\'s measure at all',
   //   Math.abs(scriptGeomRect.width - 816) <= 1,
   //   JSON.stringify({ proseGeomRect, scriptGeomRect, expectedIn: 8.5, expectedPx: 816 }));
-  ok('SC1 S1 [one page size] (was "S2: the script paper\'s rect matches the prose paper\'s width band"): the script paper is as wide as an ordinary Page at this window (818 at 1400)',
-    Math.abs(scriptGeomRect.width - 818) <= 1,
-    JSON.stringify({ proseGeomRect, scriptGeomRect, expectedPx: 818 }));
+  //> (FIX, Nick's yes: at a middle size her 12 pt is 16 px, so an ordinary Page is 903 wide there, a script's too. As it stood:) ok('SC1 S1 [one page size] (was "S2: the script paper\'s rect matches the prose paper\'s width band"): the script paper is as wide as an ordinary Page at this window (818 at 1400)',
+  ok('SC1 S1 [one page size] (was "S2: the script paper\'s rect matches the prose paper\'s width band"): the script paper is as wide as an ordinary Page at this window (903 at 1400)',
+    //> (FIX, Nick's yes: at a middle size her 12 pt is 16 px, so an ordinary Page is 903 wide there, a script's too. As it stood:) Math.abs(scriptGeomRect.width - 818) <= 1,
+    Math.abs(scriptGeomRect.width - 903) <= 1,
+    //> (FIX, Nick's yes: at a middle size her 12 pt is 16 px, so an ordinary Page is 903 wide there, a script's too. As it stood:) JSON.stringify({ proseGeomRect, scriptGeomRect, expectedPx: 818 }));
+    JSON.stringify({ proseGeomRect, scriptGeomRect, expectedPx: 903 }));
 
   const sceneAlign = await app.evalJs("(() => { const el = document.querySelector('.script-el[data-type=\"scene\"]'); return el ? getComputedStyle(el).textAlign : null; })()");
   ok('S2: a scene heading\'s computed text-align is left (Courier convention, S-arc margin rules)', sceneAlign === 'left', String(sceneAlign));
@@ -627,7 +630,8 @@ if (process.env.HARNESS_PARKED === '1') {
     //     && !!prosePaperParked && Math.abs(prosePaperParked.layoutW - 620) <= 0.5 && Math.abs(prosePaperParked.width - prosePaperParked.layoutW * prosePaperParked.k * prosePaperParked.z) <= 1,
     //   JSON.stringify({ proseGeomRectParked, prosePaperParked, scriptGeomRectParked }));
     pok('PARKED [one page size], generation 2 (was gen-1 "PARKED (was \'S2: the script paper\'s rect matches the prose paper\'s asserted width band [600,800], within 2px of the prose value\') — SC1 S1: script is a true 8.5in US Letter page and no longer shares prose\'s measure; prose\'s own band is unchanged") — page-size: script is still 816px; prose\'s PAPER is the ruled letter page (620px laid out) painted at k (x the zoom)',
-      Math.abs(scriptGeomRectParked.width - 818) <= 1
+      //> (FIX, Nick's yes: at a middle size her 12 pt is 16 px, so an ordinary Page is 903 wide there, a script's too. As it stood:) Math.abs(scriptGeomRectParked.width - 818) <= 1
+      Math.abs(scriptGeomRectParked.width - 903) <= 1
         && !!prosePaperParked && Math.abs(prosePaperParked.layoutW - 620) <= 0.5 && Math.abs(prosePaperParked.width - prosePaperParked.layoutW * prosePaperParked.k * prosePaperParked.z) <= 1,
       JSON.stringify({ proseGeomRectParked, prosePaperParked, scriptGeomRectParked }));
 
