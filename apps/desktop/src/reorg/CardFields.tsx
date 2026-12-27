@@ -35,6 +35,14 @@ export interface CardFieldsProps {
   go?: (boardId: string, cardId: string) => void;
 }
 
+// A KIND'S SET-UP STANDS BEHIND A PRESS (Fable, Dec 26): "Fields for <kind>" is a thing she does once. Shut when the window opens; whether it stands open is kept for this window only, in memory.
+let setUpStands = false;
+export function useFieldsSetUp(): { open: boolean; show: (v: boolean) => void } {
+  const [open, setOpen] = useState(setUpStands);
+  return { open, show: (v) => { setUpStands = v; setOpen(v); } };
+}
+const SetUpMark = () => <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M2 4h6.500M11.500 4H14M2 8h1.500M6.500 8H14M2 12h8M13 12h1" /><circle cx="10" cy="4" r="1.500" /><circle cx="5" cy="8" r="1.500" /><circle cx="11.500" cy="12" r="1.500" /></svg>;
+
 const NEW = ' new';
 const now = () => new Date().toISOString();
 // the paste wall stands in a field as it does in the Card's words: only her own ink goes in
@@ -71,7 +79,7 @@ function NameInput({ name, label, onName, className, onFocus, onDone }: { name: 
   );
 }
 
-export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, asks, go }: CardFieldsProps & { boardId: string; face?: boolean }) {
+export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, asks, go, setUp }: CardFieldsProps & { boardId: string; face?: boolean; /** where the Card can show its kind's set-up (the press under the last field) */ setUp?: { open: boolean; show: (v: boolean) => void } }) {
   const rolled = !!useTriedShape() && faceKind(boxes, card) === 'person';
   const { t } = useDeskLexicon();
   const kinds = kindsOn(boxes);
@@ -86,6 +94,7 @@ export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, as
     const id = generateId();
     apply((prev) => withCardKind(withKind(prev, { id, name }, now()), card.id, id));
     setNaming(null);
+    setUp?.show(true);   // a kind just made has no fields yet: its list opens to take them
   };
   return (
     <dl className="wz-cf-facts" data-card-facts="">
@@ -121,6 +130,11 @@ export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, as
           </dd>
         </div>
       ))}
+      {setUp && card.cardKind && (
+        <div className="wz-cf-setuprow" data-kind-setup="">
+          <button type="button" className="wz-cf-setup" aria-expanded={setUp.open} onClick={() => setUp.show(!setUp.open)}><SetUpMark />{t('cardFieldsSetUp')}</button>
+        </div>
+      )}
     </dl>
   );
 }
