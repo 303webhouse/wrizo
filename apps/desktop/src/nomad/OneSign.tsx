@@ -34,6 +34,8 @@ function inTheWay(menus: boolean): Box[] {
 const MARK = <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M9.5 5.5H21.5M9.5 12H21.5M9.5 18.5H21.5" /><circle cx="4.5" cy="5.5" r="1.6" fill="currentColor" /><circle cx="4.5" cy="12" r="1.6" fill="currentColor" /><circle cx="4.5" cy="18.5" r="1.6" fill="currentColor" /></svg>;
 /** A tab's own glyph, as Nomad's sheets draw it on the tab: asked of the tab itself, so a glyph is drawn in one place. */
 const maskOf = (prefix: string, id: string): string => { const tab = document.getElementById(`${prefix}-tab-${id}`); return tab ? getComputedStyle(tab, '::before').webkitMaskImage || 'none' : 'none'; };
+/** A name beside a sign: 14 px on a laptop, 17 at 2560, as in Nomad's own menus at that width (Fable, Dec 26, 5:50 pm). */
+const namePx = (): number => Math.round((14 + 3 * Math.min(1, Math.max(0, (window.innerWidth - 1366) / 1194))) * 2) / 2;
 let ruler: CanvasRenderingContext2D | null = null;
 const widthOf = (word: string, font: string): number => { ruler ??= document.createElement('canvas').getContext('2d'); if (!ruler) return word.length * 8; ruler.font = font; return Math.ceil(ruler.measureText(word).width) + 2; };
 
@@ -84,7 +86,7 @@ export default function OneSign() {
     if (openRow) { openRow.press(openRow.value); return; }
     if (arc) { shut(true); return; }
     if (!at) return;
-    const font = `500 15px ${getComputedStyle(button.current as HTMLElement).fontFamily}`;
+    const font = `500 ${namePx()}px ${getComputedStyle(button.current as HTMLElement).fontFamily}`;
     setArc(arcFor(at, items.map((i): Sign => ({ id: i.id, side: i.row.side, name: widthOf(i.word, font) })), window.innerWidth, window.innerHeight, inTheWay(true)));
   };
   const down = (e: React.PointerEvent<HTMLButtonElement>): void => { if (e.button !== 0 || !at) return; byKey.current = false; dragged.current = false; if (!arc && !host.current?.contains(document.activeElement)) hand.current = document.activeElement as HTMLElement | null; pull.current = { id: e.pointerId, from: { x: e.clientX, y: e.clientY }, at, far: false }; e.currentTarget.setPointerCapture(e.pointerId); };
@@ -118,7 +120,7 @@ export default function OneSign() {
     <div ref={host} className="nomad-one chrome-fade desk-dissolve" data-nomad-one="" data-away={away ? '' : undefined} data-arc={arc ? '' : undefined} onKeyDown={walk}>
       <button ref={button} type="button" className="nomad-one-sign" data-nomad-one-sign="" data-on={openRow ? 'true' : undefined} aria-label={t('nomadOneSign')} aria-haspopup="menu" aria-expanded={!!arc || !!openRow}
         style={{ left: spot.x, top: spot.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { byKey.current = e.detail === 0; press(); }}>{MARK}</button>
-      {arc && <div role="menu" aria-label={t('nomadOneSign')} className="nomad-one-arc">
+      {arc && <div role="menu" aria-label={t('nomadOneSign')} className="nomad-one-arc" style={{ fontSize: namePx() }}>
         {arc.signs.map((p) => { const i = items.find((x) => x.id === p.id && x.row.side === p.side); if (!i) return null; const mask = maskOf(i.row.idPrefix, p.id); return (
           <button key={`${p.side} ${p.id}`} type="button" role="menuitem" tabIndex={-1} className="nomad-one-of" data-sign-of={p.id} data-side={p.side} data-hand={p.hand} style={{ left: p.x, top: p.y, width: arc.ring, height: arc.ring, '--one-mask': mask } as CSSProperties}
             onClick={() => { setArc(null); i.row.press(p.id); }}><i aria-hidden="true" /><span>{i.word}</span></button>); })}
