@@ -66,3 +66,5 @@
 /* ---------- 7. her World: a person with one tag and no House stands level with their portrait. The tag's line was kept free above the name, so the words stood half a line too low; the name leaves room beside it, as an event's does ---------- */
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags > :only-child) .wz-world-words:not(:has(> .wz-world-house)){ padding-top:0; }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags > :only-child) .wz-world-words:not(:has(> .wz-world-house)) > .wz-world-name{ padding-right:5.5em; }
+/* ---------- 8. a person's Card beside her World: Where Did I Say That, What Did You Leave Open, Silhouettes and Faces stand on the fields' own edges (22 px in on both sides, they lined up with nothing) ---------- */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-backdrop.wz-pc-beside .board-popup--face > .wz-said-oncard{ margin-left:0; margin-right:0; }
