@@ -166,7 +166,11 @@ await withHarness(async (app) => {
   };
   const first = await look(one, 'house-page-one-2560'), second = await look(two, 'house-page-two-2560');
   const stanza = H.WORDS.poem[0].join('\n');
-  ok('M16', made && first && second && !/\\/.test(first + second) && /\* \* \*/.test(first) && second.replace(/ /g, ' ').includes(stanza), { made, first: first?.slice(0, 600), second: second?.slice(-600) });
+  // (the page's marks for a set-in or a centred line stand in its text, hidden from her eye: they are taken off before the lines are compared)
+  const words = (t) => t.replace(/\u00a0/g, ' ').split('\n').map((l) => l.replace(/^(?:>[|<>]? ?)+/, '')).join('\n');
+  // PARKED (EXPORT, Dec 26: it compared the Page's text with its hidden marks still in it, and so never matched a set-in stanza). As it stood:
+  //> ok('M16', made && first && second && !/\\/.test(first + second) && /\* \* \*/.test(first) && second.replace(/ /g, ' ').includes(stanza), { made, first: first?.slice(0, 600), second: second?.slice(-600) });
+  ok('M16', made && first && second && !/\\/.test(first + second) && /\* \* \*/.test(first) && words(second).includes(stanza), { made, first: first?.slice(0, 600), second: second?.slice(-600) });
   const asked = await ev('window.__asked');
   const own = await ev('location.origin');
   ok('M17', asked.every((u) => u.startsWith('/') || u.startsWith(own) || u.startsWith('data:') || u.startsWith('blob:')), asked.filter((u) => !u.startsWith('/') && !u.startsWith(own)).slice(0, 8));

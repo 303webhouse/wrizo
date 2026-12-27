@@ -146,6 +146,8 @@ const ENDS = /[.!?…—]["'”’»)\]]*$/;
 /** A break of hers as the page reads one: dashes apart would be read as a list's mark, so three stars stand for them. */
 const breakText = (t: string): string => (/^- /.test(t) ? '* * *' : t);
 const VERSE = 64;
+/** One line, not a whole stanza already set (a plain text's stanzas are each one paragraph of lines, and stay apart). */
+const single = (b: Para): boolean => !b.runs.map((r) => r.t).join('').trim().includes('\n');
 /** How many empty paragraphs make a break: one, where her paragraphs of prose are seen to stand mostly without one (`least` pairs of them to go by); else two. A `* * *` she did not mean is worse than one left out. */
 const roomFor = (blocks: readonly Block[], least: number): number => {
   let pairs = 0, spaced = 0;
@@ -374,7 +376,7 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
     if (room && !sheet && was && (b.room ?? 0) >= room && !b.breakBefore && isProse(b) && isProse(was.b) && ENDS.test(was.text)) { push(null, '>< * * *'); spaced += 1; }
     // her next line of a verse set in: the same setting, no room between, both lines short
     const verse = room > 0 && !sheet && !!was && !b.room && !b.breakBefore && !b.heading && !b.role && !was.b.heading && (!!b.block || !!b.quote) && !b.align   // (centred lines are a title page's as often as a poem's: left apart)
-      && b.block === was.b.block && b.quote === was.b.quote && b.align === was.b.align && hers.length <= VERSE && was.text.length <= VERSE;
+      && b.block === was.b.block && b.quote === was.b.quote && b.align === was.b.align && hers.length <= VERSE && was.text.length <= VERSE && single(b) && single(was.b);
     const lead = `${b.align === 'center' ? '>< ' : b.align === 'right' ? '>> ' : ''}${'>| '.repeat(b.block ?? 0)}${b.quote ? '> ' : ''}`;
     const heading = b.heading ? `${'#'.repeat(b.heading)} ` : b.role === 'title' ? '# ' : '';
     const own = heading ? lines(oneLine(b.runs)) : lines(b.runs, sheet);
