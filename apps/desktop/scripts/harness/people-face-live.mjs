@@ -1,7 +1,7 @@
 // THE FACE OF A PERSON OR A HOUSE, LIVE (PRESETS-B; Fable, Dec 22, 7:19 pm: "an open Card with a portrait: yes, I want it. It is the drawing Nick took"; world-a 02 and 03). Machina. A People Board with drawn
 // pictures (a signed-in writer against a stand-in server that takes no upload, so each picture shows from the device's own copy).
 //   at 2560 x 1250 and 1366 x 768, night and day:
-//     F [size room]  a Person opened from the grid: the portrait at the left, the kind small above her name, her name large, her words; under them the fields, each value on a fill, a link with its chain,
+//     F [size room]  a Person opened from the grid: the portrait at the left, her name large beside it, the kind small under them, her words; under them the fields, each value on a fill, a link with its chain,
 //                    no Portrait row
 //   once:
 //     N1  one face in the Card, from a cold start (two children under one React key left a dead second face behind the live one; Fable, 7:48 pm)
@@ -118,13 +118,15 @@ await withHarness(async (app) => {
     const f = rect(face), e = rect(ed), k = rect(kind), first = rows[0] && rect(rows[0]), p = rect(pop);
     const words = ed ? ed.textContent : '';
     return { face: f ? [Math.round(f.width), Math.round(f.height)] : null, drawn: !!img && img.naturalWidth > 0, initial: face && !img ? face.textContent.trim() : null,
-      left: !!f && !!e && !!k && f.right <= e.left + 1 && f.right <= k.left + 1, above: !!k && !!e && k.bottom <= e.top + 2,
+      left: !!f && !!e && !!k && f.right <= e.left + 1, below: !!k && !!e && !!f && k.top >= e.bottom - 2 && k.top >= f.bottom - 2,
       name: words.startsWith('Jory') ? [tall('Jory'), tall('Maren')] : null, kindSize: kind ? parseFloat(getComputedStyle(kind).fontSize) : 0, editorSize: ed ? parseFloat(getComputedStyle(ed).fontSize) : 0,
       under: !!f && !!first && first.top >= f.bottom - 1, rows: rows.map((r) => r.dataset.cardField), fills,
-      marks: rows.map((r) => r.querySelector('[data-cf-mark]')?.getAttribute('data-cf-mark') || ''), marksIn, hang: nameTop === null || !k ? null : Math.round(nameTop - k.bottom), inside: !!p && !!f && f.left >= p.left && e.right <= p.right + 1 && p.right <= window.innerWidth + 1 };
+      marks: rows.map((r) => r.querySelector('[data-cf-mark]')?.getAttribute('data-cf-mark') || ''), marksIn, hang: nameTop === null || !k ? null : Math.round(nameTop - k.bottom), level: nameTop === null || !f ? null : Math.round(Math.abs(nameTop - f.top)), inside: !!p && !!f && f.left >= p.left && e.right <= p.right + 1 && p.right <= window.innerWidth + 1 };
   })()`);
   const filled = (v) => !!v && v.fills.every((c) => c && c !== 'rgba(0, 0, 0, 0)');
-  const faceGood = (v, size) => !!v && v.drawn && v.left && v.above && v.under && filled(v) && v.marksIn && v.hang !== null && v.hang < 24 && !v.rows.includes('portrait') && v.face[0] === (size[0] >= 2560 ? 150 : 84) && v.face[1] > v.face[0] && v.kindSize < v.editorSize && v.inside;
+  // PARKED (VISUAL-B, Dec 26; Fable, 3:11 pm: an opened Card says her own words first; Kind comes after them). The kind stood small above her name; it now stands under her words and portrait, and her name is level with the portrait's top. As it stood:
+  //> const faceGood = (v, size) => !!v && v.drawn && v.left && v.above && v.under && filled(v) && v.marksIn && v.hang !== null && v.hang < 24 && !v.rows.includes('portrait') && v.face[0] === (size[0] >= 2560 ? 150 : 84) && v.face[1] > v.face[0] && v.kindSize < v.editorSize && v.inside;
+  const faceGood = (v, size) => !!v && v.drawn && v.left && v.below && v.under && filled(v) && v.marksIn && v.level !== null && v.level < 24 && !v.rows.includes('portrait') && v.face[0] === (size[0] >= 2560 ? 150 : 84) && v.face[1] > v.face[0] && v.kindSize < v.editorSize && v.inside;
 
   let once = true;
   for (const size of [[2560, 1250], [1366, 768]]) {
@@ -134,7 +136,7 @@ await withHarness(async (app) => {
       await openCard('jory');
       const f = await FACE();
       if (f && !f.drawn) console.log('  seeded', J({ refs, stored: await seeded(), pictures: await ev("[...document.querySelectorAll('.board-canvas [data-box-id] img')].length") }));
-      ok(`F [${tag}] a Person: portrait at the left, the kind small above her name, her name large; under them the fields, each value on a fill, a link with its chain, no Portrait row`,
+      ok(`F [${tag}] a Person: portrait at the left, her name large beside it, the kind small under them; under them the fields, each value on a fill, a link with its chain, no Portrait row`,
         faceGood(f, size) && !!f.name && f.name[0] > f.name[1] * 1.3 && J(f.rows) === J(['parent', 'partner', 'house', 'born', 'bio']) && f.marks[0] === 'link' && f.marks[2] === 'house', f);
       await closeCard();
 

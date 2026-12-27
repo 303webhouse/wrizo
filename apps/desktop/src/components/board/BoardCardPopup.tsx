@@ -653,7 +653,6 @@ export function BoardCardPopup({
         </div>
         {picture && <PopupPicture file={picture} />}
         {!picture && face}
-        {!picture && facts}
         <div
           ref={elRef}
           className="board-popup-editor"
@@ -665,7 +664,8 @@ export function BoardCardPopup({
           style={cardTypeStyle(fontFace, fontSize)}
         />
         {picture && face}
-        {picture && facts}
+        {/* AN OPENED CARD SAYS HER OWN WORDS FIRST (Fable, Dec 26): Kind, its fields, Where Did I Say That? and What Did You Leave Open? come after them, on every kind of Card */}
+        {facts}
         {panel}
         {tagList}
         {onWrite && <button type="button" className="board-popup-write" data-card-write="" onClick={onWrite}>{dt('cardWriteThis')}</button>}
