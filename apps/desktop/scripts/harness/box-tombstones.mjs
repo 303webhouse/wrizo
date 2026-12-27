@@ -290,6 +290,8 @@ const RAW_BASELINE = {
   'store/peoplePickers.ts': 1,
   // THE PEOPLE CHART (PRESETS-B, Dec 22): the Board's stored list, for a deleted parent's gap alone ("In the Trash" against "Gone"); every Card it draws comes from the editor's live list.
   'reorg/PeopleChartView.tsx': 1,
+  // ADD A PERSON (NOMAD, Dec 27; Fable at L129's join): `.boxes(...)` is the call that makes a new Board's first Cards in memory, before anything of it is written; no stored list is read
+  'reorg/world/worldData.ts': 1,
 };
 
 const base = await load();
