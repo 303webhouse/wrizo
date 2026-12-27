@@ -6,7 +6,7 @@ import { decorateEditorFor, decorateMarkdownForCard, readEditorPlainText, reveal
 import { attachHiddenMarkEditing, hiddenMarkEditingFor } from '../../store/hiddenMarksEditing';
 import { placeCaret } from '../../store/hiddenMarksDom';
 import { revealCaret } from '../../store/caretInView';
-import { applyEmDash, findEmDashTrigger } from '../../store/emDash';
+import { applyEmDash, bareDash, findEmDashTrigger } from '../../store/emDash';
 import { curls, curlTyped, dashBefore } from '../../store/curly';
 import { classifyEditKind, createTextUndoStack, type EditKind, type TextUndoStack } from '../../store/textUndo';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../../store/voiceWall';
@@ -23,8 +23,7 @@ import { firstPlainLine } from '../../store/entryText';
 import type { StoredFace } from '../../types';
 import { useTagPicker, type TagCardRef } from './TagPicker';
 import { tickEnter } from '../../store/tickLines';
-import { enterInList, shiftList, startList } from '../../store/listKeys';
-import { takeSecondPress } from './secondPress';
+import { dashTakenBack, enterInList, shiftList, startList } from '../../store/listKeys';
 import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { edgeHere } from '../../store/pageEdge';
@@ -238,17 +237,17 @@ export function BoardCardPopup({
           // "boundary then atomic, why two record() calls" reasoning — the
           // SAME two-step shape, verbatim.
           undoStack.record({ text: plain, caret }, 'boundary');
-          const after = readEditorPlainText(rawText(), getCaretOffset(el));
-          commit(after.plain);
+          const after = bareDash(readEditorPlainText(rawText(), getCaretOffset(el)).plain, trigger.start);
+          commit(after.text);
           // FX5 S7 — see ForwardOnlyEditor.tsx's own onInput comment: the
           // post-execCommand DOM caret lands short of where the writer's
           // own typing actually was (right after the em dash, before the
           // untouched trailing space and anything typed past it) — the
           // ORIGINAL caret shifted left by (hyphen count - 1) is always
           // correct, computed directly rather than trusted from the DOM.
-          const afterCaret = caret - (trigger.end - trigger.start) + 1;
-          undoStack.record({ text: after.plain, caret: afterCaret, own: true }, 'atomic');
-          redecorate(after.plain, afterCaret);
+          const afterCaret = caret - (trigger.end - trigger.start) + 1 - after.cut;
+          undoStack.record({ text: after.text, caret: afterCaret, own: true }, 'atomic');
+          redecorate(after.text, afterCaret);
           return;
         }
       }
@@ -296,6 +295,7 @@ export function BoardCardPopup({
       e.preventDefault();
       const snap = wantsUndo ? undoStack.undo() : undoStack.redo();
       if (!snap) return;
+      if (wantsUndo) dashTakenBack(snap.text, snap.caret);
       marks.reset();
       commit(snap.text);
       redecorate(snap.text, snap.caret);
@@ -458,10 +458,6 @@ export function BoardCardPopup({
     placeCaret(el, caret);
     revealCaret(el);
   } });
-
-  // the press that opened it may have been the first of a double click
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => (inline ? undefined : takeSecondPress()), []);
 
   // hb1.1's own focus-trap pattern (UnlockCeremony.tsx), reused verbatim:
   // Tab wraps within this dialog's own focusable elements while it's open.
