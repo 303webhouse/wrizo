@@ -10,6 +10,8 @@ import { NOMAD_GATE } from '../store/nomadGate';
 // THE FIRST-OPEN CHOOSER (flourish-v3 brief §4, Nick, Nov 28): the splash, sign-up, THEN this, then the 100-word gate in the theme she picked, then the desk. Shown once: only on the first run, and only while
 // no theme has ever been chosen (store/theme.ts themeChosen). Her pick is saved as her theme, as every theme choice is; nothing new is saved. Wrizo's plain voice: no theme is on yet, so it follows her
 // system's light or dark and wears no theme's colours - only the two tiles wear their own. Focus moves in and stays; no Escape: it resolves in a choice.
+// THE KEYBOARD OPENS ON THE DIALOG ITSELF (Fable, Dec 27, 2:43 am): a writer still typing when it came pressed Space, and Space pressed the first tile, so Arbor was chosen for her. No tile is ringed; Tab goes to the
+// first; a letter, a Space or Enter does nothing until she has gone to one.
 
 const CHOICES: { id: ThemeId; name: string; card: string; wordmark: string }[] = [
   { id: 'plateau', name: 'Arbor', card: 'wz-theme-card-arbor', wordmark: 'wz-theme-wm-arbor' },
@@ -44,19 +46,19 @@ export function ThemeChooser({ onChosen }: { onChosen: () => void }) {
   useEffect(() => {
     const tiles = () => [...(box.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
     const inside = () => !!box.current && box.current.contains(document.activeElement);
-    const take = () => { if (!inside()) tiles()[0]?.focus(); };
+    const take = () => { if (!inside()) box.current?.focus(); };
     take();
     const later = window.setTimeout(take, 60);   // the editor's own opening focus may land a tick after this
-    const onFocus = (e: FocusEvent) => { if (box.current && !box.current.contains(e.target as Node)) tiles()[0]?.focus(); };
+    const onFocus = (e: FocusEvent) => { if (box.current && !box.current.contains(e.target as Node)) box.current.focus(); };
     const onKey = (e: KeyboardEvent) => {
       e.stopPropagation();
       if (e.key === 'Escape') { e.preventDefault(); return; }
-      if (e.key !== 'Tab') { if (!inside()) e.preventDefault(); return; }
+      if (e.key !== 'Tab') { if (!inside() || (document.activeElement === box.current && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || e.key === 'Enter'))) e.preventDefault(); return; }
       const list = tiles();
       if (!list.length) return;
       e.preventDefault();
       const at = list.indexOf(document.activeElement as HTMLButtonElement);
-      list[(at + (e.shiftKey ? -1 : 1) + list.length) % list.length].focus();
+      list[at < 0 ? (e.shiftKey ? list.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + list.length) % list.length].focus();   // at < 0: from the dialog, to its first tile or its last
     };
     document.addEventListener('focusin', onFocus);
     window.addEventListener('keydown', onKey, true);
@@ -66,7 +68,7 @@ export function ThemeChooser({ onChosen }: { onChosen: () => void }) {
   const pick = (id: ThemeId) => { setTheme(id); onChosen(); };
 
   return createPortal(
-    <div ref={box} className="wz-chooser wz-theme-picker" data-theme-chooser data-tone={tone} data-still={still ? 'true' : 'false'} role="dialog" aria-modal="true" aria-labelledby="wz-chooser-head">
+    <div ref={box} className="wz-chooser wz-theme-picker" tabIndex={-1} style={{ outline: 'none' }} data-theme-chooser data-tone={tone} data-still={still ? 'true' : 'false'} role="dialog" aria-modal="true" aria-labelledby="wz-chooser-head">
       <div className="wz-chooser-col">
         <h1 id="wz-chooser-head" className="wz-chooser-head">{deskTerm('chooserHead')}</h1>
         <p className="wz-chooser-text">{deskTerm('chooserBody')}</p>
