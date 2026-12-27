@@ -1,10 +1,14 @@
 import { later } from '../../components/later';
-import { closeFaces, useFacesAsk } from './askFaces';
+import type { ComponentType } from 'react';
+import { closeFaces, useFacesAsk, type FacesAsk } from './askFaces';
 
-// the drawing hand and its window wait in their own file (Fable, Dec 26): none of it is in the first one; it comes by itself when the app is quiet, so it opens with no connection after one visit
-const FacesWindow = later(5, () => Promise.all([import('./FacesWindow'), import('./faceBitmap')]).then(([m]) => m.FacesWindow), closeFaces);   // with them, what draws a kept face on a Card, so that too needs no connection
+// The drawing kit and its window wait in files of their own until a face is asked for, never in the first one (Fable, Dec 26, 8:50 pm: the grown kit is 200 KB packed, and only who wants a face fetches it). So the part is
+// named only at the first asking: it is not in the line of those that come by themselves when the app is quiet.
+let Window: ComponentType<{ ask: FacesAsk }> | null = null;
 
 export function FacesHost() {
   const ask = useFacesAsk();
-  return ask ? <FacesWindow ask={ask} /> : null;
+  if (!ask) return null;
+  Window ??= later(5, () => import('./FacesWindow').then((m) => m.FacesWindow), closeFaces);
+  return <Window ask={ask} />;
 }
