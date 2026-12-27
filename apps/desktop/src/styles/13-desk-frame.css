@@ -578,6 +578,11 @@
    at once. Closed, `open` is false and the inline override is absent, so
    this formula is exactly as unchanged as the comment above describes. */
 .desk-frame-tutor-anchor--prose{ /* intentionally empty — mirrors the sliver anchor's own hook */ }
+/* (the right side's icons the same; and with the Page's margin under the rail the left side's are not drawn, as under 1100) */
+@media (min-width:1100px) and (max-width:1600px){
+  .desk-frame-tutor-anchor--prose{ --tutor-overflow:0px; }
+  .desk-frame-stage--prose[data-under-rail] .desk-frame-sliver-anchor{ visibility:hidden; }
+}
 /* a pop-out on the page never extends past the page surface: the page's drawers end at its foot (--wz-page-foot, written by DeskFrame) and scroll inside; where the page runs past the stage (the zoom), at the stage's foot [desk-frame §21] */
 .desk-frame-stage--prose .desk-frame-sliver-anchor,
 .desk-frame-stage--prose .desk-frame-tutor-anchor,
