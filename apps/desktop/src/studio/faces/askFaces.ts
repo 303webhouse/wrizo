@@ -2,12 +2,15 @@
 import { useEffect, useRef, useSyncExternalStore as useStore } from 'react';
 import type { DiceKeep } from '../dice/host';
 import type { CardSaid } from './cardSaid';
+import type { Hand } from '../../people/cast';
 
 export interface FacesAsk {
   /** the door's Keep, where it has one, read at each press so it is never an old one: a Person's Card open (the face goes to its Portrait) or the World and a Board (a new Person) */
   keep?: () => DiceKeep | undefined;
   /** asked for from a Person's Card: their name and first line, and what the Card says (cardSaid.ts) */
   card?: CardSaid;
+  /** how they are drawn (Fable, Dec 26, 8:50 pm: the window takes a hand; which one a person is kept in is not saved until Nick says how). Left out: the Graphic Novel */
+  hand?: Hand;
 }
 
 // a Board and a World room say their Keep while they stand, so Faces asked for from Find can keep there too

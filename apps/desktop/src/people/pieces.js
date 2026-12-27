@@ -7,6 +7,7 @@
 // A colour is a recipe, not a number: every light has its own six inks, and all recipes are mixed again from those.
 const ink=n=>({key:n,f:c=>c.I[n]});
 export const K=ink('K'),R=ink('R'),S=ink('S'),T=ink('T'),P=ink('P'),W=ink('W');      // line black, brick, sand, teal, paper, white
+export const V=ink('V'),U=ink('U');                              // violet and blue: for what the six cannot say (skins, hair, eyes, a jewel). Sparingly
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 export function mix(base,...tints){
   return {key:'('+base.key+tints.map(([i,a])=>'+'+i.key+a).join('')+')',
@@ -18,6 +19,7 @@ const NOOR={SKIN:mix(P,[S,1],[R,.40],[K,.17]),COAT:mix(P,[R,.97]),FLEECE:mix(P,[
 const SABLE={SKIN:mix(P,[S,1],[R,.52],[K,.64]),LIT:mix(P,[S,1],[R,.48],[K,.36]),GLOW:mix(P,[S,1],[R,.38],[K,.14]),COAT:mix(K,[T,.30]),PLANE:mix(K,[T,.62]),SCARF:mix(P,[S,.62])};
 const FRANK={COAT:mix(P,[S,.92],[K,.03]),SUIT:mix(T,[K,.72]),TIE:R,FELT:mix(T,[K,.42])};
 export const BRASS=mix(P,[S,1],[R,.10]);
+export const skinOf=skin;
 export const SKINS={                                             // full: the light shapes carry the face; deep: black lines drown on it
   pale:skin(_p,mix(_p,[W,.24]),mix(_p,[W,.24]),mix(_p,[R,.38],[K,.10]),mix(_p,[R,.22],[K,.04])),
   young:skin(_y,mix(_y,[W,.22]),mix(_y,[W,.22]),mix(_y,[R,.42],[K,.06]),mix(_y,[R,.30])),
@@ -64,6 +66,11 @@ export const SEATS={
   child:"-8,18 41,17 71,17 89.5,16 -15,-8 48,-10 68,-11 95,-10 67,4 78,56 95,46 53,49 40,82 71,78 84,81 -69,-8 -75,46 50,-82 -22,-64",
   long:"-7,8.5 41,8 77,8 95,7 -22,-14 53,-14 73,-15 101,-14 74,-12 84,66 103,52 57,57 33,98 73,97 92,98 -70,-14 -78,46 44,-100 -36,-76"
 };
+// what else a head decides. neck: how much thinner than Frank's. soft: rounder shading and gentler lines. clear: hardly any shading until this age. max: never older than this. kid: this is a child's head already.
+// more, less: how far weight and thinness still move it. jowl, hollow, plump: drawn at middle weight already. frame: how broad the shoulders are (figure.js)
+export const TRAITS={square:{neck:0,frame:1.03},soft:{neck:16,soft:1,frame:.93},round:{neck:18,soft:1,frame:.93},long:{neck:6,less:.4,frame:.98},young:{neck:20,soft:1,clear:.45,frame:.90},child:{neck:12,soft:1,clear:9,max:.1,kid:1,less:.6,frame:.95},heavy:{neck:-12,more:.6,jowl:.5,plump:1,frame:1.06},gaunt:{neck:12,less:.4,hollow:.7,frame:.96}};
+/** lines that belong to one head alone (its own home): folds, a cleft chin */
+export const MARKS={};
 // what the years, the weight and the moods do to any head (by outline number or seat name)
 export const YOUNG={5:[-1,0], 6:[-3,0], 7:[-2,0], 8:[-3,0], 9:[-4,-3], 10:[-4,-5], 11:[-2,-6], 12:[2,-6], 13:[6,-7], 14:[10,-11], 15:[8,-10], 16:[4,-8], 17:[1,-4], nt:[-3,-4], nb:[-1,-3], nw:[1,-3], eb:[0,-6], bno:[0,-3], bni:[0,-2], h1:[3,10], h2:[12,8], mn:[1,-2], mc:[0,-2], mf:[-1,-2]};
 export const OLD={5:[-2,2], 6:[-9,2], 7:[-5,2], 8:[-5,2], 9:[-4,3], 10:[-3,0], 11:[0,-2], 12:[-1,0], 13:[-3,5], 14:[-3,9], 15:[5,4], 16:[9,-2], 17:[4,4], nt:[3,8], nb:[0,5], nw:[-1,5], eb:[-3,13], et:[0,3], bno:[-2,4], bni:[0,2], eno:[0,3], efo:[0,2], mn:[5,3], mc:[-2,0], mf:[-5,2], 0:[-2,2], 20:[3,0], 21:[4,0], 22:[3,2], 23:[2,3], 24:[0,4], 25:[0,4]};
@@ -78,7 +85,7 @@ export const MOOD_SEATS={
 
 // ---------------------------------------------------------------- little helpers
 const PARSED=new Map();
-export function parse(s){                                        // -> [x, y, width or NaN, corner]
+export function parse(s){                                        // -> [x, y, width or NaN, corner]. The list is remembered: never change it in place
   if(typeof s!=='string') return s;
   let q=PARSED.get(s); if(q) return q;
   q=s.trim().split(/\s+/).map(t=>{ const c=t.endsWith('c'), v=(c?t.slice(0,-1):t).split(',').map(Number); return [v[0],v[1],v.length>2?v[2]:NaN,c]; });
@@ -135,7 +142,7 @@ function shade_clear(p,sk){
 }
 
 function _nose(p,sk,flat,tone,light,black,lines,nostril,extra=''){
-  p.g('nose'); p.flat(flat,sk.base,false); p.tone(tone); p.flat(light,sk.light,false); p.black(black); p.b(lines); p.b(lines,sk.rim,.5,.6); p.black(nostril);
+  p.g('nose'); p.flat(flat,sk.base,false); p.tone(parse(tone).map(q=>q[1]>62&&q[0]>82?[82+(q[0]-82)*.2,q[1],q[2],q[3]]:q)); p.flat(light,sk.light,false); p.black(black); p.b(lines); p.b(lines,sk.rim,.5,.6); p.black(nostril);
   if(extra){ p.b(extra); }
   p.e();
 }
@@ -174,31 +181,36 @@ function nose_turned(p,sk){
 
 // One eye, many sliders. up/low: the lids; tilt: outer corner raised; crease 0 with fold: a smooth lid; lid: the heavy lid shows as a plane;
 // deep: the brow's shadow fills the socket; drop: the crease lies closer to the lashes; tired: a soft bag, for faces too young for the drawn lines.
-function eyes(pn,pf,sk,{up=0,low=0,gaze=[0,0],iris=null,size=1,lash=0,only=null,crease=1,bag=1,tilt=0,fold=0,lid=0,deep=0,drop=0,tired=0}={}){
-  const u=up, l=low, [gx,gy]=gaze, white=mix(W,[T,.10]), I=iris||IRIS.gray;
+function eyes(pn,pf,sk,{up=0,low=0,gaze=[0,0],iris=null,size=1,lash=0,only=null,crease=1,bag=1,tilt=0,fold=0,lid=0,deep=0,drop=0,tired=0,crinkle=0,sunk=0,wing=0,wet=0,cloud=0}={}){
+  const u=up, l=low, [gx,gy]=gaze, white=mix(W,[T,.10]), I=cloud?mix(W,[T,.42],[K,.06]):iris||IRIS.gray, PU=cloud?mix(W,[T,.20]):K, ps=wet?.86:1;
   const lean=(p,x0,x1)=>{ if(!tilt) return p; const q=Object.create(p), w=p.w, f=(x,y)=>{ const t=(x-x0)/(x1-x0); return [x,y-tilt*(t-.22)]; }; q.w=w?(x,y)=>w(...f(x,y)):f; return q; };
   if(only!=='far'){
     const p=lean(pn,40,-6), L=[2-u*.85,-.5-u*1.1,1-u*.95]; p.g('eye-near');
+    if(sunk){ p.tone("-18,12 2,20 22,23 42,18 55,8 60,20 48,35 22,42 -4,36 -17,25"); p.tone("-14,-4 6,-14 34,-15 54,-8 50,0 34,-6 8,-6 -8,4"); p.black("65,-2 59,-9 51,-12 48,-8 52,-1 57,6 63,7"); }
     if(deep) p.black("66,-3 59,-10 47,-15 29,-16.5 12,-13 -3,-4 -13,5.5 -3,-1.5 8,-8 20,-10.8 32,-10 42,-5.5 49,1.5 54,9 58,13 62,7 65,1");
     if(lid) p.flat(fmt("42,4 32,-5 18,-8.5 4,-6 -6,2 5,%g 18,%g 31,%g",L[2]-1,L[1]-1,L[0]-1),sk.light,false);
     const NE=fmt("40,9 31,%g 18,%g 5,%g -6,9 8,%g 27,%g",L[0],L[1],L[2],15.5+l,15.5+l);
-    p.flat(NE,white,false); p.clip(NE); p.dot(14.5+gx,6-u*.12+gy,9.6*size,10*size,I); p.dot(14.5+gx,6-u*.12+gy,5.4*size,5.8*size); p.tone(fmt("-12,%g 46,%g 46,%g 20,%g -12,%g",-22-u,-22-u,4-u*.9,2-u*1.1,7-u*.6)); p.e();
-    if(l>-6&&u>-5) p.dot(18.5+gx,3.6-u*.2+gy,1.9,1.8,W);
-    p.b(fmt("44,11,2 33,%g,%g 18,%g,%g 4,%g,%g -7,8,7 %s",L[0],lid?7:6,L[1]-1.5,lid?10.4:9,L[2]-1,lid?9.6:8.4,lash?"-19,3,1":fold?"-20,5,1":"-17,17,1.4"));
+    p.flat(NE,white,false); p.clip(NE); p.dot(14.5+gx,6-u*.12+gy,9.6*size,10*size,I); p.dot(14.5+gx,6-u*.12+gy,5.4*size*ps,5.8*size*ps,PU); p.tone(fmt("-12,%g 46,%g 46,%g 20,%g -12,%g",-22-u,-22-u,4-u*.9,2-u*1.1,7-u*.6)); p.e();
+    if(l>-6&&u>-5&&!cloud) p.dot(18.5+gx,3.6-u*.2+gy,wet?3.1:1.9,wet?2.9:1.8,W); if(wet){ p.dot(10.6+gx,10-u*.1+gy,1.7,1.5,W); p.b(fmt("33,%g,.6 20,%g,2.2 4,%g,.6",13.6+l,16+l,15+l),W,1,.3); }
+    p.b(fmt("44,11,2 33,%g,%g 18,%g,%g 4,%g,%g -7,8,7 %s",L[0],lid?7:6,L[1]-1.5,lid?10.4:9,L[2]-1,lid?9.6:8.4,wing?"-24,2,1":lash?"-19,3,1":fold?"-20,5,1":"-17,17,1.4"));
+    if(wing){ p.black(fmt("26,%g 10,%g -4,%g -27,-6 -11,7 2,%g 16,%g",L[1]-2,L[1]-4,L[2]-3.6,L[2]+1,L[1]+1)); }
     if(lash) p.b(fmt("-8,6,4.4 -21,-3,.4|-4,%g,4 -15,%g,.4|3,%g,3.4 -5,%g,.4",3-u*.4,-7.5-u*.5,L[2]-1,L[2]-9.5));
     if(crease&&!deep){ const a=-6-u*.7+drop*.5, b=-12-u*.8+drop, c=-3-u*.6+drop*.7; p.b(lash?fmt("44,%g,1.4 30,%g,4.2 13,%g,4 0,%g,.8",a,b,b+.4,b+4.4):fmt("44,%g,1.4 30,%g,4.2 10,%g,4.4 -8,%g,3 -15,5,.8",a,b,b,c)); }
     if(fold) p.b(fmt("47,14,.6 43.5,8,2.6 36,%g,.6",L[0]+1));
     p.b(fmt("38,%g,1 27,%g,3.2 9,%g,3.2 -3,%g,1",13.5+l*.9,18+l,18.5+l,14+l*.6),K,bag);
+    if(crinkle) p.b(fmt("-17,5,2.4 -33,-3,.4|-19,10,3 -41,8,.4|-18,15,2.8 -38,21,.4|-14,20,2.2 -28,31,.4|42,%g,.6 30,%g,3.2 10,%g,3.4 -9,%g,.8",20+l*.4,26+l*.4,27+l*.4,20+l*.4));
     if(tired) p.b(fmt("40,%g,.6 29,%g,3.2 12,%g,3.4 -4,%g,.8",20+l*.5,27+l*.5,28.5+l*.5,21.5+l*.5),K,tired); p.e();
   }
   if(only!=='near'){
     const p=lean(pf,76,94), L=[1-u*.9,-.5-u*1.05]; p.g('eye-far');
+    if(sunk){ p.tone("74,14 86,19 97,13 101,20 92,30 80,30 73,22"); }
     if(deep) p.black("70,3 73,-7 80,-14 91,-15 100,-6 95,-7 88,-10.5 82,-9.5 77.5,-3 74,6 71,10");
     if(lid) p.flat(fmt("77,2 82,-6 89,-6.5 94,1 87,%g 80,%g",L[1]-1,L[0]-1),sk.light,false);
     const FE=fmt("76,9 80,%g 87,%g 94,8 88,%g 79,%g",L[0],L[1],14+l,14+l);
-    p.flat(FE,white,false); p.clip(FE); p.dot(82.4+gx*.6,6-u*.12+gy,5.6*size,9*size,I); p.dot(82.4+gx*.6,6-u*.12+gy,3.4*size,5.4*size); p.e();
+    p.flat(FE,white,false); p.clip(FE); p.dot(82.4+gx*.6,6-u*.12+gy,5.6*size,9*size,I); p.dot(82.4+gx*.6,6-u*.12+gy,3.4*size*ps,5.4*size*ps,PU); if(wet) p.dot(84.6+gx*.6,3.4-u*.2+gy,1.8,2.4,W); p.e();
     p.b(fmt("75,11,2 80,%g,%g 87,%g,%g 95.5,8,4.6",L[0],lid?8:6.8,L[1]-.5,lid?8.8:7.6));
-    if(lash) p.b("93,3,3 101,-3,.4");
+    if(lash) p.b("93,3,3 101,-3,.4"); if(wing) p.black(fmt("84,%g 90,%g 102,-4 96,8 90,%g",L[1]-2,L[1]-3,L[1]+2));
+    if(crinkle) p.b(fmt("97,6,2 104,1,.4|97,13,2 104,17,.4|78,%g,.6 87,%g,2.8 95,%g,.6",21+l*.4,25+l*.4,19+l*.4));
     if(crease&&!deep) p.b(fmt("78,%g,1 86,%g,3.4 95,%g,1",-9-u*.7+drop*.6,-12-u*.8+drop,-5-u*.5+drop*.6));
     p.b(fmt("78,%g,1 86,%g,2.8 93,%g,1",15.5+l,18+l,13.5+l*.8),K,bag);
     if(tired) p.b(fmt("79,%g,.6 87,%g,2.8 95,%g,.6",22+l*.5,26+l*.5,20+l*.5),K,tired); p.e();
@@ -526,8 +538,8 @@ function coat_parka(p,stage){
   let CN,CF,SC,V1,V2;
   if(stage=='back'){ p.g('coat-back'); p.black("-100,74 -136,110 -146,170 -60,200 40,210 98,190 100,164 78,154 40,160 -50,150"); p.e(); return; }
   CN="-128,150 -164,170 -204,206 -232,262 -246,380 -60,380 -76,320 -92,262 -120,220"; CF="96,150 128,164 158,192 178,240 190,380 118,380 116,300 104,230"; SC="-110,150 -60,164 -20,214 24,272 52,214 66,176 104,160 130,240 130,380 -120,380 -120,240";
-  p.g('scrubs'); p.flat(SC,NOOR.SCRUB); p.clip(SC); p.tone("-120,150 -64,164 -24,220 12,276 -6,330 -10,380 -130,380"); p.black("-120,180 -84,180 -70,236 -74,310 -60,380 -130,380"); p.e(); p.b("-22,300,.8 -30,336,4 -34,384,2|56,250,.8 62,300,3.6 58,340,1"); p.e();
-  p.g('scrubs-neck'); V1="-72,160 -58,152 -18,204 26,258 25,276 -24,226"; V2="26,258 48,212 60,176 74,172 64,220 40,262 25,276"; p.flat(V1,NOOR.TRIM); p.flat(V2,NOOR.TRIM); p.ink(V1,0,6,3.8,{lo:.55,ta:0,tb:0}); p.ink(V2,0,7,3.6,{lo:.55,ta:0,tb:0}); p.b("-48,170,3.4 0,254,3.4 44,330,3.4|66,186,3.4 60,260,3.4 50,330,3.4",R,1,.3); p.e();
+  if(stage=='under'){ p.g('scrubs'); p.flat(SC,NOOR.SCRUB); p.clip(SC); p.tone("-120,150 -64,164 -24,220 12,276 -6,330 -10,380 -130,380"); p.black("-120,180 -84,180 -70,236 -74,310 -60,380 -130,380"); p.e(); p.b("-22,300,.8 -30,336,4 -34,384,2|56,250,.8 62,300,3.6 58,340,1"); p.e();
+  p.g('scrubs-neck'); V1="-72,160 -58,152 -18,204 26,258 25,276 -24,226"; V2="26,258 48,212 60,176 74,172 64,220 40,262 25,276"; p.flat(V1,NOOR.TRIM); p.flat(V2,NOOR.TRIM); p.ink(V1,0,6,3.8,{lo:.55,ta:0,tb:0}); p.ink(V2,0,7,3.6,{lo:.55,ta:0,tb:0}); p.b("-48,170,3.4 0,254,3.4 44,330,3.4|66,186,3.4 60,260,3.4 50,330,3.4",R,1,.3); p.e(); return; }
   p.g('parka'); p.flat(CN,NOOR.COAT); p.flat(CF,NOOR.COAT); p.clip(CN); p.tone("-260,390 -244,270 -204,204 -170,190 -190,250 -196,390"); p.tone("-130,226 -100,262 -84,320 -66,390 -110,390 -118,310"); p.black("-262,390 -240,280 -214,228 -218,290 -210,390"); p.feather("-216,240 -217,290 -212,350",32,-10,9,6); p.black("-124,226 -96,264 -80,320 -62,390 -80,390 -98,330 -114,280"); p.e();
   p.clip(CF); p.tone("90,150 124,168 118,230 134,310 138,390 100,390"); p.black("100,236 116,250 124,310 126,390 104,390"); p.b("150,250,1 158,310,4 156,370,1"); p.e(); p.ink(CN,1,5,8,{lo:.45}); p.ink(CF,1,5,6.4,{lo:.5}); p.e();
   p.g('fleece');
@@ -541,7 +553,7 @@ function coat_wool(p,stage){
   let C,D,CN,CF,B,C1,C2,L1,L2;
   if(stage=='back'){ p.g('coat-back'); p.black("-98,82 -80,86 -56,100 40,124 88,122 100,130 112,150 112,220 40,260 -60,230 -110,160"); p.e(); return; }
   C=mix(P,[T,.95],[K,.10]); D=mix(T,[K,.34]); CN="-100,120 -130,134 -164,158 -198,190 -224,234 -238,300 -244,380 60,380 44,310 6,256 -40,214 -80,170"; CF="98,146 124,160 154,184 176,222 188,290 194,380 80,380 88,300 100,230";
-  p.g('blouse'); B="-76,150 -20,186 30,206 62,218 88,184 102,160 116,210 112,380 -20,380 -56,240"; p.flat(B,W); p.clip(B); p.tone("-90,150 -40,190 4,236 30,300 34,380 -60,380"); p.e(); C1="-86,132 -54,156 -10,186 40,212 60,220c 50,250 16,256 -22,238 -60,208 -90,170"; C2="63,218c 84,184 97,160 108,176 112,210 100,242 80,250 66,238"; p.flat(C1,W); p.clip(C1); p.tone("-96,130 -56,160 -14,200 10,250 -40,250 -100,180"); p.e(); p.flat(C2,W); p.ink(C1,0,9,5.4,{lo:.5,ta:0,tb:0}); p.ink(C2,0,8,4.6,{lo:.55,ta:0,tb:0}); p.dot(62,228,8.4,8.4,K); p.dot(62.6,227.2,5.8,5.8,S); p.dot(64,225,1.9,1.9,W); p.e();
+  if(stage=='under'){ p.g('blouse'); B="-76,150 -20,186 30,206 62,218 88,184 102,160 116,210 112,380 -20,380 -56,240"; p.flat(B,W); p.clip(B); p.tone("-90,150 -40,190 4,236 30,300 34,380 -60,380"); p.e(); C1="-86,132 -54,156 -10,186 40,212 60,220c 50,250 16,256 -22,238 -60,208 -90,170"; C2="63,218c 84,184 97,160 108,176 112,210 100,242 80,250 66,238"; p.flat(C1,W); p.clip(C1); p.tone("-96,130 -56,160 -14,200 10,250 -40,250 -100,180"); p.e(); p.flat(C2,W); p.ink(C1,0,9,5.4,{lo:.5,ta:0,tb:0}); p.ink(C2,0,8,4.6,{lo:.55,ta:0,tb:0}); p.dot(62,228,8.4,8.4,K); p.dot(62.6,227.2,5.8,5.8,S); p.dot(64,225,1.9,1.9,W); p.e(); return; }
   p.g('wool-coat'); p.flat(CN,C); p.flat(CF,C); p.clip(CN); p.tone("-250,390 -240,280 -210,210 -170,176 -180,250 -184,390"); p.black("-254,390 -236,290 -210,240 -214,300 -206,390"); p.feather("-212,250 -214,300 -208,360",32,-10,9,6); p.black("-150,390 -144,330 -126,290 -130,340 -124,390"); p.e(); p.clip(CF); p.tone("90,150 120,170 128,240 124,390 70,390"); p.black("142,390 140,330 130,290 146,320 156,390"); p.e(); p.ink(CN,1,6,8,{lo:.45}); p.ink(CF,1,5,6,{lo:.5}); p.e();
   p.g('wool-collar'); L1="-92,86 -116,102 -134,138 -136,182 -114,226 -78,262 -40,292 0,336 22,390 66,390 50,322 22,270 -14,236 -52,202 -80,160 -88,120"; L2="96,132 116,132 132,158 134,202 120,252 106,304 100,390 76,390 80,312 90,252 100,204 102,164";
   p.flat(L1,D); p.clip(L1); p.tone("-100,80 -140,120 -146,190 -120,240 -60,290 -10,350 0,390 -60,390 -170,200"); p.black("-96,80 -84,120 -78,160 -50,204 -12,238 24,272 52,324 68,390 50,390 30,330 0,282 -34,250 -74,214 -98,168 -104,120"); p.feather("-102,130 -92,176 -66,218 -26,256 6,294",-24,18,16,5.6); p.e(); p.ink(L1,0,8,7,{lo:.5}); p.flat(L2,D); p.clip(L2); p.tone("90,130 112,140 114,200 100,270 92,390 70,390"); p.e(); p.ink(L2,0,14,5.4,{lo:.55,ta:0,tb:0}); p.e();
@@ -552,7 +564,7 @@ function coat_captain(p,stage){
   IN="-118,44 -60,80 30,104 100,96 128,84 134,150 108,270 40,330 -60,260 -124,150";
   if(stage=='back'){ p.g('coat-back'); p.flat(IN,mix(R,[K,.30]),false); p.clip(IN); p.tone(IN); p.black("-120,40 -50,84 40,110 84,104 100,150 84,280 -80,280 -130,160"); p.e(); p.e(); return; }
   CT=SABLE.COAT; PL=SABLE.PLANE; BR=BRASS; CN="-150,150 -184,170 -222,196 -250,240 -266,300 -276,390 40,390 10,310 -40,250 -100,210"; CF="112,150 138,176 170,198 194,238 206,300 214,390 96,390 104,300 100,230";
-  p.g('scarf'); SF="-60,172 -20,200 30,218 66,206 88,178 104,214 104,390 0,390 -40,270"; p.flat(SF,SABLE.SCARF); p.clip(SF); p.tone("-60,170 -10,220 24,250 40,300 44,390 -20,390 -70,240"); p.black("-52,184 0,220 32,244 56,310 66,390 48,390 34,310 6,256 -34,232"); p.e(); p.b("-46,190,1 -4,230,5 26,284,4 40,340,1|70,212,1 66,260,4.6 76,330,1"); p.e();
+  if(stage=='under'){ p.g('scarf'); SF="-60,172 -20,200 30,218 66,206 88,178 104,214 104,390 0,390 -40,270"; p.flat(SF,SABLE.SCARF); p.clip(SF); p.tone("-60,170 -10,220 24,250 40,300 44,390 -20,390 -70,240"); p.black("-52,184 0,220 32,244 56,310 66,390 48,390 34,310 6,256 -34,232"); p.e(); p.b("-46,190,1 -4,230,5 26,284,4 40,340,1|70,212,1 66,260,4.6 76,330,1"); p.e(); return; }
   p.g('coat'); p.flat(CN,CT,false); p.flat(CF,CT,false); p.clip(CN); p.flat("-168,164 -204,188 -196,196 -160,190 -128,214 -104,262 -88,320 -78,390 -104,390 -116,326 -136,270 -168,226 -206,212 -226,226 -230,200 -190,160",PL,false); p.black("-280,390 -262,290 -240,250 -240,310 -232,390"); p.black("-190,390 -184,330 -168,290 -156,330 -152,390"); p.e();
   p.clip(CF); p.flat("120,156 142,180 172,202 192,240 204,300 210,390 190,390 184,310 168,250 146,214 126,196",PL,false); p.black("100,150 118,170 122,240 116,390 90,390"); p.e(); p.ink(CN,1,5,7,{lo:.5}); p.ink(CF,1,5,6,{lo:.55}); p.e();
   p.g('epaulette'); E="-140,170 -160,156 -200,176 -236,206 -250,232 -236,242 -214,220 -180,196"; p.flat(E,PL,false); p.clip(E); p.black("-136,176 -180,206 -230,250 -200,240 -130,200"); p.e(); p.b("-150,164,3 -196,184,3 -228,210,3 -240,232,3",BR,1,.4); p.ink(E,0,8,5,{lo:.55,ta:0,tb:0}); p.dot(-158,172,7.4,7.4,K); p.dot(-157,171,5.2,5.2,BR); p.e();
@@ -568,6 +580,7 @@ function coat_trench(p,stage){
   if(stage=='back'){ p.g('coat-back'); p.black("-116,68 -98,76 -70,88 40,112 84,108 100,114 120,124 130,170 110,260 60,220 -40,220 -110,150"); p.e(); return; }
   CN="-122,96 -140,122 -178,148 -226,168 -268,198 -296,250 -306,360 66,360 36,290 0,240 -44,200 -74,160 -96,120";
   CF="96,140 120,150 164,170 204,204 226,262 234,360 100,360 108,280 104,220";
+  if(stage=='under'){
   p.g('coat-inside'); p.black("-108,70 -90,110 -60,150 40,170 84,120 100,116 120,124 130,170 110,260 60,220 -40,220 -110,150"); p.e();
   p.g('shirt'); p.flat("-80,140 -20,176 30,204 58,232 74,200 92,152 108,170 116,210 110,360 -40,360 -60,220",W);
   p.tone("-80,150 -20,176 24,206 34,360 -50,360 -70,220"); p.e();
@@ -577,6 +590,7 @@ function coat_trench(p,stage){
   p.g('shirt-collar'); C1="-92,130 -62,160 -10,194 36,218 54,230c 34,276c 0,256 -40,224 -92,186"; C2="66,156 88,150 104,160 108,198 95,244c 76,214c 70,196";
   p.flat(C1,W); p.flat(C2,W); p.clip(C1); p.tone("-96,120 -44,146 -10,176 0,210 10,250 -96,190"); p.e();
   p.ink(C1,4,9,6.4,{lo:.5}); p.b("-74,150,2 -36,179,4.6 8,205,4.8 40,221,4 54,230,2"); p.ink(C2,0,6,4.8,{lo:.5}); p.e();
+  return; }
   p.g('jacket'); p.black("-92,164 -40,206 6,244 28,270 46,360 -90,360 -130,230"); p.black("103,190 120,216 122,360 104,360 102,290 90,240");
   p.b("-30,234,1 2,266,3.8 20,306,3.8 28,350,2",FRANK.SUIT); p.e();
   p.g('coat'); p.flat(CN,FRANK.COAT); p.flat(CF,FRANK.COAT);
@@ -603,19 +617,116 @@ function hollow(p,sk,w){                                         // what thinnes
   p.g('hollow'); p.tone("-58,20 -40,30 -20,34 0,42 14,56 16,74 6,66 -8,58 -24,56 -36,62 -44,80 -56,76"); p.feather("-55,30 -52,46 -46,62",30,9,5,3.6+1.8*w,K,.5,-.08); p.b(fmt("-26,29,.5 -6,36,%g 10,40,.6",1.6+1.2*w)); p.e();
 }
 
+// ---------------------------------------------------------------- the clothes in wear.js once more, drawn large for the bust: nine tops, the suit jacket, the cloak
+export const CLOTH={knit:mix(P,[S,1],[R,.30],[K,.04]),pale:mix(P,[T,.52]),trim:mix(P,[T,.45]),print:mix(K,[T,.52]),linen:mix(P,[S,.55]),tunic:mix(P,[S,1],[R,.46],[K,.22]),gown:mix(T,[K,.38]),chalk:mix(T,[K,.62]),cape:mix(T,[K,.50],[S,.10]),leather:mix(P,[S,1],[R,.42],[K,.46]),dark:mix(T,[K,.72]),piping:mix(P,[S,.9])};
+const NS="-98,120 -130,135 -164,159 -192,193 -212,238 -223,300 -228,392c", FS="186,392c 180,292 168,222 148,184 126,160 104,146";
+/** what an open neck shows: always skin, never the paper behind. The far shoulder's slope is its upper edge */
+function chest(p,sk){ const B="-100,140 60,110 71,128 82,146 98,158 116,164 112,232 84,330 56,384 28,334 -30,262 -92,204"; p.g('chest'); p.flat(B,sk.base,false); p.clip(B); p.flat("60,196 80,140 118,158 112,232 76,312 58,344 50,262",sk.light,false); p.tone("-110,140 34,214 48,256 52,330 40,372 -20,290 -110,214"); p.b("-44,220,1 0,238,4.6 34,250,1.2|68,248,1.2 86,234,3.8 100,212,.8"); p.e(); p.b("66,118,1 74,134,4 88,151,4 108,161,2"); p.e(); }
+/** the inside of a collar, behind the neck */
+const nape=(p,ink)=>{ const s="-97,124 -74,110 -20,102 40,104 92,118 108,134 116,170 96,220 0,230 -90,190"; p.g('nape'); p.flat(s,mix(ink,[K,.42]),false); p.b("-99,125,1.4 -74,110,3.6 -20,102,3.4 40,104,3.4 92,118,4 109,135,3.4 114,156,1.4"); p.e(); };
+/** shoulders, sleeves and chest in one cloth, open where the neck comes out */
+function trunk(p,ink,neck,{w=8,fold=true}={}){
+  const B=NS+' '+FS+' '+neck; p.flat(B,ink); p.clip(B);
+  p.tone("-240,394 -230,300 -216,236 -194,194 -166,170 -176,226 -186,300 -184,394"); p.black("-244,394 -234,300 -218,238 -200,210 -208,262 -211,320 -208,394"); p.feather("-208,244 -211,300 -209,362",32,-10,9,6.2);
+  p.tone("-146,170 -116,196 -88,250 -76,320 -72,394 -144,394 -130,318 -128,250"); p.black("-150,166c -132,208 -119,256 -116,316 -127,394 -146,394 -133,316 -132,256 -138,208"); p.tone("134,182 148,228 154,286 168,394 134,394 125,300 124,236");
+  if(fold) p.b("-114,266,1 -90,282,5 -74,314,1|-116,306,1 -96,328,5.2 -86,368,1|118,256,1 103,276,4.6 95,308,1|-194,262,.8 -174,276,4.2 -156,302,.8"); p.e();
+  p.b("-154,154,.4 -136,204,2.4 -123,254,4.6 -122,314,3.8 -136,394,2|141,180,1 128,226,3.8 130,286,3.8 142,344,3.2 152,394,2"); p.ink(B,0,6,w,{lo:.46,ta:6}); p.ink(B,7,12,w-1.6,{lo:.5,tb:6});
+}
+/** the shade every garment on the bust has, whatever its cloth: for a garment that is flat so far. s: its outline (it is clipped to it); seam: where the near sleeve begins, top to bottom */
+export function drape(p,s,{seam="-150,166 -134,206 -121,254 -119,314 -131,394",fold=true}={}){
+  const q=parse(seam), at=(dx,w)=>q.map((a,i)=>[a[0]+dx,a[1],[.5,w*.62,w,w*.84,w*.5][i]||w]); p.g('drape'); p.clip(s);
+  p.tone("-240,394 -230,300 -216,236 -194,194 -166,170 -176,226 -186,300 -184,394"); p.black("-244,394 -234,300 -218,238 -200,210 -208,262 -211,320 -208,394"); p.feather("-208,244 -211,300 -209,362",32,-10,9,6.2);
+  p.tone([...q.map(a=>[a[0]+3,a[1],NaN,false]),...q.slice().reverse().map((a,i)=>[a[0]+[58,50,36,20,8][i],a[1]+[0,4,0,-6,2][i],NaN,false])]); p.b(at(5,8.4)); p.tone("134,182 148,228 154,286 168,394 134,394 125,300 124,236");
+  if(fold) p.b("-114,266,1 -90,282,5 -74,314,1|-116,306,1 -96,328,5.2 -86,368,1|118,256,1 103,276,4.6 95,308,1|-194,262,.8 -174,276,4.2 -156,302,.8"); p.e(); p.e();
+}
+const leaf=(p,s,ink,w,o)=>{ p.flat(s,ink); p.clip(s); p.rim(s,o); p.e(); p.ink(s,0,len(s),w,{lo:.52,ta:0,tb:0}); };
+const NECKLINE="96,178 66,216 18,208 -34,180 -80,144";
+function top_jumper(p){
+  const O="-108,116 -92,152 -48,188 8,216 62,228 98,208 116,168 109,140", I="99,134 94,162 76,188 56,199 14,190 -36,162 -74,130 -90,102", G=O+' '+I, a=parse(O), b=parse(I).slice().reverse(), at=(q,u)=>{ const i=Math.min(6,Math.floor(u)), t=u-i; return [q[i][0]+(q[i+1][0]-q[i][0])*t,q[i][1]+(q[i+1][1]-q[i][1])*t]; }, V=mix(CLOTH.knit,[K,.34]);
+  p.g('sweater'); trunk(p,CLOTH.knit,NECKLINE);
+  for(let x=-66;x<128;x+=17){ const y=212+Math.max(0,34-Math.abs(x-40)*.42); p.b([[x*.94+3,y,.5],[x,(y+394)/2,2.4],[x*1.04-1,394,1.4]],V,1,.3); }
+  p.flat(G,CLOTH.knit); p.clip(G); p.rim(G,15); p.e(); for(let u=.35;u<6.9;u+=.36){ const q=at(a,u), v=at(b,u); p.b([[q[0],q[1],.8],[(q[0]+v[0])/2+1,(q[1]+v[1])/2,2.8],[v[0],v[1],.7]]); } p.ink(G,0,15,6.4,{lo:.55,ta:0,tb:0}); p.e();
+}
+const LF1="-100,120 -72,152 -24,188 20,214 50,238c 12,296c -30,264 -74,228 -110,178", LF2="106,144 98,178 80,210 55,238c 86,288c 108,256 124,214 124,166";
+function top_shirt(p){
+  const C=CLOTH.pale; p.g('shirt'); trunk(p,C,"100,160 88,200 60,240 52,262 42,242 -28,196 -88,144"); p.b("44,256,1.4 48,320,3.6 52,394,3|72,276,1 76,330,2 79,394,1.6"); for(const [x,y] of [[61,300],[64,352]]){ p.dot(x,y,6,6,K); p.dot(x+.8,y-.8,3.2,3.2,W); }
+  p.b("-72,300,2 -40,307,4.6 -6,310,3.6c -8,394,3.4|-72,300,2.6c -76,350,3.4 -73,394,2.6|-73,316,.8 -40,323,2 -7,326,1.4"); leaf(p,LF1,C,6.4,20); leaf(p,LF2,C,5.2,9); p.b("-92,166,.6 -40,214,1.6 10,276,.6",mix(C,[K,.36]),1,.3); p.e();
+}
+function top_tie(p){
+  p.g('shirt-and-tie'); trunk(p,W,"100,160 88,200 62,250 56,272 40,250 -28,196 -88,144");
+  for(const [s,e] of [["-120,142,20 -90,226,25 -76,310,26 -72,394,26","-133,146,1 -103,230,2.4 -90,312,2.4 -86,394,2|-107,138,1.4 -77,222,3.6 -63,308,3.6 -59,394,3"],["124,160,14 122,240,17 119,320,18 118,394,18","115,158,1 113,240,2.4 110,320,2.4 109,394,2|133,164,1.2 131,240,2.8 128,320,2.8 127,394,2.2"]]){ p.b(s,CLOTH.dark,1,.3); p.b(e); }
+  const TT="55,286 78,284 96,330 105,394 34,394 43,332", TK="38,250 56,243 78,245 87,260 78,286 55,290 41,274"; p.flat(TT,R); p.clip(TT); p.tone("36,280 64,288 72,394 26,394"); p.black("50,284 86,282 82,298 68,304 54,300"); p.e(); p.ink(TT,1,3,5,{lo:.5}); p.ink(TT,4,6,6.4,{lo:.6}); p.flat(TK,R); p.clip(TK); p.tone("30,244 58,248 62,292 34,292"); p.e(); p.ink(TK,0,7,5.4,{lo:.5,ta:0,tb:0}); p.b("48,258,.8 58,268,3.6 60,282,1"); leaf(p,LF1,W,6.6,20); leaf(p,LF2,W,5.4,9); p.e();
+}
+function top_scrubs(p){
+  const V1="-104,124 -84,140 -28,190 26,244 42,286c 40,312 -8,262 -62,206 -108,152", V2="42,286c 62,240 84,200 98,154 110,146 112,170 98,222 68,282 40,312"; p.g('scrubs'); trunk(p,T,"98,158 80,214 42,292 4,238 -40,192 -92,140"); leaf(p,V1,CLOTH.trim,4.6,8); leaf(p,V2,CLOTH.trim,4.4,6);
+  p.b("-82,146,4.4 -20,268,4.4 34,392,4.4|97,162,4.4 82,270,4.4 54,392,4.4",R,1,.3); p.b("88,330,1.6 118,334,3.4 142,330,2|88,330,2.4 86,362,3 88,394,2.2"); p.e();
+}
+function top_blouse(p){
+  const C1="-88,130 -56,155 -12,186 38,212 60,221c 50,252 16,258 -22,240 -62,210 -92,170", C2="63,219c 84,184 97,152 110,168 116,208 102,242 80,251 66,239"; p.g('blouse'); trunk(p,W,NECKLINE); p.b("54,252,1 58,320,2.8 62,394,2.2|-40,330,.8 -24,352,4 -18,390,1|88,318,.8 80,344,3.8 82,388,1"); for(const [x,y] of [[66,288],[69,334],[71,380]]) p.dot(x,y,4.6,4.6,K);
+  leaf(p,C1,W,6,20); leaf(p,C2,W,5,9); p.dot(62,229,9,9,K); p.dot(62.8,228,6.2,6.2,BRASS); p.dot(64.4,225.6,2,2,W); p.e();
+}
+function top_dress(p){
+  const N="98,154 84,196 52,238 6,214 -40,184 -92,136"; p.g('dress'); const B=NS+' '+FS+' '+N; trunk(p,CLOTH.print,N); p.clip(B); for(let y=170,r=0;y<394;y+=40,r++) for(let x=-206+(r%2)*22;x<190;x+=44) p.b([[x-6,y-2.4,.8],[x,y+1.4,5.4],[x+6,y-2.4,.8]],P,1,.3); p.e();
+  p.b("-99,129,8 -42,186,13 6,217,14 52,242,14 88,198,12 103,150,7",W,1,.3); p.b("-108,136,2 -48,196,4.6 4,227,5 53,252,5 96,203,4.4 110,152,2|-91,122,2 -37,177,3.4 8,207,3.6 51,231,3.6 80,192,3.2 96,148,1.8"); p.e();
+}
+function top_evening(p){
+  const L=mix(T,[P,.25]); p.g('gown'); trunk(p,CLOTH.gown,"104,150 98,200 72,270 50,322 20,270 -26,206 -94,136",{fold:false}); p.b("-110,152,1 -62,238,7 24,346,1.4|-136,176,.8 -92,276,6.4 6,380,1.4|112,164,1 106,250,6 66,342,1.2|132,190,.8 122,290,5 84,372,1|-196,262,.8 -174,276,4.2 -156,302,.8"); p.b("-122,170,.6 -80,256,2.8 8,358,.6|121,180,.6 113,270,2.4 74,354,.6|-60,176,.6 -28,232,2.4 16,292,.6",L,1,.3);
+  p.b("-97,132,3 -30,204,7 18,268,6.6 50,324,5.4 74,270,6 101,200,5.6 106,148,2.4"); p.e();
+}
+function top_linen(p){
+  const H=CLOTH.leather; p.g('laced-shirt'); trunk(p,CLOTH.linen,"104,150 96,196 70,246 60,310 54,360 46,312 30,250 -28,200 -94,136"); p.b("54,360,3 56,380,3 57,394,2.4|-34,326,.8 -14,346,4.4 -4,388,1|94,318,.8 84,342,4.2 84,388,1");
+  p.b("-98,130,3 -30,199,7.4 30,250,7 47,312,6 54,362,5 60,310,6 71,246,6.6 98,196,6 106,148,2.4"); p.b("-90,140,.6 -30,209,2 22,258,2 39,314,.6",mix(CLOTH.linen,[K,.30]),1,.3); p.b("24,262,4 48,276,4.6 74,270,4|28,284,4 50,272,4.6 72,252,4|34,312,3.8 52,320,4.4 70,310,3.8|37,328,3.8 53,314,4.4 69,294,3.8",H,1,.3); for(const [x,y] of [[22,262],[74,264],[31,308],[70,304]]) p.dot(x,y,3.4,3.4,K); p.e();
+}
+function top_tunic(p){
+  const N="104,150 94,204 56,304 12,240 -34,196 -94,136"; p.g('tunic'); trunk(p,CLOTH.tunic,N); p.b("-103,137,8 -40,205,15 6,252,16 56,322,16 104,212,14 112,152,8",CLOTH.piping,1,.3); p.b("-113,146,2 -48,216,4.6 -2,264,5 56,338,5.4 113,216,4.6 120,158,2|-94,128,2.4 -31,194,5 14,240,5 56,302,5 94,204,4.6 104,146,2"); p.e();
+}
+function coat_jacket(p,stage){
+  if(stage=='back'){ p.g('coat-back'); p.black("-97,116 -78,106 -50,104 40,116 88,122 104,132 116,152 112,220 40,260 -60,230 -104,170"); p.e(); return; } if(stage=='under') return top_tie(p);
+  const C=CLOTH.chalk, PIN=mix(C,[T,.7]), CN="-106,116 -138,131 -174,156 -208,188 -232,234 -244,300 -250,394c 66,394c 44,330 6,262 -42,212 -84,164", CF="102,142 130,158 160,182 182,220 193,290 199,394c 84,394c 92,310 102,232"; p.g('suit-jacket');
+  for(const [s,x0,x1] of [[CN,-250,70],[CF,84,206]]){ p.flat(s,C); p.clip(s); for(let x=x0;x<x1;x+=27) p.b([[x+14,110,1.4],[x+5,250,2],[x,394,1.6]],PIN,1,.3); if(s===CN){ p.tone("-256,394 -246,280 -214,206 -176,174 -186,250 -188,394"); p.black("-260,394 -242,290 -216,236 -219,300 -210,394"); p.feather("-218,250 -220,300 -212,360",32,-10,9,6); p.black("-152,394 -146,330 -130,286 -132,340 -126,394"); } else{ p.tone("102,142 122,170 130,240 128,394 80,394"); p.black("146,394 143,330 133,286 149,320 160,394"); } p.e(); }
+  p.ink(CN,0,6,8.4,{lo:.45,ta:6}); p.ink(CF,0,5,6.2,{lo:.5,ta:6}); p.flat("146,318c 166,322 186,316c 184,338 172,330 160,342 148,336c",W); p.b("145,337,2 164,344,4.4 187,336,2|150,330,1 160,322,2.4 168,332,1");
+  const L1="-98,110 -124,132 -134,168 -122,204c -164,228c -132,268 -74,338 -26,394c 56,394c 40,332 2,262 -46,208 -84,158", L2="100,132 120,140 130,168 124,200c 150,214c 140,262 122,330 112,394c 88,394c 96,310 104,232";
+  p.g('lapels'); p.flat(L1,C); p.clip(L1); p.tone("-104,104 -140,130 -150,200 -170,230 -60,340 -20,394 10,394 -40,300 -84,220"); p.black("-100,112 -84,158 -46,210 0,264 36,332 54,394 36,394 14,332 -18,272 -60,220 -96,170 -110,130"); p.feather("-88,186 -56,226 -16,276 14,334",-24,16,15,5.4); p.e(); p.ink(L1,0,6,7.4,{lo:.5,ta:6}); p.ink(L1,7,11,5,{lo:.6}); p.b("-122,204,2 -98,216,5 -78,206,1.4"); p.flat(L2,C); p.clip(L2); p.tone("100,130 116,150 118,230 106,394 84,394"); p.e(); p.ink(L2,0,10,5.8,{lo:.55,ta:0,tb:0}); p.b("124,200,1.6 112,206,3.6 104,198,1"); p.e();
+}
+function coat_cloak(p,stage){
+  if(stage=='back'){ p.g('coat-back'); p.black("-100,82 -56,100 40,124 88,122 104,132 112,160 60,250 -60,230 -112,160"); p.e(); return; } if(stage=='under') return top_tunic(p);
+  const C=CLOTH.cape, CN="-180,150 -226,196 -252,260 -268,330 -276,394c 6,394c 22,330 30,262 -20,220", CF="110,170 166,190 194,250 210,330 220,394c 98,394c 92,330 66,262"; p.g('cloak');
+  p.flat(CF,C); p.clip(CF); p.tone("60,250 108,270 122,330 128,394 90,394"); p.b("120,286,1 144,330,6 152,394,3|162,280,.8 180,334,5 188,394,2.4"); p.e(); p.ink(CF,1,4,6.6,{lo:.5}); p.ink(CF,5,7,5.4,{lo:.6}); p.b("88,284,2 100,336,4 106,394,3.4",CLOTH.piping,1,.3);
+  p.flat(CN,C); p.clip(CN); p.tone("-284,394 -262,280 -214,200 -200,280 -204,394"); p.black("-288,394 -268,310 -244,264 -240,320 -238,394"); p.feather("-240,290 -240,330 -238,376",34,-6,8,6.4); p.b("-150,320,1 -166,352,8 -172,394,4|-92,330,1 -102,360,7.4 -106,394,3.6|-38,320,1 -40,356,6.6 -42,394,3"); p.e(); p.ink(CN,1,4,8.4,{lo:.46}); p.ink(CN,5,7,6,{lo:.6}); p.b("14,300,2.4 4,350,4.4 -2,394,3.6",CLOTH.piping,1,.3);
+  const H1="-94,88 -156,92 -220,128 -258,190 -262,258 -226,306 -150,322 -60,308 34,272c 14,214 -34,164 -76,126", H2="104,118 146,122 184,152 202,200 194,252 160,282 108,286 52,268c 72,226 92,176"; p.g('hood');
+  p.flat(H2,C); p.clip(H2); p.rim(H2,18); p.b("92,196,.8 124,214,5.4 176,212,1|78,238,.8 112,252,5 160,248,1"); p.e(); p.ink(H2,0,8,6.4,{lo:.5,ta:0,tb:0});
+  p.flat(H1,C); p.clip(H1); p.rim(H1,34); p.black("-264,160 -240,190 -246,250 -210,292 -140,308 -50,296 40,268 40,300 -60,340 -240,340 -290,250"); p.feather("-230,262 -186,292 -110,302 -30,290",10,-30,14,6.4); p.b("-86,120,1 -54,178,8 14,250,2|-134,120,.8 -118,192,7 -52,262,1.4|-190,150,.8 -178,214,6 -128,270,1.2"); p.e(); p.ink(H1,0,9,8.4,{lo:.46,ta:0,tb:4}); p.ink(H1,8,11,6.4,{lo:.6});
+  p.dot(43,272,21,21,K); p.dot(44.6,270.4,15.4,15.4,BRASS); p.dot(44.6,270.4,8.6,8.6,K); p.dot(45.4,269.4,5.2,5.2,BRASS); p.dot(38,262,3,2.2,W); p.e();
+}
+
 // ---------------------------------------------------------------- the box
+export {_nose,_ear,lumps,fmt,len,trunk,leaf,nape,chest,NECKLINE,NS,FS};
 // home: the head the piece was drawn for (it is bent to any other). seats: it is only moved, turned and sized between these two seats.
-const at=(home,f,...seats)=>({home,f,seats:seats.length?seats:null});
+export const at=(home,f,...seats)=>({home,f,seats:seats.length?seats:null});
 export const JOWL=at('square',jowl), HOLLOW=at('square',hollow), NECK=at('square',neck), CORDS=at('square',lines_80_neck), PLANES=at('square',planes);
-export const EARS={plain:at('square',ear_plain),pointed:at('square',ear_point)};
+// over: this ear stands out through the hair
+export const EARS={plain:at('square',ear_plain),pointed:{...at('square',ear_point),over:true}};
 export const SHADES={side:at('square',shade_side),soft:at('square',shade_soft),clear:at('young',shade_clear)};
 export const NOSES={frank:at('square',nose_frank,'nr','nb'),broad:at('square',nose_broad,'nr','nb'),small:at('round',nose_small,'nr','nb'),long:at('long',nose_long,'nr','nb'),hooked:at('square',nose_hooked,'nr','nb'),turned:at('young',nose_turned,'nr','nb')};
 export const EYES=at('square',eyes,'eno','eni','efi','efo');
+/** kinds of eyes: numbers for the one eye above. up, low: lids. y: how much of youth's wide lids it takes on. brow: how far the brow moves with it */
+export const EYE_KINDS={                                              // y: how much of youth's wide lids this eye takes on
+  tired:{up:-1,y:.45,tired:1},open:{up:1,y:.52},lashes:{up:3.2,y:.45,lash:1},wide:{up:6.4,low:2.2,y:.15,size:.92,brow:-3},narrow:{up:-4.2,low:-4,y:.12,drop:5},
+  heavy:{up:-6.4,low:.6,y:.1,lid:1},smooth:{up:-2.4,low:-1.8,y:.3,crease:0,fold:1,tilt:3.6},deep:{up:-.6,y:.3,deep:1,brow:2}
+};
 export const BROWS={heavy:at('square',brow_heavy,'bno','bni','bfi','bfo'),fine:at('soft',brow_fine,'bno','bni','bfi','bfo'),young:at('round',brow_young,'bno','bni','bfi','bfo'),straight:at('square',brow_straight,'bno','bni','bfi','bfo'),arched:at('soft',brow_arched,'bno','bni','bfi','bfo'),wild:at('square',brow_wild,'bno','bni','bfi','bfo')};
 export const MOUTHS={tired:at('square',mouth_tired,'mn','mf'),laugh:at('round',mouth_laugh,'mn','mf'),afraid:at('square',mouth_afraid,'mn','mf'),smile:at('soft',mouth_smile,'mn','mf'),full:at('long',mouth_full,'mn','mf')};
 export const LINES={fifty:at('square',lines_50),eighty:at('square',lines_80),sixty:at('soft',lines_60)};
 export const MOOD_LINES={laugh:at('square',lines_laugh),afraid:at('square',lines_afraid)};
 export const BEARDS={stubble:at('square',beard_stubble),full:at('square',beard_full),mustache:at('square',beard_mustache)};
-export const HAIR={short:at('square',hair_short),waves:at('square',hair_waves),set:at('soft',hair_set),coils:at('round',hair_coils),thin:at('square',hair_thin),straight:at('young',hair_straight),bob:at('young',hair_bob),crop:at('square',hair_crop),braids:at('young',hair_braids),scarf:at('young',hair_scarf),bald:at('square',hair_bald)};
-export const EXTRAS={glasses:at('round',glasses),patch:at('square',patch),scar:at('square',scar),horns:at('square',horns),roots:at('square',horn_roots),hat:at('square',hat)};
-export const COATS={trench:at(null,coat_trench),parka:at(null,coat_parka),wool:at(null,coat_wool),captain:at(null,coat_captain)};
+export const HAIR={short:at('square',hair_short),waves:at('square',hair_waves),set:at('soft',hair_set),coils:at('round',hair_coils),thin:at('square',hair_thin),straight:at('young',hair_straight),bob:at('young',hair_bob),crop:at('square',hair_crop),braids:at('young',hair_braids),scarf:{...at('young',hair_scarf),cloth:true,ears:false},bald:at('square',hair_bald)};
+// on: the moments at which it is drawn (see layers() in cast.js). slot: two of one slot are never worn together, the later choice wins
+export const on=(o,slot,...on)=>({...o,slot,on});
+export const EXTRAS={glasses:on(at('round',(p,sk,stage,o)=>glasses(p,sk,{})),'glasses','glasses'),brass:on(at('round',(p,sk,stage,o)=>glasses(p,sk,{brass:true})),'glasses','glasses'),patch:{...on(at('square',patch),'patch','brows'),eye:'near'},scar:on(at('square',scar),'scar','eyes'),horns:on(at('square',(p,sk,stage,o)=>stage==='horns'?horns(p,sk):horn_roots(p,sk,o.h)),'horns','horns','roots'),hat:on(at('square',hat),'hat','under','shadow','hat')};
+// under: what the coat has on beneath it when nothing else is chosen
+export const COATS={trench:{...at(null,coat_trench),under:'tie'},wool:{...at(null,coat_wool),under:'blouse'},parka:{...at(null,coat_parka),under:'scrubs'},captain:{...at(null,coat_captain),under:'linen'},jacket:{...at(null,coat_jacket),under:'tie',open:true},cloak:{...at(null,coat_cloak),under:'tunic',open:true}};      // open: skin shows at the neck
+const worn=(f,ink)=>at(null,(p,stage)=>stage==='back'?nape(p,ink):f(p));
+export const TOPS={jumper:worn(top_jumper,CLOTH.knit),shirt:worn(top_shirt,CLOTH.pale),blouse:worn(top_blouse,mix(P,[K,.16])),tie:worn(top_tie,mix(P,[K,.16])),scrubs:worn(top_scrubs,T),dress:worn(top_dress,CLOTH.print),evening:worn(top_evening,CLOTH.gown),linen:worn(top_linen,CLOTH.linen),tunic:worn(top_tunic,CLOTH.tunic)};
+export const CHEST=at(null,chest);
+/** the face itself and its contour; shape: the outline of this head. What stands between them is clipped to the face */
+export const FACEFLAT={f(p,sk,shape){ p.flat(shape,sk.base); p.clip(shape); }}, FACELINE={f(p,sk,shape){ p.ink(shape,27,10,7.6,{lo:.42,tb:0}); p.ink(shape,10,17,8.6,{lo:.42,ta:0}); p.ink(shape,18,28,6,{lo:.4}); }};

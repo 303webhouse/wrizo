@@ -15,14 +15,14 @@ Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const esbuild = createRequire(createRequire(path.join(ROOT, 'package.json')).resolve('vite'))('esbuild');
-const built = await esbuild.build({ stdin: { contents: "export { faceValue } from './store/keptPerson'; export { roll } from './studio/faces/cast.js';", resolveDir: path.join(ROOT, 'src'), loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+const built = await esbuild.build({ stdin: { contents: "export { faceValue } from './store/keptPerson'; export { someone } from './studio/faces/walk';", resolveDir: path.join(ROOT, 'src'), loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [], EXPECTED = 7;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const T = '2026-04-01T00:00:00.000Z';
-const NAMES = ['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'mood', 'extras', 'age', 'weight', 'v'];
+const NAMES = ['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'top', 'bottom', 'shoes', 'held', 'pose', 'posture', 'chair', 'mood', 'extras', 'age', 'weight', 'v'];
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -111,7 +111,7 @@ await withHarness(async (app) => {
 
   // two hundred people: the clock with faces and without, the same Board otherwise
   const many = (id, faces) => ({ id, pageType: 'board', text: id, createdAt: T, origin: 'loose', source: 'page', boxes: [def('person', 'Person', [{ id: 'portrait', name: 'Portrait', type: 'link' }]),
-    ...Array.from({ length: 200 }, (_, i) => ({ id: id + '-' + i, kind: 'text', x: 0.01 + (i % 4) * 0.245, y: 0.02 + Math.floor(i / 4) * 0.11, w: 0.22, h: 0.09, z: 1, updatedAt: T, text: 'Person ' + i, cardKind: 'person', ...(faces ? { fields: { portrait: F.faceValue(F.roll(i * 7 + 3)) } } : {}) }))] });
+    ...Array.from({ length: 200 }, (_, i) => ({ id: id + '-' + i, kind: 'text', x: 0.01 + (i % 4) * 0.245, y: 0.02 + Math.floor(i / 4) * 0.11, w: 0.22, h: 0.09, z: 1, updatedAt: T, text: 'Person ' + i, cardKind: 'person', ...(faces ? { fields: { portrait: F.faceValue(F.someone(i * 7 + 3, {})) } } : {}) }))] });
   await ev("location.hash = '#/'; null"); await sleep(400);
   await ev(`window.wrizoCreateJournalPage(${J(many('board-plain', false))}); window.wrizoCreateJournalPage(${J(many('board-many', true))}); window.wrizoFlushNow(); null`);
   await sleep(600);

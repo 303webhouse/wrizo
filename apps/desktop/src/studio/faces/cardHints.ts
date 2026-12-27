@@ -1,7 +1,7 @@
 // FACES, WHAT THE CARD SAYS (INK; Fable's cast\brief.md, section 4). A plain list of words and no AI: an age in figures or words, hair and its color, a beard, glasses, a scar, an eye patch, a hat, a headscarf, horns,
 // thin and heavy. It only sets where the first throw begins; she sees no sentence about it. NEVER a guess at anybody's skin or people, and none from a name. PURE. Where a sentence could be about somebody or something
 // else (denied, somebody else's, a house's age, a raised glass), it says nothing: a missed word costs her one press, a wrong one costs her trust.
-import type { Who } from './cast';
+import type { Who } from '../../people/cast';
 
 const ONES = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const TEENS = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
@@ -63,7 +63,7 @@ export function hintsOf(said: string): Who {
     else if (at(`\\b(?:curly|wavy) (?:[a-z]+ )?hair\\b`) || at(`\\b(?:curls)\\b`) || at(`\\bcurly[- ]haired\\b`)) set('hair', 'waves');
     else if (at(`\\blong (?:[a-z]+ ){0,2}hair\\b`) || at(`\\blong[- ]haired\\b`)) set('hair', 'straight');
     else if (at(`\\bshort (?:[a-z]+ ){0,2}hair\\b`) || at(`\\bshort[- ]haired\\b`) || at(`\\bcropped hair\\b`)) set('hair', 'short');
-    const COLOR: [string, string][] = [['red|ginger|auburn|copper', 'brick'], ['blond|blonde|golden', 'blond'], ['brown|chestnut', 'brown'], ['black|raven|dark', 'black'], ['graying|greying', 'pepper'], ['gray|grey|silver', 'iron'], ['white', 'white']];
+    const COLOR: [string, string][] = [['auburn', 'auburn'], ['red|ginger|copper', 'brick'], ['blond|blonde|golden', 'blond'], ['brown|chestnut', 'brown'], ['black|raven|dark', 'black'], ['graying|greying', 'pepper'], ['gray|grey|silver', 'iron'], ['white', 'white']];
     for (const [words, id] of COLOR) {
       if (at(`\\b(?:${words})(?:[- ](?:curly|wavy|long|short|thick|thinning))? hair(?:ed)?\\b`) || at(`\\b(?:${words})[- ]haired\\b`) || at(`\\bhair (?:is|was|gone|going|turned|turning) (?:[a-z]+ )?(?:${words})\\b`) || at(`\\b(?:${words}) (?:curly |wavy |long |short )hair\\b`)) { set('hairInk', id); break; }
     }

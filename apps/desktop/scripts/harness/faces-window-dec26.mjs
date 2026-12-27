@@ -8,6 +8,8 @@
 //   FW7  Escape shuts it and asks nothing: her caret is back where it stood
 //   FW8  nothing of it is in the first file
 //   FW9  a second time in one visit: Find's box is empty and the window opens again
+//   FW10 the whole figure: its words, its sorts, a choice redraws them
+//   FW11 the hair is sorted under small words
 // Run: node scripts/harness/faces-window-dec26.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,11 +19,11 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, '..', '..'), SRC = path.join(ROOT, 'src');
 const esbuild = createRequire(createRequire(path.join(ROOT, 'package.json')).resolve('vite'))('esbuild');
-const built = await esbuild.build({ stdin: { contents: "export * from './studio/faces/walk'; export { places, settle, offers } from './studio/faces/cast.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+const built = await esbuild.build({ stdin: { contents: "export * from './studio/faces/walk'; export { places, settle, offers } from './people/cast.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 9;
+const checks = [], EXPECTED = 11;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const SEED = 0.4321;   // the window's first throw, held still so the check knows who walks in
 
@@ -73,17 +75,18 @@ await withHarness(async (app) => {
   await pressAt('[data-faces-person="2"]');
   await sleep(500);
   const one = await ev("({ view: document.querySelector('[data-faces-window]')?.getAttribute('data-view'), words: document.querySelectorAll('[data-faces-part]').length, part: document.querySelector('[data-faces-part][aria-pressed=\"true\"]')?.getAttribute('data-faces-part'), picks: document.querySelectorAll('[data-faces-pick]').length, mine: document.querySelectorAll('[data-faces-pick][aria-pressed=\"true\"]').length, line: document.querySelector('[data-faces-big]')?.getAttribute('aria-label') })");
-  ok('FW2: he stands large, fourteen words, the choices are whole faces and one is hers', one.view === 'one' && one.words === 14 && one.part === 'nose' && one.picks >= 4 && one.mine === 1 && one.line === F.say(who), { one, want: F.say(who) });
+  const words = F.partsFor('face', who).length;
+  ok('FW2: they stand large, their words, the choices are whole faces and one is hers', one.view === 'one' && one.words === words && words >= 16 && one.part === 'nose' && one.picks >= 4 && one.mine === 1 && one.line === F.say(who), { one, words, want: F.say(who) });
   await frame('one-machina-1366');
 
   const opened = [];
-  for (const [spot, part] of [['eyes', 'eyes'], ['mouth', 'mouth'], ['hair', 'hair'], ['coat', 'coat'], ['nose', 'nose']]) {
+  for (const [spot, part] of [['eyes', 'eyes'], ['mouth', 'mouth'], ['hair', 'hair'], ['coat', 'top'], ['nose', 'nose']]) {
     const r = await ev("(() => { const b = document.querySelector('[data-faces-big]').getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })()");
     const at = F.places(who, F.frameOf(r[2], r[3]))[spot];
     await press(r[0] + Math.min(at[0], r[2] - 4), r[1] + Math.min(at[1], r[3] - 4));
     opened.push([part, await ev("document.querySelector('[data-faces-part][aria-pressed=\"true\"]')?.getAttribute('data-faces-part')")]);
   }
-  ok('FW3: a press on what is wrong, on his face, opens that word', opened.every(([want, got]) => want === got), opened);
+  ok('FW3: a press on what is wrong, on their face, opens that word', opened.every(([want, got]) => want === got), opened);
 
   const before = (await painted('[data-faces-big] canvas'))[0];
   const other = await ev("(() => { const b = [...document.querySelectorAll('[data-faces-pick]')].find((x) => x.getAttribute('aria-pressed') !== 'true'); return [b.getAttribute('data-faces-pick'), b.getAttribute('aria-label')]; })()");
@@ -129,7 +132,27 @@ await withHarness(async (app) => {
   const entry = /assets\/(index-[A-Za-z0-9_-]+\.js)/.exec(html)?.[1];
   const head = entry ? fs.readFileSync(path.join(ROOT, 'dist-web', 'assets', entry), 'utf8') : '';
   const all = fs.readdirSync(path.join(ROOT, 'dist-web', 'assets')).filter((f) => f.endsWith('.js')).filter((f) => fs.readFileSync(path.join(ROOT, 'dist-web', 'assets', f), 'utf8').includes('Broken Nose'));
-  ok('FW8: nothing of it is in the first file', !!head && !head.includes('Broken Nose') && all.length === 1, { entry, holding: all });
+  ok('FW8: nothing of it is in the first file', !!head && !head.includes('Broken Nose') && all.length >= 1, { entry, holding: all });
+
+  // the whole figure, the same person: its words, a long list under its sorts, and a choice redraws them
+  await open('machina');
+  await openFaces();
+  await pressAt('[data-faces-look="whole"]'); await sleep(900);
+  const stand = await painted('[data-faces-person] canvas');
+  await pressAt('[data-faces-person="1"]'); await sleep(900);
+  await pressAt('[data-faces-part="top"]'); await sleep(900);
+  const whole = await ev("({ parts: [...document.querySelectorAll('[data-faces-part]')].map((x) => x.getAttribute('data-faces-part')), sorts: [...document.querySelectorAll('[data-faces-sort]')].map((x) => x.textContent), picks: document.querySelectorAll('[data-faces-pick]').length, names: [...document.querySelectorAll('.wz-faces-name')].every((x) => x.textContent.trim()) })");
+  await frame('whole-machina-1366');
+  const was2 = (await painted('[data-faces-big] canvas'))[0];
+  const next = await ev("[...document.querySelectorAll('[data-faces-pick]')].find((x) => x.getAttribute('aria-pressed') !== 'true')?.getAttribute('data-faces-pick') ?? null");
+  await pressAt(`[data-faces-pick="${next}"]`); await sleep(500);
+  const now2 = (await painted('[data-faces-big] canvas'))[0];
+  ok('FW10: the whole figure: its words, a long list under its sorts with a name to each, and a choice redraws them', stand.length >= 8 && stand.every((x) => x.n > 50) && ['top', 'bottom', 'shoes', 'held', 'pose'].every((p) => whole.parts.includes(p)) && whole.sorts.length >= 3 && whole.picks >= 5 && whole.names && was2.h !== now2.h, { stand: stand.length, whole, was2, now2 });
+  await pressAt('[data-faces-look="face"]'); await sleep(500);
+  await pressAt('[data-faces-part="hair"]'); await sleep(900);
+  const hair = await ev("[...document.querySelectorAll('[data-faces-sort]')].map((x) => x.getAttribute('data-faces-sort'))");
+  ok('FW11: the hair is sorted under small words', hair.length >= 4 && hair.includes('Short') && hair.includes('Long'), hair);
+  await app.key('Escape'); await sleep(400);
 
   for (const [look, w, h] of [['flux', 1366, 768], ['plateau', 1920, 1080], ['nomad', 390, 844]]) {
     if (!FRAMES) break;

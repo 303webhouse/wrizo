@@ -9,7 +9,7 @@ import { liveBoxes } from './boxTombstones';
 import { rowsOfCard } from './cardKinds';
 import { tagsIn } from './cardTags';
 import { closeMark, readEscapes, readMarks } from './markRuns';
-import { faceOf, faceValue, isKept, keptOf, keptValue } from './keptPerson';
+import { FACE_PARTS, faceOf, faceValue, isKept, keptOf, keptValue, MAY_BE_NONE } from './keptPerson';
 import { isPictureField } from './peoplePickers';
 import { placeSign } from './placeSigns';
 import { walkOrder } from './walk';
@@ -150,11 +150,10 @@ function silhouetteLines(value: CardValue, front: readonly string[]): string[] {
   return [`${name}:`, ...said.map((s) => `  - ${quoted(s)}`)];
 }
 
-// A KEPT FACE IN A NOTE (INK, Dec 26): the same make, under the property "Face": each part's name, the colors' names, the extras, the age and the build as numbers, the mood.
-const FACE_SAID = ['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'mood'] as const;
+// A KEPT FACE IN A NOTE (INK, Dec 26): the same make, under the property "Face": each part's name, the colors' names, the extras, the age and the build as numbers, the mood; a part worn as none says "none".
 export function faceLines(value: CardValue, front: readonly string[]): string[] {
   const f = faceOf(value)!;
-  const said = [...FACE_SAID.flatMap((p) => (typeof f[p] === 'string' ? [`${p}: ${f[p]}`] : [])), ...(f.extras.length ? [`extras: ${f.extras.join(', ')}`] : []), `age: ${f.age}`, `build: ${f.weight}`];
+  const said = [...FACE_PARTS.flatMap((p) => (typeof f[p] === 'string' ? [`${p}: ${f[p]}`] : f[p] === null ? [`${p}: none`] : [])), ...(f.extras.length ? [`extras: ${f.extras.join(', ')}`] : []), `age: ${f.age}`, `build: ${f.weight}`];
   const name = front.some((l) => l.toLowerCase().startsWith('face:')) ? 'Face (kept)' : 'Face';
   return [`${name}:`, ...said.map((s) => `  - ${quoted(s)}`)];
 }
@@ -198,7 +197,7 @@ export function faceOfNote(md: string): CardValue | null {
     }
     const age = Number(said.get('age')), weight = Number(said.get('build'));
     if (!said.get('head') || !Number.isFinite(age) || !Number.isFinite(weight)) continue;   // her own list called Face stays hers
-    const who = Object.fromEntries(FACE_SAID.flatMap((p) => { const v = said.get(p.toLowerCase()); return v ? [[p, v]] : []; }));
+    const who = Object.fromEntries(FACE_PARTS.flatMap((p): [string, string | null][] => { const v = said.get(p.toLowerCase()); return v ? [[p, v === 'none' && MAY_BE_NONE.has(p) ? null : v]] : []; }));
     return faceValue({ ...who, extras: (said.get('extras') ?? '').split(',').map((x) => x.trim()).filter(Boolean), age, weight });
   }
   return null;

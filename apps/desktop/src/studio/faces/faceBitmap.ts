@@ -1,6 +1,7 @@
 // FACES, DRAWN ONCE (INK; Fable's cast\brief.md, section 6: "Draw each once to a bitmap, by person, size and pixel density, and keep the last three hundred"). Fetched only when a face is on the screen. One is drawn at a
 // time, so a Board of two hundred people opens before they are all drawn and stays under her hand while they come.
-import { draw, KIT, type KitGroup, type Who } from './cast';
+import { draw, KIT, type KitGroup, type Who } from '../../people/cast';
+import { WEAR, type WearGroup } from '../../people/figure';
 import { frameOf, FRAME_H, FRAME_W } from './walk';
 
 /** head: head and shoulders in a small square. bust: the whole of what is drawn. large: the same, for the Character screen */
@@ -11,8 +12,10 @@ const KEPT_MOST = 300;
 
 /** whether this copy has a drawing for every part they are made of: a newer release may have kept a part that is not here yet, and drawing them without it would show another person */
 export function knows(who: Who): boolean {
-  const has = (g: KitGroup, id: unknown) => id === undefined || id === null || KIT[g].some((o) => o.id === id);
-  return (['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'nose', 'mouth', 'ear', 'skin', 'coat', 'mood'] as const).every((g) => has(g, who[g])) && (who.extras ?? []).every((x) => has('extras', x));
+  const none = (id: unknown) => id === undefined || id === null;
+  const has = (g: KitGroup, id: unknown) => none(id) || KIT[g].some((o) => o.id === id), wears = (g: WearGroup, id: unknown) => none(id) || WEAR[g].some((o) => o.id === id);
+  return (['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'top', 'mood'] as const).every((g) => has(g, who[g]))
+    && (['bottom', 'shoes', 'held', 'pose', 'posture', 'chair'] as const).every((g) => wears(g, who[g])) && (who.extras ?? []).every((x) => has('extras', x) || wears('extras', x));
 }
 
 const made = new Map<string, Promise<string | null>>();
