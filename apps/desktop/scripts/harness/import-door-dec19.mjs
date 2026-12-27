@@ -117,7 +117,7 @@ try {
       const scr = await ev(`({ hash: location.hash, window: !!document.querySelector('[data-import-window]'), editor: !!document.querySelector('.forward-only-editor'), old: !!document.querySelector('.desk-rail'), title: document.querySelector('[data-import-window] .wz-export-title')?.textContent || '', place: document.querySelector('[data-import-window] [data-import-place] b')?.textContent || '' })`);
       ok(`[${name}] [one window] the row opens the Import window, her Page's address unchanged`, scr.window && scr.hash === '#/page/imp-a', scr);
       ok(`[${name}] [one window] the window stands over her Page, which stays mounted, and no old DeskRail`, scr.window && scr.editor && !scr.old, scr);
-      ok(`[${name}] [one window] its head says "Import" and where it goes`, scr.title === 'Import' && /^(Into .+|On Its Own)$/.test(scr.place), scr);
+      ok(`[${name}] [one window] its head says "Import" and where it goes`, scr.title === (name === 'flux' ? 'Import // Input' : 'Import') && /^(Into .+|On Its Own)$/.test(scr.place), scr);   // (Flux letters its heads as Export's: Export // Output)
 
       // 3. Back closes it; she is on the Page she left
       await ev(`document.querySelector('[data-import-window] [data-import-back]')?.click(); true`);
@@ -142,7 +142,8 @@ try {
       const paste = await ev(`({ ta: !!document.querySelector('[data-import-window] .import-textarea'), kinds: document.querySelectorAll('[data-import-window] [role=radio]').length, go: (document.querySelector('[data-import-window] [data-import-paste-go]') || {}).textContent || '', into: document.querySelector('[data-import-window] [data-import-place] b')?.textContent || '' })`);
       ok(`[${name}] [one window] a field to paste into, no button until there is a word, then "Make the Page", into the Project picked, and nothing asked about how it lands`, pickId === 'picked' && !empty && paste.ta && paste.kinds === 0 && paste.go.trim() === 'Make the Page' && paste.into === 'Into Kingdom', { pickId, empty, ...paste });
       const align = await ev(`(() => { const b = document.querySelector('[data-import-window] [data-import-back]'); const h = document.querySelector('[data-import-window] .wz-export-title'); if (!b || !h) return null; const rb = b.getBoundingClientRect(), rh = h.getBoundingClientRect(); return { back: Math.round(rb.top + rb.height / 2), title: Math.round(rh.top + rh.height / 2), before: rb.right <= rh.left }; })()`);
-      ok(`[${name}] [one window] Back stands first in the head, level with "Import"`, !!align && align.before && Math.abs(align.back - align.title) <= 3, align);
+      // (the word sits on the baseline of the Project's name, Fable Dec 27 "one line", so its middle is a few pixels under the button's)
+      ok(`[${name}] [one window] Back stands first in the head, level with "Import"`, !!align && align.before && Math.abs(align.back - align.title) <= 5, align);
       await ev(`document.querySelector('[data-import-window] [data-import-paste-go]')?.click(); true`);
       await app.waitFor("/^#\\/page\\//.test(location.hash) && location.hash !== '#/page/imp-a'", { label: 'the new page', timeout: 10000 }).catch(() => {});
       const all = await entries();

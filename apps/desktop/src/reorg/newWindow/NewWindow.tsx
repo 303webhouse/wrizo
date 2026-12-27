@@ -204,7 +204,7 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
         <div className="wz-new-foot">
           {/* one Import (Fable, Dec 27): the window takes every file, a folder of notes among its ways */}
           <button type="button" className="wz-new-link" data-new-import="" onClick={() => { closeNew(); askImport({ place }); }}>
-            <Art d="M14 20V7M9 12l5-5 5 5M6 5V3h16v2M6 23v2h16v-2" size={16} />{t('importHead')}
+            <Art d="M14 20V7M9 12l5-5 5 5M6 5V3h16v2M6 23v2h16v-2" size={16} />{t('reorgImportDraft')}
           </button>
           {mineOn && mineCount > 0 && <button type="button" className="wz-new-link" data-new-mine="" onClick={() => setView('mine')}>{t('myPresets')} <span>{mineCount}</span></button>}
         </div>

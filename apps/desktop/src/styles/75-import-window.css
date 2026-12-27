@@ -46,7 +46,12 @@
 .wz-export.wz-importwin ul.wz-importwin-places{ position:absolute; z-index:5; top:calc(100% + 4px); left:0; right:auto; min-width:280px; font-size:var(--sz-menu-row-words); }
 .wz-export.wz-importwin .wz-importwin-places button{ display:block; width:100%; min-height:36px; padding:0 14px; background:none; border:0; color:var(--text-hi); font:inherit; text-align:left; white-space:nowrap; cursor:pointer; }
 .wz-export.wz-importwin .wz-importwin-places button:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 8%, transparent); }
-.wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true']{ color:var(--choice); }
+.wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true']{ color:var(--choice); background:color-mix(in srgb, var(--text-hi) 10%, transparent); }
+/* by day a chosen Project keeps its words in ink: the orange reads 1.96 on white (the old screen's chosen kind did the same) */
+:root[data-theme='plateau'][data-arbor2-room='day'] .wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true'],
+[data-theme='machina'][data-room='light'] .wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true'],
+:root[data-theme='machina'][data-machina2-room='light'] .wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true'],
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true']{ color:var(--text-hi); }
 
 /* with a file, two columns (Fable, Dec 27): her file, what stays behind and what it will make at the left, the chapters scrolling there; at the right her first page, large enough to read, and the dark button under it */
 .wz-export.wz-importwin .wz-export-cols.wz-importwin-plan{ grid-template-columns:minmax(0, 700fr) minmax(0, 1060fr); }

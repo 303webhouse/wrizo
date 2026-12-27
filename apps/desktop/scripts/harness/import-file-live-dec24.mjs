@@ -36,6 +36,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fix = (name) => path.join(HERE, 'fixtures', 'import', name);
 const EXPECTED = JSON.parse(fs.readFileSync(fix('expected.json'), 'utf8'));
+// SUCCESSOR (Fable, Dec 27, 12:16 am: what stands centred before her first chapter is her Title Page). In these files that front, expected above as a first Section with no name, is one:
+for (const f of ['story.docx', 'story.odt', 'story.rtf', 'story.html', 'google-docs.docx', 'scrivener.docx']) EXPECTED[f].sections[0] = { ...EXPECTED[f].sections[0], name: 'Title Page' };
 const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  :: ' + c.detail.slice(0, 900)}`); };

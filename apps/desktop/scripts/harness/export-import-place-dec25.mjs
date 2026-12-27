@@ -80,7 +80,7 @@ try {
         //> const both = await ev("[...document.querySelectorAll('.import-binder')].map((b) => b.textContent.trim()).sort()");
         //> ok(`${tag} IP5 with two Projects she is asked which, as before`, J(both) === J(['My Project', 'Second Book']), both);
         await press('[data-import-window] [data-file-close]', 500);
-        await ev("window.wrizoCreateProject('Second Book'); window.wrizoFlushNow(); location.hash = '#/journal'; null");
+        await ev("window.wrizoCreateDrawer('Second Book'); window.wrizoFlushNow(); location.hash = '#/journal'; null");   // (a Project is a Drawer: what her lists call a Project)
         await sleep(700);
         await ev("location.hash = '#/import'; null");
         await app.waitFor("!!document.querySelector('[data-import-window] [data-import-place]')", { label: 'the window' }).catch(() => {});
