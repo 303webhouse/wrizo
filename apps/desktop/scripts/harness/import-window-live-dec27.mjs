@@ -8,6 +8,7 @@
 //   W7  (the same) "Import" and "Into <Project>" stand on one line, in every look
 //   W8  (the same) a press on the pressed row's name lets her type a chapter's name; her name is on the page drawn and on the Section made
 //   W9  (the same) the folder of notes stands in this window: from its way and from its old address, over her page; the head's arrow goes back to the ten ways
+//   W11 (Fable, Dec 27, 6:50) below 680 px of height each way's sign stands beside its words, its kind under its name, and every name whole, "Screenplay" too
 //   W0  every page and control was reached
 // Run: node scripts/harness/import-window-live-dec27.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W0'];
+const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'W0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${name}${c.pass ? '' : '  :: ' + (typeof detail === 'string' ? detail : J(detail)).slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -72,6 +73,10 @@ await withHarness(async (app) => {
   const line = () => ev(`(() => { const foot = (q) => { const e = document.querySelector('[data-import-window] ' + q); if (!e) return null; const m = document.createElement('i'); m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; e.appendChild(m); const y = m.getBoundingClientRect().bottom; m.remove(); return Math.round(y * 10) / 10; }; return { head: foot('.wz-export-title'), place: foot('[data-import-place] b') }; })()`);
   const columns = () => ev(`(() => { const c = document.querySelector('[data-import-window] .wz-importwin-plan'); if (!c) return null; const k = [...c.children].map((e) => Math.round(e.getBoundingClientRect().width)); const s = c.querySelector('.wz-importwin-sheet'); return { cols: k, sheet: s ? Math.round(s.getBoundingClientRect().width) : 0 }; })()`);
   const planned = () => until("!!document.querySelector('[data-file-go]')", 'the plan', 30000);
+  // each way's card: its sign beside its words, its kind under its name, nothing cut
+  const cards = () => ev(`(() => [...document.querySelectorAll('[data-import-window] [data-import-way]')].map((c) => { const R = (q) => c.querySelector(q), r = (e) => e.getBoundingClientRect(); const n = R('.wz-export-name'), cr = r(c), nr = r(n), fr = r(R('.wz-export-for')), ar = r(R('.wz-export-art'));
+    return { way: c.getAttribute('data-import-way'), under: fr.top >= nr.bottom - 1.5 && Math.abs(fr.left - nr.left) <= 2, beside: ar.right <= nr.left + 0.5, whole: n.scrollWidth <= n.clientWidth + 1 && nr.right <= cr.right + 0.5 && fr.right <= cr.right + 0.5 && fr.bottom <= cr.bottom + 0.5 && nr.top >= cr.top - 0.5 }; }))()`);
+  const low = [];
 
   const seen = [];
   for (const [w, h] of [[2560, 1250], [1366, 768], [1366, 625], [1280, 590]]) {
@@ -82,6 +87,7 @@ await withHarness(async (app) => {
       const before = await written();
       await openDoor();
       const first = await shape();
+      if (h < 680) low.push({ tag, h, cards: await cards() });
       const head = await line();
       const under = await ev("({ hash: location.hash, page: !!document.querySelector('.forward-only-editor') })");
       await frame(`import-window-1-${theme}-${w}x${h}`);
@@ -174,6 +180,7 @@ await withHarness(async (app) => {
   await sleep(500);
   const old = await ev("({ hash: location.hash, page: !!document.querySelector('.forward-only-editor') })");
   ok('W9 the folder of notes stands in this window, from its way and from its old address over her page; the arrow goes back to the ten ways', !!empty && !!inFrame.size && inFrame.size.w === empty.w && inFrame.size.h === empty.h && inFrame.one === 1 && backAt.ways === 10 && !backAt.notes && old.hash === '#/page/here' && old.page, { empty, inFrame, backAt, old });
+  ok('W11 below 680 px of height: each way\u2019s sign beside its words, its kind under its name, every name whole', low.length === 8 && low.every((s) => s.cards.length === 10 && s.cards.every((c) => c.under && c.beside && c.whole)), low.map((s) => ({ tag: s.tag, h: s.h, wrong: s.cards.filter((c) => !(c.under && c.beside && c.whole)) })).filter((s) => s.wrong.length));
   ok('W0 every page and control was reached', unreached.length === 0, unreached);
 
   const green = checks.every((c) => c.pass) && checks.length === NAMES.length;
