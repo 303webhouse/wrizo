@@ -5,6 +5,7 @@
 //   M2  with each Front menu, each Back menu and each list of the rail her letters keep that size
 //   M3  no menu and no tab covers a letter of hers
 //   M4  shut again, the Page stands where it stood
+//   M6  an open menu's icons stand beside it: on neither the menu nor outside the window
 //   M5  at 1601 and wider and at 900 and narrower not one pixel changes (the numbers recorded from the start: L127's join with the tablet tips and small-laptop)
 // Widths 1366, 1440, 1536, 1280; looks machina, plateau (Arbor), flux, nomad. MIDDLE_WIDTHS and MIDDLE_LOOKS narrow it for a quick run.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1', WS_ACCOUNT_FOLD: '1' });
@@ -40,7 +41,10 @@ const LOOK = `(() => {
       if (hit.length) over.push(sel.replace(/[.\\[].*?(?=$)/, (m) => m.slice(0, 24)) + ' ' + Math.round(r.left) + '-' + Math.round(r.right) + ' over ' + hit.length + ' (words ' + Math.round(Math.min(...hit.map((l) => l.left))) + '-' + Math.round(Math.max(...hit.map((l) => l.right))) + ')');
     }
   }
-  return { px: Math.round(parseFloat(getComputedStyle(row).fontSize) * k * 100) / 100, page: [Math.round(p.left), Math.round(p.top), Math.round(p.width)], over,
+  // an open menu's icons stand between the Page and the menu: on neither the menu nor outside the window
+  const panels = [...document.querySelectorAll('.wz-sliver-panel[data-open="true"], .wz-tutor-panel[data-open="true"]')].map(seen).filter(Boolean);
+  const lost = [...document.querySelectorAll('.wz-pgedge button')].map(seen).filter(Boolean).filter((r) => r.left < -1 || r.right > innerWidth + 1 || panels.some((p) => Math.min(r.right, p.right) - Math.max(r.left, p.left) > 6 && Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top) > 6)).map((r) => Math.round(r.left) + '-' + Math.round(r.right));
+  return { lost, px: Math.round(parseFloat(getComputedStyle(row).fontSize) * k * 100) / 100, page: [Math.round(p.left), Math.round(p.top), Math.round(p.width)], over,
     open: !!document.querySelector('.wz-sliver-panel[data-open="true"], .wz-tutor-panel[data-open="true"], .wz-cascade-panel:not([data-visible="false"])') };
 })()`;
 const SHUT = "(() => { for (const s of ['.wz-sliver-grip[aria-expanded=\"true\"]', '.wz-tutor-grip[aria-expanded=\"true\"]']) document.querySelector(s)?.click(); document.querySelector('[data-reorg-rail] [data-category][aria-pressed=\"true\"]')?.click(); })(); true";
@@ -54,11 +58,13 @@ try {
       await ev(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of [['wrizo-first-run-complete','1'],['wrizo-splash-hold','0'],['wrizo-tutor-disclosure-seen','1'],['wrizo-tutor-disclosure-seen-version','5'],['wrizo-theme','${theme}']]) localStorage.setItem(k, v); true`);
       await app.reload();
       await app.waitFor('!!window.wrizoCreateDrawer', { timeout: 30000, label: 'up' });
+      await app.waitFor("!document.querySelector('.wz-splash')", { timeout: 30000, label: 'past the splash' });
       await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('The Ninth Boat', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
         for (const [i, id] of ['m1', 'm2'].entries()) { window.wrizoCreateJournalPage({ id, origin: 'project', createdAt: '2026-04-01T00:00:0' + i + '.000Z', text: ${J(TEXT)} }); window.wrizoPatchEntry(id, { projectId: set.id, pageSettings: { name: 'Chapter ' + (i + 1) } }); }
         window.wrizoFlushNow(); return true; })()`);
       await ev("localStorage.setItem('wrizo-mode-page-m1', 'drafting'); location.hash = '#/page/m1'; true");
       await app.waitFor("!!document.querySelector('.desk-frame-stage .mode-page .forward-only-editor .wz-row')", { timeout: 30000, label: 'her Page' });
+      await app.waitFor("!document.querySelector('.wz-splash')", { timeout: 30000, label: 'past the splash' });
       await sleep(1500);
       await ev(SHUT); await sleep(900);
     };
@@ -85,6 +91,8 @@ try {
       ok(`${at} M2 her letters keep their size under every menu and list (${many} opened)`, many >= 10 && Object.keys(small).length === 0, { rest: rest?.px, small, many });
       const covered = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.over.length).map(([n, s]) => [n, s.over]));
       ok(`${at} M3 no menu and no tab covers a letter`, Object.keys(covered).length === 0, covered);
+      const astray = Object.fromEntries(Object.entries(open).filter(([, s]) => s.lost.length).map(([n, s]) => [n, s.lost]));
+      ok(`${at} M6 an open menu's icons stand beside it, on neither the menu nor outside the window`, Object.keys(astray).length === 0, astray);
       const back = await ev(LOOK);
       ok(`${at} M4 shut again, the Page stands where it stood`, !!back && !!rest && J(back.page) === J(rest.page) && back.px === rest.px, { rest: rest?.page, back: back?.page });
     }
