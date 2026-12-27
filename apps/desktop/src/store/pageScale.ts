@@ -133,7 +133,7 @@ export function middleYieldFor(centre: number, k: number, leftLimit: number | nu
   for (let q = k; q > k * YIELD_FLOOR; q -= .01) {
     const half = (PAGE_W_BASE * q) / 2, lo = leftLimit == null ? -Infinity : leftLimit - (centre - half + m * q), hi = rightLimit == null ? Infinity : rightLimit - (centre + half - m * q);
     const shift = Math.min(Math.max(0, lo), Infinity) + Math.min(0, hi), l = centre + shift - half, r = centre + shift + half;
-    if (lo <= hi && r - m * q <= winW - RAIL_CLEAR && l + m * q >= Math.max(0, railRight) + RAIL_CLEAR) return { k: q, shift, over: false };
+    if (lo <= hi && r - m * q <= winW - MIDDLE_LANE && l + m * q >= Math.max(0, railRight) + RAIL_CLEAR) return { k: q, shift, over: false };
   }
   return { ...pageYieldFor(centre, k, leftLimit, rightLimit), over: false };
 }

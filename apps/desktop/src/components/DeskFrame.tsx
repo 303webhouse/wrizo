@@ -1,6 +1,6 @@
 import { settled } from '../store/settle';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { FOLD_W, foldScaleFor, foldWidthFor, fitScaleFor, marginYieldFor, middleAt, middleRestFor, middleYieldFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
+import { FOLD_W, foldScaleFor, foldWidthFor, fitScaleFor, marginYieldFor, middleAt, RAIL_CLEAR, middleRestFor, middleYieldFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { NEW_LAND } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, tuckDrawers, useStandingHands } from '../store/menusDrawers';
@@ -338,10 +338,17 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const lies = (middle || (root.hasAttribute('data-nomad-land') && small && !narrow)) && alone && from != null && !second && !tools && !tutor && !note && listW > 0;
         const hers = lies ? stage.querySelector<HTMLElement>('.mode-page .forward-only-editor')?.getBoundingClientRect() : null, sheetNow = lies ? page?.getBoundingClientRect() : null;
         const margin = hers && sheetNow && sheetNow.width > 0 ? Math.max(0, Math.min(0.3, (hers.left - sheetNow.left) / sheetNow.width)) : 0;
-        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, (middle ? window.innerWidth : viewRight) - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, parseFloat(page ? getComputedStyle(page).getPropertyValue('--wz-page-margin-in') : '') || 1, window.innerWidth, railRight) : { ...pageYieldFor(centre, kRest, L, R), over: false };
+        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - RAIL_CLEAR : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, parseFloat(page ? getComputedStyle(page).getPropertyValue('--wz-page-margin-in') : '') || 1, window.innerWidth, railRight) : { ...pageYieldFor(centre, kRest, L, R), over: false };
         k = y.k; shift = y.shift + restShift; over = y.over;
         if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
         if (over && tutor) standR = viewRight - backW - lane - (centre - restShift);
+        // at a middle size a menu lies over the margin (and the margin may leave the window): the icons stand at the menu's edge, or the window's, not under it
+        if (middle) {
+          const mid = centre - restShift, pageL = centre + shift - (PAGE_W_BASE * k) / 2, pageR = pageL + PAGE_W_BASE * k;
+          const lm = tools ? railRight + frontW + lane : null, rm = Math.min(tutor ? viewRight - backW - lane : Infinity, window.innerWidth - lane);
+          if (lm != null && pageL < lm) standL = mid - lm;
+          if (pageR > rm) standR = rm - mid;
+        }
         if (from != null && rail && !over) {
           const room = lies ? listW : Math.max(oneFree, Math.floor(centre + shift - (width * k) / 2 - RAIL_GAP - opener - from));
           rail.style.setProperty('--wz-rail-room', `${room}px`);
