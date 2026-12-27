@@ -241,5 +241,5 @@
 ::highlight(wz-search-ember){ background-color:#FF9800; color:#1C1610; }
 ::highlight(wz-search-cur-ember){ background-color:#FF9800; color:#1C1610; text-decoration:underline 2px #1C1610; }
 /* FIND AND REPLACE on the land (Fable, Dec 25): the found word in the color of what is chosen, never the browser's yellow; each field on one thin line */
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search mark{ background:none; color:var(--nomad-act); font-weight:600; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search mark{ background:none; color:var(--nomad-act-word); font-weight:600; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search .reorg-search-field{ border-bottom:1px solid color-mix(in srgb, currentColor 45%, transparent); }

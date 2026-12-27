@@ -3,6 +3,7 @@
 //   N2  and the list never lies over her words: it ends left of them, and they and the page's right-hand sign stand inside the window
 //   N3  shut again, the Page stands where it stood
 //   N4  her Map beside her Page, in the four looks: every place's name is 11 px or more on her screen, whole on its line, and under half size its second line is out
+//   N6  the Map Board itself beside her Page (not the World), drawn smaller by its own sign: the same, a little under full size with both lines and under half size with the name alone
 //   N5  the same Map in its own room, at more than half size, keeps both lines
 //   N0  (premise) every look was worn, and the Map beside her Page stood under half size
 // Run (from apps/desktop): node scripts/harness/nomad-small-laptop-dec26.mjs (a box turn, or Actions)
@@ -12,7 +13,7 @@ import path from 'node:path';
 const { withHarness } = await import('../runtime-verify.mjs');
 const { menuAt } = await import('../menu-at.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, FRAMES = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : null; if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
-const EXPECTED = 15, checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 1100))); };
+const EXPECTED = 19, checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 1100))); };
 const AT = '2026-04-01T00:00:00.000Z', PS = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
 const TEXT = ['Maren Oake stood on the third stair and counted what floated: two chairs, the bread board, one of the good spoons, a hat that was not theirs. She counted them again, because the number was wrong.', 'He had a lamp with him and had not lit it.', 'The water had been in the kitchen since the bell, and nobody in the house had said so.'].join('\n\n');
 const PEOPLE = [{ id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'person', name: 'Person', fields: [] } }, { id: 'np1', kind: 'text', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1, text: 'Maren Oake\nCounts every hull that comes in on the tide. #varn', cardKind: 'person', updatedAt: AT }];
@@ -48,6 +49,10 @@ try {
       W = 1366; H = 625; await begin(theme, theme === 'nomad' ? 'dark' : null); await wake(); await menuAt(app, 'right', 'links'); const there = await press('[data-world-beside]', 2600); if (!(await ev("!!document.querySelector('.wz-split-board-canvas')"))) { await ev("[...document.querySelectorAll('[data-world-other=\"map\"]')].at(-1)?.click(); null"); await sleep(1600); }
       const n = await names(); if (n && n.s < 0.5) far += 1; await shot(`small-map-${theme}`);
       ok(`[${theme}] N4 a place's name on her Map beside her Page is 11 px or more, whole, and its second line is out under half size`, there && n?.all.length === 4 && n.all.every(([, px, whole, two]) => px >= 10.95 && whole && (n.s >= 0.5 || two === 0)), n);
+      // N6: the Board opened beside her Page by the split's own seam, then its smaller sign
+      await ev("history.replaceState(null, '', '/?reorg=1#/page/sl-c1'); null"); await app.reload(); await soft("!document.querySelector('.wz-splash') && !!document.querySelector('.mode-page .forward-only-editor .wz-row') && !!window.wrizoSplit", 25000); await sleep(1500); await ev("window.wrizoSplit?.open('sl-c1', { entryId: 'sl-map' }); null"); await sleep(2200);
+      const seen = []; for (let i = 0; i < 14; i += 1) { const r = await names(); if (r) seen.push(r); if (!r || r.s < 0.45) break; if (!(await press('[data-split-zoom="out"]', 260))) break; } await shot(`small-board-${theme}`);
+      const near = seen.filter((r) => r.s >= 0.5 && r.s < 0.99), small = seen.filter((r) => r.s < 0.5); ok(`[${theme}] N6 the Map Board itself beside her Page: its names never under 11 px, both lines from half size up, the name alone under it`, near.length > 0 && small.length > 0 && near.every((r) => r.all.length === 4 && r.all.every(([, px, , two]) => px >= 10.95 && two > 0)) && small.every((r) => r.all.length === 4 && r.all.every(([, px, whole, two]) => px >= 10.95 && whole && two === 0)), seen.map((r) => [r.s, ...r.all.map((x) => x.slice(1))]));
       if (theme === 'nomad') { await ev("location.hash = '#/page/sl-c1'; null"); await sleep(900); await wake(); await press('[data-world-door]', 2800); const r = await names(); await shot('small-map-room'); ok('[nomad] N5 in its own room, at more than half size, a place keeps both lines', !!r && r.s >= 0.5 && r.all.length === 4 && r.all.every(([, px, whole, two]) => px >= 10.95 && whole && two > 5), r); }
     }
     ok('N0 (premise) every look was worn, and the Map beside her Page stood under half size', worn === 7 && far >= 1, { worn, far });
