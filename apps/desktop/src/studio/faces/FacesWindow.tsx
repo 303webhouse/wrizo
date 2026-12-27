@@ -9,7 +9,7 @@ import { tabRound, useHeldFocus } from '../../reorg/exportShell';
 import { faceValue } from '../../store/keptPerson';
 import { whisperLine } from '../../store/voiceWall';
 import type { DiceUndo } from '../dice/host';
-import { draw, INNER, places, WORLDS, type Hand, type Light, type Who } from '../../people/core';
+import { draw, INNER, places, words, WORLDS, type Hand, type Light, type Who } from '../../people/core';
 import { allHere, bringAll } from './kitPieces';
 import { canKeepHand, castHandOf, HANDS_OPEN, keepCastHand } from '../../store/castHand';
 import { drawFigure, figurePlaces } from '../../people/figure';
@@ -23,13 +23,14 @@ import { closeFaces } from './askFaces';
 import '../../styles/70-faces.css';
 
 const PART_WORD: Record<Part, DeskTermId> = {
+  people: 'facesPeople', horns: 'facesHorns', tusks: 'facesTusks', fins: 'facesFins', fur: 'facesFur',
   hair: 'facesHair', hairInk: 'facesHairColor', head: 'facesHead', eyes: 'facesEyes', iris: 'facesEyeColor', brows: 'facesBrows', nose: 'facesNose', mouth: 'facesMouth', beard: 'facesBeard', skin: 'facesSkin', weight: 'facesWeight',
   mood: 'facesMood', ear: 'facesEars', hats: 'facesHats', glasses: 'facesGlasses', jewels: 'facesJewels', marks: 'facesMarks', more: 'facesMore', top: 'facesClothes', coat: 'facesCoats', bottom: 'facesBottoms', shoes: 'facesShoes',
   held: 'facesInHand', worn: 'facesWorn', pose: 'facesPose', posture: 'facesPosture', chair: 'facesChair',
 };
 const HAND_WORD: Record<Hand, DeskTermId> = { novel: 'facesNovel', lino: 'facesLino' };
 /** a sort's word: "little or none" is the app's word; a world is called what the kit calls it; any other is the kit's own */
-const SORT_WORD: Record<string, DeskTermId> = { None: 'facesLittle' };
+const SORT_WORD: Record<string, DeskTermId> = { None: 'facesLittle', work: 'facesAtWork', lands: 'facesFromEverywhere', day: 'facesOnTheDay' };
 const LIGHTS: ReadonlyArray<[Light, DeskTermId, string]> = [
   ['day', 'facesDay', '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/>'],
   ['moon', 'facesMoon', '<path d="M19.5 14.3A8 8 0 1 1 9.7 4.5a6.4 6.4 0 0 0 9.8 9.8z"/>'],
@@ -148,9 +149,11 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
   const [kit, setKit] = useState(allHere);
   useEffect(() => { let on = true; if (!kit) void bringAll().then(() => { if (on) setKit(true); }); return () => { on = false; }; }, [kit]);
   const walk = !room[0] || !kit ? [] : seed === from.seed ? walkNear(seed, from.said, chosen, grid.n, world) : walkIn(seed, chosen, grid.n, world);
-  const list = who ? partsFor(look, who) : [];
+  const list = who ? partsFor(look, who, world) : [];
+  // what a part is called for them (a wolf's Fur Color), else the app's word
+  const called = (p: Part): string => (who ? words(who)[p] : undefined) ?? t(PART_WORD[p]);
   const now: PartDef | undefined = list.find((p) => p.id === parts[look]) ?? list[0];
-  const all: Choice[] = who && now ? choicesFor(who, now) : [];
+  const all: Choice[] = who && now ? choicesFor(who, now, chosen) : [];
   // a long list stands under its sorts (Short, Long, Tied ...; the worlds of the clothes): the one that holds what they wear is open
   const own = [...new Set(all.map((c) => c.sort ?? '').filter(Boolean))];
   const sorted = own.length > 1 && all.length > 14;
@@ -241,15 +244,15 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
             </div>
             <div className="wz-faces-side">
               <div className="wz-faces-parts" ref={partRow} role="group" aria-label={t('facesParts')}>
-                {list.map((p) => <button key={p.id} type="button" className="wz-faces-chip" data-faces-part={p.id} aria-pressed={now?.id === p.id} data-held={isChosen(p, chosen) || undefined} onClick={() => choose(p.id)}>{t(PART_WORD[p.id])}</button>)}
+                {list.map((p) => <button key={p.id} type="button" className="wz-faces-chip" data-faces-part={p.id} aria-pressed={now?.id === p.id} data-held={isChosen(p, chosen) || undefined} onClick={() => choose(p.id)}>{called(p.id)}</button>)}
               </div>
               {sorted && now && (
-                <div className="wz-faces-sorts" ref={sortRow} role="group" aria-label={t(PART_WORD[now.id])}>
+                <div className="wz-faces-sorts" ref={sortRow} role="group" aria-label={called(now.id)}>
                   {kinds.map((k) => <button key={k || 'anywhere'} type="button" className="wz-faces-chip" data-faces-sort={k} aria-pressed={open === k} onClick={() => setSorts((s) => ({ ...s, [now.id]: k }))}>{k === '' ? t('facesAnywhere') : SORT_WORD[k] ? t(SORT_WORD[k]!) : WORLDS[k] ?? k}</button>)}
                 </div>
               )}
               {now && (
-                <div className="wz-faces-picks" data-faces-picks={now.id} data-look={look} role="group" aria-label={t(PART_WORD[now.id])} onKeyDown={arrows}>
+                <div className="wz-faces-picks" data-faces-picks={now.id} data-look={look} role="group" aria-label={called(now.id)} onKeyDown={arrows}>
                   {choices.map((c, i) => {
                     const name = now.id === 'weight' ? t(c.name as DeskTermId) : c.name;
                     return <button key={`${now.id}-${c.key}`} type="button" className="wz-faces-face" data-faces-pick={c.key} tabIndex={i === on ? 0 : -1} aria-pressed={c.on} aria-label={c.note ? `${name}, ${c.note}` : name} title={c.note ?? name}

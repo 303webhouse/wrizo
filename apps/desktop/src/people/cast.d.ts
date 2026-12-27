@@ -10,16 +10,18 @@ export interface Who {
   bottom?: string; shoes?: string; held?: string | null; pose?: string; posture?: string; chair?: string | null; world?: string;
   [k: string]: unknown;
 }
-export type KitGroup = 'head' | 'hair' | 'hairInk' | 'beard' | 'brows' | 'eyes' | 'iris' | 'nose' | 'mouth' | 'ear' | 'skin' | 'coat' | 'top' | 'extras' | 'mood';
+export type KitGroup = 'people' | 'horns' | 'tusks' | 'fins' | 'fur' | 'head' | 'hair' | 'hairInk' | 'beard' | 'brows' | 'eyes' | 'iris' | 'nose' | 'mouth' | 'ear' | 'skin' | 'coat' | 'top' | 'extras' | 'mood';
 /** one row of what she can choose: its name (never written into the app), and where it sorts or which world it belongs to */
-export interface Row { id: string | null; name: string; /** the thing's own name (Haori, Jeogori and chima) */ note?: string; sort?: string; world?: string; /** a second home: it is offered in these worlds too */ also?: readonly string[]; grown?: boolean; /** whom roll() deals it to: letters (w, m, k, o) or weights */ roll?: number | string | Record<string, number> }
+export interface Row { id: string | null; name: string; /** the thing's own name (Haori, Jeogori and chima) */ note?: string; sort?: string; world?: string; /** a second home: it is offered in these worlds too */ also?: readonly string[]; /** what a choice writes, where that is not the id */ value?: string | null; /** it belongs under a part of its own (horns, tusks) */ part?: string; /** Today, from everywhere: the row's heading is its trade, its day or its land */ rule?: string; trade?: string; when?: string; land?: string; grown?: boolean; /** whom roll() deals it to: letters (w, m, k, o) or weights */ roll?: number | string | Record<string, number> }
 /** what the worlds are called, in the order they are offered; a world that comes later is named by the file that brings its rows */
 export const WORLDS: Record<string, string>;
 export type Kit = Record<KitGroup, Row[]>;
 /** where a press lands on the picture: [x, y, reach] */
-export type Spot = 'nose' | 'mouth' | 'eyes' | 'brows' | 'beard' | 'ear' | 'hair' | 'skin' | 'coat' | 'top';
+export type Spot = 'people' | 'nose' | 'mouth' | 'eyes' | 'brows' | 'beard' | 'ear' | 'hair' | 'skin' | 'coat' | 'top';
 export const KIT: Kit;
 export function offers(who: Who): Kit;
+/** what a part is called for this person, where it is not what it is called for us (a wolf's Fur Color) */
+export function words(who: Who): Partial<Record<string, string>>;
 export const TWELVE: { name: string; who: Who }[];
 export function settle(who: Who): Who & { kid: number };
 /** a bust: x, y = the middle of the eye line, k = size (.8 = the size it was drawn at, a frame of 408 x 430) */

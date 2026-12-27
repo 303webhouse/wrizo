@@ -16,11 +16,11 @@ const hyp=(x,y,z=0)=>Math.sqrt(x*x+y*y+z*z);                    // Math.hypot ma
 const lum=h=>{ const v=rgb(h); return (.3*v[0]+.59*v[1]+.11*v[2])/255; };
 
 // ---------------------------------------------------------------- inks on the block
-const DAY={K:'#17201C',R:'#BC4F35',S:'#D3A14A',T:'#6E9283',P:'#F1E7D2',W:'#F6EEDD',V:'#7A5C80',U:'#45688C',F:'#DDAE84'};
+const DAY={K:'#17201C',R:'#BC4F35',S:'#D3A14A',T:'#6E9283',P:'#F1E7D2',W:'#F6EEDD',V:'#7A5C80',U:'#45688C',F:'#DDAE84',G:'#7D9150'};
 export const LIGHTS={
   day:{I:DAY},
-  moon:{I:{K:'#0F1931',R:'#7E5B79',S:'#A6BBD1',T:'#5A80A6',P:'#DCE7F0',W:'#EDF4FA',V:'#6E67A0',U:'#4A73B5',F:'#A9BAD1'}},
-  candle:{I:{K:'#25130D',R:'#BA431F',S:'#E9A244',T:'#8B7A45',P:'#FBE2AE',W:'#FFF0C9',V:'#8C4C53',U:'#726F63',F:'#F0B36C'}},
+  moon:{I:{K:'#0F1931',R:'#7E5B79',S:'#A6BBD1',T:'#5A80A6',P:'#DCE7F0',W:'#EDF4FA',V:'#6E67A0',U:'#4A73B5',F:'#A9BAD1',G:'#568A90'}},
+  candle:{I:{K:'#25130D',R:'#BA431F',S:'#E9A244',T:'#8B7A45',P:'#FBE2AE',W:'#FFF0C9',V:'#8C4C53',U:'#726F63',F:'#F0B36C',G:'#92913F'}},
   noir:{I:DAY,two:['#10110F','#F3EDE0']}
 };
 /** an ink light enough to be seen when it is cut out of black */

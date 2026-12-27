@@ -7,7 +7,7 @@
 // A colour is a recipe, not a number: every light has its own six inks, and all recipes are mixed again from those.
 const ink=n=>({key:n,f:c=>c.I[n]});
 export const K=ink('K'),R=ink('R'),S=ink('S'),T=ink('T'),P=ink('P'),W=ink('W');      // line black, brick, sand, teal, paper, white
-export const V=ink('V'),U=ink('U');                              // violet and blue: for what the six cannot say (skins, hair, eyes, a jewel). Sparingly
+export const V=ink('V'),U=ink('U'),G=ink('G');                              // violet, blue and green: for what the six cannot say (skins, hair, eyes, a jewel). Sparingly; the green is an orc's
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 export function mix(base,...tints){
   return {key:'('+base.key+tints.map(([i,a])=>'+'+i.key+a).join('')+')',
@@ -71,6 +71,8 @@ export const SEATS={
 export const TRAITS={square:{neck:0,frame:1.03},soft:{neck:16,soft:1,frame:.93},round:{neck:18,soft:1,frame:.93},long:{neck:6,less:.4,frame:.98},young:{neck:20,soft:1,clear:.45,frame:.90},child:{neck:12,soft:1,clear:9,max:.1,kid:1,less:.6,frame:.95},heavy:{neck:-12,more:.6,jowl:.5,plump:1,frame:1.06},gaunt:{neck:12,less:.4,hollow:.7,frame:.96}};
 /** lines that belong to one head alone (its own home): folds, a cleft chin */
 export const MARKS={};
+/** peoples that are not human (more/road-peoples.js): what each does to any head, and the ears, skin, teeth, horns and measures it brings. who.people = its name */
+export const PEOPLES={};
 // what the years, the weight and the moods do to any head (by outline number or seat name)
 export const YOUNG={5:[-1,0], 6:[-3,0], 7:[-2,0], 8:[-3,0], 9:[-4,-3], 10:[-4,-5], 11:[-2,-6], 12:[2,-6], 13:[6,-7], 14:[10,-11], 15:[8,-10], 16:[4,-8], 17:[1,-4], nt:[-3,-4], nb:[-1,-3], nw:[1,-3], eb:[0,-6], bno:[0,-3], bni:[0,-2], h1:[3,10], h2:[12,8], mn:[1,-2], mc:[0,-2], mf:[-1,-2]};
 export const OLD={5:[-2,2], 6:[-9,2], 7:[-5,2], 8:[-5,2], 9:[-4,3], 10:[-3,0], 11:[0,-2], 12:[-1,0], 13:[-3,5], 14:[-3,9], 15:[5,4], 16:[9,-2], 17:[4,4], nt:[3,8], nb:[0,5], nw:[-1,5], eb:[-3,13], et:[0,3], bno:[-2,4], bni:[0,2], eno:[0,3], efo:[0,2], mn:[5,3], mc:[-2,0], mf:[-5,2], 0:[-2,2], 20:[3,0], 21:[4,0], 22:[3,2], 23:[2,3], 24:[0,4], 25:[0,4]};

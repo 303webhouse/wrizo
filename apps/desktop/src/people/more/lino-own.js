@@ -41,4 +41,6 @@ function neck(p,sk,thin=0,up=0,w){
     p.b(fmt("%g,%g,3.4 %g,%g,3 %g,%g,.4|%g,%g,2.8 %g,%g,2.2 %g,%g,.4",L+27,170-up*.6,L+30,192-up*.4,L+38,212,-22+t*.2,160-up*.75,-18+t*.2,180-up*.6,-9+t*.2,196-up*.3)); }
   p.e(); p.b(fmt("%g,60,3 %g,110,5 %g,160,4 %g,190,2",-96+t*.12,-91+t*.55,L,-96+t)); p.e();
 }
-export const HANDS={lino:{FACE:{SHADES:{side,soft},NECK:neck,HOLLOW:hollow}}};
+/** a fin for an ear: clean skin between black ribs. (With a rim of dots it was black on black hair) */
+function finned(p,sk){ const E="-70,-16 -84,-32 -110,-62 -150,-78c -139,-48c -168,-34c -141,-14c -157,12c -126,14c -122,36c -100,38 -86,53 -75,48 -69,26"; p.g('ear'); p.flat(E,sk.base); p.b("-86,-16,4.6 -114,-46,3.6 -146,-75,.6|-90,-5,4.6 -126,-20,3.6 -163,-33,.6|-91,8,4.6 -122,9,3.4 -153,11.4,.6|-88,22,4 -106,29,3 -120,35,.6"); p.black("-80,-6 -88,2 -90,16 -84,28 -77,24 -78,12 -75,4"); p.ink(E,0,12,6.4,{lo:.75}); p.b("-79,-18,1 -89,-14,3.4 -94,2,3.8 -90,24,1"); p.e(); }
+export const HANDS={lino:{FACE:{SHADES:{side,soft},NECK:neck,HOLLOW:hollow,EARS:{finned}}}};

@@ -3,7 +3,7 @@
 //   draw(ctx, who, {x, y, k, light, hand, only, seed})   a bust; x,y = the middle of the eye line, k = size (.8 = the size it was drawn at: a frame of 408 x 430)
 //   toSVG(who, {w, h, k, light, hand})             the same strokes as text. hand: 'novel' (left out), or another painter from more/: see handOf()
 //   places(who, {x, y, k})                         where a press lands: {nose:[x,y,r], ...}
-//   roll(seed, held)                               a whole person; held = what she has chosen. held.world: only clothes and hats of 'today', 'noir', 'road', 'west' or 'space', and what belongs everywhere
+//   roll(seed, held)                               a whole person; held = what she has chosen. held.world: only clothes and hats of 'today', 'noir', 'road', 'west' or 'space', and what belongs everywhere. held.people: 'elf' or any other of KIT.people, or 'any': a mixed company
 //   settle(who)                                    any list of names, old or new, made complete (what draw really uses)
 //
 // A dense screen: scale the context (ctx.scale(3,3)) and keep k in page pixels, or multiply k; both give the same picture.
@@ -172,11 +172,11 @@ function scatter(zone,n,l){
 }
 
 // ---------------------------------------------------------------- lights: four sets of inks
-const DAY={K:'#1A2233',R:'#B8432F',S:'#E4BC83',T:'#5B8785',P:'#F3ECDE',W:'#FBF7EC',V:'#7C5F86',U:'#4C6E98'};
+const DAY={K:'#1A2233',R:'#B8432F',S:'#E4BC83',T:'#5B8785',P:'#F3ECDE',W:'#FBF7EC',V:'#7C5F86',U:'#4C6E98',G:'#75894B'};
 export const LIGHTS={
   day:{I:DAY},
-  moon:{I:{K:'#0F1830',R:'#71506F',S:'#9DB4CD',T:'#4B6F96',P:'#D3E1EE',W:'#EEF6FC',V:'#6B639B',U:'#456BAE'}},
-  candle:{I:{K:'#2B1710',R:'#B33B1C',S:'#EDA74F',T:'#7D6B3B',P:'#FAE1AB',W:'#FFF0C6',V:'#86484F',U:'#6A6A63'}},
+  moon:{I:{K:'#0F1830',R:'#71506F',S:'#9DB4CD',T:'#4B6F96',P:'#D3E1EE',W:'#EEF6FC',V:'#6B639B',U:'#456BAE',G:'#4E7F86'}},
+  candle:{I:{K:'#2B1710',R:'#B33B1C',S:'#EDA74F',T:'#7D6B3B',P:'#FAE1AB',W:'#FFF0C6',V:'#86484F',U:'#6A6A63',G:'#87873A'}},
   noir:{I:DAY,only:['#0D0D0F','#8E8E92','#FAF9F6'],sk:{dark:{base:0,light:1,glow:2,lipu:1,lipl:1,scar:2},umber:{base:1,light:1,glow:2,lipu:0,lipl:1,scar:2,veil:3},brown:{base:1,light:2,glow:2,lipu:1,lipl:1,scar:2},sea:{base:1,light:2,glow:2,lipu:1,lipl:1,scar:2},tan:{base:2,light:2,glow:2,lipu:1,lipl:1,veil:3}}}
 };
 const lum=h=>{ const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255); return .3*v[0]+.59*v[1]+.11*v[2]; };
@@ -188,7 +188,12 @@ const louder=(m,k)=>{ const o={...m}; for(const n in m.push){ const a=m.push[n];
 const GROWN={hair:['thin','bald'],beard:['stubble','full','mustache'],brows:['wild'],top:['evening']};      // nobody under sixteen wears these. More of them come from rows with grown: true
 const grown=(g,id)=>!!GROWN[g]&&GROWN[g].includes(id), cloth=h=>!!(B.HAIR[h]&&B.HAIR[h].cloth);      // cloth: what covers the hair has the hair's ink, but it does not go gray
 const NATURAL={black:1,brown:1,brick:1,blond:1};            // these go gray with the years, unless who.gray says otherwise
-const traits=h=>B.TRAITS[h]||{};
+const SAYS={laugh:'laugh',afraid:'gape',surprised:'gape',shout:'gape',angry:'snarl',fangs:'snarl',sad:'down',crying:'down',frown:'down',pout:'down',sly:'smile',smile:'smile',smirk:'smile'}, FITS=/^(glasses|patch|scar|necklace|pendant|choker|scarf)$/, BAREHEAD=/^(crown|circlet|flowers)$/, HORNED=/^(crown|circlet|flowers|browband|maidcap|sailorhat|ostrich)$/;      // what a muzzle says; what of all that is worn on a head also fits a beast's
+/** horns, or a fin along the crown: only a few things can be worn there */
+const SPIKY=w=>w.extras.some(n=>n==='crest'||(B.EXTRAS[n]||{}).slot==='horns'), HAT=n=>(B.EXTRAS[n]||{}).slot==='hat';
+const FOLK=w=>w.people&&B.PEOPLES[w.people]||null, BOTH=new Map();
+/** what a head decides, together with what its people decides */
+const traits=(h,w)=>{ const t=B.TRAITS[h]||{}, F=w&&FOLK(w), q=F&&F.traits; if(!q) return t; const key=h+'/'+w.people; let o=BOTH.get(key); if(!o){ BOTH.set(key,o={...t,...q,neck:(t.neck||0)+(q.neck||0),frame:(t.frame||1)*(q.frame||1)}); for(const n of ['more','less']) if(q[n]) o[n]=(t[n]||1)*q[n]; for(const n of ['clear','older','jowl','hollow']) if(q[n]&&t[n]) o[n]=Math.max(t[n],q[n]); } return o; };
 // ---------------------------------------------------------------- worlds come one by one
 const LIES={}; for(const w in WHERE) for(const g in WHERE[w]){ const h=LIES[g]||(LIES[g]={}); for(const id of WHERE[w][g].split(' ')) h[id]=w; }
 /** is this piece known, but its world not here yet? Then the person is drawn without it */
@@ -205,7 +210,7 @@ export function load(world){
 }
 
 export function settle(who){
-  const g=(n,d)=>who[n]===undefined?d:who[n], head=B.HEADS[g('head')]?who.head:'square', w={head}; let a=typeof who.age==='number'?clamp(who.age,0,1):null; const Tr=traits(head); if(Tr.max!==undefined) a=Math.min(a===null?0:a,Tr.max); if(Tr.min!==undefined) a=Math.max(a===null?0:a,Tr.min); if(Tr.older&&a!==null) a=Math.min(1,a+Tr.older*ramp(a,.2,.4));
+  const g=(n,d)=>who[n]===undefined?d:who[n], head=B.HEADS[g('head')]?who.head:'square', w={head}; if(B.PEOPLES[who.people]) w.people=who.people; let a=typeof who.age==='number'?clamp(who.age,0,1):null; const F_=FOLK(w), Tr=traits(head,w); if(Tr.max!==undefined) a=Math.min(a===null?0:a,Tr.max); if(Tr.min!==undefined) a=Math.max(a===null?0:a,Tr.min); if(Tr.older&&a!==null) a=Math.min(1,a+Tr.older*ramp(a,.2,.4));
   w.skin=B.SKINS[g('skin')]?who.skin:'pale'; w.hair=B.HAIR[g('hair')]?who.hair:'short'; if(a!==null&&a<.15&&grown('hair',w.hair)) w.hair='short'; w.hairInk=g('hairInk',g('hair_ink','pepper')); if(!B.HAIR_INKS[w.hairInk]) w.hairInk='pepper'; w.browInk=g('browInk',g('brow_ink',cloth(w.hair)?'black':w.hairInk==='blond'?'brown':(B.HAIR_INKS[w.hairInk]||{}).brows||w.hairInk)); if(!B.HAIR_INKS[w.browInk]) w.browInk=w.hairInk;
   w.nose=B.NOSES[g('nose')]?who.nose:'frank'; w.brows=B.BROWS[g('brows')]?who.brows:'heavy'; w.mouth=B.MOUTHS[g('mouth')]?who.mouth:'tired'; w.beard=B.BEARDS[g('beard')]?who.beard:null; w.coat=who.coat===null?null:B.COATS[g('coat')]?who.coat:away('coat',who.coat)?null:'trench'; w.top=B.TOPS[g('top')]?who.top:w.coat?null:'jumper'; if(w.top&&grown('top',w.top)&&(a===null?+g('child',0)>.4:a<.15)) w.top='dress'; if(w.coat&&grown('coat',w.coat)&&(a===null?+g('child',0)>.4:a<.15)) w.coat=null,w.top=w.top||'jumper'; w.ear=B.EARS[g('ear')]?who.ear:'plain'; w.earOver=(B.HAIR[w.hair]||{}).ears!==false&&!!g('ear_over',!!(B.EARS[w.ear]||{}).over);      // a headscarf covers any ear
   const ex=g('extras',[]); w.extras=(Array.isArray(ex)?ex:[ex]).filter(Boolean); { const E=n=>B.EXTRAS[n], kid=a===null?+g('child',0)>.4:a<.15, bare=(B.HAIR[w.hair]||{}).hat===false; w.extras=w.extras.filter((n,i,all)=>!(bare&&E(n)&&E(n).slot==='hat')&&all.indexOf(n)===i&&!(E(n)&&(kid&&grown('extras',n)||all.slice(i+1).some(m=>m!==n&&E(m)&&(E(m).slot===E(n).slot||E(n).apart&&E(n).apart(E(m))||E(m).apart&&E(m).apart(E(n))))))); } w.mood=B.MOOD_SEATS[g('mood')]||MOODS[g('mood')]?who.mood:null; w.weight=clamp(+g('weight',0)||0,-1,1);
@@ -230,6 +235,14 @@ export function settle(who){
   if(!old&&m.mouth&&w.mouth!==m.mouth){ if(!who.mouth_set||who.mouth_set.lips===undefined) w.mouthSet.lips=w.mouth==='tired'?.35:m.less&&w.mouth==='full'?1.25:1; if(m.less&&w.mouth==='fangs') w.mouthSet.fangs=1; if(m.less&&w.beard) w.mouthSet.beard=1; if(loud) w.mouthSet.loud=w.loud=loud; w.mouth=m.mouth; }
   if(m.nod) w.nod=m.nod; if(m.beard&&HANGS.test(w.beard)) w.hang=m.beard;
   w.jaw=B.MOOD_SEATS[w.mouth]?w.mouth:B.MOOD_SEATS[w.mood]?w.mood:null; if(old) w.jaw=B.MOOD_SEATS[w.mood]?w.mood:null;
+  // horns, tusks and fins are one choice each, though they are drawn among the extras: who.horns='ramhorns' takes the place of any other, 'none' takes them away; unsaid it is her extras, or what her people carries
+  const said=new Set(); for(const g of ['horns','tusks','fins']) if(who[g]){ said.add(g); w.extras=w.extras.filter(n=>(B.EXTRAS[n]||{}).slot!==g); if((B.EXTRAS[who[g]]||{}).slot===g) w.extras.push(who[g]); }
+  if(F_){                                                        // a people: its ears instead of ours, its colour over the skin she chose, and what it carries, unless something of hers is in that place
+    if(F_.ears&&!F_.ears.includes(w.ear)) w.ear=F_.ears[0]; w.earOver=(B.HAIR[w.hair]||{}).ears!==false&&!!g('ear_over',!!(B.EARS[w.ear]||{}).over); if(F_.skin) w.skin=F_.skin(w.skin,B.SKINS,w,B.HAIR_INKS);
+    if(F_.beast){ w.fur=(F_.furs||[]).includes(who.fur)?who.fur:F_.fur||'plain'; w.beard=null; w.jaw=null; w.hair='bald'; w.earOver=false; w.lines=[]; w.cords=0; w.says=SAYS[w.mood||who.mouth]||'shut'; w.extras=w.extras.filter(n=>FITS.test((B.EXTRAS[n]||{}).slot)||BAREHEAD.test(n)); }
+    for(const n of F_.extras||[]){ const E=B.EXTRAS[n]; if(E&&!said.has(E.slot)&&!(E.slot==='tusks'&&w.kid>.5)&&!w.extras.some(m=>m===n||(B.EXTRAS[m]||{}).slot===E.slot)) w.extras.push(n); }
+    if(SPIKY(w)) w.extras=w.extras.filter(n=>!HAT(n)||HORNED.test(n));      // what does not go over horns is not drawn (and not offered)
+  }
   return w;
 }
 
@@ -247,10 +260,12 @@ const MEMO=new Map(), BENDS=new Map(), MOST=2400;
 function keep(map,key,make,most){ let v=map.get(key); if(v!==undefined){ map.delete(key); map.set(key,v); return v; } v=make(); map.set(key,v); if(map.size>most) map.delete(map.keys().next().value); return v; }
 const r2=v=>Math.round(v*100)/100;
 function build(w){                                               // where every seat of this head stands: with its years, and with its mood on top
-  const f=[w.way,w.head,r2(w.young),r2(w.old),r2(w.weight),r2(w.child),r2(w.hairline)].join();
+  const f=[w.way,w.head,r2(w.young),r2(w.old),r2(w.weight),r2(w.child),r2(w.hairline),...(w.people?[w.people,r2(w.kid||0)]:[])].join();
   return keep(BENDS,'='+f+w.jaw+(w.loud||''),()=>{
     // a child of ten is a blend toward the child's head; the jaw keeps a little more of its own
-    let aged=shift(seats(w.head),B.YOUNG,w.young); aged=shift(aged,B.OLD,w.old); if(w.way==='old'){ aged=shift(aged,B.FAT,w.weight); aged=shift(aged,B.CHILD,w.child); } else{ aged=w.weight>0?shift(aged,B.HEAVY,w.weight*(traits(w.head).more||1)):shift(aged,B.THIN,-w.weight*(traits(w.head).less||1)); if(w.child&&B.HEADS.child){ const kid=seats('child'), t=i=>w.child*(i>3&&i<18?.77:.86); aged=aged.map((q,i)=>[q[0]+(kid[i][0]-q[0])*t(i),q[1]+(kid[i][1]-q[1])*t(i)]); } else if(w.child) aged=shift(aged,B.CHILD,w.child); }
+    let aged=shift(seats(w.head),B.YOUNG,w.young); aged=shift(aged,B.OLD,w.old); if(w.way==='old'){ aged=shift(aged,B.FAT,w.weight); aged=shift(aged,B.CHILD,w.child); } else{ aged=w.weight>0?shift(aged,B.HEAVY,w.weight*(traits(w.head,w).more||1)):shift(aged,B.THIN,-w.weight*(traits(w.head,w).less||1)); if(w.child&&B.HEADS.child){ const kid=seats('child'), t=i=>w.child*(i>3&&i<18?.77:.86); aged=aged.map((q,i)=>[q[0]+(kid[i][0]-q[0])*t(i),q[1]+(kid[i][1]-q[1])*t(i)]); } else if(w.child) aged=shift(aged,B.CHILD,w.child); }
+    // the bones of a people, laid over any head; a child of theirs is a child first
+    const Fk=FOLK(w), kid_=w.way==='new'?w.kid:w.child; if(Fk&&Fk.head){ const own=seats(w.head), its=seats(Fk.head), ref=seats(Fk.from||'soft'), u=Fk.k*(1-(Fk.beast?.40:.54)*kid_), v=(1-Fk.keeps)*(1-kid_); aged=aged.map((q,i)=>{ const z=kid_&&Fk.beast&&(i<4||i>18&&i<29||i===IX.et||i>=IX.h1)?Fk.k:u*(kid_&&(i>3&&i<18||i>=IX.nb&&i<=IX.mf)?1-(Fk.beast?.40:.56)*kid_:1); return [q[0]+z*(its[i][0]-ref[i][0]-v*(own[i][0]-ref[i][0])),q[1]+z*(its[i][1]-ref[i][1]-v*(own[i][1]-ref[i][1]))]; }); }      // jaw, nose and muzzle grow last
     let now=w.jaw?shift(aged,B.MOOD_SEATS[w.jaw],1+.8*(w.loud||0)):aged; if(w.hairline) now=shift(now,{h1:[4,w.hairline],h2:[8,w.hairline*.7]}); return {aged,now,key:f+','+w.jaw+(w.loud?'*'+w.loud:'')};
   },400);
 }
@@ -276,38 +291,44 @@ function layers(w,k,only,seed,hand){
   const grows=!w.hang?fit:(id,name,args,P,f)=>{ const N=S.now, y0=N[IX.mn][1]-26, y1=(N[11][1]+N[12][1])/2, x0=(N[11][0]+N[12][0])/2, [dx,dy,nr]=w.hang; put(id,name,args,()=>{ const g=bendTo(P.home,false)(); return (x,y)=>{ if(g)[x,y]=g(x,y); const t=clamp((y-y0)/(y1-y0),0,1.3), u=t*t*(3-2*Math.min(1,t)); return [x+dx*u+(x0-x)*nr*u,y+dy*u]; }; },S.key+'~'+w.hang,f); };
   const seat=(id,name,args,P,f)=>{ const a=two(P,0), b=P.seats.length>2?two(P,2):null; put(id,name,args,()=>a,a.key+(b?'/'+b.key:''),(p,ops)=>{ const q=b&&new hd.Pen(k,nod?nod(b):b,hash(name+'far'+sd),ops); if(q) q.piece=name+'/far'; f(p,q); }); };
   const end=()=>hd.finish&&hd.finish(out,{w,k,only,S,sk,put,fit,seat,by})||out;                                                      // a hand may add layers of its own, round the whole head
-  const H=B.HAIR[w.hair], hn='hair.'+w.hair, ha=(h.black?'b':'c')+w.gray, C=w.coat&&B.COATS[w.coat], Bd=w.beard&&!w.extras.some(n=>(B.EXTRAS[n]||{}).hides&&B.EXTRAS[n].hides.includes('beard'))&&B.BEARDS[w.beard], bn='beard.'+w.beard, ba=h.black?'b':'c', X=w.extras.filter(n=>B.EXTRAS[n]).map(n=>({n,...B.EXTRAS[n]})), Hat=X.find(e=>e.slot==='hat'), eyeOnly=X.find(e=>e.eye), hides=n=>X.some(e=>e.hides&&e.hides.includes(n)), noEar=HIDDEN.ear.includes(w.hair)||!!(Hat&&Hat.covers);
+  const Be=(FOLK(w)||{}).beast, H=B.HAIR[w.hair], hn='hair.'+w.hair, ha=(h.black?'b':'c')+w.gray, C=w.coat&&B.COATS[w.coat], Bd=w.beard&&!w.extras.some(n=>(B.EXTRAS[n]||{}).hides&&B.EXTRAS[n].hides.includes('beard'))&&B.BEARDS[w.beard], bn='beard.'+w.beard, ba=h.black?'b':'c', X=w.extras.filter(n=>B.EXTRAS[n]).map(n=>({n,...B.EXTRAS[n]})), Hat=X.find(e=>e.slot==='hat'), eyeOnly=X.find(e=>e.eye), hides=n=>X.some(e=>e.hides&&e.hides.includes(n)), noEar=HIDDEN.ear.includes(w.hair)||!!(Hat&&Hat.covers);
   const o_=n=>({h,k,w,hat:!!Hat,small,has:m=>w.extras.includes(m)}), now=stage=>{ for(const e of X) if(e.on.includes(stage)&&!(e.ear&&noEar)&&!(Hat&&!Hat.open&&(e.slot==='horns'||e.nohat))) fit(e.n+(stage===e.on[0]?'':'-'+stage),e.n+'/'+stage,(sk.deep?1:0)+(h.black?'b':'c')+(e.args?e.args(w):''),e,p=>by(e,p,sk,stage,o_())); };
   const under=(up=0)=>Hat&&Hat.on.includes('under')&&fit('under-hat',Hat.n+'/under',up||'',Hat,p=>{ if(up){ const v=p.w; p.w=(x,y)=>{ const q=v?v(x,y):[x,y]; return [q[0]+(Hat.covers?up*.9:0),q[1]-up]; }; } by(Hat,p,sk,'under',o_()); }), out_=()=>Hat&&Hat.on.includes('under')&&out.push({id:'under-hat-end',ops:[{u:1}]});
   // where a hat cuts the hair off, the cut gets a line: the same hair in black, a little higher, under the hair itself
   const cut_=stage=>{ if(!Hat||!Hat.on.includes('under')||h.black) return; under(4.4); fit('hair-edge',hn+'/'+stage,'edge',H,p=>by(H,p,{...sk,base:K,light:K,glow:K,rim:K},{base:K,light:K,dark:K,black:true},stage,{gray:w.gray})); out_(); };
   const h2={...HT2,black:!colour&&!!(ink.two&&ink.two.black)}, two_=stage=>{ if(!ink.two||H.cloth||w.fade) return; const Z={home:ink.home||'square'}; fit('two-tone','two.'+w.hairInk+'/'+stage,w.hair,Z,p=>{ p.clip(typeof ink.where==='function'?ink.where(w.hair,stage):ink.where); }); fit('two-tone-hair',hn+'/'+stage,'two'+(h2.black?'b':'c')+w.gray,H,p=>by(H,p,sk,h2,stage,{gray:w.gray})); out.push({id:'two-tone-end',ops:[{u:1}]}); };
-  if(only!=='neck'&&only!=='chest'){ now('back'); cut_('back'); under(); fit('hair-back',hn+'/back',ha,H,p=>by(H,p,sk,h,'back',{gray:w.gray})); two_('back'); out_(); }
+  if(only!=='neck'&&only!=='chest'){ now('back'); cut_('back'); under(); if(Be) fit('hair-back','hair.'+w.people+'/back',ha,Be,p=>by(Be,p,sk,h,'back',{w})); else{ fit('hair-back',hn+'/back',ha,H,p=>by(H,p,sk,h,'back',{gray:w.gray})); two_('back'); } out_(); }
   if(only==='chest'){ now('chest'); return end(); }
   if(only!=='head'){
     if(!only){ if(C) fit('coat-back','coat.'+w.coat+'/back','',C,p=>by(C,p,'back',sk)); if(!C) fit('coat-back','top.'+w.top+'/back','',B.TOPS[w.top],p=>by(B.TOPS[w.top],p,'back',sk)); const tid=C&&!w.top?C.under:w.top, Sh=B.TOPS[tid]; if(Sh&&Sh.bare) fit('chest','top.'+tid+'/skin',sk.full?'full':'',Sh,p=>by(Sh,p,'skin',sk)); else if(!C||C.open||w.top&&w.top!==C.under) fit('chest','chest',sk.full?'full':'',B.CHEST,p=>by(B.CHEST,p,sk)); }
-    const low=i=>nod?nod()(...S.now[i])[1]:S.now[i][1], up=r2(clamp(161-(low(11)+low(12))/2,-24,52)); put('neck','neck',r2(w.thin)+','+up+(yo?','+yo:''),w.kid?()=>(x,y)=>[x+(y>110?0:Math.min(6,(110-y)/12))*w.kid,y-8*w.kid*Math.max(0,Math.min(1,(y-60)/80))]:null,'n'+r2(w.kid),p=>by(B.NECK,p,sk,w.thin,up,w),true);      // hangs from the nape and stands on the shoulders: never bent with the jaw
-    if(w.cords) fit('neck-cords','cords',w.cords,B.CORDS,p=>{ p.lw*=w.cords; by(B.CORDS,p,sk); });
-    { const j=r2((1-.55*w.kid)*Math.max(w.weight>.35?ramp(w.weight,.2,1):0,traits(w.head).jowl?clamp(traits(w.head).jowl+.5*w.weight,0,1):0)); if(w.way==='new'&&j>.05) fit('jowl','jowl',j,B.JOWL,p=>by(B.JOWL,p,sk,j)); }
+    if(Be) fit('neck','hair.'+w.people+'/neck',ha,{},p=>by(Be,p,sk,h,'neck',{w})); else{ const low=i=>nod?nod()(...S.now[i])[1]:S.now[i][1], up=r2(clamp(161-(low(11)+low(12))/2,-24,52)); put('neck','neck',r2(w.thin)+','+up+(yo?','+yo:''),w.kid?()=>(x,y)=>[x+(y>110?0:Math.min(6,(110-y)/12))*w.kid,y-8*w.kid*Math.max(0,Math.min(1,(y-60)/80))]:null,'n'+r2(w.kid),p=>by(B.NECK,p,sk,w.thin,up,w),true); }      // hangs from the nape and stands on the shoulders: never bent with the jaw
+    if(w.cords&&!Be) fit('neck-cords','cords',w.cords,B.CORDS,p=>{ p.lw*=w.cords; by(B.CORDS,p,sk); });
+    { const j=r2((1-.55*w.kid)*Math.max(w.weight>.35?ramp(w.weight,.2,1):0,traits(w.head,w).jowl?clamp(traits(w.head,w).jowl+.5*w.weight,0,1):0)); if(w.way==='new'&&j>.05&&!Be) fit('jowl','jowl',j,B.JOWL,p=>by(B.JOWL,p,sk,j)); }
     now('neck');
     if(!only){ if(C&&(!w.top||w.top===C.under)) fit('top','coat.'+w.coat+'/under',sk.full?'full':'',C,p=>by(C,p,'under',sk)); else fit('top','top.'+w.top,sk.full?'full':'',B.TOPS[w.top],p=>by(B.TOPS[w.top],p,undefined,sk)); now('chest'); if(C) fit('coat','coat.'+w.coat+'/front',sk.full?'full':'',C,p=>by(C,p,'front',sk)); }
     now('collar');
   }
   if(only==='neck') return end();
+  if(Be){                                                        // the head of a beast: its own drawing from the skull to the muzzle; eyes, lids and mouth go with the mood like everybody's
+    const eo={...w.eyes,old:r2(w.old),kid:r2(w.kid),only:eyeOnly?eyeOnly.eye:w.eyes.only||null,iris:irisOf(w.eyes.iris)}, says=w.says, a=ha+(w.old>.3?'o'+r2(w.old):''), part=(id,stage,args='',o={})=>fit(id,(stage==='eyes'?'eyes.':stage==='fur'?'marks.':'hair.')+w.people+'/'+stage,a+args,Be,p=>by(Be,p,sk,h,stage,{w,says,eo,...o}));
+    const inside=f=>{ if(Be.skull) fit('within','within.'+w.people,'',Be,p=>{ p.clip(Be.skull); }); f(); if(Be.skull) out.push({id:'within-end',ops:[{u:1}]}); };      // a band ends where the skull ends
+    part('head','head'); part('fur','fur',w.fur,{fur:w.fur}); now('ground'); now('lines'); if(!hides('eyes')) part('eyes','eyes',[r2(eo.up),r2(eo.low),eo.gaze.join('/'),eo.size,eo.only,eo.iris.key,eo.kid,eo.wet?1:0].join()); part('brows','brows',w.brow.map(r2).join()+(w.browFar?'/'+w.browFar.map(r2).join():'')); if(!hides('nose')) part('nose','muzzle',says); now('eyes'); inside(()=>now('brows')); now('glasses'); if(hd.name!=='lino') now('shadow'); if(w.extras.includes('circlet')) inside(()=>now('hat')); else now('hat'); part('ear','ear'); now('mask'); now('ears'); now('front'); return end();
+  }
   const shape=B.HEADS[w.head], HD={home:w.head};
   fit('head','head.'+w.head,'',HD,p=>by(B.FACEFLAT,p,sk,shape));
   fit('light','planes',sk.full?'full':'',B.PLANES,p=>by(B.PLANES,p,sk));
   now('ground');
   const sh=B.SHADES[w.shade]; fit('shade','shade.'+w.shade,yo,sh,p=>by(sh,p,sk,w));
-  { const t=r2(Math.max(w.weight<-.35?ramp(-w.weight,.2,1):0,traits(w.head).hollow&&!w.kid?clamp(traits(w.head).hollow-.7*w.weight,0,1):0)); if(w.way==='new'&&t>.05&&w.kid<.35) fit('hollow','hollow',t+(yo?','+yo:''),B.HOLLOW,p=>by(B.HOLLOW,p,sk,t,w)); }
+  { const t=r2(Math.max(w.weight<-.35?ramp(-w.weight,.2,1):0,traits(w.head,w).hollow&&!w.kid?clamp(traits(w.head,w).hollow-.7*w.weight,0,1):0)); if(w.way==='new'&&t>.05&&w.kid<.35) fit('hollow','hollow',t+(yo?','+yo:''),B.HOLLOW,p=>by(B.HOLLOW,p,sk,t,w)); }
   fit('hair-shadow',hn+'/shadow',ha,H,p=>by(H,p,sk,h,'shadow',{gray:w.gray}));
   now('skin'); now('shadow');
   if(Bd) grows('beard-skin',bn+'/skin','',Bd,p=>by(Bd,p,sk,h,'skin'));
   fit('head-line','headline.'+w.head,'',HD,(p,ops)=>{ ops.push({u:1}); by(B.FACELINE,p,sk,shape); });;
   const E=B.EARS[w.ear], ear=()=>{ fit('ear','ear.'+w.ear,'',E,p=>by(E,p,sk)); now('ring'); }; if(!w.earOver) ear();
-  const plump=w.weight>.3||traits(w.head).plump&&w.weight>-.5;
+  const plump=w.weight>.3||traits(w.head,w).plump&&w.weight>-.5;
   for(const [n,s] of w.lines){ const L=B.LINES[n], calm=(MOODS[w.mood]||{calm:2}).calm; fit('lines','lines.'+n,calm+','+s+(plump?'p':''),L,p=>{ p.lw*=s; by(L,p,sk,calm===2?true:calm,plump); }); }
-  const HM=B.MARKS[w.head]; if(HM&&(w.kid<.4||traits(w.head).kid)) fit('head-marks','marks.'+w.head,(plump?'p':'')+r2(w.old),HM,p=>by(HM,p,sk,w));
+  const HM=B.MARKS[w.head]; if(HM&&(w.kid<.4||traits(w.head,w).kid)) fit('head-marks','marks.'+w.head,(plump?'p':'')+r2(w.old),HM,p=>by(HM,p,sk,w));
+  { const F=FOLK(w), M=F&&F.marks; if(M&&w.kid<.4) fit('people-marks','people.'+F.is,(plump?'p':'')+r2(w.old)+','+F.k,M,p=>{ p.lw*=.4+.6*F.k; by(M,p,sk,w); }); }
   const ML=B.MOOD_LINES[w.jaw||w.mood]; if(ML){ const s=w.child>.3||w.young>.7?.7:1; const only=eyeOnly?eyeOnly.eye:w.eyes.only||''; fit('mood-lines','mood.'+(w.jaw||w.mood),s+only+(w.kid>.4?'k':'')+(w.loud?'l'+w.loud:''),ML,p=>{ p.lw*=s; by(ML,p,sk,{kid:s<1||w.kid>.4,only,loud:w.loud||0}); }); }
   if(Bd) grows('beard-lines',bn+'/lines',ba,Bd,p=>{ p.small=small; by(Bd,p,sk,h,'lines'); });
   if(Bd) grows('beard',bn+'/mass',ba,Bd,p=>by(Bd,p,sk,h,'mass'));
@@ -316,12 +337,12 @@ function layers(w,k,only,seed,hand){
   if(Bd) grows('moustache',bn+'/moustache',ba,Bd,p=>by(Bd,p,sk,h,'moustache'));
   const N=B.NOSES[w.nose]; if(!hides('nose')) seat('nose','nose.'+w.nose,'',N,p=>by(N,p,sk));
   now('domino');
-  const e=hd.name==='lino'&&w.mood==='laugh'&&w.old>.45?{...w.eyes,up:Math.min(w.eyes.up,-4.6),low:Math.min(w.eyes.low,-6.4)}:w.eyes, eo={...e,kind:w.eyes.kind,old:r2(w.old),kid:r2(w.kid),soft:traits(w.head).soft?1:0,bag:w.bag,only:eyeOnly?eyeOnly.eye:e.only||null,iris:irisOf(e.iris)}; if(!hides('eyes')) seat('eyes','eyes',[r2(e.up),r2(e.low),e.gaze.join('/'),e.size,e.lash?1:0,e.crease?1:0,r2(w.bag),['tilt','fold','lid','deep','drop','tired'].map(n=>e[n]||0).join('/'),['crinkle','sunk','wing','wet','cloud','mono'].map(n=>e[n]||0).join('/'),eo.only,eo.iris.key,...(hd.name==='novel'?[]:[eo.kind,eo.old,eo.kid,eo.soft])].join(),B.EYES,(a,b)=>by(B.EYES,a,b,sk,eo));
+  const e=hd.name==='lino'&&w.mood==='laugh'&&w.old>.45?{...w.eyes,up:Math.min(w.eyes.up,-4.6),low:Math.min(w.eyes.low,-6.4)}:w.eyes, eo={...e,kind:w.eyes.kind,old:r2(w.old),kid:r2(w.kid),soft:traits(w.head,w).soft?1:0,bag:w.bag,only:eyeOnly?eyeOnly.eye:e.only||null,iris:irisOf(e.iris)}; if(!hides('eyes')) seat('eyes','eyes',[r2(e.up),r2(e.low),e.gaze.join('/'),e.size,e.lash?1:0,e.crease?1:0,r2(w.bag),['tilt','fold','lid','deep','drop','tired'].map(n=>e[n]||0).join('/'),['crinkle','sunk','wing','wet','cloud','mono'].map(n=>e[n]||0).join('/'),eo.only,eo.iris.key,...(hd.name==='novel'?[]:[eo.kind,eo.old,eo.kid,eo.soft])].join(),B.EYES,(a,b)=>by(B.EYES,a,b,sk,eo));
   now('eyes');
   const Br=B.BROWS[w.brows]; if(!hides('brows')) seat('brows','brows.'+w.brows,(bh.black?'b':'c')+w.brow.map(r2).join()+(w.browFar?'/'+w.browFar.map(r2).join():''),Br,(a,b)=>{ if(!w.browFar) by(Br,a,b,bh,...w.brow,sk); else{ by(Br,a,MUTE,bh,...w.brow,sk); by(Br,MUTE,b,bh,...w.browFar,sk); } });       // one brow up, the other down: each is drawn alone
   now('brows'); now('glasses'); now('mask');
   cut_('front'); under(); fit('hair',hn+'/front',ha,H,p=>by(H,p,sk,h,'front',{gray:w.gray})); two_('front'); out_();
-  if(w.earOver) ear();
+  if(w.earOver&&!(Hat&&Hat.covers)) ear();                       // under a hood or a helm no tip of an ear comes out behind
   now('ears'); now('horns'); now('roots'); now('hat'); now('front');
   return end();
 }
@@ -347,7 +368,7 @@ const grain=k=>k>=HOME?5.4:5.4*Math.sqrt(k/HOME);                 // dots shrink
 const sizes=k=>{ const b=k>=HOME-1e-6?HOME:Math.max(.06,Math.round(k*50)/50); return [b,k/b]; };
 
 /** what figure.js builds on; not for pages */
-export const INNER={addHand:(n,h)=>addHand(n,h),get GROWN(){ return GROWN; },get KIT(){ return KIT; },B,handOf,by:by_,GEO:{Line2,unit,handles,sample,noise,parse,LX,LY,seats,build:w=>build(w)},LIGHTS,TRAITS:B.TRAITS,SKINS:B.SKINS,Pen,keep,MEMO,hash,chance,layers,palette,screen,grain,SCREEN,SKT,settle,clamp,ramp,way,r2,EYE,COS,SIN,shuffle:(a,r)=>shuffle(a,r),dealtTo:(part,id,l)=>dealtTo(part,id,l),letter:s=>{ const q=first(Number.isInteger(s)?s:hash(String(s))%100003); return q.kid?'k':q.woman?'w':'m'; }};      // letter: whom roll(seed) makes, w m or k
+export const INNER={addHand:(n,h)=>addHand(n,h),get GROWN(){ return GROWN; },get KIT(){ return KIT; },B,handOf,by:by_,GEO:{Line2,unit,handles,sample,noise,parse,LX,LY,seats,build:w=>build(w)},LIGHTS,TRAITS:B.TRAITS,traits,SKINS:B.SKINS,Pen,keep,MEMO,hash,chance,layers,palette,screen,grain,SCREEN,SKT,settle,clamp,ramp,way,r2,EYE,COS,SIN,shuffle:(a,r)=>shuffle(a,r),dealtTo:(part,id,l)=>dealtTo(part,id,l),letter:s=>{ const q=first(Number.isInteger(s)?s:hash(String(s))%100003); return q.kid?'k':q.woman?'w':'m'; }};      // letter: whom roll(seed) makes, w m or k
 
 export function draw(ctx,who,{x=0,y=0,k=HOME,light='day',hand='novel',only=null,seed=0,near=false}={}){
   const self=handOf(hand); if(self.person) return self.draw(ctx,who,{x,y,k,light,only,seed,near});                // a hand that paints the whole person by itself
@@ -370,6 +391,7 @@ export function toSVG(who,{w=408,h=430,k=w/510,light='day',x=w*.61,y=h*.462,hand
 // ---------------------------------------------------------------- what she can choose, in the order it is offered. who[group] = id (extras: a list of ids)
 const list=(...a)=>a.map(([id,name,more])=>({id,name,...more}));      // more: sort, world, grown, roll (whom roll() deals it to: w women, m men, k children, o men past fifty; a word or weights)
 export const KIT={
+  people:list([null,'Human']), horns:[], tusks:[], fins:[], fur:[],      // who.horns ... : one choice each; the peoples of The Road fill them
   head:list(['square','Square',{roll:'m'}],['young','Young',{roll:'w'}],['child','Child',{roll:'k'}],['soft','Oval',{roll:'w'}],['round','Round',{roll:'wm'}],['long','Long',{roll:'wm'}],['heavy','Heavy',{roll:'m'}],['gaunt','Gaunt',{roll:'m'}]),
   hair:list(['short','Swept Back',{sort:'Short',roll:'mok'}],['waves','Waves',{sort:'Short',roll:'wmok'}],['set','Pinned Rolls',{sort:'Tied',roll:'w'}],['straight','Long Straight',{sort:'Long',roll:'wk'}],['bob','Bob',{sort:'Short',roll:'wk'}],['braids','Braids',{sort:'Long',roll:'wk'}],['crop','Close Coils',{sort:'Short',roll:'wmk'}],['coils','Tied-Up Coils',{sort:'Tied',roll:'w'}],['scarf','Headscarf',{sort:'Covered',roll:'w'}],['thin','Thinning',{sort:'None',roll:'o',grown:true}],['bald','Bald Crown',{sort:'None',roll:'o',grown:true}]),
   hairInk:list(['black','Black'],['brown','Brown'],['brick','Red'],['blond','Blond'],['pepper','Going Gray'],['iron','Gray'],['white','White']),
@@ -383,7 +405,7 @@ export const KIT={
   skin:list(['pale','Pale',{roll:1}],['rose','Rosy',{roll:1}],['olive','Olive',{roll:1}],['tan','Tan',{roll:1}],['brown','Brown',{roll:1}],['umber','Umber',{roll:1}],['dark','Dark',{roll:1}],['sea','Sea Green']),
   coat:list([null,'No Coat'],['trench','Belted Coat',{world:'noir'}],['wool','Wool Coat'],['parka','Winter Coat',{world:'today'}],['captain','High Collar',{world:'road'}],['jacket','Suit Jacket'],['cloak','Cloak',{world:'road'}]),
   top:list(['jumper','Sweater',{roll:'wmk'}],['shirt','Shirt',{roll:'wmk'}],['blouse','Blouse',{roll:'wm'}],['tie','Loosened Tie',{roll:'wm',world:'noir'}],['scrubs','Scrubs',{roll:'wmk',world:'today'}],['dress','Dress',{roll:'wk'}],['evening','Long Dress',{roll:'w',world:'noir',grown:true}],['linen','Laced Shirt',{roll:'wm',world:'road'}],['tunic','Tunic',{roll:'wmk',world:'road'}]),
-  extras:list(['glasses','Glasses',{sort:'Glasses'}],['brass','Brass Glasses',{sort:'Glasses'}],['hat','Brimmed Hat',{sort:'Hats'}],['patch','Eye Patch',{sort:'Worn'}],['scar','Scar',{sort:'Marks'}],['horns','Horns',{sort:'Not Human'}]),
+  extras:list(['glasses','Glasses',{sort:'Glasses'}],['brass','Brass Glasses',{sort:'Glasses'}],['hat','Brimmed Hat',{sort:'Hats'}],['patch','Eye Patch',{sort:'Worn'}],['scar','Scar',{sort:'Marks'}],['horns','Horns',{sort:'Not Human',part:'horns'}]),
   mood:list([null,'At Rest'],['laugh','Laughing'],['sad','Sad'],['angry','Angry'],['afraid','Afraid'],['surprised','Surprised'],['crying','Crying'],['sly','Sly'],['proud','Proud'])
 };
 /** WORLDS: what the worlds are called, in the order they are offered; a row says world: 'noir'. All of them are named from the start (more/order.js), here or not */
@@ -398,10 +420,17 @@ shelf({lists:KIT,which:'KIT',then(){                                // the rows 
 
 /** KIT for this person: without what a child does not wear, without hats where the hair (or what covers it) takes none */
 export function offers(who){
-  const w=settle(who), out={...KIT}, H=B.HAIR[w.hair]; if(w.way==='new'?w.kid>=.4:w.child>.4) for(const g in GROWN) out[g]=KIT[g].filter(o=>!GROWN[g].includes(o.id));
+  const w=settle(who), out={...KIT}, H=B.HAIR[w.hair], Fk=FOLK(w); if(w.way==='new'?w.kid>=.4:w.child>.4) for(const g in GROWN) out[g]=KIT[g].filter(o=>!GROWN[g].includes(o.id));
   const E=o=>B.EXTRAS[o.id]||{}, hat=w.extras.map(n=>B.EXTRAS[n]||{}).find(e=>e.slot==='hat'), wrapped=!!(hat&&hat.covers), noEar=wrapped||HIDDEN.ear.includes(w.hair), noLobe=wrapped||HIDDEN.lobe.includes(w.hair);
-  if(H.hat===false) out.extras=out.extras.filter(o=>E(o).slot!=='hat'); if(noLobe) out.extras=out.extras.filter(o=>E(o).slot!=='earring'); if(noEar){ out.extras=out.extras.filter(o=>!E(o).ear); out.ear=out.ear.filter(o=>o.id==='plain'||(B.EARS[o.id]||{}).over&&!wrapped); } if(hat&&!hat.open) out.extras=out.extras.filter(o=>E(o).slot!=='horns'); return out;
+  if(H.hat===false) out.extras=out.extras.filter(o=>E(o).slot!=='hat'); if(noLobe) out.extras=out.extras.filter(o=>E(o).slot!=='earring'); if(noEar){ out.extras=out.extras.filter(o=>!E(o).ear); out.ear=out.ear.filter(o=>o.id==='plain'||(B.EARS[o.id]||{}).over&&!wrapped); } if(hat&&!hat.open) out.extras=out.extras.filter(o=>E(o).slot!=='horns');
+  if(Fk&&Fk.ears) out.ear=noEar?[]:Fk.ears.map(n=>KIT.ear.find(o=>o.id===n)).filter(Boolean); if(Fk&&Fk.skins&&!Fk.beast||Fk&&Fk.skins&&w.skin.startsWith('lizard')){ const own=Fk.skins.map(n=>KIT.skin.find(o=>o.id===n)).filter(Boolean), theirs=o=>o.world==='road'||/^(sea|ash|moss|violet|blue)$/.test(o.id); out.skin=[...own,...KIT.skin.filter(o=>!theirs(o)),...KIT.skin.filter(o=>theirs(o)&&!own.includes(o))]; }      // a people's own skins first, then ours in its colour, then the others'
+  if(SPIKY(w)) out.extras=out.extras.filter(o=>!HAT(o.id)||HORNED.test(o.id)); else if(w.extras.some(n=>HAT(n)&&!HORNED.test(n))){ out.horns=out.horns.filter(o=>o.id==='none'); out.fins=out.fins.filter(o=>o.id!=='crest'); }
+  if(!Fk||Fk.is!=='sea') out.fins=[]; out.fur=Fk&&Fk.beast?(Fk.furs||[]).map(n=>KIT.fur.find(o=>o.id===n)).filter(Boolean):[]; if(Fk&&Fk.beast) out.horns=out.tusks=[]; if(Fk&&Fk.beast){ for(const g of ['hair','beard','brows','nose','mouth','ear',...(w.skin.startsWith('fur.')?['skin']:[])]) out[g]=[]; out.extras=out.extras.filter(o=>FITS.test(E(o).slot)||BAREHEAD.test(o.id)); }      // an empty list: this part is not for them
+  return out;
 }
+
+/** what a part is called for this person, where it is not what it is called for us: {hairInk:'Fur Color', fur:'Fur'} for a wolf, Feathers for an owl, {} for a human */
+export const words=who=>({...((B.PEOPLES[who&&who.people]||{}).words||{})});
 
 const FRANK={head:'square',skin:'pale',hair:'short',hairInk:'black',nose:'frank',eyes:'tired',brows:'heavy',mouth:'tired',beard:'stubble',coat:'trench',ear:'plain',extras:[],mood:null,age:.5,weight:0};
 const but=o=>({...FRANK,...o});
@@ -441,7 +470,7 @@ export function places(who,{x=0,y=0,k=HOME,hand='novel',seed=0}={}){            
   if(handOf(hand).person) return handOf(hand).places(who,{x,y,k,seed});
   const w=settle(who), P=build(w).now, at=(px,py)=>[x+((px-EYE[0])*COS-(py-EYE[1])*SIN)*k,y+((px-EYE[0])*SIN+(py-EYE[1])*COS)*k], s=n=>P[IX[n]], mid=(a,b,t=.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t], put=(p,r)=>[...at(p[0],p[1]),r*k];
   const eyes=mid(s('eno'),s('efo')), brows=mid(s('bno'),s('bfo')), mouth=mid(s('mn'),s('mf')), chin=mid(P[11],mouth,.35), ear=mid(s('et'),s('eb'));
-  return {nose:put(mid(s('nr'),s('nt'),.62),26),mouth:put(mouth,28),eyes:put([eyes[0],eyes[1]+2],30),brows:put([brows[0],brows[1]-14],24),beard:put([chin[0]-14,chin[1]+4],28),ear:put([ear[0]-14,ear[1]-4],28),hair:put([P[25][0]+8,P[25][1]+26],52),skin:put([ear[0]+56,ear[1]+44],26),coat:put([-20,290],70),top:put([50,262],34)};
+  const out={nose:put(mid(s('nr'),s('nt'),.62),26),mouth:put(mouth,28),eyes:put([eyes[0],eyes[1]+2],30),brows:put([brows[0],brows[1]-14],24),beard:put([chin[0]-14,chin[1]+4],28),ear:put([ear[0]-14,ear[1]-4],28),hair:put([P[25][0]+8,P[25][1]+26],52),skin:put([ear[0]+56,ear[1]+44],26),coat:put([-20,290],70),top:put([50,262],34)}, Fk=FOLK(w); if(Fk){ out.people=put(mid(mid(s('nr'),s('nt'),.7),mouth,.3),30); if(Fk.beast) for(const n of ['nose','mouth','brows','beard','ear','skin']) delete out[n]; } return out;
 }
 
 // ---------------------------------------------------------------- one whole person
@@ -489,6 +518,10 @@ function liked(w,s,l,world,deep){
   // one mark on the skin tells a story, three are a map; and what is worn belongs to the time and to the wearer
   const mark=MARKS.find(n=>w.extras.includes(n)); w.extras=w.extras.filter(n=>(!MARKS.includes(n)||n===mark)&&!(/^(nosering|lipring|necktattoo)$/.test(n)&&(world&&world!=='today'&&world!=='space'||w.age>.45||/^(mustache|handlebar|walrus|full|curly|long|wild|forked|braided)$/.test(w.beard)))&&!(n==='flowers'&&m)&&!(n==='sunglasses'&&world==='road')); return w;
 }
+// THE ROAD is walked by others than humans: in every three seeds one is of another people, somewhere among the three. Fourteen peoples in two halves that take turns, each half shuffled anew every time:
+// so in ten seeds in a row (three or four of them are not human) no people comes twice, wherever the ten begin. held.people overrules it: 'orc' makes all of them orcs, null all of them human, 'any' brings this mixture into any other world
+const OTHERS=['elf orc sea wolf halfelf cat goblin'.split(' '),'dwarf faun giant fox halforc owl lizard'.split(' ')];
+const folkAt=s=>{ const j=Math.floor(s/3); if(mod(s,3)!==hash('who'+j)%3) return null; const t=Math.floor(j/7), id=shuffle(OTHERS[mod(t,2)],chance(hash('folk'+t)))[mod(j,7)]; return B.PEOPLES[id]?id:null; };
 export function roll(seed,held={}){
   const s=Number.isInteger(seed)?seed:hash(String(seed))%100003, q=first(s), {r,woman,kid}=q, w={head:q.head,hair:q.hair,age:q.age}, any=a=>a[Math.floor(r()*a.length)], odds=o=>{ let t=0; for(const k in o) t+=o[k]; t*=r(); for(const k in o) if((t-=o[k])<=0) return k==='null'?null:k; return null; };
   w.skin=skinAt(s,w.hair); const deep=['brown','umber','dark'].includes(w.skin)||!!B.SKINS[w.skin].deepHair, l_=kid?'k':woman?'w':'m';
@@ -501,5 +534,6 @@ export function roll(seed,held={}){
   // and now and then something on the head, round the neck, on the skin
   const X=[], old=w.age>.8, give=(rate,...l)=>{ if(r()<rate){ const id=any(l.filter(n=>n in B.EXTRAS)); if(id) X.push(id); else r(); } }, hats=keep(DECKS,'hats'+(W||''),()=>KIT.extras.filter(o=>o.sort==='Hats'&&!o.rule&&(W?fits(o):!o.world||o.world==='today'||o.world==='noir')).map(o=>o.id),60);
   give(kid?.12:old?.42:.2,...(kid?['glasses']:old?['glasses','halfmoon','squareglasses','brass']:['glasses','squareglasses','brass',woman?'cateye':'glasses','sunglasses'])); give(kid?.08:woman?.34:.06,'earrings','hoops'); give(fair?.14:.05,'freckles'); give(.05,'mole'); give(.024,'birthmark','vitiligo'); give(kid?.01:.05,'scar','twoscars','burn'); give(kid||!woman?.02:.12,'pearls','pendant','choker'); give(.05,'scarf','bandana'); give(w.age>.15&&w.age<.4?.09:.005,'nosering','lipring','necktattoo'); give(old?.12:.01,'hearing'); give(.13,...hats.filter(n=>!(kid&&grown('extras',n)))); w.extras=X; w.mood=mod(s,9)===7?'laugh':null; w.weight=kid?r2(r()*.4-.2):deal('weight',[-.9,-.4,0,0,.3,.6,1],s); w.height=deal('height',[.05,.25,.4,.5,.6,.75,1],s);      // height: only the whole figure shows it
-  return {...liked(w,s,l_,W,deep),...held};
+  const out=liked(w,s,l_,W,deep), folk=held.people===undefined?W==='road'?folkAt(s):null:held.people==='any'?folkAt(s):held.people, F=B.PEOPLES[folk];
+  if(F){ out.people=folk; const q=chance(hash('taste'+s)); if(F.taste) F.taste(out,{l:l_,p:v=>q()<v,one:(...a)=>a[Math.floor(q()*a.length)],kid}); Object.assign(out,held,{people:folk}); } else{ Object.assign(out,held); if(held.people!==undefined){ if(folk) out.people=folk; else delete out.people; } } return out;      // a people has a taste of its own: what grows on an orc, what an owl looks like. Whoever is human is who that number always was
 }
