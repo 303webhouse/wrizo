@@ -5,8 +5,13 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { tabRound, useHeldFocus } from '../../reorg/exportShell';
+import { faceValue } from '../../store/keptPerson';
+import { whisperLine } from '../../store/voiceWall';
+import type { DiceUndo } from '../dice/host';
 import { draw, places, type Light, type Who } from './cast';
-import { choicesFor, frameOf, howMany, PARTS, say, walkIn, years, type Part } from './walk';
+import { holdUndo } from './keptUndo';
+import { choicesFor, frameOf, howMany, PARTS, say, walkIn, walkNear, years, type Part } from './walk';
+import { hintsOf } from './cardHints';
 import type { FacesAsk } from './askFaces';
 import { closeFaces } from './askFaces';
 import '../../styles/70-faces.css';
@@ -65,6 +70,7 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
   useHeldFocus(win, 'faces');
   const [seed, setSeed] = useState(() => (Math.random() * 1e6) | 0);
   const [held, setHeld] = useState<Who>({});
+  const [from] = useState(() => ({ seed, said: ask.card ? hintsOf(ask.card.words) : {} }));   // what the Card says sets where the first throw begins, and only that one
   const [who, setWho] = useState<Who | null>(null);   // null: they walk in
   const [part, setPart] = useState<Part>('nose');
   const [light, setLight] = useState<Light>('day');
@@ -88,8 +94,22 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
     const timer = window.setTimeout(() => setSpot(null), 900);
     return () => window.clearTimeout(timer);
   }, [spot]);
+  // KEEP: into their Card (the window shuts, and one Ctrl + Z takes it back), or a new Person (the window stays, "Kept · Undo", and the next Roll begins fresh)
+  const [kept, setKept] = useState<{ sig: string; undo: DiceUndo } | null>(null);
+  const keep = ask.keep?.();
+  const isHeld = !!kept && !!who && kept.sig === JSON.stringify(faceValue(who));
+  const shut = () => { closeFaces(); const show = kept?.undo.show; if (show) window.setTimeout(show, 0); };   // the new Person's Card opens as the window goes
+  const keepThem = () => {
+    const k = ask.keep?.();
+    if (!k || !who) return;
+    const value = faceValue(who), undo = k.press(value);
+    if (k.here) { closeFaces(); holdUndo(undo); whisperLine(t('facesKeptSaid')); return; }
+    setKept({ sig: JSON.stringify(value), undo });
+    setHeld({});
+  };
+  const takeBack = () => { kept?.undo(); setKept(null); big.current?.focus({ preventScroll: true }); };
   const grid = howMany(room[0], room[1]);
-  const walk = room[0] ? walkIn(seed, held, grid.n) : [];
+  const walk = !room[0] ? [] : seed === from.seed ? walkNear(seed, from.said, held, grid.n) : walkIn(seed, held, grid.n);
   const choices = who ? choicesFor(who, part) : [];
   const now = Math.max(0, choices.findIndex((c) => c.on));
   const roll = () => { setSeed((s) => s + 1); setWho(null); };
@@ -107,8 +127,9 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
     setSpot({ x: at[0], y: at[1], r: at[2], n: Date.now() });
   };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFaces(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); return; }
     e.stopPropagation();
+    if (kept && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); takeBack(); return; }
     if (e.key === 'Tab') tabRound(e, win.current);
   };
   const close = PARTS.find((p) => p.id === part)!.close;
@@ -117,7 +138,7 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
       <div ref={win} className="wz-faces" data-faces-window="" data-view={who ? 'one' : 'walk'} role="dialog" aria-label={t('facesDoor')} tabIndex={-1} onKeyDown={onKey}>
         <header className="wz-faces-head">
           <b>{t('facesDoor')}</b>
-          <button type="button" className="wz-faces-x" data-faces-close="" aria-label={t('facesClose')} title={t('facesClose')} onClick={closeFaces}>✕</button>
+          <button type="button" className="wz-faces-x" data-faces-close="" aria-label={t('facesClose')} title={t('facesClose')} onClick={shut}>✕</button>
         </header>
         {!who ? (
           <div className="wz-faces-walk">
@@ -133,11 +154,14 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
           </div>
         ) : (
           <div className="wz-faces-one">
-            <button ref={big} type="button" className="wz-faces-stage" data-faces-big="" aria-label={say(who)} onClick={pressFace}>
-              <Face who={who} light={light} />
-              {hint && <span className="wz-faces-hint">{t('facesPress')}</span>}
-              {spot && <i key={spot.n} className="wz-faces-spot" style={{ left: spot.x, top: spot.y, width: spot.r * 2, height: spot.r * 2 }} />}
-            </button>
+            <div className="wz-faces-left">
+              <button ref={big} type="button" className="wz-faces-stage" data-faces-big="" aria-label={say(who)} onClick={pressFace}>
+                <Face who={who} light={light} />
+                {hint && <span className="wz-faces-hint">{t('facesPress')}</span>}
+                {spot && <i key={spot.n} className="wz-faces-spot" style={{ left: spot.x, top: spot.y, width: spot.r * 2, height: spot.r * 2 }} />}
+              </button>
+              {ask.card?.name && <p className="wz-faces-said" data-faces-said=""><b>{ask.card.name}</b>{ask.card.line && <span>{ask.card.line}</span>}</p>}
+            </div>
             <div className="wz-faces-side">
               <div className="wz-faces-parts" role="group" aria-label={t('facesParts')}>
                 {PARTS.map((p) => <button key={p.id} type="button" className="wz-faces-chip" data-faces-part={p.id} aria-pressed={part === p.id} data-held={p.id in held || undefined} onClick={() => choose(p.id)}>{t(PART_WORD[p.id])}</button>)}
@@ -162,6 +186,9 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
           </div>
           <span className="wz-faces-rest" />
           <button type="button" className="wz-faces-btn" data-faces-roll="" onClick={roll}>{t('facesRoll')}</button>
+          {keep && who && (isHeld
+            ? <span className="wz-faces-kept" data-faces-kept="">{t('diceSilKept')}<button type="button" className="wz-faces-btn" data-faces-undo="" onClick={takeBack}>{t('diceUndo')}</button></span>
+            : <button type="button" className="wz-faces-btn wz-faces-keep" data-faces-keep={keep.here ? 'here' : 'new'} onClick={keepThem}>{t(keep.here ? 'diceSilKeep' : 'diceSilKeepNew')}</button>)}
         </footer>
       </div>
     </div>,

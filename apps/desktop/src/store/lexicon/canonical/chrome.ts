@@ -3766,6 +3766,7 @@ export const CANONICAL_CHROME = {
   facesEven: "Even",
   facesStout: "Heavy",
   facesVeryStout: "Very Heavy",
+  facesKeptSaid: "Kept. Ctrl + Z takes it back.",
   diceAdd: "Add {name}",
   diceTwo: "Add at least two names.",
   diceVowel: "The Name Forge reads names with vowels, in Latin letters for now.",

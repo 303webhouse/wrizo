@@ -39,6 +39,9 @@ import CastLine from './CastLine';
 import { arrive, goBack, type Seed } from './arrive';
 import { characterPath, fromCharacter, goingIn, screenOn, stageOf, takeSeed, waitBeside } from './door';
 import { useTheme } from '../../store/theme';
+import { askFaces } from '../../studio/faces/askFaces';
+import { cardSaid } from '../../studio/faces/cardSaid';
+import { FACES_GATE } from '../../store/facesGate';
 
 const PersonFollow = lazy(() => import('../../studio/map/follow/PersonFollow'));
 const PeopleTray = lazy(() => import('../../studio/people/PeopleTray').catch(() => ({ default: (_: { t: (k: DeskTermId) => string; active: boolean; onShut: () => void }): null => null })));
@@ -133,6 +136,8 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
       return () => apply((prev) => withKeptHereUndone(prev, cardId, value, was));
     },
   };
+  const keepRef = useRef(keep);
+  keepRef.current = keep;   // Faces reads it at each press
   const portraitRow = card ? rowsOfCard(boxes, card).find((r) => isPictureField(r.id)) : undefined;
   const pictures = card ? picturesOn(boxes, card.id) : [];
 
@@ -271,7 +276,9 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         {!beside && <button type="button" className="wz-who-tool wz-who-back" data-who-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onClick={onBack}><BackMark /></button>}
         <span className="wz-who-tools">
           {me && !beside && place?.drawerId && <Suspense fallback={null}><PersonFollow drawerId={place.drawerId} boardId={boardId} cardId={cardId} /></Suspense>}
-          {portraitRow && me && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
+          {portraitRow && me && !FACES_GATE && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
+          {/* FACES (INK; Fable, Dec 26): where the Silhouettes mark stood */}
+          {portraitRow && me && FACES_GATE && <button type="button" className="wz-who-tool" data-who-faces="" aria-label={t('facesDoor')} title={t('facesDoor')} onClick={() => { setPick(false); flushRef.current(); askFaces({ keep: () => keepRef.current, card: card ? cardSaid(liveBoxes(getJournalEntry(boardId)?.boxes ?? []), card) : undefined }); }}><SilMark /></button>}
           {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setPick((v) => !v); }}><PicMark /></button>}
         </span>
         {pick && portraitRow && (

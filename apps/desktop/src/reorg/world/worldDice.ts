@@ -8,8 +8,9 @@ import { withCardText } from '../../store/textMarks';
 import { lowestEdge } from '../../store/cardShape';
 import { NEW_CARD_H } from '../../components/board/geometry';
 import { freeSpot } from '../../studio/dice/freeSpot';
-import type { DiceCard, DiceHost, DiceKeep } from '../../studio/dice/host';
+import type { DiceCard, DiceHost, DiceKeep, DiceUndo } from '../../studio/dice/host';
 import { keepsHere, keptNewIntact, PORTRAIT, withKeptHere, withKeptHereUndone, withKeptNew } from '../../store/keptNew';
+import { faceOf } from '../../store/keptPerson';
 import { boardBoxes, makeBoard, personDraft, writeBoard } from './worldData';
 import type { Box } from '../../types';
 
@@ -79,8 +80,11 @@ export function worldDiceHost({ drawerId, mapBoard, peopleBoard, open, t, wrote,
       if (!board) return () => {};
       const template = personDraft(boardBoxes(board));
       writeBoard(board, (w) => withKeptNew(w, template, value, t, new Date().toISOString()));
-      show(board, template.id);
-      return () => { if (keptNewIntact(boardBoxes(board), template.id, value)) { writeBoard(board, (w) => w.filter((b) => b.id !== template.id)); wrote(); } };
+      const covered = !!faceOf(value);   // Faces is over the room: the Card opens as the window goes (the undo's `show`)
+      if (!covered) show(board, template.id);
+      const undo: DiceUndo = () => { if (keptNewIntact(boardBoxes(board), template.id, value)) { writeBoard(board, (w) => w.filter((b) => b.id !== template.id)); wrote(); } };
+      if (covered) undo.show = () => show(board, template.id);
+      return undo;
     },
   };
 

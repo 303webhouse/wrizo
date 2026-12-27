@@ -1,7 +1,7 @@
 // HER PAGE AS THE PHONE READS IT (MOBILE-B; Fable, Dec 24, 12:55 am: "Nothing of the app's own code or marks may show as words, and nothing of hers may be missing without a line that says so"). The steps Publish
 // takes for one Section (reorg/publishing.ts readPublication), from the same small readers and without its file writers: a Sources Section's built list, cites as they print, notes under their numbers, tables,
 // charts and pictures as figures. Nothing is written.
-import type { Box } from '../types';
+import type { Box, CardValue } from '../types';
 import { liveBoxes } from '../store/boxTombstones';
 import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
 import { mapCast, type MapWish } from '../store/worldMap';
@@ -18,7 +18,7 @@ import { readFigures } from '../store/figures';
 import { stripLine } from '../store/markRuns';
 import { exportPageFiles } from '../store/pageExport';
 import { isPictureField } from '../store/peoplePickers';
-import { isKept, keptOf } from '../store/keptPerson';
+import { faceOf, isKept, keptOf } from '../store/keptPerson';
 import { getJournalEntry } from '../store/persistence';
 import { menuTypeOf, styleGuideOf } from '../reorg/docSettings';
 import { POEM_N } from '../reorg/sectionAsks';
@@ -100,7 +100,7 @@ export function boardElsewhere(boxes: readonly Box[]): DeskTermId[] {
   return out;
 }
 
-export interface PhoneField { id: string; name: string; text: string; file?: string; /** a kept person's initial */ kept?: string; /** kept in 3D: the initial alone, with no line */ bare?: boolean }
+export interface PhoneField { id: string; name: string; text: string; file?: string; /** a kept person's initial */ kept?: string; /** kept in 3D: the initial alone, with no line */ bare?: boolean; /** a face she kept: the phone draws it (the hand is 45 KB as it travels, under the line) */ face?: CardValue }
 
 /** A Card's filled boxes as words; a picture field (her Portrait) gives the picture's file. A field she removed says nothing, as on her screen. */
 export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: string): PhoneField[] {
@@ -111,7 +111,7 @@ export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: strin
     if (typeof v === 'string') return v.trim() ? [{ id: f.id, name: f.name, text: v.trim() }] : [];
     // a person kept from the Silhouettes tray (store/keptPerson.ts): the drawing's code is 653 KB as it travels, over Fable's 120 KB line, so her initial stands and the phone says where she is drawn. Never a hole
     // a person kept in 3D is their initial alone on the phone (the trial's edge)
-    if (isKept(v)) return [{ id: f.id, name: f.name, text: '', kept: [...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? '', ...(keptOf(v) ? {} : { bare: true }) }];
+    if (isKept(v)) return [{ id: f.id, name: f.name, text: '', kept: [...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? '', ...(faceOf(v) ? { face: v } : keptOf(v) ? {} : { bare: true }) }];
     const at = getJournalEntry(v.e);
     const to = v.b ? liveBoxes([...(at?.boxes ?? [])]).find((b) => b.id === v.b) : undefined;
     if (!at || at.deletedAt || at.purgedAt || (v.b && !to)) return [];

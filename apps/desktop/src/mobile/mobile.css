@@ -299,6 +299,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 
 /* a person kept from Silhouettes: her initial in the portrait's place (Fable, Dec 24) */
 .mc-facts .mc-kept{ display:inline-flex; align-items:center; justify-content:center; width:48px; height:64px; margin:0 10px 0 0; border:1px solid currentColor; font-size:22px; float:left; }
+.mc-facts .mc-kept svg.wz-kept{ display:block; width:100%; height:100%; }
 .mc-facts dd{ overflow:hidden; }   /* the line beside it wraps beside it */
 
 /* a Map Board's land with her places (Fable, Dec 24): small, and to the width of the phone on a press */

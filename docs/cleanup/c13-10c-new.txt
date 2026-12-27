@@ -5059,3 +5059,4 @@ facesLean=Lean
 facesEven=Even
 facesStout=Heavy
 facesVeryStout=Very Heavy
+facesKeptSaid=Kept. Ctrl + Z takes it back.

@@ -28,7 +28,12 @@
 .wz-faces-face:focus-visible::after{ border-color:var(--brass); }
 /* one stands */
 .wz-faces-one{ flex:1; min-height:0; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:0 26px; padding:16px 28px; }
-.wz-faces .wz-faces-stage{ position:relative; align-self:start; height:100%; max-width:46vw; aspect-ratio:408 / 430; background:var(--paper); overflow:hidden; border-radius:4px; cursor:pointer; }
+.wz-faces-left{ display:grid; grid-template-rows:minmax(0, 1fr) auto; min-height:0; max-width:46vw; }
+.wz-faces .wz-faces-stage{ position:relative; justify-self:start; height:100%; max-width:100%; aspect-ratio:408 / 430; background:var(--paper); overflow:hidden; border-radius:4px; cursor:pointer; }
+/* their name and first line, under them (from their Card) */
+.wz-faces-said{ width:0; min-width:100%; margin:8px 0 0; font-size:var(--sz-menu-row-words); }
+.wz-faces-said b{ display:block; font-size:calc(var(--sz-menu-row-words) + 3px); }
+.wz-faces-said span{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-mid); }
 .wz-faces-hint{ position:absolute; left:14px; top:12px; font-size:var(--sz-menu-row-words); color:var(--text-hi); background:var(--chrome-surface); border:1px solid var(--ink-border); padding:6px 11px; border-radius:16px; }
 .wz-faces-spot{ position:absolute; border:2px solid var(--brass); border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; animation:wz-faces-spot .5s ease-out; }
 @keyframes wz-faces-spot{ from{ transform:translate(-50%,-50%) scale(1.35); } }
@@ -49,13 +54,17 @@
 .wz-faces .wz-faces-light{ width:42px; height:var(--sz-btn-h); border:1px solid var(--ink-border); border-radius:999px; display:grid; place-items:center; }
 .wz-faces .wz-faces-light[aria-pressed='true']{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
 .wz-faces-rest{ flex:1; }
+.wz-faces .wz-faces-keep{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
+.wz-faces-kept{ display:inline-flex; align-items:center; gap:12px; white-space:nowrap; }
 /* a narrow or upright screen: the whole of it; he stands on top, the words scroll in a row */
 @media (max-width:899px){
   .wz-faces{ width:100vw; height:100vh; height:100dvh; border:0; border-radius:0; }
   .wz-faces-head{ height:52px; padding:0 14px; }
   .wz-faces-walk{ padding:10px 12px; }
   .wz-faces-one{ display:flex; flex-direction:column; padding:0; }
-  .wz-faces .wz-faces-stage{ flex:none; align-self:center; height:44%; max-width:100%; border-radius:0; }
+  .wz-faces-left{ flex:none; align-self:center; height:44%; max-width:100%; }
+  .wz-faces .wz-faces-stage{ justify-self:center; border-radius:0; }
+  .wz-faces-said{ margin:4px 0 0; padding:0 12px; box-sizing:border-box; text-align:center; }
   .wz-faces-parts{ flex-wrap:nowrap; overflow-x:auto; padding:10px 12px; scrollbar-width:none; }
   .wz-faces-side{ flex:1; }
   .wz-faces-picks{ grid-template-columns:repeat(4, minmax(0, 1fr)); gap:7px; padding:3px 12px 10px; }

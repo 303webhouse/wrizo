@@ -16,6 +16,7 @@ import { INTAKE_GATE } from '../store/intakeGate';
 import { liveBoxes } from '../store/boxTombstones';
 import { titleOfText } from '../reorg/backMenu/planOps';
 import { boardElsewhere, cardFacts, pageElsewhere, phoneMap, phonePage } from './phonePage';
+import { KeptFigure } from '../reorg/KeptFigure';
 import { PhoneLand } from './PhoneLand';
 import { paintPhoneMarks, phoneMarks, type PhoneMark } from './phoneMarks';
 import { markable, PhoneMarking } from './PhoneMarking';
@@ -696,7 +697,7 @@ function Facts({ t, facts }: { t: T; facts: ReturnType<typeof cardFacts> }): Rea
   if (!facts.length) return null;
   return (
     <dl className="mc-facts">
-      {facts.map((f) => <div key={f.id}><dt>{f.name}</dt><dd>{f.file ? <CardPhoto t={t} file={f.file} /> : f.kept !== undefined ? <><span className="mc-kept" data-mc-kept="" aria-hidden="true">{f.kept}</span>{!f.bare && <span className="mc-oncomputer">{t('mobileKeptThere')}</span>}</> : f.text}</dd></div>)}
+      {facts.map((f) => <div key={f.id}><dt>{f.name}</dt><dd>{f.file ? <CardPhoto t={t} file={f.file} /> : f.face !== undefined ? <span className="mc-kept" data-mc-kept="" aria-hidden="true"><KeptFigure value={f.face} head fallback={f.kept} /></span> : f.kept !== undefined ? <><span className="mc-kept" data-mc-kept="" aria-hidden="true">{f.kept}</span>{!f.bare && <span className="mc-oncomputer">{t('mobileKeptThere')}</span>}</> : f.text}</dd></div>)}
     </dl>
   );
 }

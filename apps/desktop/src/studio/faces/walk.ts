@@ -27,6 +27,8 @@ export function howMany(w: number, h: number, gap = 12): { across: number; rows:
 
 /** a throw of n: seeds in a row are dealt like cards, so no two side by side share a head, hair or skin (cast.js roll) */
 export const walkIn = (seed: number, held: Who, n: number): Who[] => Array.from({ length: n }, (_, i) => roll(seed * 31 + i, held));
+/** the first throw from a Card: near what it says (cardHints.ts), the ages a few years either side; what she chose by hand still stands */
+export const walkNear = (seed: number, said: Who, held: Who, n: number): Who[] => Array.from({ length: n }, (_, i) => roll(seed * 31 + i, { ...said, ...(typeof said.age === 'number' && said.head !== 'child' ? { age: Math.min(1, Math.max(0.16, said.age + ((i % 5) - 2) * 0.025)) } : {}), ...held }));
 
 export type Part = 'hair' | 'hairInk' | 'head' | 'nose' | 'eyes' | 'brows' | 'mouth' | 'beard' | 'skin' | 'weight' | 'mood' | 'ear' | 'coat' | 'extras';
 /** what she can change, in the order a reader notices; `spot` = where a press on the picture finds it, `close` = how far its small pictures are cut to the head */
