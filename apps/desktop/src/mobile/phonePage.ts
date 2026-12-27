@@ -125,7 +125,7 @@ export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: strin
 /** The line a Page keeps her picture by, from the file's name (`file:<id>`) and the picture's size. */
 export const notePictureLine = (file: string, width: number, height: number): string | undefined => makePicture(file.replace(/^file:/, ''), Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), '') ?? undefined;
 /** A note Page's words without its picture's line, and the first picture it names. */
-export function noteOnPage(text: string): { words: string; file?: string } {
+export function noteOnPage(text: string): { words: string; file?: string; line?: string } {
   const picture = readFigures(text).find((f) => f.kind === 'picture' && f.id);
-  return { words: stripFigures(text).replace(/\n{3,}/g, '\n\n').trim(), ...(picture?.id ? { file: `file:${picture.id}` } : {}) };
+  return { words: stripFigures(text).replace(/\n{3,}/g, '\n\n').trim(), ...(picture?.id ? { file: `file:${picture.id}`, line: text.slice(picture.start, picture.end) } : {}) };
 }

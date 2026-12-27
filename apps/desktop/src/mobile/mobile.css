@@ -568,7 +568,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-sheet4 { position: relative; flex: 1; display: flex; flex-direction: column; touch-action: pan-y; }
 .mc-lit-note .mc-sheet4 { touch-action: none; }
 .mc-sheet4 .mc-note-words { overflow: hidden; }
-.mc-note-ink { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; color: var(--ink-walnut); }
+.mc-note-ink { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; color: var(--ink-walnut); }   /* two: her finished lines, and the one she is drawing above them */
 :root { --ink-walnut: #efe4cb; --ink-sea: #7fb7c2; --ink-oxblood: #ff6b57; }
 @media (prefers-color-scheme: light) { :root { --ink-walnut: #2b2014; --ink-sea: #17454e; --ink-oxblood: #a8392f; } }
 :root[data-dress='flux'] { --ink-walnut: #e7f4f1; --ink-sea: #7fb7c2; --ink-oxblood: #ff6b57; }

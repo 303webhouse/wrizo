@@ -6,21 +6,23 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEven
 import type { DeskTermId } from '../store/lexicon/terms';
 import type { Stroke, StrokeInk } from '../types';
 import { getCurrentUser } from '../store/currentUser';
-import { getJournalEntry } from '../store/persistence';
+import { getJournalEntries, getJournalEntry } from '../store/persistence';
+import { liveBoxes } from '../store/boxTombstones';
 import { fileUrl } from '../store/files';
 import { renderStroke } from '../store/ink';
 import { Icon } from './icons';
 import { useBackCloses } from './backCloses';
 import { findMobileBoard } from './mobileBoard';
 import { NOTE_KEY_PREFIX, type NotePhoto, type NoteTarget } from './noteQueue';
-import { notePictureLine } from './phonePage';
+import { noteOnPage, notePictureLine } from './phonePage';
 import { PHOTO_NAME, redrawPhoto } from './photo';
 import { RowMark } from './rowMarks';
-import { keptNote } from './sendNote';
+import { keptNote, waitingNotes } from './sendNote';
 import { allBoardLines, boardName, onDeskDoc, placesFor } from './shelf';
 
 const TEN = 10 * 60 * 1000;
-type Was = { id: string; text: string; to: NoteTarget; photo?: NotePhoto; strokes?: Stroke[]; at: number };
+type Was = { id: string; to: NoteTarget; at: number };   // where she was, for ten minutes: the Note's id and its place; the rest is read where it is held
+type Found = { id: string; text: string; to: NoteTarget; photo?: NotePhoto; strokes?: Stroke[] };
 type Tool = StrokeInk | 'eraser';
 const INKS: Array<[StrokeInk, DeskTermId]> = [['walnut', 'inkWalnut'], ['oxblood', 'inkOxblood'], ['sea', 'inkSea']];
 const EDGE = 20;   // the outer edge of both sides is the phone's own Back
@@ -28,9 +30,28 @@ const EDGE = 20;   // the outer edge of both sides is the phone's own Back
 const read = (key: string | null): Was | null => {
   try {
     const v = JSON.parse((key && localStorage.getItem(key)) || 'null') as Was | null;
-    return v && typeof v.id === 'string' && typeof v.text === 'string' && Date.now() - v.at < TEN ? v : null;
+    return v && typeof v.id === 'string' && !!v.to && Date.now() - v.at < TEN ? v : null;
   } catch { return null; }
 };
+// the Note with that id: on the queue while it waits, else where it landed (her Page of type 'note', or its Card)
+function held(was: Was): Found | null {
+  const q = waitingNotes().find((n) => n.id === was.id);
+  if (q) return { id: q.id, text: q.text, to: q.to, ...(q.file ? { photo: { file: q.file, tall: q.tall ?? 0.75, ...(q.line ? { line: q.line } : {}) } } : {}), ...(q.strokes?.length ? { strokes: q.strokes } : {}) };
+  const page = getJournalEntry(was.id);
+  if (page && !page.deletedAt && !page.purgedAt && page.pageType === 'note') {
+    const on = noteOnPage(page.text);
+    return { id: page.id, text: on.words, to: was.to, ...(on.file ? { photo: { file: on.file, tall: 0.75, ...(on.line ? { line: on.line } : {}) } } : {}), ...(page.strokes?.length ? { strokes: page.strokes } : {}) };
+  }
+  for (const board of getJournalEntries()) {
+    if (board.pageType !== 'board' || board.deletedAt || board.purgedAt) continue;
+    const box = liveBoxes(board.boxes ?? []).find((b) => b.id === was.id);
+    if (box) return { id: box.id, text: box.text ?? '', to: was.to, ...(box.file ? { photo: { file: box.file, tall: 0.75 } } : {}) };
+  }
+  return null;
+}
+// a point of her line as it is kept: four decimals, and the pen's pressure only where it says something
+const four = (v: number): number => Math.round(v * 10000) / 10000;
+const NEAR = 1 / 3;   // of a pixel: a point nearer than this to the last is not kept
 
 export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawing, onDrawing, shot, onShot, onFresh, onLost }: {
   t: (term: DeskTermId) => string; untitled: string; notesName: string;
@@ -41,7 +62,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
 }): ReactNode {
   const account = getCurrentUser()?.id;
   const key = account ? NOTE_KEY_PREFIX + account : null;
-  const was = useMemo(() => (fresh ? null : read(key)), []);   // eslint-disable-line react-hooks/exhaustive-deps -- as she found it, once
+  const was = useMemo(() => { const at = fresh ? null : read(key); return at ? held(at) : null; }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- as she found it, once
   const keeping = useRef<ReturnType<typeof keptNote> | null>(null);
   if (!keeping.current) { keeping.current = keptNote({ asPage: true }); if (was) keeping.current.resume(was.id, was.text, was.to, was.photo, was.strokes); }
   const [text, setText] = useState(was?.text ?? '');
@@ -58,13 +79,13 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   now.current = { text, place, something, strokes };
   const gone = useRef(false);
 
-  // where she was, for ten minutes: the Note's own id, its words, drawing and place, on this phone only and only under her account (it goes at sign-out with what waits)
+  // where she was, for ten minutes: the Note's own id and its place, on this phone only and only under her account (it goes at sign-out with what waits)
   const remember = () => {
     if (!key) return;
     const at = keeping.current!.at(), n = now.current;
     try {
       if (!at || !(n.text.trim() || at.photo || n.strokes.length)) localStorage.removeItem(key);
-      else localStorage.setItem(key, JSON.stringify({ id: at.id, text: n.text, to: n.place, ...(at.photo ? { photo: at.photo } : {}), ...(n.strokes.length ? { strokes: n.strokes } : {}), at: Date.now() } satisfies Was));
+      else localStorage.setItem(key, JSON.stringify({ id: at.id, to: n.place, at: Date.now() } satisfies Was));
     } catch { /* storage full: the note itself is on the queue */ }
   };
 
@@ -88,7 +109,15 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
 
   // ---- her ink: the sheet is measured, the strokes are in its widths (as on every Page), and the canvas lies over the words without taking a finger from them ----
   const sheet = useRef<HTMLDivElement | null>(null);
-  const canvas = useRef<HTMLCanvasElement | null>(null);
+  const canvas = useRef<HTMLCanvasElement | null>(null);     // her finished lines
+  const alive = useRef<HTMLCanvasElement | null>(null);      // the one she is drawing
+  const drawn = useRef<{ lines: readonly Stroke[]; w: number; h: number }>({ lines: [], w: 0, h: 0 });
+  const box = useRef<[number, number, number, number] | null>(null);   // what the living line has touched
+  // once a pen has drawn on this sheet only the pen draws, and her finger moves the sheet, until she presses Draw again
+  const [penned, setPenned] = useState(false);
+  const pennedNow = useRef(false);
+  const setPen = (on: boolean) => { pennedNow.current = on; setPenned(on); };
+  useEffect(() => { if (drawing) setPen(false); }, [drawing]);
   const words = useRef<HTMLTextAreaElement | null>(null);
   const live = useRef<{ id: number; stroke: Stroke } | null>(null);
   const penDown = useRef(false);
@@ -96,28 +125,64 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   const two = useRef(false);
   const lit = useRef(drawing);
   lit.current = drawing;
-  const paint = () => {
-    const c = canvas.current, s = sheet.current;
-    if (!c || !s) return;
-    const w = s.clientWidth, h = s.offsetHeight, k = window.devicePixelRatio || 1;
-    if (!w || !h) return;
+  // a canvas the size of the sheet; returns its pen, or null where there is nothing to draw on
+  const fit = (c: HTMLCanvasElement | null, w: number, h: number): CanvasRenderingContext2D | null => {
+    const k = window.devicePixelRatio || 1;
+    if (!c || !w || !h) return null;
     if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); c.style.height = `${h}px`; }
     const ctx = c.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(k, 0, 0, k, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    const ink = getComputedStyle(c).color;
-    for (const stroke of live.current ? [...now.current.strokes, live.current.stroke] : now.current.strokes) renderStroke(ctx, stroke, w, ink);
+    ctx?.setTransform(k, 0, 0, k, 0, 0);
+    return ctx;
   };
+  /** Her finished lines. A line added is drawn on the others; anything else (Undo, a new size) draws them all again. */
+  const paint = (again = false) => {
+    const s = sheet.current, c = canvas.current;
+    if (!s || !c) return;
+    const w = s.clientWidth, h = s.offsetHeight, lines = now.current.strokes, was = drawn.current;
+    const sized = c.width === Math.round(w * (window.devicePixelRatio || 1)) && was.w === w && was.h === h;
+    const more = !again && sized && lines.length >= was.lines.length && was.lines.every((line, i) => lines[i] === line);
+    if (more && lines.length === was.lines.length) return;
+    const ctx = fit(c, w, h);
+    if (!ctx) return;
+    if (!more) ctx.clearRect(0, 0, w, h);
+    const ink = getComputedStyle(c).color;
+    for (const stroke of more ? lines.slice(was.lines.length) : lines) renderStroke(ctx, stroke, w, ink);
+    drawn.current = { lines, w, h };
+  };
+  /** The living line alone: what it touched is cleared and it is drawn there again. The eraser rubs her finished lines as it goes. */
+  const paintLive = () => {
+    const s = sheet.current;
+    if (!s) return;
+    const w = s.clientWidth, h = s.offsetHeight;
+    const ctx = fit(alive.current, w, h);
+    if (!ctx) return;
+    if (box.current) { const [x0, y0, x1, y1] = box.current; ctx.clearRect(x0, y0, x1 - x0, y1 - y0); }
+    const line = live.current?.stroke;
+    if (!line) { box.current = null; return; }
+    if (line.eraser) { const under = canvas.current?.getContext('2d'); if (under) renderStroke(under, line, w, getComputedStyle(canvas.current!).color); return; }
+    const last = line.points[line.points.length - 1]!, pad = 8;
+    const at = box.current ?? [last.x * w - pad, last.y * w - pad, last.x * w + pad, last.y * w + pad];
+    box.current = [Math.min(at[0], last.x * w - pad), Math.min(at[1], last.y * w - pad), Math.max(at[2], last.x * w + pad), Math.max(at[3], last.y * w + pad)];
+    renderStroke(ctx, line, w, getComputedStyle(alive.current!).color);
+  };
+  /** The living line goes, undrawn. */
+  const drop = () => { const rubbed = live.current?.stroke.eraser; live.current = null; paintLive(); if (rubbed) paint(true); };
   // her words take the height they need (they and her ink move together), and the canvas the sheet's
   useLayoutEffect(() => { const ta = words.current; if (ta) { ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight}px`; } paint(); });
+  // a new light or look paints her lines in its ink
+  useEffect(() => {
+    const m = window.matchMedia('(prefers-color-scheme: light)'), on = () => paint(true), worn = new MutationObserver(on);
+    m.addEventListener?.('change', on);
+    worn.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dress', 'data-nomad', 'data-anew'] });
+    return () => { m.removeEventListener?.('change', on); worn.disconnect(); };
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- once
   useEffect(() => {
     const s = sheet.current;
     if (!s) return;
-    const watch = new ResizeObserver(paint);
+    const watch = new ResizeObserver(() => paint());
     watch.observe(s);
     // a pen, or a finger while Draw is lit, draws: the phone must not scroll or bring the keyboard up under it
-    const hold = (e: TouchEvent) => { if (penDown.current || (lit.current && !(e.target as HTMLElement).closest('button'))) e.preventDefault(); };
+    const hold = (e: TouchEvent) => { if (penDown.current || (lit.current && !pennedNow.current && !(e.target as HTMLElement).closest('button'))) e.preventDefault(); };
     s.addEventListener('touchstart', hold, { passive: false });
     s.addEventListener('touchmove', hold, { passive: false });
     return () => { watch.disconnect(); s.removeEventListener('touchstart', hold); s.removeEventListener('touchmove', hold); };
@@ -130,24 +195,27 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
     remember();
   };
   const point = (e: { clientX: number; clientY: number; pressure: number }) => {
-    const r = sheet.current!.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.width, p: e.pressure || 0.5 };
+    const r = sheet.current!.getBoundingClientRect(), p = Math.round((e.pressure || 0.5) * 100) / 100;
+    return { x: four((e.clientX - r.left) / r.width), y: four((e.clientY - r.top) / r.width), ...(p === 0.5 ? {} : { p }) };
   };
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
     if (e.pointerType === 'touch') {
       if (penDown.current) { e.preventDefault(); return; }   // her palm, while the pen is down
+      if (pennedNow.current) return;                          // the pen has drawn here: a finger moves the sheet
       touches.current.set(e.pointerId, e.clientY);
-      if (lit.current && touches.current.size > 1) { two.current = true; live.current = null; paint(); return; }   // two fingers move: the line the first had begun goes
+      if (lit.current && touches.current.size > 1) { two.current = true; drop(); return; }   // two fingers move: the line the first had begun goes
     }
+    // A PEN ALWAYS WINS: a line a resting hand had begun ends and is dropped
+    if (e.pointerType === 'pen') { if (live.current && !penDown.current) drop(); two.current = false; }
     if (!(e.pointerType === 'pen' || lit.current) || two.current || live.current) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.pointerType === 'touch' && (e.clientX < EDGE || e.clientX > window.innerWidth - EDGE)) return;
     e.preventDefault();
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* a pointer already gone */ }
-    if (e.pointerType === 'pen') penDown.current = true;
+    if (e.pointerType === 'pen') { penDown.current = true; if (!pennedNow.current) setPen(true); }
     live.current = { id: e.pointerId, stroke: tool === 'eraser' ? { points: [point(e)], eraser: true } : { points: [point(e)], tip: 'pen', nib: 'broad', ink: tool } };
-    paint();
+    paintLive();
   };
   const move = (e: ReactPointerEvent<HTMLDivElement>) => {
     const at = e.pointerType === 'touch' ? touches.current.get(e.pointerId) : undefined;
@@ -158,9 +226,15 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
     const l = live.current;
     if (!l || l.id !== e.pointerId) return;
     e.preventDefault();
-    const all = e.nativeEvent.getCoalescedEvents?.() ?? [];
-    for (const each of all.length ? all : [e.nativeEvent]) l.stroke.points.push(point(each));
-    paint();
+    const all = e.nativeEvent.getCoalescedEvents?.() ?? [], w = sheet.current!.clientWidth;
+    let added = false;
+    for (const each of all.length ? all : [e.nativeEvent]) {
+      const next = point(each), last = l.stroke.points[l.stroke.points.length - 1]!;
+      if (Math.hypot(next.x - last.x, next.y - last.y) * w < NEAR) continue;
+      l.stroke.points.push(next);
+      added = true;
+    }
+    if (added) paintLive();
   };
   const up = (e: ReactPointerEvent<HTMLDivElement>) => {
     touches.current.delete(e.pointerId);
@@ -168,8 +242,9 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
     if (e.pointerType === 'pen') penDown.current = false;
     const l = live.current;
     if (!l || l.id !== e.pointerId) return;
+    if (e.type === 'pointercancel') { drop(); return; }
     live.current = null;
-    if (e.type === 'pointercancel') { paint(); return; }
+    paintLive();
     commit([...now.current.strokes, l.stroke]);
   };
 
@@ -204,7 +279,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   const tall = low ? Math.round(low * (sheet.current?.clientWidth || window.innerWidth) + 80) : undefined;
 
   return (
-    <div className={drawing ? 'mc-note-screen mc-lit-note' : 'mc-note-screen'}>
+    <div className={drawing && !penned ? 'mc-note-screen mc-lit-note' : 'mc-note-screen'}>
       <div className="mc-note-top">
         <button type="button" className="mc-note-kept" data-note-kept disabled={gonUp} aria-expanded={choosing} onClick={() => (choosing ? shutPlaces() : setChoosing(true))}><span>{t('mobileKeptIn').replace('{name}', where)}</span>{!gonUp && <Icon name="chevron" size={16} />}</button>
         {!gonUp && desk && deskPlaces && deskPlaces.kind !== 'none' && (
@@ -219,6 +294,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
         {says && <p role="alert" className="mc-note-says">{t(says)}</p>}
         <textarea ref={words} data-note-text data-curls="" className="mc-note-words" autoFocus={!quiet && !drawing} readOnly={drawing} aria-label={t('mobileNoteLabel')} value={text} onChange={(e) => setText(e.target.value)} />
         <canvas ref={canvas} className="mc-note-ink" aria-hidden="true" />
+        <canvas ref={alive} className="mc-note-ink mc-note-alive" aria-hidden="true" />
       </div>
       {choosing && (
         <div className="mc-note-places" role="dialog" aria-label={t('mobileSendTo')} onClick={(e) => { if (e.target === e.currentTarget) shutPlaces(); }} onKeyDown={(e) => { if (e.key === 'Escape') shutPlaces(); }}>
