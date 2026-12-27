@@ -14,7 +14,7 @@ import { Icon } from './icons';
 import { useBackCloses } from './backCloses';
 import { findMobileBoard } from './mobileBoard';
 import { NOTE_KEY_PREFIX, type NotePhoto, type NoteTarget } from './noteQueue';
-import { noteOnPage, notePictureLine } from './phonePage';
+import { noteOnPage, notePictureLine } from '../store/notePages';
 import { PHOTO_NAME, redrawPhoto } from './photo';
 import { RowMark } from './rowMarks';
 import { keptNote, waitingNotes } from './sendNote';
