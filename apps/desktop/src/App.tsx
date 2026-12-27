@@ -54,7 +54,7 @@ import { closeNewBoard } from './reorg/boardKinds/newBoardAsk';
 import { NewWindowHost } from './reorg/newWindow/NewWindowHost';
 import { ImportRoute, ImportWindowHost } from './reorg/importWindow/ImportWindowHost';
 import { FacesHost } from './studio/faces/FacesHost';
-import { setCurrentUser, getCurrentUser } from './store/currentUser';
+import { setCurrentUser, getCurrentUser, noteAuth } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
 import { startSync, stopSync, syncForSignOut, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
 import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/files';
@@ -365,6 +365,7 @@ const START_BUSY_AFTER_MS = 30000;
 
 export function App() {
   const [authState, setAuthState] = useState<AuthState>('loading');
+  noteAuth(authState);
   const [startBusy, setStartBusy] = useState(false);   // the limiter has asked this start to wait for a while (TRUST, Dec 6)
   const askAgain = useRef<() => void>(() => {});
   // Re-render the routed tree when the adapter cache changes (e.g. a sync pull).
