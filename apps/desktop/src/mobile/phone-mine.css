@@ -56,6 +56,7 @@
 
 /* THE ROOMS: behind everything, still, never pressed. Each look shows its own; Nomad's is its dunes. */
 .ph-room{ position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+:root[data-anew] body{ background:transparent; }   /* the room shows: html keeps the look's colour (mobile.css gives it to both) */
 .ph-room > *{ display:none; position:absolute; }
 :root[data-dress='plateau']:not([data-nomad]) .ph-room-arbor{ display:block; inset:0; }
 :root[data-dress='machina']:not([data-nomad]) .ph-room-machina{ display:block; right:0; top:0; width:100%; height:420px; }

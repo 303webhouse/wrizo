@@ -84,6 +84,11 @@ try {
         await size(412, 892); await fresh(look); await sleep(400);
         rooms[`${look} ${scheme}`] = await js("(() => { const r = document.querySelector('.ph-room'); if (!r) return null; const seen = [...r.children].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.getAttribute('class')); const s = getComputedStyle(r); const wall = document.querySelector('.mc-body.mc-boardroom'); return { seen, z: s.zIndex, press: s.pointerEvents, wall: wall ? getComputedStyle(wall).backgroundColor : null }; })()");
         await frame(`room-${look}-${scheme}`);
+        // it is seen: the screen differs without it
+        const shot = async () => (await app.cdp('Page.captureScreenshot', { format: 'png' })).data;
+        await js("document.activeElement?.blur?.(); null"); await sleep(200);
+        const lit = await shot(); await js("document.querySelector('.ph-room').style.visibility = 'hidden'; null"); await sleep(200);
+        rooms[`${look} ${scheme}`].onScreen = lit !== (await shot()); await js("document.querySelector('.ph-room').style.visibility = ''; null");
         await menu(); await tap('[data-menu-row="minimal"]', 400);
         rooms[`${look} ${scheme}`].minimal = await js("getComputedStyle(document.querySelector('.ph-room')).display");
         await js("localStorage.removeItem('wz.phoneMinimal'); null");
@@ -91,7 +96,7 @@ try {
     }
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
     const own = { plateau: 'ph-room-arbor', machina: 'ph-room-machina', flux: 'ph-room-flux' };
-    ok('R1 each look\'s room stands behind everything, by day and by night; Minimal View takes it away; a wall of her Notes is no white floor', Object.entries(rooms).every(([k, r]) => !!r && r.seen.join() === own[k.split(' ')[0]] && r.z === '-1' && r.press === 'none' && r.minimal === 'none' && r.wall === 'rgba(0, 0, 0, 0)'), rooms);
+    ok('R1 each look\'s room stands behind everything, by day and by night; Minimal View takes it away; a wall of her Notes is no white floor', Object.entries(rooms).every(([k, r]) => !!r && r.seen.join() === own[k.split(' ')[0]] && r.z === '-1' && r.press === 'none' && r.onScreen && r.minimal === 'none' && r.wall === 'rgba(0, 0, 0, 0)'), rooms);
 
     await size(412, 892); await fresh('machina'); await menu(); await tap('[data-menu-row="themes"]', 900);
     await tap('[data-ph-tile="flux"]', 150);
