@@ -138,6 +138,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const [shown, setShown] = useState(0);
   const [names, setNames] = useState<Record<number, string>>({});
   const [naming, setNaming] = useState<number | null>(null);
+  const [newName, setNewName] = useState<string | null>(null);   // the new Page's name where she typed one
   const box = useRef<HTMLDivElement | null>(null);
   const chooser = useRef<HTMLInputElement | null>(null);
   const folders = useRef<HTMLInputElement | null>(null);
@@ -155,9 +156,13 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const count = (n: number, one: DeskTermId, many: DeskTermId) => say(n === 1 ? one : many, { n: num(n) });
   const nameOfProject = (id: string) => projects.find((p) => p.id === id)?.name ?? t('reorgUntitled');
   const placeName = !place ? t('nwOnItsOwn') : 'doc' in place ? getProject(place.doc)?.title || t('reorgUntitled') : nameOfProject(place.drawer);
-  const toChoose = () => { setFiles(null); setStep({ at: 'choose' }); setShown(0); setNames({}); setNaming(null); };
-  // a name she typed for a chapter stands in for the file's own; the words are never edited here
-  const named = (p: ImportPlan): ImportPlan => (Object.keys(names).length ? { ...p, sections: p.sections.map((s, i) => (names[i] === undefined ? s : { ...s, name: names[i] })) } : p);
+  const toChoose = () => { setFiles(null); setStep({ at: 'choose' }); setShown(0); setNames({}); setNaming(null); setNewName(null); };
+  // a name she typed (a chapter's, or the new Page's) stands in for the file's own; the words are never edited here
+  const herName = newName?.replace(/\s+/g, ' ').trim() || null;
+  const named = (p: ImportPlan): ImportPlan => {
+    const out = Object.keys(names).length ? { ...p, sections: p.sections.map((s, i) => (names[i] === undefined ? s : { ...s, name: names[i] })) } : p;
+    return herName ? { ...out, title: herName } : out;
+  };
   const rename = (i: number, v: string) => { setNaming(null); const name = v.replace(/\s+/g, ' ').trim(); setNames((all) => { const next = { ...all }; if (name) next[i] = name; else delete next[i]; return next; }); };
 
   const openScriv = (given: ScrivGiven) => { setStage('open'); setScrivState(given); };
@@ -204,6 +209,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
     if (!files) return;
     let stale = false;
     const now = (s: Step) => { if (!stale && live.current) setStep(s); };
+    setNewName(null);
     void (async () => {
       const { draft, pictures } = sortFiles(files);
       now({ at: 'reading', done: 0, of: 1 });
@@ -250,7 +256,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
     const into = !place ? null : 'doc' in place ? place.doc : holderOf(place.drawer);
     setStep({ at: 'making', done: 0, of });
     await draw();
-    const made = await makeScript(plan, into, async (done) => { setStep({ at: 'making', done, of }); await draw(); });
+    const made = await makeScript(herName ? { ...plan, name: herName } : plan, into, async (done) => { setStep({ at: 'making', done, of }); await draw(); });
     setStep({ at: 'done', made });
   };
   const paste = () => {
@@ -327,6 +333,23 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
     return place ? say('importFileInto', { name: placeName }) : t('importPageOnItsOwn');
   };
 
+  // "A new Page:" with its name in a field (Fable, Dec 27): it starts as the file says; Escape gives that back; emptied, it is the file's again
+  const nameField = (asFile: string) => {
+    const [lead, tail = ''] = say('importFileNewDoc', { name: '\u0001' }).split('\u0001');
+    return <>
+      <span>{lead}</span>
+      <input type="text" className="wz-importwin-name" data-import-name="" aria-label={t('exportName')} spellCheck={false} autoComplete="off" value={newName ?? asFile}
+        onChange={(e) => setNewName(e.target.value)} onBlur={(e) => { if (!e.target.value.trim()) setNewName(null); }}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== 'Escape') return;
+          e.preventDefault(); e.stopPropagation();   // (the window is not closed from a field)
+          if (e.key === 'Escape') setNewName(null);
+          box.current?.focus();
+        }} />
+      {tail && <span>{tail}</span>}
+    </>;
+  };
+
   const see = (page: ReactNode, fits: boolean, label: string, go: () => void) => (
     <section className="wz-export-see">
       <div className="wz-export-preview">{page}</div>
@@ -396,7 +419,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
           {p.spaced > 0 && <p className="wz-folder-quiet" data-file-spaced>{count(p.spaced, 'importFileSpacedOne', 'importFileSpaced').replace('* * *', '*\u00a0*\u00a0*')}</p>}
           {p.behind.pictures > 0 && !getCurrentUser() && <p className="wz-folder-quiet" data-file-signin>{t('importFileSignIn')}</p>}
           <h3 className="wz-file-next">{t('importFileWillMake')}</h3>
-          <p className="wz-file-where" data-file-where><DocIcon /><span>{where(fresh, p.title ?? p.fileName)}</span></p>
+          <p className="wz-file-where" data-file-where><DocIcon />{fresh ? nameField(p.title ?? p.fileName) : <span>{where(fresh, p.title ?? p.fileName)}</span>}</p>
           <ol className="wz-importwin-secs" data-file-sections>
             {p.sections.map((s, i) => (
               <li key={i} data-level={s.level}>
@@ -431,7 +454,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
           {p.dual > 0 && <p className="wz-folder-quiet" data-file-dual>{count(p.dual, 'importScriptDualOne', 'importScriptDual')}</p>}
           {p.merged > 0 && <p className="wz-folder-quiet" data-file-merged>{say('importScriptMerged', { n: num(MOST_SECTIONS) })}</p>}
           <h3 className="wz-file-next">{t('importFileWillMake')}</h3>
-          <p className="wz-file-where" data-file-where><DocIcon /><span>{into ? say('importFileInto', { name: into.title }) : say('importFileNewDoc', { name: p.name })}</span></p>
+          <p className="wz-file-where" data-file-where><DocIcon />{into ? <span>{say('importFileInto', { name: into.title })}</span> : nameField(p.name)}</p>
           <ul className="wz-folder-tree" data-script-counts>
             <li className="is-root"><SceneIcon /><span>{count(p.scenes, 'importScriptSceneOne', 'importScriptScenes')}</span></li>
             <li className="is-root"><SheetsIcon /><span>{count(p.pages, 'importScriptPageOne', 'importScriptPages')}</span></li>

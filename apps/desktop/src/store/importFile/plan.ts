@@ -230,6 +230,11 @@ function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number,
 // ---- her title page --------------------------------------------------------------------------------------------------------------------------------------------------
 /** What stands before her first chapter, centered (or set as a title) and under forty words, is her title page (Fable, Dec 27, 12:16 am). */
 const TITLE_WORDS = 40;
+/** The title on her Title Page: the line set as a Title, else its first line of words that is not her name ("by ..."). */
+const titleOn = (at: ReadonlyArray<{ b: Block }>): string | null => {
+  const said = at.map((x) => x.b as Para).map((b) => ({ b, t: plain(b.runs).replace(/\s+/g, ' ').trim() })).filter((x) => x.t);
+  return (said.find((x) => x.b.role === 'title') ?? said.find((x) => !/^by\b/i.test(x.t)))?.t ?? null;
+};
 const isTitlePage = (at: ReadonlyArray<{ b: Block }>): boolean => {
   if (!at.every((x) => isPara(x.b) && !x.b.item)) return false;
   const said = at.map((x) => x.b as Para).filter((b) => plain(b.runs) !== '');
@@ -446,5 +451,8 @@ export function planImport(file: ReadFile, fileName: string, opts: { keepPicture
   // every word that comes in, the names among them: a chapter's heading is a Section's name now, and a title read from the file is the Doc's
   const words = inPages + named + (title !== null ? wordCount(title) : 0);
   const name = fileName.replace(/\.[A-Za-z0-9]{1,5}$/, '');
-  return { fileName, title: title ?? read.title ?? name, sections, words, tables, pictures, notes, behind: { ...read.behind, pictures: read.behind.pictures + gone }, tracked: read.tracked, spaced };
+  // the new Page's name as it starts (Fable, Dec 27): the title on her Title Page, else the file's name. Capitals that only say the file's name keep the file's letters, as a screenplay's do
+  const head = front ? titleOn(front.at) : null;
+  const called = head && !(head === head.toUpperCase() && head.toLowerCase() === name.toLowerCase()) ? head : name;
+  return { fileName, title: title ?? read.title ?? called, sections, words, tables, pictures, notes, behind: { ...read.behind, pictures: read.behind.pictures + gone }, tracked: read.tracked, spaced };
 }
