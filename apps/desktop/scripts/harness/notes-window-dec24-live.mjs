@@ -13,6 +13,7 @@
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/notes-window-dec24-live.mjs
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { oldSign } = await import('../menu-at.mjs');
 const { menuAt } = await import('../menu-at.mjs');
 const fs = await import('node:fs'); const path = await import('node:path'); const FRAMES = process.env.WR_FRAMES;
 
@@ -31,7 +32,7 @@ await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const shot = async (name) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
   const soft = async (expr, timeout = 12000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
-  const press = async (sel, wait = 450) => {
+  const press = async (sel, wait = 450) => { { const by = await oldSign(app, sel); if (by !== null) return by; }   /* NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs) */
     const to = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`); if (to) { await app.mouseMove(to.x, to.y - 3); await sleep(60); await app.mouseMove(to.x, to.y); await sleep(200); }   // the pointer first (NOMAD, Dec 25): a menu faded by typing comes back when it moves
     const at = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`);
     if (!at) return false;

@@ -256,9 +256,12 @@ if (horizonSrc !== null) {
 const nomadFiles = (() => { try { return fs.readdirSync(path.join(SRC, 'nomad')).filter((f) => /\.(ts|tsx)$/.test(f)); } catch { return []; } })();
 const typingBad = (files) => { const bad = []; for (const [name, text] of files) { const t = text.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''); if (/requestAnimationFrame|requestIdleCallback/.test(t)) bad.push(`${name}: frame loop`); if (/['"](keydown|keyup|keypress|input|beforeinput|compositionupdate)['"]/.test(t)) bad.push(`${name}: key or input listener`); if (/\bonKey\w*=|\bonInput=/.test(t)) bad.push(`${name}: key handler`); } return bad; };
 // keys.ts holds the ONE key listener (Ctrl+[ and Ctrl+]); nomad-s2.mjs K3-K4 hold it to an early return and to one listener. Every other file is read here.
-const files = nomadFiles.filter((f) => f !== 'keys.ts').map((f) => [f, read('nomad/' + f)]);
+// PARKED, NOT DELETED (NOMAD, Dec 26: the one floating sign, nomad/OneSign.tsx, has a key handler on itself, for the hand that is on it; P2b holds it to that):
+//> const files = nomadFiles.filter((f) => f !== 'keys.ts').map((f) => [f, read('nomad/' + f)]);
+const files = nomadFiles.filter((f) => f !== 'keys.ts').map((f) => [f, f === 'OneSign.tsx' ? read('nomad/' + f).replace(' onKeyDown={walk}', '') : read('nomad/' + f)]);
 ok('P1 src/nomad exists and is built (premise)', nomadFiles.length >= 4, nomadFiles.join(','));
 ok('P2 nothing Nomad draws is on the typing path: no frame loop, no key or input listener in src/nomad', files.length > 0 && typingBad(files).length === 0, typingBad(files).join(' | '));
+{ const one = read('nomad/OneSign.tsx'), bare = one.replace(/\/\/.*$/gm, ''); ok('P2b the floating sign: its one key handler is on its own box, and it listens for no key on the document or the window', (bare.match(/onKeyDown=/g) ?? []).length === 1 && /<div ref=\{host\} className="nomad-one[^>]*onKeyDown=\{walk\}/.test(bare) && !/addEventListener\(\s*['"]key/.test(bare)); }
 const mountSrc = read('nomad/mount.tsx');
 ok('R1 the mount reads reduced motion (the horizon moves only when she opens a Page) and Distraction Free (it holds still)', !!mountSrc && /prefersReducedMotion/.test(mountSrc) && /distractionFree/.test(mountSrc) && /hashchange/.test(mountSrc));
 

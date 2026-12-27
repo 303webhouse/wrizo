@@ -18,7 +18,7 @@ import { readFigures } from '../store/figures';
 import { stripLine } from '../store/markRuns';
 import { exportPageFiles } from '../store/pageExport';
 import { isPictureField } from '../store/peoplePickers';
-import { isKept, keptOf } from '../store/keptPerson';
+import { faceOf, isKept, keptOf } from '../store/keptPerson';
 import { getJournalEntry } from '../store/persistence';
 import { menuTypeOf, styleGuideOf } from '../reorg/docSettings';
 import { POEM_N } from '../reorg/sectionAsks';
@@ -110,8 +110,9 @@ export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: strin
     if (!v) return [];
     if (typeof v === 'string') return v.trim() ? [{ id: f.id, name: f.name, text: v.trim() }] : [];
     // a person kept from the Silhouettes tray (store/keptPerson.ts): the drawing's code is 653 KB as it travels, over Fable's 120 KB line, so her initial stands and the phone says where she is drawn. Never a hole
+    // a face (INK, Dec 26) is over it too with the grown kit (some 300 KB packed): the same
     // a person kept in 3D is their initial alone on the phone (the trial's edge)
-    if (isKept(v)) return [{ id: f.id, name: f.name, text: '', kept: [...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? '', ...(keptOf(v) ? {} : { bare: true }) }];
+    if (isKept(v)) return [{ id: f.id, name: f.name, text: '', kept: [...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? '', ...(keptOf(v) || faceOf(v) ? {} : { bare: true }) }];
     const at = getJournalEntry(v.e);
     const to = v.b ? liveBoxes([...(at?.boxes ?? [])]).find((b) => b.id === v.b) : undefined;
     if (!at || at.deletedAt || at.purgedAt || (v.b && !to)) return [];

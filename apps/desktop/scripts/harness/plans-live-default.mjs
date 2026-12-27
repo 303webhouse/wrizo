@@ -11,6 +11,7 @@
 // Seeding goes through the app's seams. Run (the Actions harness):  node apps/desktop/scripts/harness/plans-live-default.mjs
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { oldSign } = await import('../menu-at.mjs');
 // SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes): the Pages pop-out is the one list and its door cards give way to + New (the one window): Blank and each kind are tiles, a kind's presets
 // under its mark, My Presets at its foot. Each old line is kept verbatim (//>) with its successor.
 
@@ -21,7 +22,7 @@ const q = (s) => JSON.stringify(s);
 const PAGE = 'pl-page';
 
 // a REAL pointer press, after showing the control is seen and reached: it has a box, nothing covers its middle
-async function press(app, sel, wait = 600) {
+async function press(app, sel, wait = 600) { { const by = await oldSign(app, sel); if (by !== null) return by; }   /* NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs) */
   const at = await app.evalJs(`(() => { const e = document.querySelector(${q(sel)}); if (!e) return { why: 'absent' }; const r0 = e.getBoundingClientRect(); const x0 = Math.round(r0.left + r0.width / 2), y0 = Math.round(r0.top + r0.height / 2); const h0 = r0.width && r0.height ? document.elementFromPoint(x0, y0) : null; if (!(h0 && (e === h0 || e.contains(h0)))) e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return { why: 'no box' }; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return (hit && (e === hit || e.contains(hit))) ? { x, y } : { why: 'covered by ' + (hit ? hit.tagName + '.' + hit.className : 'nothing'), at: [x, y] }; })()`);
   if (!at || at.why) return at || { why: 'null' };
   await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(wait);

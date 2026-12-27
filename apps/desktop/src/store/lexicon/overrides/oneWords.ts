@@ -164,7 +164,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgKindNoteTreatmentDoes: 'It tells the whole story in the present tense, act by act, with the world, the people and the tone set out first. It is what a writer shows someone before writing scenes. It makes an ordinary Page, not a Screenplay Page.',
   reorgKindNoteClassEssayDoes: 'It opens with your answer to the question you were set. Each reason gets its own Section, with an example. The end says what the reasons add up to.',
   reorgKindNoteClassEssayMust: 'Three body Sections is a starting point, not a rule. Add or remove one whenever your argument needs it.',
-  reorgKindNoteThesisOrDissertationDoes: 'It starts you with a Title Page, an Abstract, five chapters and the sources Section. Each chapter asks what it proves that the thesis needs.',
+  reorgKindNoteThesisOrDissertationDoes: 'It starts you with a Title Page, an Abstract, a Table of Contents, five chapters and the sources Section. Each chapter asks what it proves that the thesis needs.',
   reorgKindNoteThesisOrDissertationMust: 'Your department’s rules come first. Rename, add or remove Sections to match them.',
   reorgKindNoteResearchProposalDoes: 'It names one question, shows what is already known and where that stops, and says how you would find out and how long it would take. The last Section says who would be able to do or know something new.',
   reorgKindNoteGrantApplicationMust: 'If your funder gives its own headings, use theirs. Rename these Sections, or add your own with New Section.',

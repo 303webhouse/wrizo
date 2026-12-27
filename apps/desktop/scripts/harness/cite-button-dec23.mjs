@@ -4,7 +4,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 16;   // C2b at two widths (Dec 26)
+const EXPECTED = 17;   // C2b at two widths (Dec 26)
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 500))); };
 const card = (id, fields, text, y) => ({ id, kind: 'text', x: 40, y, w: 260, h: 120, z: 1, text, cardKind: 'source', fields });
@@ -66,6 +66,13 @@ try {
     const first = await js(LIST);
     ok('C1 Sources lists what she cited, with how many times across the Page\'s Sections, then what she has not; another Project\'s source is not there', !!first && J(first.cited.map((r) => [r[0], r[2]])) === J([['c-alder', '2×'], ['c-brandt', '1×']]) && J(first.not.map((r) => r[0])) === J(['c-ferro', 'c-moss']), first);
     ok('C2 each is named and dated, and a book with no publisher says so', !!first && J(first.cited.map((r) => r[1])) === J(['Alder (2019)', 'Brandt & Oyelaran (2021)']) && first.not[0][3] === 'Check This: Publisher' && first.not[1][3] === '' && first.cited[0][3] === '', first);
+    // (a dissertation walk, Dec 26: the open mark came in on hover and pushed Cite aside, so a press aimed at Cite opened the Card)
+    const stands = () => js("(() => { const r = document.querySelector('.wz-cite-row [data-cite-do]').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })()");
+    await app.mouseMove(2, 2); await sleep(350); const rest = await stands();
+    const near = await js("(() => { const r = document.querySelector('.wz-cite-row .wz-cite-words').getBoundingClientRect(); return [r.left + 8, r.top + r.height / 2]; })()");
+    await app.mouseMove(near[0], near[1]); await sleep(350); const over = await stands();
+    ok('C2c Cite stands where it stood as her pointer comes to its row', J(rest) === J(over), { rest, over });
+    await app.mouseMove(2, 2);
     // THE WORD ON EVERY ROW (Fable, Dec 26): with the pointer nowhere near, at the desk's width and at a laptop's
     for (const [w, h] of [[2560, 1250], [1366, 768]]) {
       await app.emulateDpr(1, w, h); await app.mouseMove(2, 2); await sleep(600);

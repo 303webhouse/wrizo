@@ -171,7 +171,8 @@ await withHarness(async (app) => {
   // successor: the column's own layout is as it was (no line re-laid), the painted page keeps its left edge, top and height and is no wider, and no letter moved
   const rects = (t) => String(t).split(' | ').map((x) => x.split(',').map(Number));
   const [colA, pgA] = rects(pageShut), [colB, pgB] = rects(pageOpen);
-  const gaveWay = !!pgA && !!pgB && colA.every((v, i) => Math.abs(v - colB[i]) <= 0.5) && [0, 1, 3].every((i) => Math.abs(pgA[i] - pgB[i]) <= 0.5) && pgB[2] <= pgA[2] + 0.5;
+  //> (FIX, Dec 26, Nick's yes (middle-sizes/brief.md): the sheet slides away from the menu whole. As it stood:) const gaveWay = !!pgA && !!pgB && colA.every((v, i) => Math.abs(v - colB[i]) <= 0.5) && [0, 1, 3].every((i) => Math.abs(pgA[i] - pgB[i]) <= 0.5) && pgB[2] <= pgA[2] + 0.5;
+  const gaveWay = !!pgA && !!pgB && colA.every((v, i) => Math.abs(v - colB[i]) <= 0.5) && [1, 3].every((i) => Math.abs(pgA[i] - pgB[i]) <= 0.5) && pgB[0] <= pgA[0] + 0.5 && pgB[2] <= pgA[2] + 0.5;
   ok('D2: the two found words of Part 1 are marked on the page, the first as the one she is on; the page gives way to the menu from the right only (#138), and no letter moved',
     !!m2 && q(m2.all) === q(['toll', 'Toll']) && q(m2.cur) === q(['toll']) && d1.hits[0] && d1.hits[0][2] === true && gaveWay && textOpen === textShut,
     { m2, pageShut, pageOpen, same: textOpen === textShut });

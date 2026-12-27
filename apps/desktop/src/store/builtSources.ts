@@ -63,7 +63,7 @@ export function sourceList(pageId: string, cited: readonly string[]): string {
   const cards = sourceCards();
   return [...new Set(cited)]
     .flatMap((id) => { const c = cards.get(id); const r = c ? referenceOf(c.box.fields) : null; return r && (r.title || r.authors.length || r.editors.length) ? [r] : []; })
-    .sort((a, b) => sortKey(a).localeCompare(sortKey(b))).map((r) => layOut(r, style).text).join('\n');
+    .sort((a, b) => sortKey(a, style).localeCompare(sortKey(b, style))).map((r) => layOut(r, style).text).join('\n');
 }
 
 /** The entry as it goes out: a Section that builds itself carries its list, under the bibliography's own lens; any other entry is itself. `cited`: what the Sections going out cite (absent: every other one). */

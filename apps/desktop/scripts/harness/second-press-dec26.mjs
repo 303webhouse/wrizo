@@ -29,6 +29,7 @@ try {
         await ev(`window.wrizoTheme?.set('${theme}'); window.wrizoCreateJournalPage({ id: '${id}', text: 'Ideas', pageType: 'board', source: 'page', origin: 'loose', createdAt: '${AT}', boxes: [] }); window.wrizoFlushNow?.(); null`); await sleep(1500);
         await ev(`history.replaceState(null, '', '/#/page/${id}'); null`); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.board-canvas')", { label: 'board', timeout: 25000 }); await sleep(1500);
       };
+      app.quickHands(true);   // the double press itself is asked here
       const once = async (p) => { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); };
       // the second press as soon as the Card is there: a double click takes up to half a second
       const twice = async (p) => { await once(p); for (let i = 0; i < 16 && !(await ev("!!document.querySelector('.board-popup-editor')")); i += 1) await sleep(15); await once(p); await sleep(900); };

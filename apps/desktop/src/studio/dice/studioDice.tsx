@@ -6,8 +6,10 @@ import { forge, forgeLine, readSamples, type ForgeLine } from './nameForge';
 import { roll, TABLES, type Rolled, type RollSet } from './tables';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import type { DiceHost, DiceKeep, DiceUndo } from './host';
-import { DieMark, DoorMark, NamesMark, PeopleMark } from './dieMarks';
+import { DieMark, DoorMark, FaceMark, NamesMark, PeopleMark } from './dieMarks';
 import { useClearOfMenus } from '../useClearOfMenus';
+import { askFaces } from '../faces/askFaces';
+import { FACES_DOORS, SIL_DOORS } from '../../store/facesGate';
 
 type Tool = 'roll' | 'room' | 'names' | 'people';
 // the Silhouettes tool (INK): its drawing, its shapes and its colours are fetched on the first press of its mark and not before; a Page loads none of it
@@ -91,9 +93,13 @@ export default function StudioDice({ host, open, zTop, onShut, silhouettes = 0 }
             <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M2.2 9.4C1.6 6 4.4 2.8 7.9 2.6c3.9-.2 6.2 2 6 4.9-.3 3.3-3.6 6-7 5.9-2.6-.1-4.3-1.6-4.7-4Z M5.2 8.6c-.2-1.8 1.2-3.3 3-3.3 2 0 3 1 2.8 2.5-.2 1.6-1.9 2.9-3.6 2.7-1.3-.1-2.1-.8-2.2-1.9Z" /></svg>
           </button>
         )}
-        <button type="button" className="wz-dice-tool" data-dice-tool="people" aria-pressed={people} aria-label={t('diceSil')} title={t('diceSil')} onMouseDown={holdFocus} onClick={() => { setPeopleSeen(true); setTool('people'); }}>
+        {SIL_DOORS && <button type="button" className="wz-dice-tool" data-dice-tool="people" aria-pressed={people} aria-label={t('diceSil')} title={t('diceSil')} onMouseDown={holdFocus} onClick={() => { setPeopleSeen(true); setTool('people'); }}>
           <PeopleMark />
-        </button>
+        </button>}
+        {/* FACES (INK; Fable, Dec 26): its own mark, which opens its window (store/facesGate.ts says which of the two stand) */}
+        {FACES_DOORS && <button type="button" className="wz-dice-tool" data-dice-tool="faces" aria-label={t('facesDoor')} title={t('facesDoor')} onMouseDown={holdFocus} onClick={() => askFaces()}>
+          <FaceMark />
+        </button>}
       </div>
 
       <div className="wz-dice-body" data-dice-view={tool} hidden={people}>

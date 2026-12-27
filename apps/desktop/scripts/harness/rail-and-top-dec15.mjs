@@ -127,8 +127,11 @@ await withHarness(async (app) => {
       ok(`A2 [${name}] [${id}]: the edge is ${theme === 'plateau' ? "Arbor's olive (--dia-lit)" : "the theme's one accent"}`, !!p && !!want && String(p.shadow).startsWith(want), { want, p });
       if (theme === 'plateau') {
         ok(`A3 [${name}] [${id}]: no door colour: what its rows fill with is the olive`, !!p && p.cloth === p.olive, p);
-        const face = await app.evalJs(FACE(id));
-        ok(`P1 [${name}] [${id}]: open, its diamond is pushed in (two inset lines)`, !!face && face.pressed === 'true' && insets(face.shadow) === 2, face);
+        // PARKED (VISUAL-B, Dec 26; Nick's yes, 6:52 pm: Arbor in its own serif, and an open door a green outline with nothing behind it). As it stood:
+        //> const face = await app.evalJs(FACE(id));
+        //> ok(`P1 [${name}] [${id}]: open, its diamond is pushed in (two inset lines)`, !!face && face.pressed === 'true' && insets(face.shadow) === 2, face);
+        const face = await app.evalJs(`(() => { const b = document.querySelector('[data-reorg-rail] [data-category="${id}"]'); if (!b) return null; const s = getComputedStyle(b), n = parseInt(s.getPropertyValue('--dia-open').trim().slice(1), 16), green = 'rgb(' + (n >> 16) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ')'; return { pressed: b.getAttribute('aria-pressed'), shadow: s.boxShadow, edge: s.borderTopColor, wide: s.borderTopWidth, fill: s.backgroundColor, green }; })()`);
+        ok(`P1 [${name}] [${id}]: open, its diamond is a green outline of 2 px with nothing behind it, and not pushed in`, !!face && face.pressed === 'true' && face.wide === '2px' && face.edge === face.green && face.fill === 'rgba(0, 0, 0, 0)' && insets(face.shadow) === 0, face);
       }
       await click(app, door(id)); await sleep(650);
     }

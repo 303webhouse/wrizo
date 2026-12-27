@@ -107,7 +107,7 @@
 + // KINDS AND FIELDS ON A CARD (store/cardKinds.ts; mockup G22a). A kind's definition is its own `connection` entry with no ends, carrying `cardKindDef`; a Card carries `cardKind` and `fields`. All additive inside `boxes`.
 + export interface CardFieldDef { id: string; name: string; type: 'text' | 'link'; to?: string; hidden?: true }   // `to`: a kind's id, or 'page'
 + export interface CardKindDef { id: string; name: string; fields: CardFieldDef[] }
-+ export type CardValue = string | { e: string; b?: string; sil?: Record<string, unknown>; p3?: { v: number; n: number[] } };   // text, or a link: the Board or Page, and the Card on it; or a kept person: `e` empty, and `sil` her seven parts (store/keptPerson.ts) or `p3`, a person once kept in 3D (on the shelf: kept whole, drawn by nothing)
++ export type CardValue = string | { e: string; b?: string; sil?: Record<string, unknown>; face?: Record<string, unknown>; p3?: { v: number; n: number[] } };   // text, or a link: the Board or Page, and the Card on it; or a kept person: `e` empty, and `face` the names of their parts, `sil` a Silhouette's seven (store/keptPerson.ts) or `p3`, a person once kept in 3D (on the shelf: kept whole, drawn by nothing)
 +   cardKind?: string;
 +   fields?: Record<string, CardValue>;
 +   cardKindDef?: CardKindDef;   // kind 'connection' with no ends
@@ -173,6 +173,7 @@
 +   // A STAGE PLAY (Fable, Dec 24; Nick's yes, 1:54 pm): the one fact that makes a script Section a play's. Absent on a screenplay. A fact about THIS page, never dress: store/pageDefaults.ts strips it.
 +   scriptForm?: 'stage';
 # PEOPLE IN 3D (INK, Dec 24; Nick's yes): the CardValue line above gained an optional `p3`: a person kept in 3D, one version and one list of whole numbers, additive inside the board's `boxes` jsonb; an older copy keeps it whole and shows the initial.
+# FACES (INK, Dec 26; Nick's yes, 6:52 pm, age, build and mood with the names): the CardValue line above gained an optional `face`: a person kept as the names of their parts, additive inside the board's `boxes` jsonb; an older copy keeps it whole and shows the initial.
 # (and the verse page's line numbers, Dec 24; Nick's yes, 5:12 pm)
 +   // THE VERSE PAGE (PRESETS 19; Fable, Dec 24; store/verse.ts): line numbers in the margin of a Poem's page. Absent means off, never null. Written by the Page Settings switch on a Poem (Nick's yes, Dec 24, 5:12 pm).
 +   lineNumbers?: true;

@@ -9,6 +9,7 @@ import { bothRooms } from './helpers/both-rooms.mjs';
 await bothRooms(import.meta.url);
 Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { oldSign } = await import('../menu-at.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${pass || !detail ? '' : '\n     ' + JSON.stringify(detail).slice(0, 900)}`); };
@@ -28,7 +29,7 @@ const SAVED = `JSON.stringify([localStorage.getItem('wrizo-writing-settings'), (
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 20000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
-  const press = async (sel) => { const c = await ev(CENTRE(sel)); if (!c || !c.hit) return false; await app.mouseMove(c.x, c.y); await app.mouseDown(c.x, c.y); await app.mouseUp(c.x, c.y); await sleep(500); return true; };
+  const press = async (sel) => { { const by = await oldSign(app, sel); if (by !== null) return by; }   /* NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs) */ const c = await ev(CENTRE(sel)); if (!c || !c.hit) return false; await app.mouseMove(c.x, c.y); await app.mouseDown(c.x, c.y); await app.mouseUp(c.x, c.y); await sleep(500); return true; };
   const openAt = async (theme, id, ready) => {
     await ev(`localStorage.setItem('wrizo-theme', '${theme}'); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad', '1')" : "localStorage.removeItem('wrizo-nomad')"}; history.replaceState(null, '', '/#/page/${id}'); null`);
     await app.reload();

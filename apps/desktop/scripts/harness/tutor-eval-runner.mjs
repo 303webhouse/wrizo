@@ -18,6 +18,7 @@ import { pathToFileURL } from 'node:url';
 import { SERVER } from '../../../server/scripts/tutor-eval/load-server.mjs';
 import { startStandInModel } from '../../../server/scripts/tutor-eval/stand-in-model.mjs';
 import { withDepartures } from '../../../server/scripts/tutor-eval/kit-departures.mjs';
+import { askBase } from '../../../server/scripts/tutor-eval/kit-departures.mjs';
 
 const EVAL = path.join(SERVER, 'scripts', 'tutor-eval');
 const REPO = path.resolve(SERVER, '..', '..');
@@ -68,7 +69,9 @@ const mods = run.loadModules();
 const NOTES_RULE = mods.prompts.NOTES_CANNOT_CHANGE; // read now: mods.cleanup() below takes the loaded modules away
 const SPRINT_SYSTEM = mods.prompts.SPRINT_RULES ? mods.prompts.buildSprintSystemPrompt(mods.prompts.SPRINT_RULES) : null;
 const oracle = withDepartures(JSON.parse(fs.readFileSync(path.join(EVAL, 'prompts-v0.5.json'), 'utf8')).blocks); // the kit's words with the two departures Fable ruled on Nov 23 (kit-departures.mjs)
-const dflt = [oracle.base, oracle.hatTutor, oracle.voiceArbor, oracle.taskAsk, oracle.context].join('\n\n');
+//> const dflt = [oracle.base, oracle.hatTutor, oracle.voiceArbor, oracle.taskAsk, oracle.context].join('\n\n');
+// SUPERSEDED (TUTOR-B, Dec 26; Fable 6:54 pm: on a typed ask the app says what was read, so the ask's BASE has neither the "Read:" block nor the length line's mention of it; the walk keeps the kit's). Old lines parked with //>
+const dflt = [askBase(oracle.base), oracle.hatTutor, oracle.voiceArbor, oracle.taskAsk, oracle.context].join('\n\n');
 ok(mods.prompts.buildSystemPrompt() === dflt && mods.prompts.buildSystemPrompt(mods.prompts.CHAT_PROMPT_DEFAULT) === dflt, 'RN2 the prompt builder the runner loads gives the string /tutor/chat sends');
 const tutorSrc = fs.readFileSync(path.join(SERVER, 'src', 'tutor.ts'), 'utf8');
 const runSrc = fs.readFileSync(path.join(EVAL, 'run.mjs'), 'utf8');
@@ -190,7 +193,8 @@ const tmpdir = fs.mkdtempSync(path.join(os.tmpdir(), 'tutor-eval-'));
   const r = await runCli(['--live', '--only', 'A1', '--out', out, '--max-calls', '10'], { TUTOR_EVAL_API_KEY: FAKE, TUTOR_EVAL_GRADER_API_KEY: FAKE2, TUTOR_EVAL_BASE_URL: `http://127.0.0.1:${model.port}`, TUTOR_EVAL_GRADER_BASE_URL: `http://127.0.0.1:${model.port}`, TUTOR_EVAL_MODEL: 'stand-in-reply', TUTOR_EVAL_GRADER_MODEL: 'stand-in-grader' });
   const rec = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : null;
   const reqs = model.requests;
-  const oracleSys = [oracle.base, oracle.hatTutor, oracle.voiceArbor, oracle.taskAsk, oracle.context].join('\n\n');
+  //> const oracleSys = [oracle.base, oracle.hatTutor, oracle.voiceArbor, oracle.taskAsk, oracle.context].join('\n\n');
+  const oracleSys = [askBase(oracle.base), oracle.hatTutor, oracle.voiceArbor, oracle.taskAsk, oracle.context].join('\n\n');
   ok(r.status === 0 && rec && rec.entries.length === 1 && reqs.length === 2, 'RN6 one case, one reply call and one second-reader call, recorded', `status=${r.status} calls=${reqs.length} ${String(r.stdout).slice(-200)} ${String(r.stderr).slice(-200)}`);
   // SUPERSEDED (TUTOR-B, Dec 2; B3 part 1: the app's route sends the guide to Wrizo after the built prompt for a typed ask, so the live eval sends it too: what is tested is what ships. The original, verbatim:)
 //   ok(reqs[0] && reqs[0].system === oracleSys && reqs[0].model === 'stand-in-reply', 'RN6 the reply request carries the builder\'s prompt for that case (Tutor hat, Arbor voice, typed question)');

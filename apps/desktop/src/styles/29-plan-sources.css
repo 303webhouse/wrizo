@@ -51,7 +51,8 @@
    the mark that opens the Card still waits for them */
 .wz-cite-row .wz-cite-do svg{ display:none; }
 .wz-cite-row:not(:hover):not(:focus-within) .wz-cite-do[aria-disabled="false"]{ color:var(--text-mid); }
-.wz-cite-row:not(:hover):not(:focus-within) .wz-cite-open{ display:none; }
+/* (a dissertation walk, Dec 26: it came in with `display` and pushed Cite aside as her pointer reached the row, so a press aimed at Cite opened the Card: its room is kept) */
+.wz-cite-row:not(:hover):not(:focus-within) .wz-cite-open{ visibility:hidden; }
 @media (hover:none) and (pointer:coarse){ .wz-cite-row .wz-cite-open{ display:inline-flex !important; } }
 .wz-cite-box{ position:fixed; z-index:9000; display:flex; flex-direction:column; gap:6px; padding:10px; background:var(--drawn-ground, var(--desk-ground)); border:1px solid var(--ink-border-strong); box-shadow:0 8px 24px rgba(0,0,0,.4); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); color:var(--drawn-ink, var(--text-hi)); }
 .wz-cite-box-row{ display:flex; align-items:center; gap:2px; }

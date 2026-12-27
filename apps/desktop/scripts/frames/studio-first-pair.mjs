@@ -148,7 +148,7 @@ const screens = {
     await open(app); await click(app, '[data-studio-missing]'); await sleep(700);
     const line = await app.evalJs("document.querySelector('[data-studio-travels]')?.textContent.trim() ?? null");
     const s = await state(app);
-    if (s.view !== 'pick' || !/go to DeepSeek, a company in China, when you press What's Missing\?/.test(line || '')) fail('studio-6a-which-pages-missing', { ...s, line });
+    if (s.view !== 'pick' || !/go to DeepSeek, a company in China, when you press What’s Missing\?/.test(line || '')) fail('studio-6a-which-pages-missing', { ...s, line });
     say('studio-6a-which-pages-missing', { ...s, line, tone: ctx.tone });
   },
   'studio-6-whats-missing': async (app, ctx) => {

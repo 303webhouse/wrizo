@@ -17,7 +17,7 @@ const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 /** is this value a kept person (of any version: an older or newer copy's is passed by and kept whole just the same). `p3` is a person once kept in 3D (Dec 24 to 25; the code is on the branch
  * ink/shelf-people-3d): nothing draws her now, she stands as her initial does, and the value stays in her Card untouched */
-export const isKept = (v: unknown): boolean => !!v && typeof v === 'object' && !Array.isArray(v) && (held((v as { sil?: unknown }).sil) || held((v as { p3?: unknown }).p3));
+export const isKept = (v: unknown): boolean => !!v && typeof v === 'object' && !Array.isArray(v) && (held((v as { sil?: unknown }).sil) || held((v as { face?: unknown }).face) || held((v as { p3?: unknown }).p3));
 const held = (x: unknown): boolean => typeof x === 'object' && x !== null;
 
 
@@ -30,6 +30,42 @@ export function keptValue(p: Omit<Person, 'colours'>, colours?: KeptColours | nu
   return { e: '', sil };
 }
 const validSet = (x: unknown): x is string => typeof x === 'string' && !!x.trim() && x.length <= 40;
+
+// A FACE (INK; Fable's cast\brief.md, sections 5 and 6; Nick, Dec 26: age, build and mood too). { e: '', face: { v: 1, head, hair, hairInk, beard, brows, eyes, iris, nose, mouth, ear, skin, coat, top, bottom, shoes, held,
+// pose, posture, chair, extras, age, weight, mood } }: the names of the parts and their colors (the eyes' color is `iris`), the clothes of the whole figure among them, age and build as numbers, the mood's name. A part worn
+// as none (no coat, clean shaven, nothing in the hand) is written as null, since a part left out takes the drawing's own default. NOTHING else: no picture, no seed, no roll, no light, no height, and never how they are
+// drawn (the hand may change and everybody is redrawn). Which names this copy can draw is the drawing hand's to say (studio/faces/faceBitmap.ts): this file stays without the engine, which is never in the first one.
+export const FACE_VERSION = 1;
+/** HOW SOMEBODY STANDS OR SITS (pose, posture, chair): NOT YET ASKED (Fable, Dec 26, 10:09 pm: his yes covers the parts' names, their colors, which way they face, age, build and mood, and nothing more; Nick is asked).
+ *  If no yes has come at the join: this one word becomes false, and the three leave what is kept, the window's words and the throws, so nothing is offered that would not be kept. */
+export const STANCE_KEPT: boolean = false;
+export const STANCE = ['pose', 'posture', 'chair'] as const;
+export const FACE_PARTS = ['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'top', 'bottom', 'shoes', 'held', ...(STANCE_KEPT ? STANCE : []), 'mood'] as const;
+export const MAY_BE_NONE = new Set<string>(['beard', 'mood', 'coat', 'top', 'held', 'chair']);
+export type KeptFace = { [k: string]: unknown; extras: string[]; age: number; weight: number };
+const name = (x: unknown): x is string => typeof x === 'string' && !!x && x.length <= 40;
+const num = (x: unknown, low: number, high: number, else_: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(high, Math.max(low, x)) : else_);
+const extrasOf = (x: unknown): string[] => (Array.isArray(x) ? x.filter(name).slice(0, 12) : []);
+
+/** the value to save for a face she kept */
+export function faceValue(who: Record<string, unknown>): CardValue {
+  const face: Record<string, unknown> = { v: FACE_VERSION };
+  for (const k of FACE_PARTS) { const x = who[k]; if (name(x)) face[k] = x; else if (x === null && MAY_BE_NONE.has(k)) face[k] = null; }
+  face.extras = extrasOf(who.extras);
+  face.age = num(who.age, 0, 1, 0.5);
+  face.weight = num(who.weight, -1, 1, 0);
+  return { e: '', face };
+}
+
+/** the face a value keeps, or null: not a face, or a version this copy does not know (it then shows the initial, and the value is left alone) */
+export function faceOf(v: unknown): KeptFace | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const s = (v as { face?: Record<string, unknown> }).face;
+  if (!held(s) || s.v !== FACE_VERSION || !name(s.head)) return null;
+  const out: Record<string, unknown> = {};
+  for (const k of FACE_PARTS) { const x = s[k]; if (name(x)) out[k] = x; else if (x === null && MAY_BE_NONE.has(k)) out[k] = null; }
+  return { ...out, extras: extrasOf(s.extras), age: num(s.age, 0, 1, 0.5), weight: num(s.weight, -1, 1, 0) };
+}
 
 /** the person a value keeps, or null: not a kept person, a version this copy does not know, or names that are not names (it then shows the initial, and the value is left alone). Her colours are the three names; the studio/people side turns them into paint */
 export function keptOf(v: unknown): KeptNames | null {

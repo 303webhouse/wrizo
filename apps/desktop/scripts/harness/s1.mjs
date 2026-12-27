@@ -193,7 +193,9 @@ await withHarness(async (app) => {
   await app.evalJs("__key('3', {ctrl:true})"); // -> character
   await sleep(30);
   await app.typeKeys('bob');
-  await app.evalJs("__key('Escape')"); // dismiss any character-name autocomplete (none known yet, but harmless)
+  // SUCCESSOR (TRUST, Dec 26: with no list open, Escape leaves the editor (the Esc exit, Sep 30) and the Enter after it is lost; it is pressed only when the list is open). As it stood, verbatim:
+  //> await app.evalJs("__key('Escape')"); // dismiss any character-name autocomplete (none known yet, but harmless)
+  if (await app.evalJs("!!document.querySelector('.script-autocomplete')")) await app.evalJs("__key('Escape')");
   await sleep(60);
   await app.evalJs("__key('Enter')"); // commit "bob" -> "BOB"; new el = ENTER_MAP[character] = dialogue
   await sleep(60);
@@ -206,7 +208,9 @@ await withHarness(async (app) => {
   await app.evalJs("__key('3', {ctrl:true})"); // -> character
   await sleep(30);
   await app.typeKeys('bob');
-  await app.evalJs("__key('Escape')"); // dismiss the (now-populated) character autocomplete without accepting
+  // SUCCESSOR (TRUST, Dec 26: with no list open, Escape leaves the editor (the Esc exit, Sep 30) and the Enter after it is lost; it is pressed only when the list is open). As it stood, verbatim:
+  //> await app.evalJs("__key('Escape')"); // dismiss the (now-populated) character autocomplete without accepting
+  if (await app.evalJs("!!document.querySelector('.script-autocomplete')")) await app.evalJs("__key('Escape')");
   await sleep(60);
   const preCommitContd = await app.evalJs('__activeText()');
   ok('no (CONT\'D) suffix before commit (still the raw typed text)', preCommitContd === 'bob', preCommitContd);
@@ -311,6 +315,14 @@ await withHarness(async (app) => {
   const whisperShown = await app.evalJs("!!document.querySelector('.vw-whisper')");
   ok('DoD7: the Voice Wall whisper shows after the blocked paste', whisperShown === true);
 
+  // SUCCESSOR (TRUST, Dec 26: the desk stands from 640 px since L124, so "Copy script text", its button, lives under 640. The script is loaded afresh at that width: pasted lines are taken by the sheets that were there when the editor came up, so both are asked on one load)
+  await app.emulateDpr(1, 620, 900); await sleep(900);
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.script-el')", { label: 'the script, narrow' });
+  await sleep(900);
+  await app.evalJs(HELPERS);
+  await app.evalJs("(() => { const all = document.querySelectorAll('.script-el'); all[all.length - 1].click(); return true; })()");
+  await sleep(150);
   await app.click('Copy script text');
   await sleep(80);
   const lastCopy = await app.evalJs('window.__wzLastCopy');
@@ -323,6 +335,7 @@ await withHarness(async (app) => {
   await sleep(500);
   const linesAfter = await app.evalJs("document.querySelectorAll('.script-el').length");
   ok('DoD7 [successor]: a paste matching the own-ink shadow is taken in, its lines arriving as lines', ownTaken === true && linesAfter > linesBefore, { ownTaken, linesBefore, linesAfter });
+  await app.cdp('Emulation.clearDeviceMetricsOverride', {}); await sleep(900);
 
   // -- DoD 8: the pen points, never types, never inks. ------------------------
   const penGuard = await app.evalJs(`
@@ -351,8 +364,12 @@ await withHarness(async (app) => {
   ok('the ScriptDoc is versioned (v:1)', scriptEntry.script.v === 1);
 
   // -- DoD 6: the jsonb column survives a full reload. -------------------------
-  const scenesBeforeReload = JSON.stringify(scriptEntry.script);
+  // SUCCESSOR (TRUST, Dec 26: the paste above is now taken in, so her last pasted line is committed as the page is left; the doc is read once she has left it). As it stood, verbatim:
+  //> const scenesBeforeReload = JSON.stringify(scriptEntry.script);
+  //> await app.goto('/journal'); // navigate off first — the same unmount-flush-clobber hazard J5 documented
   await app.goto('/journal'); // navigate off first — the same unmount-flush-clobber hazard J5 documented
+  await sleep(900);
+  const scenesBeforeReload = JSON.stringify((await app.localJSON('writer-studio-journal-entries')).find((e) => e.id === scriptId).script);
   await app.reload();
   // B1 S5 — '/journal' now bridges to the Journal Board (pages/Journal.tsx
   // deleted); '.board-canvas' is the settled-post-reload marker there now.

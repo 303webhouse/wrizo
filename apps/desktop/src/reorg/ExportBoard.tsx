@@ -1,6 +1,6 @@
 // THIS BOARD, IN THE EXPORT WINDOW (EXPORT; Fable, next-wave-2-brief-dec24.md, section 2; VISUAL 4.2): on a Board that holds Sheets, a side beside Your World. Each Sheet with the words of its own Cards
-// under it, in the Board's order, numbered from that order; PDF, Word or a Web Page; no option but the way out. What lies on a Sheet is in its picture; Cards that belong to no Sheet stay out, and the line
-// over the button says how many.
+// under it, in the Board's order, numbered from that order; PDF, Word or a Web Page. One option, for the PDF and print, to pin up: six, four or two to a sheet (L128). What lies on a Sheet is in its
+// picture; Cards that belong to no Sheet stay out, and the line over the button says how many.
 // The drawing and the files are reorg/boardSheetsFiles.ts. Nothing is saved: the file's name is this window's alone.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -8,7 +8,7 @@ import { getJournalEntry, flushNow } from '../store/persistence';
 import { flushAll } from '../store/flushRegistry';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { boardName } from '../store/entryText';
-import { sheetPages, bareWords } from '../store/boardSheets';
+import { sheetPages, bareWords, type PerSheet } from '../store/boardSheets';
 import { liveBoxes } from '../store/boxTombstones';
 import { triggerDownload } from '../store/download';
 import { fileNameBase } from './exportMemory';
@@ -37,12 +37,23 @@ const COMIC_WAYS: typeof WAYS = [
 ];
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
 const stop = (e: SyntheticEvent) => e.stopPropagation();
+// how many to a sheet, each with its own small grid
+const PER: [PerSheet, number, number][] = [[6, 2, 3], [4, 2, 2], [2, 1, 2]];
+function Grid({ across, down }: { across: number; down: number }) {
+  const w = (12 - (across - 1) * 1.5) / across, h = (16 - (down - 1) * 1.5) / down;
+  return (
+    <svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true" fill="currentColor">
+      {Array.from({ length: across * down }, (_, i) => <rect key={i} x={(i % across) * (w + 1.5)} y={Math.floor(i / across) * (h + 1.5)} width={w} height={h} rx="0.5" />)}
+    </svg>
+  );
+}
 
 export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClose: () => void }) {
   const { t } = useDeskLexicon();
   // what stands on the Board now, a drawing still waiting to be saved with it (read once: the window covers the Board)
   const entry = useMemo(() => { flushAll(); flushNow(); return getJournalEntry(entryId); }, [entryId]);
   const { sheets, left } = useMemo(() => sheetsToPrint(liveBoxes(entry?.boxes ?? [])), [entry]);
+  const [per, setPer] = useState<PerSheet>(6);
   // a Page's own Board with no name of its own goes by its Page's, as the lists and the Board's crumb call it (the walk, Dec 25: her comic left as "Untitled")
   const title = (entry && planName(entry, t('cascadePlanOwnSuffix'))) || boardName(entry?.text, t('reorgUntitled'));
   const ref = useRef<HTMLDivElement>(null);
@@ -57,17 +68,20 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   useHeldFocus(ref, entryId);
 
   // her Sheets are drawn once, when the window opens; a press that comes meanwhile waits for this very drawing
+  const widened = liveBoxes(entry?.boxes ?? []).find((b) => b.kind === 'board-meta')?.canvasW;   // a canvas she widened; else the Board is as wide as its area
   const making = useRef<Promise<Drawings> | null>(null);
   const busy = useRef(false), shut = useRef(false);
   useEffect(() => {
     let live = true;
     shut.current = false;
-    making.current = drawSheets(sheets);
+    making.current = drawSheets(sheets, widened);
     void making.current.then((d) => { if (live) setDrawn(d); });
     return () => { live = false; shut.current = true; };
-  }, [sheets]);
+  }, [sheets, widened]);
 
-  const pages = useMemo(() => (drawn ? pdfPagesOf(sheetPages(title, sheets), drawn) : null), [title, sheets, drawn]);
+  // the preview shows what her way out will hold: her count to a sheet is the PDF's alone
+  const toSheet: PerSheet = way === 'pdf' ? per : 6;
+  const pages = useMemo(() => (drawn ? pdfPagesOf(sheetPages(title, sheets, toSheet), drawn) : null), [title, sheets, drawn, toSheet]);
   const own = fileNameBase('', title, t('reorgUntitled'));
   const comics = useMemo(() => comicPages(liveBoxes(entry?.boxes ?? [])), [entry]);
   const ways = comics.length ? [...WAYS, ...COMIC_WAYS] : WAYS;
@@ -77,7 +91,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   const kept = useRef(new Map<'cbz' | 'strip', Promise<ComicPicture[]>>());
   const picturesOf = (w: 'cbz' | 'strip'): Promise<ComicPicture[]> => {
     let made = kept.current.get(w);
-    if (!made) { made = w === 'cbz' ? comicPictures(comics) : stripPictures(comics); kept.current.set(w, made); }
+    if (!made) { made = w === 'cbz' ? comicPictures(comics, widened) : stripPictures(comics, widened); kept.current.set(w, made); }
     return made;
   };
   const [shown, setShown] = useState<{ way: 'cbz' | 'strip'; pictures: ComicPicture[] } | null>(null);
@@ -105,12 +119,12 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
       let d = drawn;
       if (!d) {
         setSaid(t('exportDrawingSheets'));
-        d = await (making.current ?? drawSheets(sheets));
+        d = await (making.current ?? drawSheets(sheets, widened));
         if (shut.current) return;
       }
       let done = false;
       if (w === 'pdf') {
-        const made = await sheetsPdf(title, sheets, d);
+        const made = await sheetsPdf(title, sheets, d, per);
         if ('missing' in made) { setSaid(t('publishPdfMissing').replace('{letters}', () => made.missing.slice(0, 12).join(' '))); return; }
         done = triggerDownload(`${named}.pdf`, made, 'application/pdf');
       } else if (w === 'docx') done = triggerDownload(`${named}.docx`, new Uint8Array(sheetsDocx(title, sheets, d)), SHEETS_DOCX_MIME);
@@ -127,11 +141,11 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
       let d = drawn;
       if (!d) {
         setSaid(t('exportDrawingSheets'));
-        d = await (making.current ?? drawSheets(sheets));
+        d = await (making.current ?? drawSheets(sheets, widened));
         if (shut.current) return null;
         setSaid(null);
       }
-      const r = await sheetsPrint(title, sheets, d);
+      const r = await sheetsPrint(title, sheets, d, per);
       if ('missing' in r) { setSaid(t('publishPdfMissing').replace('{letters}', () => r.missing.slice(0, 12).join(' '))); return null; }
       return r.pages;
     } catch { setSaid(t('exportPrintFailed')); return null; }
@@ -168,6 +182,20 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
               </section>
               <section className="wz-export-how" data-drawn="">
                 <h3>{t('exportPackIn')}</h3>
+                {way === 'pdf' && (
+                  <div className="wz-export-setup wz-export-per">
+                    <div className="wz-page-setup">
+                      <div className="wz-page-setup-row" data-export-per="">
+                        <span className="wz-page-setup-label">{t('exportPerSheet')}</span>
+                        <div className="wz-page-setup-seg" role="radiogroup" aria-label={t('exportPerSheet')}>
+                          {PER.map(([n, across, down]) => (
+                            <button key={n} type="button" role="radio" aria-checked={per === n} className="wz-page-setup-chip" data-per-sheet={n} onClick={() => { setPer(n); setAt(0); setSaid(null); }}><Grid across={across} down={down} />{n}</button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <ol className="wz-export-parts wz-export-sheets">
                   {comic ? comics.map((p, i) => (
                     <li key={p.sheet.id} data-export-comic-row={p.sheet.id}><b>{i + 1}</b><span>{fill(t('exportComicPage'), { n: i + 1 })}</span></li>

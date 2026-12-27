@@ -12,6 +12,7 @@
 //   S8  pressing "+ New Section" again on the new Section makes no second page: the cursor goes back to its name
 // MEASURE lines say what the press did: the address, whether the menu is open, the rows, where the cursor is, what is stored.
 import { withHarness } from '../runtime-verify.mjs';
+import { oldSign } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -32,7 +33,7 @@ const SNAP = `(() => {
     focus: ae ? { tag: ae.tagName, cls: String(ae.className).slice(0, 50), inPanel: !!ae.closest('.wz-sliver-panel'), inRow: !!ae.closest('[data-part-row]'), editor: ae.classList.contains('forward-only-editor') } : null,
     editor: ed ? { text: (ed.innerText || '').trim().slice(0, 60) } : null, page: g ? { x: Math.round(g.left), y: Math.round(g.top), w: Math.round(g.width), h: Math.round(g.height) } : null, stored }; })()`;
 
-const press = async (app, sel) => {
+const press = async (app, sel) => { { const by = await oldSign(app, sel); if (by !== null) return by; }   /* NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs) */
   const at = await app.evalJs(`(() => { const e = [...document.querySelectorAll(${J(sel)})].find((n) => n.getBoundingClientRect().width > 1); if (!e) return null; const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return { x, y, reached: !!hit && (hit === e || e.contains(hit)) }; })()`);
   if (!at || !at.reached) return false;
   await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y, button: 'none', pointerType: 'mouse' });

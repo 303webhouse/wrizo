@@ -10,8 +10,9 @@ import { addPlacement } from '../../store/walk';
 import type { BoardView } from '../../store/boardKind';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { freeSpot, type Area } from '../../studio/dice/freeSpot';
-import type { DiceCard, DiceHost, DiceKeep } from '../../studio/dice/host';
+import type { DiceCard, DiceHost, DiceKeep, DiceUndo } from '../../studio/dice/host';
 import { keepsHere, keptNewIntact, PORTRAIT, withKeptHere, withKeptHereUndone, withKeptNew } from '../../store/keptNew';
+import { faceOf } from '../../store/keptPerson';
 import { ADD_CARD_GAP, NEW_CARD_H, groupMembers, maxBottom } from './geometry';
 import { clearOfMenu } from './useBoardBox';
 import type { Box } from '../../types';
@@ -128,14 +129,17 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
       const at = place(), placement = addPlacement(boardMode, boxesRef.current), made = generateId();
       const template: Box = { id: made, kind: 'text', x: at.x, y: at.y, w: NAMED_W, h: NEW_CARD_H, z: boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0) + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
       setBoxes((prev) => withKeptNew(prev, template, value, t, new Date().toISOString()));
-      showCard?.(made);
-      return () => {
+      const covered = !!faceOf(value);   // Faces is over the Board: its Card opens as the window goes (the undo's `show`)
+      if (!covered) showCard?.(made);
+      const undo: DiceUndo = () => {
         if (!keptNewIntact(boxesRef.current, made, value)) return;   // she has made it her own since: it stays
         saveBoardBoxes(id, boxesRef.current);
         stashDeletedBoxes(id, [made]);
         setBoxes((prev) => prev.filter((b) => b.id !== made));
         lastSavedRef.current = boxesRef.current;
       };
+      if (covered) undo.show = () => showCard?.(made);
+      return undo;
     },
   };
 

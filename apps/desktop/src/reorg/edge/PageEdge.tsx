@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { DrawerTabs, type DrawerTabItem } from '../../components/DrawerTabs';
 import type { DrawerSide } from '../../store/drawerShell';
+import { noteEdge } from '../../store/pageEdge';
 import { useTheme } from '../../store/theme';
 
 /** ONE RULE, ONE PLACE (Nick has still to say how the Edge rests): 'tab' is one marked tab a side; 'icons' would leave the three out. */
@@ -54,6 +55,11 @@ export function PageEdge({ side, items, value, label, idPrefix, open, named, onC
   const host = useRef<HTMLDivElement>(null);
   const [out, setOut] = useState(false);
   const standing = out || open || EDGE_AT_REST === 'icons';
+  // Nomad's one floating sign is told what stands here and what a press does (store/pageEdge.ts noteEdge)
+  const pressNow = useRef(onPress), row = items.map((i) => `${i.id}${i.disabled ? '-' : ''}`).join(' ');
+  pressNow.current = onPress;
+  const theme = useTheme();
+  useEffect(() => { if (theme !== 'nomad') return undefined; noteEdge(side, { side, mark: `#${idPrefix}-tab-*`, items, value, open, press: (id) => pressNow.current(id) }); return () => noteEdge(side, null); }, [theme, side, idPrefix, row, value, open]);
   const state = useRef({ out, open });
   state.current = { out, open };
 

@@ -86,7 +86,8 @@ try {
           await at(mid(r[s].grip)); await sleep(420); const o = await see();
           await pressAt(o[s].tabs[first].box, 1300); await away(W, H);
           const v = await see(), m = v[s], lit = m.tabs.filter((x) => x.bg === m.tabs[first]?.bg).length;
-          const beyond = !!m.panel && (s === 'L' ? near(m.panel.r, m.tabs[0].box.l, 2) && m.panel.r <= v.page.l - sq + 2 : near(m.panel.l, m.tabs[0].box.r, 2) && m.panel.l >= v.page.r + sq - 2) && m.panel.l >= -2 && m.panel.r <= W + 2;   // the tabs stand outside the Page's ring now (E1b), so on a laptop, where the menu fills the room to the window's edge, 1.2 px of its own empty margin lie past it
+          //> (FIX, Dec 26, Nick's yes (middle-sizes/brief.md): there the menu and its icons lie over the Page's margin. As it stood:) const beyond = !!m.panel && (s === 'L' ? near(m.panel.r, m.tabs[0].box.l, 2) && m.panel.r <= v.page.l - sq + 2 : near(m.panel.l, m.tabs[0].box.r, 2) && m.panel.l >= v.page.r + sq - 2) && m.panel.l >= -2 && m.panel.r <= W + 2;   // the tabs stand outside the Page's ring now (E1b), so on a laptop, where the menu fills the room to the window's edge, 1.2 px of its own empty margin lie past it
+          const beyond = !!m.panel && (s === 'L' ? near(m.panel.r, m.tabs[0].box.l, 2) && ((W >= 1100 && W <= 1600) || m.panel.r <= v.page.l - sq + 2) : near(m.panel.l, m.tabs[0].box.r, 2) && ((W >= 1100 && W <= 1600) || m.panel.l >= v.page.r + sq - 2)) && m.panel.l >= -2 && m.panel.r <= W + 2;   // the tabs stand outside the Page's ring now (E1b), so on a laptop, where the menu fills the room to the window's edge, 1.2 px of its own empty margin lie past it
           ok(`${tag} E3 ${name}: the menu opens beyond its icons; they stay; its word at the head, 22 px; the × there`, m.open && beyond && m.seen > 0.85 && m.tabs[first].on && (theme === 'plateau' || lit === 1) && m.head?.word === m.tabs[first].word && near(m.head.fs, 22, 0.1)
             && near(m.grip.w, 36) && near(m.grip.h, 36) && m.grip.r <= m.panel.r + 1 && m.grip.l >= m.panel.l && m.grip.r >= m.panel.r - 30 && m.grip.t <= m.panel.t + 30, { page: v.page, panel: m.panel, icons: m.tabs[0]?.box, x: m.grip, head: m.head, lit, seen: m.seen });
           marks.push(...m.tabs.map((x) => [x.id, x.on, Math.round(contrast(x.ink, x.ground) * 10) / 10, x.aa]));
@@ -102,7 +103,9 @@ try {
           await away(W, H);
         }
 
-        ok(`${tag} E14 every icon's mark reads on its own ground, open or not; "Aa" in the look's own letters`, marks.length === 6 && marks.every((x) => x[2] >= 4.5) && /Plex Sans|Alegreya Sans|Chakra/.test(marks.find((x) => x[3])?.[3] ?? ''), marks);
+        // PARKED (VISUAL-B, Dec 26; Nick's yes, 6:52 pm: Arbor in its own serif, and an open door a green outline with nothing behind it). As it stood:
+        //> ok(`${tag} E14 every icon's mark reads on its own ground, open or not; "Aa" in the look's own letters`, marks.length === 6 && marks.every((x) => x[2] >= 4.5) && /Plex Sans|Alegreya Sans|Chakra/.test(marks.find((x) => x[3])?.[3] ?? ''), marks);
+        ok(`${tag} E14 every icon's mark reads on its own ground, open or not; "Aa" in the look's own letters`, marks.length === 6 && marks.every((x) => x[2] >= 4.5) && /Plex Sans|Arbor Garamond|Chakra/.test(marks.find((x) => x[3])?.[3] ?? ''), marks);
         await open('pe-2', '.forward-only-editor'); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(1100); const fresh = await see(); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(700);
         await ev("window.wrizoOpenMenuAt?.('notes'); null"); await sleep(900); await ev("document.querySelector('.wz-tutor-grip').click(); location.hash = '#/page/pe-1'; null"); await sleep(2500); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(1100); const next = await see(); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(700);
         const onId = (v) => v.R.tabs.find((x) => x.on)?.id;

@@ -73,7 +73,7 @@ export function PlacesPanel({ entry: entryProp }: { entry: JournalEntry }) {
     const result = setPageHome(entry.id, target);
     flushNow();
     if (result === 'filed') toast.show(`Filed to ${label}.`);
-    else if (result === 'no-such-page') toast.show(`Write a word first — an empty page isn't saved yet; nothing moved.`);
+    else if (result === 'no-such-page') toast.show(`Write a word first — an empty page isn’t saved yet; nothing moved.`);
     else toast.show(`${label} is no longer there; nothing moved.`);
   };
 
@@ -91,7 +91,7 @@ export function PlacesPanel({ entry: entryProp }: { entry: JournalEntry }) {
     setNewDrawerOpen(false);
     setNewDrawerName('');
     if (result === 'filed') toast.show(`Filed to ${project.title}.`);
-    else toast.show(`Write a word first — an empty page isn't saved yet; ${project.title} is ready when you are.`);
+    else toast.show(`Write a word first — an empty page isn’t saved yet; ${project.title} is ready when you are.`);
   };
 
   // Boards zone — every board this page COULD join (any project, any
