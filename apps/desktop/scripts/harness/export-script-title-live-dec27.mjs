@@ -34,7 +34,7 @@ try {
       return until(`!!document.querySelector('${W} [data-export-way]')`, 'the window', 15000);
     };
     const line = () => ev(`(() => { const e = document.querySelector(${J(LINE)}); return e ? { words: e.querySelector('span')?.textContent ?? '', add: e.querySelector('.wz-export-bx-add')?.textContent ?? '' } : null; })()`);
-    const titles = () => ev("window.wrizoAllEntries ? window.wrizoAllEntries().filter((x) => x.pageSettings?.template === 'title').length : (JSON.parse(localStorage.getItem('writer-studio-journal') || '[]').filter((x) => x.pageSettings?.template === 'title' && !x.deletedAt).length)");
+    const titles = () => ev("(() => { const P = window.wrizoParts, me = P.partById('sc'); return P.partsOfDoc(me.docId).parts.filter((p) => p.template === 'title').map((p) => p.id); })()");   // asked of the app
     const frame = async (name) => { if (!FRAMES) return; const shot = await app.cdp('Page.captureScreenshot', { format: 'png' }); const data = shot.data ?? shot.result?.data; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `script-title-${name}.png`), Buffer.from(data, 'base64')); };
 
     await app.emulateDpr(1, 2560, 1250);
@@ -43,8 +43,10 @@ try {
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The Harbor'), b = W.wrizoCreateBinder('Night Ferry', 'essay', d.id, 'academic');
-      W.wrizoCreateJournalPage({ id: 'sc', createdAt: '2026-12-27T00:00:00.000Z', origin: 'project', source: 'page', projectId: b.id, orderIndex: 0, pageType: 'script', text: 'INT. FERRY - NIGHT\\n\\nThe deck is empty, and the engine hums under everything.' });
-      W.wrizoPatchEntry('sc', { pageSettings: { name: 'The Crossing' } }); return W.wrizoFlushNow(); })()`);
+      const rows = [['scene', 'INT. FERRY - NIGHT'], ['action', 'The deck is empty, and the engine hums under everything.']];   // (a script's words live in script.scenes)
+      W.wrizoCreateJournalPage({ id: 'sc', createdAt: '2026-12-27T00:00:00.000Z', origin: 'project', source: 'page', projectId: b.id, orderIndex: 0, pageType: 'script', text: rows.map((r) => r[1]).join('\\n\\n') });
+      const scenes = []; rows.forEach(([t, text], i) => { const el = { id: 'sc-' + i, t, text }; if (t === 'scene' || !scenes.length) scenes.push({ id: el.id, heading: el, body: [] }); else scenes[scenes.length - 1].body.push(el); });
+      W.wrizoPatchEntry('sc', { script: { v: 1, scenes }, pageSettings: { name: 'The Crossing' } }); return W.wrizoFlushNow(); })()`);
 
     const up = await open('sc');
     await press(`${W} [data-export-way="pdf-script"] .wz-export-pick`);
@@ -55,8 +57,8 @@ try {
     const onPage = await line();
     await press(`${W} [data-export-way="pdf-script"] .wz-export-pick`);
     await press(LINE, 2000);
-    const gone = !(await ev(`!!document.querySelector(${J(W)})`)), at = await ev('location.hash'), n = await titles();
-    ok('ST2 pressed: the window shuts, the script has a Title Page, and she is on it', gone && n === 1 && !/page\/sc$/.test(at) && /#\/page\//.test(at), { gone, at, n });
+    const gone = !(await ev(`!!document.querySelector(${J(W)})`)), at = await ev('location.hash'), made = await titles();
+    ok('ST2 pressed: the window shuts, the script has a Title Page, and she is on it', gone && made.length === 1 && at.endsWith(`/page/${made[0]}`), { gone, at, made });
     await frame('added-2560');
 
     await ev('window.wrizoFlushNow()'); await sleep(300);

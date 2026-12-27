@@ -1,7 +1,7 @@
 // TO READ ALOUD, in the window (EXPORT, L131; Fable, Dec 27, 4:05: "To Read Aloud, under As a Submission, a switch with its own small sign (somebody standing at a lectern) ... On: 16 point, double-spaced,
 // space between paragraphs ... the sheet's number large at the top right ... In Word, PDF and Print"). The files themselves: export-read-aloud-unit-dec27.mjs.
 //   LR1  Word on a prose Page shows the switch under As a Submission, off, with its sign
-//   LR2  on: the picture is at 16 points, double-spaced, and Whole Document's Size and Line Spacing say so
+//   LR2  on: the picture is at 16 points, double-spaced, and Whole Document's Size says so (Line Spacing's row stands in a Project's window only)
 //   LR3  Export Word writes it: 16 points, the number at the top right at 24
 //   LR4  PDF: the picture's sheets carry the number large at the top right
 //   LR5  one form at a time: As a Submission turns it off, and it turns As a Submission off
@@ -81,7 +81,7 @@ try {
 
     await press(ALOUD, 1500);
     const after = await look(); await frame('word-2560');
-    ok('LR2 on: the picture at 16 points, double-spaced, and Size and Line Spacing say so', (await checked(ALOUD)) === 'true' && Math.abs(after.font - 12) < 0.3 && Math.abs(after.line - 2) < 0.05 && after.size === '16' && Number(after.lines) === 2 && before.font < 10,
+    ok('LR2 on: the picture at 16 points, double-spaced, and Size says so', (await checked(ALOUD)) === 'true' && Math.abs(after.font - 12) < 0.3 && Math.abs(after.line - 2) < 0.05 && after.size === '16' && before.font < 10,
       { before, after });
 
     const bytes = await go('application/vnd'), doc = bytes ? unzip(bytes) : {};
