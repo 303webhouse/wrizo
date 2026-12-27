@@ -68,15 +68,16 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   useHeldFocus(ref, entryId);
 
   // her Sheets are drawn once, when the window opens; a press that comes meanwhile waits for this very drawing
+  const widened = liveBoxes(entry?.boxes ?? []).find((b) => b.kind === 'board-meta')?.canvasW;   // a canvas she widened; else the Board is as wide as its area
   const making = useRef<Promise<Drawings> | null>(null);
   const busy = useRef(false), shut = useRef(false);
   useEffect(() => {
     let live = true;
     shut.current = false;
-    making.current = drawSheets(sheets);
+    making.current = drawSheets(sheets, widened);
     void making.current.then((d) => { if (live) setDrawn(d); });
     return () => { live = false; shut.current = true; };
-  }, [sheets]);
+  }, [sheets, widened]);
 
   // the preview shows what her way out will hold: her count to a sheet is the PDF's alone
   const toSheet: PerSheet = way === 'pdf' ? per : 6;
@@ -90,7 +91,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   const kept = useRef(new Map<'cbz' | 'strip', Promise<ComicPicture[]>>());
   const picturesOf = (w: 'cbz' | 'strip'): Promise<ComicPicture[]> => {
     let made = kept.current.get(w);
-    if (!made) { made = w === 'cbz' ? comicPictures(comics) : stripPictures(comics); kept.current.set(w, made); }
+    if (!made) { made = w === 'cbz' ? comicPictures(comics, widened) : stripPictures(comics, widened); kept.current.set(w, made); }
     return made;
   };
   const [shown, setShown] = useState<{ way: 'cbz' | 'strip'; pictures: ComicPicture[] } | null>(null);
@@ -118,7 +119,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
       let d = drawn;
       if (!d) {
         setSaid(t('exportDrawingSheets'));
-        d = await (making.current ?? drawSheets(sheets));
+        d = await (making.current ?? drawSheets(sheets, widened));
         if (shut.current) return;
       }
       let done = false;
@@ -140,7 +141,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
       let d = drawn;
       if (!d) {
         setSaid(t('exportDrawingSheets'));
-        d = await (making.current ?? drawSheets(sheets));
+        d = await (making.current ?? drawSheets(sheets, widened));
         if (shut.current) return null;
         setSaid(null);
       }
