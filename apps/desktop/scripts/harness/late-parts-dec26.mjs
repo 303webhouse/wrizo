@@ -97,7 +97,7 @@ try {
     await go('lp-pa');
     all.Figures = await twice(() => tab('figures'), at('[data-figures]'), () => tab('text'));
     await go('lp-b');
-    all.Studio = await twice(() => tab('feedback'), at('[data-studio-find]'), () => tab('links'));
+    all.Studio = await twice(() => tab('feedback'), at('[data-studio-find]'), () => tab('notes'));
     const same = await ev('window.__same === 1');
     ok('LP3 with no connection each opens, leaves and opens again, with no reload; her Index counts its pages', same && counted && Object.values(all).every((r) => r.every(Boolean)), { same, counted, ...all });
 

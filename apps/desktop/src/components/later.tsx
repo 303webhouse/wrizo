@@ -93,7 +93,8 @@ export function comeByThemselves(): void {
   if (asked) return;
   asked = true;
   const quiet = (then: () => void) => { if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(then, { timeout: 4000 }); else window.setTimeout(then, 800); };
-  let line: typeof waiting | null = null, at = 0;
-  const next = (): void => { line ??= [...waiting].sort((a, b) => a.rank - b.rank); const part = line[at++]; if (part) void part.come().catch(() => { /* asked for again at her press */ }).then(() => quiet(next)); };
+  // the line is read each time, not once: a part that waits inside another part's file joins it only when that file has come (the preset window, inside the preset picker)
+  const sent = new Set<(typeof waiting)[number]>();
+  const next = (): void => { const part = [...waiting].filter((p) => !sent.has(p)).sort((a, b) => a.rank - b.rank)[0]; if (part) { sent.add(part); void part.come().catch(() => { /* asked for again at her press */ }).then(() => quiet(next)); } };
   window.setTimeout(() => quiet(next), 1200);
 }
