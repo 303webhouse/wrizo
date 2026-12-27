@@ -154,7 +154,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const placeName = !place ? t('nwOnItsOwn') : 'doc' in place ? getProject(place.doc)?.title || t('reorgUntitled') : nameOfProject(place.drawer);
   const toChoose = () => { setFiles(null); setStep({ at: 'choose' }); setShown(0); };
 
-  const openScriv = (given: ScrivGiven) => setScrivState({ given, into: place && 'doc' in place ? place.doc : holderOf(place ? place.drawer : getDrawers().find((d) => !d.deletedAt)?.id ?? '') });
+  const openScriv = (given: ScrivGiven) => setScrivState({ given, into: !place ? '' : 'doc' in place ? place.doc : place.drawer });
   // a single zip is a Scrivener Project unless it holds a web page or is an e-book: its list of parts says which (the reader for that loads only for a zip)
   const take = (got: File[]) => {
     const scrivx = got.some((f) => /\.scrivx$/i.test(f.name));
