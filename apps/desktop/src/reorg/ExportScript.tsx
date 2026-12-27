@@ -56,7 +56,7 @@ const isPdf = (w: Way): w is 'pdf-page' | 'pdf-script' => w === 'pdf-page' || w 
 // SCENE NUMBERS (Fable, Dec 26): Off, at the left, or at both sides
 const SIDES: readonly (readonly [SceneSides | undefined, DeskTermId])[] = [[undefined, 'exportNumbersOff'], ['left', 'exportNumbersLeft'], ['both', 'exportNumbersBoth']];
 
-export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { entryId: string; onClose: () => void; fromPublish?: boolean; thisProject?: boolean }) {
+export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromProse }: { entryId: string; onClose: () => void; fromPublish?: boolean; thisProject?: boolean; fromProse?: boolean }) {
   const { t } = useDeskLexicon();
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
   const [wrote, bump] = useReducer((n: number) => n + 1, 0);   // a move or the name changed here
@@ -71,7 +71,8 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { e
     const play = scriptFormOf(e) === 'stage' || front.size > 0 || (made && !!project && getBinderPages(project.id).some((p) => scriptFormOf(p) === 'stage'));
     return { made, titleId, front, play };
   }, [entryId, sig, wrote]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const ways = script.made ? WAYS : WAYS.filter((w) => w.id !== 'pdf-script');
+  // (opened from a Section that is not a script, `entryId` is one that is: This Page would be a file of a Section she is not on, so it is not offered)
+  const ways = script.made ? WAYS.filter((w) => !fromProse || w.id !== 'pdf-page') : WAYS.filter((w) => w.id !== 'pdf-script');
   const [way, setWay] = useState<Way>(() => {
     const last: WayOut | undefined = exportMemoryOf(entryId).last;
     return ways.find((w) => w.id === last)?.id ?? (script.made ? 'pdf-script' : 'pdf-page');
