@@ -43,7 +43,7 @@ export const CANONICAL_SETTINGS = {
   themesLookUp: 'Look up',
   nomadSkyStar: 'Constellation: {name}, {n} of {of}',   // for a screen reader: the star she is on (nomad/sky/SkyHands.tsx)
   themesTransition: 'Transition',   // (Nick's word, Dec 26)
-  themesTransitionHint: 'each goal turns day toward night, and night toward day',
+  themesTransitionHint: 'five goals turn day to night, or back',
   themesClearEach: 'Clear the sky at each goal',
   themesClearEachHint: 'every goal starts a clean sky',
   themesMenusOnPage: 'Menus on the Page',
