@@ -1,0 +1,102 @@
+// ONE ROW, FOUR BUTTONS (MOBILE-B; Fable's phone brief, Dec 26, sections 1, 2 and 10): the same row at the foot of every screen, its fourth button a Menu whose list rises out of it. Built so far: New Note,
+// Photo, Menu where she is finding her way (New Card on a Board); Record, Themes, Settings and Minimal View are not built, so they are not drawn. Measured on the built phone at /m/ against a stand-in
+// account holding each theme in turn, at 360 x 780 and 412 x 892.
+// Run:  node apps/desktop/scripts/harness/phone-row-dec26.mjs   (after build:web; on a runner, or a box turn on this machine)
+import http from 'node:http';
+import { existsSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { withHarness } from '../runtime-verify.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
+const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-phone-row');
+const checks = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 500)}]`}`); };
+const WANT = 8;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+let theme = 'machina';
+function serve() {
+  const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
+  const server = http.createServer(async (req, res) => {
+    const p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
+    for await (const chunk of req) void chunk;
+    if (p === '/auth/signup-status') return send(res, 200, { open: true });
+    if (p.startsWith('/auth/')) return send(res, 200, { id: 'main', email: '', name: 'main' });
+    if (p === '/api/sync') return send(res, 200, { serverTime: new Date().toISOString(), pull: Object.fromEntries(COLLECTIONS.map((c) => [c, []])), rejected: [] });
+    if (p === '/api/prefs') return send(res, 200, { prefs: { deskTheme: { id: theme, at: new Date().toISOString() } } });
+    if (p.startsWith('/api/')) return send(res, 200, { rail: null });
+    let file = path.join(DIST, p);
+    if (!file.startsWith(DIST)) { res.writeHead(404); return res.end(); }
+    if (existsSync(file) && statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (!existsSync(file)) file = path.join(DIST, 'index.html');
+    res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+    res.end(await readFile(file));
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ server, url: `http://127.0.0.1:${server.address().port}` })));
+}
+const { server, url } = await serve();
+
+try {
+  mkdirSync(FRAMES, { recursive: true });
+  await withHarness(async (app) => {
+    const js = (e) => app.evalJs(e);
+    const until = async (expr, ms = 20000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await js(`!!(${expr})`)) return true; } catch { /* changing */ } await sleep(120); } return false; };
+    const openAt = async (u) => { await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200); await app.cdp('Page.navigate', { url: url + u }); await sleep(800); await until("document.querySelector('.mc-head, .mc-bar, textarea')", 30000); await sleep(2000); };
+    const goto = async (hash) => { await js(`location.hash = ${JSON.stringify(hash)}`); await sleep(450); };
+    const tap = async (sel) => { const at = await js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); if (!at) return false; for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', clickCount: 1 }); await sleep(350); return true; };
+    const size = (width, height) => app.cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+    const frame = async (name) => writeFileSync(path.join(FRAMES, `${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64'));
+    const row = () => js(`(() => { const n = document.querySelector('[data-row4]'); if (!n) return null; const bs = [...n.querySelectorAll('button')]; const boxes = bs.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; });
+      const all = bs.map((b) => b.getBoundingClientRect()); const l = Math.min(...all.map((r) => r.left)), rt = Math.max(...all.map((r) => r.right)), bt = Math.max(...all.map((r) => r.bottom));
+      return { names: bs.map((b) => b.getAttribute('aria-label')), boxes, centre: Math.round((l + rt) / 2 - innerWidth / 2), foot: Math.round(innerHeight - bt), words: bs.map((b) => { const w = b.querySelector('.mc-wd'); return !!w && w.getBoundingClientRect().width > 0; }), cut: bs.filter((b) => { const w = b.querySelector('.mc-wd'); return w && w.scrollWidth > w.clientWidth + 1; }).length, wide: Math.max(0, document.documentElement.scrollWidth - innerWidth), oldBar: !!document.querySelector('.mc-bar') }; })()`);
+    const seen = {};
+    for (const look of ['machina', 'plateau', 'flux', 'nomad']) {
+      theme = look;
+      for (const [w, h] of [[360, 780], [412, 892]]) {
+        await size(w, h);
+        await openAt('/m/#/desk');
+        seen[`${look} ${w}`] = await row();
+        await frame(`${look}-${w}-desk`);
+        await tap('[data-row4] [data-menu]');
+        await frame(`${look}-${w}-menu`);
+      }
+    }
+    const all = Object.values(seen);
+    ok('R1 where she is finding her way the row is New Note, Photo, Menu, in every look, and the old bar is gone', all.every((r) => r && r.names.join() === 'New Note,Photo,Menu' && !r.oldBar), seen);
+    ok('R2 every button is 48px or more, the row is centred 8 to 30px from the foot, nothing sideways, no word cut', all.every((r) => r && r.boxes.every((b) => b[2] >= 48 && b[3] >= 48) && Math.abs(r.centre) <= 2 && r.foot >= 8 && r.foot <= 30 && r.wide === 0 && r.cut === 0), Object.fromEntries(Object.entries(seen).map(([k, r]) => [k, r && { c: r.centre, f: r.foot, cut: r.cut, b: r.boxes }])));
+    ok('R3 the names stand under the signs, except in Nomad, where a long press says them', Object.entries(seen).every(([k, r]) => r && (k.startsWith('nomad') ? r.words.every((x) => !x) : r.words.every(Boolean))) && (await js("[...document.querySelectorAll('[data-row4] button')].every((b) => b.title)")), Object.fromEntries(Object.entries(seen).map(([k, r]) => [k, r?.words])));
+
+    theme = 'plateau'; await size(390, 844); await openAt('/m/#/desk');
+    const places = [];
+    for (const hash of ['#/desk', '#/notes', '#/library/docs', '#/find/']) { await goto(hash); const r = await row(); places.push(r && JSON.stringify(r.boxes)); }
+    ok('R4 the row never moves between her places', places.every((p) => p && p === places[0]), places);
+    await goto('#/desk');
+    await tap('[data-row4] [data-menu]');
+    const open = await js("({ rows: [...document.querySelectorAll('[data-menu-row]')].map((e) => e.dataset.menuRow), fog: !!document.querySelector('[data-fog]'), expanded: document.querySelector('[data-row4] [data-menu]')?.getAttribute('aria-expanded'), inside: [...document.querySelectorAll('[data-menu-row]')].every((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.right <= innerWidth + 0.5 && r.height >= 40; }) })");
+    await tap('[data-fog]');
+    const shut = await js("!document.querySelector('[data-menu-row]') && !document.querySelector('[data-fog]')");
+    ok('R5 Menu: New, Open, Notes, Pages, Search rise out of it over her faded words; a press on them shuts it', open.rows.join() === 'new,open,notes,pages,search' && open.fog && open.expanded === 'true' && open.inside && shut, { open, shut });
+    await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="notes"]');
+    const atNotes = await js("({ hash: location.hash, shut: !document.querySelector('[data-menu-row]') })");
+    await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="new"]');
+    const news = await js("[...document.querySelectorAll('[data-menu-row]')].map((e) => e.dataset.menuRow).join()");
+    await tap('[data-menu-row="note"]'); await sleep(300);
+    const note = await js("!!document.querySelector('#mc-note')");
+    ok('R6 a row takes her there and shuts the menu; New swaps the list for Note and Page, with New beneath; Note opens one', atNotes.hash.startsWith('#/notes') && atNotes.shut && news === 'note,page,new' && note, { atNotes, news, note });
+    await openAt('/m/#/desk');
+    await js("window.__picked = 0; const was = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') { window.__picked += 1; return; } return was.call(this); }; null");
+    await tap('[data-row4] [data-row-photo]');
+    ok('R7 Photo asks the phone for a picture at once, from her press', (await js('window.__picked')) === 1, await js('window.__picked'));
+    await goto('#/write');
+    ok('R8 on a page she is writing there is no row', !(await js("!!document.querySelector('[data-row4]')")));
+  });
+} finally { server.close(); }
+
+const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
+console.log(`\nPHONE-ROW VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed` : `PASS (${checks.length} checks)`}`);
+process.exit(failed ? 1 : 0);
