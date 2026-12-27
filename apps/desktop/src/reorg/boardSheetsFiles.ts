@@ -59,11 +59,11 @@ export async function drawSheet(sheet: BoardSheet, lying?: { looks: Looks; pictu
   return { jpeg: new Uint8Array(await blob.arrayBuffer()), pw: paper.width, ph: paper.height };
 }
 
-export async function drawSheets(sheets: readonly BoardSheet[]): Promise<Drawings> {
+export async function drawSheets(sheets: readonly BoardSheet[], wide?: number): Promise<Drawings> {
   const out = new Map<string, Drawn>();
   // what lies on them looks as it does in a comic book file: dark on white, each Card in its own face, her pictures had first
   const laid = sheets.flatMap((s) => (s.over?.length ? [{ shape: s.shape, sheet: s.box, over: s.over }] : []));
-  const lying = laid.length ? { looks: printLooks(laid), pictures: new Map() as Pictures } : undefined;
+  const lying = laid.length ? { looks: printLooks(laid, wide), pictures: new Map() as Pictures } : undefined;
   if (lying) await Promise.all([loadPictures(laid, lying.pictures, () => undefined), document.fonts?.ready]);
   for (const s of sheets) out.set(s.box.id, await drawSheet(s, lying));
   return out;
