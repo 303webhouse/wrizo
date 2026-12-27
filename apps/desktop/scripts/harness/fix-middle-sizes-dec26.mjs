@@ -5,6 +5,7 @@
 //   M2  with each Front menu, each Back menu and each list of the rail her letters keep that size
 //   M3  no menu and no tab covers a letter of hers
 //   M4  shut again, the Page stands where it stood
+//   M11 the opening notice stands 220 wide (her words allowing) and on no letter
 //   M10 nothing on the desk has to be dragged sideways
 //   M9  turning the tablet (1180 x 820 to 820 x 1180 and back) keeps her Page, her caret's line in sight and her letters
 //   M8  at rest her tabs stand against the Page, never on it
@@ -53,7 +54,10 @@ const LOOK = `(() => {
   const on = [...document.querySelectorAll('.wz-sliver-grip, .wz-tutor-grip')].map(seen).filter(Boolean).filter((r) => Math.min(r.right, p.right) - Math.max(r.left, p.left) > 2).map((r) => Math.round(r.left) + '-' + Math.round(r.right));
   // nothing in the desk stands wider than its own box (a bar to drag sideways)
   const wide = [...document.querySelectorAll('.desk-frame-host *, .desk-frame-host')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1 && seen(e)).map((e) => String(e.className).split(' ')[0].slice(0, 30) + ' ' + e.scrollWidth + '/' + e.clientWidth);
-  return { wide, on, lost, px: Math.round(parseFloat(getComputedStyle(row).fontSize) * k * 100) / 100, page: [Math.round(p.left), Math.round(p.top), Math.round(p.width)], over,
+  // the notice a look shows on its first opening: how wide it stands, and whether it lies on a letter
+  const nb = document.querySelector('.wz-mode-notice'), nr = nb && seen(nb);
+  const note = nr ? { w: Math.round(nr.width), right: Math.round(nr.right), words: Math.round(Math.max(0, ...letters.map((l) => l.right))), over: letters.some((l) => l.left < nr.right - 1 && l.right > nr.left + 1 && l.top < nr.bottom - 1 && l.bottom > nr.top + 1) } : null;
+  return { note, wide, on, lost, px: Math.round(parseFloat(getComputedStyle(row).fontSize) * k * 100) / 100, page: [Math.round(p.left), Math.round(p.top), Math.round(p.width)], over,
     open: !!document.querySelector('.wz-sliver-panel[data-open="true"], .wz-tutor-panel[data-open="true"], .wz-cascade-panel:not([data-visible="false"])') };
 })()`;
 const SHUT = "(() => { for (const s of ['.wz-sliver-grip[aria-expanded=\"true\"]', '.wz-tutor-grip[aria-expanded=\"true\"]']) document.querySelector(s)?.click(); document.querySelector('[data-reorg-rail] [data-category][aria-pressed=\"true\"]')?.click(); })(); true";
@@ -81,6 +85,7 @@ try {
       await ev(SHUT); await sleep(900);
     };
     const AT = LOOKS.flatMap((theme) => WIDTHS.map((w) => ({ theme, w, h: HEIGHT[w], finger: false }))).concat(LOOKS.map((theme) => ({ theme, w: 1180, h: 820, finger: true })));
+    let notes = 0;
     for (const { theme, w, h, finger } of AT) {
       const at = `[${theme} ${w}${finger ? ' finger' : ''}]`; await begin(theme, w, h, finger);
       if (finger) ok(`${at} premise: the pointer is a finger`, await ev("matchMedia('(pointer: coarse)').matches"));
@@ -110,6 +115,7 @@ try {
       ok(`${at} M6 an open menu's icons stand beside it, on neither the menu nor outside the window`, Object.keys(astray).length === 0, astray);
       const sideways = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.wide.length).map(([n, s]) => [n, s.wide]));
       ok(`${at} M10 nothing on the desk has to be dragged sideways`, Object.keys(sideways).length === 0, sideways);
+      if (rest?.note) { notes += 1; ok(`${at} M11 the opening notice stands 220 wide where her words leave it, and on no letter`, !rest.note.over && (rest.note.w >= 200 || rest.note.words + 216 > w), rest.note); }
       const back = await ev(LOOK);
       ok(`${at} M4 shut again, the Page stands where it stood`, !!back && !!rest && J(back.page) === J(rest.page) && back.px === rest.px, { rest: rest?.page, back: back?.page });
     }
@@ -123,6 +129,8 @@ try {
       ok(`[${theme} ${w} x ${h}] M7 28 px of the desk above the Page are hers`, g.page <= { machina: 80, plateau: 79, flux: 80, nomad: 86 }[theme] + 1, g);
       await shot(`middle-${theme}-${w}x${h}-short`);
     }
+
+    ok('M11 (premise) the opening notice was met', notes > 0, notes);
 
     // M9: turning the tablet keeps her Page, her line and her letters (the brief's number 5)
     const AT_CARET = "(() => { const ed = document.querySelector('.desk-frame-stage .mode-page .forward-only-editor'); if (!ed) return null; const rows = [...ed.querySelectorAll('.wz-row')], sel = getSelection(), n = sel && sel.rangeCount && ed.contains(sel.anchorNode) ? sel.anchorNode : null, row = n ? rows.findIndex((r) => r === n || r.contains(n)) : -1, b = row >= 0 ? rows[row].getBoundingClientRect() : null, k = ed.getBoundingClientRect().width / ed.offsetWidth; return { hash: location.hash, row, seen: !!b && b.bottom > 0 && b.top < innerHeight, px: rows[0] ? Math.round(parseFloat(getComputedStyle(rows[0]).fontSize) * k * 100) / 100 : null, w: innerWidth, h: innerHeight }; })()";
