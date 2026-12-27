@@ -39,6 +39,16 @@ export const TOP: Level[] = [
   { tag: 'div', cls: 'mode-stage', style: '', data: {} },
   { tag: 'div', cls: 'mode-row', style: '', data: { 'data-framed': 'true' } },
 ];
+// the live chain's stand-in where no writing surface is up (her Title Page's five fields, an Index or a list that builds itself, a Project's own screen): the same boxes by the same names
+// (components/ModeStage.tsx, ForwardOnlyEditor.tsx), so a count made there is the count made on her Page [Fable, Dec 27: Word's Contents had no page numbers from such a screen]
+export const STAND: Level[] = [
+  { tag: 'div', cls: 'mode-pagecol', style: '', data: {} },
+  { tag: 'div', cls: 'mode-page', style: '', data: {} },
+  { tag: 'div', cls: 'mode-scroll', style: '', data: { 'data-typewriter': 'false' } },
+  { tag: 'div', cls: 'wz-ink-sheet', style: '', data: {} },
+  { tag: 'div', cls: 'forward-only-editor-wrap', style: 'position: relative; display: flex; flex-direction: column', data: {} },
+  { tag: 'div', cls: 'forward-only-editor', style: 'white-space: pre-wrap', data: {} },
+];
 // attributes of the live chain that say where the page is (zoomed, which sheet), never how its lines lay out
 const DROP = new Set(['data-zoom', 'data-page', 'data-scrolled', 'data-writing', 'contenteditable', 'data-sheet', 'data-sheet-under', 'data-sheet-runs']);
 

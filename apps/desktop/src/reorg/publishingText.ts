@@ -176,6 +176,18 @@ function withLists(picked: PubPart[]): PubPart[] {
     return toc.length ? [{ ...p, toc, ...contentsWords(toc) }] : [];
   });
 }
+/** What a sheet's beginning is laid from (Fable, Dec 27, 4:54 am: it showed her first Section alone, and she would think the rest was missing): her ticked Sections from the first until `full` characters
+ *  of them are had, never all of a long book; a picture's own letters are not counted. `parts` are chosenParts' own, so a list among them is already built from all that goes out, and is not built again
+ *  from the few. */
+export function sheetful(parts: readonly PubPart[], as: 'html' | 'md' | 'txt', full: number): PubPart[] {
+  const out: PubPart[] = [];
+  for (let i = 0, had = 0; i < parts.length && had < full; i += 1) {
+    const p = parts[i]!;
+    out.push({ ...p, builds: undefined, contents: undefined });
+    had += (p[as] ?? '').replace(/data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+/g, '').length;
+  }
+  return out;
+}
 // the written formats have no pages: the names, each set under the one it belongs to
 function contentsWords(rows: NonNullable<PubPart['toc']>): { md: string; txt: string; src: string; html: string } {
   const written = rows.filter((r) => !r.bare);   // what words alone can hold
