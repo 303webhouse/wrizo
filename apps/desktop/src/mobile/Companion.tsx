@@ -251,6 +251,8 @@ export function Companion(): ReactNode {
   const pulled = useRef<string | null>(null);       // the Page or Board she reached by a pull: it goes back by one
   const leftNote = useRef<OpenItem | null>(null);   // the Note she pulled away from, for its look as it comes back
   const peek = (item: OpenItem | null) => <Peek item={item} t={t} />;
+  // stand that Note up where she writes (from a pull, or from her Notes)
+  const bringNote = (id: string) => { brought.current = id; wantsFresh.current = false; setRowShot(null); setPhotoFirst(false); setDrawing(false); setNoteSeq((k) => k + 1); };
   const pull = useSwipe(anewOn() && !two, drawing && route.at === 'note', (axis, sign): SwipeTo | null => {
     if (route.at === 'doc' || route.at === 'board') {
       const back = axis === 'y' && pulled.current === route.id && sign === (route.at === 'doc' ? 1 : -1);
@@ -263,7 +265,7 @@ export function Companion(): ReactNode {
       const to = items.find((x) => x.kind === (sign < 0 ? 'page' : 'board'));
       return to ? { peek: peek(to), go: () => { pulled.current = to.to[1]!; leftNote.current = i < 0 ? null : notes[i]!; go(...(to.to as Parameters<typeof go>)); } } : null;
     }
-    const bring = (n: OpenItem): SwipeTo => ({ peek: peek(n), go: () => { brought.current = n.id; wantsFresh.current = false; setRowShot(null); setPhotoFirst(false); setDrawing(false); setNoteSeq((k) => k + 1); } });
+    const bring = (n: OpenItem): SwipeTo => ({ peek: peek(n), go: () => bringNote(n.id) });
     if (sign > 0) return notes[i + 1] ? bring(notes[i + 1]!) : null;   // the one before (from a blank one, the newest)
     if (i > 0) return bring(notes[i - 1]!);
     return on?.has ? { peek: peek(null), go: newNote } : null;          // past the newest, a blank one
@@ -313,7 +315,7 @@ export function Companion(): ReactNode {
         {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={getJournalEntry(r.id)?.pageSettings?.name?.trim() || nameOnDoc(r.id, words.untitled)} onLeave={leavePage} />}
         {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} anew={anew} onNew={newNote} />}
-        {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} onNew={newNote} />}
+        {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} onNew={newNote} onOpen={anewOn() && !two ? (id) => { bringNote(id); go('note'); } : undefined} />}
         {r.at === 'library' && <Library t={t} words={words} tab={r.tab} anew={anew} />}
         {r.at === 'project' && <ProjectScreen t={t} words={words} id={r.id} />}
         {r.at === 'find' && <Find key={r.q} t={t} words={words} q={r.q} anew={anew} />}
@@ -487,7 +489,7 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
 }
 
 // ---- Her notes (Fable, Dec 17): what the desk's Notes holds, newest first, each with its day. Read only here; a note opens on the Card screen. ----
-function Notes({ t, words, waiting, onNew }: { t: T; words: Words; waiting: WaitingNote[]; onNew: () => void }): ReactNode {
+function Notes({ t, words, waiting, onNew, onOpen }: { t: T; words: Words; waiting: WaitingNote[]; onNew: () => void; /** the new phone: the wall of sheets, and a press stands that Note up where she writes */ onOpen?: (id: string) => void }): ReactNode {
   const mine = waiting.filter((n) => n.to.kind === 'unfiled' && ((!n.strokes?.length && !n.file) || n.asPage));
   const stillWaiting = new Set(mine.map((n) => n.id));
   // her notes: the Cards, and on the new phone the ones that are Pages (ink or a picture; ./notePages.ts), newest first. A note still waiting is shown once, with its mark
@@ -497,14 +499,15 @@ function Notes({ t, words, waiting, onNew }: { t: T; words: Words; waiting: Wait
   return (
     <>
       <Head t={t} title={t('drawerPlaceNotes')} />
-      <div className="mc-body mc-boardroom">
+      {/* on the new phone her notes are a wall of small sheets on the room's own ground, two across, newest first: a drawing looks like the drawing, a photo like the photo (the brief, 5) */}
+      <div className={onOpen ? 'mc-body' : 'mc-body mc-boardroom'}>
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
-        <ul className="mc-list mc-notes">
+        <ul className={onOpen ? 'mc-list mc-notes mc-wall' : 'mc-list mc-notes'}>
           {notes.map((n) => (
             <li key={n.key}>
-              <button type="button" className="mc-card" style={n.edge} data-note={n.id} onClick={() => go(...n.to)}>
-                {n.file && <CardPhoto t={t} file={n.file} />}{n.strokes && !n.words && <Drawing strokes={n.strokes} label={t('mobileSketch')} inks />}{(n.words || (!n.file && !n.strokes)) && <CardWords text={n.words || words.untitled} />}
-                <span className="mc-where" data-note-day>{when(t, n.at)}</span>
+              <button type="button" className="mc-card" style={n.edge} data-note={n.id} onClick={() => (onOpen ? onOpen(n.id) : go(...n.to))}>
+                {n.file && <CardPhoto t={t} file={n.file} />}{n.strokes && (onOpen || !n.words) && <Drawing strokes={n.strokes} label={t('mobileSketch')} inks />}{(n.words || (!n.file && !n.strokes)) && <CardWords text={n.words || words.untitled} />}
+                {!onOpen && <span className="mc-where" data-note-day>{when(t, n.at)}</span>}
               </button>
             </li>
           ))}
