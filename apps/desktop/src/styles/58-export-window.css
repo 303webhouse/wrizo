@@ -132,6 +132,19 @@
 .wz-export-cast{ min-width:0; min-height:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
 .wz-export-cast > canvas{ max-width:100%; max-height:100%; object-fit:contain; box-shadow:0 2px 14px rgba(0,0,0,.35); }
 .wz-export-cast[data-export-cast-picture='clear'] > canvas{ background:repeating-conic-gradient(#d9d9d9 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+/* the picture is the thing: it has the middle and the right columns, at the top; under it the choices and who is in it, and at the right the name and the press (Fable, Dec 27, 3:13 am). A narrow window stands in one column as ever */
+@media (min-width:900px){
+  .wz-export-cols[data-cast]{ grid-template-rows:minmax(0, 1fr) auto auto auto auto; }
+  .wz-export-cols[data-cast] > .wz-export-ways{ grid-column:1; grid-row:1 / -1; }
+  .wz-export-cols[data-cast] > .wz-export-how{ grid-column:2; grid-row:2 / -1; max-height:30vh; }
+  .wz-export-cols[data-cast] > .wz-export-see{ display:contents; }
+  .wz-export-cols[data-cast] > .wz-export-see > *{ grid-column:3; justify-self:center; margin:0 0 12px; }
+  .wz-export-cols[data-cast] > .wz-export-see > .wz-export-preview{ grid-column:2 / 4; grid-row:1; justify-self:stretch; min-height:0; margin:0 0 18px; padding:0 0 0 30px; }
+  .wz-export-cols[data-cast] > .wz-export-see > .wz-export-secrets{ grid-row:2; }
+  .wz-export-cols[data-cast] > .wz-export-see > .wz-export-file{ grid-row:3; }
+  .wz-export-cols[data-cast] > .wz-export-see > :is(.wz-export-go, .wz-export-gorow, .wz-export-goone){ grid-row:4; }
+  .wz-export-cols[data-cast] > .wz-export-see > .wz-export-said{ grid-row:5; margin:0; }
+}
 /* five ways on a Board of comic pages: on a low screen the cards stand shorter, as This Page's do */
 @media (max-height:900px){ .wz-export-cards--board .wz-export-card{ height:140px; } }
 .wz-export-sheet text{ font-family:'Courier Prime', monospace; fill:#161616; }

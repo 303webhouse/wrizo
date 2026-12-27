@@ -210,7 +210,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
         {inWorld && worldProject ? <Suspense fallback={null}><ExportWorldPack drawerId={worldProject} keysRef={worldKeys} winRef={ref} scope={scope} onClose={onClose} /></Suspense> : (
           <>
             <ExportHead name={title} sum={sheets.length ? fill(t(sheets.length === 1 ? 'exportSheetOne' : 'exportSheets'), { n: sheets.length }) : fill(t(cast.length === 1 ? 'exportPersonOne' : 'exportPeople'), { n: cast.length })} keys={ways.length === 1 ? t('exportKeysOne') : fill(t('exportKeysN'), { n: ways.length })} onClose={onClose} scope={scope} />
-            <div className="wz-export-cols" data-export-board-side="">
+            <div className="wz-export-cols" data-export-board-side="" data-cast={together ? '' : undefined}>
               <section className="wz-export-ways" aria-label={t('exportWaysOut')}>
                 <h3>{t('exportWaysOut')}</h3>
                 <div className="wz-export-cards wz-export-cards--board">
