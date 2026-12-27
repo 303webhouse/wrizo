@@ -120,6 +120,8 @@ export function Companion(): ReactNode {
   const [who, setWho] = useState<Who | null>(null);
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
   const [sheet, setSheet] = useState(false);
+  // a photo the account would not take after she had left its note: said on the screen she is on, until she puts it away
+  const [lost, setLost] = useState<DeskTermId | null>(null);
   const [waiting, setWaiting] = useState<WaitingNote[]>([]);
   const [rail, setRail] = useState<unknown>(null);
   const [adding, setAdding] = useState<string | null>(null);   // Add Card on a Board
@@ -280,7 +282,8 @@ export function Companion(): ReactNode {
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>}
-      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} given={shared ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
+      {lost && !(sheet || adding || toDesk || shared) && <p className="mc-lost" role="alert" data-mc-lost><span>{t(lost)}</span><button type="button" className="mc-ib" aria-label={t('mobileClose')} onClick={() => setLost(null)}><Icon name="x" /></button></p>}
+      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} onLost={setLost} given={shared ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
     </div>
   );
 }
@@ -722,7 +725,7 @@ let lastPlace: NoteTarget | null = null;   // kept in memory only: nothing new i
 interface Given { title: string; text: string; photos: File[]; cant: boolean }
 const SHARE_MINE = 'wz.shareMine';   // this window's share is waiting for the sign-in (session storage: gone with the window)
 
-function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSent, given }: { t: T; words: Words; defaultBoard: string | null; defaultDoc: string | null; onSketch?: () => void; onClose: () => void; onSent: () => void; given?: Given }): ReactNode {
+function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSent, given, onLost }: { onLost?: (why: DeskTermId) => void; t: T; words: Words; defaultBoard: string | null; defaultDoc: string | null; onSketch?: () => void; onClose: () => void; onSent: () => void; given?: Given }): ReactNode {
   // opened by Send To on On Your Desk: that Doc is the place. One Board lands at once; several are listed; none says so (the same as choosing a Doc from the list below).
   const deskPlaces = useMemo(() => (defaultDoc ? placesFor(defaultDoc) : null), [defaultDoc]);
   const [text, setText] = useState(given?.text ?? '');
@@ -737,6 +740,8 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
   // HER NOTE KEEPS ITSELF (Fable, Dec 26): no Send. It is on the phone's queue at every change, and goes up when she leaves it or puts the app away. (What another app handed over is still hers to send or leave.)
   const keeping = useRef<ReturnType<typeof keptNote> | null>(null);
   if (!given && !keeping.current) keeping.current = keptNote();
+  const gone = useRef(false);
+  useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
   // A PHOTO (step 4): redrawn here before anything else, shown, and always a Card: on the Board she picks, else her Mobile Board (a Journal Page has nowhere to keep it)
   const picker = useRef<HTMLInputElement | null>(null);
   // (one from the picker; several when another app shared them: one place for all, in the order they came)
@@ -755,7 +760,9 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
     setPhotos([made(drawn)]);
     const refused = await keeping.current?.picture(drawn.blob, PHOTO_NAME, drawn.height / drawn.width);
     if (!refused) return;
-    if (refused === 'not-kept') setNotKept(true); else { setPhotos([]); setPhotoSays(refused === 'full' ? 'mobilePhotoFull' : refused === 'unreadable' ? 'mobilePhotoUnreadable' : 'mobilePhotoFailed'); }
+    const why: DeskTermId = refused === 'not-kept' ? 'mobileNotKept' : refused === 'full' ? 'mobilePhotoFull' : refused === 'unreadable' ? 'mobilePhotoUnreadable' : 'mobilePhotoFailed';
+    if (gone.current) { onLost?.(why); return; }
+    if (refused === 'not-kept') setNotKept(true); else { setPhotos([]); setPhotoSays(why); }
   };
   // shared pictures are redrawn as her own are, before anything else
   useEffect(() => {
