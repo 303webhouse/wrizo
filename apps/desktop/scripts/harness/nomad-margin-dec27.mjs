@@ -51,6 +51,7 @@ try {
       const pairs = await ev(MARGIN);
       ok(`${tag} M3 the kind of a pair stands in the margin, under the number, on the same edge`, !!pairs.number && pairs.kinds.length === 2 && pairs.kinds.every((k) => k.left >= pairs.col && k.right <= pairs.page.right) && pairs.kinds[0].top >= pairs.number.bottom && pairs.kinds[0].top - pairs.number.bottom <= 10 && Math.abs(pairs.kinds[0].left - pairs.number.left) <= 2, pairs);
       await at(app, '#/page/mg-seven', tone); await checks(); const said = await press('[data-said-door]', 1100); await held('Where Did I Say That, the list', said, '[data-said="list"]');
+      if (await ev("!!document.querySelector('[data-said-more][aria-expanded=false]')")) await press('[data-said-more]', 700);   // the Page says "Jory": the Card "Jory Oake" stands in the group below, shut
       const who = await press('[data-said="list"] [data-said-row="Jory Oake"]', 1100); await held('one name, and every line', who, '[data-said="card"]');
       await app.emulateDpr(1, 1366, 768); await at(app, '#/page/mg-seven', tone); await sleep(900); const low = await ev(MARGIN); await shot('a-laptop');
       ok(`${tag} M3 M4 on a laptop too: the number past her words, the pencil before them`, !!low.number && low.number.left >= low.col && low.number.right <= low.page.right && !!low.sign && !low.hit && low.sign.left >= low.page.left && low.sign.right <= low.line.left, low);
