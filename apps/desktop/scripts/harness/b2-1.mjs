@@ -459,11 +459,19 @@ await withHarness(async (app) => {
   // S6c — ImportDraft.tsx: the Drawers-level door's own binder picker.
   // ==========================================================================
   await freshDesk(app, LAPTOP_W, 900);
+  // SUPERSEDED (EXPORT, Dec 27 (Fable, 12:16 am: Import is one window): ImportDraft's picker and its empty line are gone). As it stood:
+  //> await app.goto('/import');
+  //> await app.waitFor("!!document.querySelector('.import-empty')", { label: 'ImportDraft empty binder list' });
+  //> const importEmpty = await app.evalJs("document.querySelector('.import-empty')?.textContent");
+  //> ok('S6c: ImportDraft\'s own empty-binder line reads "No binders yet — begin a binder first.", never "project"',
+  //>   importEmpty === 'No binders yet — begin a binder first.', String(importEmpty));
   await app.goto('/import');
-  await app.waitFor("!!document.querySelector('.import-empty')", { label: 'ImportDraft empty binder list' });
-  const importEmpty = await app.evalJs("document.querySelector('.import-empty')?.textContent");
-  ok('S6c: ImportDraft\'s own empty-binder line reads "No binders yet — begin a binder first.", never "project"',
-    importEmpty === 'No binders yet — begin a binder first.', String(importEmpty));
+  await app.waitFor("!!document.querySelector('[data-import-window]')", { label: 'the Import window' });
+  await sleep(200);
+  const importBare = await app.evalJs("({ place: document.querySelector('[data-import-window] [data-import-place] b')?.textContent ?? null, words: document.querySelector('[data-import-window]')?.innerText ?? '' })");
+  ok('S6c [one window]: with no Project the Import window asks nothing, its head says On Its Own, and no "binder" word stands in it',
+    importBare.place === 'On Its Own' && !/\bbinders?\b/i.test(importBare.words), JSON.stringify(importBare).slice(0, 600));
+  await app.evalJs("document.querySelector('[data-import-window] [data-file-close]')?.click()");
 
   // ==========================================================================
   // S6d — DrawersTree.tsx: "+ New Drawer" (creates the OLDER stored entity)
@@ -587,7 +595,9 @@ await withHarness(async (app) => {
   const sweepTargets = [
     ['/project/new', "!!document.querySelector('[data-kind=\"book\"]')"],
     ['/drawers', "!!document.querySelector('.dz-new')"],
-    ['/import', "!!document.querySelector('.import-draft')"],
+    // SUPERSEDED (EXPORT, Dec 27: Import is one window, opened over the page by its old address). As it stood:
+    //> ['/import', "!!document.querySelector('.import-draft')"],
+    ['/import', "!!document.querySelector('[data-import-window]')"],
   ];
   const sweepResults = [];
   for (const [route, waitExpr] of sweepTargets) {

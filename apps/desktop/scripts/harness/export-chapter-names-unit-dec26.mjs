@@ -97,7 +97,7 @@ try {
     const bytes = S.proseDocx(pub.title, pub.parts, null), parts = partsOf(bytes), xml = parts['word/document.xml'];
     const paras = [...xml.matchAll(/(<w:p>.*?<\/w:p>|<w:p\/>)/gs)].map(([, p]) => ({
       text: p.replace(/<w:br\/>/g, '\n').replace(/<w:tab\/>/g, '\t').replace(/<[^>]+>/g, ''), heading: Number(/<w:pStyle w:val="Heading(\d)"/.exec(p)?.[1] ?? 0),
-      sizes: [...new Set([...p.matchAll(/<w:sz w:val="(\d+)"/g)].map((x) => Number(x[1])))], caps: /<w:caps\/>/.test(p), before: Number(/<w:spacing [^>]*w:before="(\d+)"/.exec(p)?.[1] ?? 0), noAfter: /<w:spacing [^>]*w:after="0"/.test(p), toc: /w:leader="dot"/.test(p),
+      sizes: [...new Set([...p.matchAll(/<w:sz w:val="(\d+)"/g)].map((x) => Number(x[1])))], caps: /<w:caps\/>/.test(p), before: Number(/<w:spacing [^>]*w:before="(\d+)"/.exec(p)?.[1] ?? 0), noAfter: /<w:spacing [^>]*w:after="0"/.test(p), page: /<w:pageBreakBefore\/>/.test(p), toc: /w:leader="dot"/.test(p),
     }));
     return { bytes, paras };
   };
@@ -107,7 +107,9 @@ try {
   const said = (w) => rows(w).map((p) => p.text.split('\t')[0]);
 
   const w0 = word(story.pub());
-  ok('CN1 Word, nothing picked: each name the heading\'s own, no size of hers, no capitals, nothing above it', named(w0).length === 4 && named(w0).every((p) => !p.caps && !p.sizes.length && !p.before) && JSON.stringify(said(w0)) === JSON.stringify(NAMES), w0.paras);
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:45 am: above a Section's name one and a half times what is under it: 21 pt over a 14 pt name, the first one under the title too; her Sections begin pages here, and a name at the head of a page has nothing over it). The line as it stood:
+  //> ok('CN1 Word, nothing picked: each name the heading\'s own, no size of hers, no capitals, nothing above it', named(w0).length === 4 && named(w0).every((p) => !p.caps && !p.sizes.length && !p.before) && JSON.stringify(said(w0)) === JSON.stringify(NAMES), w0.paras);
+  ok('CN1 Word, nothing picked: each name the heading\'s own, no size of hers, no capitals, a head\'s room over it (21 pt), none over one that begins a page', named(w0).length === 4 && named(w0)[0].before === 420 && named(w0).every((p) => !p.caps && !p.sizes.length && p.before === (p.page ? 0 : 420)) && JSON.stringify(said(w0)) === JSON.stringify(NAMES), w0.paras);
 
   const w1 = word(S.formatted(story.pub(), { nameSize: 30 }));
   ok('CN2 Word, a size: every name at 30 points; her words, the Contents\' rows and the title as they were', named(w1).length === 4 && named(w1).every((p) => JSON.stringify(p.sizes) === '[60]') && JSON.stringify(rest(w1)) === JSON.stringify(rest(w0)), { named: named(w1), before: rest(w0).map((p) => p.sizes), after: rest(w1).map((p) => p.sizes) });
@@ -121,9 +123,13 @@ try {
   const third = (paper, points = 16) => Math.round(paper / 3) - 1440 - points * 16;
   const w4 = word(S.formatted(story.pub(), { third: true, fresh: true }));
   const w4a4 = word(S.formatted(story.pub(), { third: true, fresh: true, setup: { stock: 'a4' } }));
-  ok('CN5 Word, A Third Down with each Section on a new page: every name a third down its page (Letter and A4), the paragraph before it leaving no room for Word to take out of that', named(w4).length === 4 && named(w4).filter((p) => p.text !== TOC).every((p) => p.before === third(15840)) && named(w4).find((p) => p.text === TOC)?.before === 0 && named(w4a4).filter((p) => p.text !== TOC).every((p) => p.before === third(16838)) && rest(w4).every((p) => !p.before || p.heading) && w4.paras.every((p, i) => !w4.paras[i + 1]?.before || p.noAfter), w4.paras.map((p) => [p.text.slice(0, 12), p.before, p.noAfter]));
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:45 am: above a Section's name one and a half times what is under it; the first name, straight under the title, has it too). The line as it stood:
+  //> ok('CN5 Word, A Third Down with each Section on a new page: every name a third down its page (Letter and A4), the paragraph before it leaving no room for Word to take out of that', named(w4).length === 4 && named(w4).filter((p) => p.text !== TOC).every((p) => p.before === third(15840)) && named(w4).find((p) => p.text === TOC)?.before === 0 && named(w4a4).filter((p) => p.text !== TOC).every((p) => p.before === third(16838)) && rest(w4).every((p) => !p.before || p.heading) && w4.paras.every((p, i) => !w4.paras[i + 1]?.before || p.noAfter), w4.paras.map((p) => [p.text.slice(0, 12), p.before, p.noAfter]));
+  ok('CN5 Word, A Third Down with each Section on a new page: every name a third down its page (Letter and A4), the paragraph before it leaving no room for Word to take out of that', named(w4).length === 4 && named(w4).filter((p) => p.text !== TOC).every((p) => p.before === third(15840)) && named(w4).find((p) => p.text === TOC)?.before === 420 && named(w4a4).filter((p) => p.text !== TOC).every((p) => p.before === third(16838)) && rest(w4).every((p) => !p.before || p.heading) && w4.paras.every((p, i) => !w4.paras[i + 1]?.before || w4.paras[i + 1].before === 420 || p.noAfter), w4.paras.map((p) => [p.text.slice(0, 12), p.before, p.noAfter]));
   const w5 = word(S.formatted(story.pub(), { third: true, fresh: false }));
-  ok('CN6 Word, A Third Down with no new pages: only the file\'s first page opens so', w5.paras.filter((p) => p.before).length === 1 && w5.paras.findIndex((p) => p.before) === 0, w5.paras.map((p) => [p.text.slice(0, 12), p.before]));
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:45 am: above a Section's name one and a half times what is under it: the other names have their own room now). The line as it stood:
+  //> ok('CN6 Word, A Third Down with no new pages: only the file\'s first page opens so', w5.paras.filter((p) => p.before).length === 1 && w5.paras.findIndex((p) => p.before) === 0, w5.paras.map((p) => [p.text.slice(0, 12), p.before]));
+  ok('CN6 Word, A Third Down with no new pages: only the file\'s first page opens so', w5.paras.filter((p) => p.before > 420).length === 1 && w5.paras.findIndex((p) => p.before > 420) === 0 && w5.paras.every((p, i) => i === 0 || !p.before || p.before === 420), w5.paras.map((p) => [p.text.slice(0, 12), p.before]));
 
   // ---- PDF
   const runsOf = (d) => d.pages.flatMap((p, i) => p.runs.map((r) => ({ ...r, page: i })));
@@ -151,7 +157,11 @@ try {
   const run = S.docRun(story.ids[1]), asRead = story.ids.map((id) => run.parts.find((p) => p.id === id));
   const framesFor = (f) => { const list = S.formattedRun(asRead, f, 0); return S.framesOf(run.title, list, list.map((p) => p.text)); };
   const plain = framesFor({ fresh: true }), big = framesFor({ fresh: true, nameSize: 36 }), dropped = framesFor({ fresh: true, third: true });
-  ok('CN11 the count takes a larger name and the third down with it', plain.length === 4 && near(dropped[0].lead - plain[0].lead, (792 / 3 - 72) * S.PT_PX, 0.5) && plain.slice(1).every((f, i) => big[i + 1].lead > f.lead && near(dropped[i + 1].lead - f.lead, (792 / 3 - 72) * S.PT_PX, 0.5)), { plain: plain.map((f) => f.lead), big: big.map((f) => f.lead), dropped: dropped.map((f) => f.lead) });
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:45 am: above a Section's name one and a half times what is under it: the count lays that room too, so its plain lead is the head's now; a third down lands where it did). The line as it stood:
+  //> ok('CN11 the count takes a larger name and the third down with it', plain.length === 4 && near(dropped[0].lead - plain[0].lead, (792 / 3 - 72) * S.PT_PX, 0.5) && plain.slice(1).every((f, i) => big[i + 1].lead > f.lead && near(dropped[i + 1].lead - f.lead, (792 / 3 - 72) * S.PT_PX, 0.5)), { plain: plain.map((f) => f.lead), big: big.map((f) => f.lead), dropped: dropped.map((f) => f.lead) });
+  // (where a third down puts a name: the sheet's third, over the pitch the name had there: 14 pt at her 1.6 spacing and the paragraph's 12, the title's 16 pt line with them on the first page)
+  const down = (792 / 3 - 72) * S.PT_PX, name14 = (14 * 1.15 * 1.6 + 12) * S.PT_PX, title16 = (16 * 1.15 * 1.6 + 12) * S.PT_PX;
+  ok('CN11 the count takes a larger name and the third down with it', plain.length === 4 && near(dropped[0].lead, title16 + name14 + down, 0.5) && dropped.slice(1).every((f) => near(f.lead, name14 + down, 0.5)) && plain.slice(1).every((f, i) => big[i + 1].lead > f.lead && near(f.lead, 14 * (1.15 + 0.5) * S.PT_PX, 0.5)), { plain: plain.map((f) => f.lead), big: big.map((f) => f.lead), dropped: dropped.map((f) => f.lead) });
 
   const none = make('Plain', [['', 'No name stands over these words.']]);
   const sub = S.manuscript(S.formatted(story.pub(), { nameSize: 30, caps: true, third: true }).parts, null, { face: 'courier', author: 'A. Keeper', contact: [], words: 'About 40 words', title: 'Keeper', book: false });

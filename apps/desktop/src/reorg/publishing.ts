@@ -1,5 +1,6 @@
 import { bookPageOf } from './docKinds';
-import { herNames, takesHerTitle } from './sectionAsks';
+import { asTitleText, goesAsTitle, titleLine } from './headline';
+import { breaksBetween, herNames, takesHerTitle } from './sectionAsks';
 import type { PageType } from './pageTypes';
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
@@ -19,6 +20,7 @@ import { borrowedName, firstLine, poemLine } from '../store/entryText';
 import { wordCount, wordsInFigures } from '../store/wordCount';
 import { decorateMarkdownForCard } from '../store/draftDecoration';
 import { triggerDownload } from '../store/download';
+import type { Leaves } from './leftOut';
 import { copyText } from '../store/clipboard';
 import { recordShadow } from '../store/voiceWall';
 import { partsOfDoc } from './parts';
@@ -41,7 +43,7 @@ import { isMapSection, mapFigure } from '../store/worldMapOut';
 import { isTreeSection, treeFigure, treeStands } from '../store/worldTreeOut';
 import { deskTerm } from '../store/deskLexicon';
 import type { Guide } from '../store/figureCaptions';
-import { stripLine } from '../store/markRuns';
+import { breakEnds, stripLine } from '../store/markRuns';
 import { parseTitlePage, type TitleSheetFields } from '../store/titlePage';
 import { anchorComments, commentCount } from '../store/commentAnchors';
 import { REORG, reorgFor } from './flag';
@@ -206,6 +208,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
   const sections = rows.map((r) => getJournalEntry(r.id)), collection = isCollection(sections), book = bookDepth(sections, menuTypeOf(entryId));
   const counters: FigureCounters = { figure: 0, table: 0 };   // numbered through the whole piece, as on her screen
   const working = herNames(rows.map((r) => r.name), menuTypeOf(entryId) as PageType | null);   // a preset's working names (a letter's "Why Me"): no heading in a file until she picks where names stand
+  const broken = breaksBetween(rows.map((r) => r.name), menuTypeOf(entryId) as PageType | null);   // (a Short Story's Parts, a Lyric or Collage Essay's Sections: the files set them apart)
   rows.forEach((r, i) => {
     const hers = getJournalEntry(r.id);
     if (!hers) return;
@@ -247,8 +250,10 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const sheet = isTitlePage(e) ? parseTitlePage(e.text ?? '') : null;
     const paper = PAPER[styleGuideOf(e.id) ?? ''], blockHead = paper === 'mla' && (isTitlePage(e) || (e.pageSettings?.name ?? '').trim().toLowerCase() === 'heading block');
     const lifted = faced ?? (map || tree ? { text: figureMarker(0), figures: [(map ?? tree)!] } : prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
+    // her Headline (or a Resume's name) goes out as the file's title: its first line headed as one, its own name not printed (reorg/headline.ts)
+    const headline = prose && !builds && !index && !isTitlePage(e) && goesAsTitle(rows.map((x) => x.name), menuTypeOf(entryId) as PageType | null, r.name) && !!titleLine(lifted.text);
     // an in-world document goes out wearing its dress as the marks every writer of files reads (store/storyDocs.ts)
-    const goes = story ? storyMarks(story, lifted.text) : lifted.text;
+    const goes0 = story ? storyMarks(story, lifted.text) : lifted.text, goes = headline ? asTitleText(goes0) : goes0;
     const files = exportPageFiles({ ...e, text: goes });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds || index ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
@@ -276,6 +281,9 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       // MLA has no title page: her heading block (or the Title Page she made of it) stands unnamed at the top of page 1, and her words go on under it
       ...(blockHead ? { blockHead: true as const, bare: true } : {}),
       ...(working.has(r.name.trim().toLowerCase()) ? { unsaid: true as const, bare: true } : {}),
+      ...(headline ? { headline: true as const, bare: true, listed: titleLine(lifted.text) } : {}),
+      // her own words in a Section whose break is the form (publishingText.ts apart): not a Title Page, a built list, a picture or a book's own page
+      ...(broken && prose && !builds && !index && !chart && !family && !isTitlePage(e) && tpl !== 'bibliography' && !(menuTypeOf(e.id) === 'story' && bookPageOf(e.pageSettings?.name ?? '')) ? { apart: breakEnds(files.src) } : {}),
       ...(paper ? { guide: paper } : {}),
       // A BOOK'S PAGES, on a story (Fable, Dec 26): a page of its own, no name over it
       ...(((matter) => (matter ? { matter, bare: true as const, ownPage: true as const, endsPage: true as const } : {}))(prose && menuTypeOf(e.id) === 'story' ? bookPageOf(e.pageSettings?.name ?? '') : null)),
@@ -298,7 +306,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     });
   });
   // a Contents on the reading page: a row for each named Section after it; its pages are set with the rest (reorg/publishPages.ts)
-  const named = parts.map((p) => ({ id: p.id, name: (p.unsaid && (p.poem || p.listed) ? '' : p.name.trim()) || p.listed || '', level: p.level }));
+  const named = parts.map((p) => ({ id: p.id, name: (p.headline || (p.unsaid && (p.poem || p.listed)) ? '' : p.name.trim()) || p.listed || '', level: p.level }));
   for (const p of parts) {
     if (!p.contents) continue;
     const toc = contentsRows(p.id, named);
@@ -499,7 +507,7 @@ function acrossDocs(title: string, chosen: readonly PubViewPart[], shape: (parts
 }
 
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
-export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, /** her words as Track Changes kept them (reorg/changesOut.ts): the file then shows her changes */ was: PubDoc | null = null, /** how she set the whole document, for the count its Contents reads (reorg/docFormat.ts formattedRun) */ shape?: (parts: DocPart[]) => DocPart[]): Promise<boolean> {
+export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, /** her words as Track Changes kept them (reorg/changesOut.ts): the file then shows her changes */ was: PubDoc | null = null, /** how she set the whole document, for the count its Contents reads (reorg/docFormat.ts formattedRun) */ shape?: (parts: DocPart[]) => DocPart[], /** what the file says, shown before it is saved (reorg/leftOut.ts) */ leaves?: Leaves): Promise<boolean> {
   const w = await writers().catch(() => null);
   if (!w) return false;   // the writer could not be read (offline before it was ever fetched): nothing is saved, and she is told the download failed
   const own = wordsOwnIndex(doc, ids), hers = own?.doc ?? doc;
@@ -511,8 +519,9 @@ export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, p
   const before = was?.parts.map((p) => (fields.has(p.id) ? { ...p, wordIndex: true as const } : p)) ?? null;
   // her Contents takes each Section's page from the one count (reorg/countDoc.ts); with none to count it names the Sections
   const chosen = chosenParts(out.parts, ids);
-  const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id), undefined, shape, acrossDocs(out.title, chosen as PubViewPart[], shape)) : null;
+  const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id), undefined, shape, acrossDocs(out.title, chosen as PubViewPart[], shape)).catch(() => null) : null;
   const bytes = w.proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before ? { parts: before, merge: w.trackedDoc } : null, (chosen as PubViewPart[]).some((p) => isBook(p.page?.stock)) ? await bookLength(chosen as PubViewPart[], shape) : 0);
+  if (bytes && leaves && !leaves({ word: bytes })) return false;
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), w.DOCX_MIME);
 }
 
@@ -550,13 +559,14 @@ async function herFaces(doc: PubDoc, ids: readonly string[] | null, plan: PubPla
 }
 
 /** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
-export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, cover: Cover | null = null): Promise<'ok' | 'failed' | { missing: string[] }> {
+export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, cover: Cover | null = null, leaves?: Leaves): Promise<'ok' | 'failed' | { missing: string[] }> {
   try {
     await withArt(doc, ids, attach);
     const inked = await withInk(doc, ids);
     const out = (await writers()).prosePdf(inked.title, withPages(inked.parts, plan), ids, await pdfFaces(inked, ids), plan, attach, await herFaces(inked, ids, plan, attach), cover);
     if (!out) return 'failed';
     if ('missing' in out) return out;
+    if (leaves && !leaves({ sheets: out.pages })) return 'failed';
     return triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
   } catch {
     return 'failed';   // the face could not be read (offline before it was ever fetched): nothing is saved, and she is told the download failed
@@ -585,17 +595,19 @@ export async function webPage(doc: PubDoc, ids: readonly string[] | null, plan: 
 }
 
 /** Hand the file to the browser's own download (the app's one mechanism). False when nothing was chosen or the download could not start. */
-export async function downloadPublication(doc: PubDoc, format: PubFormat, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<boolean> {
+export async function downloadPublication(doc: PubDoc, format: PubFormat, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, leaves?: Leaves): Promise<boolean> {
   const f = format === 'html' ? await webPage(doc, ids, plan, attach).catch(() => null) : publicationFile(doc, format, ids, plan, attach);
+  if (f && leaves && !leaves(format === 'html' ? { page: f.content } : { words: f.content })) return false;
   // a name she typed in the Export window goes before the ending the file already has
   return !!f && triggerDownload(named ? named + f.filename.slice(f.filename.lastIndexOf('.')) : f.filename, f.content, f.mime);
 }
 
 /** An e-book (.epub): the same Sections, Plan and attachments, a Section a file (reorg/publishEpub.ts, loaded when she asks for it). False when nothing was chosen or the download could not start. */
-export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, title?: string, hers?: { cover?: Cover | null; author?: string }): Promise<boolean> {
+export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, title?: string, hers?: { cover?: Cover | null; author?: string }, leaves?: Leaves): Promise<boolean> {
   try {
     const { epubBytes } = await import('./publishEpub');
     const bytes = await epubBytes(await withInk(doc, ids, true), ids, plan, attach, title || doc.name.trim() || fileBase(doc, null, doc.parts.length), hers);
+    if (bytes && leaves && !leaves({ book: bytes })) return false;
     return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.epub`, new Uint8Array(bytes), 'application/epub+zip');
   } catch {
     return false;   // a picture that could not be drawn is left out with its line; anything worse saves nothing and says so
@@ -626,10 +638,11 @@ export function publicationCopy(doc: PubDoc, kind: 'text' | 'formatted', ids: re
 }
 
 /** Copy the Parts chosen. Formatted puts web markup AND the plain words on the clipboard (the receiving app takes the one it reads); where the browser cannot, the plain words go. True only when something landed. */
-export async function copyPublication(doc: PubDoc, kind: 'text' | 'formatted', ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<boolean> {
+export async function copyPublication(doc: PubDoc, kind: 'text' | 'formatted', ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, leaves?: Leaves): Promise<boolean> {
   if (kind === 'formatted') await withArt(doc, ids, attach);
   const c = publicationCopy(doc, kind, ids, plan, attach);
   if (!c) return false;
+  if (leaves && !leaves(c.html !== null ? { page: c.html } : { words: c.plain })) return false;
   if (c.html !== null && typeof navigator !== 'undefined' && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
     recordShadow(c.plain);   // the writer's own words, copied out: pasting them back passes the wall (copyText's own rule)
     (window as unknown as { __wzLastCopy?: string; __wzLastCopyHtml?: string }).__wzLastCopy = c.plain;

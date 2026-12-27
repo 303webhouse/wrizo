@@ -29,6 +29,8 @@ export interface Book {
   cover?: BookCover;
   /** her picks for the whole document, where she made them (reorg/docFormat.ts): rules after the book's own, and the files of an open face she chose */
   css?: string;
+  /** a head's room (Fable, Dec 27: reorg/publishingText.ts HEAD_CSS): before the title page's own rules, which keep theirs */
+  heads?: string;
   fonts?: readonly BookImage[];
 }
 
@@ -60,8 +62,9 @@ const CSS = [
   '.cast{clear:both;margin:0 0 1em}', '.face{float:left;width:4.5em;height:6em;margin:0 1em .25em 0}',
   '.contents{list-style:none;padding-left:0}',
   '.ends{margin-top:2em;border-top:1px solid;padding-top:.5em}',
-  '.tp-contact{text-align:left}', '.tp-words{text-align:right}', '.tp-mid{text-align:center}', 'h1.tp-mid{margin-top:40%}',
 ].join('\n') + '\n';
+// her Title Page's own, after a head's room (above), so that they are what its lines keep
+const TITLE_CSS = ['.tp-contact{text-align:left}', '.tp-words{text-align:right}', '.tp-mid{text-align:center}', 'h1.tp-mid{margin-top:40%}'].join('\n') + '\n';
 
 const XML = '<?xml version="1.0" encoding="UTF-8"?>\n';
 const NS = 'xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"';
@@ -130,7 +133,7 @@ export function epubFile(book: Book, at: Date = new Date()): Uint8Array {
     file('EPUB/package.opf', opf),
     file('EPUB/nav.xhtml', nav),
     file('EPUB/toc.ncx', ncx),
-    file('EPUB/style.css', CSS + (book.css ?? '')),
+    file('EPUB/style.css', CSS + (book.heads ? `${book.heads}\n` : '') + TITLE_CSS + (book.css ?? '')),
     ...(book.cover ? [file(`EPUB/${COVER_PAGE}`, coverPage(title, book.cover)), { name: `EPUB/${COVER_IMAGE}`, data: book.cover.data }] : []),
     ...book.chapters.map((c, i) => file(`EPUB/${chapterFile(i)}`, document_(c.toc.trim() || title, c.body))),
     ...[...book.images, ...(book.fonts ?? [])].map((f) => ({ name: `EPUB/${f.name}`, data: f.data })),

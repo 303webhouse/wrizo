@@ -73,15 +73,19 @@ const UNNAMED = /^(?:front matter|back matter|dedication|epigraph)$/i;
 export function manuscript(parts: readonly DocxPart[], ids: readonly string[] | null, front: Front): Manuscript | null {
   const names = new Map(parts.map((p) => [p.id, p.bare ? '' : p.name.trim()]));
   const own = parts.map((p): DocxPart => {
-    const { page: _page, face: _face, size: _size, wordIndex: _wordIndex, fresh: _fresh, lead: _lead, breaks: _breaks, ...rest } = p;
+    const { page: _page, face: _face, size: _size, wordIndex: _wordIndex, fresh: _fresh, lead: _lead, breaks: _breaks, apart: _apart, ...rest } = p;   // (a manuscript puts its own # between Sections)
     return { ...rest, name: '', md: breaks(p.md), ...(p.src === undefined ? {} : { src: breaks(p.src) }) };
   });
   const doc = proseDocWithNotes(null, own, ids, null, null);
   if (!doc) return null;
   const words = doc.blocks.map(undressed);
+  for (const w of words) delete w.headRoom;   // (a manuscript keeps its own room about its heads: Fable, Dec 27)
   let title = (front.title ?? '').trim();
   // a lone Page with no name, whose words open with a heading: the heading is the title, said once
   if (!title && !front.book && words[0]?.heading) title = said(words[0].lines[0] ?? []);
+  // her Headline is the title, said once (reorg/headline.ts): the first Page's words go on under it
+  const hl = parts.some((p) => p.headline) && title ? words.findIndex((w) => !!w.heading && said(w.lines[0] ?? []).toLowerCase() === title.toLowerCase()) : -1;
+  if (hl >= 0) { const [gone] = words.splice(hl, 1); if (gone!.section !== undefined && words[hl] && words[hl]!.section === undefined) words[hl] = { ...words[hl]!, section: gone!.section }; }
   const titled = !(front.title ?? '').trim() && !front.book && !!words[0]?.heading && !!title;
   title ||= 'Untitled';
 

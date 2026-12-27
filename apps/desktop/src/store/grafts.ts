@@ -137,12 +137,14 @@ export function graftTo(subject: GraftSubject, target: GraftTarget, boxes?: read
   return rec ? { made: 'link', linkId: rec.id } : null;
 }
 
+/** What stands under Sources: only what is a Source (Fable, Dec 27, 12:59 am: "a chapter of hers is a Page"). A Page of the research kind, or one brought in as research (a Scrivener project's Research).
+ *  (It was every imported Page, her chapters among them.) */
+export const isSource = (e: JournalEntry): boolean => e.pageSettings?.kind === 'research' || (!!e.importedAt && e.pageType === 'research');
+
 const groupOf = (e: JournalEntry, boxId: string | undefined): GraftGroup => {
   if (boxId) return 'Cards';
   if (e.pageType === 'board') return 'Boards';
-  // imported documents and Research-kind pages show under Sources, not Pages [grafts §3]
-  if (e.importedAt || e.pageSettings?.kind === 'research') return 'Sources';
-  return 'Pages';
+  return isSource(e) ? 'Sources' : 'Pages';   // [grafts §3]
 };
 
 /** The Grafts list: Cards, Sources, Boards, Pages (links either way round; for a card, its same-board connections too), and Shared tags. */

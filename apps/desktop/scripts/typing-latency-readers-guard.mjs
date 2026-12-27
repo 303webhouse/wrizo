@@ -191,6 +191,11 @@ const HOST_CLASSIFIED = [
   ['store/inkPlace.ts', 'Array.from(host.children)', 'an off-screen copy of her Page, written from her stored words row by row (rowMarkupFor), not her editor: no chunk is in it (INK; Fable, Dec 25)'],
   ['reorg/TrackSigns.tsx', 'layer.current?.children', 'Track Changes\' own layer of signs, over the page and never in it; not in Free Write'],
   ['reorg/readAloud/ReadRow.tsx', "[...built.children] as HTMLElement[]", 'Read Aloud on a Section that builds itself ([data-built-list]): its rows, never the editor; not offered in Free Write'],
+  // the page count's own measuring copy (EXPORT, Dec 27: STAND names the boxes it is built in where no writing surface is up, so the file is read here; Fable, 5:50)
+  ['store/pageMeasure.ts', "this.rows = Array.from(this.host.children)", 'its own measuring copy (LetterPage), never her editor'],
+  ['store/pageMeasure.ts', 'else R.setEnd(this.host, this.host.childNodes.length);', 'its own measuring copy, never her editor'],
+  ['store/pageMeasure.ts', "const fresh = Array.from(frag.children)", 'its own measuring copy, never her editor'],
+  ['store/pageMeasure.ts', 'const fresh = tmp.firstElementChild as HTMLElement;', 'its own measuring copy, never her editor'],
 ];
 const hostReads = [];
 for (const f of files) {

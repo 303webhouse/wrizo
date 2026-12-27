@@ -22,7 +22,8 @@ import { openInText } from '../pageStage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { getJournalEntry } from '../../store/persistence';
 import { closeNew, type NewAsk } from './newAsk';
-import { backTo, makeBlank, makeBoard, makePreset, makeScript, makeTyped, pageInAddress, placeNow, startPick, where, type Making } from './make';
+import { askImport } from '../importWindow/importAsk';
+import { backTo, makeBlank, makeBoard, makePreset, makeScript, makeTyped, placeNow, startPick, where, type Making } from './make';
 import { plansOn } from '../../store/plansGate';
 import { useTheme } from '../../store/theme';
 import { noteDoor } from '../../store/alphaRecord';
@@ -203,12 +204,9 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
           ))}
         </div>
         <div className="wz-new-foot">
-          <button type="button" className="wz-new-link" data-new-import="" onClick={() => { const from = pageInAddress(); closeNew(); navigate('/import', from ? { state: { importFrom: from } } : undefined); }}>
+          {/* one Import (Fable, Dec 27): the window takes every file, a folder of notes among its ways */}
+          <button type="button" className="wz-new-link" data-new-import="" onClick={() => { closeNew(); askImport({ place }); }}>
             <Art d="M14 20V7M9 12l5-5 5 5M6 5V3h16v2M6 23v2h16v-2" size={16} />{t('reorgImportDraft')}
-          </button>
-          {/* it leaves the one list, so it stands here beside the other Import (Fable, Dec 25, 4:05 and 4:11 am) */}
-          <button type="button" className="wz-new-link" data-new-import-notes="" onClick={() => { const from = pageInAddress(); closeNew(); navigate('/import-notes', from ? { state: { importFrom: from } } : undefined); }}>
-            <Art d="M3 7h8l3 3h11v13H3zM14 13v7M10.500 16.500h7" size={16} />{t('reorgImportNotes')}
           </button>
           {mineOn && mineCount > 0 && <button type="button" className="wz-new-link" data-new-mine="" onClick={() => setView('mine')}>{t('myPresets')} <span>{mineCount}</span></button>}
         </div>

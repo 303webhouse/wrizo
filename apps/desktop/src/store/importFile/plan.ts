@@ -8,7 +8,9 @@ import { makePicture, makeTable } from '../figures';
 import { KIND_LEVELS, numberToken, readEscapes, readMarks, isBreakLine, type MarkRun, type NumberKind } from '../markRuns';
 import { writeNotes, type Note as PageNote } from '../../reorg/footnotes';
 import { wordCount } from '../wordCount';
+import { specialName } from '../../reorg/docKinds';
 import { Refusal, type Behind, type Block, type Bullet, type Para, type Picture, type ReadFile, type Run, type Table } from './types';
+import { titleAsName } from './titleName';
 
 export interface PlanPicture { data: Uint8Array; type: string; w: number; h: number; caption: string; note: string; alt: string }
 /** `text` holds a line `\u0001n\u0001` where `pictures[n]` goes (store/importFile/make.ts writes the picture's line there once the file is kept). */
@@ -183,7 +185,7 @@ function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number,
       const m = b.mark;
       if (!m) { if (isPara(b) && b.heading === 1) { starts.set(k, { name: plain(b.runs), level: 0 }); dropped.add(k); } return; }
       if (m.at === 'keep' || m.at === 'line' || m.at === 'scene') return;   // a Heading 1 she wrote inside a Section; her next line; a break between scenes
-      if (m.at === 'again' || m.at === 'notes') { dropped.add(k); return; }   // a paper's title said once more; the head of its notes' page
+      if (m.at === 'again' || m.at === 'notes' || m.at === 'between') { dropped.add(k); return; }   // a paper's title said once more; the head of its notes' page; the file's break between two Sections
       if (m.at === 'title' && isPara(b)) { title = plain(b.runs); dropped.add(k); }
       else if (m.at === 'name' && isPara(b)) { starts.set(k, { name: plain(b.runs), level: clamp(m.level) }); dropped.add(k); }
       else {
@@ -225,6 +227,20 @@ function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number,
   }
   return { title, starts, dropped };
 }
+
+// ---- her title page --------------------------------------------------------------------------------------------------------------------------------------------------
+/** What stands before her first chapter, centered (or set as a title) and under forty words, is her title page (Fable, Dec 27, 12:16 am). */
+const TITLE_WORDS = 40;
+/** The title on her Title Page: the line set as a Title, else its first line of words that is not her name ("by ..."). */
+const titleOn = (at: ReadonlyArray<{ b: Block }>): string | null => {
+  const said = at.map((x) => x.b as Para).map((b) => ({ b, t: plain(b.runs).replace(/\s+/g, ' ').trim() })).filter((x) => x.t);
+  return (said.find((x) => x.b.role === 'title') ?? said.find((x) => !/^by\b/i.test(x.t)))?.t ?? null;
+};
+const isTitlePage = (at: ReadonlyArray<{ b: Block }>): boolean => {
+  if (!at.every((x) => isPara(x.b) && !x.b.item)) return false;
+  const said = at.map((x) => x.b as Para).filter((b) => plain(b.runs) !== '');
+  return said.length > 0 && said.every((b) => b.align === 'center' || b.role === 'title' || b.role === 'subtitle') && said.reduce((n, b) => n + wordCount(plain(b.runs)), 0) < TITLE_WORDS;
+};
 
 // ---- the figures of a file Wrizo wrote: its caption paragraphs go back into the figure ---------------------------------------------------------------------------------
 const LABEL = /^(?:table|figure)\s+\d+\.?$/i;
@@ -270,7 +286,7 @@ function kindAt(kind: NumberKind, level: number): NumberKind {
 }
 interface Made { text: string; pictures: PlanPicture[]; tables: number; notes: number; spaced: number }
 /** `room`: the empty paragraphs that make a break between scenes here (0: none do, as in the app's own files, which mark their breaks). */
-function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures: boolean, used: Set<number>, ours: boolean, room: number, sheet = false): Made {
+function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures: boolean, used: Set<number>, ours: boolean, room: number, sheet = false, typed = false): Made {   // (`typed`: a title page she typed)
   let spaced = 0, before: { b: Para; text: string } | null = null;   // (the paragraph written last, while nothing else has come between)
   // `open`: the lists of a run of list lines that are still open, the outermost first. A list nested under another, even one the file counts as another list (the app's Word writer makes one of each mark), is the same run of lines
   const chunks: Array<{ list: string | null; lines: string[]; open?: Array<{ list: string; depth: number }> }> = [];
@@ -378,16 +394,18 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
     const verse = room > 0 && !sheet && !!was && !b.room && !b.breakBefore && !b.heading && !b.role && !was.b.heading && (!!b.block || !!b.quote) && !b.align   // (centred lines are a title page's as often as a poem's: left apart)
       && b.block === was.b.block && b.quote === was.b.quote && b.align === was.b.align && hers.length <= VERSE && was.text.length <= VERSE && single(b) && single(was.b);
     const lead = `${b.align === 'center' ? '>< ' : b.align === 'right' ? '>> ' : ''}${'>| '.repeat(b.block ?? 0)}${b.quote ? '> ' : ''}`;
-    const heading = b.heading ? `${'#'.repeat(b.heading)} ` : b.role === 'title' ? '# ' : '';
+    const heading = typed ? '' : b.heading ? `${'#'.repeat(b.heading)} ` : b.role === 'title' ? '# ' : '';   // (a Title Page has no headings: its own lines are set large)
     const own = heading ? lines(oneLine(b.runs)) : lines(b.runs, sheet);
     if (!own.length) continue;
+    if (typed) for (let n = 0; n < (b.room ?? 0); n += 1) push(null, '');   // (on a title page she typed, her empty lines are her places)
     // her next line of the same paragraph (a paper guide sets each line by itself)
     const made = own.map((x2) => `${lead}${heading}${markLine(x2, label)}`).join('\n'), last = chunks[chunks.length - 1];
     if ((b.mark?.at === 'line' || verse) && last && !last.list && last.lines.length) last.lines.push(made);
     else push(null, made);
     before = { b, text: hers };
   }
-  const body = chunks.filter((c) => c.lines.length).map((c) => c.lines.join('\n')).join(sheet ? '\n' : '\n\n');   // (a Title Page's paragraphs stand line on line)
+  const joined = chunks.filter((c) => c.lines.length).map((c) => c.lines.join('\n')).join(sheet ? '\n' : '\n\n');   // (a Title Page's paragraphs stand line on line)
+  const body = typed ? joined.replace(/(?:\n(?:>[<>])? *)+$/, '') : joined;   // (the empty lines that pushed her to the next page are not places on this one)
   return { text: writeNotes(body, notes), pictures, tables, notes: notes.length, spaced };
 }
 /** One document's blocks as the page writes them, all of them one Section (a Scrivener project's: store/importFile/scriv.ts). */
@@ -414,21 +432,27 @@ export function planImport(file: ReadFile, fileName: string, opts: { keepPicture
     // a note cited in a chapter's heading stands at the head of its Section: no note is lost
     else if (s && isPara(b) && b.runs.some((r) => r.note !== undefined)) groups[groups.length - 1].at.push({ b: { kind: 'p', runs: b.runs.filter((r) => r.note !== undefined) }, k: -1 - k });
   });
+  // her title page is named so and is one (reorg/docKinds.ts), her lines where she put them. Not in the app's own file (its marks say), nor where a title was lifted out of it to head the chapters
+  const front = !mine && title === null && groups.length > 1 && isTitlePage(groups[0].at) ? groups[0] : null;
+  if (front) Object.assign(front, { name: specialName('title', 'none'), titlePage: true });
   const sections: PlanSection[] = [];
   const used = new Set<number>();
-  let tables = 0, pictures = 0, notes = 0, gone = 0, spaced = 0;
+  let tables = 0, pictures = 0, notes = 0, gone = 0, spaced = 0, named = 0;
   const room = mine ? 0 : roomFor(read.blocks, 4);
   for (const g of groups) {
-    const made = textOf(read, g.at, keep, used, mine, room, !!g.titlePage);
+    const made = textOf(read, g.at, keep, used, mine, room, !!g.titlePage, g === front);
     if (!keep) gone += g.at.filter((x) => x.b.kind === 'picture' && x.b.data).length;
     if (!g.name && !made.text.trim()) continue;
+    if (g.name && g !== front) named += wordCount(g.name);   // (her own words only: "Title Page" is the app's)
     tables += made.tables; pictures += made.pictures.length; notes += made.notes; spaced += made.spaced;
     sections.push({ name: g.name, level: g.level, text: made.text, words: counted(made.text, made.pictures), pictures: made.pictures, ...(g.titlePage ? { titlePage: true as const } : {}) });
   }
   const inPages = sections.reduce((n, s) => n + s.words, 0);
   if (!inPages && !pictures && !tables) throw new Refusal('importNoWords');
   // every word that comes in, the names among them: a chapter's heading is a Section's name now, and a title read from the file is the Doc's
-  const words = inPages + sections.reduce((n, s) => n + (s.name ? wordCount(s.name) : 0), 0) + (title !== null ? wordCount(title) : 0);
+  const words = inPages + named + (title !== null ? wordCount(title) : 0);
   const name = fileName.replace(/\.[A-Za-z0-9]{1,5}$/, '');
-  return { fileName, title: title ?? read.title ?? name, sections, words, tables, pictures, notes, behind: { ...read.behind, pictures: read.behind.pictures + gone }, tracked: read.tracked, spaced };
+  // the new Page's name as it starts (Fable, Dec 27): the title on her Title Page, else the file's name (capitals as a title has them: titleName.ts)
+  const head = front ? titleOn(front.at) : null;
+  return { fileName, title: title ?? read.title ?? (head ? titleAsName(head, name) : name), sections, words, tables, pictures, notes, behind: { ...read.behind, pictures: read.behind.pictures + gone }, tracked: read.tracked, spaced };
 }

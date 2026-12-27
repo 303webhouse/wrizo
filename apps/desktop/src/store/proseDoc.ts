@@ -144,10 +144,15 @@ export interface Block {
   verse?: (number | null)[];
   /** a heading's size in the PDF, in points, where it is not the text's own */
   size?: number;
+  /** A SECTION'S NAME OR A HEADING OF HERS SET AS A HEAD (Fable, Dec 27): the room over it one and a half times its size and under it half, single-spaced, none at the head of a sheet, and none of its own
+   *  straight under another head (a name keeps its own). A paper guide, a poem, a Title Page and an in-world document keep their own books' rules, and so does a submission (store/submission.ts) */
+  headRoom?: true;
   /** the first block of this Section (the PDF reads its page) */
   section?: string;
   /** where the Word file marks her Sections, so it comes back as the same ones (store/importFile/docx.ts): 'Title', 'Name0'..'Name2' on a Section's name, 'Start0'..'Start2' on an unnamed Section's first block */
   mark?: string;
+  /** the file's title, or her Headline going out as it: the size she picked in the window goes on last, over her words' (walk) */
+  titleSet?: true;
   /** where no name is printed over the Section: the name, and on a Title Page the file's title, carried out of a reader's sight for the app's own file to give back */
   said?: string;
   saidTitle?: string;
@@ -520,11 +525,16 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const first = chosen.find((p) => p.md.trim() || (!p.bare && p.name.trim()));
   const own = !!paper && !!first && setsPageOne(first);
   const covered = title !== null && (coveredTitle(chosen) || own);   // no name is printed over a Title Page, the file's among them
-  const under = paper && title !== null && !covered && first?.blockHead ? first : null;   // MLA: her title, when there is one, goes under the heading block
-  const titled = (): Block => (paper ? { align: 'center', lead: 'next', mark: 'Title', lines: [[seg(title!, {}, paper === 'apa' ? { bold: true } : {})]] } : { ...head(title!, 1, undefined, big ? big + 3 : undefined), ...(chosen.some((p) => p.nameAt === 'center') ? { align: 'center' as const } : {}), mark: 'Title' });   // (over centred names the title is centred too)
-  if (title !== null && !covered && !under) body.push(titled());
+  // HER TITLE ROW (Fable, Dec 27, 4:05): at the left, centred or none, its size, and "by <her author>" under it, at its side
+  const set = chosen.find((p) => p.titleAt || p.titleSize || p.byline), noTitle = set?.titleAt === 'none';
+  const centred = set?.titleAt === 'center' || (!set?.titleAt && chosen.some((p) => p.nameAt === 'center'));   // (over centred names the title is centred too)
+  const under = paper && title !== null && !covered && !noTitle && first?.blockHead ? first : null;   // MLA: her title, when there is one, goes under the heading block
+  const titled = (): Block => (paper ? { ...(set?.titleAt === 'left' ? {} : { align: 'center' as const }), lead: 'next', mark: 'Title', titleSet: true, lines: [[seg(title!, {}, paper === 'apa' ? { bold: true } : {})]] } : { ...head(title!, 1, undefined, big ? big + 3 : undefined), ...(centred ? { align: 'center' as const } : {}), mark: 'Title', titleSet: true });
+  // (the by-line is marked as a paper's title said once more is: her Word file comes back without it, for it is no word of her Page)
+  const byBlock = (align: Block['align']): Block => ({ ...(align ? { align } : {}), mark: 'Again', lines: [[seg(`by ${set!.byline!}`, { font: first?.face, points: first?.size })]] });
+  if (title !== null && !covered && !under && !noTitle) { body.push(titled()); if (set?.byline) body.push(byBlock(centred ? 'center' : undefined)); }
   if (plan && plan.rows.length > 0) {
-    body.push(head(plan.label, base));
+    body.push({ ...head(plan.label, base), ...(paper ? {} : { headRoom: true as const }) });
     for (const r of plan.rows) body.push({ list: true, ...(r.depth ? { depth: r.depth } : {}), lines: [[seg(`${r.number} ${r.title}`, {})]] });
   }
   const counters = { fn: 0, en: 0 };
@@ -547,7 +557,8 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const ends: Block[] = [];
   const footnotes: Seg[][] = [], endnotes: Seg[][] = [];
   // EVERY POEM OF A COLLECTION BEGINS A PAGE (Fable, Dec 25), as the count at the Page's foot has it (components/usePageBreaks.ts framesOf); the first Section stays under the title. A Section with a setup of its own begins one already
-  let before = -1, ended = false, again = paper === 'apa' && title !== null && coveredTitle(chosen);
+  let before = -1, ended = false, again = paper === 'apa' && title !== null && !noTitle && coveredTitle(chosen) && chosen.some((p) => !!p.titlePage);
+  let ran: DocxPart['apart'];   // (the words last printed were a Section that stands apart, and what of hers stands at their foot)
   for (const p of chosen) {
     const face: Face = { font: p.face, points: p.size, ...(p.dress ? { dress: true as const } : {}) };
     const fontOnly: Face = { font: p.face, ...(p.dress ? { dress: true as const } : {}) };
@@ -564,7 +575,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     if (p === under) {
       const [top, rest] = splitHead(noEmptyEnd(p.src ?? p.md));
       under_ = rest ? prose(rest, face, n.labels, p.figures, { breaks }).flatMap((w) => byLine(w, p.firstLine ?? true)) : [];
-      words = [...prose(top, face, n.labels, p.figures, { sheet: true }), titled(), ...under_];
+      words = [...prose(top, face, n.labels, p.figures, { sheet: true }), titled(), ...(set?.byline ? [byBlock('center')] : []), ...under_];
     }
     if (p.hang) for (const w of words) if (!(w.heading || w.figure || w.quote || w.bullet || w.num || w.list)) w.hang = true;
     const dent = !!paper && running && !p.abstract;
@@ -615,6 +626,16 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
         ended = false; before = group;
       }
     }
+    // SECTIONS THAT RUN INTO EACH OTHER (Fable, Dec 27, 4:21): no name to part them and no new page, so a break stands between: the mark she picked, or one empty line (at a page's head or foot its mark is
+    // drawn, as a break of hers is). It is a paragraph of the file's own, and her Word file comes back without it (store/importFile)
+    const printed = words.some((w) => !unprinted(w)) || foot.length > 0, turns = !!p.fresh || ((!!p.ownPage || ended) && before === group);
+    if (p.apart && ran && printed && !name && !turns && !ran.foot && !p.apart.top) {
+      const room = breaks !== 'hash' && breaks !== 'stars', last = body[body.length - 1];
+      if (last) last.keepNext = true;
+      body.push({ align: 'center', scene: room ? 'space' : 'mark', mark: 'Between', sec: group, keepNext: true, ...(p.firstLine ? { close: true as const } : {}), lines: [[seg(breaks === 'hash' ? '#' : '* * *', face)]] });
+      if (p.firstLine && !paper) flushFirst(words, true);
+    }
+    if (printed || name) ran = printed ? p.apart : undefined;
     const from = body.length;
     if (p.lead) words.forEach((b, i) => {
       // a Card's name opens its block in bold; a person with a portrait is one figure already
@@ -624,6 +645,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       b.lead = after && !after.heading && !opens(after) ? 'next' : 'self';
     });
     const deep = Math.max(0, Math.min(2, p.level));
+    const keeps = !!(paper || p.poem || p.titlePage || p.story);   // its heads keep their own books' rules
     if (name) {
       const named = head(name, base + deep, p.face, paper ? undefined : p.headSize, p.dress);
       if (paper) {
@@ -633,7 +655,15 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
         if (p.hang || (paper === 'apa' && (deep === 0 || p.abstract))) named.align = 'center';
       }
       if (p.nameAt) { if (p.nameAt === 'center') named.align = 'center'; else delete named.align; }
-      body.push({ ...named, mark: `Name${deep}` });
+      body.push({ ...named, mark: `Name${deep}`, ...(keeps ? {} : { headRoom: true as const }) });
+      if (p.lone && set?.byline) body.push(byBlock(named.align));   // (a lone Page's name is its title)
+    }
+    // HER HEADLINE GOES OUT AS THE TITLE: its first line at the title's size and side, the by-line under it
+    const hl = p.headline ? words.findIndex((w) => w.heading === 1) : -1;
+    if (hl >= 0) {
+      const { align: _was, ...w } = words[hl]!;
+      words[hl] = { ...w, ...(centred ? { align: 'center' as const } : set?.titleAt === 'left' || !_was ? {} : { align: _was }), titleSet: true };
+      if (set?.byline) words.splice(hl + 1, 0, byBlock(words[hl]!.align));
     }
     if (p.wordIndex && words.length > 0) {
       // Word lays its two columns under a break of its own: a mark of hers in the field's own first paragraph leaves a blank line over the first letter (seen in Word), so it goes in the paragraph above
@@ -642,7 +672,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       words[0].fieldStart = true; words[words.length - 1].fieldEnd = true;
     }
     // a Heading 1 of her own, inside the words, is marked too: a reader would take an unmarked one for a new chapter added in Word
-    body.push(...words.map((w) => (w.heading === 1 ? { ...w, mark: 'Keep' } : w)), ...foot);
+    body.push(...words.map((w) => (w.heading ? { ...w, ...(w.heading === 1 ? { mark: 'Keep' } : {}), ...(keeps ? {} : { headRoom: true as const }) } : w)), ...foot);
     if (!name && body.length > from) body[from] = { ...body[from]!, mark: `${p.titlePage ? 'Cover' : 'Start'}${deep}`, ...(p.name.trim() ? { said: p.name.trim() } : {}), ...(covered && p === first ? { saidTitle: title! } : {}) };
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
     if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh || ((p.ownPage || ended) && before === group) || (p.endsPage && before === -1 && !!plan?.rows.length) ? { fresh: true } : {}) };
@@ -653,12 +683,13 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const tail = body.length;
   body.push(...ends);
   if (attach && attach.items.length > 0) {
-    body.push(head(attach.label, base));
+    const roomed = (w: Block): Block => (w.heading && !paper ? { ...w, headRoom: true } : w);
+    body.push(roomed(head(attach.label, base)));
     for (const a of attach.items as DocxAsset[]) {
-      body.push(head(a.title, base + 1));
+      body.push(roomed(head(a.title, base + 1)));
       const made = a.plain ? literal(a.txt, {}) : prose(trimTail(a.src ?? a.md), {}, new Map(), a.figures, { breaks }).flatMap((w) => paragraph(w, shaped?.firstLine, !!shaped?.justify));
       if (shaped?.firstLine && !paper) flushFirst(made, true);
-      body.push(...made);
+      body.push(...made.map(roomed));
     }
   }
   if (ended && !real && body.length > tail) body[tail] = { ...body[tail]!, fresh: true };   // (the writers of real notes set this themselves: their endnotes are not in `body`)
@@ -673,8 +704,10 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       if (points) b.size = points;
       for (const s of b.lines.flat()) if (!s.note && !s.cm) { if (points) s.points = points; if (heads.nameCaps) s.caps = true; }
     }
-    if (heads.nameThird && ((named && b.fresh) || (i === 0 && (named || b.mark === 'Title')))) b.third = true;
+    if (heads.nameThird && ((named && b.fresh) || (i === 0 && (named || b.mark === 'Title')))) { b.third = true; delete b.headRoom; }   // (a name a third down has its own room)
   });
+  // the title's size as she picked it, over whatever her words' size made of it
+  for (const b of body) if (b.titleSet) { if (set?.titleSize) { b.size = set.titleSize; for (const s of b.lines.flat()) if (!s.note && !s.cm) s.points = set.titleSize; } delete b.titleSet; }
   // HER CHAPTER OPENINGS: where a name above begins a page (the file's first name among them, under its title or alone), or the title does and there is no name under it
   body.forEach((b, i) => {
     const as = b.openable;
@@ -682,7 +715,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     delete b.openable;
     // up through the names that stand directly over it (in a Project, a Page's name and then its first Section's): a page begins with any one of them
     let k = i - 1, named = false, begins = false;
-    for (; k >= 0 && (unprinted(body[k]!) || body[k]!.mark?.startsWith('Name')); k -= 1) { named ||= !!body[k]!.mark?.startsWith('Name'); begins ||= !!body[k]!.fresh; }
+    for (; k >= 0 && (unprinted(body[k]!) || body[k]!.mark?.startsWith('Name') || body[k]!.mark === 'Again'); k -= 1) { named ||= !!body[k]!.mark?.startsWith('Name'); begins ||= !!body[k]!.fresh; }
     const top = k < 0 || (k === 0 && body[0]!.mark === 'Title');
     if (named ? begins || top : k === 0 && body[0]!.mark === 'Title') b.opening = as;
   });

@@ -33,6 +33,8 @@
 .wz-export-art{ display:block; height:92px; width:auto; flex:none; margin-bottom:auto; overflow:visible; }
 .wz-export-pick .wz-export-art .wz-export-band{ fill:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); }
 .wz-export-art .wz-export-band{ fill:var(--chrome-surface); }
+/* the tags in the plain letter in every look (Fable, Dec 27): their boxes are cut to it, and a book's letter ran over them */
+.wz-export-art .wz-export-tag{ font-family:'Figtree Variable', system-ui, sans-serif; }
 .wz-export-name{ font-size:calc(var(--sz-menu-row-words) + 3px); font-weight:700; }
 .wz-export-name i{ font-style:normal; font-weight:400; font-size:var(--sz-menu-row-words); color:var(--text-mid); }
 .wz-export-card.is-on .wz-export-name{ color:var(--brass); }
@@ -140,6 +142,12 @@
 /* the file's own title and Section names, not the window's headings; a plain file in the typewriter face, its lines wrapped */
 .wz-export .wz-export-word :is(h1, h2, h3, h4){ margin:0 0 .6em; padding:0; border:0; color:inherit; font-family:inherit; font-size:1.25em; font-weight:700; letter-spacing:normal; text-transform:none; }
 .wz-export .wz-export-word h1{ font-size:1.7em; }
+/* a head's room as her file has it (Fable, Dec 27): one and a half times its size over it, half under, none over the first; a poem's, a Title Page's and an in-world document's keep their own, and so does a
+   paper's guide */
+.wz-export .wz-export-word :is(h1, h2, h3, h4):not([data-own-rules]):not(.tp-mid){ margin:1.5em 0 .5em; line-height:1.25; }
+.wz-export .wz-export-word :is(h1, h2, h3, h4):first-child:not(.tp-mid){ margin-top:0; }
+.wz-export .wz-export-word :is(h1, h2, h3, h4)[data-sub]:not(.tp-mid){ margin-top:0; }
+.wz-export .wz-export-word[data-paper] :is(h1, h2, h3, h4):not([data-own-rules]):not(.tp-mid){ margin:0 0 .6em; line-height:inherit; }
 /* her chapter openings (L124): a drop cap three lines deep, as the file draws it */
 .wz-export .wz-export-word p.wz-drop{ text-indent:0; }
 .wz-export .wz-export-word p.wz-drop::first-letter{ float:left; font-size:4.2em; line-height:.85; margin:0 .08em 0 0; }

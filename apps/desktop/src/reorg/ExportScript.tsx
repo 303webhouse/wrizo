@@ -20,7 +20,8 @@ import { publicationSignature, readPublication } from './publishing';
 import { PrintWith } from './printPages';
 import { exportMemoryOf, keepExport, keptOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
 import type { SceneSides } from '../store/sceneNumbers';
-import { ExportBefore } from './ExportBefore';
+import { ExportBefore, useLeftOut } from './ExportBefore';
+import type { Held } from './leftOut';
 import { ExportMakes } from './ExportMakes';
 import { ExportSectionList } from './ExportSectionList';
 import { CopyIcon, DownIcon, FramesIcon, TickIcon, type ScriptKind } from './exportArt';
@@ -55,7 +56,7 @@ const isPdf = (w: Way): w is 'pdf-page' | 'pdf-script' => w === 'pdf-page' || w 
 // SCENE NUMBERS (Fable, Dec 26): Off, at the left, or at both sides
 const SIDES: readonly (readonly [SceneSides | undefined, DeskTermId])[] = [[undefined, 'exportNumbersOff'], ['left', 'exportNumbersLeft'], ['both', 'exportNumbersBoth']];
 
-export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { entryId: string; onClose: () => void; fromPublish?: boolean; thisProject?: boolean }) {
+export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromProse }: { entryId: string; onClose: () => void; fromPublish?: boolean; thisProject?: boolean; fromProse?: boolean }) {
   const { t } = useDeskLexicon();
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
   const [wrote, bump] = useReducer((n: number) => n + 1, 0);   // a move or the name changed here
@@ -70,7 +71,8 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { e
     const play = scriptFormOf(e) === 'stage' || front.size > 0 || (made && !!project && getBinderPages(project.id).some((p) => scriptFormOf(p) === 'stage'));
     return { made, titleId, front, play };
   }, [entryId, sig, wrote]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const ways = script.made ? WAYS : WAYS.filter((w) => w.id !== 'pdf-script');
+  // (opened from a Section that is not a script, `entryId` is one that is: This Page would be a file of a Section she is not on, so it is not offered)
+  const ways = script.made ? WAYS.filter((w) => !fromProse || w.id !== 'pdf-page') : WAYS.filter((w) => w.id !== 'pdf-script');
   const [way, setWay] = useState<Way>(() => {
     const last: WayOut | undefined = exportMemoryOf(entryId).last;
     return ways.find((w) => w.id === last)?.id ?? (script.made ? 'pdf-script' : 'pdf-page');
@@ -78,6 +80,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { e
   const [name, setName] = useState(() => exportMemoryOf(entryId).name ?? '');
   const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set(heldUpright() ? ['layout'] : []));
   const [said, setSaid] = useState<string | null>(null);
+  const gate = useLeftOut();
   const [built, setBuilt] = useState<Built | null>(null);
   const [at, setAt] = useState(0);
   const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
@@ -117,26 +120,26 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { e
     return () => { live = false; };
   }, [way, entryId, sig, wrote, boardOn, numbers]);
 
+  // why a Section does not go by the way `w` (null: it goes). This Page goes as it is.
+  const why = (id: string, w: Way): Why | null => {
+    if (w === 'pdf-page' || !script.made) return null;
+    const s = getJournalEntry(id);
+    if (id === script.titleId) {
+      const f = parseTitlePage(s?.text ?? '');
+      return !f ? 'exportLeftTitle' : f.title || f.author || f.contact.some((l) => l.trim()) ? null : 'exportLeftEmpty';
+    }
+    // a play's Characters and Setting go with its whole PDF
+    if (s?.pageType !== 'script') return !(w === 'pdf-script' && script.front.has(id)) ? 'exportLeftProse' : (s?.text ?? '').trim() ? null : 'exportLeftEmpty';
+    return hasScriptWords(s) ? null : 'exportLeftEmpty';
+  };
   // what the chosen way's writer does with each Section: read when the way or the script changes, never on a resting pointer
   const view = useMemo(() => {
     const entryOf = (id: string): JournalEntry | undefined => getJournalEntry(id);
-    // why a Section does not go (null: it goes). This Page goes as it is.
-    const why = (id: string): Why | null => {
-      if (way === 'pdf-page' || !script.made) return null;
-      const s = entryOf(id);
-      if (id === script.titleId) {
-        const f = parseTitlePage(s?.text ?? '');
-        return !f ? 'exportLeftTitle' : f.title || f.author || f.contact.some((l) => l.trim()) ? null : 'exportLeftEmpty';
-      }
-      // a play's Characters and Setting go with its whole PDF
-      if (s?.pageType !== 'script') return !(way === 'pdf-script' && script.front.has(id)) ? 'exportLeftProse' : (s?.text ?? '').trim() ? null : 'exportLeftEmpty';
-      return hasScriptWords(s) ? null : 'exportLeftEmpty';
-    };
     const parts = doc?.parts ?? [];
     // the files lead with the Title Page, so the list does
     const shown = way === 'pdf-page' ? parts.filter((p) => p.id === entryId)
       : [...parts.filter((p) => p.id === script.titleId), ...parts.filter((p) => p.id !== script.titleId)];
-    const left = new Map(shown.map((p): [string, Why | null] => [p.id, why(p.id)]));
+    const left = new Map(shown.map((p): [string, Why | null] => [p.id, why(p.id, way)]));
     const going = shown.filter((p) => !left.get(p.id));
     // the screenplay Sections with no words, which the whole script leaves out (Before You Export counts them)
     const empties = shown.filter((p) => { const s = entryOf(p.id); return s?.pageType === 'script' && !hasScriptWords(s); }).map((p) => p.id);
@@ -162,6 +165,14 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { e
   // what the file is called: her typed name, else the writer's own
   const base = made && 'name' in made ? made.name.slice(0, made.name.lastIndexOf('.')) : own || t('reorgUntitled');
   const lettersSaid = (letters: string[]) => t('publishPdfMissing').replace('{letters}', () => letters.slice(0, 12).join(' '));
+  // NO FILE WITHOUT HER WORDS (reorg/leftOut.ts): the Sections that go by a way are held against what its writer made (a Copy is of her script lines alone)
+  const heldNow = (w: Way, linesOnly = false): Held[] => (w === 'pdf-page' ? doc.parts.filter((p) => p.id === entryId) : doc.parts.filter((p) => !why(p.id, w))).flatMap((p) => {
+    const s = getJournalEntry(p.id), lines = s?.pageType === 'script';
+    const text = s && lines ? scriptElements(s).map((el) => el.text).join('\n') : linesOnly ? '' : s?.text ?? '';
+    return text.trim() ? [{ id: p.id, name: p.heading || t('reorgUntitled'), text }] : [];
+  });
+  const writing = (w: Way) => [w, withBoard, numbers ?? ''].join('|');
+  const held = gate.told(writing(way));
 
   const choose = (w: Way) => { unrest(); setWay(w); setSaid(null); };
   const finish = (w: Way, ok: boolean, titleUnread: boolean) => {
@@ -171,13 +182,16 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { e
   const run = async (w: Way) => {
     const named = typed ? fileNameBase(typed, own, typed) : undefined;
     flushNow();
+    const g = gate.gate(writing(w), w, () => heldNow(w));
     try {
       if (isPdf(w)) {
         const r = await scriptPdf(entryId, w === 'pdf-page' ? 'page' : 'script', withBoard ? await drawnFrames(framesByScene(entryId)) : undefined, numbers);
         if ('missing' in r) { setSaid(lettersSaid(r.missing)); return; }
+        if (!g.leaves({ sheets: r.pages.map((runs) => ({ runs })) })) { setSaid(null); return; }
         finish(w, triggerDownload(named ? `${named}.pdf` : r.filename, r.bytes, 'application/pdf'), r.titleUnread);
       } else {
         const f = scriptFile(entryId, w, numbers);
+        if (!g.leaves(w === 'fdx' ? { page: f.content } : { words: f.content })) { setSaid(null); return; }
         finish(w, triggerDownload(named ? named + f.filename.slice(f.filename.lastIndexOf('.')) : f.filename, f.content, f.mime), f.titleUnread);
       }
     } catch { setSaid(t('publishDownloadFailed')); }
@@ -189,6 +203,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { e
     try {
       const r = await scriptPdf(entryId, way === 'pdf-page' ? 'page' : 'script', withBoard ? await drawnFrames(framesByScene(entryId)) : undefined, numbers);
       if ('missing' in r) { setSaid(lettersSaid(r.missing)); return null; }
+      if (!gate.gate(writing(way), 'print', () => heldNow(way)).leaves({ sheets: r.pages.map((runs) => ({ runs })) })) return null;
       if (r.titleUnread) setSaid(t('exportPrintNoTitle'));
       return r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] }));
     } catch { setSaid(t('exportPrintFailed')); return null; }
@@ -199,8 +214,10 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { e
   const copy = async (kind: 'text' | 'formatted') => {
     flushNow();
     const scenes = going.flatMap((p) => { const s = getJournalEntry(p.id); return s?.pageType === 'script' ? s.script?.scenes ?? [] : []; });
+    const words = (kind === 'text' ? plainScriptWords : serializeScriptDoc)({ v: 1, scenes });
+    if (!gate.gate(writing(way), `copy-${kind}`, () => heldNow(way, true)).leaves({ words })) { setSaid(null); setCopied(null); return; }
     const had = document.activeElement as HTMLElement | null;
-    const ok = await copyText((kind === 'text' ? plainScriptWords : serializeScriptDoc)({ v: 1, scenes }));
+    const ok = await copyText(words);
     // the clipboard's old way takes the focus out to a box of its own: it comes back to what she pressed, so the window's keys still work
     if (had && had.isConnected && document.activeElement !== had) had.focus({ preventScroll: true });
     setSaid(t(ok ? 'exportCopied' : 'exportCopyFailed'));
@@ -332,7 +349,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { e
               </div>
             )}
             <ExportDrawingNote ids={going.map((p) => p.id)} />
-            <ExportBefore r={before} many={shown.length > 1} rows={null} onPlan={() => {}} onPart={onPart} onSources={() => {}} />
+            <ExportBefore r={before} many={shown.length > 1} rows={null} left={held} onLeft={shown.length > 1 ? onPart : undefined} onPlan={() => {}} onPart={onPart} onSources={() => {}} />
             <label className="wz-export-file">
               <span>{t('exportName')}</span>
               <span className="wz-export-filename">
@@ -341,7 +358,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { e
               </span>
             </label>
             {typed && typed !== own && <button type="button" className="wz-export-btn wz-export-rename" data-export-rename="" onClick={rename}>{t('exportRename')}</button>}
-            <PrintWith pages={isPdf(way) ? printed : null}><button type="button" className="wz-export-go" data-export-go="" onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button></PrintWith>
+            <PrintWith pages={isPdf(way) ? printed : null}><button type="button" className="wz-export-go" data-export-go="" onClick={() => { void run(way); }}><DownIcon />{t(held && !held.written && held.kind === way ? 'exportAnyway' : picked.go)}</button></PrintWith>
             <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
           </section>
         </div>

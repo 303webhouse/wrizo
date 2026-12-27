@@ -13,6 +13,8 @@
 //   H11 the same, indents and no blank lines
 //   H12 a folder of notes: Markdown's underscores are her italics and bold, links tied, the footnote with its note
 //   H13 an e-book of hers from another program, and H14 this app's own: chapters, italics, breaks, footnote, picture, poem
+//   H16 the e-book's cover stays behind and is said as "the cover", not as a picture (Fable, Dec 27, 12:34 am)
+//   H15 what stands before her first chapter, centered and under forty words, is her Title Page (Fable, Dec 27, 12:16 am); a line at the left or forty words are not
 // Run: node scripts/harness/import-moving-house-unit-dec26.mjs   (from apps/desktop; browserless). IMPORT_SRC=<a src folder> reads another tree's code (the red run).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +29,7 @@ const ts = require('typescript');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15', 'H16', 'H17', 'H18'];
 const checks = new Map();
 const ok = (name, wrong) => { const pass = !wrong.length; checks.set(name, pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ` | ${wrong.join(' · ')}`)); };
 const check = async (name, run) => { try { ok(name, (await run()).filter(Boolean)); } catch (e) { ok(name, [String((e && e.why) || (e && e.stack) || e).slice(0, 600)]); } };
@@ -67,7 +69,9 @@ async function read(label, name, bytes) {
   return plan;
 }
 const all = (plan) => plan.sections.map((s) => s.text).join('\n\n');
-const names = (plan) => plan.sections.map((s) => s.name).filter((n) => n !== null);
+//> const names = (plan) => plan.sections.map((s) => s.name).filter((n) => n !== null);
+// SUCCESSOR (Fable, Dec 27, 12:16 am: what stands before her first chapter is a Section named Title Page now; it is no chapter, and H15 reads it):
+const names = (plan) => plan.sections.filter((s) => !s.titlePage).map((s) => s.name).filter((n) => n !== null);
 const bare = (line) => line.replace(/^(?:>\| ?|>< ?|>> ?|> )+/, '').replace(/^\t+/, '');
 const chapters = (plan, want) => (J(names(plan)) === J(want) ? null : `chapters ${J(names(plan))}`);
 const has = (text, ...parts) => { const lost = parts.filter((p) => !text.includes(p)); return lost.length ? `missing ${J(lost)}` : null; };
@@ -130,6 +134,57 @@ await check('H12', async () => {
 const book = (p, notes) => [chapters(p, H.CHAPTERS.slice(0, notes ? 4 : 2)), italics(all(p)), breaks(all(p), W.italic[0], W.afterBreak, 'typed')];
 await check('H13', async () => { const p = await read('epub', 'The Salt Road.epub', H.epub()); return [...book(p, true), p.title === H.TITLE ? null : `title ${J(p.title)}`, p.notes === 1 ? null : `${p.notes} footnotes`, p.pictures === 1 ? null : `${p.pictures} pictures`, poem(all(p)), has(all(p), 'Copyright © 2026', H.AUTHOR), /Contents/.test(all(p)) ? 'the contents page came in' : null]; });
 await check('H14', async () => { const p = await read('epubOwn', 'The Salt Road (Wrizo).epub', H.epubOwn(EF.epubFile)); return [...book(p, false), p.title === H.TITLE ? null : `title ${J(p.title)}`, has(all(p), W.two, W.note2), p.notes === 1 ? null : `${p.notes} footnotes`, /↩/.test(all(p)) ? 'the way back came in as words' : null]; });
+await check('H15', async () => {
+  const T = 'The Salt Road', by = `by ${H.AUTHOR}`;
+  const p = await read('title page', 'a.docx', H.front([['', {}], ['', {}], [T, { center: true }], ['', {}], [by, { center: true }], [null]]));
+  const first = p.sections[0], lines = first.text.split('\n');
+  const styled = await read('title styles', 'b.docx', H.front([[T, { style: 'Title' }], [by, { style: 'Subtitle' }], [null]]));
+  const left = await read('a line at the left', 'c.docx', H.front([[T, { center: true }], ['Second draft', {}], [null]]));
+  const long = await read('forty words', 'd.docx', H.front([[Array(40).fill('word').join(' '), { center: true }], [null]]));
+  return [
+    first.name === 'Title Page' && first.titlePage ? null : `first ${J(first.name)} ${J(first.titlePage ?? false)}`,
+    lines.at(-1) === `>< ${by}` && lines.indexOf(`>< ${T}`) === 2 && lines.length === 5 ? null : `lines ${J(lines)}`,
+    p.words === p.sections.reduce((n, s) => n + s.words, 0) + 4 ? null : `words ${p.words}`,   // (CHAPTER ONE and CHAPTER TWO are names she typed; "Title Page" is the app's)
+    styled.sections[0].name === 'Title Page' && !styled.sections[0].text.includes('#') ? null : `styled ${J(styled.sections[0].name)} ${J(styled.sections[0].text)}`,
+    left.sections[0].name === null && !left.sections[0].titlePage ? null : `left ${J(left.sections[0].name)}`,   // (two words: a short line, no prose to make the title a chapter)
+    long.sections[0].name === null ? null : `forty ${J(long.sections[0].name)}`,
+  ];
+});
+await check('H16', async () => { const p = await read('epubCover', 'The Salt Road.epub', H.epub()); return [p.behind.cover === true ? null : 'the cover is not said to stay behind', p.behind.pictures === 0 ? null : `${p.behind.pictures} pictures said to stay behind`]; });
+await check('H17', async () => {
+  // (Fable, Dec 27: the new Page's name starts as the title on her Title Page, else as the file's name; capitals that only say the file's name keep the file's letters)
+  const T = 'The Salt Road', by = `by ${H.AUTHOR}`, mid = { center: true };
+  const page = (rows) => H.front([...rows, [null]]);
+  const called = async (file, rows) => (await read('name ' + file, file, page(rows))).title;
+  const got = [
+    await called('Draft 3 FINAL (2).docx', [[T, mid], [by, mid]]),
+    await called('Draft.docx', [[by, mid], [T, mid]]),
+    await called('Draft.docx', [['Harbor Books', mid], [T, { style: 'Title' }], [by, mid]]),
+    await called('The Salt Road.docx', [[T.toUpperCase(), mid], [by, mid]]),
+    await called('Draft.docx', [[T.toUpperCase(), mid], [by, mid]]),
+    await called('Draft 3 FINAL (2).docx', [[T, mid], ['Second draft', {}]]),
+  ];
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:10 am: a title typed all in capitals is offered as a title has its capitals). As it stood:
+  //> const want = [T, T, T, T, T.toUpperCase(), 'Draft 3 FINAL (2)'];
+  const want = [T, T, T, T, T, 'Draft 3 FINAL (2)'];
+  return [J(got) === J(want) ? null : `names ${J(got)}`];
+});
+await check('H18', async () => {
+  // (Fable, Dec 27, 3:10: "THE LOW WATER WALL" is offered as "The Low Water Wall"; one word and the letters of a name stay as typed)
+  const mid = { center: true };
+  const rows = [
+    ['THE LOW WATER WALL', 'The Low Water Wall'], ['EXODUS', 'EXODUS'], ['NATO', 'NATO'], ['THE UFO FILES', 'The UFO Files'], ['TALES OF THE CITY', 'Tales of the City'],
+    ['HENRY VIII', 'Henry VIII'], ['MR. AND MRS. SMITH', 'Mr. and Mrs. Smith'], ['DUNE: THE SEQUEL', 'Dune: The Sequel'], ["THE KING'S SPEECH", "The King's Speech"],
+    ['THE 39TH STEP', 'The 39th Step'], ["O'BRIEN AT THE WELL-KNOWN WALL", "O'Brien at the Well-Known Wall"],
+  ];
+  const got = [];
+  for (const [T] of rows) got.push((await read('capitals ' + T, 'Draft.docx', H.front([[T, mid], [`by ${H.AUTHOR}`, mid], [null]]))).title);
+  const script = await read('capitals script', 'draft.fountain', new TextEncoder().encode('Title: THE LOW WATER WALL\nAuthor: R. Alder\n\nINT. HALL - DAY\n\nShe waits.\n'));
+  return [
+    J(got) === J(rows.map((r) => r[1])) ? null : `names ${J(got)}`,
+    script.name === 'The Low Water Wall' && script.title?.title === 'THE LOW WATER WALL' ? null : `script ${J(script.name)} ${J(script.title?.title)}`,   // (her Title Page keeps her capitals)
+  ];
+});
 
 const passed = NAMES.filter((n) => checks.get(n)).length;
 // (Fable, Dec 25: the shape the suite reads, scripts/verdict-shapes.mjs)

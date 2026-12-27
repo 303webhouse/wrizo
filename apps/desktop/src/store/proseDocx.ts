@@ -3,7 +3,7 @@ import { WORD_CAP, WORD_EDGE_TWIPS, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, m
 import type { PubAttach, PubPlan, PaperGuide } from '../reorg/publishingText';
 import { KIND_LEVELS, type NumberKind } from './markRuns';
 import { placeInk } from './inkMarks';
-import { bookMargins, hersOf, isBook, notesAt, shortForCap, smallFirst, splitCap, XE_CHARS, XE_SPLIT, xeNumber, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg, type WordIndexPlan, type XeMark } from './proseDoc';
+import { HEADING_POINTS, bookMargins, hersOf, isBook, notesAt, shortForCap, smallFirst, splitCap, XE_CHARS, XE_SPLIT, xeNumber, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg, type WordIndexPlan, type XeMark } from './proseDoc';
 
 // WORD (.docx) FOR PROSE (D7; Fable accepted the plan Dec 2, 3:00 am: no package - a .docx is a zip of a few XML files, written here by hand and escaped, zipped by store/zipStore.ts; US Letter, her margins, line spacing, page numbers, header and foot
 // as her Page Setup says (Nick, Dec 19: the export honours them; a Section that differs from the one before starts a new page with its own), and nothing she did not write: no author, no comments unless she ticked hers (store/commentAnchors.ts), no tracked changes unless she asked to show hers (store/trackedDoc.ts), no date). Her footnotes and endnotes are Word's own notes (Fable, Dec 3, 3:18 am). Pure: no store, no React. What goes in the file, and in what order, is
@@ -87,7 +87,7 @@ function openedIn(b: Block, line: number, room: number, face = WORD_FACE, points
   };
 }
 
-export function para(b: Block, line: number, sect = '', real: number | null = null, room = 9360, quiet = false): string {
+export function para(b: Block, line: number, sect = '', real: number | null = null, room = 9360, quiet = false, /** a head's room over and under it, in twips (`written` below) */ head?: [number, number]): string {
   const style = b.heading ? `Heading${b.heading}` : b.quote ? 'Quote' : b.bullet || b.list || b.num ? 'ListParagraph' : '';
   // N-2: a numbered line is its counted label, a tab, then the words, hung at its level (a literal label, not Word's own count: Start At, Carry On and the outline's 1.2.3. are the page's count and Word would count them its own way)
   const left = b.num ? (b.num.level + 1) * 720 + (b.block ? b.block * 720 : 0) : b.block ? b.block * 720 : b.depth ? b.depth * 360 : 0;
@@ -105,6 +105,8 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   if (b.tabStop) p.push(`<w:tabs><w:tab w:val="right" w:pos="${b.tabStop}"/></w:tabs>`);
   // a manuscript's block brings Word's own spacing element (store/submissionFiles.ts)
   if (b.spacing) p.push(b.spacing);
+  // A HEAD (Fable, Dec 27): its own room over and under, single, so her line spacing is never multiplied into the room under a name
+  else if (head) p.push(`<w:spacing w:before="${head[0]}" w:after="${head[1]}" w:line="240" w:lineRule="auto"/>`);
   else if (b.more) p.push(`<w:spacing w:after="${b.more}"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);   // (a poem's white space, in twips by now: `written` below)
   else if (b.single) p.push(`<w:spacing${b.blank ? ' w:before="276"' : ''} w:after="0" w:line="240" w:lineRule="auto"/>`);
   else if (b.toc && !b.toc.last) p.push(`<w:spacing w:after="0"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
@@ -407,6 +409,14 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
   const breaks = split ? new Map<number, string>(runs_.slice(0, -1).map((r) => [r.to, sect(r.sec, false, r)]))
     : new Map<number, string>(doc.pages.slice(0, -1).map((_, k) => [lastOf(k), sect(k, false)]));
   const lastRun = runs_[runs_.length - 1]!;
+  // a head's room (Fable, Dec 27): one and a half times its size over it and half under, in twips; nothing over it at the head of a sheet, nor where it is a heading of hers straight under another head
+  const flowing = new Set(split ? starts_.filter((_from, n) => runs_[n]!.flows) : []);
+  const headTwips = (b: Block, i: number): [number, number] => {
+    const points = b.lines[0]?.find((s) => !s.note && !s.cm)?.points ?? HEADING_POINTS[b.heading! - 1]!;
+    const top = i === 0 || !!b.fresh || !!doc.blocks[i - 1]?.figure?.sheet || (breaks.has(i - 1) && !flowing.has(i));
+    const under = !!doc.blocks[i - 1]?.headRoom && !b.mark?.startsWith('Name');
+    return [top || under ? 0 : Math.round(points * 30), Math.round(points * 10)];
+  };
   const lastSect = (): string => (split ? sect(lastRun.sec, true, lastRun) : sect(doc.pages.length - 1, true));
   const lists = wordLists(doc.blocks);
   const images: Uint8Array[] = [];
@@ -439,7 +449,7 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     if (!b.figure) {
       if (b.steps) return verseOf(laid, b.steps, line, sect, room, quiet, s, images);
       const open = laid.opening ? openedIn(laid, line, room, doc.face, doc.size ?? doc.normal) : null;
-      const xml = para(open?.rest ?? laid, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet);
+      const xml = para(open?.rest ?? laid, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet, b.headRoom ? headTwips(b, i) : undefined);
       return (open?.cap ?? '') + (b.ink ? inked(xml, b, line, room, images) : xml);
     }
     // a figure's own paragraphs are no lines of a poem

@@ -14,7 +14,7 @@ export interface FactsIn {
   /** the Project it is a Section of, when she made one */
   set: { kind?: string; title: string } | null;
   /** every Section that could go out, in order */
-  parts: ReadonlyArray<{ id: string; name: string; words: number; plain?: boolean; titlePage?: true; sheet?: TitleSheetFields }>;
+  parts: ReadonlyArray<{ id: string; name: string; words: number; plain?: boolean; titlePage?: true; sheet?: TitleSheetFields; headline?: true; listed?: string; /** false: the manuscript leaves it behind (reorg/submissionOut.ts) */ goes?: boolean }>;
   /** the Sections ticked (null: every one) */
   ids: readonly string[] | null;
 }
@@ -43,8 +43,9 @@ export function factsOf({ pageType, menuType, style, set, parts, ids }: FactsIn)
   // A book: her Project says so, or its Sections are chapters, or it has a Title Page over more than one Section
   const book = !!set && (set.kind === 'book' || body.some((p) => CHAPTER.test(p.name.trim())) || (parts.some((p) => p.titlePage) && body.length > 1));
   const own = set ? (set.title !== 'Untitled' ? set.title : '') : parts[0]?.name ?? '';
+  const headline = body.find((p) => p.headline && p.listed)?.listed;   // her Headline goes out as the title (Fable, Dec 27, 4:05)
   return {
-    offered, book, sheet, title: sheet?.title.trim() || own.trim() || null, words: body.reduce((n, p) => n + p.words, 0),
+    offered, book, sheet, title: sheet?.title.trim() || headline || own.trim() || null, words: body.reduce((n, p) => n + (p.goes === false ? 0 : p.words), 0),   // (what goes: not the Front Matter it leaves behind)
     asks: { name: !sheet?.author.trim(), contact: !sheet?.contact.some((l) => l.trim()) },
   };
 }

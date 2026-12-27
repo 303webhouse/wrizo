@@ -35,8 +35,8 @@ export function FileArt({ kind }: { kind: ArtKind }) {
   return (
     <svg className="wz-export-art" data-export-art={kind} viewBox="-2 -2 84 82" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
       {body}
-      <rect className="wz-export-band" x="0" y="52" width={word.length * 8.2 + 10} height="17" />
-      <text x="5" y="65" fontSize="12" fontWeight="600" letterSpacing=".5" fill="currentColor" stroke="none">{word}</text>
+      <rect className="wz-export-band" x="0" y="52" width={word.length * 8.2 + 13} height="17" />
+      <text className="wz-export-tag" x="5" y="65" fontSize="12" fontWeight="600" letterSpacing=".5" fill="currentColor" stroke="none">{word}</text>
     </svg>
   );
 }
