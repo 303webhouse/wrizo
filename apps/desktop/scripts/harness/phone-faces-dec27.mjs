@@ -13,7 +13,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-faces');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
-const WANT = 4;
+const WANT = 6;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])) };
@@ -24,7 +24,7 @@ const row = (id, day, more) => ({ id, text: '', projectId: null, source: 'page',
 const SIL = { v: 1, face: 'plain', hair: 'bob', beard: 'none', hat: 'none', build: 'slight', clothes: 'cloak', item: 'none' };
 const def = { id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, cardKindDef: { id: 'person', name: 'Person', fields: [{ id: 'portrait', name: 'Portrait', type: 'link' }] } };
 const who = (id, text, y, more = {}) => ({ id, kind: 'text', x: 0.05, y, w: 0.4, h: 0.12, z: 1, text, cardKind: 'person', fields: { portrait: { e: '', sil: SIL } }, ...more });
-put('journalEntries', row('b-varn', 23, { pageType: 'board', text: 'People of Varn', boxes: [def, who('maren', 'Maren Oake', 0.05), who('jory', 'Jory Oake', 0.2), who('ilse', 'Brother Ilse the Hull-Counter of Varn', 0.35), { id: 'note', kind: 'text', x: 0.5, y: 0.05, w: 0.4, h: 0.12, z: 2, text: 'The ferry runs at six.' }] }));
+put('journalEntries', row('b-varn', 23, { pageType: 'board', text: 'People of Varn', boxes: [def, who('maren', 'Maren Oake', 0.05), who('jory', 'Jory Oake', 0.2), who('ilse', 'Brother Ilse the Hull-Counter of Varn', 0.35), who('hesper', 'Hesper Oake', 0.5, { fields: { portrait: { e: '', face: { v: 1, head: 'square' } } } }), { id: 'note', kind: 'text', x: 0.5, y: 0.05, w: 0.4, h: 0.12, z: 2, text: 'The ferry runs at six.' }] }));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 function serve() {
   const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
@@ -65,22 +65,33 @@ try {
     await open('#/board/b-varn', "document.querySelector('.mc-facecard svg')");
     const wall = await js("[...document.querySelectorAll('.mc-boardcards [data-card]')].map((e) => { const f = e.querySelector('.mc-face'), n = e.querySelector('.mc-face-name'), r = e.getBoundingClientRect(), a = f?.getBoundingClientRect(); return { id: e.dataset.card, drawn: !!f?.querySelector('svg'), square: a ? Math.abs(a.width - a.height) <= 1 && a.width >= r.width - 3 && Math.abs(a.top - r.top) <= 5 : null, oneLine: n ? n.getBoundingClientRect().height < 40 && n.scrollHeight <= n.clientHeight + 1 : null, words: e.textContent.trim().slice(0, 20) }; })");
     await shot('wall');
-    ok('FC1 on the wall a person is their face from the top of the Card, the name on one line under it; a Card with no picture stays as it is', ['maren', 'jory', 'ilse'].every((id) => wall.some((c) => c.id === id && c.drawn && c.square && c.oneLine)) && wall.some((c) => c.id === 'note' && c.square === null && /ferry runs/.test(c.words)), wall);
+    ok('FC1 on the wall a person is their face from the top of the Card, the name on one line under it; a Card with no picture stays as it is', ['maren', 'jory', 'ilse', 'hesper'].every((id) => wall.some((c) => c.id === id && c.drawn && c.square && c.oneLine)) && wall.some((c) => c.id === 'note' && c.square === null && /ferry runs/.test(c.words)), wall);
     await open('#/note', "document.querySelector('[data-row4]')");
     await js("document.querySelector('[data-row4] [data-menu]').click(); null"); await sleep(500);
     await js("document.querySelector('[data-menu-row=\"open\"]').click(); null"); await sleep(2500);
     const tile = await js("document.querySelectorAll('[data-open-tile=\"b-varn\"] .mc-faces .mc-face svg').length");
     await shot('open');
-    ok('FC2 in Open a Board of people is its faces', tile === 3, tile);
+    ok('FC2 in Open a Board of people is its faces, four at most', tile === 4, tile);
     await open('#/library/docs', "document.querySelector('[data-board=\"b-varn\"]')");
     const standing = await js("document.querySelectorAll('[data-board=\"b-varn\"] .mc-faces .mc-face svg').length");
     await shot('pages');
-    ok('FC3 and in Pages', standing === 3, standing);
+    ok('FC3 and in Pages', standing === 4, standing);
     await open('#/board/b-varn', "document.querySelector('[data-card=\"maren\"]')");
     await js("document.querySelector('[data-card=\"maren\"]').click(); null"); await until("document.querySelector('[data-mc-own]')"); await sleep(2000);
     const person = await js("(() => { const n = document.querySelector('.mc-bigname'), r = document.createRange(); if (!n) return null; r.selectNodeContents(n); return { back: document.querySelector('[data-back]')?.textContent.trim(), name: n.textContent, left: Math.round(r.getBoundingClientRect().left), says: document.querySelector('[data-mc-person]')?.textContent || '' }; })()");
     await shot('person');
     ok('FC4 a person\'s Card: back and where she came from, the name at the left margin, and no Lines where no line names them', !!person && person.back === 'People of Varn' && person.name === 'Maren Oake' && person.left === 24 && !/Lines|No lines/.test(person.says), person);
+    const own = await js("(() => { const card = document.querySelector('[data-mc-own]'), f = card.querySelector('.mc-face'), c = card.getBoundingClientRect(), a = f?.getBoundingClientRect(); return f ? { card: Math.round(c.width), w: Math.round(a.width), h: Math.round(a.height), top: Math.round(a.top - c.top), drawn: !!f.querySelector('svg') } : null; })()");
+    ok('FC5 on her own Card the face fills the width, square, from its top', !!own && own.drawn && own.w >= own.card - 3 && Math.abs(own.w - own.h) <= 1 && own.top <= 3, own);
+    // by day and by night: the kept face's own picture, and the paper behind it
+    const lit = async (scheme) => {
+      await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+      await open('#/board/b-varn', "document.querySelector('[data-card=\"hesper\"] svg[data-face] image')");
+      await shot(`wall-${scheme}`);
+      return js("(async () => { const svg = document.querySelector('[data-card=\"hesper\"] svg[data-face]'); if (!svg) return null; const img = new Image(); img.src = svg.querySelector('image').getAttribute('href'); await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let blue = 0, n = 0; for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 200) { blue += d[i + 2] - d[i]; n++; } return { blue: n ? Math.round(blue / n) : 0, n, paper: getComputedStyle(svg).backgroundColor }; })()");
+    };
+    const day = await lit('light'), night = await lit('dark');
+    ok('FC6 by night the face is lit by the moon, on a dim paper; by day as before', !!day && !!night && night.blue > day.blue + 15 && day.paper === 'rgb(247, 243, 232)' && night.paper === 'rgb(43, 58, 85)', { day, night });
   });
 } catch (e) { console.log(`FAIL  the walk stopped: ${e.message}`); } finally { server.close(); }
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
