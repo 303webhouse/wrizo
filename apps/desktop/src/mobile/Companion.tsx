@@ -269,11 +269,11 @@ export function Companion(): ReactNode {
         {r.at === 'note' && <PhoneNote key={noteSeq} t={t} untitled={words.untitled} notesName={words.notebook} fresh={wantsFresh.current} onStood={() => { wantsFresh.current = false; }} onBlank={setNoteBlank} quiet={photoFirst} shot={rowShot} onShot={() => setRowShot(null)} onFresh={newNote} onLost={setLost} />}
         {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={getJournalEntry(r.id)?.pageSettings?.name?.trim() || nameOnDoc(r.id, words.untitled)} onLeave={leavePage} />}
         {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
-        {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
+        {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} anew={anew} />}
         {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} />}
-        {r.at === 'library' && <Library t={t} words={words} tab={r.tab} />}
+        {r.at === 'library' && <Library t={t} words={words} tab={r.tab} anew={anew} />}
         {r.at === 'project' && <ProjectScreen t={t} words={words} id={r.id} />}
-        {r.at === 'find' && <Find t={t} words={words} q={r.q} />}
+        {r.at === 'find' && <Find key={r.q} t={t} words={words} q={r.q} anew={anew} />}
         {r.at === 'doc' && <Doc key={r.id} t={t} words={words} route={r} />}
         {r.at === 'board' && <Board t={t} words={words} route={r} waiting={waiting} />}
         {r.at === 'card' && <Card t={t} words={words} board={r.board} box={r.box} />}
@@ -374,7 +374,7 @@ function Nothing({ t }: { t: T }): ReactNode {
 }
 
 // ---- Desk, as the test version lays it out: Find at the top; notes still waiting; Pinned; Recent Docs and Boards together, newest first; the Mobile Board at the end ----
-function Desk({ t, words, waiting, rail, onSend }: { t: T; words: Words; waiting: WaitingNote[]; rail: unknown; onSend: (docId: string) => void }): ReactNode {
+function Desk({ t, words, waiting, rail, onSend, anew }: { t: T; words: Words; waiting: WaitingNote[]; rail: unknown; onSend: (docId: string) => void; /** the new phone: this is Menu > Open */ anew: boolean }): ReactNode {
   const mobile = findMobileBoard();
   const onDesk = onDeskDoc(words.untitled);   // the Doc she was last working in at the desk
   const pinned = pinnedLines(rail, words.notebook, words.root);
@@ -387,15 +387,15 @@ function Desk({ t, words, waiting, rail, onSend }: { t: T; words: Words; waiting
   ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 8);
   return (
     <>
-      <header className="mc-head">
+      {anew ? <Head t={t} title={t('mobileOpen')} back={false} /> : <header className="mc-head">
         <div className="mc-top mc-brandbar">
           <h1 className="mc-brand">WRIZO</h1>
           <button type="button" className="mc-ib mc-find-door" data-find aria-label={t('mobileFind')} onClick={() => go('library', 'docs')}><Icon name="search" /></button>
         </div>
-      </header>
+      </header>}
       <div className="mc-body">
-        <button type="button" className="mc-btn mc-solid mc-write-door" data-write onClick={() => go('write')}><Icon name="write" /><span>{t('mobileWrite')}</span></button>
-        <ul className="mc-list mc-notes-door"><li><button type="button" className="mc-row mc-line" data-notes onClick={() => go('notes')}><Icon name="note" /><Named name={t('drawerPlaceNotes')} /><span className="mc-chev"><Icon name="chevron" size={20} /></span></button></li></ul>
+        {!anew && <button type="button" className="mc-btn mc-solid mc-write-door" data-write onClick={() => go('write')}><Icon name="write" /><span>{t('mobileWrite')}</span></button>}
+        {!anew && <ul className="mc-list mc-notes-door"><li><button type="button" className="mc-row mc-line" data-notes onClick={() => go('notes')}><Icon name="note" /><Named name={t('drawerPlaceNotes')} /><span className="mc-chev"><Icon name="chevron" size={20} /></span></button></li></ul>}
         {waiting.length > 0 && <WaitingList t={t} notes={waiting} />}
         {onDesk && (
           <Section title={t('mobileOnDesk')}>
@@ -465,11 +465,11 @@ function Notes({ t, words, waiting }: { t: T; words: Words; waiting: WaitingNote
 }
 
 // ---- Library: Find, then Projects · Pages · Shelf, in the desk rail's order (Nick, Dec 4) ----
-function Library({ t, words, tab }: { t: T; words: Words; tab: Tab }): ReactNode {
+function Library({ t, words, tab, anew }: { t: T; words: Words; tab: Tab; anew: boolean }): ReactNode {
   const tabs: Array<[Tab, DeskTermId]> = [['projects', 'mobileProjects'], ['docs', 'mobileDocs'], ['unfiled', 'mobileUnfiled']];
   return (
     <>
-      <Head t={t} title={t('mobileLibrary')} back={false}>
+      <Head t={t} title={t(anew ? 'mobilePages' : 'mobileLibrary')} back={false}>
         <FindBox t={t} />
         <div className="mc-seg mc-thirds" role="tablist">
           {tabs.map(([id, word]) => <button key={id} role="tab" type="button" aria-selected={tab === id} className="mc-tab" data-tab={id} onClick={() => turn('library', id)}>{t(word)}</button>)}
@@ -484,12 +484,12 @@ function Library({ t, words, tab }: { t: T; words: Words; tab: Tab }): ReactNode
   );
 }
 /** The Find box keeps her letters to itself, so the lists under it are not drawn again for each one. */
-function FindBox({ t }: { t: T }): ReactNode {
-  const [q, setQ] = useState('');
+function FindBox({ t, was = '', focus = false }: { t: T; /** what she last asked for */ was?: string; focus?: boolean }): ReactNode {
+  const [q, setQ] = useState(was);
   return (
     <form className="mc-find" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) go('find', q.trim()); }}>
       <Icon name="search" size={20} />
-      <input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('mobileFind')} aria-label={t('mobileFind')} />
+      <input type="search" autoFocus={focus} enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('mobileFind')} aria-label={t('mobileFind')} />
     </form>
   );
 }
@@ -515,15 +515,15 @@ function ProjectScreen({ t, words, id }: { t: T; words: Words; id: string }): Re
   );
 }
 
-function Find({ t, words, q }: { t: T; words: Words; q: string }): ReactNode {
+function Find({ t, words, q, anew }: { t: T; words: Words; q: string; /** the new phone: this is Menu > Search, one field with its results */ anew: boolean }): ReactNode {
   const hits = useMemo(() => findLines(q, words.untitled), [q, words.untitled]);
   const kinds: Record<'doc' | 'board' | 'card' | 'note', DeskTermId> = { doc: 'mobileDoc', board: 'mobileBoard', card: 'mobileCard', note: 'drawerPlaceNotes' };
   return (
     <>
-      <Head t={t} title={`${t('mobileFind')}: ${q}`} />
+      <Head t={t} title={anew ? t('mobileSearch') : `${t('mobileFind')}: ${q}`}>{anew && <FindBox t={t} was={q} focus={!q} />}</Head>
       <div className="mc-body">
         <ul className="mc-list">{hits.map((h) => <Row key={h.key} name={h.label} kind={[t(kinds[h.kind]), h.where].filter(Boolean).join(' · ')} onClick={() => go(...h.to)} />)}</ul>
-        {hits.length === 0 && <p className="mc-dim">{t('mobileNoResults')}</p>}
+        {hits.length === 0 && !(anew && !q) && <p className="mc-dim">{t('mobileNoResults')}</p>}
       </div>
     </>
   );

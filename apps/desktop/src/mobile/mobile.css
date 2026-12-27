@@ -415,8 +415,8 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-dress='plateau'] { --ph-bf: #33261a; --ph-bi: #efe4cb; --ph-bs: #7a6850; --ph-bl: #56632e; --ph-ble: #efe4cb; --ph-tx: #efe4cb; --ph-fog: rgba(22, 14, 9, .9); }
 @media (prefers-color-scheme: light) { :root[data-dress='plateau'] { --ph-bf: #46512a; --ph-bi: #f6eeda; --ph-bs: #e9dfc6; --ph-bl: #6d7c3c; --ph-ble: #e9dfc6; --ph-tx: #33401f; --ph-fog: rgba(243, 237, 225, .92); } }
 :root[data-dress='flux'] { --ph-bf: #04131c; --ph-bi: #ddf5fc; --ph-bs: #2ba9d6; --ph-bl: #0b3346; --ph-ble: #00c2ff; --ph-tx: #e7f4f1; --ph-fog: rgba(1, 8, 12, .88); }
-:root[data-nomad] { --ph-bf: transparent; --ph-bi: #f0e9d6; --ph-bs: #f0e9d6; --ph-bl: rgba(240, 233, 214, .2); --ph-ble: #ff9800; --ph-tx: #f0e9d6; --ph-fog: rgba(18, 6, 7, .9); }
-@media (prefers-color-scheme: light) { :root[data-nomad] { --ph-bi: #2a2a18; --ph-bs: #2a2a18; --ph-bl: rgba(42, 42, 24, .14); --ph-ble: #a34f00; --ph-tx: #2a2a18; --ph-fog: rgba(245, 234, 216, .92); } }
+:root[data-nomad] { --ph-bf: transparent; --ph-bi: #f0e9d6; --ph-bs: #f0e9d6; --ph-bl: rgba(240, 233, 214, .2); --ph-ble: #ff9800; --ph-tx: #f0e9d6; --ph-fog: rgba(20, 24, 28, .9); }
+@media (prefers-color-scheme: light) { :root[data-nomad] { --ph-bi: #2a2a18; --ph-bs: #2a2a18; --ph-bl: rgba(42, 42, 24, .14); --ph-ble: #a34f00; --ph-tx: #2a2a18; --ph-fog: rgba(243, 244, 245, .92); } }
 
 .mc-shell.mc-has-row .mc-main { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 .mc-shell.mc-has-row p.mc-lost { bottom: calc(150px + env(safe-area-inset-bottom)); }
@@ -500,7 +500,8 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-shell button.mc-note-kept:disabled { cursor: default; }
 .mc-note-kept:not(.mc-note-desk) svg { transform: rotate(90deg); }   /* it opens downwards, as drawn */
 .mc-shell button.mc-note-plus { margin-left: auto; }
-.mc-note-photo { padding: 0 18px; }
+.mc-note-photo { position: relative; padding: 0 18px; min-height: 56px; }
+.mc-shell button.mc-note-unshot { position: absolute; top: 4px; right: 18px; background: var(--mc-surf); border: 1px solid var(--mc-line2); border-radius: 50%; }
 .mc-note-photo img { display: block; max-width: 100%; max-height: 40vh; margin: 4px auto 0; }
 .mc-note-says { padding: 0 18px; font: 15px var(--mc-ui); }
 .mc-shell textarea.mc-note-words { flex: 1; width: 100%; min-height: 40vh; resize: none; border: 0; border-radius: 0; outline: none; background: none; padding: 8px 18px 16px; color: var(--mc-tx); font-family: var(--mc-prose); font-size: var(--mc-hers); line-height: 1.6; }

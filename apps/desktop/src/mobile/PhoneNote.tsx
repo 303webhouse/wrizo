@@ -111,7 +111,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, onBlank, qui
         )}
         {something && <button type="button" className="mc-ib mc-note-plus" data-note-plus aria-label={t('mobileNewNote')} title={t('mobileNewNote')} onClick={onFresh}><Icon name="plus" /></button>}
       </div>
-      {picture && <div className="mc-note-photo"><img data-note-photo src={picture} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => { keeping.current!.noPicture(); setPicture(null); }}>{t('mobileRemovePhoto')}</button></div>}
+      {picture && <div className="mc-note-photo"><img data-note-photo src={picture} alt={t('mobilePhoto')} /><button type="button" className="mc-ib mc-note-unshot" data-photo-remove aria-label={t('mobileRemovePhoto')} title={t('mobileRemovePhoto')} onClick={() => { keeping.current!.noPicture(); setPicture(null); }}><Icon name="x" /></button></div>}
       {says && <p role="alert" className="mc-note-says">{t(says)}</p>}
       <textarea data-note-text data-curls="" className="mc-note-words" autoFocus={!quiet} aria-label={t('mobileNoteLabel')} value={text} onChange={(e) => setText(e.target.value)} />
       {choosing && (
