@@ -64,7 +64,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   const title = (entry && planName(entry, t('cascadePlanOwnSuffix'))) || boardName(entry?.text, t('reorgUntitled'));
   const ref = useRef<HTMLDivElement>(null);
   // everybody kept on this Board with a Face, in the Board's own order; `others`: those on it with none
-  const people = useMemo(() => (entry ? peopleRows({ id: entryId, name: title, boxes: entry.boxes }, []) : []), [entry, entryId, title]);
+  const people = useMemo(() => (entry ? peopleRows({ id: entryId, name: title, boxes: liveBoxes(entry.boxes ?? []) }, []) : []), [entry, entryId, title]);
   const cast = useMemo(() => people.flatMap((r) => { const who = faceOf(r.kept); return who ? [{ who, name: r.name }] : []; }), [people]);
   const others = people.length - cast.length;
   const [way, setWay] = useState<Way>(() => (sheets.length ? 'pdf' : 'cast'));

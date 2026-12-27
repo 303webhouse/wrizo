@@ -53,7 +53,7 @@
 .wz-faces-name{ display:block; padding:3px 2px 0; font-size:calc(var(--sz-menu-row-words) - 1px); line-height:1.25; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 /* a choice's name stands whole, on one line or two; the thing's own name under it is shown for the one they have on and the one under the pointer or the keys, so the wall stays calm (Fable, Dec 27, 3:13 am);
    it wraps and is never cut; a tile too narrow for it leaves it to the press's title */
-.wz-faces-picks .wz-faces-name{ white-space:normal; overflow:visible; overflow-wrap:anywhere; }
+.wz-faces-picks .wz-faces-name{ white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
 .wz-faces .wz-faces-picks .wz-faces-face{ container-type:inline-size; }
 .wz-faces-note{ display:block; padding:0 2px 2px; font-size:calc(var(--sz-menu-row-words) - 2px); line-height:1.2; text-align:center; color:var(--text-mid); white-space:normal; visibility:hidden; }
 .wz-faces-picks .wz-faces-face[aria-pressed='true'] .wz-faces-note, .wz-faces-picks .wz-faces-face:hover .wz-faces-note, .wz-faces-picks .wz-faces-face:focus-visible .wz-faces-note{ visibility:visible; }

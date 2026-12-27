@@ -61,6 +61,8 @@ const KNOWN = [
   ['nomad/sky/choose.ts', "words: words.split(' ')", "readRow: the words a constellation answers to, out of the app's own book, not a count of any page"],
   // (PRESETS-B, Dec 27: Fable's trial join, 12:34 am)
   ['reorg/find/findPresets.ts', "x.name.toLowerCase().split(/\\s+/)", "toolWordsOf: a TOOL's name split into the words it goes by (\"script\" is New Script's), not a count of any page"],
+  // (Dec 27, INK: The Cast, Together)
+  ['studio/faces/castPicture.ts', 'name.split(/\\s+/)', "linesOf: a person's NAME broken over two lines under their feet, not a count of any page"],
 ];
 const SURFACES = ['components/FirstRunGate.tsx', 'components/HomeFlow.tsx', 'components/ScriptEditor.tsx', 'components/Sliver.tsx', 'pages/JournalEntry.tsx', 'pages/PageEditor.tsx', 'pages/QuickSprint.tsx'];
 

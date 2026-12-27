@@ -4,7 +4,7 @@
 //   CA3 the press gives a PNG of that picture under the Board's name, its names in the face the app carries (Source Sans 3)
 //   CA4 the tick takes the names off (the picture is shorter) and puts them back
 //   CA5 on clear ground the corner is clear; on paper it is not
-//   CA6 a cast drawn as Linocut is pictured as Linocut
+//   CA6 a cast drawn as Linocut is pictured as Linocut where the switch is on (store/facesGate.ts HAND_KEPT); off, as Graphic Novel: its line says which
 //   CA7 a Board with no Face and no Sheet answers with no window, as before
 //   CA8 the picture has the middle and the right columns, at the top; the choices, the name and the press stand under it (3:13 am)
 // Run: node scripts/harness/faces-together-dec27.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures (the two PNGs among them).
@@ -20,6 +20,8 @@ const built = await esbuild.build({ stdin: { contents: "export * from './studio/
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// the switch of a cast's hand (Fable, Dec 27, 3:45 am: off, everybody is Graphic Novel by design)
+const HAND = /export const HAND_KEPT: boolean = true;/.test(fs.readFileSync(path.join(SRC, 'store', 'facesGate.ts'), 'utf8'));
 const checks = [], EXPECTED = 8;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const keep = (name, bytes) => { if (!FRAMES) return; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, name), bytes); };
@@ -57,7 +59,8 @@ await withHarness(async (app) => {
   await ev(`${Object.entries(boards).map(([id, [name, boxes]]) => `window.wrizoCreateJournalPage(${J({ id, pageType: 'board', text: name, boxes, createdAt: T, origin: 'loose', source: 'page' })});`).join(' ')} window.wrizoFlushNow(); null`);
   await sleep(400);
   // what a press would download is kept to be read
-  await ev("window.__blobs = []; window.__names = []; const made = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { window.__blobs.push(b); return made(b); }; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) window.__names.push(this.download); return click.call(this); }; null");
+  // (the file, not the first PNG the window makes: a Card's small face on the Board is one too)
+  await ev("window.__files = []; const byUrl = new Map(), made = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = made(b); byUrl.set(u, b); return u; }; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) window.__files.push({ name: this.download, blob: byUrl.get(this.href) }); return click.call(this); }; null");
 
   await toBoard('cast');
   await exportUp(); await pictured(); await sleep(900);
@@ -70,7 +73,7 @@ await withHarness(async (app) => {
   ok('CA2: the preview is the picture, wider than tall with somebody in each sixth of it; the names stand in the Board\'s order', !!paper && paper.w > paper.h * 1.6 && paper.sixths.every((n) => n > 40) && J(head.rows) === J(SIX.map((s) => s[0])), { paper, rows: head.rows });
   await ev("window.__written = []; const write = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (words, ...at) { window.__written.push([words, this.font]); return write.call(this, words, ...at); }; null");
   await press('[data-export-window] [data-export-go]', 2500);
-  const file = await ev("(async () => { const b = window.__blobs.find((x) => x.type === 'image/png'); if (!b) return null; const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return { b64: btoa(s), name: window.__names.at(-1) ?? null, said: document.querySelector('[data-export-said]')?.textContent ?? '' }; })()");
+  const file = await ev("(async () => { const f = window.__files.find((x) => x.name.endsWith('.png') && x.blob); if (!f) return null; const b = f.blob; const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return { b64: btoa(s), name: f.name, said: document.querySelector('[data-export-said]')?.textContent ?? '' }; })()");
   const png = file ? Buffer.from(file.b64, 'base64') : null;
   if (png) keep('cast-together-graphic-novel.png', png);
   const written = await ev("({ fonts: window.__written.map(([, f]) => f), words: window.__written.map(([w]) => w).join(' '), had: document.fonts.check('600 34px \"Source Sans 3 Variable\"') })");
@@ -91,8 +94,8 @@ await withHarness(async (app) => {
   await exportUp(); await pictured(); await sleep(900);
   const lino = await read();
   const linoFile = await ev("(() => { const c = document.querySelector('[data-export-cast-picture] canvas'); return c ? c.toDataURL('image/png').split(',')[1] : null; })()");
-  if (linoFile) keep('cast-together-linocut.png', Buffer.from(linoFile, 'base64'));
-  ok('CA6: a cast drawn as Linocut is pictured as Linocut, on its own paper', !!lino && lino.corner[3] === 255 && J(lino.corner) !== J(paper.corner), { lino: lino?.corner, novel: paper.corner });
+  if (linoFile && HAND) keep('cast-together-linocut.png', Buffer.from(linoFile, 'base64'));
+  ok(HAND ? 'CA6: a cast drawn as Linocut is pictured as Linocut, on its own paper (HAND_KEPT on)' : 'CA6: with HAND_KEPT off, a cast kept as Linocut is pictured as Graphic Novel, by design', !!lino && lino.corner[3] === 255 && (J(lino.corner) !== J(paper.corner)) === HAND, { lino: lino?.corner, novel: paper.corner, HAND });
 
   await toBoard('bare');
   const up = await exportUp();
