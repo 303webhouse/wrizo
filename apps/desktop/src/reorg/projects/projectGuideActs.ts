@@ -80,7 +80,8 @@ export function startProject(typeId: string, structure: string | null, planTick:
     const script = screenplay ? createEmptyScriptDoc() : null;
     const born = birth(mintUnbornId(), readDescriptor(unbornHref({ binderId: set.id }).split('?')[1] ?? ''), script ? { pageType: 'script', script, text: serializeScriptDoc(script) } : { text: '' });
     // the Page's own Sections: the Pages preset's act, or the same act with the appendix's names; a blank Page keeps its one empty Section
-    if (preset) applyPreset(born.id, preset.id);
+    // (a term paper opens on its Title Page, where she picks the style: it is not born with the Class Essay's guide)
+    if (preset) applyPreset(born.id, preset.id, p.titlePage ? 'none' : undefined);
     else if (p.sections) applyQuickPreset(born.id, p.sections.join('\n'));
     if (p.titlePage) addSpecialPart(born.id, 'title');
     const doc = ensureDoc(born.id);

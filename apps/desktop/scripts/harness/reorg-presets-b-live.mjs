@@ -195,7 +195,9 @@ async function menuLaws(app, leg, tag, w, loads) {
     await app.evalJs(`document.querySelector('[data-doc-menu] [data-preset-pick=${q(id)}]')?.click(); null`); await sleep(900);
     // the names as the Doc stores them (the list shows "Part 1" for a Doc of one Part, by its own rule: parts.length > 1 ? name : "Part n"), and the list itself where there are several
     const names = await app.evalJs(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${q('pb-' + leg + '-' + id)}); const P = window.wrizoParts; return e && P ? P.partsOfDoc(e.projectId).map((p) => p.name) : null; })()`);
-    const want = KINDS.presetParts(preset, 'none');
+    // SUPERSEDED (PRESETS-B, Dec 27: a paper is born with its guide, and a guide picked brings its first page; Fable, Dec 27, 5:30). As it stood:
+    //> const want = KINDS.presetParts(preset, 'none');
+    const want = KINDS.bornParts(preset);
     const shown = await app.evalJs("(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); return l ? [...l.querySelectorAll('.reorg-parts-name')].map((x) => (x.textContent || '').replace(/\\s+/g, ' ').trim()) : null; })()");
     // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Machina's Part reads Section too, as Arbor's already did): the original, verbatim:
     // const shownOk = want.length === 1 ? JSON.stringify(shown) === JSON.stringify([leg === 'arbor' ? 'Section 1' : 'Part 1']) : JSON.stringify(shown) === JSON.stringify(want);

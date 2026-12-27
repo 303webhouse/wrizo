@@ -71,11 +71,13 @@ try {
     const turned = await read();
     ok('B3 MLA picked on a Literature Review: its empty Title Page becomes the Heading Block, and the sources are Works Cited', said && turned.guide === 'mla' && turned.names[0] === 'Heading Block' && turned.ids[0] === review.ids[0] && turned.names.at(-1) === 'Works Cited' && turned.names.length === review.names.length, { said, turned });
 
+    // (a Report's guide is chosen in Page Settings: Find offers it on a paper alone)
+    const settings = async (guide) => { await press('[data-category="settings"]', 1200); const set = await ev(`(() => { const el = document.querySelector('[data-style-guide-row]'); if (!el) return false; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, ${J(guide)}); el.dispatchEvent(new Event('change', { bubbles: true })); window.wrizoFlushNow(); return true; })()`); await sleep(900); for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(400); return set; };
     await make('report', 'Report');
     const report = await read();
-    await pick('mla');
+    await settings('mla');
     const brought = await read();
-    await pick('apa');
+    await settings('apa');
     const again = await read();
     ok('B4 MLA picked on a Report brings a Heading Block to the head; APA picked after makes it the Title Page', !report.guide && brought.names[0] === 'Heading Block' && J(brought.names.slice(1)) === J(report.names) && J(brought.ids.slice(1)) === J(report.ids)
       && again.names[0] === 'Title Page' && again.ids[0] === brought.ids[0] && again.names.length === brought.names.length, { report: report.names, brought: brought.names, again: again.names });

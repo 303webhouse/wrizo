@@ -81,7 +81,9 @@ await withHarness(async (app) => {
   if (titleId) {
     await open(titleId);
     s2 = await ev(STATE);
-    if (await press('[data-template-pick="dissertation"]')) {
+    // SUPERSEDED (PRESETS-B, Dec 27: a paper is born with its guide, and a guide picked brings its first page; Fable, Dec 27, 5:30). As it stood:
+    //> if (await press('[data-template-pick="dissertation"]')) {
+    if (await ev("!!document.querySelector('.wz-template-sheet[data-layout=\"dissertation\"]')")) {
       s3 = await ev(STATE);
       for (const [k, v] of [['title', 'The Late Ferry'], ['subtitle', 'A Crossing'], ['university', 'Quay University'], ['degree', 'Doctor of Philosophy'], ['name', 'Ada Marsh'], ['advisor', 'Dr. Vale'], ['date', '2027']]) {
         const sel = `.wz-template-sheet [data-field="${k}"]`;
@@ -95,7 +97,9 @@ await withHarness(async (app) => {
     }
   }
   ok('H2 its empty Title Page is offered "Dissertation" first; the sheet asks title, subtitle, university, degree, name, advisor, date',
-    J(s2.buttons) === J(['dissertation', 'mla', 'apa-student', 'chicago', 'custom']) && s2.words?.[0] === 'Dissertation' && s3.layout === 'dissertation'
+    // SUPERSEDED (PRESETS-B, Dec 27: a paper is born with its guide, and a guide picked brings its first page; Fable, Dec 27, 5:30). As it stood:
+    //> J(s2.buttons) === J(['dissertation', 'mla', 'apa-student', 'chicago', 'custom']) && s2.words?.[0] === 'Dissertation' && s3.layout === 'dissertation'
+    J(s2.buttons) === J([]) && s2.layout === 'dissertation' && s3.layout === 'dissertation'
     && J(s3.fields) === J(['title', 'subtitle', 'university', 'degree', 'name', 'advisor', 'date']), { s2, s3 });
   const E = '\n\n\n';
   ok('H3 what she fills in stands as centered lines in the usual order; after a reload it is a plain page of her words',
@@ -120,7 +124,9 @@ await withHarness(async (app) => {
     await open(t5, '.wz-template-sheet');
     s5b = await ev(STATE);
   }
-  ok('H5 no other paper is offered it: Academic Research, Abstract and all, keeps its guide\'s page and its buttons', J(s5.buttons) === J(['mla', 'apa-student', 'chicago', 'custom']) && s5b.layout === 'chicago', { s5, s5b });
+  // SUPERSEDED (PRESETS-B, Dec 27: a paper is born with its guide, and a guide picked brings its first page; Fable, Dec 27, 5:30). As it stood:
+  //> ok('H5 no other paper is offered it: Academic Research, Abstract and all, keeps its guide\'s page and its buttons', J(s5.buttons) === J(['mla', 'apa-student', 'chicago', 'custom']) && s5b.layout === 'chicago', { s5, s5b });
+  ok('H5 no other paper is offered it: Academic Research, Abstract and all, keeps its guide\'s page and its buttons', J(s5.buttons) === J([]) && s5.layout === 'apa-student' && s5b.layout === 'chicago', { s5, s5b });
 });
 
 const failed = checks.filter((c) => !c.pass).length;
