@@ -16,6 +16,7 @@ import { isDefaultRoot } from '../store/place';
 import { deskTerm } from '../store/deskLexicon';
 import { firstPlainLine, plainLines } from '../store/entryText';
 import { liveBoxes } from '../store/boxTombstones';
+import { noteOnPage } from '../store/notePages';
 import { colorHex, isPartColor } from '../reorg/parts';
 import { placesOfDoc, type DocPlaces } from './docBoards';
 
@@ -39,6 +40,16 @@ const boardLine = (e: JournalEntry, untitled: string): Line => {
 /** A Doc as a row: its set's name, or its one page's. The id is the entry changed last (the way in). */
 function docLine(row: DocRow, untitled: string): Line {
   return { id: row.lead.id, name: short((row.set ? docCalled(row.set) : sketchName(row.lead) || partsOfDoc(row.lead).doc.name) || untitled), updatedAt: row.lead.updatedAt };
+}
+
+/** A Page's words as lines, read without their marks, from the Section she worked in last that has any (a Page with Sections may hold none itself). */
+export function pageLines(entryId: string): string[] {
+  const e = getJournalEntry(entryId);
+  if (!live(e)) return [];
+  const ids = partsOfDoc(e).parts.map((p) => p.id);
+  const parts = (ids.length ? ids : [entryId]).map((id) => getJournalEntry(id)).filter(live).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  for (const part of parts) { const lines = plainLines(noteOnPage(part.text).words); if (lines.length) return lines; }
+  return [];
 }
 
 export function docLines(untitled: string): Line[] {

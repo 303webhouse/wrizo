@@ -14,7 +14,7 @@ import { getNotePages, isNotePageId } from './notePages';
 import type { WaitingNote } from './noteQueue';
 import { RowMark, type MarkName } from './rowMarks';
 import { Drawing } from './Sketch';
-import { allBoardLines, docLines } from './shelf';
+import { allBoardLines, docLines, pageLines } from './shelf';
 
 export type OpenKind = 'note' | 'page' | 'board';
 export type OpenItem = {
@@ -43,7 +43,7 @@ export function openItems(untitled: string, waiting: WaitingNote[]): OpenItem[] 
   const sheets = getNotePages().filter((p) => !still.has(p.id)).map((p) => note(p.id, p.words, p.at, ['doc', p.id, 'read'], { ...(p.file ? { file: p.file } : {}), ...(p.strokes ? { strokes: p.strokes } : {}) }));
   const pages: OpenItem[] = docLines(untitled).filter((d) => !isNotePageId(d.id)).map((d) => {
     const e = getJournalEntry(d.id);
-    return { id: d.id, kind: 'page', name: d.name, at: d.updatedAt, to: ['doc', d.id, 'read'], text: e?.text ?? '', ...(e?.strokes?.length ? { strokes: e.strokes } : {}) };
+    return { id: d.id, kind: 'page', name: d.name, at: d.updatedAt, to: ['doc', d.id, 'read'], text: pageLines(d.id).join('\n'), ...(e?.strokes?.length ? { strokes: e.strokes } : {}) };
   });
   const boards: OpenItem[] = allBoardLines(untitled).filter((b) => b.id !== mobile).map((b) => ({
     id: b.id, kind: 'board', name: b.name, at: b.updatedAt, to: ['board', b.id, 'wall'],

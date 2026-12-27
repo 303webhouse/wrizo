@@ -3,19 +3,16 @@ import type { ReactNode } from 'react';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { getJournalEntry } from '../store/persistence';
 import { liveBoxes } from '../store/boxTombstones';
-import { noteOnPage } from '../store/notePages';
 import { isNotePageId } from './notePages';
 import { Cards } from './PhoneOpen';
-import { docLines, projectContents, projectLines, unfiledLines } from './shelf';
+import { docLines, pageLines, projectContents, projectLines, unfiledLines } from './shelf';
 
 type Sheaf = { key: string; name: string; project?: string; docs: { id: string; name: string }[]; boards: { id: string; name: string }[] };
 
-/** Her words without a picture's own line. */
-const wordsOf = (id: string): string => noteOnPage(getJournalEntry(id)?.text ?? '').words;
-/** The end of the Page: its last lines, as she left them. */
-function lastLines(text: string): string[] {
-  const all = text.split('\n').map((l) => l.trim()).filter(Boolean).slice(-2), last = all.join('\n');
-  return (last.length > 260 ? '\u2026' + last.slice(-260) : last).split('\n');
+/** The end of the Page: its last lines, as she left them; none where she has written nothing. */
+function lastLines(lines: string[]): string[] {
+  const last = lines.slice(-2).join('\n');
+  return last ? (last.length > 260 ? '\u2026' + last.slice(-260) : last).split('\n') : [];
 }
 
 export function PhonePages({ t, words, onDoc, onBoard, onProject, empty }: {
@@ -38,7 +35,7 @@ export function PhonePages({ t, words, onDoc, onBoard, onProject, empty }: {
       {last && (
         <button type="button" className="mc-lastpage" data-last-page={last.id} onClick={() => onDoc(last.id)}>
           <span className="mc-lp-head"><b>{last.name}</b>{home?.project && <span>{home.name}</span>}</span>
-          {lastLines(wordsOf(last.id)).map((line, i) => <span key={i} className="mc-lp-line">{line}</span>)}
+          {lastLines(pageLines(last.id)).map((line, i) => <span key={i} className="mc-lp-line">{line}</span>)}
         </button>
       )}
       {shown.map((s) => (
@@ -47,7 +44,7 @@ export function PhonePages({ t, words, onDoc, onBoard, onProject, empty }: {
           <div className="mc-shelfrow">
             {s.docs.map((d) => (
               <button key={d.id} type="button" className="mc-stand" data-page={d.id} onClick={() => onDoc(d.id)}>
-                <span className="mc-pcs"><span className="mc-tiny">{wordsOf(d.id).slice(0, 260)}</span></span>
+                <span className="mc-pcs"><span className="mc-tiny">{pageLines(d.id).join('\n').slice(0, 260)}</span></span>
                 <span className="mc-under-name">{d.name}</span>
               </button>
             ))}
