@@ -152,7 +152,7 @@ function silhouetteLines(value: CardValue, front: readonly string[]): string[] {
 
 // A KEPT FACE IN A NOTE (INK, Dec 26): the same make, under the property "Face": each part's name, the colors' names, the extras, the age and the build as numbers, the mood.
 const FACE_SAID = ['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'mood'] as const;
-function faceLines(value: CardValue, front: readonly string[]): string[] {
+export function faceLines(value: CardValue, front: readonly string[]): string[] {
   const f = faceOf(value)!;
   const said = [...FACE_SAID.flatMap((p) => (typeof f[p] === 'string' ? [`${p}: ${f[p]}`] : [])), ...(f.extras.length ? [`extras: ${f.extras.join(', ')}`] : []), `age: ${f.age}`, `build: ${f.weight}`];
   const name = front.some((l) => l.toLowerCase().startsWith('face:')) ? 'Face (kept)' : 'Face';
