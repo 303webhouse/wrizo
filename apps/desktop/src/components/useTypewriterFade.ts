@@ -174,6 +174,8 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
     const TYPED_INPUT = /^(insert(Text|CompositionText|ReplacementText|Paragraph|LineBreak)|delete(Content|Word|SoftLine|HardLine))/;
     const inEditor = (e: Event) => !!(e.target as Element | null)?.closest?.(editorSelector);
     const onTypedKey = (e: KeyboardEvent) => {
+      // Ctrl + End takes her caret to her last line, and nothing showed her that line before her next letter (Fable, Dec 26): it is brought back as a typed letter brings it
+      if (!e.shiftKey && !e.altKey && ((e.key === 'End' && e.ctrlKey) || (e.key === 'ArrowDown' && e.metaKey))) { if (inEditor(e)) { keyed = true; schedule(); } return; }
       // a character, Enter or Backspace: never a shortcut, never a key that moves the view
       if (e.ctrlKey || e.metaKey || e.altKey || !(e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace')) return;
       if (inEditor(e)) { keyed = true; schedule(); }

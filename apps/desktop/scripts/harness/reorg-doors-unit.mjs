@@ -33,6 +33,7 @@ const SRC = {
   data: rd('reorg/doors/doorData.ts'), arrival: rd('reorg/PresetArrival.tsx'), arriveCss: rd('styles/27-preset-arrival.css'), marks: rd('reorg/doors/shapeMarks.tsx'), panel: rd('reorg/panels/DocsPanel.tsx'), doors: rd('reorg/doors/NewDoors.tsx'), memory: rd('reorg/doors/doorMemory.ts'),
   css: rd('styles/26-new-doors.css'), kinds: rd('reorg/docKinds.ts'), plans: rd('reorg/backMenu/planPresets.ts'), words: rd('reorg/searchWords.ts'),
   chrome: rd('store/lexicon/canonical/chrome.ts'), arbor: rd('store/lexicon/overrides/arborReorg.ts'), flux: rd('store/lexicon/overrides/fluxReorg.ts'),
+  plain: rd('store/plainQuotes.ts'),
 };
 const DOORS = ['blank', 'story', 'script', 'paper', 'work', 'guide'];
 const LISTS = {
@@ -61,7 +62,9 @@ function modules(src) {
   const kinds = load(src.kinds);
   const plans = load(src.plans);
   const words = load(src.words);
-  const data = load(src.data, { '../docKinds': kinds, '../backMenu/planPresets': plans, '../searchWords': words });
+  const data = load(src.data, { '../docKinds': kinds, '../backMenu/planPresets': plans, '../searchWords': words, '../../store/plainQuotes': load(src.plain) });
+// SUPERSEDED (PRESETS-B, Dec 26: the Library reads a name with its apostrophes left out, through store/plainQuotes). As it stood:
+//> const data = load(src.data, { '../docKinds': kinds, '../backMenu/planPresets': plans, '../searchWords': words });
   return { kinds, plans, words, data };
 }
 

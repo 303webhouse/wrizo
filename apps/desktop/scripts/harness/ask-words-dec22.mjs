@@ -78,6 +78,8 @@ const CENSUS = {
   'components/notes/NotesHome.tsx': ['trash' /* note Cards */],
   'flux3/FluxDoc.tsx': ['remove' /* remove a page link */],
   'reorg/panels/DocsPanel.tsx': ['trash' /* a Page, Pages and Recent */],
+  // SUCCESSOR (Dec 26, L127: a Project's own list has its Trash, TUTOR-B): one ask added to the census; the lines around it are as they were.
+  'reorg/panels/OneList.tsx': ['trash' /* a Project's own list */],
   'reorg/panels/RowMenu.tsx': ['trash' /* a Page or Board row's menu */],
   'reorg/panels/shelfCard.ts': ['trash' /* a Card on the Shelf, one or several (Fable's patch 1) */],
   'reorg/panels/UnfiledPanel.tsx': ['trash' /* Unfiled */],

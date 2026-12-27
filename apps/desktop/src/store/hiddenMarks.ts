@@ -294,6 +294,22 @@ export function nativeRange(text: string, s: number, e: number): { s: number; e:
   return { s, e };
 }
 
+/** What she chose, as an edit takes it. In front of a line's bullet and behind it is one place on the page, so what she types stands behind it: the first line keeps its bullet, its heading, its quote. WHOLE LINES (a triple click, Shift + Down, a
+ *  drag from the front of one line to the front of a later one): words typed or pasted over them stand on the first one's line and the last break stays, so the line under them never comes up onto her new words; taken away, they go with their
+ *  line, and the line under them keeps its own bullet or heading. Everything chosen is everything. */
+export function chosenRange(text: string, s: number, e: number, ins: string): { s: number; e: number } {
+  const ls = lineAt(text, s), le = lineAt(text, e), lines = le.start > ls.start;
+  if (lines && s === 0 && e === text.length) return nativeRange(text, s, e);
+  const at = s <= ls.leadEnd && ls.tokens.some(t => t.kind !== 'tab') ? ls.leadEnd : s;
+  if (!lines || s > ls.leadEnd || e > le.leadEnd) return nativeRange(text, at, Math.max(at, e));
+  return !ins || ins.endsWith('\n') ? { s: ls.start, e: le.start } : { s: at, e: le.start - 1 };
+}
+/** Where pasted whole lines go when the caret stands in front of a line's words: in front of the line, which keeps its bullet or its heading. */
+export function linesLandAt(text: string, p: number, ins: string): number {
+  const li = lineAt(text, p);
+  return ins.endsWith('\n') && p <= li.leadEnd && li.end > li.leadEnd ? li.start : p;
+}
+
 /** Rule 3, Backspace at a collapsed caret. */
 function backspaceAtCore(text: string, p0: number): EditResult | null {
   const p = snapCaret(text, p0);
@@ -398,7 +414,7 @@ export function reabsorb(text: string, closeAt: number, closers: string, wsEnd: 
  *  caret is at the END of simply stays on the first line. At a line's start the new line goes above, so a bullet stays a bullet. */
 function enterAtCore(text: string, s: number, e: number): EditResult {
   let base: EditResult = { text, caret: snapCaret(text, s), structural: false };
-  if (e > s) { const r = nativeRange(text, s, e); base = replaceRangeCore(text, r.s, r.e, ''); }
+  if (e > s) { const r = chosenRange(text, s, e, ''); base = replaceRangeCore(text, r.s, r.e, ''); }
   const t = base.text;
   const c = base.caret;
   const li = lineAt(t, c);

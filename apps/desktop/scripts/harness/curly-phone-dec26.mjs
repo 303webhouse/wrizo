@@ -90,7 +90,9 @@ try {
     const stays = await value('#mc-note');
     ok('C3 one undo gives the straight mark back, and it stays', !!curled && curled.endsWith('He said “') && !!back && back.endsWith('He said "') && !!stays && stays.endsWith('He said "no'), { curled, back, stays });
     await frame('note');
-    await press('[data-send]', 100);
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await press('[data-send]', 100);
+    await press('[data-sheet-back]', 100);
     await until("!document.querySelector('[data-waiting]')", 15000); await sleep(800);
     ok('C2 the note reaches the account curled', sent().includes('“Stay,” she said.') && sent().includes('O’Brien’s hives'), sent().slice(0, 300));
 
