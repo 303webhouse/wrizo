@@ -1,6 +1,7 @@
 // ONE ROW, FOUR BUTTONS (MOBILE-B; Fable's phone brief, Dec 26, sections 1, 2 and 10): the same row at the foot of every screen, its fourth button a Menu whose list rises out of it. Built so far: New Note,
 // Photo, Menu where she is finding her way (New Card on a Board); Record, Themes, Settings and Minimal View are not built, so they are not drawn. Measured on the built phone at /m/ against a stand-in
 // account holding each theme in turn, at 360 x 780 and 412 x 892.
+// Until the new phone is whole it stands behind the old screens (Fable, Dec 26, 6:51 pm): the check opens it with ?anew.
 // Run:  node apps/desktop/scripts/harness/phone-row-dec26.mjs   (after build:web; on a runner, or a box turn on this machine)
 import http from 'node:http';
 import { existsSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -15,7 +16,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-phone-row');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 500)}]`}`); };
-const WANT = 8;
+const WANT = 10;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -54,14 +55,16 @@ try {
     const row = () => js(`(() => { const n = document.querySelector('[data-row4]'); if (!n) return null; const bs = [...n.querySelectorAll('button')]; const boxes = bs.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; });
       const all = bs.map((b) => b.getBoundingClientRect()); const l = Math.min(...all.map((r) => r.left)), rt = Math.max(...all.map((r) => r.right)), bt = Math.max(...all.map((r) => r.bottom));
       return { names: bs.map((b) => b.getAttribute('aria-label')), boxes, centre: Math.round((l + rt) / 2 - innerWidth / 2), foot: Math.round(innerHeight - bt), words: bs.map((b) => { const w = b.querySelector('.mc-wd'); return !!w && w.getBoundingClientRect().width > 0; }), cut: bs.filter((b) => { const w = b.querySelector('.mc-wd'); return w && w.scrollWidth > w.clientWidth + 1; }).length, wide: Math.max(0, document.documentElement.scrollWidth - innerWidth), oldBar: !!document.querySelector('.mc-bar') }; })()`);
-    const seen = {};
+    const seen = {}, dress = {};
     for (const look of ['machina', 'plateau', 'flux', 'nomad']) {
       theme = look;
       for (const [w, h] of [[360, 780], [412, 892]]) {
         await size(w, h);
-        await openAt('/m/#/desk');
+        await openAt('/m/?anew#/desk');
         seen[`${look} ${w}`] = await row();
         await frame(`${look}-${w}-desk`);
+        // one shape for all of them: the buttons and their signs' grounds are dressed alike
+        dress[`${look} ${w}`] = await js("(() => { const of = (e) => { const s = getComputedStyle(e), a = getComputedStyle(e, '::before'); return [s.backgroundColor, s.borderTopWidth, s.borderTopLeftRadius, s.boxShadow, a.content, a.backgroundColor].join('/'); }; const bs = [...document.querySelectorAll('[data-row4] > button')]; return [new Set(bs.map(of)).size, new Set(bs.map((b) => of(b.querySelector('.mc-fx')))).size]; })()");
         await tap('[data-row4] [data-menu]');
         await frame(`${look}-${w}-menu`);
       }
@@ -71,7 +74,11 @@ try {
     ok('R2 every button is 48px or more, the row is centred 8 to 30px from the foot, nothing sideways, no word cut', all.every((r) => r && r.boxes.every((b) => b[2] >= 48 && b[3] >= 48) && Math.abs(r.centre) <= 2 && r.foot >= 8 && r.foot <= 30 && r.wide === 0 && r.cut === 0), Object.fromEntries(Object.entries(seen).map(([k, r]) => [k, r && { c: r.centre, f: r.foot, cut: r.cut, b: r.boxes }])));
     ok('R3 the names stand under the signs, except in Nomad, where a long press says them', Object.entries(seen).every(([k, r]) => r && (k.startsWith('nomad') ? r.words.every((x) => !x) : r.words.every(Boolean))) && (await js("[...document.querySelectorAll('[data-row4] button')].every((b) => b.title)")), Object.fromEntries(Object.entries(seen).map(([k, r]) => [k, r?.words])));
 
-    theme = 'plateau'; await size(390, 844); await openAt('/m/#/desk');
+    ok('R9 the buttons of the row wear one shape: none stands out with a ground of another', Object.values(dress).every((d) => d && d[0] === 1 && d[1] === 1), dress);
+    await openAt('/m/#/desk');
+    ok('R10 without ?anew the old screens stand, with their own bar', await js("!!document.querySelector('.mc-bar .mc-plus') && !document.querySelector('[data-row4]')"));
+
+    theme = 'plateau'; await size(390, 844); await openAt('/m/?anew#/desk');
     const places = [];
     for (const hash of ['#/desk', '#/notes', '#/library/docs', '#/find/']) { await goto(hash); const r = await row(); places.push(r && JSON.stringify(r.boxes)); }
     ok('R4 the row never moves between her places', places.every((p) => p && p === places[0]), places);
@@ -89,7 +96,7 @@ try {
     await tap('[data-menu-row="note"]'); await sleep(300);
     const note = await js("!!document.querySelector('#mc-note')");
     ok('R6 a row takes her there and shuts the menu; New swaps the list for Note and Page, with New beneath; Note opens one', atNotes.hash.startsWith('#/notes') && atNotes.shut && news === 'note,page,new' && note, { atNotes, news, note });
-    await openAt('/m/#/desk');
+    await openAt('/m/?anew#/desk');
     await js("window.__picked = 0; const was = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') { window.__picked += 1; return; } return was.call(this); }; null");
     await tap('[data-row4] [data-row-photo]');
     ok('R7 Photo asks the phone for a picture at once, from her press', (await js('window.__picked')) === 1, await js('window.__picked'));
