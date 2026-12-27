@@ -32,8 +32,22 @@
 .ph-set-press{ cursor:pointer; }
 .ph-set-press:disabled{ cursor:default; opacity:.55; }
 .ph-set-press:focus-visible{ outline:2px solid var(--mc-focus); outline-offset:2px; }
-.ph-switch{ position:relative; flex:none; width:22px; height:22px; border:2px solid var(--mc-line2); border-radius:50%; }
-.ph-set[aria-checked='true'] .ph-switch{ border-color:var(--mc-brass); background:radial-gradient(circle, var(--mc-brass) 0 5px, transparent 6px); }
+/* THE SWITCH, each look's own (the mock-up, foot.css): dark at one end, lit at the other. Arbor's small square on a line; Flux's and Machina's knob in a track; Nomad's ring that fills */
+.ph-switch{ box-sizing:border-box; position:relative; display:inline-block; flex:none; width:40px; height:22px; }
+.ph-switch::before{ content:''; position:absolute; left:0; right:0; top:50%; height:2px; margin-top:-1px; background:var(--mc-line2); }
+.ph-switch::after{ content:''; position:absolute; left:0; top:50%; width:14px; height:14px; margin-top:-7px; background:var(--mc-dim); transition:left .14s; }
+.ph-set[aria-checked='true'] .ph-switch::after{ left:26px; background:var(--ph-act, var(--mc-brass)); }
+:root[data-dress='plateau'] .ph-switch::after{ transform:rotate(45deg); width:13px; height:13px; }
+:root[data-dress='flux'] .ph-switch{ width:38px; height:20px; border:1.3px solid var(--ph-bs, var(--mc-line2)); }
+:root[data-dress='flux'] .ph-switch::before, :root[data-dress='machina']:not([data-nomad]) .ph-switch::before, :root[data-nomad] .ph-switch::before{ display:none; }
+:root[data-dress='flux'] .ph-switch::after{ left:3px; width:12px; height:12px; margin-top:-6px; }
+:root[data-dress='flux'] .ph-set[aria-checked='true'] .ph-switch::after{ left:21px; }
+:root[data-dress='machina']:not([data-nomad]) .ph-switch{ width:38px; height:20px; background:var(--mc-surf); box-shadow:inset 0 0 0 1px var(--mc-line2); border-radius:2px; }
+:root[data-dress='machina']:not([data-nomad]) .ph-switch::after{ left:3px; border-radius:1px; }
+:root[data-dress='machina']:not([data-nomad]) .ph-set[aria-checked='true'] .ph-switch::after{ left:21px; }
+:root[data-nomad] .ph-switch{ width:20px; height:20px; border:1.7px solid var(--mc-tx); border-radius:50%; }
+:root[data-nomad] .ph-switch::after{ left:50%; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:transparent; }
+:root[data-nomad] .ph-set[aria-checked='true'] .ph-switch::after{ left:50%; background:var(--ph-act, var(--mc-brass)); }
 .ph-says{ margin:14px 0 0; font-size:14px; line-height:1.45; color:var(--mc-dim); }
 
 /* MINIMAL VIEW takes away the named things and nothing else: the dunes and their glow, the beam's travelling light */
