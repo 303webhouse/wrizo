@@ -154,7 +154,9 @@ await withHarness(async (app) => {
   await press('[data-import-window] [data-file-go]', 600);
   await until("!!document.querySelector('[data-import-window] [data-file-done]')", 'made', 45000);
   const books = await ev("(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').filter((p) => !p.deletedAt).map((p) => p.title); })()");
-  ok('W10 [one window] the new Page\u2019s name is a field: it starts as the title on her Title Page, Escape gives that back without closing, and what she types is its name', asFile.value === 'THE SALT ROAD' && /^A new Page: /.test(asFile.where ?? '') && asFile.wide > 200 && left.open && left.value === 'THE SALT ROAD' && books.includes('Salt, the Book') && !books.includes('Draft 3 FINAL (2)') && !books.includes('Not this one'), { asFile, left, books });
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:10 am: a title typed all in capitals is offered as a title has its capitals). As it stood:
+  //> ok('W10 [one window] the new Page\u2019s name is a field: it starts as the title on her Title Page, Escape gives that back without closing, and what she types is its name', asFile.value === 'THE SALT ROAD' && /^A new Page: /.test(asFile.where ?? '') && asFile.wide > 200 && left.open && left.value === 'THE SALT ROAD' && books.includes('Salt, the Book') && !books.includes('Draft 3 FINAL (2)') && !books.includes('Not this one'), { asFile, left, books });
+  ok('W10 [one window] the new Page\u2019s name is a field: it starts as the title on her Title Page, Escape gives that back without closing, and what she types is its name', asFile.value === 'The Salt Road' && /^A new Page: /.test(asFile.where ?? '') && asFile.wide > 200 && left.open && left.value === 'The Salt Road' && books.includes('Salt, the Book') && !books.includes('Draft 3 FINAL (2)') && !books.includes('Not this one'), { asFile, left, books });
 
   await boot('machina');
   await openDoor();
