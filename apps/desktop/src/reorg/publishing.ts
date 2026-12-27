@@ -259,8 +259,8 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds || index ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
     const annot = prose && sourced(r.name);   // a source: its citation hangs and her note is set in under it (the web page here; Word, the PDF and the count by this mark)
-    const made = prose ? markdownToHtml(files.src, { scenes: menuTypeOf(e.id) !== 'poem', verse: menuTypeOf(e.id) === 'poem' }) : '';   // (a poem keeps its own shape: its dividers as she set them)
-    const web = annot ? sourceHtml(made, paper === 'mla' ? '1in' : '.5in') : made;
+    const asWritten = prose ? markdownToHtml(files.src, { scenes: menuTypeOf(e.id) !== 'poem', verse: menuTypeOf(e.id) === 'poem' }) : '';   // (a poem keeps its own shape: its dividers as she set them)
+    const web = annot ? sourceHtml(asWritten, paper === 'mla' ? '1in' : '.5in') : asWritten;
     // her Title Page is no prose, but its lines have places (at the left, at the right, in the middle), and a web page keeps them too
     const sheeted = isTitlePage(e) ? markdownToHtml(files.src) : '';   // ('' for an empty one: it still counts as holding nothing)
     parts.push({
