@@ -211,7 +211,7 @@ export function WhereSaidOnCard({ boardId, cardId, world, onOpenCard, connectHer
   return (
     <div className="wz-said wz-said-oncard" data-said-oncard="">
       <button type="button" className="wz-said-door" data-said-oncard-row="" aria-expanded={open} disabled={lines.length === 0 && cards.length === 0} onClick={() => setOpen((v) => !v)}>
-        <Said /><span>{t('whereSaid')}</span><span className="wz-said-chev">{count} {open ? '▾' : '▸'}</span>
+        <Said /><span>{t('whereSaid')}</span>{(lines.length > 0 || cards.length > 0) && <span className="wz-said-chev">{count} {open ? '▾' : '▸'}</span>}
       </button>
       {open && <><Groups scope={scope} lines={lines} here={null} cur={null} shut={shut} onShut={setShut} onLine={go} />
         <SaidCards key={`${boardId} ${cardId}`} scope={scope} board={boardId} card={cardId} name={read.name} cards={cards} onOpen={onOpenCard} connectHere={connectHere} /></>}
@@ -317,7 +317,7 @@ function SaidView({ entryId }: { entryId: string }) {
           <SaidTile name={row.name} file={saidPicture(scope.boards, row.board, row.card)} kept={saidKept(scope.boards, row.board, row.card)} of={row.board} />
           <span className="wz-said-whose">
             <span className="wz-said-whoname" data-said-who="">{row.name}</span>
-            <span className="wz-said-count" data-said-count="">{lines.length === 1 ? t('whereSaidOne') : fill(t('whereSaidMany'), { n: lines.length })} {pageCount === 1 ? t('whereSaidOnOne') : fill(t('whereSaidOnMany'), { n: pageCount })}</span>
+            {lines.length > 0 && <span className="wz-said-count" data-said-count="">{lines.length === 1 ? t('whereSaidOne') : fill(t('whereSaidMany'), { n: lines.length })} {pageCount === 1 ? t('whereSaidOnOne') : fill(t('whereSaidOnMany'), { n: pageCount })}</span>}
           </span>
           <button type="button" className="wz-said-icon" data-said-card="" aria-label={t('scriptHerCard')} title={t('scriptHerCard')} onMouseDown={holdFocus} onClick={() => openCard(row)}><CardMark /></button>
         </div>
