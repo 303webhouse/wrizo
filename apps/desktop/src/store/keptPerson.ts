@@ -40,8 +40,8 @@ export const FACE_VERSION = 1;
  *  If no yes has come at the join: this one word becomes false, and the three leave what is kept, the window's words and the throws, so nothing is offered that would not be kept. */
 export const STANCE_KEPT: boolean = false;
 export const STANCE = ['pose', 'posture', 'chair'] as const;
-// (the peoples of The Road, L131: five fields more, names of parts like the rest; a person without them is human)
-export const FACE_PARTS = ['people', 'horns', 'tusks', 'fins', 'fur', 'head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'top', 'bottom', 'shoes', 'held', ...(STANCE_KEPT ? STANCE : []), 'mood'] as const;
+// (the peoples of The Road, L131: six fields more, names of parts like the rest; a person without them is human)
+export const FACE_PARTS = ['people', 'horns', 'tusks', 'fins', 'fur', 'furInk', 'head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'top', 'bottom', 'shoes', 'held', ...(STANCE_KEPT ? STANCE : []), 'mood'] as const;
 export const MAY_BE_NONE = new Set<string>(['beard', 'mood', 'coat', 'top', 'held', 'chair']);
 export type KeptFace = { [k: string]: unknown; extras: string[]; age: number; weight: number };
 const name = (x: unknown): x is string => typeof x === 'string' && !!x && x.length <= 40;

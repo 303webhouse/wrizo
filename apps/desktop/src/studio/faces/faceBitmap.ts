@@ -14,8 +14,8 @@ const KEPT_MOST = 300;
 /** whether this copy has a drawing for every part they are made of: a newer release may have kept a part that is not here yet, and drawing them without it would show another person */
 export function knows(who: Who): boolean {
   const none = (id: unknown) => id === undefined || id === null;
-  const inKit = (g: KitGroup, id: unknown) => none(id) || KIT[g].some((o) => (o.value ?? o.id) === id), wears = (g: WearGroup, id: unknown) => none(id) || WEAR[g].some((o) => o.id === id);
-  return (['people', 'horns', 'tusks', 'fins', 'fur', 'head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'top', 'mood'] as const).every((g) => inKit(g, who[g]))
+  const inKit = (g: KitGroup, id: unknown) => none(id) || (g === 'skin' ? String(id).split('/') : [id]).every((one) => KIT[g].some((o) => (o.value ?? o.id) === one)), wears = (g: WearGroup, id: unknown) => none(id) || WEAR[g].some((o) => o.id === id);
+  return (['people', 'horns', 'tusks', 'fins', 'fur', 'furInk', 'head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'top', 'mood'] as const).every((g) => inKit(g, who[g]))
     && (['bottom', 'shoes', 'held', 'pose', 'posture', 'chair'] as const).every((g) => wears(g, who[g])) && (who.extras ?? []).every((x) => inKit('extras', x) || wears('extras', x));
 }
 /** whether to keep what was kept of them: a part this copy draws, or one whose world has not come (it is kept, and drawn when it does) */

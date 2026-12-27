@@ -16,10 +16,14 @@ const SEATS={
   cat_:"-16,-4 38,16 71,14 103,-4 -24,-26 46,-10 66,-10 108,-26 66,2 76,56 88,50 58,52 42,86 74,84 98,84 -78,-86 -82,44 50,-112 -20,-98",
   lizard_:"-8,-4 36,4 80,-16 100,-18 -22,-24 46,-14 78,-30 104,-34 66,-10 136,34 156,46 120,50 60,78 110,76 146,68 -78,-30 -80,40 34,-92 -20,-94"
 };
+/** which sort of ink it is: a drawing is kept under this letter, because the marks are not mixed alike. f fair (patches are dark on it), g going gray, t two-tone (tan where another is pale) */
+const kin=ink=>/^(white|blond|iron|silver|ash)$/.test(ink)?'f':ink==='pepper'?'g':ink==='two'?'t':'', TAN=mix(P,[S,.92],[K,.04]);
 /** the fur's inks out of the hair's: on black fur black lines must still be seen */
-const fur=(p,h,ink='')=>{ const lino=p.hand==='lino'; return {base:h.black&&!lino?mix(K,[T,.36],[P,.05]):h.base,light:h.black?mix(K,[T,.66],[P,.10]):h.light,pale:lino?P:h.black?mix(P,[K,.34],[T,.10]):mix(h.light,[P,.66]),dark:h.black?K:mix(h.base,[K,.42]),line:h.black?mix(K,[T,.66],[P,.10]):K,patch:/^(white|blond|iron|silver|ash)$/.test(ink)?mix(R,[S,.34],[K,.34]):mix(h.light,[P,.66]),black:h.black,lino}; };
+const fur=(p,h,ink='')=>{ const lino=p.hand==='lino', q=kin(ink), g=q==='g'; return {base:h.black&&!lino?mix(K,[T,g?.30:.36],[P,g?.16:.05]):h.base,light:h.black?g?mix(P,[K,.44],[T,.10]):mix(K,[T,.66],[P,.10]):h.light,
+  pale:q==='t'?TAN:lino?g?mix(P,[K,.40],[T,.12]):P:h.black?g?mix(P,[K,.08]):mix(P,[K,.34],[T,.10]):mix(h.light,[P,.66]),dark:h.black?K:mix(h.base,[K,.42]),line:h.black?mix(K,[T,.66],[P,.10]):K,patch:q==='f'?mix(R,[S,.34],[K,.34]):q==='t'?TAN:mix(h.light,[P,.66]),black:h.black,lino,fair:q==='f'}; };
 /** hands, throat and whatever else is bare have the fur's color too: made once for every color of hair, and for every step of its graying */
-const coat=(id,SK,w,H)=>{ const n='fur.'+w.hairInk+(w.fade?'.'+w.fade.join('.'):''); if(!SK[n]){ const i=H[w.hairInk], old=q=>w.fade?mix(q,[H.iron.base,w.fade[0]],[H.white.base,w.fade[1]]):q, b=i.black&&!w.fade?mix(K,[T,.36],[P,.05]):old(i.base), l=i.black&&!w.fade?mix(K,[T,.60],[P,.14]):mix(old(i.light),[P,.20]); SK[n]={...skinOf(b,mix(b,[l,.5]),l,mix(b,[K,.4]),mix(b,[R,.3])),noir:{base:1,light:2,glow:2,lipu:0,lipl:1,scar:2}}; } return n; };
+// going gray is a dark fur with a gray muzzle, two-tone a black one with tan where another is pale
+const coat=(id,SK,w,H)=>{ const n='fur.'+w.hairInk+(w.fade?'.'+w.fade.join('.'):''); if(!SK[n]){ const i=H[w.hairInk], old=q=>w.fade?mix(q,[H.iron.base,w.fade[0]],[H.white.base,w.fade[1]]):q, g=w.hairInk==='pepper', b=i.black&&!w.fade?mix(K,[T,.36],[P,g?.15:.05]):old(i.base), l=i.two?mix(old(i.two.base||i.two),[P,.16]):g?mix(old(i.light),[P,.34]):i.black&&!w.fade?mix(K,[T,.60],[P,.14]):mix(old(i.light),[P,.20]); SK[n]={...skinOf(b,mix(b,[l,.5]),l,mix(b,[K,.4]),mix(b,[R,.3])),noir:{base:1,light:2,glow:2,lipu:0,lipl:1,scar:2}}; } return n; };
 const strokes=(p,s,c,k=1)=>p.b(s,c,k,.8);
 /** an edge of tufts: every point a corner */
 const tufts=s=>s.replace(/(\d)(?=\s|$)/g,'$1c');
@@ -57,51 +61,52 @@ function markings(p,c,kind,cut=true){                                // cut: in 
   if(kind==='striped') p.b(STRIPES,ink,night?.6:c.lino?1.15:1);
   if(kind==='spotted') for(const [x,y,r0] of SPOTS){ const r=r0*1.25; if(r>6.8){ p.b([[x-r*1.2,y+r*.3,1.4],[x-r*.7,y-r*.9,3.8],[x+r*.5,y-r*1.1,3.6],[x+r*1.3,y-r*.2,1.4]],ink,1,.8); p.b([[x-r*.9,y+r*.9,1.2],[x+r*.1,y+r*1.3,3.4],[x+r*1.1,y+r*.7,1.2]],ink,1,.8); } else p.dot(x,y,r*.9,r*.76,ink); }
   if(kind==='masked'){ const M="-62,2 -46,-22 -22,-38 8,-36 34,-22 54,-14 72,-20 92,-32 106,-24 108,-4 98,12 82,18 68,16 58,26 42,34 24,28 0,24 -26,26 -48,20"; p.flat(M,c.black?(c.lino?K:mix(K,[T,.12])):c.lino?K:mix(c.dark,[K,.46]),false); strokes(p,"-50,0,.6 -68,2,4 -84,10,.6|-42,14,.6 -58,22,4 -72,34,.6|-38,-24,.6 -56,-32,3.6 -72,-34,.6|8,-34,.6 4,-50,3.6 -4,-64,.6|94,-30,.6 102,-40,3 106,-50,.5",c.black&&!c.lino?mix(K,[T,.12]):K); }
-  if(kind==='patched'){ const A="-44,-50 -20,-66 12,-62 34,-40 42,-12 38,14 22,30 -6,32 -36,24 -58,2 -60,-26", B_="62,-108 82,-94 95,-72 98,-52 82,-56 66,-72 56,-92"; for(const q of [A,B_]) p.flat(q,c.black||c.lino?c.pale:c.patch,false); strokes(p,"-40,-46,.6 -54,-58,3.6 -66,-66,.6|-54,-22,.6 -72,-26,3.6 -86,-26,.6|-54,6,.6 -70,12,3.6 -82,20,.6|-12,-60,.6 -18,-76,3.4 -26,-88,.6|14,-58,.6 14,-74,3.2 10,-88,.6",c.black||c.lino?c.pale:c.patch); }
+  if(kind==='patched'){ const A="-44,-50 -20,-66 12,-62 34,-40 42,-12 38,14 22,30 -6,32 -36,24 -58,2 -60,-26", B_="62,-108 82,-94 95,-72 98,-52 82,-56 66,-72 56,-92"; const spot=c.black||c.lino&&!c.fair?c.pale:c.patch; for(const q of [A,B_]) p.flat(q,spot,false); strokes(p,"-40,-46,.6 -54,-58,3.6 -66,-66,.6|-54,-22,.6 -72,-26,3.6 -86,-26,.6|-54,6,.6 -70,12,3.6 -82,20,.6|-12,-60,.6 -18,-76,3.4 -26,-88,.6|14,-58,.6 14,-74,3.2 10,-88,.6",spot); }
   p.e();
 }
 /** the near ear comes last, over the arm of a pair of glasses and the band of a patch */
 function nearEar(p,c,E,I,hair,tip){ p.g('ear'); p.flat(E,c.base); p.black(I); strokes(p,hair,c.pale); if(tip) p.b(tip,K); p.ink(E,0,len(E)-1,6.8,{lo:.5}); p.e(); }
 
-// ---------------------------------------------------------------- the wolf
-const EARN="-80,-76 -96,-108 -100,-140 -92,-174c -60,-160 -28,-138 -6,-110 -20,-88 -52,-76", EARN_IN="-70,-90 -82,-116 -84,-154c -60,-142 -36,-124 -20,-104 -34,-94 -52,-88";
-const EARF="34,-112 38,-140 52,-170c 78,-154 94,-126 97,-90 76,-86 52,-94", EARF_IN="48,-106 50,-132 56,-154c 74,-138 84,-118 88,-96 68,-94";
-const SKULL="-6,-110 16,-118 38,-115 62,-108 82,-94 96,-72 102,-46 100,-22 108,-2c 128,14c 116,22c 132,42c 114,46c 122,68c 100,76c 78,116c 62,138c 48,130c 34,164c 18,140c -2,168c -14,142c -42,162c -48,134c -82,146c -80,116c -114,114c -102,88c -134,76c -114,56c -144,36c -118,20c -142,-6c -114,-16c -124,-46c -102,-50 -94,-66 -78,-80 -46,-98";
-const CHEEK="20,76 0,64 -26,64 -48,72c -42,82c -72,92c -52,98c -68,120c -44,112c -42,138c -22,122c -8,148c 6,128c 26,148c 36,124c 46,118 42,102 28,92";
-const MUZZLE="42,14 58,0 74,6 90,16 110,23 130,27 146,29 160,37 163,50 155,63 152,80 138,93 114,102 86,108 58,110 36,102 22,84 18,58 26,32";
-const BRIDGE="38,-6 62,-14 78,4 94,15 114,22 134,27 138,40 116,42 94,40 72,37 52,29 42,14";
-const JAW="144,84 141,101 124,116 94,126 64,131 40,128 38,108 60,106 88,104 114,98";
+// ---------------------------------------------------------------- the wolf: broad and heavy, a ruff like a collar, a blunt deep muzzle, small ears far apart
+const EARN="-106,-54 -121,-86 -123,-120 -112,-158c -86,-147 -60,-126 -42,-102 -52,-84 -78,-62", EARN_IN="-97,-68 -108,-96 -109,-122 -103,-143c -84,-133 -68,-117 -57,-101 -67,-89 -82,-77";
+const EARF="58,-104 63,-128 80,-157c 99,-142 111,-118 112,-90 96,-82 76,-90", EARF_IN="70,-98 74,-119 83,-141c 95,-126 102,-106 101,-90 86,-90";
+const SKULL="-46,-102 -16,-113 14,-117 44,-114 72,-104 94,-86 107,-60 111,-34 109,-14 116,2 124,28 132,64 130,102c 146,132c 113,136c 128,165c 80,154c 88,190c 36,166c 44,205c -8,172c -2,213c -52,164c -54,206c -92,144c -108,183c -122,112c -150,147c -138,74c -176,101c -146,32c -186,54c -136,-10c -174,8c -122,-42c -154,-34c -108,-64c -98,-78 -76,-92";
+const CHEEK="22,78 0,58 -30,52 -58,56c -46,70c -86,74c -60,90c -98,106c -64,108c -84,140c -50,128c -54,166c -28,142c -16,178c 4,146c 24,172c 38,138c 54,130 48,108 30,94";
+const MUZZLE="40,10 57,-4 75,2 93,9 113,13 133,15 149,17 161,27 167,43 165,60 158,74 154,90 138,103 114,112 86,117 58,119 34,112 19,94 14,66 24,32";
+const BRIDGE="36,-10 62,-18 80,-2 96,6 116,11 136,14 140,30 118,33 94,32 72,31 52,25 40,12";
+const JAW="149,92 147,110 128,125 98,135 64,140 36,136 33,114 60,113 88,111 118,105";
 const LINES={shut:"147,80,1 133,90,4.2 111,98,5 86,102,5.4 62,103,5.6 45,102,4.6 35,97,1",smile:"147,80,1 133,90,4.2 111,98,5 86,103,5.4 60,103,5.6 42,95,5 32,82,1",down:"147,80,1 133,90,4.2 111,97,5 86,100,5.4 62,103,5.6 46,113,4.8 38,126,1"};
-const SIGHT=[{side:'near',out:[-10,-4],in:[38,17],h:14,l:8.6,s:1,r:14,gx:1},{side:'far',out:[95,-4],in:[71,12],h:11.4,l:6.6,s:.8,r:11,gx:0}], RIDGE=[{side:'near',in:[40,-8],out:[-16,-22],s:1,thick:12,arch:7},{side:'far',in:[73,-9],out:[99,-23],s:.76,thick:10,arch:5}];
+const SIGHT=[{side:'near',out:[-12,-5],in:[33,14],h:12.4,l:7.6,s:1,r:12.4,gx:1},{side:'far',out:[97,-5],in:[74,10],h:10,l:6,s:.8,r:9.8,gx:0}], RIDGE=[{side:'near',in:[36,-9],out:[-20,-23],s:1,thick:15,arch:7},{side:'far',in:[76,-10],out:[103,-24],s:.76,thick:12,arch:5}];
 function muzzle(p,c,m,Z){ const v=Z.dy||0;                                         // Z: the forms of one kind of dog
   const deg={laugh:17,gape:9,snarl:8}[m]||0, J=deg?turn(Z.jaw,40,104,deg):Z.jaw; p.g('muzzle');
   p.flat(J,c.pale); p.clip(J); if(!c.lino) p.tone("20,112 70,122 110,112 150,90 170,170 20,170"); p.e(); p.ink(J,0,5,6,{lo:.5});
   if(deg){ const H=[[40,102,NaN,true],[60,108],[88,106],[114,100],[138,91],[148,84,NaN,true],...turn("142,92 126,104 98,112 66,116 44,112",40,104,deg,0,v)].map(q=>[q[0],q[1],NaN,!!q[3]]); p.black(H); p.clip(H);
     p.flat(turn("60,116 84,102 112,96 134,92 136,101 112,111 84,118",40,104,deg,0,v),mix(R,[P,.18],[K,.06]),false); p.e(); const tooth=(s,d=0)=>{ const q=turn(s,40,104,d,0,v); p.flat(q,W,false); p.ink(q,0,len(q),2.6,{lo:.7,ta:0,tb:0}); };
     tooth("139,97 134,104 130,93c",deg); tooth("134,90 131,108c 124,95"); tooth("116,98 112,107c 107,101"); if(m!=='gape') tooth("100,101 96,109c 91,103"); if(m==='snarl') tooth("146,85 143,94c 139,89"); }
-  else p.black("34,112 60,107 88,105 116,98 142,86 134,99 112,107 86,113 60,117 40,121");
+  else p.black(Z.under||"34,112 60,107 88,105 116,98 142,86 134,99 112,107 86,113 60,117 40,121");
   p.flat(Z.muzzle,Z.lip?c.base:c.pale); if(Z.lip){ p.clip(Z.muzzle); p.flat(Z.lip,c.pale,false); p.e(); } else p.flat(Z.bridge,c.base,false);
   if(!c.lino){ p.clip(Z.muzzle); p.tone("16,100 50,96 84,96 112,90 134,82 152,72 152,88 114,110 60,118 18,114"); p.e(); }
-  strokes(p,"56,6,.6 74,18,3.4 96,27,.6|50,18,.6 68,30,3.2 88,36,.6|98,28,.5 112,33,2.6 126,36,.5",c.line); p.ink(Z.muzzle,2,8,6.4,{lo:.5});
+  strokes(p,"56,6,.6 74,18,3.4 96,27,.6|50,18,.6 68,30,3.2 88,36,.6|98,28,.5 112,33,2.6 126,36,.5",c.line); p.ink(Z.muzzle,2,Z.edge||8,6.4,{lo:.5});
   if(m==='snarl') strokes(p,"80,19,.6 88,27,4 87,39,.6|93,23,.6 101,31,4 100,43,.6|107,27,.5 114,35,3.6 113,46,.5|60,40,.6 74,52,3.6 78,68,.6|44,44,.6 54,62,3.6 54,80,.6",K);
   const N=Z.nose; p.black(N); p.b("139,34,.6 150,31,3 160,37,.6",mix(K,[P,.5])); p.dot(154,50,3.6,2.5,mix(K,[P,.30])); p.b("149,60,1 149,70,3.6 146,80,1");
   p.b(turn(deg?"147,81,1 134,91,4.4 112,99,5.2 86,105,5.4 60,107,5.4 42,102,4.6 31,90,1":LINES[m]||LINES.shut,0,0,0,0,Z.dy||0)); if(Z.tear) p.b("38,18,.8 52,30,4 64,46,3.4 70,62,.6|72,14,.6 82,24,2.8 90,32,.5",c.black&&!c.lino?mix(K,[T,.10]):K); if(m==='down') p.b("30,108,.6 26,122,3.4 30,136,.6"); if(m==='laugh'||m==='smile') p.b("26,70,.6 20,84,3.6 24,98,.6");
   for(const [x,y] of [[104,70],[115,76],[121,66],[93,78]]) p.dot(x,y,2,1.8,K); p.b("38,42,.5 31,58,3 31,76,.6"); p.e();
 }
-const WOLF={lip:"10,96 24,78 46,68 74,64 104,60 128,60 146,64 160,60 170,70 160,100 110,120 20,124",jaw:JAW,muzzle:MUZZLE,bridge:BRIDGE,nose:"131,31 145,25 161,31 168,44 160,57 147,62 135,54 129,42"};
+const WOLF={lip:"6,100 22,74 46,60 74,56 104,52 128,52 146,58 162,56 174,70 166,108 112,130 14,132",jaw:JAW,muzzle:MUZZLE,bridge:BRIDGE,under:"30,121 60,117 88,114 118,107 148,94 138,108 114,116 86,122 60,126 36,130",nose:"130,20 146,12 163,19 173,35 166,52 150,60 136,51 127,33",dy:9,edge:12};
+const SADDLE="-46,-102 -16,-113 14,-117 44,-114 72,-104 92,-86 88,-62 78,-44 72,-22 64,-6 54,-4 46,-20 30,-42 6,-58 -20,-68 -46,-80";
 function wolf(p,sk,h,stage,o){
   const c=fur(p,h,o&&o.w&&o.w.hairInk);
   if(stage==='neck'){ const N="-108,40 -124,90c -108,96c -132,150c -110,156c -128,214c -100,216c -92,256 0,262 112,250 124,206c 104,196c 112,160c 88,150c 74,120 40,100 -40,80"; p.g('fur-neck'); p.flat(N,c.base); p.clip(N); p.black("-150,20 -140,260 -60,262 -66,224c -52,196c -40,214c -24,176c -8,204c 12,170c 32,196c 52,162c 74,184c 92,140c 130,150 130,120 40,90 -60,60"); p.e(); strokes(p,"10,190,.6 4,214,4 -8,242,.6|34,196,.6 32,218,4 24,244,.6|60,186,.6 62,210,4 56,240,.6|-26,212,.6 -36,230,4 -46,252,.6|84,180,.6 88,202,3.6 84,230,.6",c.line); p.ink(N,0,len(N)-3,6.4,{lo:.5}); p.e(); return; }
   if(stage==='head'){
-    p.g('fur'); p.flat(EARF,c.base); p.flat(SKULL,c.base);
-    p.clip(SKULL); p.black("-150,-70 -104,-50 -100,-22c -122,-8c -98,6c -124,34c -92,44c -112,72c -78,76c -92,106c -58,104c -62,134c -32,122c -26,154c -6,132c 14,156c 26,130c 46,146c 54,120c 84,96 70,176 -150,176"); if(!c.lino) p.tone("-140,-80 -74,-88 -70,-56 -84,-24 -70,6 -80,36 -62,56 -90,90 -150,60"); p.e();
-    p.flat(CHEEK,c.pale); p.black(EARF_IN); strokes(p,"58,-102,.8 58,-120,3.8 58,-138,.6|71,-100,.6 71,-114,3.4 68,-128,.5",c.pale);
+    p.g('fur'); p.flat(EARF,c.base); p.flat(SKULL,c.base); if(!c.lino) p.flat(SADDLE,c.black?mix(K,[T,.22]):mix(c.base,[K,c.fair&&/white|silver/.test(o.w.hairInk)?.16:.27]),false);
+    p.clip(SKULL); p.black("-200,-80 -116,-70 -108,-48c -140,-36c -112,-16c -158,2c -112,24c -164,46c -108,60c -154,90c -92,92c -128,130c -70,122c -92,166c -40,140c -42,186c -4,150c 2,194c 30,150c 46,186c 66,142c 86,172c 98,134c 122,150 150,110 170,240 -200,240"); if(!c.lino) p.tone("-150,-90 -84,-88 -80,-58 -96,-26 -80,4 -92,34 -74,56 -104,92 -170,60"); p.e();
+    p.flat(CHEEK,c.pale); p.black(EARF_IN); strokes(p,"79,-97,.8 81,-113,3.8 83,-130,.6|90,-95,.6 91,-107,3.2 91,-120,.5",c.pale);
     strokes(p,"60,-20,.6 57,-46,3.6 49,-78,.6|46,-24,.6 37,-52,4 24,-84,.6|71,-24,.6 74,-50,3.4 71,-82,.6|32,-44,.6 16,-68,4 -6,-94,.6|14,-46,.6 -8,-67,4 -36,-86,.6|-4,-42,.6 -32,-58,3.8 -62,-70,.6|-24,-32,.6 -54,-42,3.8 -88,-50,.6|-30,-14,.6 -60,-18,3.8 -98,-20,.6|-28,6,.6 -58,6,3.6 -96,10,.6|-24,22,.6 -52,26,3.4 -84,36,.6|87,-36,.5 90,-56,2.8 86,-78,.5|60,-62,.5 54,-84,3 44,-104,.5|8,-86,.5 -8,-99,2.8 -28,-108,.5",c.line);
     strokes(p,"53,-24,.6 47,-54,3.2 38,-86,.6|39,-36,.6 26,-62,3.4 10,-90,.6|23,-46,.6 4,-68,3.4 -22,-92,.6|5,-46,.6 -20,-64,3.4 -50,-80,.6|-14,-40,.6 -44,-52,3.2 -76,-62,.6|-28,-24,.6 -58,-30,3.2 -94,-36,.6|65,-24,.6 65,-52,3 61,-84,.6|-30,-4,.6 -58,-6,3 -96,-6,.6|79,-34,.5 82,-58,2.8 79,-86,.5",c.black?mix(K,[T,.5]):c.light);
     strokes(p,"6,50,.6 -18,48,3.2 -48,58,.6|10,64,.6 -16,68,3.4 -58,86,.6|16,80,.6 -8,90,3.4 -44,112,.6|26,94,.6 10,110,3.2 -10,132,.6|38,106,.5 32,120,2.8 24,136,.5",K);
-    p.ink(EARF,0,5,6,{lo:.5}); p.ink(SKULL,0,len(SKULL)-3,7,{lo:.5}); strokes(p,"-4,-110,1 -10,-100,4.4 -22,-90,.8|34,-112,1 40,-101,4.4 54,-95,.8",K); p.e(); return; }
+    p.ink(EARF,0,5,6,{lo:.5}); p.ink(SKULL,0,len(SKULL)-3,7,{lo:.5}); strokes(p,"-36,-108,1 -42,-97,4.4 -54,-87,.8|56,-110,1 60,-99,4.4 72,-91,.8",K); p.e(); return; }
   if(stage==='fur') return markings(p,c,o.fur);
-  if(stage==='ear') return nearEar(p,c,EARN,EARN_IN,"-62,-94,.8 -68,-116,4.6 -74,-140,.6|-48,-96,.8 -52,-114,4.6 -58,-132,.6|-35,-98,.6 -36,-110,3.4 -42,-122,.5");
+  if(stage==='ear') return nearEar(p,c,EARN,EARN_IN,"-84,-82,.8 -91,-104,4.8 -99,-131,.6|-73,-88,.8 -79,-106,4.4 -87,-125,.6|-64,-95,.6 -67,-105,3.2 -73,-115,.5");
   if(stage==='eyes') return eyes(p,o.eo,SIGHT);
   if(stage==='brows') return brows(p,c,o.w,RIDGE);
   if(stage==='muzzle') return muzzle(p,c,o.says,WOLF);
@@ -214,10 +219,10 @@ const LFLAP="34,112 58,112 76,114c 66,130 72,142c 58,150 62,164c 48,168 48,184c 
 const ROWS=[[64,-24],[84,-8],[62,-8],[82,-6],[102,0],[56,10],[76,10],[94,14],[114,16],[62,26],[82,30],[104,32],[126,30],[42,32],[32,50],[52,46],[72,48],[94,50],[116,50],[136,48]], PLATES=[[34,-66,9],[14,-74,9],[-8,-76,9],[-32,-72,9],[-54,-60,9],[22,-54,8],[0,-56,8],[-24,-52,8],[-46,-40,8],[-70,-36,8],[-62,-16,8],[-84,-10,8],[-40,-22,7],[-78,14,8],[-58,6,7]];
 const scale=(p,x,y,s,c,k=1)=>p.b([[x-s,y-s*.5,.6],[x-s*.5,y+s*.42,2.6*k],[x+s*.5,y+s*.42,2.6*k],[x+s,y-s*.5,.6]],c,1,.4);
 function lizard(p,sk,h,stage,o){
-  const lino=p.hand==='lino', pale=lino?P:mix(sk.light,[P,.44]), dk=sk.deep&&!lino?mix(sk.light,[K,.22]):K, crest=h.black&&!lino?mix(K,[T,.36],[P,.05]):h.base;
+  const lino=p.hand==='lino', pale=lino?P:mix(sk.light,[P,.44]), dk=sk.deep&&!lino?mix(sk.light,[K,.22]):K, q_=kin(o&&o.w&&o.w.hairInk), crest=q_==='g'?mix(P,[K,.46],[T,.10]):h.black&&!lino?mix(K,[T,.36],[P,.05]):h.base;
   if(stage==='neck'){ const N="-100,30 -108,90 -114,150 -120,240 -60,262 20,262 96,250 104,190 92,140 60,100 -40,70"; p.g('scaled-neck'); p.flat(N,sk.base); p.clip(N); p.flat("20,120 52,110 78,140 92,190 90,260 14,264 16,200",pale,false); p.black("-150,20 -150,262 -92,262 -86,200 -66,164 -34,150 4,150 36,158 60,150 86,128 40,90 -60,50"); for(const y of [176,196,216,236]) p.b([[22,y+4,1],[46,y+9,3.6],[72,y+5,3],[92,y-3,.8]],K); p.e(); for(let r=0;r<4;r++) for(let i=0;i<5;i++) scale(p,-74+i*22+(r%2)*11,178+r*20,8,dk); p.ink(N,0,4,6.4,{lo:.5}); p.ink(N,7,9,6,{lo:.5}); p.e(); return; }
   if(stage==='head'){
-    p.g('scales'); p.flat(LCREST,crest); p.ink(LCREST,0,len(LCREST)-4,6,{lo:.6}); for(const [a,b] of [[[30,-94],[36,-110]],[[4,-100],[11,-122]],[[-26,-100],[-23,-124]],[[-54,-90],[-56,-116]],[[-82,-72],[-90,-98]],[[-104,-44],[-116,-68]],[[-116,-8],[-134,-34]],[[-116,28],[-140,8]]]) p.b([[...a,2.8],[...b,.5]],h.black?h.light:K);
+    p.g('scales'); p.flat(LCREST,crest); p.ink(LCREST,0,len(LCREST)-4,6,{lo:.6}); for(const [a,b] of [[[30,-94],[36,-110]],[[4,-100],[11,-122]],[[-26,-100],[-23,-124]],[[-54,-90],[-56,-116]],[[-82,-72],[-90,-98]],[[-104,-44],[-116,-68]],[[-116,-8],[-134,-34]],[[-116,28],[-140,8]]]) { if(q_!=='t'){ p.b([[...a,2.8],[...b,.5]],q_==='g'?K:h.black?h.light:K); continue; } const x=b[0]-a[0], y=b[1]-a[1], m=Math.hypot(x,y); p.flat([[a[0]-y/m*5.4,a[1]+x/m*5.4],[a[0]+x*.62-y/m*2.6,a[1]+y*.62+x/m*2.6],[a[0]+x*.98,a[1]+y*.98],[a[0]+x*.62+y/m*2.6,a[1]+y*.62-x/m*2.6],[a[0]+y/m*5.4,a[1]-x/m*5.4]].map(v=>[...v,NaN,true]),TAN,false); }
     p.flat(LFLAP,pale); p.ink(LFLAP,2,len(LFLAP)-1,5.6,{lo:.55}); strokes(p,"22,124,.6 30,146,3 26,172,.6|40,122,.6 48,140,2.8 44,162,.6|8,128,.6 12,150,2.8 14,170,.6",K);
     p.flat(LSKULL,sk.base); p.clip(LSKULL); p.black("-130,-40 -98,-30 -98,14 -90,48 -72,78 -44,100 -10,112 30,110 60,104 60,140 -130,140"); if(!lino) p.tone("-130,-90 -84,-76 -80,-40 -84,0 -76,40 -58,70 -30,90 0,98 -20,130 -130,100"); p.e();
     for(const [x,y,s] of PLATES) scale(p,x,y,s,dk);
@@ -245,20 +250,20 @@ function lizard(p,sk,h,stage,o){
 }
 const LGREEN=mix(G,[S,.12]);
 
-const body={tall:1.04,wide:1.04,hand:1.06,head:1.09};
+const body={tall:1.05,wide:1.12,hand:1.08,head:1.10};
 // the dice: which colors a fur has, how they look at you
-const taste=(inks,iris,furs)=>(w,{p,one})=>{ w.hairInk=w.age>.62&&p(.5)?one('iron','white'):one(...inks); w.iris=one(...iris); w.fur=one(...furs); if(/^(blind|glassy|tired|sunken)$/.test(w.eyes)) w.eyes=one('open','smooth','upturned','narrow'); w.extras=(w.extras||[]).filter(n=>!/^(freckles|mole|birthmark|vitiligo|burn|nosering|lipring|necktattoo|earrings|hoops|hearing)$/.test(n)); };
-const TASTE={wolf:taste(['iron','ash','black','pepper','white','brown','iron'],['gold','amber','blue','gold','green'],['plain','plain','plain','masked','patched']),
-  fox:taste(['brick','auburn','brick','brick','white','black','blond'],['amber','gold','green','hazel'],['plain','plain','plain','masked']),
-  cat:taste(['blond','brown','iron','black','white','brick','ash'],['green','gold','amber','blue','green'],['striped','striped','plain','spotted','patched','masked']),
-  owl:taste(['brown','ash','white','auburn','iron','black'],['gold','amber','gold','brown'],['plain','striped','spotted','masked']),
+const taste=(inks,iris,furs)=>(w,{p,one})=>{ w.furInk=w.age>.62&&p(.25)?'white':one(...inks); w.iris=one(...iris); w.fur=one(...furs); if(/^(blind|glassy|tired|sunken)$/.test(w.eyes)) w.eyes=one('open','smooth','upturned','narrow'); w.extras=(w.extras||[]).filter(n=>!/^(freckles|mole|birthmark|vitiligo|burn|nosering|lipring|necktattoo|earrings|hoops|hearing)$/.test(n)); };
+const TASTE={wolf:taste(['iron','iron','iron','black','pepper','white','brown','ash'],['gold','amber','blue','gold','green'],['plain','plain','plain','masked','patched']),
+  fox:taste(['brick','brick','brick','brick','auburn','white','black'],['amber','gold','green','hazel'],['plain','plain','plain','masked']),
+  cat:taste(['blond','blond','brown','iron','black','white','two','ash'],['green','gold','amber','blue','green'],['striped','striped','plain','spotted','patched','masked']),
+  owl:taste(['brown','brown','ash','white','auburn','iron'],['gold','amber','gold','brown'],['plain','striped','spotted','masked']),
   lizard:(w,o)=>{ taste(['brick','black','teal','blond','brown','violet'],['gold','amber','red','gold'],['plain','plain','striped','spotted','masked'])(w,o); if(o.p(.4)) w.skin=o.one('fern','jade','sea','ochre','coral','blue'); }};
 const PEOPLES={
-  lizard:{is:'lizard',taste:TASTE.lizard,furs:['plain','striped','spotted','masked'],skins:['fern','jade','sea','ochre','coral','blue','coal'],words:{hairInk:'Crest Color',fur:'Scales'},k:1,head:'lizard_',keeps:.35,beast:at('lizard_',lizard),skin:(id,SK)=>tint('lizard',LGREEN,.88)(id,SK),traits:{frame:1.0},body:{tall:1.02,wide:.98,head:1.12}},
-  fox:{is:'fox',taste:TASTE.fox,furs:['plain','masked','patched','striped'],words:{hairInk:'Fur Color',fur:'Fur'},k:1,head:'fox_',keeps:.45,beast:{...at('fox_',fox),skull:FSKULL},skin:coat,traits:{frame:.98},body:{tall:.98,wide:.96,head:1.08}},
-  cat:{is:'cat',taste:TASTE.cat,furs:['striped','plain','spotted','masked','patched'],fur:'striped',words:{hairInk:'Fur Color',fur:'Fur'},k:1,head:'cat_',keeps:.40,beast:{...at('cat_',cat),skull:CSKULL},skin:coat,traits:{frame:.96},body:{tall:.96,wide:.94,head:1.10}},
-  wolf:{is:'wolf',taste:TASTE.wolf,furs:['plain','masked','spotted','striped','patched'],words:{hairInk:'Fur Color',fur:'Fur'},k:1,head:'wolf_',keeps:.45,beast:{...at('wolf_',wolf),skull:SKULL},skin:coat,traits:{frame:1.08},body},
-  owl:{is:'owl',taste:TASTE.owl,furs:['plain','striped','spotted','masked'],words:{hairInk:'Feather Color',fur:'Feathers'},k:1,head:'owl_',keeps:.35,beast:at('owl_',owl),skin:coat,traits:{frame:1.02},body:{tall:.96,wide:1.0,head:1.12}}
+  lizard:{is:'lizard',own:'brick',taste:TASTE.lizard,furs:['plain','striped','spotted','masked'],skins:['fern','jade','sea','ochre','coral','blue','coal'],words:{furInk:'Crest Color',fur:'Scales'},k:1,head:'lizard_',keeps:.35,beast:{...at('lizard_',lizard),kin},skin:(id,SK)=>tint('lizard',LGREEN,.88)(id,SK),traits:{frame:1.0},body:{tall:1.02,wide:.98,head:1.12}},
+  fox:{is:'fox',own:'brick',taste:TASTE.fox,furs:['plain','masked','patched','striped'],words:{furInk:'Fur Color',fur:'Fur'},k:1,head:'fox_',keeps:.45,beast:{...at('fox_',fox),kin,skull:FSKULL},skin:coat,traits:{frame:.94},body:{tall:.98,wide:.89,arm:.95,head:1.05}},
+  cat:{is:'cat',own:'blond',taste:TASTE.cat,furs:['striped','plain','spotted','masked','patched'],fur:'striped',words:{furInk:'Fur Color',fur:'Fur'},k:1,head:'cat_',keeps:.40,beast:{...at('cat_',cat),kin,skull:CSKULL},skin:coat,traits:{frame:.96},body:{tall:.96,wide:.94,head:1.10}},
+  wolf:{is:'wolf',own:'iron',taste:TASTE.wolf,furs:['plain','masked','spotted','striped','patched'],words:{furInk:'Fur Color',fur:'Fur'},k:1,head:'wolf_',keeps:.45,beast:{...at('wolf_',wolf),kin,skull:SKULL},skin:coat,traits:{frame:1.08},body},
+  owl:{is:'owl',own:'brown',taste:TASTE.owl,furs:['plain','striped','spotted','masked'],words:{furInk:'Feather Color',fur:'Feathers'},k:1,head:'owl_',keeps:.35,beast:{...at('owl_',owl),kin},skin:coat,traits:{frame:1.02},body:{tall:.96,wide:1.0,head:1.12}}
 };
 export const FACE={HEADS,SEATS,PEOPLES};
 const r=(id,name,more)=>({id,name,world:'road',...more});

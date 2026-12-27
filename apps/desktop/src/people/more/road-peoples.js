@@ -34,7 +34,7 @@ function giant(p,sk){ p.g('brow'); p.b("-34,-16,.8 -6,-26,5 26,-27,5.4 58,-23,4.
 const ear=(E,{inner,tone,lines,w=5.4,rim})=>({...at('square',(p,sk)=>{ p.g('ear'); p.flat(E,sk.base); p.clip(E); if(sk.full&&rim) p.flat(rim,sk.light,false); p.tone(tone); p.e(); p.black(inner); p.ink(E,0,len(E)-2,w,{lo:.5}); p.b(lines); p.e(); }),over:true});
 const EARS={
   longear:ear("-70,-14 -80,-29 -100,-44 -134,-70 -186,-112c -164,-66 -142,-28 -118,8 -100,34 -86,52 -75,50 -69,30",{tone:"-60,-10 -96,-30 -140,-66 -190,-114 -160,-52 -120,14 -96,46 -70,60",inner:"-80,-6 -88,-12 -104,-24 -122,-38 -110,-18 -98,2 -90,22 -83,30 -78,18 -77,4",lines:"-80,-17,1 -96,-28,3.2 -122,-46,2.6 -152,-74,.6|-72,42,.6 -82,40,2.6 -90,28,.6",rim:"-84,-32 -100,-44 -134,-70 -180,-108 -150,-74 -118,-46 -96,-28"}),
-  halfear:ear("-70,-14 -80,-28 -96,-36 -126,-58c -116,-30 -106,0 -100,26 -92,45 -82,56 -74,50 -70,30",{tone:"-60,-90 -140,-90 -120,60 -60,60",inner:"-81,-6 -89,-2 -95,-8 -93,12 -87,28 -79,25 -80,13 -76,4",lines:"-79,-16,1 -91,-24,3 -108,-40,.8"}),
+  halfear:ear("-70,-14 -80,-28 -96,-38 -116,-52 -139,-70c -130,-38 -116,-4 -104,24 -94,44 -83,55 -74,50 -69,30",{tone:"-62,-6 -92,-14 -116,-32 -142,-74 -132,-30 -112,14 -96,46 -70,60",inner:"-81,-6 -89,-6 -97,-13 -104,-19 -99,-2 -93,14 -87,28 -79,25 -80,13 -76,4",lines:"-80,-16,1 -93,-24,3 -108,-34,2 -122,-50,.6|-72,42,.6 -82,41,2.4 -89,29,.6",rim:"-84,-30 -97,-39 -116,-52 -136,-66 -122,-50 -107,-37 -93,-25"}),
   goatear:ear("-70,-16 -84,-26 -104,-24 -134,-6 -164,22 -176,40c -150,38 -124,34 -104,28 -88,22 -76,12 -69,2",{tone:"-66,4 -90,14 -130,26 -180,42 -150,48 -90,40 -60,20",inner:"-82,-10 -98,-10 -120,4 -144,24 -124,22 -104,16 -88,8 -80,0",lines:"-76,-16,1 -98,-18,3 -124,-6,2.4 -148,14,.6"}),
   widear:ear("-70,-16 -84,-36 -112,-54 -152,-64 -204,-60c -186,-38 -170,-14 -150,8 -124,30 -100,46 -84,54 -74,48 -69,28",{tone:"-64,-6 -100,-20 -150,-34 -206,-62 -170,0 -120,40 -80,60",inner:"-82,-10 -98,-22 -124,-32 -154,-38 -138,-18 -116,4 -98,22 -86,32 -80,22 -79,6",lines:"-80,-22,1 -102,-38,3.4 -136,-49,3 -178,-54,.8|-98,38,.6 -112,28,2.4 -128,16,.6|-88,-2,.5 -106,-8,2.4 -126,-14,.5",w:5.8}),
   droopear:ear("-70,-14 -84,-24 -106,-22 -132,-4 -150,28 -160,72c -140,62 -120,52 -106,42 -92,46 -80,46 -72,30",{tone:"-60,-10 -96,-14 -130,6 -166,76 -120,60 -80,60",inner:"-81,-6 -94,-8 -112,2 -130,26 -140,50 -120,38 -102,26 -88,26 -79,18 -77,4",lines:"-79,-16,1 -100,-15,3.2 -124,2,2.6 -140,26,.6|-74,40,.6 -86,38,2.4 -94,30,.6"}),
@@ -74,9 +74,22 @@ const SKINS={
 };
 
 // ---------------------------------------------------------------- gills, scales, small horns
-function gills(p,sk){ p.g('gills'); const c=sk.full?sk.light:sk.base; for(const s of ["-84,104,.6 -70,120,4.4 -50,130,4 -30,132,.8","-84,124,.6 -70,140,4.6 -48,150,4.2 -26,152,.8","-82,145,.6 -68,160,4.4 -47,169,4 -26,171,.8"]) p.b(s,c); p.e(); }
+const MARINE=o=>/^(half)?sea$/.test(((o||{}).w||{}).people||'');
+// on somebody who is not of the sea they are the thing one sees first: the side of the neck comes out of the shadow, and in it are three slits like brackets
+const SLITS=[[-58,141],[-37,146],[-16,151]], COVER="-72,150 -62,137 -44,134 -20,139 4,146 12,158 14,178 10,196 -8,207 -34,204 -56,194 -68,174c";
+function slits(p,sk,st,o,cut){ p.g('gills'); const lip=mix(sk.light,[R,.10],[W,.14]), deep=mix(R,[K,.58]); p.flat(COVER,sk.base,false); for(const [x,y] of SLITS){ const at=(d,k)=>[[x+16+d,y,.7],[x+5+d,y+11,4.6*k],[x+d,y+24,7*k],[x+4+d,y+38,5.4*k],[x+17+d,y+50,.7]]; if(!cut) p.b(at(4.6,.62),lip,1,.3); p.b(at(0,1),K,1,.3); if(!cut) p.b(at(.7,.3),deep,1,.2); } p.e(); }
+function gills(p,sk,st,o){ if(!MARINE(o)) return slits(p,sk,st,o); p.g('gills'); const c=sk.full?sk.light:sk.base; for(const s of ["-84,104,.6 -70,120,4.4 -50,130,4 -30,132,.8","-84,124,.6 -70,140,4.6 -48,150,4.2 -26,152,.8","-82,145,.6 -68,160,4.4 -47,169,4 -26,171,.8"]) p.b(s,c); p.e(); }
 const SC=[[-34,-64],[-22,-72],[-44,-52],[-30,-50],[-40,-38],[-52,-34],[-46,-22],[-56,-14],[-44,30],[-34,40],[-46,46],[-24,50],[-36,58],[-22,66],[-8,58],[92,34],[88,46],[80,58],[20,-86],[34,-92],[48,-90],[62,-86],[27,-78],[42,-82],[56,-78]];
-function scales(p,sk){ p.g('scales'); for(const [x,y] of SC) p.b([[x-6,y-2,.8],[x-3,y+4,2.4],[x+3,y+4,2.4],[x+6,y-2,.8]],mix(sk.base,[K,.44]),1,.3); p.e(); }
+// the same for the scales: roof tiles, green as the sea, from the hair at the temple over the cheekbone, and some at the side of the neck. [x, y, size], the lower ones first
+const TILES={lines:[[13,68,5],[0,68,6.4],[-15,64,8],[-31,60,9.4],[-46,54,9],[-7,55,7],[-23,50,9],[-39,44,10],[-54,37,9],[-14,38,6.4],[-31,32,8.8],[-47,26,10],[-61,18,8.4],[-37,14,7.4],[-53,8,9.4],[-65,0,8],[-44,-3,7.6],[-57,-10,9],[-47,-20,8.4],[-60,-28,8],[-49,-37,9],[-36,-34,6.6],[-43,-54,9],[-29,-52,7.4],[-35,-70,8.8],[-20,-68,7.4],[-9,-82,7],[-24,-84,8]],
+  neck:[[-40,210,6.4],[-34,197,7.4],[-49,195,7.4],[-42,183,8.4],[-28,185,7.6],[-56,180,8],[-50,167,9],[-35,170,9],[-20,173,7.8],[-65,164,8],[-59,151,8.8],[-44,154,9.2],[-28,158,8.8],[-13,162,7.6]]};
+const SEA=[mix(T,[P,.50]),mix(T,[P,.30]),mix(T,[P,.40],[G,.24])], SHINE=mix(P,[T,.16]);
+const shield=(x,y,s,f=1)=>[[-s,-s*.72],[-s*.94,s*.16],[-s*.5,s*.72],[0,s],[s*.5,s*.72],[s*.94,s*.16],[s,-s*.72]].map(([a,b])=>[x+a*f,y+b*f,NaN,false]);
+const under=(st,o)=>st==='neck'&&!!(o&&o.has&&o.has('gills'));      // where the gills are, there are no scales
+function tiles(p,sk,st,o){ if(under(st,o)) return; p.g('scales'); TILES[st].forEach(([x,y,s],i)=>{ p.flat(shield(x,y,s),SEA[(i*5)%3],false); p.b([[x-s,y-s*.7,.9],[x-s*.86,y+s*.34,2.6],[x,y+s,3.2],[x+s*.86,y+s*.34,2.6],[x+s,y-s*.7,.9]],K,1,.3); if(s>7) p.b([[x-s*.56,y+s*.02,.6],[x-s*.24,y+s*.48,1.9],[x+s*.26,y+s*.5,.6]],SHINE,1,.2); }); p.e(); }
+// cut in wood a scale is a black tile with its color let into it: a small field of color with a line around it would close up to black
+const tilesCut=(p,sk,st,o)=>{ if(MARINE(o)) return scales(p,sk,st,o); if(under(st,o)) return; p.g('scales'); for(const [x,y,s] of TILES[st]) p.black(shield(x,y+1,s*1.12)); TILES[st].forEach(([x,y,s],i)=>{ if(s<6) return; p.b([[x-s*.62,y-s*.5,s*.16],[x-s*.2,y-s*.02,s*.86],[x+s*.24,y+s*.12,s*.84],[x+s*.6,y-s*.36,s*.16]],SEA[(i*5)%3],1,.4); }); p.e(); };
+function scales(p,sk,st,o){ if(!MARINE(o)) return tiles(p,sk,st,o); if(st==='neck') return; p.g('scales'); for(const [x,y] of SC) p.b([[x-6,y-2,.8],[x-3,y+4,2.4],[x+3,y+4,2.4],[x+6,y-2,.8]],mix(sk.base,[K,.44]),1,.3); p.e(); }
 function smallhorns(p,sk,st,o){
   if(st==='roots'){ p.g('horn-roots'); p.b("-22,-112,3 -16,-126,6 -12,-136,.6|-8,-114,3 -3,-128,6 -2,-138,.6|34,-120,3 38,-133,6 38,-143,.6|46,-118,3 49,-132,5.4 47,-142,.6",o.h.base); p.e(); return; }
   p.g('small-horns'); const c=mix(P,[S,.40],[K,.34]), hi=mix(P,[S,.24],[K,.06]);
@@ -112,9 +125,9 @@ const WHOLE={
   goblin:{head:'goblin_',keeps:.55,traits:{neck:22,less:.7,frame:.86},marks:at('goblin_',goblin),ears:['widear','longear','droopear','goatear'],skins:['ochre','moss','fern','rust'],skin:tint('goblin',MOSSY,.84),body:{tall:.64,wide:.72,legs:.86,head:.92,hand:.92,arm:.80,leg:.78}},
   faun:{head:'faun_',keeps:.70,traits:{neck:6,less:.8,frame:.97},marks:at('faun_',faun),ears:['goatear','droopear','pointed'],extras:['smallhorns'],body:{tall:.94,wide:.95,head:1.0}},
   sea:{head:'sea_',keeps:.60,traits:{neck:10,soft:1,clear:.5,less:.7,frame:.96},ears:['finned','fanear'],skins:['sea','foam','coral','abyss','blue'],skin:tint('sea',DEEPSEA,.84),extras:['gills','scales'],body:{tall:1.0,wide:.94,legs:1.03}},
-  giant:{head:'giant_',keeps:.60,traits:{neck:-20,more:.8,frame:1.12},marks:at('giant_',giant),skins:['stone','frost','clay','coal'],skin:tint('giant',STONE,.30),body:{tall:1.34,wide:1.40,legs:1.02,head:1.16,hand:1.42,arm:1.44,leg:1.42}}
+  giant:{head:'giant_',keeps:.60,traits:{neck:-20,more:.8,frame:1.12},marks:at('giant_',giant),skins:['stone','frost','clay','coal'],skin:tint('giant',STONE,.42),body:{tall:1.34,wide:1.40,legs:1.02,head:1.16,hand:1.42,arm:1.44,leg:1.42}}
 };
-const HALF={elf:{ears:['halfear','pointed']},dwarf:{},orc:{ears:['notchear','halfear','pointed','plain','large'],skin:tint('halforc',GREEN,.46),extras:['shorttusks']},goblin:{ears:['longear','pointed','widear'],skin:tint('halfgoblin',MOSSY,.44)},faun:{ears:['pointed','goatear'],extras:['smallhorns']},sea:{ears:['finned','fanear','pointed'],skin:tint('halfsea',DEEPSEA,.40),extras:['gills']},giant:{skin:tint('halfgiant',STONE,.15)}};
+const HALF={elf:{k:.68,ears:['halfear','pointed']},dwarf:{},orc:{ears:['notchear','halfear','pointed','plain','large'],skin:tint('halforc',GREEN,.46),extras:['shorttusks']},goblin:{ears:['longear','pointed','widear'],skin:tint('halfgoblin',MOSSY,.44)},faun:{ears:['pointed','goatear'],extras:['smallhorns']},sea:{ears:['finned','fanear','pointed'],skin:tint('halfsea',DEEPSEA,.40),extras:['gills']},giant:{skin:tint('halfgiant',STONE,.21)}};
 // ---------------------------------------------------------------- the dice: what is likely among them. w: a person as dealt; p(.3): three times in ten; one(...): one of these; l: w m k. Nobody of theirs is a type: each has its many exceptions
 const LONG=['verylong','halfup','lowpony','twobraids','sidebraid','braids','locs','waves'], nohats=w=>{ w.extras=(w.extras||[]).filter(n=>!/^(hat|flatcap|tophat|cowboy|beret|beanie|ballcap|straw|bowler|bonnet|captaincap|pith|helm|witch|wizard|hood|hunter|hardhat|trilby)$/.test(n)); };
 const TASTE={
@@ -126,11 +139,12 @@ const TASTE={
   sea(w,{l,p,one}){ if(w.beard&&p(.8)) w.beard=null; if(w.age>.1&&p(.56)) w.hairInk=one('teal','teal','silver','violet','black','white'); if(p(.6)) w.brows=one('fine','none','arched'); if(p(.5)) w.eyes=one('lashes','open','heavy','smooth'); if(p(.5)) w.iris=one('violet','gold','clear','green'); w.ear=p(.6)?'finned':'fanear'; if(p(.28)){ w.fins='crest'; nohats(w); if(p(.6)) w.hair='shaved'; } else if(p(.2)) w.fins='cheekfins'; if(p(.42)) w.skin=one('sea','foam','coral','abyss','blue'); },
   giant(w,{l,p,one}){ if(l==='m'&&w.age>.2&&p(.6)) w.beard=one('full','long','wild','full'); if(p(.5)) w.nose=one('broad','wide','bulbous','straight','frank'); if(l==='m'&&p(.5)) w.brows=one('bushy','heavy'); if(p(.26)) w.skin=one('stone','frost','clay'); if(w.height!==undefined) w.height=Math.max(.35,w.height); }
 };
-TASTE.halfelf=(w,o)=>{ const b=w.beard; TASTE.elf(w,o); w.beard=b; w.ear='halfear'; if(/^(moonlight|amberskin|dusk)$/.test(w.skin)) w.skin='olive'; };
-TASTE.halforc=(w,o)=>{ TASTE.orc(w,o); if(o.l!=='k') w.tusks='shorttusks'; if(/^(fern|moss|slate|rust|ash)$/.test(w.skin)) w.skin='tan'; };
+TASTE.halfelf=(w,o)=>{ const b=w.beard; TASTE.elf(w,o); w.beard=b; w.ear='halfear'; w.skin=o.skin; };
+TASTE.halforc=(w,o)=>{ TASTE.orc(w,o); if(o.l!=='k') w.tusks='shorttusks'; w.skin=o.skin; };
 const PEOPLES={}, mid=(v,d=1)=>d+(v-d)*.5;
 for(const n in WHOLE){ const w=WHOLE[n]; PEOPLES[n]={is:n,k:1,taste:TASTE[n],...w}; const t=w.traits, half={}; for(const q in t) half[q]=q==='neck'?t[q]/2:q==='frame'||q==='more'||q==='less'?mid(t[q]):t[q]; if(half.clear) half.clear*=.6; delete half.plump; PEOPLES['half'+n]={is:n,k:.5,head:w.head,skins:w.skins,keeps:.85,marks:w.marks,traits:half,body:Object.fromEntries(Object.entries(w.body).map(([q,v])=>[q,mid(v)])),...HALF[n],taste:TASTE['half'+n]||TASTE[n]}; }
-export const FACE={HEADS,SEATS,PEOPLES,EARS,SKINS,EXTRAS:{gills:on(at('square',gills),'gills','neck'),scales:on(at('square',scales),'scales','lines'),smallhorns:on(at('square',smallhorns),'horns','horns','roots'),ramhorns:on(at('square',ramhorns),'horns','horns','roots'),longhorns:on(at('square',longhorns),'horns','horns','roots'),brokenhorn:on(at('square',brokenhorn),'horns','horns','roots'),
+const ofSea=w=>MARINE({w})?'s':'n';
+export const FACE={HEADS,SEATS,PEOPLES,EARS,SKINS,EXTRAS:{gills:{...on(at('square',gills),'gills','neck'),args:ofSea},scales:{...on(at('square',scales),'scales','lines','neck'),args:w=>ofSea(w)+(w.extras.includes('gills')?'g':'')},smallhorns:on(at('square',smallhorns),'horns','horns','roots'),ramhorns:on(at('square',ramhorns),'horns','horns','roots'),longhorns:on(at('square',longhorns),'horns','horns','roots'),brokenhorn:on(at('square',brokenhorn),'horns','horns','roots'),
   shorttusks:on(at('square',shorttusks),'tusks','eyes'),brokentusk:on(at('square',brokentusk),'tusks','eyes'),ringedtusks:on(at('square',ringedtusks),'tusks','eyes'),crest:on(at('square',crest),'fins','back'),cheekfins:on(at('square',cheekfins),'fins','ears')}};
 const r=(id,name,more)=>({id,name,world:'road',...more});
 export const KIT={
@@ -142,3 +156,4 @@ export const KIT={
   fins:[r('none','None'),r('crest','Crest'),r('cheekfins','Cheek Fins')],
   extras:[r('gills','Gills',{sort:'Not Human'}),r('scales','Scales',{sort:'Not Human'})]
 };
+export const HANDS={lino:{FACE:{EXTRAS:{scales:tilesCut,gills:(p,sk,st,o)=>MARINE(o)?gills(p,sk,st,o):slits(p,sk,st,o,true)}}}};      // a pale lip beside each slit became, cut in wood, a string of teeth

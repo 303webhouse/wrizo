@@ -44,6 +44,13 @@
 .wz-faces-side{ display:flex; flex-direction:column; min-height:0; min-width:0; }
 .wz-faces-parts{ flex:none; display:flex; flex-wrap:wrap; gap:6px; padding-bottom:14px; }
 .wz-faces-parts > [data-gap]{ margin-left:10px; }   /* a hair of room between the four groups */
+/* Yesterday: its five decades under the worlds; a thing's years, small under its name; the line of words under a whole person */
+.wz-faces-years{ display:block; font-size:calc(var(--sz-menu-row-words) - 3px); line-height:1.2; text-align:center; color:var(--text-mid); }
+/* (in the walk the person stands above their line) */
+.wz-faces-stand{ position:absolute; inset:0 0 34px 0; }
+.wz-faces-stand > canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.wz-faces-line{ position:absolute; left:4px; right:4px; bottom:2px; font-size:calc(var(--sz-menu-row-words) - 3px); line-height:1.25; text-align:center; color:#1A2233; background:rgba(251,247,236,.88); border-radius:var(--faces-r); padding:2px 6px; pointer-events:none; }
+.wz-faces .wz-faces-stage .wz-faces-line{ left:auto; right:10px; bottom:12px; max-width:62%; text-align:right; padding:5px 10px; }
 .wz-faces .wz-faces-chip{ position:relative; height:var(--sz-btn-h); padding:0 14px; border:1px solid var(--ink-border); border-radius:var(--faces-r); white-space:nowrap; }
 .wz-faces .wz-faces-chip[aria-pressed='true']{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
 .wz-faces-chip[data-held]::before{ content:""; position:absolute; right:6px; top:5px; width:5px; height:5px; border-radius:50%; background:var(--brass); }

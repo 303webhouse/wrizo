@@ -8,4 +8,5 @@ import space from './world-space.js';
 import court from './world-court.js';
 import drawing from './world-drawing.js';
 import everywhere from './world-everywhere.js';
-arrive(noir,'noir'); arrive(road,'road'); arrive(west,'west'); arrive(space,'space'); arrive(court,'court'); arrive(drawing,'drawing'); arrive(everywhere,'everywhere');
+import yesterday from './world-yesterday.js';
+arrive(noir,'noir'); arrive(road,'road'); arrive(west,'west'); arrive(space,'space'); arrive(court,'court'); arrive(drawing,'drawing'); arrive(everywhere,'everywhere'); arrive(yesterday,'yesterday');

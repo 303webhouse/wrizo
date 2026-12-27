@@ -7,5 +7,6 @@ export const PACK={
   space:()=>import('./world-space.js'),
   court:()=>import('./world-court.js'),
   drawing:()=>import('./world-drawing.js'),
-  everywhere:()=>import('./world-everywhere.js')
+  everywhere:()=>import('./world-everywhere.js'),
+  yesterday:()=>import('./world-yesterday.js')
 };
