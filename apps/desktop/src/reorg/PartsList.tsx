@@ -56,6 +56,7 @@ import { SLOT_WORD, slotLetter } from './colourSlots';
 import { ColourPicker } from './ColourPicker';
 import { customVars, useDocScheme } from './colourScheme';
 import { assetCountOf } from './partAssets';
+import { titleHere } from './sectionAskHere';
 import { focusAssetsPart } from './backMenu/assetsFocus';
 import { DocKindMenu, type DocMenuHost } from './DocKindMenu';
 import { HeadTool } from './edge/PageEdge';
@@ -124,7 +125,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foo
   // follows the store (a rename in the top rail, a pull, a tool's write), never her keystrokes: the signature changes only with what the list draws
   useSyncExternalStore(subscribe, () => {
     const latest = getJournalEntry(entry.id) ?? entry;
-    return partsOfDoc(latest).parts.map((p) => `${p.id}:${p.name}:${p.words}:${p.level}:${p.color ?? ''}:${assetCountOf(p.id)}:${stage && p.kind === 'script' ? JSON.stringify(sectionScenes(p.id)) : ''}:${stage === 'build' || stage === 'edit' ? JSON.stringify(readNotes(getJournalEntry(p.id)?.text ?? '').notes) : ''}`).join('\u0001');
+    return partsOfDoc(latest).parts.map((p) => `${p.id}:${titleHere(p.id) ?? ''}:${p.name}:${p.words}:${p.level}:${p.color ?? ''}:${assetCountOf(p.id)}:${stage && p.kind === 'script' ? JSON.stringify(sectionScenes(p.id)) : ''}:${stage === 'build' || stage === 'edit' ? JSON.stringify(readNotes(getJournalEntry(p.id)?.text ?? '').notes) : ''}`).join('\u0001');
   });
   const [structOpen, setStructOpen] = useState(false);
   const theme = useTheme();
@@ -633,7 +634,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foo
       <ol className="reorg-parts-list" data-parts-drag={canDrag ? '' : undefined}>
         {parts.map((p, i) => {
           const on = p.n === here;
-          const label = p.name || t('reorgUntitled');
+          const titled = titleHere(p.id);   // a FAQ's question, a story's or an essay's title: her first words name the row, its count in gray till then
+          const label = titled || p.name || t('reorgUntitled');
           const shown = parts.length > 1 ? label : fill(t('reorgPartN'), { n: p.n });
           const menuOpen = ctx?.data?.['data-part-menu'] === p.id;
           const assets = assetCountOf(p.id);
@@ -663,7 +665,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foo
                 {canDrag && <span className="wz-row-grip" data-row-grip="" title={t('reorgRowGrip')} aria-hidden="true" />}
                 <span className="reorg-parts-num">{p.n}</span>
                 <span className="reorg-parts-tag" data-part-tag data-colour={p.color ?? undefined} data-colour-hex={p.hex ?? undefined} aria-hidden="true">{p.color ? slotLetter(p.color) : ''}</span>
-                <span className="reorg-parts-name">{shown}</span>
+                <span className="reorg-parts-name" data-counted={titled === '' ? '' : undefined}>{shown}</span>
                 {/* a script's list says each script's scenes (SCRIPT); any other list its words, short in a narrow menu (NOMAD) */}
                 {scriptList
                   ? <span className="reorg-parts-words" data-n={p.kind === 'script' ? scenes.get(p.id)?.length ?? 0 : undefined} title={p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : undefined}>{p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : ''}</span>

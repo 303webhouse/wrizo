@@ -11,6 +11,15 @@ export const emph = (s: string): ReactNode[] => s.split(/(\*[^*]+\*)/).map((p, i
 // THE NOTE ESCAPES THE MENU (Nov 23, 7:28 pm, Fable: "YES to the escape rule"): both lists scroll (the PARTS menu is an overflow box), so a note drawn inside them was clipped to a sliver at the box's edge. The stylesheet makes the pop position:fixed (a fixed box
 // is not clipped by an ancestor's overflow); this places it, from the "?" button's rect, below the button, and keeps its whole box inside the window: clamped left and right, flipped above the button when it would run off the bottom, scrolled inside itself if the window is shorter than it.
 const EDGE = 8;
+// a list that scrolls paints its own scroll bar over whatever lies under it, a fixed note too: the note stops at that list's inner edge (Fable, Dec 27: at 1366 the bar lay over the last six pixels)
+function innerRight(from: HTMLElement): number {
+  for (let el = from.parentElement; el && el !== document.body; el = el.parentElement) {
+    if (el.scrollHeight <= el.clientHeight || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
+    const r = el.getBoundingClientRect();
+    return r.left + (el.clientLeft + el.clientWidth) * (el.offsetWidth ? r.width / el.offsetWidth : 1);
+  }
+  return window.innerWidth;
+}
 function place(root: HTMLElement) {
   const pop = root.querySelector<HTMLElement>('[role="note"]');
   const btn = root.querySelector<HTMLElement>('.wz-drawer-note-btn');
@@ -22,7 +31,7 @@ function place(root: HTMLElement) {
   pop.style.maxHeight = room / k + 'px';
   pop.style.overflowY = 'auto';
   const w = pop.offsetWidth * k, h = pop.offsetHeight * k;   // viewport pixels
-  const left = Math.max(EDGE, Math.min(b.left, window.innerWidth - w - EDGE));
+  const left = Math.max(EDGE, Math.min(b.left, Math.min(window.innerWidth - EDGE, innerRight(root)) - w));
   let top = b.bottom + 4;
   if (top + h > window.innerHeight - EDGE) top = Math.max(EDGE, b.top - 4 - h);
   pop.style.left = left / k + 'px';
