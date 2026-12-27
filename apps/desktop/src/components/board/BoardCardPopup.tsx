@@ -24,7 +24,6 @@ import type { StoredFace } from '../../types';
 import { useTagPicker, type TagCardRef } from './TagPicker';
 import { tickEnter } from '../../store/tickLines';
 import { enterInList, shiftList, startList } from '../../store/listKeys';
-import { takeSecondPress } from './secondPress';
 import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { edgeHere } from '../../store/pageEdge';
@@ -458,10 +457,6 @@ export function BoardCardPopup({
     placeCaret(el, caret);
     revealCaret(el);
   } });
-
-  // the press that opened it may have been the first of a double click
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => (inline ? undefined : takeSecondPress()), []);
 
   // hb1.1's own focus-trap pattern (UnlockCeremony.tsx), reused verbatim:
   // Tab wraps within this dialog's own focusable elements while it's open.
