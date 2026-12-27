@@ -150,6 +150,7 @@ export function keptNote() {
   let photo: NotePhoto | undefined;
   let last: { text: string; to: NoteTarget } = { text: '', to: { kind: 'unfiled' } };
   let free: (() => void) | null = null;
+  let picturing = 0, wantsGo = false;   // a picture still on its way to the account holds the note, also after she has left it
   const sig = (text: string, to: NoteTarget): string => JSON.stringify([text, photo?.file ?? null, to]);
   const hold = (n: string): void => { if (!writing.has(n)) { writing.add(n); wrote.add(n); free = holdOpen(n); } };
   const release = (): void => { if (id) writing.delete(id); free?.(); free = null; };
@@ -174,14 +175,20 @@ export function keptNote() {
     keep,
     /** Her photo: on the queue as soon as the file store holds it. */
     async picture(blob: Blob, name: string, tall: number): Promise<FileRefusal | 'not-kept' | null> {
-      const added = await addFile(blob, name, (file) => { photo = { file, tall }; keep(last.text, last.to); });
-      if ('why' in added) { photo = undefined; keep(last.text, last.to); return added.why; }
-      if (!photo || photo.file !== added.ref) { photo = { file: added.ref, tall }; return keep(last.text, last.to) ? null : 'not-kept'; }
-      return null;
+      picturing += 1;
+      try {
+        const added = await addFile(blob, name, (file) => { photo = { file, tall }; keep(last.text, last.to); });
+        if ('why' in added) { photo = undefined; keep(last.text, last.to); return added.why; }
+        if (!photo || photo.file !== added.ref) { photo = { file: added.ref, tall }; return keep(last.text, last.to) ? null : 'not-kept'; }
+        return null;
+      } finally {
+        picturing -= 1;
+        if (!picturing && wantsGo) { wantsGo = false; release(); void sendWaiting(); }   // she left meanwhile: now it goes, with the picture or without
+      }
     },
     noPicture(): void { photo = undefined; keep(last.text, last.to); },
     /** She left the note, or the app was put away: it goes up. The next change holds it again. */
-    leave(): void { release(); void sendWaiting(); },
+    leave(): void { if (picturing) { wantsGo = true; return; } release(); void sendWaiting(); },
   };
 }
 
