@@ -52,6 +52,9 @@
 .wz-export.wz-importwin .wz-importwin-plan h3{ margin:0 0 12px; font-weight:400; color:var(--text-mid); }
 .wz-importwin-plan ul{ list-style:none; margin:0; padding:0; }
 .wz-importwin-plan h3.wz-file-next{ margin-top:22px !important; }
+/* a script's acts and who speaks stand on plates, as her file's own list does */
+.wz-export.wz-importwin .wz-importwin-plan .wz-file-sections{ list-style:none; margin:0; padding:10px 14px; background:color-mix(in srgb, #000 18%, transparent); border-radius:4px; }
+.wz-export.wz-importwin .wz-importwin-plan .wz-file-sections.wz-file-acts{ margin-top:14px; }
 .wz-importwin-secs{ list-style:none; margin:0; padding:0; }
 .wz-export.wz-importwin .wz-importwin-secs button{ display:flex; width:100%; align-items:center; justify-content:space-between; gap:16px; min-height:calc(var(--sz-menu-row-h) + 6px); padding:0 12px; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
 .wz-importwin-secs span{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -86,4 +89,4 @@
 :root[data-flux3][data-theme='flux'] .wz-export.wz-importwin :is(.wz-importwin-secs span, .wz-folder-tree span, .wz-file-where span, .wz-importwin-places button, .wz-importwin-place b, .wz-file-behind span){ text-transform:none; letter-spacing:normal; }
 :root[data-flux3][data-theme='flux'] .wz-export.wz-importwin :is(.wz-importwin-zone, .wz-importwin-paste textarea.import-textarea){ background:#04141A; }
 /* Nomad: square, filled, no lines */
-:root[data-theme='nomad'] .wz-export.wz-importwin :is(.wz-importwin-zone, .wz-importwin-paste textarea.import-textarea, .wz-importwin-secs button[aria-pressed='true'], .wz-importwin-rename){ background:var(--nomad-tone); border-color:transparent; border-radius:0; box-shadow:none; }
+:root[data-theme='nomad'] .wz-export.wz-importwin :is(.wz-importwin-zone, .wz-importwin-paste textarea.import-textarea, .wz-importwin-secs button[aria-pressed='true'], .wz-importwin-rename, .wz-importwin-plan :is(.wz-folder-tree, .wz-file-sections)){ background:var(--nomad-tone); border-color:transparent; border-radius:0; box-shadow:none; }
