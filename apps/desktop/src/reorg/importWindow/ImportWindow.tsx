@@ -9,7 +9,7 @@ import { tabRound, useHeldFocus } from '../exportShell';
 import { markdownToHtml } from '../publishingHtml';
 import { useProjects } from '../panels/onePages';
 import { newTargetOf } from '../railData';
-import { backTo, pageInAddress, placeNow } from '../newWindow/make';
+import { backTo, placeNow } from '../newWindow/make';
 import { KindArt, type ImportKindArt } from './kindArt';
 import { closeImport, type ImportAsk } from './importAsk';
 import { getCurrentUser } from '../../store/currentUser';
@@ -32,6 +32,8 @@ import '../../styles/75-import-window.css';
 
 // A SCRIVENER PROJECT (Fable's scrivener-import-brief-dec24.md) is a folder: she chooses it with its own way, drops it, or gives a zip of it. Its reader and its plan load only then.
 const ImportScriv = lazy(() => import('../../pages/ImportScriv'));
+// A folder of notes is read by its own window, opened over this one in the same frame (Fable, Dec 27)
+const ImportNotes = lazy(() => import('../../pages/ImportNotes'));
 
 const ACCEPT = '.docx,.docm,.dotx,.doc,.odt,.ott,.md,.markdown,.mdown,.mkd,.txt,.text,.html,.htm,.xhtml,.rtf,.epub,.fdx,.fountain,.spmd,.highland,.fadein,image/png,image/jpeg,image/webp,image/gif,.zip,.scrivx';
 const PICTURES = 'image/png,image/jpeg,image/webp,image/gif';
@@ -129,6 +131,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const [listOpen, setListOpen] = useState(false);
   const [files, setFiles] = useState<File[] | null>(null);
   const [scriv, setScrivState] = useState<{ given: ScrivGiven; into: string } | null>(null);
+  const [notes, setNotes] = useState(false);
   const [step, setStep] = useState<Step>({ at: 'choose' });
   const [text, setText] = useState('');
   const [over, setOver] = useState(false);
@@ -138,7 +141,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const folders = useRef<HTMLInputElement | null>(null);
   const live = useRef(true);
   const taking = useRef(false);
-  taking.current = step.at === 'choose' && !scriv;
+  taking.current = step.at === 'choose' && !scriv && !notes;
   const busy = step.at === 'making';
   useHeldFocus(box, 'import');
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
@@ -162,7 +165,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const pick = (accept: string) => { const c = chooser.current; if (!c) return; c.accept = accept; c.click(); };
   const byWay = (w: Way) => {
     if (w.kind === 'scrivener') { folders.current?.click(); return; }
-    if (w.kind === 'notes') { const from = pageInAddress(); closeImport(); navigate('/import-notes', from ? { state: { importFrom: from } } : undefined); return; }
+    if (w.kind === 'notes') { setNotes(true); return; }
     pick(w.accept!);
   };
 
@@ -499,7 +502,8 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
         <input ref={chooser} type="file" multiple hidden accept={ACCEPT} data-import-file-input onChange={(e) => { const got = Array.from(e.target.files ?? []); e.target.value = ''; if (got.length) take(got); }} />
         <input ref={folders} type="file" multiple hidden data-import-scriv-input {...{ webkitdirectory: '' }} onChange={(e) => { const got = Array.from(e.target.files ?? []); e.target.value = ''; if (got.length) openScriv({ kind: 'files', files: got }); }} />
       </div>
-      {scriv && <Suspense fallback={null}><ImportScriv given={scriv.given} projectId={scriv.into} onClose={() => setScrivState(null)} onAnother={() => { setScrivState(null); folders.current?.click(); }} /></Suspense>}
+      {scriv && <Suspense fallback={null}><ImportScriv given={scriv.given} projectId={scriv.into} onClose={() => setScrivState(null)} onAnother={() => { setScrivState(null); folders.current?.click(); }} onOpened={closeImport} /></Suspense>}
+      {notes && <Suspense fallback={null}><ImportNotes over={{ onClose: () => setNotes(false), onOpened: closeImport }} /></Suspense>}
     </div>,
     document.body,
   );

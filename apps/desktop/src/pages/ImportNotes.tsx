@@ -1,7 +1,9 @@
 // IMPORT A FOLDER OF NOTES (EXPORT; Fable's links-web-index-brief-dec24.md, section E; Nick's G23, Dec 6: presets-dec6-G23-import-notes-folder.png). Beside "Import a Draft". She chooses a folder; it is read
 // here, in her browser; before anything is made the window shows her folder and what it will make; one press makes it (store/notesImport.ts), and one press takes it back. Nothing in her folder is changed,
 // and nothing is kept of what is read but what she imports. The words are the lexicon's. Lazy: none of this loads until she opens it.
+// From the Import window (`over`) it opens over that window, in the same frame; at its old address it is a screen under today's rail.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDeskFrameViewport } from '../components/DeskFrame';
 import { BackIcon, DownIcon, TickIcon } from '../reorg/exportArt';
@@ -12,6 +14,7 @@ import { isMapWord, PICTURES, readSidecar, SIDECAR, type Sidecar } from '../stor
 import { getDrawer, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { askReturn } from '../store/wayBack';
+import { backTo } from '../reorg/newWindow/make';
 import { Framed, standIn } from './ImportFrame';
 
 type Step =
@@ -45,12 +48,12 @@ const FlagIcon = () => glyph(<path d="M6 21V4h11l-2.5 4L17 12H6" />);
 const ArrowIcon = () => glyph(<path d="M4 12h15M13 6l6 6-6 6" />);
 const PictureIcon = () => glyph(<><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.3" /></>);
 
-export default function ImportNotes() {
+export default function ImportNotes({ over }: { over?: { onClose: () => void; onOpened: () => void } } = {}) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
   const from = (useLocation().state as { importFrom?: string } | null)?.importFrom;
   const framed = useDeskFrameViewport();
-  const stand = useMemo(() => (framed ? standIn(from) : null), [framed, from]);
+  const stand = useMemo(() => (!over && framed ? standIn(from) : null), [!over, framed, from]);
   const [step, setStep] = useState<Step>({ at: 'choose' });
   const input = useRef<HTMLInputElement | null>(null);
   const box = useRef<HTMLDivElement | null>(null);
@@ -102,11 +105,12 @@ export default function ImportNotes() {
   };
 
   const leave = () => {
+    if (over) { over.onClose(); return; }
     const came = from ? getJournalEntry(from) : null;
     if (came && !came.deletedAt) { askReturn(came.id); navigate(routeForEntry(came)); return; }
     navigate('/');
   };
-  const open = (made: Made) => { const e = made.entryIds.map((id) => getJournalEntry(id)).find((x) => x && !x.deletedAt); if (e) navigate(routeForEntry(e)); };
+  const open = (made: Made) => { const e = made.entryIds.map((id) => getJournalEntry(id)).find((x) => x && !x.deletedAt); if (!e) return; const back = over ? backTo() : undefined; over?.onOpened(); navigate(routeForEntry(e), back); };
 
   const say = (k: DeskTermId, vals: Record<string, string>) => t(k).replace(/\{(\w+)\}/g, (m, v: string) => vals[v] ?? m);
   const count = (n: number, one: DeskTermId, many: DeskTermId) => say(n === 1 ? one : many, { n: num(n) });
@@ -229,5 +233,6 @@ export default function ImportNotes() {
       </div>
     </div>
   );
+  if (over) return createPortal(win, document.body);
   return stand ? <Framed entry={stand}>{win}</Framed> : win;
 }

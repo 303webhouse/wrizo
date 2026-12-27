@@ -14,6 +14,7 @@ import { destination, makeScriv, roomForScriv, undoScriv, type ScrivMade } from 
 import { Refusal } from '../store/importFile/types';
 import { getDrawer, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
+import { backTo } from '../reorg/newWindow/make';
 
 type Step =
   | { at: 'reading'; done: number; of: number }
@@ -40,7 +41,7 @@ const RowsIcon = () => glyph(<path d="M4 6h16M8 12h12M8 18h12" />);
 const WorldIcon = () => glyph(<><circle cx="12" cy="8" r="3.5" /><path d="M5 20c1.5-4 4-6 7-6s5.5 2 7 6" /></>);
 const PictureIcon = () => glyph(<><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.3" /></>);
 
-export default function ImportScriv({ given, projectId, onClose, onAnother }: { given: ScrivGiven; projectId: string; onClose: () => void; onAnother: () => void }) {
+export default function ImportScriv({ given, projectId, onClose, onAnother, onOpened }: { given: ScrivGiven; projectId: string; onClose: () => void; onAnother: () => void; onOpened: () => void }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
   const [step, setStep] = useState<Step>({ at: 'reading', done: 0, of: 1 });
@@ -87,7 +88,7 @@ export default function ImportScriv({ given, projectId, onClose, onAnother }: { 
     const made = await makeScriv(p, what, projectId, { notes: t('importScrivNotes'), research: t('importScrivResearch') }, async (done, of) => { set({ at: 'making', done, of }); await draw(); });
     set({ at: 'done', made });
   };
-  const open = (made: ScrivMade) => { const e = made.openId ? getJournalEntry(made.openId) : null; if (e && !e.deletedAt) navigate(routeForEntry(e)); };
+  const open = (made: ScrivMade) => { const e = made.openId ? getJournalEntry(made.openId) : null; if (e && !e.deletedAt) { const back = backTo(); onOpened(); navigate(routeForEntry(e), back); } };
   const busy = step.at === 'making';
 
   // what stays behind, each counted from this project, and nothing it does not have
