@@ -451,7 +451,7 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
       {notes.map((n) => (
         <li key={n.id} className="mc-note" data-waiting={n.id}>
           <span className="mc-note-text">{!n.text && n.strokes ? t('mobileSketch') : !n.text && n.file ? t('mobilePhoto') : n.text.length > 90 ? n.text.slice(0, 90) + '…' : n.text}</span>
-          {!!n.strokes?.length && document.documentElement.hasAttribute('data-anew') && <span className="mc-waiting-ink"><Drawing strokes={n.strokes} label={t('mobileSketch')} /></span>}
+          {!!n.strokes?.length && document.documentElement.hasAttribute('data-anew') && <span className="mc-waiting-ink"><Drawing strokes={n.strokes} label={t('mobileSketch')} inks /></span>}
           <span className="mc-mark"><Icon name="waiting" size={14} stroke={2} />{t('mobileWaiting')}</span>
         </li>
       ))}
@@ -476,7 +476,7 @@ function Notes({ t, words, waiting, onNew }: { t: T; words: Words; waiting: Wait
           {notes.map((n) => (
             <li key={n.key}>
               <button type="button" className="mc-card" style={n.edge} data-note={n.id} onClick={() => go(...n.to)}>
-                {n.file && <CardPhoto t={t} file={n.file} />}{n.strokes && !n.words && <Drawing strokes={n.strokes} label={t('mobileSketch')} />}{(n.words || (!n.file && !n.strokes)) && <CardWords text={n.words || words.untitled} />}
+                {n.file && <CardPhoto t={t} file={n.file} />}{n.strokes && !n.words && <Drawing strokes={n.strokes} label={t('mobileSketch')} inks />}{(n.words || (!n.file && !n.strokes)) && <CardWords text={n.words || words.untitled} />}
                 <span className="mc-where" data-note-day>{when(t, n.at)}</span>
               </button>
             </li>
