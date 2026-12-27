@@ -10,6 +10,8 @@ import { forge, forgeLine, readSamples, type ForgeLine } from '../../studio/dice
 import { KeptFigure } from '../KeptFigure';
 
 export interface CastFace {
+  /** the Board their Card is on: how its cast is drawn */
+  of?: string;
   key: string;
   name: string;
   /** how many lines of this Section name them (0: they wait below) */
@@ -44,7 +46,7 @@ const Pin = () => (<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="
 
 function Portrait({ face, head = false }: { face: CastFace; head?: boolean }) {
   const url = useFileUrl(face.picture);
-  return <span className="wz-cast-pic" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : <KeptFigure value={face.kept} head={head} fallback={<Plain />} />}</span>;
+  return <span className="wz-cast-pic" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : <KeptFigure value={face.kept} of={face.of} head={head} fallback={<Plain />} />}</span>;
 }
 
 export function CastView({ people, places, elsewhere, onAdd, renames, renameBox }: {

@@ -10,7 +10,9 @@ import { kindsOn, fieldsOfKind, rowsOfCard, withKind, withField, renameKind, ren
 import { answered, useAsked, useAskedPortrait } from '../store/leftOpenAsking';
 import { TriedFigure, useTriedShape } from './TriedShape';
 import { KeptFigure } from './KeptFigure';
-import { isKept } from '../store/keptPerson';
+import { isKept, keptOf } from '../store/keptPerson';
+import { askSilhouettes } from '../studio/people/askTray';
+import { SILHOUETTES_DOOR } from '../store/facesGate';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/voiceWall';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../store/theme';
@@ -208,7 +210,7 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face, ask
       <span className="wz-cf-linked">
         {mark && (crest ? <span data-cf-mark="house"><Thumb file={crest} label="" /></span> : <CardMark mark={mark} />)}
         {picture && !target.gone && <Thumb file={picture} label={target.name} />}
-        {isKept(row.value) && <span className="wz-cf-kept"><KeptFigure value={row.value} head /></span>}
+        {isKept(row.value) && <span className="wz-cf-kept"><KeptFigure value={row.value} of={boardId} head /></span>}
         <span className="wz-cf-line">
           {go && row.id === 'seat' && !target.gone && 'b' in row.value && row.value.b
             ? <button type="button" className="wz-cf-link wz-cf-go" data-card-link="" title={target.name} onClick={() => go((row.value as { e: string }).e, (row.value as { b: string }).b)}>{target.name}</button>
@@ -288,7 +290,7 @@ export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: 
   );
   const own = url ? <img src={url} alt={name} draggable={false} /> : asked ? <span className="wz-cf-asked">{asked}</span> : <span aria-hidden="true">{initial}</span>;
   // a person kept from the tray stands where a picture would (store/keptPerson.ts); one tried on from the tray stands over either, only while she is pointed at
-  const picture = kind === 'person' && tried ? <TriedFigure html={tried.html} /> : <KeptFigure value={value} className="wz-cf-tried" fallback={own} />;
+  const picture = kind === 'person' && tried ? <TriedFigure html={tried.html} /> : <KeptFigure value={value} of={boardId} className="wz-cf-tried" fallback={own} />;
   if (!row) return <div className="wz-cf-face" data-card-face="" data-face-kind={kind}><span className="wz-cf-face-open">{picture}</span>{full}</div>;
   const shut = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setOpen(false); } };
   const pictures = picturesOn(boxes, card.id);
@@ -308,6 +310,7 @@ export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: 
               );
             })}
           </span>
+          {!SILHOUETTES_DOOR && keptOf(value) && <button type="button" className="wz-cf-add" data-face-silhouettes="" onClick={() => { askSilhouettes(); setOpen(false); }}>{t('diceSil')}</button>}
           {value && <button type="button" className="wz-cf-add" data-face-clear="" onClick={() => { apply((prev) => withCardValue(prev, card.id, row.id, null)); setOpen(false); }}>{t('cardFieldClear').replace('{name}', () => name)}</button>}
         </div>
       )}

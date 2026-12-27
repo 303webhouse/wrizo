@@ -352,7 +352,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   // the dice at the Map's foot: a press that changes the open Card makes its editor again, on what it now says
   const [stamp, setStamp] = useState(0);
   const dice = worldDiceHost({ drawerId, mapBoard: mapBoard?.id ?? null, peopleBoard: peopleBoard?.id ?? null, show: (board, card) => press('people', board, card), open: open && !open.draft && open.board && openBox ? { board: open.board, box: openBox } : null, t, wrote: () => { held.current = null; setStamp((n) => n + 1); } });
-  useFacesKeeper(dice.keep);   // Faces, asked for from Find in her World, keeps here
+  useFacesKeeper(dice.keep, peopleBoard?.id);   // Faces, asked for from Find in her World, keeps here
 
   // the pressed tag stands by the Map's name; where the Map is not shown, by the name that is
   const chipIn: Side = tier === 'narrow' && shown !== 'map' ? side : 'map';
@@ -413,7 +413,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
             if (at) { openSplit(at, { entryId: fromCharacter(to.boardId, to.card) }); return; }   // beside her Page: in one column there
             goingIn(`/world/${drawerId}`, fig); navigate(characterPath(to.boardId, to.card));
           }}>
-            <Portrait file={r.picture} kept={r.kept} name={r.name} />
+            <Portrait file={r.picture} kept={r.kept} of={peopleBoard!.id} name={r.name} />
             <span className="wz-world-words">
               {r.house && <span className="wz-world-house">{r.house.crest && <Crest file={r.house.crest} />}{r.house.name}</span>}
               <span className="wz-world-name">{plain(r.name) || t('reorgUntitled')}</span>
@@ -533,9 +533,9 @@ const Tags = ({ tags, on, press }: { tags: string[]; on: string | null; press: (
 // the name an age is said of: the first of a name, unless the first word is only "The" or "A"
 const calledBy = (name: string): string => { const at = name.indexOf(' '), first = name.slice(0, at); return at > 0 && !/^(the|a|an)$/i.test(first) ? first : name; };
 
-function Portrait({ file, name, kept }: { file?: string; name: string; kept?: unknown }) {
+function Portrait({ file, name, kept, of }: { file?: string; name: string; kept?: unknown; of?: string }) {
   const url = useFileUrl(file);
-  return <span className="wz-world-portrait" aria-hidden="true"><KeptFigure value={kept} fallback={url ? <img src={url} alt="" draggable={false} /> : (name.trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()} /></span>;
+  return <span className="wz-world-portrait" aria-hidden="true"><KeptFigure value={kept} of={of} fallback={url ? <img src={url} alt="" draggable={false} /> : (name.trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()} /></span>;
 }
 function Crest({ file }: { file: string }) {
   const url = useFileUrl(file);

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useFileUrl } from '../../store/useFileUrl';
 import { faceOf, isKept } from '../../store/keptPerson';
 import { useFaceUrl } from '../../studio/faces/useFaceUrl';
+import { useCastHand } from '../../store/castHand';
 import type { Person } from '../../studio/people/types';
 
 export const GROUND = 690;
@@ -30,7 +31,7 @@ export const nobodyDrawing = (e: Engine, id: string): { __html: string } => ({ _
 export const MID = 270;
 
 /** what one person is drawn from, in this order */
-export interface Likeness { file?: string; kept?: unknown; name: string }
+export interface Likeness { file?: string; kept?: unknown; name: string; /** their Board: how its cast is drawn */ of?: string }
 
 const personFor = (e: Engine | null, l: Likeness, tried?: Person | null): Person | null => tried ?? (e && !l.file && isKept(l.kept) ? e.personOfKept(l.kept) : null);
 /** them and their drawing, made again only when what they are drawn from changes (a letter typed beside them draws nothing) */
@@ -41,7 +42,7 @@ function useDrawn(e: Engine | null, l: Likeness, id: string, tried?: Person | nu
 /** THE LARGE FIGURE on its sheet of paper: `w` by `h` px, `foot` px of floor under the ground line, `air` px kept above and beside her. */
 export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Likeness; tried: Person | null; w: number; h: number; foot: number; air: number; side: number; ask: ReactNode }) {
   const face = !who.file && !tried ? faceOf(who.kept) : null;   // a face she kept stands as a picture of them does
-  const faceSrc = useFaceUrl(face, 'large');
+  const hand = useCastHand(who.of), faceSrc = useFaceUrl(face, 'large', hand);
   const e = useEngine(!!tried || (!who.file && !face));
   const url = useFileUrl(tried ? undefined : who.file);
   const drawn = useDrawn(e, who, `who-big${tried ? '-t' : ''}-${who.name.replace(/[^a-zA-Z0-9]/g, '')}`, tried), p = drawn?.p ?? null;
@@ -76,7 +77,7 @@ export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Lik
 
 /** head and shoulders, for the family's frames */
 export function Bust({ who, w, h }: { who: Likeness; w: number; h: number }) {
-  const face = who.file ? null : faceOf(who.kept), faceSrc = useFaceUrl(face, 'head');
+  const hand = useCastHand(who.of), face = who.file ? null : faceOf(who.kept), faceSrc = useFaceUrl(face, 'head', hand);
   const e = useEngine(!face && isKept(who.kept));
   const url = useFileUrl(who.file);
   const drawn = useDrawn(e, who, `who-kin-${who.name.replace(/[^a-zA-Z0-9]/g, '')}`);

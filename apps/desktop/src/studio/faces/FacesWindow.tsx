@@ -10,6 +10,7 @@ import { faceValue } from '../../store/keptPerson';
 import { whisperLine } from '../../store/voiceWall';
 import type { DiceUndo } from '../dice/host';
 import { draw, INNER, places, type Hand, type Light, type Who } from '../../people/cast';
+import { canKeepHand, castHandOf, HANDS_OPEN, keepCastHand } from '../../store/castHand';
 import { drawFigure, figurePlaces } from '../../people/figure';
 import { holdUndo } from './keptUndo';
 import { choicesFor, frameOf, howMany, isChosen, partsFor, say, sortOrder, walkIn, walkNear, wholeAt, WORLDS, years, type Choice, type Cut, type Look, type Part, type PartDef, type World } from './walk';
@@ -24,6 +25,7 @@ const PART_WORD: Record<Part, DeskTermId> = {
   mood: 'facesMood', ear: 'facesEars', hats: 'facesHats', glasses: 'facesGlasses', jewels: 'facesJewels', marks: 'facesMarks', more: 'facesMore', top: 'facesClothes', coat: 'facesCoats', bottom: 'facesBottoms', shoes: 'facesShoes',
   held: 'facesInHand', worn: 'facesWorn', pose: 'facesPose', posture: 'facesPosture', chair: 'facesChair',
 };
+const HAND_WORD: Record<Hand, DeskTermId> = { novel: 'facesNovel', lino: 'facesLino', anime: 'facesAnime' };
 const WORLD_WORD: Record<World, DeskTermId> = { any: 'facesAnyone', today: 'facesToday', noir: 'facesNoir', road: 'facesRoad', west: 'facesWest', space: 'facesSpace' };
 /** a sort's word: a world or "little or none" is the app's word; any other is the kit's own */
 const SORT_WORD: Record<string, DeskTermId> = { ...WORLD_WORD, None: 'facesLittle' };
@@ -87,7 +89,11 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
   const { t } = useDeskLexicon();
   const win = useRef<HTMLDivElement>(null);
   useHeldFocus(win, 'faces');
-  const hand: Hand = ask.hand ?? 'novel';
+  // the hand of this cast (kept with the Project or the Board; a row of them stands only where one can be kept)
+  const [picked, setPicked] = useState<Hand | null>(null);
+  const hand: Hand = picked ?? castHandOf(ask.of);
+  const [hands] = useState<readonly Hand[]>(() => (canKeepHand(ask.of) ? HANDS_OPEN : []));
+  const drawAs = (h: Hand) => { setPicked(h); keepCastHand(ask.of!, h, ask.write); };
   const [seed, setSeed] = useState(() => (Math.random() * 1e6) | 0);
   const [chosen, setChosen] = useState<Who>({});   // what she picked by hand: it stays on the next throw
   const [from] = useState(() => ({ seed, said: ask.card ? hintsOf(ask.card.words) : {} }));   // what the Card says sets where the first throw begins, and only that one
@@ -199,6 +205,14 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
                 {spot && <i key={spot.n} className="wz-faces-spot" style={{ left: spot.x, top: spot.y, width: spot.r * 2, height: spot.r * 2 }} />}
               </button>
               {ask.card?.name && <p className="wz-faces-said" data-faces-said=""><b>{ask.card.name}</b>{ask.card.line && <span>{ask.card.line}</span>}</p>}
+              {hands.length > 1 && (
+                <div className="wz-faces-hands" role="group" aria-label={t('facesHand')}>
+                  {hands.map((h) => <button key={h} type="button" className="wz-faces-hand" data-faces-hand={h} aria-pressed={hand === h} onClick={() => drawAs(h)}>
+                    <span className="wz-faces-pic"><Face who={who} light={light} hand={h} zoom={1.2} /></span>
+                    <span className="wz-faces-name">{t(HAND_WORD[h])}</span>
+                  </button>)}
+                </div>
+              )}
             </div>
             <div className="wz-faces-side">
               <div className="wz-faces-parts" role="group" aria-label={t('facesParts')}>

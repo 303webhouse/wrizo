@@ -10,7 +10,7 @@ import { KeptFigure } from './KeptFigure';
 
 // THE FACE ON A BOARD'S CARD (PRESETS-B; Fable, Dec 24, 1:51 am: "yes, faces on Board Cards, pictures and kept persons alike"). Only where the Portrait holds something: a Person's picture or kept person, a House's
 // mark. A Card whose Portrait holds nothing is drawn as it always was. A Card too narrow to give the words 140 px beside the face shows none. Drawn only: opening a Board saves nothing.
-export interface BoardFace { kind: 'person' | 'house'; file?: string; kept?: unknown }
+export interface BoardFace { kind: 'person' | 'house'; file?: string; kept?: unknown; /** the Board it is on: how its cast is drawn */ of?: string }
 
 export function boardFaces(boxes: readonly Box[], boardId: string): Map<string, BoardFace> {
   const live = liveBoxes(boxes as Box[]), out = new Map<string, BoardFace>();
@@ -21,7 +21,7 @@ export function boardFaces(boxes: readonly Box[], boardId: string): Map<string, 
     if (kind !== 'person' && kind !== 'house') continue;
     const value = rowsOfCard(live, card).find((r) => isPictureField(r.id))?.value;
     if (!value || typeof value !== 'object') continue;
-    if (isKept(value)) { if (kind === 'person' && (keptOf(value) || faceOf(value))) out.set(card.id, { kind, kept: value }); continue; }
+    if (isKept(value)) { if (kind === 'person' && (keptOf(value) || faceOf(value))) out.set(card.id, { kind, kept: value, of: boardId }); continue; }
     const file = value.e === boardId ? live.find((x) => x.id === value.b)?.file : undefined;
     if (file) out.set(card.id, { kind, file });
   }
@@ -49,7 +49,7 @@ export function BoardFaceMark({ face }: { face: BoardFace }) {
   const url = useFileUrl(face.file);
   return (
     <span className="wz-bc-face" data-bc-face={face.kind} aria-hidden="true">
-      {face.kept ? <KeptFigure value={face.kept} /> : url ? <img src={url} alt="" draggable={false} /> : null}
+      {face.kept ? <KeptFigure value={face.kept} of={face.of} /> : url ? <img src={url} alt="" draggable={false} /> : null}
     </span>
   );
 }
