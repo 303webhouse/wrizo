@@ -1,0 +1,23 @@
+=== new build first: L126 325a62c6b, server and web as built, a throwaway database on this PC
+boot: [migrate] settings cleared on Docs deleted for good: 0 | [migrate] done: 14 added | Writer Studio server listening on :54872
+PASS  healthz answers and names its build  [index-oBdCc3IQ]
+PASS  the front page answers  [200]
+schema: 139 columns d9ee68ac02a6
+PASS  a local test account is made  [exit 0]
+PASS  sign-in smoke against this server  [SMOKE: PASS (6/6)]
+PASS  sign in
+PASS  a Page saves  [200]
+SEED: ALL PASS
+=== then the way back: L125 c8f27f1a5, installed from its own lock file (the same as L126's), on the same database
+boot: [migrate] settings cleared on Docs deleted for good: 0 | [migrate] done: nothing new | Writer Studio server listening on :54872
+PASS  healthz answers and names its build  [index-D9bhaXcX]
+PASS  the front page answers  [200]
+schema: 142 columns 530cf7a90e0e
+PASS  the boot changes nothing in the database
+PASS  the database has the same tables and columns  [142 columns 530cf7a90e0e]
+PASS  the session opened on the new build is still signed in
+PASS  the Page saved on the new build reads back  [200]
+PASS  it can be written on and saved again  [200]
+PASS  sign-in smoke against this server  [SMOKE: PASS (6/6)]
+CHECK: ALL PASS
+(139 columns at first boot; the 3 more are the sign-in session table, made at the first sign-in. 142 is what both builds saw.)

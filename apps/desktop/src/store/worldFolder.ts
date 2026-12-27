@@ -9,7 +9,7 @@ import { liveBoxes } from './boxTombstones';
 import { rowsOfCard } from './cardKinds';
 import { tagsIn } from './cardTags';
 import { closeMark, readEscapes, readMarks } from './markRuns';
-import { isKept, keptOf, keptValue } from './keptPerson';
+import { FACE_PARTS, faceOf, faceValue, isKept, keptOf, keptValue, MAY_BE_NONE } from './keptPerson';
 import { isPictureField } from './peoplePickers';
 import { placeSign } from './placeSigns';
 import { walkOrder } from './walk';
@@ -138,7 +138,7 @@ export function keptFaces(input: FolderInput, world: KeptWorld): { card: string;
   return world.noted.flatMap((c) => {
     const boxes = boxesOf.get(c.board)!, box = boxes.find((x) => x.id === c.id);
     const value = box && rowsOfCard(boxes, box).find((r) => r.id === 'portrait')?.value;
-    return value && keptOf(value) ? [{ card: key(c.board, c.id), name: stemOf(c.name), value }] : [];
+    return value && (keptOf(value) || faceOf(value)) ? [{ card: key(c.board, c.id), name: stemOf(c.name), value }] : [];
   });
 }
 
@@ -147,6 +147,14 @@ function silhouetteLines(value: CardValue, front: readonly string[]): string[] {
   const k = keptOf(value)!, { colours } = k;
   const said = [...PARTS.map((p) => `${p}: ${k[p]}`), ...(colours ? [`colors: ${colours.set}`, `skin: ${colours.skin}`, `hair color: ${colours.hair}`] : []), `mirrored: ${k.flip ? 'yes' : 'no'}`];
   const name = front.some((l) => l.toLowerCase().startsWith('silhouette:')) ? 'Silhouette (kept)' : 'Silhouette';
+  return [`${name}:`, ...said.map((s) => `  - ${quoted(s)}`)];
+}
+
+// A KEPT FACE IN A NOTE (INK, Dec 26): the same make, under the property "Face": each part's name, the colors' names, the extras, the age and the build as numbers, the mood; a part worn as none says "none".
+export function faceLines(value: CardValue, front: readonly string[]): string[] {
+  const f = faceOf(value)!;
+  const said = [...FACE_PARTS.flatMap((p) => (typeof f[p] === 'string' ? [`${p}: ${f[p]}`] : f[p] === null ? [`${p}: none`] : [])), ...(f.extras.length ? [`extras: ${f.extras.join(', ')}`] : []), `age: ${f.age}`, `build: ${f.weight}`];
+  const name = front.some((l) => l.toLowerCase().startsWith('face:')) ? 'Face (kept)' : 'Face';
   return [`${name}:`, ...said.map((s) => `  - ${quoted(s)}`)];
 }
 
@@ -172,6 +180,25 @@ export function silhouetteOf(md: string): CardValue | null {
     const set = said.get('colors'), skin = said.get('skin'), hair = said.get('hair color');
     const person = Object.fromEntries(PARTS.map((p) => [p, said.get(p)!])) as Record<(typeof PARTS)[number], string>;
     return keptValue({ ...person, ...(said.get('mirrored') === 'yes' ? { flip: true } : {}) }, set && skin && hair ? { set, skin, hair } : null);
+  }
+  return null;
+}
+
+/** The Face a note's properties name, as a Card keeps it. Null: the note names none, or not a head with an age and a build. */
+export function faceOfNote(md: string): CardValue | null {
+  const front = /^---\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/.exec(md.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'));
+  const lines = front ? front[1].split('\n') : [];
+  for (const [at, line] of lines.entries()) {
+    if (!/^face(?: \(kept\))?:[ \t]*$/i.test(line)) continue;
+    const said = new Map<string, string>();
+    for (let i = at + 1; i < lines.length && /^[ \t]*-[ \t]/.test(lines[i]); i++) {
+      const item = unquoted(lines[i].replace(/^[ \t]*-[ \t]+/, '').trim()), cut = item.indexOf(':');
+      if (cut > 0) said.set(item.slice(0, cut).trim().toLowerCase(), item.slice(cut + 1).trim());
+    }
+    const age = Number(said.get('age')), weight = Number(said.get('build'));
+    if (!said.get('head') || !Number.isFinite(age) || !Number.isFinite(weight)) continue;   // her own list called Face stays hers
+    const who = Object.fromEntries(FACE_PARTS.flatMap((p): [string, string | null][] => { const v = said.get(p.toLowerCase()); return v ? [[p, v === 'none' && MAY_BE_NONE.has(p) ? null : v]] : []; }));
+    return faceValue({ ...who, extras: (said.get('extras') ?? '').split(',').map((x) => x.trim()).filter(Boolean), age, weight });
   }
   return null;
 }
@@ -223,7 +250,7 @@ export function worldNotes(input: FolderInput, world: KeptWorld, paths: Readonly
     }
     const front = props.flatMap((p) => (p.list ? [`${keyOf(p.name)}:`, ...p.values.map((v) => `  - ${quoted(v)}`)] : [`${keyOf(p.name)}: ${quoted(p.values[0])}`]));
     const face = faces.get(self);
-    if (face) front.push(...silhouetteLines(face, front));
+    if (face) front.push(...(faceOf(face) ? faceLines(face, front) : silhouetteLines(face, front)));
     // her Silhouette's picture stands where a portrait would, for an app that draws no list
     const pictured = [figures.get(self), ...[...(c.portrait ? [c.portrait] : []), ...c.pictures].map((ref) => paths.get(ref))].filter((p): p is string => !!p);
     const body = [...pictured.map((p) => `![[${p}]]`), c.words, ...tail].filter((s) => s.trim()).join('\n\n');

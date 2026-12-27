@@ -4,8 +4,8 @@
 import type { Box, CardValue, PageLink } from '../types';
 import { deskTerm } from './deskLexicon';
 import { planBytes, planNotes, type NoteFile, type NotesPlan, type PlannedNote } from './notesFolder';
-import { hashOf, isMapWord, noteWords, silhouetteOf, type Sidecar } from './worldFolder';
-import { keptOf } from './keptPerson';
+import { faceOfNote, hashOf, isMapWord, noteWords, silhouetteOf, type Sidecar } from './worldFolder';
+import { faceOf, keptOf } from './keptPerson';
 import { cardKey } from './worldPack';
 import { addFile } from './files';
 import { withPeopleKinds, withPlaces } from './peopleKinds';
@@ -98,14 +98,19 @@ export async function makeNotes(plan: NotesPlan, tick: (made: number) => Promise
 /** The Silhouettes her notes' properties name, by each note's path: never from _wrizo.json. One whose parts this copy has no shape for is left out, so no Card asks for a figure that cannot be drawn.
  *  The shapes load only when a note names one. */
 async function silhouettesIn(notes: readonly NoteFile[]): Promise<Map<string, CardValue>> {
-  const named = notes.flatMap((n): [string, CardValue][] => { const v = silhouetteOf(n.text); return v ? [[n.path, v]] : []; });
-  if (!named.length) return new Map();
+  const all = notes.flatMap((n): [string, CardValue][] => { const v = faceOfNote(n.text) ?? silhouetteOf(n.text); return v ? [[n.path, v]] : []; });
+  // a kept Face (INK, Dec 26): left out, as a Silhouette is, when this copy has no drawing for one of its parts
+  const drawn = all.filter(([, v]) => !!faceOf(v));
+  const knows = drawn.length ? (await import('../studio/faces/faceBitmap')).knows : null;
+  const named = all.filter(([, v]) => !faceOf(v));
+  const facesIn = drawn.filter(([, v]) => knows!(faceOf(v)!));
+  if (!named.length) return new Map(facesIn);
   const { SHAPES: s } = await import('../studio/people/shapes');
   const has = (table: object, name: string, none?: string) => name === none || Object.prototype.hasOwnProperty.call(table, name);
-  return new Map(named.filter(([, v]) => {
+  return new Map([...facesIn, ...named.filter(([, v]) => {
     const p = keptOf(v)!;
     return has(s.builds, p.build) && has(s.faces, p.face) && has(s.clothes, p.clothes, 'body') && has(s.hair, p.hair, 'none') && has(s.beards, p.beard, 'none') && has(s.hats, p.hat, 'none') && has(s.items, p.item, 'none');
-  }));
+  })]);
 }
 
 /** A world that went out comes back the same (store/worldFolder.ts): her Boards with every Card where it stood, its kind and lines and joins, the Map with its land and her drawing, the pictures. A note
