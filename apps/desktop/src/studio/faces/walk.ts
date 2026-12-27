@@ -1,7 +1,7 @@
 // FACES: WHAT THE WINDOW DOES, WITHOUT ITS LOOKS (INK; Fable's cast\brief.md, section 4, the grown kit's notes.md and trial page). PURE: who walks in, how many, what each word offers, and where a person stands in her picture.
 // She looks at whole faces (or whole figures), presses the one who comes closest, then presses what is wrong on them; every choice is a whole person again. What she picks by hand stays on the next throw.
 // Every name comes from the kit's own rows (KIT, WEAR, offers, wardrobe): none is written here (Fable, Dec 26).
-import { KIT, offers, places, roll, settle, WORLDS, type Hand, type KitGroup, type Row, type Spot, type Who } from '../../people/cast';
+import { INNER, KIT, offers, places, roll, settle, WORLDS, type Hand, type KitGroup, type Row, type Spot, type Who } from '../../people/cast';
 import { WEAR, dress, figurePlaces, wardrobe } from '../../people/figure';
 import { STANCE, STANCE_KEPT } from '../../store/keptPerson';
 
@@ -89,9 +89,11 @@ export function someone(seed: number, held: Who, world: World = 'any', sex?: Sex
   const all = worlds().filter((w) => w !== 'any'), W = world === 'any' ? all[((Math.floor(seed * 7.31) % all.length) + all.length) % all.length]! : world;
   // another seed is thrown in this place where she (or their Card) has said a grown age and this one has a child's head, or the Card says a man or a woman and this one is not
   const grown = typeof held.age === 'number' && held.age >= 0.16 && held.head === undefined;
-  const wrong = (w: Who) => (grown && w.head === 'child') || (!!sex && !dealsAs(w, sex, held));
+  // (the clothes are dealt by whom the seed makes, so that is asked too: parts open to both would else let a man's robe fall to a woman)
+  const dressedAs = (s: number, w: Who): string => { if ((w.age ?? 1) < 0.15) return 'k'; const q = INNER.letter(s); return q === 'k' ? (s % 2 ? 'w' : 'm') : q; };
+  const wrong = (w: Who, s: number) => (grown && w.head === 'child') || (!!sex && (!dealsAs(w, sex, held) || !['k', sex].includes(dressedAs(s, w))));
   let s = seed, w = roll(s, { ...held, world: W });
-  for (let k = 1; wrong(w) && k < 16; k++) { s = seed + k * 4099; w = roll(s, { ...held, world: W }); }
+  for (let k = 1; wrong(w, s) && k < 24; k++) { s = seed + k * 4099; w = roll(s, { ...held, world: W }); }
   // the clothes of the SAME seed (a woman's dress goes to a woman; The Court brings their hair and face with its clothes)
   let worn = dress(s, W, { age: w.age });
   for (let i = 1; CHOSEN_ONLY.includes(worn.top ?? '') && i < 9; i++) worn = dress(s + 977 * i, W, { age: w.age });
