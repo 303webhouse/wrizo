@@ -25,7 +25,8 @@ import { downloadSubmission, submissionFacts, submissionParts, submissionPrint, 
 import { PrintWith } from './printPages';
 import { changesFacts, changesPreview, keptDoc } from './changesOut';
 import type { SubmissionFace } from '../store/submissionFacts';
-import { ExportBefore } from './ExportBefore';
+import { ExportBefore, useLeftOut } from './ExportBefore';
+import type { Held } from './leftOut';
 import { projectWithPages } from './publishProject';
 import { fromWorld } from './exportWorld';
 import { toWorldSection } from './worldDoor';
@@ -86,6 +87,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   const [panel, setPanel] = useState<Panel>(null);
   const [planList, setPlanList] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
+  const gate = useLeftOut();   // (a file held back for a Section that gave it no words: ExportBefore.tsx)
   const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
   const [pages, setPages] = useState<PdfPage[] | null>(null);
   const [book, setBook] = useState('');   // the e-book's own first chapter, as the file lays it (reorg/publishEpub.ts)
@@ -236,6 +238,10 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   const views = asBook && shown?.length ? bookViews(shown) : null, view = views?.[Math.min(at, views.length - 1)], steps = views?.length ?? shown?.length ?? 0;
   const before = beforeExport(facts, off, attached.size, unattached);
   const words = chosen.reduce((n, p) => n + p.words, 0);
+  // NO FILE WITHOUT HER WORDS (reorg/leftOut.ts): the ticked Sections with words are held against what a way out is about to write. Anything that changes the file asks again
+  const heldNow = (): Held[] => chosen.filter((p) => p.words > 0).map((p) => ({ id: p.id, name: p.heading || t('reorgUntitled'), text: p.txt }));
+  const writing = (w: Way) => [w, offKey, attachKey, submit, withHers, showing, !!plan, JSON.stringify(format)].join('|');
+  const held = gate.told(writing(way));
   const own = doc.name.trim();
   const typed = name.trim();
   const picked = WAYS.find((w) => w.id === way)!;
@@ -254,19 +260,21 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   const run = async (w: Way) => {
     if (before.blocked) return;
     const named = typed ? fileNameBase(typed, own, typed) : undefined, out = setFor(w)!;   // (a quick press chooses and exports in one: the file is set for the way pressed)
+    const g = gate.gate(writing(w), w, heldNow);
     let done: boolean | { missing: string[] };
     if (submit && manu?.offered && (w === 'docx' || w === 'pdf')) {
-      const r = await downloadSubmission(read!, ids, manu, { ...mine, typed }, w, named);
+      const r = await downloadSubmission(read!, ids, manu, { ...mine, typed }, w, named, g.leaves);
       done = typeof r === 'string' ? r === 'ok' : r;
     } else if (w === 'docx') {
       // with her Comments the Parts are read once more, their ends written into a copy of the words (store/commentAnchors.ts)
       const said: string[] = [], read2 = withHers ? readPublication(entryId, said) : null, hersIn = read2 && formatted(read2, headed);
       const read3 = showing && changes.any ? keptDoc(entryId, hersIn ?? out) : null, was = read3 && formatted(read3, headed);
-      done = await downloadWord(hersIn ?? out, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was, (parts) => formattedRun(parts, headed, read?.book ?? 0));
+      done = await downloadWord(hersIn ?? out, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was, (parts) => formattedRun(parts, headed, read?.book ?? 0), g.leaves);
     }
-    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named, asCover(await coverNow())); done = typeof r === 'string' ? r === 'ok' : r; }
-    else if (w === 'epub') done = await downloadEpub(out, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'), { cover: await coverNow(), author: authorSaid ?? authorOf(chosen, mine.name) });   // the book's title is the file's Name
-    else done = await downloadPublication(out, w, ids, planNow(), attachNow(), named);
+    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named, asCover(await coverNow()), g.leaves); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'epub') done = await downloadEpub(out, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'), { cover: await coverNow(), author: authorSaid ?? authorOf(chosen, mine.name) }, g.leaves);   // the book's title is the file's Name
+    else done = await downloadPublication(out, w, ids, planNow(), attachNow(), named, g.leaves);
+    if (g.stopped) { setSaid(null); return; }
     if (typeof done === 'object') { setSaid(t('publishPdfMissing').replace('{letters}', () => (done as { missing: string[] }).missing.slice(0, 12).join(' '))); return; }
     if (done) rememberExport(entryId, { last: w }, own);
     setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
@@ -275,7 +283,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   const printed = async (): Promise<PdfPage[] | null> => {
     setSaid(null);
     const r = submit && manu?.offered ? await submissionPrint(read!, ids, manu, { ...mine, typed }) : await publicationPrint(doc, ids, planNow(), attachNow(), asCover(await coverNow()));
-    if (r && 'pages' in r) return r.pages;
+    if (r && 'pages' in r) return gate.gate(writing(way), 'print', heldNow).leaves({ sheets: r.pages }) ? r.pages : null;
     const missing = r && 'missing' in r ? r.missing : null;
     setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));
     return null;
@@ -286,9 +294,10 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   const copy = async (kind: 'text' | 'formatted') => {
     if (before.blocked) { toFix(); return; }
     const had = document.activeElement as HTMLElement | null;
-    const ok = await copyPublication(doc, kind, ids, planNow(), attachNow());
+    const g = gate.gate(writing(way), `copy-${kind}`, heldNow), ok = await copyPublication(doc, kind, ids, planNow(), attachNow(), g.leaves);
     // the clipboard's old way takes the focus out to a box of its own: it comes back to what she pressed, so the window's keys still work
     if (had && had.isConnected && document.activeElement !== had) had.focus({ preventScroll: true });
+    if (g.stopped) { setSaid(null); setCopied(null); return; }
     setSaid(t(ok ? 'exportCopied' : 'exportCopyFailed'));
     window.clearTimeout(copiedTimer.current);
     setCopied(ok ? kind : null);
@@ -427,7 +436,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
             )}
             {asks && !submitting && !none && !before.blocked && <p className="wz-export-note" data-export-asks="">{t('exportIndexAsks')}</p>}
             {!none && !before.blocked && (way === 'md' || way === 'txt' || submitting) && <ExportDrawingNote ids={chosen.map((p) => p.id)} />}
-            <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} world={world} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
+            <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} world={world} left={held} onLeft={many ? onPart : undefined} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
             {!before.blocked && (
               <label className="wz-export-file">
                 <span>{t('exportName')}</span>
@@ -442,7 +451,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
             )}
             {before.blocked
               ? <button ref={tick} type="button" className="wz-export-go" data-export-tickall="" onClick={() => setPickOff(entryId, new Set())}>{t('exportTickAll')}</button>
-              : <PrintWith pages={way === 'pdf' ? printed : null} disabled={hollow}><button type="button" className="wz-export-go" data-export-go="" disabled={hollow} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button></PrintWith>}
+              : <PrintWith pages={way === 'pdf' ? printed : null} disabled={hollow}><button type="button" className="wz-export-go" data-export-go="" disabled={hollow} onClick={() => { void run(way); }}><DownIcon />{t(held && !held.written && held.kind === way ? 'exportAnyway' : picked.go)}</button></PrintWith>}
             <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
           </section>
         </div>

@@ -3,7 +3,10 @@
 // window's alone; nothing is kept and no Page Settings are read.
 import { useEffect, useMemo, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow } from '../store/persistence';
+import { flushNow, getJournalEntry } from '../store/persistence';
+import { scriptElements, scriptSections } from '../store/scriptWhole';
+import { ExportBefore, useLeftOut } from './ExportBefore';
+import { textOf, type Held, type Leaving } from './leftOut';
 import { scriptPdf } from '../store/scriptPdf';
 import { scriptFile } from '../store/scriptExport';
 import { uniqueNames, zipStore } from '../store/zipStore';
@@ -25,6 +28,8 @@ const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskT
   { id: 'fdx', ext: '.fdx', name: 'exportFdx', for: 'exportFdxFor', go: 'exportGoFdx' },
 ];
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
+// its Before You Export says only what a file was held back for
+const CLEAR = { blocked: false, blocks: [], notes: [], attached: 0 }, NOWHERE = (): void => {};
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
 
 /** A screenplay's file in the .zip wears its Doc's name, as her list says it, with the writer's own extension. */
@@ -34,14 +39,14 @@ const entryName = (s: ProjectScript, writers: string, untitled: string): string 
 const sidesOf = (id: string) => keptOf(id).picks.sceneNumbers;
 
 /** One screenplay's file in the chosen way, or the letters that stop its PDF. */
-type Made = { name: string; data: Uint8Array; titleUnread: boolean } | { missing: string[] };
+type Made = { name: string; data: Uint8Array; titleUnread: boolean; file: Leaving } | { missing: string[] };
 const make = async (s: ProjectScript, way: Way): Promise<Made> => {
   if (way === 'pdf-script') {
     const r = await scriptPdf(s.id, s.made ? 'script' : 'page', undefined, sidesOf(s.id));
-    return 'missing' in r ? { missing: r.missing } : { name: r.filename, data: r.bytes, titleUnread: r.titleUnread };
+    return 'missing' in r ? { missing: r.missing } : { name: r.filename, data: r.bytes, titleUnread: r.titleUnread, file: { sheets: r.pages.map((runs) => ({ runs })) } };
   }
   const f = scriptFile(s.id, way, sidesOf(s.id));
-  return { name: f.filename, data: new TextEncoder().encode(f.content), titleUnread: f.titleUnread };
+  return { name: f.filename, data: new TextEncoder().encode(f.content), titleUnread: f.titleUnread, file: way === 'fdx' ? { page: f.content } : { words: f.content } };
 };
 
 /** The first ticked screenplay's file, as the writer made it: what the preview shows. */
@@ -59,6 +64,7 @@ export default function ExportProjectScripts({ title, list, keysRef, winRef, sco
   const [name, setName] = useState('');
   const [shut, setShut] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
+  const gate = useLeftOut();
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState<Shown | null>(null);
   const [at, setAt] = useState(0);
@@ -90,11 +96,20 @@ export default function ExportProjectScripts({ title, list, keysRef, winRef, sco
   const words = going.reduce((n, s) => n + s.words, 0);
   const total = list.filter((s) => !s.empty).length;
   const choose = (w: Way) => { unrest(); setWay(w); setSaid(null); };
+  // NO FILE WITHOUT HER WORDS (reorg/leftOut.ts): every screenplay Section with words of each ticked screenplay, held against the files made for the .zip
+  const heldNow = (): Held[] => going.flatMap((s) => (s.made ? scriptSections(s.key) : [getJournalEntry(s.id)!]).flatMap((e) => {
+    const text = scriptElements(e).map((el) => el.text).join('\n');
+    return text.trim() ? [{ id: e.id, name: [s.name || t('reorgUntitled'), s.made ? e.pageSettings?.name : ''].filter(Boolean).join(' · '), text }] : [];
+  }));
+  const writing = (w: Way) => [w, [...off].join(' ')].join('|');
+  const held = gate.told(writing(way));
+  const toScript = (id: string) => { const of = going.find((s) => (s.made ? scriptSections(s.key).some((e) => e.id === id) : s.id === id)); setShut(false); requestAnimationFrame(() => requestAnimationFrame(() => winRef.current?.querySelector<HTMLElement>(`[data-export-page="${of?.key}"] input`)?.focus())); };
   const run = async (w: Way) => {
     if (none || busy) return;
     setBusy(true);
     setSaid(null);
     flushNow();
+    const g = gate.gate(writing(w), w, heldNow), files: Leaving[] = [];
     try {
       const made: { name: string; data: Uint8Array }[] = [];
       let unread = false;
@@ -102,8 +117,10 @@ export default function ExportProjectScripts({ title, list, keysRef, winRef, sco
         const r = await make(s, w);
         if ('missing' in r) { setSaid(lettersSaid(r.missing)); return; }
         unread = unread || r.titleUnread;
+        files.push(r.file);
         made.push({ name: entryName(s, r.name, t('reorgUntitled')), data: r.data });
       }
+      if (!g.leaves({ words: files.map(textOf).join('\n') })) return;
       const names = uniqueNames(made.map((m) => m.name));
       const zip = new Uint8Array(zipStore(made.map((m, i) => ({ name: names[i], data: m.data }))));
       const ok = triggerDownload(`${fileNameBase(typed, own, own)}.zip`, zip, 'application/zip');
@@ -122,7 +139,7 @@ export default function ExportProjectScripts({ title, list, keysRef, winRef, sco
         pages.push(...r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] })));
       }
     } catch { setSaid(t('exportPrintFailed')); return null; }
-    return pages;
+    return gate.gate(writing(way), 'print', heldNow).leaves({ sheets: pages }) ? pages : null;
   };
   keysRef.current = (key, tag) => {
     if (/^[1-9]$/.test(key) && Number(key) <= WAYS.length) { choose(WAYS[Number(key) - 1].id); return true; }
@@ -178,6 +195,7 @@ export default function ExportProjectScripts({ title, list, keysRef, winRef, sco
               ) : <span>{view.name}</span>}
             </div>
           )}
+          {held && !none && <ExportBefore r={CLEAR} many={false} rows={null} left={held} onLeft={toScript} onPlan={NOWHERE} onPart={NOWHERE} onSources={NOWHERE} />}
           <label className="wz-export-file">
             <span>{t('exportName')}</span>
             <span className="wz-export-filename">
@@ -187,7 +205,7 @@ export default function ExportProjectScripts({ title, list, keysRef, winRef, sco
           </label>
           {none && total > 0
             ? <button type="button" className="wz-export-go" data-export-tickall="" onClick={() => setOff(new Set())}>{t('exportTickAllPages')}</button>
-            : <PrintWith pages={way === 'pdf-script' ? printed : null} disabled={none}><button type="button" className="wz-export-go" data-export-go="" disabled={none || busy} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button></PrintWith>}
+            : <PrintWith pages={way === 'pdf-script' ? printed : null} disabled={none}><button type="button" className="wz-export-go" data-export-go="" disabled={none || busy} onClick={() => { void run(way); }}><DownIcon />{t(held && !held.written && held.kind === way ? 'exportAnyway' : picked.go)}</button></PrintWith>}
           <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
         </section>
       </div>

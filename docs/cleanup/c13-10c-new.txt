@@ -5145,3 +5145,7 @@ reorgKindNoteAnnotatedBibliographyDoes=Each source stands with its citation and 
 reorgKindNoteAnnotatedBibliographyEg=Eight sources on how towns rebuild after a flood, each weighed in a paragraph.
 reorgKindNoteAnnotatedBibliographyMust=Your assignment names the style and the length of each note. List the sources in the order that style asks, often by the author’s last name.
 cardFieldsSetUp=Fields
+# NO FILE WITHOUT HER WORDS (EXPORT, L130; reorg/leftOut.ts)
+exportBxLeftOut=Gave No Words to This File
+exportBxHeld=Not Written Yet
+exportAnyway=Export Anyway
