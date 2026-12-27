@@ -75,6 +75,14 @@ export const PRESET_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "personal-statement": ["college essay", "application essay", "admissions essay", "statement of purpose", "scholarship essay"],
   "book-review": ["book report", "review", "film review", "movie review"],
   "fan-fiction": ["fanfic", "fanfiction", "fic", "alternate universe", "crossover"],
+  // the seven we lacked (Dec 26)
+  "obituary": ["death notice", "obit"],
+  "business-plan": ["startup", "plan for a business"],
+  "monologue": ["soliloquy", "audition piece"],
+  "sermon": ["homily", "preaching"],
+  "picture-book": ["children's book", "kids book"],
+  "wedding-vows": ["vows", "wedding"],
+  "annotated-bibliography": ["annotated bib", "source list"],
 };
 
 /** the structures the PLAN tab builds (reorg/backMenu/planPresets.ts), by id */
