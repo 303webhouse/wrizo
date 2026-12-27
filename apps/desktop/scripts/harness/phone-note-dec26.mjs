@@ -139,10 +139,12 @@ try {
     const names = () => js("[...document.querySelectorAll('[data-row4] button')].map((b) => b.getAttribute('aria-label')).join()");
     await tap('[data-row4] [data-row-draw]', 900);
     const pad = await js("({ hash: location.hash, canvas: !!document.querySelector('canvas') })");
-    if (pad.hash === '#/sketch') { await js("(() => { history.back(); return null; })()"); await sleep(900); }
+    await tap('[data-draw-stop]', 500);   // Draw off again: her words are hers to type
     await type('No room for a drawing.'); await sleep(300);
     const withWords = await names();
-    ok('N8 Draw stands on a blank Note and opens the pad; with words on the Note it is not drawn', pad.hash === '#/sketch' && pad.canvas && withWords === 'Photo,Menu', { pad, withWords });
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; ink on the Note's own sheet, Fable 9:52 pm: Draw lights a drawing row there; phone-ink-dec26 has its checks). As it stood:
+    //> ok('N8 Draw stands on a blank Note and opens the pad; with words on the Note it is not drawn', pad.hash === '#/sketch' && pad.canvas && withWords === 'Photo,Menu', { pad, withWords });
+    ok('N8 Draw stands on the Note, blank or with words, and draws on that same sheet', withWords === 'Draw,Photo,Menu' && pad.hash === '#/note', { pad, withWords });
 
     // left standing: the app put away and brought back, at once and then eleven minutes on (the check says what the page is, and what time it is; it writes nothing of hers)
     const away = async (minutes) => {

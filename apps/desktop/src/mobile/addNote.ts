@@ -6,7 +6,7 @@
 // WHAT SHE WRITES THROUGH WRITE IS A PAGE (Fable, Dec 26, 7:13 am, from the walk of a new writer): loose, on her Shelf, as New Page makes one at the desk, with the note's id. A note stays what goes to Notes.
 // On a Board nothing else is touched: the new Card goes below the lowest live one, with its own updatedAt (the per-box merge key).
 import type { Box, JournalEntry, Stroke } from '../types';
-import { getJournalEntries, getJournalEntry, getJournalEntryIncludingDeleted, getSystemKind, saveJournalEntry } from '../store/persistence';
+import { getJournalEntries, getJournalEntry, getJournalEntryIncludingDeleted, getSystemKind, pinPageToBoard, saveJournalEntry } from '../store/persistence';
 import { bornPageSettings } from '../store/pageDefaults';
 import { liveBoxes, purgeMarker } from '../store/boxTombstones';
 import { lowestEdge } from '../store/cardShape';
@@ -14,7 +14,7 @@ import type { NoteTarget } from './noteQueue';
 import { homeForPhoto } from './mobileBoard';
 import { addNote as keepNote } from '../store/notes';
 
-export interface NoteToAdd { id: string; text: string; strokes?: Stroke[]; file?: string; tall?: number; line?: string; madeAt: string; to: NoteTarget; over?: string; overLine?: string; asPage?: true }
+export interface NoteToAdd { id: string; text: string; strokes?: Stroke[]; file?: string; tall?: number; line?: string; madeAt: string; to: NoteTarget; over?: string; overLine?: string; overInk?: Stroke[]; asPage?: true }
 export type AddResult = 'added' | 'already' | 'no-place';
 
 const CARD_X = 0.05;
@@ -44,6 +44,14 @@ function drawingPage(note: NoteToAdd): JournalEntry {
 const becomesPage = (note: NoteToAdd): boolean => !!note.asPage && (!!note.line || !!note.strokes?.length);   // (with no line for her picture it stays a Card, which names the file itself)
 const pageText = (words: string, line?: string): string => [words.trim() ? words : '', line ?? ''].filter(Boolean).join('\n\n');
 const notePage = (note: NoteToAdd): JournalEntry => ({ ...drawingPage({ ...note, text: pageText(note.text, note.line) }), pageType: 'note' });
+
+/** The drawing of a note Page drawn on again from the phone: hers there replaced by hers now; where the computer changed it, both stay. */
+function inkAfter(now: Stroke[], note: NoteToAdd): Stroke[] {
+  const mine = note.strokes ?? [], was = note.overInk ?? [];
+  if (JSON.stringify(now) === JSON.stringify(was)) return mine;
+  const sent = new Set(was.map((s) => JSON.stringify(s))), has = new Set(now.map((s) => JSON.stringify(s)));
+  return now.concat(mine.filter((s) => !sent.has(JSON.stringify(s)) && !has.has(JSON.stringify(s))));
+}
 
 /** The words of a note Page written on again from the phone: hers there replaced by hers now, with the picture; what was changed at the computer stays, and the phone's new words and picture go after it. */
 function pageAfter(now: string, note: NoteToAdd): string {
@@ -82,7 +90,8 @@ function changeNote(note: NoteToAdd): Delivery {
   const page = getJournalEntry(note.id);
   if (page && !page.deletedAt && !page.purgedAt) {
     const text = page.pageType === 'note' && note.asPage ? pageAfter(page.text, note) : merged(page.text, note);
-    if (text !== page.text) saveJournalEntry({ ...page, text, updatedAt: now });
+    const strokes = page.pageType === 'note' && note.asPage ? inkAfter(page.strokes ?? [], note) : null;
+    if (text !== page.text || (strokes && JSON.stringify(strokes) !== JSON.stringify(page.strokes ?? []))) saveJournalEntry({ ...page, text, ...(strokes ? { strokes } : {}), updatedAt: now });
     return { result: 'added', entryId: note.id, rerouted: false };
   }
   // she threw it away at the desk and then wrote on: the words are kept, as a note of their own
@@ -97,7 +106,11 @@ export function deliverNote(note: NoteToAdd): Delivery {
   if (has) return { result: 'already', entryId: has, rerouted: toBoard !== has };
   if (getJournalEntryIncludingDeleted(note.id)) return { result: 'already', entryId: note.id, rerouted: toBoard !== null };
   if (note.to.kind === 'page') { saveJournalEntry(drawingPage(note)); return { result: 'added', entryId: note.id, rerouted: false }; }
-  if (becomesPage(note) && !toBoard) { saveJournalEntry(notePage(note)); return { result: 'added', entryId: note.id, rerouted: false }; }
+  if (becomesPage(note) && !toBoard) {
+    saveJournalEntry(notePage(note));
+    if (note.to.kind === 'board') pinPageToBoard(note.id, note.to.id);   // a drawing on a Board she picked: the note's Page, pinned there
+    return { result: 'added', entryId: note.id, rerouted: false };
+  }
   if (toBoard) {
     const r = addNote(note);
     if (r !== 'no-place') return { result: r, entryId: toBoard, rerouted: false };

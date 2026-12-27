@@ -24,6 +24,7 @@ export interface WaitingNote {
   asPage?: true;         // the new phone's Note: with ink or a picture it is a Page of type 'note' (addNote.ts)
   line?: string;         // the Page's line for the photo (phonePage.notePictureLine), made where the picture was taken
   overLine?: string;     // the line it went up with before
+  overInk?: Stroke[];    // the drawing it went up with before
 }
 
 export interface NotePhoto { file: string; tall: number; line?: string }
@@ -82,9 +83,9 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   };
 
   /** She writes a note: it gets its id now and is kept at once (so a dropped signal or a reload cannot lose it). A blank note is not a note. */
-  function make(text: string, to: NoteTarget, strokes?: Stroke[], photo?: NotePhoto, kept?: { id?: string; over?: string; overLine?: string; asPage?: boolean }): WaitingNote | null {
+  function make(text: string, to: NoteTarget, strokes?: Stroke[], photo?: NotePhoto, kept?: { id?: string; over?: string; overLine?: string; overInk?: Stroke[]; asPage?: boolean }): WaitingNote | null {
     if (blank(text, strokes) && !photo) return null;
-    const note: WaitingNote = { id: kept?.id ?? makeNoteId(), text, ...(strokes?.length ? { strokes } : {}), ...(photo ? { file: photo.file, tall: photo.tall, ...(photo.line ? { line: photo.line } : {}) } : {}), ...(kept?.asPage ? { asPage: true as const } : {}), ...(kept?.overLine ? { overLine: kept.overLine } : {}), to, madeAt: new Date().toISOString(), account, ...(kept ? { keeps: true as const } : {}), ...(kept?.over !== undefined ? { over: kept.over } : {}) };
+    const note: WaitingNote = { id: kept?.id ?? makeNoteId(), text, ...(strokes?.length ? { strokes } : {}), ...(photo ? { file: photo.file, tall: photo.tall, ...(photo.line ? { line: photo.line } : {}) } : {}), ...(kept?.asPage ? { asPage: true as const } : {}), ...(kept?.overLine ? { overLine: kept.overLine } : {}), ...(kept?.overInk?.length ? { overInk: kept.overInk } : {}), to, madeAt: new Date().toISOString(), account, ...(kept ? { keeps: true as const } : {}), ...(kept?.over !== undefined ? { over: kept.over } : {}) };
     write(read().concat([note]));
     return note;
   }

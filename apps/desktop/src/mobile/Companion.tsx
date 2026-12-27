@@ -133,15 +133,17 @@ export function Companion(): ReactNode {
   // the row's Photo asks the phone for the picture at once, from her press; the note opens with it
   const rowPick = useRef<HTMLInputElement | null>(null);
   const [rowShot, setRowShot] = useState<File | null>(null);
-  const [noteBlank, setNoteBlank] = useState(true);   // the Note says whether it has anything yet
+  const [drawing, setDrawing] = useState(false);   // the Note's Draw is lit (PhoneNote.tsx draws the row then)
   // a long press on the app's icon offers New Note, Photo, Drawing and Pages (public/m/manifest.webmanifest): New Note and Photo bring the note's sheet up over the Desk. On the new phone they open a blank
   // Note instead (never two ways round); for Photo no keyboard comes up and the row's Photo holds the focus, since a phone opens its camera only at her press
   const [photoFirst, setPhotoFirst] = useState(false);
   useEffect(() => {
     const open = () => {
-      const m = /^#\/new(\/photo)?$/.exec(window.location.hash); if (!m) return;
-      setPhotoFirst(!!m[1]);
-      if (anewOn() && !window.matchMedia(TWO).matches) { wantsFresh.current = true; setRowShot(null); setNoteSeq((n) => n + 1); window.location.replace('#/note'); return; }
+      const on = anewOn() && !window.matchMedia(TWO).matches;
+      const drawIcon = on && window.location.hash === '#/sketch';   // the icon's Drawing: on the new phone, a blank Note with Draw lit
+      const m = /^#\/new(\/photo)?$/.exec(window.location.hash); if (!m && !drawIcon) return;
+      setPhotoFirst(!!m?.[1]);
+      if (on) { wantsFresh.current = true; setRowShot(null); setNoteSeq((n) => n + 1); setDrawing(drawIcon); window.location.replace('#/note'); return; }
       setSheet(true); window.location.replace('#/desk');
     };
     open();
@@ -149,6 +151,8 @@ export function Companion(): ReactNode {
     return () => window.removeEventListener('hashchange', open);
   }, []);
   useEffect(() => { if (photoFirst && route.at === 'note') document.querySelector<HTMLElement>('[data-row-photo]')?.focus(); }, [photoFirst, noteSeq, route.at, !who]);   // (the row stands once the app knows who she is)
+  const wasNote = useRef(false);   // Draw goes out as she leaves the Note (not before it has stood: the icon's Drawing lights it on the way there)
+  useEffect(() => { if (wasNote.current && route.at !== 'note') setDrawing(false); wasNote.current = route.at === 'note'; }, [route.at]);
   // a photo the account would not take after she had left its note: said on the screen she is on, until she puts it away
   const [lost, setLost] = useState<DeskTermId | null>(null);
   const [waiting, setWaiting] = useState<WaitingNote[]>([]);
@@ -270,12 +274,12 @@ export function Companion(): ReactNode {
   const openBoard = route.at === 'board' && onBoard && onBoard.pageType === 'board' && !onBoard.purgedAt ? onBoard.id : null;
 
   const bare = route.at === 'write' || route.at === 'sketch' || route.at === 'append';   // her page and nothing else: no bottom bar
-  const newNote = () => { wantsFresh.current = true; setRowShot(null); setPhotoFirst(false); setNoteSeq((n) => n + 1); go('note'); };
+  const newNote = () => { wantsFresh.current = true; setRowShot(null); setPhotoFirst(false); setDrawing(false); setNoteSeq((n) => n + 1); go('note'); };
   const leavePage = () => { if (window.history.length > 1) window.history.back(); else go(anewOn() ? 'note' : 'desk'); };
   const screen = (r: Route): ReactNode => (
     <>
         {r.at === 'write' && <Write t={t} onLeave={leavePage} />}
-        {r.at === 'note' && <PhoneNote key={noteSeq} t={t} untitled={words.untitled} notesName={words.notebook} fresh={wantsFresh.current} onStood={() => { wantsFresh.current = false; }} onBlank={setNoteBlank} quiet={photoFirst} shot={rowShot} onShot={() => setRowShot(null)} onFresh={newNote} onLost={setLost} />}
+        {r.at === 'note' && <PhoneNote key={noteSeq} t={t} untitled={words.untitled} notesName={words.notebook} fresh={wantsFresh.current} onStood={() => { wantsFresh.current = false; }} quiet={photoFirst} drawing={drawing} onDrawing={setDrawing} shot={rowShot} onShot={() => setRowShot(null)} onFresh={newNote} onLost={setLost} />}
         {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={getJournalEntry(r.id)?.pageSettings?.name?.trim() || nameOnDoc(r.id, words.untitled)} onLeave={leavePage} />}
         {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} anew={anew} onNew={newNote} />}
@@ -313,11 +317,11 @@ export function Companion(): ReactNode {
       : { key: 'note', word: t('mobileNewNote'), mark: 'plus', onPress: newNote, data: { 'data-new-note': '' } },
     { key: 'photo', word: t('mobilePhoto'), mark: 'cam', onPress: () => rowPick.current?.click(), data: { 'data-row-photo': '' } },
   ];
-  // on the Note: Photo, and while it is blank, Draw (today's pad: ink on the Note's own sheet is not built, and a button that cannot work here is not drawn)
-  const draw: RowButton = { key: 'draw', word: t('mobileDraw'), mark: 'nib', onPress: () => go('sketch'), data: { 'data-row-draw': '' } };
-  const rowButtons = route.at === 'note' ? [...(noteBlank ? [draw] : []), ...rowAll.filter((b) => b.key === 'photo')] : rowAll;
+  // on the Note: Draw, which lights a drawing row on the same sheet, and Photo
+  const draw: RowButton = { key: 'draw', word: t('mobileDraw'), mark: 'nib', onPress: () => setDrawing(true), data: { 'data-row-draw': '' } };
+  const rowButtons = route.at === 'note' ? [draw, ...rowAll.filter((b) => b.key === 'photo')] : rowAll;
   return (
-    <div className={panes ? 'mc-shell mc-two' : rowed ? 'mc-shell mc-has-row' : 'mc-shell'}>
+    <div className={panes ? 'mc-shell mc-two' : rowed ? (drawing && route.at === 'note' ? 'mc-shell mc-has-row mc-drawing-on' : 'mc-shell mc-has-row') : 'mc-shell'}>
       {/* the same two places either way, so a tablet turned keeps what she has open (and what she is writing) standing; on a phone the first is empty and the second is no box at all */}
       <div className={panes ? 'mc-pane mc-left' : 'mc-noleft'}>{panes && <main className="mc-main">{screen(leftAt)}</main>}</div>
       <div className={panes ? 'mc-pane mc-right' : 'mc-solo'}><main className="mc-main" id="mc-main" data-bare={(!panes && bare) || undefined}>{!panes ? screen(route) : lastOpen.current ? screen(lastOpen.current) : <span className="mc-brand mc-nothing-open">WRIZO</span>}</main></div>

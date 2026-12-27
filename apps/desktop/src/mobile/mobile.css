@@ -563,3 +563,28 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-nomad][data-anew] .mc-shell button.mc-blank { position: relative; background: none; border: 0; }
 :root[data-nomad][data-anew] .mc-shell button.mc-blank::before, :root[data-nomad][data-anew] .mc-shell button.mc-blank::after { content: ''; position: absolute; top: 0; width: 11px; height: 11px; border-top: 1.4px solid var(--mc-line2); }
 :root[data-nomad][data-anew] .mc-shell button.mc-blank::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-nomad][data-anew] .mc-shell button.mc-blank::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
+
+/* HER INK ON THE NOTE (the brief, 1, 3 and 4): one sheet of words and lines; while Draw is lit a finger draws and the sheet does not scroll under it; the drawing row stands in the row's place. */
+.mc-sheet4 { position: relative; flex: 1; display: flex; flex-direction: column; touch-action: pan-y; }
+.mc-lit-note .mc-sheet4 { touch-action: none; }
+.mc-sheet4 .mc-note-words { overflow: hidden; }
+.mc-note-ink { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; color: var(--ink-walnut); }
+:root { --ink-walnut: #efe4cb; --ink-sea: #7fb7c2; --ink-oxblood: #ff6b57; }
+@media (prefers-color-scheme: light) { :root { --ink-walnut: #2b2014; --ink-sea: #17454e; --ink-oxblood: #a8392f; } }
+:root[data-dress='flux'] { --ink-walnut: #e7f4f1; --ink-sea: #7fb7c2; --ink-oxblood: #ff6b57; }
+:root[data-nomad][data-anew] { --ink-walnut: #f0e9d6; }
+@media (prefers-color-scheme: light) { :root[data-nomad][data-anew] { --ink-walnut: #1f2415; } }
+.mc-drawing-on .mc-row4, .mc-drawing-on .mc-list4, .mc-drawing-on .mc-fog { visibility: hidden; }
+.mc-draw { position: fixed; z-index: 7; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 18px); display: flex; justify-content: center; align-items: center; gap: 1px; padding: 0 4px; }
+.mc-shell .mc-draw > button { flex: 0 1 56px; min-width: 48px; height: 56px; display: grid; place-items: center; padding: 0; border: 0; background: var(--ph-bf, var(--mc-surf)); color: var(--ph-bi, var(--mc-tx)); }
+.mc-shell .mc-draw > button svg { width: 24px; height: 24px; }
+.mc-draw .mc-mk-nomad { display: none; } :root[data-nomad] .mc-draw .mc-mk-line { display: none; } :root[data-nomad] .mc-draw .mc-mk-nomad { display: block; }
+.mc-shell .mc-draw > button[aria-pressed='true'] { box-shadow: inset 0 -3px 0 var(--ph-ble, var(--mc-brass)); }
+.mc-shell .mc-draw > button:disabled { opacity: .45; }
+.mc-dot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--ph-bs, var(--mc-line2)); }
+.mc-dot-walnut { background: var(--ink-walnut); } .mc-dot-oxblood { background: var(--ink-oxblood); } .mc-dot-sea { background: var(--ink-sea); }
+:root[data-dress='machina']:not([data-nomad]) .mc-draw { left: 8px; right: 8px; gap: 0; padding: 0; background: var(--ph-bf); border: 1px solid var(--ph-bs); border-radius: 4px; }
+:root[data-dress='machina']:not([data-nomad]) .mc-shell .mc-draw > button { background: none; }
+:root[data-dress='machina']:not([data-nomad]) .mc-shell .mc-draw > button + button { border-left: 1px solid var(--ph-bs); }
+:root[data-dress='flux'] .mc-shell .mc-draw > button { border: 1.3px solid var(--ph-bs); }
+:root[data-nomad] .mc-shell .mc-draw > button { flex-basis: 48px; height: 48px; border: 1.7px solid var(--ph-bs); border-radius: 50%; background: transparent; }
