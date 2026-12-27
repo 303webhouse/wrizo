@@ -297,7 +297,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
           <div ref={moreRows} data-format-more-rows="">
             {titled && (
               <>
-                <div className="wz-page-setup-row" data-format-row="title-head"><span className="wz-page-setup-label">{t('formatTitleRow')}</span></div>
+                <div className="wz-page-setup-row wz-export-more-head" data-format-row="title-head"><span className="wz-export-lab">{t('formatTitleRow')}</span></div>
                 <div className="wz-page-setup-row" data-format-row="title-size">
                   <label className="wz-page-setup-label" htmlFor="wz-export-title-size">{t('formatSize')}</label>
                   <button type="button" className="wz-export-icon" data-format-title-size="down" aria-label={t('formatSmaller')} title={t('formatSmaller')} disabled={titlePts <= LEAST} onClick={() => titleSize(titlePts - 1)}>−</button>
@@ -318,7 +318,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
             )}
             {named && (
               <>
-                {!(lone && titled) && <div className="wz-page-setup-row" data-format-row="names-head"><span className="wz-page-setup-label">{t(project ? 'formatNamesProject' : 'formatNames')}</span></div>}
+                {!(lone && titled) && <div className="wz-page-setup-row wz-export-more-head" data-format-row="names-head"><span className="wz-export-lab">{t(project ? 'formatNamesProject' : 'formatNames')}</span></div>}
                 {!(lone && titled) && <div className="wz-page-setup-row" data-format-row="name-size">
                   <label className="wz-page-setup-label" htmlFor="wz-export-name-size">{t('formatSize')}</label>
                   <button type="button" className="wz-export-icon" data-format-name-size="down" aria-label={t('formatSmaller')} title={t('formatSmaller')} disabled={nameFrom <= words} onClick={() => nameSize(nameFrom - 1)}>−</button>

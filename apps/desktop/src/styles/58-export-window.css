@@ -122,6 +122,8 @@
 /* a Section's own settings stand in the column's place */
 .wz-export-backline{ padding:0; background:none; border:0; color:var(--text-mid); font:inherit; cursor:pointer; }
 .wz-export-lab{ display:block; font-size:var(--sz-menu-label); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
+/* More's two heads, Title and Section Names, set as the window's small heads with a little air above (Fable, Dec 27, 6:08): a head is not a row to press */
+.wz-export-setup .wz-export-more-head{ margin-top:12px; min-height:0; }
 .wz-export-section-name{ display:block; margin:20px 0 4px; font-size:calc(var(--sz-menu-row-words) + 3px); }
 .wz-export-section-panel h3{ margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--ink-border); }
 /* the file's own page, what there is to check, its name and the one button */
