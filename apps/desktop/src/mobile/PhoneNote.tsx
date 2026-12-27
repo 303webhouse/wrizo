@@ -239,7 +239,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   const up = (e: ReactPointerEvent<HTMLDivElement>) => {
     touches.current.delete(e.pointerId);
     if (!touches.current.size) two.current = false;
-    if (e.pointerType === 'pen') penDown.current = false;
+    if (e.pointerType === 'pen') { penDown.current = false; if (sheet.current) sheet.current.style.touchAction = ''; }   // the pen is up: her finger may move the sheet
     const l = live.current;
     if (!l || l.id !== e.pointerId) return;
     if (e.type === 'pointercancel') { drop(); return; }
