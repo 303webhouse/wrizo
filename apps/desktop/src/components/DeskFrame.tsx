@@ -297,7 +297,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const railRight = small && edgeHere(themeNow) ? 0 : strip && strip.width > 0 ? (wideMenus ? strip.right : Math.max(strip.right, s.left)) : s.left;
         // at a middle size where the stage's edge would leave her words too little beside the Back menu, the menu stands at the window's edge (components/Tutor.tsx reads the attribute)
         const marginIn = parseFloat(page ? getComputedStyle(page).getPropertyValue('--wz-page-margin-in') : '') || 1;
-        const toWindow = middle && tutor && s.right - 320 * ck - lane < Math.max(0, railAt) + RAIL_CLEAR + (PAGE_W_BASE - 2 * marginIn * LETTER_IN_BASE + 12) * kRest;
+        const toWindow = middle && tutor && s.right - 320 * ck - lane - (Math.max(0, railAt) + lane) < PAGE_W_BASE * kRest;
         stage.toggleAttribute('data-back-at-window', toWindow);
         const viewRight = wideMenus || toWindow ? Math.max(s.right, document.documentElement.clientWidth) : s.right;
         // each menu with its 16 px tab. At 1600 and narrower: the Front menu's own width (Arbor 264, others 184, by the chrome scale), the Back menu's 320.
@@ -348,7 +348,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const lies = (middle || (root.hasAttribute('data-nomad-land') && small && !narrow)) && alone && from != null && !second && !tools && !tutor && !note && listW > 0;
         const hers = lies ? stage.querySelector<HTMLElement>('.mode-page .forward-only-editor')?.getBoundingClientRect() : null, sheetNow = lies ? page?.getBoundingClientRect() : null;
         const margin = hers && sheetNow && sheetNow.width > 0 ? Math.max(0, Math.min(0.3, (hers.left - sheetNow.left) / sheetNow.width)) : 0;
-        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - lane - 4 + margin * PAGE_W_BASE * kRest : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, marginIn, window.innerWidth, railAt) : { ...pageYieldFor(centre, kRest, L, R), over: false };
+        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - lane - 4 + margin * PAGE_W_BASE * kRest : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, marginIn, window.innerWidth, railAt, lane) : { ...pageYieldFor(centre, kRest, L, R), over: false };
         k = y.k; shift = y.shift + restShift; over = y.over;
         rail?.toggleAttribute('data-list-narrow', tight);   // a 320 list: its five tabs stand closer (styles/63-one-list.css)
         if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
