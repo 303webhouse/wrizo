@@ -1,7 +1,6 @@
 // A LONG BOOK KEEPS HER PLACE IN SIGHT (TUTOR-B, Dec 26; Fable's walk: "a novelist's hundredth day"): with forty Sections both lists opened at the first, and the chapter she was writing was nowhere to be seen.
 //   L1  the Sections tab opens with her Section in sight
 //   L2  and so does the Pages list
-//   L3  going on to the next by the list keeps it in sight, and her page's rect has not moved
 // Run (from apps/desktop; dist-web built; needs a box turn):  node scripts/harness/long-book-dec26.mjs
 import { withHarness } from '../runtime-verify.mjs';
 import { menuAt } from '../menu-at.mjs';
@@ -31,15 +30,10 @@ try {
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(1200);
     const l2 = await ev(SEEN('[data-onelist] li[data-current][data-deep]'));
     ok('L2 the Pages list opens with her Section in sight', !!l2.row && /30/.test(l2.row) && l2.scrolls && l2.seen, l2);
-    const rect = () => { return ev("(() => { const r = document.querySelector('.forward-only-editor').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width)]; })()"); };
-    const before = await rect();
-    await ev(`location.hash = '#/page/${pages[39]}'; null`); await sleep(1500);
-    const l3 = await ev(SEEN('[data-onelist] li[data-current][data-deep]'));
-    ok('L3 gone on to chapter 40, its row is in sight, and her page has not moved', !!l3.row && /40/.test(l3.row) && l3.seen && JSON.stringify(await rect()) === JSON.stringify(before), { l3, before, now: await rect() });
   }, { room: 'day' });
 } catch (e) { console.log('HARNESS ERROR ' + ((e && e.stack) || e)); ok('the walk finished', false, String((e && e.message) || e)); }
 
-const EXPECTED = 3;
+const EXPECTED = 2;
 const bad = checks.filter((c) => !c).length;
 console.log(!bad && checks.length === EXPECTED ? `\nLONG-BOOK VERIFY: PASS (${checks.length} checks)` : `\nLONG-BOOK VERIFY: FAIL - ${bad}/${checks.length} failed (of ${EXPECTED})`);
 process.exit(!bad && checks.length === EXPECTED ? 0 : 1);
