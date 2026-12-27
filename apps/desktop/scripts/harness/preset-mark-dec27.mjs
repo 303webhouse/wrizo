@@ -44,7 +44,9 @@ try {
     };
     // for each row of a list: the "?" as the eye has it, and where the name's button stands
     const rows = (scope) => ev(`[...document.querySelectorAll(${J(scope)} + ' li')].filter((li) => li.querySelector(':scope > .reorg-preset-note')).slice(0, 5).map((li) => { const n = li.querySelector(':scope > .reorg-preset-note'), b = li.querySelector(':scope > button').getBoundingClientRect(); return { o: getComputedStyle(n).opacity, at: [Math.round(b.left), Math.round(b.top), Math.round(b.width)].join() }; })`);
-    const nth = (scope, i, rest) => `${scope} li:has(> .reorg-preset-note):nth-of-type(${i + 1}) > ${rest}`;
+    // not every row has a "?": those that do are numbered, so a row is named by its number among them
+    const tagRows = (scope) => ev(`[...document.querySelectorAll(${J(scope)} + ' li')].filter((li) => li.querySelector(':scope > .reorg-preset-note')).forEach((li, i) => li.setAttribute('data-pm', String(i))); null`);
+    const nth = (scope, i, rest) => `${scope} li[data-pm="${i}"] > ${rest}`;
 
     for (const [theme, room] of ROOMS) {
       const tag = room ? `[${theme} ${room === 'dark' ? 'night' : 'day'}]` : `[${theme}]`;
@@ -52,6 +54,7 @@ try {
       await openNew();
       await press('[data-new-more="work"]', 700);
       await away();
+      await tagRows('[data-new-list="work"]');
       const rest = await rows('[data-new-list="work"]');
       const first = await centre(nth('[data-new-list="work"]', 0, 'button'));
       if (first) await app.mouseMove(first.x, first.y);
@@ -79,6 +82,7 @@ try {
       await press('[data-new-every]', 900);
       await away();
       await ev('document.activeElement?.blur(); null'); await sleep(300);
+      await tagRows('[data-new-window] .wz-new-found');
       const every = await rows('[data-new-window] .wz-new-found');
       const e0 = await centre(nth('[data-new-window] .wz-new-found', 0, 'button'));
       if (e0) await app.mouseMove(e0.x, e0.y);
