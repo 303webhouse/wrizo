@@ -59,8 +59,8 @@ export const withHeads = (f: DocFormat, author: string, name: string): DocFormat
 // what keeps a form of its own: a script's lines, an in-world document's dress; and, for paragraphs and their edges, a verse's lines and the pages set apart (her Title Page, her heading block, her abstract, her lists)
 const isScript = (id: string): boolean => getJournalEntry(id)?.pageType === 'script';
 
-/** Has what goes out a break of hers between scenes? (The window's row for them stands only then; where the file takes a Section's words as they are, it has none to show.) */
-export const hasScenes = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && !isScript(p.id) && !p.plain && !p.contents && !p.titlePage && !p.blockHead && !(p as { poem?: boolean }).poem && (p.src ?? p.md).split('\n').some(isBreakLine));
+/** Has what goes out a break of hers between scenes, or two Sections a break stands between? (The window's row for them stands only then; where the file takes a Section's words as they are, it has none to show.) */
+export const hasScenes = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.filter((p) => (!ids || ids.includes(p.id)) && !!p.apart && !!p.md.trim()).length > 1 || doc.parts.some((p) => (!ids || ids.includes(p.id)) && !isScript(p.id) && !p.plain && !p.contents && !p.titlePage && !p.blockHead && !(p as { poem?: boolean }).poem && (p.src ?? p.md).split('\n').some(isBreakLine));
 /** Has what goes out a Section's name printed over it? (The window's rows for the names stand only then.) */
 export const hasNames = (doc: PubDoc, ids: readonly string[] | null): boolean => doc.parts.some((p) => (!ids || ids.includes(p.id)) && (!p.bare || p.unsaid) && !p.titlePage && !!p.name.trim());
 const verseOrSet = (p: { poem?: boolean; titlePage?: boolean; blockHead?: boolean; abstract?: boolean; hang?: boolean }): boolean => !!(p.poem || p.titlePage || p.blockHead || p.abstract || p.hang);

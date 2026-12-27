@@ -185,7 +185,7 @@ function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number,
       const m = b.mark;
       if (!m) { if (isPara(b) && b.heading === 1) { starts.set(k, { name: plain(b.runs), level: 0 }); dropped.add(k); } return; }
       if (m.at === 'keep' || m.at === 'line' || m.at === 'scene') return;   // a Heading 1 she wrote inside a Section; her next line; a break between scenes
-      if (m.at === 'again' || m.at === 'notes') { dropped.add(k); return; }   // a paper's title said once more; the head of its notes' page
+      if (m.at === 'again' || m.at === 'notes' || m.at === 'between') { dropped.add(k); return; }   // a paper's title said once more; the head of its notes' page; the file's break between two Sections
       if (m.at === 'title' && isPara(b)) { title = plain(b.runs); dropped.add(k); }
       else if (m.at === 'name' && isPara(b)) { starts.set(k, { name: plain(b.runs), level: clamp(m.level) }); dropped.add(k); }
       else {
