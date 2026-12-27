@@ -24,7 +24,8 @@ export function seenFrom(ed: HTMLElement, sheet: DOMRect): { top: number; bottom
   return { top, bottom };
 }
 
-/** The sheet the editor stands on: the nearest ancestor that paints a ground and is wider than the column. */
+/** The sheet the editor stands on: the nearest ancestor that paints a ground and is wider than the column; where the Page has no paper (Nomad), the Page itself. (Without that the column was taken for the sheet:
+ *  it left no margin, so a Comment's number was never drawn in Nomad. NOMAD, Dec 27; nomad-rooms-late-dec27.mjs L6.) */
 export function sheetOf(ed: HTMLElement): DOMRect {
   const e = ed.getBoundingClientRect();
   let p: HTMLElement | null = ed.parentElement;
@@ -35,7 +36,7 @@ export function sheetOf(ed: HTMLElement): DOMRect {
     if (painted && r.width > e.width + 24) return r;
     p = p.parentElement;
   }
-  return e;
+  return ed.closest('.mode-page')?.getBoundingClientRect() ?? e;
 }
 
 export function MarkNumbers({ entryId }: { entryId: string }) {

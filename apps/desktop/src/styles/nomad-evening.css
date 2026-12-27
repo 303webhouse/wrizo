@@ -84,3 +84,24 @@
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-empty{ font-size:13px; }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-bible-add{ min-width:0; }   /* a circle, as his glyphs have: a width of its own had pulled it into an egg */
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-actions-tag-input{ border-color:transparent; background-color:var(--nomad-tone); }
+
+/* ---------- 10. WHERE DID I SAY THAT AND THE CONTINUITY CHECK (NOMAD, Dec 27): heads and labels are words, not small capitals; what is only said has no ground, what is pressed is a pale square; "Asked" and what she agrees to stand on the pane, without a box. nomad-rooms-late-dec27.mjs L1, L5 ---------- */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-said-title, .wz-said-listhead, .wz-said-pagename, .wz-cc-label, .wz-cc-kind, .wz-cc-where, .wz-cc-asked){ font-size:max(13px, var(--sz-menu-label, 13px)); letter-spacing:0; text-transform:none; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-said-title, .wz-cc-kind){ font-weight:600; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-asked{ padding:0; color:var(--nomad-muted); box-shadow:none; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-send, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-send.wz-cc-page{ padding-left:0; background:none; color:var(--nomad-ink); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-strip, :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-strip.wz-cc-page{ background:var(--nomad-tone); color:var(--nomad-ink); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-strip:is(:hover, :focus-visible){ background:var(--nomad-tone-over, var(--nomad-lit)); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-page :is(.wz-said-num, .wz-cc-where){ color:var(--nomad-muted); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-page .wz-said-tile{ color:var(--nomad-ink) !important; background:color-mix(in srgb, var(--nomad-ink) 12%, transparent) !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-agree{ padding-inline:0; border:0; border-radius:0; font-size:13px; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-agree button[data-tutor-agree-yes]{ min-height:28px; padding:4px 12px; border:0; border-radius:0; background:var(--nomad-tone); font-size:13px; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-agree button[data-tutor-agree-yes]:is(:hover, :focus-visible){ background:var(--nomad-lit); }
+/* the kind beside her line, on the land itself: a word she can read there by day and by night; and a Comment's number is a circle without a second line */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cc-margin span{ font-size:13px; line-height:14px; letter-spacing:0; text-transform:none; color:#1F6340; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='dark'] .wz-cc-margin span{ color:#93C27C; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-marknum, .wz-marks-num){ border-color:transparent; }
+/* the pencil that says her changes are kept: his land's ink, not the desk's blue gray */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-track-on{ color:var(--nomad-muted); }
+/* on a laptop these had stayed at 11 and 12: no word under 13 */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-cast h4, .wz-cast .wz-cast-name, .wz-cast .wz-cast-lines, .reorg-top-back, .wz-an-card-line, .wz-interview-line, .wz-pagecount){ font-size:max(13px, var(--sz-floor, 13px)); }
