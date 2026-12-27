@@ -4,12 +4,8 @@
 /* 440 at 1366, 560 at 2560, in the middle and a little above it (the two large ones are as wide as they need) */
 :root:root:root .wz-win:not(.wz-win-lg){ width:clamp(440px, calc(440px + (100vw - 1366px) * .1005), 560px); min-width:0; max-width:calc(100vw - 32px); max-height:calc(100vh - 48px); overflow-y:auto; margin:0 0 8vh; padding:24px; }
 :root:root:root:not([data-theme='nomad']) .wz-win{ background:var(--chrome-surface); color:var(--text-hi); border:1px solid var(--ink-border); box-shadow:none; }
-:root:root:root[data-arbor2][data-theme='plateau'] .wz-win{
-  --chrome-surface:#3F4622; --ink-900:#3F4622; --ink-800:#4B5329; --ink-border:rgba(255,248,234,.3); --ink-border-strong:rgba(255,248,234,.55);
-  --text-hi:#FFF8EA; --text-mid:color-mix(in srgb, #FFF8EA 82%, #3F4622); --text-low:color-mix(in srgb, #FFF8EA 82%, #3F4622);
-  --accent-green:color-mix(in srgb, #A7B27E 70%, #FFF8EA);
-  font-family:var(--arbor2-chrome-face);
-}
+/* Arbor's are the New window's children, not the Export window's (Fable, Dec 27, 5:56 am): cream by day and dark by night as New is, its brass hairline, the act filled as "+ New" is in the list */
+:root:root:root[data-arbor2][data-theme='plateau'] .wz-win{ font-family:var(--font-contentLabel); }
 :root:root:root[data-flux3][data-theme='flux'] .wz-win{ font-family:var(--font-chromeLabel); border-color:color-mix(in srgb, var(--flux-glow) 55%, var(--chrome-surface)); }
 
 /* the head: what the window does, or what it asks */

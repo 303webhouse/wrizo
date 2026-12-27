@@ -17,10 +17,10 @@ const SaveGlyph = () => (
   </svg>
 );
 
-export function SaveBoardPreset({ boxes, onSaved, onClose }: { boxes: Box[]; onSaved: (name: string) => void; onClose: () => void }) {
+export function SaveBoardPreset({ boxes, suggest, onSaved, onClose }: { boxes: Box[]; suggest: string; onSaved: (name: string) => void; onClose: () => void }) {
   const { t } = useDeskLexicon();
   const read = useMemo(() => ({ all: boxes, lines: cardLines(boxes), shape: shapeFromBoard(boxes, new Set()) }), []);   // eslint-disable-line react-hooks/exhaustive-deps
-  const [name, setName] = useState('');
+  const [name, setName] = useState(suggest);   // the Board's own name, there to keep or to type over
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set<string>());
   const [full, setFull] = useState(false);
   const field = useRef<HTMLInputElement | null>(null);

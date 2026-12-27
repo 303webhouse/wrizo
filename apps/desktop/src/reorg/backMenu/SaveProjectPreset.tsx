@@ -4,6 +4,7 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { InkTip } from '../../components/ink/InkTip';
 import { presetBar } from './myPresets';
+import { useProjectName } from '../ReorgRail';
 import { saveProjectPreset } from './myProjectPresets';
 import { readProject, shapeFromProject, tickKey } from './projectShape';
 
@@ -19,7 +20,8 @@ const SaveGlyph = () => (
 export function SaveProjectPreset({ drawerId, onSaved, onClose }: { drawerId: string; onSaved: (name: string) => void; onClose: () => void }) {
   const { t } = useDeskLexicon();
   const read = useMemo(() => readProject(drawerId, t('reorgUntitled')), []);   // eslint-disable-line react-hooks/exhaustive-deps
-  const [name, setName] = useState('');
+  const nameOf = useProjectName();
+  const [name, setName] = useState(() => nameOf(drawerId));   // the Project's own name, there to keep or to type over
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set<string>());
   const [full, setFull] = useState(false);
   const field = useRef<HTMLInputElement | null>(null);

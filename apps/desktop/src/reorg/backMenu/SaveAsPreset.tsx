@@ -5,6 +5,8 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 import type { StyleGuide } from '../../types';
 import { InkTip } from '../../components/ink/InkTip';
 import { presetBar, savePreset, shapeFromPage } from './myPresets';
+import { getJournalEntry } from '../../store/persistence';
+import { partsOfDoc } from '../partsSeam';
 
 // SAVE AS PRESET (My Presets, step 2 P1; mockup A2). Her Page's shape: the name she types, what the preset will make, what is Kept and what is Left Behind. A view over myPresets.ts: the Page is read once when the box opens and
 // nothing is written until "Save Preset". Reached from the foot of the Plan tab's Presets list, under ?plans=1. The Kind shows Page only: Board and Project presets are not built yet.
@@ -19,7 +21,7 @@ const SaveGlyph = () => (
 export function SaveAsPreset({ pageId, onSaved, onClose }: { pageId: string; onSaved: (presetId: string, name: string) => void; onClose: () => void }) {
   const { t } = useDeskLexicon();
   const shape = useMemo(() => shapeFromPage(pageId), [pageId]);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(() => { const e = getJournalEntry(pageId); return e ? partsOfDoc(e).doc.name : ''; });   // the Page's own name, there to keep or to type over
   const [full, setFull] = useState(false);
   const field = useRef<HTMLInputElement | null>(null);
   const root = useRef<HTMLDivElement | null>(null);

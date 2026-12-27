@@ -8,7 +8,7 @@
 //   W7  Add a Page: head and Cancel, no x, each row says the Project it lies in, New Page last
 //   W8  Empty Trash and Delete for Good say what goes, that it cannot be undone, and the keys begin on Cancel
 //   W9  at 2560 the window is 560 wide
-//   W10 Arbor wears the Export window's own paper
+//   W10 Arbor wears the New window's paper: cream by day, the act filled in its letter (Fable, Dec 27, 5:56 am)
 // Run (from apps/desktop; dist-web built; needs a box turn):  node scripts/harness/small-windows-dec27.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -118,8 +118,10 @@ try {
     await open(`/page/${ids.one}`, { theme: 'plateau' });
     await rowMenu('The Salt Road'); await click(item('/^Trash$/'));
     const arbor = await seen('.wz-delete-dialog');
-    ok('W10 Arbor wears the Export window\'s paper, and its press is filled in its letter', arbor && arbor.paper === 'rgb(63, 70, 34)' && arbor.foot[1]?.fill === arbor.letter, arbor);
-  });
+    const room = await ev("document.documentElement.getAttribute('data-arbor2-room')");
+    const light = (arbor?.paper.match(/\d+/g) || []).slice(0, 3).reduce((n, v) => n + Number(v), 0);
+    ok('W10 Arbor by day wears the New window\'s cream, and its press is filled in its letter', room === 'day' && light > 600 && arbor.foot[1]?.fill === arbor.letter, { room, arbor });
+  }, { room: 'day' });
   const failed = checks.filter((c) => !c).length;
   console.log(`SMALL-WINDOWS VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed (of ${checks.length})` : `PASS (${checks.length} checks)`}`);
   process.exit(failed ? 1 : 0);
