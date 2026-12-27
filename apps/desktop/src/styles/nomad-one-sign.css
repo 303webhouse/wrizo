@@ -3,6 +3,8 @@
 :root[data-nomad-one-on][data-theme='nomad'] :is([data-edge]:not([data-edge='board'])) > .wz-pgedge{ display:none; }
 :root[data-nomad-one-on][data-theme='nomad'] :is([data-edge]:not([data-edge='board'])) > :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']{ display:none !important; }
 :root[data-nomad-one-on][data-theme='nomad'] :is(.wz-edge-left[data-board-strip], .wz-edge-right){ display:none; }
+/* it is a layer of its own at that height: while it fades it is one in any case, and without a height of its own it lay under the Page's stage, so a press that came before it was wholly back fell on the Page */
+.nomad-one{ position:relative; z-index:54; }
 .nomad-one[data-away]{ display:none; }
 .nomad-one-sign, .nomad-one-of{ font-size:inherit; position:fixed; z-index:54; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0; border:1.5px solid currentColor; border-radius:50%; background:none; color:var(--nomad-ink); translate:-50% -50%; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .nomad-one-sign{ width:60px; height:60px; touch-action:none; }
