@@ -240,6 +240,7 @@ await withHarness(async (app) => {
         await ev("document.body.dispatchEvent(new Event('input', { bubbles: true })); null"); await sleep(800);
       }
       const r = await ev('(window.__r3.on = false, { edges: window.__r3.edges, rode: Math.round(window.__r3.sc() - window.__r3.s0) })');
+      console.log("PROBE " + (await ev("(() => { const h = document.querySelector('.wz-intake .forward-only-editor'); const c = getComputedStyle(h); return JSON.stringify({ fs: c.fontSize, lh: c.lineHeight, w: Math.round(h.getBoundingClientRect().width), h: Math.round(h.getBoundingClientRect().height), fam: c.fontFamily.slice(0, 40), chars: h.textContent.length }); })()")));
       const e = r.edges; let turns = 0;
       for (let i = 2; i < e.length; i++) if ((e[i] - e[i - 1]) * (e[i - 1] - e[i - 2]) < 0) turns += 1;
       ok(`R3 ${tag}: a wrap does not step the patch out and back in - ten lines typed and ridden up (more than 200 px of scroll), and the patch's bottom edge turned round at most once`,
