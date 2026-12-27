@@ -33,8 +33,9 @@ await withHarness(async (app) => {
   ok('C1 it opens as a Page: her words, her picture\'s place and her ink', shown?.words && shown.picture && shown.inked > 40, shown);
   await ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const s = getSelection(); s.selectAllChildren(ed); s.collapseToEnd(); return null; })()");
   await app.typeKeys(' He counts again.');
-  await sleep(900);
-  const after = await row();
+  // the editor keeps on its own clock: wait for the words to be in the row, a few seconds at most
+  let after = await row();
+  for (let i = 0; i < 24 && !after?.text.includes('He counts again.'); i += 1) { await sleep(300); after = await row(); }
   ok('C2 written on and kept, it is still a note with its picture and every stroke', after?.pageType === 'note' && after.strokes === 1 && after.text.includes(PIC) && after.text.includes('He counts again.') && !after.deleted, after);
   await ev("location.hash = '#/'; null"); await sleep(900);
   await ev(`location.hash = '#/page/${ID}'; null`);
