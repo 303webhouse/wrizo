@@ -5024,3 +5024,6 @@ tutorReadChosen@flux=It read the words you chose.
 tutorReadChosenAndNew=It read the words you chose, and what is new on the Page.
 tutorReadChosenAndNew@flux=It read the words you chose, and what is new on the Page.
 whoPlaceAbout=What is it like?
+# (TUTOR-B, Dec 26: a source twice in a file)
+refsSame=Same as one above.
+refsSame@flux=Same as one above.
