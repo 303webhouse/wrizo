@@ -23,7 +23,7 @@ function withoutNotes(text: string): string {
   return lines.slice(0, end).join('\n');
 }
 
-// A list's marker is not one of her words (Fable, Dec 23, 3:16 am), nor is a heading's, a quote's or a centered line's (Fable, Dec 26): the desktop's store/markRuns.ts withoutListMarkers reads the same lead, and marker-words-unit-dec23.mjs holds the two equal.
+// A list's marker is not one of her words (Fable, Dec 23, 3:16 am), nor is a heading's mark (Fable, Dec 26): the desktop's store/markRuns.ts withoutListMarkers reads the same lead, and marker-words-unit-dec23.mjs holds the two equal.
 // the tokens at the head of a line, in the order the desktop reads them - a tab, a numbered marker (`#.` `#)` `#a.` `#A.` `#i.` `#I.` `#..`, then `=5` or `+`), a bullet (`- ` `-+ ` `-= ` `-_ ` `-} ` `-% `), a quote's, an alignment's or a block's.
 const LEAD_TOKEN = /\t|>< |>> |>\| |> |-\+ |-= |- |-_ |-\} |-% |#(?:\.\.|a\.|A\.|i\.|I\.|\.|\))(?:=\d{1,6}|\+)? /y;
 const HEADING_TOKEN = /#{1,6} /y;   // the last thing a line may lead with
@@ -40,7 +40,7 @@ function withoutListMarkers(text: string): string {
         if (h) { out += line.slice(at, i); at = i + h[0].length; }
         break;
       }
-      if (m[0][0] === '-' || m[0][0] === '#' || m[0] === '> ' || m[0] === '>< ') { out += line.slice(at, i); at = i + m[0].length; }
+      if (m[0][0] === '-' || m[0][0] === '#') { out += line.slice(at, i); at = i + m[0].length; }
       i += m[0].length;
     }
     return at === 0 ? line : out + line.slice(at);
