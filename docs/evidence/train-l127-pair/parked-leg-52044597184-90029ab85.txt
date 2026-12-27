@@ -1,0 +1,15 @@
+parked 5: failure lines 28/28 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     NOVERDICT b2.mjs :: (no verdict — see /home/runner/work/_temp/suite/b2.mjs.parked.txt)
+     FAIL revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; FAIL  PARKED (was "S1: NO editor host hardcodes spellCheck={false} any more") - the Title Page sheet's three fields (Oct 17) and the phrase inpu
+     NOVERDICT s1.mjs :: (no verdict — see /home/runner/work/_temp/suite/s1.mjs.parked.txt)
+parked 1: success lines 29/29 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+parked 7: success lines 27/27 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+parked 3: success lines 29/29 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+parked 6: success lines 27/27 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+parked 8: success lines 27/27 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+parked 2: success lines 29/29 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+parked 4: success lines 29/29 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+parked 9: success lines 28/28 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+parked 10: success lines 27/27 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+RED 3 parked:b2.mjs parked:revspell.mjs parked:s1.mjs
+UNFINISHED 0 

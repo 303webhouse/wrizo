@@ -1,0 +1,21 @@
+﻿L127 way-back rehearsal, L127 864b0f7bc -> L126 325a62c6b, local throwaway database, Dec 26.
+--- seed, on L127
+boot: [migrate] settings cleared on Docs deleted for good: 0 | [migrate] done: 14 added | Writer Studio server listening on :54872
+PASS  healthz answers and names its build  [index-d135GmPk]
+PASS  the front page answers  [200]
+PASS  a local test account is made  [exit 0]
+PASS  sign-in smoke against this server  [SMOKE: PASS (6/6)]
+PASS  sign in
+PASS  a Page saves  [200]
+SEED: ALL PASS
+--- check, on L126, same database
+boot: [migrate] settings cleared on Docs deleted for good: 0 | [migrate] done: nothing new | Writer Studio server listening on :54872
+PASS  healthz answers and names its build  [index-oBdCc3IQ]
+PASS  the front page answers  [200]
+PASS  the boot changes nothing in the database
+PASS  the database has the same tables and columns  [142 columns 530cf7a90e0e]
+PASS  the session opened on the new build is still signed in
+PASS  the Page saved on the new build reads back  [200]
+PASS  it can be written on and saved again  [200]
+PASS  sign-in smoke against this server  [SMOKE: PASS (6/6)]
+CHECK: ALL PASS

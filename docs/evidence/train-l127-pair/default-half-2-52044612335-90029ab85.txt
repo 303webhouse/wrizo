@@ -1,0 +1,27 @@
+default 10: failure lines 89/89 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL presets-l121-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PRESETS-L121 VERIFY: FAIL - 1/5 failed
+     FAIL world-room.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; WORLD-ROOM VERIFY: FAIL - 1/25 failed
+default 8: failure lines 89/89 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     NOVERDICT arrival-signin-walk.mjs :: (no verdict — see /home/runner/work/_temp/suite/arrival-signin-walk.mjs.default.txt)
+default 7: failure lines 89/89 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL faint-text-sweep.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; FAINT-TEXT-SWEEP VERIFY: FAIL - 3/18 failed
+default 2: failure lines 88/88 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL fx8.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FX8 VERIFY: FAIL — 1/20 failed
+     FAIL guided-w1-part2.mjs :: GUIDED-W1 PART 2 VERIFY: FAIL - 1/87
+     FAIL rhizome-d4-intake.mjs :: RHIZOME-D4 VERIFY: FAIL - 1/37 failed
+     FAIL visual-2-narrow-ink.mjs :: ROWS-SHADOW VERIFY: PASS (24 renders checked, shadow == DOM on every one) ;; VISUAL-2-NARROW-INK VERIFY: FAIL - 7/8 failed
+default 6: success lines 88/88 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+default 3: failure lines 88/88 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL flux-page-ink.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; FLUX-PAGE-INK VERIFY: FAIL - 1/32 failed
+default 1: failure lines 88/88 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL workshop-gate-dec2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; WORKSHOP-GATE-DEC2 VERIFY: FAIL - 9/27 failed
+default 5: failure lines 89/89 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL distraction-free-motion.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; DISTRACTION-FREE-MOTION VERIFY: FAIL - 1/20 failed
+     FAIL nomad-s2.mjs :: NOMAD-S2 VERIFY: FAIL (1 of 38)
+default 4: failure lines 88/88 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL nomad-presets-one.mjs :: NOMAD-PRESETS-ONE VERIFY: FAIL (1 of 10)
+     FAIL w1.mjs :: ROWS-SHADOW VERIFY: PASS (1148 renders checked, shadow == DOM on every one) ;; W1 VERIFY: FAIL — 3/5 failed
+default 9: failure lines 89/89 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL notes-wide-dec18.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; NOTES-WIDE-DEC18 VERIFY: FAIL - 1/24 failed
+RED 15 default:presets-l121-dec25.mjs default:world-room.mjs default:arrival-signin-walk.mjs default:faint-text-sweep.mjs default:fx8.mjs default:guided-w1-part2.mjs default:rhizome-d4-intake.mjs default:visual-2-narrow-ink.mjs default:flux-page-ink.mjs default:workshop-gate-dec2.mjs default:distraction-free-motion.mjs default:nomad-s2.mjs default:nomad-presets-one.mjs default:w1.mjs default:notes-wide-dec18.mjs
+UNFINISHED 0 

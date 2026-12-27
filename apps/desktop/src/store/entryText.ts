@@ -34,6 +34,25 @@ export const firstWords = (text: string, n = 6): string => {
   return w.length > n ? `${line.slice(0, (w[n - 1].index ?? 0) + w[n - 1][0].length)}...` : line;
 };
 
+/** Abbreviations whose stop ends no sentence: titles, initials and initialisms (J., U.S.), and a script's INT. and EXT. */
+const SHORT = /^(?:(?:mr|mrs|ms|mx|messrs|dr|prof|st|mt|ft|jr|sr|rev|fr|sgt|capt|lt|col|gen|gov|sen|hon|vs|no|int|ext)\.|(?:\p{L}\.)+)$/iu;
+
+/** A file named by borrowing her first line ends at its first comma or stop, or at its fifth word (Fable, Dec 26: `Dear Ms. Okafor.docx`, not her whole first sentence). A name she gave is never cut. */
+export function borrowedName(line: string): string {
+  const words = [...line.matchAll(/\S+/g)].filter((w) => /[\p{L}\p{N}]/u.test(w[0])).slice(0, 5);   // (a dash standing alone is no word)
+  let end = words.length ? words[words.length - 1].index! + words[words.length - 1][0].length : 0;
+  for (const w of words) {
+    const bare = w[0].replace(/["'”’)\]]+$/, ''), stop = /[,;!?.]+$/.exec(bare);
+    if (!stop || (stop[0] === '.' && SHORT.test(bare))) continue;
+    end = w.index! + stop.index;
+    break;
+  }
+  let cut = line.slice(0, end).replace(/["“”]/g, '');   // (a file cannot hold a quotation mark, and a quotation cut in half is noise)
+  if (cut.split('(').length !== cut.split(')').length) cut = cut.replace(/[()]/g, '');
+  cut = cut.replace(/^[\s'‘.…–—-]+|[\s,;:.–—-]+$/g, '');
+  return cut || line.trim();
+}
+
 /** The first few lines with anything to read, as plain text: a Card's face needs no more, and the Page behind it may be fifty thousand words. */
 export function headLines(text: string, most: number): string[] {
   const out: string[] = [];
