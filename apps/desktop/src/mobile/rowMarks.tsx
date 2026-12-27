@@ -18,7 +18,7 @@ const NOMAD: Record<keyof typeof LINE, ReactNode> = {
   menu: <><path d="M9.5 5.5H21.5M9.5 12H21.5M9.5 18.5H21.5" /><circle cx="4.5" cy="5.5" r="2.25" {...F} /><circle cx="4.5" cy="12" r="2.25" {...F} /><circle cx="4.5" cy="18.5" r="2.25" {...F} /></>,
   notes: <><path d="M5 4L5 20M9.67 4L9.67 20M14.33 4L14.33 20M19 4L19 20M2 17L22 7" /></>,
   pages: <><rect x="9" y="3.75" width="6" height="6" /><rect x="3.75" y="14.25" width="6" height="6" /><rect x="14.25" y="14.25" width="6" height="6" /></>,
-  find: <><circle cx="12" cy="12" r="8" strokeDasharray="2.8 1.4" /><circle cx="12" cy="12" r="2.75" {...F} /></>,
+  find: <><path d="M13.12 4.08A8 8 0 0 1 15.75 4.93M17.56 6.25A8 8 0 0 1 19.19 8.49M19.88 10.62A8 8 0 0 1 19.88 13.38M19.19 15.51A8 8 0 0 1 17.56 17.75M15.75 19.07A8 8 0 0 1 13.12 19.92M10.88 19.92A8 8 0 0 1 8.25 19.07M6.44 17.75A8 8 0 0 1 4.81 15.51M4.12 13.38A8 8 0 0 1 4.12 10.62M4.81 8.49A8 8 0 0 1 6.44 6.25M8.25 4.93A8 8 0 0 1 10.88 4.08" /><circle cx="12" cy="12" r="2.75" {...F} /></>,
   open: <><path d="M8 4L4 4L4 20L8 20M16 4L20 4L20 20L16 20" /><circle cx="12" cy="12" r="2.75" {...F} /></>,
 };
 export type MarkName = keyof typeof LINE;
