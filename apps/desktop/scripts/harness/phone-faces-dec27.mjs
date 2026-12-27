@@ -13,7 +13,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-faces');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
-const WANT = 6;
+const WANT = 7;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])) };
@@ -81,8 +81,10 @@ try {
     const person = await js("(() => { const n = document.querySelector('.mc-bigname'), r = document.createRange(); if (!n) return null; r.selectNodeContents(n); return { back: document.querySelector('[data-back]')?.textContent.trim(), name: n.textContent, left: Math.round(r.getBoundingClientRect().left), says: document.querySelector('[data-mc-person]')?.textContent || '' }; })()");
     await shot('person');
     ok('FC4 a person\'s Card: back and where she came from, the name at the left margin, and no Lines where no line names them', !!person && person.back === 'People of Varn' && person.name === 'Maren Oake' && person.left === 24 && !/Lines|No lines/.test(person.says), person);
-    const own = await js("(() => { const card = document.querySelector('[data-mc-own]'), f = card.querySelector('.mc-face'), c = card.getBoundingClientRect(), a = f?.getBoundingClientRect(); return f ? { card: Math.round(c.width), w: Math.round(a.width), h: Math.round(a.height), top: Math.round(a.top - c.top), drawn: !!f.querySelector('svg') } : null; })()");
-    ok('FC5 on her own Card the face fills the width, square, from its top', !!own && own.drawn && own.w >= own.card - 3 && Math.abs(own.w - own.h) <= 1 && own.top <= 3, own);
+    // the DRAWING is measured, not its frame (a frame that spanned the Card once held a 200 px face)
+    const MEASURE = "(() => { const card = document.querySelector('[data-mc-own]'), s = card?.querySelector('.mc-face > svg'), c = card?.getBoundingClientRect(), a = s?.getBoundingClientRect(); const px = s?.querySelector('image'); return s ? { card: Math.round(c.width), w: Math.round(a.width), h: Math.round(a.height), top: Math.round(a.top - c.top), paper: getComputedStyle(s).backgroundColor, face: !!px } : null; })()";
+    const own = await js(MEASURE);
+    ok('FC5 on her own Card the drawing fills the width, square, from its top', !!own && own.w >= own.card - 3 && Math.abs(own.w - own.h) <= 1 && own.top <= 3 && own.paper === 'rgb(247, 243, 232)', own);
     // by day and by night: the kept face's own picture, and the paper behind it
     const lit = async (scheme) => {
       await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
@@ -92,6 +94,10 @@ try {
     };
     const day = await lit('light'), night = await lit('dark');
     ok('FC6 by night the face is lit by the moon, on a dim paper; by day as before', !!day && !!night && night.blue > day.blue + 15 && day.paper === 'rgb(247, 243, 232)' && night.paper === 'rgb(43, 58, 85)', { day, night });
+    // and on her own Card by night: a kept face (moonlit, on the dim paper) and a Silhouette (on its middle grey)
+    const card = async (id) => { await open(`#/board/b-varn`, `document.querySelector('[data-card="${id}"] svg')`); await js(`document.querySelector('[data-card="${id}"]').click(); null`); await until("document.querySelector('[data-mc-own] .mc-face > svg')"); await sleep(2000); await shot(`card-${id}-night`); return js(MEASURE); };
+    const kept = await card('hesper'), shape = await card('maren');
+    ok('FC7 and on her own Card by night the drawing still fills it, on a dim paper', !!kept && kept.face && kept.w >= kept.card - 3 && kept.paper === 'rgb(43, 58, 85)' && !!shape && shape.w >= shape.card - 3 && shape.paper === 'rgb(141, 147, 160)', { kept, shape });
   });
 } catch (e) { console.log(`FAIL  the walk stopped: ${e.message}`); } finally { server.close(); }
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
