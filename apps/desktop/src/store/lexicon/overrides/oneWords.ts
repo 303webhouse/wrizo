@@ -631,8 +631,6 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   settingsRailNames: 'Names on Icons',   // one switch for the rail, the Edge and a Board's strip (Fable, Dec 25; it read 'Rail Names')
   settingsOfferNames: 'Offer to Connect a Name I Type',
   settingsFadeMenus: 'Fade the Menus While I Type',
-  importPickTitle: 'Which project?',
-  importPickNone: 'No projects yet — begin a project first.',
   // her Index: a Card is a Card, and a page of a file is a page, in every theme
   // THE TEXT MENU (EXPORT; Fable, Dec 25, 2:44 am: "no, one set of words ... Flux says Page Settings and Tags, in Flux's letters"; 2:51: "both capitals in Arbor and Flux"): the words this menu
   // shows, the same in every look. As the looks had them: Arbor "Page settings" / "Section settings"; Flux "Frame settings" / "Section settings" / "Insert symbol" / "Flags" / "Add a flag".
