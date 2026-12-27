@@ -12,7 +12,11 @@ type Sheaf = { key: string; name: string; project?: string; docs: { id: string; 
 /** The end of the Page: its last lines, as she left them; none where she has written nothing. */
 function lastLines(lines: string[]): string[] {
   const last = lines.slice(-2).join('\n');
-  return last ? (last.length > 260 ? '\u2026' + last.slice(-260) : last).split('\n') : [];
+  if (last.length <= 260) return last ? last.split('\n') : [];
+  // cut where a sentence begins, in the first half of what is kept; else where a word does
+  const tail = last.slice(-260), sentence = tail.slice(0, 160).search(/[.!?…"”’)]\s+\S/), word = tail.indexOf(' ');
+  const from = sentence >= 0 ? sentence + tail.slice(sentence).search(/\s\S/) + 1 : word + 1;
+  return ((sentence >= 0 ? '' : '\u2026') + tail.slice(from)).split('\n');
 }
 
 export function PhonePages({ t, words, onDoc, onBoard, onProject, empty }: {

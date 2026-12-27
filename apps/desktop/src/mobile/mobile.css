@@ -475,7 +475,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-dress='flux'] .mc-row4 .mc-b4.mc-lit { background: var(--ph-bl); border-color: var(--ph-ble); box-shadow: 0 0 12px rgba(var(--flux-glow-rgb), .55); }
 :root[data-dress='flux'] .mc-row4 .mc-beam { display: block; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #9debff; box-shadow: 0 0 5px 1px var(--flux-glow), 0 0 16px 3px rgba(0, 174, 239, .75); pointer-events: none; -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 :root[data-dress='flux'] .mc-list4 { right: 17px; bottom: calc(env(safe-area-inset-bottom) + 104px); display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
-:root[data-dress='flux'] .mc-shell button.mc-li4 { width: 226px; height: 46px; background: var(--ph-bf); border: 1.3px solid var(--ph-bs); justify-content: flex-start; gap: 13px; padding: 0 14px; z-index: 1; color: var(--ph-bi); }
+:root[data-dress='flux'] .mc-shell button.mc-li4 { width: 226px; height: 48px; background: var(--ph-bf); border: 1.3px solid var(--ph-bs); justify-content: flex-start; gap: 13px; padding: 0 14px; z-index: 1; color: var(--ph-bi); }
 :root[data-dress='flux'] .mc-li4 .mc-fx { --f: 26px; }
 :root[data-dress='flux'] .mc-li4 .mc-nm { font-size: 16.5px; letter-spacing: .02em; flex: 1; text-align: left; }
 :root[data-dress='flux'] .mc-shell button.mc-li4.mc-lit { border-color: var(--ph-ble); background: var(--ph-bl); }
@@ -662,3 +662,27 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-hit-where { display: block; margin-top: 4px; font: 14px var(--mc-ui); color: var(--mc-dim); }
 .mc-peek canvas.mc-drawing { color: var(--mc-tx); }
 .mc-peek .mc-note-kept { display: flex; align-items: center; min-height: 48px; font: 15px var(--mc-ui); color: var(--mc-dim); }
+/* THE NEW FRAME (the brief, 6; Fable, Dec 27, 3:10 am): no band across the top. A head stands large on the room at the margin of 24; a Page or a Board has its top line (back to its Project, Sections) and
+   its title, her words at 21 to 23 on the room, her Cards on the room. */
+:root[data-anew] .mc-shell .mc-head { position: static; background: transparent; border: 0; box-shadow: none; }
+:root[data-anew] .mc-shell .mc-head .mc-top { padding: 0 14px 0 10px; }
+:root[data-anew] .mc-shell .mc-head .mc-ttl:first-child { padding-left: 14px; }
+:root[data-anew] .mc-shell .mc-head .mc-h { font-size: 28px; font-weight: 500; }
+.mc-shell button.mc-backline { display: flex; flex: 1; min-width: 0; min-height: 48px; align-items: center; gap: 2px; font: 15px var(--mc-ui); color: var(--mc-dim); }
+.mc-backline span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-shell .mc-sections svg { width: 22px; height: 22px; }
+.mc-title { margin: 4px 24px 14px; font: 500 28px/1.2 var(--mc-prose); overflow-wrap: anywhere; }
+.mc-shell .mc-sheet button.mc-secline { display: block; width: 100%; min-height: 48px; padding: 0 12px; text-align: left; border: 0; border-left: 4px solid transparent; font: 17px var(--mc-ui); color: var(--mc-tx); }
+.mc-shell .mc-sheet button.mc-secline[aria-current='true'] { font-weight: 600; background: var(--mc-room); }
+.mc-secgap { width: 100%; border: 0; border-top: 1px solid var(--mc-line); margin: 4px 0; }
+:root[data-anew] .mc-body.mc-reading { padding: 0; }
+:root[data-anew] .mc-shell .mc-reading .mc-page { background: transparent; color: var(--mc-tx); border: 0; border-radius: 0; padding: 0 24px 24px; font-size: clamp(21px, var(--mc-hers), 23px); line-height: 1.55;
+  --mc-pageink: var(--mc-tx); --mc-pagedim: var(--mc-dim); --mc-pageline: var(--mc-line); }
+:root[data-anew] .mc-reading [data-mc-aloud] { display: none; }   /* Listen is in the row */
+:root[data-anew] .mc-body.mc-boardcards { padding: 0 16px 16px; }
+/* a note still waiting for the signal is a note like every other: a small clock in its corner (Fable, Dec 27, 3:10 am) */
+.mc-shell .mc-noteswall button.mc-card { position: relative; }
+.mc-clock { position: absolute; right: 6px; bottom: 6px; display: inline-flex; color: var(--mc-dim); }
+.mc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* a new Board's one Card, ready to type */
+.mc-shell textarea.mc-newcard { width: 100%; min-height: 120px; resize: none; padding: 12px; background: var(--mc-cardbg); color: var(--mc-cardink); border: 1px solid var(--mc-cardline, var(--mc-line)); border-radius: 3px; font: 17px/1.45 var(--mc-prose); }

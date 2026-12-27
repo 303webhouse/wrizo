@@ -12,10 +12,10 @@ export { ANEW_ON, anewOn } from './anew';
 export type RowButton = { key: string; word: string; mark: MarkName; onPress: () => void; data?: Record<string, string>; className?: string; /** done in her very press (a phone opens its picker only so) */ now?: boolean };
 type MenuRow = { key: string; word: DeskTermId; mark: MarkName; onPress?: () => void; opens?: 'new' | 'open'; gap?: boolean };
 
-export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages, onSearch }: {
+export function PhoneRow({ t, buttons, recent, onNote, onPage, onBoard, onNotes, onPages, onSearch }: {
   t: (term: DeskTermId) => string; buttons: RowButton[];
   /** what Open lays out above the list; `leave` shuts the Menu and goes */ recent: (leave: (act: () => void) => void) => ReactNode;
-  onNote: () => void; onPage: () => void; onNotes: () => void; onPages: () => void; onSearch: () => void;
+  onNote: () => void; onPage: () => void; onBoard: () => void; onNotes: () => void; onPages: () => void; onSearch: () => void;
 }): ReactNode {
   const [sub, setSub] = useState<'list' | 'new' | 'open' | null>(null);
   // the phone's own Back closes the Menu, Open and New before it moves her anywhere (./backCloses.ts)
@@ -39,6 +39,7 @@ export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages,
   const news: MenuRow[] = [
     { key: 'note', word: 'mobileNote', mark: 'notes', onPress: onNote },
     { key: 'page', word: 'mobilePage', mark: 'pages', onPress: onPage },
+    { key: 'board', word: 'mobileBoard', mark: 'board', onPress: onBoard },
     { key: 'new', word: 'mobileNew', mark: 'plus', onPress: () => setSub('list'), gap: true },
   ];
   const rows = sub === 'new' ? news : sub === 'open' ? list.filter((r) => r.key === 'open') : list;

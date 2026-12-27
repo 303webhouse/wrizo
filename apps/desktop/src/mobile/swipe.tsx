@@ -18,7 +18,7 @@ const AFTER_PEN = 700;  // ms: a hand that rests while she writes with a pen is 
 const MOVES = '#mc-main > :not(.mc-note-screen), #mc-main > .mc-note-screen > :not(.mc-draw)';
 const NOT_FROM = '.mc-row4, .mc-list4, .mc-head, .mc-top, .mc-draw, .mc-open, .mc-fog, ul:not(.mc-wall), ol, input, select, a, [role="dialog"], [role="menu"]';
 // a button stops a pull, save one inside her Page or her Board (Fable, Dec 27: a short Page is mostly its Write at the End): a tap stays a tap, and a pull is no tap
-const HELD = (at: HTMLElement): boolean => !!at.closest(NOT_FROM) || (!!at.closest('button') && !at.closest('#mc-main .mc-reading, #mc-main .mc-boardroom'));
+const HELD = (at: HTMLElement): boolean => !!at.closest(NOT_FROM) || (!!at.closest('button') && !at.closest('#mc-main .mc-reading, #mc-main .mc-boardroom, #mc-main .mc-boardcards'));
 
 type Pull = { x: number; y: number; fingers: number; top: boolean; end: boolean; axis: '' | 'x' | 'y'; sign: 1 | -1; d: number; to: SwipeTo | null };
 

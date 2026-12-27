@@ -1,7 +1,7 @@
 // MENU > OPEN (MOBILE-B; Fable's phone brief, Dec 26, section 2): over the faded page and above the row, "Most Recent" large with when, then thumbnails three across, newest to oldest, each with its name
 // and its kind. A thumbnail is drawn from the thing itself: her first words, her drawing, her photo, a Board's Cards small; never a blank gray box. The order is Recent's (when each was last changed):
 // nothing new is kept. What she can open: her notes (and those still waiting to go up), her Pages and her Boards. The Mobile Board is not a tile of its own: its Cards are her notes, and stand here.
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { DeskTermId } from '../store/lexicon/terms';
 import type { Box, JournalEntry } from '../types';
 import { getJournalEntry } from '../store/persistence';
@@ -59,15 +59,26 @@ export function Shot({ file, label }: { file: string; label: string }): ReactNod
   return src && failed !== src ? <img src={src} alt={label} onError={() => setFailed(src)} /> : <span className="mc-mini">{label}</span>;
 }
 
-/** A Board's Cards, small and where she put them. */
+/** A Board's Cards, small and where she put them: the box around them fills the sheet, a small margin round it (Fable, Dec 27, 3:45 am). */
 export function Cards({ cards }: { cards: Box[] }): ReactNode {
-  const left = Math.min(...cards.map((c) => c.x)), top = Math.min(...cards.map((c) => c.y));
-  const wide = Math.max(0.01, Math.max(...cards.map((c) => c.x + c.w)) - left), tall = Math.max(0.01, Math.max(...cards.map((c) => c.y + c.h)) - top);
-  const span = Math.max(wide, tall);
-  const pc = (v: number): string => `${(v / span) * 100}%`;
+  const sheet = useRef<HTMLSpanElement | null>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = sheet.current;
+    if (!el) return undefined;
+    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  const some = cards.slice(0, 12);
+  const left = Math.min(...some.map((c) => c.x)), top = Math.min(...some.map((c) => c.y));
+  const wide = Math.max(0.01, Math.max(...some.map((c) => c.x + c.w)) - left), tall = Math.max(0.01, Math.max(...some.map((c) => c.y + c.h)) - top);
+  const k = size ? Math.min(size.w / wide, size.h / tall) : 0, dx = size ? (size.w - wide * k) / 2 : 0, dy = size ? (size.h - tall * k) / 2 : 0;
   return (
-    <span className="mc-small">
-      {cards.slice(0, 12).map((c) => <span key={c.id} style={{ left: pc(c.x - left), top: pc(c.y - top), width: pc(c.w), height: pc(c.h) }}>{(c.text ?? '').slice(0, 80)}</span>)}
+    <span className="mc-small" ref={sheet}>
+      {!!k && some.map((c) => <span key={c.id} style={{ left: dx + (c.x - left) * k, top: dy + (c.y - top) * k, width: c.w * k, height: c.h * k }}>{(c.text ?? '').slice(0, 80)}</span>)}
     </span>
   );
 }
@@ -92,8 +103,9 @@ export function PhoneOpen({ t, items, when, onPick, onNew }: {
         <button key={item.id} type="button" className={`mc-th${i ? '' : ' mc-most'}`} data-open-tile={item.id} data-kind={item.kind} onClick={() => onPick(item)}>
           {i === 0 && <span className="mc-lb" data-most=""><span>{t('mobileMostRecent')}</span><i>{when(item.at)}</i></span>}
           <span className="mc-pcs"><Sheet item={item} t={t} /></span>
-          <span className="mc-tt">{item.name || when(item.at)}</span>
-          <span className="mc-tk"><RowMark name={MARK[item.kind]} />{t(KIND[item.kind])}{item.waiting ? ` · ${t('mobileWaiting')}` : ''}</span>
+          {item.kind !== 'note' && <span className="mc-tt">{item.name || when(item.at)}</span>}
+          {/* a note has no name of its own, and its words are on the sheet: under it, its kind and when */}
+          <span className="mc-tk"><RowMark name={MARK[item.kind]} />{t(KIND[item.kind])}{item.kind === 'note' && i > 0 ? ` · ${when(item.at)}` : ''}{item.waiting ? ` · ${t('mobileWaiting')}` : ''}</span>
         </button>
       ))}
     </div>
