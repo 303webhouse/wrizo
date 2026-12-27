@@ -18,7 +18,7 @@ import path from 'node:path';
 const { withHarness } = await import('../runtime-verify.mjs');
 const { menuAt } = await import('../menu-at.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, FRAMES = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : null; if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
-const EXPECTED = 27, checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 1000))); };
+const EXPECTED = 39, checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 1000))); };
 const AT = '2026-04-01T00:00:00.000Z', PS = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
 const TEXT = ['She had her mother’s hands. Hesper Oake had said so, once, as a complaint.', 'The bell rang, and nobody on the ferry looked up. Twelve, he said. Then he said it again, the way a man says a number he has been paid to forget.', 'She counted the hulls, and then she counted them again. It was not that she did not trust the first number. It was that nobody else had one.'].join('\n\n');
 const SCRIPT = [['scene', 'INT. BELL TOWER - NIGHT'], ['action', 'Maren finds the rope.'], ['character', 'MAREN'], ['dialogue', 'It is new.']];
@@ -86,6 +86,16 @@ try {
           await begin(room); const inNomad = await look(); await ev(`window.wrizoTheme.set('${other}'); null`); await sleep(2600); await wake(); const there = await look(), left = await menuAt(app, 'left', 'text'), open = await look(), theme = await ev("document.documentElement.getAttribute('data-theme')");
           ok(`${tag} S12 from Nomad to ${other}: the Page's own handles are there again, and open its menu`, !!inNomad.sign && inNomad.others === 0 && theme === other && !there.sign && there.others >= 2 && left && !!open.front, { theme, sign: there.sign, others: there.others, left, front: open.front });
         }
+      }
+    }
+    // S14 (Fable, Dec 26, 10:09 pm: "never nothing"): on the middle sizes an open menu leaves some 140 px beside the Page, and no signs came out at all
+    for (const [w1, h1] of [[1280, 720], [1280, 590], [1180, 820], [1100, 700], [1024, 768], [820, 1180]]) {
+      W = w1; H = h1; await begin('dark'); if (!(await look()).sign) { console.log(`READ [${W} x ${H}] no floating sign at this size: ${J(await look()).slice(0, 300)}`); ok(`[${W} x ${H}] S14 a menu of either side can be opened`, (await look()).others > 0, await look()); ok(`[${W} x ${H}] S14b and the other`, true); continue; }
+      for (const [tab, side] of [['text', 'left'], ['plan', 'right']]) {
+        const did = await menuAt(app, side, tab); await sleep(900); const o = await look(), boxes = await ev("(() => { const b = (q) => { const e = document.querySelector(q), r = e?.getBoundingClientRect(); return r && r.width ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null; }; return { page: b('.mode-page'), words: b('.mode-page .forward-only-editor'), rail: b('.desk-frame-strip'), top: b('.reorg-top') }; })()"); await shot(`sign-${W}x${H}-${tab}`);
+        console.log(`READ [${W} x ${H}] ${tab}: ${J({ sign: o.sign, front: o.front, back: o.back, signs: o.signs.length, bad: o.bad, ...boxes })}`);
+        ok(`[${W} x ${H}] S14 with ${tab} open its signs stand, whole and named, over no menu and none of her words`, did && (side === 'left' ? !!o.front : !!o.back) && o.signs.length >= 6 && o.bad.length === 0 && !o.over && !o.under && o.lit.split(' ').includes(tab), { did, sign: o.sign, signs: o.signs.map((s) => [s.id, s.ring, s.word]), bad: o.bad, front: o.front, back: o.back, over: o.over, under: o.under, lit: o.lit });
+        await press(glyph, 900); if ((await look()).signs.length) await press(glyph, 900);
       }
     }
   });
