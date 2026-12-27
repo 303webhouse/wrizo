@@ -35,7 +35,7 @@ const named = (cf) => {
 };
 
 const STAMPS = `(() => { const t = (window.__t = {}); const on = (k) => { if (t[k] === undefined) t[k] = Math.round(performance.now()); };
-  const look = () => { if (document.querySelector('.wz-arrival-write:not([disabled])')) on('door'); if (t.press !== undefined && document.querySelector('.forward-only-editor')) on('editor'); if (t.press !== undefined && document.activeElement && document.activeElement.closest && document.activeElement.closest('.forward-only-editor')) on('caret');
+  const look = () => { if (document.querySelector('button.wz-arrival-write:not([disabled])')) on('door'); if (t.press !== undefined && document.querySelector('.forward-only-editor')) on('editor'); if (t.press !== undefined && document.activeElement && document.activeElement.closest && document.activeElement.closest('.forward-only-editor')) on('caret');
     if (t.key !== undefined && (document.querySelector('.forward-only-editor')?.textContent || '').includes('q') && t.letter === undefined) { t.letter = -1; requestAnimationFrame(() => requestAnimationFrame(() => { t.letter = Math.round(performance.now()); })); } };
   new MutationObserver(look).observe(document, { subtree: true, childList: true, characterData: true, attributes: true }); document.addEventListener('focusin', look, true);
   addEventListener('click', (e) => { if (e.target.closest?.('.wz-arrival-write')) on('press'); }, true); addEventListener('keydown', () => { if (t.press !== undefined) on('key'); }, true);
@@ -55,7 +55,7 @@ await withHarness(async (app) => {
     await app.cdp('Profiler.enable'); await app.cdp('Profiler.setSamplingInterval', { interval: 250 }); await app.cdp('Profiler.start');
     await app.cdp('Page.reload', { ignoreCache: true });
     await app.waitFor('window.__t && window.__t.door !== undefined', { label: 'the door', timeout: 90000 });
-    await app.click('Write').catch(async () => { await app.evalJs("document.querySelector('.wz-arrival-write').click(); null"); });
+    await app.evalJs("document.querySelector('button.wz-arrival-write:not([disabled])').click(); null");
     await app.waitFor('window.__t.caret !== undefined || window.__t.editor !== undefined', { label: 'her Page', timeout: 90000 }); await sleep(50);
     await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'q', text: 'q' }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'q' });
     await app.waitFor('window.__t.letter > 0', { label: 'the letter', timeout: 30000 });
