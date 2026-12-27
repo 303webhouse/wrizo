@@ -127,7 +127,11 @@ try {
     await visit('nb');
     await open(); await sleep(1200);
     const f = await row();
-    ok('S8 a document with no break: no More line', f.door === null && f.chips === null && (await ev(`!!document.querySelector('${W} [data-format-paper]')`)), f);
+    // SUPERSEDED (EXPORT, Dec 27: the Title row stands under More for every document, Fable's 4:05), the old line verbatim:
+    //   ok('S8 a document with no break: no More line', f.door === null && f.chips === null && (await ev(`!!document.querySelector('${W} [data-format-paper]')`)), f);
+    await moreOpen();
+    const f2 = await row();
+    ok('S8 a document with no break: its More line holds no Scene Breaks', !!f.door && f.chips === null && f2.chips === null && (await ev(`!!document.querySelector('${W} [data-format-paper]')`)), { f, f2 });
 
     await close();
     await visit('sb');
