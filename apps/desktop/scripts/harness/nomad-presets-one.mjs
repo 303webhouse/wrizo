@@ -3,7 +3,7 @@
 // is the successor of the line of its number there. A Board in Nomad at 2560 x 1250 and 1366 x 768, night and day, real presses:
 //   P4  the star on the Board's strip opens the window at all four (look, room and size read back), and so does "From a Preset" of the Board's right-click
 //   P1  one layer at a time: no menu, no old panel, and the Board's own squares lie under the window's scrim
-//   P2  the Board dims: the scrim covers the whole window, 30% or more
+//   P2  the Board dims: the scrim covers the whole window, 30% or more by night, by day the 28% Export has (nomad-day-dec26.mjs D7; it was 30% or more in both, and by day New stood over a brown dusk)
 //   P3  one panel in the middle: 48 px from each side, 32 from the head and the foot (New's own), centred within 4 px
 //   P5  the kinds are families by name, not tiles: Story, Script, Paper, Work, Visual, each with its presets under it and no picture
 //   P6  every preset is whole inside the panel, or reached by the panel's own scroll; the page never scrolls
@@ -56,7 +56,9 @@ await withHarness(async (app) => {
   const each = (f) => all.length === 4 && all.every((s) => s.opened && s.seen && f(s)), brief = (f) => J(all.map((s) => ({ size: s.size[0], room: s.room, ...f(s) })));
   ok('P4 the star and the right-click open the Presets at both sizes, night and day', each((s) => s.theme === 'nomad' && s.land && s.w === s.size[0] && s.byRight) && all.filter((s) => s.room === 'dark').length === 2, brief((s) => ({ theme: s.theme, land: s.land, byRight: s.byRight, opened: s.opened })));
   ok('P1 one layer at a time: no menu, no old panel, the strip under the scrim', each((s) => !s.seen.old && s.seen.menus === 0 && s.seen.covered), brief((s) => ({ old: s.seen?.old, menus: s.seen?.menus, covered: s.seen?.covered })));
-  ok('P2 the Board dims: the scrim covers the whole window', each((s) => s.seen.dim >= 0.3 && s.seen.scrim[0] <= 0 && s.seen.scrim[1] <= 0 && s.seen.scrim[2] >= s.w && s.seen.scrim[3] >= s.h), brief((s) => ({ dim: s.seen?.dim, scrim: s.seen?.scrim })));
+  // PARKED, NOT DELETED (NOMAD, Dec 26: New dims the day as lightly as Export). It stood as
+  //> ok('P2 the Board dims: the scrim covers the whole window', each((s) => s.seen.dim >= 0.3 && s.seen.scrim[0] <= 0 && s.seen.scrim[1] <= 0 && s.seen.scrim[2] >= s.w && s.seen.scrim[3] >= s.h), brief((s) => ({ dim: s.seen?.dim, scrim: s.seen?.scrim })));
+  ok('P2 [successor] the Board dims: the scrim covers the whole window, 30% or more by night and 28 by day', each((s) => s.seen.dim >= (s.room === 'dark' ? 0.3 : 0.27) && s.seen.scrim[0] <= 0 && s.seen.scrim[1] <= 0 && s.seen.scrim[2] >= s.w && s.seen.scrim[3] >= s.h), brief((s) => ({ dim: s.seen?.dim, scrim: s.seen?.scrim })));
   ok('P3 one panel in the middle, 48 px from the sides, 32 from the head and the foot', each((s) => { const [l, t, r, b] = s.seen.panel; return l >= 47 && r >= 47 && t >= 31 && b >= 31 && Math.abs(l - r) <= 4 && Math.abs(t - b) <= 4; }), brief((s) => ({ panel: s.seen?.panel })));
   ok('P5 the kinds are families by name, no tiles and no pictures', each((s) => J(s.seen.groups.map((g) => g[0]).sort()) === J(['paper', 'script', 'story', 'visual', 'work']) && s.seen.groups.every((g) => g[1] && g[2] >= 1 && g[3] === 0) && s.seen.tall <= 60), brief((s) => ({ groups: s.seen?.groups, tall: s.seen?.tall })));
   ok('P6 every preset whole in the panel, or reached by its own scroll; the page never scrolls', each((s) => s.seen.names >= 20 && !s.seen.page && (s.seen.whole === s.seen.names || s.seen.scrolls)), brief((s) => ({ names: s.seen?.names, whole: s.seen?.whole, scrolls: s.seen?.scrolls, page: s.seen?.page })));
