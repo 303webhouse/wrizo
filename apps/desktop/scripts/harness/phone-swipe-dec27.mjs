@@ -102,10 +102,10 @@ try {
     await pull([60, 420], [220, 420]);
     ok('S3 let go short of half the screen and she stays, with nothing left over it', (await words()) === '' && !(await js("!!document.querySelector('.mc-peek')")), await words());
     await rightward({ held: true });
-    const mid = await js("(() => { const p = document.querySelector('.mc-peek'); return p && { at: Math.round(p.getBoundingClientRect().left), says: p.textContent.slice(0, 12) }; })()");
+    const mid = await js("(() => { const p = document.querySelector('.mc-peek'), s = document.querySelector('#mc-main .mc-sheet4'); return p && s && { at: Math.round(p.getBoundingClientRect().left), says: p.querySelector('p')?.textContent.slice(0, 12), leaving: Math.round(s.getBoundingClientRect().left), ground: getComputedStyle(p).backgroundColor, row: Math.round(document.querySelector('[data-row4]').getBoundingClientRect().left) }; })()");
     await shot('following');
     await app.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(900);
-    ok('S4 the next Note follows her finger before she lets go', !!mid && Math.abs(mid.at - (270 - 390)) <= 3 && mid.says === 'Newest: the ', mid);
+    ok('S4 the next Note follows her finger; the one she leaves goes out by as much; neither has a ground, and the row stands still', !!mid && Math.abs(mid.at - (270 - 390)) <= 3 && Math.abs(mid.leaving - 270) <= 3 && mid.ground === 'rgba(0, 0, 0, 0)' && mid.row === 0 && mid.says === 'Newest: the ', mid);
 
     await openNote();
     await rightward();
