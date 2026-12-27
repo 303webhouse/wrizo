@@ -5,6 +5,7 @@
 //   M2  with each Front menu, each Back menu and each list of the rail her letters keep that size
 //   M3  no menu and no tab covers a letter of hers
 //   M4  shut again, the Page stands where it stood
+//   M7  in a window under 700 px high no band of desk stands above the Page
 //   M6  an open menu's icons stand beside it: on neither the menu nor outside the window
 //   M5  at 1601 and wider and at 900 and narrower not one pixel changes (the numbers recorded from the start: L127's join with the tablet tips and small-laptop)
 //   (and on a tablet on its side, 1180 x 820 under a finger)
@@ -102,6 +103,14 @@ try {
       const back = await ev(LOOK);
       ok(`${at} M4 shut again, the Page stands where it stood`, !!back && !!rest && J(back.page) === J(rest.page) && back.px === rest.px, { rest: rest?.page, back: back?.page });
     }
+    // M7: a short window gives her words the band of desk that stood above the Page
+    for (const theme of LOOKS) for (const [w, h] of [[1366, 625], [1280, 590]]) {
+      await begin(theme, w, h);
+      const g = await ev("(() => { const bar = document.querySelector('.chrome-top.sprint-nav').getBoundingClientRect(), host = document.querySelector('.desk-frame-host'), stage = document.querySelector('.desk-frame-stage').getBoundingClientRect(), page = document.querySelector('.desk-frame-stage .mode-page').getBoundingClientRect(); return { bar: Math.round(bar.bottom), host: Math.round(host.getBoundingClientRect().top), pad: getComputedStyle(host).paddingTop, stage: Math.round(stage.top), page: Math.round(page.top), tall: Math.round(page.height), k: getComputedStyle(document.querySelector('.desk-frame-stage')).getPropertyValue('--wz-k') }; })()");
+      ok(`[${theme} ${w} x ${h}] M7 no band of desk stands above the Page`, g.page - g.bar <= 30, g);
+      await shot(`middle-${theme}-${w}x${h}-short`);
+    }
+
     // M5: what stands outside the middle sizes is what it was
     // (recorded on the start, 925d3c8cd, on a runner)
     const KEPT = { 1920: { rest: [17.71, 461, 108, 999], menu: [17.71, 461, 108, 999] }, 1601: { rest: [16.72, 329, 108, 943], menu: [14.5, 454, 108, 818] }, 900: { rest: [10.99, 140, 108, 620], menu: [10.93, 356, 108, 617] } };
