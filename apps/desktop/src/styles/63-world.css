@@ -117,6 +117,8 @@
 .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt]{ position:relative; }
 .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']{ background:color-mix(in srgb, currentColor 7%, transparent); }
 :root[data-theme]:not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']::after{ position:absolute; top:14px; left:2px; margin:0; font-size:calc(max(16px, var(--sz-card-words)) * 1.5 * var(--card-type-k, 1)); font-weight:600; line-height:1.4; opacity:.62; pointer-events:none; }
+/* the hint is in the letters the name will have, never the slanted hand of a guided step's question (Fable, Dec 27, 1:28 am) */
+:root:not([data-theme='flux']):not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']::after{ font-family:inherit; font-style:normal; color:inherit; }
 :root[data-theme='nomad']:not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']{ background:var(--nomad-tone); }
 :root[data-theme='nomad']:not(#_):not(#_) .wz-pc-beside .board-popup--face > .board-popup-editor[data-prompt][data-body-empty='true']::after{ top:4px; }
-.wz-cf-face-open .wz-cf-head{ opacity:.42; }
+.wz-cf-face-open .wz-cf-blank{ opacity:.42; }
