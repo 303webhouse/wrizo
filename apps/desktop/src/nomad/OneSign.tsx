@@ -12,7 +12,7 @@ import { arcFor, around, CLEAR, inside, meets, nearestFree, PULL, RING, startAt,
 
 const KEY = 'wrizo-nomad-sign';
 const readKept = (): At | null => { try { const v = JSON.parse(localStorage.getItem('wrizo-nomad-sign') ?? 'null') as At | null; return v && Number.isFinite(v.x) && Number.isFinite(v.y) ? { x: Math.min(1, Math.max(0, v.x)), y: Math.min(1, Math.max(0, v.y)) } : null; } catch { return null; } };
-const keep = (v: At): void => { try { localStorage.setItem(KEY, JSON.stringify({ x: Math.round(v.x * 10000) / 10000, y: Math.round(v.y * 10000) / 10000 })); } catch { /* this browser keeps nothing: it starts where it starts */ } };
+const keep = (v: At): void => { try { localStorage.setItem(KEY, JSON.stringify({ x: Math.round(v.x * 1e6) / 1e6, y: Math.round(v.y * 1e6) / 1e6 })); } catch { /* this browser keeps nothing: it starts where it starts */ } };
 
 const seen = (e: Element | null | undefined): Box | null => { const r = e?.getBoundingClientRect(); return r && r.width > 4 && r.height > 4 ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null; };
 /** The column her words stand in, from the Page's top to the window's foot. A script's sheet keeps its margins out of it. */
@@ -24,10 +24,10 @@ function wordsBox(): Box | null {
   return page ? { ...page, bottom: window.innerHeight } : null;
 }
 const wide = (b: Box, by: number): Box => ({ left: b.left - by, top: b.top - by, right: b.right + by, bottom: b.bottom + by });
-/** What it never lies over: her words, the rail, the top row; and, `menus`, whatever is open. */
+/** What it never lies over: her words, the rail, the top row; and, `menus`, whatever is open: the pane she sees, not the box it stands in, which runs to the Page's foot (the sign stepped aside for nothing). */
 function inTheWay(menus: boolean): Box[] {
   const words = wordsBox(), all: (Box | null)[] = [words && wide(words, CLEAR), seen(document.querySelector('.desk-frame-strip')), seen(document.querySelector('.reorg-top'))];
-  if (menus) for (const q of ['.wz-sliver[data-open="true"] .wz-sliver-panel', '.wz-tutor-panel[data-open="true"]', '.wz-cascade-panel:not([data-visible="false"])', '.wz-cascade-survey']) all.push(...[...document.querySelectorAll(q)].map(seen));
+  if (menus) for (const q of ['.wz-sliver[data-open="true"] .wz-drawer-slide', '.wz-tutor-panel[data-open="true"] :is(.wz-drawer-slide, .reorg-search)', '.wz-cascade-panel:not([data-visible="false"])', '.wz-cascade-survey']) all.push(...[...document.querySelectorAll(q)].map(seen));
   return all.filter((b): b is Box => !!b);
 }
 
