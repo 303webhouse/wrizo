@@ -252,3 +252,7 @@
 
 /* her pen is live on a Page: the pointer says so (a Board's Sheet already does). The editor carries its own inline text cursor. (walk 6) */
 .mode-page[data-instrument='ink'] .wz-ink-sheet, .mode-page[data-instrument='ink'] .wz-ink-sheet .forward-only-editor{ cursor:crosshair !important; }
+/* A NOTE WITH A DRAWING, at the computer (MOBILE-B; Fable, Dec 26, 11:54 pm: one measure, in ems of her letters, on the phone and here): the phone's sheet, larger - 560 wide, margins and letters in the same
+   shares of it (24 and 20.12 of 390), so her words wrap where they wrapped and her ink lies where she drew it. */
+.wz-ink-sheet[data-note-sheet]{ width:560px !important; max-width:100%; margin-inline:auto; padding-top:11.5px !important; }
+.wz-ink-sheet[data-note-sheet] .forward-only-editor{ padding:0 34.46px !important; font-size:28.89px !important; line-height:1.6 !important; }

@@ -125,13 +125,14 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   const two = useRef(false);
   const lit = useRef(drawing);
   lit.current = drawing;
+  const top = (): number => (sheet.current ? parseFloat(getComputedStyle(sheet.current).paddingTop) || 0 : 0);
   // a canvas the size of the sheet; returns its pen, or null where there is nothing to draw on
   const fit = (c: HTMLCanvasElement | null, w: number, h: number): CanvasRenderingContext2D | null => {
     const k = window.devicePixelRatio || 1;
     if (!c || !w || !h) return null;
     if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); c.style.height = `${h}px`; }
     const ctx = c.getContext('2d');
-    ctx?.setTransform(k, 0, 0, k, 0, 0);
+    ctx?.setTransform(k, 0, 0, k, 0, k * top());   // her lines are measured from where her words start, as a Page's are (InkStratum's inkOriginY)
     return ctx;
   };
   /** Her finished lines. A line added is drawn on the others; anything else (Undo, a new size) draws them all again. */
@@ -144,7 +145,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
     if (more && lines.length === was.lines.length) return;
     const ctx = fit(c, w, h);
     if (!ctx) return;
-    if (!more) ctx.clearRect(0, 0, w, h);
+    if (!more) ctx.clearRect(0, -top(), w, h);
     const ink = getComputedStyle(c).color;
     for (const stroke of more ? lines.slice(was.lines.length) : lines) renderStroke(ctx, stroke, w, ink);
     drawn.current = { lines, w, h };
@@ -196,7 +197,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   };
   const point = (e: { clientX: number; clientY: number; pressure: number }) => {
     const r = sheet.current!.getBoundingClientRect(), p = Math.round((e.pressure || 0.5) * 100) / 100;
-    return { x: four((e.clientX - r.left) / r.width), y: four((e.clientY - r.top) / r.width), ...(p === 0.5 ? {} : { p }) };
+    return { x: four((e.clientX - r.left) / r.width), y: four((e.clientY - r.top - top()) / r.width), ...(p === 0.5 ? {} : { p }) };
   };
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
@@ -276,7 +277,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   const choose = (to: NoteTarget) => { setPlace(to); if (choosing) shutPlaces(); };
   // the sheet is at least as tall as her lowest line
   const low = strokes.reduce((m, s) => (s.eraser ? m : s.points.reduce((n, p) => Math.max(n, p.y), m)), 0);
-  const tall = low ? Math.round(low * (sheet.current?.clientWidth || window.innerWidth) + 80) : undefined;
+  const tall = low ? Math.round(low * (sheet.current?.clientWidth || window.innerWidth) + 80 + top()) : undefined;
 
   return (
     <div className={drawing && !penned ? 'mc-note-screen mc-lit-note' : 'mc-note-screen'}>

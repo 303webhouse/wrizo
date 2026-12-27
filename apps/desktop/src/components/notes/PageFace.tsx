@@ -13,7 +13,7 @@ export function PageFace({ note, when, onOpen, onTrash, onMake, label, makes }: 
   return (
     <div className="wz-tagview-card wz-noteshome-note wz-noteshome-page" data-note-page={note.id} role="button" tabIndex={0}
       onClick={() => onOpen(note.id)}
-      onContextMenu={(e) => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, [{ label: makes, onSelect: () => onMake(note.id) }, { label, onSelect: () => onTrash(note.id) }]); }}
+      onContextMenu={(e) => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, [...(note.strokes ? [] : [{ label: makes, onSelect: () => onMake(note.id) }]), { label, onSelect: () => onTrash(note.id) }]); }}   // (a note with a drawing is not offered "Make It a Page": as a Page her words would wrap again and her marks would lose theirs)
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(note.id); }

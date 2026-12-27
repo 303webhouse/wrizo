@@ -8,7 +8,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${J(detail).slice(0, 700)}]`}`); };
-const WANT = 3;
+const WANT = 4;
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -26,6 +26,7 @@ await withHarness(async (app) => {
     W.wrizoCreateJournalPage({ id: 'np-notes', pageType: 'board', text: 'Notes', origin: 'system', source: 'page', createdAt: '2026-12-01T00:00:00.000Z', boxes: ${J([{ id: 'np-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, systemKind: 'notes' }])} });
     W.wrizoCreateJournalPage({ id: 'np-loose', text: 'The lamp room.', origin: 'loose', source: 'page', createdAt: '2026-12-03T10:00:00.000Z' });
     W.wrizoCreateJournalPage({ id: 'np-ink', pageType: 'note', text: 'Causeway stones, counted at low water.', strokes: ${J([{ points: [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.15 }], tip: 'pen', nib: 'broad', ink: 'walnut' }])}, origin: 'loose', source: 'page', createdAt: '2026-12-05T10:00:00.000Z' });
+    W.wrizoCreateJournalPage({ id: 'np-pic', pageType: 'note', text: '![](file:ab12cd34ef){w=640 h=480}\\n\\nTide table, copied.', origin: 'loose', source: 'page', createdAt: '2026-12-04T10:00:00.000Z' });
     W.wrizoFlushNow(); return null; })()`);
 
   const listed = await pages();
@@ -39,7 +40,7 @@ await withHarness(async (app) => {
   ok('E2 Find or Do finds it by its words, as a note', found.some((r) => /Causeway/.test(r.says) && /Note/.test(r.says)), { found });
 
   await goNotes();
-  const at = await ev("(() => { const e = document.querySelector('[data-note-page=\"np-ink\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 14) }; })()");
+  const at = await ev("(() => { const e = document.querySelector('[data-note-page=\"np-pic\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 14) }; })()");
   let item = null, after = null, said = '', nowListed = [], undone = null;
   if (at) {
     await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: at.x, y: at.y, button: 'right', clickCount: 1 });
@@ -47,10 +48,10 @@ await withHarness(async (app) => {
     await sleep(700);
     item = await ev("(() => { const b = [...document.querySelectorAll('[role=\"menuitem\"], .context-menu button, .wz-context-menu button')].find((e) => e.textContent.trim() === 'Make It a Page'); if (!b) return null; b.click(); return true; })()");
     await sleep(900);
-    after = await ev("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'np-ink'); return { type: e?.pageType ?? null, strokes: e?.strokes?.length ?? 0, text: e?.text, inNotes: !!document.querySelector('[data-note-page=\"np-ink\"]') }; })()");
+    after = await ev("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'np-pic'); return { type: e?.pageType ?? null, strokes: e?.strokes?.length ?? 0, text: e?.text, inNotes: !!document.querySelector('[data-note-page=\"np-pic\"]') }; })()");
     said = await ev("document.querySelector('[data-view-said]')?.textContent ?? ''");
     await ev("(() => { document.querySelector('[data-view-undo]')?.click(); return null; })()"); await sleep(900);
-    undone = await ev("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'np-ink'); return { type: e?.pageType ?? null, inNotes: !!document.querySelector('[data-note-page=\"np-ink\"]') }; })()");
+    undone = await ev("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'np-pic'); return { type: e?.pageType ?? null, inNotes: !!document.querySelector('[data-note-page=\"np-pic\"]') }; })()");
     // once more, and it stands among her Pages
     await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: at.x, y: at.y, button: 'right', clickCount: 1 });
     await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y, button: 'right', clickCount: 1 });
@@ -59,7 +60,19 @@ await withHarness(async (app) => {
     await sleep(900);
     nowListed = await pages();
   }
-  ok('E3 "Make It a Page" takes the type away: it leaves Notes and stands among her Pages with its words and its drawing; Undo gives it back', item && after && after.type === null && after.strokes === 1 && /Causeway/.test(after.text || '') && !after.inNotes && /is a Page now/.test(said) && undone?.type === 'note' && undone.inNotes && nowListed.some((n) => /Causeway/.test(n)), { item, after, said, undone, nowListed });
+  // PARKED - SUPERSEDED (MOBILE-B, Dec 27; Fable, Dec 26, 11:54 pm: "Make It a Page" is not offered on a note with a drawing, where her words would wrap again). E3 stood on the drawn note np-ink:
+  //> ok('E3 "Make It a Page" takes the type away: it leaves Notes and stands among her Pages with its words and its drawing; Undo gives it back', item && after && after.type === null && after.strokes === 1 && /Causeway/.test(after.text || '') && !after.inNotes && /is a Page now/.test(said) && undone?.type === 'note' && undone.inNotes && nowListed.some((n) => /Causeway/.test(n)), { item, after, said, undone, nowListed });
+  ok('E3 "Make It a Page" takes the type away: it leaves Notes and stands among her Pages with its words and its picture; Undo gives it back', item && after && after.type === null && /Tide table/.test(after.text || '') && !after.inNotes && /is a Page now/.test(said) && undone?.type === 'note' && undone.inNotes && nowListed.some((n) => /Tide table/.test(n)), { item, after, said, undone, nowListed });
+  await goNotes();
+  const inked = await ev("(() => { const e = document.querySelector('[data-note-page=\"np-ink\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 14) }; })()");
+  let offered = null;
+  if (inked) {
+    await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: inked.x, y: inked.y, button: 'right', clickCount: 1 });
+    await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: inked.x, y: inked.y, button: 'right', clickCount: 1 });
+    await sleep(700);
+    offered = await ev("[...document.querySelectorAll('[role=\"menuitem\"], .context-menu button, .wz-context-menu button')].map((e) => e.textContent.trim())");
+  }
+  ok('E4 a note with a drawing is not offered "Make It a Page"', Array.isArray(offered) && offered.length > 0 && !offered.includes('Make It a Page'), { offered });
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
