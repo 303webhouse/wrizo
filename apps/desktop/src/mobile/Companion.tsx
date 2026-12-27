@@ -29,6 +29,7 @@ import { endShowing, handOverOn, showing, startShowing, type Showing } from './h
 import { DESK_MIN_WIDTH } from './wide';
 import { TWO, useTwoPanes } from './panes';
 import { PhoneRow, anewOn, type RowButton } from './PhoneRow';
+import { Blank } from './Blank';
 import { PhoneNote } from './PhoneNote';
 import { openItems, PhoneOpen } from './PhoneOpen';
 import { dropShared, sharedNote, takeShared } from '../store/shareHold';
@@ -276,13 +277,13 @@ export function Companion(): ReactNode {
         {r.at === 'note' && <PhoneNote key={noteSeq} t={t} untitled={words.untitled} notesName={words.notebook} fresh={wantsFresh.current} onStood={() => { wantsFresh.current = false; }} onBlank={setNoteBlank} quiet={photoFirst} shot={rowShot} onShot={() => setRowShot(null)} onFresh={newNote} onLost={setLost} />}
         {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={getJournalEntry(r.id)?.pageSettings?.name?.trim() || nameOnDoc(r.id, words.untitled)} onLeave={leavePage} />}
         {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
-        {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} anew={anew} />}
-        {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} />}
+        {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} anew={anew} onNew={newNote} />}
+        {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} onNew={newNote} />}
         {r.at === 'library' && <Library t={t} words={words} tab={r.tab} anew={anew} />}
         {r.at === 'project' && <ProjectScreen t={t} words={words} id={r.id} />}
         {r.at === 'find' && <Find key={r.q} t={t} words={words} q={r.q} anew={anew} />}
         {r.at === 'doc' && <Doc key={r.id} t={t} words={words} route={r} />}
-        {r.at === 'board' && <Board t={t} words={words} route={r} waiting={waiting} />}
+        {r.at === 'board' && <Board t={t} words={words} route={r} waiting={waiting} onAdd={setAdding} />}
         {r.at === 'card' && <Card t={t} words={words} board={r.board} box={r.box} />}
         {r.at === 'show' && (() => {
           const doc = docView(r.id, words.untitled);
@@ -329,7 +330,7 @@ export function Companion(): ReactNode {
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>}
       {rowed && <PhoneRow t={t} buttons={rowButtons} onNote={newNote} onPage={() => go('write')} onNotes={() => go('notes')} onPages={() => go('library', 'docs')} onSearch={() => go('find')}
-        recent={(leave) => <PhoneOpen t={t} items={openItems(words.untitled, waiting)} when={(iso) => when(t, iso)} onPick={(it) => leave(() => go(...(it.to as Parameters<typeof go>)))} />} />}
+        recent={(leave) => <PhoneOpen t={t} items={openItems(words.untitled, waiting)} when={(iso) => when(t, iso)} onPick={(it) => leave(() => go(...(it.to as Parameters<typeof go>)))} onNew={() => leave(newNote)} />} />}
       {rowed && <input ref={rowPick} type="file" accept="image/*" data-row-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setRowShot(file); if (route.at === 'note') return; if (openBoard) setAdding(openBoard); else setSheet(true); }} />}
       {lost && !(sheet || adding || toDesk || shared) && <p className="mc-lost" role="alert" data-mc-lost><span>{t(lost)}</span><button type="button" className="mc-ib" aria-label={t('mobileClose')} onClick={() => setLost(null)}><Icon name="x" /></button></p>}
       {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} onLost={setLost} given={shared ?? undefined} photoFirst={photoFirst} first={rowShot ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setRowShot(null); setPhotoFirst(false); setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
@@ -377,12 +378,14 @@ const toProject = (id: string) => ['project', id];
 function Section({ title, children }: { title: string; children: ReactNode }): ReactNode {
   return <section className="mc-section"><h2 className="mc-h2">{title}</h2>{children}</section>;
 }
-function Nothing({ t }: { t: T }): ReactNode {
-  return <p className="mc-dim">{t('mobileNothingHere')}</p>;
+/** An empty place. On the new phone (Fable, Dec 26, 10:16 pm) there is no "Nothing here yet": the blank thing itself and one press where something can be made here, and nothing where it cannot. */
+function Nothing({ t, make, what }: { t: T; make?: () => void; what?: DeskTermId }): ReactNode {
+  if (!document.documentElement.hasAttribute('data-anew')) return <p className="mc-dim">{t('mobileNothingHere')}</p>;
+  return make && what ? <Blank label={t(what)} onPress={make} /> : null;
 }
 
 // ---- Desk, as the test version lays it out: Find at the top; notes still waiting; Pinned; Recent Docs and Boards together, newest first; the Mobile Board at the end ----
-function Desk({ t, words, waiting, rail, onSend, anew }: { t: T; words: Words; waiting: WaitingNote[]; rail: unknown; onSend: (docId: string) => void; /** the new phone: this is Menu > Open */ anew: boolean }): ReactNode {
+function Desk({ t, words, waiting, rail, onSend, anew, onNew }: { t: T; words: Words; waiting: WaitingNote[]; rail: unknown; onSend: (docId: string) => void; /** the new phone: this is Menu > Open */ anew: boolean; onNew: () => void }): ReactNode {
   const mobile = findMobileBoard();
   const onDesk = onDeskDoc(words.untitled);   // the Doc she was last working in at the desk
   const pinned = pinnedLines(rail, words.notebook, words.root);
@@ -423,7 +426,7 @@ function Desk({ t, words, waiting, rail, onSend, anew }: { t: T; words: Words; w
             {recent.map((r) => <Row key={r.id} id={r.id} name={r.name} kind={[r.kind, when(t, r.updatedAt)].filter(Boolean).join(' · ')} onClick={() => go(...r.to)} />)}
             {mobile && <li><button type="button" className="mc-row mc-line" data-mobile-board onClick={() => go('board', mobile, 'wall')}><Rule /><Named name={t('mobileMobile')} kind={t('mobileBoard')} /><span className="mc-chev"><Icon name="chevron" size={20} /></span></button></li>}
           </ul>
-          {recent.length === 0 && !mobile && <Nothing t={t} />}
+          {recent.length === 0 && !mobile && <Nothing t={t} make={onNew} what="mobileNewNote" />}
         </Section>
       </div>
     </>
@@ -447,7 +450,7 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
 }
 
 // ---- Her notes (Fable, Dec 17): what the desk's Notes holds, newest first, each with its day. Read only here; a note opens on the Card screen. ----
-function Notes({ t, words, waiting }: { t: T; words: Words; waiting: WaitingNote[] }): ReactNode {
+function Notes({ t, words, waiting, onNew }: { t: T; words: Words; waiting: WaitingNote[]; onNew: () => void }): ReactNode {
   const mine = waiting.filter((n) => n.to.kind === 'unfiled' && !n.strokes?.length && !n.file);
   const stillWaiting = new Set(mine.map((n) => n.id));
   const notes = getNotes().filter((n) => !stillWaiting.has(n.box.id));   // a note still waiting is shown once, with its mark
@@ -466,7 +469,7 @@ function Notes({ t, words, waiting }: { t: T; words: Words; waiting: WaitingNote
             </li>
           ))}
         </ul>
-        {notes.length + mine.length === 0 && <Nothing t={t} />}
+        {notes.length + mine.length === 0 && <Nothing t={t} make={onNew} what="mobileNewNote" />}
       </div>
     </>
   );
@@ -502,7 +505,7 @@ function FindBox({ t, was = '', focus = false }: { t: T; /** what she last asked
   );
 }
 function DocsList({ t, rows }: { t: T; rows: Line[] }): ReactNode {
-  return rows.length ? <Rows rows={rows} to={toDoc} kind={(id) => docSays(t, id)} /> : <Nothing t={t} />;
+  return rows.length ? <Rows rows={rows} to={toDoc} kind={(id) => docSays(t, id)} /> : <Nothing t={t} make={() => go('write')} what="findNewPage" />;
 }
 function Contents({ t, docs, boards }: { t: T; docs: Line[]; boards: Line[] }): ReactNode {
   if (docs.length + boards.length === 0) return <Nothing t={t} />;
@@ -701,7 +704,7 @@ function CardPhoto({ t, file }: { t: T; file: string }): ReactNode {
 }
 const cardEdge = (boardId: string, boxId: string) => { const c = cardColour(boardId, boxId); return c ? { borderTopColor: c } : undefined; };
 
-function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extract<Route, { at: 'board' }>; waiting: WaitingNote[] }): ReactNode {
+function Board({ t, words, route, waiting, onAdd }: { t: T; words: Words; route: Extract<Route, { at: 'board' }>; waiting: WaitingNote[]; onAdd: (boardId: string) => void }): ReactNode {
   const room = useRef<HTMLDivElement | null>(null);
   const b = getJournalEntry(route.id);
   if (!b || b.pageType !== 'board' || b.purgedAt) return <><Head t={t} title={words.untitled} /><div className="mc-body"><Nothing t={t} /></div></>;
@@ -726,7 +729,7 @@ function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extrac
         <ul className={route.as === 'wall' ? 'mc-wall' : 'mc-list'}>
           {cards.map((c) => <li key={c.id}><button type="button" className="mc-card" style={cardEdge(b.id, c.id)} data-card={c.id} onClick={() => go('card', b.id, c.id)}>{c.file && <CardPhoto t={t} file={c.file} />}{(!c.file || cardText(c)) && <CardWords text={cardText(c) || words.untitled} />}</button></li>)}
         </ul>
-        {cards.length + mine.length === 0 && <Nothing t={t} />}
+        {cards.length + mine.length === 0 && <Nothing t={t} make={() => onAdd(b.id)} what="mobileNewCard" />}
       </div>
     </>
   );
@@ -911,7 +914,7 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
               <h2 className="mc-h2">{t('mobileBoards')}</h2>
               <ul className="mc-list">
                 {boards.map((b) => boardRow(b.id))}
-                {boards.length === 0 && <li className="mc-dim">{t('mobileNothingHere')}</li>}
+                {boards.length === 0 && !document.documentElement.hasAttribute('data-anew') && <li className="mc-dim">{t('mobileNothingHere')}</li>}
               </ul>
             </div>
           )}

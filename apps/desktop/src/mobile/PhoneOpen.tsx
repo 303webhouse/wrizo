@@ -8,6 +8,7 @@ import { getJournalEntry } from '../store/persistence';
 import { liveBoxes } from '../store/boxTombstones';
 import { getNotes } from '../store/notes';
 import { useFileUrl } from '../store/useFileUrl';
+import { Blank } from './Blank';
 import { findMobileBoard } from './mobileBoard';
 import type { WaitingNote } from './noteQueue';
 import { RowMark, type MarkName } from './rowMarks';
@@ -79,10 +80,10 @@ function Sheet({ item, t }: { item: OpenItem; t: (term: DeskTermId) => string })
 const MARK: Record<OpenKind, MarkName> = { note: 'notes', page: 'pages', board: 'board' };
 const KIND: Record<OpenKind, DeskTermId> = { note: 'mobileNote', page: 'mobilePage', board: 'mobileBoard' };
 
-export function PhoneOpen({ t, items, when, onPick }: {
-  t: (term: DeskTermId) => string; items: OpenItem[]; when: (iso: string) => string; onPick: (item: OpenItem) => void;
+export function PhoneOpen({ t, items, when, onPick, onNew }: {
+  t: (term: DeskTermId) => string; items: OpenItem[]; when: (iso: string) => string; onPick: (item: OpenItem) => void; onNew: () => void;
 }): ReactNode {
-  if (!items.length) return <p className="mc-dim">{t('mobileNothingHere')}</p>;
+  if (!items.length) return <Blank label={t('mobileNewNote')} onPress={onNew} />;
   return (
     <div className="mc-grid">
       {items.map((item, i) => (

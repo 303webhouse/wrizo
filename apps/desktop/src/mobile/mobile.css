@@ -557,3 +557,9 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-nomad][data-anew] .mc-dune { display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: calc(env(safe-area-inset-bottom) + 126px); }
 :root[data-nomad][data-anew] .mc-under::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 60px); height: 150px; background: radial-gradient(70% 100% at 62% 100%, rgba(196, 86, 42, .62), rgba(150, 52, 30, .26) 50%, transparent 78%); }
 @media (prefers-color-scheme: light) { :root[data-nomad][data-anew] .mc-under::before { content: none; } }
+
+/* AN EMPTY PLACE (Fable, Dec 26, 10:16 pm): the blank thing itself, one press; no words, no zeros */
+.mc-shell button.mc-blank { display: block; width: calc(50% - 6px); min-width: 140px; height: 176px; margin: 0; padding: 0; background: var(--mc-surf); border: 1px solid var(--mc-line); border-radius: 3px; }
+:root[data-nomad][data-anew] .mc-shell button.mc-blank { position: relative; background: none; border: 0; }
+:root[data-nomad][data-anew] .mc-shell button.mc-blank::before, :root[data-nomad][data-anew] .mc-shell button.mc-blank::after { content: ''; position: absolute; top: 0; width: 11px; height: 11px; border-top: 1.4px solid var(--mc-line2); }
+:root[data-nomad][data-anew] .mc-shell button.mc-blank::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-nomad][data-anew] .mc-shell button.mc-blank::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
