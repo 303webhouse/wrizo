@@ -627,7 +627,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       b.lead = after && !after.heading && !opens(after) ? 'next' : 'self';
     });
     const deep = Math.max(0, Math.min(2, p.level));
-    const own = !!(paper || p.poem || p.titlePage || p.story);   // its heads keep their own books' rules
+    const keeps = !!(paper || p.poem || p.titlePage || p.story);   // its heads keep their own books' rules
     if (name) {
       const named = head(name, base + deep, p.face, paper ? undefined : p.headSize, p.dress);
       if (paper) {
@@ -637,7 +637,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
         if (p.hang || (paper === 'apa' && (deep === 0 || p.abstract))) named.align = 'center';
       }
       if (p.nameAt) { if (p.nameAt === 'center') named.align = 'center'; else delete named.align; }
-      body.push({ ...named, mark: `Name${deep}`, ...(own ? {} : { headRoom: true as const }) });
+      body.push({ ...named, mark: `Name${deep}`, ...(keeps ? {} : { headRoom: true as const }) });
     }
     if (p.wordIndex && words.length > 0) {
       // Word lays its two columns under a break of its own: a mark of hers in the field's own first paragraph leaves a blank line over the first letter (seen in Word), so it goes in the paragraph above
@@ -646,7 +646,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       words[0].fieldStart = true; words[words.length - 1].fieldEnd = true;
     }
     // a Heading 1 of her own, inside the words, is marked too: a reader would take an unmarked one for a new chapter added in Word
-    body.push(...words.map((w) => (w.heading ? { ...w, ...(w.heading === 1 ? { mark: 'Keep' } : {}), ...(own ? {} : { headRoom: true as const }) } : w)), ...foot);
+    body.push(...words.map((w) => (w.heading ? { ...w, ...(w.heading === 1 ? { mark: 'Keep' } : {}), ...(keeps ? {} : { headRoom: true as const }) } : w)), ...foot);
     if (!name && body.length > from) body[from] = { ...body[from]!, mark: `${p.titlePage ? 'Cover' : 'Start'}${deep}`, ...(p.name.trim() ? { said: p.name.trim() } : {}), ...(covered && p === first ? { saidTitle: title! } : {}) };
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
     if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh || ((p.ownPage || ended) && before === group) || (p.endsPage && before === -1 && !!plan?.rows.length) ? { fresh: true } : {}) };
