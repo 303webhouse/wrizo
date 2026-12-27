@@ -90,7 +90,8 @@ try {
       ok(`${at} S4 shut again, the sheet stands where it stood`, !!back && !!rest && J(back.sheet) === J(rest.sheet), { rest: rest?.sheet, back: back?.sheet });
     }
     // S5: what stands outside the middle sizes is what it was
-    const KEPT = null;
+    // (recorded on the start, 955f96094, on a runner)
+    const KEPT = { 1920: { rest: [461, 108, 999], menu: [461, 108, 999] }, 1601: { rest: [329, 108, 943], menu: [329, 108, 943] }, 900: { rest: [140, 108, 620], menu: [356, 108, 616] } };
     for (const [w, h] of [[1920, 970], [1601, 900], [900, 700]]) {
       await begin('machina', w, h, false); const rest = await ev(LOOK); await ev("window.wrizoOpenMenuAt('text'); true"); await sleep(1100); const menu = await ev(LOOK);
       const got = { rest: rest.sheet, menu: menu.sheet };

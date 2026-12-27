@@ -445,7 +445,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const s = stage.getBoundingClientRect();
       const winW = window.innerWidth;
       // a window scrollbar is not a narrower window: if something above the frame ever makes the window scroll, her sheet keeps its width (a page never resizes while she types)
-      const atWindow = pageScaleFor(s.width + Math.max(0, winW - root.clientWidth), s.height, 0, winW);
+      const sheetStage = s.width + Math.max(0, winW - root.clientWidth);
+      const atWindow = middleRestFor(pageScaleFor(sheetStage, s.height, 0, winW), sheetStage, winW);   // a middle size: the Page's size, a script's too (Fable, Dec 26, 11:20 pm)
       const rail = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       // under NARROW_W the sheet is as narrow as a prose Page where the rail and it do not fit side by side
       const w = Math.round(PAGE_W_BASE * (winW < NARROW_W ? narrowRestFor(atWindow, winW, rail && rail.width > 0 ? rail.right : 0, menuLane(root.getAttribute('data-theme'))) : atWindow));
