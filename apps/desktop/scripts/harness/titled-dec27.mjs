@@ -21,7 +21,9 @@ const ok = (name, pass, detail) => results.push({ name, pass: !!pass, detail });
 const EXPECTED = 6;
 
 try {
-  const r = await build({ stdin: { contents: "export * as A from './reorg/sectionAsks'; export { PRESETS, presetParts } from './reorg/docKinds'; export { PRESET_TYPE } from './reorg/pageTypes'; export { contentsRows } from './store/builtSources'; export { submissionParts } from './reorg/submissionOut';", resolveDir: SRC, loader: 'ts' },
+  // (submissionOut brings the writers of files with it: their workers and font addresses are vite's to load, and nothing here runs them)
+  const vites = { name: 'vites', setup(b) { b.onResolve({ filter: /\?(worker|url|raw|inline)/ }, (a) => ({ path: a.path, namespace: 'vites' })); b.onLoad({ filter: /.*/, namespace: 'vites' }, () => ({ contents: 'export default function none() {}', loader: 'js' })); } };
+  const r = await build({ plugins: [vites], stdin: { contents: "export * as A from './reorg/sectionAsks'; export { PRESETS, presetParts } from './reorg/docKinds'; export { PRESET_TYPE } from './reorg/pageTypes'; export { contentsRows } from './store/builtSources'; export { submissionParts } from './reorg/submissionOut';", resolveDir: SRC, loader: 'ts' },
     bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', jsx: 'automatic', nodePaths: [join(DESKTOP, 'node_modules')], loader: { '.css': 'empty', '.png': 'empty', '.svg': 'empty', '.woff': 'empty', '.woff2': 'empty', '.ttf': 'empty' } });
   const T = await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'));
   const names = (id) => T.presetParts(T.PRESETS.find((p) => p.id === id), 'none');
