@@ -17,8 +17,11 @@ const J = (v) => JSON.stringify(v), sleep = (ms) => new Promise((r) => setTimeou
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 1400)}`}`); };
 const AT = '2026-04-01T00:00:00.000Z';
-const Q = { 'Why This Role': 'What about this job, at this place, do you actually want?', 'Why Me': 'What have you done that shows you can do this?', 'The Ask': 'What do you want to happen next?' };
+// SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
+//> const Q = { 'Why This Role': 'What about this job, at this place, do you actually want?', 'Why Me': 'What have you done that shows you can do this?', 'The Ask': 'What do you want to happen next?' };
+const Q = { Addresses: 'Your address, the date, and who it goes to, at what address?', 'Why This Role': 'What about this job, at this place, do you actually want?', 'Why Me': 'What have you done that shows you can do this?', 'The Ask': 'What do you want to happen next?' };
 const SAID = ['I have run the harbor office at Varn for six years.', 'Last winter I rebuilt the tide gauge twice.', 'May I come and see you in January?'];
+const SAID4 = ['14 Quay Street, March 3. To the harbor board.', ...SAID];   // (PRESETS-B, Dec 27: a letter opens with its addresses)
 function unzip(buf) {
   let e = buf.length - 22; while (e > 0 && buf.readUInt32LE(e) !== 0x06054b50) e -= 1;
   const n = buf.readUInt16LE(e + 10); let p = buf.readUInt32LE(e + 16); const out = {};
@@ -67,7 +70,9 @@ try {
     // the road she takes
     await go('lo'); const loose = await asked();
     await app.keyCombo('k'); await sleep(400); await app.typeKeys('cover letter'); await sleep(700);
-    await ev("[...document.querySelectorAll('[data-find-row]')].find((e) => /^preset/.test(e.dataset.findRow) && /^Cover Letter/i.test(e.innerText.trim()))?.click()"); await until("/Section 1 of 3/.test(document.body.innerText)", 'the letter'); await sleep(1500);
+    // SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
+    //> await ev("[...document.querySelectorAll('[data-find-row]')].find((e) => /^preset/.test(e.dataset.findRow) && /^Cover Letter/i.test(e.innerText.trim()))?.click()"); await until("/Section 1 of 3/.test(document.body.innerText)", 'the letter'); await sleep(1500);
+    await ev("[...document.querySelectorAll('[data-find-row]')].find((e) => /^preset/.test(e.dataset.findRow) && /^Cover Letter/i.test(e.innerText.trim()))?.click()"); await until("/Section 1 of 4/.test(document.body.innerText)", 'the letter'); await sleep(1500);
     const first = await ev("location.hash.split('/').pop()"), ids = await ev(`(() => { const doc = window.wrizoPublish.read(${J(first)}); return doc ? doc.parts.map((p) => [p.id, p.name, p.md]) : null; })()`);
     const seen = {}; for (const [id, name] of ids ?? []) { await go(id); seen[name] = await asked(); }
     if (ids) await go(ids[0][0]); await inHand(); await key('a', 'KeyA', 65, 2); await sleep(200);
@@ -109,7 +114,9 @@ try {
     ok('SA5 one switch takes them all away and stays so; nothing is stored while they are on', held === null && !!on && there && off === null && still === null && kept === 'off' && !!(await asked()) && (await ev("localStorage.getItem('wrizo-section-questions')")) === null, { held, on, there, off, still, kept });
 
     // the letter goes out
-    for (const [i, [id]] of (ids ?? []).entries()) { await go(id); await inHand(); await app.typeKeys(SAID[i]); await sleep(400); }
+    // SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
+    //> for (const [i, [id]] of (ids ?? []).entries()) { await go(id); await inHand(); await app.typeKeys(SAID[i]); await sleep(400); }
+    for (const [i, [id]] of (ids ?? []).entries()) { await go(id); await inHand(); await app.typeKeys(SAID4[i]); await sleep(400); }
     await sleep(2800); await open(); const n0 = await names(), w0 = await word(); await press('[data-format-row="names"] [data-format-pick="left"]', 600); const n1 = await names(), w1 = await word(); await press('[data-format-back]', 900); const n2 = await names(), w2 = await word();
     const own = Object.keys(Q), has = (list, t) => (list ?? []).some((x) => x === t);
     ok('SA6 the Word file has her three paragraphs and none of the three names, until she picks Left', n0 === 'none' && SAID.every((t) => has(w0, t)) && !own.some((t) => has(w0, t)) && n1 === 'left' && own.every((t) => has(w1, t)) && n2 === 'none' && !own.some((t) => has(w2, t)), { n0, w0, n1, w1, n2, w2 });

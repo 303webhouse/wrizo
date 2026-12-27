@@ -63,7 +63,9 @@ try {
     for (const [k, id] of [['Introduction', ids[1][0]], ['own', 'own'], ['fw', 'fw']]) { await go(id); await inHand(); await app.typeKeys('In January'); await sleep(400); none[k] = (await lines()).rows; }
     ok('HL3 no other Section does it, nor a Headline on a Page of her own, nor Free Write', ids[1][1] === 'Introduction' && none.Introduction[0]?.[2] === 'In January' && Object.values(none).every((r) => r.every(([h]) => !h)), { ids, none });
 
-    await find('press release'); await inHand(); await app.typeKeys('The gauge'); await sleep(300); const press1 = await lines();
+    // SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
+    //> await find('press release'); await inHand(); await app.typeKeys('The gauge'); await sleep(300); const press1 = await lines();
+    await find('press release'); const prHead = await ev("window.wrizoPublish.read(location.hash.split('/').pop().split('?')[0])?.parts.find((p) => p.name === 'Headline')?.id ?? null"); if (prHead) await go(prHead); await inHand(); await app.typeKeys('The gauge'); await sleep(300); const press1 = await lines();   // (it opens on For Immediate Release now)
     await find('feature'); await inHand();
     await ev(`document.execCommand('insertText', false, ${J(SAID)}); null`); await sleep(400); const put = await lines();
     ok("HL4 a Press Release's Headline too, and words that come in at once", press1.rows[0][0] && press1.rows[0][2] === 'The gauge' && put.rows[0][0] && put.rows[0][2] === SAID && put.at === SAID.length, { press1, put });

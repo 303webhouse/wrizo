@@ -1,5 +1,5 @@
 import { bookPageOf } from './docKinds';
-import { herNames } from './sectionAsks';
+import { herNames, takesHerTitle } from './sectionAsks';
 import type { PageType } from './pageTypes';
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
@@ -268,6 +268,8 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       ...(tpl === 'bibliography' ? { hang: true, ownPage: true as const, endsPage: true as const } : {}),
       // a Poem keeps its stanzas whole in Word and the PDF, and carries its line numbers there where she has them on (store/verse.ts)
       ...(prose && menuTypeOf(e.id) === 'poem' ? { poem: true as const, ...(r.name.trim() && !working.has(r.name.trim().toLowerCase()) ? {} : { listed: poemLine(e.text ?? '') }), ...(lineNumbersOn(e.id) ? { verse: verseNumbers(files.src.replace(/\s+$/, '').replace(/^\u0003\d+\u0004$/gm, '')) } : {}) } : {}),
+      // a FAQ's question, a story's or an essay's title: the contents call it by her first words (the heading they are, not the count)
+      ...(prose && (e.text ?? '').trim() && takesHerTitle(rows.map((x) => x.name), menuTypeOf(entryId) as PageType | null, r.name) ? { listed: firstLine(e.text ?? '') } : {}),
       ...((collection && menuTypeOf(e.id) === 'poem') || (book !== null && r.level <= book) ? { ownPage: true as const } : {}),
       // no name over a Title Page (Fable, Dec 25, 8:03 pm): the Word file carries it out of sight and gives it back (store/proseDocx.ts)
       ...(isTitlePage(e) && !blockHead ? { titlePage: true as const, bare: true, ownPage: true as const, endsPage: true as const } : {}),
@@ -296,7 +298,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     });
   });
   // a Contents on the reading page: a row for each named Section after it; its pages are set with the rest (reorg/publishPages.ts)
-  const named = parts.map((p) => ({ id: p.id, name: (p.unsaid && p.poem ? '' : p.name.trim()) || p.listed || '', level: p.level }));
+  const named = parts.map((p) => ({ id: p.id, name: (p.unsaid && (p.poem || p.listed) ? '' : p.name.trim()) || p.listed || '', level: p.level }));
   for (const p of parts) {
     if (!p.contents) continue;
     const toc = contentsRows(p.id, named);

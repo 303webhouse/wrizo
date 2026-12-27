@@ -88,7 +88,9 @@ await withHarness(async (app) => {
   s = await app.evalJs(STORE);
   const job = PROJECT(s, 'Job Search');
   const cover = job ? job.setPages('Cover Letter') : [], bio = job ? job.setPages('Bio') : [];
-  ok('W4 Grant or Pitch, Job Search: a Cover Letter of three Sections and a Bio of two, and no Board', !!job && cover.length === 3 && names(cover).join('|') === 'Why This Role|Why Me|The Ask' && bio.length === 2 && names(bio).join('|') === 'Short|Long' && job.boards.length === 0, { cover: names(cover), bio: names(bio), boards: job && job.boards.length });
+  // SUPERSEDED (PRESETS-B, Dec 27: the receiver's first lines, the Headline, curly names; Fable, Dec 27, 3:45 and 4:05). As it stood:
+  //> ok('W4 Grant or Pitch, Job Search: a Cover Letter of three Sections and a Bio of two, and no Board', !!job && cover.length === 3 && names(cover).join('|') === 'Why This Role|Why Me|The Ask' && bio.length === 2 && names(bio).join('|') === 'Short|Long' && job.boards.length === 0, { cover: names(cover), bio: names(bio), boards: job && job.boards.length });
+  ok('W4 Grant or Pitch, Job Search: a Cover Letter of four Sections and a Bio of two, and no Board', !!job && cover.length === 4 && names(cover).join('|') === 'Addresses|Why This Role|Why Me|The Ask' && bio.length === 2 && names(bio).join('|') === 'Short|Long' && job.boards.length === 0, { cover: names(cover), bio: names(bio), boards: job && job.boards.length });
 
   // W5 Work Project
   await open(app); await openGuide(app); await click(app, '[data-guide] [data-guide-more]'); await answer(app, 'work'); await answer(app, 'run'); await start(app);

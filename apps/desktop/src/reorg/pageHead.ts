@@ -5,13 +5,16 @@ import { firstLine } from '../store/entryText';
 import { getJournalEntry } from '../store/persistence';
 import { menuTypeOf } from './docSettings';
 import type { PageType } from './pageTypes';
-import { herNames } from './sectionAsks';
+import { docOfPage } from './pageActs';
+import { herNames, takesHerTitle } from './sectionAsks';
 
 /** The name she gave this Page or Section, or ''. A Board goes by its first line. A preset's one working name ("Poem", a Flash Fiction's "Story") is not hers while there are words to go by: forty poems would all be "Poem". */
 export function ownName(e: Pick<JournalEntry, 'id' | 'text' | 'pageType' | 'pageSettings'>): string {
   const own = e.pageType === 'board' ? '' : (e.pageSettings?.name ?? '').trim();
-  return own && e.text.trim() && isWorking(own, menuTypeOf(e.id) as PageType | null) ? '' : own;
+  return own && e.text.trim() && (isWorking(own, menuTypeOf(e.id) as PageType | null) || titled(e.id, own)) ? '' : own;
 }
+// (a "Story 1" alone says nothing about its Page: its other Sections' names are read, and only for a name that could be one)
+const titled = (id: string, name: string): boolean => /^(story|essay) \d+$/i.test(name) && takesHerTitle((docOfPage(id)?.parts ?? []).map((p) => p.pageSettings?.name ?? ''), menuTypeOf(id) as PageType | null, name);
 const asked = new Map<string, boolean>();   // (asked of every row and Card at every draw: the same few names over and over)
 function isWorking(name: string, type: PageType | null): boolean {
   const key = `${type ?? ''}|${name.toLowerCase()}`;
