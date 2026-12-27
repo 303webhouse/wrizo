@@ -49,7 +49,7 @@ await withHarness(async (app) => {
     const ground = await ev(`(() => { const b = document.querySelector('${WIN} .wz-new-found button'), r = b.getBoundingClientRect(); return { x: r.left + 30, y: r.top + r.height / 2, off: getComputedStyle(b).backgroundColor }; })()`); await app.mouseMove(ground.x, ground.y); await sleep(350); const on = await ev(`getComputedStyle(document.querySelector('${WIN} .wz-new-found button')).backgroundColor`);
     // a preset that asks a question before it is laid down (board-every-dec25 E4)
     await press(`${WIN} [data-deck-id="three-act"]`); await sleep(400); const question = await ev("(() => { const q = document.querySelector('.deck-wizard-question'); return q ? [q.textContent.trim().slice(0, 60), !!document.querySelector('[data-new-window]')] : null; })()"), backed = !!question && (await press('.deck-wizard-back')) && (await open()) && !(await ev("!!document.querySelector('.deck-wizard-dialog')"));
-    await esc(); if (!(await shut())) await esc(); const gone = await shut(); await press(STAR); await open(); await esc(); const home = await ev(`document.activeElement?.matches?.(${J(STAR)}) ?? false`);
+    await esc(); if (!(await shut())) await esc(); const gone = await shut(); await press(STAR); await open(); await esc(); const home = await ev(`document.activeElement?.matches?.(${J(STAR + ', [data-nomad-one-sign]')}) ?? false`);   // (NOMAD, Dec 26: the star stands round the one floating sign, which has the keyboard back)
     return { size, ...worn, byRight, opened, seen, low, read: read.length, off: ground.off, on, question, backed, gone, home };
   };
   const all = []; for (const size of [[2560, 1250], [1366, 768]]) for (const room of ['dark', 'light']) all.push(await run(size, room));

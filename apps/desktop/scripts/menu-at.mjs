@@ -16,7 +16,7 @@ export async function menuAt(app, side, tab, wait = 900) {
     const of = (q) => { const e = document.querySelector(q); return { at: c(e), on: !!e?.hasAttribute('data-on') }; }; return { sign: c(document.querySelector('[data-nomad-one-sign]')), out: !!document.querySelector('[data-sign-of]'), want: of(${J(`[data-sign-of="${tab}"][data-side="${side}"]`)}), other: of(${J(`[data-sign-of][data-side="${L ? 'right' : 'left'}"][data-on]`)}) }; })()`);
   let n = await one();
   if (n.sign) {
-    await app.mouseMove(n.sign.x - 18, n.sign.y + 12); await sleep(420);   // (after typing it is faded with the bars and takes no press until the pointer has moved)
+    for (const d of [150, 80, 18]) { await app.mouseMove(n.sign.x - d, n.sign.y - d); await sleep(70); } await sleep(420);   // (after typing it is faded with the bars and takes no press until the pointer has moved: a hand comes from somewhere)
     n = await one(); const beside = n.other.on; if (!n.out) { await press(n.sign); n = await one(); }
     if (!n.want.on) { await press(n.want.at); n = await one(); }
     if (!beside && n.other.on) { await press(n.other.at); await sleep(300); }
@@ -35,12 +35,12 @@ export async function menuAt(app, side, tab, wait = 900) {
 // sign, and the answer is whether it was done; null: not one of those, or not Nomad, and the check presses as it always did. A handle opens what it opened (Text on the left, Plan on the right); the × of an open menu is its own still.
 export async function oldSign(app, sel, wait = 900) {
   if (typeof sel !== 'string') return null;
-  const edge = /data-board-edge=["']?(\w+)/.exec(sel)?.[1], grip = /\.wz-(sliver|tutor)-grip/.exec(sel)?.[1], tab = /^#wz-(sliver|tutor)-tab-(\w+)$/.exec(sel), star = /nomad-door\[data-side=["']?(left|right)/.exec(sel)?.[1];
+  const edge = /data-board-edge=\\?["']?(\w+)/.exec(sel)?.[1], grip = /\.wz-(sliver|tutor)-grip/.exec(sel)?.[1], tab = /^#wz-(sliver|tutor)-tab-(\w+)$/.exec(sel), star = /nomad-door\[data-side=["']?(left|right)/.exec(sel)?.[1];
   if (!edge && !grip && !tab && !star) return null;
   const at = (q) => app.evalJs(`(() => { const e = [...document.querySelectorAll(${J(q)})].find((x) => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), on: e.hasAttribute('data-on') }; })()`);
   const press = async (p) => { if (!p) return false; await app.mouseMove(p.x, p.y); await sleep(40); await app.mouseDown(p.x, p.y); await sleep(40); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
   const glyph = await at('[data-nomad-one-sign]'); if (!glyph) return null;
-  await app.mouseMove(glyph.x - 18, glyph.y + 12); await sleep(420);
+  for (const d of [150, 80, 18]) { await app.mouseMove(glyph.x - d, glyph.y - d); await sleep(70); } await sleep(420);
   if (edge) {
     const q = `[data-sign-of="${edge}"]`, out = await at('[data-sign-of]'); if (!out) await press(await at('[data-nomad-one-sign]')); const p = await at(q);
     return p && !(p.on && !out) ? press(p) : !!p;   // (the menu last open comes back with the signs: the one asked for may stand already)

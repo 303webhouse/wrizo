@@ -26,11 +26,13 @@ function wordsBox(): Box | null {
   if (own.length) return { left: Math.min(...own.map((b) => b.left)), top: Math.max(0, page?.top ?? own[0].top), right: Math.max(...own.map((b) => b.right)), bottom: window.innerHeight };
   return page ? { ...page, bottom: window.innerHeight } : null;
 }
+/** The open menus, as she sees them. */
+const PANES = '.wz-sliver[data-open="true"] .wz-drawer-slide, .wz-tutor-panel[data-open="true"] :is(.wz-drawer-slide, .reorg-search)';
 const wide = (b: Box, by: number): Box => ({ left: b.left - by, top: b.top - by, right: b.right + by, bottom: b.bottom + by });
 /** What it never lies over: her words, the rail, the top row; and, `menus`, whatever is open: the pane she sees, not the box it stands in, which runs to the Page's foot (the sign stepped aside for nothing). */
 function inTheWay(menus: boolean): Box[] {
   const words = wordsBox(), all: (Box | null)[] = [words && wide(words, CLEAR), seen(document.querySelector('.desk-frame-strip')), seen(document.querySelector('.reorg-top'))];
-  if (menus) for (const q of ['.wz-sliver[data-open="true"] .wz-drawer-slide', '.wz-tutor-panel[data-open="true"] :is(.wz-drawer-slide, .reorg-search)', '.wz-cascade-panel:not([data-visible="false"])', '.wz-cascade-survey']) all.push(...[...document.querySelectorAll(q)].map(seen));
+  if (menus) for (const q of [PANES, '.wz-cascade-panel:not([data-visible="false"])', '.wz-cascade-survey']) all.push(...[...document.querySelectorAll(q)].map(seen));
   return all.filter((b): b is Box => !!b);
 }
 
@@ -94,6 +96,15 @@ export default function OneSign() {
     return () => { window.clearTimeout(soon); beside.disconnect(); window.removeEventListener('resize', again); document.removeEventListener('wz-board-moved', again); document.removeEventListener('wz-rail-popout', again); };
   }, [settle]);
 
+  // a menu grows and shrinks while it stands (a Plan filled from a preset, a list unfolded): the signs step off it again. Asked of the panes themselves, and not while she writes
+  useEffect(() => {
+    if (!open) return undefined;
+    let soon = 0;
+    const grew = new ResizeObserver(() => { window.clearTimeout(soon); soon = window.setTimeout(() => { if (document.documentElement.getAttribute('data-wz-writing') !== 'true') settle(); }, 40); });
+    document.querySelectorAll(PANES).forEach((e) => grew.observe(e));
+    return () => { window.clearTimeout(soon); grew.disconnect(); };
+  }, [open, settle]);
+
   const shut = (): void => { for (const r of opened) { if (r.board && r.side === 'left') r.press(r.value); else closeDrawer(r.side === 'left' ? 'tools' : 'tutor'); } setRing(false); if (byKey.current) button.current?.focus({ preventScroll: true }); };
   // on a Board the signs can stand with nothing open: then a press elsewhere puts them away. With a menu open they are its tabs, and stay
   const alone = ring && !open;
@@ -114,7 +125,8 @@ export default function OneSign() {
     const want = lastOpen[board ? 'board' : 'page'], kept = want && items.find((i) => i.row.side === want.side && i.id === want.id), first = kept || (board ? undefined : items.find((i) => i.row.side === 'left') ?? items[0]);
     first?.row.press(first.id);
   };
-  const pick = (i: (typeof items)[number]): void => { i.row.press(i.id); if (i.row.board && i.row.side === 'left' && i.id !== 'line' && i.id !== 'draw' && !open) setRing(false); };
+  // (a Board's tool that opens a window takes the signs away with it: the hand is put on the sign first, so that what gives the keyboard back when it shuts finds something there)
+  const pick = (i: (typeof items)[number]): void => { const goes = i.row.board && i.row.side === 'left' && i.id !== 'line' && i.id !== 'draw' && !open; if (goes) button.current?.focus({ preventScroll: true }); i.row.press(i.id); if (goes) setRing(false); };
   const down = (e: React.PointerEvent<HTMLButtonElement>): void => { if (e.button !== 0 || !at) return; byKey.current = false; dragged.current = false; pull.current = { id: e.pointerId, from: { x: e.clientX, y: e.clientY }, at: arc?.at ?? at, far: false }; e.currentTarget.setPointerCapture(e.pointerId); };
   const move = (e: React.PointerEvent<HTMLButtonElement>): void => {
     const p = pull.current; if (!p || p.id !== e.pointerId) return;

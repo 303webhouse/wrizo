@@ -64,7 +64,7 @@ await withHarness(async (app) => {
   //>const menuOpen = () => q("!!document.querySelector('.wz-sliver[data-open=\"true\"]')");
   const menuOpen = () => q("!!document.querySelector('.wz-sliver[data-open=\"true\"], .wz-tutor-panel[data-open=\"true\"]')");
   // one menu opened as she would: the Bring In square on the right where the Board has its squares, the old handle where it has none
-  const openMenu = async () => { if (await at('[data-board-edge="bring"]')) await press('[data-board-edge="bring"]'); else await press('.wz-sliver-grip'); await sleep(700); };
+  const openMenu = async () => { if ((await oldSign(app, '[data-board-edge="bring"]')) !== null) { await sleep(700); return; } if (await at('[data-board-edge="bring"]')) await press('[data-board-edge="bring"]'); else await press('.wz-sliver-grip'); await sleep(700); };
   // what is laid over the map from outside it, and the filter's sign: read over the strip's own band of the map, before the strip is there
   const over = () => q(`(() => { const wrap = document.querySelector('.board-canvas-wrap'), map = wrap.parentElement, b = map.getBoundingClientRect(), band = Math.min(190, b.height), found = new Map();
     for (let y = b.top + 2; y < b.top + band; y += 8) for (let x = b.left + 2; x < Math.min(b.right, innerWidth) - 2; x += 8) {

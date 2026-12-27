@@ -9,6 +9,7 @@
 //   S7  by keyboard: after the top row, Enter, the arrows go round the signs, Esc shuts everything and leaves the hand on the sign; Ctrl + [ opens the Front menu and brings the signs
 //   S8  a screenplay's signs are its own menus' tabs, and the first of them opens the first time
 //   S9  on a wide window a menu of each side can stand, both signs orange, the signs clear of both; Esc in her words shuts both
+//   S11 a menu that grows while it stands (a Plan filled from a preset) has no sign over it
 //   S10 in another look the corner handles stand as they did, and no floating sign
 // Run (from apps/desktop): node scripts/harness/nomad-one-sign-dec26.mjs (a box turn, or Actions)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1', WS_ACCOUNT_FOLD: '1' });
@@ -16,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, FRAMES = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : null; if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
-const EXPECTED = 21, checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 1000))); };
+const EXPECTED = 23, checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 1000))); };
 const AT = '2026-04-01T00:00:00.000Z', PS = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
 const TEXT = ['She had her mother’s hands. Hesper Oake had said so, once, as a complaint.', 'The bell rang, and nobody on the ferry looked up. Twelve, he said. Then he said it again, the way a man says a number he has been paid to forget.', 'She counted the hulls, and then she counted them again. It was not that she did not trust the first number. It was that nobody else had one.'].join('\n\n');
 const SCRIPT = [['scene', 'INT. BELL TOWER - NIGHT'], ['action', 'Maren finds the rope.'], ['character', 'MAREN'], ['dialogue', 'It is new.']];
@@ -55,6 +56,8 @@ try {
       if (W === 2560 || W === 1366) {
         await press(glyph, 1300); const again = await look(), last = arc.signs.at(-1).id; await press(sign(last), 1000); const shut = await look();
         ok(`${tag} S4 the last menu open comes back; its orange sign shuts it, and the signs go with it`, again.lit === last && !!again.back && !again.front && !shut.back && !shut.signs.length && !shut.on, { last, lit: again.lit, shut: [shut.back, shut.signs.length] });
+        await press(glyph, 1300); if (!(await look()).lit.includes('plan')) await press(sign('plan'), 1300); const short = await look(); await press('.wz-tutor-panel [data-plan-presets]', 900); await press('[data-plan-preset="three"]', 1800); const tall = await look(); await shot(`sign-${W}-${room}-grown`); await press(glyph, 1000);
+        ok(`${tag} S11 a Plan filled from a preset grows, and the signs step off it`, !!short.back && !!tall.back && tall.back[3] - short.back[3] > 60 && tall.signs.length >= 6 && tall.bad.length === 0 && !tall.under && !tall.over, { short: short.back, tall: tall.back, bad: tall.bad, under: tall.under, sign: tall.sign });
         const from = (await look()).sign, mid = [(from[0] + from[2]) / 2, (from[1] + from[3]) / 2], to = W === 1366 ? [228, 384] : [mid[0] + 40, mid[1] - 120]; await drag(mid, to); const moved = await look(); if (W === 1366) await shot(`sign-${W}-${room}-left`); const m = [(moved.sign[0] + moved.sign[2]) / 2, (moved.sign[1] + moved.sign[3]) / 2]; await drag(m, [m[0] + 3, m[1]]); await sleep(900); const small = await look(); if (W === 1366) await shot(`sign-${W}-${room}-left-pressed`); await press(glyph, 1000); const after = await look();
         await app.reload(); await soft("!document.querySelector('.wz-splash') && !!document.querySelector('[data-nomad-one-sign]')", 25000); await sleep(1500); await wake(); const back = await look(); await app.emulateDpr(1, 1120, 620); await sleep(1300); const less = await look(); await app.emulateDpr(1, W, H); await sleep(1300); const once = await look();
         ok(`${tag} S5 a pull moves it and opens nothing, three pixels are a press; its place is kept, clear of her words in a smaller window`, Math.hypot(m[0] - to[0], m[1] - to[1]) <= 3 && !moved.signs.length && !moved.front && !moved.back && small.signs.length >= 6 && small.bad.length === 0 && !after.signs.length && after.kept === moved.kept && !!moved.kept && J(back.sign) === J(moved.sign) && !!less.sign && !less.over && less.kept === moved.kept && J(once.sign) === J(moved.sign), { to, m, small: [small.signs.length, small.bad], moved: moved.sign, back: back.sign, less: less.sign, once: once.sign, kept: [moved.kept, after.kept] });
