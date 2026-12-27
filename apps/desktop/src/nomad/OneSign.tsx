@@ -2,7 +2,8 @@
 // the signs of both menus round it, each with its name; a press on one opens its menu beside the Page, and the sign turns orange; a press on it then shuts the menu. What each side has, and how it opens, it is told by the menus
 // themselves (store/pageEdge.ts noteEdge, from reorg/edge/PageEdge.tsx): a screenplay's signs are its own. It goes with the bars while she writes and comes back with them.
 // KEPT: its place, in this browser only, as a share of the window (KEY). Drawn where that place would lie over her words, or over an open menu, it stands in the nearest free one, and what is kept is not changed.
-// Its own small listener set, all of it off while she writes: nothing here runs on a letter.
+// NOTHING HERE RUNS ON A LETTER: no listener for keys on the document or the window and no frame loop (nomad-s1.mjs P2, P2b). Its one key handler is on itself, for a hand that is on it: a press takes the hand while the arc
+// stands, and gives it back to where it was when the arc is put away.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -44,7 +45,7 @@ export default function OneSign() {
   const [arc, setArc] = useState<Arc | null>(null);
   const [away, setAway] = useState(false);
   const button = useRef<HTMLButtonElement>(null), host = useRef<HTMLDivElement>(null);
-  const pull = useRef<{ id: number; from: At; at: At; far: boolean } | null>(null), dragged = useRef(false), byKey = useRef(false);
+  const pull = useRef<{ id: number; from: At; at: At; far: boolean } | null>(null), dragged = useRef(false), byKey = useRef(false), hand = useRef<HTMLElement | null>(null);
 
   const settle = useCallback(() => {
     if (pull.current) return;
@@ -58,36 +59,35 @@ export default function OneSign() {
   const open = rows.map((r) => (r.open ? r.side : '')).join('');
   useLayoutEffect(() => { settle(); const later = window.setTimeout(settle, 320); return () => window.clearTimeout(later); }, [settle, open, rows.length]);
   useEffect(() => {
-    let frame = 0;
-    const again = (): void => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (document.documentElement.getAttribute('data-wz-writing') !== 'true') { setArc(null); settle(); } }); };
+    let soon = 0;
+    const again = (): void => { if (!soon) soon = window.setTimeout(() => { soon = 0; if (document.documentElement.getAttribute('data-wz-writing') !== 'true') { setArc(null); settle(); } }, 30); };
     const stage = host.current?.closest('.desk-frame')?.querySelector('.desk-frame-stage');
     const beside = new MutationObserver(again);
     if (stage) beside.observe(stage, { attributes: true, attributeFilter: ['data-split', 'data-yield'] });
     window.addEventListener('resize', again); document.addEventListener('wz-board-moved', again); document.addEventListener('wz-rail-popout', again);
-    return () => { cancelAnimationFrame(frame); beside.disconnect(); window.removeEventListener('resize', again); document.removeEventListener('wz-board-moved', again); document.removeEventListener('wz-rail-popout', again); };
+    return () => { window.clearTimeout(soon); beside.disconnect(); window.removeEventListener('resize', again); document.removeEventListener('wz-board-moved', again); document.removeEventListener('wz-rail-popout', again); };
   }, [settle]);
 
-  const shut = useCallback((back: boolean) => { setArc(null); if (back) button.current?.focus({ preventScroll: true }); }, []);
-  // while the arc stands: Esc, a press elsewhere, or a letter to her Page puts it away
+  const shut = useCallback((back: boolean) => { setArc(null); if (back) (byKey.current ? button.current : hand.current?.isConnected ? hand.current : button.current)?.focus({ preventScroll: true }); }, []);
+  // while the arc stands a press elsewhere puts it away
   useEffect(() => {
     if (!arc) return undefined;
-    const key = (e: KeyboardEvent): void => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); } else if (!host.current?.contains(e.target as Node)) shut(false); };
     const down = (e: PointerEvent): void => { if (!host.current?.contains(e.target as Node)) shut(false); };
-    document.addEventListener('keydown', key, true); document.addEventListener('pointerdown', down, true);
-    return () => { document.removeEventListener('keydown', key, true); document.removeEventListener('pointerdown', down, true); };
+    document.addEventListener('pointerdown', down, true);
+    return () => { document.removeEventListener('pointerdown', down, true); };
   }, [arc, shut]);
-  useEffect(() => { if (arc && byKey.current) host.current?.querySelector<HTMLElement>('[data-sign-of]')?.focus({ preventScroll: true }); }, [arc]);
+  useEffect(() => { if (arc) (byKey.current ? host.current?.querySelector<HTMLElement>('[data-sign-of]') : button.current)?.focus({ preventScroll: true }); }, [arc]);
 
   const items = rows.flatMap((r) => r.items.filter((i) => !i.disabled && !i.locked).map((i) => ({ row: r, id: i.id, word: typeof i.label === 'string' ? i.label : document.getElementById(`${r.idPrefix}-tab-${i.id}`)?.textContent?.trim() || i.id })));
   const press = (): void => {
     if (dragged.current) { dragged.current = false; return; }
     if (openRow) { openRow.press(openRow.value); return; }
-    if (arc) { shut(false); return; }
+    if (arc) { shut(true); return; }
     if (!at) return;
     const font = `500 15px ${getComputedStyle(button.current as HTMLElement).fontFamily}`;
     setArc(arcFor(at, items.map((i): Sign => ({ id: i.id, side: i.row.side, name: widthOf(i.word, font) })), window.innerWidth, window.innerHeight, inTheWay(true)));
   };
-  const down = (e: React.PointerEvent<HTMLButtonElement>): void => { if (e.button !== 0 || !at) return; byKey.current = false; dragged.current = false; pull.current = { id: e.pointerId, from: { x: e.clientX, y: e.clientY }, at, far: false }; e.currentTarget.setPointerCapture(e.pointerId); };
+  const down = (e: React.PointerEvent<HTMLButtonElement>): void => { if (e.button !== 0 || !at) return; byKey.current = false; dragged.current = false; if (!arc && !host.current?.contains(document.activeElement)) hand.current = document.activeElement as HTMLElement | null; pull.current = { id: e.pointerId, from: { x: e.clientX, y: e.clientY }, at, far: false }; e.currentTarget.setPointerCapture(e.pointerId); };
   const move = (e: React.PointerEvent<HTMLButtonElement>): void => {
     const p = pull.current; if (!p || p.id !== e.pointerId) return;
     const dx = e.clientX - p.from.x, dy = e.clientY - p.from.y;
@@ -106,6 +106,7 @@ export default function OneSign() {
   };
   const walk = (e: React.KeyboardEvent<HTMLDivElement>): void => {
     if (!arc) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); return; }
     const all = [...(host.current?.querySelectorAll<HTMLElement>('[data-sign-of]') ?? [])], i = all.indexOf(document.activeElement as HTMLElement), n = all.length;
     const to = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
     if (to >= 0 && n) { e.preventDefault(); all[to].focus({ preventScroll: true }); } else if (e.key === 'Tab') shut(false);
