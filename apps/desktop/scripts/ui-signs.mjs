@@ -51,9 +51,9 @@ const sheet = ([look, on, name, w, k, chrome, content]) => { const set = (a, b) 
 :root:not(#_)${on}{ ${set(`'${name}', ${chrome}`, `'${name}', ${content}`)} }
 /* what she writes in keeps its own letters, and a speed ("1.5×") is a word */
 :root:not(#_)${on} ${WRITES}{ ${set(chrome, content)} --font-ui:${chrome}; }
-/* a button nobody gave a letter to stands in the browser's own (Arial), and so did its ×: the least of all rules, so any other wins. The Font button in Export stands in the face it names; its arrow does not */
+/* a button nobody gave a letter to stands in the browser's own (Arial), and so did its ×: the least of all rules, so any other wins. The Font button in Export stands in the face it names, and Arbor's folds there in the book's own letter; their arrows do not */
 :where(:root${on}) button{ font-family:var(--font-ui); }
-:root:not(#_)${on} .wz-export-face > i{ font-family:var(--font-ui); }
+:root:not(#_)${on} :is(.wz-export-face, .wz-export-fold) i[aria-hidden]{ font-family:var(--font-ui); }
 `; };
 const SAYS = 'Written by scripts/ui-signs.mjs, which says why and what is in it: × ✕ ▾ ⌄ ▸ ▴ and nothing else. Change it there, not here.', to = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'styles');
 fs.writeFileSync(path.join(to, 'nomad-marks.css'), `/* NOMAD'S SIGNS, DRAWN. ${SAYS} */\n${sheet(LOOKS[0])}`);

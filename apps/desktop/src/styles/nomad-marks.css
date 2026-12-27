@@ -3,6 +3,6 @@
 :root:not(#_)[data-nomad][data-nomad-land][data-theme='nomad']{ --font-chromeLabel:'Nomad Marks', 'Figtree Variable', system-ui, sans-serif; --font-contentLabel:'Nomad Marks', 'Figtree Variable', system-ui, sans-serif; }
 /* what she writes in keeps its own letters, and a speed ("1.5×") is a word */
 :root:not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-note-box, .wz-notes-here-blank, .wz-who-bio, .wz-who-name, .board-popup-editor, .board-text, .wz-tagview-text, .wz-noteshome-text, .wz-read-rate, .wz-anim-speed){ --font-chromeLabel:'Figtree Variable', system-ui, sans-serif; --font-contentLabel:'Figtree Variable', system-ui, sans-serif; --font-ui:'Figtree Variable', system-ui, sans-serif; }
-/* a button nobody gave a letter to stands in the browser's own (Arial), and so did its ×: the least of all rules, so any other wins. The Font button in Export stands in the face it names; its arrow does not */
+/* a button nobody gave a letter to stands in the browser's own (Arial), and so did its ×: the least of all rules, so any other wins. The Font button in Export stands in the face it names, and Arbor's folds there in the book's own letter; their arrows do not */
 :where(:root[data-nomad][data-nomad-land][data-theme='nomad']) button{ font-family:var(--font-ui); }
-:root:not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-export-face > i{ font-family:var(--font-ui); }
+:root:not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-export-face, .wz-export-fold) i[aria-hidden]{ font-family:var(--font-ui); }

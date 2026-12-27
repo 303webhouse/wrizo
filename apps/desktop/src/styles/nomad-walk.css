@@ -284,11 +284,8 @@
 :root[data-nomad][data-theme='nomad'] .wz-world .wz-world-row[data-followed] .wz-world-portrait{ box-shadow:0 0 0 2.5px var(--wz-follow-row, var(--nomad-act)); }
 /* KEYBOARD SHORTCUTS: a key is a small fill, not a box */
 :root[data-nomad][data-theme='nomad'] .wz-keys kbd{ border:0; border-radius:5px; line-height:19px; background:var(--nomad-tone-over); color:var(--nomad-ink); }
-/* IMPORT A DRAFT OPENS A FILE */
-:root[data-nomad][data-theme='nomad'] .wz-import-file .wz-import-open, :root[data-nomad][data-theme='nomad'] .wz-folder .wz-file-kinds .wz-export-btn{ border-color:transparent; border-radius:999px; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
-:root[data-nomad][data-theme='nomad'] .wz-export.wz-folder .wz-file-kinds .wz-export-btn[aria-checked='true']{ border-color:transparent; background:var(--nomad-lit); box-shadow:0 0 0 1.5px var(--nomad-act); color:var(--nomad-act-word); }
+/* IMPORT: what it holds when a folder is opened. Its page and its file door are gone: the Import window (reorg/importWindow) wears the Export window's dress (taken out Dec 27, Fable) */
 :root[data-nomad][data-theme='nomad'] .wz-folder-cols .wz-file-sections{ border-radius:0; background:var(--nomad-tone); }
-:root[data-nomad][data-theme='nomad'] .wz-import-drop span{ border-radius:0; color:var(--nomad-ink); }
 /* THE BRUSHES: their groups stand apart by air, not by lines */
 :root[data-nomad][data-theme='nomad'] .wz-ink-tip-group{ border-left-color:transparent; }
 /* A BOARD THAT PLAYS: its marks in circles */
@@ -296,19 +293,5 @@
 :root[data-nomad][data-theme='nomad'] .wz-anim .wz-anim-bar .wz-anim-mark:is(:hover, :focus-visible):not(:disabled){ background:var(--nomad-tone); }
 :root[data-nomad][data-theme='nomad'] .wz-anim .wz-anim-bar .wz-anim-mark:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-anim{ --choice:var(--nomad-act); }
-/* the import page: her draft on a fill, the kinds in fills with the chosen one ringed, its act in ink; no outline and no glow (they were the night's orange by day too) */
-:root[data-nomad][data-theme='nomad'] .import-draft .import-textarea{ border-color:transparent; border-radius:0; background:var(--nomad-tone); color:var(--nomad-ink); }
-:root[data-nomad][data-theme='nomad'] .import-draft .import-textarea:is(:focus, :focus-visible){ border-color:transparent; outline:1.5px solid var(--nomad-act); outline-offset:0; }
-:root[data-nomad][data-theme='nomad'] .import-draft .import-kind{ border-color:transparent; border-radius:0; background:var(--nomad-tone); }
-:root[data-nomad][data-theme='nomad'] .import-draft .import-kind:is(:hover, :focus-visible){ background:var(--nomad-tone-over); }
-:root[data-nomad][data-theme='nomad'] .import-draft .import-kind.sel{ border-color:transparent; background:var(--nomad-lit); box-shadow:0 0 0 1.5px var(--nomad-act); }
-:root[data-nomad][data-theme='nomad'] .import-draft .import-kind.sel .import-kind-label{ color:var(--nomad-act-word); }
-:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .import-draft .import-kind.sel .import-kind-label{ color:var(--nomad-ink); }   /* by day a chosen thing keeps its words in ink and wears the act color on its ring (Fable, Dec 19): the act color read 4.38 here (Fable, Dec 25) */
-:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass{ border:0; border-radius:999px; box-shadow:none; background:var(--nomad-ink); color:var(--nomad-ground); }
-:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass:is(:hover, :active):not(:disabled){ background:color-mix(in srgb, var(--nomad-ink) 86%, var(--nomad-ground)); color:var(--nomad-ground); }
-:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass:disabled{ background:var(--nomad-tone); color:var(--nomad-muted); }
-:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass.wz-import-open{ background:var(--nomad-tone-over); color:var(--nomad-ink); }
-:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass.wz-import-open:is(:hover, :active){ background:var(--nomad-lit-over, var(--nomad-tone-over)); color:var(--nomad-ink); }
-:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
 /* the three marks and Comment go to a second line where the menu is narrow (a script's, on a laptop, cut Comment) */
 :root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-marks-colours{ flex-wrap:wrap; }
