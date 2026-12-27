@@ -166,13 +166,15 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
     return () => { live = false; };
   }, [way, doc, offKey, plan, attachKey, none, cover, format.coverFirst]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Word's pages once she has set the file otherwise than her Pages, or where not every Section goes: the count at the page's foot no longer says them, so they are laid (reorg/countDoc.ts)
+  // Word's pages once she has set the file otherwise than her Pages, or where not every Section goes: the count at the page's foot no longer says them, so they are laid (reorg/countDoc.ts).
+  // Laid too where no count stands at the foot (no writing surface is up: her Title Page, an Index), so the window says as many pages there as the file has
+  const footCounts = breaks.version > 0 && breaks.id === entryId;
   useEffect(() => {
     let live = true;
-    if (way !== 'docx' || !read || none || (!isFormatted(format) && !thinned)) { setLaid(0); return undefined; }
+    if (way !== 'docx' || !read || none || (!isFormatted(format) && !thinned && footCounts)) { setLaid(0); return undefined; }
     const later = window.setTimeout(() => { void countDoc(entryId, ids ?? read.parts.map((p) => p.id), () => !live, (parts) => formattedRun(parts, headed, read.book ?? 0)).then((c) => { if (live && c) setLaid(c.paged.total); }); }, 120);
     return () => { live = false; window.clearTimeout(later); };
-  }, [way, read, headed, offKey, none]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [way, read, headed, offKey, none, footCounts]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // HER DRAWING IN THE PICTURES OF WORD, THE WEB PAGE AND THE E-BOOK (Fable, Dec 25, 11:45): her work with each mark as a picture after its paragraph, measured and drawn once the way is chosen
   const [drawnOn, setDrawnOn] = useState<{ from: PubDoc; made: PubDoc } | null>(null);
@@ -237,9 +239,9 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   const own = doc.name.trim();
   const typed = name.trim();
   const picked = WAYS.find((w) => w.id === way)!;
-  // the head's page count: the PDF's own pages; for Word the count at the page's foot, or the laid one where her file differs from her Pages; nothing where the Plan or an asset is added
+  // the head's page count: the PDF's own pages; for Word the count at the page's foot, or the laid one where her file differs from her Pages or no count stands there; nothing where the Plan or an asset is added
   const front = shown?.[0]?.cover ? 1 : 0;   // her cover is no page of the writing: neither the head nor the arrows count it
-  const count = submitting || way === 'pdf' ? Math.max(0, (shown?.length ?? 0) - front) : way === 'docx' && !shows && (isFormatted(format) || thinned) ? (!plan && !attached.size ? laid : 0) : way === 'docx' && !shows && breaks.version > 0 && breaks.id === entryId && !plan && !attached.size ? breaks.total : 0;
+  const count = submitting || way === 'pdf' ? Math.max(0, (shown?.length ?? 0) - front) : way === 'docx' && !shows && !plan && !attached.size ? (isFormatted(format) || thinned || !footCounts ? laid : breaks.total) : 0;
 
   const choose = (w: Way) => {
     unrest();

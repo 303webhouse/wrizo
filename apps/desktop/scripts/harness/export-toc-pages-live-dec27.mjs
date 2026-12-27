@@ -50,7 +50,8 @@ function pdfPages(b) {
   });
 }
 const pdfContents = (pages) => Object.fromEntries((pages.find((p) => p.includes('Table of Contents')) ?? []).map((l) => l.match(/^(.*?)\s*\.{3,}\s*(\d+)$/)).filter(Boolean).map((m) => [m[1].trim(), Number(m[2])]));
-const wordContents = (xml) => Object.fromEntries(Array.from(xml.matchAll(/<w:p>([\s\S]*?)<\/w:p>/g), (m) => Array.from(m[1].matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g), (t) => t[1])).filter((w) => w.length >= 1 && (w[0] === A || w[0] === B)).map((w) => [w[0], /^\d+$/.test(w[1] ?? '') ? Number(w[1]) : null]));
+// (its own lines alone, told by their dot leader: a poem's first line is also its name there, and the poem's own paragraph says no page)
+const wordContents = (xml) => Object.fromEntries(Array.from(xml.matchAll(/<w:p>([\s\S]*?)<\/w:p>/g), (m) => m[1]).filter((p) => p.includes('w:leader="dot"')).map((p) => Array.from(p.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g), (t) => t[1])).filter((w) => w.length >= 1 && (w[0] === A || w[0] === B)).map((w) => [w[0], /^\d+$/.test(w[1] ?? '') ? Number(w[1]) : null]));
 
 try {
   await withHarness(async (app) => {
