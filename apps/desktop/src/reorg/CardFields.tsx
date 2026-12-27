@@ -283,7 +283,10 @@ function CardMark({ mark }: { mark: Mark }) {
 }
 
 /** The portrait (a Person), the crest (a House) or the picture (a Place, wider than tall) at the Card's left; her initial where there is none. A press shows the Board's pictures, to set it or take it back. */
-export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: Box; apply: CardFieldsProps['apply']; boardId: string }) {
+// a person with no name yet: a plain head where the portrait will stand, never a dot
+const BLANK_HEAD = <svg className="wz-cf-head" viewBox="0 0 24 24" width="58%" height="58%" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.4" r="4.6" /><path d="M3.2 22c.6-5 4.200-7.400 8.800-7.400s8.200 2.400 8.800 7.400z" /></svg>;
+
+export function CardFace({ boxes, card, apply, boardId, unwritten }: { boxes: Box[]; card: Box; apply: CardFieldsProps['apply']; boardId: string; /** nothing of it is on the Board yet: it has no screen of its own to go to */ unwritten?: boolean }) {
   const { t } = useDeskLexicon();
   const [open, setOpen] = useState(false);
   const row = rowsOfCard(boxes, card).find((r) => isPictureField(r.id));
@@ -297,12 +300,12 @@ export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: 
   const tried = useTriedShape();   // a shape tried on from the tray (Silhouettes): her own picture is back the moment she points away
   // the way to her whole screen (reorg/character/): a small mark at the portrait's corner, where the theme is dressed for it
   const theme = useTheme(), navigate = useNavigate(), { pathname } = useLocation();
-  const full = !!kind && screenOn(kind, theme) && (
+  const full = !unwritten && !!kind && screenOn(kind, theme) && (
     <button type="button" className="wz-cf-full" data-card-full="" aria-label={t('whoFull')} title={t('whoFull')} onClick={(e) => { flushNow(); const at = splitPageNow(); if (at) { openSplit(at, { entryId: fromCharacter(boardId, card.id) }); return; } goingIn(pathname, e.currentTarget.parentElement); navigate(characterPath(boardId, card.id)); }}>
       <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13.500 2.500 9 7M6.500 13.500h-4v-4M2.500 13.500 7 9" /></svg>
     </button>
   );
-  const own = url ? <img src={url} alt={name} draggable={false} /> : asked ? <span className="wz-cf-asked">{asked}</span> : <span aria-hidden="true">{initial}</span>;
+  const own = url ? <img src={url} alt={name} draggable={false} /> : asked ? <span className="wz-cf-asked">{asked}</span> : kind === 'person' && !boardName(card.text, '').trim() ? BLANK_HEAD : <span aria-hidden="true">{initial}</span>;
   // a person kept from the tray stands where a picture would (store/keptPerson.ts); one tried on from the tray stands over either, only while she is pointed at
   const picture = kind === 'person' && tried ? <TriedFigure html={tried.html} /> : <KeptFigure value={value} of={boardId} className="wz-cf-tried" fallback={own} />;
   if (!row) return <div className="wz-cf-face" data-card-face="" data-face-kind={kind}><span className="wz-cf-face-open">{picture}</span>{full}</div>;
