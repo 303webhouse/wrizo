@@ -3795,6 +3795,7 @@ export const CANONICAL_CHROME = {
   // Yesterday, 1950 to 1999, and a beast's own fur color (INK; L131)
   facesFurColor: "Fur Color",
   facesAllFifty: "All Fifty Years",
+  facesOtherWorlds: "Other Worlds",
   facesDecade: "Decade",
   facesFifties: "The Fifties",
   facesSixties: "The Sixties",

@@ -3,6 +3,7 @@
 //   Y2 in Whole everybody has a line of words under their feet, and the one being changed at the picture's foot; it goes when she changes their clothes
 //   Y3 Yesterday's clothes stand under their decades, All Fifty Years last, with the years small under a name
 //   Y4 a wolf has a Fur Color of its own and no Hair Color; kept, the Card holds it
+//   Y5 Keep is a filled press, Roll plain beside it, and a chosen heading keeps its line (6:26 am)
 // Run: node scripts/harness/faces-yesterday-dec27.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +12,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 4;
+const checks = [], EXPECTED = 5;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const T = '2026-04-01T00:00:00.000Z';
 const boxes = [{ id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: T, cardKindDef: { id: 'person', name: 'Person', fields: [{ id: 'portrait', name: 'Portrait', type: 'link' }] } },
@@ -65,7 +66,7 @@ await withHarness(async (app) => {
   const gone = await ev("!document.querySelector('[data-faces-line]')");
   ok('Y2: a line of words under everybody, and at the picture\'s foot for the one being changed; it goes when she changes their clothes', walk.n >= 8 && walk.lines.length === walk.n && walk.lines.some((l) => /197\d/.test(l)) && !!big && clear && gone, { walk, big, clear, gone });
   const tensAt = lists.kinds.indexOf('The Fifties');
-  ok('Y3: Yesterday\'s clothes stand under their decades, All Fifty Years after them, with the years small under a name', tensAt === 0 && lists.kinds.indexOf('The Nineties') === 4 && lists.kinds.indexOf('All Fifty Years') === 5 && lists.years.length > 0 && lists.years.every((y) => /^19\d\d(–\d\d)?$/.test(y)), lists);
+  ok('Y3: Yesterday\'s clothes stand under their decades, All Fifty Years after them, with the years small under a name', tensAt === 0 && lists.kinds.indexOf('The Nineties') === 4 && lists.kinds.indexOf('All Fifty Years') === 5 && lists.kinds.at(-1) === 'Other Worlds' && !lists.kinds.includes('Today') && lists.years.length > 0 && lists.years.every((y) => /^19\d\d(–\d\d)?$/.test(y)), lists);
 
   await pressAt('[data-faces-roll]', 900);
   await pressAt('[data-faces-look="face"]', 600);
@@ -78,6 +79,8 @@ await withHarness(async (app) => {
   const color = await ev("[...document.querySelectorAll('[data-faces-pick]')].find((x) => x.getAttribute('aria-pressed') !== 'true')?.getAttribute('data-faces-pick') ?? null");
   await pressAt(`[data-faces-pick="${color}"]`, 900);
   await frame('wolf-fur-color-1366');
+  const presses = await ev("(() => { const look = (s) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return { fill: c.backgroundColor, ink: c.color }; }; return { keep: look('[data-faces-keep]'), roll: look('[data-faces-roll]'), heading: look('[data-faces-part][aria-pressed=\"true\"]') }; })()");
+  ok('Y5: Keep is a filled press, Roll plain beside it, and the chosen heading is not filled', !!presses.keep && presses.keep.fill !== presses.roll.fill && presses.heading.fill === presses.roll.fill && presses.keep.fill !== presses.keep.ink, presses);
   await pressAt('[data-faces-keep]', 900);
   await sleep(2600); await ev('window.wrizoFlushNow?.(); null'); await sleep(300);
   const kept = await ev("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'yy')?.boxes.find((b) => b.id === 'fen')?.fields?.portrait?.face ?? null");

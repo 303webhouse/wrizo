@@ -14,7 +14,7 @@ import { bringAll, bringWorlds, hasWorld, hereWorlds } from './kitPieces';
 import { canKeepHand, castHandOf, HANDS_OPEN, keepCastHand } from '../../store/castHand';
 import { drawFigure, figurePlaces } from '../../people/figure';
 import { holdUndo } from './keptUndo';
-import { atEase, choicesFor, DECADES, decadeOf, lineOf, undresses, faceBox, fillFrame, frameOf, howMany, isChosen, nearFrame, partsFor, say, sortOrder, walkIn, walkNear, wholeAt, worlds, years, type Choice, type Cut, type FaceBox, type Frame, type Look, type Part, type PartDef, type World } from './walk';
+import { atEase, choicesFor, DECADES, decadeOf, foldKinds, worldOfHeading, lineOf, undresses, faceBox, fillFrame, frameOf, howMany, isChosen, nearFrame, partsFor, say, sortOrder, walkIn, walkNear, wholeAt, worlds, years, type Choice, type Cut, type FaceBox, type Frame, type Look, type Part, type PartDef, type World } from './walk';
 import { topOf } from './topOf';
 import { paintSoon } from './paintQueue';
 import { hintsOf } from './cardHints';
@@ -171,10 +171,15 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
   const wornSort = all.find((c) => c.on)?.sort ?? (all.some((c) => c.on) ? '' : kinds[0]);
   const open = now && sorts[now.id] !== undefined && kinds.includes(sorts[now.id]!) ? sorts[now.id]! : wornSort;
   const choices = sorted ? all.filter((c) => (c.sort ?? '') === open || !!c.also?.includes(open!)) : all;
+  // her own world's headings, the rest behind Other Worlds (which stands open while one of them is the chosen one)
+  const folded = foldKinds(kinds, world !== 'any' ? world : worldOfHeading(wornSort ?? '') ?? 'today');
+  const [others, setOthers] = useState<Partial<Record<Part, boolean>>>({});
+  const spread = !!now && (!!others[now.id] || folded.others.includes(open!));
+  const heading = (k: string) => <button key={k || 'anywhere'} type="button" className="wz-faces-chip" data-faces-sort={k} aria-pressed={open === k} onClick={() => setSorts((s) => ({ ...s, [now!.id]: k }))}>{k === '' ? t('facesAnywhere') : SORT_WORD[k] ? t(SORT_WORD[k]!) : WORLDS[k] ?? k}</button>;
   // a row of worlds, words or sorts that is longer than its box opens with the chosen one in sight (a phone, a narrow window): the row alone moves
-  const worldRow = useRef<HTMLSpanElement>(null), sortRow = useRef<HTMLDivElement>(null), partRow = useRef<HTMLDivElement>(null);
+  const worldRow = useRef<HTMLSpanElement>(null), sortRow = useRef<HTMLDivElement>(null), otherRow = useRef<HTMLDivElement>(null), partRow = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    for (const row of [worldRow.current, partRow.current, sortRow.current]) {
+    for (const row of [worldRow.current, partRow.current, sortRow.current, otherRow.current]) {
       const chip = row?.querySelector('[aria-pressed="true"]');
       if (!row || !chip || row.scrollWidth <= row.clientWidth) continue;
       const r = row.getBoundingClientRect(), c = chip.getBoundingClientRect();
@@ -264,9 +269,10 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
               </div>
               {sorted && now && (
                 <div className="wz-faces-sorts" ref={sortRow} role="group" aria-label={called(now.id)}>
-                  {kinds.map((k) => <button key={k || 'anywhere'} type="button" className="wz-faces-chip" data-faces-sort={k} aria-pressed={open === k} onClick={() => setSorts((s) => ({ ...s, [now.id]: k }))}>{k === '' ? t('facesAnywhere') : SORT_WORD[k] ? t(SORT_WORD[k]!) : WORLDS[k] ?? k}</button>)}
+                  {folded.row.map((k) => (k === 'other' ? <button key="other" type="button" className="wz-faces-chip" data-faces-sort="other" aria-expanded={spread} onClick={() => setOthers((o) => ({ ...o, [now.id]: !spread }))}>{t('facesOtherWorlds')}</button> : heading(k)))}
                 </div>
               )}
+              {sorted && now && spread && <div className="wz-faces-sorts wz-faces-others" ref={otherRow} role="group" aria-label={t('facesOtherWorlds')}>{folded.others.map(heading)}</div>}
               {now && (
                 <div className="wz-faces-picks" data-faces-picks={now.id} data-look={look} role="group" aria-label={called(now.id)} onKeyDown={arrows}>
                   {choices.map((c, i) => {

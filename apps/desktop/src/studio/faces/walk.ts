@@ -72,6 +72,14 @@ export const worlds = (): World[] => ['any', ...Object.keys(WORLDS).filter((w) =
 const dealtFrom = (W: World, seed: number, deck?: readonly World[]): World => (W === 'today' && WORLDS.everywhere && (!deck || deck.includes('everywhere')) && ((seed % 3) + 3) % 3 !== 0 ? 'everywhere' : W);
 const CHOSEN_ONLY = ['convict', 'rags'];   // chosen, never dealt (Fable's line of Dec 26; the kit says so itself by morning)
 
+// A LONG ROW OF HEADINGS FOLDS (Fable, Dec 27, 6:26 am): her own world's headings (Yesterday's decades, Today's four), then any other word of the list (Anywhere), then Other Worlds, which opens the rest under it
+export const worldOfHeading = (k: string): World | null => (['The Fifties', 'The Sixties', 'The Seventies', 'The Eighties', 'The Nineties', 'fifty'].includes(k) ? 'yesterday' : ['today', 'work', 'lands', 'day'].includes(k) ? 'today' : k && WORLDS[k] ? k : null);
+export function foldKinds(kinds: readonly string[], mine: World): { row: string[]; others: string[] } {
+  const own = kinds.filter((k) => worldOfHeading(k) === mine), others = kinds.filter((k) => { const w = worldOfHeading(k); return !!w && w !== mine; });
+  if (!own.length || !others.length) return { row: [...kinds], others: [] };
+  return { row: [...own, ...kinds.filter((k) => !worldOfHeading(k)), 'other'], others };
+}
+
 /** a list's sorts in the order she reads them: clothes sorted by world stand as the walk's worlds do, the open one ("Anywhere", '') first; any other sort keeps the kit's order */
 export function sortOrder(kinds: readonly string[]): string[] {
   // Yesterday's lists go by decade, the earliest first, what was worn all through last

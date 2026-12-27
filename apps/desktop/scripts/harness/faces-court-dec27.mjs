@@ -69,6 +69,7 @@ await withHarness(async (app) => {
 
   const wall = await ev("[...document.querySelectorAll('[data-faces-pick]')].map((b) => { const n = b.querySelector('.wz-faces-name'), s = getComputedStyle(n), note = b.querySelector('.wz-faces-note'); return { cut: n.scrollWidth > n.clientWidth + 1 || s.textOverflow === 'ellipsis', note: !!note && getComputedStyle(note).visibility === 'visible', on: b.getAttribute('aria-pressed') === 'true' }; })");
   ok('CT8: names stand whole, and only the one they have on shows its second line', wall.length >= 5 && wall.every((w) => !w.cut) && wall.some((w) => w.on && w.note) && wall.every((w) => w.note === w.on), { n: wall.length, cut: wall.filter((w) => w.cut).length, notes: wall.filter((w) => w.note).length });
+  await pressAt('[data-faces-sort="other"]'); await sleep(500);   // (the other worlds' headings stand behind Other Worlds since 6:26)
   await pressAt('[data-faces-sort="noir"]'); await sleep(900);
   const noir = await ev("[...document.querySelectorAll('[data-faces-pick]')].map((b) => [b.getAttribute('data-faces-pick'), b.getAttribute('title')])");
   ok('CT4: a dress with a second home is offered under Noir too', noir.some(([id]) => id === 'qipao') && noir.some(([, title]) => title === 'Qipao, about 1925'), noir.slice(0, 40).map(([id]) => id));
@@ -78,7 +79,9 @@ await withHarness(async (app) => {
   await pressAt('[data-faces-part="coat"]'); await sleep(700);
   await pressAt('[data-faces-part="top"]'); await sleep(900);
   const row = await ev("(() => { const r = document.querySelector('.wz-faces-sorts'), c = r?.querySelector('[aria-pressed=\"true\"]'); if (!r || !c) return null; const a = r.getBoundingClientRect(), b = c.getBoundingClientRect(); return { chip: c.textContent, longer: r.scrollWidth > r.clientWidth, seen: b.left >= a.left - 1 && b.right <= a.right + 1, at: [Math.round(a.left), Math.round(a.right), Math.round(b.left), Math.round(b.right)] }; })()");
-  ok('CT5: in a narrow window the row of worlds over the clothes opens with the chosen one in sight', !!row && row.chip === 'The Court' && row.longer && row.seen, row);
+  // SUPERSEDED (Fable, Dec 27, 6:26 am: a long row of headings folds: her own world's, Anywhere, then Other Worlds: the row is short now). The former line, verbatim:
+  //> ok('CT5: in a narrow window the row of worlds over the clothes opens with the chosen one in sight', !!row && row.chip === 'The Court' && row.longer && row.seen, row);
+  ok('CT5: in a narrow window the chosen heading over the clothes is in sight', !!row && row.chip === 'The Court' && row.seen, row);
   await frame('narrow-560');
 
   await app.emulateDpr(1, 1366, 768); await sleep(700);

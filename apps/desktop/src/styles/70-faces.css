@@ -99,7 +99,10 @@
 .wz-faces .wz-faces-light{ width:42px; height:var(--sz-btn-h); border:1px solid var(--ink-border); border-radius:var(--faces-r); display:grid; place-items:center; }
 .wz-faces .wz-faces-light[aria-pressed='true']{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
 .wz-faces-rest{ flex:1; }
-.wz-faces .wz-faces-keep{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
+/* Keep wears the Export window's filled press, Roll plain beside it: it looked like a chosen heading (Fable, Dec 27, 6:26 am) */
+.wz-faces .wz-faces-keep{ background:var(--text-hi); color:var(--chrome-surface); border:2px solid var(--text-hi); }
+.wz-faces .wz-faces-keep:hover{ border-color:var(--brass); }
+.wz-faces .wz-faces-keep:focus-visible{ border-color:var(--brass); outline:2px solid var(--brass); outline-offset:1px; }
 .wz-faces-kept{ display:inline-flex; align-items:center; gap:12px; white-space:nowrap; }
 /* a narrow or upright screen: the whole of it; he stands on top, the words scroll in a row */
 @media (max-width:899px){
