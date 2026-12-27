@@ -20,12 +20,12 @@ try {
       await app.reload();
       await app.waitFor("!!document.querySelector('[data-reorg-top]') && !document.querySelector('.wz-splash')", { label: route, timeout: 30000 }).catch(() => {});
       await sleep(900);
-      return ev("(() => ({ kind: document.querySelector('[data-reorg-top]')?.getAttribute('data-reorg-top') ?? null, project: document.querySelector('[data-reorg-top] [data-top-name=\"project\"]')?.textContent ?? null, board: document.querySelector('[data-reorg-top] [data-top-name=\"board\"]')?.textContent ?? null, seps: document.querySelectorAll('[data-reorg-top] .reorg-top-sep').length }))()");
+      return ev("(() => ({ kind: document.querySelector('[data-reorg-top]')?.getAttribute('data-reorg-top') ?? null, project: document.querySelector('[data-reorg-top] [data-top-name=\"project\"]')?.textContent ?? null, board: document.querySelector('[data-reorg-top] :is([data-top-name=\"board\"], [data-top-name=\"view\"])')?.textContent ?? null, seps: document.querySelectorAll('[data-reorg-top] .reorg-top-sep').length }))()");
     };
     await at(`/page/${page}`);   // she has been in the Project: the system Boards must not take its name
     for (const [route, word] of [['/journal', 'Notes'], ['/shelf-board', 'Shelf'], ['/trash', 'Trash']]) {
       const got = await at(route);
-      ok(`the ${word} Board says ${word}, alone`, got.kind === 'board' && got.project === null && got.board === word && got.seps === 0, got);
+      ok(`the ${word} Board says ${word}, alone`, got.kind === (word === 'Notes' ? 'notes' : 'board') && got.project === null && got.board === word && got.seps === 0, got);
     }
     const hers = await at('/page/sb-board');
     ok('a Board of hers still names its Project', hers.kind === 'board' && hers.project === 'The Tide Table' && /Harbour Map/.test(hers.board || ''), hers);
