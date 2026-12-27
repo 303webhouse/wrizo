@@ -418,19 +418,12 @@ await withHarness(async (app) => {
   await openPageCategory(app);
   await app.waitFor("!!document.querySelector('.wz-pageface-verb-pin')", { label: 'Page face (pin-leaf probe)' });
   await app.evalJs("document.querySelector('.wz-pageface-verb-pin').click()");
-  // SUCCESSOR (TRUST, Dec 26: Pin to a Board opens the Page acts' own list now: every Board in one list, one press pins). As it stood, verbatim:
-  //> await app.waitFor("!!document.querySelector('.board-sheet')", { label: 'Pin sheet open (leaf probe)' });
-  await app.waitFor("!!document.querySelector('[data-page-act-dialog]')", { label: 'Pin sheet open (leaf probe)' });
-  // SUCCESSOR (TRUST, Dec 26: Pin to a Board opens the Page acts' own list now: every Board in one list, one press pins, so there is no row to open first). As it stood, verbatim:
-  //> await app.evalJs("document.querySelector('.board-dest-row')?.click()");
+  await app.waitFor("!!document.querySelector('.board-sheet')", { label: 'Pin sheet open (leaf probe)' });
+  await app.evalJs("document.querySelector('.board-dest-row')?.click()");
   await sleep(200);
-  // SUCCESSOR (TRUST, Dec 26: Pin to a Board opens the Page acts' own list now: every Board in one list, one press pins). As it stood, verbatim:
-  //> const pinLeafRowsShelf = await app.evalJs("[...document.querySelectorAll('.board-dest-row, .dz-rowtitle')].map(el => el.textContent.trim())");
-  const pinLeafRowsShelf = await app.evalJs("[...document.querySelectorAll('[data-page-act-pick]')].map(el => el.textContent.trim())");
+  const pinLeafRowsShelf = await app.evalJs("[...document.querySelectorAll('.board-dest-row, .dz-rowtitle')].map(el => el.textContent.trim())");
   ok('S1: the Pin sheet\'s own board leaves NEVER list the Shelf Board as a destination', !pinLeafRowsShelf.some((t) => t.includes('Shelf')), JSON.stringify(pinLeafRowsShelf));
-  // SUCCESSOR (TRUST, Dec 26: Pin to a Board opens the Page acts' own list now: every Board in one list, one press pins). As it stood, verbatim:
-  //> await app.evalJs("document.querySelector('.btn-quiet')?.click()");
-  await app.evalJs("document.querySelector('[data-page-act-cancel]')?.click()");
+  await app.evalJs("document.querySelector('.btn-quiet')?.click()");
 
   // Excluded from resume.
   await freshDesk(app, LAPTOP_W, 900);

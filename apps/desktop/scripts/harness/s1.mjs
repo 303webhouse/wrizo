@@ -193,7 +193,9 @@ await withHarness(async (app) => {
   await app.evalJs("__key('3', {ctrl:true})"); // -> character
   await sleep(30);
   await app.typeKeys('bob');
-  await app.evalJs("__key('Escape')"); // dismiss any character-name autocomplete (none known yet, but harmless)
+  // SUCCESSOR (TRUST, Dec 26: with no list open, Escape leaves the editor (the Esc exit, Sep 30) and the Enter after it is lost; it is pressed only when the list is open). As it stood, verbatim:
+  //> await app.evalJs("__key('Escape')"); // dismiss any character-name autocomplete (none known yet, but harmless)
+  if (await app.evalJs("!!document.querySelector('.script-autocomplete')")) await app.evalJs("__key('Escape')");
   await sleep(60);
   await app.evalJs("__key('Enter')"); // commit "bob" -> "BOB"; new el = ENTER_MAP[character] = dialogue
   await sleep(60);
@@ -206,7 +208,9 @@ await withHarness(async (app) => {
   await app.evalJs("__key('3', {ctrl:true})"); // -> character
   await sleep(30);
   await app.typeKeys('bob');
-  await app.evalJs("__key('Escape')"); // dismiss the (now-populated) character autocomplete without accepting
+  // SUCCESSOR (TRUST, Dec 26: with no list open, Escape leaves the editor (the Esc exit, Sep 30) and the Enter after it is lost; it is pressed only when the list is open). As it stood, verbatim:
+  //> await app.evalJs("__key('Escape')"); // dismiss the (now-populated) character autocomplete without accepting
+  if (await app.evalJs("!!document.querySelector('.script-autocomplete')")) await app.evalJs("__key('Escape')");
   await sleep(60);
   const preCommitContd = await app.evalJs('__activeText()');
   ok('no (CONT\'D) suffix before commit (still the raw typed text)', preCommitContd === 'bob', preCommitContd);
