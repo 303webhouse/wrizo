@@ -23,8 +23,8 @@ export function settle(who: Who): Who & { kid: number };
 /** a bust: x, y = the middle of the eye line, k = size (.8 = the size it was drawn at, a frame of 408 x 430) */
 export function draw(ctx: CanvasRenderingContext2D, who: Who, at?: { x?: number; y?: number; k?: number; light?: Light; hand?: Hand; only?: 'head' | 'neck' | null; seed?: number }): void;
 export function toSVG(who: Who, at?: { w?: number; h?: number; k?: number; light?: Light; hand?: Hand; x?: number; y?: number; only?: 'head' | 'neck' | null; seed?: number; ground?: string | null }): string;
-export function places(who: Who, at?: { x?: number; y?: number; k?: number }): Record<Spot, [number, number, number]>;
+export function places(who: Who, at?: { x?: number; y?: number; k?: number; hand?: Hand }): Record<Spot, [number, number, number]>;
 /** a whole person from a seed; `held` = what she has chosen, which stays (`held.world` keeps clothes to that world) */
 export function roll(seed: number | string, held?: Who): Who;
 /** what a hand of its own needs: a linocut stands on a paper of its own */
-export const INNER: { handOf(hand: Hand): { paper?: (who: Who, at: { light: Light; key?: string }) => unknown; paintGround?: (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, paper: unknown) => void } };
+export const INNER: { handOf(hand: Hand): { paper?: (who: Who, at: { light: Light; key?: string }) => unknown; paintGround?: (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, paper: unknown) => void; /** it paints the whole person itself, on its own page */ person?: boolean; /** where to stand somebody for a near picture */ closeUp?: (w: number, h: number, zoom?: number) => { x: number; y: number; k: number } } };
