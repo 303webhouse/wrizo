@@ -19,7 +19,7 @@ const COPY = {
   asked: 'Asked',
   answer: 'Your answer',
   into: 'Put It In',
-  words: "The Card's Words",
+  words: "The Card’s Words",
   add: 'Add',
   drop: 'Drop',
   travels: "This Card, with its fields, and your answers in this sitting go to DeepSeek, a company in China, when you press Interview. Nothing is kept.",
