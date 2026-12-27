@@ -66,4 +66,21 @@
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags > :only-child) .wz-world-words:not(:has(> .wz-world-house)){ padding-top:0; }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags > :only-child) .wz-world-words:not(:has(> .wz-world-house)) > .wz-world-name{ padding-right:5.5em; }
 /* ---------- 8. a person's Card beside her World: Where Did I Say That, What Did You Leave Open, Silhouettes and Faces stand on the fields' own edges (22 px in on both sides, they lined up with nothing) ---------- */
-:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-backdrop.wz-pc-beside .board-popup--face > .wz-said-oncard{ margin-left:0; margin-right:0; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup--face > .wz-said-oncard{ margin-left:0; margin-right:0; }   /* (only there: beside the family chart the same Card is a window with margins, and they ran to its very edges; NOMAD, Dec 27) */
+
+/* ---------- 9. THE ROOMS THE WALK HAD NOT OPENED (NOMAD, Dec 27): the family chart, the Map's trays, What the AI Keeps, a Page's tags. nomad-rooms-late-dec27.mjs ---------- */
+/* the family chart: its years, houses and counts are words like the others; Family and Houses are pale squares, the chosen one has the line; the Card beside it is a window without one */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-pc-born, .wz-pc-house, .wz-pc-count, .wz-pc-strip-head, .wz-dice-over){ text-transform:none; letter-spacing:0; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-pc-mode{ border-color:transparent; background-color:var(--nomad-tone); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-pc-mode[aria-pressed='true']{ border-color:transparent; background-color:var(--nomad-tone); color:var(--nomad-act-word, var(--nomad-act)); box-shadow:inset 0 -2px 0 var(--nomad-act); }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad']:not(:has(.wz-world)) .board-popup-backdrop.wz-pc-beside > .board-popup{ border-color:transparent; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-backdrop.wz-pc-beside :is(.wz-cf-row dt, [data-kind-row] .wz-cf-value){ text-transform:none; letter-spacing:0; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-popup-backdrop.wz-pc-beside .board-popup-write{ border-color:transparent; background-color:var(--nomad-tone); }
+/* the Map's tray of lands has its dress in its own markup */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-terrain-tray]{ border-color:transparent !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-terrain-tray] [data-terrain-tag]{ border-color:transparent !important; padding-left:0 !important; color:var(--nomad-muted) !important; letter-spacing:0 !important; text-transform:none !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-terrain-tray] [data-terrain-back]{ border-color:transparent !important; background-color:var(--nomad-tone) !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-terrain-tray] [data-terrain-kind]{ border-radius:0 !important; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-empty{ font-size:13px; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-tutor-bible-add{ min-width:0; }   /* a circle, as his glyphs have: a width of its own had pulled it into an egg */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-actions-tag-input{ border-color:transparent; background-color:var(--nomad-tone); }

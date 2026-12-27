@@ -208,9 +208,9 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-pgedge-head[data-bare]::before{ background:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist .wz-one-find input{ background:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel[data-category]:not(:has(> .wz-onelist)) > .wz-cascade-panel-head{ padding-left:14px; }
-/* who is in this Section stands on the sand's own color, edge to edge (Fable, Dec 26): these menus pad 20px at their sides and nothing at the top, and the band reached back 16 for both, so it stood in a frame with her first picture cut close */
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here{ margin:0 -20px; background:rgba(203, 156, 104, .15); }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] [data-edge] .wz-cast-here{ background:rgba(190, 140, 78, .2); }
+/* who is in this Section stands on the pane itself, on the edge the rest of Names stands on: the brown band under them was older than Nick's yes to the redraw (Fable, Dec 27, 5:50 am: "one pane"; it was laid Dec 26). The + stays beside the menu's own cross. nomad-rooms-late-dec27.mjs L4 */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here{ margin:0; padding-bottom:0; background:none; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-add{ right:40px; }
 @media (max-width:1599px){ :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here:not([data-blank]){ padding-top:52px; } }
 /* the Map's tools as a Board's here: no pane, at the same place, and words, for no sign of his is drawn for them */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools{ gap:2px; margin-left:0; transform:translateX(-100%); background:none; box-shadow:none; }
