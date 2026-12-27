@@ -4,6 +4,7 @@ import { SHEET_PX } from '../../store/inkSheet';
 import { darkSheetInk, inkColor, renderStroke, setLetterLook } from '../../store/ink';
 import { cardTurnOf } from '../../store/cardShape';
 import { fileUrl } from '../../store/files';
+import { cardTypeStyle } from '../../store/fontRoster';
 import { bareWords } from '../../store/boardSheets';
 import { frameAt, motionAt, type Frame, type Plan, type Rect, type Shot } from '../../store/animatic';
 import type { Box } from '../../types';
@@ -40,14 +41,14 @@ function readable(ink: string, paper: string): string {
 export type Drawable = Pick<Frame, 'shape' | 'sheet' | 'over'>;
 
 /** How they look in a file: white paper and dark ink whatever the theme, as the Board's other files are; each Card keeps its own face and size from the Board. */
-export function printLooks(pages: readonly Drawable[]): Looks {
-  const looks = readLooks(pages, '');
+export function printLooks(pages: readonly Drawable[], wide: number = window.innerWidth): Looks {
+  const looks = readLooks(pages, '', wide);
   const cards = new Map([...looks.cards].map(([id, c]) => [id, { ...c, bg: '#ffffff', ink: PAPER_INK, edge: '#777777', edgeW: 1, radius: 0 }]));
   return { paper: '#ffffff', ink: PAPER_INK, dark: null, family: looks.family, cards };
 }
 
 /** The looks, read off the Board as it stands (a Board in another view has no Card faces to read: the theme's card tokens stand in). */
-export function readLooks(frames: readonly Drawable[], theme: string): Looks {
+export function readLooks(frames: readonly Drawable[], theme: string, wide = 1000): Looks {
   const root = getComputedStyle(document.documentElement);
   const token = (name: string, fallback: string): string => root.getPropertyValue(name).trim() || fallback;
   const family = token('--font-prose', 'Georgia, serif');
@@ -61,18 +62,19 @@ export function readLooks(frames: readonly Drawable[], theme: string): Looks {
   for (const b of frames.flatMap((f) => f.over)) {
     const el = on(b.id, '.board-text');
     const css = el ? getComputedStyle(el) : null;
-    const size = css ? parseFloat(css.fontSize) || 15 : 15;
+    const own = css ? undefined : cardTypeStyle(b.fontFace, b.fontSize);   // a Card not on screen: the face and size she gave it still hold
+    const size = css ? parseFloat(css.fontSize) || 15 : 15 * Number(own?.['--card-type-k'] ?? 1);
     const bg = css && !clear(css.backgroundColor) ? css.backgroundColor : '';   // a Card drawn without paper stays so
     looks.cards.set(b.id, {
       bg,
       ink: readable(css?.color || token('--ink-on-paper', PAPER_INK), bg || looks.paper),
-      family: css?.fontFamily || family,
+      family: css?.fontFamily || own?.fontFamily || family,
       size, weight: css?.fontWeight || '400', style: css?.fontStyle || 'normal',
-      line: css ? parseFloat(css.lineHeight) || size * 1.45 : size * 1.45,
+      line: css ? parseFloat(css.lineHeight) || size * 1.45 : size * 1.6,
       pad: css ? parseFloat(css.paddingLeft) || 8 : 8,
       edge: css && parseFloat(css.borderTopWidth) ? css.borderTopColor : '', edgeW: css ? parseFloat(css.borderTopWidth) || 0 : 0,
       radius: css ? parseFloat(css.borderTopLeftRadius) || 0 : 0,
-      w: el?.offsetWidth || b.w * 1000,
+      w: el?.offsetWidth || b.w * wide,   // the Board's width, where its Cards are not on screen to be measured
       turn: theme === 'nomad' ? cardTurnOf(b) : 0,
     });
   }
