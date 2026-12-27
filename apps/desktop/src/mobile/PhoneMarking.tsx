@@ -54,6 +54,7 @@ export function PhoneMarking({ t, id, words, page }: { t: T; id: string; /** her
   const [says, setSays] = useState('');
   // the phone's own Back closes a comment's box before it moves her anywhere (./backCloses.ts); closing keeps what she wrote in it, by Back as by its own button
   const closing = useRef<() => void>(() => {});
+  const binning = useRef(false);   // binned: the box closes without writing her words back over what is being thrown away
   const shutBox = useBackCloses(anewOn() && (!!writing || !!open), () => closing.current());
   useEffect(() => {
     const on = () => setPicked(words.current ? selectionIn(words.current) : null);
@@ -94,7 +95,7 @@ export function PhoneMarking({ t, id, words, page }: { t: T; id: string; /** her
     setOpen(null);
     if (mine) void change(id, (text, marks) => { const r = setNote(text, marks, mine, said, now()); return r.marks === marks ? null : r.marks; });
   };
-  closing.current = () => { if (writing) setWriting(null); else shut(); };
+  closing.current = () => { if (writing) setWriting(null); else if (binning.current) setOpen(null); else shut(); };
   return (
     <>
       {picked && !writing && !open && (
@@ -125,7 +126,7 @@ export function PhoneMarking({ t, id, words, page }: { t: T; id: string; /** her
               <p className={`mc-mk-words wz-mk wz-mk-${hers.c}`}>{shown(hers.q, 0, hers.q.length) || hers.q}</p>
               <textarea className="mc-text" data-mc-note="" data-curls="" rows={4} maxLength={Math.max(NOTE_CAP, hers.note?.length ?? 0)} aria-label={t('marksBoxLabel')} value={note} onChange={(e) => setNoteText(e.target.value)} />
               <div className="mc-swatches"><Swatches t={t} on={hers.c} pick={(c) => void change(id, (text, marks) => { const r = recolour(text, marks, open, c, now()); return r.act ? r.marks : null; })} /></div>
-              <button type="button" className="mc-btn" data-mc-bin="" onClick={() => { const mine = open; shutBox(); void change(id, (text, marks) => { const r = bin(text, marks, mine, now()); return r.act ? r.marks : null; }); }}>{t('marksBin')}</button>
+              <button type="button" className="mc-btn" data-mc-bin="" onClick={() => { const mine = open; binning.current = true; shutBox(); binning.current = false; void change(id, (text, marks) => { const r = bin(text, marks, mine, now()); return r.act ? r.marks : null; }); }}>{t('marksBin')}</button>
             </div>
           </div>
         </div>
