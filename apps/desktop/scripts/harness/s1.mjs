@@ -364,8 +364,12 @@ await withHarness(async (app) => {
   ok('the ScriptDoc is versioned (v:1)', scriptEntry.script.v === 1);
 
   // -- DoD 6: the jsonb column survives a full reload. -------------------------
-  const scenesBeforeReload = JSON.stringify(scriptEntry.script);
+  // SUCCESSOR (TRUST, Dec 26: the paste above is now taken in, so her last pasted line is committed as the page is left; the doc is read once she has left it). As it stood, verbatim:
+  //> const scenesBeforeReload = JSON.stringify(scriptEntry.script);
+  //> await app.goto('/journal'); // navigate off first — the same unmount-flush-clobber hazard J5 documented
   await app.goto('/journal'); // navigate off first — the same unmount-flush-clobber hazard J5 documented
+  await sleep(900);
+  const scenesBeforeReload = JSON.stringify((await app.localJSON('writer-studio-journal-entries')).find((e) => e.id === scriptId).script);
   await app.reload();
   // B1 S5 — '/journal' now bridges to the Journal Board (pages/Journal.tsx
   // deleted); '.board-canvas' is the settled-post-reload marker there now.
