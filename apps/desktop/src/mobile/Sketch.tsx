@@ -10,7 +10,7 @@ import { Icon, Sign } from './icons';
 import { openPage } from './sendNote';
 
 /** Paint the strokes into the canvas at its own size, in the page's own ink; a colour she picked herself (hex) stays hers. The desk's named inks are not defined on the phone. `top` shifts a drawing that starts above the page. */
-function paint(canvas: HTMLCanvasElement, strokes: readonly Stroke[], top = 0): void {
+function paint(canvas: HTMLCanvasElement, strokes: readonly Stroke[], top = 0, inks = false): void {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
   const dpr = window.devicePixelRatio || 1;
@@ -22,7 +22,8 @@ function paint(canvas: HTMLCanvasElement, strokes: readonly Stroke[], top = 0): 
   ctx.clearRect(0, 0, w, h);
   ctx.translate(0, top * w);
   const ink = getComputedStyle(canvas).color;
-  for (const s of strokes) renderStroke(ctx, s.ink ? { ...s, ink: undefined } : s, w, ink);
+  // in a list her teal and red stay teal and red (the room's own inks, mobile.css); her dark ink, and on a sheet of paper every ink, is the letters' color
+  for (const s of strokes) renderStroke(ctx, !s.ink || (inks && (s.ink === 'sea' || s.ink === 'oxblood')) ? s : { ...s, ink: undefined }, w, ink);
 }
 
 /** Paint again when the canvas changes size (a turned phone), or the dress or the light changes its ink. Returns what stops watching. */
@@ -91,7 +92,7 @@ export function Sketch({ t, place, onLeave }: { t: (term: DeskTermId) => string;
 }
 
 /** A page's drawing, to read: as wide as the phone's page, as tall as it was drawn. */
-export function Drawing({ strokes, label }: { strokes: Stroke[]; label: string }): ReactNode {
+export function Drawing({ strokes, label, inks }: { strokes: Stroke[]; label: string; /** in a list: keep her teal and red */ inks?: boolean }): ReactNode {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     let low = 0, high = 0;
@@ -101,8 +102,8 @@ export function Drawing({ strokes, label }: { strokes: Stroke[]; label: string }
       if (!c) return;
       const tall = Math.ceil((high - low) * c.clientWidth) + 12 + 'px';
       if (c.style.height !== tall) c.style.height = tall;
-      paint(c, strokes, -low);
+      paint(c, strokes, -low, inks);
     });
-  }, [strokes]);
+  }, [strokes, inks]);
   return <canvas ref={canvas} className="mc-drawing" data-drawing role="img" aria-label={label} />;
 }

@@ -14,6 +14,7 @@ import { cardKey, familySvg, mapTitle, packBoards, packSource, type PackBoard, t
 import type { DocxPart } from '../store/proseDoc';
 import { putFigures, type Art, type OutFigure } from '../store/figureOut';
 import { faceOf } from '../store/keptPerson';
+import { castHandOf } from '../store/castHand';
 import { keptFaces, keptWorld, picturesNeeded, PICTURES, SIDECAR, worldNotes, type FolderInput } from '../store/worldFolder';
 import { fileUrl } from '../store/files';
 import type { CardValue } from '../types';
@@ -167,12 +168,12 @@ async function pictureBytes(ref: string): Promise<{ data: Uint8Array; ext: strin
 }
 
 /** A kept Silhouette, or a kept Face, as a picture on white, or null where this copy cannot draw it. The drawing's own code loads only now. */
-async function facePicture(value: CardValue): Promise<Uint8Array | null> {
+async function facePicture(value: CardValue, of: string): Promise<Uint8Array | null> {
   try {
     let url: string;
     const face = faceOf(value);
     if (face) {
-      const drawn = await (await import('../studio/faces/faceBitmap')).faceUrl(face, 'large');
+      const drawn = await (await import('../studio/faces/faceBitmap')).faceUrl(face, 'large', castHandOf(of));
       if (!drawn) return null;
       url = URL.createObjectURL(await (await fetch(drawn)).blob());   // its own address: this one is let go below, the drawn one is kept for the screen
     } else {
@@ -213,7 +214,7 @@ export async function downloadFolder(input: FolderInput, named: string): Promise
   // a Silhouette she kept stands beside her pictures too, so another notes app shows it; her note's properties carry it either way
   const figures = new Map<string, string>();
   for (const f of keptFaces(input, world)) {
-    const data = await facePicture(f.value);
+    const data = await facePicture(f.value, f.board);
     if (!data) continue;
     const what = faceOf(f.value) ? 'Face' : 'Silhouette';
     let path = `${PICTURES}/${f.name} (${what}).png`;

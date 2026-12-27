@@ -8,7 +8,7 @@
 //   D7  no word in the rail, the modes or a menu is under 13 px (two letters in a Project's mark aside)
 //   D8  a script stands on the land too: no paper, two corners a page, land between
 //   D8b no star stands behind a script's words
-//   D9  Customize Nomad holds one switch
+//   D9  Customize Nomad holds two switches, the new land and Transition (one until Dec 26: Transition is Nick's, L128)
 //   D10 the switch off: Nomad's old doors, all of them, and none of this
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 import fs from 'node:fs';
@@ -80,8 +80,9 @@ try {
     }
     await start(1920, 1080); await go('nd'); await ev("document.querySelector('.wz-reorg-rail .wz-strip-item[data-category=theme]')?.click(); null"); await sleep(1100);
     await ev("([...document.querySelectorAll('button')].find((b) => /^\\s*Customize/i.test(b.textContent || '') && b.getClientRects().length))?.click(); null"); await sleep(1100);
-    const custom = await ev("(() => { const d = [...document.querySelectorAll('[role=dialog], .wz-tc, .wz-cascade-panel')].filter((e) => e.getClientRects().length && /Customize/i.test(e.textContent || '')).sort((a, b) => a.textContent.length - b.textContent.length)[0]; return d ? { switches: d.querySelectorAll('[role=switch]').length, words: (d.textContent || '').replace(/\\s+/g, ' ').slice(0, 160) } : null; })()"); await shot('customize');
-    ok('D9 Customize Nomad holds one switch', !!custom && custom.switches === 1, custom);
+    const custom = await ev("(() => { const d = [...document.querySelectorAll('[role=dialog], .wz-tc, .wz-cascade-panel')].filter((e) => e.getClientRects().length && /Customize/i.test(e.textContent || '')).sort((a, b) => a.textContent.length - b.textContent.length)[0]; return d ? { switches: d.querySelectorAll('[role=switch]').length, names: [...d.querySelectorAll('[role=switch]')].map((e) => { const by = e.getAttribute('aria-labelledby'); return (e.getAttribute('aria-label') || (by && document.getElementById(by.split(' ')[0])?.textContent) || e.closest('label, div')?.textContent || '').trim().slice(0, 40); }), words: (d.textContent || '').replace(/\\s+/g, ' ').slice(0, 160) } : null; })()"); await shot('customize');
+    // SUPERSEDED (NOMAD, Dec 27: Transition stands beside it since L128), kept verbatim: ok('D9 Customize Nomad holds one switch', !!custom && custom.switches === 1, custom);
+    ok('D9 Customize Nomad holds two switches, the second named Transition', !!custom && custom.switches === 2 && custom.names.some((n) => /^Transition/.test(n)), custom);
     await go('nd', { land: false }); const off = await ev(DOORS);
     ok('D10 the switch off: the old doors stand and none of this', off.sign >= 1 && off.edge === 0 && off.stars >= 1, { sign: off.sign, edge: off.edge, stars: off.stars });
   });

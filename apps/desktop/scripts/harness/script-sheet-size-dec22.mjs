@@ -137,13 +137,15 @@ await withHarness(async (app) => {
       const front = await ev(PANEL('.wz-sliver-panel'));
       const withFront = await ev(SHEET);
       ok(`MENUS front [${tag}]: the open Front menu stands on no part of the sheet, whose right edge and top stay`,
-        !!front && !!shut && !!withFront && front.right <= withFront.left + 1 && Math.abs(withFront.right - shut.right) <= 1 && Math.abs(withFront.top - shut.top) <= 1,
+        //> (FIX; Fable, Dec 26, 11:20 pm: from 1,100 to 1,600 a menu lies over the sheet's empty margin, never her words; the sheet keeps its width and slides. As it stood:) !!front && !!shut && !!withFront && front.right <= withFront.left + 1 && Math.abs(withFront.right - shut.right) <= 1 && Math.abs(withFront.top - shut.top) <= 1,
+        !!front && !!shut && !!withFront && front.right <= withFront.left + (w >= 1100 && w <= 1600 ? withFront.width * 1.5 / 8.5 : 0) + 1 && (w >= 1100 && w <= 1600 ? Math.abs(withFront.width - shut.width) <= 1 : Math.abs(withFront.right - shut.right) <= 1) && Math.abs(withFront.top - shut.top) <= 1,
         { front, shut: shut && [shut.left, shut.right, shut.top], open: withFront && [withFront.left, withFront.right, withFront.top] });
       await open('machina', 'sz-script', w, h);
       await press('.wz-tutor-grip');
       const back = await ev(PANEL('.wz-tutor-panel'));
       const withBack = await ev(SHEET);
-      ok(`MENUS back [${tag}]: the open Back menu stands on no part of the sheet`, !!back && !!withBack && back.left >= withBack.right - 1, { back, sheet: withBack && [withBack.left, withBack.right] });
+      //> (FIX; Fable, Dec 26, 11:20 pm: from 1,100 to 1,600 a menu lies over the sheet's empty margin, never her words; the sheet keeps its width and slides. As it stood:) ok(`MENUS back [${tag}]: the open Back menu stands on no part of the sheet`, !!back && !!withBack && back.left >= withBack.right - 1, { back, sheet: withBack && [withBack.left, withBack.right] });
+      ok(`MENUS back [${tag}]: the open Back menu stands on none of her words`, !!back && !!withBack && back.left >= withBack.right - (w >= 1100 && w <= 1600 ? (withBack.right - withBack.left) / 8.5 : 0) - 1, { back, sheet: withBack && [withBack.left, withBack.right] });
       await press('.wz-tutor-grip');
     }
   }

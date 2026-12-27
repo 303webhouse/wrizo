@@ -34,6 +34,7 @@ import { markersIn, readNotes, type NoteKind } from './footnotes';
 import { putNotesBack, switchSections, type NoteTexts } from './noteActs';
 import { pageTypeStyle } from '../store/fontRoster';
 import { wantNote } from './noteJump';
+import { bringInSightSoon } from './inSight';
 import { movingToSection, NEW_SECTION, takeSectionName, wantSectionName } from './menuCarry';
 import {
   ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, putBackParts, restoreOrder, runOf, setPartColor, setPartLevel, trashFacts, trashToken, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
@@ -326,14 +327,9 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu, foo
     navigate(unbornHref({ binderId: into, structure: latest.pageType === 'script' ? 'screenplay' : null, partName: '' }));   // SCRIPT #5: a new Part follows the page she is on
   };
   // AFTER SPLIT THE SECTION SHE IS ON IS IN SIGHT (Fable, Dec 26: it is the very moment she looks there): the list alone is moved, never her page
-  const showHere = () => window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-    const row = listRef.current?.querySelector<HTMLElement>('[data-part-row].is-here');
-    for (let e = row?.parentElement; row && e; e = e.parentElement) {
-      if (e.scrollHeight <= e.clientHeight + 4 || !/auto|scroll/.test(getComputedStyle(e).overflowY)) continue;
-      e.scrollTop += row.getBoundingClientRect().top - e.getBoundingClientRect().top - (e.clientHeight - row.offsetHeight) / 2;
-      break;
-    }
-  }));
+  const showHere = () => bringInSightSoon(() => listRef.current?.querySelector('[data-part-row].is-here'));
+  // and as the list opens, or she goes to another Section by its foot, her row is in sight
+  useEffect(() => { showHere(); }, [entry.id]);
   const split = () => {
     if (!host?.splitHere) return;
     const r = host.splitHere();

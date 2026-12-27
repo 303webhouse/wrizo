@@ -1,6 +1,7 @@
 import type { Drawer, JournalEntry, Project } from '../types';
 import { getDrawers, getJournalEntries, getJournalEntry, getPairedPageId, getProject, getSystemKind, inJournalView, isAutoSet, isPairedPlanBoard } from '../store/persistence';
 import { getNotes } from '../store/notes';
+import { isNotePage } from '../store/notePages';
 import { compareSections, createSet, ensureSet, journalMembers, sectionsOf, setsOfDrawer, UNSORTED, type Place } from '../store/place';
 
 // THE RAIL'S READS (the reorg, phase 2, behind ?reorg=1 in Machina). Pure reads of what is already stored: nothing here writes, and nothing here
@@ -81,9 +82,12 @@ function readSets(sets: Project[], live: JournalEntry[]): RailList {
 /** WHAT IS IN NO PROJECT, AS DOCS (Fable, Dec 25, 5:31: a document made On Its Own is ONE thing, its Sections folded under it in their own order, as in a
  *  Project): the sets with no live Project are read as a Project's are, and each loose Page is a one-Part Doc. Boards stay rows of their own. */
 export function unfiledDocs(): RailDoc[] {
-  const loose = journalMembers().filter((e) => !isBoard(e) && !(e.projectId == null && inJournalView(e)));
+  const loose = journalMembers().filter((e) => !isBoard(e) && !isNotePage(e) && !(e.projectId == null && inJournalView(e)));   // (a note that is a Page stands in Notes only; store/notePages.ts)
   return [...readSets(setsOfDrawer(UNSORTED), getJournalEntries().filter(listable)).docs, ...loose.map((p) => ({ set: null, parts: [p], boards: [] }))];
 }
+
+/** Her notes that are Pages, as Docs of one Part: Search finds their words among what is unfiled. No list of her Pages holds them (they stand in Notes). */
+export const noteDocs = (): RailDoc[] => getJournalEntries().filter(isNotePage).map((p) => ({ set: null, parts: [p], boards: [] }));
 
 /** A Project's Docs by the read-time rule (the count All projects shows). */
 export function docsOf(drawerId: string): RailDoc[] {

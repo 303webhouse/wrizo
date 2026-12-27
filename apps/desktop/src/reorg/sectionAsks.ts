@@ -83,6 +83,14 @@ export const SECTION_ASKS: Readonly<Record<string, Asks>> = {
   'personal-statement': { Opening: 'What moment would you start with if you had only one?', 'What Happened': 'What did you do, in the order it happened?', 'What It Changed': 'What do you do differently because of it?', 'Why Here': 'Why this place, and why now?' },
   'book-review': { 'The Book': 'What is it about, without giving away the end?', 'What It Tries to Do': 'What is the writer trying to do?', 'Does It Work': 'Where does it work, where doesn’t it, and which line shows it?', 'Who It\'s For': 'Who should read it, and who shouldn’t?' },
   'fan-fiction': { 'Author\'s Note': 'What does a reader need to know before they start?', Chapter: 'What does this chapter do that the original never did?' },
+  // the seven we lacked (Dec 26)
+  obituary: { 'The Announcement': 'Who has died, how old were they, and when and where?', 'Their Life': 'Where did they grow up, what did they do, and what did they love?', 'Those They Leave': 'Who survives them, and who went before them?', 'The Service': 'When and where will people gather, and where can gifts go?' },
+  'business-plan': { Summary: 'What is the business, who is it for, and why will it work?', 'The Business': 'Who owns it and runs it, and where is it?', 'The Market': 'Who will buy, how many are there, and who else sells to them?', 'Products and Services': 'What do you sell, for how much, and what does it cost you?', 'Marketing and Sales': 'How will your first hundred customers hear of you?', Operations: 'What has to happen each day, and who does it?', Money: 'What does it cost to start, and when does it pay for itself?' },
+  monologue: { Monologue: 'Who is speaking, to whom, and why now?' },
+  sermon: { 'The Reading': 'Which passage is it, and what are its words?', 'The Way In': 'What will make them want to hear this today?', 'What It Meant': 'What is happening in the passage, and what did it mean then?', 'What It Asks of Us': 'What does it ask of these people this week?', 'To Carry Home': 'What is the one thing they should take home?' },
+  'picture-book': { 'Opening Spreads': 'Who is it about, and what is an ordinary day for them?', 'The Want': 'What do they want, and what stands in the way?', 'Three Tries': 'What do they try, and how does each try go wrong?', 'The Turn': 'What do they do at last that only they would do?', 'The Last Page': 'Which page will a child ask to hear again?' },
+  'wedding-vows': { 'How It Began': 'When did you first know it was them?', 'What I Love in You': 'What do they do on an ordinary day that you would miss most?', 'My Promises': 'What will you do for them, in words you can keep?' },
+  'annotated-bibliography': { Source: 'What is its citation, what does it argue, and how will you use it?' },
 };
 
 /** THE NAMES THAT ARE FOR HER WHILE SHE WORKS: no reader of a letter, an essay or a news story sees them as headings. 'all' is the whole preset but its list of sources; the rest are named. A report's, a proposal's or a paper's names are its headings and print as ever. */
@@ -93,6 +101,8 @@ export const HER_NAMES: Readonly<Record<string, 'all' | readonly string[]>> = {
   novel: ['Front Matter'], 'flash-fiction': 'all', poem: 'all', 'personal-essay': 'all', 'lyric-essay': 'all', 'collage-essay': 'all',
   // the everyday ten
   speech: 'all', toast: 'all', eulogy: 'all', letter: 'all', recipe: ['About It'], resume: ['Name and Contact'], 'personal-statement': 'all', 'book-review': 'all',
+  // the seven we lacked: a business plan's names are its headings
+  obituary: 'all', monologue: 'all', sermon: 'all', 'picture-book': 'all', 'wedding-vows': 'all', 'annotated-bibliography': 'all',
 };
 
 const low = (name: string): string => name.replace(/\s+/g, ' ').trim().toLowerCase();

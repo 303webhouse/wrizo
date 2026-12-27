@@ -154,7 +154,9 @@ async function menuLaws(app, leg, tag, w, loads) {
       //> && JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 18 + extra.length]]), { n: picks && picks.length, groups });
       // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten, and Research's Term Paper and Research Study; Fable, Dec 26). As it stood:
       //> && JSON.stringify(groups) === JSON.stringify([['creative', 18 + extra.length], ['academic', 8], ['business', 15], ['web', 9]]), { n: picks && picks.length, groups });
-      && JSON.stringify(groups) === JSON.stringify([['creative', 20 + extra.length], ['academic', 9], ['business', 16], ['web', 10], ['everyday', 5]]), { n: picks && picks.length, groups });
+      // SUPERSEDED (PRESETS-B, Dec 26: the seven presets we lacked; Fable, Dec 26, 10:49 pm). As it stood:
+      //> && JSON.stringify(groups) === JSON.stringify([['creative', 20 + extra.length], ['academic', 9], ['business', 16], ['web', 10], ['everyday', 5]]), { n: picks && picks.length, groups });
+      && JSON.stringify(groups) === JSON.stringify([['creative', 22 + extra.length], ['academic', 10], ['business', 17], ['web', 10], ['everyday', 8]]), { n: picks && picks.length, groups });
   // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so Session Notes wears a "?" in Machina). The former lines, verbatim:
   //>const bad = (rows || []).filter((r) => (wantIds.has(r.id) ? !(r.row && r.note && r.shown && r.side) : (r.row || r.note)));
   const bad = (rows || []).filter((r) => (wantIds.has(r.id) || extra.includes(r.id) ? !(r.row && r.note && r.shown && r.side) : (r.row || r.note)));

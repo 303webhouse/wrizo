@@ -1,6 +1,8 @@
 // A MAP BOARD'S LAND ON THE PHONE (MOBILE-B; Fable, Dec 24, 11:59 am: "small, flat, in the look it has; a press opens it to the width of the phone, and two fingers go closer"). Her places stand on it by name. Read only.
 // Until it is drawn, and where it can't be (its drawing's code did not come), the line that it is drawn on the computer stands: never a hole. The drawing's code is fetched only here (./landPicture.ts).
 import { useEffect, useState, type ReactNode } from 'react';
+import { useBackCloses } from './backCloses';
+import { anewOn } from './anew';
 import type { Box } from '../types';
 import { landRecord } from '../store/boardLand';
 import { placeSign } from '../store/placeSigns';
@@ -16,6 +18,7 @@ export function PhoneLand({ t, boxes, only }: { t: (term: DeskTermId) => string;
   const theme = useTheme();
   const [src, setSrc] = useState<string | null>(null);
   const [full, setFull] = useState(false);
+  const shutMap = useBackCloses(anewOn() && full, () => setFull(false));   // the phone's own Back closes it and the Board stays
   const look = lookInForce(land?.look, theme), held = land?.held ?? '', cover = land?.cover;
   useEffect(() => {
     if (!held) return undefined;
@@ -38,7 +41,7 @@ export function PhoneLand({ t, boxes, only }: { t: (term: DeskTermId) => string;
     <button type="button" className="mc-landbtn" data-mc-landopen="" aria-label={t('mobileMapOpen')} onClick={() => setFull(true)}>{sheet}</button>
     {full && (
       <div className="mc-landfull" data-mc-landfull="" role="dialog" aria-label={t('mobileMapOpen')}>
-        <button type="button" className="mc-btn" data-mc-landshut="" onClick={() => setFull(false)}>{t('mobileClose')}</button>
+        <button type="button" className="mc-btn" data-mc-landshut="" onClick={() => shutMap()}>{t('mobileClose')}</button>
         {sheet}
       </div>
     )}

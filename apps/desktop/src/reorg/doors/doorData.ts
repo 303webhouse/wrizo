@@ -15,7 +15,7 @@ export const DOOR_LISTS: Readonly<Record<ListedDoor, readonly string[]>> = {
   story: ['short-story', 'novel', 'personal-essay', 'poem', 'memoir', 'fan-fiction'],
   script: ['screenplay-feature', 'tv-half-hour', 'tv-hour', 'short-film', 'treatment'],
   paper: ['class-essay', 'argumentative-essay', 'academic-research', 'literature-review', 'thesis-or-dissertation', 'personal-statement'],
-  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application', 'resume'],
+  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application', 'resume', 'cover-letter'],   // (Cover Letter: Fable, Dec 27: people under a deadline come for it)
 };
 export const isListed = (d: DoorId): d is ListedDoor => d in DOOR_LISTS;
 
@@ -43,6 +43,8 @@ const PRESET_FAMILY: Readonly<Record<string, FamilyId>> = {
   investigation: 'journalism', column: 'journalism', 'lesson-plan': 'academic', 'series-bible': 'script', 'podcast-episode': 'script', 'poetry-collection': 'poetry', 'linked-stories': 'fiction', 'memoir-in-essays': 'nonfiction', 'nonfiction-book': 'nonfiction', 'nonfiction-book-proposal': 'nonfiction', 'case-study': 'business', 'cover-letter': 'business', bio: 'business', 'project-brief': 'business', 'press-release': 'business', faq: 'business',
   // the everyday ten (Dec 26)
   speech: 'everyday', toast: 'everyday', eulogy: 'everyday', letter: 'everyday', recipe: 'everyday', song: 'poetry', resume: 'business', 'personal-statement': 'academic', 'book-review': 'journalism', 'fan-fiction': 'fiction',
+  // the seven we lacked (Dec 26)
+  obituary: 'everyday', 'business-plan': 'business', monologue: 'script', sermon: 'everyday', 'picture-book': 'fiction', 'wedding-vows': 'everyday', 'annotated-bibliography': 'academic',
 };
 const STRUCTURE_FAMILY: Readonly<Record<string, FamilyId>> = {
   three: 'fiction', hero: 'fiction', circle: 'fiction', seven: 'fiction', freytag: 'fiction', scene: 'fiction',
@@ -73,6 +75,8 @@ export interface LibraryItem {
   words: readonly string[];
   /** Its search words alone, where `words` holds more (New reads a Visual preset's two lines too): what Find or Do matches. */
   asks?: readonly string[];
+  /** The names people use for it that have this one answer (find/askedNames.ts); they are among `words` too. */
+  asked?: readonly string[];
 }
 /** Presets, structures and decks together, each with its name, its family and its search words. `decks` is the library's own list (decks/library), lent by the caller. */
 export function libraryItems(t: (k: DeskTermId) => string, decks: readonly { id: string; nameTerm: DeskTermId }[]): LibraryItem[] {

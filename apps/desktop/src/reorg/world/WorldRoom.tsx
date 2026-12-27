@@ -29,7 +29,7 @@ import { listOf } from '../railData';
 import { CardFace, CardFacts, faceKind } from '../CardFields';
 import { SplitBoard } from '../split/SplitBoard';
 import { tripBeside } from '../split/fullTrip';
-import { boardBoxes, makeBoard, personDraft, worldIn, worldOn, writeBoard } from './worldData';
+import { boardBoxes, makeBoard, personDraft, startOf, worldIn, worldOn, writeBoard } from './worldData';
 import { kindsOn } from '../../store/cardKinds';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { DiceDoor } from '../../studio/dice/DiceDoor';
@@ -145,7 +145,8 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
 }
 
 /** An opened Card: on a Board, or not written yet (a person, an event of an empty place). */
-interface Opened { slot: Side; board: string | null; card: string; draft?: Box }
+// `draft`: a Card not written yet. `trial` is what its Board will hold with it, in memory only: the Card is drawn from it as it will be, its fields usable, before her first word; `tried` is what she has set in them, done once more on the Board when that word comes (NOMAD, Dec 27: it was blank until then)
+interface Opened { slot: Side; board: string | null; card: string; draft?: Box; trial?: Box[]; tried?: ((was: Box[]) => Box[])[] }
 interface Seat { top: number; right: number; width: number; bottom: number }
 
 const SplitMark = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14" /></svg>;
@@ -272,8 +273,8 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
       if (!text.trim()) return;
       const board = o.board ?? makeBoard(drawerId, o.slot, t);
       if (!board) return;
-      const card = withCardText(o.draft, text);
-      writeBoard(board, (was) => (o.slot === 'timeline' ? withNewEvent(was, { after: null, id: card.id, say: t, now: new Date().toISOString() }).map((b) => (b.id === card.id ? withCardText(b, text) : b)) : [...was, card]));
+      const card = o.draft;
+      writeBoard(board, (was) => (o.tried ?? []).reduce((boxes, set) => set(boxes), o.slot === 'timeline' ? withNewEvent(was, { after: null, id: card.id, say: t, now: new Date().toISOString() }) : [...was, card]).map((b) => (b.id === card.id ? withCardText(b, text) : b)));
       const written: Opened = { slot: o.slot, board, card: card.id };
       openRef.current = written;
       setOpen(written);
@@ -315,15 +316,16 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   const press = (slot: Side, board: string, card: string) => { flushRef.current(); if (slot === 'people') setAged(card); setOpen({ slot, board, card }); };
   const addPerson = () => {
     flushRef.current();
-    const draft = personDraft(peopleBoard ? boardBoxes(peopleBoard.id) : []);
-    setOpen({ slot: 'people', board: peopleBoard?.id ?? null, card: draft.id, draft });
+    const there = peopleBoard ? boardBoxes(peopleBoard.id) : startOf('people', t), draft = personDraft(there);
+    setOpen({ slot: 'people', board: peopleBoard?.id ?? null, card: draft.id, draft, trial: [...there, draft], tried: [] });
   };
   // a + on the Timeline: on a Board, the Card is made there at once, her caret in its words (Fable, Dec 26); in an empty place nothing is written until her first word
   const addEvent = (after: string | null) => {
     flushRef.current();
     const id = generateId();
     if (!timelineBoard) {
-      setOpen({ slot: 'timeline', board: null, card: id, draft: { id, kind: 'text', x: 0.05, y: 0.05, w: 0.28, h: 0.1, z: 1, text: '' } });
+      const trial = withNewEvent(startOf('timeline', t), { after: null, id, say: t, now: new Date().toISOString() });
+      setOpen({ slot: 'timeline', board: null, card: id, draft: trial.find((b) => b.id === id) ?? { id, kind: 'text', x: 0.05, y: 0.05, w: 0.28, h: 0.1, z: 1, text: '' }, trial, tried: [] });
       return;
     }
     writeBoard(timelineBoard.id, (was) => withNewEvent(was, { after, id, say: t, now: new Date().toISOString() }));
@@ -344,15 +346,17 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   onTypeRef.current = onType;
   const shutRef = useRef(shut);
   shutRef.current = shut;
-  const openBoxes = open?.board ? boardBoxes(open.board) : [];
-  const openBox = open ? (open.draft ?? openBoxes.find((b) => b.id === open.card)) : undefined;
+  const openBoxes = open?.trial ?? (open?.board ? boardBoxes(open.board) : []);
+  const openBox = open ? (openBoxes.find((b) => b.id === open.card) ?? open.draft) : undefined;
+  // what she sets in a Card's fields: on its Board at once, or, before her first word, in memory
+  const setFact = (fn: (was: Box[]) => Box[]) => { const o = openRef.current; if (!o) return; if (!o.draft) { writeBoard(o.board as string, fn); bump(); return; } const next: Opened = { ...o, trial: fn(o.trial ?? [o.draft]), tried: [...(o.tried ?? []), fn] }; openRef.current = next; setOpen(next); };
   const place = { kind: 'drawer' as const, id: drawerId };
   // what the opened Card is, for its panel's head
   const kindName = !open || !openBox ? '' : open.draft ? t(open.slot === 'timeline' ? 'eventKind' : 'peopleKindPerson') : kindsOn(openBoxes).find((k) => k.id === openBox.cardKind)?.name ?? t(NAMES[open.slot]);
   // the dice at the Map's foot: a press that changes the open Card makes its editor again, on what it now says
   const [stamp, setStamp] = useState(0);
   const dice = worldDiceHost({ drawerId, mapBoard: mapBoard?.id ?? null, peopleBoard: peopleBoard?.id ?? null, show: (board, card) => press('people', board, card), open: open && !open.draft && open.board && openBox ? { board: open.board, box: openBox } : null, t, wrote: () => { held.current = null; setStamp((n) => n + 1); } });
-  useFacesKeeper(dice.keep);   // Faces, asked for from Find in her World, keeps here
+  useFacesKeeper(dice.keep, peopleBoard?.id);   // Faces, asked for from Find in her World, keeps here
 
   // the pressed tag stands by the Map's name; where the Map is not shown, by the name that is
   const chipIn: Side = tier === 'narrow' && shown !== 'map' ? side : 'map';
@@ -413,7 +417,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
             if (at) { openSplit(at, { entryId: fromCharacter(to.boardId, to.card) }); return; }   // beside her Page: in one column there
             goingIn(`/world/${drawerId}`, fig); navigate(characterPath(to.boardId, to.card));
           }}>
-            <Portrait file={r.picture} kept={r.kept} name={r.name} />
+            <Portrait file={r.picture} kept={r.kept} of={peopleBoard!.id} name={r.name} />
             <span className="wz-world-words">
               {r.house && <span className="wz-world-house">{r.house.crest && <Crest file={r.house.crest} />}{r.house.name}</span>}
               <span className="wz-world-name">{plain(r.name) || t('reorgUntitled')}</span>
@@ -504,16 +508,16 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
           talk={openBox.talk}
           tagCard={!open.draft && open.board && !openBox.sourceEntryId ? { boardId: open.board, boxId: openBox.id } : undefined}
           // a new event's words had no mark at all: she typed what happened into its When (the walk, Dec 24)
-          prompt={promptToShow({ ...openBox, text: '' }) ?? (open.slot === 'timeline' ? t('worldWhatHappened') : undefined)}
+          prompt={promptToShow({ ...openBox, text: '' }) ?? (open.slot === 'timeline' ? t('worldWhatHappened') : open.draft ? t('cardTableName') : undefined)}
           whole={!openBox.deckStep}
-          {...(!open.draft && open.board ? {
-            where: boardName(getJournalEntry(open.board)?.text ?? '', ''),
-            face: faceKind(openBoxes, openBox) ? <CardFace key={`face-${openBox.id}`} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }} boardId={open.board} /> : undefined,
-            facts: <><CardFacts key={openBox.id} face={!!faceKind(openBoxes, openBox)} boardId={open.board} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }}
+          where={open.board ? boardName(getJournalEntry(open.board)?.text ?? '', '') : undefined}
+          {...(open.trial || open.board ? {
+            face: faceKind(openBoxes, openBox) ? <CardFace key={`face-${openBox.id}`} boxes={openBoxes} card={openBox} apply={setFact} boardId={open.board ?? ''} unwritten={!!open.draft} /> : undefined,
+            facts: <><CardFacts key={openBox.id} face={!!faceKind(openBoxes, openBox)} boardId={open.board ?? ''} boxes={openBoxes} card={openBox} apply={setFact}
               pages={() => sectionsOf(place, 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(ownName(e) || e.text) }))}
               boards={() => boards.filter((b) => b.id !== open.board).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes) }))} />
-              <WhereSaidOnCard key={`said-${openBox.id}`} boardId={open.board} cardId={openBox.id} world={drawerId} />
-              <LeftOpenRow key={`open-${openBox.id}`} boxes={openBoxes} card={openBox} /></>,
+              {!open.draft && open.board && <WhereSaidOnCard key={`said-${openBox.id}`} boardId={open.board} cardId={openBox.id} world={drawerId} />}
+              {!open.draft && <LeftOpenRow key={`open-${openBox.id}`} boxes={openBoxes} card={openBox} />}</>,
           } : {})}
           fontFace={openBox.fontFace} fontSize={openBox.fontSize}
           onCommit={(text) => onTextRef.current(text)}
@@ -533,9 +537,9 @@ const Tags = ({ tags, on, press }: { tags: string[]; on: string | null; press: (
 // the name an age is said of: the first of a name, unless the first word is only "The" or "A"
 const calledBy = (name: string): string => { const at = name.indexOf(' '), first = name.slice(0, at); return at > 0 && !/^(the|a|an)$/i.test(first) ? first : name; };
 
-function Portrait({ file, name, kept }: { file?: string; name: string; kept?: unknown }) {
+function Portrait({ file, name, kept, of }: { file?: string; name: string; kept?: unknown; of?: string }) {
   const url = useFileUrl(file);
-  return <span className="wz-world-portrait" aria-hidden="true"><KeptFigure value={kept} fallback={url ? <img src={url} alt="" draggable={false} /> : (name.trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()} /></span>;
+  return <span className="wz-world-portrait" aria-hidden="true"><KeptFigure value={kept} of={of} fallback={url ? <img src={url} alt="" draggable={false} /> : (name.trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()} /></span>;
 }
 function Crest({ file }: { file: string }) {
   const url = useFileUrl(file);

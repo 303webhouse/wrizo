@@ -159,5 +159,5 @@ function asName(n: string): string { return n === n.toLocaleUpperCase() ? n.toLo
 // at the foot: the hooks scanner reads a file's functions from the top, and nothing with a hook may stand below this return
 function Face({ row }: { row: BibleRow }) {
   const url = useFileUrl(row.picture);
-  return <span className="wz-sb-pic" aria-hidden="true"><KeptFigure value={row.kept} head fallback={url ? <img src={url} alt="" draggable={false} /> : (row.name.replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()} /></span>;
+  return <span className="wz-sb-pic" aria-hidden="true"><KeptFigure value={row.kept} of={row.board} head fallback={url ? <img src={url} alt="" draggable={false} /> : (row.name.replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()} /></span>;
 }

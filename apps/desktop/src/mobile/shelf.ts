@@ -16,6 +16,7 @@ import { isDefaultRoot } from '../store/place';
 import { deskTerm } from '../store/deskLexicon';
 import { firstPlainLine, plainLines } from '../store/entryText';
 import { liveBoxes } from '../store/boxTombstones';
+import { getNotePages, noteOnPage } from '../store/notePages';
 import { colorHex, isPartColor } from '../reorg/parts';
 import { placesOfDoc, type DocPlaces } from './docBoards';
 
@@ -39,6 +40,16 @@ const boardLine = (e: JournalEntry, untitled: string): Line => {
 /** A Doc as a row: its set's name, or its one page's. The id is the entry changed last (the way in). */
 function docLine(row: DocRow, untitled: string): Line {
   return { id: row.lead.id, name: short((row.set ? docCalled(row.set) : sketchName(row.lead) || partsOfDoc(row.lead).doc.name) || untitled), updatedAt: row.lead.updatedAt };
+}
+
+/** A Page's words as lines, read without their marks, from the Section she worked in last that has any (a Page with Sections may hold none itself). */
+export function pageLines(entryId: string): string[] {
+  const e = getJournalEntry(entryId);
+  if (!live(e)) return [];
+  const ids = partsOfDoc(e).parts.map((p) => p.id);
+  const parts = (ids.length ? ids : [entryId]).map((id) => getJournalEntry(id)).filter(live).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  for (const part of parts) { const lines = plainLines(noteOnPage(part.text).words); if (lines.length) return lines; }
+  return [];
 }
 
 export function docLines(untitled: string): Line[] {
@@ -127,6 +138,8 @@ export function findLines(q: string, untitled: string): Found[] {
     .flatMap((e) => liveBoxes(e.boxes).filter((b) => b.kind === 'text' && has(b.text)).map((b) => ({ board: e.id, box: b })))
     .sort((a, b) => noteMade(b.box).localeCompare(noteMade(a.box)) || b.box.z - a.box.z);
   for (const n of notes) out.push({ key: 'n' + n.board + n.box.id, kind: 'note', label: snippet(n.box.text ?? ''), where: '', to: ['card', n.board, n.box.id] });
+  // a note with a picture or a drawing is a Page of type note, in no list of her Docs: it is found here, as a note
+  for (const p of getNotePages()) if (has(p.words)) out.push({ key: 't' + p.id, kind: 'note', label: snippet(p.words), where: '', to: ['doc', p.id, 'read'] });
   for (const e of getJournalEntries()) {
     if (e.pageType !== 'board' || !live(e) || e.origin === 'system' || getSystemKind(e)) continue;
     const name = boardName(e, untitled);

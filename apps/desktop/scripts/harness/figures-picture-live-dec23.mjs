@@ -180,7 +180,11 @@ await withHarness(async (app) => {
 
   // P10
   await ev("document.querySelector('[data-figure-back]')?.click(); null");
-  await press('.md-fig-picture', 700);
+  // SUPERSEDED (INK, Dec 27; Fable, 1:53 am: the check's: at 1366 a picture is taller than the window, and 30 px under its top is above the pane). The press goes to the middle of what is seen; the old line verbatim:
+  //> await press('.md-fig-picture', 700);
+  const seen = await ev("(() => { const e = document.querySelector('.md-fig-picture'); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); let a = e.parentElement; while (a && !(a.scrollHeight > a.clientHeight && /(auto|scroll)/.test(getComputedStyle(a).overflowY))) a = a.parentElement; const c = a ? a.getBoundingClientRect() : { top: 0, bottom: innerHeight }; const top = Math.max(r.top, c.top, 0), bottom = Math.min(r.bottom, c.bottom, innerHeight); const x = Math.round(r.left + r.width / 2), y = Math.round((top + bottom) / 2), hit = document.elementFromPoint(x, y); return bottom > top && hit && (hit === e || e.contains(hit)) ? { x, y } : { miss: true, x, y, top, bottom }; })()");
+  if (!seen || seen.miss) misses.push(['.md-fig-picture', seen]);
+  else { await app.mouseMove(seen.x, seen.y); await app.mouseDown(seen.x, seen.y); await app.mouseUp(seen.x, seen.y); await sleep(700); }
   const tools = await ev("({ there: !!document.querySelector('[data-figure-tools=picture]') })");
   ok('P10 a press on a picture on the page opens its tools', tools.there, tools);
 

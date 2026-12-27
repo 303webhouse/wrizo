@@ -435,7 +435,8 @@ await withHarness(async (app) => {
       && Math.abs(a.textL - b.textL) < 0.5 && Math.abs(a.textR - b.textR) < 0.5
       && Math.abs(a.textW - b.textW) < 0.5;
 
-    const give = (a, b, side) => !!a && !!b && b.paperR - b.paperL <= a.paperR - a.paperL + 0.6 && (side === 'desk' ? Math.abs(a.paperR - b.paperR) <= 0.6 && b.paperL >= a.paperL - 0.6 : Math.abs(a.paperL - b.paperL) <= 0.6 && b.paperR <= a.paperR + 0.6);
+    //> (FIX, Nick's yes: from 1,100 to 1,600 the Page slides away from the menu whole. As it stood:) const give = (a, b, side) => !!a && !!b && b.paperR - b.paperL <= a.paperR - a.paperL + 0.6 && (side === 'desk' ? Math.abs(a.paperR - b.paperR) <= 0.6 && b.paperL >= a.paperL - 0.6 : Math.abs(a.paperL - b.paperL) <= 0.6 && b.paperR <= a.paperR + 0.6);
+    const give = (a, b, side) => !!a && !!b && b.paperR - b.paperL <= a.paperR - a.paperL + 0.6 && (w >= 1100 && w <= 1600 ? (side === 'desk' ? b.paperL >= a.paperL - 0.6 && b.paperR >= a.paperR - 0.6 : b.paperL <= a.paperL + 0.6 && b.paperR <= a.paperR + 0.6) : side === 'desk' ? Math.abs(a.paperR - b.paperR) <= 0.6 && b.paperL >= a.paperL - 0.6 : Math.abs(a.paperL - b.paperL) <= 0.6 && b.paperR <= a.paperR + 0.6);
     // SUPERSEDED at 1600 and narrower (#138, Nick Nov 26: an open menu never covers the page - the page gives from that menu's side only, its top and far edge stay), the original verbatim:
     // ok(`S3 (§7.3 @ ${w}x${h}): opening the DESK hand does not move the paper — sheet rect AND rendered text column both unchanged. The measure is the constant`,
     // same(closed, deskOpen), JSON.stringify({ closed, deskOpen }));

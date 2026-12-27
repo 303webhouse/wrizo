@@ -127,6 +127,12 @@ function linkDockRoom(): boolean {
   const paper = tutorPaper();
   return !!stage && !!paper && stage.getBoundingClientRect().right - paper.getBoundingClientRect().right >= DRAWER_MIN;
 }
+// on a Page just opened the drawer is shut and the Page stands in the middle: the room asked is the room once it has given way (a Page at a middle size leaves under 200 px at its right until then, so her docked item was not drawn after a reload)
+function linkDockRoomOnceItGivesWay(): boolean {
+  const stage = tutorStage();
+  const paper = tutorPaper();
+  return !!stage && !!paper && stage.getBoundingClientRect().width - paper.getBoundingClientRect().width >= DRAWER_MIN;
+}
 function availableTutorMargin(): number {
   if (typeof document === 'undefined') return Infinity;
   const stage = tutorStage();
@@ -366,7 +372,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   useEffect(() => {
     if (dockedOnMount.current || !linkDock) return;
     dockedOnMount.current = true;
-    const id = setTimeout(() => { if (linkDockRoom()) { setOpen(true); setDocked(true); } }, 0);
+    const id = setTimeout(() => { if (linkDockRoomOnceItGivesWay()) { setOpen(true); setDocked(true); } }, 0);
     return () => clearTimeout(id);
   }, [linkDock]);
   // Undock: the reader goes and the docked panel's own content (the Grafts list) returns; the panel stays docked and open
@@ -594,7 +600,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       const tab = pageKind === 'board' ? (edgeHere(document.documentElement.getAttribute('data-theme')) ? 0 : TUTOR_TAB_PX) : menuLane(document.documentElement.getAttribute('data-theme'));   // the Edge's icons stand between the Page and the menu (store/pageEdge.ts)
       // under 1100 with no room beside the page (DeskFrame's data-over) the menu lies over it at its open width, never squeezed
       // at a middle size it keeps its own narrow width and lies over the Page's margin: DeskFrame slides the sheet so her words stand clear of it (pageScale.ts middleYieldFor)
-      if (beside && middleAt(window.innerWidth)) {
+      if ((beside || (pageKind === 'screenplay' && onePanelAt(window.innerWidth) && !liveQuery('.mode-pagecol[data-zoom="true"]'))) && middleAt(window.innerWidth)) {
         const w = Math.round(320 * ck);
         setPanelWidthPx(w);
         setPanelOffsetPx(stage.hasAttribute('data-back-at-window') ? Math.round(stage.getBoundingClientRect().right - document.documentElement.clientWidth) : Math.max(0, Math.round(geoMargin - tab - w)));

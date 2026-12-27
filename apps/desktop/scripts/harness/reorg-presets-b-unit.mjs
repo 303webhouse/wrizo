@@ -115,7 +115,9 @@ function suite(src) {
     //>return { pass: bad.length === 0 && k.PRESETS.length === 54, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
     // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
     //> return { pass: bad.length === 0 && k.PRESETS.length === 57, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
-    return { pass: bad.length === 0 && k.PRESETS.length === 67, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
+    // SUPERSEDED (PRESETS-B, Dec 26: the seven presets we lacked; Fable, Dec 26, 10:49 pm). As it stood:
+    //> return { pass: bad.length === 0 && k.PRESETS.length === 67, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
+    return { pass: bad.length === 0 && k.PRESETS.length === 74, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
   });
   t('GROUPS', () => {
     const k = K();
@@ -132,7 +134,9 @@ function suite(src) {
     //>return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4 }) && liveFirst, detail: J({ groups, liveFirst }) };
     // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
     //> return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4, stage: 3 }) && liveFirst, detail: J({ groups, liveFirst }) };
-    return { pass: J(groups) === J({ academic: 9, business: 16, web: 10, creative: 20, screenplay: 4, everyday: 5, stage: 3 }) && liveFirst, detail: J({ groups, liveFirst }) };
+    // SUPERSEDED (PRESETS-B, Dec 26: the seven presets we lacked; Fable, Dec 26, 10:49 pm). As it stood:
+    //> return { pass: J(groups) === J({ academic: 9, business: 16, web: 10, creative: 20, screenplay: 4, everyday: 5, stage: 3 }) && liveFirst, detail: J({ groups, liveFirst }) };
+    return { pass: J(groups) === J({ academic: 10, business: 17, web: 10, creative: 22, screenplay: 4, everyday: 8, stage: 3 }) && liveFirst, detail: J({ groups, liveFirst }) };
   });
   t('LIVE', () => {
     const k = K();
@@ -183,7 +187,9 @@ const MUT = [
   //>['the new presets go in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS]', () => '[...FIRST_SLICE_PRESETS, ...LIVE_PRESETS]')],
   // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
   //> ['the new presets go in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS]', () => '[...FIRST_SLICE_PRESETS, ...LIVE_PRESETS, ...SECOND_WAVE_PRESETS]')],
-  ['the new presets go in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS]', () => '[...FIRST_SLICE_PRESETS, ...LIVE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS]')],
+  // SUPERSEDED (PRESETS-B, Dec 26: the seven presets we lacked; Fable, Dec 26, 10:49 pm). As it stood:
+  //> ['the new presets go in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS]', () => '[...FIRST_SLICE_PRESETS, ...LIVE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS]')],
+  ['the new presets go in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS, ...LACKED_PRESETS]', () => '[...FIRST_SLICE_PRESETS, ...LIVE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS, ...LACKED_PRESETS]')],
   ['a heading is written into the component, not the lexicon', 'STRUCTS', 'plan', (t) => t.replace("title: 'reorgPreRogerianTheIssue'", () => "title: 'The Issue' as never")],
   ['a row is indented, as if it were under an Act', 'STRUCTS', 'plan', (t) => t.replace("depth: 0, title: 'reorgPreToulminClaim'", () => "depth: 1, title: 'reorgPreToulminClaim'")],
   ['CARS loses a row', 'STRUCTS', 'plan', (t) => t.replace(/ {4}\{ depth: 0, title: 'reorgPreCarsEstablishTheTerritory'.*\n/, () => '')],

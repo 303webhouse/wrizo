@@ -199,7 +199,8 @@ async function world(app, ctx, empty) {
     window.wrizoCreateJournalPage({ id: 'w-page', text: 'The harbour book, counted twice.', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
     for (const [id, text, boxes] of ${J(boards)}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id, boxes });
     window.wrizoFlushNow(); return true; })()`);
-  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&plans=1&arbor2=0&flux3=0#/page/w-page'); null`);
+  // Arbor and Flux stand in their own looks, or their World has no door (Fable, Dec 27)
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&plans=1${ctx.theme === 'plateau' ? '' : '&arbor2=0'}${ctx.theme === 'flux' ? '' : '&flux3=0'}#/page/w-page'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('[data-world-door]')", { label: 'the door', timeout: 20000 });
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});

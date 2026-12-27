@@ -10,10 +10,11 @@ import { getNotes } from '../store/notes';
 import { useFileUrl } from '../store/useFileUrl';
 import { Blank } from './Blank';
 import { findMobileBoard } from './mobileBoard';
+import { getNotePages, isNotePageId } from './notePages';
 import type { WaitingNote } from './noteQueue';
 import { RowMark, type MarkName } from './rowMarks';
 import { Drawing } from './Sketch';
-import { allBoardLines, docLines } from './shelf';
+import { allBoardLines, docLines, pageLines } from './shelf';
 
 export type OpenKind = 'note' | 'page' | 'board';
 export type OpenItem = {
@@ -39,26 +40,27 @@ export function openItems(untitled: string, waiting: WaitingNote[]): OpenItem[] 
     return [note(box.id, box.text ?? '', box.madeAt ?? box.updatedAt ?? '', ['card', boardId, box.id], box.file ? { file: box.file } : {})];
   });
   const held = waiting.map((n) => note(n.id, n.text, n.madeAt, ['notes'], { waiting: true, ...(n.file ? { file: n.file } : {}), ...(n.strokes?.length ? { strokes: n.strokes } : {}) }));
-  const pages: OpenItem[] = docLines(untitled).map((d) => {
+  const sheets = getNotePages().filter((p) => !still.has(p.id)).map((p) => note(p.id, p.words, p.at, ['doc', p.id, 'read'], { ...(p.file ? { file: p.file } : {}), ...(p.strokes ? { strokes: p.strokes } : {}) }));
+  const pages: OpenItem[] = docLines(untitled).filter((d) => !isNotePageId(d.id)).map((d) => {
     const e = getJournalEntry(d.id);
-    return { id: d.id, kind: 'page', name: d.name, at: d.updatedAt, to: ['doc', d.id, 'read'], text: e?.text ?? '', ...(e?.strokes?.length ? { strokes: e.strokes } : {}) };
+    return { id: d.id, kind: 'page', name: d.name, at: d.updatedAt, to: ['doc', d.id, 'read'], text: pageLines(d.id).join('\n'), ...(e?.strokes?.length ? { strokes: e.strokes } : {}) };
   });
   const boards: OpenItem[] = allBoardLines(untitled).filter((b) => b.id !== mobile).map((b) => ({
     id: b.id, kind: 'board', name: b.name, at: b.updatedAt, to: ['board', b.id, 'wall'],
     cards: liveBoxes(getJournalEntry(b.id)?.boxes ?? []).filter((c) => c.kind === 'text' || c.kind === 'ink' || c.kind === 'page-pin'),
   }));
-  return [...notes, ...held, ...pages, ...boards].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id)).slice(0, MOST);
+  return [...notes, ...held, ...sheets, ...pages, ...boards].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id)).slice(0, MOST);
 }
 
 /** Her picture; her words where it cannot be had (no signal, not yet on this phone), never a broken one. */
-function Shot({ file, label }: { file: string; label: string }): ReactNode {
+export function Shot({ file, label }: { file: string; label: string }): ReactNode {
   const src = useFileUrl(file);
   const [failed, setFailed] = useState<string | null>(null);
   return src && failed !== src ? <img src={src} alt={label} onError={() => setFailed(src)} /> : <span className="mc-mini">{label}</span>;
 }
 
 /** A Board's Cards, small and where she put them. */
-function Cards({ cards }: { cards: Box[] }): ReactNode {
+export function Cards({ cards }: { cards: Box[] }): ReactNode {
   const left = Math.min(...cards.map((c) => c.x)), top = Math.min(...cards.map((c) => c.y));
   const wide = Math.max(0.01, Math.max(...cards.map((c) => c.x + c.w)) - left), tall = Math.max(0.01, Math.max(...cards.map((c) => c.y + c.h)) - top);
   const span = Math.max(wide, tall);
@@ -72,7 +74,7 @@ function Cards({ cards }: { cards: Box[] }): ReactNode {
 
 function Sheet({ item, t }: { item: OpenItem; t: (term: DeskTermId) => string }): ReactNode {
   if (item.file) return <Shot file={item.file} label={item.name || t('mobilePhoto')} />;
-  if (item.strokes?.length && !item.text?.trim()) return <Drawing strokes={item.strokes} label={t('mobileSketch')} />;
+  if (item.strokes?.length && !item.text?.trim()) return <Drawing strokes={item.strokes} label={t('mobileSketch')} inks />;
   if (item.cards?.length) return <Cards cards={item.cards} />;
   return <span className="mc-mini">{item.text?.trim() ? item.text.trim().slice(0, 240) : item.name}</span>;
 }

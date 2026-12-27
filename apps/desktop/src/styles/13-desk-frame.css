@@ -433,7 +433,7 @@
    base class). */
 .desk-frame-sliver-anchor--prose{ /* intentionally empty — see comment above */ }
 /* AT A MIDDLE SIZE HER LEFT ICONS STAND FLUSH AGAINST THE PAGE, NEVER ON IT (Fable, Dec 26: "the tabs stand flush against the Page's edge at rest"): the sheet is wider there, and the anchor's 160 px floor dipped them into its margin */
-@media (min-width:1100px) and (max-width:1600px){ .desk-frame-sliver-anchor--prose{ --sliver-overflow:0px; } }
+@media (min-width:1100px) and (max-width:1600px){ :is(.desk-frame-sliver-anchor--prose, .desk-frame-sliver-anchor--screenplay){ --sliver-overflow:0px; } }
 /* the screenplay anchors ride the page itself: half of 8.5in scaled by the column's own token, floored at the stage's half (the min(50%, ...) idiom --board uses) so a clamped page cannot push the anchor off the stage [desk-frame §18] */
 .desk-frame-sliver-anchor--screenplay{
   --sliver-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2 - var(--wz-script-shift, 0px)));
@@ -580,8 +580,11 @@
 .desk-frame-tutor-anchor--prose{ /* intentionally empty — mirrors the sliver anchor's own hook */ }
 /* (the right side's icons the same; and with the Page's margin under the rail the left side's are not drawn, as under 1100) */
 @media (min-width:1100px) and (max-width:1600px){
-  .desk-frame-tutor-anchor--prose{ --tutor-overflow:0px; }
-  .desk-frame-stage--prose[data-under-rail] .desk-frame-sliver-anchor{ visibility:hidden; }
+  :is(.desk-frame-tutor-anchor--prose, .desk-frame-tutor-anchor--screenplay){ --tutor-overflow:0px; }
+  :is(.desk-frame-stage--prose, .desk-frame-stage--screenplay)[data-under-rail] .desk-frame-sliver-anchor{ visibility:hidden; }
+  /* a script's sheet, slid aside for a menu (store/scriptYield.ts); its icons stand at the menu's edge */
+  .desk-frame-stage--screenplay[data-script-slid] > .desk-frame-scroll-cap{ translate:var(--wz-script-shift, 0px) 0; }
+  .desk-frame-stage--screenplay[data-yield~='r'] .desk-frame-tutor-anchor--screenplay{ --tutor-paper-half:var(--wz-script-half-r, calc(var(--wz-script-w, 8.5in) / 2 + var(--wz-script-shift, 0px))); }
 }
 /* a pop-out on the page never extends past the page surface: the page's drawers end at its foot (--wz-page-foot, written by DeskFrame) and scroll inside; where the page runs past the stage (the zoom), at the stage's foot [desk-frame §21] */
 .desk-frame-stage--prose .desk-frame-sliver-anchor,

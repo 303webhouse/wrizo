@@ -143,29 +143,31 @@ export function openPage() {
 
 // ---- the sheet's note, which keeps itself (Fable, Dec 26, 3:43 pm: no Send) -------------------------------------------------------------------------------------
 // Her words are on the queue at every change and go up when she leaves the note or puts the app away; the same id from the first word to the last. Emptied before it went, it is taken away.
-export function keptNote() {
+export function keptNote(opts: { asPage?: boolean } = {}) {
+  const as = opts.asPage ? { asPage: true } : {};   // the new phone's Note: a Page once it has ink or a picture (addNote.ts)
   let id: string | null = null;
-  let queued: { sig: string; text: string } | null = null;   // as last put on the queue
-  let up: { sig: string; text: string } | null = null;       // as it last went up
+  let queued: { sig: string; text: string; line?: string; ink?: Stroke[] } | null = null;   // as last put on the queue
+  let up: { sig: string; text: string; line?: string; ink?: Stroke[] } | null = null;       // as it last went up
+  let ink: Stroke[] | undefined;   // her drawing on the new phone's Note
   let photo: NotePhoto | undefined;
   let last: { text: string; to: NoteTarget } = { text: '', to: { kind: 'unfiled' } };
   let free: (() => void) | null = null;
   let picturing = 0, wantsGo = false;   // a picture still on its way to the account holds the note, also after she has left it
-  const sig = (text: string, to: NoteTarget): string => JSON.stringify([text, photo?.file ?? null, to]);
+  const sig = (text: string, to: NoteTarget): string => JSON.stringify([text, photo?.file ?? null, to, ink ?? null]);
   const hold = (n: string): void => { if (!writing.has(n)) { writing.add(n); wrote.add(n); free = holdOpen(n); } };
   const release = (): void => { if (id) writing.delete(id); free?.(); free = null; };
   const keep = (text: string, to: NoteTarget): boolean => {
     last = { text, to };
     const q = isSignedOutHere() ? null : queueForSignedIn();   // signed out elsewhere: a keystroke must not write her notes back
-    const empty = !text.trim() && !photo;
+    const empty = !text.trim() && !photo && !ink?.length;
     if (!q) return empty;
     try {
       if (id && queued && !q.has(id)) { up = queued; queued = null; }   // it went up meanwhile
-      const now = { sig: sig(text, to), text };
+      const now = { sig: sig(text, to), text, line: photo?.line, ink };
       if (empty) { if (id && queued) { q.drop(id); release(); queued = null; if (!up) id = null; } return true; }
-      if (id && queued) { hold(id); q.rewrite(id, text, undefined, to, photo ?? null); queued = now; return true; }
-      if (id && up) { if (now.sig === up.sig) return true; q.make(text, to, undefined, photo, { id, over: up.text }); queued = now; hold(id); return true; }
-      const note = q.make(text, to, undefined, photo, {});
+      if (id && queued) { hold(id); q.rewrite(id, text, ink ?? [], to, photo ?? null); queued = now; return true; }
+      if (id && up) { if (now.sig === up.sig) return true; q.make(text, to, ink, photo, { id, over: up.text, overLine: up.line, overInk: up.ink, ...as }); queued = now; hold(id); return true; }
+      const note = q.make(text, to, ink, photo, { ...as });
       if (!note) return false;
       id = note.id; queued = now; hold(note.id);
       return true;
@@ -174,12 +176,12 @@ export function keptNote() {
   return {
     keep,
     /** Her photo: on the queue as soon as the file store holds it. */
-    async picture(blob: Blob, name: string, tall: number): Promise<FileRefusal | 'not-kept' | null> {
+    async picture(blob: Blob, name: string, tall: number, lineFor?: (file: string) => string | undefined): Promise<FileRefusal | 'not-kept' | null> {
       picturing += 1;
       try {
-        const added = await addFile(blob, name, (file) => { photo = { file, tall }; keep(last.text, last.to); });
+        const added = await addFile(blob, name, (file) => { photo = { file, tall, line: lineFor?.(file) }; keep(last.text, last.to); });
         if ('why' in added) { photo = undefined; keep(last.text, last.to); return added.why; }
-        if (!photo || photo.file !== added.ref) { photo = { file: added.ref, tall }; return keep(last.text, last.to) ? null : 'not-kept'; }
+        if (!photo || photo.file !== added.ref) { photo = { file: added.ref, tall, line: lineFor?.(added.ref) }; return keep(last.text, last.to) ? null : 'not-kept'; }
         return null;
       } finally {
         picturing -= 1;
@@ -187,10 +189,12 @@ export function keptNote() {
       }
     },
     noPicture(): void { photo = undefined; keep(last.text, last.to); },
+    /** Her drawing, as it now stands: kept at each lift of the pen. False: it could not be kept. */
+    strokes(list: Stroke[]): boolean { ink = list.length ? list : undefined; return keep(last.text, last.to); },
     /** Back to the note she was on (the phone's Note, within ten minutes): the same id, whether it still waits or has gone up. */
-    resume(was: string, text: string, to: NoteTarget, file?: NotePhoto): void {
-      id = was; photo = file; last = { text, to };
-      const at = { sig: sig(text, to), text };
+    resume(was: string, text: string, to: NoteTarget, file?: NotePhoto, drawn?: Stroke[]): void {
+      id = was; photo = file; ink = drawn?.length ? drawn : undefined; last = { text, to };
+      const at = { sig: sig(text, to), text, line: file?.line, ink };
       if (queueForSignedIn()?.has(was)) queued = at; else up = at;
     },
     /** Its id once it has one, the picture on it, and whether it has already gone up. */

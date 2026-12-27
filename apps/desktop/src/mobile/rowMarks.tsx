@@ -4,6 +4,9 @@ import type { ReactNode } from 'react';
 
 const F = { fill: 'currentColor', stroke: 'none' } as const;
 const LINE = {
+  erase: <><path d="M8.6 19.4L4.4 15.2 14.6 5l5 5-9.4 9.4z" /><path d="M9.6 10l5 5M8.6 19.4H20" /></>,
+  undo: <><path d="M9 14L4.4 9.4 9 4.8" /><path d="M4.6 9.4h9.6a5.2 5.2 0 0 1 0 10.4h-3" /></>,
+  type: <><rect x="3" y="6.4" width="18" height="11.4" rx="1.6" /><path d="M6.4 10h.01M9.6 10h.01M12.8 10h.01M16 10h.01M8 14.2h8" strokeWidth="1.9" /></>,
   board: <><rect x="4" y="5" width="7" height="6" /><rect x="13" y="8" width="7" height="6" /><rect x="6" y="14" width="7" height="5" /></>,
   plus: <path d="M12 4.5v15M4.5 12h15" />,
   nib: <><path d="M19.6 3.6L9.4 11.2l-2.2 5.6 5.6-2.2 7.6-10.2z" /><path d="M7.2 16.8l4.4-4.4" /><path d="M4 20.2c2.6.6 4.4-.2 6-.2 1.8 0 2.2.8 4.2.6 1.6-.2 2.6-.8 4-.8" /></>,
@@ -15,6 +18,9 @@ const LINE = {
   open: <><path d="M4 18.6V6.4h5.4l2 2.4H20v9.8z" /><path d="M4 11.4h16" /></>,
 };
 const NOMAD: Record<keyof typeof LINE, ReactNode> = {
+  erase: <><path d="M3 12C6.2 8.4 8.8 8.4 12 12S17.8 15.6 21 12" /><path d="M4.5 19.5L19.5 4.5" /></>,
+  undo: <><path d="M20 19L20 9.5L5.5 9.5" /><path d="M10.5 3.5L4.5 9.5L10.5 15.5" /></>,
+  type: <><path d="M5 5C7.52 2.33 9.48 2.33 12 5S16.48 7.67 19 5" /><circle cx="5" cy="5" r="2.25" {...F} /><circle cx="19" cy="5" r="2.25" {...F} /><circle cx="19" cy="19" r="2.25" {...F} /><circle cx="5" cy="19" r="2.25" {...F} /></>,
   board: <path d="M8.5 3L8.5 21M15.5 3L15.5 21M3 8.5L21 8.5M3 15.5L21 15.5" />,
   nib: <path d="M12 4.5L17.5 12L12 19.5L6.5 12Z" {...F} />,
   plus: <><circle cx="12" cy="4.5" r="2.25" {...F} /><circle cx="12" cy="19.5" r="2.25" {...F} /><circle cx="4.5" cy="12" r="2.25" {...F} /><circle cx="19.5" cy="12" r="2.25" {...F} /><circle cx="12" cy="12" r="2.75" {...F} /></>,

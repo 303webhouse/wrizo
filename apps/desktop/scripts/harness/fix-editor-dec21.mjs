@@ -130,6 +130,8 @@ await withHarness(async (app) => {
       }
       // B1b: the paper-press behaviour that must stay
       await ev(`(() => { const sc = document.querySelector('.mode-scroll'); if (sc) sc.scrollTop = 0; null; })()`); await sleep(250);
+      // (FIX, Dec 26: at a middle size her letters are larger and may fill the sheet to its foot; then there is no ground below the last line until her Page is at its end)
+      { const g0 = await geo(), L = g0.lines[g0.lines.length - 1]; if (L.bottom + 30 > g0.paper.bottom - 8) { await ev(`(() => { const sc = document.querySelector('.mode-scroll'); if (sc) sc.scrollTop = sc.scrollHeight; null; })()`); await sleep(350); } }
       const below = derive(await geo()).below;
       await press({ x: below.x, y: below.y });
       const caretEnd = await ev(`(() => { const ed = document.querySelector(${J(ED)}); const s = getSelection(); if (!s.rangeCount || !s.isCollapsed || !ed.contains(s.anchorNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.anchorNode, s.anchorOffset); return { at: r.toString().replace(/\\u200b/g, '').length, total: ed.innerText.replace(/\\u200b/g, '').length }; })()`);

@@ -33,10 +33,10 @@ const wall = (e: ClipboardEvent<HTMLInputElement> | DragEvent<HTMLInputElement>)
 const last = <T,>(a: readonly T[]): T => a[a.length - 1]!;
 
 /** Someone who is in it: her picture, the person kept from the tray, or her initial. */
-function Face({ who }: { who: Someone }) {
+function Face({ who, of }: { who: Someone; of: string }) {
   const url = useFileUrl(who.picture);
   const own = url ? <img className="wz-tl-face" src={url} alt="" draggable={false} /> : <span className="wz-tl-face wz-tl-initial">{(who.name.trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()}</span>;
-  return <KeptFigure value={who.kept} head className="wz-tl-face" fallback={own} />;
+  return <KeptFigure value={who.kept} of={of} head className="wz-tl-face" fallback={own} />;
 }
 
 /** A When at its mark: her words, or that there are none. A press writes it, for every event at the mark. */
@@ -166,7 +166,7 @@ export function TimelineView({ boxes, boardId, whole, lit, dimmed, acts }: { box
       {r.asks ? <span className="wz-tl-asks">{r.asks}</span> : r.words ? <span className="wz-tl-words">{plain(r.words)}</span> : !plain(r.name) && <span className="wz-tl-asks">{t('worldWhatHappened')}</span>}
       {(cast.length > 0 || r.tags.length > 0) && (
         <span className="wz-tl-foot">
-          {cast.length > 0 && <span className="wz-tl-cast" role="img" aria-label={cast.map((w) => w.name).join(', ')} title={cast.map((w) => w.name).join(', ')} data-timeline-cast={cast.map((w) => w.card).join(' ')}>{cast.slice(0, FACES).map((w) => <Face key={w.card} who={w} />)}{cast.length > FACES && <b>+{cast.length - FACES}</b>}</span>}
+          {cast.length > 0 && <span className="wz-tl-cast" role="img" aria-label={cast.map((w) => w.name).join(', ')} title={cast.map((w) => w.name).join(', ')} data-timeline-cast={cast.map((w) => w.card).join(' ')}>{cast.slice(0, FACES).map((w) => <Face key={w.card} who={w} of={boardId} />)}{cast.length > FACES && <b>+{cast.length - FACES}</b>}</span>}
           {r.tags.length > 0 && <span className="wz-tl-tags">{r.tags.slice(0, 3).map((g) => <i key={g}>#{g}</i>)}</span>}
         </span>
       )}

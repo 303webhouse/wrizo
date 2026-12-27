@@ -358,6 +358,8 @@ ok('(T3c) [Free Write = Typewriter successor] the Progress toggle flips the SAME
 // goal are saved to the account (fix-writing-prefs / fix-writing-goal), which ADDS exports to writingSettings.ts and a new store/writingGoalPref.ts and CHANGES no stored key and no existing field. So: forwardLock.ts and writingGoal.ts
 // add nothing and lose only the two unused getters #13 step 11 deletes; writingSettings.ts changes no line of its interface, its DEFAULTS or its storage key, except the themeTracker and consultant lines. The rule is one pure function, so the
 // check below can be shown to FAIL on a diff that breaks it (the mutant).
+// the smallest goal of Nomad (be314e589): its two functions, their three imports, their notes and the hook that reads through them
+const LEAST_GOAL = /^\+(import \{ useEffect, useMemo, useState \} from 'react';|import \{ (LEAST_LINES, LEAST_WORDS|NEW_LAND) \} from '\.\.\/nomad\/\w+';|\/\/ .*|\/\*\* .*|export const leastGoal = .*|const inTheme = .*|export function goalFrom\(.*|\s*const theme = typeof document === 'undefined' \? null : document\.documentElement\.getAttribute\('data-theme'\);|\s*return useMemo\(\(\) => inTheme\(value, theme\), \[value, theme\]\);|\s*)$/;
 const persistedShapeKept = (other, ws) => {
   if (other === null || other === undefined || ws === null || ws === undefined) return false;
   const body = other.split('\n').filter((l) => /^[-+]/.test(l) && !/^(---|\+\+\+)/.test(l));
@@ -371,7 +373,9 @@ const persistedShapeKept = (other, ws) => {
   // const added = body.filter((l) => l.startsWith('+') && !/wordsOnly|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
   // SUPERSEDED (Dec 24, POLISH; Fable's ruling of 7:22 am: one word count everywhere, a figure's marks never: the goal reads a figure's words through the one counter, one import line and the counting line of writingGoal.ts), kept verbatim:
   // const added = body.filter((l) => l.startsWith('+') && !/readLead\(line, \{|wordsOnly|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
-  const added = body.filter((l) => l.startsWith('+') && !/readLead\(line, \{|wordsOnly|withFigureWords|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
+  // SUPERSEDED (Dec 27, NOMAD; Nick, Dec 26, 6:02 pm: in Nomad a goal is 250 words or 24 lines at the least, Fable's `be314e589`: the smallest goal is asked as it is read, nothing of it is kept), kept verbatim:
+  // const added = body.filter((l) => l.startsWith('+') && !/readLead\(line, \{|wordsOnly|withFigureWords|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
+  const added = body.filter((l) => l.startsWith('+') && !LEAST_GOAL.test(l) && !/readLead\(line, \{|wordsOnly|withFigureWords|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
   const storageTouched = body.filter((l) => /localStorage|KEY|setItem|getItem|JSON\.|^[-+]\s*[a-zA-Z]+\??: /.test(l));
   const exportsGone = body.filter((l) => /^-\s*export /.test(l)).map((l) => (/export\s+(?:async\s+)?function\s+(\w+)/.exec(l) || [, l])[1]);
   const wsTouched = ws.split('\n').some((l) => (l.startsWith('-') || l.startsWith('+')) && !l.startsWith('---') && !l.startsWith('+++') && !/themeTracker|consultant/.test(l) && /wrizo-writing-settings|const KEY|^[-+]\s*[a-zA-Z]+\??: /.test(l));
@@ -405,6 +409,8 @@ ok('(T3c) [successor 4: Free Write = Typewriter + themeTracker + consultant + th
 ok('(T3c) [successor 4] the saved goal hook is the second allowance: its lines pass, and a storage line or an unrelated line beside them is CAUGHT',
   persistedShapeKept('+const savedSubs = new Set();\n+export function useSavedWritingGoal() {\n+  const [saved, setSaved] = useState(current);\n+  useEffect(() => {\n+    savedSubs.add(setSaved);\n+  }, []);\n+  return saved;\n+}\n', '') === true
   && persistedShapeKept('+const savedSubs = new Set();\n+  const kept = JSON.stringify(saved);\n', '') === false
+  && persistedShapeKept("+import { NEW_LAND } from '../nomad/newLand';\n+const inTheme = (g, theme) => g;\n+  return useMemo(() => inTheme(value, theme), [value, theme]);\n", '') === true
+  && persistedShapeKept("+const inTheme = (g, theme) => g;\n+  localStorage.setItem('goal', theme);\n", '') === false
   && persistedShapeKept('+const extra = 1;\n', '') === false, '');
 
 ok('(T3c) [successor 2: Free Write = Typewriter + themeTracker + consultant] MUTANT: a diff that changes a DEFAULTS line other than themeTracker, adds a line to writingGoal.ts, or removes a non-getter export is CAUGHT, and the themeTracker lines are allowed',

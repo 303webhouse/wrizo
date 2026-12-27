@@ -79,7 +79,8 @@ const SHAPE = `(() => {
   return { theme: root.getAttribute('data-theme'), k: parseFloat(root.style.getPropertyValue('--wz-chrome-k')) || 1, attr: root.getAttribute('data-wz-chrome-scale'),
     vw: innerWidth, vh: innerHeight, sh: se.scrollHeight, sw: se.scrollWidth,
     strip: bx('.desk-frame-strip'), door: bx('.wz-reorg-rail button'), bar: bx('.chrome-top.sprint-nav'), tab: bx('.reorg-top .desk-mode-tab[data-mode-key="draft"]'),
-    mark: bx('.machina2-nameplate-mark'), dots: bx('.gh-corner-glyph'), search: bx('.reorg-top .reorg-top-search'), run: bx('.machina-run'), page: bx('.mode-page'), board: bx('.board-canvas-wrap'),
+    //> (FIX; Fable, Dec 26, 11:20 pm: at a middle size a menu or a list lies over the Page's margin, never over her words. As it stood:) mark: bx('.machina2-nameplate-mark'), dots: bx('.gh-corner-glyph'), search: bx('.reorg-top .reorg-top-search'), run: bx('.machina-run'), page: bx('.mode-page'), board: bx('.board-canvas-wrap'),
+    mark: bx('.machina2-nameplate-mark'), dots: bx('.gh-corner-glyph'), search: bx('.reorg-top .reorg-top-search'), run: bx('.machina-run'), page: bx('.mode-page'), words: bx('.mode-page .forward-only-editor'), board: bx('.board-canvas-wrap'),
     doors: { n: doors.length, over: doors.filter((b, i) => i > 0 && b[0] < doors[i - 1][1] - 0.5).length, thin: doors.filter((b) => b[2] < 20).length, last: doors.length ? Math.round(Math.max(...doors.map((b) => b[1]))) : null, foot: Math.round(dt) },
     place: px(vis('.reorg-top .reorg-top-part-count')), mode: px(vis('.reorg-top .desk-mode-tab[data-mode-key="draft"]')), partName: px(vis('.reorg-top [data-top-name="part"]')),
     front: bx('.wz-sliver-panel'), back: bx('.wz-tutor-panel'), frontTab: bx('.wz-sliver [role="tab"]'), backTab: bx('.wz-tutor-panel [role="tab"]'),
@@ -260,7 +261,8 @@ for (const [w] of SIZES) {
   const d = sh('page')?.doors;
   ok(`R-${w} the rail's doors are all whole above the "..." box, none over another`, !!d && d.n >= 8 && d.last <= d.foot + 0.5 && d.over === 0 && d.thin === 0, d);
   const p = sh('page'), f = sh('page-front'), k = sh('page-back'), a = sh('after');
-  const clear = !!p?.page && !!f?.front && !!f?.page && !!k?.back && !!k?.page && f.front.r <= f.page.l + 1 && k.back.l >= k.page.r - 1;
+  //> (FIX; Fable, Dec 26, 11:20 pm: at a middle size a menu or a list lies over the Page's margin, never over her words. As it stood:) const clear = !!p?.page && !!f?.front && !!f?.page && !!k?.back && !!k?.page && f.front.r <= f.page.l + 1 && k.back.l >= k.page.r - 1;
+  const clear = !!p?.page && !!f?.front && !!f?.page && !!k?.back && !!k?.page && (w >= 1100 && w <= 1600 ? !!f.words && !!k.words && f.front.r <= f.words.l + 1 && k.back.l >= k.words.r - 1 : f.front.r <= f.page.l + 1 && k.back.l >= k.page.r - 1);
   const rectOf = (s) => (s?.page ? J([s.page.l, s.page.t, s.page.w, s.page.h]) : '');
   if (w === BASE) ok(`M-${w} open, neither menu covers the page`, clear, { front: f?.front, page: f?.page, back: k?.back, page2: k?.page });
   else {

@@ -83,14 +83,19 @@ function suite(src) {
     //>return { pass: bad.length === 0 && sp && src && k.PRESETS.length === 54, detail: J({ n: k.PRESETS.length, sp, src, bad: bad.slice(0, 3) }) };
     // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten). As it stood:
     //> return { pass: bad.length === 0 && sp && src && k.PRESETS.length === 57, detail: J({ n: k.PRESETS.length, sp, src, bad: bad.slice(0, 3) }) };
-    return { pass: bad.length === 0 && sp && src && k.PRESETS.length === 67, detail: J({ n: k.PRESETS.length, sp, src, bad: bad.slice(0, 3) }) };
+    // SUPERSEDED (PRESETS-B, Dec 26: the seven presets we lacked; Fable, Dec 26, 10:49 pm). As it stood:
+    //> return { pass: bad.length === 0 && sp && src && k.PRESETS.length === 67, detail: J({ n: k.PRESETS.length, sp, src, bad: bad.slice(0, 3) }) };
+    return { pass: bad.length === 0 && sp && src && k.PRESETS.length === 74, detail: J({ n: k.PRESETS.length, sp, src, bad: bad.slice(0, 3) }) };
   });
   t('GROUPS', () => {
     const k = K();
     const groups = {};
     for (const p of k.PRESETS) groups[p.group] = (groups[p.group] || 0) + 1;
     const orderOk = ['academic', 'business', 'web', 'creative'].every((g) => {
-      const ids = k.PRESETS.filter((p) => p.group === g).map((p) => p.id);
+      // SUPERSEDED (PRESETS-B, Dec 26: the seven we lacked stand after the waves; Fable, 10:49 pm). As it stood:
+      //> const ids = k.PRESETS.filter((p) => p.group === g).map((p) => p.id);
+      const LACKED = ['obituary', 'business-plan', 'monologue', 'sermon', 'picture-book', 'wedding-vows', 'annotated-bibliography'];
+      const ids = k.PRESETS.filter((p) => p.group === g && !LACKED.includes(p.id)).map((p) => p.id);
       const waveAt = ids.map((id, i) => (SHEET.some((s) => s.id === id) ? i : -1)).filter((i) => i >= 0);
       const firstAt = ids.findIndex((id) => FIRST38.includes(id) && !FIRST38.slice(0, 18).includes(id));
       return waveAt.every((i, j) => i === ids.length - waveAt.length + j) && (firstAt < 0 || firstAt < ids.length - waveAt.length);
@@ -99,7 +104,9 @@ function suite(src) {
     //>return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4 }) && orderOk, detail: J({ groups, orderOk }) };
     // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten: five in a group of their own, the other five in theirs). As it stood:
     //> return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4, stage: 3 }) && orderOk, detail: J({ groups, orderOk }) };
-    return { pass: J(groups) === J({ academic: 9, business: 16, web: 10, creative: 20, screenplay: 4, everyday: 5, stage: 3 }) && orderOk, detail: J({ groups, orderOk }) };
+    // SUPERSEDED (PRESETS-B, Dec 26: the seven presets we lacked; Fable, Dec 26, 10:49 pm). As it stood:
+    //> return { pass: J(groups) === J({ academic: 9, business: 16, web: 10, creative: 20, screenplay: 4, everyday: 5, stage: 3 }) && orderOk, detail: J({ groups, orderOk }) };
+    return { pass: J(groups) === J({ academic: 10, business: 17, web: 10, creative: 22, screenplay: 4, everyday: 8, stage: 3 }) && orderOk, detail: J({ groups, orderOk }) };
   });
   t('NOTES', () => {
     const N = load(src.notes, { '../store/lexicon/terms': {}, './backMenu/planPresets': {} }).PRESET_NOTES, W = words();
@@ -163,7 +170,9 @@ const MUT = [
   ['the Press Release loses its Contact Section', 'PRESETS', 'kinds', (t) => t.replace(", 'About', 'Contact']", () => ", 'About']")],
   // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
   //> ['a preset is put in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS]', () => '[...SECOND_WAVE_PRESETS, ...LIVE_PRESETS, ...FIRST_SLICE_PRESETS]')],
-  ['a preset is put in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS]', () => '[...SECOND_WAVE_PRESETS, ...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...EVERYDAY_PRESETS]')],
+  // SUPERSEDED (PRESETS-B, Dec 26: the seven presets we lacked; Fable, Dec 26, 10:49 pm). As it stood:
+  //> ['a preset is put in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS]', () => '[...SECOND_WAVE_PRESETS, ...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...EVERYDAY_PRESETS]')],
+  ['a preset is put in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS, ...LACKED_PRESETS]', () => '[...SECOND_WAVE_PRESETS, ...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...EVERYDAY_PRESETS, ...LACKED_PRESETS]')],
   ['a "?" note line is changed', 'NOTES', 'chrome', (t) => t.replace('A reported finding, with its proof and the other side’s answer.', () => 'A reported finding.')],
   // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
   //> ['a "?" note line is changed', 'NOTES', 'chrome', (t) => t.replace('A reported finding, with its proof and the other side\'s answer.', () => 'A reported finding.')],

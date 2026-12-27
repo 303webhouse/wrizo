@@ -53,7 +53,9 @@ try {
       const wrote = await ev("({ words: document.querySelector('.board-popup-editor')?.textContent, role: document.querySelector('.board-popup [data-card-field=\"role\"] input')?.value })");
       ok(`${tag} W4 the words and a field take her typing`, !!wrote && /ledger!$/.test(wrote.words ?? '') && wrote.role === 'k', wrote);
       await shut();
-      const evc = await openCard('ev'); await shot(`${theme}-event`);
+      // SUCCESSOR (VISUAL-B, Dec 26; Fable: a kind's set-up stands behind a press now): "Fields" under the last field opens the list; pressed only where it is shut.
+      //> const evc = await openCard('ev');
+      await openCard('ev'); await ev(`(() => { document.querySelector('.board-popup [data-kind-setup] button[aria-expanded="false"]')?.click(); return null; })()`); await sleep(900); const evc = await ev(READ); await shot(`${theme}-event`);
       const col = evc && evc.panel ? [evc.ed, evc.kind, ...evc.fields, ...evc.said] : [];
       ok(`${tag} W3 an Event's words come above Kind and its fields, and nothing of the Card lies under the list at the right`, !!evc && !!evc.ed && !!evc.panel && below(evc.ed, evc.kind) && evc.fields.length === 1 && evc.fields.every((f) => below(evc.ed, f)) && col.every((c) => !!c && c.r <= evc.panel.l + 1) && evc.first, evc);
       const oneLine = (x) => !!x && x.b - x.t <= 44;
