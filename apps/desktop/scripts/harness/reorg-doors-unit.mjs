@@ -46,7 +46,9 @@ const LISTS = {
   paper: ['class-essay', 'argumentative-essay', 'academic-research', 'literature-review', 'thesis-or-dissertation', 'personal-statement'],
   // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
   //> work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application'],
-  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application', 'resume'],
+  // SUPERSEDED (PRESETS-B, Dec 27: Cover Letter joins Work's short list; Fable, 12:00 am). As it stood:
+  //> work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application', 'resume'],
+  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application', 'resume', 'cover-letter'],
 };
 const HINTS = {
   chrome: { Blank: 'An empty Doc, at once', Story: 'Stories, essays, memoir, poems', Script: 'Film, TV and the stage', Paper: 'Essays and research for school', Work: 'Memos, reports, proposals, posts', Guide: 'Three questions, then a door' },

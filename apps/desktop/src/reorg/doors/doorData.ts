@@ -15,7 +15,7 @@ export const DOOR_LISTS: Readonly<Record<ListedDoor, readonly string[]>> = {
   story: ['short-story', 'novel', 'personal-essay', 'poem', 'memoir', 'fan-fiction'],
   script: ['screenplay-feature', 'tv-half-hour', 'tv-hour', 'short-film', 'treatment'],
   paper: ['class-essay', 'argumentative-essay', 'academic-research', 'literature-review', 'thesis-or-dissertation', 'personal-statement'],
-  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application', 'resume'],
+  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application', 'resume', 'cover-letter'],   // (Cover Letter: Fable, Dec 27: people under a deadline come for it)
 };
 export const isListed = (d: DoorId): d is ListedDoor => d in DOOR_LISTS;
 
