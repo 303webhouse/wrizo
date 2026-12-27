@@ -23,6 +23,7 @@ try {
         await ev(`window.wrizoTheme?.set('${theme}'); window.wrizoCreateJournalPage({ id: 'dd1', text: 'Tarpaulin weather all week. The harbour keeps its own clock.', source: 'page', origin: 'loose', createdAt: '${AT}' }); window.wrizoFlushNow?.(); null`); await sleep(1500);
         await ev("history.replaceState(null, '', '/#/page/dd1'); null"); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'page', timeout: 25000 }); await sleep(1800);
       };
+      app.quickHands(true);   // the double press itself is asked here
       const once = async (p) => { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); };
       const list = async () => { await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(900); };
       const things = [['New', '.wz-one-new', list], ['Search', '.reorg-top button[aria-label*="earch"]'], ['New Note', '.reorg-top button[aria-label*="ote"]'], ['the rail’s Themes', '[data-reorg-rail] [data-category="theme"]'], ['a menu’s tab', '.wz-sliver-grip, [data-page-edge] button'], ['a Page’s ⋯ in the list', '.wz-onelist .wz-row-more', list]];

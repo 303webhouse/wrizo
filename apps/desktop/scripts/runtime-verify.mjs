@@ -597,6 +597,7 @@ function makeApp(base, cdp, waitEvent, tap) {
   };
   const injectHelpers = () => evalJs(PAGE_HELPERS);
 
+  let quick = false, pressed = { x: -99, y: -99, t: -1e9 };   // app.mouseDown
   const app = {
     base,
     evalJs,
@@ -657,7 +658,15 @@ function makeApp(base, cdp, waitEvent, tap) {
      * synthetic pointer id silently fail — a real, documented fidelity
      * gap this pair closes for the checks that specifically need it).
      */
-    mouseDown: (x, y) => cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1, pointerType: 'mouse' }),
+    // TWO PRESSES AT ONE PLACE WITHIN HALF A SECOND ARE A DOUBLE CLICK, and the app lets the second of them go where it would undo the first (Fable, Dec 26; store/secondPress.ts). A check that presses a
+    // switch twice means two presses, as a hand does that looks in between: the second waits until it is one. A check that MEANS the double press says app.quickHands(true) first.
+    quickHands: (on) => { quick = !!on; },
+    mouseDown: async (x, y) => {
+      const wait = 480 - (Date.now() - pressed.t);
+      if (!quick && wait > 0 && Math.hypot(x - pressed.x, y - pressed.y) < 9) await new Promise((r) => setTimeout(r, wait));
+      pressed = { x, y, t: Date.now() };
+      return cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1, pointerType: 'mouse' });
+    },
     mouseUp: (x, y) => cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1, pointerType: 'mouse' }),
     /**
      * FX7 S5-S8 — a genuinely TRUSTED double-click via CDP Input
