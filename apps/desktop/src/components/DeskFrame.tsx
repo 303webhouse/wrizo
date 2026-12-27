@@ -237,7 +237,9 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const width = folded ? foldWidthFor(parseFloat(getComputedStyle(page as HTMLElement).getPropertyValue('--wz-page-margin-in')) || 1) : PAGE_W_BASE;
       stage.toggleAttribute('data-folded', folded);
       if (folded) stage.style.setProperty('--wz-page-w', `${width.toFixed(2)}px`); else stage.style.removeProperty('--wz-page-w');
-      const kWindow = middleRestFor(pageScaleFor(s.width, tall, top, window.innerWidth), s.width, window.innerWidth);   // a middle size: 16 px letters (pageScale.ts middleRestFor)
+      // a middle size: 16 px letters (pageScale.ts middleRestFor). Not with something beside her Page: the two share the window there, and the other half was left a sliver (312 px at 1366, its fields cut; Fable, Dec 26)
+      const halves = stage.hasAttribute('data-split');
+      const kWindow = halves ? pageScaleFor(s.width, tall, top, window.innerWidth) : middleRestFor(pageScaleFor(s.width, tall, top, window.innerWidth), s.width, window.innerWidth);
       // the strip is fixed at the window's left and stands over the stage's edge: the zoomed page keeps clear of it (pageScale.ts ZOOM_CLEAR)
       const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       const inset = strip && strip.width > 0 ? strip.right - s.left : 0;
@@ -251,7 +253,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       let k = kRest, shift = 0, frontRoom: number | null = null;
       const small = onePanelAt(window.innerWidth);
       const zoomed = !!stage.querySelector('.mode-pagecol[data-zoom="true"]');
-      const middle = middleAt(window.innerWidth) && !zoomed;   // a small laptop, a tablet on its side (pageScale.ts THE MIDDLE SIZE)
+      const middle = middleAt(window.innerWidth) && !zoomed && !halves;   // a small laptop, a tablet on its side (pageScale.ts THE MIDDLE SIZE)
       // under NARROW_W the Page rests to the right of the rail and the lane its icons stand in: at 683 the window's middle would set it under the rail
       const edge = folded ? themeLane : menuLane(document.documentElement.getAttribute('data-theme')), box = narrow && (!zoomed || folded) ? col?.getBoundingClientRect() : null;   // folded, Free Write's zoom is 1 and she rests beside the rail too
       const restShift = box ? Math.max(0, Math.min(railAt + edge - (box.left + box.width / 2 - (width * kRest) / 2), window.innerWidth - edge - (box.left + box.width / 2 + (width * kRest) / 2))) : 0;
