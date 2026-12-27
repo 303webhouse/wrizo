@@ -69,7 +69,9 @@ function suite(src) {
     const chk = (path, p, which) => {
       if (p.preset !== null && !P.has(p.preset)) bad.push([path.join('/'), which, 'preset', p.preset]);
       if (p.structure !== null && !S.has(p.structure)) bad.push([path.join('/'), which, 'structure', p.structure]);
-      if (p.style !== null && !['mla', 'apa', 'chicago'].includes(p.style)) bad.push([path.join('/'), which, 'style', p.style]);
+      // SUPERSEDED (PRESETS-B, Dec 27: a paper is born with its guide, and a guide picked brings its first page; Fable, Dec 27, 5:30). As it stood:
+      //> if (p.style !== null && !['mla', 'apa', 'chicago'].includes(p.style)) bad.push([path.join('/'), which, 'style', p.style]);
+      if (p.style !== null && !['mla', 'apa', 'chicago', 'none'].includes(p.style)) bad.push([path.join('/'), which, 'style', p.style]);
     };
     for (const { path, landing } of paths) { chk(path, landing.pick, 'pick'); if (landing.alt) chk(path, landing.alt, 'alt'); }
     return { pass: sameLive && paths.length > 20 && bad.length === 0, detail: J({ sameLive, paths: paths.length, bad: bad.slice(0, 6) }) };
@@ -117,7 +119,9 @@ function suite(src) {
       // CHANGED: the landing was not in the app, so its alternative is the landing (with no alternative)
       'story/book/puzzle': ['novel', 'seven', null, null],
       'story/book/two': ['novel', 'three', null, null],
-      'paper/analysis/no': ['class-essay', null, null, null],
+      // SUPERSEDED (PRESETS-B, Dec 27: a paper is born with its guide, and a guide picked brings its first page; Fable, Dec 27, 5:30). As it stood:
+      //> 'paper/analysis/no': ['class-essay', null, null, null],
+      'paper/analysis/no': ['class-essay', null, 'none', null],
       'paper/comparison/chicago': ['class-essay', null, 'chicago', null],
       'paper/not-sure/apa': ['class-essay', null, 'apa', null],
       // DROPPED then SKIPPED: a question left with one answer is not asked

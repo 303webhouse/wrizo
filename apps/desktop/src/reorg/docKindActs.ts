@@ -64,7 +64,7 @@ export function applyStyleGuide(entryId: string, style: DocStyle): StyleResult {
 function bringFirstPage(docId: string, style: DocStyle): void {
   const want = style === 'mla' ? 'Heading Block' : style === 'apa' || style === 'chicago' ? 'Title Page' : null;
   const parts = partsOfDoc(docId);
-  if (!want || !parts.length || parts.some((p) => p.kind === 'script')) return;
+  if (!want || parts.length < 2 || parts.some((p) => p.kind === 'script')) return;
   const front = parts.find((p) => specialOf({ id: p.id, name: p.named ? p.name : '', template: p.template }) === 'title');
   if (front) {
     if (front.words === 0 && front.named && /^(title page|heading block)$/i.test(front.name.trim()) && front.name.trim() !== want) renamePart(front.id, want);
@@ -234,8 +234,10 @@ function applyPresetOf(entryId: string, preset: Preset, asked?: DocStyle): Prese
     if (t) setPartTemplate(plan.reuse, t);
     if (setup) patchSetup(plan.reuse, setup);
   }
+  // one first page: a Doc that has its Title Page or Heading Block is not given a second by the preset's own list
+  const headed = partsOfDoc(doc.docId).some((p) => specialOf({ id: p.id, name: p.named ? p.name : '', template: p.template }) === 'title');
   let prev = plan.after;
-  for (const name of plan.add) {
+  for (const name of headed ? plan.add.filter((n) => specialOf({ id: '', name: n, template: null }) !== 'title') : plan.add) {
     const id = newPart(doc.docId, { afterId: prev, name, template: tplOf(name), level: 0, seed: seed() });
     if (!id) break;
     if (setup) patchSetup(id, setup);

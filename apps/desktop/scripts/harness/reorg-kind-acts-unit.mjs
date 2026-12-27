@@ -115,7 +115,9 @@ function suite(acts) {
     const allSet = L.ids.every((id) => setupOf(L, id) === J(['normal', 2, 12, { on: true, placement: 'top-right' }, { on: false, text: '' }, { on: false, text: '' }]));
     const renamed = names(L).join('|');
     const keep = ps(L, L.ids[1]).name === 'Mine' && ps(L, L.ids[2]).name === 'References';
-    const wordsSame = J(texts(L)) === J(['Intro words', 'Body words', '']);
+    // SUPERSEDED (PRESETS-B, Dec 27: a paper is born with its guide, and a guide picked brings its first page; Fable, Dec 27, 5:30). As it stood:
+    //> const wordsSame = J(texts(L)) === J(['Intro words', 'Body words', '']);
+    const wordsSame = J(texts(L)) === J(['', 'Intro words', 'Body words', '']);
     const apOne = L.A.applyStyleGuide(L.ids[0], 'ap');
     const apSetup = setupOf(L, L.ids[0]) === J(['normal', 1, 12, { on: false, placement: 'bottom-center' }, { on: false, text: '' }, { on: false, text: '' }]);
     const apName = ps(L, L.ids[2]).name === 'References';   // AP has no word: the name stays
@@ -153,7 +155,9 @@ function suite(acts) {
     const lr = LP.A.addSpecialPart('loose', 'title');
     const lp = lr.ok ? LP.P.partsOfDoc(LP.api.getJournalEntry('loose').projectId) : [];
     R.SPECIAL = {
-      pass: t.ok && t.made && s.ok && a.ok && ab.ok && order === 'Title Page|Abstract|(1w)|(1w)|(1w)|Works Cited|Appendix' && tp.template === 'title' && sp.template === 'bibliography' && twice.ok && twice.made === false && twice.id === t.id
+      // SUPERSEDED (PRESETS-B, Dec 27: a paper is born with its guide, and a guide picked brings its first page; Fable, Dec 27, 5:30). As it stood:
+      //> pass: t.ok && t.made && s.ok && a.ok && ab.ok && order === 'Title Page|Abstract|(1w)|(1w)|(1w)|Works Cited|Appendix' && tp.template === 'title' && sp.template === 'bibliography' && twice.ok && twice.made === false && twice.id === t.id
+      pass: t.ok && !t.made && s.ok && a.ok && ab.ok && order === 'Heading Block|Abstract|(1w)|(1w)|(1w)|Works Cited|Appendix' && tp.template === 'title' && sp.template === 'bibliography' && twice.ok && twice.made === false && twice.id === t.id
         && before === L.S.projects.length + ':' + L.api.getJournalEntries().length && wordsSame && none.ok === false && none.reason === 'no-sources' && wrote === 0
         && lr.ok && lp.length === 2 && lp[0].id === lr.id && lp[1].id === 'loose' && LP.api.getJournalEntry('loose').text === 'alone',
       detail: J({ order, tp: tp.template, sp: sp.template, twice, wordsSame, none, wrote, lr, lp: lp.map((p) => p.id) }),
@@ -171,8 +175,12 @@ function suite(acts) {
     L.S.log.length = 0;
     const r2 = L.A.applyPreset(L.ids[0], 'argumentative-essay');
     const after = L.P.partsOfDoc(DOC);
-    const want = ['Chapter One', '(3w)', '(0w)', 'Introduction', 'Background', 'Claim and Evidence 1', 'Claim and Evidence 2', 'Claim and Evidence 3', 'Counterargument', 'Rebuttal', 'Conclusion', 'Works Cited'];
-    const hersSame = L.ids.every((id, i) => J(L.api.getJournalEntry(id)) === hersBefore[i]) && J(after.slice(0, 3).map((p) => p.id)) === J(L.ids);
+    // SUPERSEDED (PRESETS-B, Dec 27: a paper is born with its guide, and a guide picked brings its first page; Fable, Dec 27, 5:30). As it stood:
+    //> const want = ['Chapter One', '(3w)', '(0w)', 'Introduction', 'Background', 'Claim and Evidence 1', 'Claim and Evidence 2', 'Claim and Evidence 3', 'Counterargument', 'Rebuttal', 'Conclusion', 'Works Cited'];
+    const want = ['Heading Block', 'Chapter One', '(3w)', '(0w)', 'Introduction', 'Background', 'Claim and Evidence 1', 'Claim and Evidence 2', 'Claim and Evidence 3', 'Counterargument', 'Rebuttal', 'Conclusion', 'Works Cited'];
+    // SUPERSEDED (PRESETS-B, Dec 27: a paper is born with its guide, and a guide picked brings its first page; Fable, Dec 27, 5:30). As it stood:
+    //> const hersSame = L.ids.every((id, i) => J(L.api.getJournalEntry(id)) === hersBefore[i]) && J(after.slice(0, 3).map((p) => p.id)) === J(L.ids);
+    const hersSame = L.ids.every((id, i) => J(L.api.getJournalEntry(id)) === hersBefore[i]) && J(after.slice(1, 4).map((p) => p.id)) === J(L.ids);
     const newSetUp = r2.ok && r2.made.every((id) => setupOf(L, id) === MLA) && r2.reused === null && r2.made.length === 9;
     const shown = J(names(L)) === J(want);
     const tplOk = ps(L, r2.made[r2.made.length - 1]).template === 'bibliography';
