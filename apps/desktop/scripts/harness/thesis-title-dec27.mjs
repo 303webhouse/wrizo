@@ -3,7 +3,7 @@
 //   H2  its empty Title Page is offered "Dissertation" first; the sheet asks title, subtitle, university, degree, name, advisor, date
 //   H3  what she fills in stands as centered lines in the usual order; after a reload it is a plain page of her words
 //   H4  with a style guide chosen, a thesis's empty Title Page stands as the dissertation's own, by itself
-//   H5  no other paper is offered it: a Research Proposal keeps its guide's page and its buttons
+//   H5  no other paper is offered it: Academic Research, Abstract and all, keeps its guide's page and its buttons
 // Run:  node apps/desktop/scripts/harness/thesis-title-dec27.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -71,6 +71,8 @@ await withHarness(async (app) => {
   const names = d1.parts.map((p) => p.name);
   const tocId = idOf(d1, 'Table of Contents'), titleId = idOf(d1, 'Title Page');
   let listed = [];
+  // a Section with nothing in it is on no page, so the list names only those with words
+  await ev(`for (const id of ${J([idOf(d1, 'Abstract'), idOf(d1, 'Chapter 1'), idOf(d1, 'Chapter 5')])}) if (id) window.wrizoPatchEntry(id, { text: 'Words of hers.' }); window.wrizoFlushNow(); null`);
   if (tocId) { await open(tocId, '[data-built-contents]'); listed = await ev("[...document.querySelectorAll('[data-built-contents] [role=\"listitem\"]')].map((e) => e.textContent.trim())"); }
   ok('H1 the preset makes a Table of Contents after its Abstract, and that Section lists the others by itself',
     J(names.slice(0, 4)) === J(['Title Page', 'Abstract', 'Table of Contents', 'Chapter 1']) && names.length === 9 && listed.includes('Abstract') && listed.includes('Chapter 1') && listed.includes('Chapter 5'), { names, listed });
@@ -108,7 +110,7 @@ await withHarness(async (app) => {
   ok('H4 with a style guide chosen, a thesis\'s empty Title Page stands as the dissertation\'s own, by itself', s4.layout === 'dissertation' && (s4.buttons || []).length === 0, { s4 });
 
   await boot();
-  await fromDoor('research-proposal');
+  await fromDoor('academic-research');
   const d5 = await doc(), t5 = idOf(d5, 'Title Page');
   let s5 = {}, s5b = {};
   if (t5) {
@@ -118,7 +120,7 @@ await withHarness(async (app) => {
     await open(t5, '.wz-template-sheet');
     s5b = await ev(STATE);
   }
-  ok('H5 no other paper is offered it: a Research Proposal keeps its guide\'s page and its buttons', J(s5.buttons) === J(['mla', 'apa-student', 'chicago', 'custom']) && s5b.layout === 'chicago', { s5, s5b });
+  ok('H5 no other paper is offered it: Academic Research, Abstract and all, keeps its guide\'s page and its buttons', J(s5.buttons) === J(['mla', 'apa-student', 'chicago', 'custom']) && s5b.layout === 'chicago', { s5, s5b });
 });
 
 const failed = checks.filter((c) => !c.pass).length;
