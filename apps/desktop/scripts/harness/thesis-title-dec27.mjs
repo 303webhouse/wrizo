@@ -1,5 +1,5 @@
 // A THESIS OR DISSERTATION'S FRONT PAGES, LIVE (PRESETS-B; Fable, Dec 26, 10:16 pm, out of TUTOR-B's dissertation walk). Machina, 1366 x 768; the Pages are made at the real doors.
-//   H1  the preset makes a Table of Contents after its Abstract, and that Section lists the others by itself
+//   H1  the preset makes a Table of Contents after its Abstract, and that Section lists what follows it by itself
 //   H2  its empty Title Page is offered "Dissertation" first; the sheet asks title, subtitle, university, degree, name, advisor, date
 //   H3  what she fills in stands as centered lines in the usual order; after a reload it is a plain page of her words
 //   H4  with a style guide chosen, a thesis's empty Title Page stands as the dissertation's own, by itself
@@ -74,8 +74,8 @@ await withHarness(async (app) => {
   // a Section with nothing in it is on no page, so the list names only those with words
   await ev(`for (const id of ${J([idOf(d1, 'Abstract'), idOf(d1, 'Chapter 1'), idOf(d1, 'Chapter 5')])}) if (id) window.wrizoPatchEntry(id, { text: 'Words of hers.' }); window.wrizoFlushNow(); null`);
   if (tocId) { await open(tocId, '[data-built-contents]'); listed = await ev("[...document.querySelectorAll('[data-built-contents] [role=\"listitem\"]')].map((e) => e.textContent.trim())"); }
-  ok('H1 the preset makes a Table of Contents after its Abstract, and that Section lists the others by itself',
-    J(names.slice(0, 4)) === J(['Title Page', 'Abstract', 'Table of Contents', 'Chapter 1']) && names.length === 9 && listed.includes('Abstract') && listed.includes('Chapter 1') && listed.includes('Chapter 5'), { names, listed });
+  ok('H1 the preset makes a Table of Contents after its Abstract, and that Section lists what follows it by itself',
+    J(names.slice(0, 4)) === J(['Title Page', 'Abstract', 'Table of Contents', 'Chapter 1']) && names.length === 9 && !listed.includes('Abstract') && listed.includes('Chapter 1') && listed.includes('Chapter 5'), { names, listed });
 
   let s2 = {}, s3 = {}, t3 = null, s3b = {};
   if (titleId) {
