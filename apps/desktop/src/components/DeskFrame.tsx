@@ -327,7 +327,9 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           opener = oneList ? Math.max(0, ...[...stage.querySelectorAll<HTMLElement>('.wz-sliver-grip, .wz-pgedge--left')].map((el) => el.offsetWidth)) : 0;
           // above 1600 the page never moves for a menu (Fable, Dec 25, 6:11 am): the list takes the room between the rail and the page's icons, down to 320, and only under that lies over the page's margin
           if (oneList && !small && !second) oneFree = 320;
-          const popW = oneList ? Math.round(Math.max(middle ? 320 : 360, Math.min(560, centre - (width * kRest) / 2 - RAIL_GAP - opener - from))) : POPOUT_W;
+          // at a middle size the list is 360 where her words still clear the icons at the window's edge, else 320 (a tablet at 1180 under a finger)
+          const listLeast = middle && from + 360 + LIST_CLEAR + (PAGE_W_BASE - 2 * marginIn * LETTER_IN_BASE + 12) * kRest > window.innerWidth - lane - 4 ? 320 : 360;
+          const popW = oneList ? Math.round(Math.max(listLeast, Math.min(560, centre - (width * kRest) / 2 - RAIL_GAP - opener - from))) : POPOUT_W;
           listW = popW;
           one = !!pop && !!second && most < POPOUT_W + POPOUT_SEAM + SECOND_LEAST;   // no room for both: the second takes the pop-out's place until it is closed
           beside = second && pop && !one ? POPOUT_W + POPOUT_SEAM : 0;
@@ -342,14 +344,14 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const lies = (middle || (root.hasAttribute('data-nomad-land') && small && !narrow)) && alone && from != null && !second && !tools && !tutor && !note && listW > 0;
         const hers = lies ? stage.querySelector<HTMLElement>('.mode-page .forward-only-editor')?.getBoundingClientRect() : null, sheetNow = lies ? page?.getBoundingClientRect() : null;
         const margin = hers && sheetNow && sheetNow.width > 0 ? Math.max(0, Math.min(0.3, (hers.left - sheetNow.left) / sheetNow.width)) : 0;
-        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - lane + margin * PAGE_W_BASE * kRest : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, marginIn, window.innerWidth, railAt) : { ...pageYieldFor(centre, kRest, L, R), over: false };
+        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - lane - 4 + margin * PAGE_W_BASE * kRest : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, marginIn, window.innerWidth, railAt) : { ...pageYieldFor(centre, kRest, L, R), over: false };
         k = y.k; shift = y.shift + restShift; over = y.over;
         if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
         if (over && tutor) standR = viewRight - backW - lane - (centre - restShift);
         // at a middle size a menu lies over the margin (and the margin may leave the window): the icons stand at the menu's edge, or the window's, not under it
         if (middle) {
           const mid = centre - restShift, pageL = centre + shift - (PAGE_W_BASE * k) / 2, pageR = pageL + PAGE_W_BASE * k;
-          const lm = tools ? railRight + frontW + lane : null, rm = Math.min(tutor ? viewRight - backW - lane : Infinity, window.innerWidth - lane);
+          const lm = tools ? railRight + frontW + lane : null, rm = Math.min(tutor ? viewRight - backW - lane : Infinity, window.innerWidth - lane - 2);   // 2: the icons stand a hair past the edge they are given
           if (lm != null && pageL < lm) standL = mid - lm;
           if (pageR > rm) standR = rm - mid;
         }
