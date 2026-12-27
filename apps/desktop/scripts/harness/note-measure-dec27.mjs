@@ -114,7 +114,7 @@ try {
       await size(w, h, false);
       await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200);
       await app.cdp('Page.navigate', { url: `${url}/` }); await sleep(1200);
-      await js(`${keep ? '' : 'localStorage.clear(); sessionStorage.clear();'} ${flags} localStorage.setItem('wrizo-mode-page-${id}','journal'); null`);
+      await js(`${keep ? '' : 'localStorage.clear(); sessionStorage.clear();'} ${flags} localStorage.setItem('wrizo-mode-page-${id}','drafting'); null`);   // (the pen is taken on a Draft: this desk's Free Write offers no ink)
       // her Page is on this machine before she is sent to it (else the desk opens what it has)
       await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200);
       await app.cdp('Page.navigate', { url: `${url}/` }); await sleep(800);

@@ -16,7 +16,7 @@ import { isDefaultRoot } from '../store/place';
 import { deskTerm } from '../store/deskLexicon';
 import { firstPlainLine, plainLines } from '../store/entryText';
 import { liveBoxes } from '../store/boxTombstones';
-import { noteOnPage } from '../store/notePages';
+import { getNotePages, noteOnPage } from '../store/notePages';
 import { colorHex, isPartColor } from '../reorg/parts';
 import { placesOfDoc, type DocPlaces } from './docBoards';
 
@@ -138,6 +138,8 @@ export function findLines(q: string, untitled: string): Found[] {
     .flatMap((e) => liveBoxes(e.boxes).filter((b) => b.kind === 'text' && has(b.text)).map((b) => ({ board: e.id, box: b })))
     .sort((a, b) => noteMade(b.box).localeCompare(noteMade(a.box)) || b.box.z - a.box.z);
   for (const n of notes) out.push({ key: 'n' + n.board + n.box.id, kind: 'note', label: snippet(n.box.text ?? ''), where: '', to: ['card', n.board, n.box.id] });
+  // a note with a picture or a drawing is a Page of type note, in no list of her Docs: it is found here, as a note
+  for (const p of getNotePages()) if (has(p.words)) out.push({ key: 't' + p.id, kind: 'note', label: snippet(p.words), where: '', to: ['doc', p.id, 'read'] });
   for (const e of getJournalEntries()) {
     if (e.pageType !== 'board' || !live(e) || e.origin === 'system' || getSystemKind(e)) continue;
     const name = boardName(e, untitled);

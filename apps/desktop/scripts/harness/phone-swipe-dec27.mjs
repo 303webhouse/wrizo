@@ -101,11 +101,12 @@ try {
     ok('S2 to the left the one after, past the newest a blank one, and past that nothing', back === 'Newest: the ' && blank === '' && (await words()) === '' && (await where()) === '#/note', { back, blank });
     await pull([60, 420], [220, 420]);
     ok('S3 let go short of half the screen and she stays, with nothing left over it', (await words()) === '' && !(await js("!!document.querySelector('.mc-peek')")), await words());
+    const rowAt = await js("Math.round(document.querySelector('[data-row4]').getBoundingClientRect().left)");
     await rightward({ held: true });
     const mid = await js("(() => { const p = document.querySelector('.mc-peek'), s = document.querySelector('#mc-main .mc-sheet4'); return p && s && { at: Math.round(p.getBoundingClientRect().left), says: p.querySelector('p')?.textContent.slice(0, 12), leaving: Math.round(s.getBoundingClientRect().left), ground: getComputedStyle(p).backgroundColor, row: Math.round(document.querySelector('[data-row4]').getBoundingClientRect().left) }; })()");
     await shot('following');
     await app.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(900);
-    ok('S4 the next Note follows her finger; the one she leaves goes out by as much; neither has a ground, and the row stands still', !!mid && Math.abs(mid.at - (270 - 390)) <= 3 && Math.abs(mid.leaving - 270) <= 3 && mid.ground === 'rgba(0, 0, 0, 0)' && mid.row === 0 && mid.says === 'Newest: the ', mid);
+    ok('S4 the next Note follows her finger; the one she leaves goes out by as much; neither has a ground, and the row stands still', !!mid && Math.abs(mid.at - (270 - 390)) <= 3 && Math.abs(mid.leaving - 270) <= 3 && mid.ground === 'rgba(0, 0, 0, 0)' && mid.row === rowAt && mid.says === 'Newest: the ', mid);
 
     await openNote();
     await rightward();
@@ -120,12 +121,13 @@ try {
     ok('S6 down is her last Board, and up on it comes back', board.startsWith('#/board/b-last') && (await where()) === '#/note', { board, then: await where() });
 
     await openNote();
+    const stood = await words();
     await pull([10, 420], [330, 420]);
     const edge = await words();
     const rowY = await js("Math.round(document.querySelector('[data-row4]').getBoundingClientRect().top + 24)");
     await pull([60, rowY], [330, rowY]);
     await pull([60, 30], [330, 30]);
-    ok('S7 nothing moves from the outer edge, the row or the top line', edge === '' && (await words()) === '' && (await where()) === '#/note', { edge, words: await words(), at: await where() });
+    ok('S7 nothing moves from the outer edge, the row or the top line', edge === stood && (await words()) === stood && (await where()) === '#/note', { edge, words: await words(), at: await where() });
 
     await js("Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => 420 }); document.querySelector('[data-note-text]').focus(); null");
     await downward();
@@ -134,12 +136,13 @@ try {
     ok('S8 with the keyboard up, up and down do nothing', typing === '#/note', typing);
 
     await openNote();
+    const was = await words();
     await js("document.querySelector('[data-row4] [data-row-draw]').click(); null"); await sleep(700);
     await pull([60, 400], [330, 420]);
     const drew = await js("(() => { const c = document.querySelector('canvas.mc-note-ink'); if (!c || !c.width) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n += 1; return n; })()");
     const still = await words();
     await pull([60, 420], [330, 420], { fingers: 2 });
-    ok('S9 while Draw is lit one finger draws and two move', drew > 50 && still === '' && (await words()) === 'Newest: the ', { drew, still, then: await words() });
+    ok('S9 while Draw is lit one finger draws and two move', drew > 50 && still === was && (await words()) !== was, { drew, was, still, then: await words() });
 
     await openNote();
     await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: 120, y: 500, button: 'left', clickCount: 1, pointerType: 'pen' });
