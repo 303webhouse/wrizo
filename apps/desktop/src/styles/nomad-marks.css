@@ -3,3 +3,9 @@
 /* the app's own words only: her Pages, her Cards and her notes keep the face she writes in, and a speed ("1.5×") is a word */
 :root:not(#_)[data-nomad][data-nomad-land][data-theme='nomad']{ --font-chromeLabel:'Nomad Marks', 'Figtree Variable', system-ui, sans-serif; --font-contentLabel:'Nomad Marks', 'Figtree Variable', system-ui, sans-serif; }
 :root:not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-read-rate, .wz-anim-speed, .wz-note-box textarea, .board-popup-editor, .board-text, .wz-tagview-text, .wz-noteshome-text){ --font-ui:'Figtree Variable', system-ui, sans-serif; --font-chromeLabel:'Figtree Variable', system-ui, sans-serif; --font-contentLabel:'Figtree Variable', system-ui, sans-serif; }
+/* a field she writes a note in inherits the app's letters, so it is told apart by name */
+:root:not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-note-box, .wz-tutor-notes, .wz-noteshome, .wz-tagview, .wz-tutor-panel) textarea{ font-family:'Figtree Variable', system-ui, sans-serif; }
+/* a button nobody gave a letter to stands in the browser's own (Arial), and so did its × (the New window's, a Card's): the least of all rules, so any other wins */
+:where(:root[data-nomad][data-nomad-land][data-theme='nomad']) button{ font-family:var(--font-ui); }
+/* the Font button in Export stands in the face it names; its arrow does not */
+:root:not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-export-face > i{ font-family:var(--font-ui); }
