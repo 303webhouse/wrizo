@@ -10,6 +10,7 @@
 //   N9  a folder that would not fit on this device says so before she presses, and the press is off
 //   N10 what was made is a Project in her Projects list, with each note that is a Page as a Doc of it, and it is where she is
 //   N11 the window's words are its own size: the title, the sentence and the rows large at 2560, as before at 1366
+//   N12 ==x== in a note that becomes a Page is a highlight on it, the signs taken out (Fable, Dec 27, 12:34 am)
 //   N0  every page and control was reached
 // Run: node scripts/harness/notes-folder-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N9a', 'N10', 'N11', 'N0'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N9a', 'N10', 'N11', 'N12', 'N0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  ' + c.detail.slice(0, 1200)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -34,7 +35,7 @@ put('Vellmar/Overview.md', `# Overview\n\n${many(1100)}`);
 put('Vellmar/People/Maren.md', '---\naliases: [The Warden]\ntags: [harbour]\nage: 41\n---\nShe keeps the tally. [[Jory]] rows. And [[Nobody]].');
 put('Vellmar/People/Jory.md', 'Knows [[Varn|the town]].');
 put('Vellmar/Places/Varn.md', 'A town. [[Maren]] lives here.');
-put('Vellmar/Drafts/One.md', '# One\n\nThe harbour woke slowly. [[Maren]]');
+put('Vellmar/Drafts/One.md', '# One\n\nThe harbour woke ==slowly==. [[Maren]]');
 put('Vellmar/map.png', 'not really a picture');
 const BIG = path.join(base, 'Many');
 for (let i = 0; i < 2000; i += 1) put(`Many/F${i % 20}/note ${i}.md`, `Note ${i}. [[note ${(i + 1) % 2000}]]`);
@@ -142,6 +143,9 @@ await withHarness(async (app) => {
     && !!maren && maren.cardKind === 'person' && maren.fields?.alsocalled === 'The Warden' && /age: 41/.test(maren.text) && /#harbour/.test(maren.text) && /\[\[Nobody\]\]/.test(maren.text) && !/\[\[Jory\]\]/.test(maren.text)
     && lines === 1 && linked === 3 && /\[\[Nobody\]\] ?Maren/.test(lost ?? '') && /map\.png/.test(left ?? ''),
     { boards: boards.map((b) => b.text), pages: pages.length, maren, lines, linked, lost, left });
+
+  const draft = pages.find((e) => e.pageType === 'manuscript');
+  ok('N12 ==x== in a Page note is a highlight on the Page', !!draft && /woke slowly\./.test(draft.text) && !draft.text.includes('==') && (draft.pageSettings?.marks ?? []).length === 1 && draft.pageSettings.marks[0].q === 'slowly', { text: draft?.text, marks: draft?.pageSettings?.marks });
 
   await press('[data-folder-undo]', 800);
   const gone = await store();

@@ -3,7 +3,8 @@
 // Undo puts everything this made in the Trash, the Project with it.
 import type { Box, CardValue, PageLink } from '../types';
 import { deskTerm } from './deskLexicon';
-import { planBytes, planNotes, type NoteFile, type NotesPlan, type PlannedNote } from './notesFolder';
+import { planBytes, planNotes, takeHighlights, type NoteFile, type NotesPlan, type PlannedNote } from './notesFolder';
+import { addMark, makeMark, type Stored } from './marks';
 import { faceOfNote, hashOf, isMapWord, noteWords, silhouetteOf, type Sidecar } from './worldFolder';
 import { faceOf, keptOf } from './keptPerson';
 import { cardKey } from './worldPack';
@@ -85,9 +86,11 @@ export async function makeNotes(plan: NotesPlan, tick: (made: number) => Promise
 
   for (const [k, i] of plan.pages.entries()) {
     const n = plan.notes[i], id = at.get(i)!.entry;
-    createJournalPage({ id, pageType: n.draft ? 'manuscript' : 'note', projectId: project.id, origin: 'project', source: 'page', text: [alsoLine(n), n.text].filter(Boolean).join('\n\n'), orderIndex: plan.boards.length + k });
+    const said = takeHighlights([alsoLine(n), n.text].filter(Boolean).join('\n\n'));   // her ==highlights== come in as highlights
+    const marks = said.spans.reduce((list, [a, b]) => addMark(list, makeMark(said.text, a, b, 1, generateId(), now)), [] as Stored[]);
+    createJournalPage({ id, pageType: n.draft ? 'manuscript' : 'note', projectId: project.id, origin: 'project', source: 'page', text: said.text, orderIndex: plan.boards.length + k });
     const e = getJournalEntry(id)!;
-    finish(id, { importedAt: now, pageSettings: { ...(e.pageSettings ?? {}), name: n.name } });
+    finish(id, { importedAt: now, pageSettings: { ...(e.pageSettings ?? {}), name: n.name, ...(marks.length ? { marks } : {}) } });
     if (k % 25 === 24) await step(25);
   }
   if (plan.pages.length % 25) await step(plan.pages.length % 25);
