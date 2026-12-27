@@ -8,7 +8,12 @@
 //   M5  at 1601 and wider and at 900 and narrower not one pixel changes (the numbers recorded from the start: L127's join with the tablet tips and small-laptop)
 // Widths 1366, 1440, 1536, 1280; looks machina, plateau (Arbor), flux, nomad. MIDDLE_WIDTHS and MIDDLE_LOOKS narrow it for a quick run.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1', WS_ACCOUNT_FOLD: '1' });
+import fs from 'node:fs';
+import path from 'node:path';
 const { withHarness } = await import('../runtime-verify.mjs');
+// pictures for the eye, on a runner: kept with its files
+const FRAMES = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : null;
+if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
 const checks = [], ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS  ' : 'FAIL  ') + name + (pass || detail === undefined ? '' : '  ' + J(detail).slice(0, 900))); };
 const HEIGHT = { 1280: 720, 1366: 768, 1440: 900, 1536: 864 };
@@ -43,6 +48,7 @@ const SHUT = "(() => { for (const s of ['.wz-sliver-grip[aria-expanded=\"true\"]
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
+    const shot = async (n) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${n}.png`), Buffer.from(await app.screenshot(), 'base64')); };
     const begin = async (theme, w, h) => {
       await app.emulateDpr(1, w, h); await app.goto('/');
       await ev(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of [['wrizo-first-run-complete','1'],['wrizo-splash-hold','0'],['wrizo-tutor-disclosure-seen','1'],['wrizo-tutor-disclosure-seen-version','5'],['wrizo-theme','${theme}']]) localStorage.setItem(k, v); true`);
@@ -59,15 +65,19 @@ try {
     for (const theme of LOOKS) for (const w of WIDTHS) {
       const at = `[${theme} ${w}]`; await begin(theme, w, HEIGHT[w]);
       const rest = await ev(LOOK), open = {};
+      const PIC = w === 1366 || w === 1280, pic = async (n) => { if (PIC) await shot(`middle-${theme}-${w}-${n}`); };
+      await pic('rest');
       ok(`${at} M1 at rest her 12 pt paints as 16 px`, !!rest && Math.abs(rest.px - 16) <= 0.05, rest);
       for (const tab of FRONT.concat(BACK)) {
         const there = await ev(`!!window.wrizoOpenMenuAt(${J(tab)})`); if (!there) continue;
         await sleep(800); const s = await ev(LOOK); if (s?.open) open[tab] = s;
+        if (tab === 'text' || tab === 'feedback') await pic(tab);
         await ev(SHUT); await sleep(700);
       }
       for (const c of LISTS) {
         const there = await ev(`(() => { const b = document.querySelector('[data-reorg-rail] [data-category="${c}"]'); if (!b) return false; b.click(); return true; })()`); if (!there) continue;
         await sleep(800); const s = await ev(LOOK); if (s?.open) open['list ' + c] = s;
+        if (c === 'reorg-docs') await pic('pages');
         await ev(SHUT); await sleep(700);
       }
       const many = Object.keys(open).length;
