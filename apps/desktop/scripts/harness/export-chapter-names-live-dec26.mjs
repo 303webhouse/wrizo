@@ -112,7 +112,9 @@ try {
     const HEADED = `(s) => ({ names: (${NAMES})(s), head: /w:before="(\\d+)"/.exec(s.match(/<w:p>(?:(?!<\\/w:p>)[^])*<\\/w:p>/)?.[0] ?? '')?.[1] ?? null })`;
     const wordFile = await made('wordprocessingml', HEADED);
     // the first page is headed by the document's title, so the room stands above that, and each later name has its own
-    ok('N6 the Word file: capitals and 30 points on each name, the room above each page\'s head; her letters kept', wordFile?.names?.length === 3 && wordFile.names.every(([caps, sz]) => caps && sz === '60') && Number(wordFile.head) > 3000 && wordFile.names[0][2] === null && wordFile.names.slice(1).every(([, , room]) => Number(room) > 3000), wordFile);
+    // SUPERSEDED (EXPORT, Dec 27: the head-room rule - a name has its own room over it, none only at the head of a page - so under the title the first name has its room), the old line verbatim:
+    //   ok('N6 the Word file: capitals and 30 points on each name, the room above each page\'s head; her letters kept', wordFile?.names?.length === 3 && wordFile.names.every(([caps, sz]) => caps && sz === '60') && Number(wordFile.head) > 3000 && wordFile.names[0][2] === null && wordFile.names.slice(1).every(([, , room]) => Number(room) > 3000), wordFile);
+    ok('N6 the Word file: capitals and 30 points on each name, 45 points over the first name under the title, the room above each later page\'s head; her letters kept', wordFile?.names?.length === 3 && wordFile.names.every(([caps, sz]) => caps && sz === '60') && Number(wordFile.head) > 3000 && wordFile.names[0][2] === '900' && wordFile.names.slice(1).every(([, , room]) => Number(room) > 3000), wordFile);
 
     await open('html'); await sleep(1200);
     await moreOpen();
@@ -155,7 +157,11 @@ try {
     await visit('nb');
     await open(); await sleep(1200);
     const j = await rows();
-    ok('N11 a Page with no name and no break: no More line', j.door === null && j.size === null && (await ev(`!!document.querySelector('${W} [data-format-paper]')`)), j);
+    // SUPERSEDED (EXPORT, Dec 27; Fable, 4:05, the Title row: a file with a title has its own rows under More), the old line verbatim:
+    //   ok('N11 a Page with no name and no break: no More line', j.door === null && j.size === null && (await ev(`!!document.querySelector('${W} [data-format-paper]')`)), j);
+    await moreOpen();
+    const j2 = await rows(), under = await ev(`[...document.querySelectorAll('${W} [data-format-more-rows] [data-format-row]')].map((r) => r.getAttribute('data-format-row'))`);
+    ok('N11 a Page with no name and no break: More holds the title\'s rows and none of the Section Names\'', j.door?.said === '' && j2.size === null && j2.caps === null && j2.third === null && !j2.breaks && under.includes('title-size') && !under.includes('names-head') && (await ev(`!!document.querySelector('${W} [data-format-paper]')`)), { j, j2, under });
 
     await close();
     await visit('c1');
