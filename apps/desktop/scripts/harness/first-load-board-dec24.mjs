@@ -21,7 +21,9 @@ const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log
 /** the most the first file may be, squeezed */
 // PARKED, NOT DELETED (Fable, Dec 26: L124 stood at 1009; the windows that only a press opens and the Word and PDF writers left it, late-parts-dec26.mjs, and the number came down to hold the ground). As it stood, verbatim:
 //> const MOST = 1000 * 1024;
-const MOST = 950 * 1024;
+// SUCCESSOR (TRUST, Dec 27: Fable, 5:14 am: with five parts waiting the first file is 917 KB, and the line moves down to 940 to hold what was won). As it stood, verbatim:
+//> const MOST = 950 * 1024;
+const MOST = 940 * 1024;
 const WORDS = 'The morning light came in low across the table.';
 
 try {
