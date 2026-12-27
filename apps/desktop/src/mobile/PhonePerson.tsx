@@ -138,7 +138,7 @@ export function PhonePerson({ t, kind, boardId, boxes, card, untitled, photo, op
       {/* on the new phone her picture fills the Card's width, square, from its top, as on the wall (Fable, Dec 27, 7:05 am) */}
       {(card.file || portrait) && (
         <div className="mc-person-figure">
-          {face ? <Face picture={face} card={card} of={boardId} /> : portrait?.kept !== undefined ? <KeptFigure value={card.fields?.[portrait.id]} of={boardId} fallback={initial} /> : photo(portrait?.file ?? card.file ?? '')}
+          {face ? <Face picture={face} card={card} of={boardId} own /> : portrait?.kept !== undefined ? <KeptFigure value={card.fields?.[portrait.id]} of={boardId} fallback={initial} /> : photo(portrait?.file ?? card.file ?? '')}
         </div>
       )}
       {spot && <PhoneLand t={t} boxes={spot.live} only={spot.id} />}

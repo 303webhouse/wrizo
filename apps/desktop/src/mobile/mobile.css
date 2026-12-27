@@ -728,10 +728,13 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-anew] .mc-shell .mc-boardcards button.mc-card.mc-facecard { padding: 0; gap: 0; max-height: none; min-height: 0; overflow: hidden; }
 .mc-face { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; }
 .mc-face > svg, .mc-face > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+/* stronger than the old Card's own rules for a drawing and an initial (56% wide, on white paper): across her own Card the drawing is the Card's width */
+.mc-person-figure span.mc-face > svg.wz-kept { width: 100%; max-width: none; height: 100%; border-radius: 0; }
+.mc-person-figure span.mc-face > .mc-kept { width: 100%; max-width: none; height: 100%; aspect-ratio: auto; border: 0; }
 /* by night the face is lit by the moon and the paper behind it is dim; a silhouette, which is drawn in black, keeps a paper it can be read on */
-.mc-face > svg { background: #2B3A55; fill: #14171A; }
-.mc-face > svg:not([data-face]) { background: #8D93A0; }
-@media (prefers-color-scheme: light) { .mc-face > svg, .mc-face > svg:not([data-face]) { background: #F7F3E8; } }
+span.mc-face > svg.wz-kept { background: #2B3A55; fill: #14171A; }
+span.mc-face > svg.wz-kept:not([data-face]) { background: #8D93A0; }
+@media (prefers-color-scheme: light) { span.mc-face > svg.wz-kept, span.mc-face > svg.wz-kept:not([data-face]) { background: #F7F3E8; } }
 :root[data-anew] .mc-shell .mc-person-card:has(.mc-person-figure .mc-face) { padding: 0; overflow: hidden; }
 .mc-person-card [data-mc-person] > .mc-person-figure:has(.mc-face) { display: block; margin: 0; }
 .mc-person-card [data-mc-person]:has(.mc-face) > :not(.mc-person-figure) { margin-left: 16px; margin-right: 16px; }

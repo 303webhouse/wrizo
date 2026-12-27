@@ -37,12 +37,12 @@ function useDark(): boolean {
   return dark;
 }
 
-export function Face({ picture, card, of }: { picture: Picture; card: Box; /** the Board, for how its cast is drawn */ of: string }): ReactNode {
+export function Face({ picture, card, of, own }: { picture: Picture; card: Box; /** the Board, for how its cast is drawn */ of: string; /** across her own Card: drawn big */ own?: boolean }): ReactNode {
   const light = useDark() ? 'moon' : 'day';
   const initial = <span className="mc-kept" aria-hidden="true">{[...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? ''}</span>;
   return (
     <span className="mc-face" data-face-of={card.id}>
-      {'field' in picture ? <KeptFigure value={card.fields?.[picture.field]} of={of} head light={light} fallback={initial} /> : <Photo file={picture.file} fallback={initial} />}
+      {'field' in picture ? <KeptFigure value={card.fields?.[picture.field]} of={of} head own={own} light={light} fallback={initial} /> : <Photo file={picture.file} fallback={initial} />}
     </span>
   );
 }

@@ -5,8 +5,8 @@ import { WEAR, type WearGroup } from '../../people/figure';
 import { frameOf, FRAME_H, FRAME_W } from './walk';
 
 /** head: head and shoulders in a small square. bust: the whole of what is drawn. large: the same, for the Character screen */
-export type FaceSize = 'head' | 'bust' | 'large';
-const SIZES: Record<FaceSize, [number, number, number | null]> = { head: [160, 160, 1.22], bust: [FRAME_W, FRAME_H, null], large: [FRAME_W * 2, FRAME_H * 2, null] };
+export type FaceSize = 'head' | 'bust' | 'large' | 'own';   // own: the head's crop, drawn big enough to fill a phone's Card (mobile/PhonePerson.tsx)
+const SIZES: Record<FaceSize, [number, number, number | null]> = { head: [160, 160, 1.22], own: [480, 480, 1.22], bust: [FRAME_W, FRAME_H, null], large: [FRAME_W * 2, FRAME_H * 2, null] };
 export const boxOf = (size: FaceSize): [number, number] => [SIZES[size][0], SIZES[size][1]];
 const KEPT_MOST = 300;
 
