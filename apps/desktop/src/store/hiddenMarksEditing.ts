@@ -165,9 +165,19 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     return r.text === after && !settledMove ? null : r;
   };
 
+  // A CHOICE MADE FROM BELOW IS TURNED ABOUT BEFORE THE EDIT (Fable, Dec 26; found by fix-draft-chunks-dec23, seed 11). Begun in an empty line and ended among the words above it, Chrome takes the chosen words off the page and sends no `input`
+  // for it: the app never heard of it, so nothing was saved until her next letter; and on a long page (its lines in chunks) her next letters went nowhere until she clicked. The same choice made from above is an ordinary edit.
+  const turnAbout = () => {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !el.contains(sel.anchorNode)) return;
+    const r = sel.getRangeAt(0);
+    if (sel.anchorNode === r.endContainer && sel.anchorOffset === r.endOffset) sel.setBaseAndExtent(r.startContainer, r.startOffset, r.endContainer, r.endOffset);
+  };
+
   const beforeInput = (e: InputEvent) => {
     const it = e.inputType || '';
     beforeEdit = null;
+    if (/^(insert|delete)/.test(it)) turnAbout();
     // a paste or drop is captured like typing, so its text is escaped on input [hiddenMarksEditing §3]
     if (host.busy() || e.isComposing || it === 'insertCompositionText') return;
     const o = getSelectionOffsets(el);
