@@ -162,6 +162,7 @@ try {
     const at = () => js("({ hash: location.hash, over: !!document.querySelector('[data-menu-row], [data-open-panel], [data-fog], .mc-note-places') })");
     const back = async () => { await js('(() => { history.back(); return null; })()'); await sleep(700); };
     await openAt('/m/?anew#/notes');
+    for (let i = 0; i < 6; i += 1) { await goto('#/desk'); await goto('#/notes'); }   // steps enough inside the app, so that a Back that walks too far fails here and does not leave it
     await goto('#/library/docs');
     const walk = [];
     await tap('[data-row4] [data-menu]'); await back(); walk.push(await at());
