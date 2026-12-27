@@ -1,5 +1,5 @@
 // NOMAD'S ROOMS AT DUSK (NOMAD, Dec 26). The night's glow follows the clock (nomad/dunes.ts), also when night is chosen by day: it is brightest at seven in the evening. nomad-rooms-dec25.mjs reads the same rooms at whatever hour it is run,
-// so it was green all afternoon and red from half past five: "Start writing" on the old New Project page stood at 2.8 to 1 over the glow. Here the clock says 7:00 pm. Each word against the pixels behind it: 4.5 or better, 3 for one that is off.
+// so it was green all afternoon and red from half past five: "Start writing" on the old New Project page, waiting for a choice, stood at 2.8 to 1 over the glow. Here the clock says 7:00 pm. Each word against the pixels behind it: 4.5 or better, 3 for one that is off.
 //   D1  every room of nomad-rooms-dec25.mjs, by night, at 2560 x 1250, 1366 x 768 and 1366 x 625
 //   D0  (premise) the app's clock said seven, and the night was laid
 // Run (from apps/desktop): node scripts/harness/nomad-dusk-dec26.mjs (a box turn, or Actions)
@@ -21,7 +21,7 @@ try {
       for (const [name, hash, least, press] of ROOMS) {
         let got = {};
         try {
-          await at(app, hash, 'dark'); if (press) { await app.evalJs(`document.querySelector('${press}')?.click(); null`); await sleep(1700); } await app.mouseMove(Math.round(W / 2), 6); await sleep(900);
+          await at(app, hash, 'dark'); if (press) { await app.evalJs(`document.querySelector('${press}')?.click(); null`); await sleep(1700); } await app.evalJs("(() => { const b = document.querySelector('[data-notes-reach=\"all\"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return true; })()"); await app.mouseMove(Math.round(W / 2), 6); await sleep(900);
           const w = await readWords(app), look = await app.evalJs("({ hour: new Date().getHours(), laid: document.documentElement.getAttribute('data-nomad-laid'), land: document.documentElement.hasAttribute('data-nomad-land') })"), read = Array.isArray(w);
           seen.push(look.hour === 19 && look.laid === 'night' && look.land); got = { words: read ? w.length : w, low: read ? under(w).slice(0, 8).map((q) => [q.word, q.cls, q.x, q.y, q.most]) : null, look };
         } catch (e) { got = { threw: String(e).slice(0, 200) }; }
