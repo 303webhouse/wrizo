@@ -101,6 +101,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   useEffect(() => { void (coverComing.current = keptCover(entryId)).then((c) => { if (c && coverTurn.current === 0) setCover(c); }); }, [entryId]);
   const coverNow = async () => cover ?? (coverTurn.current === 0 ? coverComing.current : null);   // a file asked for before the kept one is back waits for it
   const takeCover = (c: Cover | null) => { const turn = ++coverTurn.current; setCover(c); void keepCover(entryId, c, () => coverTurn.current === turn); };
+  const asCover = (c: Cover | null): Cover | null => c && { ...c, first: format.coverFirst };   // her tick "Cover First" goes to the PDF's writer with the picture
   // This Project shows This Page's cover until she picks there; what she picks or takes off there goes with the window and is never kept with the Page (Fable, Dec 26, 4:03 am)
   const [projectCover, setProjectCover] = useState<Cover | null | undefined>(undefined);
   // both are written a moment after the last pick, and as the window shuts or the app is left
@@ -160,10 +161,10 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
     let live = true;
     if (way !== 'pdf' || !doc || none) { setPages(null); return undefined; }
     const off2 = pickOff(entryId);
-    void publicationPages(doc, doc.parts.length > 1 ? doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id) : null, planNow(), attachNow(), cover)
+    void publicationPages(doc, doc.parts.length > 1 ? doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id) : null, planNow(), attachNow(), asCover(cover))
       .then((p) => { if (live) { const next = Array.isArray(p) ? p : null; setPages(next); setAt((n) => stays(n, next, isBook(format.setup?.stock))); } });   // (she stays on her page: a new way starts at the first, in choose)
     return () => { live = false; };
-  }, [way, doc, offKey, plan, attachKey, none, cover]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [way, doc, offKey, plan, attachKey, none, cover, format.coverFirst]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Word's pages once she has set the file otherwise than her Pages, or where not every Section goes: the count at the page's foot no longer says them, so they are laid (reorg/countDoc.ts)
   useEffect(() => {
@@ -261,7 +262,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
       const read3 = showing && changes.any ? keptDoc(entryId, hersIn ?? out) : null, was = read3 && formatted(read3, headed);
       done = await downloadWord(hersIn ?? out, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was, (parts) => formattedRun(parts, headed, read?.book ?? 0));
     }
-    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named, await coverNow()); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named, asCover(await coverNow())); done = typeof r === 'string' ? r === 'ok' : r; }
     else if (w === 'epub') done = await downloadEpub(out, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'), { cover: await coverNow(), author: authorSaid ?? authorOf(chosen, mine.name) });   // the book's title is the file's Name
     else done = await downloadPublication(out, w, ids, planNow(), attachNow(), named);
     if (typeof done === 'object') { setSaid(t('publishPdfMissing').replace('{letters}', () => (done as { missing: string[] }).missing.slice(0, 12).join(' '))); return; }
@@ -271,7 +272,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   // Print: the PDF way's own pages (the manuscript's, where it is on), built as the download builds them
   const printed = async (): Promise<PdfPage[] | null> => {
     setSaid(null);
-    const r = submit && manu?.offered ? await submissionPrint(read!, ids, manu, { ...mine, typed }) : await publicationPrint(doc, ids, planNow(), attachNow(), await coverNow());
+    const r = submit && manu?.offered ? await submissionPrint(read!, ids, manu, { ...mine, typed }) : await publicationPrint(doc, ids, planNow(), attachNow(), asCover(await coverNow()));
     if (r && 'pages' in r) return r.pages;
     const missing = r && 'missing' in r ? r.missing : null;
     setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));
@@ -377,7 +378,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
           </section>
           <section className="wz-export-how" data-drawn="">
             <ExportSettings entryId={entryId} doc={doc} way={way} off={off} home={home} plan={plan} attached={attached.size} comments={{ ...hers, on: withHers, pick: (v) => { setWithHers(v); rememberExport(entryId, { comments: v }); setSaid(null); } }} changes={{ ...changes, on: showing, pick: (v) => { setShowing(v); setSaid(null); } }} choosing={choosing} setChoosing={setChoosing}
-              read={read!} format={format} onFormat={(next) => { setFormat(next); setSaid(null); }} book={bookPicks} applyAll={applyAll} setApplyAll={setApplyAll} closed={closed} toggleFold={toggleFold} panel={panel} setPanel={setPanel} onWrote={() => { setSaid(null); bump(); }}
+              read={read!} format={format} onFormat={(next) => { setFormat(next); setSaid(null); if (next.coverFirst !== format.coverFirst) setAt(0); }} book={bookPicks} applyAll={applyAll} setApplyAll={setApplyAll} closed={closed} toggleFold={toggleFold} panel={panel} setPanel={setPanel} onWrote={() => { setSaid(null); bump(); }}
               sub={{
                 offered: !!manu?.offered, on: submit, pick: (on) => { setSubmit(on); setSaid(null); setAt(0); },
                 face: mine.face, pickFace: (face) => { setMine((m) => ({ ...m, face })); setSaid(null); },

@@ -33,11 +33,13 @@ export interface DocFormat {
   heads?: { left?: string; right?: string };
   /** a screenplay's, not the prose's: its scene headings numbered in its files, at the left or at both sides (store/sceneNumbers.ts); absent: not */
   sceneNumbers?: 'left' | 'both';
+  /** her book's PDF: her cover as its first sheet (her tick "Cover First"); absent: yes on Letter and A4, no at a book size (store/prosePdf.ts) */
+  coverFirst?: boolean;
 }
 /** The ways out that wear what she picks; Markdown and plain text have no look to set. */
 export type Way = 'docx' | 'pdf' | 'html' | 'epub' | 'md' | 'txt';
 export const dresses = (way: Way): boolean => way !== 'md' && way !== 'txt';
-export const isFormatted = (f: DocFormat | null | undefined): f is DocFormat => !!f && Object.keys(f).some((k) => k !== 'sceneNumbers');   // (a screenplay's choice is no setting of the prose's)
+export const isFormatted = (f: DocFormat | null | undefined): f is DocFormat => !!f && Object.keys(f).some((k) => k !== 'sceneNumbers' && k !== 'coverFirst');   // (a screenplay's choice and her cover's place are no setting of the prose's)
 /** One pick; `undefined` takes a key off, so what is put back is the file as it was. */
 export function withFormat(f: DocFormat, patch: Partial<DocFormat>): DocFormat {
   const next: DocFormat = { ...f, ...patch };

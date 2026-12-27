@@ -3881,10 +3881,13 @@ export const CANONICAL_CHROME = {
   // an e-book's cover and its author (L123, Fable, Dec 26)
   exportCover: 'Cover',
   exportCoverChoose: 'Choose a Picture',
+  exportCoverFirst: 'Cover First',   // (L127: a tick beside the picked cover, for the PDF)
   exportAuthor: 'Author',
   // a printed book's two running heads (L124, Fable, Dec 26)
   exportHeadLeft: 'Left Pages',
   exportHeadRight: 'Right Pages',
+  // under Page Numbers while they are off and her Contents gives pages (L127, the book out)
+  exportContentsNumbers: 'Your Contents lists page numbers.',
   formatNote: 'For this file. Your Pages stay as they are.',
   formatKept: "Kept for this Page’s files. Your Pages stay as they are.",   // Nick, Dec 26, 2:41 am
   formatStandIn: "A PDF can’t hold {face}. Times New Roman stands in.",

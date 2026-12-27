@@ -10,6 +10,7 @@
 //   U8  in Arbor, Nomad and Flux the same: nothing wider than the window, the rows whole, the button at the foot
 //   U9  a screenplay's window the same: rows whole, its Screenplay fold shut, the button at the foot
 //   U10 a Board's window the same: rows whole, the button at the foot
+//   U11 held upright with a finger, every small choice inside the folds is 44 px or more to press; with a mouse they stand as they did (Fable, Dec 26, 4:40 pm)
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -164,8 +165,31 @@ try {
     if (up10) for (const to of [0, 1]) { bfeet.push(await ev(foot(to))); await sleep(350); }
     ok('U10 a Board: one column, its rows whole, the button at the foot', up10 && drawn && !!bd && !bd.wide.length && bd.cards.length >= 3 && bd.cards.every((c) => !c.cut && !c.overlap && c.h >= 44)
       && bfeet.length === 2 && bfeet.every((f) => f && f.hit && f.b <= f.vh && f.vh - f.b <= 40), { up10, drawn, wide: bd?.wide, cards: bd?.cards.map((c) => [c.w, c.h, c.cut, c.overlap]), bfeet });
+
+    // the small choices inside the folds, by a finger and then by a mouse
+    await shut(); await finger(false); await app.emulateDpr(1, 1180, 820);
+    await ev("location.hash = '#/page/c1'; null");
+    await until("location.hash.includes('/page/c1') && !!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 'the page again', 30000);
+    await sleep(2000);
+    const SIZES = `(() => { const w = document.querySelector('${W}'); if (!w) return null;
+      const q = ['.wz-page-setup-chip', '.wz-cascade-switch', '.wz-export-size', '.wz-export-icon', 'input[type=range]', '.wz-export-parts label'].map((s) => '.wz-export-how ' + s).join(', ');
+      return { coarse: matchMedia('(pointer: coarse)').matches, all: [...w.querySelectorAll(q)].filter((e) => e.getBoundingClientRect().height).map((e) => [e.getAttribute('data-format-pick') || e.getAttribute('data-switch') || e.className.split(' ')[0] || e.type, Math.round(e.getBoundingClientRect().height)]) }; })()`;
+    const sizes = async (touch) => {
+      if (!(await open(820, 1180, touch))) return null;
+      await press(`${W} [data-export-way="pdf"] .wz-export-pick`, 1500);
+      for (const fold of ['whole', 'page']) if ((await ev(`document.querySelector('${W} [data-export-fold="${fold}"]')?.getAttribute('aria-expanded')`)) === 'false') await press(`${W} [data-export-fold="${fold}"]`, 700);
+      await sleep(500);
+      const got = await ev(SIZES);
+      await ev(`(() => { const e = document.querySelector('${W} [data-export-fold="whole"]'); if (e) e.scrollIntoView({ block: 'start' }); return null; })()`); await sleep(300);
+      await frame(touch ? 'upright-folds-finger-820' : 'upright-folds-mouse-820');
+      return got;
+    };
+    const byFinger = await sizes(true), byMouse = await sizes(false);
+    ok('U11 with a finger every small choice inside the folds is 44 px or more; with a mouse they stand as they did', !!byFinger && !!byMouse && byFinger.coarse && !byMouse.coarse
+      && byFinger.all.length >= 15 && byFinger.all.every(([, h]) => h >= 44) && byMouse.all.length === byFinger.all.length && byMouse.all.some(([, h]) => h < 40),
+      { finger: byFinger && { coarse: byFinger.coarse, n: byFinger.all.length, short: byFinger.all.filter(([, h]) => h < 44) }, mouse: byMouse && { coarse: byMouse.coarse, n: byMouse.all.length, least: Math.min(...byMouse.all.map(([, h]) => h)) } });
     await finger(false);
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
-console.log(`EXPORT-UPRIGHT-LIVE-DEC26 VERIFY: ${fails || count !== 10 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
-process.exit(fails || count !== 10 ? 1 : 0);
+console.log(`EXPORT-UPRIGHT-LIVE-DEC26 VERIFY: ${fails || count !== 11 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+process.exit(fails || count !== 11 ? 1 : 0);
