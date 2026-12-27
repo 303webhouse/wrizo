@@ -108,7 +108,8 @@ try {
     for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: 6, y: 6, button: 'left', clickCount: 1 });
     await sleep(400);
     const shut = await js("!document.querySelector('[data-menu-row]') && !document.querySelector('[data-open-panel]') && !document.querySelector('[data-fog]')");
-    ok('O5 a long list scrolls inside itself; Open pressed again is the list; the faded edge shuts it all', long?.scrolls && long.moved && long.windowY === 0 && back.rows === 'new,open,notes,pages,search' && !back.panel && shut, { long, back, shut });
+    //> ok('O5 a long list scrolls inside itself; Open pressed again is the list; the faded edge shuts it all', long?.scrolls && long.moved && long.windowY === 0 && back.rows === 'new,open,notes,pages,search' && !back.panel && shut, { long, back, shut });
+    ok('O5 a long list scrolls inside itself; Open pressed again is the list; the faded edge shuts it all', long?.scrolls && long.moved && long.windowY === 0 && back.rows === 'new,open,notes,pages,search,themes,settings,minimal' && !back.panel && shut, { long, back, shut });
     await openMenu();
     await tap('[data-open-tile="p-lamp"]', 1200);
     const went = await js("({ hash: location.hash, panel: !!document.querySelector('[data-open-panel]'), text: (document.querySelector('.mc-page')?.textContent || '').includes('ferryman') })");

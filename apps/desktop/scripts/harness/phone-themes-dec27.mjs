@@ -26,14 +26,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 let theme = 'machina', down = false;
+const has = new Set();   // ids pushed to the stand-in account
 function serve() {
   const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
   const server = http.createServer(async (req, res) => {
     const p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
-    for await (const chunk of req) void chunk;
+    let body = ''; for await (const chunk of req) body += chunk;
     if (down && (p.startsWith('/api/') || p.startsWith('/auth/logout'))) return send(res, 503, { error: 'down' });
     if (p === '/auth/signup-status') return send(res, 200, { open: true });
     if (p.startsWith('/auth/')) return send(res, 200, { id: 'main', email: 'mara@example.test', name: 'Mara Quay' });
+    if (p.startsWith('/api/card-held/')) return send(res, 200, { held: has.has(p.slice('/api/card-held/'.length)) });
+    if (p === '/api/sync') { try { for (const e of JSON.parse(body).push?.journalEntries ?? []) { has.add(e.id); for (const b of e.boxes ?? []) has.add(b.id); } } catch { /* nothing pushed */ } }
     if (p === '/api/sync') return send(res, 200, { serverTime: new Date().toISOString(), pull: Object.fromEntries(COLLECTIONS.map((c) => [c, []])), rejected: [] });
     if (p === '/api/prefs') return send(res, 200, { prefs: { deskTheme: { id: theme, at: new Date().toISOString() } } });
     if (p.startsWith('/api/')) return send(res, 200, { rail: null });
@@ -67,7 +70,7 @@ try {
       rows[`${look} ${w}`] = await js("[...document.querySelectorAll('[data-menu-row]')].map((e) => { const r = (e.querySelector('.mc-fx') ?? e).getBoundingClientRect(), box = e.getBoundingClientRect(); return { key: e.dataset.menuRow, h: Math.round(Math.max(box.height, r.height)), top: Math.round(box.top), bottom: Math.round(box.bottom), l: Math.round(box.left), rt: Math.round(box.right), vh: innerHeight, vw: innerWidth }; })");
       await frame(`${look}-${w}-menu`);
     }
-    ok('M1 the Menu has Themes, Settings and Minimal View after Search, every row 48 px or more and inside the window', Object.values(rows).every((r) => r.map((x) => x.key).join() === 'new,open,notes,pages,search,themes,settings,minimal' && r.every((x) => x.h >= 48 && x.top >= 0 && x.bottom <= x.vh && x.l >= 0 && x.rt <= x.vw)), rows);
+    ok('M1 the Menu has Themes, Settings and Minimal View after Search, every row 48 px or more and inside the window', Object.values(rows).every((r) => r.map((x) => x.key).join() === 'new,open,notes,pages,search,themes,settings,minimal' && r.every((x) => x.h >= 48 && x.top >= 0 && x.bottom <= x.vh && x.l >= 0 && x.rt <= x.vw)), Object.fromEntries(Object.entries(rows).map(([k, r]) => [k, [r.map((x) => x.key).join(), r.filter((x) => !(x.h >= 48 && x.top >= 0 && x.bottom <= x.vh && x.l >= 0 && x.rt <= x.vw)).map((x) => [x.key, x.h, x.top, x.bottom, x.l, x.rt])]])));
 
     for (const look of ['machina', 'plateau', 'flux', 'nomad']) for (const [w, h] of [[360, 780], [412, 892]]) {
       await size(w, h); await fresh(look); await menu(); await tap('[data-menu-row="themes"]', 900);
@@ -82,7 +85,7 @@ try {
       await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
       for (const look of ['plateau', 'machina', 'flux']) {
         await size(412, 892); await fresh(look); await sleep(400);
-        rooms[`${look} ${scheme}`] = await js("(() => { const r = document.querySelector('.ph-room'); if (!r) return null; const seen = [...r.children].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.getAttribute('class')); const s = getComputedStyle(r); const wall = document.querySelector('.mc-body.mc-boardroom'); return { seen, z: s.zIndex, press: s.pointerEvents, wall: wall ? getComputedStyle(wall).backgroundColor : null }; })()");
+        rooms[`${look} ${scheme}`] = await js("(() => { const r = document.querySelector('.ph-room'); if (!r) return null; const seen = [...r.children].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.getAttribute('class')); const s = getComputedStyle(r); const wall = document.querySelector('.mc-body'); return { seen, z: s.zIndex, press: s.pointerEvents, wall: wall ? getComputedStyle(wall).backgroundColor : null }; })()");
         await frame(`room-${look}-${scheme}`);
         // it is seen: the screen differs without it
         const shot = async () => (await app.cdp('Page.captureScreenshot', { format: 'png' })).data;
@@ -96,7 +99,7 @@ try {
     }
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
     const own = { plateau: 'ph-room-arbor', machina: 'ph-room-machina', flux: 'ph-room-flux' };
-    ok('R1 each look\'s room stands behind everything, by day and by night; Minimal View takes it away; a wall of her Notes is no white floor', Object.entries(rooms).every(([k, r]) => !!r && r.seen.join() === own[k.split(' ')[0]] && r.z === '-1' && r.press === 'none' && r.onScreen && r.minimal === 'none' && r.wall === 'rgba(0, 0, 0, 0)'), rooms);
+    ok('R1 each look\'s room stands behind everything, by day and by night; Minimal View takes it away; a wall of her Notes is no white floor', Object.entries(rooms).every(([k, r]) => !!r && r.seen.join() === own[k.split(' ')[0]] && r.z === '-1' && r.press === 'none' && r.onScreen && r.minimal === 'none' && r.wall === 'rgba(0, 0, 0, 0)'), Object.fromEntries(Object.entries(rooms).map(([k, r]) => [k, r && [r.seen.length, r.onScreen, r.minimal, r.wall]])));
 
     await size(412, 892); await fresh('machina'); await menu(); await tap('[data-menu-row="themes"]', 900);
     await tap('[data-ph-tile="flux"]', 150);
@@ -147,7 +150,7 @@ try {
     down = false;
     await openAt('/m/?anew#/notes'); await sleep(5000);
     await openAt('/m/?anew#/settings'); await tap('[data-ph-row="logout"]', 6000);
-    const gone = await js("({ out: Object.keys(localStorage).some((k) => /signed.?out/i.test(k) && localStorage.getItem(k)), settings: !!document.querySelector('[data-phone-settings]') })");
+    const gone = await js("({ out: Object.keys(localStorage).some((k) => /signed.?out/i.test(k) && localStorage.getItem(k)), settings: !!document.querySelector('[data-phone-settings]'), says: document.querySelector('[data-ph-says]')?.textContent ?? '' })");
     ok('S3 with everything there, Log Out signs this phone out', gone.out && !gone.settings, gone);
   });
 } catch (e) { ok('the run ended', false, String(e && e.stack || e).slice(0, 600)); }
