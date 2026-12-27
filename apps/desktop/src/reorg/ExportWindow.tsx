@@ -244,7 +244,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   const asBook = !submitting && (way === 'pdf' || way === 'docx') && isBook(format.setup?.stock);
   const views = asBook && shown?.length ? bookViews(shown) : null, view = views?.[Math.min(at, views.length - 1)], steps = views?.length ?? shown?.length ?? 0;
   const before = beforeExport(facts, off, attached.size, unattached);
-  const words = chosen.reduce((n, p) => n + p.words, 0);
+  const words = chosen.reduce((n, p) => n + (submitting && staysBehind(p) ? 0 : p.words), 0);   // (As a Submission: what goes)
   // NO FILE WITHOUT HER WORDS (reorg/leftOut.ts): the ticked Sections with words are held against what a way out is about to write. Anything that changes the file asks again
   // (a submission's own rule is no loss: what it leaves behind is said quietly, and only what it takes is held to account)
   const heldNow = () => heldOf(submitting ? chosen.filter((p) => !staysBehind(p)) : chosen, t('reorgUntitled'));
