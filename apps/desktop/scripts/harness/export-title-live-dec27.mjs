@@ -48,8 +48,10 @@ try {
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
     await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The Harbor'), p = W.wrizoCreateBinder('Harbor News', 'essay', d.id, 'academic');
       W.wrizoCreateJournalPage({ id: 'bare', text: ${J(BARE)}, createdAt: '2026-12-27T00:00:01.000Z', origin: 'loose', source: 'page', pageType: 'manuscript' });
-      W.wrizoCreateJournalPage({ id: 'note', text: 'Dear Ada,\\n\\nThe lamp still works.', createdAt: '2026-12-27T00:00:02.000Z', origin: 'loose', source: 'page', pageType: 'manuscript' });
-      W.wrizoPatchEntry('note', { pageSettings: { menuType: 'letter' } });
+      // a letter as the Letter preset makes one: a Page not yet named, its one Section named "Letter"
+      const q = W.wrizoCreateBinder('Untitled', 'essay', d.id, 'academic');
+      W.wrizoCreateJournalPage({ id: 'note', text: 'Dear Ada,\\n\\nThe lamp still works.', createdAt: '2026-12-27T00:00:02.000Z', origin: 'project', source: 'page', projectId: q.id, orderIndex: 0, pageType: 'manuscript' });
+      W.wrizoPatchEntry('note', { pageSettings: { name: 'Letter' } });
       [['hl', 'Headline', ${J(HEAD)}], ['ld', 'Lede', ${J(LEDE)}]].forEach(([id, name, text], i) => { W.wrizoCreateJournalPage({ id, text, createdAt: '2026-12-27T00:00:0' + (3 + i) + '.000Z', origin: 'project', source: 'page', projectId: p.id, orderIndex: i, pageType: 'manuscript' }); W.wrizoPatchEntry(id, { pageSettings: { name } }); });
       return W.wrizoFlushNow(); })()`);
     await ev("window.wrizoTheme.set('machina'); window.machina2Clock?.('23:00'); null");
