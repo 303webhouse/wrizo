@@ -4,7 +4,7 @@ import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { flushNow, getJournalEntry, getProject, getSystemKind, restoreDeletedBox, restoreEntry, saveJournalEntry, softDeleteEntry, stashDeletedBoxes, subscribe } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getNotes, type Note } from '../../store/notes';
-import { getNotePages, type PageNote } from '../../store/notePages';
+import { getNotePages, noteOnPage, type PageNote } from '../../store/notePages';
 import { PageFace } from './PageFace';
 import { openNewNote } from '../../store/newNote';
 import { tagsIn, herTags } from '../../store/cardTags';
@@ -216,9 +216,11 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
   const makePage = (id: string) => {
     const page = getJournalEntry(id);
     if (!page) return;
-    saveJournalEntry({ ...page, pageType: undefined });
+    // a Page is named by her first words, so her picture follows them there (on a note it stands above them, as the phone shows it)
+    const on = noteOnPage(page.text), text = on.line && on.words ? `${on.words}\n\n${on.line}` : page.text;
+    saveJournalEntry({ ...page, text, pageType: undefined });
     flushNow();
-    finish({ n: 1, undo: () => { const now = getJournalEntry(id); if (!now) return false; saveJournalEntry({ ...now, pageType: 'note' }); flushNow(); return true; } }, 'copyMade', 'copyMade', { name: named(sheets.find((s) => s.id === id)?.words) });
+    finish({ n: 1, undo: () => { const now = getJournalEntry(id); if (!now) return false; saveJournalEntry({ ...now, text: now.text === text ? page.text : now.text, pageType: 'note' }); flushNow(); return true; } }, 'copyMade', 'copyMade', { name: named(sheets.find((s) => s.id === id)?.words) });
   };
   // a note that is a Page goes to the Trash as a Page does, and comes back by Undo
   const trashSheet = (id: string) => requestDelete(() => {

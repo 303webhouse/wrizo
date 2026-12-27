@@ -114,7 +114,11 @@ try {
       await size(w, h, false);
       await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200);
       await app.cdp('Page.navigate', { url: `${url}/` }); await sleep(1200);
-      await js(`${keep ? '' : 'localStorage.clear(); sessionStorage.clear();'} ${flags} localStorage.setItem('wrizo-mode-page-${id}','journal'); null`);
+      await js(`${keep ? '' : 'localStorage.clear(); sessionStorage.clear();'} ${flags} localStorage.setItem('wrizo-mode-page-${id}','drafting'); null`);   // (the pen is taken on a Draft: this desk's Free Write offers no ink)
+      // her Page is on this machine before she is sent to it (else the desk opens what it has)
+      await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200);
+      await app.cdp('Page.navigate', { url: `${url}/` }); await sleep(800);
+      await until(`(localStorage.getItem('writer-studio-journal-entries') || '').includes('"${id}"')`, 40000);
       await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200);
       await app.cdp('Page.navigate', { url: `${url}/#/page/${id}` }); await sleep(1500);
       await until("document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 60000); await sleep(2500);
@@ -133,8 +137,10 @@ try {
       await deskOpen('m-bare', w, h, false);
       const mine = await js("parseFloat(getComputedStyle(document.querySelector('.forward-only-editor')).fontSize)");
       ok(`M3 [${w}] a note's letters at the computer are 1.4 times her Page's`, Math.abs(mine / plain - 1.4) < 0.03, { mine, plain });
-      await js("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700);
-      await js("document.querySelector('#wz-sliver-tab-ink')?.click(); null"); await sleep(1500);
+      const inkOn = "!!document.querySelector('.mode-page[data-instrument=\"ink\"]')";
+      await js("document.querySelector('#wz-sliver-tab-ink')?.click(); null"); await sleep(900);
+      if (!(await js(inkOn))) { await js("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); await js("document.querySelector('#wz-sliver-tab-ink')?.click(); null"); }
+      const took = await until(inkOn, 8000); await sleep(900);
       const before = await js(WORDS);
       const told = before?.find((x) => x[0] === 'told');
       if (told) {
@@ -143,10 +149,11 @@ try {
         for (let i = 1; i <= 12; i += 1) await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at(i)[0], y: at(i)[1], button: 'left', buttons: 1, pointerType: 'pen', force: 0.5 });
         await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at(12)[0], y: at(12)[1], button: 'left', clickCount: 1, pointerType: 'pen' });
       }
-      await sleep(2500);
+      const stored = await until("((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'm-bare') || {}).strokes || []).length > 0", 8000);
+      await sleep(1500);
       const after = await js(WORDS);
       const moved = (before ?? []).filter((x, i) => !after?.[i] || Math.abs(after[i][1] - x[1]) > 0.6 || Math.abs(after[i][2] - x[2]) > 0.6);
-      ok(`M4a [${w}] the pen taken, one stroke: no letter moves`, !!told && !!before && moved.length === 0, { told: !!told, n: before?.length, moved: moved.slice(0, 2), now: after?.slice(0, 2) });
+      ok(`M4a [${w}] the pen taken, one stroke: no letter moves`, took && stored && !!told && !!before && moved.length === 0, { took, stored, told: !!told, n: before?.length, moved: moved.slice(0, 2), now: after?.slice(0, 2) });
       await sleep(5000);
       await shot(`first-stroke-${w}`);
       await deskOpen('m-bare', w, h, true);
