@@ -1,7 +1,7 @@
-// THE GOAL COMES WITHOUT A BLINK (NOMAD, Dec 27; found in L129's pair: nomad-land G3 read eleven stars, then none; sky/NewSky.tsx, sky/walk/NewWalk.tsx). At a goal the next map, or the next walk, was drawn first, and only then was it known that the goal had its moment: for a frame, and for
-// longer on a slow machine, her stars were gone and the next ones stood there; by day the walk she had made could be wiped for the next one and laid again. One goal is crossed here, from 215 words to 275 of 250 (scripts/nomad-sky-kit.mjs).
+// THE GOAL COMES WITHOUT A BLINK (NOMAD, Dec 27; found in L129's pair: nomad-land G3 read eleven stars, then none; sky/NewSky.tsx). At a goal the next map was drawn first, and only then was it known that the goal had its moment: for a frame, and for
+// longer on a slow machine, her stars were gone and the next ones stood there (63, 6, 0, 6, where it is 63, 0, 6 now). One goal is crossed here, from 215 words to 275 of 250 (scripts/nomad-sky-kit.mjs).
 //   B1  by night: the first thing that changes in the sky at the goal is that the counted stars rest (0), never the next map's; when the constellation has gone, the next stars come
-//   B2  by day: from her last word until the line runs over her walk, the walk she sees is not laid out anew once; after the line the next walk is
+//   B2  by day: from her last word until the line runs over her walk, the walk she sees is not laid out anew once; after the line the next walk is. (It never was: this line was green before the mend too, and only holds it)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const { kit, say, sleep, tally, PLAIN } = await import('../nomad-sky-kit.mjs');

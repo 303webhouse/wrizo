@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useDistractionFree, useFlourishChosen } from '../../../store/flourish';
 import { prefersReducedMotion } from '../../../store/ambianceDial';
@@ -48,8 +48,7 @@ export function NewWalk() {
   const [moment, setMoment] = useState<{ seed: string; at: number } | null>(null), done = snap?.moment ?? null, doneAt = done?.at ?? 0, ends = useRef<number>();
   const over = (): void => { window.clearTimeout(ends.current); setMoment(null); setLine(null); setGoing(false); laid.current = null; const c = cloth.current; c?.getContext('2d')?.clearRect(0, 0, c.width, c.height); };
   useEffect(() => () => window.clearTimeout(ends.current), []);
-  // before the walk below is laid: a step later the next walk was begun first, her own was wiped for it and laid again from nothing (NOMAD, Dec 27; nomad-goal-calm-dec27.mjs)
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!day || !done || Date.now() - done.at > 2000) over(); else { window.clearTimeout(ends.current); setMoment({ seed: done.seed, at: done.at }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doneAt]);
