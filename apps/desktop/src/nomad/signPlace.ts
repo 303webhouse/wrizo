@@ -32,13 +32,14 @@ export interface Sign { id: string; side: 'left' | 'right'; /** its name's width
 export interface Placed { id: string; side: 'left' | 'right'; x: number; y: number; /** its name stands on this hand of it */ hand: 'left' | 'right' }
 export interface Arc { at: At; ring: number; signs: Placed[] }
 
-/** The signs round `c`: the Front menu's on its left and the Back menu's on its right, first one highest, the whole turned by `turn`; or, `ladder`, in two straight columns under it. */
-function lay(c: At, signs: readonly Sign[], radius: number, ring: number, turn: number, ladder: boolean): Placed[] {
+/** The signs round `c`: the Front menu's on its left and the Back menu's on its right, first one highest, the whole turned by `turn`; or, `ladder`, in two straight columns under it, or in one with every name at its right (between her Page and a menu as tall as the window). */
+function lay(c: At, signs: readonly Sign[], radius: number, ring: number, turn: number, ladder: 0 | 1 | 2): Placed[] {
   const out: Placed[] = [];
   for (const side of ['left', 'right'] as const) {
     const mine = signs.filter((s) => s.side === side), n = mine.length, least = 2 * Math.asin(Math.min(1, (ring + AIR) / (2 * radius))), step = n <= 3 ? Math.max(least, 0.803) : least, to = side === 'left' ? -1 : 1;
     mine.forEach((s, i) => {
-      if (ladder) { out.push({ id: s.id, side, x: c.x + to * (ring / 2 + 5), y: c.y + RING / 2 + ring / 2 + AIR + i * (ring + 5), hand: side }); return; }
+      if (ladder === 2) { out.push({ id: s.id, side, x: c.x, y: c.y + RING / 2 + ring / 2 + AIR + (i + (side === 'right' ? signs.length - n : 0)) * (ring + 5), hand: 'right' }); return; }
+      if (ladder) { out.push({ id: s.id, side, x: c.x + to * (ring / 2 + 3), y: c.y + RING / 2 + ring / 2 + AIR + i * (ring + 5), hand: side }); return; }
       const a = (i - (n - 1) / 2) * step, dx = to * radius * Math.cos(a), dy = radius * Math.sin(a), x = dx * Math.cos(turn) - dy * Math.sin(turn), y = dx * Math.sin(turn) + dy * Math.cos(turn);
       out.push({ id: s.id, side, x: c.x + x, y: c.y + y, hand: Math.abs(x) < radius * 0.2 ? side : x < 0 ? 'left' : 'right' });
     });
@@ -64,10 +65,10 @@ export function arcFor(c: At, signs: readonly Sign[], w: number, h: number, off:
   // the brief's 104 holds five signs a side; a Board has six, and each one more asks for a ring 24 wider
   const most = Math.max(...(['left', 'right'] as const).map((side) => signs.filter((s) => s.side === side).length)), more = Math.max(0, most - 5) * 24;
   const SIZES: [number, number][] = [[104 + more, 48], [88 + more, 44]];
-  for (const [radius, ring] of SIZES) for (const deg of [0, 12, -12, 24, -24, 36, -36, 48, -48, 60, -60]) { const placed = lay(c, signs, radius, ring, (deg * Math.PI) / 180, false); if (good(c, placed, ring)) return { at: c, ring, signs: placed }; }
+  for (const [radius, ring] of SIZES) for (const deg of [0, 12, -12, 24, -24, 36, -36, 48, -48, 60, -60]) { const placed = lay(c, signs, radius, ring, (deg * Math.PI) / 180, 0); if (good(c, placed, ring)) return { at: c, ring, signs: placed }; }
   // the nearest of the three: an arc a little aside, a smaller one, or two columns in a narrow margin; an arc across the window is never better than columns here
   let best: Arc | null = null, cost = Infinity;
-  for (const [radius, ring, ladder, dear] of [[104 + more, 48, false, 0], [88 + more, 44, false, 30], [88, 40, true, 90]] as [number, number, boolean, number][]) {
+  for (const [radius, ring, ladder, dear] of [[104 + more, 48, 0, 0], [88 + more, 44, 0, 30], [88, 36, 1, 90], [88, 36, 2, 400]] as [number, number, 0 | 1 | 2, number][]) {
     const fits = (q: At): boolean => good(q, lay(q, signs, radius, ring, 0, ladder), ring), at = nearestFree(c, 0, w, h, [], fits), price = Math.hypot(at.x - c.x, at.y - c.y) + dear;
     if (price < cost && fits(at)) { best = { at, ring, signs: lay(at, signs, radius, ring, 0, ladder) }; cost = price; }
   }

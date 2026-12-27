@@ -38,7 +38,7 @@ export function noteOpenTab(side: Side, tab: string | null, has: readonly string
   openTab[side] = tab; hasTabs[side] = row; told.forEach((fn) => fn());
 }
 /** WHAT THE TWO SIDE MENUS HAVE ON THIS PAGE, for Nomad's one floating sign (nomad/OneSign.tsx): each row as its icons stand on the Page's edge, and what a press on one does. Told by reorg/edge/PageEdge.tsx, on a Board by components/board/BoardEdge.tsx (its tools and what comes in). In memory only. */
-export interface EdgeRow { side: Side; /** where a sign's own drawing is asked for, `*` for its id: a menu's tab, a Board's square */ mark: string; /** a sign that can be pulled onto the Board as well (a Card), and what it carries */ carry?: { id: string; as: string };
+export interface EdgeRow { side: Side; /** a Board's own signs, not a Page's menus */ board?: boolean; /** where a sign's own drawing is asked for, `*` for its id: a menu's tab, a Board's square */ mark: string; /** a sign that can be pulled onto the Board as well (a Card), and what it carries */ carry?: { id: string; as: string };
   items: readonly { id: string; label: unknown; disabled?: boolean; locked?: boolean }[]; value: string; open: boolean; press: (id: string) => void }
 let edgeRows: readonly EdgeRow[] = [];
 export function noteEdge(side: Side, row: EdgeRow | null): void { edgeRows = [...edgeRows.filter((r) => r.side !== side), ...(row ? [row] : [])].sort((a, b) => (a.side < b.side ? -1 : 1)); told.forEach((fn) => fn()); }

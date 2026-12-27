@@ -1,4 +1,4 @@
-/* NOMAD'S ONE FLOATING SIGN (nomad/OneSign.tsx; Fable, Dec 26; the brief: 30 px in a ring of 60, line 1.8, in the room's ink; orange while a menu is open; no fill at rest, no shadow, no glow). Waits for Nick's yes: drawn only with ?sign=1. */
+/* NOMAD'S ONE FLOATING SIGN (nomad/OneSign.tsx; Fable, Dec 26; the brief: 30 px in a ring of 60, line 1.8, in the room's ink; orange while a menu is open; no fill at rest, no shadow, no glow). Nick, Dec 26, 6:02 pm: yes. */
 :root[data-nomad-one-on] :is([data-edge]:not([data-edge='board'])) > .wz-pgedge{ display:none; }
 :root[data-nomad-one-on] :is([data-edge]:not([data-edge='board'])) > :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']{ display:none !important; }
 :root[data-nomad-one-on] :is(.wz-edge-left[data-board-strip], .wz-edge-right){ display:none; }
@@ -8,6 +8,9 @@
 .nomad-one-sign > svg{ display:block; pointer-events:none; }
 .nomad-one[data-arc] .nomad-one-sign{ background:color-mix(in srgb, var(--nomad-ink) 22%, transparent); }
 .nomad-one-sign[data-on='true']{ color:var(--nomad-act); }
+/* an open menu's own sign, as its tab was */
+.nomad-one-of[data-on], .nomad-one-of[data-on] > span{ color:var(--nomad-act); }
+:root[data-nomad-room='light'] .nomad-one-of[data-on] > span{ color:var(--nomad-act-word); }
 .nomad-one-sign:is(:hover, :focus-visible):not([data-on='true']), .nomad-one-of:is(:hover, :focus-visible){ outline:none; background:color-mix(in srgb, var(--nomad-ink) 14%, transparent); }
 .nomad-one-sign:focus-visible, .nomad-one-of:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:4px; }
 .nomad-one-of > i{ width:24px; height:24px; background:currentColor; -webkit-mask:var(--one-mask) center / contain no-repeat; mask:var(--one-mask) center / contain no-repeat; }

@@ -58,16 +58,16 @@ export function BoardEdge({ strip = true, lane = false, top, lineOn, drawOn, onC
   // THE TWO ON THE RIGHT ARE THAT MENU'S TABS (Fable, Dec 25, 4:00 am): the open one is lit, the other changes the menu, the lit one shuts it. One that has nothing to open is not drawn (Feedback, with No AI on)
   const openRight = useOpenTab('right'), hasFeedback = useHasTab('right', 'tutor');
   const press = (tab: 'notes' | 'feedback', id: string) => () => { if (openRight === id) closeDrawer('tutor'); else openMenuAt(tab); };
-  // NOMAD'S ONE FLOATING SIGN (it waits for Nick's yes; nomad/OneSign.tsx) has a Board's signs too: the same squares, told here, and the two strips are not drawn (styles/nomad-one-sign.css). A Map keeps its own strip
+  // NOMAD'S ONE FLOATING SIGN (nomad/OneSign.tsx) has a Board's signs too: the same squares, told here, and the two strips are not drawn (styles/nomad-one-sign.css). A Map keeps its own strip
   const oneSign = useTheme() === 'nomad' && ONE_SIGN, now = useRef({ onCard, onLine, onDraw, onPicture, onPage, onPreset, press });
   now.current = { onCard, onLine, onDraw, onPicture, onPage, onPreset, press };
   const hasPreset = !!onPreset, leftOn = drawOn ? 'draw' : lineOn ? 'line' : '';
   useEffect(() => {
     if (!oneSign) return undefined;
     const n = () => now.current, row = (ids: [string, DeskTermId][]) => ids.map(([id, word]) => ({ id, label: t(word) }));
-    if (strip) noteEdge('left', { side: 'left', mark: '[data-board-edge="*"]', carry: { id: 'card', as: CARD_DRAG }, value: leftOn, open: leftOn !== '', items: row([['card', 'boardEdgeCard'], ...(lane ? [] : [['line', 'boardEdgeLine'], ['draw', 'boardEdgeDraw'], ['picture', 'boardEdgePicture']] as [string, DeskTermId][]), ['page', 'boardEdgePage'], ...(hasPreset ? [['preset', 'boardEdgePreset'] as [string, DeskTermId]] : [])]),
+    if (strip) noteEdge('left', { side: 'left', board: true, mark: '[data-board-edge="*"]', carry: { id: 'card', as: CARD_DRAG }, value: leftOn, open: leftOn !== '', items: row([['card', 'boardEdgeCard'], ...(lane ? [] : [['line', 'boardEdgeLine'], ['draw', 'boardEdgeDraw'], ['picture', 'boardEdgePicture']] as [string, DeskTermId][]), ['page', 'boardEdgePage'], ...(hasPreset ? [['preset', 'boardEdgePreset'] as [string, DeskTermId]] : [])]),
       press: (id) => ({ card: n().onCard, line: n().onLine, draw: n().onDraw, picture: n().onPicture, page: n().onPage, preset: n().onPreset } as Record<string, (() => void) | undefined>)[id]?.() });
-    noteEdge('right', { side: 'right', mark: '[data-board-edge="*"]', value: openRight === 'links' ? 'bring' : openRight === 'tutor' ? 'feedback' : '', open: openRight === 'links' || openRight === 'tutor', items: row([['bring', 'boardEdgeBring'], ...(hasFeedback ? [['feedback', 'boardEdgeFeedback'] as [string, DeskTermId]] : [])]),
+    noteEdge('right', { side: 'right', board: true, mark: '[data-board-edge="*"]', value: openRight === 'links' ? 'bring' : openRight === 'tutor' ? 'feedback' : '', open: openRight === 'links' || openRight === 'tutor', items: row([['bring', 'boardEdgeBring'], ...(hasFeedback ? [['feedback', 'boardEdgeFeedback'] as [string, DeskTermId]] : [])]),
       press: (id) => (id === 'bring' ? n().press('notes', 'links') : n().press('feedback', 'tutor'))() });
     return () => { noteEdge('left', null); noteEdge('right', null); };
   }, [oneSign, strip, lane, hasPreset, leftOn, openRight, hasFeedback, t]);

@@ -181,7 +181,7 @@ export interface DeskFrameProps {
 const POPOUT_W = 300, SECOND_W = 360, POPOUT_SEAM = 10, SECOND_LEAST = 200, RAIL_GAP = 4, LIST_CLEAR = 14;   // LIST_CLEAR: between a list that lies over the margin and her words
 const NOTE_ROOM = 12;   // #145: a box beside the page, with its 8 px off the page's edge and 4 kept at the stage's
 
-// Nomad's one floating sign (it waits for Nick's yes; nomad/newLand.ts ONE_SIGN), fetched only where it stands
+// Nomad's one floating sign (nomad/newLand.ts ONE_SIGN), fetched only where it stands
 const OneSign = lazy(() => import('../nomad/OneSign'));
 export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalGlow, rhizome, footTool, corkboard, meter, dissolved, children }: DeskFrameProps) {
   const { t } = useDeskLexicon();

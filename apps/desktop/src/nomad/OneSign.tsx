@@ -1,13 +1,15 @@
-// NOMAD'S ONE FLOATING SIGN (Fable, Dec 26; the brief: fable-orders\nomad-glyph\brief.md). One sign in a ring, anywhere on the screen she likes, in place of the two at the Page's corners. A pull of six pixels moves it; a press opens
-// the signs of both menus round it, each with its name; a press on one opens its menu beside the Page, and the sign turns orange; a press on it then shuts the menu. What each side has, and how it opens, it is told by the menus
-// themselves (store/pageEdge.ts noteEdge, from reorg/edge/PageEdge.tsx): a screenplay's signs are its own. It goes with the bars while she writes and comes back with them.
-// KEPT: its place, in this browser only, as a share of the window (KEY). Drawn where that place would lie over her words, or over an open menu, it stands in the nearest free one, and what is kept is not changed.
-// NOTHING HERE RUNS ON A LETTER: no listener for keys on the document or the window and no frame loop (nomad-s1.mjs P2, P2b). Its one key handler is on itself, for a hand that is on it: a press takes the hand while the arc
-// stands, and gives it back to where it was when the arc is put away.
+// NOMAD'S ONE FLOATING SIGN (Nick, Dec 26, 6:02 pm: yes, "can we have it also open whatever the last tab opened was, defaulting to Text if no tab has been previously opened in that session"; Fable, 6:05 pm; the brief: fable-orders\nomad-glyph).
+// One sign in a ring, anywhere on the screen she likes, in place of the two at the Page's corners and of a Board's two strips. A pull of six pixels moves it. ONE PRESS OPENS BOTH: the signs of both menus round it, each with its
+// name, and the menu she last had open in this sitting (Text the first time; on a Board nothing the first time, its tools are the thing there). The signs are those menus' row of tabs: they stand as long as a menu stands and go with
+// the last one, an open one's is orange, a press on another opens that one too, on its own side, and a press on an orange one shuts it. A press on the sign, or Esc, shuts everything. A press in her words leaves it all where it is.
+// What each side has, and how it opens, it is told by the menus themselves (store/pageEdge.ts noteEdge), so a key that opens a menu brings the signs with it. It goes with the bars while she writes and comes back with them.
+// KEPT: its place alone, in this browser only, as a share of the window (KEY). Where that place would lie over her words, or over an open menu, it stands in the nearest free one, and what is kept is not changed.
+// NOTHING HERE RUNS ON A LETTER: no listener for keys on the document or the window and no frame loop (nomad-s1.mjs P2, P2b). Its one key handler is on itself, for a hand that is on it.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { useEdgeRows, type EdgeRow } from '../store/pageEdge';
+import { closeDrawer } from '../store/menusDrawers';
+import { useEdgeRows } from '../store/pageEdge';
 import { arcFor, around, CLEAR, inside, meets, nearestFree, PULL, RING, startAt, type Arc, type At, type Box, type Sign } from './signPlace';
 
 const KEY = 'wrizo-nomad-sign';
@@ -39,30 +41,51 @@ const namePx = (): number => Math.round((14 + 3 * Math.min(1, Math.max(0, (windo
 let ruler: CanvasRenderingContext2D | null = null;
 const widthOf = (word: string, font: string): number => { ruler ??= document.createElement('canvas').getContext('2d'); if (!ruler) return word.length * 8; ruler.font = font; return Math.ceil(ruler.measureText(word).width) + 2; };
 
+/** The menu last open in this sitting, on a Page (a script's is a Page's) and on a Board: in memory only. */
+const lastOpen: Record<'page' | 'board', { side: string; id: string } | null> = { page: null, board: null };
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
 export default function OneSign() {
   const { t } = useDeskLexicon();
   const rows = useEdgeRows();
-  const openRow: EdgeRow | undefined = rows.find((r) => r.open);
   const [at, setAt] = useState<At | null>(null);
+  const [ring, setRing] = useState(false);
   const [arc, setArc] = useState<Arc | null>(null);
   const [away, setAway] = useState(false);
   const button = useRef<HTMLButtonElement>(null), host = useRef<HTMLDivElement>(null);
-  const pull = useRef<{ id: number; from: At; at: At; far: boolean } | null>(null), dragged = useRef(false), byKey = useRef(false), hand = useRef<HTMLElement | null>(null);
+  const pull = useRef<{ id: number; from: At; at: At; far: boolean } | null>(null), dragged = useRef(false), byKey = useRef(false), had = useRef(false);
 
+  const board = rows.some((r) => r.board), opened = rows.filter((r) => r.open), open = opened.map((r) => `${r.side} ${r.value}`).join(' | ');
+  const items = rows.flatMap((r) => r.items.filter((i) => !i.disabled && !i.locked).map((i) => ({ row: r, id: i.id, word: typeof i.label === 'string' ? i.label : document.querySelector(r.mark.replace('*', i.id))?.textContent?.trim() || i.id })));
+  const row = items.map((i) => `${i.row.side} ${i.word}`).join('|');
+  const now = useRef({ items, ring });
+  now.current = { items, ring };
+
+  /** Where the sign stands, and the signs round it while they are out: asked again whenever the window, the Page or a menu has moved, never while she writes (it is out of sight then). */
   const settle = useCallback(() => {
     if (pull.current) return;
-    const w = window.innerWidth, h = window.innerHeight, kept = readKept(), want = kept ? inside({ x: kept.x * w, y: kept.y * h }, w, h) : startAt(w, h, wordsBox());
-    const next = nearestFree(want, RING / 2, w, h, inTheWay(true));
+    const w = window.innerWidth, h = window.innerHeight, kept = readKept(), want = kept ? inside({ x: kept.x * w, y: kept.y * h }, w, h) : startAt(w, h, wordsBox()), off = inTheWay(true);
+    const next = nearestFree(want, RING / 2, w, h, off);
     setAt((was) => (was && Math.abs(was.x - next.x) < 1 && Math.abs(was.y - next.y) < 1 ? was : next));
+    const font = `500 ${namePx()}px ${getComputedStyle(document.body).getPropertyValue('--font-ui') || 'sans-serif'}`;
+    const out = now.current.ring ? arcFor(next, now.current.items.map((i): Sign => ({ id: i.id, side: i.row.side, name: widthOf(i.word, font) })), w, h, off) : null;
+    setArc((was) => (same(was, out) ? was : out));
     setAway(!!document.querySelector('.desk-frame-stage[data-split], .mode-pagecol[data-zoom="true"]'));
   }, []);
 
-  // the window, the Page and what stands open: looked at again when one of them moves, never while she writes (the sign is out of sight then)
-  const open = rows.map((r) => (r.open ? r.side : '')).join('');
-  useLayoutEffect(() => { settle(); const later = window.setTimeout(settle, 320); return () => window.clearTimeout(later); }, [settle, open, rows.length]);
+  // the signs come with the first menu, whoever opened it, and go with the last
+  const before = useRef<Record<string, string>>({});
+  useEffect(() => {
+    for (const r of opened) if (before.current[r.side] !== r.value && (!r.board || r.side === 'right')) lastOpen[r.board ? 'board' : 'page'] = { side: r.side, id: r.value };
+    before.current = Object.fromEntries(opened.map((r) => [r.side, r.value]));
+    if (open) setRing(true); else if (had.current) setRing(false);
+    had.current = !!open;
+  }, [open]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // the menus and the Page take a third of a second to come to rest
+  useLayoutEffect(() => { settle(); const later = [120, 340, 700].map((ms) => window.setTimeout(settle, ms)); return () => later.forEach((n) => window.clearTimeout(n)); }, [settle, open, ring, row]);
   useEffect(() => {
     let soon = 0;
-    const again = (): void => { if (!soon) soon = window.setTimeout(() => { soon = 0; if (document.documentElement.getAttribute('data-wz-writing') !== 'true') { setArc(null); settle(); } }, 30); };
+    const again = (): void => { if (!soon) soon = window.setTimeout(() => { soon = 0; if (document.documentElement.getAttribute('data-wz-writing') !== 'true') settle(); }, 30); };
     const stage = host.current?.closest('.desk-frame')?.querySelector('.desk-frame-stage');
     const beside = new MutationObserver(again);
     if (stage) beside.observe(stage, { attributes: true, attributeFilter: ['data-split', 'data-yield'] });
@@ -70,26 +93,28 @@ export default function OneSign() {
     return () => { window.clearTimeout(soon); beside.disconnect(); window.removeEventListener('resize', again); document.removeEventListener('wz-board-moved', again); document.removeEventListener('wz-rail-popout', again); };
   }, [settle]);
 
-  const shut = useCallback((back: boolean) => { setArc(null); if (back) (byKey.current ? button.current : hand.current?.isConnected ? hand.current : button.current)?.focus({ preventScroll: true }); }, []);
-  // while the arc stands a press elsewhere puts it away
+  const shut = (): void => { for (const r of opened) { if (r.board && r.side === 'left') r.press(r.value); else closeDrawer(r.side === 'left' ? 'tools' : 'tutor'); } setRing(false); if (byKey.current) button.current?.focus({ preventScroll: true }); };
+  // on a Board the signs can stand with nothing open: then a press elsewhere puts them away. With a menu open they are its tabs, and stay
+  const alone = ring && !open;
   useEffect(() => {
-    if (!arc) return undefined;
-    const down = (e: PointerEvent): void => { if (!host.current?.contains(e.target as Node)) shut(false); };
+    if (!alone) return undefined;
+    const down = (e: PointerEvent): void => { if (!host.current?.contains(e.target as Node)) setRing(false); };
     document.addEventListener('pointerdown', down, true);
     return () => { document.removeEventListener('pointerdown', down, true); };
-  }, [arc, shut]);
-  useEffect(() => { if (arc) (byKey.current ? host.current?.querySelector<HTMLElement>('[data-sign-of]') : button.current)?.focus({ preventScroll: true }); }, [arc]);
+  }, [alone]);
+  // opened by the keyboard, or alone, the hand is on them (Esc is theirs then); opened by a press beside a menu her caret stays where it was
+  const standing = !!arc;
+  useEffect(() => { if (standing && byKey.current) (host.current?.querySelector<HTMLElement>('[data-sign-of][data-on]') ?? host.current?.querySelector<HTMLElement>('[data-sign-of]'))?.focus({ preventScroll: true }); else if (standing && !now.current.items.some((i) => i.row.open)) button.current?.focus({ preventScroll: true }); }, [standing]);
 
-  const items = rows.flatMap((r) => r.items.filter((i) => !i.disabled && !i.locked).map((i) => ({ row: r, id: i.id, word: typeof i.label === 'string' ? i.label : document.querySelector(r.mark.replace('*', i.id))?.textContent?.trim() || i.id })));
   const press = (): void => {
     if (dragged.current) { dragged.current = false; return; }
-    if (openRow) { openRow.press(openRow.value); return; }
-    if (arc) { shut(true); return; }
-    if (!at) return;
-    const font = `500 ${namePx()}px ${getComputedStyle(button.current as HTMLElement).fontFamily}`;
-    setArc(arcFor(at, items.map((i): Sign => ({ id: i.id, side: i.row.side, name: widthOf(i.word, font) })), window.innerWidth, window.innerHeight, inTheWay(true)));
+    if (ring || open) { shut(); return; }
+    setRing(true);
+    const want = lastOpen[board ? 'board' : 'page'], kept = want && items.find((i) => i.row.side === want.side && i.id === want.id), first = kept || (board ? undefined : items.find((i) => i.row.side === 'left') ?? items[0]);
+    first?.row.press(first.id);
   };
-  const down = (e: React.PointerEvent<HTMLButtonElement>): void => { if (e.button !== 0 || !at) return; byKey.current = false; dragged.current = false; if (!arc && !host.current?.contains(document.activeElement)) hand.current = document.activeElement as HTMLElement | null; pull.current = { id: e.pointerId, from: { x: e.clientX, y: e.clientY }, at, far: false }; e.currentTarget.setPointerCapture(e.pointerId); };
+  const pick = (i: (typeof items)[number]): void => { i.row.press(i.id); if (i.row.board && i.row.side === 'left' && i.id !== 'line' && i.id !== 'draw' && !open) setRing(false); };
+  const down = (e: React.PointerEvent<HTMLButtonElement>): void => { if (e.button !== 0 || !at) return; byKey.current = false; dragged.current = false; pull.current = { id: e.pointerId, from: { x: e.clientX, y: e.clientY }, at: arc?.at ?? at, far: false }; e.currentTarget.setPointerCapture(e.pointerId); };
   const move = (e: React.PointerEvent<HTMLButtonElement>): void => {
     const p = pull.current; if (!p || p.id !== e.pointerId) return;
     const dx = e.clientX - p.from.x, dy = e.clientY - p.from.y;
@@ -107,24 +132,25 @@ export default function OneSign() {
     keep({ x: mine.x / w, y: mine.y / h }); settle();
   };
   const walk = (e: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (!arc) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); return; }
+    if (!ring && !open) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); byKey.current = true; shut(); return; }
     const all = [...(host.current?.querySelectorAll<HTMLElement>('[data-sign-of]') ?? [])], i = all.indexOf(document.activeElement as HTMLElement), n = all.length;
     const to = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
-    if (to >= 0 && n) { e.preventDefault(); all[to].focus({ preventScroll: true }); } else if (e.key === 'Tab') shut(false);
+    if (to >= 0 && n) { e.preventDefault(); all[to].focus({ preventScroll: true }); }
   };
+  const hold = (e: React.MouseEvent): void => e.preventDefault();   // her caret stays in her words
 
   if (!rows.length || !at) return <div ref={host} hidden />;
   const spot = arc?.at ?? at;
   return (
     <div ref={host} className="nomad-one chrome-fade desk-dissolve" data-nomad-one="" data-away={away ? '' : undefined} data-arc={arc ? '' : undefined} onKeyDown={walk}>
-      <button ref={button} type="button" className="nomad-one-sign" data-nomad-one-sign="" data-on={openRow ? 'true' : undefined} aria-label={t('nomadOneSign')} aria-haspopup="menu" aria-expanded={!!arc || !!openRow}
-        style={{ left: spot.x, top: spot.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { byKey.current = e.detail === 0; press(); }}>{MARK}</button>
-      {arc && <div role="menu" aria-label={t('nomadOneSign')} className="nomad-one-arc" style={{ fontSize: namePx() }}>
-        {arc.signs.map((p) => { const i = items.find((x) => x.id === p.id && x.row.side === p.side); if (!i) return null; const mask = maskOf(i.row.mark, p.id), carry = i.row.carry?.id === p.id ? i.row.carry.as : null; return (
-          <button key={`${p.side} ${p.id}`} type="button" role="menuitem" tabIndex={-1} className="nomad-one-of" data-sign-of={p.id} data-side={p.side} data-hand={p.hand} style={{ left: p.x, top: p.y, width: arc.ring, height: arc.ring, '--one-mask': mask } as CSSProperties}
-            draggable={carry ? true : undefined} onDragStart={carry ? (e) => { e.dataTransfer.setData(carry, '1'); e.dataTransfer.effectAllowed = 'copy'; } : undefined} onDragEnd={carry ? () => setArc(null) : undefined}
-            onClick={() => { setArc(null); i.row.press(p.id); }}><i aria-hidden="true" /><span>{i.word}</span></button>); })}
+      <button ref={button} type="button" className="nomad-one-sign" data-nomad-one-sign="" data-on={open ? 'true' : undefined} aria-label={t('nomadOneSign')} aria-expanded={ring || !!open}
+        style={{ left: spot.x, top: spot.y }} onMouseDown={hold} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { byKey.current = e.detail === 0; press(); }}>{MARK}</button>
+      {arc && <div role="toolbar" aria-label={t('nomadOneSign')} className="nomad-one-arc" style={{ fontSize: namePx() }}>
+        {arc.signs.map((p) => { const i = items.find((x) => x.id === p.id && x.row.side === p.side); if (!i) return null; const mask = maskOf(i.row.mark, p.id), carry = i.row.carry?.id === p.id ? i.row.carry.as : null, lit = i.row.open && i.row.value === p.id; return (
+          <button key={`${p.side} ${p.id}`} type="button" aria-pressed={lit} tabIndex={-1} className="nomad-one-of" data-sign-of={p.id} data-side={p.side} data-hand={p.hand} data-on={lit ? '' : undefined} style={{ left: p.x, top: p.y, width: arc.ring, height: arc.ring, '--one-mask': mask } as CSSProperties}
+            draggable={carry ? true : undefined} onDragStart={carry ? (e) => { e.dataTransfer.setData(carry, '1'); e.dataTransfer.effectAllowed = 'copy'; } : undefined} onDragEnd={carry ? () => { if (!open) setRing(false); } : undefined}
+            onMouseDown={carry ? undefined : hold} onClick={(e) => { byKey.current = e.detail === 0; pick(i); }}><i aria-hidden="true" /><span>{i.word}</span></button>); })}
       </div>}
     </div>
   );
