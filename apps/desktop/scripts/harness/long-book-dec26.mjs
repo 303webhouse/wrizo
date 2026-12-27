@@ -14,7 +14,7 @@ const SEEN = (sel) => `(() => { const r = document.querySelector('${sel}'); if (
 
 try {
   await withHarness(async (app) => {
-    const ev = (js) => app.evalJs(js);
+    const ev = (js) => { return app.evalJs(js); };
     await app.emulateDpr(1, 1366, 768);
     await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); null");
@@ -31,7 +31,7 @@ try {
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(1200);
     const l2 = await ev(SEEN('[data-onelist] li[data-current][data-deep]'));
     ok('L2 the Pages list opens with her Section in sight', !!l2.row && /30/.test(l2.row) && l2.scrolls && l2.seen, l2);
-    const rect = () => ev("(() => { const r = document.querySelector('.forward-only-editor').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width)]; })()");
+    const rect = () => { return ev("(() => { const r = document.querySelector('.forward-only-editor').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width)]; })()"); };
     const before = await rect();
     await ev(`location.hash = '#/page/${pages[39]}'; null`); await sleep(1500);
     const l3 = await ev(SEEN('[data-onelist] li[data-current][data-deep]'));
