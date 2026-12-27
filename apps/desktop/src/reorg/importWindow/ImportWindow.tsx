@@ -42,7 +42,7 @@ interface Way { kind: ImportKindArt; name: DeskTermId; ends: string; code: strin
 const WAYS: readonly Way[] = [
   { kind: 'docx', name: 'exportWord', ends: '.docx', code: 'DOCX', accept: '.docx,.docm,.dotx,.doc' },
   { kind: 'epub', name: 'exportEpub', ends: '.epub', code: 'EPUB', accept: '.epub' },
-  { kind: 'html', name: 'exportHtml', ends: '.html', code: 'HTML', accept: `.html,.htm,.xhtml,${PICTURES}` },
+  { kind: 'html', name: 'exportWeb', ends: '.html', code: 'HTML', accept: `.html,.htm,.xhtml,${PICTURES}` },
   { kind: 'md', name: 'exportMd', ends: '.md', code: 'MD', accept: `.md,.markdown,.mdown,.mkd,${PICTURES}` },
   { kind: 'txt', name: 'exportTxt', ends: '.txt', code: 'TXT', accept: '.txt,.text' },
   { kind: 'rtf', name: 'importRtf', ends: '.rtf', code: 'RTF', accept: '.rtf' },
@@ -136,6 +136,8 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const [text, setText] = useState('');
   const [over, setOver] = useState(false);
   const [shown, setShown] = useState(0);
+  const [names, setNames] = useState<Record<number, string>>({});
+  const [naming, setNaming] = useState<number | null>(null);
   const box = useRef<HTMLDivElement | null>(null);
   const chooser = useRef<HTMLInputElement | null>(null);
   const folders = useRef<HTMLInputElement | null>(null);
@@ -152,7 +154,10 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const count = (n: number, one: DeskTermId, many: DeskTermId) => say(n === 1 ? one : many, { n: num(n) });
   const nameOfProject = (id: string) => projects.find((p) => p.id === id)?.name ?? t('reorgUntitled');
   const placeName = !place ? t('nwOnItsOwn') : 'doc' in place ? getProject(place.doc)?.title || t('reorgUntitled') : nameOfProject(place.drawer);
-  const toChoose = () => { setFiles(null); setStep({ at: 'choose' }); setShown(0); };
+  const toChoose = () => { setFiles(null); setStep({ at: 'choose' }); setShown(0); setNames({}); setNaming(null); };
+  // a name she typed for a chapter stands in for the file's own; the words are never edited here
+  const named = (p: ImportPlan): ImportPlan => (Object.keys(names).length ? { ...p, sections: p.sections.map((s, i) => (names[i] === undefined ? s : { ...s, name: names[i] })) } : p);
+  const rename = (i: number, v: string) => { setNaming(null); const name = v.replace(/\s+/g, ' ').trim(); setNames((all) => { const next = { ...all }; if (name) next[i] = name; else delete next[i]; return next; }); };
 
   const openScriv = (given: ScrivGiven) => setScrivState({ given, into: !place ? '' : 'doc' in place ? place.doc : place.drawer });
   // a single zip is a Scrivener Project unless it holds a web page or is an e-book: its list of parts says which (the reader for that loads only for a zip)
@@ -215,7 +220,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
         const read = await readDraft(draft.name, bytes, { beside, progress: async (done, of) => { now({ at: 'reading', done, of }); await draw(); } });
         await draw();
         const plan = planImport(read, draft.name, { keepPictures: !!getCurrentUser() });
-        setShown(0);
+        setShown(0); setNames({}); setNaming(null);
         now({ at: 'plan', plan, fits: await roomFor(plan) });
       } catch (e) {
         // a file that could not be read at all (taken away, locked by another program, not what it says): one plain line, and nothing is made
@@ -234,7 +239,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
     const into: Into = !place ? null : 'doc' in place ? place.doc : freshFor(plan) ? { drawer: place.drawer } : holderOf(place.drawer);
     setStep({ at: 'making', done: 0, of });
     await draw();
-    const made = await makeFile(plan, into, 'manuscript', async (done) => { setStep({ at: 'making', done, of }); await draw(); });
+    const made = await makeFile(named(plan), into, 'manuscript', async (done) => { setStep({ at: 'making', done, of }); await draw(); });
     setStep({ at: 'done', made });
   };
   const makeTheScript = async (plan: ScriptPlan) => {
@@ -351,37 +356,30 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
           </div>
         </section>
         <section className="wz-importwin-mid">
-          <div className="wz-importwin-zone" data-import-zone="" data-over={over ? '' : undefined}>
+          <div className="wz-importwin-zone" data-import-zone="" data-over={over ? '' : undefined} data-quiet={text.trim() ? '' : undefined}>
             <InIcon size={88} />
             <p {...(over ? { 'data-import-drop': '' } : {})}>{t(over ? 'importFileDropNow' : 'importDropHere')}</p>
-            <button type="button" className="wz-export-go" data-import-open="" onClick={() => pick(ACCEPT)}><FileIcon /> {t('importFileOpen')}</button>
+            <button type="button" className={text.trim() ? 'wz-export-btn' : 'wz-export-go'} data-import-open="" onClick={() => pick(ACCEPT)}><FileIcon /> {t('importFileOpen')}</button>
           </div>
         </section>
         <section className="wz-importwin-paste">
           <h3>{t('importPasteHead')}</h3>
           <textarea className="import-textarea" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('importPastePlaceholder')} aria-label={t('importPasteAria')} />
-          <button type="button" className={text.trim() ? 'wz-export-go' : 'wz-export-btn'} disabled={!text.trim()} data-import-paste-go="" onClick={paste}>{t('importFileMakeOne')}</button>
+          {text.trim() !== '' && <button type="button" className="wz-export-go" data-import-paste-go="" onClick={paste}>{t('importFileMakeOne')}</button>}
         </section>
       </div>
     );
   } else if (step.at === 'plan') {
-    const p = step.plan, one = p.sections.length === 1, fresh = freshFor(p);
+    const p = named(step.plan), one = p.sections.length === 1, fresh = freshFor(step.plan);
     const has = (n: number, icon: ReactNode, a: DeskTermId, b: DeskTermId) => (n > 0 ? <li>{icon}<span>{count(n, a, b)}</span></li> : null);
     const nameOf = (s: PlanSection) => s.name ?? (one ? t('importFileOnePage') : t('importFileFirst'));
     const at = Math.min(shown, p.sections.length - 1);
+    // a chapter's name is hers to change: a press on the name of the row already pressed (one unnamed Page is no chapter)
+    const renames = (s: PlanSection) => !(one && !s.name);
     sum = count(p.words, 'importFileWordsOne', 'importFileWords');
     body = (
       <div className="wz-export-cols wz-importwin-plan">
-        <section className="wz-importwin-makes">
-          <h3>{t('importFileWillMake')}</h3>
-          <p className="wz-file-where" data-file-where><DocIcon /><span>{where(fresh, p.title ?? p.fileName)}</span></p>
-          <ol className="wz-importwin-secs" data-file-sections>
-            {p.sections.map((s, i) => (
-              <li key={i} data-level={s.level}><button type="button" aria-pressed={i === at} onClick={() => setShown(i)}><span>{nameOf(s)}</span><i>{count(s.words, 'importFileWordsOne', 'importFileWords')}</i></button></li>
-            ))}
-          </ol>
-        </section>
-        <section className="wz-importwin-yours">
+        <section className="wz-importwin-left">
           <h3>{t('importFileYours')}</h3>
           <ul className="wz-folder-tree" data-file-yours>
             <li className="is-root"><FileIcon /><span>{p.fileName}</span><i>{count(p.words, 'importFileWordsOne', 'importFileWords')}</i></li>
@@ -394,8 +392,25 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
           {/* (the sentence's three stars stay on one line) */}
           {p.spaced > 0 && <p className="wz-folder-quiet" data-file-spaced>{count(p.spaced, 'importFileSpacedOne', 'importFileSpaced').replace('* * *', '*\u00a0*\u00a0*')}</p>}
           {p.behind.pictures > 0 && !getCurrentUser() && <p className="wz-folder-quiet" data-file-signin>{t('importFileSignIn')}</p>}
+          <h3 className="wz-file-next">{t('importFileWillMake')}</h3>
+          <p className="wz-file-where" data-file-where><DocIcon /><span>{where(fresh, p.title ?? p.fileName)}</span></p>
+          <ol className="wz-importwin-secs" data-file-sections>
+            {p.sections.map((s, i) => (
+              <li key={i} data-level={s.level}>
+                {naming === i ? (
+                  <input className="wz-importwin-rename" data-import-rename="" autoFocus defaultValue={nameOf(s)} aria-label={nameOf(s)} onFocus={(e) => e.currentTarget.select()}
+                    onBlur={(e) => rename(i, e.currentTarget.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); rename(i, e.currentTarget.value); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setNaming(null); } }} />
+                ) : (
+                  <button type="button" aria-pressed={i === at} onClick={(e) => { if (i === at && renames(s) && (e.detail === 0 || (e.target as HTMLElement).closest('[data-name]'))) setNaming(i); else setShown(i); }}>
+                    <span data-name="">{nameOf(s)}</span><i>{count(s.words, 'importFileWordsOne', 'importFileWords')}</i>
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
         </section>
-        {see(<ImportSheet key={at} section={p.sections[at]} />, step.fits, one ? t('importFileMakeOne') : say('importFileMake', { n: num(p.sections.length) }), () => { void make(p); })}
+        {see(<ImportSheet key={`${at}:${names[at] ?? ''}`} section={p.sections[at]} />, step.fits, one ? t('importFileMakeOne') : say('importFileMake', { n: num(p.sections.length) }), () => { void make(step.plan); })}
       </div>
     );
   } else if (step.at === 'script') {
@@ -403,8 +418,16 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
     sum = count(p.pages, 'importScriptPageOne', 'importScriptPages');
     body = (
       <div className="wz-export-cols wz-importwin-plan">
-        <section className="wz-importwin-makes">
-          <h3>{t('importFileWillMake')}</h3>
+        <section className="wz-importwin-left">
+          <h3>{t('importFileYours')}</h3>
+          <ul className="wz-folder-tree" data-file-yours>
+            <li className="is-root"><FileIcon /><span>{p.fileName}</span><i>{count(p.lines, 'importScriptLineOne', 'importScriptLines')}</i></li>
+            {p.title && !into && <li><TitleIcon /><span>{t('importScriptTitlePage')}</span></li>}
+          </ul>
+          {stays(left(p))}
+          {p.dual > 0 && <p className="wz-folder-quiet" data-file-dual>{count(p.dual, 'importScriptDualOne', 'importScriptDual')}</p>}
+          {p.merged > 0 && <p className="wz-folder-quiet" data-file-merged>{say('importScriptMerged', { n: num(MOST_SECTIONS) })}</p>}
+          <h3 className="wz-file-next">{t('importFileWillMake')}</h3>
           <p className="wz-file-where" data-file-where><DocIcon /><span>{into ? say('importFileInto', { name: into.title }) : say('importFileNewDoc', { name: p.name })}</span></p>
           <ul className="wz-folder-tree" data-script-counts>
             <li className="is-root"><SceneIcon /><span>{count(p.scenes, 'importScriptSceneOne', 'importScriptScenes')}</span></li>
@@ -421,16 +444,6 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
               {p.speakers.map((s) => <li key={s.name}><span>{s.name}</span><i>{num(s.speeches)}</i></li>)}
             </ol>
           </>}
-        </section>
-        <section className="wz-importwin-yours">
-          <h3>{t('importFileYours')}</h3>
-          <ul className="wz-folder-tree" data-file-yours>
-            <li className="is-root"><FileIcon /><span>{p.fileName}</span><i>{count(p.lines, 'importScriptLineOne', 'importScriptLines')}</i></li>
-            {p.title && !into && <li><TitleIcon /><span>{t('importScriptTitlePage')}</span></li>}
-          </ul>
-          {stays(left(p))}
-          {p.dual > 0 && <p className="wz-folder-quiet" data-file-dual>{count(p.dual, 'importScriptDualOne', 'importScriptDual')}</p>}
-          {p.merged > 0 && <p className="wz-folder-quiet" data-file-merged>{say('importScriptMerged', { n: num(MOST_SECTIONS) })}</p>}
         </section>
         {see(<ScriptSheet plan={p} />, step.fits, p.sections.length === 1 ? t('importScriptMake') : say('importFileMake', { n: num(p.sections.length) }), () => { void makeTheScript(p); })}
       </div>
@@ -483,6 +496,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
         <header className="wz-export-head">
           <button type="button" className="wz-export-icon" data-import-back="" {...(atStart ? {} : { 'data-file-cancel': '' })} aria-label={t('reorgPubBack')} title={t('reorgPubBack')} disabled={busy} onClick={back}><BackIcon /></button>
           <InIcon />
+          <span className="wz-importwin-where">
           <span className="wz-export-title">{t('importHead')}</span>
           {theme === 'machina' && <span aria-hidden="true">·</span>}
           <span className="wz-importwin-place">
@@ -494,6 +508,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
                 {places.map((p) => <li key={p.key}><button type="button" aria-pressed={p.key === chosen} onClick={() => { setPlace(p.value); setListOpen(false); }}>{p.name}</button></li>)}
               </ul>
             )}
+          </span>
           </span>
           <span className="wz-export-sum" data-export-sum="">{sum}</span>
           <button type="button" className="wz-export-icon wz-export-close" data-file-close="" aria-label={t('importFileClose')} title={t('importFileClose')} disabled={busy} onClick={closeImport}>×</button>
