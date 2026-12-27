@@ -97,8 +97,9 @@ export function useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, 
       const g = grown.current.get(b.id), own = g && Math.abs(g.made - b.h) < 1e-9 ? g : undefined;   // still the height a pass gave it
       if (g && !own) noted.set(b.id, null);
       if (own) {
-        const needPx = Math.max(naturalPx(el), own.was * pageWidthPx);
-        if (Math.abs(needPx - storedPx) <= MEASURE_TOLERANCE_PX) return b;
+        // measured as the floor below measures (the words' own height, without the Card's border), so a grown Card stands at its words' height and not a border over it
+        const needPx = Math.max(naturalPx(el) - (el.offsetHeight - el.clientHeight), own.was * pageWidthPx);
+        if (Math.abs(needPx - storedPx) < 1) return b;
         const back = needPx - own.was * pageWidthPx <= MEASURE_TOLERANCE_PX;
         noted.set(b.id, back ? null : own.was);
         return { ...b, h: back ? own.was : needPx / pageWidthPx };
