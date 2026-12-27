@@ -4,13 +4,13 @@ import { nothingBehind, Refusal, type Behind, type Block, type Bullet, type List
 import { sniff } from './text';
 import type { NumberKind } from '../markRuns';
 
-interface Para_ { align?: 'center' | 'right'; heading?: number; role?: 'title' | 'subtitle' | 'caption'; intbl?: boolean; ls?: number; ilvl?: number; pagebb?: boolean; quote?: boolean }
+interface Para_ { align?: 'center' | 'right'; heading?: number; role?: 'title' | 'subtitle' | 'caption'; intbl?: boolean; ls?: number; ilvl?: number; pagebb?: boolean; quote?: boolean; left?: number; fi?: number }
 /** Where the words of the group being read go. */
 type Dest = 'body' | 'skip' | 'fonttbl' | 'stylesheet' | 'listtable' | 'listoverride' | 'pict' | 'listtext' | 'fldinst' | 'header' | 'footer' | 'sn';   // sn: a shape property's name
 interface Field { inst: string }
 interface Picture_ { type: string; hex: number[]; w: number; h: number; goalW: number; goalH: number; scaleX: number; scaleY: number; unreadable: boolean }
 /** A run of paragraphs being gathered: the page's own, or a note's. */
-interface Flow { blocks: Block[]; runs: Run[]; row: Run[][]; rows: Run[][][]; mark: string | null; breakNext: boolean; after: Block[] }   // after: pictures out of a table's cells, to stand after it
+interface Flow { blocks: Block[]; runs: Run[]; row: Run[][]; rows: Run[][][]; mark: string | null; breakNext: boolean; after: Block[]; room: number; pictured: boolean }   // after: pictures out of a table's cells, to stand after it; room: empty paragraphs since her last one
 interface State {
   dest: Dest; style: Style; pp: Para_; uc: number; font: number | null; hidden: boolean; deleted: boolean;
   flow: Flow; field: Field | null; pict: Picture_ | null;
@@ -21,7 +21,7 @@ interface State {
 }
 /** Groups within groups: a real file stays far under this; one that does not is not read. */
 const DEPTH = 400;
-const newFlow = (): Flow => ({ blocks: [], runs: [], row: [], rows: [], mark: null, breakNext: false, after: [] });
+const newFlow = (): Flow => ({ blocks: [], runs: [], row: [], rows: [], mark: null, breakNext: false, after: [], room: 0, pictured: false });
 
 const CHARSET: Record<number, string> = { 0: 'windows-1252', 77: 'macintosh', 128: 'shift_jis', 129: 'euc-kr', 134: 'gbk', 136: 'big5', 161: 'windows-1253', 162: 'windows-1254', 163: 'windows-1258', 177: 'windows-1255', 178: 'windows-1256', 186: 'windows-1257', 204: 'windows-1251', 222: 'windows-874', 238: 'windows-1250' };
 const PAGE: Record<number, string> = { 874: 'windows-874', 932: 'shift_jis', 936: 'gbk', 949: 'euc-kr', 950: 'big5', 1250: 'windows-1250', 1251: 'windows-1251', 1252: 'windows-1252', 1253: 'windows-1253', 1254: 'windows-1254', 1255: 'windows-1255', 1256: 'windows-1256', 1257: 'windows-1257', 1258: 'windows-1258', 10000: 'macintosh', 65001: 'utf-8' };
@@ -70,7 +70,7 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
     if (flow.row.length) { flow.rows.push(flow.row); flow.row = []; }
     if (!flow.rows.length) return;
     flow.blocks.push({ kind: 'table', rows: flow.rows, ...(flow.breakNext ? { breakBefore: true as const } : {}) }, ...flow.after);
-    flow.rows = []; flow.breakNext = false; flow.after = [];
+    flow.rows = []; flow.breakNext = false; flow.after = []; flow.room = 0;
   };
   const tidy = (runs: Run[]): Run[] => {
     const out = runs.slice();
@@ -101,10 +101,15 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
     const mark = flow.mark;
     flow.mark = null;
     if (pp.pagebb) flow.breakNext = true;
-    if (!runs.length) return;
+    const pictured = flow.pictured;
+    flow.pictured = false;
+    if (!runs.length) { if (!pictured) flow.room += 1; return; }   // her empty paragraph (not the end of a picture's own)
     const item = pp.heading ? null : itemOf(pp, mark);
     const p: Para = { kind: 'p', runs, ...(pp.heading ? { heading: pp.heading } : {}), ...(pp.role ? { role: pp.role } : {}), ...(pp.align ? { align: pp.align } : {}), ...(pp.quote ? { quote: true as const } : {}), ...(item ? { item } : {}) };
+    // set in from the margin (her verse, a letter); a hung line is a list's
+    if (!item && !pp.heading && !pp.align && !pp.quote && (pp.left ?? 0) >= 360 && !((pp.fi ?? 0) < 0)) p.block = Math.min(6, Math.max(1, Math.round((pp.left ?? 0) / 720)));
     if (flow.breakNext) { p.breakBefore = true; flow.breakNext = false; }
+    if (flow.room) { p.room = flow.room; flow.room = 0; }
     flow.blocks.push(p);
   };
   const push = (flow: Flow, t: string, style: Style): void => {
@@ -128,6 +133,8 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
     flushTable(flow);
     flow.blocks.push({ ...made, ...(flow.breakNext ? { breakBefore: true as const } : {}) });
     flow.breakNext = false;
+    flow.room = 0;
+    flow.pictured = true;
   };
 
   // ---- the file, byte by byte ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -373,6 +380,8 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
       case 'ls': if (value !== null) state.pp.ls = value; break;
       case 'ilvl': if (value !== null) state.pp.ilvl = value; break;
       case 'intbl': state.pp.intbl = true; break;
+      case 'li': case 'lin': state.pp.left = value ?? 0; break;
+      case 'fi': state.pp.fi = value ?? 0; break;
       case 'pagebb': state.pp.pagebb = !off; break;
       default:
     }

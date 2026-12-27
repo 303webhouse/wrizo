@@ -54,6 +54,13 @@ const stem = (p: string): string => p.slice(p.lastIndexOf('/') + 1).replace(NOTE
 const folderOf = (p: string): string => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
 const sameName = (a: string, b: string): boolean => a.replace(/\s+/g, ' ').trim().toLowerCase() === b.replace(/\s+/g, ' ').trim().toLowerCase();
 
+/** Code, links and addresses, which an underscore in belongs to. */
+const KEPT = /(```[\s\S]*?```|`[^`\n]*`|!?\[\[[^\]\n]*\]\]|\]\([^)\n]*\)|<[a-z][^<>\n]*>|\b[a-z][a-z0-9+.-]*:\/\/[^\s)]+)/gi;
+/** Markdown's underscores as the Page writes its marks: `_hers_` is italic and `__hers__` bold (on the Page two underscores underline). Asterisks already read the same. */
+export const asPageMarks = (text: string): string => text.split(KEPT).map((part, i) => (i % 2 ? part : part
+  .replace(/(?<![\p{L}\p{N}_\\])__(?=[^\s_])([^\n]*?[^\s_\\])__(?![\p{L}\p{N}_])/gu, '**$1**')
+  .replace(/(?<![\p{L}\p{N}_\\])_(?=[^\s_])([^_\n]*?[^\s_\\])_(?![\p{L}\p{N}_])/gu, '*$1*'))).join('');
+
 export function planNotes(title: string, files: readonly NoteFile[]): NotesPlan {
   const hidden = (p: string) => p.split('/').some((s) => s.startsWith('.'));
   const seen = files.filter((f) => !hidden(f.path)).sort((a, b) => a.path.localeCompare(b.path, 'en', { numeric: true }));
@@ -72,6 +79,7 @@ export function planNotes(title: string, files: readonly NoteFile[]): NotesPlan 
     let body = fm.body.replace(/^\n+|\s+$/g, '');
     const first = /^#\s+(.*)(\n|$)/.exec(body);
     if (first && sameName(first[1], name)) body = body.slice(first[0].length).replace(/^\n+/, '');
+    if (!/\.txt$/i.test(f.path)) body = asPageMarks(body);
     const has = (t: string) => new RegExp(`(^|\\s)#${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_/-])`, 'iu').test(body);
     const words = wordCount(body);
     const draft = parts.some((s) => /^drafts$/i.test(s));

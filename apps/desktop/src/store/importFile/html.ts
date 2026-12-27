@@ -51,7 +51,7 @@ const BULLETS: Record<string, Bullet> = { circle: 'bullet-circle', square: 'bull
 interface Ctx {
   sheet: Map<string, Css>; behind: Behind; beside: Beside; office: boolean; word: boolean; tracked: boolean;   // office: LibreOffice's page; word: Word's
   noteRefs: Map<Element, string>; noteBlocks: Set<Element>; comments: Set<Element>;
-  blocks: Block[]; runs: Run[]; para: Omit<Para, 'kind' | 'runs' | 'item'>; item: ListItem | null; after: Block[]; breakNext: boolean;   // item: the mark of the list item being read, for its first paragraph
+  blocks: Block[]; runs: Run[]; para: Omit<Para, 'kind' | 'runs' | 'item'>; item: ListItem | null; after: Block[]; breakNext: boolean; room: number;   // room: empty paragraphs since her last one; item: the mark of the list item being read, for its first paragraph
   lists: Array<{ key: string; num: NumberKind | null; bullet: Bullet; next: number }>; listSeq: number; quote: number; pre: number;
 }
 
@@ -98,10 +98,12 @@ function flush(ctx: Ctx): void {
   if (runs.length) {
     const p: Para = { kind: 'p', runs, ...ctx.para, ...(ctx.item ? { item: ctx.item } : {}) };
     if (ctx.breakNext) { p.breakBefore = true; ctx.breakNext = false; }
+    if (ctx.room) { p.room = ctx.room; ctx.room = 0; }
     ctx.blocks.push(p);
     ctx.item = null;
   }
   ctx.blocks.push(...ctx.after);
+  if (ctx.after.length) ctx.room = 0;
   ctx.after = [];
 }
 
@@ -143,6 +145,7 @@ function table(el: Element, ctx: Ctx): void {
   }
   const t: Table = { kind: 'table', rows, ...(ctx.breakNext ? { breakBefore: true as const } : {}) };
   ctx.breakNext = false;
+  ctx.room = 0;
   if (rows.length) ctx.blocks.push(t);
   ctx.blocks.push(...after);
 }
@@ -175,6 +178,9 @@ function wordItem(el: Element, ctx: Ctx, css: string): ListItem | null {
 }
 
 // ---- the walk -----------------------------------------------------------------------------------------------------------------------------------------------------------
+const POINTS: Record<string, number> = { pt: 1, px: 0.75, in: 72, cm: 28.35, mm: 2.835, em: 12, rem: 12 };
+const points = (v: string | undefined): number => { const m = /^([\d.]+)(pt|px|in|cm|mm|em|rem)$/.exec((v ?? '').trim()); return m ? Number(m[1]) * POINTS[m[2]] : 0; };
+
 function walk(el: Element, style: Style, ctx: Ctx): void {
   for (const c of kids(el)) {
     if (c.nodeType === 3) {
@@ -216,7 +222,7 @@ function walk(el: Element, style: Style, ctx: Ctx): void {
     if (align === 'center' || align === 'right') ctx.para.align = align;
     else if (align) delete ctx.para.align;
     if (tag === 'table') { table(c, ctx); ctx.para = held; continue; }
-    if (tag === 'hr') { ctx.blocks.push({ kind: 'p', runs: [{ t: '* * *' }] }); ctx.para = held; continue; }
+    if (tag === 'hr') { ctx.blocks.push({ kind: 'p', runs: [{ t: '* * *' }], align: 'center' }); ctx.para = held; continue; }
     const h = /^h([1-6])$/.exec(tag)?.[1];
     if (h) ctx.para.heading = Number(h);
     if (tag === 'blockquote') { ctx.quote += 1; ctx.para.quote = true; }
@@ -233,8 +239,11 @@ function walk(el: Element, style: Style, ctx: Ctx): void {
     // A STANZA OF VERSE AS THE APP'S OWN PAGE SETS IT (reorg/publishingHtml.ts): each of her lines is a paragraph hung three ems, two ems farther in for a step, and one that goes on from the line before has no room over it
     const hung = tag === 'p' && css['text-indent'] === '-3em' && /^[\d.]+em$/.test(css['margin-left'] ?? ''), steps = hung ? Math.round((parseFloat(css['margin-left']!) - 3) / 2) : 0, at = ctx.blocks.length;
     if (steps > 0) add(ctx, '\t'.repeat(steps), style);
+    // a paragraph set in from the margin (her verse, a letter) stays set in
+    else if (tag === 'p' && !ctx.item && !hung && !(css['text-indent'] ?? '').startsWith('-') && points(css['margin-left']) >= 18) ctx.para.block = Math.min(6, Math.max(1, Math.round(points(css['margin-left']) / 36)));
     walk(c, h ? style : looks(c, style, css), ctx);   // a heading's own weight is the Page's to give
     flush(ctx);
+    if (tag === 'p' && ctx.blocks.length === at && !words(c).trim() && !kids(c).some((x) => isEl(x) && tagOf(x) === 'img')) ctx.room += 1;   // her empty line
     const over = hung && css['margin-top'] === '0' ? ctx.blocks[at - 1] : undefined, mine = ctx.blocks[at];
     if (over?.kind === 'p' && mine?.kind === 'p' && !over.heading && !over.item && !over.align && !mine.breakBefore) { over.runs.push({ t: '\n' }, ...mine.runs); ctx.blocks.splice(at, 1); }   // lines of one paragraph again
     if (tag === 'ul' || tag === 'ol') ctx.lists.pop();
@@ -269,21 +278,37 @@ function findNotes(root: Element): { refs: Map<Element, string>; blocks: Map<str
   // a note's mark is a number, a letter or a sign; a contents line that links to a heading that links back is not one
   const MARK = /^[\[(]?\s*(?:\d{1,4}|[a-z]{1,2}\d{0,4}|[ivxlc]{1,7}|[*†‡§]{1,3}|[↑↩])\s*[\])]?$/i;
   const headed = (within: Element) => { let found = false; walkAll(within, (e) => { if (/^h[1-6]$/.test(tagOf(e))) found = true; }); return found; };
+  // what an e-book says of itself (epub:type): a note's number, and the box that holds the note
+  const kind = (e: Element) => ` ${attr(e, 'epub:type')} `;
   for (const a of links) {
     const target = byId.get(attr(a, 'href').slice(1));
-    if (!target || !names(a).length || !MARK.test(words(a).trim())) continue;
-    const block = blockOf(target);
-    // the note stands after what cites it
-    if (!block || (order.get(block) ?? 0) <= (order.get(a) ?? 0) || !hasLink(block, names(a)) || headed(block)) continue;
-    const said = `${attr(a, 'href')} ${names(a).join(' ')} ${attr(a, 'class')}`.toLowerCase();
-    // the little sup around the mark goes with it
+    if (!target) continue;
+    // the little sup around the mark goes with it; some pages give the sup the id the note points back to (the app's own web page and e-book)
     const mark = a.parentNode && isEl(a.parentNode) && tagOf(a.parentNode) === 'sup' && words(a.parentNode).trim() === words(a).trim() ? a.parentNode : a;
+    const ids = mark === a ? names(a) : [...names(a), ...names(mark)];
+    const declared = / noteref /.test(kind(a)) && / (?:footnote|endnote|rearnote) /.test(kind(target));
+    if (!declared && (!ids.length || !MARK.test(words(a).trim()))) continue;
+    const block = declared ? target : blockOf(target);
+    // the note stands after what cites it
+    if (!block || (!declared && ((order.get(block) ?? 0) <= (order.get(a) ?? 0) || !hasLink(block, ids) || headed(block)))) continue;
+    const said = `${attr(a, 'href')} ${ids.join(' ')} ${attr(a, 'class')} ${attr(target, 'epub:type')}`.toLowerCase();
     if (/cmnt|comment|msocom/.test(said)) { refs.set(mark, ''); comments.add(block); continue; }
     const key = `${/end|edn/.test(said) ? 'e' : 'f'}${blocks.size + 1}`;
     refs.set(mark, key);
     blocks.set(key, block);
   }
   return { refs, blocks, comments };
+}
+
+/** The number a note's box opens with (`<sup>2</sup> The words`), which the Page draws for itself. */
+function leadingSup(box: Element): Element | null {
+  for (let e: Element | null = box; e;) {
+    const first: Node | undefined = kids(e).find((c) => isEl(c) || (c.nodeValue ?? '').trim() !== '');
+    if (!first || !isEl(first)) return null;
+    if (tagOf(first) === 'sup') return /^[\[(]?\s*(?:\d{1,4}|[ivxlc]{1,7})\s*[\])]?$/i.test(words(first).trim()) ? first : null;
+    e = first;
+  }
+  return null;
 }
 
 export async function readHtml(bytes: Uint8Array, opts: { beside?: Beside; parse?: ParseHtml } = {}): Promise<ReadFile> {
@@ -300,7 +325,7 @@ export async function readHtml(bytes: Uint8Array, opts: { beside?: Beside; parse
   const ctx: Ctx = {
     sheet: sheetOf(root), behind: nothingBehind(), beside: opts.beside ?? new Map(), office, word, tracked: false,
     noteRefs: found.refs, noteBlocks: new Set(found.blocks.values()), comments: found.comments,
-    blocks: [], runs: [], para: {}, item: null, after: [], breakNext: false, lists: [], listSeq: 0, quote: 0, pre: 0,
+    blocks: [], runs: [], para: {}, item: null, after: [], breakNext: false, room: 0, lists: [], listSeq: 0, quote: 0, pre: 0,
   };
   walk(body, {}, ctx);
   flush(ctx);
@@ -312,6 +337,9 @@ export async function readHtml(bytes: Uint8Array, opts: { beside?: Beside; parse
     ctx.blocks = []; ctx.para = {}; ctx.item = null; ctx.noteBlocks = new Set([...found.blocks.values()].filter((b) => b !== block));
     const back = new Set<Element>();
     walkAll(block, (e) => { if (tagOf(e) === 'a' && attr(e, 'href').startsWith('#')) back.add(e); });
+    // and a number standing before the note's words in a sup of its own
+    const head = leadingSup(block);
+    if (head) back.add(head);
     ctx.noteRefs = new Map([...back].map((e) => [e, '']));
     walk(block, {}, ctx);
     flush(ctx);
