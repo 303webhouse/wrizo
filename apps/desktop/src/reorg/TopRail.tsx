@@ -20,7 +20,7 @@ import { REORG } from './flag';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { openExportWindow } from './exportDoor';
 import { useRailNames } from './railNames';
-import { holdsSheets } from '../store/inkSheet';
+import { goesOut } from '../store/boardGoesOut';
 import { useReorgPiece } from './themeGate';
 import { openFind } from './find/findDoor';
 import { NARROW_W } from '../store/pageScale';
@@ -255,7 +255,7 @@ function ExportDoorButton({ entry }: { entry: JournalEntry }) {
   const named = useRailNames();
   const saved = getJournalEntry(entry.id);
   // a Page with no word of hers yet is not stored, and there is nothing of it to send; a Board goes out by its Sheets (reorg/ExportBoard.tsx)
-  if (!on || !saved || (saved.pageType === 'board' && !holdsSheets(saved))) return null;
+  if (!on || !saved || (saved.pageType === 'board' && !goesOut(saved))) return null;
   const tip = t(entry.pageType === 'script' ? 'exportTopTipScript' : 'exportTopTip');
   return (
     <button type="button" className="reorg-top-notes reorg-top-export" data-top-export data-named={named ? '' : undefined} aria-label={named ? `${t('exportTitle')}. ${tip}` : tip} title={tip} onMouseDown={(e) => e.preventDefault()} onClick={() => openExportWindow(entry.id)}>

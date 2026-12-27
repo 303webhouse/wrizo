@@ -6,7 +6,7 @@ import { later } from '../components/later';
 import { laterCode } from '../store/laterCode';
 import { getJournalEntry } from '../store/persistence';
 import { flushAll } from '../store/flushRegistry';
-import { holdsSheets } from '../store/inkSheet';
+import { goesOut } from '../store/boardGoesOut';
 import { useReorgPiece } from './themeGate';
 
 export const EXPORT_OPEN = 'wz-export-open';
@@ -91,11 +91,11 @@ export function ProjectExportDoor() {
   return entryId ? createElement(ExportWindowDoor, { entryId, thisProject: true, onClose: () => setEntryId(null) }) : null;
 }
 
-/** A Board that holds Sheets goes out too (reorg/ExportBoard.tsx): Ctrl + Shift + E and the Pages menu's Export answer while it is open. A Board with none answers neither with a window. */
+/** A Board that holds Sheets, or keeps a Face, goes out too (reorg/ExportBoard.tsx): Ctrl + Shift + E and the Pages menu's Export answer while it is open. A Board with none answers neither with a window. */
 export function BoardExportDoor({ entryId }: { entryId: string }) {
   const uplink = useReorgPiece('uplink'), top = useReorgPiece('top');
   const [open, setOpen] = useState(false);
   // a Sheet just made may still be waiting to be saved
-  useExportDoor(entryId, uplink && top, () => { flushAll(); if (holdsSheets(getJournalEntry(entryId))) setOpen(true); });
+  useExportDoor(entryId, uplink && top, () => { flushAll(); if (goesOut(getJournalEntry(entryId))) setOpen(true); });
   return open ? createElement(ExportWindowDoor, { entryId, onClose: () => setOpen(false) }) : null;
 }
