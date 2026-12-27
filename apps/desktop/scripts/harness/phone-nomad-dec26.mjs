@@ -15,7 +15,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-phone-nomad');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 700)}]`}`); };
-const WANT = 6;
+const WANT = 7;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -70,12 +70,14 @@ try {
       got[s] = await room();
       got[s].signs = await signs(await shot(`note-${s}`));
       await openAt('/m/?anew#/notes');
-      await shot(`notes-${s}`);
+      // one sky from the head down to the dunes: the largest step between two neighbouring rows of the picture, down the clear left edge
+      got[s].step = await js(`(async () => { const img = new Image(); img.src = 'data:image/png;base64,${await shot(`notes-${s}`)}'; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(6, 100, 1, 600).data; let most = 0; for (let i = 4; i < d.length; i += 4) for (let k = 0; k < 3; k += 1) most = Math.max(most, Math.abs(d[i + k] - d[i - 4 + k])); return most; })()`);
     }
     ok('P1 by night his room is his own dark red-brown with cream letters; by day his paper with dark olive letters', near(got.dark.ground, [20, 7, 8]) && near(got.dark.ink, [240, 233, 214]) && near(got.light.ground, [245, 234, 216]) && near(got.light.ink, [31, 36, 21]), { dark: got.dark, light: got.light });
     ok('P2 the dunes stand over the foot, the whole width, behind the row, day and night', ['dark', 'light'].every((s) => got[s].dune && got[s].dune.bottom <= 0 && got[s].dune.height >= 120 && got[s].dune.height <= 150 && got[s].dune.width >= 388 && got[s].onTop), { dark: got.dark.dune, light: got.light.dune, onTop: [got.dark.onTop, got.light.onTop] });
     ok('P3 by night a warm glow stands over the dunes; by day there is none; there are no stars', got.dark.glow && !got.light.glow && !(await js("!!document.querySelector('[class*=star]')")), { dark: got.dark.glow, light: got.light.glow });
     ok('P4 the row\'s signs keep 3 to 1 against what is behind them, over the dunes too', ['dark', 'light'].every((s) => got[s].signs?.length >= 8 && got[s].signs.every((v) => v >= 3)), { dark: got.dark.signs, light: got.light.signs });
+    ok('P7 one sky from the head to the dunes: no hard edge where a list ends', got.dark.step <= 5 && got.light.step <= 5, { dark: got.dark.step, light: got.light.step });
     await scheme('light');
     const others = {};
     for (const look of ['plateau', 'flux', 'machina']) { theme = look; await openAt('/m/?anew#/notes'); others[look] = await room(); }
