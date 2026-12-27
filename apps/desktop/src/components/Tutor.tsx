@@ -39,7 +39,7 @@ import { ConnectionsDrawerPanel } from './ConnectionsDrawerPanel';
 import { RIGHT_TABS, type RightTab } from '../store/drawerSet';
 import { REORG, SPRINT_CONSULTANT } from '../reorg/flag';
 import { setWritingSettings, useWritingSettings } from '../store/writingSettings';
-import { BackPlan } from '../reorg/backMenu/BackPlan';
+import { later } from './later';
 import { BeforeExport } from '../reorg/BeforeExport';
 import { reorgFor, themeHas } from '../reorg/themeGate';
 import { isJournalPage } from '../reorg/railData';
@@ -47,7 +47,6 @@ import { usePublishing } from '../reorg/publishPick';
 import { useNoAi } from '../store/noAi';
 import { isWalking } from '../store/escapeExit';
 import { STUDIO_GATE } from '../store/studioGate';
-import { StudioFeedback } from '../reorg/backMenu/StudioFeedback';
 import { FeedbackHead, FootRow, ReadyAsks } from '../reorg/backMenu/FeedbackHome';
 import { scriptFormOf } from '../store/scriptMetrics';
 import { AiMark } from './AiMark';
@@ -89,6 +88,10 @@ import { takeStoryOpen } from '../reorg/story/storyStore';
 import { assembleTutorDelta, capSelection, assembleBible, whatWasRead, type ReadSaid } from './tutor/assemble';
 import { FREE_WRITE_PRESETS, NO_DRAWS, DRAFT_ASKS } from './tutor/presets';
 import { liveQuery, registerLiveSite } from '../store/liveDom';
+
+// (only a press shows it: it waits in a file of its own, fetched by itself once the app is quiet; late-parts-dec26.mjs)
+const BackPlan = later(5, () => import('../reorg/backMenu/BackPlan').then((m) => m.BackPlan));
+const StudioFeedback = later(19, () => import('../reorg/backMenu/StudioFeedback').then((m) => m.StudioFeedback));
 
 const ScriptCheck = lazy(() => import('../reorg/ScriptCheck'));   // a script's own check: loaded where a script is open
 
