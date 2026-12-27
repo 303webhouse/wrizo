@@ -152,6 +152,8 @@ const AT_REST: readonly Part[] = ['eyes', 'iris', 'mouth'];
 const copy = (w: Who): Who => ({ ...w, extras: w.extras ? [...w.extras] : w.extras });
 export function choicesFor(who: Who, p: PartDef): Choice[] {
   if (p.id === 'weight') return WEIGHTS.map(({ value, word }) => { const w = { ...copy(who), weight: value }, on = Math.abs((who.weight ?? 0) - value) < 0.26; return { key: word, name: word, who: w, on, set: { weight: value }, shows: on ? who : w }; });
+  // a tile shows what it is about (Fable, Dec 27, 3:13 am): the clothes and what goes below them are pictured without a coat over them, which the large one keeps
+  const bare = (w: Who): Who => (p.id === 'top' || p.id === 'bottom' ? { ...w, coat: null } : w);
   return rowsFor(who, p).map((x) => {
     const w = copy(who), v = x.id;
     if (EXTRA_PART(p)) {
@@ -166,7 +168,7 @@ export function choicesFor(who: Who, p: PartDef): Choice[] {
     if (p.id === 'held' && v && w.pose !== 'seated') w.pose = 'standing';
     const rest = AT_REST.includes(p.id), on = ((who as Record<string, unknown>)[p.id] ?? null) === v;
     if (rest) w.mood = null;
-    return { key: String(v), name: x.name, note: x.note, sort: x.sort ?? x.world, also: x.sort ? undefined : x.also, who: w, on, set: { [p.id]: v } as Who, shows: on ? (rest ? { ...who, mood: null } : who) : w, rest };
+    return { key: String(v), name: x.name, note: x.note, sort: x.sort ?? x.world, also: x.sort ? undefined : x.also, who: w, on, set: { [p.id]: v } as Who, shows: bare(on ? (rest ? { ...who, mood: null } : who) : w), rest };
   });
 }
 /** a person in one line, made from the names of their parts (for a screen reader) */

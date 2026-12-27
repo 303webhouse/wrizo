@@ -123,7 +123,7 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
       putAway();
       if (keepHere && own) {
         const into = own.id, was = own.fields?.[PORTRAIT];
-        setBoxes((prev) => withKeptHere(prev, into, value));
+        setBoxes((prev) => withKeptHere(prev, into, value, t, new Date().toISOString()));
         return () => setBoxes((prev) => withKeptHereUndone(prev, into, value, was));
       }
       const at = place(), placement = addPlacement(boardMode, boxesRef.current), made = generateId();

@@ -6,6 +6,7 @@
 //   CA5 on clear ground the corner is clear; on paper it is not
 //   CA6 a cast drawn as Linocut is pictured as Linocut
 //   CA7 a Board with no Face and no Sheet answers with no window, as before
+//   CA8 the picture has the middle and the right columns, at the top; the choices, the name and the press stand under it (3:13 am)
 // Run: node scripts/harness/faces-together-dec27.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures (the two PNGs among them).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ const built = await esbuild.build({ stdin: { contents: "export * from './studio/
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 7;
+const checks = [], EXPECTED = 8;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const keep = (name, bytes) => { if (!FRAMES) return; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, name), bytes); };
 
@@ -64,6 +65,8 @@ await withHarness(async (app) => {
   ok('CA1: a Board that keeps Faces and holds no Sheet answers with one way, The Cast, Together, says how many, and how many stay out', J(head.ways) === J(['cast']) && head.words.includes('The Cast, Together') && head.words.includes('6 People') && head.left === '1 person has no Face and stays out.', { ways: head.ways, left: head.left });
   const paper = await read();
   await frame('window-machina-1366');
+  const laid = await ev("(() => { const box = (s) => { const e = document.querySelector('[data-export-window] ' + s); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; }; return { pic: box('[data-export-cast-picture] canvas'), pane: box('[data-export-preview]'), how: box('.wz-export-how'), go: box('[data-export-go]'), name: box('[data-export-name]') }; })()");
+  ok('CA8: the picture has the middle and the right columns, at the top, with the choices, the name and the press under it', !!laid.pane && laid.pane.w >= 700 && laid.pic.w >= 640 && laid.pic.b <= laid.go.t + 1 && laid.how.t >= laid.pane.b - 1 && laid.name.t >= laid.pane.b - 1 && laid.go.b <= 768 && laid.go.l > laid.how.r - 1, laid);
   ok('CA2: the preview is the picture, wider than tall with somebody in each sixth of it; the names stand in the Board\'s order', !!paper && paper.w > paper.h * 1.6 && paper.sixths.every((n) => n > 40) && J(head.rows) === J(SIX.map((s) => s[0])), { paper, rows: head.rows });
   await ev("window.__written = []; const write = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (words, ...at) { window.__written.push([words, this.font]); return write.call(this, words, ...at); }; null");
   await press('[data-export-window] [data-export-go]', 2500);

@@ -72,7 +72,7 @@ export function worldDiceHost({ drawerId, mapBoard, peopleBoard, open, t, wrote,
     press: (value) => {
       if (here && open) {
         const { board } = open, into = open.box.id, was = open.box.fields?.[PORTRAIT];
-        writeBoard(board, (w) => withKeptHere(w, into, value));
+        writeBoard(board, (w) => withKeptHere(w, into, value, t, new Date().toISOString()));
         wrote();
         return () => { writeBoard(board, (w) => withKeptHereUndone(w, into, value, was)); wrote(); };
       }

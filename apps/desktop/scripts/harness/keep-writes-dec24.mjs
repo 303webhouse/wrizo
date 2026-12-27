@@ -1,6 +1,6 @@
 // KEEP, WHAT A PRESS WRITES (INK, Dec 24; Fable's order of 12:46 am, items 2 and 3 and her checks). BROWSERLESS: store/keptNew.ts (the two writes and each one's Undo) with store/keptPerson.ts and the Board's own merge.
 //   W  HERE   a Person's Card with a Portrait: the kept person goes in the Portrait and nothing else of the Card changes; Undo writes back EXACTLY what stood there (a picture's link, nothing, a person kept before); the picture's own Card is never touched;
-//             an Undo after she changed the Portrait since leaves her change alone; keepsHere is true only for a Person's Card that has a Portrait
+//             an Undo after she changed the Portrait since leaves her change alone; keepsHere is true for every Person's Card, and the press gives its kind a Portrait where it has none (Fable, Dec 27)
 //   N  NEW    no Person open: one new Person Card, nameless, only the kept person in it, the Board's Person kind (the preset's, or one she made and called Person, or made then); Undo takes it away only while it is as it was made
 //   J  JOIN   two devices: a person kept on one and a picture picked on the other: the whole value of the side that wins, never both mixed; an older copy writing the Card's words hands the person back whole
 // Run: node scripts/harness/keep-writes-dec24.mjs   (from apps/desktop; browserless: needs no box turn)
@@ -42,9 +42,13 @@ async function checks(src) {
   const get = (bx, id = 'ilse') => bx.find((b) => b.id === id);
   // W
   const withPic = board({ born: '1200', portrait: { e: 'b1', b: 'pic1' } }), none = board({ born: '1200' }), withKept = board({ born: '1200', portrait: kept2 });
-  const a1 = M.withKeptHere(withPic, 'ilse', kept);
+  // SUPERSEDED (Fable, Dec 27, 3:28 am: on a Person's own Card it is always Keep, giving the kind its Portrait where it has none; and a kind she calls Character is a Person). The former line, verbatim:
+  //> const a1 = M.withKeptHere(withPic, 'ilse', kept);
+  const a1 = M.withKeptHere(withPic, 'ilse', kept, say, NOW);
   ok('W1 a Person\'s Card with a Portrait takes the kept person in its Portrait and nothing else of it changes (its words, its other fields, its place, every other Card)', J(get(a1).fields.portrait) === J(kept) && get(a1).fields.born === '1200' && get(a1).text === 'Ilse' && get(a1).x === 0.05 && J(get(a1, 'pic1')) === J(pic) && a1.length === withPic.length, get(a1).fields);
-  const u1 = M.withKeptHereUndone(a1, 'ilse', kept, { e: 'b1', b: 'pic1' }), u2 = M.withKeptHereUndone(M.withKeptHere(none, 'ilse', kept), 'ilse', kept, undefined), u3 = M.withKeptHereUndone(M.withKeptHere(withKept, 'ilse', kept), 'ilse', kept, kept2);
+  // SUPERSEDED (Fable, Dec 27, 3:28 am: on a Person's own Card it is always Keep, giving the kind its Portrait where it has none; and a kind she calls Character is a Person). The former line, verbatim:
+  //> const u1 = M.withKeptHereUndone(a1, 'ilse', kept, { e: 'b1', b: 'pic1' }), u2 = M.withKeptHereUndone(M.withKeptHere(none, 'ilse', kept), 'ilse', kept, undefined), u3 = M.withKeptHereUndone(M.withKeptHere(withKept, 'ilse', kept), 'ilse', kept, kept2);
+  const u1 = M.withKeptHereUndone(a1, 'ilse', kept, { e: 'b1', b: 'pic1' }), u2 = M.withKeptHereUndone(M.withKeptHere(none, 'ilse', kept, say, NOW), 'ilse', kept, undefined), u3 = M.withKeptHereUndone(M.withKeptHere(withKept, 'ilse', kept, say, NOW), 'ilse', kept, kept2);
   ok('W2 Undo writes back exactly what stood there: her picture\'s link, nothing at all (no empty key left), or a person kept before; her picture\'s own Card is as it was the whole time', J(get(u1).fields) === J(get(withPic).fields) && J(get(u2).fields) === J(get(none).fields) && !('portrait' in get(u2).fields) && J(get(u3).fields.portrait) === J(kept2) && J(get(a1, 'pic1')) === J(pic) && J(get(u1, 'pic1')) === J(pic), { u1: get(u1).fields, u2: get(u2).fields });
   const changed = M.withCardValue ? null : null; void changed;
   const later = a1.map((b) => (b.id === 'ilse' ? { ...b, fields: { ...b.fields, portrait: { e: 'b1', b: 'pic1' } } } : b));
@@ -53,7 +57,16 @@ async function checks(src) {
   const noPortrait = M.withField(base, 'person', { id: 'x', name: 'X', type: 'text' }, NOW);
   const hidden = base.map((b) => (b.cardKindDef?.id === 'person' ? { ...b, cardKindDef: { ...b.cardKindDef, fields: b.cardKindDef.fields.map((f) => (f.id === 'portrait' ? { ...f, hidden: true } : f)) } } : b));
   const house = { ...card(), id: 'h1', cardKind: 'house', text: 'House' }, plain = { ...card(), id: 'p1', cardKind: undefined, text: 'Plain' }; delete plain.cardKind;
-  ok('W4 Keep fills a Portrait only on a Person\'s Card that has one: not a House, not a Card of no kind, not a Person whose Portrait she has taken away, not nothing', !!personKind && M.keepsHere(board(), card(), say) === true && M.keepsHere([...base, house], house, say) === false && M.keepsHere([...base, plain], plain, say) === false && M.keepsHere(hidden.concat(card()), card(), say) === false && M.keepsHere(base, null, say) === false && M.keepsHere(base, undefined, say) === false);
+  // SUPERSEDED (Fable, Dec 27, 3:28 am: on a Person's own Card it is always Keep, giving the kind its Portrait where it has none; and a kind she calls Character is a Person). The former line, verbatim:
+  //> ok('W4 Keep fills a Portrait only on a Person\'s Card that has one: not a House, not a Card of no kind, not a Person whose Portrait she has taken away, not nothing', !!personKind && M.keepsHere(board(), card(), say) === true && M.keepsHere([...base, house], house, say) === false && M.keepsHere([...base, plain], plain, say) === false && M.keepsHere(hidden.concat(card()), card(), say) === false && M.keepsHere(base, null, say) === false && M.keepsHere(base, undefined, say) === false);
+  ok('W4 Keep is on every Person\'s Card, with a Portrait or without: not a House, not a Card of no kind, not nothing', !!personKind && M.keepsHere(board(), card(), say) === true && M.keepsHere([...base, house], house, say) === false && M.keepsHere([...base, plain], plain, say) === false && M.keepsHere(hidden.concat(card()), card(), say) === true && M.keepsHere(base, null, say) === false && M.keepsHere(base, undefined, say) === false);
+  // the kind gets its Portrait at the press, and keeps it after an Undo
+  const def = (bx, id) => bx.find((b) => b.cardKindDef?.id === id)?.cardKindDef, port = (bx, id) => def(bx, id)?.fields.find((f) => f.id === 'portrait');
+  const bare = [{ id: 'kind-mine', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: NOW, cardKindDef: { id: 'mine', name: 'Person', fields: [{ id: 'born', name: 'Born', type: 'text' }] } }], hers1 = { ...card(), cardKind: 'mine' };
+  const p1 = M.withKeptHere(bare.concat(hers1), 'ilse', kept, say, NOW), p2 = M.withKeptHere(hidden.concat(card()), 'ilse', kept, say, NOW), p3 = M.withKeptHere([card()], 'ilse', kept, say, NOW), back = M.withKeptHereUndone(p1, 'ilse', kept, undefined);
+  ok('W8 where the kind has no Portrait the press gives it one (hers, a removed one shown again, a Card from before any kind was written), keeps the person in it and makes no Card; Undo takes the person out and leaves the field', port(p1, 'mine')?.type === 'link' && port(p1, 'mine')?.name === 'peopleFieldPortrait' && def(p1, 'mine').fields.length === 2 && J(get(p1).fields.portrait) === J(kept) && p1.filter((b) => b.kind === 'text').length === 1 && !!port(p2, 'person') && !port(p2, 'person').hidden && J(get(p2).fields.portrait) === J(kept) && !!port(p3, 'person') && J(get(p3).fields.portrait) === J(kept) && !get(back).fields?.portrait && !!port(back, 'mine'), { p1: def(p1, 'mine'), p2: port(p2, 'person'), back: get(back).fields });
+  const chars = (name) => [{ id: 'kind-c', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: NOW, cardKindDef: { id: 'c1', name, fields: [] } }], char = { ...card(), cardKind: 'c1' };
+  ok('W9 a kind she calls Character, or Characters, is a Person: its Card keeps, a new Person is of it; the preset\'s own Person still stands first', ['Character', ' characters '].every((n) => M.keepsHere(chars(n).concat(char), char, say) === true && M.personKindOf(chars(n), say) === 'c1') && M.personKindOf([...chars('Character'), ...base], say) === 'person' && M.keepsHere([...base, ...chars('Character'), char], char, say) === true && M.keepsHere(chars('Creature').concat(char), char, say) === false);
   // N
   const tpl = { id: 'new1', kind: 'text', x: 0.1, y: 0.7, w: 0.2, h: 0.1, z: 9, text: 'stray', updatedAt: NOW };
   const n1 = M.withKeptNew([], tpl, kept, say, NOW), made = get(n1, 'new1');
@@ -82,12 +95,18 @@ const MUTANTS = [
   ['Undo leaves an empty link in the Portrait', mut("withCardValue(boxes, cardId, PORTRAIT, was ?? null)", "withCardValue(boxes, cardId, PORTRAIT, was ?? { e: '', b: '' })"), /^W2\b/],
   ['Undo writes back nothing when a picture stood there', mut("withCardValue(boxes, cardId, PORTRAIT, was ?? null)", "withCardValue(boxes, cardId, PORTRAIT, null)"), /^W2\b/],
   ['Undo writes over what she changed since', mut("same(boxes.find((b) => b.id === cardId)?.fields?.[PORTRAIT], kept) ?", "true ?"), /^W3\b/],
-  ['Keep fills a Person who has no Portrait', mut(" && rowsOfCard(boxes, card).some((r) => r.id === PORTRAIT && r.type === 'link')", ""), /^W4\b/],
+  // SUPERSEDED (Fable, Dec 27, 3:28 am: on a Person's own Card it is always Keep, giving the kind its Portrait where it has none; and a kind she calls Character is a Person). The former line, verbatim:
+  //> ['Keep fills a Person who has no Portrait', mut(" && rowsOfCard(boxes, card).some((r) => r.id === PORTRAIT && r.type === 'link')", ""), /^W4\b/],
+  ['Keep gives no Portrait where the kind has none', mut("return withCardValue(kind ? withPortrait(boxes, kind, say, now) : boxes", "return withCardValue(boxes"), /^W8\b/],
+  ['a removed Portrait is not shown again', mut("return withFieldShown(withField(known, kindId, { id: PORTRAIT, name: say('peopleFieldPortrait'), type: 'link' }, now), kindId, PORTRAIT, now);", "return withField(known, kindId, { id: PORTRAIT, name: say('peopleFieldPortrait'), type: 'link' }, now);"), /^W8\b/],
+  ['a Character is not a Person', mut("'person', 'character', 'characters'", "'person'"), /^W9\b/],
   ['the new Person is not made a Person', mut("cardKind: personKindOf(kinds, say), fields", "cardKind: 'note', fields"), /^W5\b/],
   ['the new Person has the template\'s words', mut("kind: 'text', text: '', cardKind", "kind: 'text', cardKind"), /^W5\b/],
   ['the new Person\'s kinds are not made', mut("const kinds = withPeopleKinds(boxes, say, now);", "const kinds = boxes;"), /^W5\b/],
   ['the new Person carries more than the kept person', mut("fields: { [PORTRAIT]: value }, updatedAt: now }", "fields: { [PORTRAIT]: value, born: '?' }, updatedAt: now }"), /^W5\b/],
-  ['a kind she made called Person is not hers', mut("?? kinds.find((k) => k.name.trim().toLowerCase() === word)?.id", ""), /^W6\b/],
+  // SUPERSEDED (Fable, Dec 27, 3:28 am: on a Person's own Card it is always Keep, giving the kind its Portrait where it has none; and a kind she calls Character is a Person). The former line, verbatim:
+  //> ['a kind she made called Person is not hers', mut("?? kinds.find((k) => k.name.trim().toLowerCase() === word)?.id", ""), /^W6\b/],
+  ['a kind she made called Person is not hers', mut("?? kinds.find((k) => k.name.trim().toLowerCase() === word)?.id ?? kinds.find((k) => namesAPerson(k.name, word))?.id", ""), /^W6\b/],
   ['Undo takes a Card she has named', mut("!(b.text ?? '').trim() && ", ""), /^W7\b/],
   ['Undo takes a Card with more in it', mut("Object.keys(b.fields).length === 1 && ", ""), /^W7\b/],
   ['Undo takes a Card with another person in it', mut("&& same(b.fields[PORTRAIT], kept);", ";"), /^W7\b/],
