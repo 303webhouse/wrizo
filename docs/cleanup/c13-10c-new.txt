@@ -5025,3 +5025,4 @@ tutorReadChosen=It read the words you chose.
 tutorReadChosen@flux=It read the words you chose.
 tutorReadChosenAndNew=It read the words you chose, and what is new on the Page.
 tutorReadChosenAndNew@flux=It read the words you chose, and what is new on the Page.
+whoPlaceAbout=What is it like?
