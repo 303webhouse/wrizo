@@ -432,6 +432,8 @@
    (DeskFrame.tsx always applies one of these modifier classes alongside the
    base class). */
 .desk-frame-sliver-anchor--prose{ /* intentionally empty — see comment above */ }
+/* AT A MIDDLE SIZE HER LEFT ICONS STAND FLUSH AGAINST THE PAGE, NEVER ON IT (Fable, Dec 26: "the tabs stand flush against the Page's edge at rest"): the sheet is wider there, and the anchor's 160 px floor dipped them into its margin */
+@media (min-width:1100px) and (max-width:1600px){ .desk-frame-sliver-anchor--prose{ --sliver-overflow:0px; } }
 /* the screenplay anchors ride the page itself: half of 8.5in scaled by the column's own token, floored at the stage's half (the min(50%, ...) idiom --board uses) so a clamped page cannot push the anchor off the stage [desk-frame §18] */
 .desk-frame-sliver-anchor--screenplay{
   --sliver-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2 - var(--wz-script-shift, 0px)));
