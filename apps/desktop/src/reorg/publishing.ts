@@ -1,4 +1,5 @@
 import { bookPageOf } from './docKinds';
+import { asTitleText, goesAsTitle, titleLine } from './headline';
 import { breaksBetween, herNames, takesHerTitle } from './sectionAsks';
 import type { PageType } from './pageTypes';
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
@@ -249,8 +250,10 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const sheet = isTitlePage(e) ? parseTitlePage(e.text ?? '') : null;
     const paper = PAPER[styleGuideOf(e.id) ?? ''], blockHead = paper === 'mla' && (isTitlePage(e) || (e.pageSettings?.name ?? '').trim().toLowerCase() === 'heading block');
     const lifted = faced ?? (map || tree ? { text: figureMarker(0), figures: [(map ?? tree)!] } : prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
+    // her Headline (or a Resume's name) goes out as the file's title: its first line headed as one, its own name not printed (reorg/headline.ts)
+    const headline = prose && !builds && !index && !isTitlePage(e) && goesAsTitle(rows.map((x) => x.name), menuTypeOf(entryId) as PageType | null, r.name) && !!titleLine(lifted.text);
     // an in-world document goes out wearing its dress as the marks every writer of files reads (store/storyDocs.ts)
-    const goes = story ? storyMarks(story, lifted.text) : lifted.text;
+    const goes0 = story ? storyMarks(story, lifted.text) : lifted.text, goes = headline ? asTitleText(goes0) : goes0;
     const files = exportPageFiles({ ...e, text: goes });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds || index ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
@@ -278,6 +281,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       // MLA has no title page: her heading block (or the Title Page she made of it) stands unnamed at the top of page 1, and her words go on under it
       ...(blockHead ? { blockHead: true as const, bare: true } : {}),
       ...(working.has(r.name.trim().toLowerCase()) ? { unsaid: true as const, bare: true } : {}),
+      ...(headline ? { headline: true as const, bare: true, listed: titleLine(lifted.text) } : {}),
       // her own words in a Section whose break is the form (publishingText.ts apart): not a Title Page, a built list, a picture or a book's own page
       ...(broken && prose && !builds && !index && !chart && !family && !isTitlePage(e) && tpl !== 'bibliography' && !(menuTypeOf(e.id) === 'story' && bookPageOf(e.pageSettings?.name ?? '')) ? { apart: breakEnds(files.src) } : {}),
       ...(paper ? { guide: paper } : {}),
@@ -302,7 +306,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     });
   });
   // a Contents on the reading page: a row for each named Section after it; its pages are set with the rest (reorg/publishPages.ts)
-  const named = parts.map((p) => ({ id: p.id, name: (p.unsaid && (p.poem || p.listed) ? '' : p.name.trim()) || p.listed || '', level: p.level }));
+  const named = parts.map((p) => ({ id: p.id, name: (p.headline || (p.unsaid && (p.poem || p.listed)) ? '' : p.name.trim()) || p.listed || '', level: p.level }));
   for (const p of parts) {
     if (!p.contents) continue;
     const toc = contentsRows(p.id, named);

@@ -83,6 +83,9 @@ export function manuscript(parts: readonly DocxPart[], ids: readonly string[] | 
   let title = (front.title ?? '').trim();
   // a lone Page with no name, whose words open with a heading: the heading is the title, said once
   if (!title && !front.book && words[0]?.heading) title = said(words[0].lines[0] ?? []);
+  // her Headline is the title, said once (reorg/headline.ts): the first Page's words go on under it
+  const hl = parts.some((p) => p.headline) && title ? words.findIndex((w) => !!w.heading && said(w.lines[0] ?? []).toLowerCase() === title.toLowerCase()) : -1;
+  if (hl >= 0) { const [gone] = words.splice(hl, 1); if (gone!.section !== undefined && words[hl] && words[hl]!.section === undefined) words[hl] = { ...words[hl]!, section: gone!.section }; }
   const titled = !(front.title ?? '').trim() && !front.book && !!words[0]?.heading && !!title;
   title ||= 'Untitled';
 

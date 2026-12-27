@@ -46,7 +46,7 @@ export function WorldSentence({ world, onWorld }: { world: FromWorld; onWorld?: 
   );
 }
 
-export function ExportBefore({ r, many, rows, world, left, onLeft, behind, behindFront, onPlan, onPart, onSources, onWorld }: { r: BxResult; many: boolean; /** what a manuscript leaves behind by its own rule (submissionOut.ts staysBehind), and whether it is all front matter */ behind?: readonly Held[]; behindFront?: boolean; /** the Sections a file was held back for (useLeftOut), and the press that goes to one */ left?: { held: Held[]; written: boolean } | null; onLeft?: (id: string) => void; /** the Plan's rows by name, listed here when the drawer cannot open */ rows: string[] | null; /** what comes from her World; absent or null: nothing (a screenplay has none) */ world?: FromWorld | null; onPlan: () => void; onPart: (id: string) => void; onSources: () => void; onWorld?: (sectionId: string) => void }) {
+export function ExportBefore({ r, many, rows, world, left, onLeft, behind, behindFront, noTitle, onPlan, onPart, onSources, onWorld }: { r: BxResult; many: boolean; /** nothing gives the file a title: the press goes to the field that names the Page */ noTitle?: () => void; /** what a manuscript leaves behind by its own rule (submissionOut.ts staysBehind), and whether it is all front matter */ behind?: readonly Held[]; behindFront?: boolean; /** the Sections a file was held back for (useLeftOut), and the press that goes to one */ left?: { held: Held[]; written: boolean } | null; onLeft?: (id: string) => void; /** the Plan's rows by name, listed here when the drawer cannot open */ rows: string[] | null; /** what comes from her World; absent or null: nothing (a screenplay has none) */ world?: FromWorld | null; onPlan: () => void; onPart: (id: string) => void; onSources: () => void; onWorld?: (sectionId: string) => void }) {
   const { t } = useDeskLexicon();
   if (r.blocked) {
     return (
@@ -62,17 +62,18 @@ export function ExportBefore({ r, many, rows, world, left, onLeft, behind, behin
     : { key: 'emptyParts', n: n.count, words: n.count === 1 ? 'exportBxEmptyOne' : 'exportBxEmptyMany', press: many ? () => onPart(n.partIds[0]) : undefined }));
   if (r.attached > 0) lines.push({ key: 'sources', n: r.attached, words: r.attached === 1 ? 'exportBxSourceOne' : 'exportBxSourceMany', press: onSources });
   const kept = behind?.length ? behind.map((h) => h.name) : null;
-  if (lines.length === 0 && !world && !left && !kept) {
+  if (lines.length === 0 && !world && !left && !kept && !noTitle) {
     return <p className="wz-export-before wz-export-before--clear" data-export-before=""><TickIcon />{t('exportNothingFlag')}</p>;
   }
   const body = (l: Line) => <><b>{l.n}</b><span>{t(l.words)}</span></>;
   return (
-    <section className="wz-export-before wz-export-bx" data-export-before="" aria-label={t('exportFlags').replace('{n}', String(lines.length + (left ? 1 : 0) + (kept ? 1 : 0)))}>
+    <section className="wz-export-before wz-export-bx" data-export-before="" aria-label={t('exportFlags').replace('{n}', String(lines.length + (left ? 1 : 0) + (kept ? 1 : 0) + (noTitle ? 1 : 0)))}>
       <div className="wz-export-bx-head"><span>{t('exportBxHead')}</span><span>{t(left && !left.written ? 'exportBxHeld' : 'exportBxNothingStops')}</span></div>
       {left && (() => {
         const said = <span><b>{left.held.map((h) => h.name).join(', ')}</b> {t('exportBxLeftOut')}</span>;
         return onLeft ? <button type="button" data-bx-line="leftOut" onClick={() => onLeft(left.held[0].id)}>{said}<i aria-hidden="true">›</i></button> : <p data-bx-line="leftOut" role="status">{said}</p>;
       })()}
+      {noTitle && <button type="button" data-bx-line="noTitle" onClick={noTitle}><span>{t('exportBxNoTitle')}</span><i aria-hidden="true">›</i></button>}
       {kept && <p data-bx-line="behind"><span>{/^(about|the|a|an)\b/i.test(kept[0]!) ? '' : `${t('exportBxThe')} `}<b>{kept.length > 1 ? `${kept.slice(0, -1).join(', ')} ${t('exportBxAnd')} ${kept[kept.length - 1]}` : kept[0]}</b> {t(behindFront ? (kept.length > 1 ? 'exportBxStay' : 'exportBxStays') : kept.length > 1 ? 'exportBxStayOut' : 'exportBxStaysOut')}</span></p>}
       {lines.map((l) => (l.press
         ? <button key={l.key} type="button" data-bx-line={l.key} aria-expanded={l.key === 'planRows' && rows ? true : undefined} onClick={l.press}>{body(l)}<i aria-hidden="true">›</i></button>

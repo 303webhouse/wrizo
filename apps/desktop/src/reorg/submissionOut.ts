@@ -24,7 +24,7 @@ export function submissionFacts(entryId: string, doc: PubDoc, ids: readonly stri
 
 // her Title Page is set by the manuscript itself; a Contents, an Index and a picture alone (her Map, her Family Tree) are not a manuscript's pages; a screenplay or a Board is not prose
 // (a Section whose NAME stays hers is bare too, and its words go: the manuscript runs them on as scenes. Without this a Personal Essay went out empty. A novel's Front Matter still stays behind: the manuscript makes its own title page. Dec 27)
-const goesAsWords = (p: PubViewPart): boolean => !p.plain && !p.titlePage && !p.contents && !p.index && (!p.bare || (!!p.unsaid && !p.matter && !/^(front|back|end) matter$/i.test(p.name.trim()))) && !p.pictured;
+const goesAsWords = (p: PubViewPart): boolean => !p.plain && !p.titlePage && !p.contents && !p.index && (!p.bare || !!p.headline || (!!p.unsaid && !p.matter && !/^(front|back|end) matter$/i.test(p.name.trim()))) && !p.pictured;   // (her Headline's words are the manuscript's title)
 /** What the manuscript leaves behind by its own rule, though it is hers and ticked: it makes its own title page, a book's front and back pages are the publisher's, and a list that builds itself, a picture
  *  or a script is no manuscript's page. Said quietly, never held (Fable, Dec 27, 5:43: "a Section left out by the manuscript's own rule is not `held`"). Anything else it left out is still the guard's. */
 export const staysBehind = (p: PubViewPart): boolean => !goesAsWords(p) && (!!p.titlePage || !!p.matter || !!p.contents || !!p.index || !!p.pictured || !!p.plain || /^(front|back|end) matter$/i.test(p.name.trim()));

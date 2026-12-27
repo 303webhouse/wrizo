@@ -12,12 +12,15 @@ import { getWriteQuiet } from '../flux3/jackIn';
 import { fillPictures } from '../store/figureArt';
 import { chosenParts, paperGuide, publicationText, sheetful } from './publishingText';
 import { homeOf, readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationPrint, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, wordWillAsk, downloadProsePdf, downloadEpub, downloadPublication, copyPublication, commentsOf, type PubDoc } from './publishing';
-import { attachedOf, includePlanOf } from './docSettings';
+import { attachedOf, includePlanOf, menuTypeOf } from './docSettings';
+import type { PageType } from './pageTypes';
+import { presetOfNames } from './sectionAsks';
+import { askForTitle, titleKind } from './titleFacts';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
 import { exportMemoryOf, keepExport, keptOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
 import { beforeExport, stayHome } from './beforeExportRules';
 import { ExportSettings, type Panel } from './ExportSettings';
-import { dresses, formatted, formattedRun, headName, isFormatted, sheetAs, sheetHtml, sheetStyle, withHeads, type DocFormat } from './docFormat';
+import { dresses, formatted, formattedRun, headName, isFormatted, isLone, sheetAs, sheetHtml, sheetStyle, withByline, withHeads, type DocFormat } from './docFormat';
 import { isBook } from '../store/proseDoc';
 import { paperOf } from '../store/pageGeometry';
 import { countDoc } from './countDoc';
@@ -77,7 +80,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   const [authorSaid, setAuthorSaid] = useState<string | null>(() => keptOf(entryId).author);
   const author = authorSaid ?? authorOf(read ? read.parts.filter((p) => !off.has(p.id)) : [], mine.name), bookName = read ? headName(read) : '';
   // what she picked, as the writers take it: a printed book's running heads laid in (reorg/docFormat.ts)
-  const headed = useMemo(() => withHeads(format, author, bookName), [format, author, bookName]);
+  const headed = useMemo(() => withByline(withHeads(format, author, bookName), author), [format, author, bookName]);
   const setFor = (w: Way): PubDoc | null => (read && dresses(w) ? formatted(read, headed) : read);
   const doc = useMemo(() => setFor(way), [read, way, headed]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [applyAll, setApplyAll] = useState(false);
@@ -149,6 +152,10 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   const asks = useMemo(() => way === 'docx' && !!doc && wordWillAsk(doc, ids), [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const manu = useMemo(() => (read ? submissionFacts(entryId, read, ids) : null), [entryId, read, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const submitting = submit && !!manu?.offered && (way === 'docx' || way === 'pdf');
+  // NOTHING GIVES THE FILE A TITLE (reorg/titleFacts.ts): said once, where a file would be headed by one, and the press goes to the field that names the Page
+  const kindsSaid = useMemo(() => (read ? { preset: presetOfNames(read.parts.map((p) => p.name), menuTypeOf(entryId) as PageType | null), type: menuTypeOf(entryId), guide: !!paperGuide(chosenParts(read.parts, ids)) } : null), [entryId, read, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const nameless = !!manu && !manu.title && !name.trim();   // (a manuscript with no title of hers is headed "Untitled")
+  const noTitle = !!read && !none && !!kindsSaid && (submitting ? nameless && askForTitle('unnamed', kindsSaid) : dresses(way) && format.titleAt !== 'none' && askForTitle(titleKind(read, ids), kindsSaid));
   const changes = useMemo(() => (doc ? changesFacts(doc, off) : { any: false, going: 0 }), [doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const shows = showing && changes.any && way === 'docx' && !submitting;
   const planNow = () => (includePlanNow(entryId) ? publicationPlan(entryId, t('reorgBackPlan'), t('reorgUntitled')) : null);
@@ -174,7 +181,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   useEffect(() => {
     let live = true;
     if (way !== 'docx' || !read || none || (!isFormatted(format) && !thinned && footCounts)) { setLaid(0); return undefined; }
-    const later = window.setTimeout(() => { void countDoc(entryId, ids ?? read.parts.map((p) => p.id), () => !live, (parts) => formattedRun(parts, headed, read.book ?? 0)).then((c) => { if (live && c) setLaid(c.paged.total); }); }, 120);
+    const later = window.setTimeout(() => { void countDoc(entryId, ids ?? read.parts.map((p) => p.id), () => !live, (parts) => formattedRun(parts, headed, read.book ?? 0, isLone(read))).then((c) => { if (live && c) setLaid(c.paged.total); }); }, 120);
     return () => { live = false; window.clearTimeout(later); };
   }, [way, read, headed, offKey, none, footCounts]);   // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -272,7 +279,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
       // with her Comments the Parts are read once more, their ends written into a copy of the words (store/commentAnchors.ts)
       const said: string[] = [], read2 = withHers ? readPublication(entryId, said) : null, hersIn = read2 && formatted(read2, headed);
       const read3 = showing && changes.any ? keptDoc(entryId, hersIn ?? out) : null, was = read3 && formatted(read3, headed);
-      done = await downloadWord(hersIn ?? out, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was, (parts) => formattedRun(parts, headed, read?.book ?? 0), g.leaves);
+      done = await downloadWord(hersIn ?? out, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was, (parts) => formattedRun(parts, headed, read?.book ?? 0, !!read && isLone(read)), g.leaves);
     }
     else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, planNow(), attachNow(), named, asCover(await coverNow()), g.leaves); done = typeof r === 'string' ? r === 'ok' : r; }
     else if (w === 'epub') done = await downloadEpub(out, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'), { cover: await coverNow(), author: authorSaid ?? authorOf(chosen, mine.name) }, g.leaves);   // the book's title is the file's Name
@@ -400,6 +407,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
                 name: mine.name, setName: (v) => { setMine((m) => ({ ...m, name: v })); setSaid(null); },
                 contact: mine.contact, setContact: (v) => { setMine((m) => ({ ...m, contact: v })); setSaid(null); },
                 scenes: !!manu && !manu.book && submissionParts(doc, ids).length > 1,
+                untitled: nameless,
               }} />
           </section>
           <section className="wz-export-see">
@@ -439,7 +447,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
             )}
             {asks && !submitting && !none && !before.blocked && <p className="wz-export-note" data-export-asks="">{t('exportIndexAsks')}</p>}
             {!none && !before.blocked && (way === 'md' || way === 'txt' || submitting) && <ExportDrawingNote ids={chosen.map((p) => p.id)} />}
-            <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} world={world} left={held} behind={behind} behindFront={behindFront} onLeft={many ? onPart : undefined} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
+            <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} world={world} left={held} behind={behind} behindFront={behindFront} noTitle={noTitle ? () => { setPanel(null); openFold(submitting ? 'out' : 'whole'); focusSoon('[data-export-title-name]'); } : undefined} onLeft={many ? onPart : undefined} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
             {!before.blocked && (
               <label className="wz-export-file">
                 <span>{t('exportName')}</span>

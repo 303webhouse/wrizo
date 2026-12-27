@@ -22,7 +22,7 @@ import { WAYS } from './ExportWindow';
 import type { PdfPage } from '../store/prosePdf';
 import { ExportDrawingNote } from './ExportDrawingNote';
 import { ExportFormat } from './ExportFormat';
-import { dresses, formatted, formattedRun, headName, headsOf, sheetAs, sheetHtml, sheetStyle, withFormat, withHeads, type DocFormat } from './docFormat';
+import { dresses, formatted, formattedRun, headName, headsOf, sheetAs, sheetHtml, sheetStyle, withByline, withFormat, withHeads, type DocFormat } from './docFormat';
 
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
 // This Project has no checks of its own before an export: its Before You Export says only what a file was held back for
@@ -75,7 +75,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
   // who wrote it (an e-book says so, and a printed book's left-hand pages): hers typed, else what is going out names
   const author = bookPicks.said ?? authorOf((read?.doc.parts ?? []).filter((p) => ids.includes(p.id)), bookPicks.submitted), bookName = read ? headName(read.doc) : '';
   // what she picked, as the writers take it: a printed book's running heads laid in (reorg/docFormat.ts)
-  const picks = useMemo(() => withHeads(format, author, bookName), [format, author, bookName]);
+  const picks = useMemo(() => withByline(withHeads(format, author, bookName), author), [format, author, bookName]);
   const setFor = (w: ProseKind) => (read && dresses(w) ? formatted(read.doc, picks) : read?.doc ?? null);
   const doc = useMemo(() => setFor(way), [read, way, picks]);   // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -195,7 +195,8 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
               {!wholeShut && <ExportFormat doc={read.doc} ids={ids} value={format} onChange={(next) => { setFormat(next); setSaid(null); if (next.coverFirst !== format.coverFirst) setAt(0); }} way={way} project
                 heads={{ ...headsOf(format, author, bookName), set: (side, v) => { setFormat((f) => withFormat(f, { heads: { ...f.heads, [side]: v } })); setSaid(null); } }}
                 {...(way === 'epub' || way === 'pdf' ? { cover: { value: bookPicks.cover, pick: (c) => { bookPicks.pickCover(c); setAt(0); setSaid(null); } } } : {})}
-                {...(way === 'epub' ? { author: { value: author, set: (v) => { bookPicks.say(v); setSaid(null); } } } : {})} />}
+                {...(way === 'epub' ? { author: { value: author, set: (v) => { bookPicks.say(v); setSaid(null); } } } : {})}
+                title={{ onNamed: () => {}, ...(way === 'epub' ? {} : { author: { value: author, set: (v) => { bookPicks.say(v); setSaid(null); } } }) }} />}
             </>
           ) : <p className="wz-export-note" data-export-note="project">{t('exportProjectSettings')}</p>}
         </section>
