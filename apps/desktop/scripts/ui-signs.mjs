@@ -1,6 +1,6 @@
 // THE SIGNS, DRAWN (NOMAD, Dec 27; Fable, 1:53 am, the sheet of taste, 4B: "typed characters as marks ... drawn thin", and 2:32 am: the other three looks too, with VISUAL-B's eye on each). Every × and every small triangle in the app is a typed character, in some sixty files, and the triangles are in no
 // typeface of ours, so each computer drew its own black one. This writes one tiny typeface for each look with those six signs only, as thin as the × of the menus, and puts it before that look's letters: wherever such a sign is typed, now or later, it is drawn. Nothing else is in it, so no word of anybody's changes.
-// × is also "times" (5 × 8, a zoom of 1.25×), so it is drawn at the height of a small letter and reads as both; ✕ is only a cross and is larger (VISUAL-B, Dec 27). In Arbor the bends are a tenth larger: they stood faint on the pale paper (VISUAL-B).
+// × is also "times" (5 × 8, a zoom of 1.25×), so it is drawn at the height of a small letter and reads as both; ✕ is only a cross and is larger (VISUAL-B, Dec 27). The bends are a tenth larger than they were first drawn: they stood faint on Arbor's paper and on the New window's tiles (VISUAL-B).
 // Run: node scripts/ui-signs.mjs   (writes src/styles/nomad-marks.css, which comes with Nomad's sheets, and src/styles/72-signs.css for Machina, Arbor and Flux)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,12 +43,15 @@ function face(GLYPHS, NAME) {
 
 // [the look, on whom, its signs' face, how thick, how large a bend, its two letters]
 const LOOKS = [
-  ['nomad', "[data-nomad][data-nomad-land][data-theme='nomad']", 'Nomad Marks', 56, 1, "'Figtree Variable', system-ui, sans-serif", "'Figtree Variable', system-ui, sans-serif"],
-  ['machina', "[data-theme='machina']", 'Machina Signs', 72, 1, "'IBM Plex Mono', monospace", "'IBM Plex Sans', sans-serif"],
+  ['nomad', "[data-nomad][data-nomad-land][data-theme='nomad']", 'Nomad Marks', 56, 1.1, "'Figtree Variable', system-ui, sans-serif", "'Figtree Variable', system-ui, sans-serif"],
+  ['machina', "[data-theme='machina']", 'Machina Signs', 72, 1.1, "'IBM Plex Mono', monospace", "'IBM Plex Sans', sans-serif"],
   ['arbor', "[data-arbor2][data-theme='plateau']", 'Arbor Signs', 60, 1.1, "'Arbor Garamond', 'EB Garamond Variable', Georgia, serif", "'Arbor Garamond', 'EB Garamond Variable', Georgia, serif"],
-  ['flux', "[data-theme='flux']", 'Flux Signs', 72, 1, "'Rajdhani', sans-serif", "'Chakra Petch', sans-serif"],
+  ['flux', "[data-theme='flux']", 'Flux Signs', 72, 1.1, "'Rajdhani', sans-serif", "'Chakra Petch', sans-serif"],
 ];
 const range = MAP.map(([ch]) => `U+${ch.toString(16).toUpperCase().padStart(4, '0')}`).join(', '), WRITES = ':is(.wz-note-box, .wz-notes-here-blank, .wz-who-bio, .wz-who-name, .board-popup-editor, .board-text, .wz-tagview-text, .wz-noteshome-text, .wz-read-rate, .wz-anim-speed)';
+// a drop-down's arrow, the same bend, in the ink of its own words, so that it is right on a paper Card in a dark room too; the browser gave its words four pixels of air at their left, and with its arrow they went (Nomad's own is in nomad-answers.css, 7)
+const HALF = (deg) => `linear-gradient(${deg}deg, transparent calc(50% - 1px), currentColor calc(50% - .45px), currentColor calc(50% + .45px), transparent calc(50% + 1px))`;
+const ARROW = (on) => `:root:not(#_)${on} select:not([multiple], [size]){ -webkit-appearance:none; appearance:none; text-indent:4px; padding-right:28px; background-image:${HALF(45)}, ${HALF(-45)}; background-repeat:no-repeat; background-size:5px 5px; background-position:right 13px center, right 9px center; }\n`;
 const sheet = ([look, on, name, w, k, chrome, content]) => { const set = (a, b) => `--font-chromeLabel:${a}; --font-contentLabel:${b};${look === 'arbor' ? ` --arbor2-chrome-face:${a};` : ''}`; return `@font-face{ font-family:'${name}'; font-style:normal; font-weight:100 900; font-display:block; unicode-range:${range}; src:url('data:font/ttf;base64,${face(shapes(w, k), name).toString('base64')}') format('truetype'); }
 :root:not(#_)${on}{ ${set(`'${name}', ${chrome}`, `'${name}', ${content}`)} }
 /* what she writes in keeps its own letters, and a speed ("1.5×") is a word */
@@ -56,7 +59,7 @@ const sheet = ([look, on, name, w, k, chrome, content]) => { const set = (a, b) 
 /* a button nobody gave a letter to stands in the browser's own (Arial), and so did its ×: the least of all rules, so any other wins. The Font button in Export stands in the face it names, and Arbor's folds there in the book's own letter; their arrows do not */
 :where(:root${on}) button{ font-family:var(--font-ui); }
 :root:not(#_)${on} :is(.wz-export-face, .wz-export-fold) i[aria-hidden]{ font-family:var(--font-ui); }
-`; };
+${look === 'nomad' ? '' : ARROW(on)}`; };
 const SAYS = 'Written by scripts/ui-signs.mjs, which says why and what is in it: × ✕ ▾ ⌄ ▸ ▴ and nothing else. Change it there, not here.', to = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'styles');
 fs.writeFileSync(path.join(to, 'nomad-marks.css'), `/* NOMAD'S SIGNS, DRAWN. ${SAYS} */\n${sheet(LOOKS[0])}`);
 fs.writeFileSync(path.join(to, '72-signs.css'), `/* THE SIGNS OF MACHINA, ARBOR AND FLUX, DRAWN. ${SAYS} */\n${LOOKS.slice(1).map(sheet).join('')}`);
