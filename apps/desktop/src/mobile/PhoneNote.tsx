@@ -10,6 +10,7 @@ import { getJournalEntry } from '../store/persistence';
 import { fileUrl } from '../store/files';
 import { renderStroke } from '../store/ink';
 import { Icon } from './icons';
+import { useBackCloses } from './backCloses';
 import { findMobileBoard } from './mobileBoard';
 import { NOTE_KEY_PREFIX, type NotePhoto, type NoteTarget } from './noteQueue';
 import { notePictureLine } from './phonePage';
@@ -51,6 +52,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   const [tool, setTool] = useState<Tool>('walnut');
   const [says, setSays] = useState<DeskTermId | null>(null);
   const [choosing, setChoosing] = useState(false);
+  const shutPlaces = useBackCloses(choosing, () => setChoosing(false));   // Back closes "Kept in" and the Note stays
   const something = !!text.trim() || !!picture || strokes.length > 0;
   const now = useRef({ text, place, something, strokes });
   now.current = { text, place, something, strokes };
@@ -196,7 +198,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   const desk = onDeskDoc(untitled);
   const deskPlaces = desk ? placesFor(desk.id) : null;
   const mobile = findMobileBoard();
-  const choose = (to: NoteTarget) => { setPlace(to); setChoosing(false); };
+  const choose = (to: NoteTarget) => { setPlace(to); if (choosing) shutPlaces(); };
   // the sheet is at least as tall as her lowest line
   const low = strokes.reduce((m, s) => (s.eraser ? m : s.points.reduce((n, p) => Math.max(n, p.y), m)), 0);
   const tall = low ? Math.round(low * (sheet.current?.clientWidth || window.innerWidth) + 80) : undefined;
@@ -204,7 +206,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
   return (
     <div className={drawing ? 'mc-note-screen mc-lit-note' : 'mc-note-screen'}>
       <div className="mc-note-top">
-        <button type="button" className="mc-note-kept" data-note-kept disabled={gonUp} aria-expanded={choosing} onClick={() => setChoosing((c) => !c)}><span>{t('mobileKeptIn').replace('{name}', where)}</span>{!gonUp && <Icon name="chevron" size={16} />}</button>
+        <button type="button" className="mc-note-kept" data-note-kept disabled={gonUp} aria-expanded={choosing} onClick={() => (choosing ? shutPlaces() : setChoosing(true))}><span>{t('mobileKeptIn').replace('{name}', where)}</span>{!gonUp && <Icon name="chevron" size={16} />}</button>
         {!gonUp && desk && deskPlaces && deskPlaces.kind !== 'none' && (
           <button type="button" className="mc-note-kept mc-note-desk" data-note-desk onClick={() => (deskPlaces.kind === 'one' ? choose({ kind: 'board', id: deskPlaces.board.id }) : setChoosing(true))}><Icon name="desk" size={16} /><span>{desk.name}</span></button>
         )}
@@ -219,7 +221,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
         <canvas ref={canvas} className="mc-note-ink" aria-hidden="true" />
       </div>
       {choosing && (
-        <div className="mc-note-places" role="dialog" aria-label={t('mobileSendTo')} onClick={(e) => { if (e.target === e.currentTarget) setChoosing(false); }} onKeyDown={(e) => { if (e.key === 'Escape') setChoosing(false); }}>
+        <div className="mc-note-places" role="dialog" aria-label={t('mobileSendTo')} onClick={(e) => { if (e.target === e.currentTarget) shutPlaces(); }} onKeyDown={(e) => { if (e.key === 'Escape') shutPlaces(); }}>
           <ul>
             <li><button type="button" data-note-place="journal" aria-pressed={place.kind !== 'board'} onClick={() => choose({ kind: 'unfiled' })}>{notesName}</button></li>
             {allBoardLines(untitled).filter((b) => b.id !== mobile && !b.plan).map((b) => (

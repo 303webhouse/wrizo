@@ -315,7 +315,7 @@ export function Companion(): ReactNode {
   const rowAll: RowButton[] = [
     openBoard ? { key: 'card', word: t('mobileNewCard'), mark: 'plus', onPress: () => setAdding(openBoard), data: { 'data-add-card': '' } }
       : { key: 'note', word: t('mobileNewNote'), mark: 'plus', onPress: newNote, data: { 'data-new-note': '' } },
-    { key: 'photo', word: t('mobilePhoto'), mark: 'cam', onPress: () => rowPick.current?.click(), data: { 'data-row-photo': '' } },
+    { key: 'photo', word: t('mobilePhoto'), mark: 'cam', onPress: () => rowPick.current?.click(), data: { 'data-row-photo': '' }, now: true },
   ];
   // on the Note: Draw, which lights a drawing row on the same sheet, and Photo
   const draw: RowButton = { key: 'draw', word: t('mobileDraw'), mark: 'nib', onPress: () => setDrawing(true), data: { 'data-row-draw': '' } };
