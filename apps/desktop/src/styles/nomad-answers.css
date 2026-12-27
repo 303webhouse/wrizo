@@ -29,3 +29,6 @@
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-dictate-hearing{ background:none; }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-dictate-mic:disabled{ background:none; }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-dictate-mic:not(:disabled){ background-image:linear-gradient(var(--nomad-tone), var(--nomad-tone)); }
+
+/* ---------- and with no veil over them, THE SIGN'S RING was cut by a window's edge, its circles and their names (Fable, 2:58 am: New, with Text and Notes open). While a window stands the ring is folded, and out of reach; the sign stays. The menus behind are still open, so it comes back when the window is shut. A Card beside her World is no window ---------- */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad']:has(> body > :is(.wz-find-scrim, .wz-new-over, .wz-note-veil, .wz-pfs-scrim, .help-backdrop, .wz-export-over, .wz-refs-veil, .wz-delete-scrim, .deck-wizard-backdrop--presets, .wz-newboard-scrim, .wz-faces-over, .board-popup-backdrop:not(.wz-pc-beside, .wz-letter-layer))) .nomad-one-arc{ visibility:hidden; }
