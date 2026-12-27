@@ -1364,6 +1364,8 @@ export type DeskTermId =
   | 'exportSubmission' | 'exportSubFont' | 'exportSubTimes' | 'exportSubCourier' | 'exportSubName' | 'exportSubContact' | 'exportSubOnce' | 'exportSubLeft' | 'exportSubScenes'
   // To Read Aloud (EXPORT, Dec 27; reorg/ExportSettings.tsx)
   | 'exportAloud'
+  // a screenplay with no Title Page (EXPORT, Dec 27; reorg/ExportBefore.tsx)
+  | 'exportBxNoTitlePage' | 'exportBxAddOne'
   | 'exportPrint' | 'exportPrintFailed' | 'exportPrintNoTitle'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
 

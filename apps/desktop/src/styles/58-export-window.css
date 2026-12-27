@@ -222,6 +222,9 @@
 .wz-export .wz-export-bx > [data-bx-line] + [data-bx-line]{ border-top:1px solid var(--ink-border); }
 .wz-export-bx b{ min-width:1.5em; }
 .wz-export-bx i{ margin-left:auto; font-style:normal; color:var(--text-mid); }
+/* what a line offers to do, filled (Fable: fills, no outlines) */
+.wz-export-bx .wz-export-bx-add{ flex:none; margin-left:auto; padding:3px 12px; border-radius:999px; background:color-mix(in srgb, var(--text-hi) 12%, transparent); font-style:normal; white-space:nowrap; }
+.wz-export .wz-export-bx > button:is(:hover, :focus-visible) .wz-export-bx-add{ background:color-mix(in srgb, var(--text-hi) 22%, transparent); }
 /* her world's one line (picture 12): a sentence, each count in it a press of its own */
 .wz-export .wz-export-bx > p.wz-export-bx-world[data-bx-line]{ display:block; padding:8px 0; line-height:1.9; }
 .wz-export .wz-export-bx-world button{ margin:0 -3px; padding:1px 3px; background:none; border:0; border-radius:3px; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--text-mid); cursor:pointer; }

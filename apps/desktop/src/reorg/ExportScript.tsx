@@ -4,6 +4,7 @@
 import { scriptFormOf } from '../store/scriptMetrics';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe, flushNow, getBinderPages, getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { compareSections } from '../store/place';
@@ -32,6 +33,9 @@ import type { DeskTermId } from '../store/lexicon/terms';
 import type { BxResult } from './beforeExportRules';
 import type { JournalEntry } from '../types';
 import { ExportDrawingNote } from './ExportDrawingNote';
+import { addSpecialPart } from './docKindActs';
+import { wantPartFocus } from './partFocus';
+import { routeForEntry } from '../store/routeForEntry';
 const ExportWorldPack = lazy(() => import('./ExportWorldPack'));
 const ExportProject = lazy(() => import('./ExportProject'));   // her Project's screenplays, one file each: loaded when she asks for it
 
@@ -81,6 +85,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
   const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set(heldUpright() ? ['layout'] : []));
   const [said, setSaid] = useState<string | null>(null);
   const gate = useLeftOut();
+  const navigate = useNavigate();
   const [built, setBuilt] = useState<Built | null>(null);
   const [at, setAt] = useState(0);
   const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
@@ -162,6 +167,13 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
   const pageCount = made && 'pages' in made ? made.pages.length - made.lead.length : made && 'content' in made ? screen : 0;
   const sum = pageCount ? fill(t(pageCount === 1 ? (script.play ? 'exportPlayPage' : 'exportScreenplayPage') : script.play ? 'exportPlayPages' : 'exportScreenplayPages'), { p: pageCount }) : t(script.play ? 'exportStagePlay' : 'exportScreenplay');
   const before: BxResult = { blocked: false, blocks: [], notes: empties.length ? [{ kind: 'emptyParts', count: empties.length, partIds: empties }] : [], attached: 0 };
+  // NO TITLE PAGE (Fable, Dec 27, 5:30): said, with "Add One". This Page of a made Doc goes without one by its own rule, so nothing is said there
+  const addTitle = () => {
+    flushNow();
+    const made = addSpecialPart(entryId, 'title'), target = made.ok ? getJournalEntry(made.id) : null;
+    if (!target) return;
+    flushNow(); onClose(); wantPartFocus(target.id); navigate(routeForEntry(target));
+  };
   // what the file is called: her typed name, else the writer's own
   const base = made && 'name' in made ? made.name.slice(0, made.name.lastIndexOf('.')) : own || t('reorgUntitled');
   const lettersSaid = (letters: string[]) => t('publishPdfMissing').replace('{letters}', () => letters.slice(0, 12).join(' '));
@@ -349,7 +361,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
               </div>
             )}
             <ExportDrawingNote ids={going.map((p) => p.id)} />
-            <ExportBefore r={before} many={shown.length > 1} rows={null} left={held} onLeft={shown.length > 1 ? onPart : undefined} onPlan={() => {}} onPart={onPart} onSources={() => {}} />
+            <ExportBefore r={before} many={shown.length > 1} rows={null} left={held} onLeft={shown.length > 1 ? onPart : undefined} onPlan={() => {}} onPart={onPart} onSources={() => {}} noTitlePage={!script.titleId && !(script.made && way === 'pdf-page') ? addTitle : undefined} />
             <label className="wz-export-file">
               <span>{t('exportName')}</span>
               <span className="wz-export-filename">

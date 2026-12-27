@@ -5197,3 +5197,5 @@ formatNamePage=Name This Page
 formatUnderTitle=Under the Title
 exportBxNoTitle=This Page Has No Title
 exportAloud=To Read Aloud
+exportBxNoTitlePage=This Script Has No Title Page
+exportBxAddOne=Add One
