@@ -249,7 +249,9 @@ try {
     ok('LOOK the chosen Library tab has a brass outline, the others a grey one', seg[0]?.borderTopColor === BRASS && seg[0].borderTopWidth === '2px' && seg[1]?.borderTopColor === 'rgb(91, 103, 114)', JSON.stringify(seg));
     await goto('#/doc/part-1/read/part-1'); fills.push(...(await filled()));
     const page = await css('.mc-page', ['backgroundColor', 'fontFamily', 'fontSize', 'color']);
-    ok('LOOK the reading page is light, in Lora, in the dark room', page?.backgroundColor === 'rgb(247, 247, 245)' && page.fontFamily.includes('Lora') && page.fontSize === '17px' && page.color === 'rgb(35, 39, 43)', JSON.stringify(page));
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable's phone brief, section 8: her words in each look's own face and size - Machina Source Sans 3 19, Flux Crimson Pro 21 - and Arbor's own words in EB Garamond). As it stood:
+    //> ok('LOOK the reading page is light, in Lora, in the dark room', page?.backgroundColor === 'rgb(247, 247, 245)' && page.fontFamily.includes('Lora') && page.fontSize === '17px' && page.color === 'rgb(35, 39, 43)', JSON.stringify(page));
+    ok('LOOK the reading page is light, in her own letters (Source Sans 3, 19), in the dark room', page?.backgroundColor === 'rgb(247, 247, 245)' && page.fontFamily.includes('Source Sans 3') && page.fontSize === '19px' && page.color === 'rgb(35, 39, 43)', JSON.stringify(page));
     const mark = [await css('[data-view="read"]', ['borderBottomColor', 'borderBottomWidth']), await css('.mc-chip[aria-selected="true"]', ['borderTopColor', 'borderTopWidth'])];
     ok('LOOK the open view has a brass rule and the open Part a brass outline', mark[0]?.borderBottomColor === BRASS && mark[0].borderBottomWidth === '3px' && mark[1]?.borderTopColor === BRASS && mark[1].borderTopWidth === '2px', JSON.stringify(mark));
     await click('[data-view="plan"]'); fills.push(...(await filled()));
@@ -654,8 +656,12 @@ try {
       ok('DRESS with no theme known the phone keeps the Machina dress', (await dressNow()) === 'machina' && (await bg('body')) === 'rgb(20, 24, 28)', `${await dressNow()} ${await bg('body')}`);
 
       const WANT = {
-        plateau: { name: 'Arbor', ui: 'Alegreya Sans', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
-        flux: { name: 'Flux', ui: 'Chakra Petch', prose: 'Titillium Web', dark: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(12, 24, 38)' }, light: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(244, 247, 248)' } },
+        // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable's phone brief, section 8: her words in each look's own face and size - Machina Source Sans 3 19, Flux Crimson Pro 21 - and Arbor's own words in EB Garamond). As it stood:
+        //> plateau: { name: 'Arbor', ui: 'Alegreya Sans', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
+        plateau: { name: 'Arbor', ui: 'EB Garamond', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
+        // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable's phone brief, section 8: her words in each look's own face and size - Machina Source Sans 3 19, Flux Crimson Pro 21 - and Arbor's own words in EB Garamond). As it stood:
+        //> flux: { name: 'Flux', ui: 'Chakra Petch', prose: 'Titillium Web', dark: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(12, 24, 38)' }, light: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(244, 247, 248)' } },
+        flux: { name: 'Flux', ui: 'Chakra Petch', prose: 'Crimson Pro', dark: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(12, 24, 38)' }, light: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(244, 247, 248)' } },
       };
       for (const [id, want] of Object.entries(WANT)) {
         await openAs({ key: id });
