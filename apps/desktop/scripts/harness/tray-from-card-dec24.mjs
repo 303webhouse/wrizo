@@ -22,7 +22,7 @@ await withHarness(async (app) => {
   const boxes = [def('person', 'Person', [{ id: 'portrait', name: 'Portrait', type: 'link' }]), card('ilse', 'Brother Ilse', { cardKind: 'person' })];
   await app.emulateDpr(1, 2560, 1250);
   await app.goto('/');
-  await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
+  await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-faces','0'); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
   await app.reload();
   await waitSoft("!!document.querySelector('.wz-arrival')", 'front door');
   await waitSoft("!document.querySelector('.wz-splash')", 'splash gone');
