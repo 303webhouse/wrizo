@@ -55,8 +55,9 @@ export function useSwipe(on: boolean, drawing: boolean, target: SwipeTarget): Re
       if (!p.axis) {
         if (Math.hypot(dx, dy) < START) return;
         const axis = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'x' : 'y', sign = (axis === 'x' ? dx : dy) > 0 ? 1 : -1;
-        // up and down only from the end of what scrolls, and never while the keyboard is up
-        const typing = /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName ?? '') || !!(document.activeElement as HTMLElement | null)?.isContentEditable;
+        // up and down only from the end of what scrolls, and never while the keyboard is up (a focused field with the keyboard not raised, as on a fresh Note, is not typing)
+        const field = /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName ?? '') || !!(document.activeElement as HTMLElement | null)?.isContentEditable;
+        const typing = field && (window.visualViewport?.height ?? window.innerHeight) < window.screen.height * 0.7;
         const to = axis === 'y' && (typing || !(sign > 0 ? p.top : p.end)) ? null : now.current.target(axis, sign);
         if (!to) { pull.current = null; return; }
         p.axis = axis; p.sign = sign; p.to = to;
