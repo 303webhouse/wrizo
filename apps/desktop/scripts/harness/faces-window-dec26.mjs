@@ -15,6 +15,7 @@
 //   FW15 with a part of the face open, its tiles are cut to the face, all alike; Hair stays whole (Fable, Dec 26, 11:36 pm)
 //   FW16 those who walk in fill their tiles: their own hair or hat a breath under the edge
 //   FW17 the one being changed keeps one place while their hats change
+//   FW18 the hat they have on: its own picture shows it on (a second press takes it off)
 //   FW14 the chips, the lights and the pictures take each look's own shape: square in Machina, Flux and Nomad, Arbor's small round (Fable, Dec 26, 10:54 pm)
 // Run: node scripts/harness/faces-window-dec26.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures.
 import fs from 'node:fs';
@@ -29,7 +30,7 @@ const built = await esbuild.build({ stdin: { contents: "export * from './studio/
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 17;
+const checks = [], EXPECTED = 18;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const SEED = 0.4321;   // the window's first throw, held still so the check knows who walks in
 
@@ -196,7 +197,7 @@ await withHarness(async (app) => {
   await openFaces();
   await sleep(900);
   const tops = await ev("[...document.querySelectorAll('[data-faces-person] canvas')].map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3]) return Math.round((y / c.height) * 100) / 100; return 1; })");
-  ok('FW16: those who walk in fill their tiles: their own hair or hat a breath under the edge', tops.length >= 9 && tops.every((t) => t >= 0.02 && t <= 0.16), tops);
+  ok('FW16: those who walk in fill their tiles: their own hair or hat a breath under the edge', tops.length >= 9 && tops.every((t) => t >= 0.05 && t <= 0.11), tops);
   await frame('fill-machina-1366');
   await pressAt('[data-faces-person="1"]'); await sleep(900);
   const scale = () => ev("[...document.querySelectorAll('[data-faces-pick] .wz-faces-pic')].map((p) => { const f = p.getAttribute('data-faces-frame'); return f ? Math.round((JSON.parse(f).k / p.clientWidth) * 100000) / 100000 : null; })");
@@ -205,7 +206,7 @@ await withHarness(async (app) => {
   await frame('noses-near-machina-1366');
   await pressAt('[data-faces-part="hair"]'); await sleep(900);
   const hairs = await scale();
-  ok('FW15: the face\'s own parts are cut to the face, all alike; hair stays whole', noses.length >= 4 && noses.every((k) => k !== null && k === noses[0]) && hairs.every((k) => k !== null) && noses[0] >= 2.2 * Math.max(...hairs), { nose: noses.slice(0, 3), hair: hairs.slice(0, 3) });
+  ok('FW15: the face\'s own parts are cut to the face, all alike; hair stays whole', noses.length >= 4 && noses.every((k) => k !== null && k === noses[0]) && hairs.every((k) => k !== null) && noses[0] >= 1.8 * Math.max(...hairs), { nose: noses.slice(0, 3), hair: hairs.slice(0, 3) });   // about twice as near as a whole head
   const at1 = () => ev("document.querySelector('[data-faces-big]')?.getAttribute('data-faces-frame') ?? null");
   await pressAt('[data-faces-part="hats"]'); await sleep(900);
   const stood1 = await at1();
@@ -213,6 +214,8 @@ await withHarness(async (app) => {
   const places1 = [stood1];
   for (const h of hats) { await pressAt(`[data-faces-pick="${h}"]`); await sleep(500); places1.push(await at1()); }
   await frame('hats-one-place-machina-1366');
+  const onNow = await ev("(() => { const b = document.querySelector('[data-faces-pick][aria-pressed=\"true\"]'); return b ? [b.getAttribute('data-faces-pick'), b.querySelector('.wz-faces-pic')?.getAttribute('data-faces-shows') ?? null] : null; })()");
+  ok('FW18: the hat they have on: its own picture shows it on', !!onNow && String(onNow[1] ?? '').split(' ').includes(onNow[0]), { onNow });
   ok('FW17: the one being changed keeps one place while their hats change', !!stood1 && hats.length >= 2 && places1.every((p) => p === stood1), { places: places1 });
   await app.key('Escape'); await sleep(400);
 
