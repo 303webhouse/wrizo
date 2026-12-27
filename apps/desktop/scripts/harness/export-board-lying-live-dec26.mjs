@@ -23,7 +23,7 @@ const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(pro
 const stroke = (pts) => ({ points: pts.map(([x, y]) => ({ x, y, p: 0.5 })) });
 const FW = 0.3, FH = 0.16875, PW = 0.22, PH = 0.33;
 const F = [null, { x: 0.02, y: 0.05 }, { x: 0.36, y: 0.05 }, { x: 0.02, y: 0.4 }], P = { x: 0.72, y: 0.05 };
-const frameBox = (i, group) => ({ id: `f${i}`, kind: 'ink', sheet: 'frame', ...F[i], w: FW, h: FH, z: i, ...(group ? { groupId: group } : {}), strokes: [stroke([[0.02, 0.97], [0.98, 0.97]])] });   // ink along the foot, clear of the Cards
+const frameBox = (i, group) => ({ id: `f${i}`, kind: 'ink', sheet: 'frame', ...F[i], w: FW, h: FH, z: i, ...(group ? { groupId: group } : {}), strokes: [stroke([[0.02, 0.54], [0.98, 0.54]])] });   // ink along the foot, clear of the Cards (a stored y is a fraction of the sheet's width)
 const card = (id, x, y, w, h, more) => ({ id, kind: 'text', x, y, w, h, z: 40, ...more });
 // each thing laid: where it lies, as a box on the Board
 const LAID = {
@@ -36,7 +36,7 @@ const board = (ref) => [
   frameBox(1, 'g1'), card('n1', F[1].x, 0.24, FW, 0.06, { groupId: 'g1', text: 'under it' }),
   frameBox(2, 'g2'), card('boom', LAID.boom.x, LAID.boom.y, LAID.boom.w, LAID.boom.h, { groupId: 'g2', text: 'BOOM' }),
   frameBox(3), card('pic', LAID.pic.x, LAID.pic.y, LAID.pic.w, LAID.pic.h, { file: ref }), card('crash', LAID.crash.x, LAID.crash.y, LAID.crash.w, LAID.crash.h, { text: 'CRASH' }),
-  { id: 'p1', kind: 'ink', sheet: 'page', ...P, w: PW, h: PH, z: 4, strokes: [stroke([[0.1, 0.97], [0.9, 0.97]])] },
+  { id: 'p1', kind: 'ink', sheet: 'page', ...P, w: PW, h: PH, z: 4, strokes: [stroke([[0.1, 1.45], [0.9, 1.45]])] },
   card('splash', LAID.splash.x, LAID.splash.y, LAID.splash.w, LAID.splash.h, { text: 'SPLASH' }), card('picP', LAID.picP.x, LAID.picP.y, LAID.picP.w, LAID.picP.h, { file: ref }),
   card('loose', 0.4, 0.75, 0.2, 0.06, { text: 'ask about the tides' }),
 ];
@@ -102,11 +102,13 @@ try {
     await ev("location.hash = '#/'; null"); await sleep(400);
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await fresh();
+    await ev("window.wrizoTheme.set('machina'); window.machina2Clock?.('23:00'); null");
+    await fresh();
+    // no file server answers here: her picture stays on the device, as it does with no connection (nothing is reloaded after this)
+    await ev("const real = window.fetch.bind(window); window.fetch = (u, o) => (String(u && u.url ? u.url : u).includes('/api/file') ? Promise.reject(new TypeError('offline')) : real(u, o)); null");
     // her pasted picture, black, put by the file store's own seam
     const ref = await ev("(async () => { const k = document.createElement('canvas'); k.width = 300; k.height = 150; const g = k.getContext('2d'); g.fillStyle = '#101010'; g.fillRect(0, 0, 300, 150); const blob = await new Promise((r) => k.toBlob(r, 'image/png')); const a = await window.wrizoFiles.addFile(new File([blob], 'harbour.png', { type: 'image/png' })); return a.ref || a.why; })()");
     await ev(`(() => { const W = window; W.wrizoCreateJournalPage({ id: 'bd', pageType: 'board', text: 'Storyboard', origin: 'loose', source: 'page', createdAt: '2026-12-26T00:00:01.000Z', boxes: ${J(board('REF'))}.map((b) => (b.file ? { ...b, file: ${J(ref)} } : b)) }); return W.wrizoFlushNow(); })()`);
-    await ev("window.wrizoTheme.set('machina'); window.machina2Clock?.('23:00'); null");
-    await fresh();
     await ev("location.hash = '#/page/bd'; null");
     if (!(await until("location.hash.includes('/page/bd') && !!document.querySelector('.board-sheet-canvas') && !document.querySelector('.wz-splash')", 'the Board', 60000))) unreached.push('the Board');
     await sleep(2000);
