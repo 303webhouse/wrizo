@@ -151,7 +151,9 @@ async function run(app, part) {
   //   await seed({ studioOn: false });
   await seed({ studioOn: false, saidOff: true });
   await openBoard();
-  const off = { dom: await studioDom(), calls: await studio(), words: await ev("/Find Places|What's Missing\\?/.test(document.querySelector('.wz-tutor-panel')?.innerText ?? '')") };
+  const off = { dom: await studioDom(), calls: await studio(), words: await ev("/Find Places|What’s Missing\\?/.test(document.querySelector('.wz-tutor-panel')?.innerText ?? '')") };
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: the words outside the lexicon are curly too). As it stood:
+  //> const off = { dom: await studioDom(), calls: await studio(), words: await ev("/Find Places|What's Missing\\?/.test(document.querySelector('.wz-tutor-panel')?.innerText ?? '')") };
   ok('SC1 OFF: no Studio line or button on the Board\'s Feedback tab, and not one Studio request', off.dom === null && off.words === false && off.calls.length === 0, off);
 
   return; }
@@ -163,7 +165,9 @@ async function run(app, part) {
   const all = { kept: await ev("localStorage.getItem('wrizo-studio')"), dom: await studioDom(), calls: await studio() };
   // SUCCESSOR (TUTOR-B, Dec 24; File It): the button is File It now. The old line, verbatim:
   // PARKED: ok('SC1b EVERYONE: on a device that has said nothing, Find Places and What\'s Missing? are on the Board\'s Feedback tab, and drawing them makes no Studio request', all.kept === null && !!all.dom && all.dom.buttons.includes('Find Places') && all.dom.buttons.includes("What's Missing?") && all.calls.length === 0, all);
-  ok('SC1b [successor] EVERYONE: on a device that has said nothing, File It and What\'s Missing? are on the Board\'s Feedback tab, and drawing them makes no Studio request', all.kept === null && !!all.dom && all.dom.buttons.includes('File It') && all.dom.buttons.includes("What's Missing?") && all.calls.length === 0, all);
+  ok('SC1b [successor] EVERYONE: on a device that has said nothing, File It and What\'s Missing? are on the Board\'s Feedback tab, and drawing them makes no Studio request', all.kept === null && !!all.dom && all.dom.buttons.includes('File It') && all.dom.buttons.includes("What’s Missing?") && all.calls.length === 0, all);
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: the words outside the lexicon are curly too). As it stood:
+  //> ok('SC1b [successor] EVERYONE: on a device that has said nothing, File It and What\'s Missing? are on the Board\'s Feedback tab, and drawing them makes no Studio request', all.kept === null && !!all.dom && all.dom.buttons.includes('File It') && all.dom.buttons.includes("What's Missing?") && all.calls.length === 0, all);
 
   return; }
 
@@ -208,7 +212,9 @@ async function run(app, part) {
   const d0 = await studioDom();
   // SUCCESSOR (TUTOR-B, Dec 24; File It, Nick's yes of 1:54 pm): the button is File It now. The old line, verbatim:
   // PARKED: ok('SC3a ON: the two buttons stand under the Feedback tab\'s own lines', !!d0 && d0.view === 'idle' && J(d0.buttons) === J(['Find Places', "What's Missing?"]), d0);
-  ok('SC3a [successor] ON: the two buttons stand under the Feedback tab\'s own lines', !!d0 && d0.view === 'idle' && J(d0.buttons) === J(['File It', "What's Missing?"]), d0);
+  ok('SC3a [successor] ON: the two buttons stand under the Feedback tab\'s own lines', !!d0 && d0.view === 'idle' && J(d0.buttons) === J(['File It', "What’s Missing?"]), d0);
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: the words outside the lexicon are curly too). As it stood:
+  //> ok('SC3a [successor] ON: the two buttons stand under the Feedback tab\'s own lines', !!d0 && d0.view === 'idle' && J(d0.buttons) === J(['File It', "What's Missing?"]), d0);
   await press('[data-studio-find]');
   const d1 = await studioDom();
   const k1 = keyed(d1);
@@ -222,7 +228,9 @@ async function run(app, part) {
   await press('[data-studio-find]');
   // SUCCESSOR (TUTOR-B, Dec 24; File It, Nick's yes of 1:54 pm): the line names the button as it is called now. The old line, verbatim:
   // PARKED: ok('SC19 under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press Find. Only the Cards you add are kept.' && tMissing === "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.", { tFind, tMissing });
-  ok('SC19 [successor] under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press File It. Only the Cards you add are kept.' && tMissing === "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.", { tFind, tMissing });
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 8:57 pm: the notice names the button as it reads, with curly marks). As it stood:
+  //> ok('SC19 [successor] under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press File It. Only the Cards you add are kept.' && tMissing === "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.", { tFind, tMissing });
+  ok('SC19 [successor] under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press File It. Only the Cards you add are kept.' && tMissing === "These Pages and this Board’s Cards go to DeepSeek, a company in China, when you press What’s Missing? Only the Cards you add are kept.", { tFind, tMissing });
   // SC4: not agreed yet
   await press('[data-studio-go]');
   await sleep(600);
