@@ -110,11 +110,12 @@ try {
 
     await openNote();
     await rightward();
+    const leaving = await words();   // (within ten minutes the Note opens where she was, so the words asked for are the ones she leaves)
     await upward();
     const page = await where();
     await shot('page');
     await downward();
-    ok('S5 up is her last Page, and down on it (begun on its Write at the End) comes back to the same Note', page.startsWith('#/doc/p-last') && (await where()) === '#/note' && (await words()) === 'Newest: the ', { page, then: await where(), words: await words() });
+    ok('S5 up is her last Page, and down on it (begun on its Write at the End) comes back to the same Note', page.startsWith('#/doc/p-last') && (await where()) === '#/note' && !!leaving && (await words()) === leaving, { page, then: await where(), leaving, words: await words() });
     await downward();
     const board = await where();
     await upward();
