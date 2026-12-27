@@ -5,6 +5,7 @@
 //   M2  with each Front menu, each Back menu and each list of the rail her letters keep that size
 //   M3  no menu and no tab covers a letter of hers
 //   M4  shut again, the Page stands where it stood
+//   M8  at rest her tabs stand against the Page, never on it
 //   M7  in a window under 700 px high the Page stands 28 px higher than it did
 //   M6  an open menu's icons stand beside it: on neither the menu nor outside the window
 //   M5  at 1601 and wider and at 900 and narrower not one pixel changes (the numbers recorded from the start: L127's join with the tablet tips and small-laptop)
@@ -46,7 +47,9 @@ const LOOK = `(() => {
   // an open menu's icons stand between the Page and the menu: on neither the menu nor outside the window
   const panels = [...document.querySelectorAll('.wz-sliver-panel[data-open="true"], .wz-tutor-panel[data-open="true"]')].map(seen).filter(Boolean);
   const lost = [...document.querySelectorAll('.wz-pgedge button')].map(seen).filter(Boolean).filter((r) => r.left < -1 || r.right > innerWidth + 1 || panels.some((p) => Math.min(r.right, p.right) - Math.max(r.left, p.left) > 6 && Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top) > 6)).map((r) => Math.round(r.left) + '-' + Math.round(r.right));
-  return { lost, px: Math.round(parseFloat(getComputedStyle(row).fontSize) * k * 100) / 100, page: [Math.round(p.left), Math.round(p.top), Math.round(p.width)], over,
+  // at rest each tab stands against the Page, never on it
+  const on = [...document.querySelectorAll('.wz-sliver-grip, .wz-tutor-grip')].map(seen).filter(Boolean).filter((r) => Math.min(r.right, p.right) - Math.max(r.left, p.left) > 2).map((r) => Math.round(r.left) + '-' + Math.round(r.right));
+  return { on, lost, px: Math.round(parseFloat(getComputedStyle(row).fontSize) * k * 100) / 100, page: [Math.round(p.left), Math.round(p.top), Math.round(p.width)], over,
     open: !!document.querySelector('.wz-sliver-panel[data-open="true"], .wz-tutor-panel[data-open="true"], .wz-cascade-panel:not([data-visible="false"])') };
 })()`;
 const SHUT = "(() => { for (const s of ['.wz-sliver-grip[aria-expanded=\"true\"]', '.wz-tutor-grip[aria-expanded=\"true\"]']) document.querySelector(s)?.click(); document.querySelector('[data-reorg-rail] [data-category][aria-pressed=\"true\"]')?.click(); })(); true";
@@ -81,6 +84,7 @@ try {
       const PIC = w === 1366 || w === 1280 || finger, pic = async (n) => { if (PIC) await shot(`middle-${theme}-${w}-${n}`); };
       await pic('rest');
       ok(`${at} M1 at rest her 12 pt paints as 16 px`, !!rest && Math.abs(rest.px - 16) <= 0.05, rest);
+      ok(`${at} M8 at rest her tabs stand against the Page, never on it`, !!rest && rest.on.length === 0, rest && { on: rest.on, page: rest.page });
       for (const tab of FRONT.concat(BACK)) {
         const there = await ev(`!!window.wrizoOpenMenuAt(${J(tab)})`); if (!there) continue;
         await sleep(800); const s = await ev(LOOK); if (s?.open) open[tab] = s;
