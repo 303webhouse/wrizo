@@ -346,6 +346,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const margin = hers && sheetNow && sheetNow.width > 0 ? Math.max(0, Math.min(0.3, (hers.left - sheetNow.left) / sheetNow.width)) : 0;
         const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - lane - 4 + margin * PAGE_W_BASE * kRest : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, marginIn, window.innerWidth, railAt) : { ...pageYieldFor(centre, kRest, L, R), over: false };
         k = y.k; shift = y.shift + restShift; over = y.over;
+        rail?.toggleAttribute('data-list-narrow', middle && listW > 0 && listW < 360);   // a 320 list: its five tabs stand closer (styles/63-one-list.css)
         if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
         if (over && tutor) standR = viewRight - backW - lane - (centre - restShift);
         // at a middle size a menu lies over the margin (and the margin may leave the window): the icons stand at the menu's edge, or the window's, not under it
