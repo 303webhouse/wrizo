@@ -147,6 +147,10 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
     const shift = Math.round((target - (unshiftedLeft + pr.width / 2)) * 100) / 100;
     shiftRef.current = shift;
     stage.style.setProperty('--wz-split-shift', `${shift}px`);
+    // where the asset lies over her margin, what stands under her Page (the count, the Run) ends before it
+    const over = Math.ceil(unshiftedLeft + shift + pr.width + PAGE_GAP - g.assetLeft);
+    stage.toggleAttribute('data-split-over', over > 0);
+    if (over > 0) stage.style.setProperty('--wz-split-over', `${over}px`); else stage.style.removeProperty('--wz-split-over');
     stage.setAttribute('data-split', 'true');
     document.documentElement.setAttribute('data-wz-split', 'true');   // for what stands outside the stage (the corner mark): no rule may look for this with :has()
     setGeo({ left: g.assetLeft, top: sr.top, height: sr.height, width: winW - EDGE - g.assetLeft, min: g.min, max: g.max, roomLeft: railRight, roomW: Math.max(1, winW - railRight) });
@@ -165,6 +169,8 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
       stage?.removeAttribute('data-split');
       document.documentElement.removeAttribute('data-wz-split');
       stage?.style.removeProperty('--wz-split-shift');
+      stage?.removeAttribute('data-split-over');
+      stage?.style.removeProperty('--wz-split-over');
       shiftRef.current = 0;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

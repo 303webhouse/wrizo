@@ -41,7 +41,8 @@ try {
     const drag = async (toX) => {
       const g = await ev("(() => { const r = document.querySelector('.wz-split-grip').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
       await app.mouseMove(g.x, g.y); await app.mouseDown(g.x, g.y);
-      for (let i = 1; i <= 6; i += 1) { await app.mouseMove(Math.round(g.x + (toX - g.x) * i / 6), g.y); await sleep(40); }
+      // the button is held as she moves (app.mouseMove sends none, and the divider did not follow)
+      for (let i = 1; i <= 6; i += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: Math.round(g.x + (toX - g.x) * i / 6), y: g.y, button: 'left', buttons: 1, pointerType: 'mouse' }); await sleep(40); }
       await app.mouseUp(toX, g.y); await sleep(900);
     };
     const see = () => ev(`(() => {
@@ -64,18 +65,20 @@ try {
       for (const [W, H, least] of [[1366, 768, 495], [1180, 820, 425]]) {
         try {
           await start(theme, W, H);
-          const was = await paper();
           await open('th-cast');
+          const was = await paper();
+          await drag(W - 6);   // out to its narrowest, then as far the other way as it goes
+          const narrow = await see();
           await drag(10);
           const m = await see();
           await shot(`halves-${theme}-${W}`);
-          ok(`[${theme} ${W}] W1 the half goes to at least ${least} wide`, !!m && m.half >= least, m);
+          ok(`[${theme} ${W}] W1 the half goes to at least ${least} wide, from its narrowest`, !!m && !!narrow && narrow.half < 360 && m.half >= least, { narrow: narrow?.half, ...m });
           ok(`[${theme} ${W}] W2 nothing of her words lies under it, her Page clears the rail and keeps its size`, !!m && m.column <= m.left && m.inked > 0 && m.inked <= m.left && m.pageLeft >= m.rail + 8 && Math.abs(m.page - was) <= 1, { was, ...m });
           ok(`[${theme} ${W}] W3 no control lies under it, and a press over the Page's margin is the half's`, !!m && m.under.length === 0 && m.mine, m);
         } catch (e) { ok(`[${theme} ${W}] ran to its end`, false, String(e).slice(0, 300)); }
       }
       try {
-        await start(theme, 1366, 768); await open('who:th-cast:maren'); await drag(1360);
+        await start(theme, 1366, 768); await open('who:th-cast:maren'); await drag(1360); await sleep(400);
         const n = await fields();
         await shot(`person-${theme}-1366`);
         ok(`[${theme}] P1 a person beside her Page under 420 wide: each field under its label`, !!n && n.column < 420 && n.rows.length >= 3 && n.rows.every((x) => x === 'under'), n);
