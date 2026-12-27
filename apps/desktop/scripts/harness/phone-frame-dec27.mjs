@@ -14,7 +14,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-frame');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
-const WANT = 10;
+const WANT = 12;
 const OFF = { on: false };   // the signal gone: nothing goes up
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
@@ -67,7 +67,7 @@ try {
     const shot = async (name) => writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
     await app.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     // a voice on the phone itself, so Listen has something to say her words with
-    await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "if (window.speechSynthesis) { const v = { name: 'Test', lang: 'en-US', localService: true, default: true, voiceURI: 'test' }; window.speechSynthesis.getVoices = () => [v]; window.speechSynthesis.speak = () => {}; window.speechSynthesis.cancel = () => {}; }" });
+    await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "if (window.speechSynthesis) { const v = { name: 'Test', lang: 'en-US', localService: true, default: true, voiceURI: 'test' }; window.speechSynthesis.getVoices = () => [v]; window.speechSynthesis.speak = () => {}; window.speechSynthesis.cancel = () => {}; window.speechSynthesis.resume = () => {}; window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } }; }" });
     const open = async (hash, wait = "document.querySelector('[data-row4]')") => {
       await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200);
       await app.cdp('Page.navigate', { url: `${url}/m/?anew${hash}` }); await sleep(1000);
@@ -76,9 +76,9 @@ try {
     const press = async (sel, wait = 700) => { const at = await js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`); await sleep(wait); return at; };
     const row = () => js("[...document.querySelectorAll('[data-row4] .mc-b4 .mc-wd')].map((e) => e.textContent.trim()).join()");
 
-    await open('#/doc/p-count/read', "document.querySelector('.mc-title')");
+    await open('#/doc/p-count/read', "document.querySelector('.mc-bigname')");
     await until("document.querySelector('.mc-reading .mc-page p, .mc-reading .mc-page')");
-    const page = await js("({ back: document.querySelector('[data-back]')?.textContent.trim(), title: document.querySelector('.mc-title')?.textContent.trim(), old: !!document.querySelector('.mc-tabs, .mc-strip'), size: parseFloat(getComputedStyle(document.querySelector('.mc-reading .mc-page')).fontSize), ground: getComputedStyle(document.querySelector('.mc-reading .mc-page')).backgroundColor })");
+    const page = await js("({ back: document.querySelector('[data-back]')?.textContent.trim(), title: document.querySelector('.mc-bigname')?.textContent.trim(), old: !!document.querySelector('.mc-tabs, .mc-strip'), size: parseFloat(getComputedStyle(document.querySelector('.mc-reading .mc-page')).fontSize), ground: getComputedStyle(document.querySelector('.mc-reading .mc-page')).backgroundColor })");
     await shot('page');
     ok('F1 a Page: back to its Project at the left, its title large, her words at 21 to 23 on the room, and no tabs or boxes of Sections', page.back === 'The Ferry Letters' && page.title === 'The Tide Book' && !page.old && page.size >= 21 && page.size <= 23 && page.ground === 'rgba(0, 0, 0, 0)', page);
     await press('[data-sections]');
@@ -98,7 +98,7 @@ try {
     ok('F3 the row on a Page is Edit, Listen, Menu; Listen reads, Edit writes at its end', rowPage === 'Edit,Listen,Menu' && aloud && edit.startsWith('#/append/p-count'), { rowPage, aloud, edit });
 
     await open('#/board/b-people', "document.querySelector('.mc-boardcards [data-card]')");
-    const board = await js("({ back: document.querySelector('[data-back]')?.textContent.trim(), title: document.querySelector('.mc-title')?.textContent.trim(), toggle: !!document.querySelector('.mc-showas'), ground: getComputedStyle(document.querySelector('.mc-boardcards')).backgroundColor, cols: new Set([...document.querySelectorAll('.mc-boardcards [data-card]')].map((e) => Math.round(e.getBoundingClientRect().left))).size })");
+    const board = await js("({ back: document.querySelector('[data-back]')?.textContent.trim(), title: document.querySelector('.mc-bigname')?.textContent.trim(), toggle: !!document.querySelector('.mc-showas'), ground: getComputedStyle(document.querySelector('.mc-boardcards')).backgroundColor, cols: new Set([...document.querySelectorAll('.mc-boardcards [data-card]')].map((e) => Math.round(e.getBoundingClientRect().left))).size })");
     await shot('board');
     ok('F4 a Board in the same frame: back to its Project, its name large, its Cards two across on the room', board.back === 'The Ferry Letters' && board.title === 'People' && !board.toggle && board.ground === 'rgba(0, 0, 0, 0)' && board.cols === 2 && (await row()) === 'New Card,Photo,Menu', board);
 
@@ -143,6 +143,26 @@ try {
     await press('[data-row4] [data-menu]');
     const heights = await js("[...document.querySelectorAll('.mc-list4 .mc-li4')].map((e) => Math.round(e.getBoundingClientRect().height))");
     ok('F10 Flux\'s Menu rows are 48 to the finger', heights.length >= 5 && heights.every((h) => h >= 48), heights);
+    // handing over and sharing a picture are rows of the Menu on a Page, and nothing hangs under her name
+    await open('#/doc/p-count/read', "document.querySelector('.mc-bigname')");
+    const hung = await js("[...document.querySelectorAll('.mc-shell [data-mc-share], .mc-shell [data-mc-show]')].filter((e) => e.getBoundingClientRect().width > 0).length");
+    await press('[data-row4] [data-menu]');
+    const rows = await js("[...document.querySelectorAll('[data-menu-row]')].map((e) => e.dataset.menuRow)");
+    ok('F11 handing over and sharing are rows of the Menu; nothing hangs under her name', hung === 0 && rows.includes('show') && rows.includes('share'), { hung, rows });
+    // by day, every head can be read, and Find's field is not a dark bar
+    await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
+    const read = [];
+    for (const dress of ['plateau', 'machina', 'flux']) {
+      for (const [hash, sel] of [['#/notes', '.mc-head .mc-h'], ['#/find/', '.mc-find'], ['#/library/docs', '.mc-head .mc-h'], ['#/doc/p-count/read', '.mc-backline']]) {
+        await open(hash, `document.querySelector('${sel}')`);
+        await js(`document.documentElement.setAttribute('data-dress', '${dress}'); null`); await sleep(500);
+        const c = await js(`(() => { const e = document.querySelector('${sel}'); const rgb = (v) => (v.match(/[\\d.]+/g) || []).slice(0, 4).map(Number); const under = (el) => { while (el) { const b = rgb(getComputedStyle(el).backgroundColor); if (b.length === 3 || b[3] > 0.5) return b; el = el.parentElement; } return rgb(getComputedStyle(document.body).backgroundColor); }; const lum = (v) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(v[0]) + 0.7152 * f(v[1]) + 0.0722 * f(v[2]); }; const ink = lum(rgb(getComputedStyle(e.matches('.mc-find') ? e.querySelector('input') : e).color)), ground = lum(under(e)); return { ratio: (Math.max(ink, ground) + 0.05) / (Math.min(ink, ground) + 0.05), ground }; })()`);
+        read.push({ dress, hash, ratio: Math.round(c.ratio * 10) / 10, light: c.ground > 0.4 });
+      }
+    }
+    await shot('by-day');
+    await app.cdp('Emulation.setEmulatedMedia', { features: [] });
+    ok('F12 by day every head reads at 4.5 to 1 or better on a light ground, Find\'s field too', read.every((r) => r.ratio >= 4.5 && r.light), read.filter((r) => r.ratio < 4.5 || !r.light));
   });
 } catch (e) { console.log(`FAIL  the walk stopped: ${e.message}`); } finally { server.close(); }
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);

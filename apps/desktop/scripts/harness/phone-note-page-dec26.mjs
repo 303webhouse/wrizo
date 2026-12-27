@@ -97,7 +97,7 @@ try {
     await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="open"]', 900);
     // PARKED - SUPERSEDED (MOBILE-B, Dec 27; Fable, 3:10 am: Open says a note's words once, on its sheet; under it only its kind and when). As they stood:
     //> const tiles = await js("[...document.querySelectorAll('[data-open-tile]')].map((e) => ({ name: e.querySelector('.mc-tt')?.textContent.trim(), kind: e.querySelector('.mc-tk')?.textContent.trim() }))");
-    const tiles = await js("[...document.querySelectorAll('[data-open-tile]')].map((e) => ({ name: (e.querySelector('.mc-tt') ?? e.querySelector('.mc-pcs'))?.textContent.trim(), kind: e.querySelector('.mc-tk')?.textContent.trim() }))");
+    const tiles = await js("[...document.querySelectorAll('[data-open-tile]')].map((e) => ({ name: e.querySelector('.mc-tt')?.textContent.trim() ?? (e.querySelector('.mc-pcs img')?.alt || e.querySelector('.mc-pcs')?.textContent.trim()), kind: e.querySelector('.mc-tk')?.textContent.trim() }))");
     await openAt('/m/?anew#/library/docs');
     const pages = await js("document.querySelector('.mc-body')?.textContent || ''");
     const hesper = listed.filter((n) => /how Hesper/.test(n.words));

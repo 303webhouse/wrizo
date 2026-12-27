@@ -39,7 +39,8 @@ export function openItems(untitled: string, waiting: WaitingNote[]): OpenItem[] 
     seen.add(box.id);
     return [note(box.id, box.text ?? '', box.madeAt ?? box.updatedAt ?? '', ['card', boardId, box.id], box.file ? { file: box.file } : {})];
   });
-  const held = waiting.map((n) => note(n.id, n.text, n.madeAt, ['notes'], { waiting: true, ...(n.file ? { file: n.file } : {}), ...(n.strokes?.length ? { strokes: n.strokes } : {}) }));
+  // a note still waiting is a note here; one on its way to a Board is that Board's Card, not a note of its own
+  const held = waiting.filter((n) => n.to.kind === 'unfiled').map((n) => note(n.id, n.text, n.madeAt, ['notes'], { waiting: true, ...(n.file ? { file: n.file } : {}), ...(n.strokes?.length ? { strokes: n.strokes } : {}) }));
   const sheets = getNotePages().filter((p) => !still.has(p.id)).map((p) => note(p.id, p.words, p.at, ['doc', p.id, 'read'], { ...(p.file ? { file: p.file } : {}), ...(p.strokes ? { strokes: p.strokes } : {}) }));
   const pages: OpenItem[] = docLines(untitled).filter((d) => !isNotePageId(d.id)).map((d) => {
     const e = getJournalEntry(d.id);

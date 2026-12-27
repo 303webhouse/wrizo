@@ -88,7 +88,9 @@ try {
     // PARKED - SUPERSEDED (MOBILE-B, Dec 27; Fable, 3:10 am: a waiting note stands in the wall like every other, with a small clock). As it stood:
     //> const waiting = await js("[...document.querySelectorAll('.mc-waiting li')].map((li) => ({ words: li.textContent.trim().slice(0, 30), drawing: !!li.querySelector('canvas'), w: Math.round(li.querySelector('canvas')?.getBoundingClientRect().width || 0) }))");
     const waiting = await js("[...document.querySelectorAll('.mc-notes [data-waiting]')].map((li) => ({ words: li.textContent.trim().slice(0, 30), drawing: !!li.querySelector('canvas'), w: Math.round(li.querySelector('canvas')?.getBoundingClientRect().width || 0) }))");
-    ok('R5 a note that waits shows its drawing small in Notes, with its words', waiting.length >= 1 && waiting.every((x) => x.drawing && x.w > 0 && x.w <= 140) && waiting.some((x) => /Eleven aboard/.test(x.words)), { waiting });
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 27; a waiting note stands in the wall now, its drawing as wide as a sheet of the two-column wall). As it stood:
+    //> ok('R5 a note that waits shows its drawing small in Notes, with its words', waiting.length >= 1 && waiting.every((x) => x.drawing && x.w > 0 && x.w <= 140) && waiting.some((x) => /Eleven aboard/.test(x.words)), { waiting });
+    ok('R5 a note that waits shows its drawing small in Notes, with its words', waiting.length >= 1 && waiting.every((x) => x.drawing && x.w > 0 && x.w <= 180) && waiting.some((x) => /Eleven aboard/.test(x.words)), { waiting });
   });
 } catch (e) { console.log(`FAIL  the walk stopped: ${e.message}`); } finally { server.close(); }
 

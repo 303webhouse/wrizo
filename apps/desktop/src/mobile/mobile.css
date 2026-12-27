@@ -664,14 +664,18 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-peek .mc-note-kept { display: flex; align-items: center; min-height: 48px; font: 15px var(--mc-ui); color: var(--mc-dim); }
 /* THE NEW FRAME (the brief, 6; Fable, Dec 27, 3:10 am): no band across the top. A head stands large on the room at the margin of 24; a Page or a Board has its top line (back to its Project, Sections) and
    its title, her words at 21 to 23 on the room, her Cards on the room. */
-:root[data-anew] .mc-shell .mc-head { position: static; background: transparent; border: 0; box-shadow: none; }
+:root[data-anew] .mc-shell .mc-head { position: static; background: transparent; border: 0; box-shadow: none; color: var(--mc-tx);
+  /* with no band, the room's own inks: the bar's cream would be unreadable on a light room (Find's field too) */
+  --mc-surf: inherit; --mc-line: inherit; --mc-line2: inherit; --mc-tx: inherit; --mc-dim: inherit; --mc-label: inherit; --mc-solid: inherit; --mc-solidtx: inherit; --mc-focus: inherit; --mc-ring: inherit; --mc-brass: inherit; }
 :root[data-anew] .mc-shell .mc-head .mc-top { padding: 0 14px 0 10px; }
 :root[data-anew] .mc-shell .mc-head .mc-ttl:first-child { padding-left: 14px; }
 :root[data-anew] .mc-shell .mc-head .mc-h { font-size: 28px; font-weight: 500; }
 .mc-shell button.mc-backline { display: flex; flex: 1; min-width: 0; min-height: 48px; align-items: center; gap: 2px; font: 15px var(--mc-ui); color: var(--mc-dim); }
 .mc-backline span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mc-shell .mc-sections svg { width: 22px; height: 22px; }
-.mc-title { margin: 4px 24px 14px; font: 500 28px/1.2 var(--mc-prose); overflow-wrap: anywhere; }
+.mc-bigname { margin: 4px 24px 14px; font: 500 28px/1.2 var(--mc-prose); overflow-wrap: anywhere; }   /* (its own name: .mc-title is a naming field) */
+/* sharing a picture of the Page or Board is a row of the Menu in the new frame: its mark does not hang alone under the name */
+:root[data-anew] .mc-shell .mc-reading [data-mc-share], :root[data-anew] .mc-shell .mc-boardcards [data-mc-share] { display: none; }
 .mc-shell .mc-sheet button.mc-secline { display: block; width: 100%; min-height: 48px; padding: 0 12px; text-align: left; border: 0; border-left: 4px solid transparent; font: 17px var(--mc-ui); color: var(--mc-tx); }
 .mc-shell .mc-sheet button.mc-secline[aria-current='true'] { font-weight: 600; background: var(--mc-room); }
 .mc-secgap { width: 100%; border: 0; border-top: 1px solid var(--mc-line); margin: 4px 0; }
