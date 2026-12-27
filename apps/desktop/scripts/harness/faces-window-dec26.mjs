@@ -10,6 +10,8 @@
 //   FW9  a second time in one visit: Find's box is empty and the window opens again
 //   FW10 the whole figure: its words, its sorts, a choice redraws them
 //   FW11 the hair is sorted under small words
+//   FW12 the worlds stand in one order in the walk and over the clothes, the open one first (Fable, Dec 26, 10:31 pm)
+//   FW13 in the whole figure, the Hats and Hair pictures are head and shoulders, not the figure to the knee
 // Run: node scripts/harness/faces-window-dec26.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,11 +21,11 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, '..', '..'), SRC = path.join(ROOT, 'src');
 const esbuild = createRequire(createRequire(path.join(ROOT, 'package.json')).resolve('vite'))('esbuild');
-const built = await esbuild.build({ stdin: { contents: "export * from './studio/faces/walk'; export { places, settle, offers } from './people/cast.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+const built = await esbuild.build({ stdin: { contents: "export * from './studio/faces/walk'; export { places, settle, offers } from './people/cast.js'; export { figurePlaces } from './people/figure.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 11;
+const checks = [], EXPECTED = 13;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const SEED = 0.4321;   // the window's first throw, held still so the check knows who walks in
 
@@ -148,6 +150,20 @@ await withHarness(async (app) => {
   await pressAt(`[data-faces-pick="${next}"]`); await sleep(500);
   const now2 = (await painted('[data-faces-big] canvas'))[0];
   ok('FW10: the whole figure: its words, a long list under its sorts with a name to each, and a choice redraws them', stand.length >= 8 && stand.every((x) => x.n > 50) && ['top', 'bottom', 'shoes', 'held'].every((p) => whole.parts.includes(p)) && whole.sorts.length >= 3 && whole.picks >= 5 && whole.names && whole.whole && was2.h !== now2.h, { stand: stand.length, whole, was2, now2 });
+  const sortsNow = await ev("[...document.querySelectorAll('[data-faces-sort]')].map((x) => x.getAttribute('data-faces-sort'))");
+  const worlds = F.WORLDS.slice(1);
+  ok('FW12: the worlds stand in one order in the walk and over the clothes, the open one first', sortsNow.length >= 4 && J(sortsNow) === J(['', ...worlds].filter((w) => sortsNow.includes(w))) && J(F.WORLDS) === J(['any', 'today', 'noir', 'road', 'west', 'space'].filter((w) => F.WORLDS.includes(w))), { sortsNow, walk: F.WORLDS });
+  const cutOf = async (part) => {
+    await pressAt(`[data-faces-part="${part}"]`); await sleep(900);
+    const box = await ev("(() => { const c = document.querySelector('[data-faces-pick] .wz-faces-pic'); return c ? [c.clientWidth, c.clientHeight] : null; })()");
+    const def = F.WHOLE_PARTS.find((p) => p.id === part);
+    const k = F.wholeAt(who2, box[0], box[1], def.cut, 'novel').k, tall = -F.figurePlaces(who2, { x: 0, y: 0, k: 1 }).whole[1];
+    return { part, box, shown: Math.round((box[1] / (k * tall)) * 100) / 100 };
+  };
+  const who2 = F.walkIn(Math.floor(SEED * 1e6), {}, 12)[1];
+  const cuts = [await cutOf('hats'), await cutOf('hair')];
+  await frame('whole-hats-machina-1366');
+  ok('FW13: in the whole figure, Hats and Hair show head and shoulders: little over half of their height at most', cuts.every((c) => c.shown <= 0.66), cuts);
   await pressAt('[data-faces-look="face"]'); await sleep(500);
   await pressAt('[data-faces-part="hair"]'); await sleep(900);
   const hair = await ev("[...document.querySelectorAll('[data-faces-sort]')].map((x) => x.getAttribute('data-faces-sort'))");
