@@ -27,7 +27,7 @@ try {
       ['mla', 'typed', 'plain'].forEach((id, n) => { W.wrizoCreateJournalPage({ id, text: ${J(TEXT)}, createdAt: '2026-12-26T00:00:0' + n + '.000Z', source: 'page', origin: 'loose' });
         W.wrizoPatchEntry(id, { pageSettings: { pageNumbers: numbers, lineSpacing: 2, ...(id === 'typed' ? { headers: { on: true, text: 'Okafor' } } : {}) } });
         if (id !== 'plain') W.wrizoDocSettings.set(id, { styleGuide: 'mla' });
-        localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); });
+        localStorage.setItem('wrizo-mode-page-' + id, 'revise'); });
       return W.wrizoFlushNow(); })()`);
     await ev("location.hash = '#/page/mla'; null");
     await app.reload();
@@ -55,7 +55,7 @@ try {
     ok('MH4 the reading view heads its pages the same way', runs(v, 'Aldous'), v);
 
     await ev("location.hash = '#/'; null"); await sleep(2000);
-    await ev("localStorage.setItem('wrizo-mode-page-mla', 'drafting'); null");
+    await ev("localStorage.setItem('wrizo-mode-page-mla', 'revise'); null");
     const again = await open('mla');
     ok('MH5 to the Desk and back, no reload: the same again', runs(again, 'Aldous'), again);
   });
