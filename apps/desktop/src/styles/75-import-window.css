@@ -12,6 +12,14 @@
   .wz-export.wz-importwin .wz-importwin-ways .wz-export-art{ height:42px; }
   .wz-export.wz-importwin .wz-importwin-ways .wz-export-pick{ padding:7px 8px; gap:0; }
 }
+/* on a short screen (1366 x 625, 1280 x 590) a way's sign stands beside its words, so all ten are on the screen at once */
+@media (max-height:680px){
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-cards{ gap:6px; }
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-card{ height:72px; }
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-pick{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-content:center; column-gap:10px; padding:4px 8px; }
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-art{ grid-row:1 / span 2; align-self:center; height:44px; margin:0; }
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-name{ font-size:var(--sz-menu-row-words); }
+}
 
 /* the drop place, filled, and the dark button in it */
 .wz-export.wz-importwin .wz-export-cols > section.wz-importwin-mid{ display:flex; flex-direction:column; }

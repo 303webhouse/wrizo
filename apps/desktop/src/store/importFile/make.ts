@@ -56,7 +56,7 @@ export async function makeFile(plan: ImportPlan, into: Into, kind: ImportKind, t
     const entry: JournalEntry = {
       id: generateId(),
       text: await withPictures(s, made),
-      ...(home ? { projectId: home.id } : {}),
+      projectId: home?.id ?? null,
       pageType: kind,
       source: 'page',
       origin: home ? 'project' : 'loose',
@@ -73,6 +73,13 @@ export async function makeFile(plan: ImportPlan, into: Into, kind: ImportKind, t
   }
   flushNow();
   return made;
+}
+
+/** Words she pasted with no Project to go into: one Page of her own, as + New makes one. */
+export function makePasted(text: string): string {
+  const at = new Date().toISOString(), id = generateId();
+  saveJournalEntry({ id, text, projectId: null, pageType: 'manuscript', source: 'page', origin: 'loose', pageSettings: bornPageSettings(), importedAt: at, createdAt: at, updatedAt: at });
+  return id;
 }
 
 /** Everything the import made goes to the Trash (a new Doc with it), and the pictures it kept are taken back. */

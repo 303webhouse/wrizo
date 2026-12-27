@@ -203,9 +203,15 @@ async function checks(src) {
   //> const OUT = ['store/commentAnchors.ts', 'mobile/phonePage.ts', 'mobile/phoneMarks.ts', 'mobile/PhoneMarking.tsx', 'store/carryPageSettings.ts', 'store/scriptMarks.ts'];
   // (Fable, Dec 26, L126: Save a Copy. Putting a copy back puts its marks back with its words, reorg/copies/copyActs.ts; it makes none.)
   const OUT = ['store/commentAnchors.ts', 'mobile/phonePage.ts', 'mobile/phoneMarks.ts', 'mobile/PhoneMarking.tsx', 'store/carryPageSettings.ts', 'store/scriptMarks.ts', 'reorg/copies/copyActs.ts'];
-  const strangers = readers.filter((r) => ![...TIP0, ...TIP1, ...OUT].includes(r.split(path.sep).join('/')));
+  // SUPERSEDED (Fable, Dec 27: her ==x== comes in as a highlight, so a second place makes a mark). As it stood:
+  //> const strangers = readers.filter((r) => ![...TIP0, ...TIP1, ...OUT].includes(r.split(path.sep).join('/')));
+  //> const makers = readers.filter((r) => /\b(makeMark|addMark)\b/.test(lf(fs.readFileSync(path.join(SRC, r), 'utf8')))).map((r) => r.split(path.sep).join('/'));
+  //> ok('P3: a mark is made in ONE place, a press she makes (store/markOps.ts paint): only tip 0\'s five files and tip 1\'s three (markOps, markDraw, markState) read the module or `pageSettings.marks`, and nothing else calls makeMark or addMark', strangers.length === 0 && makers.length === 1 && makers[0] === 'store/markOps.ts', { strangers, makers }); void readers;
+  // (Fable, Dec 27, 12:34 am: "`==x==` in a note: we have highlights, so it comes in as one". store/notesImport.ts makes that highlight from her own two signs as the note is brought in; no other new maker.)
+  const FROM_HER_SIGNS = ['store/notesImport.ts'];
+  const strangers = readers.filter((r) => ![...TIP0, ...TIP1, ...OUT, ...FROM_HER_SIGNS].includes(r.split(path.sep).join('/')));
   const makers = readers.filter((r) => /\b(makeMark|addMark)\b/.test(lf(fs.readFileSync(path.join(SRC, r), 'utf8')))).map((r) => r.split(path.sep).join('/'));
-  ok('P3: a mark is made in ONE place, a press she makes (store/markOps.ts paint): only tip 0\'s five files and tip 1\'s three (markOps, markDraw, markState) read the module or `pageSettings.marks`, and nothing else calls makeMark or addMark', strangers.length === 0 && makers.length === 1 && makers[0] === 'store/markOps.ts', { strangers, makers }); void readers;
+  ok('P3: a mark is made by a press she makes (store/markOps.ts paint), or from a highlight she wrote as ==x== in a note she brings in (store/notesImport.ts): only tip 0\'s five files, tip 1\'s three, the readers named above and that one read the module or `pageSettings.marks`, and nothing else calls makeMark or addMark', strangers.length === 0 && J(makers.slice().sort()) === J(['store/markOps.ts', 'store/notesImport.ts']), { strangers, makers }); void readers;
 
 
   // X  THE SIX

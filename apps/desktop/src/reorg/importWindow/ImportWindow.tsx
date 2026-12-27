@@ -16,15 +16,14 @@ import { getCurrentUser } from '../../store/currentUser';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { useTheme } from '../../store/theme';
 import { readDraft, sortFiles } from '../../store/importFile/open';
-import { makeFile, makesDoc, roomFor, undoFile, type Into, type Made } from '../../store/importFile/make';
+import { makeFile, makePasted, makesDoc, roomFor, undoFile, type Into, type Made } from '../../store/importFile/make';
 import { planImport, type ImportPlan, type PlanSection } from '../../store/importFile/plan';
 import { readScript, scriptFormat } from '../../store/importFile/script/open';
 import { MOST_SECTIONS, planScript, type ScriptPlan } from '../../store/importFile/script/plan';
 import { makeScript, roomForScript, scriptInto } from '../../store/importFile/script/make';
 import { Refusal } from '../../store/importFile/types';
-import { flushNow, generateId, getDrawers, getJournalEntry, getProject, importDraft, isAutoSet, saveJournalEntry } from '../../store/persistence';
+import { flushNow, getDrawers, getJournalEntry, getProject, importDraft, isAutoSet } from '../../store/persistence';
 import { setsOfDrawer } from '../../store/place';
-import { bornPageSettings } from '../../store/pageDefaults';
 import { routeForEntry } from '../../store/routeForEntry';
 import type { DroppedEntry, ScrivGiven } from '../../store/importFile/scrivFolder';
 import type { ScriptElType } from '../../types/script';
@@ -258,11 +257,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
     if (!text.trim()) return;
     let id: string;
     if (place) id = importDraft('doc' in place ? place.doc : holderOf(place.drawer), 'manuscript', text).id;
-    else {
-      const at = new Date().toISOString();
-      id = generateId();
-      saveJournalEntry({ id, text, projectId: null, pageType: 'manuscript', source: 'page', origin: 'loose', pageSettings: bornPageSettings(), importedAt: at, createdAt: at, updatedAt: at });
-    }
+    else id = makePasted(text);
     flushNow();
     const back = backTo();
     closeImport();
