@@ -11,7 +11,7 @@ import { useProjects } from '../panels/onePages';
 import { newTargetOf } from '../railData';
 import { backTo, placeNow } from '../newWindow/make';
 import { KindArt, type ImportKindArt } from './kindArt';
-import { closeImport, type ImportAsk } from './importAsk';
+import { closeImport, type ImportAsk, type PanelStage } from './importAsk';
 import { getCurrentUser } from '../../store/currentUser';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { useTheme } from '../../store/theme';
@@ -31,8 +31,8 @@ import type { ScriptElType } from '../../types/script';
 import '../../styles/75-import-window.css';
 
 // A SCRIVENER PROJECT (Fable's scrivener-import-brief-dec24.md) is a folder: she chooses it with its own way, drops it, or gives a zip of it. Its reader and its plan load only then.
+// It and the folder of notes stand in this window's frame (Fable, Dec 27): the head, size and ground stay; the rest is theirs.
 const ImportScriv = lazy(() => import('../../pages/ImportScriv'));
-// A folder of notes is read by its own window, opened over this one in the same frame (Fable, Dec 27)
 const ImportNotes = lazy(() => import('../../pages/ImportNotes'));
 
 const ACCEPT = '.docx,.docm,.dotx,.doc,.odt,.ott,.md,.markdown,.mdown,.mkd,.txt,.text,.html,.htm,.xhtml,.rtf,.epub,.fdx,.fountain,.spmd,.highland,.fadein,image/png,image/jpeg,image/webp,image/gif,.zip,.scrivx';
@@ -130,8 +130,9 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const [place, setPlace] = useState<Place>(() => firstPlace(ask));
   const [listOpen, setListOpen] = useState(false);
   const [files, setFiles] = useState<File[] | null>(null);
-  const [scriv, setScrivState] = useState<{ given: ScrivGiven; into: string } | null>(null);
-  const [notes, setNotes] = useState(false);
+  const [scriv, setScrivState] = useState<ScrivGiven | null>(null);
+  const [notes, setNotes] = useState(ask.start === 'notes');
+  const [stage, setStage] = useState<PanelStage>('open');
   const [step, setStep] = useState<Step>({ at: 'choose' });
   const [text, setText] = useState('');
   const [over, setOver] = useState(false);
@@ -143,12 +144,13 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const folders = useRef<HTMLInputElement | null>(null);
   const live = useRef(true);
   const taking = useRef(false);
-  taking.current = step.at === 'choose' && !scriv && !notes;
-  const busy = step.at === 'making';
+  const inPanel = !!scriv || notes;
+  taking.current = step.at === 'choose' && !inPanel;
+  const busy = step.at === 'making' || (inPanel && stage === 'busy');
   useHeldFocus(box, 'import');
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   // the keys stay the window's: a button she pressed goes when the window changes under it
-  useEffect(() => { const b = box.current; if (b && !b.contains(document.activeElement)) b.focus(); }, [step.at]);
+  useEffect(() => { const b = box.current; if (b && !b.contains(document.activeElement)) b.focus(); }, [step.at, inPanel, stage]);
 
   const say = (k: DeskTermId, vals: Record<string, string>) => t(k).replace(/\{(\w+)\}/g, (m, v: string) => vals[v] ?? m);
   const count = (n: number, one: DeskTermId, many: DeskTermId) => say(n === 1 ? one : many, { n: num(n) });
@@ -159,7 +161,9 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const named = (p: ImportPlan): ImportPlan => (Object.keys(names).length ? { ...p, sections: p.sections.map((s, i) => (names[i] === undefined ? s : { ...s, name: names[i] })) } : p);
   const rename = (i: number, v: string) => { setNaming(null); const name = v.replace(/\s+/g, ' ').trim(); setNames((all) => { const next = { ...all }; if (name) next[i] = name; else delete next[i]; return next; }); };
 
-  const openScriv = (given: ScrivGiven) => setScrivState({ given, into: !place ? '' : 'doc' in place ? place.doc : place.drawer });
+  const openScriv = (given: ScrivGiven) => { setStage('open'); setScrivState(given); };
+  const openNotes = () => { setStage('open'); setNotes(true); };
+  const closePanel = () => { setScrivState(null); setNotes(false); setStage('open'); };
   // a single zip is a Scrivener Project unless it holds a web page or is an e-book: its list of parts says which (the reader for that loads only for a zip)
   const take = (got: File[]) => {
     const scrivx = got.some((f) => /\.scrivx$/i.test(f.name));
@@ -170,7 +174,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   const pick = (accept: string) => { const c = chooser.current; if (!c) return; c.accept = accept; c.click(); };
   const byWay = (w: Way) => {
     if (w.kind === 'scrivener') { folders.current?.click(); return; }
-    if (w.kind === 'notes') { setNotes(true); return; }
+    if (w.kind === 'notes') { openNotes(); return; }
     pick(w.accept!);
   };
 
@@ -337,7 +341,11 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
   );
 
   let body: ReactNode, sum = '';
-  if (step.at === 'choose') {
+  if (scriv) {
+    body = <Suspense fallback={null}><ImportScriv given={scriv} projectId={!place ? '' : 'doc' in place ? place.doc : place.drawer} onCancel={closePanel} onAnother={() => { closePanel(); folders.current?.click(); }} onOpened={closeImport} onStage={setStage} /></Suspense>;
+  } else if (notes) {
+    body = <Suspense fallback={null}><ImportNotes onCancel={closePanel} onOpened={closeImport} onStage={setStage} /></Suspense>;
+  } else if (step.at === 'choose') {
     body = (
       <div className="wz-export-cols wz-importwin-choose">
         <section className="wz-export-ways wz-importwin-ways" aria-label={t('importWaysIn')}>
@@ -476,8 +484,8 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
     );
   }
 
-  const atStart = step.at === 'choose' || step.at === 'done';
-  const back = () => { if (atStart) closeImport(); else toChoose(); };
+  const atStart = !inPanel && (step.at === 'choose' || step.at === 'done');
+  const back = () => { if (inPanel) closePanel(); else if (atStart) closeImport(); else toChoose(); };
   const places: { key: string; name: string; value: Place }[] = [
     ...projects.map((p) => ({ key: p.id, name: p.name || t('reorgUntitled'), value: { drawer: p.id } as Place })),
     { key: 'own', name: t('nwOnItsOwn'), value: null },
@@ -486,7 +494,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
 
   // on the body, as the Export window stands: nothing of the screen or the rail under it moves or takes its presses
   return createPortal(
-    <div className="wz-export-over wz-importwin-over" data-import-file={step.at === 'choose' ? undefined : ''} data-import-window="" data-at={step.at} onClick={stop} onMouseDown={stop} onPointerDown={stop}>
+    <div className="wz-export-over wz-importwin-over" data-import-file={step.at === 'choose' ? undefined : ''} data-import-window="" data-at={scriv ? 'scrivener' : notes ? 'notes' : step.at} onClick={stop} onMouseDown={stop} onPointerDown={stop}>
       <div className="wz-export wz-importwin" role="dialog" aria-modal="true" aria-label={t('importHead')} tabIndex={-1} ref={box}
         onKeyDown={(e) => {
           e.stopPropagation();
@@ -494,13 +502,14 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
           if (e.key === 'Tab') tabRound(e, box.current);
         }}>
         <header className="wz-export-head">
-          <button type="button" className="wz-export-icon" data-import-back="" {...(atStart ? {} : { 'data-file-cancel': '' })} aria-label={t('reorgPubBack')} title={t('reorgPubBack')} disabled={busy} onClick={back}><BackIcon /></button>
+          <button type="button" className="wz-export-icon" data-import-back="" {...(atStart || inPanel ? {} : { 'data-file-cancel': '' })} aria-label={t('reorgPubBack')} title={t('reorgPubBack')} disabled={busy} onClick={back}><BackIcon /></button>
           <InIcon />
           <span className="wz-importwin-where">
           <span className="wz-export-title">{t('importHead')}</span>
-          {theme === 'machina' && <span aria-hidden="true">·</span>}
-          <span className="wz-importwin-place">
-            <button type="button" data-import-place="" aria-haspopup="true" aria-expanded={listOpen} disabled={busy || step.at === 'done'} onClick={() => setListOpen((o) => !o)}>
+          {/* a folder of notes makes a Project of its own, so it asks for none */}
+          {!notes && theme === 'machina' && <span aria-hidden="true">·</span>}
+          {!notes && <span className="wz-importwin-place">
+            <button type="button" data-import-place="" aria-haspopup="true" aria-expanded={listOpen} disabled={busy || step.at === 'done' || (inPanel && stage === 'done')} onClick={() => setListOpen((o) => !o)}>
               <b>{place ? say('importFileInto', { name: placeName }) : placeName}</b><span aria-hidden="true">▾</span>
             </button>
             {listOpen && (
@@ -508,17 +517,15 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
                 {places.map((p) => <li key={p.key}><button type="button" aria-pressed={p.key === chosen} onClick={() => { setPlace(p.value); setListOpen(false); }}>{p.name}</button></li>)}
               </ul>
             )}
-          </span>
+          </span>}
           </span>
           <span className="wz-export-sum" data-export-sum="">{sum}</span>
-          <button type="button" className="wz-export-icon wz-export-close" data-file-close="" aria-label={t('importFileClose')} title={t('importFileClose')} disabled={busy} onClick={closeImport}>×</button>
+          <button type="button" className="wz-export-icon wz-export-close" data-file-close="" {...(notes ? { 'data-folder-close': '' } : {})} aria-label={t('importFileClose')} title={t('importFileClose')} disabled={busy} onClick={closeImport}>×</button>
         </header>
         {body}
         <input ref={chooser} type="file" multiple hidden accept={ACCEPT} data-import-file-input onChange={(e) => { const got = Array.from(e.target.files ?? []); e.target.value = ''; if (got.length) take(got); }} />
         <input ref={folders} type="file" multiple hidden data-import-scriv-input {...{ webkitdirectory: '' }} onChange={(e) => { const got = Array.from(e.target.files ?? []); e.target.value = ''; if (got.length) openScriv({ kind: 'files', files: got }); }} />
       </div>
-      {scriv && <Suspense fallback={null}><ImportScriv given={scriv.given} projectId={scriv.into} onClose={() => setScrivState(null)} onAnother={() => { setScrivState(null); folders.current?.click(); }} onOpened={closeImport} /></Suspense>}
-      {notes && <Suspense fallback={null}><ImportNotes over={{ onClose: () => setNotes(false), onOpened: closeImport }} /></Suspense>}
     </div>,
     document.body,
   );

@@ -7,7 +7,12 @@ export interface ImportAsk {
   place?: string | null;
   /** or a Doc she chose (a set's id): the new Sections stand after the ones there */
   doc?: string;
+  /** the folder of notes, at once (its old address) */
+  start?: 'notes';
 }
+
+/** How far a window standing in the Import window's frame has got (a Scrivener Project, a folder of notes): while it is busy nothing closes it, and once it has made something its Project is not changed. */
+export type PanelStage = 'open' | 'busy' | 'done';
 
 let asked: ImportAsk | null = null;
 const listeners = new Set<() => void>();

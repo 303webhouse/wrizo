@@ -91,7 +91,6 @@ import { ProjectRoomHost } from './reorg/room/ProjectRoom';
 // the World room (tip 1) is fetched on the first visit and not before: it loads nothing on the Page's side (the brief, section 2)
 const WorldRoom = lazy(() => import('./reorg/world/WorldRoom'));
 const CharacterRoom = lazy(() => import('./reorg/character/CharacterRoom'));   // one person at full size (VISUAL-B)
-const ImportNotes = lazy(() => import('./pages/ImportNotes'));
 const TagView = later(6, () => import('./reorg/tags/TagView').then((m) => m.TagView));
 // four rooms that only a press opens (Fable, Dec 26: the first file had passed its 950 KB): each in a file of its own, there by itself once the app is quiet
 const CreateProject = later(14, () => import('./pages/CreateProject').then((m) => m.CreateProject));
@@ -623,7 +622,7 @@ export function App() {
         <Route path="/project/:id" element={<LegacyProjectRedirect />} />
         <Route path="/project/:id/import" element={<ImportRoute />} />
         <Route path="/import" element={<ImportRoute />} />
-        <Route path="/import-notes" element={<Suspense fallback={null}><ImportNotes /></Suspense>} />
+        <Route path="/import-notes" element={<ImportRoute start="notes" />} />
         <Route path="/project/:id/sprint" element={<LegacyProjectRedirect />} />
         <Route path="/project/:id/wizard" element={<LegacyProjectRedirect />} />
         <Route path="/project/:id/beat" element={<LegacyProjectRedirect />} />

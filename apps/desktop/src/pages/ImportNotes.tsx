@@ -1,11 +1,9 @@
 // IMPORT A FOLDER OF NOTES (EXPORT; Fable's links-web-index-brief-dec24.md, section E; Nick's G23, Dec 6: presets-dec6-G23-import-notes-folder.png). Beside "Import a Draft". She chooses a folder; it is read
 // here, in her browser; before anything is made the window shows her folder and what it will make; one press makes it (store/notesImport.ts), and one press takes it back. Nothing in her folder is changed,
 // and nothing is kept of what is read but what she imports. The words are the lexicon's. Lazy: none of this loads until she opens it.
-// From the Import window (`over`) it opens over that window, in the same frame; at its old address it is a screen under today's rail.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { useDeskFrameViewport } from '../components/DeskFrame';
+// It stands in the Import window's frame (Fable, Dec 27): the window's head, size and ground are the frame's (reorg/importWindow); its old address opens that window on it.
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { BackIcon, DownIcon, TickIcon } from '../reorg/exportArt';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { planNotes, type NoteFile, type NotesPlan } from '../store/notesFolder';
@@ -13,9 +11,8 @@ import { makeNotes, makeWorld, projectName, roomFor, undoNotes, type Made } from
 import { isMapWord, PICTURES, readSidecar, SIDECAR, type Sidecar } from '../store/worldFolder';
 import { getDrawer, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
-import { askReturn } from '../store/wayBack';
 import { backTo } from '../reorg/newWindow/make';
-import { Framed, standIn } from './ImportFrame';
+import type { PanelStage } from '../reorg/importWindow/importAsk';
 
 type Step =
   | { at: 'choose'; said?: DeskTermId }
@@ -48,18 +45,14 @@ const FlagIcon = () => glyph(<path d="M6 21V4h11l-2.5 4L17 12H6" />);
 const ArrowIcon = () => glyph(<path d="M4 12h15M13 6l6 6-6 6" />);
 const PictureIcon = () => glyph(<><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.3" /></>);
 
-export default function ImportNotes({ over }: { over?: { onClose: () => void; onOpened: () => void } } = {}) {
+export default function ImportNotes({ onCancel, onOpened, onStage }: { onCancel: () => void; onOpened: () => void; onStage: (s: PanelStage) => void }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
-  const from = (useLocation().state as { importFrom?: string } | null)?.importFrom;
-  const framed = useDeskFrameViewport();
-  const stand = useMemo(() => (!over && framed ? standIn(from) : null), [!over, framed, from]);
   const [step, setStep] = useState<Step>({ at: 'choose' });
   const input = useRef<HTMLInputElement | null>(null);
-  const box = useRef<HTMLDivElement | null>(null);
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
-  useEffect(() => { box.current?.focus(); }, []);
+  useEffect(() => { onStage(step.at === 'reading' || step.at === 'making' ? 'busy' : step.at === 'done' || step.at === 'undone' ? 'done' : 'open'); }, [step.at]);
   const set = (s: Step) => { if (live.current) setStep(s); };
 
   const read = async (list: FileList | null) => {
@@ -104,13 +97,7 @@ export default function ImportNotes({ over }: { over?: { onClose: () => void; on
     set({ at: 'done', made, plan });
   };
 
-  const leave = () => {
-    if (over) { over.onClose(); return; }
-    const came = from ? getJournalEntry(from) : null;
-    if (came && !came.deletedAt) { askReturn(came.id); navigate(routeForEntry(came)); return; }
-    navigate('/');
-  };
-  const open = (made: Made) => { const e = made.entryIds.map((id) => getJournalEntry(id)).find((x) => x && !x.deletedAt); if (!e) return; const back = over ? backTo() : undefined; over?.onOpened(); navigate(routeForEntry(e), back); };
+  const open = (made: Made) => { const e = made.entryIds.map((id) => getJournalEntry(id)).find((x) => x && !x.deletedAt); if (!e) return; const back = backTo(); onOpened(); navigate(routeForEntry(e), back); };
 
   const say = (k: DeskTermId, vals: Record<string, string>) => t(k).replace(/\{(\w+)\}/g, (m, v: string) => vals[v] ?? m);
   const count = (n: number, one: DeskTermId, many: DeskTermId) => say(n === 1 ? one : many, { n: num(n) });
@@ -170,7 +157,6 @@ export default function ImportNotes({ over }: { over?: { onClose: () => void; on
   // the links that find no note, each with the note that holds it: before she presses, and again after
   const lost = (p: NotesPlan) => <ul className="wz-folder-list" data-folder-lost>{p.dangling.map((d, i) => <li key={i}><em>[[{d.to}]]</em> {p.notes[d.from].name}</li>)}</ul>;
 
-  const busy = step.at === 'reading' || step.at === 'making';
   let body: ReactNode, foot: ReactNode = null;
   if (step.at === 'plan') {
     const p = step.plan;
@@ -184,7 +170,7 @@ export default function ImportNotes({ over }: { over?: { onClose: () => void; on
       <>
         <span className="wz-folder-quiet" role={step.fits ? undefined : 'status'} data-folder-says>{t(step.fits ? 'folderUndoSays' : 'folderTooBig')}</span>
         {!step.fits && chooser('folderOther', 'wz-export-btn')}
-        <button type="button" className="wz-export-btn" data-folder-cancel onClick={leave}>{t('folderCancel')}</button>
+        <button type="button" className="wz-export-btn" data-folder-cancel onClick={onCancel}>{t('folderCancel')}</button>
         <button type="button" className="wz-export-go" data-folder-go disabled={!step.fits} onClick={() => { void make(p, step.world); }}><DownIcon /> {step.world ? t('folderGoWorld') : count(p.notes.length, 'folderGoOne', 'folderGo')}</button>
       </>
     );
@@ -219,20 +205,11 @@ export default function ImportNotes({ over }: { over?: { onClose: () => void; on
     );
   }
 
-  const win = (
-    <div className="wz-export-over wz-folder-over" data-folder-import>
-      <div className="wz-export wz-folder" role="dialog" aria-modal="true" aria-label={t('reorgImportNotes')} tabIndex={-1} ref={box}
-        onKeyDown={(e) => { if (e.key === 'Escape' && !busy) { e.stopPropagation(); leave(); } }}>
-        <header className="wz-export-head">
-          <FolderIcon /><b>{t('reorgImportNotes')}</b>
-          <button type="button" className="wz-export-icon wz-export-close" data-folder-close aria-label={t('folderClose')} disabled={busy} onClick={leave}>×</button>
-        </header>
-        <div className="wz-folder-body">{body}</div>
-        {foot && <footer className="wz-folder-foot">{foot}</footer>}
-        <input ref={input} type="file" multiple hidden data-folder-input onChange={(e) => { void read(e.target.files); }} {...{ webkitdirectory: '' }} />
-      </div>
+  return (
+    <div className="wz-folder wz-importwin-inner" data-folder-import="">
+      <div className="wz-folder-body">{body}</div>
+      {foot && <footer className="wz-folder-foot">{foot}</footer>}
+      <input ref={input} type="file" multiple hidden data-folder-input onChange={(e) => { void read(e.target.files); }} {...{ webkitdirectory: '' }} />
     </div>
   );
-  if (over) return createPortal(win, document.body);
-  return stand ? <Framed entry={stand}>{win}</Framed> : win;
 }

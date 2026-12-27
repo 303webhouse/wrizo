@@ -64,6 +64,15 @@
 .wz-export.wz-importwin .wz-importwin-sheet{ pointer-events:none; text-align:left; }
 .wz-export.wz-importwin .wz-importwin-pic{ max-width:100%; height:auto; }
 
+/* a Scrivener Project and a folder of notes, in this window's frame */
+.wz-importwin-inner{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+.wz-export.wz-importwin .wz-importwin-inner > .wz-folder-body{ padding:26px 46px; }
+.wz-export.wz-importwin .wz-importwin-inner .wz-folder-foot{ padding:16px 46px 24px; }
+.wz-export.wz-importwin .wz-importwin-inner .wz-export-go{ width:auto; min-width:220px; min-height:calc(var(--sz-btn-h) + 8px); padding:0 22px; }
+.wz-export.wz-importwin .wz-importwin-inner .wz-export-go:disabled{ opacity:var(--off-word); cursor:default; }
+:root .wz-export.wz-importwin .wz-importwin-inner :is(.wz-scriv-folders, .wz-file-kinds) .wz-export-btn[aria-checked='true']{ background:var(--text-hi); color:var(--chrome-surface); border-color:var(--text-hi); }
+.wz-export.wz-importwin .wz-importwin-inner .wz-folder-middle{ justify-content:center; min-height:100%; box-sizing:border-box; }
+
 /* reading, making, done */
 .wz-importwin-middle{ flex:1; justify-content:center; font-size:calc(var(--sz-menu-row-words) + 3px); }
 .wz-importwin-doneacts{ display:flex; gap:14px; align-items:center; }

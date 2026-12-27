@@ -1,9 +1,8 @@
 // IMPORT A DRAFT OPENS A SCRIVENER PROJECT (EXPORT; Fable's scrivener-import-brief-dec24.md). Her project's folder (or a zip of it) is read here, in her browser; before anything is made the window shows
 // on the left what the project holds, her choice for each folder outside the Draft and what stays behind, and on the right the new Page with its Sections, then the Plan, the World and the Pages, each
 // shut to one line until pressed. One press makes it all (store/importFile/scrivMake.ts) and one takes it back. The same window as Import a File (ImportFile.tsx). Lazy: none of this loads until she
-// opens a project.
-import { useEffect, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
-import { createPortal } from 'react-dom';
+// opens a project. It stands in the Import window's frame (Fable, Dec 27): the head, size and ground are the frame's.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BackIcon, DownIcon, TickIcon } from '../reorg/exportArt';
 import { getCurrentUser } from '../store/currentUser';
@@ -15,6 +14,7 @@ import { Refusal } from '../store/importFile/types';
 import { getDrawer, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { backTo } from '../reorg/newWindow/make';
+import type { PanelStage } from '../reorg/importWindow/importAsk';
 
 type Step =
   | { at: 'reading'; done: number; of: number }
@@ -27,7 +27,6 @@ type Step =
 const CHOICE_WORDS: Record<Choice, DeskTermId> = { pages: 'importScrivPages', people: 'importScrivPeople', places: 'importScrivPlaces', leave: 'importScrivLeave' };
 
 const draw = () => new Promise<void>((r) => { setTimeout(r, 0); });
-const stop = (e: SyntheticEvent) => e.stopPropagation();
 const num = (n: number) => n.toLocaleString('en-US');
 const glyph = (d: ReactNode) => (
   <svg className="wz-export-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
@@ -41,13 +40,12 @@ const RowsIcon = () => glyph(<path d="M4 6h16M8 12h12M8 18h12" />);
 const WorldIcon = () => glyph(<><circle cx="12" cy="8" r="3.5" /><path d="M5 20c1.5-4 4-6 7-6s5.5 2 7 6" /></>);
 const PictureIcon = () => glyph(<><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.3" /></>);
 
-export default function ImportScriv({ given, projectId, onClose, onAnother, onOpened }: { given: ScrivGiven; projectId: string; onClose: () => void; onAnother: () => void; onOpened: () => void }) {
+export default function ImportScriv({ given, projectId, onCancel, onAnother, onOpened, onStage }: { given: ScrivGiven; projectId: string; onCancel: () => void; onAnother: () => void; onOpened: () => void; onStage: (s: PanelStage) => void }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
   const [step, setStep] = useState<Step>({ at: 'reading', done: 0, of: 1 });
   const [choices, setChoices] = useState<ReadonlyMap<string, Choice>>(new Map());
   const [fits, setFits] = useState(true);
-  const box = useRef<HTMLDivElement | null>(null);
   const live = useRef(true);
   const set = (s: Step) => { if (live.current) setStep(s); };
   const say = (k: DeskTermId, vals: Record<string, string>) => t(k).replace(/\{(\w+)\}/g, (m, v: string) => vals[v] ?? m);
@@ -55,8 +53,7 @@ export default function ImportScriv({ given, projectId, onClose, onAnother, onOp
   const signedIn = !!getCurrentUser();
 
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
-  // the keys stay the window's: a button she pressed goes when the window changes under it (Make It, Undo), and they would be left on nothing
-  useEffect(() => { const b = box.current; if (b && !b.contains(document.activeElement)) b.focus(); }, [step.at]);
+  useEffect(() => { onStage(step.at === 'making' ? 'busy' : step.at === 'done' || step.at === 'undone' ? 'done' : 'open'); }, [step.at]);
   useEffect(() => {
     let stale = false;
     const now = (s: Step) => { if (!stale) set(s); };
@@ -89,7 +86,6 @@ export default function ImportScriv({ given, projectId, onClose, onAnother, onOp
     set({ at: 'done', made });
   };
   const open = (made: ScrivMade) => { const e = made.openId ? getJournalEntry(made.openId) : null; if (e && !e.deletedAt) { const back = backTo(); onOpened(); navigate(routeForEntry(e), back); } };
-  const busy = step.at === 'making';
 
   // what stays behind, each counted from this project, and nothing it does not have
   const behind = (p: ScrivProject): string[] => {
@@ -180,7 +176,7 @@ export default function ImportScriv({ given, projectId, onClose, onAnother, onOp
     foot = (
       <>
         <span className="wz-folder-quiet" role={fits ? undefined : 'status'} data-file-says>{t(fits ? 'importFileUndoSays' : 'importFileNoRoom')}</span>
-        <button type="button" className="wz-export-btn" data-file-cancel onClick={onClose}>{t('importFileCancel')}</button>
+        <button type="button" className="wz-export-btn" data-file-cancel onClick={onCancel}>{t('importFileCancel')}</button>
         <button type="button" className="wz-export-go" data-file-go disabled={!fits || nothing} onClick={() => { void make(p, plan); }}><DownIcon /> {t('importScrivGo')}</button>
       </>
     );
@@ -217,19 +213,10 @@ export default function ImportScriv({ given, projectId, onClose, onAnother, onOp
     );
   }
 
-  // on the body, as the Export window stands: nothing of the screen or the rail under it moves or takes its presses
-  return createPortal(
-    <div className="wz-export-over wz-folder-over" data-import-scriv onClick={stop} onMouseDown={stop} onPointerDown={stop}>
-      <div className="wz-export wz-folder" role="dialog" aria-modal="true" aria-label={t('importScrivOpen')} tabIndex={-1} ref={box}
-        onKeyDown={(e) => { if (e.key === 'Escape' && !busy) { e.stopPropagation(); onClose(); } }}>
-        <header className="wz-export-head">
-          <DocIcon /><b>{t('importScrivOpen')}</b>
-          <button type="button" className="wz-export-icon wz-export-close" data-file-close aria-label={t('importFileClose')} disabled={busy} onClick={onClose}>×</button>
-        </header>
-        <div className="wz-folder-body">{body}</div>
-        {foot && <footer className="wz-folder-foot">{foot}</footer>}
-      </div>
-    </div>,
-    document.body,
+  return (
+    <div className="wz-folder wz-importwin-inner" data-import-scriv="">
+      <div className="wz-folder-body">{body}</div>
+      {foot && <footer className="wz-folder-foot">{foot}</footer>}
+    </div>
   );
 }
