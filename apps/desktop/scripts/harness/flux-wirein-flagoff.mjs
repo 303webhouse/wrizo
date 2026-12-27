@@ -57,7 +57,9 @@ const MUTANTS = {
   markerGone: [/setAttribute\("data-wirein",""\)/g, 'setAttribute("data-wireinx","")', 'js'],
   jackNeedsFlag: [/([\w$]+)!=null&&((?:[\w$]+\.)?jsx\([\w$]+,\{on:[\w$]+,scrollRef:[\w$]+,unitCount:[\w$]+\}\))/g, '$1!=null&&!1&&$2', 'js'],
   togglesBack: [/(:root\[data-wirein\]\[data-theme=flux\] \.typewriter-toggle)\{display:none!important\}/g, '$1{display:inline-flex}', 'css'],
-  chromeStays: [/\[data-flux3-jacked\] :is\(\.desk-rail/g, '[data-flux3-jackedx] :is(.desk-rail', 'css'],
+  // SUCCESSOR (Dec 26: the built sheet may spell the list out, one selector a name, in place of :is(...)). As it stood, verbatim:
+  //> chromeStays: [/\[data-flux3-jacked\] :is\(\.desk-rail/g, '[data-flux3-jackedx] :is(.desk-rail', 'css'],
+  chromeStays: [/\[data-flux3-jacked\] ((?::is\()?\.desk-rail,)/g, '[data-flux3-jackedx] $1', 'css'],
   idleHidden: [/(\.flux3-nudge)\{(transform:translate\(-50%,-50%\))/g, '$1{display:none;$2', 'css'],
   // [SUPERSEDED, #124 (Nov 25): FluxNudge's own constants (PLACE_MS, HALF, GAP) now stand between the wait and isTyping in the bundle, so these matched 0. Plain number constants are allowed between. The originals, verbatim:
   //   idleSoon: [/=4e3(?=,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=2e3', 'js'],
