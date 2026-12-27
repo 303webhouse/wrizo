@@ -30,6 +30,7 @@ import { DESK_MIN_WIDTH } from './wide';
 import { TWO, useTwoPanes } from './panes';
 import { PhoneRow, anewOn, type RowButton } from './PhoneRow';
 import { Blank } from './Blank';
+import { useBackCloses } from './backCloses';
 import { PhoneNote } from './PhoneNote';
 import { getNotePages, isNotePageId } from './notePages';
 import { openItems, PhoneOpen } from './PhoneOpen';
@@ -177,6 +178,9 @@ export function Companion(): ReactNode {
   const [reading, setReading] = useState<Showing | null>(showing);
   // SHARE INTO WRIZO (store/shareHold.ts): what another app shared opens on the Add sheet. Signed out, it waits in this window for the sign-in; handed over, nothing comes in; kept only until she sends.
   const [shared, setShared] = useState<Given | null>(null);
+  // the phone's own Back closes the sheet before it moves her anywhere (./backCloses.ts; the new phone)
+  const sheetUp = !!(sheet || adding || toDesk || shared);
+  const shutSheet = useBackCloses(anewOn() && sheetUp, () => { setRowShot(null); setPhotoFirst(false); setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); });
   const lookedForShared = useRef(false);
   useEffect(() => {
     if (!who || lookedForShared.current) return;
@@ -338,7 +342,7 @@ export function Companion(): ReactNode {
         recent={(leave) => <PhoneOpen t={t} items={openItems(words.untitled, waiting)} when={(iso) => when(t, iso)} onPick={(it) => leave(() => go(...(it.to as Parameters<typeof go>)))} onNew={() => leave(newNote)} />} />}
       {rowed && <input ref={rowPick} type="file" accept="image/*" data-row-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setRowShot(file); if (route.at === 'note') return; if (openBoard) setAdding(openBoard); else setSheet(true); }} />}
       {lost && !(sheet || adding || toDesk || shared) && <p className="mc-lost" role="alert" data-mc-lost><span>{t(lost)}</span><button type="button" className="mc-ib" aria-label={t('mobileClose')} onClick={() => setLost(null)}><Icon name="x" /></button></p>}
-      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} onLost={setLost} given={shared ?? undefined} photoFirst={photoFirst} first={rowShot ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setRowShot(null); setPhotoFirst(false); setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
+      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} onLost={setLost} given={shared ?? undefined} photoFirst={photoFirst} first={rowShot ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => shutSheet()} onSent={() => shutSheet()} />}
     </div>
   );
 }

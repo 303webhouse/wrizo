@@ -2,7 +2,9 @@
 // as at the desk, nothing new kept"). The phone picks the words; the desk's own mark engine makes, recolors, rewrites and bins (store/markOps.ts), and the Page is saved as the desk saves a mark. It takes the newest
 // copy first when there is signal; with none, the mark waits on the phone and joins later by the same rules (the account takes a Page only if it still says what was started from, and two wordings on one Comment
 // are both kept).
-import { useEffect, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useBackCloses } from './backCloses';
+import { anewOn } from './anew';
 import type { JournalEntry } from '../types';
 import type { DeskTermId } from '../store/deskLexicon';
 import { flushNow, getJournalEntry, getSystemKind, saveJournalEntry } from '../store/persistence';
@@ -50,6 +52,9 @@ export function PhoneMarking({ t, id, words, page }: { t: T; id: string; /** her
   const [open, setOpen] = useState<string | null>(null);         // one of hers, opened
   const [note, setNoteText] = useState('');
   const [says, setSays] = useState('');
+  // the phone's own Back closes a comment's box before it moves her anywhere (./backCloses.ts); closing keeps what she wrote in it, by Back as by its own button
+  const closing = useRef<() => void>(() => {});
+  const shutBox = useBackCloses(anewOn() && (!!writing || !!open), () => closing.current());
   useEffect(() => {
     const on = () => setPicked(words.current ? selectionIn(words.current) : null);
     document.addEventListener('selectionchange', on);
@@ -89,6 +94,7 @@ export function PhoneMarking({ t, id, words, page }: { t: T; id: string; /** her
     setOpen(null);
     if (mine) void change(id, (text, marks) => { const r = setNote(text, marks, mine, said, now()); return r.marks === marks ? null : r.marks; });
   };
+  closing.current = () => { if (writing) setWriting(null); else shut(); };
   return (
     <>
       {picked && !writing && !open && (
@@ -101,25 +107,25 @@ export function PhoneMarking({ t, id, words, page }: { t: T; id: string; /** her
       {writing && (
         <div className="mc-sheet" role="dialog" aria-modal="true" aria-label={t('marksComment')} data-mc-mark="">
           <div className="mc-sheet-in">
-            <div className="mc-sheet-top"><span className="mc-label">{t('marksComment')}</span><button type="button" className="mc-ib" data-mc-markshut="" aria-label={t('mobileClose')} onClick={() => setWriting(null)}><Icon name="x" /></button></div>
+            <div className="mc-sheet-top"><span className="mc-label">{t('marksComment')}</span><button type="button" className="mc-ib" data-mc-markshut="" aria-label={t('mobileClose')} onClick={() => shutBox()}><Icon name="x" /></button></div>
             <div className="mc-sheet-scroll">
               <p className={`mc-mk-words wz-mk wz-mk-${colour}`}>{writing.words}</p>
               <textarea className="mc-text" data-mc-note="" data-curls="" rows={4} maxLength={NOTE_CAP} autoFocus aria-label={t('marksBoxLabel')} value={note} onChange={(e) => setNoteText(e.target.value)} />
               <div className="mc-swatches"><Swatches t={t} on={colour} pick={setColour} /></div>
             </div>
-            <button type="button" className="mc-btn mc-solid" data-mc-markdone="" disabled={!note.trim()} onClick={() => { const p = writing, said = note; setWriting(null); make(p, colour, said); }}>{t('mobileDone')}</button>
+            <button type="button" className="mc-btn mc-solid" data-mc-markdone="" disabled={!note.trim()} onClick={() => { const p = writing, said = note; shutBox(); make(p, colour, said); }}>{t('mobileDone')}</button>
           </div>
         </div>
       )}
       {open && hers && (
-        <div className="mc-sheet" role="dialog" aria-modal="true" aria-label={t('marksComment')} data-mc-mark="" onKeyDown={(e) => { if (e.key === 'Escape') shut(); }} onClick={(e) => { if (e.target === e.currentTarget) shut(); }}>
+        <div className="mc-sheet" role="dialog" aria-modal="true" aria-label={t('marksComment')} data-mc-mark="" onKeyDown={(e) => { if (e.key === 'Escape') shutBox(); }} onClick={(e) => { if (e.target === e.currentTarget) shutBox(); }}>
           <div className="mc-sheet-in">
-            <div className="mc-sheet-top"><span className="mc-label">{t('marksComment')}</span><button type="button" className="mc-ib" data-mc-markshut="" aria-label={t('mobileClose')} onClick={shut}><Icon name="x" /></button></div>
+            <div className="mc-sheet-top"><span className="mc-label">{t('marksComment')}</span><button type="button" className="mc-ib" data-mc-markshut="" aria-label={t('mobileClose')} onClick={() => shutBox()}><Icon name="x" /></button></div>
             <div className="mc-sheet-scroll">
               <p className={`mc-mk-words wz-mk wz-mk-${hers.c}`}>{shown(hers.q, 0, hers.q.length) || hers.q}</p>
               <textarea className="mc-text" data-mc-note="" data-curls="" rows={4} maxLength={Math.max(NOTE_CAP, hers.note?.length ?? 0)} aria-label={t('marksBoxLabel')} value={note} onChange={(e) => setNoteText(e.target.value)} />
               <div className="mc-swatches"><Swatches t={t} on={hers.c} pick={(c) => void change(id, (text, marks) => { const r = recolour(text, marks, open, c, now()); return r.act ? r.marks : null; })} /></div>
-              <button type="button" className="mc-btn" data-mc-bin="" onClick={() => { const mine = open; setOpen(null); void change(id, (text, marks) => { const r = bin(text, marks, mine, now()); return r.act ? r.marks : null; }); }}>{t('marksBin')}</button>
+              <button type="button" className="mc-btn" data-mc-bin="" onClick={() => { const mine = open; shutBox(); void change(id, (text, marks) => { const r = bin(text, marks, mine, now()); return r.act ? r.marks : null; }); }}>{t('marksBin')}</button>
             </div>
           </div>
         </div>
