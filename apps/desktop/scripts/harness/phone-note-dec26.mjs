@@ -16,7 +16,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-phone-note');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 500)}]`}`); };
-const WANT = 10;
+const WANT = 11;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])) };
@@ -125,6 +125,8 @@ try {
     if (node.result?.objectId) await app.cdp('DOM.setFileInputFiles', { files: [picture], objectId: node.result.objectId });
     await until("document.querySelector('[data-note-photo]')", 15000); await sleep(1500);
     const shot = await js("({ shown: !!document.querySelector('[data-note-photo]'), kept: document.querySelector('[data-note-kept]')?.textContent.trim() })");
+    const off = await js("(() => { const b = document.querySelector('[data-photo-remove]'), p = document.querySelector('[data-note-photo]'); if (!b || !p) return null; const r = b.getBoundingClientRect(); return { words: b.textContent.trim(), name: b.getAttribute('aria-label'), tip: b.getAttribute('title'), sign: !!b.querySelector('svg'), w: Math.round(r.width), h: Math.round(r.height) }; })()");
+    ok('N11 the picture is taken off by a sign with its name, not a worded button', off && off.words === '' && off.name === 'Remove Photo' && off.tip === 'Remove Photo' && off.sign && off.w >= 48 && off.h >= 48, off);
     await type('This is how Hesper writes.'); await sleep(900);
     await frame('photo');
     await toNotes();

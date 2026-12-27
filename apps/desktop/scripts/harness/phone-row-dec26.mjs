@@ -16,7 +16,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-phone-row');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 500)}]`}`); };
-const WANT = 11;
+const WANT = 14;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -114,6 +114,31 @@ try {
     }
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
     ok('R11 in Arbor the fourth button, while its list is open, is a green outline with nothing behind it, its sign in the same green', lit.every((l) => l.got === l.want), lit);
+    // NEVER TWO WAYS ROUND (the brief, 9.1): what the Menu opens says the Menu's word, and keeps none of the old doors
+    theme = 'machina';
+    await openAt('/m/?anew#/desk');
+    await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="pages"]');
+    const pages = await js("document.querySelector('.mc-head h1')?.textContent.trim()");
+    await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="search"]');
+    const search = await js("({ title: document.querySelector('.mc-head h1')?.textContent.trim(), typing: document.activeElement === document.querySelector('.mc-find input'), none: /Nothing found/.test(document.querySelector('.mc-body')?.textContent || '') })");
+    await app.typeKeys('lantern');
+    for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: type === 'keyDown' ? '\r' : undefined });
+    await sleep(700);
+    const found = await js("({ hash: location.hash, value: document.querySelector('.mc-find input')?.value, none: /Nothing found/.test(document.querySelector('.mc-body')?.textContent || '') })");
+    ok('R12 Menu > Pages is called Pages, not Library; Menu > Search is one field with her keyboard in it, and finds nothing only once she has asked', pages === 'Pages' && search.title === 'Search' && search.typing && !search.none && found.hash === '#/find/lantern' && found.value === 'lantern' && found.none, { pages, search, found });
+    await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="open"]');
+    const opened = await js("({ title: document.querySelector('.mc-head h1')?.textContent.trim(), write: !!document.querySelector('[data-write]'), notes: !!document.querySelector('[data-notes]'), find: !!document.querySelector('[data-find]') })");
+    ok('R13 Menu > Open is called Open, without the old Desk\'s doors to Write, Notes and Find (the Menu has them)', opened.title === 'Open' && !opened.write && !opened.notes && !opened.find, opened);
+    const fogs = [];
+    for (const scheme of ['dark', 'light']) {
+      await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+      theme = 'nomad'; await openAt('/m/?anew#/desk');
+      await tap('[data-row4] [data-menu]');
+      fogs.push(await js("(() => { const n = (c) => (c.match(/[\\d.]+/g) || []).slice(0, 3).map(Number); const fog = document.querySelector('[data-fog]'); return fog ? { fog: n(getComputedStyle(fog).backgroundColor), room: n(getComputedStyle(document.body).backgroundColor) } : null; })()"));
+    }
+    await app.cdp('Emulation.setEmulatedMedia', { features: [] });
+    theme = 'plateau';
+    ok('R14 the faded sheet behind the Menu is the room\'s own colour, in Nomad too, day and night', fogs.every((f) => f && f.fog.every((v, i) => Math.abs(v - f.room[i]) <= 6)), fogs);
     await openAt('/m/?anew#/desk');
     await goto('#/write');
     ok('R8 on a page she is writing there is no row', !(await js("!!document.querySelector('[data-row4]')")));
