@@ -60,7 +60,7 @@ const fill = (s: string, vals: Record<string, string | number>): string => s.rep
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
 
-export function ExportWindow({ entryId, onClose, thisProject }: { entryId: string; onClose: () => void; thisProject?: boolean }) {
+export function ExportWindow({ entryId, onClose, thisProject, openId, fromPublish }: { entryId: string; onClose: () => void; thisProject?: boolean; openId?: string; fromPublish?: boolean }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
@@ -334,7 +334,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
   };
   const onPart = (id: string) => { setPanel(null); openFold('out'); focusSoon(`[data-export-part="${id}"] input`); };
   // her world's line goes to the Section, its own tools up (worldDoor.ts); the window closes behind her
-  const onWorld = (id: string) => { toWorldSection(id, entryId, navigate); onClose(); };
+  const onWorld = (id: string) => { toWorldSection(id, openId ?? entryId, navigate); onClose(); };
   const onSources = () => { setPanel(null); openFold('out'); setChoosing(true); focusSoon('.reorg-attach input'); };
   const onKey = (e: KeyboardEvent) => {
     const tag = (e.target as HTMLElement).tagName;
@@ -383,6 +383,7 @@ export function ExportWindow({ entryId, onClose, thisProject }: { entryId: strin
     <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
       <div ref={ref} className="wz-export" data-export-window="" data-way={way} role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
         <ExportHead name={own || t('reorgUntitled')} sum={fill(t(count === 1 ? 'exportPageWords' : count ? 'exportPagesWords' : 'exportWords'), { p: count, w: words.toLocaleString('en-US') })} keys={fill(t('exportKeysN'), { n: WAYS.length })} onClose={onClose} scope={scope} />
+        {fromPublish && <p className="wz-export-first" data-export-first="">{t('publishNothingPosted')}</p>}
         <div className="wz-export-cols">
           <section className="wz-export-ways" aria-label={t('exportWaysOut')}>
             <h3>{t('exportWaysOut')}</h3>
