@@ -14,7 +14,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-pages');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
-const WANT = 4;
+const WANT = 5;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])) };
@@ -26,7 +26,7 @@ put('projects', { id: 'pj', title: 'The Ferry Letters', type: 'creative', storyP
 put('journalEntries', row('p-tide', 15, { projectId: 'pj', text: 'The tide book is wrong on two days.' }));
 put('journalEntries', row('p-count', 22, { projectId: 'pj', text: 'She had her mother\u2019s hands.\n\nThe bell rang, and nobody on the ferry looked up.\n\nTwelve, he said. Then he said it again.' }));
 put('journalEntries', row('b-people', 14, { pageType: 'board', projectId: 'pj', text: 'People', boxes: [{ id: 'c1', kind: 'text', x: 0.05, y: 30, w: 0.4, h: 80, text: 'Hesper Oake' }] }));
-put('journalEntries', row('p-loose', 10, { text: 'A loose leaf about lamp oil.' }));
+put('journalEntries', row('p-loose', 10, { text: '# The Second Count\n\n*Hesper Oake* had said so.\n\n**complaint**, he called it.\n> a quoted line' }));
 put('journalEntries', row('n-one', 25, { pageType: 'note', text: 'A note, not a Page.' }));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 function serve() {
@@ -77,6 +77,8 @@ try {
     const ferry = shelf.find((s) => s.name === 'The Ferry Letters'), loose = shelf.find((s) => s.name === 'Not in a Project');
     ok('PG2 her Projects with Pages standing and Boards lying, then what is in none; no note among them', ferry?.pages.length === 2 && ferry.boards.length === 1 && ferry.pages.every((p) => p.w < p.h) && ferry.boards[0].w > ferry.pages[0].w && loose?.pages.map((p) => p.id).join() === 'p-loose' && !shelf.some((s) => s.pages.some((p) => p.id === 'n-one')), shelf);
     ok('PG3 no tabs and no Find box over it: Search is its own place', !(await js("!!document.querySelector('[role=\"tablist\"], .mc-find')")));
+    const small = await js("document.querySelector('[data-page=\"p-loose\"] .mc-tiny')?.textContent ?? ''");
+    ok('PG5 her words are read without their marks', /The Second Count/.test(small) && /Hesper Oake/.test(small) && /complaint/.test(small) && !/[#*>]/.test(small), small);
     await js("document.querySelector('[data-board=\"b-people\"]').click(); null"); await sleep(1200);
     const board = await js('location.hash');
     await open();
