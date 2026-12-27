@@ -1,0 +1,98 @@
+// MENU > OPEN (MOBILE-B; Fable's phone brief, Dec 26, section 2): over the faded page and above the row, "Most Recent" large with when, then thumbnails three across, newest to oldest, each with its name
+// and its kind. A thumbnail is drawn from the thing itself: her first words, her drawing, her photo, a Board's Cards small; never a blank gray box. The order is Recent's (when each was last changed):
+// nothing new is kept. What she can open: her notes (and those still waiting to go up), her Pages and her Boards. The Mobile Board is not a tile of its own: its Cards are her notes, and stand here.
+import { useState, type ReactNode } from 'react';
+import type { DeskTermId } from '../store/lexicon/terms';
+import type { Box, JournalEntry } from '../types';
+import { getJournalEntry } from '../store/persistence';
+import { liveBoxes } from '../store/boxTombstones';
+import { getNotes } from '../store/notes';
+import { useFileUrl } from '../store/useFileUrl';
+import { findMobileBoard } from './mobileBoard';
+import type { WaitingNote } from './noteQueue';
+import { RowMark, type MarkName } from './rowMarks';
+import { Drawing } from './Sketch';
+import { allBoardLines, docLines } from './shelf';
+
+export type OpenKind = 'note' | 'page' | 'board';
+export type OpenItem = {
+  id: string; kind: OpenKind; name: string; at: string; to: string[];
+  text?: string; file?: string; strokes?: JournalEntry['strokes']; cards?: Box[]; waiting?: boolean;
+};
+
+const MOST = 60;   // newest first; the rest are in Notes, Pages and Search
+const firstLine = (text: string): string => { const line = text.trim().split('\n')[0] ?? ''; return line.length > 60 ? line.slice(0, 60) + '…' : line; };
+
+export function openItems(untitled: string, waiting: WaitingNote[]): OpenItem[] {
+  const still = new Set(waiting.map((n) => n.id));
+  const note = (id: string, text: string, at: string, to: string[], more: Partial<OpenItem> = {}): OpenItem => ({ id, kind: 'note', name: firstLine(text), at, to, text, ...more });
+  const mobile = findMobileBoard();
+  const onBoards = [
+    ...getNotes().map(({ boardId, box }) => ({ boardId, box })),
+    ...(mobile ? liveBoxes(getJournalEntry(mobile)?.boxes ?? []).filter((b) => b.kind === 'text').map((box) => ({ boardId: mobile, box })) : []),
+  ];
+  const seen = new Set<string>();
+  const notes = onBoards.flatMap(({ boardId, box }) => {
+    if (still.has(box.id) || seen.has(box.id)) return [];
+    seen.add(box.id);
+    return [note(box.id, box.text ?? '', box.madeAt ?? box.updatedAt ?? '', ['card', boardId, box.id], box.file ? { file: box.file } : {})];
+  });
+  const held = waiting.map((n) => note(n.id, n.text, n.madeAt, ['notes'], { waiting: true, ...(n.file ? { file: n.file } : {}), ...(n.strokes?.length ? { strokes: n.strokes } : {}) }));
+  const pages: OpenItem[] = docLines(untitled).map((d) => {
+    const e = getJournalEntry(d.id);
+    return { id: d.id, kind: 'page', name: d.name, at: d.updatedAt, to: ['doc', d.id, 'read'], text: e?.text ?? '', ...(e?.strokes?.length ? { strokes: e.strokes } : {}) };
+  });
+  const boards: OpenItem[] = allBoardLines(untitled).filter((b) => b.id !== mobile).map((b) => ({
+    id: b.id, kind: 'board', name: b.name, at: b.updatedAt, to: ['board', b.id, 'wall'],
+    cards: liveBoxes(getJournalEntry(b.id)?.boxes ?? []).filter((c) => c.kind === 'text' || c.kind === 'ink' || c.kind === 'page-pin'),
+  }));
+  return [...notes, ...held, ...pages, ...boards].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id)).slice(0, MOST);
+}
+
+/** Her picture; her words where it cannot be had (no signal, not yet on this phone), never a broken one. */
+function Shot({ file, label }: { file: string; label: string }): ReactNode {
+  const src = useFileUrl(file);
+  const [failed, setFailed] = useState<string | null>(null);
+  return src && failed !== src ? <img src={src} alt={label} onError={() => setFailed(src)} /> : <span className="mc-mini">{label}</span>;
+}
+
+/** A Board's Cards, small and where she put them. */
+function Cards({ cards }: { cards: Box[] }): ReactNode {
+  const left = Math.min(...cards.map((c) => c.x)), top = Math.min(...cards.map((c) => c.y));
+  const wide = Math.max(0.01, Math.max(...cards.map((c) => c.x + c.w)) - left), tall = Math.max(0.01, Math.max(...cards.map((c) => c.y + c.h)) - top);
+  const span = Math.max(wide, tall);
+  const pc = (v: number): string => `${(v / span) * 100}%`;
+  return (
+    <span className="mc-small">
+      {cards.slice(0, 12).map((c) => <span key={c.id} style={{ left: pc(c.x - left), top: pc(c.y - top), width: pc(c.w), height: pc(c.h) }}>{(c.text ?? '').slice(0, 80)}</span>)}
+    </span>
+  );
+}
+
+function Sheet({ item, t }: { item: OpenItem; t: (term: DeskTermId) => string }): ReactNode {
+  if (item.file) return <Shot file={item.file} label={item.name || t('mobilePhoto')} />;
+  if (item.strokes?.length && !item.text?.trim()) return <Drawing strokes={item.strokes} label={t('mobileSketch')} />;
+  if (item.cards?.length) return <Cards cards={item.cards} />;
+  return <span className="mc-mini">{item.text?.trim() ? item.text.trim().slice(0, 240) : item.name}</span>;
+}
+
+const MARK: Record<OpenKind, MarkName> = { note: 'notes', page: 'pages', board: 'board' };
+const KIND: Record<OpenKind, DeskTermId> = { note: 'mobileNote', page: 'mobilePage', board: 'mobileBoard' };
+
+export function PhoneOpen({ t, items, when, onPick }: {
+  t: (term: DeskTermId) => string; items: OpenItem[]; when: (iso: string) => string; onPick: (item: OpenItem) => void;
+}): ReactNode {
+  if (!items.length) return <p className="mc-dim">{t('mobileNothingHere')}</p>;
+  return (
+    <div className="mc-grid">
+      {items.map((item, i) => (
+        <button key={item.id} type="button" className={`mc-th${i ? '' : ' mc-most'}`} data-open-tile={item.id} data-kind={item.kind} onClick={() => onPick(item)}>
+          {i === 0 && <span className="mc-lb" data-most=""><span>{t('mobileMostRecent')}</span><i>{when(item.at)}</i></span>}
+          <span className="mc-pcs"><Sheet item={item} t={t} /></span>
+          <span className="mc-tt">{item.name || when(item.at)}</span>
+          <span className="mc-tk"><RowMark name={MARK[item.kind]} />{t(KIND[item.kind])}{item.waiting ? ` · ${t('mobileWaiting')}` : ''}</span>
+        </button>
+      ))}
+    </div>
+  );
+}

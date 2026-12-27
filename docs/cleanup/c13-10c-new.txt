@@ -5005,6 +5005,18 @@ curledNone=No straight quotes on this Page.
 # L128 (Dec 26): how many to a sheet, on a Board's PDF
 exportPerSheet=To a Sheet
 nomadOneSign=Menus
+# (MOBILE-B, Dec 26: the phone's row of four and its Menu, Fable's phone brief)
+mobileMenu=Menu
+mobileNewNote=New Note
+mobileNew=New
+mobileOpen=Open
+mobilePages=Pages
+mobileSearch=Search
+mobilePage=Page
+mobileNewCard=New Card
+mobileKeptIn=Kept in {name}
+mobileDraw=Draw
+mobileMostRecent=Most Recent
 rowActRoom=Open the Project Room
 rowActRoom@flux=Open the Project Room
 projTrashAskBoth=Send “{name}”, its {p} and {b} to the Trash?
