@@ -69,7 +69,7 @@ export type World = string;
  *  too (its rows say Today), so it is no word of its own (Fable, Dec 27, 4:28 am) */
 export const worlds = (): World[] => ['any', ...Object.keys(WORLDS).filter((w) => w !== 'everywhere')];
 /** the kit's world a throw of Today is dealt from: every third seed the first Today, the others from everywhere */
-const dealtFrom = (W: World, seed: number): World => (W === 'today' && WORLDS.everywhere && ((seed % 3) + 3) % 3 !== 0 ? 'everywhere' : W);
+const dealtFrom = (W: World, seed: number, deck?: readonly World[]): World => (W === 'today' && WORLDS.everywhere && (!deck || deck.includes('everywhere')) && ((seed % 3) + 3) % 3 !== 0 ? 'everywhere' : W);
 const CHOSEN_ONLY = ['convict', 'rags'];   // chosen, never dealt (Fable's line of Dec 26; the kit says so itself by morning)
 
 /** a list's sorts in the order she reads them: clothes sorted by world stand as the walk's worlds do, the open one ("Anywhere", '') first; any other sort keeps the kit's order */
@@ -91,14 +91,15 @@ function dealt(g: KitGroup, id: unknown, sex: Sex): boolean {
 const dealsAs = (w: Who, sex: Sex, held: Who): boolean => w.head === 'child' || SEXED.every((g) => g in held || dealt(g, (w as Record<string, unknown>)[g] ?? null, sex));
 
 /** one person of a throw: the kit's deal and the clothes of a world; what she chose stands over both. No height is dealt: it is not kept (age, build and mood are; Nick, Dec 26), so everybody stands as tall */
-export function someone(seed: number, held: Who, world: World = 'any', sex?: Sex): Who {
-  const all = worlds().filter((w) => w !== 'any'), W = world === 'any' ? all[((Math.floor(seed * 7.31) % all.length) + all.length) % all.length]! : world;
+export function someone(seed: number, held: Who, world: World = 'any', sex?: Sex, deck?: readonly World[]): Who {
+  // `deck`: the worlds here when it is thrown (left out: every one); Anyone is dealt from those, so nobody waits
+  const all = worlds().filter((w) => w !== 'any' && (!deck || w === 'today' || deck.includes(w))), W = world === 'any' ? all[((Math.floor(seed * 7.31) % all.length) + all.length) % all.length]! : world;
   // another seed is thrown in this place where she (or their Card) has said a grown age and this one has a child's head, or the Card says a man or a woman and this one is not
   const grown = typeof held.age === 'number' && held.age >= 0.16 && held.head === undefined;
   // (the clothes are dealt by whom the seed makes, so that is asked too: parts open to both would else let a man's robe fall to a woman)
   const dressedAs = (s: number, w: Who): string => { if ((w.age ?? 1) < 0.15) return 'k'; const q = INNER.letter(s); return q === 'k' ? (s % 2 ? 'w' : 'm') : q; };
   const wrong = (w: Who, s: number) => (grown && w.head === 'child') || (!!sex && (!dealsAs(w, sex, held) || !['k', sex].includes(dressedAs(s, w))));
-  const D = dealtFrom(W, seed);
+  const D = dealtFrom(W, seed, deck);
   let s = seed, w = roll(s, { ...held, world: D });
   for (let k = 1; wrong(w, s) && k < 24; k++) { s = seed + k * 4099; w = roll(s, { ...held, world: D }); }
   // the clothes of the SAME seed (a woman's dress goes to a woman; The Court, and Today from everywhere, bring their hair and face with the clothes)
@@ -110,31 +111,36 @@ export function someone(seed: number, held: Who, world: World = 'any', sex?: Sex
   return out;
 }
 /** a throw of n: seeds in a row are dealt like cards, so no two side by side share a head, hair or skin (cast.js roll) */
-export const walkIn = (seed: number, held: Who, n: number, world: World = 'any'): Who[] => Array.from({ length: n }, (_, i) => someone(seed * 31 + i, held, world));
+export const walkIn = (seed: number, held: Who, n: number, world: World = 'any', deck?: readonly World[]): Who[] => Array.from({ length: n }, (_, i) => someone(seed * 31 + i, held, world, undefined, deck));
 /** the first throw from a Card: near what it says (cardHints.ts), the ages a few years either side; a man or a woman where it says so; what she chose by hand still stands */
-export function walkNear(seed: number, said: Who & { sex?: Sex }, held: Who, n: number, world: World = 'any'): Who[] {
+export function walkNear(seed: number, said: Who & { sex?: Sex }, held: Who, n: number, world: World = 'any', deck?: readonly World[]): Who[] {
   const { sex, ...near } = said;
-  return Array.from({ length: n }, (_, i) => someone(seed * 31 + i, { ...near, ...(typeof near.age === 'number' && near.head !== 'child' ? { age: Math.min(1, Math.max(near.age < 0.16 ? near.age - 0.02 : 0.16, near.age + ((i % 5) - 2) * 0.025)) } : {}), ...held }, world, sex));
+  return Array.from({ length: n }, (_, i) => someone(seed * 31 + i, { ...near, ...(typeof near.age === 'number' && near.head !== 'child' ? { age: Math.min(1, Math.max(near.age < 0.16 ? near.age - 0.02 : 0.16, near.age + ((i % 5) - 2) * 0.025)) } : {}), ...held }, world, sex, deck));
 }
 
 export type Part = 'people' | 'horns' | 'tusks' | 'fins' | 'fur' | 'hair' | 'hairInk' | 'head' | 'eyes' | 'iris' | 'brows' | 'nose' | 'mouth' | 'beard' | 'skin' | 'weight' | 'mood' | 'ear' | 'hats' | 'glasses' | 'jewels' | 'marks' | 'more' | 'top' | 'coat' | 'bottom' | 'shoes' | 'held' | 'worn' | 'pose' | 'posture' | 'chair';
 /** what she can change, in the order a reader notices. `spot` = where a press on the picture finds it; `close` = how far its small pictures are cut to the head; `cut` = the stretch of a figure they show; `sorts` = which extras */
-export interface PartDef { id: Part; spot?: Spot | 'head' | 'bottom' | 'shoes' | 'held' | 'chair'; close?: number | null; /** a small part of the face: its pictures are cut to the face */ near?: boolean; cut?: Cut; sorts?: readonly string[] }
+export interface PartDef { /** which of the four groups it stands in (left out: the head) */ group?: 'face' | 'body' | 'wear' | 'last'; id: Part; spot?: Spot | 'head' | 'bottom' | 'shoes' | 'held' | 'chair'; close?: number | null; /** a small part of the face: its pictures are cut to the face */ near?: boolean; cut?: Cut; sorts?: readonly string[] }
+// four groups, a hair of room between them and no headings: the head, the face, the body, and what they wear on it (Fable, Dec 27, 5:30 am)
 export const FACE_PARTS: readonly PartDef[] = [
-  { id: 'hair', spot: 'hair' }, { id: 'hairInk' }, { id: 'head', close: 1.12 }, { id: 'eyes', spot: 'eyes', near: true }, { id: 'iris', near: true }, { id: 'brows', spot: 'brows', near: true }, { id: 'nose', spot: 'nose', near: true },
-  { id: 'mouth', spot: 'mouth', near: true }, { id: 'beard', spot: 'beard', near: true }, { id: 'skin', spot: 'skin', close: 1.15 }, { id: 'weight', close: 1.15 }, { id: 'mood', close: 1.3 }, { id: 'ear', spot: 'ear', near: true },
-  { id: 'horns' }, { id: 'tusks' }, { id: 'fins' }, { id: 'fur' },
-  { id: 'hats', sorts: ['Hats'] }, { id: 'glasses', sorts: ['Glasses'], close: 1.35 }, { id: 'jewels', sorts: ['Jewels'] }, { id: 'marks', sorts: ['Marks'], near: true }, { id: 'more', sorts: ['Worn', 'Aids', 'Masks', 'Not Human'] },
-  { id: 'top', spot: 'coat' }, { id: 'coat' },
+  { id: 'hair', spot: 'hair' }, { id: 'hairInk' }, { id: 'head', close: 1.12 }, { id: 'skin', spot: 'skin', close: 1.15 }, { id: 'ear', spot: 'ear', near: true }, { id: 'horns' }, { id: 'tusks' }, { id: 'fins' }, { id: 'fur' },
+  { id: 'eyes', spot: 'eyes', near: true, group: 'face' }, { id: 'iris', near: true, group: 'face' }, { id: 'brows', spot: 'brows', near: true, group: 'face' }, { id: 'nose', spot: 'nose', near: true, group: 'face' },
+  { id: 'mouth', spot: 'mouth', near: true, group: 'face' }, { id: 'beard', spot: 'beard', near: true, group: 'face' }, { id: 'mood', close: 1.3, group: 'face' },
+  { id: 'weight', close: 1.15, group: 'body' }, { id: 'top', spot: 'coat', group: 'body' }, { id: 'coat', group: 'body' },
+  { id: 'hats', sorts: ['Hats'], group: 'wear' }, { id: 'glasses', sorts: ['Glasses'], close: 1.35, group: 'wear' }, { id: 'jewels', sorts: ['Jewels'], group: 'wear' }, { id: 'marks', sorts: ['Marks'], near: true, group: 'wear' }, { id: 'more', sorts: ['Worn', 'Aids', 'Masks', 'Not Human'], group: 'wear' },
 ];
 const EVERY_WHOLE: readonly PartDef[] = [
-  { id: 'top', spot: 'top', cut: [0.1, 0.66] }, { id: 'coat', spot: 'coat', cut: [0.1, 0.8] }, { id: 'bottom', spot: 'bottom', cut: [0.42, 1.02] }, { id: 'shoes', spot: 'shoes', cut: [0.7, 1.02] }, { id: 'held', spot: 'held', cut: [0.16, 0.86] },
-  { id: 'worn' }, { id: 'pose' }, { id: 'posture' }, { id: 'chair' }, { id: 'hats', sorts: ['Hats'], spot: 'head', cut: [-0.03, 0.3, 0.3] }, { id: 'hair', cut: [-0.03, 0.3, 0.3] }, { id: 'weight' }, { id: 'skin', cut: [-0.03, 0.42] },
+  { id: 'hair', cut: [-0.03, 0.3, 0.3] }, { id: 'skin', cut: [-0.03, 0.42] },
+  { id: 'weight', group: 'body' }, { id: 'top', spot: 'top', cut: [0.1, 0.66], group: 'body' }, { id: 'coat', spot: 'coat', cut: [0.1, 0.8], group: 'body' }, { id: 'bottom', spot: 'bottom', cut: [0.42, 1.02], group: 'body' }, { id: 'shoes', spot: 'shoes', cut: [0.7, 1.02], group: 'body' },
+  { id: 'held', spot: 'held', cut: [0.16, 0.86], group: 'body' }, { id: 'pose', group: 'body' }, { id: 'posture', group: 'body' }, { id: 'chair', group: 'body' },
+  { id: 'hats', sorts: ['Hats'], spot: 'head', cut: [-0.03, 0.3, 0.3], group: 'wear' }, { id: 'worn', group: 'wear' },
 ];
 /** the whole figure's words; how they stand or sit only while it is kept (store/keptPerson.ts STANCE_KEPT) */
 export const WHOLE_PARTS: readonly PartDef[] = EVERY_WHOLE.filter((p) => STANCE_KEPT || !(STANCE as readonly string[]).includes(p.id));
 /** whom they are (a human, an elf, a wolf): first where others than humans live, last anywhere else (Fable, Dec 27, 5:05 am) */
 const PEOPLE: PartDef = { id: 'people', spot: 'people', cut: [-0.03, 0.42] };
+// what only others than humans carry: these words leave the row for somebody of Today (Fable, Dec 27, 5:30 am)
+const THEIRS: readonly Part[] = ['horns', 'tusks', 'fins', 'fur'];
 export const WEIGHTS: ReadonlyArray<{ value: number; word: 'facesGaunt' | 'facesLean' | 'facesEven' | 'facesStout' | 'facesVeryStout' }> = [
   { value: -1, word: 'facesGaunt' }, { value: -0.5, word: 'facesLean' }, { value: 0, word: 'facesEven' }, { value: 0.6, word: 'facesStout' }, { value: 1, word: 'facesVeryStout' },
 ];
@@ -151,7 +157,8 @@ export function rowsFor(who: Who | null, p: PartDef): readonly Row[] {
 /** the words that stand for this person in this look: those with more than one thing to choose (an empty list: not for this person) */
 export function partsFor(look: Look, who: Who | null, world: World = 'any'): PartDef[] {
   const list = look === 'face' ? FACE_PARTS : WHOLE_PARTS, first = world === 'road' || !!who?.people;
-  return (first ? [PEOPLE, ...list] : [...list, PEOPLE]).filter((p) => p.id === 'weight' || rowsFor(who, p).length > 1);
+  const stands = (p: PartDef) => !THEIRS.includes(p.id) || first || (!!who?.[p.id] && who[p.id] !== 'none');
+  return (first ? [PEOPLE, ...list] : [...list, { ...PEOPLE, group: 'last' as const }]).filter((p) => stands(p) && (p.id === 'weight' || rowsFor(who, p).length > 1));
 }
 const EXTRA_PART = (p: PartDef) => !!p.sorts || p.id === 'worn';
 /** whether she chose something of this word by hand (it stays on the next throw) */

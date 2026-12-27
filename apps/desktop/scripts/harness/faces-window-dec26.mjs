@@ -78,7 +78,10 @@ await withHarness(async (app) => {
   ok('FW1: "faces" lists it first; nine to fifteen walk in, each drawn and each said in one line', first === 'faces' && walk.n >= 9 && walk.n <= 15 && ink.length === walk.n && ink.every((x) => x.n > 200) && walk.lines.every((l) => l && l.split(', ').length >= 7), { first, walk: { n: walk.n, line: walk.lines[0] }, ink: ink.slice(0, 3) });
   await frame('walk-machina-1366');
 
-  const who = F.walkIn(Math.floor(SEED * 1e6), {}, F.howMany(walk.w, walk.h).n)[2];
+  // SUPERSEDED (Fable, Dec 27, 5:30 am: the first throw deals from the worlds already here, which the window says). The former line, verbatim:
+  //> const who = F.walkIn(Math.floor(SEED * 1e6), {}, F.howMany(walk.w, walk.h).n)[2];
+  const deck = (await ev("document.querySelector('.wz-faces-walkbox').getAttribute('data-faces-deck')")).split(' ');
+  const who = F.walkIn(Math.floor(SEED * 1e6), {}, F.howMany(walk.w, walk.h).n, 'any', deck)[2];
   await pressAt('[data-faces-person="2"]');
   await sleep(500);
   const one = await ev("({ view: document.querySelector('[data-faces-window]')?.getAttribute('data-view'), words: document.querySelectorAll('[data-faces-part]').length, part: document.querySelector('[data-faces-part][aria-pressed=\"true\"]')?.getAttribute('data-faces-part'), picks: document.querySelectorAll('[data-faces-pick]').length, mine: document.querySelectorAll('[data-faces-pick][aria-pressed=\"true\"]').length, line: document.querySelector('[data-faces-big]')?.getAttribute('aria-label') })");

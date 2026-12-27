@@ -4,6 +4,7 @@
 //   PP3 Human gives the same person back
 //   PP4 Today's clothes go on under From Everywhere and On the Day, right after Today
 //   PP5 a wolf is kept: the Card holds the people's name, and their face shows
+//   PP6 the words stand in four groups; Horns, Tusks, Fins and Fur are not in the row for somebody of Today (5:30 am)
 // Run: node scripts/harness/faces-peoples-dec27.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 5;
+const checks = [], EXPECTED = 6;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const T = '2026-04-01T00:00:00.000Z';
 const boxes = [{ id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: T, cardKindDef: { id: 'person', name: 'Person', fields: [{ id: 'portrait', name: 'Portrait', type: 'link' }] } },
@@ -47,6 +48,7 @@ await withHarness(async (app) => {
   await pressAt('[data-faces-world="today"]', 1500);
   await pressAt('[data-faces-person="1"]');
   const today = await parts();
+  const gaps = await ev("[...document.querySelectorAll('[data-faces-part][data-gap]')].map((b) => b.getAttribute('data-faces-part'))");
   await pressAt('[data-faces-part="top"]', 1500);
   const headings = await ev("[...document.querySelectorAll('[data-faces-sort]')].map((b) => b.textContent)");
   const t = headings.indexOf('Today'), lands = headings.indexOf('From Everywhere'), day = headings.indexOf('On the Day');
@@ -80,6 +82,8 @@ await withHarness(async (app) => {
   const drawn = await until("!!document.querySelector('[data-box-id=\"fen\"] [data-bc-face=\"person\"] svg[data-face] image')", 'the face on the Card', 15000);
   ok('PP5: a wolf is kept: the Card holds the people\'s name, and their face shows', kept?.people === 'wolf' && drawn, { kept: kept && { people: kept.people, fur: kept.fur }, drawn });
   await frame('kept-wolf-1366');
+  const theirs = ['horns', 'tusks', 'fins', 'fur'], ids = today.map((p) => p[0]);
+  ok('PP6: four groups, the face, the body and what they wear each begun by a hair of room; no Horns, Tusks, Fins or Fur for somebody of Today', J(gaps) === J(['eyes', 'weight', 'hats', 'people']) && !theirs.some((t) => ids.includes(t)), { gaps, today: ids });
 });
 const fails = checks.filter((c) => !c).length + (checks.length === EXPECTED ? 0 : 1);
 console.log(fails ? `\nFACES-PEOPLES VERIFY: FAIL - ${fails}/${EXPECTED} failed` : `\nFACES-PEOPLES VERIFY: PASS (${checks.length} checks)`);

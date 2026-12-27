@@ -12,3 +12,7 @@ export const hereFor = (people: readonly Who[]): boolean => missing(people.flatM
 export const readyFor = (people: readonly Who[]): Promise<void> => bring(people.flatMap(need));
 export const allHere = (): boolean => missing(Object.keys(WORLDS)).length === 0;
 export const bringAll = (): Promise<void> => bring(Object.keys(WORLDS));
+/** the worlds here now */
+export const hereWorlds = (): string[] => Object.keys(WORLDS).filter(has);
+export const hasWorld = (w: string): boolean => has(w);
+export const bringWorlds = bring;

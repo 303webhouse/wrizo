@@ -10,7 +10,7 @@ import { faceValue } from '../../store/keptPerson';
 import { whisperLine } from '../../store/voiceWall';
 import type { DiceUndo } from '../dice/host';
 import { draw, INNER, places, words, WORLDS, type Hand, type Light, type Who } from '../../people/core';
-import { allHere, bringAll } from './kitPieces';
+import { bringAll, bringWorlds, hasWorld, hereWorlds } from './kitPieces';
 import { canKeepHand, castHandOf, HANDS_OPEN, keepCastHand } from '../../store/castHand';
 import { drawFigure, figurePlaces } from '../../people/figure';
 import { holdUndo } from './keptUndo';
@@ -145,10 +145,15 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
   };
   const takeBack = () => { kept?.undo(); setKept(null); big.current?.focus({ preventScroll: true }); };
   const grid = howMany(room[0], room[1], look);
-  // the worlds come when the window does (the dice deal from any of them; who a number is must not change as they arrive)
-  const [kit, setKit] = useState(allHere);
-  useEffect(() => { let on = true; if (!kit) void bringAll().then(() => { if (on) setKit(true); }); return () => { on = false; }; }, [kit]);
-  const walk = !room[0] || !kit ? [] : seed === from.seed ? walkNear(seed, from.said, chosen, grid.n, world) : walkIn(seed, chosen, grid.n, world);
+  // nobody waits (Fable, Dec 27, 5:30 am): a throw deals from what is here when it is thrown, and the others come while she looks, so a world that arrives never changes who stands there. A world she asks for by
+  // name is waited for (Today is its own two files)
+  const [, setArrived] = useState(0);
+  const arrived = () => setArrived((n) => n + 1);
+  useEffect(() => { let on = true; void bringAll().then(() => { if (on) arrived(); }); return () => { on = false; }; }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const needsOf = (w: World) => (w === 'today' ? ['everywhere'] : w === 'any' ? [] : [w]);
+  const waiting = needsOf(world).some((w) => !hasWorld(w));
+  const deck = useMemo(hereWorlds, [seed, world, waiting]);
+  const walk = !room[0] || waiting ? [] : seed === from.seed ? walkNear(seed, from.said, chosen, grid.n, world, deck) : walkIn(seed, chosen, grid.n, world, deck);
   const list = who ? partsFor(look, who, world) : [];
   // what a part is called for them (a wolf's Fur Color), else the app's word
   const called = (p: Part): string => (who ? words(who)[p] : undefined) ?? t(PART_WORD[p]);
@@ -214,11 +219,11 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
             <div className="wz-faces-ask">
               <p>{t('facesWho')}<small>{t(Object.keys(chosen).length ? 'facesHeld' : 'facesWhoSub')}</small></p>
               <span className="wz-faces-worlds" ref={worldRow} role="group" aria-label={t('facesWorld')}>
-                {worlds().map((w) => <button key={w} type="button" className="wz-faces-chip" data-faces-world={w} aria-pressed={world === w} onClick={() => { setWorld(w); setSeed((s) => s + 1); }}>{w === 'any' ? t('facesAnyone') : WORLDS[w]}</button>)}
+                {worlds().map((w) => <button key={w} type="button" className="wz-faces-chip" data-faces-world={w} aria-pressed={world === w} onClick={() => { setWorld(w); setSeed((s) => s + 1); void bringWorlds(needsOf(w)).then(arrived); }}>{w === 'any' ? t('facesAnyone') : WORLDS[w]}</button>)}
                 {Object.keys(chosen).length > 0 && <button type="button" className="wz-faces-chip" data-faces-over="" onClick={startOver}>{t('facesStartOver')}</button>}
               </span>
             </div>
-            <div className="wz-faces-walkbox" ref={walkBox}>
+            <div className="wz-faces-walkbox" ref={walkBox} data-faces-deck={deck.join(' ')}>
               <div className="wz-faces-nine" data-faces-walk="" role="group" aria-label={t('facesWho')} style={{ gridTemplateColumns: `repeat(${grid.across}, 1fr)`, gridTemplateRows: `repeat(${grid.rows}, 1fr)` }} onKeyDown={arrows}>
                 {walk.map((w, i) => <button key={`${seed}-${world}-${i}`} type="button" className="wz-faces-face" data-faces-person={i} tabIndex={i === 0 ? 0 : -1} aria-label={say(w)} onClick={() => take(w)}><Face who={w} light={light} hand={hand} whole={look === 'whole'} /></button>)}
               </div>
@@ -244,7 +249,7 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
             </div>
             <div className="wz-faces-side">
               <div className="wz-faces-parts" ref={partRow} role="group" aria-label={t('facesParts')}>
-                {list.map((p) => <button key={p.id} type="button" className="wz-faces-chip" data-faces-part={p.id} aria-pressed={now?.id === p.id} data-held={isChosen(p, chosen) || undefined} onClick={() => choose(p.id)}>{called(p.id)}</button>)}
+                {list.map((p, i) => <button key={p.id} type="button" className="wz-faces-chip" data-faces-part={p.id} data-gap={(i > 0 && (p.group ?? 'head') !== (list[i - 1]!.group ?? 'head')) || undefined} aria-pressed={now?.id === p.id} data-held={isChosen(p, chosen) || undefined} onClick={() => choose(p.id)}>{called(p.id)}</button>)}
               </div>
               {sorted && now && (
                 <div className="wz-faces-sorts" ref={sortRow} role="group" aria-label={called(now.id)}>

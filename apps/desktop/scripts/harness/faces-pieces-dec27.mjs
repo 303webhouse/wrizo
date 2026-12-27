@@ -2,6 +2,7 @@
 //   PC1 a Board with one person of The Court: their face shows, and of the worlds' files only The Court's was fetched
 //   PC2 the window brings the rest and walks them in; The Drawing Room is offered, and there is no word 'Everywhere'
 //   PC3 Today is one world: of its throws, a third are dealt from the first Today and the others from everywhere
+//   PC4 nobody waits: with no world's file to be had, the window still walks people of Today in (Fable, Dec 27, 5:30 am)
 // Run: node scripts/harness/faces-pieces-dec27.mjs (from apps/desktop, after the web build).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +16,7 @@ const built = await esbuild.build({ stdin: { contents: "import './people/cast.js
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 3;
+const checks = [], EXPECTED = 4;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 
 const T = '2026-04-01T00:00:00.000Z';
@@ -59,6 +60,20 @@ await withHarness(async (app) => {
   const chips = await ev("[...document.querySelectorAll('[data-faces-world]')].map((x) => x.textContent)");
   ok('PC2: the window brings the rest and walks them in; The Drawing Room is offered, and there is no word Everywhere', walked && listed[0] === 'faces' && all.length >= 7 && chips.includes('The Drawing Room') && !chips.some((c) => /everywhere/i.test(c)), { all, chips, findUp, listed });
   await frame('walk-machina-1366');
+
+  // no world's file to be had: the walk stands all the same, dealt from what came with the window
+  await app.key('Escape'); await sleep(400);
+  await app.cdp('Network.enable'); await app.cdp('Network.setBlockedURLs', { urls: ['*world-*'] });
+  await app.reload(); await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams once more', 40000);
+  await ev("window.wrizoCreateJournalPage({ id: 'pg', text: 'Ada came in.', source: 'page', origin: 'loose', createdAt: '2026-04-01T00:00:00.000Z' }); window.wrizoFlushNow(); null");
+  await ev("location.hash = '#/page/pg'; null"); await until("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 'the page', 60000); await sleep(1500);
+  await app.keyCombo('k'); await until("!!document.querySelector('[data-find-q]')", 'Find', 8000);
+  await app.cdp('Input.insertText', { text: 'faces' }); await sleep(900); await app.key('Enter');
+  const stood = await until("!!document.querySelector('[data-faces-window] [data-faces-person]')", 'the window with no worlds', 30000);
+  await sleep(900);
+  const alone = await ev("({ deck: document.querySelector('.wz-faces-walkbox')?.getAttribute('data-faces-deck'), n: document.querySelectorAll('[data-faces-person]').length })");
+  ok('PC4: nobody waits: with no world\'s file to be had, the window still walks people of Today in', stood && alone.deck === 'today' && alone.n >= 9, alone);
+  await app.cdp('Network.setBlockedURLs', { urls: [] });
 
   // the clothes of each throw are the deal of the world its place in the line gives
   const dealt = (seed, world) => F.dress(seed, world, { age: F.roll(seed, { world }).age }).top;
