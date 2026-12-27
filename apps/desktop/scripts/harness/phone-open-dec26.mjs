@@ -15,7 +15,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-phone-open');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
-const WANT = 6;
+const WANT = 9;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])) };
@@ -26,6 +26,8 @@ const card = (id, text, y, h) => ({ id, kind: 'text', x: 0.05, y, w: 0.5, h: 0.2
 const loose = (id, text, h, more = {}) => ({ id, text, projectId: null, source: 'page', origin: 'loose', createdAt: ago(h + 1), updatedAt: ago(h), ...more });
 put('journalEntries', { id: 'b-harbor', pageType: 'board', text: 'Harbor', projectId: null, boxes: [card('c1', 'The tide book is wrong on two days.', 0.05, 30), card('c2', 'Lamp oil under the stairs.', 0.3, 30)], source: 'page', origin: 'loose', createdAt: ago(40), updatedAt: ago(30) });
 put('journalEntries', loose('p-lamp', 'The ferryman counts heads twice, going out and coming back.\n\nAt low water the causeway shows its stones.', 3));
+put('journalEntries', { id: 'b-mobile', pageType: 'board', text: 'Mobile', projectId: null, boxes: [{ ...card('c-lost', 'The lost print.', 0.05, 200), file: 'file:never-there' }], source: 'page', origin: 'loose', createdAt: ago(300), updatedAt: ago(200) });
+const FILES = new Map();   // what she sent
 put('journalEntries', loose('p-draw', '', 5, { strokes: [{ points: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: 0.1 + i * 0.08, y: 0.1 + (i % 3) * 0.06, p: 0.5, t: i * 20 })) }] }));
 for (let i = 0; i < 8; i += 1) put('journalEntries', loose(`p-old-${i}`, `Old leaf number ${i}: the harbor at night.`, 100 + i));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -34,8 +36,9 @@ function serve() {
   const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
   const server = http.createServer(async (req, res) => {
     const p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
-    let body = '';
-    for await (const chunk of req) body += chunk;
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = Buffer.concat(chunks).toString();
     if (p === '/auth/signup-status') return send(res, 200, { open: true });
     if (p.startsWith('/auth/')) return send(res, 200, { id: 'main', email: '', name: 'main' });
     if (p === '/api/sync') {
@@ -45,7 +48,8 @@ function serve() {
       return send(res, 200, { serverTime: stamp(), pull: Object.fromEntries(COLLECTIONS.map((c) => [c, [...A.rows[c].values()].filter((v) => !since || v.at > since).map((v) => v.row)])), rejected: [] });
     }
     if (p.startsWith('/api/card-held/')) { const id = p.slice('/api/card-held/'.length); return send(res, 200, { held: A.rows.journalEntries.has(id) || [...A.rows.journalEntries.values()].some((v) => (v.row.boxes ?? []).some((b) => b.id === id)) }); }
-    if (p.startsWith('/api/file/') && req.method === 'PUT') return send(res, 201, { id: p.slice('/api/file/'.length) });
+    if (p.startsWith('/api/file/') && req.method === 'PUT') { FILES.set(p, Buffer.concat(chunks)); return send(res, 201, { id: p.slice('/api/file/'.length) }); }
+    if (p.startsWith('/api/file/') && FILES.has(p)) { res.writeHead(200, { 'content-type': 'image/png' }); return res.end(FILES.get(p)); }
     if (p === '/api/prefs') return send(res, 200, { prefs: { deskTheme: { id: theme, at: new Date().toISOString() } } });
     if (p === '/api/rail') return send(res, 200, { rail: null });
     if (p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
@@ -109,7 +113,18 @@ try {
     await tap('[data-open-tile="p-lamp"]', 1200);
     const went = await js("({ hash: location.hash, panel: !!document.querySelector('[data-open-panel]'), text: (document.querySelector('.mc-page')?.textContent || '').includes('ferryman') })");
     ok('O6 a press on one opens it and puts the Menu away', went.hash.startsWith('#/doc/p-lamp') && !went.panel && went.text, went);
-    for (const look of ['plateau', 'flux', 'nomad']) { theme = look; await openAt('/m/?anew#/notes'); await openMenu(); await frame(`open-${look}`); }
+    const lost = await js("(() => { const e = document.querySelector('[data-open-tile=\"c-lost\"]'); if (!e) { return null; } e.scrollIntoView(); const i = e.querySelector('img'); return { broken: !!i && i.complete && i.naturalWidth === 0, sheet: e.querySelector('.mc-pcs')?.textContent.trim() }; })()");
+    await openAt('/m/?anew#/notes'); await openMenu();
+    const first = await js("(() => { const i = document.querySelector('[data-open-tile] .mc-pcs img'); return i ? { ok: i.complete && i.naturalWidth > 0 } : null; })()");
+    ok('O7 her picture is drawn; one that cannot be had shows her words, never a broken picture', first?.ok && lost && !lost.broken && /lost print/.test(lost.sheet || ''), { first, lost });
+    const inks = {}, solid = {};
+    for (const look of ['plateau', 'flux', 'nomad']) {
+      theme = look; await openAt('/m/?anew#/notes'); await openMenu(); await frame(`open-${look}`);
+      inks[look] = await js("(() => { const n = (c) => (c.match(/[\\d.]+/g) || []).map(Number); const lum = (c) => { const [r, g, b] = c.slice(0, 3).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const cv = document.querySelector('[data-open-tile=\"p-draw\"] canvas'); if (!cv) { return null; } let at = cv.parentElement, bg = [0, 0, 0, 0]; while (at && !(bg.length === 3 || bg[3] > 0.5)) { bg = n(getComputedStyle(at).backgroundColor); at = at.parentElement; } const a = lum(n(getComputedStyle(cv).color)), b = lum(bg); return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10; })()");
+      solid[look] = await js("(() => { const p = document.querySelector('[data-open-panel]'); if (!p) { return null; } const c = (getComputedStyle(p).backgroundColor.match(/[\\d.]+/g) || []).map(Number); return c.length === 3 || c[3] === 1; })()");
+    }
+    ok('O8 her drawing shows on its sheet in every look', Object.values(inks).every((v) => v >= 3), inks);
+    ok('O9 what she can open stands on the room\'s own ground: nothing under it shows through', Object.values(solid).every((v) => v === true), solid);
   });
 } catch (e) { console.log(`FAIL  the walk stopped: ${e.message}`); } finally { server.close(); }
 
