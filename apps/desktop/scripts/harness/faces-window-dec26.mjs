@@ -43,9 +43,9 @@ await withHarness(async (app) => {
     await until("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 'the page', 60000);
     await sleep(1500);
     // her caret at the end of her line: the editor's first focus sets it at the start by itself, so she focuses, waits, then stands where she means to
-    await ev("document.querySelector('.forward-only-editor').focus(); null"); await sleep(600);
-    await ev("(() => { const r = document.querySelector('.forward-only-editor .wz-row'); const g = document.createRange(); g.selectNodeContents(r); g.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(g); return true; })()");
-    await sleep(400);
+    const end = await ev("(() => { const r = document.querySelector('.forward-only-editor .wz-row'); const g = document.createRange(); g.selectNodeContents(r); const all = g.getClientRects(), last = all[all.length - 1]; return last ? [last.right + 4, last.top + last.height / 2] : null; })()");
+    if (end) await press(end[0], end[1]);
+    await sleep(600);
   };
   const caretAt = () => ev("(() => { const r = document.querySelector('.forward-only-editor .wz-row'), s = getSelection(); if (!r || !s.anchorNode || !r.contains(s.anchorNode)) return null; const g = document.createRange(); g.selectNodeContents(r); g.setEnd(s.anchorNode, s.anchorOffset); return g.toString().length; })()");
   const openFaces = async () => {

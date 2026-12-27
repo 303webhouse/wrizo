@@ -35,7 +35,7 @@ await withHarness(async (app) => {
     return true;
   };
   const stored = () => ev("(() => { const b = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'board-cast')?.boxes ?? []).filter((x) => !x.deletedAt); return { ilse: b.find((x) => x.id === 'ilse')?.fields?.portrait ?? null, others: b.filter((x) => x.kind === 'text' && x.id !== 'ilse').map((x) => ({ id: x.id, portrait: x.fields?.portrait ?? null })) }; })()");
-  const flush = async () => { await ev('window.wrizoFlushNow?.(); null'); await sleep(400); };
+  const flush = async () => { await sleep(2600); await ev('window.wrizoFlushNow?.(); null'); await sleep(300); };   // the Board saves on its own clock first (the Silhouettes checks' wait)
   const board = async () => { await ev("location.hash = '#/'; null"); await sleep(300); await ev("location.hash = '#/page/board-cast'; null"); await until("!!document.querySelector('[data-box-id=\"ilse\"]')", 'the Board'); await sleep(900); };
   const openCard = async () => {
     const at = await ev("(() => { const r = document.querySelector('[data-box-id=\"ilse\"]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 14) }; })()");
