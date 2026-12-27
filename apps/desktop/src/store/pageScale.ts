@@ -127,9 +127,22 @@ export const middleAt = (winW: number): boolean => winW >= NARROW_W && winW <= S
 /** At rest at a middle size: 16 px letters where the stage holds the sheet with its two lanes; never under the size it had. */
 export const middleRestFor = (k: number, stageW: number, winW: number): number => (middleAt(winW) && stageW > 0 ? Math.max(k, Math.min(TYPE_SCALE, (stageW - 2 * MIDDLE_LANE) / PAGE_W_BASE)) : k);
 /** A menu at a middle size. `marginIn`: the Page's margin in page inches; her words' own column is what may not be covered. */
-export function middleYieldFor(centre: number, k: number, leftLimit: number | null, rightLimit: number | null, marginIn: number, winW: number, railRight: number): { k: number; shift: number; over: boolean } {
+// ONE MENU, AND THE WINDOW HAS THE ROOM (Fable, Dec 27, 1:30; Nick's "flush against the pages edge, not overlapping it"): the whole sheet gives way as far as the window goes, the far side's icons keeping their lane, so the
+// open menu's icons stand flush against it. Where that leaves it short by no more than three hundredths of its own size it is painted that much smaller and stands whole (1:59); where it would take more it keeps its size,
+// gives way as far as it can and the menu lies on the margin. Her words are free in any case.
+export const WHOLE_SHORT = 0.97;
+export function middleYieldFor(centre: number, k: number, leftLimit: number | null, rightLimit: number | null, marginIn: number, winW: number, railRight: number, lane = 0): { k: number; shift: number; over: boolean } {
   const m = Math.max(0, marginIn) * LETTER_IN_BASE - 6;   // her words' column begins this far inside the sheet (page px), with a breath kept beside it
   if (leftLimit == null && rightLimit == null) return { k, shift: 0, over: false };
+  if (lane > 0 && (leftLimit == null) !== (rightLimit == null)) {
+    const rail = Math.max(0, railRight), room = leftLimit != null ? winW - lane - leftLimit : (rightLimit as number) - (rail + lane);
+    const q = PAGE_W_BASE * k > room && room >= WHOLE_SHORT * PAGE_W_BASE * k ? room / PAGE_W_BASE : k, half = (PAGE_W_BASE * q) / 2;
+    let shift: number;
+    if (leftLimit != null) shift = Math.max(Math.max(0, leftLimit - (centre - half + m * q)), Math.min(leftLimit - (centre - half), winW - lane - (centre + half)));
+    else shift = Math.min(Math.min(0, (rightLimit as number) - (centre + half - m * q)), Math.max((rightLimit as number) - (centre + half), rail + lane - (centre - half)));
+    const l = centre + shift - half + m * q, r = centre + shift + half - m * q;
+    if (r <= winW - MIDDLE_LANE + 0.5 && l >= rail + RAIL_CLEAR - 0.5) return { k: q, shift, over: false };
+  }
   for (let q = k; q > k * YIELD_FLOOR; q -= .01) {
     const half = (PAGE_W_BASE * q) / 2, lo = leftLimit == null ? -Infinity : leftLimit - (centre - half + m * q), hi = rightLimit == null ? Infinity : rightLimit - (centre + half - m * q);
     const shift = Math.min(Math.max(0, lo), Infinity) + Math.min(0, hi), l = centre + shift - half, r = centre + shift + half;
