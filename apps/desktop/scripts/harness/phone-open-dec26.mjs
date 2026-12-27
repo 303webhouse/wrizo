@@ -113,6 +113,7 @@ try {
     await tap('[data-open-tile="p-lamp"]', 1200);
     const went = await js("({ hash: location.hash, panel: !!document.querySelector('[data-open-panel]'), text: (document.querySelector('.mc-page')?.textContent || '').includes('ferryman') })");
     ok('O6 a press on one opens it and puts the Menu away', went.hash.startsWith('#/doc/p-lamp') && !went.panel && went.text, went);
+    await openMenu();   // (the one above went to a Page: the list is opened again)
     const lost = await js("(() => { const e = document.querySelector('[data-open-tile=\"c-lost\"]'); if (!e) { return null; } e.scrollIntoView(); const i = e.querySelector('img'); return { broken: !!i && i.complete && i.naturalWidth === 0, sheet: e.querySelector('.mc-pcs')?.textContent.trim() }; })()");
     await openAt('/m/?anew#/notes'); await openMenu();
     const first = await js("(() => { const i = document.querySelector('[data-open-tile] .mc-pcs img'); return i ? { ok: i.complete && i.naturalWidth > 0 } : null; })()");
