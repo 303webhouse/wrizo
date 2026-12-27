@@ -9,10 +9,20 @@ import { routeForEntry } from '../store/routeForEntry';
 import { afterTrash, setPageTrashed, usePageTrashed } from '../store/pageTrashed';
 import { isUndoKey } from '../reorg/trashNote';
 
+/** The address names another place already: whoever threw this Page away took her there first (the Undo of a Page made from her notes), and on a slow machine this one is only still drawn. Sending her on from here
+ *  as well would take her away from where she was put (seen Dec 26: Undo left her on some other Page of the Project instead of her notes). */
+function goneOn(id: string): boolean {
+  const { hash } = window.location;
+  if (!hash.startsWith('#/')) return false;
+  const at = /^#\/page\/([^/?#]+)/.exec(hash)?.[1];
+  return at !== id && at !== encodeURIComponent(id) && at !== 'new';
+}
+
 /** Drawn where a Page that is in the Trash would have been: she is sent on, and the line is raised. A Page that is not there at all goes to the front door, as before. */
 export function GoneHere({ id }: { id: string }) {
-  const gone = useMemo(() => afterTrash(id), [id]);
+  const gone = useMemo(() => (goneOn(id) ? null : afterTrash(id)), [id]);
   useEffect(() => { if (gone) setPageTrashed(gone); }, [gone]);
+  if (goneOn(id)) return null;
   return <Navigate to={gone?.to ?? '/'} replace />;
 }
 
