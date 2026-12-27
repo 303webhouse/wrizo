@@ -16,3 +16,17 @@ export const DAY: readonly DayLight[] = [
   { sun: sun(-1.22, 0.1), lit: by(lin('#C06A70'), 0.4), amb: by(lin('#A691AC'), 1.02), back: lin('#4A2434'), pan: 1.42 },
 ];
 export const SAND = lin('#F1D9B6'), PALE = lin('#FFFBF0'), HAZE = 2300;   // the sand's own color, her pan's, and how far off half of it is lost in the air
+
+// THE NIGHT, TOWARD MORNING. The sky from its top to the horizon, the light on the horizon in three bands (a color and its strength; how far up each reaches), what the land takes from it, how much of the stars is left. Her words stand on this sky: by the measure of
+// dawn.py they hold 8 to 1 in the middle of the window at every step, and 4 to 1 at the lowest line her cursor ever stands on. The first of the five is the hour's own (dunes.ts, glowAt).
+export interface NightLight { top: V3; mid: V3; low: V3; glow: [V3, V3, V3]; up: [number, number, number]; mul: V3; add: V3; stars: number }
+const night = (top: string, mid: string, low: string, g: [string, number][], up: [number, number, number], mul: V3, add: V3, stars: number): NightLight => ({ top: lin(top), mid: lin(mid), low: lin(low), glow: g.map(([c, k]) => by(lin(c), k)) as [V3, V3, V3], up, mul, add, stars });
+export const DAWN: readonly (NightLight | null)[] = [
+  null,
+  night('#090911', '#15111E', '#2C1F36', [['#B696B8', 0.46], ['#6A466C', 0.34], ['#38264A', 0.34]], [0.035, 0.12, 0.34], [0.8, 1.1, 1.9], [4, 5, 11], 0.85),
+  night('#0D0F1D', '#1E1930', '#3E2745', [['#F0A0A4', 0.8], ['#A85068', 0.42], ['#4A2A4E', 0.34]], [0.032, 0.1, 0.32], [0.95, 1.4, 2.7], [7, 8, 18], 0.6),
+  night('#121830', '#26213E', '#482E4B', [['#FFA56A', 1.1], ['#D06A50', 0.44], ['#54304A', 0.34]], [0.028, 0.085, 0.3], [1.1, 1.75, 3.3], [10, 10, 21], 0.35),
+  night('#19233F', '#2E2E4C', '#4C3850', [['#FFD690', 1.4], ['#EE9C58', 0.46], ['#5E3E4A', 0.34]], [0.024, 0.072, 0.28], [1.3, 2.05, 3.8], [16, 14, 25], 0.16),
+];
+/** By day, how much of the hour's own warmth is still laid over the light: each step brings its own. */
+export const HOUR = [1, 0.6, 0.3, 0.1, 0];

@@ -9,6 +9,7 @@ import { litCount } from './stars';
 import { isLifted, settle } from './calm';
 import { keepFinished, skyOf, type KeptGoal } from './keep';
 import { NEW_LAND } from './newLand';
+import { goalReached } from './turn';
 
 // HER PROGRESS, READ AT HER PAUSE (S3b; Fable's brief: "Typing comes first. Nothing Nomad draws (sky, sand, walk) may run on the typing path. Draw on its own layer, sleep while she types").
 // THE TYPING PATH: the app saves as she writes, and the store tells its listeners. Nomad's listener does ONE thing in that call: it stamps the time. (While the calm is lifted, and only then, it also
@@ -24,8 +25,6 @@ export interface Snapshot { pageId: string; words: number; state: GoalState; goa
 let changedAt = 0;
 let pending = false;
 let listening = false;
-/** How long since her words last changed: the app's "she is writing" mark stays until her mouse moves, and this does not. */
-export const sinceSheWrote = (): number => Date.now() - changedAt;
 // her Page as it was last read: its words, and (a Board) the stored list of its Cards, which is a new list at every write of them. Compared, never read.
 let seen: { id: string; text: string; cards: unknown } | null = null;
 function wrote(): boolean {
@@ -101,6 +100,7 @@ function take(goal: WritingGoal | null, force: boolean): void {
     moment = { goal: done, at: Date.now(), seed, figure: (holding.get(seed) ?? now.figure).name };
     keepFinished(now.pageId, { seed: moment.seed, section: now.section, figure: moment.figure });
     now.kept = skyOf(now.partIds);
+    goalReached();
   }
   publish({ ...now, moment });
 }

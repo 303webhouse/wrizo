@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useDistractionFree, useFlourishChosen } from '../../../store/flourish';
 import { prefersReducedMotion } from '../../../store/ambianceDial';
-import { dayPic, lie, warmAt } from '../../dunes';
+import { dayPic, lie } from '../../dunes';
 import { sandNow } from '../../duneRoom';
-import { sinceSheWrote, useProgress } from '../../progress';
+import { useProgress } from '../../progress';
+import { sinceALetter } from '../../../store/lastKey';
 import { seedParts } from '../../progressMath';
 import { useRoom } from '../../SkyLayer';
 import { wordsBox } from '../ground';
@@ -16,22 +17,25 @@ import { reach, readWalk, treadPixels, walkFor, type Mark, type Walks } from './
 // and another walk begins. The marks lie on a canvas of their own over the sand, so that they can go without the sand being touched. Nothing here runs while she types: a walk begun is stopped at her next letter and goes on at her next pause.
 const FILES: Record<number, () => Promise<{ default: Walks }>> = { 1536: () => import('./1536.json'), 1920: () => import('./1920.json'), 2560: () => import('./2560.json') };
 export const WALK_MS = 5600;
-const writing = (): boolean => sinceSheWrote() < 1200;
+const writing = (): boolean => sinceALetter() < 1200;
+const lightGoes = (): boolean => !!document.querySelector('.nomad-land-was');   // the light is moving on (nomad/turn.ts): a mark is pressed into what will stand
 const HUSH = 0.3;   // how much of a mark is left under her words
 
 interface Laid { key: string; marks: Mark[]; n: number; k: number; ox: number; oy: number }
 interface Line { key: string; runs: { d: string; from: number; long: number; hush: boolean }[]; w: number; h: number }
 
-/** The line along the marks she can see, in stretches: it breaks where a dune stands before the next, and is only a breath under her words. */
+/** The line along the marks she can see, in stretches: down the middle between left and right, a curve rather than a row of corners. It breaks where a dune stands before the next, and is only a breath under her words. */
 function lineOver(at: Laid, dpr: number): Line['runs'] {
-  const box = wordsBox(), runs: { p: [number, number][]; hush: boolean }[] = [], under = (x: number, y: number): boolean => !!box && x > box.l && x < box.r && y > box.t; let was: Mark | null = null;
-  for (const m of at.marks) {
-    const x = (at.ox + m.px * at.k) / dpr, y = (at.oy + m.py * at.k) / dpr, hush = under(x, y), last = runs[runs.length - 1], gone = was && Math.hypot(m.x - was.x, m.y - was.y) > 9 * (1 + m.far / 500);
-    if (!last || gone) runs.push({ p: [[x, y]], hush }); else { last.p.push([x, y]); if (hush !== last.hush) runs.push({ p: [[x, y]], hush }); }
-    was = m;
+  const box = wordsBox(), runs: { p: [number, number][]; hush: boolean }[] = [], under = (x: number, y: number): boolean => !!box && x > box.l && x < box.r && y > box.t, ends: { p: [number, number][] }[] = []; let was: Mark | null = null;
+  for (const m of at.marks) { const x = (at.ox + m.px * at.k) / dpr, y = (at.oy + m.py * at.k) / dpr; if (!was || Math.hypot(m.x - was.x, m.y - was.y) > 9 * (1 + m.far / 500)) ends.push({ p: [] }); ends[ends.length - 1]!.p.push([x, y]); was = m; }
+  for (const e of ends) {
+    // the middle of each step and the next, twice over: left and right fall together
+    let mid = e.p; for (let r = 0; r < 2; r += 1) mid = mid.length < 3 ? mid : [mid[0]!, ...mid.slice(1).map((q, i) => [(q[0] + mid[i]![0]) / 2, (q[1] + mid[i]![1]) / 2] as [number, number]), mid[mid.length - 1]!];
+    let open = false; for (const q of mid) { const hush = under(q[0], q[1]), last = runs[runs.length - 1]; if (!open || !last) { runs.push({ p: [q], hush }); open = true; continue; } last.p.push(q); if (hush !== last.hush) runs.push({ p: [q], hush }); }
   }
+  const curve = (p: [number, number][]): string => p.map(([x, y], n) => { if (!n) return `M${x.toFixed(1)} ${y.toFixed(1)}`; const nx = p[n + 1]; return nx ? `Q${x.toFixed(1)} ${y.toFixed(1)} ${((x + nx[0]) / 2).toFixed(1)} ${((y + nx[1]) / 2).toFixed(1)}` : `L${x.toFixed(1)} ${y.toFixed(1)}`; }).join('');
   const long = runs.map((r) => r.p.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - r.p[i - 1]![0], q[1] - r.p[i - 1]![1]) : 0), 0)), all = long.reduce((a, b) => a + b, 0) || 1; let sum = 0;
-  return runs.flatMap((r, i) => { const from = sum / all; sum += long[i]!; return r.p.length < 2 ? [] : [{ d: r.p.map(([x, y], n) => `${n ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(''), from, long: long[i]! / all, hush: r.hush }]; });
+  return runs.flatMap((r, i) => { const from = sum / all; sum += long[i]!; return r.p.length < 2 ? [] : [{ d: curve(r.p), from, long: long[i]! / all, hush: r.hush }]; });
 }
 
 export function NewWalk() {
@@ -53,21 +57,21 @@ export function NewWalk() {
     if (!day || !c || !sand) { if (c && !day) { c.width = 1; c.height = 1; laid.current = null; } return undefined; }
     const p = dayPic(sand.W), l = lie(p, sand.W, sand.H, 'top');
     void FILES[p.w]!().then((f) => {
-      if (off) return; const file = f.default, which = walkFor((s) => rng(seedOf(s)), page, goal, file.walks.length), key = [page, goal, which, sand.W, sand.H, sand.dpr, sand.minute, again].join('|');
+      if (off) return; const file = f.default, which = walkFor((s) => rng(seedOf(s)), page, goal, file.walks.length), key = [page, goal, which, sand.W, sand.H, sand.dpr, sand.minute, sand.step, again].join('|');
       if (laid.current?.key !== key) {
         c.width = Math.round(sand.W * sand.dpr); c.height = Math.round(sand.H * sand.dpr);
         laid.current = { key, marks: readWalk(file, which, p.w, p.h), n: 0, k: l.k * sand.dpr, ox: l.x * sand.dpr, oy: l.y * sand.dpr }; c.dataset.walk = String(which);
       }
-      const at = laid.current, ink = c.getContext('2d') as CanvasRenderingContext2D, want = moment ? at.marks.length : outBy(at.marks.length, frac), warm = warmAt(sand.minute), first = at.n === 0 && !moment, box = wordsBox();
+      const at = laid.current, ink = c.getContext('2d') as CanvasRenderingContext2D, want = moment ? at.marks.length : outBy(at.marks.length, frac), lights = [0, 1, 2, 3, 4].map((n) => (n === sand.step ? 1 : 0)), first = at.n === 0 && !moment, box = wordsBox();
       const one = (m: Mark): void => {
         const r = reach(m, at.k, at.ox, at.oy), x = Math.max(0, r.x), y = Math.max(0, r.y), w = Math.min(c.width, r.x + r.w) - x, h = Math.min(c.height, r.y + r.h) - y; if (w < 1 || h < 1) return;
-        const wx = (at.ox + m.px * at.k) / sand.dpr, wy = (at.oy + m.py * at.k) / sand.dpr, px = treadPixels(m, sand.ink.getImageData(x, y, w, h), { x, y }, at.k, at.ox, at.oy, [1, 0, 0, 0, 0], warm, box && wx > box.l && wx < box.r && wy > box.t ? HUSH : 1);
+        const wx = (at.ox + m.px * at.k) / sand.dpr, wy = (at.oy + m.py * at.k) / sand.dpr, px = treadPixels(m, sand.ink.getImageData(x, y, w, h), { x, y }, at.k, at.ox, at.oy, lights, sand.warm, box && wx > box.l && wx < box.r && wy > box.t ? HUSH : 1);
         const t = document.createElement('canvas'); t.width = w; t.height = h; t.getContext('2d')!.putImageData(px, 0, 0); ink.drawImage(t, x, y);
       };
       // those that were there when she came are laid at once, a few at a time; new ones one after another, as steps
       const pace = first || prefersReducedMotion() || want - at.n > 60 ? 0 : 85;
       const go = (): void => {
-        if (off || laid.current !== at) return; if (writing()) { timer.current = window.setTimeout(go, 400); return; }
+        if (off || laid.current !== at) return; if (writing() || lightGoes()) { timer.current = window.setTimeout(go, 400); return; }
         const until = performance.now() + 7; while (at.n < want) { one(at.marks[at.n]!); at.n += 1; if (pace || performance.now() > until) break; }
         c.dataset.marks = String(at.n); c.dataset.of = String(at.marks.length);
         if (at.n < want) timer.current = window.setTimeout(go, pace); else if (moment) { setLine({ key: key + moment.at, runs: lineOver(at, sand.dpr), w: sand.W, h: sand.H }); setGoing(true); }

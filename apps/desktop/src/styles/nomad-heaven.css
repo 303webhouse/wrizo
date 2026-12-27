@@ -35,8 +35,16 @@
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-prints[data-going]{ animation:nomad-s-go 1.7s ease-in 3s 1 both; }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-trace{ overflow:visible; filter:drop-shadow(0 0 3px rgba(214, 128, 24, .55)); animation:nomad-lines-out 5s linear 1 both; }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-trace path{ fill:none; stroke:#C4761B; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 1; animation:nomad-line-run calc(var(--long) * 2s) linear calc(var(--from) * 2s) 1 both; }
-:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-trace path[data-hush]{ stroke-opacity:.34; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-trace path[data-hush]{ stroke-opacity:.24; }
 @media (prefers-reduced-motion: reduce){
   :root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-trace path{ animation:none; }
   :root[data-nomad][data-nomad-land][data-theme='nomad'] :is(.nomad-trace, .nomad-prints[data-going]){ animation:nomad-s-go 1ms linear 4.8s 1 both; }
 }
+/* THE TURNING DAY (nomad/turn.ts, lights.ts, duneRoom.ts; off until she turns it on). At a goal the light that stood goes over seven seconds from the one that stands now; at the fifth, day and night cross whole */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-land-was{ animation:nomad-s-go 6.6s ease-in-out 1 both; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-foot-was{ position:fixed; inset:0; z-index:2; background-position:center bottom; background-repeat:no-repeat; pointer-events:none; animation:nomad-s-go 6.6s ease-in-out 1 both; }
+:root[data-nomad-turning]::view-transition{ pointer-events:none; }
+:root[data-nomad-turning]::view-transition-group(root), :root[data-nomad-turning]::view-transition-old(root), :root[data-nomad-turning]::view-transition-new(root){ animation-duration:4.5s; animation-timing-function:ease-in-out; }
+/* as the light goes down her ink and the quieter words with it go darker; as it comes up they go lighter: what she reads keeps its distance from what lies behind it */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light']:is([data-nomad-step='2'], [data-nomad-step='3'], [data-nomad-step='4']){ --nomad-ink:#1A160E; --nomad-muted:#43382A; --nomad-faint:#5E4F3A; --text-hi:#1A160E; --text-mid:#43382A; --text-low:#43382A; --ink-on-paper:#1A160E; --ink-on-paper-low:#43382A; --help:#43382A; --help-hi:#1A160E; --text-accent:#43382A; --accent-door:#43382A; --accent-rest:#43382A; --signal-live:#43382A; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='dark']:is([data-nomad-step='2'], [data-nomad-step='3'], [data-nomad-step='4']){ --nomad-ink:#FFF8EC; --nomad-muted:#E3CFC0; --nomad-faint:#C2A898; --text-hi:#FFF8EC; --text-mid:#E3CFC0; --text-low:#E3CFC0; --ink-on-paper:#FFF8EC; --ink-on-paper-low:#E3CFC0; --help:#E3CFC0; --help-hi:#FFF8EC; --text-accent:#E3CFC0; --accent-door:#E3CFC0; --accent-rest:#E3CFC0; --signal-live:#E3CFC0; }

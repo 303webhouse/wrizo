@@ -65,7 +65,7 @@ const SUN = 0.55;   // and where along it the light is
 export const nightHorizon = (W: number, H: number): number => { const p = nightPic(W), l = lie(p, W, H, 'foot'); return (l.y + HOR * p.h * l.k) / H; };
 
 // ---------------------------------------------------------------- the night sky, in linear light
-const TOP = lin('#070405'), MID = lin('#130607'), LOW = lin('#2B0A0B');
+const NIGHT = { top: lin('#070405'), mid: lin('#130607'), low: lin('#2B0A0B'), up: [0.035, 0.12, 0.34] as [number, number, number] };   // (its steps toward morning: nomad/lights.ts, DAWN)
 const STEPS = 8192;
 let table: Float32Array | null = null;   // linear to 0..255, indexed by the square root so that the darkest tones have the most steps
 const tone = (): Float32Array => { if (!table) { table = new Float32Array(STEPS + 1); for (let i = 0; i <= STEPS; i += 1) table[i] = srgb((i / STEPS) ** 2) * 255; } return table; };
@@ -75,14 +75,14 @@ export function rng(seed: number): () => number { let a = seed >>> 0; return () 
 const noise = (): Float32Array => { if (!grain) { const r = rng(71); grain = new Float32Array(GRAIN * GRAIN); for (let i = 0; i < grain.length; i += 1) grain[i] = (r() + r() - 1) * 0.9 + 0.5; } return grain; };
 
 /** Rows y0 to y1 of the sky, W x H pixels in all, into `out` (RGBA, those rows only). */
-export function skyRows(out: Uint8ClampedArray, W: number, H: number, y0: number, y1: number, horizon: number, glow: [RGB, RGB, RGB], sunX = SUN): void {
+export function skyRows(out: Uint8ClampedArray, W: number, H: number, y0: number, y1: number, horizon: number, glow: [RGB, RGB, RGB], sky: { top: RGB; mid: RGB; low: RGB; up: [number, number, number] } = NIGHT, sunX = SUN): void {
   const T = tone(), N = noise(), asp = W / H;
   const g1 = new Float32Array(W), g2 = new Float32Array(W), g3 = new Float32Array(W);
   for (let x = 0; x < W; x += 1) { const dx = (x / W - sunX) * asp; g1[x] = Math.exp(-((dx / 1.05) ** 2)); g2[x] = Math.exp(-((dx / 1.35) ** 2)); g3[x] = Math.exp(-((dx / 1.7) ** 2)); }
   for (let y = y0; y < y1; y += 1) {
     const e = Math.min(1, Math.max(0, (horizon - y / H) / horizon));
-    const p = Math.exp(-e * 3.1), q = Math.exp(-e * 1.2), v1 = Math.exp(-e / 0.035), v2 = Math.exp(-e / 0.12), v3 = Math.exp(-e / 0.34);
-    const base = [0, 1, 2].map((i) => LOW[i] * p + MID[i] * (1 - p) * q + TOP[i] * (1 - q));
+    const p = Math.exp(-e * 3.1), q = Math.exp(-e * 1.2), v1 = Math.exp(-e / sky.up[0]), v2 = Math.exp(-e / sky.up[1]), v3 = Math.exp(-e / sky.up[2]);
+    const base = [0, 1, 2].map((i) => sky.low[i] * p + sky.mid[i] * (1 - p) * q + sky.top[i] * (1 - q));
     const a = glow.map((c, j) => mul(c, [v1, v2, v3][j]));
     let o = (y - y0) * W * 4;
     // each row's grain starts somewhere else in the tile, so that no tile is seen

@@ -1,4 +1,5 @@
 import { setPageOverride } from '../store/themePrefs';
+import { onTurn, roomOver, turnBack } from './turn';
 
 // NOMAD'S ROOM: day or night, from the clock unless she chose (the same <html data-room> every theme's Room row writes: light = Day, dark = Night, absent = Automatic; store/roomPref.ts
 // keeps it on her account). data-nomad-room is the room in force, the one styles/nomad-v1.css reads: light = Nomad's day (the sand, the high horizon), dark = night (the fire, the low horizon).
@@ -27,11 +28,11 @@ function apply(explicit: boolean): void {
   const root = document.documentElement;
   if (root.getAttribute('data-theme') !== 'nomad') return;
   const choice = choiceOf(root.getAttribute('data-room'));
-  const want: Room = choice === 'clock' ? clockRoom(nowMinutes()) : choice;
+  const want: Room = roomOver() ?? (choice === 'clock' ? clockRoom(nowMinutes()) : choice);   // her goals may have turned it, for this sitting (nomad/turn.ts)
   const cur = root.getAttribute('data-nomad-room');
   const writing = root.getAttribute('data-wz-writing') === 'true';
   const next: Room = cur !== 'light' && cur !== 'dark' ? want : explicit || cur === want ? want : writing ? (cur as Room) : want;
-  if (cur !== next) root.setAttribute('data-nomad-room', next);
+  if (cur !== next) { if (cur && roomOver() !== next) turnBack(); root.setAttribute('data-nomad-room', next); }
   setPageOverride(next);   // her words sit on the ground: the page's tone is the room's (a light room, a light page)
   onChange(explicit);
 }
@@ -53,9 +54,11 @@ export function readRoom(): { choice: Choice; room: Room } {
 export function initRoom(changed: (explicit: boolean) => void): void {
   onChange = changed;
   apply(true);
+  onTurn(() => apply(true));
   new MutationObserver((records) => {
     // her pick (data-room) lands at once; the theme arriving as Nomad resolves at once; her writing mark leaving lets a waiting change land
     const explicit = records.some((r) => r.attributeName === 'data-room' || r.attributeName === 'data-theme');
+    if (records.some((r) => r.attributeName === 'data-room')) turnBack();   // her own pick is the last word
     apply(explicit);
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-room', 'data-theme', 'data-wz-writing'] });
   setInterval(() => apply(false), 30000);
