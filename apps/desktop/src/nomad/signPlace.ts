@@ -61,12 +61,14 @@ export function arcFor(c: At, signs: readonly Sign[], w: number, h: number, off:
     // rings are held apart as circles, a name as its own line of words: a sign's ring may stand over another's name's end, never on it
     return placed.every((p, i) => far(p, at) >= (RING + ring) / 2 + 2 && !meets(names[i], around(at, RING / 2)) && placed.every((q, j) => j === i || ((j < i || far(p, q) >= ring + 3) && !meets(names[i], around(q, ring / 2 - 2)) && (j < i || !meets(names[i], names[j])))));
   };
-  const SIZES: [number, number][] = [[104, 48], [88, 44]];
+  // the brief's 104 holds five signs a side; a Board has six, and each one more asks for a ring 24 wider
+  const most = Math.max(...(['left', 'right'] as const).map((side) => signs.filter((s) => s.side === side).length)), more = Math.max(0, most - 5) * 24;
+  const SIZES: [number, number][] = [[104 + more, 48], [88 + more, 44]];
   for (const [radius, ring] of SIZES) for (const deg of [0, 12, -12, 24, -24, 36, -36, 48, -48, 60, -60]) { const placed = lay(c, signs, radius, ring, (deg * Math.PI) / 180, false); if (good(c, placed, ring)) return { at: c, ring, signs: placed }; }
   // the nearest of the three: an arc a little aside, a smaller one, or two columns in a narrow margin; an arc across the window is never better than columns here
   let best: Arc | null = null, cost = Infinity;
-  for (const [radius, ring, ladder, more] of [[104, 48, false, 0], [88, 44, false, 30], [88, 40, true, 90]] as [number, number, boolean, number][]) {
-    const fits = (q: At): boolean => good(q, lay(q, signs, radius, ring, 0, ladder), ring), at = nearestFree(c, 0, w, h, [], fits), price = Math.hypot(at.x - c.x, at.y - c.y) + more;
+  for (const [radius, ring, ladder, dear] of [[104 + more, 48, false, 0], [88 + more, 44, false, 30], [88, 40, true, 90]] as [number, number, boolean, number][]) {
+    const fits = (q: At): boolean => good(q, lay(q, signs, radius, ring, 0, ladder), ring), at = nearestFree(c, 0, w, h, [], fits), price = Math.hypot(at.x - c.x, at.y - c.y) + dear;
     if (price < cost && fits(at)) { best = { at, ring, signs: lay(at, signs, radius, ring, 0, ladder) }; cost = price; }
   }
   return best;

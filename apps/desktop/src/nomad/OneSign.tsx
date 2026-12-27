@@ -31,8 +31,8 @@ function inTheWay(menus: boolean): Box[] {
 }
 
 const MARK = <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M9.5 5.5H21.5M9.5 12H21.5M9.5 18.5H21.5" /><circle cx="4.5" cy="5.5" r="1.6" fill="currentColor" /><circle cx="4.5" cy="12" r="1.6" fill="currentColor" /><circle cx="4.5" cy="18.5" r="1.6" fill="currentColor" /></svg>;
-/** A tab's own glyph, as Nomad's sheets draw it on the tab: asked of the tab itself, so a glyph is drawn in one place. */
-const maskOf = (prefix: string, id: string): string => { const tab = document.getElementById(`${prefix}-tab-${id}`); return tab ? getComputedStyle(tab, '::before').webkitMaskImage || 'none' : 'none'; };
+/** A tab's own glyph, or a Board square's, as Nomad's sheets draw it there: asked of the thing itself, so a glyph is drawn in one place. */
+const maskOf = (mark: string, id: string): string => { const tab = document.querySelector(mark.replace('*', id)); return tab ? getComputedStyle(tab, '::before').webkitMaskImage || 'none' : 'none'; };
 let ruler: CanvasRenderingContext2D | null = null;
 const widthOf = (word: string, font: string): number => { ruler ??= document.createElement('canvas').getContext('2d'); if (!ruler) return word.length * 8; ruler.font = font; return Math.ceil(ruler.measureText(word).width) + 2; };
 
@@ -78,7 +78,7 @@ export default function OneSign() {
   }, [arc, shut]);
   useEffect(() => { if (arc && byKey.current) host.current?.querySelector<HTMLElement>('[data-sign-of]')?.focus({ preventScroll: true }); }, [arc]);
 
-  const items = rows.flatMap((r) => r.items.filter((i) => !i.disabled && !i.locked).map((i) => ({ row: r, id: i.id, word: typeof i.label === 'string' ? i.label : document.getElementById(`${r.idPrefix}-tab-${i.id}`)?.textContent?.trim() || i.id })));
+  const items = rows.flatMap((r) => r.items.filter((i) => !i.disabled && !i.locked).map((i) => ({ row: r, id: i.id, word: typeof i.label === 'string' ? i.label : document.querySelector(r.mark.replace('*', i.id))?.textContent?.trim() || i.id })));
   const press = (): void => {
     if (dragged.current) { dragged.current = false; return; }
     if (openRow) { openRow.press(openRow.value); return; }
@@ -118,8 +118,9 @@ export default function OneSign() {
       <button ref={button} type="button" className="nomad-one-sign" data-nomad-one-sign="" data-on={openRow ? 'true' : undefined} aria-label={t('nomadOneSign')} aria-haspopup="menu" aria-expanded={!!arc || !!openRow}
         style={{ left: spot.x, top: spot.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { byKey.current = e.detail === 0; press(); }}>{MARK}</button>
       {arc && <div role="menu" aria-label={t('nomadOneSign')} className="nomad-one-arc">
-        {arc.signs.map((p) => { const i = items.find((x) => x.id === p.id && x.row.side === p.side); if (!i) return null; const mask = maskOf(i.row.idPrefix, p.id); return (
+        {arc.signs.map((p) => { const i = items.find((x) => x.id === p.id && x.row.side === p.side); if (!i) return null; const mask = maskOf(i.row.mark, p.id), carry = i.row.carry?.id === p.id ? i.row.carry.as : null; return (
           <button key={`${p.side} ${p.id}`} type="button" role="menuitem" tabIndex={-1} className="nomad-one-of" data-sign-of={p.id} data-side={p.side} data-hand={p.hand} style={{ left: p.x, top: p.y, width: arc.ring, height: arc.ring, '--one-mask': mask } as CSSProperties}
+            draggable={carry ? true : undefined} onDragStart={carry ? (e) => { e.dataTransfer.setData(carry, '1'); e.dataTransfer.effectAllowed = 'copy'; } : undefined} onDragEnd={carry ? () => setArc(null) : undefined}
             onClick={() => { setArc(null); i.row.press(p.id); }}><i aria-hidden="true" /><span>{i.word}</span></button>); })}
       </div>}
     </div>
