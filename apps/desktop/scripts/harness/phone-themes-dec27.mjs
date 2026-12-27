@@ -72,10 +72,15 @@ try {
     }
     ok('M1 the Menu has Themes, Settings and Minimal View after Search, every row 48 px or more and inside the window', Object.values(rows).every((r) => r.map((x) => x.key).join() === 'new,open,notes,pages,search,themes,settings,minimal' && r.every((x) => x.h >= 48 && x.top >= 0 && x.bottom <= x.vh && x.l >= 0 && x.rt <= x.vw)), Object.fromEntries(Object.entries(rows).map(([k, r]) => [k, [r.map((x) => x.key).join(), r.filter((x) => !(x.h >= 48 && x.top >= 0 && x.bottom <= x.vh && x.l >= 0 && x.rt <= x.vw)).map((x) => [x.key, x.h, x.top, x.bottom, x.l, x.rt])]])));
 
+    const switches = {};
     for (const look of ['machina', 'plateau', 'flux', 'nomad']) for (const [w, h] of [[360, 780], [412, 892]]) {
       await size(w, h); await fresh(look); await menu(); await tap('[data-menu-row="themes"]', 900);
       const seen = await js("(() => ({ tiles: [...document.querySelectorAll('[data-ph-tile]')].map((e) => { const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return { id: e.dataset.phTile, on: e.getAttribute('aria-pressed'), ground: c.backgroundImage !== 'none' || c.backgroundColor !== 'rgba(0, 0, 0, 0)', ring: c.borderTopStyle !== 'none' && parseFloat(c.borderTopWidth) >= 2 && c.borderTopColor !== 'rgba(0, 0, 0, 0)', w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), l: Math.round(r.left), rt: Math.round(r.right) }; }), min: !!document.querySelector('[data-ph-row=\"minimal\"]'), rows: [...document.querySelectorAll('[data-phone-themes] [data-ph-row]')].map((e) => e.dataset.phRow).join(), vw: innerWidth }))()");
       await frame(`${look}-${w}-themes`);
+      // the switch, off and then on (and off again)
+      const sw = () => js("(() => { const i = document.querySelector('[data-ph-row=\"minimal\"] i'), a = getComputedStyle(i, '::after'), b = getComputedStyle(i, '::before'); return { left: a.left, knob: a.backgroundColor, turned: a.transform !== 'none', line: b.display !== 'none' && b.content !== 'none' && b.content !== 'normal' }; })()");
+      const off = await sw(); await tap('[data-ph-row="minimal"]', 500); const on = await sw(); await tap('[data-ph-row="minimal"]', 500);
+      switches[`${look} ${w}`] = { off, on };
       await menu(); await tap('[data-menu-row="settings"]', 700); await frame(`${look}-${w}-settings`);
       const two = seen.tiles.length === 4 && seen.tiles[0].top === seen.tiles[1].top && seen.tiles[2].top === seen.tiles[3].top && seen.tiles[2].top > seen.tiles[0].top;
       ok(`T1 [${look} ${w}] four tiles two by two, hers marked, Minimal View under them, no Page row`, two && seen.tiles.every((t) => t.w >= 48 && t.h >= 48 && t.l >= 0 && t.rt <= seen.vw && t.on === String(t.id === look) && t.ground && t.ring === (t.id === look)) && seen.tiles[1].rt - seen.tiles[0].l >= Math.min(seen.vw, 560) - 60 && seen.rows === 'minimal', seen);
@@ -98,6 +103,13 @@ try {
         await js("localStorage.removeItem('wz.phoneMinimal'); null");
       }
     }
+    const clear = 'rgba(0, 0, 0, 0)';
+    ok('T4 the switch is each look\'s own, dark at one end and lit at the other: Arbor\'s small square on a line, Flux\'s and Machina\'s knob in its track, Nomad\'s ring that fills', Object.entries(switches).every(([k, { off, on }]) => {
+      const look = k.split(' ')[0];
+      if (look === 'nomad') return off.knob === clear && on.knob !== clear;
+      return off.knob !== clear && on.knob !== clear && off.knob !== on.knob && parseFloat(on.left) > parseFloat(off.left) + 10 && (look === 'plateau' ? off.turned && off.line : !off.line);
+    }), switches);
+
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
     const own = { plateau: 'ph-room-arbor', machina: 'ph-room-machina', flux: 'ph-room-flux' };
     ok('R1 each look\'s room stands behind everything, by day and by night; Minimal View takes it away; a wall of her Notes is no white floor', Object.entries(rooms).every(([k, r]) => !!r && r.seen.join() === own[k.split(' ')[0]] && r.z === '-1' && r.press === 'none' && r.onScreen && r.minimal === 'none' && r.wall === 'rgba(0, 0, 0, 0)'), Object.fromEntries(Object.entries(rooms).map(([k, r]) => [k, r && [r.seen.length, r.onScreen, r.minimal, r.wall]])));
