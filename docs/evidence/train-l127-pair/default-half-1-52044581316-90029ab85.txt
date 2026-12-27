@@ -1,0 +1,23 @@
+default 7: failure lines 88/88 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL notes-s1.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; NOTES-S1 VERIFY: FAIL - 1/27 failed
+default 6: success lines 89/89 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+default 8: failure lines 88/88 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     NOVERDICT b2.mjs :: (no verdict — see /home/runner/work/_temp/suite/b2.mjs.default.txt)
+     FAIL section-from-caret-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; SECTION-FROM-CARET-DEC26 VERIFY: FAIL - 1/14 failed (expected 14 checks)
+     NOVERDICT th1.mjs :: (no verdict — see /home/runner/work/_temp/suite/th1.mjs.default.txt)
+default 2: success lines 90/90 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+default 9: failure lines 88/88 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL fix-draft-chunks-dec23.mjs :: ROWS-SHADOW VERIFY: FAIL - 1 mismatch(es) between the page's shadow lines and its DOM (renders checked: 2108); first: WZ-ROWS-MISMATCH text (shadow 3071 chars, dom 3053) ;; FIX-DRAFT-CHUNKS VERIFY: FAIL — 4/24 failed
+default 10: failure lines 88/88 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     NOVERDICT s1.mjs :: (no verdict — see /home/runner/work/_temp/suite/s1.mjs.default.txt)
+default 5: success lines 88/88 | CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+default 3: failure lines 89/89 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL ask-words-dec22.mjs :: ASK-WORDS-DEC22 VERIFY: FAIL - 1/10 failed
+     FAIL board-larger-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; BOARD-LARGER VERIFY: FAIL (1 of 8)
+     FAIL fx9.mjs :: FX9 VERIFY: FAIL — 2/9 failed
+default 1: failure lines 90/90 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     NOVERDICT logout-flush-walk.mjs :: (no verdict — see /home/runner/work/_temp/suite/logout-flush-walk.mjs.default.txt)
+default 4: failure lines 88/88 | NOT CLEAN — tree=90029ab85 bundle=index-CHj2q44F.js/2969935b
+     FAIL walk-menus-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WALK-MENUS-DEC23 VERIFY: FAIL (1 of 9)
+RED 11 default:notes-s1.mjs default:b2.mjs default:section-from-caret-dec26.mjs default:th1.mjs default:fix-draft-chunks-dec23.mjs default:s1.mjs default:ask-words-dec22.mjs default:board-larger-dec23.mjs default:fx9.mjs default:logout-flush-walk.mjs default:walk-menus-dec23.mjs
+UNFINISHED 0 
