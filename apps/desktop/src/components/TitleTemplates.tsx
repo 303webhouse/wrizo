@@ -9,11 +9,12 @@ import { LAYOUT_FIELDS, layoutText, type FieldId, type Fields, type LayoutId, ty
 
 const WORD: Record<TemplateId, DeskTermId> = {
   manuscript: 'templManuscript', book: 'templBookTitle', report: 'templReportCover', custom: 'templCustom',
-  'apa-student': 'templApaStudent', 'apa-pro': 'templApaPro', chicago: 'templChicago', mla: 'templMla',
+  'apa-student': 'templApaStudent', 'apa-pro': 'templApaPro', chicago: 'templChicago', mla: 'templMla', dissertation: 'templDissertation',
 };
 const FIELD_WORD: Record<FieldId, DeskTermId> = {
   title: 'templFTitle', subtitle: 'templFSubtitle', author: 'templFAuthor', name: 'templFName', affiliation: 'templFAffiliation',
   course: 'templFCourse', instructor: 'templFInstructor', date: 'templFDate', organization: 'templFOrganization', note: 'templFNote',
+  university: 'templFUniversity', degree: 'templFDegree', advisor: 'templFAdvisor',
 };
 
 /** The word of each Title Page button. */

@@ -837,7 +837,7 @@ reorgKindNoteClassEssayEg=“Should the school day start later?” answered yes,
 #> reorgKindNoteClassEssayEg="Should the school day start later?" answered yes, with a reason each about sleep, buses and after-school jobs.
 reorgKindNoteClassEssayMust=Three body Parts is a starting point, not a rule. Add or remove one whenever your argument needs it.
 reorgKindNoteThesisOrDissertationLine=A long research work in chapters, with its front and back pages in place.
-reorgKindNoteThesisOrDissertationDoes=It starts you with a Title Page, an Abstract, five chapters and the sources Part. Each chapter asks what it proves that the thesis needs.
+reorgKindNoteThesisOrDissertationDoes=It starts you with a Title Page, an Abstract, a Table of Contents, five chapters and the sources Part. Each chapter asks what it proves that the thesis needs.
 reorgKindNoteThesisOrDissertationEg=How three coastal towns rebuilt their harbors: one chapter per town, between an opening and a closing chapter.
 reorgKindNoteThesisOrDissertationMust=Your department’s rules come first. Rename, add or remove Parts to match them.
 # SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
@@ -5024,3 +5024,8 @@ tutorReadChosen@flux=It read the words you chose.
 tutorReadChosenAndNew=It read the words you chose, and what is new on the Page.
 tutorReadChosenAndNew@flux=It read the words you chose, and what is new on the Page.
 whoPlaceAbout=What is it like?
+# (PRESETS-B, Dec 26: a dissertation's own title page; Fable, 10:16 pm)
+templDissertation=Dissertation
+templFUniversity=University
+templFDegree=Degree
+templFAdvisor=Advisor or Committee
