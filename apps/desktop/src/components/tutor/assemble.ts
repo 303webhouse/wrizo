@@ -1,5 +1,6 @@
 import type { Fact } from '../../types';
 import { forEgress } from '../../store/forEgress';
+import { wordCount } from '../../store/wordCount';
 
 // TU2 S2 — the listener's delta assembly. No real tokenizer is available
 // client-side, so the cap is a disclosed, documented character-based
@@ -54,6 +55,18 @@ export function assembleTutorDelta(pageText: string, lastRead: { at: string; cha
   const kept = truncated ? newText.slice(newText.length - DELTA_CHAR_CAP) : newText; // tail bias: keep the most recent writing
   const delta = truncated ? `[${DELTA_TRUNCATION_HEADER}]\n${kept}` : kept;
   return { delta, truncated };
+}
+
+// WHAT IT READ, said under the answer (Fable, Dec 26, 4:40 pm). `first` is a Page it has not read before; `chose`, an ask that carries words she picked.
+export interface ReadSaid { word: 'tutorDeltaTruncated' | 'tutorReadNothingNew' | 'tutorReadWhole' | 'tutorReadNew' | 'tutorReadNewOne' | 'tutorReadChosen' | 'tutorReadChosenAndNew'; n?: number }
+export function whatWasRead(d: TutorDelta, first: boolean, chose: boolean): ReadSaid {
+  const body = d.delta == null ? '' : d.truncated ? d.delta.slice(d.delta.indexOf('\n') + 1) : d.delta;
+  const n = wordCount(body);   // the app's one count of words
+  if (chose) return { word: n ? 'tutorReadChosenAndNew' : 'tutorReadChosen' };
+  if (d.truncated) return { word: 'tutorDeltaTruncated', n: n >= 1000 ? Math.round(n / 100) * 100 : n };
+  if (!n) return { word: 'tutorReadNothingNew' };
+  if (first) return { word: 'tutorReadWhole' };
+  return { word: n === 1 ? 'tutorReadNewOne' : 'tutorReadNew', n };
 }
 
 // ITEM 84, TD4 — the stretch, capped. Pure and synchronous, called once at PRESS

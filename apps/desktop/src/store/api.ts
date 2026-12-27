@@ -31,9 +31,10 @@ export interface SyncResponse {
   pull: RemoteRecords;
 }
 
-async function postJson(path: string, body: unknown): Promise<Response> {
+async function postJson(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
   return fetch(path, {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     body: JSON.stringify(body),
@@ -165,7 +166,11 @@ export async function apiSync(payload: {
 // false`) rather than throwing — the conversation degrading quietly is
 // the whole point (S5: "offline... the conversation says so in one quiet
 // line"), and this file never retries on its own (no loop of any kind).
+// 90 SECONDS, THEN HER QUESTION COMES BACK (Fable, Dec 26): a signal that hangs never answered and never failed, so "Thinking…" stood for good. The server gives the model 60.
+const ASK_WAIT_MS = 90_000;
 export interface TutorChatResult {
+  /** nothing came in the time: she is given her question back */
+  gaveUp?: boolean;
   ok: boolean;
   configured: boolean;
   reply?: string;
@@ -223,6 +228,7 @@ export async function apiTutorChat(
   // lock record's own wire precision (§10): it stays a render prop.
   selection?: string,
 ): Promise<TutorChatResult> {
+  const wait = AbortSignal.timeout((window as unknown as { __wrizoAskWaitMs?: number }).__wrizoAskWaitMs ?? ASK_WAIT_MS);   // (a check sets its own, so it need not sit the minute and a half)
   try {
     // the Tutor reads the WORDS: at this one wire call, style-span marks (and a span half cut off at an edge) and the page's typed-literal escapes are taken out; chat lines are the writer's own and are not unescaped [api §1]
     const orphans = (t: string) => t.replace(/\]\{\.(?:font|size)-[^}\n]{0,80}\}/g, '').replace(/(^|[^\\])\[/g, '$1');
@@ -238,7 +244,7 @@ export async function apiTutorChat(
       messages: messages.map((m) => (m.text.includes('{.font-') || m.text.includes('{.size-') ? { ...m, text: withoutFontMarks(m.text) } : m)),
       delta: plain(delta), bible: plain(bible), selection: plain(selection),
       theme: tutorThemeName(),
-    });
+    }, wait);
     if (!res.ok) return { ok: false, configured: true };
     const data = (await res.json()) as {
       configured: boolean;
@@ -249,7 +255,7 @@ export async function apiTutorChat(
     if (!data.configured) return { ok: true, configured: false };
     return { ok: true, configured: true, reply: data.reply ?? '', usage: data.usage, model: data.model };
   } catch {
-    return { ok: false, configured: true };
+    return { ok: false, configured: true, gaveUp: wait.aborted };
   }
 }
 

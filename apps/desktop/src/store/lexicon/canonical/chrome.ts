@@ -2517,7 +2517,14 @@ export const CANONICAL_CHROME = {
   tutorAgreeYes: 'I Agree',
   tutorMadeByAi: 'Replies are made by AI.',
   // ITEM word-diet.
-  tutorDeltaTruncated: 'Only new writing was sent.',
+  // under an answer, what was read (Fable, Dec 26: a second question sent none of the Page and nothing said so); {n} is a count of words
+  tutorDeltaTruncated: 'It read the last {n} words of this Page.',
+  tutorReadNothingNew: 'It read only your question: nothing on the Page is new.',
+  tutorReadWhole: 'It read this whole Page.',
+  tutorReadNew: 'It read the {n} words written since it last read.',
+  tutorReadNewOne: 'It read the 1 word written since it last read.',
+  tutorReadChosen: 'It read the words you chose.',
+  tutorReadChosenAndNew: 'It read the words you chose, and what is new on the Page.',
   tutorMeterTurnCost: 'This turn, est.:',
   tutorMeterSessionTotal: 'This session, est.:',
   // ITEM word-diet.
