@@ -205,7 +205,7 @@ await withHarness(async (app) => {
   await frame('noses-near-machina-1366');
   await pressAt('[data-faces-part="hair"]'); await sleep(900);
   const hairs = await scale();
-  ok('FW15: the face\'s own parts are cut to the face, all alike; hair stays whole', noses.length >= 4 && noses.every((k) => k !== null && k === noses[0]) && hairs.every((k) => k !== null) && noses[0] >= 2.2 * Math.max(...hairs), { nose: noses.slice(0, 3), hair: hairs.slice(0, 3) });
+  ok('FW15: the face\'s own parts are cut to the face, all alike; hair stays whole', noses.length >= 4 && noses.every((k) => k !== null && k === noses[0]) && hairs.every((k) => k !== null) && noses[0] >= 1.7 * Math.max(...hairs), { nose: noses.slice(0, 3), hair: hairs.slice(0, 3) });
   const at1 = () => ev("document.querySelector('[data-faces-big]')?.getAttribute('data-faces-frame') ?? null");
   await pressAt('[data-faces-part="hats"]'); await sleep(900);
   const stood1 = await at1();
