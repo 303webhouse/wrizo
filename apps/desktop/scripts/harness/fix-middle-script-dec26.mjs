@@ -95,6 +95,8 @@ try {
     for (const theme of LOOKS) {
       await begin(theme, 1366, 768, false);
       const alone = (await ev(LOOK)).sheet;
+      // (the split's door arrives with its own file: wait for it; Fable, Dec 27, 1:15 am)
+      await app.waitFor("typeof window.wrizoSplit?.close === 'function'", { timeout: 20000, label: 'the split door' });
       const opened = await ev("(() => { if (!window.wrizoSplit) return false; window.wrizoSplit.open('ms-script', { entryId: 'ms-board' }); return true; })()"); await sleep(1800);
       const beside = await ev("(() => { const s = document.querySelector('.desk-frame-stage .script-sheet')?.getBoundingClientRect(), h = document.querySelector('[data-split-board], [data-split-asset], .wz-split-asset')?.getBoundingClientRect(); return { sheet: s ? Math.round(s.width) : 0, half: h ? Math.round(h.width) : 0, split: document.querySelector('.desk-frame-stage')?.getAttribute('data-split') }; })()");
       await shot(`script-${theme}-1366-beside`);
