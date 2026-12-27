@@ -7,7 +7,7 @@ import { markSelection } from '../store/wireInFormat';
 import { WIRE_FORMAT_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
 import { applyFormat, formatShortcutAction, type FormatAction } from '../store/draftFormat';
-import { enterInList, shiftList, startList } from '../store/listKeys';
+import { dashTakenBack, enterInList, shiftList, startList } from '../store/listKeys';
 import { decorateEditorFor, decorateLineForCard, decorateMarkdownForCard, EOF_GUARD, lineStyleKey, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
 import { numberNotes, tipMark, type NoteBase } from '../store/noteMarks';
 import { holdsFigure, numberFigures, type FigureBase } from '../store/figureNumbers';
@@ -15,7 +15,7 @@ import { printCites } from '../store/citeMarks';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
 import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
-import { applyEmDash, findEmDashTrigger } from '../store/emDash';
+import { applyEmDash, bareDash, findEmDashTrigger } from '../store/emDash';
 import { curls, curlTyped, dashBefore } from '../store/curly';
 import { classifyEditKind, createTextUndoStack, keepUndoStack, registerUndoStack, takeCarriedUndoStack, takeKeptUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
@@ -506,8 +506,8 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
             // never a double-undo seam (see store/textUndo.ts's own header
             // comment for the full reasoning).
             undoStack.record({ text: plain, caret }, 'boundary');
-            const after = readNative();
-            onChangeRef.current(after.plain);
+            const after = bareDash(readNative().plain, trigger.start);
+            onChangeRef.current(after.text);
             // FX5 S7 — found live, not assumed: execCommand('insertText',
             // ...) collapses the selection to right after the INSERTED em
             // dash — the untouched trailing space that triggered this (and
@@ -521,9 +521,9 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
             // caret: the hyphen run (trigger.end - trigger.start chars)
             // collapsed to exactly one em-dash character, so the original
             // caret simply shifts left by (hyphen count - 1).
-            const afterCaret = caret - (trigger.end - trigger.start) + 1;
-            undoStack.record({ text: after.plain, caret: afterCaret, own: true }, 'atomic');
-            redecorate(after.plain, afterCaret);
+            const afterCaret = caret - (trigger.end - trigger.start) + 1 - after.cut;
+            undoStack.record({ text: after.text, caret: afterCaret, own: true }, 'atomic');
+            redecorate(after.text, afterCaret);
             return;
           }
         }
@@ -577,6 +577,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         if (onOwnStepRef.current?.(wantsUndo ? 'undo' : 'redo')) return;
         const snap = wantsUndo ? undoStack.undo() : undoStack.redo();
         if (!snap) return;
+        if (wantsUndo) dashTakenBack(snap.text, snap.caret);
         marks.reset();
         onChangeRef.current(snap.text);
         mk?.afterStep(snap);

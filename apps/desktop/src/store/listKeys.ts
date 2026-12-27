@@ -15,10 +15,23 @@ const numbered = (line: string): boolean => line.includes('#') && readLead(line,
 /** a list line of either kind: a numbered line or a bullet (Tab and Shift Tab take a bullet a level too: Fable's 10:34 pm, "bullets and numbers alike") */
 const listed = (line: string): boolean => (line.includes('#') || line.includes('-')) && readLead(line, L).tokens.some((t) => t.kind === 'number' || t.kind.startsWith('bullet'));
 
-/** "1." or "1)" and then the space she has just typed, at the start of a line (after its tabs and nothing else): the stretch to turn into the marker. `text` has the space in it and `caret` is after it. */
+// A DASH BEGINS A LIST TOO (Fable, Dec 26): a dash and then a space, at the start of a line, begins a list with dashes; a star or a dot of her own begins one with round bullets, as "1." begins a numbered one and as every
+// other editor she knows does it. What she typed is what she sees. Her typed dash and star stand escaped in the text (TYPED-LITERAL, store/hiddenMarks.ts). One Undo gives her dash back, and then she meant a dash: for the rest of this visit her dashes are dashes (dialogue, a poem). In memory only.
+const DASH = /^(\t*)(\\-|\\\*|\u2022) $/;
+let dashesRest = false;
+/** After an Undo: did it give a dash back that had become a bullet? */
+export function dashTakenBack(text: string, caret: number | null): void { if (caret !== null && DASH.test(text.slice(lineStart(text, caret), caret))) dashesRest = true; }
+/** For the checks: as on a new visit. */
+export function dashesAgain(): void { dashesRest = false; }
+/** The bullet the line above has, so that a list goes on in its own signs. */
+const bulletAbove = (text: string, ls: number): string | null => (ls > 0 ? readLead(text.slice(lineStart(text, ls - 1), ls - 1), L).tokens.find((t) => t.kind.startsWith('bullet'))?.text ?? null : null);
+
+/** "1." or "1)" and then the space she has just typed, at the start of a line (after its tabs and nothing else): the stretch to turn into the marker. `text` has the space in it and `caret` is after it. A dash, a star or a dot does the same for a bullet. */
 export function findListTrigger(text: string, caret: number): { start: number; end: number; token: string } | null {
   const ls = lineStart(text, caret);
   const head = text.slice(ls, caret);
+  const dash = dashesRest ? null : DASH.exec(head);
+  if (dash) return { start: ls + dash[1].length, end: caret, token: bulletAbove(text, ls) ?? (dash[2] === '\\-' ? '-_ ' : '- ') };
   const m = /^(\t*)(\d{1,2})([.)]) $/.exec(head);
   if (!m) return null;
   const prev = ls > 0 ? text.slice(lineStart(text, ls - 1), ls - 1) : '';
