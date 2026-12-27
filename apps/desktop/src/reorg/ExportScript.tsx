@@ -8,7 +8,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe, flushNow, getBinderPages, getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { compareSections } from '../store/place';
 import { parseTitlePage } from '../store/titlePage';
-import { hasScriptWords, runsOn, scriptPageCount } from '../store/scriptWhole';
+import { hasScriptWords, runsOn, scriptElements, scriptPageCount } from '../store/scriptWhole';
 import { playFront, scriptPdf } from '../store/scriptPdf';
 import { scriptFile } from '../store/scriptExport';
 import { plainScriptWords, serializeScriptDoc } from '../store/scriptText';
