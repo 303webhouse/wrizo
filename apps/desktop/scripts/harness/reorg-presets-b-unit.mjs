@@ -5,7 +5,7 @@
 //   GROUPS   the menu's groups as given (Academic 4 new, Business 5, Web and Journalism 3, Creative 8); the live presets come first in each group
 //   LIVE     the live 18 presets and 3 structures are unchanged (their ids, order, counts and the Parts of each)
 //   GATES    Kishotenketsu, Zuihitsu, Braided Essay and the Game Design Document are NOT loaded (Freytag's Pyramid, Collage Essay, Lyric Essay and the How-To Guide stand in); the Heroine's Journey and Landay stay held
-//   SETUP    a new preset leaves Page Setup and the Style Guide alone (it carries no setup of its own); Light sets only (Memoir 3 Parts, Thesis or Dissertation 8)
+//   SETUP    a new preset leaves Page Setup and the Style Guide alone (it carries no setup of its own); Light sets only (Memoir 3 Parts, Thesis or Dissertation 9)
 // Run: node scripts/harness/reorg-presets-b-unit.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -60,7 +60,9 @@ const NEW_PRESETS = [{"id":"poem","group":"creative","label":"Poem","parts":["Po
   {"id":"treatment","group":"creative","label":"Treatment","parts":["Logline","The World","Characters","Act One","Act Two","Act Three","Tone"]},
   {"id":"how-to-guide","group":"creative","label":"How-To Guide","parts":["What You'll Be Able to Do","What You Need","Steps","If It Goes Wrong","What Next"]},
   {"id":"class-essay","group":"academic","label":"Class Essay","parts":["Introduction","Body 1","Body 2","Body 3","Conclusion","{sources}"]},
-  {"id":"thesis-or-dissertation","group":"academic","label":"Thesis or Dissertation","parts":["Title Page","Abstract","Chapter 1","Chapter 2","Chapter 3","Chapter 4","Chapter 5","{sources}"]},
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 10:16 pm: every dissertation has a Table of Contents, after its Abstract). As it stood:
+  //> {"id":"thesis-or-dissertation","group":"academic","label":"Thesis or Dissertation","parts":["Title Page","Abstract","Chapter 1","Chapter 2","Chapter 3","Chapter 4","Chapter 5","{sources}"]},
+  {"id":"thesis-or-dissertation","group":"academic","label":"Thesis or Dissertation","parts":["Title Page","Abstract","Table of Contents","Chapter 1","Chapter 2","Chapter 3","Chapter 4","Chapter 5","{sources}"]},
   {"id":"lab-report","group":"academic","label":"Lab Report","parts":["Title Page","Aim","Method","Results","Discussion","{sources}"]},
   {"id":"research-proposal","group":"academic","label":"Research Proposal","parts":["Title Page","The Question","Background","Method","Timeline","What It Will Add","{sources}"]},
   {"id":"grant-application","group":"business","label":"Grant Application","parts":["Summary","Need","Goals and Outcomes","Activities","Evaluation","Budget Narrative","About the Organization"]},
@@ -155,7 +157,9 @@ function suite(src) {
     const lab = byId('lab-report'), prop = byId('research-proposal'), thesis = byId('thesis-or-dissertation');
     const first = [lab, prop, thesis].map((p) => (p ? k.presetParts(p, 'none')[0] : null));
     const special = first.every((n) => n && k.specialOf({ id: 'x', name: n, template: null }) === 'title');
-    const light = byId('memoir') && k.presetParts(byId('memoir'), 'none').length === 3 && thesis && k.presetParts(thesis, 'none').length === 8;
+    // SUPERSEDED (PRESETS-B, Dec 26: Fable, 10:16 pm: every dissertation has a Table of Contents, after its Abstract). As it stood:
+    //> const light = byId('memoir') && k.presetParts(byId('memoir'), 'none').length === 3 && thesis && k.presetParts(thesis, 'none').length === 8;
+    const light = byId('memoir') && k.presetParts(byId('memoir'), 'none').length === 3 && thesis && k.presetParts(thesis, 'none').length === 9;
     const treatment = byId('treatment') && byId('treatment').kind === 'standard';
     const empty = lab ? k.planPreset(lab, 'none', [{ id: 'e1', name: '', words: 0, template: null }]) : null;
     return { pass: fields.length === 20 && fields.every((f) => f.length === 0) && special && !!light && !!treatment && !!empty && empty.firstName === 'Title Page' && J(empty.add) === J(['Aim', 'Method', 'Results', 'Discussion', 'Sources']), detail: J({ fields: fields.flat(), first, light: !!light, empty }) };
