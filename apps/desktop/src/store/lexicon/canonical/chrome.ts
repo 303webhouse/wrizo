@@ -3553,6 +3553,7 @@ export const CANONICAL_CHROME = {
   cardKindNew: "New Kind…",
   cardKindName: "Name the kind",
   cardFieldPlain: "Field",
+  cardFieldsSetUp: "Fields",   // the small press under a Card's last field that opens its kind's set-up (Fable, Dec 26)
   cardFieldsFor: "Fields for {kind}",
   cardFieldsNote: "Every {kind} on this Board has these. Add or rename them once for all.",
   cardFieldAdd: "Add a Field",

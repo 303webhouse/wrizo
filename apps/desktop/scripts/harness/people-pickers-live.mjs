@@ -121,6 +121,8 @@ await withHarness(async (app) => {
       const groups = await ev("[...document.querySelectorAll('.board-popup [data-card-place-other] optgroup')].map((g) => [g.label, [...g.children].map((o) => o.textContent)])");
       await choose('.board-popup [data-card-place-other]', 'Varn');
       const seat = await ev("(document.querySelector('.board-popup [data-card-field=\"seat\"] [data-card-link]')?.textContent || '').trim()");
+      // SUCCESSOR (VISUAL-B, Dec 26; Fable: a kind's set-up stands behind a press now): "Fields" under the last field opens the list; pressed only where it is shut.
+      await ev(`(() => { document.querySelector('.board-popup [data-kind-setup] button[aria-expanded="false"]')?.click(); return null; })()`); await sleep(900);
       const types = await ev("[...document.querySelectorAll('.board-popup [data-kind-field]')].map((li) => [li.querySelector('.wz-cf-name').value, (li.querySelector('.wz-cf-type')?.textContent || '').trim()])");
       await closeCard();
       const house = await saved('pk-people', 'oake');

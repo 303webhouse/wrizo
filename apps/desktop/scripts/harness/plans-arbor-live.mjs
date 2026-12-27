@@ -123,6 +123,8 @@ await withHarness(async (app) => {
     const table = await look(app, '.board-table'), ui2 = await uiFace(app);
     ok(`TABLE a Board with kinds of Card has the Table view, in Arbor's face${tag}`, worn === here && !!view.pressed && !!table && table.display === 'flex' && table.face === ui2, { worn, view, table, ui: ui2 });
     const rowOpen = await press(app, '[data-table-row="odren"] .wz-ct-name', 1300);
+    // SUCCESSOR (VISUAL-B, Dec 26; Fable: a kind's set-up stands behind a press now): "Fields" under the last field opens the list; pressed only where it is shut.
+    await app.evalJs(`(() => { document.querySelector('.board-popup [data-kind-setup] button[aria-expanded="false"]')?.click(); return null; })()`); await sleep(900);
     // PARKED (PRESETS-B, Dec 22, the face: a Person's Card draws its kind above her name, so the first row is no field). A field's row is what is read. The former line, verbatim:
     //>const facts = await look(app, '.wz-cf-row'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');
     const facts = await look(app, '.wz-cf-row[data-card-field]'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');

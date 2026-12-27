@@ -261,7 +261,7 @@ export type DeskTermId =
   | 'sheetChanged'
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a)
   | 'viewLineage' | 'chartFamily' | 'chartHouses' | 'chartNoParent' | 'chartNoHouse' | 'chartLoop' | 'chartLoopSelf' | 'chartLoopTwo' | 'chartLoopMore' | 'chartPeopleOne' | 'chartPeople' | 'chartGapTrash' | 'chartGapGone' | 'chartGapElsewhere'
-  | 'cardKind' | 'cardKindNone' | 'cardFieldPicture' | 'cardFieldPlace' | 'cardFieldOtherBoard' | 'cardFieldNoPictures' | 'cardFieldNoPlaces' | 'cardKindNew' | 'cardKindName' | 'cardFieldPlain' | 'cardFieldsFor' | 'cardFieldsNote' | 'cardFieldAdd' | 'cardFieldName' | 'cardFieldType' | 'cardFieldText' | 'cardFieldLink' | 'cardFieldDoc' | 'cardFieldPick' | 'cardFieldClear' | 'cardFieldRemove' | 'cardFieldMove' | 'cardFieldFull'
+  | 'cardKind' | 'cardKindNone' | 'cardFieldPicture' | 'cardFieldPlace' | 'cardFieldOtherBoard' | 'cardFieldNoPictures' | 'cardFieldNoPlaces' | 'cardKindNew' | 'cardKindName' | 'cardFieldPlain' | 'cardFieldsFor' | 'cardFieldsNote' | 'cardFieldsSetUp' | 'cardFieldAdd' | 'cardFieldName' | 'cardFieldType' | 'cardFieldText' | 'cardFieldLink' | 'cardFieldDoc' | 'cardFieldPick' | 'cardFieldClear' | 'cardFieldRemove' | 'cardFieldMove' | 'cardFieldFull'
   | 'reorgToPart' | 'reorgToPartAria' | 'reorgToPartMenu' | 'reorgConnectedLine' | 'reorgAlreadyConnected' | 'reorgConnectRefused'
   | 'reorgDragNest' | 'reorgDragMerge' | 'reorgDragNestNo' | 'reorgDragMoved' | 'reorgDragNested'
   | 'reorgDragMergeAsk' | 'reorgDragMergeGo' | 'reorgDragMergeCancel' | 'reorgDragMerged'

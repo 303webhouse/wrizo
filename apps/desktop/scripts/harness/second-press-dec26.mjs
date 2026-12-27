@@ -26,7 +26,9 @@ try {
         await app.emulateDpr(1, 1366, 768); await app.goto('/');
         await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','${theme}'); null`);
         await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && typeof window.wrizoCreateJournalPage === 'function'", { label: 'app', timeout: 25000 });
-        await ev(`window.wrizoTheme?.set('${theme}'); window.wrizoCreateJournalPage({ id: '${id}', text: 'Ideas', pageType: 'board', source: 'page', origin: 'loose', createdAt: '${AT}', boxes: [] }); window.wrizoFlushNow?.(); null`); await sleep(1500);
+        // PARKED (VISUAL-B, Dec 27; her words first and the Card in the window moved Kind up to where an EMPTY Board's starter doors lie, so the first press opened New instead of making a Card. The Board now holds one Card in a far corner: no starters, and one Card more in each count). As it stood:
+        //> await ev(`window.wrizoTheme?.set('${theme}'); window.wrizoCreateJournalPage({ id: '${id}', text: 'Ideas', pageType: 'board', source: 'page', origin: 'loose', createdAt: '${AT}', boxes: [] }); window.wrizoFlushNow?.(); null`); await sleep(1500);
+        await ev(`window.wrizoTheme?.set('${theme}'); window.wrizoCreateJournalPage({ id: '${id}', text: 'Ideas', pageType: 'board', source: 'page', origin: 'loose', createdAt: '${AT}', boxes: [{ id: 'far', kind: 'text', x: 0.02, y: 0.02, w: 0.12, h: 0.05, z: 1, text: 'Far', updatedAt: '${AT}' }] }); window.wrizoFlushNow?.(); null`); await sleep(1500);
         await ev(`history.replaceState(null, '', '/#/page/${id}'); null`); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.board-canvas')", { label: 'board', timeout: 25000 }); await sleep(1500);
       };
       app.quickHands(true);   // the double press itself is asked here
@@ -41,12 +43,15 @@ try {
       const cases = [['DP1', 'where Kind will lie', at.kind], ['DP2', 'where Write This will lie', at.write ?? at.kind], ['DP3', 'on the Board beside the opened Card', at.ground]];
       for (const [id, where, p] of cases) {
         await board(); await twice(p); const mid = await ev(STATE); await app.type('Salt on the stair'); await sleep(500); const got = await ev(STATE);
-        ok(`${tag} ${id} twice ${where}: the Card is open and her words are in it`, mid.open && got.open && got.words === 'Salt on the stair' && got.cards === 1 && got.hash.startsWith('#/page/dp-'), { p, mid, got });
-        if (id === 'DP1') { await app.key('Escape'); await sleep(1200); const after = await ev("[...document.querySelectorAll('.board-canvas .board-box')].map((e) => e.innerText.trim().split('\\n')[0])"); ok(`${tag} DP4 Escape: the Card stands on the Board with those words`, after.length === 1 && after[0] === 'Salt on the stair', after); }
+        //> ok(`${tag} ${id} twice ${where}: the Card is open and her words are in it`, mid.open && got.open && got.words === 'Salt on the stair' && got.cards === 1 && got.hash.startsWith('#/page/dp-'), { p, mid, got });
+        ok(`${tag} ${id} twice ${where}: the Card is open and her words are in it`, mid.open && got.open && got.words === 'Salt on the stair' && got.cards === 2 && got.hash.startsWith('#/page/dp-'), { p, mid, got });
+        //> if (id === 'DP1') { await app.key('Escape'); await sleep(1200); const after = await ev("[...document.querySelectorAll('.board-canvas .board-box')].map((e) => e.innerText.trim().split('\\n')[0])"); ok(`${tag} DP4 Escape: the Card stands on the Board with those words`, after.length === 1 && after[0] === 'Salt on the stair', after); }
+        if (id === 'DP1') { await app.key('Escape'); await sleep(1200); const after = await ev("[...document.querySelectorAll('.board-canvas .board-box')].map((e) => e.innerText.trim().split('\\n')[0])"); ok(`${tag} DP4 Escape: the Card stands on the Board with those words`, after.length === 2 && after.includes('Salt on the stair'), after); }
       }
       await board(); await once(c); await sleep(900); await app.type('One'); await sleep(300); await once(at.ground); await sleep(900); const shut = await ev(STATE);
       await board(); await once(c); await sleep(900); await once(at.kind); await sleep(400); const kind = await ev("document.activeElement?.tagName");
-      ok(`${tag} DP5 (control) one press, a breath, one press on the ground shuts the Card; Kind takes a press`, !shut.open && shut.cards === 1 && kind === 'SELECT', { shut, kind });
+      //> ok(`${tag} DP5 (control) one press, a breath, one press on the ground shuts the Card; Kind takes a press`, !shut.open && shut.cards === 1 && kind === 'SELECT', { shut, kind });
+      ok(`${tag} DP5 (control) one press, a breath, one press on the ground shuts the Card; Kind takes a press`, !shut.open && shut.cards === 2 && kind === 'SELECT', { shut, kind });
     }
   });
 } catch (e) { ok('the run ended', false, String(e && e.stack || e).slice(0, 500)); }
