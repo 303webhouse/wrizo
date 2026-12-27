@@ -12,7 +12,9 @@ export interface Who {
 }
 export type KitGroup = 'head' | 'hair' | 'hairInk' | 'beard' | 'brows' | 'eyes' | 'iris' | 'nose' | 'mouth' | 'ear' | 'skin' | 'coat' | 'top' | 'extras' | 'mood';
 /** one row of what she can choose: its name (never written into the app), and where it sorts or which world it belongs to */
-export interface Row { id: string | null; name: string; sort?: string; world?: string; grown?: boolean; /** whom roll() deals it to: letters (w, m, k, o) or weights */ roll?: number | string | Record<string, number> }
+export interface Row { id: string | null; name: string; /** the thing's own name (Haori, Jeogori and chima) */ note?: string; sort?: string; world?: string; /** a second home: it is offered in these worlds too */ also?: readonly string[]; grown?: boolean; /** whom roll() deals it to: letters (w, m, k, o) or weights */ roll?: number | string | Record<string, number> }
+/** what the worlds are called, in the order they are offered; a world that comes later is named by the file that brings its rows */
+export const WORLDS: Record<string, string>;
 export type Kit = Record<KitGroup, Row[]>;
 /** where a press lands on the picture: [x, y, reach] */
 export type Spot = 'nose' | 'mouth' | 'eyes' | 'brows' | 'beard' | 'ear' | 'hair' | 'skin' | 'coat' | 'top';

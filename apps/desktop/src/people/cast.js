@@ -180,10 +180,8 @@ const lum=h=>{ const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255); return .
 
 // ---------------------------------------------------------------- a list of names, made complete
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ramp=(v,a,b)=>clamp((v-a)/(b-a),0,1), way=(v,...p)=>{ for(let i=0;i<p.length-2;i+=2) if(v<=p[i+2]) return p[i+1]+(p[i+3]-p[i+1])*ramp(v,p[i],p[i+2]); return p[p.length-1]; };
-const MOODS={
-  laugh:{mouth:'laugh',cap:4,low:-7,gaze:[3,0],crease:0,brow:[-7,-9,3]},
-  afraid:{mouth:'afraid',up:8,low:2,size:.8,gaze:[1.5,1],brow:[-19,-4,0]}
-};
+const MOODS=B.MOODS, HANGS=/^(full|goatee|vandyke|curly|long|forked|braided|wild|wispy)$/;      // beards long enough to hang; stubble is skin
+const louder=(m,k)=>{ const o={...m}; for(const n in m.push){ const a=m.push[n]; o[n]=Array.isArray(a)?a.map((v,i)=>(m[n]?m[n][i]:0)+v*k):(m[n]||0)+a*k; } return o; };      // the numbers of a mood, pushed
 const GROWN={hair:['thin','bald'],beard:['stubble','full','mustache'],brows:['wild'],top:['evening']};      // nobody under sixteen wears these. More of them come from rows with grown: true
 const grown=(g,id)=>!!GROWN[g]&&GROWN[g].includes(id), cloth=h=>!!(B.HAIR[h]&&B.HAIR[h].cloth);      // cloth: what covers the hair has the hair's ink, but it does not go gray
 const NATURAL={black:1,brown:1,brick:1,blond:1};            // these go gray with the years, unless who.gray says otherwise
@@ -202,16 +200,17 @@ export function settle(who){
     const soft=w.shade!=='side', l=soft?a<.42?null:a<.82?['sixty',.4+.6*ramp(a,.42,.68)]:['eighty',.62+.3*ramp(a,.82,1)]:a<.34?null:a<.77?['fifty',.4+.6*ramp(a,.34,.5)]:['eighty',.66+.34*ramp(a,.77,1)];
     w.lines=l?[[l[0],Math.round(l[1]*20)/20]]:[]; w.cords=a>.77?Math.round((.5+.5*ramp(a,.77,1))*20)/20:0; w.lids=[way(a,0,4.6,.25,4.2,.5,0,1,-.5),way(a,0,0,.25,-1,.5,0,1,2)]; w.browAge=[-2*w.young,-3*w.young,0]; if(a<.15){ w.beard=null; if(grown('brows',w.brows)) w.brows='heavy'; }
   }
-  const m=MOODS[w.mood]||{}, old=who.eyes&&typeof who.eyes==='object', bs=g('brow_set',[0,0,0]), e={up:0,low:0,gaze:[0,0],size:1,lash:0,crease:1,iris:'gray'};
+  const m0=MOODS[w.mood]||{}, had=(g,n)=>(B.LOUD[g]||{})[n]||0, loud=!m0.less?0:r2(Math.min(1,had('hair',w.hair)+had('beard',w.beard)+had('eyes',who.eyes)+had('head',w.head)+w.extras.reduce((t,n)=>t+had('extras',n),0))), m=loud&&m0.push?louder(m0,loud):m0, old=who.eyes&&typeof who.eyes==='object', bs=g('brow_set',[0,0,0]), e={up:0,low:0,gaze:[0,0],size:1,lash:0,crease:1,iris:'gray'};
   if(old){ Object.assign(e,who.eyes); w.brow=[bs[0]||0,bs[1]||0,bs[2]||0]; }
   else{
     const kind=B.EYE_KINDS[who.eyes]||B.EYE_KINDS.tired; Object.assign(e,kind); Object.defineProperty(e,'kind',{value:B.EYE_KINDS[who.eyes]?who.eyes:'tired'}); e.up=clamp(e.up+w.lids[0]*(w.lids[0]>0?kind.y:1)+1.6*w.kid,-7,7.4); e.low+=w.lids[1]*(kind.up<-3?.5:1); const big=e.up>2;
     if(kind.tired) e.tired=a===null||w.lines.length?0:r2(.85*(1-ramp(a,.3,.36)));
-    if(m.cap!==undefined) e.up=Math.min(e.up,m.cap); if(m.up!==undefined) e.up=Math.max(e.up,m.up); if(m.dup) e.up+=m.dup; if(m.low!==undefined) e.low=w.mood==='laugh'&&big?-4:m.low; if(m.gaze) e.gaze=m.gaze; if(m.size) e.size=m.size; if(m.crease!==undefined&&!kind.fold) e.crease=big?1:m.crease;
-    const s=who.eye_set; if(s){ e.up+=s.up||0; e.low+=s.low||0; if(s.gaze) e.gaze=s.gaze; if(s.size) e.size*=s.size; } const q=m.brow||[0,0,0]; w.brow=[0,1,2].map(i=>q[i]+w.browAge[i]+(bs[i]||0)+(i<2&&kind.brow||0)); e.low=Math.max(e.low,-13.2-1.1*e.up);      // lids never cross
+    if(m.fall) e.up-=m.fall; if(m.cap!==undefined) e.up=Math.min(e.up,m.cap); if(m.up!==undefined) e.up=Math.max(e.up,m.up); if(m.dup) e.up+=m.dup; if(m.low!==undefined) e.low=w.mood==='laugh'&&big?-4:m.low; if(m.press!==undefined) e.low=Math.min(e.low,m.press); if(m.gaze&&!(m.less&&kind.cloud)) e.gaze=m.gaze; if(m.size) e.size=m.less?m.size*e.size:m.size; if(m.wet) e.wet=1; if(m.lid) e.lid=1; if(m.rise&&e.deep) e.deep=1-m.rise; if(m.less) e.up=Math.max(e.up,-8); if(m.crease!==undefined&&!kind.fold) e.crease=big?1:m.crease;
+    const s=who.eye_set; if(s){ e.up+=s.up||0; e.low+=s.low||0; if(s.gaze) e.gaze=s.gaze; if(s.size) e.size*=s.size; } const q=m.brow||[0,0,0]; const own=m.even&&m.even[w.brows]||[0,0,0], set=q=>[0,1,2].map(i=>q[i]+own[i]+w.browAge[i]+(bs[i]||0)+(i<2&&kind.brow||0)); w.brow=set(q); if(m.far) w.browFar=set(m.far); e.low=Math.max(e.low,-13.2-1.1*e.up);      // lids never cross
   }
   if(who.iris) e.iris=who.iris; w.eyes=e; w.mouthSet={gap:false,lips:1,...g('mouth_set',{})};
-  if(!old&&m.mouth&&w.mouth!==m.mouth){ if(!who.mouth_set||who.mouth_set.lips===undefined) w.mouthSet.lips=w.mouth==='tired'?.35:1; w.mouth=m.mouth; }
+  if(!old&&m.mouth&&w.mouth!==m.mouth){ if(!who.mouth_set||who.mouth_set.lips===undefined) w.mouthSet.lips=w.mouth==='tired'?.35:m.less&&w.mouth==='full'?1.25:1; if(m.less&&w.mouth==='fangs') w.mouthSet.fangs=1; if(m.less&&w.beard) w.mouthSet.beard=1; if(loud) w.mouthSet.loud=w.loud=loud; w.mouth=m.mouth; }
+  if(m.nod) w.nod=m.nod; if(m.beard&&HANGS.test(w.beard)) w.hang=m.beard;
   w.jaw=B.MOOD_SEATS[w.mouth]?w.mouth:B.MOOD_SEATS[w.mood]?w.mood:null; if(old) w.jaw=B.MOOD_SEATS[w.mood]?w.mood:null;
   return w;
 }
@@ -220,6 +219,8 @@ export function settle(who){
 const HANDS={novel:{name:'novel',Pen}}; for(const m of MORE) for(const n in m.HANDS||{}) if(m.HANDS[n].make) HANDS[n]={name:n,make:m.HANDS[n].make};
 export function handOf(n){ if(n&&typeof n==='object') return n; const h=HANDS[n]||HANDS.novel; if(h.make){ const m=h.make; delete h.make; Object.assign(h,{Pen},m(INNER)); } return h; }
 export const hands=()=>Object.keys(HANDS);
+/** one more hand, brought by whoever has loaded it: addHand('name', a module with HANDS.name, or that object: {make(T){...}}). Before that nobody draws in it and hands() does not name it; bringing it twice does nothing */
+export function addHand(name,h){ const o=h&&(h.HANDS&&h.HANDS[name]||h.make&&h); if(!o||!o.make) throw new Error('addHand: there is no hand named '+name+' in this'); if(!HANDS[name]) HANDS[name]={name,make:o.make}; return HANDS[name]; }
 /** one piece drawn by this hand: by its own drawing for it, or by the first one */
 const by_=hd=>(P,...a)=>((hd.name!=='novel'&&P[hd.name])||P.f).apply(P,a);
 
@@ -229,26 +230,32 @@ function keep(map,key,make,most){ let v=map.get(key); if(v!==undefined){ map.del
 const r2=v=>Math.round(v*100)/100;
 function build(w){                                               // where every seat of this head stands: with its years, and with its mood on top
   const f=[w.way,w.head,r2(w.young),r2(w.old),r2(w.weight),r2(w.child),r2(w.hairline)].join();
-  return keep(BENDS,'='+f+w.jaw,()=>{
+  return keep(BENDS,'='+f+w.jaw+(w.loud||''),()=>{
     // a child of ten is a blend toward the child's head; the jaw keeps a little more of its own
     let aged=shift(seats(w.head),B.YOUNG,w.young); aged=shift(aged,B.OLD,w.old); if(w.way==='old'){ aged=shift(aged,B.FAT,w.weight); aged=shift(aged,B.CHILD,w.child); } else{ aged=w.weight>0?shift(aged,B.HEAVY,w.weight*(traits(w.head).more||1)):shift(aged,B.THIN,-w.weight*(traits(w.head).less||1)); if(w.child&&B.HEADS.child){ const kid=seats('child'), t=i=>w.child*(i>3&&i<18?.77:.86); aged=aged.map((q,i)=>[q[0]+(kid[i][0]-q[0])*t(i),q[1]+(kid[i][1]-q[1])*t(i)]); } else if(w.child) aged=shift(aged,B.CHILD,w.child); }
-    let now=w.jaw?shift(aged,B.MOOD_SEATS[w.jaw]):aged; if(w.hairline) now=shift(now,{h1:[4,w.hairline],h2:[8,w.hairline*.7]}); return {aged,now,key:f+','+w.jaw};
+    let now=w.jaw?shift(aged,B.MOOD_SEATS[w.jaw],1+.8*(w.loud||0)):aged; if(w.hairline) now=shift(now,{h1:[4,w.hairline],h2:[8,w.hairline*.7]}); return {aged,now,key:f+','+w.jaw+(w.loud?'*'+w.loud:'')};
   },400);
 }
-const EDGE={tired:1,laugh:1,afraid:1,smile:0,full:-4.2}, cheek=(P,y)=>{ for(let i=3;i<12;i++){ const a=P[i], b=P[i+1]; if(a[1]<=y&&b[1]>=y) return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]||1); } return P[8][0]; };
+const EDGE={tired:1,laugh:1,afraid:1,smile:0,full:-4.2,sad:3,angry:3,crying:3,sly:2,surprised:-8,proud:3}, cheek=(P,y)=>{ for(let i=3;i<12;i++){ const a=P[i], b=P[i+1]; if(a[1]<=y&&b[1]>=y) return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]||1); } return P[8][0]; };
 const token=(tag,n,o)=>({key:tag+'.'+n,f:c=>o(c)[n].f(c)});
 const SKT={rim:{key:'sk.rim',f:()=>null},front:{key:'sk.front',f:()=>null},veil:{key:'sk.veil',f:()=>null}}, HT={}, BHT={}, HT2={}; for(const n of ['base','light','glow','lipu','lipl','scar']) SKT[n]=token('sk',n,c=>c.sk); for(const n of ['base','light','dark']){ HT[n]=token('h',n,c=>c.h); BHT[n]=token('bh',n,c=>c.bh); HT2[n]=token('h2',n,c=>c.h2); }
+// with some moods the head bows (less than 0) or lifts its chin, about the place where it sits on the neck. What hangs below the chin (long hair, a long beard, a veil) hangs straight down from there, and comes to lie on the shoulders where it always lay
+const BOW=[-30,70], bow=(a,f,low)=>{ const c=Math.cos(a*RAD), s=Math.sin(a*RAD), g=(x,y)=>{ if(f)[x,y]=f(x,y); const v=Math.min(y,low), X=BOW[0]+(x-BOW[0])*c+(v-BOW[1])*s, Y=BOW[1]-(x-BOW[0])*s+(v-BOW[1])*c; if(y<=low) return [X,Y]; const t=Math.min(1,(y-low)/190), k=t*t*(3-2*t); return [X+(x-X)*k,Y+(y-low)+(low-Y)*k]; }; if(f&&f.size) g.size=f.size; return g; };
+const MUTE=new Proxy({},{get:()=>()=>MUTE});                       // a pen without ink
 const irisOf=v=>typeof v==='string'?(B.IRIS[v]||{key:v,f:()=>v}):v||B.IRIS.gray;
 function layers(w,k,only,seed,hand){
   const hd=handOf(hand), by=by_(hd);
   const S0=build(w), S=hd.shape?keep(BENDS,'~'+hd.name+S0.key,()=>hd.shape(S0,w),400):S0, colour=!!hd.colour;      // a hand may give every head its own measure; colour: black hair is a colour like any other
   const out=[], small=k<.5, sd=seed?'#'+seed:'', skin=B.SKINS[w.skin], ink=B.HAIR_INKS[w.hairInk], bink=B.HAIR_INKS[w.browInk], sk={...SKT,full:!!skin.full,deep:!!skin.deep}, h={...HT,black:!colour&&!!ink.black&&!w.fade}, bh={...BHT,black:!colour&&!!bink.black&&!(w.fade&&NATURAL[w.browInk])}, K_='|'+k+sd+(hd.name==='novel'?'':'|'+hd.name);
-  const put=(id,name,args,warp,wk,f)=>{ out.push({id,ops:keep(MEMO,name+'|'+args+'|'+wk+K_,()=>{ const ops=[], p=new hd.Pen(k,warp&&warp(),hash(name+sd),ops); p.piece=name; f(p,ops); if(p.done) p.done(ops); return ops; },MOST)}); };
+  const nod=w.nod?(f=>bow(w.nod,f,Math.max(S.now[10][1],S.now[11][1],S.now[12][1],S.now[13][1])+6)):null;                          // own: a piece of the body, which stays when the head bows
+  const put=(id,name,args,warp,wk,f,own)=>{ out.push({id,ops:keep(MEMO,name+'|'+args+'|'+wk+(nod&&!own?'^'+w.nod:'')+K_,()=>{ const ops=[], g=warp&&warp(), p=new hd.Pen(k,nod&&!own?nod(g):g,hash(name+sd),ops); p.piece=name; f(p,ops); if(p.done) p.done(ops); return ops; },MOST)}); };
   const bendTo=(home,o)=>()=>keep(BENDS,home+'>'+S.key+(o?'#':''),()=>bend(home,o?S.frame:S.now)||0,400)||null, outer=name=>!!S.frame&&(name.startsWith('hair.')||name.startsWith('two.')||!!Hat&&name.startsWith(Hat.n+'/'));      // hair and hats follow the skull, not the eyes
   const sx=r2(1-.17*w.kid-.13*(w.tiny||0)+(w.weight>0?.12:.05)*(w.way==='old'?0:w.weight)), dy=r2(-16*w.kid-20*(w.tiny||0)), body=sx===1&&!dy?null:()=>(x,y)=>[16+(x-16)*sx,y+dy];
-  const fit=(id,name,args,P,f)=>put(id,name,args,P.home?bendTo(P.home,outer(name)):body,P.home?S.key:body?sx+','+dy:'',f);                                          // bent to the head
+  const fit=(id,name,args,P,f)=>put(id,name,args,P.home?bendTo(P.home,outer(name)):body,P.home?S.key:body?sx+','+dy:'',f,!P.home);                                          // bent to the head
   const to=S.aged, two=(P,i)=>{ const s=seats(P.home); return carry(s[IX[P.seats[i]]],s[IX[P.seats[i+1]]],to[IX[P.seats[i]]],to[IX[P.seats[i+1]]]); };    // moved and sized only
-  const seat=(id,name,args,P,f)=>{ const a=two(P,0), b=P.seats.length>2?two(P,2):null; put(id,name,args,()=>a,a.key+(b?'/'+b.key:''),(p,ops)=>{ const q=b&&new hd.Pen(k,b,hash(name+'far'+sd),ops); if(q) q.piece=name+'/far'; f(p,q); }); };
+  // a beard hangs lower in grief and is pushed forward in anger: [to the front, down, narrower]. Nothing moves above the lip, all of it from the chin on
+  const grows=!w.hang?fit:(id,name,args,P,f)=>{ const N=S.now, y0=N[IX.mn][1]-26, y1=(N[11][1]+N[12][1])/2, x0=(N[11][0]+N[12][0])/2, [dx,dy,nr]=w.hang; put(id,name,args,()=>{ const g=bendTo(P.home,false)(); return (x,y)=>{ if(g)[x,y]=g(x,y); const t=clamp((y-y0)/(y1-y0),0,1.3), u=t*t*(3-2*Math.min(1,t)); return [x+dx*u+(x0-x)*nr*u,y+dy*u]; }; },S.key+'~'+w.hang,f); };
+  const seat=(id,name,args,P,f)=>{ const a=two(P,0), b=P.seats.length>2?two(P,2):null; put(id,name,args,()=>a,a.key+(b?'/'+b.key:''),(p,ops)=>{ const q=b&&new hd.Pen(k,nod?nod(b):b,hash(name+'far'+sd),ops); if(q) q.piece=name+'/far'; f(p,q); }); };
   const end=()=>hd.finish&&hd.finish(out,{w,k,only,S,sk,put,fit,seat,by})||out;                                                      // a hand may add layers of its own, round the whole head
   const H=B.HAIR[w.hair], hn='hair.'+w.hair, ha=(h.black?'b':'c')+w.gray, C=w.coat&&B.COATS[w.coat], Bd=w.beard&&!w.extras.some(n=>(B.EXTRAS[n]||{}).hides&&B.EXTRAS[n].hides.includes('beard'))&&B.BEARDS[w.beard], bn='beard.'+w.beard, ba=h.black?'b':'c', X=w.extras.filter(n=>B.EXTRAS[n]).map(n=>({n,...B.EXTRAS[n]})), Hat=X.find(e=>e.slot==='hat'), eyeOnly=X.find(e=>e.eye), hides=n=>X.some(e=>e.hides&&e.hides.includes(n)), noEar=HIDDEN.ear.includes(w.hair)||!!(Hat&&Hat.covers);
   const o_=n=>({h,k,w,hat:!!Hat,small,has:m=>w.extras.includes(m)}), now=stage=>{ for(const e of X) if(e.on.includes(stage)&&!(e.ear&&noEar)&&!(Hat&&!Hat.open&&(e.slot==='horns'||e.nohat))) fit(e.n+(stage===e.on[0]?'':'-'+stage),e.n+'/'+stage,(sk.deep?1:0)+(h.black?'b':'c')+(e.args?e.args(w):''),e,p=>by(e,p,sk,stage,o_())); };
@@ -260,7 +267,7 @@ function layers(w,k,only,seed,hand){
   if(only==='chest'){ now('chest'); return end(); }
   if(only!=='head'){
     if(!only){ if(C) fit('coat-back','coat.'+w.coat+'/back','',C,p=>by(C,p,'back',sk)); if(!C) fit('coat-back','top.'+w.top+'/back','',B.TOPS[w.top],p=>by(B.TOPS[w.top],p,'back',sk)); const tid=C&&!w.top?C.under:w.top, Sh=B.TOPS[tid]; if(Sh&&Sh.bare) fit('chest','top.'+tid+'/skin',sk.full?'full':'',Sh,p=>by(Sh,p,'skin',sk)); else if(!C||C.open||w.top&&w.top!==C.under) fit('chest','chest',sk.full?'full':'',B.CHEST,p=>by(B.CHEST,p,sk)); }
-    const up=r2(clamp(161-(S.now[11][1]+S.now[12][1])/2,-24,52)); put('neck','neck',r2(w.thin)+','+up,w.kid?()=>(x,y)=>[x+(y>110?0:Math.min(6,(110-y)/12))*w.kid,y-8*w.kid*Math.max(0,Math.min(1,(y-60)/80))]:null,'n'+r2(w.kid),p=>by(B.NECK,p,sk,w.thin,up));      // hangs from the nape and stands on the shoulders: never bent with the jaw
+    const low=i=>nod?nod()(...S.now[i])[1]:S.now[i][1], up=r2(clamp(161-(low(11)+low(12))/2,-24,52)); put('neck','neck',r2(w.thin)+','+up,w.kid?()=>(x,y)=>[x+(y>110?0:Math.min(6,(110-y)/12))*w.kid,y-8*w.kid*Math.max(0,Math.min(1,(y-60)/80))]:null,'n'+r2(w.kid),p=>by(B.NECK,p,sk,w.thin,up),true);      // hangs from the nape and stands on the shoulders: never bent with the jaw
     if(w.cords) fit('neck-cords','cords',w.cords,B.CORDS,p=>{ p.lw*=w.cords; by(B.CORDS,p,sk); });
     { const j=r2((1-.55*w.kid)*Math.max(w.weight>.35?ramp(w.weight,.2,1):0,traits(w.head).jowl?clamp(traits(w.head).jowl+.5*w.weight,0,1):0)); if(w.way==='new'&&j>.05) fit('jowl','jowl',j,B.JOWL,p=>by(B.JOWL,p,sk,j)); }
     now('neck');
@@ -276,23 +283,23 @@ function layers(w,k,only,seed,hand){
   { const t=r2(Math.max(w.weight<-.35?ramp(-w.weight,.2,1):0,traits(w.head).hollow&&!w.kid?clamp(traits(w.head).hollow-.7*w.weight,0,1):0)); if(w.way==='new'&&t>.05&&w.kid<.35) fit('hollow','hollow',t,B.HOLLOW,p=>by(B.HOLLOW,p,sk,t)); }
   fit('hair-shadow',hn+'/shadow',ha,H,p=>by(H,p,sk,h,'shadow',{gray:w.gray}));
   now('skin'); now('shadow');
-  if(Bd) fit('beard-skin',bn+'/skin','',Bd,p=>by(Bd,p,sk,h,'skin'));
+  if(Bd) grows('beard-skin',bn+'/skin','',Bd,p=>by(Bd,p,sk,h,'skin'));
   fit('head-line','headline.'+w.head,'',HD,(p,ops)=>{ ops.push({u:1}); by(B.FACELINE,p,sk,shape); });;
   const E=B.EARS[w.ear], ear=()=>{ fit('ear','ear.'+w.ear,'',E,p=>by(E,p,sk)); now('ring'); }; if(!w.earOver) ear();
   const plump=w.weight>.3||traits(w.head).plump&&w.weight>-.5;
-  for(const [n,s] of w.lines){ const L=B.LINES[n], calm=w.mood==='afraid'?0:w.mood==='laugh'?1:2; fit('lines','lines.'+n,calm+','+s+(plump?'p':''),L,p=>{ p.lw*=s; by(L,p,sk,calm===2?true:calm,plump); }); }
+  for(const [n,s] of w.lines){ const L=B.LINES[n], calm=(MOODS[w.mood]||{calm:2}).calm; fit('lines','lines.'+n,calm+','+s+(plump?'p':''),L,p=>{ p.lw*=s; by(L,p,sk,calm===2?true:calm,plump); }); }
   const HM=B.MARKS[w.head]; if(HM&&(w.kid<.4||traits(w.head).kid)) fit('head-marks','marks.'+w.head,(plump?'p':'')+r2(w.old),HM,p=>by(HM,p,sk,w));
-  const ML=B.MOOD_LINES[w.jaw||w.mood]; if(ML){ const s=w.child>.3||w.young>.7?.7:1; fit('mood-lines','mood.'+(w.jaw||w.mood),s,ML,p=>{ p.lw*=s; by(ML,p,sk); }); }
-  if(Bd) fit('beard-lines',bn+'/lines',ba,Bd,p=>{ p.small=small; by(Bd,p,sk,h,'lines'); });
-  if(Bd) fit('beard',bn+'/mass',ba,Bd,p=>by(Bd,p,sk,h,'mass'));
+  const ML=B.MOOD_LINES[w.jaw||w.mood]; if(ML){ const s=w.child>.3||w.young>.7?.7:1; const only=eyeOnly?eyeOnly.eye:w.eyes.only||''; fit('mood-lines','mood.'+(w.jaw||w.mood),s+only+(w.kid>.4?'k':'')+(w.loud?'l'+w.loud:''),ML,p=>{ p.lw*=s; by(ML,p,sk,{kid:s<1||w.kid>.4,only,loud:w.loud||0}); }); }
+  if(Bd) grows('beard-lines',bn+'/lines',ba,Bd,p=>{ p.small=small; by(Bd,p,sk,h,'lines'); });
+  if(Bd) grows('beard',bn+'/mass',ba,Bd,p=>by(Bd,p,sk,h,'mass'));
   now('lines');
-  const M=B.MOUTHS[w.mouth], ms=w.mouthSet; { const s=seats(M.home), mn=to[IX.mn], mf=to[IX.mf], a=carry(s[IX.mn],s[IX.mf],mn,[Math.min(mf[0],cheek(S.now,mf[1])-(EDGE[w.mouth]||0)),mf[1]]); if(!hides('mouth')) put('mouth','mouth.'+w.mouth,(ms.gap?1:0)+','+ms.lips,()=>a,a.key,p=>by(M,p,sk,ms)); }
-  if(Bd) fit('moustache',bn+'/moustache',ba,Bd,p=>by(Bd,p,sk,h,'moustache'));
+  const M=B.MOUTHS[w.mouth], ms=w.mouthSet; { const s=seats(M.home), mn=to[IX.mn], mf=to[IX.mf], a=carry(s[IX.mn],s[IX.mf],mn,[Math.min(mf[0],cheek(S.now,mf[1])-(EDGE[w.mouth]||0)),mf[1]]); if(!hides('mouth')) put('mouth','mouth.'+w.mouth,(ms.gap?1:0)+','+ms.lips+(ms.fangs?'f':'')+(ms.beard?'b':'')+(ms.loud||''),()=>a,a.key,p=>by(M,p,sk,ms)); }
+  if(Bd) grows('moustache',bn+'/moustache',ba,Bd,p=>by(Bd,p,sk,h,'moustache'));
   const N=B.NOSES[w.nose]; if(!hides('nose')) seat('nose','nose.'+w.nose,'',N,p=>by(N,p,sk));
   now('domino');
-  const e=w.eyes, eo={...e,kind:e.kind,old:r2(w.old),kid:r2(w.kid),soft:traits(w.head).soft?1:0,bag:w.bag,only:eyeOnly?eyeOnly.eye:e.only||null,iris:irisOf(e.iris)}; if(!hides('eyes')) seat('eyes','eyes',[r2(e.up),r2(e.low),e.gaze.join('/'),e.size,e.lash?1:0,e.crease?1:0,r2(w.bag),['tilt','fold','lid','deep','drop','tired'].map(n=>e[n]||0).join('/'),['crinkle','sunk','wing','wet','cloud','mono'].map(n=>e[n]||0).join('/'),eo.only,eo.iris.key,...(hd.name==='novel'?[]:[eo.kind,eo.old,eo.kid,eo.soft])].join(),B.EYES,(a,b)=>by(B.EYES,a,b,sk,eo));
+  const e=hd.name==='lino'&&w.mood==='laugh'&&w.old>.45?{...w.eyes,up:Math.min(w.eyes.up,-4.6),low:Math.min(w.eyes.low,-6.4)}:w.eyes, eo={...e,kind:w.eyes.kind,old:r2(w.old),kid:r2(w.kid),soft:traits(w.head).soft?1:0,bag:w.bag,only:eyeOnly?eyeOnly.eye:e.only||null,iris:irisOf(e.iris)}; if(!hides('eyes')) seat('eyes','eyes',[r2(e.up),r2(e.low),e.gaze.join('/'),e.size,e.lash?1:0,e.crease?1:0,r2(w.bag),['tilt','fold','lid','deep','drop','tired'].map(n=>e[n]||0).join('/'),['crinkle','sunk','wing','wet','cloud','mono'].map(n=>e[n]||0).join('/'),eo.only,eo.iris.key,...(hd.name==='novel'?[]:[eo.kind,eo.old,eo.kid,eo.soft])].join(),B.EYES,(a,b)=>by(B.EYES,a,b,sk,eo));
   now('eyes');
-  const Br=B.BROWS[w.brows]; if(!hides('brows')) seat('brows','brows.'+w.brows,(bh.black?'b':'c')+w.brow.map(r2).join(),Br,(a,b)=>by(Br,a,b,bh,...w.brow,sk));
+  const Br=B.BROWS[w.brows]; if(!hides('brows')) seat('brows','brows.'+w.brows,(bh.black?'b':'c')+w.brow.map(r2).join()+(w.browFar?'/'+w.browFar.map(r2).join():''),Br,(a,b)=>{ if(!w.browFar) by(Br,a,b,bh,...w.brow,sk); else{ by(Br,a,MUTE,bh,...w.brow,sk); by(Br,MUTE,b,bh,...w.browFar,sk); } });       // one brow up, the other down: each is drawn alone
   now('brows'); now('glasses'); now('mask');
   cut_('front'); under(); fit('hair',hn+'/front',ha,H,p=>by(H,p,sk,h,'front',{gray:w.gray})); two_('front'); out_();
   if(w.earOver) ear();
@@ -321,9 +328,10 @@ const grain=k=>k>=HOME?5.4:5.4*Math.sqrt(k/HOME);                 // dots shrink
 const sizes=k=>{ const b=k>=HOME-1e-6?HOME:Math.max(.06,Math.round(k*50)/50); return [b,k/b]; };
 
 /** what figure.js builds on; not for pages */
-export const INNER={get GROWN(){ return GROWN; },B,handOf,by:by_,GEO:{Line2,unit,handles,sample,noise,parse,LX,LY,seats,build:w=>build(w)},LIGHTS,TRAITS:B.TRAITS,SKINS:B.SKINS,Pen,keep,MEMO,hash,chance,layers,palette,screen,grain,SCREEN,SKT,settle,clamp,ramp,way,r2,EYE,COS,SIN,shuffle:(a,r)=>shuffle(a,r)};
+export const INNER={addHand:(n,h)=>addHand(n,h),get GROWN(){ return GROWN; },get KIT(){ return KIT; },B,handOf,by:by_,GEO:{Line2,unit,handles,sample,noise,parse,LX,LY,seats,build:w=>build(w)},LIGHTS,TRAITS:B.TRAITS,SKINS:B.SKINS,Pen,keep,MEMO,hash,chance,layers,palette,screen,grain,SCREEN,SKT,settle,clamp,ramp,way,r2,EYE,COS,SIN,shuffle:(a,r)=>shuffle(a,r),dealtTo:(part,id,l)=>dealtTo(part,id,l),letter:s=>{ const q=first(Number.isInteger(s)?s:hash(String(s))%100003); return q.kid?'k':q.woman?'w':'m'; }};      // letter: whom roll(seed) makes, w m or k
 
-export function draw(ctx,who,{x=0,y=0,k=HOME,light='day',hand='novel',only=null,seed=0}={}){
+export function draw(ctx,who,{x=0,y=0,k=HOME,light='day',hand='novel',only=null,seed=0,near=false}={}){
+  const self=handOf(hand); if(self.person) return self.draw(ctx,who,{x,y,k,light,only,seed,near});                // a hand that paints the whole person by itself
   const w=settle(who), m=ctx.getTransform?ctx.getTransform():null, s=m?Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))||1:1, [b,z]=sizes(k*s), L=layers(w,b,only,seed,hand), pal=palette(w,light,hand);
   ctx.save(); ctx.translate(x,y); ctx.scale(k/b,k/b); ctx.translate(-(EYE[0]*COS-EYE[1]*SIN)*b,-(EYE[0]*SIN+EYE[1]*COS)*b);
   const pat=screen(ctx,grain(b),z,pal.black);
@@ -332,6 +340,7 @@ export function draw(ctx,who,{x=0,y=0,k=HOME,light='day',hand='novel',only=null,
 }
 
 export function toSVG(who,{w=408,h=430,k=w/510,light='day',x=w*.61,y=h*.462,hand='novel',only=null,seed=0,ground=null}={}){
+  if(handOf(hand).person) return handOf(hand).toSVG(who,{w,h,k,light,x,y,only,seed,ground});
   const hd=handOf(hand), q=settle(who), [b]=sizes(k), L=layers(q,b,only,seed,hd), pal=palette(q,light,hd), z=k/b, f=v=>String(Math.round(v*1000)/1000), p=grain(b), defs=[]; let body='', n=0;
   const tag=hash(JSON.stringify(q)+k+light+(hd.name==='novel'?'':hd.name)).toString(36), ox=x-(EYE[0]*COS-EYE[1]*SIN)*k, oy=y-(EYE[0]*SIN+EYE[1]*COS)*k;
   for(const {id,ops} of L){ let s=''; const open=[]; for(const o of ops){ if(o.l){ if(o.f===SCREEN||pal(o.f)) s+=`<path fill="${o.f===SCREEN||pal(o.f)==='screen'?`url(#dots-${tag})`:pal(o.f)}" d="${o.l.text}"/>`; } else if(o.c){ const i=`c${++n}-${tag}`; defs.push(`<clipPath id="${i}"><path d="${o.c.text}"/></clipPath>`); s+=`<g clip-path="url(#${i})">`; } else s+='</g>'; }
@@ -354,11 +363,16 @@ export const KIT={
   ear:list(['plain','Plain'],['pointed','Pointed']),
   skin:list(['pale','Pale',{roll:1}],['rose','Rosy',{roll:1}],['olive','Olive',{roll:1}],['tan','Tan',{roll:1}],['brown','Brown',{roll:1}],['umber','Umber',{roll:1}],['dark','Dark',{roll:1}],['sea','Sea Green']),
   coat:list([null,'No Coat'],['trench','Belted Coat',{world:'noir'}],['wool','Wool Coat'],['parka','Winter Coat',{world:'today'}],['captain','High Collar',{world:'road'}],['jacket','Suit Jacket'],['cloak','Cloak',{world:'road'}]),
-  top:list(['jumper','Sweater',{roll:'wmk'}],['shirt','Shirt',{roll:'wmk'}],['blouse','Blouse',{roll:'wm'}],['tie','Loosened Tie',{roll:'wm',world:'noir'}],['scrubs','Scrubs',{roll:'wmk',world:'today'}],['dress','Dress',{roll:'wmk'}],['evening','Long Dress',{roll:'wm',world:'noir',grown:true}],['linen','Laced Shirt',{roll:'wm',world:'road'}],['tunic','Tunic',{roll:'wmk',world:'road'}]),
+  top:list(['jumper','Sweater',{roll:'wmk'}],['shirt','Shirt',{roll:'wmk'}],['blouse','Blouse',{roll:'wm'}],['tie','Loosened Tie',{roll:'wm',world:'noir'}],['scrubs','Scrubs',{roll:'wmk',world:'today'}],['dress','Dress',{roll:'wk'}],['evening','Long Dress',{roll:'w',world:'noir',grown:true}],['linen','Laced Shirt',{roll:'wm',world:'road'}],['tunic','Tunic',{roll:'wmk',world:'road'}]),
   extras:list(['glasses','Glasses',{sort:'Glasses'}],['brass','Brass Glasses',{sort:'Glasses'}],['hat','Brimmed Hat',{sort:'Hats'}],['patch','Eye Patch',{sort:'Worn'}],['scar','Scar',{sort:'Marks'}],['horns','Horns',{sort:'Not Human'}]),
-  mood:list([null,'At Rest'],['laugh','Laughing'],['afraid','Afraid'])
+  mood:list([null,'At Rest'],['laugh','Laughing'],['sad','Sad'],['angry','Angry'],['afraid','Afraid'],['surprised','Surprised'],['crying','Crying'],['sly','Sly'],['proud','Proud'])
 };
 enlist(KIT,'KIT');                                               // the rows of every other file
+/** what the worlds are called, in the order they are offered; a row says world: 'noir'. A world that comes later is named in the file that brings its rows (export const WORLDS={court:'The Court'}) */
+const FIRST=['today','noir','road','west','space'];      // when no world is asked for, a face gets its clothes from these five: a world that comes later must not change who a number is
+export const WORLDS={today:'Today',noir:'Noir',road:'The Road',west:'The West',space:'Space'}; for(const m of MORE) Object.assign(WORLDS,m.WORLDS);
+/** does this row belong to that world? Rows without a world belong to every one; also:['noir'] is a second home */
+export const inWorld=(row,world)=>!row.world||!world||row.world===world||!!row.also&&row.also.includes(world);
 for(const o of KIT.hair){ const h=B.HAIR[o.id]; if(h){ if(o.cloth) h.cloth=true; if(o.ears===false||o.ears==='covered') h.ears=false; if(o.nohat) h.hat=false; } }
 for(const g in KIT) for(const o of KIT[g]) if(o.grown){ const G=GROWN[g]||(GROWN[g]=[]); if(!G.includes(o.id)) G.push(o.id); }
 
@@ -403,7 +417,8 @@ export const TWELVE=[
 ];
 
 // ---------------------------------------------------------------- where a press lands
-export function places(who,{x=0,y=0,k=HOME}={}){
+export function places(who,{x=0,y=0,k=HOME,hand='novel',seed=0}={}){                // hand: only needed for a hand with bones of its own
+  if(handOf(hand).person) return handOf(hand).places(who,{x,y,k,seed});
   const w=settle(who), P=build(w).now, at=(px,py)=>[x+((px-EYE[0])*COS-(py-EYE[1])*SIN)*k,y+((px-EYE[0])*SIN+(py-EYE[1])*COS)*k], s=n=>P[IX[n]], mid=(a,b,t=.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t], put=(p,r)=>[...at(p[0],p[1]),r*k];
   const eyes=mid(s('eno'),s('efo')), brows=mid(s('bno'),s('bfo')), mouth=mid(s('mn'),s('mf')), chin=mid(P[11],mouth,.35), ear=mid(s('et'),s('eb'));
   return {nose:put(mid(s('nr'),s('nt'),.62),26),mouth:put(mouth,28),eyes:put([eyes[0],eyes[1]+2],30),brows:put([brows[0],brows[1]-14],24),beard:put([chin[0]-14,chin[1]+4],28),ear:put([ear[0]-14,ear[1]-4],28),hair:put([P[25][0]+8,P[25][1]+26],52),skin:put([ear[0]+56,ear[1]+44],26),coat:put([-20,290],70),top:put([50,262],34)};
@@ -430,14 +445,16 @@ const round=b=>keep(DECKS,'round'+b,()=>{
   return [...Array(ROUND)].map((_,i)=>{ const p=person(b*ROUND+i), hair=take('hair',p.kid?KIDS:p.woman?WOMEN.hair:p.age>.75?MEN.old:p.age>.5?MEN.both:MEN.hair,hairs,8); hairs.push(hair); let head='child'; if(!p.kid){ const l=half('head',p.woman?WOMEN.head:MEN.head), near=heads.slice(-3), free=l.filter(v=>!near.includes(v)); head=(free.length?free:l.filter(v=>v!==near[near.length-1]))[Math.floor(r()*(free.length||l.length-1))]; } heads.push(head); return {head,hair}; });
 },200);
 const first=s=>({...person(s),...round(Math.floor(s/ROUND))[mod(s,ROUND)]});
+/** a row may say whom the dice give it to (roll: letters, as for hair); by choice anybody may wear it */
+const dealtTo=(part,id,l)=>{ const o=(KIT[part]||[]).find(o=>o.id===id); return !o||!o.roll||(typeof o.roll==='string'?o.roll.includes(l):!!o.roll[l]); };
 export function roll(seed,held={}){
   const s=Number.isInteger(seed)?seed:hash(String(seed))%100003, q=first(s), {r,woman,kid}=q, w={head:q.head,hair:q.hair,age:q.age}, any=a=>a[Math.floor(r()*a.length)], odds=o=>{ let t=0; for(const k in o) t+=o[k]; t*=r(); for(const k in o) if((t-=o[k])<=0) return k==='null'?null:k; return null; };
   w.skin=row('skin',ids('skin'),s); const deep=['brown','umber','dark'].includes(w.skin)||!!B.SKINS[w.skin].deepHair, l_=kid?'k':woman?'w':'m';
-  const fair=!deep&&['pale','rose','fair'].includes(w.skin), have_=o=>{ const q={}; for(const n in o) if(n in B.HAIR_INKS) q[n]=o[n]; return q; }; w.hairInk=odds(have_(deep?{black:7,brown:2}:fair?{black:2,brown:4,brick:1.3,auburn:1.3,blond:2,ash:1.4}:{black:5,brown:4,auburn:.5})); if(w.age>.12&&w.age<.42&&r()<.07) w.hairInk=odds(have_({pink:1,teal:1,violet:1,silver:.8,two:1.2}))||w.hairInk; w.brows=odds(pool('brows',l_==='m'&&w.age>.8?'o':l_)); w.eyes=odds(pool('eyes',l_));
+  const fair=!deep&&['pale','rose','fair'].includes(w.skin), have_=o=>{ const q={}; for(const n in o) if(n in B.HAIR_INKS) q[n]=o[n]; return q; }; w.hairInk=odds(have_(deep?{black:7,brown:2}:fair?{black:2,brown:4,brick:1.3,auburn:1.3,blond:2,ash:1.4}:{black:5,brown:4,auburn:.5})); if(w.age>.12&&w.age<.42&&r()<.07) w.hairInk=odds(have_({pink:1,teal:1,violet:1,silver:.8,two:1.2}))||w.hairInk; w.brows=odds(pool('brows',l_==='m'&&w.age>.8?'o':l_)); if(w.brows==='joined'&&hash('joined'+s)%8>4) w.brows=woman?'young':'straight'; w.eyes=odds(pool('eyes',l_));
   w.nose=odds(pool('nose',l_)); w.mouth=odds(pool('mouth',l_)); w.beard=l_==='m'?odds(pool('beard','m')):null;
   w.iris=deep?'brown':odds(pool('iris')); w.ear=kid||r()>.13?'plain':odds(have_ear);
   // clothes: every coat and every top once round before one comes again. A child takes what a child may wear, and never what stands beside it
-  const W=held.world||null, fits=o=>!o.world||!W||o.world===W, deck=keep(DECKS,W||'*',()=>[...KIT.coat,...KIT.top].filter(o=>o.id&&fits(o)).map(o=>[KIT.coat.includes(o)?'coat':'top',o.id]),60), worn=i=>deal('clothes'+(W||''),deck,i); let c=worn(s); if(kid&&grown(...c)){ const l=deck.filter(q=>!grown(...q)&&q!==worn(s-1)&&q!==worn(s+1)); c=l[mod(s*7,l.length)]; } w.coat=null; w[c[0]]=c[1];
+  const W=held.world||null, fits=o=>!o.world||(W?o.world===W:FIRST.includes(o.world)), deck=keep(DECKS,W||'*',()=>[...KIT.coat,...KIT.top].filter(o=>o.id&&fits(o)).map(o=>[KIT.coat.includes(o)?'coat':'top',o.id]),60), worn=i=>deal('clothes'+(W||''),deck,i); const ok=q=>!(kid&&grown(...q))&&dealtTo(q[0],q[1],l_); let c=worn(s); if(!ok(c)){ const l=deck.filter(q=>ok(q)&&q!==worn(s-1)&&q!==worn(s+1)); c=l[mod(s*7,l.length)]; } w.coat=null; w[c[0]]=c[1];
   // and now and then something on the head, round the neck, on the skin
   const X=[], old=w.age>.8, give=(rate,...l)=>{ if(r()<rate){ const id=any(l.filter(n=>n in B.EXTRAS)); if(id) X.push(id); else r(); } }, hats=keep(DECKS,'hats'+(W||''),()=>KIT.extras.filter(o=>o.sort==='Hats'&&(W?fits(o):!o.world||o.world==='today'||o.world==='noir')).map(o=>o.id),60);
   give(kid?.12:old?.42:.2,...(kid?['glasses']:old?['glasses','halfmoon','squareglasses','brass']:['glasses','squareglasses','brass',woman?'cateye':'glasses','sunglasses'])); give(kid?.08:woman?.34:.06,'earrings','hoops'); give(fair?.14:.05,'freckles'); give(.05,'mole'); give(.024,'birthmark','vitiligo'); give(kid?.01:.05,'scar','twoscars','burn'); give(kid||!woman?.02:.12,'pearls','pendant','choker'); give(.05,'scarf','bandana'); give(w.age>.15&&w.age<.4?.09:.005,'nosering','lipring','necktattoo'); give(old?.12:.01,'hearing'); give(.13,...hats.filter(n=>!(kid&&grown('extras',n)))); w.extras=X; w.mood=mod(s,9)===7?'laugh':null; w.weight=kid?r2(r()*.4-.2):deal('weight',[-.9,-.4,0,0,.3,.6,1],s); w.height=deal('height',[.05,.25,.4,.5,.6,.75,1],s);      // height: only the whole figure shows it

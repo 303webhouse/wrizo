@@ -187,7 +187,8 @@ function eyes(pn,pf,sk,{up=0,low=0,gaze=[0,0],iris=null,size=1,lash=0,only=null,
   if(only!=='far'){
     const p=lean(pn,40,-6), L=[2-u*.85,-.5-u*1.1,1-u*.95]; p.g('eye-near');
     if(sunk){ p.tone("-18,12 2,20 22,23 42,18 55,8 60,20 48,35 22,42 -4,36 -17,25"); p.tone("-14,-4 6,-14 34,-15 54,-8 50,0 34,-6 8,-6 -8,4"); p.black("65,-2 59,-9 51,-12 48,-8 52,-1 57,6 63,7"); }
-    if(deep) p.black("66,-3 59,-10 47,-15 29,-16.5 12,-13 -3,-4 -13,5.5 -3,-1.5 8,-8 20,-10.8 32,-10 42,-5.5 49,1.5 54,9 58,13 62,7 65,1");
+    if(deep&&deep<1) p.b("61,5,1 55,-3,4.6 45,-10.6,6 30,-14.6,7 12,-12.4,6.4 -3,-3.4,4.4 -13,5.5,1");      // the brow is up: less shade on the lid
+    else if(deep) p.black("66,-3 59,-10 47,-15 29,-16.5 12,-13 -3,-4 -13,5.5 -3,-1.5 8,-8 20,-10.8 32,-10 42,-5.5 49,1.5 54,9 58,13 62,7 65,1");
     if(lid) p.flat(fmt("42,4 32,-5 18,-8.5 4,-6 -6,2 5,%g 18,%g 31,%g",L[2]-1,L[1]-1,L[0]-1),sk.light,false);
     const NE=fmt("40,9 31,%g 18,%g 5,%g -6,9 8,%g 27,%g",L[0],L[1],L[2],15.5+l,15.5+l);
     p.flat(NE,white,false); p.clip(NE); p.dot(14.5+gx,6-u*.12+gy,9.6*size,10*size,I); p.dot(14.5+gx,6-u*.12+gy,5.4*size*ps,5.8*size*ps,PU); p.tone(fmt("-12,%g 46,%g 46,%g 20,%g -12,%g",-22-u,-22-u,4-u*.9,2-u*1.1,7-u*.6)); p.e();
@@ -204,7 +205,7 @@ function eyes(pn,pf,sk,{up=0,low=0,gaze=[0,0],iris=null,size=1,lash=0,only=null,
   if(only!=='near'){
     const p=lean(pf,76,94), L=[1-u*.9,-.5-u*1.05]; p.g('eye-far');
     if(sunk){ p.tone("74,14 86,19 97,13 101,20 92,30 80,30 73,22"); }
-    if(deep) p.black("70,3 73,-7 80,-14 91,-15 100,-6 95,-7 88,-10.5 82,-9.5 77.5,-3 74,6 71,10");
+    if(deep&&deep<1) p.b("72,6,.8 76,-3,3.8 82,-11,4.8 90,-12.8,4.8 97,-6.5,1.6"); else if(deep) p.black("70,3 73,-7 80,-14 91,-15 100,-6 95,-7 88,-10.5 82,-9.5 77.5,-3 74,6 71,10");
     if(lid) p.flat(fmt("77,2 82,-6 89,-6.5 94,1 87,%g 80,%g",L[1]-1,L[0]-1),sk.light,false);
     const FE=fmt("76,9 80,%g 87,%g 94,8 88,%g 79,%g",L[0],L[1],14+l,14+l);
     p.flat(FE,white,false); p.clip(FE); p.dot(82.4+gx*.6,6-u*.12+gy,5.6*size,9*size,I); p.dot(82.4+gx*.6,6-u*.12+gy,3.4*size*ps,5.4*size*ps,PU); if(wet) p.dot(84.6+gx*.6,3.4-u*.2+gy,1.8,2.4,W); p.e();
@@ -718,6 +719,13 @@ export const BROWS={heavy:at('square',brow_heavy,'bno','bni','bfi','bfo'),fine:a
 export const MOUTHS={tired:at('square',mouth_tired,'mn','mf'),laugh:at('round',mouth_laugh,'mn','mf'),afraid:at('square',mouth_afraid,'mn','mf'),smile:at('soft',mouth_smile,'mn','mf'),full:at('long',mouth_full,'mn','mf')};
 export const LINES={fifty:at('square',lines_50),eighty:at('square',lines_80),sixty:at('soft',lines_60)};
 export const MOOD_LINES={laugh:at('square',lines_laugh),afraid:at('square',lines_afraid)};
+/** what hides a face (a fringe, a brim, dark glasses, a full beard): there a mood speaks louder. hair, extras, beard, eyes, head: 0..1 */
+export const LOUD={};
+/** what a mood does to the lids, the brows and the mouth. The six others are in more/face-moods.js, with the words for it */
+export const MOODS={
+  laugh:{mouth:'laugh',cap:4,low:-7,gaze:[3,0],crease:0,brow:[-7,-9,3],calm:1},
+  afraid:{mouth:'afraid',up:8,low:2,size:.8,gaze:[1.5,1],brow:[-19,-4,0],calm:0}
+};
 export const BEARDS={stubble:at('square',beard_stubble),full:at('square',beard_full),mustache:at('square',beard_mustache)};
 export const HAIR={short:at('square',hair_short),waves:at('square',hair_waves),set:at('soft',hair_set),coils:at('round',hair_coils),thin:at('square',hair_thin),straight:at('young',hair_straight),bob:at('young',hair_bob),crop:at('square',hair_crop),braids:at('young',hair_braids),scarf:{...at('young',hair_scarf),cloth:true,ears:false},bald:at('square',hair_bald)};
 // on: the moments at which it is drawn (see layers() in cast.js). slot: two of one slot are never worn together, the later choice wins

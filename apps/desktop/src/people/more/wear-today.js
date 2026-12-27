@@ -1,5 +1,5 @@
 // more/wear-today.js: CLOTHES, today. Tops first (what is worn next to the skin or alone), then what goes over them, then whole garments, bottoms and shoes.
-import {mix,K,R,S,T,P,W,BRASS,STEEL,LEATHER,C,CUT,len,ride,limb,local,parse,lumps,piece,front,lapel,slit,ribbon,button,bust,bareArm,hoops,pins,plaid,scatter,inside,along,across,hoopSleeve,plaidSleeve,belt,collar,pocket,trousersSeat,skirtSeat,tail,legs,crotch,large,seam,creases} from './cloth.js';
+import {mix,K,R,S,T,P,W,BRASS,STEEL,LEATHER,C,CUT,len,ride,limb,local,parse,lumps,piece,front,lapel,slit,ribbon,button,bust,bareArm,hoops,pins,plaid,scatter,inside,along,across,hoopSleeve,plaidSleeve,belt,collar,pocket,trousersSeat,skirtSeat,tail,legs,crotch,large,seam,creases,turned} from './cloth.js';
 
 // ---------------------------------------------------------------- torsos: loose (over the hips) and tucked. The neck is added by each
 const LOOSE="-14,-407c -36,-400 -57,-385 -56,-348 -51,-300 -51,-256 -56,-209c -30,-202 22,-201 59,-207c 59,-254 55,-300 62,-346 68,-385 48,-400 34,-407c", TUCK="-12,-408c -36,-400 -54,-386 -52,-350 -46,-300 -46,-246c 0,-240 30,-240 52,-248c 50,-300 57,-346 64,-386 46,-401 32,-408c", CREW=" 28,-394 14,-386 -3,-392", VEE=" 27,-388 17,-364c 3,-386";
@@ -35,7 +35,7 @@ function flannel(b){                                               // worn open 
 }
 function chef(b){
   const p=b.p; p.g('chefs-whites'); piece(p,"-14,-407c -36,-400 -57,-385 -56,-348 -51,-300 -51,-256 -57,-204c -30,-197 22,-196 60,-202c 59,-254 55,-300 62,-346 68,-385 48,-400 34,-407c 26,-392 14,-384 -3,-390",W,{dots:26,dark:6,folds:"-44,-262,.8 -32,-244,2.8 -30,-206,.8|50,-268,.8 42,-248,2.8 44,-206,.8|52,-336,.6 44,-320,2.4 36,-314,.6|-46,-306,.6 -36,-290,2.4 -26,-286,.6"});
-  p.b("-16,-392,1.2 -21,-350,2.6 -17,-300,2.8 -16,-250,2.6 -20,-200,1.4"); for(const y of [-362,-326,-290,-254]){ const q=(y+362)*.02; button(p,-9+q,y,K,3.6); button(p,37-q*1.6,y-1,K,3.6); }
+  turned(b,()=>{ p.b("-16,-392,1.2 -21,-350,2.6 -17,-300,2.8 -16,-250,2.6 -20,-200,1.4"); for(const y of [-362,-326,-290,-254]){ const q=(y+362)*.02; button(p,-9+q,y,K,3.6); button(p,37-q*1.6,y-1,K,3.6); } });
   seam(b); piece(p,"-13,-420 -19,-411 -15,-396 -2,-386 13,-383c 13,-392 -1,-402 -7,-413",W,{w:3.4,dots:6,dark:0}); piece(p,"34,-416 39,-408 36,-394 19,-383c 18,-392 27,-402 30,-412",W,{w:3.2,dots:5,dark:0});
   const N="-14,-404 2,-391 17,-387 30,-394 37,-404 36,-392 26,-379 17,-376 2,-380 -10,-391"; piece(p,N,C.brick,{w:3,dots:5,dark:0}); piece(p,"12,-384c 22,-385c 27,-360 30,-344c 19,-350 13,-343c 12,-362",C.brick,{w:3,dots:6,dark:3}); p.black("12,-386 22,-387 23,-377 12,-376"); p.e();
 }
@@ -47,9 +47,9 @@ function police(b){
   const p=b.p, c=C.navy, L=mix(c,[T,.6]); p.g('uniform'); piece(p,"-12,-408c -36,-400 -55,-386 -53,-350 -47,-300 -47,-252c 0,-244 30,-244 52,-253c 51,-300 58,-346 65,-386 46,-401 32,-408c 22,-392 4,-392",c,{dots:24,dark:7}); p.clip(TUCK); p.b("-38,-292,.6 -26,-276,2 -14,-262,.6|42,-292,.6 34,-276,2 30,-262,.6|-46,-372,.6 -43,-346,1.6 -42,-322,.6",L,1,.3); p.e();
   for(const [x,y,w] of [[-39,-347,27],[29,-346,24]]) pocket(p,x,y,w,27,{flap:9,ink:c,lit:BRASS}); p.b("-39,-345,.5 -26,-344,1.2 -13,-345.6,.5|30,-345,.5 41,-345,1.2 52,-346.4,.5",L,1,.3);
   seam(b); const TI="13,-372 22,-372 25,-320 27,-268 19,-256 11,-268 11,-320"; piece(p,TI,C.ink,{w:3,dots:6,dark:0}); p.b("14,-366,.5 15,-320,1.4 14.6,-272,.5",L,1,.3); piece(p,"10,-383 25,-384 24,-373 17,-367 10,-372",C.ink,{w:3,dots:0,dark:0}); p.b("8,-318,3 28,-319,3"); p.b("9,-318.4,1.4 27,-319.4,1.4",BRASS,1,.2); collar(p,c,{w:3.4});
-  const BD="38,-372 43,-368 50,-371 50,-358 44,-349 37,-357"; p.flat(BD,BRASS,false); p.ink(BD,0,6,2.6,{lo:.7,ta:0,tb:0}); p.dot(43.6,-361.6,2.2,2.2,K);
+  turned(b,()=>{ const BD="38,-372 43,-368 50,-371 50,-358 44,-349 37,-357"; p.flat(BD,BRASS,false); p.ink(BD,0,6,2.6,{lo:.7,ta:0,tb:0}); p.dot(43.6,-361.6,2.2,2.2,K); },{at:43.6});
   belt(p,K,{y:-253,h:15,x:18}); for(const [x,y] of [[-40,-251],[-24,-247],[40,-249]]){ const s=[[x-6,y-9,NaN,true],[x+6,y-8,NaN,true],[x+6.6,y+11,NaN,true],[x-6.4,y+10,NaN,true]]; p.flat(s,C.coal,false); p.ink(s,0,4,2.8,{lo:.7,ta:0,tb:0}); p.b([[x-5,y-1,.6],[x,y,1.4],[x+5.4,y-.4,.6]],L,1,.3); }
-  p.b("-33,-386,5 -20,-392,5"); p.b("-33,-386.6,2 -20,-392.4,2",BRASS,1,.3); const M="-26,-381c -17,-383c -15,-366c -25,-364c"; p.flat(M,C.coal,false); p.ink(M,0,4,2.8,{lo:.7,ta:0,tb:0}); p.b("-23,-377,1 -18.6,-378,1|-22.6,-373,1 -18,-374,1",STEEL,1,.2); p.b("-24,-365,1.4 -32,-348,1.8 -30,-326,1.8 -38,-300,1.6 -36,-262,1.2"); p.e();
+  p.b("-33,-386,5 -20,-392,5"); p.b("-33,-386.6,2 -20,-392.4,2",BRASS,1,.3); turned(b,()=>{ const M="-26,-381c -17,-383c -15,-366c -25,-364c"; p.flat(M,C.coal,false); p.ink(M,0,4,2.8,{lo:.7,ta:0,tb:0}); p.b("-23,-377,1 -18.6,-378,1|-22.6,-373,1 -18,-374,1",STEEL,1,.2); p.b("-24,-365,1.4 -32,-348,1.8 -30,-326,1.8 -38,-300,1.6 -36,-262,1.2"); },{at:-24}); p.e();
 }
 /** a badge sewn to the shoulder */
 const patch=(ink,lit)=>(q,L,b,which)=>{ if(which!=='near'&&b.f.arms.behind) return; const [x,y]=L.at(.16,-.1), k=b.f.arm, s=[[x-7.4*k,y-8*k,NaN,true],[x+7.4*k,y-8*k,NaN,true],[x+7*k,y+3*k,NaN,false],[x,y+10*k,NaN,true],[x-7*k,y+3*k,NaN,false]]; q.flat(s,ink,false); q.ink(s,0,5,2.6,{lo:.7,ta:0,tb:0}); q.b([[x-4*k,y-3*k,.8],[x,y-1*k,1.6],[x+4*k,y-3*k,.8]],lit,1,.3); };

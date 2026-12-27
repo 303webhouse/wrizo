@@ -6,7 +6,7 @@ const rod=(q,s,ink,k=.62)=>{ q.b(s,K,1,.3); q.b(s,ink,k,.3); };
 // ---------------------------------------------------------------- arms
 const set=(o,hand,a=0,flip)=>{ o.hand=hand; o.a=a*D; if(flip) o.flip=flip; return o; };
 const pocketed=(f,A,t,which)=>{ const z=f.arm, n=which==='near'; A[which]=n?t.reach(t.N,f.W(-38,-238),t.up,t.low,1):t.reach(t.F_,f.W(50,-240),t.up,t.low,-1); A[which].hidden=true; const [a,b]=n?f.W(-37,-238):f.W(50,-240); A[which].pocket=n?[[a-13*z,b-12*z,1.4],[a+1*z,b+1*z,5],[a+13*z,b+13*z,1.4]]:[[a+12*z,b-12*z,1.4],[a+1*z,b+1*z,5],[a-9*z,b+13*z,1.4]]; };
-const onHip=(f,A,t,which)=>{ if(which==='near') A.near=set(t.reach(t.N,f.W(-50,-270),t.up*.88,t.low*.86,1),'flat',-52); else A.far=set(t.reach(t.F_,f.W(56,-268),t.up*.86,t.low*.84,-1),'flat',50,-1); };
+const onHip=(f,A,t,which)=>{ const k=f.ink?.90:1; if(which==='near') A.near=set(t.reach(t.N,f.W(-50,-270),t.up*.88*k,t.low*.86*k,1),'flat',-52); else A.far=set(t.reach(t.F_,f.W(56,-268),t.up*.86*k,t.low*.84*k,-1),'flat',50,-1); };
 /** a hand that must lie before the head is drawn after it */
 const lateHand=which=>b=>{ const A=b.f.arms[which]; if(!A.late) return; CUT.palmOf(b,local(b.q,A.T[0],A.T[1],A.a,b.f.hand,A.flip||1),A.hand,which); };
 // ---------------------------------------------------------------- legs: hip, knee, ankle out of two angles (0 straight down, + forward)
@@ -14,7 +14,7 @@ const leg=(f,x,th,sh,c=1)=>{ const s=f.hs, H=f.W(x,-235), k=[H[0]+Math.sin(th*D)
 const hips={arms(f,A,t){ onHip(f,A,t,'near'); onHip(f,A,t,'far'); A.behind=false; }};
 const raised={arms(f,A,t){ A.far=set(t.reach(t.F_,f.W(112,-436),t.up*.84,t.low*.94,1),'open',176); A.behind=!f.seat; }};
 const pointing={arms(f,A,t){ A.far=set(t.reach(t.F_,[t.F_[0]+152*t.s,t.F_[1]+6*t.s],t.up*.88,t.low*.88,1),'point',-4); A.behind=!f.seat; }};
-const thinking={arms(f,A,t){ const h=f.head, z=f.hz/.248; A.near=set(t.reach(t.N,f.W(30,-291),t.up*.98,t.low*.98,1),'flat',-88); A.far=set({S:t.F_,E:f.W(63,-292),T:[h[0]+19*z,h[1]+66*z]},'fist',174); A.far.late=true; A.behind=false; A.cross=true; },front:lateHand('far')};
+const thinking={arms(f,A,t){ if(f.ink){ A.near=set(t.reach(t.N,f.W(38,-300),t.up,t.low,1),'flat',-88); A.far=set({S:t.F_,E:f.W(66,-303),T:f.W(39,-381)},'fist',174); A.far.late=true; A.behind=false; A.cross=true; return; } const h=f.head, z=f.hz/.248; A.near=set(t.reach(t.N,f.W(30,-291),t.up*.98,t.low*.98,1),'flat',-88); A.far=set({S:t.F_,E:f.W(63,-292),T:[h[0]+19*z,h[1]+66*z]},'fist',174); A.far.late=true; A.behind=false; A.cross=true; },front:lateHand('far')};
 const PILLAR=C.ash;
 const leaning={lean:-15,mid:0,arms(f,A,t){ const s=t.s, N=t.N, y=-300*s-(f.up||0), E=[N[0]-Math.sqrt(Math.max(100,(t.up*.92)**2-(y-N[1])**2)),y]; A.near=set({S:N,E,T:[E[0]+t.low*.96,y+7*s]},'easy',-38); pocketed(f,A,t,'far'); A.behind=false; A.ledge=[E[0]-34*s,E[0]+48*s,y+13*s]; },
   legs:f=>({near:leg(f,-25,26,10,.90),nearFoot:42*D,far:leg(f,26,-4,-5,.985)}),
@@ -24,7 +24,7 @@ const walking={drop:16,hem:.10,lean:2,arms(f,A,t){ A.near=set(t.reach(t.N,[t.N[0
   legs:f=>({near:leg(f,-26,27,15),nearFoot:-13*D,far:leg(f,26,-9,-46),farFoot:37*D})};
 const running={drop:-2,hem:.30,lean:13,arms(f,A,t){ const s=t.s; A.near=set({S:t.N,E:[t.N[0]-80*s,t.N[1]+46*s],T:[t.N[0]-40*s,t.N[1]+112*s]},'fist',-44); A.far=set({S:t.F_,E:[t.F_[0]+52*s,t.F_[1]+66*s],T:[t.F_[0]+110*s,t.F_[1]+14*s]},'fist',-128); A.behind=true; },
   legs:f=>({near:leg(f,-26,42,-2),nearFoot:-6*D,far:leg(f,26,-20,-45),farFoot:51*D})};
-const dancing={drop:-10,hem:.34,lean:-3,arms(f,A,t){ onHip(f,A,t,'near'); A.far=set(t.reach(t.F_,[t.F_[0]+44*t.s,t.F_[1]-128*t.s],t.up*.94,t.low*.90,1),'open',168); A.behind=true; A.cross=false; },
+const dancing={drop:-10,hem:.26,sway:60,lean:-3,arms(f,A,t){ onHip(f,A,t,'near'); A.far=set(t.reach(t.F_,[t.F_[0]+44*t.s,t.F_[1]-128*t.s],t.up*.94,t.low*.90,1),'open',168); A.behind=true; A.cross=false; },
   legs:f=>({near:leg(f,-26,6,-5),nearFoot:19*D,far:leg(f,26,33,31),farFoot:33*D})};
 // ---------------------------------------------------------------- on the ground
 const flapOf=(q,N,ink,s,o={})=>{ q.flat(N,ink); q.clip(N); if(o.print) o.print(q); q.rim(N,(o.dots||24)*s); q.rim(N,(o.dark||9)*s,K); for(const v of o.folds||[]) q.b(v); q.e(); q.ink(N,o.from||0,o.to===undefined?N.length:o.to,4.7,{lo:.44,ta:o.ta||0,tb:o.ta||0}); };
