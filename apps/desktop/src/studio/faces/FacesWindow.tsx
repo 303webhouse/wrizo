@@ -59,9 +59,9 @@ function Face({ who, light, hand, zoom = null, whole = false, cut = null, now = 
       if (!c) return;
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.clearRect(0, 0, w, h);
-      if (hand === 'lino') {   // a linocut stands on a paper of its own
-        const lino = INNER.handOf('lino'), paper = lino.paper?.(who, { light });
-        if (paper) lino.paintGround?.(c, 0, 0, w, h, paper);
+      if (hand !== 'novel') {   // a hand with a paper of its own stands each person on it (the linocut; the pen and ink to come, on white: Fable, Dec 26, 9:35)
+        const its = INNER.handOf(hand), paper = its.paper?.(who, { light });
+        if (paper) its.paintGround?.(c, 0, 0, w, h, paper);
       }
       if (whole) drawFigure(c, who, { ...wholeAt(who, w, h, cut, hand), light, hand }); else draw(c, who, { ...frameOf(w, h, zoom), light, hand });
     };
