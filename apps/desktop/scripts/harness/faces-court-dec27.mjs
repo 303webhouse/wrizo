@@ -5,6 +5,7 @@
 //   CT4 a dress with a second home (Shanghai about 1925) is offered under Noir too
 //   CT5 in a narrow window the row of worlds over the clothes opens with the chosen one in sight
 //   CT6 Mood offers nine
+//   CT7 whole figures stand at ease, arms down, where no stance is kept (Fable, Dec 27, 3:02 am)
 // Run: node scripts/harness/faces-court-dec27.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +19,7 @@ const built = await esbuild.build({ stdin: { contents: "export * from './studio/
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 6;
+const checks = [], EXPECTED = 7;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const SEED = 0.4321;   // the window's first throw, held still so the check knows who walks in
 
@@ -78,6 +79,11 @@ await withHarness(async (app) => {
   const moods = await ev("[...document.querySelectorAll('[data-faces-pick]')].map((b) => b.getAttribute('data-faces-pick'))");
   ok('CT6: Mood offers nine', J(moods) === J(['null', 'laugh', 'sad', 'angry', 'afraid', 'surprised', 'crying', 'sly', 'proud']), moods);
   await frame('moods-1366');
+
+  await pressAt('[data-faces-look="whole"]'); await sleep(1500);
+  const stances = await ev("[...document.querySelectorAll('[data-faces-window] [data-faces-stance]')].map((x) => x.getAttribute('data-faces-stance'))");
+  ok('CT7: whole figures stand at ease, arms down, where no stance is kept', stances.length >= 2 && stances.every((s) => s === 'standing'), stances.slice(0, 6));
+  await frame('whole-1366');
 });
 const fails = checks.filter((c) => !c).length + (checks.length === EXPECTED ? 0 : 1);
 console.log(fails ? `\nFACES-COURT VERIFY: FAIL - ${fails}/${EXPECTED} failed` : `\nFACES-COURT VERIFY: PASS (${checks.length} checks)`);
