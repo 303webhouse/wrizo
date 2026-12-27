@@ -8,13 +8,14 @@ import { landSvg } from './land';
 import { initRoom, readRoom } from './room';
 import { isNomad } from './flag';
 import { DoorsLayer } from './DoorsLayer';
-import { KeptOnLand } from './KeptStars';
 import { HereSign } from './HereSign';
 import { initKeys } from './keys';
 import { LAND_ATTR, NEW_LAND } from './newLand';
 import { SIGNS, SIGNS_ATTR } from './signs';
 import { initTabTip } from './tabTip';
 import { SkyLayer } from './SkyLayer';
+import { NewSky } from './sky/NewSky';
+import { SkyHands } from './sky/SkyHands';
 import { initLand } from './duneRoom';
 // CalmPatch (./CalmPatch) is not mounted since the page became a sheet (Fable, Dec 17, 10:32 pm, item 3g): the sheet hides what lies behind her words; the file stays
 import { initCalm } from './calm';
@@ -49,7 +50,7 @@ const skyHost = document.createElement('div');
 skyHost.id = 'nomad-sky';
 skyHost.setAttribute('aria-hidden', 'true');
 document.body.appendChild(skyHost);
-ReactDOM.createRoot(skyHost).render(<SkyLayer />);   // the calm patch is not mounted: the page is a sheet (item 3g)
+ReactDOM.createRoot(skyHost).render(NEW_LAND ? <NewSky /> : <SkyLayer />);   // the calm patch is not mounted: the page is a sheet (item 3g)
 initCalm();
 // S3c: the page's scrollbar shows only while she scrolls, hovers on it or drags it (Nick's Nov 4 rule; the app's one reveal, which stands still while she writes). styles/nomad-v1.css paints it.
 mountScrollReveal();
@@ -71,7 +72,7 @@ setInterval(tick, 30000);
 const doorsHost = document.createElement('div');
 doorsHost.id = 'nomad-doors';
 document.body.appendChild(doorsHost);
-ReactDOM.createRoot(doorsHost).render(<><DoorsLayer />{NEW_LAND ? <KeptOnLand /> : <HereSign />}</>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
+ReactDOM.createRoot(doorsHost).render(<><DoorsLayer />{NEW_LAND ? <SkyHands /> : <HereSign />}</>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
 if (!NEW_LAND) initKeys();   // drawn again, its menus open where every look's do, and answer the same keys (Sliver.tsx, Tutor.tsx)
 initTabTip();   // the glyph tabs name themselves in a pop-up (nomad/tabTip.ts)
 // a Page opening lets the horizon catch up, in reduced motion and in Distraction Free (an act of departure, not writing)

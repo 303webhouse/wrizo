@@ -96,7 +96,8 @@ export function skyRows(out: Uint8ClampedArray, W: number, H: number, y0: number
 }
 
 // ---------------------------------------------------------------- the stars
-export interface Star { x: number; y: number; f: number; t: number }   // 0..1 across and down to the horizon; how bright; how warm
+export interface Star { x: number; y: number; f: number; t: number; c?: number[] }   // 0..1 across and down to the horizon; how bright; how warm, or a color of its own (linear)
+export const hueOf = (hex: string): number[] => lin(hex);
 export const seedOf = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const SLOPE = 0.42;
 /** The faint ones that are always there, the same over every Page. */
@@ -121,7 +122,7 @@ export function drawStar(ctx: CanvasRenderingContext2D, scratch: CanvasRendering
   if (f < 0.0006) return false;
   const k = keep(x, y);
   if (k <= 0.002) return false;
-  const w = Math.abs(s.t - 0.5) * 2, c = mix(WHITE, s.t < 0.5 ? WARMC : COOL, w);
+  const w = Math.abs(s.t - 0.5) * 2, c = s.c ?? mix(WHITE, s.t < 0.5 ? WARMC : COOL, w);
   const sg = (0.62 + 0.36 * Math.sqrt(Math.min(1, f * 1.6))) * dpr, a = Math.min(f * k * 1.55, 1.6), halo = f > 0.22;
   const R = Math.ceil(halo ? 26 * dpr : 4 * sg) + 1, D = R * 2 + 1;
   const im = scratch.createImageData(D, D), d = im.data, T = tone();
