@@ -1377,8 +1377,8 @@ function PageEditorView({ id }: { id: string }) {
       ref={el => { warmWrapRef.current = el; inkSheetRef.current = el; }}
       className="wz-ink-sheet"
       data-book-page={bookPage ?? undefined}
-      data-note-sheet={entry?.pageType === 'note' && !entry.projectId && strokes.length > 0 ? '' : undefined}
-      style={{ position: 'relative', width: '100%', minHeight: '100%' }}
+      data-note-sheet={entry?.pageType === 'note' && !entry.projectId ? '' : undefined}   // every note, with ink or without, from the moment it is opened: nothing changes at a stroke (Fable, Dec 27)
+      style={{ position: 'relative', width: '100%', minHeight: '100%', ...(entry?.pageType === 'note' && !entry.projectId ? { ['--note-letters' as string]: `calc(1.4 * (${pageLetters.fontSize}))` } : {}) }}
     >
       {ask && !layoutPick && !titleSheet && !built && !indexOn && <div id={SECTION_ASK_ID} className="wz-book-line" data-section-ask="" aria-hidden="true"
         style={{ fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}>{headline ? <span className="md-h1">{ask}</span> : ask}</div>}

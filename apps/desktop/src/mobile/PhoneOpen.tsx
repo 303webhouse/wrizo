@@ -74,7 +74,7 @@ function Cards({ cards }: { cards: Box[] }): ReactNode {
 
 function Sheet({ item, t }: { item: OpenItem; t: (term: DeskTermId) => string }): ReactNode {
   if (item.file) return <Shot file={item.file} label={item.name || t('mobilePhoto')} />;
-  if (item.strokes?.length && !item.text?.trim()) return <Drawing strokes={item.strokes} label={t('mobileSketch')} />;
+  if (item.strokes?.length && !item.text?.trim()) return <Drawing strokes={item.strokes} label={t('mobileSketch')} inks />;
   if (item.cards?.length) return <Cards cards={item.cards} />;
   return <span className="mc-mini">{item.text?.trim() ? item.text.trim().slice(0, 240) : item.name}</span>;
 }
