@@ -222,7 +222,7 @@ function setBlock(b: Block, g: Geo, bold = true, notch?: { lines: number; width:
   const hang = b.hang ? 36 : 0;   // a list of sources: later lines half an inch in
   let set_ = 0;   // lines set so far: her drop cap narrows the first three
   const slant = sized && (b.heading ?? 0) >= 4;   // (Word's fourth level and under are italic)
-  const lines = b.lines.flatMap((theirs, i) => { const hers = slant ? theirs.map((s) => ({ ...s, italic: true })) : theirs; const segs = hers.some((s) => s.caps) ? hers.map((s) => (s.caps ? { ...s, text: s.text.toUpperCase() } : s)) : hers; const wrapped = wrap(segs, bold && !!b.heading && !b.light, hang ? -hang : i ? 0 : dent, hang, room - hang, sized ? wordsOf(b) : b.size, notch && { ...notch, lines: notch.lines - set_ }); set_ += wrapped.length; const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
+  const lines = b.lines.flatMap((theirs, i) => { const hers = slant ? theirs.map((s) => ({ ...s, italic: true })) : theirs; const segs = hers.some((s) => s.caps) ? hers.map((s) => (s.caps ? { ...s, text: s.text.toUpperCase() } : s)) : hers; const over = b.steps ? (b.steps[i] ?? 0) * 36 + 36 : hang, wrapped = wrap(segs, bold && !!b.heading && !b.light, b.steps ? -36 : hang ? -hang : i ? 0 : dent, over, room - over, sized ? wordsOf(b) : b.size, notch && { ...notch, lines: notch.lines - set_ }); set_ += wrapped.length; const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
   if (b.toc) return contentsRow(b, g, room);
   if (b.justify) lines.forEach((l, i) => { lines[i] = spread(l, room); });
   const set: Set = { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num || b.close), ends: b.ends, ...(b.mark === 'Line' ? { cont: true as const } : {}), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
@@ -352,15 +352,18 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     const one = (measured ? 13.8 : 12) * (k === 1 ? 1 : k);   // a single line, at her size
     const lead = blocks[i].lead, step = blocks[i].step ?? (blocks[i].single ? one : sized ? geo.pitch : Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25));
     if (before && !(before.tight && !before.ends && (s.tight || s.cont) && !blocks[i - 1].toc?.last) && y < geo.top) y -= blocks[i - 1]?.open ? GAP : how.gap;
+    if (before && blocks[i - 1]?.more && y < geo.top) y -= blocks[i - 1]!.more! * geo.pitch;   // a poem's white space (lost at a page's top, as every room is)
     if (blocks[i].drop) y -= blocks[i].drop!;
-    // a book's copyright stands at the foot of its page: its lines are counted and begun that far up
+    // a book's copyright stands at the foot of its page: its lines, and the room between its paragraphs, are counted up from the lowest place a line of hers may stand (at her size in the plain face that
+    // is a little over the foot: a line set at the very foot was thrown to the next sheet, and a blank one left behind it)
     if (setups[at]?.foot && (i === 0 || (blocks[i - 1].sec ?? 0) !== at)) {
-      let rows = 0;
-      for (let k = i; k < sets.length && (blocks[k].sec ?? 0) === at; k += 1) rows += sets[k].lines.length;
-      y = Math.max(geo.foot, geo.foot + (rows - 1) * geo.pitch);
+      let up = 0;
+      for (let k = i; k < sets.length && (blocks[k].sec ?? 0) === at; k += 1) up += sets[k].lines.length * step + (blocks[k].blank ? one : 0) + (k > i && !(sets[k - 1].tight && !sets[k - 1].ends && (sets[k].tight || sets[k].cont)) ? how.gap : 0);
+      y = Math.min(geo.top, floor(geo) + Math.max(0, up - step) + 0.01);   // (one longer than a sheet begins at its top)
     }
     if (blocks[i].third && !page().runs.length && !page().images) y = Math.min(y, (geo.tall * 2) / 3);   // her name a third down the page it begins
     if (blocks[i].blank && y < geo.top) y -= one;
+    if (blocks[i].sheetMid !== undefined) y = Math.min(y, geo.tall * 0.6 - 9);   // her Title Page's title, 40% down the paper (the baseline of its first line)
     if (s.heading || lead) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       // (headings one under another go on together, as Word keeps them: what stands under the last is looked at for the first)
@@ -368,13 +371,15 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       if (widows && lead !== 'self') for (; sets[to]?.heading && sets[to + 1]; to += 1) more += sets[to]!.lines.length * geos[at]!.pitch * pitchOf(blocks[to]!, how.tall ?? 1, how.mono) + how.gap;
       const after = lead === 'self' ? undefined : sets[to];
       // (as Word's file: two lines of what follows go with it, all of it where it has no more than three)
-      const keep = after?.table ? keepOf(after.table, geo, widows) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : widows && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
+      const keep = after?.table ? keepOf(after.table, geo, widows) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : after?.cap ? after.cap.deep : after && blocks[to]!.steps && s.lines.length * step + how.gap + more + after.lines.length * geos[at]!.pitch <= geo.top - geo.foot ? after.lines.length : widows && after ? (after.lines.length <= 3 ? after.lines.length : 2) : 1;
       const theirs = widows && after ? pitchOf(blocks[to]!, how.tall ?? 1, how.mono) : k, under = widows && after ? { ...geo, low: lowOf(theirs) } : geo;
       const held = after?.table || after?.face || after?.cap || (widows && after) ? Math.max(0, keep - 1) * (sized ? geos[at]!.pitch * theirs : geo.pitch) : 0;
       const next = () => (after ? y - s.lines.length * step - how.gap - more - held : y - (s.lines.length - 1) * step);
       const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.face?.words ?? after?.lines ?? []).slice(0, keep)];
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
-      while ((y < geo.top || page().notes.length) && next() < floor(under, count(bringing(soon, under)))) turn();
+      // (a stanza taller than a page cannot be kept whole: it runs on from where it stands, as the count has it)
+      const tall = !!blocks[i].steps && geo.top - (s.lines.length - 1) * step < geo.foot + (geo.low ?? 0);
+      while (!tall && (y < geo.top || page().notes.length) && next() < floor(under, count(bringing(soon, under)))) turn();
     }
     let began: { page: number; top: number } | null = null;   // where her paragraph's first line stands: her marks by it are laid from there
     const put = (line: Line, k: number) => {
@@ -610,7 +615,7 @@ function coverSheet(c: Pick<PdfImage, 'jpeg' | 'pw' | 'ph'>, box: { w: number; h
 type Sheet = Pick<Page, 'runs' | 'rules' | 'images'> & { cover?: true };
 
 /** The PDF for the Sections chosen (`ids` null: every one). Nothing chosen: null. A character the face lacks: no file, and the characters (as the screenplay's PDF says). `cover`: her picture first, with no number and counted in none. */
-export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, fonts: PdfFont[], plan: PubPlan | null = null, attach: PubAttach | null = null, hers: ReadonlyMap<string, PdfFace> | null = null, cover: Pick<PdfImage, 'jpeg' | 'pw' | 'ph'> | null = null): ProsePdf | null {
+export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, fonts: PdfFont[], plan: PubPlan | null = null, attach: PubAttach | null = null, hers: ReadonlyMap<string, PdfFace> | null = null, cover: (Pick<PdfImage, 'jpeg' | 'pw' | 'ph'> & { first?: boolean }) | null = null): ProsePdf | null {
   paperFace = fonts;
   herSet = hers?.size ? gather(fonts, hers) : null;
   try {
@@ -627,7 +632,8 @@ export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: 
     // the window and the print frame draw each of hers in the face the file holds it in
     const drawn = (runs: PdfRun[]): PdfRun[] => (names ? runs.map((r) => { const f = names[Math.floor((r.fonts?.[0] ?? 0) / 8)]; return f ? { ...r, family: f } : r; }) : runs);
     // (her cover goes in once the pages are laid: nothing on them, their numbers and her Contents' among them, moves for it)
-    const sheets: Sheet[] = cover ? [coverSheet(cover, box), ...pages] : pages;
+    // (her tick "Cover First" (Fable, Dec 26): on unless she says otherwise, but off at a book size, where a printer takes the cover as its own file)
+    const sheets: Sheet[] = cover && (cover.first ?? !isBook(doc.pages[0]?.stock)) ? [coverSheet(cover, box), ...pages] : pages;
     return { bytes: writePdf(sheets.map((p) => p.runs), all, sheets.map((p) => p.rules), sheets.map((p) => p.images ?? []), box), pages: sheets.map(({ runs, rules, images, cover: front }) => ({ runs: drawn(runs), rules, ...(images ? { images } : {}), ...(front ? { cover: front } : {}), ...family, ...faced, ...boxed })) };
   } finally { paperFace = null; herSet = null; }
 }

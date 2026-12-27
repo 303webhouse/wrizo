@@ -74,7 +74,9 @@ const WORDS = {
   guideProjBoardTtWorld: 'World', guideProjBoardTtPeople: 'People', guideProjBoardTtPlaces: 'Places', guideProjBoardTtThreads: 'Threads', guideProjBoardTtSessionPrep: 'Session Prep',
   guideProjCardTtPlots: 'Open Plots', guideProjCardTtPlotsQ: 'What is unresolved?', guideProjCardTtPromises: 'Promises Made', guideProjCardTtPromisesQ: 'What did you tell the players would matter?',
   guideProjCardTtClocks: 'Clocks Ticking', guideProjCardTtClocksQ: 'What happens if the party does nothing?',
-  guideProjCardTtScenes: "Tonight's Scenes", guideProjCardTtEncounters: 'Encounters', guideProjCardTtSecrets: 'Secrets and Clues', guideProjCardTtLoose: 'Loose Ends From Last Time',
+  guideProjCardTtScenes: "Tonight’s Scenes", guideProjCardTtEncounters: 'Encounters', guideProjCardTtSecrets: 'Secrets and Clues', guideProjCardTtLoose: 'Loose Ends From Last Time',
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> guideProjCardTtScenes: "Tonight's Scenes", guideProjCardTtEncounters: 'Encounters', guideProjCardTtSecrets: 'Secrets and Clues', guideProjCardTtLoose: 'Loose Ends From Last Time',
 };
 const find = (m, id) => (m.types.projectType ? m.types.projectType(id) : undefined);
 //>const shapeOf = (t) => t && { id: t.id, word: t.word, why: t.why, pages: t.pages.map((p) => ({ name: p.name, sections: p.sections })), boards: ...   (a Page named a preset only after S2)
@@ -87,7 +89,9 @@ const LAWS = {
     const base = mods(src, false), on = mods(src, true);
     const baseIds = base.types.PROJECT_TYPES.map((t) => t.id);
     const registeredOnlyByGate = /if \(PLANS_GATE\) addProjectTypes\(\[TABLETOP\]\)/.test(src.gate) && /from '\.\.\/\.\.\/store\/plansGate'/.test(src.gate);
-    return [baseIds.length === 28 && !baseIds.includes('tabletop-campaign') && find(base, 'tabletop-campaign') === undefined && !!find(on, 'tabletop-campaign') && registeredOnlyByGate && find(on, 'worldbuilding')?.id === 'worldbuilding',
+    // (Fable, Dec 26: PRESETS-B's Term Paper is the twenty-ninth.) The line before, verbatim:
+    //>return [baseIds.length === 28 && !baseIds.includes('tabletop-campaign') && find(base, 'tabletop-campaign') === undefined && !!find(on, 'tabletop-campaign') && registeredOnlyByGate && find(on, 'worldbuilding')?.id === 'worldbuilding',
+    return [baseIds.length === 29 && !baseIds.includes('tabletop-campaign') && find(base, 'tabletop-campaign') === undefined && !!find(on, 'tabletop-campaign') && registeredOnlyByGate && find(on, 'worldbuilding')?.id === 'worldbuilding',
       J({ baseN: baseIds.length, off: find(base, 'tabletop-campaign'), on: !!find(on, 'tabletop-campaign'), gate: registeredOnlyByGate })];
   },
   NOTE: (src) => {
@@ -119,7 +123,9 @@ const LAWS = {
     const th = m.cards.projectCards('tabletop-threads', t, id), pr = m.cards.projectCards('tabletop-prep', t, id);
     const sh = (b) => ({ text: b.text, prompt: b.prompt });
     const want1 = [{ text: 'Open Plots\n', prompt: 'What is unresolved?' }, { text: 'Promises Made\n', prompt: 'What did you tell the players would matter?' }, { text: 'Clocks Ticking\n', prompt: 'What happens if the party does nothing?' }];
-    const want2 = ["Tonight's Scenes\n", 'Encounters\n', 'Secrets and Clues\n', 'Loose Ends From Last Time\n'].map((text) => ({ text }));
+    const want2 = ["Tonight’s Scenes\n", 'Encounters\n', 'Secrets and Clues\n', 'Loose Ends From Last Time\n'].map((text) => ({ text }));
+    // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+    //> const want2 = ["Tonight's Scenes\n", 'Encounters\n', 'Secrets and Clues\n', 'Loose Ends From Last Time\n'].map((text) => ({ text }));
     return [J(th.map(sh)) === J(want1) && J(pr.map(sh)) === J(want2) && th.every((b) => b.kind === 'text') && pr.every((b) => !('prompt' in b) || b.prompt === undefined), J({ th: th.map(sh), pr: pr.map(sh) })];
   },
   WORDS: (src) => {
@@ -136,7 +142,8 @@ const LAWS = {
 };
 const LAW_LABEL = {
   TABLE: 'the type as the brief gives it: Tabletop Campaign, four Pages in order with their Sections, five Boards in order with their decks or starter Cards, Threads the Bible\'s Plan Board (Page 0, Board 3)',
-  GATE: 'the base table is still the 28 types (no tabletop in it), the type is unknown until the gate registers it, and the gate registers it only when the switch is on',
+  //>GATE: 'the base table is still the 28 types (no tabletop in it), the type is unknown until the gate registers it, and the gate registers it only when the switch is on',
+  GATE: 'the base table is the 29 types, the Term Paper with them (no tabletop in it), the type is unknown until the gate registers it, and the gate registers it only when the switch is on',
   NOTE: 'the Session Notes preset brings its search words (lower case, not its own name) and its "?" with it, only once the switch adds them',
   SESSION: 'the "Session Notes" preset is one Section, "Session 1", gives its Page the kind session-notes, is in the list only once the switch gate adds it, once, and no other preset sets a kind',
   GUIDE: 'with the type unknown the Game answer is not drawn (as today); with it known, Game lands on Tabletop Campaign',

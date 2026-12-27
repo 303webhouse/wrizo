@@ -1,18 +1,5 @@
 import ReactDOM from 'react-dom/client';
-import '../styles/nomad-reorg-port.css';
-import '../styles/nomad-v1.css';
-import '../styles/nomad-glyphs.css';
-import '../styles/nomad-board.css';
-import '../styles/nomad-notes.css';
-import '../styles/nomad-plans.css';
-import '../styles/nomad-walk.css';
-import '../styles/nomad-world.css';
-import '../styles/nomad-character.css';
-import '../styles/nomad-dunes.css';
-import '../styles/nomad-land.css';
-import '../styles/nomad-land-rooms.css';
-import '../styles/nomad-desk.css';
-import '../styles/nomad-signs.css';
+import './sheets';   // (its style sheets, by themselves: main.tsx sends for them before the store has answered)
 import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';
 import { distractionFree } from '../store/flourish';

@@ -15,6 +15,7 @@ import { AppSwitch } from '../components/settings/Seg';
 import { formatNow, hasNames, hasScenes, isFormatted, oneWorkingName, verseAlone, withFormat, type DocFormat, type Way } from './docFormat';
 import type { SceneAs } from '../store/markRuns';
 import type { PubDoc } from './publishing';
+import { chosenParts } from './publishingText';
 
 const LEAST = 6, MOST = 72, NAME_MOST = 36;
 const PAPERS: readonly (readonly [Stock, DeskTermId])[] = [['letter', 'formatLetter'], ['a4', 'formatA4'], ['5x8', 'formatPaper5x8'], ['55x85', 'formatPaper55x85'], ['6x9', 'formatPaper6x9']];
@@ -38,7 +39,7 @@ function HeadField({ side, value, set }: { side: 'left' | 'right'; value: string
   return (
     <div className="wz-page-setup-row" data-format-row={`head-${side}`}>
       <label className="wz-page-setup-label" htmlFor={`wz-export-head-${side}`}>{t(side === 'left' ? 'exportHeadLeft' : 'exportHeadRight')}</label>
-      <input id={`wz-export-head-${side}`} type="text" autoComplete="off" spellCheck={false} className="wz-page-setup-text wz-export-author" data-export-head={side} value={typed ?? value}
+      <input data-curls="" id={`wz-export-head-${side}`} type="text" autoComplete="off" spellCheck={false} className="wz-page-setup-text wz-export-author" data-export-head={side} value={typed ?? value}
         onChange={(e) => { waiting.current = e.target.value; setTyped(e.target.value); window.clearTimeout(timer.current); timer.current = window.setTimeout(take, 500); }}
         onBlur={take} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); take(); } }} />
     </div>
@@ -147,6 +148,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
               <button type="button" role="radio" aria-checked={!cover.value} className="wz-page-setup-chip" data-format-pick="cover-none" onClick={() => { setUnread(false); cover.pick(null); }}>{t('formatNone')}</button>
               <button type="button" role="radio" aria-checked={!!cover.value} className="wz-page-setup-chip wz-export-choosepic" data-format-pick="cover-choose" onClick={() => chooser.current?.click()}><PictureIcon />{t('exportCoverChoose')}</button>
             </div>
+            {way === 'pdf' && cover.value && <label className="wz-export-coverfirst" data-format-coverfirst=""><input type="checkbox" checked={value.coverFirst ?? !printed} onChange={(e) => pick({ coverFirst: e.target.checked })} /><span>{t('exportCoverFirst')}</span></label>}
             <input ref={chooser} type="file" accept="image/jpeg,image/png" hidden data-export-cover-file=""
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void readCover(f).then((c) => { setUnread(!c); if (c) cover.pick(c); }); }} />
           </div>
@@ -155,7 +157,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
         {author && (
           <div className="wz-page-setup-row" data-format-row="author">
             <label className="wz-page-setup-label" htmlFor="wz-export-author">{t('exportAuthor')}</label>
-            <input id="wz-export-author" type="text" autoComplete="off" spellCheck={false} className="wz-page-setup-text wz-export-author" data-export-author="" value={author.value} onChange={(e) => author.set(e.target.value)} />
+            <input data-curls="" id="wz-export-author" type="text" autoComplete="off" spellCheck={false} className="wz-page-setup-text wz-export-author" data-export-author="" value={author.value} onChange={(e) => author.set(e.target.value)} />
           </div>
         )}
         <div className="wz-page-setup-row" data-format-row="face">
@@ -215,6 +217,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
             <div className="wz-page-setup-row" data-format-row="numbers">
               <AppSwitch name="formatNumbers" label={t('pageSetupNumbers')} labelClass="wz-page-setup-label" on={paper.pageNumbers.on} onPick={(on) => lay({ pageNumbers: { ...paper.pageNumbers, on } })} />
             </div>
+            {!paper.pageNumbers.on && chosenParts(doc.parts, ids).some((p) => p.toc) && <span className="wz-export-note" data-format-contents="">{t('exportContentsNumbers')}</span>}
             {paper.pageNumbers.on && (
               <div className="wz-page-setup-seg wz-page-setup-seg--wrap" role="radiogroup" aria-label={t('pageSetupNumbers')}>
                 {(['bottom-center', 'bottom-right', 'top-right'] as const).map((p) => (
@@ -278,7 +281,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
       </div>
       <div className="wz-export-row wz-export-format-foot">
         <span className="wz-export-note" data-format-note="">{t(project ? 'formatNote' : 'formatKept')}</span>
-        {isFormatted(value) && <button type="button" className="wz-export-btn" data-format-back="" onClick={() => onChange(value.sceneNumbers ? { sceneNumbers: value.sceneNumbers } : {})}>{t('formatBack')}</button>}
+        {isFormatted(value) && <button type="button" className="wz-export-btn" data-format-back="" onClick={() => onChange({ ...(value.sceneNumbers ? { sceneNumbers: value.sceneNumbers } : {}), ...(value.coverFirst === undefined ? {} : { coverFirst: value.coverFirst }) })}>{t('formatBack')}</button>}
       </div>
     </div>
   );

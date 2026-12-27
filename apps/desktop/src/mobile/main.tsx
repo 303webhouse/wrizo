@@ -6,8 +6,8 @@ import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
 import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource-variable/lora/wght.css';
-import '@fontsource-variable/lora/wght-italic.css';
+import '@fontsource-variable/source-sans-3/wght.css';
+import '@fontsource-variable/source-sans-3/wght-italic.css';
 import './mobile.css';
 import { initTheme } from '../store/theme';
 import { initThemePrefs } from '../store/themePrefs';
@@ -15,6 +15,7 @@ import { initDress } from './dress';
 import { DRESS_FACES } from './dressFaces';
 import { Companion } from './Companion';
 import { installDropGuard } from '../store/dropGuard';
+import { installCurlyFields } from '../store/curlyFields';
 import { showingKept } from '../store/showingMark';
 import { onStoreSlow, storageReady } from '../store/persistence/core';
 import { storeAnswered, storeUnreadable } from '../storeUnreadable';
@@ -29,6 +30,7 @@ const start = (): void => {
   initTheme();
   initThemePrefs();
   initDress(DRESS_FACES);
+  installCurlyFields();   // the phone's own boxes curl her quotes as she types, by the desk's rule (Fable, Dec 26; store/curly.ts)
   if ('serviceWorker' in navigator) {
     // the app's own files only, so the companion opens with no signal (public/m/sw.js)
     navigator.serviceWorker.register('/m/sw.js', { scope: '/m/' }).catch(() => { /* no helper: it still works with a signal */ });

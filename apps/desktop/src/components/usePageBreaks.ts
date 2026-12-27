@@ -14,7 +14,7 @@
 // and foot leave; a blank line is the file's paragraph gap; the file's headings stand over their Sections; Sections that print alike flow on, one that differs starts a new page [usePageBreaks §2]
 import { useEffect, type RefObject } from 'react';
 import { pageAt, wouldTurn, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
-import { LAID_KEPT, LetterPage, forgetLaid, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressFor, oneSpaced, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
+import { LAID_KEPT, LetterPage, forgetLaid, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressFor, headed, oneSpaced, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
 import { PARA_GAP_PT, WORD_FACE, headingPoints, marginsOf, pageBody, paperOf, standsAt, wordsTwips } from '../store/pageGeometry';
 import { LETTER_IN_BASE } from '../store/pageScale';
 import { mapShape } from '../store/figureOut';
@@ -33,6 +33,7 @@ import { fillThisSpace } from '../store/fillSpaceAct';
 import { readFigures } from '../store/figures';
 import { deskTerm } from '../store/deskLexicon';
 import { noteRule, sectionNotes, withEnds, withNotes, type SectionNotes } from '../store/pageNotes';
+import { footParts } from '../reorg/footHome';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
@@ -75,7 +76,8 @@ const treeH = (setup: PageSetup, tree: { w: number; h: number }, H: number): num
   const m = marginsOf(setup), wide = paperOf(setup).w / 72 - (m.inside + m.outside) / 1440;
   return Math.min(H, wide * treeShare(tree, setup.margins) * (tree.h / tree.w) * LETTER_IN_BASE);
 };
-export function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
+export function framesOf(title: string | null, sections: readonly DocPart[], texts: readonly string[]): Frame[] {
+  const parts = sections.map((p) => ({ ...p, setup: headed(p) }));
   let any = { head: false, foot: false };
   parts.forEach((p, i) => { if (holds(p, texts[i]!)) { const s = standsAt(p.setup); any = { head: any.head || s.head, foot: any.foot || s.foot }; } });
   let prev: PageSetup | null = null, alone = false;   // alone: what stands before (a picture, her Title Page, her list of sources) has its page to itself
@@ -104,7 +106,7 @@ export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f:
   // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
   // (a figure is one line, as tall as the file sets it: nothing of it hangs; a paragraph's gap stands above it and under it, as the files set it: store/pageFigures.ts)
   const fig = withFigures(withNotes(laid, notes), figs, f.H);
-  const out = paragraphUnits(fig.laid.lines, fig.laid.units, gap, f.paper).map((u): LineUnit => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing), ...(f.keep ? { keep: true } : {}) }));
+  const out = paragraphUnits(fig.laid.lines, fig.laid.units, gap, f.paper, f.keep).map((u): LineUnit => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing), ...(f.keep ? { keep: true } : {}) }));
   if (fig.own.size) for (let i = 0; i < out.length; i += 1) {
     if (fig.own.has(out[i]!.base)) out[i] = { ...out[i]!, hang: 0, ...(i ? { before: gap } : {}) };
     else if (i && fig.own.has(out[i - 1]!.base)) out[i] = { ...out[i]!, before: gap };   // (and the room a paragraph leaves under it, as both files have it)
@@ -123,7 +125,7 @@ export function seamAt(brk: number, at: number, above: PageSetup, below: PageSet
   return {
     brk, at,
     foot: above.footers.on ? above.footers.text : '', footNum: above.pageNumbers.on && above.pageNumbers.placement !== 'top-right' ? String(page) : '', footRight: above.pageNumbers.placement === 'bottom-right',
-    head: below.headers.on ? below.headers.text : '', headNum: below.pageNumbers.on && below.pageNumbers.placement === 'top-right' ? String(page + 1) : '',
+    head: below.headers.on ? below.headers.text : '', headNum: below.pageNumbers.on && below.pageNumbers.placement === 'top-right' ? `${below.lead ? `${below.lead} ` : ''}${page + 1}` : '',
   };
 }
 
@@ -153,6 +155,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     let pauseT = 0, sliceT = 0, selT = 0, marksT = 0, raf = 0, afterT = 0;
     let breaks: number[] = [];
     let before = 0, total = 1, head = false;
+    let starts: Record<string, number> | undefined;   // where each Section starts, on a Contents that fills itself
     let openFrame: Frame = { H: 0, newPage: false, flowGap: false, lead: 0, spacing: 1 }, used0 = 0;
     let openFigs: readonly FigBlock[] = [];   // the open Section's figures, by line
     let openNotes: SectionNotes | null = null, openRule = 0;   // and its notes, with the room of the rule above a page's footnotes
@@ -229,7 +232,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const caret = cleanCaret(ed);
       const pageInSection = pageAt(breaks, caret ?? 0);
       const docPage = before + pageInSection;
-      setPageBreaks({ id, breaks, before, total, page: docPage, sectionHead: head });
+      setPageBreaks({ id, breaks, before, total, page: docPage, sectionHead: head, ...(starts ? { starts } : {}) });
       ring(docPage);
       drawSeams(ed);
       drawEnds(ed);
@@ -244,8 +247,11 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const chain = liveChain(ed);
       if (!chain) return;
       const key = chainKey(chain);
-      const run = id ? docRun(id) : { title: null, parts: [] };
-      const at = run.parts.findIndex((p) => p.id === id);
+      const whole = id ? docRun(id) : { title: null, parts: [] };
+      const at = whole.parts.findIndex((p) => p.id === id);
+      // what goes out, and the Section she is in: one with nothing in it takes no page (reorg/footHome.ts). Her own is asked by the words on her screen: the store has them only two seconds later
+      const own = cleanText(ed);
+      const run = { title: whole.title, parts: footParts(whole.parts.map((p, i) => (i === at && !p.built ? { ...p, text: own } : p)), at, whole.title !== null) };
       const mine = run.parts[at];
       if (!mine) return;
       // the faces' files first: a line laid before its file arrives is laid in the fallback
@@ -256,7 +262,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         return;
       }
       // (a Section that builds itself is empty on the page she sees, and takes the lines of what it builds)
-      const texts = run.parts.map((p, i) => { if (i !== at) return p.text; const own = cleanText(ed); return p.built && !own.trim() ? p.text : own; });
+      const texts = run.parts.map((p, i) => (i !== at || (p.built && !own.trim()) ? p.text : own));
       const frames = framesOf(run.title, run.parts, texts);
       const dress = dressFor(mine);
       if (!page || page.key !== `${key}|${dressKey(dress)}`) { page?.destroy(); page = new LetterPage(chain, key, dress); }
@@ -296,6 +302,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         // the endnotes follow the Doc's last words (under a paper guide they have a page of their own: `parts` stays hers, a Section each)
         const paged = paginate(withEnds(run.parts, parts, notes, texts));
         const own = paged.parts[at]!;
+        starts = mine.built ? Object.fromEntries(run.parts.flatMap((p, i) => (parts[i]!.units.length ? [[p.id, paged.parts[i]!.before + 1]] : []))) : undefined;
         breaks = own.breaks; before = own.before; total = paged.total; used0 = own.used0; openFrame = frames[at]!;
         { const d = dressOf(mine.setup, mine.face, mine.points); openFills = fillsOf(texts, at, own.breaks, own.left, parts[at]!.units, d.sizePx * d.lineHeight); }
         const written = (x: RunPart) => x.units.length > 0;
@@ -303,8 +310,9 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         const follows = parts.findIndex((x, i) => i > at && written(x));
         firstHere = !parts.slice(0, at).some(written);
         lastHere = follows < 0 || paged.parts[follows]!.startsPage;
-        mySetup = mine.setup;
-        aboveSetup = [...run.parts.slice(0, at)].reverse().find((p, i) => holds(p, texts[at - 1 - i]!))?.setup ?? null;
+        mySetup = headed(mine);
+        const up = [...run.parts.slice(0, at)].reverse().find((p, i) => holds(p, texts[at - 1 - i]!));
+        aboveSetup = up ? headed(up) : null;
         const live = editor();
         if (live) publish(live);
       };

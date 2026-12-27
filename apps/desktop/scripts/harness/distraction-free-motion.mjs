@@ -72,7 +72,9 @@ await withHarness(async (app) => {
 
   for (const t of THEMES) {
     const off = await openIn(t, false);
-    if (t.id === 'plateau') ok(`${t.name} (premise): without it the day room draws its shadows and something moves`, off.shadows > 0 && off.count > 0, { shadows: off.shadows, moving: off.moving });
+    // SUCCESSOR (Dec 26: what moved at that instant was a fade, and it is over sooner now; the premise is the shadows she would see). As it stood, verbatim:
+    //> if (t.id === 'plateau') ok(`${t.name} (premise): without it the day room draws its shadows and something moves`, off.shadows > 0 && off.count > 0, { shadows: off.shadows, moving: off.moving });
+    if (t.id === 'plateau') ok(`${t.name} (premise): without it the day room draws its shadows`, off.shadows > 0, { shadows: off.shadows, moving: off.moving });
     const on = await openIn(t, true);
     ok(`${t.name} (premise): the app reads Distraction Free`, on.marked, on);
     ok(`${t.name} P: the page stands where it stood, with the same words`, J(on.page) === J(off.page) && on.words === off.words, { page: [off.page, on.page] });
@@ -82,7 +84,9 @@ await withHarness(async (app) => {
     ok(`${t.name} E: the menus simply appear`, open.front.front !== null && open.front.front <= 2 && open.back.back !== null && open.back.back <= 2, { frontMs: open.front.front, backMs: open.back.back });
     ok(`${t.name} C (menus open): nothing off the page is animating`, open.back.count === 0, open.back.moving);
     const again = await openIn(t, false);
-    ok(`${t.name} R: off again, the shadows and the motion are as before`, !again.marked && again.shadows === off.shadows && (off.count === 0) === (again.count === 0), { shadows: [off.shadows, again.shadows], moving: [off.count, again.count] });
+    // SUCCESSOR (Dec 26: a fade may still be under way at either reading; what she had must come back, a passing fade may be new). As it stood, verbatim:
+    //> ok(`${t.name} R: off again, the shadows and the motion are as before`, !again.marked && again.shadows === off.shadows && (off.count === 0) === (again.count === 0), { shadows: [off.shadows, again.shadows], moving: [off.count, again.count] });
+    ok(`${t.name} R: off again, the shadows and the motion are as before`, !again.marked && again.shadows === off.shadows && (off.count === 0 || again.count > 0), { shadows: [off.shadows, again.shadows], moving: [off.count, again.count] });
   }
 });
 

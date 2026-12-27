@@ -274,7 +274,9 @@ await withHarness(async (app) => {
   const need2 = ['reorgDragMergeAsk', 'reorgDragMergeGo', 'reorgDragMergeCancel', 'reorgDragMerged'];
   const missing2 = need2.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !both.includes(`'${k}'`));
   // the Wrizors' words (claude/wrizors/machina-drag-parts-words.md), as Machina reads them
-  const ruled = ["reorgDragNestNo: \"Can't nest under {part}: Parts go no deeper.\"", "reorgDragNested: '{part} nested under {target}.'", "reorgDragMergeAsk: 'Merge {part} into {target}?'", "reorgDragMerged: '{part} merged into {target}.'"].filter((s) => !mach.includes(s) && !canon.includes(s));
+  const ruled = ["reorgDragNestNo: \"Can’t nest under {part}: Parts go no deeper.\"", "reorgDragNested: '{part} nested under {target}.'", "reorgDragMergeAsk: 'Merge {part} into {target}?'", "reorgDragMerged: '{part} merged into {target}.'"].filter((s) => !mach.includes(s) && !canon.includes(s));
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> const ruled = ["reorgDragNestNo: \"Can't nest under {part}: Parts go no deeper.\"", "reorgDragNested: '{part} nested under {target}.'", "reorgDragMergeAsk: 'Merge {part} into {target}?'", "reorgDragMerged: '{part} merged into {target}.'"].filter((s) => !mach.includes(s) && !canon.includes(s));
   ok('W2 the ask\'s four words are lexicon keys used in the source, and Machina reads the Wrizors\' words', missing2.length === 0 && ruled.length === 0, { missing2, ruled });
 }
 

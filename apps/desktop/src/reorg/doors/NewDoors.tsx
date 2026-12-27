@@ -39,7 +39,7 @@ const WORD: Record<DoorId, DeskTermId> = { blank: 'doorBlank', story: 'doorStory
 const HINT: Record<DoorId, DeskTermId> = { blank: 'doorHintBlank', story: 'doorHintStory', script: 'doorHintScript', paper: 'doorHintPaper', work: 'doorHintWork', guide: 'doorHintGuide' };
 const MORE_WORD: Record<ListedDoor, DeskTermId> = { story: 'doorMoreStory', script: 'doorMoreScript', paper: 'doorMorePaper', work: 'doorMoreWork' };
 const FAMILY_WORD: Record<FamilyId, DeskTermId> = {
-  fiction: 'doorFamFiction', script: 'doorFamScript', poetry: 'doorFamPoetry', nonfiction: 'doorFamNonfiction', academic: 'doorFamAcademic', business: 'doorFamBusiness', journalism: 'doorFamJournalism', game: 'doorFamGame',
+  everyday: 'doorFamEveryday', fiction: 'doorFamFiction', script: 'doorFamScript', poetry: 'doorFamPoetry', nonfiction: 'doorFamNonfiction', academic: 'doorFamAcademic', business: 'doorFamBusiness', journalism: 'doorFamJournalism', game: 'doorFamGame',
 };
 const TICK_WORD: Record<keyof Ticks, DeskTermId> = { questions: 'doorTickQuestions', plan: 'doorTickPlan', board: 'doorTickBoard' };
 const two = (n: number) => String(n).padStart(2, '0');

@@ -1,6 +1,6 @@
 // FIND OR DO (TRUST; build brief, piece J, Dec 25; menu-review/7 Find or Do): one box in the middle, from the top row or Ctrl + K, everywhere but Free Write. In Your Work, then Things to Do: every tool
 // with where it lives (findTools.ts); picking one opens its home and lights it once. Her Projects, Pages, Sections, Boards and people are found by their names first (findNames.ts), then her words. Nothing is saved.
-import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
@@ -8,15 +8,14 @@ import { useWriteQuiet } from '../../flux3/jackIn';
 import { getJournalEntry } from '../../store/persistence';
 import { askMarks } from '../../store/markEvents';
 import { askNew } from '../newWindow/newAsk';
-import { makeBoard, makePreset, makeScript, placeNow } from '../newWindow/make';
+import { makeBoard, makePreset, makeScript, placeNow, startPick } from '../newWindow/make';
 import { encodeDeckAnswers } from '../../store/unbornPage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { openShortcuts } from '../../store/shortcuts';
 import { openExportWindow } from '../exportDoor';
-import { getSearch, openSearch, setSearchQ, setSearchReach, setTagQ, showTags, toggleReplace } from '../search/searchStore';
+import { openSearch, setTagQ, showTags } from '../search/searchStore';
 import { useSearchMarks } from '../search/searchMarks';
 import { scriptPlaceOf } from '../search/scriptFind';
-import { askBeside, holdForField } from '../search/searchBack';
 import { closeSplit, getSplit } from '../split/splitStore';
 import { openScriptPlace, restOpenScript } from '../search/openScript';
 import { setCaretOffset } from '../../store/caretOffset';
@@ -26,6 +25,13 @@ import { useTheme } from '../../store/theme';
 import { wantCard } from '../cardJump';
 import { FIND_TOOLS, nearTool, type FindIcon, type FindTool } from './findTools';
 import { presetFinds } from './findPresets';
+import { guideAsked, PAPER_IN, paperAsked, type PaperStyle } from './findPapers';
+import { typeOfPage } from '../styleHold';
+import { menuTypeOf, setDocSetting, styleGuideOf } from '../docSettings';
+import { middleOf, pageHasInk } from '../middleTab';
+import { middleTabToKeep, type PageType } from '../pageTypes';
+import { flushAll } from '../../store/flushRegistry';
+import { GUIDE_WORD } from '../HeldRows';
 import { newList, newNames, newTag } from '../newWindow/newList';
 import { rememberUsed } from '../doors/doorMemory';
 import { drawerOfEntry, worldHas, worldOn } from '../world/worldData';
@@ -42,34 +48,14 @@ import { noAiOn } from '../../store/noAi';
 import { NEW_LAND } from '../../nomad/newLand';
 import { alphaStore } from '../../store/alphaRecord';
 import { totalsOutStore } from '../../store/totalsOut';
+import { curlQuotes } from '../search/replace';
+import { docOfPage } from '../pageActs';
+import { whisperLine } from '../../store/voiceWall';
+import { box, closeFind, seeAll, takeAsked, thenSearch, useShown, workshopStands } from './findDoor';
 import './findOrDo.css';
+import { askCopies } from '../copies/SavedCopies';
 
-let shown = false;
-const subs = new Set<() => void>();
-const tell = () => subs.forEach((l) => l());
-// where she was as the box opened: shutting it without picking anything puts her back there, her caret where it stood (the Page is primary)
-let held: { el: HTMLElement | null; ranges: Range[] } | null = null;
-// `word`: letters already typed somewhere else (the one list's "Look in Your Words"); the box opens with them in it.
-let asked = '';
-export function openFind(word = ''): void {
-  if (shown) return;
-  asked = word;
-  const sel = window.getSelection();
-  held = { el: document.activeElement as HTMLElement | null, ranges: sel ? Array.from({ length: sel.rangeCount }, (_, i) => sel.getRangeAt(i).cloneRange()) : [] };
-  shown = true; tell();
-}
-export function closeFind(leaving = false): void {
-  if (!shown) return;
-  shown = false; tell();
-  const was = held; held = null;
-  if (leaving || !was?.el?.isConnected) return;
-  window.setTimeout(() => {
-    was.el!.focus({ preventScroll: true });
-    const sel = window.getSelection();
-    if (sel && was.ranges.length && was.ranges.every((r) => r.startContainer.isConnected)) { sel.removeAllRanges(); was.ranges.forEach((r) => sel.addRange(r)); }
-  }, 0);
-}
-const useShown = (): boolean => useSyncExternalStore((l) => { subs.add(l); return () => { subs.delete(l); }; }, () => shown);
+box.here = true;
 
 /** The tools offered before she types (the field seat: "suggests some"). */
 const FIRST = ['export', 'footnote', 'names', 'themes', 'tags', 'trash', 'shortcuts'];
@@ -120,6 +106,7 @@ const PATHS: Record<FindIcon | 'book', ReactNode> = {
   page: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></>,
   card: <><path d="M4 6h16v12H4z" /><path d="M8 10h8M8 14h5" /></>,   // a Card's own mark (components/board/BoardEdge.tsx); three of them are a Board
   line: <><path d="M6 18L18 6" /><circle cx="5" cy="19" r="1.5" /><circle cx="19" cy="5" r="1.5" /></>,
+  graph: <><path d="M4 20h16" /><path d="M7 17v-5" /><path d="M12 17V7" /><path d="M17 17v-8" /></>,
   picture: <><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 3-3 4 4" /></>,
   book: <><path d="M12 6c-2-1.5-5-1.5-8 0v13c3-1.500 6-1.500 8 0" /><path d="M12 6c2-1.500 5-1.500 8 0v13c-3-1.500-6-1.500-8 0z" /></>,
 };
@@ -174,18 +161,26 @@ function openHome(tool: FindTool): void {
   window.setTimeout(next, 60);
 }
 
-/** Search, on this Page (also where the panel stood open on All), with Replace open or as it was. */
-const searchHere = (page: string, replace: boolean): void => { askBeside(page); openSearch('bar'); setSearchReach('doc'); if (replace && !getSearch().replaceOpen) toggleReplace(); };
-/** Every place that holds it, in Search: what this box shows is the first few. */
-const seeAll = (word: string): void => { closeFind(); window.setTimeout(() => { openSearch('bar'); setSearchReach('all'); setSearchQ(word); }, 0); };
-/** From this box: her caret is put back in her words first, so Search knows where she was when it shuts (reorg/search/searchBack.ts). */
-const thenSearch = (page: string, replace: boolean): void => { closeFind(); window.setTimeout(() => searchHere(page, replace), 0); };
-/** Workshop's own side stands where her menus would (reorg/split/WorkshopSide.tsx). */
-const workshopStands = (page: string): boolean => !getSplit(page) && document.querySelector<HTMLElement>('.desk-frame-stage')?.dataset.split === 'true';
+/** "Chart", one press (Fable, Dec 26): Figures takes the middle of her menu (her pick, as Page Settings makes it), Draft where she was in Free Write, and an empty chart opens where her caret was with the keyboard in its first box. */
+function newChart(page: string): void {
+  flushAll();   // her words are written before her setting is
+  if (middleOf(page) !== 'figures') setDocSetting(page, { middleTab: middleTabToKeep(menuTypeOf(page) as PageType | null, 'figures', pageHasInk(page)) });
+  let tries = 0;
+  const next = (): void => {
+    const make = document.querySelector<HTMLElement>('[data-figure-make="chart"]');
+    if (make) { make.click(); return; }
+    const shut = document.querySelector<HTMLElement>('.wz-sliver-grip[aria-expanded="false"]'), tab = document.querySelector<HTMLElement>('#wz-sliver-tab-figures');
+    if (shut) shut.click();
+    else if (tab) { if (!['aria-pressed', 'aria-selected', 'aria-expanded'].some((a) => tab.getAttribute(a) === 'true')) tab.click(); }
+    else if (tries === 3) document.querySelector<HTMLElement>('[data-mode-key="draft"]')?.click();   // Free Write has no Figures
+    if ((tries += 1) < 30) window.setTimeout(next, shut ? 220 : 120);
+  };
+  window.setTimeout(next, 60);
+}
+
 /** Her two menus are hidden while something stands beside her Page: a tool that lives in one of them was pressed, and nothing showed. What stands beside goes (from Workshop she goes to Draft), and the tool is there. */
 const makeRoom = (page: string): void => { if (getSplit(page)) closeSplit(); else if (workshopStands(page)) document.querySelector<HTMLElement>('[data-mode-key="draft"]')?.click(); };
-const inMenus = (x: FindTool): boolean => x.go === 'tags' || x.go === 'comment' || (x.press ?? []).some((s) => /wz-(sliver|tutor)/.test(s));
-const FIND = FIND_TOOLS.find((x) => x.id === 'find')!;
+const inMenus = (x: FindTool): boolean => x.go === 'tags' || x.go === 'comment' || x.go === 'chart' || (x.press ?? []).some((s) => /wz-(sliver|tutor)/.test(s));
 
 export function FindOrDo() {
   const open = useShown();
@@ -200,26 +195,7 @@ export function FindOrDo() {
   const theme = useTheme();
   const [found, setFound] = useState<{ entryId: string; word: string; pos: number } | null>(null);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
-      const key = e.key.toLowerCase();
-      // CTRL + F AND CTRL + H (Fable, Dec 25): Search was said to be on Ctrl + F and no key was there, so the browser's own bar came, which reads one Section and replaces nothing. A Mac keeps Command + H for itself: there it is with Shift
-      const ask = key === 'k' && !e.shiftKey ? 'box' : key === 'f' && !e.shiftKey ? 'find' : key === 'h' && e.shiftKey === (e.metaKey && !e.ctrlKey) ? 'replace' : null;
-      if (!ask) return;
-      if (quiet) return;   // never in Free Write, Wire In or Sprint
-      if (document.querySelector('.wz-splash')) return;   // the first run's drawing: a chord reaches the page untouched (Fable, Dec 7)
-      if (ask === 'box') { e.preventDefault(); openFind(); return; }
-      const here = pageHere(pathname);   // asked at the key: the Page may have been born since this was drawn
-      if (e.defaultPrevented || !here || !opensHere(FIND, getJournalEntry(here) ?? null) || workshopStands(here) || document.querySelector('.wz-delete-dialog, [aria-modal="true"]')) return;   // no Page here, Workshop's side in its place, or a window over it: the browser's own
-      e.preventDefault();
-      holdForField();
-      if (shown) thenSearch(here, ask === 'replace'); else searchHere(here, ask === 'replace');
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [quiet, pathname]);
-  useEffect(() => { if (open) { setQ(asked); setAt(0); asked = ''; } }, [open]);
+  useEffect(() => { if (open) { setQ(takeAsked()); setAt(0); } }, [open]);
 
   const word = q.trim().toLowerCase();
   const at_ = here ? getJournalEntry(here) ?? null : null;
@@ -233,17 +209,19 @@ export function FindOrDo() {
   }, [open, q, names_, here, roomOn]);   // eslint-disable-line react-hooks/exhaustive-deps
   const world = open ? drawerOfEntry(at_) : null;
   const hasWorld = !!world && worldOn(theme) && worldHas(world, t);
-  // every preset by its name, from New's own list (Fable, Dec 25, 7:49 am)
+  // every preset by its name or her everyday word for it, from New's own list (findPresets.ts)
   const library = useMemo(() => newList(t), [t]);
   const presets = open ? presetFinds(library, word) : [];
   const names = presets.length ? newNames(library) : {};
+  const paper = open ? paperAsked(word) : null;   // "mla": a paper already in that style (findPapers.ts)
+  const pageType = at_ ? typeOfPage(at_.id) : null;
   // a tool whose own name begins with what she typed stands before one that only knows the word ("rename": Rename Everywhere, then Tags)
   const near = (x: FindTool): number | null => nearTool(t(x.word), x.everyday, word);
   // no press that does nothing: a row of another look, or a switch she is not shown, is not offered
   const stands = (x: FindTool): boolean => (!x.looks || x.looks.includes(theme)) && !(x.land === 'old' && NEW_LAND) && (x.when !== 'alpha' || alphaStore.get().invited) && (x.when !== 'totals' || totalsOutStore.get().available)
     && (!x.says || document.querySelector(x.says)?.textContent?.trim() === t(x.word)) && (x.needs !== 'board' || !!x.press || !x.light || !!document.querySelector(x.light));   // (a Map's edge and a Storyboard's hold fewer squares than a Board of Cards)
   const tools = !open ? [] : (word.length < 2 ? FIRST.map((id) => FIND_TOOLS.find((x) => x.id === id)!)
-    : FIND_TOOLS.flatMap((x) => { const n = near(x); return n === null ? [] : [{ x, n }]; }).sort((a, b) => a.n - b.n).filter(({ n }, _i, all) => n < 4 || all[0].n >= 4).map(({ x }) => x)).filter((x) => opensHere(x, at_, hasWorld) && !(x.ai && noAiOn()) && stands(x)).slice(0, 6);
+    : FIND_TOOLS.flatMap((x) => { const n = near(x); return n === null ? [] : [{ x, n }]; }).sort((a, b) => a.n - b.n).filter(({ n }, _i, all) => n < 4 || all[0].n >= 4).map(({ x }) => x)).filter((x) => opensHere(x, at_, hasWorld, pageType) && !(x.ai && noAiOn()) && stands(x)).slice(0, 6);
   // a tag's own name finds the tag (the panel's Tags holds Rename and merge)
   const tagWord = word.replace(/^#/, '');
   const tags = open && tagWord.length >= 2 && notesIn(theme) && opensHere(FIND_TOOLS.find((x) => x.id === 'tags')!, at_) ? tagList().filter((x) => x.key.includes(tagWord)).slice(0, 3) : [];
@@ -269,13 +247,17 @@ export function FindOrDo() {
   const goTool = (x: FindTool): void => {
     if (x.go === 'replace' || x.go === 'find') { if (!here) return; if (workshopStands(here)) makeRoom(here); thenSearch(here, x.go === 'replace'); return; }
     if (here && inMenus(x)) makeRoom(here);
-    closeFind(x.go ? x.go !== 'export' && x.go !== 'shortcuts' : !here);   // (a tool of a menu: her caret is back in her words before the menu has the keyboard)
+    closeFind(x.go && x.go !== 'chart' ? x.go !== 'export' && x.go !== 'shortcuts' : !here);   // (a tool of a menu: her caret is back in her words before the menu has the keyboard)
     if (x.go === 'export') { if (here) openExportWindow(here); return; }
+    if (x.go === 'chart') { if (here) newChart(here); return; }
     if (x.go === 'tags') { openSearch('bar'); showTags(); return; }
+    if (x.go === 'copies') { if (here) askCopies(); return; }
     if (x.go === 'notes') { navigate('/journal'); return; }
     if (x.go === 'trash') { navigate('/trash'); return; }
     if (x.go === 'shelf') { navigate('/shelf-board'); return; }
     if (x.go === 'shortcuts') { openShortcuts(); return; }
+    // CURL THIS PAGE'S QUOTES (Fable, Dec 26): every Section of the Page, one Ctrl + Z, and it says how many
+    if (x.go === 'curl') { if (here) { const n = curlQuotes(docOfPage(here)?.parts.map((p) => p.id) ?? [here]); whisperLine(n === 0 ? t('curledNone') : n === 1 ? t('curledOne') : t('curledMany').replace('{n}', String(n))); } return; }
     if (x.go === 'new') { askNew(); return; }
     if (x.go === 'script') { makeScript({ place: placeNow(), navigate, t }); return; }
     if (x.go === 'family' || x.go === 'timeline' || x.go === 'map') { makeBoard({ place: placeNow(), navigate, t }, x.go, x.go === 'timeline' ? encodeDeckAnswers({ count: 'five' }) ?? undefined : undefined); return; }
@@ -289,8 +271,16 @@ export function FindOrDo() {
       return;
     }
     if (x.go === 'say') return;   // where it is, said on its own line
-    openHome(x);
+    openHome(aimed(x));
   };
+  // the Style Guide lights the style she named, else the Page's own; Align lights the side she named
+  const aimed = (x: FindTool): FindTool => {
+    if (x.id === 'styleguide') return { ...x, light: `[data-style-guide="${guideAsked(word) ?? (here ? styleGuideOf(here) : null) ?? 'none'}"]` };
+    const side = x.id === 'center' ? /\b(left|right)\b/.exec(word)?.[1] : undefined;
+    return side ? { ...x, light: `[data-format-glyph="align-${side}"]` } : x;
+  };
+  // New's own road makes the preset, then the Style Guide's own road sets the style (reorg/presetGuideActs.ts startGuide)
+  const goPaper = (style: PaperStyle): void => { closeFind(true); rememberUsed({ kind: 'preset', id: PAPER_IN[style] }); startPick({ place: placeNow(), navigate, t }, { preset: PAPER_IN[style], structure: null, style }, false); };
   const goTag = (tag: string): void => { closeFind(true); openSearch('bar'); showTags(); setTagQ(tag); };
   // as New's own press: it stands first under Recent next time
   const goPreset = (x: LibraryItem): void => { closeFind(true); rememberUsed({ kind: x.kind, id: x.id }); makePreset({ place: placeNow(), navigate, t }, x.kind, x.id); };
@@ -303,8 +293,10 @@ export function FindOrDo() {
     // more than these hold it: Search has them all, in every Project and on the Shelf (Fable, Dec 26)
     ...(work.some((f) => f.more) ? [{ key: 'see-all', icon: <Icon of="find" />, label: t('findSeeAll').replace('{word}', () => q.trim()), where: '', go: () => seeAll(q.trim()) } as Line] : []),
   ]] };
+  const paperName = paper ? t('findPaperIn').replace('{preset}', library.find((x) => x.kind === 'preset' && x.id === PAPER_IN[paper])?.name ?? '').replace('{guide}', t(GUIDE_WORD[paper])) : '';
   const todo = { head: t('findToDo'), lists: [
     tools.map((x): Line => ({ key: x.id, icon: <Icon of={x.icon} />, label: <Marked text={t(x.word)} at={toolAt(x)} len={word.length} />, where: x.home.map((h) => t(h)).join(', '), go: () => goTool(x) })),
+    (paper ? [paper] : []).map((g): Line => ({ key: `paper-${g}`, icon: <Icon of="page" />, label: <Marked text={paperName} at={paperName.toLowerCase().indexOf(g)} len={g.length} />, where: t('nwNew'), go: () => goPaper(g) })),
     presets.map((x): Line => { const tag = newTag(t, names, x); return { key: `preset-${x.kind}-${x.id}`, icon: <Icon of={kindOfPreset(x)} />, label: <Marked text={x.name} at={x.name.toLowerCase().indexOf(word)} len={word.length} />, where: tag ? `${t('nwNew')}, ${tag}` : t('nwNew'), go: () => goPreset(x) }; }),
     tags.map((x): Line => ({ key: `tag-${x.key}`, icon: <Icon of="check" />, label: `#${x.tag.replace(/^#/, '')}`, where: t('reorgSearchTags'), go: () => goTag(x.tag) })),
   ] };

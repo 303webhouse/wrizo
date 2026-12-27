@@ -7,6 +7,7 @@ import { attachHiddenMarkEditing, hiddenMarkEditingFor } from '../../store/hidde
 import { placeCaret } from '../../store/hiddenMarksDom';
 import { revealCaret } from '../../store/caretInView';
 import { applyEmDash, findEmDashTrigger } from '../../store/emDash';
+import { curls, curlTyped, dashBefore } from '../../store/curly';
 import { classifyEditKind, createTextUndoStack, type EditKind, type TextUndoStack } from '../../store/textUndo';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../../store/voiceWall';
 import { bodyIsEmpty } from '../../store/guided';
@@ -22,17 +23,28 @@ import { firstPlainLine } from '../../store/entryText';
 import type { StoredFace } from '../../types';
 import { useTagPicker, type TagCardRef } from './TagPicker';
 import { tickEnter } from '../../store/tickLines';
+import { enterInList, shiftList, startList } from '../../store/listKeys';
+import { takeSecondPress } from './secondPress';
 import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { edgeHere } from '../../store/pageEdge';
 import { rewriteTag, type TagAt } from '../../store/cardTags';
 import { escapeTyped } from '../../store/hiddenMarks';
 import { penField } from '../../store/penHold';
+import { useFileUrl } from '../../store/useFileUrl';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
+/** The picture at the head of its Card's window. */
+function PopupPicture({ file }: { file: string }) {
+  const url = useFileUrl(file);
+  return url ? <img className="board-popup-picture" src={url} alt="" draggable={false} /> : null;
+}
+
 export function BoardCardPopup({
-  initialText, onWrite, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside, face,
+  initialText, onWrite, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside, face, picture,
 }: {
+  // A PICTURE CARD OPENS ON ITS PICTURE (Fable, Dec 26, the comic walk): as large as the window gives, with its words under it to write in, then Kind and Write This.
+  picture?: string;
   // THE FACE of a Person or a House (reorg/CardFields.tsx, CardFace): the portrait or crest at the left, her name large beside it, the fields under both. Absent, the Card is as it was.
   face?: ReactNode;
   // BESIDE THE PEOPLE CHART (reorg/PeopleChartView.tsx): the Card stands at the chart's right, nothing dims and the chart stays pressable. Esc closes it as ever; Tab is not held inside it. Absent, the pop-up.
@@ -165,6 +177,7 @@ export function BoardCardPopup({
     // that file's own comment for the full "why beforeinput, why the
     // guard" reasoning — not repeated here).
     let justTypedSpace = false;
+    let justTypedOne = false;   // one character of hers just typed: what a curly quote looks at
     let applyingEmDash = false;
     // FX6 S1 — the real, walkable undo/redo stack (store/textUndo.ts's own
     // header comment carries the full mechanism-choice + coalescing-
@@ -213,6 +226,7 @@ export function BoardCardPopup({
       commit(plain);
       if (composing) return; // FX6 S1 — composed text records as ONE atomic step, at compositionend below
       const trigger = justTypedSpace ? findEmDashTrigger(plain, caret) : null;
+      const spaced = justTypedSpace;
       justTypedSpace = false;
       if (trigger) {
         applyingEmDash = true;
@@ -237,6 +251,27 @@ export function BoardCardPopup({
           redecorate(after.plain, afterCaret);
           return;
         }
+      }
+      // A LIST IN A CARD KEEPS THE PAGE'S KEYS (Fable, Dec 26; store/listKeys.ts): "1." and a space starts one, and one Ctrl+Z gives her characters back
+      const started = spaced && caret !== null ? startList(plain, caret) : null;
+      if (started) {
+        undoStack.record({ text: plain, caret }, 'boundary');
+        commit(started.text);
+        undoStack.record({ text: started.text, caret: started.start, own: true }, 'atomic');
+        redecorate(started.text, started.start);
+        return;
+      }
+      // CURLY QUOTES (Fable, Dec 26): the Page's own two steps, so one Ctrl+Z gives the straight mark back
+      const curled = justTypedOne && curls() && caret ? curlTyped(plain, caret - 1) : null;
+      justTypedOne = false;
+      if (curled) {
+        undoStack.record({ text: plain, caret }, 'boundary');
+        commit(curled);
+        undoStack.record({ text: curled, caret, own: true }, 'atomic');
+        const dashed = dashBefore(curled, caret! - 1);
+        if (dashed) { commit(dashed.text); undoStack.record({ text: dashed.text, caret: caret! - dashed.cut, own: true }, 'atomic'); redecorate(dashed.text, caret! - dashed.cut); return; }
+        redecorate(curled, caret);
+        return;
       }
       undoStack.record({ text: plain, caret }, kind);
       redecorate(plain, caret);
@@ -286,16 +321,35 @@ export function BoardCardPopup({
       redecorate(r.text, r.caret);
       return true;
     };
+    // Enter makes the next item, or ends the list on an empty one; Tab and Shift + Tab move an item a level. On any other line the key goes on to do what it did.
+    const onListKey = (e: KeyboardEvent): boolean => {
+      if (e.isComposing || composing || applyingEmDash || e.ctrlKey || e.metaKey || e.altKey) return false;
+      const enter = e.key === 'Enter' && !e.shiftKey;
+      if (!enter && e.key !== 'Tab') return false;
+      const o = getSelectionOffsets(el);
+      if (!o) return false;
+      const text = plainNow(), s0 = Math.min(o.start, text.length), e0 = Math.min(o.end, text.length);
+      const r = enter ? enterInList(text, s0, e0) : shiftList(text, s0, e0, e.shiftKey);
+      if (!r) return false;
+      e.preventDefault(); e.stopPropagation();
+      marks.reset();
+      undoStack.record({ text: r.text, caret: r.start }, enter ? 'boundary' : 'atomic');
+      commit(r.text);
+      redecorate(r.text, r.start);
+      if (r.end !== r.start) setSelectionOffsets(el, r.start, r.end);
+      return true;
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       // ITEM 211 - Enter is computed (store/hiddenMarks.ts enterAt): a run the caret is inside closes before the newline and opens
       // again after it, so neither line is left with one unpaired, visible mark. Recorded as a 'boundary' step (FX6 S1).
       if (tickKeysRef.current && onTickEnter(e)) return;
+      if (onListKey(e)) return;
       marks.enter(e);
     };
     const onMarkKey = (e: KeyboardEvent) => { marks.markKey(e); };
     // TYPED-LITERAL: a composition's committed text is typed text too - captured at its start, escaped at its end
     const onCompStart = () => { marks.reset(); marks.noteComposition(); composing = true; };
-    const onCompEnd = () => {
+    const onCompEnd = (e?: Event) => {
       composing = false;
       let { plain, caret } = readEditorPlainText(rawText(), getCaretOffset(el));
       const lit = marks.repairInput(plain);
@@ -305,6 +359,9 @@ export function BoardCardPopup({
       // early while `composing` is true).
       undoStack.record({ text: plain, caret }, 'atomic');
       commit(plain);
+      const said = (e as CompositionEvent | undefined)?.data ?? '';
+      const curled = curls() && caret && /["']$/.test(said) ? curlTyped(plain, caret - 1) : null;
+      if (curled) { commit(curled); undoStack.record({ text: curled, caret: caret!, own: true }, 'atomic'); redecorate(curled, caret); return; }
       redecorate(plain, caret);
     };
     const onBeforeInput = (e: InputEvent) => {
@@ -313,6 +370,7 @@ export function BoardCardPopup({
       // ForwardOnlyEditor.tsx's own onBeforeInputDraft: only a genuinely
       // just-typed space arms the em-dash trigger check in onInput.
       justTypedSpace = it === 'insertText' && e.data === ' ';
+      justTypedOne = it === 'insertText' && e.data?.length === 1;
       // FX6 S1 — classify the upcoming edit for the undo stack (store/
       // textUndo.ts's own classifyEditKind — shared with ForwardOnlyEditor.
       // tsx so the two surfaces can't drift).
@@ -401,12 +459,21 @@ export function BoardCardPopup({
     revealCaret(el);
   } });
 
+  // the press that opened it may have been the first of a double click
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => (inline ? undefined : takeSecondPress()), []);
+
   // hb1.1's own focus-trap pattern (UnlockCeremony.tsx), reused verbatim:
   // Tab wraps within this dialog's own focusable elements while it's open.
   useEffect(() => {
     if (inline) return;   // W1: the Walk owns Esc and focus; there is no dialog to trap or close
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+      // AN EVENT'S WHEN IS THE NEXT PLACE AFTER ITS WORDS (Fable, Dec 26): Tab from the words goes to it, past Kind; Shift+Tab goes back. A Tab the words took themselves (a list's level) is theirs.
+      if (e.key === 'Tab' && !e.shiftKey && !e.defaultPrevented && document.activeElement === elRef.current) {
+        const when = dialogRef.current?.querySelector<HTMLElement>('[data-card-field="when"] :is(input, textarea)');
+        if (when) { e.preventDefault(); when.focus(); return; }
+      }
       if (e.key !== 'Tab' || beside) return;
       const dialogEl = dialogRef.current;
       if (!dialogEl) return;
@@ -565,7 +632,7 @@ export function BoardCardPopup({
       style={beside ? ({ '--pc-top': `${beside.top}px`, '--pc-right': `${beside.right}px`, '--pc-card': `${beside.width}px`, '--pc-bottom': beside.bottom !== undefined ? `${beside.bottom}px` : undefined } as CSSProperties) : undefined}>
       <div
         ref={dialogRef}
-        className={`${panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}${face ? ` board-popup--face${panel ? ' board-popup--panel' : ''}` : ''}`}
+        className={`${panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}${face ? ` board-popup--face${panel ? ' board-popup--panel' : ''}` : ''}${picture ? ' board-popup--picture' : ''}`}
         data-talk-card={talk ? '' : undefined}
         role="dialog"
         aria-modal={beside ? undefined : true}
@@ -624,8 +691,8 @@ export function BoardCardPopup({
             <span aria-hidden="true">{'\u00d7'}</span>
           </button>
         </div>
-        {face}
-        {facts}
+        {picture && <PopupPicture file={picture} />}
+        {!picture && face}
         <div
           ref={elRef}
           className="board-popup-editor"
@@ -636,6 +703,9 @@ export function BoardCardPopup({
           aria-label={`${lex('board')} text box`}
           style={cardTypeStyle(fontFace, fontSize)}
         />
+        {picture && face}
+        {/* AN OPENED CARD SAYS HER OWN WORDS FIRST (Fable, Dec 26): Kind, its fields, Where Did I Say That? and What Did You Leave Open? come after them, on every kind of Card */}
+        {facts}
         {panel}
         {tagList}
         {onWrite && <button type="button" className="board-popup-write" data-card-write="" onClick={onWrite}>{dt('cardWriteThis')}</button>}

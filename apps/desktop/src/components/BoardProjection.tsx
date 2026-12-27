@@ -12,6 +12,8 @@ import { editShownLine, shownLine, shownText } from '../store/shownWords';
 import { ScenesDoor } from './ScenesPopover';
 import { plainLines } from '../store/entryText';
 import type { ChildWord } from '../decks/types';
+import { hasHead } from '../store/cardHead';
+import { faceKind } from '../reorg/CardFields';
 
 // BM1 S6/S7 — the STORYBOARD and OUTLINE projections. Both are renderers of the
 // ONE structure description (store/boardStructure.ts) derived from the board's
@@ -78,7 +80,7 @@ function move(boxes: Box[], laneId: string, cardId: string, dir: -1 | 1): Box[] 
 // --- STORYBOARD ------------------------------------------------------------
 
 // A CARD SHOWS HER WORDS (Fable, Dec 23, 1:11 pm: "A Card shows all its words up to eight lines, then fades"): it showed the first line alone, cut. styles/60-board-cards.css holds the eight lines; data-more says there are others.
-function CardWords({ words, onOpen }: { words: string; /** a press, or Enter, opens the Card, as in every other view (Fable, Dec 25) */ onOpen?: () => void }) {
+function CardWords({ words, head, onOpen }: { head?: boolean; words: string; /** a press, or Enter, opens the Card, as in every other view (Fable, Dec 25) */ onOpen?: () => void }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -89,7 +91,7 @@ function CardWords({ words, onOpen }: { words: string; /** a press, or Enter, op
     ro.observe(el);
     return () => ro.disconnect();
   }, [words]);
-  return <span ref={ref} className="board-sb-card-label" {...(onOpen ? { role: 'button', tabIndex: 0, onClick: onOpen, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } } } : {})}>{words}</span>;
+  return <span ref={ref} className="board-sb-card-label" {...(onOpen ? { role: 'button', tabIndex: 0, onClick: onOpen, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } } } : {})}>{head ? <><span className="wz-head">{words.split('\n')[0]}</span>{words.slice(words.split('\n')[0].length)}</> : words}</span>;
 }
 // A picture Card with words is read by its words, so its picture says nothing. One with none is read by the picture: it carries the word a wordless Card has, and is the way in by keyboard.
 function CardPicture({ file, word, onOpen }: { file: string; word?: string; onOpen?: () => void }) {
@@ -116,7 +118,7 @@ function LaneColumn({ lane, boxes, setBoxes, labelFor, laneOptions, readOnly, sc
           <div key={boxId} className="board-sb-card" data-sb-card={boxId} data-filtered-out={dimmed?.has(boxId) ? 'true' : undefined}>
             {/* a picture Card shows its picture, not the word for a Card with no words (the comic walk, Dec 26) */}
             {b.kind === 'text' && b.file && <CardPicture file={b.file} word={b.text?.trim() ? undefined : labelFor(b)} onOpen={onOpen && (() => onOpen(boxId))} />}
-            {!(b.kind === 'text' && b.file && !b.text?.trim()) && <CardWords words={wordsOf(b, labelFor(b))} onOpen={onOpen && (() => onOpen(boxId))} />}
+            {!(b.kind === 'text' && b.file && !b.text?.trim()) && <CardWords words={wordsOf(b, labelFor(b))} head={b.kind === 'text' && hasHead(b.text, !!b.cardKind && !!faceKind(boxes, b))} onOpen={onOpen && (() => onOpen(boxId))} />}
             {!readOnly && (
               <span className="board-sb-card-ctl">
                 <button type="button" className="btn-quiet board-sb-up" aria-label="Move up" disabled={idx === 0}
@@ -168,7 +170,8 @@ export function StoryboardProjection({ boxes, setBoxes, labelFor, readOnly, begi
   }
   return (
     <div className="board-projection board-storyboard" data-board-projection="storyboard">
-      <div className="board-lanes">
+      {/* one lane: its Cards stand in rows across the whole Board, small panels, read left to right (Fable, Dec 26, the comic walk) */}
+      <div className={struct.lanes.length === 1 ? 'board-lanes board-lanes--one' : 'board-lanes'}>
         {struct.lanes.map((lane) => (
           <LaneColumn key={lane.id || '__default'} lane={lane} boxes={boxes} setBoxes={setBoxes}
             labelFor={labelFor} laneOptions={laneOptions} readOnly={readOnly} sceneWord={sceneWord} onAddScenes={onAddScenes} dimmed={dimmed} onOpen={onOpen} />
@@ -230,7 +233,7 @@ function OutlineRow({ node, laneId, boxes, setBoxes, labelFor, onEditText, depth
         : <span className="board-outline-bullet" aria-hidden="true">•</span>}
       {editable ? (
         <>
-          <input
+          <input data-curls=""
             className="board-outline-text"
             data-outline-input={node.boxId}
             defaultValue={title}

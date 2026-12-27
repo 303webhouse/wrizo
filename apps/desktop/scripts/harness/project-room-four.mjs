@@ -100,7 +100,9 @@ await withHarness(async (app) => {
   const fr = first.room;
   ok('FIRST the first look from its row says the Screenplay\'s line and each card\'s',
     first.pressed && !!fr && fr.line === 'Screenplay · new · for feature films, act by act' && J(fr.pages) === J([['Feature', 'Your script, in four acts']])
-      && J(fr.boards) === J([['Fifteen Beats', 'The film\'s turns in order: the script\'s Plan'], ['Character Study', CAST]]), first);
+      && J(fr.boards) === J([['Fifteen Beats', 'The film’s turns in order: the script’s Plan'], ['Character Study', CAST]]), first);
+      // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+      //> && J(fr.boards) === J([['Fifteen Beats', 'The film\'s turns in order: the script\'s Plan'], ['Character Study', CAST]]), first);
   await shut(app);
 
   const later = await look(app, script.id);
@@ -121,11 +123,17 @@ await withHarness(async (app) => {
       && J([...nr.boards].sort((a, b) => a[0].localeCompare(b[0]))) === J([['Character Study', CAST], ['Novel — plan', null]]) && !!planned && planned.cards > 0 && planned.inProject, { novel, nl, planned });
   await shut(app);
 
-  const paper = await start(app, [OPT('research'), OPT('paper')]);
+  // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten, and Research's Term Paper and Research Study; Fable, Dec 26). As it stood:
+  //> const paper = await start(app, [OPT('research'), OPT('paper')]);
+  const paper = await start(app, [OPT('research'), OPT('study')]);
   const pl = await look(app, paper.id);
   const pr = pl.room;
   ok('PAPER a Research Paper: no room by itself; the first look has its lines',
-    paper.pressed && paper.room === null && pl.pressed && !!pr && pr.line === 'Research Paper · new · for a question, what you read and what you found'
+    // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten, and Research's Term Paper and Research Study; Fable, Dec 26). As it stood:
+    //> paper.pressed && paper.room === null && pl.pressed && !!pr && pr.line === 'Research Paper · new · for a question, what you read and what you found'
+    //> && J(pr.pages) === J([['Academic Research', 'Title page to appendix, in reading order']])
+    //> && J(pr.boards) === J([['Literature Map', 'What you have read, grouped by theme'], ['Narrow My Question', 'From a topic to a question you can answer']]), { paper, pl });
+    paper.pressed && paper.room === null && pl.pressed && !!pr && pr.line === 'Research Study · new · for a question, what you read and what you found'
       && J(pr.pages) === J([['Academic Research', 'Title page to appendix, in reading order']])
       && J(pr.boards) === J([['Literature Map', 'What you have read, grouped by theme'], ['Narrow My Question', 'From a topic to a question you can answer']]), { paper, pl });
   await shut(app);

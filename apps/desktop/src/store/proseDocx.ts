@@ -105,11 +105,13 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   if (b.tabStop) p.push(`<w:tabs><w:tab w:val="right" w:pos="${b.tabStop}"/></w:tabs>`);
   // a manuscript's block brings Word's own spacing element (store/submissionFiles.ts)
   if (b.spacing) p.push(b.spacing);
+  else if (b.more) p.push(`<w:spacing w:after="${b.more}"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);   // (a poem's white space, in twips by now: `written` below)
   else if (b.single) p.push(`<w:spacing${b.blank ? ' w:before="276"' : ''} w:after="0" w:line="240" w:lineRule="auto"/>`);
   else if (b.toc && !b.toc.last) p.push(`<w:spacing w:after="0"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
   else if (b.before) p.push(`<w:spacing w:before="${b.before}"${b.close && !b.ends ? ' w:after="0"' : ''}${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
   else if ((b.close && !b.ends) || line !== 240) p.push(`<w:spacing${b.close && !b.ends ? ' w:after="0"' : ''}${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
   if (b.toc?.level) p.push(`<w:ind w:left="${b.toc.level * 360}"/>`);
+  if (b.turn !== undefined) p.push(`<w:ind w:left="${(b.turn + 1) * 720}" w:hanging="720"/>`);
   if (b.num) p.push(`<w:ind w:left="${left}" w:hanging="540"/>`);
   else if (b.bullet && (b.tabs || b.block)) p.push(`<w:ind w:left="${(b.tabs ?? 0) * 720 + (b.block ?? 0) * 720 + 720}" w:hanging="360"/>`);   // a bullet half an inch (720) in for each level, its mark hung with it
   else if (b.hang && !left && !first) p.push('<w:ind w:left="720" w:hanging="720"/>');
@@ -408,6 +410,16 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
   const lastSect = (): string => (split ? sect(lastRun.sec, true, lastRun) : sect(doc.pages.length - 1, true));
   const lists = wordLists(doc.blocks);
   const images: Uint8Array[] = [];
+  // A STANZA (store/proseDoc.ts `steps`): Word hangs a paragraph, not a line, so each line of hers is a paragraph, close to the next and kept with it. Between them stands \u0000, where `body` below marks her next
+  // line of the same stanza, so the app's own file comes back with it whole. A stanza taller than a page cannot be kept: it runs on from where it stands, two lines at least on either page, as the count has it
+  const verseOf = (b: Block, steps: readonly number[], line: number, sect: string, room: number, quiet: boolean, s: PageSetup, images: Uint8Array[]): string => {
+    const n = b.lines.length, m = marginsOf(s), tall = tallOf(b, line, room / 20) > (paperTwips(s).h - m.head - m.foot) / 20;
+    return b.lines.map((l, k) => {
+      const last = k === n - 1, one: Block = { ...b, lines: [l], steps: undefined, turn: steps[k] ?? 0, ...(last ? {} : { close: true as const, ends: undefined, more: undefined, before: k ? undefined : b.before }), ...(k ? { before: undefined } : {}), lead: last ? b.lead : tall && k !== 0 && k !== n - 2 ? 'self' : 'next' };
+      const xml = para(one, line, last ? sect : '', null, room, quiet);
+      return b.ink && !k ? inked(xml, b, line, room, images) : xml;
+    }).join('\u0000');
+  };
   const written = (b: Block, i: number): string => {
     const s = doc.pages[b.sec ?? 0], line = Math.round(s.lineSpacing * 240), sect = breaks.get(i);
     const quiet = numberedLines && (!b.verse || !!b.heading);
@@ -417,12 +429,15 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     // a paragraph set close (an Indented one) keeps the room under it before a block that stands apart (Fable, Dec 26, 7:54 am), as paginate in store/prosePdf.ts has it: never before a list or another close one,
     // nor between the lines of one run of hers (`Line`); a paper's guide has no such room
     const after = doc.blocks[i + 1], roomy = !doc.paper && !!b.close && !b.ends && !!after && !(after.bullet || after.list || after.num || after.close || after.mark === 'Line');
-    const set = b.third ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h / 3) - marginsOf(s).head - Math.round((b.size ?? 16) * 16)) } : after?.third ? { ...b, close: true as const, ends: undefined } : roomy ? { ...b, ends: true as const } : b;
+    const set = b.third ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h / 3) - marginsOf(s).head - Math.round((b.size ?? 16) * 16)) } : b.sheetMid !== undefined ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h * 0.4) - marginsOf(s).head - b.sheetMid * Math.round((doc.size ?? doc.normal ?? 12) * 23 * s.lineSpacing)) }   // her Title Page's title, 40% down the paper, less her lines above it
+      : after?.third ? { ...b, close: true as const, ends: undefined } : roomy ? { ...b, ends: true as const } : b;
     // what stands after a table, or after the note or caption under one, keeps the room a paragraph leaves (Fable, Dec 26, 4:08 am); none where paragraphs stand close, or at the head of a page
     const prev = doc.blocks[i - 1]?.figure;
     const apart = !!prev && !prev.sheet && !(prev.art && !prev.below.length) && !b.close && !b.fresh && !b.third && !b.before && !chapter(i);
-    const laid = apart && !b.figure && !b.opening ? { ...set, before: 240 } : set;
+    const spaced = apart && !b.figure && !b.opening ? { ...set, before: 240 } : set;
+    const laid = b.more ? { ...spaced, more: Math.round((doc.paper ? 0 : 240) + b.more * wordSingle(doc.face) * (doc.size ?? doc.normal ?? WORD_POINTS) * s.lineSpacing * 20) } : spaced;   // her blank lines, each as tall as a line of hers
     if (!b.figure) {
+      if (b.steps) return verseOf(laid, b.steps, line, sect, room, quiet, s, images);
       const open = laid.opening ? openedIn(laid, line, room, doc.face, doc.size ?? doc.normal) : null;
       const xml = para(open?.rest ?? laid, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, room, quiet);
       return (open?.cap ?? '') + (b.ink ? inked(xml, b, line, room, images) : xml);
@@ -439,11 +454,11 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
   // what follows a page that stood alone starts the next one (a section's break does that itself)
   // her Sections are marked between the paragraphs with hidden bookmarks, so the app's own file comes back as the same Sections (store/importFile/docx.ts); nothing of them shows in Word
   let marked = 0;
+  const mk = (name: string): string => { marked += 1; return `<w:bookmarkStart w:id="${9000 + marked}" w:name="_Wz${name}_${marked}"/><w:bookmarkEnd w:id="${9000 + marked}"/>`; };
   const body = doc.blocks.map((b, i) => {
     // (a Section whose last thing is a figure: the marks that follow her words follow it)
-    const xml = written(b, i) + (b.figure && b.ink ? inked('', b, 240, wordsTwips(doc.pages[b.sec ?? 0]), images) : '');
+    const xml = written(b, i).replace(/\u0000/g, () => mk('Line')) + (b.figure && b.ink ? inked('', b, 240, wordsTwips(doc.pages[b.sec ?? 0]), images) : '');
     const out = i && !chapter(i) && (b.fresh || (doc.blocks[i - 1].figure?.sheet && !breaks.has(i - 1))) ? onNewPage(xml) : xml;   // (a chapter's own section begins its page)
-    const mk = (name: string): string => { marked += 1; return `<w:bookmarkStart w:id="${9000 + marked}" w:name="_Wz${name}_${marked}"/><w:bookmarkEnd w:id="${9000 + marked}"/>`; };
     // a figure says how many paragraphs stand over and under its table or picture, so they go back into the figure
     const f = b.figure, whole = f && !f.beside && (f.art || f.head.length || f.rows.length);   // a cast row is a picture and words side by side, with no lines of its own to give back
     const fig = whole ? mk(`Fig${f.above.length}x${f.below.length}`) : '';

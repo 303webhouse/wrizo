@@ -2,6 +2,7 @@ import { PRESETS, presetHere, presetParts } from '../docKinds';
 import { PLAN_PRESETS } from '../backMenu/planPresets';
 import { searchWordsOf, type SearchKind } from '../searchWords';
 import type { DeskTermId } from '../../store/lexicon/terms';
+import { nameRead } from '../../store/plainQuotes';
 
 // THE DOOR CARDS, THEIR PURE HALF (PRESETS-B, build item 8; Fable's brief presets-doors-brief-nov28.md, only what it marks APPROVED). No React, no store: the six doors, each door's five presets, the families of More, one search over the library and
 // what the three ticks may ask for. It reads nothing of hers. Browserless: scripts/harness/reorg-doors-unit.mjs.
@@ -11,16 +12,16 @@ export const DOORS: readonly DoorId[] = ['blank', 'story', 'script', 'paper', 'w
 export type ListedDoor = 'story' | 'script' | 'paper' | 'work';
 /** Each door's five, by the preset's id (the brief's section 3). */
 export const DOOR_LISTS: Readonly<Record<ListedDoor, readonly string[]>> = {
-  story: ['short-story', 'novel', 'personal-essay', 'poem', 'memoir'],
+  story: ['short-story', 'novel', 'personal-essay', 'poem', 'memoir', 'fan-fiction'],
   script: ['screenplay-feature', 'tv-half-hour', 'tv-hour', 'short-film', 'treatment'],
-  paper: ['class-essay', 'argumentative-essay', 'academic-research', 'literature-review', 'thesis-or-dissertation'],
-  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application'],
+  paper: ['class-essay', 'argumentative-essay', 'academic-research', 'literature-review', 'thesis-or-dissertation', 'personal-statement'],
+  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application', 'resume'],
 };
 export const isListed = (d: DoorId): d is ListedDoor => d in DOOR_LISTS;
 
 // THE EIGHT FAMILIES of the approved structure, by name and order (Fable, Nov 28, 12:11): Fiction, Screen and Stage, Poetry, Nonfiction and Memoir, Academic, Business and Grants, Journalism and Web, Game and Interactive. Which item sits in which is the tables below.
 // A family with nothing in it is not shown (NewDoors): nothing of Game and Interactive is in the app yet, and it appears by itself when something is.
-export const FAMILIES = ['fiction', 'script', 'poetry', 'nonfiction', 'academic', 'business', 'journalism', 'game'] as const;
+export const FAMILIES = ['fiction', 'script', 'poetry', 'nonfiction', 'academic', 'business', 'journalism', 'everyday', 'game'] as const;
 export type FamilyId = (typeof FAMILIES)[number];
 /** "More Stories..." opens More at this family. */
 export const DOOR_FAMILY: Readonly<Record<ListedDoor, FamilyId>> = { story: 'fiction', script: 'script', paper: 'academic', work: 'business' };
@@ -40,6 +41,8 @@ const PRESET_FAMILY: Readonly<Record<string, FamilyId>> = {
   'blog-post': 'journalism', newsletter: 'journalism', 'news-story': 'journalism', feature: 'journalism', 'op-ed': 'journalism', profile: 'journalism', explainer: 'journalism',
   // THE SECOND WAVE (Dec 1): which family of More each of the sixteen sits in
   investigation: 'journalism', column: 'journalism', 'lesson-plan': 'academic', 'series-bible': 'script', 'podcast-episode': 'script', 'poetry-collection': 'poetry', 'linked-stories': 'fiction', 'memoir-in-essays': 'nonfiction', 'nonfiction-book': 'nonfiction', 'nonfiction-book-proposal': 'nonfiction', 'case-study': 'business', 'cover-letter': 'business', bio: 'business', 'project-brief': 'business', 'press-release': 'business', faq: 'business',
+  // the everyday ten (Dec 26)
+  speech: 'everyday', toast: 'everyday', eulogy: 'everyday', letter: 'everyday', recipe: 'everyday', song: 'poetry', resume: 'business', 'personal-statement': 'academic', 'book-review': 'journalism', 'fan-fiction': 'fiction',
 };
 const STRUCTURE_FAMILY: Readonly<Record<string, FamilyId>> = {
   three: 'fiction', hero: 'fiction', circle: 'fiction', seven: 'fiction', freytag: 'fiction', scene: 'fiction',
@@ -68,6 +71,8 @@ export interface LibraryItem {
   name: string;
   family: FamilyId | null;
   words: readonly string[];
+  /** Its search words alone, where `words` holds more (New reads a Visual preset's two lines too): what Find or Do matches. */
+  asks?: readonly string[];
 }
 /** Presets, structures and decks together, each with its name, its family and its search words. `decks` is the library's own list (decks/library), lent by the caller. */
 export function libraryItems(t: (k: DeskTermId) => string, decks: readonly { id: string; nameTerm: DeskTermId }[]): LibraryItem[] {
@@ -78,13 +83,13 @@ export function libraryItems(t: (k: DeskTermId) => string, decks: readonly { id:
     ...decks.map((d) => item('deck', d.id, t(d.nameTerm))),
   ];
 }
-const plain = (s: string): string => s.toLowerCase().replace(/\s+/g, ' ').trim();
+const plain = (s: string): string => nameRead(s).replace(/\s+/g, ' ').trim();
 /** The items whose name or one of whose search words holds what she typed; names first. It searches the library only, never her writing. */
 export function searchLibrary(items: readonly LibraryItem[], query: string): LibraryItem[] {
   const q = plain(query);
   if (!q) return [];
   const byName = items.filter((x) => plain(x.name).includes(q));
-  const byWord = items.filter((x) => !byName.includes(x) && x.words.some((w) => w.includes(q)));
+  const byWord = items.filter((x) => !byName.includes(x) && x.words.some((w) => nameRead(w).includes(q)));
   return [...byName, ...byWord];
 }
 

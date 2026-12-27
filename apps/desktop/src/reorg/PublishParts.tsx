@@ -4,7 +4,8 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
 import { movePart, orderShape, restoreOrder, runOf } from './parts';
 import { useRowDrag } from './useRowDrag';
-import { publicationList, publicationSignature } from './publishing';
+import { publicationFacts, publicationList, publicationSignature } from './publishing';
+import { stayHome } from './beforeExportRules';
 import { togglePick, usePickOff } from './publishPick';
 
 // THE FRONT MENU IN FINALIZE (Fable, Nov 20, 1:27 pm: "In FINALIZE, the TEXT/INK tabs are greyed with a note, and PARTS only re-orders and ticks"; the prototype's FINALIZE offers "Tick Parts in or out"
@@ -19,6 +20,7 @@ export function PublishParts({ entry }: { entry: JournalEntry }) {
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entry.id));
   const list = useMemo(() => publicationList(entry.id), [entry.id, sig]);   // eslint-disable-line react-hooks/exhaustive-deps
   const off = usePickOff(entry.id);
+  const home = useMemo(() => new Set(stayHome(publicationFacts(entry.id))), [entry.id, sig]);   // eslint-disable-line react-hooks/exhaustive-deps
   const { docId, rows } = list;
   const levels = rows.map((r) => r.level);
   const [said, setSaid] = useState<{ text: string; undo?: () => void } | null>(null);
@@ -75,6 +77,7 @@ export function PublishParts({ entry }: { entry: JournalEntry }) {
                   <button type="button" className="wz-row-grip" data-row-grip="" aria-label={`${t('reorgRowGrip')}: ${r.n}`} title={t('reorgRowGrip')} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" onPointerDown={drag.start(r.id)} />
                   <input type="checkbox" checked={on} onChange={() => togglePick(entry.id, r.id)} aria-label={fill(t('reorgPubTick'), { n: r.n })} data-pubparts-tick />
                   <span className="reorg-pubparts-name" onPointerDown={drag.start(r.id)}><span className="reorg-pubparts-n">{r.n}.</span> {r.heading || t('reorgUntitled')}</span>
+                  {home.has(r.id) && <span className="reorg-pubparts-nothing" data-pubparts-nothing="">{t('exportNoWords')}</span>}
                 </li>
               );
             })}

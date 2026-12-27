@@ -114,7 +114,9 @@ await withHarness(async (app) => {
     boards.every(Boolean) && live(world).length > 0 && live(people).length > 0 && live(places).length === 0
       && J2(live(threads).map(titleOf)) === J2(['Open Plots', 'Promises Made', 'Clocks Ticking'])
       && J2(live(threads).map((x) => x.prompt)) === J2(['What is unresolved?', 'What did you tell the players would matter?', 'What happens if the party does nothing?'])
-      && J2(live(prep).map(titleOf)) === J2(["Tonight's Scenes", 'Encounters', 'Secrets and Clues', 'Loose Ends From Last Time']),
+      && J2(live(prep).map(titleOf)) === J2(["Tonight’s Scenes", 'Encounters', 'Secrets and Clues', 'Loose Ends From Last Time']),
+      // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+      //> && J2(live(prep).map(titleOf)) === J2(["Tonight's Scenes", 'Encounters', 'Secrets and Clues', 'Loose Ends From Last Time']),
     { found: boards.map(Boolean), world: live(world).length, people: live(people).length, places: live(places).length, threads: live(threads).map(titleOf), prep: live(prep).map(titleOf) });
   ok('ARRIVE-LINKS Threads is the Campaign Bible\'s Plan Board; World, People, Places and Session Prep are linked to the Bible; she lands on the Campaign Bible',
     !!bible && !!bibleWithPlan && !!threads && bibleWithPlan.planBoardId === threads.id && [world, people, places, prep].every((b) => links(bible).includes(b.id)) && !links(bible).includes(threads.id) && hash.includes(bible.id),

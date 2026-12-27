@@ -108,9 +108,14 @@ export const isBreakLine = (line: string): boolean => BREAK.test(breakMark(line)
 /** How she may have the breaks printed, where not as she typed them (the Export window). */
 export type SceneAs = 'stars' | 'hash' | 'space';
 
+// A LINE WITH NONE OF THE MARKS' OWN CHARACTERS HOLDS NO MARK, and is told so at once (a book is thousands of such lines, and Publish and Export read every
+// one): a run needs one of * _ ~ ^ [ and an escape needs a backslash. What each reader answers is what it answered before (fix-press-marks-unit.mjs).
+const MAY_MARK = /[*_~^[]/;
+
 /** The positions of the escape backslashes on one line (each escapes the character right after it). */
 export function readEscapes(line: string): number[] {
   const out: number[] = [];
+  if (line.indexOf('\\') < 0) return out;
   for (let i = 0; i < line.length; i++) {
     if (line[i] === '\\' && i + 1 < line.length && ESCAPABLE.has(line[i + 1])) { out.push(i); i++; }
   }
@@ -152,6 +157,7 @@ function tokenize(line: string): Tok[] {
 
 /** Every run of every kind on one line, non-crossing, ordered by where it opens (outer before inner). */
 export function readMarks(line: string): MarkRun[] {
+  if (!MAY_MARK.test(line)) return [];
   const toks = tokenize(line);
   const found: MarkRun[] = [];
 
@@ -282,7 +288,7 @@ export function readLead(line: string, opts: { headings?: boolean; numbers?: boo
   return { tokens, length: i };
 }
 
-/** A LIST'S MARKER IS NOT ONE OF HER WORDS (Fable, Dec 23, 3:16 am: "bullets, numbers and letters at the head of a line aren't counted, on the page and on the server in one tip, as Word and Google Docs do"). `text` with the bullets and the numbered markers at the head of its lines taken out; a quote's mark, a block's and a heading's are as they were. The server states the same grammar (apps/server/src/wordCount.ts; marker-words-unit-dec23 holds the two equal). */
+/** A LIST'S MARKER IS NOT ONE OF HER WORDS (Fable, Dec 23, 3:16 am: "bullets, numbers and letters at the head of a line aren't counted, on the page and on the server in one tip, as Word and Google Docs do"). NOR IS A HEADING'S MARK (Fable, Dec 26: "Heading marks never count as words"): a Headline counted one word she never wrote. `text` with the bullets, the numbered markers, the headings' hashes, quotes' marks and centered lines' marks at the head of its lines taken out. So are a quote's mark and a centered line's (Fable, Dec 26, 4:40 pm); a right-aligned line's and a block's are as they were. The server states the same grammar (apps/server/src/wordCount.ts; marker-words-unit-dec23 holds the two equal). */
 export function withoutListMarkers(text: string): string {
   if (!/(?:^|\n)[\t>#-]/.test(text)) return text;   // one look over the page: with no such line there is nothing to take out, and the page is not cut into lines on every key (Fable, Dec 23)
   return text.split('\n').map((line) => {
@@ -290,6 +296,8 @@ export function withoutListMarkers(text: string): string {
     let out = '', at = 0;
     for (const t of readLead(line, { lists: true }).tokens) {
       if (t.kind === 'number' || t.kind.startsWith('bullet')) { out += line.slice(at, t.start); at = t.end; }
+      // nor is a heading's mark, a quote's or a centered line's (Fable, Dec 26): she sees none of them
+      else if (t.kind === 'heading' || t.kind === 'quote' || t.kind === 'align-center') { out += line.slice(at, t.start); at = t.end; }
     }
     return at === 0 ? line : out + line.slice(at);
   }).join('\n');
@@ -348,6 +356,7 @@ export function listNumbers(lines: readonly string[]): (ListNumber | null)[] {
 
 /** `text` with the markers of `runs` taken out (positions from readMarks on that same text): what the page SHOWS, as plain text. */
 export function removeMarkers(text: string, runs: MarkRun[], escapes: number[] = []): string {
+  if (runs.length === 0 && escapes.length === 0) return text;
   const cut = new Set<number>(escapes);
   for (const r of runs) {
     for (let k = 0; k < r.mark.length; k++) cut.add(r.open + k);

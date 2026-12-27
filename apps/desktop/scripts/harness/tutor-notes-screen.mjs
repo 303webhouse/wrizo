@@ -135,7 +135,9 @@ await withHarness(async (app) => {
   const delsBefore = (await callsOf(app, 'DELETE')).length;
   await clickBtn(app, wipe); await sleep(150);
   const confirmText = await app.evalJs(`document.querySelector('[data-testid="tutor-notes-wipe-confirm"]')?.textContent ?? null`);
-  ok('NS6 Wipe asks ONCE first, in the words "this can\'t be undone", and makes no call yet', !!confirmText && confirmText.includes(ask) && /can't be undone/.test(confirmText) && (await callsOf(app, 'DELETE')).length === delsBefore, String(confirmText));
+  ok('NS6 Wipe asks ONCE first, in the words "this can’t be undone", and makes no call yet', !!confirmText && confirmText.includes(ask) && /can’t be undone/.test(confirmText) && (await callsOf(app, 'DELETE')).length === delsBefore, String(confirmText));
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> ok('NS6 Wipe asks ONCE first, in the words "this can\'t be undone", and makes no call yet', !!confirmText && confirmText.includes(ask) && /can't be undone/.test(confirmText) && (await callsOf(app, 'DELETE')).length === delsBefore, String(confirmText));
   await clickBtn(app, cancel); await sleep(150);
   ok('NS6 Cancel: the confirm goes, no DELETE, every note still there', !(await app.evalJs(`!!document.querySelector('[data-testid="tutor-notes-wipe-confirm"]')`)) && (await callsOf(app, 'DELETE')).length === delsBefore && (await notesState(app)).notes.length === 3);
   await clickBtn(app, wipe); await sleep(100);

@@ -99,7 +99,9 @@ await withHarness(async (app) => {
   ok('P2: Story in the column keeps the box open and shows Story\'s presets as cards, the rail door\'s five first and in its order; Story is the one marked',
     // SUPERSEDED (PRESETS-B, Dec 25: Poem leaves Story's own list in the New window (Fable, Dec 25, 5:01 am)). As it stood:
     //> hit.pressed && !!s && J(s.current) === J(['story']) && s.head === 'Story' && rail.length === 5 && J(s.cards.slice(0, 5).map((c) => c.name)) === J(rail), J({ rail, hit, s }));
-    hit.pressed && !!s && J(s.current) === J(['story']) && s.head === 'Story' && rail.length === 4 && J(s.cards.map((c) => c.name).filter((n) => n !== 'Poem').slice(0, 4)) === J(rail), J({ rail, hit, s }));   // Poem has its own door in New and left Story's list there
+    // SUPERSEDED (PRESETS-B, Dec 26: Fan Fiction is offered in Story's list, before More…; the everyday ten). As it stood:
+    //> hit.pressed && !!s && J(s.current) === J(['story']) && s.head === 'Story' && rail.length === 4 && J(s.cards.map((c) => c.name).filter((n) => n !== 'Poem').slice(0, 4)) === J(rail), J({ rail, hit, s }));   // Poem has its own door in New and left Story's list there
+    hit.pressed && !!s && J(s.current) === J(['story']) && s.head === 'Story' && rail.length === 5 && J(s.cards.map((c) => c.name).filter((n) => n !== 'Poem').slice(0, 5)) === J(rail), J({ rail, hit, s }));   // Poem has its own door in New and left Story's list there
   ok('P3: a built-in card says what it is and how many Sections and draws them as bars; the chosen one wears the line her own chosen card wears; the foot says the chosen one\'s Sections and that none of it is her writing; no New Preset, Edit or Delete here',
     !!s && s.cards.length >= 5 && s.cards.every((c) => /^Page · (1 Section|\d+ Sections)$/.test(c.kind || '') && c.bars >= 1 && c.map === '') && s.cards[0].on === 'true'
     && s.cards[0].line === a.cards[0].line && s.cards[0].line !== s.cards[1].line && s.sum === `${rail[0]}: ${(s.cards[0].kind || '').replace('Page · ', '')}. None of your writing.` && s.use === 'Make Page' && !s.add && s.acts === 0, J(s));

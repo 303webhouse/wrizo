@@ -10,7 +10,7 @@ import ExportProjectScripts from './ExportProjectScripts';
 import { fileNameBase } from './exportMemory';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { BookPages, CoverSheet, ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, WordSpread, bookViews, pagesSaid, stays, wearPicked, useRestPlate } from './exportShell';
+import { BookPages, CoverSheet, ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, WordSpread, bookViews, pagesSaid, stays, wearPicked, useRestPlate, heldUpright } from './exportShell';
 import { isBook } from '../store/proseDoc';
 import { paperOf } from '../store/pageGeometry';
 import { authorOf, type BookPicks, type Cover } from './bookCover';
@@ -41,11 +41,12 @@ export default function ExportProject(props: Props) {
 function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: held }: Props) {
   const { t } = useDeskLexicon();
   const read = useMemo(() => readProject(drawerId), [drawerId]);
-  const [off, setOff] = useState<ReadonlySet<string>>(new Set());   // the Pages she unticked: this window's alone
+  // the Pages she unticked: this window's alone; a Page with nothing in it starts so (Fable, Dec 26)
+  const [off, setOff] = useState<ReadonlySet<string>>(() => new Set((read?.pages ?? []).filter((p) => p.empty).map((p) => p.key)));
   const [way, setWay] = useState<ProseKind>(way0);
   const [name, setName] = useState('');
   const [shut, setShut] = useState(false);
-  const [wholeShut, setWholeShut] = useState(false);
+  const [wholeShut, setWholeShut] = useState(heldUpright);
   const [said, setSaid] = useState<string | null>(null);
   const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
   const [pages, setPages] = useState<PdfPage[] | null>(null);
@@ -62,6 +63,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
 
   // the whole document as she sets it for this file, for Word and the PDF (reorg/docFormat.ts): this window's alone
   const [format, setFormat] = useState<DocFormat>({});
+  const asCover = (c: Cover | null): Cover | null => c && { ...c, first: format.coverFirst };   // her tick "Cover First", as in This Page
   const going = (read?.pages ?? []).filter((p) => p.ids.length && !off.has(p.key));
   const ids = going.flatMap((p) => p.ids);
   const none = ids.length === 0;
@@ -76,9 +78,9 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
     let live = true;
     if (way !== 'pdf' || !doc || none) { setPages(null); return undefined; }
     // (a word typed in the Header, or a slider drawn along, lays the pages once she pauses)
-    const later = window.setTimeout(() => { void publicationPages(doc, ids, null, null, bookPicks.cover).then((p) => { if (live) { shownOnce.current = true; const next = Array.isArray(p) ? p : null; setPages(next); setAt((n) => stays(n, next, isBook(format.setup?.stock))); } }); }, shownOnce.current ? 200 : 0);
+    const later = window.setTimeout(() => { void publicationPages(doc, ids, null, null, asCover(bookPicks.cover)).then((p) => { if (live) { shownOnce.current = true; const next = Array.isArray(p) ? p : null; setPages(next); setAt((n) => stays(n, next, isBook(format.setup?.stock))); } }); }, shownOnce.current ? 200 : 0);
     return () => { live = false; window.clearTimeout(later); };
-  }, [way, doc, offKey, bookPicks.cover]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [way, doc, offKey, bookPicks.cover, format.coverFirst]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let live = true;
     if (way !== 'epub' || !doc || none) { setBook(''); return undefined; }
@@ -116,7 +118,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
     const named = fileNameBase(typed, own, own), out = setFor(w)!;
     let done: boolean | { missing: string[] };
     if (w === 'docx') done = await downloadWord(out, ids, null, null, named, null, (parts) => formattedRun(parts, picks, read?.doc.book ?? 0));
-    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named, await coverNow()); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named, asCover(await coverNow())); done = typeof r === 'string' ? r === 'ok' : r; }
     else if (w === 'epub') done = await downloadEpub(out, ids, null, null, named, typed || own, { cover: await coverNow(), author });
     else done = await downloadPublication(out, w, ids, null, null, named);
     if (typeof done === 'object') { const m = done.missing; setSaid(t('publishPdfMissing').replace('{letters}', () => m.slice(0, 12).join(' '))); return; }
@@ -124,7 +126,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
   };
   const printed = async (): Promise<PdfPage[] | null> => {
     setSaid(null);
-    const r = await publicationPrint(doc, ids, null, null, await coverNow());
+    const r = await publicationPrint(doc, ids, null, null, asCover(await coverNow()));
     if (r && 'pages' in r) return r.pages;
     const missing = r && 'missing' in r ? r.missing : null;
     setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));
@@ -170,8 +172,8 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
             <ul className="wz-export-parts wz-export-world">
               {read.pages.map((p) => (
                 <li key={p.key} data-export-page={p.key}>
-                  <label><input type="checkbox" checked={p.ids.length > 0 && !off.has(p.key)} disabled={!p.ids.length} onChange={() => toggle(p.key)} /><span className="wz-export-rowname">{p.name || t('reorgUntitled')}</span></label>
-                  {p.script ? <span className="wz-export-left">{t('exportProjectScript')}</span> : p.sections > 1 ? <span className="wz-export-board-count">{fill(t('exportProjectSections'), { n: p.sections })}</span> : null}
+                  <label data-export-home={p.empty ? '' : undefined}><input type="checkbox" checked={p.ids.length > 0 && !off.has(p.key)} disabled={!p.ids.length} onChange={() => toggle(p.key)} /><span className="wz-export-rowname">{p.name || t('reorgUntitled')}</span></label>
+                  {p.script ? <span className="wz-export-left">{t('exportProjectScript')}</span> : p.empty ? <span className="wz-export-left" data-export-nothing="">{t('exportNoWords')}</span> : p.sections > 1 ? <span className="wz-export-board-count">{fill(t('exportProjectSections'), { n: p.sections })}</span> : null}
                 </li>
               ))}
             </ul>
@@ -179,7 +181,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
           {dresses(way) ? (
             <>
               <ExportFold id="whole" title={t('formatTitle')} shut={wholeShut} onToggle={() => setWholeShut((v) => !v)} />
-              {!wholeShut && <ExportFormat doc={read.doc} ids={ids} value={format} onChange={(next) => { setFormat(next); setSaid(null); }} way={way} project
+              {!wholeShut && <ExportFormat doc={read.doc} ids={ids} value={format} onChange={(next) => { setFormat(next); setSaid(null); if (next.coverFirst !== format.coverFirst) setAt(0); }} way={way} project
                 heads={{ ...headsOf(format, author, bookName), set: (side, v) => { setFormat((f) => withFormat(f, { heads: { ...f.heads, [side]: v } })); setSaid(null); } }}
                 {...(way === 'epub' || way === 'pdf' ? { cover: { value: bookPicks.cover, pick: (c) => { bookPicks.pickCover(c); setAt(0); setSaid(null); } } } : {})}
                 {...(way === 'epub' ? { author: { value: author, set: (v) => { bookPicks.say(v); setSaid(null); } } } : {})} />}

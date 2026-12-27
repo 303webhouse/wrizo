@@ -1,0 +1,34 @@
+parked 6: failure lines 28/28 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     NOVERDICT b1.mjs :: (no verdict — see /home/runner/work/_temp/suite/b1.mjs.parked.txt)
+     NOVERDICT j6.mjs :: (no verdict — see /home/runner/work/_temp/suite/j6.mjs.parked.txt)
+     FAIL page-templates-r2.mjs :: PAGE-TEMPLATES-R2 PARKED: PASS (1 checks) - HARNESS_PARKED=1 armed; P14's old shared-field probe retired on purpose, successor above. ;; ROWS-SHADOW VERIFY: PASS (73 renders checked, shadow == DOM on every one) ;; PAGE-T
+parked 10: failure lines 26/26 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     NOVERDICT m2.mjs :: (no verdict — see /home/runner/work/_temp/suite/m2.mjs.parked.txt)
+     FAIL sc2.mjs :: "name": "PARKED [one page size] (was \"S0 fixture: the sheet is still SC1's true page — one 51em x 66em sheet at 12pt (SC2 has not yet paginated; this is the pre-SC2 state the bound is measured against)\") — SC2 S2b: the
+parked 8: failure lines 28/28 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     NOVERDICT th2.mjs :: (no verdict — see /home/runner/work/_temp/suite/th2.mjs.parked.txt)
+parked 3: failure lines 28/28 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     FAIL fx10.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; "name": "PARKED for the page surface (was \"S1 geometry @1100px/page: grip-clears-panel (open) [drawer-mirror successor]\") — typewriter-handle
+     FAIL m3.mjs :: ROWS-SHADOW VERIFY: PASS (42 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"#4c5942\") — 2026-10-07: --rhizome-ink is th
+     FAIL reorg-arbor-rail-live.mjs :: PASS PARKED (was "A4 DRAWERS opened stands 12 px out in olive with cream words (4.5:1 or better), and its pop-out is edged 3 px in olive", read false) - SUPERSEDED: #129 (Fable, Nov 24, 11:29 am): 12 px out ran the cloth
+parked 4: failure lines 29/29 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     NOVERDICT b2.mjs :: (no verdict — see /home/runner/work/_temp/suite/b2.mjs.parked.txt)
+     NOVERDICT w2.mjs :: (no verdict — see /home/runner/work/_temp/suite/w2.mjs.parked.txt)
+parked 5: failure lines 29/29 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     FAIL cd4.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; CD4 PARKED: HARNESS_PARKED=1 armed; CD4's own A4 park cycles travel in b2.mjs (S1 Board-Done → PAGE → door), cd1.mjs (S2 gen-3 bar → gen-4 ["Pag
+     NOVERDICT e1.mjs :: (no verdict — see /home/runner/work/_temp/suite/e1.mjs.parked.txt)
+     FAIL fx17.mjs :: FX17 PARKED: PASS (0 checks) — HARNESS_PARKED=1 armed; fx17.mjs parks nothing (FX17 falsified no pre-existing assertion; fx13's height law is strengthened, not retired). ;; FX17 VERIFY: FAIL — 1/18 failed
+     FAIL m4.mjs :: ROWS-SHADOW VERIFY: PASS (61 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"S3 @1100×900: the bar sits UNDER THE PAGE — wholly below the paper's bottom edge and wholly inside the stage (the reserv
+parked 9: success lines 27/27 | CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+parked 7: failure lines 28/28 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     NOVERDICT b2-1.mjs :: (no verdict — see /home/runner/work/_temp/suite/b2-1.mjs.parked.txt)
+     FAIL fx5.mjs :: ROWS-SHADOW VERIFY: PASS (143 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (28 renders checked, shadow == DOM on every one) ;; "name": "PARKED, generation 2 (was gen-1 \"PARKED (was 'S1 (b): t
+     NOVERDICT m1.mjs :: (no verdict — see /home/runner/work/_temp/suite/m1.mjs.parked.txt)
+     FAIL revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; FAIL  PARKED (was "S1: NO editor host hardcodes spellCheck={false} any more") - the Title Page sheet's three fields (Oct 17) and the phrase inpu
+parked 2: failure lines 29/29 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     FAIL cd2.mjs :: ROWS-SHADOW VERIFY: PASS (35 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (48 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"S2: a keystroke dissolves BOTH open layers 
+     FAIL fx7.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"S4: the page/script editor content area (.mode-scroll — used to hide its scrollbar ENTIRELY) now carries the minimal, THI
+parked 1: failure lines 27/27 | NOT CLEAN — tree=bdc79a965 bundle=index-7ktrxwy3.js/3184780b
+     NOVERDICT s1.mjs :: (no verdict — see /home/runner/work/_temp/suite/s1.mjs.parked.txt)
+RED 22 parked:b1.mjs parked:j6.mjs parked:page-templates-r2.mjs parked:m2.mjs parked:sc2.mjs parked:th2.mjs parked:fx10.mjs parked:m3.mjs parked:reorg-arbor-rail-live.mjs parked:b2.mjs parked:w2.mjs parked:cd4.mjs parked:e1.mjs parked:fx17.mjs parked:m4.mjs parked:b2-1.mjs parked:fx5.mjs parked:m1.mjs parked:revspell.mjs parked:cd2.mjs parked:fx7.mjs parked:s1.mjs
+UNFINISHED 0 

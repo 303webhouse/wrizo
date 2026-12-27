@@ -4,6 +4,7 @@ import { cache, clone, dirty, notify, persistDirty, scheduleFlush, upsert } from
 import { saveProject } from './projects';
 import { saveStoryPlan } from './storyPlans';
 import { draftKey, saveDraft } from './drafts';
+import { rehomeCopies, sweepCopies } from './copies';
 import { getTrashedCards, purgeDeletedBox } from './boards';
 import { getDeletedEntries } from './entries';
 import { getSystemKind } from './systemBoards';
@@ -73,7 +74,10 @@ export function purgeEntry(id: string): boolean {
   if (!entry || !entry.deletedAt || entry.purgedAt || getSystemKind(entry)) return false;
   const now = new Date().toISOString();
   clearReferencesTo(id, now);
+  rehomeCopies(entry);   // Save a Copy: before the record loses its home
   upsert('journalEntries', cache.journalEntries, shellOf('journalEntries', entry as unknown as Record<string, unknown>, now) as JournalEntry);
+  sweepCopies();   // the last Section gone takes its copies
+  purgeEmptiedProjects();
   return true;
 }
 
@@ -113,7 +117,21 @@ export function emptyTrash(): number {
   let n = 0;
   for (const e of getDeletedEntries()) if (purgeEntry(e.id)) n += 1;
   for (const c of getTrashedCards()) if (purgeDeletedBox(c.boardId, c.box.id)) n += 1;
+  purgeEmptiedProjects();
   return n;
+}
+
+/** A name she deleted for good is not kept (Fable, Dec 26): a thrown Project with nothing of it left anywhere goes with the last of what was in it. */
+function purgeEmptiedProjects(): void {
+  for (const d of [...cache.drawers]) {
+    if (!d.deletedAt || d.purgedAt) continue;
+    const sets = cache.projects.filter((p) => p.drawerId === d.id && !p.purgedAt);
+    const ids = new Set(sets.map((s) => s.id));
+    // only what is still in the Trash keeps the name: a living Page that names a thrown set goes on standing on the Shelf (purgeProject lets it go loose)
+    if (sets.some((s) => !s.deletedAt) || cache.journalEntries.some((e) => !e.purgedAt && e.deletedAt && (e.deletedAt === d.deletedAt || (e.projectId != null && ids.has(e.projectId))))) continue;
+    for (const s of sets) purgeProject(s.id);
+    purgeDrawer(d.id);
+  }
 }
 
 /** Every soft-deleted binder, drawer and plan, deleted for good (they never appear in Trash - Q1). */
@@ -126,10 +144,10 @@ export function purgeAllDeleted(): { projects: number; drawers: number; storyPla
 }
 
 /** Soft-delete a binder (no UI had a path; the seed's softAll needs one). */
-export function softDeleteProject(id: string): void {
+export function softDeleteProject(id: string, at: string = new Date().toISOString()): void {
   const pr = cache.projects.find(x => x.id === id);
   if (!pr || pr.deletedAt) return;
-  saveProject({ ...clone(pr), deletedAt: new Date().toISOString() });
+  saveProject({ ...clone(pr), deletedAt: at });
 }
 /** Soft-delete a story plan. */
 export function softDeleteStoryPlan(id: string): void {

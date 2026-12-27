@@ -26,9 +26,12 @@ export function mountDrawerEdge(root: HTMLElement, prefix: string): void {
     if (next) root.style.setProperty(`${prefix}-room`, next); else root.style.removeProperty(`${prefix}-room`);
   };
   const write = () => {
-    const [rp, lp] = els;
-    if (rp) { root.style.setProperty(`${prefix}-r`, `${Math.round(rp.offsetWidth)}px`); rp.style.setProperty(`${prefix}-gr`, strip(rp)); }
-    if (lp) lp.style.setProperty(`${prefix}-gl`, strip(lp));
+    // a panel her last Section took away with it has no width to tell: writing 0 and then the new panel's width restyled the whole window twice
+    const [rp, lp] = els.map((e) => (e?.isConnected ? e : null));
+    // (all read, then all written, as machina2/drawerEdge.ts; Fable, Dec 26)
+    const r = rp ? `${Math.round(rp.offsetWidth)}px` : '', gr = rp ? strip(rp) : '', gl = lp ? strip(lp) : '';
+    if (rp) { root.style.setProperty(`${prefix}-r`, r); rp.style.setProperty(`${prefix}-gr`, gr); }
+    if (lp) lp.style.setProperty(`${prefix}-gl`, gl);
     // r19: on the zoomed page the Tutor drawer ends on its own anchor's right edge, not the opener's - where the open opener rides (-zx)
     const ga = document.querySelector<HTMLElement>('.desk-frame-tutor-anchor');
     if (rp && ga) root.style.setProperty(`${prefix}-zx`, `${Math.round(rp.getBoundingClientRect().right - ga.getBoundingClientRect().left)}px`);

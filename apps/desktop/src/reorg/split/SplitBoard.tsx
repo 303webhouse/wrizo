@@ -5,14 +5,16 @@ import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystem
 import { liveBoxes } from '../../store/boxTombstones';
 import { withCardText } from '../../store/textMarks';
 import { tickedLine, toggleTick, untick, type Ticked } from '../../store/tickLines';
-import { homeViewOf, kindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
+import { homeViewOf, kindOf, namedKindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
 import { useBoardKinds } from '../boardKinds/useBoardKinds';
+import { takeCard } from '../cardJump';
+import { faceKind } from '../CardFields';
 import { cardTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
 import { greyToShow, promptToShow } from '../../store/guided';
 import { registerFlush } from '../../store/flushRegistry';
 import { requestDelete } from '../../store/deleteGate';
 import {
-  BOARD_MAX_Y, MEASURE_TOLERANCE_PX, MIN_TEXT_H, MIN_TEXT_W, MOUSE_DRAG_THRESHOLD, NEW_CARD_H, NEW_CARD_W, groupMembers, naturalPx, notecardExcerpt, resizedAsDrawn,
+  BOARD_MAX_Y, MEASURE_TOLERANCE_PX, MIN_TEXT_H, MIN_TEXT_W, MOUSE_DRAG_THRESHOLD, NEW_CARD_H, newCardW, groupMembers, naturalPx, notecardExcerpt, resizedAsDrawn,
 } from '../../components/board/geometry';
 import { BoardInkBox, BoardOwnInk, BoardPinBox, BoardTextBox } from '../../components/board/BoardBoxes';
 import { BoardCardPopup } from '../../components/board/BoardCardPopup';
@@ -89,6 +91,15 @@ function fillingView(w: HTMLElement, wide: number, all: Box[], strokes: readonly
   return { s: z, x: wide * z > s ? clamp(s / 2 - mid * z, s - wide * z, 0) : (s - wide * z) / 2, y: Math.max(0, (h - sheet * z) / 2) };
 }
 
+// AND IN A LOW WINDOW EVERY PLACE STANDS IN SIGHT (NOMAD; Fable, Dec 26, 9:21 am: the World on an ordinary laptop). At its whole width two places of five stood under the Map's edge at 1366 x 625, and nothing said so.
+// The Map opens as much smaller as they need, her ink with them, never under half its width's size; it stands in the middle. Null where all of it is in sight.
+function wholeView(w: HTMLElement, wide: number, all: Box[], strokes: readonly { eraser?: boolean; points: readonly { y: number }[] }[]): { s: number; x: number; y: number } | null {
+  const s = w.clientWidth, h = w.clientHeight, whole = Math.min(1, s / wide), foot = Math.max(0, ...all.filter((b) => DRAWN.has(b.kind)).map((b) => (b.y + b.h) * wide), ...strokes.flatMap((st) => (st.eraser ? [] : st.points.map((p) => p.y * wide))));
+  if (h <= 0 || foot * whole <= h) return null;
+  const z = clampScale(Math.max(whole / 2, h / (foot + 12)));
+  return { s: z, x: (s - wide * z) / 2, y: 0 };
+}
+
 type Gesture =
   | { kind: 'pan'; id: number; x0: number; y0: number; px: number; py: number; moved: boolean }
   | { kind: 'move'; id: number; x0: number; y0: number; ids: string[]; moved: boolean }
@@ -129,7 +140,9 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
   const [ghost, setGhost] = useState<Ghost>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  // the Card she came to write (Write This on a picture Card, reorg/cardJump.ts): lit, and in view
+  const [wanted] = useState(() => takeCard(entry.id));
+  const [selected, setSelected] = useState<string | null>(wanted);
   const [popupId, setPopupId] = useState<string | null>(null);
   // the card a double-click on the empty canvas made: drawn, not written, until its first word
   const [fresh, setFresh] = useState<Box | null>(null);
@@ -277,7 +290,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
       if (s > 0 && !openedRef.current) {
         openedRef.current = true;
         // the World's map opens showing its whole width: a Map is read at a glance, and a narrower cell would cut its right-hand places off (VISUAL-B's walk, Dec 24)
-        const full = fills ? fillingView(w, wide, storedLive(), getJournalEntry(id)?.strokes ?? []) : null;
+        const ink = getJournalEntry(id)?.strokes ?? [], full = fills ? fillingView(w, wide, storedLive(), ink) ?? wholeView(w, wide, storedLive(), ink) : null;
         if (full) setCam(full);
         else if (wide > s && mapOnly) setCam({ s: clampScale(s / wide), x: 0, y: 0 });
         else if (wide > s) {   // it does not all show: where her first Card, the left-hand one of the top row, is not in view from the Board's own corner, it opens on that Card
@@ -326,6 +339,10 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
   }, [view]);
 
   const W = width;
+  useEffect(() => {
+    const b = wanted && W > 0 ? liveBoxes(cur.boxes ?? []).find((x) => x.id === wanted) : null, tall = wrapRef.current?.clientHeight ?? 0;
+    if (b && tall && ((b.y + b.h) * W * cam.s + cam.y > tall || b.y * W * cam.s + cam.y < 0)) setCam((c) => ({ ...c, y: Math.min(0, 24 - b.y * W * c.s) }));
+  }, [W > 0]);   // eslint-disable-line react-hooks/exhaustive-deps -- once, when the canvas has its size
   // a drag's delta in board units (fractions of the width), the move kept inside the board for every card it carries
   const moveDelta = (ids: string[], dxPx: number, dyPx: number) => {
     const s = camRef.current.s;
@@ -425,10 +442,10 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     const c = canvasRef.current;
     if (!c || W <= 0) return;
     const r = c.getBoundingClientRect(), s = camRef.current.s;
-    const all = storedLive();
+    const all = storedLive(), nw = newCardW(all, W);
     const box: Box = {
-      id: generateId(), kind: 'text', text: '', w: NEW_CARD_W, h: NEW_CARD_H, z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1,
-      x: clamp((e.clientX - r.left) / (W * s), 0, 1 - NEW_CARD_W), y: clamp((e.clientY - r.top) / (W * s), 0, BOARD_MAX_Y - NEW_CARD_H),
+      id: generateId(), kind: 'text', text: '', w: nw, h: NEW_CARD_H, z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1,
+      x: clamp((e.clientX - r.left) / (W * s), 0, 1 - nw), y: clamp((e.clientY - r.top) / (W * s), 0, BOARD_MAX_Y - NEW_CARD_H),
     };
     freshRef.current = box;
     setFresh(box);
@@ -538,6 +555,8 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     return notecardExcerpt(b.text ?? '').title || t('boardThreadUntitled');
   };
   const scaleMark = String(Math.round(cam.s * 1000) / 1000);
+  // a Map drawn small: a place's name is never under 11 px on her screen, and under half size its second line is out (Fable, Dec 26, 3:43 pm; styles/60-board-cards.css). On a drawn land the signs keep their own size (PlaceSign)
+  const names = (mapOnly || namedKindOf(cur) === 'map') && cam.s < 1 ? (cam.s < 0.5 ? 'far' : 'near') : undefined;
   const panMark = `${Math.round(cam.x) || 0},${Math.round(cam.y) || 0}`;
   const popupBox = popupId ? drawn.find((b) => b.id === popupId) ?? null : null;
 
@@ -565,8 +584,8 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
           <span ref={keysRef} tabIndex={-1} data-split-keys="" style={{ position: 'absolute', outline: 'none' }} />
           {drawn.length === 0&& ownInk.length === 0 && !mapOnly && !land?.held && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
           {W > 0 && (
-            <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
-              style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
+            <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes="" data-names={names}
+              style={{ ...(names ? { '--wz-name-least': `${(11 / cam.s).toFixed(2)}px` } as object : {}), width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
               {land?.held ? <Suspense fallback={null}><MapLand held={land.held} cover={(land as { cover?: string }).cover} width={W} view={land.view} look={tryLook ?? land.look} trying={tryLook !== null} title={boardName(cur.text ?? '', '')} keep={drawn.filter((b) => b.kind === 'text' || b.kind === 'page-pin')} /></Suspense> : null}
               {drawn.map((box) => {
                 const place = onLand?.get(box.id), sign = place?.sign;
@@ -585,7 +604,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
                   {look.shape && <CardLines shape={look.shape} w={box.w * W} h={box.h * W} />}
                   {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={W} />
                     : box.kind === 'page-pin' ? <BoardPinBox box={box} />
-                    : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
+                    : <BoardTextBox boxId={box.id} named={namedKindOf(cur) === 'map' || (!!box.cardKind && !!faceKind(liveBoxes(cur.boxes ?? []), box))} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
                         typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)}
                         onTick={editable && !box.sourceEntryId ? (line) => tickCard(box.id, line) : undefined} onTag={openTag} />}
                   {editable && selected === box.id && box.kind === 'text' && !box.groupId && !(fresh && fresh.id === box.id) && <div className="wz-split-handle" data-split-resize="" aria-hidden="true" />}

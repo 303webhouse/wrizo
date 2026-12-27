@@ -1,7 +1,7 @@
 // THE CHART'S TOOLS IN THE FIGURES TAB (Figures tip 4, FIX; drawings menus-3-07 to 11 and the colour set). Four kinds, the row of colour dots, her names and numbers in two columns, the caption and the
 // Note. A new chart is the tab's own until her first whole row (the page shows a grey box where it will stand, drawn by CSS from an attribute: no word changes); after that every change is one act on the
 // block in her words (store/figureEdit.ts), so Undo, the save and the count go as for her typing. A half-typed row stays in its boxes and off the page.
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type FocusEvent as BoxFocus, type KeyboardEvent as BoxKey, type MouseEvent, type ReactNode } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { editFigures } from '../store/figureEdit';
 import { figureMoved, figureTaken, insertBlock, keepCaret } from '../store/figurePicture';
@@ -114,6 +114,19 @@ export function ChartTools({ nth, at, onBack, onMade }: { nth: number | null; at
     change({ rows });
   };
 
+  // ENTER GOES DOWN A ROW, as in a spreadsheet and as her table's cells do (walk 8: "12Tuesday" went into a number): at the column she began the run in, the one she pressed into or Enter brought her to; Shift
+  // and Enter goes up. A spare row always stands below the last, so there is somewhere to go.
+  const run = useRef(0), tabbed = useRef(false);
+  const came = (e: BoxFocus) => { const box = e.target as HTMLElement; if (!tabbed.current && box.closest('[data-chart-row]')) run.current = box.hasAttribute('data-chart-number') ? 1 : 0; tabbed.current = false; };
+  const down = (e: BoxKey) => {
+    if (e.key === 'Tab') { tabbed.current = true; return; }
+    const box = e.target as HTMLInputElement, pair = box.closest('[data-chart-row]'), head = box.getAttribute('data-chart-col');
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || (!pair && !head)) return;
+    e.preventDefault();
+    const row = pair ? Number(pair.getAttribute('data-chart-row')) + (e.shiftKey ? -1 : 1) : 0, number = pair ? run.current === 1 : head === 'number';
+    const next = e.currentTarget.querySelector<HTMLInputElement>(`[data-chart-row="${row}"] ${number ? '[data-chart-number]' : '[data-chart-name]'}`);
+    next?.focus(); next?.select();
+  };
   const figure = (): number => {
     const editor = liveEditor();
     if (!editor) return 1;
@@ -165,22 +178,22 @@ export function ChartTools({ nth, at, onBack, onMade }: { nth: number | null; at
         {dot('own', t('chartOwnColour'), own ?? 'transparent', !!own, () => picker.current?.click())}
         <input ref={picker} type="color" hidden data-chart-own="" value={own ?? CHART_COLOURS[0]} onChange={(e) => change({ colour: e.target.value.toUpperCase() })} />
       </div>
-      <div className="wz-figs-grid" data-chart-grid="">
-        <input className="wz-figs-in wz-figs-col" data-chart-col="name" value={draft.name} placeholder={t('chartName')} aria-label={t('chartName')} onChange={(e) => change({ name: e.target.value }, 'char')} />
+      <div className="wz-figs-grid" data-chart-grid="" onKeyDown={down} onFocus={came}>
+        <input data-curls="" className="wz-figs-in wz-figs-col" data-chart-col="name" value={draft.name} placeholder={t('chartName')} aria-label={t('chartName')} onChange={(e) => change({ name: e.target.value }, 'char')} />
         <input className="wz-figs-in wz-figs-col wz-figs-num" data-chart-col="number" value={draft.number} placeholder={t('chartNumber')} aria-label={t('chartNumber')} onChange={(e) => change({ number: e.target.value }, 'char')} />
         {draft.rows.map(([a, b], i) => (
           <div key={i} className="wz-figs-pair" data-chart-row={i}>
-            <input className="wz-figs-in" data-chart-name="" value={a} aria-label={`${t('chartName')} ${i + 1}`} autoFocus={i === 0 && nth === null} onFocus={() => { focused.current = `${i}`; }} onPaste={paste(i)} onChange={(e) => row(i, 0, e.target.value)} />
+            <input data-curls="" className="wz-figs-in" data-chart-name="" value={a} aria-label={`${t('chartName')} ${i + 1}`} autoFocus={i === 0 && nth === null} onFocus={() => { focused.current = `${i}`; }} onPaste={paste(i)} onChange={(e) => row(i, 0, e.target.value)} />
             <input className="wz-figs-in wz-figs-num" data-chart-number="" inputMode="decimal" value={b} aria-label={`${t('chartNumber')} ${i + 1}`} onPaste={paste(i)} onChange={(e) => row(i, 1, e.target.value)} onBlur={() => { const v = cleanNumber(b); if (v !== null && v !== b) row(i, 1, v); }} />
           </div>
         ))}
       </div>
       {nth === null && <p className="wz-figs-hint">{t('chartHint')}</p>}
       <label className="wz-figs-label"><span>{t('figuresCaption')}</span>
-        <input className="wz-figs-in" data-figure-caption-in="" type="text" value={draft.caption} placeholder={t('chartCaptionHint')} onChange={(e) => change({ caption: e.target.value }, 'char')} />
+        <input data-curls="" className="wz-figs-in" data-figure-caption-in="" type="text" value={draft.caption} placeholder={t('chartCaptionHint')} onChange={(e) => change({ caption: e.target.value }, 'char')} />
       </label>
       <label className="wz-figs-label"><span>{t('figuresNote')}</span>
-        <input className="wz-figs-in" data-figure-note-in="" type="text" value={draft.note} placeholder={t('figuresNoteTableHint')} onChange={(e) => change({ note: e.target.value }, 'char')} />
+        <input data-curls="" className="wz-figs-in" data-figure-note-in="" type="text" value={draft.note} placeholder={t('figuresNoteTableHint')} onChange={(e) => change({ note: e.target.value }, 'char')} />
       </label>
     </div>
   );

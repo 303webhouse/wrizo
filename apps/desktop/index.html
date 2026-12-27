@@ -8,6 +8,18 @@
     <link rel="icon" type="image/png" href="/favicon.png" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // THE WINDOW'S COLOUR BEFORE THE APP (src/store/ground.ts): her look's splash ground, by day or by night, read from this device's own settings. Nothing is written.
+      (function () {
+        try {
+          var look = localStorage.getItem('wrizo-theme'), pick = null, d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+          try { pick = JSON.parse(localStorage.getItem('wrizo-reorg-prefs')).room.value; } catch (e) { /* none picked: the clock */ }
+          var day = pick === 'light' || (pick !== 'dark' && m >= (look === 'nomad' ? 330 : 420) && m < 1140);
+          var g = look === 'machina' ? (day ? '#E6E8EA' : '#151719') : look === 'nomad' ? (day ? '#F5F4E6' : '#140708') : look === 'flux' ? '#020C10' : day ? '#0A0503' : '#080402';
+          var s = document.createElement('style'); s.id = 'wz-ground'; s.textContent = 'html,body{background:' + g + ' !important}body::before,body::after{display:none !important}'; document.head.appendChild(s);
+        } catch (e) { /* storage blocked: the base sheet's own ground */ }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

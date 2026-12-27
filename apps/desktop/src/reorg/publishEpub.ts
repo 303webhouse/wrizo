@@ -100,7 +100,7 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
     if (p.matter && body) body = `<div class="book-${p.matter}">${body}</div>`;
     if (!head && !body && !foot) continue;
     // a book's front pages are not in the contents (Fable, Dec 26): About the Author is
-    chapters.push({ id: p.id, html: head + body + foot, toc: p.matter && p.matter !== 'about' ? '' : name, level });
+    chapters.push({ id: p.id, html: head + body + foot, toc: p.matter && p.matter !== 'about' ? '' : name || p.listed || '', level });
     last = chapters.length - 1;
   }
   const endAt = ends.length > 0 ? last : -1;
