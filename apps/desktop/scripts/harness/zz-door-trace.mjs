@@ -53,8 +53,8 @@ await withHarness(async (app) => {
     await app.cdp('Network.enable'); await app.cdp('Network.clearBrowserCache');
     await app.cdp('Emulation.setCPUThrottlingRate', { rate: 4 });
     await app.cdp('Profiler.enable'); await app.cdp('Profiler.setSamplingInterval', { interval: 250 }); await app.cdp('Profiler.start');
-    await app.cdp('Page.reload', { ignoreCache: true });
-    await app.waitFor('window.__t && window.__t.door !== undefined', { label: 'the door', timeout: 90000 });
+    await app.evalJs('window.__old = 1; null'); await app.cdp('Page.reload', { ignoreCache: true });
+    await app.waitFor('!window.__old && window.__t && window.__t.door !== undefined', { label: 'the door', timeout: 90000 });
     await app.evalJs("document.querySelector('button.wz-arrival-write:not([disabled])').click(); null");
     await app.waitFor('window.__t.caret !== undefined || window.__t.editor !== undefined', { label: 'her Page', timeout: 90000 }); await sleep(1500);
     // on a first visit she is asked where she will write, and the chooser holds the keyboard: she takes the first tile (a person would read first; that reading is hers, not the app's)
