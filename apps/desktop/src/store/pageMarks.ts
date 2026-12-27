@@ -61,6 +61,9 @@ export function drawMarks(ed: HTMLElement, at: readonly number[]): void {
   const toLocalX = (dev: number) => (dev / dpr - wr.left) / s;
   const toLocalY = (dev: number) => (dev / dpr - wr.top) / s;
   const len = (dev: number) => dev / dpr / s;
+  // THE MARKS STAY IN THE SHEET'S SCROLLER: where its margins are folded away (an upright tablet) they stood past its edge, and her Page could be dragged sideways by 10 px
+  const sc = ed.closest<HTMLElement>('.mode-scroll'), box = sc?.getBoundingClientRect();
+  const minL = sc && box ? Math.round((box.left + sc.clientLeft * s) * dpr) : -Infinity, maxR = sc && box ? Math.round((box.left + (sc.clientLeft + sc.clientWidth) * s) * dpr) : Infinity;
   const R = document.createRange();
   const out: string[] = [];
   // the line top of the break at clean offset `o`, in client px (null: nothing of it is drawn)
@@ -131,7 +134,7 @@ export function drawMarks(ed: HTMLElement, at: readonly number[]): void {
     // 15 at 1.088 - rounded from a rounded line drifted a whole pixel)
     const Y = y * dpr;
     const stemTop = Math.round(Y - H / 2), armTop = Math.round(Y - T / 2);
-    const lTip = colL - G, rTip = colR + G;
+    const lTip = Math.max(colL - G, minL + A), rTip = Math.min(colR + G, maxR - A);
     const piece = (x: number, top: number, w: number, h: number) =>
       `<i style="left:${toLocalX(x).toFixed(4)}px;top:${toLocalY(top).toFixed(4)}px;width:${len(w).toFixed(4)}px;height:${len(h).toFixed(4)}px"></i>`;
     out.push(`<span class="wz-pb-pair" data-at="${o}">`

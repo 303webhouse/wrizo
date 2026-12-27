@@ -6,8 +6,8 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 export interface DiceField { id: string; name: string; empty: boolean }
 /** the one selected Card she writes on herself: `empty` when it has no words yet */
 export interface DiceCard { id: string; empty: boolean; fields: DiceField[] }
-/** takes back exactly what one press did; does nothing if she has changed it since */
-export type DiceUndo = () => void;
+/** takes back exactly what one press did; does nothing if she has changed it since. `show` (a Faces Keep as a New Person): open the Card it made, once the window over it is gone */
+export type DiceUndo = (() => void) & { show?: () => void };
 
 export interface DiceHost {
   card: DiceCard | null;

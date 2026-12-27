@@ -69,6 +69,8 @@
 /* ---- the one list: its doors are words, the open one orange with a line under it; the Page she is on is orange, with no fill (picture 6) ---- */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist{ gap:16px; padding:18px 28px 26px; font-family:var(--font-ui); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist .wz-one-tabs{ order:-1; gap:26px; margin-right:44px; }
+/* a list 320 wide (a tablet on its side): its five words stand closer, so that the last ends well before the x (Fable, Dec 26; DeskFrame.tsx says which list is so narrow) */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-cascade-anchor[data-list-narrow] .wz-onelist .wz-one-tabs{ gap:13px; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist .wz-one-tabs button{ height:36px; padding:0; border-radius:0; background:none; color:var(--nomad-muted); font-size:var(--sz-menu-row-words); font-weight:600; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist .wz-one-tabs button:is(:hover, :focus-visible){ color:var(--nomad-ink); outline:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist .wz-one-tabs button[aria-selected='true']{ background:none; box-shadow:inset 0 -2px 0 var(--nomad-act); color:var(--nomad-act-word); }

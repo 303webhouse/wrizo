@@ -69,6 +69,7 @@ const CLASSIFIED = [
   ['components/board/tickMarks.ts', 'if (holder.content.textContent !== words) return html;', 'a card face',
     "tickHtml: a detached template holding the face's own HTML; its text is only compared with her words, so boxes are drawn only when no character would change; never saved, counted, copied, exported or sent"],
   // NOMAD tab names (Dec 4): a glyph tab's name pop-up reads the button's own label
+  ['nomad/OneSign.tsx', "document.querySelector(r.mark.replace('*', i.id))?.textContent?.trim()", 'a menu tab, its own word (no rows of her Page)', 'the name beside a sign round the floating one: read when the signs are drawn, never on a letter; it is shown there and goes nowhere'],
   ['nomad/tabTip.ts', "n.textContent ?? ''", 'a tab button',
     "wordOf: a mode, Boards or menu tab's own label (a button's words, without its aria-hidden arrow), read on hover or keyboard focus to draw its name pop-up; never the page or a row, never saved, counted, copied, exported or sent"],
   // INK, Dec 18 (New Section, 617ca413f): the new Section's name takes the cursor back from the page's late focus only while the page is still blank

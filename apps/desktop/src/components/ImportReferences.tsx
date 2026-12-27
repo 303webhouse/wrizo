@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
-import { LIMIT_BYTES, cardText, layOut, pastedEntries, readReferences, sortKey, tooMuch, type LayoutStyle, type RefField, type Reference } from '../store/references';
+import { LIMIT_BYTES, cardText, layOut, pastedEntries, readReferences, sameAsAbove, sortKey, tooMuch, type LayoutStyle, type RefField, type Reference } from '../store/references';
 
 // IMPORT REFERENCES (PRESETS-B; Fable accepted the plan Dec 2, 11:14 pm, items 9 and 10). A sheet over the page: she picks a .bib or .ris file, or pastes; code reads it (store/references.ts: no AI, nothing sent
 // anywhere) and lists each entry laid out in her style. NOTHING IS WRITTEN until she says which entries to add.
@@ -15,7 +15,7 @@ const shown = (line: string) => line.split('*').map((part, i) => (i % 2 ? <em ke
 
 function itemsOf(text: string, style: LayoutStyle): { items: RefItem[]; asTyped: boolean } {
   const refs = readReferences(text);
-  if (refs) return { items: [...refs].sort((a, b) => sortKey(a).localeCompare(sortKey(b))).map((r) => ({ ...layOut(r, style), card: cardText(r), ref: r })).map((x) => ({ line: x.text, card: x.card, check: x.check, ref: x.ref })), asTyped: false };
+  if (refs) return { items: [...refs].sort((a, b) => sortKey(a, style).localeCompare(sortKey(b, style))).map((r) => ({ ...layOut(r, style), card: cardText(r), ref: r })).map((x) => ({ line: x.text, card: x.card, check: x.check, ref: x.ref })), asTyped: false };
   return { items: pastedEntries(text).map((line) => ({ line, card: line, check: [], ref: null })), asTyped: true };
 }
 
@@ -32,7 +32,7 @@ export function ImportReferences({ style, onAdd, onClose }: { style: LayoutStyle
     if (text.length > LIMIT_BYTES) { setRefused(true); return; }
     const next = itemsOf(text, style);
     if (tooMuch(text.length, next.items.length)) { setRefused(true); return; }
-    setRefused(false); setRead(next); setOff(new Set());
+    setRefused(false); setRead(next); setOff(sameAsAbove(next.items.map((x) => x.line)));   // one twice in her file is offered once
   };
   const chosen = read ? read.items.filter((_, i) => !off.has(i)) : [];
   // in the body, so no scaled or scrolled box around the page holds it
@@ -66,6 +66,7 @@ export function ImportReferences({ style, onAdd, onClose }: { style: LayoutStyle
                     <span className="wz-refs-line">{shown(item.line)}</span>
                   </label>
                   {item.check.length > 0 && <span className="wz-refs-check" data-refs-check="">{t('refsCheck').replace('{fields}', item.check.map((f) => t(FIELD_WORD[f])).join(', '))}</span>}
+                  {read.items.findIndex((x) => x.line === item.line) < i && <span className="wz-refs-check" data-refs-same="">{t('refsSame')}</span>}
                 </li>
               ))}
             </ul>

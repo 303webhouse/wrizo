@@ -1,11 +1,16 @@
 // NOMAD'S LAND, LAID (nomad/dunes.ts is the recipe; nomad/newLand.ts the switch). One canvas behind everything, in #nomad-room: the night sky, its stars and the land, or the day's sand. The land that stands in FRONT of
 // her Page's foot by night is the same picture again, by styles/nomad-land.css (--nomad-land, --nomad-land-size, --nomad-land-lit on the root). Plain DOM, no React, no frame loop, no key or input listener. It paints on a canvas nobody sees, a slice at a time, never while she writes, and lays the finished picture in one step.
-import type { FigAsk, Pt } from './constellation';
-import { always, dayPic, drawStar, glowAt, hers, keeper, lie, litAt, marksFor, nightHorizon, nightPic, seedOf, skyRows, starsFor, warmAt, type Calm, type Way } from './dunes';
+import { always, dayPic, drawStar, glowAt, hueOf, keeper, lie, litAt, nightHorizon, nightPic, skyRows, warmAt, type Calm } from './dunes';
+import { HUES, type Sky } from './sky/map';
+import { SIGNS } from './sky/ground';
+import { DAWN, heldDown, HOUR } from './lights';
+import { onTurn, stepNow, transitionOn, turnsBy } from './turn';
+import { sinceALetter } from '../store/lastKey';
+import { prefersReducedMotion } from '../store/ambianceDial';
 
 const AT = '/brand/nomad/land/';
 const root = document.documentElement;
-const writing = (): boolean => root.getAttribute('data-wz-writing') === 'true';
+const writing = (): boolean => sinceALetter() < 1200;   // (the mark data-wz-writing stays until her mouse moves: the light would wait for it)
 const wait = (ms: number): Promise<void> => new Promise((r) => { window.setTimeout(r, ms); });
 const rest = async (): Promise<void> => { await wait(0); while (writing()) await wait(300); };
 const minutesNow = (): number => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
@@ -19,12 +24,7 @@ const pic = (name: string): Promise<HTMLImageElement> => {
   return p;
 };
 
-// her walk is a picture and a list of its marks (nomad/walk/<w>.json), asked for by day only; without them the land is laid all the same
-const WAYS: Record<number, () => Promise<{ default: Way }>> = { 1536: () => import('./walk/1536.json'), 1920: () => import('./walk/1920.json'), 2560: () => import('./walk/2560.json') };
-const way = (w: number): Promise<Way | null> => (WAYS[w]?.() ?? Promise.reject(new Error('no walk'))).then((m) => m.default).catch(() => null);
-
-// what stands on the window that a star keeps clear of: the rail, the names and the modes in the top row, the doors at her Page, the foot
-const SIGNS = '.wz-strip-item, .reorg-top button, .reorg-top [data-top-name], .wz-sliver-grip, .wz-tutor-grip, .wz-edge, .desk-frame-instrument, .wz-tagview-head > *';
+// what stands on the window that a star keeps clear of: the rail, the names and the modes in the top row, the doors at her Page, her floating sign, the foot (sky/ground.ts, SIGNS)
 interface Seen { page: { l: number; r: number; t: number } | null; calm: Calm[]; head: number }
 function look(): Seen {
   const p = document.querySelector('.mode-page, .desk-frame-stage--screenplay .mode-pagecol')?.getBoundingClientRect();   // a script's column is its page
@@ -33,12 +33,13 @@ function look(): Seen {
   return { page: p && p.width > 200 ? { l: p.left, r: p.right, t: p.top } : null, calm, head: document.querySelector('.wz-tagview-head')?.childElementCount ?? 0 };   // a room with a head of its own (her Notes): coming to it from another room with no Page, the stars are laid again
 }
 
-interface Laid { room: 'day' | 'night'; W: number; H: number; dpr: number; minute: number; page: string; seed: number; stars: number; marks: number; figs: string[]; under: Map<string, { x: number; y: number; was: ImageData }>; keep: (x: number, y: number) => number; walked: HTMLCanvasElement | null; spots: number[][] }
+interface Laid { room: 'day' | 'night'; step: number; warm: number[]; W: number; H: number; dpr: number; minute: number; page: string; stars: string[]; keep: (x: number, y: number) => number }
 let laid: Laid | null = null;
+interface Done { to: HTMLCanvasElement; is: Laid }
 let land: HTMLCanvasElement | null = null;   // the night's land as it was last painted
 let back: HTMLCanvasElement | null = null;
-let words = 0, seed = 0, earned = true, turn = 0;
-let figs = new Map<string, FigAsk>();   // her constellations' stars that are out (nomad/constellation.ts), by name
+let turn = 0;
+let hers = new Map<string, Sky>();   // the stars of the constellations she has finished (sky/NewSky.tsx), by name
 const pageKey = (s: Seen): string => (s.page ? [s.page.l, s.page.r, s.page.t].map((v) => Math.round(v / 8)).join() : '') + (s.head ? `h${s.head}` : '');
 const roomNow = (): 'day' | 'night' => (root.getAttribute('data-nomad-room') === 'light' ? 'day' : 'night');
 
@@ -50,144 +51,138 @@ function grain(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = ctx.createPattern(t, 'repeat') as CanvasPattern; ctx.fillRect(0, 0, w, h); ctx.restore();
 }
 const css = (c: number[]): string => `rgb(${c.map((v) => Math.round(v)).join(',')})`;
-const spot = (ctx: CanvasRenderingContext2D, walked: HTMLCanvasElement, m: number[], x0: number, y0: number, dpr: number): void => {   // m: x, y, half along, half across, on the window, and how it lies
-  ctx.save(); ctx.beginPath(); ctx.ellipse(m[0] * dpr, m[1] * dpr, m[2] * dpr, m[3] * dpr, m[4], 0, 6.2832); ctx.clip(); ctx.drawImage(walked, x0 * dpr, y0 * dpr); ctx.restore();
-};
-let origin: [number, number] = [0, 0];   // where the walked picture's own corner lies on the window
 
-async function layDay(mine: number, W: number, H: number, dpr: number, minute: number): Promise<HTMLCanvasElement | null> {
-  const p = dayPic(W), l = lie(p, W, H, 'top');
-  const [land, walk, trail] = await Promise.all([pic(`day-${p.w}`), pic(`walk-${p.w}`).catch(() => null), way(p.w)]);
+async function layDay(mine: number, W: number, H: number, dpr: number, minute: number, step: number): Promise<Done | null> {
+  const p = dayPic(W), l = lie(p, W, H, 'top'), land = await pic(step ? `day-${p.w}-${step}` : `day-${p.w}`), warm = warmAt(minute).map((v) => 255 - (255 - v) * HOUR[step]!);
   await rest(); if (mine !== turn) return null;
-  const to = canvas(W * dpr, H * dpr), c = pen(to), warm = css(warmAt(minute));
+  const to = canvas(W * dpr, H * dpr), c = pen(to);
   c.imageSmoothingQuality = 'high';
   c.drawImage(land, l.x * dpr, l.y * dpr, p.w * l.k * dpr, p.h * l.k * dpr);
-  c.globalCompositeOperation = 'multiply'; c.fillStyle = warm; c.fillRect(0, 0, to.width, to.height); c.globalCompositeOperation = 'source-over';
+  c.globalCompositeOperation = 'multiply'; c.fillStyle = css(warm); c.fillRect(0, 0, to.width, to.height); c.globalCompositeOperation = 'source-over';
   grain(c, to.width, to.height);
-  await rest(); if (mine !== turn) return null;
-  // the same sand with the whole walk in it: a mark is shown by uncovering it here, so each one is lit by the same sun
-  let w: HTMLCanvasElement | null = null, spots: number[][] = [], n = 0;
-  if (walk && trail) {
-    const [bx, by, bw, bh] = trail.box; origin = [l.x + bx * l.k, l.y + by * l.k];
-    w = canvas(bw * l.k * dpr, bh * l.k * dpr); const wc = pen(w);
-    wc.imageSmoothingQuality = 'high'; wc.drawImage(walk, 0, 0, w.width, w.height);
-    wc.globalCompositeOperation = 'multiply'; wc.fillStyle = warm; wc.fillRect(0, 0, w.width, w.height);
-    spots = trail.marks.map((m) => [l.x + m[0] * l.k, l.y + m[1] * l.k, m[2] * l.k, m[3] * l.k, m[4]]).filter((m) => m[1] < H - 6);
-    n = earned ? marksFor(words, spots.length) : 0;
-    for (let i = 0; i < n; i += 1) spot(c, w, spots[i], origin[0], origin[1], dpr);
-  }
-  laid = { room: 'day', W, H, dpr, minute, page: '', seed, stars: 0, marks: n, figs: [], under: new Map(), keep: () => 1, walked: w, spots };
-  return to;
+  return { to, is: { room: 'day', step, warm, W, H, dpr, minute, page: '', stars: [], keep: () => 1 } };
 }
 
-/** These stars of her constellations, by the same hand as every other star; they keep clear of what stands on the window as the others do. */
-function figStars(c: CanvasRenderingContext2D, scratch: CanvasRenderingContext2D, names: string[], W: number, H: number, horizon: number, dpr: number, keep: (x: number, y: number) => number, under: Laid['under']): void {
-  const places = new Map<string, Pt[] | null>();
-  for (const name of names) {
-    const a = figs.get(name); if (!a) continue;
-    if (!places.has(a.seed)) places.set(a.seed, a.at());
-    const at = places.get(a.seed)?.[a.i]; if (!at) continue;
-    const s = a.how(at, a.seed, a.i), R = Math.ceil(30 * dpr), px = Math.round(s.x * dpr) - R, py = Math.round(s.y * dpr) - R;
-    if (name[0] === '*') under.set(name, { x: px, y: py, was: c.getImageData(px, py, R * 2, R * 2) });   // what lay under a bright one, for when it settles
-    drawStar(c, scratch, { x: s.x / W, y: s.y / (horizon * H), f: s.f, t: s.t }, W, H, horizon, dpr, keep, s.glow);
-  }
+/** These of her stars, by the same hand as every other; they keep clear of her words, and of what stands on the window, as the others do. */
+function herOnes(c: CanvasRenderingContext2D, scratch: CanvasRenderingContext2D, names: string[], W: number, H: number, horizon: number, dpr: number, keep: (x: number, y: number) => number): void {
+  for (const n of names) { const s = hers.get(n); if (s) drawStar(c, scratch, { x: s.x / W, y: s.y / (horizon * H), f: s.f, t: 0.5, c: hueOf(HUES[s.h]!) }, W, H, horizon, dpr, keep, 1.5); }
 }
 
-async function layNight(mine: number, W: number, H: number, dpr: number, minute: number): Promise<HTMLCanvasElement | null> {
-  const to = canvas(W * dpr, H * dpr), c = pen(to), horizon = nightHorizon(W, H), glow = glowAt(minute), rows = 48;
+async function layNight(mine: number, W: number, H: number, dpr: number, minute: number, step: number): Promise<Done | null> {
+  const to = canvas(W * dpr, H * dpr), c = pen(to), horizon = nightHorizon(W, H), dawn = DAWN[step] ? heldDown(DAWN[step]!, step, horizon) : null, glow = dawn?.glow ?? glowAt(minute), rows = 48;
   const im = c.createImageData(to.width, rows);
   for (let y = 0; y < to.height; y += rows) {
     const end = Math.min(to.height, y + rows);
-    skyRows(im.data, to.width, to.height, y, end, horizon, glow);
+    skyRows(im.data, to.width, to.height, y, end, horizon, glow, dawn ?? undefined);
     c.putImageData(im, 0, y, 0, 0, to.width, end - y);
     if ((y / rows) % 3 === 2) { await rest(); if (mine !== turn) return null; }
   }
   const s = look(), keep = keeper(s.page, s.calm), scratch = pen(canvas(64 * dpr, 64 * dpr));
   let i = 0;
-  for (const st of always()) { drawStar(c, scratch, st, W, H, horizon, dpr, keep); i += 1; if (i % 500 === 0) { await rest(); if (mine !== turn) return null; } }
-  const n = earned ? starsFor(words) : 0, own = seed;   // whose: another Page may be opened while these are drawn (more, below, sees it)
-  for (let k = 0; k < n; k += 1) { for (const st of hers(own, k)) drawStar(c, scratch, st, W, H, horizon, dpr, keep); if (k % 70 === 69) { await rest(); if (mine !== turn) return null; } }
-  const out = earned ? [...figs.keys()] : [];
-  const under: Laid['under'] = new Map();
-  figStars(c, scratch, out, W, H, horizon, dpr, keep, under);
-  laid = { room: 'night', W, H, dpr, minute, page: pageKey(s), seed: own, stars: n, marks: 0, figs: out, under, keep, walked: null, spots: [] };
-  return to;
+  for (const st of always()) { drawStar(c, scratch, dawn ? { ...st, f: st.f * dawn.stars } : st, W, H, horizon, dpr, keep); i += 1; if (i % 500 === 0) { await rest(); if (mine !== turn) return null; } }
+  const names = [...hers.keys()];
+  for (let k = 0; k < names.length; k += 150) { herOnes(c, scratch, names.slice(k, k + 150), W, H, horizon, dpr, keep); await rest(); if (mine !== turn) return null; }
+  return { to, is: { room: 'night', step, warm: [], W, H, dpr, minute, page: pageKey(s), stars: names, keep } };
 }
 
 /** The night's land: the picture's own light, dimmer as the glow goes. */
-async function crest(W: number, H: number, dpr: number, minute: number): Promise<HTMLCanvasElement> {
+async function crest(W: number, H: number, dpr: number, minute: number, step: number): Promise<HTMLCanvasElement> {
   const p = nightPic(W), l = lie(p, W, H, 'foot'), img = await pic(`night-${p.w}`);
-  const c = canvas(W * dpr, (p.h - p.top) * l.k * dpr), x = pen(c), lit = litAt(minute);
+  const c = canvas(W * dpr, (p.h - p.top) * l.k * dpr), x = pen(c), dawn = DAWN[step] ?? null, lit = dawn ? 1 : litAt(minute);
   x.imageSmoothingQuality = 'high'; x.drawImage(img, l.x * dpr, 0, p.w * l.k * dpr, c.height);
   // pixel by pixel: a tint laid over the picture would gather on the crest's soft edge and show there as a pale seam
   if (lit < 0.995) { const im = x.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 0; i < d.length; i += 4) { d[i] *= lit; d[i + 1] *= lit; d[i + 2] *= lit; } x.putImageData(im, 0, 0); }
+  if (dawn) { const im = x.getImageData(0, 0, c.width, c.height), d = im.data, [r, g, b] = dawn.mul, [r0, g0, b0] = dawn.add; for (let i = 0; i < d.length; i += 4) { d[i] = d[i]! * r + r0; d[i + 1] = d[i + 1]! * g + g0; d[i + 2] = d[i + 2]! * b + b0; } x.putImageData(im, 0, 0); }
   return c;
 }
 
-/** Paint it all again: a new window, a new room, a new hour, another Page. */
+// the land that stands in front of her Page's foot is the picture itself, dimmed by the sheet; on the way to morning it is a picture of its own
+let front = '';
+const asFile = (c: HTMLCanvasElement): Promise<string> => new Promise((ok) => { c.toBlob((b) => ok(b ? URL.createObjectURL(b) : ''), 'image/webp', 0.95); });
+
+/** What stood is laid over what is now, and goes: the sheet moves it (styles/nomad-heaven.css), nothing is drawn again while it does. The land before her Page has a cloth of its own. */
+const GOES = 7000;
+function veil(): void {
+  if (!back || back.width < 2 || prefersReducedMotion()) return;
+  document.querySelectorAll('.nomad-land-was, .nomad-foot-was').forEach((e) => e.remove());   // one that is still going gives way
+  const was = canvas(back.width, back.height); was.className = 'nomad-land-back nomad-land-was'; pen(was).drawImage(back, 0, 0); back.after(was); window.setTimeout(() => was.remove(), GOES);
+  const stage = laid?.room === 'night' ? document.querySelector(':is(.desk-frame-stage--prose, .desk-frame-stage--screenplay)') : null; if (!stage) return;
+  const foot = document.createElement('div'), css2 = root.style; foot.className = 'nomad-foot-was'; foot.setAttribute('aria-hidden', 'true');
+  foot.style.cssText = `background-image:${css2.getPropertyValue('--nomad-land')};background-size:${css2.getPropertyValue('--nomad-land-size')};filter:brightness(${css2.getPropertyValue('--nomad-land-lit') || 1})`;
+  stage.appendChild(foot); window.setTimeout(() => foot.remove(), GOES);
+}
+
+/** The room painted where nobody sees it; what comes back lays it, in one step. Null: something else was asked for meanwhile. */
+async function paint(mine: number, room: 'day' | 'night', step: number): Promise<(() => void) | null> {
+  const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), minute = minutesNow();
+  const done = room === 'day' ? await layDay(mine, W, H, dpr, minute, step) : await layNight(mine, W, H, dpr, minute, step);
+  if (!done || mine !== turn) return null;
+  const f = room === 'night' ? await crest(W, H, dpr, minute, step) : null, file = f && step ? await asFile(f) : '';
+  if (mine !== turn) { if (file) URL.revokeObjectURL(file); return null; }
+  return () => {
+    if (!back) return; laid = done.is; land = f; if (f) pen(done.to).drawImage(f, 0, done.to.height - f.height);
+    back.width = done.to.width; back.height = done.to.height; pen(back).drawImage(done.to, 0, 0);
+    if (room === 'night') { const p = nightPic(W); root.style.setProperty('--nomad-land', `url("${file || `${AT}night-${p.w}.webp`}")`); root.style.setProperty('--nomad-land-size', file ? '100% auto' : `${Math.ceil(p.w * lie(p, W, H, 'foot').k)}px auto`); root.style.setProperty('--nomad-land-lit', file ? '1' : litAt(minute).toFixed(3)); }
+    if (front) { const old = front; window.setTimeout(() => URL.revokeObjectURL(old), GOES + 1000); } front = file;
+    root.setAttribute('data-nomad-laid', room); tell(); more(); document.dispatchEvent(new Event('wz-nomad-laid'));   // and what she was told of while it was being painted
+  };
+}
+
+/** Paint it all again: a new window, a new room, a new hour, another Page, a step of the turning day. */
 async function lay(): Promise<void> {
   if (!back || root.getAttribute('data-theme') !== 'nomad') return;
-  turn += 1; const mine = turn;
-  const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), minute = minutesNow(), room = roomNow();
+  turn += 1; const mine = turn, room = roomNow(), step = stepNow();
   try {
-    const done = room === 'day' ? await layDay(mine, W, H, dpr, minute) : await layNight(mine, W, H, dpr, minute);
-    if (!done || mine !== turn) return;
-    const f = room === 'night' ? await crest(W, H, dpr, minute) : null;
-    if (mine !== turn) return;
-    land = f; if (f) pen(done).drawImage(f, 0, done.height - f.height);
-    back.width = done.width; back.height = done.height; pen(back).drawImage(done, 0, 0);
-    root.setAttribute('data-nomad-laid', room); tell(); more(); document.dispatchEvent(new Event('wz-nomad-laid'));   // and what she was told of while it was being painted
-    if (room === 'night') { const p = nightPic(W); root.style.setProperty('--nomad-land', `url("${AT}night-${p.w}.webp")`); root.style.setProperty('--nomad-land-size', `${Math.ceil(p.w * lie(p, W, H, 'foot').k)}px auto`); root.style.setProperty('--nomad-land-lit', litAt(minute).toFixed(3)); }
+    if (transitionOn() && step + 1 < DAWN.length && room === 'day') void pic(`day-${dayPic(window.innerWidth).w}-${step + 1}`).catch(() => undefined);   // the next light, so that it is there when she gets there
+    const put = await paint(mine, room, step); if (!put) return;
+    if (laid && laid.room === room && laid.step !== step) veil();
+    put();
   } catch { /* a picture that did not come: the ground's own colors stand (styles/nomad-dunes.css) */ }
 }
 
-/** How many of her stars or marks stand, written on the canvas: a picture cannot be counted (nomad-land-dec25.mjs). */
-function tell(): void { if (back && laid) back.dataset.hers = String(laid.room === 'night' ? laid.stars : laid.marks); }
+/** The fifth goal: day and night change places. The other room is painted first; then her words' color, the menus and the land turn together, the old crossing into the new (the browser's own hand; one without it turns at once). */
+async function turnTo(next: 'light' | 'dark', set: () => void): Promise<void> {
+  turn += 1; const mine = turn; let put: (() => void) | null = null;
+  try { put = await paint(mine, next === 'light' ? 'day' : 'night', 0); } catch { put = null; }
+  const go = (): void => { still = true; set(); put?.(); window.setTimeout(() => { still = false; if (!put) later(20); }, 60); };
+  const d = document as Document & { startViewTransition?: (fn: () => void) => { finished: Promise<void>; skipTransition: () => void } };
+  if (!put || !d.startViewTransition || prefersReducedMotion()) { go(); return; }
+  root.setAttribute('data-nomad-turning', '');
+  // the crossing is a picture of her Page coming up out of another: a letter written in its first seconds would be as faint as the picture. So it gives way to her first one
+  const crossing = d.startViewTransition(go), ear = window.setInterval(() => { if (sinceALetter() < 300) crossing.skipTransition(); }, 60), over = (): void => { window.clearInterval(ear); root.removeAttribute('data-nomad-turning'); };
+  crossing.finished.then(over, over);
+}
+let still = false;   // the room is turned by turnTo, which lays the land itself
+
+/** How many of her stars stand, written on the canvas: a picture cannot be counted (nomad-land-dec25.mjs). */
+function tell(): void { if (back && laid) back.dataset.hers = String(laid.stars.length); }
 
 let soon = 0;
 const later = (ms: number): void => { window.clearTimeout(soon); soon = window.setTimeout(() => { void lay(); }, ms); };
 
-/** Her words on this Page, told at her pause (nomad/SkyLayer.tsx). Fewer words take nothing away until the land is next laid. */
-export function herWords(pageId: string, n: number, on: boolean): void { seed = seedOf(`land|${pageId}`); words = n; earned = on; if (back) back.dataset.told = `${n} ${on ? 'shown' : 'not shown'}`; more(); }
+/** The stars of what she has finished, told at her pause (sky/NewSky.tsx): those that have come are added; when one is gone (another Page, a cleared sky) the sky is laid again. */
+export function herStars(next: Map<string, Sky>): void { hers = next; more(); }
 
-/** Her constellations, told at her pause (nomad/SkyLayer.tsx): a star that has come out is added; one that is gone or has settled among the others needs the sky laid again. */
-export function herFigures(next: Map<string, FigAsk>): void { figs = next; if (back) back.dataset.figs = String(next.size); more(); }
-
-const FEW = 40;   // more stars than this at once are not one stretch of work: the sky is laid again, a slice at a time
-/** Only the stars or the marks her words have earned since the land was laid are added. Another Page's, or none wanted: it is laid again. */
 function more(): void {
-  if (!laid || !back) return;
-  if (laid.stars + laid.marks + laid.figs.length > 0 && (laid.seed !== seed || !earned)) { later(60); return; }
-  if (!earned) return;
-  laid.seed = seed;
-  const c = pen(back);
-  if (laid.room === 'night') {
-    // a goal is behind her: its nine settle where they stand, though she writes on. Anything else that is gone (another figure, a cleared sky) needs the sky laid again, when she rests
-    let low = false;
-    for (const n of laid.figs.filter((k) => !figs.has(k)).reverse()) {   // the last painted first: what lay under it may hold the one before
-      const u = laid.under.get(n);
-      if (u && figs.has(n.slice(1))) { c.putImageData(u.was, u.x, u.y); low ||= !!land && u.y + u.was.height > back.height - land.height; laid.under.delete(n); laid.figs = laid.figs.filter((k) => k !== n); } else later(60);
-    }
-    if (low && land) c.drawImage(land, 0, back.height - land.height);
-    const to = starsFor(words), born = [...figs.keys()].filter((n) => !laid!.figs.includes(n)), scratch = pen(canvas(64 * laid.dpr, 64 * laid.dpr)), horizon = nightHorizon(laid.W, laid.H);
-    if (to - laid.stars > FEW) { later(60); return; }
-    if (laid.stars < to) { for (; laid.stars < to; laid.stars += 1) for (const st of hers(seed, laid.stars)) drawStar(c, scratch, st, laid.W, laid.H, horizon, laid.dpr, laid.keep); if (land) c.drawImage(land, 0, back.height - land.height); }   // a star low in the sky is behind the land
-    if (born.length) { figStars(c, scratch, born, laid.W, laid.H, horizon, laid.dpr, laid.keep, laid.under); laid.figs.push(...born); }
-  } else if (laid.walked) {
-    const to = marksFor(words, laid.spots.length);
-    for (; laid.marks < to; laid.marks += 1) spot(c, laid.walked, laid.spots[laid.marks], origin[0], origin[1], laid.dpr);
-  }
+  if (!laid || !back || laid.room !== 'night') return;
+  if (laid.stars.some((n) => !hers.has(n))) { later(60); return; }
+  const born = [...hers.keys()].filter((n) => !laid!.stars.includes(n)); if (!born.length) return;
+  if (born.length > 120) { later(60); return; }   // a whole sky at once is laid a slice at a time
+  herOnes(pen(back), pen(canvas(64 * laid.dpr, 64 * laid.dpr)), born, laid.W, laid.H, nightHorizon(laid.W, laid.H), laid.dpr, laid.keep); laid.stars.push(...born);
+  if (land) pen(back).drawImage(land, 0, back.height - land.height);   // a star low in the sky is behind the land
   tell();
 }
 
-/** The marks she has walked so far, as they lie on the window (nomad/goalMoment.tsx runs a line along them once). */
-export const walkedSoFar = (): [number, number, number][] => (laid && laid.room === 'day' ? laid.spots.slice(0, laid.marks).map((m) => [m[0]!, m[1]!, m[2]!]) : []);
+/** The day's sand as it lies now, for what is pressed into it (sky/walk/NewWalk.tsx); null by night, and until it is laid. */
+export const sandNow = (): { ink: CanvasRenderingContext2D; W: number; H: number; dpr: number; minute: number; step: number; warm: number[] } | null => (back && laid?.room === 'day' ? { ink: pen(back), W: laid.W, H: laid.H, dpr: laid.dpr, minute: laid.minute, step: laid.step, warm: laid.warm } : null);
 
 export function initLand(host: HTMLElement): void {
   back = canvas(1, 1); back.className = 'nomad-land-back'; host.appendChild(back);
   void lay();
   window.addEventListener('resize', () => later(180));
-  new MutationObserver(() => later(20)).observe(root, { attributes: true, attributeFilter: ['data-nomad-room', 'data-theme'] });
+  turnsBy((next, set) => { void turnTo(next, set); });
+  onTurn(() => { if (!still) later(20); });
+  new MutationObserver(() => { if (!still) later(20); }).observe(root, { attributes: true, attributeFilter: ['data-nomad-room', 'data-theme'] });
   // another place (a Page, a Board, the World): the stars keep clear of what stands there
   window.setInterval(() => {
     if (!laid || writing() || root.getAttribute('data-theme') !== 'nomad') return;

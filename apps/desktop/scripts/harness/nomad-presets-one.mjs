@@ -14,6 +14,7 @@
 // Verdict: `NOMAD-PRESETS-ONE VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 Object.assign(process.env, { WS_REORG: '1', WS_FLOURISH: '1', WS_ANON: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { oldSign } = await import('../menu-at.mjs');
 const { readWords, under } = await import('../word-meter.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
@@ -24,7 +25,7 @@ await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 10000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
   const at = async (x, y, button = 'left') => { await app.mouseMove(x - 20, y + 8); await sleep(60); await app.mouseMove(x, y); await sleep(120); for (const type of ['mousePressed', 'mouseReleased']) { await app.cdp('Input.dispatchMouseEvent', { type, x, y, button, buttons: type === 'mousePressed' ? (button === 'right' ? 2 : 1) : 0, clickCount: 1, pointerType: 'mouse' }); await sleep(90); } };
-  const press = async (sel) => { const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 60), y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h)) ? { x, y } : null; })()`); if (!p) return false; await at(p.x, p.y); await sleep(700); return true; };
+  const press = async (sel) => { { const by = await oldSign(app, sel); if (by !== null) return by; }   /* NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs) */ const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 60), y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h)) ? { x, y } : null; })()`); if (!p) return false; await at(p.x, p.y); await sleep(700); return true; };
   const esc = async () => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(700); };
   const open = () => soft(`!!document.querySelector(${J(WIN)})`, 6000), shut = () => ev(`!document.querySelector('[data-new-window]') && !document.querySelector('.deck-wizard-dialog')`);
   const run = async (size, room) => {
@@ -48,7 +49,7 @@ await withHarness(async (app) => {
     const ground = await ev(`(() => { const b = document.querySelector('${WIN} .wz-new-found button'), r = b.getBoundingClientRect(); return { x: r.left + 30, y: r.top + r.height / 2, off: getComputedStyle(b).backgroundColor }; })()`); await app.mouseMove(ground.x, ground.y); await sleep(350); const on = await ev(`getComputedStyle(document.querySelector('${WIN} .wz-new-found button')).backgroundColor`);
     // a preset that asks a question before it is laid down (board-every-dec25 E4)
     await press(`${WIN} [data-deck-id="three-act"]`); await sleep(400); const question = await ev("(() => { const q = document.querySelector('.deck-wizard-question'); return q ? [q.textContent.trim().slice(0, 60), !!document.querySelector('[data-new-window]')] : null; })()"), backed = !!question && (await press('.deck-wizard-back')) && (await open()) && !(await ev("!!document.querySelector('.deck-wizard-dialog')"));
-    await esc(); if (!(await shut())) await esc(); const gone = await shut(); await press(STAR); await open(); await esc(); const home = await ev(`document.activeElement?.matches?.(${J(STAR)}) ?? false`);
+    await esc(); if (!(await shut())) await esc(); const gone = await shut(); await press(STAR); await open(); await esc(); const home = await ev(`document.activeElement?.matches?.(${J(STAR + ', [data-nomad-one-sign]')}) ?? false`);   // (NOMAD, Dec 26: the star stands round the one floating sign, which has the keyboard back)
     return { size, ...worn, byRight, opened, seen, low, read: read.length, off: ground.off, on, question, backed, gone, home };
   };
   const all = []; for (const size of [[2560, 1250], [1366, 768]]) for (const room of ['dark', 'light']) all.push(await run(size, room));

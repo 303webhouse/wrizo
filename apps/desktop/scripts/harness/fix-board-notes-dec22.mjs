@@ -8,6 +8,7 @@
 //   P1  a Page's Back is as it was: Plan, Notes, Feedback
 // Run: node scripts/harness/fix-board-notes-dec22.mjs   (from apps/desktop; Actions, or a box turn: it drives a browser)
 import { withHarness } from '../runtime-verify.mjs';
+import { oldSign } from '../menu-at.mjs';
 
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_ARBOR2 = 'default';
@@ -31,7 +32,7 @@ const READ = `(() => {
 })()`;
 
 await withHarness(async (app) => {
-  const press = async (sel) => {
+  const press = async (sel) => { { const by = await oldSign(app, sel); if (by !== null) return by; }   /* NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs) */
     const p = await app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     if (!p) return false;
     await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(700);
@@ -91,7 +92,7 @@ await withHarness(async (app) => {
       //> const note = await readNote();
       //> ok(`B4 ${theme}: its "?" says what Notes holds`, note.label === 'What is Notes?' && note.text.includes(NOTES_SAYS), note);
       // [successor] the two squares are the Back's tabs: their words, which one is lit, and what Bring In lists
-      const SQ = "(() => { const s = [...document.querySelectorAll('.wz-edge-right [data-board-edge]')].filter((e) => e.getBoundingClientRect().width > 0); return { theme: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), ids: s.map((e) => e.dataset.boardEdge), words: s.map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim()), lit: s.filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.dataset.boardEdge), rows: [...document.querySelectorAll('.wz-tutor-panel [role=tablist]')].filter((e) => e.getBoundingClientRect().width > 0).length, help: [...document.querySelectorAll('.wz-tutor-panel .wz-help')].filter((e) => e.getBoundingClientRect().width > 0 && /Sources/.test(e.getAttribute('aria-label') || '')).length, boards: [...document.querySelectorAll('.wz-tutor-panel .wz-links-pane [data-graft-group=Boards] .wz-links-label')].map((e) => (e.textContent || '').trim()) }; })()";
+      const SQ = "(() => { const s = [...document.querySelectorAll('.wz-edge-right [data-board-edge], [data-sign-of][data-side=\"right\"]')].filter((e) => e.getBoundingClientRect().width > 0); return { theme: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), ids: s.map((e) => e.dataset.boardEdge ?? e.dataset.signOf), words: s.map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim()), lit: s.filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.dataset.boardEdge ?? e.dataset.signOf), rows: [...document.querySelectorAll('.wz-tutor-panel [role=tablist]')].filter((e) => e.getBoundingClientRect().width > 0).length, help: [...document.querySelectorAll('.wz-tutor-panel .wz-help')].filter((e) => e.getBoundingClientRect().width > 0 && /Sources/.test(e.getAttribute('aria-label') || '')).length, boards: [...document.querySelectorAll('.wz-tutor-panel .wz-links-pane [data-graft-group=Boards] .wz-links-label')].map((e) => (e.textContent || '').trim()) }; })()";
       if (!(await app.evalJs(SQ)).lit.includes('bring')) await press('[data-board-edge=bring]');
       const a = await app.evalJs(SQ); await press('[data-board-edge=feedback]'); const b = await app.evalJs(SQ);
       ok(`B1 [successor] ${theme}: a Board's two squares read Bring In, then Feedback, and nothing there says Sources`, a.theme === theme && a.open === 'true' && a.ids.join() === 'bring,feedback' && a.words.join() === 'Bring In,Feedback' && a.rows === 0 && a.help === 0, a);
@@ -101,6 +102,7 @@ await withHarness(async (app) => {
     try {
       await open(theme, 'bn-p');
       const r = await app.evalJs(READ);
+      if (theme === 'nomad') r.words = await app.evalJs("[...document.querySelectorAll('[data-sign-of][data-side=\"right\"] > span')].map((e) => e.textContent.trim())");   // NOMAD, Dec 26: in Nomad they stand round the one floating sign
       ok(`P1 ${theme}: a Page's Back still reads Plan, Notes, Feedback`, r.words.slice(0, 3).join(',') === 'Plan,Notes,Feedback', r);
       // PARKED, NOT DELETED (NOMAD, Dec 25; Nick's menu drawing, live with L120: a Board's Back has no tab row and no "?"; its two squares, Bring In and Feedback, are its tabs; board-frame-dec25 B3. A menu's head has its word and the × alone). As it stood:
       //> if (theme === 'flux' || theme === 'plateau') {   // the two that draw a "?" in a Page's Notes

@@ -235,14 +235,17 @@ await withHarness(async (app) => {
         tick(); return null; })()`);
       // ten times: a word long enough to take a line of its own (its wrap is read at the jump, by the editor's own resize), time for the line to ride up, then one read at rest. The field reads her column again on an input
       // event; her editor takes its keys itself, so the check sends that event: in her day it comes from a chrome change or the count's width, whenever those happen to move
-      for (let k = 0; k < 10; k++) {
+      // SUCCESSOR (Fable, Dec 26, 9:42: the intake wears her Page's own face since L126, a word a line; fourteen words ride past 200 px). As it stood, verbatim:
+      //> for (let k = 0; k < 10; k++) {
+      for (let k = 0; k < 14; k++) {
         await app.cdp('Input.insertText', { text: ' ' + 'wordword'.repeat(10) + k }); await sleep(1500);
         await ev("document.body.dispatchEvent(new Event('input', { bubbles: true })); null"); await sleep(800);
       }
       const r = await ev('(window.__r3.on = false, { edges: window.__r3.edges, rode: Math.round(window.__r3.sc() - window.__r3.s0) })');
       const e = r.edges; let turns = 0;
       for (let i = 2; i < e.length; i++) if ((e[i] - e[i - 1]) * (e[i - 1] - e[i - 2]) < 0) turns += 1;
-      ok(`R3 ${tag}: a wrap does not step the patch out and back in - ten lines typed and ridden up (more than 200 px of scroll), and the patch's bottom edge turned round at most once`,
+      //> ok(`R3 ${tag}: a wrap does not step the patch out and back in - ten lines typed and ridden up (more than 200 px of scroll), and the patch's bottom edge turned round at most once`,
+      ok(`R3 ${tag}: a wrap does not step the patch out and back in - fourteen lines typed and ridden up (more than 200 px of scroll), and the patch's bottom edge turned round at most once`,
         worn && e.length > 0 && r.rode > 200 && turns <= 1, J({ worn, rode: r.rode, turns, edges: e }));
       const before = (await ev(READ)).patch;
       await ev("document.querySelector('.wz-intake .forward-only-editor').style.transform = 'translateY(-100px)'; null");

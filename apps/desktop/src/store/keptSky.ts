@@ -2,10 +2,11 @@
 //   - Two copies merge as the UNION BY SEED, so two devices offline each keep theirs. One seed on both sides is one goal: the later keeping stands.
 //   - "Clear the sky" is a STAMP (`clearedAt`). A goal not kept after it is dropped by every copy that sees it, so an older device can't bring one back.
 //   - UNDO sets `kept` on each goal it restores, after the stamp: the stamp stays, and cannot take them back on another device.
+//   - A constellation she CLICKED stays lit (Nick, Dec 26, 6:02 pm: "to keep the brass outline revealed until/unless they unclick one of the stars"): `lit`, with the time of that click beside it. Of two copies the later click stands, whichever keeping won; at one time, lit wins.
 //   - Device clocks disagree, so a stamp is never trusted to be later than what it must cover: a clear covers everything it can see, and a keeping or a restore is always after the clear it knows of.
 // The merge is the same whichever way round, in any grouping, and a second time changes nothing (harness/nomad-s4a.mjs).
 
-export interface KeptGoal { seed: string; section: string; at: string; /** set when Undo brought it back */ kept?: string; [more: string]: unknown }
+export interface KeptGoal { seed: string; section: string; at: string; /** set when Undo brought it back */ kept?: string; /** she clicked it: its outline stays */ lit?: boolean; litAt?: string; [more: string]: unknown }
 export interface KeptSky { goals: KeptGoal[]; clearedAt?: string }
 
 const CORE = ['seed', 'section', 'at', 'kept'];
@@ -48,6 +49,9 @@ function join(a: KeptGoal, b: KeptGoal): KeptGoal {
   const [winner, loser] = aWins ? [a, b] : [b, a];
   const out = { ...loser, ...winner };
   if (!winner.kept) delete out.kept;
+  // her last click on it, from whichever copy has it
+  const at = (g: KeptGoal): number => (stampOf(g.litAt) ? Date.parse(g.litAt as string) : -1), clicked = at(a) !== at(b) ? (at(a) > at(b) ? a : b) : a.lit ? a : b;
+  if (at(clicked) >= 0) { out.lit = clicked.lit === true; out.litAt = stampOf(clicked.litAt); } else { delete out.lit; delete out.litAt; }
   return tidy(out) as KeptGoal;
 }
 
@@ -67,6 +71,12 @@ export function keepGoal(sky: unknown, goal: { seed: string; section: string }, 
   const was = readSky(sky) ?? { goals: [] };
   if (was.goals.some((g) => g.seed === goal.seed)) return was;
   return mergeSky(was, { goals: [{ ...goal, at: after(now, was.clearedAt) }] }) as KeptSky;
+}
+
+/** One of its stars clicked: its outline stays, or goes. */
+export function lightGoal(sky: unknown, seed: string, lit: boolean, now: string): KeptSky {
+  const was: KeptSky = readSky(sky) ?? { goals: [] };
+  return { ...was, goals: was.goals.map((g) => (g.seed === seed ? tidy({ ...g, lit, litAt: after(now, stampOf(g.litAt)) }) as KeptGoal : g)) };
 }
 
 /** "Clear the sky": no goals, and a stamp that covers every one it is clearing. */

@@ -1503,7 +1503,7 @@ export function ScriptEditor({ id }: { id: string }) {
           <span className="crumb-here">{title}</span>
         </div>
         <div className="sprint-actions" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button type="button" className="btn-quiet script-copy" onClick={copyScriptText} title="Copy the script's plain text">Copy script text</button>
+          <button type="button" className="btn-quiet script-copy" onClick={copyScriptText} title="Copy the script’s plain text">Copy script text</button>
         </div>
       </div>
 

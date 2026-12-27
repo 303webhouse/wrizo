@@ -44,7 +44,10 @@ const imported = [...panel.matchAll(/from '\.\.\/\.\.\/nomad\/(\w+)'/g)].map((m)
 const bare = (name) => [...(read(`nomad/${name}.ts`) ?? "from 'missing'").matchAll(/from '([^']+)'/g)].map((m) => m[1]).filter((s) => s !== 'react');
 // PARKED, NOT DELETED (NOMAD, Dec 25: the new land's one switch is read there too; nomad/newLand.ts imports nothing at all), verbatim:
 //> ok('R4 the shared panel takes only the two small bridges (calm, lookUp), and they import nothing but React', imported.join(',') === 'calm,lookUp' && bare('calm').length === 0 && bare('lookUp').length === 0, imported.join(',') || 'no nomad import');
-ok('R4b [successor] the shared panel takes only the two small bridges (calm, lookUp) and the new land\'s switch, and they import nothing but React', imported.join(',') === 'calm,lookUp,newLand' && ['calm', 'lookUp', 'newLand'].every((n) => bare(n).length === 0), imported.join(',') || 'no nomad import');
+// PARKED, NOT DELETED (NOMAD, Dec 26: Transition's switch stands in the same panel, and switched off it turns the light back; nomad/turn.ts is a fourth small bridge, held to the three files it takes): the old line verbatim
+//> ok('R4b [successor] the shared panel takes only the two small bridges (calm, lookUp) and the new land\'s switch, and they import nothing but React', imported.join(',') === 'calm,lookUp,newLand' && ['calm', 'lookUp', 'newLand'].every((n) => bare(n).length === 0), imported.join(',') || 'no nomad import');
+const turns = [...(read('nomad/turn.ts') ?? '').matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]).sort().join();
+ok('R4b [successor of the successor] the shared panel takes only the three small bridges (calm, lookUp, turn) and the new land\'s switch; calm, lookUp and newLand import nothing but React, turn only the saved choice, the last key and that switch', imported.join(',') === 'calm,lookUp,newLand,turn' && ['calm', 'lookUp', 'newLand'].every((n) => bare(n).length === 0) && turns === '../store/lastKey,../store/themeCustom,./newLand', `${imported.join(',') || 'no nomad import'} :: turn takes ${turns}`);
 
 // ================= F: THE OLD PROGRESS STYLE =================
 const flourish = read('store/flourish.ts') ?? '';

@@ -19,6 +19,8 @@ import { EdgeHead } from '../reorg/edge/PageEdge';
 // The tab row is optional: a surface with one tab (Draft, Revise, today's Tutor) shows none, never a single lonely tab.
 
 export interface DrawerTabsConfig<T extends string> {
+  /** her own press on a tab, where it means more than a change of tab (Tutor.tsx: it leaves a docked Card) */
+  onPress?: (id: T) => void;
   items: readonly DrawerTabItem<T>[];
   /** Adornments beside a tab's word, keyed by tab (the "?" note). */
   notes?: Partial<Record<T, ReactNode>>;
@@ -61,11 +63,11 @@ export function SideDrawer<T extends string>({ side, idPrefix, tabs, edge, quiet
     <div className={`wz-drawer-slide wz-drawer-slide--${side}`} data-tabs={flux && hasTabs ? '' : undefined}>
       {edge && <EdgeHead idPrefix={idPrefix} word={edge.bare ? undefined : edge.word ?? tabs?.items.find((i) => i.id === tabs.value)?.label} />}
       {hasTabs && tabs && !folderHost && !edge && (
-        <DrawerTabs items={tabs.items} notes={tabs.notes} value={tabs.value} onChange={tabs.onChange} label={tabs.label} idPrefix={idPrefix} />
+        <DrawerTabs items={tabs.items} notes={tabs.notes} value={tabs.value} onChange={tabs.onChange} onPress={tabs.onPress} label={tabs.label} idPrefix={idPrefix} />
       )}
       {hasTabs && tabs && folderHost && createPortal(
         <div className={`arbor2-c2 arbor2-c2--${side}`}>
-          <DrawerTabs items={tabs.items} notes={tabs.notes} value={tabs.value} onChange={tabs.onChange} label={tabs.label} idPrefix={idPrefix} />
+          <DrawerTabs items={tabs.items} notes={tabs.notes} value={tabs.value} onChange={tabs.onChange} onPress={tabs.onPress} label={tabs.label} idPrefix={idPrefix} />
         </div>,
         folderHost,
       )}

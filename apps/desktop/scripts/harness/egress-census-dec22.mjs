@@ -46,7 +46,9 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // (EXPORT, Dec 25, her face in the PDF: store/pdfFaces.ts fetches the chosen face's own font files from the app itself, as store/prosePdfFonts.ts does its two. It reads no Page, no settings and no entry, and sends nothing.)
 // (EXPORT, Dec 26, her book's cover: reorg/keptCover.ts reads the picture she chose back from her own file store (this device, or her account) to stand it in the file she asked for, and hands a pick of
 // hers to that store (store/files.ts). It reads no Page text, no page settings and no entry, and sends nothing anywhere else.)
+// (INK, Dec 26, Faces: studio/faces/faceBitmap.ts draws a face she kept into an image for the screen, and its object URL is that img. It reads no Page, no settings and no entry, and sends nothing.)
 const BLIND = [
+  'studio/faces/faceBitmap.ts',
   'reorg/keptCover.ts',
   'store/pdfFaces.ts',
   'mobile/PhoneShare.tsx',
@@ -54,6 +56,7 @@ const BLIND = [
   'store/importFile/zipRead.ts',
   'components/animatic/record.ts',
   'mobile/landPicture.ts',
+  'nomad/duneRoom.ts',   // (NOMAD, Dec 26: Nomad's land. On the way to morning it paints the land that stands before her Page's foot from our own picture and hands it to the sheet by an object URL. It reads no Page, no settings and no entry, and sends nothing.)
   'store/notesRoad.ts',
   'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/PictureSwatch.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',
   'store/alphaRecord.ts', 'store/clipboard.ts', 'store/contact.ts', 'store/continuityRoad.ts', 'store/download.ts', 'store/files.ts', 'store/filesCore.ts', 'store/figureArt.ts', 'store/firstSteps.ts', 'store/passwordReset.ts', 'store/proofing.ts', 'store/prosePdfFonts.ts', 'store/staffActions.ts',
@@ -69,6 +72,8 @@ const SEEING = {
   'reorg/worldPackFiles.ts': 'THE WORLD PACK: her World\'s Boards as a file, at her press in the Export window, handed to the browser\'s own download. store/worldPack.ts and store/worldFolder.ts say what goes: her Cards\' words and fields, never a comment, a tag, a Card of the Tutor\'s words or a kept person\'s parts',
   'mobile/Companion.tsx': 'the phone\'s capture: a note she writes on the phone, sent to her own account (a note, not a Page\'s words to anyone else)',
   'mobile/sendNote.ts': 'sends a captured note to her own account',
+  // (MOBILE-B, Dec 26: the phone's Note, where the app opens)
+  'mobile/PhoneNote.tsx': 'THE PHONE\'S NOTE: her picture shown on her own screen from an object URL, and a Board\'s name read for "Kept in". This file sends nothing: the note goes by mobile/sendNote.ts, to her own account',
   'reorg/publishing.ts': 'THE EXPORT AND PUBLISH ROAD (also a words road, E4, and a settings road, E5)',
   'store/api.ts': 'her own account\'s sync transport: all her data, to her account, by design; the AI\'s request is built from pageText and the selection alone (E2)',
   'store/pdfWriter.ts': 'writes a PDF file at her act, from the text its caller passes (the roads of E4 are its callers)',

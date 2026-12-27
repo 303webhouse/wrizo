@@ -18,7 +18,7 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
-const { menuAt } = await import('../menu-at.mjs');
+const { menuAt, oldSign } = await import('../menu-at.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -27,6 +27,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = (app, code) => { return app.evalJs(code); };   // braced: the seam guard (item141) reads a helper from its own braces
 const one = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, String((e && e.message) || e).slice(0, 400)); } };
 const press = async (app, expr, button = 'left') => {
+  if (button === 'left') { const by = await oldSign(app, expr); if (by !== null) return by; }   // NOMAD, Dec 26: a Board's squares stand round Nomad's one floating sign
   const at = await js(app, `(() => { const e = ${expr}; if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
   if (!at) return false;
   await app.mouseMove(at.x, at.y); await sleep(40);

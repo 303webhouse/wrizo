@@ -7,11 +7,13 @@
 
 import type { DocStyle } from '../reorg/docKinds';
 
-export type TemplateId = 'manuscript' | 'book' | 'report' | 'custom' | 'apa-student' | 'apa-pro' | 'chicago' | 'mla';
+export type TemplateId = 'manuscript' | 'book' | 'report' | 'custom' | 'apa-student' | 'apa-pro' | 'chicago' | 'mla' | 'dissertation';
 
 /** The buttons a style guide offers on an empty Title Page; none where the guide has no title page of its own (AP). A PAPER with no guide chosen is offered the guides themselves, MLA first (her default; Nick,
  *  Dec 2), and a press sets the guide and gives that guide's first page (Fable, Dec 26, the term-paper walk). */
-export function titleOffers(style: DocStyle, paper = false): readonly TemplateId[] {
+export function titleOffers(style: DocStyle, paper = false, thesis = false): readonly TemplateId[] {
+  // A THESIS OR A DISSERTATION has a title page of its own, whatever its guide (Fable, Dec 26, 10:16 pm): offered first, where the guide has a title page at all
+  if (thesis) { const offers = titleOffers(style, paper); return offers.length ? ['dissertation', ...offers] : offers; }
   if (paper && style === 'none') return ['mla', 'apa-student', 'chicago', 'custom'];
   if (style === 'apa') return ['apa-student', 'apa-pro'];
   if (style === 'chicago') return ['chicago'];
@@ -20,11 +22,17 @@ export function titleOffers(style: DocStyle, paper = false): readonly TemplateId
   return ['manuscript', 'book', 'report', 'custom'];
 }
 
+/** Whether a paper is a thesis or a dissertation, read from its Sections' names (nothing is saved to know it): an Abstract, and a Table of Contents or a chapter. */
+export function isThesisLike(names: readonly string[]): boolean {
+  const has = (re: RegExp) => names.some((n) => re.test(n.trim()));
+  return has(/^abstract$/i) && (has(/^table of contents$/i) || has(/^chapter\b/i));
+}
+
 /** The layouts drawn as a sheet of their own. Manuscript is today's sheet and Custom is the plain page. */
 export type LayoutId = Exclude<TemplateId, 'manuscript' | 'custom'>;
 export const isLayout = (id: TemplateId): id is LayoutId => id !== 'manuscript' && id !== 'custom';
 
-export type FieldId = 'title' | 'subtitle' | 'author' | 'name' | 'affiliation' | 'course' | 'instructor' | 'date' | 'organization' | 'note';
+export type FieldId = 'title' | 'subtitle' | 'author' | 'name' | 'affiliation' | 'course' | 'instructor' | 'date' | 'organization' | 'note' | 'university' | 'degree' | 'advisor';
 
 /** Each layout's fields, in the order she fills them (and tabs through them). */
 export const LAYOUT_FIELDS: Record<LayoutId, readonly FieldId[]> = {
@@ -34,6 +42,7 @@ export const LAYOUT_FIELDS: Record<LayoutId, readonly FieldId[]> = {
   'apa-pro': ['title', 'author', 'affiliation', 'note'],
   chicago: ['title', 'subtitle', 'name', 'course', 'date'],
   mla: ['name', 'instructor', 'course', 'date', 'title'],
+  dissertation: ['title', 'subtitle', 'university', 'degree', 'name', 'advisor', 'date'],
 };
 
 export type Fields = Partial<Record<FieldId, string>>;
@@ -57,6 +66,8 @@ export function layoutText(id: LayoutId, fields: Fields): string {
   if (id === 'apa-pro') return [...blank(3), centred(bold(f('title'))), centred(''), centred(f('author')), centred(f('affiliation')), ...(f('note') ? [...blank(3), centred('**Author Note**'), f('note')] : [centred('')])].join('\n');
   // Chicago (Turabian): the title about a third down, the name and course near the foot
   if (id === 'chicago') return [...blank(7), centred(f('title')), centred(f('subtitle')), ...blank(7), centred(f('name')), centred(f('course')), centred(f('date'))].join('\n');
+  // A dissertation, in the usual order; the one fixed phrase is written only with her university
+  if (id === 'dissertation') return [...blank(3), centred(f('title')), centred(f('subtitle')), ...blank(3), centred(f('university') ? `A dissertation submitted to ${f('university')}` : ''), centred(f('degree')), ...blank(3), centred(f('name')), centred(f('advisor')), ...blank(3), centred(f('date'))].join('\n');
   // MLA 9: the heading block at the top left, then the title centred. The empty centred line keeps it from reading as the Manuscript sheet's contact block.
   return [f('name'), f('instructor'), f('course'), f('date'), centred(f('title')), centred('')].join('\n');
 }
