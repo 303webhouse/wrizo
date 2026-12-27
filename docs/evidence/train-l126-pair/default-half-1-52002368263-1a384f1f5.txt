@@ -1,0 +1,26 @@
+default 10: success lines 87/87 | CLEAN — tree=1a384f1f5 bundle=index-DOF-raga.js/3019172b
+default 7: failure lines 87/87 | NOT CLEAN — tree=1a384f1f5 bundle=index-DOF-raga.js/3019172b
+     FAIL export-three-alike-live-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (26 renders checked, shadow == DOM on every one) ;; EXPORT-THREE-ALIKE-LIVE-DEC26 VERIFY: FAIL - 2 of 3
+default 1: success lines 88/88 | CLEAN — tree=1a384f1f5 bundle=index-DOF-raga.js/3019172b
+default 8: failure lines 86/86 | NOT CLEAN — tree=1a384f1f5 bundle=index-DOF-raga.js/3019172b
+     FAIL my-presets-one-picker.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; MY-PRESETS-ONE-PICKER VERIFY: FAIL - 1/8 failed
+     FAIL reorg-presets-b-live.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-PRESETS-B-LIVE VERIFY: FAIL - 4/30 failed
+default 4: success lines 87/87 | CLEAN — tree=1a384f1f5 bundle=index-DOF-raga.js/3019172b
+default 2: success lines 87/87 | CLEAN — tree=1a384f1f5 bundle=index-DOF-raga.js/3019172b
+default 3: failure lines 87/87 | NOT CLEAN — tree=1a384f1f5 bundle=index-DOF-raga.js/3019172b
+     FAIL foot-fold-stays-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FOOT-FOLD-STAYS-DEC26 VERIFY: FAIL - 1/6 failed (expected 6 checks)
+     FAIL silhouettes-tray-live-dec23.mjs :: SILHOUETTES-TRAY-LIVE-DEC23 VERIFY: FAIL - 4/30 failed
+default 5: failure lines 87/87 | NOT CLEAN — tree=1a384f1f5 bundle=index-DOF-raga.js/3019172b
+     NOVERDICT b2.mjs :: (no verdict — see /home/runner/work/_temp/suite/b2.mjs.default.txt)
+     FAIL fx9.mjs :: FX9 VERIFY: FAIL — 2/9 failed
+     FAIL nomad-menu-width-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (17 renders checked, shadow == DOM on every one) ;; NOMAD-MENU-WIDTH VERIFY: FAIL (1 of 4)
+     NOVERDICT th1.mjs :: (no verdict — see /home/runner/work/_temp/suite/th1.mjs.default.txt)
+default 6: failure lines 87/87 | NOT CLEAN — tree=1a384f1f5 bundle=index-DOF-raga.js/3019172b
+     FAIL reorg-b-parts.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REORG-B-PARTS VERIFY: FAIL - 1/18 failed
+default 9: failure lines 86/86 | NOT CLEAN — tree=1a384f1f5 bundle=index-DOF-raga.js/3019172b
+     FAIL contents-in-draft-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (25 renders checked, shadow == DOM on every one) ;; CONTENTS-IN-DRAFT-DEC26 VERIFY: FAIL - 13 of 17, 17 expected
+     NOVERDICT logout-flush-walk.mjs :: (no verdict — see /home/runner/work/_temp/suite/logout-flush-walk.mjs.default.txt)
+     FAIL phone-sections-dec24.mjs :: PHONE-SECTIONS VERIFY: FAIL - 1/5 failed
+     NOVERDICT s1.mjs :: (no verdict — see /home/runner/work/_temp/suite/s1.mjs.default.txt)
+RED 14 default:export-three-alike-live-dec26.mjs default:my-presets-one-picker.mjs default:reorg-presets-b-live.mjs default:foot-fold-stays-dec26.mjs default:silhouettes-tray-live-dec23.mjs default:b2.mjs default:fx9.mjs default:nomad-menu-width-dec23.mjs default:th1.mjs default:reorg-b-parts.mjs default:contents-in-draft-dec26.mjs default:logout-flush-walk.mjs default:phone-sections-dec24.mjs default:s1.mjs
+UNFINISHED 0 
