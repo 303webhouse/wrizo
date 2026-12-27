@@ -8,20 +8,24 @@ import { GLOW_DEFAULT, GLOW_RGB_DEFAULT } from '../store/fluxGlow';
 import { ACCOUNT_POINTER_KEY, PHONE_THEME_KEY } from './noteQueue';
 
 export type Dress = 'plateau' | 'flux' | 'machina';
-export type DressFaces = Partial<Record<Dress, () => Promise<unknown>>>;
+export type DressFaces = Partial<Record<Dress | 'nomad', () => Promise<unknown>>>;
 
 const dressOf = (id: unknown): Dress | null => (id === 'plateau' || id === 'flux' ? id : id === 'machina' || id === 'nomad' ? 'machina' : null);
 
 let faces: DressFaces = {};
-const fetched = new Set<Dress>();
+const fetched = new Set<Dress | 'nomad'>();
 let worn: Dress = 'machina';
+/** Nomad wears Machina's colours on the phone, and its own letters (mobile.css :root[data-nomad]). */
+let nomad = false;
 
 function put(dress: Dress): void {
   worn = dress;
   const root = document.documentElement;
   root.setAttribute('data-dress', dress);
-  const load = faces[dress];
-  if (load && !fetched.has(dress)) { fetched.add(dress); void load().catch(() => { fetched.delete(dress); /* no signal: the next family in the list stands in */ }); }
+  root.toggleAttribute('data-nomad', nomad);
+  const face = nomad ? 'nomad' : dress;
+  const load = faces[face];
+  if (load && !fetched.has(face)) { fetched.add(face); void load().catch(() => { fetched.delete(face); /* no signal: the next family in the list stands in */ }); }
   // the phone's own status bar takes the bars' colour
   const bar = getComputedStyle(root).getPropertyValue('--mc-bar').trim();
   if (bar) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
@@ -31,6 +35,7 @@ function put(dress: Dress): void {
 function wear(id: string | null): void {
   const hers = dressOf(id);
   wearTheme(hers ? (id as ThemeId) : null);
+  nomad = (hers ? id : savedTheme()) === 'nomad';
   put(hers ?? dressOf(savedTheme()) ?? 'machina');
 }
 
