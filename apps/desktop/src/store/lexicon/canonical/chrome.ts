@@ -4030,6 +4030,10 @@ export const CANONICAL_CHROME = {
   exportNoteTxt: 'No page settings. Plain text has no pages. Words only: no bold, italic or heading styles.',
   exportBxHead: 'Before You Export',
   exportBxNothingStops: 'Nothing Stops It',
+  // NO FILE WITHOUT HER WORDS (EXPORT, L130; Fable, Dec 27, 4:49 am): a ticked Section that gave the file none of its words
+  exportBxLeftOut: 'Gave No Words to This File',
+  exportBxHeld: 'Not Written Yet',
+  exportAnyway: 'Export Anyway',
   exportBxPlanOne: 'Plan Row With No Part',
   exportBxPlanMany: 'Plan Rows With No Part',
   exportBxEmptyOne: 'Part With No Words',

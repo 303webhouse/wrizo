@@ -16,6 +16,8 @@ import { paperOf } from '../store/pageGeometry';
 import { authorOf, type BookPicks, type Cover } from './bookCover';
 import { jpegUrl } from '../store/figureOut';
 import { PrintWith } from './printPages';
+import { ExportBefore, useLeftOut } from './ExportBefore';
+import type { Held } from './leftOut';
 import { WAYS } from './ExportWindow';
 import type { PdfPage } from '../store/prosePdf';
 import { ExportDrawingNote } from './ExportDrawingNote';
@@ -23,6 +25,8 @@ import { ExportFormat } from './ExportFormat';
 import { dresses, formatted, formattedRun, headName, headsOf, sheetAs, sheetHtml, sheetStyle, withFormat, withHeads, type DocFormat } from './docFormat';
 
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
+// This Project has no checks of its own before an export: its Before You Export says only what a file was held back for
+const CLEAR = { blocked: false, blocks: [], notes: [], attached: 0 }, NOWHERE = (): void => {};
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
 
 interface Props {
@@ -48,6 +52,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
   const [shut, setShut] = useState(false);
   const [wholeShut, setWholeShut] = useState(heldUpright);
   const [said, setSaid] = useState<string | null>(null);
+  const gate = useLeftOut();
   const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
   const [pages, setPages] = useState<PdfPage[] | null>(null);
   const [book, setBook] = useState('');
@@ -112,21 +117,27 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
   const asBook = (way === 'pdf' || way === 'docx') && isBook(format.setup?.stock);
   const views = asBook && way === 'pdf' && pages?.length ? bookViews(pages) : null, view = views?.[Math.min(at, views.length - 1)], steps = views?.length ?? pages?.length ?? 0;
   const firstWords = doc.parts.find((p) => p.words > 0) ?? {};
+  // NO FILE WITHOUT HER WORDS (reorg/leftOut.ts): each ticked Page's Sections with words are held against what a way out is about to write
+  const heldNow = (): Held[] => { const of = new Map(going.flatMap((g) => g.ids.map((id) => [id, g.name] as const))); return read.doc.parts.filter((p) => p.words > 0 && of.has(p.id)).map((p) => ({ id: p.id, name: p.heading || of.get(p.id) || t('reorgUntitled'), text: p.txt })); };
+  const writing = (w: ProseKind) => [w, offKey, JSON.stringify(format)].join('|');
+  const held = gate.told(writing(way));
+  const toSection = (id: string) => { const key = going.find((g) => g.ids.includes(id))?.key; setShut(false); requestAnimationFrame(() => requestAnimationFrame(() => winRef.current?.querySelector<HTMLElement>(`[data-export-page="${key}"] input`)?.focus())); };
   const run = async (w: ProseKind) => {
     if (none) return;
-    const named = fileNameBase(typed, own, own), out = setFor(w)!;
+    const named = fileNameBase(typed, own, own), out = setFor(w)!, g = gate.gate(writing(w), w, heldNow);
     let done: boolean | { missing: string[] };
-    if (w === 'docx') done = await downloadWord(out, ids, null, null, named, null, (parts) => formattedRun(parts, picks, read?.doc.book ?? 0));
-    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named, asCover(await coverNow())); done = typeof r === 'string' ? r === 'ok' : r; }
-    else if (w === 'epub') done = await downloadEpub(out, ids, null, null, named, typed || own, { cover: await coverNow(), author });
-    else done = await downloadPublication(out, w, ids, null, null, named);
+    if (w === 'docx') done = await downloadWord(out, ids, null, null, named, null, (parts) => formattedRun(parts, picks, read?.doc.book ?? 0), g.leaves);
+    else if (w === 'pdf') { const r = await downloadProsePdf(out, ids, null, null, named, asCover(await coverNow()), g.leaves); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'epub') done = await downloadEpub(out, ids, null, null, named, typed || own, { cover: await coverNow(), author }, g.leaves);
+    else done = await downloadPublication(out, w, ids, null, null, named, g.leaves);
+    if (g.stopped) { setSaid(null); return; }
     if (typeof done === 'object') { const m = done.missing; setSaid(t('publishPdfMissing').replace('{letters}', () => m.slice(0, 12).join(' '))); return; }
     setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
   };
   const printed = async (): Promise<PdfPage[] | null> => {
     setSaid(null);
     const r = await publicationPrint(doc, ids, null, null, asCover(await coverNow()));
-    if (r && 'pages' in r) return r.pages;
+    if (r && 'pages' in r) return gate.gate(writing(way), 'print', heldNow).leaves({ sheets: r.pages }) ? r.pages : null;
     const missing = r && 'missing' in r ? r.missing : null;
     setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));
     return null;
@@ -134,8 +145,9 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
   const copy = async (kind: 'text' | 'formatted') => {
     if (none) return;
     const had = document.activeElement as HTMLElement | null;
-    const ok = await copyPublication(doc, kind, ids);
+    const g = gate.gate(writing(way), `copy-${kind}`, heldNow), ok = await copyPublication(doc, kind, ids, null, null, g.leaves);
     if (had && had.isConnected && document.activeElement !== had) had.focus({ preventScroll: true });
+    if (g.stopped) { setSaid(null); setCopied(null); return; }
     setSaid(t(ok ? 'exportCopied' : 'exportCopyFailed'));
     window.clearTimeout(copiedTimer.current);
     setCopied(ok ? kind : null);
@@ -217,6 +229,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
             </div>
           )}
           {!none && (way === 'md' || way === 'txt') && <ExportDrawingNote ids={ids} />}
+          {held && !none && <ExportBefore r={CLEAR} many={false} rows={null} world={null} left={held} onLeft={toSection} onPlan={NOWHERE} onPart={NOWHERE} onSources={NOWHERE} onWorld={NOWHERE} />}
           <label className="wz-export-file">
             <span>{t('exportName')}</span>
             <span className="wz-export-filename">
@@ -226,7 +239,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
           </label>
           {none
             ? <button type="button" className="wz-export-go" data-export-tickall="" onClick={() => setOff(new Set())}>{t('exportTickAllPages')}</button>
-            : <PrintWith pages={way === 'pdf' ? printed : null}><button type="button" className="wz-export-go" data-export-go="" onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button></PrintWith>}
+            : <PrintWith pages={way === 'pdf' ? printed : null}><button type="button" className="wz-export-go" data-export-go="" onClick={() => { void run(way); }}><DownIcon />{t(held && !held.written && held.kind === way ? 'exportAnyway' : picked.go)}</button></PrintWith>}
           <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
         </section>
       </div>
