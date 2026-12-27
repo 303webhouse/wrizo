@@ -72,7 +72,7 @@
 :root[data-flux3][data-theme='flux'] .wz-assets-add-pop{ background:#04141A; border:1px solid #7EB4C4; box-shadow:0 6px 18px rgba(0,0,0,.5); }
 :root[data-flux3][data-theme='flux'] .wz-assets-add-pop > button:hover, :root[data-flux3][data-theme='flux'] .wz-assets-add-pop > button:focus-visible{ background:var(--ink-800); color:var(--text-hi); }
 /* what the search finds is lit in cyan on the page, not the cream the other rooms use */
-:root[data-flux3][data-theme='flux'] .reorg-search-hit mark{ background:var(--flux-glow); color:#04141A; border-bottom:2px solid var(--text-hi); }
+:root[data-flux3][data-theme='flux'] :is(.reorg-search-hit, .wz-rn-else) mark{ background:var(--flux-glow); color:#04141A; border-bottom:2px solid var(--text-hi); }
 /* FLUX-KEYFLIP (Fable, Nov 22, 9:20 pm; INK's cause in Arbor, 40e0f469): a ::highlight() rule has a universal subject, so one with a root-attribute ancestor in front of it makes the whole document depend on the root's attributes and the first key restyles most of the page. What the search finds is lit in cyan through custom properties on the root itself; the two ::highlight() rules are the bare ones in 23-reorg-top.css (Machina's), which read them. */
 /* THE FOUND WORD IS THE EASIEST THING ON THE PAGE TO SEE (Nick, Dec 2: C10), in both rooms: a solid ground of her glow (3:1 against the paper and better), letters that hold 4.5:1 on it, and a line
    under it; the current one's line is heavier. The pale wash before this left the current word near-white on pale cyan on a light page. */

@@ -28,7 +28,7 @@ export function RenameElsewhere({ entry, from, to, onDone, onClose }: { entry: J
         <div className="wz-refs-head">{t('scriptRename')}</div>
         <label className="wz-refs-file"><span>{t('scriptRenameOld')}</span><input type="text" data-rename-else-old="" value={was} maxLength={60} onChange={(e) => setWas(e.target.value)} /></label>
         <label className="wz-refs-file"><span>{t('scriptRenameNew')}</span><input type="text" data-rename-else-new="" value={now} maxLength={60} onChange={(e) => setNow(e.target.value)} /></label>
-        <ul className="wz-refs-list">
+        <ul className="wz-refs-list wz-rn-else">
           {places.map((p) => {
             const words = [p.title, p.text].filter(Boolean).join(' · '), at = findAll(words, was.trim())[0] ?? 0, [before, hit, after] = snippet(words, at, was.trim().length);
             return <li key={`${p.boardId} ${p.boxId}`} data-rename-else-place="">{before}<mark>{hit}</mark>{after}</li>;
@@ -36,7 +36,7 @@ export function RenameElsewhere({ entry, from, to, onDone, onClose }: { entry: J
         </ul>
         <p className="wz-refs-note">{t('scriptRenameNothing')}</p>
         <div className="wz-refs-acts">
-          <button type="button" data-rename-else-go="" disabled={!n || !now.trim() || now === was} onClick={go}>{t('scriptRenameGo').replace('{n}', String(n))}</button>
+          {n > 0 && !!now.trim() && now !== was && <button type="button" data-rename-else-go="" onClick={go}>{t('scriptRenameGo').replace('{n}', String(n))}</button>}
           <button type="button" data-rename-else-cancel="" onClick={onClose}>{t('scriptRenameCancel')}</button>
         </div>
       </div>

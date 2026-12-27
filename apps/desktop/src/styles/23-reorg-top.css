@@ -198,8 +198,8 @@
 [data-theme='machina'] .reorg-search-hit{ display:block; width:100%; padding:5px 12px 5px 9px; border:0; border-left:3px solid transparent; background:none; font:inherit; font-size:12.5px; line-height:1.45; color:var(--text-hi); text-align:left; cursor:pointer; }
 [data-theme='machina'] .reorg-search-hit:hover{ background:var(--ink-900); }
 [data-theme='machina'] .reorg-search-hit[aria-current='true']{ border-left-color:var(--accent-rest); background:var(--ink-900); }
-[data-theme='machina'] .reorg-search-hit mark{ background:#E8C45C; color:#1C1C1C; border-bottom:2px solid #FFFFFF; }
-:root[data-theme='machina'][data-machina2-room='light'] .reorg-search-hit mark{ background:#7A5400; color:#FFFFFF; border-bottom-color:#1C1C1C; }
+[data-theme='machina'] :is(.reorg-search-hit, .wz-rn-else) mark{ background:#E8C45C; color:#1C1C1C; border-bottom:2px solid #FFFFFF; }
+:root[data-theme='machina'][data-machina2-room='light'] :is(.reorg-search-hit, .wz-rn-else) mark{ background:#7A5400; color:#FFFFFF; border-bottom-color:#1C1C1C; }
 [data-theme='machina'] :is(.reorg-search-more, .reorg-search-widen){ display:block; margin:4px 12px; padding:0; border:0; background:none; font:inherit; font-size:12px; color:var(--accent-rest); cursor:pointer; }
 [data-theme='machina'] :is(.reorg-search-back, .reorg-search-scopes > button, .reorg-search-hit, .reorg-search-more, .reorg-search-widen):focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
 /* MACHINA-KEYFLIP (Fable, Nov 22, 2:58 am; INK's cause in Arbor): a ::highlight() rule has a universal subject, so one with a root-attribute ancestor in front of it
