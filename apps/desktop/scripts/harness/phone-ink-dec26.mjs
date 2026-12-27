@@ -148,6 +148,8 @@ try {
     const s9 = await strokesNow(), pen9 = await inkAt(path10(70, 260)), hand9 = await inkAt([[206, 620], [212, 620], [218, 620]]);
     ok('I9 a resting hand, then the pen: the pen\'s line is drawn and kept, the hand\'s is dropped', s9.length === 1 && s9[0].n >= 5 && pen9 >= 8 && hand9 === 0, { s9, pen9, hand9 });
     await finger(path10(70, 420));
+    // her pen goes away from the glass (an emulated pen never leaves by itself: it is taken off the sheet, as a real one leaves its reach); while it hovers the sheet is held, so her resting hand cannot move it (MOBILE-B, Dec 27)
+    await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 4, y: 4, pointerType: 'pen' }); await sleep(250);
     const s10 = await strokesNow(), pan = await js("getComputedStyle(document.querySelector('.mc-sheet4')).touchAction");
     await tap('[data-draw-stop]', 500);
     await tap('[data-row4] [data-row-draw]', 600);
