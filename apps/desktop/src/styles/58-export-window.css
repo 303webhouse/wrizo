@@ -338,7 +338,7 @@
   --accent-green:color-mix(in srgb, #A7B27E 70%, #FFF8EA);   /* the alcove is dark by day too: the day room's dark green could not be read on it (her world's changed Card) */
   font-family:var(--arbor2-chrome-face);
 }
-:root[data-theme='plateau'][data-arbor2-room='day'] .wz-export-over{ background:rgba(0,0,0,.35); }
+/* Arbor's day veil is the one word for every window now (73-veil.css) */
 /* the drawn look's night recipe on the alcove's own ground: its day values are dark inks, and the alcove is dark by day too */
 :root[data-arbor2][data-theme='plateau'] .wz-export-over [data-drawn]{
   --drawn-ground:var(--ink-900); --drawn-fill:var(--ink-800); --drawn-ink:var(--text-hi);
