@@ -52,7 +52,7 @@ try {
           Object.assign(faces, await ev("(() => { const p = document.querySelector('.wz-sliver-panel'), of = (s) => { const e = p?.querySelector(s); return e ? getComputedStyle(e).fontFamily : null; }; return { sections: of('.reorg-parts button'), count: of('.reorg-parts-words, .reorg-parts-num') }; })()"));
           await click('[data-reorg-rail] [data-category="settings"]', 1100);
           faces.settings = await ev("(() => { const e = document.querySelector('.wz-cascade-panel[data-category=\"settings\"] .wz-set-head, .wz-cascade-panel[data-category=\"settings\"] .wz-cascade-switch'); return e ? getComputedStyle(e).fontFamily : null; })()");
-          const sans = (s) => typeof s === 'string' && /^["']?IBM Plex Sans/.test(s), mono = (s) => typeof s === 'string' && /IBM Plex Mono/.test(s);
+          const /* since Dec 27 the look's six drawn signs stand before its letters (styles/72-signs.css); it was /^["']?IBM Plex Sans/ */ sans = (s) => typeof s === 'string' && /^(["']?Machina Signs["']?, *)?["']?IBM Plex Sans/.test(s), mono = (s) => typeof s === 'string' && /IBM Plex Mono/.test(s);
           ok(`T2 ${tag} Text, Sections and Settings speak IBM Plex Sans`, sans(faces.text) && sans(faces.sections) && sans(faces.settings), faces);
           if (faces.count !== null) ok(`T2b ${tag} a count keeps the typewriter letter`, mono(faces.count), faces);
           await click('[data-reorg-rail] [data-category="settings"]', 600);
