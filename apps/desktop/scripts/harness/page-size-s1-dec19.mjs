@@ -97,7 +97,9 @@ ok('TYPING nothing else writes --wz-t', (() => {
   const all = [];
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(tsx?|css)$/.test(e.name)) all.push(p); } };
   walk(SRC);
-  return all.filter((p) => !/store[\\/]sizeT\.ts$/.test(p) && /['"`]--wz-t['"`]/.test(lf(fs.readFileSync(p, 'utf8')))).length === 0;
+  // SUCCESSOR (Dec 26: TopRail reads --wz-t to know when to fit its crumbs, FIX; a read is not a write). As it stood, verbatim:
+  //> return all.filter((p) => !/store[\\/]sizeT\.ts$/.test(p) && /['"`]--wz-t['"`]/.test(lf(fs.readFileSync(p, 'utf8')))).length === 0;
+  return all.filter((p) => !/store[\\/]sizeT\.ts$/.test(p) && /['"`]--wz-t['"`]/.test(lf(fs.readFileSync(p, 'utf8')).replace(/getPropertyValue\(['"`]--wz-t['"`]\)/g, ''))).length === 0;
 })());
 
 const failed = results.filter((r) => !r.pass).length;
