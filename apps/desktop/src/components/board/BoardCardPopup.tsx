@@ -23,6 +23,7 @@ import { firstPlainLine } from '../../store/entryText';
 import type { StoredFace } from '../../types';
 import { useTagPicker, type TagCardRef } from './TagPicker';
 import { tickEnter } from '../../store/tickLines';
+import { enterInList, shiftList, startList } from '../../store/listKeys';
 import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { edgeHere } from '../../store/pageEdge';
@@ -224,6 +225,7 @@ export function BoardCardPopup({
       commit(plain);
       if (composing) return; // FX6 S1 — composed text records as ONE atomic step, at compositionend below
       const trigger = justTypedSpace ? findEmDashTrigger(plain, caret) : null;
+      const spaced = justTypedSpace;
       justTypedSpace = false;
       if (trigger) {
         applyingEmDash = true;
@@ -248,6 +250,15 @@ export function BoardCardPopup({
           redecorate(after.plain, afterCaret);
           return;
         }
+      }
+      // A LIST IN A CARD KEEPS THE PAGE'S KEYS (Fable, Dec 26; store/listKeys.ts): "1." and a space starts one, and one Ctrl+Z gives her characters back
+      const started = spaced && caret !== null ? startList(plain, caret) : null;
+      if (started) {
+        undoStack.record({ text: plain, caret }, 'boundary');
+        commit(started.text);
+        undoStack.record({ text: started.text, caret: started.start, own: true }, 'atomic');
+        redecorate(started.text, started.start);
+        return;
       }
       // CURLY QUOTES (Fable, Dec 26): the Page's own two steps, so one Ctrl+Z gives the straight mark back
       const curled = justTypedOne && curls() && caret ? curlTyped(plain, caret - 1) : null;
@@ -309,10 +320,29 @@ export function BoardCardPopup({
       redecorate(r.text, r.caret);
       return true;
     };
+    // Enter makes the next item, or ends the list on an empty one; Tab and Shift + Tab move an item a level. On any other line the key goes on to do what it did.
+    const onListKey = (e: KeyboardEvent): boolean => {
+      if (e.isComposing || composing || applyingEmDash || e.ctrlKey || e.metaKey || e.altKey) return false;
+      const enter = e.key === 'Enter' && !e.shiftKey;
+      if (!enter && e.key !== 'Tab') return false;
+      const o = getSelectionOffsets(el);
+      if (!o) return false;
+      const text = plainNow(), s0 = Math.min(o.start, text.length), e0 = Math.min(o.end, text.length);
+      const r = enter ? enterInList(text, s0, e0) : shiftList(text, s0, e0, e.shiftKey);
+      if (!r) return false;
+      e.preventDefault(); e.stopPropagation();
+      marks.reset();
+      undoStack.record({ text: r.text, caret: r.start }, enter ? 'boundary' : 'atomic');
+      commit(r.text);
+      redecorate(r.text, r.start);
+      if (r.end !== r.start) setSelectionOffsets(el, r.start, r.end);
+      return true;
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       // ITEM 211 - Enter is computed (store/hiddenMarks.ts enterAt): a run the caret is inside closes before the newline and opens
       // again after it, so neither line is left with one unpaired, visible mark. Recorded as a 'boundary' step (FX6 S1).
       if (tickKeysRef.current && onTickEnter(e)) return;
+      if (onListKey(e)) return;
       marks.enter(e);
     };
     const onMarkKey = (e: KeyboardEvent) => { marks.markKey(e); };
