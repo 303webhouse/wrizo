@@ -127,7 +127,8 @@ await withHarness(async (app) => {
     //   Math.abs(scriptPage.heightIn - 11) <= 0.02 && scriptPage.fenceBelowPaper >= 30 && scriptPage.fenceBelowPaper <= 50,
     //   JSON.stringify({ ...scriptPage, stageBottom: stageScript.bottom, sheetBottom: sheet.bottom }));
     ok(`SC1 S1 @ ${width}px [one page size] (was "S1 (script): the sheet's bottom edge sits within the 32-48px fence"): the script sheet is 8.5 : 11 at an ordinary Page\'s width — taller than the stage, scrolling inside the cap — with FX3's own fence still riding below it`,
-      Math.abs(sheet.width - (width === 1280 ? 746 : 1048)) <= 1 && Math.abs(scriptPage.heightPx - sheet.width * 11 / 8.5) <= 1.5 && scriptPage.fenceBelowPaper >= 30 && scriptPage.fenceBelowPaper <= 50,
+      //> (FIX, Nick's yes: at a middle size her 12 pt is 16 px, so an ordinary Page is 903 wide there, a script's too. As it stood:) Math.abs(sheet.width - (width === 1280 ? 746 : 1048)) <= 1 && Math.abs(scriptPage.heightPx - sheet.width * 11 / 8.5) <= 1.5 && scriptPage.fenceBelowPaper >= 30 && scriptPage.fenceBelowPaper <= 50,
+      Math.abs(sheet.width - (width === 1280 ? 903 : 1048)) <= 1 && Math.abs(scriptPage.heightPx - sheet.width * 11 / 8.5) <= 1.5 && scriptPage.fenceBelowPaper >= 30 && scriptPage.fenceBelowPaper <= 50,
       JSON.stringify({ ...scriptPage, stageBottom: stageScript.bottom, sheetBottom: sheet.bottom }));
   }
 
