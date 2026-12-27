@@ -265,6 +265,8 @@ await withHarness(async (app) => {
   await ev("(() => { let e = document.querySelector('.forward-only-editor'); while (e && !(e.scrollHeight > e.clientHeight + 100 && /(auto|scroll)/.test(getComputedStyle(e).overflowY))) e = e.parentElement; (e || document.scrollingElement).scrollTop = 0; return null; })()");
   await sleep(800);
   const was = await where();
+  const why = await ev("(() => { const rows = document.querySelectorAll('.forward-only-editor .wz-row'), r = rows[0]?.getBoundingClientRect(), sc = document.querySelector('.mode-scroll'), sr = sc?.getBoundingClientRect(); return { margin: !!document.querySelector('[data-cc-margin]'), box: document.querySelector('.wz-cc-margin')?.dataset.ccFinds ?? null, names: [...CSS.highlights.keys()].map((k) => k + ':' + CSS.highlights.get(k).size), first: r && [Math.round(r.top), Math.round(r.bottom), Math.round(r.left), Math.round(r.right)], scroller: sc && [Math.round(sr.top), Math.round(sr.height), sc.scrollTop, sc.scrollHeight], look: document.documentElement.getAttribute('data-theme'), win: [innerWidth, innerHeight], rows: rows.length, strips: document.querySelectorAll('[data-cc-pair]').length, door: !!document.querySelector('[data-cc-door]') }; })()");
+  console.log('K18-WHY ' + JSON.stringify(why));
   const scrolled = await ev("(() => { let e = document.querySelector('.forward-only-editor'); while (e && !(e.scrollHeight > e.clientHeight + 100 && /(auto|scroll)/.test(getComputedStyle(e).overflowY))) e = e.parentElement; const box = e || document.scrollingElement; const top = box.scrollTop; for (let i = 1; i <= 8; i += 1) box.scrollTop = top + i * 5; return [box.className || box.tagName, box.scrollTop - top]; })()");
   await sleep(800);
   const now = await where();
