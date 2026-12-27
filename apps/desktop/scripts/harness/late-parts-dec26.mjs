@@ -5,6 +5,7 @@
 //        the color rows under the five tiles
 //   LP4  with no connection a Word file and a PDF still come out
 //   LP5  with the writers kept from her from the start, the download says it failed, and with the way back her next press gives the file
+//   LP6  Find or Do asked for before its file is here (a slow line): what she types waits for the box, and none of it lands in her words
 // Run: node scripts/harness/late-parts-dec26.mjs   (from apps/desktop, built)
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
@@ -18,7 +19,8 @@ let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${got === undefined ? '' : `  ${J(got)?.slice(0, 900)}`}`); };
 /** what waits: a mark of its own, and the file that holds it */
 const PARTS = { 'New': 'data-new-tile', 'Where Did I Say That?': 'data-said-more', 'the Continuity Check': 'data-cc-total', 'Build Index': 'data-index-mentions', 'a preset\'s window': 'data-pe-lands-head', 'Save as a Preset': 'data-sap-board',
-  'the Walk': 'data-walk-title', 'the color rows': 'data-tc-quieted', 'the Word and PDF writers': 'pdfFaceNames:()' };
+  'the Walk': 'data-walk-title', 'the color rows': 'data-tc-quieted', 'Find or Do': 'data-find-scrim', 'New Project\'s own page': 'cp-eyebrow', 'the Journal\'s spread': 'spread-port', 'Import': 'data-import-frame', 'the legal pages': 'data-legal',
+  'the Word and PDF writers': 'pdfFaceNames:()' };
 
 try {
   const page = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
@@ -37,6 +39,7 @@ try {
     const press = async (sel, wait = 500) => { const hit = await ev(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return false; b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); b.click(); return true; })()`); await sleep(wait); return hit; };
     const has = (sel) => ev(`!!document.querySelector(${J(sel)})`);
     const esc = async () => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(500); };
+    const ctrlK = async () => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, modifiers: 2 }); };
     const go = async (id) => { await ev(`location.hash = '#/page/${id}'; null`); await sleep(1800); };
     const tab = async (key) => { await ev(`window.wrizoOpenMenuAt(${J(key)}); null`); await sleep(900); };
     const CARDS = [{ id: 'cd-1', kind: 'text', cardKind: 'person', text: 'Maren\nHarbormaster', x: 0.05, y: 0.05, w: 0.2, h: 0.12, z: 1 }];
@@ -82,6 +85,7 @@ try {
     all.Index = await twice(() => press('[data-index-edit], [data-index-offer]', 800), at('[data-index-window]'), esc);
     await go('lp-1');
     all.Colors = await twice(async () => { await press('.wz-strip-item[data-category="theme"]', 900); }, at('[data-tc-fold], [data-tc-theme]'), async () => { await press('.wz-strip-item[data-category="theme"]', 700); if (await has('[data-tc-theme]')) await esc(); });
+    all.Find = await twice(() => ctrlK(), at('[data-find-scrim] input'), esc);
     const same = await ev('window.__same === 1');
     ok('LP3 with no connection each opens, leaves and opens again, with no reload; her Index counts its pages', same && counted && Object.values(all).every((r) => r.every(Boolean)), { same, counted, ...all });
 
@@ -101,6 +105,17 @@ try {
     await app.cdp('Network.setBlockedURLs', { urls: [] });
     const then = await make('docx');
     ok('LP5 with the writers kept from her nothing is saved and she is told; with the way back her next press gives the file', none.length === 0 && /did.?n.t|fail|could not/i.test(said) && then.some((f) => /wordprocessingml/.test(f.type)), { none, said, then });
+
+    // asked for before it is here
+    const slow = (ms) => app.cdp('Network.emulateNetworkConditions', { offline: false, latency: ms, downloadThroughput: -1, uploadThroughput: -1 });
+    await app.cdp('Network.setCacheDisabled', { cacheDisabled: true }); await slow(3000);
+    await app.reload(); await soft("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", 'the Page, slowly', 60000);
+    const words = await ev("document.querySelector('.forward-only-editor').innerText"), notYet = await ev(`!performance.getEntriesByType('resource').some((e) => e.name.includes(${J(fileOf['Find or Do'])}))`);
+    await ev("document.querySelector('.forward-only-editor').focus(); null"); await ctrlK(); await app.typeKeys('exporx'); await app.key('Backspace'); await app.typeKeys('t');
+    const waited = !(await has('[data-find-scrim]')), came6 = await soft("!!document.querySelector('[data-find-scrim] input')", 'the box', 20000); await sleep(400);
+    const typed = await ev("document.querySelector('[data-find-scrim] input')?.value ?? null"), now = await ev("document.querySelector('.forward-only-editor').innerText");
+    await slow(0);
+    ok('LP6 asked for before it is here, what she types waits for the box and none of it lands in her words', notYet && waited && came6 && typed === 'export' && now === words, { notYet, waited, came: came6, typed, same: now === words });
   });
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); fails += 1; }
 console.log(fails === 0 ? `\nLATE-PARTS-DEC26 VERIFY: PASS (${count} checks)` : `\nLATE-PARTS-DEC26 VERIFY: FAIL - ${fails}/${count} failed`);

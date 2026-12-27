@@ -28,7 +28,7 @@ import { useReorgPiece } from '../themeGate';
 import { exportProject, openExportWindow } from '../exportDoor';
 import { openRoom, useRoomOn } from '../room/roomDoor';
 import { askNew } from '../newWindow/newAsk';
-import { openFind } from '../find/FindOrDo';
+import { openFind } from '../find/findDoor';
 import { findInWork } from '../find/findWork';
 import { wantCard } from '../cardJump';
 import { plansOn } from '../../store/plansGate';
