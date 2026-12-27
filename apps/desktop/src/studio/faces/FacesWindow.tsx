@@ -9,7 +9,7 @@ import { tabRound, useHeldFocus } from '../../reorg/exportShell';
 import { faceValue } from '../../store/keptPerson';
 import { whisperLine } from '../../store/voiceWall';
 import type { DiceUndo } from '../dice/host';
-import { draw, INNER, places, WORLDS, type Hand, type Light, type Who } from '../../people/cast';
+import { draw, INNER, places, type Hand, type Light, type Who } from '../../people/cast';
 import { canKeepHand, castHandOf, HANDS_OPEN, keepCastHand } from '../../store/castHand';
 import { drawFigure, figurePlaces } from '../../people/figure';
 import { holdUndo } from './keptUndo';
@@ -27,8 +27,11 @@ const PART_WORD: Record<Part, DeskTermId> = {
   held: 'facesInHand', worn: 'facesWorn', pose: 'facesPose', posture: 'facesPosture', chair: 'facesChair',
 };
 const HAND_WORD: Record<Hand, DeskTermId> = { novel: 'facesNovel', lino: 'facesLino' };
-/** a sort's word: "little or none" is the app's word; a world is called what the kit calls it; any other is the kit's own */
-const SORT_WORD: Record<string, DeskTermId> = { None: 'facesLittle' };
+const WORLD_WORD: Record<string, DeskTermId> = { any: 'facesAnyone', today: 'facesToday', noir: 'facesNoir', road: 'facesRoad', west: 'facesWest', space: 'facesSpace' };
+/** a sort's word: a world or "little or none" is the app's word; any other is the kit's own */
+const SORT_WORD: Record<string, DeskTermId> = { ...WORLD_WORD, None: 'facesLittle' };
+/** a world the app has no word for yet is called by the kit's id */
+const byId = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 const LIGHTS: ReadonlyArray<[Light, DeskTermId, string]> = [
   ['day', 'facesDay', '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/>'],
   ['moon', 'facesMoon', '<path d="M19.5 14.3A8 8 0 1 1 9.7 4.5a6.4 6.4 0 0 0 9.8 9.8z"/>'],
@@ -153,17 +156,7 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
   const kinds = sortOrder(sorted && all.some((c) => !c.sort) ? [...own, ''] : own);
   const wornSort = all.find((c) => c.on)?.sort ?? (all.some((c) => c.on) ? '' : kinds[0]);
   const open = now && sorts[now.id] !== undefined && kinds.includes(sorts[now.id]!) ? sorts[now.id]! : wornSort;
-  const choices = sorted ? all.filter((c) => (c.sort ?? '') === open || !!c.also?.includes(open!)) : all;
-  // a row of worlds, words or sorts that is longer than its box opens with the chosen one in sight (a phone, a narrow window): the row alone moves
-  const worldRow = useRef<HTMLSpanElement>(null), sortRow = useRef<HTMLDivElement>(null), partRow = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    for (const row of [worldRow.current, partRow.current, sortRow.current]) {
-      const chip = row?.querySelector('[aria-pressed="true"]');
-      if (!row || !chip || row.scrollWidth <= row.clientWidth) continue;
-      const r = row.getBoundingClientRect(), c = chip.getBoundingClientRect();
-      if (c.left < r.left || c.right > r.right) row.scrollLeft += c.left + c.width / 2 - (r.left + r.width / 2);
-    }
-  }, [who === null, now?.id, open, world, room[0]]);
+  const choices = sorted ? all.filter((c) => (c.sort ?? '') === open) : all;
   // the pictures: a small part of the face is cut to the face, all alike; while hats or hair change, the tallest of them decides where everybody stands, so the large one keeps one place (Fable, Dec 26, 11:36 pm)
   const near = look === 'face' && now?.near && who ? faceBox(who, hand) : null;
   const nearKey = near ? near.join(' ') : '';
@@ -206,8 +199,8 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
           <div className="wz-faces-walk">
             <div className="wz-faces-ask">
               <p>{t('facesWho')}<small>{t(Object.keys(chosen).length ? 'facesHeld' : 'facesWhoSub')}</small></p>
-              <span className="wz-faces-worlds" ref={worldRow} role="group" aria-label={t('facesWorld')}>
-                {worlds().map((w) => <button key={w} type="button" className="wz-faces-chip" data-faces-world={w} aria-pressed={world === w} onClick={() => { setWorld(w); setSeed((s) => s + 1); }}>{w === 'any' ? t('facesAnyone') : WORLDS[w]}</button>)}
+              <span className="wz-faces-worlds" role="group" aria-label={t('facesWorld')}>
+                {worlds().map((w) => <button key={w} type="button" className="wz-faces-chip" data-faces-world={w} aria-pressed={world === w} onClick={() => { setWorld(w); setSeed((s) => s + 1); }}>{WORLD_WORD[w] ? t(WORLD_WORD[w]!) : byId(w)}</button>)}
                 {Object.keys(chosen).length > 0 && <button type="button" className="wz-faces-chip" data-faces-over="" onClick={startOver}>{t('facesStartOver')}</button>}
               </span>
             </div>
@@ -236,23 +229,22 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
               )}
             </div>
             <div className="wz-faces-side">
-              <div className="wz-faces-parts" ref={partRow} role="group" aria-label={t('facesParts')}>
+              <div className="wz-faces-parts" role="group" aria-label={t('facesParts')}>
                 {list.map((p) => <button key={p.id} type="button" className="wz-faces-chip" data-faces-part={p.id} aria-pressed={now?.id === p.id} data-held={isChosen(p, chosen) || undefined} onClick={() => choose(p.id)}>{t(PART_WORD[p.id])}</button>)}
               </div>
               {sorted && now && (
-                <div className="wz-faces-sorts" ref={sortRow} role="group" aria-label={t(PART_WORD[now.id])}>
-                  {kinds.map((k) => <button key={k || 'anywhere'} type="button" className="wz-faces-chip" data-faces-sort={k} aria-pressed={open === k} onClick={() => setSorts((s) => ({ ...s, [now.id]: k }))}>{k === '' ? t('facesAnywhere') : SORT_WORD[k] ? t(SORT_WORD[k]!) : WORLDS[k] ?? k}</button>)}
+                <div className="wz-faces-sorts" role="group" aria-label={t(PART_WORD[now.id])}>
+                  {kinds.map((k) => <button key={k || 'anywhere'} type="button" className="wz-faces-chip" data-faces-sort={k} aria-pressed={open === k} onClick={() => setSorts((s) => ({ ...s, [now.id]: k }))}>{k === '' ? t('facesAnywhere') : SORT_WORD[k] ? t(SORT_WORD[k]!) : byId(k)}</button>)}
                 </div>
               )}
               {now && (
                 <div className="wz-faces-picks" data-faces-picks={now.id} data-look={look} role="group" aria-label={t(PART_WORD[now.id])} onKeyDown={arrows}>
                   {choices.map((c, i) => {
                     const name = now.id === 'weight' ? t(c.name as DeskTermId) : c.name;
-                    return <button key={`${now.id}-${c.key}`} type="button" className="wz-faces-face" data-faces-pick={c.key} tabIndex={i === on ? 0 : -1} aria-pressed={c.on} aria-label={c.note ? `${name}, ${c.note}` : name} title={c.note ?? name}
+                    return <button key={`${now.id}-${c.key}`} type="button" className="wz-faces-face" data-faces-pick={c.key} tabIndex={i === on ? 0 : -1} aria-pressed={c.on} aria-label={name} title={name}
                       onClick={() => { setWho(c.who); setChosen((h) => { const n = { ...h, ...c.set }; if (c.rest) delete n.mood; return n; }); }}>
                       <span className="wz-faces-pic" data-faces-shows={c.shows.extras?.join(' ') || undefined}><Face who={c.shows} light={light} hand={hand} whole={look === 'whole'} cut={look === 'whole' ? now.cut ?? null : null} near={nearBox} zoom={look === 'face' ? now.close ?? null : null} top={tall} /></span>
                       <span className="wz-faces-name" aria-hidden="true">{name}</span>
-                      {c.note && <span className="wz-faces-note" aria-hidden="true">{c.note}</span>}
                     </button>;
                   })}
                 </div>
