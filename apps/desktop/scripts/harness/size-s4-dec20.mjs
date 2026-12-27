@@ -45,7 +45,7 @@ const SMALLS = [['note-btn', '.wz-drawer-note-btn', 15], ['dock-btn', '.wz-tutor
 const READ = (probes) => `(() => { const out = {}; for (const [key, sel] of ${JSON.stringify(probes)}) { const e = [...document.querySelectorAll(sel)].find((x) => x.getBoundingClientRect().width > 0 && x.getBoundingClientRect().height > 0); if (!e) { out[key] = null; continue; }
   const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); const p = e.parentElement; const pcs = getComputedStyle(p); const pr = p.getBoundingClientRect();
   const inner = pr.width - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight) - parseFloat(cs.marginLeft) - parseFloat(cs.marginRight); const sv = e.querySelector('svg'); const sr = sv && sv.getBoundingClientRect();
-  out[key] = { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, fs: parseFloat(cs.fontSize), col: Math.round(inner * 10) / 10, svg: sr ? Math.round(sr.width * 10) / 10 : null }; } return out; })()`;
+  out[key] = { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, fs: parseFloat(cs.fontSize), col: Math.round(inner * 10) / 10, shut: !!e.closest('.wz-sliver[data-open="false"], .wz-tutor-panel[data-open="false"]'), svg: sr ? Math.round(sr.width * 10) / 10 : null }; } return out; })()`;
 const WORDS = 'The morning light came in low across the table, and she began to write.';
 const AT = '2026-04-01T00:00:00.000Z';
 const ago = (hours) => new Date(Date.now() - hours * 3600 * 1000).toISOString();
@@ -150,7 +150,9 @@ try {
           if (!g) continue;
           if (wToday !== null) { const want = Math.max(wToday, words(W, arbor)); ok(`[${theme.name}, ${W}] B ${key} words are max(${wToday}, the table's ${words(W, arbor)}) = ${want}`, g.fs === want, g.fs); }
           if (hToday !== null) { const want = Math.max(hToday, height(W)); ok(`[${theme.name}, ${W}] B ${key} is at least max(${hToday}, the table's ${height(W)}) = ${want} high`, g.h >= want - 0.5, g.h); }
-          if (isField) ok(`[${theme.name}, ${W}] F ${key} fills its column (${g.col})`, Math.abs(g.w - g.col) <= 1, [g.w, g.col]);
+          //> (FIX; Fable, Dec 26, 11:20 pm, asked whether 5 px of air or the check's tolerance: neither. At 1366 the Front menu is shut by then (one menu at a time) and the check read a field in the shut
+          //> menu, whose box is its margin's 53 px at a middle size, not 160. In the open menu the field fills its column. As it stood:) if (isField) ok(`[${theme.name}, ${W}] F ${key} fills its column (${g.col})`, Math.abs(g.w - g.col) <= 1, [g.w, g.col]);
+          if (isField && !g.shut) ok(`[${theme.name}, ${W}] F ${key} fills its column (${g.col})`, Math.abs(g.w - g.col) <= 1, [g.w, g.col]);
         }
         { const f = got['font-box'], n = got['type-size'];   // [EXPORT, Dec 25] her face and its size: together they fill one line, or, in the narrow menu, the face fills its own
           if (f && n) ok(`[${theme.name}, ${W}] F her face and its size fill their line (${f.col})`, f.col === n.col && (Math.abs(f.w + 8 + n.w - f.col) <= 1.5 || Math.abs(f.w - f.col) <= 1), [f.w, n.w, f.col]); }
