@@ -91,6 +91,8 @@ export interface PubPart {
   opening?: 'drop' | 'small';
   /** its `face` is an in-world document's dress (store/storyDocs.ts), not one she chose: the PDF keeps its own */
   dress?: true;
+  /** To Read Aloud (reorg/docFormat.ts): its paragraphs are kept whole on a sheet and her stage words stand small and italic */
+  aloud?: true;
 }
 
 export interface PubText {

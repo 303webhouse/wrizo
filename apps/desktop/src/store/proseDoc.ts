@@ -32,6 +32,8 @@ export interface PageSetup {
   stock?: Stock;
   /** her margins were her own pick in this file's window (a printed book keeps hers then) */
   chosen?: true;
+  /** the sheet's number stands large (To Read Aloud, reorg/docFormat.ts; never stored on a Page) */
+  loud?: true;
   /** a printed book's margins, in twips, by its count of pages (bookMargins; never stored) */
   book?: BookMargins;
 }
@@ -60,7 +62,7 @@ export function pageSetupOf(p?: Partial<PageSetup> | null): PageSetup {
   const line = (x?: { on?: boolean; text?: string }) => (x?.on ? { on: true, text: one(x.text) } : { on: false, text: '' });
   // (a book's pair stands where the one line did: that line is left out, so Sections that differ only there stay one)
   const pair = p?.running && p.headers?.on ? { headers: { on: true, text: '' }, running: { left: one(p.running.left), right: one(p.running.right) } } : {};
-  return { margins, lineSpacing: ls, pageNumbers: { on: num, placement: num ? place : 'bottom-center' }, headers: line(p?.headers), footers: line(p?.footers), ...pair, ...(p?.stock && STOCKS.includes(p.stock) ? { stock: p.stock } : {}), ...(p?.chosen ? { chosen: true as const } : {}), ...(p?.book ? { book: p.book } : {}) };
+  return { margins, lineSpacing: ls, pageNumbers: { on: num, placement: num ? place : 'bottom-center' }, headers: line(p?.headers), footers: line(p?.footers), ...pair, ...(p?.stock && STOCKS.includes(p.stock) ? { stock: p.stock } : {}), ...(p?.chosen ? { chosen: true as const } : {}), ...(p?.loud ? { loud: true as const } : {}), ...(p?.book ? { book: p.book } : {}) };
 }
 export const sameSetup = (a: PageSetup, b: PageSetup): boolean => JSON.stringify(a) === JSON.stringify(b);
 
@@ -144,6 +146,8 @@ export interface Block {
   verse?: (number | null)[];
   /** a heading's size in the PDF, in points, where it is not the text's own */
   size?: number;
+  /** TO READ ALOUD (reorg/docFormat.ts): not split across two sheets where one holds it */
+  whole?: true;
   /** A SECTION'S NAME OR A HEADING OF HERS SET AS A HEAD (Fable, Dec 27): the room over it one and a half times its size and under it half, single-spaced, none at the head of a sheet, and none of its own
    *  straight under another head (a name keeps its own). A paper guide, a poem, a Title Page and an in-world document keep their own books' rules, and so does a submission (store/submission.ts) */
   headRoom?: true;
@@ -507,6 +511,14 @@ const listed = (text: string, face: Face, labels: ReadonlyMap<string, Cite>): Bl
 /** A block that prints no word and no picture: an empty line of hers. */
 const unprinted = (b: Block): boolean => !b.figure && !b.scene && !b.toc && b.lines.every((l) => l.every((s) => !s.note && !s.text.trim()));
 
+/** A line of hers that is all in one pair of parentheses (a full stop after it too): her stage words. */
+export function stageLine(text: string): boolean {
+  const t = text.trim().replace(/[.!?,:;]+$/, '');
+  if (!t.startsWith('(') || !t.endsWith(')')) return false;
+  let deep = 0;
+  for (let i = 0; i < t.length; i += 1) { if (t[i] === '(') deep += 1; else if (t[i] === ')') { deep -= 1; if (!deep) return i === t.length - 1; } }
+  return false;
+}
 function walk(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, real: boolean, starts?: ReadonlyMap<string, number>): DocWithNotes | null {
   const chosen = chosenParts(parts, ids) as DocxPart[];
   if (chosen.length === 0) return null;
@@ -588,6 +600,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       if (p.firstLine) { const end = words[words.length - 1]; if (end?.indent) end.ends = true; }
     }
     if (paper) for (const w of words) if (w.heading) w.lines = w.lines.map((l) => l.map((s) => ({ ...s, points: 12 })));
+    if (p.aloud) for (const w of words) if (!(w.heading || w.figure)) w.whole = true;
     let foot: Block[];
     if (real) {
       // a note's words take Word's own note size, in the Section's face
@@ -696,6 +709,9 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   if (!pages.length) pages.push(setupOf(chosen[0]));
   if (paper) for (const b of body) if (!b.open) { b.close = true; delete b.ends; }
   if (hers.face || hers.size) restyle(body, [...footnotes, ...endnotes], hers.face, hers.size, !!paper);
+  // TO READ ALOUD: what she put in parentheses on a line of its own is a word to herself, small and in italics
+  const small = chosen.some((p) => p.aloud) ? Math.round((hers.size ?? 16) * 0.75) : 0;
+  if (small) body.forEach((b) => { if (b.whole) b.lines = b.lines.map((l) => (stageLine(l.map((s) => (s.note || s.cm ? '' : s.text)).join('')) ? l.map((s) => (s.note || s.cm ? s : { ...s, italic: true, points: small })) : l)); });
   // HER SECTION NAMES AS SHE PICKED THEM: a size (never under her words'), capitals (her letters kept: they are drawn so, not rewritten), and a third down the page one begins (the first page's title with it)
   if (heads) body.forEach((b, i) => {
     const named = !!b.mark?.startsWith('Name');

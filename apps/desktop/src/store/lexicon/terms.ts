@@ -1362,6 +1362,8 @@ export type DeskTermId =
   | 'formatTitle' | 'formatKept' | 'formatMixed' | 'formatSize' | 'formatSmaller' | 'formatLarger' | 'formatAlign' | 'formatLeft' | 'formatCenter' | 'formatJustified' | 'formatNone' | 'formatParas' | 'formatSpace' | 'formatIndent' | 'formatNames' | 'formatNamesProject' | 'formatCaps' | 'formatThird' | 'formatFresh' | 'formatFreshProject' | 'formatMore' | 'formatBreaks' | 'formatAsWritten' | 'formatBreakSpace' | 'formatPaper' | 'formatLetter' | 'formatA4' | 'formatPaper5x8' | 'formatPaper55x85' | 'formatPaper6x9' | 'exportForPrint' | 'exportPagesOf' | 'exportCover' | 'exportCoverChoose' | 'exportCoverFirst' | 'exportPerSheet' | 'exportAuthor' | 'formatNote' | 'formatStandIn' | 'formatOnlyHere' | 'formatReaders' | 'formatBack' | 'formatOpenings' | 'formatPlain' | 'formatDropCap' | 'formatSmallCaps' | 'exportHeadLeft' | 'exportHeadRight' | 'exportContentsNumbers'
   // As a Submission, the standard manuscript (EXPORT, Dec 24; reorg/ExportSettings.tsx)
   | 'exportSubmission' | 'exportSubFont' | 'exportSubTimes' | 'exportSubCourier' | 'exportSubName' | 'exportSubContact' | 'exportSubOnce' | 'exportSubLeft' | 'exportSubScenes'
+  // To Read Aloud (EXPORT, Dec 27; reorg/ExportSettings.tsx)
+  | 'exportAloud'
   | 'exportPrint' | 'exportPrintFailed' | 'exportPrintNoTitle'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
 

@@ -81,7 +81,8 @@ export function ExportWindow({ entryId, onClose, thisProject, openId, fromPublis
   const author = authorSaid ?? authorOf(read ? read.parts.filter((p) => !off.has(p.id)) : [], mine.name), bookName = read ? headName(read) : '';
   // what she picked, as the writers take it: a printed book's running heads laid in (reorg/docFormat.ts)
   const headed = useMemo(() => withByline(withHeads(format, author, bookName), author), [format, author, bookName]);
-  const setFor = (w: Way): PubDoc | null => (read && dresses(w) ? formatted(read, headed) : read);
+  // (To Read Aloud is Word's, the PDF's and Print's: a web page and an e-book are read on a screen)
+  const setFor = (w: Way): PubDoc | null => (read && dresses(w) ? formatted(read, w === 'docx' || w === 'pdf' ? headed : { ...headed, aloud: undefined }) : read);
   const doc = useMemo(() => setFor(way), [read, way, headed]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [applyAll, setApplyAll] = useState(false);
   const [withHers, setWithHers] = useState(() => exportMemoryOf(entryId).comments === true);   // her Comments go with a Word file: off until she turns it on
@@ -180,7 +181,7 @@ export function ExportWindow({ entryId, onClose, thisProject, openId, fromPublis
   const footCounts = breaks.version > 0 && breaks.id === entryId;
   useEffect(() => {
     let live = true;
-    if (way !== 'docx' || !read || none || (!isFormatted(format) && !thinned && footCounts)) { setLaid(0); return undefined; }
+    if (way !== 'docx' || !read || none || (!isFormatted(format) && !format.aloud && !thinned && footCounts)) { setLaid(0); return undefined; }
     const later = window.setTimeout(() => { void countDoc(entryId, ids ?? read.parts.map((p) => p.id), () => !live, (parts) => formattedRun(parts, headed, read.book ?? 0, isLone(read))).then((c) => { if (live && c) setLaid(c.paged.total); }); }, 120);
     return () => { live = false; window.clearTimeout(later); };
   }, [way, read, headed, offKey, none, footCounts]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -257,7 +258,7 @@ export function ExportWindow({ entryId, onClose, thisProject, openId, fromPublis
   const picked = WAYS.find((w) => w.id === way)!;
   // the head's page count: the PDF's own pages; for Word the count at the page's foot, or the laid one where her file differs from her Pages or no count stands there; nothing where the Plan or an asset is added
   const front = shown?.[0]?.cover ? 1 : 0;   // her cover is no page of the writing: neither the head nor the arrows count it
-  const count = submitting || way === 'pdf' ? Math.max(0, (shown?.length ?? 0) - front) : way === 'docx' && !shows && !plan && !attached.size ? (isFormatted(format) || thinned || !footCounts ? laid : breaks.total) : 0;
+  const count = submitting || way === 'pdf' ? Math.max(0, (shown?.length ?? 0) - front) : way === 'docx' && !shows && !plan && !attached.size ? (isFormatted(format) || format.aloud || thinned || !footCounts ? laid : breaks.total) : 0;
 
   const choose = (w: Way) => {
     unrest();

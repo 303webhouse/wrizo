@@ -7,7 +7,7 @@ import { getJournalEntry } from '../store/persistence';
 import { PageSetupZone } from '../components/cascade/PagePanel';
 import { AppSwitch } from '../components/settings/Seg';
 import { ExportAttach } from './ExportAttach';
-import { ManuscriptIcon, type ProseKind } from './exportArt';
+import { LecternIcon, ManuscriptIcon, type ProseKind } from './exportArt';
 import type { SubmissionFace } from '../store/submissionFacts';
 import { ExportSectionList } from './ExportSectionList';
 import { ExportFold } from './exportShell';
@@ -156,6 +156,14 @@ export function ExportSettings({ entryId, doc, way, off, home, plan, attached, c
                   {sub.scenes && <p className="wz-export-note" data-export-sub-scenes="">{t('exportSubScenes')}</p>}
                 </>
               )}
+            </div>
+          )}
+          {/* TO READ ALOUD (Fable, Dec 27, 4:05): under As a Submission, for Word, the PDF and Print (reorg/docFormat.ts). One form at a time: turned on, it turns As a Submission off; a manuscript keeps its own */}
+          {paged && (
+            <div className="wz-export-setup" data-export-aloud="">
+              <div className="wz-page-setup"><div className="wz-page-setup-row">
+                <AppSwitch name="exportAloud" label={<><LecternIcon />{t('exportAloud')}</>} labelClass="wz-page-setup-label" on={!!format.aloud && !ms} onPick={(on) => { if (on && sub.on) sub.pick(false); onFormat(withFormat(format, { aloud: on ? true : undefined })); }} />
+              </div></div>
             </div>
           )}
           {/* the same switch, in the same row, as Page Numbers below (Fable, Dec 23) */}

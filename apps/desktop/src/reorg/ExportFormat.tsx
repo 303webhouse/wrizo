@@ -13,7 +13,7 @@ import { isBook, type PageSetup, type Stock } from '../store/proseDoc';
 import { readCover, type Cover } from './bookCover';
 import { PaperIcon, PictureIcon } from './exportArt';
 import { AppSwitch } from '../components/settings/Seg';
-import { formatNow, hasNames, hasScenes, isFormatted, isLone, oneWorkingName, verseAlone, withFormat, type DocFormat, type Way } from './docFormat';
+import { formatNow, formatted, hasNames, hasScenes, isFormatted, isLone, oneWorkingName, verseAlone, withFormat, type DocFormat, type Way } from './docFormat';
 import type { SceneAs } from '../store/markRuns';
 import type { PubDoc } from './publishing';
 import { chosenParts, paperGuide } from './publishingText';
@@ -113,7 +113,8 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
   const moreRows = useRef<HTMLDivElement>(null);
   const installed = useInstalledFonts();
   const web = way === 'html' || way === 'epub', pdf = way === 'pdf';
-  const now = formatNow(doc, ids, way), lacks = value.face ? ((pdf || web) && !pdfCanSet(value.face) ? value.face : undefined) : now.lacks;
+  // (with To Read Aloud on, the rows say what goes out: reorg/docFormat.ts)
+  const now = formatNow(value.aloud && (way === 'docx' || way === 'pdf') ? formatted(doc, { aloud: true }) : doc, ids, way), lacks = value.face ? ((pdf || web) && !pdfCanSet(value.face) ? value.face : undefined) : now.lacks;
   const pick = (patch: Partial<DocFormat>) => onChange(withFormat(value, patch));
   const face = value.face ? (lacks && pdf ? WORD_FACE : value.face) : now.face, points = value.points ?? (pdf && value.face === 'Courier Prime' ? WORD_POINTS : now.points);   // (Courier picked keeps its 12 in the PDF)
   const names = [...ROSTER.map((f) => f.name), ...(pdf || web ? [] : installed)];
@@ -354,7 +355,7 @@ export function ExportFormat({ doc, ids, value, onChange, way, project = false, 
       </div>
       <div className="wz-export-row wz-export-format-foot">
         <span className="wz-export-note" data-format-note="">{t(project ? 'formatNote' : 'formatKept')}</span>
-        {isFormatted(value) && <button type="button" className="wz-export-btn" data-format-back="" onClick={() => onChange({ ...(value.sceneNumbers ? { sceneNumbers: value.sceneNumbers } : {}), ...(value.coverFirst === undefined ? {} : { coverFirst: value.coverFirst }) })}>{t('formatBack')}</button>}
+        {isFormatted(value) && <button type="button" className="wz-export-btn" data-format-back="" onClick={() => onChange({ ...(value.sceneNumbers ? { sceneNumbers: value.sceneNumbers } : {}), ...(value.coverFirst === undefined ? {} : { coverFirst: value.coverFirst }), ...(value.aloud ? { aloud: value.aloud } : {}) })}>{t('formatBack')}</button>}
       </div>
     </div>
   );

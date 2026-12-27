@@ -118,7 +118,7 @@
 .wz-export-word [data-title-page] p{ text-indent:0; }
 .wz-export-word [data-title-page=''] p[style*='text-align:center']{ margin-top:32%; }
 .wz-export-word [data-title-page=''] p[style*='text-align:center'] ~ p[style*='text-align:center']{ margin-top:0; }
-.wz-export-setup :is([data-switch='exportWithStoryboard'], [data-switch='exportSubmission']) .wz-page-setup-label{ display:inline-flex; align-items:center; gap:8px; }
+.wz-export-setup :is([data-switch='exportWithStoryboard'], [data-switch='exportSubmission'], [data-switch='exportAloud']) .wz-page-setup-label{ display:inline-flex; align-items:center; gap:8px; }
 /* a Section's own settings stand in the column's place */
 .wz-export-backline{ padding:0; background:none; border:0; color:var(--text-mid); font:inherit; cursor:pointer; }
 .wz-export-lab{ display:block; font-size:var(--sz-menu-label); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }

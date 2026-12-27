@@ -3994,6 +3994,7 @@ export const CANONICAL_CHROME = {
   exportSubOnce: 'For this file only. Never saved.',
   exportSubLeft: 'Your Plan, Sources, highlights, comments, ink and Page look stay behind.',
   exportSubScenes: 'A # goes between Parts. Their names stay behind.',
+  exportAloud: 'To Read Aloud',
   exportPrint: 'Print',
   exportPrintFailed: 'Nothing was printed. Try again.',
   exportPrintNoTitle: 'Printing without the Title Page: its layout was changed by hand.',
