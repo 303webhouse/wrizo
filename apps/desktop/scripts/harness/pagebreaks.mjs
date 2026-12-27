@@ -82,8 +82,13 @@ function lib() {
     for (const r of rows) { const t = r.textContent.split(ZW).join(''); const u = L.rowUnit(r); u.h /= 8; u.base = base; base += r.textContent.length + 1; if (!t.trim()) { blank = true; cur = null; continue; }
       const own = /^\s*(#{1,6}\s|>|[-*+]\s|\d+[.)]\s)/.test(t); if (cur && !cur.own && !own) { cur.h += u.h; cur.n += u.n; for (const s of u.starts) cur.starts.push(u.base - cur.base + s); continue; }
       // PARKED (EXPORT, Dec 26: a heading is marked for the walk): cur = { h: u.h, n: u.n, starts: [...u.starts], base: u.base, own }; if (blank && seen) cur.before = 12 * pt; us.push(cur); seen = true; blank = false; }
-      cur = { h: u.h, n: u.n, starts: [...u.starts], base: u.base, own, next: /^\s*#{1,6}\s/.test(t) }; if (blank && seen) cur.before = 12 * pt; us.push(cur); seen = true; blank = false; }
+      cur = { h: u.h, n: u.n, starts: [...u.starts], base: u.base, own, next: /^\s*#{1,6}\s/.test(t) }; if (blank && seen) cur.before = 12 * pt; us.push(cur); seen = true; blank = false;
+      cur.level = (/^\s*(#{1,6})\s/.exec(t)?.[1] || '').length; }
     for (const u of us) u.hang = (u.h / u.n) * (1 - 1 / Math.max(1, dress.lineSpacing));   // a page's last line needs only its letters to fit
+    // SUPERSEDED (EXPORT, Dec 27: the walk above gave a heading of hers no room of its own). A HEAD takes its room in both files now - over it one and a half times its size, under it half, its own lines single - so the
+    // count under her Page does (components/usePageBreaks.ts headRoom, 46e6811de), and the check's walk with it. SUCCESSOR, laid over the lines above, none of them changed:
+    us.forEach((u, i) => { const px = (level) => [16, 14, 13, 12, 12, 12][level - 1] * pt, above = i ? us[i - 1].level : 0;
+      if (u.level) { u.h = u.n * px(u.level) * 1.15; u.hang = 0; if (i) u.before = above ? px(above) / 2 : Math.max(12 * pt, px(u.level) * 1.5); } else if (above) u.before = px(above) / 2; });
     const H = (792 - 2 * 72 * inch) * pt; const breaks = L.walk(us, H); box.remove(); return { H, breaks, rows: rows.length }; };
   // PARKED (Fable, Dec 23, 2:19 pm: "nobody else counts on a row being the editor's direct child"; a long page holds its rows in chunks):
   // L.cleanText = () => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const rows = [...ed.children].filter((r) => r.classList.contains('wz-row'));
