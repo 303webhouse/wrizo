@@ -75,6 +75,17 @@ export function pageYieldFor(centre: number, k: number, leftLimit: number | null
   return { k: yk, shift: mid - centre };
 }
 
+// A LIST OF THE RAIL ON A SMALL LAPTOP, IN NOMAD (Fable, Dec 26, 3:43 pm): "lies over the desk and the Page's margin, never over her words, and her words keep their size." The Page slides aside by what the list would cover
+// of her words, and no more; only where the window has no room for that does it give size too, never under YIELD_FLOOR. `wordsFrom`: the nearest her words may begin; `margin`: the Page's left margin as a share of its width;
+// `rightEdge`: the farthest the Page may reach. (Beside pageYieldFor it gave size first: her words went from 13 px to 9.4 at 1280.)
+export function marginYieldFor(centre: number, k: number, wordsFrom: number, margin: number, rightEdge: number): { k: number; shift: number } {
+  const half = (PAGE_W_BASE * k) / 2, need = wordsFrom - margin * PAGE_W_BASE * k - (centre - half);
+  if (need <= 0) return { k, shift: 0 };
+  if (need <= rightEdge - (centre + half)) return { k, shift: need };
+  const yk = Math.max(Math.min(k, YIELD_FLOOR), Math.min(k, (rightEdge - wordsFrom) / (PAGE_W_BASE * (1 - margin))));
+  return { k: yk, shift: wordsFrom - margin * PAGE_W_BASE * yk + (PAGE_W_BASE * yk) / 2 - centre };
+}
+
 // #143: her type is laid out TYPE_SCALE times smaller, so the Typewriter zooms that much more to keep today's size on screen. Where the whole page must stay clear
 // of the rail it goes only as far as that allows (`share` 1); Flux's Wire In keeps today's size, the paper's blank margins passing under the rail, her words never
 // (`share`: the text column's part of the paper). Never less than the zoom as it was.
