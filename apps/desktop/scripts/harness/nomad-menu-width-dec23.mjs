@@ -28,7 +28,9 @@ await withHarness(async (app) => {
   await ev('window.wrizoFlushNow(); true'); await sleep(400);
   const shut = [], stood = [], later = [];
   for (const id of IDS) {
-    await goto(id); const a = await ev(RAIL); const x = await door(); await sleep(1300); shut.push({ id, rail: a, x, m: await ev(MENU) });
+    // SUCCESSOR (Fable, Dec 26, 3:11: the old Nomad's rail folds into its cairn a moment after a load, and nobody sees that Nomad since L121). As it stood, verbatim:
+    //> await goto(id); const a = await ev(RAIL); const x = await door(); await sleep(1300); shut.push({ id, rail: a, x, m: await ev(MENU) });
+    await goto(id); await sleep(600); const a = await ev(RAIL); const x = await door(); await sleep(1300); shut.push({ id, rail: a, x, m: await ev(MENU) });
     await goto(id); await ev("document.querySelector('.nomad-here')?.click(); null"); await soft(RAIL, 3000); const b = await ev(RAIL); const y = await door(); await sleep(700); const m = await ev(MENU); stood.push({ id, rail: b, x: y, m });
     // the rail goes, and she turns to another tab and back
     // the rail is a press on its corner sign, and another folds it: it does not fold for the pointer going (this line's first writing waited for that)
