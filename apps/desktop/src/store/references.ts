@@ -32,6 +32,8 @@ export type RefField = 'authors' | 'year' | 'title' | 'container' | 'publisher';
 
 const empty = (): Reference => ({ kind: 'other', authors: [], editors: [], year: '', month: '', day: '', title: '', container: '', database: '', publisher: '', volume: '', issue: '', pages: '', doi: '', url: '' });
 const one = (s: string): string => s.replace(/\s+/g, ' ').trim();
+// which entries were read as conference papers: they are set as a chapter is, and no publisher is owed for them (nothing of this is saved)
+const PROCEEDINGS = new WeakSet<Reference>();
 
 // A HUGE FILE MUST NOT FREEZE HER PAGE (Fable, Dec 3, 7:51 am): over 2 MB or over 500 entries is refused, whole, with a plain line. The readers below look no further back than a field name's length and never
 // across a run of lines, so a strange file is read in a time that grows with its size and no faster.
@@ -136,6 +138,7 @@ export function parseBibtex(text: string): Reference[] {
     }
     const r = empty();
     r.kind = BIB_KIND[type] ?? (fields.url && !fields.journal && !fields.publisher ? 'web' : 'other');
+    if (type === 'inproceedings' || type === 'conference') PROCEEDINGS.add(r);
     r.authors = authorsOf(fields.author);
     r.editors = authorsOf(fields.editor);
     const date = dateOf(fields.date || '');
@@ -174,7 +177,7 @@ export function parseRis(text: string): Reference[] {
     if (!m) continue;
     const [, tag, rawValue] = m;
     const v = one(rawValue);
-    if (tag === 'TY') { close(); r = empty(); r.kind = RIS_KIND[v] ?? 'other'; continue; }
+    if (tag === 'TY') { close(); r = empty(); r.kind = RIS_KIND[v] ?? 'other'; if (v === 'CONF' || v === 'CPAPER') PROCEEDINGS.add(r); continue; }
     if (!r) continue;
     if (tag === 'ER') close();
     else if ((tag === 'AU' || tag === 'A1') && v) r.authors.push(parseAuthor(v));
@@ -283,7 +286,7 @@ export function layOut(r: Reference, style: LayoutStyle): { text: string; check:
   if (!r.year) check.push('year');
   if (!r.title) check.push('title');
   if ((r.kind === 'article' || r.kind === 'chapter') && !r.container) check.push('container');
-  if ((r.kind === 'book' || r.kind === 'chapter') && !r.publisher) check.push('publisher');
+  if ((r.kind === 'book' || (r.kind === 'chapter' && !PROCEEDINGS.has(r))) && !r.publisher) check.push('publisher');
   const who = r.authors.length ? authorsText(style, r.authors) : r.editors.length && r.kind !== 'chapter' ? editorsLead(style, r.editors) : '';
   // a work with its own volume (a book, a site) wears its title in italics; a part of one (an article, a chapter, a page) does not
   const whole = r.kind === 'book' || (r.kind === 'other' && !r.container);
@@ -345,8 +348,14 @@ export function layOut(r: Reference, style: LayoutStyle): { text: string; check:
   return { text: one(out.join(' ')), check };
 }
 
-/** The order a list of sources keeps: by the first author's family name, a work with none by its title. */
-export const sortKey = (r: Reference): string => one(`${r.authors[0]?.family || r.title.replace(/^(a|an|the)\s+/i, '')} ${r.year}`).toLowerCase();
+/** The order a list of sources keeps (a dissertation walk, Dec 26: one author's books stood by year in MLA, with a book written with another between them). By the first author, family then given; what they
+ *  wrote alone before what they wrote with others; then by title (MLA, Chicago) or by year (APA). A work with no author goes by its title. "A", "An" and "The" are not read. */
+export const sortKey = (r: Reference, style?: LayoutStyle): string => {
+  const who = r.authors[0], title = r.title.replace(/^\s*(a|an|the)\s+/i, ''), rest = style === 'apa' ? `${r.year} ${title}` : `${title} ${r.year}`;
+  return one(who ? `${who.family}, ${who.given} ${r.authors.length > 1 ? `1 ${r.authors[1].family}` : '0'} ${rest}` : `${title} ${r.year}`).toLowerCase();
+};
+/** Entries that would read exactly as one above them: she is shown them unticked. */
+export const sameAsAbove = (lines: readonly string[]): Set<number> => new Set(lines.flatMap((line, i) => (lines.indexOf(line) < i ? [i] : [])));
 
 /** The card a reference becomes among her Sources: its title first, its details under it as plain lines. */
 export function cardText(r: Reference): string {

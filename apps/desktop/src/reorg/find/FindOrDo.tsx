@@ -8,6 +8,7 @@ import { useWriteQuiet } from '../../flux3/jackIn';
 import { getJournalEntry } from '../../store/persistence';
 import { askMarks } from '../../store/markEvents';
 import { askNew } from '../newWindow/newAsk';
+import { askFaces } from '../../studio/faces/askFaces';
 import { makeBoard, makePreset, makeScript, placeNow, startPick } from '../newWindow/make';
 import { encodeDeckAnswers } from '../../store/unbornPage';
 import { routeForEntry } from '../../store/routeForEntry';
@@ -249,7 +250,7 @@ export function FindOrDo() {
   const goTool = (x: FindTool): void => {
     if (x.go === 'replace' || x.go === 'find') { if (!here) return; if (workshopStands(here)) makeRoom(here); thenSearch(here, x.go === 'replace'); return; }
     if (here && inMenus(x)) makeRoom(here);
-    closeFind(x.go && x.go !== 'chart' ? x.go !== 'export' && x.go !== 'shortcuts' : !here);   // (a tool of a menu: her caret is back in her words before the menu has the keyboard)
+    closeFind(x.go && x.go !== 'chart' ? x.go !== 'export' && x.go !== 'shortcuts' && x.go !== 'faces' : !here);   // (a tool of a menu: her caret is back in her words before the menu has the keyboard)
     if (x.go === 'export') { if (here) openExportWindow(here); return; }
     if (x.go === 'chart') { if (here) newChart(here); return; }
     if (x.go === 'tags') { openSearch('bar'); showTags(); return; }
@@ -261,6 +262,7 @@ export function FindOrDo() {
     // CURL THIS PAGE'S QUOTES (Fable, Dec 26): every Section of the Page, one Ctrl + Z, and it says how many
     if (x.go === 'curl') { if (here) { const n = curlQuotes(docOfPage(here)?.parts.map((p) => p.id) ?? [here]); whisperLine(n === 0 ? t('curledNone') : n === 1 ? t('curledOne') : t('curledMany').replace('{n}', String(n))); } return; }
     if (x.go === 'new') { askNew(); return; }
+    if (x.go === 'faces') { window.setTimeout(() => askFaces(), 0); return; }   // (after Find is gone, so the window gives her caret back as it shuts)
     if (x.go === 'script') { makeScript({ place: placeNow(), navigate, t }); return; }
     if (x.go === 'family' || x.go === 'timeline' || x.go === 'map') { makeBoard({ place: placeNow(), navigate, t }, x.go, x.go === 'timeline' ? encodeDeckAnswers({ count: 'five' }) ?? undefined : undefined); return; }
     if (x.go === 'import') { navigate('/import'); return; }

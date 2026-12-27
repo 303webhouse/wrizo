@@ -13,24 +13,24 @@ const jpeg = async (c: HTMLCanvasElement): Promise<ComicPicture> => {
   return { jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height };
 };
 
-async function ready(pages: readonly ComicPage[]): Promise<(page: ComicPage, wide: number) => HTMLCanvasElement> {
+async function ready(pages: readonly ComicPage[], board?: number): Promise<(page: ComicPage, wide: number) => HTMLCanvasElement> {
   const pictures: Pictures = new Map();
   await Promise.all([loadPictures(pages, pictures, () => undefined), document.fonts?.ready]);
-  const looks = printLooks(pages);
+  const looks = printLooks(pages, board);
   return (page, wide) => drawFrame(page, looks, pictures, wide);
 }
 
 /** A Comic Book File's pictures: one a page, in her order. */
-export async function comicPictures(pages: readonly ComicPage[]): Promise<ComicPicture[]> {
-  const draw = await ready(pages);
+export async function comicPictures(pages: readonly ComicPage[], board?: number): Promise<ComicPicture[]> {
+  const draw = await ready(pages, board);
   const out: ComicPicture[] = [];
   for (const page of pages) out.push(await jpeg(draw(page, Math.round((BOOK * SHEET_PX[page.shape].w) / SHEET_PX.page.w))));
   return out;
 }
 
 /** A Webtoon Strip's pictures: the pages one under another, `STRIP.w` wide, cut between panels. */
-export async function stripPictures(pages: readonly ComicPage[]): Promise<ComicPicture[]> {
-  const draw = await ready(pages);
+export async function stripPictures(pages: readonly ComicPage[], board?: number): Promise<ComicPicture[]> {
+  const draw = await ready(pages, board);
   const heights = pages.map((p) => stripHeight(p.shape));
   const tops = heights.map((_, i) => heights.slice(0, i).reduce((a, h) => a + h + STRIP.gap, 0));
   const held = new Map<number, HTMLCanvasElement>();   // the pages a piece is made of, dropped once passed

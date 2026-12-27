@@ -4,6 +4,12 @@
 //   THE GOAL MOMENT is a goal number that grew, on the same Page, between two readings of this session: opening a long Page is no moment, nor is cutting.
 export const WORDS_PER_FIGURE = 450;   // nine stars of fifty words
 
+// ON THE LAND DRAWN AGAIN (Nick, Dec 26, 6:02 pm: "a minimum number goal that can be set in Nomad like 250 words") a constellation takes at least a page of words: her goal where it is larger, a page where it is smaller or she has none.
+export const LEAST_WORDS = 250, LEAST_LINES = 24;
+export function skyGoal(goal: { n: number; unit: 'lines' | 'words' } | null): { n: number; unit: 'lines' | 'words' } {
+  return goal === null ? { n: LEAST_WORDS, unit: 'words' } : { ...goal, n: Math.max(goal.n, goal.unit === 'lines' ? LEAST_LINES : LEAST_WORDS) };
+}
+
 export interface GoalState { number: number; frac: number | null; wordsInFigure: number }
 
 export function goalState({ count, goal, words }: { count: number; goal: number | null; words: number }): GoalState {

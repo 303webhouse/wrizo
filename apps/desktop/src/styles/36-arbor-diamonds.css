@@ -6,8 +6,8 @@
    Nothing here moves the page: the rail keeps its 84 px track, and the names stand over the room beside it. No gradients.
    Checked by scripts/harness/visual-wood-rail.mjs.
    ========================================================================================================================================== */
-:root[data-arbor2][data-theme='plateau']{ --dia-wood:#46512A; --dia-lit:#6D7C3C; --dia-ink:#F6EEDA; --dia-seam:#E9DFC6; --dia-lit-edge:#E9DFC6; --dia-pin-edge:#55492F; --dia-first:#7C5E27; --dia-name:#2B1D12; --dia-focus:#B36B0B; }
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night']{ --dia-wood:#241A12; --dia-lit:#56632E; --dia-ink:#EFE4CB; --dia-seam:#7A6850; --dia-lit-edge:#EFE4CB; --dia-pin-edge:#A8977B; --dia-first:#8A6A2E; --dia-name:#EFE4CB; --dia-focus:#F2A23A; }
+:root[data-arbor2][data-theme='plateau']{ --dia-wood:#46512A; --dia-lit:#6D7C3C; --dia-ink:#F6EEDA; --dia-seam:#E9DFC6; --dia-lit-edge:#E9DFC6; --dia-pin-edge:#55492F; --dia-first:#7C5E27; --dia-name:#2B1D12; --dia-focus:#B36B0B; --dia-open:#4E6120; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night']{ --dia-wood:#241A12; --dia-lit:#56632E; --dia-ink:#EFE4CB; --dia-seam:#7A6850; --dia-lit-edge:#EFE4CB; --dia-pin-edge:#A8977B; --dia-first:#8A6A2E; --dia-name:#EFE4CB; --dia-focus:#F2A23A; --dia-open:#A8BC62; }
 
 /* the panel is gone: the diamonds sit on the room */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip:has(> .wz-reorg-rail[data-pergola]){ background:transparent; border-color:transparent; box-shadow:none; overflow:visible; }
@@ -33,9 +33,9 @@
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors, .wz-strip-foot .wz-strip-section){ padding:11px 0; }
 /* THE BREAK (Nick, Dec 4: Projects, Pages, Boards, then Journal and Shelf): on the diamonds it is half a diamond of room and no line */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-rail-break{ display:block; height:22px; margin:0; background:none; }
-/* hover is not an act: it lifts a shade; the open one is lit */
+/* hover is not an act: it lifts a shade; the open one is an outline (49-rail-menu-options.css) */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):hover{ background:color-mix(in srgb, var(--dia-wood) 70%, var(--dia-lit)); }
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item)[aria-pressed='true']{ background:var(--dia-lit); border:2px solid var(--dia-lit-edge); }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item)[aria-pressed='true']{ background:transparent; border:2px solid var(--dia-open); }
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-strip-item, .wz-reorg-pin):focus-visible{ outline:3px solid var(--dia-focus); outline-offset:-4px; z-index:2; }
 /* the icon stands upright in its diamond */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-glyph{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; transform:rotate(-45deg); color:var(--dia-ink); -webkit-text-fill-color:var(--dia-ink); font-size:18px; }

@@ -17,6 +17,7 @@ import path from 'node:path';
 process.env.WS_REORG = '1';
 process.env.WS_ANON = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { oldSign } = await import('../menu-at.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 500)}]`}`); };
@@ -30,7 +31,7 @@ await withHarness(async (app) => {
   const dir = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'chart-tab');
   fs.mkdirSync(dir, { recursive: true });
   let seq = 0;
-  const press = async (sel, wait = 500) => {
+  const press = async (sel, wait = 500) => { { const by = await oldSign(app, sel); if (by !== null) return by; }   /* NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs) */
     const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     if (!p) return false;
     await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait);

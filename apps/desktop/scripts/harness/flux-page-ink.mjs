@@ -214,7 +214,9 @@ await withHarness(async (app) => {
   // must clear the floor once chosen, in Flux dark.
   {
     const T = '[flux/dark unframed]';
-    await freshPage(app, 'flux', 'dark', { width: 800, id: 'fpi-p3' });
+    // SUCCESSOR (TRUST, Dec 26: the desk stands from 640 px since L124, so the narrow layout this asks for lives under 640). As it stood, verbatim:
+    //> await freshPage(app, 'flux', 'dark', { width: 800, id: 'fpi-p3' });
+    await freshPage(app, 'flux', 'dark', { width: 620, id: 'fpi-p3' });
     const swatchCount = await app.evalJs("document.querySelectorAll('.mode-swatch').length");
     ok(`${T} (premise) the unframed pen bar shows its 3 ink swatches`, swatchCount === 3, JSON.stringify({ swatchCount }));
     for (let i = 0; i < swatchCount; i += 1) {

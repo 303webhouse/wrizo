@@ -97,7 +97,11 @@ for (const theme of THEMES) {
       ok(`S4 ${tag} a source she filled, opened from the list, shows its boxes and leaves her caret in her Page`, !!d2 && d2.boxes >= 10 && d2.caret === -1 && stays, { d2, stays });
       // a Card of hers that is no source, docked as her Boards' list docks one
       await js(`(() => { window.wrizoCreateJournalPage({ id: 'sb-b', pageType: 'board', origin: 'loose', text: 'Ideas', boxes: [{ id: 'plain-card', kind: 'text', x: 40, y: 40, w: 260, h: 120, z: 1, text: 'A lamp is a promise.' }] }); window.wrizoFlushNow(); localStorage.setItem('wrizo-link-dock', JSON.stringify({ sb: { entryId: 'sb-b', boxId: 'plain-card' } })); return true; })()`);
-      await open('sb');
+      // SUPERSEDED (TUTOR-B, Dec 26, the dissertation walk: a press on a tab leaves a docked Card for that tab, and `open` presses Sources. The Card is read as the Page brings it back, with no press). As it stood:
+      //> await open('sb');
+      await js(`localStorage.setItem('wrizo-mode-page-sb', 'drafting'); location.hash = '#/page/sb'; null`); await app.reload();
+      await app.waitFor("!!document.querySelector('.wz-link-dock') && !document.querySelector('.wz-splash')", { label: 'the Card as the page sb brings it back', timeout: 25000 }).catch(() => {});
+      await sleep(900);
       const d3 = await js(DOCK);
       ok(`S5 ${tag} a Card that is no source stays a reader: no boxes`, !!d3 && d3.boxes === 0 && d3.says.includes('A lamp is a promise.'), d3);
     }, {});

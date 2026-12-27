@@ -1,6 +1,8 @@
 /* THE TITLE PAGE'S TEMPLATE BUTTONS AND SHEETS (PRESETS-B; components/TitleTemplates.tsx). Plain dress for now: the Wrizors draw the buttons after Fable reads the tip.
    The buttons lie OVER the empty page and take no room in it; only they take a press, so a press anywhere else goes to the page. */
 .wz-templates{ position:absolute; inset:0; display:flex; justify-content:center; align-items:flex-start; padding-top:9em; pointer-events:none; z-index:2; }
+/* (a dissertation walk, Dec 26: "end of Section 8" stood across Import References): where the Section has a foot to the Sections beside it, the offers stand below it */
+.wz-ink-sheet:has(> [data-part-foot]) > .wz-templates, .wz-ink-sheet:has([data-part-foot]) .wz-templates{ padding-top:11.5em; }
 .wz-templates-box{ pointer-events:auto; display:flex; flex-direction:column; align-items:stretch; gap:.55em; min-width:15em; max-width:90%; }
 .wz-templates-btn{ font:inherit; font-size:.8em; color:var(--ink-on-paper); background:transparent; border:1px solid color-mix(in srgb, var(--ink-on-paper) 35%, transparent); border-radius:0; padding:.3em 1em; cursor:pointer; }
 .wz-templates-btn:hover, .wz-templates-btn:focus-visible{ border-color:var(--ink-on-paper); }

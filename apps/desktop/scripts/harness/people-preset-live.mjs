@@ -13,6 +13,7 @@
 //
 // Run:  node apps/desktop/scripts/harness/people-preset-live.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
+import { oldSign } from '../menu-at.mjs';
 const { hasPresetSquare } = await import('./presets-b/board-door.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -37,7 +38,7 @@ await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 12000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
   // a REAL pointer: the control is seen and nothing covers its middle
-  const press = async (sel, wait = 500) => {
+  const press = async (sel, wait = 500) => { { const by = await oldSign(app, sel); if (by !== null) return by; }   /* NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs) */
     const at = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`);
     if (!at) return false;
     await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(wait);

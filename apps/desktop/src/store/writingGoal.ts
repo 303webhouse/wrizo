@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { countLineEquivalents } from './lineEquivalents';
 import { readLead, readMarks, removeMarkers } from './markRuns';
 import { wordsOnly } from '../reorg/footnotes';
 import { withFigureWords } from './wordCount';
+import { LEAST_LINES, LEAST_WORDS } from '../nomad/progressMath';
+import { NEW_LAND } from '../nomad/newLand';
 
 // CD1 S6 — the goal system's one writer-level target. A tiny
 // module-level store, the EXACT shape of store/forwardLock.ts (KEY
@@ -42,6 +44,13 @@ function load(): WritingGoal | null {
     return DEFAULT_GOAL;
   }
 }
+
+// IN NOMAD A GOAL IS A PAGE AT THE LEAST (Nick, Dec 26, 6:02 pm: "I'm also good with a minimum number goal that can be set in Nomad like 250 words"): each one brings a constellation or a walk of its own, and none comes twice until all have been. A smaller goal of hers stays as she saved
+// it and counts again in every other theme.
+export const leastGoal = (theme: string | null, unit: GoalUnit): number => (NEW_LAND && theme === 'nomad' ? (unit === 'words' ? LEAST_WORDS : LEAST_LINES) : 1);
+const inTheme = (g: WritingGoal | null, theme: string | null): WritingGoal | null => (g && g.n < leastGoal(theme, g.unit) ? { ...g, n: leastGoal(theme, g.unit) } : g);
+/** What she typed as a goal: a whole number above nothing and not under this theme's least; anything else clears it. */
+export function goalFrom(draft: string, unit: GoalUnit, theme: string | null): WritingGoal | null { const n = Number(draft); return Number.isFinite(n) && n > 0 ? inTheme({ n: Math.round(n), unit }, theme) : null; }
 
 let current: WritingGoal | null = load();
 const subs = new Set<(v: WritingGoal | null) => void>();
@@ -111,7 +120,8 @@ export function useWritingGoal(): WritingGoal | null {
     setValue(effective());
     return () => { subs.delete(fn); };
   }, []);
-  return value;
+  const theme = typeof document === 'undefined' ? null : document.documentElement.getAttribute('data-theme');
+  return useMemo(() => inTheme(value, theme), [value, theme]);
 }
 
 /** Words the writer wrote: line tokens and emphasis markers are not words, neither is a lone mark like "—", and neither is a footnote (its marker and its note line). */

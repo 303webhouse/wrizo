@@ -17,6 +17,12 @@
 // Run: WS_BOX_TURN=<token> node scripts/harness/arrival-signin-walk.mjs   (from apps/desktop)
 import { withHarness } from '../runtime-verify.mjs';
 
+// SUCCESSOR (TRUST, Dec 26: Sign Out is in the Desk menu now, so the menu is opened first)
+const signOut = async (app) => {
+  if (!(await app.evalJs("!!document.querySelector('[data-dots-signout]')"))) { await app.click('\u22EF'); await new Promise((r) => setTimeout(r, 300)); }
+  await app.evalJs("document.querySelector('[data-dots-signout]').click()");
+};
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 // Printed as each check runs, so a failure part-way through still shows everything that came before it.
@@ -65,7 +71,9 @@ await withHarness(async (app) => {
     true;
   `);
   const t0 = Date.now();
-  await app.click('Sign Out');
+  // SUCCESSOR (TRUST, Dec 26: Sign Out is in the Desk menu now, so the menu is opened first). As it stood, verbatim:
+  //> await app.click('Sign Out');
+  await signOut(app);
   await sleep(300);
   const btnText = await app.evalJs(`[...document.querySelectorAll('button')].map((b) => b.textContent).filter((x) => /Sign/.test(x)).join('|')`);
   ok('(W0b) the button says "Signing out…" at once (never does nothing)', /Signing out/.test(btnText), btnText);
@@ -78,7 +86,9 @@ await withHarness(async (app) => {
   await app.evalJs('window.__stall = false; true;');
 
   // 1. Sign out is refused, with the sheet.
-  await app.click('Sign Out');
+  // SUCCESSOR (TRUST, Dec 26: Sign Out is in the Desk menu now, so the menu is opened first). As it stood, verbatim:
+  //> await app.click('Sign Out');
+  await signOut(app);
   // (TRUST, Dec 22: the stalled push of step 0b is still under way, and sign-out now waits for it up to its cap, so the sheet comes at the cap. The line as it stood: await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { label: 'blocked sheet shown' });)
   await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { timeout: 12000, label: 'blocked sheet shown' });
   const body = await app.evalJs(`document.querySelector('.wz-logout-sheet-body')?.textContent || ''`);
@@ -102,7 +112,9 @@ await withHarness(async (app) => {
   ok('(W5) Esc means stay: the sheet closes and the writer is still signed in', stillIn === true, '');
 
   // 3. Sign out anyway: two steps.
-  await app.click('Sign Out');
+  // SUCCESSOR (TRUST, Dec 26: Sign Out is in the Desk menu now, so the menu is opened first). As it stood, verbatim:
+  //> await app.click('Sign Out');
+  await signOut(app);
   // (TRUST, Dec 22: the same. The line as it stood: await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { label: 'sheet again' });)
   await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { timeout: 12000, label: 'sheet again' });
   // ITEM word-diet (Fable, review fix) — click by class, not text (logoutAnyway).

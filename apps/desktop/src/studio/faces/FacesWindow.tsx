@@ -1,0 +1,245 @@
+// FACES: THE WINDOW (INK; Fable's cast\brief.md, sections 3 and 4, and the grown kit's trial page). A window, not a tray: whole people walk in; she presses the one who comes closest and they stand large at the left;
+// she presses what is wrong on them and the choices, at the right, are them with each nose. The words above the choices do the same for a hand that would rather press a word, and for the keyboard; a long list is
+// sorted under a row of small words. Face and Whole are two looks at the same person. Age is the only slider.
+// Everything it decides is walk.ts; the drawing is people/cast.js and figure.js, as given. Nothing is kept here but what she Keeps.
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
+import { tabRound, useHeldFocus } from '../../reorg/exportShell';
+import { faceValue } from '../../store/keptPerson';
+import { whisperLine } from '../../store/voiceWall';
+import type { DiceUndo } from '../dice/host';
+import { draw, INNER, places, type Hand, type Light, type Who } from '../../people/cast';
+import { drawFigure, figurePlaces } from '../../people/figure';
+import { holdUndo } from './keptUndo';
+import { choicesFor, frameOf, howMany, isChosen, partsFor, say, sortOrder, walkIn, walkNear, wholeAt, WORLDS, years, type Choice, type Cut, type Look, type Part, type PartDef, type World } from './walk';
+import { paintSoon } from './paintQueue';
+import { hintsOf } from './cardHints';
+import type { FacesAsk } from './askFaces';
+import { closeFaces } from './askFaces';
+import '../../styles/70-faces.css';
+
+const PART_WORD: Record<Part, DeskTermId> = {
+  hair: 'facesHair', hairInk: 'facesHairColor', head: 'facesHead', eyes: 'facesEyes', iris: 'facesEyeColor', brows: 'facesBrows', nose: 'facesNose', mouth: 'facesMouth', beard: 'facesBeard', skin: 'facesSkin', weight: 'facesWeight',
+  mood: 'facesMood', ear: 'facesEars', hats: 'facesHats', glasses: 'facesGlasses', jewels: 'facesJewels', marks: 'facesMarks', more: 'facesMore', top: 'facesClothes', coat: 'facesCoats', bottom: 'facesBottoms', shoes: 'facesShoes',
+  held: 'facesInHand', worn: 'facesWorn', pose: 'facesPose', posture: 'facesPosture', chair: 'facesChair',
+};
+const WORLD_WORD: Record<World, DeskTermId> = { any: 'facesAnyone', today: 'facesToday', noir: 'facesNoir', road: 'facesRoad', west: 'facesWest', space: 'facesSpace' };
+/** a sort's word: a world or "little or none" is the app's word; any other is the kit's own */
+const SORT_WORD: Record<string, DeskTermId> = { ...WORLD_WORD, None: 'facesLittle' };
+const LIGHTS: ReadonlyArray<[Light, DeskTermId, string]> = [
+  ['day', 'facesDay', '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/>'],
+  ['moon', 'facesMoon', '<path d="M19.5 14.3A8 8 0 1 1 9.7 4.5a6.4 6.4 0 0 0 9.8 9.8z"/>'],
+  ['noir', 'facesNoir', '<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor"/>'],
+  ['candle', 'facesCandle', '<path d="M12 3.2c2.6 2.7 3.6 4.4 3.6 6.1a3.6 3.6 0 0 1-7.2 0c0-1.7 1-3.4 3.6-6.1z"/><path d="M9.3 14.5h5.4v6.3H9.3z"/>'],
+];
+const stop = (e: SyntheticEvent) => e.stopPropagation();   // a window over the app: no press of hers reaches the Board or the Page under it
+
+interface Drawn { who: Who; light: Light; hand: Hand; zoom?: number | null; whole?: boolean; cut?: Cut | null; now?: boolean }
+/** one person on a canvas that keeps its box; drawn again when they, the light or the box changes. `now`: the large one is drawn at once; the many wait their turn (paintQueue.ts) */
+function Face({ who, light, hand, zoom = null, whole = false, cut = null, now = false }: Drawn) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [box, setBox] = useState<[number, number]>([0, 0]);
+  useLayoutEffect(() => {
+    const el = ref.current?.parentElement;
+    if (!el) return undefined;
+    const see = () => { const w = el.clientWidth, h = el.clientHeight; setBox((b) => (b[0] === w && b[1] === h ? b : [w, h])); };
+    see();
+    const ro = new ResizeObserver(see);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    const cv = ref.current, [bw, bh] = box;
+    if (!cv || !bw || !bh) return undefined;
+    const paint = () => {
+      const d = Math.min(3, window.devicePixelRatio || 1), w = Math.max(1, Math.round(bw * d)), h = Math.max(1, Math.round(bh * d));
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const c = cv.getContext('2d');
+      if (!c) return;
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, w, h);
+      if (hand !== 'novel') {   // a hand with a paper of its own stands each person on it (the linocut; the pen and ink to come, on white: Fable, Dec 26, 9:35)
+        const its = INNER.handOf(hand), paper = its.paper?.(who, { light });
+        if (paper) its.paintGround?.(c, 0, 0, w, h, paper);
+      }
+      if (whole) drawFigure(c, who, { ...wholeAt(who, w, h, cut, hand), light, hand }); else draw(c, who, { ...frameOf(w, h, zoom), light, hand });
+    };
+    if (now) { paint(); return undefined; }
+    return paintSoon(cv, paint);
+  }, [who, light, hand, zoom, whole, cut, box, now]);
+  return <canvas ref={ref} aria-hidden="true" />;
+}
+
+/** arrows move among a grid's buttons (roving: one stop for Tab) */
+function arrows(e: KeyboardEvent<HTMLDivElement>): void {
+  const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, up = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+  if (!by && !up) return;
+  const grid = e.currentTarget, all = [...grid.querySelectorAll<HTMLElement>(':scope > button')], at = all.indexOf(document.activeElement as HTMLElement);
+  if (at < 0) return;
+  e.preventDefault();
+  const top = all[0]!.offsetTop, across = Math.max(1, all.filter((b) => b.offsetTop === top).length);
+  const to = all[Math.max(0, Math.min(all.length - 1, at + by + up * across))]!;
+  to.focus();
+}
+
+export function FacesWindow({ ask }: { ask: FacesAsk }) {
+  const { t } = useDeskLexicon();
+  const win = useRef<HTMLDivElement>(null);
+  useHeldFocus(win, 'faces');
+  const hand: Hand = ask.hand ?? 'novel';
+  const [seed, setSeed] = useState(() => (Math.random() * 1e6) | 0);
+  const [chosen, setChosen] = useState<Who>({});   // what she picked by hand: it stays on the next throw
+  const [from] = useState(() => ({ seed, said: ask.card ? hintsOf(ask.card.words) : {} }));   // what the Card says sets where the first throw begins, and only that one
+  const [who, setWho] = useState<Who | null>(null);   // null: they walk in
+  const [look, setLook] = useState<Look>('face');
+  const [world, setWorld] = useState<World>('any');
+  const [parts, setParts] = useState<Record<Look, Part>>({ face: 'nose', whole: 'top' });
+  const [sorts, setSorts] = useState<Partial<Record<Part, string>>>({});
+  const [light, setLight] = useState<Light>('day');
+  const [hint, setHint] = useState(true);
+  const [spot, setSpot] = useState<{ x: number; y: number; r: number; n: number } | null>(null);
+  const [room, setRoom] = useState<[number, number]>([0, 0]);
+  const walkBox = useRef<HTMLDivElement>(null);
+  const big = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const el = walkBox.current;
+    if (!el) return undefined;
+    const see = () => setRoom([el.clientWidth, el.clientHeight]);
+    see();
+    const ro = new ResizeObserver(see);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [who === null]);
+  useEffect(() => {
+    if (!spot) return undefined;
+    const timer = window.setTimeout(() => setSpot(null), 900);
+    return () => window.clearTimeout(timer);
+  }, [spot]);
+  // KEEP: into their Card (the window shuts, and one Ctrl + Z takes it back), or a new Person (the window stays, "Kept · Undo", and the next Roll begins fresh)
+  const [kept, setKept] = useState<{ sig: string; undo: DiceUndo } | null>(null);
+  const keep = ask.keep?.();
+  const isHeld = !!kept && !!who && kept.sig === JSON.stringify(faceValue(who));
+  const shut = () => { closeFaces(); const show = kept?.undo.show; if (show) window.setTimeout(show, 0); };   // the new Person's Card opens as the window goes
+  const keepThem = () => {
+    const k = ask.keep?.();
+    if (!k || !who) return;
+    const value = faceValue(who), undo = k.press(value);
+    if (k.here) { closeFaces(); holdUndo(undo); whisperLine(t('facesKeptSaid')); return; }
+    setKept({ sig: JSON.stringify(value), undo });
+    setChosen({});
+  };
+  const takeBack = () => { kept?.undo(); setKept(null); big.current?.focus({ preventScroll: true }); };
+  const grid = howMany(room[0], room[1], look);
+  const walk = !room[0] ? [] : seed === from.seed ? walkNear(seed, from.said, chosen, grid.n, world) : walkIn(seed, chosen, grid.n, world);
+  const list = who ? partsFor(look, who) : [];
+  const now: PartDef | undefined = list.find((p) => p.id === parts[look]) ?? list[0];
+  const all: Choice[] = who && now ? choicesFor(who, now) : [];
+  // a long list stands under its sorts (Short, Long, Tied ...; the worlds of the clothes): the one that holds what they wear is open
+  const own = [...new Set(all.map((c) => c.sort ?? '').filter(Boolean))];
+  const sorted = own.length > 1 && all.length > 14;
+  const kinds = sortOrder(sorted && all.some((c) => !c.sort) ? [...own, ''] : own);
+  const wornSort = all.find((c) => c.on)?.sort ?? (all.some((c) => c.on) ? '' : kinds[0]);
+  const open = now && sorts[now.id] !== undefined && kinds.includes(sorts[now.id]!) ? sorts[now.id]! : wornSort;
+  const choices = sorted ? all.filter((c) => (c.sort ?? '') === open) : all;
+  const on = Math.max(0, choices.findIndex((c) => c.on));
+  const roll = () => { setSeed((s) => s + 1); setWho(null); };
+  const startOver = () => { setChosen({}); setSeed((s) => s + 1); };
+  const take = (w: Who) => { setWho(w); window.setTimeout(() => big.current?.focus({ preventScroll: true }), 0); };
+  const choose = (p: Part) => { setParts((x) => ({ ...x, [look]: p })); setHint(false); };
+  const placesOn = (w: Who, width: number, height: number) => (look === 'whole' ? figurePlaces(w, { ...wholeAt(w, width, height, null, hand), hand }) : places(w, frameOf(width, height)));
+  const pressFace = (e: MouseEvent<HTMLButtonElement>) => {
+    if (!who || e.detail === 0) return;   // a key's press: the words are her way
+    const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, spots = placesOn(who, r.width, r.height) as Record<string, number[] | undefined>;
+    const at = (p: PartDef) => (p.spot ? spots[p.spot] ?? (p.spot === 'top' ? spots.coat : undefined) : undefined);
+    let best: PartDef | null = null, near = 1e9;
+    for (const p of list) { const s = at(p); if (!s) continue; const d = Math.hypot(x - s[0]!, y - s[1]!) / s[2]!; if (d < near) { near = d; best = p; } }
+    if (!best) return;
+    choose(best.id);
+    const s = at(best)!;
+    setSpot({ x: s[0]!, y: s[1]!, r: s[2]!, n: Date.now() });
+  };
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); return; }
+    e.stopPropagation();
+    if (kept && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); takeBack(); return; }
+    if (e.key === 'Tab') tabRound(e, win.current);
+  };
+  return createPortal(
+    <div className="wz-faces-over" onClick={stop} onMouseDown={stop} onPointerDown={stop} onDoubleClick={stop} onContextMenu={stop}>
+      <div ref={win} className="wz-faces" data-faces-window="" data-view={who ? 'one' : 'walk'} data-look={look} role="dialog" aria-label={t('facesDoor')} tabIndex={-1} onKeyDown={onKey}>
+        <header className="wz-faces-head">
+          <b>{t('facesDoor')}</b>
+          <span className="wz-faces-seg" role="group" aria-label={t('facesLook')}>
+            {(['face', 'whole'] as const).map((l) => <button key={l} type="button" data-faces-look={l} aria-pressed={look === l} onClick={() => setLook(l)}>{t(l === 'face' ? 'facesFace' : 'facesWhole')}</button>)}
+          </span>
+          <button type="button" className="wz-faces-x" data-faces-close="" aria-label={t('facesClose')} title={t('facesClose')} onClick={shut}>✕</button>
+        </header>
+        {!who ? (
+          <div className="wz-faces-walk">
+            <div className="wz-faces-ask">
+              <p>{t('facesWho')}<small>{t(Object.keys(chosen).length ? 'facesHeld' : 'facesWhoSub')}</small></p>
+              <span className="wz-faces-worlds" role="group" aria-label={t('facesWorld')}>
+                {WORLDS.map((w) => <button key={w} type="button" className="wz-faces-chip" data-faces-world={w} aria-pressed={world === w} onClick={() => { setWorld(w); setSeed((s) => s + 1); }}>{t(WORLD_WORD[w])}</button>)}
+                {Object.keys(chosen).length > 0 && <button type="button" className="wz-faces-chip" data-faces-over="" onClick={startOver}>{t('facesStartOver')}</button>}
+              </span>
+            </div>
+            <div className="wz-faces-walkbox" ref={walkBox}>
+              <div className="wz-faces-nine" data-faces-walk="" role="group" aria-label={t('facesWho')} style={{ gridTemplateColumns: `repeat(${grid.across}, 1fr)`, gridTemplateRows: `repeat(${grid.rows}, 1fr)` }} onKeyDown={arrows}>
+                {walk.map((w, i) => <button key={`${seed}-${world}-${i}`} type="button" className="wz-faces-face" data-faces-person={i} tabIndex={i === 0 ? 0 : -1} aria-label={say(w)} onClick={() => take(w)}><Face who={w} light={light} hand={hand} whole={look === 'whole'} /></button>)}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="wz-faces-one">
+            <div className="wz-faces-left">
+              <button ref={big} type="button" className="wz-faces-stage" data-faces-big="" data-look={look} aria-label={say(who)} onClick={pressFace}>
+                <Face who={who} light={light} hand={hand} whole={look === 'whole'} now />
+                {hint && <span className="wz-faces-hint">{t('facesPress')}</span>}
+                {spot && <i key={spot.n} className="wz-faces-spot" style={{ left: spot.x, top: spot.y, width: spot.r * 2, height: spot.r * 2 }} />}
+              </button>
+              {ask.card?.name && <p className="wz-faces-said" data-faces-said=""><b>{ask.card.name}</b>{ask.card.line && <span>{ask.card.line}</span>}</p>}
+            </div>
+            <div className="wz-faces-side">
+              <div className="wz-faces-parts" role="group" aria-label={t('facesParts')}>
+                {list.map((p) => <button key={p.id} type="button" className="wz-faces-chip" data-faces-part={p.id} aria-pressed={now?.id === p.id} data-held={isChosen(p, chosen) || undefined} onClick={() => choose(p.id)}>{t(PART_WORD[p.id])}</button>)}
+              </div>
+              {sorted && now && (
+                <div className="wz-faces-sorts" role="group" aria-label={t(PART_WORD[now.id])}>
+                  {kinds.map((k) => <button key={k || 'anywhere'} type="button" className="wz-faces-chip" data-faces-sort={k} aria-pressed={open === k} onClick={() => setSorts((s) => ({ ...s, [now.id]: k }))}>{k === '' ? t('facesAnywhere') : SORT_WORD[k] ? t(SORT_WORD[k]!) : k}</button>)}
+                </div>
+              )}
+              {now && (
+                <div className="wz-faces-picks" data-faces-picks={now.id} data-look={look} role="group" aria-label={t(PART_WORD[now.id])} onKeyDown={arrows}>
+                  {choices.map((c, i) => {
+                    const name = now.id === 'weight' ? t(c.name as DeskTermId) : c.name;
+                    return <button key={`${now.id}-${c.key}`} type="button" className="wz-faces-face" data-faces-pick={c.key} tabIndex={i === on ? 0 : -1} aria-pressed={c.on} aria-label={name} title={name}
+                      onClick={() => { setWho(c.who); setChosen((h) => ({ ...h, ...c.set })); }}>
+                      <span className="wz-faces-pic"><Face who={c.who} light={light} hand={hand} whole={look === 'whole'} cut={look === 'whole' ? now.cut ?? null : null} zoom={look === 'face' ? now.close ?? null : null} /></span>
+                      <span className="wz-faces-name" aria-hidden="true">{name}</span>
+                    </button>;
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+        <footer className="wz-faces-foot">
+          {who && <label className="wz-faces-age"><span>{t('facesAge')}</span>
+            <input type="range" min={0} max={1} step={0.01} data-faces-age="" value={who.age ?? 0.5} aria-valuetext={String(years(who.age ?? 0.5))} onChange={(e) => { const age = Number(e.target.value); setWho((w) => (w ? { ...w, age } : w)); setChosen((h) => ({ ...h, age })); }} />
+            <output>{years(who.age ?? 0.5)}</output>
+          </label>}
+          <div className="wz-faces-lights" role="group" aria-label={t('facesLight')}>
+            {LIGHTS.map(([id, word, sign]) => <button key={id} type="button" className="wz-faces-light" data-faces-light={id} aria-pressed={light === id} aria-label={t(word)} title={t(word)} onClick={() => setLight(id)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: sign }} /></button>)}
+          </div>
+          <span className="wz-faces-rest" />
+          <button type="button" className="wz-faces-btn" data-faces-roll="" onClick={roll}>{t('facesRoll')}</button>
+          {keep && who && (isHeld
+            ? <span className="wz-faces-kept" data-faces-kept="">{t('diceSilKept')}<button type="button" className="wz-faces-btn" data-faces-undo="" onClick={takeBack}>{t('diceUndo')}</button></span>
+            : <button type="button" className="wz-faces-btn wz-faces-keep" data-faces-keep={keep.here ? 'here' : 'new'} onClick={keepThem}>{t(keep.here ? 'diceSilKeep' : 'diceSilKeepNew')}</button>)}
+        </footer>
+      </div>
+    </div>,
+    document.body,
+  );
+}

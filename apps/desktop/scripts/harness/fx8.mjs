@@ -24,7 +24,9 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const LAPTOP_W = 1280;
-const LEGACY_W = 900;
+// SUCCESSOR (TRUST, Dec 26: the desk stands from 640 px since L124, so the narrow layout this asks for lives under 640). As it stood, verbatim:
+//> const LEGACY_W = 900;
+const LEGACY_W = 620;
 
 const freshDesk = async (app, width = 1400, height = 900) => {
   await app.goto('/');

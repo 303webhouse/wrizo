@@ -86,13 +86,16 @@ try {
         await ev(`document.querySelector('[data-reorg-rail] [data-category="journal"]')?.click(); null`);
         await app.waitFor(`!!document.querySelector('${PANEL}')`, { label: 'the pop-out', timeout: 8000 }).catch(() => {});
         await sleep(1500);
-        const pop = await ev(`(() => { const p = document.querySelector('${PANEL}'); const r = p?.getBoundingClientRect(); const s = document.querySelector('.mode-page, .forward-only-editor')?.getBoundingClientRect(); return { w: r ? Math.round(r.width) : 0, right: r ? Math.round(r.right) : 0, pageLeft: s ? Math.round(s.left) : 0 }; })()`);
+        //> (FIX, Dec 26, Nick's yes: at a middle size a list of the rail lies over the Page's margin, in every look. As it stood:) const pop = await ev(`(() => { const p = document.querySelector('${PANEL}'); const r = p?.getBoundingClientRect(); const s = document.querySelector('.mode-page, .forward-only-editor')?.getBoundingClientRect(); return { w: r ? Math.round(r.width) : 0, right: r ? Math.round(r.right) : 0, pageLeft: s ? Math.round(s.left) : 0 }; })()`);
+        const pop = await ev(`(() => { const p = document.querySelector('${PANEL}'); const r = p?.getBoundingClientRect(); const s = document.querySelector('.mode-page, .forward-only-editor')?.getBoundingClientRect(); const words = document.querySelector('.mode-page .forward-only-editor')?.getBoundingClientRect(); return { w: r ? Math.round(r.width) : 0, right: r ? Math.round(r.right) : 0, pageLeft: s ? Math.round(s.left) : 0, wordsLeft: words ? Math.round(words.left) : 0 }; })()`);
         const after = await ev(pageBox);
         ok(wide
           ? `[${theme.name}, ${W}] the Notes pop-out is a 400 px strip, ends before the page begins, and the page's rect is the same open and closed (there is room, so the page gives no ground)`
-          : `[${theme.name}, ${W}] the Notes pop-out is the 300 px strip it was and ends before the page begins (the page may give way from the rail's side, as the rule allows)`,
+          //> (the same. As it stood:) : `[${theme.name}, ${W}] the Notes pop-out is the 300 px strip it was and ends before the page begins (the page may give way from the rail's side, as the rule allows)`,
+          : `[${theme.name}, ${W}] the Notes pop-out is the 300 px strip it was and ends before her words begin (at a middle size it lies over the Page's margin; the Page may give way from the rail's side)`,
           wide ? pop.w >= 390 && pop.w <= 410 && pop.right <= pop.pageLeft && !!before && J(before) === J(after)
-               : pop.w >= 280 && pop.w <= 300 && pop.right <= pop.pageLeft, { pop, before, after });
+               //> (the same. As it stood:) : pop.w >= 280 && pop.w <= 300 && pop.right <= pop.pageLeft, { pop, before, after });
+               : pop.w >= 280 && pop.w <= 300 && pop.right <= pop.wordsLeft, { pop, before, after });
       }
     }
     await app.emulateDpr(1, 2560, 1250);

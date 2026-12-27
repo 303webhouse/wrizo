@@ -35,6 +35,8 @@ export interface QueueStorage {
 }
 
 export const WAITING_KEY_PREFIX = 'wrizo.mobile.waiting.';
+/** Where she was on the phone's Note, for ten minutes (PhoneNote.tsx): under her account, on this phone only; it goes at her sign-out with what waits. */
+export const NOTE_KEY_PREFIX = 'wrizo.mobile.note.';
 /** The one other thing kept with the queue: which account the waiting notes are tagged with, so a phone with no signal still knows whose notes it holds. An id only; it goes with the notes at sign-out. */
 export const ACCOUNT_POINTER_KEY = 'wrizo.mobile.account';
 /** The desk's theme as the account last said it, kept for no signal (mobile/dress.ts). Tagged with the account; it goes at sign-out. */
@@ -131,6 +133,7 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
 /** One account signs out (TRUST, piece D): her waiting notes go, with the pointer and the kept theme; another account's notes wait for it. */
 export function wipeWaitingOf(storage: QueueStorage, account: string): void {
   storage.removeItem(keyOf(account));
+  storage.removeItem(NOTE_KEY_PREFIX + account);
   storage.removeItem(ACCOUNT_POINTER_KEY);
   storage.removeItem(PHONE_THEME_KEY);
 }
@@ -140,7 +143,7 @@ export function wipeAllWaiting(storage: QueueStorage): void {
   const doomed: string[] = [];
   for (let i = 0; i < storage.length; i += 1) {
     const k = storage.key(i);
-    if (k && k.startsWith(WAITING_KEY_PREFIX)) doomed.push(k);
+    if (k && (k.startsWith(WAITING_KEY_PREFIX) || k.startsWith(NOTE_KEY_PREFIX))) doomed.push(k);
   }
   for (const k of doomed) storage.removeItem(k);
   storage.removeItem(ACCOUNT_POINTER_KEY);

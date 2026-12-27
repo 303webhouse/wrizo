@@ -3,6 +3,7 @@ import { useWritingSession } from './WritingSession';
 import { useThemePrefs } from '../store/themePrefs';
 import { useTheme } from '../store/theme';
 import { fadeOutSeconds } from '../store/fluxReadouts';
+import { letterPressed } from '../store/lastKey';
 
 // Mode-aware editor (Phase 2) — the push-back-to-writing engine. The richer
 // successor to useChromeFade's binary recede, matching the prototype
@@ -154,6 +155,7 @@ export function useChromeDissolve({
 
   // A forward keystroke means writing: recede fast, then arm the 3-minute return.
   const noteWrite = useCallback(() => {
+    letterPressed();
     if (fade === 'off') return; // Fade:off — chrome stays fully surfaced, always
     clearTimer();
     slow.current = false;

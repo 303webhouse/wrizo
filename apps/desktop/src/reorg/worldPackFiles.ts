@@ -13,6 +13,7 @@ import { worldBoardsOf } from '../store/worldRoomStore';
 import { cardKey, familySvg, mapTitle, packBoards, packSource, type PackBoard, type PackWords } from '../store/worldPack';
 import type { DocxPart } from '../store/proseDoc';
 import { putFigures, type Art, type OutFigure } from '../store/figureOut';
+import { faceOf } from '../store/keptPerson';
 import { keptFaces, keptWorld, picturesNeeded, PICTURES, SIDECAR, worldNotes, type FolderInput } from '../store/worldFolder';
 import { fileUrl } from '../store/files';
 import type { CardValue } from '../types';
@@ -165,18 +166,27 @@ async function pictureBytes(ref: string): Promise<{ data: Uint8Array; ext: strin
   } catch { return null; }
 }
 
-/** A kept Silhouette as a picture on white, or null where this copy cannot draw it. The drawing's own code loads only now. */
+/** A kept Silhouette, or a kept Face, as a picture on white, or null where this copy cannot draw it. The drawing's own code loads only now. */
 async function facePicture(value: CardValue): Promise<Uint8Array | null> {
   try {
-    const [{ lineSvg }, { personOfKept }] = await Promise.all([import('../studio/people/draw'), import('../studio/people/kept')]);
-    const person = personOfKept(value);
-    if (!person) return null;
-    const url = URL.createObjectURL(new Blob([lineSvg([person])], { type: 'image/svg+xml' }));
+    let url: string;
+    const face = faceOf(value);
+    if (face) {
+      const drawn = await (await import('../studio/faces/faceBitmap')).faceUrl(face, 'large');
+      if (!drawn) return null;
+      url = URL.createObjectURL(await (await fetch(drawn)).blob());   // its own address: this one is let go below, the drawn one is kept for the screen
+    } else {
+      const [{ lineSvg }, { personOfKept }] = await Promise.all([import('../studio/people/draw'), import('../studio/people/kept')]);
+      const person = personOfKept(value);
+      if (!person) return null;
+      url = URL.createObjectURL(new Blob([lineSvg([person])], { type: 'image/svg+xml' }));
+    }
     try {
       const image = new Image();
       await new Promise<void>((done, fail) => { image.onload = () => done(); image.onerror = () => fail(new Error('silhouette')); image.src = url; });
       const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth * 2; canvas.height = image.naturalHeight * 2;
+      const by = face ? 1 : 2;
+      canvas.width = image.naturalWidth * by; canvas.height = image.naturalHeight * by;
       const g = canvas.getContext('2d');
       if (!g) return null;
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, canvas.width, canvas.height);
@@ -205,8 +215,9 @@ export async function downloadFolder(input: FolderInput, named: string): Promise
   for (const f of keptFaces(input, world)) {
     const data = await facePicture(f.value);
     if (!data) continue;
-    let path = `${PICTURES}/${f.name} (Silhouette).png`;
-    for (let n = 2; pictures.some((p) => p.name.toLowerCase() === path.toLowerCase()); n++) path = `${PICTURES}/${f.name} (Silhouette ${n}).png`;
+    const what = faceOf(f.value) ? 'Face' : 'Silhouette';
+    let path = `${PICTURES}/${f.name} (${what}).png`;
+    for (let n = 2; pictures.some((p) => p.name.toLowerCase() === path.toLowerCase()); n++) path = `${PICTURES}/${f.name} (${what} ${n}).png`;
     figures.set(f.card, path);
     pictures.push({ name: path, data });
   }

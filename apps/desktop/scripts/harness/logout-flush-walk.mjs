@@ -16,6 +16,12 @@
 // Run: WS_BOX_TURN=<token> node scripts/harness/logout-flush-walk.mjs   (from apps/desktop)
 import { withHarness } from '../runtime-verify.mjs';
 
+// SUCCESSOR (TRUST, Dec 26: Sign Out is in the Desk menu now, so the menu is opened first)
+const signOut = async (app) => {
+  if (!(await app.evalJs("!!document.querySelector('[data-dots-signout]')"))) { await app.click('\u22EF'); await new Promise((r) => setTimeout(r, 300)); }
+  await app.evalJs("document.querySelector('[data-dots-signout]').click()");
+};
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 // Printed as each check runs, so a failure part-way through still shows what came before it.
@@ -60,7 +66,9 @@ await withHarness(async (app) => {
   const stillFocused = await app.evalJs('document.activeElement === window.__editor');
   ok('(L1) the editor still has focus (so no blur flush can save the typing)', stillFocused === true, '');
   ok('(L2) and nothing is in a record yet — the typing is only in the editor\'s memory', (await dirtyCount()) === 0, String(await dirtyCount()));
-  await app.click('Sign Out');
+  // SUCCESSOR (TRUST, Dec 26: Sign Out is in the Desk menu now, so the menu is opened first). As it stood, verbatim:
+  //> await app.click('Sign Out');
+  await signOut(app);
   const clickedAfter = Date.now() - typedAt;
   await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { timeout: 12000, label: 'the sheet, counting the typing' });
   ok('(L3) the press came inside the 2 s debounce', clickedAfter < 1900, String(clickedAfter));

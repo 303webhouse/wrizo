@@ -31,3 +31,12 @@ export function withDepartures(blocks) {
   }
   return { ...blocks, base };
 }
+
+//   THE FIFTH (TUTOR-B, Dec 26; Fable, 6:54 pm): on a typed ask the panel itself says what was read, so the model is neither told to write its "Read:" line nor to count around it. The walk keeps the kit's BASE
+//   (the app says nothing there), so this is applied to the ASK's BASE alone, after the departures above.
+export const KIT_READ_BLOCK = '\n\nSAY WHAT WAS READ\nEnd with one line naming what was read: "Read: Part 2, Part 3."';
+export const LENGTH_READ_CLAUSE = ', counting every line but the "Read:" line';
+export function askBase(base) {
+  if (!base.includes(KIT_READ_BLOCK) || !base.includes(LENGTH_READ_CLAUSE)) throw new Error('the kit text no longer holds the place the departure edits');
+  return base.replace(KIT_READ_BLOCK, () => '').replace(LENGTH_READ_CLAUSE, () => '');
+}
