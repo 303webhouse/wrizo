@@ -13,6 +13,7 @@
 //   HR10 a poem's name keeps its own room: in Word, the PDF, the Web Page and the e-book
 //   HR11 MLA and As a Submission keep their own books' rules
 //   HR12 the preview's sheet draws its heads the same way (58-export-window.css)
+//   HR13 the count under her Page lays the same room, so its pages stay the files' (components/usePageBreaks.ts)
 // Run: node scripts/harness/export-head-room-unit-dec27.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,7 +25,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const SRC = path.join(DESKTOP, 'src');
 
 let count = 0, fails = 0;
-const EXPECTED = 12;
+const EXPECTED = 13;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 900)}]`}`); };
 const done = () => { console.log(fails || count !== EXPECTED ? `\nEXPORT-HEAD-ROOM-UNIT-DEC27 VERIFY: FAIL - ${fails} failed of ${count} (${EXPECTED} expected)` : `\nEXPORT-HEAD-ROOM-UNIT-DEC27 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== EXPECTED ? 1 : 0); };
 const fontFile = (spec) => path.join(DESKTOP, 'node_modules', spec.replace(/\?url$/, ''));
@@ -40,6 +41,8 @@ try {
         "export { proseDocx } from './store/proseDocx';",
         "export { formatted } from './reorg/docFormat';",
         "export { manuscript } from './store/submission';",
+        "export { framesOf, framed } from './components/usePageBreaks';",
+        "export { docRun, PT_PX } from './store/pageMeasure';",
       ].join('\n'),
       resolveDir: SRC, loader: 'ts',
     },
@@ -173,7 +176,7 @@ try {
   const LINES_RULE = /h1,h2,h3,h4,h5,h6\{line-height:1\.25/;
   const html = S.publicationFile(report.pub(), 'html', null).content;
   const css = /<style>(.*?)<\/style>/s.exec(html)?.[1] ?? '';
-  ok('HR8 Web Page: 1.5 and 0.5 of each head\'s size above and below, none over the first, its lines at 1.25', HEAD_RULE.test(css) && FIRST_RULE.test(css) && LINES_RULE.test(css) && /<h2>Summary<\/h2>/.test(html), { css: css.slice(0, 700) });
+  ok('HR8 Web Page: 1.5 and 0.5 of each head\'s size above and below, none over the first, its lines at 1.25', HEAD_RULE.test(css) && FIRST_RULE.test(css) && LINES_RULE.test(css) && /<h2>Summary<\/h2>/.test(html) && /<h2 data-sub="">Method<\/h2>/.test(html) && /h6\[data-sub\]\{margin-top:0\}/.test(css), { css: css.slice(0, 700), heads: html.match(/<h[1-6][^>]*>[^<]*/g) });
   const book = partsOf(await S.epubBytes(report.pub(), null, null, null, 'Report'));
   const sheet = book['EPUB/style.css'] ?? '';
   ok('HR9 E-book: the same in its style sheet, and a title page keeps its own room', HEAD_RULE.test(sheet) && FIRST_RULE.test(sheet) && LINES_RULE.test(sheet) && sheet.indexOf('h1.tp-mid{margin-top:40%}') > sheet.search(FIRST_RULE), { sheet: sheet.slice(-700) });
@@ -189,6 +192,16 @@ try {
   const wm = word(paper.pub());
   const sub = S.manuscript(report.pub().parts, null, { face: 'courier', author: 'A. Keeper', contact: [], words: 'About 100 words', title: 'Report', book: false });
   ok('HR11 MLA and As a Submission keep their own books\' rules: no head\'s room on their names or headings', ['Introduction', 'Method'].every((n) => wm.by(n) >= 0 && wm.room(n).before === null) && !!sub && sub.doc.blocks.length > 0 && sub.doc.blocks.every((b) => !b.headRoom), { mla: ['Introduction', 'Method'].map((n) => wm.room(n)), sub: sub && sub.doc.blocks.filter((b) => b.headRoom).length });
+
+  // ---- the count under her Page (Findings' rows: her heading, a paragraph, her heading, a line), in points
+  const run = S.docRun(report.ids[0]), texts = run.parts.map((p) => p.text), frames = S.framesOf(run.title, run.parts, texts);
+  const lines = run.parts[1].text.split('\n');
+  let base = 0;
+  const rows = lines.map((t) => { const r = { h: 20, n: 1, starts: [0], base }; base += t.length + 1; return r; });
+  const units = S.framed({ lines, units: rows }, frames[1]), pts = (v) => Math.round(((v ?? 0) / S.PT_PX) * 100) / 100;
+  const got = units.map((u) => ({ before: pts(u.before), lead: pts(u.lead), h: pts(u.h) }));
+  ok('HR13 the count under her Page lays the same room: a name takes its 14 pt line and 7 under it with 21 over, her headings 21 over and 7 under in one line of their own',
+    units.length === 4 && near(got[0].before, 21) && near(got[0].lead, 14 * TIMES + 7) && near(got[0].h, 14 * TIMES) && near(got[1].before, 7) && near(got[2].before, 21) && near(got[2].h, 14 * TIMES) && near(got[3].before, 7), got);
 
   const preview = fs.readFileSync(path.join(SRC, 'styles', '58-export-window.css'), 'utf8');
   ok('HR12 the preview\'s sheet: its heads 1.5 and 0.5 of their size, none over the first; a title page\'s and a poem\'s as they were', /\.wz-export \.wz-export-word :is\(h1, h2, h3, h4\):not\(\[data-own-rules\]\):not\(\.tp-mid\)\{ margin:1\.5em 0 \.5em; line-height:1\.25; \}/.test(preview) && /\.wz-export \.wz-export-word :is\(h1, h2, h3, h4\):first-child:not\(\.tp-mid\)\{ margin-top:0; \}/.test(preview), {});
