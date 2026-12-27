@@ -1,0 +1,9 @@
+default 5: failure lines 17/17 | NOT CLEAN — tree=c8f27f1a5 bundle=index-D9bhaXcX.js/2964211b
+     FAIL prose-pdf-settings.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PROSE-PDF-SETTINGS VERIFY: FAIL - 3/7 failed
+default 6: success lines 9/9 | CLEAN — tree=c8f27f1a5 bundle=index-D9bhaXcX.js/2964211b
+default 2: success lines 11/11 | CLEAN — tree=c8f27f1a5 bundle=index-D9bhaXcX.js/2964211b
+default 1: success lines 9/9 | CLEAN — tree=c8f27f1a5 bundle=index-D9bhaXcX.js/2964211b
+default 4: success lines 15/15 | CLEAN — tree=c8f27f1a5 bundle=index-D9bhaXcX.js/2964211b
+default 3: success lines 17/17 | CLEAN — tree=c8f27f1a5 bundle=index-D9bhaXcX.js/2964211b
+RED 1 default:prose-pdf-settings.mjs
+UNFINISHED 0 

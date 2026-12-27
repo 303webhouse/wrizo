@@ -8,7 +8,7 @@ import type { FindTool } from './findTools';
 import { besideFits } from '../split/splitStore';
 
 /** `world`: her Page's Project has a World (reorg/world/worldData.ts; the caller asks, since it reads the lexicon). `type`: her Page's own type (reorg/styleHold.ts typeOfPage; the caller asks). */
-export function opensHere(x: FindTool, e: JournalEntry | null, world = false, type: string | null = null): boolean {
+export function opensHere(x: Pick<FindTool, 'id' | 'needs'>, e: JournalEntry | null, world = false, type: string | null = null): boolean {
   if (x.id === 'worldbeside' && !besideFits()) return false;   // no room for two: the door is not offered
   if (!x.needs) return true;
   if (!e || getSystemKind(e)) return false;

@@ -4,6 +4,7 @@ import { boardDrawerLine } from '../../store/pageHome';
 import { darkSheetInk, inkColor, onBrushes, renderStroke, strokeWidth } from '../../store/ink';
 import { SHEET_PX, sheetOf } from '../../store/inkSheet';
 import { decorateMarkdownForCard } from '../../store/draftDecoration';
+import { hasHead, withHead } from '../../store/cardHead';
 import { useLexicon } from '../../store/themeLexicon';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { dayWord } from '../../store/dayWord';
@@ -159,8 +160,9 @@ export function BoardPinBox({ box }: { box: Box }) {
 
 // a read-only face (a double-click opens BoardCardPopup); a ported card (sourceEntryId) shows the bounded excerpt, so its full stored text cannot inflate the reflow floor [BoardEditor §7]
 export function BoardTextBox({
-  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, fromPage, onTick, onTag, portrait, means,
+  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, fromPage, onTick, onTag, portrait, means, named,
 }: {
+  named?: boolean;   // a person's or a place's Card: its first line is a name, a head even alone (store/cardHead.ts)
   means?: string;   // a Word's Card: What It Means, drawn under her word by CSS as `prompt` is, so it is never her text (reorg/boardFace.tsx)
   portrait?: React.ReactNode;   // her Portrait, a House's mark or a kept person at the Card's left (reorg/boardFace.tsx); absent, the Card is as it always was
   fromPage?: string | null;   // a Place Card's Page (Studio): drawn as a chip under her words by CSS, as `prompt` is, so it is never her text
@@ -199,9 +201,11 @@ export function BoardTextBox({
   const html = useMemo(() => (chips ? tickHtml(chipHtml(drawn, initialText, door), initialText, canTick) : drawn), [chips, drawn, initialText, canTick, door]);
   const face = useRef<HTMLDivElement | null>(null);
   const faceRef = (el: HTMLDivElement | null) => { face.current = el; measureRef(boxId, el); };
-  useTickPress(face, chips, html, onTick);
+  // her first line, where more stands under it, is the Card's head (store/cardHead.ts)
+  const headed = useMemo(() => (hasHead(initialText, named) ? withHead(html) : html), [html, initialText, named]);
+  useTickPress(face, chips, headed, onTick);
   useTagPress(face, chips && door, onTag);
-  const words = (): { __html: string } => ({ __html: html });
+  const words = (): { __html: string } => ({ __html: headed });
   if (file) {
     // the whole face is measured (the picture and the words), so the card grows to hold both (useBoardReflow listens for the picture's load); textContent stays her stored words
     return (

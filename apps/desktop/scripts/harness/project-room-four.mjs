@@ -100,7 +100,9 @@ await withHarness(async (app) => {
   const fr = first.room;
   ok('FIRST the first look from its row says the Screenplay\'s line and each card\'s',
     first.pressed && !!fr && fr.line === 'Screenplay · new · for feature films, act by act' && J(fr.pages) === J([['Feature', 'Your script, in four acts']])
-      && J(fr.boards) === J([['Fifteen Beats', 'The film\'s turns in order: the script\'s Plan'], ['Character Study', CAST]]), first);
+      && J(fr.boards) === J([['Fifteen Beats', 'The film’s turns in order: the script’s Plan'], ['Character Study', CAST]]), first);
+      // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+      //> && J(fr.boards) === J([['Fifteen Beats', 'The film\'s turns in order: the script\'s Plan'], ['Character Study', CAST]]), first);
   await shut(app);
 
   const later = await look(app, script.id);

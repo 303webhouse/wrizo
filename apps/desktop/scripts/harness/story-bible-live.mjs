@@ -95,7 +95,9 @@ await withHarness(async (app) => {
   await press('[data-names-taken] [data-names-undo]', 1200);
   const o2 = await jory(), c2 = await alias();
   ok('O "+ JORY" beside Jory Oake; the press puts Jory on her Card and counts the scene; Undo puts the Card back',
-    o0.offer === '+ JORY' && o0.says === '“Jory” in 1 Scene. Count It Too' && o0.scenes === '' && c0 === null && o1.offer === null && o1.scenes === '1 Scene' && c1 === 'Jory' && /“Jory” is on Jory Oake's Card now\./.test(o1.line || '')
+    o0.offer === '+ JORY' && o0.says === '“Jory” in 1 Scene. Count It Too' && o0.scenes === '' && c0 === null && o1.offer === null && o1.scenes === '1 Scene' && c1 === 'Jory' && /“Jory” is on Jory Oake’s Card now\./.test(o1.line || '')
+    // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+    //> o0.offer === '+ JORY' && o0.says === '“Jory” in 1 Scene. Count It Too' && o0.scenes === '' && c0 === null && o1.offer === null && o1.scenes === '1 Scene' && c1 === 'Jory' && /“Jory” is on Jory Oake's Card now\./.test(o1.line || '')
       && o2.offer === '+ JORY' && o2.scenes === '' && c2 === null && o2.line === null, { o0, c0, o1, c1, o2, c2, missed });
 
   await press('[data-sb-head="person"] [data-sb-row="Mara"] .wz-sb-card', 1600);

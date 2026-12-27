@@ -55,7 +55,7 @@ const isPdf = (w: Way): w is 'pdf-page' | 'pdf-script' => w === 'pdf-page' || w 
 // SCENE NUMBERS (Fable, Dec 26): Off, at the left, or at both sides
 const SIDES: readonly (readonly [SceneSides | undefined, DeskTermId])[] = [[undefined, 'exportNumbersOff'], ['left', 'exportNumbersLeft'], ['both', 'exportNumbersBoth']];
 
-export function ExportScript({ entryId, onClose, fromPublish }: { entryId: string; onClose: () => void; fromPublish?: boolean }) {
+export function ExportScript({ entryId, onClose, fromPublish, thisProject }: { entryId: string; onClose: () => void; fromPublish?: boolean; thisProject?: boolean }) {
   const { t } = useDeskLexicon();
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
   const [wrote, bump] = useReducer((n: number) => n + 1, 0);   // a move or the name changed here
@@ -97,7 +97,7 @@ export function ExportScript({ entryId, onClose, fromPublish }: { entryId: strin
   const worldKeys = useRef<((key: string, tag: string) => boolean) | null>(null);
   // This Project, where her Project holds screenplays alone: one file each, together in one .zip (Fable, Dec 25)
   const scriptsProject = useMemo(() => projectOfScripts(entryId), [entryId]);
-  const [inProject, setInProject] = useState(false);
+  const [inProject, setInProject] = useState(!!thisProject);
   const projectKeys = useRef<((key: string, tag: string) => boolean) | null>(null);
   useHeldFocus(ref, entryId);
   const { rest, plate, restOn, unrest } = useRestPlate(ref, way);

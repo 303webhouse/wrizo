@@ -14,7 +14,7 @@ import type { NoteTarget } from './noteQueue';
 import { homeForPhoto } from './mobileBoard';
 import { addNote as keepNote } from '../store/notes';
 
-export interface NoteToAdd { id: string; text: string; strokes?: Stroke[]; file?: string; tall?: number; madeAt: string; to: NoteTarget }
+export interface NoteToAdd { id: string; text: string; strokes?: Stroke[]; file?: string; tall?: number; madeAt: string; to: NoteTarget; over?: string }
 export type AddResult = 'added' | 'already' | 'no-place';
 
 const CARD_X = 0.05;
@@ -38,8 +38,39 @@ function drawingPage(note: NoteToAdd): JournalEntry {
   return { id: note.id, text: note.text, ...(note.strokes?.length ? { strokes: note.strokes } : {}), projectId: null, source: 'page', origin: 'loose', pageSettings: bornPageSettings(), createdAt: note.madeAt, updatedAt: note.madeAt };
 }
 
+/** The words a note written on again should hold: hers over what she sent before; where the desk changed it meanwhile, the desk's with her new words after them. */
+function merged(now: string, note: NoteToAdd): string {
+  const was = note.over ?? '';
+  if (now === note.text) return now;
+  if (now.trim() === was.trim()) return note.text;
+  const added = note.text.startsWith(was) ? note.text.slice(was.length) : `\n\n${note.text}`;
+  return !added.trim() || now.includes(added.trim()) ? now : now + added;
+}
+
+/** A self-keeping note that went up before and was written on (Fable, Dec 26): the same note changes; words changed at the desk are never written over. */
+function changeNote(note: NoteToAdd): Delivery {
+  const at = boardHolding(note.id);
+  const board = at ? getJournalEntry(at) : null;
+  const box = board ? liveBoxes(board.boxes ?? []).find((b) => b.id === note.id) : null;
+  const now = new Date().toISOString();
+  if (at && board && box) {
+    const text = merged(box.text ?? '', note);
+    if (text !== box.text || (note.file && box.file !== note.file)) saveJournalEntry({ ...board, boxes: (board.boxes ?? []).map((b) => (b.id === note.id ? { ...b, text, ...(note.file ? { file: note.file } : {}), updatedAt: now } : b)) });
+    return { result: 'added', entryId: at, rerouted: false };
+  }
+  const page = getJournalEntry(note.id);
+  if (page && !page.deletedAt && !page.purgedAt) {
+    const text = merged(page.text, note);
+    if (text !== page.text) saveJournalEntry({ ...page, text, updatedAt: now });
+    return { result: 'added', entryId: note.id, rerouted: false };
+  }
+  // she threw it away at the desk and then wrote on: the words are kept, as a note of their own
+  return deliverNote({ ...note, id: `${note.id}-again`, over: undefined });
+}
+
 /** Deliver a note to its place: the Board she picked, else her Notes (a drawing: a Page on the Shelf). */
 export function deliverNote(note: NoteToAdd): Delivery {
+  if (note.over !== undefined) return changeNote(note);
   const toBoard = note.to.kind === 'board' && !note.strokes?.length ? note.to.id : null;
   const has = boardHolding(note.id);
   if (has) return { result: 'already', entryId: has, rerouted: toBoard !== has };

@@ -5,15 +5,16 @@ import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystem
 import { liveBoxes } from '../../store/boxTombstones';
 import { withCardText } from '../../store/textMarks';
 import { tickedLine, toggleTick, untick, type Ticked } from '../../store/tickLines';
-import { homeViewOf, kindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
+import { homeViewOf, kindOf, namedKindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
 import { useBoardKinds } from '../boardKinds/useBoardKinds';
 import { takeCard } from '../cardJump';
+import { faceKind } from '../CardFields';
 import { cardTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
 import { greyToShow, promptToShow } from '../../store/guided';
 import { registerFlush } from '../../store/flushRegistry';
 import { requestDelete } from '../../store/deleteGate';
 import {
-  BOARD_MAX_Y, MEASURE_TOLERANCE_PX, MIN_TEXT_H, MIN_TEXT_W, MOUSE_DRAG_THRESHOLD, NEW_CARD_H, NEW_CARD_W, groupMembers, naturalPx, notecardExcerpt, resizedAsDrawn,
+  BOARD_MAX_Y, MEASURE_TOLERANCE_PX, MIN_TEXT_H, MIN_TEXT_W, MOUSE_DRAG_THRESHOLD, NEW_CARD_H, newCardW, groupMembers, naturalPx, notecardExcerpt, resizedAsDrawn,
 } from '../../components/board/geometry';
 import { BoardInkBox, BoardOwnInk, BoardPinBox, BoardTextBox } from '../../components/board/BoardBoxes';
 import { BoardCardPopup } from '../../components/board/BoardCardPopup';
@@ -441,10 +442,10 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     const c = canvasRef.current;
     if (!c || W <= 0) return;
     const r = c.getBoundingClientRect(), s = camRef.current.s;
-    const all = storedLive();
+    const all = storedLive(), nw = newCardW(all, W);
     const box: Box = {
-      id: generateId(), kind: 'text', text: '', w: NEW_CARD_W, h: NEW_CARD_H, z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1,
-      x: clamp((e.clientX - r.left) / (W * s), 0, 1 - NEW_CARD_W), y: clamp((e.clientY - r.top) / (W * s), 0, BOARD_MAX_Y - NEW_CARD_H),
+      id: generateId(), kind: 'text', text: '', w: nw, h: NEW_CARD_H, z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1,
+      x: clamp((e.clientX - r.left) / (W * s), 0, 1 - nw), y: clamp((e.clientY - r.top) / (W * s), 0, BOARD_MAX_Y - NEW_CARD_H),
     };
     freshRef.current = box;
     setFresh(box);
@@ -554,6 +555,8 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     return notecardExcerpt(b.text ?? '').title || t('boardThreadUntitled');
   };
   const scaleMark = String(Math.round(cam.s * 1000) / 1000);
+  // a Map drawn small: a place's name is never under 11 px on her screen, and under half size its second line is out (Fable, Dec 26, 3:43 pm; styles/60-board-cards.css). On a drawn land the signs keep their own size (PlaceSign)
+  const names = (mapOnly || namedKindOf(cur) === 'map') && cam.s < 1 ? (cam.s < 0.5 ? 'far' : 'near') : undefined;
   const panMark = `${Math.round(cam.x) || 0},${Math.round(cam.y) || 0}`;
   const popupBox = popupId ? drawn.find((b) => b.id === popupId) ?? null : null;
 
@@ -581,8 +584,8 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
           <span ref={keysRef} tabIndex={-1} data-split-keys="" style={{ position: 'absolute', outline: 'none' }} />
           {drawn.length === 0&& ownInk.length === 0 && !mapOnly && !land?.held && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
           {W > 0 && (
-            <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
-              style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
+            <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes="" data-names={names}
+              style={{ ...(names ? { '--wz-name-least': `${(11 / cam.s).toFixed(2)}px` } as object : {}), width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
               {land?.held ? <Suspense fallback={null}><MapLand held={land.held} cover={(land as { cover?: string }).cover} width={W} view={land.view} look={tryLook ?? land.look} trying={tryLook !== null} title={boardName(cur.text ?? '', '')} keep={drawn.filter((b) => b.kind === 'text' || b.kind === 'page-pin')} /></Suspense> : null}
               {drawn.map((box) => {
                 const place = onLand?.get(box.id), sign = place?.sign;
@@ -601,7 +604,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
                   {look.shape && <CardLines shape={look.shape} w={box.w * W} h={box.h * W} />}
                   {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={W} />
                     : box.kind === 'page-pin' ? <BoardPinBox box={box} />
-                    : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
+                    : <BoardTextBox boxId={box.id} named={namedKindOf(cur) === 'map' || (!!box.cardKind && !!faceKind(liveBoxes(cur.boxes ?? []), box))} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
                         typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)}
                         onTick={editable && !box.sourceEntryId ? (line) => tickCard(box.id, line) : undefined} onTag={openTag} />}
                   {editable && selected === box.id && box.kind === 'text' && !box.groupId && !(fresh && fresh.id === box.id) && <div className="wz-split-handle" data-split-resize="" aria-hidden="true" />}

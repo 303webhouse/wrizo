@@ -122,7 +122,9 @@ try {
       if (!(await click('.mc-plus'))) return false;
       await until("document.querySelector('#mc-note')", 6000);
       await app.setText(words, '#mc-note'); await sleep(200);
-      return click('[data-send]');
+      // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+      //> return click('[data-send]');
+      return click('[data-sheet-back]');
     };
 
     await size(390, 844);

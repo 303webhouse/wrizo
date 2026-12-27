@@ -111,13 +111,14 @@ export function Row({ icon, mark, name, meta, right, tag, open, onPress, deep, c
 }
 
 /** A Project (or "not in a Project") folded under the list: a press unfolds it. */
-export function Fold({ id, name, right, open, onToggle, projectId, menu, children }: { id: string; name: string; right: string; open: boolean; onToggle: () => void; projectId?: string; menu?: ReactNode; children: () => ReactNode }) {
+export function Fold({ id, name, nameField, right, open, onToggle, projectId, menu, children }: { id: string; name: string; /** the name as a field, while she renames it */ nameField?: ReactNode; right: string; open: boolean; onToggle: () => void; projectId?: string; menu?: ReactNode; children: () => ReactNode }) {
   return (
     <li className="wz-one-fold" data-fold={id} data-reorg-project={projectId}>
       <div className="wz-one-fold-head">
+        {nameField ? <div className="wz-one-open">{nameField}</div> : (
         <button type="button" className="wz-one-open" aria-expanded={open} onClick={onToggle}>
           <span className="wz-one-name">{name}</span><span className="wz-one-right">{right}</span><span className="wz-one-chev" aria-hidden="true">{open ? '⌄' : '›'}</span>
-        </button>
+        </button>)}
         {menu}
       </div>
       {open ? <ul className="wz-one-rows wz-reorg-rows">{children()}</ul> : null}
@@ -139,6 +140,7 @@ export interface PagesListProps {
   sectionMenu?: (e: JournalEntry, name: string) => ReactNode;
   entryMenu?: (e: JournalEntry, name: string) => ReactNode;
   projectMenu?: (p: RailProject) => ReactNode;
+  projectField?: (p: RailProject) => ReactNode;
 }
 
 /** A list's Docs as rows: a Page one row, its Sections folded under it (a Project's list, and what is in no Project). */
@@ -170,7 +172,7 @@ export function useDocRows({ currentId, sort, onOpen, pageMenu, sectionMenu }: P
   });
 }
 
-export function PagesList({ currentId, here, sort, onOpen, fold, onFold, head, pageMenu, sectionMenu, entryMenu, projectMenu }: PagesListProps) {
+export function PagesList({ currentId, here, sort, onOpen, fold, onFold, head, pageMenu, sectionMenu, entryMenu, projectMenu, projectField }: PagesListProps) {
   const w = useOneWords();
   const { t } = w;
   const projects = useProjects();
@@ -193,7 +195,7 @@ export function PagesList({ currentId, here, sort, onOpen, fold, onFold, head, p
       {head}
       {project ? <ul className="wz-one-rows wz-reorg-rows" data-this-project="">{docRows(listOf(project.id).docs)}</ul> : null}
       <ul className="wz-one-folds">
-        {others.map((p) => <Fold key={p.id} id={p.id} name={p.name} right={w.countLine(p.id)} open={openFold === p.id} onToggle={() => toggle(p.id)} projectId={p.id} menu={projectMenu?.(p)}>{() => docRows(listOf(p.id).docs)}</Fold>)}
+        {others.map((p) => <Fold key={p.id} id={p.id} name={p.name} right={w.countLine(p.id)} open={openFold === p.id} onToggle={() => toggle(p.id)} projectId={p.id} menu={projectMenu?.(p)} nameField={projectField?.(p)}>{() => docRows(listOf(p.id).docs)}</Fold>)}
         {none.length > 0 && <Fold id="none" name={t('olNotIn')} right={fill(t('olOnShelf'), { pages: w.count(none.length, 'olPageOne', 'olPageMany') })} open={openFold === 'none'} onToggle={() => toggle('none')}>{() => w.sorted(none, sort).flatMap((d): ReactNode[] => (d.set ? docRows([d]) : [loose(d.parts[0])]))}</Fold>}
       </ul>
     </>

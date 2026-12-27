@@ -1,7 +1,8 @@
 import type { JournalEntry } from '../../types';
 import { cache, clone } from './core';
+import { saveDrawer } from './drawers';
 import { saveJournalEntry } from './journal';
-import { getProject } from './projects';
+import { getProject, saveProject } from './projects';
 import { isAutoSet } from './reload';
 
 // B1 S4 — read a JournalEntry INCLUDING a soft-deleted one. Every other read
@@ -30,6 +31,10 @@ export function getJournalEntryIncludingDeleted(id: string): JournalEntry | null
 export function restoreEntry(id: string): void {
   const entry = getJournalEntryIncludingDeleted(id);
   if (!entry || !entry.deletedAt) return;
+  // what went WITH a Project comes back with it: its set and the Project itself, holding what she has put back (Fable, Dec 26; by the one moment they went)
+  const at = entry.deletedAt, set = cache.projects.find((p) => p.id === entry.projectId && !p.purgedAt), drawer = cache.drawers.find((d) => d.deletedAt === at && !d.purgedAt);
+  if (set && set.deletedAt === at) { const { deletedAt: _s, ...live } = clone(set); saveProject(live); }
+  if (drawer) { const { deletedAt: _d, ...live } = clone(drawer); saveDrawer(live); }
   const { deletedAt: _deletedAt, ...rest } = entry;
   saveJournalEntry(rest as JournalEntry);
 }
