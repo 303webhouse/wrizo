@@ -57,3 +57,12 @@
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light']{ --choice:var(--nomad-act); }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] :is(.wz-sliver-panel, .wz-tutor-panel, .wz-cascade-panel, .wz-new, .wz-faces, .wz-export, .wz-find, .board-popup, .board-popup-dock){ --brass:var(--nomad-act); }
 :root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .wz-new .wz-new-list button[aria-pressed='true']{ color:var(--nomad-act-word); }
+
+/* ---------- 6. the small windows the evening's walk never opened: a right-click, a pin's, a tag's, a question's. No sheet of Nomad's named them, so each kept the old look's line and its corners ---------- */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-ctx, .dz-menu, .mode-settings, .scenes-pop, .wz-alpha-card, .wz-arrow-bar, .wz-cite-box, .wz-faces-hint, .wz-graft-picker, .wz-heading-pop, .wz-help-pop, .wz-intake-notice, .wz-link-offer, .wz-pin-menu, .wz-tag-picker, .wz-link-ghost, .wz-split-full-panel){ border-color:transparent; border-radius:0; }
+/* these drop inside a pane and have no shadow: one tone off it, so that they are seen without a line */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.reorg-v2-style-menu, .wz-back-topart-menu, .wz-ink-recent, .wz-open-pages-menu, .wz-ppl-worldlist, .wz-tc-df-box, .wz-v2-setup-pop){ border-color:transparent; border-radius:0; background-color:var(--ink-800); }
+
+/* ---------- 7. her World: a person with one tag and no House stands level with their portrait. The tag's line was kept free above the name, so the words stood half a line too low; the name leaves room beside it, as an event's does ---------- */
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags > :only-child) .wz-world-words:not(:has(> .wz-world-house)){ padding-top:0; }
+:root:not(#_):not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags > :only-child) .wz-world-words:not(:has(> .wz-world-house)) > .wz-world-name{ padding-right:5.5em; }
