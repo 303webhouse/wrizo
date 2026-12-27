@@ -146,7 +146,8 @@ try {
   S.saveJournalEntry({ ...S.getJournalEntry(script.id), text: 'INT. HALL - NIGHT', orderIndex: 1, pageType: 'script' });
   const mixed = S.formatted(S.readPublication(prose.id), { aloud: true });
   const sc = mixed.parts.find((p) => p.id === script.id), pr = mixed.parts.find((p) => p.id === prose.id);
-  ok('AL9  a screenplay Section is left as it is', !!sc && !sc.aloud && sc.size === undefined && !sc.page?.loud && !!pr && pr.aloud === true && pr.size === 16, { sc: sc && [sc.aloud, sc.size, sc.page], pr: pr && [pr.aloud, pr.size] });
+  const asRead = S.readPublication(prose.id).parts.find((p) => p.id === script.id);   // (a new Page is born at 11 points: left as read, not without a size)
+  ok('AL9  a screenplay Section is left as it is', !!sc && !sc.aloud && sc.size === asRead.size && !sc.page?.loud && !!pr && pr.aloud === true && pr.size === 16, { sc: sc && [sc.aloud, sc.size, sc.page], pr: pr && [pr.aloud, pr.size] });
 
   const run = S.docRun(toast.id), list = S.formattedRun(run.parts, { aloud: true }, 0, true), frames = S.framesOf(run.title, list, list.map((p) => p.text));
   const lines = ['One paragraph of hers.', '', 'Another.'], units = lines.map((l, i) => ({ h: 30, n: 1, starts: [0], base: i * 30 }));

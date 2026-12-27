@@ -116,7 +116,7 @@ try {
     { margin, c: [inBy(c0), inBy(c0 + 1)], n: [inBy(n0), inBy(n0 + 1), inBy(n1)], lines: lines.map((l) => [Math.round(l.x), l.text.slice(0, 24)]).slice(0, 14) });
 
   const centred = make();
-  S.saveJournalEntry({ ...S.getJournalEntry(centred.parts[0].id), text: `::center:: A Line of Her Own\n\n${CITE[0]}\n\n${NOTE[0]}` });
+  S.saveJournalEntry({ ...S.getJournalEntry(centred.parts[0].id), text: `>< A Line of Her Own\n\n${CITE[0]}\n\n${NOTE[0]}` });
   const html = bib.pub().parts.map((p) => p.html).join('\n'), chtml = centred.pub().parts.map((p) => p.html).join('\n');
   const styleOf = (h, t) => new RegExp(`<p([^>]*)>(?:<[^>]*>)*${t}`).exec(h)?.[1] ?? null;
   ok('AN5  the web page and the e-book: the citation hangs and the note is set in; a centred line of hers stays',
@@ -129,7 +129,7 @@ try {
 
   const run = S.docRun(bib.id), sources = run.parts.filter((p) => bib.parts.some((x) => x.id === p.id)), dress = sources.map((p) => S.dressFor(p));
   ok('AN7  the count of pages takes the room they take',
-    sources.length >= 2 && sources.every((p) => p.annot === true) && dress.every((d) => Math.abs(d.notePx - 96) < 0.5),
+    sources.length >= 2 && sources.every((p) => p.annot === true) && dress.every((d) => Math.abs(d.notePx - d.widthPx / 6.5) < 0.5),   // (an inch of the letter the count measures on: 6.5 of them across)
     { annot: run.parts.map((p) => [p.name, p.annot ?? null]), dress: dress.map((d) => d.notePx ?? null) });
 } catch (e) {
   console.log(`FAIL  ${e && e.stack ? e.stack : e}`);
