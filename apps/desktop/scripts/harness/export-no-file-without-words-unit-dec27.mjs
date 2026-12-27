@@ -63,6 +63,7 @@ try {
     "export { applyPreset, typeOfPreset } from './reorg/docKindActs';",
     "export { readPublication, downloadWord, downloadProsePdf, downloadPublication, downloadEpub, copyPublication } from './reorg/publishing';",
     "export { downloadSubmission, submissionFacts, submissionParts } from './reorg/submissionOut';",
+    "export * as Out from './reorg/submissionOut';",
     "export { scriptPdf, playFront } from './store/scriptPdf';",
     "export { scriptFile } from './store/scriptExport';",
     "export { newElement } from './store/scriptDoc';",
@@ -198,8 +199,11 @@ try {
   { const e = S.getJournalEntry(ded.id); S.saveJournalEntry({ ...e, text: 'For the keeper of the lamp, who waited.', orderIndex: 0.5, pageSettings: { ...e.pageSettings, name: 'Dedication', menuType: 'story' } }); }
   const npub = S.readPublication(nm.first);
   const sub = await capture((l) => S.downloadSubmission(npub, null, S.submissionFacts(nm.first, npub, null), { face: 'times', name: 'A Keeper', contact: '', typed: '' }, 'docx', 'f', l));
-  const dedicated = sub ? (G.leftOut?.(heldOf(npub), sub) ?? []).map((h) => h.name) : null;
-  ok('NW5 a Section whose words are in no file is named, for every kind of file, and a Dedication in a submission', kinds.length >= 9 && kinds.every(([, n]) => n === 'The Ghost') && JSON.stringify(dedicated) === JSON.stringify(['Dedication']), { kinds: kinds.filter(([, n]) => n !== 'The Ghost'), count: kinds.length, dedicated });
+  // (Fable, Dec 27, 5:43: what the manuscript leaves behind by its own rule is not held: it is said, and only what it takes is held to account)
+  const behind = S.Out.staysBehind ?? (() => false);
+  const dedicated = sub ? (G.leftOut?.(heldOf({ parts: npub.parts.filter((p) => !behind(p)) }), sub) ?? []).map((h) => h.name) : null;
+  const stayed = heldOf({ parts: npub.parts.filter(behind) }).map((h) => h.name);
+  ok('NW5 a Section whose words are in no file is named, for every kind of file; a submission holds none of what its own rule leaves behind, and says it', kinds.length >= 9 && kinds.every(([, n]) => n === 'The Ghost') && JSON.stringify(dedicated) === '[]' && JSON.stringify(stayed) === JSON.stringify(['Front Matter', 'Dedication']), { kinds: kinds.filter(([, n]) => n !== 'The Ghost'), count: kinds.length, dedicated, stayed });
   const lists = S.createBinder('Lists');
   [['Numbers', '1. Milk\n2. Eggs\n3. Bread'], ['Letters', 'a) Oats\nb) Rye\nc) Flax'], ['Note', 'The light came.[^1]\n\n[^1]: Old.'], ['Boxes', '[ ] Rope\n[x] Oars']].forEach(([name, text], i) => {
     const page = S.createBinderPage(lists.id, 'manuscript'), e = S.getJournalEntry(page.id);

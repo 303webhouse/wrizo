@@ -1326,7 +1326,7 @@ export type DeskTermId =
   | 'exportMakesTxt' | 'exportCarriesDocx' | 'exportCarriesPdf' | 'exportCarriesHtml' | 'exportCarriesMd' | 'exportCarriesTxt'
   | 'exportLeavesDocx' | 'exportLeavesPdf' | 'exportLeavesHtml' | 'exportLeavesMd' | 'exportLeavesTxt' | 'exportLooksDocx'
   // NO FILE WITHOUT HER WORDS (EXPORT, L130; reorg/leftOut.ts)
-  | 'exportBxLeftOut' | 'exportBxHeld' | 'exportAnyway'
+  | 'exportBxLeftOut' | 'exportBxHeld' | 'exportAnyway' | 'exportBxThe' | 'exportBxStays' | 'exportBxStay' | 'exportBxAnd' | 'exportBxStaysOut' | 'exportBxStayOut'
   | 'exportLooksPdf' | 'exportLooksHtml' | 'exportLooksMd' | 'exportLooksTxt'
   | 'exportStagePlay' | 'exportPlayPage' | 'exportPlayPages'
   | 'reorgPresetGroupStage' | 'planStagePlay' | 'planOneAct' | 'planTenMinute' | 'planStageCharacters' | 'planStageCharactersP' | 'planStageSetting' | 'planStageSettingP' | 'planStageActOne' | 'planStageActTwo' | 'planStageScene1' | 'planStageScene2' | 'planStageScene3' | 'planStageSceneP' | 'planStageThePlay' | 'planStageThePlayP'
