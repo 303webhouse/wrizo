@@ -88,7 +88,9 @@ try {
     for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: 24, y: 70, button: 'left', clickCount: 1 });   // her faded page, clear of the list
     await sleep(350);
     const shut = await js("!document.querySelector('[data-menu-row]') && !document.querySelector('[data-fog]')");
-    ok('R5 Menu: New, Open, Notes, Pages, Search rise out of it over her faded words; a press on them shuts it', open.rows.join() === 'new,open,notes,pages,search' && open.fog && open.expanded === 'true' && open.inside && shut, { open, shut });
+    // PARKED - SUPERSEDED (VISUAL-B, Dec 27; the phone brief, 2): the Menu's list ends in Themes, Settings and Minimal View. As it stood:
+    //> ok('R5 Menu: New, Open, Notes, Pages, Search rise out of it over her faded words; a press on them shuts it', open.rows.join() === 'new,open,notes,pages,search' && open.fog && open.expanded === 'true' && open.inside && shut, { open, shut });
+    ok('R5 Menu: New, Open, Notes, Pages, Search, Themes, Settings and Minimal View rise out of it over her faded words; a press on them shuts it', open.rows.join() === 'new,open,notes,pages,search,themes,settings,minimal' && open.fog && open.expanded === 'true' && open.inside && shut, { open, shut });
     await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="notes"]');
     const atNotes = await js("({ hash: location.hash, shut: !document.querySelector('[data-menu-row]') })");
     await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="new"]');

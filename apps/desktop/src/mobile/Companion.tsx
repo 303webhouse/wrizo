@@ -4,7 +4,11 @@
 // "from phone" (M1 unruled), ticking the Plan, Find inside a Doc, the room switch (the room follows the phone's own light or dark setting).
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { followDesk } from './dress';
+import { followDesk, minimalNow, setPhoneMinimal } from './dress';
+import { PhoneThemes } from './PhoneThemes';
+import { PhoneSettings } from './PhoneSettings';
+import { openingDue, PhoneOpening } from './PhoneOpening';
+import { PhoneRoom } from './PhoneRoom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { DeskTermId } from '../store/deskLexicon';
 import { useLexicon } from '../store/themeLexicon';
@@ -78,7 +82,8 @@ type Route =
   | { at: 'note' }
   | { at: 'append'; id: string }
   | { at: 'newboard' }
-  | { at: 'sketch' };
+  | { at: 'sketch' }
+  | { at: 'themes' } | { at: 'settings' };
 
 // ---- the address: #/desk, #/library/<tab>, #/project/<id>, #/find/<q>, #/doc/<id>/<view>/<part>, #/board/<id>/<as>, #/card/<board>/<box>, #/notes, #/write, #/sketch  (the phone's Back button walks it) ----
 function parse(hash: string): Route {
@@ -86,6 +91,7 @@ function parse(hash: string): Route {
   if (p[0] === 'notes') return { at: 'notes' };
   if (p[0] === 'write') return { at: 'write' };
   if (p[0] === 'note' && anewOn()) return { at: 'note' };
+  if ((p[0] === 'themes' || p[0] === 'settings') && anewOn()) return { at: p[0] };
   if (p[0] === 'append' && p[1] && writeOn()) return { at: 'append', id: p[1] };
   if (p[0] === 'newboard' && anewOn()) return { at: 'newboard' };
   if (p[0] === 'sketch') return { at: 'sketch' };
@@ -140,6 +146,8 @@ export function Companion(): ReactNode {
   const [noteSeq, setNoteSeq] = useState(0);
   const [boardSeq, setBoardSeq] = useState(0);                  // New > Board: a fresh one each time
   const [madeBoard, setMadeBoard] = useState<string | null>(null);   // the new Board once something is on it
+  const [minimal, setMinimal] = useState(() => minimalNow());
+  useEffect(() => { setMinimal(minimalNow()); }, [route]);   // Themes has the same switch
   const wantsFresh = useRef(false);   // New, until the blank Note it asks for has stood up: coming Back to a Note takes up the one she was on
   const [sheet, setSheet] = useState(false);
   // the row's Photo asks the phone for the picture at once, from her press; the note opens with it
@@ -323,6 +331,9 @@ export function Companion(): ReactNode {
   const screen = (r: Route): ReactNode => (
     <>
         {r.at === 'write' && <Write t={t} onLeave={leavePage} />}
+        {r.at === 'themes' && <PhoneThemes t={t} onPicked={() => { openingDue(); newNote(); }} />}
+        {r.at === 'settings' && <PhoneSettings t={t} name={who?.state === 'authed' ? who.user.name || who.user.email : ''} account={who?.state === 'authed' ? who.user.id : null} />}
+        {r.at === 'note' && <PhoneOpening key={`open-${noteSeq}`} />}
         {r.at === 'note' && <PhoneNote key={noteSeq} t={t} untitled={words.untitled} notesName={words.notebook} fresh={wantsFresh.current} start={brought.current} who={noteWho} onStood={() => { wantsFresh.current = false; brought.current = null; }} quiet={photoFirst} drawing={drawing} onDrawing={setDrawing} shot={rowShot} onShot={() => setRowShot(null)} onFresh={newNote} onLost={setLost} />}
         {r.at === 'newboard' && <><PhoneTop t={t} back={{ word: t('mobilePages'), press: () => (window.history.length > 1 ? window.history.back() : go('note')) }} /><h1 className="mc-title">{t('mobileBoard')}</h1><PhoneNewBoard key={boardSeq} t={t} onMade={setMadeBoard} /></>}
         {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={getJournalEntry(r.id)?.pageSettings?.name?.trim() || nameOnDoc(r.id, words.untitled)} onLeave={leavePage} />}
@@ -378,6 +389,7 @@ export function Companion(): ReactNode {
   const newBoard = () => { setMadeBoard(null); setBoardSeq((n) => n + 1); go('newboard'); };
   return (
     <div className={panes ? 'mc-shell mc-two' : rowed ? (drawing && route.at === 'note' ? 'mc-shell mc-has-row mc-drawing-on' : 'mc-shell mc-has-row') : 'mc-shell'}>
+      {anew && <PhoneRoom />}
       {/* the same two places either way, so a tablet turned keeps what she has open (and what she is writing) standing; on a phone the first is empty and the second is no box at all */}
       <div className={panes ? 'mc-pane mc-left' : 'mc-noleft'}>{panes && <main className="mc-main">{screen(leftAt)}</main>}</div>
       <div className={panes ? 'mc-pane mc-right' : 'mc-solo'}><main className="mc-main" id="mc-main" data-bare={(!panes && bare) || undefined}>{!panes ? screen(route) : lastOpen.current ? screen(lastOpen.current) : <span className="mc-brand mc-nothing-open">WRIZO</span>}</main></div>
@@ -390,7 +402,7 @@ export function Companion(): ReactNode {
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>}
-      {rowed && <PhoneRow t={t} buttons={rowButtons} onNote={newNote} onPage={() => go('write')} onBoard={newBoard} onNotes={() => go('notes')} onPages={() => go('library', 'docs')} onSearch={() => go('find')}
+      {rowed && <PhoneRow t={t} buttons={rowButtons} onThemes={() => go('themes')} onSettings={() => go('settings')} minimal={minimal} onMinimal={() => { setPhoneMinimal(!minimal); setMinimal(!minimal); }} onNote={newNote} onPage={() => go('write')} onBoard={newBoard} onNotes={() => go('notes')} onPages={() => go('library', 'docs')} onSearch={() => go('find')}
         recent={(leave) => <PhoneOpen t={t} items={openItems(words.untitled, waiting)} when={(iso) => when(t, iso)} onPick={(it) => leave(() => go(...(it.to as Parameters<typeof go>)))} onNew={() => leave(newNote)} />} />}
       {pull}
       {rowed && <input ref={rowPick} type="file" accept="image/*" data-row-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setRowShot(file); if (route.at === 'note') return; if (openBoard) setAdding(openBoard); else setSheet(true); }} />}
