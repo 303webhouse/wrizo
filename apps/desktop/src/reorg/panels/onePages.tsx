@@ -1,5 +1,6 @@
 import { dayWord } from '../../store/dayWord';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { bringInSightSoon } from '../inSight';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { isDefaultRoot } from '../../store/place';
 import { headOf } from '../pageHead';
@@ -180,6 +181,8 @@ export function PagesList({ currentId, here, sort, onOpen, fold, onFold, head, p
   const others = projects.filter((p) => p.id !== here);
   const [own, setOwn] = useState<string | null | undefined>(undefined);
   const docRows = useDocRows({ currentId, sort, onOpen, pageMenu, sectionMenu });
+  // the row she is on is in sight as the list opens (her Section's, else her Page's)
+  useEffect(() => { bringInSightSoon(() => document.querySelector('[data-onelist] li[data-current][data-deep]') ?? document.querySelector('[data-onelist] li[data-current]')); }, [currentId]);
   const none = unfiledDocs();   // what is in no Project, as Docs: a document made On Its Own is one row (Fable, Dec 25)
   const asked = onFold ? fold : own;
   const openFold = asked === undefined ? (project ? null : 'none') : asked;
