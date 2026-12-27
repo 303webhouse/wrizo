@@ -60,7 +60,7 @@ try {
       await app.cdp('Emulation.setTouchEmulationEnabled', finger ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
       if (finger) await app.cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); else await app.emulateDpr(1, w, h);
       await app.goto('/');
-      await ev(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of [['wrizo-first-run-complete','1'],['wrizo-splash-hold','0'],['wrizo-tutor-disclosure-seen','1'],['wrizo-tutor-disclosure-seen-version','5'],['wrizo-theme','${theme}']]) localStorage.setItem(k, v); true`);
+      await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','0'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme','${theme}'); true`);
       await app.reload();
       await app.waitFor('!!window.wrizoCreateDrawer', { timeout: 30000, label: 'up' });
       await app.waitFor("!document.querySelector('.wz-splash')", { timeout: 30000, label: 'past the splash' });
