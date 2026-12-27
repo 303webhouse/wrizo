@@ -8,6 +8,7 @@
 //   NW4  the guard names none where every Section is there (no false alarm, in any file of the walk)
 //   NW5  a Section whose words are in no file is named, by its name, for every kind of file, and a Dedication in a submission
 //   NW6  the walk walked: every preset, and its files
+//   NW7  no false alarm where a file draws a list's numbers or letters, or a note's mark, for itself
 // Run: node scripts/harness/export-no-file-without-words-unit-dec27.mjs   (from apps/desktop; browserless)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const SRC = path.join(DESKTOP, 'src');
 
 let count = 0, fails = 0;
-const EXPECTED = 6;
+const EXPECTED = 7;
 const ok = (name, pass, detail) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 1200)}]`}`); };
 const done = () => { console.log(fails || count !== EXPECTED ? `\nEXPORT-NO-FILE-WITHOUT-WORDS-UNIT-DEC27 VERIFY: FAIL - ${fails} failed of ${count} (${EXPECTED} expected)` : `\nEXPORT-NO-FILE-WITHOUT-WORDS-UNIT-DEC27 VERIFY: PASS (${count} checks)`); process.exit(fails || count !== EXPECTED ? 1 : 0); };
 const fontFile = (spec) => path.join(DESKTOP, 'node_modules', spec.replace(/\?url$/, ''));
@@ -69,7 +70,7 @@ try {
     "export { createEmptyScriptDoc } from './store/scriptDoc';",
   ]);
   // the guard itself (reorg/leftOut.ts): read apart, so that a tree without it still walks its files
-  const G = await load(["export { leftOut } from './reorg/leftOut';"]).catch(() => ({}));
+  const G = await load(["export { leftOut, heldOf } from './reorg/leftOut';"]).catch(() => ({}));
 
   const map = new Map();
   globalThis.localStorage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, removeItem: (k) => { map.delete(k); }, clear: () => map.clear(), key: (i) => [...map.keys()][i] ?? null, get length() { return map.size; } };
@@ -120,7 +121,7 @@ try {
   S.PRESETS.forEach((preset, p) => { const m = make(preset, p); if (m) made.push(m); });
 
   const missingIn = (m, f, list) => { const all = squash(read(f)); return list.filter((x) => !all.includes(mark(m.p, x.s))).map((x) => `${x.name || '(unnamed)'}`); };
-  const heldOf = (pub) => pub.parts.filter((x) => x.words > 0).map((x) => ({ id: x.id, name: x.heading, text: x.txt }));
+  const heldOf = (pub) => G.heldOf?.(pub.parts, '(untitled)') ?? [];
   const capture = async (ask) => { let got = null; await ask((f) => { got = f; return false; }); return got; };
 
   const walked = { prose: 0, submission: 0, screen: 0, files: 0 };
@@ -199,6 +200,15 @@ try {
   const sub = await capture((l) => S.downloadSubmission(npub, null, S.submissionFacts(nm.first, npub, null), { face: 'times', name: 'A Keeper', contact: '', typed: '' }, 'docx', 'f', l));
   const dedicated = sub ? (G.leftOut?.(heldOf(npub), sub) ?? []).map((h) => h.name) : null;
   ok('NW5 a Section whose words are in no file is named, for every kind of file, and a Dedication in a submission', kinds.length >= 9 && kinds.every(([, n]) => n === 'The Ghost') && JSON.stringify(dedicated) === JSON.stringify(['Dedication']), { kinds: kinds.filter(([, n]) => n !== 'The Ghost'), count: kinds.length, dedicated });
+  const lists = S.createBinder('Lists');
+  [['Numbers', '1. Milk\n2. Eggs\n3. Bread'], ['Letters', 'a) Oats\nb) Rye\nc) Flax'], ['Note', 'The light came.[^1]\n\n[^1]: Old.'], ['Boxes', '[ ] Rope\n[x] Oars']].forEach(([name, text], i) => {
+    const page = S.createBinderPage(lists.id, 'manuscript'), e = S.getJournalEntry(page.id);
+    S.saveJournalEntry({ ...e, text, orderIndex: i + 1, pageSettings: { ...e.pageSettings, name } });
+  });
+  const lpub = S.readPublication(S.getBinderPages(lists.id)[0].id), nw7 = [];
+  const lways = { Word: (l) => S.downloadWord(lpub, null, null, null, 'f', null, undefined, l), PDF: (l) => S.downloadProsePdf(lpub, null, null, null, 'f', null, l), Markdown: (l) => S.downloadPublication(lpub, 'md', null, null, null, 'f', l), Web: (l) => S.downloadPublication(lpub, 'html', null, null, null, 'f', l), EBook: (l) => S.downloadEpub(lpub, null, null, null, 'f', 'Lists', {}, l) };
+  for (const [way, ask] of Object.entries(lways)) { const f = await capture(ask); const named = f ? (G.leftOut?.(heldOf(lpub), f) ?? null) : null; if (!named || named.length) nw7.push(`${way}: ${named ? named.map((h) => h.name).join(', ') : 'no file or no guard'}`); }
+  ok('NW7 no false alarm where a file draws a list\'s numbers or letters, or a note\'s mark, for itself', !nw7.length && lpub.parts.length === 4, { nw7, parts: lpub.parts.length });
   ok('NW6 the walk walked: every preset, and its files', made.length === S.PRESETS.length && walked.screen >= 7 && walked.prose >= 60 && walked.files >= 500 && !problems.length, { presets: S.PRESETS.length, made: made.length, ...walked, problems: problems.slice(0, 8) });
   console.log(`WALKED: ${JSON.stringify(walked)}`);
 } catch (e) {

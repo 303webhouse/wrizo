@@ -9,13 +9,20 @@ export type Leaving = { word: Uint8Array } | { book: Uint8Array } | { page: stri
 /** May it leave? (No: nothing is written, and whoever asked says why.) */
 export type Leaves = (file: Leaving) => boolean;
 
-const tokens = (s: string): string[] => s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+/** The ticked Sections with words of her own (one that builds itself says other Sections' words). */
+export const heldOf = (parts: readonly { id: string; heading: string; words: number; txt: string; builds?: unknown; contents?: boolean; toc?: unknown }[], untitled: string): Held[] =>
+  parts.filter((p) => p.words > 0 && !p.builds && !p.contents && !p.toc).map((p) => ({ id: p.id, name: p.heading || untitled, text: p.txt }));
+
+// (a number alone is left out of both sides: a list's numbers and a note's are each file's own business)
+const tokens = (s: string): string[] => (s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => !/^\d+$/.test(w));
+// what a file may draw for itself at a line's start (a letter or Roman numeral of a list, a box to tick), and a note's mark
+const DRAWN = /^\s*(?:(?:[-*+•]\s*)?\[[ xX]?\]|(?:[a-z]|[ivxlcdm]{1,7})[.)](?=\s))\s*/i, NOTE = /\u0001[^\u0002]*\u0002/g;
 
 /** A Section is known by any four of her words in a row, or by a whole line of fewer (run together, so how a file breaks her lines and runs does not matter). */
 function known(text: string): string[] {
   const out: string[] = [];
-  for (const line of text.split('\n')) {
-    const w = tokens(line);
+  for (const line of text.replace(NOTE, ' ').split('\n')) {
+    const w = tokens(line.replace(DRAWN, ''));
     if (!w.length) continue;
     if (w.length <= 4) out.push(w.join(''));
     else for (let i = 0; i + 4 <= w.length; i += 1) out.push(w.slice(i, i + 4).join(''));
