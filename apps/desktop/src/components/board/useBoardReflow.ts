@@ -116,8 +116,8 @@ export function useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, 
     // BUG 32b - OPENING A BOARD SAVES NOTHING: `boxes === lastSavedRef.current` means no writer's change is waiting, so this pass is a correction of the saved layout and is shown on SCREEN only (the saved
     // mark moves with it, so the autosave and the hide/logout flushes see nothing to write); the next writer act - an edit, a move, a deal - saves the board as it then is.
     if (boxes === lastSavedRef.current) lastSavedRef.current = fitted;
-    for (const [id, was] of noted) { const now = was === null ? undefined : fitted.find(b => b.id === id); if (now) grown.current.set(id, { was: was as number, made: now.h }); else grown.current.delete(id); }
     setBoxes(fitted);
+    for (const [id, was] of noted) { const now = was === null ? undefined : fitted.find(b => b.id === id); if (now) grown.current.set(id, { was: was as number, made: now.h }); else grown.current.delete(id); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boxes, pageWidthPx, theme, popupBoxId, fontTick, photoTick, widthMeasured]);
 }
