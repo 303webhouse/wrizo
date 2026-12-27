@@ -2,6 +2,7 @@
 //   S1  every ×, ✕, ▾, ⌄, ▸ and ▴ that is typed on the screen stands in that look's own face of signs, and the face is there: the New window, Export, the Text menu, Notes, her World with a Card open
 //   S2  what she writes in never has it: her Page, a Card, a new note
 //   S3  × is as high as a small letter, so "5 × 8" is still read as times: its ink is 0.4 to 0.56 of the letter's size, and ✕ is larger
+//   S5  a sign never makes its line taller: a line with it is as high as the same line without, in the look's two letters
 //   S4  no button with words in it stands in the browser's own letters
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });
 import fs from 'node:fs';
@@ -10,7 +11,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const { menuAt } = await import('../menu-at.mjs');
 const { default: people } = await import('../frames/people.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, FRAMES = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : null; if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
-let count = 0, fails = 0; const EXPECTED = 16, ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 1200)}`}`); };
+let count = 0, fails = 0; const EXPECTED = 20, ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 1200)}`}`); };
 const FACE = { machina: 'Machina Signs', plateau: 'Arbor Signs', flux: 'Flux Signs', nomad: 'Nomad Marks' };
 const READ = (face) => `(() => { const seen = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && cs.visibility !== 'hidden' && +cs.opacity > 0.05; }, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), typed = [], drawn = []; while (w.nextNode()) { const t = w.currentNode.data; if (!/[\\u00d7\\u2715\\u25be\\u25b8\\u25b4\\u2304]/.test(t)) continue; const e = w.currentNode.parentElement; if (!e || !seen(e) || e.closest('.forward-only-editor, .board-popup-editor, .board-text, textarea, svg, .wz-read-rate, .wz-anim-speed')) continue; const f = getComputedStyle(e).fontFamily; (f.replace(/["']/g, '').startsWith(${J(face)}) ? drawn : typed).push([String(e.className).slice(0, 30) || e.tagName, t.trim().slice(0, 14), f.slice(0, 22)]); }
   const arial = [...document.querySelectorAll('button')].filter((e) => seen(e) && /[a-z]{2}/i.test(e.innerText || '') && /^["']?Arial/.test(getComputedStyle(e).fontFamily)).map((e) => [String(e.className).slice(0, 30), e.innerText.trim().slice(0, 20)]); return { typed, drawn: drawn.map((d) => d[1].replace(/[^\\u00d7\\u2715\\u25be\\u25b8\\u25b4\\u2304]/g, '')).join(''), loaded: [...document.fonts].some((f) => f.family.replace(/["']/g, '') === ${J(face)} && f.status === 'loaded'), arial }; })()`;
@@ -36,6 +37,7 @@ try {
       ok(`${tag} S1 every typed sign is drawn in the look's own face, in the five places`, typed.length === 0 && loaded && /×/.test(drawn) && /▾/.test(drawn) && where.filter(([, n]) => typeof n === 'number' && n > 0).length >= 4 && !where.some(([w]) => w === 'threw'), { typed: typed.slice(0, 12), n: typed.length, drawn, loaded, where });
       ok(`${tag} S2 what she writes in keeps its own letters`, Object.keys(hand).length === 3 && Object.values(hand).every((f) => f && !f.includes(face)), hand);
       const ink = await ev(INK(face)); ok(`${tag} S3 × is as high as a small letter and ✕ is larger`, ink.there && ink.times >= 0.4 && ink.times <= 0.56 && ink.cross > ink.times + 0.05, ink);
+      const line = await ev("(() => { const h = (f, t) => { const d = document.createElement('div'); d.style.cssText = `position:absolute; left:-999px; white-space:nowrap; font-size:40px; line-height:normal; font-family:var(${f})`; d.textContent = t; document.body.append(d); const v = d.getBoundingClientRect().height; d.remove(); return Math.round(v * 100) / 100; }; return ['--font-chromeLabel', '--font-contentLabel'].map((f) => [f, h(f, 'Word'), ...['\u00d7', '\u2715', '\u25be', '\u2304', '\u25b8', '\u25b4'].map((c) => h(f, 'Word ' + c))]); })()"); ok(`${tag} S5 a sign never makes its line taller`, line.every(([, bare, ...with_]) => with_.every((v) => v <= bare)), line);
       ok(`${tag} S4 no button's words stand in the browser's own letters`, arial.length === 0 && where.length >= 5, arial.slice(0, 14));
     }
   });
