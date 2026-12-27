@@ -1,6 +1,6 @@
 import { settled } from '../store/settle';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { FOLD_W, foldScaleFor, foldWidthFor, fitScaleFor, marginYieldFor, middleAt, RAIL_CLEAR, middleRestFor, middleYieldFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
+import { FOLD_W, foldScaleFor, foldWidthFor, fitScaleFor, marginYieldFor, middleAt, RAIL_CLEAR, middleRestFor, middleYieldFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, LETTER_IN_BASE, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { NEW_LAND } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, tuckDrawers, useStandingHands } from '../store/menusDrawers';
@@ -247,6 +247,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       let k = kRest, shift = 0, frontRoom: number | null = null;
       const small = onePanelAt(window.innerWidth);
       const zoomed = !!stage.querySelector('.mode-pagecol[data-zoom="true"]');
+      const middle = middleAt(window.innerWidth) && !zoomed;   // a small laptop, a tablet on its side (pageScale.ts THE MIDDLE SIZE)
       // under NARROW_W the Page rests to the right of the rail and the lane its icons stand in: at 683 the window's middle would set it under the rail
       const edge = folded ? themeLane : menuLane(document.documentElement.getAttribute('data-theme')), box = narrow && (!zoomed || folded) ? col?.getBoundingClientRect() : null;   // folded, Free Write's zoom is 1 and she rests beside the rail too
       const restShift = box ? Math.max(0, Math.min(railAt + edge - (box.left + box.width / 2 - (width * kRest) / 2), window.innerWidth - edge - (box.left + box.width / 2 + (width * kRest) / 2))) : 0;
@@ -290,7 +291,11 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         // "lies over the rail side, never over the icons", so at 1600 and narrower its room begins at the window's edge and the Page gives up that much less
         const themeNow = root.getAttribute('data-theme'), lane = menuLane(themeNow);
         const railRight = small && edgeHere(themeNow) ? 0 : strip && strip.width > 0 ? (wideMenus ? strip.right : Math.max(strip.right, s.left)) : s.left;
-        const viewRight = wideMenus ? Math.max(s.right, document.documentElement.clientWidth) : s.right;
+        // at a middle size where the stage's edge would leave her words too little beside the Back menu, the menu stands at the window's edge (components/Tutor.tsx reads the attribute)
+        const marginIn = parseFloat(page ? getComputedStyle(page).getPropertyValue('--wz-page-margin-in') : '') || 1;
+        const toWindow = middle && tutor && s.right - 320 * ck - lane < Math.max(0, railAt) + RAIL_CLEAR + (PAGE_W_BASE - 2 * marginIn * LETTER_IN_BASE + 12) * kRest;
+        stage.toggleAttribute('data-back-at-window', toWindow);
+        const viewRight = wideMenus || toWindow ? Math.max(s.right, document.documentElement.clientWidth) : s.right;
         // each menu with its 16 px tab. At 1600 and narrower: the Front menu's own width (Arbor 264, others 184, by the chrome scale), the Back menu's 320.
         // Wider, the menus already fit beside the page (they narrow down to DRAWER_MIN there), so the page keeps its size
         // as wide as the Back menu: at 1600 and narrower the 320 it stands at beside a yielded page. With the redesign off, each theme's own, as before
@@ -322,7 +327,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           opener = oneList ? Math.max(0, ...[...stage.querySelectorAll<HTMLElement>('.wz-sliver-grip, .wz-pgedge--left')].map((el) => el.offsetWidth)) : 0;
           // above 1600 the page never moves for a menu (Fable, Dec 25, 6:11 am): the list takes the room between the rail and the page's icons, down to 320, and only under that lies over the page's margin
           if (oneList && !small && !second) oneFree = 320;
-          const popW = oneList ? Math.round(Math.max(360, Math.min(560, centre - (width * kRest) / 2 - RAIL_GAP - opener - from))) : POPOUT_W;
+          const popW = oneList ? Math.round(Math.max(middle ? 320 : 360, Math.min(560, centre - (width * kRest) / 2 - RAIL_GAP - opener - from))) : POPOUT_W;
           listW = popW;
           one = !!pop && !!second && most < POPOUT_W + POPOUT_SEAM + SECOND_LEAST;   // no room for both: the second takes the pop-out's place until it is closed
           beside = second && pop && !one ? POPOUT_W + POPOUT_SEAM : 0;
@@ -334,11 +339,10 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         // NOMAD ON A SMALL LAPTOP (Fable, Dec 26, 3:43 pm; the first try, the other looks wait for the middle-size drawing): a list alone lies over the desk and the Page's margin, and her words keep their size (pageScale.ts)
         // (at a middle size every look's list lies so: the drawing is made; a Front or Back menu lies over the margin too, pageScale.ts middleYieldFor. There the sheet
         // may slide as far as the window, not only the stage: at 1280 the stage's edge made her letters smaller with room still beside the sheet)
-        const middle = middleAt(window.innerWidth) && !zoomed;
         const lies = (middle || (root.hasAttribute('data-nomad-land') && small && !narrow)) && alone && from != null && !second && !tools && !tutor && !note && listW > 0;
         const hers = lies ? stage.querySelector<HTMLElement>('.mode-page .forward-only-editor')?.getBoundingClientRect() : null, sheetNow = lies ? page?.getBoundingClientRect() : null;
         const margin = hers && sheetNow && sheetNow.width > 0 ? Math.max(0, Math.min(0.3, (hers.left - sheetNow.left) / sheetNow.width)) : 0;
-        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - RAIL_CLEAR : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, parseFloat(page ? getComputedStyle(page).getPropertyValue('--wz-page-margin-in') : '') || 1, window.innerWidth, railRight) : { ...pageYieldFor(centre, kRest, L, R), over: false };
+        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - lane + margin * PAGE_W_BASE * kRest : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, marginIn, window.innerWidth, railAt) : { ...pageYieldFor(centre, kRest, L, R), over: false };
         k = y.k; shift = y.shift + restShift; over = y.over;
         if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
         if (over && tutor) standR = viewRight - backW - lane - (centre - restShift);
@@ -364,7 +368,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       stage.style.setProperty('--wz-page-shift', `${shift.toFixed(2)}px`);
       const half = (width * k) / 2;
       // under NARROW_W a Page slid toward the rail takes its left margin under it (Fable, Dec 26): the icons that stand there would be under the rail too, so they are not drawn while it is so
-      const standing = narrow && !zoomed ? col?.getBoundingClientRect() : null;
+      const standing = (narrow || middle) && !zoomed ? col?.getBoundingClientRect() : null;
       stage.toggleAttribute('data-under-rail', !!standing && standing.left + standing.width / 2 + shift - half < railAt - 1);
       if (open || restShift) { stage.style.setProperty('--wz-page-half-l', `${(standL ?? half - shift).toFixed(2)}px`); stage.style.setProperty('--wz-page-half-r', `${(standR ?? half + shift).toFixed(2)}px`); }
       else { stage.style.removeProperty('--wz-page-half-l'); stage.style.removeProperty('--wz-page-half-r'); }

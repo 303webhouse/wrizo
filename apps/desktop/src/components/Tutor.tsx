@@ -597,7 +597,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       if (beside && middleAt(window.innerWidth)) {
         const w = Math.round(320 * ck);
         setPanelWidthPx(w);
-        setPanelOffsetPx(Math.max(0, Math.round(geoMargin - tab - w)));
+        setPanelOffsetPx(stage.hasAttribute('data-back-at-window') ? Math.round(stage.getBoundingClientRect().right - document.documentElement.clientWidth) : Math.max(0, Math.round(geoMargin - tab - w)));
       } else if (!stage.getAttribute('data-over')?.includes('r') && (beside || geoMargin >= DRAWER_MIN)) {
         const drawerW = beside ? Math.max(geoMargin, tab + DRAWER_MIN) : Math.min(geoMargin - (copyHere && wideMenus ? COPY_MARGIN : 0), tab + openW);
         setPanelWidthPx(beside ? Math.floor(drawerW - tab) : Math.round(drawerW - tab));   // beside the page, never a rounded pixel onto it
