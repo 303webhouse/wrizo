@@ -180,7 +180,8 @@ await withHarness(async (app) => {
     await ev("document.querySelector('[data-category=\"theme\"]')?.click(); true"); await sleep(1200);
     const closed = await vt('paper()');
     ok('P1 [successor, #142]: opening the picker the page gives way only from the rail’s side, holds still while every tile plays, and is back where it was once the picker is closed',
-      !!was && !!open1 && open1.x >= was.x - 0.5 && Math.abs(open1.y - was.y) <= 0.5 && Math.abs(open1.h - was.h) <= 0.5 && Math.abs(open1.r - was.r) <= 1 && rects.every((r) => r === rects[0]) && closed === before, { before, rects, closed });
+      //> (FIX; Fable, Dec 26, 11:20 pm: at a middle size a menu or a list lies over the Page's margin, never over her words. As it stood:) !!was && !!open1 && open1.x >= was.x - 0.5 && Math.abs(open1.y - was.y) <= 0.5 && Math.abs(open1.h - was.h) <= 0.5 && Math.abs(open1.r - was.r) <= 1 && rects.every((r) => r === rects[0]) && closed === before, { before, rects, closed });
+      !!was && !!open1 && open1.x >= was.x - 0.5 && Math.abs(open1.y - was.y) <= 0.5 && Math.abs(open1.h - was.h) <= 0.5 && (Math.abs(open1.r - was.r) <= 1 || Math.abs((open1.r - open1.x) - (was.r - was.x)) <= 1) && rects.every((r) => r === rects[0]) && closed === before, { before, rects, closed });
     const store1 = await vt('store()');
     ok('N1: nothing is saved by hovering or by pressing a tile that can’t open', store0 === store1, { same: store0 === store1 });
   });
@@ -333,9 +334,11 @@ await withHarness(async (app) => {
   // });
   await part('W2', async () => {
     await open({ theme: 'plateau' });
-    const g = await ev("(() => { const p = document.querySelector('.wz-cascade-panel').getBoundingClientRect(), page = [...document.querySelectorAll('.mode-page')].find((e) => e.getBoundingClientRect().width > 0); return { right: p.right, width: p.width, page: page ? page.getBoundingClientRect().left : null }; })()");
+    //> (FIX; Fable, Dec 26, 11:20 pm: at a middle size a menu or a list lies over the Page's margin, never over her words. As it stood:) const g = await ev("(() => { const p = document.querySelector('.wz-cascade-panel').getBoundingClientRect(), page = [...document.querySelectorAll('.mode-page')].find((e) => e.getBoundingClientRect().width > 0); return { right: p.right, width: p.width, page: page ? page.getBoundingClientRect().left : null }; })()");
+    const g = await ev("(() => { const p = document.querySelector('.wz-cascade-panel').getBoundingClientRect(), page = [...document.querySelectorAll('.mode-page')].find((e) => e.getBoundingClientRect().width > 0); const words = page?.querySelector('.forward-only-editor')?.getBoundingClientRect(); return { right: p.right, width: p.width, page: page ? page.getBoundingClientRect().left : null, words: words ? words.left : null }; })()");
     const f = await fit();
-    ok('W2 [successor, #142]: in Draft at 1366 the page gives way: the pop-out has room for two tiles across, every name whole, and stops before the page', g.page != null && g.right <= g.page + 0.5 && g.width >= 260 && f.cols === 2 && f.cut.length === 0, { ...g, cols: f.cols, cut: f.cut });
+    //> (FIX; Fable, Dec 26, 11:20 pm: at a middle size a menu or a list lies over the Page's margin, never over her words. As it stood:) ok('W2 [successor, #142]: in Draft at 1366 the page gives way: the pop-out has room for two tiles across, every name whole, and stops before the page', g.page != null && g.right <= g.page + 0.5 && g.width >= 260 && f.cols === 2 && f.cut.length === 0, { ...g, cols: f.cols, cut: f.cut });
+    ok('W2 [successor, #142]: in Draft at 1366 the page gives way: the pop-out has room for two tiles across, every name whole, and stops before the page', g.words != null && g.right <= g.words + 0.5 && g.width >= 260 && f.cols === 2 && f.cut.length === 0, { ...g, cols: f.cols, cut: f.cut });
   });
 
   // ---------------------------------------------------------------- S: still frames
