@@ -71,9 +71,10 @@ await withHarness(async (app) => {
   ok('OW3: a kind she calls Character is a Person: Keep, and the face shows on the Card on the Board', second?.at === 'here' && !!after.moss?.face && after.cards === 3 && drawn, { second, drawn, cards: after.cards });
   await frame('own-character-machina-1366');
 
-  await facesFor('hull');
+  const up = await facesFor('hull');
   const third = await says();
-  ok('OW4: a House is not a Person: its press is still Keep as a New Person', third?.at === 'new', third);
+  const stands = await ev("(() => { const w = document.querySelector('[data-faces-window]'); return { window: !!w, view: w?.getAttribute('data-view') ?? null, walked: document.querySelectorAll('[data-faces-person]').length, deck: document.querySelector('.wz-faces-walkbox')?.getAttribute('data-faces-deck') ?? null, find: !!document.querySelector('[data-find-q]'), card: !!document.querySelector('.board-popup-backdrop') }; })()");
+  ok('OW4: a House is not a Person: its press is still Keep as a New Person', third?.at === 'new', { third, up, stands });
 });
 const fails = checks.filter((c) => !c).length + (checks.length === EXPECTED ? 0 : 1);
 console.log(fails ? `\nFACES-OWN-CARD VERIFY: FAIL - ${fails}/${EXPECTED} failed` : `\nFACES-OWN-CARD VERIFY: PASS (${checks.length} checks)`);
