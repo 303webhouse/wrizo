@@ -1,7 +1,8 @@
 // THE "MODE ON" NOTICE (the flourish spec draft 2 §2 and §7, ruled by Nick Nov 26): when a theme opens with its flourish on (Arbor's Rhizome, Flux's Glitch,
 // Machina's Run), one quiet status line stands under the meter - or, where there is no room, in the window's lower right, clear of the page. It never covers the page or the
 // caret, never takes focus (its button keeps hers on press), never animates, and leaves after 6 s or on her first key. Turn off turns off that theme's flourish
-// only (store/flourish.ts), says where to turn it back on, and names Distraction Free. It is drawn on <body>, so it can never move the page.
+// only (store/flourish.ts), says where to turn it back on, and names Distraction Free. It is drawn on <body>, so it can never move the page.
+import { middleAt } from '../store/pageScale';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTheme, type ThemeId } from '../store/theme';
@@ -81,7 +82,10 @@ export function ModeNotice() {
     const edge = Math.max(page && page.bottom > window.innerHeight - lift - h ? page.right : 0, meterRight);
     if (edge) {
       const room = window.innerWidth - edge - 16;
-      if (room < w) el.style.maxWidth = `${Math.max(120, Math.floor(room))}px`;
+      // at a middle size it takes 220, over the Page's empty margin and never over her words (Fable, Dec 26, 9:52 pm); the sheet reaches the window's edge there
+      const words = middleAt(window.innerWidth) ? document.querySelector<HTMLElement>('.desk-frame-stage .mode-page .forward-only-editor')?.getBoundingClientRect() : null;
+      const least = words ? Math.max(120, Math.min(220, Math.floor(window.innerWidth - 8 - words.right - 4))) : 120;
+      if (room < w) el.style.maxWidth = `${Math.max(least, Math.floor(room))}px`;
       ({ width: w, height: h } = el.getBoundingClientRect());
     }
   }, [theme]);
