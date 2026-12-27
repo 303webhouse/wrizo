@@ -7,6 +7,7 @@
 // Run: node scripts/harness/said-heading-whole-dec24.mjs (from apps/desktop; Actions or the box).
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { oldSign } = await import('../menu-at.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -19,7 +20,7 @@ const card = (id, text) => ({ id, kind: 'text', x: 0.05, y: 0.05, w: 0.2, h: 0.1
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 15000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
-  const press = async (sel, wait = 900) => {
+  const press = async (sel, wait = 900) => { { const by = await oldSign(app, sel); if (by !== null) return by; }   /* NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs) */
     const pt = await ev(`(() => { const b = [...document.querySelectorAll(${J(sel)})].find((e) => e.getBoundingClientRect().width > 0); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
     if (!pt) return false;
     await app.mouseDown(pt.x, pt.y); await sleep(50); await app.mouseUp(pt.x, pt.y); await sleep(wait);

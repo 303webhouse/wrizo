@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { oldSign } = await import('../menu-at.mjs');
 
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
@@ -35,7 +36,7 @@ await withHarness(async (app) => {
   const until = (cond, label, timeout = 20000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
   const shot = async (name) => fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
   const at = (sel) => q(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
-  const press = async (sel) => { const p = await at(sel); if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(40); await app.mouseUp(p.x, p.y); await sleep(500); return true; };
+  const press = async (sel) => { { const by = await oldSign(app, sel); if (by !== null) return by; }   /* NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs) */ const p = await at(sel); if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(40); await app.mouseUp(p.x, p.y); await sleep(500); return true; };
   const drawn = () => until("[...document.querySelectorAll('[data-map-strip] canvas')].length > 1 && [...document.querySelectorAll('[data-map-strip] canvas')].every((c) => c.dataset.drawn)", 'the small pictures', 40000);
   const T = '2026-04-01T00:00:00.000Z';
   await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: UNLOCK });

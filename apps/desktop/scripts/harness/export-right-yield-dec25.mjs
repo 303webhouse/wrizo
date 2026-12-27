@@ -20,6 +20,7 @@ import path from 'node:path';
 
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { oldSign } = await import('../menu-at.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -65,6 +66,7 @@ try { await withHarness(async (app) => {
   const shot = async (name) => { if (!FRAMES) return; try { const r = await app.cdp('Page.captureScreenshot', { format: 'png' }); fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(r.data ?? r.result?.data, 'base64')); } catch (e) { console.log('  no picture', name, String(e).slice(0, 120)); } };
   // a real pointer: the control must be what stands at its own middle
   const press = async (find, label) => {
+    if (/'\.wz-(sliver|tutor)-grip'\)$/.test(find)) { const by = await oldSign(app, find); if (by !== null) return by; }   // NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs)
     const look = `(() => { const el = (${find}); if (!el) return { missing: true }; const r = el.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
       const hit = document.elementFromPoint(x, y); return { x, y, seen: r.width > 4 && r.height > 4 && !!hit && (el === hit || el.contains(hit)), over: hit ? String(hit.className).slice(0, 60) : null }; })()`;
     let at = null;

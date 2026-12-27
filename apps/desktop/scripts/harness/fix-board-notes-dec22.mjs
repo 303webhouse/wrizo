@@ -8,6 +8,7 @@
 //   P1  a Page's Back is as it was: Plan, Notes, Feedback
 // Run: node scripts/harness/fix-board-notes-dec22.mjs   (from apps/desktop; Actions, or a box turn: it drives a browser)
 import { withHarness } from '../runtime-verify.mjs';
+import { oldSign } from '../menu-at.mjs';
 
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_ARBOR2 = 'default';
@@ -31,7 +32,7 @@ const READ = `(() => {
 })()`;
 
 await withHarness(async (app) => {
-  const press = async (sel) => {
+  const press = async (sel) => { { const by = await oldSign(app, sel); if (by !== null) return by; }   /* NOMAD, Dec 26: Nomad's one floating sign (scripts/menu-at.mjs) */
     const p = await app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     if (!p) return false;
     await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(700);

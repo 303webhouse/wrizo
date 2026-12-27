@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
+import { backToScript } from '../reorg/search/openScript';
 import { closeDrawer } from '../store/menusDrawers';
 import { useEdgeRows } from '../store/pageEdge';
 import { arcFor, around, CLEAR, inside, meets, nearestFree, PULL, RING, startAt, type Arc, type At, type Box, type Sign } from './signPlace';
@@ -132,7 +133,10 @@ export default function OneSign() {
     keep({ x: mine.x / w, y: mine.y / h }); settle();
   };
   const walk = (e: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (!ring && !open) return;
+    if (!ring && !open) {   // Escape on the sign while nothing stands gives her words back, her caret where it was (as on the icon of a shut menu: components/DrawerTabs.tsx)
+      if (e.key === 'Escape' && !backToScript()) { const page = document.querySelector<HTMLElement>('.mode-page .forward-only-editor'); if (page) { e.preventDefault(); page.focus({ preventScroll: true }); } }
+      return;
+    }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); byKey.current = true; shut(); return; }
     const all = [...(host.current?.querySelectorAll<HTMLElement>('[data-sign-of]') ?? [])], i = all.indexOf(document.activeElement as HTMLElement), n = all.length;
     const to = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
