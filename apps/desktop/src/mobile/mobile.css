@@ -486,8 +486,8 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-nomad] .mc-fx { --f: 64px; border-radius: 50%; border: 1.7px solid var(--ph-bs); }
 :root[data-nomad] .mc-row4 .mc-wd { display: none; }
 :root[data-nomad] .mc-lit > .mc-fx { background: var(--ph-bl); }
-:root[data-nomad] .mc-list4 { right: calc(50% - 167px); bottom: calc(env(safe-area-inset-bottom) + 106px); display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
-:root[data-nomad] .mc-shell button.mc-li4 { flex-direction: row-reverse; justify-content: flex-start; gap: 16px; height: 46px; }
+:root[data-nomad] .mc-list4 { right: calc(50% - 167px); bottom: calc(env(safe-area-inset-bottom) + 106px); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+:root[data-nomad] .mc-shell button.mc-li4 { flex-direction: row-reverse; justify-content: flex-start; gap: 16px; height: 48px; }   /* 48 to the finger; the ring stays 46, the gap gives the 2 */
 :root[data-nomad] .mc-li4 .mc-fx { --f: 46px; margin-right: 9px; }
 :root[data-nomad] .mc-li4 .mc-nm { font-size: 18px; }
 :root[data-nomad] .mc-shell button.mc-li4.mc-gap { margin-top: 12px; }
