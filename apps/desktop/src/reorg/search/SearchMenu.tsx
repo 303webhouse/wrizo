@@ -10,6 +10,8 @@ import { routeForEntry } from '../../store/routeForEntry';
 import { useProjectName } from '../ReorgRail';
 import { partsOfDoc } from '../partsSeam';
 import { REACHES, runSearch, snippet, type Hit, type HitGroup, type Reach } from './searchFind';
+import { countLeft, placesLeft } from './elsewhere';
+import { RenameElsewhere, type ElseDone } from './RenameElsewhere';
 import { closeSearch, doReplace, doUndoReplace, openMore, setReplaceWith, setSearchCur, setSearchQ, setSearchReach, setTagQ, showTags, toggleReplace, getSearch, useSearch } from './searchStore';
 import { TagList } from './TagList';
 import { notesIn } from '../../store/notesGate';
@@ -59,6 +61,12 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
   useEffect(() => subscribe(() => setStored((v) => v + 1)), []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const found = useMemo(() => runSearch(entry, finding, s.reach), [entry, finding, s.reach, stored]);
+  // what the last Replace left on the Project's Cards and in her notes
+  const replaced = s.said && (s.said.key === 'reorgReplacedOne' || s.said.key === 'reorgReplacedMany') ? { q: String(s.said.vals.q), put: String(s.said.vals.with) } : null;
+  const left = useMemo(() => (replaced ? countLeft(placesLeft(entry, replaced.q)) : 0), [entry, replaced?.q, s.said, stored]);
+  const [elseOpen, setElseOpen] = useState(false);
+  const [elseDone, setElseDone] = useState<ElseDone | null>(null);
+  useEffect(() => { setElseDone(null); setElseOpen(false); }, [entry.id, s.said]);
   const all = useMemo(() => found.groups.flatMap((g) => g.rows), [found]);
   const cur: Hit | null = (s.cur ? all.find((h) => h.key === s.cur) ?? found.here.find((h) => h.key === s.cur) : null)
     ?? found.here.find((h) => h.entryId === entry.id) ?? null;
@@ -181,12 +189,17 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
               </label>
               {/* R4 (POLISH's audit, Nov 22): the button she presses turns disabled once no finds are left, and a row's Replace goes with its hit; a focused element that disappears or is disabled drops the focus to the body, so her next keys went nowhere. The focus goes back to the Replace field (it stays mounted) */}
               <div className="reorg-replace-acts">
-                <button type="button" data-replace-all disabled={!found.here.length || !s.repl} onClick={() => { doReplace(found.here); keepReplaceFocus(); }}>{fill(t('reorgReplaceAll'), { n: found.here.length })}</button>
+                {/* (Fable, Dec 27: a press that would do nothing is not there; nothing counts to zero) */}
+                {found.here.length > 0 && <button type="button" data-replace-all disabled={!s.repl} onClick={() => { doReplace(found.here); keepReplaceFocus(); }}>{fill(t('reorgReplaceAll'), { n: found.here.length })}</button>}
                 {s.canUndo && <button type="button" data-replace-undo onClick={() => doUndoReplace()}>{t('reorgReplaceUndo')}</button>}
               </div>
             </div>
           )}
           {s.said && <div className="reorg-replace-said" data-replace-said role="status">{fill(t(s.said.key), s.said.vals)}</div>}
+          {/* what Replace leaves on her Cards and notes is said, with the way to rename it (Fable, Dec 27) */}
+          {!elseDone && left > 0 && <div className="reorg-replace-said" data-replace-left role="status">{fill(t(left === 1 ? 'reorgReplaceMoreOne' : 'reorgReplaceMore'), { n: left })} <button type="button" data-rename-else onClick={() => setElseOpen(true)}>{t('scriptRename')}</button></div>}
+          {elseDone && <div className="reorg-replace-said" data-rename-else-said role="status">{fill(t('scriptRenameDone'), { old: elseDone.from, new: elseDone.to })} <button type="button" data-rename-else-undo onClick={() => { elseDone.undo(); setElseDone(null); }}>{t('reorgReplaceUndo')}</button></div>}
+          {elseOpen && replaced && <RenameElsewhere entry={entry} from={replaced.q} to={replaced.put} onClose={() => setElseOpen(false)} onDone={(done) => { setElseDone(done); setElseOpen(false); }} />}
         </div>
       )}
       {!onTags && <div className="reorg-search-body">

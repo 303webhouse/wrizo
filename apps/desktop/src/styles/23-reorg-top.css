@@ -198,8 +198,8 @@
 [data-theme='machina'] .reorg-search-hit{ display:block; width:100%; padding:5px 12px 5px 9px; border:0; border-left:3px solid transparent; background:none; font:inherit; font-size:12.5px; line-height:1.45; color:var(--text-hi); text-align:left; cursor:pointer; }
 [data-theme='machina'] .reorg-search-hit:hover{ background:var(--ink-900); }
 [data-theme='machina'] .reorg-search-hit[aria-current='true']{ border-left-color:var(--accent-rest); background:var(--ink-900); }
-[data-theme='machina'] .reorg-search-hit mark{ background:#E8C45C; color:#1C1C1C; border-bottom:2px solid #FFFFFF; }
-:root[data-theme='machina'][data-machina2-room='light'] .reorg-search-hit mark{ background:#7A5400; color:#FFFFFF; border-bottom-color:#1C1C1C; }
+[data-theme='machina'] :is(.reorg-search-hit, .wz-rn-else) mark{ background:#E8C45C; color:#1C1C1C; border-bottom:2px solid #FFFFFF; }
+:root[data-theme='machina'][data-machina2-room='light'] :is(.reorg-search-hit, .wz-rn-else) mark{ background:#7A5400; color:#FFFFFF; border-bottom-color:#1C1C1C; }
 [data-theme='machina'] :is(.reorg-search-more, .reorg-search-widen){ display:block; margin:4px 12px; padding:0; border:0; background:none; font:inherit; font-size:12px; color:var(--accent-rest); cursor:pointer; }
 [data-theme='machina'] :is(.reorg-search-back, .reorg-search-scopes > button, .reorg-search-hit, .reorg-search-more, .reorg-search-widen):focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
 /* MACHINA-KEYFLIP (Fable, Nov 22, 2:58 am; INK's cause in Arbor): a ::highlight() rule has a universal subject, so one with a root-attribute ancestor in front of it
@@ -251,13 +251,14 @@
 [data-theme='machina'] .reorg-replace-line::before{ content:'\203A'; }
 [data-theme='machina'] .reorg-replace-line[aria-expanded='true']::before{ content:'\2304'; }
 [data-theme='machina'] .reorg-replace-acts{ display:flex; flex-wrap:wrap; gap:6px 14px; padding:2px 12px 8px; }
-[data-theme='machina'] :is(.reorg-replace-acts > button, .reorg-replace-one){ padding:0; border:0; background:none; font-family:var(--font-ui); font-size:12px; color:var(--accent-rest); cursor:pointer; }
+[data-theme='machina'] :is(.reorg-replace-acts > button, .reorg-replace-one, .reorg-replace-said > button){ padding:0; border:0; background:none; font-family:var(--font-ui); font-size:12px; color:var(--accent-rest); cursor:pointer; }
 [data-theme='machina'] :is(.reorg-replace-acts > button, .reorg-replace-one)[disabled]{ color:var(--text-mid); opacity:var(--off-mark); cursor:default; }
 [data-theme='machina'] .reorg-replace-said{ padding:0 12px 8px; font-size:12px; color:var(--text-mid); }
+[data-theme='machina'] .reorg-replace-said > button{ text-decoration:underline; text-underline-offset:3px; }
 [data-theme='machina'] .reorg-search-row{ display:flex; align-items:flex-start; }
 [data-theme='machina'] .reorg-search-row > .reorg-search-hit{ flex:1; min-width:0; }
 [data-theme='machina'] .reorg-replace-one{ flex:none; padding:5px 12px 5px 6px; }
-[data-theme='machina'] :is(.reorg-replace-line, .reorg-replace-acts > button, .reorg-replace-one):focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
+[data-theme='machina'] :is(.reorg-replace-line, .reorg-replace-acts > button, .reorg-replace-one, .reorg-replace-said > button):focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
 
 /* PUBLISHING AS A VIEW (reorg/PublishView.tsx; the prototype's FINALIZE page: reorg.css .whole-part, .whole-label). A sheet laid over the paper from its overlay slot, so the paper, the column and
    the editor under it never move, resize or unmount (page primacy). Every rule is scoped to Machina and to .reorg-pub, which only the view renders: with the switch off nothing here matches. */
