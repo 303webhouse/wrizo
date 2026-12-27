@@ -126,13 +126,23 @@ export const MIDDLE_LANE = 52;   // desk kept beside the sheet on each side at r
 export const middleAt = (winW: number): boolean => winW >= NARROW_W && winW <= SMALL_W;
 /** At rest at a middle size: 16 px letters where the stage holds the sheet with its two lanes; never under the size it had. */
 export const middleRestFor = (k: number, stageW: number, winW: number): number => (middleAt(winW) && stageW > 0 ? Math.max(k, Math.min(TYPE_SCALE, (stageW - 2 * MIDDLE_LANE) / PAGE_W_BASE)) : k);
-/** A menu at a middle size. `marginIn`: the Page's margin in page inches; her words' own column is what may not be covered. */
-export function middleYieldFor(centre: number, k: number, leftLimit: number | null, rightLimit: number | null, marginIn: number, winW: number, railRight: number): { k: number; shift: number; over: boolean } {
+/** How little smaller the sheet may be painted to stand whole beside an open menu: three hundredths (16 px letters are 15.6). */
+export const WHOLE_KEEPS = 0.97;
+/** A menu at a middle size. `marginIn`: the Page's margin in page inches; her words' own column is what may not be covered. `lane`: the width its icons stand in. */
+export function middleYieldFor(centre: number, k: number, leftLimit: number | null, rightLimit: number | null, marginIn: number, winW: number, railRight: number, lane = MIDDLE_LANE): { k: number; shift: number; over: boolean } {
   const m = Math.max(0, marginIn) * LETTER_IN_BASE - 6;   // her words' column begins this far inside the sheet (page px), with a breath kept beside it
   if (leftLimit == null && rightLimit == null) return { k, shift: 0, over: false };
+  // THE WHOLE SHEET GIVES WAY where the window has the room (Fable, Dec 27, 1:30 am; Nick, Dec 25: the squares "flush against the pages edge, not overlapping it"), its icons' lane kept on the far side
+  const from = leftLimit ?? Math.max(0, railRight) + lane + 2, to = rightLimit ?? winW - lane - 2, whole = Math.min(k, (to - from) / PAGE_W_BASE);
+  if (whole >= k * WHOLE_KEEPS) {
+    const half = (PAGE_W_BASE * whole) / 2;
+    return { k: whole, shift: Math.max(0, from - (centre - half)) + Math.min(0, to - (centre + half)), over: false };
+  }
+  // else as far as it can, her words always clear: the menu lies on the margin
   for (let q = k; q > k * YIELD_FLOOR; q -= .01) {
     const half = (PAGE_W_BASE * q) / 2, lo = leftLimit == null ? -Infinity : leftLimit - (centre - half + m * q), hi = rightLimit == null ? Infinity : rightLimit - (centre + half - m * q);
-    const shift = Math.min(Math.max(0, lo), Infinity) + Math.min(0, hi), l = centre + shift - half, r = centre + shift + half;
+    const least = Math.max(0, lo) + Math.min(0, hi), far = rightLimit == null ? to - (centre + half) : leftLimit == null ? from - (centre - half) : 0;
+    const shift = rightLimit == null ? Math.max(least, far) : leftLimit == null ? Math.min(least, far) : least, l = centre + shift - half, r = centre + shift + half;
     if (lo <= hi && r - m * q <= winW - MIDDLE_LANE && l + m * q >= Math.max(0, railRight) + RAIL_CLEAR) return { k: q, shift, over: false };
   }
   return { ...pageYieldFor(centre, k, leftLimit, rightLimit), over: false };
