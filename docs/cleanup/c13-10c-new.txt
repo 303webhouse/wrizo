@@ -5017,6 +5017,7 @@ mobileNewCard=New Card
 mobileKeptIn=Kept in {name}
 mobileDraw=Draw
 mobileMostRecent=Most Recent
+mobileKeyboard=Keyboard
 rowActRoom=Open the Project Room
 rowActRoom@flux=Open the Project Room
 projTrashAskBoth=Send “{name}”, its {p} and {b} to the Trash?

@@ -131,16 +131,20 @@ try {
     await frame('photo');
     await toNotes();
     const withShot = await seenOn('how Hesper writes');
-    ok('N7 Photo puts her picture on the Note she is on; it says where a picture goes, and one Card holds both', shot.shown && shot.kept === 'Kept in Mobile' && withShot.length === 1 && !!withShot[0].file, { shot, withShot });
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 9:52 pm: a note with a picture is a Page of type 'note', and says "Kept in Notes"). As it stood:
+    //> ok('N7 Photo puts her picture on the Note she is on; it says where a picture goes, and one Card holds both', shot.shown && shot.kept === 'Kept in Mobile' && withShot.length === 1 && !!withShot[0].file, { shot, withShot });
+    ok('N7 Photo puts her picture on the Note she is on; it says "Kept in Notes", and one Page holds her words and the picture', shot.shown && shot.kept === 'Kept in Notes' && withShot.length === 1 && /!\[\]\(file:[^)]+\)\{w=\d+ h=\d+\}/.test(withShot[0].text), { shot, withShot });
     await openAt('/m/?anew');
     await tap('[data-note-plus]', 700);
     const names = () => js("[...document.querySelectorAll('[data-row4] button')].map((b) => b.getAttribute('aria-label')).join()");
     await tap('[data-row4] [data-row-draw]', 900);
     const pad = await js("({ hash: location.hash, canvas: !!document.querySelector('canvas') })");
-    if (pad.hash === '#/sketch') { await js("(() => { history.back(); return null; })()"); await sleep(900); }
+    await tap('[data-draw-stop]', 500);   // Draw off again: her words are hers to type
     await type('No room for a drawing.'); await sleep(300);
     const withWords = await names();
-    ok('N8 Draw stands on a blank Note and opens the pad; with words on the Note it is not drawn', pad.hash === '#/sketch' && pad.canvas && withWords === 'Photo,Menu', { pad, withWords });
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; ink on the Note's own sheet, Fable 9:52 pm: Draw lights a drawing row there; phone-ink-dec26 has its checks). As it stood:
+    //> ok('N8 Draw stands on a blank Note and opens the pad; with words on the Note it is not drawn', pad.hash === '#/sketch' && pad.canvas && withWords === 'Photo,Menu', { pad, withWords });
+    ok('N8 Draw stands on the Note, blank or with words, and draws on that same sheet', withWords === 'Draw,Photo,Menu' && pad.hash === '#/note', { pad, withWords });
 
     // left standing: the app put away and brought back, at once and then eleven minutes on (the check says what the page is, and what time it is; it writes nothing of hers)
     const away = async (minutes) => {
