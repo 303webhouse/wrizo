@@ -22,9 +22,9 @@ export function PhoneSettings({ t, name, account }: { t: (k: DeskTermId) => stri
     setBusy(true); setSays('');
     try {
       saveHerWords();
-      await sendWaiting(account).catch(() => {});
+      await sendWaiting().catch(() => {});
       const attempt = await attemptSignOut(() => syncForSignOut(), countDirtyRecords);
-      const held = (attempt.kind === 'blocked' ? attempt.count : 0) + (await waitingFilesAfterSending()) + waitingNotes(account).length;
+      const held = (attempt.kind === 'blocked' ? attempt.count : 0) + (await waitingFilesAfterSending()) + waitingNotes().length;
       if (held > 0) { setSays(t(held === 1 ? 'mobileLogOutHeldOne' : 'mobileLogOutHeld').replace('{n}', String(held))); return; }
       await endServerSession(apiLogout);
       markSignedOutHere();
