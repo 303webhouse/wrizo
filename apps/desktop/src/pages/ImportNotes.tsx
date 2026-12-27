@@ -12,7 +12,7 @@ import { isMapWord, PICTURES, readSidecar, SIDECAR, type Sidecar } from '../stor
 import { getDrawer, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { askReturn } from '../store/wayBack';
-import { Framed, standIn } from './ImportDraft';
+import { Framed, standIn } from './ImportFrame';
 
 type Step =
   | { at: 'choose'; said?: DeskTermId }

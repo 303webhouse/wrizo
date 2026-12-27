@@ -52,6 +52,7 @@ import { IntakeShelfNote } from './components/IntakeShelfNote';
 import { NewBoardHost } from './reorg/boardKinds/NewBoardDialog';
 import { closeNewBoard } from './reorg/boardKinds/newBoardAsk';
 import { NewWindowHost } from './reorg/newWindow/NewWindowHost';
+import { ImportRoute, ImportWindowHost } from './reorg/importWindow/ImportWindowHost';
 import { FacesHost } from './studio/faces/FacesHost';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
@@ -95,7 +96,6 @@ const TagView = later(6, () => import('./reorg/tags/TagView').then((m) => m.TagV
 // four rooms that only a press opens (Fable, Dec 26: the first file had passed its 950 KB): each in a file of its own, there by itself once the app is quiet
 const CreateProject = later(14, () => import('./pages/CreateProject').then((m) => m.CreateProject));
 const Spread = later(15, () => import('./pages/Spread').then((m) => m.Spread));
-const ImportDraft = later(16, () => import('./pages/ImportDraft').then((m) => m.ImportDraft));
 const LegalPage = later(17, () => import('./pages/LegalPage').then((m) => m.LegalPage));
 import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
@@ -598,6 +598,7 @@ export function App() {
         {PLANS_GATE && <CoveredPop part="newboard" close={closeNewBoard}><NewBoardHost /></CoveredPop>}
         {/* THE ONE WINDOW BEHIND EVERY + NEW (PRESETS-B; the menu review, piece F) */}
         <NewWindowHost />
+        <ImportWindowHost />
         {/* FACES: the one window its doors ask for (INK; studio/faces/) */}
         <FacesHost />
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
@@ -620,8 +621,8 @@ export function App() {
         <Route path="/project/new" element={<CreateProject />} />
         {/* #13 step 12a: the old project screens are gone; their routes stay only as a redirect to a live surface (store/legacyProjectRoute.ts) */}
         <Route path="/project/:id" element={<LegacyProjectRedirect />} />
-        <Route path="/project/:id/import" element={<ImportDraft />} />
-        <Route path="/import" element={<ImportDraft />} />
+        <Route path="/project/:id/import" element={<ImportRoute />} />
+        <Route path="/import" element={<ImportRoute />} />
         <Route path="/import-notes" element={<Suspense fallback={null}><ImportNotes /></Suspense>} />
         <Route path="/project/:id/sprint" element={<LegacyProjectRedirect />} />
         <Route path="/project/:id/wizard" element={<LegacyProjectRedirect />} />

@@ -663,6 +663,18 @@ export const CANONICAL_CHROME = {
   // Import a Draft opens a file (EXPORT; Fable's import-file-brief-dec24.md)
   importFileFrontMatter: 'the front matter at the top',
   importFileHeld: '{name} is ready. Choose where it goes.',
+  // Import, the Export window's sister (EXPORT; Fable, Dec 27)
+  importHead: 'Import',
+  importWaysIn: 'Ways In',
+  importRtf: 'Rich Text',
+  importOdt: 'OpenDocument',
+  importScreenplay: 'Screenplay',
+  importScrivName: 'Scrivener Project',
+  importNotesName: 'A Folder of Notes',
+  importDropHere: 'Drop a file here',
+  importPasteHead: 'Paste Text',
+  importPageOnItsOwn: 'A Page on its own',
+  importDoneLoose: 'Made, on its own.',
   importFileOpen: 'Open a File',
   importFileTypes: 'Word, OpenDocument, Markdown, Plain Text, Web Page, Rich Text, E-book, Final Draft, Fountain, Highland, Fade In',
   importFileDrop: 'Or drop it anywhere on this screen.',

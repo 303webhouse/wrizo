@@ -1,0 +1,69 @@
+/* IMPORT, THE EXPORT WINDOW'S SISTER (EXPORT; Fable, Dec 27; reorg/importWindow/ImportWindow.tsx). The shell, the head, the cards, the page and the dark button are the Export window's own (58-export-window.css),
+   so each look dresses them as it dresses Export. Here: its columns, the drop place, the paste field, and the list of what it will make. */
+.wz-export.wz-importwin .wz-export-cols{ grid-template-columns:minmax(0, 600fr) minmax(0, 600fr) minmax(0, 560fr); }
+.wz-importwin-ways .wz-export-cards{ grid-template-columns:repeat(2, minmax(0, 268px)); gap:16px; }
+.wz-export.wz-importwin .wz-importwin-ways .wz-export-card{ height:162px; }
+.wz-export.wz-importwin .wz-importwin-ways .wz-export-art{ height:70px; }
+.wz-export.wz-importwin .wz-importwin-ways .wz-export-pick{ padding:12px 16px; }
+.wz-importwin-ways .wz-export-for{ line-height:1.2; font-size:var(--sz-menu-label); }
+@media (max-height:900px){
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-cards{ gap:8px; }
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-card{ height:108px; }
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-art{ height:42px; }
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-pick{ padding:7px 8px; gap:0; }
+}
+
+/* the drop place, filled, and the dark button in it */
+.wz-export.wz-importwin .wz-export-cols > section.wz-importwin-mid{ display:flex; flex-direction:column; }
+.wz-importwin-zone{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; text-align:center; background:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); }
+.wz-importwin-zone > svg{ color:var(--text-mid); }
+.wz-importwin-zone p{ margin:0; font-size:calc(var(--sz-menu-row-words) + 6px); }
+.wz-importwin-zone[data-over]{ background:color-mix(in srgb, var(--brass) 18%, var(--chrome-surface)); }
+.wz-export.wz-importwin .wz-importwin-zone .wz-export-go{ width:auto; min-width:min(320px, 90%); padding:0 30px; }
+
+/* paste */
+.wz-export.wz-importwin .wz-export-cols > section.wz-importwin-paste{ display:flex; flex-direction:column; gap:14px; }
+.wz-export.wz-importwin .wz-importwin-paste h3{ margin:0; }
+.wz-export.wz-importwin .wz-importwin-paste textarea.import-textarea{ flex:1 1 auto; min-height:0; max-height:none; width:100%; box-sizing:border-box; resize:none; padding:16px; background:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); border:0; border-radius:0; color:var(--text-hi); font:inherit; line-height:1.5; }
+.wz-export.wz-importwin .wz-importwin-paste textarea.import-textarea:focus-visible{ outline:1px solid var(--brass); outline-offset:1px; }
+.wz-export.wz-importwin .wz-importwin-paste .wz-export-btn:disabled{ opacity:var(--off-word); cursor:default; }
+
+/* the head: Into her Project, as the New window's line */
+.wz-importwin-place{ position:relative; display:inline-flex; min-width:0; }
+.wz-export.wz-importwin .wz-importwin-place > button{ display:inline-flex; align-items:baseline; gap:8px; min-width:0; min-height:40px; padding:0; background:none; border:0; color:inherit; font:inherit; cursor:pointer; }
+.wz-export.wz-importwin .wz-importwin-place > button:disabled{ cursor:default; }
+.wz-export.wz-importwin ul.wz-importwin-places{ position:absolute; z-index:5; top:calc(100% + 4px); left:0; right:auto; min-width:280px; font-size:var(--sz-menu-row-words); }
+.wz-export.wz-importwin .wz-importwin-places button{ display:block; width:100%; min-height:36px; padding:0 14px; background:none; border:0; color:var(--text-hi); font:inherit; text-align:left; white-space:nowrap; cursor:pointer; }
+.wz-export.wz-importwin .wz-importwin-places button:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 8%, transparent); }
+.wz-export.wz-importwin .wz-importwin-places button[aria-pressed='true']{ color:var(--choice); }
+
+/* with a file: what it will make (a chapter pressed shows its page), what she has, the page and the dark button */
+.wz-export.wz-importwin .wz-export-cols.wz-importwin-plan{ grid-template-columns:minmax(0, 560fr) minmax(0, 520fr) minmax(0, 680fr); }
+.wz-export.wz-importwin .wz-importwin-plan h3{ margin:0 0 12px; font-weight:400; color:var(--text-mid); }
+.wz-importwin-plan ul{ list-style:none; margin:0; padding:0; }
+.wz-importwin-plan h3.wz-file-next{ margin-top:26px !important; }
+.wz-importwin-secs{ list-style:none; margin:0; padding:0; }
+.wz-export.wz-importwin .wz-importwin-secs button{ display:flex; width:100%; align-items:center; justify-content:space-between; gap:16px; min-height:calc(var(--sz-menu-row-h) + 6px); padding:0 12px; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.wz-importwin-secs span{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wz-importwin-secs i{ font-style:normal; color:var(--text-mid); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.wz-export.wz-importwin .wz-importwin-secs button:hover{ background:color-mix(in srgb, var(--text-hi) 6%, transparent); }
+.wz-export.wz-importwin .wz-importwin-secs button[aria-pressed='true']{ background:color-mix(in srgb, var(--text-hi) 12%, transparent); }
+.wz-export.wz-importwin .wz-importwin-secs li[data-level='1'] button{ padding-left:32px; }
+.wz-export.wz-importwin .wz-importwin-secs li[data-level='2'] button{ padding-left:52px; }
+.wz-export.wz-importwin .wz-export-see .wz-export-go{ flex:none; }
+.wz-export.wz-importwin .wz-importwin-sheet{ pointer-events:none; text-align:left; }
+.wz-export.wz-importwin .wz-importwin-pic{ max-width:100%; height:auto; }
+
+/* reading, making, done */
+.wz-importwin-middle{ flex:1; justify-content:center; font-size:calc(var(--sz-menu-row-words) + 3px); }
+.wz-importwin-doneacts{ display:flex; gap:14px; align-items:center; }
+.wz-export.wz-importwin .wz-importwin-doneacts .wz-export-go{ width:auto; min-width:220px; padding:0 26px; }
+
+/* Arbor: what is chosen is the green outline with nothing behind it, as its menus are (L128) */
+:root[data-arbor2][data-theme='plateau'] .wz-export.wz-importwin .wz-importwin-secs button[aria-pressed='true']{ background:transparent; box-shadow:inset 0 0 0 2px var(--dia-open, #4E6120); border-radius:4px; }
+:root[data-arbor2][data-theme='plateau'] .wz-export.wz-importwin :is(.wz-importwin-zone, .wz-importwin-paste textarea.import-textarea){ border-radius:6px; background:var(--ink-800); }
+/* Flux: her words stay as she wrote them */
+:root[data-flux3][data-theme='flux'] .wz-export.wz-importwin :is(.wz-importwin-secs span, .wz-folder-tree span, .wz-file-where span, .wz-importwin-places button, .wz-importwin-place b, .wz-file-behind span){ text-transform:none; letter-spacing:normal; }
+:root[data-flux3][data-theme='flux'] .wz-export.wz-importwin :is(.wz-importwin-zone, .wz-importwin-paste textarea.import-textarea){ background:#04141A; }
+/* Nomad: square, filled, no lines */
+:root[data-theme='nomad'] .wz-export.wz-importwin :is(.wz-importwin-zone, .wz-importwin-paste textarea.import-textarea, .wz-importwin-secs button[aria-pressed='true']){ background:var(--nomad-tone); border-radius:0; box-shadow:none; }
