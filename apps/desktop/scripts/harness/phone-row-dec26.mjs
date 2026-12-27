@@ -16,7 +16,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-phone-row');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 500)}]`}`); };
-const WANT = 10;
+const WANT = 11;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -100,6 +100,19 @@ try {
     await js("window.__picked = 0; const was = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') { window.__picked += 1; return; } return was.call(this); }; null");
     await tap('[data-row4] [data-row-photo]');
     ok('R7 Photo asks the phone for a picture at once, from her press', (await js('window.__picked')) === 1, await js('window.__picked'));
+    // Arbor's open Menu (Fable, Dec 26, 7:13 pm, from Nick's line): a green outline with nothing behind it, as whatever is open on the desk
+    const lit = [];
+    for (const [scheme, green] of [['dark', 'rgb(168, 188, 98)'], ['light', 'rgb(78, 97, 32)']]) {
+      await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+      await openAt('/m/?anew#/desk');
+      await tap('[data-row4] [data-menu]');
+      const got = await js("(() => { const fx = document.querySelector('[data-row4] [data-menu] .mc-fx'); if (!fx) return null; const d = getComputedStyle(fx, '::before'), ink = getComputedStyle(fx).color; return [d.backgroundColor, d.borderTopWidth, d.borderTopColor, ink].join(' | '); })()");
+      await frame(`arbor-open-${scheme}`);
+      lit.push({ scheme, got, want: ['rgba(0, 0, 0, 0)', '2px', green, green].join(' | ') });
+    }
+    await app.cdp('Emulation.setEmulatedMedia', { features: [] });
+    ok('R11 in Arbor the fourth button, while its list is open, is a green outline with nothing behind it, its sign in the same green', lit.every((l) => l.got === l.want), lit);
+    await openAt('/m/?anew#/desk');
     await goto('#/write');
     ok('R8 on a page she is writing there is no row', !(await js("!!document.querySelector('[data-row4]')")));
   });
