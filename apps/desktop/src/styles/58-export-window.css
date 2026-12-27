@@ -33,6 +33,8 @@
 .wz-export-art{ display:block; height:92px; width:auto; flex:none; margin-bottom:auto; overflow:visible; }
 .wz-export-pick .wz-export-art .wz-export-band{ fill:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); }
 .wz-export-art .wz-export-band{ fill:var(--chrome-surface); }
+/* the tags in the plain letter in every look (Fable, Dec 27): their boxes are cut to it, and a book's letter ran over them */
+.wz-export-art .wz-export-tag{ font-family:'Figtree Variable', system-ui, sans-serif; }
 .wz-export-name{ font-size:calc(var(--sz-menu-row-words) + 3px); font-weight:700; }
 .wz-export-name i{ font-style:normal; font-weight:400; font-size:var(--sz-menu-row-words); color:var(--text-mid); }
 .wz-export-card.is-on .wz-export-name{ color:var(--brass); }
