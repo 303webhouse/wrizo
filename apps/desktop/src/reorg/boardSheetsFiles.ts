@@ -4,7 +4,10 @@ import { drawFrame, loadPictures, printLooks, type Looks, type Pictures } from '
 import { lyingOn } from '../store/animatic';
 import { brushesFor, renderStroke, setLetterLook } from '../store/ink';
 import { SHEET_PX } from '../store/inkSheet';
-import { sheetPages, sheetsOfBoard, SHEET_PAGE, SHEET_WORDS, type BoardSheet, type BoardSheets, type Piece, type SheetPage } from '../store/boardSheets';
+import { getJournalEntry } from '../store/persistence';
+import { readScene, sceneOfCard } from '../store/sceneBoard';
+import { scriptFormOf } from '../store/scriptMetrics';
+import { sheetPages, sheetsOfBoard, SHEET_PAGE, SHEET_WORDS, type BoardSheet, type BoardSheets, type PerSheet, type Piece, type SheetPage } from '../store/boardSheets';
 import { readLead } from '../store/markRuns';
 import { inlineHtml } from './publishingHtml';
 import { missingGlyphs, writePdf, type PdfImage, type PdfRule, type PdfRun } from '../store/pdfWriter';
@@ -22,10 +25,24 @@ const PIXELS: Record<SheetShape, number> = { frame: 1200, page: 900, spread: 120
 export interface Drawn { jpeg: Uint8Array; pw: number; ph: number }
 export type Drawings = ReadonlyMap<string, Drawn>;
 
-/** This Board's Sheets as they go out, from its live Cards and Sheets: what lies on a Sheet is in its picture (as in a comic book file). */
+/** The Cards whose words are her script's: a Board This Scene frame's heading, and a Card of its group that is still letter for letter a line of that scene. */
+function scriptCards(boxes: Box[]): Set<string> {
+  const out = new Set<string>();
+  for (const head of boxes) {
+    const at = head.kind === 'text' && head.sourceEntryId ? sceneOfCard(head, boxes) : null;
+    const page = at ? getJournalEntry(at.sectionId) : undefined;
+    const scene = at ? readScene(page?.script, at.sceneId, scriptFormOf(page)) : null;
+    if (!scene) continue;
+    if ((head.text ?? '').trim() === scene.heading) out.add(head.id);
+    for (const c of boxes) if (c.kind === 'text' && !c.sourceEntryId && c.groupId && c.groupId === head.groupId && scene.lines.some((l) => l.text === (c.text ?? '').trim())) out.add(c.id);
+  }
+  return out;
+}
+
+/** This Board's Sheets as they go out, from its live Cards and Sheets: what lies on a Sheet is in its picture (as in a comic book file), and her script's words are known from her own. */
 export function sheetsToPrint(live: Box[]): BoardSheets {
   const { over } = lyingOn(live, sheetsOfBoard(live).sheets.map((s) => s.box));
-  const out = sheetsOfBoard(live, { inPicture: new Set([...over.values()].flat().map((b) => b.id)) });
+  const out = sheetsOfBoard(live, { inPicture: new Set([...over.values()].flat().map((b) => b.id)), script: scriptCards(live) });
   return { ...out, sheets: out.sheets.map((s) => (over.has(s.box.id) ? { ...s, over: over.get(s.box.id) } : s)) };
 }
 
@@ -88,9 +105,9 @@ export function pdfPagesOf(pages: readonly SheetPage[], drawn: Drawings): PdfPag
       if (pic && c.pic.h) images.push({ x: c.x, y: SHEET_PAGE.h - top - c.pic.h, w: c.pic.w, h: c.pic.h, ...pic });
       const words = top + c.pic.h + (c.pic.h ? 6 : 0);
       // her words, each stretch in its own style; an underline and a strike are lines under and through it
-      c.looks.forEach((line, k) => {
-        const base = at(words + k * SHEET_WORDS.line, SHEET_WORDS.size);
-        let x = c.x;
+      const write = (lines: readonly Piece[][], left: number, from: number, apart?: number): void => lines.forEach((line, k) => {
+        const base = at(from + k * SHEET_WORDS.line + (apart !== undefined && k >= apart ? 6 : 0), SHEET_WORDS.size);
+        let x = left;
         for (const piece of line) {
           const size = piece.v ? SHEET_WORDS.size * 0.7 : SHEET_WORDS.size;
           const y = base + (piece.v === 'sup' ? SHEET_WORDS.size * 0.35 : piece.v === 'sub' ? -SHEET_WORDS.size * 0.15 : 0);
@@ -101,6 +118,10 @@ export function pdfPagesOf(pages: readonly SheetPage[], drawn: Drawings): PdfPag
           x += wide;
         }
       });
+      write(c.looks, c.x, words, c.rule);
+      // the rule between her script's words and her own
+      if (c.rule !== undefined) rules.push({ x1: c.x, x2: c.x + Math.max(c.pic.w, 120), y: SHEET_PAGE.h - (words + c.rule * SHEET_WORDS.line + 3) });
+      if (c.side) write(c.side.looks, c.side.x, top);
     }
     const foot = String(p + 1);
     runs.push({ x: (SHEET_PAGE.w - foot.length * CHAR * SHEET_WORDS.size) / 2, y: SHEET_PAGE.margin - 18, text: foot, size: SHEET_WORDS.size, fonts: PLAIN });
@@ -108,14 +129,14 @@ export function pdfPagesOf(pages: readonly SheetPage[], drawn: Drawings): PdfPag
   });
 }
 
-export async function sheetsPdf(title: string, sheets: readonly BoardSheet[], drawn: Drawings): Promise<Uint8Array<ArrayBuffer> | { missing: string[] }> {
-  const out = await sheetsPrint(title, sheets, drawn);
+export async function sheetsPdf(title: string, sheets: readonly BoardSheet[], drawn: Drawings, per: PerSheet = 6): Promise<Uint8Array<ArrayBuffer> | { missing: string[] }> {
+  const out = await sheetsPrint(title, sheets, drawn, per);
   if ('missing' in out) return out;
   return writePdf(out.pages.map((p) => p.runs), await prosePdfFonts(), out.pages.map((p) => p.rules), out.pages.map((p) => p.images ?? []));
 }
 /** The pages of that PDF, for Print, or the letters the face lacks. */
-export async function sheetsPrint(title: string, sheets: readonly BoardSheet[], drawn: Drawings): Promise<{ pages: PdfPage[] } | { missing: string[] }> {
-  const pages = pdfPagesOf(sheetPages(title, sheets), drawn);
+export async function sheetsPrint(title: string, sheets: readonly BoardSheet[], drawn: Drawings, per: PerSheet = 6): Promise<{ pages: PdfPage[] } | { missing: string[] }> {
+  const pages = pdfPagesOf(sheetPages(title, sheets, per), drawn);
   const missing = missingGlyphs(await prosePdfFonts(), pages.flatMap((p) => p.runs.map((r) => r.text)));
   return missing.length ? { missing } : { pages };
 }
