@@ -17,7 +17,11 @@
   .wz-export.wz-importwin .wz-importwin-ways .wz-export-cards{ gap:6px; }
   .wz-export.wz-importwin .wz-importwin-ways .wz-export-card{ height:72px; }
   .wz-export.wz-importwin .wz-importwin-ways .wz-export-pick{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-content:center; column-gap:10px; padding:4px 8px; }
-  .wz-export.wz-importwin .wz-importwin-ways .wz-export-art{ grid-row:1 / span 2; align-self:center; height:44px; margin:0; }
+  /* the sign (in Nomad its halo) stands in the first column over both lines, the name and its kind in the second */
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-pick > :first-child{ grid-column:1; grid-row:1 / span 2; align-self:center; margin:0; }
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-pick > :is(.wz-export-name, .wz-export-for){ grid-column:2; min-width:0; }
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-halo{ width:52px; height:52px; margin:0; }
+  .wz-export.wz-importwin .wz-importwin-ways .wz-export-art{ height:44px; margin:0; }
   .wz-export.wz-importwin .wz-importwin-ways .wz-export-name{ font-size:var(--sz-menu-row-words); }
 }
 
