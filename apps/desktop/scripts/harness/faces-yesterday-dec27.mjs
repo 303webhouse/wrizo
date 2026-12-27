@@ -46,7 +46,8 @@ await withHarness(async (app) => {
   const first = await tens();
   await pressAt('[data-faces-decade="1970"]', 1500);
   const after = await tens();
-  ok('Y1: Yesterday: five decades under the worlds, one marked; The Seventies pressed is the marked one', first.length === 5 && first.filter(([, p]) => p === 'true').length === 1 && J(after.filter(([, p]) => p === 'true')) === J([['The Seventies', 'true']]), { first, after });
+  const under = await ev("(() => { const w = document.querySelector('[data-faces-world]').getBoundingClientRect(), all = [...document.querySelectorAll('[data-faces-world]')].map((b) => b.getBoundingClientRect().bottom), d = document.querySelector('[data-faces-decade]').getBoundingClientRect(); return d.top >= Math.max(...all) - 1; })()");
+  ok('Y1: Yesterday: five decades under the worlds, one marked; The Seventies pressed is the marked one', first.length === 5 && first.filter(([, p]) => p === 'true').length === 1 && J(after.filter(([, p]) => p === 'true')) === J([['The Seventies', 'true']]) && under, { first, after, under });
   await frame('walk-1366');
 
   await pressAt('[data-faces-look="whole"]', 1800);
@@ -55,13 +56,14 @@ await withHarness(async (app) => {
   await pressAt('[data-faces-person="1"]', 1500);
   const big = await ev("document.querySelector('[data-faces-line]')?.textContent ?? null");
   await frame('one-line-1366');
+  const clear = await ev("(() => { const l = document.querySelector('[data-faces-line]')?.getBoundingClientRect(), s = document.querySelector('[data-faces-big]').getBoundingClientRect(); return !!l && l.bottom <= s.top + s.height * 0.3; })()");
   await pressAt('[data-faces-part="top"]', 2000);
   const lists = await ev("({ kinds: [...document.querySelectorAll('[data-faces-sort]')].map((b) => b.textContent), years: [...document.querySelectorAll('[data-faces-pick] .wz-faces-years')].map((x) => x.textContent).slice(0, 4) })");
   await frame('clothes-1366');
   const next = await ev("[...document.querySelectorAll('[data-faces-pick]')].find((x) => x.getAttribute('aria-pressed') !== 'true')?.getAttribute('data-faces-pick') ?? null");
   await pressAt(`[data-faces-pick="${next}"]`, 900);
   const gone = await ev("!document.querySelector('[data-faces-line]')");
-  ok('Y2: a line of words under everybody, and at the picture\'s foot for the one being changed; it goes when she changes their clothes', walk.n >= 8 && walk.lines.length === walk.n && walk.lines.some((l) => /197\d/.test(l)) && !!big && gone, { walk, big, gone });
+  ok('Y2: a line of words under everybody, and at the picture\'s foot for the one being changed; it goes when she changes their clothes', walk.n >= 8 && walk.lines.length === walk.n && walk.lines.some((l) => /197\d/.test(l)) && !!big && clear && gone, { walk, big, clear, gone });
   const tensAt = lists.kinds.indexOf('The Fifties');
   ok('Y3: Yesterday\'s clothes stand under their decades, All Fifty Years after them, with the years small under a name', tensAt === 0 && lists.kinds.indexOf('The Nineties') === 4 && lists.kinds.indexOf('All Fifty Years') === 5 && lists.years.length > 0 && lists.years.every((y) => /^19\d\d(–\d\d)?$/.test(y)), lists);
 
