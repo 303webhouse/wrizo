@@ -1,0 +1,5 @@
+deploy: L129 658f9289bba6c5e8685fb6830885c45c54c38879 (train-l129-1), cleared by Fable Dec 27 5:29 am, under Nick's standing yes of Dec 16
+at: 2026-12-27 05:38:04 -07:00
+live before: index-DBxrLEJe (L128 e11d51fe6); way back: L128 (no server file changes, no rehearsal)
+built here: index-DJTAWPeA.js/2998589b = hosted run 52108722163 (2 submission files, clean); browserless 52108718624 green, 52104317678 green on a1574c5cb
+outside the web app: nothing (apps/desktop and docs only against L128); no server file, no package, no workflow

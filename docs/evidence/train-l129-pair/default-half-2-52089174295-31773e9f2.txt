@@ -1,0 +1,39 @@
+default 7: failure lines 92/92 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL nomad-land-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-LAND-DEC25 VERIFY: FAIL - 15 of 16
+     FAIL nomad-walk-l116-dec24.mjs :: NOMAD-WALK-L116 VERIFY: FAIL (2 of 3)
+     FAIL phone-front-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PHONE-FRONT-DEC26 VERIFY: FAIL (10/11)
+default 3: success lines 91/91 | CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+default 6: cancelled lines 76/92 | NO RESULT LINE
+     FAIL flux3-s3.mjs :: ROWS-SHADOW VERIFY: PASS (432 renders checked, shadow == DOM on every one) ;; FLUX3-S3 VERIFY: FAIL - 2/44 failed
+     FAIL menus-move-dec2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; MENUS-MOVE-DEC2 VERIFY: FAIL - 3/19 failed
+     FAIL page-138.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (48 renders checked, shadow == DOM on every one) ;; PAGE-138 VERIFY: FAIL - 18/169 failed ;; R
+     FAIL reorg-arbor-split-live.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-SPLIT-LIVE VERIFY: FAIL - 1/7 failed
+     FAIL reorg-quick-preset-unit.mjs :: REORG-QUICK-PRESET-UNIT VERIFY: FAIL - 2/16 failed
+     unfinished 16 size-s4b-dec22.mjs,split-opens-in-mode.mjs,story-names-unit.mjs,tutor-icons-dec4.mjs,tutor-notes.mjs,typewriter-page.mjs,undo-goes-with-her-dec25.mjs,verse-switch-dec24.mjs,visual-2-sync-unit.mjs,wa-red-103.mjs,walk-menus-dec23.mjs,whole-document-dec25.mjs,wirein-tunnel-ramp.mjs,world-pack-live-dec24.mjs,world-room.mjs,zoom-out-live-dec24.mjs
+default 5: failure lines 92/92 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL nomad-n2-insides.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-N2-INSIDES VERIFY: FAIL (1 of 13, expected 13)
+     FAIL page-small-133.mjs :: ROWS-SHADOW VERIFY: PASS (30 renders checked, shadow == DOM on every one) ;; PAGE-SMALL-133 VERIFY: FAIL - 9/87 failed
+     FAIL sweep-icons-dec5.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every 
+default 8: failure lines 91/91 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL note-measure-dec27.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOTE-MEASURE VERIFY: FAIL - 1/14 failed
+default 10: failure lines 91/91 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL nomad-presets-one.mjs :: NOMAD-PRESETS-ONE VERIFY: FAIL (1 of 10)
+default 9: cancelled lines 88/91 | NO RESULT LINE
+     FAIL flux-chrome.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; FLUX-CHROME VERIFY: FAIL - 1/14 failed
+     FAIL nomad-n2-mend.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-N2-MEND VERIFY: FAIL (1 of 10, expected 10)
+     FAIL phone-ink-dec26.mjs :: PHONE-INK VERIFY: FAIL - 1/10 failed
+     unfinished 3 wirein-signal-follows.mjs,workshop-feedback-dec5.mjs,world-folder-unit-dec24.mjs
+default 1: failure lines 93/93 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL item112a.mjs :: ROWS-SHADOW VERIFY: PASS (74 renders checked, shadow == DOM on every one) ;; ITEM112A VERIFY: FAIL — 3/60 failed
+     FAIL nomad-day-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; NOMAD-DAY-DEC26 VERIFY: FAIL - 27 of 33, 33 expected
+default 2: failure lines 92/92 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL continuity-screen-live.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; CONTINUITY-SCREEN-LIVE VERIFY: FAIL - 1/22 failed
+     FAIL reorg-flux-front-live.mjs :: ROWS-SHADOW VERIFY: PASS (16 renders checked, shadow == DOM on every one) ;; REORG-FLUX-FRONT-LIVE VERIFY: FAIL - 1/25 failed
+     FAIL script-front-yield-dec4.mjs :: SCRIPT-FRONT-YIELD-DEC4 VERIFY: FAIL - 6/63 failed
+default 4: failure lines 91/91 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL one-words-nov30.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; ONE-WORDS-NOV30 VERIFY: FAIL - 3/37 failed 
+     FAIL page-142.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (36 renders checked, shadow == DOM on every one) ;; PAGE-142 VERIFY: FAIL - 9/75 failed ;; ROO
+     FAIL reorg-backmenu.mjs :: ROWS-SHADOW VERIFY: PASS (45 renders checked, shadow == DOM on every one) ;; REORG-BACKMENU VERIFY: FAIL - 2/40 failed
+     FAIL search-keys-dec25.mjs :: SEARCH-KEYS-DEC25 VERIFY: FAIL - 1/20 failed (expected 26 checks)
+RED 25 default:nomad-land-dec25.mjs default:nomad-walk-l116-dec24.mjs default:phone-front-dec26.mjs default:flux3-s3.mjs default:menus-move-dec2.mjs default:page-138.mjs default:reorg-arbor-split-live.mjs default:reorg-quick-preset-unit.mjs default:nomad-n2-insides.mjs default:page-small-133.mjs default:sweep-icons-dec5.mjs default:note-measure-dec27.mjs default:nomad-presets-one.mjs default:flux-chrome.mjs default:nomad-n2-mend.mjs default:phone-ink-dec26.mjs default:item112a.mjs default:nomad-day-dec26.mjs default:continuity-screen-live.mjs default:reorg-flux-front-live.mjs default:script-front-yield-dec4.mjs default:one-words-nov30.mjs default:page-142.mjs default:reorg-backmenu.mjs default:search-keys-dec25.mjs
+UNFINISHED 19 default:size-s4b-dec22.mjs default:split-opens-in-mode.mjs default:story-names-unit.mjs default:tutor-icons-dec4.mjs default:tutor-notes.mjs default:typewriter-page.mjs default:undo-goes-with-her-dec25.mjs default:verse-switch-dec24.mjs default:visual-2-sync-unit.mjs default:wa-red-103.mjs default:walk-menus-dec23.mjs default:whole-document-dec25.mjs default:wirein-tunnel-ramp.mjs default:world-pack-live-dec24.mjs default:world-room.mjs default:zoom-out-live-dec24.mjs default:wirein-signal-follows.mjs default:workshop-feedback-dec5.mjs default:world-folder-unit-dec24.mjs
