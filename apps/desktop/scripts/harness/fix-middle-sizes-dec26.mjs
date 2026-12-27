@@ -5,6 +5,7 @@
 //   M2  with each Front menu, each Back menu and each list of the rail her letters keep that size
 //   M3  no menu and no tab covers a letter of hers
 //   M4  shut again, the Page stands where it stood
+//   M10 nothing on the desk has to be dragged sideways
 //   M9  turning the tablet (1180 x 820 to 820 x 1180 and back) keeps her Page, her caret's line in sight and her letters
 //   M8  at rest her tabs stand against the Page, never on it
 //   M7  in a window under 700 px high the Page stands 28 px higher than it did
@@ -50,7 +51,9 @@ const LOOK = `(() => {
   const lost = [...document.querySelectorAll('.wz-pgedge button')].map(seen).filter(Boolean).filter((r) => r.left < -1 || r.right > innerWidth + 1 || panels.some((p) => Math.min(r.right, p.right) - Math.max(r.left, p.left) > 6 && Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top) > 6)).map((r) => Math.round(r.left) + '-' + Math.round(r.right));
   // at rest each tab stands against the Page, never on it
   const on = [...document.querySelectorAll('.wz-sliver-grip, .wz-tutor-grip')].map(seen).filter(Boolean).filter((r) => Math.min(r.right, p.right) - Math.max(r.left, p.left) > 2).map((r) => Math.round(r.left) + '-' + Math.round(r.right));
-  return { on, lost, px: Math.round(parseFloat(getComputedStyle(row).fontSize) * k * 100) / 100, page: [Math.round(p.left), Math.round(p.top), Math.round(p.width)], over,
+  // nothing in the desk stands wider than its own box (a bar to drag sideways)
+  const wide = [...document.querySelectorAll('.desk-frame-host *, .desk-frame-host')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1 && seen(e)).map((e) => String(e.className).split(' ')[0].slice(0, 30) + ' ' + e.scrollWidth + '/' + e.clientWidth);
+  return { wide, on, lost, px: Math.round(parseFloat(getComputedStyle(row).fontSize) * k * 100) / 100, page: [Math.round(p.left), Math.round(p.top), Math.round(p.width)], over,
     open: !!document.querySelector('.wz-sliver-panel[data-open="true"], .wz-tutor-panel[data-open="true"], .wz-cascade-panel:not([data-visible="false"])') };
 })()`;
 const SHUT = "(() => { for (const s of ['.wz-sliver-grip[aria-expanded=\"true\"]', '.wz-tutor-grip[aria-expanded=\"true\"]']) document.querySelector(s)?.click(); document.querySelector('[data-reorg-rail] [data-category][aria-pressed=\"true\"]')?.click(); })(); true";
@@ -105,6 +108,8 @@ try {
       ok(`${at} M3 no menu and no tab covers a letter`, Object.keys(covered).length === 0, covered);
       const astray = Object.fromEntries(Object.entries(open).filter(([, s]) => s.lost.length).map(([n, s]) => [n, s.lost]));
       ok(`${at} M6 an open menu's icons stand beside it, on neither the menu nor outside the window`, Object.keys(astray).length === 0, astray);
+      const sideways = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.wide.length).map(([n, s]) => [n, s.wide]));
+      ok(`${at} M10 nothing on the desk has to be dragged sideways`, Object.keys(sideways).length === 0, sideways);
       const back = await ev(LOOK);
       ok(`${at} M4 shut again, the Page stands where it stood`, !!back && !!rest && J(back.page) === J(rest.page) && back.px === rest.px, { rest: rest?.page, back: back?.page });
     }
@@ -126,9 +131,10 @@ try {
       await begin(theme, 1180, 820, true);
       const spot = await ev("(() => { const r = [...document.querySelectorAll('.desk-frame-stage .mode-page .forward-only-editor .wz-row')].filter((x) => x.textContent.trim().length > 20)[9]; r.scrollIntoView({ block: 'center' }); const b = r.getBoundingClientRect(); return [Math.round(b.left + 60), Math.round(b.top + 10)]; })()");
       await sleep(700); await app.mouseMove(spot[0], spot[1]); await app.mouseDown(spot[0], spot[1]); await sleep(20); await app.mouseUp(spot[0], spot[1]); await sleep(900);
-      const side = await ev(AT_CARET), up = await turn(820, 1180); await shot(`middle-${theme}-820-turned`); const again = await turn(1180, 820); await shot(`middle-${theme}-1180-turned-back`);
+      const side = await ev(AT_CARET), up = await turn(820, 1180), upright = (await ev(LOOK))?.wide ?? ['no page']; await shot(`middle-${theme}-820-turned`); const again = await turn(1180, 820); await shot(`middle-${theme}-1180-turned-back`);
       console.log(`  TURN ${theme} ${J({ side, up, again })}`);
       ok(`[${theme}] M9 turning the tablet keeps her Page, her line and her letters`, !!side && !!up && !!again && side.row >= 0 && up.hash === side.hash && again.hash === side.hash && up.row === side.row && again.row === side.row && up.seen && again.seen && up.px >= 14.5 && Math.abs(again.px - side.px) <= 0.05, { side, up, again });
+      ok(`[${theme}] M10 turned upright, nothing has to be dragged sideways`, upright.length === 0, upright);
     }
 
     // M5: what stands outside the middle sizes is what it was
