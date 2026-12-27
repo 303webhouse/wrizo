@@ -46,6 +46,8 @@ export const CANONICAL_SETTINGS = {
   themesTransitionHint: 'five goals turn day to night, or back',
   themesClearEach: 'Clear the sky at each goal',
   themesClearEachHint: 'every goal starts a clean sky',
+  // Nomad's one floating sign (nomad/OneSign.tsx): what a screen reader calls it, and the signs round it
+  nomadOneSign: 'Menus',
   themesMenusOnPage: 'Menus on the Page',
   themesMenusOnPageHint: 'the menus open from the page’s edges; the stars and glints stop being doors',
   themesMenusLaidOut: 'Menus Laid Out as in Arbor and Machina',

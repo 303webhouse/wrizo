@@ -5002,6 +5002,7 @@ curlQuotes=Curl This Page’s Quotes
 curledOne=Curled 1 quote.
 curledMany=Curled {n} quotes.
 curledNone=No straight quotes on this Page.
+nomadOneSign=Menus
 rowActRoom=Open the Project Room
 rowActRoom@flux=Open the Project Room
 projTrashAskBoth=Send “{name}”, its {p} and {b} to the Trash?

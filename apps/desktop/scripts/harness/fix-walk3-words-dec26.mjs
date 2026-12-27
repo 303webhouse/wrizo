@@ -5,6 +5,7 @@
 // Machina and Nomad. Run: node scripts/harness/fix-walk3-words-dec26.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { oldSign } = await import('../menu-at.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 let count = 0, fails = 0;
@@ -36,8 +37,8 @@ try {
       ok(`W2 [${theme}] a Section with no name is its number`, heads.includes('Section 3 · 1'), heads);
       await app.key('Escape'); await sleep(900);
 
-      await js("(() => { if (!document.querySelector('.wz-sliver[data-open=\"true\"]')) document.querySelector('.wz-sliver-grip')?.click(); })(); null"); await sleep(900);
-      await js("(() => { const t = [...document.querySelectorAll('button[data-on]')].find((b) => b.getBoundingClientRect().width && /^Sections/.test((b.getAttribute('aria-label') || b.title || b.textContent || '').trim())); t?.click(); })(); null"); await sleep(1200);
+      if ((await oldSign(app, '#wz-sliver-tab-parts')) === null) await js("(() => { if (!document.querySelector('.wz-sliver[data-open=\"true\"]')) document.querySelector('.wz-sliver-grip')?.click(); })(); null"); await sleep(900);   // NOMAD, Dec 26: in Nomad by the one floating sign, at Sections at once
+      await js("(() => { const t = [...document.querySelectorAll('button[data-on]')].find((b) => !b.hasAttribute('data-sign-of') && b.getBoundingClientRect().width && /^Sections/.test((b.getAttribute('aria-label') || b.title || b.textContent || '').trim())); t?.click(); })(); null"); await sleep(1200);
       await js("(() => { const r = [...document.querySelectorAll('[data-part-more]')][1]; r?.scrollIntoView({ block: 'center' }); r?.click(); })(); null"); await sleep(900);
       const acts = await js("[...document.querySelectorAll('[data-part-act]')].map((b) => b.textContent.trim())");
       ok(`M1 [${theme}] the Section's menu says Move Up, Move Down, Nest, Unnest and Merge`, ['Move Up', 'Move Down', 'Nest', 'Unnest', 'Merge'].every((w) => acts.includes(w)) && !acts.some((w) => /^(Level|Join)/.test(w)), acts);
