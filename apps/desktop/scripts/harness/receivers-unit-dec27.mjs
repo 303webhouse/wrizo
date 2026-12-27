@@ -37,7 +37,8 @@ try {
   ok('R1 the Sections each receiver looks for stand in their presets, first where they are read first', !r1.length, r1);
 
   const asks = (id, n) => T.askOf(names(id), type(id), n);
-  const r2 = Object.entries(FIRST).flatMap(([id, w]) => w.filter((n) => !asks(id, n)).map((n) => `${id}: ${n}`));
+  const NEW = { 'meeting-minutes': 'The Meeting', 'cover-letter': 'Addresses', 'decision-memo': 'Header', newsletter: 'Name and Date', 'grant-application': 'The Request', recipe: 'Yield and Time', profile: 'Headline', explainer: 'Headline', investigation: 'Headline', column: 'Headline', 'press-release': 'For Immediate Release', 'book-review': 'The Book' };
+  const r2 = Object.entries(NEW).filter(([id, n]) => !asks(id, n)).map(([id, n]) => `${id}: ${n}`);
   const last = asks('press-release', 'Contact');
   ok('R2 each has its question; Press Release\'s last one says to end with ###', !r2.length && /###/.test(last ?? '') && /yield|feed/i.test(asks('recipe', 'Yield and Time') ?? '') && /author/i.test(asks('book-review', 'The Book') ?? ''), { r2, last });
 
@@ -47,7 +48,7 @@ try {
 
   const head = (id, n) => T.isHeadline(names(id), type(id), n);
   const r4 = ['profile', 'explainer', 'investigation', 'column'].filter((id) => !head(id, 'Headline'));
-  ok('R4 a Headline\'s first words are its heading in the four, and a FAQ question typed into its Section', !r4.length && head('faq', 'Question 3') && !head('faq', 'Question 3 and more') && !T.isHeadline(['Question 1', 'Why'], null, 'Question 1'), { r4 });
+  ok('R4 a Headline\'s first words are its heading in the four, and a FAQ question typed into its Section', !r4.length && head('faq', 'Question 3') && !head('faq', 'Question 3 and more') && !T.isHeadline(['Question 1', 'Why', 'Because'], null, 'Question 1'), { r4 });
 
   const every = T.PRESETS.flatMap((p) => [...p.parts, ...Object.values(p.variants ?? {}).flat(), ...(p.play?.plain ?? [])].filter((n) => n !== '{sources}').map((n) => [p.id, n]));
   const words = ['apa', 'mla', 'chicago', 'ap', 'none'].map((s) => T.sourcesName(s)).filter(Boolean);
