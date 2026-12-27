@@ -585,7 +585,7 @@ export const CANONICAL_CHROME = {
   findInPage: 'Find in This Page',
   pageActCopyWordSet: 'copy',
   // THE IMPORT DOOR (TRUST, Dec 19): the row in the Projects pop-out and the words of the screen it opens, moved out of pages/ImportDraft.tsx whole
-  reorgImportDraft: 'Import a Draft',
+  reorgImportDraft: 'Import',
   // A FOLDER OF NOTES (EXPORT; Fable's brief E)
   reorgImportNotes: 'Import a Folder of Notes',
   folderName: 'Notes',
