@@ -208,6 +208,8 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
               <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt(1)}>›</button>
             </div>
           )}
+          {/* Word's picture is its first page, and said so (Fable, Dec 26) */}
+          {way === 'docx' && !none && (going.length > 1 || words > 300) && <div className="wz-export-pager" data-export-first-page=""><span>{fill(t('exportComicPage'), { n: 1 })}</span></div>}
           {way === 'pdf' && pages && !none && (
             <div className="wz-export-pager" data-export-pager="">
               <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt((n) => Math.max(0, n - 1))}>‹</button>
