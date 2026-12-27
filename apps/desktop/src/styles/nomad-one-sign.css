@@ -23,3 +23,6 @@
 .nomad-one-of > span{ position:absolute; top:50%; translate:0 -50%; font:500 1em/1.2 var(--font-ui); white-space:nowrap; color:var(--nomad-ink); }
 .nomad-one-of[data-hand='left'] > span{ right:calc(100% + 8px); }
 .nomad-one-of[data-hand='right'] > span{ left:calc(100% + 8px); }
+/* on the middle sizes: a column or a row with each name under its sign; or one row along the window's foot, in the place of the count */
+.nomad-one-of[data-hand='under'] > span{ top:calc(100% + 1px); left:50%; translate:-50% 0; }
+:root[data-nomad-foot-row][data-theme='nomad'] .desk-frame-instrument{ visibility:hidden; }

@@ -32,8 +32,8 @@ const PANES = '.wz-sliver[data-open="true"] .wz-drawer-slide, .wz-tutor-panel[da
 const DROPS = ':is(.wz-sliver[data-open="true"], .wz-tutor-panel[data-open="true"]) :is(.wz-back-plan-preset-list, .reorg-dockind-menu)';
 const wide = (b: Box, by: number): Box => ({ left: b.left - by, top: b.top - by, right: b.right + by, bottom: b.bottom + by });
 /** What it never lies over: her words, the rail, the top row; and, `menus`, whatever is open: the pane she sees, not the box it stands in, which runs to the Page's foot (the sign stepped aside for nothing). */
-function inTheWay(menus: boolean): Box[] {
-  const words = wordsBox(), all: (Box | null)[] = [words && wide(words, CLEAR), seen(document.querySelector('.desk-frame-strip')), seen(document.querySelector('.reorg-top'))];
+function inTheWay(menus: boolean, hers = true): Box[] {
+  const words = hers ? wordsBox() : null, all: (Box | null)[] = [words && wide(words, CLEAR), seen(document.querySelector('.desk-frame-strip')), seen(document.querySelector('.reorg-top'))];
   if (menus) for (const q of [PANES, DROPS, '.wz-cascade-panel:not([data-visible="false"])', '.wz-cascade-survey']) all.push(...[...document.querySelectorAll(q)].map(seen));
   return all.filter((b): b is Box => !!b);
 }
@@ -71,20 +71,25 @@ export default function OneSign() {
   // `stay`: something open grew or shrank under them. Then they move only if they must: a Plan's row is a little taller under her pointer, and as she left it for the sign the sign went thirty pixels aside under her press (NOMAD, Dec 26)
   const settle = useCallback((stay = false) => {
     if (pull.current) return;
-    const w = window.innerWidth, h = window.innerHeight, kept = readKept(), want = kept ? inside({ x: kept.x * w, y: kept.y * h }, w, h) : startAt(w, h, wordsBox()), off = inTheWay(true);
+    const w = window.innerWidth, h = window.innerHeight, kept = readKept(), want = kept ? inside({ x: kept.x * w, y: kept.y * h }, w, h) : startAt(w, h, wordsBox()), mine = wordsBox(), hard = inTheWay(true, false), off = mine ? [wide(mine, CLEAR), ...hard] : hard;
     const next = nearestFree(want, RING / 2, w, h, off);
     setAt((was) => (was && Math.abs(was.x - next.x) < 1 && Math.abs(was.y - next.y) < 1 ? was : next));
     const font = `500 ${namePx()}px ${getComputedStyle(document.body).getPropertyValue('--font-ui') || 'sans-serif'}`;
     // and off the names of the constellations she keeps lit, where there is room for that (nomad/sky/NewSky.tsx)
     const names = [...document.querySelectorAll('.nomad-lines:is([data-kind="lit"], [data-kind="shown"]) text')].map(seen).filter((b): b is Box => !!b), clear = [...off, ...names];
     const signs = now.current.items.map((i): Sign => ({ id: i.id, side: i.row.side, name: widthOf(i.word, font) })), was0 = stay ? stood.current : null;
-    const out = !now.current.ring ? null : was0 && holds(was0, signs, w, h, off) ? was0 : arcFor(next, signs, w, h, clear) ?? arcFor(next, signs, w, h, off);
+    const off2 = names.length ? arcFor(next, signs, w, h, clear, hard) : null;   // (off the lit names only where the signs find a place beside her words so)
+    const out = !now.current.ring ? null : was0 && holds(was0, signs, w, h, off, hard) ? was0 : off2 && !off2.foot ? off2 : arcFor(next, signs, w, h, off, hard);
     stood.current = out; setArc((was) => (same(was, out) ? was : out));
     setAway(!!document.querySelector('.desk-frame-stage[data-split], .mode-pagecol[data-zoom="true"]'));
   }, []);
 
   // it stands: her sky measures the window again, so that no star lies under it (nomad/sky/NewSky.tsx)
   const stands = !!at; useEffect(() => { if (stands) document.dispatchEvent(new Event('wz-nomad-sign')); }, [stands]);
+
+  // a row along the window's foot stands where the count of her words does: that is away as long (styles/nomad-one-sign.css)
+  const foot = !!arc?.foot;
+  useLayoutEffect(() => { if (!foot) return undefined; document.documentElement.setAttribute('data-nomad-foot-row', ''); return () => document.documentElement.removeAttribute('data-nomad-foot-row'); }, [foot]);
 
   // the signs come with the first menu, whoever opened it, and go with the last
   const before = useRef<Record<string, string>>({});
