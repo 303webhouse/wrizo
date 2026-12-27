@@ -56,6 +56,10 @@ export function useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, 
     return () => document.removeEventListener('load', loaded, true);
   }, []);
 
+  // A HEIGHT GROWN FOR A NARROWER BOARD IS NOT HERS (VISUAL-B, Dec 26; a Card stood 260 px where it had stood 104, over the Card below, after the window was narrow and wide again). A Card grows to hold its
+  // words, and that growth is the screen's: when the Board is wide again it comes back. For each Card this pass grew, what it stood at before (`was`) and what the pass made it (`made`); a height anyone
+  // else has changed since (she, a fit, another device) is theirs, and both are forgotten.
+  const grown = useRef(new Map<string, { was: number; made: number }>());
   const shapeSigs = useRef(new Map<string, string>());   // what a shaped Card was last fitted to: it is fitted again only when its words, its face or the Board's width change
   useLayoutEffect(() => {
     if (pageWidthPx <= 0 || !widthMeasured) return;
@@ -65,6 +69,7 @@ export function useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, 
     const touched = touchedRef.current;
     const rowOf = (b: Box) => Math.round(b.y * 1e4);
     const touchedRows = new Set(boxes.filter(b => b.deckStep && touched.has(b.id)).map(rowOf));
+    const noted = new Map<string, number | null>();   // what each Card stood at before, written only if this pass is shown
     const next = boxes.map(b => {
       if (b.kind !== 'text') return b;
       // FX7 S7 - skip whichever box is ACTIVELY being resized right now (activeResizeIdRef, above): a diagonal drag narrows width while shrinking height, which can force an extra text-wrap line that this effect
@@ -84,12 +89,23 @@ export function useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, 
         return keptOnBoard({ ...b, w: wPx / pageWidthPx, h: (wPx * aspect) / pageWidthPx }, BOARD_MAX_Y);
       }
       if (!b.sizedByHand && !b.sourceEntryId && (touched.has(b.id) || (!!b.deckStep && touchedRows.has(rowOf(b))))) {
+        noted.set(b.id, null);
         const targetPx = Math.max(naturalPx(el), (b.deckStep ? CARD_H : MIN_TEXT_H) * pageWidthPx);   // content height, never below the deal's own card height (a dealt card) or the least a text card can be
         if (Math.abs(targetPx - storedPx) <= MEASURE_TOLERANCE_PX) return b;
         return { ...b, h: targetPx / pageWidthPx };
       }
+      const g = grown.current.get(b.id), own = g && Math.abs(g.made - b.h) < 1e-9 ? g : undefined;   // still the height a pass gave it
+      if (g && !own) noted.set(b.id, null);
+      if (own) {
+        const needPx = Math.max(naturalPx(el), own.was * pageWidthPx);
+        if (Math.abs(needPx - storedPx) <= MEASURE_TOLERANCE_PX) return b;
+        const back = needPx - own.was * pageWidthPx <= MEASURE_TOLERANCE_PX;
+        noted.set(b.id, back ? null : own.was);
+        return { ...b, h: back ? own.was : needPx / pageWidthPx };
+      }
       const measuredPx = el.scrollHeight;
       if (measuredPx - storedPx <= MEASURE_TOLERANCE_PX) return b;
+      noted.set(b.id, b.h);
       return { ...b, h: measuredPx / pageWidthPx };
     });
     // BUG 32 - a dealt deck's rows FIT their cards (decks/rowFit.ts: dealt cards only, on a pass where a dealt card's height changed). It applies on a plain open too, so an old board does not sit overlapping.
@@ -100,6 +116,7 @@ export function useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, 
     // BUG 32b - OPENING A BOARD SAVES NOTHING: `boxes === lastSavedRef.current` means no writer's change is waiting, so this pass is a correction of the saved layout and is shown on SCREEN only (the saved
     // mark moves with it, so the autosave and the hide/logout flushes see nothing to write); the next writer act - an edit, a move, a deal - saves the board as it then is.
     if (boxes === lastSavedRef.current) lastSavedRef.current = fitted;
+    for (const [id, was] of noted) { const now = was === null ? undefined : fitted.find(b => b.id === id); if (now) grown.current.set(id, { was: was as number, made: now.h }); else grown.current.delete(id); }
     setBoxes(fitted);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boxes, pageWidthPx, theme, popupBoxId, fontTick, photoTick, widthMeasured]);
