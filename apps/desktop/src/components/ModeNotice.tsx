@@ -1,7 +1,7 @@
 // THE "MODE ON" NOTICE (the flourish spec draft 2 §2 and §7, ruled by Nick Nov 26): when a theme opens with its flourish on (Arbor's Rhizome, Flux's Glitch,
 // Machina's Run), one quiet status line stands under the meter - or, where there is no room, in the window's lower right, clear of the page. It never covers the page or the
 // caret, never takes focus (its button keeps hers on press), never animates, and leaves after 6 s or on her first key. Turn off turns off that theme's flourish
-// only (store/flourish.ts), says where to turn it back on, and names Distraction Free. It is drawn on <body>, so it can never move the page.
+// only (store/flourish.ts), says where to turn it back on, and names Distraction Free. It is drawn on <body>, so it can never move the page.
 import { middleAt } from '../store/pageScale';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
