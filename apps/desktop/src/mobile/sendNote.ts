@@ -50,17 +50,17 @@ export async function sendOne(note: WaitingNote): Promise<void> {
   const triedBefore = writtenHere(note.id);                       // written here on an earlier try, and never heard to have arrived
   await syncOnce();                                               // anything of hers still unsent goes first, and the desk's changes come down
   const held = await accountHolds(note.id);                       // throws with no signal, and then NOTHING is written on the phone
-  if (held && !triedBefore) return;                               // the account has it already: never added again
+  if (held && !triedBefore && note.over === undefined) return;    // the account has it already: never added again (a note written on again goes over it)
   if (getSyncStatus() !== 'synced') throw new Error('not up to date yet');
   if (isSignedOutHere()) throw new Error('signed out');
-  if (triedBefore) {
+  if (triedBefore || note.over !== undefined) {
     // THE ONE TIME THE WHOLE ACCOUNT IS READ. A try that failed can leave this phone's copy behind the account's for good: the sync keeps an unsent copy over the account's and does not ask for that change again.
     // Saving over such a copy (this note now, or the next one) would bring a deleted Board back or undo a change made at the desk, so the account's copy is taken first.
     const truth = await apiSync({ lastSyncAt: null, push: {} });
     if (isSignedOutHere()) throw new Error('signed out');
     applyRemoteRecords(truth.pull);
   }
-  if (held) return;                                               // taken on an earlier try whose answer was lost
+  if (held && note.over === undefined) return;                    // taken on an earlier try whose answer was lost
   const d = deliverNote(note);
   if (d.result === 'already') {
     // the phone holds it and the account does not (a push that failed or was dropped as older): save its Page or Board again so this push is the newer one
@@ -138,6 +138,57 @@ export function openPage() {
       } catch { return false; }                                 // storage full or refused
     },
     finish(): void { letGo(); void sendWaiting(); },
+  };
+}
+
+// ---- the sheet's note, which keeps itself (Fable, Dec 26, 3:43 pm: no Send) -------------------------------------------------------------------------------------
+// Her words are on the queue at every change and go up when she leaves the note or puts the app away; the same id from the first word to the last. Emptied before it went, it is taken away.
+export function keptNote() {
+  let id: string | null = null;
+  let queued: { sig: string; text: string } | null = null;   // as last put on the queue
+  let up: { sig: string; text: string } | null = null;       // as it last went up
+  let photo: NotePhoto | undefined;
+  let last: { text: string; to: NoteTarget } = { text: '', to: { kind: 'unfiled' } };
+  let free: (() => void) | null = null;
+  let picturing = 0, wantsGo = false;   // a picture still on its way to the account holds the note, also after she has left it
+  const sig = (text: string, to: NoteTarget): string => JSON.stringify([text, photo?.file ?? null, to]);
+  const hold = (n: string): void => { if (!writing.has(n)) { writing.add(n); wrote.add(n); free = holdOpen(n); } };
+  const release = (): void => { if (id) writing.delete(id); free?.(); free = null; };
+  const keep = (text: string, to: NoteTarget): boolean => {
+    last = { text, to };
+    const q = isSignedOutHere() ? null : queueForSignedIn();   // signed out elsewhere: a keystroke must not write her notes back
+    const empty = !text.trim() && !photo;
+    if (!q) return empty;
+    try {
+      if (id && queued && !q.has(id)) { up = queued; queued = null; }   // it went up meanwhile
+      const now = { sig: sig(text, to), text };
+      if (empty) { if (id && queued) { q.drop(id); release(); queued = null; if (!up) id = null; } return true; }
+      if (id && queued) { hold(id); q.rewrite(id, text, undefined, to, photo ?? null); queued = now; return true; }
+      if (id && up) { if (now.sig === up.sig) return true; q.make(text, to, undefined, photo, { id, over: up.text }); queued = now; hold(id); return true; }
+      const note = q.make(text, to, undefined, photo, {});
+      if (!note) return false;
+      id = note.id; queued = now; hold(note.id);
+      return true;
+    } catch { return false; }                                 // storage full or refused
+  };
+  return {
+    keep,
+    /** Her photo: on the queue as soon as the file store holds it. */
+    async picture(blob: Blob, name: string, tall: number): Promise<FileRefusal | 'not-kept' | null> {
+      picturing += 1;
+      try {
+        const added = await addFile(blob, name, (file) => { photo = { file, tall }; keep(last.text, last.to); });
+        if ('why' in added) { photo = undefined; keep(last.text, last.to); return added.why; }
+        if (!photo || photo.file !== added.ref) { photo = { file: added.ref, tall }; return keep(last.text, last.to) ? null : 'not-kept'; }
+        return null;
+      } finally {
+        picturing -= 1;
+        if (!picturing && wantsGo) { wantsGo = false; release(); void sendWaiting(); }   // she left meanwhile: now it goes, with the picture or without
+      }
+    },
+    noPicture(): void { photo = undefined; keep(last.text, last.to); },
+    /** She left the note, or the app was put away: it goes up. The next change holds it again. */
+    leave(): void { if (picturing) { wantsGo = true; return; } release(); void sendWaiting(); },
   };
 }
 
