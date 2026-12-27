@@ -688,6 +688,7 @@ export const CANONICAL_CHROME = {
   importFileNotes: '{n} notes',
   importFileTableOne: '{n} table',
   importFileTables: '{n} tables',
+  importFileCover: 'the cover',
   importFilePictureOne: '{n} picture',
   importFilePictures: '{n} pictures',
   importFileStays: 'What stays behind',

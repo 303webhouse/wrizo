@@ -13,6 +13,7 @@
 //   H11 the same, indents and no blank lines
 //   H12 a folder of notes: Markdown's underscores are her italics and bold, links tied, the footnote with its note
 //   H13 an e-book of hers from another program, and H14 this app's own: chapters, italics, breaks, footnote, picture, poem
+//   H16 the e-book's cover stays behind and is said as "the cover", not as a picture (Fable, Dec 27, 12:34 am)
 //   H15 what stands before her first chapter, centered and under forty words, is her Title Page (Fable, Dec 27, 12:16 am); a line at the left or forty words are not
 // Run: node scripts/harness/import-moving-house-unit-dec26.mjs   (from apps/desktop; browserless). IMPORT_SRC=<a src folder> reads another tree's code (the red run).
 import fs from 'node:fs';
@@ -28,7 +29,7 @@ const ts = require('typescript');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15', 'H16'];
 const checks = new Map();
 const ok = (name, wrong) => { const pass = !wrong.length; checks.set(name, pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ` | ${wrong.join(' · ')}`)); };
 const check = async (name, run) => { try { ok(name, (await run()).filter(Boolean)); } catch (e) { ok(name, [String((e && e.why) || (e && e.stack) || e).slice(0, 600)]); } };
@@ -149,6 +150,7 @@ await check('H15', async () => {
     long.sections[0].name === null ? null : `forty ${J(long.sections[0].name)}`,
   ];
 });
+await check('H16', async () => { const p = await read('epubCover', 'The Salt Road.epub', H.epub()); return [p.behind.cover === true ? null : 'the cover is not said to stay behind', p.behind.pictures === 0 ? null : `${p.behind.pictures} pictures said to stay behind`]; });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;
 // (Fable, Dec 25: the shape the suite reads, scripts/verdict-shapes.mjs)

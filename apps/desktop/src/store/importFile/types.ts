@@ -37,6 +37,8 @@ export interface Note { kind: 'footnote' | 'endnote'; runs: Run[] }
 export interface Behind {
   comments: number; textBoxes: number; headers: number; footers: number; fonts: boolean; contents: number; hiddenText: number;
   linkedPictures: number; pictures: number; charts: number; objects: number; equations: number; frontMatter: boolean;
+  /** an e-book's cover: named as what it is (Fable, Dec 27, 12:34 am), not counted among her pictures */
+  cover?: boolean;
 }
 export const nothingBehind = (): Behind => ({ comments: 0, textBoxes: 0, headers: 0, footers: 0, fonts: false, contents: 0, hiddenText: 0, linkedPictures: 0, pictures: 0, charts: 0, objects: 0, equations: 0, frontMatter: false });
 export interface ReadFile { blocks: Block[]; notes: Map<string, Note>; behind: Behind; tracked: boolean; /** chapters may stand as lines of their own (plain text has no page breaks) */ chaptersAlone?: boolean; /** the book's own name, where the file keeps one */ title?: string }

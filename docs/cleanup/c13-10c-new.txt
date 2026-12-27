@@ -5128,3 +5128,4 @@ importDropHere=Drop a file here
 importPasteHead=Paste Text
 importPageOnItsOwn=A Page on its own
 importDoneLoose=Made, on its own.
+importFileCover=the cover

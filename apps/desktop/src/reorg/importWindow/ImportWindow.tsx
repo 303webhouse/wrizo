@@ -82,9 +82,9 @@ function ImportSheet({ section }: { section: PlanSection }) {
   const urls = useMemo(() => section.pictures.map((p) => URL.createObjectURL(new Blob([p.data as BlobPart], { type: p.type }))), [section]);
   useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls]);
   const html = useMemo(() => {
-    const body = markdownToHtml(section.text.replace(/\u0001(\d+)\u0001/g, '$1'), { scenes: !section.titlePage })
-      .replace(/<p[^>]*>\s*(\d+)\s*<\/p>/g, (_, n: string) => `<img class="wz-importwin-pic" src="${urls[Number(n)]}" alt="">`)
-      .replace(/\d+/g, '');
+    const body = markdownToHtml(section.text.replace(/\u0001(\d+)\u0001/g, '\uE000$1\uE000'), { scenes: !section.titlePage })
+      .replace(/<p[^>]*>\s*\uE000(\d+)\uE000\s*<\/p>/g, (_, n: string) => `<img class="wz-importwin-pic" src="${urls[Number(n)]}" alt="">`)
+      .replace(/\uE000\d+\uE000/g, '');
     if (section.titlePage) return `<div data-title-page="">${body}</div>`;
     return (section.name ? `<h2>${escapeHtml(section.name)}</h2>` : '') + body;
   }, [section, urls]);
@@ -278,6 +278,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
     if (b.contents) out.push(t('importFileContents'));
     n(b.hiddenText, 'importFileHiddenOne', 'importFileHidden');
     n(b.pictures, 'importFilePictureOne', 'importFilePictures');
+    if (b.cover) out.push(t('importFileCover'));
     n(b.linkedPictures, 'importFileLinkedOne', 'importFileLinked');
     n(b.charts, 'importFileChartOne', 'importFileCharts');
     n(b.objects, 'importFileDrawingOne', 'importFileDrawings');
@@ -388,7 +389,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
           {stays(behind(p))}
           {p.tracked && <p className="wz-folder-quiet" data-file-tracked>{t('importFileTracked')}</p>}
           {/* (the sentence's three stars stay on one line) */}
-          {p.spaced > 0 && <p className="wz-folder-quiet" data-file-spaced>{count(p.spaced, 'importFileSpacedOne', 'importFileSpaced').replace('* * *', '* * *')}</p>}
+          {p.spaced > 0 && <p className="wz-folder-quiet" data-file-spaced>{count(p.spaced, 'importFileSpacedOne', 'importFileSpaced').replace('* * *', '*\u00a0*\u00a0*')}</p>}
           {p.behind.pictures > 0 && !getCurrentUser() && <p className="wz-folder-quiet" data-file-signin>{t('importFileSignIn')}</p>}
         </section>
         {see(<ImportSheet key={at} section={p.sections[at]} />, step.fits, one ? t('importFileMakeOne') : say('importFileMake', { n: num(p.sections.length) }), () => { void make(p); })}
