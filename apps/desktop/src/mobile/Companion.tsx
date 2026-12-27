@@ -260,7 +260,7 @@ export function Companion(): ReactNode {
   const brought = useRef<string | null>(null);      // the Note a pull asks the screen to stand up
   const pulled = useRef<string | null>(null);       // the Page or Board she reached by a pull: it goes back by one
   const leftNote = useRef<OpenItem | null>(null);   // the Note she pulled away from, for its look as it comes back
-  const peek = (item: OpenItem | null) => <Peek item={item} t={t} />;
+  const peek = (item: OpenItem | null) => <Peek item={item} t={t} kept={t('mobileKeptIn').replace('{name}', words.notebook)} />;
   // stand that Note up where she writes (from a pull, or from her Notes)
   const bringNote = (id: string) => { brought.current = id; wantsFresh.current = false; setRowShot(null); setPhotoFirst(false); setDrawing(false); setNoteSeq((k) => k + 1); };
   const pull = useSwipe(anewOn() && !two, drawing && route.at === 'note', (axis, sign): SwipeTo | null => {

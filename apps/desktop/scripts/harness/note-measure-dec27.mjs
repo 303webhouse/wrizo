@@ -60,7 +60,7 @@ try {
   await withHarness(async (app) => {
     const js = (e) => app.evalJs(e);
     const until = async (expr, ms = 30000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await js(`!!(${expr})`)) return true; } catch { /* changing */ } await sleep(150); } return false; };
-    const shot = async (name) => { writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64')); done += 1; };
+    const shot = async (name) => { writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64')); };
     const size = (width, height, mobile) => app.cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
     for (const [look, phone] of [['plateau', 390], ['machina', 412]]) {
     theme = look;
@@ -159,6 +159,7 @@ try {
     await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200);
     await app.cdp('Page.navigate', { url: `${url}/` }); await sleep(800); await js('localStorage.clear(); sessionStorage.clear(); null');
     await app.cdp('Page.navigate', { url: `${url}/m/?anew` }); await sleep(4000);
+    await app.cdp('Page.navigate', { url: `${url}/` }); await sleep(1200);   // off the phone's Note first: leaving it forgets a blank one
     await js("localStorage.setItem('wrizo.mobile.note.main', JSON.stringify({ id: 'm-bare', to: { kind: 'unfiled' }, at: Date.now() })); null");
     await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200);
     await app.cdp('Page.navigate', { url: `${url}/m/?anew` }); await sleep(1000);
@@ -172,6 +173,7 @@ try {
     const line = (ink, y) => ({ points: [{ x: 0.2, y }, { x: 0.5, y: y + 0.01 }, { x: 0.8, y }], tip: 'pen', nib: 'broad', ink });
     A.rows.journalEntries.clear();
     put('journalEntries', row('m-inks', { pageType: 'note', strokes: [line('walnut', 0.1), line('sea', 0.3), line('oxblood', 0.5)] }));
+    put('journalEntries', row('np-notes', { pageType: 'board', text: 'Notes', origin: 'system', boxes: [{ id: 'np-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, systemKind: 'notes' }] }));
     const HUES = (sel) => `(() => { const c = document.querySelector('${sel}'); if (!c || !c.width) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let teal = 0, red = 0, all = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 120) continue; all += 1; const [r, g, b] = [d[i], d[i + 1], d[i + 2]]; if (b > r + 30 && g > r + 25) teal += 1; if (r > g + 40 && r > b + 30) red += 1; } return { teal, red, all }; })()`;
     await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200);
     await app.cdp('Page.navigate', { url: `${url}/` }); await sleep(800); await js('localStorage.clear(); sessionStorage.clear(); null');
@@ -185,7 +187,9 @@ try {
     await app.cdp('Page.navigate', { url: `${url}/` }); await sleep(1200);
     await js(`localStorage.clear(); sessionStorage.clear(); ${flags} null`);
     await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200);
-    await app.cdp('Page.navigate', { url: `${url}/#/notes` }); await sleep(2000);
+    await app.cdp('Page.navigate', { url: `${url}/#/page/np-notes` }); await sleep(2000);
+    await until("document.querySelector('[data-notes-home]')", 60000); await sleep(800);
+    await js("(() => { const b = document.querySelector('[data-notes-reach=\"all\"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return null; })()");
     await until("document.querySelector('canvas[data-note-drawing]')", 60000); await sleep(2000);
     const atDesk = await js(HUES('canvas[data-note-drawing]'));
     await shot('inks-desk-notes');
