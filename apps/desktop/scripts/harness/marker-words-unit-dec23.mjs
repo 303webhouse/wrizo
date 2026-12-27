@@ -33,7 +33,9 @@ const bundle = async (mutate) => {
 };
 const load = async (mutate) => { try { return await bundle(mutate); } catch (e) { return { error: String(e.message).split('\n')[0].slice(0, 200) }; } };
 
-const MARKED = [['- one two', 2], ['-+ a', 1], ['-= a b', 2], ['-_ a', 1], ['-} a', 1], ['-% a', 1], ['#. a b', 2], ['#) a', 1], ['#a. a', 1], ['#A.=5 a b', 2], ['#i.+ a', 1], ['#I. a', 1], ['#.. a b c', 3], ['\t\t- deep word', 2], ['\t#. a\n\t\t#a. b c', 3], ['- ', 0], ['#. ', 0], ['- a\n- b\n- c', 3], ['> - quoted bullet', 3], ['> #. one two', 3]];
+// SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: a quote's mark is not a word, so the two quoted rows count one fewer). As it stood:
+//> const MARKED = [['- one two', 2], ['-+ a', 1], ['-= a b', 2], ['-_ a', 1], ['-} a', 1], ['-% a', 1], ['#. a b', 2], ['#) a', 1], ['#a. a', 1], ['#A.=5 a b', 2], ['#i.+ a', 1], ['#I. a', 1], ['#.. a b c', 3], ['\t\t- deep word', 2], ['\t#. a\n\t\t#a. b c', 3], ['- ', 0], ['#. ', 0], ['- a\n- b\n- c', 3], ['> - quoted bullet', 3], ['> #. one two', 3]];
+const MARKED = [['- one two', 2], ['-+ a', 1], ['-= a b', 2], ['-_ a', 1], ['-} a', 1], ['-% a', 1], ['#. a b', 2], ['#) a', 1], ['#a. a', 1], ['#A.=5 a b', 2], ['#i.+ a', 1], ['#I. a', 1], ['#.. a b c', 3], ['\t\t- deep word', 2], ['\t#. a\n\t\t#a. b c', 3], ['- ', 0], ['#. ', 0], ['- a\n- b\n- c', 3], ['> - quoted bullet', 2], ['> #. one two', 2]];
 // SUPERSEDED (PRESETS-B, Dec 26: heading marks never count). As it stood, the line below also had: ['## Title here', 3]
 // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: a quote's mark and a centered line's mark stop counting, page and server together). As it stood, NOT also had: ['> a quote here', 4]
 const NOT = [['1. one', 2], ['\\- not a bullet', 4], ['#tag word', 2], ['-word more', 2], ['#.x a', 2], ['say - this', 3], ['say #. this', 3], ['plain words only here', 4], ['', 0], ['---', 1]];
