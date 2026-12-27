@@ -2,7 +2,7 @@ import type { Box, JournalEntry, Project } from '../types';
 import { cardText } from './references';
 import { SOURCE_KIND_ID, referenceOf } from './sourceKind';
 import { citesOut } from './citePrinter';
-import { firstLine } from './entryText';
+import { borrowedName, firstLine } from './entryText';
 import { liveBoxes } from './boxTombstones';
 import { stripMarkdownConventions } from './draftFormat';
 import { listsForMarkdown, listsForPlain } from './listFile';
@@ -15,7 +15,7 @@ import { describePageHome } from './pageHome';
 import { compareSections } from './place';
 import { getProject, getJournalEntry, getJournalEntries, getBinderPages, getSystemKind, getDeletedEntries } from './persistence';
 import { isAutoSet } from './persistence';
-import { docCalled } from './docName';
+import { docCalled, pageNameBorrowed } from './docName';
 
 // E1 S3 — real file export, the ticket's own reason for existing. Pure,
 // theme-independent content/naming logic (no hook, no React) — the download
@@ -191,7 +191,8 @@ function fileTitle(entry: JournalEntry): string {
     const named = [doc, (entry.pageSettings?.name ?? '').trim()].filter(Boolean).join(' - ');
     if (named) return named;
   }
-  return firstLine(entry.text ?? '');
+  const line = firstLine(entry.text ?? '');
+  return pageNameBorrowed(entry) ? borrowedName(line) : line;
 }
 
 // "This Page" scope — one .md (formatted) + one .txt (plain words) pair,
