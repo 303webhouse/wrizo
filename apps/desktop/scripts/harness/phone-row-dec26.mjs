@@ -174,6 +174,7 @@ try {
     await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="notes"]', 700); walk.push(await at()); await back(); walk.push(await at());
     ok('R17 the phone\'s Back closes the Menu, Open and New and leaves her page, every time; shut or used, the Menu leaves no dead step behind', walk.slice(0, 3).every((w) => w.hash.startsWith('#/library') && !w.over) && walk[3].hash.startsWith('#/notes') && walk[4].hash.startsWith('#/notes') && walk[5].hash.startsWith('#/library') && !walk[5].over, walk);
     await openAt('/m/?anew');
+    await goto('#/notes'); await goto('#/note');   // (a step inside the app behind the Note)
     await tap('[data-note-kept]'); const chooser = await at(); await back(); const after = await at();
     ok('R18 Back closes "Kept in" too, and the Note stays', chooser.over && !after.over && after.hash === '#/note', { chooser, after });
     await openAt('/m/?anew#/desk');
