@@ -38,7 +38,7 @@ const COPY = {
   // FILE IT (Nick's yes, Dec 24): "File It" is the button's name everywhere. The words before it, parked: find: 'Find Places', go: 'Find',
   // travels: '... when you press Find. ...', nothingFound: 'No places found in those Pages.'
   find: 'File It',
-  missing: "What's Missing?",
+  missing: "What’s Missing?",
   pick: 'Read Which Pages?',
   cancel: 'Cancel',
   go: 'File It',
@@ -77,7 +77,7 @@ const COPY = {
   off: 'This is not turned on yet.',
   back: 'Back',
   // THE TWO OF THE THREE ASKERS THAT STAND ON A BOARD (Dec 24; the third, Interview, is on an opened Person Card: InterviewOnCard.tsx). Placeholders, as the rest of this table.
-  who: "Who's Missing?",
+  who: "Who’s Missing?",
   reader: 'What Will a Reader Ask?',
   stretch: 'Which Stretch?',
   rulesHere: 'The Rules on This Board',
@@ -399,7 +399,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
       {view.s === 'missing' && (
         <div className="wz-studio-step" data-studio-step="missing">
           <button type="button" className="wz-studio-over wz-studio-back" onClick={() => setView({ s: 'idle' })}>{COPY[view.ask]}</button>
-          <div className="wz-studio-line">{view.questions.length > 0 && <strong>{view.questions.length} {view.questions.length === 1 ? 'question' : 'questions'}. </strong>}Read: this Board's {view.cards} {view.cards === 1 ? 'Card' : 'Cards'}{view.read.length ? ` · ${view.read.join(' · ')}` : ''}</div>
+          <div className="wz-studio-line">{view.questions.length > 0 && <strong>{view.questions.length} {view.questions.length === 1 ? 'question' : 'questions'}. </strong>}Read: this Board’s {view.cards} {view.cards === 1 ? 'Card' : 'Cards'}{view.read.length ? ` · ${view.read.join(' · ')}` : ''}</div>
           {view.questions.length === 0 && <div className="wz-studio-line" data-studio-empty="" role="status">{view.ask === 'missing' ? COPY.noQuestions : COPY.noneAsked}</div>}
           <ul className="wz-studio-questions">
             {view.questions.map((q) => (
