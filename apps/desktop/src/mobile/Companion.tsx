@@ -120,6 +120,14 @@ export function Companion(): ReactNode {
   const [who, setWho] = useState<Who | null>(null);
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
   const [sheet, setSheet] = useState(false);
+  // a long press on the app's icon offers New Note, Photo, Drawing and Pages (public/m/manifest.webmanifest): New Note and Photo bring the note's sheet up over the Desk
+  const [photoFirst, setPhotoFirst] = useState(false);
+  useEffect(() => {
+    const open = () => { const m = /^#\/new(\/photo)?$/.exec(window.location.hash); if (!m) return; setPhotoFirst(!!m[1]); setSheet(true); window.location.replace('#/desk'); };
+    open();
+    window.addEventListener('hashchange', open);
+    return () => window.removeEventListener('hashchange', open);
+  }, []);
   const [waiting, setWaiting] = useState<WaitingNote[]>([]);
   const [rail, setRail] = useState<unknown>(null);
   const [adding, setAdding] = useState<string | null>(null);   // Add Card on a Board
@@ -280,7 +288,7 @@ export function Companion(): ReactNode {
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>}
-      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} given={shared ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
+      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} given={shared ?? undefined} photoFirst={photoFirst} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setPhotoFirst(false); setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
     </div>
   );
 }
@@ -722,7 +730,10 @@ let lastPlace: NoteTarget | null = null;   // kept in memory only: nothing new i
 interface Given { title: string; text: string; photos: File[]; cant: boolean }
 const SHARE_MINE = 'wz.shareMine';   // this window's share is waiting for the sign-in (session storage: gone with the window)
 
-function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSent, given }: { t: T; words: Words; defaultBoard: string | null; defaultDoc: string | null; onSketch?: () => void; onClose: () => void; onSent: () => void; given?: Given }): ReactNode {
+function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSent, given, photoFirst }: { t: T; words: Words; defaultBoard: string | null; defaultDoc: string | null; onSketch?: () => void; onClose: () => void; onSent: () => void; given?: Given; photoFirst?: boolean }): ReactNode {
+  // opened by the icon's Photo: the camera's button holds the focus (a phone will not open its camera without her press), and no keyboard comes up
+  const photoDoor = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => { if (photoFirst) photoDoor.current?.focus(); }, [photoFirst]);
   // opened by Send To on On Your Desk: that Doc is the place. One Board lands at once; several are listed; none says so (the same as choosing a Doc from the list below).
   const deskPlaces = useMemo(() => (defaultDoc ? placesFor(defaultDoc) : null), [defaultDoc]);
   const [text, setText] = useState(given?.text ?? '');
@@ -829,12 +840,12 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
         <div className="mc-sheet-scroll">
           <input id="mc-title" data-curls="" type="text" className="mc-title" value={title} placeholder={t('mobileTitleHint')} aria-label={t('mobileTitle')} enterKeyHint="next" autoComplete="off"
             onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); body.current?.focus(); } }} />
-          <textarea ref={body} id="mc-note" data-curls="" className="mc-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} autoFocus aria-label={t('mobileNoteLabel')} />
+          <textarea ref={body} id="mc-note" data-curls="" className="mc-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} autoFocus={!photoFirst} aria-label={t('mobileNoteLabel')} />
           <input ref={picker} type="file" accept="image/*" data-photo-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void picked(file); }} />
           {given?.cant && <p role="alert" data-share-cant>{t('mobileShareCant')}</p>}
           {photo
             ? photos.map((p) => <div key={p.url} className="mc-photo"><img data-photo-preview src={p.url} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => { keeping.current?.noPicture(); setPhotos((all) => all.filter((x) => x.url !== p.url)); }}>{t('mobileRemovePhoto')}</button></div>)
-            : <button type="button" className="mc-btn mc-iconbtn mc-photo-door mc-tipped" data-tip-start data-photo aria-label={t('mobileAddPhoto')} onClick={() => picker.current?.click()}><Sign icon="camera" name={t('mobileAddPhoto')} /></button>}
+            : <button ref={photoDoor} type="button" className="mc-btn mc-iconbtn mc-photo-door mc-tipped" data-tip-start data-photo aria-label={t('mobileAddPhoto')} onClick={() => picker.current?.click()}><Sign icon="camera" name={t('mobileAddPhoto')} /></button>}
           {photoSays && <p role="alert">{t(photoSays)}</p>}
           <div className="mc-h2">{t('mobileSendTo')}</div>
           <button type="button" className="mc-dest" data-change aria-expanded={choosing} onClick={() => { setInDoc(null); setChoosing((c) => !c); }}>
