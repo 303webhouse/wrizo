@@ -130,7 +130,9 @@ await withHarness(async (app) => {
       }
       ok(`C1 [${at}]: "Create Account", a button centred under Sign in, its words 10 px below the door, a press area of 24 px or more, pressable, inside the window`,
         !!c && c.tag === 'BUTTON' && c.words === 'Create Account' && near(c.box.x + c.box.w / 2, c.door.x + c.door.w / 2, 1.5) && near(c.text.y - c.door.b, 10, 2) && c.box.h >= 24 && c.box.w >= 24 && c.hit && c.box.r <= c.vw && c.box.x >= 0, c);
-      ok(`C2 [${at}]: Alegreya Sans 13.5 px, quiet cream at 4.5:1 or better, a dashed underline`, !!c && /Alegreya Sans/.test(c.font) && near(c.size, 13.5, 0.05) && c.colour === QUIET && c.contrast >= 4.5 && /(underline dashed|dashed 1px)/.test(c.line), c);
+      // PARKED (VISUAL-B, Dec 26; Nick's yes, 6:52 pm: Arbor in its own serif, and an open door a green outline with nothing behind it). As it stood:
+      //> ok(`C2 [${at}]: Alegreya Sans 13.5 px, quiet cream at 4.5:1 or better, a dashed underline`, !!c && /Alegreya Sans/.test(c.font) && near(c.size, 13.5, 0.05) && c.colour === QUIET && c.contrast >= 4.5 && /(underline dashed|dashed 1px)/.test(c.line), c);
+      ok(`C2 [${at}]: Arbor Garamond 13.5 px, quiet cream at 4.5:1 or better, a dashed underline`, !!c && /Arbor Garamond/.test(c.font) && near(c.size, 13.5, 0.05) && c.colour === QUIET && c.contrast >= 4.5 && /(underline dashed|dashed 1px)/.test(c.line), c);
     });
   }
 
