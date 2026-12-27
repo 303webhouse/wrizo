@@ -1983,6 +1983,7 @@ export function BoardEditor({ id }: { id: string }) {
                 <BoardTextBox
                   boxId={box.id}
                   initialText={box.text ?? ''}
+                  named={namedKind === 'map' || (!!box.cardKind && !!faceKind(boxes, box))}   // on a Map every Card of words is a place
                   textMarks={box.textMarks}
                   file={box.file}
                   measureRef={measureRef}
