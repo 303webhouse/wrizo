@@ -24,10 +24,10 @@ export const scriptInto = (projectId: string): Project | null => {
 };
 
 /** `tick` is told how many Sections are made, and awaited so the screen can draw it. */
-export async function makeScript(plan: ScriptPlan, projectId: string, tick: (made: number) => Promise<void>): Promise<Made> {
-  const into = scriptInto(projectId);
-  const target = getProject(projectId) as Project;
-  const home = into ?? (target.drawerId ? createSet(target.drawerId, plan.name) : createProject(plan.name, 'creative'));
+export async function makeScript(plan: ScriptPlan, projectId: string | null, tick: (made: number) => Promise<void>): Promise<Made> {
+  const into = projectId ? scriptInto(projectId) : null;
+  const target = projectId ? getProject(projectId) as Project : null;
+  const home = into ?? (target?.drawerId ? createSet(target.drawerId, plan.name) : createProject(plan.name, 'creative'));
   if (!into) saveProject({ ...(getProject(home.id) as Project), kind: 'screenplay' });
   const made: Made = { projectId: home.id, newProject: !into, entryIds: [], refs: [], lostPictures: 0 };
   const there = getBinderPages(home.id);

@@ -19,6 +19,8 @@
 //   F18 the door at 2560 and at 1366: the paste box's button is on the screen without scrolling, in the four looks
 //   F19 after the press and Undo the keys are still the window's: Escape closes it
 //   F0  every page and control was reached
+//   (Fable, Dec 27, 12:16 am: Import is the Export window's sister, one window over her page. The Project is chosen in its head, nothing asks how it lands, and closing it closes the whole window. F1, F2,
+//   F10, F13, F14 and F18 have successors; the later checks open the window again where it last stood.)
 // Run: node scripts/harness/import-file-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
 import os from 'node:os';
@@ -34,6 +36,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fix = (name) => path.join(HERE, 'fixtures', 'import', name);
 const EXPECTED = JSON.parse(fs.readFileSync(fix('expected.json'), 'utf8'));
+// SUCCESSOR (Fable, Dec 27, 12:16 am: what stands centred before her first chapter is her Title Page). In these files that front, expected above as a first Section with no name, is one:
+for (const f of ['story.docx', 'story.odt', 'story.rtf', 'story.html', 'google-docs.docx', 'scrivener.docx']) EXPECTED[f].sections[0] = { ...EXPECTED[f].sections[0], name: 'Title Page' };
 const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  :: ' + c.detail.slice(0, 900)}`); };
@@ -68,7 +72,12 @@ await withHarness(async (app) => {
   const over = (sel, p) => ev(`(() => { const e = document.querySelector(${J(sel)}), h = document.elementFromPoint(${p.x}, ${p.y}); return !e || !h ? 'nothing' : h === e || e.contains(h) ? '' : h.tagName + '.' + String(h.className).slice(0, 60); })()`);
   const press = async (sel, wait = 600) => { let p = null, top = ''; for (let i = 0; i < 25; i += 1) { p = await at(sel); top = p ? await over(sel, p) : 'absent'; if (!top) break; await sleep(200); } if (!p) { unreached.push(`${sel}: absent`); return false; } if (top) unreached.push(`${sel}: under ${top}`); await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
   const frame = async (name) => { if (!FRAMES) return; const shot = await app.cdp('Page.captureScreenshot', { format: 'png' }); const data = shot.data ?? shot.result?.data; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(data, 'base64')); };
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: closing it closes the whole window, so it is opened again where it last stood). As it stood:
+  //> const give = async (...files) => {
+  //>   const doc = await app.cdp('DOM.getDocument', { depth: -1 });
+  let lastAt = null;   // the Project's address the window last stood at
   const give = async (...files) => {
+    if (lastAt && !(await ev("!!document.querySelector('[data-import-window]')"))) await scoped(lastAt);
     const doc = await app.cdp('DOM.getDocument', { depth: -1 });
     const node = await app.cdp('DOM.querySelector', { nodeId: doc.root?.nodeId ?? doc.result.root.nodeId, selector: '[data-import-file-input]' });
     const nodeId = node.nodeId ?? node.result?.nodeId;
@@ -102,11 +111,18 @@ await withHarness(async (app) => {
     await sleep(900);
     return ids;
   };
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window; the Project is chosen in its head). As it stood:
+  //> const pick = async (title) => {
+  //>   if (!(await until("!!document.querySelector('.import-binder')", 'the picker', 10000))) { unreached.push('picker'); return; }
+  //>   await ev(`document.querySelectorAll('.import-binder').forEach((b) => b.toggleAttribute('data-pick-me', b.textContent === ${J(title)})); null`);
+  //>   await press('[data-pick-me]', 500);
+  //>   if (!(await until("!!document.querySelector('[data-import-open]')", 'the screen', 10000))) unreached.push('screen');
+  //> };
   const pick = async (title) => {
-    if (!(await until("!!document.querySelector('.import-binder')", 'the picker', 10000))) { unreached.push('picker'); return; }
-    await ev(`document.querySelectorAll('.import-binder').forEach((b) => b.toggleAttribute('data-pick-me', b.textContent === ${J(title)})); null`);
+    if (!(await until("!!document.querySelector('[data-import-window] [data-import-open]')", 'the window', 15000))) { unreached.push('window'); return; }
+    await press('[data-import-place]', 400);
+    await ev(`document.querySelectorAll('[data-import-places] button').forEach((b) => b.toggleAttribute('data-pick-me', b.textContent === ${J(title)})); null`);
     await press('[data-pick-me]', 500);
-    if (!(await until("!!document.querySelector('[data-import-open]')", 'the screen', 10000))) unreached.push('screen');
   };
   const openDoor = async (title = 'Harbor Books') => {
     if (await ev("document.documentElement.dataset.theme === 'nomad' && !!document.querySelector('.nomad-here')")) await press('.nomad-here', 900);
@@ -127,7 +143,9 @@ await withHarness(async (app) => {
     await pick(title);
   };
   // (by way of Home: the screen keeps the Project chosen on it for as long as it stays up)
-  const scoped = async (projectId) => { await ev("location.hash = '#/'; null"); await sleep(300); await ev(`location.hash = '#/project/${projectId}/import'; null`); if (!(await until("!!document.querySelector('[data-import-open]')", 'the screen', 10000))) unreached.push('scoped screen'); await sleep(300); };
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: the old address opens the window over where she is). As it stood:
+  //> const scoped = async (projectId) => { await ev("location.hash = '#/'; null"); await sleep(300); await ev(`location.hash = '#/project/${projectId}/import'; null`); if (!(await until("!!document.querySelector('[data-import-open]')", 'the screen', 10000))) unreached.push('scoped screen'); await sleep(300); };
+  const scoped = async (projectId) => { await close(); lastAt = projectId; await ev("location.hash = '#/'; null"); await sleep(300); await ev(`location.hash = '#/project/${projectId}/import'; null`); if (!(await until("!!document.querySelector('[data-import-window] [data-import-open]')", 'the window', 10000))) unreached.push('scoped window'); await sleep(300); };
   const makeNow = async (label = 'made') => { await press('[data-file-go]', 200); if (!(await until("!!document.querySelector('[data-file-done]')", label, 40000))) unreached.push(label); await sleep(400); };
   const inProject = (s, id) => s.entries.filter((e) => e.projectId === id && !e.deletedAt).sort((a, b) => (a.orderIndex ?? 1e9) - (b.orderIndex ?? 1e9) || a.createdAt.localeCompare(b.createdAt));
   const plainPics = (t) => t.replace(/!\[([^\]]*)\]\(file:[^)]*\)\{[^}]*\}/g, '![$1](PICTURE)');
@@ -142,17 +160,23 @@ await withHarness(async (app) => {
   let ids = await boot();
   // F1: the door
   await openDoor();
-  const screen = await ev(`({ open: document.querySelector('[data-import-open]')?.textContent.trim(), types: document.querySelector('[data-import-types]')?.textContent, drop: document.querySelector('.wz-import-file')?.textContent, input: !!document.querySelector('[data-import-file-input]'), box: !!document.querySelector('.import-textarea'), go: document.querySelector('.import-go')?.disabled, framed: !!document.querySelector('[data-import-frame]') })`);
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window). As it stood:
+  //> const screen = await ev(`({ open: document.querySelector('[data-import-open]')?.textContent.trim(), types: document.querySelector('[data-import-types]')?.textContent, drop: document.querySelector('.wz-import-file')?.textContent, input: !!document.querySelector('[data-import-file-input]'), box: !!document.querySelector('.import-textarea'), go: document.querySelector('.import-go')?.disabled, framed: !!document.querySelector('[data-import-frame]') })`);
+  const screen = await ev(`({ open: document.querySelector('[data-import-window] [data-import-open]')?.textContent.trim(), ways: [...document.querySelectorAll('[data-import-window] [data-import-way]')].map((w) => w.querySelector('.wz-export-name')?.textContent.trim()), drop: document.querySelector('[data-import-zone] p')?.textContent, input: !!document.querySelector('[data-import-file-input]'), box: !!document.querySelector('[data-import-window] .import-textarea'), go: !!document.querySelector('[data-import-paste-go]') })`);
   await ev("(() => { const a = document.querySelector('.import-textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(a, 'Pasted words.'); a.dispatchEvent(new Event('input', { bubbles: true })); })(); null");
   await sleep(200);
-  const pasteOn = await ev("document.querySelector('.import-go')?.disabled === false");
+  // SUPERSEDED (Fable, Dec 27, 12:59 am: with the field empty its button is left out; with something pasted it is the dark one). As it stood:
+  //> const pasteOn = await ev("document.querySelector('.import-go')?.disabled === false");
+  const pasteOn = await ev("!!document.querySelector('[data-import-paste-go]')");
   await frame('import-door-machina-2560');
   // SUPERSEDED (EXPORT, Dec 24: the door opens a screenplay file too). The original's kinds, verbatim:
   //>  screen.types === 'Word, OpenDocument, Markdown, Plain Text, Web Page, Rich Text' &&
   // SUPERSEDED (EXPORT, Dec 26: an e-book of hers opens too, Fable's "moving house"). The successor before it, verbatim:
   //>  screen.types === 'Word, OpenDocument, Markdown, Plain Text, Web Page, Rich Text, Final Draft, Fountain, Highland, Fade In' &&
   // SUCCESSOR:
-  ok('F1 the door: Open a File with its kinds and the drop line, and the paste box as before', screen.open === 'Open a File' && screen.types === 'Word, OpenDocument, Markdown, Plain Text, Web Page, Rich Text, E-book, Final Draft, Fountain, Highland, Fade In' && /Or drop it anywhere on this screen\./.test(screen.drop ?? '') && screen.input && screen.box && screen.go === true && screen.framed && pasteOn, { screen, pasteOn });
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: the kinds stand as the Export window draws its ways, and the paste field is in the same window). The successor before it, verbatim:
+  //> ok('F1 the door: Open a File with its kinds and the drop line, and the paste box as before', screen.open === 'Open a File' && screen.types === 'Word, OpenDocument, Markdown, Plain Text, Web Page, Rich Text, E-book, Final Draft, Fountain, Highland, Fade In' && /Or drop it anywhere on this screen\./.test(screen.drop ?? '') && screen.input && screen.box && screen.go === true && screen.framed && pasteOn, { screen, pasteOn });
+  ok('F1 [one window] the window: Open a File, the ten kinds by name, the drop place, and a paste field whose button appears with the first word', screen.open === 'Open a File' && J(screen.ways) === J(['Word', 'E-Book', 'Web Page', 'Markdown', 'Plain Text', 'Rich Text', 'OpenDocument', 'Screenplay', 'Scrivener Project', 'A Folder of Notes']) && screen.drop === 'Drop a file here' && screen.input && screen.box && screen.go === false && pasteOn, { screen, pasteOn });
 
   // F2, F3, F4: story.docx into her Project: a new Doc, then taken back
   const want = EXPECTED['story.docx'];
@@ -167,7 +191,9 @@ await withHarness(async (app) => {
   ok('F2 before she presses: her file, what stays behind, its Sections with names and words, nothing written',
     !!plan && /story\.docx/.test(plan.yours[0] ?? '') && /3 notes/.test(yours) && /1 table/.test(yours) && /1 picture/.test(yours)
     && J(plan.behind) === J(BEHIND) && J(plan.sections.map((s) => s[0])) === J(names(want)) && plan.sections.every((s) => s[1] > 0)
-    && /^A new Doc: /.test(plan.where ?? '') && /Make 4 Sections$/.test(plan.go ?? '') && plan.says === 'Undo takes all of it back.' && !plan.signin && J(plan.kinds) === J([['manuscript', 'true'], ['research', 'false'], ['note', 'false']])
+    // SUPERSEDED (Fable, Dec 27: the app says Page, and nothing asks how it lands). As it stood:
+    //> && /^A new Doc: /.test(plan.where ?? '') && /Make 4 Sections$/.test(plan.go ?? '') && plan.says === 'Undo takes all of it back.' && !plan.signin && J(plan.kinds) === J([['manuscript', 'true'], ['research', 'false'], ['note', 'false']])
+    && /^A new Page: /.test(plan.where ?? '') && /Make 4 Sections$/.test(plan.go ?? '') && plan.says === 'Undo takes all of it back.' && !plan.signin && J(plan.kinds) === J([])
     && live(unchanged) === live(before) && unchanged.projects.length === before.projects.length, { plan, before: live(before), after: live(unchanged) });
 
   await makeNow('story made');
@@ -289,6 +315,7 @@ await withHarness(async (app) => {
   ok('F9 each file that cannot come in says so in one line, and nothing is made', refusals.every((r) => r.ok) && live(after) === live(clean) && after.projects.length === clean.projects.length, refusals);
 
   // F10: dragged and dropped
+  await scoped(ids.auto);
   await ev(`(() => { const dt = new DataTransfer(); dt.items.add(new File([${J(fs.readFileSync(fix('story.md'), 'utf8'))}], 'dropped.md', { type: 'text/markdown' })); window.__dt = dt; document.querySelector('.import-textarea').dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: dt })); })(); null`);
   await sleep(300);
   const marked = await ev("document.querySelector('[data-import-drop]')?.textContent ?? null");
@@ -298,7 +325,9 @@ await withHarness(async (app) => {
   const dropped = await readPlan();
   const where10 = await ev('location.hash');
   await close();
-  ok('F10 a file dragged over the screen says so, and dropped it opens; the app never leaves', marked === 'Drop it here' && J(took) === J([true, true]) && /dropped\.md/.test(dropped?.yours[0] ?? '') && where10 === `#/project/${ids.auto}/import` && !(await ev("!!document.querySelector('[data-import-drop]')")), { marked, took, where10, yours: dropped?.yours });
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: the old address opens the window over where she is, and the hash goes back there). As it stood:
+  //> ok('F10 a file dragged over the screen says so, and dropped it opens; the app never leaves', marked === 'Drop it here' && J(took) === J([true, true]) && /dropped\.md/.test(dropped?.yours[0] ?? '') && where10 === `#/project/${ids.auto}/import` && !(await ev("!!document.querySelector('[data-import-drop]')")), { marked, took, where10, yours: dropped?.yours });
+  ok('F10 [one window] a file dragged over the window says so, and dropped it opens; the app never leaves', marked === 'Drop it here' && J(took) === J([true, true]) && /dropped\.md/.test(dropped?.yours[0] ?? '') && where10 === '#/' && !(await ev("!!document.querySelector('[data-import-drop]')")), { marked, took, where10, yours: dropped?.yours });
 
   // F11: nothing goes anywhere else
   await ev('performance.clearResourceTimings(); null');
@@ -386,9 +415,13 @@ await withHarness(async (app) => {
   await planReady('escape plan');
   await app.key('Escape');
   await sleep(500);
-  const gone = await ev("({ window: !!document.querySelector('[data-import-file]'), box: !!document.querySelector('.import-textarea') })");
-  await press('[data-import-back]', 1200);
-  ok('F13 Escape closes the window and the screen is as it was; Back returns her to her Page', !gone.window && gone.box && (await ev('location.hash')) === '#/page/here', { gone, hash: await ev('location.hash') });
+  // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: Escape closes it and she is on her Page; there is no screen under it to go back from). As it stood:
+  //> const gone = await ev("({ window: !!document.querySelector('[data-import-file]'), box: !!document.querySelector('.import-textarea') })");
+  //> await press('[data-import-back]', 1200);
+  //> ok('F13 Escape closes the window and the screen is as it was; Back returns her to her Page', !gone.window && gone.box && (await ev('location.hash')) === '#/page/here', { gone, hash: await ev('location.hash') });
+  const gone = await ev("({ window: !!document.querySelector('[data-import-window]'), page: !!document.querySelector('.forward-only-editor') })");
+  ok('F13 [one window] Escape closes it and she is on her Page', !gone.window && gone.page && (await ev('location.hash')) === '#/page/here', { gone, hash: await ev('location.hash') });
+  lastAt = null;
 
   // F14: the four looks
   const feet = [], doors = [];
@@ -398,12 +431,18 @@ await withHarness(async (app) => {
       ids = await boot(theme);
       await openDoor();
       await sleep(300);
-      doors.push({ theme, w, ...(await ev("(() => { const c = document.querySelector('.import-draft'), b = document.querySelector('.import-go'); if (!c || !b) return { button: false }; c.scrollTop = 0; const a = c.getBoundingClientRect(), r = b.getBoundingClientRect(); return { button: true, foot: Math.round(r.bottom), edge: Math.round(Math.min(a.bottom, innerHeight)) }; })()")) });
+      // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: the paste button appears with the first word, inside the window). As it stood:
+      //> doors.push({ theme, w, ...(await ev("(() => { const c = document.querySelector('.import-draft'), b = document.querySelector('.import-go'); if (!c || !b) return { button: false }; c.scrollTop = 0; const a = c.getBoundingClientRect(), r = b.getBoundingClientRect(); return { button: true, foot: Math.round(r.bottom), edge: Math.round(Math.min(a.bottom, innerHeight)) }; })()")) });
+      await ev("(() => { const a = document.querySelector('[data-import-window] .import-textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(a, 'Pasted words.'); a.dispatchEvent(new Event('input', { bubbles: true })); })(); null");
+      await sleep(250);
+      doors.push({ theme, w, ...(await ev("(() => { const c = document.querySelector('[data-import-window] .wz-export'), b = c?.querySelector('[data-import-paste-go]'); if (!c || !b) return { button: false }; const a = c.getBoundingClientRect(), r = b.getBoundingClientRect(); return { button: r.width > 0, foot: Math.round(r.bottom), edge: Math.round(Math.min(a.bottom, innerHeight)) }; })()")) });
       if (w === 1366) await frame(`import-door-${theme}-${w}`);
       await give(fix('story.docx'));
       await planReady(`plan ${theme} ${w}`);
       await sleep(600);
-      const fit = await ev(`(() => { const win = document.querySelector('[data-import-file] .wz-folder'); if (!win) return { on: document.documentElement.dataset.theme, window: false }; const wr = win.getBoundingClientRect(); const inside = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= wr.bottom + 0.5 && r.right <= wr.right + 0.5 && r.bottom <= innerHeight; }; return { on: document.documentElement.dataset.theme, go: inside('[data-file-go]'), cancel: inside('[data-file-cancel]'), says: inside('[data-file-says]'), w: [Math.round(wr.width), Math.round(wr.height)] }; })()`);
+      // SUPERSEDED (Fable, Dec 27, 12:16 am: Import is one window: the window is the Import window). As it stood:
+      //> const fit = await ev(`(() => { const win = document.querySelector('[data-import-file] .wz-folder'); if (!win) return { on: document.documentElement.dataset.theme, window: false }; const wr = win.getBoundingClientRect(); const inside = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= wr.bottom + 0.5 && r.right <= wr.right + 0.5 && r.bottom <= innerHeight; }; return { on: document.documentElement.dataset.theme, go: inside('[data-file-go]'), cancel: inside('[data-file-cancel]'), says: inside('[data-file-says]'), w: [Math.round(wr.width), Math.round(wr.height)] }; })()`);
+      const fit = await ev(`(() => { const win = document.querySelector('[data-import-window] .wz-export'); if (!win) return { on: document.documentElement.dataset.theme, window: false }; const wr = win.getBoundingClientRect(); const inside = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= wr.bottom + 0.5 && r.right <= wr.right + 0.5 && r.bottom <= innerHeight; }; return { on: document.documentElement.dataset.theme, go: inside('[data-file-go]'), cancel: inside('[data-file-cancel]'), says: inside('[data-file-says]'), w: [Math.round(wr.width), Math.round(wr.height)] }; })()`);
       feet.push({ theme, w, ...fit });
       await frame(`import-plan-${theme}-${w}`);
       await close();
