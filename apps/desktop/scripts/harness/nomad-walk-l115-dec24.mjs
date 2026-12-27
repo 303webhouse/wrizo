@@ -47,7 +47,9 @@ await withHarness(async (app) => {
   await fresh('nomad', `${project} ${page('fs-1', text)} ${setIt('fs-1')} ${mode('fs-1', 'revise')}`, 'fs-1', '.forward-only-editor', 1366, 768); await soft("!!document.querySelector('.forward-only-editor [data-fill-press]')", 12000);
   const fill = async (sel) => { for (const room of ['dark', 'light']) { await turn(room); await ev(`document.querySelector(${J(sel)})?.scrollIntoView({ block: 'center' }); null`); await away(); const rest = await ev(LOOK(sel)); await hover(sel); fills.push([room, rest, await ev(LOOK(sel))]); } };
   await fill('.forward-only-editor [data-fill-press]'); await publish(); await soft("!!document.querySelector('.reorg-pub [data-fill-press]')", 8000); await fill('.reorg-pub [data-fill-press]');
-  ok('H1 Fill This Space is a capsule of the theme’s, and read', P > 8 && fills.length === 4 && fills.every(([, a, b]) => [a, b].every((x) => x && x.round && x.shadow === 'none' && x.glow === 'none' && !x.green && x.read >= 4.5) && b.hov), J({ P, fills }));
+  // SUPERSEDED (NOMAD, Dec 27: "in Nomad what she presses is a small pale square", Fable, Dec 26, 11:57 pm, from Nick's yes of Dec 25, 5:59 am; styles/nomad-evening.css 2. It asked for a capsule), kept verbatim:
+  //>ok('H1 Fill This Space is a capsule of the theme’s, and read', P > 8 && fills.length === 4 && fills.every(([, a, b]) => [a, b].every((x) => x && x.round && x.shadow === 'none' && x.glow === 'none' && !x.green && x.read >= 4.5) && b.hov), J({ P, fills }));
+  ok('H1 [successor] Fill This Space is a square of the theme’s, and read', P > 8 && fills.length === 4 && fills.every(([, a, b]) => [a, b].every((x) => x && !x.round && x.shadow === 'none' && x.glow === 'none' && !x.green && x.read >= 4.5) && b.hov), J({ P, fills }));
 
   // H2, H3
   const place = (id, name, x, y) => ({ ...card(id, name, x, y, { cardKind: 'studio-place' }), w: 0.08, h: 0.04 }), MAP = [{ id: 'mm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: T, land: { held: land.hold(land.roll('coast', 9)), at: T } }, def('studio-place', 'Place'), place('varn', 'Varn', 0.62, 0.3), place('abbey', 'Glass Abbey', 0.45, 0.18)];
@@ -64,7 +66,9 @@ await withHarness(async (app) => {
   const FOLK = [PERSON, card('jory', 'Jory Oake\nHer brother.', 0.05, 0.05, { cardKind: 'person' }), card('nan', 'Nan\nJory Oake owes her.', 0.5, 0.05, { cardKind: 'person' })], joins = [];
   await fresh('nomad', `${project} ${page('mi-p', 'Jory Oake was late.')} ${board('mi-b', 'People', FOLK)} ${mode('mi-p')}`, 'mi-b', '[data-box-id="jory"]', 1366, 768); const jp = await spot('[data-box-id="jory"]'); await app.doubleClick(jp.x, jp.y - 20); await soft("!!document.querySelector('.board-popup')", 8000); await sleep(1000); await press('[data-said-oncard-row]', 1100);
   for (const room of ['dark', 'light']) { await turn(room); await away(); const rest = await ev(LOOK('[data-said-connect]')); await hover('[data-said-connect]'); joins.push([room, rest, await ev(LOOK('[data-said-connect]'))]); }
-  ok('H4 Connect is a capsule and never green', joins.every(([, a, b]) => a && b && a.round && !a.green && !b.green && b.hov && a.read >= 4.5 && b.read >= 4.5), J(joins));
+  // SUPERSEDED (NOMAD, Dec 27: "in Nomad what she presses is a small pale square", Fable, Dec 26, 11:57 pm, from Nick's yes of Dec 25, 5:59 am; styles/nomad-evening.css 2. It asked for a capsule), kept verbatim:
+  //>ok('H4 Connect is a capsule and never green', joins.every(([, a, b]) => a && b && a.round && !a.green && !b.green && b.hov && a.read >= 4.5 && b.read >= 4.5), J(joins));
+  ok('H4 [successor] Connect is a square and never green', joins.every(([, a, b]) => a && b && !a.round && !a.green && !b.green && b.hov && a.read >= 4.5 && b.read >= 4.5), J(joins));
 
   // H5
   await fresh('nomad', `${project} ${page('no-p', 'Jory Oake was late.\n\n')} ${board('no-b', 'People', [PERSON, card('maren', 'Maren Oake\nKeeps the harbour.', 0.05, 0.05, { cardKind: 'person' }), card('jory', 'Jory Oake', 0.3, 0.05, { cardKind: 'person' }), card('dob', 'Dob Fen', 0.55, 0.05, { cardKind: 'person' })])} ${mode('no-p')}`, 'no-p', '.forward-only-editor', 1366, 768);
