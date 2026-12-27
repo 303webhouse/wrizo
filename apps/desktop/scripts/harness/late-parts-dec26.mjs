@@ -92,12 +92,13 @@ try {
     all.Find = await twice(() => ctrlK(), at('[data-find-scrim] input'), esc);
     // THE FIVE OF THE FIRST FILE, with no connection
     all.Plan = await twice(() => tab('plan'), at('[data-back-plan]'), () => tab('feedback'));
-    all.Picker = await twice(async () => { await tab('plan'); await press('[data-plan-from-preset]', 900); }, at('[data-my-presets-scrim]'), esc);
+    all.Picker = await twice(async () => { await tab('plan'); await press('[data-plan-empty-preset], [data-plan-from-preset]', 700); await press('[data-plan-my-presets]', 900); }, at('[data-my-presets-scrim]'), esc);
     all.Guide = await twice(async () => { if (!(await has('[data-new="window"]'))) await press('[data-reorg-rail] [data-category="reorg-docs"]', 900); await press('[data-new="window"]', 600); await press('[data-new-tile="unsure"]', 900); }, at('[data-guide-head]'), async () => { await esc(); await esc(); });
     await go('lp-pa');
     all.Figures = await twice(() => tab('figures'), at('[data-figures]'), () => tab('text'));
     await go('lp-b');
     all.Studio = await twice(() => tab('feedback'), at('[data-studio-find]'), () => tab('notes'));
+    await go('lp-1');   // back on her Page, where the files below are asked from
     const same = await ev('window.__same === 1');
     ok('LP3 with no connection each opens, leaves and opens again, with no reload; her Index counts its pages', same && counted && Object.values(all).every((r) => r.every(Boolean)), { same, counted, ...all });
 
