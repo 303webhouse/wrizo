@@ -630,16 +630,17 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-peek-sheet h2 { margin: 0 0 12px; font-size: 22px; font-weight: 600; }
 .mc-peek-sheet p { margin: 0; white-space: pre-wrap; }
 .mc-peek-cards { display: block; position: relative; height: 56vh; }
-/* NOTES, a wall of small sheets (the brief, 5): two across, newest first, on the room's own ground, so it follows the phone's day and night; the sheets are Open's sheets, look by look */
-.mc-shell ul.mc-wall { display: block; column-count: 2; column-gap: 12px; }
-.mc-shell ul.mc-wall > li { break-inside: avoid; margin: 0 0 12px; }
-.mc-shell .mc-wall button.mc-card { display: block; min-height: 96px; padding: 13px 13px 14px; overflow: hidden; background: var(--mc-surf); color: var(--mc-tx); border: 1px solid var(--mc-line); border-radius: 3px; }
-.mc-wall .mc-card img { display: block; width: 100%; height: auto; margin: 0 0 8px; }
-.mc-shell .mc-wall canvas.mc-drawing { color: var(--mc-tx); }
-.mc-wall .mc-card-body { display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; color: inherit; font-size: 15px; line-height: 1.45; }
-:root[data-nomad] .mc-shell .mc-wall button.mc-card { position: relative; background: none; border: 0; border-radius: 0; }
-:root[data-nomad] .mc-wall button.mc-card::before, :root[data-nomad] .mc-wall button.mc-card::after { content: ''; position: absolute; top: 0; width: 11px; height: 11px; border-top: 1.4px solid var(--mc-line2); }
-:root[data-nomad] .mc-wall button.mc-card::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-nomad] .mc-wall button.mc-card::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
+/* NOTES, a wall of small sheets (the brief, 5): two across, newest first, on the room's own ground, so it follows the phone's day and night; the sheets are Open's sheets, look by look. Its own name:
+   .mc-wall is a Board's wall, which these rules must not touch */
+.mc-shell ul.mc-noteswall { display: block; column-count: 2; column-gap: 12px; }
+.mc-shell ul.mc-noteswall > li { break-inside: avoid; margin: 0 0 12px; }
+.mc-shell .mc-noteswall button.mc-card { display: block; min-height: 96px; max-height: 16em; padding: 13px 13px 14px; overflow: hidden; background: var(--mc-surf); color: var(--mc-tx); border: 1px solid var(--mc-line); border-radius: 3px; }
+.mc-noteswall .mc-card img { display: block; width: 100%; height: auto; margin: 0 0 8px; }
+.mc-shell .mc-noteswall canvas.mc-drawing { color: var(--mc-tx); }
+.mc-noteswall .mc-card-body { display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; color: inherit; font-size: 15px; line-height: 1.45; }
+:root[data-nomad] .mc-shell .mc-noteswall button.mc-card { position: relative; background: none; border: 0; border-radius: 0; }
+:root[data-nomad] .mc-noteswall button.mc-card::before, :root[data-nomad] .mc-noteswall button.mc-card::after { content: ''; position: absolute; top: 0; width: 11px; height: 11px; border-top: 1.4px solid var(--mc-line2); }
+:root[data-nomad] .mc-noteswall button.mc-card::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-nomad] .mc-noteswall button.mc-card::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
 /* PAGES (the brief, 5): the last Page with its last lines, then each Project's Pages standing and Boards lying, on sheets */
 .mc-shell button.mc-lastpage { display: block; width: 100%; padding: 17px 20px 20px; text-align: left; background: var(--mc-surf); color: var(--mc-tx); border: 1px solid var(--mc-line); border-radius: 3px; }
 .mc-lp-head { display: flex; justify-content: space-between; gap: 10px; font: 15px var(--mc-ui); color: var(--mc-dim); } .mc-lp-head b { font-weight: 600; color: var(--mc-tx); }

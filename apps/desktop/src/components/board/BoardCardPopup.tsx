@@ -36,7 +36,8 @@ import { useFileUrl } from '../../store/useFileUrl';
 /** The picture at the head of its Card's window. */
 function PopupPicture({ file }: { file: string }) {
   const url = useFileUrl(file);
-  return url ? <img className="board-popup-picture" src={url} alt="" draggable={false} /> : null;
+  // its room stands from the first frame: the Card's place is worked out once, as it opens (placeCard), and a picture that came after ran a tall Card off a laptop's window (Fable, Dec 27)
+  return url ? <img className="board-popup-picture" src={url} alt="" draggable={false} /> : <div className="board-popup-picture" aria-hidden="true" />;
 }
 
 export function BoardCardPopup({

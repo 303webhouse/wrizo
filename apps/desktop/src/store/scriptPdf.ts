@@ -19,8 +19,8 @@ import { numberScenes, type SceneSides } from './sceneNumbers';
 import { CHAR_PT, missingGlyphs, readWoff, writePdf, type PdfFont, type PdfImage, type PdfRun } from './pdfWriter';
 import { exportPageFiles, safeFilenameBase, dateStampFallback } from './pageExport';
 import { compareSections } from './place';
-import { hasScriptWords, restOfScript, scriptElements, scriptSections } from './scriptWhole';
-import { getBinderPages, getJournalEntry, getProject } from './persistence';
+import { hasScriptWords, restOfScript, runsOn, scriptElements, scriptSections, toLast } from './scriptWhole';
+import { getBinderPages, getJournalEntry, getProject, isAutoSet } from './persistence';
 import { docCalled } from './docName';
 
 /** One printed line. Row 0 is the first line under the top margin (the page number sits above it, at row -3); column 0 is the left margin. */
@@ -79,21 +79,26 @@ function frameRows(sectionId: string, elements: ScriptEl[], frames: ReadonlyMap<
   return after;
 }
 
-/** A sheet as it is laid: its lines, and the rows of frames with the line each row starts on. */
-interface Sheet { lines: SheetLine[]; rows: { row: number; set: FrameRow }[] }
+/** A sheet as it is laid: its lines, and the rows of frames with the line each row starts on. `at`: its place in the whole script, where only some of its sheets are laid. */
+interface Sheet { lines: SheetLine[]; rows: { row: number; set: FrameRow }[]; at?: number }
+
+/** A film's running script (store/scriptWhole.ts): its lines as the screen counts them, and, for one Section's file, which of them are hers. */
+interface Run { ledger: LedgerEntry[]; mine?: ReadonlySet<string> }
 
 /** The blank lines after her last words are the line she would write next, not the play: an act that ends on a blackout printed "SCENE 5" over nothing (NOMAD, Dec 26). A blank setting with a scene under it stays: "SCENE 2" alone is a scene. */
 function toLastWords(elements: ScriptEl[]): ScriptEl[] { let n = elements.length; while (n > 0 && !elements[n - 1]!.text.trim()) n -= 1; return n === elements.length ? elements : elements.slice(0, n); }
 
-function laidSheets(given: ScriptEl[], form?: ScriptForm, after: ReadonlyMap<string, FrameRow[]> = new Map(), numbering?: Numbering): Sheet[] {
+function laidSheets(given: ScriptEl[], form?: ScriptForm, after: ReadonlyMap<string, FrameRow[]> = new Map(), numbering?: Numbering, running?: Run): Sheet[] {
   const elements = form ? toLastWords(given) : given;
   const byId = new Map(elements.map((e) => [e.id, e]));
   const sceneNo = new Map(elements.filter((e) => e.t === 'scene').map((e, i) => [e.id, i + 1]));
   const rowOf = new Map([...after.values()].flat().map((r) => [r.id, r]));
   const block = (r: FrameRow): LedgerEntry => ({ id: r.id, t: 'general', lines: r.lines, spaceBefore: 1, mayBreak: false, speech: null, contdLines: 0, sentenceEnds: [] });
-  const pages = paginate(lineLedger(elements, form).flatMap((e) => [e, ...(after.get(e.id) ?? []).map(block)]));
+  const pages = paginate((running?.ledger ?? lineLedger(elements, form)).flatMap((e) => [e, ...(after.get(e.id) ?? []).map(block)]));
   if (!pages.length) return [{ lines: [], rows: [] }];
-  return pages.map((page) => {
+  // one Section's file holds the sheets with a line of hers, and on them only hers, each line on its own row
+  const mine = running?.mine;
+  return pages.filter((page) => !mine || page.placed.some((p) => mine.has(p.entry.id))).map((page) => {
     const out: SheetLine[] = [], rows: Sheet['rows'] = [];
     let row = 0;
     for (const p of page.placed) {
@@ -102,6 +107,7 @@ function laidSheets(given: ScriptEl[], form?: ScriptForm, after: ReadonlyMap<str
       const el = byId.get(p.entry.id);
       if (!el) continue;
       row += p.spaceBefore;
+      if (mine && !mine.has(el.id)) { row += (p.contd ? p.entry.contdLines : 0) + headLinesFor(el.t, form) + p.lines + (p.more ? 1 : 0); continue; }
       if (p.contd) {
         const cue = p.entry.speech === null ? '' : byId.get(p.entry.speech)?.text ?? '';
         setLines(out, wrapToLines(contdCue(cue), widthChFor('character', form)), 'character', row, form);
@@ -120,7 +126,7 @@ function laidSheets(given: ScriptEl[], form?: ScriptForm, after: ReadonlyMap<str
       row += p.lines;
       if (p.more) { setLines(out, [MORE_MARK], 'character', row, form); row += 1; }
     }
-    return { lines: out, rows };
+    return { lines: out, rows, ...(mine ? { at: page.index } : {}) };
   });
 }
 
@@ -179,11 +185,12 @@ function frontSheets(name: string, text: string): SheetLine[][] {
 
 // the whole file's sheets: the title page and a play's front matter unnumbered, then the Parts' sheets, numbered as the screen numbers them: `before` counts the script's sheets ahead of the
 // first of these, and page one alone prints no number
-function numbered(title: SheetLine[], front: SheetLine[][], parts: { id: string; elements: ScriptEl[]; form?: ScriptForm; act: number; numbering?: Numbering }[], before: number, frames?: ReadonlyMap<string, PdfFrame[]>): Sheet[] {
+type Laid = { id: string; elements: ScriptEl[]; form?: ScriptForm; act: number; numbering?: Numbering; after?: Map<string, FrameRow[]>; running?: Run };
+function numbered(title: SheetLine[], front: SheetLine[][], parts: Laid[], before: number, frames?: ReadonlyMap<string, PdfFrame[]>): Sheet[] {
   // a play's page reads act, scene, page (I-2-14), from its first; each act starts a new sheet, as each Section does
   const all = parts.flatMap((part) => {
     let scene = 1;
-    return laidSheets(part.elements, part.form, frameRows(part.id, part.elements, frames), part.numbering).map((sheet) => {
+    return laidSheets(part.elements, part.form, part.after ?? frameRows(part.id, part.elements, frames), part.numbering, part.running).map((sheet) => {
       const heads = sheet.lines.filter((l) => l.scene !== undefined);
       const first = sheet.lines[0];
       // the scene the sheet opens in: frames at its top belong to the scene before the head under them
@@ -192,7 +199,8 @@ function numbered(title: SheetLine[], front: SheetLine[][], parts: { id: string;
       return { sheet, form: part.form, act: part.act, scene: at };
     });
   });
-  const body = all.map(({ sheet, form, act, scene }, i): Sheet => {
+  const body = all.map(({ sheet, form, act, scene }, n): Sheet => {
+    const i = sheet.at ?? n;
     if (!form && before + i === 0) return sheet;
     const text = form ? `${roman(act)}-${scene}-${before + i + 1}` : `${before + i + 1}.`;
     return { ...sheet, lines: [{ row: NUMBER_ROW, col: COLUMNS - text.length, text }, ...sheet.lines] };
@@ -231,6 +239,24 @@ function face(url: string): Promise<PdfFont> {
 async function loadFonts(play: boolean): Promise<PdfFont[]> {
   const plain = await Promise.all([face(latinUrl), face(latinExtUrl)]);
   return play ? [...plain, ...plain, ...await Promise.all([face(italicUrl), face(italicExtUrl)])] : plain;
+}
+
+// A FILM'S SECTIONS AS ONE (Fable, Dec 27): laid together, with no new sheet at a Section. For one Section's file the others are laid too, so her sheets break and
+// are numbered as they are on her Page, and only her lines are printed.
+function asOne(going: Laid[], only: string | null, frames?: ReadonlyMap<string, PdfFrame[]>): Laid {
+  const scenes = going[0];
+  const sisters = only ? scriptSections(getJournalEntry(only)!.projectId!) : [];
+  const list = only
+    ? sisters.filter((p) => p.id === only || hasScriptWords(p)).map((p) => going.find((g) => g.id === p.id) ?? { id: p.id, elements: scriptElements(p), act: 1 } as Laid)
+    : going;
+  const cut = list.map((p, i) => ({ ...p, elements: i < list.length - 1 ? toLast(p.elements) : p.elements }));
+  const numbers = cut.flatMap((p) => [...(p.numbering?.numbers ?? [])]);
+  return {
+    id: '', act: 1, elements: cut.flatMap((p) => p.elements),
+    ...(scenes?.numbering ? { numbering: { numbers: new Map(numbers), sides: scenes.numbering.sides } } : {}),
+    after: new Map(cut.flatMap((p) => (only && p.id !== only ? [] : [...frameRows(p.id, p.elements, frames)]))),
+    running: { ledger: cut.flatMap((p) => lineLedger(p.elements)), ...(only ? { mine: new Set(cut.find((p) => p.id === only)?.elements.map((e) => e.id)) } : {}) },
+  };
 }
 
 /** The file to save, or the characters that stop it (`missing`): one or the other. */
@@ -276,7 +302,8 @@ export async function scriptPdf(entryId: string, scope: 'page' | 'script', frame
     scenes = n.count;
     return { ...base, elements: n.elements, numbering: { numbers: n.numbers, sides } };
   });
-  const sheets = numbered(title, front.map((f) => f.lines), going, rest?.before ?? 0, frames);
+  const film = project && !isAutoSet(project) && runsOn(scriptSections(project.id));
+  const sheets = numbered(title, front.map((f) => f.lines), film ? [asOne(going, scope === 'page' ? entryId : null, frames)] : going, film ? 0 : rest?.before ?? 0, frames);
   const faces = await loadFonts(parts.some((x) => scriptFormOf(x) === 'stage'));
   const laid = (sheets.length ? sheets : [{ lines: [], rows: [] }]).map(toPage);
   const missing = missingGlyphs(faces, laid.flatMap((p) => p.runs.map((r) => r.text)));
