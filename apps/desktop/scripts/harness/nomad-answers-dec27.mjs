@@ -6,7 +6,7 @@
 //   A6   the page in Export is a lamp lower by night, and white by day
 //   A7   every drop-down has the menus' arrow, room for it, and none of the browser's
 //   A8   "Getting your speech pack" has no ground under it; A9 the switches are round still
-//   M    Machina has its veil, its browser arrow and its typed ×
+//   M    Machina has its veil, and its signs are its own (signs-dec27)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,7 +59,9 @@ try {
       ok(`${tag} A4 every typed sign is drawn, and nothing she writes in has that face`, signs.typed.length === 0 && signs.loaded && /[×✕]/.test(signs.drawn) && /▾/.test(signs.drawn) && /▸/.test(signs.drawn) && Object.values(hand).length === 4 && Object.values(hand).every((f) => f && !/Nomad Marks/.test(f)), { typed: signs.typed.slice(0, 14), n: signs.typed.length, drawn: signs.drawn, loaded: signs.loaded, hand });
     }
     await rooms(app); await ev("localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1#/page/zp'); null"); await app.reload(); await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'Machina', timeout: 25000 }).catch(() => {}); await sleep(2500);
-    const did = await list(), m = { did, theme: await ev("document.documentElement.getAttribute('data-theme')"), veil: await ev("window.__na.num(getComputedStyle(document.querySelector('.wz-new-over') ?? document.body).backgroundColor)[3]"), signs: await ev('window.__na.signs()') }; ok('M in Machina the New window has its veil and its typed signs', did && m.theme === 'machina' && m.veil > 0.2 && m.signs.typed.length >= 1 && m.signs.drawn === '', m);
+    const did = await list(), m = { did, theme: await ev("document.documentElement.getAttribute('data-theme')"), veil: await ev("window.__na.num(getComputedStyle(document.querySelector('.wz-new-over') ?? document.body).backgroundColor)[3]"), signs: await ev('window.__na.signs()') }; // SUPERSEDED (NOMAD, Dec 27: Machina's signs are drawn too since signs-dec27, in a face of its own), kept verbatim:
+    //>ok('M in Machina the New window has its veil and its typed signs', did && m.theme === 'machina' && m.veil > 0.2 && m.signs.typed.length >= 1 && m.signs.drawn === '', m);
+    ok('M [successor] in Machina the New window has its veil, and its signs are drawn in its own face, not Nomad\'s', did && m.theme === 'machina' && m.veil > 0.2 && m.signs.typed.length >= 1 && m.signs.typed.every((v) => /Machina Signs/.test(v[2])) && m.signs.drawn === '', m);
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
 console.log(`NOMAD-ANSWERS-DEC27 VERIFY: ${fails || count !== EXPECTED ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}, ${EXPECTED} expected`);
