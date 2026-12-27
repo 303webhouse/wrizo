@@ -194,7 +194,9 @@ await withHarness(async (app) => {
   await press('[data-names-taken] [data-names-undo]', 1200);
   const o2 = await offer(), c2 = await card();
   ok('O "+2" says "Maren" stands alone twice; the press puts it on her Card and counts it; Undo puts the Card back',
-    o0.offer === '+2' && o0.says === '“Maren” 2 Times. Count Them Too' && o0.mentions === '2' && c0 === 'Harbourmaster' && o1.offer === null && o1.mentions === '4' && c1 === 'Harbourmaster, Maren' && /“Maren” is on Maren Oake's Card now\./.test(o1.line || '')
+    o0.offer === '+2' && o0.says === '“Maren” 2 Times. Count Them Too' && o0.mentions === '2' && c0 === 'Harbourmaster' && o1.offer === null && o1.mentions === '4' && c1 === 'Harbourmaster, Maren' && /“Maren” is on Maren Oake’s Card now\./.test(o1.line || '')
+    // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+    //> o0.offer === '+2' && o0.says === '“Maren” 2 Times. Count Them Too' && o0.mentions === '2' && c0 === 'Harbourmaster' && o1.offer === null && o1.mentions === '4' && c1 === 'Harbourmaster, Maren' && /“Maren” is on Maren Oake's Card now\./.test(o1.line || '')
       && o2.offer === '+2' && o2.mentions === '2' && c2 === 'Harbourmaster' && o2.line === null, { o0, c0, o1, c1, o2, c2 });
   // her Project holds another set: a Page with its own Board, and a Board of the Project's own (Fable, Dec 23, 8:41 pm: the Names tab and a script's Facts read every Board of the Project)
   const elsewhere = (first) => ev(`(() => { const W = window; const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === ${J(first)}); const d = W.wrizoCreateDrawer('Harbour'); W.wrizoSetProjectDrawer(e.projectId, d.id);
