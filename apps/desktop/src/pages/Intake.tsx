@@ -17,6 +17,8 @@ import { intakeSplash } from '../components/IntakeSplash';
 import { setFirstRunGateActive } from '../store/firstRunGateActive';
 import { setDeskFrameMounted } from '../store/deskFrameActive';
 import { useDeskLexicon } from '../store/deskLexicon';
+import { PAGE_PT_FALLBACK, PAGE_SIZE_DEFAULT } from '../store/fontSize';
+import { editorLine } from '../store/pageDress';
 import type { WritingGoal } from '../store/writingGoal';
 
 // THE FIRST-TIME INTAKE, STAGE 1 (FIX, piece E; Nick's rulings of Dec 5; behind ?intake=1, store/intakeGate.ts): the 100-word screen. Arbor's Typewriter with nothing but the Page: no rail, no menus,
@@ -24,6 +26,8 @@ import type { WritingGoal } from '../store/writingGoal';
 // Her words are held IN MEMORY ONLY here: nothing is saved and nothing is sent. The device-only record that keeps them is TRUST's piece D. At word 100 the Page stops taking keys, the rhizome
 // turns brass and a notice comes (stage 2); the tiles it opens and the account step are the next stages. Arbor is WORN, never saved (store/theme.ts wearTheme), and the goal of 100 is handed to the rhizome, never written as hers.
 const GOAL: WritingGoal = { n: FIRST_RUN_WORD_TARGET, unit: 'words' };
+/** the letters her Page will have on the desk (pages/PageEditor.tsx): with none given, her first hundred words stood in the desk's own sans, larger than her Page's, and the oldest line was cut through (Fable, Dec 26) */
+const HER_PAGE = { width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: 'var(--font-prose)', fontSize: `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(null) };
 // STAGE 2, THE STOP (Nick, Dec 5): the notice 1.2 s after the last key; its button takes the keyboard 1.5 s after that, so a key still in her fingers cannot press it
 const NOTICE_AT_MS = 1200;
 const BUTTON_AT_MS = 1500;
@@ -133,7 +137,7 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
   const stage = (
     <ModeStage mode="journal" words={words} surfaceRef={surfaceRef} framed>
       {({ noteWrite, penColor }) => (
-        <ForwardOnlyEditor initialText={seed} mode="journal" autoFocus onChange={setText} onForward={noteWrite} placeholder="" ariaLabel="Page writing surface" penColor={penColor} gate={gate} />
+        <ForwardOnlyEditor initialText={seed} mode="journal" autoFocus onChange={setText} onForward={noteWrite} placeholder="" ariaLabel="Page writing surface" penColor={penColor} gate={gate} style={HER_PAGE} />
       )}
     </ModeStage>
   );

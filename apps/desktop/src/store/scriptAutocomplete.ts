@@ -11,6 +11,8 @@ export interface AutocompleteState {
   kind: AutocompleteKind;
   options: string[];
   query: string;
+  /** Offered and not chosen: nothing is lit till she presses an arrow, and Enter keeps what she typed (names not in this script yet: Fable, Dec 26, 10:12 am; a new SAM stays SAM). */
+  offered?: true;
 }
 
 const SLUGLINE_PREFIXES = ['INT./EXT.', 'INT.', 'EXT.', 'EST.'];
@@ -18,7 +20,7 @@ const TOD_LIST = ['DAY', 'NIGHT', 'MORNING', 'AFTERNOON', 'EVENING', 'CONTINUOUS
 const EXTENSIONS = ['V.O.', 'O.S.', "CONT'D", 'O.C.'];
 const TRANSITIONS_LIST = ['CUT TO:', 'DISSOLVE TO:', 'SMASH CUT TO:', 'MATCH CUT TO:', 'FADE OUT.', 'FADE IN:'];
 
-function uniqueUpper(values: string[]): string[] {
+export function uniqueUpper(values: string[]): string[] {
   return [...new Set(values.map(v => v.trim().toUpperCase()).filter(Boolean))];
 }
 
@@ -63,7 +65,7 @@ function sceneAutocomplete(text: string, elements: ScriptEl[]): AutocompleteStat
   return null;
 }
 
-function characterAutocomplete(text: string, elements: ScriptEl[]): AutocompleteState | null {
+function characterAutocomplete(text: string, elements: ScriptEl[], others?: () => readonly string[]): AutocompleteState | null {
   const lastParen = text.lastIndexOf('(');
   if (lastParen >= 0) {
     const query = text.slice(lastParen + 1).replace(/\)$/, '').toUpperCase();
@@ -72,10 +74,12 @@ function characterAutocomplete(text: string, elements: ScriptEl[]): Autocomplete
   }
   const query = text.trim().toUpperCase();
   if (query.length < 2) return null; // two-letter threshold
-  const known = knownCharacters(elements);   // every line but the one she is on
+  // every line but the one she is on; after them who else could speak (store/scriptWhoStore.ts: in capitals, each once), asked for at the second letter only
+  const spoken = knownCharacters(elements), known = [...new Set([...spoken, ...(others?.() ?? []).filter((n) => n.startsWith(query))])];
   const longer = known.filter(n => n.startsWith(query) && n !== query);
   // SAM, where she has SAM and SAMANTHA: her own name leads, so Enter never hands her speech to the longer one
-  return longer.length ? { kind: 'character', options: known.includes(query) ? [query, ...longer] : longer, query } : null;
+  const options = known.includes(query) ? [query, ...longer] : longer;
+  return longer.length ? { kind: 'character', options, query, ...(spoken.includes(options[0]!) ? {} : { offered: true as const }) } : null;
 }
 
 function transitionAutocomplete(text: string): AutocompleteState | null {
@@ -85,10 +89,10 @@ function transitionAutocomplete(text: string): AutocompleteState | null {
   return opts.length ? { kind: 'transition', options: opts, query } : null;
 }
 
-export function computeAutocomplete(activeType: ScriptElType, text: string, elements: ScriptEl[]): AutocompleteState | null {
+export function computeAutocomplete(activeType: ScriptElType, text: string, elements: ScriptEl[], others?: () => readonly string[]): AutocompleteState | null {
   switch (activeType) {
     case 'scene': return sceneAutocomplete(text, elements);
-    case 'character': return characterAutocomplete(text, elements);
+    case 'character': return characterAutocomplete(text, elements, others);
     case 'transition': return transitionAutocomplete(text);
     default: return null;
   }

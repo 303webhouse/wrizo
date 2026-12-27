@@ -117,7 +117,7 @@ export function PageActDialog() {
             {verb !== 'pin' && <li key="new"><button type="button" className="wz-delete-btn wz-pageact-pick wz-pageact-new" data-page-act-pick="new" onClick={() => setTo(NEW)}>+ {t('guideProjHead')}</button></li>}
           </ul>
         )}
-        {to === NEW && <input className="wz-pageact-name" data-page-act-new-name="" type="text" maxLength={80} placeholder={t('pageActNewName')} aria-label={t('pageActNewName')} value={fresh} onChange={(e) => setFresh(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }} />}
+        {to === NEW && <input data-curls="" className="wz-pageact-name" data-page-act-new-name="" type="text" maxLength={80} placeholder={t('pageActNewName')} aria-label={t('pageActNewName')} value={fresh} onChange={(e) => setFresh(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }} />}
         {ways.length > 1 && (
           <ul className="wz-pageact-picks wz-pageact-how" role="radiogroup" aria-label={t('pageActHow')} onKeyDown={walk}>
             {ways.map((x) => (
@@ -125,7 +125,7 @@ export function PageActDialog() {
             ))}
           </ul>
         )}
-        {into === TOGETHER && <input className="wz-pageact-name" data-page-act-page-name="" type="text" maxLength={80} placeholder={t('pageActPageName')} aria-label={t('pageActPageName')} value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }} />}
+        {into === TOGETHER && <input data-curls="" className="wz-pageact-name" data-page-act-page-name="" type="text" maxLength={80} placeholder={t('pageActPageName')} aria-label={t('pageActPageName')} value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }} />}
         <div className="wz-delete-btns">
           <button type="button" className="wz-delete-btn" data-page-act-cancel="" onClick={() => cancelPageAct()}>{t('deleteDialogCancel')}</button>
           {!asking && <button type="button" className="wz-delete-btn wz-delete-go" data-page-act-go="" onClick={go}>{t(verb === 'copy' ? 'pageActGoCopy' : verb === 'add' ? 'pageActGoAdd' : 'pageActGoMove')}</button>}

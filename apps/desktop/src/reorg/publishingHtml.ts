@@ -16,17 +16,18 @@ const closeTag = (r: MarkRun): string => (r.kind === 'font' ? '</span>' : CLOSE[
 
 /** One line's words (its structure already taken off) as inline markup: the runs the reader accepts become tags; every marker and escape backslash is gone; everything else is escaped text. */
 export function inlineHtml(rest: string): string {
-  const runs = readMarks(rest);
+  const runs = readMarks(rest), marked = readEscapes(rest);
+  if (runs.length === 0 && marked.length === 0) return escH(rest);   // nothing to tell apart: her line is escaped whole, not a character at a time
   const opens = new Map<number, MarkRun>(), closes = new Map<number, MarkRun>();
   for (const r of runs) { opens.set(r.open, r); closes.set(r.close, r); }
-  const escapes = new Set(readEscapes(rest));
+  const escapes = new Set(marked);
   let out = '';
   for (let i = 0; i < rest.length;) {
     const c = closes.get(i);
     if (c) { out += closeTag(c); i += closeMark(c).length; continue; }
     const o = opens.get(i);
     if (o) { out += openTag(o); i += o.mark.length; continue; }
-    if (!escapes.has(i)) out += escH(rest[i]);
+    if (!escapes.has(i)) { const ch = rest[i]; out += ch === '&' || ch === '<' || ch === '>' ? escH(ch) : ch; }
     i += 1;
   }
   return out;
@@ -37,9 +38,9 @@ interface Block { kind: 'p' | 'h' | 'li' | 'ol' | 'scene'; key: string; quote: b
 const GLYPH_MARKER: Readonly<Record<string, string>> = { 'bullet-dash': '"\u2013 "', 'bullet-arrow': '"\u2192 "', 'bullet-tick': '"\u2713 "' };
 
 /** The page's text as web markup, block by block. Empty text: an empty string. `scenes` (the files that go out): a break between scenes is a centred paragraph of its own, marked for her pick (publishingText.ts webScenes). */
-export function markdownToHtml(text: string, how: { scenes?: boolean } = {}): string {
+export function markdownToHtml(text: string, how: { scenes?: boolean; /** a poem: the lines of a stanza stand together however each is set, and her white space is kept */ verse?: boolean } = {}): string {
   const blocks: Block[] = [];
-  let gap = true;   // a blank line (or the start) ends the paragraph before it
+  let gap = true, white = 0;   // a blank line (or the start) ends the paragraph before it
   const all = text.split('\n');
   const counted = text.includes('#') ? listNumbers(all) : [];   // N-2: the page's own count, once, so the web page and the screen read the same number
   for (let at = 0; at < all.length; at++) {
@@ -47,7 +48,7 @@ export function markdownToHtml(text: string, how: { scenes?: boolean } = {}): st
     if (how.scenes && isBreakLine(line)) { blocks.push({ kind: 'scene', key: 'scene', quote: false, style: '', level: 0, html: escH(breakMark(line)), marker: '' }); gap = true; continue; }
     const lead = readLead(line, { lists: true });
     const rest = line.slice(lead.length).replace(/\r$/, '');
-    if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
+    if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; white += 1; continue; }
     const mine = counted[at] ?? null;
     let tabs = 0, block = 0, align = '', quote = false, level = 0, marker = '';
     let kind: Block['kind'] = 'p';
@@ -66,13 +67,19 @@ export function markdownToHtml(text: string, how: { scenes?: boolean } = {}): st
     const inward = kind === 'li' ? tabs : 0;
     if (kind === 'li') tabs = 0;
     const style = [align ? `text-align:${align}` : '', block || inward ? `margin-left:${(block + inward) * 2}em` : '', tabs ? `text-indent:${tabs * 2}em` : '', marker ? `list-style-type:${marker}` : ''].filter(Boolean).join(';');
+    // a poem's own line, set to the left, turns over half an inch (three ems of 12 pt) farther in than it began
+    const hung = !!how.verse && kind === 'p' && !quote && !align && !block;
     const key = `${kind}|${quote ? 'q' : ''}|${style}|${kind === 'h' ? level : ''}`;
     const prev = blocks[blocks.length - 1];
     const html = inlineHtml(rest);
     // consecutive lines of one kind and one look are one paragraph (their lines joined by a break), one list, or one quote; a heading is always alone
-    if (!gap && prev && prev.key === key && kind === 'p') prev.html += `<br>\n${html}`;
-    else blocks.push({ kind, key, quote, style, level, html, marker, ...(kind === 'ol' && mine ? { label: mine.label, depth: mine.level } : {}) });
-    gap = false;
+    if (!gap && prev && prev.key === key && kind === 'p' && !hung) prev.html += `<br>\n${html}`;
+    else {
+      const near = !!how.verse && !gap && kind === 'p' && prev?.kind === 'p' && !quote && !prev.quote, room = how.verse && gap && white > 1 && prev ? `margin-top:${1 + (white - 1) * 1.5}em` : '';
+      if (near) prev!.style = [prev!.style, 'margin-bottom:0'].filter(Boolean).join(';');
+      blocks.push({ kind, key, quote, style: [hung ? `margin-left:${Math.min(tabs, 9) * 2 + 3}em;text-indent:-3em` : style, near ? 'margin-top:0' : room].filter(Boolean).join(';'), level, html, marker, ...(kind === 'ol' && mine ? { label: mine.label, depth: mine.level } : {}) });
+    }
+    gap = false; white = 0;
   }
   const out: string[] = [];
   // (a dash, arrow or tick bullet's mark is a quoted CSS string: the quotes are written as the attribute holds them, or the style ends at the first one)

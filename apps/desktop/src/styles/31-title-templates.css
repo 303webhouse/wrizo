@@ -2,17 +2,22 @@
    The buttons lie OVER the empty page and take no room in it; only they take a press, so a press anywhere else goes to the page. */
 .wz-templates{ position:absolute; inset:0; display:flex; justify-content:center; align-items:flex-start; padding-top:9em; pointer-events:none; z-index:2; }
 .wz-templates-box{ pointer-events:auto; display:flex; flex-direction:column; align-items:stretch; gap:.55em; min-width:15em; max-width:90%; }
-.wz-templates-btn{ font:inherit; font-size:.8em; color:var(--ink-on-paper); background:transparent; border:1px solid color-mix(in srgb, var(--ink-on-paper) 35%, transparent); border-radius:4px; padding:.45em 1em; cursor:pointer; }
+.wz-templates-btn{ font:inherit; font-size:.8em; color:var(--ink-on-paper); background:transparent; border:1px solid color-mix(in srgb, var(--ink-on-paper) 35%, transparent); border-radius:0; padding:.3em 1em; cursor:pointer; }
 .wz-templates-btn:hover, .wz-templates-btn:focus-visible{ border-color:var(--ink-on-paper); }
 /* the sheet's own "Title, by, Author" stood behind the buttons, word on word (a poet's walk, Dec 25) */
 .wz-title-sheet[data-offered] .wz-ts-mid{ visibility:hidden; }
+/* and its "Name, address, email" and word line stood over a paper's MLA, APA and Chicago (Fable, Dec 26): while the buttons are up the page is bare, and her caret waits at the top left as it did */
+.wz-title-sheet[data-offered] :is(.wz-ts-contact, .wz-ts-words)::placeholder{ color:transparent; }
 
-.wz-template-sheet{ display:flex; flex-direction:column; gap:.35em; padding-top:5em; }
-.wz-template-sheet .wz-template-field{ text-align:center; line-height:1.7; }
-.wz-template-sheet[data-layout="chicago"] [data-field="name"]{ margin-top:8em; }
-.wz-template-sheet[data-layout="apa-student"] [data-field="title"], .wz-template-sheet[data-layout="apa-pro"] [data-field="title"]{ font-weight:700; margin-bottom:1.7em; }
-.wz-template-sheet[data-layout="apa-pro"] [data-field="note"]{ margin-top:5em; text-align:left; }
-.wz-template-sheet[data-layout="mla"]{ padding-top:0; }
+/* a layout's fields stand where its words will (store/titleTemplates.ts layoutText): --tl is one line of her page, and a space above is that many of its empty lines */
+.wz-template-sheet{ display:flex; flex-direction:column; }
+.wz-template-sheet .wz-template-field{ height:var(--tl); text-align:center; line-height:var(--tl); }
+.wz-template-sheet:is([data-layout="book"], [data-layout="report"]){ padding-top:calc(6 * var(--tl)); }
+.wz-template-sheet:is([data-layout="apa-student"], [data-layout="apa-pro"]){ padding-top:calc(3 * var(--tl)); }
+.wz-template-sheet[data-layout="chicago"]{ padding-top:calc(7 * var(--tl)); }
+.wz-template-sheet[data-layout="chicago"] [data-field="name"]{ margin-top:calc(7 * var(--tl)); }
+.wz-template-sheet:is([data-layout="apa-student"], [data-layout="apa-pro"]) [data-field="title"]{ font-weight:700; margin-bottom:var(--tl); }
+.wz-template-sheet[data-layout="apa-pro"] [data-field="note"]{ margin-top:calc(4 * var(--tl)); text-align:left; }
 .wz-template-sheet[data-layout="mla"] .wz-template-field:not([data-field="title"]){ text-align:left; }
 
 /* IMPORT REFERENCES (components/ImportReferences.tsx): a sheet over the window, so the page under it neither moves nor changes size. */

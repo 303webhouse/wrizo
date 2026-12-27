@@ -8,7 +8,7 @@ import { MarksBar } from '../components/MarksBar';
 import { addWord, inIndex } from './indexActs';
 import { handOverOn } from '../store/showingMark';
 import { IndexPublished } from '../components/IndexSheet';
-import { readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
+import { homeOf, readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
 import { fillPictures } from '../store/figureArt';
 import { attachedOf, includePlanOf } from './docSettings';
 import { usePublishPages } from './publishPages';
@@ -45,7 +45,7 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
   const [said, setSaid] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    openPick(entryId, includePlanOf(entryId), attachedOf(entryId));   // the "Include the Plan" tick and the assets she attached are remembered per Doc (docSettings export.includePlan, export.attach), so the sheet opens as she left it
+    openPick(entryId, includePlanOf(entryId), attachedOf(entryId), homeOf(entryId));   // the "Include the Plan" tick and the assets she attached are remembered per Doc (docSettings export.includePlan, export.attach), so the sheet opens as she left it
     const was = document.activeElement as HTMLElement | null;
     ref.current?.focus({ preventScroll: true });
     return () => { closePick(entryId); if (was && was.isConnected) was.focus({ preventScroll: true }); };

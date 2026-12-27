@@ -110,7 +110,7 @@ export function IndexWindow({ entryId, adding: startAdding = false, onClose }: {
           <li key={row.id} className="wz-index-row" data-index-entry={row.id} data-depth={row.depth}>
             <div className="wz-index-line">
               {act?.id === row.id && act.act === 'rename' ? (
-                <input className="wz-index-rename" autoFocus data-index-rename="" defaultValue={row.term} aria-label={t('idxRename')}
+                <input data-curls="" className="wz-index-rename" autoFocus data-index-rename="" defaultValue={row.term} aria-label={t('idxRename')}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); const v = e.currentTarget.value; change((i, at) => rename(i, row.id, v, at)); } }}
                   onBlur={(e) => { const v = e.currentTarget.value; change((i, at) => rename(i, row.id, v, at)); }} />
               ) : (

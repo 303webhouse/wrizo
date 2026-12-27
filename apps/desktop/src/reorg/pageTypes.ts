@@ -79,7 +79,7 @@ const BUTTONS: Readonly<Record<HideRow, readonly Tool[]>> = {
   bullets: ['bullets'], numbers: ['numbers'], heading: ['heading'], indent: ['indent', 'outdent'], strike: ['strike'], superscript: ['superscript'], subscript: ['subscript'], footnote: ['footnote', 'endnote'],
 };
 
-/** The 55 presets by id: the review's section 3, exactly. */
+/** Every preset by id: the review's section 3 exactly, then the everyday ten as their brief sorts them. */
 export const PRESET_TYPE: Readonly<Record<string, PageType>> = {
   'personal-essay': 'blank', 'lyric-essay': 'blank', 'collage-essay': 'blank',
   'poem': 'poem', 'poetry-collection': 'poem',
@@ -91,6 +91,8 @@ export const PRESET_TYPE: Readonly<Record<string, PageType>> = {
   'memo': 'work', 'report': 'work', 'proposal': 'work', 'meeting-minutes': 'work', 'one-pager': 'work', 'decision-memo': 'work', 'product-spec': 'work', 'status-update': 'work', 'how-to-guide': 'work',
   'grant-application': 'work', 'case-study': 'work', 'cover-letter': 'work', 'bio': 'work', 'project-brief': 'work', 'press-release': 'work', 'faq': 'work', 'nonfiction-book-proposal': 'work',
   'blog-post': 'article', 'newsletter': 'article', 'news-story': 'article', 'feature': 'article', 'op-ed': 'article', 'profile': 'article', 'explainer': 'article', 'investigation': 'article', 'column': 'article',
+  // the everyday ten (Dec 26)
+  'speech': 'blank', 'toast': 'blank', 'eulogy': 'blank', 'letter': 'blank', 'recipe': 'blank', 'song': 'poem', 'resume': 'work', 'personal-statement': 'blank', 'book-review': 'article', 'fan-fiction': 'story',
 };
 
 export interface Rule { tab: TabKey; rows: readonly HideRow[]; questions: readonly LensId[]; shelf: FamilyId | null }

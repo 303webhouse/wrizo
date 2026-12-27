@@ -36,10 +36,16 @@ const SRC = {
 };
 const DOORS = ['blank', 'story', 'script', 'paper', 'work', 'guide'];
 const LISTS = {
-  story: ['short-story', 'novel', 'personal-essay', 'poem', 'memoir'],
+  // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+  //> story: ['short-story', 'novel', 'personal-essay', 'poem', 'memoir'],
+  story: ['short-story', 'novel', 'personal-essay', 'poem', 'memoir', 'fan-fiction'],
   script: ['screenplay-feature', 'tv-half-hour', 'tv-hour', 'short-film', 'treatment'],
-  paper: ['class-essay', 'argumentative-essay', 'academic-research', 'literature-review', 'thesis-or-dissertation'],
-  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application'],
+  // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+  //> paper: ['class-essay', 'argumentative-essay', 'academic-research', 'literature-review', 'thesis-or-dissertation'],
+  paper: ['class-essay', 'argumentative-essay', 'academic-research', 'literature-review', 'thesis-or-dissertation', 'personal-statement'],
+  // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+  //> work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application'],
+  work: ['memo', 'report', 'proposal', 'blog-post', 'grant-application', 'resume'],
 };
 const HINTS = {
   chrome: { Blank: 'An empty Doc, at once', Story: 'Stories, essays, memoir, poems', Script: 'Film, TV and the stage', Paper: 'Essays and research for school', Work: 'Memos, reports, proposals, posts', Guide: 'Three questions, then a door' },
@@ -97,12 +103,20 @@ function suite(src) {
     const machina = [...data.familyOrder('machina')];
     const arbor = [...data.familyOrder('plateau')];
     const flux = [...data.familyOrder('flux')];
-    const want = ['fiction', 'script', 'poetry', 'nonfiction', 'academic', 'business', 'journalism', 'game'];
-    const names = { Fiction: 'Fiction', Script: 'Screen and Stage', Poetry: 'Poetry', Nonfiction: 'Nonfiction and Memoir', Academic: 'Academic', Business: 'Business and Grants', Journalism: 'Journalism and Web', Game: 'Game and Interactive' };
+    // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+    //> const want = ['fiction', 'script', 'poetry', 'nonfiction', 'academic', 'business', 'journalism', 'game'];
+    const want = ['fiction', 'script', 'poetry', 'nonfiction', 'academic', 'business', 'journalism', 'everyday', 'game'];
+    // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+    //> const names = { Fiction: 'Fiction', Script: 'Screen and Stage', Poetry: 'Poetry', Nonfiction: 'Nonfiction and Memoir', Academic: 'Academic', Business: 'Business and Grants', Journalism: 'Journalism and Web', Game: 'Game and Interactive' };
+    const names = { Fiction: 'Fiction', Script: 'Screen and Stage', Poetry: 'Poetry', Nonfiction: 'Nonfiction and Memoir', Academic: 'Academic', Business: 'Business and Grants', Journalism: 'Journalism and Web', Game: 'Game and Interactive', Everyday: 'Everyday' };
     const unworded = Object.entries(names).filter(([k, v]) => !src.chrome.includes('doorFam' + k + ": '" + v + "'")).map(([k]) => k);
-    const order = J(families) === J(want) && J(arbor) === J(want) && J(flux) === J(want) && J(machina) === J(['academic', 'business', 'fiction', 'script', 'poetry', 'nonfiction', 'journalism', 'game']);
+    // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+    //> const order = J(families) === J(want) && J(arbor) === J(want) && J(flux) === J(want) && J(machina) === J(['academic', 'business', 'fiction', 'script', 'poetry', 'nonfiction', 'journalism', 'game']);
+    const order = J(families) === J(want) && J(arbor) === J(want) && J(flux) === J(want) && J(machina) === J(['academic', 'business', 'fiction', 'script', 'poetry', 'nonfiction', 'journalism', 'everyday', 'game']);
     const hidden = /if \(!here\.length\) return null;/.test(noComments(src.doors));
-    return { pass: unplaced.length === 0 && used.size === 7 && !used.has('game') && order && unworded.length === 0 && hidden, detail: J({ unplaced: unplaced.slice(0, 5), used: [...used], machina, arbor, unworded, hidden }) };
+    // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+    //> return { pass: unplaced.length === 0 && used.size === 7 && !used.has('game') && order && unworded.length === 0 && hidden, detail: J({ unplaced: unplaced.slice(0, 5), used: [...used], machina, arbor, unworded, hidden }) };
+    return { pass: unplaced.length === 0 && used.size === 8 && !used.has('game') && order && unworded.length === 0 && hidden, detail: J({ unplaced: unplaced.slice(0, 5), used: [...used], machina, arbor, unworded, hidden }) };
   });
   t('SEARCH', () => {
     const { data } = modules(src);
@@ -120,7 +134,9 @@ function suite(src) {
     //>return { pass: items.length === 54 + 15 + 22 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
     // PARKED (Fable, Dec 24, the L119 join: SCRIPT's three plays join the 54). As it stood:
     //>return { pass: items.length === 54 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
-    return { pass: items.length === 57 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
+    // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
+    //> return { pass: items.length === 57 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
+    return { pass: items.length === 67 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
   });
   t('TICKS', () => {
     const { kinds, data } = modules(src);

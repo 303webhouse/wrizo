@@ -3,7 +3,7 @@
 //
 // THE ONE RULE: what comes back is places and a kind. Every line of a pair is hers, found letter for letter in what she sent; at least one stands on her Page and at least one in a Card. Every other word of the
 // reply is dropped, whoever wrote it.
-import { MAX_CARDS, MAX_CARD_CHARS, PIECE_CHARS } from './studioDrops';
+import { asHers, MAX_CARDS, MAX_CARD_CHARS, PIECE_CHARS } from './studioDrops';
 
 export const KINDS = ['kin', 'age', 'date', 'place', 'name', 'rule'] as const;
 export const MAX_PAIRS = 50;
@@ -64,7 +64,9 @@ export function readPairs(reply: string, body: ContinuityBody): ContinuityPair[]
     if (out.length >= MAX_PAIRS) break;
     if (!isObj(p) || typeof p.kind !== 'string' || !Array.isArray(p.lines) || p.lines.length < 2 || p.lines.length > 3) continue;
     const kind = KINDS.find((k) => k === (p.kind as string).trim().toLowerCase());
-    const lines = p.lines.filter((l): l is string => typeof l === 'string' && l.length >= MIN_LINE && l.length <= MAX_LINE && !l.includes('\n') && /\p{L}/u.test(l) && (onPage(l) || inCard(l)));
+    // (a line of the reply's that differs from hers only in its quotation marks is hers, cut from her text: Fable, Dec 26)
+    const said = p.lines.map((l) => (typeof l === 'string' ? asHers(l, [...body.page.map((s) => s.text), ...body.cards]) : l));
+    const lines = said.filter((l): l is string => typeof l === 'string' && l.length >= MIN_LINE && l.length <= MAX_LINE && !l.includes('\n') && /\p{L}/u.test(l) && (onPage(l) || inCard(l)));
     if (!kind || lines.length !== p.lines.length || new Set(lines).size !== lines.length || !lines.some(onPage) || !lines.some(inCard)) continue;
     const key = JSON.stringify([kind, [...lines].sort()]);
     if (seen.has(key)) continue;
