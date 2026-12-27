@@ -1112,19 +1112,22 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     // ARBOR v2 MOCKUP r18 (the Wrizors, Nov 4: a stray "?" stood in the room beside the GRAFTS folder tab): the Grafts "?" is drawn on the Grafts
     // pane's own first row instead (ConnectionsDrawerPanel's `help`), inside the drawer
     value: rightTab === 'links' && arborBoard ? 'board' : (rightTab === 'plan' || rightTab === 'export' ? (noTutorTab ? RIGHT_TABS[1] : RIGHT_TABS[0]) : rightTab),
-    onChange: (v: RightTab | 'board') => { setArborBoard(v === 'board'); setRightTab(v === 'board' ? 'links' : v); },
+    onChange: (v: RightTab | 'board') => { leaveDock(); setArborBoard(v === 'board'); setRightTab(v === 'board' ? 'links' : v); },
     label: rowName,
   } : undefined;
+  // A PRESS ON A TAB SHOWS THAT TAB (a dissertation walk, Dec 26: with a source's Card docked, Feedback's tab lit and the Card stayed, so there was no Ask box to type in)
+  function leaveDock(): void { if (linkDock && docked) { closeLinkDock(); setDocked(false); } }
+  function pickRightTab(id: RightTab | 'plan' | 'export'): void { leaveDock(); setRightTab(id); }
   const rightTabs: DrawerTabsConfig<RightTab | 'plan' | 'export'> = back ? {
     items: [{ id: 'plan' as const, label: tabWordFor(menuTypeOf(entry.id), 'plan') ?? t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: tabWordFor(menuTypeOf(entry.id), 'gathered') ?? t('drawerPlaceNotes'), mark: phoneMark, locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => (!inJournal || tab.id === RIGHT_TABS[0]) && !(noTutorTab && tab.id === RIGHT_TABS[0])),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
     value: rightTab,
-    onChange: setRightTab,
+    onChange: pickRightTab,
     label: t('reorgBackTabsLabel'),
   } : {
     items: notesFirst([{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: linksWord, mark: phoneMark }]).filter((tab) => !(noTutorTab && tab.id === RIGHT_TABS[0])),
     notes: { links: notesHelp },
     value: rightTab,
-    onChange: setRightTab,
+    onChange: pickRightTab,
     label: rowName,
   };
 
@@ -1144,6 +1147,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     // while a saved copy stands no icon is lit, and a press on one leaves the copy for that menu
     if (copyHere) { if (copyWas.current) copyWas.current.back = true; closeCopy(); setDocked(false); setRightTab(id as RightTab | 'plan' | 'export'); setOpen(true); return; }
     if (searching) { searchSeen.current = false; closeSearch(); setRightTab(id as RightTab | 'plan' | 'export'); setOpen(true); return; }   // Search lies over the menu: a press on an icon leaves it for that tab
+    if (linkDock && docked) { pickRightTab(id as RightTab | 'plan' | 'export'); setOpen(true); return; }
     if (open && !docked && rightTab === id) { setOpen(false); return; }
     setRightTab(id as RightTab | 'plan' | 'export');
     setOpen(true);
