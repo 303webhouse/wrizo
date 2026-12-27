@@ -1,5 +1,7 @@
 // A SCRIPT WITH ITS STORYBOARD (EXPORT; Fable's next wave three, part 6, 1; VISUAL's phase two). Which frames of the Storyboard beside this script belong to which scene: a frame's group holds the scene's heading
-// Card and the line it was made from (store/sceneBoard.ts, Board This Scene), in the Board's own order. Read only: nothing is kept, and the Board is not touched.
+// Card and the line it was made from (store/sceneBoard.ts, Board This Scene), in the Board's own order. What lies on a frame is in its picture, as in the Board's own files (reorg/boardSheetsFiles.ts), and is
+// not written under it. Read only: nothing is kept, and the Board is not touched.
+import { lyingOn } from '../store/animatic';
 import { liveBoxes } from '../store/boxTombstones';
 import { piecesOf, sheetsOfBoard, type BoardSheet } from '../store/boardSheets';
 import { sceneOfCard, storyboardBeside } from '../store/sceneBoard';
@@ -15,14 +17,16 @@ export function framesByScene(sectionId: string): Map<string, SceneFrame[]> {
   const board = storyboardBeside(sectionId);
   if (!board) return out;
   const boxes = liveBoxes(board.boxes);
-  for (const sheet of sheetsOfBoard(boxes).sheets) {
+  const { sheets } = sheetsOfBoard(boxes);
+  const { over } = lyingOn(boxes, sheets.map((s) => s.box)), lying = new Set([...over.values()].flat().map((b) => b.id));
+  for (const sheet of sheets) {
     const group = sheet.box.groupId ? boxes.filter((b) => b.kind === 'text' && b.groupId === sheet.box.groupId) : [];
     const head = group.find((b) => b.sourceEntryId);
     const at = head ? sceneOfCard(head, boxes) : null;
     if (!at) continue;
-    const line = group.filter((b) => !b.sourceEntryId).sort((a, b) => a.y - b.y || a.x - b.x).map((b) => plain(b.text ?? '')).filter(Boolean).join('\n');
+    const line = group.filter((b) => !b.sourceEntryId && !lying.has(b.id)).sort((a, b) => a.y - b.y || a.x - b.x).map((b) => plain(b.text ?? '')).filter(Boolean).join('\n');
     const key = `${at.sectionId}/${at.sceneId}`;
-    out.set(key, [...(out.get(key) ?? []), { sheet, line }]);
+    out.set(key, [...(out.get(key) ?? []), { sheet: over.has(sheet.box.id) ? { ...sheet, over: over.get(sheet.box.id) } : sheet, line }]);
   }
   return out;
 }
