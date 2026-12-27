@@ -3020,6 +3020,7 @@ export const CANONICAL_CHROME = {
   refsNone: 'There is nothing to read in that.',
   refsAsTyped: 'Kept as you typed them.',
   refsCheck: 'Check this: {fields}',
+  refsSame: 'Same as one above.',
   refsAdd: 'Add {n}',
   refsCancel: 'Cancel',
   refsBoard: 'References',
