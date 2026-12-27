@@ -1,5 +1,5 @@
 // HOW HIGH SOMEBODY STANDS (INK; Fable, Dec 26, 11:36 pm: each one's own top, hair or hat, a breath under the tile's edge). The drawing is asked, small: how far above the eye line its ink reaches, at k = 1.
-import { draw, type Who } from '../../people/cast';
+import { draw, type Who } from '../../people/core';
 
 const W = 160, H = 240, EYE = 150, SMALL = 0.25;
 let canvas: CanvasRenderingContext2D | null = null;

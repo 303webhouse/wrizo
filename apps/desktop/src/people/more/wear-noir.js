@@ -1,6 +1,6 @@
 // more/wear-noir.js: CLOTHES, noir and the forties: tops and dresses, what goes over them, trousers, shoes, stockings; a saxophone, a trumpet, a typewriter, a telephone, a cocktail.
 import {mix,K,R,S,T,P,W,BRASS,STEEL,LEATHER,C,CUT,len,ride,limb,local,parse,lumps,piece,front,lapel,slit,ribbon,button,bust,bareArm,hoops,pins,plaid,strips,scatter,inside,along,across,hoopSleeve,plaidSleeve,belt,collar,pocket,trousersSeat,skirtSeat,tail,legs,crotch,large,wide,feet,lerp,bareLeg,socked,SKINLEG,BARE,fur,sheet,seam,higher,shoulder,creases,turned} from './cloth.js';
-import {vestNear,vestFar,puffed,flounce,printLimb} from './wear-west.js';
+import {vestNear,vestFar,puffed,flounce,printLimb} from './wear-shared.js';
 const GOLD=BRASS, INKL=mix(K,[T,.63]), lit=(c,k=.56)=>mix(c,[T,k]), D=Math.PI/180, WOOD=mix(P,[S,1],[R,.34],[K,.26]);
 const TUCK="-12,-408c -36,-400 -54,-386 -52,-350 -46,-300 -46,-246c 0,-240 30,-240 52,-248c 50,-300 57,-346 64,-386 46,-401 32,-408c", LOOSE="-14,-407c -36,-400 -57,-385 -56,-348 -51,-300 -51,-256 -56,-209c -30,-202 22,-201 59,-207c 59,-254 55,-300 62,-346 68,-385 48,-400 34,-407c", BODICE="-14,-407c -36,-400 -55,-385 -52,-350 -46,-300 -42,-262 -46,-250c 0,-242 30,-242 50,-250c 46,-262 50,-300 57,-346 64,-385 48,-400 34,-407c";
 const rod=(q,s,ink,k=.62)=>{ q.b(s,K,1,.3); q.b(s,ink,k,.3); }, pieceIn=(q,s,ink,o)=>piece(q,s,ink,{w:3,dots:7,dark:2.4,lo:.6,...o}), skirtOf=(b,s,ink,o={})=>{ if(!b.f.seat) piece(b.p,s,ink,{w:4.7,dots:27,dark:10,...o}); };

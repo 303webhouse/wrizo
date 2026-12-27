@@ -1,7 +1,7 @@
 // more/wear-space-2.js: CLOTHES, any made-up future: coats, bottoms, boots, what is worn on the back and on the arm, what comes along, what is carried.
 import {mix,K,R,S,T,P,W,BRASS,STEEL,LEATHER,C,CUT,len,ride,limb,local,parse,lumps,piece,front,lapel,slit,ribbon,button,bust,bareArm,hoops,pins,plaid,strips,scatter,inside,along,across,hoopSleeve,plaidSleeve,belt,collar,pocket,trousersSeat,skirtSeat,tail,legs,crotch,large,wide,feet,lerp,bareLeg,socked,SKINLEG,BARE,fur,sheet,seam,shoulder,creases} from './cloth.js';
 import {V,U} from '../pieces.js';
-import {capeBody,capeBack} from './wear-road-2.js';
+import {capeBody,capeBack} from './wear-shared.js';
 import {LAMP,INKL} from './wear-space.js';
 const GOLD=BRASS, D=Math.PI/180, lit=(c,k=.56)=>mix(c,[T,k]), DARK=C.ink, SHELL=mix(P,[K,.10]), SHD=mix(P,[K,.30]);
 const pieceIn=(q,s,ink,o)=>piece(q,s,ink,{w:3,dots:7,dark:2.4,lo:.6,...o}), rod=(q,s,ink,k=.62)=>{ q.b(s,K,1,.3); q.b(s,ink,k,.3); };

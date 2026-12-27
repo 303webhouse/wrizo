@@ -15,7 +15,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const esbuild = createRequire(createRequire(path.join(ROOT, 'package.json')).resolve('vite'))('esbuild');
-const built = await esbuild.build({ stdin: { contents: "export { faceValue } from './store/keptPerson'; export { someone } from './studio/faces/walk';", resolveDir: path.join(ROOT, 'src'), loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+const built = await esbuild.build({ stdin: { contents: "import './people/cast.js'; export { faceValue } from './store/keptPerson'; export { someone } from './studio/faces/walk';", resolveDir: path.join(ROOT, 'src'), loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));

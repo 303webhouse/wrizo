@@ -40,18 +40,20 @@ const FOLDS={                                                    // where cloth 
   shirt1:"5,92,.8 13,48,3 20,8,.6|50,97,1.4 47,24,4 42,-40,.6|52,96,1.1 62,46,3 70,16,.6|13,-66,.6 23,-30,2.2 31,-22,.6|86,84,.6 82,20,2.6 78,-20,.6|72,-70,.6 78,-40,2 84,-34,.6",
   shirt2:"7,92,.8 15,40,3 24,-2,.6|49,96,1.1 41,52,3 34,18,.6|51,97,1.4 53,20,4 52,-42,.6|56,-86,.6 62,-42,2.4 69,-32,.6|88,84,.6 84,24,2.4 80,-14,.6|92,-80,.6 88,-20,2.4 86,24,.6"
 };
+/** the contour of a limb. An arm grows out of its shoulder: across the top there is only the thin line of a seam, the full line begins where the armpit does */
+const round_=(p,L,w,lo)=>{ const n=L.shape.length; if(n!==2*L.n+1){ p.ink(L.shape,0,n,w,{lo,ta:0,tb:0}); return; } p.ink(L.shape,2,n-1,w,{lo,ta:26,tb:14}); p.ink(L.shape,n-1,2,w*.34,{lo:.9,ta:0,tb:0}); };
 export function cloth(p,L,ink,kind,w=4.4,{dark=.36,dots=1.0,lo=.46}={}){      // one limb in cloth: flat, two shades, folds, a living contour
-  const r=L.R(.4); p.flat(L.shape,ink); p.clip(L.shape); p.rim(L.shape,r*dots); if(dark) p.rim(L.shape,r*dark,K); if(FOLDS[kind]) for(const q of ride(L,FOLDS[kind])) p.b(q); p.e(); if(L.open){ p.ink(L.shape,0,L.n-1,w,{lo,ta:0,tb:0}); p.ink(L.shape,L.n,2*L.n-1,w,{lo,ta:0,tb:0}); } else p.ink(L.shape,0,L.shape.length,w,{lo,ta:0,tb:0});
+  const r=L.R(.4); p.flat(L.shape,ink); p.clip(L.shape); p.rim(L.shape,r*dots); if(dark) p.rim(L.shape,r*dark,K); if(FOLDS[kind]) for(const q of ride(L,FOLDS[kind])) p.b(q); p.e(); if(L.open){ p.ink(L.shape,0,L.n-1,w,{lo,ta:0,tb:0}); p.ink(L.shape,L.n,2*L.n-1,w,{lo,ta:0,tb:0}); } else round_(p,L,w,lo);
 }
-export function flesh(p,L,sk,w=3.4){ const r=L.R(.4); p.flat(L.shape,sk.base); p.clip(L.shape); if(sk.full) p.flat(L.shape.map(q=>[q[0]+r*1.25,q[1]-r*.5,NaN,q[3]]),sk.light,false); p.rim(L.shape,r*.8); p.e(); if(L.open){ p.ink(L.shape,0,L.n-1,w,{lo:.5,ta:0,tb:0}); p.ink(L.shape,L.n,2*L.n-1,w,{lo:.5,ta:0,tb:0}); } else p.ink(L.shape,0,L.shape.length,w,{lo:.5,ta:0,tb:0}); }
+export function flesh(p,L,sk,w=3.4){ const r=L.R(.4); p.flat(L.shape,sk.base); p.clip(L.shape); if(sk.full) p.flat(L.shape.map(q=>[q[0]+r*1.25,q[1]-r*.5,NaN,q[3]]),sk.light,false); p.rim(L.shape,r*.8); p.e(); if(L.open){ p.ink(L.shape,0,L.n-1,w,{lo:.5,ta:0,tb:0}); p.ink(L.shape,L.n,2*L.n-1,w,{lo:.5,ta:0,tb:0}); } else round_(p,L,w,.5); }
 
 // ---------------------------------------------------------------- hands. Wrist at 0,0, fingers down, thumb toward +x; 34 long
 const local=(pen,x,y,a=0,z=1,flip=1)=>{ const q=Object.create(pen), c=Math.cos(a)*z, s=Math.sin(a)*z; q.w=(u,v)=>[x+u*flip*c-v*s,y+u*flip*s+v*c]; q.ws=z; return q; };
 const skinny=(p,sk,s,off)=>{ p.flat(s,sk.base,false); p.clip(s); p.rim(s,off||3.4); p.e(); };
 export const HANDS={
-  easy(p,sk){                                                    // at rest, fingers a little curled
-    const TH="5,3 9.5,7 12.6,13 13,19.5 10.8,23 8,20 6.4,14", H="-5.6,-3c -7.6,5 -8.8,13 -8.6,20 -7.6,27 -5,33 -1,35.6 3,34.6 6,30 7.4,23 8.2,15 7,6 5.6,-3c"; skinny(p,sk,TH,2.4); p.ink(TH,0,7,2.6,{lo:.6,ta:0,tb:0}); skinny(p,sk,H); p.ink(H,0,12,3,{lo:.55,ta:3,tb:3});
-    p.b("-4.4,19,.5 -4.6,26,1.7 -2.6,33,.5|-.4,19.6,.5 -.2,27,1.8 1,34.4,.5|3.6,19,.5 4,25.6,1.7 4.4,32,.5|7,12,.5 8.6,15.4,1.6 8.4,20,.5");
+  easy(p,sk){                                                    // at rest: four fingers, the first and the last a little apart from the two between them
+    const TH="4.6,1 8.8,5.6 12,12 13,18.6 11.4,22.6 8.8,21 7,14", H="-5.6,-3c -7.4,5 -8.8,12 -9.6,19 -9.6,25 -8.2,29.4 -6,29.8 -4.6,27 -4.4,22c -4.3,28 -3.4,33.4 -1.2,35 .4,34.2 1.6,35.8 3.4,35.6 4.6,32.6 4.5,24c 5.2,29 6.2,32.2 8,31.8 9.2,28.6 9.2,21 8.4,13 7,6 5.6,-3c"; skinny(p,sk,TH,2.4); p.ink(TH,0,7,2.6,{lo:.6,ta:0,tb:0}); skinny(p,sk,H); p.ink(H,0,22,2.8,{lo:.6,ta:3,tb:3});
+    p.b("-4.8,17,.4 -4.7,21,1.8 -4.2,26,2.5 -3.8,30,1.4|4.2,16.6,.4 4.4,21,1.9 4.7,27,2.6 5.2,31,1.4|.2,21,.4 .1,27,1.2 .4,33.6,.5");
   },
   fist(p,sk){                                                    // round a pole or a handle
     const H="-7,-5 -9.6,2 -9.4,10 -6,16.6 1,18.6 7.6,16.6 10.4,11 10,3.4 6.6,-2.4 1,-5.4", TH="-6,1 -1,-1.6 5,-.6 9.4,2.6 9.6,6.4 5,6.6 -1,5 -5.6,5"; skinny(p,sk,H,3); p.ink(H,0,10,3,{lo:.55,ta:0,tb:0}); p.b("-6.6,8.6,.5 0,9.8,1.5 9.6,8.6,.6|-6,12.6,.5 1,14,1.5 8.6,12.6,.6"); p.flat(TH,sk.base,false); p.ink(TH,0,8,2.4,{lo:.6,ta:0,tb:0});

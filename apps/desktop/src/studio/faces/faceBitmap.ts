@@ -1,6 +1,7 @@
 // FACES, DRAWN ONCE (INK; Fable's cast\brief.md, section 6: "Draw each once to a bitmap, by person, size and pixel density, and keep the last three hundred"). Fetched only when a face is on the screen. One is drawn at a
 // time, so a Board of two hundred people opens before they are all drawn and stays under her hand while they come.
-import { draw, INNER, KIT, type Hand, type KitGroup, type Who } from '../../people/cast';
+import { draw, has, INNER, KIT, need, type Hand, type KitGroup, type Who } from '../../people/core';
+import { readyFor } from './kitPieces';
 import { WEAR, type WearGroup } from '../../people/figure';
 import { frameOf, FRAME_H, FRAME_W } from './walk';
 
@@ -13,10 +14,13 @@ const KEPT_MOST = 300;
 /** whether this copy has a drawing for every part they are made of: a newer release may have kept a part that is not here yet, and drawing them without it would show another person */
 export function knows(who: Who): boolean {
   const none = (id: unknown) => id === undefined || id === null;
-  const has = (g: KitGroup, id: unknown) => none(id) || KIT[g].some((o) => o.id === id), wears = (g: WearGroup, id: unknown) => none(id) || WEAR[g].some((o) => o.id === id);
-  return (['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'top', 'mood'] as const).every((g) => has(g, who[g]))
-    && (['bottom', 'shoes', 'held', 'pose', 'posture', 'chair'] as const).every((g) => wears(g, who[g])) && (who.extras ?? []).every((x) => has('extras', x) || wears('extras', x));
+  const inKit = (g: KitGroup, id: unknown) => none(id) || KIT[g].some((o) => o.id === id), wears = (g: WearGroup, id: unknown) => none(id) || WEAR[g].some((o) => o.id === id);
+  return (['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'top', 'mood'] as const).every((g) => inKit(g, who[g]))
+    && (['bottom', 'shoes', 'held', 'pose', 'posture', 'chair'] as const).every((g) => wears(g, who[g])) && (who.extras ?? []).every((x) => inKit('extras', x) || wears('extras', x));
 }
+/** whether to keep what was kept of them: a part this copy draws, or one whose world has not come (it is kept, and drawn when it does) */
+export const keeps = (who: Who): boolean => knows(who) || need(who).some((w) => !has(w));
+export { readyFor };
 
 const made = new Map<string, Promise<string | null>>();
 let line: Promise<unknown> = Promise.resolve();
@@ -34,6 +38,8 @@ function paint(who: Who, size: FaceSize, d: number, hand: Hand): Promise<string 
 
 /** their picture's address, drawn once for this person, size, pixel density and hand; null when this copy cannot draw them */
 export function faceUrl(who: Who, size: FaceSize, hand: Hand = 'novel'): Promise<string | null> {
+  // their world's drawings first: without them they would be drawn as somebody else
+  if (need(who).some((w) => !has(w))) return readyFor([who]).then(() => (need(who).every(has) ? faceUrl(who, size, hand) : null));
   if (!knows(who)) return Promise.resolve(null);
   const d = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
   const key = `${size}|${d}|${hand}|${JSON.stringify(who)}`;

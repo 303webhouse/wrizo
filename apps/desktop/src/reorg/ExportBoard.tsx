@@ -123,7 +123,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
     let live = true;
     const font = ref.current ? getComputedStyle(ref.current).fontFamily : 'sans-serif';
     setDrawnCast(null);
-    void import('../studio/faces/castPicture').then((m) => m.castPicture(cast, { hand: castHandOf(entryId), names: showNames, paper, font }))
+    void import('../studio/faces/castPicture').then(async (m) => { await m.readyFor(cast.map((p) => p.who)); return m.castPicture(cast, { hand: castHandOf(entryId), names: showNames, paper, font }); })
       .then((c) => { if (live) setDrawnCast(c); }, () => { if (live) setSaid(t('publishDownloadFailed')); });
     return () => { live = false; };
   }, [together, cast, showNames, paper, entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -143,6 +143,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
       if (w === 'cast') {
         setSaid(t('exportDrawingCast'));
         const m = await import('../studio/faces/castPicture');
+        await m.readyFor(cast.map((p) => p.who));
         // drawn anew for the file: its names in the one face the app carries
         const png = await m.pngOf(m.castPicture(cast, { hand: castHandOf(entryId), names: showNames, paper, font: await m.fileFace() }));
         if (shut.current) return;

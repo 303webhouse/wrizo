@@ -9,7 +9,8 @@ import { tabRound, useHeldFocus } from '../../reorg/exportShell';
 import { faceValue } from '../../store/keptPerson';
 import { whisperLine } from '../../store/voiceWall';
 import type { DiceUndo } from '../dice/host';
-import { draw, INNER, places, WORLDS, type Hand, type Light, type Who } from '../../people/cast';
+import { draw, INNER, places, WORLDS, type Hand, type Light, type Who } from '../../people/core';
+import { allHere, bringAll } from './kitPieces';
 import { canKeepHand, castHandOf, HANDS_OPEN, keepCastHand } from '../../store/castHand';
 import { drawFigure, figurePlaces } from '../../people/figure';
 import { holdUndo } from './keptUndo';
@@ -143,7 +144,10 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
   };
   const takeBack = () => { kept?.undo(); setKept(null); big.current?.focus({ preventScroll: true }); };
   const grid = howMany(room[0], room[1], look);
-  const walk = !room[0] ? [] : seed === from.seed ? walkNear(seed, from.said, chosen, grid.n, world) : walkIn(seed, chosen, grid.n, world);
+  // the worlds come when the window does (the dice deal from any of them; who a number is must not change as they arrive)
+  const [kit, setKit] = useState(allHere);
+  useEffect(() => { let on = true; if (!kit) void bringAll().then(() => { if (on) setKit(true); }); return () => { on = false; }; }, [kit]);
+  const walk = !room[0] || !kit ? [] : seed === from.seed ? walkNear(seed, from.said, chosen, grid.n, world) : walkIn(seed, chosen, grid.n, world);
   const list = who ? partsFor(look, who) : [];
   const now: PartDef | undefined = list.find((p) => p.id === parts[look]) ?? list[0];
   const all: Choice[] = who && now ? choicesFor(who, now) : [];

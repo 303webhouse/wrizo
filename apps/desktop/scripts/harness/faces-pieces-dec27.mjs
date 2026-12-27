@@ -1,0 +1,65 @@
+// THE KIT IN PIECES, AND TODAY AS ONE WORLD (INK; Fable, Dec 27, 4:28 and 4:31 am; the kit's PAGE-CHANGES.txt).
+//   PC1 a Board with one person of The Court: their face shows, and of the worlds' files only The Court's was fetched
+//   PC2 the window brings the rest and walks them in; The Drawing Room is offered, and there is no word 'Everywhere'
+//   PC3 Today is one world: of its throws, a third are dealt from the first Today and the others from everywhere
+// Run: node scripts/harness/faces-pieces-dec27.mjs (from apps/desktop, after the web build).
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, '..', '..'), SRC = path.join(ROOT, 'src');
+const esbuild = createRequire(createRequire(path.join(ROOT, 'package.json')).resolve('vite'))('esbuild');
+const built = await esbuild.build({ stdin: { contents: "import './people/cast.js'; export * from './studio/faces/walk'; export { faceValue } from './store/keptPerson'; export { LIFE } from './people/more/deal-everywhere.js'; export { OUTFITS } from './people/figure.js';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
+const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
+const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const checks = [], EXPECTED = 3;
+const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
+
+const T = '2026-04-01T00:00:00.000Z';
+const boxes = [{ id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: T, cardKindDef: { id: 'person', name: 'Person', fields: [{ id: 'portrait', name: 'Portrait', type: 'link' }] } },
+  { id: 'haru', kind: 'text', x: 0.1, y: 0.2, w: 0.3, h: 0.2, z: 1, text: 'Haru', cardKind: 'person', updatedAt: T, fields: { portrait: F.faceValue(F.someone(67, { age: 0.28 }, 'court')) } }];
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const until = (cond, label, timeout = 20000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
+  const frame = async (n) => { if (!FRAMES) return; const shot = await app.cdp('Page.captureScreenshot', { format: 'png' }); fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `faces-pieces-${n}.png`), Buffer.from(shot.data, 'base64')); };
+  const fetched = () => ev("performance.getEntriesByType('resource').map((e) => (/\\/(world-[a-z]+)-[^/]*\\.js$/.exec(e.name) || [])[1]).filter(Boolean)");
+
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto('/');
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
+  await app.reload(); await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams', 40000);
+  await ev("window.wrizoTheme.set('machina'); history.replaceState(null, '', '/?reorg=1#/'); null");
+  await app.reload(); await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams again', 40000);
+  await until("!document.querySelector('.wz-splash')", 'splash gone');
+  await ev(`window.wrizoCreateJournalPage(${J({ id: 'pc', pageType: 'board', text: 'People', boxes, createdAt: T, origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); null`);
+  await ev('performance.clearResourceTimings(); null');
+  await ev("location.hash = '#/page/pc'; null");
+  const shown = await until("!!document.querySelector('[data-box-id=\"haru\"] [data-bc-face=\"person\"] img')", 'the face on the Card', 30000);
+  await sleep(1500);
+  const first = await fetched();
+  ok('PC1: a Board with one person of The Court: their face shows, and of the worlds\' files only The Court\'s was fetched', shown && J([...new Set(first)]) === J(['world-court']), { shown, first });
+  await frame('board-machina-1366');
+
+  await ev("Math.random = () => 0.4321; null");
+  await app.keyCombo('k'); await until("!!document.querySelector('[data-find-q]')", 'Find', 8000);
+  await app.cdp('Input.insertText', { text: 'faces' }); await sleep(600); await app.key('Enter');
+  const walked = await until("!!document.querySelector('[data-faces-window] [data-faces-person]')", 'the window', 30000);
+  await sleep(1200);
+  const all = [...new Set(await fetched())].sort();
+  const chips = await ev("[...document.querySelectorAll('[data-faces-world]')].map((x) => x.textContent)");
+  ok('PC2: the window brings the rest and walks them in; The Drawing Room is offered, and there is no word Everywhere', walked && all.length >= 7 && chips.includes('The Drawing Room') && !chips.some((c) => /everywhere/i.test(c)), { all, chips });
+  await frame('walk-machina-1366');
+
+  // which world dealt each throw, by the seed's own place
+  const lived = new Set(F.LIFE.flatMap((q) => q[3].split(' '))), first_ = new Set(F.OUTFITS.today.flatMap((o) => [o.top]));
+  const thirds = Array.from({ length: 90 }, (_, seed) => ({ seed, top: F.someone(seed, { age: 0.4 }, 'today').top }));
+  const old = thirds.filter((t) => t.seed % 3 === 0), rest = thirds.filter((t) => t.seed % 3 !== 0);
+  ok('PC3: Today is one world: every third throw is dealt from the first Today, the others from everywhere', F.worlds().includes('today') && !F.worlds().includes('everywhere') && old.every((t) => first_.has(t.top)) && rest.filter((t) => lived.has(t.top)).length >= 50 && rest.some((t) => !first_.has(t.top)), { old: old.filter((t) => !first_.has(t.top)).slice(0, 4), rest: rest.filter((t) => lived.has(t.top)).length });
+});
+const fails = checks.filter((c) => !c).length + (checks.length === EXPECTED ? 0 : 1);
+console.log(fails ? `\nFACES-PIECES VERIFY: FAIL - ${fails}/${EXPECTED} failed` : `\nFACES-PIECES VERIFY: PASS (${checks.length} checks)`);
+process.exit(fails ? 1 : 0);

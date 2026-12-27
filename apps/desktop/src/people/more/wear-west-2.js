@@ -1,8 +1,7 @@
 // more/wear-west-2.js: CLOTHES, the West and lamplight: coats, shawls, a poncho; bottoms, boots; a star, a watch chain, long gloves; fan, parasol, oil lamp, muff.
 import {mix,K,R,S,T,P,W,BRASS,STEEL,LEATHER,C,CUT,len,ride,limb,local,parse,lumps,piece,front,lapel,slit,ribbon,button,bust,bareArm,hoops,pins,plaid,strips,scatter,inside,along,across,hoopSleeve,plaidSleeve,belt,collar,pocket,trousersSeat,skirtSeat,tail,legs,crotch,large,wide,feet,lerp,bareLeg,socked,SKINLEG,BARE,fur,sheet,seam,higher,creases,turned} from './cloth.js';
 import {BOTTOMS as BASE} from '../wear.js';
-import {capeBody,capeBack} from './wear-road-2.js';
-import {flounce} from './wear-west.js';
+import {capeBody,capeBack,flounce} from './wear-shared.js';
 import {flame,glow} from './wear-held-1.js';
 import {footOf} from './wear-today-2.js';
 const GOLD=BRASS, INKL=mix(K,[T,.63]), lit=(c,k=.56)=>mix(c,[T,k]), D=Math.PI/180, DARKWOOD=mix(P,[S,1],[R,.42],[K,.52]), WOOD=mix(P,[S,1],[R,.34],[K,.26]);

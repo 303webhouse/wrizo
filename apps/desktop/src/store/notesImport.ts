@@ -101,9 +101,10 @@ async function silhouettesIn(notes: readonly NoteFile[]): Promise<Map<string, Ca
   const all = notes.flatMap((n): [string, CardValue][] => { const v = faceOfNote(n.text) ?? silhouetteOf(n.text); return v ? [[n.path, v]] : []; });
   // a kept Face (INK, Dec 26): left out, as a Silhouette is, when this copy has no drawing for one of its parts
   const drawn = all.filter(([, v]) => !!faceOf(v));
-  const knows = drawn.length ? (await import('../studio/faces/faceBitmap')).knows : null;
+  const faces = drawn.length ? await import('../studio/faces/faceBitmap') : null;
+  await faces?.readyFor(drawn.map(([, v]) => faceOf(v)!));
   const named = all.filter(([, v]) => !faceOf(v));
-  const facesIn = drawn.filter(([, v]) => knows!(faceOf(v)!));
+  const facesIn = drawn.filter(([, v]) => faces!.keeps(faceOf(v)!));
   if (!named.length) return new Map(facesIn);
   const { SHAPES: s } = await import('../studio/people/shapes');
   const has = (table: object, name: string, none?: string) => name === none || Object.prototype.hasOwnProperty.call(table, name);

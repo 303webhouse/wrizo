@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, '..', '..'), SRC = path.join(ROOT, 'src');
 const esbuild = createRequire(createRequire(path.join(ROOT, 'package.json')).resolve('vite'))('esbuild');
-const built = await esbuild.build({ stdin: { contents: "export { faceValue, faceOf, isKept, keptOf, FACE_PARTS } from './store/keptPerson'; export { toSVG, KIT } from './people/cast.js'; export { figureToSVG, WEAR } from './people/figure.js'; export { someone } from './studio/faces/walk'; export { faceLines, faceOfNote } from './store/worldFolder';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+const built = await esbuild.build({ stdin: { contents: "import './people/cast.js'; export { faceValue, faceOf, isKept, keptOf, FACE_PARTS } from './store/keptPerson'; export { toSVG, KIT } from './people/cast.js'; export { figureToSVG, WEAR } from './people/figure.js'; export { someone } from './studio/faces/walk'; export { faceLines, faceOfNote } from './store/worldFolder';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const checks = [], EXPECTED = 4;

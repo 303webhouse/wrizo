@@ -95,11 +95,14 @@ const len=s=>parse(s).length;
 function fmt(s,...a){ let i=0; return s.replace(/%[gs]/g,()=>{ const v=a[i++]; return typeof v==='number'?String(Math.round(v*1000)/1000):v; }); }
 
 // ---------------------------------------------------------------- the pieces
-function neck(p,sk,thin=0,up=0){                                 // up: how much higher this chin stands than Frank's; the shadow it throws goes with it
-  const t=thin, m=Math.max(0,Math.min(20,t)), u=(...v)=>v.map(([y,f])=>y-up*f), NK=fmt("%g,26 %g,68 %g,110 %g,160 -60,206 0,240 56,242 %g,198 72,150 60,110 -30,34",-98-m*.35,-96+t*.12,-91+t*.55,-93+t,80-t*.3);
-  p.g('neck'); p.flat(NK,sk.base); p.clip(NK); p.flat(fmt("40,%g 58,%g 74,%g 84,196 70,240 40,240 34,214",...u([170,1],[176,1],[176,1])),sk.light,false); p.tone(fmt("-110,20 -120,210 40,250 34,214 52,200 60,%g 100,%g 100,60 0,60",...u([176,1],[170,1])));
+function neck(p,sk,thin=0,up=0,w){                               // up: how much higher this chin stands than Frank's; the shadow it throws goes with it
+  const t=thin, m=Math.max(0,Math.min(20,t)), u=(...v)=>v.map(([y,f])=>y-up*f), NK=fmt("%g,26 %g,68 %g,110 %g,160 -60,206 0,240 56,242 %g,198 72,150 60,110 -30,34",-98-m*.35,-96+t*.12,-91+t*.55,-93+t,80-t*.3), old=w&&w.old>.35;
+  p.g('neck'); p.flat(NK,sk.base); p.clip(NK); p.flat(fmt("40,%g 58,%g 74,%g 84,196 70,240 40,240 34,214",...u([170,1],[176,1],[176,1])),sk.light,false);
+  // dots only where the neck turns away: the side by the ear, and a band under the shadow of the jaw. The throat stays skin (dots all over it were a gray cloth from afar); an old neck keeps them
+  if(old) p.tone(fmt("-110,20 -120,210 40,250 34,214 52,200 60,%g 100,%g 100,60 0,60",...u([176,1],[170,1])));
+  else p.tone(fmt("-120,20 -130,260 %g,260 %g,232 %g,208 -34,%g -10,%g 16,%g 42,%g 62,%g 80,%g 100,%g 100,60 0,60",-56+t*.7,-54+t*.7,-50+t*.6,...u([188,.6],[182,.75],[192,.9],[200,1],[196,1],[182,1],[150,1])));
   p.black(fmt("-116,20 -118,%g -78,%g -60,%g -44,%g -24,%g 2,%g 28,%g 54,%g 70,%g 84,%g 70,60 -30,20",...u([170,.4],[166,.5],[154,.6],[146,.7],[150,.8],[166,.9],[178,1],[181,1],[172,1],[140,1])));
-  p.feather(fmt("-66,%g -40,%g -14,%g 14,%g 46,%g",...u([158,.6],[147,.7],[156,.85],[172,.95],[180,1])),-5,26,10,4.6); p.e();
+  if(old) p.feather(fmt("-66,%g -40,%g -14,%g 14,%g 46,%g",...u([158,.6],[147,.7],[156,.85],[172,.95],[180,1])),-5,26,10,4.6); else p.feather(fmt("%g,%g %g,186 %g,206 %g,226",-78+t*.9,166-up*.4,-79+t*.9,-80+t*.9,-82+t*.9),20,6,5,4.2); p.e();      // the pen goes round the neck; pulled down from the chin its strokes were a beard
   p.b(fmt("%g,60,3 %g,110,5 %g,160,4 %g,190,2",-96+t*.12,-91+t*.55,-93+t,-96+t)); p.e();
 }
 
@@ -128,9 +131,10 @@ function planes(p,sk){
   p.e();
 }
 
-function shade_side(p,sk){
-  p.g('shade'); p.tone("-140,-150 -40,-118 -26,-100 -18,-80 -20,-56 -26,-38 -22,-18 -22,2 -16,20 -2,32 0,46 -8,60 -8,74 2,90 9,106 8,122 18,137 32,150 44,170 -140,170"); p.tone("44,-8 40,-20 22,-26 0,-23 -20,-10 -22,6 -8,4 6,-6 20,-9 34,-5");
-  p.black("-100,-70 -62,-66 -52,-34 -52,-4 -55,20 -58,40 -65,58 -73,68 -90,54"); p.feather("-52,-20 -52,2 -55,24 -59,42 -68,62",31,14,15,5.6); p.feather("-73,70 -66,98 -48,120",22,-7,9,4.6); p.e();
+const young_=w=>w?Math.max(0,Math.min(1,Math.max(w.young||0,w.kid||0))):0, back_=(t,by)=>by?parse(t).map(([x,y,v,c])=>[x>-60?x-by*(y<-104?0:y<-60?(y+104)/44:y<84?1:y<140?1-(y-84)/70:.2):x,y,v,c]):t;      // the edge of a shade, drawn back toward ear and jaw
+function shade_side(p,sk,w){                                     // the younger, the narrower, and the fewer strokes before the ear: many of them were whiskers
+  const y=young_(w), m=(a,b)=>a+(b-a)*y; p.g('shade'); p.tone(back_("-140,-150 -40,-118 -26,-100 -18,-80 -20,-56 -26,-38 -22,-18 -22,2 -16,20 -2,32 0,46 -8,60 -8,74 2,90 9,106 8,122 18,137 32,150 44,170 -140,170",14*y)); p.tone("44,-8 40,-20 22,-26 0,-23 -20,-10 -22,6 -8,4 6,-6 20,-9 34,-5");
+  p.black("-100,-70 -62,-66 -52,-34 -52,-4 -55,20 -58,40 -65,58 -73,68 -90,54"); p.feather("-52,-20 -52,2 -55,24 -59,42 -68,62",m(27,15),m(11,6),Math.round(m(12,6)),m(5.4,4.4)); p.feather("-73,70 -66,98 -48,120",m(20,11),m(-6,-3),Math.round(m(8,4)),m(4.6,3.8)); p.e();
 }
 
 function shade_soft(p,sk){
@@ -611,8 +615,8 @@ function coat_trench(p,stage){
   p.e();
 }
 
-function jowl(p,sk,w){                                           // a second chin, behind the first
-  const y=14*w; p.g('jowl'); const J=[[-88,70],[-84,108],[-62,134+y*.4],[-28,154+y*.8],[8,168+y],[42,174+y],[74,166+y*.8],[94,142+y*.3],[80,110],[0,90]]; p.flat(J,sk.base,false); p.clip(J); p.tone("-110,60 -60,120 -10,150 20,170 30,220 -120,220"); p.e(); p.ink(J,1,7,8,{lo:.45,ta:10,tb:10}); p.e();
+function jowl(p,sk,w){                                           // a second chin, behind the first: a soft fold under the chin alone; only on the heaviest it runs back to the ear (all along the jaw it was a strap)
+  const y=14*w, s=Math.max(0,Math.min(.6,(w-.7)*2)), m=(a,b)=>a+(b-a)*s; p.g("jowl"); const J=[[m(-30,-84),m(128,82)],[m(-34,-84),m(146,108)],[m(-24,-62),m(155+y*.6,134+y*.4)],[m(-8,-28),m(163+y*.8,154+y*.8)],[14,169+y],[42,174+y],[74,166+y*.8],[94,142+y*.3],[80,110],[0,90]]; p.flat(J,sk.base,false); p.clip(J); p.tone("-110,60 -60,120 -10,150 20,170 30,220 -120,220"); p.e(); p.ink(J,1,7,3.4+4.4*w,{lo:.45,ta:34,tb:14}); p.e();
 }
 function hollow(p,sk,w){                                         // what thinness draws under a cheekbone
   p.g('hollow'); p.tone("-58,20 -40,30 -20,34 0,42 14,56 16,74 6,66 -8,58 -24,56 -36,62 -44,80 -56,76"); p.feather("-55,30 -52,46 -46,62",30,9,5,3.6+1.8*w,K,.5,-.08); p.b(fmt("-26,29,.5 -6,36,%g 10,40,.6",1.6+1.2*w)); p.e();

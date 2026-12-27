@@ -1,7 +1,7 @@
 // FACES: WHAT THE WINDOW DOES, WITHOUT ITS LOOKS (INK; Fable's cast\brief.md, section 4, the grown kit's notes.md and trial page). PURE: who walks in, how many, what each word offers, and where a person stands in her picture.
 // She looks at whole faces (or whole figures), presses the one who comes closest, then presses what is wrong on them; every choice is a whole person again. What she picks by hand stays on the next throw.
 // Every name comes from the kit's own rows (KIT, WEAR, offers, wardrobe): none is written here (Fable, Dec 26).
-import { INNER, KIT, offers, places, roll, settle, WORLDS, type Hand, type KitGroup, type Row, type Spot, type Who } from '../../people/cast';
+import { INNER, KIT, offers, places, roll, settle, WORLDS, type Hand, type KitGroup, type Row, type Spot, type Who } from '../../people/core';
 import { WEAR, dress, figurePlaces, wardrobe } from '../../people/figure';
 import { STANCE, STANCE_KEPT } from '../../store/keptPerson';
 
@@ -63,8 +63,11 @@ export function howMany(w: number, h: number, look: Look = 'face', gap = 12): { 
 
 /** a world's own id, as the kit names it ('today', 'noir', ...; more may come), or 'any' */
 export type World = string;
-/** the kit's own worlds, in the order it offers them, the open one first (Fable, Dec 27, 2:43 am: a world that comes later needs no change here) */
-export const worlds = (): World[] => ['any', ...Object.keys(WORLDS)];
+/** the kit's own worlds, in the order it offers them, the open one first (Fable, Dec 27, 2:43 am: a world that comes later needs no change here). Today is ONE world for her: the kit's 'everywhere' is Today's
+ *  too (its rows say Today), so it is no word of its own (Fable, Dec 27, 4:28 am) */
+export const worlds = (): World[] => ['any', ...Object.keys(WORLDS).filter((w) => w !== 'everywhere')];
+/** the kit's world a throw of Today is dealt from: every third seed the first Today, the others from everywhere */
+const dealtFrom = (W: World, seed: number): World => (W === 'today' && WORLDS.everywhere && ((seed % 3) + 3) % 3 !== 0 ? 'everywhere' : W);
 const CHOSEN_ONLY = ['convict', 'rags'];   // chosen, never dealt (Fable's line of Dec 26; the kit says so itself by morning)
 
 /** a list's sorts in the order she reads them: clothes sorted by world stand as the walk's worlds do, the open one ("Anywhere", '') first; any other sort keeps the kit's order */
@@ -92,11 +95,12 @@ export function someone(seed: number, held: Who, world: World = 'any', sex?: Sex
   // (the clothes are dealt by whom the seed makes, so that is asked too: parts open to both would else let a man's robe fall to a woman)
   const dressedAs = (s: number, w: Who): string => { if ((w.age ?? 1) < 0.15) return 'k'; const q = INNER.letter(s); return q === 'k' ? (s % 2 ? 'w' : 'm') : q; };
   const wrong = (w: Who, s: number) => (grown && w.head === 'child') || (!!sex && (!dealsAs(w, sex, held) || !['k', sex].includes(dressedAs(s, w))));
-  let s = seed, w = roll(s, { ...held, world: W });
-  for (let k = 1; wrong(w, s) && k < 24; k++) { s = seed + k * 4099; w = roll(s, { ...held, world: W }); }
-  // the clothes of the SAME seed (a woman's dress goes to a woman; The Court brings their hair and face with its clothes)
-  let worn = dress(s, W, { age: w.age });
-  for (let i = 1; CHOSEN_ONLY.includes(worn.top ?? '') && i < 9; i++) worn = dress(s + 977 * i, W, { age: w.age });
+  const D = dealtFrom(W, seed);
+  let s = seed, w = roll(s, { ...held, world: D });
+  for (let k = 1; wrong(w, s) && k < 24; k++) { s = seed + k * 4099; w = roll(s, { ...held, world: D }); }
+  // the clothes of the SAME seed (a woman's dress goes to a woman; The Court, and Today from everywhere, bring their hair and face with the clothes)
+  let worn = dress(s, D, { age: w.age });
+  for (let i = 1; CHOSEN_ONLY.includes(worn.top ?? '') && i < 9; i++) worn = dress(s + 977 * i, D, { age: w.age });
   const out: Who = { ...w, ...worn, ...held };
   delete out.world; delete out.height;
   if (!STANCE_KEPT) for (const k of STANCE) delete out[k];   // what would not be kept is not dealt either

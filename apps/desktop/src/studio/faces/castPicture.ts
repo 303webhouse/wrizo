@@ -1,10 +1,12 @@
 // THE CAST, TOGETHER (INK; Fable, Dec 27, 2:43 am): everybody kept on a Board, standing in one row on one floor, in that cast's look, each with their name under their feet; on paper or on clear ground.
 // A picture she makes at her press and takes away: nothing is saved but the file she asks for. The row is the trial page's (cast\page: one scale for everybody, so a child is small; nobody's stance is kept,
 // so they stand at ease). Asked for only when she picks its card (reorg/ExportBoard.tsx): the drawing is the kit's, and large.
-import { INNER, type Hand, type Who } from '../../people/cast';
+import { INNER, type Hand, type Who } from '../../people/core';
 import { drawFigure, figurePlaces } from '../../people/figure';
 import { ensureFaceLoaded } from '../../store/fontRoster';
 import { atEase } from './walk';
+import { readyFor } from './kitPieces';
+export { readyFor };
 
 export interface Standing { who: Who; name: string }
 export interface PictureAsk { hand: Hand; names: boolean; paper: boolean; /** the words' face */ font: string }
