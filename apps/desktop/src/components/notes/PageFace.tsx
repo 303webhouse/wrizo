@@ -4,12 +4,23 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { openContextMenu } from '../../store/contextMenu';
 import { inkColor, renderThumbnail } from '../../store/ink';
 import type { PageNote } from '../../store/notePages';
+import type { Stroke } from '../../types';
 import { useFileUrl } from '../../store/useFileUrl';
+
+/** Her strokes as a small card shows them: her teal and red stay teal and red (the lighter pair where the card's letters are light, so the card is dark); her dark ink is the card's letters. */
+function cardInks(canvas: HTMLCanvasElement, strokes: Stroke[], letters: string): Stroke[] {
+  const [r = 0, g = 0, b = 0] = (letters.match(/[\d.]+/g) ?? []).map(Number), dark = 0.2126 * r + 0.7152 * g + 0.0722 * b > 128, css = getComputedStyle(canvas);
+  return strokes.map((s) => {
+    if (s.ink !== 'sea' && s.ink !== 'oxblood') return s.ink ? { ...s, ink: undefined } : s;
+    const lit = dark ? css.getPropertyValue(`--lit-${s.ink}`).trim() : '';
+    return lit && !s.hex ? { ...s, hex: lit } : s;
+  });
+}
 
 export function PageFace({ note, when, onOpen, onTrash, onMake, label, makes }: { note: PageNote; when: string; onOpen: (id: string) => void; onTrash: (id: string) => void; onMake: (id: string) => void; /** the right button's words */ label: string; makes: string }): ReactNode {
   const picture = useFileUrl(note.file);
   const drawing = useRef<HTMLCanvasElement | null>(null);
-  useEffect(() => { if (drawing.current && note.strokes?.length) renderThumbnail(drawing.current, note.strokes, 120, getComputedStyle(drawing.current).color || inkColor()); }, [note.strokes]);
+  useEffect(() => { const c = drawing.current; if (!c || !note.strokes?.length) return; const letters = getComputedStyle(c).color || inkColor(); renderThumbnail(c, cardInks(c, note.strokes, letters), 120, letters); }, [note.strokes]);
   return (
     <div className="wz-tagview-card wz-noteshome-note wz-noteshome-page" data-note-page={note.id} role="button" tabIndex={0}
       onClick={() => onOpen(note.id)}

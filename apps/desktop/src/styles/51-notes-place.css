@@ -86,4 +86,4 @@
 .wz-noteshome-page{ cursor:pointer; }
 .wz-noteshome-pagewords{ white-space:pre-wrap; overflow:hidden; display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical; color:var(--ink-on-card, var(--text)); }
 .wz-noteshome-page img{ display:block; width:100%; max-height:160px; object-fit:cover; margin-bottom:8px; }
-.wz-noteshome-page canvas{ display:block; width:120px; height:120px; margin-top:6px; }
+.wz-noteshome-page canvas{ display:block; width:120px; height:120px; margin-top:6px; color:var(--ink-on-card, var(--text)); --lit-sea:#7fb7c2; --lit-oxblood:#ff6b57; }
