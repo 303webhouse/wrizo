@@ -9,6 +9,8 @@ export interface ImportAsk {
   doc?: string;
   /** the folder of notes, at once (its old address) */
   start?: 'notes';
+  /** which asking this is: a new one opens the window fresh */
+  n?: number;
 }
 
 /** How far a window standing in the Import window's frame has got (a Scrivener Project, a folder of notes): while it is busy nothing closes it, and once it has made something its Project is not changed. */
@@ -19,6 +21,7 @@ const listeners = new Set<() => void>();
 const set = (next: ImportAsk | null): void => { asked = next; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
-export const askImport = (ask: ImportAsk = {}): void => set(ask);
+let asks = 0;
+export const askImport = (ask: ImportAsk = {}): void => set({ ...ask, n: (asks += 1) });
 export const closeImport = (): void => set(null);
 export const useImportAsk = (): ImportAsk | null => useSyncExternalStore(subscribe, () => asked);
