@@ -332,12 +332,13 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const rightLimit = Math.min(tutor ? viewRight - backW - lane : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
         const L = leftLimit === -Infinity ? null : leftLimit, R = rightLimit === Infinity ? null : rightLimit;
         // NOMAD ON A SMALL LAPTOP (Fable, Dec 26, 3:43 pm; the first try, the other looks wait for the middle-size drawing): a list alone lies over the desk and the Page's margin, and her words keep their size (pageScale.ts)
-        // (at a middle size every look's list lies so: the drawing is made; a Front or Back menu lies over the margin too, pageScale.ts middleYieldFor)
+        // (at a middle size every look's list lies so: the drawing is made; a Front or Back menu lies over the margin too, pageScale.ts middleYieldFor. There the sheet
+        // may slide as far as the window, not only the stage: at 1280 the stage's edge made her letters smaller with room still beside the sheet)
         const middle = middleAt(window.innerWidth) && !zoomed;
         const lies = (middle || (root.hasAttribute('data-nomad-land') && small && !narrow)) && alone && from != null && !second && !tools && !tutor && !note && listW > 0;
         const hers = lies ? stage.querySelector<HTMLElement>('.mode-page .forward-only-editor')?.getBoundingClientRect() : null, sheetNow = lies ? page?.getBoundingClientRect() : null;
         const margin = hers && sheetNow && sheetNow.width > 0 ? Math.max(0, Math.min(0.3, (hers.left - sheetNow.left) / sheetNow.width)) : 0;
-        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, parseFloat(page ? getComputedStyle(page).getPropertyValue('--wz-page-margin-in') : '') || 1, window.innerWidth, railRight) : { ...pageYieldFor(centre, kRest, L, R), over: false };
+        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, (middle ? window.innerWidth : viewRight) - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, parseFloat(page ? getComputedStyle(page).getPropertyValue('--wz-page-margin-in') : '') || 1, window.innerWidth, railRight) : { ...pageYieldFor(centre, kRest, L, R), over: false };
         k = y.k; shift = y.shift + restShift; over = y.over;
         if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
         if (over && tutor) standR = viewRight - backW - lane - (centre - restShift);

@@ -79,7 +79,8 @@ try {
       ok(`${at} M4 shut again, the Page stands where it stood`, !!back && !!rest && J(back.page) === J(rest.page) && back.px === rest.px, { rest: rest?.page, back: back?.page });
     }
     // M5: what stands outside the middle sizes is what it was
-    const KEPT = JSON.parse(process.env.MIDDLE_KEPT || 'null') || {};
+    // (recorded on the start, 925d3c8cd, on a runner)
+    const KEPT = { 1920: { rest: [17.71, 461, 108, 999], menu: [17.71, 461, 108, 999] }, 1601: { rest: [16.72, 329, 108, 943], menu: [14.5, 454, 108, 818] }, 900: { rest: [10.99, 140, 108, 620], menu: [10.93, 356, 108, 617] } };
     for (const [w, h] of [[1920, 970], [1601, 900], [900, 700]]) {
       await begin('machina', w, h); const rest = await ev(LOOK); await ev("window.wrizoOpenMenuAt('text'); true"); await sleep(900); const menu = await ev(LOOK);
       const got = { rest: [rest.px, ...rest.page], menu: [menu.px, ...menu.page] };
