@@ -108,7 +108,7 @@ try {
       const look = k.split(' ')[0];
       if (look === 'nomad') return off.knob === clear && on.knob !== clear;
       return off.knob !== clear && on.knob !== clear && off.knob !== on.knob && parseFloat(on.left) > parseFloat(off.left) + 10 && (look === 'plateau' ? off.turned && off.line : !off.line);
-    }), switches);
+    }), Object.fromEntries(Object.entries(switches).map(([k, { off, on }]) => [k, [off.left, off.knob, on.left, on.knob]])));
 
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
     const own = { plateau: 'ph-room-arbor', machina: 'ph-room-machina', flux: 'ph-room-flux' };
