@@ -93,6 +93,7 @@ export const PRESET_TYPE: Readonly<Record<string, PageType>> = {
   'blog-post': 'article', 'newsletter': 'article', 'news-story': 'article', 'feature': 'article', 'op-ed': 'article', 'profile': 'article', 'explainer': 'article', 'investigation': 'article', 'column': 'article',
   // the everyday ten (Dec 26)
   'speech': 'blank', 'toast': 'blank', 'eulogy': 'blank', 'letter': 'blank', 'recipe': 'blank', 'song': 'poem', 'resume': 'work', 'personal-statement': 'blank', 'book-review': 'article', 'fan-fiction': 'story',
+  'obituary': 'blank', 'business-plan': 'work', 'monologue': 'blank', 'sermon': 'blank', 'picture-book': 'story', 'wedding-vows': 'blank', 'annotated-bibliography': 'paper',
 };
 
 export interface Rule { tab: TabKey; rows: readonly HideRow[]; questions: readonly LensId[]; shelf: FamilyId | null }

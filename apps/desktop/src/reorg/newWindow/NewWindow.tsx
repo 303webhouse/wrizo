@@ -6,8 +6,8 @@ import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { VISUAL_PRESETS } from '../../decks/visual';
 import { PRESETS, presetParts } from '../docKinds';
-import { DOOR_LISTS, searchLibrary, type FamilyId } from '../doors/doorData';
-import { newList, newNames, newTag } from './newList';
+import { DOOR_LISTS, type FamilyId } from '../doors/doorData';
+import { newSearch, newList, newNames, newTag } from './newList';
 import { useMyPresets } from '../backMenu/myPresets';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
 import { writingPart } from '../presetGuideActs';
@@ -85,7 +85,7 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
   // the Board column holds the Visual presets too, as the old Boards list did (Fable, Dec 25, 5:01 am): a press makes the Board from it; what each makes is searched with its name, so "comic" finds Thumbnail Sheet, Manga Five and Scroll Strip as well
   const items = useMemo(() => newList(t), [t]);   // reorg/newWindow/newList.ts: Find or Do offers these too
   // nothing typed: by family, by name inside each. Typed: one flat list, nearest first
-  const found = useMemo(() => (query.trim() ? searchLibrary(items, query) : []), [items, query]);
+  const found = useMemo(() => (query.trim() ? newSearch(items, query) : []), [items, query]);
   const groups = useMemo(() => (query.trim() ? [] : GROUPS.filter((g) => !only || g.id === only)
     .map((g) => ({ g, rows: items.filter((x) => groupOf(x) === g.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((x) => x.rows.length)), [items, query, only]);
   // two of a name are not the same thing: the Board one says Board and the Plan one Plan, and then the Page one says Page (Fable, Dec 25, 1:15 am); of two presets for a Page, the screen's says Script
