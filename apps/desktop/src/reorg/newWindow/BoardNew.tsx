@@ -13,6 +13,7 @@ import { PresetNoteButton } from '../PresetNote';
 import type { PresetNote } from '../presetNotes';
 import { closeNew, type BoardAsk } from './newAsk';
 import '../../styles/69-new-window.css';
+import { nameRead } from '../../store/plainQuotes';
 
 const DOORS: readonly { id: BoardDoor; word: DeskTermId }[] = [{ id: 'story', word: 'doorStory' }, { id: 'script', word: 'doorScript' }, { id: 'paper', word: 'doorPaper' }, { id: 'work', word: 'doorWork' }, { id: 'visual', word: 'visualHeading' }];
 type Item = { id: string; name: string; hook: 'data-deck-id' | 'data-visual-id' | 'data-kinds-preset'; door: BoardDoor; lead?: boolean; tip?: string; said: string; words: readonly string[]; note?: PresetNote };
@@ -40,9 +41,9 @@ export function BoardNew({ board }: { board: BoardAsk }) {
     ...board.kinds.map((r): Item => ({ id: r.id, name: t(r.nameTerm), hook: 'data-kinds-preset', door: 'story', tip: t(r.makesTerm), said: t(r.lineTerm), words: WORLD_SEARCH[r.id] ?? (r.id === 'places' ? PLACES_SEARCH : PEOPLE_SEARCH) })),
     ...(board.visual ?? []).map((v): Item => ({ id: v.id, name: t(v.nameTerm), hook: 'data-visual-id', door: 'visual', tip: t(v.makesTerm), said: t(v.note.line), words: [...(VISUAL_SEARCH[v.id] ?? []), t(v.makesTerm).toLowerCase()], note: v.note })),
   ];
-  const q = query.toLowerCase().trim();
+  const q = nameRead(query).trim();
   const byName = (a: Item, b: Item) => Number(!!b.lead) - Number(!!a.lead) || a.name.localeCompare(b.name);
-  const found = q ? items.filter((x) => x.name.toLowerCase().includes(q) || x.said.toLowerCase().includes(q) || x.words.some((w) => w.includes(q))).sort(byName) : [];
+  const found = q ? items.filter((x) => nameRead(x.name).includes(q) || nameRead(x.said).includes(q) || x.words.some((w) => nameRead(w).includes(q))).sort(byName) : [];
   // what this Board's kind offers first stands first
   const groups = [...DOORS].sort((a, b) => Number(b.id === board.firstDoor) - Number(a.id === board.firstDoor)).map((g) => ({ g, rows: items.filter((x) => x.door === g.id).sort(byName) })).filter((x) => x.rows.length);
   const recent = q ? [] : recentUsed().flatMap((u) => (u.kind === 'deck' ? items.filter((x) => x.id === u.id) : []));

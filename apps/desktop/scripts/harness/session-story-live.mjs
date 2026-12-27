@@ -29,7 +29,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const J = (v) => JSON.stringify(v);
 
-const QUESTIONS = ['Whose eyes is this chapter in?', 'What did the table decide that a reader must feel as a choice?', 'What happens off the dice?', "What does the reader know that the characters don't?", 'Where does the chapter end?'];
+const QUESTIONS = ['Whose eyes is this chapter in?', 'What did the table decide that a reader must feel as a choice?', 'What happens off the dice?', "What does the reader know that the characters don’t?", 'Where does the chapter end?'];
+// SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+//> const QUESTIONS = ['Whose eyes is this chapter in?', 'What did the table decide that a reader must feel as a choice?', 'What happens off the dice?', "What does the reader know that the characters don't?", 'Where does the chapter end?'];
 const HINTS = ['One of the party, someone they met, or someone watching?', 'Name the decision, and what it cost.', 'What did no one roll for that the chapter still needs?', '', 'Where the session ended, or earlier?'];
 const SESSION = 'Session 7 · The Bridge at Kell';
 const CHAPTER = 'Chapter 7 · The Bridge at Kell';
@@ -69,7 +71,9 @@ async function openPresets(app) {
 const BUTTON = (id) => `(() => { const b = document.querySelector('[data-story-open=' + ${q(q(id))} + ']'); if (!b) return null; const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const ed = document.querySelector('.forward-only-editor'); const e = ed ? ed.getBoundingClientRect() : null; return { words: b.textContent.trim(), label: b.getAttribute('aria-label'), tip: b.getAttribute('data-tip'), seen: !!hit && b.contains(hit), clear: !!e && (r.bottom <= e.top + 1 || r.top >= e.bottom - 1 || r.left >= e.right - 1), x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }; })()`;
 const BOX = "(() => { const b = document.querySelector('[data-story-box]'); if (!b) return null; const t = (s) => b.querySelector(s)?.textContent.trim() ?? null; return { title: t('[data-story-title]'), line: t('[data-story-line]'), note: t('[data-story-note]'), make: t('[data-story-make]'), cancel: t('[data-story-cancel]') }; })()";
 const PLAN = "(() => { const p = document.querySelector('[data-back-plan]'); if (!p) return null; const rows = [...p.querySelectorAll('li[data-plan-row]')]; const chip = p.querySelector('[data-story-from]'); const undo = p.querySelector('[data-story-undo]'); const seen = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!hit && e.contains(hit); }; return { text: rows.map((r) => { const n = r.querySelector('[data-plan-name]'); return n ? (n.value ?? n.textContent) : ''; }), hints: rows.map((r) => r.querySelector('[data-plan-hint]')?.textContent.trim() ?? ''), chip: chip ? chip.textContent.trim() : null, chipFrom: chip ? chip.dataset.storyFrom : null, chipSeen: seen(chip), undoSeen: seen(undo), board: p.querySelector('[data-plan-board-name]')?.textContent.trim() ?? null, whole: rows.map((r) => { const n = r.querySelector('[data-plan-name]'); return !!n && n.clientWidth > 0 && n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1; }) }; })()";
-const BOX_LINE = (name) => `A new Page, "${name}", with a Plan of questions to ask these notes.`;
+const BOX_LINE = (name) => `A new Page, “${name}”, with a Plan of questions to ask these notes.`;
+// SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+//> const BOX_LINE = (name) => `A new Page, "${name}", with a Plan of questions to ask these notes.`;
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);

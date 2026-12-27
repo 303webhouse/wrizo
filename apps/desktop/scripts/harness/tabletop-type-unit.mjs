@@ -74,7 +74,9 @@ const WORDS = {
   guideProjBoardTtWorld: 'World', guideProjBoardTtPeople: 'People', guideProjBoardTtPlaces: 'Places', guideProjBoardTtThreads: 'Threads', guideProjBoardTtSessionPrep: 'Session Prep',
   guideProjCardTtPlots: 'Open Plots', guideProjCardTtPlotsQ: 'What is unresolved?', guideProjCardTtPromises: 'Promises Made', guideProjCardTtPromisesQ: 'What did you tell the players would matter?',
   guideProjCardTtClocks: 'Clocks Ticking', guideProjCardTtClocksQ: 'What happens if the party does nothing?',
-  guideProjCardTtScenes: "Tonight's Scenes", guideProjCardTtEncounters: 'Encounters', guideProjCardTtSecrets: 'Secrets and Clues', guideProjCardTtLoose: 'Loose Ends From Last Time',
+  guideProjCardTtScenes: "Tonight’s Scenes", guideProjCardTtEncounters: 'Encounters', guideProjCardTtSecrets: 'Secrets and Clues', guideProjCardTtLoose: 'Loose Ends From Last Time',
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> guideProjCardTtScenes: "Tonight's Scenes", guideProjCardTtEncounters: 'Encounters', guideProjCardTtSecrets: 'Secrets and Clues', guideProjCardTtLoose: 'Loose Ends From Last Time',
 };
 const find = (m, id) => (m.types.projectType ? m.types.projectType(id) : undefined);
 //>const shapeOf = (t) => t && { id: t.id, word: t.word, why: t.why, pages: t.pages.map((p) => ({ name: p.name, sections: p.sections })), boards: ...   (a Page named a preset only after S2)
@@ -121,7 +123,9 @@ const LAWS = {
     const th = m.cards.projectCards('tabletop-threads', t, id), pr = m.cards.projectCards('tabletop-prep', t, id);
     const sh = (b) => ({ text: b.text, prompt: b.prompt });
     const want1 = [{ text: 'Open Plots\n', prompt: 'What is unresolved?' }, { text: 'Promises Made\n', prompt: 'What did you tell the players would matter?' }, { text: 'Clocks Ticking\n', prompt: 'What happens if the party does nothing?' }];
-    const want2 = ["Tonight's Scenes\n", 'Encounters\n', 'Secrets and Clues\n', 'Loose Ends From Last Time\n'].map((text) => ({ text }));
+    const want2 = ["Tonight’s Scenes\n", 'Encounters\n', 'Secrets and Clues\n', 'Loose Ends From Last Time\n'].map((text) => ({ text }));
+    // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+    //> const want2 = ["Tonight's Scenes\n", 'Encounters\n', 'Secrets and Clues\n', 'Loose Ends From Last Time\n'].map((text) => ({ text }));
     return [J(th.map(sh)) === J(want1) && J(pr.map(sh)) === J(want2) && th.every((b) => b.kind === 'text') && pr.every((b) => !('prompt' in b) || b.prompt === undefined), J({ th: th.map(sh), pr: pr.map(sh) })];
   },
   WORDS: (src) => {

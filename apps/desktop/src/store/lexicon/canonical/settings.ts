@@ -46,7 +46,7 @@ export const CANONICAL_SETTINGS = {
   // Nomad's one floating sign (nomad/OneSign.tsx): what a screen reader calls it, and the signs round it
   nomadOneSign: 'Menus',
   themesMenusOnPage: 'Menus on the Page',
-  themesMenusOnPageHint: 'the menus open from the page\'s edges; the stars and glints stop being doors',
+  themesMenusOnPageHint: 'the menus open from the page’s edges; the stars and glints stop being doors',
   themesMenusLaidOut: 'Menus Laid Out as in Arbor and Machina',
   themesMenusLaidOutHint: 'each menu stands beside the page, its folds in the same places, top to bottom',
   themesClearSky: 'Clear the sky',
@@ -181,11 +181,11 @@ export const CANONICAL_SETTINGS = {
   authNewPasswordPlaceholder: 'choose a password',
   authCreateSubmit: 'Create my account',
   authCreateFailed: 'Could not create your account',
-  authAdultConfirm: "I'm 18 or older.",
+  authAdultConfirm: "I’m 18 or older.",
   authAdultRequired: 'Wrizo accounts are for writers 18 and older, for now.',
   // TRUST T5 (Fable, Dec 1, 3:26 and 3:40 pm): the two faces added to the sign-in pop-out. No Write noun in any of them, so no theme needs its own.
   authForgot: 'Forgot your password?',
-  authForgotHeading: "Let's get you back in.",
+  authForgotHeading: "Let’s get you back in.",
   authForgotSub: 'Type your email and we will send you a way to choose a new password.',
   authForgotSend: 'Email me',
   authForgotSent: 'If that address has an account, an email is on its way. It works for an hour.',

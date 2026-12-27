@@ -8,6 +8,7 @@
 //   TH7  a screenplay in each: Publish's one Export, and four cards
 //   TH8  at 1366 × 768 in each: whole in the window, three columns apart, a card's name on one line
 //   TH9  in each, at night: the ending stands against the name, as the file has it; Flux's and Nomad's dark page shows its edge
+//        SUPERSEDED (EXPORT, Dec 26): their page's picture is white, as it goes out, and wears no edge
 //   TH10 Arbor writes Page Settings and Section Settings as its picture does, and the Sources list's head wears the window's small capitals
 //   TH0  every page opened and every control was reached
 // Run: node scripts/harness/export-win-themes-dec23.mjs (from apps/desktop, after pnpm build:web)
@@ -233,10 +234,13 @@ await withHarness(async (app) => {
       const g = document.createElement('canvas').getContext('2d'), s = getComputedStyle(i); g.font = [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(' ');
       const wide = g.measureText(i.value || i.placeholder).width + (parseFloat(s.letterSpacing) || 0) * (i.value || i.placeholder).length;
       return { spare: Math.round(i.getBoundingClientRect().width - wide), gap: Math.round(end.getBoundingClientRect().left - i.getBoundingClientRect().right), case: getComputedStyle(end).textTransform, edge: getComputedStyle(sheet).outlineStyle }; })()`);
+    if (fine[name]) fine[name].paper = await ev("(() => { const s = document.querySelector('.wz-export-sheet, .wz-export-word'), r = s && (s.querySelector('rect') || s); return r ? getComputedStyle(r)[r === s ? 'backgroundColor' : 'fill'] : ''; })()");
     await escape();
   }
   console.log('TH9 measured ' + J(fine));
-  ok('TH9 the ending stands against the name, written as the file has it, and a dark page shows its edge', Object.values(fine).every((f) => f && Number.isFinite(f.spare) && Number.isFinite(f.gap) && f.spare <= 8 && f.gap <= 12 && f.case === 'none') && fine.flux.edge === 'solid' && fine.nomad.edge === 'solid', fine);
+  // SUPERSEDED (EXPORT, Dec 26; Fable, 3:11 pm, NOMAD's walk: the picture of her page goes out on white paper, by night too), the old line verbatim:
+  // ok('TH9 the ending stands against the name, written as the file has it, and a dark page shows its edge', Object.values(fine).every((f) => f && Number.isFinite(f.spare) && Number.isFinite(f.gap) && f.spare <= 8 && f.gap <= 12 && f.case === 'none') && fine.flux.edge === 'solid' && fine.nomad.edge === 'solid', fine);
+  ok('TH9 the ending stands against the name, written as the file has it, and Flux and Nomad show her page white as it goes out, with no edge', Object.values(fine).every((f) => f && Number.isFinite(f.spare) && Number.isFinite(f.gap) && f.spare <= 8 && f.gap <= 12 && f.case === 'none') && [fine.flux, fine.nomad].every((f) => f && f.edge === 'none' && f.paper === 'rgb(251, 251, 248)'), fine);
 
   // ---- TH10, Arbor's words as its picture writes them ----
   const cased = await (async () => {

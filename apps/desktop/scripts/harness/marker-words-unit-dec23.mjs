@@ -1,6 +1,10 @@
 // A LIST'S MARKER IS NOT ONE OF HER WORDS (Fable, Dec 23, 3:16 am: "bullets, numbers and letters at the head of a line aren't counted, on the page and on the server in one tip, as Word and Google Docs do"). PURE and BROWSERLESS.
 //   M1  the page's counter (store/wordCount.ts) does not count a list's marker: the six bullets, the seven numbered kinds with a start or a carry, at any level, inside a quote; an empty item is no word
-//   M2  what is NOT a marker is still her words: a typed "1." or "-" (kept as typed), a heading's hashes, a quote's mark, "#tag", "-word", "#.x", a marker in the middle of a line (the counts are what they were)
+// SUPERSEDED (PRESETS-B, Dec 26: Fable, 3:11 pm: "Heading marks never count as words: yes, page and server in one tip, M2's line superseded"). As it stood:
+//> //   M2  what is NOT a marker is still her words: a typed "1." or "-" (kept as typed), a heading's hashes, a quote's mark, "#tag", "-word", "#.x", a marker in the middle of a line (the counts are what they were)
+//   M2  what is NOT a marker is still her words: a typed "1." or "-" (kept as typed), a quote's mark, "#tag", "-word", "#.x", a marker in the middle of a line (the counts are what they were)
+//   M6  a heading's hashes are not words (Fable, Dec 26), on the page or the server; hashes with no space after them, and seven of them, are still words
+//   M7  a quote's mark and a centered line's mark are not words either (Fable, Dec 26, 4:40 pm), so M2's "a quote's mark" is superseded
 //   M3  the server's counter (apps/server/src/wordCount.ts) gives the same number on every one of these lines, and over a few thousand lines made of the pieces a line may lead with (the two cannot drift apart)
 //   M4  the old counts are what they were for a page with no list (the footnote and font-mark rules stand: polish10-wordcount holds them)
 // Run: node scripts/harness/marker-words-unit-dec23.mjs   (from apps/desktop)
@@ -29,8 +33,14 @@ const bundle = async (mutate) => {
 };
 const load = async (mutate) => { try { return await bundle(mutate); } catch (e) { return { error: String(e.message).split('\n')[0].slice(0, 200) }; } };
 
-const MARKED = [['- one two', 2], ['-+ a', 1], ['-= a b', 2], ['-_ a', 1], ['-} a', 1], ['-% a', 1], ['#. a b', 2], ['#) a', 1], ['#a. a', 1], ['#A.=5 a b', 2], ['#i.+ a', 1], ['#I. a', 1], ['#.. a b c', 3], ['\t\t- deep word', 2], ['\t#. a\n\t\t#a. b c', 3], ['- ', 0], ['#. ', 0], ['- a\n- b\n- c', 3], ['> - quoted bullet', 3], ['> #. one two', 3]];
-const NOT = [['1. one', 2], ['\\- not a bullet', 4], ['## Title here', 3], ['> a quote here', 4], ['#tag word', 2], ['-word more', 2], ['#.x a', 2], ['say - this', 3], ['say #. this', 3], ['plain words only here', 4], ['', 0], ['---', 1]];
+// SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: a quote's mark is not a word, so the two quoted rows count one fewer). As it stood:
+//> const MARKED = [['- one two', 2], ['-+ a', 1], ['-= a b', 2], ['-_ a', 1], ['-} a', 1], ['-% a', 1], ['#. a b', 2], ['#) a', 1], ['#a. a', 1], ['#A.=5 a b', 2], ['#i.+ a', 1], ['#I. a', 1], ['#.. a b c', 3], ['\t\t- deep word', 2], ['\t#. a\n\t\t#a. b c', 3], ['- ', 0], ['#. ', 0], ['- a\n- b\n- c', 3], ['> - quoted bullet', 3], ['> #. one two', 3]];
+const MARKED = [['- one two', 2], ['-+ a', 1], ['-= a b', 2], ['-_ a', 1], ['-} a', 1], ['-% a', 1], ['#. a b', 2], ['#) a', 1], ['#a. a', 1], ['#A.=5 a b', 2], ['#i.+ a', 1], ['#I. a', 1], ['#.. a b c', 3], ['\t\t- deep word', 2], ['\t#. a\n\t\t#a. b c', 3], ['- ', 0], ['#. ', 0], ['- a\n- b\n- c', 3], ['> - quoted bullet', 2], ['> #. one two', 2]];
+// SUPERSEDED (PRESETS-B, Dec 26: heading marks never count). As it stood, the line below also had: ['## Title here', 3]
+// SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: a quote's mark and a centered line's mark stop counting, page and server together). As it stood, NOT also had: ['> a quote here', 4]
+const NOT = [['1. one', 2], ['\\- not a bullet', 4], ['#tag word', 2], ['-word more', 2], ['#.x a', 2], ['say - this', 3], ['say #. this', 3], ['plain words only here', 4], ['', 0], ['---', 1]];
+const QUOTES = [['> a quote here', 3], ['>< centered line', 2], ['\t> a b', 2], ['>< # A Head', 2], ['> - a', 1], ['> ', 0], ['>< ', 0], ['say > this', 3], ['>no space', 2]];
+const HEADS = [['# It began on a Tuesday', 5], ['## Title here', 2], ['###### a b c', 3], ['# ', 0], ['## Methods\nIt began on a Tuesday', 6], ['####### seven hashes', 3], ['#tag word', 2], ['say # this', 3]];
 
 function checks(T) {
   const out = [];
@@ -38,7 +48,15 @@ function checks(T) {
   if (T.error) { ok('the code loads', false, T.error); return out; }
   const bad = (cases, who) => cases.filter(([t, want]) => T[who](t) !== want).map(([t, want]) => [t, want, T[who](t)]);
   ok('M1: the page does not count a list\'s marker (six bullets, the numbered kinds with a start or a carry, any level, inside a quote; an empty item is none)', bad(MARKED, 'page').length === 0, bad(MARKED, 'page'));
-  ok('M2: what is not a marker is still her words (a typed "1.", a heading\'s hashes, a quote\'s mark, "#tag", "-word", "#.x", a marker mid-line)', bad(NOT, 'page').length === 0, bad(NOT, 'page'));
+  // SUPERSEDED (PRESETS-B, Dec 26: heading marks never count). As it stood:
+  //> ok('M2: what is not a marker is still her words (a typed "1.", a heading\'s hashes, a quote\'s mark, "#tag", "-word", "#.x", a marker mid-line)', bad(NOT, 'page').length === 0, bad(NOT, 'page'));
+  ok('M2: what is not a marker is still her words (a typed "1.", "#tag", "-word", "#.x", a marker mid-line)', bad(NOT, 'page').length === 0, bad(NOT, 'page'));
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: a quote's mark and a centered line's mark stop counting, page and server together). As it stood:
+  //> ok('M2: what is not a marker is still her words (a typed "1.", a quote\'s mark, "#tag", "-word", "#.x", a marker mid-line)', bad(NOT, 'page').length === 0, bad(NOT, 'page'));
+  const quoted = [...bad(QUOTES, 'page').map((x) => ['page', ...x]), ...bad(QUOTES, 'server').map((x) => ['server', ...x])];
+  ok('M7: a quote\'s mark and a centered line\'s mark are not words, on the page or on the server (mid-line, or with no space, they still are)', quoted.length === 0, quoted);
+  const heads = [...bad(HEADS, 'page').map((x) => ['page', ...x]), ...bad(HEADS, 'server').map((x) => ['server', ...x])];
+  ok('M6: a heading\'s hashes are not words, on the page or on the server (hashes with no space after them, and seven of them, still are)', heads.length === 0, heads);
   const diff = [...MARKED, ...NOT].filter(([t]) => T.page(t) !== T.server(t)).map(([t]) => [t, T.page(t), T.server(t)]);
   ok('M3: the server counts every one of these lines as the page does', diff.length === 0, diff);
   // a few thousand lines of the pieces a line may lead with
@@ -60,9 +78,19 @@ const swap = (who, from, to) => (t, base) => { if (base !== who) return t; if (!
 const MUTANTS = [
   ['the page counts the markers again', swap('page', "if (t.kind === 'number' || t.kind.startsWith('bullet')) {", "if (false) {"), /^M1|^M3/],
   ['the page takes the numbers out and leaves the bullets', swap('page', "if (t.kind === 'number' || t.kind.startsWith('bullet')) {", "if (t.kind === 'number') {"), /^M1|^M3/],
-  ['the page takes the quote\'s mark out too', swap('page', "if (t.kind === 'number' || t.kind.startsWith('bullet')) {", "if (t.kind !== 'tab') {"), /^M2|^M3/],
-  ['the server counts the markers again', swap('server', "if (m[0][0] === '-' || m[0][0] === '#') {", "if (false) {"), /^M3/],
-  ['the server takes the quote\'s mark out too', swap('server', "if (m[0][0] === '-' || m[0][0] === '#') {", "if (m[0][0] !== '\\t') {"), /^M3/],
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: a quote's mark and a centered line's mark stop counting, page and server together). As it stood:
+  //> ['the page takes the quote\'s mark out too', swap('page', "if (t.kind === 'number' || t.kind.startsWith('bullet')) {", "if (t.kind !== 'tab') {"), /^M2|^M3/],
+  ['the page counts a quote\'s mark again', swap('page', "t.kind === 'quote'", "false"), /^M7|^M3/],
+  ['the page counts a centered line\'s mark again', swap('page', "t.kind === 'align-center'", "false"), /^M7|^M3/],
+  ['the page counts a heading\'s hashes again', swap('page', "t.kind === 'heading'", "false"), /^M6|^M3/],
+  ['the server counts a heading\'s hashes again', swap('server', "if (h) { out += line.slice(at, i);", "if (false) { out += line.slice(at, i);"), /^M6|^M3/],
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: a quote's mark and a centered line's mark stop counting, page and server together). As it stood:
+  //> ['the server counts the markers again', swap('server', "if (m[0][0] === '-' || m[0][0] === '#') {", "if (false) {"), /^M3/],
+  ['the server counts the markers again', swap('server', "m[0][0] === '-' || m[0][0] === '#'", "false"), /^M3/],
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 4:40 pm: a quote's mark and a centered line's mark stop counting, page and server together). As it stood:
+  //> ['the server takes the quote\'s mark out too', swap('server', "if (m[0][0] === '-' || m[0][0] === '#') {", "if (m[0][0] !== '\\t') {"), /^M3/],
+  ['the server counts a quote\'s mark again', swap('server', "m[0] === '> '", "false"), /^M7|^M3/],
+  ['the server counts a centered line\'s mark again', swap('server', "m[0] === '>< '", "false"), /^M7|^M3/],
   ['the server does not know the tick bullet', swap('server', "|-% |", "|"), /^M3/],
   ['the server reads a marker with no space after it', swap('server', "(?:=\\d{1,6}|\\+)? /y", "(?:=\\d{1,6}|\\+)? ?/y"), /^M3/],
 ];

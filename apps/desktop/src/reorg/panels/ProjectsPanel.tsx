@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { CascadeContext } from '../../components/cascade/shared';
 import { useDeskLexicon } from '../../store/deskLexicon';
@@ -64,7 +64,7 @@ export function ProjectsCount() {
 // IN THE ONE LIST (FIX; the menu review's piece E; reorg/panels/OneList.tsx): `inList` is this same panel under the list's Find, + New and tabs. The list's + New asks for a Project (newTick), a row
 // opens that Project in the list (onPick), its ⋯ and right-click are the list's own menu for a Project (menuFor: the pin, the room, Box Settings, Save as Preset). The list holds only things to open:
 // Box Settings and Save as Preset are in that menu, the two imports in the New window (Fable, 4:05 am). Without them, the panel is as it was.
-export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, inList, newTick, onPick, menuFor }: CascadeContext & { inList?: boolean; newTick?: number; onPick?: (id: string) => void; menuFor?: (p: RailProject) => () => ContextMenuItem[] }) {
+export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, inList, newTick, onPick, menuFor, fieldFor }: CascadeContext & { inList?: boolean; newTick?: number; onPick?: (id: string) => void; fieldFor?: (p: RailProject) => ReactNode; menuFor?: (p: RailProject) => () => ContextMenuItem[] }) {
   const { t } = useDeskLexicon();
   const rows = useRows();
   const memory = useRailMemory();
@@ -116,6 +116,7 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, i
     const pinnedNow = isPinned(r.id);
     return (
       <li key={r.id} className="wz-reorg-row" data-reorg-project={r.id} data-notebook={r.id === NOTEBOOK ? 'true' : undefined} aria-current={r.id === here ? 'location' : undefined}>
+        {fieldFor?.(r) ? <div className="wz-reorg-row-open"><RailBox id={r.id} name={r.name} size="row" /><span className="wz-reorg-row-text">{fieldFor(r)}</span></div> : (
         <button type="button" className="wz-reorg-row-open" aria-label={fillName(t('reorgBoxOpen'), r.name)}
           onClick={() => { if (onPick) { onPick(r.id); return; } setOpenList(r.id); openCategory?.('reorg-list'); }}>
           <RailBox id={r.id} name={r.name} size="row" />
@@ -123,7 +124,7 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, i
             <span className="wz-reorg-row-name">{r.name}</span>
             <span className="wz-reorg-row-meta" data-reorg-docs={r.docs}>{r.docs ? fillN(t(r.docs === 1 ? 'reorgDocOne' : 'reorgDocMany'), r.docs) : null}</span>
           </span>
-        </button>
+        </button>)}
         {inList ? (<>
           {pinnedNow && <span className="wz-one-pinned" aria-hidden="true"><PinIcon filled /></span>}
           {menuFor ? <MoreMenu id={r.id} name={r.name} items={menuFor(r)} /> : null}

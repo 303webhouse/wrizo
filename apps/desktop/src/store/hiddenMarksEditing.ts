@@ -15,9 +15,11 @@
 // two formats - the plain characters for other apps, Wrizo's own markup beside them (store/clipboardFormat.ts) - and a cut then deletes
 // through replaceRange, the same rule a native cut's input rebuild applied (it has to: once the clipboard is written, the browser deletes
 // nothing).
-import { backspaceAt, closersAt, deleteAt, enterAt, escapeTyped, nativeRange, reabsorb, replaceRange, snapCaret, snapCaretAfterClick, stepLeft, stepRight, wordBackspaceAt, wordDeleteAt, type EditResult } from './hiddenMarks';
+import { backspaceAt, chosenRange, closersAt, deleteAt, enterAt, escapeTyped, nativeRange, reabsorb, replaceRange, snapCaret, snapCaretAfterClick, stepLeft, stepRight, wordBackspaceAt, wordDeleteAt, type EditResult } from './hiddenMarks';
 import { extendSelection, placeCaret, selectionEnds } from './hiddenMarksDom';
 import { revealCaret } from './caretInView';
+import { boxedHere, caretX, stepLine } from './lineSteps';
+import { rowsFor } from './lineRows';
 import { noteAt, offNote, stepNote, wholeNotes } from './noteMarks';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from './theme';
@@ -73,7 +75,7 @@ export function hiddenMarkEditingFor(el: HTMLElement): HiddenMarkEditing | undef
 
 export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing {
   const { el } = host;
-  let beforeEdit: { text: string; start: number; end: number } | null = null;
+  let beforeEdit: { text: string; start: number; end: number; typed?: string | null } | null = null;
   let exit: { closeAt: number; closers: string; wsEnd: number } | null = null;
   let pointerDown = false;
   let lastSnap = -1;
@@ -120,14 +122,18 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
       }
     }
     const T = before.text;
-    let P = 0;
-    const maxP = Math.min(T.length, after.length, before.start);
-    while (P < maxP && T[P] === after[P]) P++;
-    let S = 0;
-    const maxS = Math.min(T.length - Math.max(P, before.end), after.length - P);
-    while (S < maxS && T[T.length - 1 - S] === after[after.length - 1 - S]) S++;
-    const ins = after.slice(P, after.length - S);
-    let span = nativeRange(T, P, T.length - S);
+    let P = 0, S = 0, ins = before.typed ?? '';
+    if (before.typed != null && T.slice(before.start, before.end).includes('\n')) {
+      // Chosen words that cross lines: the browser joins the lines its own way and can take one more line break along (a bullet typed over in front of a heading), so what is left is worked out from what she chose and typed.
+      P = before.start; S = T.length - before.end;
+    } else {
+      const maxP = Math.min(T.length, after.length, before.start);
+      while (P < maxP && T[P] === after[P]) P++;
+      const maxS = Math.min(T.length - Math.max(P, before.end), after.length - P);
+      while (S < maxS && T[T.length - 1 - S] === after[after.length - 1 - S]) S++;
+      ins = after.slice(P, after.length - S);
+    }
+    let span = (before.end > before.start ? chosenRange : nativeRange)(T, P, T.length - S, ins);
     if (span.s === span.e && ins === '') return null;
     // a note's mark is one thing to an edit too (a phone's Backspace comes this way, with no key): cut into, it goes whole; a note line's lead is left standing
     if (reorgFor(getTheme())) {
@@ -167,7 +173,7 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     const o = getSelectionOffsets(el);
     if (!o) return;
     const text = host.plainNow();
-    beforeEdit = { text, start: Math.min(o.start, text.length), end: Math.min(o.end, text.length) };
+    beforeEdit = { text, start: Math.min(o.start, text.length), end: Math.min(o.end, text.length), typed: it === 'insertText' ? e.data : it.startsWith('delete') ? '' : null };
   };
 
   const enter = (e: KeyboardEvent): boolean => {
@@ -186,9 +192,28 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
 
   // The arrows move by visible characters, and Backspace and Delete never take a lone hidden mark. Modified arrows (word jumps) and
   // modified deletes stay native: the caret snap and the input rebuild cover them. Shift+Delete is the platform's cut on Windows.
+  // In a Card, Up and Down out of a list's, a quote's or a centered line's box are worked out here (store/lineSteps.ts; the Page's rows have store/rowsVertical.ts). `column` is where a run of them began, kept until another key, a press or a letter; `ours`: one of the run was not the browser's, so
+  // the browser no longer knows that column and the rest of the run is worked out here too.
+  let column: number | null = null, ours = false;
+  const upDown = (e: KeyboardEvent): boolean => {
+    const ends = rowsFor(el) ? null : selectionEnds(el);
+    if (!ends) return false;
+    const up = e.key === 'ArrowUp', from = e.shiftKey || ends.collapsed ? ends.focus : up ? Math.min(ends.anchor, ends.focus) : Math.max(ends.anchor, ends.focus);
+    column ??= caretX(el);
+    if (!ours && !boxedHere(el)) return false;
+    const text = host.plainNow(), at = stepLine(el, text, from, up, column);
+    e.preventDefault();
+    ours = true; exit = null;
+    if (e.shiftKey) extendSelection(el, at); else placeCaret(el, snapCaret(text, at));
+    revealCaret(el);
+    return true;
+  };
+
   const markKey = (e: KeyboardEvent): boolean => {
     if (e.isComposing || host.busy()) return false;
     const k = e.key;
+    if ((k === 'ArrowUp' || k === 'ArrowDown') && !e.ctrlKey && !e.metaKey && !e.altKey) return upDown(e);
+    if (k !== 'Shift') { column = null; ours = false; }
     if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'Backspace' && k !== 'Delete') return false;
     // Word deletion (Ctrl+Backspace / Ctrl+Delete, and Alt on a Mac) is computed over the visible text (hiddenMarks.ts wordBackspaceAt).
     // Cmd+Backspace (delete to the line's start) and word-jump arrows stay native: the caret snap and the input rebuild cover them.
@@ -266,7 +291,7 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     }
     if (pending) { const ends = selectionEnds(el); if (!ends || !ends.collapsed || ends.focus !== pending.at) pending = null; }
   };
-  const onPointerDown = () => { pointerDown = true; };
+  const onPointerDown = () => { pointerDown = true; column = null; ours = false; };
   const onPointerUp = () => {
     if (!pointerDown) return;
     pointerDown = false;
@@ -288,7 +313,7 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     // a note's mark is one thing to Copy and Cut: a selection ending inside one takes it whole; a cut that only nibbles a note line's lead cuts nothing
     const whole = reorgFor(getTheme()) ? wholeNotes(text, s, t) : { s, e: t };
     putOnClipboard(e.clipboardData, copyPayload(text, whole?.s ?? s, whole?.e ?? t), !el.closest('[data-talk-card]'));
-    if (e.type === 'cut' && whole) { beforeEdit = null; commit(replaceRange(text, whole.s, whole.e, ''), 'atomic'); }
+    if (e.type === 'cut' && whole) { const c = chosenRange(text, whole.s, whole.e, ''); beforeEdit = null; commit(replaceRange(text, c.s, c.e, ''), 'atomic'); }
   };
   el.addEventListener('copy', onCopyOrCut);
   el.addEventListener('cut', onCopyOrCut);

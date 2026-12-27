@@ -247,7 +247,9 @@ authNamePlaceholder=what should we call you?
 authNewPasswordPlaceholder=choose a password
 authCreateSubmit=Create my account
 authCreateFailed=Could not create your account
-authAdultConfirm=I'm 18 or older.
+authAdultConfirm=I’m 18 or older.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> authAdultConfirm=I'm 18 or older.
 authAdultRequired=Wrizo accounts are for writers 18 and older, for now.
 # THE REORG'S TOP RAIL (POLISH, Nov 19; Fable's GO 4:20 pm): its words, behind ?reorg=1 in Machina (src/reorg/TopRail.tsx)
 reorgTopWhere=Where you are
@@ -324,7 +326,9 @@ reorgSprintAnother=Another Prompt
 reorgSprintEmpty=A prompt to get you writing again.
 reorgSprintTravels=A press asks the Consultant for one prompt. Nothing of your page goes with it.
 reorgSprintUse=Prompts from the Consultant
-reorgPlanEmpty=Nothing is in this doc's plan.
+reorgPlanEmpty=Nothing is in this doc’s plan.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPlanEmpty=Nothing is in this doc's plan.
 reorgPlanRename=Name of the plan row
 # #150 (Nov 28): the row grip and what a move says
 reorgRowGrip=Drag to move
@@ -344,7 +348,9 @@ reorgPreStasis=Stasis Theory
 reorgPreStasisQuestion=The Question at Issue
 reorgPreStasisQuestionP=What exactly are you and your readers disagreeing about?
 reorgPreStasisFact=Fact
-reorgPreStasisFactP=Did it happen, or does it exist? What's the evidence?
+reorgPreStasisFactP=Did it happen, or does it exist? What’s the evidence?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreStasisFactP=Did it happen, or does it exist? What's the evidence?
 reorgPreStasisDefinition=Definition
 reorgPreStasisDefinitionP=What is it, exactly? What should we call it?
 reorgPreStasisQuality=Quality
@@ -355,10 +361,14 @@ reorgPreStasisObjections=Objections
 reorgPreStasisObjectionsP=What would a fair-minded opponent say at each step?
 reorgPreStasisConclusion=Conclusion
 reorgPreStasisConclusionP=What should your reader now believe or do?
-reorgPreHero=The Hero's Journey
+reorgPreHero=The Hero’s Journey
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreHero=The Hero's Journey
 reorgPreHeroActOne=Act One: Departure
 reorgPreHeroOrdinary=The Ordinary World
-reorgPreHeroOrdinaryP=Who is she before anything happens, and what's missing?
+reorgPreHeroOrdinaryP=Who is she before anything happens, and what’s missing?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreHeroOrdinaryP=Who is she before anything happens, and what's missing?
 reorgPreHeroCall=The Call to Adventure
 reorgPreHeroCallP=What disturbs that world?
 reorgPreHeroRefusal=Refusal of the Call
@@ -366,7 +376,9 @@ reorgPreHeroRefusalP=Why does she hesitate?
 reorgPreHeroMentor=Meeting the Mentor
 reorgPreHeroMentorP=Who or what prepares her?
 reorgPreHeroThreshold=Crossing the Threshold
-reorgPreHeroThresholdP=What does she commit to that she can't take back?
+reorgPreHeroThresholdP=What does she commit to that she can’t take back?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreHeroThresholdP=What does she commit to that she can't take back?
 reorgPreHeroActTwo=Act Two: Initiation
 reorgPreHeroTests=Tests, Allies and Enemies
 reorgPreHeroTestsP=Who does she meet, and what are the new rules?
@@ -436,7 +448,9 @@ reorgLenCitations1=Which claims need a source?
 reorgLenCitations2=Are my citations in one style?
 reorgLenCitations3=Is every source I cite in my sources list?
 reorgLensAskPlaceholder=Ask about this Doc…
-reorgAssetsOwnBoard=This doc's board
+reorgAssetsOwnBoard=This doc’s board
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgAssetsOwnBoard=This doc's board
 reorgAssetsOpenBoard=Open
 reorgAssetsLinkedDirectly=Docs linked directly
 reorgSplitOpen=Open beside
@@ -499,7 +513,9 @@ reorgPartJoinScript@machina=Not merged: a screenplay Part has no plain text to m
 reorgPartJoinNo@machina=Not merged.
 reorgSplitOpen@machina=Open Beside
 reorgSplitLabel@machina=Opened Beside
-reorgAssetsOwnBoard@machina=This Doc's Board
+reorgAssetsOwnBoard@machina=This Doc’s Board
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgAssetsOwnBoard@machina=This Doc's Board
 reorgAssetsLinkedDirectly@machina=Docs Linked Directly
 reorgColourNone@machina=No Color
 # THE TEAM B RESTYLE, slice 2 (ARBOR, Nov 20): the Doc's kind and its menu, Structure, the link badge (Machina's headings in Title Case)
@@ -548,7 +564,9 @@ pageOfPages@machina=page {n} of {m}
 # DRAG TO MOVE, MERGE AND NEST PARTS (ARBOR, reorg plan v2.1 §3b item 1, Nov 20) - the Wrizors' words (claude/wrizors/machina-drag-parts-words.md); no theme overrides them
 reorgDragNest=Release to nest under {part}
 reorgDragMerge=Release to merge into {part}
-reorgDragNestNo=Can't nest under {part}: Parts go no deeper.
+reorgDragNestNo=Can’t nest under {part}: Parts go no deeper.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgDragNestNo=Can't nest under {part}: Parts go no deeper.
 reorgDragMoved={part} moved.
 reorgDragNested={part} nested under {target}.
 # the merge asks first (Nick, Nov 21 12:07 am; claude/wrizors/machina-drag-parts-words.md flag 1)
@@ -573,7 +591,9 @@ reorgPreCircleTakeP=What price do they pay for it?
 reorgPreCircleReturn=Return
 reorgPreCircleReturnP=How do they get back to where they started?
 reorgPreCircleChange=Change
-reorgPreCircleChangeP=What can they do now that they couldn't before?
+reorgPreCircleChangeP=What can they do now that they couldn’t before?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreCircleChangeP=What can they do now that they couldn't before?
 reorgPreSeven=Seven-Point
 reorgPreSevenHook=Hook
 reorgPreSevenHookP=Where does your main character start, as far from the ending as you can put them?
@@ -589,7 +609,9 @@ reorgPreSevenSecondPlotTurn=Second Plot Turn
 reorgPreSevenSecondPlotTurnP=What do they gain or learn that makes the ending possible?
 reorgPreSevenResolution=Resolution
 reorgPreSevenResolutionP=What does the ending settle?
-reorgPreFreytag=Freytag's Pyramid
+reorgPreFreytag=Freytag’s Pyramid
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreFreytag=Freytag's Pyramid
 reorgPreFreytagIntroduction=Introduction
 reorgPreFreytagIntroductionP=What must we know before anything moves?
 reorgPreFreytagRise=Rise
@@ -601,10 +623,14 @@ reorgPreFreytagReturnOrFallP=What follows from the turn, and what last hope or d
 reorgPreFreytagCatastropheOrResolution=Catastrophe or Resolution
 reorgPreFreytagCatastropheOrResolutionP=Where does it land?
 reorgPreBeats=Fifteen Beats
-reorgPreBeatsOpeningImageP=What does your protagonist's life look like before anything changes?
+reorgPreBeatsOpeningImageP=What does your protagonist’s life look like before anything changes?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreBeatsOpeningImageP=What does your protagonist's life look like before anything changes?
 reorgPreBeatsThemeStatedP=What does someone say, almost in passing, that this story is really about?
 reorgPreBeatsSetUpP=What is missing from this life, and who else lives in it?
-reorgPreBeatsCatalystP=What happens that there's no going back from?
+reorgPreBeatsCatalystP=What happens that there’s no going back from?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreBeatsCatalystP=What happens that there's no going back from?
 reorgPreBeatsDebateP=What makes your protagonist hesitate before committing?
 reorgPreBeatsBreakIntoTwoP=What choice takes them into a world that works by different rules?
 reorgPreBeatsBStoryP=Which relationship carries what this story is about?
@@ -614,8 +640,12 @@ reorgPreBeatsBadGuysCloseInP=What tightens from outside, and what tightens from 
 reorgPreBeatsAllIsLostP=What dies here, literally or in spirit?
 reorgPreBeatsDarkNightOfTheSoulP=What does your protagonist realize, alone, before finding the way through?
 reorgPreBeatsBreakIntoThreeP=What idea arrives from the two stories combining?
-reorgPreBeatsFinaleP=How does your protagonist prove they've changed by winning their own way?
-reorgPreBeatsFinalImageP=What does the after-picture show that the opening couldn't?
+reorgPreBeatsFinaleP=How does your protagonist prove they’ve changed by winning their own way?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreBeatsFinaleP=How does your protagonist prove they've changed by winning their own way?
+reorgPreBeatsFinalImageP=What does the after-picture show that the opening couldn’t?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreBeatsFinalImageP=What does the after-picture show that the opening couldn't?
 reorgPreScene=Scene–Sequel
 reorgPreSceneGoalP=What does your character want by the end of this scene?
 reorgPreSceneConflictP=What stands in the way, and how does it fight back?
@@ -640,8 +670,12 @@ reorgPreRogerian=Rogerian
 reorgPreRogerianTheIssue=The Issue
 reorgPreRogerianTheIssueP=What is the disagreement, described so both sides would nod?
 reorgPreRogerianTheirView=Their View
-reorgPreRogerianTheirViewP=What does the other side believe, in words they'd accept?
-reorgPreRogerianWhereTheyReRight=Where They're Right
+reorgPreRogerianTheirViewP=What does the other side believe, in words they’d accept?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreRogerianTheirViewP=What does the other side believe, in words they'd accept?
+reorgPreRogerianWhereTheyReRight=Where They’re Right
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreRogerianWhereTheyReRight=Where They're Right
 reorgPreRogerianWhereTheyReRightP=In what situations does their view hold?
 reorgPreRogerianYourView=Your View
 reorgPreRogerianYourViewP=What do you believe, and where does it hold?
@@ -668,7 +702,9 @@ reorgPreCarsEstablishTheNicheP=What is missing, unsettled or mistaken in what ha
 reorgPreCarsOccupyTheNiche=Occupy the Niche
 reorgPreCarsOccupyTheNicheP=What will this work do about that gap?
 reorgPreImrad=IMRaD
-reorgPreImradIntroductionP=What is known, what isn't, and what question does this paper answer?
+reorgPreImradIntroductionP=What is known, what isn’t, and what question does this paper answer?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreImradIntroductionP=What is known, what isn't, and what question does this paper answer?
 reorgPreImradMethodsP=What did you do, exactly, so someone else could repeat it?
 reorgPreImradResultsP=What did you find, before you say what it means?
 reorgPreImradDiscussionP=What do the results mean, what are their limits, and what comes next?
@@ -702,21 +738,33 @@ reorgPreNoteNames=The old names
 reorgPreNoteCircleLine=A character leaves what they know, gets what they wanted, pays for it, and comes home changed.
 reorgPreNoteCircleDoes=It draws a story as a circle with eight stops. The first half takes your character out of the familiar, and the second half brings them back different. Because it is a circle, the last stop sits beside the first, so you can see exactly what changed.
 reorgPreNoteCircleEg=Elizabeth Bennet leaves the comfort of Longbourn, is offered the richest marriage she will ever be offered and refuses it, learns what she misjudged, and comes home able to accept Darcy.
-reorgPreNoteCircleCredit=after Dan Harmon's story circle.
+reorgPreNoteCircleCredit=after Dan Harmon’s story circle.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreNoteCircleCredit=after Dan Harmon's story circle.
 reorgPreNoteSevenLine=Seven turning points, planned from the ending backwards.
 reorgPreNoteSevenDoes=You decide where the story ends, then set the opening as its opposite. The five points between are the steps that carry your character from one to the other. Many writers fill the last row first.
-reorgPreNoteSevenEg=The ending: a timid archivist exposes a forged charter in front of the whole council. So the opening: she can't bring herself to correct a colleague's spelling. The midpoint: she stops hiding what she has found and starts hunting the forger.
-reorgPreNoteSevenCredit=after Dan Wells's seven-point structure.
+reorgPreNoteSevenEg=The ending: a timid archivist exposes a forged charter in front of the whole council. So the opening: she can’t bring herself to correct a colleague’s spelling. The midpoint: she stops hiding what she has found and starts hunting the forger.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreNoteSevenEg=The ending: a timid archivist exposes a forged charter in front of the whole council. So the opening: she can't bring herself to correct a colleague's spelling. The midpoint: she stops hiding what she has found and starts hunting the forger.
+reorgPreNoteSevenCredit=after Dan Wells’s seven-point structure.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreNoteSevenCredit=after Dan Wells's seven-point structure.
 reorgPreNoteFreytagLine=The five-part rise and fall of a classical tragedy.
 reorgPreNoteFreytagDoes=It puts the turning point in the middle, not near the end. Everything before it climbs toward that moment, and everything after follows from it.
 reorgPreNoteFreytagEg=A proud bridge-builder is warned about the river. He builds faster as a rival closes in, and opens the bridge in a storm against advice. The first cracks show while one engineer still thinks it can be saved. The bridge falls.
 reorgPreNoteFreytagCredit=Gustav Freytag, *Die Technik des Dramas* (1863).
 reorgPreNoteBeatsLine=Fifteen moments a film-shaped story usually passes through, in order.
 reorgPreNoteBeatsDoes=It breaks three acts into smaller named moments, so you can see what is missing between the big turns. Treat the beats as questions to answer, not as page numbers to hit.
-reorgPreNoteBeatsEg=From Dorothy on the gray Kansas prairie, through the cyclone, the Emerald City and the Witch's castle, to Dorothy running to Aunt Em.
+reorgPreNoteBeatsEg=From Dorothy on the gray Kansas prairie, through the cyclone, the Emerald City and the Witch’s castle, to Dorothy running to Aunt Em.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreNoteBeatsEg=From Dorothy on the gray Kansas prairie, through the cyclone, the Emerald City and the Witch's castle, to Dorothy running to Aunt Em.
 reorgPreNoteSceneLine=A scene where someone tries for something, then a quieter stretch where they take it in and choose again.
-reorgPreNoteSceneDoes=The first three steps (goal, conflict, disaster) are the action. The last three (reaction, dilemma, decision) are the breath after it. The decision becomes the next scene's goal, which is how one scene pulls the next.
-reorgPreNoteSceneEg=Marta tries to hand her brother's letter to the ferry captain, and the ferry leaves with the letter still in her hand. She weighs three bad options and hires a fisherman to chase the boat.
+reorgPreNoteSceneDoes=The first three steps (goal, conflict, disaster) are the action. The last three (reaction, dilemma, decision) are the breath after it. The decision becomes the next scene’s goal, which is how one scene pulls the next.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreNoteSceneDoes=The first three steps (goal, conflict, disaster) are the action. The last three (reaction, dilemma, decision) are the breath after it. The decision becomes the next scene's goal, which is how one scene pulls the next.
+reorgPreNoteSceneEg=Marta tries to hand her brother’s letter to the ferry captain, and the ferry leaves with the letter still in her hand. She weighs three bad options and hires a fisherman to chase the boat.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreNoteSceneEg=Marta tries to hand her brother's letter to the ferry captain, and the ferry leaves with the letter still in her hand. She weighs three bad options and hires a fisherman to chase the boat.
 reorgPreNoteSceneCredit=after Dwight Swain.
 reorgPreNoteToulminLine=An argument taken apart into six working pieces.
 reorgPreNoteToulminDoes=It makes you say not only what you claim and what your evidence is, but why that evidence supports that claim. The last two rows keep the argument honest about how far it reaches.
@@ -728,7 +776,9 @@ reorgPreNoteRogerianEg=Should a shopping street close to cars at weekends? Shopk
 reorgPreNoteRogerianCredit=named for the psychologist Carl Rogers; set out for writers by Young, Becker and Pike (1970).
 reorgPreNoteOrationLine=The six-part speech taught in ancient Greek and Roman schools, and still the skeleton of most persuasive essays.
 reorgPreNoteOrationDoes=It orders a case the way a listener needs it: win a hearing, give the facts, say what you will show, show it, answer the other side, and close.
-reorgPreNoteOrationEg=A student's speech for a later school start. It opens on the 6:40 bus, gives the timetable, promises three reasons, gives them, answers "practice will run late", and ends by asking for a one-term trial.
+reorgPreNoteOrationEg=A student’s speech for a later school start. It opens on the 6:40 bus, gives the timetable, promises three reasons, gives them, answers “practice will run late”, and ends by asking for a one-term trial.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgPreNoteOrationEg=A student's speech for a later school start. It opens on the 6:40 bus, gives the timetable, promises three reasons, gives them, answers "practice will run late", and ends by asking for a one-term trial.
 reorgPreNoteOrationCredit=classical rhetoric. The names vary a little between the ancient handbooks.
 reorgPreNoteOrationNames=Opening (exordium) · Background (narratio) · The Map (partitio) · Proof (confirmatio) · Answering Objections (refutatio) · Close (peroratio).
 reorgPreNoteCarsLine=Three moves that open a research paper by making room for it.
@@ -751,37 +801,53 @@ reorgKindNotePoemLine=A bare page for one poem.
 reorgKindNotePoemDoes=It gives the poem a Part of its own and nothing else. There is no question on the page, because the empty page is the form.
 reorgKindNoteMemoirLine=A book about one part of your own life, in chapters.
 reorgKindNoteMemoirDoes=It starts you with three chapters. A memoir follows one stretch or one thread of a life, not the whole of it, so the first job is choosing which.
-reorgKindNoteMemoirEg=The year a daughter ran her father's failing hardware shop: the day she took the keys, the winter the heating broke, the morning she sold it.
+reorgKindNoteMemoirEg=The year a daughter ran her father’s failing hardware shop: the day she took the keys, the winter the heating broke, the morning she sold it.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteMemoirEg=The year a daughter ran her father's failing hardware shop: the day she took the keys, the winter the heating broke, the morning she sold it.
 reorgKindNoteFlashFictionLine=A whole story in a page or two.
-reorgKindNoteFlashFictionDoes=One Part, built around the one moment the story can't do without. Everything else is cut or implied.
+reorgKindNoteFlashFictionDoes=One Part, built around the one moment the story can’t do without. Everything else is cut or implied.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteFlashFictionDoes=One Part, built around the one moment the story can't do without. Everything else is cut or implied.
 reorgKindNoteFlashFictionEg=A man returns a library book forty years late, and the librarian recognizes her own handwriting in the margin.
 reorgKindNoteNovellaLine=A long story, or a short novel, in three parts.
 reorgKindNoteNovellaDoes=It is longer than a story and tighter than a novel, and usually follows one thread without side plots. Each Part asks what has to be true by its end.
 reorgKindNoteNovellaEg=One summer a surveyor spends mapping a valley that is about to be flooded.
 reorgKindNoteLyricEssayLine=An essay that moves by image and sound more than by argument.
 reorgKindNoteLyricEssayDoes=Five sections, each held together by an image or a sound. The white space between them does some of the work.
-reorgKindNoteLyricEssayEg=A grandfather's workshop, told through five smells.
+reorgKindNoteLyricEssayEg=A grandfather’s workshop, told through five smells.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteLyricEssayEg=A grandfather's workshop, told through five smells.
 reorgKindNoteCollageEssayLine=An essay made of separate pieces set side by side.
 reorgKindNoteCollageEssayDoes=Seven fragments with gaps between them. The reader makes the connections in the gaps, so what you leave out matters as much as what you put in.
 reorgKindNoteCollageEssayEg=Moving house, told through a packing list, an overheard argument, a floor plan described in words, and four more pieces.
 reorgKindNoteTreatmentLine=The story of a film or pilot told in prose, before the script.
 reorgKindNoteTreatmentDoes=It tells the whole story in the present tense, act by act, with the world, the people and the tone set out first. It is what a writer shows someone before writing scenes. It makes an ordinary Doc, not a Screenplay Doc.
 reorgKindNoteTreatmentEg=Two estranged sisters inherit a traveling puppet theater and one last booked tour.
-reorgKindNoteHowToGuideLine=Instructions that take someone from "can't" to "can".
-reorgKindNoteHowToGuideDoes=It starts with what the reader will be able to do at the end, lists what they need, and gives the steps in order. "If It Goes Wrong" covers the two or three mistakes everyone makes.
+reorgKindNoteHowToGuideLine=Instructions that take someone from “can’t” to “can”.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteHowToGuideLine=Instructions that take someone from "can't" to "can".
+reorgKindNoteHowToGuideDoes=It starts with what the reader will be able to do at the end, lists what they need, and gives the steps in order. “If It Goes Wrong” covers the two or three mistakes everyone makes.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteHowToGuideDoes=It starts with what the reader will be able to do at the end, lists what they need, and gives the steps in order. "If It Goes Wrong" covers the two or three mistakes everyone makes.
 reorgKindNoteHowToGuideEg=How to bleed a radiator.
 reorgKindNoteClassEssayLine=A short school essay: your answer, your reasons, and what they add up to.
 reorgKindNoteClassEssayDoes=It opens with your answer to the question you were set. Each reason gets its own Part, with an example. The end says what the reasons add up to.
-reorgKindNoteClassEssayEg="Should the school day start later?" answered yes, with a reason each about sleep, buses and after-school jobs.
+reorgKindNoteClassEssayEg=“Should the school day start later?” answered yes, with a reason each about sleep, buses and after-school jobs.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteClassEssayEg="Should the school day start later?" answered yes, with a reason each about sleep, buses and after-school jobs.
 reorgKindNoteClassEssayMust=Three body Parts is a starting point, not a rule. Add or remove one whenever your argument needs it.
 reorgKindNoteThesisOrDissertationLine=A long research work in chapters, with its front and back pages in place.
 reorgKindNoteThesisOrDissertationDoes=It starts you with a Title Page, an Abstract, five chapters and the sources Part. Each chapter asks what it proves that the thesis needs.
 reorgKindNoteThesisOrDissertationEg=How three coastal towns rebuilt their harbors: one chapter per town, between an opening and a closing chapter.
-reorgKindNoteThesisOrDissertationMust=Your department's rules come first. Rename, add or remove Parts to match them.
+reorgKindNoteThesisOrDissertationMust=Your department’s rules come first. Rename, add or remove Parts to match them.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteThesisOrDissertationMust=Your department's rules come first. Rename, add or remove Parts to match them.
 reorgKindNoteLabReportLine=The write-up of one experiment: what you tried to find out, what you did, and what you found.
 reorgKindNoteLabReportDoes=It keeps the method apart from the results, and the results apart from what you think they mean, so someone else could repeat the work and check it.
 reorgKindNoteLabReportEg=Does basil grow faster under blue light? Two trays, four weeks, a ruler.
-reorgKindNoteResearchProposalLine=A plan for research you haven't done yet, written to win approval or funding.
+reorgKindNoteResearchProposalLine=A plan for research you haven’t done yet, written to win approval or funding.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteResearchProposalLine=A plan for research you haven't done yet, written to win approval or funding.
 reorgKindNoteResearchProposalDoes=It names one question, shows what is already known and where that stops, and says how you would find out and how long it would take. The last Part says who would be able to do or know something new.
 reorgKindNoteResearchProposalEg=A proposal to interview night-shift bus drivers about how route changes affect their sleep.
 reorgKindNoteGrantApplicationLine=A funding request, in the seven sections most funders ask for.
@@ -795,40 +861,68 @@ reorgKindNoteDecisionMemoLine=A memo that sets out a choice so someone can make 
 reorgKindNoteDecisionMemoDoes=It says what must be decided, by whom and by when, before anything else. Then it gives the real options and what each costs, and only then your recommendation.
 reorgKindNoteDecisionMemoEg=A clinic manager must choose between longer evening hours and opening on Saturdays.
 reorgKindNoteProductSpecLine=What you will build, for whom, and how you will know it worked.
-reorgKindNoteProductSpecDoes=It starts from what someone can't do today, not from the feature. "What We Won't" is there because readers assume more is included than you plan to build.
-reorgKindNoteProductSpecEg=Letting a small bakery's customers reorder last week's box in one tap.
+reorgKindNoteProductSpecDoes=It starts from what someone can’t do today, not from the feature. “What We Won’t” is there because readers assume more is included than you plan to build.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteProductSpecDoes=It starts from what someone can't do today, not from the feature. "What We Won't" is there because readers assume more is included than you plan to build.
+reorgKindNoteProductSpecEg=Letting a small bakery’s customers reorder last week’s box in one tap.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteProductSpecEg=Letting a small bakery's customers reorder last week's box in one tap.
 reorgKindNoteStatusUpdateLine=Where a piece of work stands, in four short parts.
-reorgKindNoteStatusUpdateDoes=It separates what is finished from what is stuck, and puts the decisions you need from the reader where they can't be missed.
+reorgKindNoteStatusUpdateDoes=It separates what is finished from what is stuck, and puts the decisions you need from the reader where they can’t be missed.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteStatusUpdateDoes=It separates what is finished from what is stuck, and puts the decisions you need from the reader where they can't be missed.
 reorgKindNoteStatusUpdateEg=A Friday update on an office move: what is packed, what moves on Monday, the lift that is out of order, and who must approve weekend access.
 reorgKindNoteOpEdLine=A short opinion piece that makes one claim and argues it.
 reorgKindNoteOpEdDoes=It states what you think in a form someone could disagree with, says why it matters now, and takes on the best argument against you before it ends.
 reorgKindNoteOpEdEg=The town should stop charging for library cards.
 reorgKindNoteProfileLine=A portrait of one person, built from scenes and reporting.
-reorgKindNoteProfileDoes=It opens by showing the person doing something, then says who they are and why a reader should meet them now. "The Complication" is the part that doesn't fit the easy version of them.
+reorgKindNoteProfileDoes=It opens by showing the person doing something, then says who they are and why a reader should meet them now. “The Complication” is the part that doesn’t fit the easy version of them.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteProfileDoes=It opens by showing the person doing something, then says who they are and why a reader should meet them now. "The Complication" is the part that doesn't fit the easy version of them.
 reorgKindNoteProfileEg=The last person in a village who still repairs clocks.
 reorgKindNoteExplainerLine=One question, answered plainly for a reader who is new to it.
-reorgKindNoteExplainerDoes=It gives the short answer early, then the working detail. "What's Disputed" keeps it honest about where informed people disagree.
-reorgKindNoteExplainerEg="Why does our river flood every third spring?"
-reorgKindNoteInvestigationLine=A reported finding, with its proof and the other side's answer.
-reorgKindNoteInvestigationDoes=It opens with the one thing you found and can prove. Two Sections are there so two questions can't be skipped quietly: how you know, and what the people you name said when you asked them.
+reorgKindNoteExplainerDoes=It gives the short answer early, then the working detail. “What’s Disputed” keeps it honest about where informed people disagree.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteExplainerDoes=It gives the short answer early, then the working detail. "What's Disputed" keeps it honest about where informed people disagree.
+reorgKindNoteExplainerEg=“Why does our river flood every third spring?”
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteExplainerEg="Why does our river flood every third spring?"
+reorgKindNoteInvestigationLine=A reported finding, with its proof and the other side’s answer.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteInvestigationLine=A reported finding, with its proof and the other side's answer.
+reorgKindNoteInvestigationDoes=It opens with the one thing you found and can prove. Two Sections are there so two questions can’t be skipped quietly: how you know, and what the people you name said when you asked them.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteInvestigationDoes=It opens with the one thing you found and can prove. Two Sections are there so two questions can't be skipped quietly: how you know, and what the people you name said when you asked them.
 reorgKindNoteInvestigationEg=A reporter finds that a town sold public land for a third of its valuation.
-reorgKindNoteInvestigationMust=A preset can't check your facts. It only keeps the questions in front of you.
+reorgKindNoteInvestigationMust=A preset can’t check your facts. It only keeps the questions in front of you.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteInvestigationMust=A preset can't check your facts. It only keeps the questions in front of you.
 reorgKindNoteColumnLine=A short opinion piece in your own voice, built around one turn.
-reorgKindNoteColumnDoes=It starts from what got you thinking and says what you think. Then it goes somewhere the reader didn't expect before it lands.
+reorgKindNoteColumnDoes=It starts from what got you thinking and says what you think. Then it goes somewhere the reader didn’t expect before it lands.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteColumnDoes=It starts from what got you thinking and says what you think. Then it goes somewhere the reader didn't expect before it lands.
 reorgKindNoteColumnEg=A weekly column on why the writer always reads the last page of a novel first.
 reorgKindNoteLessonPlanLine=One lesson, planned from what students will be able to do at the end.
-reorgKindNoteLessonPlanDoes=It starts from the goal, not the activity. "Check" is there so you decide how you'll know it worked before you teach, not after.
+reorgKindNoteLessonPlanDoes=It starts from the goal, not the activity. “Check” is there so you decide how you’ll know it worked before you teach, not after.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteLessonPlanDoes=It starts from the goal, not the activity. "Check" is there so you decide how you'll know it worked before you teach, not after.
 reorgKindNoteLessonPlanEg=A forty-minute lesson on reading a bus timetable, for adults learning English.
 reorgKindNoteSeriesBibleLine=The document that sells a series and keeps it consistent.
 reorgKindNoteSeriesBibleDoes=It sets out the world, the people and the first episode. Then it shows where a season goes, and why the story can keep going once its first question is answered.
 reorgKindNoteSeriesBibleEg=A half-hour comedy about three siblings who inherit a failing mini-golf course.
 reorgKindNotePodcastEpisodeLine=One episode, from the cold open to the sign-off.
 reorgKindNotePodcastEpisodeDoes=It gives each segment one job. The strongest moment goes first, so a listener has a reason to stay.
-reorgKindNotePodcastEpisodeEg=An episode on why a town's clock has run four minutes fast since 1962.
+reorgKindNotePodcastEpisodeEg=An episode on why a town’s clock has run four minutes fast since 1962.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNotePodcastEpisodeEg=An episode on why a town's clock has run four minutes fast since 1962.
 reorgKindNotePoetryCollectionLine=A book of poems, with its front and back pages.
-reorgKindNotePoetryCollectionDoes=Each poem has its own Section, and its page stays bare. Contents fills itself in from the poems' names. Add or drop poems freely.
+reorgKindNotePoetryCollectionDoes=Each poem has its own Section, and its page stays bare. Contents fills itself in from the poems’ names. Add or drop poems freely.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNotePoetryCollectionDoes=Each poem has its own Section, and its page stays bare. Contents fills itself in from the poems' names. Add or drop poems freely.
 reorgKindNotePoetryCollectionEg=Thirty poems about a year of night shifts at a bakery.
-reorgKindNotePoetryCollectionMust=No question ever sits on a poem's page.
+reorgKindNotePoetryCollectionMust=No question ever sits on a poem’s page.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNotePoetryCollectionMust=No question ever sits on a poem's page.
 reorgKindNoteLinkedStoriesLine=Stories that stand alone and add up to something larger.
 reorgKindNoteLinkedStoriesDoes=Each story gets its own Section. The one question on each is what keeps a linked collection from repeating itself.
 reorgKindNoteLinkedStoriesEg=Five stories set on one street, each in a different decade.
@@ -838,10 +932,14 @@ reorgKindNoteMemoirInEssaysEg=Six essays about one kitchen: who cooked in it, wh
 reorgKindNoteNonfictionBookLine=A book that explains or argues, chapter by chapter.
 reorgKindNoteNonfictionBookDoes=The introduction makes a promise to the reader, each chapter carries one idea, and the conclusion says what to take away. Notes and Sources sit at the back.
 reorgKindNoteNonfictionBookEg=A book on how city trees are chosen, planted and fought over.
-reorgKindNoteCaseStudyLine=The story of one client's problem and what changed.
+reorgKindNoteCaseStudyLine=The story of one client’s problem and what changed.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteCaseStudyLine=The story of one client's problem and what changed.
 reorgKindNoteCaseStudyDoes=It moves from who they are, through what was stuck and what you did, to the result. The last Section gives the client the final word.
 reorgKindNoteCaseStudyEg=A two-person bakery halves its order mistakes with a new order form.
-reorgKindNoteCaseStudyMust=In Their Words holds the client's own words. Quote them exactly, and with their permission.
+reorgKindNoteCaseStudyMust=In Their Words holds the client’s own words. Quote them exactly, and with their permission.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteCaseStudyMust=In Their Words holds the client's own words. Quote them exactly, and with their permission.
 reorgKindNoteNonfictionBookProposalLine=The package that sells a nonfiction book before it is written.
 reorgKindNoteNonfictionBookProposalDoes=It says what the book is, who will buy it and what sits beside it on the shelf. Then it outlines every chapter and ends with one finished sample.
 reorgKindNoteNonfictionBookProposalEg=A proposal for a book on the history of the lunch break.
@@ -853,14 +951,22 @@ reorgKindNoteBioLine=Who you are, in a short version and a long one.
 reorgKindNoteBioDoes=The short one is two sentences a stranger could repeat. The long one adds what you would say with a paragraph. You will be asked for both.
 reorgKindNoteBioEg=A bio for a potter who also teaches night classes.
 reorgKindNoteProjectBriefLine=One page that says what a project is for, what is in it and who decides.
-reorgKindNoteProjectBriefDoes=It defines "done" before work starts. It also names whose yes is needed at each step, so nobody finds out late.
-reorgKindNoteProjectBriefEg=A brief for redesigning a library's sign-up form.
+reorgKindNoteProjectBriefDoes=It defines “done” before work starts. It also names whose yes is needed at each step, so nobody finds out late.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteProjectBriefDoes=It defines "done" before work starts. It also names whose yes is needed at each step, so nobody finds out late.
+reorgKindNoteProjectBriefEg=A brief for redesigning a library’s sign-up form.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteProjectBriefEg=A brief for redesigning a library's sign-up form.
 reorgKindNotePressReleaseLine=A news announcement, written so a reporter can use it.
-reorgKindNotePressReleaseDoes=The headline and the first paragraph carry the whole story, and the rest runs from most important to least. The quote should add something the facts don't.
+reorgKindNotePressReleaseDoes=The headline and the first paragraph carry the whole story, and the rest runs from most important to least. The quote should add something the facts don’t.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNotePressReleaseDoes=The headline and the first paragraph carry the whole story, and the rest runs from most important to least. The quote should add something the facts don't.
 reorgKindNotePressReleaseEg=A community pool announces free swimming lessons for adults.
 reorgKindNotePressReleaseMust=Most newsrooms expect AP style. You can choose it in the Style Guide.
 reorgKindNoteFaqLine=The questions people really ask, with a plain answer to each.
-reorgKindNoteFaqDoes=Each Section is one question, written in the asker's words and not yours. It starts with five. Rename each Section to its question, and add or drop as you go.
+reorgKindNoteFaqDoes=Each Section is one question, written in the asker’s words and not yours. It starts with five. Rename each Section to its question, and add or drop as you go.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteFaqDoes=Each Section is one question, written in the asker's words and not yours. It starts with five. Rename each Section to its question, and add or drop as you go.
 reorgKindNoteFaqEg=What a new member of a community garden asks in the first month.
 deckNameRelationshipMap=Relationship Map
 deckRelationshipMapQPrompt=How many people on the map?
@@ -889,10 +995,14 @@ deckNoteLiteratureMapLine=Your sources, grouped by what they are about.
 deckNoteLiteratureMapDoes=One card for each theme. You place your sources on the themes they speak to. The map then shows which themes are crowded, which rest on one source, and where your sources disagree.
 deckNameNarrowMyQuestion=Narrow My Question
 deckNarrowMyQuestionTopicTitle=Topic
-deckNarrowMyQuestionCuriousTitle=What I'm Curious About
+deckNarrowMyQuestionCuriousTitle=What I’m Curious About
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> deckNarrowMyQuestionCuriousTitle=What I'm Curious About
 deckNarrowMyQuestionWhoCaresTitle=Who Cares
 deckNarrowMyQuestionOneQuestionTitle=One Question I Can Answer
-deckNarrowMyQuestionFindOutTitle=How I'd Find Out
+deckNarrowMyQuestionFindOutTitle=How I’d Find Out
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> deckNarrowMyQuestionFindOutTitle=How I'd Find Out
 deckNoteNarrowMyQuestionLine=From a big topic to one question you can answer.
 deckNoteNarrowMyQuestionDoes=Five cards that shrink a subject step by step, until it fits the time and the pages you have. Most stuck papers are stuck at the first or second card.
 deckNamePitchStory=Pitch Story
@@ -925,8 +1035,12 @@ deckMemoryMapOptThree=Three
 deckMemoryMapOptFive=Five
 deckMemoryMapOptSeven=Seven
 deckMemoryMapMemoryTitle=Memory
-deckNoteMemoryMapLine=One card for each memory, with what you're not sure of.
-deckNoteMemoryMapDoes=A memoir is built from memories, and memory fills its own gaps. Marking what you are sure of and what you aren't keeps the writing honest. It often shows where the story is.
+deckNoteMemoryMapLine=One card for each memory, with what you’re not sure of.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> deckNoteMemoryMapLine=One card for each memory, with what you're not sure of.
+deckNoteMemoryMapDoes=A memoir is built from memories, and memory fills its own gaps. Marking what you are sure of and what you aren’t keeps the writing honest. It often shows where the story is.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> deckNoteMemoryMapDoes=A memoir is built from memories, and memory fills its own gaps. Marking what you are sure of and what you aren't keeps the writing honest. It often shows where the story is.
 deckNameSourceMap=Source Map
 deckSourceMapQPrompt=How many sources to start with?
 deckSourceMapOptThree=Three
@@ -978,7 +1092,9 @@ helpCoverNarrowMyQuestion=From a big topic to one question you can answer.
 helpCoverPitchStory=A pitch told as a short story: the trouble, the timing, the answer, the proof, the ask.
 helpCoverLogicModel=The chain from what you put in to what changes.
 helpCoverInterviewNotes=One card for each person you spoke to.
-helpCoverMemoryMap=One card for each memory, with what you're not sure of.
+helpCoverMemoryMap=One card for each memory, with what you’re not sure of.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> helpCoverMemoryMap=One card for each memory, with what you're not sure of.
 helpCoverSourceMap=Who told you what, and who can back it up.
 helpCoverFactCheckLedger=Every claim in the piece, and what proves it.
 helpCoverCollectionOrder=Your poems laid out, so you can try a different order.
@@ -1017,7 +1133,9 @@ reorgColourScheme=Scheme
 reorgSchemeDefault=Default
 reorgSchemeMuted=Muted
 reorgSchemeVivid=Vivid
-reorgSchemeLine=Changes every Part's colors.
+reorgSchemeLine=Changes every Part’s colors.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgSchemeLine=Changes every Part's colors.
 reorgColourThisPart=This Part
 reorgColourCustom=+ Custom…
 reorgColourHex=Hex Color
@@ -1158,8 +1276,12 @@ tutorNotesTitle=Notes on file
 tutorNotesNote=Kept only when you say yes. Change or wipe them any time.
 tutorNotesEmpty=Nothing on file.
 tutorNotesLoading=Loading…
-tutorNotesError=Couldn't load your notes.
-tutorNotesFailed=That didn't go through. Nothing was changed.
+tutorNotesError=Couldn’t load your notes.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> tutorNotesError=Couldn't load your notes.
+tutorNotesFailed=That didn’t go through. Nothing was changed.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> tutorNotesFailed=That didn't go through. Nothing was changed.
 tutorNotesAddPlaceholder=Add a note about your writing
 tutorNotesKindLabel=Kind of note
 tutorNotesKindTendency=Tendency
@@ -1170,7 +1292,9 @@ tutorNotesProposed=Keep this note on file?
 tutorNotesYes=Yes, keep it
 tutorNotesNo=No
 tutorNotesWipe=Wipe all notes
-tutorNotesWipeAsk=Wipe every note? This can't be undone.
+tutorNotesWipeAsk=Wipe every note? This can’t be undone.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> tutorNotesWipeAsk=Wipe every note? This can't be undone.
 tutorNotesWipeYes=Wipe them
 # THE FLOURISH NOTICE AND FLUX'S SWITCH (the Wrizors' spec draft 2 §2, §4.1, §6; ruled Nov 26)
 modeNoticeOn=The Rhizome is on
@@ -1267,9 +1391,13 @@ mobileDocNoBoard@flux=This Doc has no Circuit yet
 # INK (Fable, Dec 4, 11:12 am): a picture dropped or pasted onto a Board
 boardPictureSignIn=Sign in to add pictures.
 boardPictureTooLarge=That picture is over 10 MB.
-boardPictureFull=There's no room for more pictures.
+boardPictureFull=There’s no room for more pictures.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> boardPictureFull=There's no room for more pictures.
 boardPictureOnly=Only pictures can be added here for now.
-boardPictureFailed=That couldn't be added.
+boardPictureFailed=That couldn’t be added.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> boardPictureFailed=That couldn't be added.
 boardPictureTooMany=Add up to 10 at a time.
 # GLITCH v2 (FIX, Nov 26): Docs › Session's rows for Flux (src/reorg/session/SessionGroup.tsx)
 sessionMeterStyle=Meter style
@@ -1333,7 +1461,9 @@ writeLeave=Leave {mode}
 sessionTears=Screen tears
 sessionTearsHint=Bands that tear across the screen while you are still.
 # THE FIRST-OPEN CHOOSER (FIX, Nov 30; flourish-v3 section 4, components/ThemeChooser.tsx): Wrizo's plain voice, the same in every theme
-chooserHead=Pick where you'll write.
+chooserHead=Pick where you’ll write.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> chooserHead=Pick where you'll write.
 chooserBody=Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.
 chooserStart=Start in {name}
 chooserReward=Wrizo rewards writing.
@@ -1457,7 +1587,9 @@ guideProjBoardSketches=Sketches
 guideProjBoardFifteenBeats=Fifteen Beats
 guideProjBoardMemoryMap=Memory Map
 guideProjBoardGrant=Grant
-guideProjBoardFunder=Funder's Guidelines
+guideProjBoardFunder=Funder’s Guidelines
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjBoardFunder=Funder's Guidelines
 templGroup=Title Templates
 templManuscript=Manuscript
 templBookTitle=Book Title
@@ -1515,11 +1647,15 @@ guideProjAnsHour=Hour
 guideProjInvestigation=Investigation
 guideProjWhyInvestigation=Reporting where every claim has to be proved before it runs.
 guideProjColumn=Column
-guideProjWhyColumn=A regular column, piece by piece, with next week's ideas kept beside it.
+guideProjWhyColumn=A regular column, piece by piece, with next week’s ideas kept beside it.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjWhyColumn=A regular column, piece by piece, with next week's ideas kept beside it.
 guideProjCourse=Course I Teach
 guideProjWhyCourse=A course you teach: the syllabus first, then one plan for each week.
 guideProjTvSeries=TV Series
-guideProjWhyTvSeries=A series bible and a pilot script, with the season's arc on a Board.
+guideProjWhyTvSeries=A series bible and a pilot script, with the season’s arc on a Board.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjWhyTvSeries=A series bible and a pilot script, with the season's arc on a Board.
 guideProjShow=Show
 guideProjWhyShow=A podcast or video series made episode by episode, with a Board of ideas for the next ones.
 guideProjPoetryCollection=Poetry Collection
@@ -1671,7 +1807,9 @@ settingsDownloadFailed=That did not work, and nothing was changed. Try again whe
 settingsDeleteFailed=That did not work. Your account is still here.
 # TRUST T5 (Fable, Dec 1, 3:26 and 3:40 pm): forgot-password and choose-a-new-password, two faces of the sign-in pop-out
 authForgot=Forgot your password?
-authForgotHeading=Let's get you back in.
+authForgotHeading=Let’s get you back in.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> authForgotHeading=Let's get you back in.
 authForgotSub=Type your email and we will send you a way to choose a new password.
 authForgotSend=Email me
 authForgotSent=If that address has an account, an email is on its way. It works for an hour.
@@ -1995,7 +2133,9 @@ guideProjCardTtPromises=Promises Made
 guideProjCardTtPromisesQ=What did you tell the players would matter?
 guideProjCardTtClocks=Clocks Ticking
 guideProjCardTtClocksQ=What happens if the party does nothing?
-guideProjCardTtScenes=Tonight's Scenes
+guideProjCardTtScenes=Tonight’s Scenes
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjCardTtScenes=Tonight's Scenes
 guideProjCardTtEncounters=Encounters
 guideProjCardTtSecrets=Secrets and Clues
 guideProjCardTtLoose=Loose Ends From Last Time
@@ -2003,7 +2143,9 @@ guideProjCardTtLoose=Loose Ends From Last Time
 reorgKindNoteSessionNotesDoes=When a session is worth telling, open it in Session Notes and use Session to Story.
 reorgStoryOpen=Session to Story
 reorgStoryTitle=Make a chapter from this session
-reorgStoryLine=A new Page, "{name}", with a Plan of questions to ask these notes.
+reorgStoryLine=A new Page, “{name}”, with a Plan of questions to ask these notes.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgStoryLine=A new Page, "{name}", with a Plan of questions to ask these notes.
 reorgStoryNote=Moves nothing. Writes nothing for you. Your notes stay here.
 reorgStoryMake=Make Chapter
 reorgStoryChapter=Chapter
@@ -2013,7 +2155,9 @@ reorgStoryMade=Chapter made from your session.
 reorgStoryQ1=Whose eyes is this chapter in?
 reorgStoryQ2=What did the table decide that a reader must feel as a choice?
 reorgStoryQ3=What happens off the dice?
-reorgStoryQ4=What does the reader know that the characters don't?
+reorgStoryQ4=What does the reader know that the characters don’t?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgStoryQ4=What does the reader know that the characters don't?
 reorgStoryQ5=Where does the chapter end?
 reorgStoryH1=One of the party, someone they met, or someone watching?
 reorgStoryH2=Name the decision, and what it cost.
@@ -2025,15 +2169,21 @@ guideProjRoomNew=new
 guideProjRoomTtLine=for game masters, campaigns and one-shots
 guideProjRoomTtFoot=No rules, monsters or settings from any published game.
 guideProjRoomTtTip=When a session is worth telling, open it in Session Notes and use {name}.
-guideProjRoomTtBible=The world in brief, the tone, the lines you won't cross
+guideProjRoomTtBible=The world in brief, the tone, the lines you won’t cross
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjRoomTtBible=The world in brief, the tone, the lines you won't cross
 guideProjRoomTtNotes=One Section per session, dated
-guideProjRoomTtRules=Your table's rulings, kept in one place
+guideProjRoomTtRules=Your table’s rulings, kept in one place
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjRoomTtRules=Your table's rulings, kept in one place
 guideProjRoomTtHandout=What the players know, ready to print
 guideProjRoomTtWorld=Cultures, history, gods, from the World decks
 guideProjRoomTtPeople=Player characters, the cast you run, factions
 guideProjRoomTtPlaces=Towns, roads, dungeons
 guideProjRoomTtThreads=Open plots, promises made, clocks ticking
-guideProjRoomTtPrep=Tonight's scenes, encounters, secrets
+guideProjRoomTtPrep=Tonight’s scenes, encounters, secrets
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjRoomTtPrep=Tonight's scenes, encounters, secrets
 tagPickerLabel=Your tags
 tagPickerNew=New Tag
 tagPickerHint=Tab picks · Space keeps typing
@@ -2167,7 +2317,9 @@ myPresetSumAsk={n} rows with your questions
 myPresetSumAskOne=1 row with your questions
 myPresetSumColours={n} Part colors
 myPresetSumColourOne=1 Part color
-myPresetNone=No presets yet. Save one from a doc's Plan tab.
+myPresetNone=No presets yet. Save one from a doc’s Plan tab.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> myPresetNone=No presets yet. Save one from a doc's Plan tab.
 myPresetNoMatch=No preset by that name.
 myPresetFilled={n} rows added from “{name}”.
 myPresetFilledOne=1 row added from “{name}”.
@@ -2328,7 +2480,9 @@ guideProjRoomNovPage=Front matter and chapters, one Section each
 guideProjRoomNovCast=Wants, wounds, voices, and who they are to each other
 guideProjRoomScrLine=for feature films, act by act
 guideProjRoomScrPage=Your script, in four acts
-guideProjRoomScrBeats=The film's turns in order: the script's Plan
+guideProjRoomScrBeats=The film’s turns in order: the script’s Plan
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjRoomScrBeats=The film's turns in order: the script's Plan
 guideProjRoomSerLine=for stories told in installments
 guideProjRoomSerEpisode=One installment; each new one is its own Page
 guideProjRoomSerBible=What stays true: world, cast, timeline, open threads
@@ -2394,8 +2548,12 @@ analyzeBareOne=Plan row with no Part
 analyzeBareMany=Plan rows with no Part
 analyzeStrayOne=Part with no Plan row
 analyzeStrayMany=Parts with no Plan row
-analyzeQuestions=Wrizo's questions
-analyzeQuestionsOff=Wrizo's questions · AI is off
+analyzeQuestions=Wrizo’s questions
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> analyzeQuestions=Wrizo's questions
+analyzeQuestionsOff=Wrizo’s questions · AI is off
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> analyzeQuestionsOff=Wrizo's questions · AI is off
 analyzeNumbers=One,Two,Three,Four,Five,Six,Seven,Eight,Nine,Ten
 analyzeAskBareOne={n} row in the Plan has no Part yet. Does the book need it next?
 analyzeAskBareMany={n} rows in the Plan have no Part yet. Which of them does the book need next?
@@ -2432,7 +2590,9 @@ supportCopyTooBig=This is too large to send.
 supportCopyFailed=Not sent. Nothing was kept.
 graftNoBoards=No boards here yet.
 guideProjRoomWbLine=for building a world beside its stories
-guideProjRoomWbBible=The world's facts, one Section each
+guideProjRoomWbBible=The world’s facts, one Section each
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjRoomWbBible=The world's facts, one Section each
 guideProjRoomWbWorld=Rules, history, places and peoples, a Card each
 guideProjRoomWbTimeline=What happened, in order
 guideProjRoomBsLine=for several books in one world
@@ -2473,7 +2633,9 @@ guideProjRoomGrBoard=The case, point by point
 guideProjRoomGrFunder=What the funder asked for, in their words
 guideProjRoomCrsLine=for a course, week by week
 guideProjRoomCrsSyllabus=What the course is, and what it asks
-guideProjRoomCrsWeek=One week's plan: goal, activity, check
+guideProjRoomCrsWeek=One week’s plan: goal, activity, check
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjRoomCrsWeek=One week's plan: goal, activity, check
 guideProjRoomCrsHandouts=What your students get
 guideProjRoomTvLine=for a series and its pilot
 guideProjRoomTvBible=The world, the cast and the seasons
@@ -2488,7 +2650,9 @@ guideProjRoomNfInterviews=What each person told you
 guideProjRoomBpLine=for a proposal and what backs it
 guideProjRoomBpProposal=The problem, the approach and the price
 guideProjRoomBpCase=One time you did it, and the result
-guideProjRoomBpBoard=The proposal's parts, a question each
+guideProjRoomBpBoard=The proposal’s parts, a question each
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjRoomBpBoard=The proposal's parts, a question each
 guideProjRoomBkLine=for what an editor asks to see
 guideProjRoomBkProposal=Overview, reader, outline and the rest
 guideProjRoomBkSample=The chapter that shows how it reads
@@ -2505,9 +2669,13 @@ guideProjRoomNlIssue=One issue; each new one is its own Page
 guideProjRoomNlIdeas=What might go in the next issue
 guideProjRoomColLine=for a regular column
 guideProjRoomColPage=One piece: hook, point, turn, landing
-guideProjRoomColIdeas=Next week's ideas
+guideProjRoomColIdeas=Next week’s ideas
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjRoomColIdeas=Next week's ideas
 guideProjRoomShLine=for a podcast or video series
-guideProjRoomShEpisode=One episode's running order
+guideProjRoomShEpisode=One episode’s running order
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> guideProjRoomShEpisode=One episode's running order
 guideProjRoomShIdeas=Ideas for the next episodes
 guideProjRoomStoLine=for stories that belong together
 guideProjRoomStoPage=Your stories, one Section each
@@ -2570,7 +2738,9 @@ settingsFadeMenus=Fade the menus while I type
 # PARKED (POLISH, Dec 19; Nick's 8): reorgDocSectionSetup=Section Setup
 reorgDocSectionSetup=Section Settings
 reorgSetupSameAsPage=Same as the Page
-reorgSetupBackToPage=Back to the Page's
+reorgSetupBackToPage=Back to the Page’s
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgSetupBackToPage=Back to the Page's
 # TRUST, Dec 19 (Fable, 12:56 pm; Nick approved, 12:54 pm): the Pages pop-out's acts, Move, Copy To, Add to This Project, and their confirms
 pageActMove=Move {name}
 pageActCopy=Copy {name} To…
@@ -2644,14 +2814,18 @@ inkPictureOnly=Choose a JPEG, PNG or WebP picture.
 inkPictureFailed=That picture could not be read.
 inkPictureSample=The picture. Click to take a color.
 themesMenusOnPage=Menus on the Page
-themesMenusOnPageHint=the menus open from the page's edges; the stars and glints stop being doors
+themesMenusOnPageHint=the menus open from the page’s edges; the stars and glints stop being doors
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> themesMenusOnPageHint=the menus open from the page's edges; the stars and glints stop being doors
 themesMenusLaidOut=Menus Laid Out as in Arbor and Machina
 themesMenusLaidOutHint=each menu stands beside the page, its folds in the same places, top to bottom
 typeSizeWord=Size
 deleteDialogConfirmTrash=Trash
 deleteDialogConfirmRemove=Remove
 # A SCRIPT'S TEXT TAB (SCRIPT, Dec 22; components/Sliver.tsx): the one line where a theme's tab held only Page Settings, which a script reads none of
-scriptLayoutNote=A script's layout follows its format. Nothing to set here.
+scriptLayoutNote=A script’s layout follows its format. Nothing to set here.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> scriptLayoutNote=A script's layout follows its format. Nothing to set here.
 # STYLE ON A PAPER AND AN ARTICLE (POLISH, Dec 22; reorg/StyleSection.tsx): where a page number stands, and the guide's hold on the rows
 styleNumbersOff=Off
 styleNumbersFoot=Foot
@@ -2888,7 +3062,9 @@ storyNamesOffer=“{word}” {n} Times. Count Them Too
 storyNamesOfferOne=“{word}” 1 Time. Count It Too
 storyBibleOffer=“{word}” in {n} Scenes. Count Them Too
 storyBibleOfferOne=“{word}” in 1 Scene. Count It Too
-storyNamesTaken=“{word}” is on {name}'s Card now.
+storyNamesTaken=“{word}” is on {name}’s Card now.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> storyNamesTaken=“{word}” is on {name}'s Card now.
 storyNamesUndo=Undo
 # CHECK THIS SCRIPT (NOMAD, Dec 25; reorg/ScriptCheck.tsx)
 scriptCheck=Check This Script
@@ -2988,9 +3164,13 @@ deleteDialogConfirmReplace=Replace
 # POLISH, Dec 23 (page numbers S2, the seam in Revise; Nick, Dec 19: in Draft the Page Settings fold says where her headers, footers and numbers show)
 reorgSetupSeamShows=Headers, footers and page numbers show on the page in Revise and Publish.
 # RENAME'S LAST LINE (SCRIPT, Dec 23)
-scriptRenameCardAsk=Put {name} on {card}'s Card too?
+scriptRenameCardAsk=Put {name} on {card}’s Card too?
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> scriptRenameCardAsk=Put {name} on {card}'s Card too?
 scriptRenameCardAdd=Add
-scriptRenameCardDone={name} is on {card}'s Card too.
+scriptRenameCardDone={name} is on {card}’s Card too.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> scriptRenameCardDone={name} is on {card}'s Card too.
 # THE SCENES TAB (SCRIPT, Dec 23)
 scriptNewScene=New Scene
 scriptNewAct=New Act
@@ -3074,18 +3254,30 @@ exportMakesPdf=A PDF, Ready To Send or Print
 exportMakesHtml=A Web Page, Ready To Post
 exportMakesMd=Markdown, Ready for Other Writing Apps
 exportMakesTxt=Plain Text, Words Only
-exportCarriesDocx=Your Words and Their Formatting · Your Drawing · Notes · Page Settings and Part Settings · Your Page's Font · Plan, Sources and Comments, If Ticked
-exportCarriesPdf=Your Words and Their Formatting · Your Drawing · Notes · Page Settings and Part Settings · Your Page's Font · Plan and Sources, If Ticked
+exportCarriesDocx=Your Words and Their Formatting · Your Drawing · Notes · Page Settings and Part Settings · Your Page’s Font · Plan, Sources and Comments, If Ticked
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> exportCarriesDocx=Your Words and Their Formatting · Your Drawing · Notes · Page Settings and Part Settings · Your Page's Font · Plan, Sources and Comments, If Ticked
+exportCarriesPdf=Your Words and Their Formatting · Your Drawing · Notes · Page Settings and Part Settings · Your Page’s Font · Plan and Sources, If Ticked
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> exportCarriesPdf=Your Words and Their Formatting · Your Drawing · Notes · Page Settings and Part Settings · Your Page's Font · Plan and Sources, If Ticked
 exportCarriesHtml=Your Words and Their Formatting · Your Drawing · Notes · Plan and Sources, If Ticked
 exportCarriesMd=Your Words and Their Markdown Marks · Notes · Plan and Sources, If Ticked
 exportCarriesTxt=Your Words · Notes · Plan and Sources, If Ticked
 exportLeavesDocx=Highlights and Feedback
 exportLeavesPdf=Highlights, Comments and Feedback
-exportLeavesHtml=Highlights, Comments and Feedback · Your Page's Font · Page Settings
-exportLeavesMd=Your Drawing · Highlights, Comments and Feedback · Your Page's Font · Page Settings
+exportLeavesHtml=Highlights, Comments and Feedback · Your Page’s Font · Page Settings
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> exportLeavesHtml=Highlights, Comments and Feedback · Your Page's Font · Page Settings
+exportLeavesMd=Your Drawing · Highlights, Comments and Feedback · Your Page’s Font · Page Settings
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> exportLeavesMd=Your Drawing · Highlights, Comments and Feedback · Your Page's Font · Page Settings
 exportLeavesTxt=Your Drawing · Highlights, Comments and Feedback · Formatting · Page Settings
-exportLooksDocx=Letter Pages in Your Page's Font, or Times New Roman
-exportLooksPdf=Letter Pages in Your Page's Font, or Courier Prime
+exportLooksDocx=Letter Pages in Your Page’s Font, or Times New Roman
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> exportLooksDocx=Letter Pages in Your Page's Font, or Times New Roman
+exportLooksPdf=Letter Pages in Your Page’s Font, or Courier Prime
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> exportLooksPdf=Letter Pages in Your Page's Font, or Courier Prime
 exportLooksHtml=One Column in Georgia, or the Font You Pick, With No Pages
 exportLooksMd=Your Words With Marks Like ** and #
 exportLooksTxt=Your Words, Plain
@@ -3670,7 +3862,9 @@ wordsPresetName=Words
 wordsPresetLine=The words your world made up.
 worldKindWord=Word
 wordFieldMeans=What It Means
-wordFieldSaid=How It's Said
+wordFieldSaid=How It’s Said
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> wordFieldSaid=How It's Said
 wordFieldWhose=Whose Word
 openWordAlso=Another form of it?
 openWordMeans=What is it, to them?
@@ -3753,11 +3947,17 @@ exportEpubFor=To Read on a Phone or Kindle
 exportGoEpub=Export E-Book
 # a sentence reads as a sentence (EXPORT; Fable, Dec 26, 4:03 am)
 #   exportNoteEpub=Your Reader's Device Sets Margins, Page Numbers and Headers, and the Rest Unless You Pick It.
-exportNoteEpub=Your reader's device sets the margins, page numbers and headers, and the rest unless you pick it.
+exportNoteEpub=Your reader’s device sets the margins, page numbers and headers, and the rest unless you pick it.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> exportNoteEpub=Your reader's device sets the margins, page numbers and headers, and the rest unless you pick it.
 exportMakesEpub=An E-Book, Ready for a Phone or Kindle
 exportCarriesEpub=Your Words and Their Formatting · Your Drawing · Notes · Pictures, Figures and Maps · Title Page · Plan and Sources, If Ticked
-exportLeavesEpub=Highlights, Comments and Feedback · Your Page's Font · Page Settings
-exportLooksEpub=Your Reader's Type, or the Font You Pick, a Section at a Time
+exportLeavesEpub=Highlights, Comments and Feedback · Your Page’s Font · Page Settings
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> exportLeavesEpub=Highlights, Comments and Feedback · Your Page's Font · Page Settings
+exportLooksEpub=Your Reader’s Type, or the Font You Pick, a Section at a Time
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> exportLooksEpub=Your Reader's Type, or the Font You Pick, a Section at a Time
 mobileKeptThere=Kept from Silhouettes. The drawing shows on a computer.
 mobileMapAlt=The Map
 mobileMapOpen=Open the Map
@@ -4641,9 +4841,13 @@ formatThird=A Third Down
 formatFresh=Each Section Starts a New Page
 formatFreshProject=Each Page Starts on Fresh Paper
 formatNote=For this file. Your Pages stay as they are.
-formatStandIn=A PDF can't hold {face}. Times New Roman stands in.
+formatStandIn=A PDF can’t hold {face}. Times New Roman stands in.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> formatStandIn=A PDF can't hold {face}. Times New Roman stands in.
 formatOnlyHere={face} is on your computer only. A reader without it sees another font.
-formatReaders=Your Reader's Own
+formatReaders=Your Reader’s Own
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> formatReaders=Your Reader's Own
 formatBack=As My Pages Have It
 # L123 (Dec 25): the file's paper in the Export window
 formatPaper=Paper
@@ -4670,13 +4874,19 @@ formatSmallCaps=Small Capitals
 # L124 (Dec 26): a printed book's running heads in the Export window
 exportHeadLeft=Left Pages
 exportHeadRight=Right Pages
+# L127 (Dec 26): her tick beside the picked cover, for the PDF
+exportCoverFirst=Cover First
+# L127 (Dec 26): under Page Numbers while off and her Contents gives pages
+exportContentsNumbers=Your Contents lists page numbers.
 # L124 (Dec 26): a screenplay's Scene Numbers in the Export window
 exportSceneNumbers=Scene Numbers
 exportNumbersOff=Off
 exportNumbersLeft=Left
 exportNumbersBoth=Both Sides
 # (Fable, Dec 26: her Export picks stay with the Page)
-formatKept=Kept for this Page's files. Your Pages stay as they are.
+formatKept=Kept for this Page’s files. Your Pages stay as they are.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> formatKept=Kept for this Page's files. Your Pages stay as they are.
 # SAVE A COPY (FIX; Nick's yes, Dec 26): the Saved Copies fold and the copy beside her Page
 savedCopies=Saved Copies
 copyNameHint=Name it, if you like
@@ -4742,21 +4952,33 @@ reorgKindNoteSpeechDoes=It gets to the point early, because nobody can turn back
 reorgKindNoteSpeechEg=A crossing guard speaks at a town meeting about one corner.
 reorgKindNoteToastLine=A minute or two, glass in hand.
 reorgKindNoteToastDoes=Say who you are, tell one story, and lift the glass. The story is about them, not about you.
-reorgKindNoteToastEg=A sister's toast about the year they shared one bicycle.
+reorgKindNoteToastEg=A sister’s toast about the year they shared one bicycle.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteToastEg=A sister's toast about the year they shared one bicycle.
 reorgKindNoteEulogyLine=Words for someone who has died.
-reorgKindNoteEulogyDoes=It doesn't have to cover a whole life. One or two true stories say more than a list of dates, and it is all right to stop, or to read from the page.
-reorgKindNoteEulogyEg=A neighbor remembers the man who mended everybody's fences.
+reorgKindNoteEulogyDoes=It doesn’t have to cover a whole life. One or two true stories say more than a list of dates, and it is all right to stop, or to read from the page.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteEulogyDoes=It doesn't have to cover a whole life. One or two true stories say more than a list of dates, and it is all right to stop, or to read from the page.
+reorgKindNoteEulogyEg=A neighbor remembers the man who mended everybody’s fences.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteEulogyEg=A neighbor remembers the man who mended everybody's fences.
 reorgKindNoteLetterLine=One page to one person.
 reorgKindNoteLetterDoes=It gives the letter a Page and nothing else. Start with the date and their name, and say why you are writing in the first lines.
 reorgKindNoteLetterEg=A tenant writes to a landlord about the heat.
 reorgKindNoteRecipeLine=How to make one dish.
 reorgKindNoteRecipeDoes=A line or two about the dish, what goes in, and the steps in order. Say how it should look or smell at each step, so nobody has to guess.
-reorgKindNoteRecipeEg=A grandmother's lentil soup, with the step she never wrote down.
+reorgKindNoteRecipeEg=A grandmother’s lentil soup, with the step she never wrote down.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteRecipeEg=A grandmother's lentil soup, with the step she never wrote down.
 reorgKindNoteSongLine=Words to be sung: verses, a chorus and a bridge.
-reorgKindNoteSongDoes=The verses move it on. The chorus comes back each time and means a little more. Copy a Section to sing it again, and drop the bridge if the song doesn't want one. (No example, as the Poem has none.)
+reorgKindNoteSongDoes=The verses move it on. The chorus comes back each time and means a little more. Copy a Section to sing it again, and drop the bridge if the song doesn’t want one. (No example, as the Poem has none.)
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteSongDoes=The verses move it on. The chorus comes back each time and means a little more. Copy a Section to sing it again, and drop the bridge if the song doesn't want one. (No example, as the Poem has none.)
 reorgKindNoteResumeLine=One page that gets you the interview.
 reorgKindNoteResumeDoes=The newest job comes first. Under each one, say what you did and what changed because of it, with a number where you have one.
-reorgKindNoteResumeEg=A line cook's resume: two kitchens, a new menu, half the waste.
+reorgKindNoteResumeEg=A line cook’s resume: two kitchens, a new menu, half the waste.
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> reorgKindNoteResumeEg=A line cook's resume: two kitchens, a new menu, half the waste.
 reorgKindNoteResumeMust=Keep it to one page unless you have many years of work behind you.
 reorgKindNotePersonalStatementLine=An essay that goes with an application.
 reorgKindNotePersonalStatementDoes=It tells one thing that happened to you and what it changed, then says why this place is next. One true story does more than a list of everything you have done.
@@ -4781,3 +5003,25 @@ curledOne=Curled 1 quote.
 curledMany=Curled {n} quotes.
 curledNone=No straight quotes on this Page.
 nomadOneSign=Menus
+rowActRoom=Open the Project Room
+rowActRoom@flux=Open the Project Room
+projTrashAskBoth=Send “{name}”, its {p} and {b} to the Trash?
+projTrashAskBoth@flux=Send “{name}”, its {p} and {b} to the Trash?
+projTrashAskOne=Send “{name}” and its {what} to the Trash?
+projTrashAskOne@flux=Send “{name}” and its {what} to the Trash?
+restoreAllOf=Restore All of {name}
+restoreAllOf@flux=Restore All of {name}
+# (TUTOR-B, Dec 26: under an answer, what was read)
+tutorReadNothingNew=Nothing on this Page is new since it last read.
+tutorReadNothingNew@flux=Nothing on this Page is new since it last read.
+tutorReadWhole=It read this whole Page.
+tutorReadWhole@flux=It read this whole Page.
+tutorReadNew=It read the {n} words written since it last read.
+tutorReadNew@flux=It read the {n} words written since it last read.
+tutorReadNewOne=It read the 1 word written since it last read.
+tutorReadNewOne@flux=It read the 1 word written since it last read.
+tutorReadChosen=It read the words you chose.
+tutorReadChosen@flux=It read the words you chose.
+tutorReadChosenAndNew=It read the words you chose, and what is new on the Page.
+tutorReadChosenAndNew@flux=It read the words you chose, and what is new on the Page.
+whoPlaceAbout=What is it like?

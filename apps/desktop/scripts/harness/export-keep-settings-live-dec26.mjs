@@ -59,8 +59,9 @@ try {
     await app.goto('/'); await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
     const doc = await ev(`(() => { const W = window, d = W.wrizoCreateDrawer('The Keeper'), p = W.wrizoCreateBinder('The Long Watch', 'essay', d.id, 'academic');
-      W.wrizoCreateJournalPage({ id: 'loose', text: ${J(TEXT('one'))}, createdAt: '2026-12-26T00:00:01.000Z', origin: 'journal', source: 'page' });
-      W.wrizoCreateJournalPage({ id: 'other', text: ${J(TEXT('two'))}, createdAt: '2026-12-26T00:00:02.000Z', origin: 'journal', source: 'page' });
+      // (loose Pages, never Journal ones: the app's one move sends unfiled Journal Pages to the Trash, and with WS_PLACE=1 it can come after this seed)
+      W.wrizoCreateJournalPage({ id: 'loose', text: ${J(TEXT('one'))}, createdAt: '2026-12-26T00:00:01.000Z', origin: 'loose', source: 'page' });
+      W.wrizoCreateJournalPage({ id: 'other', text: ${J(TEXT('two'))}, createdAt: '2026-12-26T00:00:02.000Z', origin: 'loose', source: 'page' });
       ['The Fog', 'The Lamp'].forEach((name, i) => { W.wrizoCreateJournalPage({ id: 'c' + (i + 1), text: ${J(TEXT('three'))}, createdAt: '2026-12-26T00:00:0' + (3 + i) + '.000Z', origin: 'project', source: 'page', projectId: p.id, orderIndex: i, pageType: 'manuscript' }); W.wrizoPatchEntry('c' + (i + 1), { pageSettings: { name } }); });
       W.wrizoFlushNow(); return p.id; })()`);
     await ev("window.wrizoTheme.set('machina'); window.machina2Clock?.('23:00'); null");
@@ -70,7 +71,9 @@ try {
     const before = await entry('loose'), otherWas = J(await entry('other'));
     const up = await open();
     const r1 = await rows();
-    ok('S1 premise: a Page that never chose opens as the Page has it, and the line says her picks are kept', up && !r1.back && r1.paper === 'letter' && r1.note === "Kept for this Page's files. Your Pages stay as they are." && !before.pageSettings?.export?.picks, { up, r1, before: before.pageSettings });
+    ok('S1 premise: a Page that never chose opens as the Page has it, and the line says her picks are kept', up && !r1.back && r1.paper === 'letter' && r1.note === "Kept for this Page’s files. Your Pages stay as they are." && !before.pageSettings?.export?.picks, { up, r1, before: before.pageSettings });
+    // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+    //> ok('S1 premise: a Page that never chose opens as the Page has it, and the line says her picks are kept', up && !r1.back && r1.paper === 'letter' && r1.note === "Kept for this Page's files. Your Pages stay as they are." && !before.pageSettings?.export?.picks, { up, r1, before: before.pageSettings });
 
     await press(`${W} [data-format-face]`, 700); await press(`${W} [data-format-faces] [data-format-pick="Lora"]`, 600);
     await press(`${W} [data-format-paper]`, 600); await press(`${W} [data-format-papers] [data-format-pick="a4"]`, 600);
