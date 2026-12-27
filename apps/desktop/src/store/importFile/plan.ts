@@ -10,6 +10,7 @@ import { writeNotes, type Note as PageNote } from '../../reorg/footnotes';
 import { wordCount } from '../wordCount';
 import { specialName } from '../../reorg/docKinds';
 import { Refusal, type Behind, type Block, type Bullet, type Para, type Picture, type ReadFile, type Run, type Table } from './types';
+import { titleAsName } from './titleName';
 
 export interface PlanPicture { data: Uint8Array; type: string; w: number; h: number; caption: string; note: string; alt: string }
 /** `text` holds a line `\u0001n\u0001` where `pictures[n]` goes (store/importFile/make.ts writes the picture's line there once the file is kept). */
@@ -451,8 +452,7 @@ export function planImport(file: ReadFile, fileName: string, opts: { keepPicture
   // every word that comes in, the names among them: a chapter's heading is a Section's name now, and a title read from the file is the Doc's
   const words = inPages + named + (title !== null ? wordCount(title) : 0);
   const name = fileName.replace(/\.[A-Za-z0-9]{1,5}$/, '');
-  // the new Page's name as it starts (Fable, Dec 27): the title on her Title Page, else the file's name. Capitals that only say the file's name keep the file's letters, as a screenplay's do
+  // the new Page's name as it starts (Fable, Dec 27): the title on her Title Page, else the file's name (capitals as a title has them: titleName.ts)
   const head = front ? titleOn(front.at) : null;
-  const called = head && !(head === head.toUpperCase() && head.toLowerCase() === name.toLowerCase()) ? head : name;
-  return { fileName, title: title ?? read.title ?? called, sections, words, tables, pictures, notes, behind: { ...read.behind, pictures: read.behind.pictures + gone }, tracked: read.tracked, spaced };
+  return { fileName, title: title ?? read.title ?? (head ? titleAsName(head, name) : name), sections, words, tables, pictures, notes, behind: { ...read.behind, pictures: read.behind.pictures + gone }, tracked: read.tracked, spaced };
 }

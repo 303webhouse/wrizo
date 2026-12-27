@@ -29,7 +29,7 @@ const ts = require('typescript');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15', 'H16', 'H17'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15', 'H16', 'H17', 'H18'];
 const checks = new Map();
 const ok = (name, wrong) => { const pass = !wrong.length; checks.set(name, pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ` | ${wrong.join(' · ')}`)); };
 const check = async (name, run) => { try { ok(name, (await run()).filter(Boolean)); } catch (e) { ok(name, [String((e && e.why) || (e && e.stack) || e).slice(0, 600)]); } };
@@ -164,8 +164,26 @@ await check('H17', async () => {
     await called('Draft.docx', [[T.toUpperCase(), mid], [by, mid]]),
     await called('Draft 3 FINAL (2).docx', [[T, mid], ['Second draft', {}]]),
   ];
-  const want = [T, T, T, T, T.toUpperCase(), 'Draft 3 FINAL (2)'];
+  // SUPERSEDED (EXPORT, Dec 27; Fable, 3:10 am: a title typed all in capitals is offered as a title has its capitals). As it stood:
+  //> const want = [T, T, T, T, T.toUpperCase(), 'Draft 3 FINAL (2)'];
+  const want = [T, T, T, T, T, 'Draft 3 FINAL (2)'];
   return [J(got) === J(want) ? null : `names ${J(got)}`];
+});
+await check('H18', async () => {
+  // (Fable, Dec 27, 3:10: "THE LOW WATER WALL" is offered as "The Low Water Wall"; one word and the letters of a name stay as typed)
+  const mid = { center: true };
+  const rows = [
+    ['THE LOW WATER WALL', 'The Low Water Wall'], ['EXODUS', 'EXODUS'], ['NATO', 'NATO'], ['THE UFO FILES', 'The UFO Files'], ['TALES OF THE CITY', 'Tales of the City'],
+    ['HENRY VIII', 'Henry VIII'], ['MR. AND MRS. SMITH', 'Mr. and Mrs. Smith'], ['DUNE: THE SEQUEL', 'Dune: The Sequel'], ["THE KING'S SPEECH", "The King's Speech"],
+    ['THE 39TH STEP', 'The 39th Step'], ["O'BRIEN AT THE WELL-KNOWN WALL", "O'Brien at the Well-Known Wall"],
+  ];
+  const got = [];
+  for (const [T] of rows) got.push((await read('capitals ' + T, 'Draft.docx', H.front([[T, mid], [`by ${H.AUTHOR}`, mid], [null]]))).title);
+  const script = await read('capitals script', 'draft.fountain', new TextEncoder().encode('Title: THE LOW WATER WALL\nAuthor: R. Alder\n\nINT. HALL - DAY\n\nShe waits.\n'));
+  return [
+    J(got) === J(rows.map((r) => r[1])) ? null : `names ${J(got)}`,
+    script.name === 'The Low Water Wall' && script.title?.title === 'THE LOW WATER WALL' ? null : `script ${J(script.name)} ${J(script.title?.title)}`,   // (her Title Page keeps her capitals)
+  ];
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;

@@ -8,6 +8,7 @@ import { characterKey } from '../../scriptNames';
 import type { TitleSheetFields } from '../../titlePage';
 import { QUICK_MAX } from '../../../reorg/docKinds';
 import type { ScriptBehind, ScriptRead, ScriptSection } from './types';
+import { titleAsName } from '../titleName';
 
 /** The most Sections an import makes at once (as Quick Preset makes); acts past it stand in the last. */
 export const MOST_SECTIONS = QUICK_MAX;
@@ -21,9 +22,9 @@ export interface ScriptPlan {
 
 export function planScript(read: ScriptRead, fileName: string): ScriptPlan {
   const base = fileName.replace(/\.[^.]+$/, '').trim() || fileName;
-  const titled = read.title?.title ?? '';
-  // a title page typed all in capitals that says the file's own name (our own .fdx): the file's name keeps her capitals
-  const name = titled && !(titled === titled.toUpperCase() && titled.toLowerCase() === base.toLowerCase()) ? titled : base;
+  const titled = (read.title?.title ?? '').replace(/\s+/g, ' ').trim();
+  // her title page's title names the Doc, its capitals as a title has them (../titleName.ts)
+  const name = titled ? titleAsName(titled, base) : base;
   let parts: ScriptSection[] = read.sections;
   const merged = Math.max(0, parts.length - MOST_SECTIONS);
   if (merged) parts = [...parts.slice(0, MOST_SECTIONS - 1), { name: parts[MOST_SECTIONS - 1].name, lines: parts.slice(MOST_SECTIONS - 1).flatMap((s) => s.lines) }];
