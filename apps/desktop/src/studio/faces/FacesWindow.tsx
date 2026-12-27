@@ -239,7 +239,7 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
                     const name = now.id === 'weight' ? t(c.name as DeskTermId) : c.name;
                     return <button key={`${now.id}-${c.key}`} type="button" className="wz-faces-face" data-faces-pick={c.key} tabIndex={i === on ? 0 : -1} aria-pressed={c.on} aria-label={name} title={name}
                       onClick={() => { setWho(c.who); setChosen((h) => ({ ...h, ...c.set })); }}>
-                      <span className="wz-faces-pic"><Face who={c.who} light={light} hand={hand} whole={look === 'whole'} cut={look === 'whole' ? now.cut ?? null : null} near={nearBox} zoom={look === 'face' ? now.close ?? null : null} top={tall} /></span>
+                      <span className="wz-faces-pic" data-faces-shows={(c.on ? who.extras : c.who.extras)?.join(' ') || undefined}><Face who={c.on ? who : c.who} light={light} hand={hand} whole={look === 'whole'} cut={look === 'whole' ? now.cut ?? null : null} near={nearBox} zoom={look === 'face' ? now.close ?? null : null} top={tall} /></span>
                       <span className="wz-faces-name" aria-hidden="true">{name}</span>
                     </button>;
                   })}
