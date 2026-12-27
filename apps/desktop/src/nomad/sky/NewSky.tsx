@@ -10,7 +10,7 @@ import { goalSeed } from '../progressMath';
 import { useRoom } from '../SkyLayer';
 import { figureNamed } from './choose';
 import { measure, menusOpen } from './ground';
-import { between, figureStars, HUES, mapOf, outBy, place, type Box, type Ground, type MapStar, type Placed, type Pt, type Sky } from './map';
+import { between, figureStars, HUES, mapOf, nameAt, outBy, place, type Box, type Ground, type MapStar, type Placed, type Pt, type Sky } from './map';
 import { setStanding, useShown, useStanding } from './skyStore';
 
 // THE NIGHT SHE WRITES (Nick, Dec 26, 6:02 pm). Stars of every brightness and hue come out over her goal, the constellation's own hidden among them (sky/map.ts). At the goal it shows itself in brass, briefly; then the outline goes, and with it every star that was not part
@@ -34,13 +34,13 @@ function Star({ s, cls, late = 0, off }: { s: Sky; cls?: string; late?: number; 
 }
 
 /** A constellation's lines in brass, its stars lit, its name under it. */
-export function Outline({ p, title, kind }: { p: { seed: string; at: readonly Pt[]; edges: readonly [number, number][] }; title: string; kind: 'goal' | 'shown' | 'lit' }) {
-  const low = Math.max(...p.at.map((q) => q[1])), mid = (Math.min(...p.at.map((q) => q[0])) + Math.max(...p.at.map((q) => q[0]))) / 2;
+export function Outline({ g, p, title, kind }: { g: Ground; p: { seed: string; at: readonly Pt[]; edges: readonly [number, number][] }; title: string; kind: 'goal' | 'shown' | 'lit' }) {
+  const [x, y] = nameAt(g, p.at, title);
   return (
     <g className="nomad-lines" data-kind={kind} data-outline={p.seed}>
       {p.edges.map(([a, b], i) => { const [x1, y1, x2, y2] = between(p.at[a]!, p.at[b]!, 6); return <line key={i} pathLength={1} style={{ '--leg': i / p.edges.length } as CSSProperties} x1={x1} y1={y1} x2={x2} y2={y2} />; })}
       {p.at.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={2} />)}
-      <text x={mid} y={low + 24}>{title}</text>
+      <text x={x} y={y}>{title}</text>
     </g>
   );
 }
@@ -52,9 +52,9 @@ export function NewSky() {
   // the window, measured when the land is laid (never while she writes)
   const [ground, setGround] = useState<Ground | null>(null), [words, setWords] = useState<Box | null>(null);
   useEffect(() => {
-    const read = (): void => { const g = measure(); setWords(g.page); setGround((was) => (was && was.w === g.w && was.h === g.h && (menusOpen() || same(was.page, g.page)) ? was : g)); };
-    const soon = window.setTimeout(read, 160); document.addEventListener('wz-nomad-laid', read);
-    return () => { window.clearTimeout(soon); document.removeEventListener('wz-nomad-laid', read); };
+    const read = (): void => { const g = measure(); setWords(g.page); setGround((was) => (was && was.w === g.w && was.h === g.h && was.signed === g.signed && (menusOpen() || same(was.page, g.page)) ? was : g)); };
+    const soon = window.setTimeout(read, 160); document.addEventListener('wz-nomad-laid', read); document.addEventListener('wz-nomad-sign', read);   // (her floating sign comes a moment after the Page: measured without it, a star lay under it)
+    return () => { window.clearTimeout(soon); document.removeEventListener('wz-nomad-laid', read); document.removeEventListener('wz-nomad-sign', read); };
   }, [pageId, room]);
 
   // the goal just reached, once; or one she asked to see again (Customize Nomad, Look up)
@@ -110,8 +110,8 @@ export function NewSky() {
       <defs>{HUES.map((c, i) => <radialGradient key={c} id={`nomad-hue-${i}`}><stop offset="0" stopColor={c} stopOpacity=".85" /><stop offset=".16" stopColor={c} stopOpacity=".34" /><stop offset=".45" stopColor={c} stopOpacity=".09" /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient>)}</defs>
       {now.slice(0, out).map((s, i) => <Star key={`${live}:${i}`} s={s} cls={i >= from ? 'nomad-s-new' : undefined} late={i >= from ? Math.min(3, (i - from) * 0.26) : 0} off={inside(words, s.x, s.y)} />)}
       {ending.map((s, i) => <Star key={`end:${i}`} s={s} cls={s.i < 0 || !kept.some((k) => k.seed === moment!.seed) ? 'nomad-s-gone' : 'nomad-s-stays'} off={inside(words, s.x, s.y)} />)}
-      {at && <Outline key={`${moment!.seed}:${moment!.at}`} p={lines(at)} title={at.f.title} kind="goal" />}
-      {able.filter((k) => k.lit || k.seed === shown).map((k) => { const p = standing.get(k.seed); return p && k.seed !== moment?.seed ? <Fragment key={k.seed}><Outline p={lines(p)} title={p.f.title} kind={k.lit ? 'lit' : 'shown'} /></Fragment> : null; })}
+      {at && <Outline key={`${moment!.seed}:${moment!.at}`} g={ground} p={lines(at)} title={at.f.title} kind="goal" />}
+      {able.filter((k) => k.lit || k.seed === shown).map((k) => { const p = standing.get(k.seed); return p && k.seed !== moment?.seed ? <Fragment key={k.seed}><Outline g={ground} p={lines(p)} title={p.f.title} kind={k.lit ? 'lit' : 'shown'} /></Fragment> : null; })}
     </svg>
   );
 }

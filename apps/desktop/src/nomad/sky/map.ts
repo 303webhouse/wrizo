@@ -8,7 +8,7 @@ export type Pt = [number, number];
 export interface Sky { x: number; y: number; f: number; h: number }
 export interface Box { l: number; t: number; r: number; b: number }
 /** The window as the sky sees it: its size, where the land begins, her column of words, and what stands on it (the rail, the names, the modes). */
-export interface Ground { w: number; h: number; low: number; page: Box | null; signs: readonly Box[] }
+export interface Ground { w: number; h: number; low: number; page: Box | null; signs: readonly Box[]; /** her floating sign stood when it was measured (nomad/OneSign.tsx) */ signed?: boolean }
 
 export const seedOf = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 export function rng(seed: number): () => number { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -65,6 +65,14 @@ const light = (r: () => number): number => 0.12 + 0.88 * r() ** 2.7;   // many f
 const hue = (r: () => number): number => HUE_OF[Math.floor(r() * HUE_OF.length)]!;
 /** The figure's own stars: the same range as every other, but never so faint that she could not find one again. */
 export const figureStars = (p: Placed): Sky[] => { const r = rng(seedOf(`stars|${p.seed}`)); return p.at.map(([x, y]) => ({ x, y, f: Math.max(0.24, light(r)), h: hue(r) })); };
+
+/** Where a constellation's name stands: under it, or over it where her floating sign (or the rail, or a name in the top row) stands below; beside her words, never under them, and inside the window. */
+export function nameAt(g: Ground, at: readonly Pt[], title: string): Pt {
+  const xs = at.map((p) => p[0]), ys = at.map((p) => p[1]), half = (title.length * 9.8) / 2 + 4, mid = (Math.min(...xs) + Math.max(...xs)) / 2, left = !g.page || mid < (g.page.l + g.page.r) / 2;
+  const from = (!g.page || left ? 6 : g.page.r + 8) + half, to = (g.page && left ? g.page.l - 8 : g.w - 6) - half, x = from > to ? mid : Math.max(from, Math.min(to, mid)), places = [Math.max(...ys) + 24, Math.min(...ys) - 16];
+  const free = places.find((y) => y > 20 && y < g.h - 8 && !g.signs.some((s) => x + half > s.l - 4 && x - half < s.r + 4 && y + 5 > s.t - 4 && y - 11 < s.b + 4));
+  return [x, free ?? places[0]!];
+}
 
 export interface MapStar extends Sky { /** which of the figure's stars, or -1 for a stray */ i: number }
 /** Every star this goal brings, in the order they come out. */

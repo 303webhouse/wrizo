@@ -73,10 +73,15 @@ export default function OneSign() {
     const next = nearestFree(want, RING / 2, w, h, off);
     setAt((was) => (was && Math.abs(was.x - next.x) < 1 && Math.abs(was.y - next.y) < 1 ? was : next));
     const font = `500 ${namePx()}px ${getComputedStyle(document.body).getPropertyValue('--font-ui') || 'sans-serif'}`;
-    const out = now.current.ring ? arcFor(next, now.current.items.map((i): Sign => ({ id: i.id, side: i.row.side, name: widthOf(i.word, font) })), w, h, off) : null;
+    // and off the names of the constellations she keeps lit, where there is room for that (nomad/sky/NewSky.tsx)
+    const names = [...document.querySelectorAll('.nomad-lines:is([data-kind="lit"], [data-kind="shown"]) text')].map(seen).filter((b): b is Box => !!b), signs = now.current.items.map((i): Sign => ({ id: i.id, side: i.row.side, name: widthOf(i.word, font) }));
+    const out = now.current.ring ? arcFor(next, signs, w, h, [...off, ...names]) ?? arcFor(next, signs, w, h, off) : null;
     setArc((was) => (same(was, out) ? was : out));
     setAway(!!document.querySelector('.desk-frame-stage[data-split], .mode-pagecol[data-zoom="true"]'));
   }, []);
+
+  // it stands: her sky measures the window again, so that no star lies under it (nomad/sky/NewSky.tsx)
+  const stands = !!at; useEffect(() => { if (stands) document.dispatchEvent(new Event('wz-nomad-sign')); }, [stands]);
 
   // the signs come with the first menu, whoever opened it, and go with the last
   const before = useRef<Record<string, string>>({});

@@ -16,5 +16,5 @@ export const menusOpen = (): boolean => [...document.querySelectorAll(MENUS)].so
 export function measure(): Ground {
   const w = window.innerWidth, h = window.innerHeight, p = nightPic(w), l = lie(p, w, h, 'foot'), signs: Box[] = [];
   for (const e of document.querySelectorAll(SIGNS)) { const r = e.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.width < 700) signs.push(boxOf(r)); }
-  return { w, h, low: l.y + p.top * l.k - 6, page: wordsBox(), signs };
+  return { w, h, low: l.y + p.top * l.k - 6, page: wordsBox(), signs, signed: !!document.querySelector('.nomad-one-sign')?.getClientRects().length };
 }
