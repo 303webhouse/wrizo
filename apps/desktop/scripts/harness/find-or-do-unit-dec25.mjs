@@ -15,7 +15,7 @@ const DESKTOP = join(here, '..', '..');
 const SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 14;
+const EXPECTED = 15;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 500)}`}`); };
 
 // the store is a stand-in holding the rows handed to it
@@ -50,6 +50,10 @@ try {
     ...back.filter((id) => !pressed.includes(`#wz-tutor-tab-${id}`)).map((id) => `back:${id}`),
   ];
   ok(`F2 every door is on the list: ${rail.length} on the rail, ${front.length} in Front, ${back.length} in Back`, rail.length >= 8 && front.length === 5 && back.length === 3 && missing.length === 0, missing);
+
+  // the keys ask before the list is here (reorg/find/FindHost.tsx): their own copy of Find in the Page says what the list says
+  const hers = read('reorg/find/FindHost.tsx').match(/FIND_HERE = \{ id: '(\w+)', needs: '(\w+)' \}/), of = tools.find((x) => x.id === 'find');
+  ok('F2b Ctrl + F asks for Find in the Page as the list has it', !!hers && !!of && hers[1] === of.id && hers[2] === of.needs, { hers: hers?.slice(1), of: of && [of.id, of.needs] });
 
   const found = (q) => tools.filter((x) => words[x.word].toLowerCase().includes(q) || x.everyday.some((w) => w.includes(q))).map((x) => x.id);
   const asked = { footnote: 'footnote', dark: 'themes', 'family tree': 'family', delete: 'trash', chapter: 'sections', 'read to me': 'listen' };

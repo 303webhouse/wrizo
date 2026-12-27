@@ -2,6 +2,7 @@ import { PRESETS, presetHere, presetParts } from '../docKinds';
 import { PLAN_PRESETS } from '../backMenu/planPresets';
 import { searchWordsOf, type SearchKind } from '../searchWords';
 import type { DeskTermId } from '../../store/lexicon/terms';
+import { nameRead } from '../../store/plainQuotes';
 
 // THE DOOR CARDS, THEIR PURE HALF (PRESETS-B, build item 8; Fable's brief presets-doors-brief-nov28.md, only what it marks APPROVED). No React, no store: the six doors, each door's five presets, the families of More, one search over the library and
 // what the three ticks may ask for. It reads nothing of hers. Browserless: scripts/harness/reorg-doors-unit.mjs.
@@ -82,13 +83,13 @@ export function libraryItems(t: (k: DeskTermId) => string, decks: readonly { id:
     ...decks.map((d) => item('deck', d.id, t(d.nameTerm))),
   ];
 }
-const plain = (s: string): string => s.toLowerCase().replace(/\s+/g, ' ').trim();
+const plain = (s: string): string => nameRead(s).replace(/\s+/g, ' ').trim();
 /** The items whose name or one of whose search words holds what she typed; names first. It searches the library only, never her writing. */
 export function searchLibrary(items: readonly LibraryItem[], query: string): LibraryItem[] {
   const q = plain(query);
   if (!q) return [];
   const byName = items.filter((x) => plain(x.name).includes(q));
-  const byWord = items.filter((x) => !byName.includes(x) && x.words.some((w) => w.includes(q)));
+  const byWord = items.filter((x) => !byName.includes(x) && x.words.some((w) => nameRead(w).includes(q)));
   return [...byName, ...byWord];
 }
 

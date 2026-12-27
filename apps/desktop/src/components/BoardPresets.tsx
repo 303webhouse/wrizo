@@ -13,6 +13,7 @@ import { DoorArt } from '../reorg/doors/doorArt';
 import { searchWordsOf, VISUAL_SEARCH, PEOPLE_SEARCH, PLACES_SEARCH, WORLD_SEARCH } from '../reorg/searchWords';
 import type { KindsRow } from '../decks/people';
 import { DOOR_ROOMS } from './boardDoorRooms';
+import { nameRead } from '../store/plainQuotes';
 
 // A BOARD'S PRESETS (PRESETS-B; Fable, Dec 4, 5:05 pm, on Nick's "less overwhelming and 'listy'"): a search field, a few doors (the New list's own cards, art and order, as far as they fit a Board), and the open door's presets as cards.
 // One door open at a time and the others stay in view; the Guide is a door. The same structure in every theme; only the dress differs (styles/26-new-doors.css for the doors, styles/38-board-presets.css for the rest).
@@ -30,7 +31,7 @@ const WORD: Record<Door, DeskTermId> = { story: 'doorStory', script: 'doorScript
 const HINT: Record<Door, DeskTermId> = { story: 'doorHintStory', script: 'doorHintScript', paper: 'doorHintPaper', work: 'doorHintWork', visual: 'boardPresetsVisualHint', guide: 'doorHintGuide' };
 // the decks that have a note of their own: the Plan's, for the same structure (Fable, Dec 4, 6:26 pm). Hero's Journey has none, and none is invented for it
 export const DECK_NOTE: Readonly<Record<string, PresetNote | undefined>> = { 'story-circle': STRUCTURE_NOTES.circle };
-const plain = (s: string) => s.toLowerCase().trim();
+const plain = (s: string) => nameRead(s).trim();
 const two = (n: number) => String(n).padStart(2, '0');
 const REST_MS = 220;   // how long the pointer rests on a card before its plate shows (the New list's own rest)
 
@@ -239,7 +240,7 @@ export function BoardPresets({ door: open, onDoor, decks, visual, people, places
 
   const q = plain(query);
   const found = () => {
-    const hit = (name: string, line: string, words: readonly string[]) => plain(name).includes(q) || plain(line).includes(q) || words.some((w) => w.includes(q));
+    const hit = (name: string, line: string, words: readonly string[]) => plain(name).includes(q) || plain(line).includes(q) || words.some((w) => nameRead(w).includes(q));
     const d = inRooms(['fiction', 'speculative', 'screen', 'academy', 'business', 'newsroom', 'every']).filter((x) => hit(t(x.nameTerm), t(coverTermKey(x.id) as DeskTermId), searchWordsOf('deck', x.id)));
     const v = (visual ?? []).filter((x) => hit(t(x.nameTerm), t(x.note.line), VISUAL_SEARCH[x.id] ?? []));
     const k = [people, places, ...(world ?? [])].filter((r): r is KindsRow => !!r && hit(t(r.nameTerm), t(r.lineTerm), WORLD_SEARCH[r.id] ?? (r.id === 'places' ? PLACES_SEARCH : PEOPLE_SEARCH)));

@@ -127,6 +127,9 @@ export function ExportHead({ name, sum, keys, onClose, scope }: { name: string; 
 interface CardProps { kind: ArtKind; n: number; ext: string; on: boolean; described: boolean; name: ReactNode; line: ReactNode; quick: string; onPick: () => void; onQuick: () => void; restOn: (card: HTMLElement, delay?: number) => void; unrest: () => void }
 
 /** A fold's head in the middle column: its name, what it says about itself, and its mark. */
+/** A tablet held upright, or a phone (Fable, Dec 26): under 900 px wide the window is one column and only its first fold stands open (styles/58-export-window.css). */
+export const heldUpright = (): boolean => !!window.matchMedia?.('(max-width: 899px)').matches;
+
 export function ExportFold({ id, title, note, shut, onToggle }: { id: string; title: string; note?: string; shut: boolean; onToggle: () => void }) {
   return (
     <h3 className="wz-export-fold">

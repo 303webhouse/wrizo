@@ -429,7 +429,8 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     // a paragraph set close (an Indented one) keeps the room under it before a block that stands apart (Fable, Dec 26, 7:54 am), as paginate in store/prosePdf.ts has it: never before a list or another close one,
     // nor between the lines of one run of hers (`Line`); a paper's guide has no such room
     const after = doc.blocks[i + 1], roomy = !doc.paper && !!b.close && !b.ends && !!after && !(after.bullet || after.list || after.num || after.close || after.mark === 'Line');
-    const set = b.third ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h / 3) - marginsOf(s).head - Math.round((b.size ?? 16) * 16)) } : after?.third ? { ...b, close: true as const, ends: undefined } : roomy ? { ...b, ends: true as const } : b;
+    const set = b.third ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h / 3) - marginsOf(s).head - Math.round((b.size ?? 16) * 16)) } : b.sheetMid !== undefined ? { ...b, before: Math.max(0, Math.round(paperTwips(s).h * 0.4) - marginsOf(s).head - b.sheetMid * Math.round((doc.size ?? doc.normal ?? 12) * 23 * s.lineSpacing)) }   // her Title Page's title, 40% down the paper, less her lines above it
+      : after?.third ? { ...b, close: true as const, ends: undefined } : roomy ? { ...b, ends: true as const } : b;
     // what stands after a table, or after the note or caption under one, keeps the room a paragraph leaves (Fable, Dec 26, 4:08 am); none where paragraphs stand close, or at the head of a page
     const prev = doc.blocks[i - 1]?.figure;
     const apart = !!prev && !prev.sheet && !(prev.art && !prev.below.length) && !b.close && !b.fresh && !b.third && !b.before && !chapter(i);

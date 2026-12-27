@@ -49,6 +49,9 @@
 .wz-one-icon{ display:flex; flex:none; color:var(--one-quiet); }
 .wz-one-text{ flex:1; display:flex; flex-direction:column; min-width:0; }
 .wz-one-name{ display:flex; align-items:center; gap:6px; min-width:0; }
+/* a Project's name as a field, where the name stood, as a Section's is (Fable, Dec 26) */
+.wz-onelist input.wz-one-naming{ appearance:none; -webkit-appearance:none; width:100%; min-width:0; margin:0; padding:0; background:transparent; border:0; border-bottom:1px solid currentColor; border-radius:0; color:inherit; font:inherit; outline:none; }
+.wz-onelist input.wz-one-naming:focus{ border-bottom-width:2px; }
 .wz-one-project .wz-one-name, button.wz-one-open > .wz-one-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 /* a long name keeps as many whole words as two lines hold (reorg/panels/TitleWords.tsx; Fable, Dec 23) */
 :root:root .wz-onelist .wz-one-name > .wz-reorg-list-title{ display:block; flex:1; min-width:0; max-height:2.6em; overflow:hidden; white-space:normal; line-height:1.3; }
