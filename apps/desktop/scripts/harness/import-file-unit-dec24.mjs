@@ -65,6 +65,8 @@ try {
 }
 
 const expected = JSON.parse(fs.readFileSync(path.join(FIX, 'expected.json'), 'utf8'));
+// SUCCESSOR (Fable, Dec 27, 12:16 am: what stands centred before her first chapter is her Title Page). In these files that front, expected above as a first Section with no name, is one:
+for (const f of ['story.docx', 'story.odt', 'story.rtf', 'story.html', 'google-docs.docx', 'scrivener.docx']) expected[f].sections[0] = { ...expected[f].sections[0], name: 'Title Page', titlePage: true };
 const bytesOf = (name) => new Uint8Array(fs.readFileSync(path.join(FIX, name)));
 const open = async (name, bytes) => { const read = await R.readDocx(bytes ?? bytesOf(name), { parse: parseXml }); return { read, plan: P.planImport(read, name) }; };
 
@@ -118,6 +120,9 @@ function against(plan, want) {
   wantSections.forEach((w, k) => {
     const g = got[k];
     if (!g) return;
+    // SUCCESSOR (Fable, Dec 27): a Title Page is one only where one is expected, and its lines stand line on line
+    if (!!plan.sections[k]?.titlePage !== !!w.titlePage) wrong.push({ section: g.name, titlePage: !!plan.sections[k]?.titlePage, want: !!w.titlePage });
+    if (w.titlePage) g.lines = g.lines.flatMap((l) => l.split('\n')).filter(Boolean);
     const full = w.orName && g.name === w.orName, short = w.orName && g.name === w.name;
     if (!(w.orName ? full || short : g.name === w.name)) wrong.push({ name: g.name, want: w.orName ?? w.name });
     const lines = short ? [w.orName.slice(w.name.length + 2), ...w.lines] : w.lines;
@@ -317,7 +322,9 @@ await check('D15', async () => {
 <p class=MsoNormal>Chapter Two</p><p class=MsoNormal>They <span class=msoDel><del cite="mailto:x" datetime="2026-12-01T10:00">never </del></span><span class=msoIns><ins cite="mailto:x" datetime="2026-12-01T10:00">always </ins></span>came.</p></div>
 <div style='mso-element:footnote-list'><![if !supportFootnotes]><br clear=all><hr align=left size=1 width="33%"><![endif]><div style='mso-element:footnote' id=ftn1><p class=MsoFootnoteText><a href="#_ftnref1" name="_ftn1" title=""><span class=MsoFootnoteReference>[1]</span></a> It is.<o:p></o:p></p></div></div></body></html>`;
   const asks = `<html><head><script>var gone = 'not words';</script><link rel="stylesheet" href="https://example.com/a.css"></head><body onload="x()"><p onclick="y()">Words <img src="https://example.com/p.png" alt=""> stay.</p><iframe src="https://example.com/"></iframe><p style="display:none">unseen</p></body></html>`;
-  const g = await webPage('g.html', new TextEncoder().encode(google)), gv = against(g, { sections: [{ name: null, lines: ['The Tide Table'] }, { name: 'Chapter One', lines: ['The boats came one by one.', 'a lamp', 'its key', 'Bring the lamp.'] }, { name: 'Epilogue', lines: ['The end.'] }] });
+  // SUPERSEDED (Fable, Dec 27: the centred title at the head of the Google page is her Title Page). As it stood:
+  //> const g = await webPage('g.html', new TextEncoder().encode(google)), gv = against(g, { sections: [{ name: null, lines: ['The Tide Table'] }, { name: 'Chapter One', lines: ['The boats came one by one.', 'a lamp', 'its key', 'Bring the lamp.'] }, { name: 'Epilogue', lines: ['The end.'] }] });
+  const g = await webPage('g.html', new TextEncoder().encode(google)), gv = against(g, { sections: [{ name: 'Title Page', titlePage: true, lines: ['The Tide Table'] }, { name: 'Chapter One', lines: ['The boats came one by one.', 'a lamp', 'its key', 'Bring the lamp.'] }, { name: 'Epilogue', lines: ['The end.'] }] });
   const gText = g.sections.map((s) => s.text).join('\n');
   const gOk = gv.wrong.length === 0 && J(notesOf(gv)) === J({ footnotes: ['He says so himself.'], endnotes: [] }) && gv.looks.italic.includes('one by one') && gv.looks.bold.includes('The Tide Table')
     && gv.bullets === 2 && gv.numbered[0] === 3 && /\n\t-\+? its key/.test(gText) && /^(># |>< # |# >< )/.test(g.sections[0].text) && sorted(behindOf(g)) === sorted({ comments: 1 });

@@ -391,6 +391,7 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
     const heading = typed ? '' : b.heading ? `${'#'.repeat(b.heading)} ` : b.role === 'title' ? '# ' : '';   // (a Title Page has no headings: its own lines are set large)
     const own = heading ? lines(oneLine(b.runs)) : lines(b.runs, sheet);
     if (!own.length) continue;
+    if (typed) for (let n = 0; n < (b.room ?? 0); n += 1) push(null, '');   // (on a title page she typed, her empty lines are her places)
     // her next line of the same paragraph (a paper guide sets each line by itself)
     const made = own.map((x2) => `${lead}${heading}${markLine(x2, label)}`).join('\n'), last = chunks[chunks.length - 1];
     if ((b.mark?.at === 'line' || verse) && last && !last.list && last.lines.length) last.lines.push(made);

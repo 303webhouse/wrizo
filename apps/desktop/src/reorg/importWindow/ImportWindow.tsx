@@ -261,7 +261,7 @@ export function ImportWindow({ ask }: { ask: ImportAsk }) {
     else {
       const at = new Date().toISOString();
       id = generateId();
-      saveJournalEntry({ id, text, pageType: 'manuscript', source: 'page', origin: 'loose', pageSettings: bornPageSettings(), importedAt: at, createdAt: at, updatedAt: at });
+      saveJournalEntry({ id, text, projectId: null, pageType: 'manuscript', source: 'page', origin: 'loose', pageSettings: bornPageSettings(), importedAt: at, createdAt: at, updatedAt: at });
     }
     flushNow();
     const back = backTo();

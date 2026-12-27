@@ -139,14 +139,14 @@ await check('H15', async () => {
   const p = await read('title page', 'a.docx', H.front([['', {}], ['', {}], [T, { center: true }], ['', {}], [by, { center: true }], [null]]));
   const first = p.sections[0], lines = first.text.split('\n');
   const styled = await read('title styles', 'b.docx', H.front([[T, { style: 'Title' }], [by, { style: 'Subtitle' }], [null]]));
-  const left = await read('a line at the left', 'c.docx', H.front([[T, { center: true }], ['A note to myself about this draft.', {}], [null]]));
+  const left = await read('a line at the left', 'c.docx', H.front([[T, { center: true }], ['Second draft', {}], [null]]));
   const long = await read('forty words', 'd.docx', H.front([[Array(40).fill('word').join(' '), { center: true }], [null]]));
   return [
     first.name === 'Title Page' && first.titlePage ? null : `first ${J(first.name)} ${J(first.titlePage ?? false)}`,
     lines.at(-1) === `>< ${by}` && lines.indexOf(`>< ${T}`) === 2 && lines.length === 5 ? null : `lines ${J(lines)}`,
     p.words === p.sections.reduce((n, s) => n + s.words, 0) + 4 ? null : `words ${p.words}`,   // (CHAPTER ONE and CHAPTER TWO are names she typed; "Title Page" is the app's)
     styled.sections[0].name === 'Title Page' && !styled.sections[0].text.includes('#') ? null : `styled ${J(styled.sections[0].name)} ${J(styled.sections[0].text)}`,
-    left.sections[0].name === null && !left.sections[0].titlePage ? null : `left ${J(left.sections[0].name)}`,
+    left.sections[0].name === null && !left.sections[0].titlePage ? null : `left ${J(left.sections[0].name)}`,   // (two words: a short line, no prose to make the title a chapter)
     long.sections[0].name === null ? null : `forty ${J(long.sections[0].name)}`,
   ];
 });
