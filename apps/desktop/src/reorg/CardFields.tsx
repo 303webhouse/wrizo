@@ -284,7 +284,7 @@ function CardMark({ mark }: { mark: Mark }) {
 
 /** The portrait (a Person), the crest (a House) or the picture (a Place, wider than tall) at the Card's left; her initial where there is none. A press shows the Board's pictures, to set it or take it back. */
 // a person with no name yet: a plain head where the portrait will stand, never a dot
-const BLANK_HEAD = <svg className="wz-cf-head" viewBox="0 0 24 24" width="58%" height="58%" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.4" r="4.6" /><path d="M3.2 22c.6-5 4.200-7.400 8.800-7.400s8.200 2.400 8.800 7.400z" /></svg>;
+const BLANK_HEAD = <svg className="wz-cf-blank" viewBox="0 0 24 24" width="58%" height="58%" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.4" r="4.6" /><path d="M3.2 22c.6-5 4.200-7.400 8.800-7.400s8.200 2.400 8.800 7.400z" /></svg>;
 
 export function CardFace({ boxes, card, apply, boardId, unwritten }: { boxes: Box[]; card: Box; apply: CardFieldsProps['apply']; boardId: string; /** nothing of it is on the Board yet: it has no screen of its own to go to */ unwritten?: boolean }) {
   const { t } = useDeskLexicon();
