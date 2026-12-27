@@ -45,36 +45,66 @@ function makeLister() {
 const romanOf = (s: string): number => { const v: Record<string, number> = { i: 1, v: 5, x: 10, l: 50 }; return [...s].reduce((n, c, i) => n + (v[c] < (v[s[i + 1]] ?? 0) ? -v[c] : v[c]), 0); };
 
 // ---- plain text ---------------------------------------------------------------------------------------------------------------------------------------------------------
+/** The column her lines were cut at, where a file's lines were cut (a copy from a PDF, an old editor): 0 where they were not. */
+function cutColumn(filled: readonly string[]): number {
+  if (filled.length < 6) return 0;
+  const lengths = filled.map((l) => l.trimEnd().length).sort((a, b) => a - b);
+  const top = lengths[Math.floor((lengths.length - 1) * 0.95)];
+  return top >= 45 && top <= 100 && lengths.filter((n) => n > top - 15 && n <= top + 2).length >= lengths.length * 0.35 ? top : 0;
+}
+/** Was `line` cut before the word that begins `next`? Where the lines were not cut, the older rule: a long line runs on. */
+const runsOn = (line: string, next: string, column: number): boolean => line.trimEnd().length + 1 + (/\S+/.exec(next)?.[0].length ?? 0) > column - 4;
+/** Her lines of one paragraph, cut at a column, are one line again; a line that stopped short of it was hers to end. */
+const uncut = (lines: readonly string[], column: number): string => (!column ? joined(lines.map((l) => l.trim())) : lines.reduce((out, l, i) => (i ? `${out}${runsOn(lines[i - 1], l, column) ? ' ' : '\n'}${l.trim()}` : l.trim()), ''));
+const leading = (l: string): number => indentOf(/^[ \t]*/.exec(l)![0]);
+const common = (values: readonly number[]): number => { const n = new Map<number, number>(); for (const v of values) n.set(v, (n.get(v) ?? 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? 0; };
+
 export function readText(bytes: Uint8Array): ReadFile {
   const all = textOf(bytes).split('\n'), blocks: Block[] = [], behind = nothingBehind();
-  const filled = all.filter((l) => l.trim()).length;
+  const filled = all.filter((l) => l.trim());
   const groups = all.join('\n').split(/\n[ \t]*\n/).filter((g) => g.trim()).length;
-  // a blank line between paragraphs: a paragraph is a group of lines. None (or few): every line is its own paragraph
-  const grouped = groups >= filled / 2 && groups > 1;
+  const column = cutColumn(filled), base = common(filled.map(leading));
+  // paragraphs told by a first line set in, with no blank line between: a line set in that the next, not set in, goes on from
+  const firsts = column ? all.filter((l, i) => !!l.trim() && leading(l) >= base + 2 && leading(l) <= base + 8 && !!all[i + 1]?.trim() && leading(all[i + 1]) === base) : [];
+  const indented = firsts.length >= Math.max(2, filled.length * 0.03);
+  // a blank line between paragraphs: a paragraph is a group of lines (lines cut at a column make long groups)
+  const grouped = !indented && groups > 1 && groups >= filled.length / (column ? 8 : 2);
+  // verse: two lines or more set in farther than her prose, each short
+  const deep = Math.max(base, indented ? common(firsts.map(leading)) : 0) + 3;
+  const isVerse = (l: string | undefined): boolean => l !== undefined && !!l.trim() && leading(l) >= deep && l.trim().length <= 64 && !SCENE.test(l);
   const lister = makeLister();
-  let held: string[] = [], breakNext = false;
+  let held: string[] = [], verse = false, breakNext = false, room = 0, blanks = 0;
+  const made = (runs: string, more: Partial<Para> = {}) => {
+    blocks.push({ kind: 'p', runs: [{ t: runs }], ...more, ...(breakNext ? { breakBefore: true as const } : {}), ...(room ? { room } : {}) });
+    breakNext = false; room = 0;
+  };
   const flush = () => {
-    if (held.length) blocks.push({ kind: 'p', runs: [{ t: joined(held.map((l) => l.trim())) }], ...(breakNext ? { breakBefore: true as const } : {}) });
-    if (held.length) breakNext = false;
-    held = [];
+    if (held.length) made(verse ? held.map((l) => l.trim()).join('\n') : uncut(held, column), verse ? { block: 1 } : {});
+    held = []; verse = false;
   };
   const numberedBeside = (i: number) => [all[i - 1], all[i + 1]].some((l) => l !== undefined && ITEM.exec(l)?.[3] !== undefined);
   all.forEach((raw, i) => {
     let line = raw;
     if (line.includes('\f')) { flush(); breakNext = true; line = line.replace(/\f/g, ''); }
-    if (!line.trim()) { flush(); lister.end(); return; }
+    if (!line.trim()) { flush(); lister.end(); blanks += 1; return; }
+    // the room over this paragraph: blank lines beyond the one that parts paragraphs
+    if (blanks) room = grouped ? blanks - 1 : blanks;
+    blanks = 0;
     const m = SCENE.test(line) ? null : ITEM.exec(line);
     // a number at a line's start is a list only where it is set in, or another number stands beside it ("1914. The year..." is a sentence)
     const isItem = !!m && (!!m[2] ? (m[2] !== '-' && m[2] !== '*') || !!m[1] || ITEM.exec(all[i - 1] ?? '')?.[2] === m[2] || ITEM.exec(all[i + 1] ?? '')?.[2] === m[2] : !!m[1] || numberedBeside(i));
     if (isItem) {
       flush();
-      blocks.push({ kind: 'p', runs: [{ t: line.slice(m![0].length).trim() }], item: lister.item(m!), ...(breakNext ? { breakBefore: true as const } : {}) });
-      breakNext = false;
+      made(line.slice(m![0].length).trim(), { item: lister.item(m!) });
       return;
     }
     lister.end();
+    if (isVerse(line) && (verse || isVerse(all[i + 1]))) { if (!verse) flush(); verse = true; held.push(line); return; }
+    if (verse) flush();
+    // no blank lines to go by: where lines were cut, a line goes on only from one cut to make room, and a line set in begins a paragraph
+    if (column && !grouped && held.length && ((indented && leading(line) > base) || !runsOn(held[held.length - 1], line, column))) flush();
     held.push(line);
-    if (!grouped) flush();
+    if (!grouped && !column) flush();
   });
   flush();
   return { blocks, notes: new Map(), behind, tracked: false, chaptersAlone: true };

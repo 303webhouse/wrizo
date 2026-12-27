@@ -122,6 +122,8 @@ interface Ctx {
   /** a block has been made: a page style that changes at the very top is no break */
   started: boolean;
   breakNext: boolean;
+  /** her empty paragraphs since her last one */
+  room: number;
   listNo: number;
   byId: Map<string, ListState>;
   byStyle: Map<string, ListState>;
@@ -257,10 +259,11 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[], li?: Li): Promise<
       kind: 'p', runs: words,
       ...(heading ? { heading } : {}), ...(role ? { role } : {}), ...(align ? { align } : {}), ...(quote ? { quote: true as const } : {}),
       ...(!item && !heading && !align && !quote && left >= 0.25 && !((style.para.indent ?? 0) < 0) ? { block: Math.min(6, Math.max(1, Math.round(left * 2))) } : {}),
-      ...(item ? { item } : {}), ...(breakBefore ? { breakBefore: true as const } : {}),
+      ...(item ? { item } : {}), ...(breakBefore ? { breakBefore: true as const } : {}), ...(ctx.room ? { room: ctx.room } : {}),
     };
     breakBefore = false;
     ctx.started = true;
+    ctx.room = 0;
     into.push(para);
   };
   for (const piece of pieces) {
@@ -271,8 +274,11 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[], li?: Li): Promise<
     into.push(breakBefore ? { ...made[0], breakBefore: true as const } : made[0], ...made.slice(1));
     breakBefore = false;
     ctx.started = true;
+    ctx.room = 0;
   }
   flush();
+  // her empty paragraph: only her Enter
+  if (!pieces.some((x) => !('run' in x) || hasWords([x.run])) && !has(p, 'draw', 'frame')) ctx.room += 1;
   // a break with nothing after it in this paragraph starts the next one
   if (breakBefore) ctx.breakNext = true;
 }
@@ -328,6 +334,7 @@ async function table(el: Element, ctx: Ctx, into: Block[]): Promise<void> {
   }
   ctx.breakNext = false;
   ctx.started = true;
+  ctx.room = 0;   // (an empty cell is no empty line of hers)
   if (rows.length) into.push({ kind: 'table', rows, ...(breakBefore ? { breakBefore: true as const } : {}) });
   into.push(...after);
 }
@@ -375,7 +382,7 @@ export async function readOdt(bytes: Uint8Array, opts: { parse?: ParseXml; progr
   if (!content || !text) throw new Refusal('importUnread');
   const styleRoot = await part('styles.xml');
   const styles = stylesOf(styleRoot ? [styleRoot, content] : [content]);
-  const ctx: Ctx = { zip, styles, behind: nothingBehind(), tracked: false, notes: new Map(), noteNo: 0, started: false, breakNext: false, listNo: 0, byId: new Map(), byStyle: new Map(), heads: [] };
+  const ctx: Ctx = { zip, styles, behind: nothingBehind(), tracked: false, notes: new Map(), noteNo: 0, started: false, breakNext: false, room: 0, listNo: 0, byId: new Map(), byStyle: new Map(), heads: [] };
   const out: Block[] = [];
   const total = text.children.length;
   let seen = 0;

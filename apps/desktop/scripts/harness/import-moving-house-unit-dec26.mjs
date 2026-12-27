@@ -103,7 +103,7 @@ await check('H6', async () => {
   console.log(`\n## scriv: ${Math.round(performance.now() - t0)}ms footnotes=${p.footnotes} comments=${p.commentCount}`);
   for (const s of p.sections) console.log(`   [${s.level}:${s.name}] pics=${s.pictures.length} ${show(s.text, 300)}`);
   const text = p.sections.map((s) => s.text).join('\n\n');
-  return [J(p.sections.map((s) => s.name)) === J(['Chapter One', 'The Letter', 'Nobody answered the door that night.', 'Unwritten', 'Typed Notes']) ? null : `Sections ${J(p.sections.map((s) => s.name))}`,
+  return [J(p.sections.map((s) => s.name)) === J(['Chapter One', 'The Letter', 'Nobody answers.', 'Unwritten', 'Typed Notes']) ? null : `Sections ${J(p.sections.map((s) => s.name))}`,
     has(text, '*never*'), text.split('\n').some((l) => M.isBreakLine(bare(l))) ? null : 'no scene mark', p.footnotes === 2 ? null : `${p.footnotes} footnotes`, p.sections.some((s) => s.pictures.length) ? null : 'no picture'];
 });
 const script = (p, acts) => [p.scenes === 2 ? null : `${p.scenes} scenes`, p.dual === 1 ? null : `dual ${p.dual}`, p.title ? null : 'no title page', acts ? (J(p.sections.map((s) => s.name)) === J(acts) ? null : `acts ${J(p.sections.map((s) => s.name))}`) : null,
@@ -129,7 +129,7 @@ await check('H12', async () => {
 });
 const book = (p, notes) => [chapters(p, H.CHAPTERS.slice(0, notes ? 4 : 2)), italics(all(p)), breaks(all(p), W.italic[0], W.afterBreak, 'typed')];
 await check('H13', async () => { const p = await read('epub', 'The Salt Road.epub', H.epub()); return [...book(p, true), p.title === H.TITLE ? null : `title ${J(p.title)}`, p.notes === 1 ? null : `${p.notes} footnotes`, p.pictures === 1 ? null : `${p.pictures} pictures`, poem(all(p)), has(all(p), 'Copyright © 2026', H.AUTHOR), /Contents/.test(all(p)) ? 'the contents page came in' : null]; });
-await check('H14', async () => { const p = await read('epubOwn', 'The Salt Road (Wrizo).epub', H.epubOwn(EF.epubFile)); return [...book(p, false), p.title === H.TITLE ? null : `title ${J(p.title)}`, has(all(p), W.two)]; });
+await check('H14', async () => { const p = await read('epubOwn', 'The Salt Road (Wrizo).epub', H.epubOwn(EF.epubFile)); return [...book(p, false), p.title === H.TITLE ? null : `title ${J(p.title)}`, has(all(p), W.two, W.note2), p.notes === 1 ? null : `${p.notes} footnotes`, /↩/.test(all(p)) ? 'the way back came in as words' : null]; });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;
 // (Fable, Dec 25: the shape the suite reads, scripts/verdict-shapes.mjs)
