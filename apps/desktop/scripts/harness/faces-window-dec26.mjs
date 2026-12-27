@@ -157,8 +157,8 @@ await withHarness(async (app) => {
   const now2 = (await painted('[data-faces-big] canvas'))[0];
   ok('FW10: the whole figure: its words, a long list under its sorts with a name to each, and a choice redraws them', stand.length >= 8 && stand.every((x) => x.n > 50) && ['top', 'bottom', 'shoes', 'held'].every((p) => whole.parts.includes(p)) && whole.sorts.length >= 3 && whole.picks >= 5 && whole.names && whole.whole && was2.h !== now2.h, { stand: stand.length, whole, was2, now2 });
   const sortsNow = await ev("[...document.querySelectorAll('[data-faces-sort]')].map((x) => x.getAttribute('data-faces-sort'))");
-  const worlds = F.WORLDS.slice(1);
-  ok('FW12: the worlds stand in one order in the walk and over the clothes, the open one first', sortsNow.length >= 4 && J(sortsNow) === J(['', ...worlds].filter((w) => sortsNow.includes(w))) && J(F.WORLDS) === J(['any', 'today', 'noir', 'road', 'west', 'space'].filter((w) => F.WORLDS.includes(w))), { sortsNow, walk: F.WORLDS });
+  const worlds = F.worlds().slice(1);
+  ok('FW12: the worlds stand in one order in the walk and over the clothes, the open one first', sortsNow.length >= 4 && J(sortsNow) === J(['', ...worlds].filter((w) => sortsNow.includes(w))) && J(F.worlds()) === J(['any', 'today', 'noir', 'road', 'west', 'space'].filter((w) => F.worlds().includes(w))), { sortsNow, walk: F.worlds() });
   const cutOf = async (part) => {
     await pressAt(`[data-faces-part="${part}"]`); await sleep(900);
     const box = await ev("(() => { const c = document.querySelector('[data-faces-pick] .wz-faces-pic'); return c ? [c.clientWidth, c.clientHeight] : null; })()");

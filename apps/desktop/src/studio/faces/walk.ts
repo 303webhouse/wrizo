@@ -15,8 +15,8 @@ export function fillFrame(w: number, h: number, top: number): Frame {
 }
 /** the face alone, hairline to chin with the ear, at k = 1 around the eye line: left, top, right, bottom */
 export type FaceBox = readonly [number, number, number, number];
-export function faceBox(who: Who): FaceBox {
-  const p = places(who, { x: 0, y: 0, k: 1 }), { brows, mouth, nose, eyes, beard, ear } = p;
+export function faceBox(who: Who, hand: Hand = 'novel'): FaceBox {
+  const p = places(who, { x: 0, y: 0, k: 1, hand }), { brows, mouth, nose, eyes, beard, ear } = p;
   return [Math.min(ear[0] - ear[2] * 0.6, eyes[0] - eyes[2]), brows[1] - (mouth[1] - brows[1]) * 0.7, Math.max(nose[0] + nose[2], eyes[0] + eyes[2]), beard[1] + beard[2]];
 }
 /** that box, as large as the picture holds it: the part she is choosing is seen */
@@ -59,15 +59,22 @@ export function howMany(w: number, h: number, look: Look = 'face', gap = 12): { 
   return { across: best.across, rows: best.rows, n: best.n };
 }
 
-export type World = 'any' | 'today' | 'noir' | 'road' | 'west' | 'space';
-const ALL: readonly Exclude<World, 'any'>[] = ['today', 'noir', 'road', 'west', 'space'];
-/** the worlds the kit has clothes for, in the one order they stand in everywhere, the open one first (Fable, Dec 26, 10:31 pm) */
-export const WORLDS: readonly World[] = ['any', ...ALL.filter((w) => [...WEAR.top, ...WEAR.coat].filter((r) => r.world === w).length > 1)];
+/** a world's own id, as the kit's rows name it ('today', 'noir', ...; more may come), or 'any' */
+export type World = string;
+// the order they stand in (Fable, Dec 26); a world the kit adds stands after these, with no list here having to name it (Fable, Dec 27, 1:02 am)
+const ORDER: readonly string[] = ['today', 'noir', 'road', 'west', 'space'];
+/** the worlds the kit has clothes for (two garments at least), in the one order they stand in everywhere, the open one first (Fable, Dec 26, 10:31 pm) */
+export function worlds(): World[] {
+  const n = new Map<string, number>();
+  for (const r of [...WEAR.top, ...WEAR.coat]) if (r.world) n.set(r.world, (n.get(r.world) ?? 0) + 1);
+  const found = [...n].filter(([, count]) => count > 1).map(([w]) => w);
+  return ['any', ...ORDER.filter((w) => found.includes(w)), ...found.filter((w) => !ORDER.includes(w))];
+}
 const CHOSEN_ONLY = ['convict', 'rags'];   // chosen, never dealt (Fable's line of Dec 26; the kit says so itself by morning)
 
 /** a list's sorts in the order she reads them: clothes sorted by world stand as the walk's worlds do, the open one ("Anywhere", '') first; any other sort keeps the kit's order */
 export function sortOrder(kinds: readonly string[]): string[] {
-  const order: readonly string[] = ['', ...ALL];
+  const order: readonly string[] = ['', ...worlds().slice(1)];
   return kinds.every((k) => order.includes(k)) ? order.filter((k) => kinds.includes(k)) : [...kinds];
 }
 
@@ -84,7 +91,7 @@ const dealsAs = (w: Who, sex: Sex, held: Who): boolean => w.head === 'child' || 
 
 /** one person of a throw: the kit's deal and the clothes of a world; what she chose stands over both. No height is dealt: it is not kept (age, build and mood are; Nick, Dec 26), so everybody stands as tall */
 export function someone(seed: number, held: Who, world: World = 'any', sex?: Sex): Who {
-  const worlds = WORLDS.filter((w) => w !== 'any'), W = world === 'any' ? worlds[((Math.floor(seed * 7.31) % worlds.length) + worlds.length) % worlds.length]! : world;
+  const all = worlds().filter((w) => w !== 'any'), W = world === 'any' ? all[((Math.floor(seed * 7.31) % all.length) + all.length) % all.length]! : world;
   // another seed is thrown in this place where she (or their Card) has said a grown age and this one has a child's head, or the Card says a man or a woman and this one is not
   const grown = typeof held.age === 'number' && held.age >= 0.16 && held.head === undefined;
   const wrong = (w: Who) => (grown && w.head === 'child') || (!!sex && !dealsAs(w, sex, held));
@@ -143,10 +150,12 @@ export function isChosen(p: PartDef, held: Who): boolean {
 }
 
 /** one choice: the whole person with it, whether they have it now, and what picking it holds for the next throw. `name` is the kit's own word; a weight's is a lexicon term; `sort` = the row of small words it stands under */
-export interface Choice { key: string; name: string; sort?: string; who: Who; on: boolean; set: Who }
+export interface Choice { key: string; name: string; sort?: string; who: Who; on: boolean; set: Who; /** what its tile pictures (the one they have on is shown on them) */ shows: Who; /** its pick puts them at rest (their eyes are shut while they laugh) */ rest?: boolean }
+// somebody who laughs has their eyes shut, and a mouth picked does not show: these are chosen at rest (Fable, Dec 27, 12:59 am)
+const AT_REST: readonly Part[] = ['eyes', 'iris', 'mouth'];
 const copy = (w: Who): Who => ({ ...w, extras: w.extras ? [...w.extras] : w.extras });
 export function choicesFor(who: Who, p: PartDef): Choice[] {
-  if (p.id === 'weight') return WEIGHTS.map(({ value, word }) => ({ key: word, name: word, who: { ...copy(who), weight: value }, on: Math.abs((who.weight ?? 0) - value) < 0.26, set: { weight: value } }));
+  if (p.id === 'weight') return WEIGHTS.map(({ value, word }) => { const w = { ...copy(who), weight: value }, on = Math.abs((who.weight ?? 0) - value) < 0.26; return { key: word, name: word, who: w, on, set: { weight: value }, shows: on ? who : w }; });
   return rowsFor(who, p).map((x) => {
     const w = copy(who), v = x.id;
     if (EXTRA_PART(p)) {
@@ -154,12 +163,14 @@ export function choicesFor(who: Who, p: PartDef): Choice[] {
       // one hat and one pair of glasses at a time; marks, jewels and the rest may be worn together
       const family = p.id === 'hats' || p.id === 'glasses' ? new Set(KIT.extras.filter((r) => p.sorts!.includes(r.sort ?? '')).map((r) => r.id)) : null;
       w.extras = had ? (who.extras ?? []).filter((q) => q !== v) : [...(who.extras ?? []).filter((q) => !family?.has(q)), v as string];
-      return { key: String(v), name: x.name, sort: x.sort, who: w, on: had, set: { extras: w.extras } };
+      return { key: String(v), name: x.name, sort: x.sort, who: w, on: had, set: { extras: w.extras }, shows: had ? who : w };
     }
     (w as Record<string, unknown>)[p.id] = v;   // null: none of it (no coat, clean shaven, nothing in the hand)
     if (p.id === 'chair' && v) w.pose = 'seated';
     if (p.id === 'held' && v && w.pose !== 'seated') w.pose = 'standing';
-    return { key: String(v), name: x.name, sort: x.sort ?? x.world, who: w, on: ((who as Record<string, unknown>)[p.id] ?? null) === v, set: { [p.id]: v } as Who };
+    const rest = AT_REST.includes(p.id), on = ((who as Record<string, unknown>)[p.id] ?? null) === v;
+    if (rest) w.mood = null;
+    return { key: String(v), name: x.name, sort: x.sort ?? x.world, who: w, on, set: { [p.id]: v } as Who, shows: on ? (rest ? { ...who, mood: null } : who) : w, rest };
   });
 }
 /** a person in one line, made from the names of their parts (for a screen reader) */
