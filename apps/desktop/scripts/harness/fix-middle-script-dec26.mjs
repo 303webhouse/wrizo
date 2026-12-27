@@ -96,6 +96,9 @@ try {
       await begin(theme, 1366, 768, false);
       const alone = (await ev(LOOK)).sheet;
       // (the split's door arrives with its own file: wait for it; Fable, Dec 27, 1:15 am)
+      // the split's door stands only where the address asks for the redesign (reorg/split/splitStore.ts)
+      await ev("history.replaceState(null, '', '/?reorg=1#/page/ms-script'); null"); await app.reload();
+      await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.desk-frame-stage .script-sheet .script-el')", { timeout: 30000, label: 'her script again' }); await sleep(1800);
       await app.waitFor("typeof window.wrizoSplit?.close === 'function'", { timeout: 20000, label: 'the split door' });
       const opened = await ev("(() => { if (!window.wrizoSplit) return false; window.wrizoSplit.open('ms-script', { entryId: 'ms-board' }); return true; })()"); await sleep(1800);
       const beside = await ev("(() => { const s = document.querySelector('.desk-frame-stage .script-sheet')?.getBoundingClientRect(), h = document.querySelector('[data-split-board], [data-split-asset], .wz-split-asset')?.getBoundingClientRect(); return { sheet: s ? Math.round(s.width) : 0, half: h ? Math.round(h.width) : 0, split: document.querySelector('.desk-frame-stage')?.getAttribute('data-split') }; })()");
