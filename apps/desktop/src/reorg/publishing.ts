@@ -15,7 +15,7 @@ import { rowBooks } from '../store/seriesPlan';
 import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { pageBodyPlain, exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
-import { firstLine, poemLine } from '../store/entryText';
+import { borrowedName, firstLine, poemLine } from '../store/entryText';
 import { wordCount, wordsInFigures } from '../store/wordCount';
 import { decorateMarkdownForCard } from '../store/draftDecoration';
 import { triggerDownload } from '../store/download';
@@ -51,7 +51,7 @@ import type { PdfPage, ProsePdf } from '../store/prosePdf';
 import type { PdfFace } from '../store/pdfFaces';
 import { writers } from './writers';   // the Word and PDF writers, in their own file
 import { firstPlanOf } from '../store/planShowing';
-import { docCalled, docTitle, unnamedDoc } from '../store/docName';
+import { docCalled, docNameBorrowed, docTitle, pageNameBorrowed, unnamedDoc } from '../store/docName';
 import type { Cover } from './bookCover';
 import { withInk } from './publishInk';
 
@@ -305,7 +305,9 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     p.view = `<span class="wz-toc">${toc.map((r) => `<span class="wz-toc-row" data-toc="${esc(r.id)}" style="--toc-level:${r.level}">${esc(r.name)}</span>`).join('\n')}</span>`;
   }
   const title = made && set ? docTitle(set) : null;
-  return { docId: made && set ? set.id : null, title, name: (made && set ? docCalled(set) : parts[0]?.heading) ?? '', parts, ...(book !== null ? { book } : {}), ...(said ? { comments: said } : {}) };
+  const called = (made && set ? docCalled(set) : parts[0]?.heading) ?? '';
+  const name = (made && set ? docNameBorrowed(set) : pageNameBorrowed(e0)) ? borrowedName(called) : called;   // her first line stands for her name: cut short (store/entryText.ts)
+  return { docId: made && set ? set.id : null, title, name, parts, ...(book !== null ? { book } : {}), ...(said ? { comments: said } : {}) };
 }
 
 // Her words written under a note (the editor let her, before INK's mend): the file reads the note lines her words cite as notes, at the end, and prints those words above them (Fable, Dec 25, 8:03 pm)
