@@ -146,8 +146,8 @@ export function gdocsWeb() {
 /** The brief's own sample project (helpers/scriv-sample.mjs), zipped as her backups are, one document given italics and a typed scene mark. */
 export function scriv() {
   const files = scrivSample(3);
-  const italic = `{\\rtf1\\ansi\\ansicpg1252\\cocoartf2580\n{\\fonttbl\\f0\\fswiss\\fcharset0 Helvetica;}\n\\pard\\f0\\fs24 Nobody answered the door that night.\\\n\\pard\\qc #\\\n\\pard She had {\\i never} heard the sea so loud.}`;
-  for (const k of files.keys()) if (k.includes(scrivId('untitled')) && k.endsWith('content.rtf')) files.set(k, enc(italic));
+  const more = `\\\n\\pard\\qc #\\\n\\pard She had {\\i never} heard the sea so loud.}`;
+  for (const k of files.keys()) if (k.includes(scrivId('untitled')) && k.endsWith('content.rtf')) { const t = new TextDecoder().decode(files.get(k)); files.set(k, enc(`${t.slice(0, t.lastIndexOf('}'))}${more}`)); }
   return zipOf(files);
 }
 
@@ -256,10 +256,10 @@ export function epub() {
   return zip(files);
 }
 
-/** This app's own e-book, as its Export writes it (store/epubFile.ts): `make` is that function, handed in by the check that loads it. */
+/** This app's own e-book, as its Export writes it (store/epubFile.ts and reorg/publishEpub.ts: the note's number in a `sup` that carries the id, the note in an `aside`): `make` is epubFile, handed in by the check. */
 export function epubOwn(make) {
   const body = [
-    `<h1>${CHAPTERS[0]}</h1>\n<p>${WORDS.one}</p>\n<p>${WORDS.italic[0]}<em>${WORDS.italic[1]}</em>${WORDS.italic[2]}<em>${WORDS.italic[3]}</em>${WORDS.italic[4]}</p>\n<p style="text-align:center">* * *</p>\n<p>${WORDS.afterBreak}</p>`,
+    `<h1>${CHAPTERS[0]}</h1>\n<p>${WORDS.one}<sup id="fnref-1"><a epub:type="noteref" href="#fn-1">1</a></sup></p>\n<p>${WORDS.italic[0]}<em>${WORDS.italic[1]}</em>${WORDS.italic[2]}<em>${WORDS.italic[3]}</em>${WORDS.italic[4]}</p>\n<p style="text-align:center">* * *</p>\n<p>${WORDS.afterBreak}</p>\n<aside epub:type="footnote" id="fn-1"><p><sup>1</sup> ${WORDS.note2} <a href="#fnref-1">↩</a></p></aside>`,
     `<h1>${CHAPTERS[1]}</h1>\n<p>${WORDS.two}</p>`,
   ];
   return make({ seed: 'moving-house', title: TITLE, author: AUTHOR, chapters: body.map((b, i) => ({ body: b, toc: CHAPTERS[i], level: 0 })), images: [] }, new Date('2026-12-26T00:00:00Z'));

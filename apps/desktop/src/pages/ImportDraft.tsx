@@ -28,7 +28,7 @@ import type { DroppedEntry, ScrivGiven } from '../store/importFile/scrivFolder';
 // IMPORT A DRAFT OPENS A FILE (EXPORT; Fable's import-file-brief-dec24.md): the same door takes a file, chosen or dropped anywhere on the screen. The paste box stays as it was, below. The readers and the
 // plan screen (pages/ImportFile.tsx) load only when she opens a file, so the list of endings the chooser asks for is written here too (store/importFile/open.ts holds the readers' own).
 const ImportFile = lazy(() => import('./ImportFile'));
-const ACCEPT = '.docx,.docm,.dotx,.doc,.odt,.ott,.md,.markdown,.mdown,.mkd,.txt,.text,.html,.htm,.xhtml,.rtf,.fdx,.fountain,.spmd,.highland,.fadein,image/png,image/jpeg,image/webp,image/gif,.zip,.scrivx';
+const ACCEPT = '.docx,.docm,.dotx,.doc,.odt,.ott,.md,.markdown,.mdown,.mkd,.txt,.text,.html,.htm,.xhtml,.rtf,.epub,.fdx,.fountain,.spmd,.highland,.fadein,image/png,image/jpeg,image/webp,image/gif,.zip,.scrivx';
 // A SCRIVENER PROJECT (Fable's scrivener-import-brief-dec24.md) is a folder: she chooses it with its own button, drops it, or gives a zip of it. Its reader and its plan screen load only then.
 const ImportScriv = lazy(() => import('./ImportScriv'));
 /** Files that are a Scrivener project and not a draft: a zip of one, or its .scrivx alone (which is not enough, and is told so). */
@@ -102,7 +102,12 @@ export function ImportDraft() {
   const folders = useRef<HTMLInputElement | null>(null);
   const open = useRef(false);
   open.current = !!files || !!scriv;
-  const take = (got: File[]) => { const g = scrivOf(got); if (g) setScriv(g); else setFiles(got); };
+  // a single zip is a Scrivener Project unless it holds a web page or is an e-book: its list of parts says which (the reader for that loads only for a zip)
+  const take = (got: File[]) => {
+    const g = scrivOf(got);
+    if (g?.kind !== 'zip') { if (g) setScriv(g); else setFiles(got); return; }
+    void import('../store/importFile/zipKind').then(({ holdsDraft }) => holdsDraft(g.file)).catch(() => false).then((draft) => { if (draft) setFiles(got); else setScriv(g); });
+  };
   // a file dragged anywhere on this screen is opened here: without this the browser would leave the app to show it
   useEffect(() => {
     let depth = 0;

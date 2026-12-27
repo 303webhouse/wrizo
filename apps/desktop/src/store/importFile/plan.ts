@@ -1,6 +1,8 @@
 // IMPORT A DRAFT OPENS A FILE · what will be made (EXPORT; Fable's import-file-brief-dec24.md). A reader's blocks become Sections of her own words, written as the Page writes them (store/markRuns.ts, the
 // figures of store/figures.ts, the notes of reorg/footnotes.ts). Nothing is made here and nothing is stored: the plan screen shows this, and store/importFile/make.ts makes it.
 //   - A Section begins at a Heading 1, at a line reading Chapter, Part, Prologue or Epilogue after a page break, or where the app's own marks say (a file Wrizo wrote).
+//     In a file with no heading styles at all, a short line at the head of a page (or pushed there with Enter) that is centred, bold, in capitals or a number heads a chapter too.
+//   - Her blank line between two paragraphs of prose is a break between scenes (where blank lines are not her paragraph spacing), and her lines of verse set in stay lines of one verse.
 //   - "No word is lost and none is made": every line is checked back with the page's own reader, and a look it cannot write exactly is left plain rather than change a letter.
 import { makePicture, makeTable } from '../figures';
 import { KIND_LEVELS, numberToken, readEscapes, readMarks, isBreakLine, type MarkRun, type NumberKind } from '../markRuns';
@@ -12,7 +14,7 @@ export interface PlanPicture { data: Uint8Array; type: string; w: number; h: num
 /** `text` holds a line `\u0001n\u0001` where `pictures[n]` goes (store/importFile/make.ts writes the picture's line there once the file is kept). */
 export interface PlanSection { name: string | null; level: 0 | 1 | 2; text: string; words: number; pictures: PlanPicture[]; /** her Title Page, as the app's own file says */ titlePage?: true }
 /** `words`: every word that comes in, Section names included; a Section's own `words` is what its Page will count. */
-export interface ImportPlan { fileName: string; title: string | null; sections: PlanSection[]; words: number; tables: number; pictures: number; notes: number; behind: Behind; tracked: boolean }
+export interface ImportPlan { fileName: string; title: string | null; sections: PlanSection[]; words: number; tables: number; pictures: number; notes: number; behind: Behind; tracked: boolean; /** blank lines of hers that come in as `* * *` */ spaced: number }
 
 const plain = (runs: readonly Run[]): string => runs.map((r) => r.t).join('').replace(/\s+/g, ' ').trim();
 const isPara = (b: Block): b is Para => b.kind === 'p';
@@ -136,8 +138,39 @@ function uncaption(under: readonly Run[], alt: string): { caption: Run[]; note: 
   return { caption: take(under, end), note: cut(under, end + m[0].length) };
 }
 
+// ---- a blank line that was a break between scenes, and verse ---------------------------------------------------------------------------------------------------------
+/** A paragraph of prose as it stands: nothing that says it is something else. */
+const isProse = (b: Block): b is Para => isPara(b) && !b.heading && !b.role && !b.item && !b.align && !b.quote && !b.block;
+/** A line that ends as a sentence does: a title, a name or a line of verse mostly does not, so room after one is no break. */
+const ENDS = /[.!?…—]["'”’»)\]]*$/;
+/** A break of hers as the page reads one: dashes apart would be read as a list's mark, so three stars stand for them. */
+const breakText = (t: string): string => (/^- /.test(t) ? '* * *' : t);
+const VERSE = 64;
+/** How many empty paragraphs make a break: one, where her paragraphs of prose are seen to stand mostly without one (`least` pairs of them to go by); else two. A `* * *` she did not mean is worse than one left out. */
+const roomFor = (blocks: readonly Block[], least: number): number => {
+  let pairs = 0, spaced = 0;
+  blocks.forEach((b, k) => { if (k && isProse(b) && isProse(blocks[k - 1])) { pairs += 1; if (b.room) spaced += 1; } });
+  return pairs >= least && spaced / pairs <= 0.4 ? 1 : 2;
+};
+
 // ---- where the Sections begin -----------------------------------------------------------------------------------------------------------------------------------------
 interface Start { name: string | null; level: 0 | 1 | 2; titlePage?: true }
+const CAPS = (t: string): boolean => /\p{Lu}/u.test(t) && !/\p{Ll}/u.test(t);
+const NUMERAL = /^(?:\d{1,3}|[IVXL]{1,7})\.?$/;
+/** The chapter heads of a file that used no heading style: a short line that is no sentence, standing at the head of a page or pushed there, and centred, bold, in capitals or only a number. A line that
+ *  reads Chapter or Part needs less. A head that only looks like one counts where words of prose follow it and it is not alone (a title page, a dedication and THE END are no chapters). */
+function unstyled(paras: ReadonlyArray<{ b: Para; k: number }>, first: number): Array<{ k: number; name: string }> {
+  const found: Array<{ i: number; k: number; name: string; sure: boolean }> = [];
+  paras.forEach(({ b, k }, i) => {
+    const text = plain(b.runs);
+    if (!text || b.item || b.quote || b.role || text.length > 60 || wordCount(text) > 8 || /[.!?,;:…]["'”’)\]]*$/.test(text) && !NUMERAL.test(text) || isBreakLine(text)) return;
+    const looks = b.align === 'center' || CAPS(text) || b.runs.every((r) => r.b || !r.t.trim()), room = b.room ?? 0;
+    if (CHAPTER.test(text)) { if (b.breakBefore || room >= 2 || looks) found.push({ i, k, name: text, sure: true }); }
+    else if ((b.breakBefore || room >= 3 || i === first) && (looks || NUMERAL.test(text))) found.push({ i, k, name: text, sure: false });
+  });
+  const followed = (n: number): boolean => paras.slice(found[n].i + 1, found[n + 1]?.i ?? paras.length).some((x) => x.b.align !== 'center' && wordCount(plain(x.b.runs)) >= 4);
+  return found.filter((f, n) => f.sure || (found.length > 1 && followed(n)));
+}
 function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number, Start>; dropped: Set<number> } {
   const blocks = read.blocks;
   const starts = new Map<number, Start>(), dropped = new Set<number>();
@@ -178,6 +211,8 @@ function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number,
     if (b.heading === level) { starts.set(k, { name: text, level: 0 }); dropped.add(k); }
     else if (!b.item && CHAPTER.test(text) && ((!b.heading && (b.breakBefore || read.chaptersAlone)) || (noTop && b.heading === 2))) { starts.set(k, { name: text, level: 0 }); dropped.add(k); }
   }
+  // no heading styles at all (and pages of its own to break at): chapter heads are told by how they stand
+  if (!read.chaptersAlone && !paras.some((x) => x.b.heading)) for (const { k, name } of unstyled(paras, first)) { starts.set(k, { name, level: 0 }); dropped.add(k); }
   // a chapter's own name on the line under it, centred and short, is part of its name
   for (const [k, s] of starts) {
     if (!s.name || !BARE.test(s.name)) continue;
@@ -231,8 +266,10 @@ function kindAt(kind: NumberKind, level: number): NumberKind {
   const want = KIND_LEVELS[kind][0];
   return (['decimal-dot', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman'] as const).find((k) => KIND_LEVELS[k][level % KIND_LEVELS[k].length] === want) ?? kind;
 }
-interface Made { text: string; pictures: PlanPicture[]; tables: number; notes: number }
-function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures: boolean, used: Set<number>, ours: boolean, sheet = false): Made {
+interface Made { text: string; pictures: PlanPicture[]; tables: number; notes: number; spaced: number }
+/** `room`: the empty paragraphs that make a break between scenes here (0: none do, as in the app's own files, which mark their breaks). */
+function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures: boolean, used: Set<number>, ours: boolean, room: number, sheet = false): Made {
+  let spaced = 0, before: { b: Para; text: string } | null = null;   // (the paragraph written last, while nothing else has come between)
   // `open`: the lists of a run of list lines that are still open, the outermost first. A list nested under another, even one the file counts as another list (the app's Word writer makes one of each mark), is the same run of lines
   const chunks: Array<{ list: string | null; lines: string[]; open?: Array<{ list: string; depth: number }> }> = [];
   const pictures: PlanPicture[] = [], notes: PageNote[] = [], labels = new Map<string, string>();
@@ -275,8 +312,12 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
   for (const x of at) {
     const b = x.b;
     if (used.has(x.k)) continue;
+    const was = before;
+    before = null;
     // a break between scenes the app's own Word file marked (store/proseDoc.ts): her mark as typed, three stars where it was one line's room
     if (b.kind === 'p' && b.mark?.at === 'scene') { inRun = false; const t = plain(b.runs); push(null, `>< ${isBreakLine(t) ? t : '* * *'}`); continue; }
+    // her own break line (`* * *`, `#`): written as she typed it and not escaped, so the app knows it for a break between scenes
+    if (!sheet && b.kind === 'p' && !b.item && !b.heading && !b.role && !b.runs.some((r) => r.note !== undefined) && isBreakLine(plain(b.runs))) { inRun = false; push(null, `${b.align === 'center' ? '>< ' : b.align === 'right' ? '>> ' : ''}${breakText(plain(b.runs))}`); continue; }
     if (b.kind === 'table') {
       inRun = false;
       // a header row that is bold all through is the table's own look (the Page draws a header bold): it is not written as her marks
@@ -328,21 +369,28 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
       continue;
     }
     inRun = false;
+    const hers = plain(b.runs);
+    // her blank line between two paragraphs of prose
+    if (room && !sheet && was && (b.room ?? 0) >= room && !b.breakBefore && isProse(b) && isProse(was.b) && ENDS.test(was.text)) { push(null, '>< * * *'); spaced += 1; }
+    // her next line of a verse set in: the same setting, no room between, both lines short
+    const verse = room > 0 && !sheet && !!was && !b.room && !b.breakBefore && !b.heading && !b.role && !was.b.heading && (!!b.block || !!b.quote) && !b.align   // (centred lines are a title page's as often as a poem's: left apart)
+      && b.block === was.b.block && b.quote === was.b.quote && b.align === was.b.align && hers.length <= VERSE && was.text.length <= VERSE;
     const lead = `${b.align === 'center' ? '>< ' : b.align === 'right' ? '>> ' : ''}${'>| '.repeat(b.block ?? 0)}${b.quote ? '> ' : ''}`;
     const heading = b.heading ? `${'#'.repeat(b.heading)} ` : b.role === 'title' ? '# ' : '';
     const own = heading ? lines(oneLine(b.runs)) : lines(b.runs, sheet);
     if (!own.length) continue;
     // her next line of the same paragraph (a paper guide sets each line by itself)
     const made = own.map((x2) => `${lead}${heading}${markLine(x2, label)}`).join('\n'), last = chunks[chunks.length - 1];
-    if (b.mark?.at === 'line' && last && !last.list && last.lines.length) last.lines.push(made);
+    if ((b.mark?.at === 'line' || verse) && last && !last.list && last.lines.length) last.lines.push(made);
     else push(null, made);
+    before = { b, text: hers };
   }
   const body = chunks.filter((c) => c.lines.length).map((c) => c.lines.join('\n')).join(sheet ? '\n' : '\n\n');   // (a Title Page's paragraphs stand line on line)
-  return { text: writeNotes(body, notes), pictures, tables, notes: notes.length };
+  return { text: writeNotes(body, notes), pictures, tables, notes: notes.length, spaced };
 }
 /** One document's blocks as the page writes them, all of them one Section (a Scrivener project's: store/importFile/scriv.ts). */
-export const pageText = (read: ReadFile, keepPictures: boolean): { text: string; pictures: PlanPicture[]; tables: number; notes: number } =>
-  textOf(read, read.blocks.map((b, k) => ({ b, k })), keepPictures, new Set<number>(), false);
+export const pageText = (read: ReadFile, keepPictures: boolean): { text: string; pictures: PlanPicture[]; tables: number; notes: number; spaced: number } =>
+  textOf(read, read.blocks.map((b, k) => ({ b, k })), keepPictures, new Set<number>(), false, roomFor(read.blocks, 1));
 /** A kept picture's own line on the Page. */
 export const figureLine = (id: string, p: PlanPicture): string => makePicture(id, p.w || 640, p.h || 480, p.caption, [['alt', p.alt], ['note', p.note]]) ?? '';
 /** The words of a Section as the Page will count them (a picture's caption among them). */
@@ -366,12 +414,13 @@ export function planImport(file: ReadFile, fileName: string, opts: { keepPicture
   });
   const sections: PlanSection[] = [];
   const used = new Set<number>();
-  let tables = 0, pictures = 0, notes = 0, gone = 0;
+  let tables = 0, pictures = 0, notes = 0, gone = 0, spaced = 0;
+  const room = mine ? 0 : roomFor(read.blocks, 4);
   for (const g of groups) {
-    const made = textOf(read, g.at, keep, used, mine, !!g.titlePage);
+    const made = textOf(read, g.at, keep, used, mine, room, !!g.titlePage);
     if (!keep) gone += g.at.filter((x) => x.b.kind === 'picture' && x.b.data).length;
     if (!g.name && !made.text.trim()) continue;
-    tables += made.tables; pictures += made.pictures.length; notes += made.notes;
+    tables += made.tables; pictures += made.pictures.length; notes += made.notes; spaced += made.spaced;
     sections.push({ name: g.name, level: g.level, text: made.text, words: counted(made.text, made.pictures), pictures: made.pictures, ...(g.titlePage ? { titlePage: true as const } : {}) });
   }
   const inPages = sections.reduce((n, s) => n + s.words, 0);
@@ -379,5 +428,5 @@ export function planImport(file: ReadFile, fileName: string, opts: { keepPicture
   // every word that comes in, the names among them: a chapter's heading is a Section's name now, and a title read from the file is the Doc's
   const words = inPages + sections.reduce((n, s) => n + (s.name ? wordCount(s.name) : 0), 0) + (title !== null ? wordCount(title) : 0);
   const name = fileName.replace(/\.[A-Za-z0-9]{1,5}$/, '');
-  return { fileName, title: title ?? name, sections, words, tables, pictures, notes, behind: { ...read.behind, pictures: read.behind.pictures + gone }, tracked: read.tracked };
+  return { fileName, title: title ?? read.title ?? name, sections, words, tables, pictures, notes, behind: { ...read.behind, pictures: read.behind.pictures + gone }, tracked: read.tracked, spaced };
 }
