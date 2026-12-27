@@ -9,24 +9,24 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "x": "The book opens by insisting a dead man is dead, then shows Scrooge refusing to warm his own office."
     },
     "inciting": {
-      "q": "What happens that the ordinary world can’t absorb?",
+      "q": "What happens that the ordinary world can't absorb?",
       "e": "The inciting incident is the event that knocks the ordinary life off balance and starts the story.",
-      "x": "Marley’s ghost drags his chains into Scrooge’s bedroom and promises three more visitors."
+      "x": "Marley's ghost drags his chains into Scrooge's bedroom and promises three more visitors."
     },
     "threshold": {
-      "q": "What does your protagonist do that they can’t take back?",
+      "q": "What does your protagonist do that they can't take back?",
       "e": "The first threshold is the choice or push that commits the protagonist to the journey.",
-      "x": "Scrooge takes the first spirit’s hand and is carried out through the wall into his own past."
+      "x": "Scrooge takes the first spirit's hand and is carried out through the wall into his own past."
     },
     "complications": {
-      "q": "What keeps getting harder, and why can’t they walk away?",
-      "e": "Rising complications are the pressures that grow in the middle so the protagonist can’t simply quit.",
+      "q": "What keeps getting harder, and why can't they walk away?",
+      "e": "Rising complications are the pressures that grow in the middle so the protagonist can't simply quit.",
       "x": "The past shows him the boy left alone at school and the woman who released him from their engagement."
     },
     "midpoint": {
-      "q": "What do they learn here that changes what they’re after?",
+      "q": "What do they learn here that changes what they're after?",
       "e": "The midpoint reversal flips what the protagonist believed, so the second half pursues a different goal.",
-      "x": "The present spirit shows him the Cratchits’ thin table and throws his own “surplus population” back at him."
+      "x": "The present spirit shows him the Cratchits' thin table and throws his own \"surplus population\" back at him."
     },
     "darkest": {
       "q": "What does defeat look like for them, exactly?",
@@ -35,13 +35,13 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "climax": {
       "q": "What is actually being decided in the final confrontation?",
-      "e": "The climax is the last confrontation, where the story’s real question is settled.",
-      "x": "Scrooge grips the spirit’s robe and swears he will honor Christmas and live in the past, present and future."
+      "e": "The climax is the last confrontation, where the story's real question is settled.",
+      "x": "Scrooge grips the spirit's robe and swears he will honor Christmas and live in the past, present and future."
     },
     "resolution": {
       "q": "What settles, and what is different now?",
       "e": "The resolution shows the world after the climax and what the change costs or gives.",
-      "x": "He wakes on Christmas morning, sends the prize turkey to the Cratchits and raises Bob’s salary."
+      "x": "He wakes on Christmas morning, sends the prize turkey to the Cratchits and raises Bob's salary."
     },
     "final-image": {
       "q": "How does the last image answer the first one?",
@@ -51,13 +51,13 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
   },
   "feature-screenplay": {
     "opening-image": {
-      "q": "What does your protagonist’s life look like before anything changes?",
+      "q": "What does your protagonist's life look like before anything changes?",
       "e": "The opening image is the before-picture the ending will be measured against.",
       "x": "Dorothy on a gray Kansas prairie where even the grass and the house have been bleached by the sun."
     },
     "theme-stated": {
       "q": "What does someone say, almost in passing, that this story is really about?",
-      "e": "The theme stated is the story’s question, spoken early by someone who doesn’t know it’s the theme.",
+      "e": "The theme stated is the story's question, spoken early by someone who doesn't know it's the theme.",
       "x": "Dorothy tells the Scarecrow that people would rather live in a dreary home than in any beautiful country."
     },
     "set-up": {
@@ -66,7 +66,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "x": "The farm, Uncle Henry and Aunt Em who never laugh, and Toto, the one thing that makes Dorothy laugh."
     },
     "catalyst": {
-      "q": "What happens that there’s no going back from?",
+      "q": "What happens that there's no going back from?",
       "e": "The catalyst is the event that knocks the protagonist out of the before-picture for good.",
       "x": "The cyclone lifts the farmhouse and sets it down in Oz, on top of a wicked witch."
     },
@@ -77,7 +77,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "break-into-two": {
       "q": "What choice takes them into a world that works by different rules?",
-      "e": "Break into two is the step out of the old world and into the story’s upside-down version of it.",
+      "e": "Break into two is the step out of the old world and into the story's upside-down version of it.",
       "x": "She puts on the silver shoes, locks the farmhouse door and sets off on the road of yellow brick."
     },
     "b-story": {
@@ -96,7 +96,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "midpoint": {
       "q": "What false victory or false defeat raises the stakes and starts the clock?",
       "e": "The midpoint is a win or loss that turns out to be the opposite, and the stakes go up.",
-      "x": "They reach the Emerald City, and the Wizard tells them they’ll get nothing until the Wicked Witch of the West is dead."
+      "x": "They reach the Emerald City, and the Wizard tells them they'll get nothing until the Wicked Witch of the West is dead."
     },
     "bad-guys": {
       "q": "What tightens from outside, and what tightens from inside?",
@@ -106,12 +106,12 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "all-is-lost": {
       "q": "What dies here, literally or in spirit?",
       "e": "All is lost is the lowest point, often marked by a death or something like one.",
-      "x": "The Monkeys scatter the Scarecrow’s straw, dent the Tin Woodman and carry Dorothy off to be the Witch’s slave."
+      "x": "The Monkeys scatter the Scarecrow's straw, dent the Tin Woodman and carry Dorothy off to be the Witch's slave."
     },
     "dark-night": {
       "q": "What does your protagonist realize, alone, before finding the way through?",
-      "e": "The dark night of the soul is the hopeless pause before the protagonist finds what they didn’t know they had.",
-      "x": "Dorothy, a captive, weeps for home and doesn’t know the shoes she has worn all along could carry her there."
+      "e": "The dark night of the soul is the hopeless pause before the protagonist finds what they didn't know they had.",
+      "x": "Dorothy, a captive, weeps for home and doesn't know the shoes she has worn all along could carry her there."
     },
     "break-into-three": {
       "q": "What idea arrives from the two stories combining?",
@@ -119,12 +119,12 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "x": "In a flash of anger over a stolen shoe, Dorothy throws a bucket of water and the Witch melts."
     },
     "finale": {
-      "q": "How does your protagonist prove they’ve changed by winning their own way?",
-      "e": "The finale is the final test, passed in a way the old self couldn’t have managed.",
+      "q": "How does your protagonist prove they've changed by winning their own way?",
+      "e": "The finale is the final test, passed in a way the old self couldn't have managed.",
       "x": "The Wizard is unmasked as a humbug, his balloon leaves without her, and she walks on to Glinda."
     },
     "final-image": {
-      "q": "What does the after-picture show that the opening couldn’t?",
+      "q": "What does the after-picture show that the opening couldn't?",
       "e": "The final image answers the opening image with visible proof of the change.",
       "x": "Dorothy clicks the silver heels together and is rolling in the Kansas grass, running to Aunt Em."
     }
@@ -141,13 +141,13 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "x": "Darcy was raised to be proud of his name and taught to distrust anyone who wants it."
     },
     "contradiction": {
-      "q": "What about them doesn’t add up, on purpose?",
+      "q": "What about them doesn't add up, on purpose?",
       "e": "The contradiction is the trait that cuts against the rest and makes a character feel alive.",
-      "x": "Darcy, who disdains the Bennets, pays Wickham’s debts in secret to save their youngest daughter."
+      "x": "Darcy, who disdains the Bennets, pays Wickham's debts in secret to save their youngest daughter."
     },
     "voice": {
       "q": "How do they talk that no one else in the story does?",
-      "e": "Voice notes catch the rhythm, vocabulary and habits that make a character’s speech their own.",
+      "e": "Voice notes catch the rhythm, vocabulary and habits that make a character's speech their own.",
       "x": "Mr Bennet answers everything with a dry joke; Mr Collins never says a thing in fewer than forty words."
     },
     "relationship": {
@@ -161,7 +161,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "q": {
         "fantasy": "What can magic do here, and what does it cost?",
         "sf": "What can the technology do, and what does it cost?",
-        "other": "What are this world’s own rules, and what do they cost?"
+        "other": "What are this world's own rules, and what do they cost?"
       },
       "e": "The rules are what is possible in this world and the price of using it; limits make a world believable.",
       "x": "Everything in Lilliput is one-twelfth the size of home, so a man is a mountain and a cow fits in a pocket."
@@ -211,10 +211,10 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "lit-review": {
       "q": "Which conversations is the existing work already having, and where do you join?",
       "e": "Lit-review clusters group the sources by the argument they share, not by the alphabet.",
-      "x": "One cluster on railway history, one on narrative time, one on the serial novel’s deadlines."
+      "x": "One cluster on railway history, one on narrative time, one on the serial novel's deadlines."
     },
     "evidence": {
-      "q": "What have you found that doesn’t have a home in the argument yet?",
+      "q": "What have you found that doesn't have a home in the argument yet?",
       "e": "The evidence parking lot holds findings, quotations and data until the argument has a place for them.",
       "x": "A letter where a novelist complains that the 9:40 train has ruined his mornings."
     },
@@ -236,12 +236,12 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "chapter-three": {
       "q": "Where does the argument turn toward its own implications?",
       "e": "A third chapter asks what follows if the claim is true.",
-      "x": "What a punctual plot does to suspense, and to the reader’s patience."
+      "x": "What a punctual plot does to suspense, and to the reader's patience."
     },
     "conclusion": {
       "q": "What have you actually shown, and what does it change?",
       "e": "The conclusion states the claim as proven, no larger and no smaller.",
-      "x": "The hour replaced the day as the novel’s unit, and the serial deadline helped."
+      "x": "The hour replaced the day as the novel's unit, and the serial deadline helped."
     },
     "introduction": {
       "q": "What gap in the existing work does this study fill?",
@@ -259,16 +259,16 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "x": "Clock-time words triple after 1848; day-words fall by a third."
     },
     "discussion": {
-      "q": "What do the results mean, and what don’t they mean?",
+      "q": "What do the results mean, and what don't they mean?",
       "e": "Discussion is where the findings meet the question and their limits are named.",
-      "x": "The shift is real, but six novels can’t say whether the railway or the serial caused it."
+      "x": "The shift is real, but six novels can't say whether the railway or the serial caused it."
     }
   },
   "grant": {
     "need": {
-      "q": "What is the problem, stated plainly, and what shows it’s real?",
+      "q": "What is the problem, stated plainly, and what shows it's real?",
       "e": "The need statement names the problem and proves it exists with evidence, not adjectives.",
-      "x": "Forty per cent of the town’s third-graders read below grade level, by the district’s own test."
+      "x": "Forty per cent of the town's third-graders read below grade level, by the district's own test."
     },
     "objectives": {
       "q": "What will be different, specifically, if this is funded?",
@@ -288,12 +288,12 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "budget": {
       "q": "What does each line pay for, in the work itself?",
       "e": "Budget justification ties every cost to a specific piece of the plan.",
-      "x": "Tutor stipends for twelve people for thirty weeks; books for sixty children; one coordinator’s hours."
+      "x": "Tutor stipends for twelve people for thirty weeks; books for sixty children; one coordinator's hours."
     },
     "alignment": {
       "q": {
         "foundation": "Where does their mission, in their own words, meet this work?",
-        "government": "Where do the program’s stated priorities meet this work?",
+        "government": "Where do the program's stated priorities meet this work?",
         "corporate": "Where do their stated giving priorities meet this work?"
       },
       "e": "Funder alignment shows the funder their own goals inside your plan.",
@@ -304,7 +304,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "nut-graf": {
       "q": {
         "profile": "In one paragraph: who is this person, and why does this story matter now?",
-        "trend": "What’s the trend, and why does it matter now?",
+        "trend": "What's the trend, and why does it matter now?",
         "investigative": "What did you find, and why does it matter now?"
       },
       "e": "The nut graf is the paragraph that tells the reader what the story is and why today.",
@@ -316,7 +316,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "x": "The keeper climbing ninety-one steps in the dark with a thermos."
     },
     "lede-b": {
-      "q": "Which line of someone’s speech could open the story?",
+      "q": "Which line of someone's speech could open the story?",
       "e": "A voice-first lede lets a quotation or a spoken line lead.",
       "x": "Her first words to a visitor about what the fog does to sound."
     },
@@ -370,7 +370,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "refusal": {
       "q": "Why does the hero hesitate, and what does the hesitation cost?",
       "e": "The refusal is the fear or duty that makes the hero pause, which proves the stakes.",
-      "x": "Jim and his mother hide under the bridge while blind Pew’s gang ransacks the inn."
+      "x": "Jim and his mother hide under the bridge while blind Pew's gang ransacks the inn."
     },
     "mentor": {
       "q": "Who gives the hero what they lack, and what is the gift?",
@@ -379,7 +379,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "threshold": {
       "q": "What is the moment of leaving that cannot be undone?",
-      "e": "Crossing the threshold is the hero’s first step into the story’s new world.",
+      "e": "Crossing the threshold is the hero's first step into the story's new world.",
       "x": "The Hispaniola weighs anchor and Jim is at sea for the first time in his life."
     },
     "tests": {
@@ -389,7 +389,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "approach": {
       "q": "What does the hero prepare for, and what do they fear meeting there?",
-      "e": "The approach is the gathering of nerve before the story’s central danger.",
+      "e": "The approach is the gathering of nerve before the story's central danger.",
       "x": "Jim slips ashore on the island and meets Ben Gunn, the marooned man."
     },
     "ordeal": {
@@ -410,7 +410,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "resurrection": {
       "q": "What final test shows the hero has truly changed?",
       "e": "The resurrection is the last ordeal, passed by the new self rather than the old.",
-      "x": "At the empty cache the pirates turn on Silver and Jim, and the friends’ ambush saves them."
+      "x": "At the empty cache the pirates turn on Silver and Jim, and the friends' ambush saves them."
     },
     "return": {
       "q": "What does the hero bring back, and what does home look like now?",
@@ -421,59 +421,59 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
   "story-circle": {
     "you": {
       "q": "Who is your protagonist in their comfort zone, and what is ordinary about it?",
-      "e": "“You” establishes the character at rest, before wanting anything badly.",
+      "e": "\"You\" establishes the character at rest, before wanting anything badly.",
       "x": "Elizabeth Bennet at Longbourn, laughing with Jane at the neighbors."
     },
     "need": {
       "q": "What do they want, and what would happen if they never got it?",
-      "e": "“Need” is the desire that pulls the character out of the comfort zone.",
+      "e": "\"Need\" is the desire that pulls the character out of the comfort zone.",
       "x": "She wants a marriage she can respect, in a house where marriage is the only career."
     },
     "go": {
       "q": "What unfamiliar situation do they step into?",
-      "e": "“Go” is the crossing into a world that works differently.",
-      "x": "The Netherfield ball, and Mr Darcy’s circle, where she is judged and judges back."
+      "e": "\"Go\" is the crossing into a world that works differently.",
+      "x": "The Netherfield ball, and Mr Darcy's circle, where she is judged and judges back."
     },
     "search": {
       "q": "What do they struggle with and learn while adapting?",
-      "e": "“Search” is the adapting, where the character is tested and picks up what they’ll need.",
-      "x": "Wickham’s stories, Mr Collins’s proposal, Charlotte’s practical marriage."
+      "e": "\"Search\" is the adapting, where the character is tested and picks up what they'll need.",
+      "x": "Wickham's stories, Mr Collins's proposal, Charlotte's practical marriage."
     },
     "find": {
       "q": "What do they get that looks like what they wanted?",
-      "e": "“Find” is getting the thing, often in a form that proves hollow.",
+      "e": "\"Find\" is getting the thing, often in a form that proves hollow.",
       "x": "Darcy proposes: the richest offer she will ever have, made in the proudest words."
     },
     "take": {
       "q": "What does it cost them, and what do they lose?",
-      "e": "“Take” is paying the price for what was found.",
+      "e": "\"Take\" is paying the price for what was found.",
       "x": "His letter costs her the certainty that she had read everyone rightly."
     },
     "return": {
       "q": "How do they go back, and what is different about going back?",
-      "e": "“Return” brings the character home to the familiar world as someone altered.",
-      "x": "Lydia’s elopement calls her home; the family’s disgrace is now also hers to carry."
+      "e": "\"Return\" brings the character home to the familiar world as someone altered.",
+      "x": "Lydia's elopement calls her home; the family's disgrace is now also hers to carry."
     },
     "change": {
       "q": "How are they different, and how does that change their world?",
-      "e": "“Change” shows the new self acting where the old self couldn’t.",
-      "x": "She accepts Darcy knowing what she misjudged, and Longbourn’s fortunes turn with her."
+      "e": "\"Change\" shows the new self acting where the old self couldn't.",
+      "x": "She accepts Darcy knowing what she misjudged, and Longbourn's fortunes turn with her."
     }
   },
   "scene-sequel": {
     "goal": {
       "q": "What does your character want by the end of this scene?",
       "e": "The goal is the concrete thing the character tries to get within the scene.",
-      "x": "Marta wants to hand her brother’s letter to the ferry captain before the boat leaves."
+      "x": "Marta wants to hand her brother's letter to the ferry captain before the boat leaves."
     },
     "conflict": {
       "q": "What stands in the way, and how does it fight back?",
       "e": "The conflict is the opposition that makes the goal hard to reach.",
-      "x": "A deckhand won’t let anyone aboard without a ticket, and the gangway is already lifting."
+      "x": "A deckhand won't let anyone aboard without a ticket, and the gangway is already lifting."
     },
     "disaster": {
       "q": "How does the scene end worse than it began?",
-      "e": "The disaster is the scene’s ending, where the goal is missed or won at a cost.",
+      "e": "The disaster is the scene's ending, where the goal is missed or won at a cost.",
       "x": "The ferry pulls out with the letter still in her hand."
     },
     "reaction": {
@@ -488,14 +488,14 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "decision": {
       "q": "What do they choose, and what new goal does it set?",
-      "e": "The decision is the choice that ends the sequel and becomes the next scene’s goal.",
-      "x": "She hires a fisherman to run her out to the ferry’s first stop."
+      "e": "The decision is the choice that ends the sequel and becomes the next scene's goal.",
+      "x": "She hires a fisherman to run her out to the ferry's first stop."
     }
   },
   "argument-essay": {
     "claim": {
       "q": "What do you believe, in one sentence a reader could disagree with?",
-      "e": "The claim is the essay’s position, stated so plainly that it can be argued against.",
+      "e": "The claim is the essay's position, stated so plainly that it can be argued against.",
       "x": "The town should close Main Street to cars every Sunday morning."
     },
     "counterclaim": {
@@ -506,7 +506,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "evidence-1": {
       "q": "What is the strongest fact or example for your claim?",
       "e": "Evidence is the fact, example or testimony that makes the claim more than an opinion.",
-      "x": "Foot traffic doubled on the two trial Sundays, by the chamber of commerce’s own count."
+      "x": "Foot traffic doubled on the two trial Sundays, by the chamber of commerce's own count."
     },
     "evidence-2": {
       "q": "What second kind of evidence supports it from another angle?",
@@ -515,8 +515,8 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "evidence-3": {
       "q": "What evidence answers the counterclaim directly?",
-      "e": "Evidence aimed at the counterclaim turns the opposition’s point into support.",
-      "x": "The hardware store’s drivers parked one street over and still came."
+      "e": "Evidence aimed at the counterclaim turns the opposition's point into support.",
+      "x": "The hardware store's drivers parked one street over and still came."
     },
     "synthesis": {
       "q": "How do the pieces fit together into one argument?",
@@ -524,14 +524,14 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "x": "More people, longer visits and no lost customers: the street works better without the cars."
     },
     "so-what": {
-      "q": "Why should a reader who doesn’t live here care?",
+      "q": "Why should a reader who doesn't live here care?",
       "e": "The so-what gives the argument a reach beyond its own case.",
       "x": "Every town has a street that could be a room on Sundays."
     }
   },
   "research-paper": {
     "introduction": {
-      "q": "What is known, what isn’t, and what question does this paper answer?",
+      "q": "What is known, what isn't, and what question does this paper answer?",
       "e": "The introduction moves from what the field knows to the gap this paper fills.",
       "x": "Studies show plants calm offices; none has tested a classroom during a timed task."
     },
@@ -559,7 +559,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
   "business-proposal": {
     "problem": {
       "q": "What problem does your reader have, in their words?",
-      "e": "The problem is the reader’s pain, stated the way they would state it.",
+      "e": "The problem is the reader's pain, stated the way they would state it.",
       "x": "Regulars say they run out of bread midweek and the shop is closed when they finish work."
     },
     "solution": {
@@ -575,7 +575,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "ask": {
       "q": "What do you need from the reader, exactly?",
       "e": "The ask is the specific decision or resource the proposal requests.",
-      "x": "Permission to install two lockers by the door and a loan for the first month’s flour."
+      "x": "Permission to install two lockers by the door and a loan for the first month's flour."
     },
     "timeline": {
       "q": "What happens when, from yes to running?",
@@ -589,7 +589,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "objections": {
       "q": "What will the reader worry about, and what is your answer to each?",
-      "e": "Objections is the reader’s doubts, answered before they are raised.",
+      "e": "Objections is the reader's doubts, answered before they are raised.",
       "x": "Theft from the lockers: codes expire at midnight, and the first month is insured."
     }
   },
@@ -597,7 +597,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "page": {
       "q": "What does this part do for the whole?",
       "e": "A reverse outline looks at what you already wrote and names what each part is doing.",
-      "x": "Five scenes written out of order; the card for the kettle scene says “she decides to stay.”"
+      "x": "Five scenes written out of order; the card for the kettle scene says \"she decides to stay.\""
     },
     "gaps": {
       "q": "What connects this part to the next?",
@@ -608,7 +608,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
   // PRESETS-B item 4 (load sheet v2, section 4, Nov 23): the eight new decks, copied word for word
   "relationship-map": {
     "person": {
-      "q": "What do they want from the person they’re tied to?",
+      "q": "What do they want from the person they're tied to?",
       "e": "A person card names one person by what they want from someone else on the map.",
       "x": "Ines wants her older brother to say, once, that she was right to stay."
     },
@@ -622,7 +622,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "event": {
       "q": "What happened, when, and who knows about it?",
       "e": "An event card pins one thing that happened to its date and to the people who know.",
-      "x": "March 1931: the mill closes for good. Only the foreman knows it won’t reopen."
+      "x": "March 1931: the mill closes for good. Only the foreman knows it won't reopen."
     }
   },
   "literature-map": {
@@ -640,7 +640,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "curious": {
       "q": "What about it do you actually want to know?",
-      "e": "Curiosity is the part of the topic you’d read about even if no one had set it.",
+      "e": "Curiosity is the part of the topic you'd read about even if no one had set it.",
       "x": "Why so much of the food ends up in the bin."
     },
     "who-cares": {
@@ -655,14 +655,14 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "find-out": {
       "q": "Where would the answer come from?",
-      "e": "How you’d find out names where the evidence would come from, before you promise an answer.",
+      "e": "How you'd find out names where the evidence would come from, before you promise an answer.",
       "x": "Weigh the bins for two weeks on each timetable, and ask thirty students why."
     }
   },
   "pitch-story": {
     "problem": {
       "q": "Who has it, and how much does it hurt?",
-      "e": "The problem is a real person’s trouble, sized so the room can feel it.",
+      "e": "The problem is a real person's trouble, sized so the room can feel it.",
       "x": "Four thousand people cycle to this station, and the only repair shop shuts before their train gets back."
     },
     "why-now": {
@@ -677,7 +677,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "proof": {
       "q": "What shows it works?",
-      "e": "Proof is the evidence that it works: a trial, a number, or a customer’s own words.",
+      "e": "Proof is the evidence that it works: a trial, a number, or a customer's own words.",
       "x": "A four-week trial mended 212 bikes, and half the owners came back."
     },
     "ask": {
@@ -698,7 +698,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "x": "A ten-week course where twelve teenagers cook one full meal each Saturday."
     },
     "outputs": {
-      "q": "What will exist when you’ve done it?",
+      "q": "What will exist when you've done it?",
       "e": "Outputs are the countable things that exist once the activities are done.",
       "x": "Ten sessions run, twelve teenagers trained, and 120 meals cooked and taken home."
     },
@@ -716,8 +716,8 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
   "interview-notes": {
     "interview": {
       "q": "Who are they, what is their best quote, and what do they know that no one else does?",
-      "e": "An interview card keeps one person’s place in the story: who they are, their best line and what only they can tell you.",
-      "x": "The night porter, twenty-two years at the hotel: “Nobody rings after two unless something’s wrong.” Only he saw who left by the kitchen door."
+      "e": "An interview card keeps one person's place in the story: who they are, their best line and what only they can tell you.",
+      "x": "The night porter, twenty-two years at the hotel: \"Nobody rings after two unless something's wrong.\" Only he saw who left by the kitchen door."
     }
   },
   "memory-map": {
@@ -732,7 +732,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "source": {
       "q": "How do they know what they know, and who can confirm it?",
       "e": "A source card records how one person or document knows what it tells you, and who else can back it up.",
-      "x": "The deputy clerk typed the minutes herself. The mayor’s diary can confirm the meeting took place."
+      "x": "The deputy clerk typed the minutes herself. The mayor's diary can confirm the meeting took place."
     }
   },
   "fact-check-ledger": {
@@ -753,7 +753,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "book": {
       "q": "What does it do, and what does yours do differently?",
       "e": "A book card sets one published book beside yours and names the difference.",
-      "x": "Low Tide Towns tells one coast’s history through its harbor masters. Yours follows the people who mended the nets."
+      "x": "Low Tide Towns tells one coast's history through its harbor masters. Yours follows the people who mended the nets."
     }
   },
   "stakeholder-map": {
