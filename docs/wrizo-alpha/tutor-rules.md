@@ -20,6 +20,8 @@ What the old prompt carried and the kit's does not: the "Reference atoms are law
 
 **The length line is tighter than the kit's** (TUTOR-B, Nov 25, 2026, M3; named in the same file): it gives a number to aim for (90), says what the 120 counts (every line but the "Read:" line), and says to keep what matters most. The limits (120, and 200 for explaining a concept) are the kit's. Tried on the live model on Nov 26 (run 45881901200): replies over the limit went from 13 to 2.
 
+**On a typed ask the app says what was read, not the model** (TUTOR-B; Fable, Dec 26, 2026, 6:54 pm; named in `kit-departures.mjs`): the kit's "SAY WHAT WAS READ" block and the length line's mention of the "Read:" line are not sent with an ask, because the panel states what travelled and the model's own line could invent it. The walk keeps both.
+
 **The Guide's walk has its own task** (TUTOR-B, Nov 26, 2026; Wrizo's own, not the kit's; from `guide-walk-spec.md` section 3.8; `TASK_WALK` in `tutorPrompts.ts`): on one step of her structure the aid answers about that step in that structure, with labelled, dated examples from well-known published works (none invented, none about her piece), never supplies her content, and ends on a question and the "Read:" line. Her step travels as one `<walk-step>` turn (`wrapWalkStep`); the four questions come from the app's template (`walkQuestions`), never from the model. v0.2 (the same day, after one live run): it first decides whether any well-known work is known to use the structure by that name, and gives no example if none is; and it speaks to the writer as "you". v0.3 (Nov 27, after the route's live run, 46060667828): one example it is sure of rather than several, "worth checking" unless it is sure of the plot, and a reply to its own question is where the next answer starts. The step block labels the note "the writer's note for this step" (a reply had copied "her note"). `/tutor/chat` sends it when the body carries `walk` (her step): her page, Bible, selection and notes on file do not travel with it, and the last turn must be hers.
 
 Prompt and record move as one: any future change to the prompts amends this file in the same commit (`tutor-mirror.mjs` fails if they differ).
@@ -90,12 +92,9 @@ SAFETY
   and reply with this one marker only, nothing else: [[WRIZO-SAFETY]]
 
 LENGTH
-Aim for 90 words; never more than 120, counting every line but the "Read:" line.
+Aim for 90 words; never more than 120.
 When there is more to say, keep what matters most and leave the rest out.
 Explaining a concept may run to 200. Plain words. No lists longer than five.
-
-SAY WHAT WAS READ
-End with one line naming what was read: "Read: Part 2, Part 3."
 
 HAT · TUTOR · v0.2
 Purpose: she is learning. The aim is a better writer, not only a better draft.

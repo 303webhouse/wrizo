@@ -97,6 +97,9 @@ Explaining a concept may run to 200. Plain words. No lists longer than five.`;
 const BASE_READ = `SAY WHAT WAS READ
 End with one line naming what was read: "Read: Part 2, Part 3."`;
 export const BASE = [BASE_CORE, BASE_LENGTH, BASE_READ].join('\n\n');
+// ON A TYPED ASK THE APP SAYS WHAT WAS READ, NOT THE MODEL (Fable, Dec 26, 6:54 pm: with nothing of the Page sent, its own "Read:" line named "the middle of the piece, as quoted in your question"). So an ask is told
+// neither to write that line nor to count around it. The Guide's walk keeps it: the app says nothing there, and its task names the form. The server still takes the line out of what the checks read, if one comes.
+export const BASE_ASK = [BASE_CORE, BASE_LENGTH.replace(', counting every line but the "Read:" line', '')].join('\n\n');
 
 const HAT_TUTOR = `HAT · TUTOR · v0.2
 Purpose: she is learning. The aim is a better writer, not only a better draft.
@@ -306,7 +309,7 @@ export function buildSystemPrompt(choice: PromptChoice = {}): string {
   const hat = choice.hat ?? CHAT_PROMPT_DEFAULT.hat;
   const voice = choice.voice === null ? null : (choice.voice ?? CHAT_PROMPT_DEFAULT.voice);
   const task = choice.task ?? CHAT_PROMPT_DEFAULT.task;
-  return [BASE, HATS[hat], ...(voice === null ? [] : [VOICES[voice]]), TASKS[task], CONTEXT].join('\n\n');
+  return [task === 'walk' ? BASE : BASE_ASK, HATS[hat], ...(voice === null ? [] : [VOICES[voice]]), TASKS[task], CONTEXT].join('\n\n');
 }
 
 // The voice for the theme the client names with an ask: one of three, from a FIXED list, exact match. Anything else (absent, wrong type, an unknown word, a different case) is null: no voice block, the neutral BASE.
