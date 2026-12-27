@@ -1,6 +1,6 @@
 // NOMAD'S LAND, SKY, STARS AND WALK, BEHIND THE SWITCH (Fable's patch and order of Dec 25, 5:30 am; nomad/dunes.ts, nomad/duneRoom.ts, styles/nomad-dunes.css; NOMAD's checks). The hour is set by the check. 2560 by 1250, 1366 by 768.
 //   G1  the land is laid in its room, at every hour read, and her words stand 7 to 1 or better on it, from the Page's top to 84 percent of the window (one pixel in a thousand may be a star or a grain)
-//   G2  what her words bring: stars = 1,000 x (1 - e^(-words / 100,000)) by night, marks by the walk's own law by day, both read from the whole of what she has written there; fewer words draw fewer
+//   G2  what her words bring: stars by night and marks by day, the more the farther she is into her goal (Dec 26; until then: stars = 1,000 x (1 - e^(-words / 100,000)), marks by the walk's own law)
 //   G2b opened straight onto a Page she has written, the stars or the marks come by themselves, within eight seconds
 //   G2c she has turned them off (Themes): none come, on a Page she has written
 //   G3  nothing is painted while she types; at her pause the new stars come, and only then
@@ -17,7 +17,8 @@ if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 900)}`}`); };
 const say = (n) => Array.from({ length: n }, (_, i) => (i % 9 ? 'salt' : 'harbor') + (i % 60 === 59 ? '.\n\n' : '')).join(' ').replace(/\n\n /g, '\n\n').trim();
-const MANY = 12000, FEW = 40;
+// PARKED, NOT DELETED (Nick, Dec 26, 6:02 pm: another sky and another walk; the old line verbatim): const MANY = 12000, FEW = 40;
+const MANY = 12100, FEW = 40;   // forty-eight goals and a hundred words of the next
 // the page's clock: today, at the minute the check names
 const CLOCK = `(() => { const at = Number(localStorage.getItem('zz-minute') ?? NaN); if (!Number.isFinite(at)) return; const R = Date, n = new R(), off = new R(n.getFullYear(), n.getMonth(), n.getDate(), Math.floor(at / 60), at % 60).getTime() - n.getTime(); window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } }; })()`;
 // every pen stroke on any canvas, counted from the first
@@ -26,7 +27,7 @@ const READ = `(() => { const c = document.querySelector('.nomad-land-back'), pg 
   const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, L = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b), ink = getComputedStyle(ed).color.match(/[\\d.]+/g).slice(0, 3).map(Number), li = L(...ink);
   const x = Math.round(e.left * k), w = Math.round(e.width * k), y = Math.round((p.top + 40) * k), h = Math.round(innerHeight * 0.84 * k) - y, d = c.getContext('2d', { willReadFrequently: true }).getImageData(x, y, w, h).data, out = [];
   for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) { const o = (j * w + i) * 4, lb = L(d[o], d[o + 1], d[o + 2]); out.push((Math.max(li, lb) + 0.05) / (Math.min(li, lb) + 0.05)); }
-  out.sort((a, b) => a - b); return { worst: Math.round(out[Math.floor(out.length / 1000)] * 100) / 100, middle: Math.round(out[out.length >> 1] * 100) / 100, ink, hers: Number(c.dataset.hers), told: c.dataset.told ?? null, errs: window.__errs, laid: document.documentElement.getAttribute('data-nomad-laid') }; })()`;
+  out.sort((a, b) => a - b); return { worst: Math.round(out[Math.floor(out.length / 1000)] * 100) / 100, middle: Math.round(out[out.length >> 1] * 100) / 100, ink, hers: Number(c.dataset.hers), out: Number(document.querySelector('.nomad-heaven')?.dataset.out ?? 0), marks: Number(document.querySelector('.nomad-prints')?.dataset.marks ?? 0), told: c.dataset.told ?? null, errs: window.__errs, laid: document.documentElement.getAttribute('data-nomad-laid') }; })()`;
 const starsLaw = (w) => Math.floor(1000 * (1 - Math.exp(-w / 100000)));
 try {
   await withHarness(async (app) => {
@@ -48,22 +49,31 @@ try {
         console.log(`READ ${tag} hours ${J(hours)}`);
         ok(`${tag} G1 her words stand 7 to 1 or better at every hour, in both rooms`, hours.length === 12 && hours.every(([room, , laid, worst]) => laid === (room === 'dark' ? 'night' : 'day') && worst >= 7), hours);
 
-        const comes = async (enough) => { const t = Date.now(); let r = null; while (Date.now() - t < 8000) { r = await ev(READ); if (r && enough(r.hers)) break; await sleep(250); } return { hers: r?.hers, ms: Date.now() - t, told: r?.told, errs: r?.errs, laid: r?.laid }; };
-        await go('nl-many', { room: 'dark' }); const nightMany = await comes((n) => n >= starsLaw(MANY)); await shot(`${W}-many-night`); await go('nl-few', { room: 'dark' }); await sleep(1500); const nightFew = await ev(READ);
-        await go('nl-many', { room: 'light', minute: 720 }); const dayMany = await comes((n) => n > 20); await shot(`${W}-many-day`); await go('nl-few', { room: 'light', minute: 720 }); await sleep(1500); const dayFew = await ev(READ);
+        // PARKED, NOT DELETED (Nick, Dec 26, 6:02 pm: another sky and another walk; the old line verbatim)
+        //> const comes = async (enough) => { const t = Date.now(); let r = null; while (Date.now() - t < 8000) { r = await ev(READ); if (r && enough(r.hers)) break; await sleep(250); } return { hers: r?.hers, ms: Date.now() - t, told: r?.told, errs: r?.errs, laid: r?.laid }; };
+        const comes = async (enough) => { const t = Date.now(); let r = null; while (Date.now() - t < 8000) { r = await ev(READ); if (r && enough(r)) break; await sleep(250); } return { out: r?.out, marks: r?.marks, ms: Date.now() - t, errs: r?.errs, laid: r?.laid }; };
+        //> await go('nl-many', { room: 'dark' }); const nightMany = await comes((n) => n >= starsLaw(MANY)); await shot(`${W}-many-night`); await go('nl-few', { room: 'dark' }); await sleep(1500); const nightFew = await ev(READ);
+        await go('nl-many', { room: 'dark' }); const nightMany = await comes((r) => r.out > 12); await shot(`${W}-many-night`); await go('nl-few', { room: 'dark' }); await sleep(1500); const nightFew = await ev(READ);
+        //> await go('nl-many', { room: 'light', minute: 720 }); const dayMany = await comes((n) => n > 20); await shot(`${W}-many-day`); await go('nl-few', { room: 'light', minute: 720 }); await sleep(1500); const dayFew = await ev(READ);
+        await go('nl-many', { room: 'light', minute: 720 }); const dayMany = await comes((r) => r.marks > 60); await shot(`${W}-many-day`); await go('nl-few', { room: 'light', minute: 720 }); await sleep(1500); const dayFew = await ev(READ);
         console.log(`READ ${tag} hers ${J({ nightMany, dayMany })}`);
-        ok(`${tag} G2, G2b her words bring out stars by night and marks by day, by the law, on a Page opened straight onto`, nightMany.hers === starsLaw(MANY) && nightFew.hers === starsLaw(FEW) && dayMany.hers > 20 && dayFew.hers < 3, { night: [nightMany, starsLaw(MANY), nightFew.hers], day: [dayMany, dayFew.hers] });
+        //> ok(`${tag} G2, G2b her words bring out stars by night and marks by day, by the law, on a Page opened straight onto`, nightMany.hers === starsLaw(MANY) && nightFew.hers === starsLaw(FEW) && dayMany.hers > 20 && dayFew.hers < 3, { night: [nightMany, starsLaw(MANY), nightFew.hers], day: [dayMany, dayFew.hers] });
+        ok(`${tag} G2, G2b her words bring out stars by night and marks by day on a Page opened straight onto, and fewer words fewer`, nightMany.out > 12 && nightFew.out > 0 && nightFew.out < nightMany.out && dayMany.marks > 60 && dayFew.marks > 0 && dayFew.marks < dayMany.marks && nightMany.errs.length === 0, { night: [nightMany, nightFew.out], day: [dayMany, dayFew.marks] });
 
         await ev("localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'), flourishOff: { nomad: true, at: '2026-04-01T00:00:00.000Z' } })); null"); await go('nl-many', { room: 'dark' }); await sleep(2500); const none = await ev(READ);
         await ev("(() => { const p = JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'); delete p.flourishOff; localStorage.setItem('wrizo-reorg-prefs', JSON.stringify(p)); return true; })()");
-        ok(`${tag} G2c turned off, no star of hers comes`, none.hers === 0 && /not shown/.test(none.told || ''), { hers: none.hers, told: none.told });
+        //> ok(`${tag} G2c turned off, no star of hers comes`, none.hers === 0 && /not shown/.test(none.told || ''), { hers: none.hers, told: none.told });
+        ok(`${tag} G2c turned off, no star of hers comes`, none.hers === 0 && none.out === 0, { hers: none.hers, out: none.out });
 
         await go('nl-few', { room: 'dark' });
         await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return true; })()"); await app.cdp('Input.insertText', { text: ' ' + say(900) }); await sleep(120);
         const before = await ev('window.__pens'), held = [];
-        for (let i = 0; i < 90; i += 1) { const ch = 'the lamp turned '[i % 16]; await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); await sleep(35); if (i % 30 === 29) held.push(await ev("[window.__pens, Number(document.querySelector('.nomad-land-back').dataset.hers)]")); }
-        await sleep(9000); const after = await ev("[window.__pens, Number(document.querySelector('.nomad-land-back').dataset.hers)]");
-        ok(`${tag} G3 nothing is painted while she types; the new stars come at her pause`, held.length === 3 && held.every((v) => v[0] === before && v[1] === starsLaw(FEW)) && after[0] > before && after[1] >= starsLaw(FEW + 900), { before, held, after, told: await ev("[document.querySelector('.nomad-land-back').dataset.told, window.__errs, document.documentElement.getAttribute('data-wz-writing'), location.hash]") });
+        //> for (let i = 0; i < 90; i += 1) { const ch = 'the lamp turned '[i % 16]; await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); await sleep(35); if (i % 30 === 29) held.push(await ev("[window.__pens, Number(document.querySelector('.nomad-land-back').dataset.hers)]")); }
+        for (let i = 0; i < 90; i += 1) { const ch = 'the lamp turned '[i % 16]; await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); await sleep(35); if (i % 30 === 29) held.push(await ev("[window.__pens, Number(document.querySelector('.nomad-heaven').dataset.out)]")); }
+        //> await sleep(9000); const after = await ev("[window.__pens, Number(document.querySelector('.nomad-land-back').dataset.hers)]");
+        await sleep(9000); const few = nightFew.out, after = await ev("[window.__pens, Number(document.querySelector('.nomad-heaven').dataset.out)]");
+        //> ok(`${tag} G3 nothing is painted while she types; the new stars come at her pause`, held.length === 3 && held.every((v) => v[0] === before && v[1] === starsLaw(FEW)) && after[0] > before && after[1] >= starsLaw(FEW + 900), { before, held, after, told: await ev("[document.querySelector('.nomad-land-back').dataset.told, window.__errs, document.documentElement.getAttribute('data-wz-writing'), location.hash]") });
+        ok(`${tag} G3 nothing is painted while she types; the new stars come at her pause`, held.length === 3 && held.every((v) => v[0] === before && v[1] === few) && after[0] > before && after[1] > few, { before, held, after, few });
 
         await go('nl-few', { room: 'dark' }); await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return true; })()"); await app.cdp('Input.insertText', { text: ' and' });
         for (const ch of ' on it went') { await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); await sleep(30); }

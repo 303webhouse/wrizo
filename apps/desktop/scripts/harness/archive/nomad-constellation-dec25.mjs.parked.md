@@ -1,3 +1,9 @@
+# Parked whole: nomad-constellation-dec25.mjs (NOMAD, Dec 26, 2026)
+
+RETIRED, NOT DELETED. Every line of it asked after the sky and the walk of Dec 25: nine stars to a figure, one for each ninth of her goal, a target over each finished star, one walk of a hundred marks drawn into the land's own canvas (nomad/constellation.ts, nomad/walk/, goalMoment.tsx, KeptOnLand). Nick asked for another on Dec 26, 6:02 pm: stars of every light and hue with the constellation hidden among them, 240 of them and more, twenty walks, all of it gone but the constellation. Those files are gone.
+What holds now is `nomad-sky-map.mjs` (C1-C6, P1-P4, O1, W1-W3), `nomad-sky-dec26.mjs` (its C1 is S2, C2 is S3, C3 is S3b, C4 is S4 and S5, C5 is S11) and `nomad-steps-dec26.mjs` (its W1 is E1 and the map's W1, W2 is E2, W3 is E3) [successor]. The file as it stood, VERBATIM:
+
+```js
 // HER PROGRESS IN NOMAD'S SKY AND SAND (Nick, Nov 28, 1:53 am and 1:08 pm; Dec 25, 7:10 pm: "I'd like to see the constellation progress system, and the footprints in the sand, which need to be revised to better match the contours of the dunes and zig zag more
 // toward the horizon"; nomad/constellation.ts, duneRoom.ts, SkyLayer.tsx, goalMoment.tsx, KeptStars.tsx). 2560 by 1250, 1366 by 768.
 //   C1  by night the stars of the figure she is on come out one for each ninth of her goal, at her pause and never while she types
@@ -86,3 +92,4 @@ const EXPECTED = 16;
 if (count !== EXPECTED) fails += 1;
 console.log(`NOMAD-CONSTELLATION-DEC25 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - Math.min(fails, count)} of ${EXPECTED}`);
 process.exitCode = fails ? 1 : 0;
+```
