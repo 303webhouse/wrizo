@@ -583,5 +583,5 @@ body:has(.walk)::after{ z-index:-1; }
   .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar:not([data-pen]) :is(.mode-tlabel, .mode-tmore){ display:none; }
   .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar:not([data-pen]) .mode-tbtn{ min-width:28px; padding:0 4px; }
   .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar:not([data-pen]) .mode-tdiv{ margin:0 2px; }
-  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar[data-pen] ~ .mode-page{ height:min(calc(60vh + 57px), 640px); }
+  .page:not(.board-page) .mode-row[data-framed='false'] .mode-bar[data-pen] ~ .mode-page{ height:min(calc(100dvh - 170px), 640px); }   /* the window less the two-line writing row above (123) and the count below (41), with a little over */
 }
