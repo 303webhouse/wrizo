@@ -3431,6 +3431,7 @@ export const CANONICAL_CHROME = {
   mobileNewCard: 'New Card',
   mobileKeptIn: 'Kept in {name}',
   mobileDraw: 'Draw',
+  mobileMostRecent: 'Most Recent',
   mobileWaiting: 'Waiting',
   mobileShowAs: 'Show As',
   mobileWall: 'Wall',

@@ -126,9 +126,11 @@ try {
     await sleep(700);
     const found = await js("({ hash: location.hash, value: document.querySelector('.mc-find input')?.value, none: /Nothing found/.test(document.querySelector('.mc-body')?.textContent || '') })");
     ok('R12 Menu > Pages is called Pages, not Library; Menu > Search is one field with her keyboard in it, and finds nothing only once she has asked', pages === 'Pages' && search.title === 'Search' && search.typing && !search.none && found.hash === '#/find/lantern' && found.value === 'lantern' && found.none, { pages, search, found });
-    await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="open"]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; the brief, 2): Menu > Open stopped leading to the old Desk; it opens over where she is (phone-open-dec26). As it stood:
+    //> await tap('[data-row4] [data-menu]'); await tap('[data-menu-row="open"]');
+    await openAt('/m/?anew#/desk');
     const opened = await js("({ title: document.querySelector('.mc-head h1')?.textContent.trim(), write: !!document.querySelector('[data-write]'), notes: !!document.querySelector('[data-notes]'), find: !!document.querySelector('[data-find]') })");
-    ok('R13 Menu > Open is called Open, without the old Desk\'s doors to Write, Notes and Find (the Menu has them)', opened.title === 'Open' && !opened.write && !opened.notes && !opened.find, opened);
+    ok('R13 the Desk, where something still leads to it, is called Open and has none of its old doors to Write, Notes and Find (the Menu has them)', opened.title === 'Open' && !opened.write && !opened.notes && !opened.find, opened);
     const fogs = [];
     for (const scheme of ['dark', 'light']) {
       await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });

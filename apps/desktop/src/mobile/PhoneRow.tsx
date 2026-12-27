@@ -1,7 +1,7 @@
 // ONE ROW, FOUR BUTTONS, AND THE LIST THE FOURTH OPENS (MOBILE-B; Fable's phone brief, Dec 26, sections 1 and 2; Nick 4:18 and 4:26 pm). The same row at the foot of every screen: what she can do here,
 // then Menu. A button that cannot work here yet is not drawn, and the row stays centred. The shapes and colours are the mock-up's (phone-note: foot.css, foot.js), worn by mobile.css from the look on <html>:
 // Arbor's angled squares, Machina's one bar, Flux's boxes on a beam, Nomad's signs in circles with no word (a long press says the name).
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { RowMark, type MarkName } from './rowMarks';
 
@@ -10,18 +10,25 @@ export const ANEW_ON = false;
 export const anewOn = (): boolean => ANEW_ON || /[?&]anew(&|=|$)/.test(window.location.search);
 
 export type RowButton = { key: string; word: string; mark: MarkName; onPress: () => void; data?: Record<string, string>; className?: string };
-type MenuRow = { key: string; word: DeskTermId; mark: MarkName; onPress?: () => void; opens?: 'new'; gap?: boolean };
+type MenuRow = { key: string; word: DeskTermId; mark: MarkName; onPress?: () => void; opens?: 'new' | 'open'; gap?: boolean };
 
-export function PhoneRow({ t, buttons, onNote, onPage, onOpen, onNotes, onPages, onSearch }: {
+export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages, onSearch }: {
   t: (term: DeskTermId) => string; buttons: RowButton[];
-  onNote: () => void; onPage: () => void; onOpen: () => void; onNotes: () => void; onPages: () => void; onSearch: () => void;
+  /** what Open lays out above the list; `leave` shuts the Menu and goes */ recent: (leave: (act: () => void) => void) => ReactNode;
+  onNote: () => void; onPage: () => void; onNotes: () => void; onPages: () => void; onSearch: () => void;
 }): ReactNode {
-  const [sub, setSub] = useState<'list' | 'new' | null>(null);
+  const [sub, setSub] = useState<'list' | 'new' | 'open' | null>(null);
   const shut = () => setSub(null);
   const go = (act: () => void) => { shut(); act(); };
+  // Open's panel ends where the lit Open row begins, whatever shape the look gives the list
+  const openPanel = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const panel = openPanel.current, row = document.querySelector('[data-menu-row="open"]');
+    if (panel && row) panel.style.bottom = `${Math.round(window.innerHeight - row.getBoundingClientRect().top) + 8}px`;
+  }, [sub]);
   const list: MenuRow[] = [
     { key: 'new', word: 'mobileNew', mark: 'plus', opens: 'new' },
-    { key: 'open', word: 'mobileOpen', mark: 'open', onPress: onOpen },
+    { key: 'open', word: 'mobileOpen', mark: 'open', opens: 'open' },
     { key: 'notes', word: 'drawerPlaceNotes', mark: 'notes', onPress: onNotes, gap: true },
     { key: 'pages', word: 'mobilePages', mark: 'pages', onPress: onPages },
     { key: 'search', word: 'mobileSearch', mark: 'find', onPress: onSearch },
@@ -32,7 +39,7 @@ export function PhoneRow({ t, buttons, onNote, onPage, onOpen, onNotes, onPages,
     { key: 'page', word: 'mobilePage', mark: 'pages', onPress: onPage },
     { key: 'new', word: 'mobileNew', mark: 'plus', onPress: () => setSub('list'), gap: true },
   ];
-  const rows = sub === 'new' ? news : list;
+  const rows = sub === 'new' ? news : sub === 'open' ? list.filter((r) => r.key === 'open') : list;
   const n = rows.length;
   let lift = 0;
   const step = rows.map(() => 0);   // Arbor: a ladder of squares sharing their edges, one step for each row and one more at each gap
@@ -41,12 +48,13 @@ export function PhoneRow({ t, buttons, onNote, onPage, onOpen, onNotes, onPages,
     <>
       <div className="mc-under" aria-hidden="true" />
       {sub && <div className="mc-fog" data-fog onClick={shut} />}
+      {sub === 'open' && <div className="mc-open" ref={openPanel} data-open-panel onClick={(e) => { if (e.target === e.currentTarget) shut(); }}>{recent(go)}</div>}
       {sub && (
         <div className="mc-list4" role="menu" aria-label={t('mobileMenu')} onKeyDown={(e) => { if (e.key === 'Escape') shut(); }}>
           {rows.map((r, i) => (
             <button key={r.key} type="button" role="menuitem" data-menu-row={r.key} data-side={step[i]! % 2 ? 'near' : 'far'} style={{ ['--step' as string]: step[i] }}
-              className={`mc-li4${r.gap ? ' mc-gap' : ''}${sub === 'new' && r.key === 'new' ? ' mc-lit' : ''}`}
-              onClick={() => { if (r.opens) setSub(r.opens); else if (sub === 'new' && r.key === 'new') setSub('list'); else go(r.onPress!); }}>
+              className={`mc-li4${r.gap ? ' mc-gap' : ''}${sub === r.key ? ' mc-lit' : ''}`}
+              onClick={() => { if (sub === r.key) setSub('list'); else if (r.opens) setSub(r.opens); else go(r.onPress!); }}>
               <span className="mc-fx"><RowMark name={r.mark} /></span><span className="mc-nm">{t(r.word)}</span>
             </button>
           ))}

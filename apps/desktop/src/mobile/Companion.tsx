@@ -30,6 +30,7 @@ import { DESK_MIN_WIDTH } from './wide';
 import { TWO, useTwoPanes } from './panes';
 import { PhoneRow, anewOn, type RowButton } from './PhoneRow';
 import { PhoneNote } from './PhoneNote';
+import { openItems, PhoneOpen } from './PhoneOpen';
 import { dropShared, sharedNote, takeShared } from '../store/shareHold';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
@@ -262,7 +263,7 @@ export function Companion(): ReactNode {
 
   const bare = route.at === 'write' || route.at === 'sketch' || route.at === 'append';   // her page and nothing else: no bottom bar
   const newNote = () => { wantsFresh.current = true; setRowShot(null); setPhotoFirst(false); setNoteSeq((n) => n + 1); go('note'); };
-  const leavePage = () => { if (window.history.length > 1) window.history.back(); else go('desk'); };
+  const leavePage = () => { if (window.history.length > 1) window.history.back(); else go(anewOn() ? 'note' : 'desk'); };
   const screen = (r: Route): ReactNode => (
     <>
         {r.at === 'write' && <Write t={t} onLeave={leavePage} />}
@@ -321,7 +322,8 @@ export function Companion(): ReactNode {
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>}
-      {rowed && <PhoneRow t={t} buttons={rowButtons} onNote={newNote} onPage={() => go('write')} onOpen={() => go('desk')} onNotes={() => go('notes')} onPages={() => go('library', 'docs')} onSearch={() => go('find')} />}
+      {rowed && <PhoneRow t={t} buttons={rowButtons} onNote={newNote} onPage={() => go('write')} onNotes={() => go('notes')} onPages={() => go('library', 'docs')} onSearch={() => go('find')}
+        recent={(leave) => <PhoneOpen t={t} items={openItems(words.untitled, waiting)} when={(iso) => when(t, iso)} onPick={(it) => leave(() => go(...(it.to as Parameters<typeof go>)))} />} />}
       {rowed && <input ref={rowPick} type="file" accept="image/*" data-row-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setRowShot(file); if (route.at === 'note') return; if (openBoard) setAdding(openBoard); else setSheet(true); }} />}
       {lost && !(sheet || adding || toDesk || shared) && <p className="mc-lost" role="alert" data-mc-lost><span>{t(lost)}</span><button type="button" className="mc-ib" aria-label={t('mobileClose')} onClick={() => setLost(null)}><Icon name="x" /></button></p>}
       {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} onLost={setLost} given={shared ?? undefined} photoFirst={photoFirst} first={rowShot ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setRowShot(null); setPhotoFirst(false); setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
@@ -335,7 +337,7 @@ function Head({ t, title, sub, back = true, act, children }: { t: T; title: stri
   return (
     <header className="mc-head">
       <div className="mc-top">
-        {back && <button type="button" className="mc-back mc-ib" aria-label={t('mobileBack')} onClick={() => (window.history.length > 1 ? window.history.back() : go('desk'))}><Icon name="back" /></button>}
+        {back && <button type="button" className="mc-back mc-ib" aria-label={t('mobileBack')} onClick={() => (window.history.length > 1 ? window.history.back() : go(anewOn() ? 'note' : 'desk'))}><Icon name="back" /></button>}
         <div className="mc-ttl"><h1 className="mc-h">{title}</h1>{sub && <span className="mc-sub">{sub}</span>}</div>
         {act}
       </div>
