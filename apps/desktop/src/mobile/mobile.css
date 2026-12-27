@@ -703,3 +703,16 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-anew] .mc-shell .mc-head .mc-find { margin: 0 24px 12px; }
 :root[data-anew] .mc-shell .mc-body:not(.mc-reading):not(.mc-boardcards) { padding-left: 24px; padding-right: 24px; }
 :root[data-anew] .mc-shell .mc-shelfrow { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
+/* AGAINST THE APPROVED SHEET (Fable, Dec 27, 5:56 am): her new words stand on the room in its own ink, never a white field; her Page's name keeps to one line beside Done; a Board's Cards are the look's own
+   sheets, dark by night (a color of hers keeps its edge); the reading row is one line at every width. */
+:root[data-anew] .mc-shell .mc-write textarea.mc-pad { background: transparent; color: var(--mc-tx); caret-color: var(--ph-act, var(--mc-tx)); padding: 8px 24px calc(22px + env(safe-area-inset-bottom)); font-size: clamp(21px, var(--mc-hers), 23px); line-height: 1.55; }
+:root[data-anew] .mc-shell .mc-write .mc-before { padding: 0 24px; font-family: var(--mc-prose); font-size: clamp(21px, var(--mc-hers), 23px); line-height: 1.55; }
+:root[data-anew] .mc-shell .mc-write .mc-head .mc-h { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; font-size: 28px; font-weight: 500; line-height: 1.2; }
+:root[data-anew] .mc-shell .mc-boardcards button.mc-card { background: var(--mc-surf); color: var(--mc-tx); border: 1px solid var(--mc-line); }
+:root[data-anew] .mc-shell .mc-boardcards button.mc-card[style*='border-top-color'] { border-top-width: 4px; }
+:root[data-anew] .mc-shell .mc-boardcards button.mc-card .mc-card-body { color: inherit; }
+:root[data-anew][data-nomad] .mc-shell .mc-boardcards button.mc-card { position: relative; background: none; border: 0; border-radius: 0; }
+:root[data-anew][data-nomad] .mc-shell .mc-boardcards button.mc-card[style*='border-top-color'] { border-top: 4px solid; }
+:root[data-anew][data-nomad] .mc-boardcards button.mc-card::before, :root[data-anew][data-nomad] .mc-boardcards button.mc-card::after { content: ''; position: absolute; top: 0; width: 11px; height: 11px; border-top: 1.4px solid var(--mc-line2); }
+:root[data-anew][data-nomad] .mc-boardcards button.mc-card::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-anew][data-nomad] .mc-boardcards button.mc-card::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
+:root[data-anew] .mc-shell .mc-reading .mc-aloud-row { flex-wrap: nowrap; gap: 0; margin: 0 -24px 8px; }
