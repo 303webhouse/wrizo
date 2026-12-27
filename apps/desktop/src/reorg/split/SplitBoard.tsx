@@ -13,7 +13,7 @@ import { greyToShow, promptToShow } from '../../store/guided';
 import { registerFlush } from '../../store/flushRegistry';
 import { requestDelete } from '../../store/deleteGate';
 import {
-  BOARD_MAX_Y, MEASURE_TOLERANCE_PX, MIN_TEXT_H, MIN_TEXT_W, MOUSE_DRAG_THRESHOLD, NEW_CARD_H, NEW_CARD_W, groupMembers, naturalPx, notecardExcerpt, resizedAsDrawn,
+  BOARD_MAX_Y, MEASURE_TOLERANCE_PX, MIN_TEXT_H, MIN_TEXT_W, MOUSE_DRAG_THRESHOLD, NEW_CARD_H, newCardW, groupMembers, naturalPx, notecardExcerpt, resizedAsDrawn,
 } from '../../components/board/geometry';
 import { BoardInkBox, BoardOwnInk, BoardPinBox, BoardTextBox } from '../../components/board/BoardBoxes';
 import { BoardCardPopup } from '../../components/board/BoardCardPopup';
@@ -441,10 +441,10 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, q
     const c = canvasRef.current;
     if (!c || W <= 0) return;
     const r = c.getBoundingClientRect(), s = camRef.current.s;
-    const all = storedLive();
+    const all = storedLive(), nw = newCardW(all, W);
     const box: Box = {
-      id: generateId(), kind: 'text', text: '', w: NEW_CARD_W, h: NEW_CARD_H, z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1,
-      x: clamp((e.clientX - r.left) / (W * s), 0, 1 - NEW_CARD_W), y: clamp((e.clientY - r.top) / (W * s), 0, BOARD_MAX_Y - NEW_CARD_H),
+      id: generateId(), kind: 'text', text: '', w: nw, h: NEW_CARD_H, z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1,
+      x: clamp((e.clientX - r.left) / (W * s), 0, 1 - nw), y: clamp((e.clientY - r.top) / (W * s), 0, BOARD_MAX_Y - NEW_CARD_H),
     };
     freshRef.current = box;
     setFresh(box);
