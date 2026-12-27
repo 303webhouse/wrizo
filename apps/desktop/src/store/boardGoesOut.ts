@@ -4,12 +4,12 @@ import { liveBoxes } from './boxTombstones';
 import { kindsOn } from './cardKinds';
 import { holdsSheets } from './inkSheet';
 import { faceOf } from './keptPerson';
-import { nameKey } from './cardNames';
+import { namesAPerson } from './keptNew';
 
 export const holdsCast = (board: { boxes?: Box[] | null } | null | undefined): boolean => {
   const live = liveBoxes(board?.boxes ?? []);
   if (!live.some((b) => !!faceOf(b.fields?.portrait))) return false;
-  const persons = new Set(['person', ...kindsOn(live).filter((k) => nameKey(k.name) === 'person').map((k) => k.id)]);
+  const persons = new Set(['person', ...kindsOn(live).filter((k) => namesAPerson(k.name)).map((k) => k.id)]);
   return live.some((b) => !!b.cardKind && persons.has(b.cardKind) && !!faceOf(b.fields?.portrait));
 };
 export const goesOut = (board: { boxes?: Box[] | null } | null | undefined): boolean => holdsSheets(board ?? undefined) || holdsCast(board);

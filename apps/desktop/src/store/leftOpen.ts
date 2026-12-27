@@ -3,6 +3,7 @@
 import { kindsOn, rowsOfCard } from './cardKinds';
 import type { DeskTermId } from './lexicon/terms';
 import type { Box } from '../types';
+import { namesAPerson } from './keptNew';
 
 export type AskedKind = 'person' | 'house' | 'place' | 'event' | 'word';
 type Asks = Readonly<Record<string, DeskTermId>>;
@@ -20,7 +21,7 @@ const plain = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase()
 /** The kinds that are asked: a Person, a House, a Place or an Event, by the presets' ids or the kind's own name (as their faces are told, reorg/CardFields.tsx). */
 export function askedKind(boxes: Box[], card: Box, eventWord = 'Event'): AskedKind | null {
   const name = plain(kindsOn(boxes).find((k) => k.id === card.cardKind)?.name ?? '');
-  if (card.cardKind === 'person' || name === 'person') return 'person';
+  if (card.cardKind === 'person' || namesAPerson(name)) return 'person';
   if (card.cardKind === 'house' || name === 'house') return 'house';
   if (card.cardKind === 'studio-place' || name === 'place') return 'place';
   if (card.cardKind === 'event' || name === plain(eventWord)) return 'event';

@@ -12,6 +12,7 @@ import { firstMark, type WorldSlot } from '../../store/worldRoom';
 import { worldOf } from '../../store/worldRoomStore';
 import { NEW_CARD_H, NEW_CARD_W } from '../../components/board/geometry';
 import { lowestEdge } from '../../store/cardShape';
+import { namesAPerson } from '../../store/keptNew';
 
 type Say = (k: DeskTermId) => string;
 
@@ -56,7 +57,7 @@ export function writeBoard(boardId: string, next: Box[] | ((was: Box[]) => Box[]
 
 /** A person's Card that is not written yet: the Board's own Person kind, under the lowest of what is there. */
 export function personDraft(boxes: Box[]): Box {
-  const kind = kindsOn(boxes).find((k) => k.id === 'person') ?? kindsOn(boxes).find((k) => nameKey(k.name) === 'person');
+  const kind = kindsOn(boxes).find((k) => k.id === 'person') ?? kindsOn(boxes).find((k) => nameKey(k.name) === 'person') ?? kindsOn(boxes).find((k) => namesAPerson(k.name));
   const cards = boxes.filter((b) => b.kind !== 'connection' && b.kind !== 'board-meta');
   return {
     id: generateId(), kind: 'text', x: 0.05, y: cards.reduce((m, b) => Math.max(m, lowestEdge(b)), 0) + 0.05, w: NEW_CARD_W, h: NEW_CARD_H,

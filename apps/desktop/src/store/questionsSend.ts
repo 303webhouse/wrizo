@@ -5,6 +5,7 @@ import { fieldsOfKind, kindsOn } from './cardKinds';
 import { nameKey } from './cardNames';
 import { whenOf } from './eventKind';
 import { walkOrder } from './walk';
+import { namesAPerson } from './keptNew';
 
 // WHAT THE THREE ASKERS ARE SENT (TUTOR-B). Pure. A Card is its first line, the rest of its words, and the fields that hold something, each under her name for it; a linked field goes as the name it points at (a
 // kept Silhouette or figure has no name and does not go). The limits are the server's (questions.ts).
@@ -34,7 +35,7 @@ export function sentCard(boxes: Box[], card: Box, linkName: LinkName): SentCard 
 
 /** her Cards of one of the app's kinds (by its id, or by her name for it), in the Board's own order */
 const cardsOfKind = (boxes: Box[], id: string, word: string): Box[] => {
-  const ids = new Set([id, ...kindsOn(boxes).filter((k) => nameKey(k.name) === nameKey(word)).map((k) => k.id)]);
+  const ids = new Set([id, ...kindsOn(boxes).filter((k) => (id === 'person' ? namesAPerson(k.name, word) : nameKey(k.name) === nameKey(word))).map((k) => k.id)]);
   return walkOrder(liveBoxes(boxes)).filter((b) => b.kind === 'text' && !!b.cardKind && ids.has(b.cardKind));
 };
 const sent = (boxes: Box[], cards: Box[], linkName: LinkName): SentCard[] => cards.map((c) => sentCard(boxes, c, linkName)).filter((c): c is SentCard => !!c).slice(0, MOST_CARDS);

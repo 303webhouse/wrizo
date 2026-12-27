@@ -20,6 +20,7 @@ import { flushNow } from '../store/persistence';
 import { characterPath, fromCharacter, goingIn, screenOn } from './character/door';
 import { openSplit, splitPageNow } from './split/splitStore';
 import type { Box, CardFieldDef } from '../types';
+import { namesAPerson } from '../store/keptNew';
 
 // KINDS AND FIELDS ON AN OPENED CARD (PRESETS-B; mockup G22a; behind ?plans=1, Machina). CardFacts: the Card's kind and its values, above its words. CardKindPanel: "Fields for <kind>", where they are added,
 // renamed, moved and removed once for every Card of that kind on this Board. The data is store/cardKinds.ts; every write goes through `apply`, which is the Board's own setBoxes.
@@ -257,7 +258,7 @@ const plainName = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCa
  *  kind of Card stays as it is. */
 export function faceKind(boxes: Box[], card: Box): 'person' | 'house' | 'place' | null {
   const name = plainName(kindsOn(boxes).find((k) => k.id === card.cardKind)?.name ?? '');
-  return card.cardKind === 'person' || name === 'person' ? 'person' : card.cardKind === 'house' || name === 'house' || card.cardKind === 'faction' ? 'house' : card.cardKind === 'studio-place' || name === 'place' ? 'place' : null;
+  return card.cardKind === 'person' || namesAPerson(name) ? 'person' : card.cardKind === 'house' || name === 'house' || card.cardKind === 'faction' ? 'house' : card.cardKind === 'studio-place' || name === 'place' ? 'place' : null;
 }
 
 type Mark = 'link' | 'house' | 'place' | 'page';

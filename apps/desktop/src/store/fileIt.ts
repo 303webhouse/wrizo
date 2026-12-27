@@ -16,6 +16,7 @@ import { drawnTurn, lowestEdge, roomOf } from './cardShape';
 import { CARD_GAP, CARD_W, cardHeight, cardName, placeKindId, planCards, withPlaceKind, type Drawn, type StudioRelation, type StudioRow } from './studioFind';
 import type { DeskTermId } from './lexicon/terms';
 import type { Box } from '../types';
+import { personKindOf } from './keptNew';
 
 export interface FoundEvent { when: string; sentence: string; pageId: string }
 export interface Filing { places: StudioRow[]; people: StudioRow[]; events: FoundEvent[] }
@@ -83,7 +84,7 @@ export function fileCards(o: { drawerId: string; here: string; drawn?: Drawn; ro
     const id = seen.people ?? (() => { const { nameTerm, boxes: starting } = firstMark('people'); return make(t(nameTerm), starting(t, now, generateId)); })();
     write(id, !seen.people, (was) => {
       const out = withPeopleKinds(was, t, now);
-      const kind = kindsOn(out).find((k) => k.id === 'person')?.id ?? kindsOn(out).find((k) => nameKey(k.name) === nameKey(t('peopleKindPerson')))?.id ?? 'person';
+      const kind = personKindOf(out, t);
       // in rows under what is there; with no parent named they stand under No Parent Yet of themselves
       let y = out.filter((b) => b.kind !== 'connection' && b.kind !== 'board-meta').reduce((m, b) => Math.max(m, lowestEdge(b)), 0) + CARD_GAP, x = CARD_GAP, row = 0;
       const z = out.reduce((m, b) => Math.max(m, b.z), 0);
