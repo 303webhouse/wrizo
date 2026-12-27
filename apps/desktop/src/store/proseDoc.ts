@@ -408,11 +408,12 @@ function dressNewspaper(words: Block[]): void {
 /** A line's words, past its marks for where it stands. */
 const past = (line: string): string => line.slice(readLead(line, { lists: true }).length);
 const isCentred = (line: string): boolean => readLead(line, { lists: true }).tokens.some((t) => t.kind === 'align-center') && !!past(line).trim();
-const written = (p: DocxPart): string[] => (p.src ?? p.md).split('\n').filter((l) => past(l).trim());
+type Headed = { md: string; src?: string; name: string; bare?: boolean; titlePage?: boolean; blockHead?: boolean };   // (a file's part, or a Section as her screen lays it)
+const written = (p: Headed): string[] => (p.src ?? p.md).split('\n').filter((l) => past(l).trim());
 /** A line as she reads it, its spaces single. */
 const saidLine = (line: string): string => inline(past(line), {}, new Map()).map((s) => s.text).join('').replace(/\s+/g, ' ').trim();
 /** She set page 1 herself: a centred line near its head (the file's title is then not printed over it). */
-const setsPageOne = (p: DocxPart): boolean => !p.titlePage && written(p).slice(0, 6).some(isCentred);
+const setsPageOne = (p: Headed): boolean => !p.titlePage && written(p).slice(0, 6).some(isCentred);
 const AFTER_NAME = /[\s,]+(jr|sr|ii|iii|iv|phd)$/i;
 /** The last name on a line: past what may follow it (Jr., III), the last run of letters. */
 const surnameOf = (line: string): string => {
@@ -421,6 +422,14 @@ const surnameOf = (line: string): string => {
   while (AFTER_NAME.test(name)) name = tidy(name.replace(AFTER_NAME, ''));
   return /\S*$/.exec(name)![0].replace(/[,;.:]+$/, '');
 };
+/** MLA's name before the page number: her Header where she typed one, else the last word of her heading block's first line (the files and her Page in Revise read it here). */
+export function mlaName(parts: readonly Headed[], headers: readonly PageSetup['headers'][]): string {
+  const typed = headers.find((h) => h.on && h.text)?.text;
+  if (typed) return typed;
+  const first = parts.find((p) => p.md.trim() || (!p.bare && p.name.trim()));
+  const blockOf = parts.find((p) => p.blockHead) ?? (first && setsPageOne(first) && !isCentred(written(first)[0] ?? '') ? first : undefined);
+  return surnameOf((blockOf?.src ?? blockOf?.md ?? '').replace(/^(?:[ \t]*\r?\n)+/, '').split('\n')[0] ?? '');
+}
 /** MLA's heading block is her first four lines, or what stands before her first empty one: her title goes under it, the rest of her words after. */
 const splitHead = (text: string): [string, string] => {
   const all = text.replace(/^(?:[ \t]*\r?\n)+/, '').split('\n');
@@ -524,9 +533,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   let listed_ = false;
   const pages: PageSetup[] = [];
   // MLA's name before the number: her Header where she typed one, else the last word of her heading block's first line. No number on Chicago's Title Page
-  const typed = chosen.map((p) => pageSetupOf(p.page).headers).find((h) => h.on && h.text)?.text;
-  const blockOf = chosen.find((p) => p.blockHead) ?? (own && first && !isCentred(written(first)[0] ?? '') ? first : undefined);
-  const surname = paper === 'mla' ? typed || surnameOf((blockOf?.src ?? blockOf?.md ?? '').replace(/^(?:[ \t]*\r?\n)+/, '').split('\n')[0] ?? '') : '';
+  const surname = paper === 'mla' ? mlaName(chosen, chosen.map((p) => pageSetupOf(p.page).headers)) : '';
   const setupOf = (p: DocxPart): PageSetup => {
     const s = pageSetupOf(p.page);
     if (paper === 'chicago' && p.titlePage) return { ...s, pageNumbers: { on: false, placement: 'bottom-center' } };
