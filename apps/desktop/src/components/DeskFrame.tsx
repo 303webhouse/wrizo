@@ -1,7 +1,7 @@
 import { settled } from '../store/settle';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { FOLD_W, foldScaleFor, foldWidthFor, fitScaleFor, marginYieldFor, middleAt, RAIL_CLEAR, middleRestFor, middleYieldFor, narrowFrontFor, narrowRestFor, narrowYieldFor, NARROW_W, LETTER_IN_BASE, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
-import { NEW_LAND } from '../nomad/newLand';
+import { NEW_LAND, ONE_SIGN } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, tuckDrawers, useStandingHands } from '../store/menusDrawers';
 import { COPY_FOLDS_FRONT_UNDER, COPY_MARGIN, copyWidthFor, useCopyBeside } from '../store/copyBeside';
@@ -10,6 +10,7 @@ import { edgeHere, menuLane, menuOverRail } from '../store/pageEdge';
 import { chromeK } from '../reorg/chromeScale';
 import { setDeskFrameMounted } from '../store/deskFrameActive';
 import { useDeskLexicon } from '../store/deskLexicon';
+import { useTheme } from '../store/theme';
 import { Boundary, Fault } from './Boundary';
 import { useScriptYield } from '../store/scriptYield';
 
@@ -180,8 +181,11 @@ export interface DeskFrameProps {
 const POPOUT_W = 300, SECOND_W = 360, POPOUT_SEAM = 10, SECOND_LEAST = 200, RAIL_GAP = 4, LIST_CLEAR = 14;   // LIST_CLEAR: between a list that lies over the margin and her words
 const NOTE_ROOM = 12;   // #145: a box beside the page, with its 8 px off the page's edge and 4 kept at the stage's
 
+// Nomad's one floating sign (nomad/newLand.ts ONE_SIGN), fetched only where it stands
+const OneSign = lazy(() => import('../nomad/OneSign'));
 export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalGlow, rhizome, footTool, corkboard, meter, dissolved, children }: DeskFrameProps) {
   const { t } = useDeskLexicon();
+  const oneSign = useTheme() === 'nomad' && ONE_SIGN;
   const rootRef = useRef<HTMLDivElement>(null);
 
   // Tell App.tsx's GlobalHeader to collapse its orphaned top-right controls
@@ -475,6 +479,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
 
   return (
     <div ref={rootRef} className="desk-frame" data-writing={dissolved ? 'true' : 'false'}>
+      {oneSign && <Suspense fallback={null}><OneSign /></Suspense>}
       <div className="desk-frame-grid" data-corkboard={hasCorkboard ? 'true' : 'false'}>
         {/* FX10 S2 — the strip is chrome, and chrome vanishes: it now
             carries the same `chrome-fade desk-dissolve` pair every other

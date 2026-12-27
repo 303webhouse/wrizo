@@ -14,5 +14,7 @@ const ON = true;   // for everyone from L121 (Fable, Dec 25, 7:19 am; Nick, 5:59
 // TEST-ONLY PIN: window.__wrizoLand (scripts/runtime-verify.mjs) keeps the older checks named in scripts/harness/nomad-old-look.txt on the look they were written against; the address wins over it
 const asked = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('land') ?? (globalThis as unknown as { __wrizoLand?: string }).__wrizoLand ?? null : null;
 export const NEW_LAND: boolean = asked === '1' || (ON && asked !== '0');
+/** THE ONE FLOATING SIGN (nomad/OneSign.tsx; Nick, Dec 26, 6:02 pm: yes) in place of the two at the Page's corners and a Board's two strips, which stay in the code of every look and are not drawn here (styles/nomad-one-sign.css). */
+export const ONE_SIGN: boolean = NEW_LAND;
 /** Nomad as it was, with doors and menus of its own. Drawn again it has the common ones, from the same code as the other looks, in Nick's glyphs (styles/nomad-desk.css): whatever says "not in Nomad" about a door or a menu asks this. */
 export const oldNomad = (theme: string | null | undefined): boolean => theme === 'nomad' && !NEW_LAND;

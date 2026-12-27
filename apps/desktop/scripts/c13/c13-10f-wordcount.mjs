@@ -54,6 +54,9 @@ const KNOWN = [
   // (Dec 26, L126: a saved copy's stamp on this device, and the names a Characters page begins its lines with)
   ['store/persistence/core.ts', "before.split(' ')[0]", "a saved copy's stamp and size, as this device wrote them: the stamp is the first; no words of a page"],
   ['store/scriptWho.ts', 'words = head.split(/\\s+/)', "namesOnPage: a NAME at the head of a Characters line, to check its capitals; not a count of any page"],
+  // (Fable, Dec 26: Nomad's three hundred constellations, each one line of figures; the words a constellation answers to are its own, not hers)
+  ['nomad/sky/choose.ts', "for (const p of run.split(' ')) {", "readRow: a constellation's stars, four figures each, as the book keeps them; no words at all"],
+  ['nomad/sky/choose.ts', "words: words.split(' ')", "readRow: the words a constellation answers to, out of the app's own book, not a count of any page"],
 ];
 const SURFACES = ['components/FirstRunGate.tsx', 'components/HomeFlow.tsx', 'components/ScriptEditor.tsx', 'components/Sliver.tsx', 'pages/JournalEntry.tsx', 'pages/PageEditor.tsx', 'pages/QuickSprint.tsx'];
 

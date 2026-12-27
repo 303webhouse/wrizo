@@ -2,7 +2,7 @@
 // her press, never as she types. The record is the Page's own `pageSettings.nomadSky` (store/keptSky.ts says how two copies merge; the store's save and sync paths keep them). A Doc's sky is the goals of all its Parts.
 // A write is the saved record with only its sky changed: her words are the ones already saved, so what she has typed since is saved over it by the editor as ever.
 import { getJournalEntry, saveJournalEntry } from '../store/persistence';
-import { clearSky, keepGoal, readSky, undoClear, type KeptGoal, type KeptSky } from '../store/keptSky';
+import { clearSky, keepGoal, lightGoal, readSky, undoClear, type KeptGoal, type KeptSky } from '../store/keptSky';
 import { customValue } from '../store/themeCustom';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { PAGE_SETTINGS_FALLBACK, type JournalEntry } from '../types';
@@ -38,6 +38,16 @@ export function keepFinished(pageId: string, goal: Finished, now: string = new D
   if (clearsEachGoal()) { clearDocSky(pageId, now); return; }   // every goal starts a clean sky
   if (goalsOf(pageId).some((g) => g.seed === goal.seed)) return;
   write(entry, keepGoal(entry.pageSettings?.nomadSky, goal, now));
+}
+
+/** One star of a finished constellation clicked: its outline stays until she clicks one again. It is kept with the Page the goal was reached on. */
+export function keepLit(ids: readonly string[], seed: string, lit: boolean, now: string = new Date().toISOString()): void {
+  for (const id of ids) {
+    if (!goalsOf(id).some((g) => g.seed === seed)) continue;
+    const entry = getJournalEntry(id);
+    if (entry && !entry.purgedAt) write(entry, lightGoal(entry.pageSettings?.nomadSky, seed, lit, now));
+    return;
+  }
 }
 
 /** "Clear the sky": every Page of the Doc that has kept goals. Returns what it took, for Undo. */

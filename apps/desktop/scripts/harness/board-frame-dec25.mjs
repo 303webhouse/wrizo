@@ -91,7 +91,9 @@ try {
     await seed('nomad', 2560, 1250, "localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1');"); const z = await see();
     // PARKED, NOT DELETED (Fable, Dec 25, 7:19 am: Nomad has the common doors from L121). It stood as
     //> ok('B8 Nomad keeps its own ways in on a Board', z.edges === 0 && z.strip === null, { edges: z.edges, strip: z.strip });
-    ok('B8b [successor] Nomad has the frame every look has: the strip, two squares on the right, and neither handle', !!z.strip && !!z.bring?.box && !!z.feedback?.box && z.left.x === null && z.menu.x === null, { edges: z.edges, strip: z.strip, bring: z.bring, feedback: z.feedback });
+    // PARKED, NOT DELETED (Nick, Dec 26, 6:02 pm: one floating sign in Nomad; nomad-one-sign-board-dec26.mjs reads it). It stood as
+    //> ok('B8b [successor] Nomad has the frame every look has: the strip, two squares on the right, and neither handle', !!z.strip && !!z.bring?.box && !!z.feedback?.box && z.left.x === null && z.menu.x === null, { edges: z.edges, strip: z.strip, bring: z.bring, feedback: z.feedback });
+    const one = await ev("document.querySelectorAll('[data-nomad-one-sign]').length"); ok('B8c [successor] Nomad draws no strip, no square and no handle on a Board: one floating sign', one === 1 && z.strip === null && !z.bring?.box && !z.feedback?.box && z.left.x === null && z.menu.x === null, { one, strip: z.strip, bring: z.bring, feedback: z.feedback });
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
 console.log(`BOARD-FRAME-DEC25 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);

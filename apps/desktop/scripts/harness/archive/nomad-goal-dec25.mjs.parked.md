@@ -1,3 +1,9 @@
+# Parked whole: nomad-goal-dec25.mjs (NOMAD, Dec 26, 2026)
+
+RETIRED, NOT DELETED. Every line of it asked after the goal's moment as it was drawn until Dec 26 (nomad/goalMoment.tsx): a small figure joined in her act orange beside her Page, a line in stretches of ten along the walk. That file is gone; by Nick's words of Dec 26, 6:02 pm, the constellation she has been watching shows itself in brass, and a brass line runs along the whole walk.
+What holds now is `nomad-sky-dec26.mjs` (its O1 is S3 and S10, O2 is S3b and S4, O4 is S9, O5 is S11, O6 is S3b) and `nomad-steps-dec26.mjs` (O3 is E3 and E4) [successor]. The file as it stood, VERBATIM:
+
+```js
 // AT HER GOAL, ON NOMAD'S NEW LAND (Nick, Nov 28; Fable's redraw brief, order 7: "it lights once in orange, then fades"; nomad/goalMoment.tsx, SkyLayer.tsx). On for everyone from L121; the old look is ?land=0. 2560 by 1250, 1366 by 768.
 //   O1  by night, at the pause after she reaches it, the figure joins in the sky beside her Page, in her act orange; not while she types
 //   O2  no line and no star of it stands behind her words, on the rail or past the window's edge; and it is gone in five seconds
@@ -52,3 +58,4 @@ try {
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
 console.log(`NOMAD-GOAL-DEC25 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
 process.exitCode = fails ? 1 : 0;
+```

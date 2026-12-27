@@ -44,7 +44,7 @@ export type DeskTermId =
   // sliver's own keyboard shortcut (Ctrl/Cmd+/, SLIVER_SHORTCUT_LABEL in
   // that file) is a chord constant, not user-facing prose, so it does NOT
   // ride this lexicon seam — only its surrounding strings do.
-  | 'goalLabel' | 'goalUnitLines'
+  | 'goalLabel' | 'goalLeast' | 'goalUnitLines'
   | 'sliverOpen' | 'sliverClose'
   // FX3 S5 — the sliver foot's new instruments row (components/Sliver.tsx's
   // SliverInstrumentRow). Only the row/section-level labels ride this seam,
@@ -758,7 +758,8 @@ export type DeskTermId =
   | 'sessionTears' | 'sessionTearsHint'
   | 'themesCustomize' | 'themesDfAbout' | 'themesDfHead' | 'themesDfArbor' | 'themesDfFlux' | 'themesDfMachina' | 'themesDfStays' | 'themesPergola' | 'themesPergolaHint' | 'themesPergolaShadow' | 'themesPergolaShadowHint' | 'themesLeaves' | 'themesLeavesHint' | 'themesRhizome' | 'themesRhizomeHint' | 'themesGlitch' | 'themesGlitchHint' | 'themesFlickerHint' | 'themesTearsHint' | 'themesGround' | 'themesGroundHint' | 'themesHologram' | 'themesHologramHint' | 'themesGrid' | 'themesGridHint' | 'themesShade' | 'themesShadeCool' | 'themesShadeWarm' | 'themesRunStrip' | 'themesRunStripHint' | 'themesTabs' | 'themesPagePick' | 'themesAccent' | 'themesGarden' | 'themesOlive' | 'themesBlue' | 'themesCream' | 'themesWhite' | 'themesParchment' | 'themesHoney' | 'themesTaupe' | 'themesNavy' | 'themesBlack' | 'themesPale' | 'themesSteel' | 'themesSand' | 'themesSage' | 'themesIvory' | 'themesSlate' | 'themesOwn' | 'themesOwnPick' | 'themesMovedPage' | 'themesMoved' | 'themesPageTaken' | 'themesAsSet' | 'themesGlow' | 'themesCyan' | 'themesPink' | 'themesMint'
   | 'themesDfNomad' | 'themesHorizon' | 'themesHorizonHint' | 'themesEmber' | 'themesEmberHint'
-  | 'themesSky' | 'themesSkyHint' | 'themesCalm' | 'themesCalmHint' | 'themesCalmPointer' | 'themesCalmGoal' | 'themesLastGoal' | 'themesLastGoalHint' | 'themesLookUp' | 'themesClearEach' | 'themesClearEachHint' | 'themesMenusOnPage' | 'themesMenusOnPageHint' | 'themesMenusLaidOut' | 'themesMenusLaidOutHint' | 'themesClearSky' | 'themesClearSkyHint' | 'themesClearSkyDo' | 'themesClearSkyUndo'
+  | 'nomadOneSign'
+  | 'themesSky' | 'themesSkyHint' | 'themesCalm' | 'themesCalmHint' | 'themesCalmPointer' | 'themesCalmGoal' | 'themesLastGoal' | 'themesLastGoalHint' | 'themesLookUp' | 'nomadSkyStar' | 'themesTransition' | 'themesTransitionHint' | 'themesClearEach' | 'themesClearEachHint' | 'themesMenusOnPage' | 'themesMenusOnPageHint' | 'themesMenusLaidOut' | 'themesMenusLaidOutHint' | 'themesClearSky' | 'themesClearSkyHint' | 'themesClearSkyDo' | 'themesClearSkyUndo'
   | 'progressStyleLabel' | 'progressStyleBar' | 'progressStyleRhizome' | 'progressDrawer'
   // the Recede-depth and Timer rows' own words, out of inline strings so a theme can name them [deskLexicon §18]
   | 'timerLabel'
