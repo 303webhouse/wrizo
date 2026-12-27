@@ -2,7 +2,7 @@
 // she presses what is wrong on them and the choices, at the right, are them with each nose. The words above the choices do the same for a hand that would rather press a word, and for the keyboard; a long list is
 // sorted under a row of small words. Face and Whole are two looks at the same person. Age is the only slider.
 // Everything it decides is walk.ts; the drawing is people/cast.js and figure.js, as given. Nothing is kept here but what she Keeps.
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { tabRound, useHeldFocus } from '../../reorg/exportShell';
@@ -13,7 +13,8 @@ import { draw, INNER, places, type Hand, type Light, type Who } from '../../peop
 import { canKeepHand, castHandOf, HANDS_OPEN, keepCastHand } from '../../store/castHand';
 import { drawFigure, figurePlaces } from '../../people/figure';
 import { holdUndo } from './keptUndo';
-import { choicesFor, frameOf, howMany, isChosen, partsFor, say, sortOrder, walkIn, walkNear, wholeAt, WORLDS, years, type Choice, type Cut, type Look, type Part, type PartDef, type World } from './walk';
+import { choicesFor, faceBox, fillFrame, frameOf, howMany, isChosen, nearFrame, partsFor, say, sortOrder, walkIn, walkNear, wholeAt, WORLDS, years, type Choice, type Cut, type FaceBox, type Frame, type Look, type Part, type PartDef, type World } from './walk';
+import { topOf } from './topOf';
 import { paintSoon } from './paintQueue';
 import { hintsOf } from './cardHints';
 import type { FacesAsk } from './askFaces';
@@ -37,9 +38,9 @@ const LIGHTS: ReadonlyArray<[Light, DeskTermId, string]> = [
 ];
 const stop = (e: SyntheticEvent) => e.stopPropagation();   // a window over the app: no press of hers reaches the Board or the Page under it
 
-interface Drawn { who: Who; light: Light; hand: Hand; zoom?: number | null; whole?: boolean; cut?: Cut | null; now?: boolean }
+interface Drawn { who: Who; light: Light; hand: Hand; zoom?: number | null; whole?: boolean; cut?: Cut | null; now?: boolean; /** cut to the face (a small part is being chosen) */ near?: FaceBox | null; /** how high they are stood by (the tallest hat, say); left out: by their own top */ top?: number }
 /** one person on a canvas that keeps its box; drawn again when they, the light or the box changes. `now`: the large one is drawn at once; the many wait their turn (paintQueue.ts) */
-function Face({ who, light, hand, zoom = null, whole = false, cut = null, now = false }: Drawn) {
+function Face({ who, light, hand, zoom = null, whole = false, cut = null, now = false, near = null, top }: Drawn) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [box, setBox] = useState<[number, number]>([0, 0]);
   useLayoutEffect(() => {
@@ -65,11 +66,15 @@ function Face({ who, light, hand, zoom = null, whole = false, cut = null, now = 
         const its = INNER.handOf(hand), paper = its.paper?.(who, { light });
         if (paper) its.paintGround?.(c, 0, 0, w, h, paper);
       }
-      if (whole) drawFigure(c, who, { ...wholeAt(who, w, h, cut, hand), light, hand }); else draw(c, who, { ...frameOf(w, h, zoom), light, hand });
+      if (whole) { drawFigure(c, who, { ...wholeAt(who, w, h, cut, hand), light, hand }); return; }
+      // where they stand, in the box's own px (a press on the large one is read against it)
+      const f: Frame = near ? nearFrame(bw, bh, near) : zoom ? frameOf(bw, bh, zoom) : fillFrame(bw, bh, top ?? topOf(who));
+      cv.parentElement?.setAttribute('data-faces-frame', JSON.stringify(f));
+      draw(c, who, { x: f.x * d, y: f.y * d, k: f.k * d, light, hand });
     };
     if (now) { paint(); return undefined; }
     return paintSoon(cv, paint);
-  }, [who, light, hand, zoom, whole, cut, box, now]);
+  }, [who, light, hand, zoom, whole, cut, box, now, near, top]);
   return <canvas ref={ref} aria-hidden="true" />;
 }
 
@@ -148,15 +153,20 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
   const wornSort = all.find((c) => c.on)?.sort ?? (all.some((c) => c.on) ? '' : kinds[0]);
   const open = now && sorts[now.id] !== undefined && kinds.includes(sorts[now.id]!) ? sorts[now.id]! : wornSort;
   const choices = sorted ? all.filter((c) => (c.sort ?? '') === open) : all;
+  // the pictures: a small part of the face is cut to the face, all alike; while hats or hair change, the tallest of them decides where everybody stands, so the large one keeps one place (Fable, Dec 26, 11:36 pm)
+  const near = look === 'face' && now?.near && who ? faceBox(who) : null;
+  const nearKey = near ? near.join(' ') : '';
+  const nearBox = useMemo(() => near, [nearKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const tall = look === 'face' && who && (now?.id === 'hats' || now?.id === 'hair') ? Math.min(topOf(who), ...all.map((c) => topOf(c.who))) : undefined;
   const on = Math.max(0, choices.findIndex((c) => c.on));
   const roll = () => { setSeed((s) => s + 1); setWho(null); };
   const startOver = () => { setChosen({}); setSeed((s) => s + 1); };
   const take = (w: Who) => { setWho(w); window.setTimeout(() => big.current?.focus({ preventScroll: true }), 0); };
   const choose = (p: Part) => { setParts((x) => ({ ...x, [look]: p })); setHint(false); };
-  const placesOn = (w: Who, width: number, height: number) => (look === 'whole' ? figurePlaces(w, { ...wholeAt(w, width, height, null, hand), hand }) : places(w, frameOf(width, height)));
+  const placesOn = (w: Who, width: number, height: number, stands: string | null) => (look === 'whole' ? figurePlaces(w, { ...wholeAt(w, width, height, null, hand), hand }) : places(w, stands ? (JSON.parse(stands) as Frame) : frameOf(width, height)));
   const pressFace = (e: MouseEvent<HTMLButtonElement>) => {
     if (!who || e.detail === 0) return;   // a key's press: the words are her way
-    const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, spots = placesOn(who, r.width, r.height) as Record<string, number[] | undefined>;
+    const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, spots = placesOn(who, r.width, r.height, e.currentTarget.getAttribute('data-faces-frame')) as Record<string, number[] | undefined>;
     const at = (p: PartDef) => (p.spot ? spots[p.spot] ?? (p.spot === 'top' ? spots.coat : undefined) : undefined);
     let best: PartDef | null = null, near = 1e9;
     for (const p of list) { const s = at(p); if (!s) continue; const d = Math.hypot(x - s[0]!, y - s[1]!) / s[2]!; if (d < near) { near = d; best = p; } }
@@ -200,7 +210,7 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
           <div className="wz-faces-one">
             <div className="wz-faces-left">
               <button ref={big} type="button" className="wz-faces-stage" data-faces-big="" data-look={look} aria-label={say(who)} onClick={pressFace}>
-                <Face who={who} light={light} hand={hand} whole={look === 'whole'} now />
+                <Face who={who} light={light} hand={hand} whole={look === 'whole'} top={tall} now />
                 {hint && <span className="wz-faces-hint">{t('facesPress')}</span>}
                 {spot && <i key={spot.n} className="wz-faces-spot" style={{ left: spot.x, top: spot.y, width: spot.r * 2, height: spot.r * 2 }} />}
               </button>
@@ -229,7 +239,7 @@ export function FacesWindow({ ask }: { ask: FacesAsk }) {
                     const name = now.id === 'weight' ? t(c.name as DeskTermId) : c.name;
                     return <button key={`${now.id}-${c.key}`} type="button" className="wz-faces-face" data-faces-pick={c.key} tabIndex={i === on ? 0 : -1} aria-pressed={c.on} aria-label={name} title={name}
                       onClick={() => { setWho(c.who); setChosen((h) => ({ ...h, ...c.set })); }}>
-                      <span className="wz-faces-pic"><Face who={c.who} light={light} hand={hand} whole={look === 'whole'} cut={look === 'whole' ? now.cut ?? null : null} zoom={look === 'face' ? now.close ?? null : null} /></span>
+                      <span className="wz-faces-pic"><Face who={c.who} light={light} hand={hand} whole={look === 'whole'} cut={look === 'whole' ? now.cut ?? null : null} near={nearBox} zoom={look === 'face' ? now.close ?? null : null} top={tall} /></span>
                       <span className="wz-faces-name" aria-hidden="true">{name}</span>
                     </button>;
                   })}

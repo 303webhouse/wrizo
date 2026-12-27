@@ -1,14 +1,33 @@
 // FACES: WHAT THE WINDOW DOES, WITHOUT ITS LOOKS (INK; Fable's cast\brief.md, section 4, the grown kit's notes.md and trial page). PURE: who walks in, how many, what each word offers, and where a person stands in her picture.
 // She looks at whole faces (or whole figures), presses the one who comes closest, then presses what is wrong on them; every choice is a whole person again. What she picks by hand stays on the next throw.
 // Every name comes from the kit's own rows (KIT, WEAR, offers, wardrobe): none is written here (Fable, Dec 26).
-import { KIT, offers, roll, settle, type Hand, type KitGroup, type Row, type Spot, type Who } from '../../people/cast';
+import { KIT, offers, places, roll, settle, type Hand, type KitGroup, type Row, type Spot, type Who } from '../../people/cast';
 import { WEAR, dress, figurePlaces, wardrobe } from '../../people/figure';
 import { STANCE, STANCE_KEPT } from '../../store/keptPerson';
 
 /** the kit's own frame: a bust in 408 x 430, the eyes at (246, 202), drawn at k .78 */
 export const FRAME_W = 408, FRAME_H = 430, EYE_X = 246, EYE_Y = 202, K = 0.78;
+/** a bust that fills its box: their own hair or hat (`top`, how far above the eye line their ink reaches, at k = 1, upward negative) stands a breath under the edge, the frame's bottom stays at the box's (Fable, Dec 26, 11:36 pm) */
+export function fillFrame(w: number, h: number, top: number): Frame {
+  const whole = Math.min(w / FRAME_W, h / FRAME_H), below = FRAME_H - EYE_Y;
+  const s = Math.max(whole * 0.8, Math.min(whole * 1.2, (h * 0.92) / (below - top * K)));
+  return { x: w / 2 + (EYE_X - FRAME_W / 2) * s, y: h - below * s, k: K * s };
+}
+/** the face alone, hairline to chin with the ear, at k = 1 around the eye line: left, top, right, bottom */
+export type FaceBox = readonly [number, number, number, number];
+export function faceBox(who: Who): FaceBox {
+  const p = places(who, { x: 0, y: 0, k: 1 }), { brows, mouth, nose, eyes, beard, ear } = p;
+  return [Math.min(ear[0] - ear[2] * 0.6, eyes[0] - eyes[2]), brows[1] - (mouth[1] - brows[1]) * 0.7, Math.max(nose[0] + nose[2], eyes[0] + eyes[2]), beard[1] + beard[2]];
+}
+/** that box, as large as the picture holds it: the part she is choosing is seen */
+export function nearFrame(w: number, h: number, [l, t, r, b]: FaceBox): Frame {
+  const k = Math.min((w * 0.98) / (r - l), (h * 0.98) / (b - t));
+  return { x: w / 2 - ((l + r) / 2) * k, y: h / 2 - ((t + b) / 2) * k, k };
+}
+
 /** where and how large a person is drawn in a box w by h; `zoom` cuts to the head (a small picture of one part) */
-export function frameOf(w: number, h: number, zoom: number | null = null): { x: number; y: number; k: number } {
+export interface Frame { x: number; y: number; k: number }
+export function frameOf(w: number, h: number, zoom: number | null = null): Frame {
   const s = zoom ? (zoom * w) / FRAME_W : Math.min(w / FRAME_W, h / FRAME_H);
   if (zoom) return { x: w * 0.565, y: h * 0.455, k: K * s };
   const over = w / (FRAME_W * s);
@@ -88,11 +107,11 @@ export function walkNear(seed: number, said: Who & { sex?: Sex }, held: Who, n: 
 
 export type Part = 'hair' | 'hairInk' | 'head' | 'eyes' | 'iris' | 'brows' | 'nose' | 'mouth' | 'beard' | 'skin' | 'weight' | 'mood' | 'ear' | 'hats' | 'glasses' | 'jewels' | 'marks' | 'more' | 'top' | 'coat' | 'bottom' | 'shoes' | 'held' | 'worn' | 'pose' | 'posture' | 'chair';
 /** what she can change, in the order a reader notices. `spot` = where a press on the picture finds it; `close` = how far its small pictures are cut to the head; `cut` = the stretch of a figure they show; `sorts` = which extras */
-export interface PartDef { id: Part; spot?: Spot | 'head' | 'bottom' | 'shoes' | 'held' | 'chair'; close?: number | null; cut?: Cut; sorts?: readonly string[] }
+export interface PartDef { id: Part; spot?: Spot | 'head' | 'bottom' | 'shoes' | 'held' | 'chair'; close?: number | null; /** a small part of the face: its pictures are cut to the face */ near?: boolean; cut?: Cut; sorts?: readonly string[] }
 export const FACE_PARTS: readonly PartDef[] = [
-  { id: 'hair', spot: 'hair' }, { id: 'hairInk' }, { id: 'head', close: 1.12 }, { id: 'eyes', spot: 'eyes', close: 1.42 }, { id: 'iris', close: 1.55 }, { id: 'brows', spot: 'brows', close: 1.42 }, { id: 'nose', spot: 'nose', close: 1.42 },
-  { id: 'mouth', spot: 'mouth', close: 1.42 }, { id: 'beard', spot: 'beard', close: 1.2 }, { id: 'skin', spot: 'skin', close: 1.15 }, { id: 'weight', close: 1.15 }, { id: 'mood', close: 1.3 }, { id: 'ear', spot: 'ear', close: 1.3 },
-  { id: 'hats', sorts: ['Hats'] }, { id: 'glasses', sorts: ['Glasses'], close: 1.35 }, { id: 'jewels', sorts: ['Jewels'] }, { id: 'marks', sorts: ['Marks'], close: 1.35 }, { id: 'more', sorts: ['Worn', 'Aids', 'Masks', 'Not Human'] },
+  { id: 'hair', spot: 'hair' }, { id: 'hairInk' }, { id: 'head', close: 1.12 }, { id: 'eyes', spot: 'eyes', near: true }, { id: 'iris', near: true }, { id: 'brows', spot: 'brows', near: true }, { id: 'nose', spot: 'nose', near: true },
+  { id: 'mouth', spot: 'mouth', near: true }, { id: 'beard', spot: 'beard', near: true }, { id: 'skin', spot: 'skin', close: 1.15 }, { id: 'weight', close: 1.15 }, { id: 'mood', close: 1.3 }, { id: 'ear', spot: 'ear', near: true },
+  { id: 'hats', sorts: ['Hats'] }, { id: 'glasses', sorts: ['Glasses'], close: 1.35 }, { id: 'jewels', sorts: ['Jewels'] }, { id: 'marks', sorts: ['Marks'], near: true }, { id: 'more', sorts: ['Worn', 'Aids', 'Masks', 'Not Human'] },
   { id: 'top', spot: 'coat' }, { id: 'coat' },
 ];
 const EVERY_WHOLE: readonly PartDef[] = [
