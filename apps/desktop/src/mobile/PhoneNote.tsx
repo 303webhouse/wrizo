@@ -8,7 +8,7 @@ import { getCurrentUser } from '../store/currentUser';
 import { getJournalEntry } from '../store/persistence';
 import { fileUrl } from '../store/files';
 import { Icon } from './icons';
-import { findMobileBoard, MOBILE_BOARD_NAME } from './mobileBoard';
+import { findMobileBoard } from './mobileBoard';
 import { NOTE_KEY_PREFIX, type NotePhoto, type NoteTarget } from './noteQueue';
 import { PHOTO_NAME, redrawPhoto } from './photo';
 import { keptNote } from './sendNote';
@@ -34,7 +34,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, onBlank, qui
   const key = account ? NOTE_KEY_PREFIX + account : null;
   const was = useMemo(() => (fresh ? null : read(key)), []);   // eslint-disable-line react-hooks/exhaustive-deps -- as she found it, once
   const keeping = useRef<ReturnType<typeof keptNote> | null>(null);
-  if (!keeping.current) { keeping.current = keptNote(); if (was) keeping.current.resume(was.id, was.text, was.to, was.photo); }
+  if (!keeping.current) { keeping.current = keptNote({ asPage: true }); if (was) keeping.current.resume(was.id, was.text, was.to, was.photo); }
   const [text, setText] = useState(was?.text ?? '');
   const [place, setPlace] = useState<NoteTarget>(was?.to ?? { kind: 'unfiled' });
   const [picture, setPicture] = useState<string | null>(null);
@@ -85,7 +85,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, onBlank, qui
       if (!drawn) { setSays('mobilePhotoUnreadable'); return; }
       const url = URL.createObjectURL(drawn.blob);
       setSays(null); setPicture(url);
-      const refused = await keeping.current!.picture(drawn.blob, PHOTO_NAME, drawn.height / drawn.width);
+      const refused = await keeping.current!.picture(drawn.blob, PHOTO_NAME, drawn.height / drawn.width, drawn.width);
       if (!refused) { remember(); return; }
       const why: DeskTermId = refused === 'not-kept' ? 'mobileNotKept' : refused === 'full' ? 'mobilePhotoFull' : refused === 'unreadable' ? 'mobilePhotoUnreadable' : 'mobilePhotoFailed';
       if (gone.current) { onLost(why); return; }
@@ -96,7 +96,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, onBlank, qui
 
   const gonUp = !!keeping.current.at()?.gone;   // once it has gone up it stays where it went
   const nameOf = (id: string) => boardName(getJournalEntry(id), untitled);
-  const where = place.kind === 'board' ? nameOf(place.id) : picture ? MOBILE_BOARD_NAME : notesName;
+  const where = place.kind === 'board' ? nameOf(place.id) : notesName;
   const desk = onDeskDoc(untitled);
   const deskPlaces = desk ? placesFor(desk.id) : null;
   const mobile = findMobileBoard();

@@ -31,10 +31,11 @@ import { TWO, useTwoPanes } from './panes';
 import { PhoneRow, anewOn, type RowButton } from './PhoneRow';
 import { Blank } from './Blank';
 import { PhoneNote } from './PhoneNote';
+import { getNotePages, isNotePageId } from './notePages';
 import { openItems, PhoneOpen } from './PhoneOpen';
 import { dropShared, sharedNote, takeShared } from '../store/shareHold';
 import { buildsOf } from '../store/worldSections';
-import type { Box } from '../types';
+import type { Box, Stroke } from '../types';
 import { Icon, Sign, type IconName } from './icons';
 import { redrawPhoto, PHOTO_NAME, type Photo } from './photo';
 import { fileUrl, startFiles } from '../store/files';
@@ -451,20 +452,23 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
 
 // ---- Her notes (Fable, Dec 17): what the desk's Notes holds, newest first, each with its day. Read only here; a note opens on the Card screen. ----
 function Notes({ t, words, waiting, onNew }: { t: T; words: Words; waiting: WaitingNote[]; onNew: () => void }): ReactNode {
-  const mine = waiting.filter((n) => n.to.kind === 'unfiled' && !n.strokes?.length && !n.file);
+  const mine = waiting.filter((n) => n.to.kind === 'unfiled' && ((!n.strokes?.length && !n.file) || n.asPage));
   const stillWaiting = new Set(mine.map((n) => n.id));
-  const notes = getNotes().filter((n) => !stillWaiting.has(n.box.id));   // a note still waiting is shown once, with its mark
+  // her notes: the Cards, and on the new phone the ones that are Pages (ink or a picture; ./notePages.ts), newest first. A note still waiting is shown once, with its mark
+  const cards = getNotes().filter((n) => !stillWaiting.has(n.box.id)).map(({ boardId, box }) => ({ key: boardId + box.id, id: box.id, at: box.madeAt ?? box.updatedAt ?? '', words: box.text ?? '', file: box.file, strokes: undefined as Stroke[] | undefined, to: ['card', boardId, box.id] as Parameters<typeof go>, edge: cardEdge(boardId, box.id) }));
+  const pages = document.documentElement.hasAttribute('data-anew') ? getNotePages().filter((p) => !stillWaiting.has(p.id)).map((p) => ({ key: p.id, id: p.id, at: p.at, words: p.words, file: p.file, strokes: p.strokes, to: ['doc', p.id, 'read'] as Parameters<typeof go>, edge: undefined as { borderTopColor: string } | undefined })) : [];
+  const notes = [...cards, ...pages].sort((a, b) => b.at.localeCompare(a.at));
   return (
     <>
       <Head t={t} title={t('drawerPlaceNotes')} />
       <div className="mc-body mc-boardroom">
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
         <ul className="mc-list mc-notes">
-          {notes.map(({ boardId, box }) => (
-            <li key={boardId + box.id}>
-              <button type="button" className="mc-card" style={cardEdge(boardId, box.id)} data-note={box.id} onClick={() => go('card', boardId, box.id)}>
-                {box.file && <CardPhoto t={t} file={box.file} />}{(!box.file || box.text) && <CardWords text={box.text || words.untitled} />}
-                <span className="mc-where" data-note-day>{when(t, box.madeAt ?? box.updatedAt ?? '')}</span>
+          {notes.map((n) => (
+            <li key={n.key}>
+              <button type="button" className="mc-card" style={n.edge} data-note={n.id} onClick={() => go(...n.to)}>
+                {n.file && <CardPhoto t={t} file={n.file} />}{n.strokes && !n.words && <Drawing strokes={n.strokes} label={t('mobileSketch')} />}{(n.words || (!n.file && !n.strokes)) && <CardWords text={n.words || words.untitled} />}
+                <span className="mc-where" data-note-day>{when(t, n.at)}</span>
               </button>
             </li>
           ))}
@@ -487,9 +491,9 @@ function Library({ t, words, tab, anew }: { t: T; words: Words; tab: Tab; anew: 
         </div>
       </Head>
       <div className="mc-body">
-        {tab === 'docs' && <DocsList t={t} rows={docLines(words.untitled)} />}
+        {tab === 'docs' && <DocsList t={t} rows={anew ? docLines(words.untitled).filter((d) => !isNotePageId(d.id)) : docLines(words.untitled)} />}
         {tab === 'projects' && <Rows rows={projectLines(words.notebook, words.root)} to={toProject} kind={(id) => projectSays(t, id)} />}
-        {tab === 'unfiled' && <Contents t={t} {...unfiledLines(words.untitled)} />}
+        {tab === 'unfiled' && <Contents t={t} {...(anew ? { ...unfiledLines(words.untitled), docs: unfiledLines(words.untitled).docs.filter((d) => !isNotePageId(d.id)) } : unfiledLines(words.untitled))} />}
       </div>
     </>
   );

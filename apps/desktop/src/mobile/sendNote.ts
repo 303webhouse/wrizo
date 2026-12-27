@@ -143,7 +143,8 @@ export function openPage() {
 
 // ---- the sheet's note, which keeps itself (Fable, Dec 26, 3:43 pm: no Send) -------------------------------------------------------------------------------------
 // Her words are on the queue at every change and go up when she leaves the note or puts the app away; the same id from the first word to the last. Emptied before it went, it is taken away.
-export function keptNote() {
+export function keptNote(opts: { asPage?: boolean } = {}) {
+  const as = opts.asPage ? { asPage: true } : {};   // the new phone's Note: a Page once it has ink or a picture (addNote.ts)
   let id: string | null = null;
   let queued: { sig: string; text: string } | null = null;   // as last put on the queue
   let up: { sig: string; text: string } | null = null;       // as it last went up
@@ -164,8 +165,8 @@ export function keptNote() {
       const now = { sig: sig(text, to), text };
       if (empty) { if (id && queued) { q.drop(id); release(); queued = null; if (!up) id = null; } return true; }
       if (id && queued) { hold(id); q.rewrite(id, text, undefined, to, photo ?? null); queued = now; return true; }
-      if (id && up) { if (now.sig === up.sig) return true; q.make(text, to, undefined, photo, { id, over: up.text }); queued = now; hold(id); return true; }
-      const note = q.make(text, to, undefined, photo, {});
+      if (id && up) { if (now.sig === up.sig) return true; q.make(text, to, undefined, photo, { id, over: up.text, ...as }); queued = now; hold(id); return true; }
+      const note = q.make(text, to, undefined, photo, { ...as });
       if (!note) return false;
       id = note.id; queued = now; hold(note.id);
       return true;
@@ -174,12 +175,12 @@ export function keptNote() {
   return {
     keep,
     /** Her photo: on the queue as soon as the file store holds it. */
-    async picture(blob: Blob, name: string, tall: number): Promise<FileRefusal | 'not-kept' | null> {
+    async picture(blob: Blob, name: string, tall: number, wide?: number): Promise<FileRefusal | 'not-kept' | null> {
       picturing += 1;
       try {
-        const added = await addFile(blob, name, (file) => { photo = { file, tall }; keep(last.text, last.to); });
+        const added = await addFile(blob, name, (file) => { photo = { file, tall, wide }; keep(last.text, last.to); });
         if ('why' in added) { photo = undefined; keep(last.text, last.to); return added.why; }
-        if (!photo || photo.file !== added.ref) { photo = { file: added.ref, tall }; return keep(last.text, last.to) ? null : 'not-kept'; }
+        if (!photo || photo.file !== added.ref) { photo = { file: added.ref, tall, wide }; return keep(last.text, last.to) ? null : 'not-kept'; }
         return null;
       } finally {
         picturing -= 1;

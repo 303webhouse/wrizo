@@ -10,6 +10,7 @@ import { getNotes } from '../store/notes';
 import { useFileUrl } from '../store/useFileUrl';
 import { Blank } from './Blank';
 import { findMobileBoard } from './mobileBoard';
+import { getNotePages, isNotePageId } from './notePages';
 import type { WaitingNote } from './noteQueue';
 import { RowMark, type MarkName } from './rowMarks';
 import { Drawing } from './Sketch';
@@ -39,7 +40,8 @@ export function openItems(untitled: string, waiting: WaitingNote[]): OpenItem[] 
     return [note(box.id, box.text ?? '', box.madeAt ?? box.updatedAt ?? '', ['card', boardId, box.id], box.file ? { file: box.file } : {})];
   });
   const held = waiting.map((n) => note(n.id, n.text, n.madeAt, ['notes'], { waiting: true, ...(n.file ? { file: n.file } : {}), ...(n.strokes?.length ? { strokes: n.strokes } : {}) }));
-  const pages: OpenItem[] = docLines(untitled).map((d) => {
+  const sheets = getNotePages().filter((p) => !still.has(p.id)).map((p) => note(p.id, p.words, p.at, ['doc', p.id, 'read'], { ...(p.file ? { file: p.file } : {}), ...(p.strokes ? { strokes: p.strokes } : {}) }));
+  const pages: OpenItem[] = docLines(untitled).filter((d) => !isNotePageId(d.id)).map((d) => {
     const e = getJournalEntry(d.id);
     return { id: d.id, kind: 'page', name: d.name, at: d.updatedAt, to: ['doc', d.id, 'read'], text: e?.text ?? '', ...(e?.strokes?.length ? { strokes: e.strokes } : {}) };
   });
@@ -47,7 +49,7 @@ export function openItems(untitled: string, waiting: WaitingNote[]): OpenItem[] 
     id: b.id, kind: 'board', name: b.name, at: b.updatedAt, to: ['board', b.id, 'wall'],
     cards: liveBoxes(getJournalEntry(b.id)?.boxes ?? []).filter((c) => c.kind === 'text' || c.kind === 'ink' || c.kind === 'page-pin'),
   }));
-  return [...notes, ...held, ...pages, ...boards].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id)).slice(0, MOST);
+  return [...notes, ...held, ...sheets, ...pages, ...boards].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id)).slice(0, MOST);
 }
 
 /** Her picture; her words where it cannot be had (no signal, not yet on this phone), never a broken one. */

@@ -131,7 +131,9 @@ try {
     await frame('photo');
     await toNotes();
     const withShot = await seenOn('how Hesper writes');
-    ok('N7 Photo puts her picture on the Note she is on; it says where a picture goes, and one Card holds both', shot.shown && shot.kept === 'Kept in Mobile' && withShot.length === 1 && !!withShot[0].file, { shot, withShot });
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 9:52 pm: a note with a picture is a Page of type 'note', and says "Kept in Notes"). As it stood:
+    //> ok('N7 Photo puts her picture on the Note she is on; it says where a picture goes, and one Card holds both', shot.shown && shot.kept === 'Kept in Mobile' && withShot.length === 1 && !!withShot[0].file, { shot, withShot });
+    ok('N7 Photo puts her picture on the Note she is on; it says "Kept in Notes", and one Page holds her words and the picture', shot.shown && shot.kept === 'Kept in Notes' && withShot.length === 1 && /!\[\]\(file:[^)]+\)\{w=\d+ h=\d+\}/.test(withShot[0].text), { shot, withShot });
     await openAt('/m/?anew');
     await tap('[data-note-plus]', 700);
     const names = () => js("[...document.querySelectorAll('[data-row4] button')].map((b) => b.getAttribute('aria-label')).join()");
