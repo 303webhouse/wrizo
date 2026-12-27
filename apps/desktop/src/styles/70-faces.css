@@ -43,7 +43,7 @@
 .wz-faces .wz-faces-chip{ position:relative; height:var(--sz-btn-h); padding:0 14px; border:1px solid var(--ink-border); border-radius:999px; white-space:nowrap; }
 .wz-faces .wz-faces-chip[aria-pressed='true']{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
 .wz-faces-chip[data-held]::before{ content:""; position:absolute; right:6px; top:5px; width:5px; height:5px; border-radius:50%; background:var(--brass); }
-.wz-faces-picks{ flex:1; min-height:0; overflow:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; align-content:start; padding:3px; }
+.wz-faces-picks{ flex:1; min-height:0; overflow:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows:max-content; gap:12px; align-content:start; padding:3px; }   /* rows as tall as their picture and name: they were squeezed to fit */
 .wz-faces .wz-faces-picks .wz-faces-face{ height:auto; display:flex; flex-direction:column; background:none; }
 .wz-faces-pic{ position:relative; display:block; aspect-ratio:408 / 430; background:var(--paper); border-radius:3px; overflow:hidden; }
 .wz-faces-pic > canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }

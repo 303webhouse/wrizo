@@ -141,13 +141,13 @@ await withHarness(async (app) => {
   const stand = await painted('[data-faces-person] canvas');
   await pressAt('[data-faces-person="1"]'); await sleep(900);
   await pressAt('[data-faces-part="top"]'); await sleep(900);
-  const whole = await ev("({ parts: [...document.querySelectorAll('[data-faces-part]')].map((x) => x.getAttribute('data-faces-part')), sorts: [...document.querySelectorAll('[data-faces-sort]')].map((x) => x.textContent), picks: document.querySelectorAll('[data-faces-pick]').length, names: [...document.querySelectorAll('.wz-faces-name')].every((x) => x.textContent.trim()) })");
+  const whole = await ev("({ parts: [...document.querySelectorAll('[data-faces-part]')].map((x) => x.getAttribute('data-faces-part')), sorts: [...document.querySelectorAll('[data-faces-sort]')].map((x) => x.textContent), picks: document.querySelectorAll('[data-faces-pick]').length, names: [...document.querySelectorAll('.wz-faces-name')].every((x) => x.textContent.trim()), whole: [...document.querySelectorAll('[data-faces-pick]')].every((b) => b.querySelector('.wz-faces-name').getBoundingClientRect().bottom <= b.getBoundingClientRect().bottom + 1) })");
   await frame('whole-machina-1366');
   const was2 = (await painted('[data-faces-big] canvas'))[0];
   const next = await ev("[...document.querySelectorAll('[data-faces-pick]')].find((x) => x.getAttribute('aria-pressed') !== 'true')?.getAttribute('data-faces-pick') ?? null");
   await pressAt(`[data-faces-pick="${next}"]`); await sleep(500);
   const now2 = (await painted('[data-faces-big] canvas'))[0];
-  ok('FW10: the whole figure: its words, a long list under its sorts with a name to each, and a choice redraws them', stand.length >= 8 && stand.every((x) => x.n > 50) && ['top', 'bottom', 'shoes', 'held', 'pose'].every((p) => whole.parts.includes(p)) && whole.sorts.length >= 3 && whole.picks >= 5 && whole.names && was2.h !== now2.h, { stand: stand.length, whole, was2, now2 });
+  ok('FW10: the whole figure: its words, a long list under its sorts with a name to each, and a choice redraws them', stand.length >= 8 && stand.every((x) => x.n > 50) && ['top', 'bottom', 'shoes', 'held', 'pose'].every((p) => whole.parts.includes(p)) && whole.sorts.length >= 3 && whole.picks >= 5 && whole.names && whole.whole && was2.h !== now2.h, { stand: stand.length, whole, was2, now2 });
   await pressAt('[data-faces-look="face"]'); await sleep(500);
   await pressAt('[data-faces-part="hair"]'); await sleep(900);
   const hair = await ev("[...document.querySelectorAll('[data-faces-sort]')].map((x) => x.getAttribute('data-faces-sort'))");
