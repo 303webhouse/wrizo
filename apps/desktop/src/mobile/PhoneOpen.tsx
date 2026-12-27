@@ -1,7 +1,7 @@
 // MENU > OPEN (MOBILE-B; Fable's phone brief, Dec 26, section 2): over the faded page and above the row, "Most Recent" large with when, then thumbnails three across, newest to oldest, each with its name
 // and its kind. A thumbnail is drawn from the thing itself: her first words, her drawing, her photo, a Board's Cards small; never a blank gray box. The order is Recent's (when each was last changed):
 // nothing new is kept. What she can open: her notes (and those still waiting to go up), her Pages and her Boards. The Mobile Board is not a tile of its own: its Cards are her notes, and stand here.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { DeskTermId } from '../store/lexicon/terms';
 import type { Box, JournalEntry } from '../types';
 import { getJournalEntry } from '../store/persistence';
@@ -49,9 +49,11 @@ export function openItems(untitled: string, waiting: WaitingNote[]): OpenItem[] 
   return [...notes, ...held, ...pages, ...boards].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id)).slice(0, MOST);
 }
 
+/** Her picture; her words where it cannot be had (no signal, not yet on this phone), never a broken one. */
 function Shot({ file, label }: { file: string; label: string }): ReactNode {
   const src = useFileUrl(file);
-  return src ? <img src={src} alt={label} /> : <span className="mc-mini">{label}</span>;
+  const [failed, setFailed] = useState<string | null>(null);
+  return src && failed !== src ? <img src={src} alt={label} onError={() => setFailed(src)} /> : <span className="mc-mini">{label}</span>;
 }
 
 /** A Board's Cards, small and where she put them. */
