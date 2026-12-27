@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { CSSProperties } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { useEdgeRows, type EdgeRow } from '../store/pageEdge';
-import { arcFor, around, CLEAR, inside, meets, nearestFree, PULL, RING, startAt, type Arc, type At, type Box, type Sign } from './oneSign';
+import { arcFor, around, CLEAR, inside, meets, nearestFree, PULL, RING, startAt, type Arc, type At, type Box, type Sign } from './signPlace';
 
 const KEY = 'wrizo-nomad-sign';
 const readKept = (): At | null => { try { const v = JSON.parse(localStorage.getItem('wrizo-nomad-sign') ?? 'null') as At | null; return v && Number.isFinite(v.x) && Number.isFinite(v.y) ? { x: Math.min(1, Math.max(0, v.x)), y: Math.min(1, Math.max(0, v.y)) } : null; } catch { return null; } };
