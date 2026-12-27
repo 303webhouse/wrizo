@@ -60,7 +60,7 @@ const CSS = [
   '.cast{clear:both;margin:0 0 1em}', '.face{float:left;width:4.5em;height:6em;margin:0 1em .25em 0}',
   '.contents{list-style:none;padding-left:0}',
   '.ends{margin-top:2em;border-top:1px solid;padding-top:.5em}',
-  '.tp-contact{text-align:left}', '.tp-words{text-align:right}', '.tp-mid{text-align:center}',
+  '.tp-contact{text-align:left}', '.tp-words{text-align:right}', '.tp-mid{text-align:center}', 'h1.tp-mid{margin-top:40%}',
 ].join('\n') + '\n';
 
 const XML = '<?xml version="1.0" encoding="UTF-8"?>\n';
