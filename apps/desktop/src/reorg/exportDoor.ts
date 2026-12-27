@@ -83,7 +83,8 @@ const windowFor = (entryId: string): { id: string; kind: string | undefined } =>
 
 /** The window for what this Page is, as it is when she opens it. */
 export function ExportWindowDoor(props: WindowProps) {
-  const [{ id, kind }] = useState(() => windowFor(props.entryId));
+  // (from a Project's own menu the window opens on This Project, which takes a play among her other Pages as before)
+  const [{ id, kind }] = useState(() => (props.thisProject ? { id: props.entryId, kind: getJournalEntry(props.entryId)?.pageType } : windowFor(props.entryId)));
   return createElement(kind === 'script' ? ScriptWindow : kind === 'board' ? BoardWindow : PageWindow, { ...props, entryId: id });
 }
 
