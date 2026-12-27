@@ -29,16 +29,16 @@ export function linesOf(wideOf: (words: string) => number, name: string, room: n
 
 /** where everybody stands, in the kit's units: one row on one floor, each in a place as wide as their own drawing; `feet` = where each stands across it, `rooms` = how wide their name may be */
 export function castLayout(people: readonly Standing[], hand: Hand, names: boolean) {
-  const boxes = people.map((p) => figurePlaces(atEase(p.who), { x: 0, y: 0, k: 1, hand }).whole);   // [left, top, width, height] around their feet
-  const slots = boxes.map((b) => Math.max(SLOT_LEAST, b[2]));
+  const places = people.map((p) => figurePlaces(atEase(p.who), { x: 0, y: 0, k: 1, hand }).whole);   // [left, top, width, height] around their feet
+  const slots = places.map((b) => Math.max(SLOT_LEAST, b[2]));
   const wide = SIDE * 2 + slots.reduce((a, s) => a + s, 0) + GAP * Math.max(0, people.length - 1);
-  const floor = TOP + Math.max(...boxes.map((b) => -b[1]));
+  const floor = TOP + Math.max(...places.map((b) => -b[1]));
   const named = names && people.some((p) => p.name);
   const tall = floor + UNDER + (named ? LINE * 2 + 10 : 20);
   let left = SIDE;
   const feet: number[] = [], rooms: number[] = [];
   slots.forEach((slot, i) => {
-    const b = boxes[i]!, at = left + slot / 2 - (b[0] + b[2] / 2);
+    const b = places[i]!, at = left + slot / 2 - (b[0] + b[2] / 2);
     feet.push(at);
     rooms.push(2 * Math.max(60, Math.min(at - (left - GAP / 2), left + slot + GAP / 2 - at)));   // never into the next one's place
     left += slot + GAP;
