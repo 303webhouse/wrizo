@@ -3,6 +3,7 @@
 // Arbor's angled squares, Machina's one bar, Flux's boxes on a beam, Nomad's signs in circles with no word (a long press says the name).
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { DeskTermId } from '../store/lexicon/terms';
+import { NomadDunes } from './NomadDunes';
 import { RowMark, type MarkName } from './rowMarks';
 
 /** THE NEW PHONE (Fable, Dec 26, 6:51 pm: Nick said yes) is built piece by piece behind the old screens until it is whole. Turn this to true then. Until then `?anew` in the address shows it. */
@@ -46,7 +47,7 @@ export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages,
   for (let i = n - 1; i >= 0; i -= 1) { step[i] = n - 1 - i + lift; if (rows[i]!.gap) lift += 1; }
   return (
     <>
-      <div className="mc-under" aria-hidden="true" />
+      <div className="mc-under" aria-hidden="true"><NomadDunes /></div>
       {sub && <div className="mc-fog" data-fog onClick={shut} />}
       {sub === 'open' && <div className="mc-open" ref={openPanel} data-open-panel onClick={(e) => { if (e.target === e.currentTarget) shut(); }}>{recent(go)}</div>}
       {sub && (

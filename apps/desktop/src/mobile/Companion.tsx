@@ -156,6 +156,12 @@ export function Companion(): ReactNode {
   const stale = useStaleClient();
   // two panes on a tablet (./panes.ts): the list she came from, and what she had open, held in memory only
   const two = useTwoPanes();
+  // the new phone's own rooms (mobile.css :root[data-anew]), on while this is the new one; the phone's status bar takes the room's bar colour with them
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-anew', anewOn() && !two);
+    const bar = getComputedStyle(document.documentElement).getPropertyValue('--mc-bar').trim();
+    if (bar) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
+  }, [two]);
   const lastList = useRef<Route>({ at: 'desk' });
   const lastOpen = useRef<Route | null>(null);
 
