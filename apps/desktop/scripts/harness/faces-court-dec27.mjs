@@ -6,6 +6,7 @@
 //   CT5 in a narrow window the row of worlds over the clothes opens with the chosen one in sight
 //   CT6 Mood offers nine
 //   CT7 whole figures stand at ease, arms down, where no stance is kept (Fable, Dec 27, 3:02 am)
+//   CT8 names stand whole; the thing's own name shows only under the one they have on (and the one under the pointer or the keys) (3:13 am)
 // Run: node scripts/harness/faces-court-dec27.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ const built = await esbuild.build({ stdin: { contents: "export * from './studio/
 const F = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 7;
+const checks = [], EXPECTED = 8;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const SEED = 0.4321;   // the window's first throw, held still so the check knows who walks in
 
@@ -62,6 +63,8 @@ await withHarness(async (app) => {
   const lines = await ev("[...document.querySelectorAll('[data-faces-pick] .wz-faces-note')].map((n) => { const r = n.getBoundingClientRect(), b = n.closest('button').getBoundingClientRect(), s = getComputedStyle(n); return { text: n.textContent, cut: n.scrollWidth > n.clientWidth + 1 || s.textOverflow === 'ellipsis', out: r.bottom > b.bottom + 1 || r.right > b.right + 1 }; })");
   ok('CT3: that second line is never cut: no dots, inside its tile', lines.length >= 5 && lines.every((l) => !l.cut && !l.out), { n: lines.length, bad: lines.filter((l) => l.cut || l.out).slice(0, 4) });
 
+  const wall = await ev("[...document.querySelectorAll('[data-faces-pick]')].map((b) => { const n = b.querySelector('.wz-faces-name'), s = getComputedStyle(n), note = b.querySelector('.wz-faces-note'); return { cut: n.scrollWidth > n.clientWidth + 1 || s.textOverflow === 'ellipsis', note: !!note && getComputedStyle(note).visibility === 'visible', on: b.getAttribute('aria-pressed') === 'true' }; })");
+  ok('CT8: names stand whole, and only the one they have on shows its second line', wall.length >= 5 && wall.every((w) => !w.cut) && wall.some((w) => w.on && w.note) && wall.every((w) => w.note === w.on), { n: wall.length, cut: wall.filter((w) => w.cut).length, notes: wall.filter((w) => w.note).length });
   await pressAt('[data-faces-sort="noir"]'); await sleep(900);
   const noir = await ev("[...document.querySelectorAll('[data-faces-pick]')].map((b) => [b.getAttribute('data-faces-pick'), b.getAttribute('title')])");
   ok('CT4: a dress with a second home is offered under Noir too', noir.some(([id]) => id === 'qipao') && noir.some(([, title]) => title === 'Qipao, about 1925'), noir.slice(0, 40).map(([id]) => id));
