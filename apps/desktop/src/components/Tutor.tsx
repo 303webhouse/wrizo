@@ -1112,7 +1112,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     // ARBOR v2 MOCKUP r18 (the Wrizors, Nov 4: a stray "?" stood in the room beside the GRAFTS folder tab): the Grafts "?" is drawn on the Grafts
     // pane's own first row instead (ConnectionsDrawerPanel's `help`), inside the drawer
     value: rightTab === 'links' && arborBoard ? 'board' : (rightTab === 'plan' || rightTab === 'export' ? (noTutorTab ? RIGHT_TABS[1] : RIGHT_TABS[0]) : rightTab),
-    onChange: (v: RightTab | 'board') => { leaveDock(); setArborBoard(v === 'board'); setRightTab(v === 'board' ? 'links' : v); },
+    onChange: (v: RightTab | 'board') => { setArborBoard(v === 'board'); setRightTab(v === 'board' ? 'links' : v); },
+    onPress: (v: RightTab | 'board') => { leaveDock(); setArborBoard(v === 'board'); setRightTab(v === 'board' ? 'links' : v); },
     label: rowName,
   } : undefined;
   // A PRESS ON A TAB SHOWS THAT TAB (a dissertation walk, Dec 26: with a source's Card docked, Feedback's tab lit and the Card stayed, so there was no Ask box to type in)
@@ -1121,13 +1122,15 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const rightTabs: DrawerTabsConfig<RightTab | 'plan' | 'export'> = back ? {
     items: [{ id: 'plan' as const, label: tabWordFor(menuTypeOf(entry.id), 'plan') ?? t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: tabWordFor(menuTypeOf(entry.id), 'gathered') ?? t('drawerPlaceNotes'), mark: phoneMark, locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => (!inJournal || tab.id === RIGHT_TABS[0]) && !(noTutorTab && tab.id === RIGHT_TABS[0])),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
     value: rightTab,
-    onChange: pickRightTab,
+    onChange: setRightTab,
+    onPress: pickRightTab,
     label: t('reorgBackTabsLabel'),
   } : {
     items: notesFirst([{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: linksWord, mark: phoneMark }]).filter((tab) => !(noTutorTab && tab.id === RIGHT_TABS[0])),
     notes: { links: notesHelp },
     value: rightTab,
-    onChange: pickRightTab,
+    onChange: setRightTab,
+    onPress: pickRightTab,
     label: rowName,
   };
 
