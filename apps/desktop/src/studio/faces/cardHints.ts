@@ -28,8 +28,8 @@ function denied(s: string, at: number): boolean {
     || words.some((w) => OTHERS.has(w));
 }
 
-export function hintsOf(said: string): Who {
-  const out: Record<string, unknown> = {}, extras = new Set<string>();
+export function hintsOf(said: string): Who & { sex?: 'w' | 'm' } {
+  const out: Record<string, unknown> = {}, extras = new Set<string>(), sexes = new Set<'w' | 'm'>();
   const set = (k: string, v: unknown) => { if (out[k] === undefined) out[k] = v; };
   for (const sentence of said.toLowerCase().replace(/’/g, "'").split(/[.;!?\n]+|\bbut\b/)) {
     const s = sentence.trim();
@@ -87,11 +87,20 @@ export function hintsOf(said: string): Who {
     if (worn('hat|fedora')) extras.add('hat');
     if (at(`\\bhorned\\b(?![- ]rim)`) || at('\\b(?:has|with|two|curved) (?:[a-z]+ )?horns\\b')) extras.add('horns');
 
+    // A MAN OR A WOMAN (Fable, Dec 26, 10:09 pm: "man", "woman", "boy", "girl"; he and she only as the first line's own subject, below). It only chooses among the kit's lettered rows for the first throw
+    if (at('\\b(?:woman|girl)\\b')) sexes.add('w');
+    if (at('\\b(?:man|boy)\\b(?![- ]of[- ]war)')) sexes.add('m');
+
     // THIN AND HEAVY
     if (at('\\bgaunt\\b')) set('weight', -1);
     else if (at(`\\b(?:skinny|wiry|scrawny)\\b`) || at(`\\b(?:is|was|looks|tall and) (?:very |quite |so )?thin\\b`) || at(`\\ba thin ${PERSON}\\b`) || alone('thin|very thin')) set('weight', -0.5);
     else if (at('\\b(?:heavyset|heavy-set|stout|portly|plump|fat)\\b') || at(`\\ban? (?:big|heavy|large) ${PERSON}\\b`)) set('weight', 0.6);
   }
+  // he or she, where it is the first line's own subject: the first line under their name starts with it, or a sentence of the name's line does
+  const [name = '', ...rest] = said.toLowerCase().split('\n'), first = rest.find((l) => l.trim()) ?? '';
+  for (const s of [first, ...name.split(/[.;!?]+/).slice(1)]) { const m = /^\s*["'“‘]?(he|she)\b/.exec(s); if (m) sexes.add(m[1] === 'she' ? 'w' : 'm'); }
+  if (/^\s*(he|she)\b/.test(name)) sexes.add(name.trim().startsWith('she') ? 'w' : 'm');
+  if (sexes.size === 1) out.sex = [...sexes][0];   // both, or neither: both walk in
   if (extras.size) out.extras = [...extras];
-  return out as Who;
+  return out as Who & { sex?: 'w' | 'm' };
 }

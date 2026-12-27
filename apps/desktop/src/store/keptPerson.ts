@@ -36,7 +36,11 @@ const validSet = (x: unknown): x is string => typeof x === 'string' && !!x.trim(
 // as none (no coat, clean shaven, nothing in the hand) is written as null, since a part left out takes the drawing's own default. NOTHING else: no picture, no seed, no roll, no light, no height, and never how they are
 // drawn (the hand may change and everybody is redrawn). Which names this copy can draw is the drawing hand's to say (studio/faces/faceBitmap.ts): this file stays without the engine, which is never in the first one.
 export const FACE_VERSION = 1;
-export const FACE_PARTS = ['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'top', 'bottom', 'shoes', 'held', 'pose', 'posture', 'chair', 'mood'] as const;
+/** HOW SOMEBODY STANDS OR SITS (pose, posture, chair): NOT YET ASKED (Fable, Dec 26, 10:09 pm: his yes covers the parts' names, their colors, which way they face, age, build and mood, and nothing more; Nick is asked).
+ *  If no yes has come at the join: this one word becomes false, and the three leave what is kept, the window's words and the throws, so nothing is offered that would not be kept. */
+export const STANCE_KEPT: boolean = true;
+export const STANCE = ['pose', 'posture', 'chair'] as const;
+export const FACE_PARTS = ['head', 'hair', 'hairInk', 'beard', 'brows', 'eyes', 'iris', 'nose', 'mouth', 'ear', 'skin', 'coat', 'top', 'bottom', 'shoes', 'held', ...(STANCE_KEPT ? STANCE : []), 'mood'] as const;
 export const MAY_BE_NONE = new Set<string>(['beard', 'mood', 'coat', 'top', 'held', 'chair']);
 export type KeptFace = { [k: string]: unknown; extras: string[]; age: number; weight: number };
 const name = (x: unknown): x is string => typeof x === 'string' && !!x && x.length <= 40;

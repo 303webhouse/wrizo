@@ -3,6 +3,7 @@
 // Every name comes from the kit's own rows (KIT, WEAR, offers, wardrobe): none is written here (Fable, Dec 26).
 import { KIT, offers, roll, settle, type Hand, type KitGroup, type Row, type Spot, type Who } from '../../people/cast';
 import { WEAR, dress, figurePlaces, wardrobe } from '../../people/figure';
+import { STANCE, STANCE_KEPT } from '../../store/keptPerson';
 
 /** the kit's own frame: a bust in 408 x 430, the eyes at (246, 202), drawn at k .78 */
 export const FRAME_W = 408, FRAME_H = 430, EYE_X = 246, EYE_Y = 202, K = 0.78;
@@ -43,22 +44,39 @@ const ALL: readonly Exclude<World, 'any'>[] = ['today', 'noir', 'road', 'west', 
 export const WORLDS: readonly World[] = ['any', ...ALL.filter((w) => [...WEAR.top, ...WEAR.coat].filter((r) => r.world === w).length > 1)];
 const CHOSEN_ONLY = ['convict', 'rags'];   // chosen, never dealt (Fable's line of Dec 26; the kit says so itself by morning)
 
+export type Sex = 'w' | 'm';
+const SEXED = ['head', 'hair', 'brows', 'eyes', 'nose', 'mouth', 'beard'] as const;
+/** whether a row is one the kit deals to women or to men (its letters; a row with none, or a plain weight, is open to both) */
+function dealt(g: KitGroup, id: unknown, sex: Sex): boolean {
+  const r = KIT[g].find((o) => o.id === id)?.roll;
+  if (!r || typeof r === 'number' || (g === 'beard' && id === null)) return true;
+  return typeof r === 'string' ? r.includes(sex) || (sex === 'm' && r.includes('o')) : !!(r[sex] || (sex === 'm' && r.o));
+}
+/** a throw that reads as the Card says (a man, a woman): every lettered part dealt is one of theirs; what she chose herself is not asked. A child's rows are the same for all */
+const dealsAs = (w: Who, sex: Sex, held: Who): boolean => w.head === 'child' || SEXED.every((g) => g in held || dealt(g, (w as Record<string, unknown>)[g] ?? null, sex));
+
 /** one person of a throw: the kit's deal and the clothes of a world; what she chose stands over both. No height is dealt: it is not kept (age, build and mood are; Nick, Dec 26), so everybody stands as tall */
-export function someone(seed: number, held: Who, world: World = 'any'): Who {
+export function someone(seed: number, held: Who, world: World = 'any', sex?: Sex): Who {
   const worlds = WORLDS.filter((w) => w !== 'any'), W = world === 'any' ? worlds[((Math.floor(seed * 7.31) % worlds.length) + worlds.length) % worlds.length]! : world;
+  // another seed is thrown in this place where she (or their Card) has said a grown age and this one has a child's head, or the Card says a man or a woman and this one is not
+  const grown = typeof held.age === 'number' && held.age >= 0.16 && held.head === undefined;
+  const wrong = (w: Who) => (grown && w.head === 'child') || (!!sex && !dealsAs(w, sex, held));
   let w = roll(seed, { ...held, world: W });
-  // where she (or their Card) has said a grown age, nobody walks in with a child's head: another seed is thrown in that place
-  if (typeof held.age === 'number' && held.age >= 0.16 && held.head === undefined) for (let k = 1; w.head === 'child' && k < 12; k++) w = roll(seed + k * 4099, { ...held, world: W });
+  for (let k = 1; wrong(w) && k < 16; k++) w = roll(seed + k * 4099, { ...held, world: W });
   let worn = dress(seed, W, { age: w.age });
   for (let i = 1; CHOSEN_ONLY.includes(worn.top ?? '') && i < 9; i++) worn = dress(seed + 977 * i, W, { age: w.age });
   const out: Who = { ...w, ...worn, ...held };
   delete out.world; delete out.height;
+  if (!STANCE_KEPT) for (const k of STANCE) delete out[k];   // what would not be kept is not dealt either
   return out;
 }
 /** a throw of n: seeds in a row are dealt like cards, so no two side by side share a head, hair or skin (cast.js roll) */
 export const walkIn = (seed: number, held: Who, n: number, world: World = 'any'): Who[] => Array.from({ length: n }, (_, i) => someone(seed * 31 + i, held, world));
-/** the first throw from a Card: near what it says (cardHints.ts), the ages a few years either side; what she chose by hand still stands */
-export const walkNear = (seed: number, said: Who, held: Who, n: number, world: World = 'any'): Who[] => Array.from({ length: n }, (_, i) => someone(seed * 31 + i, { ...said, ...(typeof said.age === 'number' && said.head !== 'child' ? { age: Math.min(1, Math.max(said.age < 0.16 ? said.age - 0.02 : 0.16, said.age + ((i % 5) - 2) * 0.025)) } : {}), ...held }, world));
+/** the first throw from a Card: near what it says (cardHints.ts), the ages a few years either side; a man or a woman where it says so; what she chose by hand still stands */
+export function walkNear(seed: number, said: Who & { sex?: Sex }, held: Who, n: number, world: World = 'any'): Who[] {
+  const { sex, ...near } = said;
+  return Array.from({ length: n }, (_, i) => someone(seed * 31 + i, { ...near, ...(typeof near.age === 'number' && near.head !== 'child' ? { age: Math.min(1, Math.max(near.age < 0.16 ? near.age - 0.02 : 0.16, near.age + ((i % 5) - 2) * 0.025)) } : {}), ...held }, world, sex));
+}
 
 export type Part = 'hair' | 'hairInk' | 'head' | 'eyes' | 'iris' | 'brows' | 'nose' | 'mouth' | 'beard' | 'skin' | 'weight' | 'mood' | 'ear' | 'hats' | 'glasses' | 'jewels' | 'marks' | 'more' | 'top' | 'coat' | 'bottom' | 'shoes' | 'held' | 'worn' | 'pose' | 'posture' | 'chair';
 /** what she can change, in the order a reader notices. `spot` = where a press on the picture finds it; `close` = how far its small pictures are cut to the head; `cut` = the stretch of a figure they show; `sorts` = which extras */
@@ -69,10 +87,12 @@ export const FACE_PARTS: readonly PartDef[] = [
   { id: 'hats', sorts: ['Hats'] }, { id: 'glasses', sorts: ['Glasses'], close: 1.35 }, { id: 'jewels', sorts: ['Jewels'] }, { id: 'marks', sorts: ['Marks'], close: 1.35 }, { id: 'more', sorts: ['Worn', 'Aids', 'Masks', 'Not Human'] },
   { id: 'top', spot: 'coat' }, { id: 'coat' },
 ];
-export const WHOLE_PARTS: readonly PartDef[] = [
+const EVERY_WHOLE: readonly PartDef[] = [
   { id: 'top', spot: 'top', cut: [0.1, 0.66] }, { id: 'coat', spot: 'coat', cut: [0.1, 0.8] }, { id: 'bottom', spot: 'bottom', cut: [0.42, 1.02] }, { id: 'shoes', spot: 'shoes', cut: [0.7, 1.02] }, { id: 'held', spot: 'held', cut: [0.16, 0.86] },
   { id: 'worn' }, { id: 'pose' }, { id: 'posture' }, { id: 'chair' }, { id: 'hats', sorts: ['Hats'], spot: 'head', cut: [-0.03, 0.3] }, { id: 'hair', cut: [-0.03, 0.3] }, { id: 'weight' }, { id: 'skin', cut: [-0.03, 0.42] },
 ];
+/** the whole figure's words; how they stand or sit only while it is kept (store/keptPerson.ts STANCE_KEPT) */
+export const WHOLE_PARTS: readonly PartDef[] = EVERY_WHOLE.filter((p) => STANCE_KEPT || !(STANCE as readonly string[]).includes(p.id));
 export const WEIGHTS: ReadonlyArray<{ value: number; word: 'facesGaunt' | 'facesLean' | 'facesEven' | 'facesStout' | 'facesVeryStout' }> = [
   { value: -1, word: 'facesGaunt' }, { value: -0.5, word: 'facesLean' }, { value: 0, word: 'facesEven' }, { value: 0.6, word: 'facesStout' }, { value: 1, word: 'facesVeryStout' },
 ];
