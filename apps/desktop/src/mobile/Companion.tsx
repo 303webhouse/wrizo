@@ -42,6 +42,8 @@ import { PhonePages } from './PhonePages';
 import { PhoneTop } from './PhoneTop';
 import { PhoneNewBoard } from './PhoneNewBoard';
 import { PhoneHits } from './PhoneHits';
+import { Face, pictureOf } from './faces';
+import { firstPlainLine } from '../store/entryText';
 import { useSwipe, type SwipeTo } from './swipe';
 import { getNotePages, isNotePageId } from './notePages';
 import { openItems, PhoneOpen, type OpenItem } from './PhoneOpen';
@@ -345,7 +347,7 @@ export function Companion(): ReactNode {
         {r.at === 'find' && <Find key={r.q} t={t} words={words} q={r.q} anew={anew} />}
         {r.at === 'doc' && <Doc key={r.id} t={t} words={words} route={r} anew={anewOn() && !two} />}
         {r.at === 'board' && <Board t={t} words={words} route={r} waiting={waiting} onAdd={setAdding} anew={anewOn() && !two} />}
-        {r.at === 'card' && <Card t={t} words={words} board={r.board} box={r.box} />}
+        {r.at === 'card' && <Card t={t} words={words} board={r.board} box={r.box} anew={anewOn() && !two} />}
         {r.at === 'show' && (() => {
           const doc = docView(r.id, words.untitled);
           return <><Head t={t} title={t('mobileShow')} sub={doc?.name} />{doc && <ShowPicker t={t} parts={doc.parts} onGo={(ids, code) => { stopSync(); startShowing(r.id, ids, code); setReading(showing()); }} />}</>;
@@ -844,7 +846,12 @@ function Board({ t, words, route, waiting, onAdd, anew }: { t: T; words: Words; 
         <PhoneLand key={b.id} t={t} boxes={liveBoxes(b.boxes)} />
         <Elsewhere t={t} what={boardElsewhere(liveBoxes(b.boxes)).filter((word) => word !== 'mobileLandThere')} />
         <ul className={route.as === 'wall' ? 'mc-wall' : 'mc-list'}>
-          {cards.map((c) => <li key={c.id}><button type="button" className="mc-card" style={cardEdge(b.id, c.id)} data-card={c.id} onClick={() => go('card', b.id, c.id)}>{c.file && <CardPhoto t={t} file={c.file} />}{(!c.file || cardText(c)) && <CardWords text={cardText(c) || words.untitled} />}</button></li>)}
+          {cards.map((c) => { const face = anew ? pictureOf(liveBoxes(b.boxes), c) : null; return face ? (
+            // a Card that holds a picture: the face from its top, the name on one line under it
+            <li key={c.id}><button type="button" className="mc-card mc-facecard" style={cardEdge(b.id, c.id)} data-card={c.id} onClick={() => go('card', b.id, c.id)}><Face picture={face} card={c} of={b.id} /><span className="mc-face-name">{firstPlainLine(c.text ?? '') || words.untitled}</span></button></li>
+          ) : (
+            <li key={c.id}><button type="button" className="mc-card" style={cardEdge(b.id, c.id)} data-card={c.id} onClick={() => go('card', b.id, c.id)}>{c.file && <CardPhoto t={t} file={c.file} />}{(!c.file || cardText(c)) && <CardWords text={cardText(c) || words.untitled} />}</button></li>
+          ); })}
         </ul>
         {cards.length + mine.length === 0 && <Nothing t={t} make={() => onAdd(b.id)} what="mobileNewCard" />}
       </div>
@@ -861,15 +868,16 @@ function Facts({ t, facts }: { t: T; facts: ReturnType<typeof cardFacts> }): Rea
     </dl>
   );
 }
-function Card({ t, words, board, box }: { t: T; words: Words; board: string; box: string }): ReactNode {
+function Card({ t, words, board, box, anew }: { t: T; words: Words; board: string; box: string; /** the new frame */ anew?: boolean }): ReactNode {
   const b = getJournalEntries().find((e) => e.id === board);
   const c = cardsOf(liveBoxes(b?.boxes)).find((x) => x.id === box);
   const own = b && c?.kind === 'text' ? ownPage(board, liveBoxes(b.boxes), box) : null;
   if (b && c && own) {
     return (
       <>
-        <Head t={t} title={own.name} sub={boardName(b, words.untitled)} />
-        <div className="mc-body mc-boardroom">
+        {/* on the new phone the head is every screen's: back, and where she came from; then the name at the left margin */}
+        {anew ? <><PhoneTop t={t} back={{ word: boardName(b, words.untitled), press: () => (window.history.length > 1 ? window.history.back() : go('board', board, 'wall')) }} /><h1 className="mc-bigname">{own.name}</h1></> : <Head t={t} title={own.name} sub={boardName(b, words.untitled)} />}
+        <div className={anew ? 'mc-body mc-boardcards' : 'mc-body mc-boardroom'}>
           <div className="mc-card mc-card-open mc-person-card" data-mc-own="" style={cardEdge(board, box)}><div className="mc-aloud"><PhoneShare key={box} t={t} titled name={own.name} target={() => document.querySelector<HTMLElement>('[data-mc-own]')} /></div><PhonePerson key={box} t={t} kind={own.kind} boardId={board} boxes={liveBoxes(b.boxes)} card={c} untitled={words.untitled} photo={(file) => (file ? <CardPhoto t={t} file={file} /> : null)} open={go} /></div>
         </div>
       </>
@@ -878,7 +886,7 @@ function Card({ t, words, board, box }: { t: T; words: Words; board: string; box
   return (
     <>
       <Head t={t} title={t('mobileCard')} sub={b ? boardName(b, words.untitled) : undefined} />
-      <div className="mc-body mc-boardroom">
+      <div className={anew ? 'mc-body mc-boardcards' : 'mc-body mc-boardroom'}>
         {!c && <Nothing t={t} />}
         {c && c.kind === 'text' && <div className="mc-card mc-card-open" style={cardEdge(board, box)}>{c.file && <CardPhoto t={t} file={c.file} />}<CardWords text={c.text ?? ''} /><Facts t={t} facts={cardFacts(liveBoxes(b?.boxes), c, words.untitled)} /></div>}
         {c && c.kind === 'page-pin' && <button type="button" className="mc-card" onClick={() => c.entryId && go('doc', c.entryId, 'read')}><CardWords text={cardText(c)} /></button>}

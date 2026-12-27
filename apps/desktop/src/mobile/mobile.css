@@ -724,3 +724,14 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-shell .ph-letters button { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1.5px solid var(--mc-line); border-radius: 4px; background: none; color: var(--mc-tx); font-family: var(--mc-prose); }
 .mc-shell .ph-letters button[aria-pressed='true'] { border-color: var(--mc-brass); }
 .ph-letters button:nth-child(1) span { font-size: 14px; } .ph-letters button:nth-child(2) span { font-size: 18px; } .ph-letters button:nth-child(3) span { font-size: 24px; }
+/* FACES (faces.tsx; Fable, Dec 27, 6:47 am): a Card with a picture is the face from its top, head and shoulders, and the name on one line; a Board of people, small, is four of them two by two */
+:root[data-anew] .mc-shell .mc-boardcards button.mc-card.mc-facecard { padding: 0; gap: 0; max-height: none; min-height: 0; overflow: hidden; }
+.mc-face { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; }
+.mc-face > svg, .mc-face > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.mc-face > svg { background: #F7F3E8; fill: #14171A; }
+.mc-face > .mc-kept { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font: 28px var(--mc-prose); }
+.mc-face-name { display: block; padding: 8px 10px 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 15px var(--mc-prose); }
+.mc-faces { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; height: 100%; box-sizing: border-box; align-content: start; }
+.mc-faces .mc-face > .mc-kept { font-size: 15px; }
+:root[data-anew] .mc-shell .mc-boardcards .mc-card-open { background: var(--mc-surf); color: var(--mc-tx); border: 1px solid var(--mc-line); }
+:root[data-anew] .mc-shell .mc-boardcards .mc-person h2.mc-h2 { color: var(--mc-dim); }

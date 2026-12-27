@@ -149,7 +149,8 @@ export function PhonePerson({ t, kind, boardId, boxes, card, untitled, photo, op
           </ul>
         </section>
       )}
-      {said && (
+      {/* with no line there is nothing to show on the new phone: no head and no sentence */}
+      {said && (said.lines.length > 0 || !document.documentElement.hasAttribute('data-anew')) && (
         <section className="mc-noshare">
           <h2 className="mc-h2">{t('whereSaidLines')}</h2>
           {said.lines.length === 0 && <p className="mc-person-none">{t('whereSaidNone').replace('{name}', firstPlainLine(name))}</p>}

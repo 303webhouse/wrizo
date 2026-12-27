@@ -5,6 +5,7 @@ import { getJournalEntry } from '../store/persistence';
 import { liveBoxes } from '../store/boxTombstones';
 import { isNotePageId } from './notePages';
 import { Cards } from './PhoneOpen';
+import { Faces, hasFaces } from './faces';
 import { docLines, onDeskDoc, pageLines, pinnedLines, projectContents, projectLines, unfiledLines } from './shelf';
 
 type Sheaf = { key: string; name: string; project?: string; docs: { id: string; name: string }[]; boards: { id: string; name: string }[] };
@@ -60,7 +61,7 @@ export function PhonePages({ t, words, rail, onDoc, onBoard, onProject, empty }:
               const cards = liveBoxes(getJournalEntry(b.id)?.boxes ?? []).filter((c) => c.kind === 'text' || c.kind === 'ink' || c.kind === 'page-pin');
               return (
                 <button key={b.id} type="button" className="mc-lie" data-board={b.id} onClick={() => onBoard(b.id)}>
-                  <span className="mc-pcs">{!!cards.length && <Cards cards={cards} />}</span>
+                  <span className="mc-pcs">{hasFaces(liveBoxes(getJournalEntry(b.id)?.boxes ?? [])) ? <Faces boxes={liveBoxes(getJournalEntry(b.id)?.boxes ?? [])} of={b.id} /> : !!cards.length && <Cards cards={cards} />}</span>
                   <span className="mc-under-name">{b.name}</span>
                 </button>
               );
