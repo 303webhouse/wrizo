@@ -352,7 +352,9 @@ try {
     // ok('SENDTO from Desk it reads Mobile; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Mobile' && document.querySelector('[data-send]').disabled === true"));
     // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
     //> ok('SENDTO from Desk it reads Journal; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Journal' && document.querySelector('[data-send]').disabled === true"), await js("document.querySelector('[data-send-to]').textContent"));
-    ok('SENDTO from Desk it reads Notes; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Notes' && document.querySelector('[data-send]').disabled === true"), await js("document.querySelector('[data-send-to]').textContent"));
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> ok('SENDTO from Desk it reads Notes; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Notes' && document.querySelector('[data-send]').disabled === true"), await js("document.querySelector('[data-send-to]').textContent"));
+    ok('SENDTO from Desk it reads Notes; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Notes' && !document.querySelector('.mc-sheet [data-send]')"), await js("document.querySelector('[data-send-to]').textContent"));
     await click('[data-change]');
     const choices = await js("({ first: document.querySelector('.mc-pick [data-place]')?.textContent, firstIs: document.querySelector('.mc-pick [data-place]')?.dataset.place, mobile: !!document.querySelector('.mc-pick [data-place=\"b-mobile\"]') })");
     // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
