@@ -49,8 +49,8 @@ try {
   const rows = T.contentsRows('toc', [{ id: 'toc', name: 'Contents', level: 0 }, { id: 'a', name: 'Story 1', level: 0, unsaid: true, bare: true, listed: 'The Ferry' }, { id: 'b', name: 'Story 2', level: 0, unsaid: true, bare: true }, { id: 'c', name: 'Acknowledgments', level: 0 }]);
   ok('T5 a contents calls a Section by her title, and leaves out a count with none', J(rows.map((x) => x.name)) === J(['The Ferry', 'Acknowledgments']), rows);
 
-  const went = T.submissionParts({ parts: [{ id: 'a', name: 'Section 1', unsaid: true, bare: true, html: 'x' }, { id: 'b', name: 'Map', bare: true, html: '' }, { id: 'c', name: 'Dedication', unsaid: true, bare: true, matter: 'dedication', html: 'x' }, { id: 'd', name: 'Chapter 1', html: 'x' }] }, null).map((p) => p.id);
-  ok('T6 As a Submission takes the words of a Section whose name stays hers, and still leaves a book\'s own pages and a picture', J(went) === J(['a', 'd']), went);
+  const went = T.submissionParts({ parts: [{ id: 'a', name: 'Section 1', unsaid: true, bare: true, html: 'x' }, { id: 'b', name: 'Map', bare: true, html: '' }, { id: 'c', name: 'Dedication', unsaid: true, bare: true, matter: 'dedication', html: 'x' }, { id: 'd', name: 'Chapter 1', html: 'x' }, { id: 'e', name: 'Front Matter', unsaid: true, bare: true, html: 'x' }] }, null).map((p) => p.id);
+  ok('T6 As a Submission takes the words of a Section whose name stays hers, and still leaves a book\'s own pages, its Front Matter and a picture', J(went) === J(['a', 'd']), went);
 } catch (e) { ok('the run ended', false, String(e?.stack || e).slice(0, 700)); }
 
 const fails = results.filter((r) => !r.pass).length, bad = fails || results.length !== EXPECTED;
