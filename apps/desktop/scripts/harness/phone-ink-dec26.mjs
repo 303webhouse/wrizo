@@ -15,7 +15,7 @@ const DIST = path.join(path.resolve(here, '..', '..'), 'dist-web');
 const FRAMES = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'suite', 'frames-phone-ink');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 700)}]`}`); };
-const WANT = 8;
+const WANT = 10;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
 const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])) };
@@ -132,6 +132,24 @@ try {
     }
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
     ok('I8 each ink\'s dot can be seen on the row, by night and by day: its ring is 3 to 1 or better', ['dark', 'light'].every((s) => rings[s]?.length === 3 && rings[s].every((v) => v >= 3)), rings);
+
+    // A PEN ALWAYS WINS (Fable, Dec 26, 11:18 pm): her hand rests first and begins a line, then the pen comes down
+    await openAt('/m/?anew');
+    if (await js("!!document.querySelector('[data-note-plus]')")) await tap('[data-note-plus]', 700);
+    await tap('[data-row4] [data-row-draw]', 700);
+    await app.cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 620, id: 7 }] });
+    for (let i = 1; i <= 4; i += 1) await app.cdp('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200 + i * 6, y: 620, id: 7 }] });
+    await pen(path10(70, 260));
+    await app.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(500);
+    const s9 = await strokesNow(), pen9 = await inkAt(path10(70, 260)), hand9 = await inkAt([[206, 620], [212, 620], [218, 620]]);
+    ok('I9 a resting hand, then the pen: the pen\'s line is drawn and kept, the hand\'s is dropped', s9.length === 1 && s9[0].n >= 5 && pen9 >= 8 && hand9 === 0, { s9, pen9, hand9 });
+    await finger(path10(70, 420));
+    const s10 = await strokesNow(), pan = await js("getComputedStyle(document.querySelector('.mc-sheet4')).touchAction");
+    await tap('[data-draw-stop]', 500);
+    await tap('[data-row4] [data-row-draw]', 600);
+    await finger(path10(70, 520));
+    const s11 = await strokesNow();
+    ok('I10 once the pen has drawn, only the pen draws and her finger moves the sheet, until Draw is pressed again', s10.length === 1 && pan === 'pan-y' && s11.length === 2, { s10: s10.length, pan, s11: s11.length });
 
     async function frameShot(name) { writeFileSync(path.join(FRAMES, `${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64')); }
   });
