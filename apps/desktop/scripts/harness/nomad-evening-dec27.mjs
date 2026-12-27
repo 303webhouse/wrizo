@@ -40,8 +40,10 @@ try {
       ['a Card, opened', async (t) => { await at(app, '#/page/zb', t); await openCard(app, 'c2'); return true; }, '.board-popup'],
       ['her Notes', async (t) => { await at(app, '#/page/nn-notes', t); return true; }, '.wz-noteshome'],
       ["a tag's notes", async (t) => { await at(app, '#/tags/ch3', t); return true; }, '.wz-tagview'],
-      ['Import Notes', async (t) => { await at(app, '#/import-notes', t); return true; }, '.wz-folder'],
-      ['Import into a Project', async (t) => { await at(app, `#/project/${await pid()}/import`, t); return true; }, '.import-draft'],
+      ['Import Notes', async (t) => { await at(app, '#/import-notes', t); return true; }, '.wz-importwin' /* it was '.wz-folder', the old frame */],
+      // SUPERSEDED (NOMAD, Dec 27: the import page is EXPORT's Import window now), kept verbatim:
+      //>['Import into a Project', async (t) => { await at(app, `#/project/${await pid()}/import`, t); return true; }, '.import-draft'],
+      ['the Import window, into a Project', async (t) => { await at(app, `#/project/${await pid()}/import`, t); await sleep(900); return ev("!!document.querySelector('.wz-importwin')"); }, '.wz-importwin'],
     ];
     for (const [W, H, tone] of [[2560, 1250, 'dark'], [2560, 1250, 'light'], [1366, 768, 'dark']]) {
       const tag = `[${W}, ${tone === 'dark' ? 'night' : 'day'}]`, read = []; await app.emulateDpr(1, W, H); await rooms(app);
