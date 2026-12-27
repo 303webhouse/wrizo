@@ -444,6 +444,19 @@ export function BoardCardPopup({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // ITS PLACE IS WORKED OUT ONCE, AS IT OPENS (Fable, Dec 26; her #73 stands: it grows downward and its top never moves while she writes): in the middle if it fits, never less than 24 px from the window's
+  // top. Once more on the next frame, for a row that arrives just after the box (Where Did I Say That?). After that only its foot moves, and the ground scrolls what does not fit.
+  const backRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const back = backRef.current, card = dialogRef.current;
+    if (inline || beside || !back || !card) return undefined;
+    const place = () => { back.style.paddingTop = `${Math.max(24, Math.round((window.innerHeight - card.offsetHeight) / 2))}px`; };
+    place();
+    const frame = requestAnimationFrame(place);
+    return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // T2: the "#" list. Here, after the editor's own listeners, so it reads the words and caret they leave; a pick is one undo step, written the editor's own way.
   const tagList = useTagPicker({ elRef, textRef, card: tagCard, host: dialogRef, pick: (at: TagAt, word: string) => {
     const el = elRef.current;
@@ -628,7 +641,7 @@ export function BoardCardPopup({
     </button>
   );
   return createPortal(
-    <div className={beside ? (beside.bottom !== undefined ? 'board-popup-backdrop wz-pc-beside wz-card-aside' : 'board-popup-backdrop wz-pc-beside') : 'board-popup-backdrop'} role="presentation" onClick={onClose}
+    <div ref={backRef} className={beside ? (beside.bottom !== undefined ? 'board-popup-backdrop wz-pc-beside wz-card-aside' : 'board-popup-backdrop wz-pc-beside') : 'board-popup-backdrop'} role="presentation" onClick={onClose}
       style={beside ? ({ '--pc-top': `${beside.top}px`, '--pc-right': `${beside.right}px`, '--pc-card': `${beside.width}px`, '--pc-bottom': beside.bottom !== undefined ? `${beside.bottom}px` : undefined } as CSSProperties) : undefined}>
       <div
         ref={dialogRef}
