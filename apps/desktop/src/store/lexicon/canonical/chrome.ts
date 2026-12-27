@@ -3812,7 +3812,6 @@ export const CANONICAL_CHROME = {
   facesHand: "How They Are Drawn",
   facesNovel: "Graphic Novel",
   facesLino: "Linocut",
-  facesAnime: "Anime",
   diceAdd: "Add {name}",
   diceTwo: "Add at least two names.",
   diceVowel: "The Name Forge reads names with vowels, in Latin letters for now.",

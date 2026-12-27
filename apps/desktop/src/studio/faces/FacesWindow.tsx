@@ -26,7 +26,7 @@ const PART_WORD: Record<Part, DeskTermId> = {
   mood: 'facesMood', ear: 'facesEars', hats: 'facesHats', glasses: 'facesGlasses', jewels: 'facesJewels', marks: 'facesMarks', more: 'facesMore', top: 'facesClothes', coat: 'facesCoats', bottom: 'facesBottoms', shoes: 'facesShoes',
   held: 'facesInHand', worn: 'facesWorn', pose: 'facesPose', posture: 'facesPosture', chair: 'facesChair',
 };
-const HAND_WORD: Record<Hand, DeskTermId> = { novel: 'facesNovel', lino: 'facesLino', anime: 'facesAnime' };
+const HAND_WORD: Record<Hand, DeskTermId> = { novel: 'facesNovel', lino: 'facesLino' };
 const WORLD_WORD: Record<string, DeskTermId> = { any: 'facesAnyone', today: 'facesToday', noir: 'facesNoir', road: 'facesRoad', west: 'facesWest', space: 'facesSpace' };
 /** a sort's word: a world or "little or none" is the app's word; any other is the kit's own */
 const SORT_WORD: Record<string, DeskTermId> = { ...WORLD_WORD, None: 'facesLittle' };

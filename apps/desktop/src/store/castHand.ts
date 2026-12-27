@@ -5,11 +5,11 @@ import type { Box } from '../types';
 import type { Hand } from '../people/cast';
 import { keepDocCastHand } from '../reorg/docSettings';
 import { liveBoxes } from './boxTombstones';
-import { ANIME_OPEN, HAND_KEPT } from './facesGate';
+import { HAND_KEPT } from './facesGate';
 import { generateId, getJournalEntry, isAutoSet, peekJournalEntry, peekProject, saveBoardBoxes, subscribe } from './persistence';
 
-export const HANDS_OPEN: readonly Hand[] = ['novel', 'lino', ...(ANIME_OPEN ? ['anime' as const] : [])];
-const isHand = (v: unknown): v is Hand => v === 'novel' || v === 'lino' || v === 'anime';
+export const HANDS_OPEN: readonly Hand[] = ['novel', 'lino'];
+const isHand = (v: unknown): v is Hand => v === 'novel' || v === 'lino';
 
 /** how the people of the Project (or the Board) `id` belongs to are drawn */
 export function castHandOf(id: string | null | undefined): Hand {

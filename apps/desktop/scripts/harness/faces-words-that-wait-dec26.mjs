@@ -11,12 +11,16 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const gate = fs.readFileSync(path.join(ROOT, 'src', 'store', 'facesGate.ts'), 'utf8');
 const word = (name) => { const m = new RegExp(`export const ${name}: boolean = (true|false);`).exec(gate); if (!m) throw new Error(`no word ${name}`); return m[1] === 'true'; };
-const HAND = word('HAND_KEPT'), SIL = word('SILHOUETTES_DOOR'), ANIME = word('ANIME_OPEN');
+// PARKED (INK, Dec 27; Nick, 2:26 am: the pen and ink stops, for good: no third door, no word for one), the old lines verbatim:
+//> const HAND = word('HAND_KEPT'), SIL = word('SILHOUETTES_DOOR'), ANIME = word('ANIME_OPEN');
+//> console.log(`      HAND_KEPT ${HAND}, SILHOUETTES_DOOR ${SIL}`);
+//>   const open = ['novel', 'lino'];
+const HAND = word('HAND_KEPT'), SIL = word('SILHOUETTES_DOOR');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [], EXPECTED = 3;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const T = '2026-04-01T00:00:00.000Z';
-console.log(`      HAND_KEPT ${HAND}, SILHOUETTES_DOOR ${SIL}, ANIME_OPEN ${ANIME}`);
+console.log(`      HAND_KEPT ${HAND}, SILHOUETTES_DOOR ${SIL}`);
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -68,7 +72,7 @@ await withHarness(async (app) => {
     return { id, home, row, was, now, after, onCard };
   };
   const inProject = await run('board-cast', 'project');
-  const open = ['novel', 'lino', ...(ANIME ? ['anime'] : [])];
+  const open = ['novel', 'lino'];
   if (!HAND) ok('W1: the word off: no row of hands, nothing drawn another way', inProject.row.length === 0, inProject);
   else {
     const loose = await run('board-loose', 'loose');

@@ -1,8 +1,8 @@
 // The types of cast.js, the drawing hand for the people a writer makes (Fable, Dec 26). cast.js, pieces.js, figure.js, wear.js and more/ are the files as given, byte for byte: a line that is moved by a rounding is
 // another drawing (scripts/harness/faces-frozen-dec26.mjs holds the names). This file only says what they take and give. None of it is in the first file: it comes when a face is asked for.
 export type Light = 'day' | 'moon' | 'noir' | 'candle';
-/** how somebody is drawn, never who they are: nothing kept says it (Fable, Dec 26, 8:50 pm: a window shows Graphic Novel until Nick says how it is kept; the anime hand stays out of the window) */
-export type Hand = 'novel' | 'lino' | 'anime';
+/** how somebody is drawn, never who they are: a person's own record says nothing of it. Two hands (Nick, Dec 27, 2:26 am: the pen and ink stops, for good) */
+export type Hand = 'novel' | 'lino';
 /** a person as names and numbers: what she chose, or what a throw dealt. Anything left out, settle() fills */
 export interface Who {
   head?: string; hair?: string; hairInk?: string; browInk?: string; beard?: string | null; brows?: string; eyes?: string | Record<string, unknown>; iris?: string; nose?: string; mouth?: string; ear?: string; skin?: string;

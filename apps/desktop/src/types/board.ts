@@ -197,7 +197,7 @@ export interface Box {
   word?: string;       // kind 'connection' — her word, 40 characters at most
   canvasW?: number;    // kind 'board-meta' — the canvas's own persisted width, CSS px (NOT normalized)
   // HOW THIS BOARD'S PEOPLE ARE DRAWN, for a Board outside a Project (Fable, Dec 26). NOT KEPT until Nick says (store/facesGate.ts HAND_KEPT). Additive inside the boxes jsonb; absent = the Graphic Novel.
-  castHand?: 'novel' | 'lino' | 'anime';   // kind 'board-meta'
+  castHand?: 'novel' | 'lino';   // kind 'board-meta'
   canvasH?: number;    // kind 'board-meta' — the canvas's own persisted height, CSS px (NOT normalized)
   // FX5 S5 — the connections-footer's own per-board visibility toggle,
   // riding 'board-meta' the SAME way canvasW/canvasH do (the established
