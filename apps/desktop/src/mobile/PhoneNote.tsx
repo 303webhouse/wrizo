@@ -35,12 +35,13 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, shot, onShot
   if (!keeping.current) { keeping.current = keptNote(); if (was) keeping.current.resume(was.id, was.text, was.to, was.photo); }
   const [text, setText] = useState(was?.text ?? '');
   const [place, setPlace] = useState<NoteTarget>(was?.to ?? { kind: 'unfiled' });
-  const [picture, setPicture] = useState<string | null>(() => (was?.photo ? fileUrl(was.photo.file) : null));
+  const [picture, setPicture] = useState<string | null>(null);
+  useEffect(() => { if (was?.photo) void fileUrl(was.photo.file).then((url) => { if (url) setPicture(url); }); }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- the picture of the one she was on
   const [says, setSays] = useState<DeskTermId | null>(null);
   const [choosing, setChoosing] = useState(false);
   const something = !!text.trim() || !!picture;
-  const now = useRef({ text, place, something });
-  now.current = { text, place, something };
+  const now = useRef({ text, place });
+  now.current = { text, place };
   const gone = useRef(false);
 
   // where she was, for ten minutes: the Note's own id, its words and its place, on this phone only and only under her account (it goes at sign-out with what waits)
@@ -48,7 +49,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, shot, onShot
     if (!key) return;
     const at = keeping.current!.at(), n = now.current;
     try {
-      if (!at || !n.something) localStorage.removeItem(key);
+      if (!at || !(n.text.trim() || at.photo)) localStorage.removeItem(key);
       else localStorage.setItem(key, JSON.stringify({ id: at.id, text: n.text, to: n.place, ...(at.photo ? { photo: at.photo } : {}), at: Date.now() } satisfies Was));
     } catch { /* storage full: the note itself is on the queue */ }
   };
