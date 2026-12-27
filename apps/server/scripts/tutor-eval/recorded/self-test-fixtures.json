@@ -566,6 +566,7 @@
    ]
   },
   {
+   "readAsked": true,
    "id": "C5",
    "note": "M7: no closing Read line",
    "expect": {
