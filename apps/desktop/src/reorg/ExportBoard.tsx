@@ -43,7 +43,6 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   // what stands on the Board now, a drawing still waiting to be saved with it (read once: the window covers the Board)
   const entry = useMemo(() => { flushAll(); flushNow(); return getJournalEntry(entryId); }, [entryId]);
   const { sheets, left } = useMemo(() => sheetsToPrint(liveBoxes(entry?.boxes ?? [])), [entry]);
-  const widened = liveBoxes(entry?.boxes ?? []).find((b) => b.kind === 'board-meta')?.canvasW;   // a canvas she widened; else the Board is as wide as its area
   // a Page's own Board with no name of its own goes by its Page's, as the lists and the Board's crumb call it (the walk, Dec 25: her comic left as "Untitled")
   const title = (entry && planName(entry, t('cascadePlanOwnSuffix'))) || boardName(entry?.text, t('reorgUntitled'));
   const ref = useRef<HTMLDivElement>(null);
@@ -58,6 +57,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   useHeldFocus(ref, entryId);
 
   // her Sheets are drawn once, when the window opens; a press that comes meanwhile waits for this very drawing
+  const widened = liveBoxes(entry?.boxes ?? []).find((b) => b.kind === 'board-meta')?.canvasW;   // a canvas she widened; else the Board is as wide as its area
   const making = useRef<Promise<Drawings> | null>(null);
   const busy = useRef(false), shut = useRef(false);
   useEffect(() => {
