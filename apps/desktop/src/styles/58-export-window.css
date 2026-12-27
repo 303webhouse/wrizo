@@ -140,6 +140,12 @@
 /* the file's own title and Section names, not the window's headings; a plain file in the typewriter face, its lines wrapped */
 .wz-export .wz-export-word :is(h1, h2, h3, h4){ margin:0 0 .6em; padding:0; border:0; color:inherit; font-family:inherit; font-size:1.25em; font-weight:700; letter-spacing:normal; text-transform:none; }
 .wz-export .wz-export-word h1{ font-size:1.7em; }
+/* a head's room as her file has it (Fable, Dec 27): one and a half times its size over it, half under, none over the first; a poem's, a Title Page's and an in-world document's keep their own, and so does a
+   paper's guide */
+.wz-export .wz-export-word :is(h1, h2, h3, h4):not([data-own-rules]):not(.tp-mid){ margin:1.5em 0 .5em; line-height:1.25; }
+.wz-export .wz-export-word :is(h1, h2, h3, h4):first-child:not(.tp-mid){ margin-top:0; }
+.wz-export .wz-export-word :is(h1, h2, h3, h4)[data-sub]:not(.tp-mid){ margin-top:0; }
+.wz-export .wz-export-word[data-paper] :is(h1, h2, h3, h4):not([data-own-rules]):not(.tp-mid){ margin:0 0 .6em; line-height:inherit; }
 /* her chapter openings (L124): a drop cap three lines deep, as the file draws it */
 .wz-export .wz-export-word p.wz-drop{ text-indent:0; }
 .wz-export .wz-export-word p.wz-drop::first-letter{ float:left; font-size:4.2em; line-height:.85; margin:0 .08em 0 0; }

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { fillPictures } from '../store/figureArt';
-import { chosenParts, publicationText } from './publishingText';
+import { chosenParts, paperGuide, publicationText } from './publishingText';
 import { copyPublication, downloadEpub, downloadProsePdf, downloadPublication, downloadWord, publicationPages, publicationPrint } from './publishing';
 import { readProject, readScripts } from './publishProject';
 import ExportProjectScripts from './ExportProjectScripts';
@@ -194,7 +194,7 @@ function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose, book: h
               <>
                 {view ? <BookPages sides={view} /> : way === 'pdf' && pages?.[at] && <PdfSheet page={pages[at]} />}
                 {asBook && way === 'docx' && <WordSpread box={paperOf({ stock: format.setup?.stock })} {...sheetAs(format)} style={{ ...sheetStyle(firstWords, Math.ceil(words / 250)), fontFamily: format.face ? `'${format.face}', serif` : "'Times New Roman', Tinos, serif" }} html={sheetHtml(opens, 1)} />}
-                {!asBook && (way === 'docx' || way === 'html') && <div className="wz-export-sheet wz-export-word" data-export-sheet={way} {...(way === 'docx' ? sheetAs(format) : {})} style={{ ...(way === 'docx' ? sheetStyle(firstWords) : {}), fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : format.face ? `'${format.face}', serif` : "'Times New Roman', Tinos, serif" }} dangerouslySetInnerHTML={{ __html: sheetHtml(opens) }} />}
+                {!asBook && (way === 'docx' || way === 'html') && <div className="wz-export-sheet wz-export-word" data-export-sheet={way} data-paper={way === 'docx' && paperGuide(doc.parts) ? '' : undefined} {...(way === 'docx' ? sheetAs(format) : {})} style={{ ...(way === 'docx' ? sheetStyle(firstWords) : {}), fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : format.face ? `'${format.face}', serif` : "'Times New Roman', Tinos, serif" }} dangerouslySetInnerHTML={{ __html: sheetHtml(opens) }} />}
                 {coverShows && at === 0 && <CoverSheet url={coverUrl} />}
                 {way === 'epub' && !(coverShows && at === 0) && <div className="wz-export-sheet wz-export-word wz-export-book" data-export-sheet="epub" dangerouslySetInnerHTML={{ __html: sheetHtml(book) }} />}
                 {(way === 'md' || way === 'txt') && <pre className="wz-export-sheet wz-export-word wz-export-plain" data-export-sheet={way}>{opens}</pre>}

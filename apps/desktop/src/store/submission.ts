@@ -79,6 +79,7 @@ export function manuscript(parts: readonly DocxPart[], ids: readonly string[] | 
   const doc = proseDocWithNotes(null, own, ids, null, null);
   if (!doc) return null;
   const words = doc.blocks.map(undressed);
+  for (const w of words) delete w.headRoom;   // (a manuscript keeps its own room about its heads: Fable, Dec 27)
   let title = (front.title ?? '').trim();
   // a lone Page with no name, whose words open with a heading: the heading is the title, said once
   if (!title && !front.book && words[0]?.heading) title = said(words[0].lines[0] ?? []);

@@ -10,6 +10,7 @@
 //     heading in a file it would only repeat itself, so it has none.
 //   - A Part with no words and no name goes out as nothing.
 
+import { HEAD_CSS } from '../store/headCss';
 import type { SceneAs } from '../store/markRuns';
 
 export type PubFormat = 'md' | 'txt' | 'html';
@@ -135,9 +136,18 @@ export function layNotes(p: PubPart, format: PubFormat, counters: { fn: number; 
   return { body, foot, end };
 }
 
+// A HEAD'S ROOM (Fable, Dec 27; store/headCss.ts has the rule the files carry)
+/** A Section's headings as that style reads them: a poem's, a Title Page's and an in-world document's keep their own (`own`); one straight under its name or under another heading takes no room over it */
+export function headsIn(body: string, named: boolean, own: boolean): string {
+  if (own) return body.replace(/<h([1-6])(?=[\s>])/g, '<h$1 data-own-rules=""');
+  const under = named ? body.replace(/^(\s*<h[1-6])(?=[\s>])/, '$1 data-sub=""') : body;
+  return under.replace(/(<\/h[1-6]>\s*<h[1-6])(?=[\s>])/g, '$1 data-sub=""');
+}
+export const headsOwn = (p: PubPart): boolean => { const q = p as PubPart & { poem?: true; blockHead?: boolean }; return !!(q.poem || q.story || q.titlePage || q.blockHead); };
+
 /** The web page for a fragment: whole (doctype, charset, title), one plain readable style, nothing from the app. */
 export function wrapHtml(title: string, body: string): string {
-  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>body{max-width:40em;margin:2.5em auto;padding:0 1.25em;font:1.1rem/1.65 Georgia,'Times New Roman',serif;color:#1b1d1f;background:#fff}h1,h2,h3,h4{line-height:1.25}p{margin:0 0 1em}${body.includes('<p class="wz-drop"') ? DROP_CSS : ''}</style>\n</head>\n<body>\n${body}</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>body{max-width:40em;margin:2.5em auto;padding:0 1.25em;font:1.1rem/1.65 Georgia,'Times New Roman',serif;color:#1b1d1f;background:#fff}p{margin:0 0 1em}${HEAD_CSS}div[style="break-before:page"]+*{margin-top:0}${body.includes('<p class="wz-drop"') ? DROP_CSS : ''}</style>\n</head>\n<body>\n${body}</body>\n</html>\n`;
 }
 
 /** The Parts chosen, in the Doc's own order (`ids` null = every Part). The order of `ids` never matters. */
@@ -377,18 +387,18 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
     ended = !!q.endsPage;
     if (picks?.ownPage && begun) blocks.push('<div style="break-before:page"></div>');   // (printed, each Section begins a page)
     begun = true;
-    if (name && !p.bare) { blocks.push(head(name, base + Math.max(0, Math.min(2, p.level))).replace('>', () => `${nameStyle(picks)}>`)); }
-    if (shown) blocks.push(shown);
+    if (name && !p.bare) { blocks.push(head(name, base + Math.max(0, Math.min(2, p.level))).replace('>', () => `${nameStyle(picks)}>`).replace(/>/, () => (format === 'html' && headsOwn(p) ? ' data-own-rules="">' : '>'))); }
+    if (shown) blocks.push(format === 'html' ? headsIn(shown, !!name && !p.bare, headsOwn(p)) : shown);
     if (laid.foot.length > 0) blocks.push(laid.foot.join('\n'));
   }
   if (ends.length > 0) blocks.push(ends.join('\n'));
   if (attach && attach.items.length > 0) {
     blocks.push(head(attach.label, base));
-    for (const a of attach.items) {
-      blocks.push(head(a.title, base + 1));
+    attach.items.forEach((a, i) => {
+      blocks.push(format === 'html' && i === 0 ? headsIn(head(a.title, base + 1), true, false) : head(a.title, base + 1));
       const w = trimTail(format === 'md' ? a.md : format === 'html' ? webScenes(a.html, picks?.breaks) : a.txt);
-      if (w) blocks.push(w);
-    }
+      if (w) blocks.push(format === 'html' ? headsIn(w, true, false) : w);
+    });
   }
   const text = blocks.join(format === 'html' ? '\n' : '\n\n') + '\n', look = picks ? webLook(picks, (points) => `${points}pt`) : '';
   return { content: look ? `<div style="${look}">\n${text}</div>\n` : text, count: chosen.length };

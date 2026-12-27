@@ -6,6 +6,7 @@
 //   - Margins, spacing, page numbers, headers and type are the reader's device's: the style sheet sets none of them,
 //     but for what she picks herself in the Export window (Dec 25): her face, size, spacing and paragraphs.
 import { zipStore, type ZipFile } from './zipStore';
+import { HEAD_CSS } from './headCss';
 
 export interface BookImage { name: string; data: Uint8Array }
 export interface BookChapter {
@@ -60,6 +61,8 @@ const CSS = [
   '.cast{clear:both;margin:0 0 1em}', '.face{float:left;width:4.5em;height:6em;margin:0 1em .25em 0}',
   '.contents{list-style:none;padding-left:0}',
   '.ends{margin-top:2em;border-top:1px solid;padding-top:.5em}',
+  // a head's room (Fable, Dec 27): one and a half times its size over it, half under, none over the first; a poem's and an in-world document's keep their own (./headCss.ts: the Web Page's too)
+  HEAD_CSS,
   '.tp-contact{text-align:left}', '.tp-words{text-align:right}', '.tp-mid{text-align:center}', 'h1.tp-mid{margin-top:40%}',
 ].join('\n') + '\n';
 
