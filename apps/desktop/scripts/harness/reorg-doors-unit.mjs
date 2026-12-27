@@ -139,7 +139,9 @@ function suite(src) {
     //>return { pass: items.length === 54 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
     // SUPERSEDED (PRESETS-B, Dec 26: the everyday ten; Fable, Dec 26, slice B). As it stood:
     //> return { pass: items.length === 57 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
-    return { pass: items.length === 67 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
+    // SUPERSEDED (PRESETS-B, Dec 26: the seven presets we lacked; Fable, Dec 26, 10:49 pm). As it stood:
+    //> return { pass: items.length === 67 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
+    return { pass: items.length === 74 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
   });
   t('TICKS', () => {
     const { kinds, data } = modules(src);

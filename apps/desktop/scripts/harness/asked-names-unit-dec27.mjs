@@ -2,7 +2,7 @@
 // The app's own list and ranking are built and asked: newList (reorg/newWindow/newList.ts), presetFinds and kindAsked (reorg/find/findPresets.ts), and Find or Do's tools (reorg/find/findTools.ts).
 //   A1  each ask finds its preset first in Find or Do, and it stands as a kind of writing: above the tools and her own lines
 //   A2  each finds it first in Every Preset's field and the New window's
-//   A3  a name people use has one answer: no word stands on two presets, and none is another preset's name
+//   A3  a name people use has one answer: no word stands on two presets, none is another preset's name, and none is a tool's own word
 //   A4  a tool's own word is not taken for a kind ("sources", "timeline", "title page"), and a whole word is not a piece of one ("letter" is not in "lettering")
 //   A5  the seven we lacked are made: each with its Sections, a question in each, a note, a type
 // Each law is given a mutant that must turn its own check red. VERIFY: the verdict line at the foot (ASKED-NAMES-UNIT-DEC27 VERIFY). Run: node scripts/harness/asked-names-unit-dec27.mjs   (from apps/desktop)
@@ -55,12 +55,12 @@ obituary:obituary|obit:obituary|death notice:obituary|write an obituary:obituary
 |short story:short-story|a story:short-story|write a story:short-story|bedtime story:short-story|ghost story:short-story|fable:short-story
 |memoir:memoir|memior:memoir|my life story:memoir|childhood memories:memoir|story of my life:memoir
 |flash fiction:flash-fiction|drabble:flash-fiction|micro fiction:flash-fiction|six word story:flash-fiction|novela:novella
-|screenplay:screenplay-feature|movie script:screenplay-feature|screen play:screenplay-feature|short movie:short-film|student film:short-film
+|film screenplay:screenplay-feature|movie script:screenplay-feature|screen play:screenplay-feature|short movie:short-film|student film:short-film
 |a play:stage-play|theatre script:stage-play|one act:one-act-play|10 minute play:ten-minute-play
 |memo:memo|office memo:memo|memorandum:memo|annual report:report|incident report:report|monthly report:report|weekly report:status-update|progress update:status-update
 |project proposal:proposal|sales proposal:proposal|estimate:proposal|minutes:meeting-minutes|board minutes:meeting-minutes|grant:grant-application|grant writing:grant-application|funding application:grant-application
 |blog:blog-post|blogpost:blog-post|church bulletin:newsletter|news letter:newsletter|school newsletter:newsletter|newspaper article:news-story|magazine article:feature|advice column:column
-|press release:press-release|media announcement:press-release|my bio:bio|biography:bio|creative brief:project-brief|user guide:how-to-guide|instruction manual:how-to-guide|sop:how-to-guide|checklist:how-to-guide
+|press release:press-release|media announcement:press-release|my bio:bio|biography:bio|creative brief:project-brief|user guide:how-to-guide|instruction manual:how-to-guide|sop:how-to-guide
 |fanfic:fan-fiction|podcast:podcast-episode|podcast script:podcast-episode|chapbook:poetry-collection|short stories:linked-stories|book proposal:nonfiction-book-proposal|case studies:case-study`;
 const PAIRS = ASKS.replace(/\n/g, '').split('|').filter(Boolean).map((p) => { const at = p.lastIndexOf(':'); return [p.slice(0, at), p.slice(at + 1)]; });
 const SEVEN = ['obituary', 'business-plan', 'monologue', 'sermon', 'picture-book', 'wedding-vows', 'annotated-bibliography'];
@@ -86,6 +86,7 @@ function laws(T) {
       if (seen.has(w)) twice.push(`${w}: ${seen.get(w)} and ${id}`);
       seen.set(w, id);
       if (names.has(w) && names.get(w) !== id) twice.push(`${w} is the name of ${names.get(w)}`);
+      if (toolWords.has(w)) twice.push(`${w} is a tool's own word`);   // the tool was there first (New Script's "screenplay", Plan's "checklist")
     }
     if (!T.PRESETS.some((p) => p.id === id)) twice.push(`no preset ${id}`);
   }
