@@ -20,7 +20,9 @@ const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log
 /** what waits: a mark of its own, and the file that holds it */
 const PARTS = { 'New': 'data-new-tile', 'Where Did I Say That?': 'data-said-more', 'the Continuity Check': 'data-cc-total', 'Build Index': 'data-index-mentions', 'a preset\'s window': 'data-pe-lands-head', 'Save as a Preset': 'data-sap-board',
   'the Walk': 'data-walk-title', 'the color rows': 'data-tc-quieted', 'Find or Do': 'data-find-scrim', 'New Project\'s own page': 'cp-eyebrow', 'the Journal\'s spread': 'spread-port', 'Import': 'data-import-frame', 'the legal pages': 'data-legal',
-  'the Word and PDF writers': 'pdfFaceNames:()' };
+  'the Word and PDF writers': 'pdfFaceNames:()',
+  // THE FIRST FILE (Fable, Dec 27, 3:20 am): five parts only a press shows wait too
+  'the Figures tab': 'data-figures-count', 'the preset picker': 'data-my-presets-scrim', 'Back Plan': 'data-plan-from-preset', 'the Guide\u2019s panel': 'data-guide-not-sure', 'Find Places and What\u2019s Missing?': 'data-studio-stretch' };
 
 try {
   const page = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
@@ -55,8 +57,10 @@ try {
         mk({ id: 'lp-ix', text: '' }, 1);
         W.wrizoCreateJournalPage({ id: 'lp-b', text: 'People', pageType: 'board', createdAt: '2026-04-02T00:00:00.000Z', origin: 'project', source: 'page', projectId: p.id, boxes: ${J(CARDS)} });
         W.wrizoPatchEntry('lp-ix', { pageSettings: { name: 'Index' } }); W.wrizoPatchProject(p.id, { docSettings: { menuType: 'story', index: { v: 1, entries: { e1: { id: 'e1', term: 'Maren', at: '2026-04-01T00:00:00.000Z' } } } } });
+        const q = W.wrizoCreateProject('Tide Tables'); W.wrizoSetProjectDrawer(q.id, d.id); mk({ id: 'lp-pa', text: 'The tide was read at noon.', projectId: q.id }, 2); W.wrizoPatchProject(q.id, { docSettings: { menuType: 'paper' } });
+        localStorage.setItem('wrizo-mode-page-lp-pa', 'drafting');
         localStorage.setItem('wrizo-mode-page-lp-1', 'drafting'); localStorage.setItem('wrizo-mode-page-lp-ix', 'drafting'); W.wrizoFlushNow(); return true; })()`);
-      await ev("window.wrizoTheme.set('machina'); history.replaceState(null, '', '/?reorg=1&plans=1#/page/lp-1'); null");
+      await ev("window.wrizoTheme.set('machina'); history.replaceState(null, '', '/?reorg=1&plans=1&studio=1#/page/lp-1'); null");
       await app.reload();
       await soft("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", 'the Page', 25000);
       await ev("window.__same = 1; window.wrizoContinuityRoad = { ask: () => Promise.resolve({ pairs: [] }), kept: () => [], keep: () => [] }; null");
@@ -86,6 +90,14 @@ try {
     await go('lp-1');
     all.Colors = await twice(async () => { await press('.wz-strip-item[data-category="theme"]', 900); }, at('[data-tc-fold], [data-tc-theme]'), async () => { await press('.wz-strip-item[data-category="theme"]', 700); if (await has('[data-tc-theme]')) await esc(); });
     all.Find = await twice(() => ctrlK(), at('[data-find-scrim] input'), esc);
+    // THE FIVE OF THE FIRST FILE, with no connection
+    all.Plan = await twice(() => tab('plan'), at('[data-back-plan]'), () => tab('feedback'));
+    all.Picker = await twice(async () => { await tab('plan'); await press('[data-plan-from-preset]', 900); }, at('[data-my-presets-scrim]'), esc);
+    all.Guide = await twice(async () => { if (!(await has('[data-new="window"]'))) await press('[data-reorg-rail] [data-category="reorg-docs"]', 900); await press('[data-new="window"]', 600); await press('[data-new-tile="unsure"]', 900); }, at('[data-guide-head]'), async () => { await esc(); await esc(); });
+    await go('lp-pa');
+    all.Figures = await twice(() => tab('figures'), at('[data-figures]'), () => tab('text'));
+    await go('lp-b');
+    all.Studio = await twice(() => tab('feedback'), at('[data-studio-find]'), () => tab('links'));
     const same = await ev('window.__same === 1');
     ok('LP3 with no connection each opens, leaves and opens again, with no reload; her Index counts its pages', same && counted && Object.values(all).every((r) => r.every(Boolean)), { same, counted, ...all });
 
