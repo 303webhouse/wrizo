@@ -472,6 +472,7 @@
 }
 /* and the small choices inside the folds are a finger's size there (Fable, Dec 26, 4:40 pm); with a mouse they stand as they did */
 @media (max-width:899px) and (pointer:coarse){
+  :root:root .wz-export[data-export-window] .wz-export-how{ --drawn-h:44px; }   /* her chips and boxes there are drawn: the drawn look sizes them by this (58-drawn-look.css) */
   :root:root .wz-export[data-export-window] .wz-export-how :is(.wz-page-setup-chip, .wz-cascade-switch, .wz-export-size, .wz-export-icon, .wz-page-setup-range, .wz-page-setup-text, .wz-export-faces button, .wz-export-coverfirst, .wz-export-parts label, .wz-export-grip){ min-height:44px; }
   :root:root .wz-export[data-export-window] .wz-export-how :is(.wz-page-setup-chip, .wz-export-icon){ min-width:44px; }
 }
