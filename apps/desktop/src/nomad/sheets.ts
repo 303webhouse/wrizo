@@ -13,3 +13,4 @@ import '../styles/nomad-land.css';
 import '../styles/nomad-land-rooms.css';
 import '../styles/nomad-desk.css';
 import '../styles/nomad-signs.css';
+import '../styles/nomad-one-sign.css';
