@@ -127,6 +127,12 @@ function linkDockRoom(): boolean {
   const paper = tutorPaper();
   return !!stage && !!paper && stage.getBoundingClientRect().right - paper.getBoundingClientRect().right >= DRAWER_MIN;
 }
+// on a Page just opened the drawer is shut and the Page stands in the middle: the room asked is the room once it has given way (a Page at a middle size leaves under 200 px at its right until then, so her docked item was not drawn after a reload)
+function linkDockRoomOnceItGivesWay(): boolean {
+  const stage = tutorStage();
+  const paper = tutorPaper();
+  return !!stage && !!paper && stage.getBoundingClientRect().width - paper.getBoundingClientRect().width >= DRAWER_MIN;
+}
 function availableTutorMargin(): number {
   if (typeof document === 'undefined') return Infinity;
   const stage = tutorStage();
@@ -366,7 +372,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   useEffect(() => {
     if (dockedOnMount.current || !linkDock) return;
     dockedOnMount.current = true;
-    const id = setTimeout(() => { if (linkDockRoom()) { setOpen(true); setDocked(true); } }, 0);
+    const id = setTimeout(() => { if (linkDockRoomOnceItGivesWay()) { setOpen(true); setDocked(true); } }, 0);
     return () => clearTimeout(id);
   }, [linkDock]);
   // Undock: the reader goes and the docked panel's own content (the Grafts list) returns; the panel stays docked and open
