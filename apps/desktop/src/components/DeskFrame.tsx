@@ -299,7 +299,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const railRight = small && edgeHere(themeNow) ? 0 : strip && strip.width > 0 ? (wideMenus ? strip.right : Math.max(strip.right, s.left)) : s.left;
         // at a middle size where the stage's edge would leave her words too little beside the Back menu, the menu stands at the window's edge (components/Tutor.tsx reads the attribute)
         const marginIn = parseFloat(page ? getComputedStyle(page).getPropertyValue('--wz-page-margin-in') : '') || 1;
-        const toWindow = middle && tutor && s.right - 320 * ck - lane < Math.max(0, railAt) + RAIL_CLEAR + (PAGE_W_BASE - 2 * marginIn * LETTER_IN_BASE + 12) * kRest;
+        const toWindow = middle && tutor && s.right - 320 * ck - lane - (Math.max(0, railAt) + lane) < PAGE_W_BASE * kRest;
         stage.toggleAttribute('data-back-at-window', toWindow);
         const viewRight = wideMenus || toWindow ? Math.max(s.right, document.documentElement.clientWidth) : s.right;
         // each menu with its 16 px tab. At 1600 and narrower: the Front menu's own width (Arbor 264, others 184, by the chrome scale), the Back menu's 320.
@@ -350,7 +350,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const lies = (middle || (root.hasAttribute('data-nomad-land') && small && !narrow)) && alone && from != null && !second && !tools && !tutor && !note && listW > 0;
         const hers = lies ? stage.querySelector<HTMLElement>('.mode-page .forward-only-editor')?.getBoundingClientRect() : null, sheetNow = lies ? page?.getBoundingClientRect() : null;
         const margin = hers && sheetNow && sheetNow.width > 0 ? Math.max(0, Math.min(0.3, (hers.left - sheetNow.left) / sheetNow.width)) : 0;
-        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - lane - 4 + margin * PAGE_W_BASE * kRest : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, marginIn, window.innerWidth, railAt) : { ...pageYieldFor(centre, kRest, L, R), over: false };
+        const y = lies ? { ...marginYieldFor(centre, kRest, (from as number) + listW + LIST_CLEAR, margin, middle ? window.innerWidth - lane - 4 + margin * PAGE_W_BASE * kRest : viewRight - lane), over: false } : narrow ? narrowYieldFor(centre, kRest, L, R, window.innerWidth, railAt, width) : middle ? middleYieldFor(centre, kRest, L, R, marginIn, window.innerWidth, railAt, lane) : { ...pageYieldFor(centre, kRest, L, R), over: false };
         k = y.k; shift = y.shift + restShift; over = y.over;
         rail?.toggleAttribute('data-list-narrow', tight);   // a 320 list: its five tabs stand closer (styles/63-one-list.css)
         if (over && tools) standL = centre - restShift - (railRight + frontW + lane);
@@ -447,7 +447,9 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const s = stage.getBoundingClientRect();
       const winW = window.innerWidth;
       // a window scrollbar is not a narrower window: if something above the frame ever makes the window scroll, her sheet keeps its width (a page never resizes while she types)
-      const atWindow = pageScaleFor(s.width + Math.max(0, winW - root.clientWidth), s.height, 0, winW);
+      const sheetStage = s.width + Math.max(0, winW - root.clientWidth);
+      // a middle size: the Page's size, a script's too (Fable, Dec 26, 11:20 pm); with something beside it the two share the window as before (11:39 pm)
+      const atScale = pageScaleFor(sheetStage, s.height, 0, winW), atWindow = stage.hasAttribute('data-split') ? atScale : middleRestFor(atScale, sheetStage, winW);
       const rail = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       // under NARROW_W the sheet is as narrow as a prose Page where the rail and it do not fit side by side
       const w = Math.round(PAGE_W_BASE * (winW < NARROW_W ? narrowRestFor(atWindow, winW, rail && rail.width > 0 ? rail.right : 0, menuLane(root.getAttribute('data-theme'))) : atWindow));
@@ -467,7 +469,9 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     const ro = new ResizeObserver(apply);
     ro.observe(stage);
     window.addEventListener('resize', apply);
-    return () => { ro.disconnect(); window.removeEventListener('resize', apply); };
+    const beside = new MutationObserver(apply);   // something came to stand beside the script, or went
+    beside.observe(stage, { attributes: true, attributeFilter: ['data-split'] });
+    return () => { ro.disconnect(); beside.disconnect(); window.removeEventListener('resize', apply); };
   }, [pageKind, hands.tools, hands.tutor]);
   useScriptYield(stageRef, rootRef, pageKind === 'screenplay', hands.tools, hands.tutor);   // a screenplay's page gives a menu its room (store/scriptYield.ts)
   // a screenplay's menu that lies over the sheet (under NARROW_W) goes when she presses her words, as beside a prose Page

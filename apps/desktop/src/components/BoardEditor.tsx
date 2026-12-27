@@ -154,7 +154,7 @@ import { registerFlush } from '../store/flushRegistry';
 import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_H, newCardW, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
 import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
-import { CardFacts, CardKindPanel, CardFace, faceKind } from '../reorg/CardFields';
+import { CardFacts, CardKindPanel, CardFace, faceKind, useFieldsSetUp } from '../reorg/CardFields';
 import { WhereSaidOnCard } from '../reorg/WhereSaid';
 import { TimelineView } from '../reorg/timeline/TimelineView';
 import { holdsEvents as holdsEventCards, ofEvents, setWhenOfLine, withEventMoved, withNewEvent } from '../store/eventKind';
@@ -436,6 +436,7 @@ export function BoardEditor({ id }: { id: string }) {
   // board itself blurs+dims behind it (the mockup's own treatment) while
   // open.
   const [popupBoxId, setPopupBoxId] = useState<string | null>(null);
+  const fieldsSetUp = useFieldsSetUp();   // a kind's list of fields beside the opened Card: shut until she presses (reorg/CardFields.tsx)
   const [besideSection, setBesideSection] = useState<string | null>(null);   // the Sheet's dot opened it with its Section beside (board/SheetDot.tsx)
   // B3 S3 — door 2: the Board's own Add flow gains "From a deck…" beside
   // its existing options. `deckWizardOpen` mounts DeckWizard.tsx (opt-in,
@@ -1321,7 +1322,7 @@ export function BoardEditor({ id }: { id: string }) {
   // no brushes over a star chart or a town (MAPS), however it came back
   useEffect(() => { if (mapTool === 'draw' && sceneKind(mapLand.held)) takeMapTool(null); }, [mapTool, mapLand.held]);
   const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); }, showCard: (boxId) => { setSelectedId(boxId); if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(boxId); } });
-  useFacesKeeper(isSystemBoard ? undefined : diceHost.keep);   // Faces, asked for from Find on this Board, keeps here
+  useFacesKeeper(isSystemBoard ? undefined : diceHost.keep, id, setBoxes);   // Faces, asked for from Find on this Board, keeps here
 
   // a Person's Portrait and a House's mark at the left of their Cards (reorg/boardFace.tsx): read once for the Board's Cards as they stand, never at a drag's every frame
   const faces = useMemo(() => boardFaces(boxes, id), [boxes, id]);
@@ -2232,7 +2233,7 @@ export function BoardEditor({ id }: { id: string }) {
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && (hasPlaceCard(boxes) || !placeFacts(id, boxes, popupBox, setBoxes)) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
         face: faceKind(boxes, popupBox) ? <CardFace key={`face-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} boardId={id} /> : undefined,
-        facts: <><CardFacts key={popupBox.id} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
+        facts: <><CardFacts key={popupBox.id} setUp={beside ? undefined : fieldsSetUp} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
           boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />
           <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id}
             connectHere={(a, b) => { const made = addConnectionRef.current(a, b); return made ? () => removeConnectionRef.current(made) : null; }}
@@ -2241,7 +2242,7 @@ export function BoardEditor({ id }: { id: string }) {
           <InterviewOnCard key={`interview-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} sitting={sitting} change={changeSitting}
             addWords={(answer) => commitText(popupBox.id, popupBox.text?.trim() ? `${popupBox.text}\n${answer}` : answer)}
             linkName={(v) => { const to = linkTarget(boxes, v, id); return to.gone ? null : to.name; }} /></>,
-        panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
+        panel: popupBox.cardKind && !beside && fieldsSetUp.open ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}
       onWrite={boardH && popupBox.kind === 'text' ? () => { const now = boxesRef.current.find(b => b.id === popupBox.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); setPopupBoxId(null); writeThis(now); } : undefined}

@@ -6,8 +6,8 @@ import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { VISUAL_PRESETS } from '../../decks/visual';
 import { PRESETS, presetParts } from '../docKinds';
-import { DOOR_LISTS, searchLibrary, type FamilyId } from '../doors/doorData';
-import { newList, newNames, newTag } from './newList';
+import { DOOR_LISTS, familyOf, type FamilyId } from '../doors/doorData';
+import { newSearch, newList, newNames, newTag } from './newList';
 import { useMyPresets } from '../backMenu/myPresets';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
 import { writingPart } from '../presetGuideActs';
@@ -29,7 +29,7 @@ import { noteDoor } from '../../store/alphaRecord';
 
 type Tile = 'blank' | 'story' | 'script' | 'poem' | 'paper' | 'work' | 'board' | 'unsure';
 const TILES: readonly { id: Tile; word: DeskTermId; line: DeskTermId; art: string; more?: true }[] = [
-  { id: 'blank', word: 'doorBlank', line: 'nwBlankLine', art: 'M7 3h10l4 4v18H7zM17 3v4h4' },
+  { id: 'blank', word: 'doorBlank', line: 'nwBlankLine', art: 'M7 3h10l4 4v18H7zM17 3v4h4', more: true },
   { id: 'story', word: 'doorStory', line: 'nwStoryLine', art: 'M3 6c4-2 8-2 11 0 3-2 7-2 11 0v17c-4-2-8-2-11 0-3-2-7-2-11 0zM14 6v17', more: true },
   { id: 'script', word: 'doorScript', line: 'nwScriptLine', art: 'M4 11h20v13H4zM4 11l19-5 1 3-19 5zM9 8l3 4M15 7l3 4', more: true },
   { id: 'poem', word: 'nwPoem', line: 'nwPoemLine', art: 'M5 6h12M5 11h17M5 16h10M5 21h14', more: true },
@@ -42,8 +42,10 @@ const BOARD_KINDS: readonly { id: 'cards' | 'map' | 'timeline' | 'family' | 'sto
   { id: 'cards', word: 'nwCards' }, { id: 'map', word: 'boardKindMap' }, { id: 'timeline', word: 'nwTimeline' }, { id: 'family', word: 'nwFamily' }, { id: 'storyboard', word: 'boardKindStoryboard' }, { id: 'world', word: 'boardKindWorld' },
 ];
 const POEMS: readonly string[] = ['poem', 'poetry-collection', 'song'];
+// Blank's ▾ is Everyday: the kinds that have no tile of their own, by name (Fable, Dec 27, 12:00 am). The tile itself makes a blank Page, as before
+const everyday = (): readonly string[] => PRESETS.filter((p) => familyOf('preset', p.id) === 'everyday').sort((x, y) => x.label.localeCompare(y.label)).map((p) => p.id);
 // Poem has its own door, so it leaves Story's list (Fable, Dec 25, 5:01 am)
-const listOf = (tile: Tile): readonly string[] => (tile === 'poem' ? POEMS : tile === 'story' || tile === 'script' || tile === 'paper' || tile === 'work' ? DOOR_LISTS[tile].filter((id) => tile !== 'story' || id !== 'poem') : []);
+const listOf = (tile: Tile): readonly string[] => (tile === 'blank' ? everyday() : tile === 'poem' ? POEMS : tile === 'story' || tile === 'script' || tile === 'paper' || tile === 'work' ? DOOR_LISTS[tile].filter((id) => tile !== 'story' || id !== 'poem') : []);
 // EVERY PRESET BY FAMILY, under the doors' own names (Fable, Dec 25, 1:42 am: "Story, Script, Poem, Paper, Work, Board, by name inside each; typing in the box gives one flat list"). Each door takes these of the library's families; every Board stands under Board
 type Group = 'story' | 'script' | 'poem' | 'paper' | 'work' | 'everyday' | 'board';
 const GROUPS: readonly { id: Group; word: DeskTermId; families: readonly FamilyId[] }[] = [
@@ -85,7 +87,7 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
   // the Board column holds the Visual presets too, as the old Boards list did (Fable, Dec 25, 5:01 am): a press makes the Board from it; what each makes is searched with its name, so "comic" finds Thumbnail Sheet, Manga Five and Scroll Strip as well
   const items = useMemo(() => newList(t), [t]);   // reorg/newWindow/newList.ts: Find or Do offers these too
   // nothing typed: by family, by name inside each. Typed: one flat list, nearest first
-  const found = useMemo(() => (query.trim() ? searchLibrary(items, query) : []), [items, query]);
+  const found = useMemo(() => (query.trim() ? newSearch(items, query) : []), [items, query]);
   const groups = useMemo(() => (query.trim() ? [] : GROUPS.filter((g) => !only || g.id === only)
     .map((g) => ({ g, rows: items.filter((x) => groupOf(x) === g.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((x) => x.rows.length)), [items, query, only]);
   // two of a name are not the same thing: the Board one says Board and the Plan one Plan, and then the Page one says Page (Fable, Dec 25, 1:15 am); of two presets for a Page, the screen's says Script
@@ -186,15 +188,15 @@ export function NewWindow({ ask }: { ask: NewAsk }) {
                 <span>{t(tile.line)}</span>
               </button>
               {tile.more && (
-                <button type="button" className="wz-new-more" data-new-more={tile.id} aria-expanded={open === tile.id} aria-haspopup="true" aria-label={fill(t('nwPresetsOf'), { name: t(tile.word) })} title={fill(t('nwPresetsOf'), { name: t(tile.word) })}
-                  onClick={() => { if (open !== tile.id) count(tile.id); setOpen((o) => (o === tile.id ? null : tile.id)); }}>▾</button>
+                <button type="button" className="wz-new-more" data-new-more={tile.id} aria-expanded={open === tile.id} aria-haspopup="true" aria-label={fill(t('nwPresetsOf'), { name: t(tile.id === 'blank' ? 'nwEveryday' : tile.word) })} title={fill(t('nwPresetsOf'), { name: t(tile.id === 'blank' ? 'nwEveryday' : tile.word) })}
+                  onClick={() => { if (open !== tile.id && tile.id !== 'blank') count(tile.id); setOpen((o) => (o === tile.id ? null : tile.id)); }}>▾</button>
               )}
               {open === tile.id && (
                 <ul className="wz-new-list" data-new-list={tile.id} ref={fitList}>
                   {tile.id === 'board'
                     ? BOARD_KINDS.map((k) => <li key={k.id}><button type="button" data-new-kind={k.id} onClick={() => made(() => makeBoard(making, k.id === 'cards' ? 'cards' : k.id))}>{t(k.word)}</button></li>)
                     : listOf(tile.id).map((id) => <li key={id}><button type="button" data-new-preset={id} title={makesOf(id)} onClick={() => pick('preset', id)}>{nameOf(id)}</button>{noteOf(id, nameOf(id))}</li>)}
-                  <li><button type="button" className="wz-new-further" data-new-further={tile.id} onClick={() => toEvery(GROUPS.find((g) => g.id === tile.id)?.id ?? null)}>{t('nwMore')}</button></li>
+                  {tile.id !== 'blank' && <li><button type="button" className="wz-new-further" data-new-further={tile.id} onClick={() => toEvery(GROUPS.find((g) => g.id === tile.id)?.id ?? null)}>{t('nwMore')}</button></li>}
                 </ul>
               )}
             </div>

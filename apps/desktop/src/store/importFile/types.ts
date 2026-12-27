@@ -19,6 +19,8 @@ export interface Para {
   item?: ListItem;
   /** a page break stands before it */
   breakBefore?: true;
+  /** empty paragraphs stood before it: her blank lines, one scene's room or a chapter pushed to a new page by Enter */
+  room?: number;
   mark?: SectionMark;
   figure?: FigureMark;
 }
@@ -37,7 +39,7 @@ export interface Behind {
   linkedPictures: number; pictures: number; charts: number; objects: number; equations: number; frontMatter: boolean;
 }
 export const nothingBehind = (): Behind => ({ comments: 0, textBoxes: 0, headers: 0, footers: 0, fonts: false, contents: 0, hiddenText: 0, linkedPictures: 0, pictures: 0, charts: 0, objects: 0, equations: 0, frontMatter: false });
-export interface ReadFile { blocks: Block[]; notes: Map<string, Note>; behind: Behind; tracked: boolean; /** chapters may stand as lines of their own (plain text has no page breaks) */ chaptersAlone?: boolean }
+export interface ReadFile { blocks: Block[]; notes: Map<string, Note>; behind: Behind; tracked: boolean; /** chapters may stand as lines of their own (plain text has no page breaks) */ chaptersAlone?: boolean; /** the book's own name, where the file keeps one */ title?: string }
 
 export type RefusalKey = 'importNotWord' | 'importNotWhole' | 'importLocked' | 'importOldWord' | 'importNoWords' | 'importTooBig' | 'importUnread' | 'importUnknownKind' | 'importScrivNot' | 'importScrivBroken' | 'importScrivOld' | 'importScrivAlone' | 'importNotScript';
 /** A file that will not be imported, and the one line that says why. */

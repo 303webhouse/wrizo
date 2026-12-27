@@ -27,7 +27,7 @@ const TYPE_KEYS = ['menuType', 'middleTab', 'menuShown'] as const;
 const isTypeValue = (k: (typeof TYPE_KEYS)[number], v: unknown): boolean => v === null || (k === 'menuShown' ? v === true : (k === 'menuType' ? CHOSEN_TYPES : MIDDLE_TABS as readonly string[]).includes(v as never));
 
 /** What a write may carry. `null` (or 'none' for the style guide) clears the key; absent leaves it alone. */
-export interface DocSettingsPatch { menuType?: (typeof CHOSEN_TYPES)[number] | null; middleTab?: (typeof MIDDLE_TABS)[number] | null; menuShown?: true | null; /** her place in the Guide's walk; null takes the key off */ walk?: { stepId: string } | null; styleGuide?: StyleGuide | 'none' | null; export?: { format?: 'md' | 'txt' | 'html'; includePlan?: boolean | null; attach?: string[] | null; /** the Export window's memory (reorg/exportMemory.ts checks the values); null takes the key off */ last?: string | null; name?: string | null; comments?: true | null; picks?: import('./docFormat').DocFormat | Record<string, unknown> | null; author?: string | null; cover?: string | null } | null; colourScheme?: ColourScheme }
+export interface DocSettingsPatch { /** how the Project's people are drawn; null takes it off (the Graphic Novel) */ castHand?: 'novel' | 'lino' | 'anime' | null; menuType?: (typeof CHOSEN_TYPES)[number] | null; middleTab?: (typeof MIDDLE_TABS)[number] | null; menuShown?: true | null; /** her place in the Guide's walk; null takes the key off */ walk?: { stepId: string } | null; styleGuide?: StyleGuide | 'none' | null; export?: { format?: 'md' | 'txt' | 'html'; includePlan?: boolean | null; attach?: string[] | null; /** the Export window's memory (reorg/exportMemory.ts checks the values); null takes the key off */ last?: string | null; name?: string | null; comments?: true | null; picks?: import('./docFormat').DocFormat | Record<string, unknown> | null; author?: string | null; cover?: string | null } | null; colourScheme?: ColourScheme }
 
 /** The key an asset of the Doc is ticked under for export (item 5b): its entry's id, then "|", then the card's id when it is one card of a board ("page-1|", "board-1|c1"). */
 export const attachKey = (a: { entryId: string; boxId?: string }): string => a.entryId + '|' + (a.boxId ?? '');
@@ -162,6 +162,7 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
   // her book's cover is a stored picture's name (as store/filesCore.ts fileIdOf reads one), or null: reorg/keptCover.ts
   if ('export' in patch && patch.export && patch.export.cover !== undefined && patch.export.cover !== null && !(typeof patch.export.cover === 'string' && /^file:[\w-]{8,64}$/.test(patch.export.cover))) return false;
   if ('colourScheme' in patch && !isColourScheme(patch.colourScheme)) return false;
+  if ('castHand' in patch && patch.castHand !== null && patch.castHand !== 'novel' && patch.castHand !== 'lino' && patch.castHand !== 'anime') return false;
   if ('walk' in patch && patch.walk !== null && !isWalkPlace(patch.walk)) return false;
   if (TYPE_KEYS.some((k) => k in patch && !isTypeValue(k, patch[k]))) return false;
   const set = madeDocOf(e);
@@ -169,6 +170,7 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
     // a loose page is its own Doc: its style guide is the key a page already has; it has no export setting and no scheme of its own
     if (patch.export !== undefined && patch.export !== null) return false;
     if ('colourScheme' in patch) return false;
+    if ('castHand' in patch) return false;   // a loose page is in no Project: a Board keeps its own (store/castHand.ts)
     // and its type and swapped tab, the same way
     if (TYPE_KEYS.some((k) => k in patch)) return writeLooseType(e, patch);
     // a loose page keeps its walk place in its own pageSettings, as its style guide is kept
@@ -196,6 +198,7 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
     }
   }
   if ('colourScheme' in patch && isColourScheme(patch.colourScheme)) next.colourScheme = patch.colourScheme;
+  if ('castHand' in patch) { if (patch.castHand) next.castHand = patch.castHand; else delete next.castHand; }
   if ('walk' in patch) { if (patch.walk) next.walk = { stepId: patch.walk.stepId }; else delete next.walk; }
   for (const k of TYPE_KEYS) if (k in patch) { if (patch[k]) next[k] = patch[k]; else delete next[k]; }
   if (JSON.stringify(next) === JSON.stringify(cur)) return false;
@@ -203,6 +206,14 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
   // the last key removed leaves {} on the record, never absence and never null: the server keeps what it has for a push that carries none (an older device), so a clear must say so
   row.docSettings = next as DocSettings;
   saveProject(row);
+  return true;
+}
+
+/** Write how the Project's people are drawn (undefined: only ask). False when this entry is in no Project of hers: a Board keeps it itself then. */
+export function keepDocCastHand(entryId: string, hand: 'novel' | 'lino' | 'anime' | null | undefined): boolean {
+  const e = getJournalEntry(entryId);
+  if (!e || !madeDocOf(e)) return false;
+  if (hand !== undefined) setDocSetting(entryId, { castHand: hand });
   return true;
 }
 

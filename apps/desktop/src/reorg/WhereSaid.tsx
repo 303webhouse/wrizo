@@ -314,7 +314,7 @@ function SaidView({ entryId }: { entryId: string }) {
       <div className="wz-said" data-said="card">
         {head}
         <div className="wz-said-who">
-          <SaidTile name={row.name} file={saidPicture(scope.boards, row.board, row.card)} kept={saidKept(scope.boards, row.board, row.card)} />
+          <SaidTile name={row.name} file={saidPicture(scope.boards, row.board, row.card)} kept={saidKept(scope.boards, row.board, row.card)} of={row.board} />
           <span className="wz-said-whose">
             <span className="wz-said-whoname" data-said-who="">{row.name}</span>
             <span className="wz-said-count" data-said-count="">{lines.length === 1 ? t('whereSaidOne') : fill(t('whereSaidMany'), { n: lines.length })} {pageCount === 1 ? t('whereSaidOnOne') : fill(t('whereSaidOnMany'), { n: pageCount })}</span>
@@ -338,7 +338,7 @@ function SaidView({ entryId }: { entryId: string }) {
       {items.map((r) => (
         <li key={`${r.board} ${r.card}`}>
           <button type="button" className="wz-said-row" data-said-row={r.name} onMouseDown={holdFocus} onClick={() => setSaid({ card: { board: r.board, card: r.card }, cur: null, light: null, shut: [] })}>
-            <SaidTile name={r.name} file={saidPicture(scope.boards, r.board, r.card)} kept={saidKept(scope.boards, r.board, r.card)} />
+            <SaidTile name={r.name} file={saidPicture(scope.boards, r.board, r.card)} kept={saidKept(scope.boards, r.board, r.card)} of={r.board} />
             <span className="wz-said-rowname">{r.name}</span>
             <span className="wz-said-num" data-said-lines="">{r.lines}</span>
           </button>

@@ -5,9 +5,12 @@
 import { stripLine } from './markRuns';
 import { stripCites } from './citeMarks';
 
+// a picture's own line is not a word of hers: a Page that begins with one is named by her first words, never by its code (a note with a photograph made a Page; Fable, Dec 27)
+const PICTURE_LINE = /^\s*!\[[^\n\]]*\]\(file:[^)\s]+\)(?:\{[^\n}]*\})?\s*$/;
+
 // titles and excerpts are plain text: every derivation reads a line through the one reader (markRuns stripLine); a line that is only markup is skipped [entryText §1]
 export function plainLines(text: string): string[] {
-  return text.split('\n').map(l => stripLine(l.trimStart(), { lists: true }).trim()).filter(Boolean);
+  return text.split('\n').filter(l => !PICTURE_LINE.test(l)).map(l => stripLine(l.trimStart(), { lists: true }).trim()).filter(Boolean);
 }
 
 // nor is a footnote's mark: "[^1]" stood in the top bar, the Sections list and Publish's heading of a Section with no name of its own (Fable, Dec 24). A note's own line keeps its lead
@@ -18,7 +21,8 @@ export function firstPlainLine(text: string): string | undefined {
   for (let from = 0; from <= text.length;) {
     const nl = text.indexOf('\n', from);
     // a cite is not a word of hers: a name drawn from her first line never shows its code (the Sections list, the page's foot)
-    const line = stripLine(stripCites(nl < 0 ? text.slice(from) : text.slice(from, nl)).replace(NOTE_MARK, '').trimStart(), { lists: true }).trim();
+    const raw = nl < 0 ? text.slice(from) : text.slice(from, nl);
+    const line = PICTURE_LINE.test(raw) ? '' : stripLine(stripCites(raw).replace(NOTE_MARK, '').trimStart(), { lists: true }).trim();
     if (line) return line;
     if (nl < 0) break;
     from = nl + 1;
@@ -33,6 +37,25 @@ export const firstWords = (text: string, n = 6): string => {
   const w = [...line.matchAll(/\S+/g)];
   return w.length > n ? `${line.slice(0, (w[n - 1].index ?? 0) + w[n - 1][0].length)}...` : line;
 };
+
+/** Abbreviations whose stop ends no sentence: titles, initials and initialisms (J., U.S.), and a script's INT. and EXT. */
+const SHORT = /^(?:(?:mr|mrs|ms|mx|messrs|dr|prof|st|mt|ft|jr|sr|rev|fr|sgt|capt|lt|col|gen|gov|sen|hon|vs|no|int|ext)\.|(?:\p{L}\.)+)$/iu;
+
+/** A file named by borrowing her first line ends at its first comma or stop, or at its fifth word (Fable, Dec 26: `Dear Ms. Okafor.docx`, not her whole first sentence). A name she gave is never cut. */
+export function borrowedName(line: string): string {
+  const words = [...line.matchAll(/\S+/g)].filter((w) => /[\p{L}\p{N}]/u.test(w[0])).slice(0, 5);   // (a dash standing alone is no word)
+  let end = words.length ? words[words.length - 1].index! + words[words.length - 1][0].length : 0;
+  for (const w of words) {
+    const bare = w[0].replace(/["'”’)\]]+$/, ''), stop = /[,;!?.]+$/.exec(bare);
+    if (!stop || (stop[0] === '.' && SHORT.test(bare))) continue;
+    end = w.index! + stop.index;
+    break;
+  }
+  let cut = line.slice(0, end).replace(/["“”]/g, '');   // (a file cannot hold a quotation mark, and a quotation cut in half is noise)
+  if (cut.split('(').length !== cut.split(')').length) cut = cut.replace(/[()]/g, '');
+  cut = cut.replace(/^[\s'‘.…–—-]+|[\s,;:.–—-]+$/g, '');
+  return cut || line.trim();
+}
 
 /** The first few lines with anything to read, as plain text: a Card's face needs no more, and the Page behind it may be fifty thousand words. */
 export function headLines(text: string, most: number): string[] {

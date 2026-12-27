@@ -216,6 +216,8 @@ interface Ctx {
   sections: Element[];
   breakNext: boolean;
   join: Para | null;
+  /** the empty paragraphs met since her last one */
+  room: number;
   /** the paragraph before was a drop cap: this one carries on its words */
   capped?: boolean;
   figure?: FigureMark;
@@ -351,6 +353,15 @@ export function trimStart(runs: Run[]): Run[] {
   return out;
 }
 
+/** A paragraph that is only her Enter: no words, nothing drawn in it, and nothing an editor took out of it. */
+const HOLDS = new Set(['drawing', 'pict', 'object', 'del', 'moveFrom', 'sym', 'oMath', 'oMathPara', 'fldSimple', 'instrText', 'br']);
+function blank(p: Element, pieces: readonly Piece[], joins: boolean): boolean {
+  if (joins || pieces.some((x) => !('run' in x) || hasWords([x.run]))) return false;
+  let held = false;
+  walkAll(p, (e) => { if (HOLDS.has(e.localName)) held = true; return !held; });
+  return !held;
+}
+
 async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
   const pPr = kid(p, 'pPr');
   const styleId = wval(kid(pPr, 'pStyle'));
@@ -420,9 +431,10 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
       kind: 'p', runs: words,
       ...(heading ? { heading } : {}), ...(role ? { role } : {}), ...(jc ? { align: jc } : {}), ...(quote ? { quote: true as const } : {}),
       ...(!it && !heading && !jc && !quote && (look.left ?? 0) >= 360 && !look.hanging ? { block: Math.min(6, Math.max(1, Math.round((look.left ?? 0) / 720))) } : {}),
-      ...(it ? { item: it } : {}), ...(breakBefore ? { breakBefore: true as const } : {}), ...takeMarks(ctx),
+      ...(it ? { item: it } : {}), ...(breakBefore ? { breakBefore: true as const } : {}), ...(ctx.room ? { room: ctx.room } : {}), ...takeMarks(ctx),
     };
     breakBefore = false;
+    ctx.room = 0;
     if (ctx.join) {
       // (her paragraph's own look, not the cap's frame)
       if (ctx.capped) { const { runs: _, ...own } = para; Object.assign(ctx.join, own); }
@@ -435,9 +447,10 @@ async function paragraph(p: Element, ctx: Ctx, into: Block[]): Promise<void> {
   for (const piece of pieces) {
     if ('run' in piece) line.push(piece.run);
     else if ('brk' in piece) { flush(line); line = []; breakBefore = true; }
-    else { flush(line); line = []; into.push({ ...piece.pic, ...(breakBefore ? { breakBefore: true as const } : {}), ...takeMarks(ctx) }); breakBefore = false; }
+    else { flush(line); line = []; into.push({ ...piece.pic, ...(breakBefore ? { breakBefore: true as const } : {}), ...takeMarks(ctx) }); breakBefore = false; ctx.room = 0; }
   }
   flush(line);
+  if (blank(p, pieces, joins)) ctx.room += 1;
   if (!joins) { ctx.join = null; ctx.capped = false; }
   // a break with nothing after it in this paragraph starts the next one
   if (breakBefore) ctx.breakNext = true;
@@ -478,6 +491,7 @@ async function table(tbl: Element, ctx: Ctx, into: Block[]): Promise<void> {
   const t: Table = { kind: 'table', rows, ...(ctx.breakNext ? { breakBefore: true as const } : {}), ...own };
   ctx.breakNext = false;
   ctx.join = null;
+  ctx.room = 0;
   if (rows.length) into.push(t);
   into.push(...after);
 }
@@ -546,7 +560,7 @@ export async function readDocx(bytes: Uint8Array, opts: { parse?: ParseXml; prog
     got.set(id, out);
     return out;
   };
-  const fresh = (): Ctx => ({ style, numbers, behind, tracked: false, fields: [], hidden: false, media, marks: [], said: '', saidTitle: '', sheet: false, sections: [], breakNext: false, join: null, typed: { styles: [], list: 0 } });
+  const fresh = (): Ctx => ({ style, numbers, behind, tracked: false, fields: [], hidden: false, media, marks: [], said: '', saidTitle: '', sheet: false, sections: [], breakNext: false, join: null, room: 0, typed: { styles: [], list: 0 } });
 
   const notes = new Map<string, Note>();
   for (const kind of ['footnote', 'endnote'] as const) {

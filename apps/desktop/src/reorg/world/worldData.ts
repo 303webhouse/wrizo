@@ -42,6 +42,9 @@ export function makeBoard(drawerId: string, slot: WorldSlot, t: Say): string | n
   return createJournalPage({ pageType: 'board', projectId: set.id, origin: 'project', text: t(nameTerm), boxes: starting(t, new Date().toISOString(), generateId) }).id;
 }
 
+/** What an empty place's Board will begin with (makeBoard): asked to draw a Card there before anything is written. */
+export const startOf = (slot: WorldSlot, t: Say): Box[] => firstMark(slot).boxes(t, new Date().toISOString(), generateId);
+
 export const boardBoxes = (boardId: string): Box[] => liveBoxes(getJournalEntry(boardId)?.boxes);
 
 /** One write to a Board, from what it holds now (never from what a screen held a moment ago). */

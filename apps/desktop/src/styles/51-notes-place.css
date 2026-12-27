@@ -82,3 +82,8 @@
 .wz-noteshome-blank textarea{ display:block; width:100%; box-sizing:border-box; min-height:84px; margin:0; padding:0; resize:none; overflow:hidden; border:0; outline:none; background:transparent; color:inherit; font-family:var(--font-prose); font-size:13px; line-height:1.5; }
 .wz-noteshome-blank textarea::placeholder{ color:var(--text-mid); }
 .wz-noteshome-blank:focus-within{ border-color:var(--accent-rest); }
+/* A NOTE THAT IS A PAGE (MOBILE-B; a drawing or a picture from the phone's Note): her words, her picture and her drawing small, on a card like the others (components/notes/PageFace.tsx). */
+.wz-noteshome-page{ cursor:pointer; }
+.wz-noteshome-pagewords{ white-space:pre-wrap; overflow:hidden; display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical; color:var(--ink-on-card, var(--text)); }
+.wz-noteshome-page img{ display:block; width:100%; max-height:160px; object-fit:cover; margin-bottom:8px; }
+.wz-noteshome-page canvas{ display:block; width:120px; height:120px; margin-top:6px; color:var(--ink-on-card, var(--text)); --lit-sea:#7fb7c2; --lit-oxblood:#ff6b57; }

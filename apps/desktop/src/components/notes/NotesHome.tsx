@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
-import { flushNow, getJournalEntry, getProject, getSystemKind, restoreDeletedBox, stashDeletedBoxes, subscribe } from '../../store/persistence';
+import { flushNow, getJournalEntry, getProject, getSystemKind, restoreDeletedBox, restoreEntry, saveJournalEntry, softDeleteEntry, stashDeletedBoxes, subscribe } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getNotes, type Note } from '../../store/notes';
+import { getNotePages, type PageNote } from '../../store/notePages';
+import { PageFace } from './PageFace';
 import { openNewNote } from '../../store/newNote';
 import { tagsIn, herTags } from '../../store/cardTags';
 import { moveCards, boardPlaces, planPlaces, planRows, removeTag, type CardAt, type Done, type Place } from '../../store/tagActs';
@@ -146,10 +148,15 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const all = useMemo(() => getNotes(), [tick]);
+  // her notes that are Pages (a drawing or a picture from the phone's Note; store/notePages.ts) stand among her Cards, newest first; they are in no Project
+  const sheets = useMemo(() => getNotePages(), [tick]);   // eslint-disable-line react-hooks/exhaustive-deps
   const effective = inProject ? reach : 'all';
   const isHere = (n: Note): boolean => { const p = pageOf(n); return !!p && projectOfEntry(p) === here; };
   const notes = effective === 'project' ? all.filter(isHere) : all;
   const chosen = notes.filter((n) => picked.has(keyOf(atOf(n))));
+  const pages = effective === 'project' ? [] : sheets;
+  const total = notes.length + pages.length;
+  const items: Array<{ at: string; card?: Note; page?: PageNote }> = [...notes.map((card) => ({ at: card.box.madeAt ?? card.box.updatedAt ?? '', card })), ...pages.map((page) => ({ at: page.at, page }))].sort((a, b) => b.at.localeCompare(a.at));
 
   // a note that arrives and would not be seen (one she keeps here has no Page, so it is in no Project) turns the switch to Everything: what she just kept is on the screen
   const known = useRef<Set<string> | null>(null);
@@ -204,6 +211,21 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
   };
 
   const openPage = (page: JournalEntry) => { flushNow(); navigate(routeForEntry(page)); };
+  const openSheet = (id: string) => { const page = getJournalEntry(id); if (page) openPage(page); };
+  // she says it is a Page now: only the type goes, so it stands among her Pages; Undo gives it back
+  const makePage = (id: string) => {
+    const page = getJournalEntry(id);
+    if (!page) return;
+    saveJournalEntry({ ...page, pageType: undefined });   // (her words and her picture stay in the order she gave them: a drawing on the note keeps its place by them)
+    flushNow();
+    finish({ n: 1, undo: () => { const now = getJournalEntry(id); if (!now) return false; saveJournalEntry({ ...now, pageType: 'note' }); flushNow(); return true; } }, 'copyMade', 'copyMade', { name: named(sheets.find((s) => s.id === id)?.words) });
+  };
+  // a note that is a Page goes to the Trash as a Page does, and comes back by Undo
+  const trashSheet = (id: string) => requestDelete(() => {
+    softDeleteEntry(id);
+    flushNow();
+    finish({ n: 1, undo: () => { restoreEntry(id); flushNow(); return true; } }, 'notesTrashedOne', 'notesTrashed', {});
+  });
   const tickOn = (n: Note, line: number) => {
     const board = getJournalEntry(n.boardId);
     if (board) saveBoardBoxes(n.boardId, liveBoxes(board.boxes).map((b) => (b.id === n.box.id ? withCardText(b, toggleTick(b.text ?? '', line)) : b)));
@@ -263,8 +285,8 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
       <div className="wz-tagview-head">
         {!framed && <h1 className="wz-tagview-tag">{t('drawerPlaceNotes')}</h1>}
         {/* the count and This Project / Everything come with the first note: with none anywhere there is nothing to count or choose between */}
-        {notes.length > 0 && <span className="wz-tagview-count" data-notes-count>{notes.length === 1 ? t('notesCountOne') : fill(t('notesCount'), { n: notes.length })}</span>}
-        {all.length > 0 && <div className="wz-noteshome-reach" role="group" aria-label={t('reorgSearchReachLabel')}>
+        {total > 0 && <span className="wz-tagview-count" data-notes-count>{total === 1 ? t('notesCountOne') : fill(t('notesCount'), { n: total })}</span>}
+        {all.length + sheets.length > 0 && <div className="wz-noteshome-reach" role="group" aria-label={t('reorgSearchReachLabel')}>
           {(['project', 'all'] as const).map((r) => (
             <button key={r} type="button" data-notes-reach={r} aria-pressed={effective === r} disabled={r === 'project' && !inProject} onClick={() => { clear(); setLimit(BATCH); setReach(r); }}>{t(r === 'project' ? 'reorgSearchReachProject' : 'reorgSearchReachAll')}</button>
           ))}
@@ -276,10 +298,10 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
         </div>
       </div>
       <div className={view === 'list' ? 'wz-tagview-grid wz-noteshome-list' : 'wz-tagview-grid'}>
-        {(notes.length === 0 || blank) && <BlankNote key="blank" at={blank} onMade={(at) => { setBlank(at); setTick((n) => n + 1); }} onLeave={() => { setBlank(null); setTick((n) => n + 1); }} />}
-        {notes.slice(0, limit).filter((n) => !blank || keyOf(atOf(n)) !== keyOf(blank)).map(face)}
+        {(total === 0 || blank) && <BlankNote key="blank" at={blank} onMade={(at) => { setBlank(at); setTick((n) => n + 1); }} onLeave={() => { setBlank(null); setTick((n) => n + 1); }} />}
+        {items.slice(0, limit).filter((x) => !x.card || !blank || keyOf(atOf(x.card)) !== keyOf(blank)).map((x) => (x.card ? face(x.card) : <PageFace key={x.page!.id} note={x.page!} when={when(x.page!.at, t('notesYesterday'))} onOpen={openSheet} onTrash={trashSheet} onMake={makePage} label={t('ctxDelete')} makes={t('copyMakePage')} />))}
       </div>
-      {limit < notes.length && <div ref={setEnd} className="wz-tagview-more" aria-hidden="true" />}
+      {limit < total && <div ref={setEnd} className="wz-tagview-more" aria-hidden="true" />}
 
       <div className="wz-tagview-foot" ref={foot}>
         {said && (

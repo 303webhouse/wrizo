@@ -76,7 +76,9 @@ const board = async (app, ctx) => {
 
 const screens = {
   table: async (app, ctx) => { await board(app, ctx); await settle(app); },
-  'card-fields': async (app, ctx) => { await board(app, ctx); await click(app, '[data-table-row="odren"] .wz-ct-name', 1400); await settle(app); },
+  // SUCCESSOR (VISUAL-B, Dec 26; Fable: a kind's set-up stands behind a press now): "Fields" under the last field opens the list; pressed only where it is shut.
+  //> 'card-fields': async (app, ctx) => { await board(app, ctx); await click(app, '[data-table-row="odren"] .wz-ct-name', 1400); await settle(app); },
+  'card-fields': async (app, ctx) => { await board(app, ctx); await click(app, '[data-table-row="odren"] .wz-ct-name', 1400); await app.evalJs(`(() => { document.querySelector('.board-popup [data-kind-setup] button[aria-expanded="false"]')?.click(); return null; })()`); await sleep(900); await settle(app); },
   'new-page': async (app, ctx) => { await at(app, ctx, RAIL); await docs(app); await settle(app); },
   // SUCCESSOR (PRESETS-B, Dec 25: My Presets is reached through New's window).
   //> 'my-presets': async (app, ctx) => { await at(app, ctx, RAIL); await docs(app); await click(app, '[data-new-kind="mine"]', 1200); await settle(app); },

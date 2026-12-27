@@ -72,4 +72,12 @@ export const PRESET_NOTES: Record<string, PresetNote> = {
   'personal-statement': { line: 'reorgKindNotePersonalStatementLine', does: 'reorgKindNotePersonalStatementDoes', eg: 'reorgKindNotePersonalStatementEg', must: 'reorgKindNotePersonalStatementMust' },
   'book-review': { line: 'reorgKindNoteBookReviewLine', does: 'reorgKindNoteBookReviewDoes', eg: 'reorgKindNoteBookReviewEg' },
   'fan-fiction': { line: 'reorgKindNoteFanFictionLine', does: 'reorgKindNoteFanFictionDoes', eg: 'reorgKindNoteFanFictionEg', must: 'reorgKindNoteFanFictionMust' },
+  // the seven we lacked (Dec 26)
+  obituary: { line: 'reorgKindNoteObituaryLine', does: 'reorgKindNoteObituaryDoes', eg: 'reorgKindNoteObituaryEg', must: 'reorgKindNoteObituaryMust' },
+  'business-plan': { line: 'reorgKindNoteBusinessPlanLine', does: 'reorgKindNoteBusinessPlanDoes', eg: 'reorgKindNoteBusinessPlanEg', must: 'reorgKindNoteBusinessPlanMust' },
+  monologue: { line: 'reorgKindNoteMonologueLine', does: 'reorgKindNoteMonologueDoes', eg: 'reorgKindNoteMonologueEg', must: 'reorgKindNoteMonologueMust' },
+  sermon: { line: 'reorgKindNoteSermonLine', does: 'reorgKindNoteSermonDoes', eg: 'reorgKindNoteSermonEg' },
+  'picture-book': { line: 'reorgKindNotePictureBookLine', does: 'reorgKindNotePictureBookDoes', eg: 'reorgKindNotePictureBookEg', must: 'reorgKindNotePictureBookMust' },
+  'wedding-vows': { line: 'reorgKindNoteWeddingVowsLine', does: 'reorgKindNoteWeddingVowsDoes', eg: 'reorgKindNoteWeddingVowsEg', must: 'reorgKindNoteWeddingVowsMust' },
+  'annotated-bibliography': { line: 'reorgKindNoteAnnotatedBibliographyLine', does: 'reorgKindNoteAnnotatedBibliographyDoes', eg: 'reorgKindNoteAnnotatedBibliographyEg', must: 'reorgKindNoteAnnotatedBibliographyMust' },
 };

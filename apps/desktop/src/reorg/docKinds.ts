@@ -233,6 +233,16 @@ const EVERYDAY_PRESETS: readonly Preset[] = [
   std('book-review', 'web', 'Book Review', ['The Book', 'What It Tries to Do', 'Does It Work', 'Who It\'s For']),
   std('fan-fiction', 'creative', 'Fan Fiction', ['Author\'s Note', 'Chapter 1', 'Chapter 2']),
 ];
+// THE SEVEN WE LACKED (PRESETS-B; Fable, Dec 26, 10:49 pm: "where we truly have nothing, make the preset"). Each with its note, its search words and one question in each empty Section.
+const LACKED_PRESETS: readonly Preset[] = [
+  std('obituary', 'everyday', 'Obituary', ['The Announcement', 'Their Life', 'Those They Leave', 'The Service']),
+  std('business-plan', 'business', 'Business Plan', ['Summary', 'The Business', 'The Market', 'Products and Services', 'Marketing and Sales', 'Operations', 'Money']),
+  std('monologue', 'creative', 'Monologue', ['Monologue']),
+  std('sermon', 'everyday', 'Sermon', ['The Reading', 'The Way In', 'What It Meant', 'What It Asks of Us', 'To Carry Home']),
+  std('picture-book', 'creative', 'Picture Book', ['Opening Spreads', 'The Want', 'Three Tries', 'The Turn', 'The Last Page']),
+  std('wedding-vows', 'everyday', 'Wedding Vows', ['How It Began', 'What I Love in You', 'My Promises']),
+  std('annotated-bibliography', 'academic', 'Annotated Bibliography', ['Source 1', 'Source 2', 'Source 3', 'Source 4', 'Source 5']),
+];
 // THE STAGE PLAYS (SCRIPT; Fable, Dec 24, the next-wave-2 brief, section 4): the way she makes a play. Their questions stand on a play's Structure tab (backMenu/planPresets.ts STAGE_PLANS).
 const play = (id: string, label: string, parts: readonly string[], scenes?: number): Preset => ({ id, group: 'stage', label, kind: 'screenplay', parts, play: { plain: ['Title Page', 'Characters', 'Setting'], ...(scenes ? { scenes } : {}) } });
 const STAGE_PRESETS: readonly Preset[] = [
@@ -240,7 +250,7 @@ const STAGE_PRESETS: readonly Preset[] = [
   play('one-act-play', 'One-Act Play', ['Title Page', 'Characters', 'Setting', 'The Play'], 3),
   play('ten-minute-play', 'Ten-Minute Play', ['Title Page', 'Characters', 'The Play']),
 ];
-export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS];
+export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...EVERYDAY_PRESETS, ...LACKED_PRESETS];
 
 /** SESSION NOTES (build step 3, slice S2): behind the Plan's switch, so it is not in the list above; reorg/story/storyGate.ts adds it. */
 export const SESSION_NOTES_PRESET: Preset = { ...std('session-notes', 'creative', 'Session Notes', ['Session 1']), docKind: 'session-notes' };

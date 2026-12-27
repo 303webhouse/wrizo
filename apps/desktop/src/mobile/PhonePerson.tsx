@@ -133,7 +133,7 @@ export function PhonePerson({ t, kind, boardId, boxes, card, untitled, photo, op
     <div className="mc-person" data-mc-person="">
       {(card.file || portrait) && (
         <div className="mc-person-figure">
-          {portrait?.kept !== undefined ? <KeptFigure value={card.fields?.[portrait.id]} fallback={initial} /> : photo(portrait?.file ?? card.file ?? '')}
+          {portrait?.kept !== undefined ? <KeptFigure value={card.fields?.[portrait.id]} of={boardId} fallback={initial} /> : photo(portrait?.file ?? card.file ?? '')}
         </div>
       )}
       {spot && <PhoneLand t={t} boxes={spot.live} only={spot.id} />}

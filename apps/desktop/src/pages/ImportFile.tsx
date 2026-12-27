@@ -175,6 +175,8 @@ export default function ImportFile({ files, projectId, firstKind, onClose, onAno
             <ul className="wz-file-behind" data-file-behind>{stays.map((s) => <li key={s}><FlagIcon /><span>{s}</span></li>)}</ul>
           </>}
           {p.tracked && <p className="wz-folder-quiet" data-file-tracked>{t('importFileTracked')}</p>}
+          {/* (the sentence's three stars stay on one line) */}
+          {p.spaced > 0 && <p className="wz-folder-quiet" data-file-spaced>{count(p.spaced, 'importFileSpacedOne', 'importFileSpaced').replace('* * *', '* * *')}</p>}
           {p.behind.pictures > 0 && !getCurrentUser() && <p className="wz-folder-quiet" data-file-signin>{t('importFileSignIn')}</p>}
         </section>
         <section>

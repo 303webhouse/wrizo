@@ -16,3 +16,5 @@ import '../styles/nomad-desk.css';
 import '../styles/nomad-signs.css';
 import '../styles/nomad-one-sign.css';
 import '../styles/nomad-evening.css';
+import '../styles/nomad-marks.css';
+import '../styles/nomad-answers.css';

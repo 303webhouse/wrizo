@@ -414,7 +414,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 @media (prefers-color-scheme: light) { :root { --ph-bf: #23292f; --ph-tx: #23272b; --ph-fog: rgba(244, 245, 245, .86); } }
 :root[data-dress='plateau'] { --ph-bf: #33261a; --ph-bi: #efe4cb; --ph-bs: #7a6850; --ph-bl: #56632e; --ph-ble: #efe4cb; --ph-tx: #efe4cb; --ph-fog: rgba(22, 14, 9, .9); }
 @media (prefers-color-scheme: light) { :root[data-dress='plateau'] { --ph-bf: #46512a; --ph-bi: #f6eeda; --ph-bs: #e9dfc6; --ph-bl: #6d7c3c; --ph-ble: #e9dfc6; --ph-tx: #33401f; --ph-fog: rgba(243, 237, 225, .92); } }
-:root[data-dress='flux'] { --ph-bf: #04131c; --ph-bi: #ddf5fc; --ph-bs: #2ba9d6; --ph-bl: #0b3346; --ph-ble: #00c2ff; --ph-tx: #e7f4f1; --ph-fog: rgba(1, 8, 12, .88); }
+:root[data-dress='flux'] { --ph-bf: #04131c; --ph-bi: #ddf5fc; --ph-bs: #2ba9d6; --ph-bl: #0b3346; --ph-ble: var(--flux-glow); --ph-tx: #e7f4f1; --ph-fog: rgba(1, 8, 12, .88); }
 :root[data-nomad] { --ph-bf: transparent; --ph-bi: #f0e9d6; --ph-bs: #f0e9d6; --ph-bl: rgba(240, 233, 214, .2); --ph-ble: #ff9800; --ph-tx: #f0e9d6; --ph-fog: rgba(20, 24, 28, .9); }
 @media (prefers-color-scheme: light) { :root[data-nomad] { --ph-bi: #2a2a18; --ph-bs: #2a2a18; --ph-bl: rgba(42, 42, 24, .14); --ph-ble: #a34f00; --ph-tx: #2a2a18; --ph-fog: rgba(243, 244, 245, .92); } }
 
@@ -472,14 +472,14 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-dress='flux'] .mc-row4 .mc-b4 { width: 74px; height: 68px; justify-content: center; gap: 4px; background: var(--ph-bf); border: 1.3px solid var(--ph-bs); z-index: 1; }
 :root[data-dress='flux'] .mc-fx { --f: 28px; }
 :root[data-dress='flux'] .mc-b4 .mc-wd { font-size: 13px; line-height: 15px; margin-top: 0; letter-spacing: .02em; color: var(--ph-bi); }
-:root[data-dress='flux'] .mc-row4 .mc-b4.mc-lit { background: var(--ph-bl); border-color: var(--ph-ble); box-shadow: 0 0 12px rgba(0, 194, 255, .55); }
-:root[data-dress='flux'] .mc-row4 .mc-beam { display: block; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #9debff; box-shadow: 0 0 5px 1px #00c2ff, 0 0 16px 3px rgba(0, 174, 239, .75); pointer-events: none; -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+:root[data-dress='flux'] .mc-row4 .mc-b4.mc-lit { background: var(--ph-bl); border-color: var(--ph-ble); box-shadow: 0 0 12px rgba(var(--flux-glow-rgb), .55); }
+:root[data-dress='flux'] .mc-row4 .mc-beam { display: block; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #9debff; box-shadow: 0 0 5px 1px var(--flux-glow), 0 0 16px 3px rgba(0, 174, 239, .75); pointer-events: none; -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 :root[data-dress='flux'] .mc-list4 { right: 17px; bottom: calc(env(safe-area-inset-bottom) + 104px); display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
 :root[data-dress='flux'] .mc-shell button.mc-li4 { width: 226px; height: 46px; background: var(--ph-bf); border: 1.3px solid var(--ph-bs); justify-content: flex-start; gap: 13px; padding: 0 14px; z-index: 1; color: var(--ph-bi); }
 :root[data-dress='flux'] .mc-li4 .mc-fx { --f: 26px; }
 :root[data-dress='flux'] .mc-li4 .mc-nm { font-size: 16.5px; letter-spacing: .02em; flex: 1; text-align: left; }
 :root[data-dress='flux'] .mc-shell button.mc-li4.mc-lit { border-color: var(--ph-ble); background: var(--ph-bl); }
-:root[data-dress='flux'] .mc-list4 .mc-beam { display: block; position: absolute; right: 38px; width: 2px; top: 20px; bottom: -16px; background: #9debff; box-shadow: 0 0 5px 1px #00c2ff; }
+:root[data-dress='flux'] .mc-list4 .mc-beam { display: block; position: absolute; right: 38px; width: 2px; top: 20px; bottom: -16px; background: #9debff; box-shadow: 0 0 5px 1px var(--flux-glow); }
 
 /* Nomad: his signs in circles, no box, no word; in the list the name stands beside its circle */
 :root[data-nomad] .mc-row4 { gap: 26px; bottom: calc(env(safe-area-inset-bottom) + 22px); }
@@ -494,17 +494,24 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 
 /* ===== THE NOTE, WHERE THE APP OPENS (Fable's phone brief, 3): her words on the room, no box, nothing to press but where it is kept and the plus ===== */
 .mc-note-screen { flex: 1; display: flex; flex-direction: column; min-height: calc(100dvh - 150px - env(safe-area-inset-bottom)); }
-.mc-note-top { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: calc(env(safe-area-inset-top) + 6px) 10px 4px 14px; }
+.mc-note-top { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: calc(env(safe-area-inset-top) + 6px) 14px 4px 24px; }
 .mc-shell button.mc-note-kept { display: flex; align-items: center; gap: 5px; min-height: 48px; min-width: 0; font: 15px var(--mc-ui); color: var(--mc-dim); }
 .mc-shell button.mc-note-kept span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mc-shell button.mc-note-kept:disabled { cursor: default; }
 .mc-note-kept:not(.mc-note-desk) svg { transform: rotate(90deg); }   /* it opens downwards, as drawn */
-.mc-shell button.mc-note-plus { margin-left: auto; }
-.mc-note-photo { position: relative; padding: 0 18px; min-height: 56px; }
+.mc-shell button.mc-note-plus { position: relative; display: grid; place-items: center; margin-left: auto; min-width: 48px; min-height: 48px; padding: 0; border: 0; background: none; }
+.mc-note-plus .mc-beam { display: none; }
+:root .mc-note-plus .mc-fx { --f: 40px; } :root .mc-note-plus .mc-fx svg { width: 22px; height: 22px; }
+:root[data-dress='plateau'] .mc-note-plus .mc-fx { --f: 32px; }
+:root[data-dress='machina']:not([data-nomad]) .mc-note-plus .mc-fx { background: var(--ph-bf); border: 1px solid var(--ph-bs); border-radius: 3px; }
+:root[data-dress='flux'] .mc-note-plus .mc-fx { background: var(--ph-bf); border: 1.3px solid var(--ph-bs); }
+:root[data-dress='flux'] .mc-note-plus .mc-beam { display: block; position: absolute; left: -6px; right: -6px; top: 50%; height: 2px; margin-top: -1px; background: #9debff; box-shadow: 0 0 5px 1px var(--flux-glow); pointer-events: none; }
+:root[data-nomad] .mc-note-plus .mc-fx { --f: 42px; }
+.mc-note-photo { position: relative; padding: 0 calc(100vw * 0.061538); min-height: 56px; }
 .mc-shell button.mc-note-unshot { position: absolute; top: 4px; right: 18px; background: var(--mc-surf); border: 1px solid var(--mc-line2); border-radius: 50%; }
-.mc-note-photo img { display: block; max-width: 100%; max-height: 40vh; margin: 4px auto 0; }
-.mc-note-says { padding: 0 18px; font: 15px var(--mc-ui); }
-.mc-shell textarea.mc-note-words { flex: 1; width: 100%; min-height: 40vh; resize: none; border: 0; border-radius: 0; outline: none; background: none; padding: 8px 18px 16px; color: var(--mc-tx); font-family: var(--mc-prose); font-size: var(--mc-hers); line-height: 1.6; }
+.mc-note-photo img { display: block; width: 100%; height: auto; margin: 0; }
+.mc-note-says { padding: 0 24px; font: 15px var(--mc-ui); }
+.mc-shell textarea.mc-note-words { flex: 1 0 auto; width: 100%; min-height: 40vh; resize: none; border: 0; border-radius: 0; outline: none; background: none; padding: 0 calc(100vw * 0.061538) 16px; color: var(--mc-tx); font-family: var(--mc-prose); font-size: calc(100vw * 0.051584); line-height: 1.6; }
 .mc-note-places { position: fixed; inset: 0; z-index: 8; overflow: auto; padding: calc(env(safe-area-inset-top) + 66px) 14px 24px; background: var(--mc-room); }
 .mc-note-places ul { list-style: none; margin: 0; padding: 0; }
 .mc-shell .mc-note-places button { display: block; width: 100%; min-height: 52px; padding: 0 10px; font: 18px var(--mc-ui); color: var(--mc-tx); border-bottom: 1px solid var(--mc-line); }
@@ -563,3 +570,95 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-nomad][data-anew] .mc-shell button.mc-blank { position: relative; background: none; border: 0; }
 :root[data-nomad][data-anew] .mc-shell button.mc-blank::before, :root[data-nomad][data-anew] .mc-shell button.mc-blank::after { content: ''; position: absolute; top: 0; width: 11px; height: 11px; border-top: 1.4px solid var(--mc-line2); }
 :root[data-nomad][data-anew] .mc-shell button.mc-blank::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-nomad][data-anew] .mc-shell button.mc-blank::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
+
+/* HER INK ON THE NOTE (the brief, 1, 3 and 4): one sheet of words and lines; while Draw is lit a finger draws and the sheet does not scroll under it; the drawing row stands in the row's place. */
+/* ONE MEASURE (Fable, Dec 26, 11:54 pm): 17 em of her letters between margins of 24 px at 390, all of it following the width, so a note and its drawing are the same sheet on every phone and at the computer */
+.mc-sheet4 { position: relative; flex: 1; display: flex; flex-direction: column; touch-action: pan-y; padding-top: calc(100vw * 0.020513); }
+.mc-lit-note .mc-sheet4 { touch-action: none; }
+.mc-sheet4 .mc-note-words { overflow: hidden; }
+.mc-note-ink { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; color: var(--ink-walnut); }   /* two: her finished lines, and the one she is drawing above them */
+:root { --ink-walnut: #efe4cb; --ink-sea: #7fb7c2; --ink-oxblood: #ff6b57; }
+@media (prefers-color-scheme: light) { :root { --ink-walnut: #2b2014; --ink-sea: #17454e; --ink-oxblood: #a8392f; } }
+:root[data-dress='flux'] { --ink-walnut: #e7f4f1; --ink-sea: #7fb7c2; --ink-oxblood: #ff6b57; }
+:root[data-nomad][data-anew] { --ink-walnut: #f0e9d6; }
+@media (prefers-color-scheme: light) { :root[data-nomad][data-anew] { --ink-walnut: #1f2415; } }
+.mc-drawing-on .mc-row4, .mc-drawing-on .mc-list4, .mc-drawing-on .mc-fog { visibility: hidden; }
+/* THE DRAWING ROW IS EACH LOOK'S OWN ROW (Fable, Dec 26, 11:51 pm; the mock-up's strip): Machina one bar, Arbor angled squares, Flux boxes on the beam, Nomad his circles with the inks as plain discs */
+:root { --ph-act: #ff9800; } @media (prefers-color-scheme: light) { :root { --ph-act: #b85c06; } } :root[data-dress='flux'] { --ph-act: #ff9800; }
+.mc-draw { position: fixed; z-index: 7; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 26px); height: 74px; display: flex; align-items: center; justify-content: space-around; padding: 0 10px; }
+.mc-shell .mc-draw > button { position: relative; z-index: 1; display: grid; place-items: center; min-width: 48px; min-height: 52px; padding: 0; border: 0; background: none; color: var(--ph-bi, var(--mc-tx)); }
+.mc-shell .mc-draw > button:disabled { opacity: .45; }
+.mc-draw .mc-beam { display: none; }
+:root .mc-draw .mc-fx { --f: 44px; } :root .mc-draw .mc-fx svg { width: 24px; height: 24px; }
+.mc-dot { display: block; width: 26px; height: 26px; }
+.mc-dot-walnut { background: var(--ink-walnut); } .mc-dot-oxblood { background: var(--ink-oxblood); } .mc-dot-sea { background: var(--ink-sea); }
+.mc-shell .mc-draw > button[aria-pressed='true'] .mc-dot { outline: 2.5px solid var(--ph-act); outline-offset: 4px; }
+/* Arbor: angled squares, not a bar; Draw and the eraser in the lighter green while chosen; the inks small angled squares with nothing behind them */
+:root[data-dress='plateau'] .mc-draw { padding: 0 2px; } :root[data-dress='plateau'] .mc-draw .mc-fx { --f: min(36px, 9.8vw); }   /* (seven across at 360) */
+:root[data-dress='plateau'] .mc-draw .mc-lit > .mc-fx { color: var(--ph-bi); } :root[data-dress='plateau'] .mc-draw .mc-lit > .mc-fx::before { background: var(--ph-bl); border: 2px solid var(--ph-ble); }
+:root[data-dress='plateau'] .mc-draw .mc-dot { width: 24px; height: 24px; transform: rotate(45deg); }
+/* Machina: one bar; the inks small squares with round corners; the lit Draw with its orange line on top */
+:root[data-dress='machina']:not([data-nomad]) .mc-draw { left: 10px; right: 10px; height: 62px; bottom: calc(env(safe-area-inset-bottom) + 22px); gap: 0; padding: 0; background: var(--ph-bf); border: 1px solid var(--ph-bs); border-radius: 4px; }
+:root[data-dress='machina']:not([data-nomad]) .mc-shell .mc-draw > button { flex: 1; min-width: 0; height: 100%; }
+:root[data-dress='machina']:not([data-nomad]) .mc-shell .mc-draw > button + button { border-left: 1px solid var(--ph-bs); }
+:root[data-dress='machina']:not([data-nomad]) .mc-shell .mc-draw > button.mc-lit { box-shadow: inset 0 2.5px 0 var(--ph-ble); }
+:root[data-dress='machina']:not([data-nomad]) .mc-draw .mc-dot { width: 22px; height: 22px; border-radius: 3px; border: 1px solid #8a939b; }
+/* Flux: boxes on the one beam, edge to edge; the inks full squares in their boxes, the chosen box orange, Draw glowing */
+:root[data-dress='flux'] .mc-draw { padding: 0 6px; }
+:root[data-dress='flux'] .mc-draw .mc-beam { display: block; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #9debff; box-shadow: 0 0 5px 1px var(--flux-glow), 0 0 16px 3px rgba(0, 174, 239, .75); pointer-events: none; }
+:root[data-dress='flux'] .mc-shell .mc-draw > button { width: 48px; min-height: 48px; height: 48px; background: var(--ph-bf); border: 1.3px solid var(--ph-bs); }
+:root[data-dress='flux'] .mc-shell .mc-draw > button.mc-lit { background: var(--ph-bl); border-color: var(--ph-ble); box-shadow: 0 0 12px rgba(var(--flux-glow-rgb), .55); }
+:root[data-dress='flux'] .mc-shell .mc-draw > button[data-ink][aria-pressed='true'] { border-color: var(--ph-act); box-shadow: 0 0 0 1px var(--ph-act); }
+:root[data-dress='flux'] .mc-shell .mc-draw > button[data-ink][aria-pressed='true'] .mc-dot { outline-offset: 2px; }
+/* Nomad: his signs in circles, the inks plain discs with no circle round them, the chosen one in an orange ring with a breath between; Draw softly filled */
+:root[data-nomad] .mc-draw .mc-fx { --f: 44px; } :root[data-nomad] .mc-draw .mc-lit > .mc-fx { background: var(--ph-bl); }
+:root[data-nomad] .mc-draw .mc-dot { border-radius: 50%; }
+.mc-waiting-ink { display: block; width: 96px; } .mc-waiting-ink canvas.mc-drawing { color: var(--mc-tx); }   /* a note still waiting shows its drawing small */
+/* A LONG PULL (swipe.tsx; the brief, 4): the next surface comes over the page on her finger, under the row. The phone's own pull-to-refresh and history swipe are left off the new phone. */
+:root[data-anew], :root[data-anew] body { overscroll-behavior: none; }
+:root[data-anew] .mc-shell { touch-action: pan-y; }
+.mc-peek { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }   /* no ground of its own: the room stands still and shows through */
+/* while she pulls, neither sheet has a ground (the top line, a Board's wall): only the room, standing */
+.mc-pulling .mc-head, .mc-pulling .mc-body.mc-boardroom { background: transparent; border-color: transparent; }
+/* (the sheets leave the screen without widening it: a wider page would make the phone zoom out under her finger) */
+.mc-pulling .mc-shell { overflow: clip; }
+.mc-peek-note .mc-sheet4 { flex: none; }
+.mc-peek-note p { margin: 0; padding: 0 calc(100vw * 0.061538); white-space: pre-wrap; overflow-wrap: break-word; font-family: var(--mc-prose); font-size: calc(100vw * 0.051584); line-height: 1.6; }
+.mc-peek-ink { position: absolute; left: 0; right: 0; top: calc(100vw * 0.020513); }
+.mc-peek-caret { display: block; width: 2px; height: 1.3em; margin: 0 calc(100vw * 0.061538); background: var(--ph-act, var(--mc-tx)); font-size: calc(100vw * 0.051584); }
+.mc-peek-sheet { padding: calc(env(safe-area-inset-top) + 58px) 24px 0; font-family: var(--mc-prose); font-size: var(--mc-hers); line-height: 1.5; }
+.mc-peek-sheet h2 { margin: 0 0 12px; font-size: 22px; font-weight: 600; }
+.mc-peek-sheet p { margin: 0; white-space: pre-wrap; }
+.mc-peek-cards { display: block; position: relative; height: 56vh; }
+/* NOTES, a wall of small sheets (the brief, 5): two across, newest first, on the room's own ground, so it follows the phone's day and night; the sheets are Open's sheets, look by look. Its own name:
+   .mc-wall is a Board's wall, which these rules must not touch */
+.mc-shell ul.mc-noteswall { display: block; column-count: 2; column-gap: 12px; }
+.mc-shell ul.mc-noteswall > li { break-inside: avoid; margin: 0 0 12px; }
+.mc-shell .mc-noteswall button.mc-card { display: block; min-height: 96px; max-height: 16em; padding: 13px 13px 14px; overflow: hidden; background: var(--mc-surf); color: var(--mc-tx); border: 1px solid var(--mc-line); border-radius: 3px; }
+.mc-noteswall .mc-card img { display: block; width: 100%; height: auto; margin: 0 0 8px; }
+.mc-shell .mc-noteswall canvas.mc-drawing { color: var(--mc-tx); }
+.mc-noteswall .mc-card-body { display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; color: inherit; font-size: 15px; line-height: 1.45; }
+:root[data-nomad] .mc-shell .mc-noteswall button.mc-card { position: relative; background: none; border: 0; border-radius: 0; }
+:root[data-nomad] .mc-noteswall button.mc-card::before, :root[data-nomad] .mc-noteswall button.mc-card::after { content: ''; position: absolute; top: 0; width: 11px; height: 11px; border-top: 1.4px solid var(--mc-line2); }
+:root[data-nomad] .mc-noteswall button.mc-card::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-nomad] .mc-noteswall button.mc-card::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
+/* PAGES (the brief, 5): the last Page with its last lines, then each Project's Pages standing and Boards lying, on sheets */
+.mc-shell button.mc-lastpage { display: block; width: 100%; padding: 17px 20px 20px; text-align: left; background: var(--mc-surf); color: var(--mc-tx); border: 1px solid var(--mc-line); border-radius: 3px; }
+.mc-lp-head { display: flex; justify-content: space-between; gap: 10px; font: 15px var(--mc-ui); color: var(--mc-dim); } .mc-lp-head b { font-weight: 600; color: var(--mc-tx); }
+.mc-lp-line { display: block; margin-top: 10px; font-family: var(--mc-prose); font-size: 19px; line-height: 28px; overflow-wrap: anywhere; }
+.mc-shell .mc-pages .mc-pt { display: block; margin: 24px 0 0; padding: 0; font: 19px var(--mc-ui); color: var(--mc-tx); text-align: left; background: none; border: 0; }
+.mc-shelfrow { display: flex; gap: 10px; overflow-x: auto; margin: 10px -20px 0; padding: 0 20px 12px; scrollbar-width: none; }
+.mc-shell button.mc-stand, .mc-shell button.mc-lie { flex: none; width: 88px; padding: 0; text-align: left; background: none; border: 0; }
+.mc-shell button.mc-lie { width: 132px; }
+.mc-stand .mc-pcs, .mc-lie .mc-pcs { height: 108px; }
+.mc-tiny { display: block; padding: 10px 9px; font: 6px/8.4px var(--mc-prose); overflow: hidden; height: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mc-under-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font: 15px/18px var(--mc-ui); color: var(--mc-tx); }
+:root[data-nomad] .mc-shell button.mc-lastpage { position: relative; background: none; border: 0; }
+:root[data-nomad] button.mc-lastpage::before, :root[data-nomad] button.mc-lastpage::after { content: ''; position: absolute; top: 0; width: 11px; height: 11px; border-top: 1.4px solid var(--mc-line2); }
+:root[data-nomad] button.mc-lastpage::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-nomad] button.mc-lastpage::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
+/* SEARCH (the brief, 5): her own lines, the word marked, where it stands under each */
+.mc-shell .mc-hits button.mc-hit { display: block; width: 100%; padding: 12px 0; text-align: left; border: 0; border-bottom: 1px solid var(--mc-line); background: none; color: var(--mc-tx); }
+.mc-hit-line { display: block; font-family: var(--mc-prose); font-size: 19px; line-height: 27px; overflow-wrap: anywhere; }
+.mc-hit-line mark { background: color-mix(in srgb, var(--ph-act, #ff9800) 34%, transparent); color: inherit; border-radius: 2px; }
+.mc-hit-where { display: block; margin-top: 4px; font: 14px var(--mc-ui); color: var(--mc-dim); }
+.mc-peek canvas.mc-drawing { color: var(--mc-tx); }
+.mc-peek .mc-note-kept { display: flex; align-items: center; min-height: 48px; font: 15px var(--mc-ui); color: var(--mc-dim); }
