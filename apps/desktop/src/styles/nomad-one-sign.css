@@ -1,7 +1,8 @@
-/* NOMAD'S ONE FLOATING SIGN (nomad/OneSign.tsx; Fable, Dec 26; the brief: 30 px in a ring of 60, line 1.8, in the room's ink; orange while a menu is open; no fill at rest, no shadow, no glow). Nick, Dec 26, 6:02 pm: yes. */
-:root[data-nomad-one-on] :is([data-edge]:not([data-edge='board'])) > .wz-pgedge{ display:none; }
-:root[data-nomad-one-on] :is([data-edge]:not([data-edge='board'])) > :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']{ display:none !important; }
-:root[data-nomad-one-on] :is(.wz-edge-left[data-board-strip], .wz-edge-right){ display:none; }
+/* NOMAD'S ONE FLOATING SIGN (nomad/OneSign.tsx; Fable, Dec 26; the brief: 30 px in a ring of 60, line 1.8, in the room's ink; orange while a menu is open; no fill at rest, no shadow, no glow). Nick, Dec 26, 6:02 pm: yes.
+   data-nomad-one-on stays on the root once Nomad has been worn: the three rules that put the Page's own handles away ask for the look too, or they were away in every other look for the rest of that sitting. */
+:root[data-nomad-one-on][data-theme='nomad'] :is([data-edge]:not([data-edge='board'])) > .wz-pgedge{ display:none; }
+:root[data-nomad-one-on][data-theme='nomad'] :is([data-edge]:not([data-edge='board'])) > :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']{ display:none !important; }
+:root[data-nomad-one-on][data-theme='nomad'] :is(.wz-edge-left[data-board-strip], .wz-edge-right){ display:none; }
 .nomad-one[data-away]{ display:none; }
 .nomad-one-sign, .nomad-one-of{ font-size:inherit; position:fixed; z-index:54; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0; border:1.5px solid currentColor; border-radius:50%; background:none; color:var(--nomad-ink); translate:-50% -50%; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .nomad-one-sign{ width:60px; height:60px; touch-action:none; }
