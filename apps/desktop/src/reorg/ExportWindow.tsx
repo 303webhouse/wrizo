@@ -56,7 +56,7 @@ const fill = (s: string, vals: Record<string, string | number>): string => s.rep
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
 
-export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: () => void }) {
+export function ExportWindow({ entryId, onClose, thisProject }: { entryId: string; onClose: () => void; thisProject?: boolean }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
@@ -119,7 +119,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const worldProject = useMemo(() => hasWorldFor(entryId, { timeline: t('guideProjBoardTimeline'), untitled: t('reorgUntitled'), event: t('eventKind') }), [entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
   const worldKeys = useRef<((key: string, tag: string) => boolean) | null>(null);
   // THIS PROJECT (Fable, Dec 25): offered where her Project holds another Page besides this one
-  const [inProject, setInProject] = useState(false);
+  const [inProject, setInProject] = useState(!!thisProject);
   const project = useMemo(() => projectWithPages(entryId), [entryId]);
   const projectKeys = useRef<((key: string, tag: string) => boolean) | null>(null);
   const tick = useRef<HTMLButtonElement>(null);

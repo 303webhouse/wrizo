@@ -1,0 +1,7 @@
+﻿L125 - train-l125-1 c8f27f1a51d501c8ece0d1fb58d14839d4683466 (tree 574d19c17) = trust/l125-join at the sha Fable cleared
+utc 2026-12-26 20:09:46
+HEAD = origin/train-l125-1; origin/main 193d25e3e (merge-tree clean); tracked tree clean. Live bdc79a965 is contained.
+diff vs live outside the web app: none (no server, packages, lock file, package.json, .github or railway.json change). No new env name, no database statement. No rehearsal needed.
+fresh install (frozen lockfile); nomad-reorg-css gate: no content change; local web bundle index-D9bhaXcX.js 2964211 bytes (= the hosted bundle for this sha); server build exit 0; smoke before 6/6
+browserless checks on this commit: 52000685549 success. L125's pair on b0d273343: 51982368138, 51987741621, parked 51982384101; this head's own runs 51993272418, 51993291230 and TRUST's last four files 52000068545 CLEAN (reports\l125-reds.md), read by Fable.
+Fable: L125 IS CLEARED (Dec 26, 12:58 pm). TRUST: GO, last four files green (1:01 pm). Shipped on the standing yes. CHAT 1 holds the PC's turn. No roll-back below storage 59adf1c9b, only forward.

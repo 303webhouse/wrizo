@@ -47,8 +47,12 @@ const q = (s) => JSON.stringify(s);
 const SAVED = 3200;   // a Board saves 2 s after a change, and storage 0.3 s after that: nothing is read, and nothing is called absent, before then
 
 const LINE = {
-  only: 'Only pictures can be added here for now.', large: 'That picture is over 10 MB.', bad: "That couldn't be added.", many: 'Add up to 10 at a time.',
-  full: "There's no room for more pictures.", out: 'Sign in to add pictures.',
+  only: 'Only pictures can be added here for now.', large: 'That picture is over 10 MB.', bad: "That couldn’t be added.", many: 'Add up to 10 at a time.',
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> only: 'Only pictures can be added here for now.', large: 'That picture is over 10 MB.', bad: "That couldn't be added.", many: 'Add up to 10 at a time.',
+  full: "There’s no room for more pictures.", out: 'Sign in to add pictures.',
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> full: "There's no room for more pictures.", out: 'Sign in to add pictures.',
 };
 const CARD_KEYS = ['file', 'h', 'id', 'kind', 'text', 'updatedAt', 'w', 'x', 'y', 'z'];
 

@@ -95,7 +95,9 @@ try {
     // W2: a note to Notes, with a signal
     await press('.mc-plus');
     await fill('#mc-note', 'Why does she count twice?');
-    await press('[data-send]', 100);
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await press('[data-send]', 100);
+    await press('[data-sheet-back]', 100);
     const went = await gone();
     ok('W2 a note shows as Waiting only until it has gone', went && [...A.rows.journalEntries.values()].some((v) => JSON.stringify(v.row).includes('count twice')), { went, waiting: await waiting() });
 

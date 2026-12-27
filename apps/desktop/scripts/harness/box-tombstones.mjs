@@ -260,7 +260,7 @@ const RAW_BASELINE = {
   // CHAT 1, Dec 2 (L31's red; TUTOR-B's saveTalkToPlan): a read-modify-write on the Page's Plan Board. It SPREADS the stored list, so every tombstone is carried, and takes its place and depth from liveBoxes
   'store/tutorSave.ts': 1,
   // the phone companion (MOBILE-B): both must see a card she deleted, so that a note is never added twice
-  'mobile/addNote.ts': 2,            // "is this note's Card on any Board" (tombstones count: a deleted card is not added again), and the append, which SPREADS the stored list and so carries every tombstone
+  'mobile/addNote.ts': 3,            // "is this note's Card on any Board" (tombstones count: a deleted card is not added again), the append and the note that changes (MOBILE-B, Dec 26), which SPREAD the stored list and so carry every tombstone
   'mobile/sendNote.ts': 1,           // "has this Card been written / taken already": a deleted card counts
   // the saved rail (reorg-rail-saved): NOT a board's cards. The rail record keeps a map named `boxes` (each Project's box look on the left rail: two letters,
   // a colour, a picture, keyed by Project id), so these reads share the word only; none of them touches a board entry or a card, stored or live.

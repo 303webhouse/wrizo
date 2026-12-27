@@ -2,8 +2,8 @@
 // A new tool is named here, or it cannot be found (a check will hold that). Nothing is saved.
 import type { DeskTermId } from '../../store/lexicon/terms';
 
-export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find' | 'card' | 'line' | 'picture';
-export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'script' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags' | 'copies' | 'curl';
+export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find' | 'card' | 'line' | 'picture' | 'graph';
+export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'script' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags' | 'copies' | 'curl' | 'chart';
 /** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names, a Page in a Project with a World, a Board of any kind (a Map too), a Page with a Style Guide (a paper or an article), a paper. */
 export type FindNeeds = 'page' | 'board' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out' | 'world' | 'styled' | 'paper';
 
@@ -150,6 +150,8 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('boards', 'stripPlan', ['findLeftRail'], 'board', ['boards', 'cards', 'corkboard', 'index cards'], { press: [rail('plan')] }),
   tool('unfiled', 'reorgUnfiled', ['findLeftRail'], 'shelf', ['unfiled', 'loose pages', 'no project'], { press: [rail('reorg-unfiled')] }),
   tool('figures', 'reorgMiddleFigures', ['inkLetterText'], 'board', ['figure', 'table', 'chart', 'picture', 'image', 'photo', 'photograph'], { press: [front('figures')], elsewhere: middle('figures'), needs: 'prose' }),
+  // A CHART IN ONE PRESS (Fable, Dec 26): an empty chart in her Page, the keyboard in its first box (first on the list for "chart")
+  tool('chart', 'figuresChart', ['reorgMiddleFigures'], 'graph', ['chart', 'graph', 'pie chart', 'bar chart', 'line chart'], { go: 'chart', door: '[data-figure-make="chart"]', needs: 'prose' }),
   tool('gathered', 'findPageNotes', ['drawerPlaceNotes'], 'note', ['source', 'sources', 'research', 'citation', 'link', 'story bible', 'assets', 'split screen', 'beside', 'side by side', 'compare'], { press: [back('links')], needs: 'prose' }),
   tool('feedback', 'findFeedback', ['findFeedback'], 'check', ['feedback', 'ai', 'ask', 'critique', 'review', 'comments', 'continuity', 'reader', 'facts', 'slow', 'missing', 'file it', 'from my notes', 'interview'], { press: [back('tutor')], elsewhere: { press: ['[data-board-edge="feedback"]'] }, needs: 'menu' }),   // (a Board has it on its edge)
   tool('notes', 'drawerPlaceNotes', ['findLeftRail'], 'note', ['note', 'idea', 'jot', 'scrap'], { go: 'notes', door: rail('journal') }),

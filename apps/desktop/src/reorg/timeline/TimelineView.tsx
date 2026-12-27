@@ -2,6 +2,7 @@
 // her events over it and under it in turn. THE LAW IS THE EVENT CARD'S (store/eventKind.ts; Nick, Dec 23, 11:02 am): the app never sorts events and never corrects a When. They stand in the Board's one order, neighbours with
 // one When at one mark; the distance between two marks says nothing; an event dragged along the line keeps its When, and one with none has a hollow mark.
 // NOTHING NEW IS SAVED: the view is worked out from her Cards each time (store/worldRoom.ts reads them, as in the World room). It writes only what a Board already holds: an event's place in the order, its When, a new event.
+import { faceKind } from '../CardFields';
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type CSSProperties, type DragEvent, type KeyboardEvent, type PointerEvent as Press } from 'react';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { byWhen, timelineRows, type EventRow } from '../../store/worldRoom';
@@ -161,7 +162,7 @@ export function TimelineView({ boxes, boardId, whole, lit, dimmed, acts }: { box
       onFocus={() => setAt(r.card)} onKeyDown={(e) => keys(e, r.card)} onPointerDown={(e) => down(e, r.card)} onPointerMove={over} onPointerUp={up} onPointerCancel={stop}
       onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); acts.menu(r.card, e.clientX, e.clientY); }}
       onClick={() => { if (justDragged.current) { justDragged.current = false; return; } acts.open(r.card); }}>
-      {plain(r.name) && <span className="wz-tl-name">{plain(r.name)}</span>}
+      {plain(r.name) && <span className="wz-tl-name" data-head={plain(r.words) || boxes.some((b) => b.id === r.card && !!b.cardKind && !!faceKind(boxes, b)) ? '' : undefined}>{plain(r.name)}</span>}
       {r.asks ? <span className="wz-tl-asks">{r.asks}</span> : r.words ? <span className="wz-tl-words">{plain(r.words)}</span> : !plain(r.name) && <span className="wz-tl-asks">{t('worldWhatHappened')}</span>}
       {(cast.length > 0 || r.tags.length > 0) && (
         <span className="wz-tl-foot">

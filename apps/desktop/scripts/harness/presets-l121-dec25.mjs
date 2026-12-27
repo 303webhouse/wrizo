@@ -45,7 +45,9 @@ await withHarness(async (app) => {
   await press('[data-plan-my-presets]', 900);
   await press('[data-mine-door="structures"]');
   const cards = await ev("[...document.querySelectorAll('[data-my-presets] .wz-mine-card .wz-mine-name')].map((e) => e.textContent.trim())");
-  ok('P1 a story Page: My Presets’ Structures stand in the Plan list’s own order, the story ones first', listed.length > 10 && listed[0] === 'The Hero’s Journey'.replace('’', "'") && J(cards) === J(listed), { listed: listed.slice(0, 4), cards: cards.slice(0, 4) });
+  ok('P1 a story Page: My Presets’ Structures stand in the Plan list’s own order, the story ones first', listed.length > 10 && listed[0] === 'The Hero’s Journey' && J(cards) === J(listed), { listed: listed.slice(0, 4), cards: cards.slice(0, 4) });
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> ok('P1 a story Page: My Presets’ Structures stand in the Plan list’s own order, the story ones first', listed.length > 10 && listed[0] === 'The Hero’s Journey'.replace('’', "'") && J(cards) === J(listed), { listed: listed.slice(0, 4), cards: cards.slice(0, 4) });
   await esc(); await esc();
 
   await openNew();

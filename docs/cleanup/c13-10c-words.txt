@@ -73,10 +73,18 @@ helpKicker@none=Guide
 helpKicker@plateau=Guide
 helpKicker@flux=Guide
 helpKicker@machina=Guide
-helpPickKicker@none=The Guide's Pick
-helpPickKicker@plateau=The Guide's Pick
-helpPickKicker@flux=The Guide's Pick
-helpPickKicker@machina=The Guide's Pick
+helpPickKicker@none=The Guide’s Pick
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> helpPickKicker@none=The Guide's Pick
+helpPickKicker@plateau=The Guide’s Pick
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> helpPickKicker@plateau=The Guide's Pick
+helpPickKicker@flux=The Guide’s Pick
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> helpPickKicker@flux=The Guide's Pick
+helpPickKicker@machina=The Guide’s Pick
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> helpPickKicker@machina=The Guide's Pick
 helpBegin@none=Use This Preset
 helpBegin@plateau=Use This Preset
 helpBegin@flux=Use This Preset
@@ -172,10 +180,18 @@ pageSetupNumbers@plateau=Page Numbers
 pageSetupNumbers@flux=Page Numbers
 pageSetupNumbers@machina=Page Numbers
 # Facts (Nick's yes; Fable, Dec 23, 8:53 am): the AI's list is The Book's Facts, and the line behind the ? says your Facts.
-tutorBibleTitle@none=The Book's Facts
-tutorBibleTitle@plateau=The Book's Facts
-tutorBibleTitle@flux=The Book's Facts
-tutorBibleTitle@machina=The Book's Facts
+tutorBibleTitle@none=The Book’s Facts
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> tutorBibleTitle@none=The Book's Facts
+tutorBibleTitle@plateau=The Book’s Facts
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> tutorBibleTitle@plateau=The Book's Facts
+tutorBibleTitle@flux=The Book’s Facts
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> tutorBibleTitle@flux=The Book's Facts
+tutorBibleTitle@machina=The Book’s Facts
+# SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+#> tutorBibleTitle@machina=The Book's Facts
 # the menu mend (TUTOR-B; Fable, Dec 25, 12:28 am): the line behind the ? also names the notes on file. The lines as they stood, verbatim:
 # tutorDisclosureBodyV4@none=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
 # tutorDisclosureBodyV4@plateau=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
@@ -207,3 +223,72 @@ tutorDisclosureBodyV4@none=Nothing goes to the AI unless you press for it. An as
 tutorDisclosureBodyV4@plateau=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
 tutorDisclosureBodyV4@flux=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
 tutorDisclosureBodyV4@machina=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
+# (TUTOR-B, Dec 26: "Only new writing was sent." did not say what was read; Fable 4:40 pm)
+tutorDeltaTruncated@none=It read the last {n} words of this Page.
+tutorDeltaTruncated@plateau=It read the last {n} words of this Page.
+tutorDeltaTruncated@flux=It read the last {n} words of this Page.
+tutorDeltaTruncated@machina=It read the last {n} words of this Page.
+# PRESETS-B, Dec 26 (Nick: curly quotes and apostrophes, the app's own words)
+deleteDialogDontAsk@none=Don’t ask me again
+deleteDialogDontAsk@plateau=Don’t ask me again
+deleteDialogDontAsk@flux=Don’t ask me again
+deleteDialogDontAsk@machina=Don’t ask me again
+tutorDraftAskLoadBearing@none=What’s load-bearing here — and what could go?
+tutorDraftAskLoadBearing@plateau=What’s load-bearing here — and what could go?
+tutorDraftAskLoadBearing@flux=What’s load-bearing here — and what could go?
+tutorDraftAskStretch@none=Look at just this stretch — what’s it doing?
+tutorDraftAskStretch@plateau=Look at just this stretch — what’s it doing?
+tutorDraftAskStretch@flux=Look at just this stretch — what’s it doing?
+tutorDraftAskStretch@machina=Look at just this stretch — what’s it doing?
+helpWhyFeatureScreenplayPilot@none=A pilot uses the feature’s fifteen beats for now; the deck notes where a pilot differs.
+helpWhyFeatureScreenplayPilot@plateau=A pilot uses the feature’s fifteen beats for now; the deck notes where a pilot differs.
+helpWhyFeatureScreenplayPilot@flux=A pilot uses the feature’s fifteen beats for now; the deck notes where a pilot differs.
+helpWhyFeatureScreenplayPilot@machina=A pilot uses the feature’s fifteen beats for now; the deck notes where a pilot differs.
+helpWhyThesisSciences@none=A question and a method: the sciences’ thesis runs from foundations to findings.
+helpWhyThesisSciences@plateau=A question and a method: the sciences’ thesis runs from foundations to findings.
+helpWhyThesisSciences@flux=A question and a method: the sciences’ thesis runs from foundations to findings.
+helpWhyThesisSciences@machina=A question and a method: the sciences’ thesis runs from foundations to findings.
+helpWhyGrant@none=A funder’s priorities set the shape, so the application answers them in their own order.
+helpWhyGrant@plateau=A funder’s priorities set the shape, so the application answers them in their own order.
+helpWhyGrant@flux=A funder’s priorities set the shape, so the application answers them in their own order.
+helpWhyGrant@machina=A funder’s priorities set the shape, so the application answers them in their own order.
+helpWhyFeatureStoryInvestigative@none=Something you found needs a trail, so the feature lays out what you know and don’t.
+helpWhyFeatureStoryInvestigative@plateau=Something you found needs a trail, so the feature lays out what you know and don’t.
+helpWhyFeatureStoryInvestigative@flux=Something you found needs a trail, so the feature lays out what you know and don’t.
+helpWhyFeatureStoryInvestigative@machina=Something you found needs a trail, so the feature lays out what you know and don’t.
+helpMaking@none=You’re making
+helpMaking@plateau=You’re making
+helpMaking@flux=You’re making
+helpMaking@machina=You’re making
+helpAPersonChange@none=a person’s change
+helpAPersonChange@plateau=a person’s change
+helpAPersonChange@flux=a person’s change
+helpAPersonChange@machina=a person’s change
+helpHImageVoice@none=one picture you can’t stop seeing
+helpHImageVoice@plateau=one picture you can’t stop seeing
+helpHImageVoice@flux=one picture you can’t stop seeing
+helpHImageVoice@machina=one picture you can’t stop seeing
+helpAPosition@none=a position I’m defending
+helpAPosition@plateau=a position I’m defending
+helpAPosition@flux=a position I’m defending
+helpAPosition@machina=a position I’m defending
+helpAQuestion@none=a question I’m still answering
+helpAQuestion@plateau=a question I’m still answering
+helpAQuestion@flux=a question I’m still answering
+helpAQuestion@machina=a question I’m still answering
+helpHQuestion@none=you don’t know the answer yet
+helpHQuestion@plateau=you don’t know the answer yet
+helpHQuestion@flux=you don’t know the answer yet
+helpHQuestion@machina=you don’t know the answer yet
+helpAFunderPriorities@none=a funder’s priorities
+helpAFunderPriorities@plateau=a funder’s priorities
+helpAFunderPriorities@flux=a funder’s priorities
+helpAFunderPriorities@machina=a funder’s priorities
+helpALittle@none=a little (I’m new to this)
+helpALittle@plateau=a little (I’m new to this)
+helpALittle@flux=a little (I’m new to this)
+helpALittle@machina=a little (I’m new to this)
+helpHShape@none=the outline, then I’ll write
+helpHShape@plateau=the outline, then I’ll write
+helpHShape@flux=the outline, then I’ll write
+helpHShape@machina=the outline, then I’ll write
