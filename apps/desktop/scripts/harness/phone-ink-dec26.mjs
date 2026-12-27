@@ -74,7 +74,9 @@ try {
     await tap('[data-row4] [data-row-draw]', 700);
     await app.cdp('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 1, mobile: true }); await sleep(600);
     const bar = await js("(() => { const n = document.querySelector('[data-draw-row]'); if (!n) return null; const bs = [...n.querySelectorAll('button')]; return { names: bs.map((b) => b.getAttribute('aria-label')).join(), small: bs.filter((b) => { const r = b.getBoundingClientRect(); return r.width < 48 || r.height < 48; }).length, lit: bs[0]?.getAttribute('aria-pressed'), wide: document.documentElement.scrollWidth - innerWidth, typing: document.activeElement === document.querySelector('[data-note-text]'), row: getComputedStyle(document.querySelector('[data-row4]') || document.body).visibility }; })()");
-    ok('I1 Draw on a Note with words: a drawing row stands in the row\'s place (Draw lit, Walnut, Oxblood, Sea, Eraser, Undo, Keyboard), 48 px each, nothing sideways; the keyboard is put away', bar && bar.names === 'Draw,Walnut,Oxblood,Sea,Eraser,Undo,Keyboard' && bar.small === 0 && bar.lit === 'true' && bar.wide <= 0 && !bar.typing && bar.row === 'hidden', bar);
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 27; Fable, Dec 26, 11:51 pm: the inks stand in the drawing's order, dark, teal, red). As it stood:
+    //> ok('I1 Draw on a Note with words: a drawing row stands in the row\'s place (Draw lit, Walnut, Oxblood, Sea, Eraser, Undo, Keyboard), 48 px each, nothing sideways; the keyboard is put away', bar && bar.names === 'Draw,Walnut,Oxblood,Sea,Eraser,Undo,Keyboard' && bar.small === 0 && bar.lit === 'true' && bar.wide <= 0 && !bar.typing && bar.row === 'hidden', bar);
+    ok('I1 Draw on a Note with words: a drawing row stands in the row\'s place (Draw lit, Walnut, Oxblood, Sea, Eraser, Undo, Keyboard), 48 px each, nothing sideways; the keyboard is put away', bar && bar.names === 'Draw,Walnut,Sea,Oxblood,Eraser,Undo,Keyboard' && bar.small === 0 && bar.lit === 'true' && bar.wide <= 0 && !bar.typing && bar.row === 'hidden', bar);
     await app.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); await sleep(600);
     const one = path10(70, 320);
     const y0 = await js('window.scrollY');
@@ -128,10 +130,12 @@ try {
     for (const scheme of ['dark', 'light']) {
       await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
       await openAt('/m/?anew#/sketch');
-      rings[scheme] = await js("(() => { const n = (c) => (c.match(/[\\d.]+/g) || []).map(Number); const lum = (c) => { const [r, g, b] = c.slice(0, 3).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; return [...document.querySelectorAll('[data-draw-row] [data-ink]')].map((b) => { const dot = b.querySelector('.mc-dot'); let at = b, bg = [0, 0, 0, 0]; while (at && !(bg.length === 3 || bg[3] > 0.5)) { bg = n(getComputedStyle(at).backgroundColor); at = at.parentElement; } const a = lum(n(getComputedStyle(dot).borderTopColor)), z = lum(bg); return Math.round(((Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05)) * 10) / 10; }); })()");
+      rings[scheme] = await js("(() => { const n = (c) => (c.match(/[\\d.]+/g) || []).map(Number); const lum = (c) => { const [r, g, b] = c.slice(0, 3).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; return [...document.querySelectorAll('[data-draw-row] [data-ink]')].map((b) => { const dot = b.querySelector('.mc-dot'); let at = b, bg = [0, 0, 0, 0]; while (at && !(bg.length === 3 || bg[3] > 0.5)) { bg = n(getComputedStyle(at).backgroundColor); at = at.parentElement; } const ds = getComputedStyle(dot), z = lum(bg), best = [n(ds.backgroundColor), parseFloat(ds.borderTopWidth) > 0 ? n(ds.borderTopColor) : null].filter(Boolean).map((c) => { const a = lum(c); return (Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05); }); return Math.round(Math.max(...best) * 10) / 10; }); })()");
     }
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
-    ok('I8 each ink\'s dot can be seen on the row, by night and by day: its ring is 3 to 1 or better', ['dark', 'light'].every((s) => rings[s]?.length === 3 && rings[s].every((v) => v >= 3)), rings);
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 27; the drawing's row: an ink is seen by its own colour or by its ring, and in Arbor and Nomad nothing stands behind it). As it stood:
+    //> ok('I8 each ink\'s dot can be seen on the row, by night and by day: its ring is 3 to 1 or better', ['dark', 'light'].every((s) => rings[s]?.length === 3 && rings[s].every((v) => v >= 3)), rings);
+    ok('I8 each ink\'s dot can be seen on the row, by night and by day: its colour or its ring is 3 to 1 or better', ['dark', 'light'].every((s) => rings[s]?.length === 3 && rings[s].every((v) => v >= 3)), rings);
 
     // A PEN ALWAYS WINS (Fable, Dec 26, 11:18 pm): her hand rests first and begins a line, then the pen comes down
     await openAt('/m/?anew');

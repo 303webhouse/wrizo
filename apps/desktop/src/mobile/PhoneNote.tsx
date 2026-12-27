@@ -24,7 +24,7 @@ const TEN = 10 * 60 * 1000;
 type Was = { id: string; to: NoteTarget; at: number };   // where she was, for ten minutes: the Note's id and its place; the rest is read where it is held
 type Found = { id: string; text: string; to: NoteTarget; photo?: NotePhoto; strokes?: Stroke[] };
 type Tool = StrokeInk | 'eraser';
-const INKS: Array<[StrokeInk, DeskTermId]> = [['walnut', 'inkWalnut'], ['oxblood', 'inkOxblood'], ['sea', 'inkSea']];
+const INKS: Array<[StrokeInk, DeskTermId]> = [['walnut', 'inkWalnut'], ['sea', 'inkSea'], ['oxblood', 'inkOxblood']];   // dark, teal, red: the drawing's order
 const EDGE = 20;   // the outer edge of both sides is the phone's own Back
 
 const read = (key: string | null): Was | null => {
@@ -285,7 +285,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
         {!gonUp && desk && deskPlaces && deskPlaces.kind !== 'none' && (
           <button type="button" className="mc-note-kept mc-note-desk" data-note-desk onClick={() => (deskPlaces.kind === 'one' ? choose({ kind: 'board', id: deskPlaces.board.id }) : setChoosing(true))}><Icon name="desk" size={16} /><span>{desk.name}</span></button>
         )}
-        {something && <button type="button" className="mc-ib mc-note-plus" data-note-plus aria-label={t('mobileNewNote')} title={t('mobileNewNote')} onClick={onFresh}><Icon name="plus" /></button>}
+        {something && <button type="button" className="mc-note-plus" data-note-plus aria-label={t('mobileNewNote')} title={t('mobileNewNote')} onClick={onFresh}><i className="mc-beam" aria-hidden="true" /><span className="mc-fx"><RowMark name="plus" /></span></button>}
       </div>
       <div className="mc-sheet4" ref={sheet} style={tall ? { minHeight: tall } : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onPointerOver={(e) => { if (e.pointerType === 'pen' && sheet.current) sheet.current.style.touchAction = 'none'; }} onPointerLeave={(e) => { if (e.pointerType === 'pen' && sheet.current) sheet.current.style.touchAction = ''; }}
@@ -309,11 +309,12 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, quiet, drawi
       {/* while she draws the row is this one (the brief, 1): Draw lit, three inks, the eraser, Undo, the keyboard */}
       {drawing && (
         <nav className="mc-draw" data-draw-row aria-label={t('mobileDraw')}>
-          <button type="button" data-draw-stop aria-pressed="true" aria-label={t('mobileDraw')} title={t('mobileDraw')} onClick={() => onDrawing(false)}><RowMark name="nib" /></button>
+          <i className="mc-beam" aria-hidden="true" />
+          <button type="button" className="mc-lit" data-draw-stop aria-pressed="true" aria-label={t('mobileDraw')} title={t('mobileDraw')} onClick={() => onDrawing(false)}><span className="mc-fx"><RowMark name="nib" /></span></button>
           {INKS.map(([ink, word]) => <button key={ink} type="button" data-ink={ink} aria-pressed={tool === ink} aria-label={t(word)} title={t(word)} onClick={() => setTool(ink)}><span className={`mc-dot mc-dot-${ink}`} /></button>)}
-          <button type="button" data-eraser aria-pressed={tool === 'eraser'} aria-label={t('inkEraser')} title={t('inkEraser')} onClick={() => setTool('eraser')}><RowMark name="erase" /></button>
-          <button type="button" data-undo aria-label={t('mobileUndo')} title={t('mobileUndo')} disabled={!strokes.length} onClick={() => commit(now.current.strokes.slice(0, -1))}><RowMark name="undo" /></button>
-          <button type="button" data-type aria-label={t('mobileKeyboard')} title={t('mobileKeyboard')} onClick={() => { onDrawing(false); window.setTimeout(() => words.current?.focus(), 0); }}><RowMark name="type" /></button>
+          <button type="button" className={tool === 'eraser' ? 'mc-lit' : undefined} data-eraser aria-pressed={tool === 'eraser'} aria-label={t('inkEraser')} title={t('inkEraser')} onClick={() => setTool('eraser')}><span className="mc-fx"><RowMark name="erase" /></span></button>
+          <button type="button" data-undo aria-label={t('mobileUndo')} title={t('mobileUndo')} disabled={!strokes.length} onClick={() => commit(now.current.strokes.slice(0, -1))}><span className="mc-fx"><RowMark name="undo" /></span></button>
+          <button type="button" data-type aria-label={t('mobileKeyboard')} title={t('mobileKeyboard')} onClick={() => { onDrawing(false); window.setTimeout(() => words.current?.focus(), 0); }}><span className="mc-fx"><RowMark name="type" /></span></button>
         </nav>
       )}
     </div>

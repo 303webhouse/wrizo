@@ -451,6 +451,7 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
       {notes.map((n) => (
         <li key={n.id} className="mc-note" data-waiting={n.id}>
           <span className="mc-note-text">{!n.text && n.strokes ? t('mobileSketch') : !n.text && n.file ? t('mobilePhoto') : n.text.length > 90 ? n.text.slice(0, 90) + '…' : n.text}</span>
+          {!!n.strokes?.length && document.documentElement.hasAttribute('data-anew') && <span className="mc-waiting-ink"><Drawing strokes={n.strokes} label={t('mobileSketch')} /></span>}
           <span className="mc-mark"><Icon name="waiting" size={14} stroke={2} />{t('mobileWaiting')}</span>
         </li>
       ))}
