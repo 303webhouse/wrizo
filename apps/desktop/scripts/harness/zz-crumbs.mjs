@@ -13,7 +13,7 @@ await withHarness(async (app) => {
     await app.emulateDpr(1, W, 768); await app.goto('/'); await sleep(800);
     await app.evalJs(`localStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); null`); await app.reload();
     await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
-    const id = await app.evalJs(`(() => { window.wrizoTheme.set(${JSON.stringify(theme)}); const id = window.wrizoCreateJournalPage({ text: 'The harbor was quiet when the ferry came in at last, late again.' }).id; window.wrizoFlushNow(); return id; })()`);
+    const id = await app.evalJs(`(() => { window.wrizoTheme.set(${JSON.stringify(theme)}); const id = window.wrizoCreateJournalPage({ text: 'The harbor was quiet when the ferry came in at last, late again.', source: 'page', origin: 'loose' }).id; window.wrizoFlushNow(); return id; })()`);
     for (const [label, hash] of [['a Page with words', `#/page/${id}`], ['a new Page', '#/page/new']]) {
       await app.evalJs("location.hash = '#/'; null"); await sleep(600);
       await app.evalJs(`location.hash = '${hash}'; null`); await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the Page' }); await sleep(2500);
