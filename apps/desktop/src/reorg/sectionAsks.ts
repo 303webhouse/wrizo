@@ -172,7 +172,7 @@ const TITLED: Readonly<Record<string, string>> = { faq: 'question', 'linked-stor
 export const takesHerTitle = (names: readonly string[], type: PageType | null, name: string): boolean => / \d+$/.test(low(name)) && TITLED[presetOfNames(names, type) ?? ''] === run(name);
 
 /** Are this Page's Sections ones whose breaks are the form (a Short Story's Parts, a Lyric or Collage Essay)? Their names stay hers, so a file sets them apart instead (Fable, Dec 27, 4:21; the export reads this). */
-const BROKEN: ReadonlySet<string> = new Set(['short-story', 'lyric-essay', 'collage-essay']);
+const BROKEN: ReadonlySet<string> = new Set(['short-story', 'lyric-essay', 'collage-essay', 'podcast-episode']);   // (a podcast's Segments are only numbers too, and a host reads by them)
 export const breaksBetween = (names: readonly string[], type: PageType | null): boolean => BROKEN.has(presetOfNames(names, type) ?? '');
 
 /** Are her first words in this Section set as its heading? A Headline, a Resume's first Section (her name), and every Section that takes her title. */
