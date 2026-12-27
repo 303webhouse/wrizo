@@ -53,14 +53,14 @@ export function openItems(untitled: string, waiting: WaitingNote[]): OpenItem[] 
 }
 
 /** Her picture; her words where it cannot be had (no signal, not yet on this phone), never a broken one. */
-function Shot({ file, label }: { file: string; label: string }): ReactNode {
+export function Shot({ file, label }: { file: string; label: string }): ReactNode {
   const src = useFileUrl(file);
   const [failed, setFailed] = useState<string | null>(null);
   return src && failed !== src ? <img src={src} alt={label} onError={() => setFailed(src)} /> : <span className="mc-mini">{label}</span>;
 }
 
 /** A Board's Cards, small and where she put them. */
-function Cards({ cards }: { cards: Box[] }): ReactNode {
+export function Cards({ cards }: { cards: Box[] }): ReactNode {
   const left = Math.min(...cards.map((c) => c.x)), top = Math.min(...cards.map((c) => c.y));
   const wide = Math.max(0.01, Math.max(...cards.map((c) => c.x + c.w)) - left), tall = Math.max(0.01, Math.max(...cards.map((c) => c.y + c.h)) - top);
   const span = Math.max(wide, tall);
