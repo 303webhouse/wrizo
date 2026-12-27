@@ -452,7 +452,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const composerRef = useRef<HTMLInputElement | null>(null);
   // ITEM word-diet — the last-attempted request, for "Try again" (see
   // `attemptSend`/`lastSendArgsRef.current` below).
-  const lastSendArgsRef = useRef<{ history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string; read: ReadSaid } | null>(null);
+  const lastSendArgsRef = useRef<{ history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string; read: ReadSaid | null } | null>(null);
   // THE AI'S HISTORY: the lens or Draft ask she pressed and has not yet sent; it marks that send and its reply as formal feedback (kept). Anything else she sends is general talk (held in memory).
   const armedFormalRef = useRef<string | null>(null);
   const [savedNote, setSavedNote] = useState(false);
@@ -1047,7 +1047,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     await attemptSend(args);
   };
 
-  const attemptSend = async (args: { history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string; read: ReadSaid }) => {
+  const attemptSend = async (args: { history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string; read: ReadSaid | null }) => {
     setSending(true);
     const result = await apiTutorChat(args.history, args.delta, args.bible, args.selection);
     setSending(false);
@@ -1056,7 +1056,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     if (!result.ok) { setStatus('error'); if (result.gaveUp && !args.selection && asked?.role === 'writer') setComposerText((c) => c || asked.text); return; }
     if (!result.configured) { setStatus('offline'); return; }
     setComposerText((c) => (c === asked?.text ? '' : c));
-    setReadSaid({ ...args.read, on: entry.id });
+    setReadSaid(args.read && { ...args.read, on: entry.id });
     if (result.reply) {
       say({ id: generateId(), role: 'tutor', text: result.reply, at: new Date().toISOString(), ...(args.formal ? { kind: 'feedback' as const, lens: args.formal } : {}) });
       // A11Y AUDIT A8 — the one and only place this fires: a genuine new

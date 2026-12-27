@@ -19,7 +19,7 @@ try {
   const api = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'store', 'api.ts'), 'utf8');
   ok('W0 she is given her question back after ninety seconds', /const ASK_WAIT_MS = 90_000;/.test(api));
   await withHarness(async (app) => {
-    const ev = (js) => app.evalJs(js);
+    const ev = (js) => { return app.evalJs(js); };
     await app.emulateDpr(1, 1366, 768);
     await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','8'); null");
@@ -35,8 +35,8 @@ try {
       await menuAt(app, 'right', 'tutor');
       await sleep(600);
     };
-    const panel = () => ev("(() => { const p = document.querySelector('.wz-tutor-convo'); return p ? { asked: [...p.querySelectorAll('.wz-tutor-msg-writer')].map((x) => x.textContent.trim()), answers: p.querySelectorAll('.wz-tutor-msg-tutor').length, read: p.querySelector('[data-read-said]')?.textContent ?? null, status: [...p.querySelectorAll('.wz-tutor-convo-status')].map((x) => x.textContent.trim()), retry: !!p.querySelector('.wz-tutor-retry'), box: p.querySelector('.wz-tutor-convo-input')?.value ?? null } : null; })()");
-    const sent = () => ev("fetch('/api/_state').then((r) => r.json()).then((s) => { const d = s.lastTutorChatBody?.delta; return { delta: d === undefined ? null : d, count: s.tutorChatCount }; })");
+    const panel = () => { return ev("(() => { const p = document.querySelector('.wz-tutor-convo'); return p ? { asked: [...p.querySelectorAll('.wz-tutor-msg-writer')].map((x) => x.textContent.trim()), answers: p.querySelectorAll('.wz-tutor-msg-tutor').length, read: p.querySelector('[data-read-said]')?.textContent ?? null, status: [...p.querySelectorAll('.wz-tutor-convo-status')].map((x) => x.textContent.trim()), retry: !!p.querySelector('.wz-tutor-retry'), box: p.querySelector('.wz-tutor-convo-input')?.value ?? null } : null; })()"); };
+    const sent = () => { return ev("fetch('/api/_state').then((r) => r.json()).then((s) => { const d = s.lastTutorChatBody?.delta; return { delta: d === undefined ? null : d, count: s.tutorChatCount }; })"); };
     const ask = async (q, wait = 1500) => { await ev("document.querySelector('.wz-tutor-convo-input').focus()"); if (q) await app.type(q); await sleep(150); await app.key('Enter'); await sleep(wait); };
 
     await open('wr-long');
@@ -47,7 +47,7 @@ try {
     ok('W1 a long Page, first ask: it says how many of the last words were read', /^It read the last [\d,]+ words of this Page\.$/.test(p.read || '') && Math.abs(said - words) <= 60 && words > 2000 && words < 4000, { read: p.read, words });
     await ask('And the opening?');
     p = await panel(); s = await sent();
-    ok('W2 nothing new written: no word of the Page goes, and it says so', s.delta === null && p.read === 'It read only your question: nothing on the Page is new.', { read: p.read, delta: s.delta && s.delta.slice(0, 60) });
+    ok('W2 nothing new written: no word of the Page goes, and it says so', s.delta === null && p.read === 'Nothing on this Page is new since it last read.', { read: p.read, delta: s.delta && s.delta.slice(0, 60) });
     await ev("(() => { const el = document.querySelector('.forward-only-editor'); el.focus(); const sel = getSelection(); sel.selectAllChildren(el); sel.collapseToEnd(); })()");
     await app.type(' One more line for the end.'); await sleep(900);
     await ask('Does the new line help?');
@@ -62,7 +62,7 @@ try {
     // the signal hangs: the ask goes out and nothing comes back
     await ev('window.__wrizoAskWaitMs = 3000; null');
     await app.cdp('Network.enable');
-    const net = (latency) => app.cdp('Network.emulateNetworkConditions', { offline: false, latency, downloadThroughput: -1, uploadThroughput: -1 });
+    const net = async (latency) => { await app.cdp('Network.emulateNetworkConditions', { offline: false, latency, downloadThroughput: -1, uploadThroughput: -1 }); };   // (braces of its own: item141 reads a helper by them)
     await net(600000);
     await ask('Where does it sag?', 800);
     const waiting = await panel();
