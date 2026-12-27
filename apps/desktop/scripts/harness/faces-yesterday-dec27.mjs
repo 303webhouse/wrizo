@@ -3,6 +3,7 @@
 //   Y2 in Whole everybody has a line of words under their feet, and the one being changed at the picture's foot; it goes when she changes their clothes
 //   Y3 Yesterday's clothes stand under their decades, All Fifty Years last, with the years small under a name
 //   Y4 a wolf has a Fur Color of its own and no Hair Color; kept, the Card holds it
+//   Y6 the line stands on the picture's own ground: no plate (6:45 am)
 //   Y5 Keep is a filled press, Roll plain beside it, and a chosen heading keeps its line (6:26 am)
 // Run: node scripts/harness/faces-yesterday-dec27.mjs (from apps/desktop, after the web build). WS_FRAMES=<dir> writes its pictures.
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const checks = [], EXPECTED = 5;
+const checks = [], EXPECTED = 6;
 const ok = (name, pass, got) => { checks.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got).slice(0, 900)}`}`); };
 const T = '2026-04-01T00:00:00.000Z';
 const boxes = [{ id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: T, cardKindDef: { id: 'person', name: 'Person', fields: [{ id: 'portrait', name: 'Portrait', type: 'link' }] } },
@@ -57,6 +58,8 @@ await withHarness(async (app) => {
   await pressAt('[data-faces-person="1"]', 1500);
   const big = await ev("document.querySelector('[data-faces-line]')?.textContent ?? null");
   await frame('one-line-1366');
+  const plate = await ev("(() => { const s = getComputedStyle(document.querySelector('[data-faces-line]')); return { fill: s.backgroundColor, ink: s.color }; })()");
+  ok('Y6: the line stands on the picture\'s own ground, no plate', plate.fill === 'rgba(0, 0, 0, 0)' && plate.ink !== plate.fill, plate);
   const clear = await ev("(() => { const l = document.querySelector('[data-faces-line]')?.getBoundingClientRect(), s = document.querySelector('[data-faces-big]').getBoundingClientRect(); return !!l && l.bottom <= s.top + s.height * 0.3; })()");
   await pressAt('[data-faces-part="top"]', 2000);
   const lists = await ev("({ kinds: [...document.querySelectorAll('[data-faces-sort]')].map((b) => b.textContent), years: [...document.querySelectorAll('[data-faces-pick] .wz-faces-years')].map((x) => x.textContent).slice(0, 4) })");

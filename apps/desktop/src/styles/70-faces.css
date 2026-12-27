@@ -49,7 +49,7 @@
 /* (in the walk the person stands above their line) */
 .wz-faces-stand{ position:absolute; inset:0 0 34px 0; }
 .wz-faces-stand > canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
-.wz-faces-line{ position:absolute; left:4px; right:4px; bottom:2px; font-size:calc(var(--sz-menu-row-words) - 3px); line-height:1.25; text-align:center; color:#1A2233; background:rgba(251,247,236,.88); border-radius:var(--faces-r); padding:2px 6px; pointer-events:none; }
+.wz-faces-line{ position:absolute; left:4px; right:4px; bottom:2px; font-size:calc(var(--sz-menu-row-words) - 3px); line-height:1.25; text-align:center; color:var(--ink-on-paper); padding:2px 6px; pointer-events:none; }   /* the words on the picture's own ground: no plate (Fable, Dec 27, 6:45 am) */
 /* (beside their head, not over their shoes; the press hint has the other corner) */
 .wz-faces .wz-faces-stage .wz-faces-line{ left:auto; right:10px; top:10px; bottom:auto; max-width:42%; text-align:right; padding:5px 10px; }
 /* the five decades stand under the worlds */
