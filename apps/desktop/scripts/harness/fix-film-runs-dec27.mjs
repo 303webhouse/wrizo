@@ -57,7 +57,7 @@ try {
     const window_ = () => ev(`(() => { const d = document.querySelector('[data-export-window]'), s = d?.querySelector('[data-export-sheet="pdf"]'); return { way: d?.getAttribute('data-way') ?? null, says: d?.textContent ?? '', sheet: s ? [...s.querySelectorAll('text')].map((t) => t.textContent).join(' | ') : '' }; })()`);
     const up = await openWindow(); await sleep(600);
     const w = await window_(); await shot('film-export-window');
-    ok('F3a the Export window says 3 pages, and its first sheet holds both Sections\' words', up && /\b3 pages\b/i.test(w.says) && w.sheet.includes('ALPHA') && w.sheet.includes('BRAVO'), { up, way: w.way, says: w.says.slice(0, 300), sheet: w.sheet.slice(0, 300) });
+    ok('F3a the Export window says 3 pages, and its first sheet holds both Sections\' words', up && /\b3 pages(?![a-z])/i.test(w.says) && w.sheet.includes('ALPHA') && w.sheet.includes('BRAVO'), { up, way: w.way, says: w.says.slice(0, 300), sheet: w.sheet.slice(0, 300) });
     await ev("window.__blobs.length = 0; document.querySelector('[data-export-quick=\"pdf-script\"]')?.click(); true");
     await soft("window.__blobs.some((x) => x.type.startsWith('application/pdf'))", 40000);
     const sheets = await ev("(async () => { const x = window.__blobs.filter((q) => q.type.startsWith('application/pdf')).pop(); if (!x) return -1; return (new TextDecoder('latin1').decode(await x.arrayBuffer()).match(/\\/Type \\/Page\\b(?!s)/g) ?? []).length; })()");
@@ -66,7 +66,7 @@ try {
     // F4: this Section alone
     await ev("document.querySelector('[data-export-way=\"pdf-page\"] .wz-export-pick')?.click(); true"); await sleep(1800);
     const one = await window_();
-    ok('F4 the PDF of this Section alone: two sheets, as her Page has, and none of the first Section\'s words', one.way === 'pdf-page' && /\b2 pages\b/i.test(one.says) && one.sheet.includes('BRAVO') && !one.sheet.includes('ALPHA'), { way: one.way, says: one.says.slice(0, 300), sheet: one.sheet.slice(0, 300) });
+    ok('F4 the PDF of this Section alone: two sheets, as her Page has, and none of the first Section\'s words', one.way === 'pdf-page' && /\b2 pages(?![a-z])/i.test(one.says) && one.sheet.includes('BRAVO') && !one.sheet.includes('ALPHA'), { way: one.way, says: one.says.slice(0, 300), sheet: one.sheet.slice(0, 300) });
     await app.keyCombo('Escape'); await sleep(700);
 
     // F5: the Scenes tab's pages, in her Front menu
@@ -87,8 +87,8 @@ try {
         const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round(10 * (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) / 10; };
         const sheet = document.querySelector('.script-sheet'), above = sheet.querySelector('.wz-script-above'), own = sheet.querySelector('.script-el[data-doc-index]');
         if (!above || !own) return { look: '${theme} ${room}', none: true };
-        const paper = getComputedStyle(sheet).backgroundColor;
-        return { look: '${theme} ${room}', above: ratio(getComputedStyle(above).color, paper), hers: ratio(getComputedStyle(own).color, paper), seen: getComputedStyle(above).opacity }; })()`));
+        let ground = sheet; while (ground && /rgba\\(.*, 0\\)|transparent/.test(getComputedStyle(ground).backgroundColor)) ground = ground.parentElement;\n        const paper = getComputedStyle(ground ?? document.body).backgroundColor;
+        return { look: '${theme} ${room}', above: ratio(getComputedStyle(above).color, paper), hers: ratio(getComputedStyle(own).color, paper), seen: getComputedStyle(above).opacity, raw: [paper, getComputedStyle(above).color, getComputedStyle(own).color] }; })()`));
       await shot(`film-above-${theme}-${room}`);
     }
     console.log('inks ' + JSON.stringify(inks));
