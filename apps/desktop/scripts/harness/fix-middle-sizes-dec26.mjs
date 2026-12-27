@@ -5,6 +5,7 @@
 //   M2  with each Front menu, each Back menu and each list of the rail her letters keep that size
 //   M3  no menu and no tab covers a letter of hers
 //   M4  shut again, the Page stands where it stood
+//   M12 at 1366 and wider a Front or Back menu's icons stand flush against the sheet, never on it; at 1280 the Front menu's (Fable, Dec 27, 1:30)
 //   M11 the opening notice stands 220 wide (her words allowing) and on no letter
 //   M10 nothing on the desk has to be dragged sideways
 //   M9  turning the tablet (1180 x 820 to 820 x 1180 and back) keeps her Page, her caret's line in sight and her letters
@@ -57,7 +58,9 @@ const LOOK = `(() => {
   // the notice a look shows on its first opening: how wide it stands, and whether it lies on a letter
   const nb = document.querySelector('.wz-mode-notice'), nr = nb && seen(nb);
   const note = nr ? { w: Math.round(nr.width), right: Math.round(nr.right), words: Math.round(Math.max(0, ...letters.map((l) => l.right))), over: letters.some((l) => l.left < nr.right - 1 && l.right > nr.left + 1 && l.top < nr.bottom - 1 && l.bottom > nr.top + 1) } : null;
-  return { note, wide, on, lost, px: Math.round(parseFloat(getComputedStyle(row).fontSize) * k * 100) / 100, page: [Math.round(p.left), Math.round(p.top), Math.round(p.width)], over,
+  // the icons that stand ON her sheet while a menu is open (they stand beside it, flush, where the window has the room)
+  const laid = panels.length ? [...document.querySelectorAll('.wz-pgedge button')].map(seen).filter(Boolean).filter((r) => Math.min(r.right, p.right) - Math.max(r.left, p.left) > 2).map((r) => Math.round(r.left) + '-' + Math.round(r.right)) : [];
+  return { laid, note, wide, on, lost, px: Math.round(parseFloat(getComputedStyle(row).fontSize) * k * 100) / 100, page: [Math.round(p.left), Math.round(p.top), Math.round(p.width)], over,
     open: !!document.querySelector('.wz-sliver-panel[data-open="true"], .wz-tutor-panel[data-open="true"], .wz-cascade-panel:not([data-visible="false"])') };
 })()`;
 const SHUT = "(() => { for (const s of ['.wz-sliver-grip[aria-expanded=\"true\"]', '.wz-tutor-grip[aria-expanded=\"true\"]']) document.querySelector(s)?.click(); document.querySelector('[data-reorg-rail] [data-category][aria-pressed=\"true\"]')?.click(); })(); true";
@@ -107,7 +110,8 @@ try {
         await ev(SHUT); await sleep(700);
       }
       const many = Object.keys(open).length;
-      const small = Object.fromEntries(Object.entries(open).filter(([, s]) => !rest || Math.abs(s.px - rest.px) > 0.05).map(([n, s]) => [n, s.px]));
+      //> (FIX; Fable, Dec 27, 1:30 and 1:59: a Front or Back menu may have the sheet painted up to three hundredths smaller where that makes it stand whole beside it. As it stood:) const small = Object.fromEntries(Object.entries(open).filter(([, s]) => !rest || Math.abs(s.px - rest.px) > 0.05).map(([n, s]) => [n, s.px]));
+      const small = Object.fromEntries(Object.entries(open).filter(([n, s]) => !rest || (n.startsWith('list ') ? Math.abs(s.px - rest.px) > 0.05 : s.px < rest.px * 0.97 - 0.02 || s.px > rest.px + 0.05)).map(([n, s]) => [n, s.px]));
       ok(`${at} M2 her letters keep their size under every menu and list (${many} opened)`, many >= 10 && Object.keys(small).length === 0, { rest: rest?.px, small, many });
       const covered = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.over.length).map(([n, s]) => [n, s.over]));
       ok(`${at} M3 no menu and no tab covers a letter`, Object.keys(covered).length === 0, covered);
@@ -116,6 +120,8 @@ try {
       const sideways = Object.fromEntries(Object.entries({ rest, ...open }).filter(([, s]) => s && s.wide.length).map(([n, s]) => [n, s.wide]));
       ok(`${at} M10 nothing on the desk has to be dragged sideways`, Object.keys(sideways).length === 0, sideways);
       if (rest?.note) { notes += 1; ok(`${at} M11 the opening notice stands 220 wide where her words leave it, and on no letter`, !rest.note.over && (rest.note.w >= 200 || rest.note.words + 216 > w), rest.note); }
+      // M12: at 1366 and wider the sheet stands whole beside a Front or Back menu; at 1280 beside the Front one
+      if (!finger) { const on = Object.fromEntries(Object.entries(open).filter(([n, s]) => !n.startsWith('list ') && (w >= 1366 || ['text', 'sections', 'names', 'ink', 'figures'].includes(n)) && s.laid.length).map(([n, s]) => [n, s.laid])); ok(`${at} M12 the open menu's icons stand flush against the sheet, never on it`, Object.keys(on).length === 0, on); }
       const back = await ev(LOOK);
       ok(`${at} M4 shut again, the Page stands where it stood`, !!back && !!rest && J(back.page) === J(rest.page) && back.px === rest.px, { rest: rest?.page, back: back?.page });
     }
