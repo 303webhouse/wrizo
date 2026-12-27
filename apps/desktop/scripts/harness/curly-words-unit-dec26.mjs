@@ -76,7 +76,7 @@ const loose = (file, text, want) => {
 const outsideRead = OUTSIDE.map(([f, want]) => loose(f, fs.readFileSync(path.join(DESKTOP, f), 'utf8'), want));
 const outsideBad = outsideRead.flatMap((r) => r.found);
 ok('CW4: the deck questions, the Sections’ questions and the walk’s step names hold no straight mark', outsideBad.length === 0 && outsideRead.every((r) => r.read > 20), [outsideBad.length, outsideRead.map((r) => r.read), ...outsideBad.slice(0, 4)]);
-ok('CW4 reads them: one straight mark put back is seen', loose('x.ts', "export const Q = { a: 'What isn\'t here?' };", () => true).found.length === 1, null);
+ok('CW4 reads them: one straight mark put back is seen', loose('x.ts', 'export const Q = { a: "What isn\'t here?" };', () => true).found.length === 1, null);
 
 // ---- CW2, CW3: the two searches, on the app's own list of presets and structures
 let n = 0;

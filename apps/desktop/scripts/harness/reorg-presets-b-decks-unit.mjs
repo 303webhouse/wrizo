@@ -194,7 +194,9 @@ const MUTANTS = [
   ['the Timeline sits in The Academy', 'REG', 'decks/library/timeline.ts', (t) => t.replace("room: 'fiction'", () => "room: 'academy'")],
   ['a dealt Event is not numbered', 'DEAL', 'decks/library/timeline.ts', (t) => t.replace('`${TITLE} (${i + 1})`', () => '`${TITLE}`')],
   ['a deck\'s question is reworded', 'WORDS', 'decks/content.ts', (t) => t.replace('What happened, when, and who knows about it?', () => 'What happened?')],
-  ['a deck\'s example is cut', 'WORDS', 'decks/content.ts', (t) => t.replace(" Only the foreman knows it won't reopen.", () => '')],
+  ['a deck\'s example is cut', 'WORDS', 'decks/content.ts', (t) => t.replace(" Only the foreman knows it won’t reopen.", () => '')],
+  // SUPERSEDED (PRESETS-B, Dec 26: the deck's own words are curly). As it stood:
+  //> ['a deck\'s example is cut', 'WORDS', 'decks/content.ts', (t) => t.replace(" Only the foreman knows it won't reopen.", () => '')],
   ['Memory Map deals one too many', 'DEAL', 'decks/library/memoryMap.ts', (t) => t.replace("if (answers.count === 'seven') return 7;", () => "if (answers.count === 'seven') return 8;")],
   ['Narrow My Question loses its last card', 'DEAL', 'decks/library/narrowMyQuestion.ts', (t) => t.replace("  ['find-out', deskTerm('deckNarrowMyQuestionFindOutTitle')],\n", () => '')],
   ['the cards of a row all sit in the first column', 'PAGE', 'decks/library/rowSlots.ts', (t) => t.replace('x: colX(i, n, marginX, gap)', () => 'x: colX(0, n, marginX, gap)')],
