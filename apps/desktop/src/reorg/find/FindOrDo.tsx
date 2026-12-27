@@ -25,7 +25,7 @@ import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { wantCard } from '../cardJump';
 import { FIND_TOOLS, nearTool, type FindIcon, type FindTool } from './findTools';
-import { kindAsked, presetFinds, saidWhole } from './findPresets';
+import { kindAsked, presetFinds, saidWhole, toolWordsOf } from './findPresets';
 import { guideAsked, PAPER_IN, paperAsked, type PaperStyle } from './findPapers';
 import { typeOfPage } from '../styleHold';
 import { menuTypeOf, setDocSetting, styleGuideOf } from '../docSettings';
@@ -214,7 +214,7 @@ export function FindOrDo() {
   const library = useMemo(() => newList(t), [t]);
   const presets = open ? presetFinds(library, word) : [];
   // she named a kind of writing: it stands first, and a tool stands under it only where it says her whole word
-  const kind = open && word.length >= 2 && kindAsked(library, word, new Set(FIND_TOOLS.flatMap((x) => [t(x.word).toLowerCase(), ...x.everyday])));
+  const kind = open && word.length >= 2 && kindAsked(library, word, toolWordsOf(FIND_TOOLS.map((x) => ({ name: t(x.word), everyday: x.everyday }))));
   const names = presets.length ? newNames(library) : {};
   const paper = open ? paperAsked(word) : null;   // "mla": a paper already in that style (findPapers.ts)
   const pageType = at_ ? typeOfPage(at_.id) : null;
@@ -291,12 +291,13 @@ export function FindOrDo() {
   const toolAt = (x: FindTool): number => (word.length < 2 ? -1 : t(x.word).toLowerCase().indexOf(word));
   interface Line { key: string; icon: ReactNode; label: ReactNode; where: string; go: () => void }
   const kindOfPreset = (x: LibraryItem): FindIcon => (x.kind === 'deck' ? 'board' : x.kind === 'structure' ? 'check' : 'page');
-  const hers = { head: t(word.length < 2 ? 'reorgRecent' : 'findInWork'), lists: [[
-    ...named.map((n): Line => ({ key: n.key, icon: <Kind of={n.kind} />, label: <Marked text={n.name} at={n.at ?? -1} len={word.length} />, where: word.length < 2 ? `${n.where}, ${oneWords.when(n.changed)}` : n.where, go: () => goNamed(n) })),
+  const namedLine = (n: (typeof named)[number]): Line => ({ key: n.key, icon: <Kind of={n.kind} />, label: <Marked text={n.name} at={n.at ?? -1} len={word.length} />, where: word.length < 2 ? `${n.where}, ${oneWords.when(n.changed)}` : n.where, go: () => goNamed(n) });
+  const outOf: Line[] = [
     ...work.map((f): Line => ({ key: f.key, icon: <Icon of={f.kind === 'page' ? 'book' : 'card'} />, label: <Marked text={f.text} at={f.at} len={f.len} />, where: f.begun ? `${t('olShelf')}, ${dayWord(f.begun, t)}` : f.where, go: () => goWork(f) })),
     // more than these hold it: Search has them all, in every Project and on the Shelf (Fable, Dec 26)
     ...(work.some((f) => f.more) ? [{ key: 'see-all', icon: <Icon of="find" />, label: t('findSeeAll').replace('{word}', () => q.trim()), where: '', go: () => seeAll(q.trim()) } as Line] : []),
-  ]] };
+  ];
+  const hers = { head: t(word.length < 2 ? 'reorgRecent' : 'findInWork'), lists: [[...named.map(namedLine), ...outOf]] };
   const paperName = paper ? t('findPaperIn').replace('{preset}', library.find((x) => x.kind === 'preset' && x.id === PAPER_IN[paper])?.name ?? '').replace('{guide}', t(GUIDE_WORD[paper])) : '';
   const toolRows = tools.map((x): Line => ({ key: x.id, icon: <Icon of={x.icon} />, label: <Marked text={t(x.word)} at={toolAt(x)} len={word.length} />, where: x.home.map((h) => t(h)).join(', '), go: () => goTool(x) }));
   const todo = { head: t('findToDo'), lists: [
@@ -308,7 +309,11 @@ export function FindOrDo() {
   ] };
   // the first row is what Enter opens. Hers stand first, but where a tool goes by what she typed and nothing of hers has a word that begins so ("ink", in "think"), the tool does (Fable, Dec 26)
   const begins = named.some((n) => (n.near ?? 0) < 3) || work.some((f) => f.at === 0 || !/[\p{L}\p{N}]/u.test(f.text[f.at - 1]!));
-  const groups = (kind || (!begins && word.length >= 2 && tools[0] && near(tools[0]) === 0) ? [todo, hers] : [hers, todo]).map((g) => ({ ...g, lists: g.lists.filter((l) => l.length) })).filter((g) => g.lists.length);
+  // what is hers BY NAME stands first, always (Fable, Dec 26, 11:18 pm): a name with a word that begins so, then the kinds she may have meant and our tools, then the rest of hers, lines out of her Pages with it
+  const mine = named.filter((n) => (n.near ?? 0) < 3);
+  const order = kind && mine.length ? [{ head: hers.head, lists: [mine.map(namedLine)] }, todo, { head: hers.head, lists: [[...named.filter((n) => !mine.includes(n)).map(namedLine), ...outOf]] }]
+    : kind || (!begins && word.length >= 2 && tools[0] && near(tools[0]) === 0) ? [todo, hers] : [hers, todo];
+  const groups = order.map((g) => ({ ...g, lists: g.lists.filter((l) => l.length) })).filter((g) => g.lists.length);
   const lines = groups.flatMap((g) => g.lists.flat()), rows = lines.length;
   const row = (l: Line): ReactNode => { const i = lines.indexOf(l); return (
     <li key={l.key} role="option" aria-selected={i === at} id={`wz-find-${i}`} className="wz-find-row" data-find-row={l.key} onMouseMove={() => setAt(i)} onClick={() => l.go()}>
@@ -342,7 +347,7 @@ export function FindOrDo() {
         </label>
         <div className="wz-find-body">
           {groups.map((g, n) => (
-            <Fragment key={g.head}>
+            <Fragment key={`${g.head}-${n}`}>
               <h3 className="wz-find-head">{g.head}</h3>
               {g.lists.map((l, k) => <ul key={k} role="listbox" id={n + k ? undefined : 'wz-find-list'}>{l.map(row)}</ul>)}
             </Fragment>

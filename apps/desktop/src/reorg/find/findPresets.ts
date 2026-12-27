@@ -32,8 +32,11 @@ export function presetFinds(items: readonly LibraryItem[], word: string, most = 
   return items.map((x) => [x, rankOf(x, looks)] as const).filter(([, r]) => r < 6).sort((a, b) => a[1] - b[1]).slice(0, most).map(([x]) => x);
 }
 
+/** Every word a tool goes by: its name, each word of its name ("script" is New Script's), and its everyday words. */
+export const toolWordsOf = (tools: readonly { name: string; everyday: readonly string[] }[]): Set<string> => new Set(tools.flatMap((x) => [x.name.toLowerCase(), ...x.name.toLowerCase().split(/\s+/), ...x.everyday]));
+
 // A KIND OF WRITING STANDS FIRST (Fable, Dec 26, 10:49 pm): when what she typed names one, above our tools and above lines of her own. It names one when it is a Page preset's name, or a name people use for it,
-// typed whole; a word of the sheet's counts too, but not where a tool goes by that very word ("sources").
+// typed whole; a word of the sheet's counts too, but not where a tool goes by that very word ("sources", "script").
 export function kindAsked(items: readonly LibraryItem[], word: string, toolWords: ReadonlySet<string>): boolean {
   const looks = looksOf(word), top = presetFinds(items, word, 1)[0];
   if (!top) return false;

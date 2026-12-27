@@ -92,7 +92,10 @@ function suite(src) {
     const groups = {};
     for (const p of k.PRESETS) groups[p.group] = (groups[p.group] || 0) + 1;
     const orderOk = ['academic', 'business', 'web', 'creative'].every((g) => {
-      const ids = k.PRESETS.filter((p) => p.group === g).map((p) => p.id);
+      // SUPERSEDED (PRESETS-B, Dec 26: the seven we lacked stand after the waves; Fable, 10:49 pm). As it stood:
+      //> const ids = k.PRESETS.filter((p) => p.group === g).map((p) => p.id);
+      const LACKED = ['obituary', 'business-plan', 'monologue', 'sermon', 'picture-book', 'wedding-vows', 'annotated-bibliography'];
+      const ids = k.PRESETS.filter((p) => p.group === g && !LACKED.includes(p.id)).map((p) => p.id);
       const waveAt = ids.map((id, i) => (SHEET.some((s) => s.id === id) ? i : -1)).filter((i) => i >= 0);
       const firstAt = ids.findIndex((id) => FIRST38.includes(id) && !FIRST38.slice(0, 18).includes(id));
       return waveAt.every((i, j) => i === ids.length - waveAt.length + j) && (firstAt < 0 || firstAt < ids.length - waveAt.length);

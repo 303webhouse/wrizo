@@ -67,7 +67,7 @@ const SEVEN = ['obituary', 'business-plan', 'monologue', 'sermon', 'picture-book
 
 async function load(mutate) {
   const r = await build({
-    stdin: { contents: "export { newList, newSearch } from './reorg/newWindow/newList'; export { presetFinds, kindAsked, saidWhole } from './reorg/find/findPresets'; export { FIND_TOOLS } from './reorg/find/findTools'; export { ASKED_PRESETS } from './reorg/find/askedNames'; export { PRESETS } from './reorg/docKinds'; export { SECTION_ASKS } from './reorg/sectionAsks'; export { PRESET_NOTES } from './reorg/presetNotes'; export { PRESET_TYPE } from './reorg/pageTypes'; export { CANONICAL_CHROME } from './store/lexicon/canonical/chrome'; export { CANONICAL_DECKS } from './store/lexicon/canonical/decks';", resolveDir: SRC, loader: 'ts' },
+    stdin: { contents: "export { newList, newSearch } from './reorg/newWindow/newList'; export { presetFinds, kindAsked, saidWhole, toolWordsOf } from './reorg/find/findPresets'; export { FIND_TOOLS } from './reorg/find/findTools'; export { ASKED_PRESETS } from './reorg/find/askedNames'; export { PRESETS } from './reorg/docKinds'; export { SECTION_ASKS } from './reorg/sectionAsks'; export { PRESET_NOTES } from './reorg/presetNotes'; export { PRESET_TYPE } from './reorg/pageTypes'; export { CANONICAL_CHROME } from './store/lexicon/canonical/chrome'; export { CANONICAL_DECKS } from './store/lexicon/canonical/decks';", resolveDir: SRC, loader: 'ts' },
     bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', jsx: 'automatic', nodePaths: [join(DESKTOP, 'node_modules')], loader: { '.css': 'empty', '.png': 'empty', '.svg': 'empty' },
     plugins: mutate ? [{ name: 'mutate', setup(b) { b.onLoad({ filter: /findPresets\.ts$/ }, (a) => ({ contents: mutate(lf(fs.readFileSync(a.path, 'utf8'))), loader: 'ts' })); } }] : [],
   });
@@ -77,7 +77,7 @@ async function load(mutate) {
 function laws(T) {
   const words = { ...T.CANONICAL_CHROME, ...T.CANONICAL_DECKS };
   const items = T.newList((k) => words[k] ?? k);
-  const toolWords = new Set(T.FIND_TOOLS.flatMap((x) => [String(words[x.word] ?? x.word).toLowerCase(), ...x.everyday]));
+  const toolWords = T.toolWordsOf(T.FIND_TOOLS.map((x) => ({ name: String(words[x.word] ?? x.word), everyday: x.everyday })));
   const a1 = PAIRS.filter(([ask, id]) => !(T.presetFinds(items, ask)[0]?.id === id && T.kindAsked(items, ask, toolWords))).map(([ask, id]) => `${ask} -> ${id}, not ${T.presetFinds(items, ask)[0]?.id ?? 'nothing'}`);
   const a2 = PAIRS.filter(([ask, id]) => T.newSearch(items, ask.replace(/^(how to write |help me write |i need |write )(a |an )?/, ''))[0]?.id !== id).map(([ask, id]) => `${ask} -> ${id}`);
   const seen = new Map(), twice = [], names = new Map(T.PRESETS.map((p) => [p.label.toLowerCase(), p.id]));
@@ -90,7 +90,7 @@ function laws(T) {
     }
     if (!T.PRESETS.some((p) => p.id === id)) twice.push(`no preset ${id}`);
   }
-  const taken = ['sources', 'timeline', 'title page', 'find', 'export'].filter((w) => T.kindAsked(items, w, toolWords));
+  const taken = ['sources', 'timeline', 'title page', 'find', 'export', 'script', 'screenplay'].filter((w) => T.kindAsked(items, w, toolWords));
   const pieces = T.saidWhole(['Typeface', 'lettering', 'letters'], 'letter') === true && T.saidWhole(['Typeface', 'lettering'], 'letter') === false && T.saidWhole(['Margins', 'paper size'], 'term paper') === false;
   const made = SEVEN.filter((id) => {
     const p = T.PRESETS.find((x) => x.id === id), asks = T.SECTION_ASKS[id], note = T.PRESET_NOTES?.[id];
