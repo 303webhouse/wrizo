@@ -5,6 +5,7 @@
 //   M2  with each Front menu, each Back menu and each list of the rail her letters keep that size
 //   M3  no menu and no tab covers a letter of hers
 //   M4  shut again, the Page stands where it stood
+//   M9  turning the tablet (1180 x 820 to 820 x 1180 and back) keeps her Page, her caret's line in sight and her letters
 //   M8  at rest her tabs stand against the Page, never on it
 //   M7  in a window under 700 px high the Page stands 28 px higher than it did
 //   M6  an open menu's icons stand beside it: on neither the menu nor outside the window
@@ -116,6 +117,18 @@ try {
       // (her Page's top as it stood, on 802c020eb: machina 108, Arbor 107, Flux 108, Nomad 114)
       ok(`[${theme} ${w} x ${h}] M7 28 px of the desk above the Page are hers`, g.page <= { machina: 80, plateau: 79, flux: 80, nomad: 86 }[theme] + 1, g);
       await shot(`middle-${theme}-${w}x${h}-short`);
+    }
+
+    // M9: turning the tablet keeps her Page, her line and her letters (the brief's number 5)
+    const AT_CARET = "(() => { const ed = document.querySelector('.desk-frame-stage .mode-page .forward-only-editor'); if (!ed) return null; const rows = [...ed.querySelectorAll('.wz-row')], sel = getSelection(), n = sel && sel.rangeCount && ed.contains(sel.anchorNode) ? sel.anchorNode : null, row = n ? rows.findIndex((r) => r === n || r.contains(n)) : -1, b = row >= 0 ? rows[row].getBoundingClientRect() : null, k = ed.getBoundingClientRect().width / ed.offsetWidth; return { hash: location.hash, row, seen: !!b && b.bottom > 0 && b.top < innerHeight, px: rows[0] ? Math.round(parseFloat(getComputedStyle(rows[0]).fontSize) * k * 100) / 100 : null, w: innerWidth, h: innerHeight }; })()";
+    const turn = async (w, h) => { await app.cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sleep(2200); return ev(AT_CARET); };
+    for (const theme of LOOKS) {
+      await begin(theme, 1180, 820, true);
+      const spot = await ev("(() => { const r = [...document.querySelectorAll('.desk-frame-stage .mode-page .forward-only-editor .wz-row')].filter((x) => x.textContent.trim().length > 20)[9]; r.scrollIntoView({ block: 'center' }); const b = r.getBoundingClientRect(); return [Math.round(b.left + 60), Math.round(b.top + 10)]; })()");
+      await sleep(700); await app.mouseMove(spot[0], spot[1]); await app.mouseDown(spot[0], spot[1]); await sleep(20); await app.mouseUp(spot[0], spot[1]); await sleep(900);
+      const side = await ev(AT_CARET), up = await turn(820, 1180); await shot(`middle-${theme}-820-turned`); const again = await turn(1180, 820); await shot(`middle-${theme}-1180-turned-back`);
+      console.log(`  TURN ${theme} ${J({ side, up, again })}`);
+      ok(`[${theme}] M9 turning the tablet keeps her Page, her line and her letters`, !!side && !!up && !!again && side.row >= 0 && up.hash === side.hash && again.hash === side.hash && up.row === side.row && again.row === side.row && up.seen && again.seen && up.px >= 14.5 && Math.abs(again.px - side.px) <= 0.05, { side, up, again });
     }
 
     // M5: what stands outside the middle sizes is what it was
