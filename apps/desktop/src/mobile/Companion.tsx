@@ -33,6 +33,7 @@ import { Blank } from './Blank';
 import { useBackCloses } from './backCloses';
 import { PhoneNote } from './PhoneNote';
 import { Peek } from './peeks';
+import { PhonePages } from './PhonePages';
 import { useSwipe, type SwipeTo } from './swipe';
 import { getNotePages, isNotePageId } from './notePages';
 import { openItems, PhoneOpen, type OpenItem } from './PhoneOpen';
@@ -520,6 +521,13 @@ function Notes({ t, words, waiting, onNew, onOpen }: { t: T; words: Words; waiti
 
 // ---- Library: Find, then Projects · Pages · Shelf, in the desk rail's order (Nick, Dec 4) ----
 function Library({ t, words, tab, anew }: { t: T; words: Words; tab: Tab; anew: boolean }): ReactNode {
+  // on the new phone: one screen, Pages (./PhonePages.tsx)
+  if (anew) return (
+    <>
+      <Head t={t} title={t('mobilePages')} back={false} />
+      <PhonePages t={t} words={words} onDoc={(id) => go(...toDoc(id))} onBoard={(id) => go(...toBoard(id))} onProject={(id) => go(...toProject(id))} empty={<Nothing t={t} make={() => go('write')} what="findNewPage" />} />
+    </>
+  );
   const tabs: Array<[Tab, DeskTermId]> = [['projects', 'mobileProjects'], ['docs', 'mobileDocs'], ['unfiled', 'mobileUnfiled']];
   return (
     <>
