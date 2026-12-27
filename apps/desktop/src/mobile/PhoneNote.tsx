@@ -8,6 +8,7 @@ import { getCurrentUser } from '../store/currentUser';
 import { getJournalEntry } from '../store/persistence';
 import { fileUrl } from '../store/files';
 import { Icon } from './icons';
+import { useBackCloses } from './backCloses';
 import { findMobileBoard, MOBILE_BOARD_NAME } from './mobileBoard';
 import { NOTE_KEY_PREFIX, type NotePhoto, type NoteTarget } from './noteQueue';
 import { PHOTO_NAME, redrawPhoto } from './photo';
@@ -41,6 +42,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, onBlank, qui
   useEffect(() => { if (was?.photo) void fileUrl(was.photo.file).then((url) => { if (url) setPicture(url); }); }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- the picture of the one she was on
   const [says, setSays] = useState<DeskTermId | null>(null);
   const [choosing, setChoosing] = useState(false);
+  const shutPlaces = useBackCloses(choosing, () => setChoosing(false));   // Back closes "Kept in" and the Note stays
   const something = !!text.trim() || !!picture;
   const now = useRef({ text, place, something });
   now.current = { text, place, something };
@@ -100,12 +102,12 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, onBlank, qui
   const desk = onDeskDoc(untitled);
   const deskPlaces = desk ? placesFor(desk.id) : null;
   const mobile = findMobileBoard();
-  const choose = (to: NoteTarget) => { setPlace(to); setChoosing(false); };
+  const choose = (to: NoteTarget) => { setPlace(to); if (choosing) shutPlaces(); };
 
   return (
     <div className="mc-note-screen">
       <div className="mc-note-top">
-        <button type="button" className="mc-note-kept" data-note-kept disabled={gonUp} aria-expanded={choosing} onClick={() => setChoosing((c) => !c)}><span>{t('mobileKeptIn').replace('{name}', where)}</span>{!gonUp && <Icon name="chevron" size={16} />}</button>
+        <button type="button" className="mc-note-kept" data-note-kept disabled={gonUp} aria-expanded={choosing} onClick={() => (choosing ? shutPlaces() : setChoosing(true))}><span>{t('mobileKeptIn').replace('{name}', where)}</span>{!gonUp && <Icon name="chevron" size={16} />}</button>
         {!gonUp && desk && deskPlaces && deskPlaces.kind !== 'none' && (
           <button type="button" className="mc-note-kept mc-note-desk" data-note-desk onClick={() => (deskPlaces.kind === 'one' ? choose({ kind: 'board', id: deskPlaces.board.id }) : setChoosing(true))}><Icon name="desk" size={16} /><span>{desk.name}</span></button>
         )}
@@ -115,7 +117,7 @@ export function PhoneNote({ t, untitled, notesName, fresh, onStood, onBlank, qui
       {says && <p role="alert" className="mc-note-says">{t(says)}</p>}
       <textarea data-note-text data-curls="" className="mc-note-words" autoFocus={!quiet} aria-label={t('mobileNoteLabel')} value={text} onChange={(e) => setText(e.target.value)} />
       {choosing && (
-        <div className="mc-note-places" role="dialog" aria-label={t('mobileSendTo')} onClick={(e) => { if (e.target === e.currentTarget) setChoosing(false); }} onKeyDown={(e) => { if (e.key === 'Escape') setChoosing(false); }}>
+        <div className="mc-note-places" role="dialog" aria-label={t('mobileSendTo')} onClick={(e) => { if (e.target === e.currentTarget) shutPlaces(); }} onKeyDown={(e) => { if (e.key === 'Escape') shutPlaces(); }}>
           <ul>
             <li><button type="button" data-note-place="journal" aria-pressed={place.kind !== 'board'} onClick={() => choose({ kind: 'unfiled' })}>{notesName}</button></li>
             {allBoardLines(untitled).filter((b) => b.id !== mobile && !b.plan).map((b) => (

@@ -4,13 +4,14 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { NomadDunes } from './NomadDunes';
+import { useBackCloses } from './backCloses';
 import { RowMark, type MarkName } from './rowMarks';
 
 /** THE NEW PHONE (Fable, Dec 26, 6:51 pm: Nick said yes) is built piece by piece behind the old screens until it is whole. Turn this to true then. Until then `?anew` in the address shows it. */
 export const ANEW_ON = false;
 export const anewOn = (): boolean => ANEW_ON || /[?&]anew(&|=|$)/.test(window.location.search);
 
-export type RowButton = { key: string; word: string; mark: MarkName; onPress: () => void; data?: Record<string, string>; className?: string };
+export type RowButton = { key: string; word: string; mark: MarkName; onPress: () => void; data?: Record<string, string>; className?: string; /** done in her very press (a phone opens its picker only so) */ now?: boolean };
 type MenuRow = { key: string; word: DeskTermId; mark: MarkName; onPress?: () => void; opens?: 'new' | 'open'; gap?: boolean };
 
 export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages, onSearch }: {
@@ -19,8 +20,10 @@ export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages,
   onNote: () => void; onPage: () => void; onNotes: () => void; onPages: () => void; onSearch: () => void;
 }): ReactNode {
   const [sub, setSub] = useState<'list' | 'new' | 'open' | null>(null);
-  const shut = () => setSub(null);
-  const go = (act: () => void) => { shut(); act(); };
+  // the phone's own Back closes the Menu, Open and New before it moves her anywhere (./backCloses.ts)
+  const leave = useBackCloses(sub !== null, () => setSub(null));
+  const shut = () => leave();
+  const go = (act: () => void) => leave(act);
   // Open's panel ends where the lit Open row begins, whatever shape the look gives the list
   const openPanel = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
@@ -65,11 +68,11 @@ export function PhoneRow({ t, buttons, recent, onNote, onPage, onNotes, onPages,
       <nav className="mc-row4" aria-label="Wrizo" data-row4>
         <i className="mc-beam" aria-hidden="true" />
         {buttons.map((b) => (
-          <button key={b.key} type="button" className={`mc-b4 ${b.className ?? ''}`} aria-label={b.word} title={b.word} {...b.data} onClick={() => { shut(); b.onPress(); }}>
+          <button key={b.key} type="button" className={`mc-b4 ${b.className ?? ''}`} aria-label={b.word} title={b.word} {...b.data} onClick={() => { if (b.now) { shut(); b.onPress(); } else go(b.onPress); }}>
             <span className="mc-fx"><RowMark name={b.mark} /></span><span className="mc-wd">{b.word}</span>
           </button>
         ))}
-        <button type="button" className={`mc-b4${sub ? ' mc-lit' : ''}`} data-menu aria-haspopup="menu" aria-expanded={!!sub} aria-label={t('mobileMenu')} title={t('mobileMenu')} onClick={() => setSub(sub ? null : 'list')}>
+        <button type="button" className={`mc-b4${sub ? ' mc-lit' : ''}`} data-menu aria-haspopup="menu" aria-expanded={!!sub} aria-label={t('mobileMenu')} title={t('mobileMenu')} onClick={() => { if (sub) shut(); else setSub('list'); }}>
           <span className="mc-fx"><RowMark name="menu" /></span><span className="mc-wd">{t('mobileMenu')}</span>
         </button>
       </nav>
