@@ -186,7 +186,9 @@ for (const k of ['NOTES', 'RULES', 'WIRING', 'ESCAPE']) ok(`${k} on the real pre
 const MUT = [
   ['the escape rule is gone from Machina', 'ESCAPE', 'css23', (t) => t.replace('.reorg-preset-note .wz-drawer-note-pop{ position:fixed;', () => '.reorg-preset-note .wz-drawer-note-pop{ position:absolute;')],
   ['the escape rule is gone from Arbor', 'ESCAPE', 'css25', (t) => t.replace('.reorg-preset-note .wz-drawer-note-pop{ position:fixed;', () => '.reorg-preset-note .wz-drawer-note-pop{ position:absolute;')],
-  ['the note is no longer kept inside the window', 'ESCAPE', 'note', (t) => t.replace('Math.max(EDGE, Math.min(b.left, window.innerWidth - w - EDGE))', () => 'b.left')],
+  // SUPERSEDED (PRESETS-B, Dec 27: the note stops at a scrolling list's inner edge; Fable, Dec 27, 4:20). As it stood:
+  //> ['the note is no longer kept inside the window', 'ESCAPE', 'note', (t) => t.replace('Math.max(EDGE, Math.min(b.left, window.innerWidth - w - EDGE))', () => 'b.left')],
+  ['the note is no longer kept inside the window', 'ESCAPE', 'note', (t) => t.replace('Math.max(EDGE, Math.min(b.left, Math.min(window.innerWidth - EDGE, innerRight(root)) - w))', () => 'b.left')],
   ['the note no longer flips above the button', 'ESCAPE', 'note', (t) => t.replace('top = Math.max(EDGE, b.top - 4 - h)', () => 'top = top')],
   ['a note\'s first line is changed', 'NOTES', 'chrome', (t) => t.replace('A bare page for one poem.', () => 'A page.')],
   ['the Poem is given an example', 'RULES', 'notes', (t) => t.replace('poem: { line:', () => "poem: { eg: 'reorgKindNoteMemoirEg', line:")],
