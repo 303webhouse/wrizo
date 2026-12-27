@@ -1,6 +1,7 @@
 // THE APP'S OWN WORDS ARE CURLY (Nick, Dec 26, 11:56; Fable, 3:11 pm). PURE and BROWSERLESS.
 //   CW1  no word the app says (src/store/lexicon) holds a straight quote or apostrophe, but the AI notices, left letter for letter
 //   CW4  the words written outside the lexicon (the deck questions, the Sections' questions, the walk's step names, page and server) hold none either; a Section's NAME, looked up by its letters, is left
+//   CW5  the two Studio notices that name a button (What’s Missing?, Who’s Missing?) write it as the button does
 //   CW2  a list of the app's names finds "The Hero’s Journey" for "heros journey" and "hero's", with either mark, and "freytags"
 //   CW3  Find or Do does too
 // Run: node scripts/harness/curly-words-unit-dec26.mjs   (from apps/desktop)
@@ -77,6 +78,17 @@ const outsideRead = OUTSIDE.map(([f, want]) => loose(f, fs.readFileSync(path.joi
 const outsideBad = outsideRead.flatMap((r) => r.found);
 ok('CW4: the deck questions, the Sections’ questions and the walk’s step names hold no straight mark', outsideBad.length === 0 && outsideRead.every((r) => r.read > 20), [outsideBad.length, outsideRead.map((r) => r.read), ...outsideBad.slice(0, 4)]);
 ok('CW4 reads them: one straight mark put back is seen', loose('x.ts', 'export const Q = { a: "What isn\'t here?" };', () => true).found.length === 1, null);
+
+// ---- CW5: a notice that names a button writes it as the button does (Fable, Dec 26, 8:57 pm)
+const studio = (text) => {
+  const got = {};
+  const visit = (n) => { if (ts.isPropertyAssignment(n) && ts.isStringLiteral(n.initializer)) got[n.name.getText()] ??= n.initializer.text; ts.forEachChild(n, visit); };
+  visit(ts.createSourceFile('s.tsx', text, ts.ScriptTarget.Latest, true));
+  return [['travelsMissing', 'missing'], ['travelsWho', 'who']].filter(([line, button]) => !got[line] || !got[button] || /["']/.test(got[line]) || !got[line].includes(got[button])).map(([line]) => line);
+};
+const feedback = fs.readFileSync(path.join(DESKTOP, 'src/reorg/backMenu/StudioFeedback.tsx'), 'utf8');
+ok('CW5: the two Studio notices that name a button write it as the button does, with no straight mark', studio(feedback).length === 0, studio(feedback));
+ok('CW5 reads them: one straight mark put back is seen', studio(feedback.split('this Board’s Cards').join("this Board's Cards")).includes('travelsMissing'), null);
 
 // ---- CW2, CW3: the two searches, on the app's own list of presets and structures
 let n = 0;

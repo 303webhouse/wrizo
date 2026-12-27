@@ -228,7 +228,9 @@ async function run(app, part) {
   await press('[data-studio-find]');
   // SUCCESSOR (TUTOR-B, Dec 24; File It, Nick's yes of 1:54 pm): the line names the button as it is called now. The old line, verbatim:
   // PARKED: ok('SC19 under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press Find. Only the Cards you add are kept.' && tMissing === "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.", { tFind, tMissing });
-  ok('SC19 [successor] under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press File It. Only the Cards you add are kept.' && tMissing === "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.", { tFind, tMissing });
+  // SUPERSEDED (PRESETS-B, Dec 26: Fable, 8:57 pm: the notice names the button as it reads, with curly marks). As it stood:
+  //> ok('SC19 [successor] under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press File It. Only the Cards you add are kept.' && tMissing === "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.", { tFind, tMissing });
+  ok('SC19 [successor] under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press File It. Only the Cards you add are kept.' && tMissing === "These Pages and this Board’s Cards go to DeepSeek, a company in China, when you press What’s Missing? Only the Cards you add are kept.", { tFind, tMissing });
   // SC4: not agreed yet
   await press('[data-studio-go]');
   await sleep(600);
