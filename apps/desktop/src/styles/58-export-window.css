@@ -118,10 +118,12 @@
 .wz-export-word [data-title-page] p{ text-indent:0; }
 .wz-export-word [data-title-page=''] p[style*='text-align:center']{ margin-top:32%; }
 .wz-export-word [data-title-page=''] p[style*='text-align:center'] ~ p[style*='text-align:center']{ margin-top:0; }
-.wz-export-setup :is([data-switch='exportWithStoryboard'], [data-switch='exportSubmission']) .wz-page-setup-label{ display:inline-flex; align-items:center; gap:8px; }
+.wz-export-setup :is([data-switch='exportWithStoryboard'], [data-switch='exportSubmission'], [data-switch='exportAloud']) .wz-page-setup-label{ display:inline-flex; align-items:center; gap:8px; }
 /* a Section's own settings stand in the column's place */
 .wz-export-backline{ padding:0; background:none; border:0; color:var(--text-mid); font:inherit; cursor:pointer; }
 .wz-export-lab{ display:block; font-size:var(--sz-menu-label); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
+/* More's two heads, Title and Section Names, set as the window's small heads with a little air above (Fable, Dec 27, 6:08): a head is not a row to press */
+.wz-export-setup .wz-export-more-head{ margin-top:12px; min-height:0; }
 .wz-export-section-name{ display:block; margin:20px 0 4px; font-size:calc(var(--sz-menu-row-words) + 3px); }
 .wz-export-section-panel h3{ margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--ink-border); }
 /* the file's own page, what there is to check, its name and the one button */
@@ -222,6 +224,9 @@
 .wz-export .wz-export-bx > [data-bx-line] + [data-bx-line]{ border-top:1px solid var(--ink-border); }
 .wz-export-bx b{ min-width:1.5em; }
 .wz-export-bx i{ margin-left:auto; font-style:normal; color:var(--text-mid); }
+/* what a line offers to do, filled (Fable: fills, no outlines) */
+.wz-export-bx .wz-export-bx-add{ flex:none; margin-left:auto; padding:3px 12px; border-radius:999px; background:color-mix(in srgb, var(--text-hi) 12%, transparent); font-style:normal; white-space:nowrap; }
+.wz-export .wz-export-bx > button:is(:hover, :focus-visible) .wz-export-bx-add{ background:color-mix(in srgb, var(--text-hi) 22%, transparent); }
 /* her world's one line (picture 12): a sentence, each count in it a press of its own */
 .wz-export .wz-export-bx > p.wz-export-bx-world[data-bx-line]{ display:block; padding:8px 0; line-height:1.9; }
 .wz-export .wz-export-bx-world button{ margin:0 -3px; padding:1px 3px; background:none; border:0; border-radius:3px; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--text-mid); cursor:pointer; }

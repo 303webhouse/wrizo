@@ -6,6 +6,7 @@
 //   TL5  "Under the Title" with an author: "by Ada Marsh" once, under the title
 //   TL6  a News Story: the Headline's words head the file once, in a heading; neither "Headline" nor the Doc's name is printed; no None, no line
 //   TL7  a letter with no name is not asked for one
+//   TL8  More's head "Title" is set as the window's small heads, with a little air above (L131; Fable, Dec 27, 6:08). Red on the tree before it
 // Red without it: all seven. Run: node scripts/harness/export-title-live-dec27.mjs (from apps/desktop, after pnpm build:web)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -115,6 +116,9 @@ try {
     const at = (by ?? []).findIndex((p) => p.text === NAME);
     ok('TL5 "Under the Title": "by Ada Marsh" once, under the title', at === 0 && by[1]?.text === 'by Ada Marsh' && by.filter((p) => /Ada Marsh/.test(p.text)).length === 1, by?.slice(0, 4));
 
+    const head = await ev(`(() => { const r = document.querySelector('${W} [data-format-row="title-head"]'), s = r?.querySelector('span'), l = document.querySelector('${W} [data-format-row="byline"] .wz-page-setup-label'); return s ? { words: s.textContent, upper: getComputedStyle(s).textTransform, size: parseFloat(getComputedStyle(s).fontSize), row: l ? parseFloat(getComputedStyle(l).fontSize) : null, air: parseFloat(getComputedStyle(r).marginTop) } : null; })()`);
+    ok('TL8 More\'s head "Title" is set as the window\'s small heads, with a little air above', !!head && head.words === 'Title' && head.upper === 'uppercase' && head.air >= 8 && head.size < head.row, head);
+
     await app.emulateDpr(1, 1366, 768); await sleep(900);
     await frame('title-row-1366');
     await app.emulateDpr(1, 2560, 1250); await sleep(900);
@@ -132,5 +136,5 @@ try {
     ok('TL7 a letter with no name is not asked for one', f.line === null, f);
   });
 } catch (e) { ok('the run ended', false, String((e && e.stack) || e).slice(0, 600)); }
-console.log(`EXPORT-TITLE-LIVE-DEC27 VERIFY: ${fails || count !== 7 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
-process.exitCode = fails || count !== 7 ? 1 : 0;
+console.log(`EXPORT-TITLE-LIVE-DEC27 VERIFY: ${fails || count !== 8 ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
+process.exitCode = fails || count !== 8 ? 1 : 0;

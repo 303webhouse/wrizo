@@ -1,6 +1,6 @@
 import { bookPageOf } from './docKinds';
 import { asTitleText, goesAsTitle, titleLine } from './headline';
-import { breaksBetween, herNames, takesHerTitle } from './sectionAsks';
+import { breaksBetween, herNames, sourcesOf, takesHerTitle } from './sectionAsks';
 import type { PageType } from './pageTypes';
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
@@ -25,7 +25,7 @@ import { copyText } from '../store/clipboard';
 import { recordShadow } from '../store/voiceWall';
 import { partsOfDoc } from './parts';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
-import { paperGuide, publicationText, chosenParts, wrapHtml, noteMarker, webPicks, type PaperGuide, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
+import { paperGuide, publicationText, chosenParts, wrapHtml, noteMarker, sourceHtml, webPicks, type PaperGuide, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
 import { attachKey, docAssetsOf, styleGuideOf, menuTypeOf } from './docSettings';
 import { lineNumbersOn } from './pageSetupScope';
 import { turnOf, verseNumbers } from '../store/verse';
@@ -207,6 +207,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
   const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
   const sections = rows.map((r) => getJournalEntry(r.id)), collection = isCollection(sections), book = bookDepth(sections, menuTypeOf(entryId));
   const counters: FigureCounters = { figure: 0, table: 0 };   // numbered through the whole piece, as on her screen
+  const sourced = sourcesOf(rows.map((r) => r.name), menuTypeOf(entryId) as PageType | null);   // an annotated bibliography's "Source 1", "Source 2"...
   const working = herNames(rows.map((r) => r.name), menuTypeOf(entryId) as PageType | null);   // a preset's working names (a letter's "Why Me"): no heading in a file until she picks where names stand
   const broken = breaksBetween(rows.map((r) => r.name), menuTypeOf(entryId) as PageType | null);   // (a Short Story's Parts, a Lyric or Collage Essay's Sections: the files set them apart)
   rows.forEach((r, i) => {
@@ -257,7 +258,9 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const files = exportPageFiles({ ...e, text: goes });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds || index ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
-    const web = prose ? markdownToHtml(files.src, { scenes: menuTypeOf(e.id) !== 'poem', verse: menuTypeOf(e.id) === 'poem' }) : '';   // (a poem keeps its own shape: its dividers as she set them)
+    const annot = prose && sourced(r.name);   // a source: its citation hangs and her note is set in under it (the web page here; Word, the PDF and the count by this mark)
+    const made = prose ? markdownToHtml(files.src, { scenes: menuTypeOf(e.id) !== 'poem', verse: menuTypeOf(e.id) === 'poem' }) : '';   // (a poem keeps its own shape: its dividers as she set them)
+    const web = annot ? sourceHtml(made, paper === 'mla' ? '1in' : '.5in') : made;
     // her Title Page is no prose, but its lines have places (at the left, at the right, in the middle), and a web page keeps them too
     const sheeted = isTitlePage(e) ? markdownToHtml(files.src) : '';   // ('' for an empty one: it still counts as holding nothing)
     parts.push({
@@ -271,6 +274,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       ...(tpl === 'bibliography' ? { hang: true, ownPage: true as const, endsPage: true as const } : {}),
+      ...(annot ? { annot: true as const } : {}),
       // a Poem keeps its stanzas whole in Word and the PDF, and carries its line numbers there where she has them on (store/verse.ts)
       ...(prose && menuTypeOf(e.id) === 'poem' ? { poem: true as const, ...(r.name.trim() && !working.has(r.name.trim().toLowerCase()) ? {} : { listed: poemLine(e.text ?? '') }), ...(lineNumbersOn(e.id) ? { verse: verseNumbers(files.src.replace(/\s+$/, '').replace(/^\u0003\d+\u0004$/gm, '')) } : {}) } : {}),
       // a FAQ's question, a story's or an essay's title: the contents call it by her first words (the heading they are, not the count)
