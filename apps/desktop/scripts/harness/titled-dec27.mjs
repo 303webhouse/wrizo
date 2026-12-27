@@ -2,7 +2,7 @@
 //   T1  a FAQ's "Question 1", Linked Stories' "Story 1" and a Memoir in Essays' "Essay 2" take her title: her first words there are its heading; a Resume's first Section too (her name)
 //   T2  a Page of her own with one "Story 1", and a Short Story's "Part 1", take no title
 //   T3  names that are only numbers stay out of a file (a Short Story's Parts, a Podcast's Segments, Story, Essay); "Chapter 1", "Part One" and "Verse 2" print
-//   T4  a file sets a Short Story's, a Lyric Essay's and a Collage Essay's Sections apart, and no other's
+//   T4  a file sets a Short Story's, a Lyric Essay's, a Collage Essay's and a Podcast's Sections apart, and no other's
 //   T5  a contents calls such a Section by her title, and leaves out a working name that has none
 //   T6  As a Submission takes the words of a Section whose name stays hers (it dropped them: a Personal Essay went out empty)
 // VERIFY: the verdict line at the foot (TITLED-DEC27 VERIFY). Run: node scripts/harness/titled-dec27.mjs   (from apps/desktop)
@@ -21,7 +21,9 @@ const ok = (name, pass, detail) => results.push({ name, pass: !!pass, detail });
 const EXPECTED = 6;
 
 try {
-  const r = await build({ stdin: { contents: "export * as A from './reorg/sectionAsks'; export { PRESETS, presetParts } from './reorg/docKinds'; export { PRESET_TYPE } from './reorg/pageTypes'; export { contentsRows } from './store/builtSources'; export { submissionParts } from './reorg/submissionOut';", resolveDir: SRC, loader: 'ts' },
+  // (submissionOut brings the writers of files with it: their workers and font addresses are vite's to load, and nothing here runs them)
+  const vites = { name: 'vites', setup(b) { b.onResolve({ filter: /\?(worker|url|raw|inline)/ }, (a) => ({ path: a.path, namespace: 'vites' })); b.onLoad({ filter: /.*/, namespace: 'vites' }, () => ({ contents: 'export default function none() {}', loader: 'js' })); } };
+  const r = await build({ plugins: [vites], stdin: { contents: "export * as A from './reorg/sectionAsks'; export { PRESETS, presetParts } from './reorg/docKinds'; export { PRESET_TYPE } from './reorg/pageTypes'; export { contentsRows } from './store/builtSources'; export { submissionParts } from './reorg/submissionOut';", resolveDir: SRC, loader: 'ts' },
     bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', jsx: 'automatic', nodePaths: [join(DESKTOP, 'node_modules')], loader: { '.css': 'empty', '.png': 'empty', '.svg': 'empty', '.woff': 'empty', '.woff2': 'empty', '.ttf': 'empty' } });
   const T = await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'));
   const names = (id) => T.presetParts(T.PRESETS.find((p) => p.id === id), 'none');
@@ -42,13 +44,13 @@ try {
 
   const apart = (id) => !!T.A.breaksBetween?.(names(id), type(id));
   const not = ['news-story', 'cover-letter', 'linked-stories', 'faq', 'novel'].filter(apart);
-  ok('T4 a file sets a Short Story\'s, a Lyric Essay\'s and a Collage Essay\'s Sections apart, and no other\'s', ['short-story', 'lyric-essay', 'collage-essay'].every(apart) && !not.length && !T.A.breaksBetween?.(['Part 4', 'My Own'], null), { not });
+  ok('T4 a file sets a Short Story\'s, a Lyric Essay\'s, a Collage Essay\'s and a Podcast\'s Sections apart, and no other\'s', ['short-story', 'lyric-essay', 'collage-essay', 'podcast-episode'].every(apart) && !not.length && !T.A.breaksBetween?.(['Part 4', 'My Own'], null), { not });
 
   const rows = T.contentsRows('toc', [{ id: 'toc', name: 'Contents', level: 0 }, { id: 'a', name: 'Story 1', level: 0, unsaid: true, bare: true, listed: 'The Ferry' }, { id: 'b', name: 'Story 2', level: 0, unsaid: true, bare: true }, { id: 'c', name: 'Acknowledgments', level: 0 }]);
   ok('T5 a contents calls a Section by her title, and leaves out a count with none', J(rows.map((x) => x.name)) === J(['The Ferry', 'Acknowledgments']), rows);
 
-  const went = T.submissionParts({ parts: [{ id: 'a', name: 'Section 1', unsaid: true, bare: true, html: 'x' }, { id: 'b', name: 'Map', bare: true, html: '' }, { id: 'c', name: 'Dedication', unsaid: true, bare: true, matter: 'dedication', html: 'x' }, { id: 'd', name: 'Chapter 1', html: 'x' }] }, null).map((p) => p.id);
-  ok('T6 As a Submission takes the words of a Section whose name stays hers, and still leaves a book\'s own pages and a picture', J(went) === J(['a', 'd']), went);
+  const went = T.submissionParts({ parts: [{ id: 'a', name: 'Section 1', unsaid: true, bare: true, html: 'x' }, { id: 'b', name: 'Map', bare: true, html: '' }, { id: 'c', name: 'Dedication', unsaid: true, bare: true, matter: 'dedication', html: 'x' }, { id: 'd', name: 'Chapter 1', html: 'x' }, { id: 'e', name: 'Front Matter', unsaid: true, bare: true, html: 'x' }] }, null).map((p) => p.id);
+  ok('T6 As a Submission takes the words of a Section whose name stays hers, and still leaves a book\'s own pages, its Front Matter and a picture', J(went) === J(['a', 'd']), went);
 } catch (e) { ok('the run ended', false, String(e?.stack || e).slice(0, 700)); }
 
 const fails = results.filter((r) => !r.pass).length, bad = fails || results.length !== EXPECTED;
