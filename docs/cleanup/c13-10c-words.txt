@@ -223,6 +223,11 @@ tutorDisclosureBodyV4@none=Nothing goes to the AI unless you press for it. An as
 tutorDisclosureBodyV4@plateau=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
 tutorDisclosureBodyV4@flux=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
 tutorDisclosureBodyV4@machina=Nothing goes to the AI unless you press for it. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file.
+# (TUTOR-B, Dec 26: "Only new writing was sent." did not say what was read; Fable 4:40 pm)
+tutorDeltaTruncated@none=It read the last {n} words of this Page.
+tutorDeltaTruncated@plateau=It read the last {n} words of this Page.
+tutorDeltaTruncated@flux=It read the last {n} words of this Page.
+tutorDeltaTruncated@machina=It read the last {n} words of this Page.
 # PRESETS-B, Dec 26 (Nick: curly quotes and apostrophes, the app's own words)
 deleteDialogDontAsk@none=Don’t ask me again
 deleteDialogDontAsk@plateau=Don’t ask me again

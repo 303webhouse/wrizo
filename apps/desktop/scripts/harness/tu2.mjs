@@ -240,8 +240,12 @@ await withHarness(async (app) => {
       body?.delta === text, JSON.stringify({ deltaLen: body?.delta?.length, expectedLen: text.length }));
     const truncatedLine = await app.evalJs("document.querySelector('.wz-tutor-convo-status')?.textContent ?? ''");
     const deltaTruncatedCanon = await lex(app, 'tutorDeltaTruncated');
-    ok('Cursor: under cap — the panel\'s own truncation line does NOT render (nothing was truncated)',
-      truncatedLine !== deltaTruncatedCanon, truncatedLine);
+    // SUPERSEDED (TUTOR-B, Dec 26; Fable 4:40 pm: under an answer the panel says what was read, on every answer). As it stood:
+    //> ok('Cursor: under cap — the panel\'s own truncation line does NOT render (nothing was truncated)',
+    //>   truncatedLine !== deltaTruncatedCanon, truncatedLine);
+    void deltaTruncatedCanon;
+    ok('Cursor: under cap [successor] — the line under the answer does not say only the end was read',
+      !/words of this Page\.$/.test(truncatedLine) && truncatedLine === await lex(app, 'tutorReadWhole'), truncatedLine);
   }
 
   // ==========================================================================
@@ -275,8 +279,11 @@ await withHarness(async (app) => {
       body?.delta?.slice(0, 80));
     const truncatedLine = await app.evalJs("document.querySelector('.wz-tutor-convo-status')?.textContent ?? ''");
     const deltaTruncatedCanon = await lex(app, 'tutorDeltaTruncated');
-    ok('Cursor: over cap — the panel\'s OWN quiet UI copy shows the SAME honesty, lexicon-routed (the writer\'s own twin of the model\'s header line)',
-      truncatedLine === deltaTruncatedCanon, truncatedLine);
+    // SUPERSEDED (TUTOR-B, Dec 26; Fable 4:40 pm: under an answer the panel says what was read, on every answer). As it stood:
+    //> ok('Cursor: over cap — the panel\'s OWN quiet UI copy shows the SAME honesty, lexicon-routed (the writer\'s own twin of the model\'s header line)',
+    //>   truncatedLine === deltaTruncatedCanon, truncatedLine);
+    ok('Cursor: over cap [successor] — the line under the answer says how many of the last words were read, lexicon-routed',
+      /^It read the last [\d,]+ words of this Page\.$/.test(truncatedLine) && truncatedLine.replace(/[\d,]+/, '{n}') === deltaTruncatedCanon, truncatedLine);
   }
 
   // ==========================================================================
@@ -311,8 +318,12 @@ await withHarness(async (app) => {
       !('delta' in (secondBody ?? {})) || secondBody.delta === undefined, JSON.stringify(secondBody));
     const statusAfter = await app.evalJs("document.querySelector('.wz-tutor-convo-status')?.textContent ?? ''");
     const deltaTruncatedCanon = await lex(app, 'tutorDeltaTruncated');
-    ok('Cursor: no new writing — no performed acknowledgment of absence (the truncation line, the ONLY delta-related UI copy, does not render either)',
-      statusAfter !== deltaTruncatedCanon, statusAfter);
+    // SUPERSEDED (TUTOR-B, Dec 26; Fable 4:40 pm: under an answer the panel says what was read, on every answer). As it stood:
+    //> ok('Cursor: no new writing — no performed acknowledgment of absence (the truncation line, the ONLY delta-related UI copy, does not render either)',
+    //>   statusAfter !== deltaTruncatedCanon, statusAfter);
+    void deltaTruncatedCanon;
+    ok('Cursor: no new writing [successor] — the line under the answer says it read only her question',
+      statusAfter === await lex(app, 'tutorReadNothingNew'), statusAfter);
     void pageId;
   }
 

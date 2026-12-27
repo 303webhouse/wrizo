@@ -1,0 +1,37 @@
+default 6: failure lines 85/85 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     NOVERDICT j6.mjs :: (no verdict — see /home/runner/work/_temp/suite/j6.mjs.default.txt)
+     FAIL m3.mjs :: ROWS-SHADOW VERIFY: PASS (42 renders checked, shadow == DOM on every one) ;; M3 VERIFY: FAIL — 2/7 failed
+     FAIL notes-s1.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; NOTES-S1 VERIFY: FAIL - 1/27 failed
+     NOVERDICT th1.mjs :: (no verdict — see /home/runner/work/_temp/suite/th1.mjs.default.txt)
+     FAIL visual-2-narrow-ink.mjs :: ROWS-SHADOW VERIFY: PASS (24 renders checked, shadow == DOM on every one) ;; VISUAL-2-NARROW-INK VERIFY: FAIL - 7/8 failed
+default 1: failure lines 86/86 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     FAIL flux-page-ink.mjs :: ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; FLUX-PAGE-INK VERIFY: FAIL - 1/32 failed
+default 2: failure lines 85/85 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     FAIL faint-text-sweep.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; FAINT-TEXT-SWEEP VERIFY: FAIL - 3/18 failed
+     FAIL fx9.mjs :: FX9 VERIFY: FAIL — 2/9 failed
+default 10: failure lines 85/85 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     NOVERDICT arrival-signin-walk.mjs :: (no verdict — see /home/runner/work/_temp/suite/arrival-signin-walk.mjs.default.txt)
+     FAIL cd2.mjs :: ROWS-SHADOW VERIFY: PASS (35 renders checked, shadow == DOM on every one) ;; CD2 VERIFY: FAIL — 1/53 failed
+     FAIL fx8.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FX8 VERIFY: FAIL — 1/20 failed
+     FAIL prose-pdf-settings.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PROSE-PDF-SETTINGS VERIFY: FAIL - 3/7 failed
+     FAIL reorg-publish-live.mjs :: ROWS-SHADOW VERIFY: PASS (11 renders checked, shadow == DOM on every one) ;; REORG-PUBLISH-LIVE VERIFY: FAIL - 4/19 failed
+default 9: failure lines 85/85 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     NOVERDICT w2.mjs :: (no verdict — see /home/runner/work/_temp/suite/w2.mjs.default.txt)
+default 5: failure lines 85/85 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     FAIL export-win-screenplay-dec23.mjs :: EXPORT-WIN-SCREENPLAY VERIFY: FAIL - 1/15 failed
+     FAIL workshop-gate-dec2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; WORKSHOP-GATE-DEC2 VERIFY: FAIL - 9/27 failed
+default 3: failure lines 86/86 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     FAIL walk-menus-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WALK-MENUS-DEC23 VERIFY: FAIL (1 of 9)
+     FAIL wirein-signal-follows.mjs :: WIREIN-SIGNAL-FOLLOWS VERIFY: FAIL - 1/13 failed
+default 8: failure lines 84/84 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     NOVERDICT b1.mjs :: (no verdict — see /home/runner/work/_temp/suite/b1.mjs.default.txt)
+     NOVERDICT b2-1.mjs :: (no verdict — see /home/runner/work/_temp/suite/b2-1.mjs.default.txt)
+default 7: failure lines 85/85 | NOT CLEAN — tree=b0d273343 bundle=index-DGMZQa1w.js/2964211b
+     NOVERDICT m1.mjs :: (no verdict — see /home/runner/work/_temp/suite/m1.mjs.default.txt)
+     FAIL m4.mjs :: ROWS-SHADOW VERIFY: PASS (61 renders checked, shadow == DOM on every one) ;; M4 VERIFY: FAIL — 2/36 failed
+default 4: cancelled lines 81/85 | NO RESULT LINE
+     FAIL guided-w1-part2.mjs :: GUIDED-W1 PART 2 VERIFY: FAIL - 1/87
+     FAIL item121.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; ITEM121 VERIFY: FAIL — 1/46 failed
+     unfinished 4 walk-trust-arbor-wide-dec25.mjs,world-pack-pages-unit-dec24.mjs,world-room-unit.mjs,zz-rhizome-rects.mjs
+RED 24 default:j6.mjs default:m3.mjs default:notes-s1.mjs default:th1.mjs default:visual-2-narrow-ink.mjs default:flux-page-ink.mjs default:faint-text-sweep.mjs default:fx9.mjs default:arrival-signin-walk.mjs default:cd2.mjs default:fx8.mjs default:prose-pdf-settings.mjs default:reorg-publish-live.mjs default:w2.mjs default:export-win-screenplay-dec23.mjs default:workshop-gate-dec2.mjs default:walk-menus-dec23.mjs default:wirein-signal-follows.mjs default:b1.mjs default:b2-1.mjs default:m1.mjs default:m4.mjs default:guided-w1-part2.mjs default:item121.mjs
+UNFINISHED 4 default:walk-trust-arbor-wide-dec25.mjs default:world-pack-pages-unit-dec24.mjs default:world-room-unit.mjs default:zz-rhizome-rects.mjs

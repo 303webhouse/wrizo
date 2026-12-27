@@ -72,6 +72,8 @@
 .wz-export-own{ flex:none; padding:1px 10px; border:1px solid var(--ink-border); border-radius:999px; font-size:var(--sz-menu-label); color:var(--text-mid); white-space:nowrap; }
 /* ONE TICK EVERYWHERE, EACH LOOK'S OWN (Fable, Dec 25): the window's ticks and Publish's are the same tick. Machina: the colour its switches wear for "on". Arbor: its olive. Flux: its drawn tick. Nomad keeps its own */
 .wz-export input[type='checkbox']{ accent-color:var(--choice); margin:0; }
+.wz-export-setup .wz-page-setup-row[data-format-row='cover']{ flex-wrap:wrap; row-gap:4px; }
+.wz-export-coverfirst{ display:inline-flex; align-items:center; gap:6px; min-height:var(--sz-menu-row-h); white-space:nowrap; cursor:pointer; color:var(--text-mid); font-size:var(--sz-menu-label); }
 :root[data-theme='machina'] :is(.reorg-pub .reorg-pub-tick input, .reorg-pubparts-row input)[type='checkbox']{ accent-color:var(--choice); }
 :root[data-arbor2][data-theme='plateau'] .wz-export input[type='checkbox']{ accent-color:#56632E; }
 :root[data-theme='nomad'] .wz-export input[type='checkbox']{ accent-color:var(--brass); }
@@ -110,6 +112,10 @@
 .wz-export-word[data-set-align='justify'] p{ text-align:justify; }
 .wz-export-word[data-set-paras='indent'] p{ margin-bottom:0; text-indent:3em; }
 .wz-export .wz-export-word[data-set-names='center'] :is(h1, h2, h3, h4){ text-align:center; }   /* the document's own title goes with them */
+/* her Title Page there: her lines where the file has them (never indented), the middle of them well down the sheet */
+.wz-export-word [data-title-page] p{ text-indent:0; }
+.wz-export-word [data-title-page=''] p[style*='text-align:center']{ margin-top:32%; }
+.wz-export-word [data-title-page=''] p[style*='text-align:center'] ~ p[style*='text-align:center']{ margin-top:0; }
 .wz-export-setup :is([data-switch='exportWithStoryboard'], [data-switch='exportSubmission']) .wz-page-setup-label{ display:inline-flex; align-items:center; gap:8px; }
 /* a Section's own settings stand in the column's place */
 .wz-export-backline{ padding:0; background:none; border:0; color:var(--text-mid); font:inherit; cursor:pointer; }
@@ -156,6 +162,7 @@
 .wz-export-book .ends{ margin-top:2em; border-top:1px solid; padding-top:.5em; }
 .wz-export-book .tp-words{ text-align:right; }
 .wz-export-book .tp-mid{ text-align:center; }
+.wz-export-book h1.tp-mid{ margin-top:40%; }
 /* a .fdx's paragraphs, set by their types as a script reads */
 .wz-export-fdx{ font-family:'Courier Prime', ui-monospace, monospace; }
 .wz-export-fdx p[data-type='Scene Heading']{ font-weight:700; }
@@ -397,13 +404,8 @@
 :root[data-theme='nomad'] .wz-export-grip{ height:44px; }
 /* Nomad draws the page's labels a size up (57-style-held.css): "Sources" and the Sections' names with them (Fable, Dec 24; NOMAD's walk) */
 :root[data-theme='nomad'] .wz-export-how :is(.wz-export-row > span:first-child, .wz-export-parts label){ font-size:var(--drawn-words); }
-/* the file's page is the room's own paper at night, as the Wrizors drew it in Flux and Nomad */
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet > rect{ fill:var(--paper); }
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet text{ fill:var(--ink-on-paper); }
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet line{ stroke:var(--ink-on-paper); }
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-word, .wz-export-none, .wz-export-tree){ background:var(--paper); color:var(--ink-on-paper); }
-/* a dark page on a dark window needs its edge, as the Wrizors drew it */
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-sheet, .wz-export-word, .wz-export-none, .wz-export-tree){ outline:1px solid var(--ink-border); }
+/* her page's picture is the white paper it goes out on, by night too (Fable, Dec 26; NOMAD's walk): only the note on an empty sheet wears the room's paper */
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-none{ background:var(--paper); color:var(--ink-on-paper); outline:1px solid var(--ink-border); }
 
 /* with no keys line or steps (Arbor, Nomad) Close stands at the right all the same */
 .wz-export-head > .wz-export-sum + .wz-export-close{ margin-left:auto; }
@@ -427,3 +429,50 @@
 .wz-export-goone{ display:contents; }   /* every other way: the button stands where it did, as wide as it was */
 .wz-export-gorow .wz-export-go{ flex:1; width:auto; }
 .wz-export-gorow .wz-export-print{ width:56px; height:auto; align-self:stretch; }
+
+/* HELD UPRIGHT (Fable, Dec 26, 1:18 pm; the fifth tablet find): under 900 px wide the window is one column. The six Ways Out are rows, two across where they fit whole; then What Goes Out, Whole Document
+   and Page Settings as folds, the first open; then the picture and Before You Export; the Export button stays in sight at the foot. Lying down, nothing here applies. */
+@media (max-width:899px){
+  :root:root .wz-export[data-export-window]{ width:calc(100vw - 12px); height:calc(100vh - 12px); height:calc(100dvh - 12px); }
+  /* the top row keeps the way back, the name and the close; the scope and the count stand under them */
+  :root:root .wz-export[data-export-window] .wz-export-head{ flex-wrap:wrap; height:auto; min-height:56px; margin:0; padding:6px 12px; gap:6px 10px; }
+  :root:root .wz-export[data-export-window] .wz-export-head b{ flex:1 1 0; }
+  :root:root .wz-export[data-export-window] .wz-export-head .wz-export-close{ order:1; margin-left:auto; }
+  :root:root .wz-export[data-export-window] .wz-export-head::after{ content:''; flex-basis:100%; order:1; margin-top:-6px; }
+  :root:root .wz-export[data-export-window] .wz-export-head > :is(.wz-export-scope, .wz-export-sum){ order:2; }
+  :root:root .wz-export[data-export-window] .wz-export-head :is(.wz-export-keys, .wz-export-steps){ display:none; }
+  :root:root .wz-export[data-export-window] .wz-export-cols{ display:flex; flex-direction:column; overflow-y:auto; overflow-x:hidden; gap:0; padding:14px 14px 0; }
+  :root:root .wz-export[data-export-window] .wz-export-cols > section{ flex:none; overflow:visible; margin:0 0 14px; padding:0; border:0; }
+  /* (the third column's parts stand in the one column themselves, so the button can stay at its foot from the top) */
+  :root:root .wz-export[data-export-window] .wz-export-cols > section.wz-export-see{ display:contents; }
+  :root:root .wz-export[data-export-window] .wz-export-see > *{ flex:none; align-self:center; margin:0 0 12px; }
+  :root:root .wz-export[data-export-window] .wz-export-see > .wz-export-preview{ align-self:stretch; height:min(600px, 62vh); height:min(600px, 62dvh); }
+  :root:root .wz-export[data-export-window] .wz-export-see > :is(.wz-export-before, .wz-export-file){ align-self:stretch; }
+  :root:root .wz-export[data-export-window] .wz-export-see :is(.wz-export-pager .wz-export-icon){ width:44px; height:44px; }
+  /* the Ways Out as rows: its picture, its name over what it is for, its arrow */
+  :root:root .wz-export[data-export-window] .wz-export-cards{ grid-template-columns:repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap:8px; }
+  :root:root .wz-export[data-export-window] .wz-export-card{ height:auto; min-height:64px; }
+  :root:root .wz-export[data-export-window] .wz-export-cards > .wz-export-copies{ grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; justify-content:flex-start; gap:8px; }
+  :root:root .wz-export[data-export-window] .wz-export-pick{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-content:center; column-gap:14px; row-gap:2px; height:100%; min-height:64px; padding:8px 62px 8px 12px; }
+  :root:root .wz-export[data-export-window] .wz-export-pick > :first-child{ grid-column:1; grid-row:1 / span 2; align-self:center; margin:0; }
+  :root:root .wz-export[data-export-window] .wz-export-pick > :is(.wz-export-name, .wz-export-for){ grid-column:2; min-width:0; min-height:0; white-space:normal; }
+  :root:root .wz-export[data-export-window] .wz-export-art{ height:44px; margin:0; }
+  :root:root .wz-export[data-export-window] .wz-export-halo{ width:56px; height:56px; margin:0; }
+  :root:root .wz-export[data-export-window] .wz-export-num{ display:none; }
+  :root:root .wz-export[data-export-window] .wz-export-card .wz-export-quick{ top:50%; right:9px; width:44px; height:44px; transform:translateY(-50%); }
+  :root:root[data-flux3][data-theme='flux'] .wz-export[data-export-window] .wz-export-card .wz-export-quick{ top:calc(50% + 10px); }
+  :root:root .wz-export[data-export-window] :is(.wz-export-btn, .wz-export-fold button){ min-height:44px; }
+  :root:root .wz-export[data-export-window] .wz-export-rest{ display:none; }   /* (a finger's press is no resting pointer) */
+  /* the foot: the Export button in sight wherever she is in the column, and what it said just over it; in a short window it still stands at the very foot */
+  :root:root .wz-export[data-export-window] .wz-export-see > .wz-export-said{ order:1; margin:auto 0 0; }
+  :root:root .wz-export[data-export-window] .wz-export-see > .wz-export-said:not(:empty){ position:sticky; bottom:80px; z-index:3; align-self:stretch; padding:8px 0; background:var(--chrome-surface); text-align:center; }
+  :root:root .wz-export[data-export-window] .wz-export-see > :is(.wz-export-gorow, .wz-export-goone){ position:sticky; bottom:0; z-index:3; order:2; align-self:stretch; margin:0 -14px; padding:10px 14px 12px; background:var(--chrome-surface); }
+  :root:root .wz-export[data-export-window] .wz-export-see > .wz-export-go{ position:sticky; bottom:12px; z-index:3; order:2; align-self:stretch; margin:0 0 12px; box-shadow:0 0 0 12px var(--chrome-surface); }
+  :root:root .wz-export[data-export-window] .wz-export-go{ min-height:52px; }
+}
+/* and the small choices inside the folds are a finger's size there (Fable, Dec 26, 4:40 pm); with a mouse they stand as they did */
+@media (max-width:899px) and (pointer:coarse){
+  :root:root .wz-export[data-export-window] .wz-export-how{ --drawn-h:44px; }   /* her chips and boxes there are drawn: the drawn look sizes them by this (58-drawn-look.css) */
+  :root:root .wz-export[data-export-window] .wz-export-how :is(.wz-page-setup-chip, .wz-cascade-switch, .wz-export-size, .wz-export-icon, .wz-page-setup-range, .wz-page-setup-text, .wz-export-faces button, .wz-export-coverfirst, .wz-export-parts label, .wz-export-grip, .wz-page-setup-apply, .reorg-attach-row){ min-height:44px; }
+  :root:root .wz-export[data-export-window] .wz-export-how :is(.wz-page-setup-chip, .wz-export-icon){ min-width:44px; }
+}

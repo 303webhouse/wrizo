@@ -144,7 +144,7 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
 }
 
 /** An opened Card: on a Board, or not written yet (a person, an event of an empty place). */
-interface Opened { slot: Side; board: string | null; card: string; draft?: Box; focusWhen?: true }
+interface Opened { slot: Side; board: string | null; card: string; draft?: Box }
 interface Seat { top: number; right: number; width: number; bottom: number }
 
 const SplitMark = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14" /></svg>;
@@ -317,7 +317,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     const draft = personDraft(peopleBoard ? boardBoxes(peopleBoard.id) : []);
     setOpen({ slot: 'people', board: peopleBoard?.id ?? null, card: draft.id, draft });
   };
-  // a + on the Timeline: on a Board, the Card is made there at once, her caret in its When; in an empty place nothing is written until her first word
+  // a + on the Timeline: on a Board, the Card is made there at once, her caret in its words (Fable, Dec 26); in an empty place nothing is written until her first word
   const addEvent = (after: string | null) => {
     flushRef.current();
     const id = generateId();
@@ -326,13 +326,8 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
       return;
     }
     writeBoard(timelineBoard.id, (was) => withNewEvent(was, { after, id, say: t, now: new Date().toISOString() }));
-    setOpen({ slot: 'timeline', board: timelineBoard.id, card: id, focusWhen: true });
+    setOpen({ slot: 'timeline', board: timelineBoard.id, card: id });   // the caret goes to its words, as on every Card (Fable, Dec 26)
   };
-  useEffect(() => {
-    if (!open?.focusWhen) return undefined;
-    const frame = requestAnimationFrame(() => document.querySelector<HTMLElement>('[role="dialog"] [data-card-field="when"] input, [role="dialog"] [data-card-field="when"] textarea')?.focus());
-    return () => cancelAnimationFrame(frame);
-  }, [open?.card, open?.focusWhen]);
   // her first mark on an empty Map is the Board itself, opened on its own screen, where Ink is
   const navigate = useNavigate();
   const drawMap = () => {

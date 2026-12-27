@@ -1759,6 +1759,11 @@ export const CANONICAL_CHROME = {
   olFind: 'Find a Page, a Board, a person',
   olFindShort: 'Find',
   olBoxSettings: 'Box Settings',
+  // A PROJECT'S OWN LIST (Fable, Dec 26): the Room's line without the Project's name, the ask before its Trash, and what a Card says when its Project went with it
+  rowActRoom: 'Open the Project Room',
+  projTrashAskBoth: 'Send “{name}”, its {p} and {b} to the Trash?',
+  projTrashAskOne: 'Send “{name}” and its {what} to the Trash?',
+  restoreAllOf: 'Restore All of {name}',
   olJustNow: 'just now',
   olToday: 'today',
   olYesterday: 'yesterday',
@@ -2512,7 +2517,14 @@ export const CANONICAL_CHROME = {
   tutorAgreeYes: 'I Agree',
   tutorMadeByAi: 'Replies are made by AI.',
   // ITEM word-diet.
-  tutorDeltaTruncated: 'Only new writing was sent.',
+  // under an answer, what was read (Fable, Dec 26: a second question sent none of the Page and nothing said so); {n} is a count of words
+  tutorDeltaTruncated: 'It read the last {n} words of this Page.',
+  tutorReadNothingNew: 'Nothing on this Page is new since it last read.',   // (Fable, Dec 26, 5:00: the talk so far goes with every question too)
+  tutorReadWhole: 'It read this whole Page.',
+  tutorReadNew: 'It read the {n} words written since it last read.',
+  tutorReadNewOne: 'It read the 1 word written since it last read.',
+  tutorReadChosen: 'It read the words you chose.',
+  tutorReadChosenAndNew: 'It read the words you chose, and what is new on the Page.',
   tutorMeterTurnCost: 'This turn, est.:',
   tutorMeterSessionTotal: 'This session, est.:',
   // ITEM word-diet.
@@ -3869,10 +3881,13 @@ export const CANONICAL_CHROME = {
   // an e-book's cover and its author (L123, Fable, Dec 26)
   exportCover: 'Cover',
   exportCoverChoose: 'Choose a Picture',
+  exportCoverFirst: 'Cover First',   // (L127: a tick beside the picked cover, for the PDF)
   exportAuthor: 'Author',
   // a printed book's two running heads (L124, Fable, Dec 26)
   exportHeadLeft: 'Left Pages',
   exportHeadRight: 'Right Pages',
+  // under Page Numbers while they are off and her Contents gives pages (L127, the book out)
+  exportContentsNumbers: 'Your Contents lists page numbers.',
   formatNote: 'For this file. Your Pages stay as they are.',
   formatKept: "Kept for this Page’s files. Your Pages stay as they are.",   // Nick, Dec 26, 2:41 am
   formatStandIn: "A PDF can’t hold {face}. Times New Roman stands in.",
@@ -4345,6 +4360,7 @@ export const CANONICAL_CHROME = {
   // THE CHARACTER SCREEN (VISUAL-B, Dec 24; the brief's words). PROPOSED, the Wrizors dress them.
   whoFull: "Open Full Size",
   whoAbout: "Who are they?",
+  whoPlaceAbout: "What is it like?",   // under a Place's name (Fable, Dec 26); a person and a House keep the line above
   whoNoLines: "No line names them yet.",
   whoNoEvents: "No event names them yet.",
   whoParent: "Parent",

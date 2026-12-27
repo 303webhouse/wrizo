@@ -1,5 +1,6 @@
 // THIS BOARD, IN THE EXPORT WINDOW (EXPORT; Fable, next-wave-2-brief-dec24.md, section 2; VISUAL 4.2): on a Board that holds Sheets, a side beside Your World. Each Sheet with the words of its own Cards
-// under it, in the Board's order, numbered from that order; PDF, Word or a Web Page; no option but the way out. Cards that belong to no Sheet stay out, and the line over the button says how many.
+// under it, in the Board's order, numbered from that order; PDF, Word or a Web Page; no option but the way out. What lies on a Sheet is in its picture; Cards that belong to no Sheet stay out, and the line
+// over the button says how many.
 // The drawing and the files are reorg/boardSheetsFiles.ts. Nothing is saved: the file's name is this window's alone.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -7,11 +8,11 @@ import { getJournalEntry, flushNow } from '../store/persistence';
 import { flushAll } from '../store/flushRegistry';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { boardName } from '../store/entryText';
-import { sheetsOfBoard, sheetPages, bareWords } from '../store/boardSheets';
+import { sheetPages, bareWords } from '../store/boardSheets';
 import { liveBoxes } from '../store/boxTombstones';
 import { triggerDownload } from '../store/download';
 import { fileNameBase } from './exportMemory';
-import { drawSheets, pdfPagesOf, sheetsDocx, sheetsHtml, sheetsPdf, sheetsPrint, SHEETS_DOCX_MIME, type Drawings } from './boardSheetsFiles';
+import { drawSheets, pdfPagesOf, sheetsDocx, sheetsHtml, sheetsPdf, sheetsPrint, sheetsToPrint, SHEETS_DOCX_MIME, type Drawings } from './boardSheetsFiles';
 import { comicPages } from '../store/comicOut';
 import { jpegUrl } from '../store/figureOut';
 import { CBZ_MIME, comicPictures, comicZip, stripPictures, type ComicPicture } from './boardComic';
@@ -41,7 +42,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   const { t } = useDeskLexicon();
   // what stands on the Board now, a drawing still waiting to be saved with it (read once: the window covers the Board)
   const entry = useMemo(() => { flushAll(); flushNow(); return getJournalEntry(entryId); }, [entryId]);
-  const { sheets, left } = useMemo(() => sheetsOfBoard(liveBoxes(entry?.boxes ?? [])), [entry]);
+  const { sheets, left } = useMemo(() => sheetsToPrint(liveBoxes(entry?.boxes ?? [])), [entry]);
   // a Page's own Board with no name of its own goes by its Page's, as the lists and the Board's crumb call it (the walk, Dec 25: her comic left as "Untitled")
   const title = (entry && planName(entry, t('cascadePlanOwnSuffix'))) || boardName(entry?.text, t('reorgUntitled'));
   const ref = useRef<HTMLDivElement>(null);

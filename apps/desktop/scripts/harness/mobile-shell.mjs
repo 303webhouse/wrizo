@@ -143,7 +143,9 @@ try {
         const short = [...scope.querySelectorAll('button, a.mc-btn, input, textarea')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && b.height < 47.5; }).map((e) => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 24) + ' ' + Math.round(e.getBoundingClientRect().height));
         const wide = document.documentElement.scrollWidth - W;
         const bar = [...document.querySelectorAll('.mc-bar button')].map((e) => e.getBoundingClientRect()).every((b) => b.left >= 0 && b.right <= W + 0.5 && b.bottom <= H + 0.5 && b.top >= 0);
-        const send = sheet ? (() => { const b = sheet.querySelector('[data-send]').getBoundingClientRect(); return b.bottom <= H + 0.5 && b.right <= W + 0.5 && b.top >= 0; })() : true;
+        // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+        //> const send = sheet ? (() => { const b = sheet.querySelector('[data-send]').getBoundingClientRect(); return b.bottom <= H + 0.5 && b.right <= W + 0.5 && b.top >= 0; })() : true;
+        const send = sheet ? (() => { const b = sheet.querySelector('[data-send], [data-sheet-back]').getBoundingClientRect(); return b.bottom <= H + 0.5 && b.right <= W + 0.5 && b.top >= 0; })() : true;
         return { short, wide, bar, send };
       })()`);
       if (r.short.length || r.wide > 0 || !r.bar || !r.send) problems.push(`${label}/${name}: ${JSON.stringify(r)}`);
@@ -249,7 +251,9 @@ try {
     ok('LOOK the chosen Library tab has a brass outline, the others a grey one', seg[0]?.borderTopColor === BRASS && seg[0].borderTopWidth === '2px' && seg[1]?.borderTopColor === 'rgb(91, 103, 114)', JSON.stringify(seg));
     await goto('#/doc/part-1/read/part-1'); fills.push(...(await filled()));
     const page = await css('.mc-page', ['backgroundColor', 'fontFamily', 'fontSize', 'color']);
-    ok('LOOK the reading page is light, in Lora, in the dark room', page?.backgroundColor === 'rgb(247, 247, 245)' && page.fontFamily.includes('Lora') && page.fontSize === '17px' && page.color === 'rgb(35, 39, 43)', JSON.stringify(page));
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable's phone brief, section 8: her words in each look's own face and size - Machina Source Sans 3 19, Flux Crimson Pro 21 - and Arbor's own words in EB Garamond). As it stood:
+    //> ok('LOOK the reading page is light, in Lora, in the dark room', page?.backgroundColor === 'rgb(247, 247, 245)' && page.fontFamily.includes('Lora') && page.fontSize === '17px' && page.color === 'rgb(35, 39, 43)', JSON.stringify(page));
+    ok('LOOK the reading page is light, in her own letters (Source Sans 3, 19), in the dark room', page?.backgroundColor === 'rgb(247, 247, 245)' && page.fontFamily.includes('Source Sans 3') && page.fontSize === '19px' && page.color === 'rgb(35, 39, 43)', JSON.stringify(page));
     const mark = [await css('[data-view="read"]', ['borderBottomColor', 'borderBottomWidth']), await css('.mc-chip[aria-selected="true"]', ['borderTopColor', 'borderTopWidth'])];
     ok('LOOK the open view has a brass rule and the open Part a brass outline', mark[0]?.borderBottomColor === BRASS && mark[0].borderBottomWidth === '3px' && mark[1]?.borderTopColor === BRASS && mark[1].borderTopWidth === '2px', JSON.stringify(mark));
     await click('[data-view="plan"]'); fills.push(...(await filled()));
@@ -310,7 +314,9 @@ try {
       await goto('#/desk'); if (!(await js("!!document.querySelector('.mc-sheet')"))) await click('.mc-plus');
       if (title && (await js("!!document.querySelector('#mc-title')"))) await app.setText(title, '#mc-title');
       if (body) await type(body);
-      await click('[data-send]'); await sleep(400);
+      // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+      //> await click('[data-send]'); await sleep(400);
+      await click('[data-sheet-back]'); await sleep(400);
       await until("!document.querySelector('[data-waiting]')", 'the note to be sent', 30000);
     };
     await send('Lamp signals', 'two flashes, then dark');
@@ -348,7 +354,9 @@ try {
     // ok('SENDTO from Desk it reads Mobile; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Mobile' && document.querySelector('[data-send]').disabled === true"));
     // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
     //> ok('SENDTO from Desk it reads Journal; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Journal' && document.querySelector('[data-send]').disabled === true"), await js("document.querySelector('[data-send-to]').textContent"));
-    ok('SENDTO from Desk it reads Notes; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Notes' && document.querySelector('[data-send]').disabled === true"), await js("document.querySelector('[data-send-to]').textContent"));
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> ok('SENDTO from Desk it reads Notes; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Notes' && document.querySelector('[data-send]').disabled === true"), await js("document.querySelector('[data-send-to]').textContent"));
+    ok('SENDTO from Desk it reads Notes; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Notes' && !document.querySelector('.mc-sheet [data-send]')"), await js("document.querySelector('[data-send-to]').textContent"));
     await click('[data-change]');
     const choices = await js("({ first: document.querySelector('.mc-pick [data-place]')?.textContent, firstIs: document.querySelector('.mc-pick [data-place]')?.dataset.place, mobile: !!document.querySelector('.mc-pick [data-place=\"b-mobile\"]') })");
     // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
@@ -367,7 +375,9 @@ try {
     await click('[data-send-desk]'); await until("document.querySelector('.mc-sheet')", 'the sheet');
     const offered = await js("[...document.querySelectorAll('.mc-pick [data-place]')].map((b) => b.dataset.place).sort()");
     ok("DESK Send To lists that Doc's own Boards when it has several", offered.join() === 'b-research,b-weather', JSON.stringify(offered));
-    await click('[data-place="b-research"]'); await type('for the harbour wall'); await click('[data-send]'); await sleep(400);
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await click('[data-place="b-research"]'); await type('for the harbour wall'); await click('[data-send]'); await sleep(400);
+    await click('[data-place="b-research"]'); await type('for the harbour wall'); await click('[data-sheet-back]'); await sleep(400);
     await until("!document.querySelector('[data-waiting]')", 'the note to be sent', 30000);
     for (let i = 0; i < 60 && landed('for the harbour wall') === 0; i++) await sleep(500);
     ok('DESK the note lands as one Card on the Board she picked, and nowhere else', landed('for the harbour wall') === 1 && cardsWithText('for the harbour wall')[0]?.board.id === 'b-research', `copies=${landed('for the harbour wall')} board=${cardsWithText('for the harbour wall')[0]?.board.id}`);
@@ -383,7 +393,9 @@ try {
     await goto('#/desk');
     await until('navigator.serviceWorker && navigator.serviceWorker.controller', 'the offline helper to take charge');
     A.offline = true;
-    await click('.mc-plus'); await type('from the train, no signal'); await click('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await click('.mc-plus'); await type('from the train, no signal'); await click('[data-send]');
+    await click('.mc-plus'); await type('from the train, no signal'); await click('[data-sheet-back]');
     ok('WAIT the note waits with its mark', await until("document.querySelector('[data-waiting]') && document.body.innerText.includes('from the train, no signal')", 'the waiting mark'));
     await look('16-desk-waiting', '390x844', 'dark');
     // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
@@ -436,14 +448,18 @@ try {
     ok('MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made', mobiles().length === 1 && mobiles()[0].id === 'b-mobile' && mobiles()[0].boxes.map((x) => x.id).join() === 'm1', JSON.stringify(mobiles().map((b) => [b.id, b.boxes.length])));
     await goto('#/board/b-mobile/wall'); await click('[data-add-card]');
     const addressed = await js("document.querySelector('[data-send-to]').textContent");
-    await type('added on the old Mobile Board'); await click('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await type('added on the old Mobile Board'); await click('[data-send]');
+    await type('added on the old Mobile Board'); await click('[data-sheet-back]');
     await until("!document.querySelector('[data-waiting]')", 'the card on the Mobile Board', 30000);
     ok('MOBILE Add Card on her old Mobile Board is addressed to it and lands there as a Card', addressed === 'Mobile' && cardsWithText('added on the old Mobile Board')[0]?.board.id === 'b-mobile' && landed('added on the old Mobile Board') === 1, `addressed=${addressed} on=${cardsWithText('added on the old Mobile Board')[0]?.board.id}`);
 
     // Add Card on a Board: the note lands there
     await goto('#/board/b-research/wall'); await click('[data-add-card]');
     ok('BOARD Add Card is already addressed to this Board', await js("document.querySelector('[data-send-to]').textContent === 'Harbour research'"));
-    await type('added on the board'); await click('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await type('added on the board'); await click('[data-send]');
+    await type('added on the board'); await click('[data-sheet-back]');
     await sleep(3000);
     ok('BOARD the Card lands on it', cardsWithText('added on the board')[0]?.board.id === 'b-research', cardsWithText('added on the board')[0]?.board.id);
 
@@ -654,8 +670,12 @@ try {
       ok('DRESS with no theme known the phone keeps the Machina dress', (await dressNow()) === 'machina' && (await bg('body')) === 'rgb(20, 24, 28)', `${await dressNow()} ${await bg('body')}`);
 
       const WANT = {
-        plateau: { name: 'Arbor', ui: 'Alegreya Sans', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
-        flux: { name: 'Flux', ui: 'Chakra Petch', prose: 'Titillium Web', dark: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(12, 24, 38)' }, light: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(244, 247, 248)' } },
+        // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable's phone brief, section 8: her words in each look's own face and size - Machina Source Sans 3 19, Flux Crimson Pro 21 - and Arbor's own words in EB Garamond). As it stood:
+        //> plateau: { name: 'Arbor', ui: 'Alegreya Sans', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
+        plateau: { name: 'Arbor', ui: 'EB Garamond', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
+        // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable's phone brief, section 8: her words in each look's own face and size - Machina Source Sans 3 19, Flux Crimson Pro 21 - and Arbor's own words in EB Garamond). As it stood:
+        //> flux: { name: 'Flux', ui: 'Chakra Petch', prose: 'Titillium Web', dark: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(12, 24, 38)' }, light: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(244, 247, 248)' } },
+        flux: { name: 'Flux', ui: 'Chakra Petch', prose: 'Crimson Pro', dark: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(12, 24, 38)' }, light: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(244, 247, 248)' } },
       };
       for (const [id, want] of Object.entries(WANT)) {
         await openAs({ key: id });
@@ -725,7 +745,9 @@ try {
     await size(390, 844); await open('/m/');
     await until("document.querySelector('.mc-bar')", 'companion');
     A.offline = true;
-    await click('.mc-plus'); await type('written, never sent, then signed out'); await click('[data-send]');
+    // PARKED - SUPERSEDED (MOBILE-B, Dec 26; Fable, 3:43 pm: the note keeps itself, no Send - leaving the note sends it). As it stood:
+    //> await click('.mc-plus'); await type('written, never sent, then signed out'); await click('[data-send]');
+    await click('.mc-plus'); await type('written, never sent, then signed out'); await click('[data-sheet-back]');
     await until("document.querySelector('[data-waiting]')", 'waiting before sign-out');
     const keysBefore = await waitingKeys();
     A.offline = false;

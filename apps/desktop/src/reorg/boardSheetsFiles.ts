@@ -1,15 +1,17 @@
-// HER STORYBOARD AS A FILE (EXPORT; Fable, next-wave-2-brief-dec24.md, section 2): her Sheets drawn in ink on white, whatever the theme, and written as a PDF, a Word file or a web page. What goes out and
-// where it stands on a page is store/boardSheets.ts; here the drawing and the three files. Loaded only when she opens the window.
+// HER STORYBOARD AS A FILE (EXPORT; Fable, next-wave-2-brief-dec24.md, section 2): her Sheets drawn in ink on white, whatever the theme, with what lies on them, and written as a PDF, a Word file or a web
+// page. What goes out and where it stands on a page is store/boardSheets.ts; here the drawing and the three files. Loaded only when she opens the window.
+import { drawFrame, loadPictures, printLooks, type Looks, type Pictures } from '../components/animatic/paint';
+import { lyingOn } from '../store/animatic';
 import { brushesFor, renderStroke, setLetterLook } from '../store/ink';
 import { SHEET_PX } from '../store/inkSheet';
-import { sheetPages, SHEET_PAGE, SHEET_WORDS, type BoardSheet, type Piece, type SheetPage } from '../store/boardSheets';
+import { sheetPages, sheetsOfBoard, SHEET_PAGE, SHEET_WORDS, type BoardSheet, type BoardSheets, type Piece, type SheetPage } from '../store/boardSheets';
 import { readLead } from '../store/markRuns';
 import { inlineHtml } from './publishingHtml';
 import { missingGlyphs, writePdf, type PdfImage, type PdfRule, type PdfRun } from '../store/pdfWriter';
 import { prosePdfFonts } from '../store/prosePdfFonts';
 import { zipStore } from '../store/zipStore';
 import type { PdfPage } from '../store/prosePdf';
-import type { SheetShape } from '../types';
+import type { Box, SheetShape } from '../types';
 
 // the pen she draws with when she names no ink (styles/01-tokens.css --ink-stroke); a named ink keeps its own colour
 const INK = '#1A1206';
@@ -20,22 +22,35 @@ const PIXELS: Record<SheetShape, number> = { frame: 1200, page: 900, spread: 120
 export interface Drawn { jpeg: Uint8Array; pw: number; ph: number }
 export type Drawings = ReadonlyMap<string, Drawn>;
 
-/** One Sheet: her lines in ink on a white ground (an erase takes her ink away, never the paper), a thin frame round it. */
-export async function drawSheet(sheet: BoardSheet): Promise<Drawn> {
+/** This Board's Sheets as they go out, from its live Cards and Sheets: what lies on a Sheet is in its picture (as in a comic book file). */
+export function sheetsToPrint(live: Box[]): BoardSheets {
+  const { over } = lyingOn(live, sheetsOfBoard(live).sheets.map((s) => s.box));
+  const out = sheetsOfBoard(live, { inPicture: new Set([...over.values()].flat().map((b) => b.id)) });
+  return { ...out, sheets: out.sheets.map((s) => (over.has(s.box.id) ? { ...s, over: over.get(s.box.id) } : s)) };
+}
+
+/** One Sheet: her lines in ink on a white ground (an erase takes her ink away, never the paper), what lies on it over them, a thin frame round it. */
+export async function drawSheet(sheet: BoardSheet, lying?: { looks: Looks; pictures: Pictures }): Promise<Drawn> {
   const strokes = sheet.box.strokes ?? [];
   if (strokes.some((s) => s.letter) && document.fonts) await document.fonts.ready;   // her balloons wait for their face
   await brushesFor(strokes);   // and her brushes for the library
   const px = SHEET_PX[sheet.shape], k = PIXELS[sheet.shape] / px.w;
   const canvas = (): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = Math.round(px.w * k); c.height = Math.round(px.h * k); return c; };
-  const ink = canvas(), pen = ink.getContext('2d')!;
-  pen.scale(k, k);
-  // her lettering in the face the Board shows it in, its balloons white (styles/14-ink-tab.css)
-  setLetterLook(pen, { paper: '#ffffff', family: getComputedStyle(document.documentElement).getPropertyValue('--font-prose').trim() || 'serif' });
-  for (const s of strokes) renderStroke(pen, s, px.w, INK, undefined, null);
-  const paper = canvas(), ctx = paper.getContext('2d')!;
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, paper.width, paper.height);
-  ctx.drawImage(ink, 0, 0);
+  let paper: HTMLCanvasElement;
+  if (lying && sheet.over?.length) paper = drawFrame({ shape: sheet.shape, sheet: sheet.box, over: sheet.over }, lying.looks, lying.pictures, Math.round(px.w * k));
+  else {
+    const ink = canvas(), pen = ink.getContext('2d')!;
+    pen.scale(k, k);
+    // her lettering in the face the Board shows it in, its balloons white (styles/14-ink-tab.css)
+    setLetterLook(pen, { paper: '#ffffff', family: getComputedStyle(document.documentElement).getPropertyValue('--font-prose').trim() || 'serif' });
+    for (const s of strokes) renderStroke(pen, s, px.w, INK, undefined, null);
+    paper = canvas();
+    const ground = paper.getContext('2d')!;
+    ground.fillStyle = '#ffffff';
+    ground.fillRect(0, 0, paper.width, paper.height);
+    ground.drawImage(ink, 0, 0);
+  }
+  const ctx = paper.getContext('2d')!;
   const line = Math.max(2, Math.round(1.5 * k));
   ctx.strokeStyle = EDGE;
   ctx.lineWidth = line;
@@ -46,7 +61,11 @@ export async function drawSheet(sheet: BoardSheet): Promise<Drawn> {
 
 export async function drawSheets(sheets: readonly BoardSheet[]): Promise<Drawings> {
   const out = new Map<string, Drawn>();
-  for (const s of sheets) out.set(s.box.id, await drawSheet(s));
+  // what lies on them looks as it does in a comic book file: dark on white, each Card in its own face, her pictures had first
+  const laid = sheets.flatMap((s) => (s.over?.length ? [{ shape: s.shape, sheet: s.box, over: s.over }] : []));
+  const lying = laid.length ? { looks: printLooks(laid), pictures: new Map() as Pictures } : undefined;
+  if (lying) await Promise.all([loadPictures(laid, lying.pictures, () => undefined), document.fonts?.ready]);
+  for (const s of sheets) out.set(s.box.id, await drawSheet(s, lying));
   return out;
 }
 

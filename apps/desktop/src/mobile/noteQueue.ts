@@ -19,6 +19,8 @@ export interface WaitingNote {
   to: NoteTarget;
   madeAt: string;        // ISO
   account: string;       // whose note it is
+  keeps?: true;          // the sheet's note (Fable, Dec 26: it keeps itself): the same id however often it goes up
+  over?: string;         // the words it went up with before: these replace them (addNote.ts)
 }
 
 export interface NotePhoto { file: string; tall: number }
@@ -75,9 +77,9 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   };
 
   /** She writes a note: it gets its id now and is kept at once (so a dropped signal or a reload cannot lose it). A blank note is not a note. */
-  function make(text: string, to: NoteTarget, strokes?: Stroke[], photo?: NotePhoto): WaitingNote | null {
+  function make(text: string, to: NoteTarget, strokes?: Stroke[], photo?: NotePhoto, kept?: { id?: string; over?: string }): WaitingNote | null {
     if (blank(text, strokes) && !photo) return null;
-    const note: WaitingNote = { id: makeNoteId(), text, ...(strokes?.length ? { strokes } : {}), ...(photo ? { file: photo.file, tall: photo.tall } : {}), to, madeAt: new Date().toISOString(), account };
+    const note: WaitingNote = { id: kept?.id ?? makeNoteId(), text, ...(strokes?.length ? { strokes } : {}), ...(photo ? { file: photo.file, tall: photo.tall } : {}), to, madeAt: new Date().toISOString(), account, ...(kept ? { keeps: true as const } : {}), ...(kept?.over !== undefined ? { over: kept.over } : {}) };
     write(read().concat([note]));
     return note;
   }
@@ -86,12 +88,18 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   const waiting = (): WaitingNote[] => read();
 
   /** The same note with her newest words, or drawing (Write rewrites its note at every keystroke, Sketch at every stroke). Emptied, it is taken away. False: there is no such note any more (sent, or wiped), and nothing is written. */
-  function rewrite(id: string, text: string, strokes?: Stroke[]): boolean {
+  function rewrite(id: string, text: string, strokes?: Stroke[], to?: NoteTarget, photo?: NotePhoto | null): boolean {
     const notes = read();
     if (!notes.some((n) => n.id === id)) return false;
-    write(blank(text, strokes) ? notes.filter((n) => n.id !== id) : notes.map((n) => (n.id === id ? { ...n, text, ...(strokes ? { strokes } : {}) } : n)));
+    const changed = (n: WaitingNote): WaitingNote => {
+      const next: WaitingNote = { ...n, text, ...(strokes ? { strokes } : {}), ...(to ? { to } : {}) };
+      if (photo) { next.file = photo.file; next.tall = photo.tall; } else if (photo === null) { delete next.file; delete next.tall; }
+      return next;
+    };
+    write(notes.flatMap((n) => { if (n.id !== id) return [n]; const next = changed(n); return blank(text, strokes) && !next.file ? [] : [next]; }));
     return true;
   }
+  const has = (id: string): boolean => read().some((n) => n.id === id);
 
   /** Send what waits, oldest first. EACH NOTE SENDS ON ITS OWN (Fable, Nov 24): a note leaves the queue only after its own send resolves; one that rejects (no signal, a lost answer, no place to go yet) stays waiting
    *  and the run goes on to the next, so one note never blocks the rest. `stopped` says at least one stayed. One run at a time. */
@@ -105,7 +113,8 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
         if (!note || skip?.(note)) continue;           // gone meanwhile, or still being written
         try { await send(note); } catch { stopped = true; continue; }
         // rewritten while it was out: the account took the old words (or drawing), so the new ones stay, as a note of their own
-        write(read().flatMap((n) => (n.id !== id ? [n] : n.text === note.text && JSON.stringify(n.strokes) === JSON.stringify(note.strokes) ? [] : [{ ...n, id: makeNoteId() }])));
+        // (a self-keeping note stays itself: it goes up again over what just went)
+        write(read().flatMap((n) => (n.id !== id ? [n] : n.text === note.text && n.file === note.file && JSON.stringify(n.strokes) === JSON.stringify(note.strokes) ? [] : [n.keeps ? { ...n, over: note.text } : { ...n, id: makeNoteId() }])));
         sent += 1;
       }
       return { sent, left: read().length, stopped };
@@ -116,7 +125,7 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   /** Take one waiting note back (a photo the store then refused). */
   const drop = (id: string): void => write(read().filter((n) => n.id !== id));
 
-  return { make, rewrite, drop, waiting, flush };
+  return { make, rewrite, has, drop, waiting, flush };
 }
 
 /** One account signs out (TRUST, piece D): her waiting notes go, with the pointer and the kept theme; another account's notes wait for it. */
