@@ -43,6 +43,7 @@ const CLASSIFIED = [
   ['store/lineRows.ts', "const dom = readEditorPlainText(R.el.textContent ?? '', null).plain;", 'harness only',
     'verifyRows: the shadow-vs-DOM check, armed only by window.__wzVerifyRows (runtime-verify.mjs)'],
   ['store/lineRows.ts', "(row.textContent ?? '').split(EOF_GUARD).join('') !== R.lines[i]", 'harness only', 'verifyRows, row by row (the row now holds the end-of-file guard, so it is stripped before the compare)'],
+  ['reorg/TopRail.tsx', 'const reads = [nav.textContent,', 'the top bar, its own crumbs', 'whether the crumbs, the window or the look changed since they were last fitted (Fable, Dec 26: they were measured again after every draw)'],
   ['store/hiddenMarksDom.ts', 'const raw = el.innerText;', 'page rows (editing) + the board card',
     'selectionEnds FALLBACK: caret offsets for the 211 rules while the rows map is stale, and on the card (no rows); an offset, not a saved text'],
   ['store/draftDecoration.ts', 'readEditorPlainText(el.innerText, getCaret(el));', 'the board card',
@@ -114,6 +115,7 @@ const CLASSIFIED = [
   ['store/importFile/odt.ts', "if (style.look.hide) {", 'the imported file (parsed XML)', "whether a hidden paragraph of her file has words, so What Stays Behind names it"],
   ['store/importFile/odt.ts', "is(c, 'text', 'section') && at(c, 'text', 'display')", 'the imported file (parsed XML)', "whether a hidden section of her file has words, so What Stays Behind names it"],
   ['store/importFile/odt.ts', "const words = (part.textContent ?? '')", 'the imported file (parsed XML)', "whether a header or footer of her file has anything in it, so What Stays Behind names it"],
+  ['store/inkFollow.ts', 'if (!rows[i]!.textContent?.trim()) continue;', 'which line a mark of her pen stands on', 'an empty line is passed over when a stroke is laid to its line (INK, Dec 26): at the lift of the pen and once at her pause, never in a key'],
   ['store/importFile/docx.ts', 'const visible = (el: Element): boolean =>', 'the imported file (parsed XML)', "whether a header or footer of her file has anything in it, so What Stays Behind names it"],
   ['store/importFile/scrivx.ts', 'const said = (el: Element | undefined): string =>', 'the imported file (parsed XML)', "a title, a label or a setting in her Scrivener project's list of documents, read once when she opens it; never the page, a row or the editor"],
 ];

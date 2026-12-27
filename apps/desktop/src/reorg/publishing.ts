@@ -3,7 +3,7 @@ import { herNames } from './sectionAsks';
 import type { PageType } from './pageTypes';
 import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
-import type { DocPart } from '../store/pageMeasure';
+import { docRun, type DocPart } from '../store/pageMeasure';
 import { bookDepth, buildsContents, buildsItself, citedBy, contentsRows, isCollection, withBuilt } from '../store/builtSources';
 import { indexLines, isIndexSection } from '../store/bookIndex';
 import { indexOf, indexPrint, indexWords } from './indexActs';
@@ -14,7 +14,7 @@ import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
 import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
-import { exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
+import { pageBodyPlain, exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
 import { firstLine, poemLine } from '../store/entryText';
 import { wordCount, wordsInFigures } from '../store/wordCount';
 import { decorateMarkdownForCard } from '../store/draftDecoration';
@@ -182,7 +182,7 @@ export function publicationFacts(entryId: string): BxPart[] {
     // her Index and a list that builds itself (her Sources, her world) store no words of their own: what they build is what goes out
     const built = !!e && (docId && isIndexSection(e) ? indexLines(indexOf(docId)).length > 0 : buildsItself(e) && !!withBuilt(e, cited).text);
     // her Map Section is its picture: never a Section with no words, where there is land to draw
-    return { id: r.id, n: r.n, heading: r.heading, level: r.level, ...(e && isTitlePage(e) ? { bare: true, ...(titled ? { builds: true } : {}) } : {}), empty: !e || (!lists.has(r.id) && !built && !(isMapSection(e) && mapFigure(e, figureWords())) && !treeStands(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
+    return { id: r.id, n: r.n, heading: r.heading, level: r.level, ...(e && isTitlePage(e) ? { bare: true, ...(titled ? { builds: true } : {}) } : {}), empty: !e || (!lists.has(r.id) && !built && !(isMapSection(e) && mapFigure(e, figureWords())) && !treeStands(e) && isEmptyPart(e, wordCount(pageBodyPlain(e)))) };
   });
   // a Contents lists what goes out (Fable, Dec 26, 12:17 pm: the same ones as the count at the foot), and with nothing to list it has nothing in it
   const home = new Set(stayHome(facts));
@@ -253,10 +253,12 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds || index ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
     const web = prose ? markdownToHtml(files.src, { scenes: menuTypeOf(e.id) !== 'poem', verse: menuTypeOf(e.id) === 'poem' }) : '';   // (a poem keeps its own shape: its dividers as she set them)
+    // her Title Page is no prose, but its lines have places (at the left, at the right, in the middle), and a web page keeps them too
+    const sheeted = isTitlePage(e) ? markdownToHtml(files.src) : '';   // ('' for an empty one: it still counts as holding nothing)
     parts.push({
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
-      html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : tpl === 'bibliography' ? files.src.split(/\n{2,}/).filter((p) => p.trim()).map((p) => `<p>${p.split('\n').map(inlineHtml).join('<br>\n')}</p>`).join('\n') : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
+      html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : sheeted ? `<div data-title-page="${blockHead ? 'block' : ''}">\n${sheeted}\n</div>` : (tpl === 'bibliography' ? files.src.split(/\n{2,}/).filter((p) => p.trim()).map((p) => `<p>${p.split('\n').map(inlineHtml).join('<br>\n')}</p>`).join('\n') : plainToHtml(files.txt)), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
       ...(story ? { story } : {}),
       view: story ? storyView(story, goes, lifted.text, lifted.figures) : faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => { const numbered = !!(prose && menuTypeOf(e.id) === 'poem' && lineNumbersOn(e.id)); const poem = prose && menuTypeOf(e.id) === 'poem', plain = (x: string) => (poem ? verseTurns(decorateMarkdownForCard(x, null), x) : decorateMarkdownForCard(x, null)), draw = (x: string) => (numbered ? verseMarks(plain(x), x) : plain(x)); return lifted.figures.length === 0 ? draw(t) : putFigures(draw(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text), lifted.figures, 'html', inlineHtml); }, !!nb),
       empty: builds || index ? !e.text : !(chart && map) && !(family && tree) && isEmptyPart(e, words) && lifted.figures.length === 0,
@@ -472,6 +474,26 @@ async function bookLength(chosen: readonly PubViewPart[], shape?: (parts: DocPar
   return pages;
 }
 
+/** This Project's Sections for the count (reorg/publishProject.ts): they are of more Docs than one, so each is read from its own; a Page's name over its Sections is no Section, and takes the dress of what
+ *  follows it. The pages they begin and end are the file's own. No Project: nothing, and the count reads the one Doc as ever. */
+function acrossDocs(title: string, chosen: readonly PubViewPart[], shape: (parts: DocPart[]) => DocPart[] = (x) => x): { title: string | null; parts: DocPart[] } | undefined {
+  if (!chosen.some((p) => p.opens)) return undefined;
+  const known = new Map<string, DocPart>();
+  for (const p of chosen) if (!known.has(p.id) && !p.id.startsWith('page:')) for (const s of docRun(p.id).parts) known.set(s.id, s);
+  const list: DocPart[] = [];
+  for (let i = 0; i < chosen.length; i += 1) {
+    const p = chosen[i]!, next = known.get(p.id) ?? chosen.slice(i + 1).map((x) => known.get(x.id)).find((x) => x);
+    if (!next) return undefined;
+    list.push(known.get(p.id) ?? { id: p.id, text: '', setup: next.setup, face: next.face, points: next.points, name: p.name, level: p.level });
+  }
+  const parts = shape(list).map((s, i) => {
+    const p = chosen[i]!, out: DocPart = { ...s, level: p.level };
+    delete out.ownPage; delete out.endsPage;
+    return { ...out, ...(p.ownPage ? { ownPage: true } : {}), ...(p.endsPage ? { endsPage: true } : {}), ...(p.bare ? { bare: true } : {}) };
+  });
+  return { title: title || null, parts };
+}
+
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
 export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, /** her words as Track Changes kept them (reorg/changesOut.ts): the file then shows her changes */ was: PubDoc | null = null, /** how she set the whole document, for the count its Contents reads (reorg/docFormat.ts formattedRun) */ shape?: (parts: DocPart[]) => DocPart[]): Promise<boolean> {
   const w = await writers().catch(() => null);
@@ -485,7 +507,7 @@ export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, p
   const before = was?.parts.map((p) => (fields.has(p.id) ? { ...p, wordIndex: true as const } : p)) ?? null;
   // her Contents takes each Section's page from the one count (reorg/countDoc.ts); with none to count it names the Sections
   const chosen = chosenParts(out.parts, ids);
-  const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id), undefined, shape) : null;
+  const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id), undefined, shape, acrossDocs(out.title, chosen as PubViewPart[], shape)) : null;
   const bytes = w.proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before ? { parts: before, merge: w.trackedDoc } : null, (chosen as PubViewPart[]).some((p) => isBook(p.page?.stock)) ? await bookLength(chosen as PubViewPart[], shape) : 0);
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), w.DOCX_MIME);
 }

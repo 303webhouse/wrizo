@@ -7,18 +7,18 @@ import { liveBoxes } from './boxTombstones';
 import { sheetOf, SHEET_PX } from './inkSheet';
 import { closeMark, readEscapes, readLead, readMarks } from './markRuns';
 
-export interface BoardSheet { box: Box; shape: SheetShape; n: number; words: string[] }
+export interface BoardSheet { box: Box; shape: SheetShape; n: number; words: string[]; /** her pictures and Cards that lie on it: drawn into its picture, not written under it */ over?: Box[] }
 export interface BoardSheets { sheets: BoardSheet[]; /** Cards that belong to no Sheet */ left: number }
 
 /** The Board's order (its Storyboard and Outline order: what she set, else the order they were made in). A typed Card belongs to the Sheet it is grouped with; grouped with several, to the nearest one above it. */
-export function sheetsOfBoard(boxes: Box[]): BoardSheets {
+export function sheetsOfBoard(boxes: Box[], pick: { /** Cards already in a Sheet's picture */ inPicture?: ReadonlySet<string> } = {}): BoardSheets {
   const live = liveBoxes(boxes);
   const byId = new Map(live.map((b) => [b.id, b]));
   const order = boardStructure(live).lanes.flatMap((l) => flattenLane(l)).map((id) => byId.get(id)).filter((b): b is Box => !!b);
   const sheets: BoardSheet[] = order.filter((b) => sheetOf(b)).map((box, i) => ({ box, shape: sheetOf(box)!, n: i + 1, words: [] }));
   let left = 0;
   for (const card of order) {
-    if (sheetOf(card)) continue;
+    if (sheetOf(card) || pick.inPicture?.has(card.id)) continue;
     const mine = card.kind === 'text' && card.groupId ? sheets.filter((s) => s.box.groupId === card.groupId) : [];
     if (!mine.length) { left += 1; continue; }
     const far = (s: BoardSheet): number => Math.hypot(s.box.x + s.box.w / 2 - (card.x + card.w / 2), s.box.y + s.box.h - card.y);

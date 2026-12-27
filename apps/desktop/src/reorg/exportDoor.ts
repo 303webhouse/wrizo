@@ -63,7 +63,7 @@ export function useExportDoor(entryId: string, on: boolean, open: () => void, sa
   }, [entryId, on]);
 }
 
-type WindowProps = { entryId: string; onClose: () => void; /** opened by a screenplay's Publish (Fable, Dec 25): the window says first that nothing is posted */ fromPublish?: boolean };
+type WindowProps = { entryId: string; onClose: () => void; /** opened by a screenplay's Publish (Fable, Dec 25): the window says first that nothing is posted */ fromPublish?: boolean; /** opened from a Project's own ⋯ (Fable, Dec 26): on This Project */ thisProject?: boolean };
 
 // The windows come in their own files, by themselves once the app is quiet (Fable, Dec 26: until now they were asked for at her first press, so with no connection that press did nothing at all)
 const shut = (p: WindowProps) => p.onClose();
@@ -76,6 +76,19 @@ const printer = laterCode(13, () => import('./printPage'));
 export function ExportWindowDoor(props: WindowProps) {
   const [kind] = useState(() => getJournalEntry(props.entryId)?.pageType);
   return createElement(kind === 'script' ? ScriptWindow : kind === 'board' ? BoardWindow : PageWindow, props);
+}
+
+/** A Project's ⋯, Export (Fable, Dec 26): the window on This Project, from whatever she is on; `entryId` is a Page of that Project. */
+export const PROJECT_EXPORT = 'wz-export-project';
+export const exportProject = (entryId: string): void => { window.dispatchEvent(new CustomEvent(PROJECT_EXPORT, { detail: { entryId } })); };
+export function ProjectExportDoor() {
+  const [entryId, setEntryId] = useState<string | null>(null);
+  useEffect(() => {
+    const asked = (e: Event) => { const id = (e as CustomEvent<{ entryId?: string }>).detail?.entryId; if (!id || document.querySelector('[data-export-window]')) return; flushAll(); setEntryId(id); };
+    window.addEventListener(PROJECT_EXPORT, asked);
+    return () => window.removeEventListener(PROJECT_EXPORT, asked);
+  }, []);
+  return entryId ? createElement(ExportWindowDoor, { entryId, thisProject: true, onClose: () => setEntryId(null) }) : null;
 }
 
 /** A Board that holds Sheets goes out too (reorg/ExportBoard.tsx): Ctrl + Shift + E and the Pages menu's Export answer while it is open. A Board with none answers neither with a window. */

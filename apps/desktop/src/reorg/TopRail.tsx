@@ -7,7 +7,7 @@ import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { routeForEntry } from '../store/routeForEntry';
 import { pressTripBack, useBoardTrip } from './split/fullTrip';
-import { addPageLink, flushNow, getDrawer, getJournalEntries, getJournalEntry, getPageLinksOf, getPageLinksTo, getPairedPageId, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, isUnborn, renameDrawer, saveProject, subscribe } from '../store/persistence';
+import { addPageLink, flushNow, getDrawer, getJournalEntries, getJournalEntry, getPageLinksOf, getPageLinksTo, getPairedPageId, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, isUnborn, peekJournalEntries, renameDrawer, saveProject, subscribe } from '../store/persistence';
 import { firstLine } from '../store/entryText';
 import { NOTEBOOK, isJournalPage } from './railData';
 import { useProjectName, useWhereSheIs } from './ReorgRail';
@@ -22,7 +22,7 @@ import { openExportWindow } from './exportDoor';
 import { useRailNames } from './railNames';
 import { holdsSheets } from '../store/inkSheet';
 import { useReorgPiece } from './themeGate';
-import { openFind } from './find/FindOrDo';
+import { openFind } from './find/findDoor';
 import { NARROW_W } from '../store/pageScale';
 import { docCalled } from '../store/docName';
 
@@ -104,10 +104,17 @@ const NAME_KEEPS = 120;
 function useCrumbFit(): [RefObject<HTMLElement>, number] {
   const ref = useRef<HTMLElement>(null);
   const [fit, setFit] = useState(0);
-  const run = useRef<() => void>(() => {});
-  run.current = () => {
+  const run = useRef<(boxChanged?: boolean) => void>(() => {});
+  const fitted = useRef('');
+  run.current = (boxChanged) => {
     const nav = ref.current;
     if (!nav || (nav.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement)) return;
+    // SHE RENDERS FAR MORE OFTEN THAN HER CRUMBS CHANGE, and a fit is three layouts: it is done when something a fit reads has changed (the words and
+    // names in the bar, the window, the look), or when the bar's own box did (the observer below)
+    const at = document.documentElement;
+    const reads = [nav.textContent, nav.getElementsByTagName('*').length, window.innerWidth, ...['data-theme', 'data-page', 'data-arbor2-room', 'data-machina2-room', 'data-nomad-room'].map((k) => at.getAttribute(k) ?? ''), at.style.getPropertyValue('--wz-t')].join('\u0001');
+    if (!boxChanged && reads === fitted.current) return;
+    fitted.current = reads;
     const crumbs = (): number => {
       let pick = 2;
       for (let l = 0; l <= 2; l += 1) {
@@ -130,11 +137,12 @@ function useCrumbFit(): [RefObject<HTMLElement>, number] {
     setFit(pick);
   };
   useLayoutEffect(() => { run.current(); });
+  useEffect(() => { const again = () => run.current(true); document.fonts?.addEventListener?.('loadingdone', again); return () => document.fonts?.removeEventListener?.('loadingdone', again); }, []);   // a face that arrives changes every width
   useEffect(() => {
     const nav = ref.current;
     if (!nav) return undefined;
     let raf = 0;
-    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => run.current()); });
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => run.current(true)); });
     ro.observe(nav.parentElement ?? nav);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); document.documentElement.removeAttribute('data-top-tight'); };
   }, []);
@@ -167,7 +175,7 @@ function boardDocs(board: JournalEntry): { id: string; name: string }[] {
   const paired = getPairedPageId(board.id);
   if (paired) add(getJournalEntry(paired));
   const set = board.projectId ? getProject(board.projectId) : null;
-  if (set && !isAutoSet(set) && !out.has(set.id) && getJournalEntries().some((e) => e.projectId === set.id && !e.deletedAt && !e.purgedAt && e.pageType !== 'board')) out.set(set.id, set.title);
+  if (set && !isAutoSet(set) && !out.has(set.id) && peekJournalEntries().some((e) => e.projectId === set.id && !e.deletedAt && !e.purgedAt && e.pageType !== 'board')) out.set(set.id, set.title);
   for (const l of getPageLinksOf(board.id)) if (!l.aBoxId && !l.bBoxId) add(getJournalEntry(l.bEntryId));
   for (const l of getPageLinksTo(board.id)) if (!l.aBoxId && !l.bBoxId) add(getJournalEntry(l.aEntryId));
   return [...out].map(([id, name]) => ({ id, name }));
@@ -315,7 +323,7 @@ function sigOf(e: JournalEntry): string {
   const set = e.projectId ? getProject(e.projectId) : null;
   const drawer = set?.drawerId ? getDrawer(set.drawerId) : null;
   const siblings = set
-    ? getJournalEntries().filter((x) => x.projectId === set.id).map((x) => `${x.id}:${x.orderIndex ?? ''}:${x.pageType ?? ''}:${x.deletedAt ? 1 : 0}`).join(',')
+    ? peekJournalEntries().filter((x) => x.projectId === set.id).map((x) => `${x.id}:${x.orderIndex ?? ''}:${x.pageType ?? ''}:${x.deletedAt ? 1 : 0}`).join(',')
     : '';
   // the Section's own colour too (Arbor's tag before its name, spec §3: a colour chosen in the Front menu redraws the tag; Actions 44974589071)
   const colour = String((e.pageSettings as { color?: unknown } | undefined)?.color ?? '');
@@ -491,6 +499,7 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
   const latest = getJournalEntry(entry.id) ?? entry;
   const docs = boardDocs(latest);
   const ownPlace = !!getSystemKind(latest);   // Notes, the Trash and the Shelf serve no Doc: no "no page yet", nothing to connect
+  const noProject = getSystemKind(latest) === 'shelf' || getSystemKind(latest) === 'trash';   // and the Shelf and the Trash are in no Project: each says its own name alone (Fable, Dec 26)
   const place = !docs.length ? t('reorgTopPlaceNoDoc') : docs.length === 1 ? fill(t('reorgTopPlaceOne'), { name: docs[0].name || t('reorgUntitled') }) : fill(t('reorgTopPlaceMany'), { n: docs.length });
   // BACK (§3b item 3, split/fullTrip.ts): this Board opened from Full Screen beside a page; Back returns to that page, which puts its split, scroll and
   // caret back. Reached any other way, the Board shows no Back.
@@ -499,8 +508,8 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
     <div className="reorg-top" data-reorg-top="board">
       {tripPage && <button type="button" className="reorg-top-back" data-top-back="" onClick={goBack}>{t('reorgFullBack')}</button>}
       <nav ref={navRef} data-fit={fit} className="reorg-top-names" aria-label={t('reorgTopWhere')}>
-        <ProjectName entry={latest} />
-        <Sep glyph={own ? '▸' : undefined} />
+        {!noProject && <ProjectName entry={latest} />}
+        {!noProject && <Sep glyph={own ? '▸' : undefined} />}
         <span className="reorg-top-name reorg-top-board" data-top-name="board" data-editable="true">{boardName}</span>
         {boardChip}
         {!ownPlace && <Sep glyph={own ? '//' : undefined} />}

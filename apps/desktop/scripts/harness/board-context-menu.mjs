@@ -521,7 +521,9 @@ await withHarness(async (app) => {
   await rightClick(app, a0.x, a0.y); await pick(app, 'Trash'); await sleep(350);
   const d1 = await dialog(app); const cv1 = await canvasRect(app);
   // OLD (parked; Fable, Dec 22: a press that sends to the Trash says Trash): ok('K5: Delete opens "Send to Trash?" with Cancel / Delete and a "Don\'t ask me again" checkbox, focus on Cancel, and the card is still there', !!d1 && d1.title === 'Send to Trash?' && JSON.stringify(d1.buttons) === JSON.stringify(['Cancel', 'Delete']) && d1.dontAsk === "Don't ask me again" && d1.focused === 'Cancel' && (await liveIds(app)).includes('bcm-a'), JSON.stringify(d1));
-  ok('K5: Delete opens "Send to Trash?" with Cancel / Trash and a "Don\'t ask me again" checkbox, focus on Cancel, and the card is still there', !!d1 && d1.title === 'Send to Trash?' && JSON.stringify(d1.buttons) === JSON.stringify(['Cancel', 'Trash']) && d1.dontAsk === "Don't ask me again" && d1.focused === 'Cancel' && (await liveIds(app)).includes('bcm-a'), JSON.stringify(d1));
+  ok('K5: Delete opens "Send to Trash?" with Cancel / Trash and a "Don’t ask me again" checkbox, focus on Cancel, and the card is still there', !!d1 && d1.title === 'Send to Trash?' && JSON.stringify(d1.buttons) === JSON.stringify(['Cancel', 'Trash']) && d1.dontAsk === "Don’t ask me again" && d1.focused === 'Cancel' && (await liveIds(app)).includes('bcm-a'), JSON.stringify(d1));
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> ok('K5: Delete opens "Send to Trash?" with Cancel / Trash and a "Don\'t ask me again" checkbox, focus on Cancel, and the card is still there', !!d1 && d1.title === 'Send to Trash?' && JSON.stringify(d1.buttons) === JSON.stringify(['Cancel', 'Trash']) && d1.dontAsk === "Don't ask me again" && d1.focused === 'Cancel' && (await liveIds(app)).includes('bcm-a'), JSON.stringify(d1));
   ok('K5: the dialog moves nothing behind it (the canvas rect is identical)', JSON.stringify(cv0) === JSON.stringify(cv1), '');
   await dlgClick(app, 'cancel'); await sleep(250);
   ok('K5: Cancel closes it and keeps the card', (await dialog(app)) === null && (await liveIds(app)).includes('bcm-a'), '');
@@ -556,7 +558,9 @@ await withHarness(async (app) => {
   // K9: tick + Cancel saves nothing
   await app.evalJs("document.querySelector('.wz-delete-chk input').click()");
   await dlgClick(app, 'cancel'); await sleep(250);
-  ok('K9: "Don\'t ask me again" ticked and then CANCELLED saves nothing - asking stays on', (await ask(app)) === true, String(await ask(app)));
+  ok('K9: "Don’t ask me again" ticked and then CANCELLED saves nothing - asking stays on', (await ask(app)) === true, String(await ask(app)));
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> ok('K9: "Don\'t ask me again" ticked and then CANCELLED saves nothing - asking stays on', (await ask(app)) === true, String(await ask(app)));
   // tick + Delete turns asking off
   await app.key('Delete'); await sleep(350);
   await app.evalJs("document.querySelector('.wz-delete-chk input').click()");
@@ -701,7 +705,9 @@ await withHarness(async (app) => {
       const dp = await dialog(app);
       // SUPERSEDED (Fable, Dec 26: an ask that always asks offers no "Don't ask me again"; ticked there it turned off every other ask and this one came back), verbatim:
       //> ok('K13: a PERMANENT delete asks even with asking turned OFF (it is the one that cannot be undone) - and asks "Delete for good?"', !!dp && dp.title === 'Delete for good?' && (await ask(app)) === false, JSON.stringify(dp));
-      ok('K13: a PERMANENT delete asks even with asking turned OFF (it is the one that cannot be undone) - and asks "Delete for good?", with no "Don\'t ask me again" on it', !!dp && dp.title === 'Delete for good?' && dp.dontAsk === null && (await ask(app)) === false, JSON.stringify(dp));
+      ok('K13: a PERMANENT delete asks even with asking turned OFF (it is the one that cannot be undone) - and asks "Delete for good?", with no "Don’t ask me again" on it', !!dp && dp.title === 'Delete for good?' && dp.dontAsk === null && (await ask(app)) === false, JSON.stringify(dp));
+      // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+      //> ok('K13: a PERMANENT delete asks even with asking turned OFF (it is the one that cannot be undone) - and asks "Delete for good?", with no "Don\'t ask me again" on it', !!dp && dp.title === 'Delete for good?' && dp.dontAsk === null && (await ask(app)) === false, JSON.stringify(dp));
       await dlgClick(app, 'go'); await sleep(600);
       const mark = (await stored(app, f.id)).find((b) => b.id === 'bcm-a');
       ok('K13: it leaves an id-only marker (purgedAt, no words) and is gone from the Trash', !!mark && !!mark.purgedAt && !mark.text && !(await app.evalJs("(window.wrizoBoard() || []).some((x) => x.trashedFrom)")), JSON.stringify(mark));
@@ -775,8 +781,12 @@ await withHarness(async (app) => {
       const d17 = await dialog(app); const cv2 = await R(app, '.forward-only-editor');
   // OLD (parked; Fable, Dec 22: a press that sends to the Trash says Trash): ok('K17: the Actions Delete asks through the ONE standard dialog - "Send to Trash?", Cancel / Delete, "Don\'t ask me again", focus on Cancel - and there is NO second, in-page confirm; the page is not deleted yet and nothing behind the dialog moved',
   //   !!d17 && d17.title === 'Send to Trash?' && JSON.stringify(d17.buttons) === JSON.stringify(['Cancel', 'Delete']) && d17.dontAsk === "Don't ask me again" && d17.focused === 'Cancel'
-      ok('K17: the Actions Delete asks through the ONE standard dialog - "Send to Trash?", Cancel / Trash, "Don\'t ask me again", focus on Cancel - and there is NO second, in-page confirm; the page is not deleted yet and nothing behind the dialog moved',
-        !!d17 && d17.title === 'Send to Trash?' && JSON.stringify(d17.buttons) === JSON.stringify(['Cancel', 'Trash']) && d17.dontAsk === "Don't ask me again" && d17.focused === 'Cancel'
+      ok('K17: the Actions Delete asks through the ONE standard dialog - "Send to Trash?", Cancel / Trash, "Don’t ask me again", focus on Cancel - and there is NO second, in-page confirm; the page is not deleted yet and nothing behind the dialog moved',
+      // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+      //> ok('K17: the Actions Delete asks through the ONE standard dialog - "Send to Trash?", Cancel / Trash, "Don\'t ask me again", focus on Cancel - and there is NO second, in-page confirm; the page is not deleted yet and nothing behind the dialog moved',
+        !!d17 && d17.title === 'Send to Trash?' && JSON.stringify(d17.buttons) === JSON.stringify(['Cancel', 'Trash']) && d17.dontAsk === "Don’t ask me again" && d17.focused === 'Cancel'
+        // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+        //> !!d17 && d17.title === 'Send to Trash?' && JSON.stringify(d17.buttons) === JSON.stringify(['Cancel', 'Trash']) && d17.dontAsk === "Don't ask me again" && d17.focused === 'Cancel'
         && !(await app.evalJs("!!document.querySelector('.wz-actions-confirm')")) && !(await rowOf()).deletedAt && JSON.stringify(cv) === JSON.stringify(cv2), JSON.stringify({ d17, deletedAt: (await rowOf()).deletedAt }));
       await dlgClick(app, 'cancel'); await sleep(300);
       ok('K17: Cancel keeps the page - still stored live, still open', (await dialog(app)) === null && !(await rowOf()).deletedAt && (await app.evalJs('location.hash')).endsWith(`/page/${DRAFT}`), String(await app.evalJs('location.hash')));

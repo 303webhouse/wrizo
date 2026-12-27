@@ -463,6 +463,7 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
     <div
       ref={stageRef}
       className="mode-stage"
+      data-mode={mode}
       data-writing={dissolved ? 'true' : 'false'}
       data-fade={settings.fadeDepth}
     >

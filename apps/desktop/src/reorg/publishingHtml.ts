@@ -16,17 +16,18 @@ const closeTag = (r: MarkRun): string => (r.kind === 'font' ? '</span>' : CLOSE[
 
 /** One line's words (its structure already taken off) as inline markup: the runs the reader accepts become tags; every marker and escape backslash is gone; everything else is escaped text. */
 export function inlineHtml(rest: string): string {
-  const runs = readMarks(rest);
+  const runs = readMarks(rest), marked = readEscapes(rest);
+  if (runs.length === 0 && marked.length === 0) return escH(rest);   // nothing to tell apart: her line is escaped whole, not a character at a time
   const opens = new Map<number, MarkRun>(), closes = new Map<number, MarkRun>();
   for (const r of runs) { opens.set(r.open, r); closes.set(r.close, r); }
-  const escapes = new Set(readEscapes(rest));
+  const escapes = new Set(marked);
   let out = '';
   for (let i = 0; i < rest.length;) {
     const c = closes.get(i);
     if (c) { out += closeTag(c); i += closeMark(c).length; continue; }
     const o = opens.get(i);
     if (o) { out += openTag(o); i += o.mark.length; continue; }
-    if (!escapes.has(i)) out += escH(rest[i]);
+    if (!escapes.has(i)) { const ch = rest[i]; out += ch === '&' || ch === '<' || ch === '>' ? escH(ch) : ch; }
     i += 1;
   }
   return out;

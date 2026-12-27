@@ -33,7 +33,9 @@ try {
       for (const k of await ev("[...document.querySelectorAll('[data-text-foot] > .reorg-foot-fold > [data-text-fold], [data-text-foot] > * > .reorg-foot-fold > [data-text-fold]')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.dataset.textFold)")) {
         await ev(`${at(k)}.scrollIntoView({ block: 'nearest' }); null`); await sleep(120);
         const was = await top(k); await ev(`${at(k)}.click(); null`); await sleep(350);
-        const open = await top(k), inside = await ev(`(() => { const b = document.querySelector('[data-text-fold-body="${k}"]'), m = b.closest('.wz-drawer-body'), r = b.getBoundingClientRect(); return [Math.round(r.top - m.getBoundingClientRect().top), Math.round(r.height), Math.round(m.scrollTop)]; })()`);
+        // SUCCESSOR (Fable, Dec 26, 3:11: the row stays under her pointer and the menu scrolls by what does not fit, which is the rule; the menu's height is read with the rest). The two as they stood, verbatim:
+        //> const open = await top(k), inside = await ev(`(() => { const b = document.querySelector('[data-text-fold-body="${k}"]'), m = b.closest('.wz-drawer-body'), r = b.getBoundingClientRect(); return [Math.round(r.top - m.getBoundingClientRect().top), Math.round(r.height), Math.round(m.scrollTop)]; })()`);
+        const open = await top(k), inside = await ev(`(() => { const b = document.querySelector('[data-text-fold-body="${k}"]'), m = b.closest('.wz-drawer-body'), r = b.getBoundingClientRect(); return [Math.round(r.top - m.getBoundingClientRect().top), Math.round(r.height), Math.round(m.scrollTop), Math.round(m.scrollHeight - m.clientHeight)]; })()`);
         await ev(`${at(k)}.click(); null`); await sleep(350);
         rows.push({ k, was, open, inside, shut: await top(k) });
       }
@@ -44,7 +46,8 @@ try {
     let n = 0;
     for (const [theme, look] of LOOKS) { await menu(theme, 1366, 625); const rows = await walk(); n += 1; ok(`FF${n} ${look} at 1366 by 625: a row of the foot stays where she pressed it, open and shut, and what it opens begins inside the menu`, stays(rows), rows); }
     await menu('machina', 2560, 1250); const tall = await walk();
-    ok('FF5 in a tall window every row stays, and the two short ones open with nothing scrolled', stays(tall) && tall.every((r) => r.open === r.was) && tall.filter((r) => ['styleguide', 'more'].includes(r.k)).every((r) => r.inside[2] === 0), tall);
+    //> ok('FF5 in a tall window every row stays, and the two short ones open with nothing scrolled', stays(tall) && tall.every((r) => r.open === r.was) && tall.filter((r) => ['styleguide', 'more'].includes(r.k)).every((r) => r.inside[2] === 0), tall);
+    ok('FF5 in a tall window every row stays, and the two short ones scroll only by what does not fit', stays(tall) && tall.every((r) => r.open === r.was) && tall.filter((r) => ['styleguide', 'more'].includes(r.k)).every((r) => Math.abs(r.inside[2] - Math.max(0, r.inside[3])) <= 2), tall);
     await menu('machina', 1366, 625); await ev(`${at('styleguide')}.scrollIntoView({ block: 'nearest' }); null`); await sleep(120);
     const from = await ev(`(() => { const m = ${at('styleguide')}.closest('.wz-drawer-body'); return [Math.round(${at('styleguide')}.getBoundingClientRect().top), m.scrollTop]; })()`);
     await ev(`${at('styleguide')}.click(); null`); await sleep(350); await ev(`${at('styleguide')}.closest('.wz-drawer-body').scrollTop = ${from[1]}; null`); await sleep(120);

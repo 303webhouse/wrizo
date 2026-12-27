@@ -57,7 +57,9 @@ try {
     // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
     //> ok('L1 Words stands after Factions; taken, the Board has the kind Word with its four lines, and Whose Word links to a faction', found && J(row) === J([['factions', 'words'], 'Words', 'The words your world made up.'])
     ok('L1 Words stands after Factions; taken, the Board has the kind Word with its four lines, and Whose Word links to a faction', found && J(row) === J(['Words', true])
-      && J(made0?.fields.map((f) => f.name)) === J(['Also Called', 'What It Means', "How It's Said", 'Whose Word']) && made0.fields[3].to === 'faction', [found, row, made0]);
+      && J(made0?.fields.map((f) => f.name)) === J(['Also Called', 'What It Means', "How It’s Said", 'Whose Word']) && made0.fields[3].to === 'faction', [found, row, made0]);
+      // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+      //> && J(made0?.fields.map((f) => f.name)) === J(['Also Called', 'What It Means', "How It's Said", 'Whose Word']) && made0.fields[3].to === 'faction', [found, row, made0]);
     await js("location.hash = '#/'; null"); await app.reload(); await app.waitFor("typeof window.wrizoPatchEntry === 'function'", { label: 'the desk', timeout: 20000 }); await sleep(900);
     await js(`(() => { window.wrizoPatchEntry('wds', { boxes: window.wrizoStoredBoxes('wds').concat(${J(WORDS)}) }); window.wrizoFlushNow(); return true; })()`);
     await open('ch-1', '.forward-only-editor');
@@ -75,7 +77,9 @@ try {
     await sliver();
     await press('#wz-sliver-tab-parts');
     const tools = await js("[[...document.querySelectorAll('.wz-sliver [data-shows-press]')].map((b) => b.textContent), !!document.querySelector('.wz-sliver [data-shows-order]')]");
-    ok("L5 What Shows has How It's Said, What It Means and Whose Word, and no order", J(tools) === J([["How It's Said", 'What It Means', 'Whose Word'], false]), tools);
+    ok("L5 What Shows has How It’s Said, What It Means and Whose Word, and no order", J(tools) === J([["How It’s Said", 'What It Means', 'Whose Word'], false]), tools);
+    // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+    //> ok("L5 What Shows has How It's Said, What It Means and Whose Word, and no order", J(tools) === J([["How It's Said", 'What It Means', 'Whose Word'], false]), tools);
     for (const part of ['said', 'means', 'whose']) await press(`.wz-sliver [data-shows-press="${part}"]`);
     const lines = await js(PAGE);
     ok('L6 a line each: the word, how it is said, what it means, whose', J(lines) === J(LINES), lines);

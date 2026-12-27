@@ -26,7 +26,9 @@ const W = {
   // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
   // oldHint: 'Add to the plan',
   oldHint: 'Add to Plan',
-  oldEmpty: "Nothing is in this page's plan.",
+  oldEmpty: "Nothing is in this page’s plan.",
+  // SUPERSEDED (PRESETS-B, Dec 26: Nick, the app's quotes and apostrophes are curly). As it stood:
+  //> oldEmpty: "Nothing is in this page's plan.",
   title: 'A Plan From My Sections',
   note: 'Each row opens its Section. Rows with words are ticked already. Add the rows still to come after.',
   foot: 'For writing first and planning after. Sections are not changed.',

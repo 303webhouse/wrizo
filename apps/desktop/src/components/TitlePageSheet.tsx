@@ -5,9 +5,11 @@ import { parseTitlePage, serializeTitlePage, type TitleSheetFields } from '../st
 
 // spell-check on for the title (the writer's words), off for names, the contact block and the word line; the title carries no spellCheck attribute so only three deliberate `false` fields exist [TitlePageSheet §2]
 export function TitlePageSheet({
-  text, onChange, onForward, onFocus, onBlur, autoFocus, offered, wordsHint,
+  text, type, onChange, onForward, onFocus, onBlur, autoFocus, offered, wordsHint,
 }: {
   text: string;
+  /** her page's own face, size and line (Fable, Dec 26: the sheet stood in the desk's letters, nearly twice hers in size) */
+  type?: { fontFamily: string; fontSize: string | number; lineHeight: number };
   onChange: (next: string) => void;
   onForward?: () => void;
   onFocus?: () => void;
@@ -59,7 +61,7 @@ export function TitlePageSheet({
   };
 
   return (
-    <div className="wz-title-sheet" data-lens="title" data-offered={offered || undefined} role="group" aria-label="Title page">
+    <div className="wz-title-sheet" data-lens="title" data-offered={offered || undefined} style={type} role="group" aria-label="Title page">
       <textarea
         className="wz-ts-contact" data-field="contact" rows={4} spellCheck={false}
         aria-label="Your name, address and email" placeholder="Name, address, email"

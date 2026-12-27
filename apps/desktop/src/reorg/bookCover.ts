@@ -3,7 +3,7 @@
 //   - The picture is redrawn as a JPEG: every reader takes one, and what a camera wrote beside it (where it was taken too) never goes out with her book.
 import type { PubViewPart } from './publishing';
 
-export interface Cover { jpeg: Uint8Array; pw: number; ph: number }
+export interface Cover { jpeg: Uint8Array; pw: number; ph: number; /** her tick "Cover First", handed to the PDF's writer; absent: by the paper (store/prosePdf.ts) */ first?: boolean }
 /** What the window holds of her book's two facts, and what This Project needs of This Page's. */
 export interface BookPicks {
   cover: Cover | null; pickCover: (c: Cover | null) => void;
