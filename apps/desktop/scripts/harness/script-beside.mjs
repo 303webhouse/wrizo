@@ -28,7 +28,8 @@ const PLACE = `(() => { const a = document.querySelector('.script-sheet .script-
   if (s && s.rangeCount && a.contains(s.focusNode)) { const r = document.createRange(); r.setStart(a, 0); r.setEnd(s.focusNode, s.focusOffset); caret = r.toString().length; }
   return { line: all.indexOf(a), text: a.textContent, caret, focused: document.activeElement === a, top: Math.round(sc.scrollTop), room: Math.round(sc.scrollHeight - sc.clientHeight) }; })()`;
 const SIDE = `(() => { const a = document.querySelector('.wz-split-asset'); if (!a) return null; const r = a.getBoundingClientRect(); const p = document.querySelector('.script-sheet').getBoundingClientRect(); const rail = document.querySelector('.desk-frame-strip').getBoundingClientRect();
-  return { of: a.getAttribute('data-split-asset'), board: !!a.querySelector('[data-split-board]'), left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), pageLeft: Math.round(p.left), pageRight: Math.round(p.right), rail: Math.round(rail.right), win: innerWidth }; })()`;
+  const sheet = document.querySelector('.script-sheet'); const column = Math.round(p.right - parseFloat(getComputedStyle(sheet).paddingRight) * p.width / sheet.offsetWidth);
+  return { column, of: a.getAttribute('data-split-asset'), board: !!a.querySelector('[data-split-board]'), left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), pageLeft: Math.round(p.left), pageRight: Math.round(p.right), rail: Math.round(rail.right), win: innerWidth }; })()`;
 
 await withHarness(async (app) => {
   const press = async (sel) => {
@@ -152,8 +153,11 @@ await withHarness(async (app) => {
       const up = await sideUp('wb-d');
       await sleep(700);
       const s = await app.evalJs(SIDE);
-      ok(`ROOM ${theme} ${w}: the page's side starts right of the rail, the asset starts right of the page and ends inside the window`,
-        up && !!s && s.pageLeft >= s.rail && s.left >= s.pageRight && s.right <= s.win && s.width >= 300, s);
+      // SUCCESSOR (Fable, Dec 27: at a middle size the other half may lie over her Page's empty right margin, as far as her words). As it stood, verbatim:
+      //> ok(`ROOM ${theme} ${w}: the page's side starts right of the rail, the asset starts right of the page and ends inside the window`,
+      //>   up && !!s && s.pageLeft >= s.rail && s.left >= s.pageRight && s.right <= s.win && s.width >= 300, s);
+      ok(`ROOM ${theme} ${w}: the page's side starts right of the rail, the asset starts right of her words and ends inside the window`,
+        up && !!s && s.pageLeft >= s.rail && s.left >= (s.win <= 1600 ? s.column : s.pageRight) && s.right <= s.win && s.width >= 300, s);
     }
   }
   return checks;
