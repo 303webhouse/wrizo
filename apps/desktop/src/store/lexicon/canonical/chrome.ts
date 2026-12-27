@@ -4345,6 +4345,7 @@ export const CANONICAL_CHROME = {
   // THE CHARACTER SCREEN (VISUAL-B, Dec 24; the brief's words). PROPOSED, the Wrizors dress them.
   whoFull: "Open Full Size",
   whoAbout: "Who are they?",
+  whoPlaceAbout: "What is it like?",   // under a Place's name (Fable, Dec 26); a person and a House keep the line above
   whoNoLines: "No line names them yet.",
   whoNoEvents: "No event names them yet.",
   whoParent: "Parent",
