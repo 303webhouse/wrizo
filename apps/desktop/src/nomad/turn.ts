@@ -24,7 +24,9 @@ export const onTurn = (fn: () => void): (() => void) => { tells.add(fn); return 
 export const turnsBy = (fn: typeof turnRoom): void => { turnRoom = fn; };
 
 const say = (): void => { if (step) root.setAttribute('data-nomad-step', String(step)); else root.removeAttribute('data-nomad-step'); tells.forEach((fn) => fn()); };
-const quiet = (): Promise<void> => new Promise((done) => { const look = (): void => { if (sinceALetter() > 1200) done(); else window.setTimeout(look, 300); }; look(); });
+// what a goal brought still shows itself: the brass outline, or a walk that waits for its line (she wrote on at her goal, and it comes when she rests)
+const showing = (): boolean => !!document.querySelector('.nomad-prints[data-ends], .nomad-lines[data-kind="goal"]');
+const quiet = (): Promise<void> => new Promise((done) => { const look = (): void => { if (sinceALetter() > 1200 && !showing()) done(); else window.setTimeout(look, 300); }; look(); });
 
 async function moveOn(): Promise<void> {
   await quiet();

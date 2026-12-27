@@ -40,6 +40,13 @@ export function lastWords(text: string, n: number): string[] { let far = n * 9; 
 /** The text as far as its `n`th word: what stood there when this count began. */
 export function upTo(text: string, n: number): string { if (n <= 0) return ''; WORD.lastIndex = 0; let k = 0; for (const m of text.matchAll(WORD)) { k += 1; if (k === n) return text.slice(0, m.index + m[0].length); } return text; }
 
+/** The same for a goal counted in lines: the text as far as its `n`th line, `count` being how the goal counts them (store/writingGoal.ts). Asked once a goal. */
+export function upToLine(text: string, n: number, count: (s: string) => number): string {
+  if (n <= 0) return ''; let at = 0, sum = 0;
+  while (at <= text.length) { let end = text.indexOf('\n', at); if (end < 0) end = text.length; sum += end === at ? 1 : count(text.slice(at, end)); if (sum >= n) return text.slice(0, end); at = end + 1; }
+  return text;
+}
+
 const hash = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 export interface Asked { /** her last thousand words, the newest last */ words: readonly string[]; /** the names already in this Page's sky, one for each time */ used: readonly string[]; /** the Section's name, its Plan rows, the title: asked only when her words call nothing */ hints: readonly string[]; seed: string }
 export function chooseFigure({ words, used, hints, seed }: Asked): Drawn {

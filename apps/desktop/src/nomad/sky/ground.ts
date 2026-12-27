@@ -3,7 +3,7 @@
 import { lie, nightPic } from '../dunes';
 import type { Box, Ground } from './map';
 
-const SIGNS = '.wz-strip-item, .reorg-top button, .reorg-top [data-top-name], .wz-sliver-grip, .wz-tutor-grip, .wz-edge, .desk-frame-instrument, .wz-tagview-head > *';
+export const SIGNS = '.wz-strip-item, .reorg-top button, .reorg-top [data-top-name], .wz-sliver-grip, .wz-tutor-grip, .wz-edge, .desk-frame-instrument, .wz-tagview-head > *, .nomad-one-sign';
 const MENUS = ".wz-sliver-panel[data-open='true'], .wz-tutor-panel[data-open='true'], .wz-cascade-panel[data-visible='true']";
 const boxOf = (r: DOMRect): Box => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
 

@@ -2,6 +2,7 @@
 // her Page's foot by night is the same picture again, by styles/nomad-land.css (--nomad-land, --nomad-land-size, --nomad-land-lit on the root). Plain DOM, no React, no frame loop, no key or input listener. It paints on a canvas nobody sees, a slice at a time, never while she writes, and lays the finished picture in one step.
 import { always, dayPic, drawStar, glowAt, hueOf, keeper, lie, litAt, nightHorizon, nightPic, skyRows, warmAt, type Calm } from './dunes';
 import { HUES, type Sky } from './sky/map';
+import { SIGNS } from './sky/ground';
 import { DAWN, HOUR } from './lights';
 import { onTurn, stepNow, transitionOn, turnsBy } from './turn';
 import { sinceALetter } from '../store/lastKey';
@@ -23,8 +24,7 @@ const pic = (name: string): Promise<HTMLImageElement> => {
   return p;
 };
 
-// what stands on the window that a star keeps clear of: the rail, the names and the modes in the top row, the doors at her Page, the foot
-const SIGNS = '.wz-strip-item, .reorg-top button, .reorg-top [data-top-name], .wz-sliver-grip, .wz-tutor-grip, .wz-edge, .desk-frame-instrument, .wz-tagview-head > *';
+// what stands on the window that a star keeps clear of: the rail, the names and the modes in the top row, the doors at her Page, her floating sign, the foot (sky/ground.ts, SIGNS)
 interface Seen { page: { l: number; r: number; t: number } | null; calm: Calm[]; head: number }
 function look(): Seen {
   const p = document.querySelector('.mode-page, .desk-frame-stage--screenplay .mode-pagecol')?.getBoundingClientRect();   // a script's column is its page
@@ -145,10 +145,12 @@ async function turnTo(next: 'light' | 'dark', set: () => void): Promise<void> {
   turn += 1; const mine = turn; let put: (() => void) | null = null;
   try { put = await paint(mine, next === 'light' ? 'day' : 'night', 0); } catch { put = null; }
   const go = (): void => { still = true; set(); put?.(); window.setTimeout(() => { still = false; if (!put) later(20); }, 60); };
-  const d = document as Document & { startViewTransition?: (fn: () => void) => { finished: Promise<void> } };
+  const d = document as Document & { startViewTransition?: (fn: () => void) => { finished: Promise<void>; skipTransition: () => void } };
   if (!put || !d.startViewTransition || prefersReducedMotion()) { go(); return; }
-  root.setAttribute('data-nomad-turning', ''); const over = (): void => root.removeAttribute('data-nomad-turning');
-  d.startViewTransition(go).finished.then(over, over);
+  root.setAttribute('data-nomad-turning', '');
+  // the crossing is a picture of her Page coming up out of another: a letter written in its first seconds would be as faint as the picture. So it gives way to her first one
+  const crossing = d.startViewTransition(go), ear = window.setInterval(() => { if (sinceALetter() < 300) crossing.skipTransition(); }, 60), over = (): void => { window.clearInterval(ear); root.removeAttribute('data-nomad-turning'); };
+  crossing.finished.then(over, over);
 }
 let still = false;   // the room is turned by turnTo, which lays the land itself
 

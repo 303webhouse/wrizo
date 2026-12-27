@@ -3,7 +3,8 @@ import { subscribe, getJournalEntry, getProject, getStoryPlanByProjectId, stored
 import { partsOfDoc } from '../reorg/partsSeam';
 import { countGoalWords, goalCount, type WritingGoal } from '../store/writingGoal';
 import { goalSeed, goalState, reached, seedParts, skyGoal, type GoalState } from './progressMath';
-import { chooseFigure, lastWords, upTo } from './sky/choose';
+import { chooseFigure, lastWords, upTo, upToLine } from './sky/choose';
+import { countLineEquivalents } from '../store/lineEquivalents';
 import { pickFigure, type Figure } from './figures';
 import { litCount } from './stars';
 import { isLifted, settle } from './calm';
@@ -45,8 +46,8 @@ const pageIdOf = (hash: string): string | null => { const m = /^#\/page\/([^/?#]
 // THE FIGURE SHE IS ON STAYS THE SAME from its first star to her goal, whatever she writes meanwhile (Fable, Dec 25): it is chosen from her words, and a word used once more would have moved every star already out. For this visit only, never saved
 const holding = new Map<string, Figure>();
 /** What stood on her Pages when this count began: the last thousand words before it, taken from the Sections before this one when it has fewer of its own. */
-function wordsBefore(text: string, begun: number, before: readonly string[]): string[] {
-  let out = lastWords(upTo(text, begun), 1000);
+function wordsBefore(stood: string, before: readonly string[]): string[] {
+  let out = lastWords(stood, 1000);
   for (let i = before.length - 1; i >= 0 && out.length < 1000; i -= 1) out = [...lastWords(getJournalEntry(before[i]!)?.text ?? '', 1000 - out.length), ...out];
   return out;
 }
@@ -70,7 +71,9 @@ function readNow(pageId: string, asked: WritingGoal | null): Omit<Snapshot, 'mom
   const goalKey = goal ? `${goal.n}${goal.unit}` : '0', on = goalSeed(pageId, state.number, goalKey);
   const kept = skyOf(partIds);
   // on the land drawn again it is chosen when the count begins, from what she had written by then (Nick, Dec 26), and no other Section of this Page is on the same one
-  const drawn = (): Figure => chooseFigure({ words: wordsBefore(text, Math.round(words * (count - (state.frac ?? 0) * (goal?.n ?? 0)) / Math.max(1, count)), partIds.slice(0, Math.max(0, doc.here - 1))), used: [...kept.map((g) => String(g.figure ?? '')), ...[...holding].filter(([s]) => s !== on && !kept.some((g) => g.seed === s) && partIds.includes(seedParts(s).pageId)).map(([, f]) => f.name)], hints: [sectionName, ...planRows, title], seed: on });
+  // (a goal in lines: as far as the line it began at. Reckoned from her words for each line it moved as she wrote on, and after a reload it was another constellation; NOMAD, Dec 26)
+  const begun = state.number * (goal?.n ?? 0), stood = (): string => (goal?.unit === 'lines' ? upToLine(text, begun, countLineEquivalents) : upTo(text, begun));
+  const drawn = (): Figure => chooseFigure({ words: wordsBefore(stood(), partIds.slice(0, Math.max(0, doc.here - 1))), used: [...kept.map((g) => String(g.figure ?? '')), ...[...holding].filter(([s]) => s !== on && !kept.some((g) => g.seed === s) && partIds.includes(seedParts(s).pageId)).map(([, f]) => f.name)], hints: [sectionName, ...planRows, title], seed: on });
   const figure = holding.get(on) ?? (NEW_LAND ? drawn() : pickFigure({ sectionName, planRows, title, text, seed: pageId }));
   if (NEW_LAND || litCount({ frac: state.frac, words: state.wordsInFigure }) > 0) holding.set(on, figure);
   return { pageId, words, state, goalKey, figure, section: sectionName, partIds, partNames, kept, docId: doc.doc.id || pageId, docWords };

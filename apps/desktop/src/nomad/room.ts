@@ -40,6 +40,7 @@ function apply(explicit: boolean): void {
 /** The panel's Room row: a choice ('clock' removes data-room, as every theme's row does). Lands at once. */
 export function setRoom(c: Choice): void {
   const r = document.documentElement;
+  turnBack();   // her own pick is the last word, also when it is the one that stood there: Automatic pressed on Automatic changes no mark, and the room her goals had turned stayed turned
   if (c === 'clock') r.removeAttribute('data-room'); else r.setAttribute('data-room', c);
   apply(true);
 }
