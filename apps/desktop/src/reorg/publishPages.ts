@@ -6,7 +6,7 @@ import { useEffect, type RefObject } from 'react';
 import { fillsOf, seamAt, shows } from '../components/usePageBreaks';
 import { fillThisSpace } from '../store/fillSpaceAct';
 import { hasFigureDoor } from '../store/figureEdit';
-import { dressOf } from '../store/pageMeasure';
+import { dressOf, headed } from '../store/pageMeasure';
 import { pageAt, setShownPages } from '../store/pageBreaks';
 import { countDoc, startPages } from './countDoc';
 import type { PageSetup } from '../store/proseDoc';
@@ -138,7 +138,7 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
       if (!picked.length || picked.some((p) => p.plain && !p.hang)) return;
       const got = await countDoc(entryId, picked.map((p) => p.id), stale);
       if (!got || stale()) return;
-      const { list, texts, figures: blocks, noted, parts, paged } = got;
+      const { texts, figures: blocks, noted, parts, paged } = got, list = got.list.map((p) => ({ ...p, setup: headed(p) }));
       clear();
       // the notes, numbered as they go out: footnotes 1, 2, 3 in the order they are cited across the chosen Sections, endnotes i, ii, iii (store/proseDoc.ts numbered)
       let fn = 0, en = 0;

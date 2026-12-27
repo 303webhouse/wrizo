@@ -14,7 +14,7 @@
 // and foot leave; a blank line is the file's paragraph gap; the file's headings stand over their Sections; Sections that print alike flow on, one that differs starts a new page [usePageBreaks §2]
 import { useEffect, type RefObject } from 'react';
 import { pageAt, wouldTurn, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
-import { LAID_KEPT, LetterPage, forgetLaid, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressFor, oneSpaced, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
+import { LAID_KEPT, LetterPage, forgetLaid, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressFor, headed, oneSpaced, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
 import { PARA_GAP_PT, WORD_FACE, headingPoints, marginsOf, pageBody, paperOf, standsAt, wordsTwips } from '../store/pageGeometry';
 import { LETTER_IN_BASE } from '../store/pageScale';
 import { mapShape } from '../store/figureOut';
@@ -76,7 +76,8 @@ const treeH = (setup: PageSetup, tree: { w: number; h: number }, H: number): num
   const m = marginsOf(setup), wide = paperOf(setup).w / 72 - (m.inside + m.outside) / 1440;
   return Math.min(H, wide * treeShare(tree, setup.margins) * (tree.h / tree.w) * LETTER_IN_BASE);
 };
-export function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
+export function framesOf(title: string | null, sections: readonly DocPart[], texts: readonly string[]): Frame[] {
+  const parts = sections.map((p) => ({ ...p, setup: headed(p) }));
   let any = { head: false, foot: false };
   parts.forEach((p, i) => { if (holds(p, texts[i]!)) { const s = standsAt(p.setup); any = { head: any.head || s.head, foot: any.foot || s.foot }; } });
   let prev: PageSetup | null = null, alone = false;   // alone: what stands before (a picture, her Title Page, her list of sources) has its page to itself
@@ -124,7 +125,7 @@ export function seamAt(brk: number, at: number, above: PageSetup, below: PageSet
   return {
     brk, at,
     foot: above.footers.on ? above.footers.text : '', footNum: above.pageNumbers.on && above.pageNumbers.placement !== 'top-right' ? String(page) : '', footRight: above.pageNumbers.placement === 'bottom-right',
-    head: below.headers.on ? below.headers.text : '', headNum: below.pageNumbers.on && below.pageNumbers.placement === 'top-right' ? String(page + 1) : '',
+    head: below.headers.on ? below.headers.text : '', headNum: below.pageNumbers.on && below.pageNumbers.placement === 'top-right' ? `${below.lead ? `${below.lead} ` : ''}${page + 1}` : '',
   };
 }
 
@@ -309,8 +310,9 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         const follows = parts.findIndex((x, i) => i > at && written(x));
         firstHere = !parts.slice(0, at).some(written);
         lastHere = follows < 0 || paged.parts[follows]!.startsPage;
-        mySetup = mine.setup;
-        aboveSetup = [...run.parts.slice(0, at)].reverse().find((p, i) => holds(p, texts[at - 1 - i]!))?.setup ?? null;
+        mySetup = headed(mine);
+        const up = [...run.parts.slice(0, at)].reverse().find((p, i) => holds(p, texts[at - 1 - i]!));
+        aboveSetup = up ? headed(up) : null;
         const live = editor();
         if (live) publish(live);
       };
