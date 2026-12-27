@@ -80,6 +80,10 @@ await withHarness(async (app) => {
       console.log(`  files ${[...byFile].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([f, ms]) => `${f} ${Math.round(ms)}`).join(' | ')}`);
       console.log(`  most  ${[...by].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([f, ms]) => `${f} ${Math.round(ms)}`).join(' | ')}`);
     }
+    // who reads the layout: each reading of a box, given to the nearest function above it that is ours
+    const up = new Map(); for (const n of profile.nodes) for (const k of n.children || []) up.set(k, n.id);
+    const readers = new Map(); for (const s of seg) for (const [id, ms] of s.self) { const n = node.get(id); if (!/getBoundingClientRect|getClientRects|getComputedStyle|offset(Width|Height|Top|Left)|scrollWidth|clientWidth/.test(n.callFrame.functionName)) continue; let p = up.get(id), chain = []; while (p !== undefined && chain.length < 3) { const q = node.get(p); if (q.callFrame.url) { const w = named(q.callFrame); if (!/react-dom/.test(w)) chain.push(w); } p = up.get(p); } const key = chain.join(' < ') || '(no caller of ours)'; readers.set(key, (readers.get(key) || 0) + ms); }
+    console.log(`READERS ${[...readers].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([f, ms]) => `${Math.round(ms)} ms ${f}`).join(' || ')}`);
     const all = new Map(); for (const s of seg) for (const [id, ms] of s.self) { const n = named(node.get(id).callFrame); all.set(n, (all.get(n) || 0) + ms); }
     console.log(`WHOLE ${[...all].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([f, ms]) => `${f} ${Math.round(ms)}`).join(' | ')}`);
   }
