@@ -28,7 +28,7 @@ import { Reader, ShowPicker } from './ShowScreens';
 import { endShowing, handOverOn, showing, startShowing, type Showing } from './handOver';
 import { DESK_MIN_WIDTH } from './wide';
 import { useTwoPanes } from './panes';
-import { PhoneRow, type RowButton } from './PhoneRow';
+import { PhoneRow, anewOn, type RowButton } from './PhoneRow';
 import { dropShared, sharedNote, takeShared } from '../store/shareHold';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
@@ -280,11 +280,12 @@ export function Companion(): ReactNode {
   const door = (name: 'desk' | 'library', word: string, to: () => void): ReactNode => (
     <button type="button" className="mc-door" data-door={name} aria-current={here === name ? 'page' : undefined} onClick={to}><Icon name={name} /><span>{word}</span></button>
   );
-  // ONE ROW, FOUR BUTTONS on the phone (./PhoneRow.tsx): what she can do here, then Menu. On a tablet the old bar stands until its own drawing.
-  const rowed = !panes && !bare;
+  // ONE ROW, FOUR BUTTONS on the phone (./PhoneRow.tsx): what she can do here, then Menu. Behind the old bar until the new phone is whole; on a tablet the old bar stands until its own drawing.
+  const anew = anewOn() && !panes;
+  const rowed = anew && !bare;
   const rowButtons: RowButton[] = [
     openBoard ? { key: 'card', word: t('mobileNewCard'), mark: 'plus', onPress: () => setAdding(openBoard), data: { 'data-add-card': '' } }
-      : { key: 'note', word: t('mobileNewNote'), mark: 'plus', onPress: () => setSheet(true), className: 'mc-plus' },
+      : { key: 'note', word: t('mobileNewNote'), mark: 'plus', onPress: () => setSheet(true), data: { 'data-new-note': '' } },
     { key: 'photo', word: t('mobilePhoto'), mark: 'cam', onPress: () => rowPick.current?.click(), data: { 'data-row-photo': '' } },
   ];
   return (
@@ -293,7 +294,7 @@ export function Companion(): ReactNode {
       <div className={panes ? 'mc-pane mc-left' : 'mc-noleft'}>{panes && <main className="mc-main">{screen(leftAt)}</main>}</div>
       <div className={panes ? 'mc-pane mc-right' : 'mc-solo'}><main className="mc-main" id="mc-main" data-bare={(!panes && bare) || undefined}>{!panes ? screen(route) : lastOpen.current ? screen(lastOpen.current) : <span className="mc-brand mc-nothing-open">WRIZO</span>}</main></div>
       {/* the bottom row, in thumb reach: Desk and Library where she is finding her way; Add Card on a Board; the + everywhere. A door that is not built is not drawn. */}
-      {panes && <nav className="mc-bar" aria-label="Wrizo">
+      {!anew && (!bare || panes) && <nav className="mc-bar" aria-label="Wrizo">
         <div className="mc-slot">
           {here && door('desk', t('mobileDesk'), () => go('desk'))}
           {openBoard && <button type="button" className="mc-door mc-tipped" data-tip-up data-add-card aria-label={t('mobileAddCard')} onClick={() => setAdding(openBoard)}><Sign icon="addCard" name={t('mobileAddCard')} /></button>}

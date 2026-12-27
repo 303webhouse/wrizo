@@ -5,6 +5,10 @@ import { useState, type ReactNode } from 'react';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { RowMark, type MarkName } from './rowMarks';
 
+/** THE NEW PHONE (Fable, Dec 26, 6:51 pm: Nick said yes) is built piece by piece behind the old screens until it is whole. Turn this to true then. Until then `?anew` in the address shows it. */
+export const ANEW_ON = false;
+export const anewOn = (): boolean => ANEW_ON || /[?&]anew(&|=|$)/.test(window.location.search);
+
 export type RowButton = { key: string; word: string; mark: MarkName; onPress: () => void; data?: Record<string, string>; className?: string };
 type MenuRow = { key: string; word: DeskTermId; mark: MarkName; onPress?: () => void; opens?: 'new'; gap?: boolean };
 
