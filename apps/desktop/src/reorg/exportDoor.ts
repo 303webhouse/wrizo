@@ -7,6 +7,7 @@ import { laterCode } from '../store/laterCode';
 import { getJournalEntry } from '../store/persistence';
 import { flushAll } from '../store/flushRegistry';
 import { holdsSheets } from '../store/inkSheet';
+import { partsOfDoc } from './partsSeam';
 import { useReorgPiece } from './themeGate';
 
 export const EXPORT_OPEN = 'wz-export-open';
@@ -72,10 +73,18 @@ const ScriptWindow = later<WindowProps>(5, () => import('./ExportScript').then((
 const BoardWindow = later<WindowProps>(13, () => import('./ExportBoard').then((m) => m.ExportBoardWindow), shut);
 const printer = laterCode(13, () => import('./printPage'));
 
+/** ONE PLAY, ONE KIND OF FILE (Fable, Dec 27, 5:43): where any Section of the Page is a script, its window is the script's, whichever Section is open, and reads from a script Section. */
+const windowFor = (entryId: string): { id: string; kind: string | undefined } => {
+  const e = getJournalEntry(entryId);
+  if (!e || e.pageType === 'script' || e.pageType === 'board') return { id: entryId, kind: e?.pageType };
+  const script = partsOfDoc(e).parts.find((p) => p.kind === 'script');
+  return script ? { id: script.id, kind: 'script' } : { id: entryId, kind: e.pageType };
+};
+
 /** The window for what this Page is, as it is when she opens it. */
 export function ExportWindowDoor(props: WindowProps) {
-  const [kind] = useState(() => getJournalEntry(props.entryId)?.pageType);
-  return createElement(kind === 'script' ? ScriptWindow : kind === 'board' ? BoardWindow : PageWindow, props);
+  const [{ id, kind }] = useState(() => windowFor(props.entryId));
+  return createElement(kind === 'script' ? ScriptWindow : kind === 'board' ? BoardWindow : PageWindow, { ...props, entryId: id });
 }
 
 /** A Project's ⋯, Export (Fable, Dec 26): the window on This Project, from whatever she is on; `entryId` is a Page of that Project. */
