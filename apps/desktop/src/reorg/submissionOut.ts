@@ -4,6 +4,7 @@
 import { getJournalEntry, getProject } from '../store/persistence';
 import { factsOf, frontOf, type Facts, type SubmissionFace } from '../store/submissionFacts';
 import { triggerDownload } from '../store/download';
+import type { Leaves } from './leftOut';
 import { DOCX_MIME } from '../store/proseDocx';
 import { prosePdfFonts, tinosPdfFonts } from '../store/prosePdfFonts';
 import { rosterFace } from '../store/fontRoster';
@@ -61,15 +62,20 @@ export async function submissionPrint(doc: PubDoc, ids: readonly string[] | null
   }
 }
 
-export async function downloadSubmission(doc: PubDoc, ids: readonly string[] | null, facts: Facts, ask: Ask, way: 'docx' | 'pdf', named?: string): Promise<'ok' | 'failed' | { missing: string[] }> {
+export async function downloadSubmission(doc: PubDoc, ids: readonly string[] | null, facts: Facts, ask: Ask, way: 'docx' | 'pdf', named?: string, leaves?: Leaves): Promise<'ok' | 'failed' | { missing: string[] }> {
   try {
     const m = await arrange(doc, ids, facts, ask);
     if (!m) return 'failed';
     const files = await import('../store/submissionFiles');
     const base = named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length);
-    if (way === 'docx') return triggerDownload(`${base}.docx`, new Uint8Array(files.submissionDocx(m)), DOCX_MIME) ? 'ok' : 'failed';
+    if (way === 'docx') {
+      const bytes = files.submissionDocx(m);
+      if (leaves && !leaves({ word: bytes })) return 'failed';
+      return triggerDownload(`${base}.docx`, new Uint8Array(bytes), DOCX_MIME) ? 'ok' : 'failed';
+    }
     const out = files.submissionPdf(m, await faces(ask.face));
     if ('missing' in out) return out;
+    if (leaves && !leaves({ sheets: out.pages })) return 'failed';
     return triggerDownload(`${base}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
   } catch {
     return 'failed';
