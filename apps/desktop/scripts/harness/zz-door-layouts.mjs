@@ -82,7 +82,6 @@ await withHarness(async (app) => {
       const w = who.get(chain) || { ms: 0, n: 0 }; w.ms += x.ms; w.n += 1; who.set(chain, w);
     }
     console.log(`WHO ${[...who].sort((a, b) => b[1].ms - a[1].ms).slice(0, 12).map(([c, w]) => `${Math.round(w.ms)} ms x${w.n} ${c}`).join(' || ')}`);
-    }
   }
   return [];
 });
