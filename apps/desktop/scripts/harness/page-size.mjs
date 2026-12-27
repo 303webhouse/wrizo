@@ -286,7 +286,8 @@ const inStage = (g) => !!g && !!g.stage && g.page.top >= g.stage.top - 0.5 && g.
 // #133 (Nick, Nov 25; docs/rulings/store-pageScale.md §5) - below 2560 the page scales by the window's WIDTH: 62% of the stage at 1600 and narrower
 // (so it is no longer letter-proportioned: the sheet is capped to the stage and the text scrolls inside), easing to the letter fit at 2560.
 const SMALL_W = 1600, LARGE_W = 2560, SMALL_SHARE = 0.62;
-const r133 = (g, w) => !!g && !!g.stage && inStage(g) && (w <= SMALL_W ? Math.abs(g.page.width / g.stage.width - SMALL_SHARE) <= 0.01 : kOf(g) > 1 && g.page.width / g.stage.width <= SMALL_SHARE + 0.01);
+//> (FIX, Dec 26, Nick's yes (middle-sizes/brief.md): from 1,100 to 1,600 her 12 pt is 16 px where the stage holds the sheet with its two lanes, never under 62%. As it stood:) const r133 = (g, w) => !!g && !!g.stage && inStage(g) && (w <= SMALL_W ? Math.abs(g.page.width / g.stage.width - SMALL_SHARE) <= 0.01 : kOf(g) > 1 && g.page.width / g.stage.width <= SMALL_SHARE + 0.01);
+const r133 = (g, w) => !!g && !!g.stage && inStage(g) && (w >= 1100 && w <= SMALL_W ? Math.abs(kOf(g) - Math.max(SMALL_SHARE * g.stage.width / 620, Math.min(1.456, (g.stage.width - 104) / 620))) <= 0.01 : w <= SMALL_W ? Math.abs(g.page.width / g.stage.width - SMALL_SHARE) <= 0.01 : kOf(g) > 1 && g.page.width / g.stage.width <= SMALL_SHARE + 0.01);
 // the zoom keeps the size it had from the letter fit (never smaller than the normal page)
 const z133Want = (g0) => { const fit = Math.max(1, Math.min((g0.stage.height - 40) / (FRAME_PAGE_W / LETTER), (g0.stage.width - 640) / FRAME_PAGE_W)); return Math.max(g0.page.width, Math.min(ZOOM * fit * FRAME_PAGE_W, g0.stage.width - 96)); };
 const rPred = (g) => {
@@ -368,7 +369,8 @@ const normalCase = async (app, th, w, h) => {
     // SUPERSEDED at 1600 and narrower (#138, Nick Nov 26: an open menu never covers the page - the page gives from that menu's side only, its top and far edge stay), the original verbatim:
     // ok(`${th.name} ${w}x${h} K: opening the drawers never moves or rescales the page`, kPred(g, gk), J({ closed: g && g.page, open: gk && gk.page }));
     if (w > SMALL_W) ok(`${th.name} ${w}x${h} K: opening the drawers never moves or rescales the page`, kPred(g, gk), J({ closed: g && g.page, open: gk && gk.page }));
-    else ok(`${th.name} ${w}x${h} K [#138 successor]: with a menu open the page keeps its top and its far edge and only narrows from that menu's side`, !!g && !!gk && (((a, b) => !!a && !!b && Math.abs(a.top - b.top) <= 0.6 && (Math.abs(a.left - b.left) <= 0.6 || Math.abs(a.right - b.right) <= 0.6) && b.width <= a.width + 0.6)(g.page, gk.page)), J({ closed: g && g.page, open: gk && gk.page }));
+    //> (FIX, Dec 26, Nick's yes (middle-sizes/brief.md): there the sheet slides aside whole, keeping its top and never growing. As it stood:) else ok(`${th.name} ${w}x${h} K [#138 successor]: with a menu open the page keeps its top and its far edge and only narrows from that menu's side`, !!g && !!gk && (((a, b) => !!a && !!b && Math.abs(a.top - b.top) <= 0.6 && (Math.abs(a.left - b.left) <= 0.6 || Math.abs(a.right - b.right) <= 0.6) && b.width <= a.width + 0.6)(g.page, gk.page)), J({ closed: g && g.page, open: gk && gk.page }));
+    else ok(`${th.name} ${w}x${h} K [#138 successor]: with a menu open the page keeps its top and its far edge and only narrows from that menu's side`, !!g && !!gk && (((a, b) => !!a && !!b && Math.abs(a.top - b.top) <= 0.6 && ((w >= 1100 && w <= 1600) || Math.abs(a.left - b.left) <= 0.6 || Math.abs(a.right - b.right) <= 0.6) && b.width <= a.width + 0.6)(g.page, gk.page)), J({ closed: g && g.page, open: gk && gk.page }));
     // SUPERSEDED at 1600 and narrower (#133: one side panel at a time, the Back menu over the page's margin); the original below runs above 1600.
     if (w <= SMALL_W) {
       const over = !!pp.tutor && !!gk && pp.tutor.left >= gk.page.right - gk.page.width / 8.5 - 1;

@@ -54,6 +54,7 @@ const BLIND = [
   'store/importFile/zipRead.ts',
   'components/animatic/record.ts',
   'mobile/landPicture.ts',
+  'nomad/duneRoom.ts',   // (NOMAD, Dec 26: Nomad's land. On the way to morning it paints the land that stands before her Page's foot from our own picture and hands it to the sheet by an object URL. It reads no Page, no settings and no entry, and sends nothing.)
   'store/notesRoad.ts',
   'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/PictureSwatch.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',
   'store/alphaRecord.ts', 'store/clipboard.ts', 'store/contact.ts', 'store/continuityRoad.ts', 'store/download.ts', 'store/files.ts', 'store/filesCore.ts', 'store/figureArt.ts', 'store/firstSteps.ts', 'store/passwordReset.ts', 'store/proofing.ts', 'store/prosePdfFonts.ts', 'store/staffActions.ts',
