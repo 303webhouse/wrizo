@@ -77,6 +77,8 @@ await withHarness(async (app) => {
 
   // -- Workshop/Publish action tabs + page-column stability (still on this
   // PageEditor page) --------------------------------------------------------
+  // SUCCESSOR (TRUST, Dec 26: the desk stands from 640 px since L124, so the narrow layout this asks for lives under 640; the action tabs and the assist rail are that layout's)
+  await app.emulateDpr(1, 620, 900); await sleep(900);
   ok('Workshop/Publish action tabs render on PageEditor', await app.evalJs("!!document.querySelector('.mode-tab--action')"));
   const actionLabels = await app.evalJs("[...document.querySelectorAll('.mode-tab--action')].map(b => b.textContent).join('|')");
   ok('action tab labels include Publish', actionLabels.includes('Publish'), actionLabels);

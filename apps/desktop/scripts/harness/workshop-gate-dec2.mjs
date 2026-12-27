@@ -30,7 +30,9 @@ const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 const FOUR = ['freewrite', 'draft', 'revise', 'publish'];
 const FIVE = ['freewrite', 'draft', 'revise', 'workshop', 'publish'];
 // Fable, Dec 25, from the menu review: Revise is not drawn on a script until it works there: a screenplay's row has the other four. The three lines that asked for five on both stand parked below, verbatim
-const stagesOf = (kind) => (kind === 'screenplay' ? FIVE.filter((k) => k !== 'revise') : FIVE);
+// SUCCESSOR (TRUST, Dec 26: Revise is on for scripts since Marks on a screenplay, so a screenplay has the five). As it stood, verbatim:
+//> const stagesOf = (kind) => (kind === 'screenplay' ? FIVE.filter((k) => k !== 'revise') : FIVE);
+const stagesOf = () => FIVE;
 
 const READ = `(() => ({ tabs: [...document.querySelectorAll('.reorg-top .desk-mode-tab[data-mode-key]')].map((b) => b.getAttribute('data-mode-key')),
   side: !!document.querySelector('[data-workshop-side]'), soon: (document.querySelector('[data-workshop-soon]')?.textContent || '').trim(),
@@ -88,7 +90,9 @@ await withHarness(async (app) => {
       const worn = await app.evalJs("document.documentElement.getAttribute('data-theme')");
       //>ok(`W1 ${tag}: a device that never asked has the five stages in order, and keeps nothing`,
       //>worn === theme && JSON.stringify(never.tabs) === JSON.stringify(FIVE) && !never.side && never.kept === null && never.account === null, { worn, never });
-      ok(`W1 ${tag}: a device that never asked has its stages in order (five on a Page; four on a screenplay, no Revise), and keeps nothing`,
+      // SUCCESSOR (TRUST, Dec 26: the same: five on both). As it stood, verbatim:
+      //> ok(`W1 ${tag}: a device that never asked has its stages in order (five on a Page; four on a screenplay, no Revise), and keeps nothing`,
+      ok(`W1 ${tag}: a device that never asked has its stages in order (five on a Page; and on a screenplay, Revise with them), and keeps nothing`,
         worn === theme && JSON.stringify(never.tabs) === JSON.stringify(stagesOf(kind)) && !never.side && never.kept === null && never.account === null, { worn, never });
 
       const fit = {};

@@ -81,7 +81,9 @@ await withHarness(async (app) => {
   await one('R2: its pop-out has New Note and Open Notes, and no New Page', async () => {
     await click(app, door('journal')); await sleep(1100);
     const got = await app.evalJs(`(() => { const p = document.querySelector('.wz-cascade-panel[data-category="journal"]'); return p ? { add: !!p.querySelector('[data-notes-new]'), open: !!p.querySelector('[data-notes-open]'), words: p.textContent } : null; })()`);
-    ok('R2: its pop-out has New Note and Open Notes, and no New Page', got?.add && got?.open && !/New (Page|Doc)/.test(got.words), got);
+    // SUCCESSOR (TRUST, Dec 26: with no note yet the Notes pop-out is New Note alone, no search box and no Open Notes (Fable, Dec 26); P2 below presses Open Notes once she has two). As it stood, verbatim:
+    //> ok('R2: its pop-out has New Note and Open Notes, and no New Page', got?.add && got?.open && !/New (Page|Doc)/.test(got.words), got);
+    ok('R2: its pop-out has New Note alone with no note yet, and no New Page', got?.add && !got?.open && !/New (Page|Doc)/.test(got.words), got);
     await click(app, door('journal')); await sleep(650);
   });
   await one('T1: the top bar has a New Note button: an icon alone, named', async () => {
