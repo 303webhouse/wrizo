@@ -78,9 +78,11 @@ try {
 
     await open('#/doc/p-count/read', "document.querySelector('.mc-bigname')");
     await until("document.querySelector('.mc-reading .mc-page p, .mc-reading .mc-page')");
+    const room = () => js("(() => { const n = document.querySelector('.mc-bigname'), r = n.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(n); const t = range.getBoundingClientRect(); const next = [...document.querySelectorAll('.mc-reading .mc-ph, .mc-reading .mc-page p, .mc-boardcards [data-card]')].map((e) => e.getBoundingClientRect().top).sort((a, b) => a - b)[0]; return { left: Math.round(t.left), air: next === undefined ? null : Math.round(next - r.bottom) }; })()");
     const page = await js("({ back: document.querySelector('[data-back]')?.textContent.trim(), title: document.querySelector('.mc-bigname')?.textContent.trim(), old: !!document.querySelector('.mc-tabs, .mc-strip'), size: parseFloat(getComputedStyle(document.querySelector('.mc-reading .mc-page')).fontSize), ground: getComputedStyle(document.querySelector('.mc-reading .mc-page')).backgroundColor })");
     await shot('page');
-    ok('F1 a Page: back to its Project at the left, its title large, her words at 21 to 23 on the room, and no tabs or boxes of Sections', page.back === 'The Ferry Letters' && page.title === 'The Tide Book' && !page.old && page.size >= 21 && page.size <= 23 && page.ground === 'rgba(0, 0, 0, 0)', page);
+    const pageRoom = await room();
+    ok('F1 a Page: back to its Project at the left, its title large, her words at 21 to 23 on the room, and no tabs or boxes of Sections', page.back === 'The Ferry Letters' && page.title === 'The Tide Book' && !page.old && page.size >= 21 && page.size <= 23 && page.ground === 'rgba(0, 0, 0, 0)' && pageRoom.left === 24 && pageRoom.air >= 12, { page, pageRoom });
     await press('[data-sections]');
     const sheet = await js("({ parts: [...document.querySelectorAll('.mc-sheet [data-part]')].map((e) => e.dataset.part), views: [...document.querySelectorAll('.mc-sheet [data-view]')].map((e) => e.dataset.view) })");
     await shot('sections');
@@ -100,7 +102,8 @@ try {
     await open('#/board/b-people', "document.querySelector('.mc-boardcards [data-card]')");
     const board = await js("({ back: document.querySelector('[data-back]')?.textContent.trim(), title: document.querySelector('.mc-bigname')?.textContent.trim(), toggle: !!document.querySelector('.mc-showas'), ground: getComputedStyle(document.querySelector('.mc-boardcards')).backgroundColor, cols: new Set([...document.querySelectorAll('.mc-boardcards [data-card]')].map((e) => Math.round(e.getBoundingClientRect().left))).size })");
     await shot('board');
-    ok('F4 a Board in the same frame: back to its Project, its name large, its Cards two across on the room', board.back === 'The Ferry Letters' && board.title === 'People' && !board.toggle && board.ground === 'rgba(0, 0, 0, 0)' && board.cols === 2 && (await row()) === 'New Card,Photo,Menu', board);
+    const boardRoom = await room();
+    ok('F4 a Board in the same frame: back to its Project, its name large, its Cards two across on the room', board.back === 'The Ferry Letters' && board.title === 'People' && !board.toggle && board.ground === 'rgba(0, 0, 0, 0)' && board.cols === 2 && boardRoom.left === 24 && boardRoom.air >= 12 && (await row()) === 'New Card,Photo,Menu', { board, boardRoom });
 
     const boards = () => [...A.rows.journalEntries.values()].map((v) => v.row).filter((e) => e.pageType === 'board' && !e.deletedAt).length;
     const local = () => js("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board' && !e.deletedAt).map((e) => ({ id: e.id, cards: (e.boxes || []).map((b) => b.text) }))");

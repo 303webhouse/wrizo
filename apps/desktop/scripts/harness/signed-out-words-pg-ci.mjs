@@ -194,7 +194,7 @@ async function scenario(label, body) {
   try {
     await stopServer();
     await startServer();
-    await withHarness(async (app) => { const h = helpers(app); await h.boot(); await body(h, app); }, { targetUrl: ORIGIN, room: 'night' });
+    await withHarness(async (app) => { await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "if (location.pathname.indexOf('/m/') === 0 && !/[?&]anew/.test(location.search)) history.replaceState(history.state, '', location.pathname + (location.search ? location.search + '&' : '?') + 'anew=0' + location.hash);" }); const h = helpers(app); await h.boot(); await body(h, app); }, { targetUrl: ORIGIN, room: 'night' });
   } catch (e) {
     say('HARNESS ERROR ' + ((e && e.stack) || e));
     ok(`${label} ran to its end`, false, String((e && e.message) || e).slice(0, 300));

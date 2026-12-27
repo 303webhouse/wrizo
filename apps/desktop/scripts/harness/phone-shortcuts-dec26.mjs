@@ -48,6 +48,7 @@ try {
   const four = phone?.shortcuts ?? [];
   ok('M2 a long press offers New Note, Photo, Drawing and Pages, each inside the phone\'s scope', four.map((s) => s.name).join() === 'New Note,Photo,Drawing,Pages' && four.every((s) => s.url.startsWith(phone.scope) && s.icons?.length), four);
   await withHarness(async (app) => {
+    await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "if (location.pathname.indexOf('/m/') === 0 && !/[?&]anew/.test(location.search)) history.replaceState(history.state, '', location.pathname + (location.search ? location.search + '&' : '?') + 'anew=0' + location.hash);" });   // THE OLD FRAME, asked for by name (MOBILE-B, Dec 27; Fable, 4:41 am: the new phone is the phone; `?anew=0` keeps the old frame, which still serves the tablet, and this check reads it)
     const js = (e) => app.evalJs(e);
     const until = async (expr, ms = 20000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await js(`!!(${expr})`)) return true; } catch { /* changing */ } await sleep(120); } return false; };
     const openAt = async (u) => { await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(200); await app.cdp('Page.navigate', { url: url + u }); await sleep(800); await until("document.querySelector('.mc-bar, .mc-sheet, [data-sketch-page]')", 30000); await sleep(1500); };

@@ -673,7 +673,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-shell button.mc-backline { display: flex; flex: 1; min-width: 0; min-height: 48px; align-items: center; gap: 2px; font: 15px var(--mc-ui); color: var(--mc-dim); }
 .mc-backline span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mc-shell .mc-sections svg { width: 22px; height: 22px; }
-.mc-bigname { margin: 4px 24px 14px; font: 500 28px/1.2 var(--mc-prose); overflow-wrap: anywhere; }   /* (its own name: .mc-title is a naming field) */
+.mc-shell h1.mc-bigname { margin: 4px 24px 12px; font: 500 28px/1.2 var(--mc-prose); overflow-wrap: anywhere; }   /* (h1 named: the shell takes a bare heading's margin away) */   /* (its own name: .mc-title is a naming field) */
 /* sharing a picture of the Page or Board is a row of the Menu in the new frame: its mark does not hang alone under the name */
 :root[data-anew] .mc-shell .mc-reading [data-mc-share], :root[data-anew] .mc-shell .mc-boardcards [data-mc-share] { display: none; }
 .mc-shell .mc-sheet button.mc-secline { display: block; width: 100%; min-height: 48px; padding: 0 12px; text-align: left; border: 0; border-left: 4px solid transparent; font: 17px var(--mc-ui); color: var(--mc-tx); }
@@ -690,3 +690,4 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* a new Board's one Card, ready to type */
 .mc-shell textarea.mc-newcard { width: 100%; min-height: 120px; resize: none; padding: 12px; background: var(--mc-cardbg); color: var(--mc-cardink); border: 1px solid var(--mc-cardline, var(--mc-line)); border-radius: 3px; font: 17px/1.45 var(--mc-prose); }
+.mc-on-desk { display: block; margin-top: 2px; font: 12px var(--mc-ui); color: var(--mc-dim); }

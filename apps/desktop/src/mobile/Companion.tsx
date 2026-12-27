@@ -33,7 +33,7 @@ import { Reader, ShowPicker } from './ShowScreens';
 import { endShowing, handOverOn, showing, startShowing, type Showing } from './handOver';
 import { DESK_MIN_WIDTH } from './wide';
 import { TWO, useTwoPanes } from './panes';
-import { PhoneRow, anewOn, type RowButton } from './PhoneRow';
+import { PhoneRow, anewHere, anewOn, type RowButton } from './PhoneRow';
 import { Blank } from './Blank';
 import { useBackCloses } from './backCloses';
 import { PhoneNote } from './PhoneNote';
@@ -142,7 +142,7 @@ export function Companion(): ReactNode {
   useEffect(() => { keepTheDrawing(); }, [rev]);
   const [who, setWho] = useState<Who | null>(null);
   // the new phone opens on its Note (PhoneNote.tsx): an address with no screen named is that
-  const [route, setRoute] = useState<Route>(() => { if (anewOn() && !window.location.hash) window.history.replaceState(null, '', '#/note'); return parse(window.location.hash); });
+  const [route, setRoute] = useState<Route>(() => { if (anewHere() && !window.location.hash) window.history.replaceState(null, '', '#/note'); return parse(window.location.hash); });
   const [noteSeq, setNoteSeq] = useState(0);
   const [boardSeq, setBoardSeq] = useState(0);                  // New > Board: a fresh one each time
   const [madeBoard, setMadeBoard] = useState<string | null>(null);   // the new Board once something is on it
@@ -327,7 +327,7 @@ export function Companion(): ReactNode {
   const openBoard = route.at === 'board' && onBoard && onBoard.pageType === 'board' && !onBoard.purgedAt ? onBoard.id : null;
 
   const bare = route.at === 'write' || route.at === 'sketch' || route.at === 'append';   // her page and nothing else: no bottom bar
-  const leavePage = () => { if (window.history.length > 1) window.history.back(); else go(anewOn() ? 'note' : 'desk'); };
+  const leavePage = () => { if (window.history.length > 1) window.history.back(); else go(anewHere() ? 'note' : 'desk'); };
   const screen = (r: Route): ReactNode => (
     <>
         {r.at === 'write' && <Write t={t} onLeave={leavePage} />}
@@ -340,7 +340,7 @@ export function Companion(): ReactNode {
         {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} anew={anew} onNew={newNote} />}
         {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} onNew={newNote} onOpen={anewOn() && !two ? (id) => { bringNote(id); go('note'); } : undefined} />}
-        {r.at === 'library' && <Library t={t} words={words} tab={r.tab} anew={anew} />}
+        {r.at === 'library' && <Library t={t} words={words} tab={r.tab} anew={anew} rail={rail} />}
         {r.at === 'project' && <ProjectScreen t={t} words={words} id={r.id} />}
         {r.at === 'find' && <Find key={r.q} t={t} words={words} q={r.q} anew={anew} />}
         {r.at === 'doc' && <Doc key={r.id} t={t} words={words} route={r} anew={anewOn() && !two} />}
@@ -419,7 +419,7 @@ function Head({ t, title, sub, back = true, act, children }: { t: T; title: stri
   return (
     <header className="mc-head">
       <div className="mc-top">
-        {back && <button type="button" className="mc-back mc-ib" aria-label={t('mobileBack')} onClick={() => (window.history.length > 1 ? window.history.back() : go(anewOn() ? 'note' : 'desk'))}><Icon name="back" /></button>}
+        {back && <button type="button" className="mc-back mc-ib" aria-label={t('mobileBack')} onClick={() => (window.history.length > 1 ? window.history.back() : go(anewHere() ? 'note' : 'desk'))}><Icon name="back" /></button>}
         <div className="mc-ttl"><h1 className="mc-h">{title}</h1>{sub && <span className="mc-sub">{sub}</span>}</div>
         {act}
       </div>
@@ -557,12 +557,12 @@ function Notes({ t, words, waiting, onNew, onOpen }: { t: T; words: Words; waiti
 }
 
 // ---- Library: Find, then Projects · Pages · Shelf, in the desk rail's order (Nick, Dec 4) ----
-function Library({ t, words, tab, anew }: { t: T; words: Words; tab: Tab; anew: boolean }): ReactNode {
+function Library({ t, words, tab, anew, rail }: { t: T; words: Words; tab: Tab; anew: boolean; rail?: unknown }): ReactNode {
   // on the new phone: one screen, Pages (./PhonePages.tsx)
   if (anew) return (
     <>
       <Head t={t} title={t('mobilePages')} back={false} />
-      <PhonePages t={t} words={words} onDoc={(id) => go(...toDoc(id))} onBoard={(id) => go(...toBoard(id))} onProject={(id) => go(...toProject(id))} empty={<Nothing t={t} make={() => go('write')} what="findNewPage" />} />
+      <PhonePages t={t} words={words} rail={rail} onDoc={(id) => go(...toDoc(id))} onBoard={(id) => go(...toBoard(id))} onProject={(id) => go(...toProject(id))} empty={<Nothing t={t} make={() => go('write')} what="findNewPage" />} />
     </>
   );
   const tabs: Array<[Tab, DeskTermId]> = [['projects', 'mobileProjects'], ['docs', 'mobileDocs'], ['unfiled', 'mobileUnfiled']];

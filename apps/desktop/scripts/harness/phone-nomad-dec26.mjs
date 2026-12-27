@@ -83,7 +83,7 @@ try {
     for (const look of ['plateau', 'flux', 'machina']) { theme = look; await openAt('/m/?anew#/notes'); others[look] = await room(); }
     theme = 'nomad';
     ok('P5 the other looks have no dunes and no glow', Object.values(others).every((r) => r && !r.dune && !r.glow), others);
-    await openAt('/m/#/desk');
+    await openAt('/m/?anew=0#/desk');
     const old = await room();
     ok('P6 without ?anew the old screens keep their own room', !old.anew && !old.dune && near(old.ground, [243, 244, 245]), old);
     await scheme('dark');
