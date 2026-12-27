@@ -1,5 +1,5 @@
 // A PAPER IS BORN WITH ITS GUIDE, AND A GUIDE PICKED LATER BRINGS ITS PAGE (PRESETS-B; Fable, Dec 27, 5:30 am, out of the walk "every preset, out of the door"; the text Nick approved Nov 20: a guide changes the Parts).
-//   B1  a Class Essay made from New is under MLA: a Heading Block first, Works Cited last, double-spaced
+//   B1  a Class Essay made from New is under MLA: a Heading Block first, Works Cited last, double-spaced; she lands in the Introduction, and the first page waits
 //   B2  a Literature Review is under APA and a Thesis under Chicago, each with a Title Page; a Lesson Plan has no guide
 //   B3  MLA picked on a Literature Review: its empty Title Page becomes the Heading Block, and the sources are Works Cited
 //   B4  MLA picked on a Report brings a Heading Block to the head; APA picked after makes it the Title Page
@@ -45,7 +45,7 @@ try {
       const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'), e = all.find((x) => x.id === id);
       const parts = e && e.projectId ? window.wrizoParts.partsOfDoc(e.projectId) : [];
       const first = all.find((x) => x.id === parts[0]?.id);
-      return { guide: window.wrizoDocSettings.styleGuideOf(id), names: parts.map((p) => p.named ? p.name : ''), ids: parts.map((p) => p.id), spacing: first?.pageSettings?.lineSpacing ?? null }; })()`);
+      return { here: parts.find((p) => p.id === id)?.name ?? null, guide: window.wrizoDocSettings.styleGuideOf(id), names: parts.map((p) => p.named ? p.name : ''), ids: parts.map((p) => p.id), spacing: first?.pageSettings?.lineSpacing ?? null }; })()`);
     const pick = async (guide) => {
       await app.keyCombo('k'); await sleep(500); await app.typeKeys(guide.toUpperCase()); await sleep(900);
       await ev("[...document.querySelectorAll('[data-find-row]')].find((e) => e.dataset.findRow === 'styleguide')?.click(); null"); await sleep(900);
@@ -56,7 +56,7 @@ try {
 
     await make('class-essay', 'Class Essay');
     const essay = await read();
-    ok('B1 a Class Essay made from New is under MLA: a Heading Block first, Works Cited last, double-spaced', essay.guide === 'mla' && essay.names[0] === 'Heading Block' && essay.names.at(-1) === 'Works Cited' && essay.spacing === 2, essay);
+    ok('B1 a Class Essay made from New is under MLA: a Heading Block first, Works Cited last, double-spaced', essay.guide === 'mla' && essay.names[0] === 'Heading Block' && essay.names.at(-1) === 'Works Cited' && essay.spacing === 2 && essay.here === 'Introduction', essay);
 
     await make('thesis-or-dissertation', 'Thesis or Dissertation');
     const thesis = await read();
@@ -65,7 +65,7 @@ try {
     await make('literature-review', 'Literature Review');
     const review = await read();
     ok('B2 a Literature Review is under APA and a Thesis under Chicago, each with a Title Page; a Lesson Plan has no guide', review.guide === 'apa' && review.names[0] === 'Title Page' && review.names.at(-1) === 'References'
-      && thesis.guide === 'chicago' && thesis.names[0] === 'Title Page' && lesson.names.length > 0 && !lesson.guide && !lesson.names.some((n) => /^(title page|heading block)$/i.test(n)), { review, thesis, lesson });
+      && review.here === 'Introduction' && thesis.here === 'Chapter 1' && thesis.guide === 'chicago' && thesis.names[0] === 'Title Page' && lesson.names.length > 0 && !lesson.guide && !lesson.names.some((n) => /^(title page|heading block)$/i.test(n)), { review, thesis, lesson });
 
     const said = await pick('mla');
     const turned = await read();
