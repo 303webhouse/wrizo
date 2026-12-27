@@ -87,7 +87,9 @@ try { await withHarness(async (app) => {
   const landed = {};
   await app.cdp('Network.enable');
   await app.cdp('Network.setCacheDisabled', { cacheDisabled: true });
-  await app.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/assets/*.js', requestStage: 'Response' }, { urlPattern: '*/assets/index-*.css', requestStage: 'Response' }] });
+  // SUCCESSOR (Dec 26: a sheet may stand in a chunk of its own now, so the mutants see every sheet the app serves). As it stood, verbatim:
+  //> await app.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/assets/*.js', requestStage: 'Response' }, { urlPattern: '*/assets/index-*.css', requestStage: 'Response' }] });
+  await app.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/assets/*.js', requestStage: 'Response' }, { urlPattern: '*/assets/*.css', requestStage: 'Response' }] });
   app.tap(async (method, p) => {
     if (method !== 'Fetch.requestPaused') return;
     try {
