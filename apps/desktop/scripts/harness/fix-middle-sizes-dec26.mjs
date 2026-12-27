@@ -7,6 +7,7 @@
 //   M4  shut again, the Page stands where it stood
 //   M6  an open menu's icons stand beside it: on neither the menu nor outside the window
 //   M5  at 1601 and wider and at 900 and narrower not one pixel changes (the numbers recorded from the start: L127's join with the tablet tips and small-laptop)
+//   (and on a tablet on its side, 1180 x 820 under a finger)
 // Widths 1366, 1440, 1536, 1280; looks machina, plateau (Arbor), flux, nomad. MIDDLE_WIDTHS and MIDDLE_LOOKS narrow it for a quick run.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1', WS_ACCOUNT_FOLD: '1' });
 import fs from 'node:fs';
@@ -53,8 +54,11 @@ try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     const shot = async (n) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${n}.png`), Buffer.from(await app.screenshot(), 'base64')); };
-    const begin = async (theme, w, h) => {
-      await app.emulateDpr(1, w, h); await app.goto('/');
+    // a tablet on its side: the same desk, under a finger
+    const begin = async (theme, w, h, finger = false) => {
+      await app.cdp('Emulation.setTouchEmulationEnabled', finger ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
+      if (finger) await app.cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); else await app.emulateDpr(1, w, h);
+      await app.goto('/');
       await ev(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of [['wrizo-first-run-complete','1'],['wrizo-splash-hold','0'],['wrizo-tutor-disclosure-seen','1'],['wrizo-tutor-disclosure-seen-version','5'],['wrizo-theme','${theme}']]) localStorage.setItem(k, v); true`);
       await app.reload();
       await app.waitFor('!!window.wrizoCreateDrawer', { timeout: 30000, label: 'up' });
@@ -68,10 +72,12 @@ try {
       await sleep(1500);
       await ev(SHUT); await sleep(900);
     };
-    for (const theme of LOOKS) for (const w of WIDTHS) {
-      const at = `[${theme} ${w}]`; await begin(theme, w, HEIGHT[w]);
+    const AT = LOOKS.flatMap((theme) => WIDTHS.map((w) => ({ theme, w, h: HEIGHT[w], finger: false }))).concat(LOOKS.map((theme) => ({ theme, w: 1180, h: 820, finger: true })));
+    for (const { theme, w, h, finger } of AT) {
+      const at = `[${theme} ${w}${finger ? ' finger' : ''}]`; await begin(theme, w, h, finger);
+      if (finger) ok(`${at} premise: the pointer is a finger`, await ev("matchMedia('(pointer: coarse)').matches"));
       const rest = await ev(LOOK), open = {};
-      const PIC = w === 1366 || w === 1280, pic = async (n) => { if (PIC) await shot(`middle-${theme}-${w}-${n}`); };
+      const PIC = w === 1366 || w === 1280 || finger, pic = async (n) => { if (PIC) await shot(`middle-${theme}-${w}-${n}`); };
       await pic('rest');
       ok(`${at} M1 at rest her 12 pt paints as 16 px`, !!rest && Math.abs(rest.px - 16) <= 0.05, rest);
       for (const tab of FRONT.concat(BACK)) {
