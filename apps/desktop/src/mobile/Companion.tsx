@@ -8,6 +8,7 @@ import { followDesk, minimalNow, setPhoneMinimal } from './dress';
 import { PhoneThemes } from './PhoneThemes';
 import { PhoneSettings } from './PhoneSettings';
 import { openingDue, PhoneOpening } from './PhoneOpening';
+import { PhoneRoom } from './PhoneRoom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { DeskTermId } from '../store/deskLexicon';
 import { useLexicon } from '../store/themeLexicon';
@@ -366,6 +367,7 @@ export function Companion(): ReactNode {
   const rowButtons = route.at === 'note' ? [draw, ...rowAll.filter((b) => b.key === 'photo')] : rowAll;
   return (
     <div className={panes ? 'mc-shell mc-two' : rowed ? (drawing && route.at === 'note' ? 'mc-shell mc-has-row mc-drawing-on' : 'mc-shell mc-has-row') : 'mc-shell'}>
+      {anew && <PhoneRoom />}
       {/* the same two places either way, so a tablet turned keeps what she has open (and what she is writing) standing; on a phone the first is empty and the second is no box at all */}
       <div className={panes ? 'mc-pane mc-left' : 'mc-noleft'}>{panes && <main className="mc-main">{screen(leftAt)}</main>}</div>
       <div className={panes ? 'mc-pane mc-right' : 'mc-solo'}><main className="mc-main" id="mc-main" data-bare={(!panes && bare) || undefined}>{!panes ? screen(route) : lastOpen.current ? screen(lastOpen.current) : <span className="mc-brand mc-nothing-open">WRIZO</span>}</main></div>

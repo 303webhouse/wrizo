@@ -53,3 +53,26 @@
 .ph-open [data-op-look='flux'] [data-op-o]{ left:98px; top:3px; width:16px; height:24px; background:var(--mc-brass); }
 .ph-open [data-op-look='nomad'] [data-op-word]{ left:0; top:-6px; width:128px; height:65px; color:var(--mc-dim); }
 .ph-open [data-op-look='nomad'] [data-op-o]{ left:122px; top:2px; width:5px; height:5px; background:var(--mc-brass); box-shadow:0 0 9px 2px var(--mc-brass); }
+
+/* THE ROOMS: behind everything, still, never pressed. Each look shows its own; Nomad's is its dunes. */
+.ph-room{ position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.ph-room > *{ display:none; position:absolute; }
+:root[data-dress='plateau']:not([data-nomad]) .ph-room-arbor{ display:block; inset:0; }
+:root[data-dress='machina']:not([data-nomad]) .ph-room-machina{ display:block; right:0; top:0; width:100%; height:420px; }
+:root[data-dress='flux']:not([data-nomad]) .ph-room-flux{ display:block; inset:0; }
+.ph-room-arbor svg{ position:absolute; inset:0; width:100%; height:100%; opacity:.13; filter:blur(4.5px); display:none; }
+.ph-leaf{ fill:#33401f; }
+.ph-twig{ fill:none; stroke:#33401f; }
+.ph-lamp{ position:absolute; inset:0; background:radial-gradient(95% 46% at 50% 2%, rgba(212,162,78,.30), rgba(212,162,78,.10) 46%, transparent 76%); }
+@media (prefers-color-scheme: light){
+  .ph-room-arbor svg{ display:block; }
+  .ph-lamp{ background:radial-gradient(130% 70% at 20% 8%, rgba(255,250,232,.75), transparent 60%); }
+}
+.ph-room-machina circle{ fill:none; stroke:#8fa0ae; }
+@media (prefers-color-scheme: light){ .ph-room-machina circle{ stroke:#50606e; } }
+.ph-room-flux{ opacity:.34; background-image:linear-gradient(#1d4a52 1px, transparent 1px), linear-gradient(90deg, #1d4a52 1px, transparent 1px); background-size:41.2px 41.2px; -webkit-mask-image:radial-gradient(120% 90% at 50% 100%, #000, transparent 82%); mask-image:radial-gradient(120% 90% at 50% 100%, #000, transparent 82%); }
+@media (prefers-color-scheme: light){ .ph-room-flux{ opacity:.16; } }
+:root[data-minimal] .ph-room{ display:none; }
+
+/* every place follows the phone's day and night: a wall of her things stands on the room, not on a white floor */
+:root[data-anew]:not([data-nomad]) .mc-body.mc-boardroom{ background:transparent; color:var(--mc-tx); --mc-dim:inherit; --mc-line:inherit; --mc-focus:inherit; }

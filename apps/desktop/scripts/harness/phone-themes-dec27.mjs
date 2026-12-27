@@ -7,6 +7,7 @@
 //   S1  Settings: Account, Photos, Log Out, and no row for what is not there
 //   S2  Log Out with a note that has not reached her account holds, and says so
 //   S3  Log Out with everything there signs this phone out
+//   R1  each look's room stands behind everything, by day and by night (Arbor's leaves and lamp, Machina's arcs, Flux's grid); Minimal View takes it away; a wall of her Notes is no white floor at night
 // Run:  node apps/desktop/scripts/harness/phone-themes-dec27.mjs   (after build:web; on a runner, or a box turn on this machine)
 import http from 'node:http';
 import { existsSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -75,6 +76,22 @@ try {
       const two = seen.tiles.length === 4 && seen.tiles[0].top === seen.tiles[1].top && seen.tiles[2].top === seen.tiles[3].top && seen.tiles[2].top > seen.tiles[0].top;
       ok(`T1 [${look} ${w}] four tiles two by two, hers marked, Minimal View under them, no Page row`, two && seen.tiles.every((t) => t.w >= 48 && t.h >= 48 && t.l >= 0 && t.rt <= seen.vw && t.on === String(t.id === look)) && seen.rows === 'minimal', seen);
     }
+
+    const rooms = {};
+    for (const scheme of ['dark', 'light']) {
+      await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+      for (const look of ['plateau', 'machina', 'flux']) {
+        await size(412, 892); await fresh(look); await sleep(400);
+        rooms[`${look} ${scheme}`] = await js("(() => { const r = document.querySelector('.ph-room'); if (!r) return null; const seen = [...r.children].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.getAttribute('class')); const s = getComputedStyle(r); const wall = document.querySelector('.mc-body.mc-boardroom'); return { seen, z: s.zIndex, press: s.pointerEvents, wall: wall ? getComputedStyle(wall).backgroundColor : null }; })()");
+        await frame(`room-${look}-${scheme}`);
+        await menu(); await tap('[data-menu-row="minimal"]', 400);
+        rooms[`${look} ${scheme}`].minimal = await js("getComputedStyle(document.querySelector('.ph-room')).display");
+        await js("localStorage.removeItem('wz.phoneMinimal'); null");
+      }
+    }
+    await app.cdp('Emulation.setEmulatedMedia', { features: [] });
+    const own = { plateau: 'ph-room-arbor', machina: 'ph-room-machina', flux: 'ph-room-flux' };
+    ok('R1 each look\'s room stands behind everything, by day and by night; Minimal View takes it away; a wall of her Notes is no white floor', Object.entries(rooms).every(([k, r]) => !!r && r.seen.join() === own[k.split(' ')[0]] && r.z === '-1' && r.press === 'none' && r.minimal === 'none' && r.wall === 'rgba(0, 0, 0, 0)'), rooms);
 
     await size(412, 892); await fresh('machina'); await menu(); await tap('[data-menu-row="themes"]', 900);
     await tap('[data-ph-tile="flux"]', 150);
