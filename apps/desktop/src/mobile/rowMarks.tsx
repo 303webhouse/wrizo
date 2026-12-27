@@ -16,6 +16,10 @@ const LINE = {
   pages: <><path d="M6.6 3.8h7.2l4 4v12.4H6.6z" /><path d="M13.8 3.8v4h4" /><path d="M9.6 12.2h5M9.6 15.6h5" /></>,
   find: <><circle cx="11" cy="11" r="6" /><path d="M16 16l4.5 4.5" /></>,
   open: <><path d="M4 18.6V6.4h5.4l2 2.4H20v9.8z" /><path d="M4 11.4h16" /></>,
+  // Themes, Settings and Minimal View (VISUAL-B; the mock-up's signs)
+  themes: <><path d="M12 4.200a7.800 7.800 0 1 0 0 15.600c1.300 0 1.700-.9 1.300-1.800-.6-1.500.3-2.600 1.800-2.600h1.700a3 3 0 0 0 3-3c0-4.500-3.500-8.200-7.800-8.200z" /><path d="M8.200 11.200h.01M10.400 8h.01M14.200 8h.01" strokeWidth="2.200" /></>,
+  settings: <><path d="M4 8.200h8.600M17 8.200h3M4 15.800h2.800M11.200 15.800H20" /><circle cx="14.800" cy="8.200" r="2.200" /><circle cx="9" cy="15.800" r="2.200" /></>,
+  min: <rect x="5" y="5" width="14" height="14" />,
 };
 const NOMAD: Record<keyof typeof LINE, ReactNode> = {
   erase: <><path d="M3 12C6.2 8.4 8.8 8.4 12 12S17.8 15.6 21 12" /><path d="M4.5 19.5L19.5 4.5" /></>,
@@ -30,6 +34,9 @@ const NOMAD: Record<keyof typeof LINE, ReactNode> = {
   pages: <><rect x="9" y="3.75" width="6" height="6" /><rect x="3.75" y="14.25" width="6" height="6" /><rect x="14.25" y="14.25" width="6" height="6" /></>,
   find: <><path d="M13.12 4.08A8 8 0 0 1 15.75 4.93M17.56 6.25A8 8 0 0 1 19.19 8.49M19.88 10.62A8 8 0 0 1 19.88 13.38M19.19 15.51A8 8 0 0 1 17.56 17.75M15.75 19.07A8 8 0 0 1 13.12 19.92M10.88 19.92A8 8 0 0 1 8.25 19.07M6.44 17.75A8 8 0 0 1 4.81 15.51M4.12 13.38A8 8 0 0 1 4.12 10.62M4.81 8.49A8 8 0 0 1 6.44 6.25M8.25 4.93A8 8 0 0 1 10.88 4.08" /><circle cx="12" cy="12" r="2.75" {...F} /></>,
   open: <><path d="M8 4L4 4L4 20L8 20M16 4L20 4L20 20L16 20" /><circle cx="12" cy="12" r="2.75" {...F} /></>,
+  themes: <><path d="M12 3L21 12L12 21L3 12Z" /><path d="M12 3L12 21L3 12Z" {...F} /></>,
+  settings: <><path d="M2 15.5L5 15.5" /><circle cx="7" cy="15.5" r="2.25" {...F} /><path d="M7 15.5L16.5 7.5" /><circle cx="17" cy="15.5" r="2.25" {...F} /><path d="M19 15.5L22 15.5" /></>,
+  min: <path d="M12 3L21 12L12 21L3 12Z" />,
 };
 export type MarkName = keyof typeof LINE;
 

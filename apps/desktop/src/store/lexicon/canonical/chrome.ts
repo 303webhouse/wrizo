@@ -3427,6 +3427,13 @@ export const CANONICAL_CHROME = {
   mobileMobile: 'Mobile',
   // the phone's row of four and its Menu (Fable's phone brief, Dec 26)
   mobileMenu: 'Menu',
+  // THE PHONE'S THEMES AND SETTINGS (VISUAL-B; phone brief 2 and 5)
+  mobileMinimalView: 'Minimal View',
+  mobileAccount: 'Account',
+  mobilePhotos: 'Photos',
+  mobilePhotosSmaller: 'kept smaller',
+  mobileLogOutHeld: '{n} changes haven’t saved yet. Stay signed in until they have.',
+  mobileLogOutHeldOne: '1 change hasn’t saved yet. Stay signed in until it has.',
   mobileNewNote: 'New Note',
   mobileNew: 'New',
   mobileOpen: 'Open',
