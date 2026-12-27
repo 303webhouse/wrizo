@@ -3,7 +3,7 @@
 //   B1  by night: the first thing that changes in the sky at the goal is that the counted stars rest (0), never the next map's; when the constellation has gone, the next stars come
 //   B2  by day: from her last letter until the line runs over her walk, the walk she sees is not wiped once; then the line comes, and after it the next walk
 //   B3  nothing of either while she types
-Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1' });
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });   // (without WS_FLOURISH the harness keeps every star and footprint away)
 import fs from 'node:fs';
 import path from 'node:path';
 const { withHarness } = await import('../runtime-verify.mjs');
