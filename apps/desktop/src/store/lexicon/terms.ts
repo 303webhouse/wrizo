@@ -44,7 +44,7 @@ export type DeskTermId =
   // sliver's own keyboard shortcut (Ctrl/Cmd+/, SLIVER_SHORTCUT_LABEL in
   // that file) is a chord constant, not user-facing prose, so it does NOT
   // ride this lexicon seam — only its surrounding strings do.
-  | 'goalLabel' | 'goalUnitLines'
+  | 'goalLabel' | 'goalLeast' | 'goalUnitLines'
   | 'sliverOpen' | 'sliverClose'
   // FX3 S5 — the sliver foot's new instruments row (components/Sliver.tsx's
   // SliverInstrumentRow). Only the row/section-level labels ride this seam,

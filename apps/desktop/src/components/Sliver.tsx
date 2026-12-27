@@ -13,7 +13,7 @@ import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge } from '../reorg/edge/PageEdge';
 import { useWritingSettings, setWritingSettings } from '../store/writingSettings';
 import type { ProgressMetric, FadeDepth, ProgressStyle } from '../store/writingSettings';
-import { useWritingGoal, useSavedWritingGoal, setWritingGoal, goalCount, goalFraction, DEFAULT_GOAL_LINES, type WritingGoal, type GoalUnit } from '../store/writingGoal';
+import { useWritingGoal, useSavedWritingGoal, setWritingGoal, goalCount, goalFraction, DEFAULT_GOAL_LINES, goalFrom, leastGoal, type WritingGoal, type GoalUnit } from '../store/writingGoal';
 // FX3 S5 — the writing-settings gear leaves the paper entirely and moves to
 // the sliver's own foot (below); rather than duplicate SettingsPanel/
 // ThemePanel/Seg/GearIcon's JSX here, they're exported from ModeStage.tsx
@@ -1350,11 +1350,8 @@ function ProgressFields({ hasMilestones }: { hasMilestones?: boolean }) {
   const flourish = useFlourish(theme);
   const settings = useWritingSettings();
   const [unit, setUnit] = useState<GoalUnit>(() => target?.unit ?? 'lines');
-  const [draft, setDraft] = useState(() => String(target?.n ?? DEFAULT_GOAL_LINES));
-  const commit = (u: GoalUnit = unit) => {
-    const n = Number(draft);
-    setWritingGoal(Number.isFinite(n) && n > 0 ? { n: Math.round(n), unit: u } : null);
-  };
+  const [draft, setDraft] = useState(() => String(Math.max(target?.n ?? DEFAULT_GOAL_LINES, leastGoal(theme, unit))));
+  const commit = (u: GoalUnit = unit) => { const g = goalFrom(draft, u, theme); setWritingGoal(g); if (g) setDraft(String(g.n)); };
   const pickUnit = (u: GoalUnit) => {
     setUnit(u);
     if (target != null) commit(u);
@@ -1372,7 +1369,7 @@ function ProgressFields({ hasMilestones }: { hasMilestones?: boolean }) {
         onPick={v => pickUnit(v as GoalUnit)} />
       <label className="wz-tw-number" data-disabled={off ? 'true' : undefined}>
         <span>{t('goalLabel')}</span>
-        <input type="number" min={1} value={draft} aria-label={t('goalLabel')} disabled={off}
+        <input type="number" min={leastGoal(theme, unit)} value={draft} aria-label={t('goalLabel')} disabled={off}
           onChange={e => setDraft(e.target.value)}
           onBlur={() => commit()}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />

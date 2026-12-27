@@ -341,6 +341,7 @@ export const CANONICAL_CHROME = {
   pageFacePinnedTo: 'Also grafted to',
   placeFaceEmpty: 'Nothing here yet.',
   goalLabel: 'Goal',
+  goalLeast: 'A goal in Nomad is at least {n} {unit}.',   // under the field, when she asked for less (Nick, Dec 26)
   goalUnitLines: 'lines',
   sliverOpen: 'Open hand tools',
   sliverClose: 'Close hand tools',
