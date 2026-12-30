@@ -16,12 +16,15 @@ import { chosenColour, letterInk } from '../reorg/RailBox';
 import { useBoxes } from '../reorg/railMemory';
 import type { Pin } from '../reorg/pins';
 import type { JournalEntry } from '../types';
+import { drawnFor, OwnLetter } from './ownLetters';
 import { lastOn, useAnswersWaiting } from './pinPlaces';
 import '../styles/nomad-pins.css';
 
 const COME = 200, GO = 400, IN_SIGHT = 5;
 /** Its first letter: The, An and A do not count, unless they are all there is. */
-export const firstLetter = (title: string): string => { const t = title.trim(), rest = t.replace(/^(the|an|a)\s+(?=\S)/i, ''); return ((rest.match(/[\p{L}\p{N}]/u) ?? t.match(/[\p{L}\p{N}]/u))?.[0] ?? '·').toUpperCase(); };
+export const firstLetter = (title: string): string => { const t = title.replace(/^[^\p{L}\p{N}]+/u, ''), rest = t.replace(/^(the|an|a)\s+(?=.*[\p{L}\p{N}])/iu, ''); return ((rest.match(/[\p{L}\p{N}]/u) ?? t.match(/[\p{L}\p{N}]/u))?.[0] ?? '·').toUpperCase(); };
+/** What stands in a circle for a title. */
+const Letter = ({ of }: { of: string }) => { const l = firstLetter(of); return drawnFor(l) ? <OwnLetter letter={l} /> : <>{l}</>; };
 const newest = (a: JournalEntry, b: JournalEntry): number => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id);
 /** A mark as Nomad's sheets draw it somewhere on the screen, asked of the thing itself. */
 const maskOf = (q: string): string => { const e = document.querySelector(q), m = e ? getComputedStyle(e, '::before').webkitMaskImage : ''; return m && m !== 'none' ? m : ''; };
@@ -44,7 +47,7 @@ export default function PinRing({ pin, name, travel }: { pin: Pin; name: string;
   const out = (): void => {
     const b = ring.current?.getBoundingClientRect(); if (!b) return;
     if (shutOther && shutOther !== mine.current) shutOther(); shutOther = mine.current;
-    const size = window.innerWidth >= 1900 ? 34 : 38, rail = document.querySelector('.desk-frame-strip')?.getBoundingClientRect().right ?? b.right;
+    const size = 36, rail = document.querySelector('.desk-frame-strip')?.getBoundingClientRect().right ?? b.right;
     setAt({ x: Math.round(Math.max(rail, b.right) + 10 + size / 2), y: Math.round(b.top + b.height / 2), rail: Math.round(b.right), size });
   };
   const mine = useRef<() => void>(() => undefined); useEffect(() => { mine.current = () => shut(); });
@@ -79,8 +82,9 @@ export default function PinRing({ pin, name, travel }: { pin: Pin; name: string;
     if (!window.location.hash.includes(p.id)) travel(p.entry); let n = 0;
     const ask = window.setInterval(() => { n += 1; if ((window.location.hash.includes(p.id) && openMenuAt('feedback')) || n > 30) window.clearInterval(ask); }, 120);
   };
+  // (8 apart from the first to the last; where there are more than are in sight the next one's upper third fades out under them, and says so: Fable, 8:25 am)
   const S = at?.size ?? 34, STEP = S + 8, colX = at ? at.x + row.findIndex((r) => r.kind === on) * (S + 10) : 0, column = on === 'page' ? held?.pages : on === 'board' ? held?.boards : undefined;
-  const fits = at ? Math.floor((window.innerHeight - 10 - (at.y + S / 2 + 4)) / STEP) : IN_SIGHT, up = fits < 2, sight = Math.min(IN_SIGHT, column?.length ?? 0, up ? Math.floor(((at?.y ?? 0) - S / 2 - 14) / STEP) : fits);
+  const fits = at ? Math.floor((window.innerHeight - 10 - (at.y + S / 2 + 4)) / STEP) : IN_SIGHT, up = fits < 2, more = (column?.length ?? 0) > IN_SIGHT || (!up && (column?.length ?? 0) > fits), sight = Math.min(IN_SIGHT, column?.length ?? 0, up ? Math.floor(((at?.y ?? 0) - S / 2 - 14) / STEP) : fits);
   const say = (el: HTMLElement, text: string, beside: boolean): void => { const r = el.getBoundingClientRect(), last = host.current?.querySelector('[data-pin-circle]:last-of-type')?.getBoundingClientRect() ?? r; setTitle({ text, x: Math.round((beside ? r.right : last.right) + 8), y: Math.round(r.top + r.height / 2) }); };
   const walk = (e: Keys<HTMLDivElement>): void => {
     const el = e.target as HTMLElement, tops = [...(host.current?.querySelectorAll<HTMLElement>('[data-pin-circle]') ?? [])], cols = [...(host.current?.querySelectorAll<HTMLElement>('[data-pin-place]') ?? [])], i = tops.indexOf(el), j = cols.indexOf(el);
@@ -92,7 +96,7 @@ export default function PinRing({ pin, name, travel }: { pin: Pin; name: string;
   // what is in the ring: her own choice, or else the letter
   const colour = chosenColour(look.colour), own = look.show === 'icon' && look.icon ? 'icon' : look.show === 'letters' && look.letters ? 'letters' : null;
   const face = look.picture && (look.show === 'picture' || !look.show) ? <i className="nomad-pin-picture" style={{ backgroundImage: `url("${look.picture}")` }} />
-    : <i className={colour ? 'nomad-pin-color' : undefined} style={colour ? { background: colour, color: letterInk(colour) } : undefined}>{own === 'icon' ? <PinGlyph icon={look.icon!} size={15} /> : own === 'letters' ? look.letters : colour ? '' : firstLetter(name)}</i>;
+    : <i className={colour ? 'nomad-pin-color' : undefined} style={colour ? { background: colour, color: letterInk(colour) } : undefined}>{own === 'icon' ? <PinGlyph icon={look.icon!} size={20} /> : own === 'letters' ? look.letters : colour ? '' : <Letter of={name} />}</i>;
   const mark = (k: Kind): string => maskOf(k === 'page' ? '.wz-reorg-rail [data-category="reorg-docs"] > .wz-strip-glyph' : k === 'board' ? '.wz-reorg-rail [data-category="plan"] > .wz-strip-glyph' : '#wz-tutor-tab-tutor, [data-board-edge="feedback"]');
   return (
     <span ref={ring} className="nomad-pin" aria-hidden="true" data-pin-ring={pin.id} data-out={open ? '' : undefined}>{face}
@@ -101,9 +105,9 @@ export default function PinRing({ pin, name, travel }: { pin: Pin; name: string;
           {row.length > 0 && <span className="nomad-pins-way" style={{ left: at.rail - 4, top: at.y - S / 2 - 4, width: at.x - at.rail + (row.length - 1) * (S + 10) + S / 2 + 8, height: S + 8 }} />}
           {row.map(({ kind, place }, i) => { const mask = mark(kind); return (
             <button key={kind} type="button" className="nomad-pin-circle" data-pin-circle={kind} aria-label={place.title} style={{ left: at.x + i * (S + 10), top: at.y, '--pin-mark': mask || undefined, animationDelay: `${i * 40}ms` } as CSSProperties} data-unseen={kind === 'feedback' ? '' : undefined}
-              onPointerEnter={(e) => { setOn(kind === 'feedback' ? null : kind); say(e.currentTarget, place.title, false); }} onFocus={(e) => { setOn(kind === 'feedback' ? null : kind); say(e.currentTarget, place.title, false); }} onMouseDown={(e) => e.preventDefault()} onClick={() => visit(place, kind)}>{mask ? <i className="nomad-pin-mark" /> : <i>{firstLetter(place.title)}</i>}</button>); })}
-          {column && sight > 0 && <div key={on} className="nomad-pins-column" data-pin-column={on} style={{ left: colX - S / 2 - 4, width: S + 8, height: sight * STEP + 4, ...(up ? { bottom: window.innerHeight - (at.y - S / 2 - 4) } : { top: at.y + S / 2 }) }} onScroll={() => setTitle(null)}>
-            {column.map((p) => <button key={p.id} type="button" className="nomad-pin-circle" data-pin-place={p.id} aria-label={p.title} onPointerEnter={(e) => say(e.currentTarget, p.title, true)} onFocus={(e) => say(e.currentTarget, p.title, true)} onMouseDown={(e) => e.preventDefault()} onClick={() => visit(p, on!)}><i>{firstLetter(p.title)}</i></button>)}
+              onPointerEnter={(e) => { setOn(kind === 'feedback' ? null : kind); say(e.currentTarget, place.title, false); }} onFocus={(e) => { setOn(kind === 'feedback' ? null : kind); say(e.currentTarget, place.title, false); }} onMouseDown={(e) => e.preventDefault()} onClick={() => visit(place, kind)}>{mask ? <i className="nomad-pin-mark" /> : <i><Letter of={place.title} /></i>}</button>); })}
+          {column && sight > 0 && <div key={on} className="nomad-pins-column" data-pin-column={on} data-more={more ? '' : undefined} style={{ left: colX - S / 2 - 4, width: S + 8, height: sight * STEP + (more ? 8 + S / 3 : 4), ...(up ? { bottom: window.innerHeight - (at.y - S / 2) } : { top: at.y + S / 2 }) }} onScroll={() => setTitle(null)}>
+            {column.map((p) => <button key={p.id} type="button" className="nomad-pin-circle" data-pin-place={p.id} aria-label={p.title} onPointerEnter={(e) => say(e.currentTarget, p.title, true)} onFocus={(e) => say(e.currentTarget, p.title, true)} onMouseDown={(e) => e.preventDefault()} onClick={() => visit(p, on!)}><i><Letter of={p.title} /></i></button>)}
           </div>}
           <span className="nomad-word nomad-pins-title" aria-hidden="true" style={title ? { left: title.x, top: title.y } : { left: row.length ? at.x + (row.length - 1) * (S + 10) + S / 2 + 8 : at.x - S / 2, top: at.y }}>{title?.text ?? name}</span>
         </div>, document.body)}

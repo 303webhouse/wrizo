@@ -4,10 +4,10 @@
 export interface Box { left: number; top: number; right: number; bottom: number }
 export interface At { x: number; y: number }
 export const PULL = 6;   // a pull that makes it a drag
-const NAME_GAP = 8, NAME_HALF = 11, AIR = 6, EDGE = 12;   // a name's distance from its circle, half its line; the air between circles; the box's from the ring and from the window's side
+const NAME_GAP = 8, NAME_HALF = 11, AIR = 10, EDGE = 12;   // a name's distance from its circle, half its line; the air between circles; the box's from the ring and from the window's side
 
-/** THE SIZES. On the big screen a third smaller than they were (60 and 48): his own window is 2048 wide at 1.25, where they read 50 and 42. Narrower they keep what a finger needs. */
-export const sizesAt = (w: number): { sign: number; tab: number } => (w >= 1900 ? { sign: 40, tab: 34 } : { sign: 44, tab: 38 });
+/** THE SIZES: a third smaller than they were (60 and 48), at every width where there is a mouse (his own window is 2048 wide at 1.25, where they read 50 and 42); by touch alone, what a finger needs (Fable, Dec 30, 7:50 am). */
+export const sizesFor = (touch: boolean): { sign: number; tab: number } => (touch ? { sign: 48, tab: 44 } : { sign: 40, tab: 34 });
 
 /** The sign stays whole in the window. Nothing else moves it but her hand. */
 export const inside = (p: At, w: number, h: number, half: number): At => { const m = half + 4; return { x: Math.min(Math.max(p.x, m), Math.max(m, w - m)), y: Math.min(Math.max(p.y, m), Math.max(m, h - m)) }; };
@@ -31,7 +31,7 @@ function lay(signs: readonly Sign[], radius: number, tab: number): Placed[] {
   });
 }
 /** Whether every circle is apart from the others and from the sign, and every name, however long, from every circle. */
-const apart = (placed: readonly Placed[], sign: number, tab: number): boolean => placed.every((p, i) => Math.hypot(p.x, p.y) >= (sign + tab) / 2 + AIR && placed.every((q, j) => {
+const apart = (placed: readonly Placed[], sign: number, tab: number): boolean => placed.every((p, i) => Math.hypot(p.x, p.y) >= (sign + tab) / 2 + 6 && placed.every((q, j) => {
   if (i === j) return true;
   if (Math.hypot(p.x - q.x, p.y - q.y) < tab + AIR - 0.01) return false;
   const beyond = p.side === 'left' ? q.x - tab / 2 < p.x - tab / 2 - NAME_GAP : q.x + tab / 2 > p.x + tab / 2 + NAME_GAP;
@@ -39,7 +39,7 @@ const apart = (placed: readonly Placed[], sign: number, tab: number): boolean =>
 }));
 /** THE RING, always the same for the same signs: as small as lets no name touch a circle. */
 export function ringFor(signs: readonly Sign[], sign: number, tab: number): { radius: number; signs: Placed[] } {
-  let radius = Math.round(sign * 1.75), placed = lay(signs, radius, tab);
+  let radius = Math.round(sign * 1.65), placed = lay(signs, radius, tab);
   while (radius < 400 && !apart(placed, sign, tab)) { radius += 2; placed = lay(signs, radius, tab); }
   return { radius, signs: placed };
 }

@@ -14,7 +14,7 @@ import { backToScript } from '../reorg/search/openScript';
 import { closeDrawer } from '../store/menusDrawers';
 import { useEdgeRows } from '../store/pageEdge';
 import { menuWidthFor } from '../store/sizeAt';
-import { boxAt, inside, PULL, ringFor, sizesAt, startAt, type At, type Box, type Side } from './signPlace';
+import { boxAt, inside, PULL, ringFor, sizesFor, startAt, type At, type Box, type Side } from './signPlace';
 import { useWordsOn } from './wordsFact';
 
 const KEY = 'wrizo-nomad-sign';
@@ -47,6 +47,8 @@ const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.str
 
 /** Where it stands until she has put it anywhere, as a share of the window: found once, beside her Page at rest, and held for the sitting (a menu that opened used to move her words, and the sign with them). */
 let started: At | null = null;
+/** By touch alone, no mouse beside it. */
+const byTouch = (): boolean => window.matchMedia('(pointer: coarse) and (not (any-pointer: fine))').matches;
 const VARS = ['--one-left', '--one-top', '--one-bottom', '--one-w', '--one-max'] as const;
 
 export default function OneSign() {
@@ -62,13 +64,13 @@ export default function OneSign() {
 
   const board = rows.some((r) => r.board), opened = rows.filter((r) => r.open), open = opened.map((r) => `${r.side} ${r.value}`).join(' | ');
   const items = rows.flatMap((r) => r.items.filter((i) => !i.disabled && !i.locked).map((i) => ({ row: r, id: i.id, word: typeof i.label === 'string' ? i.label : document.querySelector(r.mark.replace('*', i.id))?.textContent?.trim() || i.id })));
-  const row = items.map((i) => `${i.row.side} ${i.id}`).join('|'), sizes = sizesAt(win.w), names = items.map((i) => `${i.row.side} ${i.word}`).join('|');
-  const circle = useMemo(() => ringFor(row ? row.split('|').map((v) => { const [s, id] = v.split(' '); return { side: s as 'left' | 'right', id }; }) : [], sizes.sign, sizes.tab), [row, sizes.sign, sizes.tab]);
+  const row = items.map((i) => `${i.row.side} ${i.id}`).join('|'), sizes = sizesFor(byTouch()), names = items.map((i) => `${i.row.side} ${i.word}`).join('|');
+  const circle = useMemo(() => ringFor(row ? row.split('|').map((v) => { const at = v.indexOf(' '); return { side: v.slice(0, at) as 'left' | 'right', id: v.slice(at + 1) }; }) : [], sizes.sign, sizes.tab), [row, sizes.sign, sizes.tab]);
 
   /** Her place, or where it starts; asked when it first stands and when the window changes, and by nothing else. */
   const settle = useCallback(() => {
     if (pull.current) return;
-    const w = window.innerWidth, h = window.innerHeight, half = sizesAt(w).sign / 2, kept = readKept();
+    const w = window.innerWidth, h = window.innerHeight, half = sizesFor(byTouch()).sign / 2, kept = readKept();
     if (!kept && !started) { const p = startAt(w, h, wordsBox(), half); started = { x: p.x / w, y: p.y / h }; }
     const from = kept ?? started as At, next = inside({ x: from.x * w, y: from.y * h }, w, h, half);
     setWin((was) => { if (was.w === w && was.h === h) return was; side.current = null; return { w, h }; });
