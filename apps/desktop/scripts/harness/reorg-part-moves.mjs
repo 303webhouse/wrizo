@@ -224,6 +224,8 @@ await withHarness(async (app) => {
 
   // ---- FOOT ------------------------------------------------------------------------------------------------------------------------------
   await open(app, 'machina', true, 'pm-g-2');
+  // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish): read in Revise.
+  await app.evalJs("document.querySelector('[data-mode-key=\"revise\"]')?.click(); null"); await sleep(1200);
   const f1 = await app.evalJs(FOOT);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the foot's end line reads Section): the original, verbatim:
   //   ok('F1 on Budget two the foot reads "< 1 · Budget one" / "end of Part 2" / "Next · 3 · Budget three >", after her words in the page\'s own scroll, and dissolves with the chrome',
@@ -234,13 +236,16 @@ await withHarness(async (app) => {
   ok('F1 [successor] on Budget two the foot reads "< Budget one" / "end of Section 2" / "Budget three >", after her words in the page\'s own scroll, and dissolves with the chrome',
     !!f1 && f1.kids.length === 3 && f1.kids[0] === '‹ Budget one' && f1.kids[1] === 'end of Section 2' && f1.kids[2] === 'Budget three ›' && f1.inScroll && f1.afterWords && f1.dissolve, f1);
 
+  await app.evalJs("document.querySelector('[data-mode-key=\"draft\"]')?.click(); null"); await sleep(900);
   const sQ0 = await app.evalJs(ENTRIES);
   const went = await app.evalJs(press('[data-part-foot] [data-part-go="pm-g-3"]'));
   await arrived(app, 'pm-g-3');
   const f2 = await app.evalJs(FOOT);
   //> ok('F2 the foot\'s Next opens Budget three; there the foot has no Next', went && /pm-g-3/.test(await app.evalJs('location.hash')) && !!f2 && f2.goes.length === 1 && f2.goes[0] === 'pm-g-2' && f2.kids[2] === '', { went, f2 });
   // successor (Fable, Dec 26): on the last one New Section stands where the next one's name would (reorg/PartMoves.tsx)
-  ok('F2 the foot\'s Next opens Budget three; there the foot goes to no next one, and says New Section', went && /pm-g-3/.test(await app.evalJs('location.hash')) && !!f2 && f2.goes.length === 1 && f2.goes[0] === 'pm-g-2' && /^New Section/.test(f2.kids[2].trim()), { went, f2 });
+  // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish), the old line verbatim:
+  //> ok('F2 the foot\'s Next opens Budget three; there the foot goes to no next one, and says New Section', went && /pm-g-3/.test(await app.evalJs('location.hash')) && !!f2 && f2.goes.length === 1 && f2.goes[0] === 'pm-g-2' && /^New Section/.test(f2.kids[2].trim()), { went, f2 });
+  ok('F2 the foot\'s Next opens Budget three; there the foot goes to no next one, and says New Section', went && /pm-g-3/.test(await app.evalJs('location.hash')) && !!f2 && f2.goes.length === 0 && /^New Section/.test(f2.kids[f2.kids.length - 1].trim()), { went, f2 });
 
   // ---- DROP ------------------------------------------------------------------------------------------------------------------------------
   await open(app, 'machina', true, 'pm-g-2');

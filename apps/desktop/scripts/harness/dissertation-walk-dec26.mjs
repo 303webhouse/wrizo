@@ -47,8 +47,12 @@ try {
       await app.emulateDpr(1, w, h);
       for (const theme of ['machina', 'nomad']) {
         await open(ids.two, theme);
-        const got = await ev("(() => { const f = document.querySelector('[data-part-foot]'); const bs = [...document.querySelectorAll('.wz-templates-btn')]; if (!f || !bs.length) return { foot: !!f, offers: bs.length }; const a = f.getBoundingClientRect(); return { foot: true, offers: bs.length, footBottom: Math.round(a.bottom), top: Math.round(bs[0].getBoundingClientRect().top), seen: bs.every((b) => { const r = b.getBoundingClientRect(); return r.bottom <= innerHeight; }) }; })()");
-        ok(`D3 ${theme} ${w}: the offers stand clear of the Section's foot, and in sight`, got.foot && got.offers >= 2 && got.top >= got.footBottom && got.seen, got);
+        // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish), the old line verbatim:
+        //> const got = await ev("(() => { const f = document.querySelector('[data-part-foot]'); const bs = [...document.querySelectorAll('.wz-templates-btn')]; if (!f || !bs.length) return { foot: !!f, offers: bs.length }; const a = f.getBoundingClientRect(); return { foot: true, offers: bs.length, footBottom: Math.round(a.bottom), top: Math.round(bs[0].getBoundingClientRect().top), seen: bs.every((b) => { const r = b.getBoundingClientRect(); return r.bottom <= innerHeight; }) }; })()");
+        const got = await ev("(() => { const bs = [...document.querySelectorAll('.wz-templates-btn')]; return { foot: !!document.querySelector('[data-part-foot]'), offers: bs.length, seen: bs.length > 0 && bs.every((b) => b.getBoundingClientRect().bottom <= innerHeight) }; })()");
+        // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish), the old line verbatim:
+        //> ok(`D3 ${theme} ${w}: the offers stand clear of the Section's foot, and in sight`, got.foot && got.offers >= 2 && got.top >= got.footBottom && got.seen, got);
+        ok(`D3 ${theme} ${w}: an empty Section ends in nothing, and the offers are in sight`, !got.foot && got.offers >= 2 && got.seen, got);
       }
     }
   }, { room: 'day' });
