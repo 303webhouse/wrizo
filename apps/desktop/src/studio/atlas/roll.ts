@@ -1,5 +1,5 @@
 // THE LAND ITSELF: heights, woods, marsh; rolled from a number, or drawn by hand. Pure numbers, no screen. (Fable, Dec 30, 2026)
-import { GW, GH, A } from './held';
+import { GW, GH, A } from './measure';
 
 export type Pt = [number, number];
 export interface AtlasLine { kind: 'river' | 'road' | 'border'; pts: Pt[]; wide?: number }

@@ -1,6 +1,6 @@
 // THE MAP, DRAWN AGAIN (Fable, Dec 30, 2026; Nick: "make the maps look more precise and beautiful"). One picture for drawing and for looking: whatever she does to the land is painted, finished, in the same moment.
 // Raw WebGL2, no package. Every line here is written for Wrizo: no code was taken from anybody. Ideas only: relief shading with open valleys (Jenny 2021, Imhof), standing hills in a flat map (Patterson), gullies as stripes that run down the slope.
-import { GW, GH, A } from './held';
+import { GW, GH, A } from './measure';
 
 export const STYLES = ['arbor', 'nomad', 'machina', 'flux'] as const;
 export interface Camera { x: number; y: number; zoom: number; tilt: number; turn: number }

@@ -1,6 +1,6 @@
 // THE BRUSHES AND THE ERASER (Fable, Dec 30, 2026). They change the land's own numbers, so the map in 2D and in 3D changes in the same moment.
 // The land: one row of four numbers for every place on a 320 by 200 grid: height (under 0 is sea), woods, marsh, free.
-import { GW, GH, A } from './held';
+import { GW, GH, A } from './measure';
 import type { AtlasLine, Pt } from './roll';
 
 export type Brush = 'land' | 'water' | 'raise' | 'flatten' | 'woods' | 'marsh' | 'clear';

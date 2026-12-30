@@ -2,18 +2,14 @@
 // land as every older copy of the app and every older part of this one reads it (studio/land/land.ts), and `fine`, the same land at full size, packed here. A map with no `fine` was kept before it, and opens from `held`.
 //
 // THE LAND IN HAND: four numbers for each place, row by row from the BOTTOM: its height (under 0 is sea, a plain about 0.05, the highest about 0.95), how much of it is woods, how much marsh, and one that is free.
-// Places are x 0 to 1.6 across and y 0 to 1 up. The app's own places on a Board are shares of the sheet's WIDTH from the top left: `toAtlas` and `toBoard` go between.
 //
 // PACKED: a height in 1,024 steps, finest at the shore; woods and marsh in 16. Each is written as what its three neighbours do not already say, bit by bit through a counter that learns (the method of LZMA's range
 // coder, written fresh). An open sea costs almost nothing, a hand-drawn land about 10 KB, a random one about 30.
 import { W, H, SEA, type Land } from '../land/land';
 import { WOODS, MARSH, NO_STREAM, emptyCover, type Cover } from '../land/cover';
+import { GW, GH } from './measure';
 
-export const GW = 320, GH = 200, A = GW / GH;
 const N = GW * GH, PREFIX = 'f1:';
-
-export const toAtlas = (x: number, y: number): [number, number] => [x * A, 1 - y * A];
-export const toBoard = (x: number, y: number): [number, number] => [x / A, (1 - y) / A];
 
 const SHORE = 384, TOP = 1023;
 const stepOf = (h: number): number => (h > 0 ? Math.min(TOP, SHORE + 1 + Math.round((TOP - SHORE - 1) * Math.sqrt(h / 0.96))) : Math.max(0, SHORE - Math.round(SHORE * Math.sqrt(Math.min(1, -h / 0.9)))));

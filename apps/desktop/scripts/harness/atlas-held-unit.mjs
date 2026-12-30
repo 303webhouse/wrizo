@@ -29,7 +29,7 @@ const load = (name) => {
   new Function('require', 'module', 'exports', out)((p) => { const parts = [...at]; for (const s of p.split('/')) { if (s === '..') parts.pop(); else if (s !== '.') parts.push(s); } return load(parts.join('/')); }, m, m.exports);
   return m.exports;
 };
-const { holdFine, readFine, fromHeld, toHeld, toAtlas, toBoard, GW, GH } = load('atlas/held');
+const { holdFine, readFine, fromHeld, toHeld } = load('atlas/held'), { toAtlas, toBoard, GW, GH } = load('atlas/measure');
 const { roll, blank } = load('atlas/roll'), { dab, area, cut, within } = load('atlas/brushes'), { SITES, SITE } = load('atlas/signs'), old = load('land/land'), cover = load('land/cover');
 
 { // A1
