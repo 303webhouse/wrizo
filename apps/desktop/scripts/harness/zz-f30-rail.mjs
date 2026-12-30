@@ -1,0 +1,2 @@
+import { hand, sleep } from '../nomad-hand.mjs';
+await hand('F-R', 0, async (k) => { const { app } = k; for (const theme of ['nomad', 'machina', 'plateau', 'flux']) for (const [W, H] of [[2560, 1250], [1366, 768]]) { await k.window(W, H); await k.fresh(); await k.go('zp', { theme }); await app.mouseMove(Math.round(W / 2), H - 6); await sleep(300); await k.shot(`rail-${theme}-${W}`); if (W === 1366) { await k.press('.wz-reorg-rail [data-reorg-pin]', 1100, 'right'); await k.shot(`rail-${theme}-${W}-pin`); } } });

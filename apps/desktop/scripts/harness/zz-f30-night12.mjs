@@ -1,0 +1,2 @@
+import { hand, sleep } from '../nomad-hand.mjs';
+await hand('F-N12', 0, async (k) => { const { app, ev } = k; await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__nomadLow = 0.12;' }); for (const [W, H, d] of [[2048, 1152, 1.25], [2560, 1250, 1], [1366, 768, 1]]) { await k.window(W, H, d); await k.fresh(); await k.go('zp', { tone: 'dark' }); await ev("document.querySelector('.mode-page .mode-scroll').scrollTop = 420; null"); await app.mouseMove(W - 200, 12); await sleep(900); await k.shot('night-12-' + W); } });
