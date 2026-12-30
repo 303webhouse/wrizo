@@ -35,6 +35,9 @@
 :root:root:root .wz-win .wz-win-row{ display:flex; justify-content:space-between; align-items:center; gap:18px; box-sizing:border-box; width:100%; min-height:var(--wz-win-row); margin:0; padding:0 10px; border:0; border-radius:0; text-align:left; font-family:var(--font-contentLabel); font-size:var(--sz-menu-row-words); font-weight:400; cursor:pointer; }
 :root:root:root:not([data-theme='nomad']) .wz-win .wz-win-row{ background:none; color:var(--text-hi); }
 :root:root:root:not([data-theme='nomad']) .wz-win .wz-win-row:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 10%, transparent); outline:none; }
+/* in Nomad a row is bare like the rows of its other lists, and the one she is on has the pale ground with its ring drawn inside it (outside, the list cut it to one line) */
+:root:not(#_):not(#_):not(#_)[data-theme='nomad'] .wz-win .wz-win-rows .wz-win-row{ background:none; }
+:root:not(#_):not(#_):not(#_)[data-theme='nomad'] .wz-win .wz-win-rows .wz-win-row:is(:hover, :focus-visible){ background:var(--nomad-tone, var(--nomad-tint)); outline-offset:-3px; }
 :root:root:root .wz-win .wz-win-row > span:first-child{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 :root:root:root .wz-win .wz-win-at{ flex:none; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:max(13px, calc(var(--sz-menu-row-words) - 2px)); color:var(--text-mid); }
 
