@@ -50,23 +50,27 @@ export interface Held { side: Side; left: number; top: number | null; bottom: nu
 const shared = (a: Box, b: Box): number => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 const within = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(v, Math.max(lo, hi)));
 
+/** Under the top row's marks (their middle is at 37, a press is 44 high). From where the sign starts, its box ends here and what does not fit in it scrolls; where she has put the sign herself, high up, it may cover what it likes (Fable, Dec 30, 8:49 am). */
+export const UNDER_TOP = 62;
+/** How high the box is from there: as high as the room over the ring, where that is a menu's worth; where it is not, the box stands beside the ring at its whole height. */
+export const boxHigh = (h: number, at: At, reachY: number): number => { const room = Math.floor(at.y - reachY - EDGE - UNDER_TOP); return room >= 420 ? Math.min(h, room) : h; };
 /** ONE BOX, AGAINST THE RING: beside it, above it or below it, whichever shows most of it; a tie goes to the side away from her Page. `reach`: how far the ring, and its names where they stand, go out on each side. `keep`: the side it has.
- *  `rail`: where the rail ends: its marks stand over everything beside her Page, so the box begins after it. */
-export function boxAt(at: At, reach: { x: number; y: number; name: { left: number; right: number } }, size: { w: number; h: number }, win: { w: number; h: number }, page: Box | null, keep: Side | null = null, rail = 0): Held {
-  const tall = Math.min(size.h, win.h - 2 * EDGE), hers = page ?? { left: win.w * 0.3, right: win.w * 0.7, top: 0, bottom: win.h }, away = (hers.left + hers.right) / 2 >= at.x ? 'left' : 'right';
+ *  `rail`: where the rail ends: its marks stand over everything beside her Page, so the box begins after it. `head`: how high it may reach. Beside the ring it leans on the window's edge where it is a few px short of room, and never onto the ring. */
+export function boxAt(at: At, reach: { x: number; y: number; name: { left: number; right: number } }, size: { w: number; h: number }, win: { w: number; h: number }, page: Box | null, keep: Side | null = null, rail = 0, head = EDGE): Held {
+  const tall = Math.min(size.h, win.h - EDGE - head), hers = page ?? { left: win.w * 0.3, right: win.w * 0.7, top: 0, bottom: win.h }, away = (hers.left + hers.right) / 2 >= at.x ? 'left' : 'right';
   const beside = (side: 'left' | 'right'): Held & { box: Box; shown: number } => {
-    const gap = reach.x + reach.name[side] + EDGE, left = side === 'left' ? at.x - gap - size.w : at.x + gap, top = within(at.y - tall / 2, EDGE, win.h - EDGE - tall), wide = Math.max(0, Math.min(left + size.w, win.w) - Math.max(left, rail));
+    const gap = reach.x + reach.name[side] + EDGE, asks = side === 'left' ? at.x - gap - size.w : at.x + gap, left = side === 'left' ? Math.max(asks, Math.min(asks + EDGE, rail)) : Math.min(asks, Math.max(asks - EDGE, win.w - size.w)), top = within(at.y - tall / 2, head, win.h - EDGE - tall), wide = Math.max(0, Math.min(left + size.w, win.w) - Math.max(left, rail));
     return { side, left, top, bottom: null, max: win.h - EDGE - top, box: { left, top, right: left + size.w, bottom: top + tall }, shown: wide / size.w };
   };
   const over = (side: 'above' | 'below'): Held & { box: Box; shown: number } => {
-    const line = side === 'above' ? at.y - reach.y - EDGE : at.y + reach.y + EDGE, room = Math.max(0, side === 'above' ? line - EDGE : win.h - EDGE - line), high = Math.min(tall, room), y = side === 'above' ? line - high : line;
+    const line = side === 'above' ? at.y - reach.y - EDGE : at.y + reach.y + EDGE, room = Math.max(0, side === 'above' ? line - head : win.h - EDGE - line), high = Math.min(tall, room), y = side === 'above' ? line - high : line;
     // it touches the ring's own width, and slides along it off her Page
     const first = rail ? rail + 4 : EDGE, end = Math.max(first, win.w - EDGE - size.w), lo = Math.min(end, Math.max(first, at.x + 30 - size.w)), hi = Math.max(lo, Math.min(end, at.x - 30)), mid = within(at.x - size.w / 2, lo, hi), of = (left: number): Box => ({ left, top: y, right: left + size.w, bottom: y + high });
     const left = [mid, within(lo, lo, hi), within(hi, lo, hi)].reduce((a, b) => (shared(of(b), hers) < shared(of(a), hers) - 1 ? b : a));
     return { side, left, top: side === 'below' ? line : null, bottom: side === 'above' ? win.h - line : null, max: room, box: of(left), shown: high / tall };
   };
   const all = [beside(away), over('above'), over('below'), beside(away === 'left' ? 'right' : 'left')];
-  // (a side that shows all of it goes before one that is a few px short: the ring is a little wider since 7:50 am, and the box hung 6 px past the window's edge)
+  // (a side that shows all of it goes before one that is still a few px short)
   const of = (c: { shown: number }): number => (c.shown >= 0.999 ? 1.03 : c.shown);
   const best = all.find((c) => c.side === keep) ?? all.reduce((a, b) => (of(b) > of(a) + 0.02 || (of(b) > of(a) - 0.02 && shared(b.box, hers) < shared(a.box, hers) - 1) ? b : a));
   return { side: best.side, left: Math.round(best.left), top: best.top === null ? null : Math.round(best.top), bottom: best.bottom === null ? null : Math.round(best.bottom), max: Math.max(160, Math.round(best.max)) };

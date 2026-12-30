@@ -14,7 +14,7 @@ import { backToScript } from '../reorg/search/openScript';
 import { closeDrawer } from '../store/menusDrawers';
 import { useEdgeRows } from '../store/pageEdge';
 import { menuWidthFor } from '../store/sizeAt';
-import { boxAt, inside, PULL, ringFor, sizesFor, startAt, type At, type Box, type Side } from './signPlace';
+import { boxAt, boxHigh, inside, PULL, ringFor, sizesFor, startAt, UNDER_TOP, type At, type Box, type Side } from './signPlace';
 import { useWordsOn } from './wordsFact';
 
 const KEY = 'wrizo-nomad-sign';
@@ -94,7 +94,8 @@ export default function OneSign() {
     if (!at) return undefined;
     const font = `500 ${namePx()}px ${getComputedStyle(document.body).getPropertyValue('--font-ui') || 'sans-serif'}`, long = (s: 'left' | 'right'): number => (words ? Math.max(0, ...names.split('|').filter((n) => n.startsWith(`${s} `)).map((n) => widthOf(n.slice(s.length + 1), font) + 8)) : 0);
     const reach = { x: circle.radius + sizes.tab / 2, y: Math.max(sizes.sign / 2, ...circle.signs.map((p) => Math.abs(p.y) + sizes.tab / 2)), name: { left: long('left'), right: long('right') } }, wide = win.w >= 1600 ? Math.max(320, Math.round(menuWidthFor(win.w) * 0.84)) : 320;   // (as wide as they stood beside her Page: 374 on his window, 470 at 2560)
-    const held = boxAt(at, reach, { w: wide, h: win.h >= 1000 ? 620 : 560 }, win, seen(document.querySelector('.mode-page')), side.current, seen(document.querySelector('.desk-frame-strip'))?.right ?? 0);
+    const most = win.h >= 1000 ? 620 : 560, hers = !!readKept();   // hers: she has put the sign there
+    const held = boxAt(at, reach, { w: wide, h: hers ? most : boxHigh(most, at, reach.y) }, win, seen(document.querySelector('.mode-page')), side.current, seen(document.querySelector('.desk-frame-strip'))?.right ?? 0, hers ? undefined : UNDER_TOP);
     side.current = held.side;
     root.setAttribute('data-nomad-box', held.side);
     [`${held.left}px`, held.top === null ? 'auto' : `${held.top}px`, held.bottom === null ? 'auto' : `${held.bottom}px`, `${wide}px`, `${held.max}px`].forEach((v, i) => root.style.setProperty(VARS[i], v));
