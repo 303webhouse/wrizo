@@ -59,10 +59,12 @@ const SCALE = "(() => { const r = document.documentElement; return { attr: r.get
 const SPILL = (panel) => `(() => { const p = document.querySelector(${q(panel)}); if (!p) return null; const pr = p.getBoundingClientRect();
   return [...p.querySelectorAll('button, input, select, [role="tab"]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > pr.right + 1; }).length; })()`;
 // pass 2's readings: the window's own scroll sizes, the crumb's Part against the bar, and the "...", the search door and the readout
+// SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail). One line of the reading below changed; as it stood, verbatim:
+//> dots: bx(document.querySelector('.gh-corner-glyph')), search: bx(document.querySelector('.reorg-top .reorg-top-search')), run: bx(document.querySelector('.machina-run')) }; })()`;
 const PASS2 = `(() => { const se = document.scrollingElement; const bx = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { w: r.width, h: r.height }; };
   const part = document.querySelector('.reorg-top .reorg-top-part-count'); const bar = document.querySelector('.chrome-top.sprint-nav');
   return { sh: se.scrollHeight, sw: se.scrollWidth, ih: innerHeight, iw: innerWidth, part: part ? getComputedStyle(part).color : null, partText: part ? (part.textContent || '').trim() : null, bar: bar ? getComputedStyle(bar).backgroundColor : null,
-    dots: bx(document.querySelector('.gh-corner-glyph')), search: bx(document.querySelector('.reorg-top .reorg-top-search')), run: bx(document.querySelector('.machina-run')) }; })()`;
+    dots: bx(document.querySelector('.gh-corner-glyph')), search: bx(document.querySelector('.wz-reorg-rail [data-rail-search]')), run: bx(document.querySelector('.machina-run')) }; })()`;
 const rgbOf = (c) => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(c || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
 const lum = (c) => { const v = rgbOf(c); if (!v) return NaN; const [r, g, b] = v.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };

@@ -43,7 +43,9 @@ const RAIL = `(() => { const rail = document.querySelector('[data-reorg-rail]');
 const MENU = `(() => { const m = document.querySelector('.gh-corner-menu'); if (!m) return null; const r = m.getBoundingClientRect(), rail = document.querySelector('[data-reorg-rail]').getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 14);
   return { words: (m.textContent || '').trim(), beside: r.left >= rail.right - 2, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, onTop: !!hit && m.contains(hit), box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }; })()`;
-const BAR = `(() => { const bar = document.querySelector('.chrome-top.sprint-nav'), s = document.querySelector('.reorg-top .reorg-top-search'); if (!bar || !s) return null; const b = bar.getBoundingClientRect(), r = s.getBoundingClientRect();
+// SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home; the row is read on the names and the modes' own group, which stands where Search stood at the right end). The old line, verbatim:
+//> const BAR = `(() => { const bar = document.querySelector('.chrome-top.sprint-nav'), s = document.querySelector('.reorg-top .reorg-top-search'); if (!bar || !s) return null; const b = bar.getBoundingClientRect(), r = s.getBoundingClientRect();
+const BAR = `(() => { const bar = document.querySelector('.chrome-top.sprint-nav'), s = document.querySelector('.reorg-top .reorg-top-right'); if (!bar || !s) return null; const b = bar.getBoundingClientRect(), r = s.getBoundingClientRect();
   return { bar: [b.left, b.top, b.width, b.height].map(Math.round), gap: Math.round(b.right - r.right), search: [r.left, r.right].map(Math.round) }; })()`;
 const TAB = `(() => { const t = document.querySelector('.reorg-top .desk-mode-tab[aria-selected="true"], .reorg-top .desk-mode-tab.active'); if (!t) return null; const cs = getComputedStyle(t), b = getComputedStyle(t, '::before');
   return { word: (t.textContent || '').trim(), shadow: cs.boxShadow, text: cs.textShadow, fill: cs.backgroundColor, image: cs.backgroundImage, caret: [b.backgroundColor, b.width, b.height, b.content].join(' | ') }; })()`;
@@ -96,7 +98,9 @@ await withHarness(async (app) => {
 
     // ---- the top bar
     const bar = await app.evalJs(BAR);
-    ok(`T1 [${name}]: Search stands at the top bar's right end`, !!bar && bar.gap >= 6 && bar.gap <= 34, bar);
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
+    //> ok(`T1 [${name}]: Search stands at the top bar's right end`, !!bar && bar.gap >= 6 && bar.gap <= 34, bar);
+    // (T1 asked for Search at the bar's right end: Search is not in the bar now, so nothing succeeds it; T2, the bar's own box, is still asked)
     await app.evalJs("window.__hadMore = document.documentElement.hasAttribute('data-rail-more'); document.documentElement.removeAttribute('data-rail-more'); null");
     await sleep(300);
     const barOff = await app.evalJs(BAR);
