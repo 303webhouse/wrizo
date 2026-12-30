@@ -205,6 +205,8 @@ await withHarness(async (app) => {
     const up = await waitSoft(app, `!!document.querySelector('${ED}') && document.querySelector('${ED}').textContent.length > 20`, { label: `${id} in ${mode}`, timeout: 40000 });
     await sleep(800);
     await inject();
+    // SUCCESSOR (FIX; Fable, Dec 30: where a page ends is marked, and a Section's whole foot stands, only where she lays out: Revise and Publish). The stage is let draw them here, and they are measured as before.
+    await app.evalJs("(() => { const s = document.createElement('style'); s.textContent = '.mode-stage:not([data-page-ends]) .wz-pb-marks{display:block!important}'; document.head.appendChild(s); return true; })()");
     const s = up && await settled(id);
     const st = await app.evalJs(`(() => { const ed = document.querySelector('${ED}'); const col = ed && ed.closest('.mode-pagecol'); const page = ed && ed.closest('.mode-page');
       return { framed: !!document.querySelector('.desk-frame-stage--prose'), zoom: col ? col.getAttribute('data-zoom') === 'true' : null, scale: page && page.offsetWidth ? +(page.getBoundingClientRect().width / page.offsetWidth).toFixed(4) : null, w: innerWidth }; })()`);
