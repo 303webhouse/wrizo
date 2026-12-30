@@ -161,9 +161,12 @@ await withHarness(async (app) => {
     //> ok(`M6 [successor] [${name}]: Find stands at the foot with nothing blank below it`, foot.find && foot.findBottom >= 4 && foot.findBottom <= 40, foot);
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
     //> const topFind = await ev("(() => { const e = document.querySelector('[data-top-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
-    // SUCCESSOR (FIX; Nick, Dec 30: Search stands in the rail, and the rail lies under an open menu (.desk-frame-strip[data-under-menu]); the door is asked for being the rail's one, not for being seen while a menu is open). The old line, verbatim:
+    // SUCCESSOR (FIX; Fable, Dec 30, 11:21: the open Front menu lies over the rail and the rail goes out of sight under it (Nick, Nov 25), so Search's door is looked for with the menu shut). The old line, verbatim:
     //> const topFind = await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
-    const topFind = await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: document.querySelectorAll('.wz-reorg-rail [data-rail-search]').length === 1 }; })()");
+    const inMenu = await ev("!!document.querySelector('.wz-sliver-panel [data-front-find]')");
+    await click(app, '#wz-sliver-tab-text'); await sleep(700);
+    const topFind = { foot: inMenu, door: await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible'; })()") };
+    await menuAt(app, 'left', 'text');
     ok(`M6 [successor 2] [${name}]: no Find at the menu's foot`, foot.find === false && !topFind.foot, { foot, topFind });
     // SUPERSEDED (same reason). As it stood, verbatim:
     //  ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);
@@ -171,9 +174,7 @@ await withHarness(async (app) => {
     //> ok(`M7 [successor] [${name}]: Find stands inside the left margin and whole`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4, foot);
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
     //> ok(`M7 [successor 2] [${name}]: its one door stands in the top row, whole`, topFind.door, topFind);
-    // SUCCESSOR (FIX; Nick, Dec 30: Search stands in the rail, and the rail lies under an open menu (.desk-frame-strip[data-under-menu]); the door is asked for being the rail's one, not for being seen while a menu is open). The old line, verbatim:
-    //> ok(`M7 [successor 2] [${name}]: its one door stands in the rail, whole`, topFind.door, topFind);
-    ok(`M7 [successor 2] [${name}]: its one door is the rail's`, topFind.door, topFind);
+    ok(`M7 [successor 2] [${name}]: its one door stands in the rail, whole`, topFind.door, topFind);
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = 0; return true; })()"); await sleep(200);
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> ok(`M2 [successor 2] [${name}]: no headings; the foot's rows are drawn alike, in Title Case`, !!menu && menu.heads === 0 && menu.look.length >= 2 && menu.look.every((l) => l === menu.look[0] && l.startsWith('none | normal')), menu);
