@@ -56,9 +56,11 @@
 :root:not(#_):not(#_):not(#_)[data-nomad-words][data-nomad-land][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab[aria-selected='true']::after{ color:var(--nomad-act-word, var(--nomad-act)); }
 
 /* ---- ROOM AT THE TOP (Nick, Dec 30, 6:49 am: "possible some real estate at the top of the screen too if we move the rail up a bit and don't have such a wide top margin on the page"; Fable, f). On his window the top row's middle comes from 86 down to 46,
-   the Page's corners from 143 to 88 and her first line from 157 under the corner to 84: at true size (he reads at 1.25) 37, 70 and 67. By day and by night, and the count at the foot stays where it is ---- */
+   the Page's corners from 143 to 88 and her first line from 157 under the corner to 84: at true size (he reads at 1.25) 37, 70 and 67 (29, 54 and 51 since the row is one height everywhere). By day and by night, and the count at the foot stays where it is ---- */
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake){ padding-top:8px; }
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake) .desk-frame{ margin-top:-12px; }
+/* the names stand at one height wherever she goes (Fable, Dec 30): they stood 8 px lower over a Page than over a Board and 4 px higher over a person, because the row was as tall as what stood in it. It is as tall as a Board's now, the signs stand over and under it, and the Page has the 16 px */
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake) > .chrome-top{ box-sizing:border-box; height:42px; }
 /* a window stands under the names: with the top row up here, one as tall as the screen began in the middle of its words (Fable, Dec 30). It is centered in what is below them, and is never so tall that it reaches them. Under 900 px a window is the whole screen and stays so */
 @media (min-width:900px){
   :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] :is(.wz-new-over, .wz-export-over, .wz-index-over, .wz-faces-over, .wz-pfs-scrim, .wz-newboard-scrim, .help-backdrop){ box-sizing:border-box; padding-top:32px; }
@@ -67,8 +69,8 @@
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake) .board-filter{ bottom:calc(100% - 27px); }   /* the Board came up further than the names over it: its filter stands clear of them, as it did */
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-pagecol:not([data-zoom='true']) .mode-page{ padding-top:22px; }
 /* what the stage takes off the window's height goes with it (it was 167: 01-tokens.css), so that the count at the foot stands where it stood; a low laptop's top had given 28 of it already (13-desk-frame.css) */
-:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad']{ --fx3-chrome-budget:calc(123px + var(--wz-chrome-extra, 0px)); }
-@media (min-width:1100px) and (max-width:1600px) and (max-height:699px){ :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad']{ --fx3-chrome-budget:calc(151px + var(--wz-chrome-extra, 0px)); } }
+:root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad']{ --fx3-chrome-budget:calc(107px + var(--wz-chrome-extra, 0px)); }
+@media (min-width:1100px) and (max-width:1600px) and (max-height:699px){ :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad']{ --fx3-chrome-budget:calc(135px + var(--wz-chrome-extra, 0px)); } }
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host.wz-intake{ --fx3-chrome-budget:calc(167px + var(--wz-chrome-extra, 0px)); }
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake) .desk-frame-strip{ top:60px; }
 
