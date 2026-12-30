@@ -66,7 +66,9 @@ try {
     for (const [n, w, h] of [[1, 1000, 700], [2, 960, 1040], [3, 820, 900], [4, 683, 700]]) {
       await open(w, h);
       const p = await read();
-      ok(`A${n} at ${w} the desk stands, every part of her lines is in sight and clear of the rail, its icons outside her Page, and the top row is whole with her Page's name`, clear(p) && p.tabsIn === 0 && p.top.controls >= 8 && p.top.outside === 0 && p.top.name >= 40, p);
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: New Note, Export and Search left the top row, so three fewer stand in it). The old line, verbatim:
+      //> ok(`A${n} at ${w} the desk stands, every part of her lines is in sight and clear of the rail, its icons outside her Page, and the top row is whole with her Page's name`, clear(p) && p.tabsIn === 0 && p.top.controls >= 8 && p.top.outside === 0 && p.top.name >= 40, p);
+      ok(`A${n} at ${w} the desk stands, every part of her lines is in sight and clear of the rail, its icons outside her Page, and the top row is whole with her Page's name`, clear(p) && p.tabsIn === 0 && p.top.controls >= 5 && p.top.outside === 0 && p.top.name >= 40, p);
     }
 
     await open(960, 1040); let p = await front();

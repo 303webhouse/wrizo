@@ -154,7 +154,9 @@ const iconsNow = (h) => (h == null ? h : h.replace(/(<div class="show-as"[^>]*?)
 // ONE DOOR (Fable, Dec 23, 2:40 pm; L110): on a Board with no Page yet, "Pages ->" and "Start Pages" did the same thing side by side. The door says Start Pages now and the second button is gone; the golden is read with exactly that, and both must be in it.
 const TWO_DOORS = [/<button type="button" class="board-door" data-board-door="page">(Pages|Docs) <span aria-hidden="true">\u2192<\/span><\/button>/, /<button type="button" class="btn-quiet board-pair">Start (Pages|Docs)<\/button>/];      // Machina and Flux still say Docs with the switch off
 const oneDoor = (h) => (h == null || !TWO_DOORS.every((d) => h.split(d).length === 3) ? null : h.replace(TWO_DOORS[0], '<button type="button" class="board-door" data-board-door="page" data-start="">Start $1</button>').replace(TWO_DOORS[1], ''));
-const HEADER = () => `${NORM()}(document.querySelector('.desk-frame-host .sprint-nav')?.outerHTML ?? null)`;
+// SUCCESSOR (FIX; Nick, Dec 30: Nomad draws its letters from a word each mode tab now carries in data-mode-word; the attribute draws nothing, so the header is read without it). The old line, verbatim:
+//> const HEADER = () => `${NORM()}(document.querySelector('.desk-frame-host .sprint-nav')?.outerHTML ?? null)`;
+const HEADER = () => `${NORM()}(document.querySelector('.desk-frame-host .sprint-nav')?.outerHTML.replace(/ data-mode-word="[^"]*"/g, '') ?? null)`;
 
 // the top rail, read: every name (its text, whether it is editable), the Part line, the right half, the leavers
 const READ_TOP = `(() => {
