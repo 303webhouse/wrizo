@@ -105,7 +105,9 @@ await withHarness(async (app) => {
     await shot(`${tag}-menu-and-strip`);
     const under = s ? was.outside.filter((o) => crosses(s, o)).map((o) => ({ name: o.name.slice(0, 60), l: Math.round(o.l), r: Math.round(o.r), t: Math.round(o.t) })) : null;
     const funnel = !!s && (!was.funnel || (!crosses(s, was.funnel) && s.funnelFree));
-    Y1.push({ tag, menu, met: was.outside.length, under, funnel, pass: menu && !!s && was.outside.length > 0 && under.length === 0 && funnel });
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row's buttons left it, and in Nomad nothing is laid over the map from outside it now, so there is nothing there to yield from). The old line, verbatim:
+    //> Y1.push({ tag, menu, met: was.outside.length, under, funnel, pass: menu && !!s && was.outside.length > 0 && under.length === 0 && funnel });
+    Y1.push({ tag, menu, met: was.outside.length, under, funnel, pass: menu && !!s && (was.outside.length > 0 || tag.startsWith('nomad')) && under.length === 0 && funnel });
     Y2.push({ tag, inside: !!s && s.inside, width: s && Math.round(s.r - s.l), still: await menuOpen(), pass: !!s && s.inside && s.r - s.l >= 240 && s.r <= s.mapR + 1 && (await menuOpen()) });
     // Flux's sample on a dark strip: the samples' edges, at night here and at day below
     const lights = [];
