@@ -9,7 +9,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe, flushNow, getBinderPages, getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { compareSections } from '../store/place';
 import { parseTitlePage } from '../store/titlePage';
-import { hasScriptWords, runsOn, scriptElements, scriptPageCount } from '../store/scriptWhole';
+import { hasScriptWords, scriptElements, scriptPageCount } from '../store/scriptWhole';
 import { playFront, scriptPdf } from '../store/scriptPdf';
 import { scriptFile } from '../store/scriptExport';
 import { plainScriptWords, serializeScriptDoc } from '../store/scriptText';
@@ -117,7 +117,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
     if (isPdf(way)) {
       void (boardOn ? drawnFrames(frames) : Promise.resolve(undefined)).then((drawn) => scriptPdf(entryId, way === 'pdf-page' ? 'page' : 'script', drawn, numbers)).then((r) => {
         if (!live) return;
-        setBuilt('missing' in r ? { way, missing: r.missing } : { way, name: r.filename, pages: r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] })), lead: r.lead });
+        setBuilt('missing' in r ? { way, missing: r.missing } : { way, name: r.filename, pages: r.pages.map((runs, i) => ({ runs, rules: r.rules[i] ?? [], images: r.images[i] })), lead: r.lead });
       }, () => { if (live) setBuilt(null); });
     } else {
       try { const f = scriptFile(entryId, way, numbers); setBuilt({ way, name: f.filename, content: f.content }); } catch { setBuilt(null); }
@@ -150,7 +150,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
     const empties = shown.filter((p) => { const s = entryOf(p.id); return s?.pageType === 'script' && !hasScriptWords(s); }).map((p) => p.id);
     // for the two text files, the script's pages as the screen numbers them (a PDF counts its own sheets)
     const scripts = (ids: readonly { id: string }[]) => ids.flatMap((p) => { const s = entryOf(p.id); return s?.pageType === 'script' ? [s] : []; });
-    const screen = isPdf(way) ? 0 : scriptPageCount(scripts(going), runsOn(scripts(parts)));   // (a film's Sections run on: store/scriptWhole.ts)
+    const screen = isPdf(way) ? 0 : scriptPageCount(scripts(going), scripts(parts));   // (a film's Sections run on, television says its acts: store/scriptWhole.ts)
     return { shown, left, going, empties, screen };
   }, [doc, script, way, entryId]);
 
@@ -217,7 +217,7 @@ export function ExportScript({ entryId, onClose, fromPublish, thisProject, fromP
       if ('missing' in r) { setSaid(lettersSaid(r.missing)); return null; }
       if (!gate.gate(writing(way), 'print', () => heldNow(way)).leaves({ sheets: r.pages.map((runs) => ({ runs })) })) return null;
       if (r.titleUnread) setSaid(t('exportPrintNoTitle'));
-      return r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] }));
+      return r.pages.map((runs, i) => ({ runs, rules: r.rules[i] ?? [], images: r.images[i] }));
     } catch { setSaid(t('exportPrintFailed')); return null; }
   };
   const quick = (w: Way) => { choose(w); void run(w); };

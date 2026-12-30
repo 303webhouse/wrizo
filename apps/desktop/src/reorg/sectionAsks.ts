@@ -140,9 +140,15 @@ const FILMS: ReadonlySet<string> = new Set(['screenplay-feature', 'short-film'])
 let screen: Known[] | null = null;
 /** Are these a film's Sections, by their names? A film's script runs on, with no new sheet at a Section (Fable, Dec 27); television keeps a sheet at each act. Too few to tell, or two that fit alike: no. */
 export function isFilmByNames(names: readonly string[]): boolean {
-  const id = fitOf(names, null, (screen ??= PRESETS.filter((p) => FILMS.has(p.id) || EPISODES.has(p.id)).map(knownOf)));
+  const id = screenKind(names);
   return !!id && FILMS.has(id);
 }
+/** A television episode's Sections, told the same way: each says its own name at its head and END OF it at its foot. */
+export function isEpisodeByNames(names: readonly string[]): boolean {
+  const id = screenKind(names);
+  return !!id && EPISODES.has(id);
+}
+const screenKind = (names: readonly string[]): string | null => fitOf(names, null, (screen ??= PRESETS.filter((p) => FILMS.has(p.id) || EPISODES.has(p.id)).map(knownOf)));
 
 function fitOf(names: readonly string[], type: PageType | null, among: readonly Known[]): string | null {
   const hers = names.filter((n) => n.trim() && !matter(n)).map(same);

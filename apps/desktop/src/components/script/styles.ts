@@ -60,6 +60,8 @@ export const elementStyleStatic = (t: ScriptElType, form?: ScriptForm): React.CS
 // SCRIPT batch 2, item 2 — the page furniture of a broken speech, (MORE) and the cue with (CONT'D): set at the cue's indent and measure, in
 // capitals, with no space above (it sits directly under or over the speech's own lines), and not a place to type.
 export const furnitureStyle = (form?: ScriptForm): React.CSSProperties => kept(`furniture:${form ?? ''}`, () => ({ ...buildElementStyle('character', form), marginTop: 0, cursor: 'default', userSelect: 'none' }));
+// a television act's name at its head and END OF it at its foot: the whole measure, centered and underlined; the foot a line under her last
+export const actStyle = (foot: boolean): React.CSSProperties => kept(`act:${foot}`, () => ({ marginTop: foot ? 'var(--script-line)' : 0, textAlign: 'center', textDecoration: 'underline', textTransform: 'uppercase', whiteSpace: 'pre-wrap', cursor: 'default', userSelect: 'none' }));
 // a play's "SCENE n": the scene's own space above it, then her setting directly under
 export const headStyle = (form: ScriptForm): React.CSSProperties => kept(`head:${form}`, () => ({ ...buildElementStyle('scene', form), marginTop: `calc(var(--script-line) * ${SPACE_BEFORE.scene})`, cursor: 'default', userSelect: 'none' }));
 

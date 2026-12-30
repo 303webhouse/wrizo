@@ -8,7 +8,7 @@ import { indentChFor, roman, sceneHead, scriptFormOf } from '../store/scriptMetr
 import { lineLedger } from '../store/scriptLedger';
 import { paginate, type Page } from '../store/scriptPaginate';
 import { setSceneHere } from '../store/scriptHere';
-import { restOfScript, runningPages, scriptElements, scriptSections, type RunPage } from '../store/scriptWhole';
+import { actLedger, actLines, actSaid, restOfScript, runningPages, scriptElements, scriptSections, toLast, type RunPage } from '../store/scriptWhole';
 import { namedCards } from '../store/cardNames';
 import { unCurl } from '../store/curly';
 import { routeForEntry } from '../store/routeForEntry';
@@ -350,13 +350,18 @@ export function ScriptEditor({ id }: { id: string }) {
 
   // A FILM RUNS ON (Fable, Dec 27; store/scriptWhole.ts): her sheets are the running script's that hold a line of hers, and the count is the whole script's
   const run = useMemo(() => (rest.running ? runningPages(rest.running, lineLedger(elements, form), elements) : null), [rest, elements, form]);
+  // TELEVISION SAYS ITS ACTS: the Section's name at her first sheet's head and END OF it at her last one's foot, counted as lines, never hers to type in
+  const act = useMemo(() => (rest.actName === undefined ? null : actLines(rest.actName, elements)), [rest, elements]);
+  const said = useMemo(() => (act ? actSaid(id, act) : null), [id, act]);
   const pages: RunPage[] = useMemo(() => {
     if (run) return run.pages;
-    const projected = paginate(lineLedger(elements, form));
+    const projected = paginate(act ? actLedger(id, lineLedger(elements, form), act) : lineLedger(elements, form));
     // A screenplay is never nought pages: an empty document is one blank sheet.
     return projected.length ? projected : [{ index: 0, placed: [], linesUsed: 0 }];
-  }, [run, elements, form]);
+  }, [run, act, id, elements, form]);
   const before = run ? run.before : rest.before;
+  // her own sheets as the file counts them: a blank line waiting under her last words takes no room above an act's foot
+  const counted = useMemo(() => (act ? paginate(actLedger(id, lineLedger(toLast(elements), form), act)).length : pages.length), [act, id, elements, form, pages]);
   const leadById = useMemo(() => new Map((rest.running?.leadEls ?? []).map((e) => [e.id, e])), [rest]);
 
   // THE TOP BAR'S SCENE (Fable, Dec 23): the scene her caret is in, counted through the whole script; a blank heading is not yet a scene. The lines above the first are its opening.
@@ -1291,6 +1296,8 @@ export function ScriptEditor({ id }: { id: string }) {
             );
           })}
           {page.placed.map((p) => {
+            const words = said?.get(p.entry.id);
+            if (words !== undefined) return <ScriptFurniture key={p.entry.id} kind={p.entry.t === 'scene' ? 'act' : 'act-foot'} text={words} />;
             const i = docIndexById.get(p.entry.id);
             const el = i === undefined ? undefined : elements[i];
             if (!el || i === undefined) return null;
@@ -1431,7 +1438,7 @@ export function ScriptEditor({ id }: { id: string }) {
           tutor={<Tutor entry={initialEntry} project={project} pageText={goalText} pageKind="screenplay" mode={zoomed ? 'journal' : mode === 'revise' ? 'revise' : 'drafting'} selectionText={scriptSelection} workshop={workshop !== 'off'} />}
           goalGlow={<GoalGlow text={goalText} />}
           dissolved={scriptDissolve.dissolved}
-          rhizome={((at: { page: number; total: number }) => (FLUX3 && barTheme === 'flux' ? <FluxScriptFoot entryId={id} paperRef={fluxPaperRef} {...at} /> : <ScriptFoot {...at} />))({ total: run ? run.total : rest.before + pages.length + rest.after,
+          rhizome={((at: { page: number; total: number }) => (FLUX3 && barTheme === 'flux' ? <FluxScriptFoot entryId={id} paperRef={fluxPaperRef} {...at} /> : <ScriptFoot {...at} />))({ total: run ? run.total : rest.before + counted + rest.after,
             page: before + Math.max(0, pages.findIndex((s) => s.placed.some((p) => docIndexById.get(p.entry.id) === activeIndex))) + 1 })}
         >
           <div ref={scrollCapRef} className="desk-frame-scroll-cap" data-typewriter={zoomed ? 'true' : 'false'}>
