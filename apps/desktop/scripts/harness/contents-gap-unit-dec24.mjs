@@ -44,7 +44,9 @@ const a = look(plain), b = look(listed);
 const steps = a.rows.slice(1).map((y, i) => a.rows[i] - y);
 ok('C1 every row is one line under the one before it, the last as close as the rest', a.rows.length === 3 && steps.every((s) => Math.abs(s - steps[0]) < 0.01), { rows: a.rows, steps });
 ok('C2 the paragraph\'s gap stands after the last row, before a heading and before a list', steps.length > 0 && a.after > steps[0] + 1 && b.after > steps[0] + 1, { after: [a.after, b.after], step: steps[0] });
-ok('C3 (control) the heading keeps its gap above the first row', a.above > (steps[0] ?? 0) + 1, { above: a.above });
+// SUPERSEDED (Fable, Dec 27, L130: a head stands to what is under it, one and a half times its size over it and half under, its own lines single). The line before, verbatim:
+//>ok('C3 (control) the heading keeps its gap above the first row', a.above > (steps[0] ?? 0) + 1, { above: a.above });
+ok('C3 (control) the heading stands to its first row: half its size under it, less than the gap after the last', a.above >= 17.9 && a.above < a.after - 1, { above: a.above, after: a.after });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${JSON.stringify(c.detail).slice(0, 600)}]`}`);
 const failed = checks.filter((c) => !c.pass).length;

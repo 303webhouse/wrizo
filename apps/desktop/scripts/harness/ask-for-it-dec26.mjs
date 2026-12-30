@@ -62,8 +62,11 @@ await withHarness(async (app) => {
   await ev("document.querySelector('[data-mode-key=\"revise\"]')?.click(); null"); await sleep(1500);
   made.head = await ev("(() => { const h = document.querySelector('.forward-only-editor')?.parentElement?.querySelector('.wz-page-end[data-end=\"head\"]'); return h ? { number: h.getAttribute('data-b'), right: h.hasAttribute('data-right') } : null; })()");
   await ev("document.querySelector('[data-mode-key=\"draft\"]')?.click(); null"); await sleep(1200);
-  ok('A2 "mla" gives "Class Essay in MLA" first; its press makes the paper: its Heading Block open, MLA its guide, double spaced, the number at the top right of page one',
-    mla[0]?.[0] === 'paper-mla' && mla[0]?.[1] === 'Class Essay in MLA' && pressed && made.guide === 'mla' && made.sp === 2 && JSON.stringify(made.num) === JSON.stringify([true, 'top-right']) && made.head?.number === '1' && made.head.right && made.lines >= 1.8 && made.name === 'Heading Block' && made.parts.length === 7 && made.parts.includes('Works Cited'), { mla: mla.slice(0, 3), pressed, made });
+  // SUPERSEDED (Fable, Dec 27, 5:50 am, L130: she lands in the first Section she writes in; a paper's first page waits). The two lines before, verbatim:
+//>  ok('A2 "mla" gives "Class Essay in MLA" first; its press makes the paper: its Heading Block open, MLA its guide, double spaced, the number at the top right of page one',
+//>    mla[0]?.[0] === 'paper-mla' && mla[0]?.[1] === 'Class Essay in MLA' && pressed && made.guide === 'mla' && made.sp === 2 && JSON.stringify(made.num) === JSON.stringify([true, 'top-right']) && made.head?.number === '1' && made.head.right && made.lines >= 1.8 && made.name === 'Heading Block' && made.parts.length === 7 && made.parts.includes('Works Cited'), { mla: mla.slice(0, 3), pressed, made });
+  ok('A2 "mla" gives "Class Essay in MLA" first; its press makes the paper: open at its Introduction, its Heading Block waiting before it, MLA its guide, double spaced, the number at the top right of page one',
+    mla[0]?.[0] === 'paper-mla' && mla[0]?.[1] === 'Class Essay in MLA' && pressed && made.guide === 'mla' && made.sp === 2 && JSON.stringify(made.num) === JSON.stringify([true, 'top-right']) && made.head?.number === '1' && made.head.right && made.lines >= 1.8 && made.name === 'Introduction' && made.parts[0] === 'Heading Block' && made.parts.length === 7 && made.parts.includes('Works Cited'), { mla: mla.slice(0, 3), pressed, made });
 
   const style = await box('style guide');
   await press('styleguide', 900);

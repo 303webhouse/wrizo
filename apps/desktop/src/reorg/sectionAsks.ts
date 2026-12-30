@@ -147,14 +147,15 @@ export function isFilmByNames(names: readonly string[]): boolean {
 function fitOf(names: readonly string[], type: PageType | null, among: readonly Known[]): string | null {
   const hers = names.filter((n) => n.trim() && !matter(n)).map(same);
   if (!hers.length) return null;
+  const plain = hers.map(run), said = new Set(plain);   // each of her names is read once, however many kinds of piece it is held against: a book of 480 lines asked 238,000 times as Export opened (fix-press-work W3)
   const fits: { id: string; hit: number; part: number }[] = [];
   for (const p of among) {
     if (type && type !== 'blank' && p.type !== type && p.type !== 'blank') continue;
     if (AS_MADE.has(p.id) && hers.length > p.full.size) continue;
-    const inside = hers.filter((n) => p.runs.has(run(n))).length;
+    const inside = plain.filter((n) => p.runs.has(n)).length;
     if (p.telling.size) {
       // at least two of its own names (or its only one), half of them or more, and half of hers or more
-      const hit = [...p.telling].filter((n) => hers.some((h) => run(h) === n)).length, part = hit / p.telling.size;
+      const hit = [...p.telling].filter((n) => said.has(n)).length, part = hit / p.telling.size;
       if ((hit > 1 || hit === p.telling.size) && part >= 0.5 && inside / hers.length >= 0.5) fits.push({ id: p.id, hit, part });
     } else if (inside === hers.length && (RUNS.has(p.id) ? hers.length > 1 && hers.every((n) => / \d+$/.test(n)) : hers.length === p.full.size && hers.every((n) => p.full.has(n)))) fits.push({ id: p.id, hit: inside, part: 1 });
   }
