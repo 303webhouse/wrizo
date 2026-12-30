@@ -33,7 +33,7 @@ for (const [w, h, [pl, pt, pr]] of WINS) for (const named of [0, 80]) {
     if (beside ? (b.side === 'left' ? b.left + size.w > at.x - reach.x - named : b.left < at.x + reach.x + named) : (b.side === 'above' ? bottom > at.y - reach.y : top < at.y + reach.y)) onRing += 1;
     const share = (s) => { const c = boxAt(at, reach, size, { w, h }, page, s); return s === 'left' || s === 'right' ? Math.max(0, Math.min(c.left + size.w, w) - Math.max(c.left, 0)) / size.w : Math.min(1, (c.max <= 160 ? 0 : c.max) / Math.min(size.h, h - 24)); };
     const shares = ['left', 'right', 'above', 'below'].map(share), mine = share(b.side); if (mine < Math.max(...shares) - 0.03) worst.push([w, h, x, y, b.side, mine, shares]);
-    if (Math.max(...shares) >= 1 && (top < 0 || bottom > h + 1 || (beside && (b.left < -1 || b.left + size.w > w + 1)))) worst.push(['not whole', w, h, x, y, b]);
+    if (Math.max(...shares) >= 1 && (top < 0 || bottom > h + 1 || b.left < -1 || b.left + size.w > w + 1)) worst.push(['not whole', w, h, x, y, b]);
   }
 }
 ok(`G3 the box is never on the ring (${count} places)`, onRing === 0, onRing); ok('G3 it stands where most of it shows, and whole where that can be', worst.length === 0, worst.slice(0, 4));
