@@ -17,3 +17,5 @@ export const answerCame = (id: string): void => { if (!waits.includes(id)) put([
 /** Feedback stands open on it. */
 export const answerSeen = (id: string): void => { if (waits.includes(id)) put(waits.filter((x) => x !== id)); };
 export const useAnswersWaiting = (): readonly string[] => useSyncExternalStore((fn) => { told.add(fn); return () => { told.delete(fn); }; }, () => waits);
+// for the checks, as theme.ts's wrizoTheme: an answer from the AI is not asked for by a check
+if (typeof window !== 'undefined') (window as unknown as { __wrizoAnswerCame?: unknown }).__wrizoAnswerCame = answerCame;
