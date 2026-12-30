@@ -21,12 +21,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const LONG = 'A Section Title That Goes On And On Past Any Room The Crumb Could Give It On Any Screen';
 
+// SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). One line of the reading below changed; as it stood, verbatim:
+//> if (!names || !modes.length || !search) return null;
+// SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). One line of the reading below changed; as it stood, verbatim:
+//> return { crumbEnd: Math.round(lastRight * 10) / 10, names: R(names), modes: modes.map(R), search: R(search), note: noteEl ? R(noteEl) : null, exp: expEl ? R(expEl) : null, beam: R(t), inside: lastRight <= names.getBoundingClientRect().right + 1,
 const ROW = `(() => { const t = document.querySelector('.reorg-top'); if (!t) return null; const R = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map((v) => Math.round(v * 10) / 10); };
   const names = t.querySelector('.reorg-top-names'), modes = [...t.querySelectorAll('.desk-mode-tab, .board-door, .page-plan-door:not([data-top-strut])')], search = t.querySelector('.reorg-top-search'), noteEl = t.querySelector('.reorg-top-notes'), expEl = t.querySelector('[data-top-export]');
-  if (!names || !modes.length || !search) return null;
+  if (!names || !modes.length ) return null;
   const part = t.querySelector('.reorg-top-name[data-top-name="part"]'), label = part && (part.querySelector('.reorg-top-name-btn') || part);
   const lastRight = Math.max(...[...names.querySelectorAll('.reorg-top-name, .reorg-top-part, .reorg-top-part-count')].map((e) => e.getBoundingClientRect().right));
-  return { crumbEnd: Math.round(lastRight * 10) / 10, names: R(names), modes: modes.map(R), search: R(search), note: noteEl ? R(noteEl) : null, exp: expEl ? R(expEl) : null, beam: R(t), inside: lastRight <= names.getBoundingClientRect().right + 1,
+  return { crumbEnd: Math.round(lastRight * 10) / 10, names: R(names), modes: modes.map(R), search: search ? R(search) : null, note: noteEl ? R(noteEl) : null, exp: expEl ? R(expEl) : null, beam: R(t), inside: lastRight <= names.getBoundingClientRect().right + 1,
     part: label ? { text: label.textContent.trim().slice(0, 24), cut: label.scrollWidth > label.clientWidth + 1, tail: getComputedStyle(label).textOverflow } : null,
     bar: t.closest('.chrome-top').getBoundingClientRect().height, w: innerWidth }; })()`;
 const PAGE = "(() => ['.mode-pagecol', '.mode-page'].map((s) => { const p = document.querySelector(s); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(','); }).join('|'))()";
@@ -82,9 +86,15 @@ await withHarness(async (app) => {
     // PARKED 2026-12-25 (POLISH; menus piece L stands Export in the top row, between New Note and Search). The line as it stood, verbatim; live successor below:
     //> const atEnd = (x) => !!x && !!x.note && x.w - x.search[2] >= 0 && x.w - x.search[2] <= 100 && x.note[0] - x.modes[x.modes.length - 1][2] >= 4 && x.note[0] - x.modes[x.modes.length - 1][2] <= 32 && x.search[0] - x.note[2] >= 0 && x.search[0] - x.note[2] <= 32;
     //> ok(`R1 [Notes successor] [${w}] the writing modes, New Note and the search box stand at the row's right end, in that order`, all.every((x) => atEnd(x.row)), all.map((x) => x.row && { fromEnd: x.row.w - x.row.search[2], modes: x.row.modes[0], note: x.row.note, search: x.row.search }));
-    const atEnd = (x) => !!x && !!x.note && x.w - x.search[2] >= 0 && x.w - x.search[2] <= 100 && x.note[0] - x.modes[x.modes.length - 1][2] >= 4 && x.note[0] - x.modes[x.modes.length - 1][2] <= 32 && (x.exp ?? x.search)[0] - x.note[2] >= 0 && (x.exp ?? x.search)[0] - x.note[2] <= 32 && (!x.exp || (x.search[0] - x.exp[2] >= 0 && x.search[0] - x.exp[2] <= 32));
-    ok(`R1 [Export successor] [${w}] the writing modes, New Note, Export and the search box stand at the row's right end, in that order`, all.every((x) => atEnd(x.row)), all.map((x) => x.row && { fromEnd: x.row.w - x.row.search[2], modes: x.row.modes[0], note: x.row.note, exp: x.row.exp, search: x.row.search }));
-    ok(`R2 [${w}] they stand where they stood, whatever the Section is called`, !!r && all.every((x) => !!x.row && q([x.row.modes, x.row.search]) === q([r.modes, r.search])), all.map((x) => x.row && [x.row.modes[0], x.row.search]));
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+    //> const atEnd = (x) => !!x && !!x.note && x.w - x.search[2] >= 0 && x.w - x.search[2] <= 100 && x.note[0] - x.modes[x.modes.length - 1][2] >= 4 && x.note[0] - x.modes[x.modes.length - 1][2] <= 32 && (x.exp ?? x.search)[0] - x.note[2] >= 0 && (x.exp ?? x.search)[0] - x.note[2] <= 32 && (!x.exp || (x.search[0] - x.exp[2] >= 0 && x.search[0] - x.exp[2] <= 32));
+    const atEnd = (x) => !!x && x.w - x.modes[x.modes.length - 1][2] >= 0 && x.w - x.modes[x.modes.length - 1][2] <= 100;
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+    //> ok(`R1 [Export successor] [${w}] the writing modes, New Note, Export and the search box stand at the row's right end, in that order`, all.every((x) => atEnd(x.row)), all.map((x) => x.row && { fromEnd: x.row.w - x.row.search[2], modes: x.row.modes[0], note: x.row.note, exp: x.row.exp, search: x.row.search }));
+    ok(`R1 [successor] [${w}] the writing modes stand at the row's right end`, all.every((x) => atEnd(x.row)), all.map((x) => x.row && { fromEnd: x.row.w - x.row.modes[x.row.modes.length - 1][2], modes: x.row.modes[0] }));
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+    //> ok(`R2 [${w}] they stand where they stood, whatever the Section is called`, !!r && all.every((x) => !!x.row && q([x.row.modes, x.row.search]) === q([r.modes, r.search])), all.map((x) => x.row && [x.row.modes[0], x.row.search]));
+    ok(`R2 [successor] [${w}] they stand where they stood, whatever the Section is called`, !!r && all.every((x) => !!x.row && q(x.row.modes) === q(r.modes)), all.map((x) => x.row && x.row.modes[0]));
     ok(`R3 [${w}] nothing of the crumb runs under a mode, however long the Section's name`, all.every((x) => !!x.row && x.row.crumbEnd <= x.row.modes[0][0]), all.map((x) => x.row && { crumbEnd: x.row.crumbEnd, firstMode: x.row.modes[0][0], part: x.row.part }));
     ok(`R4 [${w}] the top bar is 52 px and the page stands where it stood from Section to Section`, [a, b, c].every((x) => !!x.row && Math.round(x.row.bar) === 52) && a.page === b.page && a.page === c.page, { bars: all.map((x) => x.row && x.row.bar), pages: all.map((x) => x.page) });
   }
