@@ -124,6 +124,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   onText('scenebreak', 'reorgSceneBreak', '[data-scene-break]', ['scene break', 'asterisks', 'divider']),
   onText('bullets', 'draftListBullets', '[data-lists-kind="bullets"]', ['bullets', 'bullet list', 'bullet points', 'list']),
   onText('numbered', 'draftListNumbers', '[data-lists-kind="numbers"]', ['numbered list', 'numbered', 'numbers']),
+  onText('clearformat', 'reorgClearFormat', '[data-clear-format]', ['clear formatting', 'remove formatting', 'plain text', 'no formatting', 'unformat']),
   onText('strike', 'stylingStrike', '.wz-sliver-panel [data-tip="Strikethrough"]', ['strikethrough', 'cross out']),
   onText('endnote', 'reorgNoteEndnote', '[data-note-pick="endnote"]', ['endnote']),
   onText('cite', 'citeDo', '[data-text-cite]', ['cite', 'citation', 'quote a source']),

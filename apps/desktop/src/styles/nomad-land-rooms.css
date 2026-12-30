@@ -25,6 +25,8 @@
 /* its one button stands on the ground of a card: at dusk (night chosen by day is brightest at 7 pm, nomad/dunes.ts) the horizon's glow lay behind its words, 2.6 to 1 while nothing is chosen yet and it waits (NOMAD, Dec 26) */
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .create-picker .cp-go{ background:var(--nomad-card); }
 :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .create-picker{ --cp-tan-mid:var(--nomad-ink); --cp-tan-faint:var(--nomad-ink); }
+/* by night the horizon stands lower since Dec 30, and its glow came up behind the old New Project page's last small lines: they lie on a little of the night, as the count does */
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='dark'] .create-picker :is(.cp-footnote, .cp-micro, .cp-start-from-deck){ width:max-content; max-width:min(70ch, 100%); color:var(--nomad-ink); background:rgba(16, 6, 6, .72); box-shadow:0 0 10px 5px rgba(16, 6, 6, .72); }
 
 /* ---------- the foot of a Page with a goal (components/PlainTracker.tsx, DictateButton.tsx): the count and its bar had the plain tracker's gray, 1.4 to 1 on the sand by day, and Dictate stood on top of them (a poet's walk, Dec 25) ---------- */
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .plain-tracker{ --pt:var(--nomad-muted); }
