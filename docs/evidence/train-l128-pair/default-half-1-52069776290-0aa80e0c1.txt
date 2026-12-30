@@ -1,0 +1,51 @@
+default 9: failure lines 89/89 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL arbor2-23.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; ARBOR2-23 VERIFY: FAIL - 1/13 failed
+     FAIL drawer-toggles.mjs :: DRAWER-TOGGLES VERIFY: FAIL — 1/40
+     FAIL figures-picture-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (56 renders checked, shadow == DOM on every one) ;; FIGURES-PICTURE-LIVE-DEC23 VERIFY: FAIL - 1/11 failed
+     FAIL ink-paper-edge.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; INK-PAPER-EDGE VERIFY: FAIL - 7/39 failed
+     FAIL size-plans-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; SIZE-PLANS-DEC22 VERIFY: FAIL - 1/27 failed (27 of 27 ran)
+     NOVERDICT sprint-no-menus.mjs :: (no verdict — see /home/runner/work/_temp/suite/sprint-no-menus.mjs.default.txt)
+default 3: failure lines 90/90 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL drawer-mirror.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; DRAWER-MIRROR VERIFY: FAIL - 8/83 failed
+     FAIL house-place-dec24.mjs :: HOUSE-PLACE-DEC24 VERIFY: FAIL - 1/11 failed
+     FAIL machina-one-size-dec4.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; MACHINA-ONE-SIZE-DEC4 VERIFY: FAIL - 1/31 f
+default 7: failure lines 90/90 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL boundary-app-dec4.mjs :: ROWS-SHADOW VERIFY: PASS (106 renders checked, shadow == DOM on every one) ;; BOUNDARY-APP-DEC4 VERIFY: FAIL - 1/106 failed
+     FAIL fix-one-list-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; FIX-ONE-LIST VERIFY: FAIL - 1/14 failed (of 14)
+     FAIL polish10-scrollbar.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; POLISH10-SCROLLBAR VERIFY: FAIL - 2/25 failed
+     FAIL reorg-flux-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (11 renders checked, shadow == DOM on every one) ;; REORG-FLUX-RAIL-LIVE VERIFY: FAIL - 1/29 failed
+     FAIL source-boxes-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; SOURCE-BOXES-DEC25 VERIFY: FAIL - 4/12 failed (of 12)
+default 2: failure lines 91/91 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL fix-editor-dec21.mjs :: ROWS-SHADOW VERIFY: PASS (61 renders checked, shadow == DOM on every one) ;; FIX-EDITOR-DEC21 VERIFY: FAIL — 2/64 failed
+     FAIL flux-125-overlaps.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; FLUX-125-OVERLAPS VERIFY: FAIL - 2/39 failed
+default 4: failure lines 91/91 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL arbor2-1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-1 VERIFY: FAIL - 4/36 failed
+     FAIL dissertation-walk-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; DISSERTATION-WALK VERIFY: FAIL - 4/8 failed (of 8)
+     FAIL drawers-p1-live.mjs :: ROWS-SHADOW VERIFY: PASS (19 renders checked, shadow == DOM on every one) ;; DRAWERS-P1-LIVE VERIFY: FAIL - 2/74
+     FAIL visual-2-board-lettering.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; VISUAL-2-BOARD-LETTERING VERIFY: FAIL - 1/16 failed
+default 1: failure lines 90/90 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL arbor2-4.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-4 VERIFY: FAIL - 12/42 failed
+     FAIL board-larger-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; BOARD-LARGER VERIFY: FAIL (1 of 8)
+     FAIL nomad-desk-dec25.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; NOMAD-DESK-DEC25 VERIFY: FAIL - 27 of 28
+     FAIL nomad-house-place-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-HOUSE-PLACE VERIFY: FAIL (1 of 6)
+     FAIL reorg-front-menu.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-FRONT-MENU VERIFY: FAIL - 1/34 failed
+     FAIL studio-dice-screen.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; STUDIO-DICE VERIFY: FAIL - 1/46 failed
+default 10: failure lines 89/89 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL enter-under-drawing-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (42 renders checked, shadow == DOM on every one) ;; ENTER-UNDER-DRAWING VERIFY: FAIL - 1/6 failed
+     FAIL flux-glow.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; FLUX-GLOW VERIFY: FAIL - 1/18 failed
+     FAIL reorg-arbor-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-RAIL-LIVE VERIFY: FAIL - 1/30 failed
+     FAIL reorg-arbor-top-live.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-TOP-LIVE VERIFY: FAIL - 1/29 failed
+default 8: cancelled lines 87/90 | NO RESULT LINE
+     unfinished 3 world-low-laptop-2-dec26.mjs,world-map-foot-dec24.mjs,world-picture-live-dec24.mjs
+default 5: failure lines 91/91 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     FAIL nomad-n2-rings.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-N2-RINGS VERIFY: FAIL (2 of 7, expected 7)
+     FAIL phone-foot-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; PHONE-FOOT-DEC26 VERIFY: FAIL (5/6)
+     FAIL reorg-arbor-front-live.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-FRONT-LIVE VERIFY: FAIL - 1/9 failed
+     FAIL script-sheet-size-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (14 renders checked, shadow == DOM on every one) ;; SCRIPT-SHEET-SIZE-DEC22 VERIFY: FAIL - 2/39 failed
+     FAIL visual-wood-menus.mjs :: ROWS-SHADOW VERIFY: PASS (24 renders checked, shadow == DOM on every one) ;; VISUAL-WOOD-MENUS VERIFY: FAIL - 4/19 failed
+default 6: failure lines 90/90 | NOT CLEAN — tree=0aa80e0c1 bundle=index-DIQkYxX-.js/2983523b
+     NOVERDICT keep-readers-dec24.mjs :: (no verdict — see /home/runner/work/_temp/suite/keep-readers-dec24.mjs.default.txt)
+     FAIL menu-size-s2a-dec19.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; MENU-SIZE-S2A-DEC19 VERIFY: FAIL - 6/81 failed
+     FAIL size-s4-dec20.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SIZE-S4-DEC20: FAIL - 5/354
+RED 38 default:arbor2-23.mjs default:drawer-toggles.mjs default:figures-picture-live-dec23.mjs default:ink-paper-edge.mjs default:size-plans-dec22.mjs default:sprint-no-menus.mjs default:drawer-mirror.mjs default:house-place-dec24.mjs default:machina-one-size-dec4.mjs default:boundary-app-dec4.mjs default:fix-one-list-dec25.mjs default:polish10-scrollbar.mjs default:reorg-flux-rail-live.mjs default:source-boxes-dec25.mjs default:fix-editor-dec21.mjs default:flux-125-overlaps.mjs default:arbor2-1.mjs default:dissertation-walk-dec26.mjs default:drawers-p1-live.mjs default:visual-2-board-lettering.mjs default:arbor2-4.mjs default:board-larger-dec23.mjs default:nomad-desk-dec25.mjs default:nomad-house-place-dec24.mjs default:reorg-front-menu.mjs default:studio-dice-screen.mjs default:enter-under-drawing-dec26.mjs default:flux-glow.mjs default:reorg-arbor-rail-live.mjs default:reorg-arbor-top-live.mjs default:nomad-n2-rings.mjs default:phone-foot-dec26.mjs default:reorg-arbor-front-live.mjs default:script-sheet-size-dec22.mjs default:visual-wood-menus.mjs default:keep-readers-dec24.mjs default:menu-size-s2a-dec19.mjs default:size-s4-dec20.mjs
+UNFINISHED 3 default:world-low-laptop-2-dec26.mjs default:world-map-foot-dec24.mjs default:world-picture-live-dec24.mjs

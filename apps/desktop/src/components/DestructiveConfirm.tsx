@@ -43,8 +43,8 @@ export function DestructiveConfirm() {
   const submit = (trustedPress: boolean) => { submitDestructiveConfirm(inputRef.current?.value ?? value, trustedPress && allTrusted.current); };
   return createPortal(
     <div className="wz-delete-scrim">
-      <div className="wz-delete-dialog wz-destructive" role="alertdialog" aria-modal="true" aria-labelledby="wz-destructive-title">
-        <div className="wz-delete-title wz-destructive-title" id="wz-destructive-title">{req.title}</div>
+      <div className="wz-delete-dialog wz-destructive wz-win" role="alertdialog" aria-modal="true" aria-labelledby="wz-destructive-title">
+        <div className="wz-delete-title wz-destructive-title wz-win-head" id="wz-destructive-title">{req.title}</div>
         {req.lines.map((line, i) => <p key={i} className="wz-destructive-line">{line}</p>)}
         <label className="wz-destructive-label">
           <span>{t('destructiveTypeToGo').replace('{phrase}', req.phrase)}</span>
@@ -52,9 +52,9 @@ export function DestructiveConfirm() {
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submit(e.nativeEvent.isTrusted); } }} />
         </label>
-        <div className="wz-delete-btns">
-          <button type="button" className="wz-delete-btn" onClick={() => cancelDestructiveConfirm()}>{t('deleteDialogCancel')}</button>
-          <button type="button" className="wz-delete-btn wz-delete-go wz-destructive-go" disabled={value !== req.phrase}
+        <div className="wz-delete-btns wz-win-foot">
+          <button type="button" className="wz-delete-btn wz-win-cancel" onClick={() => cancelDestructiveConfirm()}>{t('deleteDialogCancel')}</button>
+          <button type="button" className="wz-delete-btn wz-delete-go wz-destructive-go wz-win-go" disabled={value !== req.phrase}
             onClick={(e) => submit(e.nativeEvent.isTrusted)}>{t('destructiveGo')}</button>
         </div>
       </div>

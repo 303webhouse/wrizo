@@ -1,0 +1,45 @@
+default 2: failure lines 91/91 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL arbor2-23.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; ARBOR2-23 VERIFY: FAIL - 1/13 failed
+     FAIL boundary-app-dec4.mjs :: ROWS-SHADOW VERIFY: PASS (106 renders checked, shadow == DOM on every one) ;; BOUNDARY-APP-DEC4 VERIFY: FAIL - 1/106 failed
+     FAIL phone-foot-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; PHONE-FOOT-DEC26 VERIFY: FAIL (5/6)
+     FAIL reorg-b-parts.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REORG-B-PARTS VERIFY: FAIL - 1/18 failed
+     FAIL reorg-flux-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (11 renders checked, shadow == DOM on every one) ;; REORG-FLUX-RAIL-LIVE VERIFY: FAIL - 1/29 failed
+default 1: cancelled lines 91/92 | NO RESULT LINE
+     FAIL reorg-front-menu.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-FRONT-MENU VERIFY: FAIL - 1/34 failed
+     FAIL sc2.mjs :: SC2 VERIFY: FAIL — 4/72 failed
+     unfinished 1 zoom-plan-unit.mjs
+default 3: failure lines 92/92 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL arbor2-4.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-4 VERIFY: FAIL - 12/42 failed
+     FAIL drawers-p1-live.mjs :: ROWS-SHADOW VERIFY: PASS (19 renders checked, shadow == DOM on every one) ;; DRAWERS-P1-LIVE VERIFY: FAIL - 2/74
+     FAIL fx2.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; FX2 VERIFY: FAIL — 1/34 failed
+     FAIL nomad-walk-l115-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-WALK-L115 VERIFY: FAIL (2 of 6)
+     FAIL reorg-arbor-top-live.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-TOP-LIVE VERIFY: FAIL - 1/29 failed
+     FAIL reorg-flux-split-live.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REORG-FLUX-SPLIT-LIVE VERIFY: FAIL - 1/6 failed
+     FAIL reorg-presets-b-live.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-PRESETS-B-LIVE VERIFY: FAIL - 1/30 failed
+default 6: failure lines 92/92 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL arbor2-1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-1 VERIFY: FAIL - 4/36 failed
+     FAIL drawer-mirror.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; DRAWER-MIRROR VERIFY: FAIL - 14/83 failed
+default 7: failure lines 92/92 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL export-right-yield-dec25.mjs :: EXPORT-RIGHT-YIELD-DEC25 VERIFY: FAIL - 4/98 failed
+     FAIL front-setup-whole-dec4.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: machina:night plateau:night) ;; ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; FRONT-SETUP-WHOLE-DEC4 VERIFY: FAIL - 3/50 
+     FAIL lists-box-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; LISTS-BOX-LIVE-DEC23 VERIFY: FAIL - 1/32 failed
+     FAIL mobile-shell.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; MOBILE-SHELL VERIFY: FAIL - 1/92 failed
+     FAIL phone-swipe-dec27.mjs :: PHONE-SWIPE VERIFY: FAIL - 2/12 failed
+default 5: failure lines 91/91 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL polish10-scrollbar.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; POLISH10-SCROLLBAR VERIFY: FAIL - 4/25 failed
+     FAIL reorg-kinds-unit.mjs :: REORG-KINDS-UNIT VERIFY: FAIL - 1/20 failed
+default 8: failure lines 92/92 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL page-types-unit-dec22.mjs :: PAGE-TYPES-UNIT-DEC22 VERIFY: FAIL - 2/109 failed
+default 10: failure lines 92/92 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL first-load-board-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FIRST-LOAD-BOARD-DEC24 VERIFY: FAIL - 1/8 failed
+     FAIL picture-cards-dec26.mjs :: PICTURE-CARDS VERIFY: FAIL - 9/18 failed
+default 9: failure lines 92/92 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL ask-words-dec22.mjs :: ASK-WORDS-DEC22 VERIFY: FAIL - 1/10 failed
+     FAIL fx18.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; FX18 VERIFY: FAIL — 2/17 failed
+     FAIL reorg-arbor-front-live.mjs :: ROWS-SHADOW VERIFY: PASS (12 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-FRONT-LIVE VERIFY: FAIL - 1/9 failed
+     FAIL sc1.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SC1 VERIFY: FAIL — 4/71 failed
+default 4: failure lines 91/91 | NOT CLEAN — tree=31773e9f2 bundle=index-B2rkXt6N.js/2998589b
+     FAIL reorg-arbor-rail-live.mjs :: ROWS-SHADOW VERIFY: PASS (10 renders checked, shadow == DOM on every one) ;; REORG-ARBOR-RAIL-LIVE VERIFY: FAIL - 1/30 failed
+     FAIL size-s4-dec20.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SIZE-S4-DEC20: FAIL - 3/348
+RED 32 default:arbor2-23.mjs default:boundary-app-dec4.mjs default:phone-foot-dec26.mjs default:reorg-b-parts.mjs default:reorg-flux-rail-live.mjs default:reorg-front-menu.mjs default:sc2.mjs default:arbor2-4.mjs default:drawers-p1-live.mjs default:fx2.mjs default:nomad-walk-l115-dec24.mjs default:reorg-arbor-top-live.mjs default:reorg-flux-split-live.mjs default:reorg-presets-b-live.mjs default:arbor2-1.mjs default:drawer-mirror.mjs default:export-right-yield-dec25.mjs default:front-setup-whole-dec4.mjs default:lists-box-live-dec23.mjs default:mobile-shell.mjs default:phone-swipe-dec27.mjs default:polish10-scrollbar.mjs default:reorg-kinds-unit.mjs default:page-types-unit-dec22.mjs default:first-load-board-dec24.mjs default:picture-cards-dec26.mjs default:ask-words-dec22.mjs default:fx18.mjs default:reorg-arbor-front-live.mjs default:sc1.mjs default:reorg-arbor-rail-live.mjs default:size-s4-dec20.mjs
+UNFINISHED 1 default:zoom-plan-unit.mjs

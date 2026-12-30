@@ -132,7 +132,9 @@ await withHarness(async (app) => {
     await pick(app, 'Empty Trash');
     await sleep(300);
     const d5 = await dialog(app);
-    ok('H5: it names the count and asks: "Delete 3 items for good?"', !!d5 && /\b3\b/.test(d5.title || '') && /for good/i.test(d5.title || ''), JSON.stringify(d5));
+    // SUPERSEDED (TUTOR-B; Fable, Dec 27, 5:14 am, the small windows: an ask that is for good says what goes, by kind). As it stood:
+    //> ok('H5: it names the count and asks: "Delete 3 items for good?"', !!d5 && /\b3\b/.test(d5.title || '') && /for good/i.test(d5.title || ''), JSON.stringify(d5));
+    ok('H5: it names the count and asks: "Delete 2 Pages and 1 Card for good?"', !!d5 && /\b3\b/.test(d5.title || '') && /for good/i.test(d5.title || ''), JSON.stringify(d5));
     ok('H5w: Empty Trash says Delete on its press', !!d5 && d5.go === 'Delete', JSON.stringify(d5));
     await press(app, "document.querySelector('.wz-delete-go')", 'the dialog\'s Delete');
     await sleep(900);

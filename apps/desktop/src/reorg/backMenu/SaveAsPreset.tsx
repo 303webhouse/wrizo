@@ -5,6 +5,8 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 import type { StyleGuide } from '../../types';
 import { InkTip } from '../../components/ink/InkTip';
 import { presetBar, savePreset, shapeFromPage } from './myPresets';
+import { getJournalEntry } from '../../store/persistence';
+import { partsOfDoc } from '../partsSeam';
 
 // SAVE AS PRESET (My Presets, step 2 P1; mockup A2). Her Page's shape: the name she types, what the preset will make, what is Kept and what is Left Behind. A view over myPresets.ts: the Page is read once when the box opens and
 // nothing is written until "Save Preset". Reached from the foot of the Plan tab's Presets list, under ?plans=1. The Kind shows Page only: Board and Project presets are not built yet.
@@ -19,13 +21,14 @@ const SaveGlyph = () => (
 export function SaveAsPreset({ pageId, onSaved, onClose }: { pageId: string; onSaved: (presetId: string, name: string) => void; onClose: () => void }) {
   const { t } = useDeskLexicon();
   const shape = useMemo(() => shapeFromPage(pageId), [pageId]);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(() => { const e = getJournalEntry(pageId); return e ? partsOfDoc(e).doc.name : ''; });   // the Page's own name, there to keep or to type over
   const [full, setFull] = useState(false);
   const field = useRef<HTMLInputElement | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const was = document.activeElement as HTMLElement | null;
     field.current?.focus();
+    field.current?.select();
     const key = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
       if (e.key !== 'Tab' || !root.current) return;
@@ -78,7 +81,7 @@ export function SaveAsPreset({ pageId, onSaved, onClose }: { pageId: string; onS
   // the side panel closes itself on a key typed outside it (Tutor.tsx, on the document), and this box is outside it: its keys stop here, so the panel and its Undo line are still there after Save
   return createPortal(
     <div className="wz-pfs-scrim" data-save-preset-scrim="" onKeyDown={(e) => e.stopPropagation()} onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={root} tabIndex={-1} className="wz-pfs wz-sap" role="dialog" aria-modal="true" aria-label={t('myPresetSave')} data-save-preset="">
+      <div ref={root} tabIndex={-1} className="wz-pfs wz-sap wz-win wz-win-lg" role="dialog" aria-modal="true" aria-label={t('myPresetSave')} data-save-preset="">
         <div className="wz-pfs-head">
           <SaveGlyph />
           <span className="wz-pfs-title">{t('myPresetSave')}</span>
@@ -113,8 +116,7 @@ export function SaveAsPreset({ pageId, onSaved, onClose }: { pageId: string; onS
         </div>
         <div className="wz-pfs-foot">
           <span className="wz-pfs-footnote" data-sap-foot="" {...(full ? { role: 'alert' } : {})}>{t(full ? 'myPresetFull' : 'myPresetFoot')}</span>
-          <button type="button" className="wz-pfs-btn" data-save-preset-cancel="" onClick={onClose}>{t('planSecCancel')}</button>
-          <button type="button" className="wz-pfs-btn wz-pfs-make" data-save-preset-save="" disabled={!name.trim()} onClick={save}>{t('myPresetSaveBtn')}</button>
+          <button type="button" className="wz-pfs-btn wz-pfs-make wz-win-go" data-save-preset-save="" disabled={!name.trim()} onClick={save}>{t('myPresetSaveBtn')}</button>
         </div>
         <InkTip root={root} />
       </div>

@@ -14,6 +14,7 @@ import { DRAWER_MIN, closeDrawer, useStandingHands } from '../store/menusDrawers
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { boardName, fullBoardName, plainLines } from '../store/entryText';
+import { goneForGood } from './goneForGood';
 import {
   getJournalEntry, saveBoardBoxes, flushNow, getDrawer, getProject,
   patchJournalEntry, getBoardsConnecting, generateId, createLooseHomePage, pinPageToBoard,
@@ -1539,8 +1540,8 @@ export function BoardEditor({ id }: { id: string }) {
     if (items.length > 0 && (deletable || purgeable || purgeablePage)) items.push(null);
     if (deletable) items.push({ label: t('ctxDelete'), onSelect: () => removeSelectedRef.current() });
     // Trash only: a permanent delete of a trashed CARD leaves an id-only marker. It always asks - it is the one delete that cannot be undone.
-    if (purgeable) items.push({ label: t('ctxDeleteForGood'), onSelect: () => requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
-    if (purgeablePage) items.push({ label: t('ctxDeleteForGood'), onSelect: () => requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
+    if (purgeable) items.push({ label: t('ctxDeleteForGood'), onSelect: () => requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { ...goneForGood.one(t, box.text), always: true }) });
+    if (purgeablePage) items.push({ label: t('ctxDeleteForGood'), onSelect: () => requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { ...goneForGood.one(t, getJournalEntryIncludingDeleted(box.entryId!)?.text), always: true }) });
     openContextMenu(x, y, items);
   };
   // a Card's color, as a slot, through the Board's own state (reorg/assetColour.ts writes the same field from elsewhere): one Undo takes it back
@@ -1585,7 +1586,7 @@ export function BoardEditor({ id }: { id: string }) {
     if (systemKind === 'trash') {
       const each = (card: (from: NonNullable<Box['trashedFrom']>) => void, page: (entryId: string) => void) => (): void => { for (const b of cards) { if (b.trashedFrom) card(b.trashedFrom); else if (b.entryId) page(b.entryId); } hand.ops.current.clear(); flushNow(); };
       openContextMenu(x, y, [count, { label: t('boardRestore'), onSelect: each((f) => restoreDeletedBox(f.boardId, f.boxId), restoreTogether) }, null,
-        { label: t('ctxDeleteForGood'), onSelect: () => requestDelete(each((f) => purgeDeletedBox(f.boardId, f.boxId), (entryId) => { purgeEntry(entryId); }), { title: t('boardHandPurgeAsk').replace('{n}', String(ids.length)), always: true }) }]);
+        { label: t('ctxDeleteForGood'), onSelect: () => requestDelete(each((f) => purgeDeletedBox(f.boardId, f.boxId), (entryId) => { purgeEntry(entryId); }), { ...goneForGood.many(t, cards.map((b) => (b.trashedFrom ? null : getJournalEntryIncludingDeleted(b.entryId ?? '') ?? null))), always: true }) }]);
       return;
     }
     if (isSystemBoard) return;
@@ -1645,12 +1646,12 @@ export function BoardEditor({ id }: { id: string }) {
     // place keeps no board menu, as before.
     if (systemKind === 'trash') {
       const n = getDeletedEntries().length + getTrashedCards().length;
-      const asked = n === 1 ? t('emptyTrashQuestionOne') : t('emptyTrashQuestionMany').replace('{n}', String(n));
+      const all = goneForGood.many(t, [...getDeletedEntries(), ...getTrashedCards().map(() => null)]), asked = all.title;
       // until she has been told that her Journal's Pages came here, the question names them
       const moved = journalMove();
       const hers = moved && !moved.told ? moved.count : 0;
       const title = hers === 0 ? asked : `${asked} ${hers === 1 ? t('emptyTrashJournalOne') : t('emptyTrashJournalMany').replace('{n}', String(hers))}`;
-      openContextMenu(x, y, [{ label: t('ctxEmptyTrash'), disabled: n === 0, onSelect: () => requestDelete(() => { emptyTrash(); setSelectedId(null); flushNow(); }, { title, always: true }) }]);
+      openContextMenu(x, y, [{ label: t('ctxEmptyTrash'), disabled: n === 0, onSelect: () => requestDelete(() => { emptyTrash(); setSelectedId(null); flushNow(); }, { title, note: all.note, always: true }) }]);
       return;
     }
     if (isSystemBoard) return;
@@ -2353,7 +2354,7 @@ export function BoardEditor({ id }: { id: string }) {
   };
   const presetsWindow = (
     <>
-      {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
+      {savePresetOpen && <SaveBoardPreset boxes={boxes} suggest={fullBoardName(getJournalEntry(id)?.text, '')} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
       {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, people, places, ...(people ? { world: WORLD_PRESETS } : {}), ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setFromNew({ help: false }); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
         // a new Board where this one lives, never into this one; one tap brings her back
         setMyBoardsOpen(false);

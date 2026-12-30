@@ -147,7 +147,7 @@ export function NewNoteBox() {
     <>
       {open && (
         <div className="wz-note-veil" data-by-caret={place ? '' : undefined} onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
-          <div ref={box} className="wz-note-box" style={place ? { position: 'fixed', left: place.left, top: place.top } : undefined} role="dialog" aria-modal="true" aria-label={t('notesNew')} data-new-note=""
+          <div ref={box} className="wz-note-box wz-win wz-win-lg" style={place ? { position: 'fixed', left: place.left, top: place.top } : undefined} role="dialog" aria-modal="true" aria-label={t('notesNew')} data-new-note=""
             onKeyDown={(e) => {
               e.stopPropagation();
               if (e.nativeEvent.isComposing) return;
@@ -171,7 +171,7 @@ export function NewNoteBox() {
                   <span className="wz-note-from-name">{from.name ?? t('reorgUntitled')}</span>
                 </span>
               ) : null}
-              <button type="button" className="wz-note-keep" data-new-note-keep="" disabled={!words.trim()} onClick={keep}>
+              <button type="button" className="wz-note-keep wz-win-go" data-new-note-keep="" disabled={!words.trim()} onClick={keep}>
                 {t('notesKeep')} <kbd aria-hidden="true">Ctrl &#8629;</kbd>
               </button>
             </div>

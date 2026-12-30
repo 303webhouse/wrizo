@@ -4,6 +4,7 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { InkTip } from '../../components/ink/InkTip';
 import { presetBar } from './myPresets';
+import { useProjectName } from '../ReorgRail';
 import { saveProjectPreset } from './myProjectPresets';
 import { readProject, shapeFromProject, tickKey } from './projectShape';
 
@@ -19,7 +20,8 @@ const SaveGlyph = () => (
 export function SaveProjectPreset({ drawerId, onSaved, onClose }: { drawerId: string; onSaved: (name: string) => void; onClose: () => void }) {
   const { t } = useDeskLexicon();
   const read = useMemo(() => readProject(drawerId, t('reorgUntitled')), []);   // eslint-disable-line react-hooks/exhaustive-deps
-  const [name, setName] = useState('');
+  const nameOf = useProjectName();
+  const [name, setName] = useState(() => nameOf(drawerId));   // the Project's own name, there to keep or to type over
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set<string>());
   const [full, setFull] = useState(false);
   const field = useRef<HTMLInputElement | null>(null);
@@ -27,6 +29,7 @@ export function SaveProjectPreset({ drawerId, onSaved, onClose }: { drawerId: st
   useEffect(() => {
     const was = document.activeElement as HTMLElement | null;
     field.current?.focus();
+    field.current?.select();
     const key = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
       if (e.key !== 'Tab' || !root.current) return;
@@ -77,7 +80,7 @@ export function SaveProjectPreset({ drawerId, onSaved, onClose }: { drawerId: st
 
   return createPortal(
     <div className="wz-pfs-scrim" data-save-preset-scrim="" onKeyDown={(e) => e.stopPropagation()} onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={root} tabIndex={-1} className="wz-pfs wz-sap" role="dialog" aria-modal="true" aria-label={t('myPresetSave')} data-save-preset="" data-save-project-preset="">
+      <div ref={root} tabIndex={-1} className="wz-pfs wz-sap wz-win wz-win-lg" role="dialog" aria-modal="true" aria-label={t('myPresetSave')} data-save-preset="" data-save-project-preset="">
         <div className="wz-pfs-head">
           <SaveGlyph />
           <span className="wz-pfs-title">{t('myPresetSave')}</span>
@@ -137,8 +140,7 @@ export function SaveProjectPreset({ drawerId, onSaved, onClose }: { drawerId: st
         </div>
         <div className="wz-pfs-foot">
           <span className="wz-pfs-footnote" data-sap-foot="" {...(full ? { role: 'alert' } : {})}>{t(full ? 'myPresetFull' : 'myPresetFoot')}</span>
-          <button type="button" className="wz-pfs-btn" data-save-preset-cancel="" onClick={onClose}>{t('planSecCancel')}</button>
-          <button type="button" className="wz-pfs-btn wz-pfs-make" data-save-preset-save="" disabled={!name.trim()} onClick={save}>{t('myPresetSaveBtn')}</button>
+          <button type="button" className="wz-pfs-btn wz-pfs-make wz-win-go" data-save-preset-save="" disabled={!name.trim()} onClick={save}>{t('myPresetSaveBtn')}</button>
         </div>
         <InkTip root={root} />
       </div>

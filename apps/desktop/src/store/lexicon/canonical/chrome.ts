@@ -1595,7 +1595,7 @@ export const CANONICAL_CHROME = {
   planSecNone: "This doc has no Parts yet.",
   // MY PRESETS (reorg/backMenu/SaveAsPreset.tsx): the words are mockup A2's, without "Ruling 3:". PROPOSED: myPresetUnnamed, myPresetFull, myPresetSaved
   myPresetSave: "Save as Preset",
-  myPresetSaveBtn: "Save Preset",
+  myPresetSaveBtn: "Save as Preset",
   myPresetName: "NAME",
   myPresetKind: "KIND",
   myPresetKindPage: "Doc",
@@ -2053,6 +2053,15 @@ export const CANONICAL_CHROME = {
   reorgReplacedMany: 'Replaced {n} in this Doc: “{q}” is now “{with}”.',
   // what Replace leaves on her Cards and in her notes (Fable, Dec 27)
   reorgReplaceMoreOne: '1 more on Cards and in Notes.',
+  // THE SMALL WINDOWS, ONE FAMILY (Fable, Dec 27, 5:14 am)
+  winForGood: 'This cannot be undone.',
+  winPurgeNamed: 'Delete “{name}” for good?',
+  winPurgeWhat: 'Delete {what} for good?',
+  winCardOne: '1 Card',
+  winCardMany: '{n} Cards',
+  winAddPage: 'Add a Page',
+  winChooseFile: 'Choose a File',
+  winFileKinds: '.bib or .ris',
   reorgReplaceMore: '{n} more on Cards and in Notes.',
   reorgReplaceUndone: 'Undone.',
   reorgReplaceUndoNo: 'Not undone: the words have changed since.',
@@ -3023,7 +3032,7 @@ export const CANONICAL_CHROME = {
   refsTyping: 'Start Typing',
   refsPick: 'Choose a .bib or .ris File',
   refsPaste: 'Or Paste a List',
-  refsRead: 'Read the List',
+  refsRead: 'Import References',
   refsNone: 'There is nothing to read in that.',
   refsAsTyped: 'Kept as you typed them.',
   refsCheck: 'Check this: {fields}',

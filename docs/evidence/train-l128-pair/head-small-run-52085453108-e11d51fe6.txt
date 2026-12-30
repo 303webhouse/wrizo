@@ -1,0 +1,7 @@
+default 1: failure lines 4/4 | NOT CLEAN — tree=e11d51fe6 bundle=index-DBxrLEJe.js/2983717b
+     FAIL continuity-screen-live.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; CONTINUITY-SCREEN-LIVE VERIFY: FAIL - 1/22 failed
+     FAIL world-low-laptop-dec26.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WORLD-LOW-LAPTOP-DEC26 VERIFY: FAIL - 11 of 13, 13 expected
+default 2: failure lines 4/4 | NOT CLEAN — tree=e11d51fe6 bundle=index-DBxrLEJe.js/2983717b
+     FAIL sweep-icons-dec5.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every 
+RED 3 default:continuity-screen-live.mjs default:world-low-laptop-dec26.mjs default:sweep-icons-dec5.mjs
+UNFINISHED 0 

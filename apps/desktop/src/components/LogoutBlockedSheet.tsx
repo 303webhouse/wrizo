@@ -77,11 +77,13 @@ export function LogoutBlockedSheet() {
   if (block.presets && block.count === 0) {
     return (
       <div className="wz-logout-sheet" role="alertdialog" aria-modal="true" aria-labelledby="wz-logout-sheet-body">
-        <div className="wz-logout-sheet-panel" ref={panelRef}>
+        <div className="wz-logout-sheet-panel wz-win" ref={panelRef}>
           <p id="wz-logout-sheet-body" className="wz-logout-sheet-body">{t('myPresetsLost')}</p>
-          <button type="button" className="wz-btn wz-primary" ref={stayRef} onClick={() => clearLogoutBlock()}>{t('myPresetsStay')}</button>
-          {/* not force: she has answered about the presets, and unsaved writing is checked again */}
-          <button type="button" className="wz-link" onClick={() => { clearLogoutBlock(); requestLogout('presetsAnswered'); }}>{t('myPresetsLogOut')}</button>
+          <div className="wz-win-foot">
+            {/* not force: she has answered about the presets, and unsaved writing is checked again */}
+            <button type="button" className="wz-link wz-win-cancel" onClick={() => { clearLogoutBlock(); requestLogout('presetsAnswered'); }}>{t('myPresetsLogOut')}</button>
+            <button type="button" className="wz-btn wz-primary wz-win-go" ref={stayRef} onClick={() => clearLogoutBlock()}>{t('myPresetsStay')}</button>
+          </div>
         </div>
       </div>
     );
@@ -91,21 +93,23 @@ export function LogoutBlockedSheet() {
 
   return (
     <div className="wz-logout-sheet" role="alertdialog" aria-modal="true" aria-labelledby="wz-logout-sheet-body">
-      <div className="wz-logout-sheet-panel" ref={panelRef}>
+      <div className="wz-logout-sheet-panel wz-win" ref={panelRef}>
         <p id="wz-logout-sheet-body" className="wz-logout-sheet-body">{words.body}</p>
         {rejected && <p className="wz-logout-sheet-rejected">{rejected}</p>}
         {block.presets && <p className="wz-logout-sheet-rejected">{t('myPresetsLost')}</p>}
-        <button type="button" className="wz-btn wz-primary" ref={stayRef} onClick={() => clearLogoutBlock()}>
-          {t('logoutStay')}
-        </button>
-        {!confirming ? (
-          <button type="button" className="wz-link wz-logout-anyway" onClick={() => setConfirming(true)}>{words.anyway}</button>
-        ) : (
-          <>
-            <button type="button" className="wz-link wz-logout-confirm" onClick={() => { clearLogoutBlock(); requestLogout(true); }}>{words.confirm}</button>
-            <button type="button" className="wz-link" onClick={() => setConfirming(false)}>{t('logoutAnywayBack')}</button>
-          </>
-        )}
+        <div className="wz-win-foot">
+          {!confirming ? (
+            <button type="button" className="wz-link wz-logout-anyway wz-win-cancel" onClick={() => setConfirming(true)}>{words.anyway}</button>
+          ) : (
+            <>
+              <button type="button" className="wz-link wz-logout-confirm wz-win-cancel" onClick={() => { clearLogoutBlock(); requestLogout(true); }}>{words.confirm}</button>
+              <button type="button" className="wz-link wz-win-cancel" onClick={() => setConfirming(false)}>{t('logoutAnywayBack')}</button>
+            </>
+          )}
+          <button type="button" className="wz-btn wz-primary wz-win-go" ref={stayRef} onClick={() => clearLogoutBlock()}>
+            {t('logoutStay')}
+          </button>
+        </div>
       </div>
     </div>
   );
