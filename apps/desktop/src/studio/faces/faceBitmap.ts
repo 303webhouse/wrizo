@@ -1,12 +1,12 @@
 // FACES, DRAWN ONCE (INK; Fable's cast\brief.md, section 6: "Draw each once to a bitmap, by person, size and pixel density, and keep the last three hundred"). Fetched only when a face is on the screen. One is drawn at a
 // time, so a Board of two hundred people opens before they are all drawn and stays under her hand while they come.
-import { draw, INNER, KIT, type Hand, type KitGroup, type Who } from '../../people/cast';
+import { draw, INNER, KIT, type Hand, type KitGroup, type Light, type Who } from '../../people/cast';
 import { WEAR, type WearGroup } from '../../people/figure';
 import { frameOf, FRAME_H, FRAME_W } from './walk';
 
 /** head: head and shoulders in a small square. bust: the whole of what is drawn. large: the same, for the Character screen */
-export type FaceSize = 'head' | 'bust' | 'large';
-const SIZES: Record<FaceSize, [number, number, number | null]> = { head: [160, 160, 1.22], bust: [FRAME_W, FRAME_H, null], large: [FRAME_W * 2, FRAME_H * 2, null] };
+export type FaceSize = 'head' | 'bust' | 'large' | 'own';   // own: the head's crop, drawn big enough to fill a phone's Card (mobile/PhonePerson.tsx)
+const SIZES: Record<FaceSize, [number, number, number | null]> = { head: [160, 160, 1.22], own: [480, 480, 1.22], bust: [FRAME_W, FRAME_H, null], large: [FRAME_W * 2, FRAME_H * 2, null] };
 export const boxOf = (size: FaceSize): [number, number] => [SIZES[size][0], SIZES[size][1]];
 const KEPT_MOST = 300;
 
@@ -21,25 +21,25 @@ export function knows(who: Who): boolean {
 const made = new Map<string, Promise<string | null>>();
 let line: Promise<unknown> = Promise.resolve();
 
-function paint(who: Who, size: FaceSize, d: number, hand: Hand): Promise<string | null> {
+function paint(who: Who, size: FaceSize, d: number, hand: Hand, light: Light): Promise<string | null> {
   const [bw, bh, zoom] = SIZES[size];
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bw * d); canvas.height = Math.round(bh * d);
   const c = canvas.getContext('2d');
   if (!c) return Promise.resolve(null);
-  if (hand !== 'novel') { const its = INNER.handOf(hand), paper = its.paper?.(who, { light: 'day' }); if (paper) its.paintGround?.(c, 0, 0, canvas.width, canvas.height, paper); }   // a hand's own paper
-  draw(c, who, { ...frameOf(canvas.width, canvas.height, zoom), light: 'day', hand });   // by day for now (the brief's section 6)
+  if (hand !== 'novel') { const its = INNER.handOf(hand), paper = its.paper?.(who, { light }); if (paper) its.paintGround?.(c, 0, 0, canvas.width, canvas.height, paper); }   // a hand's own paper
+  draw(c, who, { ...frameOf(canvas.width, canvas.height, zoom), light, hand });   // by day for now (the brief's section 6); the phone asks for the moon in a dark look (mobile/faces.tsx)
   return new Promise((done) => canvas.toBlob((blob) => done(blob ? URL.createObjectURL(blob) : null), 'image/png'));
 }
 
 /** their picture's address, drawn once for this person, size, pixel density and hand; null when this copy cannot draw them */
-export function faceUrl(who: Who, size: FaceSize, hand: Hand = 'novel'): Promise<string | null> {
+export function faceUrl(who: Who, size: FaceSize, hand: Hand = 'novel', light: Light = 'day'): Promise<string | null> {
   if (!knows(who)) return Promise.resolve(null);
   const d = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-  const key = `${size}|${d}|${hand}|${JSON.stringify(who)}`;
+  const key = `${size}|${d}|${hand}|${light}|${JSON.stringify(who)}`;
   const had = made.get(key);
   if (had) { made.delete(key); made.set(key, had); return had; }   // the one just asked for is the last to go
-  const next = line.then(() => paint(who, size, d, hand)).catch(() => null);
+  const next = line.then(() => paint(who, size, d, hand, light)).catch(() => null);
   line = next.then(() => new Promise((done) => window.setTimeout(done, 0)));
   made.set(key, next);
   if (made.size > KEPT_MOST) {

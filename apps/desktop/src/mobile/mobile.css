@@ -680,7 +680,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-shell .mc-sheet button.mc-secline[aria-current='true'] { font-weight: 600; background: var(--mc-room); }
 .mc-secgap { width: 100%; border: 0; border-top: 1px solid var(--mc-line); margin: 4px 0; }
 :root[data-anew] .mc-body.mc-reading { padding: 0; }
-:root[data-anew] .mc-shell .mc-reading .mc-page { background: transparent; color: var(--mc-tx); border: 0; border-radius: 0; padding: 0 24px 24px; font-size: clamp(21px, var(--mc-hers), 23px); line-height: 1.55;
+:root[data-anew] .mc-shell .mc-reading .mc-page { background: transparent; color: var(--mc-tx); border: 0; border-radius: 0; padding: 0 24px 24px; font-size: calc(clamp(21px, var(--mc-hers), 23px) * var(--mc-letters, 1)); line-height: 1.55;
   --mc-pageink: var(--mc-tx); --mc-pagedim: var(--mc-dim); --mc-pageline: var(--mc-line); }
 :root[data-anew] .mc-reading [data-mc-aloud] { display: none; }   /* Listen is in the row */
 :root[data-anew] .mc-body.mc-boardcards { padding: 0 16px 16px; }
@@ -705,8 +705,8 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-anew] .mc-shell .mc-shelfrow { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
 /* AGAINST THE APPROVED SHEET (Fable, Dec 27, 5:56 am): her new words stand on the room in its own ink, never a white field; her Page's name keeps to one line beside Done; a Board's Cards are the look's own
    sheets, dark by night (a color of hers keeps its edge); the reading row is one line at every width. */
-:root[data-anew] .mc-shell .mc-write textarea.mc-pad { background: transparent; color: var(--mc-tx); caret-color: var(--ph-act, var(--mc-tx)); padding: 8px 24px calc(22px + env(safe-area-inset-bottom)); font-size: clamp(21px, var(--mc-hers), 23px); line-height: 1.55; }
-:root[data-anew] .mc-shell .mc-write .mc-before { padding: 0 24px; font-family: var(--mc-prose); font-size: clamp(21px, var(--mc-hers), 23px); line-height: 1.55; }
+:root[data-anew] .mc-shell .mc-write textarea.mc-pad { background: transparent; color: var(--mc-tx); caret-color: var(--ph-act, var(--mc-tx)); padding: 8px 24px calc(22px + env(safe-area-inset-bottom)); font-size: calc(clamp(21px, var(--mc-hers), 23px) * var(--mc-letters, 1)); line-height: 1.55; }
+:root[data-anew] .mc-shell .mc-write .mc-before { padding: 0 24px; font-family: var(--mc-prose); font-size: calc(clamp(21px, var(--mc-hers), 23px) * var(--mc-letters, 1)); line-height: 1.55; }
 :root[data-anew] .mc-shell .mc-write .mc-head .mc-h { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; font-size: 28px; font-weight: 500; line-height: 1.2; }
 :root[data-anew] .mc-shell .mc-boardcards button.mc-card { background: var(--mc-surf); color: var(--mc-tx); border: 1px solid var(--mc-line); }
 :root[data-anew] .mc-shell .mc-boardcards button.mc-card[style*='border-top-color'] { border-top-width: 4px; }
@@ -716,3 +716,33 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 :root[data-anew][data-nomad] .mc-boardcards button.mc-card::before, :root[data-anew][data-nomad] .mc-boardcards button.mc-card::after { content: ''; position: absolute; top: 0; width: 11px; height: 11px; border-top: 1.4px solid var(--mc-line2); }
 :root[data-anew][data-nomad] .mc-boardcards button.mc-card::before { left: 0; border-left: 1.4px solid var(--mc-line2); } :root[data-anew][data-nomad] .mc-boardcards button.mc-card::after { right: 0; border-right: 1.4px solid var(--mc-line2); }
 :root[data-anew] .mc-shell .mc-reading .mc-aloud-row { flex-wrap: nowrap; gap: 0; margin: 0 -24px 8px; }
+/* LETTER SIZE (letters.ts): her words on Pages, Cards, results and the last Page's lines; never a note, whose measure holds her marks */
+:root[data-letters='small'] { --mc-letters: .88; } :root[data-letters='large'] { --mc-letters: 1.2; }
+:root[data-anew] .mc-shell .mc-wall .mc-card-body, :root[data-anew] .mc-shell .mc-card-open .mc-card-body { font-size: calc(15px * var(--mc-letters, 1)); }
+:root[data-anew] .mc-shell .mc-hit-line, :root[data-anew] .mc-shell .mc-lp-line { font-size: calc(19px * var(--mc-letters, 1)); }
+.ph-letters { display: inline-flex; gap: 6px; }
+.mc-shell .ph-letters button { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1.5px solid var(--mc-line); border-radius: 4px; background: none; color: var(--mc-tx); font-family: var(--mc-prose); }
+.mc-shell .ph-letters button[aria-pressed='true'] { border-color: var(--mc-brass); }
+.ph-letters button:nth-child(1) span { font-size: 14px; } .ph-letters button:nth-child(2) span { font-size: 18px; } .ph-letters button:nth-child(3) span { font-size: 24px; }
+/* FACES (faces.tsx; Fable, Dec 27, 6:47 am): a Card with a picture is the face from its top, head and shoulders, and the name on one line; a Board of people, small, is four of them two by two */
+:root[data-anew] .mc-shell .mc-boardcards button.mc-card.mc-facecard { padding: 0; gap: 0; max-height: none; min-height: 0; overflow: hidden; }
+.mc-face { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; }
+.mc-face > svg, .mc-face > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+/* stronger than the old Card's own rules for a drawing and an initial (56% wide, on white paper): across her own Card the drawing is the Card's width */
+.mc-person-figure span.mc-face > svg.wz-kept { width: 100%; max-width: none; height: 100%; border-radius: 0; }
+.mc-person-figure span.mc-face > .mc-kept { width: 100%; max-width: none; height: 100%; aspect-ratio: auto; border: 0; }
+/* by night the face is lit by the moon and the paper behind it is dim; a silhouette, which is drawn in black, keeps a paper it can be read on */
+span.mc-face > svg.wz-kept { background: #2B3A55; fill: #14171A; }
+span.mc-face > svg.wz-kept:not([data-face]) { background: #8D93A0; }
+@media (prefers-color-scheme: light) { span.mc-face > svg.wz-kept, span.mc-face > svg.wz-kept:not([data-face]) { background: #F7F3E8; } }
+:root[data-anew] .mc-shell .mc-person-card:has(.mc-person-figure .mc-face) { padding: 0; overflow: hidden; }
+.mc-person-card [data-mc-person] > .mc-person-figure:has(.mc-face) { display: block; margin: 0; }
+.mc-person-card [data-mc-person]:has(.mc-face) > :not(.mc-person-figure) { margin-left: 16px; margin-right: 16px; }
+.mc-person-card [data-mc-person]:has(.mc-face) > :not(.mc-person-figure):first-of-type { margin-top: 14px; }
+.mc-person-card [data-mc-person]:has(.mc-face) > :not(.mc-person-figure):last-child { margin-bottom: 16px; }
+.mc-face > .mc-kept { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font: 28px var(--mc-prose); }
+.mc-face-name { display: block; padding: 8px 10px 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 15px var(--mc-prose); }
+.mc-faces { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; height: 100%; box-sizing: border-box; align-content: start; }
+.mc-faces .mc-face > .mc-kept { font-size: 15px; }
+:root[data-anew] .mc-shell .mc-boardcards .mc-card-open { background: var(--mc-surf); color: var(--mc-tx); border: 1px solid var(--mc-line); }
+:root[data-anew] .mc-shell .mc-boardcards .mc-person h2.mc-h2 { color: var(--mc-dim); }

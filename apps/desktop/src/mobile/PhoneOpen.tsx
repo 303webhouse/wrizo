@@ -14,6 +14,7 @@ import { getNotePages, isNotePageId } from './notePages';
 import type { WaitingNote } from './noteQueue';
 import { RowMark, type MarkName } from './rowMarks';
 import { Drawing } from './Sketch';
+import { Faces, hasFaces } from './faces';
 import { allBoardLines, docLines, pageLines } from './shelf';
 
 export type OpenKind = 'note' | 'page' | 'board';
@@ -87,6 +88,7 @@ export function Cards({ cards }: { cards: Box[] }): ReactNode {
 function Sheet({ item, t }: { item: OpenItem; t: (term: DeskTermId) => string }): ReactNode {
   if (item.file) return <Shot file={item.file} label={item.name || t('mobilePhoto')} />;
   if (item.strokes?.length && !item.text?.trim()) return <Drawing strokes={item.strokes} label={t('mobileSketch')} inks crop />;
+  if (item.kind === 'board') { const all = liveBoxes(getJournalEntry(item.id)?.boxes ?? []); if (hasFaces(all)) return <Faces boxes={all} of={item.id} />; }
   if (item.cards?.length) return <Cards cards={item.cards} />;
   return <span className="mc-mini">{item.text?.trim() ? item.text.trim().slice(0, 240) : item.name}</span>;
 }

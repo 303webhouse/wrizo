@@ -3458,6 +3458,7 @@ export const CANONICAL_CHROME = {
   mobileEdit: 'Edit',
   mobileListen: 'Listen',
   mobileSections: 'Sections',
+  mobileLetterSize: 'Letter Size',
   mobileMostRecent: 'Most Recent',
   mobileKeyboard: 'Keyboard',
   mobileWaiting: 'Waiting',

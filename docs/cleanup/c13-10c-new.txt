@@ -5002,6 +5002,7 @@ mobileDraw=Draw
 mobileEdit=Edit
 mobileListen=Listen
 mobileSections=Sections
+mobileLetterSize=Letter Size
 mobileMostRecent=Most Recent
 mobileKeyboard=Keyboard
 rowActRoom=Open the Project Room
