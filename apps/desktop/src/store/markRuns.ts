@@ -370,6 +370,12 @@ export function removeMarkers(text: string, runs: MarkRun[], escapes: number[] =
   return out;
 }
 
+/** One line with its dress off and its words as they are (Clear Formatting): no structure token, no mark; a backslash that keeps a typed character literal stays. */
+export function plainLine(line: string): string {
+  const rest = line.slice(readLead(line, { lists: true }).length);
+  return removeMarkers(rest, readMarks(rest));
+}
+
 /** One line as plain reading text: its structure tokens gone, its emphasis markers gone, and ONLY those the reader accepts - so
  *  "2 * 3 * 4" exports exactly as it is shown. (Copy My Words uses this; the decorator paints from the same two readers.) */
 export function stripLine(line: string, opts: { lists?: boolean } = {}): string {

@@ -141,7 +141,7 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
       {!hideKeys?.has('lineSpacing') && (<div className="wz-page-setup-row">
         <label className="wz-page-setup-label" htmlFor={leadId}>{t('pageSetupLineSpacing')}</label>
         <input id={leadId} className="wz-page-setup-range" type="range"
-          min="1.2" max="2.2" step="0.1" value={current.lineSpacing}
+          min="1" max="2.2" step="0.05" value={current.lineSpacing}
           onChange={e => patch({ lineSpacing: Number(e.target.value) }, true)} onPointerUp={letGo} onKeyUp={letGo} onBlur={letGo} />
         <span className="wz-page-setup-value">{current.lineSpacing.toFixed(1)}</span>
         {back('lineSpacing')}

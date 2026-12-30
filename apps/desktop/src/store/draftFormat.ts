@@ -1,6 +1,6 @@
 import { insertNote } from '../reorg/footnotes';
 import { listInfoAt, setListStart } from './listKeys';
-import { afterEdits, healRuns, closeMark, fontCloseMark, spanCloseMark, numberToken, parseNumberToken, readLead, readMarks, runsOfMark, stripLine, withoutFontMarks, BLOCK_TOKEN, type NumberKind } from './markRuns';
+import { afterEdits, healRuns, closeMark, fontCloseMark, spanCloseMark, numberToken, parseNumberToken, readLead, readMarks, runsOfMark, stripLine, plainLine, withoutFontMarks, BLOCK_TOKEN, type NumberKind } from './markRuns';
 
 // Draft's tools: pure string transforms on `entry.text` (markdown conventions, no rich-text state) given a selection's linear offsets; the caller owns the DOM [draftFormat §1]
 
@@ -21,7 +21,8 @@ export type FormatAction =
   // reorg, More ▸ Footnote / Endnote (reorg/footnotes.ts): a [^1] marker after the caret's words, an empty note line at the Part's end, the caret on it
   | 'footnote' | 'endnote'
   // the Text menu's ⁂ (EXPORT, Fable Dec 25): a centred `* * *` on a line of its own
-  | 'scene-break';
+  | 'scene-break'
+  | 'clear';   // Clear Formatting (Nick, Dec 30): the lines she is on go back to plain words
 export type StructureKind = 'prose' | 'screenplay';
 
 // FORMAT_MARK: one source for the marker characters (bold, italic, `__underline__`, `~~strike~~`), so forward-only insertion and a Draft wrap never drift; plain-text honest, export-stripped [draftFormat §2]
@@ -628,6 +629,12 @@ function applyFormatCore(text: string, selStart: number, selEnd: number, action:
   if (action === 'bullet-dash' || action === 'bullet-arrow' || action === 'bullet-tick') return toggleLines(text, start, end, LINE_DIRECTIVE[action], BULLET_PREFIXES);
   if (action in NUMBER_ACTION) return toggleNumbers(text, start, end, NUMBER_ACTION[action]);
   if (action === 'quote') return toggleLines(text, start, end, LINE_DIRECTIVE.quote);
+  // every line she is on, or that her selection touches: its marks and the line's own dress come off; her words, a scene break and what she typed to be read as typed stay
+  if (action === 'clear') {
+    const lines = touchedLines(text, start, end), from = lines[0]!.ls, to = lines[lines.length - 1]!.le;
+    const plain = lines.map((l) => plainLine(text.slice(l.ls, l.le))).join('\n');
+    return { text: text.slice(0, from) + plain + text.slice(to), start: start === end ? Math.min(start, from + plain.length) : from, end: start === end ? Math.min(end, from + plain.length) : from + plain.length };
+  }
   if (action === 'scene-break') return insertSceneBreak(text, end);
   // paragraph-scoped and repeatable (see indentParagraphs) [draftFormat §13]
   if (action === 'indent') return indentParagraphs(text, start, end);

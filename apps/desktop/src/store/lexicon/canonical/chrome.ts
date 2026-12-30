@@ -4549,5 +4549,7 @@ export const CANONICAL_CHROME = {
   reorgMoreCount: '{n} more',
   reorgPageLetter: 'Letter',
   reorgSceneBreak: 'Scene Break',
+  reorgClearFormat: 'Clear Formatting',
+  reorgHeadings: 'Headings',
   reorgAaQuote: 'Quote',
 } satisfies Partial<Record<DeskTermId, string>>;
