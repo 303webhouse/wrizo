@@ -165,6 +165,8 @@ interface Props {
   framed?: boolean;
   /** Publish is open: where a page ends is marked, as in Revise (Fable, Dec 30). */
   publishing?: boolean;
+  /** where a page ends is marked (Revise and Publish, not the Workshop: Fable, Dec 30) */
+  pageEnds?: boolean;
   // AB2 S2 — when framed, ink color is owned by the host (the sliver is
   // DeskFrame's sibling, not ModeStage's child, so it can't reach ModeStage's
   // own internal `pen` state) and passed down as a controlled value. Absent
@@ -199,7 +201,7 @@ interface Props {
   children: (api: { noteWrite: () => void; penColor?: string }) => React.ReactNode;
 }
 
-export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle, onDissolveChange, onCelebrate, soundOn, onToggleSound, chromeRootRef, milestones, framed, penColor: penColorProp, publishing, instrument, inkPermission, firstRunGateActive, readouts, children }: Props) {
+export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle, onDissolveChange, onCelebrate, soundOn, onToggleSound, chromeRootRef, milestones, framed, penColor: penColorProp, publishing, pageEnds, instrument, inkPermission, firstRunGateActive, readouts, children }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const settings = useWritingSettings();
@@ -466,7 +468,7 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
       ref={stageRef}
       className="mode-stage"
       data-mode={mode}
-      data-page-ends={mode === 'revise' || publishing ? '' : undefined}
+      data-page-ends={pageEnds ?? (mode === 'revise' || publishing) ? '' : undefined}
       data-writing={dissolved ? 'true' : 'false'}
       data-fade={settings.fadeDepth}
     >

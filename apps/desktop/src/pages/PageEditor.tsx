@@ -349,6 +349,8 @@ function PageEditorView({ id }: { id: string }) {
   // WORKSHOP (Nick, Nov 30; reorg/split/WorkshopSide.tsx): 'side' = she is in it with the right side up, 'in' = she closed the side and stayed. Session state only, like publishing: saved nowhere.
   const [workshop, setWorkshop] = useState<'off' | 'side' | 'in'>('off');
   useEffect(() => { setWorkshop('off'); }, [entry.id]);
+  // WHERE SHE LAYS OUT (Fable, Dec 30, on Nick's word): Revise and Publish mark a page's end and a Section's. The Workshop opened from Revise does not: she is there for her readers
+  const layingOut = (mode === 'revise' && workshop === 'off') || publishing;
   // E1 S2 — Publish's own quiet confirmation line (the existing ActionToast
   // pattern, reused per the brief's own "don't invent a new one" instruction).
   const publishToast = useActionToast();
@@ -1483,7 +1485,7 @@ function PageEditorView({ id }: { id: string }) {
       {sourcesHere && !built && mode === 'drafting' && !publishing && text.trim() !== '' && citedInDoc(entry).length > 0 && (
         <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); writeSection(''); }, { title: dt('refsBuildAsk'), always: true, noDontAsk: true, word: 'replace' })}>{dt('refsBuildsItself')}</button></div>
       )}
-      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} onNew={mode === 'drafting' ? newSection : null} story={menuTypeOf(id) === 'story'} whole={mode === 'revise' || publishing} />}
+      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} onNew={mode === 'drafting' ? newSection : null} story={menuTypeOf(id) === 'story'} whole={layingOut} />}
       {warm.rect && (
         <div
           aria-hidden="true"
@@ -2192,7 +2194,7 @@ function PageEditorView({ id }: { id: string }) {
             ? <DictateButton key={id} asWord={barTheme === 'nomad'} onPhrase={say} words={{ name: dt('dictate'), listening: dt('dictateListening'), hearing: dt('dictateHearing'), pack: dt('dictatePack'), get: dt('dictateGet'), close: dt('dictateClose'), getting: dt('dictateGetting'), failed: dt('dictateFailed') }} /> : undefined}
           dissolved={receded}
         >
-          <ModeStage publishing={publishing}
+          <ModeStage publishing={publishing} pageEnds={layingOut}
             mode={mode}
             words={wordCount(text)}
             pageId={id}
@@ -2292,7 +2294,7 @@ function PageEditorView({ id }: { id: string }) {
         ? <p className="wz-ink-away chrome-fade">{dt('pageInkAway')}</p>
         : <div style={{ height: 16 }} />}
 
-      <ModeStage publishing={publishing}
+      <ModeStage publishing={publishing} pageEnds={layingOut}
         mode={mode}
         words={wordCount(text)}
         pageId={id}

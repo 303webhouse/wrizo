@@ -68,8 +68,9 @@ try {
     await key('revise'); const revise = await ends(); await shot('ends-revise-1366');
     await key('publish'); const publish = await ends();
     await key('publish'); await key('draft'); await key('workshop'); const workshop = await ends();
+    await key('revise'); await key('workshop'); const fromRevise = await ends();
     await key('freewrite'); const free = await ends();
-    ok('B1 page ends are marked in Revise and in Publish, not in Draft, Workshop or Free Write; the count of pages goes on', draft.shown === 0 && workshop.shown === 0 && free.shown === 0 && revise.shown > 0 && publish.shown > 0 && draft.counted > 0 && (draft.pages === 0 || draft.pages >= 2), { draft, revise, publish, workshop, free });
+    ok('B1 page ends are marked in Revise and in Publish, not in Draft, Workshop or Free Write; the count of pages goes on', draft.shown === 0 && workshop.shown === 0 && fromRevise.shown === 0 && free.shown === 0 && revise.shown > 0 && publish.shown > 0 && draft.counted > 0 && (draft.pages === 0 || draft.pages >= 2), { draft, revise, publish, workshop, fromRevise, free });
 
     // C1: the foot of a Section
     const foot = () => ev("(() => { const f = document.querySelector('.reorg-part-foot'); if (!f) return null; const cs = getComputedStyle(f); return { words: f.textContent.trim(), line: parseFloat(cs.borderTopWidth) || 0, buttons: f.querySelectorAll('button').length }; })()");
