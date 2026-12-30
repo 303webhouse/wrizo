@@ -83,7 +83,7 @@ const SITES: Record<string, Make> = {
 /** the signs that are towns, and which size each is */
 export const TOWN: Record<string, number> = Object.fromEntries(SIZES.map((s, i) => [s, i]));
 /** the signs that a way of building changes; the rest are the same wherever they stand */
-export const STYLED: ReadonlySet<string> = new Set([...SIZES, 'port', 'fortress', 'tower', 'wall', 'gate', 'prison', 'monument', 'temple', 'ruin', 'abbey', 'pagoda', 'statue', 'pyramid', 'bridge', 'mill', 'inn', 'church', 'crime', 'ship', 'anchor']);
+export const STYLED: ReadonlySet<string> = new Set([...SIZES, 'port', 'fortress', 'tower', 'wall', 'gate', 'prison', 'monument', 'temple', 'ruin', 'abbey', 'statue', 'pyramid', 'bridge', 'mill', 'inn', 'church', 'crime', 'ship', 'anchor']);
 export const isBuilt = (sign: string): boolean => sign in TOWN || sign in SITES;
 /** its own number, from its name: the same place is built the same every time */
 export const numberOf = (id: string): number => { let h = 2166136261; for (let i = 0; i < id.length; i += 1) h = Math.imul(h ^ id.charCodeAt(i), 16777619); return h >>> 0; };
