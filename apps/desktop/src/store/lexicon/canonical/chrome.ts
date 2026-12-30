@@ -3715,6 +3715,7 @@ export const CANONICAL_CHROME = {
   atlasPlaces: "Places",
   atlasEverything: "Everything",
   atlasPaint: "Drag to paint your land.",
+  atlasPaintLand: "Paint Land",
   atlasRiverSay: "Draw one, or press Let It Rain: rivers run where rain would run.",
   atlasRoadSay: "Draw it from place to place.",
   atlasBorderSay: "Draw it round a country.",

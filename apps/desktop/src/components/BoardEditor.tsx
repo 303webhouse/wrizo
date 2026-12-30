@@ -1328,7 +1328,7 @@ export function BoardEditor({ id }: { id: string }) {
   // THE NEW MAP (MAPS; studio/atlas): over a Map Board whose look it draws. Today's tools and drawing stand aside whole while it does
   const atlas = atlasOn() && namedKind === 'map' && !isSystemBoard && boardMode === 'open' && tryLand === null && drawing === null && !sceneKind(mapLand.held) ? atlasLook(lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;
   const [atlasSheet, setAtlasSheet] = useState<{ el: HTMLElement; width: number; height: number } | null>(null);   // the flat sheet over the new map's land, while her ruler is in hand
-  const atlasShot = useRef<(() => Promise<HTMLCanvasElement | null>) | null>(null);
+  const atlasShot = useRef<((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null>(null);
   /** her act on the new map, kept: one Undo through the Board's own. What it put in the Trash is saved there and leaves the Board's sheet */
   const keepMap = (done: { boxes: Box[]; strokes: Stroke[]; undo: (later: { boxes: Box[]; strokes: Stroke[] }, now: string) => { boxes: Box[]; strokes: Stroke[] } }) => {
     const gone = done.boxes.filter((b) => b.deletedAt);

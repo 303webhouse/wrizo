@@ -42,7 +42,7 @@ export interface AtlasProps extends MapData {
   flat: boolean;
   onSheet: (sheet: AtlasSheet | null) => void;
   /** told how to make her map as a picture, for Save as Picture */
-  onPicture: (make: (() => Promise<HTMLCanvasElement | null>) | null) => void;
+  onPicture: (make: ((bare?: boolean) => Promise<HTMLCanvasElement | null>) | null) => void;
 }
 export interface AtlasSheet { el: HTMLElement; width: number; height: number }
 
@@ -106,7 +106,7 @@ export default function Atlas(p: AtlasProps) {
     tool: tool === 'peak' ? (mode.flat ? 'flatten' : 'raise') : tool === 'woods' ? (mode.wet ? 'marsh' : 'woods') : tool === 'road' ? (mode.border ? 'border' : 'road') : tool === 'site' ? 'place' : tool === 'words' ? (mode.boxed ? 'box' : mode.hand ? 'pen' : 'name') : tool,
     size: sizes[tool] ?? .1, around: mode.around, take, sign: site, built,
   });
-  const room = () => { const h = host.current!, key = h.querySelector<HTMLElement>('.wz-atlas-key'), side = h.querySelector<HTMLElement>('.wz-atlas-dock'), top = h.querySelector<HTMLElement>('.wz-atlas-top'), foot = h.querySelector<HTMLElement>('.wz-atlas-tray'); const narrow = h.clientWidth < 700; return { l: narrow || !side ? 0 : side.offsetLeft + side.offsetWidth + 8, r: narrow ? 0 : key ? key.offsetWidth + 24 : 16, t: (top?.offsetHeight ?? 44) + 16, b: (foot?.offsetHeight ?? 0) + (narrow ? (side?.offsetHeight ?? 0) + 16 : 62) }; };
+  const room = () => { const h = host.current!, key = h.querySelector<HTMLElement>('.wz-atlas-key'), side = h.querySelector<HTMLElement>('.wz-atlas-dock'), top = h.querySelector<HTMLElement>('.wz-atlas-top'), foot = h.querySelector<HTMLElement>('.wz-atlas-tray'); const narrow = h.clientWidth < 700; return { l: narrow || !side ? 0 : side.offsetLeft + side.offsetWidth + 8, r: narrow ? 0 : key ? h.clientWidth - key.offsetLeft + 8 : 16, t: (top?.offsetHeight ?? 44) + 16, b: (foot?.offsetHeight ?? 0) + (narrow ? (side?.offsetHeight ?? 0) + 16 : 62) }; };
 
   const follow = () => {
     const b = bar.current, h = host.current, r = rect.current; if (!b || !h || !r) return;
@@ -160,6 +160,12 @@ export default function Atlas(p: AtlasProps) {
 
   useEffect(() => { stage.current?.set({ look: p.look, night: p.night && p.look !== 'nomad' }); }, [p.look, p.night]);
   const view = p.flat ? '2d' : p.view;
+  const [laid, setLaid] = useState(() => document.documentElement.getAttribute('data-nomad-laid'));
+  useEffect(() => {
+    const watch = new MutationObserver(() => setLaid(document.documentElement.getAttribute('data-nomad-laid')));
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-nomad-laid'] });
+    return () => watch.disconnect();
+  }, []);
   const shadow = useRef<SVGSVGElement>(null);
   /** its shadow on her desk: the tray's foot (in 2D the sheet), thrown away from the sun, drawn behind the canvas and blurred */
   const cast = useRef(() => {});
@@ -169,23 +175,34 @@ export default function Atlas(p: AtlasProps) {
     const [sx, sy] = s.view.sun, far = s.view.cam.tilt > .05 ? .06 : .025, foot = s.view.cam.tilt > .05 ? -.085 : 0;
     poly.setAttribute('points', [[0, 0], [A, 0], [A, 1], [0, 1]].map(([x, y]) => s.screen(x - sx * far, y - sy * far, foot).join(',')).join(' '));
   };
-  // the top row and the legend keep clear of the Back menu's tabs, and of the open Back menu; and what stands beside the map (Ruler, 2D, 3D, Look) is drawn in the map's own colours
+  // the top row and the legend keep clear of the Back menu's tabs, and of the open Back menu; what stands beside the map (Ruler, 2D, 3D, Look) is drawn in the map's own colours; and in Flux the white sheet goes
+  const roomRef = useRef(room); roomRef.current = room;
   useEffect(() => {
-    const h = host.current!, around = h.parentElement!;
+    const h = host.current!, around = h.parentElement!, cleared = new Set<Element>();
+    let was = '';
+    const light = (el: Element) => { const c = getComputedStyle(el).backgroundColor, [r = 0, g = 0, b = 0, a = 1] = (c.match(/[\d.]+/g) ?? []).map(Number); return a > .5 && (.2126 * r + .7152 * g + .0722 * b) * (c.startsWith('color(') ? 255 : 1) > 180; };
     const look = () => {
       const r = h.getBoundingClientRect(), css = getComputedStyle(h);
       let edge = r.right;
-      for (const el of document.querySelectorAll('.wz-drawer-slide--right, .wz-drawer-slide--right .wz-drawer-tabbar, .wz-drawer-slide--right .wz-drawer-tab, [data-board-edge]')) {
+      // Nomad has no tabs at the Page's side
+      if (document.documentElement.getAttribute('data-theme') !== 'nomad') for (const el of document.querySelectorAll<HTMLElement>('.wz-drawer-slide--right .wz-drawer-tab, [data-open="true"] > .wz-drawer-slide--right, [data-board-edge]')) {
         const b = el.getBoundingClientRect();
-        if (b.width > 0 && b.height > 0 && b.left > r.left + r.width / 2 && b.left < edge && b.right > r.right - r.width / 2 && b.top < r.top + r.height / 2 && b.bottom > r.top) edge = b.left;
+        if (b.width > 0 && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && b.left > r.left + r.width / 2 && b.left < edge && b.right > r.right - r.width / 2 && b.top < r.top + r.height / 2 && b.bottom > r.top) edge = b.left;
       }
-      h.style.setProperty('--clear', `${Math.max(10, Math.ceil(r.right - edge) + 8)}px`);
+      const clear = `${Math.max(10, Math.ceil(r.right - edge) + 8)}px`;
+      if (clear !== was) { was = clear; h.style.setProperty('--clear', clear); stage.current?.set({ pad: roomRef.current() }); }
       around.dataset.atlasOver = props.current.look;
       for (const k of ['--bar', '--text', '--on', '--onink']) around.style.setProperty(`--atlas${k.slice(1)}`, css.getPropertyValue(k));
+      if (props.current.look !== 'flux' || !props.current.own) return;
+      const under = new Set<Element>(document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      for (let el: Element | null = around; el && el !== document.body; el = el.parentElement) under.add(el);
+      // a layer that takes no pointer is passed by there: the Board's own large layers are looked at too
+      for (const el of (h.closest('.board-canvas-blur-wrap') ?? around).querySelectorAll<HTMLElement>('div')) if (el.offsetWidth > r.width / 2 && el.offsetHeight > r.height / 2) under.add(el);
+      for (const el of under) if (!h.contains(el) && el !== document.body && el !== document.documentElement && light(el)) { el.setAttribute('data-atlas-clear', ''); cleared.add(el); }
     };
     look();
     const every = window.setInterval(look, 400);
-    return () => { window.clearInterval(every); delete around.dataset.atlasOver; for (const k of ['-bar', '-text', '-on', '-onink']) around.style.removeProperty(`--atlas${k}`); };
+    return () => { window.clearInterval(every); cleared.forEach((el) => el.removeAttribute('data-atlas-clear')); delete around.dataset.atlasOver; for (const k of ['-bar', '-text', '-on', '-onink']) around.style.removeProperty(`--atlas${k}`); };
   }, []);
   const stood = useRef(view);
   useEffect(() => { if (stood.current !== view) { stood.current = view; stage.current?.stand(view); } }, [view]);
@@ -202,9 +219,9 @@ export default function Atlas(p: AtlasProps) {
   useLayoutEffect(() => { p.onSheet(lies && sheet.current ? { el: sheet.current, width: lies.width, height: lies.height } : null); }, [lies]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => props.current.onSheet(null), []);
   useEffect(() => {
-    props.current.onPicture(async () => {
+    props.current.onPicture(async (bare) => {
       const { atlasPicture } = await import('./picture');
-      return atlasPicture({ look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current });
+      return atlasPicture({ look: props.current.look, night: props.current.night && props.current.look !== 'nomad', view: props.current.view, land: { ...landRef.current }, things: thingsRef.current, seed: seed.current }, bare);
     });
     return () => props.current.onPicture(null);
   }, []);
@@ -327,7 +344,7 @@ export default function Atlas(p: AtlasProps) {
   const top = (k: string, name: string, f: () => void, on?: boolean, off?: boolean) => <button type="button" data-atlas-act={k} title={name} aria-label={name} aria-pressed={on} disabled={off} onClick={f}><Icon k={k} /><span>{name}</span></button>;
 
   return (
-    <div ref={host} className="wz-atlas" data-atlas="" data-own={p.own || undefined} data-look={p.look} data-night={p.night && p.look !== 'nomad'} data-wide={wide} style={{ zIndex: p.zTop }}
+    <div ref={host} className="wz-atlas" data-atlas="" data-own={p.own || undefined} data-look={p.look} data-night={p.look === 'nomad' ? !!p.own && laid === 'night' : p.night} data-wide={wide} style={{ zIndex: p.zTop }}
       onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
       <svg width="0" height="0" className="wz-atlas-defs" aria-hidden="true"><defs>
         <linearGradient id="gf"><stop offset=".25" stopColor="var(--paper)" /><stop offset="1" stopColor="var(--shade)" /></linearGradient>
@@ -371,7 +388,11 @@ export default function Atlas(p: AtlasProps) {
         </div>
       ) : null}
       <div className="wz-atlas-tray" hidden={p.flat} data-atlas-ui="" data-tray={dicing ? 'dice' : tool}>{tray}</div>
-      {empty && !dicing ? <div className="wz-atlas-hint">{t('atlasPaint')}</div> : null}
+      {empty && !dicing && tool === 'land' ? <div className="wz-atlas-hint">{t('atlasPaint')}</div> : null}
+      {empty && !dicing && tool === 'hand' && !p.flat ? <div className="wz-atlas-start" data-atlas-ui="">
+        <button type="button" data-atlas-start="land" onClick={() => pickTool('land')}>{t('atlasPaintLand')}</button>
+        <button type="button" data-atlas-start="dice" onClick={() => host.current!.querySelector<HTMLButtonElement>('[data-atlas-act=dice]')?.click()}>{t('terrainDoor')}</button>
+      </div> : null}
       {typing ? (typing.box
         ? <textarea className="wz-atlas-typing" data-atlas-ui="" autoFocus maxLength={400} aria-label={t('atlasTextBox')} placeholder={t('atlasWriteHere')} style={at(typing.x, typing.y - 20, 250, 150)} value={typing.value} onChange={(e) => setTyping({ ...typing, value: e.target.value })} onBlur={() => settle(true)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); settle(true); } else if (e.key === 'Escape') settle(false); }} />
         : <input className="wz-atlas-typing" data-atlas-ui="" autoFocus maxLength={60} autoComplete="off" aria-label={t('drawName')} placeholder={t('drawName')} style={at(typing.x, typing.y - 20, 280, 60)} value={typing.value} onChange={(e) => setTyping({ ...typing, value: e.target.value })} onBlur={() => settle(true)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); settle(true); } else if (e.key === 'Escape') settle(false); }} />
