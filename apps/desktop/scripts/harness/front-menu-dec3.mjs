@@ -161,7 +161,12 @@ await withHarness(async (app) => {
     //> ok(`M6 [successor] [${name}]: Find stands at the foot with nothing blank below it`, foot.find && foot.findBottom >= 4 && foot.findBottom <= 40, foot);
     // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
     //> const topFind = await ev("(() => { const e = document.querySelector('[data-top-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
-    const topFind = await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
+    // SUCCESSOR (FIX; Fable, Dec 30, 11:21: the open Front menu lies over the rail and the rail goes out of sight under it (Nick, Nov 25), so Search's door is looked for with the menu shut). The old line, verbatim:
+    //> const topFind = await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
+    const inMenu = await ev("!!document.querySelector('.wz-sliver-panel [data-front-find]')");
+    await click(app, '#wz-sliver-tab-text'); await sleep(700);
+    const topFind = { foot: inMenu, door: await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible'; })()") };
+    await menuAt(app, 'left', 'text');
     ok(`M6 [successor 2] [${name}]: no Find at the menu's foot`, foot.find === false && !topFind.foot, { foot, topFind });
     // SUPERSEDED (same reason). As it stood, verbatim:
     //  ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);

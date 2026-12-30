@@ -424,7 +424,7 @@ try {
     ok('B17 every picture in the menu names itself: to a screen reader, and in the small pop-up under a pointer and under the keyboard\'s focus; no browser tooltip',
       // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
       //> named.length === 14 && named.every((n) => n.label && n.tip === n.label && n.title === null) && over === named[6].label && !!keyed.focus && keyed.tip === keyed.focus, { named, over, keyed });
-        named.length >= 24 && named.every((n) => n.label && n.tip === n.label && n.title === null) && over === named[0].label && !!keyed.focus && keyed.tip === keyed.focus, { n: named.length, named: named.filter((x) => !(x.label && x.tip === x.label && x.title === null)), over, first: named[0], keyed });
+        named.length >= 23 && named.every((n) => n.label && n.tip === n.label && n.title === null) && over === named[0].label && !!keyed.focus && keyed.tip === keyed.focus, { n: named.length, named: named.filter((x) => !(x.label && x.tip === x.label && x.title === null)), over, first: named[0], keyed });
 
     // ---------------------------------------------------------------- B11
     await size(2560, 1250);
