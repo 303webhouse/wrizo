@@ -2,7 +2,7 @@
 import { GW, GH, A } from './measure';
 
 export type Pt = [number, number];
-export interface AtlasLine { kind: 'river' | 'road' | 'border'; pts: Pt[]; wide?: number }
+export interface AtlasLine { kind: 'river' | 'road' | 'border'; pts: Pt[]; wide?: number; /** which of her strokes it was read from (studio/atlas/board.ts) */ src?: string }
 /** what a random land was made of, so that Sea, Hills and Woods can work it out again */
 export interface Rolled { h: Float32Array; damp: Float32Array; fen: Float32Array; woods: number }
 export interface AtlasLand { d: Float32Array; lines: AtlasLine[]; from?: Rolled | null }

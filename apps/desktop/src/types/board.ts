@@ -143,7 +143,7 @@ export type CardValue = string | { e: string; b?: string; sil?: Record<string, u
 
 /** NEW LAND (TUTOR-B; Fable, Dec 23): the land a Map Board keeps. `held` is New Land's own text (studio/land/land.ts hold/read), '' once she has taken it back; `look` the drawing she chose and `view` '3d' when raised;
  *  `at` the land's own time, by which two devices' copies are joined (store/boardLand.ts). */
-export interface BoardLand { held: string; look?: string; view?: '3d'; /** her woods and marshes (studio/land/cover.ts, holdCover); absent: the land grows its own */ cover?: string; at: string }
+export interface BoardLand { held: string; look?: string; view?: '3d'; /** her woods and marshes (studio/land/cover.ts, holdCover); absent: the land grows its own */ cover?: string; /** the same land at the new map's size (studio/atlas/held.ts), and the sum of the `held` and `cover` it was made with (store/boardLand.ts): when those change without it, it is not read */ fine?: { d: string; of: string }; at: string }
 
 export interface Box {
   id: string;

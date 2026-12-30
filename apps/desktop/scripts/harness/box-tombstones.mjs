@@ -222,6 +222,8 @@ function rawReads(srcDir, mutate = {}) {
 const RAW_BASELINE = {
   // TRUST, Dec 24: her Family Tree hands the stored list to the family chart's arithmetic (it tells a trashed Card from a gone one); what it lists comes from liveBoxes
   'store/familyTree.ts': 1,
+  // MAPS, Dec 30: a Board to the new map and back. What it shows comes through liveBoxes; an act and its Undo are read-modify-writes of the whole stored list, so tombstones stay
+  'studio/atlas/board.ts': 5,
   // THE WORLD PACK (EXPORT, Dec 24; Fable, the L115 join): the folder of notes has a shape of its own ({ id, name, boxes }), and these read that. Going out it is made by worldFolder.ts keptWorld from liveBoxes;
   // coming in it is read from the file and checked. worldPack.ts names its rows' `boxes` after the same live list. No stored Board is read past the door.
   'pages/ImportNotes.tsx': 2,

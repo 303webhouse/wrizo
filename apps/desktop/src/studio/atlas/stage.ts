@@ -13,7 +13,7 @@ import { FLAT, SITE } from './signs';
 export type AtlasTool = 'hand' | 'land' | 'water' | 'raise' | 'flatten' | 'woods' | 'marsh' | 'river' | 'road' | 'border' | 'place' | 'name' | 'box' | 'pen' | 'rub';
 export type Take = 'woods' | 'lines' | 'places' | 'words' | 'peaks' | 'all';
 export type AtlasThing = { id: string; x: number; y: number; big?: number } & (
-  | { is: 'place'; sign: string; name: string }
+  | { is: 'place'; sign: string; name: string; /** the style it is built in (towns as models, to come); nothing keeps it yet */ style?: string }
   | { is: 'name'; text: string; sea?: boolean; bend?: number; turn?: number }
   | { is: 'box'; text?: string; ink?: string; w?: number; h?: number }
   | { is: 'card'; name: string; kind?: string }
