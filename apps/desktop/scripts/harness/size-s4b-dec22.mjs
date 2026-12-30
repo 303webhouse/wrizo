@@ -80,7 +80,9 @@ try {
           if (screen.startsWith('ink:')) console.log(`INFO ${theme} ${W} ${screen} ${JSON.stringify(m)} chips-groups ${await ev("document.querySelectorAll('.wz-ink-chips').length")} chips ${await ev("document.querySelectorAll('.wz-ink-chips [data-chip]').length")} rows ${await ev("JSON.stringify([...document.querySelectorAll('[data-ink-row]')].map((b) => b.getAttribute('data-ink-row') + ':' + b.getAttribute('aria-expanded')))")}`); };
         const front = async () => { if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200); };
         await page();
-        await front(); await menuAt(app, 'left', 'text', 700); await click('[data-text-fold="pagesetup"]', 700);
+        // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). Page Settings stands under Settings: it is opened first, as she would. As it stood, verbatim:
+        //> await front(); await menuAt(app, 'left', 'text', 700); await click('[data-text-fold="pagesetup"]', 700);
+        await front(); await menuAt(app, 'left', 'text', 700); await click('[data-text-fold="settings"]', 500); await click('[data-text-fold="pagesetup"]', 700);
         await read('text+pagesetup');
         await click('.wz-type-face', 600); await click('.wz-type-add', 600);
         await read('text+fontlist');

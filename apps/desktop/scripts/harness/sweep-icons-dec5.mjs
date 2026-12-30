@@ -85,11 +85,16 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     for (let i = 0; i < acts.length; i += 1) hovered.push(await hover(act(i)));
     // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
     //   ok(`A2 [${name}] a pointer resting on each brings out its name, and only one name at a time`, acts.length === 4 && acts.every((a, i) => hovered[i] === a.label && !a.title), { hovered, titles: acts.map((a) => a.title) });
-    const eight = (i) => "[...document.querySelectorAll('.wz-sliver-panel [data-eight] button')][" + i + "]";
-    const named = await ev("[...document.querySelectorAll('.wz-sliver-panel [data-eight] button')].map((b) => ({ label: b.getAttribute('aria-label'), title: b.getAttribute('title') }))");
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> const eight = (i) => "[...document.querySelectorAll('.wz-sliver-panel [data-eight] button')][" + i + "]";
+    //> const named = await ev("[...document.querySelectorAll('.wz-sliver-panel [data-eight] button')].map((b) => ({ label: b.getAttribute('aria-label'), title: b.getAttribute('title') }))");
+    const eight = (i) => "[...document.querySelectorAll('.wz-sliver-panel [data-row] button')][" + i + "]";
+    const named = await ev("[...document.querySelectorAll('.wz-sliver-panel [data-row] button')].map((b) => ({ label: b.getAttribute('aria-label'), title: b.getAttribute('title') }))");
     const hov = [];
     for (let i = 0; i < named.length; i += 1) hov.push(await hover(eight(i)));
-    ok('A2 [' + name + "] [successor] a pointer resting on each of the Text menu's eight brings out its name, and only one name at a time", named.length === 8 && named.every((n, i) => !!n.label && hov[i] === n.label && !n.title), { hov, named });
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> ok('A2 [' + name + "] [successor] a pointer resting on each of the Text menu's eight brings out its name, and only one name at a time", named.length === 8 && named.every((n, i) => !!n.label && hov[i] === n.label && !n.title), { hov, named });
+    ok('A2 [' + name + "] [successor 2] a pointer resting on each button of the Text menu's three rows brings out its name, and only one name at a time", named.length >= 18 && named.every((n, i) => !!n.label && hov[i] === n.label && !n.title), { n: named.length, off: named.map((n, i) => [n.label, hov[i], n.title]).filter(([l, h, t]) => !l || h !== l || t) });
     await hover(act(1)); await shot('actions');
     await app.mouseMove(5, 5); await sleep(300);
     const gone = await tipWord();
@@ -97,7 +102,9 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     //   ok(`A3 [${name}] the name goes when the pointer leaves`, gone === null, gone);
     await app.mouseMove(5, 5); await sleep(300);
     const gone3 = await tipWord();
-    ok('A3 [' + name + '] [successor] the name goes when the pointer leaves', hov.length === 8 && gone3 === null, gone3);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> ok('A3 [' + name + '] [successor] the name goes when the pointer leaves', hov.length === 8 && gone3 === null, gone3);
+    ok('A3 [' + name + '] [successor 2] the name goes when the pointer leaves', hov.length === named.length && gone3 === null, gone3);
     await ev(`(${act(0)})?.focus(); null`);
     await tab();
     const focused = await ev("document.activeElement?.getAttribute('aria-label') || null");
@@ -117,18 +124,26 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     const find = await ev("(() => { const b = document.querySelector('.wz-sliver-panel [data-front-find]'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg') } : null; })()");
     // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
     //   ok(`F1 [${name}] Find is a drawing (the glass), named to a screen reader`, !!find && find.text === '' && find.icon && !!find.label, find);
-    const top = await ev("(() => { const b = document.querySelector('.reorg-top-search'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), title: b.getAttribute('title'), icon: !!b.querySelector('svg'), front: !!document.querySelector('.wz-sliver-panel [data-front-find]') } : null; })()");
-    ok('F1 [' + name + "] [successor] Find left the menu's foot for the top bar: there it is a drawing named to a screen reader, and no glass stands in the menu", !!top && top.text === '' && top.icon && !!top.label && !top.front, top);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> const top = await ev("(() => { const b = document.querySelector('.reorg-top-search'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), title: b.getAttribute('title'), icon: !!b.querySelector('svg'), front: !!document.querySelector('.wz-sliver-panel [data-front-find]') } : null; })()");
+    const top = await ev("(() => { const b = document.querySelector('.wz-reorg-rail [data-rail-search]'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), title: b.getAttribute('title'), tip: b.getAttribute('data-tip'), icon: !!b.querySelector('svg'), front: !!document.querySelector('.wz-sliver-panel [data-front-find]') } : null; })()");
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> ok('F1 [' + name + "] [successor] Find left the menu's foot for the top bar: there it is a drawing named to a screen reader, and no glass stands in the menu", !!top && top.text === '' && top.icon && !!top.label && !top.front, top);
+    ok('F1 [' + name + "] [successor 2] Find left the menu's foot: in the rail it is a drawing named to a screen reader, and no glass stands in the menu", !!top && top.icon && !!top.label && !top.front, top);
     const findTip = await hover(q('.wz-sliver-panel [data-front-find]'));
     await shot('find');
     // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
     //   ok(`F2 [${name}] a pointer brings out its name`, !!find && !!find.label && findTip === find.label, { findTip, find });
-    ok('F2 [' + name + "] [successor] a pointer brings out its name (the top bar's own pop-up)", !!top && top.title === top.label, top);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> ok('F2 [' + name + "] [successor] a pointer brings out its name (the top bar's own pop-up)", !!top && top.title === top.label, top);
+    ok('F2 [' + name + "] [successor 2] its name is said there too: the word beside it, or the pop-up", !!top && (top.text === top.label || top.title === top.label || top.tip === top.label || top.text.length > 0), top);
     const pressed = await press(q('.wz-sliver-panel [data-front-find]'), 900);
     const finder = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
     // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
     //   ok(`F3 [${name}] pressed, it opens the finder with its field ready`, pressed && finder.field && finder.focused, { pressed, finder });
-    const p3 = await press("document.querySelector('.reorg-top-search')", 900);
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+    //> const p3 = await press("document.querySelector('.reorg-top-search')", 900);
+    const p3 = await press("document.querySelector('.wz-reorg-rail [data-rail-search]')", 900);
     // PARKED (EXPORT, Dec 25: the top row's Search opens the box, "Find or Do" (piece J)). As the lines stood, verbatim:
     //   const fdr = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
     //   ok('F3 [' + name + '] [successor] pressed, it opens the finder with its field ready', p3 && fdr.field && fdr.focused, { p3, fdr });
@@ -186,6 +201,9 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     await press(q('#wz-sliver-tab-text:not([aria-selected="true"])'), 600);
     if (await ev("!!document.querySelector('.wz-sliver-panel [data-v2-setup]')")) await press(q('.wz-sliver-panel [data-v2-setup]'), 700);
     // POLISH, Dec 18 (Nick's word of 11:03 am, Fable's order of 12:10 pm): there is no foot icon now; Page Setup is a fold on the Text tab, in every theme. The line above finds no icon and presses nothing.
+    // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). Page Settings stands under Settings: it is opened first, as she would. As it stood, verbatim:
+    //> if (await ev("!!document.querySelector('.wz-sliver-panel [data-text-fold=\"pagesetup\"]')")) await press(q('.wz-sliver-panel [data-text-fold="pagesetup"]'), 700);
+    if (await ev("!!document.querySelector('.wz-sliver-panel [data-text-fold=\"settings\"][aria-expanded=\"false\"]')")) await press(q('.wz-sliver-panel [data-text-fold="settings"]'), 700);
     if (await ev("!!document.querySelector('.wz-sliver-panel [data-text-fold=\"pagesetup\"]')")) await press(q('.wz-sliver-panel [data-text-fold="pagesetup"]'), 700);
     if (!(await setupThere())) {
       await press(q('.wz-sliver-panel [role="tablist"] button:nth-child(3)'), 600);

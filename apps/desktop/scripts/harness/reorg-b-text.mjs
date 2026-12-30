@@ -109,11 +109,19 @@ await withHarness(async (app) => {
   //   ok('X1 [successor] BUILD, the TEXT tab: the style picker with Bold, Italic, Underline shown; "More" folded, nothing of it drawn; no Paragraph fold',
   //     !!f0 && JSON.stringify(lit) === JSON.stringify(['B', 'I', 'U']) && f0.paragraph === null
   //       && !!f0.more && f0.more.word === 'More' && f0.more.expanded === 'false' && !f0.more.drawn, { f0, lit });
+  // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+  //> const lit = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-text-menu] [data-eight] > .reorg-tm-run:first-child > .mode-tbtn')].map((b) => (b.firstElementChild || {}).tagName || null)");
+  //> const aas = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-text-menu] [data-aa-row] > .mode-tbtn')].filter((b) => b.getClientRects().length).length");
+  //> ok('X1 [successor 2] BUILD, the TEXT tab: the Aa\'s and Bold, Italic, Underline shown; "More Tools" folded, nothing of it drawn; no Paragraph fold',
+  //>   !!f0 && JSON.stringify(lit) === JSON.stringify(['B', 'I', 'U']) && aas === 6 && f0.paragraph === null
+  //>     && !!f0.more && f0.more.word.startsWith('More Tools') && f0.more.expanded === 'false' && !f0.more.drawn, { f0, lit, aas });
   const lit = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-text-menu] [data-eight] > .reorg-tm-run:first-child > .mode-tbtn')].map((b) => (b.firstElementChild || {}).tagName || null)");
+  const shut = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-text-menu] [data-aa-row] > .mode-tbtn')].filter((b) => b.getClientRects().length).length");
+  await app.evalJs("document.querySelector('.wz-sliver [data-text-fold=\"headings\"]')?.click(); null"); await sleep(300);
   const aas = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-text-menu] [data-aa-row] > .mode-tbtn')].filter((b) => b.getClientRects().length).length");
-  ok('X1 [successor 2] BUILD, the TEXT tab: the Aa\'s and Bold, Italic, Underline shown; "More Tools" folded, nothing of it drawn; no Paragraph fold',
-    !!f0 && JSON.stringify(lit) === JSON.stringify(['B', 'I', 'U']) && aas === 6 && f0.paragraph === null
-      && !!f0.more && f0.more.word.startsWith('More Tools') && f0.more.expanded === 'false' && !f0.more.drawn, { f0, lit, aas });
+  ok('X1 [successor 3] BUILD, the TEXT tab: Bold, Italic, Underline, Strikethrough shown; Headings shut as the menu comes and four Aa\'s under it once opened; "More Tools" folded, nothing of it drawn; no Paragraph fold',
+    !!f0 && JSON.stringify(lit) === JSON.stringify(['B', 'I', 'U', 'S']) && shut === 0 && aas === 4 && f0.paragraph === null
+      && !!f0.more && f0.more.word.startsWith('More Tools') && f0.more.expanded === 'false' && !f0.more.drawn, { f0, lit, shut, aas });
 
   const r0 = await app.evalJs(PAGE);
   await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__btMark = 1; return null; })()");
@@ -138,19 +146,28 @@ await withHarness(async (app) => {
   //   //   const plain = await app.evalJs(STORED);
   //   //   await app.evalJs("document.querySelector('[data-text-fold=\"more\"]')?.click(); null"); await sleep(250);
   //   await app.evalJs(press('.wz-sliver [data-v2-more-row] [data-format-glyph="quote"]')); await storedIs(app, 'Chapter one');
-  const ctl = await app.evalJs("(() => ({ line: [...document.querySelectorAll('.wz-sliver [data-text-menu] [data-eight] [data-format-glyph]')].map((b) => b.getAttribute('data-format-glyph')), tools: [...document.querySelectorAll('.wz-sliver [data-text-menu] .reorg-tm-tools .mode-tbtn')].filter((b) => b.getClientRects().length).map((b) => b.getAttribute('data-format-glyph') || b.getAttribute('data-style-pick') || b.title) }))()");
+  // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+  //> const ctl = await app.evalJs("(() => ({ line: [...document.querySelectorAll('.wz-sliver [data-text-menu] [data-eight] [data-format-glyph]')].map((b) => b.getAttribute('data-format-glyph')), tools: [...document.querySelectorAll('.wz-sliver [data-text-menu] .reorg-tm-tools .mode-tbtn')].filter((b) => b.getClientRects().length).map((b) => b.getAttribute('data-format-glyph') || b.getAttribute('data-style-pick') || b.title) }))()");
+  const ctl = await app.evalJs("(() => ({ line: [...document.querySelectorAll('.wz-sliver [data-text-menu] [data-row=\"lines\"] [data-format-glyph]')].map((b) => b.getAttribute('data-format-glyph')), tools: [...document.querySelectorAll('.wz-sliver [data-text-menu] .reorg-tm-tools .mode-tbtn')].filter((b) => b.getClientRects().length).map((b) => b.getAttribute('data-format-glyph') || b.getAttribute('data-style-pick') || b.title) }))()");
   const r1 = await app.evalJs(PAGE);
   await app.evalJs(caretAt(3)); await sleep(150);
-  await app.evalJs(press('.wz-sliver [data-text-menu] [data-aa-row] [data-format-glyph="quote"]'));
+  // SUCCESSOR (VISUAL-B; Nick, Dec 30: the quote has its own sign in the third row). As it stood, verbatim:
+  //> await app.evalJs(press('.wz-sliver [data-text-menu] [data-aa-row] [data-format-glyph="quote"]'));
+  await app.evalJs(press('.wz-sliver [data-text-menu] [data-row="page"] button[aria-label="Quote"]'));
   await storedIs(app, '> Chapter one');
   const quoted = await app.evalJs(STORED);
   const want = ['outdent', 'indent', 'align-left', 'align-center', 'align-right'];
-  ok('X2 [successor 2] outdent, indent and the alignments stand on one line; More Tools opened holds the lists and the small styles, and the Quote among the Aa\'s still quotes the caret\'s line',
-    !!f1 && f1.more.expanded === 'true' && f1.more.drawn && want.every((w) => ctl.line.includes(w)) && ctl.tools.includes('bullet') && ctl.tools.includes('sup') && ctl.tools.includes('sub') && quoted === '> Chapter one', { f1, ctl, quoted });
+  // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+  //> ok('X2 [successor 2] outdent, indent and the alignments stand on one line; More Tools opened holds the lists and the small styles, and the Quote among the Aa\'s still quotes the caret\'s line',
+  //>   !!f1 && f1.more.expanded === 'true' && f1.more.drawn && want.every((w) => ctl.line.includes(w)) && ctl.tools.includes('bullet') && ctl.tools.includes('sup') && ctl.tools.includes('sub') && quoted === '> Chapter one', { f1, ctl, quoted });
+  ok('X2 [successor 3] outdent, indent, the alignments and the lists stand in one row; More Tools opened holds the small styles, and the third row\'s Quote still quotes the caret\'s line',
+    !!f1 && f1.more.expanded === 'true' && f1.more.drawn && want.every((w) => ctl.line.includes(w)) && ctl.line.includes('bullet') && ctl.line.includes('number') && ctl.tools.includes('sup') && ctl.tools.includes('sub') && quoted === '> Chapter one', { f1, ctl, quoted });
 
 
   await app.evalJs(caretAt(3)); await sleep(150);
-  await app.evalJs(press('.wz-sliver [data-text-menu] [data-aa-row] [data-format-glyph="quote"]')); await storedIs(app, 'Chapter one');
+  // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
+  //> await app.evalJs(press('.wz-sliver [data-text-menu] [data-aa-row] [data-format-glyph="quote"]')); await storedIs(app, 'Chapter one');
+  await app.evalJs(press('.wz-sliver [data-text-menu] [data-row="page"] button[aria-label="Quote"]')); await storedIs(app, 'Chapter one');
   const plain = await app.evalJs(STORED);
   await app.evalJs("document.querySelector('[data-text-fold=\"symbols\"]')?.click(); null"); await sleep(250);
   const syms = await app.evalJs("[...document.querySelectorAll('[data-text-fold-body=\"symbols\"] [data-symbol]')].map((b) => b.getAttribute('data-symbol'))");
