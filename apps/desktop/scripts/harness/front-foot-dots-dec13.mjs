@@ -73,13 +73,22 @@ await withHarness(async (app) => {
   for (const [theme, name] of THEMES) {
     const id = `ffd-${theme}`;
     await open(theme, id, 'drafting');
-    const find = await ev(FIND), topFind = await ev("(() => { const e = document.querySelector('[data-top-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
+    //> const find = await ev(FIND), topFind = await ev("(() => { const e = document.querySelector('[data-top-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
+    // SUCCESSOR (FIX; Fable, Dec 30, 11:21: the open Front menu lies over the rail and the rail goes out of sight under it (Nick, Nov 25), so Search's door is looked for with the menu shut). The old line, verbatim:
+    //> const find = await ev(FIND), topFind = await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
+    const find = await ev(FIND), inMenu = await ev("!!document.querySelector('.wz-sliver-panel [data-front-find]')");
+    await click(app, '#wz-sliver-tab-text'); await sleep(700);
+    const topFind = { foot: inMenu, door: await ev("(() => { const e = document.querySelector('[data-rail-search]'), r = e?.getBoundingClientRect(); return !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible'; })()") };
+    await menuAt(app, 'left', 'text');
     const draft = await pressDots();
     const draftEmpty = await ev(EMPTY);
     ok(`D1 [${name}] Draft: no dots that open an empty box`, !draft.drawn || (draft.opened.panel && draft.opened.controls > 0), draft);
     // PARKED, NOT DELETED (NOMAD, Dec 25: the magnifier at the menu's foot is gone (Fable, Dec 25, 1:58 am); finding is one box, from the top row or Ctrl + K (piece J)), verbatim:
     //> ok(`D4 [${name}] Draft: Find stands at the foot, whole, inside the left margin`, !!find && find.whole && find.left >= 8 && find.left <= 24, find);
-    ok(`D4 [successor] [${name}] Draft: no Find at the menu's foot, and its one door stands in the top row, whole`, find === null && topFind.door && !topFind.foot, { find, topFind });
+    // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; Search left it for the rail, right under the way home). The old line, verbatim:
+    //> ok(`D4 [successor] [${name}] Draft: no Find at the menu's foot, and its one door stands in the top row, whole`, find === null && topFind.door && !topFind.foot, { find, topFind });
+    ok(`D4 [successor] [${name}] Draft: no Find at the menu's foot, and its one door stands in the rail, whole`, find === null && topFind.door && !topFind.foot, { find, topFind });
     // the box check reads the menu AFTER the dots were pressed (if they are drawn): nothing bordered and empty stands in it
     ok(`D5 [${name}] Draft: no bordered, empty area stands in the open Front menu`, Array.isArray(draftEmpty) && draftEmpty.length === 0, draftEmpty);
 

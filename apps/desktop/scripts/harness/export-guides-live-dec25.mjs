@@ -20,6 +20,9 @@ const TEXT = `Jordan Reyes\nProfessor Ash\nHIST 210\n25 December 2026\n\n${WORDS
 const NOTED = `Jordan Reyes\nProfessor Ash\nHIST 210\n25 December 2026\n\n${WORDS.split('\n\n').slice(0, 30).join('\n\n')}[^e1][^e2]\n\n[^e1]: Board minutes, 1881.\n[^e2]: Another minute of the same board.`;
 
 try {
+// SUCCESSOR's helper (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it): Export is asked by its own key, Ctrl + Shift + E, where the top row's button was pressed
+const byExportKey = async (app, wait = 1500) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'E', code: 'KeyE', windowsVirtualKeyCode: 69, nativeVirtualKeyCode: 69, modifiers: 10 }); await new Promise((r) => setTimeout(r, wait)); return app.evalJs("!!document.querySelector('[data-export-window]')"); };
+
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js); await app.emulateDpr(1, 2560, 1250);
     await app.goto('/'); await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','nomad'); Storage.prototype.setItem = () => {}; null");
@@ -39,7 +42,9 @@ try {
     const press = async (q, wait = 900) => { await wake(); const p = await ev(`(() => { for (const e of ${q.startsWith('[...') ? q : `document.querySelectorAll(${J(q)})`}) { e.scrollIntoView?.({ block: 'nearest' }); const r = e.getBoundingClientRect(), x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2), h = r.width > 3 ? document.elementFromPoint(x, y) : null; if (h && (e === h || e.contains(h))) return { x, y }; } return null; })()`); if (!p) return false; await app.mouseMove(p.x, p.y); await sleep(100); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
     const pdf = async (n) => {
       const before = new Set(fs.readdirSync(dir));
-      const out = await press('.reorg-top-export', 2500);
+      // SUCCESSOR (FIX; Nick, Dec 30, 7:14: the top row is the modes'; New Note, Export and Search left it). The old line, verbatim:
+      //> const out = await press('.reorg-top-export', 2500);
+      const out = await byExportKey(app, 2500);
       const saved = await press("[...document.querySelectorAll('.wz-export button')].filter((e) => /^Export PDF Now$/.test(e.getAttribute('aria-label') || e.innerText.trim()))", 6500);
       const file = fs.readdirSync(dir).find((x) => /\.pdf$/.test(x) && !before.has(x)) ?? fs.readdirSync(dir).filter((x) => /\.pdf$/.test(x)).pop();
       const bytes = file ? fs.readFileSync(path.join(dir, file)).toString('latin1') : '';

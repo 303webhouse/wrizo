@@ -74,7 +74,9 @@ await withHarness(async (app) => {
 
     const swatch = await at('.wz-sliver-panel .wz-ink-swatch:nth-of-type(3)');
     await click(swatch, 600);
-    await drag(loop(s.x + 180, s.y + 60));
+    // SUCCESSOR (FIX; Nick, Dec 30: a menu in Nomad may lie over the Page, and at 625 the Ink menu covers the right of it; the drag that began on its Draw on a Board door draws on the Page's left instead). The old line, verbatim:
+    //> await drag(loop(s.x + 180, s.y + 60));
+    await drag(loop(s.x - 180, s.y + 60));
     say('06-colour', { eraserStill: await ev("document.querySelector('.wz-ink-eraser')?.getAttribute('aria-pressed') ?? null"), page: await settle(), seen: await seen() });
     await frame('06-colour');
 
