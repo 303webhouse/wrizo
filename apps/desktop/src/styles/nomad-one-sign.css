@@ -59,6 +59,11 @@
    the Page's corners from 143 to 88 and her first line from 157 under the corner to 84: at true size (he reads at 1.25) 37, 70 and 67. By day and by night, and the count at the foot stays where it is ---- */
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake){ padding-top:8px; }
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake) .desk-frame{ margin-top:-12px; }
+/* a window stands under the names: with the top row up here, one as tall as the screen began in the middle of its words (Fable, Dec 30). It is centered in what is below them, and is never so tall that it reaches them. Under 900 px a window is the whole screen and stays so */
+@media (min-width:900px){
+  :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] :is(.wz-new-over, .wz-export-over, .wz-index-over, .wz-faces-over, .wz-pfs-scrim, .wz-newboard-scrim, .help-backdrop){ box-sizing:border-box; padding-top:32px; }
+  :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] :is(.wz-new, .wz-pfs, .wz-newboard, .guide-panel){ max-height:calc(100vh - 68px); }
+}
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-host:not(.wz-intake) .board-filter{ bottom:calc(100% - 27px); }   /* the Board came up further than the names over it: its filter stands clear of them, as it did */
 :root:not(#_):not(#_):not(#_)[data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-pagecol:not([data-zoom='true']) .mode-page{ padding-top:22px; }
 /* what the stage takes off the window's height goes with it (it was 167: 01-tokens.css), so that the count at the foot stands where it stood; a low laptop's top had given 28 of it already (13-desk-frame.css) */

@@ -42,6 +42,9 @@ async function open(app, clock) {
   if (await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null");
   await app.waitFor("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'", { label: 'the Front menu', timeout: 5000 }).catch(() => {});
   // THE CHOSEN OPTIONS STAND BEHIND PAGE SETTINGS NOW (EXPORT, Dec 25; the Text menu has no scope buttons in sight): its row is opened, and the chips chosen there are read
+  // SUCCESSOR (Fable, Dec 30; Nick, 7:14 am: Page Settings, Section Settings and Saved Copies stand under one drop-down, Settings): that is opened first. As it stood, verbatim:
+  //>await sleep(600); await app.evalJs("document.querySelector('.wz-sliver-panel [data-text-fold=\"pagesetup\"][aria-expanded=\"false\"]')?.click(); null");
+  await sleep(600); await app.evalJs("document.querySelector('.wz-sliver-panel [data-text-fold=\"settings\"][aria-expanded=\"false\"]')?.click(); null");
   await sleep(600); await app.evalJs("document.querySelector('.wz-sliver-panel [data-text-fold=\"pagesetup\"][aria-expanded=\"false\"]')?.click(); null");
   await sleep(900);
 }
