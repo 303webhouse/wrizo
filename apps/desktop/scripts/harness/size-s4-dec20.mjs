@@ -133,7 +133,8 @@ try {
         { const again = await readSmalls(); for (const k of Object.keys(again)) if (!smalls[k] && again[k]) smalls[k] = again[k]; }
         // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
         //> const topIcon = await ev(`(() => { const s = document.querySelector('.reorg-top-search svg'); if (!s) return null; return Math.round(s.getBoundingClientRect().width * 10) / 10; })()`);
-        const topIcon = await ev(`(() => { const s = document.querySelector('.wz-reorg-rail [data-rail-search] svg'), o = [...document.querySelectorAll('.wz-reorg-rail [data-category] .wz-strip-glyph svg')].find((e) => e.getBoundingClientRect().width > 0); if (!s || !o) return null; const w = (e) => Math.round(e.getBoundingClientRect().width * 10) / 10; return { search: w(s), rail: w(o) }; })()`);
+        // the drawn mark: the svg, or, where a look draws its own sign in place of it (Nomad), that sign
+        const topIcon = await ev(`(() => { const mark = (item) => { const s = item.querySelector('.wz-strip-glyph svg'), r = s ? s.getBoundingClientRect().width : 0; if (r) return Math.round(r * 10) / 10; const g = item.querySelector('.wz-strip-glyph'), b = g && getComputedStyle(g, '::before'); return b && b.content !== 'none' ? Math.round(parseFloat(b.width) * (parseFloat(b.scale) || 1) * 10) / 10 : 0; }; const s = document.querySelector('.wz-reorg-rail [data-rail-search]'), o = [...document.querySelectorAll('.wz-reorg-rail .wz-strip-item[data-category]')].find((e) => e.getBoundingClientRect().width > 0); if (!s || !o) return null; return { search: mark(s), rail: mark(o) }; })()`);
         const tipSeen = await ev(`(() => { const i = document.querySelector('.wz-reorg-rail .wz-strip-item[data-category="reorg-projects"]'); if (!i) return null; i.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); return true; })()`);
         await sleep(500);
         const tipFs = await ev("(() => { const t = document.querySelector('.wz-rail-tip'); return t ? parseFloat(getComputedStyle(t).fontSize) : null; })()");
@@ -168,7 +169,7 @@ try {
         if (got['home-view-btn']) { const want = Math.max(16, icon(W)); ok(`[${theme.name}, ${W}] I the icon in the Notes home's view button is max(16, the table's ${icon(W)}) = ${want}`, got['home-view-btn'].svg === want, got['home-view-btn'].svg); }
         // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
         //> { const want = Math.max(14, icon(W)); ok(`[${theme.name}, ${W}] I the top bar's search icon is max(14, the table's ${icon(W)}) = ${want}`, topIcon === want, topIcon); }
-        ok(`[${theme.name}, ${W}] I Search's icon in the rail is the size of the rail's other icons`, !!topIcon && Math.abs(topIcon.search - topIcon.rail) <= 0.5, topIcon);
+        ok(`[${theme.name}, ${W}] I Search's icon in the rail is the size of the rail's other icons`, !!topIcon && topIcon.search > 0 && Math.abs(topIcon.search - topIcon.rail) <= 0.5, topIcon);
         // T: the hover words (a rail name: 13 today; the table 12 -> 13.5; Arbor's wooden ones 11 today)
         ok(`[${theme.name}, ${W}] T a rail name is drawn on hover`, tipFs !== null && tipSeen === true, tipFs);
         if (tipFs !== null) { const today = arbor ? 11 : 13; const want = Math.max(today, tip(W)); ok(`[${theme.name}, ${W}] T the hover words are max(${today}, the table's ${tip(W)}) = ${want}`, tipFs === want, tipFs); }
@@ -204,7 +205,7 @@ try {
     { const a = seen['nomad@1366 extra'], b = seen['nomad@2560 extra']; if (a && b) {
       // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
       //> ok(`[nomad] N the top bar's search icon is as it was`, a.topIcon === b.topIcon, [a.topIcon, b.topIcon]);
-      ok(`[nomad] N Search's icon is the size of the rail's other icons at 1366 and at 2560`, [a, b].every((x) => !!x.topIcon && Math.abs(x.topIcon.search - x.topIcon.rail) <= 0.5), [a.topIcon, b.topIcon]);
+      ok(`[nomad] N Search's icon is the size of the rail's other icons at 1366 and at 2560`, [a, b].every((x) => !!x.topIcon && x.topIcon.search > 0 && Math.abs(x.topIcon.search - x.topIcon.rail) <= 0.5), [a.topIcon, b.topIcon]);
       // PARKED (Fable, Dec 21, 9:23 pm; out of date since L99's Nomad expression in nomad-v1.css scales a rail name 13 -> 15.5 by Nomad's own rule):
       // ok(`[nomad] N a rail name's words are as they were`, a.tipFs === b.tipFs, [a.tipFs, b.tipFs]);
       ok('[nomad] N a rail name\'s words are Nomad\'s own, 13 at 1366 and 15.5 at 2560 (nomad-v1.css, live since L99; S4 names three themes and does not reach them)', a.tipFs === 13 && b.tipFs === 15.5, [a.tipFs, b.tipFs]);

@@ -139,7 +139,7 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     // SUCCESSOR (VISUAL-B; Nick, Dec 30: the Text menu laid anew, and the top row is the modes'; L131). As it stood, verbatim:
     //> ok('F2 [' + name + "] [successor] a pointer brings out its name (the top bar's own pop-up)", !!top && top.title === top.label, top);
     const said = await hover("document.querySelector('.wz-reorg-rail [data-rail-search]')");
-    ok('F2 [' + name + "] [successor 2] its name is said there too: the word beside it, or the rail's pop-up under a pointer", !!top && (top.text === top.label || said === top.label), { said, top });
+    ok('F2 [' + name + "] [successor 2] its name is said there too: the word beside it, or the rail's pop-up under a pointer", !!top && [top.text, said].some((w) => String(w).toLowerCase() === top.label.toLowerCase()), { said, top });
     const pressed = await press(q('.wz-sliver-panel [data-front-find]'), 900);
     const finder = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
     // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
