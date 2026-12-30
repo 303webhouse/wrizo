@@ -70,6 +70,9 @@ export default function PinRing({ pin, name, travel }: { pin: Pin; name: string;
   const row = held ? (['page', 'board', 'feedback'] as const).flatMap((kind) => (held[kind] ? [{ kind, place: held[kind] as Place }] : [])) : [];
   useLayoutEffect(() => { if (open && byKey.current) host.current?.querySelector<HTMLElement>('[data-pin-circle]')?.focus({ preventScroll: true }); }, [open]);
 
+  // (the browser's own events: React says "entered" as soon as the pointer is out of the pin, before the pin hears that it has left, and the last word would be "left")
+  useEffect(() => { const el = host.current; if (!open || !el) return undefined; const inn = (): void => act.current.stay(), off = (): void => act.current.leave(); el.addEventListener('pointerenter', inn); el.addEventListener('pointerleave', off); return () => { el.removeEventListener('pointerenter', inn); el.removeEventListener('pointerleave', off); }; }, [open]);
+
   const visit = (p: Place, kind: Kind): void => {
     shut(); if (kind !== 'feedback') { travel(p.entry); return; }
     // the answer is in Feedback, on that Page: it opens once she stands there
@@ -94,7 +97,7 @@ export default function PinRing({ pin, name, travel }: { pin: Pin; name: string;
   return (
     <span ref={ring} className="nomad-pin" aria-hidden="true" data-pin-ring={pin.id} data-out={open ? '' : undefined}>{face}
       {at && createPortal(
-        <div ref={host} className="nomad-pins" data-nomad-pins={pin.id} role="group" aria-label={name} onPointerEnter={stay} onPointerLeave={leave} onKeyDown={walk} onBlur={(e) => { if (byKey.current && !e.currentTarget.contains(e.relatedTarget as Node | null)) leave(); }} onFocus={stay} style={{ '--pin-size': `${S}px` } as CSSProperties}>
+        <div ref={host} className="nomad-pins" data-nomad-pins={pin.id} role="group" aria-label={name} onKeyDown={walk} onBlur={(e) => { if (byKey.current && !e.currentTarget.contains(e.relatedTarget as Node | null)) leave(); }} onFocus={stay} style={{ '--pin-size': `${S}px` } as CSSProperties}>
           {row.length > 0 && <span className="nomad-pins-way" style={{ left: at.rail - 4, top: at.y - S / 2 - 4, width: at.x - at.rail + (row.length - 1) * (S + 10) + S / 2 + 8, height: S + 8 }} />}
           {row.map(({ kind, place }, i) => { const mask = mark(kind); return (
             <button key={kind} type="button" className="nomad-pin-circle" data-pin-circle={kind} aria-label={place.title} style={{ left: at.x + i * (S + 10), top: at.y, '--pin-mark': mask || undefined, animationDelay: `${i * 40}ms` } as CSSProperties} data-unseen={kind === 'feedback' ? '' : undefined}
