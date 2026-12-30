@@ -364,6 +364,8 @@ await withHarness(async (app) => {
     await openTutor(app);
     await installNetCounter(app);
     const serverBefore = await serverTutorChatCount(app);
+    // (NOMAD, Dec 30: to open Feedback keeps the moment it was open, with her preferences, and that goes to her own account a second later: store/feedbackSeen.ts. It is the opening's, not a press's, so it is let by first; what is counted after it is still every call, to any url)
+    await sleep(2200);
     await resetNet(app); // zero the page-side counter AFTER the /api/_state read above
 
     // Every preset, pressed more than once, plus a switch between presets —

@@ -12,6 +12,8 @@ import { getSystemKind } from './systemBoards';
 // delete for good: a purge replaces a record with its shell, marks it to sync and clears every reference; only from Trash (every purge refuses a record not already soft-deleted); the server refuses later non-purge writes [persistence §31]
 export interface PurgeAck { journalEntries?: string[]; projects?: string[]; drawers?: string[]; storyPlans?: string[] }
 export function isPurged(rec: { purgedAt?: string } | null | undefined): boolean { return !!(rec && rec.purgedAt); }
+/** The Pages and Boards deleted for good, by id: what is kept beside a Page (store/feedbackSeen.ts) goes with it. */
+export const purgedEntryIds = (): Set<string> => new Set(cache.journalEntries.filter((e) => e.purgedAt).map((e) => e.id));
 
 // a page that was live HERE and is now gone for good (deleted on another device): its open editor leaves, with one quiet line (Q3)
 const purgedElsewhereListeners = new Set<(ids: string[]) => void>();
